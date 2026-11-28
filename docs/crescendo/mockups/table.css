@@ -262,10 +262,10 @@ html[data-band="tall"] .centre{--atk-top:calc((100% - var(--ch-chain))/2 + 5px)}
 .pf{transform:translateY(calc(var(--pd,1)*(16px + 8px*var(--pi,0))))}
 html[data-band="tall"] .pf{transform:translateX(calc(var(--cw-mat) + 10px + var(--cw-mat)*.68*var(--pi,0)))}
 /* HIT FOR: the number you act on, a big life-red numeral (40 px; 44 at 430; 32 at compact), never smaller than the question beside it */
-.centre .hit .n{font:900 40px/44px var(--f-display);margin:0 0 4px}
+.centre .hit .n{font:900 32px/44px var(--f-display);margin:0 0 4px}   /* under life (34): BRIEF 2, DEV-7 */
 .centre .hit .lab{font-size:13px;line-height:15px;color:var(--ink-1)}
-@media (min-width:414px){.centre .hit .n{font-size:44px;line-height:48px}}
-html[data-band="compact"] .centre .hit .n{font-size:32px;line-height:36px}
+@media (min-width:414px){.centre .hit .n{font-size:36px;line-height:48px}}   /* life 38 */
+html[data-band="compact"] .centre .hit .n{font-size:28px;line-height:36px}   /* life 30 */
 .centre .ask{font-size:24px;line-height:25px;top:0}
 @media (min-width:414px){.centre .ask{font-size:26px;line-height:27px}}
 /* the paying hint: where the first-timer learns the HAND is where to pay (review 2026-11-28 #23) */

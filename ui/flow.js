@@ -428,7 +428,10 @@ function Result(p){
     } else t = setTimeout(function(){ setReady(true); }, 600);
     return function(){ clearTimeout(t); };
   }, [phase]);
-  var wname = me ? "You win" : firstName(p.names[p.winner]) + " wins";
+  /* the line under DAWNBREAK, told to YOU (REVIEW-2 #4): the announcer's one reading of the engine's {winner, how}. app.js hands this
+     sheet viewer-relative seats (0 is always you), so a seat-1 phone is told its own result. */
+  var res = root.DawnUIAnnounce ? root.DawnUIAnnounce.resultOf({winner: p.winner, how: p.how}, 0, p.names)
+    : {kind: me ? "win" : "fell", line: me ? "You win" : "You fall", sub: ""};
   if(phase === "pad"){
     var ex = p.extra || null, ac = (ex && ex.acts) || {}, A = ac.a || {label: "New opponent", onClick: p.onNew}, B = ac.b || {label: "Leave", onClick: p.onLeave, dng: true};
     var C = ac.c || {label: p.rematchLabel || "Rematch", onClick: p.onRematch, busy: p.rematchBusy};
@@ -445,7 +448,7 @@ function Result(p){
   return html`<div class="scr f7" data-b="result-ko"><div class="frame">
     <div class="hubcover" aria-hidden="true"></div>
     ${phase === "ko" ? html`<div class="veil" ref=${dim} style="background:#000;opacity:0"></div>` : html`<div class="veil" ref=${veil}></div>`}
-    <div class="word" ref=${word} data-b="word" style=${phase === "ko" && p.director ? "opacity:0" : ""}><b>Dawn</b><b>break</b><span>${wname}</span><i class=${me ? "" : "o"}></i></div>
+    <div class=${"word " + res.kind} ref=${word} data-b="word" style=${phase === "ko" && p.director ? "opacity:0" : ""}><b>Dawn</b><b>break</b><span>${res.line}</span><small>${res.sub}</small><i class=${me ? "" : "o"}></i></div>
     <div class="blade" ref=${blade} data-b="blade" style=${phase === "ko" ? "opacity:0" : ""}></div>
     ${tapReady ? html`<span class="tapon">Tap to continue</span><button class="tapfull" aria-label="Continue" data-tap data-b="continue" onClick=${function(){ setPhase("pad"); }}></button>` : null}
   </div></div>`;

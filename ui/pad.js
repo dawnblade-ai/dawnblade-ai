@@ -27,13 +27,15 @@ var MINUS = "−", PLUS = "+";
 /* a pad: the starting totals and, per seat, the changes in order */
 function empty(start){ return {start: [start[0], start[1]], seats: [[], []], turn: 1}; }
 
-/* one accepted action -> the pad after it. `step` = {seat, action, prev, next} (local.js onStep). Immutable. */
-function record(pad, step){
+/* one accepted action -> the pad after it. `step` = {seat, action, prev, next} (local.js onStep). Immutable.
+   `me` is the engine seat of the phone the pad is on: the pad is written from ITS side (pad seat 0 is always "you"), so a phone
+   seated as seat 1 at a networked table reads its own life in its own column (v7.24). Omitted, the engine's seats are kept. */
+function record(pad, step, me){
   var ms = A.marks(step);
   var turn = step && step.next ? (step.next.turn | 0) : pad.turn;
   if(!ms.length) return turn === pad.turn ? pad : Object.assign({}, pad, {turn: turn});
   var seats = [pad.seats[0].slice(), pad.seats[1].slice()];
-  ms.forEach(function(m){ seats[m.seat].push({turn: turn, delta: m.delta, total: m.total, source: m.source || ""}); });
+  ms.forEach(function(m){ seats[me === 1 ? 1 - m.seat : m.seat].push({turn: turn, delta: m.delta, total: m.total, source: m.source || ""}); });
   return {start: pad.start, seats: seats, turn: turn};
 }
 

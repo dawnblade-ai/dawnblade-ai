@@ -96,12 +96,15 @@ function TableScreen(p){
   const rk = useState(null), rec = rk[0], setRec = rk[1], recorded = useRef(false), cancelRec = useRef(null);
   const ctx = p.ctx || null, CP = root.DawnUICircuitPlay;
   const timer = useRef(null);
-  if(s && !pad.current){ const g = s.state(); pad.current = Pad.empty([g.sides[0].hp, g.sides[1].hp]); }
+  /* THE SHEETS ARE TOLD FROM THIS PHONE'S SIDE (v7.24): a networked table can seat this phone as seat 1, and the pad, the result and
+     "who went first" read seat 0 as "you". Every engine seat they are handed goes through `rel` here, once. */
+  const me = s && s.seat === 1 ? 1 : 0, rel = i => i == null ? null : i === me ? 0 : 1;
+  if(s && !pad.current){ const g = s.state(); pad.current = Pad.empty([g.sides[me].hp, g.sides[1 - me].hp]); }
   useEffect(() => {
     if(!s) return;
     current = s;
     const off1 = s.onStep(step => {
-      pad.current = Pad.record(pad.current, step);
+      pad.current = Pad.record(pad.current, step, me);
       try { A.say(step, s.seat).forEach(l => { if(l.k !== "life" && l.k !== "again") log.current.push({head: l.head, sub: l.sub || ""}); }); } catch(e){}
       bump();
     });
@@ -131,7 +134,7 @@ function TableScreen(p){
 
   const heroName = k => K.catalog.byKey(k) ? K.firstName(K.catalog.byKey(k).n) : null;
   const names = ["You", heroName(s.heroKeys[1]) || s.names[1] || "They"];
-  const first = s.state().firstPlayer != null ? s.state().firstPlayer : s.pick ? s.pick.first : 0;   /* the engine's field (makeGame) */
+  const first = rel(s.state().firstPlayer != null ? s.state().firstPlayer : s.pick && s.pick.first != null ? s.pick.first : 0);   /* the engine's field (makeGame), from this phone's side */
   const turn = s.state().turn | 0;
   const shut = () => setOver({menu: false, pad: false});
   const openMenu = () => { if(!live.over) setOver({menu: true, pad: false}); };
@@ -158,7 +161,7 @@ function TableScreen(p){
       ${over.pad && !live.over ? html`<${Pad.PadSheet} pad=${pad.current} names=${names} first=${first} turn=${turn} onClose=${shut}/>` : null}
       ${live.think && !live.over && !over.menu && !over.pad ? html`<${K.Thinking} name=${names[1]}/>` : null}
       ${dropped && !live.over ? html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${() => exit({screen: "f1"})}/>` : null}
-      ${live.over ? html`<${K.Result} key="result" director=${dir()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${live.over.winner} conceded=${conceded.current} saved=${rec}
+      ${live.over ? html`<${K.Result} key="result" director=${dir()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} how=${live.over.how} conceded=${conceded.current} saved=${rec}
         rematchLabel=${kind === "none" ? "New table" : asking ? "Asking " + names[1] + "…" : "Rematch"} rematchBusy=${!!asking}
         extra=${rec && CP ? CP.resultKit({...rec, hooks: {
           onLadder: () => exit({screen: "c4", from: "f1", ctx: null}), onCircuit: () => exit({screen: "c6", ctx: null}),

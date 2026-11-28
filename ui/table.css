@@ -261,10 +261,10 @@ html[data-band="tall"] .centre{--atk-top:calc((100% - var(--ch-chain))/2 + 5px)}
 .pf{transform:translateY(calc(var(--pd,1)*(16px + 8px*var(--pi,0))))}
 html[data-band="tall"] .pf{transform:translateX(calc(var(--cw-mat) + 10px + var(--cw-mat)*.68*var(--pi,0)))}
 /* HIT FOR: the number you act on, a big life-red numeral (40 px; 44 at 430; 32 at compact), never smaller than the question beside it */
-.centre .hit .n{font:900 40px/44px var(--f-display);margin:0 0 4px}
+.centre .hit .n{font:900 32px/44px var(--f-display);margin:0 0 4px}   /* under life (34): BRIEF 2, DEV-7 */
 .centre .hit .lab{font-size:13px;line-height:15px;color:var(--ink-1)}
-@media (min-width:414px){.centre .hit .n{font-size:44px;line-height:48px}}
-html[data-band="compact"] .centre .hit .n{font-size:32px;line-height:36px}
+@media (min-width:414px){.centre .hit .n{font-size:36px;line-height:48px}}   /* life 38 */
+html[data-band="compact"] .centre .hit .n{font-size:28px;line-height:36px}   /* life 30 */
 .centre .ask{font-size:24px;line-height:25px;top:0}
 @media (min-width:414px){.centre .ask{font-size:26px;line-height:27px}}
 /* the paying hint: where the first-timer learns the HAND is where to pay (review 2026-11-28 #23) */
@@ -274,15 +274,6 @@ html[data-band="compact"] .centre .hit .tip{margin-top:5px;font-size:11px;line-h
 @media (prefers-reduced-motion:no-preference){.stage[data-state="t3"] .cd.hand.ready::before{animation:payPulse 900ms var(--m-ease-out) 1}}
 @keyframes payPulse{0%{opacity:.2;transform:scaleX(.4)}45%{opacity:1;transform:scaleX(1.12)}100%{opacity:1;transform:scaleX(1)}}
 
-/* THE RESULT PLATE (review 2026-11-28 #4): DAWNBREAK stays; the line under it is told to YOU (YOU WIN / YOU FALL / DRAW) with how it ended in a
-   small line beneath. The flow's word writes "<name> wins" (ui/flow.js); ui/table.js stamps the engine's result on <html> and this swaps what is drawn. */
-html[data-over] .stage.fl .f7 .word span{font-size:0;line-height:0;margin-top:0}
-html[data-over] .stage.fl .f7 .word span::before{content:var(--over-line,"");display:block;margin-top:18px;font:800 40px/40px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-0);text-shadow:0 2px 0 rgba(0,0,0,.6)}
-html[data-over] .stage.fl .f7 .word span::after{content:var(--over-sub,"");display:block;margin-top:8px;font:var(--t-body);font-size:16px;line-height:20px;letter-spacing:.02em;text-transform:none;color:var(--ink-1);text-shadow:0 1px 0 rgba(0,0,0,.7)}
-html[data-over="fell"] .stage.fl .f7 .word span::before{color:var(--damage)}
-html[data-over="win"] .stage.fl .f7 .word span::before{color:var(--you)}
-html[data-over="draw"] .stage.fl .f7 .word span::before{color:var(--brass-hi)}
-html[data-over="draw"] .stage.fl .f7 .word i{background:var(--brass);box-shadow:0 0 12px var(--brass)}
 /* the dock's two round buttons are 48 px (the tap floor is 44; review 2026-11-28 #24 measured the look at ~40): the menu and the pad */
 .hub .btn.sec.sq{width:48px;height:48px;min-width:48px}
 /* "No hit" takes the numeral's line box, so the ledger under it sits where it does under a number (the drive's T6 box match) */

@@ -223,9 +223,9 @@ function judgePhone(m){
     if(t.w < 43.5 || t.h < 43.5) bad.push(`tap target "${t.n}" is ${t.w.toFixed(1)}x${t.h.toFixed(1)} (< 44)`);
     if(!t.inside) bad.push(`tap target "${t.n}" is outside the viewport`);
   });
-  /* the one figure allowed to out-size the life numerals is HIT FOR (class "n" in the stage's hit column): while an attack is live it is the number you act on,
-     a 40 px life-red numeral (review 2026-11-28 #2, SCREENS-TABLE DEV-7). At rest nothing exceeds life. */
-  const life = m.text.filter(t => /\blife\b/.test(t.cls)), mx = Math.max(...m.text.filter(t => !/^n(\s|$)/.test(t.cls)).map(t => t.px));
+  /* NOTHING out-sizes the life numerals, HIT FOR included (BRIEF 2; CEO rulings 2026-11-27 and v7.24, SCREENS-TABLE DEV-7): it is the
+     biggest figure but life, a life-red numeral just under it. */
+  const life = m.text.filter(t => /\blife\b/.test(t.cls)), mx = Math.max(...m.text.map(t => t.px));
   if(life.length !== 2) bad.push(`${life.length} life totals on screen`);
   life.forEach(t => { if(t.px < mx - 0.01) bad.push(`life "${t.s}" ${t.px}px is not the largest type (${mx}px)`); });
   m.text.filter(t => t.px < 11).forEach(t => bad.push(`text "${t.s}" is ${t.px}px (< 11)`));

@@ -307,7 +307,13 @@ html[data-band=compact] .stage.fl .f4 .coin.die svg{width:72px;height:72px}
   background:linear-gradient(to bottom,#FFF0C4 0 22%,var(--brass-hi) 22% 55%,var(--brass) 55% 78%,var(--brass-lo));-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 4px 0 rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(242,198,110,.5))}
 .stage.fl .f7 .word b+b{margin-top:10px}
-.stage.fl .f7 .word span{display:block;margin-top:18px;font:800 36px/36px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-0);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.stage.fl .f7 .word span{display:block;margin-top:18px;font:800 40px/40px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-0);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+/* the result told to YOU (REVIEW-2 #4: DawnUIAnnounce.resultOf): the line in the seat's colour, how it ended beneath */
+.stage.fl .f7 .word small{display:block;margin-top:8px;font:var(--t-body);font-size:16px;line-height:20px;letter-spacing:.02em;text-transform:none;color:var(--ink-1);text-shadow:0 1px 0 rgba(0,0,0,.7)}
+.stage.fl .f7 .word.win span{color:var(--you)}
+.stage.fl .f7 .word.fell span{color:var(--damage)}
+.stage.fl .f7 .word.draw span{color:var(--brass-hi)}
+.stage.fl .f7 .word.draw i{background:var(--brass);box-shadow:0 0 12px var(--brass)}
 .stage.fl .f7 .word i{display:block;width:72px;height:4px;margin:12px auto 0;border-radius:2px;background:var(--you);box-shadow:0 0 12px var(--you)}
 .stage.fl .f7 .word i.o{background:var(--opp);box-shadow:0 0 12px var(--opp)}
 .stage.fl .f7 .tapon{position:absolute;left:0;right:0;bottom:30px;text-align:center;z-index:72;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--brass-hi)}

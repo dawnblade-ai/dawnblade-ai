@@ -69,6 +69,21 @@ test("the pad is exact: opening total + the signed changes is the current total,
   assert.ok(changes > 40, "the games moved life: " + changes);
 });
 
+test("a phone seated as seat 1 writes the pad from ITS side: its own life in column 0, every step, both seats' games (v7.24)", {skip}, () => {
+  /* app.js hands record() the phone's engine seat: a networked table can seat this phone as seat 1, and the pad's column 0 is "You" */
+  for(const G0 of games()){
+    let mine = PAD.empty([hp(G0.g0, 1), hp(G0.g0, 0)]);
+    for(const st of G0.steps){
+      mine = PAD.record(mine, st, 1);
+      const cols = PAD.columns(mine, ["You", "Them"]);
+      assert.equal(cols[0].cur, hp(st.next, 1), `${G0.key} T${st.next.turn}: "You" reads seat 1's life`);
+      assert.equal(cols[1].cur, hp(st.next, 0), `${G0.key} T${st.next.turn}: "Them" reads seat 0's life`);
+    }
+  }
+  const moved = games().some(G0 => hp(G0.end, 0) !== hp(G0.end, 1));
+  assert.ok(moved, "the fixture holds a game whose two totals differ, or a swap could not show");
+});
+
 test("the paper: old totals struck, the last total current, each change between its two totals, nothing else", {skip}, () => {
   const G0 = games()[0];
   let pad = PAD.empty([hp(G0.g0, 0), hp(G0.g0, 1)]);

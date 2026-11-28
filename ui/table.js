@@ -373,17 +373,6 @@ function Live(p){
      changed (not on every render), once, after it was laid out */
   const handSig = state.sides[me].hand.map(c => c.uid).join(",");
   useEffect(() => { const st0 = root.document.querySelector(".stage"); if(st0 && root.DawnUILayout) root.DawnUILayout.remember(st0, RT.rects); }, [handSig]);
-  /* THE RESULT, told to this seat (review 2026-11-28 #4). The word DAWNBREAK is the flow's (ui/flow.js, on the director's ko beat) and says
-     "<name> wins"; the table stamps what the engine said (`over`: winner, how) on <html> and ui/table.css draws the personal line and the
-     "how" under the word in its place: YOU WIN / YOU FALL / DRAW. The engine's fields are the only source; nothing is invented here. */
-  const overK = state.over ? [state.over.winner == null ? "n" : state.over.winner, state.over.how].join("|") : "";
-  useEffect(() => {
-    const AV = root.DawnUIAnnounce, de = root.document && root.document.documentElement;
-    if(!overK || !AV || !AV.resultOf || !de) return;
-    const r = AV.resultOf(state.over, me, s.names.map(firstName));
-    de.setAttribute("data-over", r.kind); de.style.setProperty("--over-line", JSON.stringify(r.line)); de.style.setProperty("--over-sub", JSON.stringify(r.sub));
-    return () => { de.removeAttribute("data-over"); de.style.removeProperty("--over-line"); de.style.removeProperty("--over-sub"); };
-  }, [overK]);
   useEffect(() => { if(!ui.ref) return; const t = setTimeout(() => setUi(u => u.ref === ui.ref ? {...u, ref: null} : u), 2400); return () => clearTimeout(t); }, [ui.ref]);
   const game = root.DawnGame;
   const L = a => J.legal(state, a, me);
