@@ -74,8 +74,8 @@ The design review with real art (20 items, most fixed) was a scratch file; its o
    seen by a reviewer, only by their builders' drives). Shots: `tools/ui-drive.js --art --shots DIR`, the flow and
    circuit drives' `--shots --art`.
 4. Open UI: C4's per-player form strip needs a server field (the ladder rows carry no recent games per player) · a
-   two-phone rematch protocol · the gear loadout (F4's live "Deck" button meanwhile) · WebKit box-match flakes under CPU
-   load (rerun alone) · `tools/ui-drive.js` whole exceeds a 10-minute foreground call: run it in the background or by
+   two-phone rematch protocol · the gear loadout (F4's live "Deck" button meanwhile) · WebKit T1 box-match flakes even on
+   a quiet machine (v7.23 too: the settle captures while an announcement is up; make it wait for the announcer's queue) · `tools/ui-drive.js` whole exceeds a 10-minute foreground call: run it in the background or by
    `--only` section.
 5. Engine: the simultaneous KO (CR 4.5.4a, a draw) — unreachable in today's pool (no card text hits both heroes); it
    needs the engine, the referee, a SQL migration (006's `(how = 'stalemate') = (winner is null)`) and the clients'
