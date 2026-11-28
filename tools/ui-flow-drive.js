@@ -9,7 +9,7 @@
    JOURNEY title -> (PLAY) sit down -> (SHUFFLE UP) a table mounts -> the menu -> concede -> the result frame -> the result pad ->
            LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals.
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead] [--shots <dir>]
+   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead] [--shots <dir>] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -524,7 +524,7 @@ async function main(){
   for(const engine of engines){
     const browser = await launch(pw, engine);
     try {
-      if(!only || only === "boxes") for(const sc of SCREENS) for(const vp of VIEWPORTS){
+      if(!only || only === "boxes") for(const sc of SCREENS.filter(x => !arg("--screen") || x.id.toLowerCase().includes(arg("--screen").toLowerCase()))) for(const vp of VIEWPORTS.filter(v => !arg("--vp") || v[0] + "x" + v[1] === arg("--vp"))){
         const r = await boxesFor(pw, browser, engine, vp, sc, o);
         r.diffs.forEach(d => diffsSeen.add(d));
         if(r.bad.length) failed = true;

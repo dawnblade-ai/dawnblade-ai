@@ -427,9 +427,13 @@ function Result(p){
   if(phase === "pad"){
     var ex = p.extra || null, ac = (ex && ex.acts) || {}, A = ac.a || {label: "New opponent", onClick: p.onNew}, B = ac.b || {label: "Leave", onClick: p.onLeave, dng: true};
     var C = ac.c || {label: p.rematchLabel || "Rematch", onClick: p.onRematch, busy: p.rematchBusy};
+    /* what the sheet says is read, never invented: the Circuit's own tallies for the chips, the pad's own lines for the rest.
+       The Circuit's plain line ("Saved to your record on this phone.") is now a chip on the paper; its slot is the "one more" nudge; the pad's one fact (the biggest hit) is the paper's own line. */
+    var chips = PAD().chips(p.saved, root.DawnUICircuit || null);
     return html`<div class=${"scr f7" + (ex ? " " + ex.cls : "")} data-b="result-pad"><div class="frame">
-      <${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} style=${ex ? "" : "top:66px;height:470px"}/>
-      ${ex && ex.plate}${ex && ex.cap ? html`<div class="cap" data-b="cap">${ex.cap}</div>` : null}
+      <div class="veil res" aria-hidden="true"></div>
+      <${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} chips=${chips} style=${ex ? "" : "top:66px;height:470px"}/>
+      ${ex && ex.plate}${ex && ex.cap ? html`<div class="cap" data-b="cap">${p.winner === 0 ? "One more?" : "Run it back?"}</div>` : null}
       <div class="acts2"><div class="row"><button class="btn sec" data-tap data-b="new" onClick=${A.onClick}>${A.label}</button><button class=${"btn sec" + (B.dng ? " dng" : "")} data-tap data-b="leave" onClick=${B.onClick}>${B.label}</button></div>
         <button class=${"btn" + (C.busy ? " dis" : "")} disabled=${!!C.busy} data-tap=${C.busy ? undefined : ""} data-b="rematch" onClick=${C.onClick}>${C.label}</button></div></div></div>`;
   }
