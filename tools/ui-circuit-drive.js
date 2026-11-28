@@ -11,7 +11,7 @@
    FLOWS   the real thing, by taps: the daily (C6 -> C8 -> F4 fixed -> table -> concede -> F7 + plate -> the store holds the official loss, the
            Circuit's C8 shows it), the road (C7 -> F3 with the foe fixed -> F4 -> table), a Dummy game recorded as "plain", erase, and the
            result plate's ranked / beats variants mounted through the real F7 Result component with a model (the plate's own pure kit).
-   RUN     node tools/ui-circuit-drive.js [--chromium-only] [--verbose] [--only boxes|flows|plate]
+   RUN     node tools/ui-circuit-drive.js [--chromium-only] [--verbose] [--only boxes|flows|plate] [--screen C1] [--shots DIR] [--art]
    DEPS    as tools/ui-flow-drive.js (PAGE_DEPS, NODE_PATH, /opt/pw-webkit).
    ============================================================ */
 const path = require("path");
@@ -22,6 +22,7 @@ const { webkitBinary, launch } = D;
 const ROOT = path.join(__dirname, "..");
 const VIEWPORTS = [[375, 548], [393, 660], [430, 932], [393, 852]];
 const TOL = 1.5;
+const OPT = { shots: null, art: false };   /* --shots DIR --art: a PNG of every screen the box run reaches, with the real card faces */
 
 /* ---------- the fixtures: a store the Circuit's own rules wrote, the server's cache, a fake server ---------- */
 const W = require("../test/helpers/extract").loadData();
@@ -52,7 +53,7 @@ function fixtureStore(){
 const mineRows = [14, -12, 16, 13, -15, 15, -9, 14, -13, 17].map((c, i) => ({ hero: "iyslander", foeHero: "blaze", foe: "Orrin K.", result: c > 0 ? "won" : "lost", how: "life", change: c, at: NOW - (i + 1) * 7200e3 }));
 const sum = mineRows.reduce((a, x) => a + x.change, 0);
 const YOU = { name: "Kestrel", rating: 1248, games: 21, wins: 7, losses: 4, draws: 0, listed: true, rank: 12, toGo: 0 };
-const CACHE = JSON.stringify({ v: 1, at: NOW, you: YOU, mine: mineRows });
+const CACHE = JSON.stringify({ v: 1, at: NOW, you: YOU, mine: mineRows, above: { rank: 11, rating: 1255 } });
 const rowsL = [["Marrowgate", 1411, 14, 3, 0], ["Wren Ashby", 1388, 22, 11, 1], ["Quillon", 1371, 9, 2, 0], ["Halloran", 1342, 17, 9, 0], ["Tamsin Vale", 1330, 12, 8, 2], ["Brannock", 1311, 10, 7, 0], ["Ysolde", 1296, 8, 4, 0], ["Orrin K.", 1281, 15, 12, 1], ["Dunmore", 1275, 6, 3, 0], ["Ketterick", 1262, 11, 9, 0], ["Pell", 1255, 5, 3, 0], ["Kestrel", 1248, 7, 4, 0], ["Fenwick", 1239, 6, 6, 0], ["Sorrel", 1226, 4, 3, 0], ["Aldous Reed", 1214, 5, 5, 0], ["Maren", 1201, 3, 4, 0]]
   .map((r, i) => ({ rank: i + 1, name: r[0], rating: r[1], games: r[2] + r[3] + r[4], wins: r[2], losses: r[3], draws: r[4] }));
 const recent = [[["Orrin K.", "Kestrel"], ["blaze", "iyslander"], 0, "life", 3], [["Marrowgate", "Halloran"], ["viserai", "dash"], 0, "life", 11], [["Pell", "Sorrel"], ["kayo", "fai"], null, "stalemate", 40],
@@ -110,7 +111,7 @@ const SCREENS = [
 async function openApp(pw, browser, engine, vp, url, fx, errors){
   const arg = initFor(fx || {});
   const wrapped = `(${INIT.toString()})(${JSON.stringify(arg)})`;
-  return D.openPage(pw, browser, engine, vp, PLAY + url, errors, false, new Function(wrapped));
+  return D.openPage(pw, browser, engine, vp, PLAY + url, errors, OPT.art, new Function(wrapped));
 }
 async function runBoxes(pw, browser, engine, vp, sc, diffsSeen){
   const errors = [], bad = [];
@@ -127,6 +128,7 @@ async function runBoxes(pw, browser, engine, vp, sc, diffsSeen){
     await settle(a.page, 400);
     L = await a.page.evaluate(MEASURE, { root: sc.root, sel });
     phone = await a.page.evaluate(PHONE, sc.root);
+    if (OPT.shots) { require("fs").mkdirSync(OPT.shots, { recursive: true }); await a.page.screenshot({ path: path.join(OPT.shots, `${sc.id.replace(/\W+/g, "-")}-${engine}-${vp[0]}.png`) }); }
   } catch (e) { bad.push("could not reach the screen: " + e.message.split("\n")[0]); }
   await a.context.close();
   let worst = 0, n = 0, wn = "";
@@ -283,6 +285,7 @@ async function main(){
   let pw;
   try { pw = require("playwright"); } catch (e) { console.error("tools/ui-circuit-drive.js needs `playwright` (set NODE_PATH)"); return process.exit(1); }
   const arg = n => argv.includes(n) ? argv[argv.indexOf(n) + 1] : null, only = arg("--only"), verbose = argv.includes("--verbose");
+  OPT.shots = arg("--shots"); OPT.art = argv.includes("--art");
   const engines = ["chromium"]; let failed = false;
   if (!argv.includes("--chromium-only")) {
     if (webkitBinary()) engines.push("webkit");

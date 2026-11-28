@@ -216,7 +216,9 @@ function C6(p){
   var nextHero = road.next ? Pt.heroOf(road.next) : null, tierCh = nextHero ? nextHero.ch : (road.tiers.length ? road.tiers[road.tiers.length - 1].ch : null);
   var tier = road.tiers.filter(function(t){ return t.ch === tierCh; })[0];
   var last = Object.keys(s.marks.days).sort().filter(function(d){ return d < day; }).pop();
-  var lastWord = !last ? "" : last === CC().prevDay(day) ? "Last played yesterday · " : "Last played " + Math.round((Date.parse(day) - Date.parse(last)) / 86400000) + " days ago · ";
+  /* the line under the deal: the run when there is one (the store's own count), else when it was last played, else the plain promise */
+  var strk = st.cur >= 1 ? html_`<div class="strk" data-b="streak">Day ${st.cur} streak</div>`
+    : last ? html_`<div class="t13" style="margin-top:3px">Last played ${Math.round((Date.parse(day) - Date.parse(last)) / 86400000)} days ago.</div>` : html_`<div class="t13" style="margin-top:3px">Same deal for everyone.</div>`;
   var path = srv ? Vw.ratingPath(you, srv.mine) : null;
   var pill = rec ? html_`<span class=${"pill " + (rec.r === "w" ? "w" : rec.r === "l" ? "l" : "d")}>${Ic(rec.r === "w" ? "check" : "x", 14)} ${rec.r === "w" ? "Won" : rec.r === "l" ? "Lost" : "Drew"} · turn ${rec.turns}</span>` : html_`<span class="pill br">Not played yet</span>`;
   var dots = [], i = 0;
@@ -229,12 +231,12 @@ function C6(p){
   if(you) standing = html_`<div class="row" style="margin-top:8px;gap:${offline ? 10 : 12}px"><span class="nn m" style=${offline ? "color:var(--ink-1)" : ""}>${you.rating}</span><span class="sp">${offline ? html_`<div class="t13">As of ${Vw.agoLong(Date.now() - srv.at)} ago. The server is not answering.</div>` : html_`<div class="ttl3">${you.listed && you.rank != null ? "#" + you.rank + " on the ladder" : "Rated, not yet listed"}</div>`}</span>${!offline && path ? html_`<${Pt.Mv} d=${path.move}/>` : null}${Ic("next", 22)}</div>`;
   else standing = html_`<div class="row" style="margin-top:8px;gap:12px"><span class="nn m" style="color:var(--ink-2)">1200</span><span class="sp"><div class="t13">Everyone starts here. Open a ranked table to be rated.</div></span>${Ic("next", 22)}</div>`;
   return html_`<div class="scr cx c6" data-b="c6"><${Pt.Sprite}/><div class="frame">
-    <${Pt.Hdr} sub="Road · daily · ladder" title="The circuit" onBack=${nav.toWays}/>
+    <${Pt.Hdr} title="The circuit" onBack=${nav.toWays}/>
     <div class="vw"><div class="col6">
       <button class="card k1 cx-card lead btnlike" data-tap data-b="daily" onClick=${function(){ nav.go("c8"); }}>
         <div class="row"><h2 class="ct br">Today’s challenge</h2><span class="sp"></span>${pill}</div>
-        <div class="row" style="margin-top:12px;gap:12px"><span class="vs"><${Pt.Pt} k=${deal.me} s=${52} cls="you" pos="50% 18%"/><${Pt.Pt} k=${deal.foe} s=${52} cls="opp" pos="50% 18%"/></span><span class="sp"><div class="ttl2">${Pt.hname(deal.me)} <span style="color:var(--ink-2)">vs</span> ${Pt.hname(deal.foe)}</div><div class="t13" style="margin-top:3px">Same deal for everyone.</div></span>${Ic("next", 22)}</div>
-        <div class="mono i1 ft" style="position:absolute;left:14px;bottom:12px">${rec ? (st.cur >= 2 ? Pt.cap1(Pt.numw(st.cur)) + " days running · " : "") + "best " + st.best : lastWord + "new in " + resetIn()}</div></button>
+        <div class="row" style="margin-top:12px;gap:12px"><span class="vs"><${Pt.Pt} k=${deal.me} s=${52} cls="you" pos="50% 18%"/><${Pt.Pt} k=${deal.foe} s=${52} cls="opp" pos="50% 18%"/></span><span class="sp"><div class="ttl2">${Pt.hname(deal.me)} <span style="color:var(--ink-2)">vs</span> ${Pt.hname(deal.foe)}</div>${strk}</span>${Ic("next", 22)}</div>
+        <div class="mono i1 ft" data-b="resets">${rec ? "Next deal in " : "Resets in "}${resetIn()}</div></button>
       <button class="card k2 cx-card btnlike" data-tap data-b="road" onClick=${function(){ nav.go("c7"); }}>
         <div class="row"><h2 class="ct">The road</h2><span class="sp"></span><span class="mono i1">${tier ? tierName(road, tierCh) + " · " + tier.done + " of " + tier.total : ""}</span></div>
         <div style="margin-top:12px"><div class="dots17" role="img" aria-label=${road.done + " of " + road.total + " foes cleared on the road"}>${dots}</div></div>
@@ -259,10 +261,10 @@ function C7(p){
   var cleared = function(k){ return s.marks.road[k] || null; };
   var rung = function(k){
     var c = cleared(k), isSel = sel === k, next = k === road.next, h = Pt.heroOf(k);
-    var sub = c ? "Cleared · with " + Pt.hname(c.me) + " · turn " + c.turns : next ? "Next up" : "Not yet";
-    return html`<button class=${"rung" + (isSel ? " sel" : "") + (!c && !next ? " up" : "")} aria-pressed=${isSel ? "true" : "false"} aria-label=${Pt.hname(k) + ", " + (c ? "cleared" : next ? "next up" : "not yet cleared")} data-tap data-b=${"rung-" + k} onClick=${function(){ setSel(k); }}>
+    var sub = c ? "Cleared · with " + Pt.hname(c.me) + " · turn " + c.turns : next ? "Next up" : "";
+    return html`<button class=${"rung" + (isSel ? " sel" : "") + (next && !c ? " next" : "") + (!c && !next ? " up" : "")} aria-pressed=${isSel ? "true" : "false"} aria-label=${Pt.hname(k) + ", " + (c ? "cleared" : next ? "next up" : "not yet cleared")} data-tap data-b=${"rung-" + k} onClick=${function(){ setSel(k); }}>
       <span class="nd"><${Pt.Pt} k=${k} s=${44} cls=${next && !c ? "br" : ""} pos="50% 18%">${c ? html`<span class="ck"><svg><use href="#fl-i-check"/></svg></span>` : null}<//></span>
-      <span class="sp"><div class="ttl3">${Pt.hname(k)}</div><div class=${"mono " + (next && !c ? "br" : "")} style="margin-top:2px">${sub}</div></span>${isSel ? html`<span class="go">Fight</span>` : null}</button>`;
+      <span class="sp"><div class="ttl3">${Pt.hname(k)}</div>${sub ? html`<div class=${"mono " + (next && !c ? "br" : "")} style="margin-top:2px">${sub}</div>` : null}</span>${isSel ? html`<span class="go">Fight</span>` : (!c && !next ? html`<span class="lk" role="img" aria-label="Not yet cleared">${Ic("lock", 20)}</span>` : null)}</button>`;
   };
   var frac = road.total ? road.done / road.total : 0, picked = sel;
   var newCount = Object.keys(s.marks.road).filter(function(k){ return !hs.some(function(h){ return h.k === k; }); }).length;
@@ -272,7 +274,7 @@ function C7(p){
       <div class="sc" ref=${sc} style="top:100px;bottom:76px">
         ${road.summit ? html`<div style="padding-top:6px"><div class="cx-card lead" style="margin:0 var(--gut) 4px"><div class="empty" style="padding:10px 6px 6px"><div class="sunm"><i></i><b></b></div><div class="ttl2">You reached the summit</div><p class="t13" style="max-width:300px">All ${road.total} foes beaten, one by one. The road is yours to walk again, and every hero has its own book to fill.</p></div></div></div>` : null}
         <div class="road">${road.tiers.map(function(t){
-          return html`<div class="tier"><span class="ttl2">${tierName(road, t.ch).toUpperCase()}</span><span class="mono i1" style="margin-bottom:2px">${t.done} of ${t.total}</span><span class="sp"></span>${t.cleared ? html`<span class="stamp"><svg><use href="#fl-i-check"/></svg>Cleared</span>` : null}</div>${t.rungs.map(rung)}`; })}</div></div>
+          return html`<div class="tier"><span class="ttl2">${tierName(road, t.ch).toUpperCase()}</span><span class="cnt">${t.done} of ${t.total}</span><span class="sp"></span>${t.cleared ? html`<span class="stamp"><svg><use href="#fl-i-check"/></svg>Cleared</span>` : null}</div>${t.rungs.map(rung)}`; })}</div></div>
       <div class="hub"><button class=${"btn" + (picked ? "" : " dis")} disabled=${!picked} data-tap=${picked ? "" : undefined} data-b="fight" onClick=${picked ? function(){ nav.road(picked); } : null}>${picked ? "Fight " + Pt.hname(picked) : "Pick a rung"}</button></div></div></div></div>`;
 }
 
@@ -301,7 +303,7 @@ function C8(p){
   var body;
   if(!rec) body = html`<div class="stack"><${Faces} deal=${deal}/>
       <div>${line("cal", html`<b>Same deal for everyone today:</b> the same two decks, the same shuffle, the same coin.`)}${line("board", html`Decks as printed. The AI plays at its sharpest. <b>${deal.first === 0 ? "You go first" : rules.fn + " goes first"}</b> by the coin.`)}${line("flag", html`<b>One official try a day.</b> Your first finished game is today’s result. After that, play it again for practice.`)}</div>
-      ${wk}<div class="mono i1" style="text-align:center">${stats}</div></div>
+      ${wk}${Object.keys(s.marks.days).length ? html`<div class="mono i1" style="text-align:center">${stats}</div>` : null}</div>
       <div class="hub"><button class="btn" data-tap data-b="play" onClick=${function(){ nav.daily(); }}>Play today’s deal</button></div>`;
   else {
     var won = rec.r === "w", head = won ? "Won in " + rec.turns + " turns" : rec.r === "l" ? "Lost on turn " + rec.turns : "Drew on turn " + rec.turns;
