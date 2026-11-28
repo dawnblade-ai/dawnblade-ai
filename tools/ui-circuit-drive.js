@@ -286,8 +286,8 @@ async function main(){
   try { pw = require("playwright"); } catch (e) { console.error("tools/ui-circuit-drive.js needs `playwright` (set NODE_PATH)"); return process.exit(1); }
   const arg = n => argv.includes(n) ? argv[argv.indexOf(n) + 1] : null, only = arg("--only"), verbose = argv.includes("--verbose");
   OPT.shots = arg("--shots"); OPT.art = argv.includes("--art");
-  const engines = ["chromium"]; let failed = false;
-  if (!argv.includes("--chromium-only")) {
+  const engines = argv.includes("--webkit-only") ? [] : ["chromium"]; let failed = false;
+  if (!argv.includes("--chromium-only")) {   /* --webkit-only: the same, without the Chromium pass */
     if (webkitBinary()) engines.push("webkit");
     else { console.log("\n######## WEBKIT DID NOT RUN ########\n  no pw_run.sh under /opt/pw-webkit/webkit-<build>/ (PW_WEBKIT names one). A drill that did not run on WebKit is not a pass.\n"); failed = true; }
   }
