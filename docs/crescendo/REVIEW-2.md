@@ -1,5 +1,7 @@
 # CRESCENDO design review (v7.22, play.html, Chromium 393x852 with real art; spot-check 375x667)
 
+**STATUS (v7.24, 2026-11-28): 24 of 25 fixed** by three Sonnet teams (table · flow+pad · circuit), merged by the CEO. Open: #15's form strip (the ladder rows carry no recent games per player: a server field first). #2 was fixed UNDER the life numerals (32 px under 34), not at 40 px: BRIEF 2 binds. #3 was fixed in the engine (CR 2.5.3e), not by a display clamp.
+
 *(Second design review, 2026-11-28, v7.22, real card art, Chromium 393×852 + 375×667 spot-check. The shots lived in a session scratch dir and are gone: regenerate with `tools/ui-drive.js --art --shots DIR` and the circuit/flow drives.)*
 
 Shots: review/shots/ (F1-F4, F9 x4, C1-C4, C6-C8, table, one played game g-*.png, SE copies *-se.png). Contact sheets: review/sheets/.

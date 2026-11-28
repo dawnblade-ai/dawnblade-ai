@@ -64,19 +64,27 @@ The design review with real art (20 items, most fixed) was a scratch file; its o
 
 ## Next (in order)
 
-1. **`REVIEW-2.md`** — the second design review with real art (25 findings, none fixed). Biggest: the table is ~45%
-   empty while gear/arena read as ~30 px thumbnails (revisit Q9's 44×61 with the design team), HIT FOR / ANY BLOCKS? are
-   tiny, life shows -1 at the end (check the CR before clamping), the result pad lacks a "one more" hook, C2's portraits
-   are washed out, F2's Circuit icon is empty and "Step 1 of 3" is wrong, F4's die collides with its pill. A design
-   pass (one Sonnet team) then a build (another), files split table · flow · circuit.
-2. **The real iPhone** on `…/play.html` (the user): frame time, safe areas, fonts, sound, the Worker, file://.
-3. **Ask the user to make play.html the default** (they lean yes: "out with the old, in with the new").
-4. Engine perf: the AI tick's worst is ~400 ms at 4x, on the Sharp bound; the profile is flat (search spends it in
-   `legal`, `settle`, `stalemateCheck`); the Worker parses `data/pool.js` a second time.
-5. Open UI: a two-phone rematch protocol · the gear loadout (F4's live "Deck" button meanwhile) · WebKit T1's
-   box-match flakes under CPU load (passes quiet) · the AI (H): the coach loses slow attrition games to the Dummy.
-Use Sonnet workers per the user (one team designs or reviews, one builds); give each the files it owns, a ≤250-word
-report. Run release gates in a clean `git worktree` of the release commit.
+1. **The real iPhone** on `…/play.html` (the user): the v7.24 table (tall band's two-row boards at Add-to-Home-Screen
+   size), frame time, safe areas, fonts, sound, the Worker, file://. Everything so far is Chromium + WebKit headless.
+2. **Make play.html the default — the user's call** (they lean yes). The parity scout (v7.24) found what only the
+   classic page reaches: the judge's third-device table (hub), a player-facing REJOIN after a reload/drop, Trophies,
+   the Judge's quiz, the full hero sheet / deck viewer (coverage chips, keyword definitions), a general rename. play.html
+   keeps a "Classic board" link, so flipping the default strands nothing; port or drop each, per the user.
+3. **REVIEW-3**: one Sonnet reviewer with real art on BOTH engines, stills AND motion (none of review 2's fixes has been
+   seen by a reviewer, only by their builders' drives). Shots: `tools/ui-drive.js --art --shots DIR`, the flow and
+   circuit drives' `--shots --art`.
+4. Open UI: C4's per-player form strip needs a server field (the ladder rows carry no recent games per player) · a
+   two-phone rematch protocol · the gear loadout (F4's live "Deck" button meanwhile) · WebKit box-match flakes under CPU
+   load (rerun alone) · `tools/ui-drive.js` whole exceeds a 10-minute foreground call: run it in the background or by
+   `--only` section.
+5. Engine: the simultaneous KO (CR 4.5.4a, a draw) — unreachable in today's pool (no card text hits both heroes); it
+   needs the engine, the referee, a SQL migration (006's `(how = 'stalemate') = (winner is null)`) and the clients'
+   validators together. The AI tick's worst is ~400 ms at 4x (Sharp bound; off the main thread in the Worker). The AI
+   (H): the coach loses slow attrition games to the Dummy.
+Use Sonnet workers per the user (one team per file set; each designs its mockup, then builds); give each the files it
+owns and a ≤250-word report. Read every report's "workaround" and "exempted" lines: v7.24's builders overlaid one file's
+text from another's CSS and exempted HIT FOR from "life is the largest type" — both reverted at merge. Run release gates
+in a clean `git worktree` of the release commit.
 
 ## Questions for the user (defaults standing until answered)
 
@@ -98,6 +106,11 @@ loadout is designed — default yes.
 Q15 (session 3) SCREENS-CIRCUIT.md Q1–Q20 stand at their defaults (the name "The Circuit"; the road's tiers ARMORY /
 SKIRMISH / THE CALLING / THE SUMMIT adapt LSS event names; the daily's day is UTC; a streak, informational only; an open
 road; only wins over the full-strength AI count). Q16 The coach is absent at friendly AND ranked tables (F8) — applied.
+Q17 (session 4) Make play.html the default page, keeping "Classic board" one tap away: the user leans yes. ASKED.
+Q18 For each classic-only feature (the judge's third-device table, rejoin after a drop, Trophies, the Judge's quiz, the
+full hero sheet, a general rename): port it to play.html or leave it on the classic board. Default: rejoin and the hero sheet first.
+Q19 A form strip on the ladder (C4) needs the server to send each listed player's last results. Default: not yet.
+Q20 The win-run chip counts what the Circuit's best run counts (no Dummy games, no practice daily tries). Applied.
 
 
 
@@ -129,3 +142,10 @@ built once, self-play identical) and v7.23 (ranked from play.html). A design rev
 Lessons: a shared-tree drive while a worker edits `ui/` tests nothing — gate in a clean worktree; WebKit box checks
 flake under CPU load; worktree isolation branches from main, not the session branch.
 
+### 2026-11-28 — CEO thread, REVIEW-2 (session_013xG9x9p7ibrAAcQj7dXuSq)
+Shipped v7.24. Three Sonnet teams (table · flow+pad · circuit), each in its own worktree, designed the mockup first and
+then built; 24 of 25 findings fixed (C4's form strip needs a server field). CEO at merge: life floors at 0 in the engine
+(CR 2.5.3e, both boards; self-play identical); the win-run chip reads the Circuit's one rule (`curRun`); the KO line is
+rendered by the flow from `resultOf`, not overlaid by table CSS; HIT FOR stays under life (BRIEF 2); and a real bug — a
+phone seated as seat 1 was told seat 0's result, pad and first player — fixed in `app.js` (`rel`) and drilled. A
+read-only scout audited classic-vs-play.html parity (Next 2).
