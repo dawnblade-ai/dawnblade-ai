@@ -576,7 +576,7 @@ async function main(){
           const e3 = [], pg = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2", e3); await settle(pg.page, 300);
           const f2 = await pg.page.evaluate(() => ({ step: /step \d of/i.test(document.querySelector(".f2 .hdr h1").textContent), lead: document.querySelectorAll(".f2 .mode.lead").length,
             glyph: [...document.querySelectorAll('.f2 [data-b="mode-circuit"] .pic svg use')].every(u => document.getElementById((u.getAttribute("href") || "").slice(1))) && !!document.querySelector('.f2 [data-b="mode-circuit"] .pic svg') }));
-          await pg.page.evaluate(() => { try { localStorage.setItem("dawnui.lastway", "ai"); } catch(e){} });
+          await pg.context.addInitScript(() => { try { localStorage.setItem("dawnui.lastway", "ai"); } catch(e){} });   /* seeded on every load: file:// storage does not always survive a navigation on Chromium */
           await pg.page.goto(PLAY + "?screen=f2"); await settle(pg.page, 300);
           const lit = await pg.page.evaluate(() => [...document.querySelectorAll(".f2 .mode.lead")].map(e => e.dataset.b));
           await pg.page.goto(PLAY + "?screen=f3"); await settle(pg.page, 300);
