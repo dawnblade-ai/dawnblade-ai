@@ -198,6 +198,16 @@
 .stage.fl .f4 .slab::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--you)}
 .stage.fl .f4 .slab .lab{color:var(--you);display:block}
 .stage.fl .f4 .slab b{display:block;font:var(--t-announce);letter-spacing:var(--track-display);text-transform:uppercase}
+/* F4 on a short phone (375x548, REVIEW-2 #9): the slab and the name no longer touch; on a narrow one (<= 380 wide) the pills lose "Tap to" so they stay clear of the name */
+html[data-band=compact] .stage.fl .f4 .nameo b, html[data-band=compact] .stage.fl .f4 .namey b{font-size:40px;line-height:38px}
+html[data-band=compact] .stage.fl .f4 .nameo .bar3, html[data-band=compact] .stage.fl .f4 .namey .bar3{margin-top:5px;margin-bottom:4px}
+html[data-band=compact] .stage.fl .f4 .namey{bottom:76px}
+html[data-band=compact] .stage.fl .f4 .swap.low{bottom:76px}
+html[data-band=compact] .stage.fl .f4 .slab{top:calc(50% + 44px);height:54px;padding-top:6px}
+@media (max-width:380px){.stage.fl .f4 .swap .tp{display:none}}
+html[data-band=compact] .stage.fl .f4 .coin{width:72px;height:72px;margin:-42px 0 0 -36px}
+html[data-band=compact] .stage.fl .f4 .coin .face{width:44px;height:44px}
+html[data-band=compact] .stage.fl .f4 .coin.die svg{width:72px;height:72px}
 .stage.fl .f4 .hub{position:absolute;left:0;right:0;bottom:0;height:68px;display:flex;align-items:center;gap:10px;padding:0 var(--gut);z-index:6}
 .stage.fl .f4 .hub .btn{flex:1;max-width:none}
 .stage.fl .f4 .hub .btn.sec{flex:none;width:92px;padding:0 12px;gap:6px}

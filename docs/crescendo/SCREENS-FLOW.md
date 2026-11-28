@@ -15,6 +15,8 @@ transform/opacity and cut under reduced motion.
 4. **Every ask names its source.** Prompt header = the asking card's thumbnail (tap = large glimpse), "ASKED BY", the card name, and the card's own printed clause (never a UI paraphrase of card text).
 5. **Waiting is a horizon, not a spinner.** The dawn disc on a blade-light line (the title's and KO's motif), a few words, three breathing dots.
 6. **The pad is the one light object** (cream paper, Caveat): a deliberate deviation from the dark palette (TABLE-TALK §5); tokens local to flow.css (`--paper`, `--pen`, `--pencil`).
+7. **A secondary pill has a rim** (REVIEW-2 #22). The dark `--mat-3` fill alone read as disabled (~1.3:1 against the mat); every `.btn.sec` carries a 1 px `--sec-ring` (`rgba(207,202,189,.42)`, defined once in `ui/shell.css`, copied into `mockups/flow.css`). The damage ring of a destructive secondary stays its own.
+8. **Eyebrows are 12 px, one step lighter** (REVIEW-2 #21): `.lab` and the header `.sub` are Mono 600 12/14 in `--ink-1` (they were 11/13 in `--ink-2`, about 3:1 on the art). Nothing in the flow is under 11 px.
 
 ## Flow map
 ```
@@ -52,7 +54,7 @@ Out: PLAY press → art band expands to F4's lower half (shared element, `--m-em
 ## F2 Ways to play  (`flow-2-ways.html`)
 "How do you want to play?" Four big cards, flex to fill (≥ 92 tall; 124 at 393×660), gap 8 at x 10, w 373, from y 80. Each card: 68 pictogram
 tile (original icons; the AI card shows its drawn hero with an orchid ring), title BSD 800 22, one sentence, one mono tag, chevron.
-Back 10,16,44,44. Header "STEP 1 OF 3" + title at 64,18. Footer link "New here? Learn the rules in two minutes" 39,608,315,44 (opens the rules sheet; not mocked).
+Back 10,16,44,44. Header eyebrow + title at 64,18: the eyebrow is a true count ("FOUR WAYS TO PLAY", "FIVE" with the Circuit), never "STEP 1 OF 3" (REVIEW-2 #8: The Circuit, Two Phones and Find an Opponent are not a three-step path). Only the way you took last time is lit (brass keyline + brass tag, remembered under `dawnui.lastway`); a first visit lights none, the Dummy's own tag still says "START HERE". The Circuit row's tile carries the sun-over-the-road glyph (`#fl-m-circuit`, the one C6 uses). Footer link "New here? Learn the rules in two minutes" 39,608,315,44 (opens the rules sheet; not mocked).
 | card | copy | tag | goes to |
 |---|---|---|---|
 | Train on the Dummy (brass keyline) | "Learn your deck against an iron-armored dummy." | START HERE · COACH'S CALL ON | F3 |
@@ -64,7 +66,7 @@ Motion: cards stagger in 40 ms apart (`translateY 12→0` + opacity, `--m-std`);
 ## F3 Choose your hero  (`flow-3-hero.html`; `?v=grid`, `?v=peek`)
 Grid: 3 columns × 17 tiles, x 10, 120×160, gap 6, region 0,68→660 **scrolls vertically**; row 4 peeks at the bottom as the cue. Tile = the
 hero's art cropped to the picture (frame hidden), name BSD 800 18 caps over a bottom gradient (display name only; "Viserai BW" for the
-second Viserai). Your last hero has a brass ring and a "LAST" tag (43×20). Back 10,8,44,44; "STEP 2 OF 3" + "CHOOSE YOUR HERO".
+second Viserai), and **a class line under it** (Spline 600 12, `--ink-1`: "Elemental Wizard", from the hero's own record, REVIEW-2 #10). A bottom fade (64 px, to the mat) and a "17 HEROES" count float over the grid as the scroll cue; both leave when the list is at its end. Your last hero has a brass ring and a "LAST" tag (Mono 12, 22 tall). Back 10,8,44,44; "STEP 2 OF 3" + "CHOOSE YOUR HERO".
 **One tap = peek sheet** (0,92,393,568, `--e4`): art banner 0,92,393,230 with name BSD 800 40 and "ELEMENTAL WIZARD · CHAPTER 1"; close 341,100,44,44;
 blurb 16,332 (the hero's own line); chips LIFE 18 · HAND 4 · 47 CARDS (16,390,h28); "THE DECK, AS PRINTED / TAP A CARD TO READ IT" 16,438;
 deck strip 0,458,393,104, cards 56×78 with ×N badges, horizontal scroll (one per card name); **SIT DOWN AS IYSLANDER** primary 12,587,370,52 → F4.
@@ -75,7 +77,7 @@ Two heroes art on art, full-bleed, split on a gently rising diagonal (left y = 5
 BSD 900 48 at 233,62, orchid underline, "THEM · DRAWN BY FATE", "RUNEBLADE · LIFE 20"), you below (name at 10,489, jade underline,
 "YOU", "ELEMENTAL WIZARD · LIFE 18"). The **coin** 84×84 at 155,288 on the seam: brass disc with the first player's portrait, ring in
 their seat colour; slab "THE COIN / YOU GO FIRST" at 0,380,230,62 (left bar in seat colour). Hit areas (no overlap): their half 0,52,393,252 (tap = swap
-opponent, chip "TAP TO SWAP ›" 258,248,125,44), your half = F3 (chip "TAP TO CHANGE ›"). Back 10,8,44,44. Hub: **GEAR** secondary 10,604,92,44 (loadout), **SHUFFLE UP** primary 112,600,271,52 → table.
+opponent, chip "TAP TO SWAP ›" 258,248,125,44), your half = F3 (chip "TAP TO CHANGE ›"). Every chip is 44 tall. On a phone 380 wide or less the chips drop "Tap to" (SWAP ›, CHANGE ›) so they clear the names; on the short band (375×548) the die is 72, the names 40 and the slab sits 44 below the seam, so nothing touches (REVIEW-2 #9: probed at 375×548, 375×667, 393×660, 430×932, 360×640). Back 10,8,44,44. Hub: **GEAR** secondary 10,604,92,44 (loadout), **SHUFFLE UP** primary 112,600,271,52 → table.
 Against the Dummy the top half is the iron dummy (no portrait) and the coin is skipped ("YOU GO FIRST" slab only).
 Motion: MOTION 3.17 (heroes slide in from their sides `--m-emph`, coin rises 120 px and spins 600 ms, lands with 100 ms bounce, slab in); tap = skip (300 ms).
 
@@ -106,7 +108,7 @@ Motion: rises `--m-emph`; a new line is written (opacity + 4 px `--m-std`) when 
 ## F7 The result  (`flow-7-result.html`; `?v=ko|lose|pad`)
 **KO frame** (MOTION 3.18 at ≈ 850 ms): veil `rgba(0,0,0,.72)` 0,56,393,604 (bout stays lit: 7 and a red 0, the loser's portrait greyed); the blade of dawn 0,253,393,3 crosses the screen
 **between the two halves of the word**: DAWN above, BREAK below, BSD 900 112 gold (`min(112px, 28.5vw)`), then "YOU WIN" (or "VISERAI WINS") BSD 800 36 at y 373 with a seat-colour bar; "TAP TO CONTINUE" 0,617 (Mono 11, brass) appears after the 600 ms hold. The word is the same word for either winner and either seat (`?v=lose`).
-**Result pad** (`?v=pad`): the pad rises (paper 10,64,377,473): the winner's final total ringed in red pencil, "GG" (Caveat 64, red) at 301,86, header "You won · turn 6", the loser's column down to 0. Below: **NEW OPPONENT** 10,538,182,44 → F3, **LEAVE** (danger) 202,538,181,44 → F1, **REMATCH** primary 10,594,373,52 → F4. At a two-phone or server table Rematch becomes "Asking Viserai…" (F9 chip) until accepted.
+**Result pad** (`?v=pad`, REVIEW-2 #5 #25): the pad rises (paper 10,64,377,473; at a recorded game the Circuit's C5 geometry, 316 tall, applies and everything below lives INSIDE the paper). The scrim behind is stronger than a sheet's (`rgba(3,5,7,.86)`, bout still lit). Header "You won · turn 6", "GG" (Caveat 64, red). **Each column is headed by where it ended** (name left, final total right, Caveat 30; the winner's ringed in red pencil), then its trail from the top: the result opens at the TOP, not scrolled to the bottom, because the shorter column used to scroll out of sight and read as blank. A fade at the cols' foot says they scroll. **The strip** (pinned under the columns, 70 tall): one line the pad can prove ("Biggest hit: 6 on you, T8 (Amplify the Arknight)." from the pad's own marks; "Nobody lost any life." when none) and chips: a solid **✓ Saved to your record** (only once the game is in the Circuit's store; a ranked game says it when the server's numbers arrive), **7–3 on this phone** (the Circuit's `tallies`, read-only), **3 wins in a row** (only from two). No number is invented; with no record nothing is said. Life is whatever the engine says (the engine floors it at 0, CR 2.5.3e; the UI never clamps). Below: **NEW OPPONENT** → F3 and **LEAVE** (danger) → F1 are secondaries; **REMATCH** is the one primary → F4 ("Asking Viserai…" at a two-phone or server table). Under the paper the Circuit's slot says "One more?" (won) or "Run it back?" (lost). The mockup's `?v=pad` draws this in its own 473 geometry; the app's recorded-game layout is `circuit-5-result.html`, whose plain variant no longer shows "Saved to your record on this phone." (the chip says it).
 Motion: per MOTION 3.18 (stop 260 ms, dim, blade `scaleX` 320 ms, word slam `--m-slam`+60); the pad `--m-emph`; the ring draws (stroke-dashoffset, 380 ms) then GG stamps in (`--m-ease-slam`).
 
 ## F8 Menu  (`flow-8-menu.html`; `?v=menu|report|concede`)
@@ -130,9 +132,9 @@ Centre stack (between y 56 and the buttons): sun-on-horizon 393×132 (disc 112 h
 |---|---|---|
 | ai (on the table, not dimmed) | chip 92,170,208,32 under the bout's stage edge: "VISERAI IS THINKING ●●●" (appears after 600 ms of silence; hub primary reads THEIR TURN, disabled) | none |
 | phone (host) | "WAITING FOR YOUR FRIEND" / "Tell them this code, or send it from your phone." code tiles 4 × 64×80 at 57,329 (4 characters, no I L O 0 1) | **SHARE THE CODE** 10,594,373,52; back 10,8,44,44 |
-| quiet (mid-game) | panel "WAITING FOR VISERAI'S PHONE" / "Their connection dropped. The table keeps your place and carries on the moment they are back." | LEAVE THE TABLE (secondary) |
+| quiet (mid-game) | panel "WAITING FOR VISERAI'S PHONE" / "Their connection dropped. The table keeps your place and carries on the moment they are back." | LEAVE THE TABLE (secondary). Over a live table the bout stays above it (no back arrow: the table is the screen); reached on its own (`?screen=f9&v=quiet`) it has its page and the back arrow (REVIEW-2 #20) |
 | server | "FINDING YOU A TABLE" / "The usual wait is about 20 seconds." (the server's own number) | **PLAY THE AI WHILE YOU WAIT** primary 10,538,373,52, STOP LOOKING secondary 10,594 |
-| fail | "WE COULD NOT REACH THE SERVER" / "Check your connection. Nothing is lost, and the AI is always at the table." | TRY AGAIN primary, PLAY THE AI INSTEAD |
+| fail | "THE SERVER DID NOT ANSWER." / "Check your connection, then try again. Nothing is lost, and the AI is always at the table." (the coach's voice, REVIEW-2 #20) | TRY AGAIN primary, PLAY THE AI INSTEAD |
 Motion: dots `opacity .3→1` 1.3 s staggered 160 ms; fail dims and lowers the sun 30 px (`--m-emph`). Reduced motion: static.
 
 ## Verified
