@@ -1,3 +1,31 @@
+## v7.24 — The second design review lands on play.html; life never reads below zero
+
+- **The table (REVIEW-2 #1, #2, #4, #23, #24).** On tall phones (393×852, 430×932, Add to Home Screen) each half of
+  the board is two rows of 56×78 cards (60×84 at 430) instead of 44×61 thumbnails over an empty plain; played cards
+  still leave the stage once they land. HIT FOR is a life-red 32 px numeral (36 at 430, 28 on the SE): the biggest
+  figure on screen but life, which BRIEF 2 keeps on top. The KO plate is told to you: YOU WIN / YOU FALL / DRAW and how
+  it ended, over a lighter scrim so the finish can be studied. Paying shows "Tap a card in your hand to pitch it" for
+  your first three games; the dock's round buttons are 48 px.
+- **The result pad (F7, #5, #25).** Both columns show (the opponent's was scrolled out of sight), each headed by its
+  final total; one fact from the pad (the biggest hit), Saved / record / win-run chips, REMATCH the one primary, a
+  stronger scrim, and "One more?" in the Circuit's slot.
+- **The flow (#7–#10, #20–#22).** F2's Circuit row has its glyph and a true eyebrow ("Five ways to play") with only the
+  last-used way lit; F4's die and pills no longer collide and every pill is a 44 px target; F3's tiles carry the class
+  and a "17 heroes" scroll cue; the waiting screen keeps its back arrow ("The server did not answer."); secondary
+  buttons have a light rim so they no longer read as disabled; eyebrows are 12 px.
+- **The Circuit (#6, #11–#19, #21).** One full-colour portrait crop everywhere; Your record shows a 1200 baseline and
+  "Next: #11 is 7 points ahead of you" from the server's own rows; distinct empty states (C2's lists every hero as
+  "Try one"); plain words ("won with 11 life"); the ladder's rules behind an (i); a failed ladder says your record is
+  safe and PLAY stays primary; "Day N streak" on the Circuit home; locks and a brighter bar on the road; no wall of
+  zeros on a first daily visit. Open: a per-player form strip needs a server field (C4).
+- **A life total is never negative (CR 2.5.3e)** — the engine floors the downed hero at 0 where the game ends
+  (`judge.winCheck`), and the trainer's three game-over sites do the same; the bout and the pad no longer say "-1".
+  Self-play is byte-identical. A simultaneous KO (a draw by the rules) stays open: no card in the pool reaches it, and
+  the server refuses a draw that is not a stalemate.
+- **A phone seated as seat 1 is told its own game.** At networked tables the result line, the pad's columns and "who
+  went first" all read seat 0 as you; `ui/app.js` now hands them this phone's side (drilled).
+- One rule for a win run: the result chip reads the Circuit's own `curRun` (no Dummy games, no practice daily tries).
+
 ## v7.23 — Ranked on play.html: climb the ladder from the new table
 
 - **FRIENDLY | RANKED** on the Find-an-opponent path (F3), remembered per device. Ranked asks for a player name first,
