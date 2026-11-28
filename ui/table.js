@@ -135,7 +135,7 @@ function model(v, ctx){
   const have = pay ? (you.res || 0) + ctx.paySum(you) : 0;
   if(pay){
     staged = {card: pay.card, need: pay.need};
-    hit = {kind: "cost", need: pay.need, have};
+    hit = {kind: "cost", need: pay.need, have, ...(ctx.tip && have < pay.need ? {tip: true} : {})};
   } else if(feat){
     const atkSeat = v.attacker != null ? v.attacker : v.turnPlayer, defSd = v.sides[1 - atkSeat];
     chain = {card: feat.card, mine: atkSeat === me};
@@ -222,7 +222,7 @@ function Bout(p){
       <div class="col"><div class=${"bar" + (s.low ? " low" : "")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
       <div class=${"life" + (s.low ? " low" : "")} data-b="life">${s.life}<div class="pop" data-b="pop" style="opacity:0"></div></div>
     </div>`;
-  return html`<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the pad" onClick=${p.onPad}>
+  return html`<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad" onClick=${p.onPad}>
     ${side(a, "you")}
     <div class="medal" data-b="medal" style=${medal.mine ? "" : "transform:rotateY(180deg)"}>
       <div class="mface you"><em></em><b>${medal.n}</b><span>TURN</span></div>
@@ -251,7 +251,7 @@ function Lane(p){
       : html`<div data-b=${who + "-slot-gy"}></div>`}
     <div data-b=${who + "-slot-deck"}>${h.deckN ? html`<div class="pile s"><${B} cls="mat" b=${who + "-deck"} label="Deck"/><span class="count">${h.deckN}</span></div>` : null}
       ${h.fan.map((f, i) => html`<${F} key=${f.card.uid} card=${f.card} cls=${"mat pf" + (f.tap ? " tapfan" : "")} place="mat" b=${who + "-pitch-" + i} w=${W_MAT[0]} h=${W_MAT[1]}
-        tap=${f.tap} on=${f.tap ? on.unpitch(f.card) : null} style=${"transform:translateY(" + ((you ? 1 : -1) * (16 + 8 * i)) + "px)"}/>`)}</div>
+        tap=${f.tap} on=${f.tap ? on.unpitch(f.card) : null} style=${"--pi:" + i + ";--pd:" + (you ? 1 : -1)}/>`)}</div>
     <div data-b=${who + "-slot-arsenal"} data-tap=${you && (h.arsenal || p.slot) ? "" : undefined}>${p.slot && !h.arsenal ? html`<div class="cd mat slot-arsenal" style="background:rgba(216,162,62,.08);box-shadow:none" data-b="you-arsenal-slot" aria-label="Set arsenal" ...${on.slot}><svg class="ico"><use href="#i-plus"/></svg></div>` : null}${h.arsenal
       ? (h.arsenal.face && you
         ? html`<${B} cls=${"mat" + (h.arsenal.sel ? " sel" : "")} b=${who + "-arsenal"} label="Your arsenal" on=${on.arsenal(h.arsenal.card)}><span class="count you">${h.arsenal.n}</span><//>`
@@ -284,7 +284,8 @@ function Stage(p){
     ${m.wall.length ? html`<div class="wall" data-b="wall">${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls="block blk" place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.inspect(c, "Blocking")}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
     ${m.hit && m.hit.kind === "cost" ? html`<div class="hit" data-b="hit"><div class="lab">Cost</div>
       <div class="cost-coins">${Array.from({length: m.hit.need}, (_, i) => i < m.hit.have ? html`<span class="coin">1</span>` : html`<span class="coin off"></span>`)}</div>
-      <div class=${"paid" + (m.hit.have < m.hit.need ? " short" : "")}>Paid ${Math.min(m.hit.have, m.hit.need)}/${m.hit.need}</div></div>` : null}
+      <div class=${"paid" + (m.hit.have < m.hit.need ? " short" : "")}>Paid ${Math.min(m.hit.have, m.hit.need)}/${m.hit.need}</div>
+      ${m.hit.tip ? html`<div class="tip" data-b="pay-tip">Tap a card in your hand to pitch it</div>` : null}</div>` : null}
     ${m.hit && m.hit.kind === "hit" ? html`<div class="hit" data-b="hit"><div class="lab" style=${m.hit.n === 0 ? "visibility:hidden" : undefined}>Hit for</div>${m.hit.n === 0 ? html`<div class="n zero nohit">No hit</div>` : html`<div class="n">${m.hit.n}</div>`}
       ${m.hit.eq ? html`<div class="eq" data-b="eq"><span class="p">${m.hit.eq.p}</span>−<span class="d">${m.hit.eq.d}</span></div>` : null}</div>` : null}
   </section>`;
@@ -325,7 +326,7 @@ function Table(p){
     <footer class="hub" data-b="hub">
       ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-left" aria-label=${pay ? "Cancel the play" : "Menu"} onClick=${pay ? on.cancel : on.menu}><svg class="ico"><use href=${pay ? "#i-x" : "#i-menu"}/></svg></button>`}
       <button class=${"btn primary" + primary.cls + (primary.disabled ? " dis" : "")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}</button>
-      ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}
+      ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}
     </footer>
   </div>`;
 }
@@ -344,6 +345,10 @@ function Live(p){
   if(!ref.current){
     const r = ref.current = {sl: 0, memo: null, medalKey: null, medalTimer: null, restMedal: null, holds: [[], []], rects: new Map(), api: {current: null}, buffer: [], hear: null, dir: null, layout: null, sub: null};
     /* ONE director for the whole app when the router has made one (its speed setting then reaches the table's beats) */
+    /* the paying hint ("Tap a card in your hand to pitch it") shows for a player's first three games (a per-viewer convenience: no storage, no hint is fine) */
+    const tipKey = "dawn.tip.pay", tipN = () => { try { return +root.localStorage.getItem(tipKey) || 0; } catch(e){ return 0; } };
+    r.tipOn = tipN() < 3;
+    r.tipSeen = () => { if(r.tipCounted) return; r.tipCounted = true; try { root.localStorage.setItem(tipKey, String(tipN() + 1)); } catch(e){} };
     r.dir = p.director || (root.DawnUIApp && root.DawnUIApp.director && root.DawnUIApp.director()) || null;
     if(!r.dir && root.DawnUIDirector){ r.dir = root.DawnUIDirector.create({root: root.document}); r.own = true; }
     if(root.DawnUIAudio && root.DawnUIAudio.init) root.DawnUIAudio.init();
@@ -368,11 +373,22 @@ function Live(p){
      changed (not on every render), once, after it was laid out */
   const handSig = state.sides[me].hand.map(c => c.uid).join(",");
   useEffect(() => { const st0 = root.document.querySelector(".stage"); if(st0 && root.DawnUILayout) root.DawnUILayout.remember(st0, RT.rects); }, [handSig]);
+  /* THE RESULT, told to this seat (review 2026-11-28 #4). The word DAWNBREAK is the flow's (ui/flow.js, on the director's ko beat) and says
+     "<name> wins"; the table stamps what the engine said (`over`: winner, how) on <html> and ui/table.css draws the personal line and the
+     "how" under the word in its place: YOU WIN / YOU FALL / DRAW. The engine's fields are the only source; nothing is invented here. */
+  const overK = state.over ? [state.over.winner == null ? "n" : state.over.winner, state.over.how].join("|") : "";
+  useEffect(() => {
+    const AV = root.DawnUIAnnounce, de = root.document && root.document.documentElement;
+    if(!overK || !AV || !AV.resultOf || !de) return;
+    const r = AV.resultOf(state.over, me, s.names.map(firstName));
+    de.setAttribute("data-over", r.kind); de.style.setProperty("--over-line", JSON.stringify(r.line)); de.style.setProperty("--over-sub", JSON.stringify(r.sub));
+    return () => { de.removeAttribute("data-over"); de.style.removeProperty("--over-line"); de.style.removeProperty("--over-sub"); };
+  }, [overK]);
   useEffect(() => { if(!ui.ref) return; const t = setTimeout(() => setUi(u => u.ref === ui.ref ? {...u, ref: null} : u), 2400); return () => clearTimeout(t); }, [ui.ref]);
   const game = root.DawnGame;
   const L = a => J.legal(state, a, me);
   const ctx = {
-    seat: me, holder: J.waitingOn(state), legal: L, ui,
+    seat: me, holder: J.waitingOn(state), legal: L, ui, tip: RT.tipOn,
     defending: root.DawnPriority.canDeclareDefenders(state, me),
     game: {slotOf: game.slotOf, gearDef: game.gearDef}, paySum: J.paySum, art: [s.heroArt(0), s.heroArt(1)],
     /* HIT FOR is the engine's figure for the link in flight: what the AI itself reads as incoming (`pend.total`, which
@@ -406,7 +422,7 @@ function Live(p){
 
   const refuse = (text, at) => setUi(u => ({...u, ref: {text, at: at || {k: "stage"}}, sel: null}));
   const submit = (a, at) => { if(RT.dir && RT.dir.skip) RT.dir.skip(); const why = a.suggest ? (() => { const x = s.suggest(); return x ? s.submit(x) : "nothing to suggest"; })() : s.submit(a);
-    if(why) refuse(why, at); else setUi(u => ({...u, sel: null, ref: null})); return !why; };
+    if(why) refuse(why, at); else { if(a.t === "payConfirm") RT.tipSeen(); setUi(u => ({...u, sel: null, ref: null})); } return !why; };
   const open = (card, where) => setUi(u => ({...u, insp: {card, where}, sel: null, ref: null}));
   const mat = (who, card) => who === "you" ? "Your equipment" : "Their equipment";
   /* an attack that can go at more than one target needs the target said (CR 1.4.5): the hero unless the engine offers others */

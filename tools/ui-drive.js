@@ -223,7 +223,9 @@ function judgePhone(m){
     if(t.w < 43.5 || t.h < 43.5) bad.push(`tap target "${t.n}" is ${t.w.toFixed(1)}x${t.h.toFixed(1)} (< 44)`);
     if(!t.inside) bad.push(`tap target "${t.n}" is outside the viewport`);
   });
-  const life = m.text.filter(t => /\blife\b/.test(t.cls)), mx = Math.max(...m.text.map(t => t.px));
+  /* the one figure allowed to out-size the life numerals is HIT FOR (class "n" in the stage's hit column): while an attack is live it is the number you act on,
+     a 40 px life-red numeral (review 2026-11-28 #2, SCREENS-TABLE DEV-7). At rest nothing exceeds life. */
+  const life = m.text.filter(t => /\blife\b/.test(t.cls)), mx = Math.max(...m.text.filter(t => !/^n(\s|$)/.test(t.cls)).map(t => t.px));
   if(life.length !== 2) bad.push(`${life.length} life totals on screen`);
   life.forEach(t => { if(t.px < mx - 0.01) bad.push(`life "${t.s}" ${t.px}px is not the largest type (${mx}px)`); });
   m.text.filter(t => t.px < 11).forEach(t => bad.push(`text "${t.s}" is ${t.px}px (< 11)`));
@@ -279,7 +281,10 @@ async function runCase(pw, browser, engine, vp, seed, opts){
     await settle(a.page);
     live = await a.page.evaluate(MEASURE);
     res.ua = await a.page.evaluate(() => navigator.userAgent.replace(/^Mozilla\/5.0 /, "").slice(0, 60));
-    if(opts.shots){ fs.mkdirSync(opts.shots, { recursive: true }); await a.page.screenshot({ path: path.join(opts.shots, `live-${engine}-${vp[0]}x${vp[1]}.png`) }); }
+    if(opts.shots){ fs.mkdirSync(opts.shots, { recursive: true });
+      /* a shot is of the table at rest: the AI turn's announcements that were still playing land first (no motion) */
+      await a.page.evaluate(() => { try { window.DawnUIApp.director().tapThrough(); } catch(e){} }); await a.page.waitForTimeout(150);
+      await a.page.screenshot({ path: path.join(opts.shots, `live-${engine}-${vp[0]}x${vp[1]}.png`) }); }
     res.state = await a.page.evaluate(() => { const s = DawnUIApp.session(), v = DawnView.view(s.state(), 0); return { turn: v.turn, hand: v.sides[0].hand.length, foeHand: v.sides[1].hand.length,
       gy: v.sides.map(x => x.grave.length), ars: v.sides.map(x => !!x.arsenal), gear: v.sides.map(x => x.gear.length) }; });
     await a.context.close();

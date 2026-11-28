@@ -33,6 +33,9 @@ Your hand: Fyendal's Fighting Spirit (R, cost 3, power 7), Wounding Blow (R, 0, 
 - **[DEV-3] The announcer slab sits at y 60 (just under the bout), 60 h, z 72 (above the scrim)** instead of the stage top edge: the 324 px glimpse needs y 126–450, and slab + card + gap (60+4+6) only fit between bout and tray if the slab goes first. One position for every announcement (same event, same place).
 - **[DEV-4] "Any blocks?" and the step marker share one slot** top-left of the stage (22 px / 18 px high). The attack card is centred 3 px low so the slot is free.
 - **[DEV-5] At compact (548) the step marker moves top-right** (the attack card leaves only 22 px of free height and the marker would overlap it).
+- **[DEV-6] The TALL band (393×852, 430×932) spends its extra height on the boards (review 2026-11-28 #1).** At 852 the plain at rest was ~45 % of the screen while gear read as 44×61 thumbnails. Eight columns cannot widen, so each half becomes **two lane rows**, same DOM, only CSS moves the slots: row A = the five gear columns (weapon, head, chest, arms, legs) at **56×78** (60×84 at 430) with free gaps between them; row B = the zones: graveyard (col 1), arsenal (col 2), deck (col 3), then **this turn's pitch fans RIGHT out of the deck into the two free columns** (step .68 card wide; up to 3). The two halves mirror across the seam: gear nearest the stage, zones on the outer edge, and the **marker strip** (AP gems, coins, their hand backs, permanents) on the outermost edge (their top, your bottom just above the hand). Half height = seam gap 6 + 2 rows + 4 + strip = 196 (393) / 210 (430); the stage stays the regular band's size (198 / 224) and the chain card the regular band's (112×156 / 130×182), so a stage state looks the same at every height and nothing played lingers: a played card is glimpsed large, lands on the chain or the pile, and the stage is bare again. Names do not become readable on a 56 px card; the card-name chips of the inspect sheet (hold) stay the way to read one.
+- **[DEV-7] HIT FOR may out-size the life numerals (40 vs 34 at 393).** BRIEF 2 keeps life the biggest figure at rest, and it still is: the hit figure exists only while an attack is live and is the one number you act on. `tools/ui-drive.js` judges "life is the largest type" on every state except the hit column's `.n`.
+- **The dock's two round buttons are 48 px** (the menu `⋯` and the pad), above the 44 pt floor; the pad button's accessible label is "Open the life pad" (the bout's too).
 - Hub secondary left becomes **✕ cancel** (44×44) while paying; right is empty during inspect. Both are the same slots.
 
 ## 2. Universal rules
@@ -62,6 +65,8 @@ Motion: `--m-press` (70 ms) lift, name-plate and primary label swap in `--m-fast
 ## T3 · Paying: pitching to meet a cost (`table-3-pay.html`; the unpaid frame is `table-3b-pay-short.html`)
 
 Rule (engine): pitching is on demand — the card is announced first, then you pitch or cancel. On screen: pill `PAYING` (brass, 10,162,61,18); the staged card Fyendal's Fighting Spirit at the attack slot (96,182,112,156) with a brass 34 px **cost ring `3`** and its power stamp 7; the right column (301,182,82,156): label `COST`, three coins (filled = paid), line `PAID 3/3` (mint; `PAID 2/3` rose in T3b); Snatch (blue, 3) is already in the pitch fan over your deck, three coins in your marker row (38,430,72,22), the hand has shrunk to the remaining cards and **every one is ready** (any card can be pitched; no dim). Hub: left becomes **✕** (cancel, 10,604,44,44), primary **PLAY FYENDAL'S FIGHTING SPIRIT** (17 px, fits 213 of 237) enabled when paid; T3b: **PITCH 1 MORE**, disabled.
+**The paying hint (review 2026-11-28 #23).** While the cost is unpaid the right column carries a line under `PAID n/N`: **"Tap a card in your hand to pitch it"** (12 px, 11 at compact, `--ink-1`, 4 lines at most; `data-b="pay-tip"`, in T3b, not in T3 where it is paid), and the payable hand cards' jade underlines swell once as the payment opens (900 ms, opacity + scale, once; off under reduced motion). The hint shows for a player's first three games (a per-viewer `localStorage` count, `dawn.tip.pay`, bumped by the first confirmed payment of a game; no storage, no problem).
+
 Taps: a hand card = pitch it (resource +N the same frame, MOTION §3.4); ✕ = cancel the play (the engine's "pitch, or cancel"; pitched cards stay pitched — they were paid); primary plays; staged card = inspect.
 Motion: pitch flight 210 ms to the pile, pip pop (`--m-ease-slam`), then the played card does the 3.3 glimpse (560 ms hold, your own).
 
@@ -70,7 +75,7 @@ Motion: pitch flight 210 ms to the pile, pip pop (`--m-ease-slam`), then the pla
 Pill `DEFEND STEP`; your Wounding Blow (red strip, power stamp 4) at (96,182,112,156), tilted −1.5° (toward the defender); right column `HIT FOR` / **4** (BSD 900 30, `--damage`; under the life numerals, CEO 2026-11-27); AP gem gone (spent); Talishar no longer underlined; hand **idle** (5 cards, nothing lifts); primary **WAITING FOR VISERAI**, disabled outline.
 Taps: attack = inspect; hand = hold to inspect only. Hidden: nothing new. Motion in: your own glimpse (T3) then the flight to the slot (`--m-std`), the power badge pops 1→1.25→1; the defender's window opens at t=0 (§3.6).
 
-CEO 2026-11-27: HIT FOR < life numerals, BRIEF §2 (30 px at 393 where life is 34; 26 at compact, 34 at 430+), in T4, T6, T7 alike.
+REVIEW 2026-11-28 (#2, supersedes the 30 px of CEO 2026-11-27): HIT FOR is a big life-red numeral, **40 px at 393 (44 at 430, 32 at compact)**, with a 13 px `HIT FOR` label, in T4, T6, T7 alike; the "−n" still shows under the life numerals (CEO 2026-11-27). Every figure is the engine's (`pend.total` plus the reaction pumps, less the wall).
 
 ## T5 · The opponent's attack announced with its glimpse (`table-5-announce.html`)
 
@@ -112,6 +117,9 @@ A comparison sheet of four live iframes (it is the one page that scrolls; each f
 
 ---
 
+## T12 · The result plate (the flow's F7 word; review 2026-11-28 #4)
+The word **DAWNBREAK** stays (a standing user default). The line under it is told to YOU and the engine's `over` says how: **YOU WIN** (jade) with `<Foe> is out of life`; **YOU FALL** (life-red) with `<Foe> wins on life`; a draw (`winner: null`: the simultaneous KO of CR 4.5.4a, or a stalemate) reads **DRAW** (brass) with `Both heroes fall together` / `A dead position: neither hero can finish`; a concession reads `You conceded` / `<Foe> conceded`, a forfeit `left the table`. The copy is `DawnUIAnnounce.resultOf(over, viewer, names)` (pure, drilled); the flow's plate draws it through `html[data-over]` (set by `ui/table.js`) because the word itself is `ui/flow.js`'s. **The scrim is lighter: black at .58 (was .72), so ~40 % of the board's light stays and the position the game was decided on can be studied** (`KO_DIM` in `ui/director.js`). Life never reads below 0 (the engine clamps it, CR 2.5.3e: the UI does not).
+
 ## 13. The zones map (where every CR zone lives)
 
 | CR zone | where | notes |
@@ -134,10 +142,10 @@ A comparison sheet of four live iframes (it is the one page that scrolls; each f
 
 | | compact 375×548 | regular 393×660 | tall 430×932 |
 |---|---|---|---|
-| bout / half / hand / hub | 52 / 84 / 116 / 62 | 56 / 100 / 134 / 68 | 60 / 120 / 156 / 72 (safe areas added) |
-| stage height | 150 | 202 | 311 |
-| lane card | 44×61 | 44×61 | 48×67 |
-| marker row | 18 px: AP 15, coin 16, backs 13×18 step 7 | 33 px: 20 / 22 / 22×31 step 11 | 47 px: 24 / 26 / 28×39 step 13 |
+| bout / half / hand / hub | 52 / 84 / 116 / 62 | 56 / 100 / 134 / 68 | **393×852: 56 / 196 / 142 / 68 · 430×932: 60 / 210 / 156 / 72** (the half is two lane rows + a marker strip; safe areas added) |
+| stage height | 150 | 202 | **198 (393×852) · 224 (430×932)**: the stage is the REGULAR band's, the extra height goes to the boards |
+| lane card | 44×61 | 44×61 | **56×78 (393×852) · 60×84 (430×932)**, in two rows of 5 columns (DEV-6) |
+| marker row | 18 px: AP 15, coin 16, backs 13×18 step 7 | 33 px: 20 / 22 / 22×31 step 11 | 47 px: 24 / 26 / 28×39 step 13 ; **tall: a 28 px strip at 393 (AP 20, coin 22, backs 20×28 step 10), 32 at 430 (22 / 24 / 22×31 step 11)** |
 | hand card | 70×98 | 80×112 | 92×128 |
 | chain attack | 92×128 | 112×156 | 130×182 (150×209 at 932) |
 | blockers | 52×73 | 64×89 | 74×103 |
@@ -146,9 +154,9 @@ A comparison sheet of four live iframes (it is the one page that scrolls; each f
 | life numeral | 30 | 34 | 38 |
 | announcer | slab 48 h, line 26 px | 60 h, 30 px | 60 h, 30 px |
 | glimpse | 190×265 (deviation: 52+48+265 must fit above the tray) | 232×324 | 262×366 |
-| hit-for | 26 px numeral (life 30), 82 wide | 30 px (life 34), 82 wide | 34 px (life 38), 82 wide — CEO 2026-11-27: always under the life numerals |
+| hit-for | 32 px numeral, 70 wide | **40 px** (life 34), 82 wide | **44 px** (life 38), 82 wide: the one figure that out-sizes the life numerals (DEV-7) |
 | primary | 48 tall, fit rule starts at 20 px | 52 | 54 |
-Nothing is removed at any band; the stage takes the slack (tall adds mat, not chrome).
+Nothing is removed at any band. At the tall band the extra height goes to the BOARDS (DEV-6), not to bare plain: the stage keeps the regular band's height and the chain card the regular band's size (112×156 at 393, 130×182 at 430).
 
 ## 15. Box-check results (Playwright, `?noframe`, real viewports)
 

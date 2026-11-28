@@ -531,13 +531,17 @@ KINDS.start = { lane: "q", hooks: ["commit"], skipCap: 300, phases: [
     return ph("leave", [it("win", 0, c.rm ? c.fade() : c.d(c.T.fast + 40), c.rm ? fadeKf(1, 0) : [{ transform: "translate3d(0,0,0)", opacity: 1 }, { transform: "translate3d(100%,0,0)", opacity: 0 }], c.E["in"])], []);
   }] };
 
+/* how dark the KO dims the table (black at this opacity): the board keeps ~40% of its light so the finish can be studied
+   (review 2026-11-28 #4; it was .72, which hid the position the game was lost or won on) */
+var KO_DIM = .58;
+
 /* §3.18 the KO: lethal hit-stop (total stillness), then dawn. 1020 ms after contact + the result hold. */
 KINDS.ko = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase,
   function (b, c) {
     var T = c.T, E = c.E, P = b.pose || {}, items = [], cues = [cue(0, "hit7", { gain: 1 })];
     if (c.rm) {
       items.push(it("flash", 0, c.fade(), fadeKf(.9, 0), "linear"));
-      items.push(it("dim", 0, 0, fadeKf(0, .72), "linear", { keep: true }));
+      items.push(it("dim", 0, 0, fadeKf(0, KO_DIM), "linear", { keep: true }));
       items.push(it("result", 0, 0, fadeKf(0, 1), "linear", { keep: true }));
       if (P.loser) items.push(it("loser", 0, 0, [{ transform: tf(moved(P.loser, 0, 90)), opacity: 0 }, { transform: tf(moved(P.loser, 0, 90)), opacity: 0 }], "linear", { keep: true }));
       cues.push(cue(120, "ko"));
@@ -549,7 +553,7 @@ KINDS.ko = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase,
     if (b.from != null && b.to != null)
       items.push(it("ghost", hs, c.d(T.ghostDrain), [{ transform: "scaleX(" + r2(b.from) + ")" }, { transform: "scaleX(" + r2(b.to) + ")" }], E.inout, { keep: true }));
     if (P.loser) items.push(it("loser", hs, c.d(520), [{ transform: tf(P.loser), opacity: 1 }, { transform: tf({ x: P.loser.x, y: P.loser.y + 90, s: P.loser.s, r: 6 }), opacity: 0 }], E["in"], { keep: true }));
-    items.push(it("dim", hs, c.d(T.emph + 120), fadeKf(0, .72), E.out, { keep: true }));
+    items.push(it("dim", hs, c.d(T.emph + 120), fadeKf(0, KO_DIM), E.out, { keep: true }));
     cues.push(cue(hs, "ko"));
     items.push(it("sweep", hs + c.d(220), c.d(520), [{ transform: "scaleX(0)", opacity: 1 }, { transform: "scaleX(1)", opacity: 1, offset: .6 }, { transform: "scaleX(1)", opacity: 0 }], E.out));
     items.push(it("result", hs + c.d(440), c.d(T.slam + 60), [{ transform: "scale(1.6)", opacity: 0 }, { transform: "scale(.96)", opacity: 1, offset: .6 }, { transform: "scale(1)", opacity: 1 }], E.slam, { keep: true }));

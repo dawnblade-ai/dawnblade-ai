@@ -36,6 +36,18 @@ var upper = function(s){ return String(s == null ? "" : s).toUpperCase(); };
 var REACTION_SUBS = {"attack reaction": 1, "defense reaction": 1, "instant": 1};
 var CARD_W = 236, CARD_H = 330;     /* the flying clone is sized once, at glimpse size (MOTION 1.2) */
 
+/* THE RESULT, said to the viewer (review 2026-11-28 #4): personal and asymmetric. `over` = the engine's {winner, how}; `names` = the seats' names.
+   -> {kind: "win" | "fell" | "draw", line, sub}. The word DAWNBREAK stays; the line under it says what happened to YOU, and the sub says how.
+   A draw (winner null: the simultaneous KO of CR 4.5.4a, or a dead position) is never told as somebody's win. Adds no fact: both fields are the engine's. */
+function resultOf(over, viewer, names){
+  var o = over || {}, nm = function(i){ return (names && names[i]) || "They"; }, foe = nm(1 - viewer), how = o.how;
+  if(o.winner == null) return {kind: "draw", line: "DRAW", sub: how === "stalemate" ? "A dead position: neither hero can finish" : "Both heroes fall together"};
+  if(o.winner === viewer){
+    return {kind: "win", line: "YOU WIN", sub: how === "concession" ? foe + " conceded" : how === "forfeit" ? foe + " left the table" : foe + " is out of life"};
+  }
+  return {kind: "fell", line: "YOU FALL", sub: how === "concession" ? "You conceded" : how === "forfeit" ? "You left the table" : nm(o.winner) + " wins on life"};
+}
+
 /* the name a slab speaks for a seat: the viewer's own seat is "YOU" */
 function seatName(seat, viewer, view){
   if(seat === viewer) return "YOU";
@@ -55,7 +67,7 @@ function beatsFor(step, viewer, view){
   var lifeLines = lines.filter(function(l){ return l.k === "life"; });
   var used = new Set();
   var over = next.over && !(prev.over) ? next.over : null;
-  var loser = over ? 1 - over.winner : null;
+  var loser = over && over.winner != null ? 1 - over.winner : null;   /* a draw (winner null) has no loser: both fell, or nothing could finish; its ko beat (side 1 by convention, so both seats are told the same story) pulls no portrait down */
 
   lines.forEach(function(l){
     var own = l.seat === viewer;
@@ -111,10 +123,10 @@ function beatsFor(step, viewer, view){
     else if(d > 0) out.push({kind: "lifegain", side: side, n: d, from: clamp01((hp - d) / maxHp(side)), to: clamp01(hp / maxHp(side)), line: m});
   });
   function lethalOr(side, dmg, from, to, dead, source){
-    if(dead || (over && loser === side)) return {kind: "ko", side: side, winner: over ? over.winner : 1 - side, dmg: dmg, from: clamp01(from), to: 0, source: source || ""};
+    if(dead || (over && loser === side)) return {kind: "ko", side: side, winner: over ? over.winner : 1 - side, dmg: dmg, from: clamp01(from), to: 0, how: over ? over.how : "life", source: source || ""};
     return {kind: "hit", side: side, dmg: dmg, from: clamp01(from), to: clamp01(to), source: source || ""};
   }
-  if(over && !out.some(function(b){ return b.kind === "ko"; })) out.push({kind: "ko", side: loser, winner: over.winner, dmg: 0, from: 0, to: 0, source: over.how || ""});
+  if(over && !out.some(function(b){ return b.kind === "ko"; })) out.push({kind: "ko", side: loser == null ? 1 : loser, winner: over.winner, dmg: 0, from: 0, to: 0, how: over.how, source: over.how || ""});
 
   /* cards dealt: the deck shrank and the hand grew by the same count (a draw; a retrieve does not shrink the deck).
      The viewer's own cards may be named — only if the viewer may know them; theirs are backs and a number. */
@@ -255,9 +267,9 @@ function createAnnouncer(o){
         var b2 = {kind: d.kind, side: victim, dmg: d.dmg, from: d.from, to: d.to, lunge: !!atk,
           els: {attacker: atk && atk.el, world: elOf("world"), flash: elOf("flash", victim), pop: pop, ghost: elOf("ghost", victim),
                 loser: elOf("loser", victim), dim: q("dim"), sweep: q("sweep"), result: q("result")},
-          pose: {home: home, hit: hit, away: hit, loser: d.kind === "ko" ? poseOf(R("loser", victim)) : undefined},
+          pose: {home: home, hit: hit, away: hit, loser: d.kind === "ko" && d.winner != null ? poseOf(R("loser", victim)) : undefined},
           contact: function(bb){ if(pop) pop.textContent = "-" + bb.dmg; if(o.onContact) o.onContact(d, bb); },
-          begin: function(){ if(atk) atk.el.style.opacity = "1"; if(d.kind === "ko"){ var r = q("result"); if(r){ var w = r.querySelector("span"); if(w) w.textContent = (d.winner === viewer ? "YOU WIN" : upper((view.names && view.names[d.winner]) || "THEY") + " WINS"); } } },
+          begin: function(){ if(atk) atk.el.style.opacity = "1"; if(d.kind === "ko"){ var r = q("result"); if(r){ var res = resultOf({winner: d.winner, how: d.how}, viewer, view.names), w = r.querySelector("span"), sub = r.querySelector("small"); if(w) w.textContent = res.line; if(sub) sub.textContent = res.sub; } } },
           commit: function(){ drop(atk); land(d); }};
         return [b2];
       }
@@ -327,9 +339,9 @@ function Announcer(props){
     <div class="an-slab" data-b="slab"><small></small><b></b></div>
     <div class="an-slab an-banner" data-b="banner"><b></b></div>
     <div class="an-dim"></div><div class="an-sweep"></div>
-    <div class="an-result" data-b="result"><b>DAWNBREAK</b><span></span></div>
+    <div class="an-result" data-b="result"><b>DAWNBREAK</b><span></span><small></small></div>
   </div>`;
 }
 
-return {beatsFor: beatsFor, createAnnouncer: createAnnouncer, Announcer: Announcer, defaultLayout: defaultLayout, poseOf: poseOf, seatName: seatName, CARD_W: CARD_W, CARD_H: CARD_H};
+return {beatsFor: beatsFor, createAnnouncer: createAnnouncer, Announcer: Announcer, defaultLayout: defaultLayout, poseOf: poseOf, seatName: seatName, resultOf: resultOf, CARD_W: CARD_W, CARD_H: CARD_H};
 });
