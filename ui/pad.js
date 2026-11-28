@@ -9,6 +9,8 @@
        empty(start)               a pad for two seats whose life starts at start = [hp0, hp1]
        record(pad, step)          the pad after one accepted action (engine/announce.js's `marks` says what changed)
        columns(pad, names)        what the paper shows: per seat, the old totals struck, the changes, the current total
+     RESULT SHEET (F7), pure
+       finals(pad) · biggestHit(pad) · coachLine(pad, names) · runOf(games) · chips(model, DawnUICircuit)
      RENDER (Preact + htm)
        Paper({pad, names, first, turn, result, winner})   the paper, inside the stage
        PadSheet({...})                                    scrim + paper + close (F6)
@@ -55,6 +57,54 @@ function columns(pad, names){
   });
 }
 
+/* ---------------- the result sheet's facts (F7): all read from the pad and the Circuit's store, never invented ---------------- */
+/* where each seat ended: the pad's current totals (no clamp here: the engine floors life at 0 and the pad writes what it says) */
+function finals(pad){ return [0, 1].map(function(i){ var s = pad.seats[i]; return s.length ? s[s.length - 1].total : pad.start[i]; }); }
+
+/* the biggest single loss of life on the pad: {seat, turn, amount, source} or null (the first of equals wins: earliest turn) */
+function biggestHit(pad){
+  var best = null;
+  [0, 1].forEach(function(i){
+    pad.seats[i].forEach(function(e){
+      if(e.delta < 0 && (!best || -e.delta > best.amount || (-e.delta === best.amount && e.turn < best.turn))) best = {seat: i, turn: e.turn, amount: -e.delta, source: e.source || ""};
+    });
+  });
+  return best;
+}
+
+/* the one line under the paper: a fact the pad holds, said plainly. No life lost at all says so. */
+function coachLine(pad, names){
+  var b = biggestHit(pad);
+  if(!b) return "Nobody lost any life.";
+  return "Biggest hit: " + b.amount + " on " + (b.seat === 0 ? "you" : names[1] || "them") + ", T" + b.turn + (b.source ? " (" + b.source + ")" : "") + ".";
+}
+
+/* the run at the end of the Circuit's games on this phone (ranked games live on the server's ladder): {kind:"w"|"l"|"d", n} or null */
+function runOf(games){
+  var last = null, n = 0;
+  for(var i = games.length - 1; i >= 0; i--){
+    var g = games[i]; if(!g || g.kind === "ranked") continue;
+    if(last === null){ last = g.result; n = 1; } else if(g.result === last) n++; else break;
+  }
+  return last ? {kind: last, n: n} : null;
+}
+
+/* the chips on the sheet, from the model app.js holds for a recorded game ({kind, store, ranked}) and the Circuit's public API (C = DawnUICircuit):
+   [{k:"saved"|"rec"|"run", t}]. A ranked game is saved when the server's numbers have arrived (the plate says the rest); nothing recorded, nothing said. */
+function chips(m, C){
+  if(!m || m.kind === "none") return [];
+  if(m.kind === "ranked") return m.ranked && m.ranked.state === "ok" ? [{k: "saved", t: "Saved to your record"}] : [];
+  var out = [{k: "saved", t: "Saved to your record"}], st = m.store;
+  if(!st || !C || !st.games) return out;
+  try {
+    var t = C.tallies(st).total;
+    if(t.w + t.l + t.d > 0) out.push({k: "rec", t: t.w + "–" + t.l + (t.d ? "–" + t.d : "") + " on this phone"});
+    var r = runOf(st.games);
+    if(r && r.kind === "w" && r.n >= 2) out.push({k: "run", t: r.n + " wins in a row"});
+  } catch(e){}
+  return out;
+}
+
 /* a line's words: "T4 Shrill of Skullform −4" is rendered as three spans; this is the same thing as text (a drill's reading) */
 function lineText(r){ return "T" + r.turn + (r.src ? " " + r.src : "") + " " + r.text; }
 
@@ -62,14 +112,15 @@ function lineText(r){ return "T" + r.turn + (r.src ? " " + r.src : "") + " " + r
 var P = root.htmPreact || {};
 var html = P.html, useRef = P.useRef, useEffect = P.useEffect;
 
-function Ring(){
-  return html`<svg class="ring" viewBox="0 0 70 62" style="left:-26px;top:-12px;width:74px;height:64px"><path d="M14 44C3 26 20 6 40 6c20 0 31 20 18 38-9 12-32 13-42-2" fill="none" stroke="#B3261E" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+function Ring(p){
+  return html`<svg class="ring" viewBox="0 0 70 62" style=${p && p.small ? "left:-17px;top:-9px;width:52px;height:45px" : "left:-26px;top:-12px;width:74px;height:64px"}><path d="M14 44C3 26 20 6 40 6c20 0 31 20 18 38-9 12-32 13-42-2" fill="none" stroke="#B3261E" stroke-width="3.2" stroke-linecap="round"/></svg>`;
 }
 
 /* the paper. `result` = the result sheet (winner's final total ringed, GG); `names` = [you, them] hero names. */
 function Paper(p){
   var cols = columns(p.pad, p.names), ref = useRef(null);
-  useEffect(function(){ var e = ref.current; if(e) e.scrollTop = e.scrollHeight; }, [p.pad]);
+  /* the working pad opens at its newest line; the RESULT opens at the top so both columns show (the shorter one used to scroll out of sight: a blank page) */
+  useEffect(function(){ var e = ref.current; if(e) e.scrollTop = p.result ? 0 : e.scrollHeight; }, [p.pad, p.result]);
   var heading = (p.names[0] || "You") + " vs " + (p.names[1] || "Them");
   var sub = p.result ? (p.winner === 0 ? "You won" : (p.names[1] || "They") + " won") + " · turn " + p.turn
     : (p.first === 0 ? "You went first" : (p.names[1] || "They") + " went first") + " · turn " + p.turn;
@@ -79,14 +130,16 @@ function Paper(p){
     ${p.onClose ? html`<button class="ib pen" aria-label="Close" data-tap data-b="pad-close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>` : null}
     <div class="cols" ref=${ref} data-b="cols">
       ${cols.map(function(c){
-        return html`<div data-b=${"col-" + c.seat}><h4>${c.seat === 0 ? "You" : c.name}</h4>
+        return html`<div data-b=${"col-" + c.seat}><h4>${c.seat === 0 ? "You" : c.name}${p.result ? html`<span class="fin" data-b=${"fin-" + c.seat}>${c.cur}${p.winner === c.seat ? html`<${Ring} small=${true}/>` : null}</span>` : null}</h4>
           ${c.rows.map(function(r){
             return r.k === "a"
               ? html`<div class="r a"><em>T${r.turn}</em>${r.src}<b>${r.text}</b></div>`
-              : html`<div class=${"r t " + r.cls} style=${p.result && r.cls === "cur" && p.winner === c.seat ? "margin-left:14px" : ""}>${r.v}${p.result && r.cls === "cur" && p.winner === c.seat ? html`<${Ring}/>` : null}</div>`;
+              : html`<div class=${"r t " + r.cls} >${r.v}</div>`;
           })}</div>`;
       })}
     </div>
+    ${p.result ? html`<div class="sum" data-b="res-sum"><p class="sl" data-b="res-line">${coachLine(p.pad, p.names)}</p>
+      ${p.chips && p.chips.length ? html`<div class="pchips" data-b="res-chips">${p.chips.map(function(c){ return html`<span class=${"pc " + c.k} data-b=${"chip-" + c.k}>${c.k === "saved" ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` : null}${c.t}</span>`; })}</div>` : null}</div>` : null}
     ${p.result ? html`<span class="gg" style="top:26px;right:14px">GG</span>` : html`<p class="pnote">Life totals and where they came from. Nothing else.</p>`}
   </div>`;
 }
@@ -99,5 +152,5 @@ function PadSheet(p){
   </div></div>`;
 }
 
-return {empty: empty, record: record, columns: columns, signed: signed, lineText: lineText, Paper: Paper, PadSheet: PadSheet};
+return {empty: empty, record: record, columns: columns, finals: finals, biggestHit: biggestHit, coachLine: coachLine, runOf: runOf, chips: chips, signed: signed, lineText: lineText, Paper: Paper, PadSheet: PadSheet};
 });

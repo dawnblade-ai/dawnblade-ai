@@ -13,7 +13,7 @@
 </head>
 <body>
 <!-- ?v=ko  the climax frame (MOTION 3.18 at ~850 ms): you win.  ?v=lose  the same frame when you lose: the word is the same word.
-     ?v=pad the pad becomes the result sheet: winner ringed in red pencil, GG, then Rematch / New opponent / Leave. -->
+     ?v=pad the pad becomes the result sheet: winner ringed in red pencil, GG, each column headed by where it ended (the winner's ringed), a strip (the pad's biggest hit + Saved / record / run chips), a .86 scrim, then Rematch (the one primary) / New opponent / Leave. -->
 <div class="stage f7" data-variants="ko|lose|pad" data-default="ko">
   <div class="bg">
     <div data-vs="ko" data-tbl='{"yl":7,"ol":0,"ym":18,"om":20,"turn":6,"mine":false,"nohub":1}'></div>
@@ -21,7 +21,7 @@
     <div data-vs="pad" data-tbl='{"yl":7,"ol":0,"ym":18,"om":20,"turn":6,"mine":false,"nohub":1}'></div>
   </div>
   <div class="frame">
-    <div class="veil"></div>
+    <div class="veil" data-vs="ko lose"></div><div class="veil res" data-vs="pad"></div>
     <!-- KO + lose: the world is dimmed to .72 below the bout; the bout stays lit (both final totals, same size, same place) -->
     <div data-vs="ko lose">
       <div class="word"><b>Dawn</b><b>break</b><span data-vs="ko">You win</span><span data-vs="lose">Viserai wins</span><i data-vs="ko"></i><i class="o" data-vs="lose"></i></div>
@@ -36,18 +36,20 @@
         <i class="tape a"></i><i class="tape b"></i>
         <div class="ph"><h3>Iyslander vs Viserai</h3><p data-vs="pad">You won · turn 6</p></div>
         <div class="cols">
-          <div><h4>You</h4>
+          <div><h4>You<span class="fin">7<svg class="ring" viewBox="0 0 70 62" style="left:-17px;top:-9px;width:52px;height:45px"><path d="M14 44C3 26 20 6 40 6c20 0 31 20 18 38-9 12-32 13-42-2" fill="none" stroke="#B3261E" stroke-width="3.2" stroke-linecap="round"/></svg></span></h4>
             <div class="r t x">18</div><div class="r a"><em>T2</em>Runerager Swarm<b>−3</b></div>
             <div class="r t x">15</div><div class="r a"><em>T4</em>Shrill of Skullform<b>−4</b></div>
             <div class="r t x">11</div><div class="r a"><em>T6</em>Hit the High Notes<b>−4</b></div>
-            <div class="r t cur" style="margin-left:14px">7<svg class="ring" viewBox="0 0 70 62" style="left:-26px;top:-12px;width:74px;height:64px"><path d="M14 44C3 26 20 6 40 6c20 0 31 20 18 38-9 12-32 13-42-2" fill="none" stroke="#B3261E" stroke-width="3.2" stroke-linecap="round"/></svg></div></div>
-          <div><h4>Viserai</h4>
+            <div class="r t cur">7</div></div>
+          <div><h4>Viserai<span class="fin">0</span></h4>
             <div class="r t x">20</div><div class="r a"><em>T1</em>Polar Cap<b>−4</b></div>
             <div class="r t x">16</div><div class="r a"><em>T3</em>Voltic Bolt<b>−5</b></div>
             <div class="r t x">11</div><div class="r a"><em>T5</em>Ice Bolt<b>−5</b></div>
             <div class="r t x">6</div><div class="r a"><em>T6</em>Emeritus Scolding<b>−6</b></div>
             <div class="r t cur">0</div></div>
         </div>
+        <div class="sum"><p class="sl">Biggest hit: 6 on Viserai, T6 (Emeritus Scolding).</p>
+          <div class="pchips"><span class="pc saved"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved to your record</span><span class="pc">12–5 on this phone</span><span class="pc run">3 wins in a row</span></div></div>
         <span class="gg" style="top:26px;right:14px">GG</span>
       </div>
       <div class="acts2">
@@ -61,7 +63,7 @@
 <script>
   /* the lose frame: your portrait fell, theirs stays; the pad variant: the loser's portrait is greyed too */
   (function(){var v=FLOW.v;var s=document.querySelectorAll('[data-vs~="'+v+'"] .tbl .side');if(v==='lose'&&s[0])s[0].classList.add('fell');else if(s[1])s[1].classList.add('fell');})();
-  (function(){var c=document.querySelector('.cols');if(c)c.scrollTop=c.scrollHeight;})();
+  /* the result opens at the TOP so both columns show (the pad itself opens at its newest line, F6) */
 </script>
 </body>
 </html>

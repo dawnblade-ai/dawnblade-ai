@@ -5,7 +5,7 @@
    the phone rules are docs/crescendo/PHONE.md. Only the stage rule below reads env(): it pads the safe
    areas ONCE (PHONE rule 6); nothing else pads for them. --vh is set by ui/boot.js and nowhere else.
    ========================================================================== */
-:root{--vh:100svh}
+:root{--vh:100svh;--sec-ring:rgba(207,202,189,.42)}   /* a secondary pill's 1 px light rim: the dark fill alone read as disabled (REVIEW-2 #22). Defined here once; flow.css and the mockups use it. */
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--mat-0);
   -webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #app{position:fixed;inset:0}
@@ -94,9 +94,9 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 .btn{font:var(--t-btn);letter-spacing:var(--track-btn);text-transform:uppercase;border:0;color:var(--ink-inv);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--btn-h);min-width:var(--btn-min-w);padding:0 24px;border-radius:var(--r-btn);background:linear-gradient(to bottom,#FBF7EC,#E8E0CC);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 #8f8671,0 8px 16px rgba(0,0,0,.5);position:relative;top:0;flex:none;-webkit-appearance:none;transition:none;touch-action:manipulation;white-space:nowrap}
 .btn.primary{flex:1;min-width:0;padding:0 14px}
 .btn:active,.btn.pressed{top:3px;background:linear-gradient(to bottom,#E3DBC6,#D3CBB5);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 1px 0 #8f8671,0 2px 6px rgba(0,0,0,.5)}
-.btn.sec{height:var(--btn-sec-h);min-width:var(--btn-sec-h);padding:0 14px;font-size:16px;letter-spacing:.06em;color:var(--ink-0);background:var(--mat-3);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 0 #0b1013,0 6px 12px rgba(0,0,0,.4);border-radius:22px}
+.btn.sec{height:var(--btn-sec-h);min-width:var(--btn-sec-h);padding:0 14px;font-size:16px;letter-spacing:.06em;color:var(--ink-0);background:var(--mat-3);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,inset 0 0 0 1px var(--sec-ring),0 3px 0 #0b1013,0 6px 12px rgba(0,0,0,.4);border-radius:22px}
 .btn.sec.sq{padding:0;width:var(--btn-sec-h)}
-.btn.sec:active,.btn.sec.pressed{top:2px;background:#2a373d;box-shadow:0 1px 0 #0b1013}
+.btn.sec:active,.btn.sec.pressed{top:2px;background:#2a373d;box-shadow:inset 0 0 0 1px var(--sec-ring),0 1px 0 #0b1013}
 .btn.dis{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1.5px var(--rail);pointer-events:none}
 .btn.ref{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 #8f8671,0 0 0 2px var(--refused),0 8px 16px rgba(0,0,0,.5)}
 .btn svg{width:20px;height:20px}

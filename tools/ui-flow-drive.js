@@ -9,7 +9,7 @@
    JOURNEY title -> (PLAY) sit down -> (SHUFFLE UP) a table mounts -> the menu -> concede -> the result frame -> the result pad ->
            LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals.
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead] [--shots <dir>]
+   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead] [--shots <dir>] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -498,6 +498,20 @@ async function journey(pw, browser, engine, vp, o){
     await page.evaluate(() => document.querySelector('[data-b="row-concede"]').click()); await need('[data-b="concede-sheet"]', "Concede asks");
     await tapB(page, "concede"); await need('[data-b="word"]', "conceding shows the result frame (DAWN / BREAK)"); await settle(page, 900); await sh("4-result");
     await tapB(page, "continue"); await need('[data-b="result-pad"]', "a tap continues to the result pad"); await sh("5-pad");
+    /* REVIEW-2 #5/#25: both columns show a final total inside the paper, the sheet says it is saved, REMATCH is the one cream primary */
+    await settle(page, 500);
+    const rs = await page.evaluate(() => {
+      const box = q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, r: r.right, b: r.bottom}; };
+      const paper = box('[data-b="paper"]'), inside = b => b && paper && b.x >= paper.x - 1 && b.r <= paper.r + 1 && b.y >= paper.y - 1 && b.b <= paper.b + 1;
+      const cols = [0, 1].map(i => { const h = document.querySelector('[data-b="col-' + i + '"] h4'); const r = h && h.getBoundingClientRect(); return r && r.height > 0 && inside({x: r.x, r: r.right, y: r.y, b: r.bottom}) && !!document.querySelector('[data-b="fin-' + i + '"]') && /\d/.test(document.querySelector('[data-b="fin-' + i + '"]').textContent); });
+      const prim = [...document.querySelectorAll('[data-b="result-pad"] .btn')].filter(b => !b.classList.contains("sec") && !b.classList.contains("dis"));
+      return {cols, line: !!document.querySelector('[data-b="res-line"]'), saved: !!document.querySelector('[data-b="chip-saved"]'), prim: prim.map(b => b.dataset.b)};
+    });
+    if(!rs.cols[0] || !rs.cols[1]) bad.push("the result pad: a column's head and final total are not both inside the paper " + JSON.stringify(rs.cols));
+    if(!rs.line) bad.push("the result pad: no summary line");
+    if(!rs.saved) bad.push('the result pad: no "Saved to your record" chip');
+    if(rs.prim.join() !== "rematch") bad.push("the result pad: the one primary should be REMATCH, found [" + rs.prim + "]");
+    steps.push("the result pad: both columns end on a total, saved chip, one primary");
     await tapB(page, "leave"); await need(".f1", "LEAVE returns to the title");
     await tapB(page, "gear"); await need('[data-b="menu-sheet"]', "the title's gear menu opens"); await tapB(page, "menu-close");
     const ev = await page.evaluate(() => { const s = window.DawnUIApp && window.DawnUIApp.session && window.DawnUIApp.session(); return s ? s.events().length : 0; });
@@ -524,7 +538,7 @@ async function main(){
   for(const engine of engines){
     const browser = await launch(pw, engine);
     try {
-      if(!only || only === "boxes") for(const sc of SCREENS) for(const vp of VIEWPORTS){
+      if(!only || only === "boxes") for(const sc of SCREENS.filter(x => !arg("--screen") || x.id.toLowerCase().includes(arg("--screen").toLowerCase()))) for(const vp of VIEWPORTS.filter(v => !arg("--vp") || v[0] + "x" + v[1] === arg("--vp"))){
         const r = await boxesFor(pw, browser, engine, vp, sc, o);
         r.diffs.forEach(d => diffsSeen.add(d));
         if(r.bad.length) failed = true;
@@ -555,6 +569,30 @@ async function main(){
         const okp = t === "Looking for another player." && !e2.length;
         if(!okp) failed = true;
         console.log(`${okp ? "PASS" : "FAIL"}  ${engine.padEnd(8)} ${"F9 honesty".padEnd(14)} 393x660  the server wait says "${t}"${e2.length ? " " + e2[0] : ""}`);
+      }
+      if(!only || only === "modes"){
+        /* REVIEW-2 #7 #8 #10: F2 says no step count and lights no way on a first visit, the Circuit row has its glyph; F3 tiles carry a class line and the scroll cue */
+        for(const vp of [[375, 548], [393, 660]]){
+          const e3 = [], pg = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2", e3); await settle(pg.page, 300);
+          const f2 = await pg.page.evaluate(() => ({ step: /step \d of/i.test(document.querySelector(".f2 .hdr h1").textContent), lead: document.querySelectorAll(".f2 .mode.lead").length,
+            glyph: [...document.querySelectorAll('.f2 [data-b="mode-circuit"] .pic svg use')].every(u => document.getElementById((u.getAttribute("href") || "").slice(1))) && !!document.querySelector('.f2 [data-b="mode-circuit"] .pic svg') }));
+          await pg.context.addInitScript(() => { try { localStorage.setItem("dawnui.lastway", "ai"); } catch(e){} });   /* seeded on every load: file:// storage does not always survive a navigation on Chromium */
+          await pg.page.goto(PLAY + "?screen=f2"); await settle(pg.page, 300);
+          const lit = await pg.page.evaluate(() => [...document.querySelectorAll(".f2 .mode.lead")].map(e => e.dataset.b));
+          await pg.page.goto(PLAY + "?screen=f3"); await settle(pg.page, 300);
+          const f3 = await pg.page.evaluate(() => { const t = [...document.querySelectorAll(".f3 .tile")]; const tc = t.map(x => x.querySelector(".tc")); return { n: t.length, classes: tc.filter(e => e && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) >= 12).length,
+            cue: (document.querySelector('.f3 [data-b="gfade"]') || {}).textContent, last: [...document.querySelectorAll(".f3 .lastdot")].every(e => parseFloat(getComputedStyle(e).fontSize) >= 11) }; });
+          await pg.context.close();
+          const why = [];
+          if(f2.step) why.push("F2 still says Step n of 3"); if(f2.lead) why.push("F2 lights a way on a first visit"); if(!f2.glyph) why.push("the Circuit row has no glyph");
+          if(lit.join() !== "mode-ai") why.push("F2 should light only the last-used way, lit: [" + lit + "]");
+          if(!f3.n || f3.classes !== f3.n) why.push("F3: " + f3.classes + " of " + f3.n + " tiles carry a class line of 12 px+");
+          if(!/^\d+ heroes$/.test((f3.cue || "").trim())) why.push('F3: the scroll cue says "' + f3.cue + '"');
+          if(!f3.last) why.push("F3: the LAST chip is under 11 px");
+          if(why.length) failed = true;
+          console.log(`${why.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"F2/F3 details".padEnd(14)} ${vp[0]}x${vp[1]}  no step count, last way lit, Circuit glyph, class lines, scroll cue`);
+          why.forEach(w => console.log("        " + w));
+        }
       }
       if(!only || only === "journey") for(const vp of VIEWPORTS){
         const r = await journey(pw, browser, engine, vp, o);

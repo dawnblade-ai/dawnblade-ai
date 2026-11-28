@@ -111,3 +111,45 @@ test("the pad is not a log: the module reads life marks and nothing from a card,
   for(const bad of [/\.feed\b/, /\.hand\b/, /\.phase\b/, /\.step\b/, /\.deck\b/, /\.grave\b/, /pitch/i]) assert.ok(!bad.test(src), "pad.js reads " + bad);
   assert.ok(/A\.marks\(/.test(src), "it asks the engine what changed");
 });
+
+/* ---------------- the result sheet's facts (F7, REVIEW-2 #5 #25): read from the pad and the Circuit's store, never invented ---------------- */
+const CIRCUIT = require("../ui/circuit.js");
+function padOf(start, seat0, seat1){ const m = a => a.map(([turn, delta, total, source]) => ({turn, delta, total, source})); return {start, seats: [m(seat0), m(seat1)], turn: 6}; }
+
+test("finals are the pad's own totals: a seat whose life never moved still shows its starting total (the blank column)", () => {
+  assert.deepEqual(PAD.finals(PAD.empty([20, 18])), [20, 18]);
+  assert.deepEqual(PAD.finals(padOf([20, 18], [], [[2, -3, 15, "Ice Bolt"]])), [20, 15]);
+  /* no clamp here: the engine floors life, the pad writes what the engine says */
+  assert.deepEqual(PAD.finals(padOf([20, 18], [[3, -21, -1, "X"]], [])), [-1, 18]);
+});
+
+test("the coach line is the biggest single loss the pad holds (earliest of equals), and says so when no life was lost", () => {
+  const pad = padOf([20, 20], [[2, -3, 17, "A"], [4, -6, 11, "Big One"]], [[5, -6, 14, "Later Six"], [6, +2, 16, "Heal"]]);
+  assert.deepEqual(PAD.biggestHit(pad), {seat: 0, turn: 4, amount: 6, source: "Big One"});
+  assert.equal(PAD.coachLine(pad, ["You", "Viserai"]), "Biggest hit: 6 on you, T4 (Big One).");
+  assert.equal(PAD.coachLine(padOf([20, 20], [], [[3, -5, 15, ""]]), ["You", "Viserai"]), "Biggest hit: 5 on Viserai, T3.");
+  assert.equal(PAD.coachLine(PAD.empty([20, 20]), ["You", "Viserai"]), "Nobody lost any life.");
+  assert.equal(PAD.biggestHit(padOf([20, 20], [[1, +2, 22, "Heal"]], [])), null, "a gain is not a hit");
+});
+
+test("the run counts this phone's games from the end; ranked games are the server's and are skipped", () => {
+  const g = (result, kind) => ({kind: kind || "ai", result});
+  assert.deepEqual(PAD.runOf([g("l"), g("w"), g("w"), g("w")]), {kind: "w", n: 3});
+  assert.deepEqual(PAD.runOf([g("w"), g("w"), g("l")]), {kind: "l", n: 1});
+  assert.deepEqual(PAD.runOf([g("w"), g("w", "ranked"), g("l", "ranked"), g("w")]), {kind: "w", n: 2});
+  assert.equal(PAD.runOf([]), null);
+});
+
+test("the chips come from the Circuit's own tallies: Saved always for a recorded game, the record, a run only from two wins", () => {
+  let st = CIRCUIT.empty("dev");
+  const rec = (id, result) => { const r = CIRCUIT.record(st, {id, kind: "ai", me: "iyslander", foe: "viserai", result, how: "life", turns: 6, life: [7, 0], first: 0, level: "sharp"}, [{k: "iyslander"}, {k: "viserai"}]); st = r.store; };
+  rec("a", "w");
+  assert.deepEqual(PAD.chips({kind: "ai", store: st}, CIRCUIT).map(c => c.t), ["Saved to your record", "1–0 on this phone"]);
+  rec("b", "w"); rec("c", "l"); rec("d", "w"); rec("e", "w");
+  assert.deepEqual(PAD.chips({kind: "ai", store: st}, CIRCUIT).map(c => c.t), ["Saved to your record", "4–1 on this phone", "2 wins in a row"]);
+  assert.deepEqual(PAD.chips(null, CIRCUIT), [], "nothing recorded, nothing said");
+  assert.deepEqual(PAD.chips({kind: "none"}, CIRCUIT), []);
+  assert.deepEqual(PAD.chips({kind: "ranked", ranked: {state: "wait"}, store: st}, CIRCUIT), [], "a ranked game is saved when the server's numbers arrive");
+  assert.deepEqual(PAD.chips({kind: "ranked", ranked: {state: "ok"}, store: st}, CIRCUIT).map(c => c.t), ["Saved to your record"]);
+  assert.deepEqual(PAD.chips({kind: "ai", store: st}, null).map(c => c.t), ["Saved to your record"], "no Circuit: the one fact we still know");
+});
