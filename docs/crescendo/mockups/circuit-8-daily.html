@@ -116,6 +116,59 @@ html[data-band=compact] .c8 .stack.two .faces{display:none}
 html[data-band=compact] .c8 .stack.two .only-c{display:flex!important}
 .c8 .only-c{display:none!important}
 html[data-band=compact] .c8 .vsm{top:30px;margin-top:-20px}
+/* ---- R2 BEGIN: the second design review (docs/crescendo/REVIEW-2.md #6 #11-#19 #21), 2026-11-28. Mirrored into every circuit-*.html mockup between the same markers by a plain copy with "" stripped. ---- */
+:root{--pt-dim:brightness(.8)}
+/* #6 one crop everywhere: the face, as F3 and the bout draw it (the card art centred is the text box); an untried hero is a little darker, never grey */
+.pt{background-position:50% 18%}
+.hrow.none .pt,.fg .f.no .pt,.c7 .rung.up .pt{filter:var(--pt-dim)}
+/* #21 eyebrows: 12 px and one step lighter */
+.cx .hdr h1 .sub{font-size:12px;line-height:14px;color:var(--ink-1)}
+.cx .mono{font-size:12px;line-height:14px;color:var(--ink-1)}
+.cx h2.ct{font-size:12px;line-height:14px;color:var(--ink-1)}
+.dayh{font-size:12px;color:var(--ink-1)}
+/* a cut-off list fades instead of stopping dead (#11 first view, #13) */
+.cx .sc{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
+.cx .scin{padding-bottom:36px}
+/* #11 C1: the reason to play one more */
+.cx .nxt{margin-top:8px;font:600 14px/19px var(--f-text);color:var(--ink-1)}
+.cx .nxt b{color:var(--brass-hi);font-weight:700}
+/* #12 each empty state has a glyph of its own; the C2 empty list is a list of ways in */
+.empty .glyph{width:64px;height:64px;border-radius:50%;margin-bottom:6px;display:grid;place-items:center;background:var(--mat-0);color:var(--brass-hi);box-shadow:inset 0 0 0 1.5px rgba(216,162,62,.7)}
+.hrow .try{height:26px;padding:0 10px;border-radius:13px;font:600 12px/26px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-0);box-shadow:inset 0 0 0 1.5px var(--ink-2);flex:none}
+/* #13 C3: the chips fade at the edge; the sentence under a row is plain words, the time rides the right edge */
+.fchips{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.fchips::after{content:"";flex:none;width:28px}
+.gm .ss{font:500 12px/16px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1)}
+.gm .rgt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.gm .rgt .tm{font:600 12px/14px var(--f-mono);letter-spacing:.04em;color:var(--ink-2)}
+/* #14 C3 detail: label and value sit together, 12 px at least */
+.dl{justify-content:flex-start;align-items:center;gap:12px}
+.dl .k{width:132px;flex:none;font-size:12px;line-height:14px;color:var(--ink-1)}
+.dl .v{text-align:left}
+.sheet.cs .hint{font-size:14px;line-height:19px;color:var(--ink-1)}
+/* #15 C4: the rules in one line, the rest behind (i) */
+.c4 .lnote{position:absolute;left:var(--gut);right:6px;top:108px;height:44px;display:flex;align-items:center;gap:4px}
+.c4 .lnote .t13{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c4 .lnote .inf{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--ink-1);border-radius:50%}
+.c4 .lnote .inf:active{background:rgba(255,255,255,.08)}
+/* #17 C6: the run is the headline of the daily card; the reset line is 12 px and stays on the small phone */
+.c6 .k1 .strk{font:800 18px/20px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--brass-hi);margin-top:3px}
+.c6 .k1 .ft{position:absolute;left:14px;right:14px;bottom:12px}
+html[data-band=compact] .c6 .k1 .ft{display:block;bottom:8px}
+html[data-band=compact] .c6 .k1 .pt{--s:40px!important}
+html[data-band=compact] .c6 .k1 .row+.row{margin-top:8px!important}
+html[data-band=compact] .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top:2px}
+/* #18 C7: gold marks only the next rung, green what is cleared, a lock what is ahead; a bar you can see */
+.c7 .rung.sel{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px var(--ink-1)}
+.c7 .rung.next,.c7 .rung.sel.next{background:rgba(216,162,62,.09);box-shadow:inset 0 0 0 1.5px rgba(216,162,62,.7)}
+.c7 .rung .go{background:var(--ink-0)}
+.c7 .rung.next .go{background:var(--brass)}
+.c7 .rung .lk{width:24px;height:24px;display:grid;place-items:center;color:var(--ink-2);flex:none}
+.c7 .tier .cnt{font:800 16px/18px var(--f-display);letter-spacing:.04em;color:var(--ink-1);margin-bottom:2px}
+.c7 .tier .stamp{background:var(--gain)}
+.c7 .bar2 .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.c7 .bar2 .tr i{background:var(--gain)}
+/* R2 END */
 </style>
 <script src="stage.js"></script>
 </head>

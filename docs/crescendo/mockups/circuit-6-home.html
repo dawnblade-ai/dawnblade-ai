@@ -110,6 +110,59 @@ html[data-band=compact] .c6 .tilerow .tilel{height:48px}
 .c6 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:12px;background:var(--mat-0);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-1)}
 .c6 .pill.br{color:var(--brass-hi);box-shadow:inset 0 0 0 1px rgba(216,162,62,.6)}
 .c6 .pill.w{color:var(--gain);box-shadow:inset 0 0 0 1px currentColor}
+/* ---- R2 BEGIN: the second design review (docs/crescendo/REVIEW-2.md #6 #11-#19 #21), 2026-11-28. Mirrored into every circuit-*.html mockup between the same markers by a plain copy with "" stripped. ---- */
+:root{--pt-dim:brightness(.8)}
+/* #6 one crop everywhere: the face, as F3 and the bout draw it (the card art centred is the text box); an untried hero is a little darker, never grey */
+.pt{background-position:50% 18%}
+.hrow.none .pt,.fg .f.no .pt,.c7 .rung.up .pt{filter:var(--pt-dim)}
+/* #21 eyebrows: 12 px and one step lighter */
+.cx .hdr h1 .sub{font-size:12px;line-height:14px;color:var(--ink-1)}
+.cx .mono{font-size:12px;line-height:14px;color:var(--ink-1)}
+.cx h2.ct{font-size:12px;line-height:14px;color:var(--ink-1)}
+.dayh{font-size:12px;color:var(--ink-1)}
+/* a cut-off list fades instead of stopping dead (#11 first view, #13) */
+.cx .sc{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
+.cx .scin{padding-bottom:36px}
+/* #11 C1: the reason to play one more */
+.cx .nxt{margin-top:8px;font:600 14px/19px var(--f-text);color:var(--ink-1)}
+.cx .nxt b{color:var(--brass-hi);font-weight:700}
+/* #12 each empty state has a glyph of its own; the C2 empty list is a list of ways in */
+.empty .glyph{width:64px;height:64px;border-radius:50%;margin-bottom:6px;display:grid;place-items:center;background:var(--mat-0);color:var(--brass-hi);box-shadow:inset 0 0 0 1.5px rgba(216,162,62,.7)}
+.hrow .try{height:26px;padding:0 10px;border-radius:13px;font:600 12px/26px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-0);box-shadow:inset 0 0 0 1.5px var(--ink-2);flex:none}
+/* #13 C3: the chips fade at the edge; the sentence under a row is plain words, the time rides the right edge */
+.fchips{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.fchips::after{content:"";flex:none;width:28px}
+.gm .ss{font:500 12px/16px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1)}
+.gm .rgt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.gm .rgt .tm{font:600 12px/14px var(--f-mono);letter-spacing:.04em;color:var(--ink-2)}
+/* #14 C3 detail: label and value sit together, 12 px at least */
+.dl{justify-content:flex-start;align-items:center;gap:12px}
+.dl .k{width:132px;flex:none;font-size:12px;line-height:14px;color:var(--ink-1)}
+.dl .v{text-align:left}
+.sheet.cs .hint{font-size:14px;line-height:19px;color:var(--ink-1)}
+/* #15 C4: the rules in one line, the rest behind (i) */
+.c4 .lnote{position:absolute;left:var(--gut);right:6px;top:108px;height:44px;display:flex;align-items:center;gap:4px}
+.c4 .lnote .t13{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c4 .lnote .inf{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--ink-1);border-radius:50%}
+.c4 .lnote .inf:active{background:rgba(255,255,255,.08)}
+/* #17 C6: the run is the headline of the daily card; the reset line is 12 px and stays on the small phone */
+.c6 .k1 .strk{font:800 18px/20px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--brass-hi);margin-top:3px}
+.c6 .k1 .ft{position:absolute;left:14px;right:14px;bottom:12px}
+html[data-band=compact] .c6 .k1 .ft{display:block;bottom:8px}
+html[data-band=compact] .c6 .k1 .pt{--s:40px!important}
+html[data-band=compact] .c6 .k1 .row+.row{margin-top:8px!important}
+html[data-band=compact] .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top:2px}
+/* #18 C7: gold marks only the next rung, green what is cleared, a lock what is ahead; a bar you can see */
+.c7 .rung.sel{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px var(--ink-1)}
+.c7 .rung.next,.c7 .rung.sel.next{background:rgba(216,162,62,.09);box-shadow:inset 0 0 0 1.5px rgba(216,162,62,.7)}
+.c7 .rung .go{background:var(--ink-0)}
+.c7 .rung.next .go{background:var(--brass)}
+.c7 .rung .lk{width:24px;height:24px;display:grid;place-items:center;color:var(--ink-2);flex:none}
+.c7 .tier .cnt{font:800 16px/18px var(--f-display);letter-spacing:.04em;color:var(--ink-1);margin-bottom:2px}
+.c7 .tier .stamp{background:var(--gain)}
+.c7 .bar2 .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.c7 .bar2 .tr i{background:var(--gain)}
+/* R2 END */
 </style>
 <script src="stage.js"></script>
 </head>
@@ -132,11 +185,11 @@ html[data-band=compact] .c6 .tilerow .tilel{height:48px}
 <div class="stage cx c6" data-variants="midway|done|fresh|offline" data-default="midway">
 
 <div class="frame">
-<div class="hdr" style="height:60px"><button class="ib" aria-label="Back" data-href="flow-2-ways.html"><svg class="ico"><use href="#i-back"/></svg></button><h1><span class="sub">Road · daily · ladder</span>The circuit</h1></div>
+<div class="hdr" style="height:60px"><button class="ib" aria-label="Back" data-href="flow-2-ways.html"><svg class="ico"><use href="#i-back"/></svg></button><h1>The circuit</h1></div>
 <div class="vw" data-vs="midway"><div class="col6"><button class="card k1 cx-card lead btnlike" style="" data-href="circuit-8-daily.html">
 <div class="row"><h2 class="ct br">Today’s challenge</h2><span class="sp"></span><span class="pill br">Not played yet</span></div>
-<div class="row" style="margin-top:12px;gap:12px"><span class="vs"><span class="pt you" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SGB001.webp);background-position:50% 18%"></span><span class="pt opp" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SFA001.webp);background-position:50% 18%"></span></span><span class="sp"><div class="ttl2">Gravy Bones <span style="color:var(--ink-2)">vs</span> Fai</div><div class="t13" style="margin-top:3px">Same deal for everyone.</div></span><svg class="ico chev" style="width:22px;height:22px"><use href="#i-next"/></svg></div>
-<div class="mono i1 ft" style="position:absolute;left:14px;bottom:12px">Last played yesterday · new in 6 h 12 m</div></button>
+<div class="row" style="margin-top:12px;gap:12px"><span class="vs"><span class="pt you" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SGB001.webp);background-position:50% 18%"></span><span class="pt opp" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SFA001.webp);background-position:50% 18%"></span></span><span class="sp"><div class="ttl2">Gravy Bones <span style="color:var(--ink-2)">vs</span> Fai</div><div class="strk">Day 3 streak</div></span><svg class="ico chev" style="width:22px;height:22px"><use href="#i-next"/></svg></div>
+<div class="mono i1 ft">Resets in 6 h 12 m</div></button>
 
 <button class="card k2 cx-card btnlike" data-href="circuit-7-road.html">
 <div class="row"><h2 class="ct">The road</h2><span class="sp"></span><span class="mono i1">Skirmish · 3 of 5</span></div>
@@ -150,8 +203,8 @@ html[data-band=compact] .c6 .tilerow .tilel{height:48px}
 <div class="hub"><button class="btn" data-href="circuit-8-daily.html">Play today’s challenge</button></div></div>
 <div class="vw" data-vs="done"><div class="col6"><button class="card k1 cx-card lead btnlike" style="" data-href="circuit-8-daily.html?v=won">
 <div class="row"><h2 class="ct br">Today’s challenge</h2><span class="sp"></span><span class="pill w"><svg class="ico " style="width:14px;height:14px"><use href="#i-check"/></svg> Won · turn 9</span></div>
-<div class="row" style="margin-top:12px;gap:12px"><span class="vs"><span class="pt you" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SGB001.webp);background-position:50% 18%"></span><span class="pt opp" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SFA001.webp);background-position:50% 18%"></span></span><span class="sp"><div class="ttl2">Gravy Bones <span style="color:var(--ink-2)">vs</span> Fai</div><div class="t13" style="margin-top:3px">Same deal for everyone.</div></span><svg class="ico chev" style="width:22px;height:22px"><use href="#i-next"/></svg></div>
-<div class="mono i1 ft" style="position:absolute;left:14px;bottom:12px">Three days running · best 4</div></button>
+<div class="row" style="margin-top:12px;gap:12px"><span class="vs"><span class="pt you" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SGB001.webp);background-position:50% 18%"></span><span class="pt opp" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SFA001.webp);background-position:50% 18%"></span></span><span class="sp"><div class="ttl2">Gravy Bones <span style="color:var(--ink-2)">vs</span> Fai</div><div class="strk">Day 3 streak</div></span><svg class="ico chev" style="width:22px;height:22px"><use href="#i-next"/></svg></div>
+<div class="mono i1 ft">Next deal in 6 h 12 m</div></button>
 
 <button class="card k2 cx-card btnlike" data-href="circuit-7-road.html">
 <div class="row"><h2 class="ct">The road</h2><span class="sp"></span><span class="mono i1">Skirmish · 3 of 5</span></div>
@@ -166,7 +219,7 @@ html[data-band=compact] .c6 .tilerow .tilel{height:48px}
 <div class="vw" data-vs="fresh"><div class="col6"><button class="card k1 cx-card lead btnlike" style="" data-href="circuit-8-daily.html">
 <div class="row"><h2 class="ct br">Today’s challenge</h2><span class="sp"></span><span class="pill br">Not played yet</span></div>
 <div class="row" style="margin-top:12px;gap:12px"><span class="vs"><span class="pt you" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SGB001.webp);background-position:50% 18%"></span><span class="pt opp" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SFA001.webp);background-position:50% 18%"></span></span><span class="sp"><div class="ttl2">Gravy Bones <span style="color:var(--ink-2)">vs</span> Fai</div><div class="t13" style="margin-top:3px">Same deal for everyone.</div></span><svg class="ico chev" style="width:22px;height:22px"><use href="#i-next"/></svg></div>
-<div class="mono i1 ft" style="position:absolute;left:14px;bottom:12px">Last played yesterday · new in 6 h 12 m</div></button>
+<div class="mono i1 ft">Resets in 6 h 12 m</div></button>
 
 <button class="card k2 cx-card btnlike" data-href="circuit-7-road.html">
 <div class="row"><h2 class="ct">The road</h2><span class="sp"></span><span class="mono i1">Armory · 0 of 5</span></div>
@@ -180,8 +233,8 @@ html[data-band=compact] .c6 .tilerow .tilel{height:48px}
 <div class="hub"><button class="btn" data-href="circuit-8-daily.html">Play today’s challenge</button></div></div>
 <div class="vw" data-vs="offline"><div class="col6"><button class="card k1 cx-card lead btnlike" style="" data-href="circuit-8-daily.html">
 <div class="row"><h2 class="ct br">Today’s challenge</h2><span class="sp"></span><span class="pill br">Not played yet</span></div>
-<div class="row" style="margin-top:12px;gap:12px"><span class="vs"><span class="pt you" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SGB001.webp);background-position:50% 18%"></span><span class="pt opp" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SFA001.webp);background-position:50% 18%"></span></span><span class="sp"><div class="ttl2">Gravy Bones <span style="color:var(--ink-2)">vs</span> Fai</div><div class="t13" style="margin-top:3px">Same deal for everyone.</div></span><svg class="ico chev" style="width:22px;height:22px"><use href="#i-next"/></svg></div>
-<div class="mono i1 ft" style="position:absolute;left:14px;bottom:12px">Last played yesterday · new in 6 h 12 m</div></button>
+<div class="row" style="margin-top:12px;gap:12px"><span class="vs"><span class="pt you" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SGB001.webp);background-position:50% 18%"></span><span class="pt opp" style="--s:52px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SFA001.webp);background-position:50% 18%"></span></span><span class="sp"><div class="ttl2">Gravy Bones <span style="color:var(--ink-2)">vs</span> Fai</div><div class="strk">Day 3 streak</div></span><svg class="ico chev" style="width:22px;height:22px"><use href="#i-next"/></svg></div>
+<div class="mono i1 ft">Resets in 6 h 12 m</div></button>
 
 <button class="card k2 cx-card btnlike" data-href="circuit-7-road.html">
 <div class="row"><h2 class="ct">The road</h2><span class="sp"></span><span class="mono i1">Skirmish · 3 of 5</span></div>
