@@ -132,12 +132,18 @@ test("the coach line is the biggest single loss the pad holds (earliest of equal
   assert.equal(PAD.biggestHit(padOf([20, 20], [[1, +2, 22, "Heal"]], [])), null, "a gain is not a hit");
 });
 
-test("the run counts this phone's games from the end; ranked games are the server's and are skipped", () => {
-  const g = (result, kind) => ({kind: kind || "ai", result});
-  assert.deepEqual(PAD.runOf([g("l"), g("w"), g("w"), g("w")]), {kind: "w", n: 3});
-  assert.deepEqual(PAD.runOf([g("w"), g("w"), g("l")]), {kind: "l", n: 1});
-  assert.deepEqual(PAD.runOf([g("w"), g("w", "ranked"), g("l", "ranked"), g("w")]), {kind: "w", n: 2});
-  assert.equal(PAD.runOf([]), null);
+test("the run is the Circuit's own (one rule for the best run and the chip): newest games back, no Dummy, no second daily try", () => {
+  let t = 0;
+  const g = (result, kind, extra) => Object.assign({kind: kind || "ai", result, at: ++t}, extra || {});
+  assert.deepEqual(CIRCUIT.curRun([g("l"), g("w"), g("w"), g("w")]), {kind: "w", n: 3});
+  assert.deepEqual(CIRCUIT.curRun([g("w"), g("w"), g("l")]), {kind: "l", n: 1});
+  assert.deepEqual(CIRCUIT.curRun([g("w"), g("w"), g("l", "dummy"), g("w")]), {kind: "w", n: 3}, "a Dummy loss does not break a run");
+  assert.deepEqual(CIRCUIT.curRun([g("w"), g("w", "dummy"), g("w", "dummy")]), {kind: "w", n: 1}, "Dummy wins do not build one");
+  assert.deepEqual(CIRCUIT.curRun([g("w"), g("l", "daily", {official: false}), g("w")]), {kind: "w", n: 2}, "a practice daily try is not counted");
+  const late = g("l"); const early = g("w"); early.at = 0;
+  assert.deepEqual(CIRCUIT.curRun([late, early]), {kind: "l", n: 1}, "ordered by when it was played, not by position");
+  assert.equal(CIRCUIT.curRun([]), null);
+  assert.equal(PAD.runOf, undefined, "the pad keeps no copy of the rule");
 });
 
 test("the chips come from the Circuit's own tallies: Saved always for a recorded game, the record, a run only from two wins", () => {

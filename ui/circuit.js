@@ -257,6 +257,14 @@ function runOf(games){
   games.filter(qualifies).sort(function(a, b){ return a.at - b.at; }).forEach(function(g){ cur = g.result === "w" ? cur + 1 : 0; if(cur > best) best = cur; });
   return best;
 }
+/* the run a phone is ON now — its newest qualifying games back to the first that breaks the run — by the SAME rule as the
+   best run above (a Dummy game and a second daily try do not count): {kind:"w"|"l"|"d", n} or null. The result sheet's
+   "N wins in a row" chip reads it (ui/pad.js chips), so the two can never disagree about which games count. */
+function curRun(games){
+  var gs = games.filter(qualifies).sort(function(a, b){ return a.at - b.at; }), last = null, n = 0;
+  for(var i = gs.length - 1; i >= 0; i--){ var r = gs[i].result; if(last === null){ last = r; n = 1; } else if(r === last) n++; else break; }
+  return last ? {kind: last, n: n} : null;
+}
 function bests(store, extra){
   var b = store.marks.best, peak = b.peak ? b.peak.rating : null;
   if(extra && isFinite(extra.rating) && (peak == null || extra.rating > peak)) peak = +extra.rating;
@@ -330,5 +338,5 @@ function record(store, game, heroes){
 
 return {KEY: KEY, CACHE_KEY: CACHE_KEY, FOLD: FOLD, RANKS: RANKS, empty: empty, load: load, save: save, record: record,
   dailyDeal: dailyDeal, dayOf: dayOf, prevDay: prevDay, tallies: tallies, mastery: mastery, road: road, streak: streak,
-  bests: bests, legacyRead: legacyRead, cleanGame: cleanGame, cleanStore: cleanStore};
+  bests: bests, curRun: curRun, legacyRead: legacyRead, cleanGame: cleanGame, cleanStore: cleanStore};
 });

@@ -10,7 +10,7 @@
        record(pad, step)          the pad after one accepted action (engine/announce.js's `marks` says what changed)
        columns(pad, names)        what the paper shows: per seat, the old totals struck, the changes, the current total
      RESULT SHEET (F7), pure
-       finals(pad) · biggestHit(pad) · coachLine(pad, names) · runOf(games) · chips(model, DawnUICircuit)
+       finals(pad) · biggestHit(pad) · coachLine(pad, names) · chips(model, DawnUICircuit)
      RENDER (Preact + htm)
        Paper({pad, names, first, turn, result, winner})   the paper, inside the stage
        PadSheet({...})                                    scrim + paper + close (F6)
@@ -79,16 +79,6 @@ function coachLine(pad, names){
   return "Biggest hit: " + b.amount + " on " + (b.seat === 0 ? "you" : names[1] || "them") + ", T" + b.turn + (b.source ? " (" + b.source + ")" : "") + ".";
 }
 
-/* the run at the end of the Circuit's games on this phone (ranked games live on the server's ladder): {kind:"w"|"l"|"d", n} or null */
-function runOf(games){
-  var last = null, n = 0;
-  for(var i = games.length - 1; i >= 0; i--){
-    var g = games[i]; if(!g || g.kind === "ranked") continue;
-    if(last === null){ last = g.result; n = 1; } else if(g.result === last) n++; else break;
-  }
-  return last ? {kind: last, n: n} : null;
-}
-
 /* the chips on the sheet, from the model app.js holds for a recorded game ({kind, store, ranked}) and the Circuit's public API (C = DawnUICircuit):
    [{k:"saved"|"rec"|"run", t}]. A ranked game is saved when the server's numbers have arrived (the plate says the rest); nothing recorded, nothing said. */
 function chips(m, C){
@@ -99,7 +89,7 @@ function chips(m, C){
   try {
     var t = C.tallies(st).total;
     if(t.w + t.l + t.d > 0) out.push({k: "rec", t: t.w + "–" + t.l + (t.d ? "–" + t.d : "") + " on this phone"});
-    var r = runOf(st.games);
+    var r = C.curRun(st.games);
     if(r && r.kind === "w" && r.n >= 2) out.push({k: "run", t: r.n + " wins in a row"});
   } catch(e){}
   return out;
@@ -152,5 +142,5 @@ function PadSheet(p){
   </div></div>`;
 }
 
-return {empty: empty, record: record, columns: columns, finals: finals, biggestHit: biggestHit, coachLine: coachLine, runOf: runOf, chips: chips, signed: signed, lineText: lineText, Paper: Paper, PadSheet: PadSheet};
+return {empty: empty, record: record, columns: columns, finals: finals, biggestHit: biggestHit, coachLine: coachLine, chips: chips, signed: signed, lineText: lineText, Paper: Paper, PadSheet: PadSheet};
 });
