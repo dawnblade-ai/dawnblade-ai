@@ -208,3 +208,26 @@ test("the opponent's announcement is a left slab with the card's face revealed; 
   ctl.play([{kind: "note", seat: 1, card: null, back: true, slab: {label: "B · ARSENAL", line: "A CARD, FACE DOWN", seat: 1}}]);
   assert.equal(calls[2].reveal, false); assert.equal(calls[2].els.card, null);
 });
+
+/* ---------- the result, told to the viewer (review 2026-11-28 #4) ---------- */
+test("resultOf: personal and asymmetric (YOU WIN / YOU FALL), a draw is never somebody's win", () => {
+  const names = ["You", "Viserai"];
+  const w = AV.resultOf({ winner: 0, how: "life" }, 0, names), f = AV.resultOf({ winner: 1, how: "life" }, 0, names);
+  assert.deepEqual([w.kind, w.line, w.sub], ["win", "YOU WIN", "Viserai is out of life"]);
+  assert.deepEqual([f.kind, f.line, f.sub], ["fell", "YOU FALL", "Viserai wins on life"]);
+  /* the same game from the other seat reads the other way round */
+  assert.equal(AV.resultOf({ winner: 1, how: "life" }, 1, ["Bravo", "Viserai"]).line, "YOU WIN");
+  const d1 = AV.resultOf({ winner: null, how: "life" }, 0, names), d2 = AV.resultOf({ winner: null, how: "stalemate" }, 0, names);
+  assert.deepEqual([d1.kind, d1.line], ["draw", "DRAW"]); assert.deepEqual([d2.kind, d2.line], ["draw", "DRAW"]);
+  assert.notEqual(d1.sub, d2.sub, "a simultaneous KO and a dead position say different things");
+  assert.ok(![w, f, d1, d2].some(r => /undefined|null|NaN/.test(r.line + r.sub)));
+  assert.equal(AV.resultOf({ winner: 1, how: "concession" }, 0, names).sub, "You conceded");
+  assert.equal(AV.resultOf({ winner: 0, how: "concession" }, 0, names).sub, "Viserai conceded");
+});
+
+test("a drawn game (winner null) ends in ONE ko beat for the viewer, never a fall for anybody", () => {
+  const prev = { sides: [{ hp: 3, maxHp: 40, hand: [], deck: [] }, { hp: 3, maxHp: 40, hand: [], deck: [] }], log: [] };
+  const next = { ...prev, over: { winner: null, how: "stalemate" } };
+  const ds = AV.beatsFor({ seat: 0, action: { t: "pass" }, prev, next }, 0, { names: ["You", "Foe"] }).filter(d => d.kind === "ko");
+  assert.equal(ds.length, 1); assert.equal(ds[0].winner, null); assert.equal(ds[0].how, "stalemate");
+});

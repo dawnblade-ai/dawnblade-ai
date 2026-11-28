@@ -235,3 +235,57 @@ html:has(.an-scrim.live) [data-b="thinking"]{visibility:hidden}
 /* at rest only the face that is up is drawn at all (a renderer without backface-visibility, such as the Linux WebKit build, would show both);
    while a flip is in flight (no data-rest) both are there and the back one is hidden by backface-visibility */
 .medal[data-rest=you] .mface.opp,.medal[data-rest=opp] .mface.you{visibility:hidden}
+
+/* =============================== REVIEW 2 (2026-11-28): the tall band, HIT FOR, the paying hint =============================== */
+/* [DEV-6] THE TALL BAND (393x852 Add-to-Home-Screen, 430x932 Pro Max) spends its extra height on the BOARDS, not on bare plain.
+   Each half becomes TWO lane rows of 56x78 cards (60x84 at 430): the gear row (weapon, head, chest, arms, legs: five columns, so the
+   cards can widen) and the zones row (graveyard, arsenal, deck, then this turn's pitch fanning RIGHT out of the deck into the two free
+   columns). The rows mirror across the seam: gear nearest the stage, zones at the outer edge, the marker strip (AP, coins, their hand,
+   permanents) on the outermost edge. Same DOM as every band: only CSS moves the eight slots. The stage keeps the regular band's height
+   and the chain card the regular band's size, so what the stage shows is the same at every height. */
+html[data-band="tall"]{
+  --cw-mat:56px;--ch-mat:78px;--lane-stamp:17px;--row-gap:4px;--strip:28px;--ap:20px;--coin:22px;--hbw:20px;--hbh:28px;--hbstep:10px;
+  --cw-chain:112px;--ch-chain:156px;
+  --h-half:calc(var(--seam-gap) + var(--ch-mat)*2 + var(--row-gap) + var(--strip));
+}
+@media (min-width:414px){html[data-band="tall"]{--cw-mat:60px;--ch-mat:84px;--lane-stamp:18px;--strip:32px;--ap:22px;--coin:24px;--hbw:22px;--hbh:31px;--hbstep:11px;--cw-chain:130px;--ch-chain:182px}}
+html[data-band="tall"] .lane{grid-template-columns:repeat(5,var(--cw-mat));grid-template-rows:repeat(2,var(--ch-mat));row-gap:var(--row-gap);height:auto}
+html[data-band="tall"] .lane>div:nth-child(6){grid-area:2/1}
+html[data-band="tall"] .lane>div:nth-child(8){grid-area:2/2}
+html[data-band="tall"] .lane>div:nth-child(7){grid-area:2/3}
+html[data-band="tall"] .half.opp .lane>div:nth-child(-n+5){grid-row:2}
+html[data-band="tall"] .half.opp .lane>div:nth-child(n+6){grid-row:1}
+html[data-band="tall"] .mat .st{font-size:13px;line-height:14px}
+html[data-band="tall"] .centre{--atk-top:calc((100% - var(--ch-chain))/2 + 5px)}
+/* the pitch fan: out of the deck toward the marker row (one step down / up) at the lower bands; RIGHT of the deck at the tall one */
+.pf{transform:translateY(calc(var(--pd,1)*(16px + 8px*var(--pi,0))))}
+html[data-band="tall"] .pf{transform:translateX(calc(var(--cw-mat) + 10px + var(--cw-mat)*.68*var(--pi,0)))}
+/* HIT FOR: the number you act on, a big life-red numeral (40 px; 44 at 430; 32 at compact), never smaller than the question beside it */
+.centre .hit .n{font:900 40px/44px var(--f-display);margin:0 0 4px}
+.centre .hit .lab{font-size:13px;line-height:15px;color:var(--ink-1)}
+@media (min-width:414px){.centre .hit .n{font-size:44px;line-height:48px}}
+html[data-band="compact"] .centre .hit .n{font-size:32px;line-height:36px}
+.centre .ask{font-size:24px;line-height:25px;top:0}
+@media (min-width:414px){.centre .ask{font-size:26px;line-height:27px}}
+/* the paying hint: where the first-timer learns the HAND is where to pay (review 2026-11-28 #23) */
+.centre .hit .tip{margin-top:8px;font:var(--t-small);font-size:12px;line-height:14px;color:var(--ink-1);text-align:center;text-wrap:balance}
+html[data-band="compact"] .centre .hit .tip{margin-top:5px;font-size:11px;line-height:13px}
+/* the payable hand cards: their jade underline swells once as a payment opens (opacity + scale only; the lift is the card's own transform) */
+@media (prefers-reduced-motion:no-preference){.stage[data-state="t3"] .cd.hand.ready::before{animation:payPulse 900ms var(--m-ease-out) 1}}
+@keyframes payPulse{0%{opacity:.2;transform:scaleX(.4)}45%{opacity:1;transform:scaleX(1.12)}100%{opacity:1;transform:scaleX(1)}}
+
+/* THE RESULT PLATE (review 2026-11-28 #4): DAWNBREAK stays; the line under it is told to YOU (YOU WIN / YOU FALL / DRAW) with how it ended in a
+   small line beneath. The flow's word writes "<name> wins" (ui/flow.js); ui/table.js stamps the engine's result on <html> and this swaps what is drawn. */
+html[data-over] .stage.fl .f7 .word span{font-size:0;line-height:0;margin-top:0}
+html[data-over] .stage.fl .f7 .word span::before{content:var(--over-line,"");display:block;margin-top:18px;font:800 40px/40px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-0);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+html[data-over] .stage.fl .f7 .word span::after{content:var(--over-sub,"");display:block;margin-top:8px;font:var(--t-body);font-size:16px;line-height:20px;letter-spacing:.02em;text-transform:none;color:var(--ink-1);text-shadow:0 1px 0 rgba(0,0,0,.7)}
+html[data-over="fell"] .stage.fl .f7 .word span::before{color:var(--damage)}
+html[data-over="win"] .stage.fl .f7 .word span::before{color:var(--you)}
+html[data-over="draw"] .stage.fl .f7 .word span::before{color:var(--brass-hi)}
+html[data-over="draw"] .stage.fl .f7 .word i{background:var(--brass);box-shadow:0 0 12px var(--brass)}
+/* the dock's two round buttons are 48 px (the tap floor is 44; review 2026-11-28 #24 measured the look at ~40): the menu and the pad */
+.hub .btn.sec.sq{width:48px;height:48px;min-width:48px}
+/* "No hit" takes the numeral's line box, so the ledger under it sits where it does under a number (the drive's T6 box match) */
+.centre .hit .n.nohit{line-height:44px}
+@media (min-width:414px){.centre .hit .n.nohit{line-height:48px}}
+html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}

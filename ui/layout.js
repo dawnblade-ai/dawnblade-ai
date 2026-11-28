@@ -29,6 +29,7 @@ function create(stage, me, remembered){
      so tokens.css is the ONE source (no second table here to drift) */
   const tok = name => { const s = st(); return s ? parseFloat(root.getComputedStyle(s).getPropertyValue(name)) || 0 : 0; };
   const band = () => W() >= 414 ? "l" : W() < 380 ? "s" : "m";
+  const tall = () => { const d = root.document && root.document.documentElement; return !!d && d.getAttribute("data-band") === "tall"; };
   const fallback = {x: 0, y: 0, w: 64, h: 90};
   /* the glimpse is centred; with pitched cards beside it the PAIR is (SCREENS-TABLE T5: 30.5 at 393). `L.extras` is how many the
      descriptor being built has: the table sets it just before it hands the announcer that descriptor. */
@@ -51,7 +52,8 @@ function create(stage, me, remembered){
       case "oppHand": { const r = box(q(".hf")); return r ? {x: r.x + r.w / 2 - 14, y: r.y, w: 28, h: 39} : {x: W() / 2 - 14, y: 56, w: 28, h: 39}; }
       case "deck": return box(q(`[data-b="${who(a)}-slot-deck"]`)) || fallback;
       case "chain": return box(q('[data-anchor="chain"] .cd')) || fallback;
-      case "pile": { const d = box(q(`[data-b="${who(a)}-slot-deck"]`)); return d ? {...d, y: d.y + (who(a) === "you" ? 16 : -16)} : fallback; }
+      /* where a pitched card lands: the first step of the fan out of the deck (one step toward the marker row; at the tall band, to the deck's right: ui/table.css DEV-6) */
+      case "pile": { const d = box(q(`[data-b="${who(a)}-slot-deck"]`)); return d ? (tall() ? {...d, x: d.x + d.w + 10} : {...d, y: d.y + (who(a) === "you" ? 16 : -16)}) : fallback; }
       case "grave": return box(q(`[data-b="${who(a)}-slot-gy"]`)) || fallback;
       case "arsenal": return box(q(`[data-b="${who(a)}-slot-arsenal"]`)) || fallback;
       case "wall": { const w = box(q('[data-anchor="wall"] .cd')) || fallback, ov = W() >= 414 ? 30 : 26; return {...w, x: w.x + (b || 0) * (w.w - ov)}; }

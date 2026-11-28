@@ -115,3 +115,17 @@ test("T9: the arsenal step offers every card, the drop slot, and NO ARSENAL unti
   assert.strictEqual(m.primary.label, "Set in arsenal"); assert.deepStrictEqual(m.primary.act, { t: "arsenal", uid: c.uid });
   assert.strictEqual(m.hand[0].state, "sel"); assert.ok(m.plateL, "card 0's name-plate is left-aligned");
 });
+
+/* ---------- review 2026-11-28 #23: the paying hint ---------- */
+test("a payment short of its cost carries the hint (when the player is new to it); a veteran does not", () => {
+  let st = deal("iyslander", "viserai", "2");
+  const m0 = modelOf(st), c = m0.hand.find(h => h.state === "ready" && h.card.cost > 0);
+  if(!c) return;   /* this deal has no costed card to play: the T3 drive covers it */
+  st = step(st, { t: "play", uid: c.card.uid, from: "hand" });
+  const mk = tip => T.model(env.DawnView.view(st, 0), { seat: 0, holder: J.waitingOn(st), legal: a => J.legal(st, a, 0), ui: {}, tip,
+    defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe", hitOf: () => null, wallOf: () => 0 });
+  const m = mk(true);
+  assert.equal(m.hit.kind, "cost");
+  assert.equal(m.hit.tip, true, "unpaid: the hint shows");
+  assert.equal(mk(false).hit.tip, undefined, "a veteran never sees it");
+});
