@@ -4,38 +4,41 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (CEO session_013xG9xA6vFW9WwQ3FBuhVEU, 2026-11-28, at v7.23)
+## HANDOFF — START HERE (CEO session_013xG9x9p7ibrAAcQj7dXuSq, 2026-11-28, at v7.24)
 
-**THE USER'S DIRECTION (2026-11-27/28): CRESCENDO — the release UI**, and this thread: "establish the framework that
-will elevate this to a timeless addicting competitive game". "Out with the old, in with the new — push push push."
-Its own handoff is **`docs/crescendo/README.md` on main**: START THERE.
+**THE USER'S DIRECTION (2026-11-27/28): CRESCENDO — the release UI** ("establish the framework that will elevate this
+to a timeless addicting competitive game"; "out with the old, in with the new — push push push"). Its own handoff is
+**`docs/crescendo/README.md` on main**: START THERE ("Next" and Q17–Q20).
 
-**SHIPPED THIS CEO (three releases, all live, livecheck ALL PASS):** **v7.21** the CRESCENDO build lands on main
-(`play.html` beside the classic page, which is still the default). **v7.22** THE CIRCUIT (`ui/circuit*.js`,
-SCREENS-CIRCUIT.md C1–C9): Your record, hero mastery, the Road through every AI hero, Today's challenge (one deal per
-UTC day for everyone), the ladder, the result plate; plus the engine's effects context built once per db
-(`judge.withFx`; self-play byte-identical). **v7.23** ranked from play.html (FRIENDLY | RANKED on F3, no coach at a
-table with a person, the rating plate on both phones).
+**SHIPPED THIS CEO: v7.24** — REVIEW-2 lands (24 of 25; three Sonnet teams table · flow+pad · circuit, each designing
+its mockup then building, in its own worktree). CEO at merge: **life floors at 0** where the game ends (CR 2.5.3e;
+`judge.winCheck` and the trainer's three sites; self-play byte-identical over 816 games); **a phone seated as seat 1**
+was told seat 0's result, pad columns and first player at networked tables — fixed in `ui/app.js` (`rel`), drilled;
+one rule for a win run (`circuit.curRun`); HIT FOR kept UNDER life (BRIEF 2); a builder's CSS overlay of another
+file's text reverted. A read-only scout audited classic-vs-play.html parity (README Next 2).
 
-**State:** live = **v7.23** on `main`; function v7.23 stamped. **WIRE_V 50**, DATA_VER sage-v19, 17 heroes. SQL
+**State:** live = **v7.24** on `main` (livecheck ALL PASS); function v7.24 stamped. **WIRE_V 50**, DATA_VER sage-v19, 17 heroes. SQL
 unchanged. **WORKERS: NONE.**
 
-**NEXT:** (1) **`docs/crescendo/REVIEW-2.md`** — the second design review with real art, 25 findings, NONE fixed: the
-table is ~45% empty while gear/arena read as ~30 px thumbnails, HIT FOR is tiny, life shows -1 at the end (check the
-CR before clamping), the result pad has no "one more" hook, C2's portraits are washed out. A design pass then a build.
-(2) **The real iPhone** on `play.html` (the user), then (3) **ask to make play.html the default** (the user leans yes).
+**NEXT:** (1) **The real iPhone** on `play.html` (the user). (2) **The user's call: make play.html the default** (Q17;
+"Classic board" stays one tap away) and, per classic-only feature, port or leave (Q18: rejoin after a drop, the full
+hero sheet, the judge's third-device table, Trophies, the Judge's quiz, rename). (3) **REVIEW-3**: a reviewer with real
+art on both engines, stills and motion — no reviewer has seen v7.24's fixes.
 
-**NEW ITEMS:** **S** WebKit T1 box-match flakes under CPU load (the world 4.2 px low; passes on a quiet machine; the
-settle now waits for animations; still open). **S** the AI tick's worst is ~400 ms at 4x (on the Sharp bound; the
-profile is flat: `legal`/`settle`/`stalemateCheck` inside search). **H** (standing) the coach loses slow attrition games
-to the Dummy. The Worker still parses `data/pool.js` a second time. **S** Playwright's Chromium on file:// loses the
-stored Ranked choice across a reload on ~4 of 15 runs (the page reads it back; a second page never sees it; no page code
-removes the key); `tools/ui-flow-drive.js` is strict on WebKit and NOTES it on Chromium: prove it over http (or on a
-real Android phone) and make Chromium strict again.
+**NEW ITEMS:** **S** the simultaneous KO (CR 4.5.4a: a draw): unreachable in today's pool (no card text hits both
+heroes); seat 0 is checked first in `judge.winCheck`; the fix spans the engine, `server/referee.js`, a SQL migration
+(006 pins `(how = 'stalemate') = (winner is null)`) and the clients' result validators. **S** C4's form strip needs a
+per-player recent-results field from the server (Q19). **S** WebKit T1 box-match flakes are NOT load-dependent: on a quiet machine v7.23 and v7.24 alike fail 1–3 of 4
+viewports (4.2 px, or the turn medallion mid-pop at 14 px) with 56–57 texts where rest has 54 — the settle captures
+while an announcement is still on screen; make `tools/ui-drive.js`'s T1 settle wait for the announcer's queue. Standing:
+the AI tick's worst ~400 ms at 4x (Sharp bound; in the Worker it never blocks the page); **H** the coach loses slow
+attrition games to the Dummy; Chromium file:// loses the stored Ranked choice on some reloads (the flow drive notes it).
 
-**NEEDS A RULING (defaults standing):** README Q1–Q14, SCREENS-CIRCUIT.md Q1–Q20 (LSS event names for the road's
-tiers; UTC day; streak on, informational) and the ranked builder's: coach absent at friendly AND ranked (F8, applied).
+**NEEDS A RULING (defaults standing):** README Q1–Q20 (Q17 default flip ASKED; Q18 default: rejoin and the hero sheet
+first; Q19 not yet; Q20 applied), SCREENS-CIRCUIT.md Q1–Q20.
 
-**How to run the shop:** as before (QUEUE-ARCHIVE.md, top). This thread: Sonnet workers with disjoint file sets, the
-CEO checkpointing their WIP on the stop hook; release gates run in a CLEAN `git worktree` of the release commit
-(a worker editing `ui/` makes a shared-tree drive meaningless); `npm run play` compared byte-for-byte across releases.
+**How to run the shop:** QUEUE-ARCHIVE.md, top. This thread: Sonnet teams with disjoint file sets in their own
+worktrees (`isolation: worktree`; they branch from main, so release first); read each report's "workaround" and
+"exempted" lines before merging; gate in a CLEAN `git worktree` of the release commit; `npm run play '' '' 3`
+compared byte-for-byte across releases; `tools/ui-drive.js` whole runs longer than a 10-minute foreground call — run it
+in the background.
