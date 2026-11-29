@@ -193,6 +193,40 @@ function model(v, ctx){
   };
 }
 
+/* ---------- the pager: three pages, one track (docs/crescendo/MAT.md "The system") ----------
+   YOUR BOARD | THE TABLE | THEIR BOARD. ONE constant orders them (flipping it is this line); the table is home. The numbers
+   below are MAT.md's: the first 10 px pick the axis (|dx| > 1.2 |dy| is a page pan), release commits past 30 % of the width
+   or faster than 0.4 px/ms, past either end the track rubber-bands at x0.35. Pure: `restX`, `pagerX`, `pagerLand`, `pagerAxis`. */
+const PAGES = ["you", "table", "opp"];
+const HOME = "table", HOME_I = PAGES.indexOf(HOME);
+const PAN = {lock: 10, ratio: 1.2, commit: .3, fling: .4, rubber: .35};
+/* the track's translate (px) when page index i rests: the home page is at 0 (the track's own `left` puts it there) */
+const restX = (i, w) => (HOME_I - i) * w;
+/* the translate while page i is dragged by dx (a finger moving right pulls the page to the left in); rubber past the ends */
+function pagerX(i, dx, w, n){
+  n = n || PAGES.length;
+  const hi = restX(0, w), lo = restX(n - 1, w);
+  let t = restX(i, w) + dx;
+  if(t > hi) t = hi + (t - hi) * PAN.rubber; else if(t < lo) t = lo + (t - lo) * PAN.rubber;
+  return t;
+}
+/* where a release lands: dx is the drag from page i's rest, v the finger's velocity in px/ms (signed like dx); one page at most */
+function pagerLand(i, dx, v, w, n){
+  n = n || PAGES.length;
+  let dir = 0;
+  if(Math.abs(v) > PAN.fling) dir = v < 0 ? 1 : -1;
+  else if(Math.abs(dx) > PAN.commit * w) dir = dx < 0 ? 1 : -1;
+  return Math.max(0, Math.min(n - 1, i + dir));
+}
+/* the axis, from the first 10 px: "x" (a page pan), "y" (not ours), null (undecided) */
+function pagerAxis(dx, dy){
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if(Math.max(ax, ay) < PAN.lock) return null;
+  return ax > PAN.ratio * ay ? "x" : "y";
+}
+/* a decision has OPENED for this seat: pay, defend, the arsenal step, an engine prompt, a plain options sheet */
+const asksMe = m => !!(m.pay || m.defending || m.arsStep || m.prompted || m.sheet);
+
 /* ---------- the Preact half ---------- */
 
 const CELL = ["weapon", "head", "chest", "arms", "legs"];
@@ -218,7 +252,7 @@ function Bout(p){
   const [a, b] = p.m.bout, medal = p.m.medal;
   const side = (s, cls) => html`
     <div class=${"side " + cls} data-b=${"bout-" + cls}>
-      <div class=${"por" + (s.turn ? " turn" : "")} style=${s.art ? "background-image:url(" + s.art + ")" + (cls === "opp" ? ";background-position:50% 14%" : "") : ""}></div>
+      <div class=${"por" + (s.turn ? " turn" : "")} style=${s.art ? "background-image:url(" + s.art + ")" + (cls === "opp" ? ";background-position:50% 14%" : "") : ""}>${p.onPor ? html`<i class="porhit" data-tap role="button" data-b=${"por-" + cls} aria-label=${cls === "you" ? "Your board" : "Their board"} aria-pressed=${p.page === cls} onClick=${p.onPor(cls)}></i>` : null}</div>
       <div class="col"><div class=${"bar" + (s.low ? " low" : "")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
       <div class=${"life" + (s.low ? " low" : "")} data-b="life">${s.life}<div class="pop" data-b="pop" style="opacity:0"></div></div>
     </div>`;
@@ -291,6 +325,108 @@ function Stage(p){
   </section>`;
 }
 
+/* THE PAGER'S RUNTIME: one per live table, on the DOM the Table renders. It owns the track's transform (set by hand, 1:1 with the
+   finger, never through a render: BRIEF 1, input to response in one frame); React only hears of a page when it is chosen.
+   o: {root, onPage(id, how), off() -> true while a sheet or a decision overlay owns the touch, onSettle(id)} */
+function makePager(o){
+  const R = o.root, doc = R.document;
+  const g = {i: HOME_I, page: HOME, el: null, tr: null, ptr: null, anim: null, moving: false, swallow: 0, wacc: 0, wlock: false, wt: 0, ms: 220, ease: "cubic-bezier(.16,.84,.24,1)", ends: []};
+  const reduced = () => { try { return !!(R.matchMedia && R.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e){ return false; } };
+  const W = () => (g.el && g.el.clientWidth) || 393;
+  const T = x => "translate3d(" + x + "px,0,0)";
+  const pose = x => { if(g.tr) g.tr.style.transform = x ? T(x) : ""; };
+  const nowX = () => { try { const t = R.getComputedStyle(g.tr).transform; return !t || t === "none" ? 0 : new R.DOMMatrix(t).m41; } catch(e){ return restX(g.i, W()); } };
+  const tokenMs = () => { try { const v = parseFloat(R.getComputedStyle(doc.documentElement).getPropertyValue("--m-std")); if(v > 0) g.ms = v; } catch(e){} };
+  const done = () => { g.moving = false; if(g.tr) g.tr.style.willChange = ""; if(o.onSettle) o.onSettle(g.page); };
+  const stop = () => { const a = g.anim; g.anim = null; if(a){ try { a.cancel(); } catch(e){} } };
+  /* choose a page: slide the track there (--m-std; under reduced motion a 120 ms crossfade) */
+  function go(id, how){
+    const i = PAGES.indexOf(id); if(i < 0) return;
+    const w = W(), from = g.tr ? nowX() : 0, to = restX(i, w), changed = g.page !== id;
+    stop(); g.i = i; g.page = id; g.moving = true;
+    if(changed) o.onPage(id, how || "go");
+    if(!g.tr || Math.abs(from - to) < .5){ pose(to); done(); return; }
+    g.tr.style.willChange = "transform";
+    if(!g.tr.animate){ pose(to); done(); return; }
+    if(reduced()){
+      const a1 = g.tr.animate([{opacity: 1}, {opacity: 0}], {duration: g.ms / 4, fill: "forwards"}); g.anim = a1;
+      a1.onfinish = () => { if(g.anim !== a1) return; pose(to); const a2 = g.tr.animate([{opacity: 0}, {opacity: 1}], {duration: g.ms / 4}); g.anim = a2; try { a1.cancel(); } catch(e){}
+        a2.onfinish = () => { if(g.anim === a2){ g.anim = null; done(); } }; };
+      return;
+    }
+    pose(to);   /* the end pose is already the style; the animation only carries it there */
+    const a = g.tr.animate([{transform: T(from)}, {transform: T(to)}], {duration: g.ms, easing: g.ease}); g.anim = a;
+    a.onfinish = a.oncancel = () => { if(g.anim === a){ g.anim = null; done(); } };
+  }
+  const step = (dir, how) => { const i = Math.max(0, Math.min(PAGES.length - 1, g.i + dir)); if(i !== g.i) go(PAGES[i], how); };
+  /* ---- the finger ---- */
+  const down = e => {
+    if(o.off() || (e.pointerType === "mouse" && e.button !== 0) || (e.target.closest && e.target.closest(".handrow"))) return;
+    let x0 = restX(g.i, W());
+    if(g.anim){ x0 = nowX(); stop(); pose(x0); g.moving = false; }
+    g.ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, x0, froze: x0 !== restX(g.i, W()), s: [[e.timeStamp, e.clientX]]};
+  };
+  const move = e => {
+    const p = g.ptr; if(!p || e.pointerId !== p.id) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if(!p.axis){
+      const a = pagerAxis(dx, dy); if(!a) return;
+      if(a === "y"){ if(p.froze) go(g.page, "settle"); g.ptr = null; return; }
+      p.axis = "x"; tokenMs();
+      try { g.el.setPointerCapture(e.pointerId); } catch(err){}
+      g.tr.style.willChange = "transform"; g.moving = true;
+    }
+    if(p.axis !== "x") return;
+    p.s.push([e.timeStamp, e.clientX]); if(p.s.length > 12) p.s.shift();
+    const w = W();
+    pose(pagerX(g.i, p.x0 - restX(g.i, w) + dx, w));
+  };
+  const up = e => {
+    const p = g.ptr; if(!p || e.pointerId !== p.id) return;
+    g.ptr = null;
+    if(p.axis !== "x"){ if(p.froze) go(g.page, "settle"); return; }
+    try { g.el.releasePointerCapture(e.pointerId); } catch(err){}
+    const w = W(), dx = e.clientX - p.x + (p.x0 - restX(g.i, w)), t = e.timeStamp, s = p.s.concat([[t, e.clientX]]);
+    /* the velocity is the finger over its last 100 ms up to the release: a finger that stopped before it lifted has none */
+    const old = s.find(q => t - q[0] <= 100), v = old && t > old[0] ? (e.clientX - old[1]) / (t - old[0]) : 0;
+    g.swallow = R.performance.now();
+    go(PAGES[e.type === "pointercancel" ? g.i : pagerLand(g.i, dx, v, w)], "swipe");
+  };
+  /* the click that ends a pan lands on whatever lay under the finger: it is not a tap */
+  const click = e => { if(g.swallow && R.performance.now() - g.swallow < 400){ g.swallow = 0; e.stopPropagation(); e.preventDefault(); } };
+  const wheel = e => {
+    if(o.off()) return;
+    const ax = Math.abs(e.deltaX), ay = Math.abs(e.deltaY);
+    if(ax <= ay * PAN.ratio || !ax) return;
+    e.preventDefault();
+    R.clearTimeout(g.wt); g.wt = R.setTimeout(() => { g.wacc = 0; g.wlock = false; }, 160);
+    if(g.wlock) return;
+    g.wacc += e.deltaX;
+    if(Math.abs(g.wacc) > 40){ g.wlock = true; step(g.wacc > 0 ? 1 : -1, "wheel"); }
+  };
+  const key = e => {
+    if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || o.off()) return;
+    const t = e.target, tag = t && t.tagName;
+    if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    if(e.key === "ArrowLeft") step(-1, "key"); else if(e.key === "ArrowRight") step(1, "key");
+  };
+  const resize = () => { if(g.tr && !g.moving && !g.ptr) pose(restX(g.i, W())); };
+  const ON = [["pointerdown", down, {passive: true}], ["pointermove", move, {passive: true}], ["pointerup", up, {passive: true}], ["pointercancel", up, {passive: true}],
+    ["click", click, true], ["wheel", wheel, {passive: false}]];
+  function ref(el){
+    if(el === g.el) return;
+    if(g.el){ ON.forEach(a => g.el.removeEventListener(a[0], a[1], a[2])); }
+    g.el = el || null; g.tr = el ? el.firstElementChild : null;
+    if(!el) return;
+    g.tr.style.setProperty("--pg-n", String(PAGES.length)); g.tr.style.setProperty("--pg-home", String(HOME_I));
+    ON.forEach(a => el.addEventListener(a[0], a[1], a[2]));
+    pose(restX(g.i, W()));
+  }
+  R.addEventListener("keydown", key); R.addEventListener("resize", resize);
+  return {g, go, step, ref, dispose(){ stop(); ref(null); R.removeEventListener("keydown", key); R.removeEventListener("resize", resize); R.clearTimeout(g.wt); },
+    abort(){ if(g.ptr && g.ptr.axis === "x") g.swallow = R.performance.now(); g.ptr = null; }};
+}
+
 function Table(p){
   const m = p.m, F = K.Face, B = K.Back, on = p.on, primary = m.primary, pay = m.pay;
   const handX = i => "calc(var(--gut) + " + i + " * (var(--cw-hand) + var(--gap-card)) + var(--cw-hand) / 2 - " + m.sl + "px)";
@@ -298,9 +434,12 @@ function Table(p){
   const selI = m.selUid != null ? m.hand.findIndex(x => x.card.uid === m.selUid) : -1;
   const left = i => "calc(var(--gut) + " + i + " * (var(--cw-hand) + var(--gap-card)) - " + m.sl + "px)";
   const plate = (i, inner, l) => html`<div class=${"peek" + (l ? " l" : "")} data-b="peek" style=${"left:" + (l ? left(i) : "min(calc(100% - 66px), max(66px, " + handX(i) + "))") + ";bottom:calc(var(--h-hub) + var(--ch-hand) + 26px)"}>${inner}</div>`;
-  return html`<div class="stage" data-state=${m.insp ? "t10" : m.pay ? "t3" : "t1"}>
-    <${Bout} m=${m} onPad=${on.pad}/>
-    <main class="world" data-b="world">
+  /* the side pages: the mat (ui/mat.js, DawnUIMat) when it is loaded, else a plain stand-in so the pager runs without it */
+  const MV = root.DawnUIMat;
+  const matPage = who => MV && MV.Mat && m.mats && m.mats[who] ? html`<${MV.Mat} m=${m.mats[who]} on=${on.mat} page=${m.page}/>`
+    : html`<section class=${"mat-page " + who} data-b=${"mat-" + who}><div class="mat-ph">${who === "you" ? "Your board" : "Their board"}</div></section>`;
+  const slot = (id, inner) => html`<section class=${"pg pg-" + id} data-b=${"page-" + id} key=${id} inert=${m.page !== id} aria-hidden=${m.page !== id ? "true" : undefined}>${inner}</section>`;
+  const tablePage = html`<main class="world" data-b="world">
       <section class="half opp" data-b="opp-half">
         <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" pb="opp-perm" on=${on}/><div class="hf" data-b="their-hand">${Array.from({length: m.opp.handN}, () => html`<${B} cls="hb"/>`)}</div></div>
         <${Lane} h=${m.opp} who="opp" on=${on}/>
@@ -315,19 +454,24 @@ function Table(p){
           ${x.state === "blk" && x.card.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.card.def}</span>` : null}<//>`)}
       </div></section>
     </main>
+    <footer class="hub" data-b="hub">
+      ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-left" aria-label=${pay ? "Cancel the play" : "Menu"} onClick=${pay ? on.cancel : on.menu}><svg class="ico"><use href=${pay ? "#i-x" : "#i-menu"}/></svg></button>`}
+      <button class=${"btn primary" + primary.cls + (primary.disabled ? " dis" : "")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}</button>
+      ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}
+    </footer>`;
+  const pages = {you: slot("you", matPage("you")), table: slot("table", tablePage), opp: slot("opp", matPage("opp"))};
+  return html`<div class="stage" data-state=${m.insp ? "t10" : m.pay ? "t3" : "t1"} data-page=${m.page}>
+    <${Bout} m=${m} onPad=${on.pad} onPor=${on.por} page=${m.page}/>
+    <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${PAGES.map(id => pages[id])}</div></div>
     ${selI >= 0 && !m.ref ? plate(selI, html`<span class=${"name" + (m.plateL ? " l" : "")}>${m.hand[selI].card.name}</span>`, m.plateL) : null}
     ${m.ref ? (at != null ? plate(at, html`<span class="reason">${m.ref.text}</span>`)
       : html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`) : null}
+    ${m.pile && SH.Pile ? html`<${SH.Pile} title=${m.pile.title} cards=${m.pile.cards} onInspect=${on.pileInspect} onClose=${on.closePile}/>` : null}
     ${m.insp ? html`<${SH.Inspect} card=${m.insp.card} where=${m.insp.where} onClose=${on.close}/>` : null}
     ${m.menu ? html`<${SH.Menu} onClose=${on.close} onNew=${on.newGame}/>` : null}
     ${on.anc && root.DawnUIAnnounce ? html`<${root.DawnUIAnnounce.Announcer} ...${on.anc}/>` : null}
     ${on.prompt && root.DawnUISheets ? html`<${root.DawnUISheets.Sheet} key=${on.prompt.key} prompt=${on.prompt.p} view=${on.prompt.view} onAnswer=${on.answer} director=${on.anc && on.anc.director}/>` : null}
     ${m.sheet ? html`<${SH.Options} sheet=${m.sheet} onAct=${on.act}/>` : null}
-    <footer class="hub" data-b="hub">
-      ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-left" aria-label=${pay ? "Cancel the play" : "Menu"} onClick=${pay ? on.cancel : on.menu}><svg class="ico"><use href=${pay ? "#i-x" : "#i-menu"}/></svg></button>`}
-      <button class=${"btn primary" + primary.cls + (primary.disabled ? " dis" : "")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}</button>
-      ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}
-    </footer>
   </div>`;
 }
 
@@ -335,7 +479,8 @@ function Table(p){
 function Live(p){
   const s = p.session, J = root.DawnJudge, me = s.seat;
   const st = useState(s.state()), state = st[0], setState = st[1];
-  const us = useState({sel: null, insp: null, ref: null, sl: 0}), ui = us[0], setUi = us[1];
+  const us = useState({sel: null, insp: null, ref: null, sl: 0, pile: null}), ui = us[0], setUi = us[1];
+  const pgs = useState(HOME), pgNow = pgs[0], setPg = pgs[1];
   useEffect(() => s.subscribe(setState), [s]);
   /* THE DIRECTOR AND THE ANNOUNCER (ui/director.js, ui/announce-view.js). State is true at t=0; beats only dress it: the
      life number and bar stay at the pre-hit value until the hit's contact frame (`holds`), a real hand node is hidden
@@ -353,6 +498,14 @@ function Live(p){
     if(!r.dir && root.DawnUIDirector){ r.dir = root.DawnUIDirector.create({root: root.document}); r.own = true; }
     if(root.DawnUIAudio && root.DawnUIAudio.init) root.DawnUIAudio.init();
     if(root.DawnUILayout) r.layout = root.DawnUILayout.create(() => root.document.querySelector(".stage"), me, r.rects);
+    /* THE PAGER: the page the table shows. A sheet, a decision or the app's overlays own the touch, the keys and the wheel (r.paused is the app's) */
+    r.live = {ui: null, paused: false};
+    r.pager = makePager({root, onPage: (id, how) => { setPg(id); if(p.onPage) p.onPage(id, how); },
+      off: () => !!(r.live.paused || r.live.ui && (r.live.ui.insp || r.live.ui.menu || r.live.ui.pile) || r.live.sheeted) });
+    /* the handle the router and the drives hold: go(page), g (the pager's live state: page, moving), inspect(card, where) */
+    if(p.pager){ p.pager.go = (id, how) => r.pager.go(id, how || "pop"); p.pager.g = r.pager.g; }
+    /* flights resolve only inside the table page: while a mat page shows (settled), a table box is "offscreen" and nothing flies to it */
+    if(r.layout) r.layout.offscreen = () => r.pager.g.page !== HOME && !r.pager.g.moving;
     const names = s.names.map(firstName);
     /* the medallion at rest: the pose and the face the state says (yours at 0/360, theirs at 180), whichever beat just ended */
     r.restMedal = () => { const md = root.document.querySelector('[data-b="medal"]'); if(!md || md.getAnimations().length) return;
@@ -368,7 +521,7 @@ function Live(p){
     r.sub = s.onStep(step => { if(r.api.current) r.hear(step); else r.buffer.push(step); });
   }
   const RT = ref.current;
-  useEffect(() => { RT.restMedal(); const b = RT.buffer.splice(0); b.forEach(RT.hear); return () => { if(RT.sub) RT.sub(); RT.sub = null; if(RT.own && RT.dir && RT.dir.dispose) RT.dir.dispose(); }; }, [s]);
+  useEffect(() => { RT.restMedal(); const b = RT.buffer.splice(0); b.forEach(RT.hear); return () => { if(RT.sub) RT.sub(); RT.sub = null; if(RT.pager) RT.pager.dispose(); if(p.pager) p.pager.go = null; if(RT.own && RT.dir && RT.dir.dispose) RT.dir.dispose(); }; }, [s]);
   /* where the hand cards are, remembered for a flight from a card that has already left the row: read only when the hand
      changed (not on every render), once, after it was laid out */
   const handSig = state.sides[me].hand.map(c => c.uid).join(",");
@@ -390,19 +543,24 @@ function Live(p){
   };
   /* THE VIEW AND THE MODEL ARE A FUNCTION OF (state, what the player has selected / opened / been refused, the hand's scroll):
      computed once per such change, not once per render (a hit's hold release, a scroll tick or a refusal timeout re-render without them) */
-  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl];
+  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat];
   if(!RT.memo || RT.memo.key.some((x, i) => x !== key[i])){
     const v0 = root.DawnView.view(state, me), m0 = model(v0, {...ctx, ui: {...ui, sl: RT.sl}});
     /* what this seat was asked that the table cannot draw yet, or a holder with no drawable button: plain options */
     const coach = !s.networked;   /* F8: no coach at a friendly or ranked table */
     const asked = SH.sheetOf(v0, {seat: me, legal: L, coach});
+    /* THE MAT PAGES (ui/mat.js): both boards modelled from this one view, once per change, so a pan mounts nothing */
+    if(root.DawnUIMat && root.DawnUIMat.model){
+      const mctx = who => ({viewer: me, game: {slotOf: game.slotOf, gearDef: game.gearDef}, hero: s.heroCard ? s.heroCard(who) : null, name: ctx.name(who)});
+      try { m0.mats = {you: root.DawnUIMat.model(v0, me, mctx(me)), opp: root.DawnUIMat.model(v0, 1 - me, mctx(1 - me))}; } catch(e){ m0.mats = null; }
+    }
     m0.sheet = asked || (m0.primary.stuck ? SH.stuckSheet(v0, {seat: me, legal: L, coach, moves: J.moves(state, me)}) : null);
     if(m0.sheet) m0.primary = {...m0.primary, disabled: true};
     RT.memo = {key, v: v0, m: m0};
   }
   const v = RT.memo.v;
   /* the pre-hit hold is laid over a copy (the memoized model is shared) */
-  const m = {...RT.memo.m, bout: RT.memo.m.bout.map(b => b)};
+  const m = {...RT.memo.m, bout: RT.memo.m.bout.map(b => b), page: pgNow, pile: ui.pile};
   RT.medalMine = m.medal.mine;
   { const mk = m.medal.n + "/" + m.medal.mine;   /* a new turn: both faces are drawn while it flips; it settles when the beat lands, or after 1.6 s if none comes */
     if(RT.medalKey !== mk){ const first = RT.medalKey == null; RT.medalKey = mk; clearTimeout(RT.medalTimer);
@@ -415,6 +573,7 @@ function Live(p){
   const open = (card, where) => setUi(u => ({...u, insp: {card, where}, sel: null, ref: null}));
   const mat = (who, card) => who === "you" ? "Your equipment" : "Their equipment";
   /* an attack that can go at more than one target needs the target said (CR 1.4.5): the hero unless the engine offers others */
+  if(p.pager) p.pager.inspect = open;
   const withTarget = (a, card) => {
     const T = J.targets(state, 1 - me, null);
     return T.length > 1 && root.DawnParser.isAttack(card) ? {...a, target: J.targetSpec(T[0])} : a;
@@ -447,7 +606,15 @@ function Live(p){
     unpitch: card => press(() => submit({t: "paySel", uid: card.uid}), null),
     inspect: (card, where) => press(() => open(card, where), null),
     perm: card => press(() => open(card, "A permanent on the board"), () => open(card, "A permanent on the board")),
-    close: () => setUi(u => ({...u, insp: null, menu: false})),
+    /* a sheet closes one layer at a time: the card first (a pile browser stays under it), then the pile or the menu */
+    close: () => setUi(u => u.insp ? {...u, insp: null, menu: false} : {...u, pile: null, menu: false}),
+    closePile: () => setUi(u => ({...u, pile: null})),
+    pileInspect: (card, where) => open(card, where || (ui.pile && ui.pile.title) || "In a pile"),
+    pgRef: RT.pager.ref,
+    /* the bout's portraits: your board, their board; the same portrait again, home */
+    por: who => e => { if(e && e.stopPropagation) e.stopPropagation(); if(ui.insp || ui.menu || ui.pile || RT.live.paused || RT.live.sheeted) return; RT.pager.go(RT.pager.g.page === who ? HOME : who, "portrait"); },
+    /* what a mat page may do (docs/crescendo/MAT.md, the contract) */
+    mat: {inspect: (card, where) => open(card, where), pile: (title, cards) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
     cancel: () => submit({t: "payCancel"}),
     menu: () => p.onMenu ? p.onMenu() : setUi(u => ({...u, menu: !u.menu, sel: null, ref: null})),
     pad: () => { if(p.onPad) p.onPad(); },
@@ -456,7 +623,7 @@ function Live(p){
     act: a => submit(a),
     primary: () => {
       const pr = m.primary;
-      if(pr.close) return setUi(u => ({...u, insp: null, menu: false}));
+      if(pr.close) return on.close();
       if(pr.disabled) return;
       if(pr.act) return submit(pr.act);
       if(pr.play){
@@ -490,8 +657,18 @@ function Live(p){
   };
   on.prompt = pr ? {p: pr, key: [pr.src, pr.tag, pr.title].join("|"), view: {seat: me, names: s.names.map(firstName), cardOf: cardNamed}} : null;
   on.answer = a => submit(a);
+  m.prompted = !!on.prompt;
+  /* what owns the touch: a sheet over the table (a prompt, an options sheet), read by the pager's gestures; the app's overlays say so through `paused` */
+  RT.live.ui = ui; RT.live.paused = !!p.paused; RT.live.sheeted = !!(on.prompt || m.sheet);
+  /* THE TABLE COMES BACK BY ITSELF when the game asks this seat something (pay, defend, the arsenal step, a prompt, an options sheet) and a mat page is
+     showing with no card or pile open: on the OPENING edge only, never every frame */
+  const asks = asksMe(m);
+  useEffect(() => {
+    const was = RT.asked; RT.asked = asks;
+    if(asks && !was){ const g = RT.pager.g; if(g.page !== HOME && !ui.insp && !ui.pile){ RT.pager.abort(); RT.pager.go(HOME, "ask"); } }
+  }, [asks]);
   return html`<${Table} m=${m} on=${on}/>`;
 }
 
-return {model, laneOf, pillOf, permsOf, press, Table, Live, Bout, Lane};
+return {model, laneOf, pillOf, permsOf, press, Table, Live, Bout, Lane, PAGES, HOME, PAN, restX, pagerX, pagerLand, pagerAxis, makePager};
 });

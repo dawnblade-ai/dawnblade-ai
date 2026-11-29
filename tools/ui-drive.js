@@ -20,7 +20,15 @@
              arsenal, whatever sheet the engine asks): zero page errors, zero policy-refused / stalled events, life totals move.
    --art     card images come from the real host (fetched with curl through the sandbox proxy, cached), not grey stand-ins,
              so --shots shows the real faces. Everything else stays routed locally.
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|states|play]
+   MAT       (--only mat) THE PAGER: the table is three pages, YOUR BOARD | THE TABLE | THEIR BOARD (ui/table.js PAGES). A swipe that starts on
+             the hand row never turns the page; one that starts on the world does; the ends rubber-band and settle back; a short slow drag
+             snaps back and a fast flick commits; the bout's portraits, the keys and the pager's own go() are tap ways; the table comes
+             back by itself when a decision opens (the arsenal step, a defence) while a mat page shows; popstate returns home and a back
+             gesture never leaves the game; an inspect over a mat page has no hub under it; no [data-uid] lives in a mat page; at rest on
+             the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
+             to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
+             --only mat also runs the 4x-CPU pan frame budget (Chromium).
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|states|play|mat]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -196,7 +204,7 @@ const MEASURE = () => {
   }
   const W = innerWidth, H = innerHeight;
   document.querySelectorAll("a[href], button, [data-tap], [role=button]").forEach(e => {
-    if(!vis(e)) return;
+    if(!vis(e) || e.closest(".pg[inert]")) return;   /* a page the pager is not showing is inert: no thumb can reach it (ui/table.js) */
     const row = e.closest(".handrow"), r = e.getBoundingClientRect(), box = row ? row.getBoundingClientRect() : r;
     out.tap.push({ n: e.getAttribute("data-b") || e.className || e.tagName, w: r.width, h: r.height, ew: row ? 0 : r.width,
       inside: box.left >= -0.5 && box.top >= -0.5 && box.right <= W + 0.5 && box.bottom <= H + 0.5 && (!row || r.left >= box.left - 0.5) });
@@ -763,6 +771,344 @@ async function runStates4(pw, browser, engine, vp, opts){
   return res;
 }
 
+/* ---------- THE PAGER: the mat pages (docs/crescendo/MAT.md) ---------- */
+
+const PG = () => DawnUIApp.pager().g;   /* in the page: the pager's live state {page, moving, ptr} */
+const pageOf = P => P.evaluate(() => DawnUIApp.pager().g.page);
+const attrOf = P => P.evaluate(() => document.querySelector(".stage").getAttribute("data-page"));
+const settledPg = async P => {
+  await P.waitForFunction(() => { const g = DawnUIApp.pager().g; return !g.moving && !g.ptr; }, null, { timeout: 5000 }).catch(() => {});
+  await P.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+};
+/* the AI turn that brought the table to rest announced itself: land those beats (no motion) so the scrim is not over the pager */
+const quiet = async P => { await P.evaluate(() => { try { DawnUIApp.director().tapThrough(); } catch(e){} }); await P.waitForTimeout(250); await P.evaluate(() => DawnUIApp.director().idle()); await settle(P); };
+const left = (P, sel) => P.evaluate(s => document.querySelector(s).getBoundingClientRect().left, sel);
+const boxOf = (P, sel) => P.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, b: r.bottom }; }, sel);
+/* a drag with the mouse: down at (x, y), moves by (dx, dy) in `steps` events `dt` ms apart, a stop of `rest` ms, then up (or not: `up: false`) */
+async function drag(P, x, y, dx, dy, o){
+  o = o || {};
+  const steps = o.steps || 8, dt = o.dt == null ? 16 : o.dt;
+  await P.mouse.move(x, y); await P.mouse.down();
+  for(let k = 1; k <= steps; k++){ await P.mouse.move(x + dx * k / steps, y + dy * k / steps); if(dt) await P.waitForTimeout(dt); }
+  if(o.rest) await P.waitForTimeout(o.rest);
+  if(o.up !== false) await P.mouse.up();
+}
+/* an open point in the world: the stage band's middle, and the hand row's */
+const worldPt = async P => { const b = await boxOf(P, '[data-b="world"]'); return { x: b.x + b.w / 2, y: b.y + b.h * 0.42 }; };
+const handPt = async P => { const b = await boxOf(P, '[data-b="handrow"]'); return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
+
+async function runMat(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const W = vp[0], H = vp[1], ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  let a;
+  try {
+    a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`, errors, opts.art);
+    const P = a.page;
+    await P.waitForSelector(".stage .bout", { timeout: 15000 });
+    const how = await P.evaluate(`(${ADVANCE_SRC})(window, window.DawnUIApp.session())`);
+    ask(how === "rest", "the deal did not reach the resting table: " + how);
+    await quiet(P);
+    const matLoaded = await P.evaluate(() => !!(window.DawnUIMat && DawnUIMat.Mat));
+    res.notes.push(matLoaded ? "mat built" : "mat NOT loaded (stand-in pages)");
+
+    /* ---- structure: three slots, the table's at 0, the side pages a page away; no data-uid in a mat; nothing moves at rest ---- */
+    {
+      const s = await P.evaluate(() => ({ you: document.querySelector('[data-b="page-you"]').getBoundingClientRect().left, table: document.querySelector('[data-b="page-table"]').getBoundingClientRect().left,
+        opp: document.querySelector('[data-b="page-opp"]').getBoundingClientRect().left, tr: document.querySelector('[data-b="track"]').style.transform,
+        uids: document.querySelectorAll('[data-b^="page-you"] [data-uid], [data-b^="page-opp"] [data-uid], [data-b^="mat-"] [data-uid]').length,
+        order: [...document.querySelectorAll(".track > .pg")].map(e => e.getAttribute("data-b")),
+        inert: [...document.querySelectorAll(".track > .pg")].map(e => e.hasAttribute("inert")), hit: ["you", "opp"].map(w => { const r = document.querySelector('[data-b="por-' + w + '"]').getBoundingClientRect(); return [r.width, r.height]; }),
+        bout: document.querySelector('[data-b="bout"]').getBoundingClientRect().height }));
+      ask(Math.abs(s.table) < 0.01 && Math.abs(s.you + W) < 0.01 && Math.abs(s.opp - W) < 0.01, `the pages are not where the pager puts them at rest: you ${s.you}, table ${s.table}, opp ${s.opp} (expected ${-W}, 0, ${W})`);
+      ask(!s.tr, `the track carries a transform at rest on the table (${s.tr}): every box would differ from today's`);
+      ask(JSON.stringify(s.order) === '["page-you","page-table","page-opp"]', "page order " + s.order);
+      ask(JSON.stringify(s.inert) === "[true,false,true]", "only the table page may be live at rest, inert " + s.inert);
+      ask(s.uids === 0, `${s.uids} [data-uid] element(s) inside the mat pages: the director would land a flight on a mat copy`);
+      s.hit.forEach((h, i) => ask(h[0] >= 43.9 && h[1] >= Math.min(56, s.bout) - 0.1, `the ${["you", "opp"][i]} portrait's hit box is ${h[0]}x${h[1]} (needs 44 x ${Math.min(56, s.bout)})`));
+    }
+
+    /* ---- a swipe that starts on the hand row never turns the page ---- */
+    {
+      const h = await handPt(P);
+      await drag(P, h.x, h.y, 0.7 * W, 6, { steps: 10 }); await settledPg(P);
+      ask(await pageOf(P) === "table" && Math.abs(await left(P, '[data-b="page-table"]')) < 0.01, "a swipe from the hand row changed the page");
+      await drag(P, h.x, h.y, -0.7 * W, -4, { steps: 10 }); await settledPg(P);
+      ask(await pageOf(P) === "table", "a swipe left from the hand row changed the page");
+    }
+
+    /* ---- a world swipe changes the page; the page lands exactly; the other two sit a page away ---- */
+    const wp = await worldPt(P);
+    const land = async (name, tag) => {
+      await settledPg(P);
+      const g = await P.evaluate(() => ({ you: document.querySelector('[data-b="page-you"]').getBoundingClientRect().left, table: document.querySelector('[data-b="page-table"]').getBoundingClientRect().left,
+        opp: document.querySelector('[data-b="page-opp"]').getBoundingClientRect().left, page: DawnUIApp.pager().g.page, attr: document.querySelector(".stage").getAttribute("data-page"),
+        inert: [...document.querySelectorAll(".track > .pg")].map(e => e.hasAttribute("inert")) }));
+      const at = { you: [0, W, 2 * W], table: [-W, 0, W], opp: [-2 * W, -W, 0] }[name];
+      ask(g.page === name && g.attr === name, `${tag}: the page is ${g.page}/${g.attr}, wanted ${name}`);
+      ask(Math.abs(g.you - at[0]) < 0.6 && Math.abs(g.table - at[1]) < 0.6 && Math.abs(g.opp - at[2]) < 0.6, `${tag}: the pages rest at ${g.you.toFixed(1)}, ${g.table.toFixed(1)}, ${g.opp.toFixed(1)}; wanted ${at.map(v => v.toFixed(1))}`);
+      ask(g.inert.filter(x => !x).length === 1 && g.inert[["you", "table", "opp"].indexOf(name)] === false, `${tag}: inert flags ${g.inert}`);
+    };
+    await drag(P, wp.x, wp.y, 0.6 * W, 4, { steps: 10, rest: 80 }); await land("you", "swipe right (your board)");
+    await drag(P, wp.x, wp.y, -0.6 * W, -4, { steps: 10, rest: 80 }); await land("table", "swipe left (home)");
+    await drag(P, wp.x, wp.y, -0.6 * W, 4, { steps: 10, rest: 80 }); await land("opp", "swipe left (their board)");
+    await drag(P, wp.x, wp.y, 0.6 * W, 4, { steps: 10, rest: 80 }); await land("table", "swipe right (home)");
+
+    /* ---- a swipe never skips a page; the history carries a mat entry while one shows ---- */
+    {
+      await drag(P, wp.x, wp.y, 0.95 * W, 0, { steps: 6, dt: 4 }); await land("you", "a long swipe goes one page, not two");
+      ask(await P.evaluate(() => history.state && history.state.dawn) === "mat", "going onto a mat page pushed no history entry");
+      await drag(P, wp.x, wp.y, -0.95 * W, 0, { steps: 6, dt: 4 }); await land("table", "a long swipe back");
+      ask(await P.evaluate(() => history.state && history.state.dawn) === "table", "coming home left the mat entry on the stack: " + await P.evaluate(() => JSON.stringify(history.state)));
+    }
+
+    /* ---- the ends rubber-band (x0.35) and settle back; the finger is followed 1:1 in between ---- */
+    {
+      await drag(P, wp.x, wp.y, 0.9 * W, 0, { steps: 6, rest: 60 }); await land("you", "to your board");
+      const tx = () => P.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('[data-b="track"]')).transform).m41);
+      await drag(P, wp.x, wp.y, 120, 0, { steps: 8, up: false, rest: 60 });
+      const rb = await tx();
+      ask(Math.abs(rb - (W + 120 * 0.35)) < 1.5, `past the left end the track stands at ${rb.toFixed(1)}, rubber-band wants ${(W + 120 * 0.35).toFixed(1)}`);
+      await P.mouse.up(); await land("you", "after the rubber-band");
+      await drag(P, wp.x, wp.y, -0.2 * W, 0, { steps: 8, up: false, rest: 60 });
+      const fol = await tx();
+      ask(Math.abs(fol - (W - 0.2 * W)) < 1.5, `the track does not follow the finger 1:1: ${fol.toFixed(1)} vs ${(0.8 * W).toFixed(1)}`);
+      await P.mouse.up(); await land("you", "a short slow drag snaps back");
+      await drag(P, wp.x, wp.y, -0.9 * W, 0, { steps: 6, rest: 60 }); await land("table", "home");
+      await drag(P, wp.x, wp.y, -0.9 * W, 0, { steps: 6, rest: 60 }); await land("opp", "to their board");
+      await drag(P, wp.x, wp.y, -120, 0, { steps: 8, up: false, rest: 60 });
+      const rb2 = await tx();
+      ask(Math.abs(rb2 - (-W - 120 * 0.35)) < 1.5, `past the right end the track stands at ${rb2.toFixed(1)}, rubber-band wants ${(-W - 120 * 0.35).toFixed(1)}`);
+      await P.mouse.up(); await land("opp", "after the right rubber-band");
+      await drag(P, wp.x, wp.y, 0.9 * W, 0, { steps: 6, rest: 60 }); await land("table", "home again");
+    }
+
+    /* ---- commit rules: 30 % of the width slowly, or a flick over 0.4 px/ms; below both it snaps back; a vertical drag is not a pan ---- */
+    {
+      await drag(P, wp.x, wp.y, 0.22 * W, 0, { steps: 8, dt: 16, rest: 150 }); await land("table", "a slow 22 % drag snaps back");
+      await drag(P, wp.x, wp.y, 0.34 * W, 0, { steps: 8, dt: 16, rest: 150 }); await land("you", "a slow 34 % drag commits");
+      await drag(P, wp.x, wp.y, -0.34 * W, 0, { steps: 8, dt: 16, rest: 150 }); await land("table", "a slow 34 % drag back commits");
+      await drag(P, wp.x, wp.y, 0.14 * W, 0, { steps: 3, dt: 8 }); await land("you", "a 14 % flick commits (velocity)");
+      await drag(P, wp.x, wp.y, -0.14 * W, 0, { steps: 3, dt: 8 }); await land("table", "a flick back");
+      await drag(P, wp.x, wp.y, 30, 0.9 * H > 300 ? 200 : 150, { steps: 8 }); await land("table", "a vertical drag is not a page pan");
+    }
+
+    /* ---- a real TOUCH swipe (Chromium: CDP touch events): touch-action lets the page pan, nothing scrolls or cancels, and a swipe on the hand row is the row's ---- */
+    if(engine === "chromium"){
+      const cdp = await a.context.newCDPSession(P);
+      const touch = async (x, y, dx, dy, n, dt) => {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+        for(let k = 1; k <= n; k++){ await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx * k / n, y: y + dy * k / n }] }); await P.waitForTimeout(dt); }
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      };
+      await touch(wp.x, wp.y, 0.55 * W, 6, 10, 16); await land("you", "a touch swipe right");
+      await touch(wp.x, wp.y, -0.55 * W, -6, 10, 16); await land("table", "a touch swipe left");
+      const hp = await handPt(P);
+      await touch(hp.x, hp.y, 0.6 * W, 4, 10, 16); await settledPg(P);
+      ask(await pageOf(P) === "table", "a TOUCH swipe from the hand row changed the page");
+      await touch(wp.x, wp.y, 8, 120, 8, 16); await settledPg(P);
+      ask(await pageOf(P) === "table" && await P.evaluate(() => window.scrollY === 0 && document.querySelector('[data-b="track"]').style.transform === ""), "a vertical touch drag moved the page or the track");
+      await touch(wp.x, wp.y, -0.5 * W, 8, 6, 8); await land("opp", "a quick touch swipe left");
+      await touch(wp.x, wp.y, 0.5 * W, 8, 6, 8); await land("table", "a quick touch swipe right");
+    }
+
+    /* ---- reduced motion: a 120 ms crossfade, never a slide ---- */
+    {
+      await P.emulateMedia({ reducedMotion: "reduce" });
+      const seen = await P.evaluate(() => new Promise(res => { const tr = document.querySelector('[data-b="track"]'); let slid = false, dimmed = false, n = 0;
+        const t0 = performance.now(), f = () => { const x = new DOMMatrix(getComputedStyle(tr).transform).m41, o = +getComputedStyle(tr).opacity;
+          if(x !== 0 && x !== Math.round(innerWidth) && x !== -Math.round(innerWidth) && Math.abs(Math.abs(x) - innerWidth) > 1) slid = true; if(o < 0.9) dimmed = true;
+          if(performance.now() - t0 < 400) requestAnimationFrame(f); else res({ slid, dimmed }); };
+        DawnUIApp.pager().go("opp", "dot"); requestAnimationFrame(f); }));
+      ask(!seen.slid, "under reduced motion the track slid (it must crossfade)");
+      ask(seen.dimmed, "under reduced motion the page change showed no crossfade");
+      await land("opp", "reduced motion lands");
+      ask(await P.evaluate(() => +getComputedStyle(document.querySelector('[data-b="track"]')).opacity) === 1, "the crossfade left the track dimmed");
+      await P.evaluate(() => DawnUIApp.pager().go("table", "dot")); await land("table", "reduced motion home");
+      await P.emulateMedia({ reducedMotion: "no-preference" });
+    }
+
+    /* ---- the tap ways: the bout's portraits (again = home), the keys, the pager's go() ---- */
+    {
+      await P.locator('[data-b="por-you"]').click(); await land("you", "your portrait");
+      await P.locator('[data-b="por-you"]').click(); await land("table", "your portrait again goes home");
+      await P.locator('[data-b="por-opp"]').click(); await land("opp", "their portrait");
+      await P.locator('[data-b="por-you"]').click(); await land("you", "your portrait from their board");
+      await P.locator('[data-b="por-you"]').click(); await land("table", "home");
+      /* the rest of the bout still opens the pad (the medallion's centre), and while the pad is open the keys belong to it */
+      await P.locator('[data-b="medal"]').click({ force: true }); await P.waitForSelector('[data-b="pad"]', { timeout: 2000 }).catch(() => {});
+      ask(await P.locator('[data-b="pad"]').count() === 1, "the rest of the bout no longer opens the pad");
+      await P.keyboard.press("ArrowRight"); await P.waitForTimeout(150);
+      ask(await pageOf(P) === "table", "a key turned the page under the open pad");
+      await P.locator('[data-b="pad-close"]').click({ timeout: 2000 }).catch(() => {}); await P.waitForTimeout(250);
+      ask(await P.locator('[data-b="pad"]').count() === 0, "the pad did not close");
+      await P.keyboard.press("ArrowRight"); await land("opp", "key right");
+      await P.keyboard.press("ArrowRight"); await land("opp", "key right at the end clamps");
+      await P.keyboard.press("ArrowLeft"); await land("table", "key left");
+      await P.keyboard.press("ArrowLeft"); await land("you", "key left");
+      await P.keyboard.press("ArrowLeft"); await land("you", "key left at the start clamps");
+      await P.evaluate(() => DawnUIApp.pager().go("opp", "dot")); await land("opp", "go('opp') (the mat's dots)");
+      await P.evaluate(() => DawnUIApp.pager().go("table", "dot")); await land("table", "go('table') (the mat's dots)");
+      /* a trackpad's horizontal wheel */
+      /* (mobile WebKit has no mouse.wheel: the event is dispatched, as a trackpad's would arrive) */
+      const wheel = (dx, dy) => P.evaluate(([x, y, dx2, dy2]) => { const e = document.elementFromPoint(x, y), ev = new WheelEvent("wheel", { deltaX: dx2, deltaY: dy2, bubbles: true, cancelable: true, clientX: x, clientY: y }); e.dispatchEvent(ev); return ev.defaultPrevented; }, [wp.x, wp.y, dx, dy]);
+      ask(await wheel(90, 0), "a horizontal wheel was not claimed (the browser would swipe history)"); await P.waitForTimeout(260); await land("opp", "horizontal wheel");
+      await P.waitForTimeout(260); await wheel(-90, 0); await P.waitForTimeout(260); await land("table", "horizontal wheel back");
+      ask(!await wheel(0, 120), "a vertical wheel was claimed by the pager"); await P.waitForTimeout(150); await land("table", "a vertical wheel is not a page");
+    }
+
+    /* ---- back gestures: popstate returns home from a mat page, and the sentinel keeps the game on the page ---- */
+    {
+      await P.keyboard.press("ArrowRight"); await land("opp", "to their board for popstate");
+      const before = await P.evaluate(() => history.length);
+      await P.goBack().catch(() => {}); await P.waitForTimeout(150); await land("table", "popstate returns to the table");
+      ask(await P.evaluate(() => !!(window.DawnUIApp && DawnUIApp.session() && document.querySelector('[data-b="page-table"]'))), "the game left the page on a back gesture");
+      await P.goBack().catch(() => {}); await P.waitForTimeout(250);
+      ask(await P.evaluate(() => !!(window.DawnUIApp && DawnUIApp.session() && document.querySelector('[data-b="page-table"]'))) && /play\.html/.test(P.url()), "a second back (from the table) left the game; at " + P.url());
+      ask(await P.evaluate(() => history.state && history.state.dawn) === "table", "the sentinel was not put back: " + await P.evaluate(() => JSON.stringify(history.state)));
+      await land("table", "after the backs");
+    }
+
+    /* ---- the overlays over a mat page: inspect has no hub under it, and it returns to the mat when closed ---- */
+    {
+      await P.keyboard.press("ArrowLeft"); await land("you", "your board for the inspect");
+      await P.evaluate(() => { const s = DawnUIApp.session(), v = DawnView.view(s.state(), 0); DawnUIApp.pager().inspect(v.sides[0].hand[0], "A test of the inspect"); });
+      await P.waitForSelector(".inspect .sheet", { timeout: 2000 });
+      const o = await P.evaluate(() => { const st = document.querySelector(".stage").getBoundingClientRect(), v = document.querySelector('.inspect [data-b="veil"]').getBoundingClientRect(),
+        w = document.querySelector(".insp-wrap").getBoundingClientRect(), b = document.querySelector('[data-b="bout"]').getBoundingClientRect(), sh = document.querySelector(".inspect .sheet").getBoundingClientRect();
+        return { vb: st.bottom - v.bottom, wb: st.bottom - w.bottom, vt: v.top - b.bottom, shb: st.bottom - sh.bottom }; });
+      ask(Math.abs(o.vb) < 0.6 && Math.abs(o.vt) < 0.6, `the inspect veil on a mat page: ${o.vt.toFixed(1)} below the bout, ${o.vb.toFixed(1)} above the bottom edge (no hub is under it: it must run to the edge)`);
+      ask(o.shb >= 0 && Math.abs(o.wb - 10) < 0.6, `the inspect sheet on a mat page sits ${o.shb.toFixed(1)} / ${o.wb.toFixed(1)} from the bottom edge`);
+      await P.keyboard.press("ArrowRight"); await P.waitForTimeout(120);
+      ask(await pageOf(P) === "you", "a key turned the page under an open inspect");
+      const mid = await boxOf(P, '.inspect [data-b="veil"]');
+      await drag(P, mid.x + mid.w * 0.85, mid.y + 40, -0.6 * W, 0, { steps: 8 }); await P.waitForTimeout(150);   /* (a mouse drag ends in a click on the veil: it may close the sheet; a thumb's would not) */
+      ask(await pageOf(P) === "you", "a swipe over an open inspect turned the page");
+      if(!await P.locator(".inspect").count()) await P.evaluate(() => { const s = DawnUIApp.session(), v = DawnView.view(s.state(), 0); DawnUIApp.pager().inspect(v.sides[0].hand[0], "A test of the inspect"); });
+      await P.waitForSelector(".inspect .sheet", { timeout: 2000 });
+      await P.locator('.inspect [data-b="inspect-card"]').click({ position: { x: 4, y: 4 } }); await P.waitForTimeout(150);
+      ask(await P.locator(".inspect").count() === 0, "the inspect did not close from a tap on its card");
+      await land("you", "closing an inspect leaves you on the mat page");
+      await P.keyboard.press("ArrowRight"); await land("table", "home");
+    }
+    res.notes.push("structure, swipes, ends, commit rules, tap ways, wheel, history, inspect");
+
+    /* ---- the announcer's slab and glimpse still play over a mat page, at their usual time (BRIEF 4); nothing flies to an offscreen box ---- */
+    {
+      const q = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=iyslander&foe=viserai&seed=1&first=1`, errors, opts.art);
+      const P3 = q.page; await P3.waitForSelector(".stage .bout", { timeout: 15000 });
+      await P3.locator('[data-b="por-you"]').click(); await settledPg(P3);
+      ask(await pageOf(P3) === "you", "announce: could not take the mat page");
+      const got = await P3.waitForFunction(() => { const sl = document.querySelector(".an-slab"), sc = document.querySelector(".an-scrim.live"); if(!sl || !sc || +getComputedStyle(sl).opacity < 0.99) return false;
+        const g = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > 0.05).map(e => e.getBoundingClientRect()).filter(r => r.right > 0 && r.left < innerWidth);
+        return { page: DawnUIApp.pager().g.page, glimpse: g.length > 0, slab: sl.textContent.trim().length > 3 }; }, null, { timeout: 25000, polling: 50 }).then(h => h.jsonValue(), () => null);
+      if(!got) res.bad.push("announce: no slab played over a mat page within 25 s");
+      else { ask(got.slab, "announce: the slab over a mat page says nothing"); ask(got.glimpse, "announce: no glimpse card on screen over a mat page");
+        res.notes.push("announce over the " + got.page + " page: slab" + (got.glimpse ? " + glimpse" : "")); }
+      await q.context.close();
+    }
+
+    /* ---- the mat pages against the mockups, by data-b name (A's files; loud skip while they are not there) ---- */
+    {
+      const files = fs.existsSync(MOCKDIR) ? fs.readdirSync(MOCKDIR).filter(f => /^mat-[12]-.*\.html$/.test(f)) : [];
+      if(!files.length) res.diffs.push("MAT BOX MATCH SKIPPED: docs/crescendo/mockups/mat-1-*.html / mat-2-*.html do not exist yet (team A's) — the CEO runs this after the merge");
+      else if(!matLoaded) res.diffs.push("MAT BOX MATCH SKIPPED: ui/mat.js is not loaded on play.html (the pages are stand-ins)");
+      else for(const f of files){
+        const who = /^mat-1-/.test(f) ? "you" : "opp";
+        await P.evaluate(w => DawnUIApp.pager().go(w, "dot"), who); await settledPg(P); await settle(P);
+        const live = await P.evaluate(MEASURE);
+        const b = await openPage(pw, browser, engine, vp, pathToFileURL(path.join(MOCKDIR, f)).href + "?noframe", errors, opts.art);
+        await b.page.waitForSelector("[data-b^=mat-]", { timeout: 15000 }); await settle(b.page);
+        const mock = await b.page.evaluate(MEASURE); await b.context.close();
+        const names = [...new Set(mock.boxes.map(x => x.n).filter(n => new RegExp("^mat-" + who).test(n)))];
+        const j = judgeBoxes(live, mock, { only: names });
+        j.bad.forEach(m => res.bad.push(f + ": " + m)); j.diffs.forEach(d => res.diffs.push(f + " " + d));
+        res.notes.push(`${f} ${j.n} boxes ${j.worst.toFixed(2)}px`);
+        const ph = judgePhone(live); ph.bad.forEach(m => res.bad.push(f + " (live mat page): " + m));
+        await P.evaluate(() => DawnUIApp.pager().go("table", "dot")); await settledPg(P);
+      }
+    }
+    await a.context.close();
+
+    /* ---- THE TABLE COMES BACK BY ITSELF when a decision opens (the arsenal step, a defence) while a mat page shows ---- */
+    {
+      const q = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`, errors, opts.art);
+      const P2 = q.page; await P2.waitForSelector(".stage .bout", { timeout: 15000 });
+      const how2 = await P2.evaluate(`(${ADVANCE_SRC})(window, window.DawnUIApp.session())`);
+      ask(how2 === "rest", "auto-return: the deal did not reach rest: " + how2);
+      await quiet(P2);
+      const asking = () => P2.evaluate(() => { const t = (document.querySelector(".centre .ask") || {}).textContent || "", st = DawnUIApp.session().state();
+        return { ask: t.trim(), pay: document.querySelector(".stage").getAttribute("data-state") === "t3", over: !!st.over, holder: DawnJudge.waitingOn(st), turn: st.turn }; });
+      const seen = { arsenal: 0, defend: 0 };
+      for(let round = 0; round < 16 && !(seen.arsenal && seen.defend); round++){
+        const s0 = await asking(); if(s0.over) break;
+        /* take a mat page, then answer for the seat through the session (the table page is offscreen): the engine moves on to the next decision */
+        await P2.keyboard.press(round % 2 ? "ArrowRight" : "ArrowLeft"); await settledPg(P2);
+        const onMat = await pageOf(P2) !== "table";
+        let moved = false;
+        for(let k = 0; k < 40; k++){
+          const r = await P2.evaluate(() => { const s = DawnUIApp.session(), st = s.state(); if(st.over || DawnJudge.waitingOn(st) !== 0) return "wait"; const a = s.suggest(); return a ? (s.submit(a) || "ok") : "none"; });
+          if(r === "none" || r === "wait") break;
+          if(r !== "ok"){ res.bad.push("auto-return: the coach's move was refused: " + r); break; }
+          moved = true;
+          await P2.waitForTimeout(40);
+          const s1 = await asking();
+          if(s1.ask || s1.pay){   /* a decision just opened for the seat */
+            await P2.waitForTimeout(450); await settledPg(P2);
+            const pg = await pageOf(P2);
+            if(onMat){
+              ask(pg === "table", `auto-return: a decision opened ("${s1.ask || "paying"}") with a mat page showing and the page is still ${pg}`);
+              if(/arsenal/i.test(s1.ask)) seen.arsenal++; else if(/block/i.test(s1.ask)) seen.defend++;
+            }
+            break;
+          }
+          if(!onMat) break;
+          /* still on the mat and nothing asked of us yet: keep answering until something is */
+        }
+        if(!moved){ const r = await P2.evaluate(() => { const s = DawnUIApp.session(); const a = s.suggest(); return a ? s.submit(a) : "none"; }); await P2.waitForTimeout(60); }
+        /* answer what is asked so the game moves on */
+        for(let k = 0; k < 30; k++){ const s2 = await asking(); if(s2.over || (!s2.ask && !s2.pay)) break;
+          await P2.evaluate(() => { const s = DawnUIApp.session(), a = s.suggest(); if(a) s.submit(a); }); await P2.waitForTimeout(30); }
+      }
+      res.notes.push(`auto-return: arsenal ${seen.arsenal}×, defence ${seen.defend}×`);
+      ask(seen.arsenal > 0, "auto-return: the arsenal step never opened under a mat page in 16 rounds");
+      if(!seen.defend) res.diffs.push("auto-return: no defence step opened under a mat page in 16 rounds (the arsenal step did)");
+      /* no auto-return while an inspect or a pile is open: the opening edge passes, the page stays */
+      await q.context.close();
+    }
+  } catch(e){ res.bad.push("mat drive error: " + String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
+/* THE PAN FRAME BUDGET: a swipe, there and back, at 4x CPU throttle: the page's own rAF deltas while a finger is down and while it settles (p95 < 16.7 ms, BRIEF) */
+async function runPanFrames(pw, browser, engine, opts){
+  const vp = [393, 660], errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  try {
+    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`, errors, opts.art);
+    const P = a.page; await P.waitForSelector(".stage .bout", { timeout: 15000 });
+    await P.evaluate(`(${ADVANCE_SRC})(window, window.DawnUIApp.session())`); await quiet(P);
+    const cdp = await a.context.newCDPSession(P); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await P.evaluate(() => { window.__fr = { d: [], on: false }; let last = 0; requestAnimationFrame(function f(t){ if(window.__fr.on){ if(last) window.__fr.d.push(t - last); last = t; } else last = 0; requestAnimationFrame(f); }); });
+    const wp = await worldPt(P), W = vp[0];
+    for(let r = 0; r < 3; r++) for(const dir of [1, -1, -1, 1]){   /* table > you > table > opp > table, three times */
+      await P.evaluate(() => { window.__fr.on = true; });
+      await P.mouse.move(wp.x, wp.y); await P.mouse.down();
+      for(let k = 1; k <= 24; k++){ await P.mouse.move(wp.x + dir * 0.7 * W * k / 24, wp.y); await P.waitForTimeout(10); }
+      await P.mouse.up(); await settledPg(P);
+      await P.evaluate(() => { window.__fr.on = false; });
+    }
+    const fr = await P.evaluate(() => window.__fr.d), so = fr.slice().sort((x, y) => x - y);
+    const p95 = so[Math.min(so.length - 1, Math.floor(.95 * so.length))], med = so[Math.floor(so.length / 2)], mx = so[so.length - 1];
+    res.frames = { n: fr.length, p95, med, max: mx };
+    res.notes.push(`pan frames@4x n=${fr.length} median ${med.toFixed(1)} p95 ${p95.toFixed(1)} max ${mx.toFixed(1)} ms`);
+    if(fr.length < 60) res.bad.push(`pan frames: only ${fr.length} frames sampled`);
+    if(p95 >= 16.7 + 0.8) res.bad.push(`pan frames: p95 ${p95.toFixed(1)} ms is over the 16.7 ms budget (+0.8 ms of rAF quantisation)`);
+    await a.context.close();
+  } catch(e){ res.bad.push("pan frame drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
 /* ---------- step 3: a whole game by taps ---------- */
 
 /* From the deal, play turns by tapping only what is on screen. One decision a loop; the AI seat answers paced (one action a tick).
@@ -926,6 +1272,8 @@ async function main(){
       if(want("states2")) for(const vp of VIEWPORTS) report(await runStates2(pw, browser, engine, vp, o), "states2");
       if(want("states4")) for(const vp of VIEWPORTS) report(await runStates4(pw, browser, engine, vp, o), "states4");
       if(want("states3")) for(const vp of VIEWPORTS) report(await runStates3(pw, browser, engine, vp, o), "states3");
+      if(want("mat")) for(const vp of VIEWPORTS) report(await runMat(pw, browser, engine, vp, o), "mat");
+      if(want("mat") && engine === "chromium") report(await runPanFrames(pw, browser, engine, o), "panfps");
       if(want("play")) report(await runPlay(pw, browser, engine, { ...o, turns: +arg("--turns") || 5, needs: true, pace: arg("--pace"), vp: arg("--vp") ? arg("--vp").split("x").map(Number) : null }), "play");
       if(want("play")) report(await runPlay(pw, browser, engine, { ...o, turns: 5, needs: true, hero: "dorinthea", foe: "kayo", seed: "2", reactions: true, pace: arg("--pace") }), "play+rx");
       if(want("frames") && engine === "chromium") report(await runPlay(pw, browser, engine, { ...o, turns: +arg("--turns") || 5, needs: true, throttle: 4, pace: arg("--pace"), search: arg("--search") || "0", trace: arg("--trace") }), "frames");

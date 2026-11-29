@@ -8,6 +8,12 @@
    (hand cards, permanents, the primary, a sheet's answers, the menu and pad opening and closing) or plays what the coach would
    (the session's own `suggest`, submitted through the session: the "sensible" move that lets games end). The mix is seeded.
 
+   THE PAGER (docs/crescendo/MAT.md): a share of the steps (--swipe p, default 0.12; 0 turns it off) is a random SWIPE (a mouse drag from a random
+   point under the bout, a hand-row swipe that must never turn the page), a tap on one of the bout's portraits, or an arrow key. After each, the
+   pager must be consistent (a known page, the data-page attribute and the one live slot agreeing, the track resting exactly on its page once it
+   settles, no [data-uid] inside a mat page); and when a coach move or a tap OPENS a decision (the arsenal step, a defence, a payment, a sheet)
+   while a mat page showed, the table must be back within 0.8 s (an inspect or a pile open excepted).
+
    NOT TAPPED: Concede (it would end every game at once), JUDGE!! send, the Classic board link, anything that leaves the page.
 
    A FINDING (exit 1) is, per game:
@@ -23,7 +29,7 @@
    USE   (deps as tools/page.js's header: PAGE_DEPS; `playwright` must resolve)
      node tools/ui-chaos.js                       every hero as "you" once (foe rotated), Chromium, then 3 games on WebKit
      node tools/ui-chaos.js --hero fai --foe dash --seed 7 [--games 2]     one hero
-     node tools/ui-chaos.js --engine chromium|webkit  --coach 1 [--tries 4] --hold 0.05  --budget 900 (seconds, default 900)  --taps 2000  --stall 60  --pause 12
+     node tools/ui-chaos.js --engine chromium|webkit  --coach 1 [--tries 4] --hold 0.05  --swipe 0.12  --budget 900 (seconds, default 900)  --taps 2000  --stall 60  --pause 12
      node tools/ui-chaos.js --replay "<url>" --rseed N                    play one game again with its chaos seed
    Exit 0 = clean. Not part of `npm test` (it needs a browser). Pure helpers (rng, candidate filter, plan, replay) are exported.
    ============================================================ */
@@ -115,6 +121,25 @@ const HOLD_DOWN = ([i, b]) => { const e = [...document.querySelectorAll("button,
   const r = e.getBoundingClientRect(), o = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerType: "touch", isPrimary: true, button: 0 };
   window.__held = { e, o }; e.dispatchEvent(new PointerEvent("pointerdown", o)); return true; };
 const HOLD_UP = () => { const h = window.__held; if(h){ h.e.dispatchEvent(new PointerEvent("pointerup", h.o)); window.__held = null; } };
+const PAGE = () => window.DawnUIApp.pager().g.page;
+/* something is asked of the seat: a defence or arsenal question, a payment, an engine prompt, a plain options sheet */
+const ASKING = () => !!(document.querySelector(".centre .ask, .sh-sheet:not(.waiting), .options") || (document.querySelector(".stage") || {getAttribute(){ return ""; }}).getAttribute("data-state") === "t3");
+const PAGER_BOX = () => { const r = document.querySelector('[data-b="pager"]').getBoundingClientRect(), h = document.querySelector('[data-b="handrow"]').getBoundingClientRect();
+  return { x: r.left, y: r.top, w: r.width, h: r.height, hand: { x: h.left, y: h.top, w: h.width, h: h.height } }; };
+/* the pager's invariants once it has settled: [] when sound */
+const PINV = () => {
+  const g = window.DawnUIApp.pager().g, out = [], W = innerWidth, el = id => document.querySelector('[data-b="page-' + id + '"]');
+  if(!["you", "table", "opp"].includes(g.page)) out.push("PAGER: unknown page " + g.page);
+  if(document.querySelector(".stage").getAttribute("data-page") !== g.page) out.push("PAGER: data-page " + document.querySelector(".stage").getAttribute("data-page") + " != " + g.page);
+  const live = [...document.querySelectorAll(".track > .pg")].filter(e => !e.hasAttribute("inert")).map(e => e.getAttribute("data-b"));
+  if(live.length !== 1 || live[0] !== "page-" + g.page) out.push("PAGER: live slots " + live + " for page " + g.page);
+  const at = el(g.page) && el(g.page).getBoundingClientRect().left;
+  if(g.moving || g.ptr) out.push("PAGER: not settled (moving " + g.moving + ", finger " + !!g.ptr + ")");
+  else if(at == null || Math.abs(at) > 0.6) out.push("PAGER: page " + g.page + " rests at " + at + ", not 0");
+  const uids = document.querySelectorAll('[data-b="page-you"] [data-uid], [data-b="page-opp"] [data-uid]').length;
+  if(uids) out.push("PAGER: " + uids + " [data-uid] inside a mat page");
+  return out;
+};
 const INSPECT = () => !!document.querySelector('[data-b="inspect-card"]');
 const CLOSE_INSPECT = () => { const v = document.querySelector('[data-b="veil"]'); if(v) v.click(); };
 const COACH = () => { const s = window.DawnUIApp.session(), a = s.suggest(); if(!a) return "none"; const why = s.submit(a); return why ? "refused: " + why : "ok"; };
@@ -126,7 +151,7 @@ async function oneGame(D, pw, browser, engine, game, o, log){
   const url = pathToFileURL(D.PLAY).href + urlOf(game, "") + (o.coach ? "&search=0" : "");
   const a = await D.openPage(pw, browser, engine, [393, 660], url, errors);
   const page = a.page, finds = [];
-  let steps = 0, since = 0, lastN = -1, over = null, coach = 0, taps = 0, coachBad = 0, holds = 0, opened = 0;
+  let steps = 0, since = 0, lastN = -1, over = null, coach = 0, taps = 0, coachBad = 0, holds = 0, opened = 0, swipes = 0, portraits = 0, keys = 0, returns = 0;
   try {
     await page.waitForSelector('[data-b="bout"]', { timeout: 40000 });
     await page.waitForFunction(() => window.DawnUIApp && window.DawnUIApp.session(), null, { timeout: 8000 });
@@ -152,10 +177,41 @@ async function oneGame(D, pw, browser, engine, game, o, log){
         if(finds.length) break;
         continue;
       }
+      /* THE PAGER: a swipe, a portrait, a key (never while the game is over: the result pad owns the screen) */
+      if(!o.coach && o.swipe > 0 && r() < o.swipe){
+        const before = await page.evaluate(PAGE), box = await page.evaluate(PAGER_BOX), W = box.w, k = r();
+        if(k < 0.5){          /* a swipe from a random point under the bout */
+          const x = box.x + W * (0.15 + 0.7 * r()), y = box.y + 20 + (box.h - 40) * r(), dx = (r() < 0.5 ? -1 : 1) * W * (0.08 + 0.85 * r()), dy = (r() - 0.5) * 60, n = 4 + Math.floor(r() * 8);
+          await page.mouse.move(x, y); await page.mouse.down();
+          for(let i = 1; i <= n; i++){ await page.mouse.move(x + dx * i / n, y + dy * i / n); if(r() < 0.5) await page.waitForTimeout(8); }
+          if(r() < 0.3) await page.waitForTimeout(120);
+          await page.mouse.up(); swipes++;
+        } else if(k < 0.65 && before === "table"){   /* a swipe that starts on the hand row never turns the page */
+          const x = box.hand.x + box.hand.w * (0.2 + 0.6 * r()), y = box.hand.y + box.hand.h / 2, dx = (r() < 0.5 ? -1 : 1) * W * (0.3 + 0.5 * r());
+          await page.mouse.move(x, y); await page.mouse.down();
+          for(let i = 1; i <= 8; i++){ await page.mouse.move(x + dx * i / 8, y + 3 * i / 8); await page.waitForTimeout(8); }
+          await page.mouse.up(); swipes++;
+          await page.waitForTimeout(60);
+          if((await page.evaluate(PAGE)) !== "table") finds.push(`PAGER: a swipe that started on the hand row turned the page (step ${steps})`);
+        } else if(k < 0.85){   /* a portrait */
+          const who = r() < 0.5 ? "you" : "opp";
+          await page.locator('[data-b="por-' + who + '"]').click({ timeout: 1500, force: true }).catch(() => {}); portraits++;
+        } else { await page.keyboard.press(r() < 0.5 ? "ArrowLeft" : "ArrowRight"); keys++; }
+        for(let w = 0; w < 30 && (await page.evaluate(() => { const g = window.DawnUIApp.pager().g; return g.moving || !!g.ptr; })); w++) await page.waitForTimeout(50);
+        const bad = await page.evaluate(PINV); if(bad.length){ finds.push(...bad.map(b => b + ` (step ${steps})`)); break; }
+        continue;
+      }
       const pick = o.coach ? { coach: true } : choose(r, cands, since > 8 ? 0.7 : 0.22);
+      const pg0 = await page.evaluate(PAGE), ask0 = await page.evaluate(ASKING), insp0 = await page.evaluate(INSPECT);
       if(pick.coach){ coach++; const res = await page.evaluate(COACH); if(res !== "ok") coachBad++; }
       else { taps++; await page.evaluate(TAP, [pick.tap.i, pick.tap.b, pick.tap.t]); }
       await page.waitForTimeout(o.pause);
+      /* THE TABLE COMES BACK BY ITSELF: a decision opened under a mat page */
+      if(pg0 !== "table" && !ask0 && !insp0 && await page.evaluate(ASKING)){
+        await page.waitForTimeout(800);
+        if(!(await page.evaluate(INSPECT)) && (await page.evaluate(PAGE)) !== "table") finds.push(`PAGER: a decision opened with the ${pg0} page showing and the table did not come back (step ${steps})`);
+        else returns++;
+      }
     }
     if(!over){ const st = await page.evaluate(STATE); if(st && st.over) over = st.over; }
     if(!over && !finds.length){ const st = await page.evaluate(STATE); finds.push(`NO RESULT: ${o.taps} steps and the game is not over (turn ${st && st.turn}, life ${st && st.hp}, ${st && st.n} states pushed)`); }
@@ -174,7 +230,7 @@ async function oneGame(D, pw, browser, engine, game, o, log){
   errors.forEach(e => finds.push(e));
   await a.context.close();
   const res = over ? (over.winner === null ? "draw" : "seat " + over.winner + " won (" + over.how + ")") : "no result";
-  log(`${finds.length ? "FIND" : "ok  "}  ${engine.padEnd(8)} ${(game.hero + " v " + game.foe).padEnd(26)} seed ${String(game.seed).padEnd(6)} ${String(steps).padStart(4)} steps (${taps} taps, ${coach} coach${coachBad ? ", " + coachBad + " coach no-ops" : ""}, ${holds} holds/${opened} inspects, ${game.refused || 0} refused taps)  ${res}`);
+  log(`${finds.length ? "FIND" : "ok  "}  ${engine.padEnd(8)} ${(game.hero + " v " + game.foe).padEnd(26)} seed ${String(game.seed).padEnd(6)} ${String(steps).padStart(4)} steps (${taps} taps, ${coach} coach${coachBad ? ", " + coachBad + " coach no-ops" : ""}, ${holds} holds/${opened} inspects, ${swipes} swipes/${portraits} portraits/${keys} keys/${returns} auto-returns, ${game.refused || 0} refused taps)  ${res}`);
   finds.forEach(f => log("      " + f));
   if(finds.length) log("      replay: " + replayLine(game, steps));
   game.over = over;
@@ -187,7 +243,7 @@ async function main(){
   try { pw = require("playwright"); } catch(e){ console.error("tools/ui-chaos.js needs `playwright` (set NODE_PATH)"); return process.exit(2); }
   const D = require("./ui-drive.js");
   const t0 = Date.now(), budget = (+arg("--budget") || 900) * 1000;
-  const o = { coach: arg("--coach") === "1", tries: +arg("--tries") || 4, hold: arg("--hold") != null ? +arg("--hold") : 0.05, taps: +arg("--taps") || 2000, stall: +arg("--stall") || 60, pause: arg("--pause") != null ? +arg("--pause") : 12 };
+  const o = { coach: arg("--coach") === "1", tries: +arg("--tries") || 4, hold: arg("--hold") != null ? +arg("--hold") : 0.05, taps: +arg("--taps") || 2000, stall: +arg("--stall") || 60, pause: arg("--pause") != null ? +arg("--pause") : 12, swipe: arg("--swipe") != null ? +arg("--swipe") : 0.12 };
   const engines = arg("--engine") ? [arg("--engine")] : ["chromium", "webkit"];
   /* the hero keys come from the page's own data, so the list is never a copy */
   const keys = require("../test/helpers/extract").loadData().HEROES.map(h => h.k);

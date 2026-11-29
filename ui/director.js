@@ -608,6 +608,16 @@ function defaultMeasure(el) {
   var r = el.getBoundingClientRect();
   return { x: r.left, y: r.top, w: r.width, h: r.height };
 }
+/* the table's own copy of a card: the mat pages (docs/crescendo/MAT.md) never emit data-uid, but a copy that ever did must not
+   be what a flight lands on, so a match inside a side page is passed over */
+function table(rootEl, sel) {
+  var e = rootEl.querySelector(sel);
+  if (!e || !e.closest || !e.closest('[data-b="page-you"], [data-b="page-opp"]')) return e;
+  var all = rootEl.querySelectorAll ? rootEl.querySelectorAll(sel) : [];
+  for (var i = 0; i < all.length; i++) if (!all[i].closest('[data-b="page-you"], [data-b="page-opp"]')) return all[i];
+  return null;
+}
+
 function makeResolver(rootEl) {
   function one(role, beat) {
     var e = beat.els && beat.els[role];
@@ -615,7 +625,7 @@ function makeResolver(rootEl) {
     var sel = typeof e === "string" ? e : role;
     if (!rootEl || typeof sel !== "string") return null;
     try {
-      if (sel.indexOf("uid:") === 0) return rootEl.querySelector('[data-uid="' + sel.slice(4).replace(/"/g, '\\"') + '"]');
+      if (sel.indexOf("uid:") === 0) return table(rootEl, '[data-uid="' + sel.slice(4).replace(/"/g, '\\"') + '"]');
       if (typeof e === "string") return rootEl.querySelector(e);
     } catch (err) { /* a bad selector is a missing role */ }
     return null;
@@ -884,7 +894,7 @@ function create(opts) {
 }
 
 return {
-  create: create, plan: plan, total: total, makeCtx: makeCtx, readTokens: readTokens, flipDelta: flipDelta,
+  create: create, plan: plan, total: total, makeCtx: makeCtx, makeResolver: makeResolver, readTokens: readTokens, flipDelta: flipDelta,
   shakeSpec: shakeSpec, shakeKeyframes: shakeKeyframes, hitstopFor: hitstopFor, hitCue: hitCue,
   kinds: KIND_NAMES, lanes: function (k) { return KINDS[k] && KINDS[k].lane; },
   FALLBACK: FALLBACK, FALLBACK_EASE: FALLBACK_EASE, TOKEN_CSS: TOKEN_CSS, EASE_CSS: EASE_CSS, SPEEDS: SPEEDS,
