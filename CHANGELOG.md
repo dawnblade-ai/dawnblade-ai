@@ -1,3 +1,24 @@
+## v7.25 — The mat pages: swipe to your board and to theirs, laid out like the stream
+
+- **Three pages under the bout** (the user's ask, 2026-11-29; `docs/crescendo/MAT.md`): YOUR BOARD | THE TABLE |
+  THEIR BOARD. The bout stays put and everything below it pans. Drag (the page follows the finger; it settles past 30 %
+  of the width or on a flick, and rubber-bands at the ends), tap a bout portrait (the same one again comes home), the
+  page dots, or ← →. A decision that opens (a block, a choice sheet) brings you home first, and Back on a board page
+  returns to the table instead of leaving the game. The table page itself is unchanged.
+- **Each board is the coverage camera's half of the table.** The classic layout, 3 columns × 7 rows, every card sideways
+  facing its owner: head, chest, arms and legs along the top; the weapon (a second one below the hero), the hero, the
+  arsenal; pitch and deck below; banished and graveyard in the corners. Theirs is yours turned 180°; only the cards
+  turn, never the text. Every card opens the inspect sheet, **the hero card included**; the graveyard, banished, pitch
+  and soul open a browser, newest first. Their arsenal is always a back, a spent weapon or equipment turns upright, and
+  an empty zone is a brass outline with its name.
+- **The hero card on every table:** a local game, two phones and the server table (resolved from the hero key each side
+  carries); the Dummy's pile shows its name.
+- The table's animations never reach a board-page copy: the boards' cards carry `data-muid` and their own
+  `mat-you-*` / `mat-opp-*` names, a flight that would land off-screen is skipped, and a shake moves the visible page.
+- Drills: `test/ui-mat.test.js`, `test/ui-pager.test.js`; `tools/ui-drive.js --only mat` (touch, wheel, keys,
+  auto-return, history, box match to the M1/M2 mockups, the 4x-CPU pan frame budget); chaos swipes. No engine change:
+  self-play is byte-identical to v7.24.
+
 ## v7.24 — The second design review lands on play.html; life never reads below zero
 
 - **The table (REVIEW-2 #1, #2, #4, #23, #24).** On tall phones (393×852, 430×932, Add to Home Screen) each half of
