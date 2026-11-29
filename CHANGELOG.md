@@ -13,6 +13,8 @@
 - Drills: `test/ui-sync.test.js` runs the redirect itself (a plain visit and `?ui=crescendo` go; `?ui=classic` and
   `?title=0` stay) and refuses a bare `index.html` link anywhere on play.html; both sabotaged and caught.
   `tools/livecheck.js` now opens the classic page with `?ui=classic` (its two-phone check drives the classic lobby).
+  The F8 menu mockup loses its Classic board row too, so `tools/ui-flow-drive.js` now matches every menu row box for box
+  (its old exemption for the row that was a link is gone).
 
 ## v7.26 — JUDGE!! sends straight to the judge; play.html gains rejoin and the hero sheet
 
