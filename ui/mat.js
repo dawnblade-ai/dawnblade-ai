@@ -93,7 +93,7 @@ function model(v, owner, ctx){
   return {
     who: mine ? "you" : "opp", owner, title: mine ? "Your board" : firstName(ctx.name || sd.name),
     counts: {hand: (sd.hand || []).length, int: sd.int != null ? sd.int : 0},
-    hero: {card: hc, name: firstName(sd.hero || sd.name), tapped: !!sd.heroTapped, counters: ctrOf(sd, hc && hc.uid), soulN: soul.length},
+    hero: {card: hc, key: sd.heroKey || null, name: firstName(sd.hero || sd.name), tapped: !!sd.heroTapped, counters: ctrOf(sd, hc && hc.uid), soulN: soul.length},
     cells,
     /* newest first; an intimidated card is a back in the banished zone */
     piles: {gy: grave.slice().reverse(), banish: inti.concat(banish.slice().reverse()), pitch: pitch.slice().reverse(), soul: soul.slice().reverse()}
@@ -149,7 +149,9 @@ function Cell(p){
 /* the hero zone: the real card, a seat ring, counter badges; with no card to draw, an outline with the hero's name */
 function Hero(p){
   const {m, on} = p, who = m.who, h = m.hero, g = place("hero", who), F = K.Face;
-  const act = h.card ? () => on.inspect(h.card, who === "you" ? "Your hero" : "Their hero") : null;
+  /* a tap opens the HERO SHEET (ui/hero.js: the deck, its rules, its coverage) when this page holds the hero's deck; else Inspect */
+  const HS = root.DawnUIHero, sheet = h.card && HS && h.key && HS.has(h.key);
+  const act = h.card ? () => { if(!(sheet && HS.show(h.key))) on.inspect(h.card, who === "you" ? "Your hero" : "Their hero"); } : null;
   return html`<div class=${"mz z-hero" + (h.card ? " occ" : "")} data-b=${"mat-" + who + "-hero"} data-tap=${act ? "" : undefined}
       style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (2 * g.row + 1)} aria-label=${"Hero, " + h.name}
       ...${act ? tapOf(act, act) : {}}>

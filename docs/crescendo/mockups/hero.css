@@ -1,0 +1,55 @@
+/* ui/hero.css — THE HERO SHEET (docs/crescendo/SCREENS-HERO.md). Tokens only; every rule is scoped under .herosheet (the layer
+   ui/hero.js mounts in .stage), so no class here can reach another screen (ui/mat.css's lesson: .mn .mh .mb are shared names).
+   Nothing transitions. The tallest type is --t-title: life stays the largest type on every screen that shows a life total. */
+.hs-layer{display:contents}
+.herosheet{position:absolute;inset:0;z-index:95;pointer-events:none;color:var(--ink-0)}
+.herosheet .hs-veil{position:absolute;left:0;right:0;top:var(--h-bout);bottom:0;background:rgba(5,8,10,.82);pointer-events:auto}
+.herosheet .hs-sheet{position:absolute;left:var(--gut,10px);right:var(--gut,10px);top:calc(var(--h-bout) + 8px);bottom:8px;display:flex;flex-direction:column;
+  background:var(--mat-3);border-radius:var(--r-sheet);box-shadow:var(--e4),inset 0 1px 0 rgba(255,255,255,.08);padding:10px 12px 0;overflow:hidden;pointer-events:auto}
+.herosheet .hs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:44px}
+.herosheet .hs-ht{min-width:0}
+.herosheet .hs-head h2{margin:0;font:var(--t-title);letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.herosheet .hs-sub,.herosheet .hs-ty,.herosheet .hs-lab{font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2)}
+.herosheet .hs-sub{margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.herosheet .hs-close{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--mat-0);box-shadow:inset 0 0 0 1px var(--rail);flex:none}
+.herosheet .hs-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:6px 0 18px}
+.herosheet .hs-top{display:flex;gap:12px;align-items:flex-start}
+.herosheet .hs-hc{--w:104px;border-radius:6px;box-shadow:var(--e2),0 0 0 2px var(--brass)}
+.herosheet .hs-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.herosheet .hs-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.herosheet .hs-stat{background:var(--mat-2);border-radius:var(--r-chip);padding:6px 8px;box-shadow:inset 0 0 0 1px var(--rail)}
+.herosheet .hs-stat b{display:block;font:var(--t-title);color:var(--ink-0);margin-top:2px}
+.herosheet .hs-blurb{font:var(--t-body);color:var(--ink-1);margin-top:12px}
+.herosheet .hs-ab{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail)}
+.herosheet .hs-ab p{font:var(--t-body);color:var(--ink-0);margin-top:6px}
+.herosheet h3{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-1)}
+.herosheet h3 span{margin-left:auto;font:var(--t-stamp);color:var(--ink-0)}
+.herosheet h3 i{width:10px;height:10px;border-radius:3px;background:var(--brass);flex:none}
+.herosheet .hs-sec.red h3 i{background:var(--pitch-red-hi)}.herosheet .hs-sec.yellow h3 i{background:var(--pitch-yellow)}
+.herosheet .hs-sec.blue h3 i{background:var(--pitch-blue-hi)}.herosheet .hs-sec.none h3 i,.herosheet .hs-sec.gear h3 i{background:var(--pitch-none)}
+.herosheet .hs-chips{display:flex;flex-wrap:wrap;gap:8px}
+.herosheet .hs-kw{min-height:44px;padding:0 14px;border-radius:22px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);font:var(--t-small);font-weight:600;color:var(--ink-0)}
+.herosheet .hs-kw b{font:var(--t-stamp);color:var(--brass-hi);margin-left:4px}
+.herosheet .hs-kw.on{background:var(--mat-1);box-shadow:inset 0 0 0 1.5px var(--brass)}
+.herosheet .hs-def{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--mat-1);box-shadow:inset 0 0 0 1px var(--brass-lo)}
+.herosheet .hs-def b{color:var(--brass-hi)}
+.herosheet .hs-def p{font:var(--t-small);color:var(--ink-1);margin-top:6px}
+.herosheet .hs-cv{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:99px;font:var(--t-small);font-weight:600;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail)}
+.herosheet .hs-cv b{font:var(--t-stamp)}
+.herosheet .hs-cv.full b{color:var(--you)}.herosheet .hs-cv.part b{color:var(--brass-hi)}.herosheet .hs-cv.none b{color:var(--ink-2)}
+.herosheet .hs-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--mat-0);margin-top:10px}
+.herosheet .hs-bar i{display:block;height:100%}
+.herosheet .hs-bar .full{background:var(--you)}.herosheet .hs-bar .part{background:var(--brass)}.herosheet .hs-bar .none{background:var(--ink-2)}
+.herosheet .hs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.herosheet .hs-tile{position:relative;min-width:0;aspect-ratio:1/1.3966}
+.herosheet .hs-c{--w:100%;width:100%;height:100%;border-radius:4px;box-shadow:var(--e1),inset 0 0 0 1px var(--card-edge);cursor:pointer}
+.herosheet .hs-x{position:absolute;right:3px;bottom:3px;min-width:22px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;background:var(--mat-0);box-shadow:inset 0 0 0 1px var(--rail);font:var(--t-stamp);pointer-events:none}
+.herosheet .hs-note{font:var(--t-small);color:var(--ink-2);margin-top:14px}
+.herosheet .hs-reader{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;background:rgba(5,8,10,.94);border-radius:var(--r-sheet);overflow-y:auto;overscroll-behavior:contain}
+.herosheet .hs-rcard{flex:0 1 auto;width:min(66%,260px);aspect-ratio:1/1.3966;border-radius:12px;overflow:hidden;box-shadow:var(--e4);background:var(--mat-2);display:grid;place-items:center;font:var(--t-title)}
+.herosheet .hs-rcard img{width:100%;height:100%}
+.herosheet .hs-rtx{width:100%}
+.herosheet .hs-rtx h3{display:block;margin:0;font:var(--t-title);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0)}
+.herosheet .hs-rtx .hs-ty{margin-top:3px}
+.herosheet .hs-p{font:var(--t-body);margin-top:8px}.herosheet .hs-p p+p{margin-top:6px}
+html[data-band="compact"] .herosheet .hs-hc{--w:84px}
