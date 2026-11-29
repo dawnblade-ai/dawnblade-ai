@@ -416,7 +416,10 @@ function makePager(o){
   /* the finger goes down on the pager but its moves and its lift are heard on the window: a card re-rendered away under the finger, or a sheet
      that opened over it, must not leave a pan waiting for an end that no one will see */
   const ON = [["pointerdown", down, {passive: true}], ["click", click, true], ["wheel", wheel, {passive: false}]];
-  const WIN = [["pointermove", move, {passive: true}], ["pointerup", up, {passive: true}], ["pointercancel", up, {passive: true}]];
+  /* a finger that lands on the announcer's scrim (an AI beat being told) is a tap that skips it, but a drag from there is a page turn
+     (REVIEW-3 #3): the scrim stops counting it as a tap once it moves (ui/announce-view.js), and the pan starts here */
+  const scrimDown = e => { const t = e.target; if(t && t.classList && t.classList.contains("an-scrim")) down(e); };
+  const WIN = [["pointerdown", scrimDown, {passive: true}], ["pointermove", move, {passive: true}], ["pointerup", up, {passive: true}], ["pointercancel", up, {passive: true}]];
   function ref(el){
     if(el === g.el) return;
     if(g.el){ ON.forEach(a => g.el.removeEventListener(a[0], a[1], a[2])); WIN.forEach(a => R.removeEventListener(a[0], a[1], a[2])); }

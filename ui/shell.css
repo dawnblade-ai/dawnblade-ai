@@ -25,6 +25,7 @@ html[data-framed] .stage{inset:0;margin:auto;width:var(--vw);border-radius:18px;
 /* ---- [DEV-1] the mat card: 8 zones must share one lane, so the mat card is 44 x 61 (48 x 67 at 430); see §1 ---- */
 :root{--cw-mat:44px;--ch-mat:61px;--seam-gap:6px;--ap:20px;--coin:22px;--hbw:22px;--hbh:31px;--hbstep:11px;--lane-stamp:15px}
 @media (min-width:414px){:root{--cw-mat:48px;--ch-mat:67px}}
+@media (max-width:339px){:root{--cw-mat:36px;--ch-mat:50px}}   /* 320 wide: eight lane columns in 308 px (REVIEW-3 #4) */
 html[data-band="compact"]{--ap:15px;--coin:16px;--hbw:13px;--hbh:18px;--hbstep:7px;--seam-gap:5px;--lane-stamp:14px}
 html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px}
 /* =============================== THE CARD OBJECT =============================== */

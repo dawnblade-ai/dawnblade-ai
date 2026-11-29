@@ -1037,7 +1037,20 @@ async function runMat(pw, browser, engine, vp, opts){
         return { page: DawnUIApp.pager().g.page, glimpse: true, slab: sl.textContent.trim().length > 3 }; }, null, { timeout: 25000, polling: 50 }).then(h => h.jsonValue(), () => null);
       if(!got) res.bad.push("announce: no slab played over a mat page within 25 s");
       else { ask(got.slab, "announce: the slab over a mat page says nothing"); ask(got.glimpse, "announce: no glimpse card on screen over a mat page");
-        res.notes.push("announce over the " + got.page + " page: slab" + (got.glimpse ? " + glimpse" : "")); }
+        res.notes.push("announce over the " + got.page + " page: slab" + (got.glimpse ? " + glimpse" : ""));
+        /* REVIEW-3 #3: a DRAG that starts on the live scrim is a page turn, not a skip (a press that does not move is the skip: SCREENS-TABLE T5) */
+        if(await P3.evaluate(() => !!document.querySelector(".an-scrim.live"))){
+          await P3.evaluate(() => { const d = DawnUIApp.director(), s = d.skip, h = d.hold; window.__skips = 0; window.__held = 0;
+            d.skip = function(){ window.__skips++; return s.apply(d, arguments); }; d.hold = function(on){ window.__held += on ? 1 : -1; return h.apply(d, arguments); }; });
+          /* the finger rests 260 ms first (past the 150 ms hold): the drag must let go of the hold, or the pager's pointer capture hides the lift and the beat stays held for good */
+          const x0 = 0.85 * W, y0 = 0.45 * H;
+          await P3.mouse.move(x0, y0); await P3.mouse.down(); await P3.waitForTimeout(260);
+          for(let k = 1; k <= 10; k++){ await P3.mouse.move(x0 - 0.7 * W * k / 10, y0 + 3 * k / 10); await P3.waitForTimeout(16); }
+          await P3.mouse.up(); await settledPg(P3);
+          ask(await pageOf(P3) === "table", "announce: a drag from the scrim did not turn the page (it is on " + await pageOf(P3) + ")");
+          ask(await P3.evaluate(() => window.__skips) === 0, "announce: a drag from the scrim skipped the announcement");
+          ask(await P3.evaluate(() => window.__held) <= 0, "announce: a drag from the scrim left the announcement held (hold without its release)");
+          res.notes.push("a drag from the scrim turned the page, no skip"); } }
       await q.context.close();
     }
 

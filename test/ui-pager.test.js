@@ -266,3 +266,19 @@ test("session: the dealt table carries each hero's resolved card (the dummy's se
   const x = S.deal({hero: "iyslander", foe: S.DUMMY, seed: "2", first: 0}, env);
   assert.strictEqual(x.card[1], null); assert.strictEqual(x.art[1], null);
 });
+
+test("makePager: a drag that starts on the announcer's scrim turns the page; the same drag from any other window element does not (REVIEW-3 #3)", () => {
+  const r = rig(), scrim = {classList: {contains: c => c === "an-scrim"}, closest: () => null}, other = {classList: {contains: () => false}, closest: () => null};
+  const swipeFrom = (target, dx) => {
+    r.L["win:pointerdown"](r.ev("pointerdown", 200, 300, {target}));
+    for(let k = 1; k <= 10; k++){ r.clock.t += 30; r.L.pointermove(r.ev("pointermove", 200 + dx * k / 10, 302)); }
+    r.L.pointerup(r.ev("pointerup", 200 + dx, 302));
+  };
+  swipeFrom(other, 0.5 * W);
+  assert.strictEqual(r.pg.g.page, "table", "a press on any other window element is not the pager's");
+  swipeFrom(scrim, 0.5 * W);
+  assert.strictEqual(r.pg.g.page, "you", "a drag on the scrim is a page turn");
+  r.pg.go("table");
+  r.L["win:pointerdown"](r.ev("pointerdown", 200, 300, {target: scrim})); r.L.pointerup(r.ev("pointerup", 200, 300));
+  assert.strictEqual(r.pg.g.page, "table", "a press that does not move is no pan (the scrim's own handler skips)");
+});

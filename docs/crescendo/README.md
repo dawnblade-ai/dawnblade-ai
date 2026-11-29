@@ -76,15 +76,12 @@ The design review with real art (20 items, most fixed) was a scratch file; its o
    classic page reaches: the judge's third-device table (hub), a player-facing REJOIN after a reload/drop, Trophies,
    the Judge's quiz, the full hero sheet / deck viewer (coverage chips, keyword definitions), a general rename. play.html
    keeps a "Classic board" link, so flipping the default strands nothing; port or drop each, per the user.
-3. **REVIEW-3**: one Sonnet reviewer with real art on BOTH engines, stills AND motion (none of review 2's fixes has been
-   seen by a reviewer, only by their builders' drives). Shots: `tools/ui-drive.js --art --shots DIR`, the flow and
-   circuit drives' `--shots --art`.
-4. Open UI: a swipe that starts on the announcer's scrim (an AI beat being told, ~1.7 s each) is a tap that skips the
-   announcement, not a page turn (SCREENS-TABLE T5's rule, older than the pager); the next swipe turns the page. Decide
-   in REVIEW-3 whether a horizontal drag on the scrim should hand over to the pager · C4's per-player form strip needs a server field (the ladder rows carry no recent games per player) · a
-   two-phone rematch protocol · the gear loadout (F4's live "Deck" button meanwhile) · WebKit T1 box-match flakes even on
-   a quiet machine (v7.23 too: the settle captures while an announcement is up; make it wait for the announcer's queue) · `tools/ui-drive.js` whole exceeds a 10-minute foreground call: run it in the background or by
-   `--only` section.
+3. **REVIEW-3 DONE (`REVIEW-3.md`)**: both engines, real art, stills and (Chromium) motion; 12 items, 2 fixed (the 320 wide table; a drag
+   that starts on the announcer's scrim now turns the page, a tap still skips), 10 open and assigned inside it. WebKit motion was not seen by eye (headless
+   screenshots take ~2 s): film the real phone.
+4. Open UI: C4's per-player form strip needs a server field (the ladder rows carry no recent games per player) · a
+   two-phone rematch protocol · the gear loadout (F4's live "Deck" button meanwhile) · `tools/ui-drive.js` whole exceeds a 10-minute foreground call: run it in the background or by
+   `--only` section (the T1 flake is fixed: `settle` waits for the announcer's queue) · 320x568 is not a drive viewport (REVIEW-3 #1).
 5. Engine: the simultaneous KO (CR 4.5.4a, a draw) — unreachable in today's pool (no card text hits both heroes); it
    needs the engine, the referee, a SQL migration (006's `(how = 'stalemate') = (winner is null)`) and the clients'
    validators together. The AI tick's worst is ~400 ms at 4x (Sharp bound; off the main thread in the Worker). The AI
