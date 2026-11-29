@@ -197,7 +197,7 @@ function Title(p){
         <div class="shade"></div><div class="who"><span class="lab" style="color:var(--ink-1)">Your hero</span><b>${h ? firstName(h.n) : ""}</b></div>
         <span class="chip br" style="position:absolute;right:var(--gut);bottom:8px">Change ›</span>
       </div>
-      <div class="cta"><button class="btn" data-tap data-b="play" onClick=${p.onPlay}>Play</button><small>Against an AI hero, drawn by fate</small></div>
+      <div class="cta"><button class="btn" data-tap data-b="play" onClick=${p.onPlay}>Play</button>${p.back ? html`<button class="btn sec back" data-tap data-b="back-table" aria-label=${"Back to your table " + p.back.code} onClick=${p.onBack}>Back to your table</button>` : html`<small>Against an AI hero, drawn by fate</small>`}</div>
       <div class="row3"><button class="link" data-tap data-b="ways" onClick=${p.onWays}>Ways to play</button>
         <button class="link" data-tap data-b="record" onClick=${p.onRecord}>Your record</button><button class="link" data-tap data-b="rules" onClick=${p.onRules}>Learn the rules</button></div>
       <div class="foot">Fan-made · non-profit · no ads, ever</div>
@@ -491,8 +491,15 @@ function Waiting(p){
       <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI while you wait</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
   else if(v === "fail") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-fail">${back}<div class="stack">${sun(true)}<div class="h"><h1>The server did not answer.</h1><p>Check your connection, then try again. Nothing is lost, and the AI is always at the table.</p></div></div>
       <div class="btns"><button class="btn" data-tap data-b="again" onClick=${p.onAgain}>Try again</button><button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI instead</button></div></div>`;
-  else if(v === "quiet") body = html`<div class="frame" data-b="waiting-quiet"><div class="scrim"></div><div class="panel"><h2>Waiting for ${p.name || "your friend"}'s phone</h2><p>Their connection dropped. The table keeps your place and carries on the moment they are back.</p>
-      <p style="margin-top:12px"><span class="lab" style="color:var(--brass-hi)">Waiting</span><${Dots}/></p><button class="btn sec" data-tap data-b="leave" onClick=${p.onLeave}>Leave the table</button></div></div>`;
+  else if(v === "quiet") body = html`<div class="frame" data-b=${p.title ? "waiting-link" : "waiting-quiet"}><div class="scrim"></div><div class="panel"><h2>${p.title || "Waiting for " + (p.name || "your friend") + "'s phone"}</h2><p>${p.text || "Their connection dropped. The table keeps your place and carries on the moment they are back."}</p>
+      ${p.busy === false ? null : html`<p style="margin-top:12px"><span class="lab" style="color:var(--brass-hi)">${p.busyLabel || "Waiting"}</span><${Dots}/></p>`}
+      ${p.onRetry ? html`<button class="btn" data-tap data-b="reconnect" disabled=${!!p.retrying} onClick=${p.onRetry}>${p.retrying ? "Reconnecting…" : p.retryLabel || "Reconnect"}</button>` : null}
+      <button class="btn sec" data-tap data-b="leave" onClick=${p.onLeave}>${p.leaveLabel || "Leave the table"}</button></div></div>`;
+  /* BACK TO YOUR TABLE (SCREENS-REJOIN.md): the page was reloaded or closed mid-game and this phone claims its seat back. One screen for
+     reaching the table, for a table that is gone, and for a game that ended: the words say which, and nothing here claims a seat was won
+     before the table has answered. */
+  else if(v === "rejoin") body = html`<div class="wr" style=${p.onAgain ? "--btnh:138px" : ""} data-b="waiting-rejoin">${back}<div class="stack">${sun(!!p.dim)}<div class="h"><h1>${p.title}</h1><p>${p.text}</p></div>${p.dim ? null : html`<p><${Dots}/></p>`}</div>
+      <div class="btns">${p.onAgain ? html`<button class="btn" data-tap data-b="again" onClick=${p.onAgain}>Try again</button>` : null}<button class="btn sec" data-tap data-b="leave" onClick=${p.onLeave}>${p.leaveLabel || "Back to the title"}</button></div></div>`;
   /* the quiet panel over a live table has the bout above it and no back arrow (the table is the screen); reached on its own (?screen=f9&v=quiet) it has a page and a way back */
   var solo = v === "quiet" && !!p.onBack;
   return html`<div class="scr f9" data-b="waiting">${v === "quiet" && !solo ? body : solo ? html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${back}${body}` : html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;

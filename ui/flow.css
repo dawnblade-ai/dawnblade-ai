@@ -431,6 +431,8 @@ html[data-band=compact] .stage.fl .pr .foot{padding-top:6px;padding-bottom:10px}
 .stage.fl .f1 .cta .btn{width:248px;height:56px;font-size:26px}
 .stage.fl .f1 .cta small{font:var(--t-small);color:var(--ink-1)}
 .stage.fl .f1 .row3{flex:none;margin-top:2px}
+/* BACK TO YOUR TABLE (SCREENS-REJOIN.md): a secondary pill where the sub-line stood; PLAY stays the one primary */
+.stage.fl .f1 .cta .btn.sec.back{height:var(--btn-sec-h);font-size:16px;letter-spacing:.06em}
 .stage.fl .f1 .foot{flex:none;height:30px;text-align:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2);padding-top:4px}
 html[data-band=compact] .stage.fl{--wm:92px}
 html[data-band=regular] .stage.fl{--wm:112px}

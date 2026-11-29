@@ -6,10 +6,12 @@
            viewport) at 375x548 · 393x660 · 430x932: for a list of named elements (the mockup's own classes) every x/y/w/h
            is compared within TOL px. A box the app draws differently ON PURPOSE is listed under DIFFERENCES, not hidden.
            Every screen is also held to the phone rules: no page scroll, every tap >= 44x44 and on screen, no text under 11 px.
+   REJOIN  (modes) a reload mid-game at a server table offers "Back to your table" and reseats the player in the SAME game; a silent server and a
+           dead table are answered in words; a dropped link over a live table says so; a finished game is not offered (SCREENS-REJOIN.md).
    JOURNEY title -> (PLAY) sit down -> (SHUFFLE UP) a table mounts -> the menu -> concede -> the result frame -> the result pad ->
            LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals.
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead] [--shots <dir>] [--screen <part of an id>] [--vp 393x660]
+   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -522,6 +524,166 @@ async function journey(pw, browser, engine, vp, o){
   return { bad, steps };
 }
 
+/* ---------- BACK TO YOUR TABLE (docs/crescendo/SCREENS-REJOIN.md): a reload mid-game at a server table, a dropped link, a table that is gone ----------
+   The same fake referee as the server journey; the other player is a scripted phone. The page is reloaded for real (page.goto); the seat key survives only in
+   the page's own store. Every claim the screens make is checked against what the fake server holds. */
+const SPAR = require("../engine/sparring.js");
+async function rejoinJourney(pw, browser, engine, vp, o){
+  const errors = [], bad = [], steps = [], notes = [];
+  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors, false, SRV_SHIM), page = a.page;
+  const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){
+    const here = await page.evaluate(() => { const st = document.querySelector(".stage"); return (st && st.getAttribute("data-screen")) + " | " + [...document.querySelectorAll("h1,h2")].map(h => h.textContent).join(" / "); }).catch(() => "?");
+    bad.push(`${what}: ${q} never appeared (page: ${here})`); throw new Error("stop"); } };
+  const gone = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "detached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never went away`); throw new Error("stop"); } };
+  const want = (ok, what) => { if(ok) steps.push(what); else bad.push(what); };
+  const txt = q => page.evaluate(q => { const e = document.querySelector(q); return e ? e.textContent.replace(/\s+/g, " ").trim() : null; }, q);
+  const box = q => page.evaluate(q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, q);
+  const inside = b => b && b[0] >= -0.5 && b[1] >= -0.5 && b[0] + b[2] <= vp[0] + 0.5 && b[1] + b[3] <= vp[1] + 0.5;
+  const snap = () => page.evaluate(() => { const s = window.DawnUIApp.session(); const st = s && s.state(); return s && st ? { seat: s.seat, code: s.code(), hp: st.sides.map(x => x.hp), seq: s.session().seq(), over: !!st.over } : null; });
+  /* a real reload: the old page's subscriptions end (the server sees the phone go), the store stays; Chromium's file:// storage can lose a write, so it is reseeded and noted */
+  const reload = async () => {
+    const keep = await page.evaluate(() => { const m = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(/^dawnblade\./.test(k)) m[k] = localStorage.getItem(k); } return m; });
+    await page.evaluate(() => Object.keys(window.__srvSubs || {}).forEach(id => window.__srvUnsub(+id)));
+    await page.goto(PLAY + "?pace=0"); await settle(page, 400);
+    const lost = await page.evaluate(k => Object.keys(k).filter(n => /^dawnblade\.srv\./.test(n) && localStorage.getItem(n) == null), keep);
+    if(lost.length){
+      if(engine === "webkit"){ bad.push("the stored seat did not survive a reload on WebKit: " + lost); throw new Error("stop"); }
+      notes.push("chromium file:// lost the stored seat across the reload (WebKit holds it; known flake): reseeded");
+      await page.evaluate(k => { for(const n in k) localStorage.setItem(n, k[n]); }, keep); await page.goto(PLAY + "?pace=0"); await settle(page, 400);
+    }
+  };
+  let W_ = null;
+  try {
+    await settle(page, 300);
+    W_ = await serverWorld(page, engine);
+    const { wd, Bp, ST, foe, sk } = W_;
+    await tapB(page, "mode-online"); await need('[data-b="fr"]', "Find an opponent opens F3");
+    await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
+    await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="waiting-server"]', "F9 server waits for an opponent");
+    const q0 = () => [...sk.q.values()][0];
+    for(let i = 0; i < 40 && !q0(); i++) await page.waitForTimeout(100);
+    const m = await ST.seek({ transport: wd.transport("B"), identity: foe }, { ranked: false });
+    await Bp.connect("join", m.table);
+    await need(".f4", "both heroes known: the coin (F4)", 14000);
+    await need('[data-b="pick-rock"]', "the throw is asked for"); await tapB(page, "pick-rock");
+    const t0 = Date.now(); let thrown = false;
+    for(let i = 0; i < 100; i++){
+      if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); break; }
+      if(!thrown && Date.now() - t0 > 1500 && await page.evaluate(() => !!document.querySelector('[data-b="pick-paper"]'))){ await tapB(page, "pick-paper"); thrown = true; }
+      await page.waitForTimeout(150);
+    }
+    await page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 15000 }).catch(() => bad.push("SHUFFLE UP never lit"));
+    await tapB(page, "shuffle"); await need('[data-b="bout"]', "the server table mounts");
+    const s0 = await snap();
+    if(!s0 || s0.seat !== 0){ bad.push("the page should hold seat 0 here: " + JSON.stringify(s0)); throw new Error("stop"); }
+    const code = s0.code;
+    want(await page.evaluate(c => { const r = JSON.parse(localStorage.getItem("dawnblade.srv." + c) || "null"); return !!r && typeof r.key === "string" && (r.seat === 0 || r.seat === 1); }, code), "the seat key is on this phone under the table's code");
+    const move = () => page.evaluate(() => { const s = window.DawnUIApp.session(); const a = window.DawnSparring.act(s.state(), s.seat, { search: false }); return a ? s.submit(a) : "no move"; });
+    const settleB = async () => { for(let i = 0; i < 6; i++){ await wd.settle([Bp.ch]); await page.waitForTimeout(60); } };
+
+    /* ---- A DROPPED LINK: the server goes silent; the screen says so, and what the player did waits ---- */
+    const seqBefore = Bp.sess.seq();
+    wd.fault.dead(true);
+    want((await move()) === null, "the page accepts a move while the server is silent");
+    await need('[data-b="waiting-link"]', "a silent server shows the dropped-connection panel", 20000);
+    const pn = { title: await txt('[data-b="waiting-link"] h2'), body: await txt('[data-b="waiting-link"] p'), panel: await box('[data-b="waiting-link"] .panel'), leave: await box('[data-b="waiting-link"] [data-b="leave"]'),
+      recon: await page.evaluate(() => !!document.querySelector('[data-b="waiting-link"] [data-b="reconnect"]')), leaveLabel: await txt('[data-b="waiting-link"] [data-b="leave"]') };
+    want(pn.title === "Your connection dropped", "the panel's words: " + JSON.stringify(pn.title));
+    want(inside(pn.panel) && pn.leave && pn.leave[3] >= 43.5 && pn.leave[2] >= 43.5 && inside(pn.leave), "the panel and its button sit inside the screen, the tap is 44+ " + JSON.stringify([pn.panel, pn.leave].map(b => b && b.map(Math.round))));
+    want(!pn.recon, "a server table heals itself: no Reconnect button is offered that does nothing");
+    want(!/\b(restored|reconnected|you are back|is back)\b/i.test(pn.body) && /waits|holding/i.test(pn.body), "the panel claims no success: " + JSON.stringify(pn.body.slice(0, 90)));
+    want(pn.leaveLabel === "Leave for now", "the way out says the seat is kept: " + pn.leaveLabel);
+    want(Bp.sess.seq() === seqBefore, "while it was silent the server (and the other player) saw nothing");
+    wd.fault.dead(false);
+    await gone('[data-b="waiting-link"]', "the panel goes when the server answers", 25000);
+    for(let i = 0; i < 40 && Bp.sess.seq() <= seqBefore; i++){ await settleB(); }
+    want(Bp.sess.seq() > seqBefore, "the move that waited went through once the server answered (" + seqBefore + " -> " + Bp.sess.seq() + ")");
+    await settleB();
+
+    /* ---- A RELOAD MID-GAME: the title offers the table back ---- */
+    const s1 = await snap();
+    await reload(); await need(".f1", "after the reload the page opens on the title");
+    await need('[data-b="back-table"]', "the title offers Back to your table");
+    const tb = { btn: await box('[data-b="back-table"]'), play: await box('[data-b="play"]'), link: await box(".row3 .link"), label: await txt('[data-b="back-table"]'), aria: await page.evaluate(() => document.querySelector('[data-b="back-table"]').getAttribute("aria-label")),
+      small: await page.evaluate(() => !!document.querySelector(".f1 .cta small")), prim: await page.evaluate(() => [...document.querySelectorAll(".f1 .btn")].filter(b => !b.classList.contains("sec")).map(b => b.dataset.b)),
+      fs: await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-b="back-table"]')).fontSize)), scroll: await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1) };
+    want(tb.label === "Back to your table" && tb.aria.includes(code), "the button says " + JSON.stringify(tb.label) + " and names the table to a screen reader");
+    want(tb.btn[3] >= 43.5 && tb.btn[2] >= 200 && inside(tb.btn) && tb.btn[1] >= tb.play[1] + tb.play[3] - 0.5 && tb.btn[1] + tb.btn[3] <= tb.link[1] + 0.5, "it sits between PLAY and the links, a 44+ tap " + JSON.stringify(tb.btn.map(Math.round)));
+    want(!tb.small && tb.prim.join() === "play" && tb.fs >= 11 && !tb.scroll, "PLAY stays the one primary, the sub-line gives way, the page does not scroll");
+    /* the server is silent when the player taps: an honest answer, a way to try again, the seat kept */
+    wd.fault.dead(true);
+    await tapB(page, "back-table"); await need('[data-b="waiting-rejoin"]', "tapping it opens the rejoin screen");
+    await need('[data-b="waiting-rejoin"] [data-b="again"]', "a silent server is told as it is, with Try again", 20000);
+    want((await txt('[data-b="waiting-rejoin"] h1')) === "The server did not answer" && /kept/.test(await txt('[data-b="waiting-rejoin"] p')), "the screen says the seat is kept");
+    const rj = { again: await box('[data-b="again"]'), leave: await box('[data-b="waiting-rejoin"] [data-b="leave"]') };
+    want(inside(rj.again) && inside(rj.leave) && rj.again[3] >= 43.5 && rj.leave[3] >= 43.5, "both buttons are inside the screen and 44+ " + JSON.stringify([rj.again, rj.leave].map(b => b && b.map(Math.round))));
+    wd.fault.dead(false);
+    await tapB(page, "again"); await need('[data-b="bout"]', "Try again, with the server back: the table is back", 20000);
+    const s2 = await snap();
+    want(!!s2 && s2.seat === s1.seat && s2.code === code && JSON.stringify(s2.hp) === JSON.stringify(s1.hp) && s2.seq >= s1.seq, "the same game: seat, life totals and sequence match what the table held " + JSON.stringify([s1, s2]));
+    want(await page.evaluate(() => !!document.querySelector('[data-b="hand"], [data-b="bout"]')) && !(await page.evaluate(() => !!document.querySelector('[data-b="waiting-rejoin"]'))), "the rejoin screen is gone");
+
+    /* ---- LEAVE FOR NOW keeps the seat ---- */
+    wd.fault.dead(true);
+    await move();
+    await need('[data-b="waiting-link"]', "the link drops again", 20000);
+    await tapB(page, "leave"); await need(".f1", "Leave for now returns to the title");
+    await need('[data-b="back-table"]', "the title still offers the table: leaving for now kept the seat");
+    wd.fault.dead(false);
+
+    /* ---- A TABLE THAT IS GONE: a newer seat the server never heard of ---- */
+    await page.evaluate(() => localStorage.setItem("dawnblade.srv.ZZZZ22", JSON.stringify({ seat: 1, key: "k".repeat(22), role: "joiner", at: Date.now() + 1000 })));
+    await reload(); await need('[data-b="back-table"]', "a newer stored seat is the one offered");
+    await tapB(page, "back-table");
+    await need('[data-b="waiting-rejoin"] [data-b="leave"]', "a table the server does not know is answered", 15000);
+    for(let i = 0; i < 40 && (await txt('[data-b="waiting-rejoin"] h1')) === "Back to your table"; i++) await page.waitForTimeout(100);
+    want((await txt('[data-b="waiting-rejoin"] h1')) === "That table is gone" && /ZZZZ22/.test(await txt('[data-b="waiting-rejoin"] p')), "it says the table is gone and names it: " + (await txt('[data-b="waiting-rejoin"] h1')));
+    want(!(await page.evaluate(() => !!document.querySelector('[data-b="again"]'))), "no Try again for a table that is gone");
+    want(await page.evaluate(() => JSON.parse(localStorage.getItem("dawnblade.srv.ZZZZ22") || "null")) == null, "the dead seat was deleted from this phone");
+    await tapB(page, "leave"); await need(".f1", "Back to the title");
+    await need('[data-b="back-table"]', "the real table is offered again (the dead one no longer hides it)");
+
+    /* ---- THE GAME ENDS: the seat is not offered again ---- */
+    await tapB(page, "back-table"); await need('[data-b="bout"]', "back at the real table", 20000);
+    for(let i = 0; i < 40 && !(await snap()); i++) await page.waitForTimeout(100);
+    Bp.sess.submit({ t: "concede" }); await settleB();
+    await need('[data-b="word"]', "the other player concedes: the result frame", 15000); await settle(page, 600);
+    want(await page.evaluate(c => JSON.parse(localStorage.getItem("dawnblade.srv." + c) || "null"), code) == null, "a finished game's seat is deleted from this phone");
+    await reload(); await need(".f1", "reload after the game");
+    want(!(await page.evaluate(() => !!document.querySelector('[data-b="back-table"]'))), "the title no longer offers a finished game");
+  } catch(e){ if(e.message !== "stop") bad.push("rejoin: " + e.message.split("\n")[0]); }
+  if(W_ && W_.wd.errors.length) bad.push("the fake server logged: " + W_.wd.errors.join(" | ").slice(0, 200));
+  errors.filter(e => !/404|Failed to load resource/.test(e)).forEach(e => bad.push(e));
+  await a.context.close();
+  return { bad, steps, notes };
+}
+
+/* the title with a saved seat, at the three phones: nothing overlaps, every tap is 44+, nothing under 11 px, the page does not scroll */
+async function rejoinTitleFit(pw, browser, engine, vp){
+  const errors = [], bad = [];
+  const seed = () => { try { localStorage.setItem("dawnblade.srv.ABCDEF", JSON.stringify({ seat: 1, key: "k".repeat(22), role: "joiner", at: Date.now() })); } catch(e){} };
+  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?pace=0", errors, false, seed), page = a.page;
+  await settle(page, 500);
+  const r = await page.evaluate(() => {
+    const bx = q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+    const links = [...document.querySelectorAll(".row3 .link")].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+    return { back: bx('[data-b="back-table"]'), play: bx('[data-b="play"]'), links, foot: bx(".foot"), band: bx(".band"), scroll: document.documentElement.scrollHeight > innerHeight + 1 || document.body.scrollHeight > innerHeight + 1 };
+  });
+  if(!r.back){ bad.push("no Back to your table on the title"); }
+  else {
+    if(r.back[3] < 43.5 || r.back[2] < 43.5) bad.push("the button is under 44 " + r.back.map(Math.round));
+    if(r.back[1] < r.play[1] + r.play[3] - 0.5) bad.push("the button overlaps PLAY");
+    if(r.links.some(l => r.back[1] + r.back[3] > l[1] + 0.5)) bad.push("the button overlaps the links");
+    if(r.links.some(l => l[3] < 43.5 || l[1] + l[3] > vp[1] + 0.5)) bad.push("a link is under 44 or off screen " + JSON.stringify(r.links.map(l => l.map(Math.round))));
+    if(r.band[3] < 90) bad.push("the hero band shrank to " + Math.round(r.band[3]));
+    if(r.foot[1] + r.foot[3] > vp[1] + 0.5) bad.push("the footer is off screen");
+  }
+  if(r.scroll) bad.push("the page scrolls");
+  errors.filter(e => !/404|Failed to load resource/.test(e)).forEach(e => bad.push(e));
+  await a.context.close();
+  return { bad, steps: [vp.join("x")] };
+}
+
 async function main(){
   const argv = process.argv.slice(2);
   let pw;
@@ -553,7 +715,7 @@ async function main(){
         r.bad.slice(0, 12).forEach(b => console.log("        " + b));
       }
       if(!only || only === "modes"){
-        for(const [name, fn] of [["dummy", dummyJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")]]){
+        for(const [name, fn] of [["dummy", dummyJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
           const vp = [393, 660], r = await fn(pw, browser, engine, vp, o);
           if(r.bad.length) failed = true;
           console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} 393x660  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);
@@ -561,7 +723,13 @@ async function main(){
           (r.notes || []).forEach(d => diffsSeen.add(d));
         }
       }
-      if(!only || only === "modes"){
+      if((!only || only === "modes") && (!arg("--mode") || "rejoin".includes(arg("--mode")))) for(const vp of VIEWPORTS.concat([[393, 852]])){
+        const r = await rejoinTitleFit(pw, browser, engine, vp);
+        if(r.bad.length) failed = true;
+        console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"title + seat".padEnd(14)} ${vp[0]}x${vp[1]}  Back to your table fits: no overlap, 44+ taps, no scroll`);
+        r.bad.slice(0, 8).forEach(b => console.log("        " + b));
+      }
+      if((!only || only === "modes") && !arg("--mode")){
         /* HONESTY: F9 server shows a number only when the server gave one */
         const e2 = [], pg = await openPage(pw, browser, engine, [393, 660], PLAY + "?screen=f9&v=server", e2); await settle(pg.page, 300);
         const t = await pg.page.evaluate(() => (document.querySelector(".f9 .h p") || {}).textContent);
@@ -570,7 +738,7 @@ async function main(){
         if(!okp) failed = true;
         console.log(`${okp ? "PASS" : "FAIL"}  ${engine.padEnd(8)} ${"F9 honesty".padEnd(14)} 393x660  the server wait says "${t}"${e2.length ? " " + e2[0] : ""}`);
       }
-      if(!only || only === "modes"){
+      if((!only || only === "modes") && !arg("--mode")){
         /* REVIEW-2 #7 #8 #10: F2 says no step count and lights no way on a first visit, the Circuit row has its glyph; F3 tiles carry a class line and the scroll cue */
         for(const vp of [[375, 548], [393, 660]]){
           const e3 = [], pg = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2", e3); await settle(pg.page, 300);

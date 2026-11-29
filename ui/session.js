@@ -214,6 +214,10 @@ function openNetworked(o, env){
   let phase = "connecting", seedH = null, openK = null, sentSeed = false, reclaimed = o.how === "server-reclaim", lastState = null, dead = false;
   const rand = o.rand;
   const queue = [];   /* net frames that beat the session */
+  /* THE LINK, HONESTLY (SCREENS-REJOIN.md): the channel's own status, as the channel last said it. A server table's `status()` is live
+     (connecting | waiting | seated | reconnecting | unavailable | closed); a room's is its last onStatus word (connected | closed | error). */
+  let linkSt = null; const lks = new Set();
+  const onSt = x => { linkSt = x; lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
   /* THE COIN'S SEAM (header): `manual` pauses the lobby at the person's own throw / seating call */
   const manual = o.manual || {}, awaits = new Set(), rmFns = [];
   let waiting = null;
@@ -314,6 +318,27 @@ function openNetworked(o, env){
     phase: () => phase, onPhase: fn => { phs.add(fn); return () => phs.delete(fn); },
     lobby: () => lob, code: () => ch && ch.code,
     channel: () => ch,
+    /* this phone's own link: null before there is a channel. A server table answers its live status; a room, the last word its channel said */
+    link: () => { try { if(server && ch && ch.status) return ch.status(); } catch(e){} return linkSt; },
+    linkWhy: () => { try { return ch && ch.closedWhy ? ch.closedWhy() : null; } catch(e){ return null; } },
+    onLink: fn => { lks.add(fn); return () => lks.delete(fn); },
+    /* a finished (or abandoned) game's seat must not be offered again: the key is deleted from this phone's store; a room has none to forget */
+    forget: () => { try { if(ch && ch.forget) ch.forget(); } catch(e){} },
+    /* WIN BACK A DROPPED ROOM (the guest's side; the host's page keeps its place and takes the same code again). A server table heals
+       itself, so it has nothing to do here. Resolves once the new channel is open and the host has been asked for a snapshot of this
+       seat's view; rejects with the channel's own error. Never says "back" before the host answered the dial. */
+    canRejoin: () => !server && !host && !!sess && !dead,
+    async rejoin(){
+      if(server || host || !sess || dead) throw Object.assign(new Error("nothing to rejoin"), {why: "none"});
+      try { ch && ch.close(); } catch(e){}
+      const nc = await env.DawnRoom.open({code: o.code, host: false, ...(o.Peer ? {Peer: o.Peer} : {}), onStatus: onSt});
+      if(dead){ try { nc.close(); } catch(e){} throw Object.assign(new Error("left the table"), {why: "left"}); }
+      ch = nc; nc.listen(onFrame);
+      if(nc.setHave) nc.setHave(() => sess.seq());
+      linkSt = "connected";
+      sess.join();
+      return surface;
+    },
     state: () => sess ? sess.state() : null,
     view: () => sess && sess.state(),   /* the referee session's state IS this seat's view */
     legal: a => sess ? env.DawnJudge.legal(sess.state(), a, seat) : "the game has not begun",
@@ -357,7 +382,7 @@ function openNetworked(o, env){
     async start(){
       env.DawnCards.setCDN(env.CDN);
       db = openDb(env);
-      const common = {onStatus: o.onStatus, ...(o.transport ? {transport: o.transport} : {}), ...(o.keep ? {keep: o.keep} : {}), ...(o.tune ? {tune: o.tune} : {}),
+      const common = {onStatus: onSt, ...(o.transport ? {transport: o.transport} : {}), ...(o.keep ? {keep: o.keep} : {}), ...(o.tune ? {tune: o.tune} : {}),
         ...(o.sleep ? {sleep: o.sleep} : {}), ...(o.rand ? {rand: () => 0.5} : {}), ...(o.now ? {now: o.now} : {}), have: () => sess ? sess.seq() : undefined, code: o.code};
       if(server){
         const ST = env.DawnServerTable, f = o.how === "server-create" ? ST.startTable : o.how === "server-reclaim" ? ST.reclaim : ST.sitAt;
@@ -367,7 +392,7 @@ function openNetworked(o, env){
         rmFns.splice(0).forEach(fn => ch.onRematch && ch.onRematch(fn));
         ch.listen(onFrame);
       } else {
-        ch = await env.DawnRoom.open({code: o.code, host, ...(o.Peer ? {Peer: o.Peer} : {}), onStatus: o.onStatus});
+        ch = await env.DawnRoom.open({code: o.code, host, ...(o.Peer ? {Peer: o.Peer} : {}), onStatus: onSt});
         ch.listen(onFrame);
         lob = L.newLobby({code: ch.code, judge: false});
         if(host){ say(L.hello(0, build)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }

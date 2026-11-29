@@ -8,6 +8,9 @@
                 or a tap on the bout), F9 "thinking" chip, F7 result (the KO word, then the result pad)
      URL        ?hero=&foe=&seed=&first=&pace= opens the TABLE at once (drives, links); ?screen=f1|f2|f3|f4|f9 opens a screen
                 (&v= for f9, &peek=<hero> for f3); nothing in the URL opens the title.
+   BACK TO YOUR TABLE (docs/crescendo/SCREENS-REJOIN.md): a server table's seat key lives in this phone's store ("dawnblade.srv.<CODE>", written by
+     engine/servertable.js); the title offers the newest one back, F9 "rejoin" reaches the table with the session's `server-reclaim`, and only a table
+     that answered and replayed its game puts the player on the TABLE. A dropped link over a live table is said in words (`DawnUITable` is untouched).
    A failed deal is said on screen, in words. `DawnUIApp.session()` is the live session (drives reach it there);
    `DawnUIApp.director()` is the ONE animation director the flow screens use (the speed setting reaches it).
    The table's hub dots and pad button (and a tap on the bout) reach this router through DawnUITable.Live's onMenu / onPad props.
@@ -66,6 +69,27 @@ let finder = null;
 function stopFinder(){ if(finder){ try { finder.cancel(); } catch(e){} finder = null; } }
 /* THE SERVER'S DOOR, once: the same transport and sign-in the classic page's srvWire / srvWho are (a drive's __dawnServerTransport wins) */
 const serverDoor = () => { const ST = root.DawnServerTable; return {transport: ST.defaultTransport(root.SERVER_TABLE, root), identity: ST.defaultIdentity(root.SERVER_TABLE, root.DawnUISession.pageStore(root), root)}; };
+/* ---- BACK TO YOUR TABLE: the seat this phone may claim back ----
+   The newest "srv.<CODE>" key in the page's store that is under three days old (the classic page's window), or null. A key is deleted when its
+   game ends (`forget`), when the referee says the seat or table is gone (engine/servertable.js), and when the player gives it up. Never throws. */
+const SEAT_MAX_AGE = 3 * 24 * 3600 * 1000;
+function savedSeat(r){
+  r = r || root;
+  try {
+    const ST = r.DawnServerTable, ls = r.localStorage, names = [];
+    if(!ST || !ST.savedSeats || !ls) return null;
+    for(let i = 0; i < ls.length; i++){ const k = ls.key(i); if(/^dawnblade\.srv\.[A-Z0-9]+$/.test(k || "")) names.push(k.slice("dawnblade.".length)); }
+    return ST.savedSeats(r.DawnUISession.pageStore(r), names, Date.now(), SEAT_MAX_AGE)[0] || null;
+  } catch(e){ return null; }
+}
+let rejoinGen = 0;
+/* what the rejoin screen says for each way the table can refuse, in plain words; `again` only where trying again can help */
+function rejoinWords(why, code){
+  if(why === "no-table") return {title: "That table is gone", text: "Table " + code + " closed while you were away. It is not coming back.", dim: true};
+  if(why === "taken") return {title: "Your seat was taken", text: "Another phone has claimed your seat at table " + code + ".", dim: true};
+  if(why === "auth") return {title: "That seat is not yours now", text: "Table " + code + " no longer knows this phone's seat.", dim: true};
+  return {title: "The server did not answer", text: "Your seat at table " + code + " is kept. Check your connection, then try again.", dim: true, again: true};
+}
 /* the last FRIENDLY | RANKED choice, per device */
 const RANKED_KEY = "crescendo.ranked";
 const readRanked = () => { try { return root.DawnUISession.pageStore(root).get(RANKED_KEY, false) === true; } catch(e){ return false; } };
@@ -124,6 +148,9 @@ function TableScreen(p){
   const ov = useState({menu: false, pad: false}), over = ov[0], setOver = ov[1];
   const st = useState({over: null, think: false}), live = st[0], setLive = st[1];
   const dr = useState(false), dropped = dr[0], setDropped = dr[1];
+  /* this phone's OWN link to a networked table (server: connecting | waiting | seated | reconnecting | unavailable | closed) and a room guest's reconnect */
+  const lk = useState(null), link = lk[0], setLink = lk[1];
+  const rc = useState({busy: false, note: null}), reco = rc[0], setReco = rc[1];
   const ask = useState(null), asking = ask[0], setAsking = ask[1];
   const rk = useState(null), rec = rk[0], setRec = rk[1], recorded = useRef(false), cancelRec = useRef(null);
   const ctx = p.ctx || null, CP = root.DawnUICircuitPlay;
@@ -145,6 +172,8 @@ function TableScreen(p){
       clearTimeout(timer.current);
       if(!state) return;
       if(state.over){
+        /* a finished game's seat is not offered again from the title */
+        try { if(s.forget) s.forget(); } catch(e){}
         setLive({over: state.over, think: false});
         /* THE ONE RECORD: a finished game enters the Circuit's store once, here (ranked: a receipt, when the server's numbers arrive) */
         if(!recorded.current && CP && root.DawnCircuit){
@@ -159,7 +188,8 @@ function TableScreen(p){
     });
     /* a networked table: the other phone going quiet mid-game is F9 "quiet" (the table keeps the place) */
     const off3 = s.onPhase ? s.onPhase(ph => setDropped(K.netStage(s) === "drop")) : null;
-    const poll = s.networked ? setInterval(() => setDropped(K.netStage(s) === "drop"), 500) : null;
+    const look = () => { setDropped(K.netStage(s) === "drop"); setLink(s.link ? s.link() : null); };
+    const poll = s.networked ? setInterval(look, 500) : null;
     if(!s.networked) s.start();
     const unhold = holdHistory(root, hist, pager);
     return () => { unhold(); off1(); off2(); if(off3) off3(); if(poll) clearInterval(poll); clearTimeout(timer.current); if(cancelRec.current) cancelRec.current(); s.dispose(); if(current === s){ current = null; curPager = null; } };
@@ -176,6 +206,18 @@ function TableScreen(p){
   const openPad = () => { if(!live.over) setOver({menu: false, pad: true}); };
   const concede = () => { conceded.current = true; shut(); s.submit({t: "concede"}); };
   const exit = to => { p.onExit(to); };
+  /* HONEST LINK STATES. Over a server table: its own link failing (the table keeps the seat and sends what waits the moment it answers), or the
+     seat/table gone for good. At a room: the guest's phone can dial the same code again (the host's phone is the table; if it is gone, the
+     dial says so). Nothing here says "back" until the channel did. */
+  const srvLive = !!(s.networked && s.server && !live.over);
+  const linkGone = srvLive && link === "closed";
+  const linkBad = srvLive && !linkGone && (link === "reconnecting" || link === "unavailable");
+  const canRe = !!(s.networked && !s.server && s.canRejoin && s.canRejoin());
+  const reconnect = () => {
+    setReco({busy: true, note: null});
+    s.rejoin().then(() => { s.dropped = false; setDropped(false); setReco({busy: false, note: null}); },
+      e => setReco({busy: false, note: String((e && e.message) || e)}));
+  };
   const road = ctx && ctx.kind === "road" ? ctx : null;
   /* REMATCH (F7): local — the session deals a fresh game and F4 seats it; server — both ask, the referee opens a table; a room has none */
   const kind = K.rematchKind(s);
@@ -190,12 +232,18 @@ function TableScreen(p){
     s.askRematch().then(x => { if(x && x.state === "ready") go(); }, () => setAsking(false));
   };
   return html`<div class="tablewrap" style="display:contents">
-    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped)}/>
+    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone)}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
       ${over.menu && !live.over ? html`<${K.Menu} session=${s} director=${dir()} daily=${!!(ctx && ctx.kind === "daily")} log=${log.current} onClose=${shut} onConcede=${concede}/>` : null}
       ${over.pad && !live.over ? html`<${Pad.PadSheet} pad=${pad.current} names=${names} first=${first} turn=${turn} onClose=${shut}/>` : null}
       ${live.think && !live.over && !over.menu && !over.pad ? html`<${K.Thinking} name=${names[1]}/>` : null}
-      ${dropped && !live.over ? html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${() => exit({screen: "f1"})}/>` : null}
+      ${linkGone ? html`<${K.Waiting} v="quiet" busy=${false} title="The table closed" text="The table or this phone's seat at it is gone. Nothing more can be played here." leaveLabel="Back to the title" onLeave=${() => exit({screen: "f1"})}/>`
+        : linkBad ? html`<${K.Waiting} v="quiet" title="Your connection dropped" busyLabel="Reconnecting" text="The table is holding your seat. What you do now waits on this phone and goes through the moment the table answers. If it does not come back, leave for now: your table is offered again from the title." leaveLabel="Leave for now" onLeave=${() => exit({screen: "f1"})}/>`
+        : dropped && !live.over ? (canRe
+          ? html`<${K.Waiting} v="quiet" title="Connection lost" busyLabel=${reco.busy ? "Reconnecting" : "Waiting"} busy=${reco.busy}
+              text=${reco.note ? "Could not reconnect: " + reco.note + " Try again, or leave the table." : "This phone lost its link to " + names[1] + "'s phone. Reconnect to pick the game up where it stands, if their phone is still at the table."}
+              onRetry=${reconnect} retrying=${reco.busy} retryLabel=${reco.note ? "Try again" : "Reconnect"} onLeave=${() => exit({screen: "f1"})}/>`
+          : html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${() => exit({screen: "f1"})}/>`) : null}
       ${live.over ? html`<${K.Result} key="result" director=${dir()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} how=${live.over.how} conceded=${conceded.current} saved=${rec}
         rematchLabel=${kind === "none" ? "New table" : asking ? "Asking " + names[1] + "…" : "Rematch"} rematchBusy=${!!asking}
         extra=${rec && CP ? CP.resultKit({...rec, hooks: {
@@ -250,10 +298,17 @@ function App(){
   }, [s.net]);
   useEffect(() => { if(s.screen === "f9" && s.join && !s.net && !s.netErr){ nav({join: null}); openRoom(s.hero, "room-guest", s.join); } }, []);
   const stage = s.net || s.netErr ? K.netStage(s.net, s.netErr) : null;
+  /* a reclaimed seat is "playing" before the table's snapshot lands: the TABLE needs the game itself (state), so it waits for it */
+  const dealt = !!(s.net && s.net.state && s.net.state());
   useEffect(() => {
+    if(s.screen === "f9" && s.kind === "rejoin"){
+      if(stage === "play" && dealt) nav({screen: "table", session: s.net, game: s.game + 1});
+      if(stage === "end" && s.net) s.net.forget();   /* it finished while this phone was away: nothing to come back to */
+      return;
+    }
     if(s.screen === "f9" && stage === "sit") nav({screen: "f4", mode: "hero"});
     if(s.screen === "f9" && stage === "play") nav({screen: "f4", mode: "hero"});
-  }, [stage, s.screen]);
+  }, [stage, s.screen, dealt]);
 
   const openRoom = (hero, how, code0) => {
     try {
@@ -278,6 +333,16 @@ function App(){
     if(!s.ranked) return openServer(hero, false);
     const ST = root.DawnServerTable;
     ST.whoAmI(serverDoor()).then(w => w && w.name ? openServer(hero, true) : nav({nameAsk: hero}), () => openServer(hero, true));
+  };
+  /* BACK TO YOUR TABLE: claim the saved seat; F9 "rejoin" waits for the table's answer, then the replayed game is the TABLE */
+  const rejoin = r => {
+    const gen = ++rejoinGen, hero = (K.readLast() || {}).hero, h0 = hero && cat.byKey(hero) ? hero : cat.list()[0].k;
+    nav({screen: "f9", kind: "rejoin", v: "rejoin", net: null, netErr: null, hero: h0, rj: {code: r.code, role: r.role}});
+    try {
+      const net = S.openNetworked({how: "server-reclaim", code: r.code, hero: h0, manual: MANUAL, ...serverDoor(), keep: S.pageStore(root), role: r.role, tune: {pollMs: 20000, fallbackMs: 2000}}, root);
+      net.start().then(() => { if(gen !== rejoinGen){ try { net.dispose(); } catch(e){} return; } nav({net}); },
+        e => { if(gen === rejoinGen) nav({netErr: e || new Error("the table could not be reached")}); });
+    } catch(e){ nav({netErr: e}); }
   };
   const saveName = name => root.DawnServerTable.setName(serverDoor(), name).then(() => openServer(s.nameAsk, true));
   const chooseRanked = v => { saveRanked(v); nav({ranked: v}); };
@@ -334,7 +399,17 @@ function App(){
         onChoose=${choose} onShuffle=${shuffle} onDeck=${() => go("f3", {mode: "hero", peek: s.hero})}/>`;
       break;
     }
-    case "f9": {
+    case "f9": if(s.kind === "rejoin"){
+      const code = (s.rj && s.rj.code) || "", W = {title: "Back to your table", text: "Reaching table " + code + "…"};
+      let w = W, again = null;
+      if(s.netErr){ w = rejoinWords(s.netErr.why, code); if(w.again) again = () => rejoin({code, role: s.rj && s.rj.role}); }
+      else if(stage === "end") w = {title: "That game is over", text: "Table " + code + " finished while you were away. Nothing is waiting for you there.", dim: true};
+      else if(stage === "fail" || stage === "drop") w = {title: "The table closed", text: "Table " + code + " closed before the game came back.", dim: true};
+      else if(s.net) w = {title: "Seated at table " + code, text: "Waiting for the table to give your game back. If it never starts, go back to the title."};
+      body = html`<${K.Waiting} v="rejoin" title=${w.title} text=${w.text} dim=${!!w.dim} onAgain=${again}
+        onBack=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }} onLeave=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }}/>`;
+      break;
+    } else {
       const v = stage === "fail" ? "fail" : s.kind === "online" || s.v === "server" ? "server" : s.v === "quiet" || s.v === "fail" ? s.v : "phone";
       const code = s.roomCode ? String(s.roomCode).toUpperCase() : s.join ? String(s.join).toUpperCase() : "K7QM";
       body = html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} typical=${s.typical} ranked=${!!s.ranked}
@@ -344,8 +419,9 @@ function App(){
         onPlayAI=${() => { dropNet(); sit({foe: cat.draw(s.hero), kind: "ai", net: null}); }}/>`;
       break;
     }
-    default: body = html`<${K.Title} onRecord=${() => go("c1")} onPlay=${() => sit({foe: cat.draw(s.hero), kind: "ai"})} onHero=${() => go("f3", {mode: "hero", kind: "ai"})} onWays=${() => go("f2")} onRules=${() => nav({rules: true})}
-        onGear=${() => nav({menu: true})}/>`;
+    default: { const back = modes.server && !s.net ? savedSeat(root) : null;
+      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onRecord=${() => go("c1")} onPlay=${() => sit({foe: cat.draw(s.hero), kind: "ai"})} onHero=${() => go("f3", {mode: "hero", kind: "ai"})} onWays=${() => go("f2")} onRules=${() => nav({rules: true})}
+        onGear=${() => nav({menu: true})}/>`; }
   }
   if(s.screen === "table") return body;
   return html`<div class="stage fl" data-screen=${s.screen}><${K.Sprite}/>${body}
@@ -362,5 +438,5 @@ function mount(el){
   return current;
 }
 
-return {mount, session: () => current, pager: () => curPager, director: dir, fromQuery, holdHistory, pageHistory};
+return {mount, savedSeat, rejoinWords, session: () => current, pager: () => curPager, director: dir, fromQuery, holdHistory, pageHistory};
 });
