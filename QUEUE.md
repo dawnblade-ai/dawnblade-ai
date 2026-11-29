@@ -4,42 +4,37 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (CEO session_013xG9x9UvZQKus55Hoo8bjs, 2026-11-29, at v7.26)
+## HANDOFF — START HERE (CEO session_013xG9x9raHtDf49sKrMnCjN, 2026-11-29, at v7.27)
 
-**FIRST, EVERY SESSION: READ THE JUDGE'S INBOX.** The user is starting to test and asked that JUDGE!! reports go straight
-to the database for us to read. v7.26 does that: `node tools/reports.js` lists the open reports, `show J<n>` prints one
-(note, kind, invariants, events, the feed's tail; the whole JSON to a file), `replay J<n>` deals and plays a play.html
-report again onto its reported board (wire.hash), `mark J<n> seen|fixed|wontfix|dup "words"` triages. Fix what the
-reports show before new work; mark `fixed` with the release ("v7.27: …"). J5 is the release smoke test (wontfix).
-The inbox: `public.reports` (`server/supabase/013_reports.sql`, run on the project), written only by the function's
-`report` op; 120/hour and 5000 open caps. A classic-board report has no replay (the trainer keeps no action log).
+**PHASE: THE FIRST CLIENT IS TESTING (the user, from 2026-11-29, all week).** The user asked for a clean slate: "remove all
+the artifacts of the past and release our freshly polished new vision". v7.27 is that release. From here the work is
+driven by what the tester sends: **FIRST, EVERY SESSION: `node tools/reports.js`** (list · `show J<n>` · `replay J<n>` ·
+`mark J<n> seen|fixed|wontfix|dup "words"`). Fix what the reports show before any new work; mark `fixed` with the release.
+J5 is the v7.26 smoke test (wontfix). The inbox was EMPTY at v7.27.
 
-**SHIPPED v7.26:** JUDGE!! → the inbox on both pages (kind chips, the reference `J<n>` shown, honest failure words +
-the file; play.html's menu row says when "the judge noticed" an AI refusal, a stall or an invariant error); report v3
-(`kind page client replay hash events`, `report.fit` under the 200 KB cap). Three Sonnet teams: REJOIN on play.html
-(`SCREENS-REJOIN.md`), the HERO SHEET (`SCREENS-HERO.md`, `ui/hero.js`, tap a hero on a mat page), REVIEW-3
-(`REVIEW-3.md`: 12 items, #1 the 320-wide table and #2 the scrim drag turns the page FIXED; the WebKit T1 settle flake FIXED).
+**SHIPPED v7.27 (Q17 ANSWERED: yes):** play.html is THE page. A plain visit to `index.html` (address, bookmark, Home
+Screen icon) goes to play.html before Babel loads; play.html no longer links to the classic board (menu row and options
+link removed; a failed deal offers Try again). The classic page answers only a query: `index.html?ui=classic` (and the
+drives' `?title=0`) — it stays as the trainer / regression harness and the home of Q18's unported four (hub, Trophies,
+the Judge's quiz, a general rename). NEVER link play.html to a bare `index.html` (it loops; `test/ui-sync.test.js` refuses it).
+`tools/livecheck.js` opens `?ui=classic` (its two-phone lobby is the classic one).
 
-**State:** live = **v7.26** on `main` (livecheck ALL PASS); function v7.26 stamped (`DEPLOYED.json`, version 204).
-**WIRE_V 50**, DATA_VER sage-v19, 17 heroes. SQL: 013 run. No rules change. **WORKERS: NONE.**
-Gate (clean worktree of 586f393): `npm test` 4819 / fail 0 / skipped 5; scenes 107/0; fairness 0; flow drive and
-`tools/ui-hero-drive.js` both engines PASS; `tools/judge-drive.js` ALL PASS (both pages; a page-sent report replays
-onto its own hash); Babel blocks compile. NOT run this release: `tools/ui-drive.js` whole (REVIEW-3 ran t1/mat/states
-on both engines), chaos/trainchaos (no engine or trainer-rule change).
+**State:** live = **v7.27** on `main` (livecheck ALL PASS); function v7.27 stamped (`DEPLOYED.json`, version 206). WIRE_V 50, DATA_VER sage-v19, 17 heroes; no rules, wire or engine change. **WORKERS: NONE.**
+Gate: `npm test` 4820 / fail 0 / skipped 5; Babel blocks compile; `tools/ui-flow-drive.js` (both engines; F8's mockup lost its Classic row, so the menu rows are now box-matched); a root-URL drive
+(plain visit → play.html title; `?ui=classic` → the classic board; no page errors). NOT run (no engine/trainer change):
+scenes, fairness, chaos, trainchaos, `tools/ui-drive.js` whole.
 
-**NEXT:** (1) the inbox, every session; (2) the real iPhone (the user): mat pages, swipe, rejoin, the hero sheet, JUDGE!!
-Send; (3) REVIEW-3's open items #3–#12 (each names its owner file); F3's peek → the hero sheet needs a flow-3 mockup
-change first; (4) the user's call on making play.html the default (Q17) — of Q18's list only the hub, Trophies, the
-Judge's quiz and a general rename remain classic-only.
+**NEXT:** (1) the inbox, every session — the tester's reports ARE the work list now; (2) a play.html livecheck (today's
+livecheck drives the classic lobby only: a two-phone server game through play.html's own doors would prove the default
+page live); (3) REVIEW-3's open items #3–#12 (`docs/crescendo/REVIEW-3.md`, each names its owner file); (4) Q18's four
+classic-only features, if the tester asks for them; (5) F3's peek → the hero sheet (needs a flow-3 mockup change first).
 
 **OPEN ITEMS:** **S** the simultaneous KO (CR 4.5.4a: a draw), unreachable in today's pool (engine + referee + SQL 006 +
 validators together). **S** C4's form strip needs a server field (Q19). **UI** the "judge noticed" hint's positive case
-is not driven (no way to provoke an AI refusal on the real page); a two-phone room page reload is not rejoinable (a room
-keeps no key). **H** the coach loses slow attrition games to the Dummy. The AI tick's worst ~400 ms at 4x (in the Worker).
-Chromium file:// can lose a stored key across a reload (the rejoin drive reseeds it and says so; WebKit is strict).
+is not driven; a two-phone room page reload is not rejoinable (a room keeps no key). **H** the coach loses slow attrition
+games to the Dummy. The AI tick's worst ~400 ms at 4x (in the Worker). Chromium file:// can lose a stored key across a reload.
 
-**NEEDS A RULING (defaults standing):** README Q1–Q28 (Q17 default flip ASKED; Q18: rejoin + hero sheet PORTED),
-SCREENS-CIRCUIT.md Q1–Q20, REVIEW-3 #5–#6 (design questions).
+**NEEDS A RULING (defaults standing):** README Q1–Q28 (Q17 ANSWERED v7.27), SCREENS-CIRCUIT.md Q1–Q20, REVIEW-3 #5–#6.
 
 **How to run the shop:** QUEUE-ARCHIVE.md, top. Sonnet teams with disjoint file sets in worktrees (`isolation:
 worktree`; they branch from main); read each report's "workaround" and "exempted" lines before merging; gate in a CLEAN
