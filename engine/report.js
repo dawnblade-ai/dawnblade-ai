@@ -42,7 +42,8 @@
   else root.DawnReport = factory(root.DawnParser, root.DawnGame, root.DawnInvariants);
 })(typeof self!=="undefined" ? self : this, function(PR, GM, IV){
 
-const REPORT_V = 2;
+const REPORT_V = 3;   /* v3 (v7.26): kind, page, client, replay, events; sent to the judge's inbox (servertable.sendReport) */
+const REPORT_KINDS = ["rules", "ai", "screen", "other"];
 
 const nm = c => c ? ((c.name || "?") + (c.uid != null ? "#" + c.uid : "")) : null;
 const list = a => Array.isArray(a) ? a : [];
@@ -119,6 +120,11 @@ function build(g, ctx){
     _what: "Dawnblade bug report — open an issue or paste this to Claude.",
     _v: REPORT_V,
     note: ctx.note || "",
+    /* v3: what the player says it is (one of REPORT_KINDS, or null), which page sent it ("play" | "classic"), and the screen it was seen on —
+       a "screen" report is about a phone, and the phone is the evidence */
+    kind: REPORT_KINDS.includes(ctx.kind) ? ctx.kind : null,
+    page: ctx.page || null,
+    client: ctx.client || null,
     at: new Date().toISOString(),
     source: ctx.source || "trainer",
     appVer: ctx.appVer, dataVer: ctx.dataVer,
@@ -179,8 +185,32 @@ function build(g, ctx){
     invariantsError: invErr,
     invariantsSeen: ctx.invariantsSeen || [],
     net: ctx.net || null,
+    /* THE REPLAY (v3): the deal's recipe ({hero, foe, seed, first}) and every accepted action, either seat's, in order ({s, a}). With
+       them the report is not a story but the game itself: tools/reports.js replays it through judge.reduce and lands on this board. */
+    replay: ctx.replay || null,
+    /* wire.hash of the state this report describes (the page supplies it: hashing is wire.js's job) — a replay that lands on it is the game */
+    hash: ctx.hash || null,
+    /* what the session said that the board does not (refusals, the AI's refusals, a stall) — the last few, newest last */
+    events: list(ctx.events).slice(-20),
     feed: list(g.feed)
   };
+}
+
+/* FIT A REPORT UNDER THE INBOX'S CAP (v3). The server refuses a report over its byte cap; a long game's feed and action log are what
+   grow, so the OLDEST feed lines go first, then the replay's actions (a replay with a gap is no replay, so it goes whole), and the report
+   says what it lost in `trimmed`. The board itself (zones, counters, the replay key) is never cut. Returns a new object. */
+function fit(rep, max){
+  const size = r => JSON.stringify(r).length;
+  if(!rep || size(rep) <= max) return rep;
+  const out = Object.assign({}, rep, {trimmed: {feed: 0, replay: false}});
+  let feed = list(rep.feed);
+  while(feed.length && size(Object.assign(out, {feed})) > max){
+    const cut = Math.max(1, Math.ceil(feed.length / 4));
+    feed = feed.slice(cut); out.trimmed.feed += cut;
+  }
+  out.feed = feed;
+  if(size(out) > max && out.replay){ out.replay = Object.assign({}, out.replay, {actions: null}); out.trimmed.replay = true; }
+  return out;
 }
 
 const text = (g, ctx) => JSON.stringify(build(g, ctx), null, 2);
@@ -189,5 +219,5 @@ const filename = (g, ctx) => "dawnblade-bug-"
   + ((ctx && ctx.hero) || (g && g.sides && g.sides[0] && g.sides[0].heroKey) || "game")
   + "-t" + ((g && g.turn) || 0) + "-" + Date.now() + ".json";
 
-return {REPORT_V, build, text, filename, seat};
+return {REPORT_V, REPORT_KINDS, build, text, filename, seat, fit};
 });

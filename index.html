@@ -3561,7 +3561,11 @@ function copyText(txt){
 
 const COPY_MSG = {copied:"Copied to clipboard.",
   manual:"This browser blocked the clipboard — use Save report instead.",
-  downloaded:"Saved to your downloads."};
+  downloaded:"Saved to your downloads.",
+  sending:"Sending to the judge…",
+  busy:"The judge’s inbox is full right now — save the report instead, or try later.",
+  "too-big":"This game is too long to send — save the report instead.",
+  unavailable:"The judge could not be reached — check your connection, or save the report."};
 
 /* ============================================================
    THE PROMPT SHEET — ONE BODY, BOTH BOARDS (v4.44)
@@ -3808,6 +3812,19 @@ function JudgeSheet({open, onClose, report, meta, warn}){
   if(!open) return null;
   const run = fn => { setSaid(null); fn(); };
   const doCopy = () => run(()=>copyText(DawnReport.text(...report(note))).then(setSaid));
+  /* SEND (v7.26): straight into the judge's inbox (servertable.sendReport -> the function -> 013_reports.sql); the reference it
+     answers is shown, and only then. Copy and Save stay: a failure never leaves the player without a way to hand the board over. */
+  const doSend = () => {
+    if(said==="sending") return;
+    const ST = window.DawnServerTable;
+    const [g,ctx] = report(note);
+    const rep = DawnReport.fit(DawnReport.build(g, {...ctx, page:"classic",
+      client:{ua:(navigator.userAgent||"").slice(0,200), w:window.innerWidth, h:window.innerHeight, dpr:window.devicePixelRatio||1}}), 190*1024);
+    if(!ST || !ST.sendReport){ setSaid("unavailable"); return; }
+    setSaid("sending");
+    ST.sendReport({transport: ST.defaultTransport(window.SERVER_TABLE), report: rep})
+      .then(r => setSaid("Sent · reference " + r.ref + " — the judge has it."), e => setSaid((e && COPY_MSG[e.why] && e.why) || "unavailable"));
+  };
   const doSave = () => run(()=>{
     const [g,ctx] = report(note);
     const blob = new Blob([DawnReport.text(g,ctx)], {type:"application/json"});
@@ -3829,11 +3846,14 @@ function JudgeSheet({open, onClose, report, meta, warn}){
           the feed and any invariant violations — is captured with it, so one line is plenty.</p>
         <textarea className="bugta" autoFocus placeholder="e.g. Look Tuff attacked for 4, should have been 3 — I never got asked to pay"
           value={note} onChange={e=>{ setNote(e.target.value); setSaid(null); }}/>
-        {said && <div className={"bugok"+(said==="manual"?" warn":"")}>{COPY_MSG[said]||said}</div>}
+        {said && <div role="status" className={"bugok"+(["manual","busy","too-big","unavailable"].includes(said)?" warn":"")}>{COPY_MSG[said]||said}</div>}
+        <div className="bugrow">
+          <button className="bigbtn" disabled={said==="sending"} onClick={doSend}>{said==="sending" ? "Sending…" : "Send to the judge"}</button>
+        </div>
         <div className="bugrow">
           <button className="bigbtn alt" onClick={onClose}>Close</button>
           <button className="bigbtn alt" onClick={doCopy}>Copy</button>
-          <button className="bigbtn" onClick={doSave}>Save report</button>
+          <button className="bigbtn alt" onClick={doSave}>Save report</button>
         </div>
       </div>
     </div>

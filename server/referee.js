@@ -173,7 +173,8 @@
      {ok:false, refused: "auth"|"stale"|"conflict"|"no-table"|"exists"|
                  "full"|"not-dealt"|"bad-request"|"wire"|"internal"|
                  "identity"|"seat-owned"|"table-cap"|"not-creator"|"ranked-signin"|"ranked-name"|"unavailable"|
-                 "rematch-playing"|"rematch-alone", retry?}
+                 "rematch-playing"|"rematch-alone"|"too-big"|"busy", retry?}
+        (`too-big` and `busy` answer only {op:"report"}: see opReport.)
         `conflict` (someone else wrote first) is the only retry:true.
 
    ---- broadcasts ---------------------------------------------------------
@@ -1092,6 +1093,34 @@ function opSeek(req, deps){
   });
 }
 
+/* ---- {op:"report", report:{...}} (v7.26) — JUDGE!! straight to the judge's inbox -----------------------------------
+   The page's JUDGE!! button sends engine/report.js's report here; deps.report (013_reports.sql's report_put) stores ONE row and answers its id,
+   which the page shows as the player's reference ("J123"). Nothing is read back: the inbox is the operator's (tools/reports.js), never a player's.
+   No sign-in is asked for (a tester who has never sat at a server table can still report). The limits are here AND in the SQL (which is the
+   real boundary, since anyone can POST): the whole report at most REPORT_MAX bytes of JSON, the note at most REPORT_NOTE characters, a kind from
+   REPORT_KINDS. The SQL also caps the inbox per hour and in total and answers {busy} or {full}; both reach the page as `busy`, which it words
+   honestly ("the judge's inbox is full right now") and still offers the file. An error never carries the report's contents out. */
+const REPORT_MAX = 200 * 1024, REPORT_NOTE = 2000, REPORT_KINDS = ["rules", "ai", "screen", "other"];
+const shortStr = (v, n) => typeof v === "string" ? v.slice(0, n) : null;
+function opReport(req, deps){
+  if(typeof deps.report !== "function") return no("unavailable");
+  const r = req.report;
+  if(!r || typeof r !== "object" || Array.isArray(r)) return no("bad-request");
+  let size;
+  try { size = JSON.stringify(r).length; } catch(_){ return no("bad-request"); }
+  if(size > REPORT_MAX) return no("too-big", {max: REPORT_MAX});
+  if(r.note != null && (typeof r.note !== "string" || r.note.length > REPORT_NOTE)) return no("bad-request");
+  if(r.kind != null && !REPORT_KINDS.includes(r.kind)) return no("bad-request");
+  const inv = Array.isArray(r.invariantsNow) ? r.invariantsNow.length : 0;
+  const row = {note: r.note || "", kind: r.kind || null, appVer: shortStr(r.appVer, 16), dataVer: shortStr(r.dataVer, 32), source: shortStr(r.source, 16),
+    hero: shortStr(r.hero, 24), turn: Number.isInteger(r.turn) && r.turn >= 0 && r.turn < 100000 ? r.turn : null, inv, body: r};
+  return then(deps.report(row), a => {
+    if(a && Number.isInteger(a.id) && a.id > 0) return {ok: true, ref: "J" + a.id};
+    if(a && (a.busy === true || a.full === true)) return no("busy");
+    return no("internal");
+  });
+}
+
 /* ---- the entry ------------------------------------------------------- */
 function serve(req, deps){
   if(!req || typeof req !== "object" || !deps || !deps.store) return no("bad-request");
@@ -1103,6 +1132,7 @@ function serve(req, deps){
   if(req.op === "looking") return opLooking(req, deps);
   if(req.op === "recovery-mint") return opMintCode(req, deps);
   if(req.op === "recovery-redeem") return opRedeemCode(req, deps);
+  if(req.op === "report") return opReport(req, deps);
   if(typeof req.table !== "string" || !ID_RE.test(req.table)) return no("bad-request");
   const fn = req.op === "join" ? join : req.op === "frame" ? frame : req.op === "resync" ? resync : req.op === "claim" ? claim : req.op === "rematch" ? rematch : null;
   if(!fn) return no("bad-request");
@@ -1130,5 +1160,5 @@ function handleNow(req, deps){
   return v;
 }
 
-return {handle, handleNow, topic, REMATCH_MS, CH_REMATCH, SEEK_TTL, SEEK_BEAT, OPEN_CAP, FORFEIT_MS, LADDER_FLOOR, LADDER_CAP, LADDER_RECENT, ROW_V, ROW_V_CASUAL, ROW_V_RANKED, ROW_V_RANKED_4, validateName, nameFold, recoveryNormal, recoveryHash, RECOVERY_DAYS, RECOVERY_CHARS, RECOVERY_LEN};
+return {handle, handleNow, topic, REPORT_MAX, REPORT_NOTE, REPORT_KINDS, REMATCH_MS, CH_REMATCH, SEEK_TTL, SEEK_BEAT, OPEN_CAP, FORFEIT_MS, LADDER_FLOOR, LADDER_CAP, LADDER_RECENT, ROW_V, ROW_V_CASUAL, ROW_V_RANKED, ROW_V_RANKED_4, validateName, nameFold, recoveryNormal, recoveryHash, RECOVERY_DAYS, RECOVERY_CHARS, RECOVERY_LEN};
 });

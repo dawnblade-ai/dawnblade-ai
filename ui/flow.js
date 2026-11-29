@@ -332,16 +332,46 @@ function Menu(p){
   var toggleSound = function(){ var on = !sound; if(aud){ aud.setMuted(!on); if(on){ aud.unlock(); aud.cue("tap"); } } setSound(on); };
   var pickSpeed = function(v){ store(K_SPEED, v); setSpeed(v); if(p.director) p.director.speed(v); };
   var toggleCoach = function(){ var on = !coach; store(K_COACH, on ? "1" : "0"); setCoach(on); };
-  var send = function(){
-    var s = p.session, R = root.DawnReport;
-    if(!s || !R){ setMsg("The judge could not be reached."); return; }
-    var body = R.text(s.state(), {note: text, source: "crescendo", mySeat: s.seat, appVer: root.APP_VER, dataVer: root.DATA_VER, hero: s.heroKeys && s.heroKeys[0]});
+  /* JUDGE!! (v7.26): the report goes straight to the judge's inbox (servertable.sendReport -> the function -> 013_reports.sql) and the
+     player is shown its reference. Nothing is claimed that did not happen: a failure says why in plain words and offers the file instead
+     (the old path, kept whole). `kind` is optional; the note may be empty (the board is the report). */
+  var kd = useState(null), kind = kd[0], setKind = kd[1];
+  var sg = useState("idle"), sending = sg[0], setSending = sg[1];   /* idle | sending | sent | failed */
+  var rf = useState(""), ref = rf[0], setRef = rf[1];
+  var KIND_LABEL = {rules: "Rules", ai: "The AI", screen: "Screen", other: "Other"};
+  var reportOf = function(){
+    var s = p.session, R = root.DawnReport, w = root;
+    if(!s || !R) return null;
+    var ctx = {note: text, kind: kind, page: "play", source: "crescendo", mySeat: s.seat, appVer: root.APP_VER, dataVer: root.DATA_VER, hero: s.heroKeys && s.heroKeys[0],
+      client: Object.assign({ua: (w.navigator && w.navigator.userAgent || "").slice(0, 200), dpr: w.devicePixelRatio || 1}, w.DawnUIBoot && w.DawnUIBoot.viewport ? w.DawnUIBoot.viewport() : null),
+      replay: typeof s.replay === "function" ? s.replay() : null, hash: root.DawnWire && root.DawnWire.hash ? root.DawnWire.hash(s.state()) : null,
+      events: typeof s.events === "function" ? s.events().map(function(e){ return {t: e.t, reason: e.reason}; }) : []};
+    return {R: R, rep: R.build(s.state(), ctx), state: s.state(), hero: ctx.hero};
+  };
+  var saveFile = function(){
+    var b = reportOf();
+    if(!b){ setMsg("The judge could not be reached."); return; }
     try {
-      var blob = new Blob([body], {type: "application/json"}), a = root.document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = R.filename(s.state(), {hero: s.heroKeys && s.heroKeys[0]}); a.click();
-      setMsg("Saved. Send the file to the judge.");
+      var blob = new Blob([JSON.stringify(b.rep, null, 2)], {type: "application/json"}), a = root.document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = b.R.filename(b.state, {hero: b.hero}); a.click();
+      setMsg("Saved to your downloads. Send the file to the judge.");
     } catch(e){ setMsg("Could not save the report here."); }
   };
+  var SEND_WHY = {busy: "The judge\u2019s inbox is full right now. Save the file instead, or try again later.",
+    "too-big": "This game is too long to send. Save the file instead.",
+    unavailable: "The judge could not be reached. Check your connection, or save the file instead."};
+  var send = function(){
+    if(sending === "sending") return;
+    var b = reportOf(), ST = root.DawnServerTable;
+    if(!b){ setSending("failed"); setMsg("The judge could not be reached."); return; }
+    if(!ST || !ST.sendReport){ setSending("failed"); setMsg(SEND_WHY.unavailable); return; }
+    setSending("sending"); setMsg("Sending\u2026");
+    var rep = b.R.fit ? b.R.fit(b.rep, 190 * 1024) : b.rep;
+    ST.sendReport({transport: ST.defaultTransport(root.SERVER_TABLE), report: rep}).then(function(r){
+      setRef(r.ref); setSending("sent"); setMsg("Sent \u00b7 reference " + r.ref);
+    }, function(e){ setSending("failed"); setMsg(SEND_WHY[e && e.why] || SEND_WHY.unavailable); });
+  };
+  var another = function(){ setText(""); setKind(null); setRef(""); setSending("idle"); setMsg(""); };
   var head = function(t, extra){ return html`<div class="mh"><h2>${t}</h2>${extra || null}</div>`; };
   var close = html`<button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button>`;
   return html`<div class="scr f8" data-b="menu"><div class="frame">
@@ -361,10 +391,13 @@ function Menu(p){
       </div></div>` : null}
     ${view === "report" ? html`<div class="sheet mn" data-b="report-sheet">
       <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button></div>
-      <div class="rp"><p>Tell the judge what looked wrong. We save the whole board with your note.</p>
-        <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" placeholder="What looked wrong?" value=${text} onInput=${function(e){ setText(e.target.value); }}></textarea>
-        <div class="meta"><span class="lab">${msg || "The board is attached"}</span></div></div>
-      <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-cancel" onClick=${function(){ setView("menu"); }}>Cancel</button><button class="btn" style="flex:1" data-tap data-b="report-send" onClick=${send}>Send to the judge</button></div></div>` : null}
+      <div class="rp"><p>${sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : "Tell the judge what looked wrong. The whole board and the game so far go with your note."}</p>
+        <div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules", "ai", "screen", "other"].map(function(k){ return html`<button class=${kind === k ? "on" : ""} role="radio" aria-checked=${kind === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"kind-" + k} onClick=${function(){ setKind(kind === k ? null : k); }}>${KIND_LABEL[k]}</button>`; })}</div>
+        <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending === "sent" || sending === "sending"} placeholder="What looked wrong?" value=${text} onInput=${function(e){ setText(e.target.value); }}></textarea>
+        <div class="meta"><span class=${"lab" + (sending === "sent" ? " ok" : sending === "failed" ? " bad" : "")} data-b="report-msg" role="status">${msg || "The board is attached"}</span></div></div>
+      ${sending === "sent" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-another" onClick=${another}>Another</button><button class="btn" style="flex:1" data-tap data-b="report-done" onClick=${p.onClose}>Back to the game</button></div>`
+        : sending === "failed" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
+        : html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-cancel" onClick=${function(){ setView("menu"); }}>Cancel</button><button class=${"btn" + (sending === "sending" ? " dis" : "")} style="flex:1" disabled=${sending === "sending"} data-tap data-b="report-send" onClick=${send}>${sending === "sending" ? "Sending\u2026" : "Send to the judge"}</button></div>`}</div>` : null}
     ${view === "concede" ? html`<div class="sheet mn" data-b="concede-sheet">
       <div class="mh"><h2>Concede this game?</h2></div>
       <div class="cf"><p>${p.daily ? html`Your opponent wins. <b>This counts as today\u2019s official try.</b>` : "Your opponent wins and you leave the table. At a ranked table this counts as a loss."}</p></div>

@@ -367,6 +367,11 @@ html[data-band=compact] .paper .pc{height:26px;padding:0 8px;font-size:15px}
 .rp .ta{display:block;width:100%;height:132px;border-radius:14px;background:#10181b;box-shadow:inset 0 0 0 1.5px var(--rail);padding:12px 14px;font:500 16px/22px var(--f-text);color:var(--ink-0);user-select:text;-webkit-user-select:text}
 .rp .ta i{display:inline-block;width:2px;height:20px;background:var(--brass-hi);vertical-align:-4px;margin-left:1px}
 .rp .meta{display:flex;align-items:center;gap:8px;margin-top:10px}
+/* JUDGE!! (v7.26): what kind of problem (optional), and the reference once the judge has it */
+.rp .seg.kd{grid-template-columns:repeat(4,1fr);margin-bottom:12px}
+.rp .seg.kd button{font-size:15px;letter-spacing:.04em}
+.rp .meta .lab.ok{color:var(--brass-hi)}
+.rp .meta .lab.bad{color:var(--refused)}
 .cf{padding:0 16px 6px}
 .cf p{font:var(--t-body);color:var(--ink-1)}
 

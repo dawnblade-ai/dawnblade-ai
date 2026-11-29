@@ -20,6 +20,10 @@ function bandOf(w, h){
   return hd < 600 ? "compact" : hd >= 760 ? "tall" : "regular";
 }
 
+/* the visible box as set() last measured it (JUDGE!! sends it with a report: a "screen" report is about a phone) */
+let seen = null;
+const viewport = () => seen;
+
 function start(){
   const doc = root.document, r = doc.documentElement, q = new URLSearchParams(root.location.search);
   const framed = q.has("w") || q.has("h");
@@ -29,6 +33,7 @@ function start(){
     const vv = root.visualViewport;
     const w = framed ? +(q.get("w") || 393) : (vv ? vv.width : root.innerWidth);
     const h = framed ? +(q.get("h") || 660) : (vv ? vv.height : root.innerHeight);
+    seen = {w, h, band: bandOf(w, h)};
     r.style.setProperty("--vh", h + "px");
     if(framed) r.style.setProperty("--vw", w + "px");
     r.setAttribute("data-band", bandOf(w, h));
@@ -59,5 +64,5 @@ function start(){
 
 if(typeof document !== "undefined" && root.document && !(typeof module === "object" && module.exports)) start();
 
-return {bandOf, start};
+return {bandOf, start, viewport};
 });

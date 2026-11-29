@@ -847,6 +847,25 @@ function loadSupabase(o){
   return libP;
 }
 
+/* ---- JUDGE!! (v7.26): a report into the judge's inbox -------------------------------------------------------------------
+   o: {transport, report} — `report` is engine/report.js's build() (an object, never the pretty text). -> {ref: "J123"}, the reference the
+   page shows the player. Throws {why}: unavailable (no server, the network, a function of an older release) | too-big (the report is over
+   the server's cap: the page offers the file instead) | busy (the inbox is capped for the hour or full) | bad-request. No sign-in: a report
+   is not a player's. Nothing is cached or retried here; the page decides what to offer next. */
+async function sendReport(o){
+  o = o || {};
+  const T = o.transport;
+  if(!T || typeof T.post !== "function") throw fail("unavailable", "no server");
+  if(!o.report || typeof o.report !== "object") throw fail("bad-request", "no report");
+  const r = await call(T, {op: "report", report: o.report});
+  if(r.ok){
+    if(typeof r.ref !== "string" || !/^J[0-9]{1,12}$/.test(r.ref)) throw fail("unavailable", "an answer that is not a reference");
+    return {ref: r.ref};
+  }
+  if(r.refused === "too-big" || r.refused === "busy" || r.refused === "bad-request") throw fail(r.refused);
+  throw fail("unavailable", "refused: " + r.refused);
+}
+
 /* config: {url, key, fn?: "table", fetch?, lib?, document?}
    post:      POST <url>/functions/v1/<fn>, header `apikey` (the publishable key). A function that is not deployed answers
               HTTP 404, content-type application/json, body {"code":"NOT_FOUND","message":"Requested function was not found"},
@@ -910,5 +929,5 @@ function defaultTransport(config, root_){
 }
 
 return {TABLE_CODE_CHARS: CODE_CHARS, CODE_LEN, STATUS, SUPABASE_JS, normalize, isValid, topicFor, open, startTable, sitAt, reclaim, savedSeats, seek, looking, doorChoice, doorOpen,
-        supabaseTransport, loadSupabase, defaultTransport, whoAmI, setName, ladder, recoveryMint, recoveryRedeem, closeTable, supabaseIdentity, defaultIdentity};
+        supabaseTransport, loadSupabase, defaultTransport, whoAmI, setName, ladder, recoveryMint, recoveryRedeem, closeTable, supabaseIdentity, defaultIdentity, sendReport};
 });

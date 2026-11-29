@@ -12,8 +12,8 @@
 <script src="stage.js"></script>
 </head>
 <body>
-<!-- ?v=menu (default, a practice table) · ?v=report (JUDGE!!) · ?v=concede. The menu is the ONLY chrome on the table besides the pad. -->
-<div class="stage f8" data-variants="menu|report|concede" data-default="menu">
+<!-- ?v=menu (default, a practice table) · ?v=report (JUDGE!!) · ?v=sent (the judge has it) · ?v=concede. The menu is the ONLY chrome on the table besides the pad. -->
+<div class="stage f8" data-variants="menu|report|sent|concede" data-default="menu">
   <div class="bg"><div data-tbl='{"yl":11,"ol":11,"ym":18,"om":20,"turn":5,"btn":"PASS"}'></div></div>
   <div class="frame">
     <div class="scrim"></div>
@@ -37,11 +37,24 @@
     <div class="sheet mn" data-vs="report">
       <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span><button class="ib dk" aria-label="Back" data-href="flow-8-menu.html"><svg class="ico"><use href="#i-back"/></svg></button></div>
       <div class="rp">
-        <p>Tell the judge what looked wrong. We save the whole board with your note.</p>
+        <p>Tell the judge what looked wrong. The whole board and the game so far go with your note.</p>
+        <div class="seg kd"><button class="on">Rules</button><button>The AI</button><button>Screen</button><button>Other</button></div>
         <div class="ta">Ice Bolt dealt 4, not 5.<i></i></div>
         <div class="meta"><span class="lab">The board is attached</span></div>
       </div>
       <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-href="flow-8-menu.html">Cancel</button><button class="btn" style="flex:1" data-href="flow-8-menu.html">Send to the judge</button></div>
+    </div>
+
+    <!-- ===== sent: the judge's inbox has it (v7.26) ===== -->
+    <div class="sheet mn" data-vs="sent">
+      <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span><button class="ib dk" aria-label="Back" data-href="flow-8-menu.html"><svg class="ico"><use href="#i-back"/></svg></button></div>
+      <div class="rp">
+        <p>The judge has your report. If you write to us about it, give this reference.</p>
+        <div class="seg kd"><button class="on">Rules</button><button>The AI</button><button>Screen</button><button>Other</button></div>
+        <div class="ta">Ice Bolt dealt 4, not 5.</div>
+        <div class="meta"><span class="lab ok">Sent · reference J128</span></div>
+      </div>
+      <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-href="flow-8-menu.html?v=report">Another</button><button class="btn" style="flex:1" data-href="flow-8-menu.html">Back to the game</button></div>
     </div>
 
     <!-- ===== concede ===== -->

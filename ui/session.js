@@ -402,6 +402,8 @@ function openLocal(opts, env){
   const dealt = deal(pick, env);
   writeLast({hero: pick.hero, foe: pick.foe});
   const subs = new Set(), steps = new Set(), evs = new Set(), events = [];
+  /* THE REPLAY (v7.26): every accepted action, either seat's, in order — with the deal's recipe it IS the game (JUDGE!! sends it) */
+  const actions = [];
   const think = (st, i) => env.DawnSparring.act(st, i, {search: pick.search});
   let local = null;
   const seat = 0;
@@ -415,7 +417,7 @@ function openLocal(opts, env){
     policy: brain ? (st, i) => brain.policy(st, i, think) : think,
     ...(brain ? {later: (fn, ms) => brain.later(fn, ms), cancel: h => brain.cancel(h)} : {}),
     ...(pick.pace < 0 ? {pace: aiPace} : pick.pace > 0 ? {pace: pick.pace} : {}),
-    onStep: e => { if(brain) brain.request(e.next, 1 - seat); steps.forEach(fn => fn(e)); },
+    onStep: e => { actions.push({s: e.seat, a: e.action}); if(brain) brain.request(e.next, 1 - seat); steps.forEach(fn => fn(e)); },
     onEvent: e => { events.push(e); evs.forEach(fn => fn(e)); },
     onState: st => subs.forEach(fn => fn(st))
   });
@@ -433,6 +435,8 @@ function openLocal(opts, env){
     suggest: () => env.DawnSparring.act(local.state(), seat, {search: true}),
     /* refusals, policy refusals and stalls the local session reported (a drill reads these) */
     events: () => events.slice(),
+    /* the deal's recipe and every action since: tools/reports.js replays a JUDGE!! report from this (a copy; the session keeps its own) */
+    replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, actions: actions.map(x => ({s: x.s, a: x.a}))}),
     onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     heroArt: i => dealt.art[i],
     heroCard: i => dealt.card[i] || null,
