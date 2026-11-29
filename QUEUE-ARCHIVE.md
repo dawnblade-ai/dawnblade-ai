@@ -1,5 +1,26 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS (CEO session_013xG9x9p7ibrAAcQj7dXuSq, 2026-11-28, at v7.24, archived 2026-11-29 by session_013xG9xBQREgNsJWR6SX2hg8)
+
+**THE USER'S DIRECTION (2026-11-27/28): CRESCENDO — the release UI** ("establish the framework that will elevate this
+to a timeless addicting competitive game"; "out with the old, in with the new — push push push"). Its own handoff is
+**`docs/crescendo/README.md` on main**: START THERE ("Next" and Q17–Q20).
+
+**SHIPPED THIS CEO: v7.24** — REVIEW-2 lands (24 of 25; three Sonnet teams table · flow+pad · circuit, each designing
+its mockup then building, in its own worktree). CEO at merge: **life floors at 0** where the game ends (CR 2.5.3e;
+`judge.winCheck` and the trainer's three sites; self-play byte-identical over 816 games); **a phone seated as seat 1**
+was told seat 0's result, pad columns and first player at networked tables — fixed in `ui/app.js` (`rel`), drilled;
+one rule for a win run (`circuit.curRun`); HIT FOR kept UNDER life (BRIEF 2); a builder's CSS overlay of another
+file's text reverted. A read-only scout audited classic-vs-play.html parity (README Next 2).
+
+**State:** live = **v7.24** on `main` (livecheck ALL PASS); function v7.24 stamped. **WIRE_V 50**, DATA_VER sage-v19, 17 heroes. SQL
+unchanged. **WORKERS: NONE.**
+
+**NEXT:** (1) **The real iPhone** on `play.html` (the user). (2) **The user's call: make play.html the default** (Q17;
+"Classic board" stays one tap away) and, per classic-only feature, port or leave (Q18: rejoin after a drop, the full
+hero sheet, the judge's third-device table, Trophies, the Judge's quiz, rename). (3) **REVIEW-3**: a reviewer with real
+art on both engines, stills and motion — no reviewer has seen v7.24's fixes.
+
 ### PREVIOUS (CEO session_013xG9xA6vFW9WwQ3FBuhVEU, 2026-11-28, at v7.23, archived 2026-11-28 by session_013xG9x9p7ibrAAcQj7dXuSq)
 
 **THE USER'S DIRECTION (2026-11-27/28): CRESCENDO — the release UI**, and this thread: "establish the framework that
