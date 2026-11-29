@@ -785,15 +785,36 @@ const quiet = async P => { await P.evaluate(() => { try { DawnUIApp.director().t
 const left = (P, sel) => P.evaluate(s => document.querySelector(s).getBoundingClientRect().left, sel);
 const boxOf = (P, sel) => P.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, b: r.bottom }; }, sel);
 /* a drag with the mouse: down at (x, y), moves by (dx, dy) in `steps` events `dt` ms apart, a stop of `rest` ms, then up (or not: `up: false`) */
+const calm = async P => {
+  if(!await P.evaluate(() => !!document.querySelector(".an-scrim.live"))) return;
+  await P.evaluate(() => { try { DawnUIApp.director().tapThrough(); } catch(e){} });
+  await P.waitForFunction(() => !document.querySelector(".an-scrim.live"), null, { timeout: 6000 }).catch(() => {});
+};
+/* a FLICK at the page's own clock: Playwright's mouse moves round-trip 10–140 ms each in headless WebKit at the tall band (v7.25's gate
+   logged them), so a "fast" 3-step mouse drag can take 200+ ms there and honestly is not a flick. The flick checks dispatch real pointer
+   events in the page, `dt` ms apart, through the pager's own handlers; the slow drags above stay on the real mouse. */
+async function flick(P, x, y, dx, o){
+  o = o || {};
+  if(!o.scrim) await calm(P);
+  await P.evaluate(([x, y, dx, steps, dt]) => new Promise(res => {
+    const el = document.elementFromPoint(x, y);
+    const ev = (t, cx, b) => new PointerEvent(t, { bubbles: true, cancelable: true, composed: true, pointerId: 77, pointerType: "touch", isPrimary: true,
+      button: t === "pointermove" ? -1 : 0, buttons: b, clientX: cx, clientY: y });
+    el.dispatchEvent(ev("pointerdown", x, 1));
+    let k = 0;
+    const tick = () => {
+      k++; el.dispatchEvent(ev("pointermove", x + dx * k / steps, 1));
+      if(k < steps) setTimeout(tick, dt); else setTimeout(() => { el.dispatchEvent(ev("pointerup", x + dx, 0)); res(); }, 2);
+    };
+    setTimeout(tick, dt);
+  }), [x, y, dx, o.steps || 3, o.dt || 8]);
+}
 async function drag(P, x, y, dx, dy, o){
   o = o || {};
   const steps = o.steps || 8, dt = o.dt == null ? 16 : o.dt;
   /* a press on the announcer's scrim is a tap that skips the announcement (SCREENS-TABLE T5), never a pan: an AI beat still being told
      would eat the gesture (v7.25's gate: the flick failed at whichever size an announcement was live). Land those beats first. */
-  if(!o.scrim && await P.evaluate(() => !!document.querySelector(".an-scrim.live"))){
-    await P.evaluate(() => { try { DawnUIApp.director().tapThrough(); } catch(e){} });
-    await P.waitForFunction(() => !document.querySelector(".an-scrim.live"), null, { timeout: 6000 }).catch(() => {});
-  }
+  if(!o.scrim) await calm(P);
   await P.mouse.move(x, y); await P.mouse.down();
   for(let k = 1; k <= steps; k++){ await P.mouse.move(x + dx * k / steps, y + dy * k / steps); if(dt) await P.waitForTimeout(dt); }
   if(o.rest) await P.waitForTimeout(o.rest);
@@ -893,8 +914,9 @@ async function runMat(pw, browser, engine, vp, opts){
       await drag(P, wp.x, wp.y, 0.22 * W, 0, { steps: 8, dt: 16, rest: 150 }); await land("table", "a slow 22 % drag snaps back");
       await drag(P, wp.x, wp.y, 0.34 * W, 0, { steps: 8, dt: 16, rest: 150 }); await land("you", "a slow 34 % drag commits");
       await drag(P, wp.x, wp.y, -0.34 * W, 0, { steps: 8, dt: 16, rest: 150 }); await land("table", "a slow 34 % drag back commits");
-      await drag(P, wp.x, wp.y, 0.14 * W, 0, { steps: 3, dt: 8 }); await land("you", "a 14 % flick commits (velocity)");
-      await drag(P, wp.x, wp.y, -0.14 * W, 0, { steps: 3, dt: 8 }); await land("table", "a flick back");
+      await flick(P, wp.x, wp.y, 0.14 * W); await land("you", "a 14 % flick commits (velocity)");
+      await flick(P, wp.x, wp.y, -0.14 * W); await land("table", "a flick back");
+      await flick(P, wp.x, wp.y, 0.14 * W, { steps: 8, dt: 30 }); await land("table", "a slow 14 % drag at the page's clock snaps back (the flick, not the clock, commits)");
       await drag(P, wp.x, wp.y, 30, 0.9 * H > 300 ? 200 : 150, { steps: 8 }); await land("table", "a vertical drag is not a page pan");
     }
 
