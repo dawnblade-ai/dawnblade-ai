@@ -372,6 +372,15 @@ function Menu(p){
     }, function(e){ setSending("failed"); setMsg(SEND_WHY[e && e.why] || SEND_WHY.unavailable); });
   };
   var another = function(){ setText(""); setKind(null); setRef(""); setSending("idle"); setMsg(""); };
+  /* THE JUDGE NOTICED (v7.26): what the engine itself flagged this game — the AI's refused plays, a stall, a broken-state invariant
+     now — is counted on the JUDGE!! row, so a tester knows a report would carry it (the report always does: events and invariantsNow) */
+  var noticed = (function(){
+    var s = p.session, n = 0;
+    if(!s || !table) return 0;
+    try { if(typeof s.events === "function") n += s.events().filter(function(e){ return e && (e.t === "policy-refused" || e.t === "stalled"); }).length; } catch(_){}
+    try { if(root.DawnInvariants && root.DawnInvariants.errors) n += root.DawnInvariants.errors(s.state()).length; } catch(_){}
+    return n;
+  })();
   var head = function(t, extra){ return html`<div class="mh"><h2>${t}</h2>${extra || null}</div>`; };
   var close = html`<button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button>`;
   return html`<div class="scr f8" data-b="menu"><div class="frame">
@@ -386,7 +395,7 @@ function Menu(p){
           ${ranked ? null : html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){ setView("log"); }}><${Ico} n="log"/><span class="t">Game log<small>Practice tables only</small></span><${Ico} n="next" /></button>`}
           ${p.daily || ranked ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coach}/></button>`}
           <a class="mrow" data-tap data-b="row-classic" href="index.html" style="text-decoration:none;color:inherit"><${Ico} n="board"/><span class="t">Classic board<small>The older layout, from the next game</small></span><${Ico} n="next"/></a>
-          <button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem</span><${Ico} n="next"/></button>
+          <button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : null}</span><${Ico} n="next"/></button>
           <button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>` : null}
       </div></div>` : null}
     ${view === "report" ? html`<div class="sheet mn" data-b="report-sheet">

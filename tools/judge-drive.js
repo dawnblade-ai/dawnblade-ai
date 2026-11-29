@@ -57,6 +57,7 @@ async function playDrive(browser, w, h){
     await page.waitForSelector('[data-b="hub-left"]', { timeout: 30000 });
     await page.waitForTimeout(400);
     await tap(page, "hub-left"); await page.waitForSelector('[data-b="row-report"]');
+    row(!(await page.$('[data-b="judge-noticed"]')), tag + ": a clean game's JUDGE!! row claims nothing was noticed");
     await tap(page, "row-report"); await page.waitForSelector('[data-b="report-sheet"]');
     await tap(page, "kind-screen");
     await page.fill('[data-b="note"]', "The pitch zone overlaps the hand at this size.");
