@@ -17,7 +17,7 @@ step, keep the CEO's context lean, use teams of Sonnet workers (one for design, 
 | `MOTION.md` | every event's choreography in ms, the `--m-*` tokens (merged into tokens.css), hit-stop, pace and fairness, WebAudio sound recipes | motion director |
 | `SCREENS-TABLE.md` + `mockups/table-*.html` | every table state, element boxes, taps, manners | table designer |
 | `SCREENS-FLOW.md` + `mockups/flow-*.html` + `mockups/index.html` | title → how to play → hero → sit down → prompt sheets → pad → result → menu; the gallery | flow designer |
-| `MAT.md` (CEO, 2026-11-29) → `SCREENS-MAT.md` + `mockups/mat-*.html` (to write) | the user's swipe system: each board on its own page in the classic FaB layout (equipment plus-shape left, weapon · hero · weapon, arsenal below, graveyard · pitch · deck · banished right), hero card and piles inspectable | CEO → designer |
+| `MAT.md` (CEO, 2026-11-29, rev 2) → `SCREENS-MAT.md` + `mockups/mat-*.html` (team A) | the user's swipe system as the WC stream shows a table: YOUR board is the left page, THEIRS the right, the table (unchanged) in the middle; each board in the classic FaB layout turned toward its owner, cards lying sideways; hero card and piles inspectable | CEO → team A |
 | `mockups/style-tile.html`, `mockups/motion-lab.html` | the language and the motion, live | design team |
 | `mockups/stage.js` | the phone contract in miniature: one `--vh` from visualViewport, `data-band`, a phone frame on desktop (`?w=375&h=548`) | CEO |
 | `mockups/shots/*.jpg` | 393×660 shots of every mockup (2x) | design team |
@@ -65,12 +65,12 @@ The design review with real art (20 items, most fixed) was a scratch file; its o
 
 ## Next (in order)
 
-0. **THE MAT PAGES: the user's critique of the v7.24 table (2026-11-29). THIS THREAD'S WORK. Read `MAT.md`.** The
-   armour, deck, pitch and discard must sit in the classic FaB layout. The user's new system: swipe left to see your
-   board laid out the classic way, swipe right to see the opponent's, with every card inspectable, the hero card
-   included. Pages THEIR BOARD | TABLE | YOUR BOARD; only the plain turns (the bout, hand and hub stay). Steps: one
-   designer (SCREENS-MAT.md + mockups M1–M6), then two builders (A the mat `ui/mat.js` + pile browser; B the pager in
-   table/app/director + drives), then release v7.25, then the lane echoes the mat's order (Q24), then REVIEW-3.
+0. **THE MAT PAGES (rev 2): THIS THREAD'S WORK. Read `MAT.md`.** The user's second message (2026-11-29, with a frame
+   of the WC Paris coverage): "swipe left to see the left side of the table, swipe right to see the right. The chain and
+   the hand and the tokens and everything else are visible in the middle of the board unchanged. Base the spacing and
+   orientation of the cards like the live stream view." Pages YOUR BOARD | TABLE | THEIR BOARD; the bout stays, all
+   below it pans; each board is the stream's half: 3 columns × 7 rows, cards sideways facing their owner, theirs your
+   layout turned 180°. Team A the mat (mockups first), team B the pager, in parallel; then v7.25; then REVIEW-3.
 1. **The real iPhone** on `…/play.html` (the user): the v7.24 table (tall band's two-row boards at Add-to-Home-Screen
    size), frame time, safe areas, fonts, sound, the Worker, file://. Everything so far is Chromium + WebKit headless.
 2. **Make play.html the default — the user's call** (they lean yes). The parity scout (v7.24) found what only the
@@ -118,10 +118,11 @@ Q18 For each classic-only feature (the judge's third-device table, rejoin after 
 full hero sheet, a general rename): port it to play.html or leave it on the classic board. Default: rejoin and the hero sheet first.
 Q19 A form strip on the ladder (C4) needs the server to send each listed player's last results. Default: not yet.
 Q20 The win-run chip counts what the Circuit's best run counts (no Dummy games, no practice daily tries). Applied.
-Q21–Q25 (session 5, the mat pages; full text in `MAT.md`): a LEFTward swipe brings in YOUR board (read literally; one
-constant flips it) · their board is upright in your order, not turned 180° · only the plain pages, mat pages are for
-reading, and the table comes back when the game asks you something · the lane echoes the mat's left-to-right order ·
-the bout portraits are the tap way to each board. All default yes; the user said they won't reply in this thread.
+Q21–Q28 (sessions 5–6, the mat pages; full text in `MAT.md` rev 2): your board is the LEFT page, theirs the RIGHT
+(answered by the user's second message; one constant flips it) · cards turn like the stream, theirs your layout
+turned 180° · the bout stays, everything below pans, mats are for reading, the table comes back when the game asks ·
+the table page stays unchanged (the lane echo is dropped) · the bout portraits are the tap way · the piles follow the
+stream's mat (pitch beside the deck) · a spent card turns upright · permanents and tokens stay on the table page.
 
 
 

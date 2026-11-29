@@ -1,136 +1,165 @@
-# THE MAT PAGES — swipe to each board, laid out the classic way (CEO brief, 2026-11-29)
+# THE MAT PAGES — the table as the stream shows it: your board left, theirs right (CEO brief, 2026-11-29, rev 2)
 
-*(The CEO's plan for the thread that opened 2026-11-29. The designer writes `SCREENS-MAT.md` + `mockups/mat-*.html`
-from this; the builders build from those. Binding beside `BRIEF.md`, `DESIGN-SYSTEM.md`, `MOTION.md`, `PHONE.md`.)*
+*(The CEO's plan. Rev 2 replaces rev 1's upright 6×4 grid and THEIR | TABLE | YOUR page order with the user's second
+message. Team A writes `SCREENS-MAT.md` + `mockups/mat-*.html` from this and builds the mat; team B builds the pager.
+Binding beside `BRIEF.md`, `DESIGN-SYSTEM.md`, `MOTION.md`, `PHONE.md`.)*
 
-## The user's words (2026-11-29, after reviewing the v7.24 table)
+## The user's words
 
+First (2026-11-29, after reviewing the v7.24 table):
 > "The armor needs to be arranged in the classic layout, as do deck, pitch and discard. For this reason [I] think we
 > should make a new system. If you swipe left you will see your board laid out in the classic order - and if you
 > swipe right you will see your opponent. This allows you to inspect each card on their board easier including the
 > hero card."
 
-**What's wrong now.** The table's lane (SCREENS-TABLE DEV-1) is one row of 8 columns: weapon, head, chest, arms, legs,
-graveyard, deck, arsenal. No real mat looks like that. Cards are 44×61 (56×78 at the tall band). There's no hero
-card at all (only the 36 px bout portrait). Banished and soul aren't drawn, and the graveyard opens only its top card.
+Second (2026-11-29, the CEO thread that builds it, with a frame of the World Championship Paris Top 8 coverage — CC
+semifinal, Fang vs Dorinthea, the overhead camera with the scoreboard banner on top):
+> "We are spear heading a new layout - swipe left to see the left side of the table, swipe right to see the right.
+> The chain and the hand and the tokens and everything else are visible in the middle of the board unchanged. Base
+> the spacing and orientation of the cards like the live stream view."
 
-## The classic layout (the standard FaB mat)
+**Read together:** "swipe left" shows YOUR board (first message) and shows the LEFT side (second), so **your board is
+the left side of the table and theirs is the right**, which is also where the bout already puts you (left) and them
+(right). The middle page is today's table, **unchanged**: chain, hand, tokens and permanents, AP and coins, the hub.
 
-CR v2.4.0's layout text, which the user's "classic layout" means (the classic board's `.armorgrid` in `index.html`
-already draws its equipment this way): *"The chest, arms, and legs zones are on the left; with the head zone directly
-above, arms zone directly right, and legs zone directly below, the chest zone. The weapon, and arsenal zones are in
-the center; with the two weapon zones both directly left and right, and the arsenal zone directly below, the hero
-zone. Graveyard, pitch, deck, and banished zones are on the right."* (Today's CR gives the layout to the tournament
-rules; TRP's "Game Layout" section has the diagram. fabtcg.com refuses automated fetches, so the designer checks the
-right column's top-to-bottom order against a picture of the official mat if one can be found; otherwise it follows
-the CR's listing: graveyard, pitch, deck, banished.)
+## What the stream shows (the reference frame)
 
-One board, upright, 6 columns × 4 rows (A–F, top = toward the table's centre):
+The overhead camera puts the two players at the LEFT and RIGHT edges of a landscape frame. Each player's half of the
+mat is a tall column (≈475×810 px of a 1536-wide frame, aspect 0.59 — almost exactly an iPhone's visible Safari area,
+393×660 = 0.60). Every card lies **sideways, facing its owner**: the left player's cards have their bottom edge toward
+the frame's left edge, the right player's toward the right edge, so the two halves are the same layout turned 180°
+(point-symmetric), as on a real table. Zones are gold hairline outlines on the mat; empty zones show only the
+outline. Cards sit in three columns per half with roomy gaps (≈10% of a card's length across, tighter down the
+column). The scoreboard banner (names, heroes, life) runs across the top over both halves.
+
+## The layout (one board, YOUR page, cards turned 90° clockwise — bottom edge toward the screen's left edge)
+
+Three columns × seven rows. The OUTER column is the screen's left edge (where you "sit"), the INNER column faces the
+table page. This is the classic FaB board (CR v2.4.0's layout text: equipment plus-shape on the left, weapon · hero ·
+weapon with the arsenal below the hero, the piles on the right) turned toward its owner exactly as the stream's mat
+draws it:
 
 ```
-        A        B        C         D          E         F
- r1   HEAD     arena    arena     arena      arena     GRAVEYARD
- r2   CHEST    ARMS     WEAPON    HERO       WEAPON    PITCH
- r3   LEGS     .        .         ARSENAL    .         DECK
- r4   arena    arena    arena     arena      arena     BANISHED
+            OUTER        MIDDLE       INNER   →  (the table page)
+   r1       LEGS         CHEST        HEAD
+   r2       ·            ARMS         ·
+   r3       ·            WEAPON       ·
+   r4       ARSENAL      HERO         ·
+   r5       ·            WEAPON 2     ·
+   r6       ·            PITCH        ·
+   r7       BANISHED     DECK         GRAVEYARD
 ```
 
-- **arena** cells hold permanents (auras, items, allies, tokens). Each kind is one card with ×N, the same rule as the
-  lane today. Cells fill r1 first, then r4. If there's more than fits, the last cell shows `+N` and opens the
-  permanents in the pile browser.
-- **Weapons:** the first weapon (1H or 2H) goes in C2. A second 1H, an off-hand or a quiver goes in E2. A used weapon
-  lies sideways (DEV-2).
-- **Hero (D2):** the real hero card with a seat ring (jade = you, orchid = them). It lies sideways when its once-a-turn
-  ability is used (`heroTapped`) and carries counter badges. Intellect, AP, resources, hand count and deck count sit
-  on one line under the board. **Soul** tucks under the hero with a count (public, RULING 2026-11-07).
-- **Piles:** the graveyard shows its top card plus a count. Pitch shows this turn's cards, fanned. The deck is a
-  back plus a count and never opens. Banished shows its top card plus a count, and intimidated cards (CR 8.5.10)
-  count there as backs. A tap on graveyard, pitch, banished or soul opens **the pile browser**: a sheet with a grid
-  that scrolls inside the sheet, newest first. Tapping a card there opens Inspect (T10).
-- **Arsenal (D3):** theirs is always a back. Yours shows its face with a "face down" mark, because you know it.
-- **Their board is drawn upright in the same order as yours** (same fact, same place: BRIEF 2 and DEV-1's "not
-  mirrored"), not turned 180° the way it looks from across a real table (Q22).
-- Every number comes from `DawnView.view(state, seat)` and nothing else. A hidden card is a back and never opens. Ranked
-  manners hold (TRP 5.1: everything here is public, or else a back).
+**THEIR page is your page turned 180°** (the stream's right half): graveyard · deck · banished across the top (graveyard
+inner, at the screen's left), pitch under the deck, then weapon 2, hero (arsenal at the outer right), weapon, arms, and
+head · chest · legs across the bottom. Their cards turn 90° counter-clockwise (bottom edge toward the right edge).
+**Only cards turn; no text ever turns** — labels, counts, badges and headers read upright on both pages.
 
-**Sizes, starting at 393×660 (the designer fixes them in SCREENS-MAT.md):** gutter 10, gap 5, card 58×81, so
-4 rows = 339 px. A 24 px page header (the hero's name and the page dots) plus the counts line fit inside the
-plain's 402 px. Compact (375×548, plain ≈ 318 px at --u .88) has to shrink the cards or fold the header into the
-counts line. The tall band can enlarge the hero. Nothing scrolls.
+- **Weapons:** the first weapon (1H or 2H) is WEAPON (r3 on yours, the row above the hero; for them the row below,
+  by the 180° turn). A second 1H, an off-hand or a quiver is WEAPON 2.
+- **Hero:** the real hero card (resolved from the pinned pool the way the bout's art is: `DawnCards.resolveEntry`), a
+  seat ring (jade you, orchid them), counter badges, and the **soul** tucked under it as a count (public, RULING
+  2026-11-07; tap it to browse). Life is NOT repeated: the bout above shows it.
+- **Piles:** graveyard = its top card + a count. Pitch = this turn's pitched cards, fanned a few px toward the inner
+  side. Deck = a back + a count, never opens. Banished = its top card + a count; intimidated cards (CR 8.5.10) count
+  there as backs. A tap on graveyard, pitch, banished or soul opens **the pile browser**: a sheet with a grid of
+  UPRIGHT cards, newest first, that scrolls inside the sheet; a tap on a card there opens Inspect (T10).
+- **Arsenal:** theirs is always a back. Yours shows its face with a "face down" mark, because you know it.
+- **Spent** (a used weapon, `heroTapped`): the card turns out of line to read upright (0°), scaled to fit its zone
+  (×0.716) — the same cue for both seats (Q27).
+- **Empty zones** are brass hairline outlines with a small upright label (HEAD, PITCH…), like the stream's printed mat.
+- **Permanents, tokens, AP, coins and their hand stay on the table page** ("the tokens … in the middle"), not on the
+  mats (Q28).
+- **Header (one line, top of the page):** the board's name in its seat colour (YOUR BOARD / VISERAI), hand and
+  intellect counts, and three page dots (tap a dot to go there).
+- Every number comes from `DawnView.view(state, viewer)` and nothing else. A hidden card is a back and never opens.
+  Ranked manners hold (TRP 5.1: everything here is public, or else a back).
+
+**Sizes (starting values; team A fixes them in SCREENS-MAT.md).** The page is everything below the bout: 393×604 at
+393×660. Height decides: 7 rows of sideways cards + gaps (6 within a group, 12 between equipment / weapons-hero /
+piles) + a 26 px header ⇒ card 73×102 lying down (102 across, 73 tall); the leftover width goes to the column gaps
+(≈33), as the stream spaces them. Compact 375×548 (page ≈496) ⇒ ≈59×83. At the tall band the width decides (≈122
+across at 430) and the grid centres vertically. Taps ≥ 44, text ≥ 11 px, nothing scrolls, nothing overlaps.
 
 ## The system (the pager)
 
-- **Three pages: THEIR BOARD | THE TABLE | YOUR BOARD.** The table is home. Read literally, the user's words mean a
-  swipe whose finger moves LEFT brings in your board, and one that moves RIGHT brings in theirs (Q21). The order is
-  ONE constant, so flipping it is a one-line change.
-- **Only the plain pages** (their half, the stage and your half). **The bout, the hand tray and the hub stay put**:
-  life stays the biggest number on every page, your hand stays in view while you read their board, and the hub's
-  primary works from any page. The hand row is the phone's own horizontal scroller (BRIEF), so a swipe that starts
-  on it never turns the page. The bout and the hub never turn it either.
-- **Feel:** the first 10 px pick the axis (|dx| > 1.2·|dy| means a page pan). After that the page follows the finger
-  1:1 (transform only). On release it commits past 30 % of the width or at more than 0.4 px/ms, and snaps back
-  otherwise. Past either end it rubber-bands (×0.35). The settle takes `--m-std`. Under reduced motion it is a
-  120 ms crossfade. The existing press code's 8 px move rule already cancels a tap or hold the moment a pan starts.
-- **Tap ways:** each bout portrait (the hit box grows to 44×56) goes to that hero's board, and the rest of the bout
-  still opens the pad (Q25). On desktop, ← and → work, and so do a mouse drag and a trackpad's horizontal wheel. Page
-  dots sit in the mat page's header. The table page gets no new chrome (Final Destination).
-- **Mat pages are for reading.** A tap on a face-up card inspects it, and a tap on a pile browses it. A tap on a hand
-  card while on a mat page slides back to the table and selects that card (one gesture, nothing lost). Hold still
-  inspects.
+- **Three pages: YOUR BOARD | THE TABLE | THEIR BOARD**, in ONE constant (`PAGES`; flipping it is one line, Q21). The
+  table is home. **The bout stays put** (the stream's scoreboard: life is the biggest number on every page and its
+  portraits are the tap ways); **everything below it pans** — the table page is today's world + hand tray + hub,
+  untouched. The content follows the finger: drag right to pull in the left side (your board), left for theirs.
+- **Gesture:** anywhere below the bout, except the hand row (the phone's own horizontal scroller: a swipe that starts
+  on it never turns the page) and open sheets. The first 10 px pick the axis (|dx| > 1.2·|dy| is a page pan), then
+  the track follows 1:1 (transform only). Release commits past 30 % of the width or at more than 0.4 px/ms, else it
+  snaps back; past either end it rubber-bands (×0.35); the settle is `--m-std`; under reduced motion a 120 ms
+  crossfade. The press code's 8 px move rule already cancels a tap or hold once a pan starts.
+- **Tap ways:** your bout portrait → your board, theirs → their board (the hit box grows to 44×56; the same portrait
+  again → home); the rest of the bout still opens the pad (Q25). Desktop: ← and →, a mouse drag, a trackpad's
+  horizontal wheel. The page dots in the mat header. The table page gets no new chrome (Final Destination).
+- **Mat pages are for reading:** a tap on a face-up card inspects it, a tap on a pile browses it, hold also inspects.
 - **The table comes back by itself when the game asks you something.** When a decision OPENS for this seat (defend,
-  pay, the arsenal choice, a prompt) and you are on a mat page with no inspect or pile sheet open, the plain slides
-  home. This fires when the decision opens, not every frame, so your own long main phase never drags you back.
-  Announcements (slab plus glimpse) and prompt sheets are layers above the pages, so they show on any page.
-- **Back gestures never drop a live game.** Going onto a mat page pushes a history entry, and `popstate` returns to the
-  table. A sentinel entry keeps an iOS Safari edge-swipe (which is also a rightward swipe) or Android back from
-  leaving play.html in the middle of a game.
-- **Motion:** the director's flights play only while the table page shows. On a mat page, a card arriving in a zone
-  gives a land pulse (scale 1.06→1, 180 ms). The hit-stop shake moves `.world`, so every page shakes alike.
-- **Two traps to avoid by design:** (1) the director resolves `[data-uid=…]` with `querySelector` (`ui/director.js`
-  `makeResolver`), and `tools/ui-drive.js` asserts on `[data-b]` names. Mat pages must NOT repeat either: use
-  `data-muid` and `mat-you-*` / `mat-opp-*` names, or scope the resolver to the visible page. Otherwise a flight
-  lands on an offscreen copy. (2) Don't mount a page on pan start (decoding ~25 images in the gesture's first frame
-  janks). Keep both mats mounted, render them from the pure model, and decode images async.
+  pay, the arsenal step, a prompt or options sheet) and you are on a mat page with no inspect or pile sheet open, the
+  track slides home. It fires on the opening edge, not every frame. Announcements (slab + glimpse), prompt sheets,
+  inspect and the menu are layers above the pages and show on any page.
+- **Back gestures never drop a live game.** Going onto a mat page pushes a history entry; `popstate` returns to the
+  table; a sentinel entry keeps an iOS edge-swipe or Android back from leaving play.html mid-game.
+- **Motion:** flights resolve to the table page only; while a mat page shows, no flight targets an offscreen box (its
+  end pose applies at once) and the slab + glimpse still play at their usual times (BRIEF 4). The hit-stop shake
+  moves the whole page track, so every page shakes alike.
+- **Two traps, avoided by design:** (1) the director resolves `[data-uid=…]` with `querySelector`
+  (`ui/director.js` `makeResolver`), `ui/layout.js` and the drives find `[data-b=…]` names. **Mat pages never emit
+  `data-uid`** (they use `data-muid`) and their names are `mat-you-*` / `mat-opp-*`, so nothing lands on a mat copy.
+  (2) Don't mount a page on pan start (decoding ~25 images in a gesture's first frame janks): both mats stay mounted,
+  rendered from the memoized view, images `decoding="async"`.
 
-## The lane echoes the mat (step 4, default yes: Q24)
+## The contract (the CEO's interface; both teams build to it)
 
-After the mat pages ship, the table's lane reads in the mat's left-to-right order: **head · chest · arms · legs ·
-weapon · arsenal · graveyard · deck (pitch fans out of it)**. Then no card sits in a different relative place between
-the two views. Same 8 columns, same sizes, the DOM order moves, and the table mockups are regenerated. At the tall
-band (DEV-6), row A = equipment + weapon and row B = arsenal · graveyard · deck + pitch.
+```
+DawnUIMat.GRID            the ONE layout constant: cell -> {col: 0|1|2 (outer..inner), row: 0..6} for YOUR page;
+                          their page is its 180° turn (col 2-c, row 6-r), computed, never a second table.
+DawnUIMat.model(v, owner, ctx) -> m      pure (node-testable)
+   v      DawnView.view(state, viewer)      owner  the board's seat
+   ctx    {viewer, game: {slotOf, gearDef}, hero: <hero card object or null>, name: <display name>}
+   m      {who: "you"|"opp", title, counts: {hand, int},
+           hero: {card, tapped, counters: [[label, n]], soulN} | null,
+           cells: {legs, chest, head, arms, weapon, weapon2, arsenal, pitch, deck, gy, banish}
+                  each null (empty outline) or {card | null, back: bool, n, spent, face, fan: [cards]},
+           piles: {gy, banish, pitch, soul}   arrays, newest first; intimidated cards are backs in banish}
+DawnUIMat.Mat({m, on, page})              Preact; on.inspect(card, where), on.pile(title, cards), on.go(page)
+   root  <section class="mat-page you|opp" data-b="mat-you|mat-opp">
+   cells data-b="mat-<who>-<cell>"  (legs chest head arms weapon weapon2 hero arsenal pitch deck gy banish soul)
+   cards data-muid, NEVER data-uid
+Pages     data-b="page-you" | "page-table" | "page-opp" on the three track slots (team B)
+```
 
-## The steps (Sonnet teams per the user's standing direction; disjoint files; each team gets a ≤250-word report)
+## Teams (Sonnet, own worktrees, disjoint files; each ends with a ≤250-word report incl. "workaround" and "exempted" lines)
 
-1. **Design (one worker).** Owns `SCREENS-MAT.md`, `mockups/mat-*.html`, `mockups/mat.css`, `mockups/shots/mat-*.jpg`
-   and the gallery row in `mockups/index.html`. Mockups: **M1** your board at rest (the table mockups' Iyslander
-   kit). **M2** their board, full: Viserai with weapon, 4 equipment, Runechant ×3, graveyard 7, banished 2 (one an
-   intimidated back), pitch 2, arsenal back. **M3** the pile browser (their graveyard, 12). **M4** mid-swipe (table
-   60 % / mat 40 %). **M5** a two-weapon hero with a soul, from a real deck in the pool. **M6** bands 375×548, 430×932,
-   393×852. Box-checked at all four sizes in Chromium AND WebKit: taps ≥ 44, text ≥ 11 px, nothing overlaps, no
-   scroll. The swipe goes in MOTION terms (ms, easings, tokens). CEO reviews the shots, and the mockups go to Pages
-   so the phone can open them.
-2. **Build (two workers in parallel, own worktrees; the CEO writes the interface first).** The contract:
-   `DawnUIMat.model(view, seat, who, ctx)` is pure, and `DawnUIMat.Mat({m, on})` with `on.inspect(card, where)` and
-   `on.pile(title, cards)`.
-   - **A, the mat:** `ui/mat.js` (pure model + Preact view), `ui/mat.css`, the pile browser in `ui/panels.js`, the
-     tags in `play.html`, `test/ui-mat.test.js` (every zone in its CR cell, the 2H / off-hand / quiver weapon rule,
-     backs stay backs, their arsenal never faced, ×N, piles newest first, soul and banish only when non-empty; each
-     rule sabotaged), and `test/ui-sync.test.js`'s list.
-   - **B, the pager:** `ui/table.js` and `ui/table.css` (the plain becomes the 3-page track), `ui/app.js` (page
-     state, history sentinel, auto-return, portrait taps), `ui/director.js` (resolver scoped to the shown page, land
-     pulse), `tools/ui-drive.js` (a mat section: box-match vs the mockups, swipe drives: hand row → no page change;
-     world → page; ends rubber-band; tap ways; auto-return on defend; popstate home), and `tools/ui-chaos.js`
-     (random swipes mixed into whole games, every hero).
-3. **CEO merge and release v7.25.** Gate in a CLEAN worktree: `npm test` (fail 0, skipped 5), scenes, fairness,
-   `npm run play '' '' 3` byte-identical to v7.24 (there's no engine change), every UI drive on both engines × 4
-   viewports, `ui-chaos` with swipes, a 4x-CPU pan frame budget (p95 < 16.7 ms). Then push `main`, run
-   `tools/livecheck.js`, and run `tools/supabase-deploy.js` (APP_VER changed) and stamp `DEPLOYED.json`.
-4. **The lane echo** (Q24), as its own small release, with the table mockups regenerated and box-matched.
-5. **REVIEW-3** (README Next) now covers the mat pages and the swipe on both engines, in stills and in motion.
+- **A, the mat:** `SCREENS-MAT.md`, `mockups/mat-*.html` + `mockups/mat.css` + `mockups/shots/mat-*.jpg` + the gallery
+  row in `mockups/index.html`, then `ui/mat.js`, `ui/mat.css`, the pile browser in `ui/panels.js`, `ui/card.js` (a
+  `muid` prop so a Face can carry `data-muid` instead of `data-uid`), the tags in `play.html`, `test/ui-mat.test.js`
+  (every zone in its cell on both pages, the 180° turn, the weapon rule, backs stay backs, their arsenal never faced,
+  piles newest first, soul and banish counts, no `data-uid` in a rendered mat; each rule sabotaged) and
+  `test/ui-sync.test.js`'s list. Mockups: **M1** your board at rest (the table mockups' Iyslander kit), **M2** their
+  board, full (Viserai: weapon, 4 equipment, graveyard 7, banished 2 with one intimidated back, pitch 2, arsenal back),
+  **M3** the pile browser (their graveyard, 12), **M4** mid-swipe (your board 40 % / table 60 %), **M5** a two-weapon
+  hero with a soul, from a real deck in the pool, **M6** bands 375×548, 430×932, 393×852. Box-checked at all four sizes
+  in Chromium AND WebKit.
+- **B, the pager:** `ui/table.js` + `ui/table.css` (the track under the bout, `PAGES`, the gesture, keys, wheel),
+  `ui/app.js` (page state, history sentinel, auto-return, portrait taps), `ui/director.js` / `ui/layout.js` (no
+  flight to an offscreen box; the shake moves the track), `tools/ui-drive.js` (a mat section: swipe drives — hand row
+  → no page change, world → page, ends rubber-band, tap ways, auto-return on defend, popstate home, zero `data-uid`
+  inside the mats, the mat pages box-matched against A's mockups by `data-b` name, a 4x-CPU pan frame budget p95 <
+  16.7 ms) and `tools/ui-chaos.js` (random swipes mixed into whole games, every hero).
+- **CEO:** merge, gate in a CLEAN worktree (`npm test` fail 0 / skipped 5, scenes, fairness, `npm run play '' '' 3`
+  byte-identical to v7.24 — no engine change — every UI drive on both engines × 4 viewports, chaos with swipes), then
+  release **v7.25**: push `main`, `tools/livecheck.js`, `tools/supabase-deploy.js`, stamp `DEPLOYED.json`.
 
-## Questions (the user won't reply in this thread; these defaults stand until answered)
+## Questions (defaults stand until the user answers)
 
-Q21 Direction, read literally: a LEFTward swipe brings in YOUR board and a RIGHTward one brings in theirs (their board
-| table | your board). One constant flips it. · Q22 Their board is upright in the same order as yours, not turned 180°.
-· Q23 Only the plain pages; mat pages are for reading; the table comes back when the game asks you something.
-· Q24 The lane echoes the mat's left-to-right order (step 4). · Q25 The bout portraits are the tap way to each board.
+Q21 (answered by the second message) Your board is the LEFT page, theirs the RIGHT; the track follows the finger, so you
+drag right to bring in your board. One constant flips it. · Q22 (superseded) Cards turn like the stream: yours face
+the left edge, theirs the right, their layout your layout turned 180°. · Q23 The bout stays; everything below it pans;
+the mats are for reading; the table comes back when the game asks you something. · Q24 (dropped) The table page stays
+exactly as it is ("unchanged"), so the lane does not re-order. · Q25 The bout portraits are a tap way to each board.
+· Q26 The piles follow the stream's mat — pitch beside the deck, between weapon 2 and the deck; banished at the outer
+corner; graveyard nearest the table — rather than the CR's bare listing (graveyard, pitch, deck, banished). · Q27 A
+spent card turns upright in its zone. · Q28 Permanents and tokens stay on the table page only.
