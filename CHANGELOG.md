@@ -1,3 +1,39 @@
+## v7.28 — The tester's first four: announcements linger, the centre is the arena, the rail holds every play, a green Pass
+
+The user's opening requests for the testing week (2026-11-29), all on play.html.
+
+- **Every announcement lingers about a second.** At Standard speed a slab (their play, a reaction, NO BLOCK, a card set
+  face down) and the turn banner now REST at least 1000 ms (`ui/director.js` `LINGER`): a reaction's slab went 900 → 1000,
+  the turn banner's rest ~290 → 1000 (the beat is 342 + 1000 + 270 ms), and the accelerated queue (more than three beats
+  waiting) still halves a hold but never below the floor (it went as low as 450 ms). Quick and Instant keep their numbers:
+  they are the player's own choice to go faster.
+- **The AI waits for the announcer.** The real reason plays flashed by: the AI acted on a fixed ~2 s timer while each of
+  its plays queued ~4 s of announcing, so the queue backed up and accelerated. At the human pace the AI's next tick now
+  also waits until the table's beats have played out (`session.holdWhile`, fed the director's depth by the table; capped at
+  6 s a tick). Only WHEN changes, never what: the policy and the engine are untouched.
+- **The centre is the arena.** Equipment, the deck, the graveyard and the pitch fan left the table page (they live on the
+  mat pages, a swipe away); in their row each side shows its PERMANENTS at mat size: tokens and auras grouped with a ×N
+  badge, each ally alone with its life on a red badge. Yours glow when the judge lets one act (an ally's or an aura's attack,
+  an ability, `judge.boardAttackOf` / `boardAbilityOf`): tap to select, the primary names it; a hold opens any of them.
+  Cards that fly to or from a side's piles go to an invisible anchor at the end of its arena row. Every other box (the
+  stage, the hand, the hub) keeps its place: the arena holds the lane's old box.
+- **The hand rail holds every play.** After the hand, the rail now carries each route the classic table's rail offered
+  (`railPlays`): the arsenal, each weapon's swing, each equipment ability, the hero's ability, and any card the engine lets
+  you play from the graveyard or banish, each with a brass zone tag (ARSENAL · WEAPON · EQUIPMENT · HERO · GRAVEYARD ·
+  BANISHED), lit exactly when `judge.legal` allows its route. In the defend step the rail is the equipment that can block
+  (tap to declare, tap again to take it back), and declared equipment now stands in the wall beside the hand's blockers.
+  A hand card that prints an ability activated from the hand is offered that route when it cannot be played. While paying,
+  a pitched card stays where it was, sunk and marked PITCHED: tap it again to take it back. The arsenal step sets the
+  selected card with the primary (the lane's drop slot is gone).
+- **A green Pass.** End turn, Pass, No block and No arsenal turn jade green when the judge lists no other move for you
+  (`judge.moves`), so "nothing left to do" reads at a glance.
+- Drills: `test/ui-director.test.js` (the floor, the banner, the accelerated floor); `test/ui-session.test.js` (the AI
+  holds its tick while the table announces; sabotaged: a gate that ignores the table fails it); `test/ui-table.test.js`
+  (no lane on the centre, the arena's grouping, the arsenal and the weapon on the rail lit by `legal`, the green rule;
+  each sabotaged and caught). The table mockups (`docs/crescendo/mockups/table-*.html`) lose their lanes for the arena
+  box; `tools/ui-drive.js` blocks with a rail piece (T6), sets the arsenal with the primary (T9) and finds the permanent in
+  the arena; `tools/ui-chaos.js` taps and holds rail extras and arena cards.
+
 ## v7.27 — The new table is the default: a clean slate for the first tester
 
 - **play.html is the page.** The user's answer to Q17 (2026-11-29: "remove all the artifacts of the past and release

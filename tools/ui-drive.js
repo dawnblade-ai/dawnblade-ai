@@ -435,7 +435,7 @@ async function runStates(pw, browser, engine, vp, opts){
       const pt = await primaryText(P);
       ask(/^pitch \d+ more$/i.test(pt), "T3b: the primary is not 'Pitch N more' (" + pt + ")");
       ask(await P.locator('.hub [data-b="primary"]').isDisabled(), "T3b: the primary is enabled while short");
-      await cmp("T3b", "table-3b-pay-short.html", { skip: { ...FRESH, coins: "this pitch pays " + pi.pitch + " of " + c.cost + " (the mockup's 2 of 3)", "you-pitch-0": "the mockup pitches a different card (box compared as T3)" },
+      await cmp("T3b", "table-3b-pay-short.html", { skip: { ...FRESH, coins: "this pitch pays " + pi.pitch + " of " + c.cost + " (the mockup's 2 of 3)" },
         part: {}, only: ["staged", "hit", "pill", "primary", "hub-left", "hub-right", "bout", "world", "stage", "tray", "handrow"] });
       await P.locator('[data-b="hub-left"]').click(); await P.waitForTimeout(150);   /* cancel */
       ask((await P.locator('.stage[data-state]').getAttribute("data-state")) !== "t3", "T3b: the cross did not cancel the play");
@@ -448,7 +448,7 @@ async function runStates(pw, browser, engine, vp, opts){
       ask((await primaryText(P)).toLowerCase() === ("play " + c.name).toLowerCase(), "T3: paid, the primary should read Play " + c.name + " (" + await primaryText(P) + ")");
       ask(await P.locator(".hit .paid:not(.short)").count() === 1, "T3: the cost meter does not say paid");
       await cmp("T3", "table-3-pay.html", { skip: { ...FRESH, ...(pi.pitch === 3 ? {} : { coins: "this payment holds " + pi.pitch + " coin(s), the mockup 3" }) },
-        only: ["staged", "hit", "coins", "you-pitch-0", "pill", "primary", "hub-left", "hub-right", "bout", "world", "stage", "tray", "handrow"] });
+        only: ["staged", "hit", "coins", "pill", "primary", "hub-left", "hub-right", "bout", "world", "stage", "tray", "handrow"] });
       await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(200);
       /* T4: the attack stands on the chain; the AI answers, paced. Pass priority until the defend step shows. */
       let seen = false, sheetChecked = false;
@@ -464,7 +464,7 @@ async function runStates(pw, browser, engine, vp, opts){
       if(seen){
         const pt = await primaryText(P);
         ask(/^waiting for /i.test(pt), "T4: the primary should say it is waiting on them (" + pt + ")");
-        await cmp("T4", "table-4-attack.html", { skip: { ...FRESH, "you-weapon": "the live weapon keeps its ready underline until the engine spends the action point at resolution" },
+        await cmp("T4", "table-4-attack.html", { skip: { ...FRESH },
           only: ["attack", "hit", "pill", "primary", "hub-left", "hub-right", "bout", "world", "stage", "tray", "handrow"], part: { hit: "xywh" } });
       } else res.diffs.push("T4: the defend step with your attack on the chain was not on screen within the AI's pace window in this deal");
     } else res.diffs.push("T3: no costed card that one pitch can pay in this deal");
@@ -541,11 +541,14 @@ async function runStates2(pw, browser, engine, vp, opts){
       ask(/^no block$/i.test(await primaryText(P)), "T6: the primary should read No block (" + await primaryText(P) + ")");
       const hit0 = await P.evaluate(() => { const s = DawnUIApp.session(), v = DawnView.view(s.state(), 0); return { total: v.pend && v.pend.total, printed: v.pend && v.pend.card.power, shown: (+((document.querySelector(".hit .n") || {}).textContent) || 0) }; });
       ask(hit0.shown === hit0.total, `T6: HIT FOR shows ${hit0.shown}, the engine's figure is ${hit0.total} (printed ${hit0.printed})`);
-      const rh = P.locator(".handrow .cd.ready").first(), rg = P.locator(".lane .cd.mat.ready").last();
+      /* v7.28: the pieces that can block are on the HAND RAIL (an extra tagged Equipment), not in a lane on the centre */
+      const rh = P.locator(".handrow .cd.hand:not(.xr).ready").first(), rg = P.locator(".handrow .cd.hand.xr.ready");
+      ask(await rg.count() >= 1, "T6: no equipment that can block is on the hand rail");
       if(await rh.count()) await rh.click(); await P.waitForTimeout(80);
-      if(await P.locator('[data-b="you-slot-chest"] .cd.ready, [data-b="you-slot-head"] .cd.ready, [data-b="you-slot-arms"] .cd.ready, [data-b="you-slot-legs"] .cd.ready').count()) await P.locator('[data-b="you-slot-chest"] .cd.ready, [data-b="you-slot-head"] .cd.ready, [data-b="you-slot-arms"] .cd.ready, [data-b="you-slot-legs"] .cd.ready').first().click();
+      if(await rg.count()){ await rg.first().scrollIntoViewIfNeeded(); await rg.first().click(); }
       await P.waitForTimeout(100);
-      const n = await P.locator(".handrow .cd.blk, .lane .you .cd.blk, [data-b=you-lane] .cd.blk").count();
+      ask(await P.locator(".handrow .cd.hand.xr.blk").count() === 1, "T6: tapping an equipment piece on the rail did not declare it (.blk)");
+      const n = await P.locator(".handrow .cd.blk").count();
       ask(n >= 1, "T6: tapping a card did not mark it as a blocker (.blk)");
       ask(/^block with \d+$/i.test(await primaryText(P)), "T6: the primary should read Block with N (" + await primaryText(P) + ")");
       ask(await P.locator(".hit .eq").count() === 1, "T6: no incoming-vs-defence ledger");
@@ -555,8 +558,9 @@ async function runStates2(pw, browser, engine, vp, opts){
       /* a fully blocked attack is not a hit (CR 7.5.5): the column says NO HIT, never "HIT FOR 0" */
       const zeroTxt = await P.evaluate(() => { const h = document.querySelector(".centre .hit"), n = h && h.querySelector(".n"), l = h && h.querySelector(".lab"); return h && { n: n && n.textContent.trim(), lab: l && getComputedStyle(l).visibility }; });
       ask(wallEq.want > 0 ? /^\d+$/.test(zeroTxt.n) : (/^no hit$/i.test(zeroTxt.n) && zeroTxt.lab === "hidden"), `T6: at ${wallEq.want} the column reads "${zeroTxt && zeroTxt.n}" (want ${wallEq.want > 0 ? "a number" : "NO HIT"})`);
-      await cmp("T6", "table-6-defend.html", { only: [...BASE, "ask", "attack", "hit", "eq", "ap", "you-weapon", "you-head", "you-chest", "you-arms", "you-legs", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
-        alias: { ap: "opp-ap" }, skip: { "you-arsenal": "" } });
+      await P.locator('[data-b="handrow"]').evaluate(e => { e.scrollLeft = 0; }); await P.waitForTimeout(80);
+      await cmp("T6", "table-6-defend.html", { only: [...BASE, "ask", "attack", "hit", "eq", "ap", "you-arena", "opp-arena", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
+        alias: { ap: "opp-ap" }, skip: {} });
     }
     /* T7: your attack, their blocker in the wall, the reaction step with priority yours */
     {
@@ -575,7 +579,7 @@ async function runStates2(pw, browser, engine, vp, opts){
           skip: { stack: "no opponent instant is on the stack in this deal's reaction step (the rail renders when one is)", "stack-card": "same" } });
       }
     }
-    /* T9: end your turn; the arsenal question; select a card; the slot */
+    /* T9: end your turn; the arsenal question; select a card; SET IN ARSENAL (v7.28: the drop slot left with the lane) */
     {
       const P = await open(`?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`);
       await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(150);
@@ -583,24 +587,23 @@ async function runStates2(pw, browser, engine, vp, opts){
       if(!/arsenal/i.test(askT)) res.diffs.push("T9: the arsenal question did not open (" + askT + ")");
       else {
         ask(/^no arsenal$/i.test(await primaryText(P)), "T9: nothing selected should read No arsenal");
-        ask(await P.locator('[data-b="you-arsenal-slot"]').count() === 1, "T9: no drop slot");
         await P.locator('[data-b="hand-0"]').click(); await P.waitForTimeout(100);
         ask(/^set in arsenal$/i.test(await primaryText(P)), "T9: a selected card should read Set in arsenal (" + await primaryText(P) + ")");
-        await cmp("T9", "table-9-arsenal.html", { only: [...BASE, "ask", "you-arsenal-slot", "peek", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
+        await cmp("T9", "table-9-arsenal.html", { only: [...BASE, "ask", "peek", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
           skip: {} });
-        await P.locator('[data-b="you-arsenal-slot"]').click(); await P.waitForTimeout(250);
+        await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(250);
         const ars = await P.evaluate(() => !!DawnView.view(DawnUIApp.session().state(), 0).sides[0].arsenal);
-        ask(ars, "T9: tapping the slot did not set the arsenal");
+        ask(ars, "T9: Set in arsenal did not set the arsenal");
       }
     }
-    /* a permanent is inspectable: hold it (Viserai's runechants and sigils live on the board) */
+    /* a permanent is drawn in the ARENA on the centre and is inspectable: hold it (Viserai's runechants and sigils live on the board) */
     {
       const P = await open(`?hero=viserai&foe=briar&seed=3&pace=0`);
       const how = await P.evaluate(advanceTo(`(st, v, J) => v.sides[0].board.length > 0 && J.waitingOn(st) === 0`));
       if(how !== "ok") res.diffs.push("permanents: no permanent reached in this deal (" + how + ")");
       else {
         await P.waitForTimeout(150);
-        const perm = P.locator('[data-b="you-perm"] .cd').first();
+        const perm = P.locator('[data-b="you-arena"] .cd').first();
         if(!(await perm.count())) res.bad.push("permanents: the board holds one but none is drawn");
         else {
           const box = await perm.boundingBox();

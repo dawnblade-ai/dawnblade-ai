@@ -77,9 +77,9 @@ function choose(r, cands, pCoach){
 }
 /* the game's step cap and stall rule */
 const stuck = (since, limit) => since >= limit;
-/* a card in the player's own hand is face up: a hold on it MUST open the inspect panel; others (a mat card, the chain) may */
-const holdable = c => allowed(c) && /^(hand-\d+|you-slot-(weapon|head|chest|arms|legs)|opp-slot-(weapon|head|chest|arms|legs)|attack)$/.test(c.b || "");
-const mustInspect = c => /^hand-\d+$/.test(c.b || "");
+/* a face-up card of the player's own rail (the hand and its extras) or arena MUST open the inspect panel on a hold; others (theirs, the chain) may */
+const holdable = c => allowed(c) && /^(hand-\d+|rail-\d+|(you|opp)-perm-card-\d+|attack)$/.test(c.b || "");
+const mustInspect = c => /^(hand-\d+|rail-\d+|you-perm-card-\d+)$/.test(c.b || "");
 
 /* ---------- in the page ---------- */
 const HOOK = () => {

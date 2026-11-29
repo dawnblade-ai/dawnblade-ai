@@ -123,7 +123,7 @@ test("readTokens reads the page's custom properties and falls back without one",
 const STD = {   /* the totals MOTION.md §3 gives, ms from t=0 */
   select: 120, deselect: 120, refuse: 140, fade: 120,
   play: 1190, reaction: 740, announce: 2160, pitch: 500, block: 510,
-  hit: 210 + 90 + 800, lifegain: 720, prevent: 700, goagain: 600, turn: 900, gearBreak: 340,
+  hit: 210 + 90 + 800, lifegain: 720, prevent: 700, goagain: 600, turn: 342 + 1000 + 270, gearBreak: 340,   /* the turn banner RESTS 1000 ms (THE LINGER, user 2026-11-29) */
   ko: 210 + 1020 + 1180, sheet: 380, rise: 380, drop: 220, arsenal: 300
 };
 test("every beat kind has its MOTION.md duration (standard speed)", () => {
@@ -137,7 +137,7 @@ test("every beat kind has its MOTION.md duration (standard speed)", () => {
   assert.strictEqual(D.total(D.plan(sample("draw"))), 90 + 300, "two dealt cards, the second flips 160+140 after its start");
   assert.strictEqual(D.total(D.plan(sample("start"))), 2300, "game start");
   assert.strictEqual(D.total(D.plan(sample("reaction"))), 220 + 300 + 220);
-  assert.strictEqual(D.total(D.plan(sample("announce", { reaction: true }))), 440 + 900 + 220, "a reaction announcement holds 900");
+  assert.strictEqual(D.total(D.plan(sample("announce", { reaction: true }))), 440 + 1000 + 220, "a reaction announcement holds 900, raised to THE LINGER's 1000");
   assert.strictEqual(D.total(D.plan(sample("block", { blockers: [{ from: P(1, 1), to: P(2, 2) }, { from: P(1, 1), to: P(2, 2) }] }))), 510 + 40, "40 ms stagger");
 });
 
@@ -223,7 +223,7 @@ test("the queue is strict: one beat at a time, in order, back to back", () => {
   const kinds = ev.map(e => (e.type === "beatstart" ? "+" : "-") + e.kind);
   assert.deepStrictEqual(kinds, ["+announce", "-announce", "+pitch", "-pitch", "+turn", "-turn", "+hit", "-hit"]);
   const starts = ev.filter(e => e.type === "beatstart"), ends = ev.filter(e => e.type === "beatend");
-  assert.deepStrictEqual(starts.map(e => e.at), [0, 2160, 2660, 3560]);
+  assert.deepStrictEqual(starts.map(e => e.at), [0, 2160, 2660, 2660 + 1612]);
   ends.forEach((e, i) => { if (starts[i + 1]) assert.strictEqual(starts[i + 1].at, e.at, "next starts when the previous leaves"); });
   assert.strictEqual(r.d.depth(), 0);
 });
@@ -340,7 +340,7 @@ test("a queue deeper than 3 plays at 0.6x durations and 0.5x holds until it is s
   const ev = r.events.filter(e => e.type === "beatstart" || e.type === "beatend");
   const starts = ev.filter(e => e.type === "beatstart").map(e => e.at), ends = ev.filter(e => e.type === "beatend").map(e => e.at);
   /* the flag stays on until the queue is <= 1 deep (depth 5,4,3,2 accelerated; the last beat alone is standard) */
-  for (let i = 0; i < 4; i++) assert.strictEqual(ends[i] - starts[i], Math.round((440 + 220) * .6 + 750), "beat " + i + " accelerated");
+  for (let i = 0; i < 4; i++) assert.strictEqual(ends[i] - starts[i], Math.round((440 + 220) * .6 + 1000), "beat " + i + " accelerated: the hold halves to 750, floored at THE LINGER's 1000");
   assert.strictEqual(ends[4] - starts[4], 2160, "the last one is standard again");
   const r2 = rig(); for (let i = 0; i < 3; i++) r2.d.enqueue(sample("announce"));
   r2.clock.advance(100000);
@@ -483,7 +483,7 @@ test("the turn medallion rests at identity after every turn, whichever way it wa
   assert.ok(!mirrored(rm[rm.length - 1].transform));
   /* and written for real: the element's inline transform after the beat */
   const el = { style: {} }, r = rig({ resolve: role => role === "medal" ? el : null });
-  r.d.enqueue({ kind: "turn", els: {} }); r.clock.advance(900);
+  r.d.enqueue({ kind: "turn", els: {} }); r.clock.advance(1612);
   assert.ok(!mirrored(el.style.transform), "inline: " + el.style.transform);
 });
 

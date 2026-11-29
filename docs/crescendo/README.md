@@ -185,3 +185,13 @@ v7.26. The CEO built JUDGE!! → the judge's inbox (F8's report sheet: a kind, t
 file; the "judge noticed" hint on the menu row); three Sonnet teams in worktrees: REJOIN, the HERO SHEET, REVIEW-3 (+ the WebKit T1
 settle). Merges: one conflict (the flow drive's RUN line, both sides kept). Lesson: a new body in an engine file can duplicate a line
 another drill's sabotage anchors on — the anchor-uniqueness assertion caught it (servertable's `throw fail("unavailable", "refused: "…)`).
+
+### 2026-11-29 — CEO thread, the tester's first four (session_013xG9xBGuYw9qn5AYFwaQN1)
+v7.28, from the user's opening message of the testing week. (1) Every announcement lingers ≥ 1 s at Standard (`director.js`
+`LINGER`; the accelerated queue never goes under it) and the local AI waits for the announcer before its next move
+(`session.holdWhile`) — the queue used to back up because the AI acted every ~2 s while each play queued ~4 s. (2) The centre
+lost its lanes (equipment, deck, graveyard, pitch: the mat pages hold them); the lane's box is now THE ARENA, each side's
+permanents (tokens ×N, allies with their life; yours act on a tap). (3) The hand rail carries every other route the classic
+rail did: arsenal, weapon swings, equipment abilities, the hero's ability, graveyard/banish plays, and the blockable
+equipment in the defend step (declared equipment joins the wall). (4) A green primary when `judge.moves` lists nothing else.
+SCREENS-TABLE.md and MOTION.md carry a v7.28 override box; the table mockups lost their lanes for an empty arena box.

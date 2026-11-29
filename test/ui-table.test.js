@@ -40,7 +40,7 @@ test("a selected card lifts and the primary names the play", () => {
   assert.strictEqual(m.hand.filter(h => h.state === "sel").length, 1);
 });
 
-test("a payment: the played card is staged, pitched cards leave the hand for the fan, the meter fills, the primary waits then plays", () => {
+test("a payment: the played card is staged, a pitched card stays on the rail marked pitched (tap again to take it back), the meter fills, the primary waits then plays", () => {
   let st = deal("iyslander", "viserai", "2");
   const hand = modelOf(st).hand.map(h => h.card), c = hand.find(x => x.name === "Look Tuff"), pitch = hand.find(x => x.pitch >= c.cost);
   st = step(st, { t: "play", uid: c.uid, from: "hand" });
@@ -51,8 +51,8 @@ test("a payment: the played card is staged, pitched cards leave the hand for the
   st = step(st, { t: "paySel", uid: pitch.uid });
   m = modelOf(st);
   assert.strictEqual(m.hit.have, pitch.pitch); assert.strictEqual(m.you.coins, pitch.pitch);
-  assert.deepStrictEqual(m.you.fan.map(f => f.card.uid), [pitch.uid]);
-  assert.ok(!m.hand.some(h => h.card.uid === pitch.uid));
+  assert.strictEqual(m.hand.find(h => h.card.uid === pitch.uid).state, "pitched", "the pitched card stays in place, marked (the centre has no pitch fan any more)");
+  assert.strictEqual(m.xtra.length, 0, "while paying the rail is the hand alone (nothing else can be pitched)");
   assert.strictEqual(m.primary.label, "Play " + c.name); assert.deepStrictEqual(m.primary.act, { t: "payConfirm" });
   st = step(st, { t: "payCancel" });
   assert.ok(!modelOf(st).pay, "the cross cancels");
@@ -103,12 +103,12 @@ test("T6: HIT FOR is the engine's current figure (not the printed power), and bl
   assert.strictEqual(m.hand.filter(h => h.state === "blk").length, 1);
 });
 
-test("T9: the arsenal step offers every card, the drop slot, and NO ARSENAL until one is selected", () => {
+test("T9: the arsenal step offers every card and NO ARSENAL until one is selected", () => {
   let st = deal("iyslander", "viserai", "2");
   st = step(st, { t: "endTurn" });
   if(J.waitingOn(st) === 1) st = step(st, { t: "pass" }, 1);
   let m = modelOf(st);
-  assert.ok(m.arsStep && m.arsSlot && m.stage.ask === "Arsenal?");
+  assert.ok(m.arsStep && m.stage.ask === "Arsenal?");
   assert.strictEqual(m.primary.label, "No arsenal"); assert.deepStrictEqual(m.primary.act, { t: "arsenal", uid: null });
   const c = m.hand[0].card;
   m = modelOf(st, { sel: { uid: c.uid, from: "hand" } });
@@ -128,4 +128,59 @@ test("a payment short of its cost carries the hint (when the player is new to it
   assert.equal(m.hit.kind, "cost");
   assert.equal(m.hit.tip, true, "unpaid: the hint shows");
   assert.equal(mk(false).hit.tip, undefined, "a veteran never sees it");
+});
+
+/* ---------- v7.28 (user, 2026-11-29): the centre, the rail, the green pass ---------- */
+test("the centre carries no lane: a half is its marks, its hand count and its arena (permanents), never equipment or the deck's cards", () => {
+  const m = modelOf(deal("iyslander", "viserai", "2"));
+  for(const h of [m.you, m.opp]){
+    assert.ok(Array.isArray(h.perms));
+    for(const k of ["cols", "gy", "arsenal", "fan", "extra"]) assert.ok(!(k in h), "no " + k + " on the centre's half");
+  }
+});
+
+test("the arena: tokens group by name with a count, an ally stands alone with its life", () => {
+  const g = T.permsOf({ board: [{ uid: "t1", card: { name: "Runechant" } }, { uid: "t2", card: { name: "Runechant" } },
+    { uid: 7, kind: "ally", life: 3, card: { name: "Swabbie" } }, { uid: 8, kind: "ally", life: 2, card: { name: "Swabbie" } }] });
+  assert.deepStrictEqual(g.map(x => [x.card.name, x.n, x.life]), [["Runechant", 2, null], ["Swabbie", 1, 3], ["Swabbie", 1, 2]]);
+  assert.strictEqual(g[0].uid, "t1", "a group's tap is its first uid");
+});
+
+test("the rail's extra playables: the arsenal and the weapon join the hand, each lit exactly when the judge allows its route", () => {
+  let st = deal("dash", "viserai", "1");
+  /* put a card in the arsenal the engine's own way: end the turn, set one, then play on to our next action phase */
+  st = step(st, { t: "endTurn" });
+  if(J.waitingOn(st) === 1) st = step(st, { t: "pass" }, 1);
+  const set = st.sides[0].hand[0];
+  st = step(st, { t: "arsenal", uid: set.uid });
+  for(let i = 0; i < 400 && !st.over && !(st.turnPlayer === 0 && st.phase === "action" && J.waitingOn(st) === 0 && !(st.chain || []).length); i++){
+    const w = J.waitingOn(st); const a = env.DawnSparring.act(st, w, {}); if(!a) break; st = step(st, a, w);
+  }
+  assert.ok(st.sides[0].arsenal, "the arsenal survived to our turn (the fixture moved)");
+  const m = modelOf(st);
+  const ars = m.xtra.find(x => x.from === "arsenal"), wpn = m.xtra.find(x => x.tag === "Weapon" && x.from === "gear");
+  assert.ok(ars && ars.card.uid === st.sides[0].arsenal.uid, "the arsenal is on the rail");
+  assert.strictEqual(ars.state === "ready", J.legal(st, { t: "play", uid: ars.card.uid, from: "arsenal" }, 0) === null);
+  assert.ok(wpn, "the weapon's swing is on the rail");
+  assert.strictEqual(wpn.state === "ready", J.legal(st, { t: "activate", uid: wpn.card.uid }, 0) === null);
+  /* selecting a route names it on the primary */
+  const ready = m.xtra.find(x => x.state === "ready");
+  if(ready){
+    const m2 = modelOf(st, { sel: { uid: ready.card.uid, from: ready.from } });
+    assert.strictEqual(m2.primary.label, (ready.verb || "Play ") + ready.card.name);
+    assert.deepStrictEqual(m2.primary.play.a, ready.a);
+  }
+});
+
+test("the green pass: a pass-like primary is green exactly when the judge lists no other move", () => {
+  const st = deal("iyslander", "viserai", "2");
+  const mk = moves => T.model(env.DawnView.view(st, 0), { seat: 0, holder: J.waitingOn(st), legal: a => J.legal(st, a, 0), ui: {},
+    defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
+    hitOf: () => null, wallOf: () => 0, moves });
+  const real = mk(() => J.moves(st, 0));
+  assert.strictEqual(real.primary.label, "End turn");
+  assert.strictEqual(!!real.primary.go, J.moves(st, 0).length === 0);
+  assert.ok(J.moves(st, 0).length > 0 && !real.primary.go, "this deal has plays: not green");
+  const none = mk(() => []);
+  assert.ok(none.primary.go && / go$/.test(none.primary.cls), "nothing else to do: green");
 });

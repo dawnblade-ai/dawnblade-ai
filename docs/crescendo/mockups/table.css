@@ -123,11 +123,14 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 
 /* =============================== THE HALVES =============================== */
 .half{height:var(--h-half);flex:none;position:relative;display:flex;flex-direction:column}
-.half.opp .lane{margin-bottom:var(--seam-gap)}
-.half.you .lane{margin-top:var(--seam-gap)}
+.half.opp .lane,.half.opp .arena{margin-bottom:var(--seam-gap)}
+.half.you .lane,.half.you .arena{margin-top:var(--seam-gap)}
 .mkrow{position:relative;flex:1;min-height:0}
-/* [DEV-1] the lane: ONE row of eight fixed columns, identical for both seats (same fact, same place):
-   1 weapon · 2 head · 3 chest · 4 arms · 5 legs · 6 graveyard · 7 deck (+ this turn's pitch fanned over it) · 8 arsenal */
+/* THE ARENA (v7.28, user 2026-11-29): the lane's box, holding the side's permanents (tokens, auras, allies, items) from the left.
+   Equipment, the deck, the graveyard and the pitch moved to the mat pages; the arsenal and every other route joined the hand rail. */
+.arena{display:flex;gap:10px;align-items:flex-start;height:var(--ch-mat);padding:0 var(--gut);flex:none;box-sizing:content-box;width:calc(100% - var(--gut)*2)}
+html[data-band="tall"] .arena{height:calc(var(--ch-mat)*2 + var(--row-gap))}
+/* [DEV-1, retired v7.28] the lane: ONE row of eight fixed columns (weapon, head, chest, arms, legs, graveyard, deck, arsenal) */
 .lane{display:grid;grid-template-columns:repeat(8,var(--cw-mat));justify-content:space-between;align-items:start;height:var(--ch-mat);padding:0 var(--gut);flex:none;box-sizing:content-box;width:calc(100% - var(--gut)*2);margin-left:0}
 .lane>div{position:relative;width:var(--cw-mat);height:var(--ch-mat)}
 .lane .cd{position:absolute;left:0;top:0}

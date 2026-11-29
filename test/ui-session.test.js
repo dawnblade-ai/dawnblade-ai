@@ -295,3 +295,21 @@ test("the session surfaces carry heroCard(seat) beside heroArt(seat): the resolv
   const d = S.openLocal({query: {hero: H[0], foe: "dummy", seed: "hc2", pace: "0"}}, env);
   assert.strictEqual(d.heroCard(1), null); assert.ok(d.heroCard(0)); d.dispose();
 });
+
+/* THE LINGER (user, 2026-11-29): at the human pace the AI's next move waits while the table still announces (holdWhile), and
+   moves once the announcer is idle. Real timers: the first tick is aiPace's 500 ms. Sabotage: a `later` that ignores `busy`
+   acts at ~500 ms while the table is still announcing, and the first assertion fails. */
+test("the human pace: the AI's tick waits while the table is busy announcing, then acts", async () => {
+  const s = S.openLocal({query: {hero: H[0], foe: "dummy", seed: "linger1"}, first: 1}, env);
+  assert.strictEqual(s.pick.pace, -1, "no ?pace: the human pace");
+  let busy = true, steps = 0;
+  s.onStep(() => steps++);
+  s.holdWhile(() => busy);
+  s.start();
+  await new Promise(r => setTimeout(r, 1200));
+  assert.strictEqual(steps, 0, "the AI held its move while the announcer was busy");
+  busy = false;
+  await new Promise(r => setTimeout(r, 400));
+  assert.ok(steps >= 1, "the announcer idle, the AI moved");
+  s.dispose();
+});

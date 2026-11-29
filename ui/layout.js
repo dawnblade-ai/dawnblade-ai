@@ -5,6 +5,7 @@
    size or a position of the table (PHONE rule 3). Reads are made when a beat is BUILT, never inside one.
 
    Places: glimpse small hand oppHand deck(seat) chain pile(seat) grave(seat) arsenal(seat) wall(seat,i) bout(seat) loser(seat).
+   deck / pile / grave / arsenal are the side's ZONE ANCHOR at the end of its arena row (v7.28: the piles live on the mat pages).
    The table renders three invisible anchors so the chain slot, the wall and the hand always have a box to read:
    [data-anchor=chain], [data-anchor=wall] (docs/crescendo/SCREENS-TABLE.md 0, 14). A hand card that has already left the row
    (an own play changes state at t=0) is found in the rectangles remembered at the last render.
@@ -29,7 +30,6 @@ function create(stage, me, remembered){
      so tokens.css is the ONE source (no second table here to drift) */
   const tok = name => { const s = st(); return s ? parseFloat(root.getComputedStyle(s).getPropertyValue(name)) || 0 : 0; };
   const band = () => W() >= 414 ? "l" : W() < 380 ? "s" : "m";
-  const tall = () => { const d = root.document && root.document.documentElement; return !!d && d.getAttribute("data-band") === "tall"; };
   const fallback = {x: 0, y: 0, w: 64, h: 90};
   /* the glimpse is centred; with pitched cards beside it the PAIR is (SCREENS-TABLE T5: 30.5 at 393). `L.extras` is how many the
      descriptor being built has: the table sets it just before it hands the announcer that descriptor. */
@@ -46,6 +46,7 @@ function create(stage, me, remembered){
      not on a page: they are real at any page. */
   const OFF = {x: -2000, y: -2000, w: 64, h: 90};
   const PAGE_FREE = {glimpse: 1, small: 1, bout: 1, loser: 1};
+  const zones = seat => box(q(`[data-anchor="${who(seat)}-zones"]`)) || box(q(`.side.${who(seat)} .por`)) || fallback;
   const rect = (place, a, b) => {
     if(L.offscreen && !PAGE_FREE[place] && L.offscreen()) return OFF;
     return rectOn(place, a, b);
@@ -60,12 +61,11 @@ function create(stage, me, remembered){
         return r || (uid != null && remembered && remembered.get(uid)) || box(q(".handrow .cd")) || fallback;
       }
       case "oppHand": { const r = box(q(".hf")); return r ? {x: r.x + r.w / 2 - 14, y: r.y, w: 28, h: 39} : {x: W() / 2 - 14, y: 56, w: 28, h: 39}; }
-      case "deck": return box(q(`[data-b="${who(a)}-slot-deck"]`)) || fallback;
+      /* the side's piles live on the mat pages (v7.28): a card flies to or from the ZONE ANCHOR at the end of the side's arena row */
+      case "deck": return zones(a);
       case "chain": return box(q('[data-anchor="chain"] .cd')) || fallback;
       /* where a pitched card lands: the first step of the fan out of the deck (one step toward the marker row; at the tall band, to the deck's right: ui/table.css DEV-6) */
-      case "pile": { const d = box(q(`[data-b="${who(a)}-slot-deck"]`)); return d ? (tall() ? {...d, x: d.x + d.w + 10} : {...d, y: d.y + (who(a) === "you" ? 16 : -16)}) : fallback; }
-      case "grave": return box(q(`[data-b="${who(a)}-slot-gy"]`)) || fallback;
-      case "arsenal": return box(q(`[data-b="${who(a)}-slot-arsenal"]`)) || fallback;
+      case "pile": case "grave": case "arsenal": return zones(a);
       case "wall": { const w = box(q('[data-anchor="wall"] .cd')) || fallback, ov = W() >= 414 ? 30 : 26; return {...w, x: w.x + (b || 0) * (w.w - ov)}; }
       case "bout": return box(q(`.side.${who(a)}`)) || fallback;
       case "loser": return box(q(`.side.${who(a)} .por`)) || fallback;

@@ -10,6 +10,20 @@ Your hand: Fyendal's Fighting Spirit (R, cost 3, power 7), Wounding Blow (R, 0, 
 
 ---
 
+> **v7.28 — THE TESTER'S FOUR (user, 2026-11-29) OVERRIDE what follows wherever they disagree.**
+> 1. **The centre carries no lane.** Equipment, the deck, the graveyard and the pitch fan are on the mat pages only
+>    (`MAT.md`). Each half's lane box is now **the arena** (`data-b="<who>-arena"`, the same box): that side's permanents
+>    (tokens and auras grouped ×N, each ally alone with its life), from the left, overlapping past the width; yours glow when
+>    the judge lets one act and a tap selects it (the primary says "Attack with …" / "Activate …"). Flights to a side's
+>    piles go to the invisible `[data-anchor="<who>-zones"]` at the row's right end. The mockups keep the box empty.
+> 2. **The hand rail holds every route** (the classic table's `railPlays`): after the hand, the arsenal, each weapon's swing,
+>    each equipment ability, the hero's ability, a graveyard / banished card the engine allows — each wearing a brass zone tag;
+>    in the defend step, the equipment that can block. The arsenal step's drop slot is gone (the primary sets the card). A
+>    pitched card stays in the rail, sunk and marked PITCHED (tap again to unpitch).
+> 3. **A green primary** for End turn / Pass / No block / No arsenal when `judge.moves` lists nothing else.
+> 4. **Announcements linger** (MOTION): every slab and the turn banner rest ≥ 1000 ms at Standard, even in an accelerated queue.
+> Sections T1–T11 below still describe the lane where they mention one; read "the arena" for it.
+
 ## 0. The bands and the stage (393×660)
 
 | band | y | h | what |

@@ -47,18 +47,22 @@
 
 /* =============================== THE HALVES =============================== */
 .half{height:var(--h-half);flex:none;position:relative;display:flex;flex-direction:column}
-.half.opp .lane{margin-bottom:var(--seam-gap)}
-.half.you .lane{margin-top:var(--seam-gap)}
+.half.opp .arena{margin-bottom:var(--seam-gap)}
+.half.you .arena{margin-top:var(--seam-gap)}
 .mkrow{position:relative;flex:1;min-height:0}
-/* [DEV-1] the lane: ONE row of eight fixed columns, identical for both seats (same fact, same place):
-   1 weapon · 2 head · 3 chest · 4 arms · 5 legs · 6 graveyard · 7 deck (+ this turn's pitch fanned over it) · 8 arsenal */
-.lane{display:grid;grid-template-columns:repeat(8,var(--cw-mat));justify-content:space-between;align-items:start;height:var(--ch-mat);padding:0 var(--gut);flex:none;box-sizing:content-box;width:calc(100% - var(--gut)*2);margin-left:0}
-.lane>div{position:relative;width:var(--cw-mat);height:var(--ch-mat)}
-.lane .cd{position:absolute;left:0;top:0}
-.lane .pile{position:absolute;inset:0}
-.lane .pf{position:absolute;left:0;top:0;z-index:7}
-.slot-arsenal{border:1.5px dashed var(--brass);border-radius:var(--r-card-mat);display:grid;place-items:center;color:var(--brass-hi)}
-.slot-arsenal svg{width:20px;height:20px}
+/* THE ARENA (v7.28, user 2026-11-29: equipment and the deck live on the mat pages; tokens and allies show here): one row of the side's
+   permanents at mat size, laid from the left, scrolling sideways past the width. It holds the LANE'S OLD BOX (the same height, so the
+   stage and every other box keep their place). The zone anchor (invisible, mat-card sized, at the right edge) is where a card flies
+   to or from the side's piles. */
+.arena{position:relative;z-index:1;display:flex;gap:10px;align-items:flex-start;height:var(--ch-mat);padding:0 var(--gut);flex:none;box-sizing:content-box;width:calc(100% - var(--gut)*2)}
+/* past the width the cards overlap like a fanned hand (each hit box shrinks; the card keeps its size), never a scroller that clips the badges */
+.arenahit{position:relative;flex:0 1 var(--cw-mat);min-width:22px;height:var(--ch-mat);cursor:pointer}
+.arenahit:nth-last-child(2){flex-shrink:0}
+.arenahit .cd{position:absolute;left:0;top:0}
+.arena .anchor.zones{position:absolute;right:var(--gut);top:0;width:var(--cw-mat);height:var(--ch-mat);pointer-events:none;visibility:hidden}
+/* an ally's life: a red-backed number at the top-right corner */
+.badge.life{right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;background:var(--damage);color:var(--ink-0)}
+.half.opp .badge.xn{bottom:auto;top:-9px}
 .mk{position:absolute;left:var(--gut);top:0;bottom:0;display:flex;align-items:center;gap:8px}
 .ap{display:flex;gap:3px;align-items:center}
 .ap svg{width:var(--ap);height:var(--ap)}
@@ -159,8 +163,6 @@ html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:
 .cd>img{position:relative;z-index:1}
 .cd.hb .cname,.cd.link .cname{display:none}
 .cd.noimg>img{display:none}
-/* the deck count stays on top of the pitch fan (the fan is payment, not an occluder) */
-.lane .count{z-index:9}
 /* a card under a finger: raised a little, the frame it is pressed (transform only) */
 .cd.hand.pressed{transform:translateY(-9px) scale(1.03)}
 .cd.mat.pressed{transform:scale(.96)}
@@ -189,17 +191,9 @@ html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:
 .cd.refused{box-shadow:var(--e2),0 0 0 2px var(--refused)}
 .peek .reason{position:absolute;left:0;bottom:0;transform:translateX(-50%)}
 .peek.l .reason{transform:none}
-.pf.tapfan{cursor:pointer}
-.cd.mat.pf{box-shadow:var(--e2)}
-.perm{position:absolute;right:var(--gut);top:0;bottom:0;display:flex;align-items:center;gap:6px}
-.perm .cd{position:relative}
-.perm .xn2{position:absolute;right:-4px;bottom:-4px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--brass);color:var(--ink-inv);font:800 11px/14px var(--f-display);text-align:center}
 
 @media (min-width:414px){.centre .hit .n{font-size:34px;line-height:40px}}
 a.opt{text-decoration:none;justify-content:center}
-/* a permanent's mini card sits in a 44 x 44 hit box at every band (a tap floor never scales down); the lane above it wins an overlap */
-.permhit{position:relative;min-width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
-.half .lane{position:relative;z-index:1}
 
 /* step 4/6: the announcer and the sheets live on the stage; the director animates, nothing here transitions */
 .stage{--an-top:var(--h-bout);--an-bot:calc(var(--h-hand) + var(--h-hub));--sh-top:var(--h-bout)}
@@ -249,17 +243,10 @@ html[data-band="tall"]{
   --h-half:calc(var(--seam-gap) + var(--ch-mat)*2 + var(--row-gap) + var(--strip));
 }
 @media (min-width:414px){html[data-band="tall"]{--cw-mat:60px;--ch-mat:84px;--lane-stamp:18px;--strip:32px;--ap:22px;--coin:24px;--hbw:22px;--hbh:31px;--hbstep:11px;--cw-chain:130px;--ch-chain:182px}}
-html[data-band="tall"] .lane{grid-template-columns:repeat(5,var(--cw-mat));grid-template-rows:repeat(2,var(--ch-mat));row-gap:var(--row-gap);height:auto}
-html[data-band="tall"] .lane>div:nth-child(6){grid-area:2/1}
-html[data-band="tall"] .lane>div:nth-child(8){grid-area:2/2}
-html[data-band="tall"] .lane>div:nth-child(7){grid-area:2/3}
-html[data-band="tall"] .half.opp .lane>div:nth-child(-n+5){grid-row:2}
-html[data-band="tall"] .half.opp .lane>div:nth-child(n+6){grid-row:1}
+html[data-band="tall"] .arena{height:calc(var(--ch-mat)*2 + var(--row-gap));flex-wrap:wrap;align-content:flex-start;row-gap:var(--row-gap)}
+html[data-band="tall"] .half.opp .arena{flex-wrap:wrap-reverse;align-content:flex-end}
 html[data-band="tall"] .mat .st{font-size:13px;line-height:14px}
 html[data-band="tall"] .centre{--atk-top:calc((100% - var(--ch-chain))/2 + 5px)}
-/* the pitch fan: out of the deck toward the marker row (one step down / up) at the lower bands; RIGHT of the deck at the tall one */
-.pf{transform:translateY(calc(var(--pd,1)*(16px + 8px*var(--pi,0))))}
-html[data-band="tall"] .pf{transform:translateX(calc(var(--cw-mat) + 10px + var(--cw-mat)*.68*var(--pi,0)))}
 /* HIT FOR: the number you act on, a big life-red numeral (40 px; 44 at 430; 32 at compact), never smaller than the question beside it */
 .centre .hit .n{font:900 32px/44px var(--f-display);margin:0 0 4px}   /* under life (34): BRIEF 2, DEV-7 */
 .centre .hit .lab{font-size:13px;line-height:15px;color:var(--ink-1)}
@@ -298,3 +285,17 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .stage:not([data-page="table"]) .veil{bottom:0}
 .stage:not([data-page="table"]) .insp-wrap{bottom:10px}
 .stage:not([data-page="table"]) .options .sheet{bottom:10px !important}
+
+/* =============================== v7.28 (user, 2026-11-29): the rail's extra playables, the pitched mark, the green pass =============================== */
+/* an extra on the hand rail (arsenal, weapon, equipment, hero, graveyard, banished) wears its zone on a brass tag across its top;
+   the first extra keeps a wider gap from the hand so the two groups read apart (a margin, so the row's step stays the same) */
+.cd.hand.xr .ztag{position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%);z-index:6;white-space:nowrap;padding:2px 7px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);font-size:11px;line-height:13px;letter-spacing:var(--track-caps);text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+.cd.hand.xr.dim .ztag,.cd.hand.xr.idle .ztag{background:var(--mat-3);color:var(--ink-1)}
+.handrow .cd.hand.xr.first{margin-left:10px}
+/* a card pitched for the cost stays where it was, sunk and marked: tap it again to take it back */
+.cd.hand.pitched{transform:translateY(10px);box-shadow:var(--e1),0 0 0 2px var(--brass)}
+.cd.hand.pitched>img{filter:brightness(.6)}
+.badge.pt{left:50%;top:38%;transform:translateX(-50%);background:var(--brass);color:var(--ink-inv);font:var(--t-label);font-size:11px;letter-spacing:var(--track-caps);text-transform:uppercase}
+/* the green pass: End turn, Pass, No block, No arsenal when the judge lists nothing else this seat can do */
+.btn.primary.go{background:linear-gradient(to bottom,#7FE9BF,var(--you));color:var(--you-ink);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 var(--you-lo),0 8px 16px rgba(0,0,0,.5)}
+.btn.primary.go:active,.btn.primary.go.pressed{background:linear-gradient(to bottom,#5FD4A6,#3CBF8E);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 1px 0 var(--you-lo),0 2px 6px rgba(0,0,0,.5)}

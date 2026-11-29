@@ -1,5 +1,11 @@
 # MOTION — how Dawnblade moves, sounds and feels (CRESCENDO)
 
+> **v7.28 — THE LINGER (user, 2026-11-29: "make each announcement linger for about a second").** At Standard speed every
+> slab (an opponent play, a reaction, NO BLOCK, a face-down arsenal) and the turn banner REST at least 1000 ms (`ui/director.js`
+> `LINGER`): the reaction slab 900 → 1000, the turn banner 900 total → 342 in + 1000 rest + 270 out; the accelerated queue
+> (§4.1) halves a hold but never below 1000. Quick and Instant keep their numbers. And the local AI waits for the queue to
+> drain before its next move (`ui/session.js` `holdWhile`), so its plays no longer pile into an accelerated queue.
+
 Author: the Motion & Feel Director. Authority for every `--m-*` token and every millisecond below.
 Companion: `mockups/motion-lab.html` (every key choreography, playable on a phone; its `:root` holds these tokens and its
 JS builds the timelines from them, so the lab and this file cannot drift). Binding context: `BRIEF.md`, `POLISH.md`,

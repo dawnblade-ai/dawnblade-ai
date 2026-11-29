@@ -82,15 +82,20 @@ function readTokens(el) {
 }
 
 /* ---------- speed (MOTION.md §4.4) ---------- */
+/* THE LINGER (user, 2026-11-29: "make each announcement linger for about a second so the players can have a fair chance to follow
+   what's happening"): at standard speed every announcement — a slab (their play, a reaction, NO BLOCK, a card set face down) and
+   the turn banner — RESTS at least `floor` ms, whatever the queue's pressure (the accelerated queue halves holds, never below it).
+   `banner` is the turn banner's rest. Quick and Instant are the player's own choice to go faster and keep their numbers. */
+var LINGER = 1000;
 var SPEEDS = {
-  standard: { d: 1,  hold: function (T, k) { return k === "own" ? T.glimpseOwn : T.holdAnnounce; } },
-  quick:    { d: .6, hold: function (T, k) { return k === "own" ? 250 : 700; } },
-  instant:  { d: 0,  hold: function (T, k) { return k === "own" ? 0 : 400; } }   /* the slab still shows 400 ms so a play is READ */
+  standard: { d: 1,  floor: LINGER, banner: LINGER, hold: function (T, k) { return k === "own" ? T.glimpseOwn : T.holdAnnounce; } },
+  quick:    { d: .6, floor: 0, banner: 500, hold: function (T, k) { return k === "own" ? 250 : 700; } },
+  instant:  { d: 0,  floor: 0, banner: 300, hold: function (T, k) { return k === "own" ? 0 : 400; } }   /* the slab still shows 400 ms so a play is READ */
 };
 function speedOf(x) {
   if (typeof x === "string" && SPEEDS[x]) return SPEEDS[x];
   if (typeof x === "number" && x >= 0 && isFinite(x))
-    return { d: x, hold: function (T, k) { return (k === "own" ? T.glimpseOwn : T.holdAnnounce) * x; } };
+    return { d: x, floor: LINGER * x, banner: LINGER * x, hold: function (T, k) { return (k === "own" ? T.glimpseOwn : T.holdAnnounce) * x; } };
   return SPEEDS.standard;
 }
 
@@ -120,8 +125,10 @@ function makeCtx(o) {
       if (c.skipping) return 0;
       var k = o.accel ? .5 : 1;
       if (kind === "own") return rnd(o.sp.hold(T, "own") * k);
-      if (kind === "announce") return rnd(o.sp.hold(T, "announce") * k);
-      if (kind === "reaction") return rnd(o.sp.hold(T, "announce") * .6 * k);
+      var fl = o.sp.floor || 0;
+      if (kind === "announce") return rnd(Math.max(fl, o.sp.hold(T, "announce") * k));
+      if (kind === "reaction") return rnd(Math.max(fl, o.sp.hold(T, "announce") * .6 * k));
+      if (kind === "banner") return rnd(o.sp.banner || 0);
       if (kind === "reactionOwn") return rnd(T.glimpseOwn ? 300 * o.sp.hold(T, "own") / T.glimpseOwn * k : 0);
       return 0;
     },
@@ -491,10 +498,14 @@ KINDS.turn = { lane: "q", hooks: ["commit"], phases: [function (b, c) {
   var rest = "rotateY(" + a[1] + "deg) scale(1)";
   items.push(it("medal", 0, c.d(T.emph + 120), c.rm ? [{ transform: rest }, { transform: rest }] :
     [{ transform: "rotateY(" + a[0] + "deg) scale(1)" }, { transform: "rotateY(" + mid + "deg) scale(" + hump + ")", offset: .5 }, { transform: rest }], E.inout, { keep: true }));
-  var s = slabSide(b);
-  items.push(it("banner", 0, 900, c.rm ? [{ opacity: 0 }, { opacity: 1, offset: .38 }, { opacity: 1, offset: .7 }, { opacity: 0 }] :
-    [{ transform: "translate3d(" + (100 * s) + "%,0,0)", opacity: 1, offset: 0 }, { transform: "translate3d(0,0,0)", opacity: 1, offset: .38 },
-     { transform: "translate3d(0,0,0)", opacity: 1, offset: .7 }, { transform: "translate3d(" + (-100 * s) + "%,0,0)", opacity: 0, offset: 1 }], E.inout));
+  /* the banner slides in (342 ms), RESTS (THE LINGER: 1000 ms at standard) and slides out (270 ms); one animation, its offsets from those three */
+  var s = slabSide(b), bIn = c.rm ? 0 : c.d(342), bRest = c.skipping ? 0 : c.hold("banner"), bOut = c.rm ? 0 : c.d(270), bLen = bIn + bRest + bOut;
+  if (bLen > 0) {
+    var o1 = r2(bIn / bLen), o2 = r2((bIn + bRest) / bLen);
+    items.push(it("banner", 0, rnd(bLen), c.rm ? [{ opacity: 1, offset: 0 }, { opacity: 1, offset: o2 }, { opacity: 0, offset: 1 }] :
+      [{ transform: "translate3d(" + (100 * s) + "%,0,0)", opacity: 1, offset: 0 }, { transform: "translate3d(0,0,0)", opacity: 1, offset: o1 },
+       { transform: "translate3d(0,0,0)", opacity: 1, offset: o2 }, { transform: "translate3d(" + (-100 * s) + "%,0,0)", opacity: 0, offset: 1 }], E.inout));
+  }
   items.push(it("glow", c.d(700), c.d(T.fast), fadeKf(0, .6), "linear", { keep: true }));
   return ph("turn", items, [cue(0, "turn")]);
 }] };

@@ -40,6 +40,7 @@ const LAST_KEY = "dawnblade.crescendo.last";
 const DUMMY = "dummy";
 /* THE AI SEAT AT A HUMAN PACE (MOTION.md 4.2): one action a tick; a pass is quick, anything announced waits out its beat
    (the slab and the glimpse, ~1.7 s) plus the next think. A function of the action's kind only, never of a clock or a search. */
+const BUSY_CAP = 6000, BUSY_POLL = 80;   /* the AI waits for the table's beats at most 6 s a tick, looking every 80 ms */
 const aiPace = (prev, a) => !a ? 500 : a.t === "pass" ? 110 : a.t === "defend" ? 900 : 2000;
 
 /* the page's own storage seam (index.html `store`): the same "dawnblade." keys, so the ?server= door's remembered choice is shared */
@@ -434,13 +435,30 @@ function openLocal(opts, env){
   const seat = 0;
   /* only a PACED table has a beat to think behind; unpaced (pace=0) the loop runs to the end now, as it always did */
   const brain = pick.pace !== 0 ? makeBrain(env, pick, () => local && local.state()) : null;
+  /* THE AI WAITS FOR THE ANNOUNCER (user, 2026-11-29: "linger ... so the players can have a fair chance to follow"). At the human
+     pace the AI's next tick also waits until the table's beats have played out (`busy`, set by the table: the director's queue), up
+     to BUSY_CAP ms a tick, so its plays never pile up into an accelerated queue that halves every hold. Never a rule: only WHEN. */
+  let busy = null;
+  const timers = brain ? {later: (fn, ms) => brain.later(fn, ms), cancel: h => brain.cancel(h)} : {later: (fn, ms) => setTimeout(fn, ms), cancel: h => clearTimeout(h)};
+  const gated = pick.pace < 0 ? {
+    later(fn, ms){
+      const h = {in: null, w: null, dead: false};
+      h.in = timers.later(() => {
+        h.in = null; const t0 = Date.now();
+        const check = () => { h.w = null; if(h.dead) return; if(busy && Date.now() - t0 < BUSY_CAP && busy()){ h.w = setTimeout(check, BUSY_POLL); return; } fn(); };
+        check();
+      }, ms);
+      return h;
+    },
+    cancel(h){ if(!h) return; h.dead = true; if(h.in != null) timers.cancel(h.in); if(h.w != null) clearTimeout(h.w); }
+  } : brain ? timers : null;
   local = env.DawnLocal.createLocal({
     seat,
     state: dealt.state,
     reduce: env.DawnJudge.reduce,
     legal: env.DawnJudge.legal,
     policy: brain ? (st, i) => brain.policy(st, i, think) : think,
-    ...(brain ? {later: (fn, ms) => brain.later(fn, ms), cancel: h => brain.cancel(h)} : {}),
+    ...(gated ? {later: gated.later, cancel: gated.cancel} : {}),
     ...(pick.pace < 0 ? {pace: aiPace} : pick.pace > 0 ? {pace: pick.pace} : {}),
     onStep: e => { actions.push({s: e.seat, a: e.action}); if(brain) brain.request(e.next, 1 - seat); steps.forEach(fn => fn(e)); },
     onEvent: e => { events.push(e); evs.forEach(fn => fn(e)); },
@@ -477,6 +495,8 @@ function openLocal(opts, env){
       next.seating = call;
       return next;
     },
+    /* the table hands its "still announcing" predicate here (null clears it); only the human pace reads it */
+    holdWhile: fn => { busy = typeof fn === "function" ? fn : null; },
     start: () => { if(brain) brain.request(local.state(), 1 - seat); local.start(); },
     dispose: () => { if(brain) brain.dispose(); local.dispose(); },
     local
