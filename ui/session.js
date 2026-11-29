@@ -6,7 +6,7 @@
        { seat, names, heroKeys, state(), view(), legal(action) -> null|reason, submit(action) -> null|reason,
          subscribe(fn) -> unsubscribe   (fn(state) after every board push),
          onStep(fn) -> unsubscribe      (fn({seat, action, prev, next}) for every accepted action, either seat's),
-         heroArt(seat) -> card-art url, start(), dispose(), local }
+         heroArt(seat) -> card-art url, heroCard(seat) -> the resolved hero card (the mat's hero cell; null where unknown), start(), dispose(), local }
 
    NO NEW RULES, NO COPIES: the deal is the page's own (index.html's local table; test/helpers/pagedeal.js) —
    DawnCards.setCDN -> buildMaps(pool) -> DawnGame.parseDeck -> DawnBuild.buildMatch -> DawnJudge.newMatch, and the
@@ -114,12 +114,14 @@ function deal(pick, env){
     first: pick.first, seed: pick.seed
   }, {db, heroes, decks, ...(dummy ? {vanilla: {deck: env.DUMMY_DECK, gear: env.DUMMY_GEAR, hp: 42, int: env.DUMMY_INT, name: "The Dummy"}} : {})});
   const state = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed});
-  const art = [pick.hero, pick.foe].map(k => {
+  /* the hero's resolved card (the mat's hero cell wants the card itself; the bout wants only its art) */
+  const card = [pick.hero, pick.foe].map(k => {
     if(k === DUMMY) return null;
-    const h = heroes[k], r = env.DawnCards.resolveEntry(db, decks[k].hero, (h.code || "").slice(0, 3) || null);
-    return r && r.img ? r.img : null;
+    const h = heroes[k];
+    return env.DawnCards.resolveEntry(db, decks[k].hero, (h.code || "").slice(0, 3) || null) || null;
   });
-  return {state, names: m.names, heroKeys: m.heroKeys, art};
+  const art = card.map(r => r && r.img ? r.img : null);
+  return {state, names: m.names, heroKeys: m.heroKeys, art, card};
 }
 
 /* THE AI'S THINKING OFF THE FRAME PATH (ui/worker/ai.js). Sharp is one long task; the pace already leaves ~1.7 s between the AI's
@@ -321,6 +323,7 @@ function openNetworked(o, env){
     suggest: () => null,
     events: () => events.slice(), onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     heroArt: i => null,
+    heroCard: i => null,
     awaiting: () => waiting, onAwait: fn => { awaits.add(fn); return () => awaits.delete(fn); },
     throwNow(pick){
       if(waiting !== "throw") return "not waiting on a throw";
@@ -427,6 +430,7 @@ function openLocal(opts, env){
     events: () => events.slice(),
     onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     heroArt: i => dealt.art[i],
+    heroCard: i => dealt.card[i] || null,
     /* REMATCH: the same heroes, a fresh seed, the first turn by the coin and the winner's call (the AI winner always goes first) */
     rematch(o2){
       o2 = o2 || {};

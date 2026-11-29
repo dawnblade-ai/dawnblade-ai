@@ -280,3 +280,21 @@ html[data-band="compact"] .centre .hit .tip{margin-top:5px;font-size:11px;line-h
 .centre .hit .n.nohit{line-height:44px}
 @media (min-width:414px){.centre .hit .n.nohit{line-height:48px}}
 html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
+
+/* =============================== THE PAGER (docs/crescendo/MAT.md "The system") ===============================
+   Under the bout: three pages on one track, YOUR BOARD | THE TABLE | THEIR BOARD (ui/table.js PAGES orders them). The track is
+   n pages wide and its own `left` puts the home page exactly where the world has always been, so at rest on the table every box
+   is today's. Only `transform` moves it (set by the pager, 1:1 with the finger); will-change is set for the length of a pan. */
+.pager{flex:1;min-height:0;position:relative;overflow:hidden;overflow:clip;touch-action:pan-y;overscroll-behavior:none}
+.track{position:absolute;top:0;bottom:0;left:calc(var(--pg-home,1) * -100%);width:calc(var(--pg-n,3) * 100%);display:grid;grid-template-columns:repeat(var(--pg-n,3),1fr)}
+.pg{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+.pg>.mat-page{flex:1;min-height:0}
+/* the stand-in a side page shows until ui/mat.js is loaded */
+.mat-ph{flex:1;display:grid;place-items:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2,var(--ink-1))}
+/* the bout's portraits are the tap ways to the boards: a 44 x 56 box over each (the bout is shorter at the compact band: it fills it) */
+.por .porhit{position:absolute;left:50%;top:50%;width:44px;height:min(56px,var(--h-bout));transform:translate(-50%,-50%);z-index:3;cursor:pointer}
+/* overlays must look right on a mat page, where no hub lies under them: they run to the bottom edge */
+.stage:not([data-page="table"]){--an-bot:0px}
+.stage:not([data-page="table"]) .veil{bottom:0}
+.stage:not([data-page="table"]) .insp-wrap{bottom:10px}
+.stage:not([data-page="table"]) .options .sheet{bottom:10px !important}

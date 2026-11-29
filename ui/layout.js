@@ -40,7 +40,17 @@ function create(stage, me, remembered){
     const tray = box(q(".tray")), y0 = (bout ? bout.y + bout.h : 56) + slab + 10;
     return {x: (W() - w - pw) / 2, y: tray ? Math.min(y0, tray.y - h - 2) : y0, w, h};
   };
+  /* THE PAGER (docs/crescendo/MAT.md): the table's boxes live on the table page. While a mat page is settled over it they are
+     offscreen, and nothing flies to or from an offscreen box: such a place answers a card-sized box far off the layer (the layer
+     clips it), so a beat still runs, on time, and its end pose applies. The bout, the glimpse and the pile of small cards are
+     not on a page: they are real at any page. */
+  const OFF = {x: -2000, y: -2000, w: 64, h: 90};
+  const PAGE_FREE = {glimpse: 1, small: 1, bout: 1, loser: 1};
   const rect = (place, a, b) => {
+    if(L.offscreen && !PAGE_FREE[place] && L.offscreen()) return OFF;
+    return rectOn(place, a, b);
+  };
+  const rectOn = (place, a, b) => {
     switch(place){
       case "glimpse": return glimpse();
       case "small": { const g = glimpse(), w = tok("--cw-glimpse-pitch") || 92, h = tok("--ch-glimpse-pitch") || 128; return {x: g.x + g.w + 8, y: g.y + (a || 0) * (h + 16), w, h}; }
@@ -65,7 +75,8 @@ function create(stage, me, remembered){
   const el = (name, seat) => {
     const side = `.side.${who(seat)}`;
     switch(name){
-      case "world": return q(".world");
+      /* the hit's shake: the page that shows (the table's world, or the mat that lies over it): every page shakes alike, the hub and the bout stay */
+      case "world": { const pg = L.offscreen && L.offscreen() ? q(".pg:not([inert]) > .mat-page") || q(".pg:not([inert])") : null; return pg || q(".world"); }
       case "flash": return q(`${side} .bar .flash`);
       case "ghost": return q(`${side} .bar .ghost`);
       case "fill": return q(`${side} .bar .fill`);

@@ -1,0 +1,253 @@
+/* THE PAGER (ui/table.js PAGES / makePager, ui/app.js holdHistory, ui/layout.js offscreen, ui/director.js makeResolver, ui/session.js heroCard):
+   the pure and fakeable halves of docs/crescendo/MAT.md "The system", no browser (tools/ui-drive.js --only mat is the page). Every rule
+   here was sabotaged once when written (the number changed, the drill turned red). */
+const test = require("node:test");
+const assert = require("node:assert");
+const T = require("../ui/table.js");
+const App = require("../ui/app.js");
+const Layout = require("../ui/layout.js");
+const Dir = require("../ui/director.js");
+
+const W = 393;
+
+test("PAGES: your board | the table | their board, ONE constant; the table is home and rests at 0", () => {
+  assert.deepStrictEqual(T.PAGES, ["you", "table", "opp"]);
+  assert.strictEqual(T.HOME, "table");
+  assert.strictEqual(T.restX(1, W), 0);
+  assert.strictEqual(T.restX(0, W), W, "your board is the LEFT page: the track sits a page to the right to show it");
+  assert.strictEqual(T.restX(2, W), -W);
+});
+
+test("the axis is picked in the first 10 px: |dx| > 1.2 |dy| is a page pan", () => {
+  assert.strictEqual(T.pagerAxis(9, 0), null);
+  assert.strictEqual(T.pagerAxis(0, 9.9), null);
+  assert.strictEqual(T.pagerAxis(10, 0), "x");
+  assert.strictEqual(T.pagerAxis(12, 9), "x");    /* 12 > 1.2 * 9 = 10.8 */
+  assert.strictEqual(T.pagerAxis(10, 9), "y");    /* 10 < 10.8: not ours */
+  assert.strictEqual(T.pagerAxis(-14, 3), "x");
+  assert.strictEqual(T.pagerAxis(3, 14), "y");
+});
+
+test("the track follows the finger 1:1 and rubber-bands (x0.35) past either end", () => {
+  assert.strictEqual(T.pagerX(1, 100, W), 100);
+  assert.strictEqual(T.pagerX(1, -100, W), -100);
+  assert.strictEqual(T.pagerX(0, 50, W), W + 50 * 0.35, "past your board: banded");
+  assert.strictEqual(T.pagerX(0, -50, W), W - 50, "back toward the table is 1:1");
+  assert.strictEqual(T.pagerX(2, -50, W), -W - 50 * 0.35, "past their board: banded");
+  assert.strictEqual(T.pagerX(2, 50, W), -W + 50);
+  assert.ok(Math.abs(T.pagerX(1, 3 * W, W) - (W + 2 * W * 0.35)) < 1e-9, "a drag longer than a page still bands from the end, never beyond it");
+});
+
+test("release commits past 30 % of the width, or past 0.4 px/ms; else it snaps back; one page at most; the ends hold", () => {
+  assert.strictEqual(T.pagerLand(1, 0.29 * W, 0, W), 1);
+  assert.strictEqual(T.pagerLand(1, 0.31 * W, 0, W), 0, "right = your board (the left page)");
+  assert.strictEqual(T.pagerLand(1, -0.31 * W, 0, W), 2, "left = their board");
+  assert.strictEqual(T.pagerLand(1, 0.05 * W, 0.41, W), 0, "a flick");
+  assert.strictEqual(T.pagerLand(1, -0.05 * W, -0.41, W), 2);
+  assert.strictEqual(T.pagerLand(1, 0.05 * W, 0.39, W), 1, "slower than a flick");
+  assert.strictEqual(T.pagerLand(1, 3 * W, 5, W), 0, "never two pages");
+  assert.strictEqual(T.pagerLand(0, 0.9 * W, 2, W), 0, "your board is the first page");
+  assert.strictEqual(T.pagerLand(2, -0.9 * W, -2, W), 2, "their board is the last");
+  assert.strictEqual(T.pagerLand(0, -0.4 * W, 0, W), 1, "back toward home commits too");
+  assert.strictEqual(T.pagerLand(2, 0.4 * W, 0, W), 1);
+});
+
+/* ---- the pager's runtime on a fake DOM ---- */
+function rig(opts){
+  const L = {}, tr = {style: {transform: "", willChange: "", setProperty(k, v){ this[k] = v; }}, mid: null, anims: []}, pages = [], clock = {t: 1000};
+  if(opts && opts.animate) tr.animate = () => { const a = {cancelled: false, cancel(){ a.cancelled = true; }}; tr.anims.push(a); return a; };
+  const el = {clientWidth: W, firstElementChild: tr, addEventListener: (n, f) => { L[n] = f; }, removeEventListener: n => { delete L[n]; }, setPointerCapture(){}, releasePointerCapture(){}};
+  const R = {document: {documentElement: {}}, getComputedStyle: () => ({getPropertyValue: () => "220ms", transform: tr.mid != null ? "matrix(1,0,0,1," + tr.mid + ",0)" : tr.style.transform ? "matrix(1,0,0,1," + /\(([-\d.]+)px/.exec(tr.style.transform)[1] + ",0)" : "none"}),
+    DOMMatrix: class { constructor(t){ this.m41 = +/matrix\(1,0,0,1,([-\d.]+),0\)/.exec(t)[1]; } },
+    addEventListener(n, f){ L["win:" + n] = f; if(/^pointer(move|up|cancel)$/.test(n)) L[n] = f; }, removeEventListener(n){ delete L["win:" + n]; if(/^pointer(move|up|cancel)$/.test(n)) delete L[n]; }, matchMedia: () => ({matches: false}), performance: {now: () => clock.t},
+    setTimeout, clearTimeout};
+  const o = {off: false}, pg = T.makePager({root: R, onPage: (id, how) => pages.push([id, how]), off: () => o.off});
+  pg.ref(el);
+  const ev = (type, x, y, extra) => ({type, pointerId: 1, pointerType: "mouse", button: 0, clientX: x, clientY: y, timeStamp: clock.t, target: {closest: () => null}, preventDefault(){}, stopPropagation(){}, ...extra});
+  const swipe = (x0, y0, dx, dy, n, dt, target) => {
+    L.pointerdown(ev("pointerdown", x0, y0, target ? {target} : {}));
+    for(let k = 1; k <= n; k++){ clock.t += dt; L.pointermove(ev("pointermove", x0 + dx * k / n, y0 + dy * k / n)); }
+    L.pointerup(ev("pointerup", x0 + dx, y0 + dy));
+  };
+  return {pg, L, tr, pages, o, swipe, ev, clock, key: k => L["win:keydown"]({key: k, target: {tagName: "DIV"}})};
+}
+const px = r => parseFloat(/translate3d\(([-\d.]+)px/.exec(r.tr.style.transform)[1]);
+
+test("makePager: a slow 40 % drag right lands on your board; the track rests where the page is", () => {
+  const r = rig();
+  r.swipe(200, 300, 0.4 * W, 3, 10, 30);
+  assert.strictEqual(r.pg.g.page, "you");
+  assert.deepStrictEqual(r.pages.map(p => p[0]), ["you"]);
+  assert.strictEqual(r.tr.style.transform, "translate3d(" + W + "px,0,0)");
+  r.swipe(200, 300, -0.4 * W, 3, 10, 30);
+  assert.strictEqual(r.pg.g.page, "table");
+  assert.strictEqual(r.tr.style.transform, "", "at rest on the table the track carries no transform: every box is today's");
+});
+
+test("makePager: a drag under 30 % and slow snaps back; a vertical drag is not a pan; the hand row owns its own swipes", () => {
+  const r = rig();
+  r.swipe(200, 300, 0.2 * W, 2, 10, 40);
+  assert.strictEqual(r.pg.g.page, "table"); assert.deepStrictEqual(r.pages, []);
+  r.swipe(200, 300, 20, 200, 10, 30);
+  assert.strictEqual(r.pg.g.page, "table"); assert.strictEqual(r.tr.style.transform, "", "a vertical drag never moved the track");
+  r.swipe(200, 600, 0.8 * W, 0, 10, 30, {closest: s => s === ".handrow" ? {} : null});
+  assert.strictEqual(r.pg.g.page, "table", "a swipe that starts on the hand row never turns the page");
+});
+
+test("makePager: a flick commits, mid-drag the track is 1:1, the end rubber-bands", () => {
+  const r = rig();
+  r.L.pointerdown(r.ev("pointerdown", 200, 300));
+  r.clock.t += 10; r.L.pointermove(r.ev("pointermove", 240, 301));
+  assert.strictEqual(r.tr.style.transform, "translate3d(40px,0,0)", "1:1 from the first frame after the lock");
+  r.L.pointerup(r.ev("pointerup", 240, 301));
+  assert.strictEqual(r.pg.g.page, "you", "40 px in 10 ms is 4 px/ms: a flick");
+  r.L.pointerdown(r.ev("pointerdown", 200, 300)); r.clock.t += 400; r.L.pointermove(r.ev("pointermove", 320, 300));
+  assert.ok(Math.abs(px(r) - (W + 120 * 0.35)) < 1e-9, "past your board it bands: " + r.tr.style.transform);
+  r.clock.t += 300; r.L.pointerup(r.ev("pointerup", 320, 300));
+  assert.strictEqual(r.pg.g.page, "you"); assert.strictEqual(r.tr.style.transform, "translate3d(" + W + "px,0,0)");
+});
+
+test("makePager: a finger that stopped before it lifted has no velocity (a 22 % drag, then a rest, snaps back)", () => {
+  const r = rig();
+  r.L.pointerdown(r.ev("pointerdown", 200, 300));
+  for(let k = 1; k <= 8; k++){ r.clock.t += 16; r.L.pointermove(r.ev("pointermove", 200 + 0.22 * W * k / 8, 300)); }
+  r.clock.t += 150; r.L.pointerup(r.ev("pointerup", 200 + 0.22 * W, 300));
+  assert.strictEqual(r.pg.g.page, "table");
+  r.L.pointerdown(r.ev("pointerdown", 200, 300));
+  for(let k = 1; k <= 8; k++){ r.clock.t += 16; r.L.pointermove(r.ev("pointermove", 200 + 0.22 * W * k / 8, 300)); }
+  r.clock.t += 5; r.L.pointerup(r.ev("pointerup", 200 + 0.22 * W, 300));
+  assert.strictEqual(r.pg.g.page, "you", "the same drag released at speed (0.6 px/ms) is a flick");
+});
+
+test("makePager: a finger that lands on a settling track freezes it where it is, and a plain lift finishes the settle", () => {
+  const r = rig({animate: true});
+  r.key("ArrowLeft");                                   /* the slide to your board starts: the end pose is the style, an animation carries it */
+  assert.strictEqual(r.tr.style.transform, "translate3d(" + W + "px,0,0)"); assert.strictEqual(r.tr.anims.length, 1);
+  r.tr.mid = 150;                                       /* the track is 150 px into its slide */
+  r.L.pointerdown(r.ev("pointerdown", 200, 300));
+  assert.ok(r.tr.anims[0].cancelled, "the slide stopped under the finger"); assert.strictEqual(r.tr.style.transform, "translate3d(150px,0,0)");
+  r.tr.mid = null; r.L.pointerup(r.ev("pointerup", 200, 300));
+  assert.strictEqual(r.pg.g.page, "you"); assert.strictEqual(r.tr.style.transform, "translate3d(" + W + "px,0,0)", "a tap on a settling track does not strand it");
+  assert.strictEqual(r.tr.anims.length, 2);
+});
+
+test("makePager: a pan hears its end on the window (a lift over a sheet that opened), and a mouse that moves with no button down ends it", () => {
+  const r = rig();
+  r.L.pointerdown(r.ev("pointerdown", 200, 300)); r.clock.t += 20; r.L.pointermove(r.ev("pointermove", 230, 300));
+  assert.ok(r.pg.g.ptr && r.pg.g.ptr.axis === "x");
+  r.clock.t += 400; r.L.pointermove(r.ev("pointermove", 260, 300, {buttons: 0}));
+  assert.strictEqual(r.pg.g.ptr, null, "a hovering mouse does not drag the track");
+  assert.strictEqual(r.pg.g.page, "table", "a short, slow, abandoned pan snaps back");
+  assert.strictEqual(r.tr.style.transform, "");
+  assert.ok(r.L["win:pointerup"] && r.L["win:pointermove"] && r.L["win:pointercancel"], "the end is heard on the window");
+});
+
+test("makePager: keys step one page and clamp at the ends; a sheet (off) owns the touch and the keys; a form field keeps its arrows", () => {
+  const r = rig();
+  r.key("ArrowRight"); assert.strictEqual(r.pg.g.page, "opp");
+  r.key("ArrowRight"); assert.strictEqual(r.pg.g.page, "opp");
+  r.key("ArrowLeft"); r.key("ArrowLeft"); assert.strictEqual(r.pg.g.page, "you");
+  r.key("ArrowLeft"); assert.strictEqual(r.pg.g.page, "you");
+  r.o.off = true;
+  r.key("ArrowRight"); assert.strictEqual(r.pg.g.page, "you", "an open sheet owns the keys");
+  r.swipe(200, 300, -0.9 * W, 0, 10, 30); assert.strictEqual(r.pg.g.page, "you", "and the touch");
+  r.o.off = false;
+  r.L["win:keydown"]({key: "ArrowRight", target: {tagName: "INPUT"}}); assert.strictEqual(r.pg.g.page, "you");
+  const n = r.pages.length;
+  r.pg.go("opp", "dot"); assert.strictEqual(r.pg.g.page, "opp"); assert.deepStrictEqual(r.pages[r.pages.length - 1], ["opp", "dot"]);
+  r.pg.go("opp", "dot"); assert.strictEqual(r.pages.length, n + 1, "going where you already are is no event");
+});
+
+test("makePager: abort (the table coming back by itself) drops the finger's pan; the next release is not a tap", () => {
+  const r = rig();
+  r.L.pointerdown(r.ev("pointerdown", 200, 300)); r.clock.t += 30; r.L.pointermove(r.ev("pointermove", 260, 300));
+  r.pg.abort(); r.pg.go("table", "ask");
+  r.clock.t += 30; r.L.pointermove(r.ev("pointermove", 330, 300)); r.L.pointerup(r.ev("pointerup", 330, 300));
+  assert.strictEqual(r.pg.g.page, "table"); assert.strictEqual(r.tr.style.transform, "");
+});
+
+/* ---- history: back never drops a live game ---- */
+function fakeRoot(){
+  const stack = [{dawn: "arrival"}], at = {i: 0}, L = {};
+  const H = {pushState: s => { stack.length = at.i + 1; stack.push(s); at.i++; }, get state(){ return stack[at.i]; }, back(){ H.go(-1); },
+    go(n){ const to = at.i + n; if(to < 0 || to >= stack.length) return; at.i = to; setTimeout(() => L.popstate && L.popstate(), 0); }};
+  return {stack, at, H, root: {history: H, addEventListener: (n, f) => { L[n] = f; }, removeEventListener: n => { delete L[n]; }}};
+}
+const tick = () => new Promise(r => setTimeout(r, 5));
+
+test("history: a mat page pushes an entry, popstate returns home, the sentinel keeps a back gesture from leaving the game", async () => {
+  const f = fakeRoot(), h = {sentinel: false, mat: false, skip: 0, over: false}, went = [], pager = {go: (id, how) => { went.push([id, how]); }};
+  const off = App.holdHistory(f.root, h, pager);
+  assert.strictEqual(f.H.state.dawn, "table", "the sentinel is armed");
+  App.pageHistory(f.root, h, "you", "swipe");
+  assert.strictEqual(f.H.state.dawn, "mat"); assert.strictEqual(h.mat, true);
+  App.pageHistory(f.root, h, "opp", "portrait");
+  assert.strictEqual(f.stack.length, 3, "mat to mat adds no second entry");
+  f.H.go(-1); await tick();                               /* a back gesture on a mat page */
+  assert.deepStrictEqual(went, [["table", "pop"]]); assert.strictEqual(f.H.state.dawn, "table");
+  f.H.go(-1); await tick();                               /* a back gesture on the table: onto the arrival entry, then the sentinel is put back */
+  assert.strictEqual(f.H.state.dawn, "table", "the game stays on the page: the sentinel is re-armed");
+  App.pageHistory(f.root, h, "you", "swipe"); App.pageHistory(f.root, h, "table", "swipe");   /* home by the UI: its own back() is not a user's */
+  await tick();
+  assert.strictEqual(f.H.state.dawn, "table"); assert.strictEqual(h.mat, false);
+  assert.strictEqual(went.length, 1, "the UI's own back() did not call the pager again");
+  h.over = true; f.H.go(-1); await tick();
+  assert.strictEqual(f.H.state.dawn, "arrival", "once the game is over the sentinel is not re-armed: a back may leave");
+  off();
+});
+
+test("history: leaving the table unwinds what it pushed; with no history API nothing happens", async () => {
+  const f = fakeRoot(), h = {sentinel: false, mat: false, skip: 0, over: false};
+  const off = App.holdHistory(f.root, h, {go(){}});
+  App.pageHistory(f.root, h, "opp", "swipe");
+  off(); await tick();
+  assert.strictEqual(f.H.state.dawn, "arrival", "sentinel and mat entry both popped");
+  assert.doesNotThrow(() => App.holdHistory({}, {sentinel: false, mat: false, skip: 0}, {go(){}})());
+  App.pageHistory({}, {sentinel: false}, "you", "swipe");
+});
+
+/* ---- flights resolve only inside the table page ---- */
+test("layout: while a mat page shows, a table box answers off the layer (no flight lands on it); the bout is real at every page", () => {
+  const stage = {getBoundingClientRect: () => ({left: 0, top: 0, width: W, height: 660}), clientWidth: W, querySelector: () => null};
+  const L = Layout.create(() => stage, 0, new Map());
+  const grave = L.rect("grave", 1);
+  assert.ok(L.rect("chain").x > -100, "on the table page the (unmeasured) fallback is used");
+  L.offscreen = () => true;
+  ["chain", "grave", "deck", "arsenal", "wall", "pile", "oppHand", "hand"].forEach(pl => assert.ok(L.rect(pl, 0).x < -1000, pl + " is offscreen on a mat page"));
+  assert.ok(L.rect("bout", 0).x > -100, "the bout is not on a page");
+  assert.ok(L.rect("loser", 1).x > -100);
+  L.offscreen = () => false;
+  assert.deepStrictEqual(L.rect("grave", 1), grave);
+});
+
+test("layout: the shake moves the page that shows (the mat over the table), the world otherwise", () => {
+  const marks = {world: {n: "world"}, mat: {n: "mat"}};
+  const stage = {getBoundingClientRect: () => ({left: 0, top: 0, width: W, height: 660}), clientWidth: W,
+    querySelector: sel => sel === ".world" ? marks.world : sel === ".pg:not([inert]) > .mat-page" ? marks.mat : null};
+  const L = Layout.create(() => stage, 0, new Map());
+  assert.strictEqual(L.el("world"), marks.world);
+  L.offscreen = () => true;
+  assert.strictEqual(L.el("world"), marks.mat);
+});
+
+test("director: a flight never resolves to a card inside a side page", () => {
+  const inMat = {id: "mat", closest: s => /page-you/.test(s) ? {} : null}, onTable = {id: "table", closest: () => null};
+  const res = Dir.makeResolver({querySelector: () => inMat, querySelectorAll: () => [inMat, onTable]});
+  assert.strictEqual(res("uid:7", {}), onTable);
+  assert.strictEqual(Dir.makeResolver({querySelector: () => onTable, querySelectorAll: () => [onTable]})("uid:7", {}), onTable);
+  assert.strictEqual(Dir.makeResolver({querySelector: () => inMat, querySelectorAll: () => [inMat]})("uid:7", {}), null, "only a mat copy: no target, the beat applies its end pose");
+});
+
+/* ---- the hero card for the mat's hero cell ---- */
+test("session: the dealt table carries each hero's resolved card (the dummy's seat: null)", () => {
+  const W0 = require("./helpers/extract").loadData(), env = {...W0, DAWN_POOL: require("../data/pool.js")};
+  Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view"})
+    .forEach(([k, f]) => { env[k] = require("../engine/" + f + ".js"); });
+  const S = require("../ui/session.js");
+  const d = S.deal({hero: "iyslander", foe: "viserai", seed: "2", first: 0}, env);
+  assert.strictEqual(d.card.length, 2);
+  d.card.forEach((c, i) => { assert.ok(c && c.name && Array.isArray(c.ty), "seat " + i + " has a card"); assert.strictEqual(d.art[i], c.img || null, "the art is the card's own image"); });
+  assert.match(d.card[0].name, /Iyslander/i); assert.match(d.card[1].name, /Viserai/i);
+  const x = S.deal({hero: "iyslander", foe: S.DUMMY, seed: "2", first: 0}, env);
+  assert.strictEqual(x.card[1], null); assert.strictEqual(x.art[1], null);
+});

@@ -17,7 +17,7 @@
   else root.DawnUIApp = factory(root);
 })(typeof self !== "undefined" ? self : this, function(root){
 
-let current = null, director = null, audioOn = false;
+let current = null, director = null, audioOn = false, curPager = null;
 
 function dir(){
   if(director) return director;
@@ -81,6 +81,38 @@ function startFinder(hero, ranked, hooks){
   }, hooks);
 }
 
+/* ---- BACK NEVER DROPS A LIVE GAME (docs/crescendo/MAT.md "The system") ----
+   The table keeps one SENTINEL entry on the history stack, and a mat page (the side pages of the pager) pushes one more. A back
+   gesture (the iOS edge swipe, the Android button) then pops the mat page, home, or pops the sentinel and has it put back; it never
+   leaves play.html mid-game. Once the game is over the sentinel is not re-armed, and leaving the table unwinds what it pushed.
+   `h` is {sentinel, mat, skip, over}. Pure of React: a drive and a node drill may call it with a fake `root`. */
+function holdHistory(r, h, pager){
+  const H = r.history;
+  if(!H || !H.pushState) return () => {};
+  const push = kind => { try { H.pushState({dawn: kind}, ""); return true; } catch(e){ return false; } };
+  h.sentinel = push("table");
+  const pop = () => {
+    if(h.skip > 0){ h.skip--; return; }
+    if(h.mat){ h.mat = false; if(pager.go) pager.go("table", "pop"); return; }   /* the mat's own entry went: the table, the sentinel stays */
+    if(h.sentinel && !h.over) push("table");                                     /* the sentinel went: put it back, stay */
+    else h.sentinel = false;
+  };
+  r.addEventListener("popstate", pop);
+  return () => {
+    r.removeEventListener("popstate", pop);
+    const n = (h.sentinel ? 1 : 0) + (h.mat ? 1 : 0);
+    h.sentinel = h.mat = false;
+    if(n && H.state && H.state.dawn){ try { H.go(-n); } catch(e){} }
+  };
+}
+/* the pager chose a page (not a back gesture): going onto a mat page pushes its entry, coming home pops it */
+function pageHistory(r, h, id, how){
+  const H = r.history;
+  if(!H || !h.sentinel) return;
+  if(id !== "table" && !h.mat){ try { H.pushState({dawn: "mat"}, ""); h.mat = true; } catch(e){} }
+  else if(id === "table" && h.mat && how !== "pop"){ h.mat = false; h.skip++; try { H.back(); } catch(e){ h.skip--; } }
+}
+
 /* ---- the table and what lies over it ---- */
 function TableScreen(p){
   const P = root.htmPreact, html = P.html, useState = P.useState, useEffect = P.useEffect, useRef = P.useRef;
@@ -96,13 +128,14 @@ function TableScreen(p){
   const rk = useState(null), rec = rk[0], setRec = rk[1], recorded = useRef(false), cancelRec = useRef(null);
   const ctx = p.ctx || null, CP = root.DawnUICircuitPlay;
   const timer = useRef(null);
+  const pager = useRef({}).current, hist = useRef({sentinel: false, mat: false, skip: 0, over: false}).current;
   /* THE SHEETS ARE TOLD FROM THIS PHONE'S SIDE (v7.24): a networked table can seat this phone as seat 1, and the pad, the result and
      "who went first" read seat 0 as "you". Every engine seat they are handed goes through `rel` here, once. */
   const me = s && s.seat === 1 ? 1 : 0, rel = i => i == null ? null : i === me ? 0 : 1;
   if(s && !pad.current){ const g = s.state(); pad.current = Pad.empty([g.sides[me].hp, g.sides[1 - me].hp]); }
   useEffect(() => {
     if(!s) return;
-    current = s;
+    current = s; curPager = pager;
     const off1 = s.onStep(step => {
       pad.current = Pad.record(pad.current, step, me);
       try { A.say(step, s.seat).forEach(l => { if(l.k !== "life" && l.k !== "again") log.current.push({head: l.head, sub: l.sub || ""}); }); } catch(e){}
@@ -128,10 +161,12 @@ function TableScreen(p){
     const off3 = s.onPhase ? s.onPhase(ph => setDropped(K.netStage(s) === "drop")) : null;
     const poll = s.networked ? setInterval(() => setDropped(K.netStage(s) === "drop"), 500) : null;
     if(!s.networked) s.start();
-    return () => { off1(); off2(); if(off3) off3(); if(poll) clearInterval(poll); clearTimeout(timer.current); if(cancelRec.current) cancelRec.current(); s.dispose(); if(current === s) current = null; };
+    const unhold = holdHistory(root, hist, pager);
+    return () => { unhold(); off1(); off2(); if(off3) off3(); if(poll) clearInterval(poll); clearTimeout(timer.current); if(cancelRec.current) cancelRec.current(); s.dispose(); if(current === s){ current = null; curPager = null; } };
   }, []);
   if(!s) return html`<${Failed} why=${String(made.err && made.err.message || made.err)}/>`;
 
+  hist.over = !!live.over;
   const heroName = k => K.catalog.byKey(k) ? K.firstName(K.catalog.byKey(k).n) : null;
   const names = ["You", heroName(s.heroKeys[1]) || s.names[1] || "They"];
   const first = rel(s.state().firstPlayer != null ? s.state().firstPlayer : s.pick && s.pick.first != null ? s.pick.first : 0);   /* the engine's field (makeGame), from this phone's side */
@@ -155,7 +190,7 @@ function TableScreen(p){
     s.askRematch().then(x => { if(x && x.state === "ready") go(); }, () => setAsking(false));
   };
   return html`<div class="tablewrap" style="display:contents">
-    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad}/>
+    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped)}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
       ${over.menu && !live.over ? html`<${K.Menu} session=${s} director=${dir()} daily=${!!(ctx && ctx.kind === "daily")} log=${log.current} onClose=${shut} onConcede=${concede}/>` : null}
       ${over.pad && !live.over ? html`<${Pad.PadSheet} pad=${pad.current} names=${names} first=${first} turn=${turn} onClose=${shut}/>` : null}
@@ -327,5 +362,5 @@ function mount(el){
   return current;
 }
 
-return {mount, session: () => current, director: dir, fromQuery};
+return {mount, session: () => current, pager: () => curPager, director: dir, fromQuery, holdHistory, pageHistory};
 });
