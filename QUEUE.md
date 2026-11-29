@@ -4,47 +4,44 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (CEO session_013xG9x9EoVAFjod7a9BTree, 2026-11-29, at v7.25)
+## HANDOFF — START HERE (CEO session_013xG9x9UvZQKus55Hoo8bjs, 2026-11-29, at v7.26)
 
-**SHIPPED v7.25: THE MAT PAGES** (`docs/crescendo/MAT.md` rev 2, `SCREENS-MAT.md`; the CRESCENDO README's Next and
-session log are current). play.html is three pages under a fixed bout: YOUR BOARD | THE TABLE (unchanged) | THEIR
-BOARD. Each board is the WC-coverage camera's half: the classic 3×7 layout, cards sideways facing their owner, theirs
-turned 180°; every card, the hero included, opens the inspect sheet; the piles open a browser. The user's words were
-"swipe left to see the left side of the table, swipe right to see the right"; the build reads that as a natural pager
-(drag right brings your board in from the left; ← and the left portrait do the same). `PAGES` is one constant if the
-user meant the other direction. The user has not seen the pages yet.
+**FIRST, EVERY SESSION: READ THE JUDGE'S INBOX.** The user is starting to test and asked that JUDGE!! reports go straight
+to the database for us to read. v7.26 does that: `node tools/reports.js` lists the open reports, `show J<n>` prints one
+(note, kind, invariants, events, the feed's tail; the whole JSON to a file), `replay J<n>` deals and plays a play.html
+report again onto its reported board (wire.hash), `mark J<n> seen|fixed|wontfix|dup "words"` triages. Fix what the
+reports show before new work; mark `fixed` with the release ("v7.27: …"). J5 is the release smoke test (wontfix).
+The inbox: `public.reports` (`server/supabase/013_reports.sql`, run on the project), written only by the function's
+`report` op; 120/hour and 5000 open caps. A classic-board report has no replay (the trainer keeps no action log).
 
-**State:** live = **v7.25** on `main` (livecheck ALL PASS); function v7.25 stamped (`DEPLOYED.json`). **WIRE_V 50**,
-DATA_VER sage-v19, 17 heroes. SQL unchanged. No engine change: `npm run play '' '' 3` byte-identical to v7.24.
-**WORKERS: NONE.** Gate: `npm test` 4799 / fail 0 / skipped 5; scenes, fairness, chaos (engine, UI with swipes), flow,
-circuit and `ui-drive` (both engines × 4 viewports, mat section twice) clean.
+**SHIPPED v7.26:** JUDGE!! → the inbox on both pages (kind chips, the reference `J<n>` shown, honest failure words +
+the file; play.html's menu row says when "the judge noticed" an AI refusal, a stall or an invariant error); report v3
+(`kind page client replay hash events`, `report.fit` under the 200 KB cap). Three Sonnet teams: REJOIN on play.html
+(`SCREENS-REJOIN.md`), the HERO SHEET (`SCREENS-HERO.md`, `ui/hero.js`, tap a hero on a mat page), REVIEW-3
+(`REVIEW-3.md`: 12 items, #1 the 320-wide table and #2 the scrim drag turns the page FIXED; the WebKit T1 settle flake FIXED).
 
-**What the merge taught (in the README's session log):** a new stylesheet must scope its rules (`mat.css`'s bare
-`.mn`/`.mh` reached the menu sheets; now held by `test/ui-sync.test.js`); a press on the announcer's scrim is a skip,
-so a page drive must land live AI beats before it drags; headless WebKit's mouse moves take 10–140 ms each, so a
-velocity check runs at the page's own clock (`flick` in `tools/ui-drive.js`).
+**State:** live = **v7.26** on `main` (livecheck ALL PASS); function v7.26 stamped (`DEPLOYED.json`, version 204).
+**WIRE_V 50**, DATA_VER sage-v19, 17 heroes. SQL: 013 run. No rules change. **WORKERS: NONE.**
+Gate (clean worktree of 586f393): `npm test` 4819 / fail 0 / skipped 5; scenes 107/0; fairness 0; flow drive and
+`tools/ui-hero-drive.js` both engines PASS; `tools/judge-drive.js` ALL PASS (both pages; a page-sent report replays
+onto its own hash); Babel blocks compile. NOT run this release: `tools/ui-drive.js` whole (REVIEW-3 ran t1/mat/states
+on both engines), chaos/trainchaos (no engine or trainer-rule change).
 
-**NEXT:** (1) the real iPhone on `…/play.html` (the user) — the mat pages, the swipe, the tall band; (2) REVIEW-3 with
-real art on both engines, stills AND motion, the mat pages included — and decide whether a sideways drag on the
-announcer's scrim should turn the page (today it skips the announcement); (3) the user's call on making play.html
-the default (Q17) and porting classic-only features (Q18; the mats' hero card and pile browser cover part of "the
-full hero sheet").
+**NEXT:** (1) the inbox, every session; (2) the real iPhone (the user): mat pages, swipe, rejoin, the hero sheet, JUDGE!!
+Send; (3) REVIEW-3's open items #3–#12 (each names its owner file); F3's peek → the hero sheet needs a flow-3 mockup
+change first; (4) the user's call on making play.html the default (Q17) — of Q18's list only the hub, Trophies, the
+Judge's quiz and a general rename remain classic-only.
 
-**OPEN ITEMS:** **S** the simultaneous KO (CR 4.5.4a: a draw): unreachable in today's pool (no card text hits both
-heroes); seat 0 is checked first in `judge.winCheck`; the fix spans the engine, `server/referee.js`, a SQL migration
-(006 pins `(how = 'stalemate') = (winner is null)`) and the clients' result validators. **S** C4's form strip needs a
-per-player recent-results field from the server (Q19). **S** WebKit T1 box-match flakes are NOT load-dependent: on a quiet machine v7.23 and v7.24 alike fail 1–3 of 4
-viewports (4.2 px, or the turn medallion mid-pop at 14 px) with 56–57 texts where rest has 54 — the settle captures
-while an announcement is still on screen; make `tools/ui-drive.js`'s T1 settle wait for the announcer's queue (v7.25's
-two full runs passed all 4). Standing:
-the AI tick's worst ~400 ms at 4x (Sharp bound; in the Worker it never blocks the page); **H** the coach loses slow
-attrition games to the Dummy; Chromium file:// loses the stored Ranked choice on some reloads (the flow drive notes it).
+**OPEN ITEMS:** **S** the simultaneous KO (CR 4.5.4a: a draw), unreachable in today's pool (engine + referee + SQL 006 +
+validators together). **S** C4's form strip needs a server field (Q19). **UI** the "judge noticed" hint's positive case
+is not driven (no way to provoke an AI refusal on the real page); a two-phone room page reload is not rejoinable (a room
+keeps no key). **H** the coach loses slow attrition games to the Dummy. The AI tick's worst ~400 ms at 4x (in the Worker).
+Chromium file:// can lose a stored key across a reload (the rejoin drive reseeds it and says so; WebKit is strict).
 
-**NEEDS A RULING (defaults standing):** README Q1–Q28 (Q21–Q28 the mat pages, in MAT.md rev 2, applied in v7.25; Q17 default flip ASKED; Q18 default: rejoin and the hero sheet
-first; Q19 not yet; Q20 applied), SCREENS-CIRCUIT.md Q1–Q20.
+**NEEDS A RULING (defaults standing):** README Q1–Q28 (Q17 default flip ASKED; Q18: rejoin + hero sheet PORTED),
+SCREENS-CIRCUIT.md Q1–Q20, REVIEW-3 #5–#6 (design questions).
 
-**How to run the shop:** QUEUE-ARCHIVE.md, top. This thread: Sonnet teams with disjoint file sets in their own
-worktrees (`isolation: worktree`; they branch from main, so release first); read each report's "workaround" and
-"exempted" lines before merging; gate in a CLEAN `git worktree` of the release commit; `npm run play '' '' 3`
-compared byte-for-byte across releases; `tools/ui-drive.js` whole runs longer than a 10-minute foreground call — run it
-in the background.
+**How to run the shop:** QUEUE-ARCHIVE.md, top. Sonnet teams with disjoint file sets in worktrees (`isolation:
+worktree`; they branch from main); read each report's "workaround" and "exempted" lines before merging; gate in a CLEAN
+`git worktree` of the release commit; a new body in an engine file can duplicate another drill's sabotage anchor
+(v7.26) — run the full `npm test`, not only `quick`, before merging teams.
