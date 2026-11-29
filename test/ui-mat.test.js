@@ -192,7 +192,7 @@ test("a card drawn on a mat or in the pile browser carries data-muid and NEVER d
   const mat = read("ui/mat.js"), pan = read("ui/panels.js"), card = read("ui/card.js");
   const code = s => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:\\])\/\/[^\n]*/g, "$1");
   assert.ok(!/data-uid/.test(code(mat)), "ui/mat.js mentions data-uid");
-  const pile = pan.slice(pan.indexOf("function Pile"), pan.indexOf("function Options"));
+  const pile = pan.match(/function Pile[\s\S]*?\nfunction Options/)[0];
   assert.ok(pile.length > 200 && !/data-uid/.test(code(pile)), "the pile browser mentions data-uid");
   [[mat, 6], [pile, 2]].forEach(([src, min]) => {
     const uses = [...src.matchAll(/<\$\{(?:F|K\.Face|B|K\.Back)\}[^>]*>/g)].map(m => m[0]);
