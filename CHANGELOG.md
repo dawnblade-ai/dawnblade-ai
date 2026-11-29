@@ -1,3 +1,38 @@
+## v7.26 — JUDGE!! sends straight to the judge; play.html gains rejoin and the hero sheet
+
+- **JUDGE!! sends the report to the judge** (the user's ask, 2026-11-29). On play.html (Menu → JUDGE!! Report a problem)
+  and on the classic board, *Send to the judge* stores the whole board, the note and an optional kind (Rules · The AI ·
+  Screen · Other) in the database, and the sheet shows the reference it was filed under (`J123`). Nothing is claimed
+  that did not happen: an unreachable server, a full inbox or a game too long to send each say so plainly and offer the
+  file instead (Copy and Save stay on the classic sheet).
+- **A play.html report is the game itself.** It carries the deal's recipe (heroes, seed, who went first) and every
+  accepted action, both seats', plus the state's fingerprint: `node tools/reports.js replay J123` deals and plays it
+  again and lands on the reported board (proven on the real page by `tools/judge-drive.js`). It also carries the phone's
+  visible box and band, so a "Screen" report names the screen. Report format v3 (`engine/report.js`; `fit` trims the
+  oldest feed lines, then the replay, never the board, to stay under the server's 200 KB cap).
+- **The inbox** is `public.reports` (`server/supabase/013_reports.sql`, run on the project): row-level security forced,
+  nothing for the public key; the function's new `report` op is the only writer, capped at 120 reports an hour and 5000
+  open. The operator reads it with `node tools/reports.js` (list · show · replay · mark).
+- Drills: `test/judge-inbox.test.js` (the referee op and every refusal, `sendReport`, report v3 and `fit`, a replay
+  round trip with a tampered log caught); `tools/sql-pglite.js` (001..013) and `tools/sql-sab-013.js` (12 sabotages);
+  `tools/judge-drive.js` (both pages at 393×852 and 320×568: boxes, the reference, the failure words, the file).
+- **The judge noticed.** On play.html the menu's JUDGE!! row says "The judge noticed a problem — send it" when the engine
+  itself flagged something this game (the AI's refused play, a stall, a broken-state invariant).
+- **Back to your table** (play.html, `docs/crescendo/SCREENS-REJOIN.md`). A reload at a server table offers "Back to your
+  table" on the title and reseats you in the same game; a table that is gone, a chair that is not yours or one that was
+  taken each say so; a silent server keeps your seat and offers Try again. A dropped link is said honestly ("Leave for
+  now" keeps the seat); a two-phone guest can Reconnect. Not covered: reloading a two-phone room's page (a room keeps no key).
+- **The hero sheet** (play.html, `docs/crescendo/SCREENS-HERO.md`, `ui/hero.js`). Tap either hero on a mat page: the card,
+  life, intellect, deck and gear counts, the hero's text, the deck's keywords (each opens its Comprehensive Rules
+  definition), how much of the deck the engine runs, and the deck as printed by pitch, each card readable in place.
+- **The third design review** (`docs/crescendo/REVIEW-3.md`, real art, both engines): 12 items, no MUST. Fixed: the table
+  at 320 px wide (the bout and the lane overflowed the stage); a drag that starts on the announcer's scrim now turns the
+  page (a tap still skips the announcement). Ten open, each assigned in the review.
+- Drives: `tools/ui-drive.js`'s settle waits for the announcer's queue (the WebKit T1 flake); `tools/ui-flow-drive.js`
+  takes `--art` and drives the rejoin journeys; `tools/ui-hero-drive.js`. Drills: `test/ui-rejoin.test.js`,
+  `test/ui-hero.test.js`, `test/ui-pager.test.js` (the scrim drag). The two-phones session drill waits for the guest's
+  first snapshot (a race that failed about 1 run in 5 under load, at v7.25 too). No rules change.
+
 ## v7.25 — The mat pages: swipe to your board and to theirs, laid out like the stream
 
 - **Three pages under the bout** (the user's ask, 2026-11-29; `docs/crescendo/MAT.md`): YOUR BOARD | THE TABLE |

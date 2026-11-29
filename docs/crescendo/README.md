@@ -73,9 +73,11 @@ The design review with real art (20 items, most fixed) was a scratch file; its o
 1. **The real iPhone** on `…/play.html` (the user): the v7.24 table (tall band's two-row boards at Add-to-Home-Screen
    size), frame time, safe areas, fonts, sound, the Worker, file://. Everything so far is Chromium + WebKit headless.
 2. **Make play.html the default — the user's call** (they lean yes). The parity scout (v7.24) found what only the
-   classic page reaches: the judge's third-device table (hub), a player-facing REJOIN after a reload/drop, Trophies,
-   the Judge's quiz, the full hero sheet / deck viewer (coverage chips, keyword definitions), a general rename. play.html
-   keeps a "Classic board" link, so flipping the default strands nothing; port or drop each, per the user.
+   classic page reaches; **v7.26 ported REJOIN** (`SCREENS-REJOIN.md`: a reload at a server table offers "Back to your table";
+   a dropped link is said; a room guest can dial again; a room page reload is NOT covered — a room keeps no key) **and the
+   hero sheet** (`SCREENS-HERO.md`, `ui/hero.js`: tap a hero on a mat page; F3's peek does not open it yet — that needs a
+   flow-3 mockup change first). Still classic-only: the judge's third-device table (hub), Trophies, the Judge's quiz, a
+   general rename. play.html keeps a "Classic board" link, so flipping the default strands nothing.
 3. **REVIEW-3 DONE (`REVIEW-3.md`)**: both engines, real art, stills and (Chromium) motion; 12 items, 2 fixed (the 320 wide table; a drag
    that starts on the announcer's scrim now turns the page, a tap still skips), 10 open and assigned inside it. WebKit motion was not seen by eye (headless
    screenshots take ~2 s): film the real phone.
@@ -113,7 +115,7 @@ SKIRMISH / THE CALLING / THE SUMMIT adapt LSS event names; the daily's day is UT
 road; only wins over the full-strength AI count). Q16 The coach is absent at friendly AND ranked tables (F8) — applied.
 Q17 (session 4) Make play.html the default page, keeping "Classic board" one tap away: the user leans yes. ASKED.
 Q18 For each classic-only feature (the judge's third-device table, rejoin after a drop, Trophies, the Judge's quiz, the
-full hero sheet, a general rename): port it to play.html or leave it on the classic board. Default: rejoin and the hero sheet first.
+full hero sheet, a general rename): port it to play.html or leave it on the classic board. Default: rejoin and the hero sheet first. **Rejoin and the hero sheet PORTED in v7.26.**
 Q19 A form strip on the ladder (C4) needs the server to send each listed player's last results. Default: not yet.
 Q20 The win-run chip counts what the Circuit's best run counts (no Dummy games, no practice daily tries). Applied.
 Q21–Q28 (sessions 5–6, the mat pages; full text in `MAT.md` rev 2): your board is the LEFT page, theirs the RIGHT
@@ -178,3 +180,9 @@ swipes). CEO at merge: the networked surfaces resolve `heroCard` too (they retur
 `mat.css`'s unscoped `.mn`/`.mh` leaking nowrap and a 44 px header onto the menu, report and concede sheets (F8) —
 scoped, with a drill; and WebKit's sparse headless moves read a 14 % flick as no velocity — the pager now anchors the
 velocity on the sample before its 100 ms window (drilled both ways). Self-play byte-identical.
+
+### 2026-11-29 — CEO thread, JUDGE!! to the database + three teams (session_013xG9x9UvZQKus55Hoo8bjs)
+v7.26. The CEO built JUDGE!! → the judge's inbox (F8's report sheet: a kind, the note, Send; the reference shown; failure words + the
+file; the "judge noticed" hint on the menu row); three Sonnet teams in worktrees: REJOIN, the HERO SHEET, REVIEW-3 (+ the WebKit T1
+settle). Merges: one conflict (the flow drive's RUN line, both sides kept). Lesson: a new body in an engine file can duplicate a line
+another drill's sabotage anchors on — the anchor-uniqueness assertion caught it (servertable's `throw fail("unavailable", "refused: "…)`).
