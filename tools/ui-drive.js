@@ -788,6 +788,12 @@ const boxOf = (P, sel) => P.evaluate(s => { const r = document.querySelector(s).
 async function drag(P, x, y, dx, dy, o){
   o = o || {};
   const steps = o.steps || 8, dt = o.dt == null ? 16 : o.dt;
+  /* a press on the announcer's scrim is a tap that skips the announcement (SCREENS-TABLE T5), never a pan: an AI beat still being told
+     would eat the gesture (v7.25's gate: the flick failed at whichever size an announcement was live). Land those beats first. */
+  if(!o.scrim && await P.evaluate(() => !!document.querySelector(".an-scrim.live"))){
+    await P.evaluate(() => { try { DawnUIApp.director().tapThrough(); } catch(e){} });
+    await P.waitForFunction(() => !document.querySelector(".an-scrim.live"), null, { timeout: 6000 }).catch(() => {});
+  }
   await P.mouse.move(x, y); await P.mouse.down();
   for(let k = 1; k <= steps; k++){ await P.mouse.move(x + dx * k / steps, y + dy * k / steps); if(dt) await P.waitForTimeout(dt); }
   if(o.rest) await P.waitForTimeout(o.rest);
