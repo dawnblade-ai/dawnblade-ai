@@ -97,6 +97,12 @@ function openDb(env){
   return db;
 }
 
+/* a hero key -> its resolved hero card (the mat's hero cell), or null for the dummy's pile and a key the page does not hold */
+function heroCardOf(env, db, heroes, decks, k){
+  const h = k && heroes[k], d = k && decks[k];
+  return h && d && db ? env.DawnCards.resolveEntry(db, d.hero, (h.code || "").slice(0, 3) || null) || null : null;
+}
+
 /* both seats from the spec, the way index.html deals a local table: the AI seat wears the self-play default loadout,
    and so does the player until the loadout screen exists */
 function deal(pick, env){
@@ -115,11 +121,7 @@ function deal(pick, env){
   }, {db, heroes, decks, ...(dummy ? {vanilla: {deck: env.DUMMY_DECK, gear: env.DUMMY_GEAR, hp: 42, int: env.DUMMY_INT, name: "The Dummy"}} : {})});
   const state = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed});
   /* the hero's resolved card (the mat's hero cell wants the card itself; the bout wants only its art) */
-  const card = [pick.hero, pick.foe].map(k => {
-    if(k === DUMMY) return null;
-    const h = heroes[k];
-    return env.DawnCards.resolveEntry(db, decks[k].hero, (h.code || "").slice(0, 3) || null) || null;
-  });
+  const card = [pick.hero, pick.foe].map(k => k === DUMMY ? null : heroCardOf(env, db, heroes, decks, k));
   const art = card.map(r => r && r.img ? r.img : null);
   return {state, names: m.names, heroKeys: m.heroKeys, art, card};
 }
@@ -208,6 +210,7 @@ function openNetworked(o, env){
   const decks = Object.fromEntries(env.HEROES.filter(h => env.DECKS[h.k]).map(h => [h.k, env.DawnGame.parseDeck(env.DECKS[h.k])]));
   const subs = new Set(), steps = new Set(), phs = new Set(), evs = new Set(), events = [];
   let ch = null, seat = host ? 0 : o.how === "room-guest" ? 1 : null, lob = null, spec = null, sess = null, db = null;
+  const heroMemo = {};
   let phase = "connecting", seedH = null, openK = null, sentSeed = false, reclaimed = o.how === "server-reclaim", lastState = null, dead = false;
   const rand = o.rand;
   const queue = [];   /* net frames that beat the session */
@@ -323,7 +326,9 @@ function openNetworked(o, env){
     suggest: () => null,
     events: () => events.slice(), onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     heroArt: i => null,
-    heroCard: i => null,
+    /* a networked table knows each hero by the key its side carries (public: both sides' heroes are on the table) */
+    heroCard: i => { const st = sess && sess.state(), k = st && st.sides && st.sides[i] ? st.sides[i].heroKey : null;
+      if(!k) return null; if(!(k in heroMemo)) heroMemo[k] = heroCardOf(env, db, heroes, decks, k); return heroMemo[k]; },
     awaiting: () => waiting, onAwait: fn => { awaits.add(fn); return () => awaits.delete(fn); },
     throwNow(pick){
       if(waiting !== "throw") return "not waiting on a throw";

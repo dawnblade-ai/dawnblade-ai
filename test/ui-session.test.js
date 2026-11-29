@@ -140,6 +140,10 @@ test("two phones: a room host and guest negotiate the lobby, deal, play 60 actio
   assert.strictEqual(A.phase(), "playing", JSON.stringify(A.events()));
   assert.strictEqual(B.phase(), "playing", JSON.stringify(B.events()));
   assert.strictEqual(A.seat, 0); assert.strictEqual(B.seat, 1);
+  /* THE MAT's hero cell on a networked table: each phone resolves both heroes from the keys their sides carry, the same cards a local deal resolves */
+  const lo = S.openLocal({query: {hero: H[0], foe: H[1], seed: "hcnet", pace: "0"}}, env);
+  for(const i of [0, 1]){ const a = A.heroCard(i), b = B.heroCard(i); assert.ok(a && Array.isArray(a.ty) && a.name, "seat " + i + " has its hero card"); assert.strictEqual(a.name, b.name); assert.strictEqual(a.name, lo.heroCard(i).name); }
+  lo.dispose();
   /* a phone's view lags its peer's commit by a tick: act only when both have seen the same commits */
   const quiet = async () => { let same = 0; for(let i = 0; i < 400 && same < 3; i++){ await wait(3); same = A.session().seq() === B.session().seq() ? same + 1 : 0; } };
   let acts = 0;
