@@ -9,7 +9,7 @@
    JOURNEY title -> (PLAY) sit down -> (SHUFFLE UP) a table mounts -> the menu -> concede -> the result frame -> the result pad ->
            LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals.
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead] [--shots <dir>] [--screen <part of an id>] [--vp 393x660]
+   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -64,7 +64,8 @@ const D = require("./ui-drive.js");
 const { webkitBinary, launch } = D;
 /* the mockups play Iyslander against Viserai: the app's "last choices" are the same */
 const INIT = () => { try { if(!localStorage.getItem("dawnblade.crescendo.last")) localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: "iyslander", foe: "viserai" })); } catch(e){} };
-const openPage = (pw, browser, engine, vp, url, errors) => D.openPage(pw, browser, engine, vp, url, errors, false, INIT);
+const ART = process.argv.includes("--art");   /* --shots DIR --art: the real card faces in the shots */
+const openPage = (pw, browser, engine, vp, url, errors) => D.openPage(pw, browser, engine, vp, url, errors, ART, INIT);
 const settle = (page, ms) => page.evaluate(async ms => {
   await document.fonts.ready;
   await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
@@ -240,7 +241,7 @@ const INIT_PHONES = () => {
   }
   window.__dawnPeer = Peer;
 };
-const openPhonePage = (pw, browser, engine, vp, url, errors) => D.openPage(pw, browser, engine, vp, url, errors, false, INIT_PHONES);
+const openPhonePage = (pw, browser, engine, vp, url, errors) => D.openPage(pw, browser, engine, vp, url, errors, ART, INIT_PHONES);
 
 async function phonesJourney(pw, browser, engine, vp, o, ending){
   const errors = [], bad = [], steps = [];

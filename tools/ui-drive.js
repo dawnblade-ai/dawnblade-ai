@@ -176,6 +176,11 @@ const settle = page => page.evaluate(async () => {
   /* A finite animation still running (an entrance, a slide) is not a rest pose: under CPU load WebKit's software
      rendering measured the world mid-slide, 4.2 px low, on some runs and not others (2026-11-28). Infinite ones
      (pulses) never finish, so they are not waited on. Capped at 3 s so a stuck animation fails on its boxes. */
+  /* The announcer: the AI turn that brought the table to rest queued its beats (the slab, the glimpse, the medallion's
+     pop). Capturing while one is on screen read 56-57 texts where rest has 54 (WebKit, 1-3 of 4 viewports, 2026-11-29).
+     Wait for the director's queue to be idle (capped at 15 s: a stuck queue then fails on its boxes), never skip it. */
+  try { const d = window.DawnUIApp && window.DawnUIApp.director && window.DawnUIApp.director();
+    if(d && d.idle) await Promise.race([d.idle(), new Promise(r => setTimeout(r, 15000))]); } catch(e){}
   const running = () => document.getAnimations().filter(a => a.playState === "running" && a.effect &&
     isFinite(a.effect.getComputedTiming().endTime));
   for(const t0 = performance.now(); running().length && performance.now() - t0 < 3000;)
