@@ -278,3 +278,12 @@ test("two phones: a room has no rematch protocol, and says so", async () => {
   await assert.rejects(A.again(), e => e.why === "no-rematch");
   A.dispose(); B.dispose();
 });
+
+/* THE PAGER's mat pages want each hero's resolved card, beside heroArt (ui/table.js `Live` hands it to DawnUIMat.model as ctx.hero) */
+test("the session surfaces carry heroCard(seat) beside heroArt(seat): the resolved hero card (null for the dummy and where unknown)", () => {
+  const s = S.openLocal({query: {hero: H[0], foe: H[1], seed: "hc1", pace: "0"}}, env);
+  [0, 1].forEach(i => { const c = s.heroCard(i); assert.ok(c && c.name && Array.isArray(c.ty), "seat " + i + " has its hero card"); assert.strictEqual(s.heroArt(i), c.img || null); });
+  s.dispose();
+  const d = S.openLocal({query: {hero: H[0], foe: "dummy", seed: "hc2", pace: "0"}}, env);
+  assert.strictEqual(d.heroCard(1), null); assert.ok(d.heroCard(0)); d.dispose();
+});

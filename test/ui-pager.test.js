@@ -53,10 +53,11 @@ test("release commits past 30 % of the width, or past 0.4 px/ms; else it snaps b
 });
 
 /* ---- the pager's runtime on a fake DOM ---- */
-function rig(){
-  const L = {}, tr = {style: {transform: "", willChange: "", setProperty(k, v){ this[k] = v; }}}, pages = [], clock = {t: 1000};
+function rig(opts){
+  const L = {}, tr = {style: {transform: "", willChange: "", setProperty(k, v){ this[k] = v; }}, mid: null, anims: []}, pages = [], clock = {t: 1000};
+  if(opts && opts.animate) tr.animate = () => { const a = {cancelled: false, cancel(){ a.cancelled = true; }}; tr.anims.push(a); return a; };
   const el = {clientWidth: W, firstElementChild: tr, addEventListener: (n, f) => { L[n] = f; }, removeEventListener: n => { delete L[n]; }, setPointerCapture(){}, releasePointerCapture(){}};
-  const R = {document: {documentElement: {}}, getComputedStyle: () => ({getPropertyValue: () => "220ms", transform: tr.style.transform ? "matrix(1,0,0,1," + /\(([-\d.]+)px/.exec(tr.style.transform)[1] + ",0)" : "none"}),
+  const R = {document: {documentElement: {}}, getComputedStyle: () => ({getPropertyValue: () => "220ms", transform: tr.mid != null ? "matrix(1,0,0,1," + tr.mid + ",0)" : tr.style.transform ? "matrix(1,0,0,1," + /\(([-\d.]+)px/.exec(tr.style.transform)[1] + ",0)" : "none"}),
     DOMMatrix: class { constructor(t){ this.m41 = +/matrix\(1,0,0,1,([-\d.]+),0\)/.exec(t)[1]; } },
     addEventListener(n, f){ L["win:" + n] = f; }, removeEventListener(n){ delete L["win:" + n]; }, matchMedia: () => ({matches: false}), performance: {now: () => clock.t},
     setTimeout, clearTimeout};
@@ -116,6 +117,18 @@ test("makePager: a finger that stopped before it lifted has no velocity (a 22 % 
   for(let k = 1; k <= 8; k++){ r.clock.t += 16; r.L.pointermove(r.ev("pointermove", 200 + 0.22 * W * k / 8, 300)); }
   r.clock.t += 5; r.L.pointerup(r.ev("pointerup", 200 + 0.22 * W, 300));
   assert.strictEqual(r.pg.g.page, "you", "the same drag released at speed (0.6 px/ms) is a flick");
+});
+
+test("makePager: a finger that lands on a settling track freezes it where it is, and a plain lift finishes the settle", () => {
+  const r = rig({animate: true});
+  r.key("ArrowLeft");                                   /* the slide to your board starts: the end pose is the style, an animation carries it */
+  assert.strictEqual(r.tr.style.transform, "translate3d(" + W + "px,0,0)"); assert.strictEqual(r.tr.anims.length, 1);
+  r.tr.mid = 150;                                       /* the track is 150 px into its slide */
+  r.L.pointerdown(r.ev("pointerdown", 200, 300));
+  assert.ok(r.tr.anims[0].cancelled, "the slide stopped under the finger"); assert.strictEqual(r.tr.style.transform, "translate3d(150px,0,0)");
+  r.tr.mid = null; r.L.pointerup(r.ev("pointerup", 200, 300));
+  assert.strictEqual(r.pg.g.page, "you"); assert.strictEqual(r.tr.style.transform, "translate3d(" + W + "px,0,0)", "a tap on a settling track does not strand it");
+  assert.strictEqual(r.tr.anims.length, 2);
 });
 
 test("makePager: keys step one page and clamp at the ends; a sheet (off) owns the touch and the keys; a form field keeps its arrows", () => {

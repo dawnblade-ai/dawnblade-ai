@@ -1000,7 +1000,8 @@ async function runMat(pw, browser, engine, vp, opts){
       ask(await pageOf(P3) === "you", "announce: could not take the mat page");
       const got = await P3.waitForFunction(() => { const sl = document.querySelector(".an-slab"), sc = document.querySelector(".an-scrim.live"); if(!sl || !sc || +getComputedStyle(sl).opacity < 0.99) return false;
         const g = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > 0.05).map(e => e.getBoundingClientRect()).filter(r => r.right > 0 && r.left < innerWidth);
-        return { page: DawnUIApp.pager().g.page, glimpse: g.length > 0, slab: sl.textContent.trim().length > 3 }; }, null, { timeout: 25000, polling: 50 }).then(h => h.jsonValue(), () => null);
+        if(!g.length) return false;   /* the slab opens first; the glimpse card follows it into the layer */
+        return { page: DawnUIApp.pager().g.page, glimpse: true, slab: sl.textContent.trim().length > 3 }; }, null, { timeout: 25000, polling: 50 }).then(h => h.jsonValue(), () => null);
       if(!got) res.bad.push("announce: no slab played over a mat page within 25 s");
       else { ask(got.slab, "announce: the slab over a mat page says nothing"); ask(got.glimpse, "announce: no glimpse card on screen over a mat page");
         res.notes.push("announce over the " + got.page + " page: slab" + (got.glimpse ? " + glimpse" : "")); }
