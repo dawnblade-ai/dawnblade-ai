@@ -571,11 +571,15 @@ async function runStates2(pw, browser, engine, vp, opts){
         await P.waitForTimeout(150);
         ask(/reaction step/i.test(await P.locator('[data-b="pill"]').innerText()), "T7: the pill does not say Reaction step");
         ask(await P.locator(".wall .cd").count() >= 1, "T7: their blocker is not in the wall");
+        /* v7.28: declared EQUIPMENT stands in the wall too (it has no lane on the centre any more): one card per declared blocker */
+        const nWall = await P.evaluate(() => { const v = DawnView.view(DawnUIApp.session().state(), 0), sd = v.sides[1]; return (sd.blockH || []).length + (sd.blockG || []).length; });
+        ask(await P.locator('[data-b="wall"] .cd').count() === nWall, "T7: the wall does not hold every declared blocker (hand and equipment): " + nWall);
         ask(/^pass$/i.test(await primaryText(P)), "T7: the primary should read Pass (" + await primaryText(P) + ")");
         const eq = await P.evaluate(() => { const s = DawnUIApp.session(), v = DawnView.view(s.state(), 0); return { shown: (+((document.querySelector(".hit .n") || {}).textContent) || 0),
           want: Math.max(0, v.pend.total + DawnEffects.rxPumpTotal(v) - (DawnSparring.wallOf(v.sides[1]) + (v.sides[1].blockRx || []).reduce((t, l) => t + ((l && l.def) || 0), 0))) }; });
         ask(eq.shown === eq.want, `T7: HIT FOR ${eq.shown} != ${eq.want}`);
-        await cmp("T7", "table-7-reaction.html", { only: [...BASE, "pill", "attack", "wall", "blocker", "hit", "eq", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
+        /* the wall's WIDTH follows how many blockers stand in it (the mockup's one card; this deal's equipment joins it since v7.28): its x, y and height are compared */
+        await cmp("T7", "table-7-reaction.html", { part: { wall: "xyh" }, only: [...BASE, "pill", "attack", "wall", "blocker", "hit", "eq", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
           skip: { stack: "no opponent instant is on the stack in this deal's reaction step (the rail renders when one is)", "stack-card": "same" } });
       }
     }
@@ -603,6 +607,7 @@ async function runStates2(pw, browser, engine, vp, opts){
       if(how !== "ok") res.diffs.push("permanents: no permanent reached in this deal (" + how + ")");
       else {
         await P.waitForTimeout(150);
+        await settle(P);   /* the announcer's scrim is over the world while a beat holds (a press there KEEPS the beat): wait for the queue to drain */
         const perm = P.locator('[data-b="you-arena"] .cd').first();
         if(!(await perm.count())) res.bad.push("permanents: the board holds one but none is drawn");
         else {
