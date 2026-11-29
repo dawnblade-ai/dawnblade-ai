@@ -862,8 +862,8 @@ async function sendReport(o){
     if(typeof r.ref !== "string" || !/^J[0-9]{1,12}$/.test(r.ref)) throw fail("unavailable", "an answer that is not a reference");
     return {ref: r.ref};
   }
-  if(r.refused === "too-big" || r.refused === "busy" || r.refused === "bad-request") throw fail(r.refused);
-  throw fail("unavailable", "refused: " + r.refused);
+  const why = r.refused === "too-big" || r.refused === "busy" || r.refused === "bad-request" ? r.refused : "unavailable";
+  throw fail(why, "report refused: " + r.refused);
 }
 
 /* config: {url, key, fn?: "table", fetch?, lib?, document?}

@@ -140,6 +140,10 @@ test("two phones: a room host and guest negotiate the lobby, deal, play 60 actio
   assert.strictEqual(A.phase(), "playing", JSON.stringify(A.events()));
   assert.strictEqual(B.phase(), "playing", JSON.stringify(B.events()));
   assert.strictEqual(A.seat, 0); assert.strictEqual(B.seat, 1);
+  /* "playing" is the lobby's word; the first snapshot reaches the guest a tick later (v7.26: under load this raced the hero-card check) */
+  const dealt = p => { const st = p.session() && p.session().state(); return !!(st && st.sides && st.sides[0] && st.sides[1]); };
+  for(let i = 0; i < 200 && !(dealt(A) && dealt(B)); i++) await wait(10);
+  assert.ok(dealt(A) && dealt(B), "both phones hold the dealt state");
   /* THE MAT's hero cell on a networked table: each phone resolves both heroes from the keys their sides carry, the same cards a local deal resolves */
   const lo = S.openLocal({query: {hero: H[0], foe: H[1], seed: "hcnet", pace: "0"}}, env);
   for(const i of [0, 1]){ const a = A.heroCard(i), b = B.heroCard(i); assert.ok(a && Array.isArray(a.ty) && a.name, "seat " + i + " has its hero card"); assert.strictEqual(a.name, b.name); assert.strictEqual(a.name, lo.heroCard(i).name); }
