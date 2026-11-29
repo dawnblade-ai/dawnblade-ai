@@ -55,6 +55,7 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 | `ui/table.*` `layout.js` `card.js` `pad.js` | the table T1–T10 (two-faced medallion, HIT FOR / NO HIT from the engine's `pend.total` + `rxPumpTotal` − `sparring.wallNow`) |
 | `ui/director.js` `audio.js` · `sheets.*` `panels.js` · `announce-view.*` | every animation (MOTION beats, exact end poses) and WebAudio · prompt sheets (F5), inspect, menu · the announcer's slab + glimpse |
 | `ui/circuit.js` · `circuit-view.js` `circuit-play.js` `circuit.css` | THE CIRCUIT (v7.22, `SCREENS-CIRCUIT.md`): the local store and rules P1–P10 (`test/ui-circuit.test.js`) · C1–C4 record/heroes/games/ladder · C5 plate, C6 home, C7 road, C8 daily |
+| `ui/mat.*` · the pager in `ui/table.js` | THE MAT PAGES (v7.25, `MAT.md` rev 2, `SCREENS-MAT.md`): YOUR BOARD \| THE TABLE \| THEIR BOARD under a fixed bout; each board the stream's 3×7 half, cards sideways; the hero and every pile inspectable (`Pile` in `panels.js`); every mat rule scoped under `.mat-page` / `.pilelayer` (the menu shares `.mn .mh .mb`) |
 | `ui/flow.*` `app.js` | F1–F9 and the router: every table the session can seat is lit; THE ROLL (die) locally, THE THROW networked; Learn the rules (CR keyword rows from `data/crkw.js`) |
 
 **Drives** (deps: `PAGE_DEPS=<scratch>/pagedeps NODE_PATH=/opt/node-tools/node_modules`, see each header; WebKit at
@@ -65,12 +66,10 @@ The design review with real art (20 items, most fixed) was a scratch file; its o
 
 ## Next (in order)
 
-0. **THE MAT PAGES (rev 2): THIS THREAD'S WORK. Read `MAT.md`.** The user's second message (2026-11-29, with a frame
-   of the WC Paris coverage): "swipe left to see the left side of the table, swipe right to see the right. The chain and
-   the hand and the tokens and everything else are visible in the middle of the board unchanged. Base the spacing and
-   orientation of the cards like the live stream view." Pages YOUR BOARD | TABLE | THEIR BOARD; the bout stays, all
-   below it pans; each board is the stream's half: 3 columns × 7 rows, cards sideways facing their owner, theirs your
-   layout turned 180°. Team A the mat (mockups first), team B the pager, in parallel; then v7.25; then REVIEW-3.
+0. **THE MAT PAGES SHIPPED in v7.25** (`MAT.md` rev 2). Open: the user has not yet seen them; their words were "swipe
+   left to see the left side" and the build reads that as a natural pager (drag right brings your board in from the
+   left; ← and the left portrait do the same) — `PAGES` is one constant if they meant otherwise. Their arsenal is
+   always a back (a default); the hero cell on the Dummy's side is its name. REVIEW-3 (item 3) covers the mats too.
 1. **The real iPhone** on `…/play.html` (the user): the v7.24 table (tall band's two-row boards at Add-to-Home-Screen
    size), frame time, safe areas, fonts, sound, the Worker, file://. Everything so far is Chromium + WebKit headless.
 2. **Make play.html the default — the user's call** (they lean yes). The parity scout (v7.24) found what only the
@@ -123,6 +122,7 @@ Q21–Q28 (sessions 5–6, the mat pages; full text in `MAT.md` rev 2): your boa
 turned 180° · the bout stays, everything below pans, mats are for reading, the table comes back when the game asks ·
 the table page stays unchanged (the lane echo is dropped) · the bout portraits are the tap way · the piles follow the
 stream's mat (pitch beside the deck) · a spent card turns upright · permanents and tokens stay on the table page.
+All applied in v7.25.
 
 
 
@@ -169,3 +169,13 @@ CEO grounded the layout in CR v2.4.0's text (the classic board's `.armorgrid` al
 fabtcg.com refuses automated fetches, so TRP's diagram isn't quoted) and wrote `MAT.md`: the grid, the pager, the
 traps (the director's `data-uid` resolver and the drives' `data-b` names must never hit an offscreen copy), the
 steps, and Q21–Q25. Planning only: nothing was built and nothing shipped. Live stays v7.24.
+
+### 2026-11-29 — CEO thread, the mat pages built (session_013xG9x9EoVAFjod7a9BTree)
+Shipped v7.25. The user's second message (a frame of the WC Paris coverage) set the layout: your board left, theirs
+right, the table unchanged in the middle, cards spaced and turned like the stream. The CEO rewrote `MAT.md` (rev 2);
+team A (Sonnet) wrote `SCREENS-MAT.md`, mockups M1–M6 and `ui/mat.js`/`mat.css`/`Pile`; team B (Sonnet) built the
+pager (gesture, keys, wheel, portraits, auto-return, history sentinel, flights skipped off-page, mat drive, chaos
+swipes). CEO at merge: the networked surfaces resolve `heroCard` too (they returned null); the clean-copy gate caught
+`mat.css`'s unscoped `.mn`/`.mh` leaking nowrap and a 44 px header onto the menu, report and concede sheets (F8) —
+scoped, with a drill; and WebKit's sparse headless moves read a 14 % flick as no velocity — the pager now anchors the
+velocity on the sample before its 100 ms window (drilled both ways). Self-play byte-identical.

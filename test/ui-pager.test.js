@@ -119,6 +119,21 @@ test("makePager: a finger that stopped before it lifted has no velocity (a 22 % 
   assert.strictEqual(r.pg.g.page, "you", "the same drag released at speed (0.6 px/ms) is a flick");
 });
 
+/* a SPARSE stream (a busy frame, a slow phone, WebKit's headless moves at the tall band): the moves arrive ~45 ms apart, so the 100 ms window
+   before the lift holds one move; the sample just before the window anchors the velocity. v7.25's first gate: a 14 % flick read as no velocity. */
+test("makePager: a flick whose moves arrive far apart still commits; the same sparse drag that stops before the lift does not", () => {
+  const r = rig();
+  r.L.pointerdown(r.ev("pointerdown", 200, 300));
+  for(let k = 1; k <= 3; k++){ r.clock.t += 45; r.L.pointermove(r.ev("pointermove", 200 + 0.14 * W * k / 3, 300)); }
+  r.clock.t += 2; r.L.pointerup(r.ev("pointerup", 200 + 0.14 * W, 300));
+  assert.strictEqual(r.pg.g.page, "you", "55 px over 92 ms (0.6 px/ms) is a flick, however few moves carried it");
+  r.pg.go("table", "dot");
+  r.L.pointerdown(r.ev("pointerdown", 200, 300));
+  for(let k = 1; k <= 3; k++){ r.clock.t += 45; r.L.pointermove(r.ev("pointermove", 200 + 0.14 * W * k / 3, 300)); }
+  r.clock.t += 140; r.L.pointerup(r.ev("pointerup", 200 + 0.14 * W, 300));
+  assert.strictEqual(r.pg.g.page, "table", "a finger that rested 140 ms before it lifted has no velocity");
+});
+
 test("makePager: a finger that lands on a settling track freezes it where it is, and a plain lift finishes the settle", () => {
   const r = rig({animate: true});
   r.key("ArrowLeft");                                   /* the slide to your board starts: the end pose is the style, an animation carries it */

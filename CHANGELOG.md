@@ -15,6 +15,9 @@
   carries); the Dummy's pile shows its name.
 - The table's animations never reach a board-page copy: the boards' cards carry `data-muid` and their own
   `mat-you-*` / `mat-opp-*` names, a flight that would land off-screen is skipped, and a shake moves the visible page.
+  The boards' styles are scoped to the boards (the first merge's unscoped `.mn`/`.mh` reached the menu, report and
+  concede sheets), and a flick's speed is read from the touch point just before its last 100 ms, so a busy frame
+  between moves cannot swallow it.
 - Drills: `test/ui-mat.test.js`, `test/ui-pager.test.js`; `tools/ui-drive.js --only mat` (touch, wheel, keys,
   auto-return, history, box match to the M1/M2 mockups, the 4x-CPU pan frame budget); chaos swipes. No engine change:
   self-play is byte-identical to v7.24.

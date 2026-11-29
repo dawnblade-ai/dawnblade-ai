@@ -388,8 +388,9 @@ function makePager(o){
     if(p.axis !== "x"){ if(p.froze) go(g.page, "settle"); return; }
     try { g.el.releasePointerCapture(e.pointerId); } catch(err){}
     const w = W(), dx = e.clientX - p.x + (p.x0 - restX(g.i, w)), t = e.timeStamp, s = p.s.concat([[t, e.clientX]]);
-    /* the velocity is the finger over its last 100 ms up to the release: a finger that stopped before it lifted has none */
-    const old = s.find(q => t - q[0] <= 100), v = old && t > old[0] ? (e.clientX - old[1]) / (t - old[0]) : 0;
+    /* the velocity is the finger over its last 100 ms up to the release, measured from the newest sample at or before that window's
+       start, so a sparse stream (a busy frame, a slow phone) still has an anchor; a finger that stopped before it lifted has none */
+    const k = s.findIndex(q => t - q[0] <= 100), old = k > 0 ? s[k - 1] : s[0], v = old && t > old[0] ? (e.clientX - old[1]) / (t - old[0]) : 0;
     g.swallow = R.performance.now();
     go(PAGES[e.type === "pointercancel" ? g.i : pagerLand(g.i, dx, v, w)], "swipe");
   };

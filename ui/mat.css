@@ -1,6 +1,9 @@
 /* ==========================================================================
    CRESCENDO mat pages — the stream's mat: three columns by seven rows, every card lying on its side facing its owner.
    docs/crescendo/SCREENS-MAT.md is the argument; ui/mat.css is a copy of this file (deviations marked [DEV-n] in both).
+   [DEV-1, ui/mat.css only] every rule is scoped under .mat-page (the board) or .pilelayer (the pile browser): the table's
+   menu sheet is `.sheet.mn` with a `.mh` header and a `.mb` body (ui/flow.css), and unscoped, this file's nowrap and 44 px
+   header reached the menu, the report and the concede sheets (v7.25's flow drive, F8). test/ui-sync.test.js holds it.
    Loaded AFTER tokens.css and the table sheet (it reuses the card object .cd, the bout, .sheet, .veil).
 
    THE BOXES. A page is the area under the bout: Wp x Hp (393 x 604 at 393x660). A header HH = 44 (the page dots are 44-pt
@@ -19,87 +22,87 @@
 .mat-page.you::after{right:0}.mat-page.opp::after{left:0}
 
 /* ---- the header: one line, 44 high ---- */
-.mh{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--gut);position:relative;z-index:2}
-.mt{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px}
-.mt h2{font:var(--t-title);font-size:20px;line-height:22px;letter-spacing:.04em;text-transform:uppercase;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
-.mn{display:flex;gap:10px;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
-.mn b{font-weight:600;color:var(--ink-0)}
-.dots{display:flex;flex:none;margin-right:calc(var(--gut) * -1)}
-.dot{width:44px;height:44px;display:grid;place-items:center;position:relative}
-.dot i{display:block;width:8px;height:8px;border-radius:50%;background:var(--rail);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.dot.on i{width:10px;height:10px;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 70%,transparent)}
-.dot.d-table i{border-radius:2px}
-.dot.pressed i{transform:scale(1.4)}
+.mat-page .mh{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--gut);position:relative;z-index:2}
+.mat-page .mt{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.mat-page .mt h2{font:var(--t-title);font-size:20px;line-height:22px;letter-spacing:.04em;text-transform:uppercase;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.mat-page .mn{display:flex;gap:10px;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.mat-page .mn b{font-weight:600;color:var(--ink-0)}
+.mat-page .dots{display:flex;flex:none;margin-right:calc(var(--gut) * -1)}
+.mat-page .dot{width:44px;height:44px;display:grid;place-items:center;position:relative}
+.mat-page .dot i{display:block;width:8px;height:8px;border-radius:50%;background:var(--rail);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mat-page .dot.on i{width:10px;height:10px;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 70%,transparent)}
+.mat-page .dot.d-table i{border-radius:2px}
+.mat-page .dot.pressed i{transform:scale(1.4)}
 
 /* ---- the body and the grid ---- */
-.mb{flex:1;min-height:0;display:grid;align-items:center;
+.mat-page .mb{flex:1;min-height:0;display:grid;align-items:center;
   --gt:48px;--gap:16px;
   --cw:min(calc((100cqh - 44px - 12px - var(--gt)) / 7), calc((100cqw - 2 * var(--gut) - 2 * var(--gap)) / 4.1898));
   --L:calc(var(--cw) * 1.3966)}
-html[data-band="compact"] .mb{--gt:32px}
-.mg{display:grid;justify-content:space-between;padding:0 var(--gut);
+html[data-band="compact"] .mat-page .mb{--gt:32px}
+.mat-page .mg{display:grid;justify-content:space-between;padding:0 var(--gut);
   height:min(calc(100cqh - 44px - 12px), calc(7 * var(--cw) + 82px));
   grid-template-columns:repeat(3,var(--L));
   grid-template-rows:var(--cw) minmax(0,1fr) var(--cw) minmax(0,2fr) var(--cw) minmax(0,1fr) var(--cw) minmax(0,1fr) var(--cw) minmax(0,2fr) var(--cw) minmax(0,1fr) var(--cw)}
 
 /* ---- a zone: the brass hairline outline of the printed mat, a card inside it ---- */
-.mz{position:relative;min-width:0;width:var(--L);height:var(--cw)}
-.mz::before{content:"";position:absolute;inset:-3px;border-radius:7px;border:1px solid rgba(216,162,62,.42);pointer-events:none}
-.mz.occ::before{border-color:rgba(216,162,62,.26)}
-.zl{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--brass);opacity:.72;white-space:nowrap}
-.zl.hn{font:var(--t-title);font-size:18px;line-height:20px;letter-spacing:.04em;color:var(--ink-1);opacity:.9}
-.zl.hn small{font:var(--t-label);letter-spacing:var(--track-caps);color:var(--brass);opacity:.8}
+.mat-page .mz{position:relative;min-width:0;width:var(--L);height:var(--cw)}
+.mat-page .mz::before{content:"";position:absolute;inset:-3px;border-radius:7px;border:1px solid rgba(216,162,62,.42);pointer-events:none}
+.mat-page .mz.occ::before{border-color:rgba(216,162,62,.26)}
+.mat-page .zl{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--brass);opacity:.72;white-space:nowrap}
+.mat-page .zl.hn{font:var(--t-title);font-size:18px;line-height:20px;letter-spacing:.04em;color:var(--ink-1);opacity:.9}
+.mat-page .zl.hn small{font:var(--t-label);letter-spacing:var(--track-caps);color:var(--brass);opacity:.8}
 /* the visible card: L wide x cw tall; the card itself (portrait, cw wide) is turned 90 degrees about its centre */
-.mc{position:absolute;inset:0}
-.mc .cd{--w:var(--cw);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);border-radius:calc(var(--cw)*.05);box-shadow:var(--e1),inset 0 0 0 1px var(--card-edge)}
+.mat-page .mc{position:absolute;inset:0}
+.mat-page .mc .cd{--w:var(--cw);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);border-radius:calc(var(--cw)*.05);box-shadow:var(--e1),inset 0 0 0 1px var(--card-edge)}
 .mat-page.opp .mc .cd{transform:translate(-50%,-50%) rotate(-90deg)}
-.mc .cd .cname{font-size:11px}
+.mat-page .mc .cd .cname{font-size:11px}
 /* a spent card (a used weapon, a tapped hero) turns out of line to read upright, scaled to fit its zone (Q27): 0.716 x cw wide, cw tall */
-.mc.spent .cd,.mat-page.opp .mc.spent .cd{transform:translate(-50%,-50%) scale(.716)}
-.mc.spent .cd>img,.mc.spent .cd::after{filter:brightness(.8)}
-.mc.dead .cd>img{filter:var(--card-spent)}
-.mc.ring .cd{box-shadow:var(--e2),0 0 0 2px var(--c),inset 0 0 0 1px var(--card-edge)}
+.mat-page .mc.spent .cd,.mat-page.opp .mc.spent .cd{transform:translate(-50%,-50%) scale(.716)}
+.mat-page .mc.spent .cd>img,.mat-page .mc.spent .cd::after{filter:brightness(.8)}
+.mat-page .mc.dead .cd>img{filter:var(--card-spent)}
+.mat-page .mc.ring .cd{box-shadow:var(--e2),0 0 0 2px var(--c),inset 0 0 0 1px var(--card-edge)}
 /* the pitch fan: cards fanned a few px toward the table (the inner side), the newest on top */
-.fp{position:absolute;inset:0;transform:translateX(calc(var(--sd) * var(--i) * 9px))}
-.fp .cd{box-shadow:var(--e2),inset 0 0 0 1px var(--card-edge)}
+.mat-page .fp{position:absolute;inset:0;transform:translateX(calc(var(--sd) * var(--i) * 9px))}
+.mat-page .fp .cd{box-shadow:var(--e2),inset 0 0 0 1px var(--card-edge)}
 /* the deck and the piles: a second card edge under the first */
-.z-deck .mc::before,.z-gy .mc::before,.z-banish .mc::before,.z-soul .mc::before{content:"";position:absolute;inset:0;transform:translate(calc(var(--sd) * 3px),3px);border-radius:3px;background:#0b1019;box-shadow:0 0 0 1px #000}
+.mat-page .z-deck .mc::before,.mat-page .z-gy .mc::before,.mat-page .z-banish .mc::before,.mat-page .z-soul .mc::before{content:"";position:absolute;inset:0;transform:translate(calc(var(--sd) * 3px),3px);border-radius:3px;background:#0b1019;box-shadow:0 0 0 1px #000}
 
 /* ---- stamps, counts and badges: UPRIGHT, drawn in the cell, never inside the turned card ---- */
-.vis{position:absolute;inset:0;pointer-events:none}
-.mc.spent .vis{inset:0 calc((var(--L) - var(--cw) * .716) / 2)}
-.vis .st{--stamp:18px;font-size:13px;line-height:14px;position:absolute;z-index:6}
-.vis .st.pow{border-radius:5px;background:var(--ink-0)}
-.p-tl{left:2px;top:2px;right:auto;bottom:auto}.p-bl{left:2px;bottom:2px;top:auto;right:auto}
-.p-br{right:2px;bottom:2px;left:auto;top:auto}.p-tr{right:2px;top:2px;left:auto;bottom:auto}
-.vis .st.def{clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);padding-bottom:3px}
-.cnt{position:absolute;z-index:7;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--mat-0);color:var(--ink-0);font:var(--t-stamp);display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--rail),0 1px 3px #000}
+.mat-page .vis{position:absolute;inset:0;pointer-events:none}
+.mat-page .mc.spent .vis{inset:0 calc((var(--L) - var(--cw) * .716) / 2)}
+.mat-page .vis .st{--stamp:18px;font-size:13px;line-height:14px;position:absolute;z-index:6}
+.mat-page .vis .st.pow{border-radius:5px;background:var(--ink-0)}
+.mat-page .p-tl{left:2px;top:2px;right:auto;bottom:auto}.mat-page .p-bl{left:2px;bottom:2px;top:auto;right:auto}
+.mat-page .p-br{right:2px;bottom:2px;left:auto;top:auto}.mat-page .p-tr{right:2px;top:2px;left:auto;bottom:auto}
+.mat-page .vis .st.def{clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);padding-bottom:3px}
+.mat-page .cnt{position:absolute;z-index:7;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--mat-0);color:var(--ink-0);font:var(--t-stamp);display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--rail),0 1px 3px #000}
 .mat-page.you .cnt{right:-4px;bottom:-4px}.mat-page.opp .cnt{left:-4px;top:-4px}
-.cnt.xn{border-radius:0;background:var(--brass);color:var(--ink-inv);box-shadow:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);padding:0 7px}
-.fd{position:absolute;z-index:7;right:6px;bottom:-3px;height:18px;padding:0 6px;border-radius:9px;background:var(--you);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px #000}
-.ctrs{position:absolute;z-index:7;left:3px;top:-9px;display:flex;gap:3px}
+.mat-page .cnt.xn{border-radius:0;background:var(--brass);color:var(--ink-inv);box-shadow:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);padding:0 7px}
+.mat-page .fd{position:absolute;z-index:7;right:6px;bottom:-3px;height:18px;padding:0 6px;border-radius:9px;background:var(--you);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px #000}
+.mat-page .ctrs{position:absolute;z-index:7;left:3px;top:-9px;display:flex;gap:3px}
 .mat-page.opp .ctrs{left:auto;right:3px;top:auto;bottom:-9px}
-.ctr{height:18px;padding:0 6px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px #000}
+.mat-page .ctr{height:18px;padding:0 6px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px #000}
 
 /* the soul, tucked under the hero toward the table (the hero paints over it) */
-.z-soul{transform:translateX(calc(var(--sd) * var(--L) * .58))}
-.z-soul::before{display:none}
-.z-hero{z-index:1}
-.mz.z-weapon,.mz.z-weapon2,.mz.z-hero,.mz.z-arsenal{}
-.mz[data-tap]{cursor:pointer}
-.mz.pressed .mc{transform:scale(.97)}
+.mat-page .z-soul{transform:translateX(calc(var(--sd) * var(--L) * .58))}
+.mat-page .z-soul::before{display:none}
+.mat-page .z-hero{z-index:1}
+.mat-page .mz.z-weapon,.mat-page .mz.z-weapon2,.mat-page .mz.z-hero,.mat-page .mz.z-arsenal{}
+.mat-page .mz[data-tap]{cursor:pointer}
+.mat-page .mz.pressed .mc{transform:scale(.97)}
 
 /* ---- the pile browser (ui/panels.js Pile): a sheet of UPRIGHT cards, newest first, scrolling inside the sheet ---- */
-.pveil{position:absolute;left:0;right:0;top:var(--h-bout);bottom:0;background:rgba(5,8,10,.82);z-index:80}
-.sheet.pile{top:calc(var(--h-bout) + 8px);bottom:auto;max-height:calc(var(--vh) - var(--h-bout) - 20px);display:flex;flex-direction:column;padding:14px 12px 12px;overflow:hidden}
-.pile .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:44px;margin:-6px 0 4px}
-.pile .ph h2{margin:0;font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
-.pile .ph .n{font:var(--t-label);letter-spacing:var(--track-caps);color:var(--ink-2);text-transform:uppercase;margin-top:2px}
-.pile .ph .x{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--mat-0);box-shadow:inset 0 0 0 1px var(--rail);flex:none}
-.pile .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
-.pile .grid>div{position:relative;min-width:0;aspect-ratio:1/1.3966}
-.pile .cd{--w:100%;width:100%;height:100%;border-radius:4px;box-shadow:var(--e1),inset 0 0 0 1px var(--card-edge)}
-.pile .cd[data-tap]{cursor:pointer}
-.pile .empty{font:var(--t-small);color:var(--ink-2);padding:18px 4px;text-align:center}
+.pilelayer .pveil{position:absolute;left:0;right:0;top:var(--h-bout);bottom:0;background:rgba(5,8,10,.82);z-index:80}
+.pilelayer .sheet.pile{top:calc(var(--h-bout) + 8px);bottom:auto;max-height:calc(var(--vh) - var(--h-bout) - 20px);display:flex;flex-direction:column;padding:14px 12px 12px;overflow:hidden}
+.pilelayer .pile .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:44px;margin:-6px 0 4px}
+.pilelayer .pile .ph h2{margin:0;font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
+.pilelayer .pile .ph .n{font:var(--t-label);letter-spacing:var(--track-caps);color:var(--ink-2);text-transform:uppercase;margin-top:2px}
+.pilelayer .pile .ph .x{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--mat-0);box-shadow:inset 0 0 0 1px var(--rail);flex:none}
+.pilelayer .pile .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
+.pilelayer .pile .grid>div{position:relative;min-width:0;aspect-ratio:1/1.3966}
+.pilelayer .pile .cd{--w:100%;width:100%;height:100%;border-radius:4px;box-shadow:var(--e1),inset 0 0 0 1px var(--card-edge)}
+.pilelayer .pile .cd[data-tap]{cursor:pointer}
+.pilelayer .pile .empty{font:var(--t-small);color:var(--ink-2);padding:18px 4px;text-align:center}
 .pilelayer{display:contents}
-.pile .cd.pc{--w:100%}
+.pilelayer .pile .cd.pc{--w:100%}
