@@ -368,6 +368,7 @@ function makePager(o){
   };
   const move = e => {
     const p = g.ptr; if(!p || e.pointerId !== p.id) return;
+    if(e.pointerType === "mouse" && e.buttons === 0){ up(e); return; }   /* the button came up where no one heard it: the pan ends, it does not follow a hovering mouse */
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     if(!p.axis){
       const a = pagerAxis(dx, dy); if(!a) return;
@@ -411,15 +412,17 @@ function makePager(o){
     if(e.key === "ArrowLeft") step(-1, "key"); else if(e.key === "ArrowRight") step(1, "key");
   };
   const resize = () => { if(g.tr && !g.moving && !g.ptr) pose(restX(g.i, W())); };
-  const ON = [["pointerdown", down, {passive: true}], ["pointermove", move, {passive: true}], ["pointerup", up, {passive: true}], ["pointercancel", up, {passive: true}],
-    ["click", click, true], ["wheel", wheel, {passive: false}]];
+  /* the finger goes down on the pager but its moves and its lift are heard on the window: a card re-rendered away under the finger, or a sheet
+     that opened over it, must not leave a pan waiting for an end that no one will see */
+  const ON = [["pointerdown", down, {passive: true}], ["click", click, true], ["wheel", wheel, {passive: false}]];
+  const WIN = [["pointermove", move, {passive: true}], ["pointerup", up, {passive: true}], ["pointercancel", up, {passive: true}]];
   function ref(el){
     if(el === g.el) return;
-    if(g.el){ ON.forEach(a => g.el.removeEventListener(a[0], a[1], a[2])); }
-    g.el = el || null; g.tr = el ? el.firstElementChild : null;
+    if(g.el){ ON.forEach(a => g.el.removeEventListener(a[0], a[1], a[2])); WIN.forEach(a => R.removeEventListener(a[0], a[1], a[2])); }
+    g.el = el || null; g.tr = el ? el.firstElementChild : null; g.ptr = null;
     if(!el) return;
     g.tr.style.setProperty("--pg-n", String(PAGES.length)); g.tr.style.setProperty("--pg-home", String(HOME_I));
-    ON.forEach(a => el.addEventListener(a[0], a[1], a[2]));
+    ON.forEach(a => el.addEventListener(a[0], a[1], a[2])); WIN.forEach(a => R.addEventListener(a[0], a[1], a[2]));
     pose(restX(g.i, W()));
   }
   R.addEventListener("keydown", key); R.addEventListener("resize", resize);

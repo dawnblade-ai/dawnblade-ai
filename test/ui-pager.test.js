@@ -59,7 +59,7 @@ function rig(opts){
   const el = {clientWidth: W, firstElementChild: tr, addEventListener: (n, f) => { L[n] = f; }, removeEventListener: n => { delete L[n]; }, setPointerCapture(){}, releasePointerCapture(){}};
   const R = {document: {documentElement: {}}, getComputedStyle: () => ({getPropertyValue: () => "220ms", transform: tr.mid != null ? "matrix(1,0,0,1," + tr.mid + ",0)" : tr.style.transform ? "matrix(1,0,0,1," + /\(([-\d.]+)px/.exec(tr.style.transform)[1] + ",0)" : "none"}),
     DOMMatrix: class { constructor(t){ this.m41 = +/matrix\(1,0,0,1,([-\d.]+),0\)/.exec(t)[1]; } },
-    addEventListener(n, f){ L["win:" + n] = f; }, removeEventListener(n){ delete L["win:" + n]; }, matchMedia: () => ({matches: false}), performance: {now: () => clock.t},
+    addEventListener(n, f){ L["win:" + n] = f; if(/^pointer(move|up|cancel)$/.test(n)) L[n] = f; }, removeEventListener(n){ delete L["win:" + n]; if(/^pointer(move|up|cancel)$/.test(n)) delete L[n]; }, matchMedia: () => ({matches: false}), performance: {now: () => clock.t},
     setTimeout, clearTimeout};
   const o = {off: false}, pg = T.makePager({root: R, onPage: (id, how) => pages.push([id, how]), off: () => o.off});
   pg.ref(el);
@@ -129,6 +129,17 @@ test("makePager: a finger that lands on a settling track freezes it where it is,
   r.tr.mid = null; r.L.pointerup(r.ev("pointerup", 200, 300));
   assert.strictEqual(r.pg.g.page, "you"); assert.strictEqual(r.tr.style.transform, "translate3d(" + W + "px,0,0)", "a tap on a settling track does not strand it");
   assert.strictEqual(r.tr.anims.length, 2);
+});
+
+test("makePager: a pan hears its end on the window (a lift over a sheet that opened), and a mouse that moves with no button down ends it", () => {
+  const r = rig();
+  r.L.pointerdown(r.ev("pointerdown", 200, 300)); r.clock.t += 20; r.L.pointermove(r.ev("pointermove", 230, 300));
+  assert.ok(r.pg.g.ptr && r.pg.g.ptr.axis === "x");
+  r.clock.t += 400; r.L.pointermove(r.ev("pointermove", 260, 300, {buttons: 0}));
+  assert.strictEqual(r.pg.g.ptr, null, "a hovering mouse does not drag the track");
+  assert.strictEqual(r.pg.g.page, "table", "a short, slow, abandoned pan snaps back");
+  assert.strictEqual(r.tr.style.transform, "");
+  assert.ok(r.L["win:pointerup"] && r.L["win:pointermove"] && r.L["win:pointercancel"], "the end is heard on the window");
 });
 
 test("makePager: keys step one page and clamp at the ends; a sheet (off) owns the touch and the keys; a form field keeps its arrows", () => {
