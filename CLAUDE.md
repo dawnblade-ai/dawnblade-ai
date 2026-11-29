@@ -40,6 +40,9 @@ every session on every step, so **it stays short (budget: under 30 KB)**.
   user). `git fetch origin findings/queue && git show origin/findings/queue:QUEUE.md`.
   Superseded handoffs and the v1–v4 item lists: `QUEUE-ARCHIVE.md` on the same branch (grep it).
   Experiment patches and probes live in `experiments/` on that branch.
+- **THE JUDGE'S INBOX** (v7.26): every JUDGE!! report a tester sends lands in the database. Read it at the start of a
+  session: `node tools/reports.js` (list), `show <id>`, `replay <id>` (deals and plays the game again onto the reported
+  board), `mark <id> <status> [words]` once triaged. Its header is the manual.
 - **The other docs.** Generated (rerun the tool, never hand-edit): `AUDIT.md`,
   `CARD_PROGRESS.md`, `CR-INDEX.md`, `STACK.md`, `SWEEP.md`. Reference:
   `ARCHITECTURE.md`, `UI-GUIDE.md` (any screen work), `POLISH.md` (the user's quality

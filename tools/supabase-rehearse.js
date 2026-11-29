@@ -410,6 +410,9 @@ async function ladderPhase(label, base, stub, log){
   mkPlayer("prov", "Provisional One", 1900, 2); mkPlayer("nameless", null, 1950, 9); mkPlayer("orphan", "Orphan Rated", 1960, 9, {orphan: true});
   const two = mkPlayer("tie-a", "Tie Aaa", 1250, 5), tie2 = mkPlayer("tie-b", "Tie Bbb", 1250, 5); void two; void tie2;
   const nowCalls = stub.stats.ladders;
+  /* v7.26: JUDGE!! — a report goes into the inbox (013_reports.sql's report_put) and is answered with its reference */
+  const rep = await post({op: "report", report: {note: "rehearsal", kind: "rules", turn: 2, feed: ["x"]}});
+  R(rep && rep.ok === true && /^J[0-9]+$/.test(rep.ref) && (stub.stats.reports || []).length === 1 && stub.stats.reports[0].kind === "rules", "report: stored once through report_put and answered with its reference", JSON.stringify(rep));
   const pub = await post({op: "ladder"});
   R(pub.ok === true && pub.ladder.length === 50 && pub.cap === 50 && pub.floor === 3, "ladder: 55 players listed, the top 50 are shown (cap 50, floor 3)", String(pub.ladder && pub.ladder.length));
   R(pub.ladder[0].name === "Crowd 54" && pub.ladder[0].rating === 1354 && pub.ladder.every((x, i) => i === 0 || pub.ladder[i - 1].rating >= x.rating), "ladder: the best is first and the list is in rating order");

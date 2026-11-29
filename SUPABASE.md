@@ -129,6 +129,10 @@ plus a seed plus `DATA_VER` reproduces exactly, or fails loudly.
 
 ### Game reporting → `report.js`, which already writes the row
 
+**DONE in v7.26** (step 1 below): the JUDGE!! button sends the report to the function's `report` op, which stores it in
+`public.reports` (`server/supabase/013_reports.sql`); the player is shown a reference (`J123`); the operator reads,
+replays and triages with `node tools/reports.js`. The paragraphs below are the plan as it was written.
+
 The JUDGE!! button has produced a serializable JSON report since v2.51 —
 both seats' zones by `name#uid`, every counter, `hist`, the chain, the
 stack, the whole feed, `invariantsNow`, and the replay key

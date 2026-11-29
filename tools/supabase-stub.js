@@ -133,6 +133,12 @@ function makeStub(o){
           }
           return reply(200, out);
         }
+        if(req.method === "POST" && url.pathname === "/rest/v1/rpc/report_put"){   /* 013_reports.sql: one row into the judge's inbox, answered {id} */
+          const a = JSON.parse(body), r = a && a.p_row;
+          if(!r || typeof r !== "object" || !r.body || typeof r.body !== "object" || Array.isArray(r.body)){ stats.bad.push("report_put args"); return reply(400, {message: "bad args"}); }
+          stats.reports = (stats.reports || []); stats.reports.push(r);
+          return reply(200, {id: stats.reports.length});
+        }
         if(req.method === "POST" && url.pathname === "/rest/v1/rpc/seek_wait_stats"){   /* 011_seek_wait.sql: the usual wait (the drills' fake queue's log) */
           stats.seekWaits = (stats.seekWaits || 0) + 1; seekQ.clock = Date.now();
           return reply(200, seekQ.wait(JSON.parse(body).p_ranked));
