@@ -79,7 +79,9 @@ The design review with real art (20 items, most fixed) was a scratch file; its o
 3. **REVIEW-3**: one Sonnet reviewer with real art on BOTH engines, stills AND motion (none of review 2's fixes has been
    seen by a reviewer, only by their builders' drives). Shots: `tools/ui-drive.js --art --shots DIR`, the flow and
    circuit drives' `--shots --art`.
-4. Open UI: C4's per-player form strip needs a server field (the ladder rows carry no recent games per player) · a
+4. Open UI: a swipe that starts on the announcer's scrim (an AI beat being told, ~1.7 s each) is a tap that skips the
+   announcement, not a page turn (SCREENS-TABLE T5's rule, older than the pager); the next swipe turns the page. Decide
+   in REVIEW-3 whether a horizontal drag on the scrim should hand over to the pager · C4's per-player form strip needs a server field (the ladder rows carry no recent games per player) · a
    two-phone rematch protocol · the gear loadout (F4's live "Deck" button meanwhile) · WebKit T1 box-match flakes even on
    a quiet machine (v7.23 too: the settle captures while an announcement is up; make it wait for the announcer's queue) · `tools/ui-drive.js` whole exceeds a 10-minute foreground call: run it in the background or by
    `--only` section.
