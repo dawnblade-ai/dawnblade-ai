@@ -46,11 +46,13 @@ function artFailed(e, c){
   img.style.display = "none";
 }
 
-/* a face-up card. `cls` carries the place and state classes (cd hand ready ...); `b` is its box name (tests). */
+/* a face-up card. `cls` carries the place and state classes (cd hand ready ...); `b` is its box name (tests).
+   `muid` (the mat pages and the pile browser, ui/mat.js): a COPY of a card that is drawn elsewhere carries `data-muid`
+   and never `data-uid`, because the director resolves `[data-uid=...]` with querySelector and a copy would steal its flights. */
 function Face(p){
   const c = p.card, st = stamps(c, p.place, p.def), colour = pitchClass(c);
   return html`<div class=${"cd " + p.cls + (colour ? " " + colour : "")} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
-      aria-label=${c.name} data-uid=${c.uid} style=${p.style} ...${p.on || {}}>
+      aria-label=${c.name} data-uid=${p.muid != null ? undefined : c.uid} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>
     ${c.img ? html`<img alt=${c.name} src=${c.img} width=${p.w} height=${p.h} decoding="async" onError=${e => artFailed(e, c)}/>` : null}
     <span class="cname">${c.name}</span>
     ${p.place !== "mat" && p.place !== "perm" && colour ? html`<span class="strip"></span>` : null}
@@ -59,9 +61,9 @@ function Face(p){
   </div>`;
 }
 
-/* a face-down card (their hand, a deck, an arsenal): the original card back */
+/* a face-down card (their hand, a deck, an arsenal): the original card back. `muid` names a copy on a mat page (never a uid). */
 function Back(p){
-  return html`<div class=${"cd back " + (p.cls || "")} data-b=${p.b} data-tap=${p.tap ? "" : undefined} aria-label=${p.label || "Face down"} ...${p.on || {}}>${p.children}</div>`;
+  return html`<div class=${"cd back " + (p.cls || "")} data-b=${p.b} data-tap=${p.tap ? "" : undefined} aria-label=${p.label || "Face down"} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>${p.children}</div>`;
 }
 
 return {PITCH_CLASS, pitchClass, stamps, Face, Back};

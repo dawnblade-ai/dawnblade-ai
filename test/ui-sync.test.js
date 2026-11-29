@@ -75,6 +75,15 @@ test("ui/data.js is current (tools/ui-data.js --check)", () => {
   execFileSync(process.execPath, [path.join(ROOT, "tools", "ui-data.js"), "--check"], { stdio: "pipe" });
 });
 
+test("the mat pages: play.html links ui/mat.css and loads ui/mat.js before ui/table.js; the mat sheet reads no viewport unit", () => {
+  const h = read("play.html");
+  assert.ok(h.includes('<link rel="stylesheet" href="ui/mat.css">'), "ui/mat.css is not linked");
+  const ui = [...h.matchAll(/<script src="(ui\/[a-z.-]+)"/g)].map(m => m[1]);
+  assert.ok(ui.includes("ui/mat.js") && ui.indexOf("ui/mat.js") < ui.indexOf("ui/table.js"), "ui/mat.js must load before ui/table.js");
+  assert.ok(ui.indexOf("ui/card.js") < ui.indexOf("ui/mat.js"), "ui/card.js loads first (Face and Back)");
+  assert.ok(!/\b\d+(\.\d+)?vh\b|innerHeight/.test(code(read("ui/mat.css"))), "the mat sizes itself from its container (cqh / cqw), never a viewport unit");
+});
+
 test("each ui/*.js stays under 60 KB", () => {
   uiFiles().forEach(f => assert.ok(fs.statSync(path.join(ROOT, "ui", f)).size <= 60 * 1024, f));
 });

@@ -1,0 +1,234 @@
+/* CRESCENDO's mat pages (ui/mat.js `model`, no browser): your board is the page to the left of the table, theirs the page to the
+   right, each laid out the way the stream's mat is (docs/crescendo/MAT.md, SCREENS-MAT.md). From REAL deals of the pinned pool,
+   read only through DawnView.view and DawnGame.slotOf / gearDef: every zone in its cell on both pages, their page is yours turned
+   180 degrees, the weapon rule (two hands, two one-handers, an off-hand, a quiver), backs stay backs, their arsenal is never
+   faced, piles newest first, the soul and the banished counts, and no card on a mat ever carries data-uid (the director
+   resolves [data-uid] with querySelector: a copy would steal its flights). Each rule has been sabotaged once (SCREENS-MAT.md).
+   The DOM half (a rendered mat has no data-uid) runs where htm and preact-render-to-string resolve (a scratch dir on NODE_PATH:
+   the repo keeps zero dependencies) and is asserted on the source everywhere. */
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const path = require("path");
+const W = require("./helpers/extract").loadData();
+const ROOT = path.join(__dirname, "..");
+const env = { ...W, DAWN_POOL: require("../data/pool.js") };
+Object.entries({ DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnView: "view", DawnPriority: "priority", DawnEffects: "effects" })
+  .forEach(([k, f]) => { env[k] = require(path.join(ROOT, "engine", f + ".js")); });
+const S = require("../ui/session.js"), M = require("../ui/mat.js");
+const GAME = { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef };
+const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+
+const deal = (hero, foe, seed) => S.deal({ hero, foe: foe || "viserai", seed: seed || "1", first: 0 }, env).state;
+const modelOf = (st, owner, o) => M.model(env.DawnView.view(st, 0), owner, { viewer: 0, game: GAME, hero: null, name: "Foe", ...(o || {}) });
+/* a seat's side patched (a real deal moved on: cards taken from its own deck into a zone) */
+const withSide = (st, seat, f) => { const sides = st.sides.slice(); sides[seat] = f({ ...sides[seat] }); return { ...st, sides }; };
+const stock = (st, seat, zone, n) => withSide(st, seat, sd => { const take = sd.deck.slice(0, n); sd.deck = sd.deck.slice(n); sd[zone] = (sd[zone] || []).concat(take); return sd; });
+const cellsOf = m => Object.keys(m.cells).filter(k => m.cells[k]);
+
+/* ---------- the grid ---------- */
+
+test("the grid is the classic board turned toward its owner: three columns by seven rows, one cell each", () => {
+  const rows = [["legs", "chest", "head"], [null, "arms", null], [null, "weapon", null], ["arsenal", "hero", null], [null, "weapon2", null], [null, "pitch", null], ["banish", "deck", "gy"]];
+  rows.forEach((r, ri) => r.forEach((k, ci) => { if(k) assert.deepStrictEqual({ ...M.GRID[k] }, { col: ci, row: ri }, k + " sits at column " + ci + ", row " + ri); }));
+  assert.strictEqual(Object.keys(M.GRID).length, 12);
+  const seen = new Set(Object.values(M.GRID).map(g => g.col + "," + g.row));
+  assert.strictEqual(seen.size, 12, "no two cells share a place");
+});
+
+test("their page is your page turned 180 degrees, computed from the one constant", () => {
+  Object.keys(M.GRID).forEach(k => {
+    const a = M.place(k, "you"), b = M.place(k, "opp");
+    assert.deepStrictEqual({ ...b }, { col: 2 - a.col, row: 6 - a.row }, k);
+    assert.deepStrictEqual(M.turn(M.turn(a)), { ...a }, "turning twice is where you started");
+  });
+  assert.deepStrictEqual({ ...M.place("gy", "opp") }, { col: 0, row: 0 }, "their graveyard is nearest the table, top row");
+  assert.deepStrictEqual({ ...M.place("arsenal", "opp") }, { col: 2, row: 3 }, "their arsenal is at the outer right");
+  assert.ok(Object.isFrozen(M.GRID), "one constant, not editable at run time");
+});
+
+/* ---------- the weapon rule ---------- */
+
+const gearAt = (m, k) => m.cells[k] && m.cells[k].card && m.cells[k].card.name;
+
+test("every piece of gear lands in the cell its zone names, on both boards", () => {
+  const st = deal("iyslander", "viserai", "1");
+  [0, 1].forEach(o => {
+    const m = modelOf(st, o), sd = st.sides[o];
+    sd.gear.forEach(g => { const z = GAME.slotOf(g).z;
+      const k = ["head", "chest", "arms", "legs"].includes(z) ? z : "weapon";
+      assert.strictEqual(gearAt(m, k), g.name, `${g.name} (${z}) belongs in ${k}`); });
+    assert.strictEqual(m.cells.weapon2, null, "a hero with one two-hander has an empty second weapon cell");
+  });
+});
+
+test("the weapon rule: a two-hander is WEAPON, two one-handers fill both, an off-hand and a quiver are WEAPON 2", () => {
+  const two = modelOf(deal("arakni", "viserai", "1"), 0);
+  assert.strictEqual(gearAt(two, "weapon"), "Mark of the Huntsman");
+  assert.strictEqual(gearAt(two, "weapon2"), "Mark of the Huntsman");
+  assert.notStrictEqual(two.cells.weapon.card.uid, two.cells.weapon2.card.uid, "two different pieces");
+  const off = modelOf(deal("lyath", "viserai", "1"), 0);
+  assert.strictEqual(gearAt(off, "weapon"), "Titan's Fist", "the one-hander is the weapon");
+  assert.strictEqual(gearAt(off, "weapon2"), "Stonewall Impasse", "the off-hand is weapon 2");
+  const qv = modelOf(deal("azalea", "viserai", "1"), 0);
+  assert.strictEqual(gearAt(qv, "weapon"), "Death Dealer", "the two-hander is the weapon even though the quiver comes first in the loadout");
+  assert.strictEqual(gearAt(qv, "weapon2"), "Crow's Nest", "the quiver is weapon 2");
+  const lone = modelOf(deal("gravy", "viserai", "1"), 0);
+  assert.strictEqual(lone.cells.weapon, null, "an off-hand alone leaves WEAPON empty");
+  assert.strictEqual(gearAt(lone, "weapon2"), "Compass of Sunken Depths");
+});
+
+test("a piece with no cell of its own stacks onto its zone with a count, never a new cell", () => {
+  let st = deal("iyslander", "viserai", "1");
+  const extra = st.sides[0].gear.find(g => GAME.slotOf(g).z === "head");
+  st = withSide(st, 0, sd => { sd.gear = sd.gear.concat([{ ...extra, uid: "dupe-head" }]); return sd; });
+  const m = modelOf(st, 0);
+  assert.strictEqual(m.cells.head.n, 2);
+  assert.ok(cellsOf(m).every(k => k in M.GRID), "only the twelve cells exist");
+});
+
+test("spent: a used weapon is spent, a tapped hero is tapped, equipment is never spent", () => {
+  let st = deal("arakni", "viserai", "1");
+  st = withSide(st, 0, sd => { sd.heroTapped = true; sd.gear = sd.gear.map(g => /1h/.test(GAME.slotOf(g).z) && !sd._done ? (sd._done = true, { ...g, used: true }) : g); return sd; });
+  const m = modelOf(st, 0);
+  assert.strictEqual(m.cells.weapon.spent, true);
+  assert.strictEqual(m.cells.weapon2.spent, false);
+  assert.strictEqual(m.hero.tapped, true);
+  ["legs", "chest", "head", "arms"].forEach(k => m.cells[k] && assert.strictEqual(m.cells[k].spent, false, k));
+});
+
+/* ---------- backs stay backs ---------- */
+
+test("their arsenal is always a back; yours shows its face; a hidden piece of gear is a back and never opens", () => {
+  let st = deal("iyslander", "viserai", "1");
+  const theirs = st.sides[1].deck[0], mine = st.sides[0].deck[0];
+  st = withSide(withSide(st, 1, sd => { sd.arsenal = theirs; sd.deck = sd.deck.slice(1); return sd; }), 0, sd => { sd.arsenal = mine; sd.deck = sd.deck.slice(1); return sd; });
+  const opp = modelOf(st, 1).cells.arsenal, you = modelOf(st, 0).cells.arsenal;
+  assert.strictEqual(opp.back, true); assert.strictEqual(opp.card, null); assert.strictEqual(opp.face, false);
+  assert.strictEqual(you.face, true); assert.strictEqual(you.card.uid, mine.uid); assert.strictEqual(you.back, false);
+  /* even an arsenal both seats have seen (face up) is never faced on their page */
+  const up = withSide(st, 1, sd => { sd.arsenal = { ...sd.arsenal, _faceUp: true }; return sd; });
+  const o2 = modelOf(up, 1).cells.arsenal;
+  assert.strictEqual(o2.back, true); assert.strictEqual(o2.card, null, "their arsenal never shows a face");
+  /* face-down gear: the view hides it, the mat draws a back in a free cell */
+  const sd0 = st.sides[1], pick = sd0.gear.find(g => GAME.slotOf(g).z === "legs");
+  const down = withSide(st, 1, sd => { sd.gear = sd.gear.map(g => g === pick ? { ...g, _faceDown: true } : g); return sd; });
+  const m = modelOf(down, 1), backs = cellsOf(m).filter(k => m.cells[k].back && ["legs", "chest", "head", "arms", "weapon2"].includes(k));
+  assert.strictEqual(backs.length, 1, "one face-down piece, one back");
+  assert.strictEqual(m.cells[backs[0]].card, null, "the back carries no card");
+  assert.ok(!JSON.stringify(m).includes(pick.name), "the model never names the face-down piece");
+});
+
+test("their deck is a back with a count, never a card; their hand is a count only", () => {
+  const st = deal("iyslander", "viserai", "1"), m = modelOf(st, 1), v = env.DawnView.view(st, 0);
+  assert.strictEqual(m.cells.deck.back, true); assert.strictEqual(m.cells.deck.card, null);
+  assert.strictEqual(m.cells.deck.n, v.sides[1].deck.length);
+  assert.strictEqual(m.counts.hand, v.sides[1].hand.length);
+  assert.ok(!("hand" in m) && !JSON.stringify(m).includes(st.sides[1].hand[0].name + '"'), "no hand card is in the model");
+});
+
+/* ---------- the piles ---------- */
+
+test("the graveyard shows its top card and a count; the pile lists newest first", () => {
+  const st = stock(deal("iyslander", "viserai", "1"), 1, "grave", 7), g = st.sides[1].grave, m = modelOf(st, 1);
+  assert.strictEqual(m.cells.gy.n, 7);
+  assert.strictEqual(m.cells.gy.card.uid, g[g.length - 1].uid, "the top card is the newest");
+  assert.deepStrictEqual(m.piles.gy.map(c => c.uid), g.slice().reverse().map(c => c.uid), "newest first");
+});
+
+test("banished counts its intimidated cards as backs, and the pile lists them as backs, newest first", () => {
+  let st = stock(deal("iyslander", "viserai", "1"), 1, "banish", 1);
+  st = stock(st, 1, "intimidated", 1);
+  const m = modelOf(st, 1), real = st.sides[1].banish[0];
+  assert.strictEqual(m.cells.banish.n, 2, "the banished card and the intimidated one");
+  assert.strictEqual(m.cells.banish.card.uid, real.uid, "the zone shows the face of the real banished card");
+  assert.strictEqual(m.piles.banish.length, 2);
+  assert.ok(m.piles.banish[0].hidden && m.piles.banish[0].back, "the intimidated card is a back, newest first");
+  assert.strictEqual(m.piles.banish[1].uid, real.uid);
+  assert.ok(!JSON.stringify(m.piles.banish[0]).includes(st.sides[1].intimidated[0].name), "a face-down card is never named");
+  /* even on your own page, where the view may let you see the card, the mat draws a back (CR 8.5.10: it is banished face down) */
+  const mine = stock(deal("iyslander", "viserai", "1"), 0, "intimidated", 1), mm = modelOf(mine, 0);
+  assert.ok(mm.piles.banish[0].hidden && mm.piles.banish[0].back && !JSON.stringify(mm.piles.banish).includes(mine.sides[0].intimidated[0].name), "your own intimidated card is a back too");
+  const only = modelOf(stock(deal("iyslander", "viserai", "1"), 1, "intimidated", 1), 1).cells.banish;
+  assert.deepStrictEqual([only.n, only.back, only.card], [1, true, null], "an intimidated card alone is a back");
+});
+
+test("the pitch is this turn's pitched cards, newest first, fanned (the last three)", () => {
+  const st = stock(deal("iyslander", "viserai", "1"), 1, "pitch", 4), p = st.sides[1].pitch, m = modelOf(st, 1);
+  assert.strictEqual(m.cells.pitch.n, 4);
+  assert.deepStrictEqual(m.cells.pitch.fan.map(c => c.uid), p.slice(-3).map(c => c.uid));
+  assert.strictEqual(m.piles.pitch[0].uid, p[p.length - 1].uid);
+});
+
+test("the soul is a public count under the hero: three cards, newest first, the same count from either seat", () => {
+  const st = stock(deal("boltyn", "viserai", "1"), 0, "soul", 3), s = st.sides[0].soul;
+  const mine = modelOf(st, 0), theirs = M.model(env.DawnView.view(st, 1), 0, { viewer: 1, game: GAME, hero: null, name: "Boltyn" });
+  assert.strictEqual(mine.hero.soulN, 3);
+  assert.deepStrictEqual(mine.piles.soul.map(c => c.uid), s.slice().reverse().map(c => c.uid));
+  assert.strictEqual(theirs.hero.soulN, 3, "the soul is public (RULING 2026-11-07)");
+  assert.strictEqual(theirs.piles.soul.length, 3);
+  assert.strictEqual(modelOf(deal("boltyn", "viserai", "1"), 0).hero.soulN, 0, "no soul, no count");
+});
+
+/* ---------- the model's contract ---------- */
+
+test("model: titles, counts, the hero with no card to draw, and nothing mutated", () => {
+  const st = deal("iyslander", "viserai", "1"), v = env.DawnView.view(st, 0), before = JSON.stringify(v);
+  const you = M.model(v, 0, { viewer: 0, game: GAME, hero: null, name: "You" }), opp = M.model(v, 1, { viewer: 0, game: GAME, hero: null, name: "Viserai, Rune Blade" });
+  assert.strictEqual(JSON.stringify(v), before, "the view is read, never written");
+  assert.deepStrictEqual([you.who, opp.who], ["you", "opp"]);
+  assert.strictEqual(you.title, "Your board"); assert.strictEqual(opp.title, "Viserai");
+  assert.deepStrictEqual(you.counts, { hand: v.sides[0].hand.length, int: v.sides[0].int });
+  assert.strictEqual(you.hero.card, null, "no hero card: the zone is an outline with the hero's name");
+  assert.strictEqual(you.hero.name, "Iyslander");
+  const hero = { uid: "h0", name: "Iyslander", img: "x" };
+  assert.strictEqual(M.model(v, 0, { viewer: 0, game: GAME, hero, name: "You" }).hero.card, hero);
+  assert.deepStrictEqual(you.piles, { gy: [], banish: [], pitch: [], soul: [] });
+});
+
+/* ---------- no data-uid, ever ---------- */
+
+test("a card drawn on a mat or in the pile browser carries data-muid and NEVER data-uid (source)", () => {
+  const mat = read("ui/mat.js"), pan = read("ui/panels.js"), card = read("ui/card.js");
+  const code = s => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:\\])\/\/[^\n]*/g, "$1");
+  assert.ok(!/data-uid/.test(code(mat)), "ui/mat.js mentions data-uid");
+  const pile = pan.slice(pan.indexOf("function Pile"), pan.indexOf("function Options"));
+  assert.ok(pile.length > 200 && !/data-uid/.test(code(pile)), "the pile browser mentions data-uid");
+  [[mat, 6], [pile, 2]].forEach(([src, min]) => {
+    const uses = [...src.matchAll(/<\$\{(?:F|K\.Face|B|K\.Back)\}[^>]*>/g)].map(m => m[0]);
+    assert.ok(uses.length >= min, "the sources draw cards through Face and Back (" + uses.length + ")");
+    uses.forEach(u => assert.ok(/muid=/.test(u), "a Face or Back without muid: " + u));
+  });
+  assert.match(card, /data-uid=\$\{p\.muid != null \? undefined : c\.uid\}/, "Face drops data-uid when muid is set");
+  assert.match(card, /data-muid=\$\{p\.muid != null \? p\.muid : undefined\}/);
+  assert.ok((card.match(/data-muid=/g) || []).length >= 2, "Face and Back both emit data-muid");
+});
+
+test("every box name a mat draws is mat-<who>-*, so the drives and the director's layout never match a table box", () => {
+  const src = read("ui/mat.js");
+  const names = [...src.matchAll(/data-b=\$\{([^}]*)\}/g)].map(m => m[1]).concat([...src.matchAll(/data-b="([^"]*)"/g)].map(m => '"' + m[1] + '"'));
+  assert.ok(names.length >= 8);
+  names.forEach(n => assert.ok(/^"mat-/.test(n.trim()), "box name not under mat-: " + n));
+  assert.match(src, /"mat-" \+ m\.who/);
+});
+
+test("a rendered mat has no data-uid and every cell in its grid place (where preact-render-to-string resolves)", t => {
+  let h, htm, render;
+  try { ({ h } = require("preact")); htm = require("htm"); render = require("preact-render-to-string"); render = render.render || render; } catch(e){ return; }   /* the repo keeps zero deps: asserted on the source above */
+  const SELF = { htmPreact: { html: htm.bind(h), h } }; global.self = SELF;
+  for(const k of Object.keys(require.cache)) if(/\/ui\/(card|mat)\.js$/.test(k)) delete require.cache[k];
+  SELF.DawnUICard = require("../ui/card.js");
+  const RM = require("../ui/mat.js");
+  let st = stock(deal("boltyn", "viserai", "4"), 0, "soul", 2); st = stock(st, 0, "grave", 3);
+  [0, 1].forEach(o => {
+    const m = RM.model(env.DawnView.view(st, 0), o, { viewer: 0, game: GAME, hero: { uid: "h", name: "Hero", img: "x" }, name: "Foe" });
+    const out = render(h(RM.Mat, { m, on: {}, page: m.who }));
+    assert.ok(!/data-uid/.test(out), "a data-uid in the rendered mat");
+    assert.ok(/data-muid/.test(out));
+    cellsOf(m).concat(["hero"]).forEach(k => {
+      const g = RM.place(k, m.who), re = new RegExp('data-b="mat-' + m.who + "-" + k + '"[^>]*grid-column:' + (g.col + 1) + ";grid-row:" + (2 * g.row + 1));
+      assert.ok(re.test(out), `${m.who} ${k} is not at column ${g.col + 1}, row ${2 * g.row + 1}`);
+    });
+  });
+  delete global.self;
+});

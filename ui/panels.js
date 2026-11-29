@@ -5,6 +5,8 @@
      OPTIONS: the pending questions that are not prompts (a boost / split / X / discard cost ...) and a seat with no
        drawable button: what is legal, as plain buttons, so the game never dead-ends. Every button is an action
        `DawnJudge.legal` already accepted; the last one hands the decision to the coach (the AI policy).
+     PILE (ui/mat.js): a graveyard, banished zone, pitch or soul opened as a sheet: a grid of UPRIGHT cards, newest first,
+       scrolling inside the sheet. A face-up card opens Inspect; a face-down card (hidden or intimidated) is a back and never opens.
      MENU: the hub's "...": the classic board, sound, a new game.
    Engine PROMPTS (opt pick modal pay soak reveal target alloc) are ui/sheets.js, not here.
    ============================================================ */
@@ -45,6 +47,25 @@ function Inspect(p){
       <div class="rn">${chip("Cost", c.cost)}${chip("Pitch", +c.pitch > 0 ? c.pitch : null, pitch)}${chip("Power", c.power)}${chip("Defense", c.def)}</div>
       ${p.where ? html`<div class="src">${p.where}</div>` : null}
       </div>
+    </div>
+  </div>`;
+}
+
+/* the pile browser: `cards` arrive newest first (DawnUIMat.model's piles); a copy of a card carries data-muid, never data-uid (the
+   director resolves [data-uid] with querySelector, and a copy here would steal a flight); a hidden card is a back */
+function Pile(p){
+  const K = root.DawnUICard || {}, cards = p.cards || [];
+  const tapOf = fn => { const T = root.DawnUITable; return T && T.press ? T.press(fn, null) : {onClick: fn}; };
+  return html`<div class="pilelayer" data-b="pile">
+    <div class="pveil" data-b="pile-veil" data-tap onClick=${p.onClose}></div>
+    <div class="sheet pile" data-b="pile-sheet">
+      <div class="grab"></div>
+      <div class="ph"><div><h2 data-b="pile-title">${p.title}</h2><div class="n">${cards.length} ${cards.length === 1 ? "card" : "cards"} · newest first</div></div>
+        <button class="x" data-tap data-b="pile-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button></div>
+      ${cards.length ? html`<div class="grid" data-b="pile-grid">${cards.map((c, i) => html`<div data-b=${"pile-card-" + i}>${c.hidden || c.back
+        ? html`<${K.Back} muid=${"pile" + i} cls="pc" label="Face-down card"/>`
+        : html`<${K.Face} muid=${c.uid} card=${c} cls="pc" place="none" tap=${true} on=${tapOf(() => p.onInspect(c, p.title))}/>`}</div>`)}</div>`
+        : html`<div class="empty">Nothing here.</div>`}
     </div>
   </div>`;
 }
@@ -144,5 +165,5 @@ function Menu(p){
   </div>`;
 }
 
-return {Inspect, Options, Menu, Glyphs, sheetOf, stuckSheet, labelOf, candidates, named, plain};
+return {Inspect, Pile, Options, Menu, Glyphs, sheetOf, stuckSheet, labelOf, candidates, named, plain};
 });

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dawnblade — Mat 5 · a soul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="table.css">
+<link rel="stylesheet" href="mat.css">
+<script src="stage.js"></script>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-ap" viewBox="0 0 24 24"><path d="M12 2.5 21 12l-9 9.5L3 12z" fill="#D8A23E"/><path d="M12 2.5 21 12H3z" fill="#F2C66E"/><path d="M12 2.5 21 12l-9 9.5L3 12z" fill="none" stroke="#0A0E10" stroke-opacity=".55" stroke-width="1.2"/><path d="M12 6 17.5 12 12 18 6.5 12z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-4.9M19 12a7 7 0 0 1-12 4.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.6 3.4v4.8h-4.8M5.4 20.6v-4.8h4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 20 5.5v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
+</defs></svg>
+<div class="stage" data-state="m5b">
+<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad">
+    <div class="side you" data-b="bout-you">
+      <div class="por turn" style="background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SBL001.webp)"></div>
+      <div class="col"><div class="bar"><i class="ghost" style="transform:scaleX(0)"></i><i class="fill" style="transform:scaleX(0.750)"></i></div><div class="nm">You</div></div>
+      <div class="life" data-b="life">15</div>
+    </div>
+    <div class="medal" data-b="medal"><em class="l"></em><b>3</b><span>TURN</span></div>
+    <div class="side opp" data-b="bout-opp">
+      <div class="por" style="background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SVI001.webp);background-position:50% 14%"></div>
+      <div class="col"><div class="bar"><i class="ghost" style="transform:scaleX(0)"></i><i class="fill" style="transform:scaleX(0.950)"></i></div><div class="nm">Viserai</div></div>
+      <div class="life" data-b="life">19</div>
+    </div>
+  </header><div class="mhost" data-b="page-slot"><section class="mat-page you" data-b="mat-you" aria-label="Your board"><header class="mh" data-b="mat-you-header"><div class="mt"><h2 data-b="mat-you-title">Your board</h2><div class="mn" data-b="mat-you-counts"><span>Hand <b>2</b></span><span>Int <b>4</b></span></div></div><nav class="dots" data-b="mat-you-dots" aria-label="Pages"><button class="dot on d-you" data-tap="true" data-b="mat-you-dot-you" aria-label="Your board" aria-current="page"><i></i></button><button class="dot d-table" data-tap="true" data-b="mat-you-dot-table" aria-label="The table"><i></i></button><button class="dot d-opp" data-tap="true" data-b="mat-you-dot-opp" aria-label="Their board"><i></i></button></nav></header><div class="mb"><div class="mg"><div class="mz z-legs" data-b="mat-you-legs" style="grid-column:1;grid-row:1" aria-label="Legs, empty"><span class="zl">Legs</span></div><div class="mz z-chest occ" data-b="mat-you-chest" data-tap style="grid-column:2;grid-row:1" aria-label="Chest"><div class="mc"><div class="cd mm" aria-label="Garland of Spring" data-muid="48"><img alt="Garland of Spring" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SBL005.webp" decoding="async"/><span class="cname">Garland of Spring</span></div><div class="vis"><span class="st def p-bl">0</span></div></div></div><div class="mz z-head" data-b="mat-you-head" style="grid-column:3;grid-row:1" aria-label="Head, empty"><span class="zl">Head</span></div><div class="mz z-arms" data-b="mat-you-arms" style="grid-column:2;grid-row:3" aria-label="Arms, empty"><span class="zl">Arms</span></div><div class="mz z-weapon occ" data-b="mat-you-weapon" data-tap style="grid-column:2;grid-row:5" aria-label="Weapon"><div class="mc"><div class="cd mm" aria-label="Raydn, Duskbane" data-muid="55"><img alt="Raydn, Duskbane" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SBL002.webp" decoding="async"/><span class="cname">Raydn, Duskbane</span></div><div class="vis"><span class="st pow p-tl">0</span></div></div></div><div class="mz z-arsenal occ" data-b="mat-you-arsenal" data-tap style="grid-column:1;grid-row:7" aria-label="Arsenal"><div class="mc"><div class="cd mm red" aria-label="Bolt of Courage" data-muid="4"><img alt="Bolt of Courage" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SBL012.webp" decoding="async"/><span class="cname">Bolt of Courage</span><span class="strip"></span></div><div class="vis"><span class="st pow p-tl">3</span><span class="st def p-bl">3</span></div></div><span class="fd">Face down</span></div><div class="mz z-weapon2" data-b="mat-you-weapon2" style="grid-column:2;grid-row:9" aria-label="Weapon 2, empty"><span class="zl">Weapon 2</span></div><div class="mz z-pitch" data-b="mat-you-pitch" style="grid-column:2;grid-row:11" aria-label="Pitch, empty"><span class="zl">Pitch</span></div><div class="mz z-banish" data-b="mat-you-banish" style="grid-column:1;grid-row:13" aria-label="Banished, empty"><span class="zl">Banished</span></div><div class="mz z-deck occ" data-b="mat-you-deck" style="grid-column:2;grid-row:13" aria-label="Deck, 39"><div class="mc"><div class="cd back mm" aria-label="Deck" data-muid="you-deck"></div></div><span class="cnt">39</span></div><div class="mz z-gy occ" data-b="mat-you-gy" data-tap style="grid-column:3;grid-row:13" aria-label="Graveyard, 5"><div class="mc"><div class="cd mm" aria-label="Flat Trackers" data-muid="47"><img alt="Flat Trackers" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SBL009.webp" decoding="async"/><span class="cname">Flat Trackers</span></div></div><span class="cnt">5</span></div><div class="mz z-soul occ" data-b="mat-you-soul" data-tap="true" aria-label="Soul, 2 cards" style="grid-column:2;grid-row:7"><div class="mc"><div class="cd mm red" aria-label="Engulfing Light" data-muid="11"><img alt="Engulfing Light" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SBL014.webp" decoding="async"/><span class="cname">Engulfing Light</span><span class="strip"></span></div></div><span class="cnt">2</span></div><div class="mz z-hero occ" data-b="mat-you-hero" data-tap style="grid-column:2;grid-row:7" aria-label="Hero, Boltyn"><div class="mc ring"><div class="cd mm" aria-label="Boltyn" data-muid="hero0"><img alt="Boltyn" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SBL001.webp" decoding="async"/><span class="cname">Boltyn</span></div></div></div></div></div></section></div>
+</div>
+</body>
+</html>
