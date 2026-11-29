@@ -237,3 +237,12 @@
 /* ---- THE UNIT (README "CEO decisions" 2; FRAMEWORK.md 4.3): 1u = one design px at 393 x 620. ui/boot.js sets --vh;
    the table sheet itself follows the design team's per-band px tokens above, which the box match holds to. ---- */
 :root { --u: min(calc(100vw / 393), calc(var(--vh) / 620)); }
+
+/* ---- 320 wide (iPhone SE 1st gen / 5s), 320x568: the 375 band does not fit (REVIEW-3 #4). Only what overflowed: the bout and the lane. ---- */
+@media (max-width: 339px) {
+  :root {
+    --gut: 6px;
+    --bout-portrait: 30px; --bout-bar-w: 62px; --bout-life-w: 32px; --bout-medal-w: 38px; --bout-medal-h: 42px; --bout-overlap: 6px;
+    --t-life: 800 26px/26px var(--f-display);
+  }
+}

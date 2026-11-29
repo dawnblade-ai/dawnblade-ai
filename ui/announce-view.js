@@ -329,13 +329,17 @@ function Announcer(props){
     return function(){ ctl.dispose(); if(props.api && props.api.current === ctl) props.api.current = null; };
   }, [props.director, props.viewer]);
   /* tap = skip, press-and-hold (150 ms) = keep it up until release (MOTION 4.3); only the scrim takes taps, and only while a beat shows */
-  var holdT = useRef(null), kept = useRef(false);
+  var holdT = useRef(null), kept = useRef(false), at = useRef(null), swiped = useRef(false);
   var d = props.director;
-  var down = function(){ kept.current = false; holdT.current = setTimeout(function(){ kept.current = true; d.hold(true); }, 150); };
-  var up = function(){ clearTimeout(holdT.current); if(kept.current){ d.hold(false); kept.current = false; } else d.skip(); };
-  var cancel = function(){ clearTimeout(holdT.current); if(kept.current){ d.hold(false); kept.current = false; } };
+  var down = function(e){ kept.current = false; swiped.current = false; at.current = {x: e.clientX, y: e.clientY};
+    holdT.current = setTimeout(function(){ kept.current = true; d.hold(true); }, 150); };
+  /* a drag is not a tap: past 6 px (under the pager's 10 px lock, so the scrim lets go first) the press is neither a skip nor a hold, and the pager (ui/table.js) takes the finger (REVIEW-3 #3) */
+  var move = function(e){ var s = at.current; if(!s || swiped.current) return;
+    if(Math.abs(e.clientX - s.x) > 6 || Math.abs(e.clientY - s.y) > 6){ swiped.current = true; clearTimeout(holdT.current); if(kept.current){ d.hold(false); kept.current = false; } } };
+  var up = function(){ clearTimeout(holdT.current); if(swiped.current){ swiped.current = false; return; } if(kept.current){ d.hold(false); kept.current = false; } else d.skip(); };
+  var cancel = function(){ clearTimeout(holdT.current); swiped.current = false; if(kept.current){ d.hold(false); kept.current = false; } };
   return html`<div class="an-layer" data-b="announcer" ref=${layer}>
-    <div class="an-scrim" onPointerDown=${down} onPointerUp=${up} onPointerCancel=${cancel}></div>
+    <div class="an-scrim" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${cancel}></div>
     <div class="an-slab" data-b="slab"><small></small><b></b></div>
     <div class="an-slab an-banner" data-b="banner"><b></b></div>
     <div class="an-dim"></div><div class="an-sweep"></div>

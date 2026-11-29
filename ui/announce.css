@@ -1,6 +1,6 @@
 /* ui/announce.css — the announcement layer (T5) and the KO word (T8/F7). Movement is all director beats; nothing here animates. */
 .an-layer{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:70;overflow:hidden}
-.an-scrim{position:absolute;left:0;right:0;top:var(--an-top,56px);bottom:var(--an-bot,202px);background:rgba(5,8,10,.66);opacity:0;pointer-events:none;touch-action:manipulation}
+.an-scrim{position:absolute;left:0;right:0;top:var(--an-top,56px);bottom:var(--an-bot,202px);background:rgba(5,8,10,.66);opacity:0;pointer-events:none;touch-action:pan-y}
 .an-scrim.live{pointer-events:auto}
 .an-slab{position:absolute;left:0;right:0;top:calc(var(--an-top,56px) + 4px);height:60px;display:flex;flex-direction:column;justify-content:center;padding:0 16px 0 20px;
   background:linear-gradient(90deg,#0b0e14 78%,rgba(11,14,20,0));opacity:0;box-sizing:border-box;overflow:hidden}

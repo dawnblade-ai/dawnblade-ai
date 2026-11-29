@@ -176,6 +176,11 @@ const settle = page => page.evaluate(async () => {
   /* A finite animation still running (an entrance, a slide) is not a rest pose: under CPU load WebKit's software
      rendering measured the world mid-slide, 4.2 px low, on some runs and not others (2026-11-28). Infinite ones
      (pulses) never finish, so they are not waited on. Capped at 3 s so a stuck animation fails on its boxes. */
+  /* The announcer: the AI turn that brought the table to rest queued its beats (the slab, the glimpse, the medallion's
+     pop). Capturing while one is on screen read 56-57 texts where rest has 54 (WebKit, 1-3 of 4 viewports, 2026-11-29).
+     Wait for the director's queue to be idle (capped at 15 s: a stuck queue then fails on its boxes), never skip it. */
+  try { const d = window.DawnUIApp && window.DawnUIApp.director && window.DawnUIApp.director();
+    if(d && d.idle) await Promise.race([d.idle(), new Promise(r => setTimeout(r, 15000))]); } catch(e){}
   const running = () => document.getAnimations().filter(a => a.playState === "running" && a.effect &&
     isFinite(a.effect.getComputedTiming().endTime));
   for(const t0 = performance.now(); running().length && performance.now() - t0 < 3000;)
@@ -1032,7 +1037,20 @@ async function runMat(pw, browser, engine, vp, opts){
         return { page: DawnUIApp.pager().g.page, glimpse: true, slab: sl.textContent.trim().length > 3 }; }, null, { timeout: 25000, polling: 50 }).then(h => h.jsonValue(), () => null);
       if(!got) res.bad.push("announce: no slab played over a mat page within 25 s");
       else { ask(got.slab, "announce: the slab over a mat page says nothing"); ask(got.glimpse, "announce: no glimpse card on screen over a mat page");
-        res.notes.push("announce over the " + got.page + " page: slab" + (got.glimpse ? " + glimpse" : "")); }
+        res.notes.push("announce over the " + got.page + " page: slab" + (got.glimpse ? " + glimpse" : ""));
+        /* REVIEW-3 #3: a DRAG that starts on the live scrim is a page turn, not a skip (a press that does not move is the skip: SCREENS-TABLE T5) */
+        if(await P3.evaluate(() => !!document.querySelector(".an-scrim.live"))){
+          await P3.evaluate(() => { const d = DawnUIApp.director(), s = d.skip, h = d.hold; window.__skips = 0; window.__held = 0;
+            d.skip = function(){ window.__skips++; return s.apply(d, arguments); }; d.hold = function(on){ window.__held += on ? 1 : -1; return h.apply(d, arguments); }; });
+          /* the finger rests 260 ms first (past the 150 ms hold): the drag must let go of the hold, or the pager's pointer capture hides the lift and the beat stays held for good */
+          const x0 = 0.85 * W, y0 = 0.45 * H;
+          await P3.mouse.move(x0, y0); await P3.mouse.down(); await P3.waitForTimeout(260);
+          for(let k = 1; k <= 10; k++){ await P3.mouse.move(x0 - 0.7 * W * k / 10, y0 + 3 * k / 10); await P3.waitForTimeout(16); }
+          await P3.mouse.up(); await settledPg(P3);
+          ask(await pageOf(P3) === "table", "announce: a drag from the scrim did not turn the page (it is on " + await pageOf(P3) + ")");
+          ask(await P3.evaluate(() => window.__skips) === 0, "announce: a drag from the scrim skipped the announcement");
+          ask(await P3.evaluate(() => window.__held) <= 0, "announce: a drag from the scrim left the announcement held (hold without its release)");
+          res.notes.push("a drag from the scrim turned the page, no skip"); } }
       await q.context.close();
     }
 
