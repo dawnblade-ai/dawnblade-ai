@@ -50,6 +50,8 @@ every session on every step, so **it stays short (budget: under 30 KB)**.
   reach). Future plans: `ROADMAP-MULTIPLAYER.md`, `ROADMAP-NEWDECKS.md`, `SUPABASE.md`, `GEMMY.md`.
 - **CRESCENDO — the release UI (CURRENT FOCUS, user 2026-11-27)** — a new graphical framework (`play.html` + `ui/`,
   Preact + htm, no Babel), designed first by a design team, then built: `docs/crescendo/README.md` is its handoff.
+  **It is THE DEFAULT PAGE since v7.27** (Q17): a plain visit to `index.html` goes to play.html; the classic board
+  answers only a query (`?ui=classic`, drives' `?title=0`). Never link play.html to a bare `index.html` (it loops).
 - **The design mission (Table Talk)** — the reimagined interface, its vision AND its own handoff — is
   `docs/TABLE-TALK.md`, a track apart from QUEUE.md's busy work: work it only when the user asks for it.
   **`docs/archive/`** holds finished plans and old handoffs (`HANDOFF.md`, `WEEK.md`,

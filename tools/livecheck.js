@@ -274,7 +274,7 @@ const functionPost = cfg => async body => { try { const r = await fetchT(cfg.url
 async function twoPhones(p, cfg){
   let pw; try { pw = require("playwright"); } catch(e){ return row(false, "playwright resolves", "set NODE_PATH to a playwright install"); }
   const { browser, proxy } = await launchBrowser();
-  const closed = p && p.cfg && p.cfg.on !== true, q = closed ? "?server=1" : "";
+  const closed = p && p.cfg && p.cfg.on !== true, q = closed ? "?server=1&ui=classic" : "?ui=classic";   /* v7.27: a plain visit now opens play.html; this check drives the classic page */
   const phones = [];
   const mk = async name => { const ph = await openPhone(browser, name, { proxy, query: q }); phones.push(ph); return ph; };
   let seated = false, verdict = "", liveName = null, recCode = null;

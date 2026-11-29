@@ -36,7 +36,7 @@ test("candidates: only visible, enabled controls; never concede, the report, a l
   assert.equal(X.allowed(ok), true);
   assert.equal(X.allowed({...ok, vis: false}), false);
   assert.equal(X.allowed({...ok, disabled: true}), false);
-  for(const b of ["row-concede", "concede", "report-send", "row-classic", "row-report", "gear"]) assert.equal(X.allowed({...ok, b}), false, b);
+  for(const b of ["row-concede", "concede", "report-send", "row-report", "gear"]) assert.equal(X.allowed({...ok, b}), false, b);
   assert.equal(X.allowed({...ok, b: "", t: "Concede"}), false);
   assert.equal(X.allowed({...ok, href: true}), false);
   /* the choice: coach when nothing is tappable, else a tap from the allowed set, deterministic in the seed */

@@ -38,7 +38,7 @@ function sound(){
 function Failed(p){
   const html = root.htmPreact.html;
   return html`<div class="stage fail" data-state="failed">
-    <div class="failbox"><b>The table could not be dealt.</b><p>${p.why}</p><a class="classic" href="index.html">Classic board</a></div>
+    <div class="failbox"><b>The table could not be dealt.</b><p>${p.why}</p><a class="classic" href="play.html">Try again</a></div>
   </div>`;
 }
 

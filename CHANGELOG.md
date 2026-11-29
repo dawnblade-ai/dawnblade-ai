@@ -1,3 +1,19 @@
+## v7.27 — The new table is the default: a clean slate for the first tester
+
+- **play.html is the page.** The user's answer to Q17 (2026-11-29: "remove all the artifacts of the past and release
+  our freshly polished new vision"). A plain visit to the site — the address, a bookmark, a Home Screen icon — leaves
+  `index.html` before React and Babel load and opens play.html (the title, the Circuit, the mat pages, the hero sheet,
+  rejoin, JUDGE!!). Its query and hash ride along.
+- **The classic board is out of sight.** Nothing on play.html links to it any more: the table menu's "Classic board"
+  row and the old options menu's link are gone, and a table that cannot be dealt offers "Try again" instead. The classic
+  page still answers a query (`index.html?ui=classic`, and every drive's `?title=0`), because it is the trainer, the
+  regression harness and the host of the judge's third-device table, Trophies and the Judge's quiz (Q18's unported
+  list), and because a bare `index.html` link would now bounce straight back.
+- play.html gains the Home Screen title and a description.
+- Drills: `test/ui-sync.test.js` runs the redirect itself (a plain visit and `?ui=crescendo` go; `?ui=classic` and
+  `?title=0` stay) and refuses a bare `index.html` link anywhere on play.html; both sabotaged and caught.
+  `tools/livecheck.js` now opens the classic page with `?ui=classic` (its two-phone check drives the classic lobby).
+
 ## v7.26 — JUDGE!! sends straight to the judge; play.html gains rejoin and the hero sheet
 
 - **JUDGE!! sends the report to the judge** (the user's ask, 2026-11-29). On play.html (Menu → JUDGE!! Report a problem)

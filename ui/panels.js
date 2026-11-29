@@ -7,7 +7,7 @@
        `DawnJudge.legal` already accepted; the last one hands the decision to the coach (the AI policy).
      PILE (ui/mat.js): a graveyard, banished zone, pitch or soul opened as a sheet: a grid of UPRIGHT cards, newest first,
        scrolling inside the sheet. A face-up card opens Inspect; a face-down card (hidden or intimidated) is a back and never opens.
-     MENU: the hub's "...": the classic board, sound, a new game.
+     MENU: the hub's "...": sound, a new game.
    Engine PROMPTS (opt pick modal pay soak reveal target alloc) are ui/sheets.js, not here.
    ============================================================ */
 (function(root, factory){
@@ -148,7 +148,7 @@ function Options(p){
   </div>`;
 }
 
-/* the menu (the hub's ...): the way back to the classic board, sound, a new game. A minimal sheet for now. */
+/* the menu (the hub's ...): sound, a new game. A minimal sheet for now. */
 function Menu(p){
   const A = root.DawnUIAudio, muted = A && A.muted ? A.muted() : null;
   return html`<div class="options menu" data-b="menu">
@@ -157,7 +157,6 @@ function Menu(p){
       <div class="grab"></div>
       <h2>Menu</h2>
       <div class="optl">
-        <a class="opt" data-tap href="index.html">Classic board</a>
         ${A && A.toggleMute ? html`<button class="opt" data-tap onClick=${() => { A.toggleMute(); p.onClose(); }}>Sound: ${muted ? "off — turn on" : "on — turn off"}</button>` : null}
         <button class="opt" data-tap onClick=${p.onNew}>New game</button>
       </div>

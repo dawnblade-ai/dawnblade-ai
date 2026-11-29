@@ -33,6 +33,20 @@ test("index.html redirects ?ui=crescendo before React and Babel load", () => {
   assert.ok(at > 0 && at < h.indexOf("react.production.min.js") && at < h.indexOf("babel.min.js"));
 });
 
+/* v7.27 (the user's Q17): play.html IS the default. A plain visit (no query) leaves index.html for play.html, and nothing on play.html
+   links back to index.html bare (that would loop): the classic board answers only a query (?ui=classic, the drives' ?title=0). */
+test("a plain visit opens play.html, and play.html never links back to a bare index.html", () => {
+  const h = read("index.html"), m = h.match(/<script>\/\* CRESCENDO[^<]*<\/script>/);
+  assert.ok(m, "the redirect script is found");
+  const run = search => { let went = null; new Function("location", m[0].replace(/^<script>|<\/script>$/g, ""))({ search, hash: "", replace: u => { went = u; } }); return went; };
+  assert.equal(run(""), "play.html");
+  assert.equal(run("?ui=crescendo"), "play.html?ui=crescendo");
+  assert.equal(run("?ui=classic"), null);
+  assert.equal(run("?title=0"), null);
+  const ui = fs.readdirSync(path.join(ROOT, "ui")).filter(f => /\.js$/.test(f)).map(f => read("ui/" + f)).join("\n") + read("play.html");
+  assert.ok(!/href=["']index\.html["']/.test(ui), "a bare index.html link on play.html would bounce straight back");
+});
+
 test("no ui/*.js declaration shares a name with an engine export or the bridge's bare globals", () => {
   const exportsOf = new Set();
   fs.readdirSync(path.join(ROOT, "engine")).filter(f => /\.js$/.test(f)).forEach(f => {

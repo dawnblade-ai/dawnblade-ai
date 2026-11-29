@@ -37,8 +37,7 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 1. **The new shell is a second page, `play.html` + `ui/*.js`, Preact 10 + `htm` tagged templates — no Babel at
    all** (FRAMEWORK.md §4). It reads the engine only through namespaced exports (view, legal, prompts, announce,
    local, servertable) — nothing new in `engine/`, so sync/wire drills are untouched; a new `test/ui-sync.test.js`
-   guards play.html's load order and the no-mirror rule. `index.html` stays the default (a `?ui=crescendo`
-   redirect before Babel runs) until the USER makes play.html the default.
+   guards play.html's load order and the no-mirror rule. play.html IS the default since v7.27 (index.html redirects a plain visit before Babel runs).
 2. **Layout:** FRAMEWORK.md §4.3 — one unit `--u = min(100vw/393, var(--vh)/620)` so DESIGN-SYSTEM's px at 393 map
    1:1 (the SE then scales to ≈0.88, matching the art director's SE values); `--vh` from visualViewport in ONE place;
    the stage is fixed, never scrolls, pads the safe areas once; bands compact/regular/tall change only what the
@@ -77,7 +76,7 @@ The design review with real art (20 items, most fixed) was a scratch file; its o
    a dropped link is said; a room guest can dial again; a room page reload is NOT covered — a room keeps no key) **and the
    hero sheet** (`SCREENS-HERO.md`, `ui/hero.js`: tap a hero on a mat page; F3's peek does not open it yet — that needs a
    flow-3 mockup change first). Still classic-only: the judge's third-device table (hub), Trophies, the Judge's quiz, a
-   general rename. play.html keeps a "Classic board" link, so flipping the default strands nothing.
+   general rename. **v7.27 flipped the default** (Q17): those four live only at `index.html?ui=classic` now, unlinked from play.html.
 3. **REVIEW-3 DONE (`REVIEW-3.md`)**: both engines, real art, stills and (Chromium) motion; 12 items, 2 fixed (the 320 wide table; a drag
    that starts on the announcer's scrim now turns the page, a tap still skips), 10 open and assigned inside it. WebKit motion was not seen by eye (headless
    screenshots take ~2 s): film the real phone.
@@ -113,7 +112,7 @@ loadout is designed — default yes.
 Q15 (session 3) SCREENS-CIRCUIT.md Q1–Q20 stand at their defaults (the name "The Circuit"; the road's tiers ARMORY /
 SKIRMISH / THE CALLING / THE SUMMIT adapt LSS event names; the daily's day is UTC; a streak, informational only; an open
 road; only wins over the full-strength AI count). Q16 The coach is absent at friendly AND ranked tables (F8) — applied.
-Q17 (session 4) Make play.html the default page, keeping "Classic board" one tap away: the user leans yes. ASKED.
+Q17 (session 4) Make play.html the default page. **ANSWERED (user, 2026-11-29): yes, and "remove all the artifacts of the past" — DONE in v7.27**: a plain visit opens play.html, play.html no longer links to the classic board (reachable only by `index.html?ui=classic`).
 Q18 For each classic-only feature (the judge's third-device table, rejoin after a drop, Trophies, the Judge's quiz, the
 full hero sheet, a general rename): port it to play.html or leave it on the classic board. Default: rejoin and the hero sheet first. **Rejoin and the hero sheet PORTED in v7.26.**
 Q19 A form strip on the ladder (C4) needs the server to send each listed player's last results. Default: not yet.
