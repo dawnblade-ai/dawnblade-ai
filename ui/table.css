@@ -289,7 +289,7 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 /* =============================== v7.28 (user, 2026-11-29): the rail's extra playables, the pitched mark, the green pass =============================== */
 /* an extra on the hand rail (arsenal, weapon, equipment, hero, graveyard, banished) wears its zone on a brass tag across its top;
    the first extra keeps a wider gap from the hand so the two groups read apart (a margin, so the row's step stays the same) */
-.cd.hand.xr .ztag{position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%);z-index:6;white-space:nowrap;padding:2px 7px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);font-size:11px;line-height:13px;letter-spacing:var(--track-caps);text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+.cd.hand.xr .ztag{position:absolute;left:50%;top:1px;transform:translate(-50%,-50%);z-index:6;white-space:nowrap;padding:2px 7px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);font-size:11px;line-height:13px;letter-spacing:var(--track-caps);text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
 .cd.hand.xr.dim .ztag,.cd.hand.xr.idle .ztag{background:var(--mat-3);color:var(--ink-1)}
 .handrow .cd.hand.xr.first{margin-left:10px}
 /* a card pitched for the cost stays where it was, sunk and marked: tap it again to take it back */
