@@ -47,6 +47,9 @@ const { makeAnswer, depsDir } = require("./page");
 
 const ROOT = path.join(__dirname, "..");
 const PLAY = path.join(ROOT, "play.html");
+/* THE PITCH ORDER (v7.31): play.html asks the person at the end phase's (c) (judge `pitchFor`). Every section but PLAY deals the person
+   unasked, so a section about blocks or the arsenal is not held by a sheet it never answers; PLAY answers it and checks the deck bottom. */
+const UNASKED = "&pitch=0";
 const MOCKDIR = path.join(ROOT, "docs", "crescendo", "mockups");
 const MOCKUP = path.join(MOCKDIR, "table-1-rest.html");
 const VIEWPORTS = [[375, 548], [393, 660], [430, 932], [393, 852]];
@@ -287,7 +290,7 @@ async function runCase(pw, browser, engine, vp, seed, opts){
   let live, mock;
   try {
     const q = `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${seed}&pace=0`;
-    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q, errors, opts.art);
+    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q + UNASKED, errors, opts.art);
     await a.page.waitForSelector(".stage .bout", { timeout: 15000 });
     const how = await a.page.evaluate(`(${ADVANCE_SRC})(window, window.DawnUIApp.session())`);
     if(how !== "rest") res.bad.push("the deal did not reach the resting table: " + how);
@@ -389,7 +392,7 @@ async function runStates(pw, browser, engine, vp, opts){
     res.notes.push(`${label} ${j.n} boxes ${j.worst.toFixed(2)}px`);
   };
   try {
-    a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q, errors, opts.art);
+    a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q + UNASKED, errors, opts.art);
     await a.page.waitForSelector(".stage .bout", { timeout: 15000 });
     const P = a.page, hand = await handOf(P);
     const ready = await P.evaluate(() => [...document.querySelectorAll(".handrow .cd")].map(e => e.classList.contains("ready")));
@@ -513,7 +516,7 @@ async function runStates2(pw, browser, engine, vp, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
   const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
   let a;
-  const open = async q => { if(a) await a.context.close(); a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q, errors, opts.art);
+  const open = async q => { if(a) await a.context.close(); a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q + UNASKED, errors, opts.art);
     await a.page.waitForSelector(".stage .bout", { timeout: 15000 }); return a.page; };
   const cmp = async (label, file, o) => {
     await settle(a.page);
@@ -649,7 +652,7 @@ async function runStates3(pw, browser, engine, vp, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
   const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
   let a;
-  const open = async q => { if(a) await a.context.close(); a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q, errors, opts.art);
+  const open = async q => { if(a) await a.context.close(); a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q + UNASKED, errors, opts.art);
     await a.page.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); return a.page; };
   const cmp = async (label, file, o, extra) => {
     const live = await a.page.evaluate(MEASURE); if(extra) live.boxes.push(...await a.page.evaluate(EXTRAS));
@@ -744,7 +747,7 @@ async function runStates4(pw, browser, engine, vp, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
   const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
   let a;
-  const open = async q => { if(a) await a.context.close(); a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q, errors, opts.art);
+  const open = async q => { if(a) await a.context.close(); a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q + UNASKED, errors, opts.art);
     await a.page.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); return a.page; };
   try {
     {
@@ -850,7 +853,7 @@ async function runMat(pw, browser, engine, vp, opts){
   const W = vp[0], H = vp[1], ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
   let a;
   try {
-    a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`, errors, opts.art);
+    a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0` + UNASKED, errors, opts.art);
     const P = a.page;
     await P.waitForSelector(".stage .bout", { timeout: 15000 });
     const how = await P.evaluate(`(${ADVANCE_SRC})(window, window.DawnUIApp.session())`);
@@ -1043,7 +1046,7 @@ async function runMat(pw, browser, engine, vp, opts){
 
     /* ---- the announcer's slab and glimpse still play over a mat page, at their usual time (BRIEF 4); nothing flies to an offscreen box ---- */
     {
-      const q = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=iyslander&foe=viserai&seed=1&first=1`, errors, opts.art);
+      const q = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=iyslander&foe=viserai&seed=1&first=1` + UNASKED, errors, opts.art);
       const P3 = q.page; await P3.waitForSelector(".stage .bout", { timeout: 15000 });
       await P3.locator('[data-b="por-you"]').click(); await settledPg(P3);
       ask(await pageOf(P3) === "you", "announce: could not take the mat page");
@@ -1094,7 +1097,7 @@ async function runMat(pw, browser, engine, vp, opts){
 
     /* ---- THE TABLE COMES BACK BY ITSELF when a decision opens (the arsenal step, a defence) while a mat page shows ---- */
     {
-      const q = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`, errors, opts.art);
+      const q = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0` + UNASKED, errors, opts.art);
       const P2 = q.page; await P2.waitForSelector(".stage .bout", { timeout: 15000 });
       const how2 = await P2.evaluate(`(${ADVANCE_SRC})(window, window.DawnUIApp.session())`);
       ask(how2 === "rest", "auto-return: the deal did not reach rest: " + how2);
@@ -1147,7 +1150,7 @@ async function runMat(pw, browser, engine, vp, opts){
 async function runPanFrames(pw, browser, engine, opts){
   const vp = [393, 660], errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
   try {
-    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`, errors, opts.art);
+    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0` + UNASKED, errors, opts.art);
     const P = a.page; await P.waitForSelector(".stage .bout", { timeout: 15000 });
     await P.evaluate(`(${ADVANCE_SRC})(window, window.DawnUIApp.session())`); await quiet(P);
     const cdp = await a.context.newCDPSession(P); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
@@ -1289,6 +1292,7 @@ async function runPlay(pw, browser, engine, opts){
       if(!did.defended) res.bad.push("play: you never defended");
       if(!did.arsenal && !did.reaction) res.bad.push("play: you never set an arsenal card or played a reaction");
       if(opts.reactions && !did.reaction) res.bad.push("play: no reaction was played in this pairing");
+      if(!did.pitch) res.bad.push("play: the end phase never asked your pitch order");
     }
     res.notes.push(`medal checked ${did.medal || 0}×, defended ${did.defended}, arsenal ${did.arsenal}, reactions ${did.reaction}, sheets ${did.sheets}, pitch orders ${did.pitch}`);
     res.notes.push(`turn ${fin.turn}, ${taps} taps, ${refusals} refused taps, life ${lives.map(l => l.join("/")).join(" > ")}`);
