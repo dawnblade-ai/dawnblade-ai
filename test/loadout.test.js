@@ -1,0 +1,135 @@
+/* THE SIDEBOARD ON play.html (v7.32; tester report J7, "Seems like we may have lost the ability to side board"). play.html dealt the
+   person the default board at every table. Now: `build.boardFor` makes any saved / sent board legal for a deck (the slot rules, the
+   printed copies, the 40-card floor); `session.deal` wears `pick.board`; `openLocal` reads the board this phone saved for the hero
+   (the classic board's key) unless the table is the Daily; the replay recipe carries the board; ui/loadout.js's model and
+   transitions are the screen. Asserts on boards, deck sizes and gear only. */
+const test = require("node:test");
+const assert = require("node:assert");
+const path = require("path");
+const W = require("./helpers/extract").loadData();
+const ROOT = path.join(__dirname, "..");
+const env = { ...W, DAWN_POOL: require("../data/pool.js") };
+Object.entries({ DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnView: "view", DawnPriority: "priority", DawnEffects: "effects", DawnLocal: "local", DawnRNG: "rng" })
+  .forEach(([k, f]) => { env[k] = require(path.join(ROOT, "engine", f + ".js")); });
+const S = require("../ui/session.js"), R = require("../tools/reports.js");
+const LO = require("../ui/loadout.js");
+const B = env.DawnBuild, G = env.DawnGame, C = env.DawnCards;
+C.setCDN(env.CDN);
+const DB = C.buildMaps(env.DAWN_POOL.filter(c => c && c.name).map(C.mapDbCard));
+const of = k => { const h = env.HEROES.find(x => x.k === k), d = G.parseDeck(env.DECKS[k]);
+  return { h, d, list: B.gearSlots(d.gear.map(e => C.resolveEntry(DB, e, (h.code || "").slice(0, 3) || null))) }; };
+const total = d => d.deck.reduce((a, e) => a + e.q, 0);
+const cutN = b => Object.values(b.cuts || {}).reduce((a, n) => a + n, 0);
+/* a board is LEGAL when replaying its gear through the slot rules keeps every piece, no copy count is exceeded and the floor holds */
+function legal(x, b){
+  let sel = []; for(const i of b.gearIdx) sel = B.applyPick(x.list, sel, i);
+  if(sel.length !== b.gearIdx.length || new Set(b.gearIdx).size !== b.gearIdx.length) return "gear " + JSON.stringify(b.gearIdx) + " replays to " + JSON.stringify(sel);
+  for(const [k, n] of Object.entries(b.cuts)) if(!x.d.deck[+k] || n < 1 || n > x.d.deck[+k].q) return "cut " + k + "=" + n;
+  if(total(x.d) - cutN(b) < B.DECK_FLOOR) return "below the floor";
+  return null;
+}
+
+test("boardFor(null) is the default board, so a phone with nothing saved deals exactly what it dealt before", () => {
+  for(const h of env.HEROES){
+    const x = of(h.k), b = B.boardFor(x.h, x.d, DB, null);
+    assert.deepStrictEqual(b.gearIdx, B.defaultBoard(x.h, x.d, DB).gearIdx, h.k);
+    assert.deepStrictEqual(b.cuts, {}, h.k);
+  }
+});
+
+test("any board becomes a legal one, and a legal one is left as it is (fuzzed, every hero)", () => {
+  let rng = env.DawnRNG.make("loadout-fuzz");
+  const r = n => { const o = env.DawnRNG.next(rng); rng = o.rng; return Math.floor(o.v * n); };
+  let changed = 0;
+  for(const h of env.HEROES){
+    const x = of(h.k);
+    for(let t = 0; t < 40; t++){
+      const raw = { gearIdx: Array.from({ length: r(9) }, () => r(x.d.gear.length + 3) - 1).concat(t % 7 ? [] : ["x", null, 2.5]),
+                    cuts: Object.fromEntries(Array.from({ length: r(8) }, () => [String(r(x.d.deck.length + 2)), r(4)]).concat(t % 5 ? [] : [["x", 2], ["-1", 1]])) };
+      const b = B.boardFor(x.h, x.d, DB, raw);
+      assert.strictEqual(legal(x, b), null, h.k + " " + JSON.stringify(raw) + " -> " + JSON.stringify(b));
+      assert.deepStrictEqual(B.boardFor(x.h, x.d, DB, b), b, h.k + ": made legal, it replays to itself");
+      if(JSON.stringify(b) !== JSON.stringify(raw)) changed++;
+    }
+  }
+  assert.ok(changed > 100, "the fuzz offered illegal boards (" + changed + " were changed)");
+});
+
+test("the slot rules hold: a quiver needs the bow, a second head piece replaces the first, the floor stops a cut", () => {
+  const az = of("azalea"), bow = az.list.find(g => g.s.z === "2h"), q = az.list.find(g => g.s.z === "qvr");
+  assert.ok(bow && q, "the fixture: Azalea has a bow and a quiver");
+  assert.deepStrictEqual(B.boardFor(az.h, az.d, DB, { gearIdx: [q.i], cuts: {} }).gearIdx, [], "a quiver alone is refused");
+  assert.deepStrictEqual(B.boardFor(az.h, az.d, DB, { gearIdx: [bow.i, q.i], cuts: {} }).gearIdx, [bow.i, q.i], "under the bow it is worn");
+  /* the lobby SORTS a sent board's indices (engine/lobby.js): the quiver may come first, and must survive */
+  assert.ok(q.i < bow.i, "the fixture: Azalea's quiver is listed before her bow");
+  assert.deepStrictEqual(B.boardFor(az.h, az.d, DB, { gearIdx: [q.i, bow.i], cuts: {} }).gearIdx, [bow.i, q.i], "a quiver listed first is still worn");
+  const ky = of("kayo"), heads = ky.list.filter(g => g.s.z === "head");
+  assert.ok(heads.length >= 2, "the fixture: two head pieces");
+  assert.deepStrictEqual(B.boardFor(ky.h, ky.d, DB, { gearIdx: [heads[0].i, heads[1].i], cuts: {} }).gearIdx, [heads[1].i], "the second head replaces the first");
+  const all = Object.fromEntries(ky.d.deck.map((e, i) => [String(i), e.q]));
+  const b = B.boardFor(ky.h, ky.d, DB, { gearIdx: [], cuts: all });
+  assert.strictEqual(total(ky.d) - cutN(b), 40, "cutting everything stops at 40");
+});
+
+test("the deal wears the player's board; the other seat's cards are untouched", () => {
+  const x = of("kayo");
+  const board = { gearIdx: [x.list.find(g => g.s.z === "head").i], cuts: { "0": 1, "1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1 } };
+  const want = B.boardFor(x.h, x.d, DB, board);
+  const a = S.deal({ hero: "kayo", foe: "viserai", seed: "9", first: 0 }, env), b = S.deal({ hero: "kayo", foe: "viserai", seed: "9", first: 0, board }, env);
+  const size = st => st.sides[0].deck.length + st.sides[0].hand.length + (st.sides[0].grave || []).length;
+  assert.strictEqual(size(b.state), total(x.d) - cutN(want), "seat 0 holds the cut deck");
+  assert.strictEqual(size(b.state), 40);
+  assert.strictEqual(size(a.state), total(x.d), "without a board, the whole precon");
+  assert.strictEqual(b.state.sides[0].gear.length, want.gearIdx.length, "seat 0 wears what the board picks");
+  assert.deepStrictEqual(b.board, want, "the deal says which board it wore");
+  const names = st => st.sides[1].deck.concat(st.sides[1].hand).map(c => c.name);
+  assert.deepStrictEqual(names(b.state), names(a.state), "the AI seat's deck is dealt the same (its own stream)");
+});
+
+test("openLocal reads the board this phone saved for the hero; the Daily wears the default; the replay recipe carries it", () => {
+  const mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+  const e2 = { ...env, localStorage: store, location: { search: "" } };
+  const x = of("kayo"), board = { gearIdx: [], cuts: { "0": 2, "1": 2, "2": 2, "3": 1 } };
+  S.pageStore(e2).set(S.LOADOUT_KEY("kayo"), board);
+  assert.deepStrictEqual(S.savedBoard(e2, "kayo"), board, "saved under the classic board's key");
+  assert.ok(mem["dawnblade.loadout.kayo"], "the key is dawnblade.loadout.<hero>");
+  const s = S.openLocal({ query: { hero: "kayo", foe: "viserai", seed: "4", pace: "0" } }, e2);
+  const rp = s.replay();
+  assert.deepStrictEqual(rp.board, B.boardFor(x.h, x.d, DB, board), "the recipe carries the board worn");
+  assert.strictEqual(s.state().sides[0].gear.length, 0, "no equipment, as saved");
+  s.dispose && s.dispose();
+  const daily = S.openLocal({ query: { hero: "kayo", foe: "viserai", seed: "4", pace: "0", loadout: "default" } }, e2);
+  assert.strictEqual(daily.replay().board, null, "the Daily wears the default board");
+  assert.ok(daily.state().sides[0].gear.length > 0);
+  daily.dispose && daily.dispose();
+  /* the recipe replays onto the same board (tools/reports.js) */
+  const out = R.replay({ replay: { ...rp, actions: [] } });
+  assert.ok(out.ok, out.reason);
+  assert.strictEqual(out.state.sides[0].gear.length, 0, "the replay wears the recorded board");
+  assert.strictEqual(out.state.sides[0].deck.length + out.state.sides[0].hand.length, total(x.d) - 7);
+});
+
+test("the screen's model and transitions (ui/loadout.js): wear, swap, cut to the floor, reset", () => {
+  const m0 = LO.model("kayo", null, env);
+  assert.ok(m0.isDefault, "nothing saved: the default board");
+  assert.strictEqual(m0.size, m0.total);
+  assert.strictEqual(m0.gear.filter(g => g.on).length, m0.worn);
+  const off = m0.gear.find(g => g.on);
+  const b1 = LO.toggleGear("kayo", null, off.i, env), m1 = LO.model("kayo", b1, env);
+  assert.ok(!m1.gear.find(g => g.i === off.i).on, "a tap takes a worn piece off");
+  assert.ok(!m1.isDefault);
+  const heads = m0.gear.filter(g => g.z === "head"), other = heads.find(g => !g.on);
+  const m2 = LO.model("kayo", LO.toggleGear("kayo", null, other.i, env), env);
+  assert.deepStrictEqual(m2.gear.filter(g => g.z === "head" && g.on).map(g => g.i), [other.i], "wearing the other head swaps it in");
+  /* cut the first row until it cycles back */
+  let b = null; const r0 = m0.deck[0];
+  for(let n = 1; n <= r0.q; n++){ b = LO.cutOne("kayo", b, r0.ei, env); assert.strictEqual(LO.model("kayo", b, env).deck.find(r => r.ei === r0.ei).cut, n); }
+  b = LO.cutOne("kayo", b, r0.ei, env);
+  assert.strictEqual(LO.model("kayo", b, env).deck.find(r => r.ei === r0.ei).cut, 0, "past the last copy, every copy comes back");
+  /* to the floor: every row cut as far as it goes */
+  b = null;
+  for(const r of m0.deck) for(let n = 0; n < r.q; n++) b = LO.cutOne("kayo", b, r.ei, env);
+  const mf = LO.model("kayo", b, env);
+  assert.strictEqual(mf.size, 40, "the floor holds");
+  assert.deepStrictEqual(LO.resetBoard("kayo", env), m0.board, "reset is the default board");
+});

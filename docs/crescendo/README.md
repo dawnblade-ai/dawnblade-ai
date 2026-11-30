@@ -108,7 +108,8 @@ split. Q12 PLAY on the title goes straight to sit-down with the last choices (no
 default straight.
 Q13 (session 2) F4's first player: "THE ROLL" with a die locally (FaB rolls a die; engine/rps.js), "THE THROW" at networked
 tables (the lobby's protocol) — default as built. Q14 F4's GEAR (loadout, undesigned) shows a live "Deck" button until a
-loadout is designed — default yes.
+loadout is designed — default yes. **ANSWERED by tester report J7 (2026-11-30): v7.32 builds it** — the Deck button opens the
+sideboard (`ui/loadout.js`: equipment and cuts, saved per hero, worn at every table but the Daily).
 Q15 (session 3) SCREENS-CIRCUIT.md Q1–Q20 stand at their defaults (the name "The Circuit"; the road's tiers ARMORY /
 SKIRMISH / THE CALLING / THE SUMMIT adapt LSS event names; the daily's day is UTC; a streak, informational only; an open
 road; only wins over the full-strength AI count). Q16 The coach is absent at friendly AND ranked tables (F8) — applied.

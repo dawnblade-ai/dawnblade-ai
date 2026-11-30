@@ -1,3 +1,29 @@
+## v7.32 — The sideboard on play.html (tester report J7)
+
+J7 (2026-11-30, Kayo v Viserai BW, play.html): "Seems like we may have lost the ability to side board". It was so: the classic
+board has always had a sideboard step (`Loadout`: the equipment you wear, and cuts from a 44–48-card precon down to the
+40-card floor), but play.html — the default page since v7.27 — dealt the person the default board at every table (README Q14
+left its loadout "undesigned" behind a "Deck" button that only showed the printed list).
+
+- **The sideboard screen** (`ui/loadout.js`, `ui/loadout.css`): the sit-down's **Deck** button opens it. Equipment as tiles
+  (tap to wear or take off, hold to read; a ✓ and a brass ring when worn; a quiver is dimmed until a bow is worn), then the
+  deck as rows by pitch (tap to cut one copy; past the last copy every copy comes back; the floor stops a cut), a summary
+  ("Deck 46 · Wearing 6"), Reset (the default board) and Done. No new rules: the slot rules are engine/build.js's
+  (`applyPick`), and every board the screen holds is first made legal by the same body the deal runs.
+- **`build.boardFor(h, d, db, board)`** (new): any saved or sent board made legal for THIS deck — gear replayed through the
+  slot rules in order (an index the deck lacks, a repeat or an illegal pair cannot survive), cuts only of entries the list
+  prints, never more copies than printed, never under 40 (`DECK_FLOOR`). `boardFor(null)` is the default board exactly, so a
+  phone with nothing saved deals what it dealt before. Fuzzed across every hero (legal, and a legal board replays to itself).
+- **Every deal wears it:** saved per hero under the classic board's own key (`dawnblade.loadout.<hero>`, `{gearIdx, cuts}`), so a
+  loadout saved on either page is worn on both. `session.openLocal` (AI and Dummy tables) and the networked sideboard step (a
+  server or two-phone table) read it; the **Daily** wears the default board (one deal for everyone). A rematch the sit-down
+  already dealt is dealt again with the new board (same seed and seating). The replay recipe carries the board
+  (`tools/reports.js replay`).
+- Drills: `test/loadout.test.js` (the default is unchanged for every hero; the fuzz; the slot rules and the floor; the deal
+  wears the board and leaves the AI seat's cards alone; openLocal reads the saved board, the Daily does not, the recipe replays
+  onto it; the screen's model and transitions) — sabotaged three ways. Driven on the page: Chromium 393x660 and WebKit
+  375x548, every control >= 44 px, no horizontal scroll, a cut and Done saved under the key.
+
 ## v7.31 — The pitch order at the end of the turn, and the first tester report (J6)
 
 The user (2026-11-30): "the pitch reordering needs to happen at the end step and only then - check the rules to verify. I've

@@ -389,14 +389,32 @@ function App(){
         choose = id => nav({choice: id});
         shuffle = () => {
           try {
-            const sess = S.openLocal({query: {hero: s.hero, foe: s.foe, seed: s.seed, ...(s.pace != null ? {pace: s.pace} : {})}, first: dummy ? 0 : call.first}, root);
+            /* the Daily is one deal for everyone: it wears the default board, not the player's sideboard */
+            const sess = S.openLocal({query: {hero: s.hero, foe: s.foe, seed: s.seed, ...(s.pace != null ? {pace: s.pace} : {}), ...(s.ctx && s.ctx.kind === "daily" ? {loadout: "default"} : {})}, first: dummy ? 0 : call.first}, root);
             nav({screen: "table", session: sess, game: s.game + 1});
           } catch(e){ fail(String(e && e.message || e)); }
         };
       }
       body = html`<${K.SitDown} ctx=${s.ctx} key=${s.hero + foeKey + (s.seed || "") + (seating.text || "") + (seating.choices ? "c" : "")} hero=${s.hero} foe=${foeKey} seating=${seating} net=${!!s.net} director=${D}
         onBack=${() => { dropPre(); dropNet(); go(s.ctx ? (s.ctx.kind === "daily" ? "c8" : "c7") : "f1", {pre: null, net: null}); }} onHero=${() => go("f3", {mode: "hero"})} onFoe=${() => go("f3", {mode: "foe"})}
-        onChoose=${choose} onShuffle=${shuffle} onDeck=${() => go("f3", {mode: "hero", peek: s.hero})}/>`;
+        onChoose=${choose} onShuffle=${shuffle} onDeck=${() => nav({screen: "lo"})}/>`;
+      break;
+    }
+    /* THE SIDEBOARD (v7.32, J7; ui/loadout.js): the equipment and the cuts, saved per hero where every deal reads them. A game this
+       sit-down already dealt (a rematch) is dealt again with the new board, the same seed and seating. */
+    case "lo": {
+      const LO = root.DawnUILoadout;
+      const done = b => {
+        S.pageStore(root).set(S.LOADOUT_KEY(s.hero), b);
+        if(s.pre && s.pre.pick){
+          const old = s.pre, pk = old.pick;
+          try { const n = S.openLocal({query: {hero: pk.hero, foe: pk.foe, seed: pk.seed, ...(s.pace != null ? {pace: s.pace} : {})}, first: pk.first}, root);
+            n.seating = old.seating; old.dispose(); return nav({screen: "f4", pre: n}); } catch(e){}
+        }
+        nav({screen: "f4"});
+      };
+      body = LO ? html`<${LO.Loadout} key=${s.hero} hero=${s.hero} board=${S.savedBoard(root, s.hero)} onBack=${() => nav({screen: "f4"})} onDone=${done}/>`
+        : html`<div class="scr"></div>`;
       break;
     }
     case "f9": if(s.kind === "rejoin"){

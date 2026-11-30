@@ -61,7 +61,7 @@ function replay(rep, env){
   if(!r || !r.hero || r.seed == null) return { ok: false, reason: "this report carries no replay recipe (a classic-board or networked report, or a report before v7.26)" };
   if(!Array.isArray(r.actions)) return { ok: false, reason: "the report's action log was trimmed to fit the inbox (report.trimmed.replay)" };
   /* `askPitch` rides the recipe from v7.31 (a report before it was dealt without, and replays so) */
-  let st = S.deal({ hero: r.hero, foe: r.foe, seed: String(r.seed), first: r.first === 1 ? 1 : 0, askPitch: r.askPitch === true }, env).state;
+  let st = S.deal({ hero: r.hero, foe: r.foe, seed: String(r.seed), first: r.first === 1 ? 1 : 0, askPitch: r.askPitch === true, board: r.board || null }, env).state;
   for(let i = 0; i < r.actions.length; i++){
     const x = r.actions[i], out = env.DawnJudge.reduce(st, x.a, x.s);
     if(out.error) return { ok: false, steps: i, refusedAt: i, reason: "action " + i + " (seat " + x.s + ", " + JSON.stringify(x.a).slice(0, 120) + ") was refused: " + out.error, state: st };

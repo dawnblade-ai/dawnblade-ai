@@ -987,6 +987,35 @@ function defaultBoard(h, d, db){
   return {gearIdx: defaultPicks(slots)};
 }
 
+/* A SAVED OR SENT BOARD, MADE LEGAL (v7.32; tester report J7, "we may have lost the ability to side board"). play.html wore the
+   default board for the person at every table; it now wears the one the player chose (the sideboard screen, `ui/loadout.js`), kept
+   per hero in the page's storage — the classic board's own key — so it may be stale (a deck list re-pinned) or hand-edited. This
+   is the one body that turns any such object into a legal board for THIS deck, never trusting it:
+     gear  every index replayed through `applyPick` in order (the printed slot rules: four armour, two hands, a quiver only under a
+           bow), so an index the deck does not hold, a repeat or an illegal pair cannot survive;
+     cuts  whole copies of a deck entry this list holds, never more than it prints, and never below the 40-card floor.
+   No board (null) is the default board. */
+const DECK_FLOOR = 40;
+function boardFor(h, d, db, b){
+  const saSet = (h.code||"").slice(0,3) || null;
+  const list = gearSlots(d.gear.map(e => resolveEntry(db, e, saSet)));
+  if(!b || typeof b !== "object" || !Array.isArray(b.gearIdx)) return {gearIdx: defaultPicks(list), cuts: {}};
+  /* QUIVERS LAST: engine/lobby.js sorts a sent board's indices, and a quiver listed before its bow would be refused (Azalea's
+     Crow's Nest sits before Death Dealer in her list) */
+  const ids = b.gearIdx.map(Number).filter(i => Number.isInteger(i) && list.some(y => y.i === i));
+  const isQ = i => list.find(y => y.i === i).s.z === "qvr";
+  let sel = [];
+  for(const i of ids.filter(i => !isQ(i)).concat(ids.filter(isQ))) if(sel.indexOf(i) < 0) sel = applyPick(list, sel, i);
+  let size = d.deck.reduce((a, e) => a + e.q, 0);
+  const cuts = {}, raw = b.cuts && typeof b.cuts === "object" ? b.cuts : {};
+  Object.keys(raw).filter(k => /^\d+$/.test(k) && d.deck[+k]).sort((x, y) => x - y).forEach(k => {
+    const take = Math.min(d.deck[+k].q, Math.max(0, Math.floor(Number(raw[k]) || 0)), size - DECK_FLOOR);
+    if(take > 0){ cuts[k] = take; size -= take; }
+  });
+  /* in the order applied (quivers last), so the result replays to itself */
+  return {gearIdx: sel, cuts};
+}
+
 /* ---- BOTH SEATS, FROM A SPEC AND A SEED (Phase 2) ---------------------
 
    The lobby agrees on four small values — two hero keys, two loadouts, a
@@ -1171,6 +1200,6 @@ const PASSIVE_TYPE = {
 return {ARMOR_Z, HAND_Z, gearSlots, applyPick, defaultPicks, equipPiece, boardPow,
   buildSide, buildSideDefault,
   halveCard,
-        buildSeed, buildMatch, buildVanilla, defaultBoard, heroAbilityLine, heroAbilities, facesOf, flipBackOf, isBackImg,
+        buildSeed, buildMatch, buildVanilla, defaultBoard, boardFor, DECK_FLOOR, heroAbilityLine, heroAbilities, facesOf, flipBackOf, isBackImg,
         agentsOf, PASSIVES, PASSIVE_TYPE};
 });

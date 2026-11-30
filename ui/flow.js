@@ -44,7 +44,7 @@ function db(){
   return _db;
 }
 var catalog = {
-  list: function(){ return root.HEROES || []; },
+  list: function(){ return root.HEROES || []; }, db: db,
   byKey: function(k){ return catalog.list().filter(function(h){ return h.k === k; })[0] || null; },
   art: function(k){ var h = catalog.byKey(k); return h && root.DawnCards ? (root.DawnCards.setCDN(root.CDN), root.DawnCards.cdnImg(h.code)) : null; },
   /* the hero's own card and its deck as printed, grouped by card (resolved through the same loader the table uses) */
@@ -310,7 +310,7 @@ function SitDown(p){
       ${sg.choices ? html`<div class="seatpick" data-b="seatpick">${sg.choices.map(function(c){ return html`<button class="btn sec" data-tap data-b=${"pick-" + c.id} onClick=${function(){ p.onChoose(c.id); }}>${c.label}</button>`; })}</div>` : null}
       <div class="namey" style="pointer-events:none"><span class="lab">You</span><b>${firstName(me.hero.n)}</b><i class="bar3"></i><span class="lab">${role(me)}</span></div>
       ${fixHero ? null : html`<span class="swap low" style="right:var(--gut);bottom:84px"><span class="tp">Tap to </span>change ›</span>`}
-      <div class="hub">${cx && cx.kind === "daily" ? null : html`<button class="btn sec" data-tap aria-label="Read your deck" data-b="gear" onClick=${p.onDeck}><${Ico} n="deck"/>Deck</button>`}
+      <div class="hub">${cx && cx.kind === "daily" ? null : html`<button class="btn sec" data-tap aria-label="Sideboard: your equipment and cuts" data-b="gear" onClick=${p.onDeck}><${Ico} n="deck"/>Deck</button>`}
         <button class=${"btn" + (sg.ready ? "" : " dis")} disabled=${!sg.ready} data-tap=${sg.ready ? "" : undefined} data-b="shuffle" onClick=${sg.ready ? p.onShuffle : null}>Shuffle up</button></div>
     </div></div>`;
 }

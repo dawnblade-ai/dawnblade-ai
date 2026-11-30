@@ -1,0 +1,39 @@
+/* ui/loadout.css — THE SIDEBOARD (ui/loadout.js, v7.32, J7). In the flow's own vocabulary (flow.css: .scr .frame .hdr .chip .lab .btn
+   .reader), measured for 375x548 .. 430x932: a summary row, one scrolling body (equipment tiles, then the deck as rows), a bar. */
+.stage.fl .lo .lo-sum{position:absolute;left:var(--gut);right:var(--gut);top:60px;height:44px;display:flex;align-items:center;gap:6px}
+.stage.fl .lo .lo-sum .chip{background:var(--mat-2);height:28px;white-space:nowrap}
+.stage.fl .lo .lo-sum .chip.at{box-shadow:0 0 0 1.5px var(--brass)}
+.stage.fl .lo .lo-reset{margin-left:auto;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--ink-1);font:600 13px/16px var(--f-mono);letter-spacing:var(--track-caps);text-transform:uppercase;touch-action:manipulation}
+.stage.fl .lo .lo-reset:disabled{opacity:.35}
+.stage.fl .lo .lo-body{position:absolute;left:0;right:0;top:106px;bottom:80px;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--gut)}
+.stage.fl .lo .lo-h{display:flex;justify-content:space-between;gap:8px;margin:6px 0 8px}
+.stage.fl .lo .lo-h .lab:last-child{color:var(--ink-1)}
+.stage.fl .lo .lo-gear{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stage.fl .lo .lo-pc{position:relative;display:block;width:100%;border:0;padding:0;border-radius:8px;overflow:hidden;aspect-ratio:1/1.3966;background:var(--mat-2);box-shadow:var(--e1),inset 0 0 0 1px rgba(255,255,255,.08);opacity:.55;filter:saturate(.35);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage.fl .lo .lo-pc.on{opacity:1;filter:none;box-shadow:var(--e2),0 0 0 2px var(--brass)}
+.stage.fl .lo .lo-pc.dead{opacity:.28}
+.stage.fl .lo .lo-pc.pressed{transform:scale(.97)}
+.stage.fl .lo .lo-pc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.stage.fl .lo .lo-pc .lo-nm{position:absolute;left:4px;right:4px;top:6px;font:600 11px/13px var(--f-text);color:var(--ink-0);text-align:left}
+.stage.fl .lo .lo-pc .lo-slot{position:absolute;left:0;right:0;bottom:0;padding:4px 2px;background:rgba(8,11,13,.84);font:600 11px/13px var(--f-mono);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .lo .lo-pc .lo-ck{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:11px;background:var(--brass);color:var(--ink-inv);font:800 14px/22px var(--f-text);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.stage.fl .lo .lo-deck{display:flex;flex-direction:column;gap:4px}
+.stage.fl .lo .lo-row{display:flex;gap:4px}
+.stage.fl .lo .lo-rb{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px 0 0;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-0);overflow:hidden;text-align:left;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage.fl .lo .lo-rb.pressed{background:var(--mat-3)}
+.stage.fl .lo .lo-p{width:6px;align-self:stretch;flex:none;background:var(--pitch-none)}
+.stage.fl .lo .lo-p.red{background:var(--pitch-red-hi)}
+.stage.fl .lo .lo-p.yellow{background:var(--pitch-yellow-hi)}
+.stage.fl .lo .lo-p.blue{background:var(--pitch-blue-hi)}
+.stage.fl .lo .lo-n{flex:1;min-width:0;font:600 15px/18px var(--f-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .lo .lo-q{flex:none;font:600 14px/16px var(--f-mono);color:var(--ink-1)}
+.stage.fl .lo .lo-q s{color:var(--ink-2);margin-right:4px}
+.stage.fl .lo .lo-row.cut .lo-q{color:var(--brass)}
+.stage.fl .lo .lo-row.out .lo-n{color:var(--ink-2);text-decoration:line-through}
+.stage.fl .lo .lo-i{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-1);font:500 18px/44px var(--f-text);padding:0;touch-action:manipulation}
+.stage.fl .lo .lo-pad{display:block;height:16px}
+.stage.fl .lo .lo-bar{position:absolute;left:0;right:0;bottom:0;height:80px;display:grid;place-items:center;padding:0 var(--gut) 8px;background:linear-gradient(to top,var(--mat-bg) 62%,transparent)}
+.stage.fl .lo .lo-bar .btn{width:100%;max-width:370px}
+.stage.fl .lo .lo-none{position:absolute;left:var(--gut);right:var(--gut);top:80px;font:var(--t-body);color:var(--ink-1)}
+.stage.fl .lo .lo-txt{background:var(--mat-3);border-radius:12px;padding:14px;box-shadow:var(--e4);font:var(--t-body);color:var(--ink-0)}
+.stage.fl .lo .lo-txt b{display:block;font:800 20px/22px var(--f-display);text-transform:uppercase;margin-bottom:6px}

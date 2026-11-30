@@ -105,8 +105,8 @@ function heroCardOf(env, db, heroes, decks, k){
   return h && d && db ? env.DawnCards.resolveEntry(db, d.hero, (h.code || "").slice(0, 3) || null) || null : null;
 }
 
-/* both seats from the spec, the way index.html deals a local table: the AI seat wears the self-play default loadout,
-   and so does the player until the loadout screen exists */
+/* both seats from the spec, the way index.html deals a local table: the AI seat wears the self-play default loadout; the player
+   wears `pick.board` (the sideboard they saved, ui/loadout.js) made legal for this deck by `build.boardFor`, else the default */
 function deal(pick, env){
   env = env || root;
   env.DawnCards.setCDN(env.CDN);
@@ -115,9 +115,10 @@ function deal(pick, env){
   const decks = Object.fromEntries(env.HEROES.filter(h => env.DECKS[h.k]).map(h => [h.k, env.DawnGame.parseDeck(env.DECKS[h.k])]));
   const dummy = pick.foe === DUMMY;
   /* A SEAT THE DUMMY FILLS IS ALWAYS THE VANILLA PILE (ruling 2026-08-16): a null hero key, dealt by buildMatch from the page's own pile */
+  const board = pick.board ? env.DawnBuild.boardFor(heroes[pick.hero], decks[pick.hero], db, pick.board) : null;
   const m = env.DawnBuild.buildMatch({
     heroes: [pick.hero, dummy ? null : pick.foe],
-    boards: [env.DawnBuild.defaultBoard(heroes[pick.hero], decks[pick.hero], db),
+    boards: [board || env.DawnBuild.defaultBoard(heroes[pick.hero], decks[pick.hero], db),
              dummy ? {} : env.DawnBuild.defaultBoard(heroes[pick.foe], decks[pick.foe], db)],
     first: pick.first, seed: pick.seed
   }, {db, heroes, decks, ...(dummy ? {vanilla: {deck: env.DUMMY_DECK, gear: env.DUMMY_GEAR, hp: 42, int: env.DUMMY_INT, name: "The Dummy"}} : {})});
@@ -127,8 +128,13 @@ function deal(pick, env){
   /* the hero's resolved card (the mat's hero cell wants the card itself; the bout wants only its art) */
   const card = [pick.hero, pick.foe].map(k => k === DUMMY ? null : heroCardOf(env, db, heroes, decks, k));
   const art = card.map(r => r && r.img ? r.img : null);
-  return {state, names: m.names, heroKeys: m.heroKeys, art, card};
+  return {state, names: m.names, heroKeys: m.heroKeys, art, card, board};
 }
+
+/* THE SIDEBOARD THIS PHONE KEPT FOR A HERO (v7.32, J7): `dawnblade.loadout.<hero>`, the classic board's own key and shape
+   ({gearIdx, cuts}), so a loadout saved there carries over. Read only; `build.boardFor` makes it legal at the deal. */
+const LOADOUT_KEY = k => "loadout." + k;
+function savedBoard(env, k){ const b = pageStore(env).get(LOADOUT_KEY(k), null); return b && typeof b === "object" && Array.isArray(b.gearIdx) ? b : null; }
 
 /* THE AI'S THINKING OFF THE FRAME PATH (ui/worker/ai.js). Sharp is one long task; the pace already leaves ~1.7 s between the AI's
    plays, so the answer is asked for the moment a state is reached (a Worker thinks while the slab and the glimpse play) and the
@@ -266,7 +272,8 @@ function openNetworked(o, env){
       return say(L.seating(me, o.chooser || "first"));
     }
     if(st === "board" && lob.boards[me] == null){
-      const b = env.DawnBuild.defaultBoard(heroes[o.hero], decks[o.hero], db);
+      /* the player's saved sideboard (J7), made legal for this deck; the default when none is kept */
+      const b = env.DawnBuild.boardFor(heroes[o.hero], decks[o.hero], db, savedBoard(env, o.hero));
       return say(L.sideboard(me, b.gearIdx, b.cuts || {}));
     }
     /* the guest (a room's) answers the host's commitment; at a server table each player answers the referee's */
@@ -427,8 +434,11 @@ function modes(env){
 /* a LOCAL game: seat 0 is the person, seat 1 the AI hero (Sharp) */
 function openLocal(opts, env){
   env = env || root;
-  const pick = choose(opts && opts.query ? opts.query : parseQuery(env.location && env.location.search), env.HEROES, readLast());
+  const q0 = opts && opts.query ? opts.query : parseQuery(env.location && env.location.search);
+  const pick = choose(q0, env.HEROES, readLast());
   if(opts && (opts.first === 0 || opts.first === 1)) pick.first = opts.first;
+  /* the player's sideboard (J7): the one saved for this hero; `loadout=default` (the Daily: one deal for everyone) wears the default */
+  pick.board = q0.loadout === "default" ? null : savedBoard(env, pick.hero);
   const dealt = deal(pick, env);
   writeLast({hero: pick.hero, foe: pick.foe});
   const subs = new Set(), steps = new Set(), evs = new Set(), events = [];
@@ -483,7 +493,7 @@ function openLocal(opts, env){
     /* refusals, policy refusals and stalls the local session reported (a drill reads these) */
     events: () => events.slice(),
     /* the deal's recipe and every action since: tools/reports.js replays a JUDGE!! report from this (a copy; the session keeps its own) */
-    replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, askPitch: !!pick.askPitch, actions: actions.map(x => ({s: x.s, a: x.a}))}),
+    replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, askPitch: !!pick.askPitch, board: dealt.board || null, actions: actions.map(x => ({s: x.s, a: x.a}))}),
     onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     heroArt: i => dealt.art[i],
     heroCard: i => dealt.card[i] || null,
@@ -495,7 +505,7 @@ function openLocal(opts, env){
       const base = opts && opts.query ? opts.query : parseQuery(env.location && env.location.search);
       const first = o2.first === 0 || o2.first === 1 ? o2.first : call.first;
       surface.dispose();
-      const next = openLocal({query: {...base, hero: pick.hero, foe: pick.foe, seed}, first}, env);
+      const next = openLocal({query: {...base, hero: pick.hero, foe: pick.foe, seed, ...(q0.loadout ? {loadout: q0.loadout} : {})}, first}, env);
       next.seating = call;
       return next;
     },
@@ -508,5 +518,5 @@ function openLocal(opts, env){
   return surface;
 }
 
-return {openLocal, openNetworked, modes, coinCall, pageStore, DUMMY, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY};
+return {openLocal, openNetworked, modes, coinCall, pageStore, DUMMY, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, savedBoard};
 });

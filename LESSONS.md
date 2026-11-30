@@ -14571,3 +14571,14 @@ needs the verbatim quote IN THE REPO (source comment, `tools/approx.js` record, 
   in the WALL, not the hand; the wall only inspected. The judge allowed Rally the Coast Guard's defending instant the whole
   time — `reports.js replay` showed `legal` null in one line. When a tester says a card "should be active", replay first and
   ask the judge: the engine and the screen are two different suspects, and the replay names which.
+
+## v7.32 — a feature the old page had is a feature the new page owes (2026-11-30)
+
+- **"We may have lost the ability to side board" (J7).** v7.27 made play.html the default and parked its loadout as
+  "undesigned" (README Q14) behind a read-only Deck button; the classic board's sideboard stayed behind a query nobody
+  types. Making a page the default retires every feature it lacks, for the player, on that day. Before a default moves,
+  list what the old page lets a player DO (not just see) and give each a home or a ruling.
+- **A stored choice is untrusted input.** A saved loadout outlives deck re-pins and can be hand-edited; the deal must never
+  trust it. One body (`build.boardFor`) makes any board legal for the deck it is worn with, and the screen holds only boards
+  that body returned, so the screen and the deal cannot disagree. Its output must replay to itself: sorting the gear list
+  looked harmless and would have dropped a quiver replayed before its bow.
