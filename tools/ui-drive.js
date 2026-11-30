@@ -1292,7 +1292,8 @@ async function runPlay(pw, browser, engine, opts){
       if(!did.defended) res.bad.push("play: you never defended");
       if(!did.arsenal && !did.reaction) res.bad.push("play: you never set an arsenal card or played a reaction");
       if(opts.reactions && !did.reaction) res.bad.push("play: no reaction was played in this pairing");
-      if(!did.pitch) res.bad.push("play: the end phase never asked your pitch order");
+      /* the main game (Iyslander) meets the pitch step; a pairing that never pitches two different cards in a turn is never asked */
+      if(!did.pitch && !opts.reactions) res.bad.push("play: the end phase never asked your pitch order");
     }
     res.notes.push(`medal checked ${did.medal || 0}×, defended ${did.defended}, arsenal ${did.arsenal}, reactions ${did.reaction}, sheets ${did.sheets}, pitch orders ${did.pitch}`);
     res.notes.push(`turn ${fin.turn}, ${taps} taps, ${refusals} refused taps, life ${lives.map(l => l.join("/")).join(" > ")}`);

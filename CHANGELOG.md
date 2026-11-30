@@ -28,6 +28,7 @@ Guard's instant ability should be active".
 - **The replay recipe carries `askPitch`** (`session.replay`, `tools/reports.js replay`): a report before v7.31 deals unasked
   and replays as before (its hash differs only because a side carries one more field).
 - **WIRE_V 51 → 52** (a side field and a game key); the function is redeployed and deals both seats asked.
+- **The menu's Speed row has a gauge** (REVIEW-4 #12): it borrowed the settings gear, which read as brightness.
 - Drills: `test/pitchorder.test.js` rewritten (refused mid-turn; asked at (c) and waited on alone; the answer's order lands on
   the deck bottom and the turn passes; malformed orders refused; unasked seats, one card and copies of one card never asked;
   both seats in turn order; the policy's answer; the foe's view; the session's deal) — both halves sabotaged.
