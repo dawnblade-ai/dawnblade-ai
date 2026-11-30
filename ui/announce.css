@@ -20,3 +20,5 @@
 .an-result{position:absolute;left:0;right:0;top:34%;text-align:center;opacity:0}
 .an-result b{display:block;font:900 min(112px,28.5vw)/1 var(--f-display);letter-spacing:.04em;color:var(--brass-hi);text-shadow:0 3px 0 #000}
 .an-result span{display:block;margin-top:8px;font:800 28px/32px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-0)}
+/* an ability in the glimpse: the card object's ability face at the glimpse's own size (ui/card.js abilityDom) */
+.an-card .cd.ab{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}

@@ -46,10 +46,64 @@ function artFailed(e, c){
   img.style.display = "none";
 }
 
+/* THE ABILITY FACE (user, 2026-11-30: "make a placeholder card for hero abilities - right now they show blank"). An activated
+   ability (the hero's, an equipment's) is no printed card: the engine builds it with no art of its own (build.js HPOW / powCard),
+   so every box that drew it by `img` drew an empty slate. It gets a face of its own, the same everywhere a card is drawn: its
+   SOURCE's art in a window (the hero card the table registers by the ability's name, an equipment's own `img`), a brass sunburst
+   where there is none, the kicker (Hero ability / Equipment ability), the source's name and, on a box wide enough, the engine's
+   own text of the ability (`tx`, never re-derived here). Only the type line and the name the engine gave are read. */
+const ABIL_NAME = / \u2014 (hero power|ability)$/;
+const isAbility = c => !!(c && !c.hidden && (/\bability$/i.test(String(c.tt || "")) || ABIL_NAME.test(String(c.name || ""))));
+const ART = {};   /* an ability's name -> its source's art (the table registers each seat's hero card) */
+function setAbilityArt(name, img){ if(name && img) ART[name] = img; }
+function abilityOf(c){
+  const hero = /hero/i.test(String(c.tt || "")) || / \u2014 hero power$/.test(String(c.name || ""));
+  return {hero, kicker: hero ? "Hero" : "Equipment", title: String(c.name || "").replace(ABIL_NAME, ""),
+    text: String(c.tx || "").replace(/\s*\n+\s*/g, " ").trim(), art: (hero && ART[c.name]) || c.img || c.dbImg || null};
+}
+/* the ability's text with the resource / pitch / defence symbols drawn as glyphs (the sheets' own classes) */
+const glyphText = s => String(s).split(/\{([rpd])\}/).map((t, i) => i % 2 === 0 ? t
+  : html`<span class=${"gl-" + t} aria-label=${{r: "resource", p: "pitch", d: "defense"}[t]}></span>`);
+/* the sunburst: dawn over a blade, drawn in brass where the source has no art */
+const SUN = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'
+  + '<path d="M12 44a20 20 0 0 1 40 0"/><path d="M6 44h52"/>'
+  + [-75, -50, -25, 0, 25, 50, 75].map(a => { const r = a * Math.PI / 180, x = 32 + Math.sin(r) * 26, y = 44 - Math.cos(r) * 26, x2 = 32 + Math.sin(r) * 33, y2 = 44 - Math.cos(r) * 33;
+      return '<path d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/>'; }).join("")
+  + '</g><path d="M32 18l3 22h-6z" fill="currentColor"/></svg>';
+function abilityArtFailed(e){ const w = e.target.parentNode; e.target.style.display = "none"; if(w && w.classList) w.classList.add("noart"); }
+function AbilityFace(p){
+  const c = p.card, a = abilityOf(c), st = stamps(c, p.place, p.def);
+  return html`<div class=${"cd ab " + (a.hero ? "abh " : "abg ") + p.cls} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
+      aria-label=${c.name} data-uid=${p.muid != null ? undefined : c.uid} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>
+    <span class=${"ab-win" + (a.art ? "" : " noart")}>
+      ${a.art ? html`<img class="ab-art" alt="" src=${a.art} decoding="async" onError=${abilityArtFailed}/>` : null}
+      <span class="ab-sun" dangerouslySetInnerHTML=${{__html: SUN}}></span>
+    </span>
+    <span class="ab-k"><span class="ab-kk">${a.kicker} </span>ability</span>
+    <span class="ab-t">${a.title}</span>
+    ${a.text ? html`<span class="ab-x">${glyphText(a.text)}</span>` : null}
+    ${st.map(s => html`<span class=${"st " + s[0]}>${s[1]}</span>`)}
+    ${p.children}
+  </div>`;
+}
+/* the same face as plain DOM, for the announcer's glimpse (ui/announce-view.js builds its cards without Preact) */
+function abilityDom(doc, c){
+  const a = abilityOf(c), el = (tag, cls, text) => { const e = doc.createElement(tag); e.className = cls; if(text != null) e.textContent = text; return e; };
+  const box = el("div", "cd ab " + (a.hero ? "abh" : "abg")), win = el("span", "ab-win" + (a.art ? "" : " noart"));
+  if(a.art){ const im = doc.createElement("img"); im.className = "ab-art"; im.alt = ""; im.src = a.art; im.decoding = "async";
+    im.onerror = () => { im.style.display = "none"; win.classList.add("noart"); }; win.appendChild(im); }
+  const sun = el("span", "ab-sun"); sun.innerHTML = SUN; win.appendChild(sun); box.appendChild(win);
+  const k = el("span", "ab-k"); k.appendChild(el("span", "ab-kk", a.kicker + " ")); k.appendChild(doc.createTextNode("ability")); box.appendChild(k);
+  box.appendChild(el("span", "ab-t", a.title));
+  if(a.text) box.appendChild(el("span", "ab-x", a.text.replace(/\{r\}/g, "\u25cf").replace(/\{p\}/g, "\u25c6").replace(/\{d\}/g, "\u25c7")));
+  return box;
+}
+
 /* a face-up card. `cls` carries the place and state classes (cd hand ready ...); `b` is its box name (tests).
    `muid` (the mat pages and the pile browser, ui/mat.js): a COPY of a card that is drawn elsewhere carries `data-muid`
    and never `data-uid`, because the director resolves `[data-uid=...]` with querySelector and a copy would steal its flights. */
 function Face(p){
+  if(isAbility(p.card)) return AbilityFace(p);
   const c = p.card, st = stamps(c, p.place, p.def), colour = pitchClass(c);
   return html`<div class=${"cd " + p.cls + (colour ? " " + colour : "")} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
       aria-label=${c.name} data-uid=${p.muid != null ? undefined : c.uid} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>
@@ -66,5 +120,5 @@ function Back(p){
   return html`<div class=${"cd back " + (p.cls || "")} data-b=${p.b} data-tap=${p.tap ? "" : undefined} aria-label=${p.label || "Face down"} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>${p.children}</div>`;
 }
 
-return {PITCH_CLASS, pitchClass, stamps, Face, Back};
+return {PITCH_CLASS, pitchClass, stamps, Face, Back, isAbility, abilityOf, setAbilityArt, abilityDom};
 });

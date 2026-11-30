@@ -31,13 +31,14 @@ const plain = s => String(s == null ? "" : s).replace(/\{r\}/g, "resource").repl
 
 /* the card as printed: paragraphs from the pool's own text, "Go again" with its glyph */
 function Inspect(p){
-  const c = p.card, tx = String(c.tx || "").split("\n").filter(Boolean);
+  const K0 = root.DawnUICard || {}, c = p.card, tx = String(c.tx || "").split("\n").filter(Boolean);
   const pitch = +c.pitch > 0 ? {1: "red", 2: "yellow", 3: "blue"}[c.pitch] : "";
   const chip = (lab, n, cls) => n != null && n !== "" && !isNaN(+n) ? html`<span class=${"chip" + (cls ? " " + cls : "")}><small>${lab}</small>${n}</span>` : null;
   return html`<div class="inspect">
     <div class="veil" data-b="veil" data-tap onClick=${p.onClose}></div>
     <div class="insp-wrap">
-      <div class="insp-card" data-b="inspect-card" data-tap onClick=${p.onClose}><div class="cd" style="border-radius:12px;box-shadow:var(--e4)">${c.img ? html`<img alt=${c.name} src=${c.img} decoding="async"/>` : html`<span class="cname">${c.name}</span>`}</div></div>
+      <div class="insp-card" data-b="inspect-card" data-tap onClick=${p.onClose}>${K0.isAbility && K0.isAbility(c) ? html`<${K0.Face} muid="insp" card=${c} cls="insp-ab" place="none" style="border-radius:12px;box-shadow:var(--e4)"/>`
+        : html`<div class="cd" style="border-radius:12px;box-shadow:var(--e4)">${c.img ? html`<img alt=${c.name} src=${c.img} decoding="async"/>` : html`<span class="cname">${c.name}</span>`}</div>`}</div>
       <div class="sheet" data-b="sheet">
       <div class="grab"></div>
       <h2>${c.name}</h2>

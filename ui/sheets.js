@@ -214,7 +214,8 @@ function Glyphs(p){
 }
 
 function Thumb(p){
-  var c = p.card;
+  var c = p.card, K = root.DawnUICard || {};
+  if(K.isAbility && K.isAbility(c)) return html`<${K.Face} muid=${"sh-" + (c.uid || c.name)} card=${c} cls=${"sh-img sh-ab" + (p.cls ? " " + p.cls : "")} place="none"/>`;
   if(c && c.img) return html`<img class=${"sh-img" + (p.cls ? " " + p.cls : "")} alt=${c.name} src=${c.img} decoding="async"/>`;
   return html`<span class=${"sh-img sh-noimg" + (p.cls ? " " + p.cls : "")}>${p.name || (c && c.name) || ""}</span>`;
 }

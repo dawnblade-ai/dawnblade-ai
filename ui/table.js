@@ -578,7 +578,11 @@ function Live(p){
     /* the judge's own readers, never card text: what a permanent of mine can do, every move this seat has, the hero's ability */
     board: uid => J.boardAttackOf(state, me, uid) ? {attack: true} : J.boardAbilityOf(state, me, uid) ? {attack: false} : null,
     moves: () => J.moves(state, me),
-    heroPow: (() => { try { const hp = J.bOf(state, me).HPOW; if(!hp) return null; const hc = s.heroCard ? s.heroCard(me) : null;
+    heroPow: (() => { try {
+      /* each seat's hero card is its ability's art wherever the ability is drawn (ui/card.js, the ability face) */
+      [0, 1].forEach(i => { const hp = J.bOf(state, i).HPOW, hc = hp && s.heroCard ? s.heroCard(i) : null;
+        if(hp && hc && K.setAbilityArt) K.setAbilityArt(hp.name, hc.img || hc.dbImg); });
+      const hp = J.bOf(state, me).HPOW; if(!hp) return null; const hc = s.heroCard ? s.heroCard(me) : null;
       return {...hp, uid: "hpow", img: hp.img || (hc && hc.img) || null, dbImg: hp.dbImg || (hc && hc.dbImg) || null}; } catch(e){ return null; } })()
   };
   /* THE VIEW AND THE MODEL ARE A FUNCTION OF (state, what the player has selected / opened / been refused, the hand's scroll):

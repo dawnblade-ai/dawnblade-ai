@@ -187,7 +187,9 @@ function createAnnouncer(o){
     if(!doc) return null;
     var c = doc.createElement("div");
     c.className = "an-card" + (card ? "" : " an-hidden");
-    if(card && card.img){ var im = doc.createElement("img"); im.alt = card.name || ""; im.src = card.img; im.decoding = "async"; c.appendChild(im); }
+    var KC = root && root.DawnUICard;
+    if(card && KC && KC.isAbility && KC.isAbility(card)){ var ab = KC.abilityDom(doc, card); ab.className += " an-ab"; c.appendChild(ab); }
+    else if(card && card.img){ var im = doc.createElement("img"); im.alt = card.name || ""; im.src = card.img; im.decoding = "async"; c.appendChild(im); }
     else if(card){ var sp = doc.createElement("span"); sp.className = "an-nm"; sp.textContent = card.name || ""; c.appendChild(sp); }
     var back = doc.createElement("div"); back.className = "an-cardback"; back.style.opacity = (o2 && o2.faceDown) || !card ? "1" : "0"; c.appendChild(back);
     if(o2 && o2.pitch){ var ch = doc.createElement("span"); ch.className = "an-chip p" + o2.pitch; ch.textContent = "PITCH +" + o2.pitch; c.appendChild(ch); }
