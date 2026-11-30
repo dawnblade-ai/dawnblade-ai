@@ -88,7 +88,7 @@ function Switch(p){ return html`<i class=${"sw" + (p.on ? " on" : "")}></i>`; }
 function modeRows(m){
   m = m || {};
   return [
-    {id: "dummy", enabled: !!m.dummy, lead: true, title: "Train on the Dummy", text: "Learn your deck against an iron-armored dummy.", tag: "Start here · Coach's call on"},
+    {id: "dummy", enabled: !!m.dummy, lead: true, title: "Train on the Dummy", text: "Learn your deck against an iron-armored dummy.", tag: "Start here · Coach on"},
     {id: "ai", enabled: !!m.local, title: "Play an AI hero", text: "A real precon, piloted by the computer.", tag: "Practice · Hero's call on"},
     {id: "phones", enabled: !!m.room, title: "Two phones, one table", text: "Share a four-letter code and play a friend.", tag: "Friendly"},
     {id: "online", enabled: !!m.server, title: "Find an opponent", text: "Sit at the server table and climb the ladder.", tag: "Friendly or ranked"}

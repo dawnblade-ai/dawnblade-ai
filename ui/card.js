@@ -79,9 +79,9 @@ function AbilityFace(p){
       ${a.art ? html`<img class="ab-art" alt="" src=${a.art} decoding="async" onError=${abilityArtFailed}/>` : null}
       <span class="ab-sun" dangerouslySetInnerHTML=${{__html: SUN}}></span>
     </span>
-    <span class="ab-k"><span class="ab-kk">${a.kicker} </span>ability</span>
+    <span class="ab-pl"><span class="ab-k"><span class="ab-kk">${a.kicker} </span>ability</span>
     <span class="ab-t">${a.title}</span>
-    ${a.text ? html`<span class="ab-x">${glyphText(a.text)}</span>` : null}
+    ${a.text ? html`<span class="ab-x">${glyphText(a.text)}</span>` : null}</span>
     ${st.map(s => html`<span class=${"st " + s[0]}>${s[1]}</span>`)}
     ${p.children}
   </div>`;
@@ -93,9 +93,9 @@ function abilityDom(doc, c){
   if(a.art){ const im = doc.createElement("img"); im.className = "ab-art"; im.alt = ""; im.src = a.art; im.decoding = "async";
     im.onerror = () => { im.style.display = "none"; win.classList.add("noart"); }; win.appendChild(im); }
   const sun = el("span", "ab-sun"); sun.innerHTML = SUN; win.appendChild(sun); box.appendChild(win);
-  const k = el("span", "ab-k"); k.appendChild(el("span", "ab-kk", a.kicker + " ")); k.appendChild(doc.createTextNode("ability")); box.appendChild(k);
-  box.appendChild(el("span", "ab-t", a.title));
-  if(a.text) box.appendChild(el("span", "ab-x", a.text.replace(/\{r\}/g, "\u25cf").replace(/\{p\}/g, "\u25c6").replace(/\{d\}/g, "\u25c7")));
+  const pl = el("span", "ab-pl"), k = el("span", "ab-k"); k.appendChild(el("span", "ab-kk", a.kicker + " ")); k.appendChild(doc.createTextNode("ability")); pl.appendChild(k);
+  pl.appendChild(el("span", "ab-t", a.title)); box.appendChild(pl);
+  if(a.text) pl.appendChild(el("span", "ab-x", a.text.replace(/\{r\}/g, "\u25cf").replace(/\{p\}/g, "\u25c6").replace(/\{d\}/g, "\u25c7")));
   return box;
 }
 
