@@ -204,3 +204,52 @@ test("the careful pass: purple and two taps while an action point is left on you
   const nap = mk(() => J.moves(st, 0), {}, spent);
   assert.ok(!nap.primary.careful && !/careful/.test(nap.primary.cls), "no action point: one tap");
 });
+
+/* TESTER REPORT J6 (2026-11-30, v7.30): "Rally the Coast Guard's instant ability should be active". The deal and the 35 actions are the
+   report's own replay recipe (tools/reports.js): Kayo has blocked Rune Flash with Rally the Coast Guard, and the judge allows its
+   "Once per Turn Instant - Discard a card: This gets +3{d}" — but once blocks are declared the card stands in the WALL, not the hand,
+   and a wall card only opened the inspector. Now it lights, the tap selects it and the primary names it; spent, it goes dark. */
+const J6 = [[{t:"play",uid:66,from:"hand"},1],[{t:"endTurn"},1],[{t:"pass"},0],[{t:"arsenal",uid:74},1],[{t:"play",uid:9,from:"hand"},0],
+  [{t:"paySel",uid:19},0],[{t:"paySel",uid:17},0],[{t:"payConfirm"},0],[{t:"pass"},0],[{t:"pass"},1],[{t:"defend",uid:102},1],[{t:"defend",uid:103},1],
+  [{t:"pass"},0],[{t:"defend",uid:104},1],[{t:"pass"},0],[{t:"defend",uid:75},1],[{t:"pass"},0],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1],
+  [{t:"pass"},0],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1],[{t:"endTurn"},0],[{t:"pass"},1],[{t:"arsenal",uid:4},0],
+  [{t:"play",uid:71,from:"hand",target:"hero"},1],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1],[{t:"defend",uid:37},0],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1]];
+test("J6: a blocker in the wall whose ability the judge allows lights, selects, and the primary activates it; spent, it is dark", () => {
+  let st = S.deal({ hero: "kayo", foe: "viserai", seed: "922838278", first: 1 }, env).state;
+  for(const [a, s] of J6) st = step(st, a, s);
+  const rally = st.sides[0].hand.find(c => c.uid === 37);
+  assert.ok(rally && rally.name === "Rally the Coast Guard" && (st.sides[0].blockH || []).includes(37), "the fixture: Rally is blocking");
+  assert.strictEqual(J.legal(st, { t: "activate", from: "hand", uid: 37 }, 0), null, "the fixture: the judge allows the ability");
+  const m = modelOf(st);
+  assert.ok(m.wall.some(c => c.uid === 37), "Rally stands in the wall");
+  assert.ok(!m.hand.some(h => h.card.uid === 37), "…not in the hand");
+  assert.strictEqual(m.wallAct[37], "ready", "and it lights");
+  const ms = modelOf(st, { sel: { uid: 37, from: "hand" } });
+  assert.strictEqual(ms.wallAct[37], "sel");
+  assert.strictEqual(ms.primary.label, "Activate Rally the Coast Guard");
+  assert.deepStrictEqual(ms.primary.play.a, { t: "activate", from: "hand", uid: 37 });
+  /* activated and paid (the discard), it is once per turn: dark again */
+  st = step(st, { t: "activate", from: "hand", uid: 37 });
+  const d = st.sides[0].hand.find(c => c.uid !== 37 && !(st.sides[0].blockH || []).includes(c.uid));
+  st = step(st, { t: "discost", uid: d.uid });
+  while(st.pending && st.pending.kind === "pay") st = step(st, { t: "payConfirm" });
+  assert.notStrictEqual(J.legal(st, { t: "activate", from: "hand", uid: 37 }, 0), null, "the fixture: spent for the turn");
+  assert.ok(!modelOf(st).wallAct[37], "spent: it does not light");
+});
+
+test("the end phase's pitch order: the stage asks, the primary is Done, the hand rests (judge `pitchFor`, CR 4.4.3c)", () => {
+  let st = S.deal({ hero: "iyslander", foe: "viserai", seed: "2", first: 0, askPitch: true }, env).state;
+  const sd = st.sides[0], two = [];
+  for(const c of sd.hand) if(two.length < 2 && !two.some(p => p.name === c.name && p.pitch === c.pitch)) two.push(c);
+  const sides = st.sides.slice(); sides[0] = { ...sd, hand: sd.hand.filter(c => !two.includes(c)), pitch: two }; st = { ...st, sides };
+  assert.notStrictEqual(modelOf(st).pitchStep, true, "mid-turn: no pitch step");
+  st = step(st, { t: "endTurn" });
+  for(let i = 0; i < 20 && st.pitchFor == null; i++){ const w = J.waitingOn(st);
+    st = step(st, st.arsenalFor === w ? { t: "arsenal", uid: null } : env.DawnSparring.act(st, w, {}), w); }
+  assert.strictEqual(st.pitchFor, 0, "the fixture: seat 0 is asked");
+  const m = modelOf(st);
+  assert.strictEqual(m.pitchStep, true);
+  assert.strictEqual(m.stage.ask, "Pitch order?");
+  assert.strictEqual(m.primary.label, "Done"); assert.strictEqual(m.primary.pitchDone, true);
+  assert.ok(m.hand.every(h => h.state === "idle"), "nothing in the hand is offered while the order is asked");
+});

@@ -1196,7 +1196,7 @@ async function runPlay(pw, browser, engine, opts){
     if(opts.trace) await browser.startTracing(P, { path: opts.trace, categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-v8.cpu_profiler", "v8"] });
     await P.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); await P.evaluate(() => { window.__fr.on = true; try { DawnUIApp.session().onStep(e => window.__fr.marks.push([Math.round(performance.now()), "step s" + e.seat + " " + e.action.t])); new MutationObserver(m => window.__fr.marks.push([Math.round(performance.now()), "dom " + m.map(x => [...x.addedNodes].map(n => n.className).join("|")).join(",").slice(0, 60)])).observe(document.querySelector(".stage[data-state]"), { childList: true }); } catch(e){} });
     await P.waitForSelector(".stage .bout", { timeout: 15000 });
-    const lives = [], did = { defended: 0, arsenal: 0, reaction: 0, sheets: 0 }; let medalTurn = 0, medalAt = 0; const medalBad = new Set(); const trace = []; let refusals = 0, taps = 0, lastTurn = 0, idle = 0, same = 0, lastSeq = -1, started = Date.now();
+    const lives = [], did = { defended: 0, arsenal: 0, reaction: 0, sheets: 0, pitch: 0 }; let medalTurn = 0, medalAt = 0; const medalBad = new Set(); const trace = []; let refusals = 0, taps = 0, lastTurn = 0, idle = 0, same = 0, lastSeq = -1, started = Date.now();
     const snap = () => P.evaluate(() => { const s = DawnUIApp.session(), st = s.state(); return { turn: st.turn, step: st.step, phase: st.phase, over: !!st.over, hp: [st.sides[0].hp, st.sides[1].hp], busy: s.local.busy(), tp: st.turnPlayer, seq: s.local.seq() }; });
     const click = async loc => { try { await loc.click({ timeout: 1500 }); taps++; return true; } catch(e){ return false; } };
     let s0 = await snap(); lives.push(s0.hp);
@@ -1225,6 +1225,19 @@ async function runPlay(pw, browser, engine, opts){
       }
       if(await P.locator(".options, .sh-sheet:not(.waiting)").count()){
         if(await answerSheet(P, did)) { await P.waitForTimeout(30); continue; }
+      }
+      /* THE END PHASE'S PITCH ORDER (v7.31, judge `pitchFor`): move the first card one place later, read the order shown, Done; the deck's
+         bottom must then be that order (CR 4.4.3c) */
+      if(await P.locator('[data-b="pitch-done"]').count()){
+        const dn = P.locator('[data-b="pitch-down-0"]');
+        if(await dn.count() && await dn.isEnabled()) await click(dn);
+        const shown = await P.evaluate(() => [...document.querySelectorAll('.pitchpile [data-b^="pile-card-"] .cd')].map(e => e.getAttribute("aria-label")));
+        if(await click(P.locator('[data-b="pitch-done"]'))){
+          await P.waitForTimeout(60); did.pitch++;
+          const under = await P.evaluate(n => { const st = DawnUIApp.session().state(); return st.pitchFor === 0 ? null : st.sides[0].deck.slice(-n).map(c => c.name); }, shown.length);
+          if(under && shown.length && !shown.every((x, i) => x && x.indexOf(under[i]) >= 0)) res.bad.push("pitch: the deck bottom " + JSON.stringify(under) + " is not the order shown " + JSON.stringify(shown));
+        }
+        continue;
       }
       if(await P.locator("[data-b=sheet]").count() && await P.locator(".inspect").count()){ await click(P.locator('.hub [data-b="primary"]')); continue; }
       const st = await P.locator(".stage[data-state]").getAttribute("data-state");
@@ -1277,7 +1290,7 @@ async function runPlay(pw, browser, engine, opts){
       if(!did.arsenal && !did.reaction) res.bad.push("play: you never set an arsenal card or played a reaction");
       if(opts.reactions && !did.reaction) res.bad.push("play: no reaction was played in this pairing");
     }
-    res.notes.push(`medal checked ${did.medal || 0}×, defended ${did.defended}, arsenal ${did.arsenal}, reactions ${did.reaction}, sheets ${did.sheets}`);
+    res.notes.push(`medal checked ${did.medal || 0}×, defended ${did.defended}, arsenal ${did.arsenal}, reactions ${did.reaction}, sheets ${did.sheets}, pitch orders ${did.pitch}`);
     res.notes.push(`turn ${fin.turn}, ${taps} taps, ${refusals} refused taps, life ${lives.map(l => l.join("/")).join(" > ")}`);
     if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `play-${engine}.png`) });
     await a.context.close();

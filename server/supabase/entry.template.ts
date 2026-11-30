@@ -68,7 +68,8 @@ function ready(){
   const decks = Object.fromEntries(win.HEROES.map((h: any) => [h.k, G.DawnGame.parseDeck(win.DECKS[h.k])]));
   const deal = (spec: any) => {
     const m = G.DawnBuild.buildMatch(spec, {db, heroes, decks, ctr0: UID0});
-    const state = G.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed});
+    /* both seats are people: each is asked its pitch order at the end phase's (c) (CR 4.4.3c) */
+    const state = G.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, askPitch: [true, true]});
     const catalog = G.DawnWire.makeCatalog(m.builds.flatMap((b: any) => [...(b.deck || []), ...(b.gear || []), ...(b.startItem ? [b.startItem.card] : [])]));
     return {state, catalog};
   };

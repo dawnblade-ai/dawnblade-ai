@@ -374,7 +374,10 @@
    screen and ours would tell different games. A game key ships inside the game object: by hand, behind the handshake. */
 /* 50 -> 51 AT v7.30: a new action, `pitchOrder {uids}` (judge: the order a seat's pitch zone goes under its deck, CR 4.4.3c; free,
    any time). A v50 peer refuses it as an unknown action, and the decks' bottoms would differ after the end phase. By hand. */
-const WIRE_V = 51;
+/* 51 -> 52 AT v7.31: the pitch order moves to the end phase's step (c) and nowhere else (user, 2026-11-30; CR 4.4.3c). A side
+   gains `askPitch` (a person's seat is asked) and the game a key, `pitchFor` (the seat being asked), and `pitchOrder` is refused
+   outside that moment. A v51 peer would send it at any time and never pause at (c). By hand. */
+const WIRE_V = 52;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------
@@ -406,7 +409,7 @@ const NON_CARD_SIDE_FIELDS = [
   "runeHitNext","amp","ward","awd","wardTurn","awdTurn","arcShield",
   "lifeLock","namedBuff","dracNext","dracChain","dracCard","marked","hist",
   "blockH","blockG","blockRx","blockedHand","chainBlocked","intimidated","paySel",
-  "nextTurn"
+  "nextTurn","askPitch"
 ];
 
 /* Per-instance by construction: never part of a dictionary entry. `uid`

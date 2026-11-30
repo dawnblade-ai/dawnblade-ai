@@ -7,17 +7,9 @@
    `model()` is the pure half (view + legal -> plain data, testable in node); `Table` and `Live` are the Preact half.
    Band structure, top to bottom: bout (HUD) · world (their half, the stage, your half, the tray with the hand) · hub (HUD).
 
-   PLAYABLE (step 3). A tap is an engine ACTION or it is refused BY NAME (the engine's own reason, on a chip over the card):
-     T1 rest      hand card ready (a play is legal) / dim; weapon ready; one primary: END TURN / PASS / WAITING
-     T2 select    tap a ready card: it lifts, the primary names the play ("Play X"); tap it again to put it down
-     T3 pay       the engine opened a payment: tap hand cards to pitch (they fly to the pitch fan, the cost meter fills),
-                  the primary plays when paid ("Pitch N more" while short), the cross cancels
-     T4 attack    the attack sits on the chain; the AI seat answers through the session, one action per tick
-     T6/T9 (placeholders in place) defend: tap a card to block it, the primary is "No block" / "Block with N";
-                  the arsenal step: tap a card, "Set in arsenal" / "No arsenal"
-     T10 inspect  hold a card 400 ms (or tap a mat card): the card large with its printed text from the pool
-   Whatever the engine asks that this table cannot draw yet (a prompt sheet, a boost / split / X question) is a plain
-   OPTIONS sheet of the legal answers (ui/sheet.js), so the game never dead-ends.
+   A tap is an engine ACTION or it is refused BY NAME (the engine's own reason, on a chip over the card). The states (rest, select,
+   pay, attack, defend, arsenal, the pitch order, inspect) are SCREENS-TABLE.md's T1-T10. Whatever the engine asks that this table
+   cannot draw is a plain OPTIONS sheet of the legal answers (ui/panels.js), so the game never dead-ends.
    ============================================================ */
 (function(root, factory){
   if(typeof module === "object" && module.exports) module.exports = factory(root);
@@ -69,6 +61,8 @@ function model(v, ctx){
   const prompt = v.prompt && (v.prompt.side || 0) === me ? v.prompt : null;
   const asked = !!prompt || !!(pend && !pay);
   const arsStep = mine && v.phase === "end" && v.arsenalFor === me && !asked && !pay;
+  /* the end phase's (c): this seat puts its pitch zone in order as it goes under the deck (judge `pitchFor`, CR 4.4.3c) */
+  const pitchStep = mine && v.phase === "end" && v.pitchFor === me && !asked && !pay;
   const defending = !!ctx.defending && !asked && !pay;
   const blockH = new Set(you.blockH || []), blockG = new Set(you.blockG || []);
   const paySel = new Set(you.paySel || []);
@@ -76,16 +70,14 @@ function model(v, ctx){
 
   const own = (z, uid) => (z || []).find(c => c && c.uid === uid);
   /* my priority with nothing asked: the state in which a tap may SELECT a play */
-  const open = mine && !asked && !pay && !defending && !arsStep;
+  const open = mine && !asked && !pay && !defending && !arsStep && !pitchStep;
   /* a permanent of mine that can act: its attack (an ally, an aura) first, else its ability — the judge's readers (ctx.board) */
   const boardAct = uid => {
     const r = ctx.board && ctx.board(uid);
     return r ? {a: {t: "activate", uid}, verb: r.attack ? "Attack with " : "Activate "} : null;
   };
-  /* THE RAIL'S EXTRA PLAYABLES (user, 2026-11-29: "the hand rail seems to be missing all the extra playables"): every route this
-     seat has besides its hand, as the classic table's rail offers it (index.html `railPlays`): the arsenal, each weapon's swing,
-     each equipment ability, the hero's ability, and a card the engine lets you play from the graveyard or banish. Each is an
-     ACTION and `legal` lights it (the UI reads no card text). In the defend step the rail is the pieces that can block. */
+  /* THE RAIL'S EXTRA PLAYABLES (user, 2026-11-29): every route besides the hand (index.html `railPlays`): the arsenal, a weapon's
+     swing, an equipment or hero ability, a graveyard or banished play. Each is an ACTION `legal` lights; defending, the blockers. */
   const extras = (() => {
     if(pay || arsStep || v.over) return [];
     const isW = g => /weapon/i.test(g.tt || "") || (g.ty || []).indexOf("Weapon") >= 0;
@@ -147,7 +139,7 @@ function model(v, ctx){
 
   const handState = c => {
     if(pay) return paySel.has(c.uid) ? "pitched" : L({t: "paySel", uid: c.uid}) == null ? "ready" : "dim";
-    if(asked || !mine && !defending) return "idle";
+    if(asked || pitchStep || !mine && !defending) return "idle";
     if(arsStep) return selArs && selArs.uid === c.uid ? "sel" : L({t: "arsenal", uid: c.uid}) == null ? "ready" : "dim";
     if(defending) return blockH.has(c.uid) ? "blk" : L({t: "defend", uid: c.uid}) == null ? "ready" : "dim";
     if(sel && sel.from === "hand" && sel.uid === c.uid) return "sel";
@@ -181,6 +173,12 @@ function model(v, ctx){
     chain = {card: stackTop, mine: false};
   }
   const walled = new Set(wall.map(c => c.uid));
+  /* YOUR BLOCKER'S ABILITY, FROM THE WALL (tester J6: Rally the Coast Guard's "Discard a card: This gets +3{d}" had no tap once its
+     block was declared): a wall card `handAct` can activate lights; a tap selects it, the primary names it */
+  const wallAct = {};
+  if(open && chain && !chain.mine)
+    for(const c of wall){ if(!blockH.has(c.uid)) continue; const hc = own(you.hand, c.uid);
+      if(hc && handAct(hc).t === "activate" && L(handAct(hc)) == null) wallAct[c.uid] = sel && sel.from === "hand" && sel.uid === c.uid ? "sel" : "ready"; }
   const hand = (you.hand || []).filter(c => !(pay && c.uid === pay.card.uid) && !walled.has(c.uid))
     .map(c => ({card: c, state: handState(c), def: blockH.has(c.uid) ? c.def : null, from: "hand"}));
   const xtra = extras.filter(x => !walled.has(x.card.uid)).map(x => ({...x, state: sel && sel.from === x.from && sel.uid === x.card.uid ? "sel" : x.state}));
@@ -194,7 +192,8 @@ function model(v, ctx){
   else if(pay){
     primary = L({t: "payConfirm"}) == null ? {label: "Play " + pay.card.name, act: {t: "payConfirm"}}
       : {label: "Pitch " + Math.max(1, pay.need - have) + " more", disabled: true};
-  } else if(arsStep) primary = selArs ? {label: "Set in arsenal", act: {t: "arsenal", uid: selArs.uid}} : {label: "No arsenal", act: {t: "arsenal", uid: null}};
+  } else if(pitchStep) primary = {label: "Done", pitchDone: true};   /* the order is the sheet's (local until sent) */
+  else if(arsStep) primary = selArs ? {label: "Set in arsenal", act: {t: "arsenal", uid: selArs.uid}} : {label: "No arsenal", act: {t: "arsenal", uid: null}};
   else if(defending){
     const n = blockH.size + blockG.size;
     primary = L({t: "pass"}) == null ? {label: n ? "Block with " + n : "No block", act: {t: "pass"}} : {label: "Waiting for " + foe, disabled: true};   /* a declaration hands priority to them */
@@ -208,10 +207,8 @@ function model(v, ctx){
      a pass-like primary (End turn, Pass, No block, No arsenal) turns green when the judge lists no other move for this seat */
   const passLike = primary.act && (primary.act.t === "pass" || primary.act.t === "endTurn" || primary.act.t === "arsenal" && primary.act.uid == null);
   if(passLike && !sel && !selArs) primary.go = arsStep ? !(you.hand || []).some(c => L({t: "arsenal", uid: c.uid}) == null) : !!ctx.moves && ctx.moves().length === 0;
-  /* PURPLE, AND TWO TAPS, WHILE AN ACTION POINT IS LEFT (user, 2026-11-30: "make the button purple and require double press to pass if you
-     have an action point"): on your own action phase with nothing on the stack and no attack in flight, End turn / Pass would throw the
-     point away, so the first tap only ARMS it ("Tap again to …") and the second, while armed, sends it. Green (nothing else to do) wins:
-     a point with no use is not worth a second tap. Arming lapses after a moment, or when anything changes. */
+  /* PURPLE, AND TWO TAPS, WHILE AN ACTION POINT IS LEFT (user, 2026-11-30): on your own action phase with nothing on the stack or in
+     flight, End turn / Pass would waste the point: the first tap ARMS it, a second while armed sends it. Green wins. Arming lapses. */
   if(passLike && !primary.go && !sel && !defending && !arsStep && mine && v.turnPlayer === me && (you.ap || 0) > 0
     && v.phase === "action" && (!v.step || v.step === "layer") && !(v.stack || []).length && !v.pend){
     primary.careful = true;
@@ -219,13 +216,13 @@ function model(v, ctx){
   }
   primary.cls = lenClass(primary.label) + (primary.go ? " go" : primary.careful ? " careful" + (primary.armed ? " armed" : "") : "");
 
-  const stage = defending ? {ask: "Any blocks?"} : arsStep ? {ask: "Arsenal?"} : {pill: pay ? "Paying" : pillOf(v), hot: !!pay || v.step === "reaction"};
+  const stage = defending ? {ask: "Any blocks?"} : pitchStep ? {ask: "Pitch order?"} : arsStep ? {ask: "Arsenal?"} : {pill: pay ? "Paying" : pillOf(v), hot: !!pay || v.step === "reaction"};
 
   return {
-    seat: me, over: !!v.over, mine, pay: !!pay, defending, arsStep,
+    seat: me, over: !!v.over, mine, pay: !!pay, defending, arsStep, pitchStep,
     bout: [bout(you, me), bout(opp, 1 - me)],
     medal: {n: v.turn, mine: v.turnPlayer === me},
-    stage, primary, staged, chain, hit, wall, rail, links,
+    stage, primary, staged, chain, hit, wall, wallAct, rail, links,
     menu: !!ui.menu,
     opp: half(opp, false), you: half(you, true), hand, xtra,
     selUid: sel ? sel.uid : selArs ? selArs.uid : null,
@@ -267,7 +264,7 @@ function pagerAxis(dx, dy){
   return ax > PAN.ratio * ay ? "x" : "y";
 }
 /* a decision has OPENED for this seat: pay, defend, the arsenal step, an engine prompt, a plain options sheet */
-const asksMe = m => !!(m.pay || m.defending || m.arsStep || m.prompted || m.sheet);
+const asksMe = m => !!(m.pay || m.defending || m.arsStep || m.pitchStep || m.prompted || m.sheet);
 
 /* ---------- the Preact half ---------- */
 
@@ -343,7 +340,7 @@ function Stage(p){
     ${m.rail ? html`<div class="stackrail" data-b="stack"><span class="lab">Stack</span><${F} card=${m.rail.card} cls="block" place="none" tap b="stack-card" on=${p.on.inspect(m.rail.card, "On the stack · played by " + m.rail.who)}/><div class="who">${m.rail.who}<br/>${m.rail.kind}</div></div>` : null}
     ${m.staged ? html`<div class="atk" data-b="staged"><${F} card=${m.staged.card} cls="chain staged" place="chain" tap b="staged-card" on=${p.on.inspect(m.staged.card, "Being played")}><span class="costring">${m.staged.need}</span><//></div>` : null}
     ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "")} data-b="attack"><${F} card=${m.chain.card} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/></div>` : null}
-    ${m.wall.length ? html`<div class="wall" data-b="wall">${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls="block blk" place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.inspect(c, "Blocking")}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
+    ${m.wall.length ? html`<div class="wall" data-b="wall">${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls=${"block blk" + (m.wallAct && m.wallAct[c.uid] ? " " + m.wallAct[c.uid] : "")} place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.wall(c)}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
     ${m.hit && m.hit.kind === "cost" ? html`<div class="hit" data-b="hit"><div class="lab">Cost</div>
       <div class="cost-coins">${Array.from({length: m.hit.need}, (_, i) => i < m.hit.have ? html`<span class="coin">1</span>` : html`<span class="coin off"></span>`)}</div>
       <div class=${"paid" + (m.hit.have < m.hit.need ? " short" : "")}>Paid ${Math.min(m.hit.have, m.hit.need)}/${m.hit.need}</div>
@@ -509,7 +506,7 @@ function Table(p){
     ${m.ref ? (at != null ? plate(at, html`<span class="reason">${m.ref.text}</span>`)
       : html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`) : null}
     ${m.pile && SH.Pile ? (m.pile.pitch
-      ? html`<${SH.Pile} pitch=${true} title=${m.pile.title} cards=${m.pitchZone} order=${m.pitchCan ? on.pitchMove : null} onInspect=${on.pileInspect} onClose=${on.closePile}/>`
+      ? html`<${SH.Pile} pitch=${true} title=${m.pile.title} cards=${m.pitchZone} order=${m.pitchCan ? on.pitchMove : null} onDone=${m.pile.step ? on.pitchDone : null} onInspect=${on.pileInspect} onClose=${m.pile.step ? null : on.closePile}/>`
       : html`<${SH.Pile} title=${m.pile.title} cards=${m.pile.cards} onInspect=${on.pileInspect} onClose=${on.closePile}/>`) : null}
     ${m.insp ? html`<${SH.Inspect} card=${m.insp.card} where=${m.insp.where} onClose=${on.close}/>` : null}
     ${m.menu ? html`<${SH.Menu} onClose=${on.close} onNew=${on.newGame}/>` : null}
@@ -619,7 +616,12 @@ function Live(p){
   const v = RT.memo.v;
   /* the pre-hit hold is laid over a copy (the memoized model is shared) */
   const m = {...RT.memo.m, bout: RT.memo.m.bout.map(b => b), page: pgNow, pile: ui.pile};
-  if(ui.pile && ui.pile.pitch){ const z = v.sides[me].pitch || []; m.pitchZone = z; m.pitchCan = z.length > 1 && L({t: "pitchOrder", uids: z.map(c => c.uid)}) == null; }
+  /* YOUR PITCH ORDER, AT THE END OF THE TURN ONLY (judge `pitchFor`, CR 4.4.3c): the sheet opens itself at (c) and keeps the order being
+     built (`ui.porder`) until Done sends it; any other time your pitch pile is only a look */
+  if(m.pitchStep){ const z = v.sides[me].pitch || [], by = new Map(z.map(c => [String(c.uid), c]));
+    const ok = ui.porder && ui.porder.length === z.length && ui.porder.every(u => by.has(String(u)));
+    m.pile = {title: "Your pitch", pitch: true, step: true}; m.pitchZone = ok ? ui.porder.map(u => by.get(String(u))) : z; m.pitchCan = z.length > 1; }
+  else if(ui.pile && ui.pile.pitch){ m.pitchZone = v.sides[me].pitch || []; m.pitchCan = false; }
   RT.medalMine = m.medal.mine;
   { const mk = m.medal.n + "/" + m.medal.mine;   /* a new turn: both faces are drawn while it flips; it settles when the beat lands, or after 1.6 s if none comes */
     if(RT.medalKey !== mk){ const first = RT.medalKey == null; RT.medalKey = mk; clearTimeout(RT.medalTimer);
@@ -667,6 +669,12 @@ function Live(p){
       setUi(u => ({...u, sel: {uid: x.card.uid, from: x.from}, ref: null}));
     }, () => open(x.card, RAIL_WHERE[x.from] || "Yours")),
     inspect: (card, where) => press(() => open(card, where), null),
+    /* a wall card: yours with a live ability selects it (J6); else a tap, or a hold, opens it */
+    wall: card => press(() => {
+      const st = m.wallAct && m.wallAct[card.uid];
+      if(!st) return open(card, "Blocking");
+      setUi(u => ({...u, sel: st === "sel" ? null : {uid: card.uid, from: "hand"}, ref: null}));
+    }, () => open(card, "Blocking")),
     /* a permanent: yours selects its attack or ability when the judge allows it; any other tap, or a hold, opens the card */
     perm: (who, x) => press(() => {
       if(who === "you" && x.a && x.ready){ if(m.selUid === x.uid) return setUi(u => ({...u, sel: null, ref: null})); return setUi(u => ({...u, sel: {uid: x.uid, from: "board"}, ref: null})); }
@@ -681,10 +689,10 @@ function Live(p){
     por: who => e => { if(e && e.stopPropagation) e.stopPropagation(); if(ui.insp || ui.menu || ui.pile || RT.live.paused || RT.live.sheeted) return; RT.pager.go(RT.pager.g.page === who ? HOME : who, "portrait"); },
     /* what a mat page may do (docs/crescendo/MAT.md, the contract) */
     mat: {inspect: (card, where) => open(card, where), pile: (title, cards, opt) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards, pitch: !!(opt && opt.pitch)}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
-    /* YOUR PITCH, IN ORDER (judge `pitchOrder`, CR 4.4.3c): the pile browser of your own pitch zone reads the LIVE zone and moves a card
-       one place earlier (dir -1) or later (+1); the first goes under the deck first, so it is the one drawn first */
-    pitchMove: (i, dir) => { const z = (v.sides[me].pitch || []).map(c => c.uid), j = i + dir; if(j < 0 || j >= z.length) return;
-      const t = z[i]; z[i] = z[j]; z[j] = t; submit({t: "pitchOrder", uids: z}); },
+    /* a card one place earlier (-1) or later (+1) in the order being built; the first goes under first, so it is drawn first */
+    pitchMove: (i, dir) => { const z = (m.pitchZone || []).map(c => c.uid), j = i + dir; if(j < 0 || j >= z.length) return;
+      const t = z[i]; z[i] = z[j]; z[j] = t; setUi(u => ({...u, porder: z, ref: null})); },
+    pitchDone: () => { const z = (m.pitchZone || []).map(c => c.uid); if(submit({t: "pitchOrder", uids: z})) setUi(u => ({...u, porder: null, pile: null})); },
     cancel: () => submit({t: "payCancel"}),
     menu: () => p.onMenu ? p.onMenu() : setUi(u => ({...u, menu: !u.menu, sel: null, ref: null})),
     pad: () => { if(p.onPad) p.onPad(); },
@@ -693,6 +701,7 @@ function Live(p){
     primary: () => {
       const pr = m.primary;
       if(pr.close) return on.close();
+      if(pr.pitchDone) return on.pitchDone();
       if(pr.disabled) return;
       if(pr.careful && !pr.armed) return setUi(u => ({...u, arm: {state}, ref: null}));
       if(pr.act) return submit(pr.act);
@@ -729,7 +738,7 @@ function Live(p){
   on.answer = a => submit(a);
   m.prompted = !!on.prompt;
   /* what owns the touch: a sheet over the table (a prompt, an options sheet), read by the pager's gestures; the app's overlays say so through `paused` */
-  RT.live.ui = ui; RT.live.paused = !!p.paused; RT.live.sheeted = !!(on.prompt || m.sheet);
+  RT.live.ui = ui; RT.live.paused = !!p.paused; RT.live.sheeted = !!(on.prompt || m.sheet || m.pitchStep);
   /* THE TABLE COMES BACK BY ITSELF when the game asks this seat something (pay, defend, the arsenal step, a prompt, an options sheet) and a mat page is
      showing with no card or pile open: on the OPENING edge only, never every frame */
   const asks = asksMe(m);

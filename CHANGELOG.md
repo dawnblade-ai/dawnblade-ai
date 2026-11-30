@@ -1,3 +1,39 @@
+## v7.31 — The pitch order at the end of the turn, and the first tester report (J6)
+
+The user (2026-11-30): "the pitch reordering needs to happen at the end step and only then - check the rules to verify. I've
+also tested the judge report for the first time!" The first JUDGE!! report, J6 (Kayo v Viserai, play.html): "Rally the Coast
+Guard's instant ability should be active".
+
+- **The pitch order is chosen at the end phase's step (c), and only then.** CR 4.4.1: "Players do not get priority during the
+  End Phase." CR 4.4.3c, verbatim: "Each player puts all cards in their pitch zone (if any) on the bottom of their deck in any
+  order. [8.5.15] The order cards are put on the bottom of the deck this way is hidden information." The order is a choice
+  made as the cards go under, inside the end-of-turn procedure; v7.30's `pitchOrder` could rewrite the zone at any moment,
+  which no rule gives. Now the judge ASKS at (c): after the arsenal (b), the turn-player first and then the other seat, a seat
+  whose side carries the new field `askPitch` and whose zone holds two or more cards that are not all the same card. The game
+  key `pitchFor` names the seat being asked; `waitingOn` returns it; every other action is refused for both seats until it
+  answers (a concession is not); `pitchOrder` is refused anywhere else ("the pitch zone is put in order at the end of the
+  turn…"). `judge.newMatch({askPitch: [bool, bool]})`: the page asks the person (seat 0) at an AI table and both seats at a
+  server or two-phone table; the AI seat, self-play and every drill leave it off, and an unasked zone goes under in the order
+  pitched, exactly as before v7.30. The policy answers when asked with the pitched order (`pitchKeep`).
+- **On play.html:** at (c) the stage asks "Pitch order?", your pitch opens by itself as a numbered sheet with ‹ › under each
+  card and a **Done** (the hub's primary is Done too); the order you build stays on the phone until Done sends it, and the
+  sheet cannot be dismissed without answering. Your pitch pile on YOUR BOARD is now only a look ("In the order you pitched
+  them · At the end of the turn you choose the order"). The classic board's table draws no control for it and answers with
+  the pitched order. `?pitch=0` deals the person unasked.
+- **J6: a blocker's own ability answers from the wall.** Rally the Coast Guard prints "Once per Turn Instant - Discard a card:
+  This gets +3{d}. Activate this only while this card is defending." The judge allowed it (the replay of J6 says so), but once
+  blocks are declared play.html draws a hand blocker in the WALL on the stage, not in the hand, and a wall card only opened the
+  inspector: there was no tap for it. A wall card of yours that the hand route (`handAct`) can activate now lights ("ready"),
+  a tap selects it and the primary reads "Activate Rally the Coast Guard"; spent for the turn, it goes dark (`ui/table.js`).
+- **The replay recipe carries `askPitch`** (`session.replay`, `tools/reports.js replay`): a report before v7.31 deals unasked
+  and replays as before (its hash differs only because a side carries one more field).
+- **WIRE_V 51 → 52** (a side field and a game key); the function is redeployed and deals both seats asked.
+- Drills: `test/pitchorder.test.js` rewritten (refused mid-turn; asked at (c) and waited on alone; the answer's order lands on
+  the deck bottom and the turn passes; malformed orders refused; unasked seats, one card and copies of one card never asked;
+  both seats in turn order; the policy's answer; the foe's view; the session's deal) — both halves sabotaged.
+  `test/ui-table.test.js`: J6 replayed from its own recipe (lights, selects, activates, dark once spent) and the pitch step's
+  model — each sabotaged.
+
 ## v7.30 — The tester's three: dead back arrows and hero taps, a purple two-tap Pass, your pitch in your order
 
 The user (2026-11-30): "Back button on menus not working great; some other buttons like change heroes are not always

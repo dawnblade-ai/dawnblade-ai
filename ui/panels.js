@@ -75,14 +75,19 @@ function Pile(p){
 
 const chev = d => html`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d=${d} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function PitchPile(p, K, cards, tapOf){
-  const mv = p.order, n = cards.length;
+  const mv = p.order, n = cards.length, step = !!p.onDone;
+  /* AT THE END OF THE TURN (judge `pitchFor`, CR 4.4.3c) the sheet is the decision: no veil-tap or ✕ dismisses it, Done sends the order.
+     Any other time it is a look at the zone in the order pitched; the order is chosen at the end of the turn, as the cards go under. */
   return html`<div class="pilelayer" data-b="pile">
-    <div class="pveil" data-b="pile-veil" data-tap onClick=${p.onClose}></div>
+    <div class="pveil" data-b="pile-veil" data-tap onClick=${step ? null : p.onClose}></div>
     <div class="sheet pile pitchpile" data-b="pile-sheet">
       <div class="grab"></div>
-      <div class="ph"><div><h2 data-b="pile-title">${p.title}</h2><div class="n">${n > 1 ? "Goes under your deck in this order" : n + (n === 1 ? " card" : " cards")}</div></div>
-        <button class="x" data-tap data-b="pile-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button></div>
-      ${n > 1 ? html`<p class="po-note" data-b="pitch-note">${mv ? "Card 1 goes under first, so it is the one you draw first. Move a card with the arrows. Only you know this order." : "Card 1 goes under first, so it is the one you draw first."}</p>` : null}
+      <div class="ph"><div><h2 data-b="pile-title">${p.title}</h2><div class="n">${step ? "Goes under your deck in this order" : n > 1 ? "In the order you pitched them" : n + (n === 1 ? " card" : " cards")}</div></div>
+        ${step ? html`<button class="btn primary po-done" data-tap data-b="pitch-done" onClick=${p.onDone}>Done</button>`
+          : html`<button class="x" data-tap data-b="pile-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>`}</div>
+      ${n > 1 ? html`<p class="po-note" data-b="pitch-note">${step
+        ? "Card 1 goes under first, so it is the one you draw first. Move a card with the arrows. Only you know this order."
+        : "At the end of the turn you choose the order they go under your deck."}</p>` : null}
       ${n ? html`<div class="grid po" data-b="pile-grid">${cards.map((c, i) => html`<div class="po-cell" data-b=${"pile-card-" + i}>
           <div class="po-card"><${K.Face} muid=${c.uid} card=${c} cls="pc" place="none" tap=${true} on=${tapOf(() => p.onInspect(c, p.title))}/><span class="po-n">${i + 1}</span></div>
           ${mv ? html`<div class="po-mv"><button class="po-b" data-tap data-b=${"pitch-up-" + i} aria-label=${"Move " + c.name + " earlier"} disabled=${i === 0} onClick=${() => mv(i, -1)}>${chev("M15 5l-7 7 7 7")}</button><button class="po-b" data-tap data-b=${"pitch-down-" + i} aria-label=${"Move " + c.name + " later"} disabled=${i === n - 1} onClick=${() => mv(i, 1)}>${chev("M9 5l7 7-7 7")}</button></div>` : null}

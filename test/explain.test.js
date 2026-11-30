@@ -159,13 +159,15 @@ test("every reason is keyed from a site in the policy, and the census names what
      re-routes it: `cloakPay` is reached, `abtarget` is reached again, and `arsenalSkip`, `soak` and
      `soakCard` are out of reach (a spent Cloak is an Arcane Barrier 1 gone; test/cloakpay.test.js drives
      `cloakPay`, test/arcane.test.js and test/sparring.test.js drive the soak answer). With SPXSTIRIDLE beside
-     it (v6.69: an arsenal Stir with no taker is held on their turn) `arsenalSkip` is reached again. */
+     it (v6.69: an arsenal Stir with no taker is held on their turn) `arsenalSkip` is reached again.
+     v7.31's `pitchKeep` (the end phase's (c) asks a person's seat for its pitch order) is never asked of these self-play seats:
+     test/pitchorder.test.js drives it. */
   const seen = census().keys;
   for(const k of Object.keys(seen)) assert.ok(SP.CALL_WHY[k], "reached key " + k + " has no reason");
   assert.deepEqual(keys.filter(k => !seen[k]).sort(),
     ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "arenaRes", "bancost", "bancostNo", "boardcost", "boostNo",
      "chargeDone", "chargeMore", "chargeNone", "discost", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "lookOwn",
-     "payBack", "payCancel", "riderFirst", "riderPick", "soak", "soakCard", "traverseBack", "traverseStay", "usurp"]);
+     "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "soak", "soakCard", "traverseBack", "traverseStay", "usurp"]);
 });
 
 test("every reason and every line reads as game text", () => {

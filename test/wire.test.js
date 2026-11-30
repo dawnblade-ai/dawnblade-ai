@@ -389,10 +389,11 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 48 -> 49 AT v6.66: the `boardcost` pending kind — `pending` ships whole, so the digest holds. */
   /* 49 -> 50 AT v7.09: the game gains `recap` — a game key inside the game object, so the digest holds. */
   /* 50 -> 51 AT v7.30: a new ACTION, `pitchOrder {uids}` — an action is no zone or side field, so the digest holds. */
-  assert.equal(W.WIRE_V, 51,
+  /* 51 -> 52 AT v7.31: a side field, `askPitch` (a NON-card field: the ledger list moves, so the digest moves), and the game key `pitchFor`. */
+  assert.equal(W.WIRE_V, 52,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
-  assert.equal(h, 3759651216,
+  assert.equal(h, 1846597027,
     "the payload SHAPE moved and WIRE_V did not. A stale key decodes fine (the " +
     "lists are read by name) — what breaks is the FINGERPRINT, so two honest " +
     "peers desync on the opening state instead of being refused at the handshake.");

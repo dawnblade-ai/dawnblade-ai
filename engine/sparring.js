@@ -1473,6 +1473,12 @@ function actBase(g, seat, o){
     return tag(!best ? "arsenalSkip" : J.arsenalAttack(g, seat, best.uid) ? "arsenalBest" : "arsenalOther", {t: "arsenal", uid: best ? best.uid : null});
   }
 
+  /* CR 4.4.3c — the pitch zone goes under the deck "in any order", and the judge asks a person's seat at the end phase's (c)
+     (`pitchFor`). The policy keeps the order the cards were pitched in: it is what an unasked seat gets, and it is the coach's
+     honest answer — nothing here reads which card the deck will want first. */
+  if(g.phase === "end" && g.pitchFor === seat)
+    return tag("pitchKeep", {t: "pitchOrder", uids: (g.sides[seat].pitch || []).map(c => c.uid)});
+
   /* CR 7.3.2 — declaring defenders is free and simultaneous, and is the
      one thing a seat may do while the OTHER holds priority. It is asked
      before the priority question for exactly that reason. */
@@ -2088,6 +2094,7 @@ const CALL_WHY = {
   arsenalBest: "Keep your biggest attack face down. It is the card you most want to lead with next turn.",
   arsenalOther: "Keep it face down. It can be played from there.",
   arsenalSkip: "Keep your hand. Nothing in it can be played from the arsenal.",
+  pitchKeep: "Leave them in the order you pitched them. They go under your deck, and the deck is long.",
   blockGear: "Block with armour first. Equipment wears down instead of leaving your hand.",
   blockLethal: "Block with everything. This hit would kill you.",
   blockHand: "Block with your best defender. This hit is too big to take.",
@@ -2204,6 +2211,7 @@ function lineOf(g, seat, a){
     }
     case "defend": return "Block with " + nm(c);
     case "arsenal": return a.uid != null ? "Put " + nm(c) + " face down in your arsenal" : "Leave your arsenal empty";
+    case "pitchOrder": return "Put your pitch under your deck in this order";
     case "paySel": return "Pitch " + nm(c);
     case "payConfirm": return "Pay";
     case "payCancel": return "Cancel the payment";

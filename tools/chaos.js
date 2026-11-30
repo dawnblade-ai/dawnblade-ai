@@ -84,6 +84,8 @@ function candidates(g, seat){
   ["pass", "endTurn", "payConfirm", "payCancel", "promptConfirm", "promptDecline", "promptTakeBack"].forEach(t => add({t}));
   (sd.hand || []).forEach(c => c && (add({t: "paySel", uid: c.uid}), add({t: "arsenal", uid: c.uid})));
   add({t: "arsenal", uid: null});
+  /* the pitch order, offered at every moment: only the end phase's (c), to the seat asked, may take it */
+  if((sd.pitch || []).length > 1) add({t: "pitchOrder", uids: sd.pitch.map(c => c.uid).reverse()});
   const p = J.pendingOf(g);
   if(p){
     const uids = [...(p.uids || []), null];
@@ -165,7 +167,9 @@ function main(){
     if(a === b && heroArg && !foeArg) continue;
     const seed = `chaos${process.env.SALT || ""}-${a}-${b}-${s}`;   /* SALT: fresh games, same pairings */
     tally.where = seed;
-    const g = match(a, b, seed, s % 2);
+    /* BOTH SEATS ASKED THEIR PITCH ORDER (v7.31, judge `pitchFor`): the end phase's (c) pause, random orders and the wire replay of
+       each are exercised here, where self-play and the drills leave it off */
+    const g0 = match(a, b, seed, s % 2), g = {...g0, sides: g0.sides.map(x => ({...x, askPitch: true}))};
     const r = play(g, LIMIT, {act: chaosActor(seed + "-x", tally)});
     stats.games++;
     if(r.verdict === "STALL") stats.stalls++;

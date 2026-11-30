@@ -316,7 +316,7 @@ const ACTIONS = [
   "arsenal",     /* {uid|null}   end-phase step (b); null leaves it empty */
   "endTurn",     /*              a PASS carrying the turn-player's intent */
   "concede",
-  "pitchOrder",  /* {uids}       the order your pitch zone goes under your deck (CR 4.4.3c); free, any time */
+  "pitchOrder",  /* {uids}       the order your pitch zone goes under your deck: end-phase step (c), when asked (`pitchFor`) */
   /* A PROMPT IS ADDRESSED TO A SIDE, and until v2.77 nothing here could
      answer one. That is not a missing screen: several cards defer their
      whole payload into the answer — `arcaneHit` rides the damage out on
@@ -827,6 +827,8 @@ function newMatch(o){
     return E.placeStartItem(S.makeSide({
       id: i,
       name: (o.names && o.names[i]) || ("Seat " + i),
+      /* asked to order its pitch at the end phase's (c) (CR 4.4.3c): the page sets it for a person's seat */
+      askPitch: !!(o.askPitch && o.askPitch[i]),
       hero: b.HZOOM ? b.HZOOM.name : null,
       heroKey: (o.heroKeys && o.heroKeys[i]) || null,
       hp: b.hp != null ? b.hp : 20, maxHp: b.hp != null ? b.hp : 20,
@@ -910,6 +912,7 @@ const waitingOn = g => {
   if(p && (p.seat === 0 || p.seat === 1)) return p.seat;
   if(g.prompt){ const s = g.prompt.side || 0; return s === 1 ? 1 : 0; }
   if(g.phase === "end" && (g.arsenalFor === 0 || g.arsenalFor === 1)) return g.arsenalFor;
+  if(g.phase === "end" && (g.pitchFor === 0 || g.pitchFor === 1)) return g.pitchFor;
   const h = P.holder(g);
   return h === 0 || h === 1 ? h : null;
 };
@@ -930,21 +933,24 @@ function legal(g, a, seat){
   if(seat !== 0 && seat !== 1) return "no such seat";
   if(ACTIONS.indexOf(a.t) < 0) return "unknown action: " + a.t;
   if(a.t === "concede") return null;
-  /* THE PITCH ORDER IS YOURS TO SET, AND SETTING IT IS NO PLAY (user, 2026-11-30: "you need to be able to reorder the pitch").
+  /* THE PITCH ORDER IS CHOSEN AT THE END PHASE'S STEP (c), AND ONLY THEN (user, 2026-11-30: "the pitch reordering needs to happen at
+     the end step and only then - check the rules to verify"; v7.30 let it be rewritten at any moment, which the CR does not give).
      CR 4.4.3c, verbatim: "Each player puts all cards in their pitch zone (if any) on the bottom of their deck in any order.
-     [8.5.15] The order cards are put on the bottom of the deck this way is hidden information." The engine puts the zone under
-     the deck in the zone's own order (`endPhaseAfterArsenal`), so the choice IS the zone's order: this action rewrites it. It
-     moves no card between zones, spends nothing and passes nothing, so it needs no priority and waits on nobody (like a
-     concession); it is refused only when it does not name exactly the cards there. engine/view.js hides the order from the
-     other seat (PITCH_ORDER_PUBLIC). */
+     [8.5.15] The order cards are put on the bottom of the deck this way is hidden information." The order is a choice made AS the
+     cards go under, inside the end-of-turn procedure, where CR 4.4.1 gives nobody priority. So the engine ASKS at (c) — a seat whose
+     side carries `askPitch` (a person's seat) and whose zone holds two or more cards that are not all alike — and waits on that
+     seat alone (`pitchFor`, beside `arsenalFor`); every other seat's zone goes under in the order it was pitched. The answer names
+     the order; nothing else is legal while it is awaited. engine/view.js hides the order from the other seat (PITCH_ORDER_PUBLIC). */
   if(a.t === "pitchOrder"){
+    if(g.phase !== "end" || g.pitchFor !== seat) return "the pitch zone is put in order at the end of the turn, when it goes under the deck";
     const pz = at(g, seat).pitch || [], u = a.uids;
-    if(pz.length < 2) return "there is nothing in your pitch zone to put in order";
     if(!Array.isArray(u) || u.length !== pz.length) return "name every card in your pitch zone once";
     const key = xs => xs.map(String).sort().join("|");
     if(key(u) !== key(pz.map(c => c && c.uid))) return "name every card in your pitch zone once";
     return null;
   }
+  if(g.phase === "end" && (g.pitchFor === 0 || g.pitchFor === 1))
+    return g.pitchFor === seat ? "put your pitch zone in order first" : at(g, g.pitchFor).name + " is putting their pitch zone in order";
 
   const busy = blockedBy(g, seat);
   if(busy) return busy;
@@ -3863,10 +3869,13 @@ function reduce(g, a, seat){
       n = say(n, at(n, seat).name + " concedes.");
       break;
 
-    /* the zone in the named order, every card as it was; `actor` is put back: setting it is not acting */
+    /* the zone in the named order, every card as it was; then (c) asks the next seat or carries on */
     case "pitchOrder": {
       const pz = at(g, seat).pitch, by = new Map(pz.map(c => [String(c.uid), c]));
-      n = put({...n, actor: g.actor}, seat, s => ({...s, pitch: a.uids.map(u => by.get(String(u)))}));
+      n = put(n, seat, s => ({...s, pitch: a.uids.map(u => by.get(String(u)))}));
+      n = say(n, "(c) " + GM.sv(at(n, seat), "put") + " the pitch zone in order.");
+      const tp = g.turnPlayer;
+      n = endPhasePitch({...n, pitchFor: null, actor: tp}, tp, seat === tp ? 1 : 2);
       break;
     }
 
@@ -5478,7 +5487,21 @@ function endPhaseAfterBegin(g, seat){
   return endPhaseAfterArsenal(say(n, "(b) No arsenal set."), seat);
 }
 
-function endPhaseAfterArsenal(g, seat){
+/* (c) ASKS FIRST: the turn-player, then the other seat (CR 4.4.3c "each player … in any order"). `k` is how far down that list
+   the asking has got: 0 the turn-player, 1 the other seat, 2 nobody left. A seat is asked only when the order is a real choice:
+   its side carries `askPitch` (the page sets it for a person's seat; the AI, self-play and drills leave it off, and their zone
+   goes under in the order it was pitched) and its zone holds two or more cards that are not all the same card. */
+const pitchChoice = (g, i) => {
+  const sd = at(g, i), pz = sd.pitch || [];
+  return !!sd.askPitch && pz.length > 1 && new Set(pz.map(c => c ? c.name + "|" + (c.pitch || 0) : "")).size > 1;
+};
+function endPhaseAfterArsenal(g, seat){ return endPhasePitch(g, seat, 0); }
+function endPhasePitch(g, seat, k){
+  const order = [seat, P.other(seat)];
+  for(; k < 2; k++) if(pitchChoice(g, order[k])) return {...g, pitchFor: order[k]};
+  return endPhaseAfterPitch(g, seat);
+}
+function endPhaseAfterPitch(g, seat){
   let n = g;
 
   /* (c) ALL players put their pitch zones on the bottom of their decks. */
@@ -5692,6 +5715,9 @@ function moves(g, seat){
   if(!g || g.over || (seat !== 0 && seat !== 1)) return [];
   const sd = g.sides[seat], out = [];
   const add = a => { if(legal(g, a, seat) === null) out.push(a); };
+  /* the end phase's (c), when this seat is asked: the order as pitched, and its reverse (CR 4.4.3c) */
+  if(g.phase === "end" && g.pitchFor === seat){ const u = (sd.pitch || []).map(c => c.uid);
+    add({t: "pitchOrder", uids: u}); add({t: "pitchOrder", uids: u.slice().reverse()}); return out; }
   (sd.hand || []).forEach(c => { if(!c) return;
     add({t: "play", uid: c.uid, from: "hand"});
     add({t: "activate", from: "hand", uid: c.uid});

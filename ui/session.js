@@ -86,7 +86,8 @@ function choose(q, heroes, last){
   const seed = q.seed != null && q.seed !== "" ? String(q.seed) : String(Math.floor(Math.random() * 1e9));
   const first = q.first === "1" ? 1 : 0;
   const pace = q.pace != null && q.pace !== "" && !isNaN(+q.pace) ? Math.max(0, +q.pace) : -1;   /* -1: the human pace; 0: unpaced; N: N ms a tick */
-  return {hero, foe, seed, first, pace, search: q.search !== "0" && foe !== DUMMY};   /* the Dummy is a vanilla pile: the rule policy (index.html's table seats it unsharpened unless asked) */   /* ?search=0: the Steady rule policy (a drive's way to tell the AI's own thinking from the shell's) */
+  /* ?pitch=0: the person's pitch zone goes under in the order pitched, unasked (the end phase's (c), CR 4.4.3c, asks by default) */
+  return {hero, foe, seed, first, pace, search: q.search !== "0" && foe !== DUMMY, askPitch: q.pitch !== "0"};   /* the Dummy is a vanilla pile: the rule policy (index.html's table seats it unsharpened unless asked) */   /* ?search=0: the Steady rule policy (a drive's way to tell the AI's own thinking from the shell's) */
 }
 
 /* the card pool as the page's own loader builds it (mapDbCard -> buildMaps), registered with the judge */
@@ -120,7 +121,9 @@ function deal(pick, env){
              dummy ? {} : env.DawnBuild.defaultBoard(heroes[pick.foe], decks[pick.foe], db)],
     first: pick.first, seed: pick.seed
   }, {db, heroes, decks, ...(dummy ? {vanilla: {deck: env.DUMMY_DECK, gear: env.DUMMY_GEAR, hp: 42, int: env.DUMMY_INT, name: "The Dummy"}} : {})});
-  const state = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed});
+  /* the person (seat 0) is asked its pitch order at the end phase's (c); the AI seat never is (CR 4.4.3c, `judge.newMatch`) */
+  const state = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed,
+    askPitch: pick.askPitch ? [true, false] : null});
   /* the hero's resolved card (the mat's hero cell wants the card itself; the bout wants only its art) */
   const card = [pick.hero, pick.foe].map(k => k === DUMMY ? null : heroCardOf(env, db, heroes, decks, k));
   const art = card.map(r => r && r.img ? r.img : null);
@@ -279,7 +282,8 @@ function openNetworked(o, env){
     try {
       /* ONLY A ROOM'S HOST DEALS; everybody else builds a BLIND match from the spec (the cards, never the game) for the catalog */
       m = env.DawnBuild.buildMatch(host ? spec0 : {...spec0, seed: "blind|" + spec0.seedC}, {db, heroes, decks});
-      if(host) g = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed});
+      /* both seats are people: each is asked its pitch order at the end phase's (c) (CR 4.4.3c) */
+      if(host) g = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, askPitch: [true, true]});
     } catch(e){ return fault("Could not deal the match: " + (e.message || e)); }
     const catalog = env.DawnWire.makeCatalog(m.builds.flatMap(b => [...(b.deck || []), ...(b.gear || []), ...(b.startItem ? [b.startItem.card] : [])]));
     const names = m.names, heroKeys = m.heroKeys;
@@ -479,7 +483,7 @@ function openLocal(opts, env){
     /* refusals, policy refusals and stalls the local session reported (a drill reads these) */
     events: () => events.slice(),
     /* the deal's recipe and every action since: tools/reports.js replays a JUDGE!! report from this (a copy; the session keeps its own) */
-    replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, actions: actions.map(x => ({s: x.s, a: x.a}))}),
+    replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, askPitch: !!pick.askPitch, actions: actions.map(x => ({s: x.s, a: x.a}))}),
     onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     heroArt: i => dealt.art[i],
     heroCard: i => dealt.card[i] || null,

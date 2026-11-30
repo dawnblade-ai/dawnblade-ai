@@ -57,7 +57,7 @@ function seat(sd){
   return {
     name: sd.name, hero: sd.hero, heroKey: sd.heroKey,
     hp: sd.hp, maxHp: sd.maxHp, int: sd.int, baseInt: sd.baseInt,
-    res: sd.res, ap: sd.ap, wasted: sd.wasted,
+    res: sd.res, ap: sd.ap, wasted: sd.wasted, askPitch: !!sd.askPitch,
     counts: {deck: list(sd.deck).length, hand: list(sd.hand).length, grave: list(sd.grave).length,
       pitch: list(sd.pitch).length, banish: list(sd.banish).length, soul: list(sd.soul).length,
       board: list(sd.board).length, gear: list(sd.gear).length, arsenal: sd.arsenal ? 1 : 0},
@@ -146,7 +146,7 @@ function build(g, ctx){
     machine: {lang: (ctx.source === "table" ? "phase" : "mode"),
               mode: g.mode, bphase: g.bphase, incoming: g.incoming,
               phase: g.phase, step: g.step, priority: g.priority,
-              passed: g.passed, arsenalFor: g.arsenalFor, endHold: g.endHold},
+              passed: g.passed, arsenalFor: g.arsenalFor, pitchFor: g.pitchFor, endHold: g.endHold},
     /* WHO EACH SEAT CURRENTLY IS (v3.76). A hero can CHANGE mid-game —
        Arakni becomes a random Agent of Chaos at the beginning of her end
        phase — and a report that shows the deck's hero while the engine is

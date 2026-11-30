@@ -14555,3 +14555,19 @@ needs the verbatim quote IN THE REPO (source comment, `tools/approx.js` record, 
 - **The pitch zone's ORDER is a decision (CR 4.4.3c "in any order … hidden information").** The engine kept the zone in
   the order pitched and appended it to the deck; the choice now IS the zone's order (judge `pitchOrder`, a free action like
   a concession), and the view gives the foe the zone canonically, the same switch that already hid the deck-bottom block.
+
+## v7.31 — a decision has a moment, and a card that moved zones takes its taps with it (2026-11-30)
+
+- **"Any order" is a choice made AT a step, not a standing right.** v7.30 read CR 4.4.3c's "in any order" and made the
+  pitch order a free action at any time. The user: "the pitch reordering needs to happen at the end step and only then".
+  The rule sits inside the end-of-turn procedure, where CR 4.4.1 gives nobody priority: the choice exists only as the
+  cards go under. Model a printed choice at the step that prints it (`judge.pitchFor`, beside `arsenalFor`), and refuse it
+  elsewhere. When a rule says WHEN, the WHEN is part of the rule.
+- **A new pause in a procedure every drill walks is a blast radius; make it opt-in per seat.** Twenty-odd drills end a
+  turn with "while arsenalFor, skip the arsenal". An unconditional (c) pause would have stopped every one of them. A side
+  field (`askPitch`) that only the page sets for its people keeps every existing walk exact and still asks every person.
+  A replay recipe must carry the switch (`session.replay().askPitch`), or an old report deals a game it never played.
+- **A card that moved on screen took its tap away (J6, the first tester report).** play.html draws a declared hand blocker
+  in the WALL, not the hand; the wall only inspected. The judge allowed Rally the Coast Guard's defending instant the whole
+  time — `reports.js replay` showed `legal` null in one line. When a tester says a card "should be active", replay first and
+  ask the judge: the engine and the screen are two different suspects, and the replay names which.

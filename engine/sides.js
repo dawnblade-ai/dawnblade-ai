@@ -99,7 +99,11 @@ const SIDE_FIELDS = [
      Entries are `{kind, amt, ready}`. They arm at the start of this
      side's turn, are consumed by whatever reads them, and are dropped at
      the end of that turn whether they fired or not. */
-  "nextTurn"
+  "nextTurn",
+  /* A PERSON'S SEAT ORDERS ITS OWN PITCH (v7.31). CR 4.4.3c lets each player put the pitch zone under the deck "in any order";
+     the judge ASKS at the end phase's step (c) only a seat that carries this (`judge.newMatch`'s `askPitch`, set by the page for
+     the person). An AI seat, self-play and every drill leave it off, and the zone goes under in the order it was pitched. */
+  "askPitch"
 ];
 
 /* `playTy` — THE TYPE WORDS OF EVERY CARD PLAYED THIS TURN (v3.38), one
@@ -201,7 +205,8 @@ function makeSide(o){
     nextTurn: [],
     blockH: [], blockG: [], blockRx: [], blockedHand: 0, chainBlocked: [],
     intimidated: [],
-    paySel: []
+    paySel: [],
+    askPitch: !!o.askPitch
   };
 }
 
