@@ -195,3 +195,13 @@ permanents (tokens ×N, allies with their life; yours act on a tap). (3) The han
 rail did: arsenal, weapon swings, equipment abilities, the hero's ability, graveyard/banish plays, and the blockable
 equipment in the defend step (declared equipment joins the wall). (4) A green primary when `judge.moves` lists nothing else.
 SCREENS-TABLE.md and MOTION.md carry a v7.28 override box; the table mockups lost their lanes for an empty arena box.
+
+### 2026-11-30 — CEO thread, the ability face (session_013xG9xAwLaE59xbRKvk1CJb)
+v7.29. The user: hero abilities "show blank". The rail tile was fine (it borrowed the hero's art); the blank was everywhere
+the ENGINE's ability card is drawn (paying centre, stack, glimpse), because build.js's HPOW has no art. Fixed in the card
+object, not the engine (no wire/deploy surface): `ui/card.js` AbilityFace/abilityDom draw any card whose type line ends
+"Ability" (hero and equipment) with the source's art (hero art registered by name in table.js), a sunburst fallback, kicker,
+name, and the engine's text at ≥110 px. A design reviewer (REVIEW-4.md, 12 items; 5 fixed) and a dev tester (every drive
+section on both engines; one 1 px clip fixed) ran in parallel. Lesson: parallel drives on 4 cores flake (states3 WebKit, panfps);
+run sections one at a time in a clean worktree for the gate. Not confirmed by a drive: an AI FOE's hero ability in the glimpse
+(the DOM twin is drilled; no seed reached it).

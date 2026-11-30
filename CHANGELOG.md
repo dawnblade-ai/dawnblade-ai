@@ -1,3 +1,26 @@
+## v7.29 — The ability face
+
+The user (2026-11-30): "make a placeholder card for hero abilities - right now they show blank". On play.html.
+
+- **An activated ability has a face of its own.** The engine builds the hero's ability (`build.js` HPOW) with no art, so
+  the paying centre, the stack and the announcer drew an empty slate the moment it was activated. The card object
+  (`ui/card.js` `AbilityFace`, `abilityDom` for the announcer) now draws every ability, the hero's and each equipment's,
+  the same everywhere: its SOURCE's art in a window (the table registers each seat's hero card by the ability's name;
+  an equipment ability uses the piece's own art), a brass sunburst where there is none, a brass HERO ABILITY kicker
+  (slate for an equipment ability), the source's name on up to two balanced lines and, where the box is wide enough
+  (the paying centre, the glimpse), the engine's own text of the ability with its glyphs. The rail drops the kicker
+  (the zone tag already names the source); the inspect face drops the text (the sheet beneath prints it) and gives the
+  art the room. Sizes are container units floored at the 11 px minimum. It reads only the type line and the name the
+  engine gave: no card text is re-derived.
+- **REVIEW-4** (a design review with real art, 12 items): the ability face's items (#1 #2 #4 #9) and F2's orphaned
+  "ON" (#10, REVIEW-3 #8: the tag is "Start here · Coach on") are fixed; the rail's zone tag sits 2 px lower so the
+  hand row never clips it at 375x548. Open in QUEUE.md: the bare resting centre (#5), the name-plate over the zone tag
+  (#3), the opponent's chain card off centre (#6), ANY BLOCKS? crowding the arena (#7), the mat page's bottom edge (#8),
+  F4's roll banner over the face (#11), the Speed row's sun glyph (#12).
+- Drills: `test/ui-ability.test.js` (every hero's and equipment's ability takes the face, with its source's name and the
+  engine's text; nothing printed does; the art arrives by name; the four surfaces ask the card object first). Each rule
+  sabotaged once. No engine, wire or rules change.
+
 ## v7.28 — The tester's first four: announcements linger, the centre is the arena, the rail holds every play, a green Pass
 
 The user's opening requests for the testing week (2026-11-29), all on play.html.
