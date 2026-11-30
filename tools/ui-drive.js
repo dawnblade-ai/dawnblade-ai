@@ -586,7 +586,15 @@ async function runStates2(pw, browser, engine, vp, opts){
     /* T9: end your turn; the arsenal question; select a card; SET IN ARSENAL (v7.28: the drop slot left with the lane) */
     {
       const P = await open(`?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`);
+      /* v7.30 THE CAREFUL PASS (user, 2026-11-30): with an action point left and plays to make, End turn is purple and the first tap
+         only arms it; the second sends it */
+      const careful = await P.locator('.hub [data-b="primary"].careful').count();
       await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(150);
+      if(careful){
+        ask(/^tap again to end turn$/i.test(await primaryText(P)), "T9: the first tap on a purple End turn should arm it (" + await primaryText(P) + ")");
+        ask(!(await P.locator(".stage .ask").count()), "T9: one tap on a purple End turn ended the turn");
+        await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(150);
+      } else res.diffs.push("T9: End turn with an action point left and plays to make is not purple");
       const askT = await P.locator(".stage .ask").innerText().catch(() => "");
       if(!/arsenal/i.test(askT)) res.diffs.push("T9: the arsenal question did not open (" + askT + ")");
       else {

@@ -388,7 +388,8 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 47 -> 48 AT v6.65: a held play's layer gains `price` — inside the whole-shipped `stack`, so the digest holds. */
   /* 48 -> 49 AT v6.66: the `boardcost` pending kind — `pending` ships whole, so the digest holds. */
   /* 49 -> 50 AT v7.09: the game gains `recap` — a game key inside the game object, so the digest holds. */
-  assert.equal(W.WIRE_V, 50,
+  /* 50 -> 51 AT v7.30: a new ACTION, `pitchOrder {uids}` — an action is no zone or side field, so the digest holds. */
+  assert.equal(W.WIRE_V, 51,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
   assert.equal(h, 3759651216,

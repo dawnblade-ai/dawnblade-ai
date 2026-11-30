@@ -481,3 +481,9 @@ html[data-band=compact] .stage.fl .f1 .tag{display:none}
 .stage.fl .seg.two{grid-template-columns:repeat(2,1fr)}
 .stage.fl .f3 .fr{position:absolute;left:0;right:0;top:60px;padding:0 var(--gut);display:flex;flex-direction:column;gap:6px;z-index:2}
 .stage.fl .f3 .fr .lab{display:block;padding:0 4px;text-transform:none;letter-spacing:.01em;font:var(--t-small);color:var(--ink-1)}
+
+/* WORDS OVER A HIT AREA TAKE NO TAPS (2026-11-30, the tester: "change heroes is not always responsive"). The title's art band and the
+   sit-down's two halves are each ONE big button; the name, the shade, the "Change ›" chip, "Tap to change ›", the coin and the slab are
+   drawn over it and swallowed the very taps they invite. They are labels, so a finger on them reaches the button beneath. */
+.stage.fl .f1 .band .shade, .stage.fl .f1 .band .who, .stage.fl .f1 .band .chip,
+.stage.fl .f4 .swap, .stage.fl .f4 .slab, .stage.fl .f4 .coin{pointer-events:none}

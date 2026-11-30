@@ -299,6 +299,10 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 /* the green pass: End turn, Pass, No block, No arsenal when the judge lists nothing else this seat can do */
 .btn.primary.go{background:linear-gradient(to bottom,#7FE9BF,var(--you));color:var(--you-ink);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 var(--you-lo),0 8px 16px rgba(0,0,0,.5)}
 .btn.primary.go:active,.btn.primary.go.pressed{background:linear-gradient(to bottom,#5FD4A6,#3CBF8E);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 1px 0 var(--you-lo),0 2px 6px rgba(0,0,0,.5)}
+/* the careful pass (user, 2026-11-30): purple while an action point is left; the first tap arms it, and the armed button wears a bright ring */
+.btn.primary.careful{background:linear-gradient(to bottom,#D3BCFF,var(--opp));color:var(--opp-ink);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 var(--opp-lo),0 8px 16px rgba(0,0,0,.5)}
+.btn.primary.careful:active,.btn.primary.careful.pressed{background:linear-gradient(to bottom,#A784F0,#9670E6);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 1px 0 var(--opp-lo),0 2px 6px rgba(0,0,0,.5)}
+.btn.primary.careful.armed{box-shadow:0 0 0 3px #F5F0E4,0 0 18px 4px var(--opp),0 4px 0 var(--opp-lo),0 8px 16px rgba(0,0,0,.5)}
 
 /* =============================== THE ABILITY FACE (ui/card.js AbilityFace; user 2026-11-30) ===============================
    An activated ability has no printed card: its source's art in a window over a brass-framed plate, the kicker, the source's

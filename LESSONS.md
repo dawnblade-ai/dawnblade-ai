@@ -14541,3 +14541,17 @@ needs the verbatim quote IN THE REPO (source comment, `tools/approx.js` record, 
 - **A layout is not a board.** The new table reuses TableBoard's controls (`askEl` … `overlaysEl`, built once) instead of
   a second board with its own taps — the v2.52 mirror lesson one layer up. With the switch off the classic board renders
   identical DOM; drills that read a cell inline must follow it when it is named (tabletarget, v7.18).
+
+## v7.30 — a control a finger cannot reach passed every drive (2026-11-30)
+
+- **`click()` is not a tap.** The tester: "the back button on menus is not working", "change heroes is not always
+  responsive". Every Circuit screen's back arrow and tabs lay under its own view layer (`.cx .vw`, `inset:0`, drawn after
+  the header), and the hero hit areas lay under the labels that invite the tap ("Tap to change ›"). The flow drive's
+  dead-tap check fired `element.click()`, which dispatches to the element whatever covers it, so all of them PASSED for
+  months. A real tap is a point: ask `document.elementFromPoint` where a finger lands (`tools/ui-flow-drive.js` `COVERED`).
+  Playwright's `locator.click()` does hit-test (it refuses a covered element), a page-side `el.click()` never does.
+- **A label over a button takes no taps.** Words, shades, coins and slabs drawn over a big hit area get
+  `pointer-events:none`; a layout box that spans the frame gets it too and gives it back to its children.
+- **The pitch zone's ORDER is a decision (CR 4.4.3c "in any order … hidden information").** The engine kept the zone in
+  the order pitched and appended it to the deck; the choice now IS the zone's order (judge `pitchOrder`, a free action like
+  a concession), and the view gives the foe the zone canonically, the same switch that already hid the deck-bottom block.

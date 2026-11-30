@@ -372,7 +372,9 @@
 /* 49 -> 50 AT v7.09: the game gains a top-level key, `recap` (`judge.recapStep`: each seat's life lost and gained, and
    its biggest single fall, for the end screen). A v49 peer keeps no count and drops the key on its next copy, so its end
    screen and ours would tell different games. A game key ships inside the game object: by hand, behind the handshake. */
-const WIRE_V = 50;
+/* 50 -> 51 AT v7.30: a new action, `pitchOrder {uids}` (judge: the order a seat's pitch zone goes under its deck, CR 4.4.3c; free,
+   any time). A v50 peer refuses it as an unknown action, and the decks' bottoms would differ after the end phase. By hand. */
+const WIRE_V = 51;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

@@ -236,6 +236,9 @@ function view(g, seat){
     const mid = deck.slice(a, b);
     let block = deck.slice(b);
     if(foe && !SWITCHES.PITCH_ORDER_PUBLIC) block = block.slice().sort(canon);
+    /* the pitch zone's ORDER is the order it will go under the deck (judge's `pitchOrder`, CR 4.4.3c "hidden information"):
+       the other seat sees which cards are there, never the order their owner set */
+    if(foe && !SWITCHES.PITCH_ORDER_PUBLIC && (sd.pitch || []).length > 1) o.pitch = sd.pitch.slice().sort(canon);
     const dh = new Set(h.deck);
     o.deck = deck.slice(0, a).concat(foe ? mid.map((c, j) => dh.has(a + j) ? ph(owner, "deck", a + j) : c) : mid.slice().sort(canon), block);
     o._unordered = [a, b];

@@ -184,3 +184,23 @@ test("the green pass: a pass-like primary is green exactly when the judge lists 
   const none = mk(() => []);
   assert.ok(none.primary.go && / go$/.test(none.primary.cls), "nothing else to do: green");
 });
+
+test("the careful pass: purple and two taps while an action point is left on your own action phase; green wins; no point, no care", () => {
+  const st = deal("iyslander", "viserai", "2");
+  const mk = (moves, ui, vw) => T.model(vw || env.DawnView.view(st, 0), { seat: 0, holder: J.waitingOn(st), legal: a => J.legal(st, a, 0), ui: ui || {},
+    defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
+    hitOf: () => null, wallOf: () => 0, moves });
+  assert.ok(st.sides[0].ap > 0 && st.phase === "action" && st.turnPlayer === 0, "the fixture: our action phase with a point left");
+  const real = mk(() => J.moves(st, 0));
+  assert.ok(real.primary.careful && !real.primary.armed && / careful$/.test(real.primary.cls), "a point left and plays to make: purple, not yet armed");
+  assert.strictEqual(real.primary.label, "End turn");
+  const armed = mk(() => J.moves(st, 0), { armed: true });
+  assert.ok(armed.primary.armed && / careful armed$/.test(armed.primary.cls), "the first tap arms it");
+  assert.strictEqual(armed.primary.label, "Tap again to end turn");
+  assert.deepStrictEqual(armed.primary.act, { t: "endTurn" }, "armed, it sends the same action");
+  const none = mk(() => []);
+  assert.ok(none.primary.go && !none.primary.careful, "nothing else to do: green, one tap");
+  const v0 = env.DawnView.view(st, 0), spent = { ...v0, sides: v0.sides.map((s, i) => i === 0 ? { ...s, ap: 0 } : s) };
+  const nap = mk(() => J.moves(st, 0), {}, spent);
+  assert.ok(!nap.primary.careful && !/careful/.test(nap.primary.cls), "no action point: one tap");
+});

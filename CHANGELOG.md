@@ -1,3 +1,37 @@
+## v7.30 — The tester's three: dead back arrows and hero taps, a purple two-tap Pass, your pitch in your order
+
+The user (2026-11-30): "Back button on menus not working great; some other buttons like change heroes are not always
+responsive. Make the button purple and require double press to pass if you have an action point. You need to be able to
+reorder the pitch." On play.html.
+
+- **The Circuit's back arrows and tabs took no taps.** Every Circuit screen (Record, Heroes, Games, Ladder, Home, Road,
+  Daily) lays its body in a view layer (`.cx .vw`, `inset:0`) drawn AFTER the header and the tabs, so it lay over the back
+  arrow and every tab: a finger never reached them. The layer now takes no taps itself (`ui/circuit.css`; its children do).
+- **"Change your hero" swallowed by its own labels.** The title's art band and the sit-down's two halves are each one big
+  button; the name, the shade, the "Change ›" chip, "Tap to change ›", "Tap to swap ›", the coin and the slab were drawn
+  over them and ate the very taps they invite (the sit-down's hero half lost about a third of its area). They take no taps
+  now (`ui/flow.css`).
+- **Why no drive saw it:** the flow drive's dead-tap check fires `click()`, which skips hit-testing. Its `dead` section
+  now also hits every control where a finger lands (25 points of its box, inside what any scrolling list shows), on the
+  flow screens, every Circuit screen and the Dummy's sit-down; only another control or a modal layer may cover one.
+  Sabotaged: reverting either fix fails it.
+- **A purple Pass that wants two taps while you hold an action point.** On your own action phase, with nothing on the
+  stack and no attack in flight, End turn / Pass would throw the point away: the button is orchid, the first tap ARMS it
+  ("Tap again to end turn", a bright ring) and only a second tap while armed sends it. Arming lapses after 2.5 s or when
+  anything changes. Green (the judge lists nothing else to do) still wins and takes one tap (`ui/table.js` `careful`).
+- **Your pitch goes under your deck in YOUR order.** CR 4.4.3c, verbatim: "Each player puts all cards in their pitch zone
+  (if any) on the bottom of their deck in any order. [8.5.15] The order cards are put on the bottom of the deck this way
+  is hidden information." The engine always put the zone under in the order it was pitched. A new judge action,
+  `pitchOrder {uids}`, rewrites a seat's own pitch zone (free, any time, no priority; refused unless it names exactly the
+  cards there); the end phase puts the zone under in that order; `engine/view.js` gives the other seat the zone in
+  canonical order (PITCH_ORDER_PUBLIC). On play.html: tap your pitch on YOUR BOARD; the pile shows the zone numbered
+  ("card 1 goes under first, so it is the one you draw first") with ‹ › under each card. **WIRE_V 50 → 51** (a new
+  action); the function is redeployed. Sharp's root now sees the foe's pitch canonically (the laMask identity drill
+  counts those positions apart, as it does every other thing the view hides).
+- Drills: `test/pitchorder.test.js` (legal and refused, either seat, the end phase keeps the order, the foe's view does
+  not move with it; both halves sabotaged), the careful pass in `test/ui-table.test.js` (sabotaged), `test/ui-mat.test.js`'s
+  pitch now reads the owner's order from the owner and only the cards from the foe.
+
 ## v7.29 — The ability face
 
 The user (2026-11-30): "make a placeholder card for hero abilities - right now they show blank". On play.html.

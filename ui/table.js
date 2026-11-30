@@ -208,7 +208,16 @@ function model(v, ctx){
      a pass-like primary (End turn, Pass, No block, No arsenal) turns green when the judge lists no other move for this seat */
   const passLike = primary.act && (primary.act.t === "pass" || primary.act.t === "endTurn" || primary.act.t === "arsenal" && primary.act.uid == null);
   if(passLike && !sel && !selArs) primary.go = arsStep ? !(you.hand || []).some(c => L({t: "arsenal", uid: c.uid}) == null) : !!ctx.moves && ctx.moves().length === 0;
-  primary.cls = lenClass(primary.label) + (primary.go ? " go" : "");
+  /* PURPLE, AND TWO TAPS, WHILE AN ACTION POINT IS LEFT (user, 2026-11-30: "make the button purple and require double press to pass if you
+     have an action point"): on your own action phase with nothing on the stack and no attack in flight, End turn / Pass would throw the
+     point away, so the first tap only ARMS it ("Tap again to …") and the second, while armed, sends it. Green (nothing else to do) wins:
+     a point with no use is not worth a second tap. Arming lapses after a moment, or when anything changes. */
+  if(passLike && !primary.go && !sel && !defending && !arsStep && mine && v.turnPlayer === me && (you.ap || 0) > 0
+    && v.phase === "action" && (!v.step || v.step === "layer") && !(v.stack || []).length && !v.pend){
+    primary.careful = true;
+    if(ui.armed){ primary.armed = true; primary.label = primary.act.t === "endTurn" ? "Tap again to end turn" : "Tap again to pass"; }
+  }
+  primary.cls = lenClass(primary.label) + (primary.go ? " go" : primary.careful ? " careful" + (primary.armed ? " armed" : "") : "");
 
   const stage = defending ? {ask: "Any blocks?"} : arsStep ? {ask: "Arsenal?"} : {pill: pay ? "Paying" : pillOf(v), hot: !!pay || v.step === "reaction"};
 
@@ -499,7 +508,9 @@ function Table(p){
     ${selI >= 0 && !m.ref ? plate(selI, html`<span class=${"name" + (m.plateL ? " l" : "")}>${railAll[selI].card.name}</span>`, m.plateL) : null}
     ${m.ref ? (at != null ? plate(at, html`<span class="reason">${m.ref.text}</span>`)
       : html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`) : null}
-    ${m.pile && SH.Pile ? html`<${SH.Pile} title=${m.pile.title} cards=${m.pile.cards} onInspect=${on.pileInspect} onClose=${on.closePile}/>` : null}
+    ${m.pile && SH.Pile ? (m.pile.pitch
+      ? html`<${SH.Pile} pitch=${true} title=${m.pile.title} cards=${m.pitchZone} order=${m.pitchCan ? on.pitchMove : null} onInspect=${on.pileInspect} onClose=${on.closePile}/>`
+      : html`<${SH.Pile} title=${m.pile.title} cards=${m.pile.cards} onInspect=${on.pileInspect} onClose=${on.closePile}/>`) : null}
     ${m.insp ? html`<${SH.Inspect} card=${m.insp.card} where=${m.insp.where} onClose=${on.close}/>` : null}
     ${m.menu ? html`<${SH.Menu} onClose=${on.close} onNew=${on.newGame}/>` : null}
     ${on.anc && root.DawnUIAnnounce ? html`<${root.DawnUIAnnounce.Announcer} ...${on.anc}/>` : null}
@@ -562,6 +573,9 @@ function Live(p){
   const handSig = state.sides[me].hand.map(c => c.uid).join(",");
   useEffect(() => { const st0 = root.document.querySelector(".stage"); if(st0 && root.DawnUILayout) root.DawnUILayout.remember(st0, RT.rects); }, [handSig]);
   useEffect(() => { if(!ui.ref) return; const t = setTimeout(() => setUi(u => u.ref === ui.ref ? {...u, ref: null} : u), 2400); return () => clearTimeout(t); }, [ui.ref]);
+  /* the careful primary's first tap (model: `careful`): armed for this state only, for 2.5 s */
+  useEffect(() => { if(!ui.arm) return; const t = setTimeout(() => setUi(u => u.arm === ui.arm ? {...u, arm: null} : u), 2500); return () => clearTimeout(t); }, [ui.arm]);
+  const armed = !!ui.arm && ui.arm.state === state && !ui.sel;
   const game = root.DawnGame;
   const L = a => J.legal(state, a, me);
   const ctx = {
@@ -587,9 +601,9 @@ function Live(p){
   };
   /* THE VIEW AND THE MODEL ARE A FUNCTION OF (state, what the player has selected / opened / been refused, the hand's scroll):
      computed once per such change, not once per render (a hit's hold release, a scroll tick or a refusal timeout re-render without them) */
-  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat];
+  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat, armed];
   if(!RT.memo || RT.memo.key.some((x, i) => x !== key[i])){
-    const v0 = root.DawnView.view(state, me), m0 = model(v0, {...ctx, ui: {...ui, sl: RT.sl}});
+    const v0 = root.DawnView.view(state, me), m0 = model(v0, {...ctx, ui: {...ui, sl: RT.sl, armed}});
     /* what this seat was asked that the table cannot draw yet, or a holder with no drawable button: plain options */
     const coach = !s.networked;   /* F8: no coach at a friendly or ranked table */
     const asked = SH.sheetOf(v0, {seat: me, legal: L, coach});
@@ -605,6 +619,7 @@ function Live(p){
   const v = RT.memo.v;
   /* the pre-hit hold is laid over a copy (the memoized model is shared) */
   const m = {...RT.memo.m, bout: RT.memo.m.bout.map(b => b), page: pgNow, pile: ui.pile};
+  if(ui.pile && ui.pile.pitch){ const z = v.sides[me].pitch || []; m.pitchZone = z; m.pitchCan = z.length > 1 && L({t: "pitchOrder", uids: z.map(c => c.uid)}) == null; }
   RT.medalMine = m.medal.mine;
   { const mk = m.medal.n + "/" + m.medal.mine;   /* a new turn: both faces are drawn while it flips; it settles when the beat lands, or after 1.6 s if none comes */
     if(RT.medalKey !== mk){ const first = RT.medalKey == null; RT.medalKey = mk; clearTimeout(RT.medalTimer);
@@ -665,7 +680,11 @@ function Live(p){
     /* the bout's portraits: your board, their board; the same portrait again, home */
     por: who => e => { if(e && e.stopPropagation) e.stopPropagation(); if(ui.insp || ui.menu || ui.pile || RT.live.paused || RT.live.sheeted) return; RT.pager.go(RT.pager.g.page === who ? HOME : who, "portrait"); },
     /* what a mat page may do (docs/crescendo/MAT.md, the contract) */
-    mat: {inspect: (card, where) => open(card, where), pile: (title, cards) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
+    mat: {inspect: (card, where) => open(card, where), pile: (title, cards, opt) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards, pitch: !!(opt && opt.pitch)}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
+    /* YOUR PITCH, IN ORDER (judge `pitchOrder`, CR 4.4.3c): the pile browser of your own pitch zone reads the LIVE zone and moves a card
+       one place earlier (dir -1) or later (+1); the first goes under the deck first, so it is the one drawn first */
+    pitchMove: (i, dir) => { const z = (v.sides[me].pitch || []).map(c => c.uid), j = i + dir; if(j < 0 || j >= z.length) return;
+      const t = z[i]; z[i] = z[j]; z[j] = t; submit({t: "pitchOrder", uids: z}); },
     cancel: () => submit({t: "payCancel"}),
     menu: () => p.onMenu ? p.onMenu() : setUi(u => ({...u, menu: !u.menu, sel: null, ref: null})),
     pad: () => { if(p.onPad) p.onPad(); },
@@ -675,6 +694,7 @@ function Live(p){
       const pr = m.primary;
       if(pr.close) return on.close();
       if(pr.disabled) return;
+      if(pr.careful && !pr.armed) return setUi(u => ({...u, arm: {state}, ref: null}));
       if(pr.act) return submit(pr.act);
       if(pr.play){
         /* the route the model checked; an attack says its target (CR 1.4.5) */

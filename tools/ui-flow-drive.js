@@ -215,9 +215,46 @@ async function deadTaps(pw, browser, engine, vp){
       await a.context.close();
     }
   }
+  /* COVERED (2026-11-30, the tester: "the back button on menus is not working", "change heroes is not always responsive"): `click()` above
+     skips hit-testing, so a control under another element passed while a finger could not reach it (the circuit's view layer lay over
+     every back arrow and tab; the "Tap to change ›" label swallowed the tap it invites). Here each control is hit where a finger lands:
+     25 points of its box must reach it, or another CONTROL drawn over it on purpose, or a modal layer (a sheet's scrim) that covers the
+     whole screen behind it. A label, a shade or a layout box that takes the tap is a fault. */
+  const quiet = [];   /* the circuit's pages ask the server for ranked games: its absence offline is not this check's business */
+  for(const q of FLOW_URLS.concat(CIRCUIT_URLS)){
+    const a = await openPage(pw, browser, engine, vp, PLAY + q, CIRCUIT_URLS.includes(q) ? quiet : errors); await settle(a.page, 300);
+    const hits = await a.page.evaluate(COVERED);
+    hits.forEach(h => bad.push(`${q} ${h}`));
+    await a.context.close();
+  }
+  quiet.filter(e => !/supabase|Failed to load resource/.test(e)).forEach(e => bad.push(e));
   errors.forEach(e => bad.push(e));
   return { bad, n };
 }
+const CIRCUIT_URLS = ["?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8", "?screen=f4&hero=iyslander&foe=dummy"];
+const COVERED = () => {
+  const ctl = "button, a[href], [data-tap]", modal = ".scrim, .sh-scrim, .pveil, .hs-veil, .veil, .sheet, .panel";
+  const out = [];
+  for(const e of document.querySelectorAll(ctl)){
+    if(e.disabled || getComputedStyle(e).pointerEvents === "none" || !e.getClientRects().length || e.closest(".fl-sprite")) continue;
+    const r = e.getBoundingClientRect(); if(r.width < 2 || r.height < 2) continue;
+    /* a scrolling list clips its rows: only the part of the box its clipping ancestors show is a place a finger can land */
+    let L0 = 0, T0 = 0, R0 = innerWidth, B0 = innerHeight;
+    for(let p = e.parentElement; p; p = p.parentElement){ const st = getComputedStyle(p);
+      if(st.overflowX !== "visible" || st.overflowY !== "visible"){ const q = p.getBoundingClientRect(); L0 = Math.max(L0, q.left); T0 = Math.max(T0, q.top); R0 = Math.min(R0, q.right); B0 = Math.min(B0, q.bottom); } }
+    const by = {};
+    for(let i = 1; i < 6; i++) for(let j = 1; j < 6; j++){
+      const x = r.left + r.width * i / 6, y = r.top + r.height * j / 6;
+      if(x < L0 || y < T0 || x >= R0 || y >= B0) continue;
+      const h = document.elementFromPoint(x, y);
+      if(!h || h === e || e.contains(h) || h.closest(ctl) || h.closest(modal)) continue;
+      const k = h.tagName.toLowerCase() + (typeof h.className === "string" && h.className ? "." + h.className.trim().split(/\s+/).join(".") : "");
+      by[k] = (by[k] || 0) + 1;
+    }
+    if(Object.keys(by).length) out.push(`"${e.getAttribute("data-b") || e.getAttribute("aria-label") || e.textContent.trim().slice(0, 20)}" is covered where a finger lands, by ${JSON.stringify(by)}`);
+  }
+  return out;
+};
 
 
 /* ---------- the networked flows, in ONE page: a fake PeerJS (window.__dawnPeer, the seam app.js reads) joins the host's UI to an automatic guest ---------- */
@@ -712,7 +749,7 @@ async function main(){
       if(!only || only === "dead") {
         const r = await deadTaps(pw, browser, engine, [393, 660]);
         if(r.bad.length) failed = true;
-        console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"dead taps".padEnd(14)} 393x660  ${r.n} controls tapped, each one does something`);
+        console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"dead taps".padEnd(14)} 393x660  ${r.n} controls tapped, each one does something, and none is covered where a finger lands`);
         r.bad.slice(0, 12).forEach(b => console.log("        " + b));
       }
       if(!only || only === "modes"){

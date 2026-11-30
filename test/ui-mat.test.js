@@ -153,11 +153,19 @@ test("banished counts its intimidated cards as backs, and the pile lists them as
   assert.deepStrictEqual([only.n, only.back, only.card], [1, true, null], "an intimidated card alone is a back");
 });
 
-test("the pitch is this turn's pitched cards, newest first, fanned (the last three)", () => {
-  const st = stock(deal("iyslander", "viserai", "1"), 1, "pitch", 4), p = st.sides[1].pitch, m = modelOf(st, 1);
+test("the pitch is this turn's pitched cards, newest first, fanned (the last three); the other seat sees the cards, not their order", () => {
+  /* the owner's own board (seat 0 viewing seat 0): the zone's order is theirs to see */
+  const st = stock(deal("iyslander", "viserai", "1"), 0, "pitch", 4), p = st.sides[0].pitch, m = modelOf(st, 0);
   assert.strictEqual(m.cells.pitch.n, 4);
   assert.deepStrictEqual(m.cells.pitch.fan.map(c => c.uid), p.slice(-3).map(c => c.uid));
   assert.strictEqual(m.piles.pitch[0].uid, p[p.length - 1].uid);
+  /* v7.30: the ORDER of a pitch zone is the order it goes under the deck (CR 4.4.3c, hidden information): from the other seat the
+     same four cards, in an order that does not move when the owner reorders */
+  const st1 = stock(deal("iyslander", "viserai", "1"), 1, "pitch", 4), p1 = st1.sides[1].pitch.map(c => String(c.uid));
+  const theirs = modelOf(st1, 1), rev = withSide(st1, 1, sd => { sd.pitch = sd.pitch.slice().reverse(); return sd; });
+  assert.strictEqual(theirs.cells.pitch.n, 4);
+  assert.deepStrictEqual(theirs.piles.pitch.map(c => String(c.uid)).sort(), p1.slice().sort(), "the same cards");
+  assert.deepStrictEqual(modelOf(rev, 1).piles.pitch.map(c => c.uid), theirs.piles.pitch.map(c => c.uid), "the owner's order does not show");
 });
 
 test("the soul is a public count under the hero: three cards, newest first, the same count from either seat", () => {

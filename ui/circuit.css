@@ -1,7 +1,10 @@
 /* ui/circuit.css — THE CIRCUIT's screens (C1-C9 of docs/crescendo/SCREENS-CIRCUIT.md). Derived ONCE from the nine mockups' own <style> blocks
    (docs/crescendo/mockups/circuit-*.html), de-duplicated, every selector scoped under `.stage.fl` (as ui/flow.css) so nothing here can touch the
    table's classes. This file is the source from now on: edit it here. Tokens come from ui/tokens.css; no new colour. */
-.stage.fl .cx .vw{position:absolute;inset:0}
+/* the view layer spans the frame but takes no taps itself: it sits over the header's back arrow and the tabs (2026-11-30, the tester:
+   "the back button on menus is not working"; every control above it was dead to a real finger) */
+.stage.fl .cx .vw{position:absolute;inset:0;pointer-events:none}
+.stage.fl .cx .vw > *{pointer-events:auto}
 .stage.fl .cx .sc{position:absolute;left:0;right:0}
 .stage.fl .cx .scin{padding:0 var(--gut) 24px;display:flex;flex-direction:column;gap:10px}
 .stage.fl .cx .hdr h1{font:var(--t-title);line-height:22px}

@@ -375,6 +375,10 @@ function oldLaMask(g, seat, k, salt){
 function peeked(g, seat){
   const o = g.sides[1 - seat], me = g.sides[seat];
   if((o.intimidated || []).length) return "foe intimidated";
+  /* v7.30: the ORDER of the foe's pitch zone is the order it goes under the deck (judge `pitchOrder`, CR 4.4.3c "hidden
+     information"); the view gives it in canonical order, which v5.37's deal did not */
+  const ou = z => (z || []).map(c => c && String(c.uid)).join(".");
+  if(ou(o.pitch) !== ou(V.view(g, seat).sides[1 - seat].pitch)) return "foe pitch order";
   /* the soul and the seat's own intimidated cards are in its view (RULING
      2026-11-07), so v5.37's deal saw nothing hidden there */
   const hid = V.hiddenUids(g, seat);

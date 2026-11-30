@@ -133,7 +133,7 @@ function Cell(p){
   const nm = k === "gy" ? "graveyard" : k === "banish" ? "banished zone" : k;
   const act = !tappable ? null
     : k === "gy" || k === "banish" || k === "pitch"
-      ? () => on.pile((who === "you" ? "Your " : "Their ") + (k === "gy" ? "graveyard" : k === "banish" ? "banished" : "pitch"), m.piles[k])
+      ? () => on.pile((who === "you" ? "Your " : "Their ") + (k === "gy" ? "graveyard" : k === "banish" ? "banished" : "pitch"), m.piles[k], who === "you" && k === "pitch" ? {pitch: true} : null)
       : () => on.inspect(c.card, k === "arsenal" ? "Your arsenal, face down to them" : (who === "you" ? "Your " : "Their ") + (k === "weapon" || k === "weapon2" ? "weapon" : "equipment"));
   const count = c && (k === "gy" || k === "deck" || k === "banish" || (k === "pitch" && c.n > 1)) ? c.n : c && c.n > 1 ? "×" + c.n : null;
   return html`<div class=${"mz z-" + k + (c ? " occ" : "")} data-b=${"mat-" + who + "-" + k} data-tap=${act ? "" : undefined}

@@ -316,6 +316,7 @@ const ACTIONS = [
   "arsenal",     /* {uid|null}   end-phase step (b); null leaves it empty */
   "endTurn",     /*              a PASS carrying the turn-player's intent */
   "concede",
+  "pitchOrder",  /* {uids}       the order your pitch zone goes under your deck (CR 4.4.3c); free, any time */
   /* A PROMPT IS ADDRESSED TO A SIDE, and until v2.77 nothing here could
      answer one. That is not a missing screen: several cards defer their
      whole payload into the answer — `arcaneHit` rides the damage out on
@@ -929,6 +930,21 @@ function legal(g, a, seat){
   if(seat !== 0 && seat !== 1) return "no such seat";
   if(ACTIONS.indexOf(a.t) < 0) return "unknown action: " + a.t;
   if(a.t === "concede") return null;
+  /* THE PITCH ORDER IS YOURS TO SET, AND SETTING IT IS NO PLAY (user, 2026-11-30: "you need to be able to reorder the pitch").
+     CR 4.4.3c, verbatim: "Each player puts all cards in their pitch zone (if any) on the bottom of their deck in any order.
+     [8.5.15] The order cards are put on the bottom of the deck this way is hidden information." The engine puts the zone under
+     the deck in the zone's own order (`endPhaseAfterArsenal`), so the choice IS the zone's order: this action rewrites it. It
+     moves no card between zones, spends nothing and passes nothing, so it needs no priority and waits on nobody (like a
+     concession); it is refused only when it does not name exactly the cards there. engine/view.js hides the order from the
+     other seat (PITCH_ORDER_PUBLIC). */
+  if(a.t === "pitchOrder"){
+    const pz = at(g, seat).pitch || [], u = a.uids;
+    if(pz.length < 2) return "there is nothing in your pitch zone to put in order";
+    if(!Array.isArray(u) || u.length !== pz.length) return "name every card in your pitch zone once";
+    const key = xs => xs.map(String).sort().join("|");
+    if(key(u) !== key(pz.map(c => c && c.uid))) return "name every card in your pitch zone once";
+    return null;
+  }
 
   const busy = blockedBy(g, seat);
   if(busy) return busy;
@@ -3846,6 +3862,13 @@ function reduce(g, a, seat){
       n = {...n, over: {winner: P.other(seat), how: "concession"}, priority: null};
       n = say(n, at(n, seat).name + " concedes.");
       break;
+
+    /* the zone in the named order, every card as it was; `actor` is put back: setting it is not acting */
+    case "pitchOrder": {
+      const pz = at(g, seat).pitch, by = new Map(pz.map(c => [String(c.uid), c]));
+      n = put({...n, actor: g.actor}, seat, s => ({...s, pitch: a.uids.map(u => by.get(String(u)))}));
+      break;
+    }
 
     /* The sheet is data (prompts.js) and the answer is one shared body
        (effects.js's `applyAnswer`). This file supplies neither — it
