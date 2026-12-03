@@ -41,7 +41,9 @@ short this week: work in the ORDER below, one release per bundle, inline (no wor
    box goes off-screen with the iOS keyboard (visualViewport); J15 "hit for…" wrong in damage/resolution step (replay J15 on
    the page first — screen or announcer?); J14 show threatened damage on the life bars (preview, not a change); J19 attacking
    allies is undiscoverable (a target chooser hint when the foe has an ally).
-8. **Announcer — J11, J21.** Say triggered card text: J11 a trigger that deals 2 arcane, J21 Strongest Survive's reveal.
+8. **Announcer — J11, J21 + TIMING (user 2026-12-03): beats must last a little longer — cards sometimes haven't loaded. Start each hold
+   when the card image has decoded (`img.decode()`, capped), preload both decks' images at match start, lengthen the foe-play hold
+   (`ui/director.js`). Goal: EVERY card effect announced as it happens.** Say triggered card text: J11 a trigger that deals 2 arcane, J21 Strongest Survive's reveal.
    `engine/announce.js` `say` — feed lines exist; the announcer needs to pick them up.
 9. **No fix — mark after a 2-minute check:** J18/J20 Swabbie's 7 (the tester retracted it: wontfix "as printed"). J16
    Boltyn/Raydn twice: Flurry ("you may attack with the weapon twice this turn") popped THAT turn and Boltyn's hero power
@@ -57,14 +59,9 @@ short this week: work in the ORDER below, one release per bundle, inline (no wor
    from `arcaneOf`); ④ new `CALL_WHY` keys for each so "<Hero>'s call" teaches them.
    **(c) RECOMMENDED BOARDS** (J8): precomputed offline into a data file, 17x16x2 cells, by the improved pilot; deck size is a
    variable, prefer cutting to the 40 minimum (consistency). Sideboarding IS on at the Daily; presets per matchup+turn order.
-   **(d) RANKED DRAFT (J17):** flip winner takes draft order OR turn order. G ban, P ban, G ban, P ban, then G/P picks x3.
-   10 s secret choice of 1 of 3 (timeout = the player's MOST-PLAYED hero among the three) → reveal → turn order → 1 MIN
-   sideboard. BEST OF 1. PEOPLE ONLY (no AI draft). MIRROR RULE (user, 2026-12-03): each player may make ONE mirror pick (picking
-   a hero the foe already holds), so mirrors exist but either player can dodge one at the secret choice.
-   **(e) IDENTITY (J17 "name yourself"):** secret player id made at a raw first visit, held + backed up LOCALLY by the player
-   (export/import). Sent ONLY at a ranked result, to the server (never over PeerJS to the foe); server stores a HASH. Display
-   name any text ≤ 24 chars, changeable anytime, sent with each Elo update (server updates it if changed). No dupe/profanity
-   policing (community honor); ONLY guard injection: text-only rendering everywhere, server strips control chars + checks length.
+   **(d)+(e) RANKED 1v1 DRAFT, TOURNAMENT MODE, IDENTITY (J17):** all rulings (2026-12-03) now live in **`SERVER-LEAN.md`**
+   (on branch `claude/ceo-hero-draft-sideboarding-pfxewt` — merge to main with the next release). Its rule: the browser runs
+   the game; the server only matches, records (seed + log, < 1 KB) and replays on dispute. Open questions are marked there.
 
 **State:** live = **v7.32** on `main`; function v7.32 stamped. WIRE_V 52, DATA_VER sage-v19, 17 heroes. **WORKERS: NONE.**
 Gate and tooling notes for v7.32: QUEUE-ARCHIVE.md's newest section. Still open from it (after the ORDER): REVIEW-4 #3 #5–#8
