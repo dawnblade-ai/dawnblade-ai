@@ -46,9 +46,15 @@ short this week: work in the ORDER below, one release per bundle, inline (no wor
 9. **No fix — mark after a 2-minute check:** J18/J20 Swabbie's 7 (the tester retracted it: wontfix "as printed"). J16
    Boltyn/Raydn twice: Flurry ("you may attack with the weapon twice this turn") popped THAT turn and Boltyn's hero power
    granted go again — legal; confirm where Raydn's +4 counters come from, then wontfix with the reason in the triage words.
-10. **FEATURE ASKS — need a ruling before work (ask the user):** J17 name yourself; hero DRAFT for ranked. J8 sideboard at the
-   Daily (v7.32 deliberately serves `loadout=default` there — a ruling), saved presets per matchup AND turn order, a
-   recommended board per matchup (a self-play search; costly).
+10. **FEATURE ASKS — RULED (user, 2026-12-03), plan only, build after the bug ORDER:**
+   **J8 RULING:** sideboarding IS available at the Daily (retire `loadout=default` there). Saved presets per matchup AND turn
+   order + a recommended board per matchup/turn order are "very important". Plan: recommended boards are PRECOMPUTED offline
+   by a self-play search tool into a data file (17x16x2 cells), never on the phone; rerun after every re-pin like silver-age.js.
+   **J17 RULING (ranked HERO DRAFT):** flip winner chooses EITHER draft order OR turn order (loser gets the other). Draft:
+   G ban, P ban, G ban, P ban, G pick, P pick, G pick, P pick, G pick, P pick (4 bans, 3 picks each). Then each player has
+   10 s to SECRETLY choose 1 of their 3. Reveal → turn order decided (by whoever holds it) → sideboarding. Still open: the
+   10 s timeout default, best-of (counterpicks between games?), a sideboard timer, ranked vs people only or vs the AI too
+   (needs a draft policy), and J17's "name yourself" half.
 
 **State:** live = **v7.32** on `main`; function v7.32 stamped. WIRE_V 52, DATA_VER sage-v19, 17 heroes. **WORKERS: NONE.**
 Gate and tooling notes for v7.32: QUEUE-ARCHIVE.md's newest section. Still open from it (after the ORDER): REVIEW-4 #3 #5–#8
