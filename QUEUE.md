@@ -59,8 +59,8 @@ short this week: work in the ORDER below, one release per bundle, inline (no wor
    variable, prefer cutting to the 40 minimum (consistency). Sideboarding IS on at the Daily; presets per matchup+turn order.
    **(d) RANKED DRAFT (J17):** flip winner takes draft order OR turn order. G ban, P ban, G ban, P ban, then G/P picks x3.
    10 s secret choice of 1 of 3 (timeout = the player's MOST-PLAYED hero among the three) → reveal → turn order → 1 MIN
-   sideboard. BEST OF 1. PEOPLE ONLY (no AI draft). NEW: max ONE mirror pick per player (reading: at most one of your 3 picks
-   may duplicate an opponent pick — confirm).
+   sideboard. BEST OF 1. PEOPLE ONLY (no AI draft). MIRROR RULE (user, 2026-12-03): each player may make ONE mirror pick (picking
+   a hero the foe already holds), so mirrors exist but either player can dodge one at the secret choice.
    **(e) IDENTITY (J17 "name yourself"):** secret player id made at a raw first visit, held + backed up LOCALLY by the player
    (export/import). Sent ONLY at a ranked result, to the server (never over PeerJS to the foe); server stores a HASH. Display
    name any text ≤ 24 chars, changeable anytime, sent with each Elo update (server updates it if changed). No dupe/profanity
