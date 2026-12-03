@@ -70,8 +70,17 @@ nothing happens. You play in a rhythm instead of tapping fast.
 - **The progress grid (RULING, user 2026-12-03):** one BIG grid the player scrolls through. The player's heroes run down
   the side, the opponents across the top. Each box is split in two (going first / going second), showing the player's
   record (W–L) in that half, and a half **turns green once a single win is recorded** there. All green = single player
-  beaten. Built from the pool (`data/formats.json`), never a hard-coded count. Whether the mirror (a hero against itself)
-  is a box is open, defaulting to yes.
+  beaten. Built from the pool (`data/formats.json`), never a hard-coded count. **Mirrors are on the grid** (user, 2026-12-03).
+- **Your record before every match** (user, 2026-12-03): the pre-match screen shows your W–L in this matchup, in this turn order
+  (and the other turn order beside it).
+- **"Start random unbeaten campaign match"** (user, 2026-12-03): one button that picks, at random, a half-box that is not green
+  yet (your hero, the foe, the turn order) and starts it. It sits beside the new matchup select.
+- **The matchup select = the original Smash Bros-style concept** (user, 2026-12-03): every hero portrait on ONE screen (§3),
+  you pick your hero, then the foe, on the same board, with your campaign marks on the portraits.
+- **Build on what exists:** the Circuit already has THE ROAD (`docs/crescendo/SCREENS-CIRCUIT.md` C5/P5: a foe clears on the
+  first win against it by ANY hero) and Mastery (P4). The grid generalizes the Road to hero x foe x turn order: check that
+  the stored game receipts carry `me`, `foe` and who went first so past wins fill the grid, and decide whether the Road
+  stays as a view of the grid or retires. The user's 2026-11-27 bar for the look: Melee's character select.
 
 ## 5. The board — small things the tester wants
 
