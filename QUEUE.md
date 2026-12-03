@@ -46,15 +46,25 @@ short this week: work in the ORDER below, one release per bundle, inline (no wor
 9. **No fix — mark after a 2-minute check:** J18/J20 Swabbie's 7 (the tester retracted it: wontfix "as printed"). J16
    Boltyn/Raydn twice: Flurry ("you may attack with the weapon twice this turn") popped THAT turn and Boltyn's hero power
    granted go again — legal; confirm where Raydn's +4 counters come from, then wontfix with the reason in the triage words.
-10. **FEATURE ASKS — RULED (user, 2026-12-03), plan only, build after the bug ORDER:**
-   **J8 RULING:** sideboarding IS available at the Daily (retire `loadout=default` there). Saved presets per matchup AND turn
-   order + a recommended board per matchup/turn order are "very important". Plan: recommended boards are PRECOMPUTED offline
-   by a self-play search tool into a data file (17x16x2 cells), never on the phone; rerun after every re-pin like silver-age.js.
-   **J17 RULING (ranked HERO DRAFT):** flip winner chooses EITHER draft order OR turn order (loser gets the other). Draft:
-   G ban, P ban, G ban, P ban, G pick, P pick, G pick, P pick, G pick, P pick (4 bans, 3 picks each). Then each player has
-   10 s to SECRETLY choose 1 of their 3. Reveal → turn order decided (by whoever holds it) → sideboarding. Still open: the
-   10 s timeout default, best-of (counterpicks between games?), a sideboard timer, ranked vs people only or vs the AI too
-   (needs a draft policy), and J17's "name yourself" half.
+10. **FEATURE ASKS — RULED (user, 2026-12-03), plan only; build after the bug ORDER, in this order:**
+   **(a) MATCHUP ANALYSIS first** (RULING: before any sideboard brute force). A tool runs the 17x17 grid both turn orders at
+   several seeds and reports per cell: win rate + WHY (damage by kind incl. arcane, reactions played/denied, block over/under,
+   pitch-starved turns, cards left unplayed). Tells pilot weakness from deck weakness. Cost: one ladder per seed.
+   **(b) AI ROUND — play around counters** (each SPX-gated, A/B per CLAUDE.md): ① OVER-BLOCK to deny a likely reaction
+   (Sharp runs ONE determinization, `SPXLA_K`=1, so it barely models hidden reactions: sample the foe's hand from the public
+   precon list minus seen cards); ② the attacker WITHHOLDS a planned reaction once the block already beats it (save the card);
+   ③ vs ARCANE (Nullrune/Arcane Barrier): hold blues to pitch for the barrier, trading offense for it (a pitch-reserve read
+   from `arcaneOf`); ④ new `CALL_WHY` keys for each so "<Hero>'s call" teaches them.
+   **(c) RECOMMENDED BOARDS** (J8): precomputed offline into a data file, 17x16x2 cells, by the improved pilot; deck size is a
+   variable, prefer cutting to the 40 minimum (consistency). Sideboarding IS on at the Daily; presets per matchup+turn order.
+   **(d) RANKED DRAFT (J17):** flip winner takes draft order OR turn order. G ban, P ban, G ban, P ban, then G/P picks x3.
+   10 s secret choice of 1 of 3 (timeout = the player's MOST-PLAYED hero among the three) → reveal → turn order → 1 MIN
+   sideboard. BEST OF 1. PEOPLE ONLY (no AI draft). NEW: max ONE mirror pick per player (reading: at most one of your 3 picks
+   may duplicate an opponent pick — confirm).
+   **(e) IDENTITY (J17 "name yourself"):** secret player id made at a raw first visit, held + backed up LOCALLY by the player
+   (export/import). Sent ONLY at a ranked result, to the server (never over PeerJS to the foe); server stores a HASH. Display
+   name any text ≤ 24 chars, changeable anytime, sent with each Elo update (server updates it if changed). No dupe/profanity
+   policing (community honor); ONLY guard injection: text-only rendering everywhere, server strips control chars + checks length.
 
 **State:** live = **v7.32** on `main`; function v7.32 stamped. WIRE_V 52, DATA_VER sage-v19, 17 heroes. **WORKERS: NONE.**
 Gate and tooling notes for v7.32: QUEUE-ARCHIVE.md's newest section. Still open from it (after the ORDER): REVIEW-4 #3 #5–#8
