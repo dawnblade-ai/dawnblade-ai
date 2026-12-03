@@ -60,14 +60,17 @@ another tab as a helper; we do not engineer around it.
 **Ranked 1v1 (best of 1, people only).** Flip winner takes draft order OR turn order; the loser gets the other.
 Draft: G ban, P ban, G ban, P ban, G pick, P pick, G pick, P pick, G pick, P pick. Each player may make ONE mirror
 pick (picking a hero the foe already holds). 10 s secret choice of 1 of your 3 (timeout = your most-played of the
-three) → reveal → turn order → 1 min sideboard (presets + recommendations). *Open: the 2026-11-07 ruling said
-ranked decides first player by rock-paper-scissors; this ruling says a flip — which?*
+three) → reveal → turn order → 1 min sideboard (presets + recommendations). **Rock-paper-scissors is RETIRED for
+now (user, 2026-12-03)**: the flip decides; `ROADMAP-MULTIPLAYER.md`'s 2026-11-07 RPS plan is superseded.
 
 **Tournament (ranked).** 4 or 8 players, single elimination, 2 or 3 Bo1 rounds, one champion. The whole group
 drafts together: NO mirror limit (8 players x 3 picks would exceed the hero pool anyway), each player has 1 ban
-and may skip it, first pick round = 2 heroes each, final pick round = 1. *Open: pick order in the group (seed by
-Elo? snake?), the draft timer, whether the secret 1-of-3 choice happens again each round, and whether tournament
-results move Elo.*
+and may skip it, first pick round = 2 heroes each, final pick round = 1. Pick order: **simple random**, **30 s
+per pick**. Each player secretly chooses 1 of their 3, then **the whole bracket is revealed at once**. **ONE unified
+Elo** for tournament and solo queue (all rulings user, 2026-12-03).
+
+**Ranked clock:** 15 minutes per player, counting while they hold priority (`docs/ALPHA.md` §2). The clock runs in the
+browsers; every logged action carries its time and both peers time each other, so a dispute replay can check it.
 
 **Drafts are server-light:** a draft is ~10 tiny messages. The server relays and timestamps them (the timers must
 not trust a client clock); the secret choice is a commit (hash) at the 10 s mark and a reveal after both commit.

@@ -200,7 +200,7 @@ lazy no-request-until-asked rule).
 
 ### Ranked Elo ladder (planned, user 2026-11-07)
 
-- **Who goes first: rock-paper-scissors.** RULING (user, 2026-11-07): "Keep the
+- **Who goes first: rock-paper-scissors — RETIRED (user, 2026-12-03): ranked uses the flip; see `SERVER-LEAN.md`.** RULING (user, 2026-11-07): "Keep the
   coin flip for now I like the speed of it. Let's plan for the ranked Elo ladder
   we will use rock paper scissors but for vs ai use coin flip." Against the AI the
   coin stays (v6.01); ranked games throw, through the `engine/rps.js` /
