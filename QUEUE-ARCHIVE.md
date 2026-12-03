@@ -1,5 +1,64 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS (CEO session_013xG9x8CSqSq49yc6Q3WkZF, 2026-12-03, at v7.32, archived 2026-12-03 by session_013xG9xCDMFwjRCin8NTw4vn — its ORDER items 1–9 hold the J-report triage EVIDENCE + fix plans)
+
+**PHASE: THE TESTER'S FIRST WEEK — 21 open reports (J8–J28), all v7.32 play.html.** The user said: don't take reports at face
+value. This session triaged by replay + engine reads (no code changed, NO REPORT MARKED — mark them as you fix). Credits are
+short this week: work in the ORDER below, one release per bundle, inline (no worker teams). Triage recipe as before:
+`node tools/reports.js show|replay J<n>`; to locate a card after a replay, `tools/reports.js` exports `replay(rep).state`.
+
+**ORDER (verdict · evidence · plan):**
+1. **J22 + J27 — ENGINE BUG, CONFIRMED.** A phantasm pop leaves the declared HAND blocker in hand (J22: Savage Feast uid 16;
+   J27: Fyendal's Fighting Spirit uid 5 — both replay to `hand`). Cause: judge holds declared hand blockers ON `blockH` while
+   they stay in `hand` until `strike` files them; `afterDefenders`' fizzle branch calls `closeChain`, which clears
+   `blockH/blockG/blockRx` WITHOUT filing them. Fix in the one body: on a pop, file the wall to the graveyard (as `strike`
+   does), and run the declared GEAR's close-of-chain wear (blade break / battleworn / temper — check which `strike` applies) —
+   CR 7.7 close: chain cards go to the graveyard. Grep the trainer for the same hole. Drill: pop with a 6-power hand blocker +
+   a gear blocker; sabotage = revert. Mark J22, J27 fixed.
+2. **J28 — ENGINE GAP, CONFIRMED.** `effects.js` `foeBanish` (≈l.1840) takes `hand.slice(-v)` — the victim never chooses
+   ("they banish a card from their hand" = the victim's choice). Same shape in the `foeDiscard` family (≈l.1807) and
+   `foeDiscardUnlessReveal`'s fallback: read each card's text — "at random" stays random, otherwise queue a `pick` prompt
+   addressed to the FOE seat (AI answers by policy; dummy/self-play keep a deterministic default). Audit every pool card on
+   these ops (`npm run audit`). Then `npm run fairness` + chaos. J28's second half ("card previews ended up behind the graveyard
+   window") is a z-order screen bug — drive it.
+3. **J23 — ENGINE/SCREEN GAP, LIKELY.** Arcane Barrier (Nullrune) payment: the person answered the soak prompt, then the
+   engine auto-pitched Bare Fangs. The pitch must be the person's (the same pay sheet as a card's cost). Find the barrier's
+   payment path (`wardValue`/soak in effects) and route it through `pending` pay when the seat is asked.
+4. **J25 — SCREEN BUG, CONFIRMED.** `ui/card.js` stamps cost TL / pitch TR; a printed FaB card has PITCH top-left, COST
+   top-right. Swap (and the mockup the drives pin it to).
+5. **J24 + J13 — SCREEN.** J24: the engine DOES add Blade Beckoner's +1 vs a weapon (J16's feed: "Gauntlets 2"); the mat shows
+   the printed value until resolution. Stamp declared blockers through `E.defendValue`. J13: declared hand blockers stay in
+   `hand` until the damage step (item 1), so the fan still shows them — hide `blockH` uids from the person's fan / show them in
+   the arena at declaration.
+6. **Pass / no-block UX — J9, J26 (+ old NEXT 2).** J26: "No blocks" wants a two-tap confirm in red. J9: Pass in the
+   resolution step should read "Break the chain" (purple, two-tap) when a play could be made. One rule for all three: the
+   two-tap warning shows exactly when the judge has a legal non-pass play for the seat. Drive both engines.
+7. **Smaller screen items:** J10 pitch-order Done → bottom (thumb reach); J12 inspect flashes and vanishes + the JUDGE!! text
+   box goes off-screen with the iOS keyboard (visualViewport); J15 "hit for…" wrong in damage/resolution step (replay J15 on
+   the page first — screen or announcer?); J14 show threatened damage on the life bars (preview, not a change); J19 attacking
+   allies is undiscoverable (a target chooser hint when the foe has an ally).
+8. **Announcer — J11, J21 + TIMING (user 2026-12-03): beats must last a little longer — cards sometimes haven't loaded. Start each hold
+   when the card image has decoded (`img.decode()`, capped), preload both decks' images at match start, lengthen the foe-play hold
+   (`ui/director.js`). Goal: EVERY card effect announced as it happens.** Say triggered card text: J11 a trigger that deals 2 arcane, J21 Strongest Survive's reveal.
+   `engine/announce.js` `say` — feed lines exist; the announcer needs to pick them up.
+9. **No fix — mark after a 2-minute check:** J18/J20 Swabbie's 7 (the tester retracted it: wontfix "as printed"). J16
+   Boltyn/Raydn twice: Flurry ("you may attack with the weapon twice this turn") popped THAT turn and Boltyn's hero power
+   granted go again — legal; confirm where Raydn's +4 counters come from, then wontfix with the reason in the triage words.
+10. **FEATURE ASKS — RULED (user, 2026-12-03), plan only; build after the bug ORDER, in this order:**
+   **(a) MATCHUP ANALYSIS first** (RULING: before any sideboard brute force). A tool runs the 17x17 grid both turn orders at
+   several seeds and reports per cell: win rate + WHY (damage by kind incl. arcane, reactions played/denied, block over/under,
+   pitch-starved turns, cards left unplayed). Tells pilot weakness from deck weakness. Cost: one ladder per seed.
+   **(b) AI ROUND — play around counters** (each SPX-gated, A/B per CLAUDE.md): ① OVER-BLOCK to deny a likely reaction
+   (Sharp runs ONE determinization, `SPXLA_K`=1, so it barely models hidden reactions: sample the foe's hand from the public
+   precon list minus seen cards); ② the attacker WITHHOLDS a planned reaction once the block already beats it (save the card);
+   ③ vs ARCANE (Nullrune/Arcane Barrier): hold blues to pitch for the barrier, trading offense for it (a pitch-reserve read
+   from `arcaneOf`); ④ new `CALL_WHY` keys for each so "<Hero>'s call" teaches them.
+   **(c) RECOMMENDED BOARDS** (J8): precomputed offline into a data file, 17x16x2 cells, by the improved pilot; deck size is a
+   variable, prefer cutting to the 40 minimum (consistency). Sideboarding IS on at the Daily; presets per matchup+turn order.
+   **(d)+(e) RANKED 1v1 DRAFT, TOURNAMENT MODE, IDENTITY (J17):** all rulings (2026-12-03) now live in **`SERVER-LEAN.md`**
+   (on branch `claude/ceo-hero-draft-sideboarding-pfxewt` — merge to main with the next release). Its rule: the browser runs
+   the game; the server only matches, records (seed + log, < 1 KB) and replays on dispute. Open questions are marked there.
+
 ### PREVIOUS (CEO session_013xG9xBoES9xMxXgxvL448B, 2026-11-30, at v7.30, archived 2026-11-30 by session_013xG9xALLuEAwHyNSZ6qRjN)
 
 **PHASE: THE FIRST CLIENT IS TESTING (the user, all week from 2026-11-29).** The tester's reports ARE the work list.
