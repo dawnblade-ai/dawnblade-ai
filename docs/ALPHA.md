@@ -67,7 +67,7 @@ nothing happens. You play in a rhythm instead of tapping fast.
 
 - **You beat single player by winning EVERY matchup in EVERY turn order.** In single player **you always choose the turn
   order**: no flip.
-- **The progress grid (RULING, user 2026-12-03):** one BIG grid the player scrolls through. The player's heroes run down
+- **THE FIELD — the progress grid (RULING, user 2026-12-03):** one BIG grid the player scrolls through. The player's heroes run down
   the side, the opponents across the top. Each box is split in two (going first / going second), showing the player's
   record (W–L) in that half, and a half **turns green once a single win is recorded** there. All green = single player
   beaten. Built from the pool (`data/formats.json`), never a hard-coded count. **Mirrors are on the grid** (user, 2026-12-03).
@@ -79,8 +79,10 @@ nothing happens. You play in a rhythm instead of tapping fast.
   you pick your hero, then the foe, on the same board, with your campaign marks on the portraits.
 - **Build on what exists:** the Circuit already has THE ROAD (`docs/crescendo/SCREENS-CIRCUIT.md` C5/P5: a foe clears on the
   first win against it by ANY hero) and Mastery (P4). The grid generalizes the Road to hero x foe x turn order: check that
-  the stored game receipts carry `me`, `foe` and who went first so past wins fill the grid, and decide whether the Road
-  stays as a view of the grid or retires. The user's 2026-11-27 bar for the look: Melee's character select.
+  the stored game receipts carry `me`, `foe` and who went first so past wins fill the grid, **RULING (user, 2026-12-03): the
+  Road RETIRES into THE FIELD** — the grid's name. The Field is the one screen where the player views their stats, fills
+  the grid and clears the single player campaign; **later the same format shows their career MULTIPLAYER results** (a
+  second Field over ranked receipts), so build it to take any set of game receipts, not campaign games only. The user's 2026-11-27 bar for the look: Melee's character select.
 
 ## 5. The board — small things the tester wants
 
