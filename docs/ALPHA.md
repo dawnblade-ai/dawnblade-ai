@@ -28,9 +28,10 @@ nothing happens. You play in a rhythm instead of tapping fast.
 | **Pass while the judge has a legal non-pass play for you** | **2.0 s** | user |
 | **Pass with nothing you could play** | **0.5 s** | user |
 | **Open a card preview** (hold the card) | **1.0 s**; a tap anywhere closes it | user |
-| No blocks, with a legal block available | 2.0 s (same as pass) | proposed |
-| Play / attack / block / confirm a payment | 0.5 s | proposed |
-| Menu buttons (outside a game) | a tap, no channel: menus stay fast | proposed |
+| No blocks, with a legal block available | 2.0 s (same as pass) | user (approved the proposal) |
+| Play / attack / block / confirm a payment | 0.5 s | user (approved the proposal) |
+| **Enter a match or the queue** | **2.0 s** | user |
+| Other menu buttons, where a misclick costs nothing | a tap, no channel: menus stay fast | user |
 
 - **One reader decides the weight**: "does the judge have a legal non-pass play for this seat" (`judge.legal`), the same
   on both engines. **This replaces the earlier plan** (QUEUE: J9's purple "Break the chain", J26's two-tap red "No
@@ -47,7 +48,9 @@ nothing happens. You play in a rhythm instead of tapping fast.
 - The side that holds priority **flashes redder once per second**.
 - Clocks run in the browsers (`SERVER-LEAN.md`): each action carries its time, both peers time each other, and the game
   record carries the times so a dispute replay can check them.
-- *Open: what happens at 0:00 (a loss?), and whether single player has a clock (proposed: off).*
+- **At 0:00 the player who ran out first LOSES** (user, 2026-12-03). **If both players are under 30 seconds, a sudden-death
+  mechanic is needed** (not designed yet). **Timer specifics are on the back burner** while single player is perfected;
+  single player has no clock.
 
 ## 3. Menus — thumb first, low friction
 
@@ -64,9 +67,11 @@ nothing happens. You play in a rhythm instead of tapping fast.
 
 - **You beat single player by winning EVERY matchup in EVERY turn order.** In single player **you always choose the turn
   order**: no flip.
-- A progress board (the hero grid, two marks per hero: first / second) shows what is left.
-- *Open: is the campaign one grid per hero you play (17 x 16 x 2 wins to beat it with all) or one grid you can fill with
-  any of your heroes?*
+- **The progress grid (RULING, user 2026-12-03):** one BIG grid the player scrolls through. The player's heroes run down
+  the side, the opponents across the top. Each box is split in two (going first / going second), showing the player's
+  record (W–L) in that half, and a half **turns green once a single win is recorded** there. All green = single player
+  beaten. Built from the pool (`data/formats.json`), never a hard-coded count. Whether the mirror (a hero against itself)
+  is a box is open, defaulting to yes.
 
 ## 5. The board — small things the tester wants
 
