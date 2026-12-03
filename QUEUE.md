@@ -23,7 +23,7 @@ one release per bundle, inline.
    J24 live block values, J13 blockers leave the fan, J10 pitch Done in the thumb zone, J15 "hit for", J28's preview z-order.
 6. **THE SWEEP** (ALPHA §8): each of this cycle's bug kinds → find its cousins + a drill that keeps the kind out.
 7. **Menus + identity + single player** (ALPHA §3, §4): public ID + name → Single | Multiplayer; Back never at the top;
-   every hero portrait on one screen; the campaign (win every matchup x both turn orders, you choose the order).
+   every hero portrait on one screen; THE FIELD (the Road retires into it: campaign grid now, career multiplayer later).
 8. **Sideboards** (ALPHA §6): presets per matchup x turn order, the sideboard guide (notes), on at the Daily (J8).
 9. **Alpha branding** (ALPHA §7) + the fan-made notice. Then the PUBLIC ALPHA release.
 10. **Then:** matchup analysis → AI counter-play round → recommended boards (item list below) → the lean server, the
