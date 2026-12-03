@@ -37,8 +37,9 @@ cards unplayed). (b) AI ROUND, each SPX-gated + A/B'd: over-block to deny a like
 vs arcane hold blues for Nullrune/Arcane Barrier; a `CALL_WHY` key for each. (c) RECOMMENDED BOARDS precomputed offline
 into a data file by the improved pilot; deck size is a variable, lean to the 40 minimum.
 
-**OPEN QUESTIONS for the user:** the ranked clock at 0:00 (a loss?) and single player's clock (proposed off); the
-campaign = one grid per hero, or one grid filled by any hero; the proposed channel times (ALPHA §1 "proposed" rows).
+**ANSWERED 2026-12-03 (in ALPHA.md):** clock 0:00 = loss (sudden death when both < 30 s: undesigned; the clock is on the
+back burner); campaign = one big scrollable grid, heroes down / foes across, each box split first/second with W–L, a half
+green at its first win; channel times approved + 2 s to enter a match or the queue, plain taps for harmless menus.
 
 **State:** live = **v7.32** on `main`; function v7.32 stamped. WIRE_V 52, DATA_VER sage-v19, 17 heroes. **WORKERS: NONE.**
 Gate and tooling notes for v7.32: QUEUE-ARCHIVE.md's newest section. Still open from it (after the ORDER): REVIEW-4 #3 #5–#8
