@@ -185,24 +185,37 @@ test("the green pass: a pass-like primary is green exactly when the judge lists 
   assert.ok(none.primary.go && / go$/.test(none.primary.cls), "nothing else to do: green");
 });
 
-test("the careful pass: purple and two taps while an action point is left on your own action phase; green wins; no point, no care", () => {
+/* ALPHA M4 THE CHANNEL (docs/ALPHA.md §1, user 2026-12-03/04): the primary says how long it must be held (`hold`, ms). ONE reader decides a
+   pass's weight: does the judge list a move besides passing (`ctx.moves`). A pass with plays left is 2 s and purple; with none, 0.5 s and
+   green; a play, a block, a payment, the arsenal, the pitch order 1 s; Close and a disabled primary are taps. The two-tap arming is gone. */
+test("M4: the channel — a pass with plays is 2 s (purple), with none 0.5 s (green); a play 1 s; Close a tap; no two-tap arming", () => {
   const st = deal("iyslander", "viserai", "2");
-  const mk = (moves, ui, vw) => T.model(vw || env.DawnView.view(st, 0), { seat: 0, holder: J.waitingOn(st), legal: a => J.legal(st, a, 0), ui: ui || {},
+  const mk = (moves, ui) => T.model(env.DawnView.view(st, 0), { seat: 0, holder: J.waitingOn(st), legal: a => J.legal(st, a, 0), ui: ui || {},
     defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
     hitOf: () => null, wallOf: () => 0, moves });
-  assert.ok(st.sides[0].ap > 0 && st.phase === "action" && st.turnPlayer === 0, "the fixture: our action phase with a point left");
   const real = mk(() => J.moves(st, 0));
-  assert.ok(real.primary.careful && !real.primary.armed && / careful$/.test(real.primary.cls), "a point left and plays to make: purple, not yet armed");
+  assert.ok(J.moves(st, 0).length > 0, "the fixture has plays");
   assert.strictEqual(real.primary.label, "End turn");
-  const armed = mk(() => J.moves(st, 0), { armed: true });
-  assert.ok(armed.primary.armed && / careful armed$/.test(armed.primary.cls), "the first tap arms it");
-  assert.strictEqual(armed.primary.label, "Tap again to end turn");
-  assert.deepStrictEqual(armed.primary.act, { t: "endTurn" }, "armed, it sends the same action");
+  assert.strictEqual(real.primary.hold, 2000, "a pass while the judge lists a play: 2 s");
+  assert.ok(real.primary.careful && / careful$/.test(real.primary.cls), "and purple");
   const none = mk(() => []);
-  assert.ok(none.primary.go && !none.primary.careful, "nothing else to do: green, one tap");
-  const v0 = env.DawnView.view(st, 0), spent = { ...v0, sides: v0.sides.map((s, i) => i === 0 ? { ...s, ap: 0 } : s) };
-  const nap = mk(() => J.moves(st, 0), {}, spent);
-  assert.ok(!nap.primary.careful && !/careful/.test(nap.primary.cls), "no action point: one tap");
+  assert.strictEqual(none.primary.hold, 500, "a pass with nothing else to do: 0.5 s");
+  assert.ok(none.primary.go && !none.primary.careful, "and green");
+  const c = real.hand.find(h => h.state === "ready").card, sel = mk(() => J.moves(st, 0), { sel: { uid: c.uid, from: "hand" } });
+  assert.strictEqual(sel.primary.hold, 1000, "a play: 1 s");
+  const ins = mk(() => J.moves(st, 0), { insp: { card: c, where: "x" } });
+  assert.ok(ins.primary.close && !ins.primary.hold, "Close is a tap");
+  const was = mk(() => J.moves(st, 0), { armed: true });
+  assert.strictEqual(was.primary.label, "End turn", "no arming: the label never asks for a second tap");
+  assert.ok(!/armed/.test(was.primary.cls));
+  /* the payment's confirm is a play-weight channel */
+  const lt = real.hand.map(h => h.card).find(x => x.name === "Look Tuff");
+  const pst = J.reduce(st, { t: "play", uid: lt.uid, from: "hand" }, 0).state, pitch = pst.sides[0].hand.find(x => x.pitch >= lt.cost);
+  const paid = J.reduce(pst, { t: "paySel", uid: pitch.uid }, 0).state;
+  const pm = T.model(env.DawnView.view(paid, 0), { seat: 0, holder: J.waitingOn(paid), legal: a => J.legal(paid, a, 0), ui: {}, defending: false,
+    game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe", hitOf: () => null, wallOf: () => 0, moves: () => J.moves(paid, 0) });
+  assert.deepStrictEqual(pm.primary.act, { t: "payConfirm" });
+  assert.strictEqual(pm.primary.hold, 1000, "confirming a payment: 1 s");
 });
 
 /* TESTER REPORT J6 (2026-11-30, v7.30): "Rally the Coast Guard's instant ability should be active". The deal and the 35 actions are the

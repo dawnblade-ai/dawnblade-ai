@@ -20,6 +20,7 @@ const P = root.htmPreact || {};
 const html = P.html, useState = P.useState, useEffect = P.useEffect, useRef = P.useRef;
 const K = root.DawnUICard || {};
 const SH = root.DawnUIPanels || {};
+const CHAN = root.DawnUIChannel || {};   /* THE CHANNEL BUTTON (ui/channel.js, Alpha M4); absent, the primary is a plain button */
 /* THE PAGER (ui/pager.js, DawnUIPager): the three pages' order and the gesture runtime, re-exported below */
 const PGR = root.DawnUIPager || (typeof require === "function" ? require("./pager.js") : {});
 const {PAGES, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager} = PGR;
@@ -225,14 +226,15 @@ function model(v, ctx){
      a pass-like primary (End turn, Pass, No block, No arsenal) turns green when the judge lists no other move for this seat */
   const passLike = primary.act && (primary.act.t === "pass" || primary.act.t === "endTurn" || primary.act.t === "arsenal" && primary.act.uid == null);
   if(passLike && !sel && !selArs) primary.go = arsStep ? !(you.hand || []).some(c => L({t: "arsenal", uid: c.uid}) == null) : !!ctx.moves && ctx.moves().length === 0;
-  /* PURPLE, AND TWO TAPS, WHILE AN ACTION POINT IS LEFT (user, 2026-11-30): on your own action phase with nothing on the stack or in
-     flight, End turn / Pass would waste the point: the first tap ARMS it, a second while armed sends it. Green wins. Arming lapses. */
-  if(passLike && !primary.go && !sel && !defending && !arsStep && mine && v.turnPlayer === me && (you.ap || 0) > 0
-    && v.phase === "action" && (!v.step || v.step === "layer") && !(v.stack || []).length && !v.pend){
-    primary.careful = true;
-    if(ui.armed){ primary.armed = true; primary.label = primary.act.t === "endTurn" ? "Tap again to end turn" : "Tap again to pass"; }
+  /* THE CHANNEL (Alpha M4, docs/ALPHA.md §1, user 2026-12-03/04): a primary that acts is HELD while a charge fills (`hold`, ms; ui/channel.js).
+     ONE reader weighs a pass: does the judge list a move besides passing (`ctx.moves`, the same reader the green uses). A pass with a play
+     left is 2 s and purple (it replaced the two-tap arming and J9/J26's plans); with nothing left 0.5 s and green; a play, a block, a
+     payment, the arsenal, the pitch order 1 s. Close and a disabled primary stay taps. */
+  if(!primary.disabled && !primary.close && (primary.act || primary.play || primary.pitchDone)){
+    if(passLike){ primary.hold = primary.go ? 500 : 2000; if(!primary.go) primary.careful = true; }
+    else primary.hold = 1000;
   }
-  primary.cls = lenClass(primary.label) + (primary.go ? " go" : primary.careful ? " careful" + (primary.armed ? " armed" : "") : "");
+  primary.cls = lenClass(primary.label) + (primary.go ? " go" : primary.careful ? " careful" : "");
 
   const stage = defending ? {ask: "Any blocks?"} : pitchStep ? {ask: "Pitch order?"} : arsStep ? {ask: "Arsenal?"} : {pill: pay ? "Paying" : pillOf(v), hot: !!pay || v.step === "reaction"};
 
@@ -257,18 +259,20 @@ const asksMe = m => !!(m.pay || m.defending || m.arsStep || m.pitchStep || m.pro
 
 const W_HAND = [80, 112], W_MAT = [44, 61];
 const RAIL_WHERE = {arsenal: "Your arsenal, face down to them", gear: "Your equipment", ability: "Your equipment's ability", hero: "Your hero's ability", grave: "In your graveyard", banish: "Banished"};
-const HOLD_MS = 400;
+const HOLD_MS = 1000;   /* Alpha M4 (ALPHA §1, user): a card preview is a 1 s hold; the card wears `.holding` while it charges */
 
 /* TAP vs HOLD (PHONE rule 9, SCREENS-TABLE 2): a press paints at once (boot.js); the tap commits on pointer-up, a hold of
-   400 ms opens the card instead, a drag past 8 px (a scroll) is neither */
+   HOLD_MS opens the card instead, a drag past 8 px (a scroll) is neither */
 function press(tap, hold){
   const of = e => e.currentTarget.__press;
-  const end = e => { const s = of(e); if(s){ clearTimeout(s.t); s.live = false; } };
+  const unlit = s => { if(s && s.el) s.el.classList.remove("holding"); };
+  const end = e => { const s = of(e); if(s){ clearTimeout(s.t); s.live = false; unlit(s); } };
   return {
-    onPointerDown: e => { const s = {x: e.clientX, y: e.clientY, live: true, held: false, t: null};
-      if(hold) s.t = setTimeout(() => { if(s.live){ s.held = true; hold(); } }, HOLD_MS); e.currentTarget.__press = s; },
-    onPointerMove: e => { const s = of(e); if(s && s.live && (Math.abs(e.clientX - s.x) > 8 || Math.abs(e.clientY - s.y) > 8)){ clearTimeout(s.t); s.live = false; } },
-    onPointerUp: e => { const s = of(e); if(!s) return; clearTimeout(s.t); const go = s.live && !s.held; e.currentTarget.__press = null; if(go && tap) tap(); },
+    onPointerDown: e => { const s = {x: e.clientX, y: e.clientY, live: true, held: false, t: null, el: hold ? e.currentTarget : null};
+      if(hold){ s.t = setTimeout(() => { unlit(s); if(s.live){ s.held = true; hold(); } }, HOLD_MS); s.el.classList.add("holding"); }
+      e.currentTarget.__press = s; },
+    onPointerMove: e => { const s = of(e); if(s && s.live && (Math.abs(e.clientX - s.x) > 8 || Math.abs(e.clientY - s.y) > 8)){ clearTimeout(s.t); s.live = false; unlit(s); } },
+    onPointerUp: e => { const s = of(e); if(!s) return; clearTimeout(s.t); unlit(s); const go = s.live && !s.held; e.currentTarget.__press = null; if(go && tap) tap(); },
     onPointerCancel: end, onPointerLeave: end,
     onContextMenu: e => e.preventDefault()
   };
@@ -380,7 +384,9 @@ function Table(p){
     </main>
     <footer class="hub" data-b="hub">
       ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-left" aria-label=${pay ? "Cancel the play" : "Menu"} onClick=${pay ? on.cancel : on.menu}><svg class="ico"><use href=${pay ? "#i-x" : "#i-menu"}/></svg></button>`}
-      <button class=${"btn primary" + primary.cls + (primary.disabled ? " dis" : "")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}</button>
+      ${CHAN.ChannelButton ? html`<${CHAN.ChannelButton} cls=${"btn primary" + primary.cls + (primary.disabled ? " dis" : "")} b="primary" label=${primary.label} disabled=${primary.disabled}
+          ms=${primary.hold || 0} armKey=${primary.label + "|" + (primary.hold || 0)} onFire=${on.primary}/>`
+        : html`<button class=${"btn primary" + primary.cls + (primary.disabled ? " dis" : "")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}</button>`}
       ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}
     </footer>`;
   const pages = {you: slot("you", matPage("you")), table: slot("table", tablePage), opp: slot("opp", matPage("opp"))};
@@ -456,9 +462,6 @@ function Live(p){
   const handSig = state.sides[me].hand.map(c => c.uid).join(",");
   useEffect(() => { const st0 = root.document.querySelector(".stage"); if(st0 && root.DawnUILayout) root.DawnUILayout.remember(st0, RT.rects); }, [handSig]);
   useEffect(() => { if(!ui.ref) return; const t = setTimeout(() => setUi(u => u.ref === ui.ref ? {...u, ref: null} : u), 2400); return () => clearTimeout(t); }, [ui.ref]);
-  /* the careful primary's first tap (model: `careful`): armed for this state only, for 2.5 s */
-  useEffect(() => { if(!ui.arm) return; const t = setTimeout(() => setUi(u => u.arm === ui.arm ? {...u, arm: null} : u), 2500); return () => clearTimeout(t); }, [ui.arm]);
-  const armed = !!ui.arm && ui.arm.state === state && !ui.sel;
   const game = root.DawnGame;
   const L = a => J.legal(state, a, me);
   /* an ATTACK says its target: a card from the hand, the arsenal or a pile, a weapon's swing, an ally's or an aura's attack (a weapon's
@@ -498,9 +501,9 @@ function Live(p){
   };
   /* THE VIEW AND THE MODEL ARE A FUNCTION OF (state, what the player has selected / opened / been refused, the hand's scroll):
      computed once per such change, not once per render (a hit's hold release, a scroll tick or a refusal timeout re-render without them) */
-  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat, armed, ui.tgt];
+  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat, ui.tgt];
   if(!RT.memo || RT.memo.key.some((x, i) => x !== key[i])){
-    const v0 = root.DawnView.view(state, me), m0 = model(v0, {...ctx, ui: {...ui, sl: RT.sl, armed}});
+    const v0 = root.DawnView.view(state, me), m0 = model(v0, {...ctx, ui: {...ui, sl: RT.sl}});
     /* what this seat was asked that the table cannot draw yet, or a holder with no drawable button: plain options */
     const coach = !s.networked;   /* F8: no coach at a friendly or ranked table */
     const asked = SH.sheetOf(v0, {seat: me, legal: L, coach});
@@ -601,7 +604,6 @@ function Live(p){
       if(pr.close) return on.close();
       if(pr.pitchDone) return on.pitchDone();
       if(pr.disabled) return;
-      if(pr.careful && !pr.armed) return setUi(u => ({...u, arm: {state}, ref: null}));
       if(pr.act) return submit(pr.act);
       if(pr.play){
         /* the route the model checked; an attack says its target (CR 1.4.5) */

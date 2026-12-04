@@ -112,3 +112,14 @@ test("every rule in ui/mat.css is scoped under .mat-page or .pilelayer (never a 
 test("each ui/*.js stays under 60 KB", () => {
   uiFiles().forEach(f => assert.ok(fs.statSync(path.join(ROOT, "ui", f)).size <= 60 * 1024, f));
 });
+
+/* ALPHA M4 THE CHANNEL: ui/channel.js loads before the table and the flow (both draw a ChannelButton), and a drive's scale of 0 turns
+   every charge into a tap while the default keeps the model's milliseconds */
+test("M4: ui/channel.js loads before ui/table.js and ui/flow.js; DAWN_CHANNEL scales every charge", () => {
+  const fs = require("fs"), path = require("path"), ui = fs.readFileSync(path.join(__dirname, "..", "play.html"), "utf8");
+  assert.ok(ui.includes("ui/channel.js") && ui.indexOf("ui/channel.js") < ui.indexOf("ui/table.js") && ui.indexOf("ui/channel.js") < ui.indexOf("ui/flow.js"), "load order");
+  const root = {}, CH = require("../ui/channel.js");
+  assert.strictEqual(CH.scaled(2000), 2000, "no scale set: the model's ms");
+  global.DAWN_CHANNEL = 0; assert.strictEqual(CH.scaled(2000), 0, "a drive's 0: a tap"); delete global.DAWN_CHANNEL;
+  assert.strictEqual(CH.scaled(0), 0, "a weightless button stays a tap");
+});

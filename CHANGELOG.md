@@ -1,3 +1,27 @@
+## v7.36 — ALPHA M4: channel buttons — hold to fire, timed to the decision's weight (fixes J12; replaces J9/J26's plans)
+
+docs/ALPHA.md §1 (user rulings 2026-12-03/04). play.html only; the classic board is untouched.
+
+- **`ui/channel.js`** (new, DawnUIChannel `ChannelButton`): a weighty button is HELD while a fill in its own ink charges; it fires
+  when full (a short haptic and the `select` cue), and letting go early does nothing. A keyboard press fires at once. If what the
+  button would do changes mid-hold, the charge is dropped. `window.DAWN_CHANNEL` scales every charge (a drive sets 0, see below).
+- **The table's primary** (`ui/table.js` model `primary.hold`): ONE reader weighs a pass, the judge's own move list (`ctx.moves`,
+  which already made the pass green): a pass, End turn, No block or No arsenal is **2 s and purple** while the judge lists any
+  other move, **0.5 s and green** when it lists none; a play (attacks included), Block with N, a payment's confirm, Set in arsenal
+  and the pitch order's Done are **1 s**; Close and a disabled primary stay taps. The purple two-tap arming (v7.30) is gone, and
+  so are J9's "Break the chain" and J26's red "No blocks" plans: the channel covers both.
+- **Enter a match:** the sit-down's Shuffle up is a 2 s channel. (Joining the queue and the M7 menus come with M7.)
+- **Card preview:** a 1 s hold (was 400 ms); the card gathers a brass ring while it charges, so a tap never flashes it.
+- **J12, the preview that flashed and vanished:** the inspect closed on the release of the very hold that opened it (iOS sends
+  the lift's click to whatever is under the finger: the new veil). Now only a press that STARTED on the inspect closes it, and
+  then a tap anywhere does.
+- Drills: `test/ui-table.test.js` M4 (2 s / 0.5 s / 1 s / taps, the payment's 1 s, no arming left) replaces the careful-pass
+  drill; `test/ui-sync.test.js` (load order; `DAWN_CHANNEL` scales). `tools/ui-drive.js`: every drive page sets
+  `DAWN_CHANNEL = 0` unless its URL says `channel=1`; `--only channel` (new) holds the real charges in Chromium + WebKit at four
+  viewports (a 0.4 s press fires neither a play nor End turn, the fill runs while held, a full hold fires each); T10 holds 1 s,
+  and J12 is driven (the hold's release leaves the inspect open; a veil tap closes it). T9 drops the two-tap steps. The J19
+  target chips now sit above the announcer's scrim (a WebKit drive caught a chip tap swallowed by a beat).
+
 ## v7.35 — ALPHA M3: allies are targetable (J19)
 
 The tester could not find how to attack Gravy Bones' allies: every attack went silently at the hero. play.html only; the

@@ -299,10 +299,9 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 /* the green pass: End turn, Pass, No block, No arsenal when the judge lists nothing else this seat can do */
 .btn.primary.go{background:linear-gradient(to bottom,#7FE9BF,var(--you));color:var(--you-ink);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 var(--you-lo),0 8px 16px rgba(0,0,0,.5)}
 .btn.primary.go:active,.btn.primary.go.pressed{background:linear-gradient(to bottom,#5FD4A6,#3CBF8E);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 1px 0 var(--you-lo),0 2px 6px rgba(0,0,0,.5)}
-/* the careful pass (user, 2026-11-30): purple while an action point is left; the first tap arms it, and the armed button wears a bright ring */
+/* the careful pass (user, 2026-11-30; Alpha M4): purple while the judge lists a play besides passing; it asks a 2 s hold (ui/channel.js) */
 .btn.primary.careful{background:linear-gradient(to bottom,#D3BCFF,var(--opp));color:var(--opp-ink);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 var(--opp-lo),0 8px 16px rgba(0,0,0,.5)}
 .btn.primary.careful:active,.btn.primary.careful.pressed{background:linear-gradient(to bottom,#A784F0,#9670E6);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 1px 0 var(--opp-lo),0 2px 6px rgba(0,0,0,.5)}
-.btn.primary.careful.armed{box-shadow:0 0 0 3px #F5F0E4,0 0 18px 4px var(--opp),0 4px 0 var(--opp-lo),0 8px 16px rgba(0,0,0,.5)}
 
 /* =============================== THE ABILITY FACE (ui/card.js AbilityFace; user 2026-11-30) ===============================
    An activated ability has no printed card: its source's art in a window over a brass-framed plate, the kicker, the source's
@@ -342,7 +341,7 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 
 /* THE TARGET CHOOSER (J19, Alpha M3): over the top of the tray while an attack with more than one attack-target is selected;
    one chip per target (>= 44 px), the chosen one lit; the caption says when the target cannot be blocked (CR 7.3.2a) */
-.tgts{position:absolute;left:0;right:0;bottom:calc(var(--h-hub) + var(--h-hand) + 6px);z-index:var(--z-announce);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.tgts{position:absolute;left:0;right:0;bottom:calc(var(--h-hub) + var(--h-hand) + 6px);z-index:calc(var(--z-glimpse) + 1)   /* above the announcer's scrim and glimpse: a control, never swallowed by a beat */;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 .tgts .cap{font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-1);background:rgba(10,14,16,.78);padding:2px 10px;border-radius:10px;white-space:nowrap}
 .tgts .cap .hint{color:var(--brass-hi)}
 .tgts .row{display:flex;gap:8px;max-width:100%;padding:0 var(--gut);overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x;pointer-events:auto}
@@ -353,3 +352,16 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .tgt.on{background:var(--ink-0);box-shadow:0 0 0 2px var(--brass-hi),0 6px 14px rgba(0,0,0,.5)}
 .tgt.on b{color:var(--ink-inv)}.tgt.on small{color:var(--ink-inv);opacity:.75}
 .tgt.dis{opacity:.45}
+
+/* THE CHANNEL (Alpha M4, ui/channel.js): a weighty button fills while it is held, in its own ink, and fires when full; let go early
+   and the fill drains. The fill sits under the label; `--ch-ms` is the charge the model asked for. */
+.btn.chan{overflow:hidden}
+.btn .chfill{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:0 50%;transform:scaleX(0);background:currentColor;opacity:.24;pointer-events:none;border-radius:inherit}
+.btn .chlab{position:relative;overflow:hidden;text-overflow:ellipsis}
+.btn.charging .chfill{animation:chfill var(--ch-ms,1000ms) linear forwards}
+.btn.fired .chfill{transform:scaleX(1);opacity:.4;animation:chdone .26s ease-out forwards}
+@keyframes chfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes chdone{from{opacity:.45}to{opacity:0}}
+/* a card being held for its preview (1 s): a ring gathers after the first 150 ms, so a tap never flashes it */
+.cd.holding{animation:cdhold .85s linear .15s both}
+@keyframes cdhold{from{box-shadow:var(--e2),0 0 0 0 rgba(245,240,228,0)}to{box-shadow:var(--e2),0 0 0 3px var(--brass-hi)}}

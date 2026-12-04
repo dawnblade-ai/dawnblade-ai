@@ -1,0 +1,65 @@
+/* ============================================================
+   ui/channel.js — DawnUIChannel: THE CHANNEL BUTTON (Alpha M4, docs/ALPHA.md §1; user rulings 2026-12-03/04).
+   A press on a weighty button is a CHANNEL: hold it while a charge fills (a fill in the button's own colour, `.chan`), and it
+   fires when the charge completes; let go early and nothing happens. The weight is the caller's (the table's model says it in
+   ms: `primary.hold`). A plain tap never fires a channel; a keyboard press (Enter / Space: a click with no pointer behind it)
+   fires at once, because a key is already a deliberate act.
+
+   `root.DAWN_CHANNEL` scales every charge (default 1). A drive sets it to 0 (tools/ui-drive.js openPage) so its clicks act as
+   they always did; the channel's own drive section sets it back to 1 and holds.
+   ============================================================ */
+(function(root, factory){
+  if(typeof module === "object" && module.exports) module.exports = factory(root);
+  else root.DawnUIChannel = factory(root);
+})(typeof self !== "undefined" ? self : this, function(root){
+
+const P = root.htmPreact || {};
+const html = P.html, useRef = P.useRef, useEffect = P.useEffect;
+
+/* the charge a hold needs, in ms, after the page's scale (a drive's 0 makes every channel a tap) */
+function scaled(ms){
+  const G = typeof globalThis !== "undefined" ? globalThis : root, v = root.DAWN_CHANNEL != null ? root.DAWN_CHANNEL : G.DAWN_CHANNEL;
+  const k = v == null ? 1 : +v;
+  return ms > 0 && k > 0 ? Math.round(ms * k) : 0;
+}
+
+/* THE FIRE CUE: a short haptic where the phone has one, and the audio module's tick when it is loaded */
+function cue(){
+  try { if(root.navigator && root.navigator.vibrate) root.navigator.vibrate(12); } catch(e){}
+  try { const A = root.DawnUIAudio, au = A && (A.cue ? A : A.shared); if(au && au.cue) au.cue("select", {gain: .8}); } catch(e){}
+}
+
+/* <ChannelButton ms cls b label disabled armKey onFire/>: `armKey` names what the button would do; when it changes mid-hold
+   (the state moved under the finger) the charge is dropped, never fired at the new action */
+function ChannelButton(p){
+  const r = useRef({t: 0, id: null, el: null, fired: 0});
+  const R = r.current;
+  const stop = () => { if(R.t){ root.clearTimeout(R.t); R.t = 0; } R.id = null; if(R.el){ R.el.classList.remove("charging"); R.el.style.removeProperty("--ch-ms"); } };
+  useEffect(() => stop, [p.armKey]);
+  useEffect(() => stop, []);
+  const ms = scaled(p.ms || 0);
+  const down = e => {
+    if(p.disabled || !ms || (e.button != null && e.button > 0)) return;
+    stop();
+    R.el = e.currentTarget; R.id = e.pointerId;
+    R.el.style.setProperty("--ch-ms", ms + "ms");
+    /* restart the fill from empty (a class removed and added in one frame does not restart a CSS animation) */
+    void R.el.offsetWidth; R.el.classList.add("charging");
+    const fire = p.onFire;
+    R.t = root.setTimeout(() => { R.t = 0; const el = R.el; stop(); R.fired = Date.now(); if(el){ el.classList.add("fired"); root.setTimeout(() => el.classList.remove("fired"), 260); } cue(); fire(); }, ms);
+  };
+  const up = e => { if(R.id != null && e.pointerId === R.id) stop(); };
+  const click = e => {
+    if(p.disabled) return;
+    /* no channel at all (a scale of 0, a weightless button): the click is the act */
+    if(!ms) return p.onFire();
+    /* a keyboard activation has no pointer behind it (detail 0): it is deliberate, it fires */
+    if(e.detail === 0 && Date.now() - R.fired > 400) return p.onFire();
+  };
+  return html`<button class=${p.cls + (ms ? " chan" : "")} data-tap data-b=${p.b} data-hold=${ms || undefined} disabled=${p.disabled}
+    onPointerDown=${down} onPointerUp=${up} onPointerCancel=${up} onPointerLeave=${up} onClick=${click} onContextMenu=${e => e.preventDefault()}>
+    <i class="chfill" aria-hidden="true"></i><span class="chlab">${p.label}</span></button>`;
+}
+
+return {ChannelButton, scaled, cue};
+});

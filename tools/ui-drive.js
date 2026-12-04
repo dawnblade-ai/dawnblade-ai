@@ -15,7 +15,7 @@
    Viewports (visible CSS px): 375x548 (SE with toolbars), 393x660 (iPhone with toolbars), 430x932 (Pro Max), 393x852.
 
    STATES    (step 3) a fresh local game is PLAYED by taps and held to the mockups it can reach: T2 select, T3 / T3b paying,
-             T4 your attack on the chain, T10 inspect (hold 400 ms). Names a live state cannot reach are listed with the reason.
+             T4 your attack on the chain, T10 inspect (hold 1 s, Alpha M4). Names a live state cannot reach are listed with the reason.
    PLAY      from the deal, tap through whole turns at 393x660 (play, pay, pass, END TURN, the AI answering paced, defend, the
              arsenal, whatever sheet the engine asks): zero page errors, zero policy-refused / stalled events, life totals move.
    --art     card images come from the real host (fetched with curl through the sandbox proxy, cached), not grey stand-ins,
@@ -28,7 +28,7 @@
              the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|states|play|mat|targets]
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|states|play|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -168,6 +168,9 @@ async function openPage(pw, browser, engine, vp, url, errors, art, init){
     if(r.error) fail(r.error);
     route.fulfill({ status: r.status || 200, contentType: r.contentType, body: r.body, headers: { "access-control-allow-origin": "*" } });
   });
+  /* THE CHANNEL (Alpha M4, ui/channel.js): a drive's click acts at once (every charge scaled to 0); a URL with `channel=1` keeps the
+     real charges, for the section that holds them (runChannel) */
+  if(!/[?&]channel=1\b/.test(url)) await page.addInitScript(() => { window.DAWN_CHANNEL = 0; });
   if(init) await page.addInitScript(init);
   await page.goto(url);
   return { page, context };
@@ -410,10 +413,10 @@ async function runStates(pw, browser, engine, vp, opts){
       await card(P, c.name).click(); await P.waitForTimeout(120);
       ask(await P.locator(".handrow .cd.sel").count() === 0, "T2: a second tap did not put the card down");
     }
-    /* T10: hold a card 400 ms */
+    /* T10: hold a card 1 s (Alpha M4); J12: the release of that hold leaves it OPEN; a fresh tap on the veil closes it */
     {
       const box = await P.locator('[data-b="hand-0"]').boundingBox();
-      await P.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await P.mouse.down(); await P.waitForTimeout(520); await P.mouse.up();
+      await P.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await P.mouse.down(); await P.waitForTimeout(1150); await P.mouse.up();
       await P.waitForSelector(".inspect .sheet", { timeout: 2000 }).catch(() => {});
       const t = await P.locator(".inspect .sheet h2").innerText().catch(() => null);
       ask(t && t.toLowerCase() === hand[0].name.toLowerCase(), "T10: holding a card did not open it (" + t + ")");
@@ -424,6 +427,11 @@ async function runStates(pw, browser, engine, vp, opts){
       await cmp("T10", "table-10-inspect.html", { only: ["veil", "inspect-card", "sheet", "primary", "hub", "bout"], part: { sheet: "xw", veil: "xw", "inspect-card": "c" }, skip: {} });
       await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(100);
       ask(await P.locator(".inspect").count() === 0, "T10: Close did not close it");
+      /* J12: open it again by a hold; a fresh tap on the veil (anywhere) closes it */
+      await P.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await P.mouse.down(); await P.waitForTimeout(1150); await P.mouse.up(); await P.waitForTimeout(300);
+      ask(await P.locator(".inspect").count() === 1, "J12: the release of the hold closed the inspect");
+      await P.mouse.click(8, (await P.evaluate(() => innerHeight)) * 0.4); await P.waitForTimeout(150);
+      ask(await P.locator(".inspect").count() === 0, "J12: a tap on the veil did not close the inspect");
     }
     /* T3b / T3: pay for a costed card */
     const cur = await handOf(P);
@@ -589,15 +597,11 @@ async function runStates2(pw, browser, engine, vp, opts){
     /* T9: end your turn; the arsenal question; select a card; SET IN ARSENAL (v7.28: the drop slot left with the lane) */
     {
       const P = await open(`?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`);
-      /* v7.30 THE CAREFUL PASS (user, 2026-11-30): with an action point left and plays to make, End turn is purple and the first tap
-         only arms it; the second sends it */
+      /* v7.36 THE CHANNEL (Alpha M4): with plays to make, End turn is purple and asks a 2 s hold (the drive's click acts at once) */
       const careful = await P.locator('.hub [data-b="primary"].careful').count();
+      ask(+(await P.locator('.hub [data-b="primary"]').getAttribute("data-hold").catch(() => 0) || 0) === 0, "T9: a drive's primary should carry no charge (DAWN_CHANNEL 0)");
+      if(!careful) res.diffs.push("T9: End turn with plays to make is not purple");
       await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(150);
-      if(careful){
-        ask(/^tap again to end turn$/i.test(await primaryText(P)), "T9: the first tap on a purple End turn should arm it (" + await primaryText(P) + ")");
-        ask(!(await P.locator(".stage .ask").count()), "T9: one tap on a purple End turn ended the turn");
-        await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(150);
-      } else res.diffs.push("T9: End turn with an action point left and plays to make is not purple");
       const askT = await P.locator(".stage .ask").innerText().catch(() => "");
       if(!/arsenal/i.test(askT)) res.diffs.push("T9: the arsenal question did not open (" + askT + ")");
       else {
@@ -623,7 +627,7 @@ async function runStates2(pw, browser, engine, vp, opts){
         if(!(await perm.count())) res.bad.push("permanents: the board holds one but none is drawn");
         else {
           const box = await perm.boundingBox();
-          await P.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await P.mouse.down(); await P.waitForTimeout(520); await P.mouse.up();
+          await P.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await P.mouse.down(); await P.waitForTimeout(1150); await P.mouse.up();
           await P.waitForSelector(".inspect .sheet", { timeout: 2000 }).catch(() => {});
           ask(await P.locator(".inspect .sheet").count() === 1, "permanents: holding one did not open it");
         }
@@ -855,6 +859,49 @@ async function runTargets(pw, browser, engine, vp, opts){
     res.notes.push(`J19 ${pick.name} -> ${pick.ally}`);
     ask(!(await P.evaluate(() => DawnUIApp.session().events().some(e => e.t === "policy-refused" || e.t === "stalled"))), "J19: policy refused / stalled");
   } catch(e){ if(e) res.bad.push("drive error: " + String(e && e.message || e).split("\n")[0]); }
+  if(a) await a.context.close();
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
+/* ---------- Alpha M4: THE CHANNEL (ui/channel.js), with the real charges (`channel=1`) ----------
+   iyslander vs viserai (seed 2, you on the play): End turn with plays left asks 2 s (purple) — a 0.4 s press does nothing, the fill runs
+   while held, a full hold ends the turn; a selected play asks 1 s — a 0.4 s press does nothing, a 1.2 s hold opens its payment. */
+async function runChannel(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  let a;
+  try {
+    a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0&channel=1` + UNASKED, errors, opts.art);
+    const P = a.page;
+    await P.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); await settle(P);
+    const pr = P.locator('.hub [data-b="primary"]');
+    const hold = async ms => { const b = await pr.boundingBox(); await P.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await P.mouse.down();
+      await P.waitForTimeout(Math.min(ms, 250)); const mid = await pr.evaluate(e => ({ charging: e.classList.contains("charging"), w: (e.querySelector(".chfill") || {}).getBoundingClientRect ? e.querySelector(".chfill").getBoundingClientRect().width : 0 }));
+      await P.waitForTimeout(Math.max(0, ms - 250)); await P.mouse.up(); await P.waitForTimeout(150); return mid; };
+    const turn0 = await P.evaluate(() => DawnUIApp.session().state().turn);
+    ask(/^end turn$/i.test(await primaryText(P)), "CH: the primary should read End turn (" + await primaryText(P) + ")");
+    ask(+(await pr.getAttribute("data-hold")) === 2000 && await P.locator('.hub [data-b="primary"].careful').count() === 1, "CH: End turn with plays left should ask 2000 ms, purple (" + await pr.getAttribute("data-hold") + ")");
+    /* a play first: 1 s */
+    const c = P.locator(".handrow .cd.hand.ready").first();
+    await c.click(); await P.waitForTimeout(120);
+    ask(+(await pr.getAttribute("data-hold")) === 1000, "CH: a selected play should ask 1000 ms (" + await pr.getAttribute("data-hold") + ")");
+    let mid = await hold(400);
+    ask(mid.charging, "CH: a held play button does not show its charge (.charging)");
+    ask(!(await P.evaluate(() => { const s = DawnUIApp.session().state(); return !!(s.pending || s.pend || (s.stack || []).length); })), "CH: a 0.4 s press fired a 1 s play");
+    await hold(1250);
+    ask(await P.evaluate(() => { const s = DawnUIApp.session().state(); return !!(s.pending || s.pend || (s.stack || []).length) || s.sides[0].hand.length < 4; }), "CH: a 1.25 s hold did not make the play");
+    /* back to rest: cancel a payment if one opened */
+    if(await P.evaluate(() => { const s = DawnUIApp.session().state(); return !!(s.pending && s.pending.kind === "pay"); })) { await P.locator('.hub [data-b="hub-left"]').click(); await P.waitForTimeout(150); }
+    if(/^end turn$/i.test(await primaryText(P))){
+      mid = await hold(400);
+      ask(mid.charging && mid.w > 0, "CH: End turn does not fill while held");
+      ask(await P.evaluate(t => DawnUIApp.session().state().turn === t && DawnUIApp.session().state().phase === "action", turn0), "CH: a 0.4 s press ended the turn");
+      await hold(2250);
+      ask(await P.evaluate(t => { const s = DawnUIApp.session().state(); return s.turn !== t || s.phase !== "action"; }, turn0), "CH: a 2.25 s hold did not end the turn");
+      res.notes.push("CH play 1 s · end turn 2 s");
+    } else res.diffs.push("CH: the play left no End turn to hold (" + await primaryText(P) + ")");
+  } catch(e){ res.bad.push("drive error: " + String(e && e.message || e).split("\n")[0]); }
   if(a) await a.context.close();
   errors.forEach(e => res.bad.push(e));
   return res;
@@ -1419,6 +1466,7 @@ async function main(){
       if(want("states4")) for(const vp of VIEWPORTS) report(await runStates4(pw, browser, engine, vp, o), "states4");
       if(want("states3")) for(const vp of VIEWPORTS) report(await runStates3(pw, browser, engine, vp, o), "states3");
       if(want("targets")) for(const vp of VIEWPORTS) report(await runTargets(pw, browser, engine, vp, o), "targets");
+      if(want("channel")) for(const vp of VIEWPORTS) report(await runChannel(pw, browser, engine, vp, o), "channel");
       if(want("mat")) for(const vp of VIEWPORTS) report(await runMat(pw, browser, engine, vp, o), "mat");
       if(want("mat") && engine === "chromium") report(await runPanFrames(pw, browser, engine, o), "panfps");
       if(want("play")) report(await runPlay(pw, browser, engine, { ...o, turns: +arg("--turns") || 5, needs: true, pace: arg("--pace"), vp: arg("--vp") ? arg("--vp").split("x").map(Number) : null }), "play");
