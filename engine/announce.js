@@ -19,7 +19,8 @@
 
    A line is {k, seat, head, sub, card, cards, pitched, n, ga}:
      k        attack | play | ability | hero | block | noblock | arsenal |
-              pitch | hit | blocked | life | turn | over
+              pitch | effect | hit | blocked | life | turn | over
+              (effect: what a card's text did, from the feed — `lines` holds each clause)
      seat     who is speaking (the actor), or whose life / turn it is
      head     the big words: a card's name, or the phrase ("NO BLOCK")
      sub      the small words: "attacking for 4", "instant", "a card, face down"
@@ -133,6 +134,102 @@ function newAttack(prev, next){
 const swings = c => T.isWeaponType(c);
 const atkWords = p => (swings(p.card) ? "swinging for " : "attacking for ") + (p.total | 0);
 
+/* EVERY EFFECT IS SAID (v7.34, ALPHA M2 — the cycle's #1 QoL; tester J11 "the card text triggered and dealt 2 arcane",
+   J21 "Strongest Survive's reveal needs to be announced"). The engine already NARRATES every resolved clause in the shared
+   feed, in the effect voice `<card>: <what it did>` (effects.js `L(n, srcName + ": …")`), and the feed is public by design
+   (HIDDEN HANDS H1: a line naming a card the reader may not see is tagged `feedTo` for its seat, and the feed-leak drill
+   holds it). So an effect line is the step's NEW feed lines in that voice, one line per source card, in feed order —
+   never a line tagged for the other seat, never a fact of this file's own.
+   QUIET: the effect voice also carries the engine's own bookkeeping (a gate that did not open, a static note, a cost
+   already paid, the go again the attack beat already says). Each pattern below names one such shape; the census in
+   test/announce.test.js holds every effect-voice shape self-play reaches either SAID or matched here. */
+const QUIET = [
+  /^condition not met\b/i,                       /* a gate that did not open: nothing happened */
+  /^go again — action point kept\.?$/i,          /* the attack beat's GO AGAIN already says it */
+  /^static — /i, /^additional cost — /i, /^drawback — /i,   /* rules notes, not events */
+  /^an activated ability — /i, /^a hero ability lets /i, /^a standing permission\b/i,
+  /^it attacks through its own ability\b/i,
+  /\bis on the stack — either seat may answer\b/i,
+  /^\d+ unspent “this turn” grants? expires? with the turn\.?$/i,
+  /\btaps to pay — tapped until\b/i,
+  /\bbanished from the soul — the cost is paid\.?$/i,
+  /— the cost is paid\.?$/i,
+  /^no card named .* in the database\b/i, /\bnot in the card database\b/i,
+  /^whether its damage lands waits on\b/i
+];
+const quietLine = t => QUIET.some(r => r.test(t));
+/* THE EFFECT VOICE, AND ONLY IT: "<source>: <what it did>", the source a NAME — no sentence punctuation in it, and a dash only
+   as "— ability" / "— hero power". A narrated sentence that merely contains a colon later ("X resolves for 1. Wall of 3 —
+   Y: …") is not a source speaking. -> [line, source, body] or null. */
+const effectVoice = t => {
+  const m = /^([^:\n]{2,64}): (.+)$/.exec(String(t || ""));
+  if(!m) return null;
+  const src = m[1];
+  if(/[.!?]/.test(src)) return null;
+  if(/ — /.test(src) && !/ — (?:ability|hero power)$/i.test(src)) return null;
+  return m;
+};
+const textOf = f => typeof f === "string" ? f : (f && (f.t || f.text)) || "";
+function effectLines(prev, next, viewer, seen, actor){
+  const pf = prev.feed || [], nf = next.feed || [];
+  if(nf.length <= pf.length) return [];
+  const to = next.feedTo || {}, order = [], by = new Map();
+  for(let i = pf.length; i < nf.length; i++){
+    if(to[i] != null && to[i] !== viewer) continue;
+    const m = effectVoice(textOf(nf[i]));
+    if(!m) continue;
+    const src = plain(m[1].trim()), body = m[2].trim();
+    if(!src || quietLine(body)) continue;
+    if(!by.has(src)){ by.set(src, []); order.push(src); }
+    by.get(src).push(body);
+  }
+  return order.map(src => {
+    const card = findSeen(next, src, seen) || findSeen(prev, src, seen);
+    let owner = card ? ownerOf(next, card) : null;
+    /* NO CARD TO ASK (a hero's ability, a keyword): the seat the source names ("Viserai's hero ability", "Azalea — hero
+       power"), else the attack's controller, else the turn's — never merely whoever acted (a pass can carry the other seat's
+       trigger) */
+    if(owner == null) owner = heroSeat(next, src);
+    if(owner == null) owner = next.pend && next.pend.by != null ? next.pend.by : next.turnPlayer != null ? next.turnPlayer : actor;
+    return {k: "effect", seat: owner, head: src, sub: by.get(src).join(" · "), lines: by.get(src), card: card || null};
+  });
+}
+/* the seat a source names by its hero: the full name, or its first word as a possessive / before a dash */
+function heroSeat(g, src){
+  for(let i = 0; i < 2; i++){
+    const nm = String(sideOf(g, i).name || ""), first = nm.split(/[ ,]/)[0];
+    if(!nm) continue;
+    if(src === nm || src.indexOf(nm + " ") === 0 || src.indexOf(nm + "'s") === 0 || (first && (src.indexOf(first + "'s ") === 0 || src.indexOf(first + " — ") === 0))) return i;
+  }
+  return null;
+}
+/* the card a source name names, only where the viewer may know it (a glimpse never reveals) */
+function findSeen(g, name, seen){
+  const hit = c => c && plain(nameOf(c)) === name && seen(c);
+  for(const sd of g.sides || []){
+    for(const z of ["gear", "grave", "pitch", "banish", "soul", "hand", "intimidated"]) for(const c of sd[z] || []) if(hit(c)) return c;
+    if(hit(sd.arsenal)) return sd.arsenal;
+    for(const b of sd.board || []) if(b && hit(b.card || b)) return b.card || b;
+  }
+  if(g.pend && hit(g.pend.card)) return g.pend.card;
+  for(const l of g.stack || []) if(l && hit(l.card)) return l.card;
+  for(const e of g.chainCards || []) { const c = e && (e.card || e); if(hit(c)) return c; }
+  return null;
+}
+function ownerOf(g, card){
+  const k = String(card.uid);
+  for(let i = 0; i < 2; i++){
+    const sd = sideOf(g, i);
+    for(const z of ["gear", "grave", "pitch", "banish", "soul", "hand", "intimidated"]) if((sd[z] || []).some(c => c && String(c.uid) === k)) return i;
+    if(sd.arsenal && String(sd.arsenal.uid) === k) return i;
+    if((sd.board || []).some(b => b && (String(b.uid) === k || (b.card && String(b.card.uid) === k)))) return i;
+  }
+  if(g.pend && g.pend.card && String(g.pend.card.uid) === k && g.pend.by != null) return g.pend.by;
+  for(const l of g.stack || []) if(l && l.card && String(l.card.uid) === k && l.seat != null) return l.seat;
+  for(const e of g.chainCards || []) if(e && e.card && String(e.card.uid) === k && e.by != null) return e.by;
+  return null;
+}
+
 /* WHAT IS SAID. `step` = {seat, action, prev, next} (local.js onStep). */
 function say(step, viewer){
   const {seat, action: a, prev, next} = step || {};
@@ -183,6 +280,8 @@ function say(step, viewer){
   /* what a seat pitched with no play of its own to carry it (a "pay or" prompt, a cost settled later) */
   [0, 1].forEach(i => { if(pitched[i].length) out.push({k: "pitch", seat: i, head: "PITCH", sub: pitched[i].map(nameOf).join(", "), card: null, pitched: pitched[i]}); });
 
+  /* WHAT THE CARDS DID: every effect, said (v7.34, ALPHA M2) — after the play that caused it, before the damage it adds up to */
+  for(const l of effectLines(prev, next, viewer, seen, seat)) out.push(l);
   /* A LINK RESOLVED: hit, or turned away */
   const pc = prev.chain || [], nc = next.chain || [];
   if(nc.length > pc.length){
@@ -233,5 +332,5 @@ function marks(step){
 /* the words a voice says for a line (Web Speech, optional): the headline and its small words */
 const spoken = l => !l ? "" : [l.head, l.sub].filter(Boolean).join(", ").replace(/\bHIT\b/, "hit").toLowerCase();
 
-return {say, marks, spoken, cardAt, playedBy};
+return {say, marks, spoken, cardAt, playedBy, quietLine, effectVoice, QUIET};
 });

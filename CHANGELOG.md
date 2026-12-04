@@ -1,3 +1,29 @@
+## v7.34 — ALPHA M2: every card effect is announced (J11, J21), and the announcer takes its time
+
+The user's #1 quality-of-life item for the Alpha ("they let me check that the right thing happened"). play.html only.
+
+- **Effect beats** (`engine/announce.js`, new line kind `effect`): the engine already narrates every resolved clause in
+  the shared feed in the effect voice, `<card>: <what it did>`. Each step's new lines in that voice become one line per
+  source card, in feed order: "VISERAI · VEXING MALICE — 2 arcane damage." (J11), "STRONGEST SURVIVE — Enigma reveals Enigma
+  Chimera (8 power, more than the 6 dealt) — no discard." (J21). Said for BOTH seats (your own card's text too). A line tagged
+  for the other seat (`feedTo`, HIDDEN HANDS) is never said; a card is glimpsed only where the viewer may see it. A source
+  with no card (a hero ability, a keyword) is said by the seat it names, else the attack's controller or the turn's seat.
+  `QUIET` names the engine's bookkeeping shapes that are not events ("condition not met", static notes, a cost already
+  paid, the go again the attack beat already says, the stack note). `effectVoice` rejects a narrated sentence that merely
+  holds a colon later. Measured over 17 self-play games: ~24 effect beats a game, never more than 3 in one step.
+- **The slab wraps for an effect** (`ui/announce-view.js` kind `effect`, `.an-slab.fx`): sentence case, up to three lines;
+  cost glyphs said as words ({p} → power, {d} → defense, {r}{r} → 2 resource, {c} → chi).
+- **Holds a little longer** (tokens + the director's fallback): the opponent's announcement 1500 → 1900 ms, your own glimpse
+  560 → 750 ms, THE LINGER floor 1000 → 1200 ms. Quick and Instant speeds are unchanged.
+- **A hold starts once its art has decoded:** every beat that shows card art carries `ready` (the decode of each clone it
+  shows), which the director already honoured but nothing passed; the wait's cap 250 → 600 ms.
+- **Both decks' art is fetched at the deal** (`session.preloadArt`): every distinct image of both builds requested once,
+  off the frame path, at local and networked deals (the decks are public precon lists).
+- Drills: `test/announce.test.js` — the CENSUS (every effect-voice line self-play reaches is said or one of the named quiet
+  shapes; sabotaged two ways: no effect lines, a QUIET that swallows all), J11 + J21 said with the card, a private line
+  stays private, the seat a sourceless effect belongs to. `test/ui-director.test.js` and MOTION.md carry the new holds.
+  Driven at 393x852 (Chromium): effect slabs show over three matchups, one or two lines, no horizontal scroll, no page error.
+
 ## v7.33 — ALPHA M1: three engine bugs from the tester's first week (J22+J27, J28, J23)
 
 The first release of the ALPHA chapter (`ALPHA-TIMELINE.md` on `findings/queue`, M1). Every fix is in the shared engine, so

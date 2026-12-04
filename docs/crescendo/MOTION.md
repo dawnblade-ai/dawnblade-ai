@@ -104,8 +104,8 @@ Small on purpose. If a new animation needs a new duration, it is wrong or this t
 | `--m-std` | **220ms** | standard travel: a card moving zone to zone, a bar slide, a hand gap closing |
 | `--m-emph` | **380ms** | emphatic: a big flight (to the glimpse), the turn medallion, the result slab |
 | `--m-slam` | **260ms** | the announcement slab's slam-in (ease with overshoot) |
-| `--m-glimpse-own` | **560ms** | how long YOUR own played card holds in its glimpse (a confirmation echo; tap skips) |
-| `--m-hold-announce` | **1500ms** | how long the OPPONENT's announcement + glimpse holds (tap skips, press-and-hold keeps) |
+| `--m-glimpse-own` | **750ms** (560 until v7.34, ALPHA M2) | how long YOUR own played card holds in its glimpse (a confirmation echo; tap skips) |
+| `--m-hold-announce` | **1900ms** (1500 until v7.34, ALPHA M2: "holds a little longer"; the linger floor 1000 -> 1200; the art-decode wait capped at 600) | how long the OPPONENT's announcement + glimpse holds (tap skips, press-and-hold keeps) |
 | `--m-ghost-delay` | **420ms** | the bar's ghost segment waits this long before draining |
 | `--m-ghost-drain` | **380ms** | the ghost's drain to the new life |
 
@@ -392,7 +392,7 @@ A setting (Settings → Speed: Standard / Quick / Instant), persisted per device
 | | Standard | Quick | Instant |
 |---|---|---|---|
 | durations | ×1 | ×0.6 | ×0 (cuts) |
-| holds (glimpse/announce) | 1500 / 560 | 700 / 250 | 0 / 0 |
+| holds (glimpse/announce) | 1900 / 750 | 700 / 250 | 0 / 0 |
 | think times | table 4.2 | ×0.5 | 0 for passes, 120 otherwise |
 | hit-stop and shake | full | full | **kept (it is feel, 50–150 ms, and not a delay that costs a player anything)** |
 Instant is "reduced motion plus the feel of the hit"; the announcement slab still appears for 400 ms so the opponent's plays

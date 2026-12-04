@@ -122,8 +122,8 @@ test("readTokens reads the page's custom properties and falls back without one",
 /* ---------- durations: the same event always takes the same time ---------- */
 const STD = {   /* the totals MOTION.md §3 gives, ms from t=0 */
   select: 120, deselect: 120, refuse: 140, fade: 120,
-  play: 1190, reaction: 740, announce: 2160, pitch: 500, block: 510,
-  hit: 210 + 90 + 800, lifegain: 720, prevent: 700, goagain: 600, turn: 342 + 1000 + 270, gearBreak: 340,   /* the turn banner RESTS 1000 ms (THE LINGER, user 2026-11-29) */
+  play: 1380, reaction: 740, announce: 2560,   /* v7.34 (ALPHA M2, "holds a little longer"): the own glimpse 560 -> 750, the announce hold 1500 -> 1900 */ pitch: 500, block: 510,
+  hit: 210 + 90 + 800, lifegain: 720, prevent: 700, goagain: 600, turn: 342 + 1200 + 270, gearBreak: 340,   /* the turn banner RESTS 1200 ms (THE LINGER, user 2026-11-29; 1000 -> 1200 at v7.34) */
   ko: 210 + 1020 + 1180, sheet: 380, rise: 380, drop: 220, arsenal: 300
 };
 test("every beat kind has its MOTION.md duration (standard speed)", () => {
@@ -137,7 +137,7 @@ test("every beat kind has its MOTION.md duration (standard speed)", () => {
   assert.strictEqual(D.total(D.plan(sample("draw"))), 90 + 300, "two dealt cards, the second flips 160+140 after its start");
   assert.strictEqual(D.total(D.plan(sample("start"))), 2300, "game start");
   assert.strictEqual(D.total(D.plan(sample("reaction"))), 220 + 300 + 220);
-  assert.strictEqual(D.total(D.plan(sample("announce", { reaction: true }))), 440 + 1000 + 220, "a reaction announcement holds 900, raised to THE LINGER's 1000");
+  assert.strictEqual(D.total(D.plan(sample("announce", { reaction: true }))), 440 + 1200 + 220, "a reaction announcement holds 1140, raised to THE LINGER's 1200");
   assert.strictEqual(D.total(D.plan(sample("block", { blockers: [{ from: P(1, 1), to: P(2, 2) }, { from: P(1, 1), to: P(2, 2) }] }))), 510 + 40, "40 ms stagger");
 });
 
@@ -204,10 +204,10 @@ test("a lone beat runs for exactly its duration, commits at the end frame and re
   const b = sample("play", { commit() { committed = r.clock.now(); } });
   r.d.enqueue(b);
   let idle = false; r.d.idle().then(() => { idle = true; });
-  r.clock.advance(1189); await null;
+  r.clock.advance(1379); await null;
   assert.strictEqual(committed, -1, "not yet"); assert.strictEqual(idle, false);
   r.clock.advance(1); await null; await null;
-  assert.strictEqual(committed, 1190); assert.strictEqual(idle, true);
+  assert.strictEqual(committed, 1380); assert.strictEqual(idle, true);
   assert.ok(r.calls.length && r.calls.every(a => a.cancelled), "every animation is cancelled at the end");
   assert.deepStrictEqual(r.cues.map(c => [c.name, c.at]), [["slap", 330]], "the slap lands with the card");
   await r.d.idle();   /* already idle: resolves at once */
@@ -223,7 +223,7 @@ test("the queue is strict: one beat at a time, in order, back to back", () => {
   const kinds = ev.map(e => (e.type === "beatstart" ? "+" : "-") + e.kind);
   assert.deepStrictEqual(kinds, ["+announce", "-announce", "+pitch", "-pitch", "+turn", "-turn", "+hit", "-hit"]);
   const starts = ev.filter(e => e.type === "beatstart"), ends = ev.filter(e => e.type === "beatend");
-  assert.deepStrictEqual(starts.map(e => e.at), [0, 2160, 2660, 2660 + 1612]);
+  assert.deepStrictEqual(starts.map(e => e.at), [0, 2560, 3060, 3060 + 1812]);
   ends.forEach((e, i) => { if (starts[i + 1]) assert.strictEqual(starts[i + 1].at, e.at, "next starts when the previous leaves"); });
   assert.strictEqual(r.d.depth(), 0);
 });
@@ -325,7 +325,7 @@ test("a beat that throws in a hook, an unknown kind and a missing element never 
   assert.ok(errs.includes("boom"));
   assert.strictEqual(r.d.depth(), 0);
   const r2 = rig({ resolve: () => null });   /* every element missing: timing stays the same */
-  r2.d.enqueue(sample("play")); r2.clock.advance(1190);
+  r2.d.enqueue(sample("play")); r2.clock.advance(1380);
   assert.strictEqual(r2.d.depth(), 0); assert.strictEqual(r2.calls.length, 0);
 });
 
@@ -340,12 +340,12 @@ test("a queue deeper than 3 plays at 0.6x durations and 0.5x holds until it is s
   const ev = r.events.filter(e => e.type === "beatstart" || e.type === "beatend");
   const starts = ev.filter(e => e.type === "beatstart").map(e => e.at), ends = ev.filter(e => e.type === "beatend").map(e => e.at);
   /* the flag stays on until the queue is <= 1 deep (depth 5,4,3,2 accelerated; the last beat alone is standard) */
-  for (let i = 0; i < 4; i++) assert.strictEqual(ends[i] - starts[i], Math.round((440 + 220) * .6 + 1000), "beat " + i + " accelerated: the hold halves to 750, floored at THE LINGER's 1000");
-  assert.strictEqual(ends[4] - starts[4], 2160, "the last one is standard again");
+  for (let i = 0; i < 4; i++) assert.strictEqual(ends[i] - starts[i], Math.round((440 + 220) * .6 + 1200), "beat " + i + " accelerated: the hold halves to 950, floored at THE LINGER's 1200");
+  assert.strictEqual(ends[4] - starts[4], 2560, "the last one is standard again");
   const r2 = rig(); for (let i = 0; i < 3; i++) r2.d.enqueue(sample("announce"));
   r2.clock.advance(100000);
   const e2 = r2.events.filter(e => e.type === "beatend").map(e => e.at);
-  assert.deepStrictEqual(e2, [2160, 4320, 6480], "3 deep is not 'deeper than 3'");
+  assert.deepStrictEqual(e2, [2560, 5120, 7680], "3 deep is not 'deeper than 3'");
 });
 
 test("speed: quick and instant change durations and holds, never the hit-stop", () => {
@@ -367,13 +367,13 @@ test("reduced motion: flights are cuts, the announcement is kept, hit-stop and s
   const rmPlan = (k, x) => D.plan(sample(k, x), { rm: true });
   /* the announcement: opacity fade of --m-fast, the same 1.5 s hold, no slide */
   const a = rmPlan("announce");
-  assert.deepStrictEqual(a.map(p => p.len), [120, 1500, 120]);
+  assert.deepStrictEqual(a.map(p => p.len), [120, 1900, 120]);
   for (const p of a) for (const i of p.items) for (const f of i.kf) assert.ok(!("transform" in f && i.role === "slab"), "no slide on the slab");
   assert.deepStrictEqual(a[0].items.find(i => i.role === "slab").kf, [{ opacity: 0 }, { opacity: 1 }]);
   /* a play: every flight a cut (zero duration), the own glimpse hold stays */
   const p = rmPlan("play");
   assert.ok(p.every(ph => ph.items.every(i => i.dur === 0 && i.at === 0)));
-  assert.strictEqual(p[1].len, 560);
+  assert.strictEqual(p[1].len, 750);
   /* a hit: number swap (the hook), a 120 ms opacity flash, nothing else moves */
   const h = rmPlan("hit");
   assert.deepStrictEqual(h.map(x => x.items.map(i => i.role)), [[], ["flash"]]);
@@ -391,7 +391,7 @@ test("reduced motion: flights are cuts, the announcement is kept, hit-stop and s
   /* sound is independent of reduced motion */
   assert.ok(a[0].cues.some(c => c.name === "thud")); assert.ok(h[1].cues.some(c => c.name === "hit3"));
   /* the scheduler honours the flag, live */
-  const r = rig({ reduceMotion: () => true }); r.d.enqueue(sample("announce")); r.clock.advance(1740);
+  const r = rig({ reduceMotion: () => true }); r.d.enqueue(sample("announce")); r.clock.advance(2140);
   assert.strictEqual(r.d.depth(), 0);
   const r2 = rig(); r2.d.reduce(true); r2.d.enqueue(sample("hit")); r2.clock.advance(120); assert.strictEqual(r2.d.depth(), 0);
   /* a beat that is all cuts finishes inside its own start: the queue must still move on (it once stuck on the finished run) */
@@ -399,7 +399,7 @@ test("reduced motion: flights are cuts, the announcement is kept, hit-stop and s
   const seen3 = []; ["arsenal", "pitch", "play"].forEach(k => r3.d.enqueue(sample(k, { commit() { seen3.push(k); } })));
   r3.clock.advance(1);
   assert.deepStrictEqual(seen3, ["arsenal", "pitch"], "zero-length beats run back to back at once");
-  r3.clock.advance(560); assert.deepStrictEqual(seen3, ["arsenal", "pitch", "play"]); assert.strictEqual(r3.d.depth(), 0);
+  r3.clock.advance(750); assert.deepStrictEqual(seen3, ["arsenal", "pitch", "play"]); assert.strictEqual(r3.d.depth(), 0);
   const r4 = rig({ speed: "instant", reduceMotion: true }); let n4 = 0; r4.d.enqueue(sample("arsenal", { commit() { n4++; } }));
   r4.clock.advance(1); assert.strictEqual(n4, 1); assert.strictEqual(r4.d.running(), null); r4.d.idle();
 });
@@ -412,7 +412,7 @@ test("will-change is set only while a beat runs and on at most 12 elements", () 
   r.d.enqueue(sample("play", { els }));
   r.clock.advance(1);
   assert.ok(r.willOn.size > 0 && r.willOn.size <= 12, "on while running: " + r.willOn.size);
-  r.clock.advance(1189);
+  r.clock.advance(1379);
   assert.strictEqual(r.willOn.size, 0, "off at the end");
   assert.ok(r.willMax() <= 12);
   /* a queued beat is warmed behind the running one, and cooled too */
@@ -439,14 +439,14 @@ test("FLIP: measures first and last once, animates the delta to rest", () => {
   assert.strictEqual(D.flipDelta(null, { x: 0, y: 0, w: 1, h: 1 }), null);
 });
 
-test("a ready promise holds a flight until the art is decoded (but never past 250 ms)", async () => {
+test("a ready promise holds a flight until the art is decoded (but never past 600 ms)", async () => {
   const r = rig(); let res; const ready = new Promise(x => { res = x; });
   r.d.enqueue(sample("play", { ready }));
   r.clock.advance(100); assert.strictEqual(r.calls.length, 0, "waiting on the decode");
   res(); await ready; await null;
   assert.ok(r.calls.length > 0, "started on decode");
   const r2 = rig(); r2.d.enqueue(sample("play", { ready: new Promise(() => {}) }));
-  r2.clock.advance(250); assert.ok(r2.calls.length > 0, "the cap starts it");
+  r2.clock.advance(600); assert.ok(r2.calls.length > 0, "the cap starts it");
 });
 
 test("keep: the end pose is the item's own last keyframe, EXACTLY, whatever the engine sampled (WebKit left translateY 3.36 on the prompt sheet)", () => {
@@ -483,7 +483,7 @@ test("the turn medallion rests at identity after every turn, whichever way it wa
   assert.ok(!mirrored(rm[rm.length - 1].transform));
   /* and written for real: the element's inline transform after the beat */
   const el = { style: {} }, r = rig({ resolve: role => role === "medal" ? el : null });
-  r.d.enqueue({ kind: "turn", els: {} }); r.clock.advance(1612);
+  r.d.enqueue({ kind: "turn", els: {} }); r.clock.advance(1812);
   assert.ok(!mirrored(el.style.transform), "inline: " + el.style.transform);
 });
 

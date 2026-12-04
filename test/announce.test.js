@@ -188,3 +188,58 @@ test("what a seat pitched is said to both seats, in the action that pitched it (
   }
   assert.ok(pitches > 40, "too few pitches to prove anything: " + pitches);
 });
+
+/* ---- EVERY EFFECT IS SAID (v7.34, ALPHA M2; tester J11, J21) -------------------------------------------------
+   The census: over the whole-game sample, every effect-voice feed line (`<card>: <what it did>`) is either SAID (an
+   `effect` line from some seat's view carries it) or matched by one of announce.js's named QUIET shapes. A new clause
+   whose line nobody hears fails here; so does a QUIET pattern that swallows everything (the control below). */
+test("CENSUS: every effect-voice feed line is said, or is one of the named quiet shapes (M2)", {skip}, () => {
+  let said = 0, quiet = 0, missed = [];
+  for(const G0 of games()) for(const st of G0.steps){
+    const pf = st.prev.feed || [], nf = st.next.feed || [];
+    const heard = new Set();
+    for(const viewer of [0, 1]) for(const l of A.say(st, viewer)) if(l.k === "effect") (l.lines || []).forEach(b => heard.add(l.head + ": " + b));
+    for(let i = pf.length; i < nf.length; i++){
+      const t = typeof nf[i] === "string" ? nf[i] : "";
+      const m = A.effectVoice(t);
+      if(!m) continue;
+      const key = m[1].trim().replace(/\s+[—-]\s+ability$/i, "") + ": " + m[2].trim();
+      if(heard.has(key)) said++;
+      else if(A.quietLine(m[2].trim())) quiet++;
+      else missed.push(t);
+    }
+  }
+  assert.deepEqual(missed.slice(0, 8), [], missed.length + " effect lines were neither said nor named quiet");
+  assert.ok(said > 50, "the sample must SAY effects, or the census proves nothing (said " + said + ")");
+  assert.ok(said > quiet / 4, "QUIET must not swallow the feed (said " + said + ", quiet " + quiet + ")");
+});
+
+test("J11 + J21: a trigger's arcane and a reveal are SAID, with the card", {skip}, () => {
+  const card = {uid: "vm1", name: "Vexing Malice", pitch: 1};
+  const base = {turn: 1, turnPlayer: 0, sides: [{hp: 20, grave: [card]}, {hp: 20}], feed: ["Viserai plays Vexing Malice."]};
+  const next = {...base, sides: [{hp: 20, grave: [card]}, {hp: 18}],
+    feed: [...base.feed, "Vexing Malice is on the stack — either seat may answer at instant speed before it resolves.",
+           "Vexing Malice: 2 arcane damage.", "Strongest Survive: Enigma reveals Enigma Chimera (8{p}, more than the 6 dealt) — no discard."]};
+  const ls = A.say({seat: 0, action: {t: "pass"}, prev: base, next}, 1).filter(l => l.k === "effect");
+  assert.deepEqual(ls.map(l => l.head), ["Vexing Malice", "Strongest Survive"], "one line per source, in feed order; the stack note is quiet");
+  assert.equal(ls[0].sub, "2 arcane damage.");
+  assert.equal(ls[0].card && ls[0].card.uid, "vm1", "the card is glimpsed where the viewer may see it");
+  assert.equal(ls[0].seat, 0, "said by the seat whose card it is");
+  assert.match(ls[1].sub, /reveals Enigma Chimera/);
+  /* a line tagged for the other seat (feedTo) is never said to this one */
+  const priv = {...next, feedTo: {2: 0}};
+  assert.deepEqual(A.say({seat: 0, action: {t: "pass"}, prev: base, next: priv}, 1).filter(l => l.k === "effect").map(l => l.head),
+    ["Strongest Survive"], "a private line stays private");
+  assert.deepEqual(A.say({seat: 0, action: {t: "pass"}, prev: base, next: priv}, 0).filter(l => l.k === "effect").map(l => l.head),
+    ["Vexing Malice", "Strongest Survive"], "and its own seat hears it");
+});
+
+test("an effect with no card to ask is said by the seat its source names, never merely by whoever acted (M2)", () => {
+  const prev = {turn: 3, turnPlayer: 1, sides: [{name: "Azalea", hp: 20}, {name: "Viserai, Between Worlds", hp: 20}], feed: []};
+  const next = {...prev, feed: ["Viserai's hero ability: Vexing Gloomblade banished off the top of the deck.", "Boost: Zipper Hit banished — go again!"]};
+  const ls = A.say({seat: 0, action: {t: "pass"}, prev, next}, 0).filter(l => l.k === "effect");
+  assert.equal(ls[0].seat, 1, "the hero the source names (seat 0 passed; the line is seat 1's)");
+  assert.equal(ls[1].seat, 1, "a keyword with no named hero: the turn's seat, not the one that passed");
+  assert.deepEqual(A.say({seat: 0, action: {t: "pass"}, prev, next: {...next, feed: ["Mode chosen. Something: else"]}}, 0)
+    .filter(l => l.k === "effect"), [], "a sentence with a colon later is not the effect voice");
+});

@@ -51,7 +51,7 @@ var TOKEN_CSS = {
 };
 var EASE_CSS = { out: "--m-ease-out", "in": "--m-ease-in", inout: "--m-ease-inout", slam: "--m-ease-slam" };
 var FALLBACK = {
-  press: 70, fast: 120, std: 220, emph: 380, slam: 260, glimpseOwn: 560, holdAnnounce: 1500,
+  press: 70, fast: 120, std: 220, emph: 380, slam: 260, glimpseOwn: 750, holdAnnounce: 1900,
   ghostDelay: 420, ghostDrain: 380, hitstopLight: 50, hitstopMid: 90, hitstopHeavy: 150, hitstopKo: 260
 };
 var FALLBACK_EASE = {
@@ -86,7 +86,7 @@ function readTokens(el) {
    what's happening"): at standard speed every announcement — a slab (their play, a reaction, NO BLOCK, a card set face down) and
    the turn banner — RESTS at least `floor` ms, whatever the queue's pressure (the accelerated queue halves holds, never below it).
    `banner` is the turn banner's rest. Quick and Instant are the player's own choice to go faster and keep their numbers. */
-var LINGER = 1000;
+var LINGER = 1200;   /* v7.34 (ALPHA M2, "holds a little longer"): 1000 -> 1200 */
 var SPEEDS = {
   standard: { d: 1,  floor: LINGER, banner: LINGER, hold: function (T, k) { return k === "own" ? T.glimpseOwn : T.holdAnnounce; } },
   quick:    { d: .6, floor: 0, banner: 500, hold: function (T, k) { return k === "own" ? 250 : 700; } },
@@ -100,6 +100,8 @@ function speedOf(x) {
 }
 
 var RESULT_HOLD = 1180, RESULT_LOCK = 600;   /* §3.18: 1020 -> 2200, not skippable for the first 600 ms */
+/* THE ART WAIT'S CAP (v7.34, ALPHA M2: 250 -> 600 ms): a beat's hold starts once its card art has decoded, or after this. */
+var READY_CAP = 600;
 var STAGGER = 40, GAP_AFTER_SKIP = 40, WILL_CAP = 12, ACCEL_AT = 3;
 
 function rnd(x) { return Math.round(x * 1000) / 1000; }
@@ -731,7 +733,7 @@ function create(opts) {
     var go = function () { if (run.go) { run.go = null; clrT(run.readyTimer); next(run); } };
     if (beat.ready && typeof beat.ready.then === "function") {   /* art decode: a flight never starts on an undecoded image */
       run.go = go;
-      run.readyTimer = setT(go, 250);
+      run.readyTimer = setT(go, READY_CAP);
       beat.ready.then(go, go);
     } else next(run);
     return run;

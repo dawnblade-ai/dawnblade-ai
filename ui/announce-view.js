@@ -19,6 +19,7 @@
      {kind:"block", own, seat, cards}                                            blockers move up
      {kind:"arsenal", own, seat, card}                                           a card set (card null = face down)
      {kind:"note", seat, slab}                                                   a slab with no card (NO BLOCK)
+     {kind:"effect", seat, own, card, slab}                                      what a card's text did (slab.fx: it wraps)
      {kind:"hit", side, dmg, from, to, attacker, source}                         damage dealt (side = the victim)
      {kind:"ko", side, winner, dmg, from, to}                                    the lethal hit / the game ends
      {kind:"lifegain", side, n, from, to}   {kind:"prevent", side}   {kind:"goagain", seat}
@@ -111,6 +112,16 @@ function beatsFor(step, viewer, view){
     else if(l.k === "blocked"){
       if(l.head === "PREVENTED") out.push({kind: "prevent", side: l.seat, line: l});
     }
+    else if(l.k === "effect"){
+      /* WHAT A CARD'S TEXT DID (v7.34, ALPHA M2): the card glimpsed (where the viewer may see it) and its clauses on a
+         slab that wraps — announce.js's words, said for BOTH seats, because the point is to check the right thing happened */
+      var body = String(l.sub || "").replace(new RegExp("^" + String(l.head).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " — "), "");
+      /* the engine's cost glyphs, said as words on the slab ("3 or less base {p}" -> "3 or less base power") */
+      body = body.replace(/(\d)\{p\}/g, "$1 power").replace(/\{p\}/g, "power").replace(/(\d)\{d\}/g, "$1 defense").replace(/\{d\}/g, "defense")
+                 .replace(/(?:\{r\})+/g, function(m){ return (m.length / 3) + " resource"; }).replace(/(\d)\{c\}/g, "$1 chi").replace(/\{c\}/g, "chi");
+      out.push({kind: "effect", seat: l.seat, own: own, line: l, card: l.card || null,
+                slab: {label: nm(l.seat) + " · " + upper(l.head), line: body, seat: l.seat, fx: true}});
+    }
     else if(l.k === "turn"){
       out.push({kind: "turn", seat: l.seat, line: l, slab: {label: "", line: l.seat === viewer ? "YOUR TURN" : nm(l.seat) + "'S TURN", seat: l.seat}});
     }
@@ -189,7 +200,7 @@ function createAnnouncer(o){
     c.className = "an-card" + (card ? "" : " an-hidden");
     var KC = root && root.DawnUICard;
     if(card && KC && KC.isAbility && KC.isAbility(card)){ var ab = KC.abilityDom(doc, card); ab.className += " an-ab"; c.appendChild(ab); }
-    else if(card && card.img){ var im = doc.createElement("img"); im.alt = card.name || ""; im.src = card.img; im.decoding = "async"; c.appendChild(im); }
+    else if(card && card.img){ var im = doc.createElement("img"); im.alt = card.name || ""; im.src = card.img; im.decoding = "async"; c.appendChild(im); c._img = im; }
     else if(card){ var sp = doc.createElement("span"); sp.className = "an-nm"; sp.textContent = card.name || ""; c.appendChild(sp); }
     var back = doc.createElement("div"); back.className = "an-cardback"; back.style.opacity = (o2 && o2.faceDown) || !card ? "1" : "0"; c.appendChild(back);
     if(o2 && o2.pitch){ var ch = doc.createElement("span"); ch.className = "an-chip p" + o2.pitch; ch.textContent = "PITCH +" + o2.pitch; c.appendChild(ch); }
@@ -197,6 +208,14 @@ function createAnnouncer(o){
     if(layer) layer.appendChild(c);
     cards.push(c);
     return {el: c, back: back};
+  }
+  /* THE HOLD STARTS ONCE THE ART HAS DECODED (v7.34, ALPHA M2 — "cards sometimes haven't loaded"): a beat that shows card art
+     carries `ready`, the decode of every clone it shows; the director waits on it, capped (`READY_CAP`), so a slow image
+     never stalls the table. */
+  function readyOf(list){
+    var ps = [];
+    (list || []).forEach(function(c){ var im = c && c.el && c.el._img; if(im && im.decode) ps.push(im.decode().catch(function(){})); });
+    return ps.length ? Promise.all(ps) : null;
   }
   function drop(c){ if(c && c.el && c.el.parentNode) c.el.parentNode.removeChild(c.el); var i = cards.indexOf(c && c.el); if(i >= 0) cards.splice(i, 1); }
   function hide(card, on){ if(o.onHide && card && card.uid != null) o.onHide(card.uid, on); }
@@ -206,6 +225,7 @@ function createAnnouncer(o){
     var sm = slab.querySelector("small"), b = slab.querySelector("b");
     if(sm) sm.textContent = s.label || ""; if(b) b.textContent = s.line || "";
     slab.classList.toggle("you", s.seat === viewer); slab.classList.toggle("opp", s.seat !== viewer);
+    slab.classList.toggle("fx", !!s.fx);
   }
   function live(on){ var sc = q("scrim"); if(sc) sc.classList.toggle("live", !!on); }
 
@@ -221,6 +241,7 @@ function createAnnouncer(o){
             pose: {from: poseOf(fromR), glimpse: d.reaction ? poseOf(R("chain")) : gl, slot: dest}, reveal: false,
             begin: function(){ hide(d.card, true); if(c) c.el.style.opacity = "1"; },
             commit: function(){ drop(c); hide(d.card, false); land(d); }};
+          var rb = readyOf([c]); if(rb) b.ready = rb;
           return [b];
         }
         var cc = clone(d.card, {faceDown: !d.card}), xs = (d.extras || []).map(function(x, i){ return {c: clone(x.card, {pitch: x.pitch}), x: x, i: i}; });
@@ -231,6 +252,7 @@ function createAnnouncer(o){
           pose: {back: poseOf(R("oppHand", seat), 1), glimpse: gl, dest: dest},
           begin: function(){ setSlab(d); live(true); if(cc) cc.el.style.opacity = "1"; xs.forEach(function(e){ if(e.c) e.c.el.style.opacity = "1"; }); },
           commit: function(){ live(false); drop(cc); xs.forEach(function(e){ drop(e.c); }); land(d); }};
+        var ra = readyOf([cc].concat(xs.map(function(e){ return e.c; }))); if(ra) an.ready = ra;
         return [an];
       }
       case "note": {
@@ -238,10 +260,22 @@ function createAnnouncer(o){
         var els2 = {slab: q("slab"), card: first && first.el, back: first && first.back, scrim: q("scrim")};
         if(first) first.back.style.opacity = "0";
         xs2.forEach(function(e){ els2["x" + e.i] = e.c && e.c.el; });
-        return [{kind: "announce", side: "left", reveal: !!d.card, els: els2, extras: xs2.map(function(e){ return {from: poseOf(R("oppHand")), glimpse: poseOf(R("small", e.i)), to: poseOf(R("wall", seat, e.i + 1))}; }),
+        var nb = {kind: "announce", side: "left", reveal: !!d.card, els: els2, extras: xs2.map(function(e){ return {from: poseOf(R("oppHand")), glimpse: poseOf(R("small", e.i)), to: poseOf(R("wall", seat, e.i + 1))}; }),
           pose: {back: poseOf(R("oppHand", seat)), glimpse: poseOf(R("glimpse")), dest: poseOf(R("wall", seat, 0))},
           begin: function(){ setSlab(d); live(true); if(first) first.el.style.opacity = "1"; xs2.forEach(function(e){ if(e.c) e.c.el.style.opacity = "1"; }); },
-          commit: function(){ live(false); drop(first); xs2.forEach(function(e){ drop(e.c); }); }}];
+          commit: function(){ live(false); drop(first); xs2.forEach(function(e){ drop(e.c); }); }};
+        var rn = readyOf([first].concat(xs2.map(function(e){ return e.c; }))); if(rn) nb.ready = rn;
+        return [nb];
+      }
+      case "effect": {
+        var fc = d.card ? clone(d.card) : null;
+        if(fc) fc.back.style.opacity = "0";
+        var eb = {kind: "announce", side: "left", reveal: !!d.card, els: {slab: q("slab"), card: fc && fc.el, back: fc && fc.back, scrim: q("scrim")}, extras: [],
+          pose: {back: poseOf(R("glimpse")), glimpse: poseOf(R("glimpse")), dest: poseOf(R("chain"), .6)},
+          begin: function(){ setSlab(d); live(true); if(fc) fc.el.style.opacity = "1"; },
+          commit: function(){ live(false); drop(fc); }};
+        var re = readyOf([fc]); if(re) eb.ready = re;
+        return [eb];
       }
       case "pitch": {
         var cs = (d.cards || []).map(function(c, i){ return {card: c, c: clone(c), i: i}; }), els3 = {};

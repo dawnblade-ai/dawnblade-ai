@@ -165,8 +165,8 @@
   --m-std: 220ms;
   --m-emph: 380ms;
   --m-slam: 260ms;
-  --m-glimpse-own: 560ms;
-  --m-hold-announce: 1500ms;
+  --m-glimpse-own: 750ms;
+  --m-hold-announce: 1900ms;
   --m-ghost-delay: 420ms;
   --m-ghost-drain: 380ms;
   --m-hitstop-light: 50ms;

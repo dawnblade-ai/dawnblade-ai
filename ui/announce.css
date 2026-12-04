@@ -22,3 +22,8 @@
 .an-result span{display:block;margin-top:8px;font:800 28px/32px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-0)}
 /* an ability in the glimpse: the card object's ability face at the glimpse's own size (ui/card.js abilityDom) */
 .an-card .cd.ab{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+
+/* AN EFFECT SLAB WRAPS (v7.34, ALPHA M2): what a card's text did is a sentence, not a name — up to three lines, sentence case */
+.an-slab.fx{height:auto;min-height:60px;padding-top:8px;padding-bottom:8px}
+.an-slab.fx b{font:var(--t-body,600 15px/1.3 system-ui);font-weight:600;letter-spacing:0;text-transform:none;white-space:normal;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}

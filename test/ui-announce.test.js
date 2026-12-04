@@ -55,7 +55,7 @@ const GAMES = [["kayo", "dorinthea", "ann1", 0], ["viserai", "iyslander", "ann2"
 let _games = null;
 const games = () => _games || (_games = GAMES.map(x => ({key: x.slice(0, 2).join("/"), ...play(...x)})));
 
-const KINDS = new Set(["play", "pitch", "block", "arsenal", "note", "hit", "ko", "lifegain", "prevent", "goagain", "turn", "draw", "again"]);
+const KINDS = new Set(["play", "pitch", "block", "arsenal", "note", "effect", "hit", "ko", "lifegain", "prevent", "goagain", "turn", "draw", "again"]);
 /* every card a descriptor names */
 const cardsOf = d => [d.card, ...(d.cards || []), ...(d.extras || []).map(e => e.card), d.attacker].filter(Boolean);
 const strings = d => [d.slab && d.slab.label, d.slab && d.slab.line, d.source].filter(Boolean);
