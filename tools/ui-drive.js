@@ -28,7 +28,7 @@
              the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|states|play|mat]
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|states|play|mat|targets]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -241,7 +241,7 @@ function judgePhone(m){
   });
   /* NOTHING out-sizes the life numerals, HIT FOR included (BRIEF 2; CEO rulings 2026-11-27 and v7.24, SCREENS-TABLE DEV-7): it is the
      biggest figure but life, a life-red numeral just under it. */
-  const life = m.text.filter(t => /\blife\b/.test(t.cls)), mx = Math.max(...m.text.map(t => t.px));
+  const life = m.text.filter(t => /\blife\b/.test(t.cls) && !/\bbadge\b/.test(t.cls)), mx = Math.max(...m.text.map(t => t.px));
   if(life.length !== 2) bad.push(`${life.length} life totals on screen`);
   life.forEach(t => { if(t.px < mx - 0.01) bad.push(`life "${t.s}" ${t.px}px is not the largest type (${mx}px)`); });
   m.text.filter(t => t.px < 11).forEach(t => bad.push(`text "${t.s}" is ${t.px}px (< 11)`));
@@ -791,6 +791,71 @@ async function runStates4(pw, browser, engine, vp, opts){
     }
     if(a) await a.context.close();
   } catch(e){ res.bad.push("drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
+/* ---------- J19 (Alpha M3): THE TARGET CHOOSER ----------
+   kayo vs gravy (seed 1, you on the play, the rule policy): Gravy seats an ally; on your next action phase an attack in hand is ready.
+   Tapping it shows one chip per attack-target (hero first, lit), every chip >= 44 px, inside the viewport, clear of the hub and the
+   hand; tapping the ally's chip lights it, says it cannot be blocked, and the primary names it; pressing the primary (and paying)
+   puts the attack on the chain AT THE ALLY (the engine's `pend.target`). */
+async function runTargets(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  let a;
+  try {
+    a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=kayo&foe=gravy&seed=1&first=0&pace=0&search=0` + UNASKED, errors, opts.art);
+    const P = a.page;
+    await P.waitForSelector(".stage[data-state] .bout", { timeout: 15000 });
+    const how = await P.evaluate(advanceTo(`(st, v, J) => J.waitingOn(st) === 0 && st.turnPlayer === 0 && st.phase === "action" && !st.pend && !(st.stack || []).length
+      && J.targets(st, 1, null).length >= 2 && st.sides[0].hand.some(c => DawnParser.isAttack(c) && J.legal(st, {t: "play", uid: c.uid, from: "hand"}, 0) === null)`));
+    if(how !== "ok"){ res.bad.push("J19: no ally + ready attack reached (" + how + ")"); throw null; }
+    await settle(P);
+    const pick = await P.evaluate(() => { const st = DawnUIApp.session().state(), J = DawnJudge;
+      const c = st.sides[0].hand.find(c => DawnParser.isAttack(c) && J.legal(st, {t: "play", uid: c.uid, from: "hand"}, 0) === null);
+      const T = J.targets(st, 1, null); return { name: c.name, uid: c.uid, i: st.sides[0].hand.indexOf(c), ally: T[1].name.split(",")[0], allyUid: T[1]._target.uid }; });
+    ask(await P.locator('[data-b="targets"]').count() === 0, "J19: the chooser shows before an attack is selected");
+    const card = P.locator(`.handrow [data-b="hand-${pick.i}"]`);
+    await card.scrollIntoViewIfNeeded(); await card.click(); await P.waitForTimeout(150);
+    const chips = P.locator('.tgts .tgt');
+    const nT = await P.evaluate(() => DawnJudge.targets(DawnUIApp.session().state(), 1, null).length);
+    ask(await chips.count() === nT, `J19: the chooser should offer ${nT} chips (the judge's targets), has ` + await chips.count());
+    const geo = await P.evaluate(() => { const r = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); };
+      return { chips: [...document.querySelectorAll(".tgts .tgt")].map(e => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, on: e.classList.contains("on") }; }),
+        hub: r('[data-b="hub"]'), tray: r('[data-b="tray"]'), box: r('[data-b="targets"]'), plate: r('.peek .name') || r('[data-b="peek"]'), W: innerWidth, H: innerHeight }; });
+    ask(!geo.plate || geo.plate.bottom <= geo.box.top + 0.5, `J19: the name plate (bottom ${geo.plate && geo.plate.bottom.toFixed(1)}) overlaps the chooser (top ${geo.box && geo.box.top.toFixed(1)})`);
+    geo.chips.forEach((c, k) => {
+      ask(c.w >= 43.5 && c.h >= 43.5, `J19: chip ${k} is ${c.w.toFixed(1)}x${c.h.toFixed(1)} (< 44)`);
+      ask(c.x >= 0 && c.x + c.w <= geo.W + 0.5 && c.y >= 0, `J19: chip ${k} leaves the viewport`);
+      ask(c.y + c.h <= geo.tray.top + 0.5, `J19: chip ${k} overlaps the hand tray`);
+    });
+    ask(geo.chips[0] && geo.chips[0].on && geo.chips.slice(1).every(c => !c.on), "J19: a new selection should start on the hero chip");
+    ask(/^play /i.test(await primaryText(P)), "J19: the hero target keeps the primary 'Play …' (" + await primaryText(P) + ")");
+    ask(await P.locator('[data-b="target-hint"]').count() === 0, "J19: the hero chip says 'can't be blocked'");
+    await chips.nth(1).click(); await P.waitForTimeout(120);
+    ask(await P.locator(".tgts .tgt.on").count() === 1 && await chips.nth(1).evaluate(e => e.classList.contains("on")), "J19: tapping the ally chip did not light it");
+    ask(await P.locator('[data-b="target-hint"]').count() === 1, "J19: the ally chip should say it can't be blocked");
+    const lab = await primaryText(P);
+    ask(lab.toLowerCase() === ("attack " + pick.ally).toLowerCase(), `J19: the primary should read 'Attack ${pick.ally}' (${lab})`);
+    const live = await P.evaluate(MEASURE); judgePhone(live).bad.forEach(m => res.bad.push("J19: " + m));
+    if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `j19-${engine}-${vp[0]}x${vp[1]}.png`) });
+    await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(150);
+    for(let k = 0; k < 30; k++){
+      const st = await P.evaluate(() => { const s = DawnUIApp.session().state(); return { pay: !!(s.pending && s.pending.kind === "pay"), pend: !!s.pend }; });
+      if(!st.pay) break;
+      const r = P.locator(".handrow .cd.ready").first(); if(await r.count()) await r.click().catch(() => {}); await P.waitForTimeout(60);
+      if(!(await P.locator('.hub [data-b="primary"]').isDisabled().catch(() => true))) await P.locator('.hub [data-b="primary"]').click().catch(() => {});
+      await P.waitForTimeout(80);
+    }
+    /* the replay log holds every accepted action: the play (or its paid confirm) carried the ally's spec */
+    const sent = await P.evaluate(u => DawnUIApp.session().replay().actions.filter(x => x.s === 0 && x.a.t === "play" && String(x.a.uid) === String(u)).map(x => x.a.target), pick.uid);
+    ask(sent.length === 1 && String(sent[0]) === String(pick.allyUid), `J19: ${pick.name} was sent with target ${JSON.stringify(sent)}, not the ally ${pick.allyUid}`);
+    ask(await P.locator('[data-b="targets"]').count() === 0, "J19: the chooser stays after the play");
+    res.notes.push(`J19 ${pick.name} -> ${pick.ally}`);
+    ask(!(await P.evaluate(() => DawnUIApp.session().events().some(e => e.t === "policy-refused" || e.t === "stalled"))), "J19: policy refused / stalled");
+  } catch(e){ if(e) res.bad.push("drive error: " + String(e && e.message || e).split("\n")[0]); }
+  if(a) await a.context.close();
   errors.forEach(e => res.bad.push(e));
   return res;
 }
@@ -1353,6 +1418,7 @@ async function main(){
       if(want("states2")) for(const vp of VIEWPORTS) report(await runStates2(pw, browser, engine, vp, o), "states2");
       if(want("states4")) for(const vp of VIEWPORTS) report(await runStates4(pw, browser, engine, vp, o), "states4");
       if(want("states3")) for(const vp of VIEWPORTS) report(await runStates3(pw, browser, engine, vp, o), "states3");
+      if(want("targets")) for(const vp of VIEWPORTS) report(await runTargets(pw, browser, engine, vp, o), "targets");
       if(want("mat")) for(const vp of VIEWPORTS) report(await runMat(pw, browser, engine, vp, o), "mat");
       if(want("mat") && engine === "chromium") report(await runPanFrames(pw, browser, engine, o), "panfps");
       if(want("play")) report(await runPlay(pw, browser, engine, { ...o, turns: +arg("--turns") || 5, needs: true, pace: arg("--pace"), vp: arg("--vp") ? arg("--vp").split("x").map(Number) : null }), "play");

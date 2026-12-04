@@ -1,3 +1,22 @@
+## v7.35 — ALPHA M3: allies are targetable (J19)
+
+The tester could not find how to attack Gravy Bones' allies: every attack went silently at the hero. play.html only; the
+engine already took a target on the action (`judge.targetSpec`, CR 1.4.5) — nothing offered the choice.
+
+- **The target chooser** (`ui/table.js` model `targets`, `.tgts` in ui/table.css): a selected ATTACK (a hand or arsenal attack,
+  a weapon swing, an arena attack) that could go at more than one attack-target shows one chip per target over the top of
+  the tray, from the judge's own list (`judge.targets`, hero first, then each ally with its life, then Spectra permanents).
+  A new selection starts on the hero; the choice is kept per selection (`ui.tgt`). Each chip is lit exactly when the judge
+  accepts the attack there. Choosing an ally makes the primary read "Attack <ally>" and the caption say it can't be blocked
+  (CR 7.3.2a). The chosen spec rides on the primary's action; with no ally nothing changes (no chips, no target sent).
+- **`ui/pager.js`** (new, DawnUIPager): the pager (PAGES … makePager) moved out of ui/table.js whole to keep that file under
+  its 60 KB cap; table.js re-exports every name. Loaded before ui/table.js (ui-sync drill).
+- Drills: `test/ui-table.test.js` J19 (chips only with an ally, hero first, the spec on the action, the judge accepts it, a
+  choice does not carry to another selection; sabotaged by dropping `targets`). `tools/ui-drive.js --only targets` (new):
+  kayo vs gravy on the real page, Chromium + WebKit at four viewports — chips >= 44 px, in the viewport, clear of the tray;
+  the ally chip lights, the hint shows, the primary names the ally, and the play is SENT with the ally's spec (the replay
+  log). `judgePhone`'s life-total count no longer counts an arena ally's life badge.
+
 ## v7.34 — ALPHA M2: every card effect is announced (J11, J21), and the announcer takes its time
 
 The user's #1 quality-of-life item for the Alpha ("they let me check that the right thing happened"). play.html only.

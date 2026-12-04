@@ -95,6 +95,7 @@ test("the mat pages: play.html links ui/mat.css and loads ui/mat.js before ui/ta
   const ui = [...h.matchAll(/<script src="(ui\/[a-z.-]+)"/g)].map(m => m[1]);
   assert.ok(ui.includes("ui/mat.js") && ui.indexOf("ui/mat.js") < ui.indexOf("ui/table.js"), "ui/mat.js must load before ui/table.js");
   assert.ok(ui.indexOf("ui/card.js") < ui.indexOf("ui/mat.js"), "ui/card.js loads first (Face and Back)");
+  assert.ok(ui.includes("ui/pager.js") && ui.indexOf("ui/pager.js") < ui.indexOf("ui/table.js"), "ui/pager.js (the pager, v7.35) must load before ui/table.js");
   assert.ok(!/\b\d+(\.\d+)?vh\b|innerHeight/.test(code(read("ui/mat.css"))), "the mat sizes itself from its container (cqh / cqw), never a viewport unit");
 });
 

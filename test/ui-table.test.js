@@ -253,3 +253,43 @@ test("the end phase's pitch order: the stage asks, the primary is Done, the hand
   assert.strictEqual(m.primary.label, "Done"); assert.strictEqual(m.primary.pitchDone, true);
   assert.ok(m.hand.every(h => h.state === "idle"), "nothing in the hand is offered while the order is asked");
 });
+
+/* J19 (Alpha M3): THE TARGET CHOOSER. With an ally in the foe's arena a selected ATTACK carries the judge's targets (hero first), the
+   chosen one rides on the primary's action as `judge.targetSpec`, and the primary names the ally; with no ally, no chooser and no
+   target on the action. A non-attack never offers one. Sabotage: drop `targets` from the model and the first assertion fails. */
+test("J19: an attack offers its targets only when the foe has an ally; the chosen one rides on the action and the judge accepts it", () => {
+  const Hj = require("./helpers/judged.js"); Hj.db();
+  const swab = Hj.card("Swabbie", 2);
+  let st = deal("dash", "viserai", "1");
+  const me = 0, tOf = (a, card) => {
+    const T = J.targets(st, 1 - me, null); if(T.length < 2) return null;
+    if(!(a.t === "play" && require("../engine/parser.js").isAttack(card))) return null;
+    return T.map(t => ({spec: J.targetSpec(t), kind: t._target.kind, name: t._target.kind === "hero" ? "Viserai" : t.name, life: t._life, open: t._target.kind === "hero"}));
+  };
+  const mOf = ui => T.model(env.DawnView.view(st, me), {
+    seat: me, holder: J.waitingOn(st), legal: a => J.legal(st, a, me), ui: ui || {}, targets: tOf,
+    defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef },
+    paySum: J.paySum, art: [null, null], name: i => i === me ? "You" : "Foe", hitOf: () => null, wallOf: () => 0 });
+  const atk = mOf().hand.find(h => h.state === "ready" && require("../engine/parser.js").isAttack(h.card));
+  assert.ok(atk, "the fixture needs a playable attack in hand");
+  const sel = { uid: atk.card.uid, from: "hand" };
+  assert.strictEqual(mOf({ sel }).targets, null, "no ally: no chooser");
+  assert.strictEqual(mOf({ sel }).primary.play.a.target, undefined, "no ally: the action carries no target");
+  st = { ...st, sides: st.sides.map((sd, i) => i === 1 ? { ...sd, board: [...(sd.board || []), { card: swab, kind: "ally", uid: "ally-sw", spent: false, life: 3 }] } : sd) };
+  let m = mOf({ sel });
+  assert.ok(m.targets && m.targets.length === 2, "an ally: hero + ally");
+  assert.deepStrictEqual(m.targets.map(t => [t.kind, t.on]), [["hero", true], ["ally", false]], "a new selection starts on the hero");
+  assert.strictEqual(m.primary.play.a.target, "hero");
+  m = mOf({ sel, tgt: { uid: sel.uid, spec: "ally-sw" } });
+  assert.deepStrictEqual(m.targets.map(t => t.on), [false, true]);
+  assert.strictEqual(m.primary.label, "Attack Swabbie");
+  assert.strictEqual(m.primary.play.a.target, "ally-sw");
+  assert.strictEqual(J.legal(st, m.primary.play.a, me), null, "the judge accepts the ally as the attack's target");
+  assert.ok(m.targets.every(t => t.ok), "each chip is lit exactly when the judge allows that target");
+  /* a choice made for ANOTHER selection does not carry over */
+  m = mOf({ sel, tgt: { uid: "someone-else", spec: "ally-sw" } });
+  assert.strictEqual(m.primary.play.a.target, "hero");
+  /* a non-attack (a weapon-less, attack-less selection) never asks */
+  const non = mOf().hand.find(h => h.state === "ready" && !require("../engine/parser.js").isAttack(h.card));
+  if(non) assert.strictEqual(mOf({ sel: { uid: non.card.uid, from: "hand" } }).targets, null, "a non-attack has no target");
+});

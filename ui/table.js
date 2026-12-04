@@ -20,6 +20,9 @@ const P = root.htmPreact || {};
 const html = P.html, useState = P.useState, useEffect = P.useEffect, useRef = P.useRef;
 const K = root.DawnUICard || {};
 const SH = root.DawnUIPanels || {};
+/* THE PAGER (ui/pager.js, DawnUIPager): the three pages' order and the gesture runtime, re-exported below */
+const PGR = root.DawnUIPager || (typeof require === "function" ? require("./pager.js") : {});
+const {PAGES, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager} = PGR;
 
 /* ---------- the pure half ---------- */
 
@@ -186,6 +189,20 @@ function model(v, ctx){
   /* the one primary */
   let primary;
   const nm = sel ? sel.card.name : "";
+  /* THE TARGET CHOOSER (J19, Alpha M3, CR 1.4.5): a selected ATTACK that could go at more than one attack-target (the foe has an
+     ally, or a Spectra permanent) carries the targets — the judge's own list, `ctx.targets` (judge.targets + targetSpec) — and the
+     chosen one (`ui.tgt`, kept per selection: a new selection starts on the hero). Each chip is lit exactly when the judge lets
+     the attack go there. Only a hero can be blocked (CR 7.3.2a): the chip says so. */
+  let targets = null, tgtSpec = null;
+  if(sel && ctx.targets){
+    const T = ctx.targets(sel.a, sel.card);
+    if(T && T.length >= 2){
+      const want = ui.tgt && ui.tgt.uid === sel.uid ? ui.tgt.spec : null;
+      const k = Math.max(0, T.findIndex(t => t.spec === want));
+      tgtSpec = T[k].spec;
+      targets = T.map((t, i) => ({...t, on: i === k, ok: L({...sel.a, target: t.spec}) == null}));
+    }
+  }
   if(v.over) primary = {label: "", disabled: true};   /* the result belongs to the flow's overlay ("tap to continue"); the hub says nothing under it */
   else if(ui.insp || ui.menu) primary = {label: "Close", close: true};
   else if(asked) primary = {label: "Your call", disabled: true};
@@ -198,7 +215,8 @@ function model(v, ctx){
     const n = blockH.size + blockG.size;
     primary = L({t: "pass"}) == null ? {label: n ? "Block with " + n : "No block", act: {t: "pass"}} : {label: "Waiting for " + foe, disabled: true};   /* a declaration hands priority to them */
   } else if(mine){
-    if(sel) primary = {label: (sel.verb || (sel.a.t === "activate" ? "Activate " : "Play ")) + nm, play: sel};
+    if(sel && targets && tgtSpec !== "hero") primary = {label: "Attack " + targets.find(t => t.on).name, play: {...sel, a: {...sel.a, target: tgtSpec}}};
+    else if(sel) primary = {label: (sel.verb || (sel.a.t === "activate" ? "Activate " : "Play ")) + nm, play: targets ? {...sel, a: {...sel.a, target: tgtSpec}} : sel};
     else if(L({t: "endTurn"}) == null) primary = {label: "End turn", act: {t: "endTurn"}};
     else if(L({t: "pass"}) == null) primary = {label: "Pass", act: {t: "pass"}};
     else primary = {label: "Resolving…", disabled: true, stuck: true};
@@ -222,7 +240,7 @@ function model(v, ctx){
     seat: me, over: !!v.over, mine, pay: !!pay, defending, arsStep, pitchStep,
     bout: [bout(you, me), bout(opp, 1 - me)],
     medal: {n: v.turn, mine: v.turnPlayer === me},
-    stage, primary, staged, chain, hit, wall, wallAct, rail, links,
+    stage, primary, staged, chain, hit, wall, wallAct, rail, links, targets,
     menu: !!ui.menu,
     opp: half(opp, false), you: half(you, true), hand, xtra,
     selUid: sel ? sel.uid : selArs ? selArs.uid : null,
@@ -232,37 +250,6 @@ function model(v, ctx){
   };
 }
 
-/* ---------- the pager: three pages, one track (docs/crescendo/MAT.md "The system") ----------
-   YOUR BOARD | THE TABLE | THEIR BOARD. ONE constant orders them (flipping it is this line); the table is home. The numbers
-   below are MAT.md's: the first 10 px pick the axis (|dx| > 1.2 |dy| is a page pan), release commits past 30 % of the width
-   or faster than 0.4 px/ms, past either end the track rubber-bands at x0.35. Pure: `restX`, `pagerX`, `pagerLand`, `pagerAxis`. */
-const PAGES = ["you", "table", "opp"];
-const HOME = "table", HOME_I = PAGES.indexOf(HOME);
-const PAN = {lock: 10, ratio: 1.2, commit: .3, fling: .4, rubber: .35};
-/* the track's translate (px) when page index i rests: the home page is at 0 (the track's own `left` puts it there) */
-const restX = (i, w) => (HOME_I - i) * w;
-/* the translate while page i is dragged by dx (a finger moving right pulls the page to the left in); rubber past the ends */
-function pagerX(i, dx, w, n){
-  n = n || PAGES.length;
-  const hi = restX(0, w), lo = restX(n - 1, w);
-  let t = restX(i, w) + dx;
-  if(t > hi) t = hi + (t - hi) * PAN.rubber; else if(t < lo) t = lo + (t - lo) * PAN.rubber;
-  return t;
-}
-/* where a release lands: dx is the drag from page i's rest, v the finger's velocity in px/ms (signed like dx); one page at most */
-function pagerLand(i, dx, v, w, n){
-  n = n || PAGES.length;
-  let dir = 0;
-  if(Math.abs(v) > PAN.fling) dir = v < 0 ? 1 : -1;
-  else if(Math.abs(dx) > PAN.commit * w) dir = dx < 0 ? 1 : -1;
-  return Math.max(0, Math.min(n - 1, i + dir));
-}
-/* the axis, from the first 10 px: "x" (a page pan), "y" (not ours), null (undecided) */
-function pagerAxis(dx, dy){
-  const ax = Math.abs(dx), ay = Math.abs(dy);
-  if(Math.max(ax, ay) < PAN.lock) return null;
-  return ax > PAN.ratio * ay ? "x" : "y";
-}
 /* a decision has OPENED for this seat: pay, defend, the arsenal step, an engine prompt, a plain options sheet */
 const asksMe = m => !!(m.pay || m.defending || m.arsStep || m.pitchStep || m.prompted || m.sheet);
 
@@ -350,115 +337,6 @@ function Stage(p){
   </section>`;
 }
 
-/* THE PAGER'S RUNTIME: one per live table, on the DOM the Table renders. It owns the track's transform (set by hand, 1:1 with the
-   finger, never through a render: BRIEF 1, input to response in one frame); React only hears of a page when it is chosen.
-   o: {root, onPage(id, how), off() -> true while a sheet or a decision overlay owns the touch, onSettle(id)} */
-function makePager(o){
-  const R = o.root, doc = R.document;
-  const g = {i: HOME_I, page: HOME, el: null, tr: null, ptr: null, anim: null, moving: false, swallow: 0, wacc: 0, wlock: false, wt: 0, ms: 220, ease: "cubic-bezier(.16,.84,.24,1)", ends: []};
-  const reduced = () => { try { return !!(R.matchMedia && R.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e){ return false; } };
-  const W = () => (g.el && g.el.clientWidth) || 393;
-  const T = x => "translate3d(" + x + "px,0,0)";
-  const pose = x => { if(g.tr) g.tr.style.transform = x ? T(x) : ""; };
-  const nowX = () => { try { const t = R.getComputedStyle(g.tr).transform; return !t || t === "none" ? 0 : new R.DOMMatrix(t).m41; } catch(e){ return restX(g.i, W()); } };
-  const tokenMs = () => { try { const v = parseFloat(R.getComputedStyle(doc.documentElement).getPropertyValue("--m-std")); if(v > 0) g.ms = v; } catch(e){} };
-  const done = () => { g.moving = false; if(g.tr) g.tr.style.willChange = ""; if(o.onSettle) o.onSettle(g.page); };
-  const stop = () => { const a = g.anim; g.anim = null; if(a){ try { a.cancel(); } catch(e){} } };
-  /* choose a page: slide the track there (--m-std; under reduced motion a 120 ms crossfade) */
-  function go(id, how){
-    const i = PAGES.indexOf(id); if(i < 0) return;
-    const w = W(), from = g.tr ? nowX() : 0, to = restX(i, w), changed = g.page !== id;
-    stop(); g.i = i; g.page = id; g.moving = true;
-    if(changed) o.onPage(id, how || "go");
-    if(!g.tr || Math.abs(from - to) < .5){ pose(to); done(); return; }
-    g.tr.style.willChange = "transform";
-    if(!g.tr.animate){ pose(to); done(); return; }
-    if(reduced()){
-      const a1 = g.tr.animate([{opacity: 1}, {opacity: 0}], {duration: g.ms / 4, fill: "forwards"}); g.anim = a1;
-      a1.onfinish = () => { if(g.anim !== a1) return; pose(to); const a2 = g.tr.animate([{opacity: 0}, {opacity: 1}], {duration: g.ms / 4}); g.anim = a2; try { a1.cancel(); } catch(e){}
-        a2.onfinish = () => { if(g.anim === a2){ g.anim = null; done(); } }; };
-      return;
-    }
-    pose(to);   /* the end pose is already the style; the animation only carries it there */
-    const a = g.tr.animate([{transform: T(from)}, {transform: T(to)}], {duration: g.ms, easing: g.ease}); g.anim = a;
-    a.onfinish = a.oncancel = () => { if(g.anim === a){ g.anim = null; done(); } };
-  }
-  const step = (dir, how) => { const i = Math.max(0, Math.min(PAGES.length - 1, g.i + dir)); if(i !== g.i) go(PAGES[i], how); };
-  /* ---- the finger ---- */
-  const down = e => {
-    if(o.off() || (e.pointerType === "mouse" && e.button !== 0) || (e.target.closest && e.target.closest(".handrow"))) return;
-    let x0 = restX(g.i, W());
-    if(g.anim){ x0 = nowX(); stop(); pose(x0); g.moving = false; }
-    g.ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, x0, froze: x0 !== restX(g.i, W()), s: [[e.timeStamp, e.clientX]]};
-  };
-  const move = e => {
-    const p = g.ptr; if(!p || e.pointerId !== p.id) return;
-    if(e.pointerType === "mouse" && e.buttons === 0){ up(e); return; }   /* the button came up where no one heard it: the pan ends, it does not follow a hovering mouse */
-    const dx = e.clientX - p.x, dy = e.clientY - p.y;
-    if(!p.axis){
-      const a = pagerAxis(dx, dy); if(!a) return;
-      if(a === "y"){ if(p.froze) go(g.page, "settle"); g.ptr = null; return; }
-      p.axis = "x"; tokenMs();
-      try { g.el.setPointerCapture(e.pointerId); } catch(err){}
-      g.tr.style.willChange = "transform"; g.moving = true;
-    }
-    if(p.axis !== "x") return;
-    p.s.push([e.timeStamp, e.clientX]); if(p.s.length > 12) p.s.shift();
-    const w = W();
-    pose(pagerX(g.i, p.x0 - restX(g.i, w) + dx, w));
-  };
-  const up = e => {
-    const p = g.ptr; if(!p || e.pointerId !== p.id) return;
-    g.ptr = null;
-    if(p.axis !== "x"){ if(p.froze) go(g.page, "settle"); return; }
-    try { g.el.releasePointerCapture(e.pointerId); } catch(err){}
-    const w = W(), dx = e.clientX - p.x + (p.x0 - restX(g.i, w)), t = e.timeStamp, s = p.s.concat([[t, e.clientX]]);
-    /* the velocity is the finger over its last 100 ms up to the release, measured from the newest sample at or before that window's
-       start, so a sparse stream (a busy frame, a slow phone) still has an anchor; a finger that stopped before it lifted has none */
-    const k = s.findIndex(q => t - q[0] <= 100), old = k > 0 ? s[k - 1] : s[0], v = old && t > old[0] ? (e.clientX - old[1]) / (t - old[0]) : 0;
-    g.swallow = R.performance.now();
-    go(PAGES[e.type === "pointercancel" ? g.i : pagerLand(g.i, dx, v, w)], "swipe");
-  };
-  /* the click that ends a pan lands on whatever lay under the finger: it is not a tap */
-  const click = e => { if(g.swallow && R.performance.now() - g.swallow < 400){ g.swallow = 0; e.stopPropagation(); e.preventDefault(); } };
-  const wheel = e => {
-    if(o.off()) return;
-    const ax = Math.abs(e.deltaX), ay = Math.abs(e.deltaY);
-    if(ax <= ay * PAN.ratio || !ax) return;
-    e.preventDefault();
-    R.clearTimeout(g.wt); g.wt = R.setTimeout(() => { g.wacc = 0; g.wlock = false; }, 160);
-    if(g.wlock) return;
-    g.wacc += e.deltaX;
-    if(Math.abs(g.wacc) > 40){ g.wlock = true; step(g.wacc > 0 ? 1 : -1, "wheel"); }
-  };
-  const key = e => {
-    if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || o.off()) return;
-    const t = e.target, tag = t && t.tagName;
-    if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
-    if(e.key === "ArrowLeft") step(-1, "key"); else if(e.key === "ArrowRight") step(1, "key");
-  };
-  const resize = () => { if(g.tr && !g.moving && !g.ptr) pose(restX(g.i, W())); };
-  /* the finger goes down on the pager but its moves and its lift are heard on the window: a card re-rendered away under the finger, or a sheet
-     that opened over it, must not leave a pan waiting for an end that no one will see */
-  const ON = [["pointerdown", down, {passive: true}], ["click", click, true], ["wheel", wheel, {passive: false}]];
-  /* a finger that lands on the announcer's scrim (an AI beat being told) is a tap that skips it, but a drag from there is a page turn
-     (REVIEW-3 #3): the scrim stops counting it as a tap once it moves (ui/announce-view.js), and the pan starts here */
-  const scrimDown = e => { const t = e.target; if(t && t.classList && t.classList.contains("an-scrim")) down(e); };
-  const WIN = [["pointerdown", scrimDown, {passive: true}], ["pointermove", move, {passive: true}], ["pointerup", up, {passive: true}], ["pointercancel", up, {passive: true}]];
-  function ref(el){
-    if(el === g.el) return;
-    if(g.el){ ON.forEach(a => g.el.removeEventListener(a[0], a[1], a[2])); WIN.forEach(a => R.removeEventListener(a[0], a[1], a[2])); }
-    g.el = el || null; g.tr = el ? el.firstElementChild : null; g.ptr = null;
-    if(!el) return;
-    g.tr.style.setProperty("--pg-n", String(PAGES.length)); g.tr.style.setProperty("--pg-home", String(HOME_I));
-    ON.forEach(a => el.addEventListener(a[0], a[1], a[2])); WIN.forEach(a => R.addEventListener(a[0], a[1], a[2]));
-    pose(restX(g.i, W()));
-  }
-  R.addEventListener("keydown", key); R.addEventListener("resize", resize);
-  return {g, go, step, ref, dispose(){ stop(); ref(null); R.removeEventListener("keydown", key); R.removeEventListener("resize", resize); R.clearTimeout(g.wt); },
-    abort(){ if(g.ptr && g.ptr.axis === "x") g.swallow = R.performance.now(); g.ptr = null; }};
-}
-
 function Table(p){
   const m = p.m, F = K.Face, B = K.Back, on = p.on, primary = m.primary, pay = m.pay;
   /* the rail's step is uniform; the extras start 10 px further on (ui/table.css .xr.first) */
@@ -468,7 +346,14 @@ function Table(p){
   const railAll = m.hand.concat(m.xtra || []);
   const selI = m.selUid != null ? railAll.findIndex(x => x.card.uid === m.selUid) : -1;
   const left = i => "calc(var(--gut) + " + i + " * (var(--cw-hand) + var(--gap-card)) - " + (m.sl - xr(i)) + "px)";
-  const plate = (i, inner, l) => html`<div class=${"peek" + (l ? " l" : "")} data-b="peek" style=${"left:" + (l ? left(i) : "min(calc(100% - 66px), max(66px, " + handX(i) + "))") + ";bottom:calc(var(--h-hub) + var(--ch-hand) + 26px)"}>${inner}</div>`;
+  const plate = (i, inner, l) => html`<div class=${"peek" + (l ? " l" : "")} data-b="peek" style=${"left:" + (l ? left(i) : "min(calc(100% - 66px), max(66px, " + handX(i) + "))") + ";bottom:" + (m.targets ? "calc(var(--h-hub) + var(--h-hand) + 84px)" : "calc(var(--h-hub) + var(--ch-hand) + 26px)")}>${inner}</div>`;
+  /* THE TARGET CHOOSER (J19): one chip per attack-target, over the top of the tray, in the thumb's reach; the chosen one is lit */
+  const tg = m.targets, tgOn = tg && tg.find(t => t.on);
+  const chooser = tg && m.page === HOME ? html`<div class="tgts" data-b="targets" role="radiogroup" aria-label="Attack target">
+      <div class="cap" data-b="target-cap">Attack target${tgOn && !tgOn.open ? html`<span class="hint" data-b="target-hint"> · can’t be blocked</span>` : null}</div>
+      <div class="row">${tg.map((t, i) => html`<button key=${t.spec} class=${"tgt" + (t.on ? " on" : "") + (t.ok ? "" : " dis")} data-tap data-b=${"target-" + i} role="radio" aria-checked=${t.on ? "true" : "false"} disabled=${!t.ok} onClick=${() => on.tgt(t.spec)}>
+        <b>${t.name}</b><small>${t.kind === "hero" ? "Hero" : t.kind === "ally" ? "Ally" + (t.life != null ? " · " + t.life + " life" : "") : "Permanent"}</small></button>`)}</div>
+    </div>` : null;
   /* the side pages: the mat (ui/mat.js, DawnUIMat) when it is loaded, else a plain stand-in so the pager runs without it */
   const MV = root.DawnUIMat;
   const matPage = who => MV && MV.Mat && m.mats && m.mats[who] ? html`<${MV.Mat} m=${m.mats[who]} on=${on.mat} page=${m.page}/>`
@@ -502,6 +387,7 @@ function Table(p){
   return html`<div class="stage" data-state=${m.insp ? "t10" : m.pay ? "t3" : "t1"} data-page=${m.page}>
     <${Bout} m=${m} onPad=${on.pad} onPor=${on.por} page=${m.page}/>
     <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${PAGES.map(id => pages[id])}</div></div>
+    ${chooser}
     ${selI >= 0 && !m.ref ? plate(selI, html`<span class=${"name" + (m.plateL ? " l" : "")}>${railAll[selI].card.name}</span>`, m.plateL) : null}
     ${m.ref ? (at != null ? plate(at, html`<span class="reason">${m.ref.text}</span>`)
       : html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`) : null}
@@ -575,6 +461,19 @@ function Live(p){
   const armed = !!ui.arm && ui.arm.state === state && !ui.sel;
   const game = root.DawnGame;
   const L = a => J.legal(state, a, me);
+  /* an ATTACK says its target: a card from the hand, the arsenal or a pile, a weapon's swing, an ally's or an aura's attack (a weapon's
+     type line carries no "Attack" and an arena attack is an ability, so those two are asked of the gear and the judge). The list is
+     the judge's (`targets`, CR 1.4.5): the hero first, then each ally / Spectra permanent; `spec` is what rides on the action. */
+  const targetsFor = (a, card) => {
+    const T = J.targets(state, 1 - me, null);
+    if(T.length < 2) return null;
+    const sd = state.sides[me], uid = a.uid;
+    const swing = a.t === "activate" && a.from !== "hand" && a.from !== "hero" && !/^(gp|hpow)/.test(String(uid))
+      && ((sd.gear || []).some(g => g && g.uid === uid && (/weapon/i.test(g.tt || "") || (g.ty || []).indexOf("Weapon") >= 0)) || !!J.boardAttackOf(state, me, uid));
+    if(!swing && !(a.t === "play" && root.DawnParser.isAttack(card))) return null;
+    return T.map(t => { const kind = t._target.kind;
+      return {spec: J.targetSpec(t), kind, name: firstName(kind === "hero" ? s.names[1 - me] : t.name), life: t._life != null ? t._life : null, open: kind === "hero"}; });
+  };
   const ctx = {
     seat: me, holder: J.waitingOn(state), legal: L, ui, tip: RT.tipOn,
     defending: root.DawnPriority.canDeclareDefenders(state, me),
@@ -589,6 +488,7 @@ function Live(p){
     /* the judge's own readers, never card text: what a permanent of mine can do, every move this seat has, the hero's ability */
     board: uid => J.boardAttackOf(state, me, uid) ? {attack: true} : J.boardAbilityOf(state, me, uid) ? {attack: false} : null,
     moves: () => J.moves(state, me),
+    targets: targetsFor,
     heroPow: (() => { try {
       /* each seat's hero card is its ability's art wherever the ability is drawn (ui/card.js, the ability face) */
       [0, 1].forEach(i => { const hp = J.bOf(state, i).HPOW, hc = hp && s.heroCard ? s.heroCard(i) : null;
@@ -598,7 +498,7 @@ function Live(p){
   };
   /* THE VIEW AND THE MODEL ARE A FUNCTION OF (state, what the player has selected / opened / been refused, the hand's scroll):
      computed once per such change, not once per render (a hit's hold release, a scroll tick or a refusal timeout re-render without them) */
-  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat, armed];
+  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat, armed, ui.tgt];
   if(!RT.memo || RT.memo.key.some((x, i) => x !== key[i])){
     const v0 = root.DawnView.view(state, me), m0 = model(v0, {...ctx, ui: {...ui, sl: RT.sl, armed}});
     /* what this seat was asked that the table cannot draw yet, or a holder with no drawable button: plain options */
@@ -632,17 +532,13 @@ function Live(p){
   const submit = (a, at) => { if(RT.dir && RT.dir.skip) RT.dir.skip(); const why = a.suggest ? (() => { const x = s.suggest(); return x ? s.submit(x) : "nothing to suggest"; })() : s.submit(a);
     if(why) refuse(why, at); else { if(a.t === "payConfirm") RT.tipSeen(); setUi(u => ({...u, sel: null, ref: null})); } return !why; };
   const open = (card, where) => setUi(u => ({...u, insp: {card, where}, sel: null, ref: null}));
-  /* an attack that can go at more than one target needs the target said (CR 1.4.5): the hero unless the engine offers others */
   if(p.pager) p.pager.inspect = open;
-  /* an ATTACK says its target: a card from the hand, the arsenal or a pile, a weapon's swing, an ally's or an aura's attack (a weapon's
-     type line carries no "Attack" and an arena attack is an ability, so those two are asked of the gear and the judge) */
+  /* an attack that can go at more than one target needs the target said (CR 1.4.5): the one the chooser holds (the model's primary
+     carries it), else the hero */
   const withTarget = (a, card) => {
-    const T = J.targets(state, 1 - me, null);
-    if(T.length < 2) return a;
-    const sd = state.sides[me], uid = a.uid;
-    const swing = a.t === "activate" && a.from !== "hand" && a.from !== "hero" && !/^(gp|hpow)/.test(String(uid))
-      && ((sd.gear || []).some(g => g && g.uid === uid && (/weapon/i.test(g.tt || "") || (g.ty || []).indexOf("Weapon") >= 0)) || !!J.boardAttackOf(state, me, uid));
-    return swing || (a.t === "play" && root.DawnParser.isAttack(card)) ? {...a, target: J.targetSpec(T[0])} : a;
+    if(a.target != null) return a;
+    const T = targetsFor(a, card);
+    return T ? {...a, target: T[0].spec} : a;
   };
 
   const on = {
@@ -698,6 +594,8 @@ function Live(p){
     pad: () => { if(p.onPad) p.onPad(); },
     newGame: () => { try { root.location.href = root.location.pathname; } catch(e){} },
     act: a => submit(a),
+    /* the target chooser's chip (J19): the attack goes there when the primary is pressed */
+    tgt: spec => setUi(u => ({...u, tgt: {uid: m.selUid, spec}, ref: null})),
     primary: () => {
       const pr = m.primary;
       if(pr.close) return on.close();

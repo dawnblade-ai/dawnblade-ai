@@ -339,3 +339,17 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .insp-wrap .insp-card .cd.ab .ab-win{height:62%}
 .insp-wrap .insp-card .cd.ab .ab-pl{top:calc(66% + 2cqw);justify-content:center}
 .sh-img.cd.ab{position:relative;display:block;aspect-ratio:.716;height:auto}
+
+/* THE TARGET CHOOSER (J19, Alpha M3): over the top of the tray while an attack with more than one attack-target is selected;
+   one chip per target (>= 44 px), the chosen one lit; the caption says when the target cannot be blocked (CR 7.3.2a) */
+.tgts{position:absolute;left:0;right:0;bottom:calc(var(--h-hub) + var(--h-hand) + 6px);z-index:var(--z-announce);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.tgts .cap{font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-1);background:rgba(10,14,16,.78);padding:2px 10px;border-radius:10px;white-space:nowrap}
+.tgts .cap .hint{color:var(--brass-hi)}
+.tgts .row{display:flex;gap:8px;max-width:100%;padding:0 var(--gut);overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x;pointer-events:auto}
+.tgts .row::-webkit-scrollbar{display:none}
+.tgt{flex:none;min-width:72px;min-height:44px;max-width:160px;padding:4px 14px;border:0;border-radius:22px;background:rgba(10,14,16,.9);box-shadow:0 0 0 1.5px rgba(255,255,255,.22),0 6px 14px rgba(0,0,0,.5);color:var(--ink-1);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:pointer}
+.tgt b{font:700 14px/17px var(--f-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--ink-0)}
+.tgt small{font:var(--t-small);color:var(--ink-2);white-space:nowrap}
+.tgt.on{background:var(--ink-0);box-shadow:0 0 0 2px var(--brass-hi),0 6px 14px rgba(0,0,0,.5)}
+.tgt.on b{color:var(--ink-inv)}.tgt.on small{color:var(--ink-inv);opacity:.75}
+.tgt.dis{opacity:.45}
