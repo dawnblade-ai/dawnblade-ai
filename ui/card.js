@@ -23,10 +23,11 @@ const has = n => n != null && n !== "" && !isNaN(+n);
 
 /* which stamps a card carries at a place: "hand" all four, "mat" power + defence. `def` is passed in (equipment
    reads its CURRENT defence through DawnGame.gearDef, a battleworn piece is not its printed number). */
-function stamps(c, place, def){
+function stamps(c, place, def, pow){
   if(!c || c.hidden || place === "perm" || place === "none") return [];
   const out = [];
-  if(place === "chain"){ if(has(c.power)) out.push(["pow", c.power]); return out; }
+  /* the link in flight stamps the damage step's power when the table passes it (`judge.linkNow`, v7.38: V of the Vanguard read 3 beside "Hit for 5") */
+  if(place === "chain"){ const w = pow != null ? pow : c.power; if(has(w)) out.push(["pow", w]); return out; }
   if(place === "block"){ const d = def != null ? def : c.def; if(has(d)) out.push(["def", d]); return out; }
   if(place === "hand"){
     if(has(c.cost)) out.push(["cost", c.cost]);
@@ -72,7 +73,7 @@ const SUN = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="
   + '</g><path d="M32 18l3 22h-6z" fill="currentColor"/></svg>';
 function abilityArtFailed(e){ const w = e.target.parentNode; e.target.style.display = "none"; if(w && w.classList) w.classList.add("noart"); }
 function AbilityFace(p){
-  const c = p.card, a = abilityOf(c), st = stamps(c, p.place, p.def);
+  const c = p.card, a = abilityOf(c), st = stamps(c, p.place, p.def, p.pow);
   return html`<div class=${"cd ab " + (a.hero ? "abh " : "abg ") + p.cls} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
       aria-label=${c.name} data-uid=${p.muid != null ? undefined : c.uid} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>
     <span class=${"ab-win" + (a.art ? "" : " noart")}>
@@ -104,7 +105,7 @@ function abilityDom(doc, c){
    and never `data-uid`, because the director resolves `[data-uid=...]` with querySelector and a copy would steal its flights. */
 function Face(p){
   if(isAbility(p.card)) return AbilityFace(p);
-  const c = p.card, st = stamps(c, p.place, p.def), colour = pitchClass(c);
+  const c = p.card, st = stamps(c, p.place, p.def, p.pow), colour = pitchClass(c);
   return html`<div class=${"cd " + p.cls + (colour ? " " + colour : "")} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
       aria-label=${c.name} data-uid=${p.muid != null ? undefined : c.uid} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>
     ${c.img ? html`<img alt=${c.name} src=${c.img} width=${p.w} height=${p.h} decoding="async" onError=${e => artFailed(e, c)}/>` : null}

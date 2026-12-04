@@ -210,7 +210,7 @@ function Title(p){
 function Ways(p){
   var key = (readLast() || {}).foe, foe = catalog.byKey(key) || catalog.list()[2];
   var rows = modeRows(p.modes), last = store(K_WAY);
-  /* the way you took last time is the one that is lit (a first visit lights none: the Dummy's own tag still says where to start); taking one remembers it */
+  /* the way you took last time is lit (a first visit lights none: the Dummy's tag says where to start); taking one remembers it */
   var on = {}; [["dummy", p.onDummy], ["ai", p.onAI], ["phones", p.onPhones], ["online", p.onServer], ["circuit", p.onCircuit]].forEach(function(x){ on[x[0]] = function(){ store(K_WAY, x[0]); if(x[1]) x[1](); }; });
   var icon = {dummy: "m-dummy", phones: "m-phones", online: "m-online", circuit: "m-circuit"};
   var cards = rows.slice(), cp = CP();
@@ -402,7 +402,7 @@ function Menu(p){
       <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button></div>
       <div class="rp"><p>${sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : "Tell the judge what looked wrong. The whole board and the game so far go with your note."}</p>
         <div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules", "ai", "screen", "other"].map(function(k){ return html`<button class=${kind === k ? "on" : ""} role="radio" aria-checked=${kind === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"kind-" + k} onClick=${function(){ setKind(kind === k ? null : k); }}>${KIND_LABEL[k]}</button>`; })}</div>
-        <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending === "sent" || sending === "sending"} placeholder="What looked wrong?" value=${text} onInput=${function(e){ setText(e.target.value); }}></textarea>
+        <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending === "sent" || sending === "sending"} placeholder="What looked wrong?" value=${text} onInput=${function(e){ setText(e.target.value); }} onFocus=${function(e){ var t = e.target; root.setTimeout(function(){ t.scrollIntoView({block: "nearest"}); }, 350); }}></textarea>
         <div class="meta"><span class=${"lab" + (sending === "sent" ? " ok" : sending === "failed" ? " bad" : "")} data-b="report-msg" role="status">${msg || "The board is attached"}</span></div></div>
       ${sending === "sent" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-another" onClick=${another}>Another</button><button class="btn" style="flex:1" data-tap data-b="report-done" onClick=${p.onClose}>Back to the game</button></div>`
         : sending === "failed" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
@@ -411,7 +411,7 @@ function Menu(p){
       <div class="mh"><h2>Concede this game?</h2></div>
       <div class="cf"><p>${p.daily ? html`Your opponent wins. <b>This counts as today\u2019s official try.</b>` : "Your opponent wins and you leave the table. At a ranked table this counts as a loss."}</p></div>
       <div class="foot" style="display:flex;flex-direction:column;gap:12px;padding:18px 10px 14px"><button class="btn" data-tap data-b="keep" onClick=${function(){ setView("menu"); }}>Keep playing</button>
-        <button class="btn sec dng" style="width:100%" data-tap data-b="concede" onClick=${p.onConcede}>Concede</button></div></div>` : null}
+        <${root.DawnUIChannel.ChannelButton} cls="btn sec dng w100" b="concede" label="Concede" ms=${1000} armKey="c" onFire=${p.onConcede}/></div></div>` : null}
     ${view === "log" ? html`<div class="sheet mn" data-b="log-sheet">
       <div class="mh"><h2>Game log</h2><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button></div>
       <div class="rp" style="max-height:340px;overflow-y:auto;touch-action:pan-y">${(p.log || []).slice().reverse().map(function(l){ return html`<p style="margin:0 0 6px;font:var(--t-small)"><b>${l.head}</b> ${l.sub}</p>`; })}${(p.log || []).length ? null : html`<p>Nothing has happened yet.</p>`}</div></div>` : null}

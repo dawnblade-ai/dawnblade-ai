@@ -56,7 +56,7 @@ const lenClass = s => s.length > 30 ? " fit15" : s.length > 17 ? " fit17" : "";
 const selI0 = (sel, selArs, hand) => { const u = selArs ? selArs.uid : sel && sel.from === "hand" ? sel.uid : null; return u == null ? -1 : hand.findIndex(x => x.card.uid === u); };
 
 /* view + what is legal -> everything the table draws.
-   ctx: {seat, holder, legal(a), game: {slotOf, gearDef}, paySum(sideView), hitOf(view), wallOf(sideView), defending, art[2], name(seat), ui: {sel, insp, ref, sl, menu}} */
+   ctx: {seat, holder, legal(a), game: {slotOf, gearDef}, paySum(sideView), hitOf(view), wallOf(sideView, view), defOf(uid)?, defending, art[2], name(seat), ui: {sel, insp, ref, sl, menu}} */
 function model(v, ctx){
   const me = ctx.seat, you = v.sides[me], opp = v.sides[1 - me], L = ctx.legal, ui = ctx.ui || {};
   const mine = ctx.holder === me && !v.over;
@@ -73,6 +73,10 @@ function model(v, ctx){
   const foe = firstName(opp.name);
 
   const own = (z, uid) => (z || []).find(c => c && c.uid === uid);
+  /* J24 (Alpha M5): what a blocker of MINE is worth against THIS attack (`judge.defValueNow`: worn defence, "+1{d} vs a weapon
+     attack", Unity), never the printed figure; a ctx without the reader (an older drill) falls back to the printed / worn one */
+  const defOf = c => { const d = ctx.defOf ? ctx.defOf(c.uid) : null;
+    return d != null ? d : (you.gear || []).some(g => g && g.uid === c.uid) ? ctx.game.gearDef(c) : c.def; };
   /* my priority with nothing asked: the state in which a tap may SELECT a play */
   const open = mine && !asked && !pay && !defending && !arsStep && !pitchStep;
   /* a permanent of mine that can act: its attack (an ally, an aura) first, else its ability — the judge's readers (ctx.board) */
@@ -89,7 +93,7 @@ function model(v, ctx){
     const st = a => defending ? (L(a) == null ? "ready" : "dim") : !open ? "idle" : L(a) == null ? "ready" : "dim";
     if(defending){
       gear.forEach(g => { const a = {t: "defend", uid: g.uid}, on = blockG.has(g.uid);
-        if(on || L(a) == null) out.push({card: g, a, from: "gear", key: "def:" + g.uid, tag: "Equipment", state: on ? "blk" : "ready", def: ctx.game.gearDef(g)}); });
+        if(on || L(a) == null) out.push({card: g, a, from: "gear", key: "def:" + g.uid, tag: "Equipment", state: on ? "blk" : "ready", def: defOf(g)}); });
     }
     if(you.arsenal && !you.arsenal.hidden){ const a = {t: "play", uid: you.arsenal.uid, from: "arsenal"};
       out.push({card: you.arsenal, a, from: "arsenal", key: "arsenal:" + you.arsenal.uid, tag: "Arsenal", state: defending ? (L(a) == null ? "ready" : "idle") : st(a)}); }
@@ -138,7 +142,11 @@ function model(v, ctx){
       if(!a) return x;
       return {...x, a: a.a, verb: a.verb, ready: L(a.a) == null, sel: !!sel && sel.from === "board" && sel.uid === x.uid};
     });
-    return {ap: sd.ap || 0, coins: have, handN: (sd.hand || []).length, deckN: (sd.deck || []).length, perms};
+    /* THE HAND COUNT LAGGED (ALPHA §5): mid-payment the card being played and the cards pitched are still in the hand array, and the
+       AI pays one action a tick, so their backs stood a tick or two after the card had gone. A card being paid for and a pitched
+       card are spent: not counted. */
+    const sp = v.pending && v.pending.kind === "pay" && v.pending.seat === (isYou ? me : 1 - me) ? new Set([...(sd.paySel || []), v.pending.card && v.pending.card.uid]) : null;
+    return {ap: sd.ap || 0, coins: have, handN: (sd.hand || []).filter(c => !(sp && c && sp.has(c.uid))).length, deckN: (sd.deck || []).length, perms};
   };
 
   const handState = c => {
@@ -162,8 +170,12 @@ function model(v, ctx){
   } else if(feat){
     const atkSeat = v.attacker != null ? v.attacker : v.turnPlayer, defSd = v.sides[1 - atkSeat];
     chain = {card: feat.card, mine: atkSeat === me};
-    /* the engine's CURRENT figure for the link in flight (what the AI reads as incoming), never the printed power */
-    const power = ctx.hitOf(v), wallN = defSd ? ctx.wallOf(defSd) : 0;
+    /* the DAMAGE STEP's figure for the link in flight (`judge.linkNow`, v7.38: J30 J24), never the printed power; a ctx without
+       `link` (an older drill) falls back to its own hitOf / wallOf */
+    const ln = ctx.link ? ctx.link(v) : null;
+    const power = ln ? ln.power : ctx.hitOf(v), wallN = ln ? ln.wall : defSd ? ctx.wallOf(defSd, v) : 0;
+    const wallDef = c => ln && ln.vals[c.uid] != null ? ln.vals[c.uid] : c.def;
+    if(ln) chain.pow = ln.power;
     /* J15 (Alpha M5): once the damage step has dealt it, the figure is what LANDED (`pend.dealt`, after prevention: CR 7.5.5), said
        in the past ("Dealt"), never the forecast still standing through the damage and resolution steps */
     const dealt = v.pend && v.pend.dealt != null ? v.pend.dealt : null;
@@ -172,9 +184,12 @@ function model(v, ctx){
       const eq = defending || wallN > 0 || v.step === "reaction" || v.step === "damage";
       hit = {kind: "hit", n: Math.max(0, power - wallN), ...(eq ? {eq: {p: power, d: wallN}} : {})};
     }
-    /* the declared blockers from a hand stand in the wall once the declaration is closed (gear never leaves its column) */
-    if(v.step !== "defend" && defSd){ const bh = new Set(defSd.blockH || []), bg = new Set(defSd.blockG || []);
-      wall = (defSd.hand || []).filter(c => bh.has(c.uid) && !c.hidden).concat((defSd.gear || []).filter(g => bg.has(g.uid) && !g.hidden).map(g => ({...g, def: ctx.game.gearDef(g)}))); }
+    /* J13 (Alpha M5): a declared blocker LEAVES the fan the moment it is declared — the wall is built in the defend step too
+       (hand blockers + gear), each badged with what it is worth against THIS attack (`linkNow.vals`, J24); in the defend step
+       a tap on a wall card of mine takes the declaration back (`on.wall`) */
+    if(defSd){ const bh = new Set(defSd.blockH || []), bg = new Set(defSd.blockG || []);
+      wall = (defSd.hand || []).filter(c => bh.has(c.uid) && !c.hidden).map(c => ({...c, def: wallDef(c)}))
+        .concat((defSd.gear || []).filter(g => bg.has(g.uid) && !g.hidden).map(g => ({...g, def: ln && ln.vals[g.uid] != null ? ln.vals[g.uid] : ctx.game.gearDef(g)}))); }
     if(stackTop && stackE.k !== "rx") rail = {card: stackTop, who: firstName(v.sides[stackE.seat != null ? stackE.seat : 1 - me].name), kind: cap(String(stackE.window || "instant"))};
     if(!rail) links = (v.chainCards || []).slice(0, -1).map(e => (e && e.card) || e).filter(c => c && c.name).slice(-4);
   } else if(stackTop){
@@ -187,8 +202,13 @@ function model(v, ctx){
   if(open && chain && !chain.mine)
     for(const c of wall){ if(!blockH.has(c.uid)) continue; const hc = own(you.hand, c.uid);
       if(hc && handAct(hc).t === "activate" && L(handAct(hc)) == null) wallAct[c.uid] = sel && sel.from === "hand" && sel.uid === c.uid ? "sel" : "ready"; }
-  const hand = (you.hand || []).filter(c => !(pay && c.uid === pay.card.uid) && !walled.has(c.uid))
-    .map(c => ({card: c, state: handState(c), def: blockH.has(c.uid) ? c.def : null, from: "hand"}));
+  /* J13: my declarations in the defend step, which a wall tap takes back */
+  const mineWall = {};
+  if(defending && chain && !chain.mine) for(const c of wall) if(blockH.has(c.uid) || blockG.has(c.uid)) mineWall[c.uid] = true;
+  /* REORDER YOUR HAND (ALPHA §5): the order is this viewer's own (`ui.order`, uids; a card it does not name keeps the deal's order, after) */
+  const ordI = c => { const k = (ui.order || []).indexOf(c.uid); return k < 0 ? 1e4 + (you.hand || []).indexOf(c) : k; };
+  const hand = (you.hand || []).filter(c => !(pay && c.uid === pay.card.uid) && !walled.has(c.uid)).sort((a, b) => ordI(a) - ordI(b))
+    .map(c => ({card: c, state: handState(c), def: blockH.has(c.uid) ? defOf(c) : null, from: "hand"}));
   const xtra = extras.filter(x => !walled.has(x.card.uid)).map(x => ({...x, state: sel && sel.from === x.from && sel.uid === x.card.uid ? "sel" : x.state}));
 
   /* the one primary */
@@ -244,9 +264,11 @@ function model(v, ctx){
 
   return {
     seat: me, over: !!v.over, mine, pay: !!pay, defending, arsStep, pitchStep,
-    bout: [bout(you, me), bout(opp, 1 - me)],
+    /* J14 (Alpha M5): the forecast hit (never one already dealt) painted red on the DEFENDER's bar: the slice it would take */
+    bout: [bout(you, me), bout(opp, 1 - me)].map((x, i) => { const d = chain && hit && hit.kind === "hit" && !hit.dealt && hit.n > 0 && (chain.mine ? 1 : 0) === i,
+      max = (i ? opp : you).maxHp || 1; return d ? {...x, threat: {at: Math.max(0, x.life - hit.n) / max, w: Math.min(hit.n, x.life) / max}} : x; }),
     medal: {n: v.turn, mine: v.turnPlayer === me},
-    stage, primary, staged, chain, hit, wall, wallAct, rail, links, targets,
+    stage, primary, staged, chain, hit, wall, wallAct, mineWall, rail, links, targets,
     menu: !!ui.menu,
     opp: half(opp, false), you: half(you, true), hand, xtra,
     selUid: sel ? sel.uid : selArs ? selArs.uid : null,
@@ -287,7 +309,7 @@ function Bout(p){
   const side = (s, cls) => html`
     <div class=${"side " + cls} data-b=${"bout-" + cls}>
       <div class=${"por" + (s.turn ? " turn" : "")} style=${s.art ? "background-image:url(" + s.art + ")" + (cls === "opp" ? ";background-position:50% 14%" : "") : ""}>${p.onPor ? html`<i class="porhit" data-tap role="button" data-b=${"por-" + cls} aria-label=${cls === "you" ? "Your board" : "Their board"} aria-pressed=${p.page === cls} onClick=${p.onPor(cls)}></i>` : null}</div>
-      <div class="col"><div class=${"bar" + (s.low ? " low" : "")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
+      <div class="col"><div class=${"bar" + (s.low ? " low" : "")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i>${s.threat ? html`<i class="threat" data-b=${"threat-" + cls} style=${(cls === "opp" ? "right:" : "left:") + (s.threat.at * 100).toFixed(1) + "%;width:" + (s.threat.w * 100).toFixed(1) + "%"}></i>` : null}<i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
       <div class=${"life" + (s.low ? " low" : "")} data-b="life">${s.life}<div class="pop" data-b="pop" style="opacity:0"></div></div>
     </div>`;
   return html`<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad" onClick=${p.onPad}>
@@ -334,7 +356,7 @@ function Stage(p){
     ${m.links.length ? html`<div class="links" data-b="links">${m.links.map((c, i) => html`<${F} key=${c.uid || i} card=${c} cls="link" place="none" b=${"link-" + i} style=${i ? "margin-left:-22px" : undefined} on=${p.on.inspect(c, "An earlier link on the chain")}/>`)}</div>` : null}
     ${m.rail ? html`<div class="stackrail" data-b="stack"><span class="lab">Stack</span><${F} card=${m.rail.card} cls="block" place="none" tap b="stack-card" on=${p.on.inspect(m.rail.card, "On the stack · played by " + m.rail.who)}/><div class="who">${m.rail.who}<br/>${m.rail.kind}</div></div>` : null}
     ${m.staged ? html`<div class="atk" data-b="staged"><${F} card=${m.staged.card} cls="chain staged" place="chain" tap b="staged-card" on=${p.on.inspect(m.staged.card, "Being played")}><span class="costring">${m.staged.need}</span><//></div>` : null}
-    ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "")} data-b="attack"><${F} card=${m.chain.card} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/></div>` : null}
+    ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "")} data-b="attack"><${F} card=${m.chain.card} pow=${m.chain.pow} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/></div>` : null}
     ${m.wall.length ? html`<div class="wall" data-b="wall">${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls=${"block blk" + (m.wallAct && m.wallAct[c.uid] ? " " + m.wallAct[c.uid] : "")} place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.wall(c)}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
     ${m.hit && m.hit.kind === "cost" ? html`<div class="hit" data-b="hit"><div class="lab">Cost</div>
       <div class="cost-coins">${Array.from({length: m.hit.need}, (_, i) => i < m.hit.have ? html`<span class="coin">1</span>` : html`<span class="coin off"></span>`)}</div>
@@ -379,7 +401,7 @@ function Table(p){
       </section>
       <section class="tray" data-b="tray"><div class="handrow" data-b="handrow" onScroll=${on.scroll}>
         ${m.hand.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hand " + x.state + (at === i ? " refused" : "")} place="hand" tap b=${"hand-" + i} w=${W_HAND[0]} h=${W_HAND[1]} on=${on.hand(x.card, i)}>
-          ${x.state === "blk" && x.card.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.card.def}</span>` : null}
+          ${x.state === "blk" && x.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>` : null}
           ${x.state === "pitched" ? html`<span class="badge pt">Pitched</span>` : null}<//>`)}
         ${(m.xtra || []).map((x, k) => { const i = m.hand.length + k; return html`<${F} key=${x.key} card=${x.card} cls=${"hand xr " + x.state + (k === 0 ? " first" : "") + (at === i ? " refused" : "")} place="hand" tap b=${"rail-" + k} w=${W_HAND[0]} h=${W_HAND[1]} def=${x.def} on=${on.rail(x, i)}>
           <span class="ztag">${x.tag}</span>
@@ -398,7 +420,8 @@ function Table(p){
     <${Bout} m=${m} onPad=${on.pad} onPor=${on.por} page=${m.page}/>
     <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${PAGES.map(id => pages[id])}</div></div>
     ${chooser}
-    ${selI >= 0 && !m.ref ? plate(selI, html`<span class=${"name" + (m.plateL ? " l" : "")}>${railAll[selI].card.name}</span>`, m.plateL) : null}
+    ${selI >= 0 && !m.ref ? plate(selI, html`${selI < m.hand.length && m.hand.length > 1 ? html`<span class=${"ord" + (m.plateL ? " l" : "")}>
+      <button class="ordb" data-tap data-b="ord-left" aria-label="Move it left" disabled=${selI === 0} onClick=${() => on.order(selI, -1)}>‹</button><button class="ordb" data-tap data-b="ord-right" aria-label="Move it right" disabled=${selI === m.hand.length - 1} onClick=${() => on.order(selI, 1)}>›</button></span>` : null}<span class=${"name" + (m.plateL ? " l" : "")}>${railAll[selI].card.name}</span>`, m.plateL) : null}
     ${m.ref ? (at != null ? plate(at, html`<span class="reason">${m.ref.text}</span>`)
       : html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`) : null}
     ${m.pile && SH.Pile ? (m.pile.pitch
@@ -485,12 +508,14 @@ function Live(p){
     seat: me, holder: J.waitingOn(state), legal: L, ui, tip: RT.tipOn,
     defending: root.DawnPriority.canDeclareDefenders(state, me),
     game: {slotOf: game.slotOf, gearDef: game.gearDef}, paySum: J.paySum, art: [s.heroArt(0), s.heroArt(1)],
-    /* HIT FOR is the engine's figure for the link in flight: what the AI itself reads as incoming (`pend.total`, which
-       holds the printed power AS THE PLAY CHANGED IT) plus the reaction pumps (`effects.rxPumpTotal`, the one reader).
-       The wall is the AI's own reader, `sparring.wallNow`: declared defenders plus the defence reactions the engine
-       has recorded on `blockRx`. */
-    hitOf: vw => vw.pend && vw.pend.total != null ? vw.pend.total + root.DawnEffects.rxPumpTotal(vw) : null,
-    wallOf: sd => root.DawnSparring.wallNow(sd),
+    /* HIT FOR is the DAMAGE STEP's own figure for the link in flight (v7.38, J30 + J24): `judge.linkNow` runs `linkPumps`
+       (reaction pumps, standing grants like V of the Vanguard's, stealth at a marked hero, piercing, the late conditions)
+       and `wallTally` (each declared defender's `defendValue` vs THIS attack, defence reactions on `blockRx`) on a copy of
+       the view — the bodies `strike` spends, so what the board says before the damage is what the damage does. */
+    link: vw => vw.pend && vw.pend.total != null ? J.linkNow(vw) : null,
+    hitOf: vw => { const l = vw.pend && vw.pend.total != null ? J.linkNow(vw) : null; return l ? l.power : null; },
+    wallOf: (sd, vw) => { const l = vw && vw.pend ? J.linkNow(vw) : null; return l ? l.wall : root.DawnSparring.wallNow(sd); },
+    defOf: uid => J.defValueNow(state, me, uid),
     name: i => i === me ? "You" : firstName(s.names[i]),
     /* the judge's own readers, never card text: what a permanent of mine can do, every move this seat has, the hero's ability */
     board: uid => J.boardAttackOf(state, me, uid) ? {attack: true} : J.boardAbilityOf(state, me, uid) ? {attack: false} : null,
@@ -505,7 +530,7 @@ function Live(p){
   };
   /* THE VIEW AND THE MODEL ARE A FUNCTION OF (state, what the player has selected / opened / been refused, the hand's scroll):
      computed once per such change, not once per render (a hit's hold release, a scroll tick or a refusal timeout re-render without them) */
-  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat, ui.tgt];
+  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat, ui.tgt, ui.order];
   if(!RT.memo || RT.memo.key.some((x, i) => x !== key[i])){
     const v0 = root.DawnView.view(state, me), m0 = model(v0, {...ctx, ui: {...ui, sl: RT.sl}});
     /* what this seat was asked that the table cannot draw yet, or a holder with no drawable button: plain options */
@@ -574,6 +599,9 @@ function Live(p){
     inspect: (card, where) => press(() => open(card, where), null),
     /* a wall card: yours with a live ability selects it (J6); else a tap, or a hold, opens it */
     wall: card => press(() => {
+      /* J13: in the defend step a declared card of mine is in the wall, and its tap takes the declaration back (the judge's
+         `defend` toggles, as the hand tap did) */
+      if(m.defending && m.mineWall && m.mineWall[card.uid]) return submit({t: "defend", uid: card.uid}, {k: "stage"});
       const st = m.wallAct && m.wallAct[card.uid];
       if(!st) return open(card, "Blocking");
       setUi(u => ({...u, sel: st === "sel" ? null : {uid: card.uid, from: "hand"}, ref: null}));
@@ -592,6 +620,9 @@ function Live(p){
     por: who => e => { if(e && e.stopPropagation) e.stopPropagation(); if(ui.insp || ui.menu || ui.pile || RT.live.paused || RT.live.sheeted) return; RT.pager.go(RT.pager.g.page === who ? HOME : who, "portrait"); },
     /* what a mat page may do (docs/crescendo/MAT.md, the contract) */
     mat: {inspect: (card, where) => open(card, where), pile: (title, cards, opt) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards, pitch: !!(opt && opt.pitch)}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
+    /* the selected hand card one place left (-1) or right (+1): this viewer's order, the selection stays */
+    order: (i, dir) => { const z = m.hand.map(x => x.card.uid), j = i + dir; if(j < 0 || j >= z.length) return;
+      const t = z[i]; z[i] = z[j]; z[j] = t; setUi(u => ({...u, order: z, ref: null})); },
     /* a card one place earlier (-1) or later (+1) in the order being built; the first goes under first, so it is drawn first */
     pitchMove: (i, dir) => { const z = (m.pitchZone || []).map(c => c.uid), j = i + dir; if(j < 0 || j >= z.length) return;
       const t = z[i]; z[i] = z[j]; z[j] = t; setUi(u => ({...u, porder: z, ref: null})); },

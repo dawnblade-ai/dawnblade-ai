@@ -56,7 +56,7 @@ function ChannelButton(p){
     /* a keyboard activation has no pointer behind it (detail 0): it is deliberate, it fires */
     if(e.detail === 0 && Date.now() - R.fired > 400) return p.onFire();
   };
-  return html`<button class=${p.cls + (ms ? " chan" : "")} data-tap data-b=${p.b} data-hold=${ms || undefined} disabled=${p.disabled}
+  return html`<button class=${p.cls + (ms ? " chan" : "")} data-tap data-b=${p.b} data-hold=${ms || undefined} disabled=${p.disabled} aria-disabled=${p.ariaDisabled}
     onPointerDown=${down} onPointerUp=${up} onPointerCancel=${up} onPointerLeave=${up} onClick=${click} onContextMenu=${e => e.preventDefault()}>
     <i class="chfill" aria-hidden="true"></i><span class="chlab">${p.label}</span></button>`;
 }

@@ -20,8 +20,10 @@ const modelOf = (st, ui) => {
     seat: me, holder: J.waitingOn(st), legal: a => J.legal(st, a, me), ui: ui || {},
     defending: env.DawnPriority.canDeclareDefenders(st, me), game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef },
     paySum: J.paySum, art: [null, null], name: i => i === me ? "You" : "Foe",
+    /* the table's own readers (ui/table.js ctx, v7.38): the damage step's figure (`judge.linkNow`), each blocker's live value */
+    link: vw => vw.pend && vw.pend.total != null ? J.linkNow(vw) : null,
     hitOf: vw => vw.pend && vw.pend.total != null ? vw.pend.total + env.DawnEffects.rxPumpTotal(vw) : null,
-    wallOf: sd => env.DawnSparring.wallNow(sd)
+    wallOf: sd => env.DawnSparring.wallNow(sd), defOf: uid => J.defValueNow(st, me, uid)
   });
 };
 const step = (st, a, seat) => { const o = J.reduce(st, a, seat || 0); assert.strictEqual(o.error, null, JSON.stringify(a) + ": " + o.error); return o.state; };
@@ -100,7 +102,12 @@ test("T6: HIT FOR is the engine's current figure (not the printed power), and bl
   assert.strictEqual(m.hit.eq.d, blocker.card.def);
   assert.strictEqual(m.hit.n, Math.max(0, now - blocker.card.def));
   assert.strictEqual(m.primary.label, "Block with 1");
-  assert.strictEqual(m.hand.filter(h => h.state === "blk").length, 1);
+  /* J13 (v7.38): the declared card LEAVES the fan for the wall, badged with its value against this attack */
+  assert.strictEqual(m.hand.filter(h => h.state === "blk").length, 0, "the declared card left the hand fan");
+  assert.ok(!m.hand.some(h => h.card.uid === blocker.card.uid), "the declared card is not in the fan");
+  assert.deepStrictEqual(m.wall.map(c => c.uid), [blocker.card.uid], "it stands in the wall");
+  assert.strictEqual(m.wall[0].def, blocker.card.def, "with its value against this attack");
+  assert.ok(m.mineWall[blocker.card.uid], "and a tap on it takes the declaration back");
 });
 
 test("T9: the arsenal step offers every card and NO ARSENAL until one is selected", () => {
@@ -327,4 +334,30 @@ test("J15: before the damage the stage forecasts; after it, it says what was dea
     st = step(st, a, w);
   }
   assert.ok(before >= 2 && after >= 2, `self-play reached both sides (forecast ${before}, dealt ${after})`);
+});
+
+/* ALPHA §5: THE OPPONENT'S HAND COUNT LAGGED — mid-payment the card being played and the cards pitched are still in the hand array
+   (the AI pays one action a tick), so their backs stood after the cards had gone. The count leaves both out. */
+test("§5: the opponent's hand count leaves out the card being paid for and the cards pitched", () => {
+  let st = deal("iyslander", "viserai", "7"), seen = null;
+  for(let i = 0; i < 600 && !st.over && !seen; i++){
+    const w = J.waitingOn(st), a = env.DawnSparring.act(st, w, {}); if(!a) break; st = step(st, a, w);
+    const p = st.pending, o = st.sides[1];
+    if(p && p.kind === "pay" && p.seat === 1 && (o.paySel || []).length && o.hand.some(c => c.uid === p.card.uid)) seen = st;
+  }
+  assert.ok(seen, "no state with the AI mid-payment, its card in hand and a card pitched (the fixture moved)");
+  const o = seen.sides[1], spent = new Set([...(o.paySel || []), seen.pending.card.uid]);
+  const want = o.hand.filter(c => !spent.has(c.uid)).length;
+  assert.ok(want < o.hand.length - 1, "the fixture discriminates: at least two spent cards are still in the array");
+  assert.strictEqual(modelOf(seen).opp.handN, want);
+});
+
+/* ALPHA §5: REORDER YOUR HAND — the order is the viewer's own (`ui.order`), a card it does not name keeps the deal's order, after */
+test("§5: ui.order reorders the hand fan; an unnamed card keeps its place after the named ones", () => {
+  const st = deal("iyslander", "viserai", "2"), base = modelOf(st).hand.map(h => h.card.uid);
+  assert.ok(base.length >= 3, "a hand to reorder");
+  const rev = base.slice().reverse();
+  assert.deepStrictEqual(modelOf(st, {order: rev}).hand.map(h => h.card.uid), rev);
+  const part = [base[2], base[0]];
+  assert.deepStrictEqual(modelOf(st, {order: part}).hand.map(h => h.card.uid), [base[2], base[0], ...base.filter(u => !part.includes(u))]);
 });

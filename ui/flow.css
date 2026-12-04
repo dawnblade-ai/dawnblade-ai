@@ -360,6 +360,8 @@ html[data-band=compact] .stage.fl .paper .pc{height:26px;padding:0 8px;font-size
 .stage.fl .mrow.dg .t, .stage.fl .mrow.dg .ico{color:var(--damage)}
 .stage.fl .mrow.jd .ico{color:var(--brass-hi)}
 .stage.fl .rp{padding:0 16px 4px}
+/* the report sheet never outgrows the visible height (the iOS keyboard takes half of it): it scrolls inside itself */
+.stage.fl .sheet.mn[data-b="report-sheet"]{max-height:calc(var(--vh) - 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .stage.fl .rp p{font:var(--t-body);color:var(--ink-1);margin-bottom:12px}
 .stage.fl .rp .ta{display:block;width:100%;height:132px;border-radius:14px;background:#10181b;box-shadow:inset 0 0 0 1.5px var(--rail);padding:12px 14px;font:500 16px/22px var(--f-text);color:var(--ink-0);user-select:text;-webkit-user-select:text}
 .stage.fl .rp .ta i{display:inline-block;width:2px;height:20px;background:var(--brass-hi);vertical-align:-4px;margin-left:1px}
@@ -487,3 +489,6 @@ html[data-band=compact] .stage.fl .f1 .tag{display:none}
    drawn over it and swallowed the very taps they invite. They are labels, so a finger on them reaches the button beneath. */
 .stage.fl .f1 .band .shade, .stage.fl .f1 .band .who, .stage.fl .f1 .band .chip,
 .stage.fl .f4 .swap, .stage.fl .f4 .slab, .stage.fl .f4 .coin{pointer-events:none}
+
+/* CONCEDE IS A CHANNEL (user, 2026-12-04: every consequential decision holds at least 1 s): full width, as the tap was */
+.stage.fl .btn.w100{width:100%}

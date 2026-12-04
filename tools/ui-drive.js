@@ -409,6 +409,17 @@ async function runStates(pw, browser, engine, vp, opts){
       ask((await primaryText(P)).toLowerCase() === ("play " + c.name).toLowerCase(), "T2: the primary does not name the play: " + await primaryText(P));
       ask((await P.locator(".peek .name").innerText().catch(() => "")).toLowerCase() === c.name.toLowerCase(), "T2: no name-plate");
       await cmp("T2", "table-2-select.html", { skip: FRESH, ...(i !== 1 ? { only: ["bout", "primary", "world", "tray", "handrow", "hub"] } : {}) });
+      /* REORDER (ALPHA §5): the arrows over the selected card move it one place; the selection stays; a 44 px target each */
+      { const order = () => P.evaluate(() => [...document.querySelectorAll(".handrow .cd.hand:not(.xr)")].map(e => e.getAttribute("aria-label")));
+        const o0 = await order(), k = o0.indexOf(c.name), dir = k < o0.length - 1 ? "right" : "left";
+        const b0 = await P.locator(`[data-b="ord-${dir}"]`).boundingBox();
+        ask(b0 && b0.width >= 44 && b0.height >= 44, "T2: no reorder arrow over the selected card (" + JSON.stringify(b0) + ")");
+        if(b0){ await P.locator(`[data-b="ord-${dir}"]`).click(); await P.waitForTimeout(120);
+          const o1 = await order(), want = o0.slice(), j = k + (dir === "right" ? 1 : -1); want[k] = o0[j]; want[j] = o0[k];
+          ask(JSON.stringify(o1) === JSON.stringify(want), `T2: the ${dir} arrow made ${JSON.stringify(o1)}, want ${JSON.stringify(want)}`);
+          ask(await P.locator('.handrow .cd.sel').count() === 1, "T2: a reorder dropped the selection");
+          await P.locator(`[data-b="ord-${dir === "right" ? "left" : "right"}"]`).click(); await P.waitForTimeout(120);
+          ask(JSON.stringify(await order()) === JSON.stringify(o0), "T2: the other arrow did not put it back"); } }
       /* a second tap puts it down */
       await card(P, c.name).click(); await P.waitForTimeout(120);
       ask(await P.locator(".handrow .cd.sel").count() === 0, "T2: a second tap did not put the card down");
@@ -550,27 +561,41 @@ async function runStates2(pw, browser, engine, vp, opts){
       await P.waitForTimeout(150);
       ask(await P.locator(".stage .ask").count() === 1 && /any blocks/i.test(await P.locator(".stage .ask").innerText()), "T6: no 'Any blocks?' question");
       ask(/^no block$/i.test(await primaryText(P)), "T6: the primary should read No block (" + await primaryText(P) + ")");
-      const hit0 = await P.evaluate(() => { const s = DawnUIApp.session(), v = DawnView.view(s.state(), 0); return { total: v.pend && v.pend.total, printed: v.pend && v.pend.card.power, shown: (+((document.querySelector(".hit .n") || {}).textContent) || 0) }; });
+      const hit0 = await P.evaluate(() => { const s = DawnUIApp.session(), v = DawnView.view(s.state(), 0), ln = DawnJudge.linkNow(v); return { total: ln && ln.power, printed: v.pend && v.pend.card.power, shown: (+((document.querySelector(".hit .n") || {}).textContent) || 0) }; });
       ask(hit0.shown === hit0.total, `T6: HIT FOR shows ${hit0.shown}, the engine's figure is ${hit0.total} (printed ${hit0.printed})`);
+      /* J14 (v7.38): the forecast hit is painted on the DEFENDER's bar (yours), as wide as the life it would take, never on theirs */
+      { const th = await P.evaluate(() => { const t = document.querySelector('[data-b="threat-you"]'), bar = t && t.parentElement, b = bar && bar.getBoundingClientRect(), r = t && t.getBoundingClientRect();
+          const s = DawnUIApp.session(), me = s.state().sides[0]; return { you: !!t, opp: !!document.querySelector('[data-b="threat-opp"]'), frac: t ? r.width / b.width : 0, life: me.hp, max: me.maxHp }; });
+        ask(hit0.shown > 0 ? th.you : !th.you, `T6: the threat on your bar is ${th.you ? "shown" : "missing"} at HIT FOR ${hit0.shown}`);
+        ask(!th.opp, "T6: the threat was painted on the attacker's bar");
+        if(th.you) ask(Math.abs(th.frac - Math.min(hit0.shown, th.life) / th.max) < 0.06, `T6: the threat is ${th.frac.toFixed(2)} of the bar, want ${(hit0.shown / th.max).toFixed(2)}`); }
       /* v7.28: the pieces that can block are on the HAND RAIL (an extra tagged Equipment), not in a lane on the centre */
       const rh = P.locator(".handrow .cd.hand:not(.xr).ready").first(), rg = P.locator(".handrow .cd.hand.xr.ready");
       ask(await rg.count() >= 1, "T6: no equipment that can block is on the hand rail");
       if(await rh.count()) await rh.click(); await P.waitForTimeout(80);
       if(await rg.count()){ await rg.first().scrollIntoViewIfNeeded(); await rg.first().click(); }
       await P.waitForTimeout(100);
-      ask(await P.locator(".handrow .cd.hand.xr.blk").count() === 1, "T6: tapping an equipment piece on the rail did not declare it (.blk)");
-      const n = await P.locator(".handrow .cd.blk").count();
-      ask(n >= 1, "T6: tapping a card did not mark it as a blocker (.blk)");
+      /* J13 (v7.38): a declared card LEAVES the fan for the wall; a tap on it in the wall takes it back */
+      ask(await P.locator(".handrow .cd.blk").count() === 0, "T6: a declared card stayed in the hand fan (J13)");
+      const n = await P.locator('[data-b="wall"] .cd.blk').count();
+      ask(n >= 2, "T6: the hand card and the equipment piece did not both stand in the wall (" + n + ")");
+      /* the first wall card is the hand card (hand blockers come before gear): take it back, then declare it again */
+      await P.locator('[data-b="wall"] .cd.blk').first().click(); await P.waitForTimeout(100);
+      ask(await P.locator('[data-b="wall"] .cd.blk').count() === n - 1, "T6: a tap on a wall card did not take the declaration back");
+      { const again = P.locator(".handrow .cd.hand:not(.xr).ready").first();
+        if(await again.count()){ await again.click(); await P.waitForTimeout(100); }
+        ask(await P.locator('[data-b="wall"] .cd.blk').count() === n, "T6: the card taken back could not be declared again"); }
       ask(/^block with \d+$/i.test(await primaryText(P)), "T6: the primary should read Block with N (" + await primaryText(P) + ")");
       ask(await P.locator(".hit .eq").count() === 1, "T6: no incoming-vs-defence ledger");
       const wallEq = await P.evaluate(() => { const s = DawnUIApp.session(), v = DawnView.view(s.state(), 0), me = v.sides[0];
-        return { shown: (+((document.querySelector(".hit .n") || {}).textContent) || 0), want: Math.max(0, v.pend.total - DawnSparring.wallOf(me)) }; });
+        const ln = DawnJudge.linkNow(v);   /* the damage step's own figure (v7.38) */
+        return { shown: (+((document.querySelector(".hit .n") || {}).textContent) || 0), want: ln ? ln.n : -1 }; });
       ask(wallEq.shown === wallEq.want, `T6: HIT FOR ${wallEq.shown} != power - wall ${wallEq.want}`);
       /* a fully blocked attack is not a hit (CR 7.5.5): the column says NO HIT, never "HIT FOR 0" */
       const zeroTxt = await P.evaluate(() => { const h = document.querySelector(".centre .hit"), n = h && h.querySelector(".n"), l = h && h.querySelector(".lab"); return h && { n: n && n.textContent.trim(), lab: l && getComputedStyle(l).visibility }; });
       ask(wallEq.want > 0 ? /^\d+$/.test(zeroTxt.n) : (/^no hit$/i.test(zeroTxt.n) && zeroTxt.lab === "hidden"), `T6: at ${wallEq.want} the column reads "${zeroTxt && zeroTxt.n}" (want ${wallEq.want > 0 ? "a number" : "NO HIT"})`);
       await P.locator('[data-b="handrow"]').evaluate(e => { e.scrollLeft = 0; }); await P.waitForTimeout(80);
-      await cmp("T6", "table-6-defend.html", { only: [...BASE, "ask", "attack", "hit", "eq", "ap", "you-arena", "opp-arena", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
+      await cmp("T6", "table-6-defend.html", { only: [...BASE, "ask", "attack", "hit", "eq", "ap", "you-arena", "opp-arena", "wall", "blocker", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
         alias: { ap: "opp-ap" }, skip: {} });
     }
     /* T7: your attack, their blocker in the wall, the reaction step with priority yours */

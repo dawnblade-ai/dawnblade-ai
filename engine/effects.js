@@ -8762,8 +8762,13 @@ function makeEffects(ctx){
     }
     if(total+rd>0){ n.hitSeq = n.hitSeq+1; n.lastDmg = total+rd; }
     /* "+1 reactions" read as a count of cards; it is the POWER the reactions
-       added (rxPumpTotal), so it says where the +N came from (1.0 polish audit). */
-    n = L(n, `${pc.name} resolves for ${total}${pumps?` (+${pumps} from reactions)`:""}.${blkNote}${runeMsg}`);
+       added (rxPumpTotal), so it says where the +N came from (1.0 polish audit).
+       THE NUMBER IS THE DAMAGE, AND SAYS SO (v7.38, tester J31): "resolves for 0
+       (+3 from reactions). Wall of 6 … stops 5" read as an attack of 0 power plus 3.
+       When a pump or a wall touched it, the struck POWER is named beside the damage
+       (`info.power`, `linkPumps`' total, before the wall), so the line adds up. */
+    const _pwNote = info.power != null && (pumps || blkNote) ? ` — ${info.power} power${pumps?` (+${pumps} from reactions)`:""}` : "";
+    n = L(n, `${pc.name} resolves for ${total} damage${_pwNote}.${blkNote}${runeMsg}`);
     n = runOps(n, n.pend.ops, pc.name);
     /* ---- WHOSE HIT WAS IT? (CR 1.4.5, v3.45) ------------------------
        `heroHit` is the CALLER's answer, exactly as the wall is: judge

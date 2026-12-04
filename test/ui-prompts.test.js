@@ -269,3 +269,23 @@ test("the sheet's CSS keeps every control >= 44 px and no text under 11 px", () 
   /* anchored to the bottom */
   assert.match(rule(".sh-sheet"), /bottom:\s*0/);
 });
+
+/* THE FINAL WORD IS A 1 s CHANNEL (user, 2026-12-04: "make the final confirm a 1 second [hold] in most cases — give all
+   consequential decisions at least 1 second"). Every sheet's primary answers the question, and a secondary that sends a
+   confirm (NO THANKS, DON'T PAY) declines it: both hold 1000 ms. A reveal's GOT IT changes nothing (a tap); CLEAR and the
+   order's moves only edit the answer being built (taps). */
+test("every answering button holds 1 s; a reveal's GOT IT and the editing controls stay taps", () => {
+  const v = variants();
+  for(const [k, p] of Object.entries(v)){
+    const m = S.model(p, {seat: 0, names: ["You", "Foe"]}, {});
+    if(p.tag === "reveal") assert.ok(!m.primary.hold, k + ": GOT IT stays a tap");
+    else assert.strictEqual(m.primary.hold, 1000, k + ": the primary holds 1 s");
+    if(m.secondary){
+      const confirms = m.secondary.actions.some(a => a.t === "promptConfirm");
+      assert.strictEqual(m.secondary.hold || 0, confirms ? 1000 : 0, k + ": " + m.secondary.label + (confirms ? " holds" : " stays a tap"));
+    }
+    for(const c of m.controls || []) assert.ok(!c.hold, k + ": " + c.label + " stays a tap");
+  }
+  /* and the render goes through the channel: a held button carries data-hold (read off the source, Preact is not in node) */
+  assert.match(read("ui/sheets.js"), /b\.hold && CH && CH\.ChannelButton/, "Btn renders a ChannelButton for a held button");
+});

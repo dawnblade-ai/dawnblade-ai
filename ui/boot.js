@@ -35,6 +35,9 @@ function start(){
     const h = framed ? +(q.get("h") || 660) : (vv ? vv.height : root.innerHeight);
     seen = {w, h, band: bandOf(w, h)};
     r.style.setProperty("--vh", h + "px");
+    /* THE iOS KEYBOARD (J12's second half): it shrinks the visual viewport AND pans it down (offsetTop), so a stage pinned to the
+       layout viewport's top had its bottom sheet (the JUDGE!! box) under the keyboard or above the screen; the stage follows it */
+    r.style.setProperty("--vt", (!framed && vv ? Math.max(0, vv.offsetTop || 0) : 0) + "px");
     if(framed) r.style.setProperty("--vw", w + "px");
     r.setAttribute("data-band", bandOf(w, h));
     if(framed) r.setAttribute("data-framed", ""); else r.removeAttribute("data-framed");
@@ -43,6 +46,7 @@ function start(){
   if(!framed){
     const on = () => { if(!raf) raf = root.requestAnimationFrame(set); };
     (root.visualViewport || root).addEventListener("resize", on);
+    if(root.visualViewport) root.visualViewport.addEventListener("scroll", on);
     root.addEventListener("orientationchange", on);
     root.addEventListener("pageshow", on);
   }

@@ -1,3 +1,40 @@
+## v7.38 — ALPHA M5 (part 2): the board shows the damage step's own numbers (J30 J24 J31), blockers leave the fan (J13), threatened damage on the bar (J14), every answer holds 1 s
+
+play.html, plus one engine reader pair and one feed line (both boards).
+
+- **J30 (V of the Vanguard "should buff itself"):** it did, and always had (RULING 2026-10-31): the damage step dealt 3 + the Light
+  cards charged. The BOARD was wrong: "Hit for" read `pend.total` plus the reaction pumps, the power as the play changed it, and
+  every standing grant (`atkBuff`), the marked-hero stealth bonus, piercing and the late conditions are struck only in `linkPumps`.
+  New **`judge.linkNow(g)`** `{power, wall, vals, n}` runs the damage step's own pieces on a copy — `wallTally` (the body `strike`
+  now spends, moved out of it) and `effects.linkPumps` with the same defender counts — so the forecast IS the damage. Replayed on
+  the tester's board: V forecast 5, dealt 5 (the board said 3).
+- **J24 (Blade Beckoner's +1{d} vs a weapon attack):** the wall counted it; the badges showed the printed / worn figure. New
+  **`judge.defValueNow(g, seat, uid)`** (strike's own `defendValue` call, for a card declared or not) badges every blocker of
+  yours; `linkNow.vals` badges the wall's cards either side.
+- **J31 ("damage step displaying wrong values"):** "Mark of the Huntsman resolves for 0 (+3 from reactions). Wall of 6 … stops 5"
+  read as a 0-power attack. The line now says the damage and, when a pump or a wall touched it, the struck power beside it:
+  "resolves for 0 damage — 5 power (+3 from reactions). Wall of 6 — … — stops 5."
+- **The attack card's power stamp** on the stage was the printed power too (V read 3 beside "Hit for 5"): it stamps
+  `linkNow.power` now (`ui/card.js` `stamps` takes the table's figure at place "chain"). The first M6 "printed vs live" cousin.
+- **J13:** a declared blocker leaves the hand fan for the wall the moment it is declared (the defend step builds the wall too);
+  a tap on a wall card of yours takes the declaration back. T6's mockup and spec redrawn (the Snatch and the Ironrot Plate in the wall).
+- **J14:** while a hit is forecast (never once dealt), the slice of life it would take breathes red on the DEFENDER's bar.
+- **Every answer holds 1 s (user, 2026-12-04):** a prompt sheet's primary (CHOOSE, PAY, TAKE/SPEND, PLACE, DONE, TARGET…) and a
+  secondary that declines (NO THANKS, DON'T PAY) are 1 s channels (`ui/sheets.js` `hold`, rendered by `ChannelButton`); a reveal's
+  GOT IT, CLEAR and the order's moves stay taps. **Concede** is a 1 s channel too.
+- **Reorder your hand (ALPHA §5):** two 44 px arrows over the selected hand card's name move it one place (`ui.order`, the
+  viewer's own; drawn cards join at the end).
+- **The opponent's hand count lagged (ALPHA §5):** mid-payment the card being played and the pitched cards are still in the hand
+  array, and the AI pays one action a tick; the count leaves them out.
+- **The JUDGE!! box vs the iOS keyboard (J12's second half):** the keyboard pans the visual viewport; `ui/boot.js` now sets
+  `--vt` (its `offsetTop`, on its scroll too) and the stage follows it; the report sheet scrolls within the visible height and
+  the note scrolls into view on focus. Not driven on a real iPhone (no device here): a tester's word closes it.
+- Drills: `test/linknow.test.js` (new: J30 forecast = damage at 0/1/2 Light, a blocked link, purity; J24 weapon vs action vs no
+  link; the stage's attack stamp; every reader sabotaged), `test/feedvoice.test.js` (J31 line), `test/ui-prompts.test.js` (every answering button 1 s),
+  `test/ui-table.test.js` (T6 wall + mineWall, the hand count mid-payment — sabotaged — and `ui.order`). `tools/ui-drive.js` T6
+  (blockers in the wall, a wall tap takes one back, the threat on your bar only and as wide as the hit; box-matched with the
+  wall) and T2 (the arrows move the card and back, the selection stays).
+
 ## v7.37 — ALPHA M5 (part 1): pitch and cost where the card prints them (J25), "Dealt" after the damage (J15), the pitch order's Done in reach (J10)
 
 play.html only. The rest of M5 (J14, J13, J24, hand reorder arrows, the opponent's hand-count lag, the JUDGE!! box vs the iOS keyboard)

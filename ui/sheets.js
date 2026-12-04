@@ -195,9 +195,16 @@ function model(p, view, ui){
     m.reason = cur == null ? "TAP A CARD" : "";
     m.primary = btn("DONE", [ACT.confirm()], true);
   }
+  /* THE FINAL WORD IS A CHANNEL (user, 2026-12-04: "make the final confirm a 1 second [hold] in most cases — give all
+     consequential decisions at least 1 second"): the primary that answers the question, and a secondary that declines it, fire
+     after a 1 s hold (ui/channel.js). A reveal's GOT IT changes nothing and stays a tap; CLEAR / the order's moves stay taps,
+     because they only edit the answer being built. */
+  if(m.primary && m.tag !== "reveal" && !m.waiting) m.primary.hold = HOLD_MS;
+  if(m.secondary && (m.secondary.actions || []).some(function(a){ return a.t === "promptConfirm"; })) m.secondary.hold = HOLD_MS;
   m.answers = answersOf(m);
   return m;
 }
+var HOLD_MS = 1000;
 
 /* ============================================================
    render (Preact + htm). Pure markup over a model; the only local state is the opt lane's tapped card.
@@ -235,6 +242,10 @@ function CardTile(p){
 function Btn(p){
   var b = p.b; if(!b) return null;
   var go = function(){ if(!b.enabled || p.disabled) return; if(p.onGo) p.onGo(b); };
+  var CH = root.DawnUIChannel;
+  if(b.hold && CH && CH.ChannelButton)
+    return html`<${CH.ChannelButton} ms=${b.hold} cls=${"sh-btn " + (p.cls || "") + (b.enabled ? "" : " dis")} b=${p.name} label=${b.label}
+      disabled=${!b.enabled || !!p.disabled} ariaDisabled=${b.enabled ? "false" : "true"} armKey=${b.label + JSON.stringify(b.actions)} onFire=${go}/>`;
   return html`<button type="button" class=${"sh-btn " + (p.cls || "") + (b.enabled ? "" : " dis")} data-b=${p.name} aria-disabled=${b.enabled ? "false" : "true"} onClick=${go}>${b.label}</button>`;
 }
 

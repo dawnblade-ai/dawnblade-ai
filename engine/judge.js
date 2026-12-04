@@ -3336,26 +3336,18 @@ function afterDefenders(g){
   return withEffects(n, (fx, st) => fx.fileDestroyedGear(st));
 }
 
-function strike(g){
-  const link = g.pend;
-  if(!link) return g;
-  const atk = P.attackingPlayer(g), def = P.defendingPlayer(g);
-  let n = g;
-  const sd = at(n, def);
-
+/* THE WALL, COUNTED (v7.38, J24 + J13) — what each declared defender is worth against THIS link (`E.defendValue`:
+   battleworn, "+1{d} vs a weapon attack", Unity) and the sum. `strike` spends it; `linkNow` reports it to the board,
+   so the figure a player reads before the damage is the figure the damage step uses — one body. */
+function wallTally(sd, link){
   /* CR 7.3.2 — every declared defender's printed defence sums, and the
      total reduces the attack once. Report each card's real contribution
      rather than a running remainder, which makes the last blocker look
      weaker than it is. */
-  const parts = [];
+  const parts = [], vals = {};
   let wall = 0, handBlockers = 0;
   const spentGear = [], spentHand = [];
 
-  /* THE ACTOR IS THE ATTACKER for everything the link does. Every
-     `act`/`foe` inside the shared pieces reads it, and a link resolving
-     under the wrong actor pops the wrong hero's runechants and credits
-     the wrong hero's history. */
-  n = {...n, actor: link.by != null ? link.by : atk};
 
   /* HOW MANY CARDS FROM HAND ARE DEFENDING, counted before either loop —
      the gear loop runs first, so a piece reading a running total would
@@ -3372,7 +3364,7 @@ function strike(g){
     const gv = E.defendValue(sd, piece,
       {base: gearDef(piece), weaponAttack: link.from === "weapon", atkCard: link.card,
        handDefenders});
-    wall += gv;
+    wall += gv; vals[uid] = gv;
     parts.push(piece.name + " " + gv);
     spentGear.push(uid);
   }
@@ -3385,7 +3377,7 @@ function strike(g){
        is the split `linkPumps`/`linkPayload` already keep. */
     const dv = E.defendValue(sd, c,
       {weaponAttack: link.from === "weapon", atkCard: link.card, handDefenders});
-    wall += dv;
+    wall += dv; vals[uid] = dv;
     handBlockers++;
     parts.push(c.name + " " + dv);
     spentHand.push(c);
@@ -3413,6 +3405,67 @@ function strike(g){
      plus one declared card as one. Every played DR is a non-equipment
      defending card; `parser.rxDefenders` is the one reader. */
   const rxDef = PR.rxDefenders(sd);
+  return {parts, vals, wall, handBlockers, spentGear, spentHand, rxDef};
+}
+
+/* THE LINK AS THE DAMAGE STEP WILL SEE IT, NOW (v7.38, tester J30 + J24 + J31) — `{power, wall, vals, n}`.
+
+   The board's "hit for" read `pend.total` plus the reaction pumps: the power AS THE PLAY CHANGED IT. Every standing grant
+   (`atkBuff`: V of the Vanguard's "your attacks this combat chain get +1{p} for each Light card charged this way",
+   Night's Embrace), the marked-hero stealth bonus, piercing and the late conditions are struck only in `linkPumps`, at
+   the damage step — so V swung for 5 while the board said 3 (J30). And the wall read the PRINTED defence, never
+   `defendValue` (Blade Beckoner's "+1{d} vs a weapon attack", J24).
+
+   THIS ASKS THE DAMAGE STEP'S OWN PIECES, on a copy: `wallTally` (the body `strike` spends) and `effects.linkPumps`
+   with the same defender counts `strike` hands it. Nothing is written back; the feed lines `linkPumps` says are
+   dropped with the copy. Pure and deterministic, so the AI may read it too (it reads `pend.total` today, H-item). */
+function linkNow(g){
+  const link = g && g.pend;
+  if(!link || !link.card) return null;
+  const atk = P.attackingPlayer(g), def = P.defendingPlayer(g), sd = at(g, def);
+  if(!sd) return null;
+  const n = {...g, actor: link.by != null ? link.by : atk};
+  const t = wallTally(sd, link);
+  let power = link.total || 0;
+  try {
+    const pre = withEffects(n, (fx, s) => fx.linkPumps(s, {equipDefenders: t.spentGear.length,
+      defenders: t.spentGear.length + t.handBlockers + t.rxDef.all, handBlockers: t.handBlockers + t.rxDef.all,
+      defAtkAction: t.spentHand.some(c => PR.isAtkActionCard(c))}));
+    if(pre && pre.total != null) power = pre.total;
+  } catch(e){ /* a reader never throws into a render: the play's own figure stands */ }
+  return {power, wall: t.wall, vals: t.vals, n: Math.max(0, power - t.wall)};
+}
+
+/* WHAT ONE CARD WOULD DEFEND FOR AGAINST THE OPEN LINK (v7.38, tester J24) — the number the board badges on a blocker
+   before and after it is declared. `strike`'s own reading (`E.defendValue` with the link's weapon-ness, the attacking
+   card and the hand-defender count, the piece's worn defence as its base), asked for a card that may not be declared
+   yet: an undeclared hand card is counted among the hand defenders it would join (Unity). No open link, the printed /
+   worn figure. */
+function defValueNow(g, seat, uid){
+  const sd = at(g, seat) || {}, link = g && g.pend;
+  const gi = (sd.gear || []).findIndex(x => x && x.uid === uid), piece = gi >= 0 ? sd.gear[gi] : null;
+  const c = piece || (sd.hand || []).find(x => x && x.uid === uid);
+  if(!c) return null;
+  if(!link) return piece ? gearDef(piece) : (c.def != null ? c.def : null);
+  const bh = sd.blockH || [];
+  const handDefenders = bh.filter(u => (sd.hand || []).some(x => x.uid === u)).length
+    + (!piece && bh.indexOf(uid) < 0 ? 1 : 0) + PR.rxDefenders(sd).fromHand;
+  return E.defendValue(sd, c, {...(piece ? {base: gearDef(piece)} : {}), weaponAttack: link.from === "weapon", atkCard: link.card, handDefenders});
+}
+
+function strike(g){
+  const link = g.pend;
+  if(!link) return g;
+  const atk = P.attackingPlayer(g), def = P.defendingPlayer(g);
+  let n = g;
+  const sd = at(n, def);
+
+  /* THE ACTOR IS THE ATTACKER for everything the link does. Every
+     `act`/`foe` inside the shared pieces reads it, and a link resolving
+     under the wrong actor pops the wrong hero's runechants and credits
+     the wrong hero's history. */
+  n = {...n, actor: link.by != null ? link.by : atk};
+  const {parts, wall, handBlockers, spentGear, spentHand, rxDef} = wallTally(sd, link);
 
   /* Equipment WEARS rather than leaving; a card GOES to the graveyard.
 
@@ -5769,7 +5822,7 @@ function moves(g, seat){
 }
 
 return {STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

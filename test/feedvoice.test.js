@@ -226,7 +226,11 @@ test("THE END PHASE names the seat whose turn it is — 'your turn', never 'You'
 test("the resolve line says where the +N came from: \"from reactions\"", () => {
   const src = require("fs").readFileSync(require("path").join(__dirname, "..", "engine", "effects.js"), "utf8");
   const tpl = (src.match(/resolves for \$\{total\}[^\n]*/) || [""])[0];
-  assert.ok(tpl, "the resolve line's template was found");
-  assert.ok(/\(\+\$\{pumps\} from reactions\)/.test(tpl), tpl);
-  assert.ok(!/\$\{pumps\} reactions\)/.test(tpl), tpl);
+  const pw = (src.match(/const _pwNote = [^\n]*/) || [""])[0];
+  assert.ok(tpl && pw, "the resolve line's template (and its power note) were found");
+  assert.ok(/\(\+\$\{pumps\} from reactions\)/.test(pw), pw);
+  assert.ok(!/\$\{pumps\} reactions\)/.test(pw), pw);
+  /* J31 (v7.38): the number is the DAMAGE and says so; the power beside it is the struck power, not the pump alone */
+  assert.ok(/^resolves for \$\{total\} damage\$\{_pwNote\}/.test(tpl), tpl);
+  assert.ok(/\$\{info\.power\} power/.test(pw), pw);
 });

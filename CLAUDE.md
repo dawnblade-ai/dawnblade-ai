@@ -225,6 +225,7 @@ Both resolve card text through `effects.js`.
   becomes true. The end phase is CR 4.4.3's fixed order, in `effects.beginEndPhase`.
   There is no deck-out loss (CR 4.5.3); a dead position (nothing changing for 20
   turns, cards left in a deck or not — R8) ends as a DRAW on BOTH boards (ruling R6: one body, `judge.stalemateCheck`, run by `judge.reduce` and by the trainer's `setG`).
+- A number the board shows for the link in flight is `judge.linkNow` (the damage step's own `wallTally` + `linkPumps`), a blocker's is `judge.defValueNow` — never `pend.total` or a printed `def` (J30, J24).
 - Attack-targets ride on the action as a SPEC (`judge.targetSpec`, CR 1.4.5); an attack
   on an ally cannot be defended (CR 7.3.2a).
 - Choices are `prompts.js` specs queued on `promptQ`, addressed to a side. A spec only
