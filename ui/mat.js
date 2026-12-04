@@ -65,7 +65,7 @@ function model(v, owner, ctx){
     const w = k === "weapon" || k === "weapon2";
     cells[k] = hidden ? {card: null, back: true, n: 1, spent: false, face: false, fan: []}
       : {card: g, back: false, n: 1, spent: w && !!g.used, face: true, fan: [], dead: !!g.destroyed,
-         def: w ? null : G.gearDef(g), counters: ctrOf(sd, g.uid)};
+         def: w ? null : G.gearDef(g), pow: w && ctx.pow ? ctx.pow(g.uid) : null, counters: ctrOf(sd, g.uid)};   /* pow: the swing NOW (M6, J24 row) */
   };
   const gear = sd.gear || [];
   gear.filter(g => g && !g.hidden).forEach(g => {
@@ -114,13 +114,13 @@ const POSES = {you: {pow: "tl", def: "bl"}, opp: {pow: "br", def: "tr"}, spent: 
 function Piece(p){
   const {c, who} = p, F = K.Face, B = K.Back;
   const spent = !!c.spent || !!p.spent, pose = POSES[spent ? "spent" : who];
-  const st = p.stamps && c.card && !c.back ? K.stamps(c.card, "mat", c.def) : [];
+  const st = p.stamps && c.card && !c.back ? K.stamps(c.card, "mat", c.def, null, c.pow != null ? {power: c.pow} : null) : [];
   const fan = c.fan && c.fan.length > 1 ? c.fan : null;
   return html`<div class=${"mc" + (spent ? " spent" : "") + (c.dead ? " dead" : "")}>
     ${fan ? fan.map((f, i) => html`<div class="fp" style=${"--i:" + (fan.length - 1 - i)}><${F} muid=${f.uid} card=${f} cls="mm" place="none"/></div>`)
       : c.back || !c.card ? html`<${B} muid=${p.muid} cls="mm" label=${p.label || "Face down"}/>`
       : html`<${F} muid=${c.card.uid} card=${c.card} cls="mm" place="none"/>`}
-    ${st.length ? html`<div class="vis">${st.map(s => html`<span class=${"st " + s[0] + " p-" + pose[s[0]]}>${s[1]}</span>`)}</div>` : null}
+    ${st.length ? html`<div class="vis">${st.map(s => html`<span class=${"st " + s[0] + " p-" + pose[s[0]] + (s[2] ? " " + s[2] : "")}>${s[1]}</span>`)}</div>` : null}
   </div>`;
 }
 

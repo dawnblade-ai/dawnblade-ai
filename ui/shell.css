@@ -51,6 +51,8 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 .red .st.pitch{background:var(--pitch-red)} .yellow .st.pitch{background:var(--pitch-yellow);color:var(--ink-inv)} .blue .st.pitch{background:var(--pitch-blue)}
 .st.pow{left:2px;bottom:2px;border-radius:5px;background:var(--ink-0)}
 .st.def{right:2px;bottom:2px;background:var(--prevent);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);padding-bottom:3px;box-shadow:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+/* a LIVE number that is not the printed one (Alpha M6, J24 row: judge.handNow): ringed green when it is better for its holder, red when worse */
+.st.pow.up,.st.cost.dn{box-shadow:0 0 0 2px var(--gain),0 1px 3px rgba(0,0,0,.7)} .st.pow.dn,.st.cost.up{box-shadow:0 0 0 2px var(--damage),0 1px 3px rgba(0,0,0,.7)}
 /* on the mat and in blocks only power + defence are stamped (DS 6.3), 15 px */
 .mat .st,.block .st{--stamp:var(--lane-stamp);font-size:12px;line-height:13px}
 .mat .st.cost,.mat .st.pitch,.block .st.cost,.block .st.pitch{display:none}

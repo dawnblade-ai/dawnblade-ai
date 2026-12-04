@@ -23,17 +23,19 @@ const has = n => n != null && n !== "" && !isNaN(+n);
 
 /* which stamps a card carries at a place: "hand" all four, "mat" power + defence. `def` is passed in (equipment
    reads its CURRENT defence through DawnGame.gearDef, a battleworn piece is not its printed number). */
-function stamps(c, place, def, pow){
+/* `live` (Alpha M6, the J24 row): a hand or arsenal card's {cost, power} NOW (`judge.handNow`: the price the payment asks, the power it
+   would swing for); a stamp that differs from the printed number carries "up" or "dn" as a third entry, and the card shows the live one */
+function stamps(c, place, def, pow, live){
   if(!c || c.hidden || place === "perm" || place === "none") return [];
-  const out = [];
+  const out = [], lv = (k, pr, n) => { if(!live || !has(live[n]) || !has(pr) || +live[n] === +pr) return [k, pr]; return [k, live[n], +live[n] > +pr ? "up" : "dn"]; };
   /* the link in flight stamps the damage step's power when the table passes it (`judge.linkNow`, v7.38: V of the Vanguard read 3 beside "Hit for 5") */
   if(place === "chain"){ const w = pow != null ? pow : c.power; if(has(w)) out.push(["pow", w]); return out; }
   if(place === "block"){ const d = def != null ? def : c.def; if(has(d)) out.push(["def", d]); return out; }
   if(place === "hand"){
-    if(has(c.cost)) out.push(["cost", c.cost]);
+    if(has(c.cost)) out.push(lv("cost", c.cost, "cost"));
     if(has(c.pitch) && +c.pitch > 0) out.push(["pitch", c.pitch]);
   }
-  if(has(c.power)) out.push(["pow", c.power]);
+  if(has(c.power)) out.push(place === "hand" || place === "mat" ? lv("pow", c.power, "power") : ["pow", c.power]);
   const d = def != null ? def : c.def;
   if(has(d)) out.push(["def", d]);
   return out;
@@ -73,7 +75,7 @@ const SUN = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="
   + '</g><path d="M32 18l3 22h-6z" fill="currentColor"/></svg>';
 function abilityArtFailed(e){ const w = e.target.parentNode; e.target.style.display = "none"; if(w && w.classList) w.classList.add("noart"); }
 function AbilityFace(p){
-  const c = p.card, a = abilityOf(c), st = stamps(c, p.place, p.def, p.pow);
+  const c = p.card, a = abilityOf(c), st = stamps(c, p.place, p.def, p.pow, p.live);
   return html`<div class=${"cd ab " + (a.hero ? "abh " : "abg ") + p.cls} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
       aria-label=${c.name} data-uid=${p.muid != null ? undefined : c.uid} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>
     <span class=${"ab-win" + (a.art ? "" : " noart")}>
@@ -83,7 +85,7 @@ function AbilityFace(p){
     <span class="ab-pl"><span class="ab-k"><span class="ab-kk">${a.kicker} </span>ability</span>
     <span class="ab-t">${a.title}</span>
     ${a.text ? html`<span class="ab-x">${glyphText(a.text)}</span>` : null}</span>
-    ${st.map(s => html`<span class=${"st " + s[0]}>${s[1]}</span>`)}
+    ${st.map(s => html`<span class=${"st " + s[0] + (s[2] ? " " + s[2] : "")}>${s[1]}</span>`)}
     ${p.children}
   </div>`;
 }
@@ -105,13 +107,13 @@ function abilityDom(doc, c){
    and never `data-uid`, because the director resolves `[data-uid=...]` with querySelector and a copy would steal its flights. */
 function Face(p){
   if(isAbility(p.card)) return AbilityFace(p);
-  const c = p.card, st = stamps(c, p.place, p.def, p.pow), colour = pitchClass(c);
+  const c = p.card, st = stamps(c, p.place, p.def, p.pow, p.live), colour = pitchClass(c);
   return html`<div class=${"cd " + p.cls + (colour ? " " + colour : "")} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
       aria-label=${c.name} data-uid=${p.muid != null ? undefined : c.uid} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>
     ${c.img ? html`<img alt=${c.name} src=${c.img} width=${p.w} height=${p.h} decoding="async" onError=${e => artFailed(e, c)}/>` : null}
     <span class="cname">${c.name}</span>
     ${p.place !== "mat" && p.place !== "perm" && colour ? html`<span class="strip"></span>` : null}
-    ${st.map(s => html`<span class=${"st " + s[0]}>${s[1]}</span>`)}
+    ${st.map(s => html`<span class=${"st " + s[0] + (s[2] ? " " + s[2] : "")}>${s[1]}</span>`)}
     ${p.children}
   </div>`;
 }

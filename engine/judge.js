@@ -2998,6 +2998,20 @@ const effPowerNow = (g, seat, uid, from, opts) => {
   if(!c || !c.name) return null;
   return withFx(g, fx => fx.effPowerNow(g, seat, c, from, opts));
 };
+/* ---- WHAT A HELD CARD COSTS AND SWINGS FOR NOW (Alpha M6, the J24 row: "printed vs live") ----
+   The screen stamped a hand card's PRINTED cost and power, while the payment asks `effCost` (discounts,
+   Frostbite's tax, the game's taxes: the very price `doPlay` charges) and the attack swings for
+   `effPowerNow` (Lyath's halved base, a self-pump whose gate is already true). `{cost, power}` for a
+   card the seat holds in hand or arsenal, each null where the card prints none; null for a card it does
+   not hold. Writes nothing. The owner's own reader: a hidden card is never asked. */
+const handNow = (g, seat, uid, from) => {
+  const sd = at(g, seat), ars = from === "arsenal";
+  const c = ars ? (sd.arsenal && sd.arsenal.uid === uid ? sd.arsenal : null) : (sd.hand || []).find(x => x && x.uid === uid);
+  if(!c || !c.name || c.hidden) return null;
+  const num = n => n != null && n !== "" && !isNaN(+n);
+  const ep = num(c.power) ? effPowerNow(g, seat, uid, ars ? "arsenal" : "hand") : null;
+  return {cost: num(c.cost) ? effCost(c, sd, PR.costCtx(g, seat)) : null, power: ep ? ep.power : null};
+};
 /* ---- A LIFE GAIN THAT IS BIGGER LATER (SPXPOLARITY) ----
    For `sparring.js`, which reads no card text: `effects.lifeNow` for a card in
    hand or arsenal — `{base, now, best}`, the printed gain, the gain if played
@@ -5823,7 +5837,7 @@ function moves(g, seat){
 }
 
 return {STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

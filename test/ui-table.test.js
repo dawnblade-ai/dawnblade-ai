@@ -23,7 +23,8 @@ const modelOf = (st, ui) => {
     /* the table's own readers (ui/table.js ctx, v7.38): the damage step's figure (`judge.linkNow`), each blocker's live value */
     link: vw => vw.pend && vw.pend.total != null ? J.linkNow(vw) : null,
     hitOf: vw => vw.pend && vw.pend.total != null ? vw.pend.total + env.DawnEffects.rxPumpTotal(vw) : null,
-    wallOf: sd => env.DawnSparring.wallNow(sd), defOf: uid => J.defValueNow(st, me, uid)
+    wallOf: sd => env.DawnSparring.wallNow(sd), defOf: uid => J.defValueNow(st, me, uid),
+    live: (uid, from) => J.handNow(st, me, uid, from)   /* M6 J24 row: the table's ctx.live */
   });
 };
 const step = (st, a, seat) => { const o = J.reduce(st, a, seat || 0); assert.strictEqual(o.error, null, JSON.stringify(a) + ": " + o.error); return o.state; };
@@ -393,4 +394,35 @@ test("J32: a swing tile only on a piece that prints a weapon attack; every hero'
   }
   assert.ok(crucible >= 1, "no hero carried the Crucible: the census missed the reported piece");
   assert.ok(swings >= 5, "only " + swings + " swing tiles were seen: the census measured nothing");
+});
+
+/* ALPHA M6, THE J24 ROW ("printed vs live", docs/ALPHA.md §8): a hand card stamped its PRINTED cost and power while the payment asks
+   `effCost` and the attack swings for `effPowerNow` — Rune Flash's discount, Amplify the Arknight's, a Gloomblade's pump, Phoenix
+   Flame's. The table now carries `judge.handNow` on every hand item and the stamp draws it, ringed up/dn when it is not the printed
+   one. Driven through real games for every hero: each hand item's live pair is the judge's, its stamps show it, and both a cost and a
+   power that differ from print were actually seen (or the census measured nothing). */
+test("M6 J24: a hand card's cost and power stamps are the judge's live numbers (handNow), marked when they differ from print", () => {
+  const K = require("../ui/card.js");
+  const seen = {cost: 0, pow: 0}; let items = 0;
+  W.HEROES.forEach((h, k) => {
+    let st = deal(h.k, W.HEROES[(k + 3) % W.HEROES.length].k, "m6");
+    for(let i = 0; i < 400 && !st.over; i++){
+      if(i % 7 === 0){
+        const m = modelOf(st);
+        for(const x of m.hand){
+          const l = J.handNow(st, 0, x.card.uid, "hand"); items++;
+          assert.deepStrictEqual(x.live, l, h.k + ": " + x.card.name + " carries the judge's live pair");
+          const sm = Object.fromEntries(K.stamps(x.card, "hand", x.def, null, x.live).map(s => [s[0], s]));
+          if(l && l.cost != null){ assert.strictEqual(+sm.cost[1], l.cost, x.card.name + " stamps its live cost");
+            if(l.cost !== +x.card.cost){ seen.cost++; assert.strictEqual(sm.cost[2], l.cost > +x.card.cost ? "up" : "dn"); } else assert.strictEqual(sm.cost[2], undefined); }
+          if(l && l.power != null){ assert.strictEqual(+sm.pow[1], l.power, x.card.name + " stamps its live power");
+            if(l.power !== +x.card.power){ seen.pow++; assert.strictEqual(sm.pow[2], l.power > +x.card.power ? "up" : "dn"); } }
+        }
+      }
+      const w = J.waitingOn(st), a = env.DawnSparring.act(st, w, {}); if(!a) break;
+      const r = J.reduce(st, a, w); if(r.error) break; st = r.state;
+    }
+  });
+  assert.ok(items > 300, "only " + items + " hand items were looked at");
+  assert.ok(seen.cost > 0 && seen.pow > 0, "a live cost AND a live power different from print were never seen: " + JSON.stringify(seen));
 });

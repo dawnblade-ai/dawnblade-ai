@@ -97,7 +97,7 @@ function model(v, ctx){
         if(on || L(a) == null) out.push({card: g, a, from: "gear", key: "def:" + g.uid, tag: "Equipment", state: on ? "blk" : "ready", def: defOf(g)}); });
     }
     if(you.arsenal && !you.arsenal.hidden){ const a = {t: "play", uid: you.arsenal.uid, from: "arsenal"};
-      out.push({card: you.arsenal, a, from: "arsenal", key: "arsenal:" + you.arsenal.uid, tag: "Arsenal", state: defending ? (L(a) == null ? "ready" : "idle") : st(a)}); }
+      out.push({card: you.arsenal, a, from: "arsenal", key: "arsenal:" + you.arsenal.uid, tag: "Arsenal", live: ctx.live ? ctx.live(you.arsenal.uid, "arsenal") : null, state: defending ? (L(a) == null ? "ready" : "idle") : st(a)}); }
     if(defending) return out;
     gear.forEach(g => {
       const weapon = isW(g);
@@ -211,7 +211,7 @@ function model(v, ctx){
   /* REORDER YOUR HAND (ALPHA §5): the order is this viewer's own (`ui.order`, uids; a card it does not name keeps the deal's order, after) */
   const ordI = c => { const k = (ui.order || []).indexOf(c.uid); return k < 0 ? 1e4 + (you.hand || []).indexOf(c) : k; };
   const hand = (you.hand || []).filter(c => !(pay && c.uid === pay.card.uid) && !walled.has(c.uid)).sort((a, b) => ordI(a) - ordI(b))
-    .map(c => ({card: c, state: handState(c), def: blockH.has(c.uid) ? defOf(c) : null, from: "hand"}));
+    .map(c => ({card: c, state: handState(c), def: blockH.has(c.uid) ? defOf(c) : null, from: "hand", live: ctx.live ? ctx.live(c.uid, "hand") : null}));
   const xtra = extras.filter(x => !walled.has(x.card.uid)).map(x => ({...x, state: sel && sel.from === x.from && sel.uid === x.card.uid ? "sel" : x.state}));
 
   /* the one primary */
@@ -403,10 +403,10 @@ function Table(p){
         <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" on=${on}/></div>
       </section>
       <section class="tray" data-b="tray"><div class="handrow" data-b="handrow" onScroll=${on.scroll}>
-        ${m.hand.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hand " + x.state + (at === i ? " refused" : "")} place="hand" tap b=${"hand-" + i} w=${W_HAND[0]} h=${W_HAND[1]} on=${on.hand(x.card, i)}>
+        ${m.hand.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hand " + x.state + (at === i ? " refused" : "")} place="hand" tap b=${"hand-" + i} w=${W_HAND[0]} h=${W_HAND[1]} live=${x.live} on=${on.hand(x.card, i)}>
           ${x.state === "blk" && x.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>` : null}
           ${x.state === "pitched" ? html`<span class="badge pt">Pitched</span>` : null}<//>`)}
-        ${(m.xtra || []).map((x, k) => { const i = m.hand.length + k; return html`<${F} key=${x.key} card=${x.card} cls=${"hand xr " + x.state + (k === 0 ? " first" : "") + (at === i ? " refused" : "")} place="hand" tap b=${"rail-" + k} w=${W_HAND[0]} h=${W_HAND[1]} def=${x.def} on=${on.rail(x, i)}>
+        ${(m.xtra || []).map((x, k) => { const i = m.hand.length + k; return html`<${F} key=${x.key} card=${x.card} cls=${"hand xr " + x.state + (k === 0 ? " first" : "") + (at === i ? " refused" : "")} place="hand" tap b=${"rail-" + k} w=${W_HAND[0]} h=${W_HAND[1]} def=${x.def} live=${x.live} on=${on.rail(x, i)}>
           <span class="ztag">${x.tag}</span>
           ${x.state === "blk" && x.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>` : null}<//>`; })}
       </div></section>
@@ -519,6 +519,7 @@ function Live(p){
     hitOf: vw => { const l = vw.pend && vw.pend.total != null ? J.linkNow(vw) : null; return l ? l.power : null; },
     wallOf: (sd, vw) => { const l = vw && vw.pend ? J.linkNow(vw) : null; return l ? l.wall : root.DawnSparring.wallNow(sd); },
     defOf: uid => J.defValueNow(state, me, uid),
+    live: (uid, from) => J.handNow(state, me, uid, from),   /* a held card's cost + power NOW (M6, J24 row) */
     name: i => i === me ? "You" : firstName(s.names[i]),
     /* the judge's own readers, never card text: what a permanent of mine can do, every move this seat has, the hero's ability */
     board: uid => J.boardAttackOf(state, me, uid) ? {attack: true} : J.boardAbilityOf(state, me, uid) ? {attack: false} : null,
@@ -541,7 +542,7 @@ function Live(p){
     const asked = SH.sheetOf(v0, {seat: me, legal: L, coach});
     /* THE MAT PAGES (ui/mat.js): both boards modelled from this one view, once per change, so a pan mounts nothing */
     if(root.DawnUIMat && root.DawnUIMat.model){
-      const mctx = who => ({viewer: me, game: {slotOf: game.slotOf, gearDef: game.gearDef}, hero: s.heroCard ? s.heroCard(who) : null, name: ctx.name(who)});
+      const mctx = who => ({viewer: me, game: {slotOf: game.slotOf, gearDef: game.gearDef}, pow: uid => { const e = J.effPowerNow(state, who, uid, "weapon"); return e ? e.power : null; }, hero: s.heroCard ? s.heroCard(who) : null, name: ctx.name(who)});
       try { m0.mats = {you: root.DawnUIMat.model(v0, me, mctx(me)), opp: root.DawnUIMat.model(v0, 1 - me, mctx(1 - me))}; } catch(e){ m0.mats = null; }
     }
     m0.sheet = asked || (m0.primary.stuck ? SH.stuckSheet(v0, {seat: me, legal: L, coach, moves: J.moves(state, me)}) : null);

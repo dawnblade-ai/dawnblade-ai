@@ -240,3 +240,21 @@ test("a rendered mat has no data-uid and every cell in its grid place (where pre
   });
   delete global.self;
 });
+
+/* ALPHA M6, THE J24 ROW: the mat stamped a weapon's PRINTED power; it swings for `judge.effPowerNow` (counters, a gate already true).
+   Mark of the Huntsman prints 1 and "+1 if attacking a marked hero": against an unmarked foe the cell says 1 with no mark, against a
+   marked one 2, ringed up. The reader is the table's mctx.pow (ui/table.js). */
+test("M6 J24: a weapon's mat stamp is its live power (effPowerNow), marked when it is not the printed one", () => {
+  const K = require("../ui/card.js"), J = env.DawnJudge;
+  const st0 = deal("arakni", "viserai", "m6");
+  const wpn = st0.sides[0].gear.find(g => g.name === "Mark of the Huntsman");
+  assert.ok(wpn, "Arakni opens with Mark of the Huntsman (the fixture moved)");
+  const powOf = st => uid => { const e = J.effPowerNow(st, 0, uid, "weapon"); return e ? e.power : null; };
+  const cellOf = st => Object.values(modelOf(st, 0, { pow: powOf(st) }).cells).find(c => c && c.card && c.card.uid === wpn.uid);
+  const plain = cellOf(st0), pst = K.stamps(plain.card, "mat", plain.def, null, plain.pow != null ? { power: plain.pow } : null);
+  assert.strictEqual(plain.pow, 1); assert.deepStrictEqual(pst.find(s => s[0] === "pow"), ["pow", 1]);
+  const st1 = withSide(st0, 1, sd => ({ ...sd, marked: true }));
+  const live = cellOf(st1), lst = K.stamps(live.card, "mat", live.def, null, { power: live.pow });
+  assert.strictEqual(live.pow, 2, "against a marked hero it swings for 2");
+  assert.deepStrictEqual(lst.find(s => s[0] === "pow"), ["pow", 2, "up"]);
+});
