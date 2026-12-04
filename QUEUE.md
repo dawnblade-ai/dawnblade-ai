@@ -4,74 +4,68 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 3 — CEO session_013xG9xAABhhXiCwt34oJxRG, 2026-12-04, at v7.37)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 4 — CEO session_013xG9xCAXMgTJPFKXwj7kks, 2026-12-04, at v7.38)
 
-**PHASE: ALPHA (user, 2026-12-03).** The plan is **`ALPHA-TIMELINE.md`** (this branch, M1–M18; ticked through M4 + M5 part 1).
-Specs on main: `docs/ALPHA.md`, `SERVER-LEAN.md`. **EVERY SESSION FIRST:** `node tools/reports.js` (new reports beat milestones;
-`show` writes `report-J*.json` into the repo root: delete it, never commit it). Marked this thread: J19 J12 J25 J15 J10 fixed (driven),
-J9 J26 wontfix (superseded by the channel). **NEW since the last handoff — do these FIRST:**
-- **J30** (boltyn, v7.34) "V of the Vanguard should buff itself": an engine reading — `replay J30`, read the card's pinned text, find
-  the clause the parser drops or aims at the wrong card (golden rule: teach the parser, never name the card); scenes + fairness.
-- **J31** (iyslander, v7.34) "Damage step displaying wrong values": on its board v7.37 shows "No hit" (pend.dealt 0, right), BUT the
-  feed says "Mark of the Huntsman resolves for 0 (+3 from reactions). Wall of 6 … stops 5" while the forecast read total 2 + rx 3 = 5
-  vs a wall of 6. Which power is true (Arakni's hero power +3 as an attack-reaction layer)? Fix the feed line or `rxPumpTotal`.
-- **J29** (boltyn) AI-vs-AI win rate per matchup = M10's matchup analysis (and THE FIELD, M7, could show it): note it there.
-J11 J21 (v7.34) still wait on the user's word; J13 J14 J24 are M5 part 2 below; J8 M8; J17 M7.
+**READ ONLY THIS SECTION + `ALPHA-TIMELINE.md`.** Everything older is in QUEUE-ARCHIVE.md (grep, never read whole). Specs on main:
+`docs/ALPHA.md` (§8 = the M6 table), `SERVER-LEAN.md`. **EVERY SESSION FIRST:** `node tools/reports.js` (new reports beat
+milestones; `show` writes `report-J*.json` into the cwd — pass `--out $SP`, never commit one).
 
-**SHIPPED THIS THREAD (all live; one push, function redeployed once and stamped — see DEPLOYED.json):**
-- **v7.35 = M3 ✅** J19 the TARGET CHOOSER: a selected attack with >1 attack-target shows one chip per target over the tray
-  (`model.targets` from `judge.targets` + `targetSpec`, `ui.tgt` per selection, hero first); "Attack <ally>", "can't be blocked";
-  the spec rides on the action. `ui/pager.js` (the pager, moved out of table.js: its 60 KB cap). Drive: `ui-drive --only targets`.
-- **v7.36 = M4 ✅** `ui/channel.js` ChannelButton (hold to fire, fill in the button's ink, haptic + cue). Primary `hold`: pass-like
-  2 s purple while `J.moves` lists any other move / 0.5 s green when none; play, block, payment, arsenal, pitch Done 1 s; Close a
-  tap. Shuffle up 2 s. Card preview 1 s (ring while it charges). J12: an inspect closes only on a press that started on it.
-  Every drive page sets `DAWN_CHANNEL = 0` unless its URL has `channel=1`; `ui-drive --only channel` holds the real charges.
-- **v7.37 = M5 part 1 ✅** J25 pitch TL / cost TR; J15 "Dealt N" (`pend.dealt`) once the damage step has dealt; J10 the pitch
-  order's sheet sits on the bottom edge, Done full width in the thumb zone.
-- Gates: npm test 4854→4855 /0/5 each release, scenes 107/0, fairness clean; ui-drive t1/states/states2-4/targets/channel/mat/
-  play (Chromium + WebKit, 4 viewports), ui-flow-drive ALL PASS, ui-chaos CLEAN (14 Chromium games; its 900 s budget left the WebKit
-  games unstarted), livecheck ALL PASS after Pages rebuilt.
+**SHIPPED THIS THREAD — v7.38 = M5 ✅ (all live; function redeployed + stamped, DEPLOYED.json):** J30 J24 J31 J13 J14 + the
+user's ruling "every consequential decision holds ≥ 1 s" + reorder arrows + opp hand-count lag + JUDGE box vs iOS keyboard.
+Details: CHANGELOG v7.38. The two readers to know: **`judge.linkNow(g)`** `{power, wall, vals, n}` (the damage step's own
+`wallTally` + `linkPumps` on a copy = what the board's "Hit for" shows) and **`judge.defValueNow(g, seat, uid)`** (a blocker's
+live value). CLAUDE.md got one line saying the board reads only these. Reports marked fixed: J30 J31 J24 J13 J14.
 
-**THIS HANDOFF = M5 part 2, then M6:**
-- **J13 declared blockers leave the fan:** in the defend step the wall is still empty (`model` builds `wall` only when
-  `v.step !== "defend"`); a declared card stays in the hand as `blk`. Plan: build the wall in the defend step too (hand blockH +
-  gear blockG), drop walled cards from the fan / rail, a wall tap in the defend step UNDECLARES (`{t:"defend", uid}` toggles, as the
-  hand tap does today). Redraw `docs/crescendo/mockups/table-6-defend.html` (its `hand-blocker` moves to the wall) and update T6 in
-  ui-drive (it asserts `.handrow .cd.blk` and box-matches hand-#0..#3).
-- **J14 threatened damage on the health bar:** the bar's `ghost`/`fill` (Bout) — paint the part `model.hit.n` would take, red,
-  while a hit is forecast (not after "Dealt"); the defender's side only.
-- **J24 live block values:** Blade Beckoner equips "+1{d} vs a weapon attack" — the rail/wall `def` is `game.gearDef` (printed +
-  battleworn) not the engine's live defence vs THIS attack. Find the judge's reader the AI uses (`defendValue`?) and show it.
-- **Hand reorder arrows** over the selected card (ALPHA §5); **the opponent's hand count lags** (is it the announcer's held view?);
-  **the JUDGE!! box vs the iOS keyboard** (J12's second half: the text box goes off screen; `visualViewport`).
-- Then **M6 the sweep** (ALPHA §8 table), M7 menus/identity/THE FIELD (the queue's Find an opponent becomes a 2 s channel there).
+**THIS HANDOFF = M6 THE SWEEP (ALPHA §8), then M7.** Work the §8 rows in this order (cheapest, most player-visible first):
+1. **J24 row, "printed vs live"** — started: the stage's attack-card stamp now shows `linkNow.power` (v7.38). Census every other
+   number the screen draws against its engine reader: hand cost after reductions, arsenal power (`judge.arsenalPower`), ally
+   life, the mat pages' gear defence, hand-card power under a pump.
+2. **J13 / stale board row** — the hand-count lag was the AI's mid-payment cards (fixed); also grep the announcer's holds
+   (`RT.holds`) for anything else drawn from a held copy.
+3. **J22/J27 row** — an `invariants.js` check: after the chain closes nothing is left on `blockH/blockG`.
+4. **J28 row** — grep ops that take cards without a prompt (`slice(-`, `[0]` picks): "at random" stays random, else the owner picks.
+5. **J23 row** (auto-pitch paths when a person holds the seat), **J19 row** (every legal action kind reachable by a visible
+   control — a `promptctl`-style drill over `J.moves`), **J10 row** (box drive: every primary/back in the bottom thumb zone on
+   every flow screen), **J11/J21 row** (a census: each feed-line kind has an announcer beat).
+Then **M7** (menus + identity + THE FIELD; the queue's Find an opponent becomes a 2 s channel there).
 
-**Follow-ups found this thread:** Gravy's arena allies overlap the "Action phase" pill at 375x548 (compact band; see the J19
-screenshots); the chooser hides on a mat page but a selection survives a pan; prompt sheets' confirms are still taps (ALPHA §1 names
-plays/blocks/payments only — ask before channelling sheets); the soak pay sheet's cancel still reads "Cancel the play"; an effect
-beat's card flies to the chain rect on leave (gear); the trainer's phantasm-pop path is undrilled.
+**WATCH-OUTS (measured this thread):**
+- **File caps: `ui/flow.js` 61.4 KB of 61,440 (FULL), `ui/table.js` 59.3 KB** (`test/ui-sync.test.js`, 60 KiB each). M7 grows
+  flow.js: FIRST split the F8 menu (+ JUDGE!! report + concede) into `ui/menu.js` (a play.html `<script>`, ui-sync load order).
+  table.js next: move `model()` or the ctx readers out.
+- The AI still reads `pend.total` for incoming (`sparring.js` ~515/659/673/1877): it ignores standing grants and reaction pumps
+  that `linkNow` sees. H-item for M11 (SPX-gate + A/B before changing).
+- The iOS keyboard fix (`--vt` from `visualViewport.offsetTop`, `ui/boot.js`) is undriven on a real iPhone: ask the tester.
+- Prompt sheets: `ui/sheets.js` sets `hold` 1000 on the answering primary/secondary; `.sh-btn` channel CSS lives in table.css
+  (sheets.css must carry no CSS motion — `test/ui-prompts.test.js`).
 
-**Open, ask when reached:** sudden death when both clocks < 30 s (M16, back burner).
+**Still waiting on the user:** J11 J21 (v7.34 announcements, confirm they read well); J29 (AI-vs-AI win rate per matchup) = M10
+(+ maybe a column on THE FIELD, M7); J8 = M8; J17 = M7.
 
-**State:** live = **v7.37** on `main`; function v7.37 deployed (version 222) and stamped. WIRE_V 53, DATA_VER sage-v19, 17 heroes. **WORKERS: NONE.**
-Page deps: `npm install --prefix $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4
-@supabase/supabase-js@2.115.0 @fontsource/big-shoulders-display @fontsource/spline-sans @fontsource/spline-sans-mono
-@fontsource/caveat htm@3.1.1`, then `PAGE_DEPS=$SP/pagedeps NODE_PATH=/opt/node22/lib/node_modules`. WebKit:
-`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-webkit node /opt/node22/lib/node_modules/playwright/cli.js install webkit`.
+**State:** live = **v7.38** on `main`; function v7.38 deployed (version 224) and stamped; livecheck ALL PASS. WIRE_V 53, DATA_VER sage-v19, 17 heroes.
+**WORKERS: NONE.** Page deps: `npm install --prefix $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0
+@babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0 @fontsource/big-shoulders-display @fontsource/spline-sans
+@fontsource/spline-sans-mono @fontsource/caveat htm@3.1.1`, then `PAGE_DEPS=$SP/pagedeps NODE_PATH=/opt/node22/lib/node_modules`.
+WebKit: `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-webkit node /opt/node22/lib/node_modules/playwright/cli.js install webkit`.
 
-**OPEN ITEMS (carried):** **S** the referee trusts a sent board's legality (`build.boardFor` could run in `buildMatch` for hero
-seats); a sideboard edit made while a networked lobby already sent its board applies from the next game. **UI** the sideboard
-screen has no mockup / box-match drive; an AI FOE's hero ability in the glimpse is not driven; seven heroes' abilities are
-refused at turn start (only fai and lyath had their paying face driven); the AI's call line for a hand ability reads "Discard X
-to use its ability" even when the cost discards ANOTHER card (Rally); REVIEW-4 #3 #5–#8 #11; the phone's BACK gesture on flow
-screens; a play.html livecheck. **S** the simultaneous KO (CR 4.5.4a), C4's form strip (Q19), the "judge noticed" positive
-case, a room page reload, the arena ally badge on the real page; **H** the coach loses slow attrition games to the Dummy; the AI
-tick's worst ~400 ms at 4x.
+**How to run the shop (fast path, ~1 h per release):** inline, no workers. Commit WIP, then `git worktree add --detach $SP/gate
+HEAD` and run `npm test; npm run scenes; npm run fairness` there in the background (~25 min on 4 cores); meanwhile run the page
+drives `for o in t1 states states2 states3 states4 targets channel mat play; do node tools/ui-drive.js --only $o; done` (both
+engines) — never edit ui/ while a drive runs. Engine change → `node tools/chaos.js`. Ship: `git push origin <sha>:main`,
+`node tools/supabase-deploy.js --dry-run` then for real, commit DEPLOYED.json, `node tools/supabase-bundle.js --check`,
+`node tools/livecheck.js` after Pages rebuilds. Gotchas: the ui-director drills pin MOTION.md's numbers; a T-mockup box-match
+must be redrawn when a screen's layout changes on purpose (T6 was, this thread).
 
-**NEEDS A RULING (defaults standing):** README Q1–Q28, SCREENS-CIRCUIT.md Q1–Q20, REVIEW-3 #5–#6, REVIEW-4 #5's gear strip.
+**OPEN ITEMS (carried, unchanged):** **S** the referee trusts a sent board's legality (`build.boardFor` could run in `buildMatch`
+for hero seats); a sideboard edit made while a networked lobby already sent its board applies from the next game. **UI** the
+sideboard screen has no mockup / box-match drive; an AI FOE's hero ability in the glimpse is not driven; seven heroes' abilities
+are refused at turn start (only fai and lyath had their paying face driven); the AI's call line for a hand ability reads
+"Discard X to use its ability" even when the cost discards ANOTHER card (Rally); REVIEW-4 #3 #5–#8 #11; the phone's BACK gesture
+on flow screens; a play.html livecheck; Gravy's arena allies overlap the "Action phase" pill at 375x548; the chooser hides on a
+mat page but a selection survives a pan; the soak pay sheet's cancel reads "Cancel the play"; an effect beat's card flies to the
+chain rect on leave (gear); the trainer's phantasm-pop path is undrilled. **S** the simultaneous KO (CR 4.5.4a), C4's form strip
+(Q19), the "judge noticed" positive case, a room page reload, the arena ally badge on the real page; **H** the coach loses slow
+attrition games to the Dummy; the AI tick's worst ~400 ms at 4x; the AI's `pend.total` incoming (above).
 
-**How to run the shop:** QUEUE-ARCHIVE.md, top. This thread worked inline (three releases, one push, no workers). THE GATE IN A
-WORKTREE: `git worktree add --detach $SP/gate HEAD` and run npm test + scenes + fairness THERE in the background (~40 min) — the
-main tree stays free for the next milestone; push the gated commit only (`git push origin <sha>:main`). Never edit ui/ while a
-page drive runs (each viewport reloads the files). Gotchas: the ui-director
-drills pin MOTION.md's numbers — a timing change edits both; `tools/ui-drive.js --only play` is the cheap page check.
+**NEEDS A RULING (defaults standing):** README Q1–Q28, SCREENS-CIRCUIT.md Q1–Q20, REVIEW-3 #5–#6, REVIEW-4 #5's gear strip;
+sudden death when both clocks < 30 s (M16, back burner).
