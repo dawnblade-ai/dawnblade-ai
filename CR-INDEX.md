@@ -450,7 +450,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 3.1.1a** — engine/parser.js:10858  
 *drills:* test/arsenalsrc.test.js:7, test/crindex.test.js:96
 
-**CR 3.14.1** — engine/announce.js:28  
+**CR 3.14.1** — engine/announce.js:29  
 *drills:* test/announce.test.js:160, test/announce.test.js:177, test/crindex.test.js:124
 
 **CR 5.1.1** — engine/announce.js:7  
