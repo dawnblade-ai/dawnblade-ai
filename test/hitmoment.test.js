@@ -53,10 +53,11 @@ function hit(nm, o){
   if(o.grant)
     out = H.J.withEffects(out, (fx, s) =>
       fx.attackRx(s, H.card("Two Sides to the Blade", 1), {handBlockers: 0}).game);
-  return {before: out, after: unwrap(H.fx(out, (fx, m) => {
+  /* THE BANISH IS THE VICTIM'S CHOICE since v7.33 (J28): a queued sheet, answered here the seat policy's way. */
+  return {before: out, after: H.answerAll(H.J.openPrompt(unwrap(H.fx(out, (fx, m) => {
     const r = fx.linkPayload(m, {total: m.pend.total, pumps: 0, heroHit: true});
     return r.game || r;
-  }))};
+  }))))};
 }
 
 test("the grant is real: Two Sides to the Blade puts \"mark them\" on the link", {skip}, () => {

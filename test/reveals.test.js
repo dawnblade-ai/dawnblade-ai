@@ -38,7 +38,8 @@ function survive(beats){
   const g = H.state({res: 9}, {hand: [atk("spare", beats ? 4 : 2), atk("other", 1)], res: 9}, {turn: 3, actor: 0});
   g.builds = [{}, {}];
   g.lastDmg = 3;
-  return {before: g, after: H.runOps(g, [["foeDiscardUnlessReveal", 1]], "Strongest Survive")};
+  /* the failed escape's discard is the victim's choice since v7.33 (J28): answered the seat policy's way */
+  return {before: g, after: H.answerAll(J.openPrompt(H.runOps(g, [["foeDiscardUnlessReveal", 1]], "Strongest Survive")))};
 }
 test("STRONGEST SURVIVE — the card revealed to escape stays in hand KNOWN to the attacker; the rest stay hidden", {skip}, () => {
   const {before, after} = survive(true);

@@ -1,0 +1,122 @@
+# ALPHA — the cycle spec (user, 2026-12-03)
+
+**Status: PLAN. Nothing here is built.** The user's notes for the Alpha cycle (written offline on a flight), turned into
+a buildable spec. The work ORDER is in `QUEUE.md` (branch `findings/queue`); this file holds the WHAT and the rulings.
+Server-side rules for ranked are in `SERVER-LEAN.md`.
+
+> "We are now in the 'Alpha' development phase. The design shows enough promise to commit to. We have simplified and
+> streamlined a product that will be digestible." — user, 2026-12-03. **The Alpha is the first release open to the public.**
+
+## 0. What matters most this cycle (the user's own ranking)
+
+1. **The announcements: the biggest QoL item.** They let the user check that the right thing happened. Every card effect
+   is announced as it happens; beats last a little longer; a beat's hold starts only after its card image has loaded.
+2. **Allies can be targeted** (J19): "definitely stood out".
+3. **Sideboard upgrades**: the main thing single player and multiplayer share, and a big help for testing.
+4. **The channel buttons (§1)**: "will make the game much more satisfying to play and make it feel unique."
+5. **Single player quality (§4)**: it is how we test, and so how we ship a better multiplayer alpha.
+Everything else the user called "very minor". The user is playing one hero at a time to find the obvious bugs: their
+reports keep arriving, and fixing them comes before new features (`node tools/reports.js`).
+
+## 1. Channel buttons — a hold that charges, timed to the decision's weight
+
+A button press is a **channel**: hold it while a charge fills, and it fires when the charge completes. Let go early and
+nothing happens. You play in a rhythm instead of tapping fast.
+
+| action | channel | ruling |
+|---|---|---|
+| **Pass while the judge has a legal non-pass play for you** | **2.0 s** | user |
+| **Pass with nothing you could play** | **0.5 s** | user |
+| **Open a card preview** (hold the card) | **1.0 s**; a tap anywhere closes it | user |
+| No blocks, with a legal block available | 2.0 s (same as pass) | user (approved the proposal) |
+| **Make a play (incl. an attack) / confirm blocks** | **1.0 s** | user, 2026-12-04 |
+| **Confirm a payment** | **1.0 s** | user, 2026-12-04 |
+| **Enter a match or the queue** | **2.0 s** | user |
+| Other menu buttons, where a misclick costs nothing | a tap, no channel: menus stay fast | user |
+
+- **One reader decides the weight**: "does the judge have a legal non-pass play for this seat" (`judge.legal`), the same
+  on both engines. **This replaces the earlier plan** (QUEUE: J9's purple "Break the chain", J26's two-tap red "No
+  blocks"). It also fixes J12 (an inspect that flashes and vanishes).
+- The charge must be visible (a ring or bar filling, in the button's colour), with a light sound or haptic when it fires.
+- Possible clashes: a tap on a hand card SELECTS and a 1 s hold PREVIEWS; the announcer's 150 ms "hold to keep a beat up"
+  (`ui/announce-view.js`) must not fight a channel underneath it.
+
+## 2. The ranked clock — 15:15
+
+- In RANKED (1v1 and tournament), each player has **exactly 15 minutes**, counting down only while they **hold priority**.
+- Drawn **between the two health bars**, reading like a fighting game's clock: **`15:15`** = your minutes : theirs.
+  It shows whole minutes until the last minute, then seconds.
+- The side that holds priority **flashes redder once per second**.
+- Clocks run in the browsers (`SERVER-LEAN.md`): each action carries its time, both peers time each other, and the game
+  record carries the times so a dispute replay can check them.
+- **At 0:00 the player who ran out first LOSES** (user, 2026-12-03). **If both players are under 30 seconds, a sudden-death
+  mechanic is needed** (not designed yet). **Timer specifics are on the back burner** while single player is perfected;
+  single player has no clock.
+
+## 3. Menus — thumb first, low friction
+
+- **The opening**: title → **public player ID + display name** → **Single player | Multiplayer** → … The goal is to get
+  people through the menus and into the next game fast.
+- **Public player ID** = a short code derived from the secret ID (a hash), so the public one can be shown and shared and
+  the secret one never is (`SERVER-LEAN.md` identity rules: display name ≤ 24 chars, text-only rendering).
+- **Back is never at the top of the screen.** One home for it in the thumb zone, on every screen (the tester found it at
+  the top on some). Primary actions sit at the bottom too; J10's pitch-order Done moves to the thumb zone.
+- **Hero select: every portrait on one screen**, no scrolling (it is also the draft board). The pool's 17 heroes in a
+  4–5 column grid fit 393x852 at ≥ 44 px per portrait; count the heroes from `data/formats.json`, don't hard-code it.
+
+## 4. Single player — the campaign
+
+- **You beat single player by winning EVERY matchup in EVERY turn order.** In single player **you always choose the turn
+  order**: no flip.
+- **THE FIELD — the progress grid (RULING, user 2026-12-03):** one BIG grid the player scrolls through. The player's heroes run down
+  the side, the opponents across the top. Each box is split in two (going first / going second), showing the player's
+  record (W–L) in that half, and a half **turns green once a single win is recorded** there. All green = single player
+  beaten. Built from the pool (`data/formats.json`), never a hard-coded count. **Mirrors are on the grid** (user, 2026-12-03).
+- **Your record before every match** (user, 2026-12-03): the pre-match screen shows your W–L in this matchup, in this turn order
+  (and the other turn order beside it).
+- **"Start random unbeaten campaign match"** (user, 2026-12-03): one button that picks, at random, a half-box that is not green
+  yet (your hero, the foe, the turn order) and starts it. It sits beside the new matchup select.
+- **The matchup select = the original Smash Bros-style concept** (user, 2026-12-03): every hero portrait on ONE screen (§3),
+  you pick your hero, then the foe, on the same board, with your campaign marks on the portraits.
+- **Build on what exists:** the Circuit already has THE ROAD (`docs/crescendo/SCREENS-CIRCUIT.md` C5/P5: a foe clears on the
+  first win against it by ANY hero) and Mastery (P4). The grid generalizes the Road to hero x foe x turn order: check that
+  the stored game receipts carry `me`, `foe` and who went first so past wins fill the grid, **RULING (user, 2026-12-03): the
+  Road RETIRES into THE FIELD** — the grid's name. The Field is the one screen where the player views their stats, fills
+  the grid and clears the single player campaign; **later the same format shows their career MULTIPLAYER results** (a
+  second Field over ranked receipts), so build it to take any set of game receipts, not campaign games only. The user's 2026-11-27 bar for the look: Melee's character select.
+
+## 5. The board — small things the tester wants
+
+- **Threatened damage on the health bar** (J14): the part an attack would take shows red BEFORE it lands.
+- **Reorder your hand**: left/right arrows above the selected card move it one place.
+- **The opponent's hand counts sometimes lag**: find out whether the announcer queue holds back the state the board draws.
+- Card corners (J25): pitch top-left, cost top-right.
+
+## 6. Sideboards — presets, recommendations, and a guide
+
+- Saved boards per matchup **and per turn order** (two per matchup), and a recommended board for each (built offline after
+  the AI round; QUEUE item 10).
+- **A sideboard guide**: notes per matchup, written after each game and shown before each game. The user says tournament
+  rules allow bringing one. Shown on the sideboard screen and during the 1 minute ranked sideboard window.
+- Sideboarding is on at the Daily (J8 ruling).
+
+## 7. Alpha branding
+
+The first public release gets a strong identity: an **ALPHA** mark on the title and a version badge reading
+`ALPHA v7.xx`, used the same way everywhere it appears. **A fan-made, non-profit notice** belongs on the title of any
+public build (Flesh and Blood is Legend Story Studios' game; Dawnblade is not affiliated with it).
+
+## 8. The sweep — find this cycle's bugs' cousins
+
+For each kind of bug this cycle found, search the code for its other cases, and add a drill so that kind can't come back:
+
+| this cycle's bug | the sweep |
+|---|---|
+| J22/J27: chain closes, declared hand blocker stays in hand | every `closeChain` / fizzle path: are chain and blocker cards filed? an `invariants.js` check: after the chain closes, nothing is left on `blockH/blockG` |
+| J28: the engine chooses for the foe | every op that takes cards from a seat without a prompt (`slice(-v)`, `[0]` picks): "at random" stays random, otherwise the owner picks |
+| J23: auto-pitched payment | every cost path that pitches without the pay sheet when a person holds the seat |
+| J24: printed value shown, not the live one | every number the screen shows that has an engine reader (`defendValue`, power, cost) |
+| J19: a legal move with no visible control | for each legal action kind, a drill that a visible control reaches it (like `promptctl`, but for actions) |
+| J13 / hand lag: the board shows stale state | every place the screen draws from a delayed copy of the state |
+| J10 / back at the top: a control out of thumb reach | box drive: every primary or back control inside the bottom thumb zone, on every screen |
+| J11/J21: an effect with no announcement | for each feed line kind, is there an announcer beat? (a census like `noopvoice`) |

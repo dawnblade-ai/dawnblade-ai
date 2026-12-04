@@ -48,6 +48,9 @@ every session on every step, so **it stays short (budget: under 30 KB)**.
   `ARCHITECTURE.md`, `UI-GUIDE.md` (any screen work), `POLISH.md` (the user's quality
   bar), `TORCH.md` (FaB rules and lore), `HIDDEN-HANDS.md` (what each seat may see; cited across `engine/`), `DESKTOP-TASKS.md` (jobs the sandbox cannot
   reach). Future plans: `ROADMAP-MULTIPLAYER.md`, `ROADMAP-NEWDECKS.md`, `SUPABASE.md`, `GEMMY.md`.
+- **ALPHA (the current chapter, user 2026-12-03 — the first public release):** `docs/ALPHA.md` is the spec (the WHAT and its
+  rulings), `SERVER-LEAN.md` the ranked server (the browser runs the game; the server matches, records, replays on dispute);
+  the ordered milestones are `ALPHA-TIMELINE.md` on `findings/queue` — cut every handoff from it.
 - **CRESCENDO — the release UI (CURRENT FOCUS, user 2026-11-27)** — a new graphical framework (`play.html` + `ui/`,
   Preact + htm, no Babel), designed first by a design team, then built: `docs/crescendo/README.md` is its handoff.
   **It is THE DEFAULT PAGE since v7.27** (Q17): a plain visit to `index.html` goes to play.html; the classic board

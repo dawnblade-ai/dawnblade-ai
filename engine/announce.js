@@ -102,7 +102,8 @@ function playedBy(prev, a, seat, next){
     if(pp && np && pp === np) return null;
     return {card, how, from: a.from || null};
   }
-  if(SETTLES.has(a.t) && pp && pp.card && !(np && np.card && String(np.card.uid) === String(pp.card.uid)))
+  /* a soak's price paid (`from: "prompt"`, v7.33) settles no play: the barrier is not a card being played */
+  if(SETTLES.has(a.t) && pp && pp.card && pp.from !== "prompt" && !(np && np.card && String(np.card.uid) === String(pp.card.uid)))
     return {card: pp.card, how: pp.kind === "activate" ? "activate" : "play", from: pp.from || null};
   return null;
 }

@@ -190,7 +190,7 @@ function model(v, ctx){
   else if(ui.insp || ui.menu) primary = {label: "Close", close: true};
   else if(asked) primary = {label: "Your call", disabled: true};
   else if(pay){
-    primary = L({t: "payConfirm"}) == null ? {label: "Play " + pay.card.name, act: {t: "payConfirm"}}
+    primary = L({t: "payConfirm"}) == null ? {label: (pay.from === "prompt" ? "Pay for " : "Play ") + pay.card.name, act: {t: "payConfirm"}}
       : {label: "Pitch " + Math.max(1, pay.need - have) + " more", disabled: true};
   } else if(pitchStep) primary = {label: "Done", pitchDone: true};   /* the order is the sheet's (local until sent) */
   else if(arsStep) primary = selArs ? {label: "Set in arsenal", act: {t: "arsenal", uid: selArs.uid}} : {label: "No arsenal", act: {t: "arsenal", uid: null}};

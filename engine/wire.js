@@ -377,7 +377,10 @@
 /* 51 -> 52 AT v7.31: the pitch order moves to the end phase's step (c) and nowhere else (user, 2026-11-30; CR 4.4.3c). A side
    gains `askPitch` (a person's seat is asked) and the game a key, `pitchFor` (the seat being asked), and `pitchOrder` is refused
    outside that moment. A v51 peer would send it at any time and never pause at (c). By hand. */
-const WIRE_V = 52;
+/* 52 -> 53 AT v7.33: a soak answer a person's seat cannot pay from floating resources waits on the ordinary payment
+   (J23): `pending: {kind: "pay"}` gains `from: "prompt"` and carries the answered sheet (`prompt`). A v52 peer would
+   auto-pitch inside the answer and never open the payment. By hand. */
+const WIRE_V = 53;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

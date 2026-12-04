@@ -191,7 +191,7 @@ test("the trainer's dummy answers its own discard, through the one applyAnswer",
   const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const a = src.indexOf("  function openPrompt(s){");
   const body = src.slice(a, src.indexOf("\n  function foeAnswerPay", a));
-  assert.ok(/if\(live\.side === 1 && live\.tag === "pick" && live\.discard\)\s*return _EFX\.applyAnswer\(\{\.\.\.s, promptQ:rest\}, \{\.\.\.live, sel: promptDiscardDefault\(live\)\}\);/.test(body),
+  assert.ok(/if\(live\.side === 1 && live\.tag === "pick" && \(live\.discard \|\| \(live\.zone === "hand" && live\.to === "banish"\)\)\)\s*return _EFX\.applyAnswer\(\{\.\.\.s, promptQ:rest\}, \{\.\.\.live, sel: promptDiscardDefault\(live\)\}\);/.test(body),
     "a pick addressed to the dummy would otherwise be answered by the PLAYER");
 });
 
@@ -225,4 +225,43 @@ test("DRIVEN: Golden Tipple's \"you may discard a yellow card\" files a DISCARD"
   const c = n.sides[0].grave.find(x => x.uid === "yel");
   assert.ok(c && c._gy === 3 && c._disc, "the yellow is filed as a discard, turn-stamped");
   assert.ok(n.sides[0].hand.some(x => x.uid === "d1"), "and the \"if you do\" rider paid — it drew");
+});
+
+/* ---- 4. "THEY BANISH A CARD FROM THEIR HAND" IS THEIRS TOO (v7.33, J28) ----
+   Mark of the Black Widow hit the tester and banished the BACK of their hand with no sheet: `foeBanish` took
+   `hand.slice(-v)`. The text prints no randomness (no foe-side hand banish or discard in the pool does), so the
+   banishing seat chooses. Sabotage: restore the `foeBanish` branch without the sheet — no prompt opens. */
+test("DRIVEN: \"they banish a card from their hand\" is asked of THEM, and moves only their pick (J28)", {skip}, () => {
+  H.db();
+  let n = table({hand: []}, {hand: [vanilla("a", 1), vanilla("b", 3), vanilla("c", 2)]});
+  n = J.openPrompt(H.runOps(n, [["foeBanish", 1]], "Probe Widow"));
+  assert.ok(n.prompt && n.prompt.tag === "pick", "the banish sheet opens");
+  assert.equal(n.prompt.side, 1, "addressed to the BANISHING seat");
+  assert.deepEqual(n.prompt.cards.map(c => c.uid), ["a", "b", "c"], "their whole hand is offered");
+  assert.ok(J.legal(n, {t: "promptSel", i: 0}, 0), "and the attacker cannot answer it for them");
+  n = J.reduce(n, {t: "promptSel", i: 0}, 1).state;
+  n = J.reduce(n, {t: "promptConfirm"}, 1).state;
+  assert.deepEqual(n.sides[1].banish.map(c => c.uid), ["a"], "the card THEY chose is banished — not the back of the hand");
+  assert.deepEqual(n.sides[1].hand.map(c => c.uid).sort(), ["b", "c"], "the rest stays in hand");
+  assert.deepEqual(INV.errors(n), []);
+});
+
+test("DRIVEN: a one-card hand banishes it with no sheet — nothing to choose (J28's control)", {skip}, () => {
+  H.db();
+  let n = table({hand: []}, {hand: [vanilla("a", 1)]});
+  n = J.openPrompt(H.runOps(n, [["foeBanish", 1]], "Probe Widow"));
+  assert.ok(!n.prompt, "no sheet for a forced banish");
+  assert.deepEqual(n.sides[1].banish.map(c => c.uid), ["a"]);
+});
+
+test("DRIVEN: Strongest Survive's failed escape lets THEM choose the discard (J28's family)", {skip}, () => {
+  H.db();
+  let n = table({hand: []}, {hand: [vanilla("a", 1), vanilla("b", 3)]});
+  n = Object.assign(n, {lastDmg: 9});
+  n = J.openPrompt(H.runOps(n, [["foeDiscardUnlessReveal", 1]], "Probe Survive"));
+  assert.ok(n.prompt && n.prompt.discard, "nothing beats 9, so the discard sheet opens");
+  assert.equal(n.prompt.side, 1, "addressed to the discarding seat");
+  n = choose(n, "b");
+  assert.ok(n.sides[1].grave.some(c => c.uid === "b" && c._disc), "they lose the card they chose");
+  assert.ok(n.sides[1].hand.some(c => c.uid === "a"), "and keep the other");
 });

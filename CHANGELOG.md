@@ -1,3 +1,33 @@
+## v7.33 — ALPHA M1: three engine bugs from the tester's first week (J22+J27, J28, J23)
+
+The first release of the ALPHA chapter (`ALPHA-TIMELINE.md` on `findings/queue`, M1). Every fix is in the shared engine, so
+both boards and both seats get it; each has a drill sabotaged before it was believed.
+
+- **J22 + J27 — a phantasm pop sent the declared hand blocker back to the hand** (Savage Feast; Fyendal's Fighting Spirit).
+  `strike` was the only place either board filed the wall, and a popped attack never reaches it: judge's `afterDefenders` went
+  straight to `closeChain`, which clears `blockH/blockG` without filing. CR 7.7: the defending cards leave the chain with it.
+  New shared body **`effects.fileWall(game, seat, handUids, gearUids)`**: the declared hand cards go to the graveyard
+  (turn-stamped), the declared equipment takes its close-of-chain wear (`gearBlockApply`: blade break, temper, battleworn);
+  judge's pop and the trainer's `afterDeclare` pop both call it, then `fileDestroyedGear`. Both reports now replay to `grave`.
+  Drill: `test/judge.test.js` (a 6-power hand blocker + a battleworn helm against Spears of Surreality).
+- **J28 — "Mark of the Black Widow did not let me choose."** `foeBanish` took the back of the hand. "They banish a card from
+  their hand" prints no randomness (a pool census: no foe-side hand banish or discard says "random"; every "random" discard is
+  the controller's own), so a hand holding more than the count now gets a pick sheet addressed to the BANISHING seat (Mark of
+  the Black Widow, Cullingsong Gloomblade, Arakni's granted stealth rider). Strongest Survive's failed escape now asks for its
+  discard the same way (`foeDiscard` already did, v4.81). The AI, the dummy and self-play answer with the back of the hand, the
+  card the engine took before, so the ladder measures the route, not a new policy. Drills: `test/choosediscard.test.js` §4.
+  (J28's second half, previews behind the graveyard window, is a screen bug: M5.)
+- **J23 — "Nullrune activation did not give me the choice of what is pitched."** A soak answer the seat could not pay from
+  floating resources was paid inside `applyAnswer` by `autoPitch`. At a person's seat (`askPitch`) the answer now waits on
+  the ordinary payment: `pending: {kind: "pay", from: "prompt", prompt}` (judge `soakOwed`), the same pay sheet as a card's
+  cost, showing the barrier piece; Pay applies the answer, Cancel puts the sheet back. Seats nobody holds keep the auto-pitch.
+  play.html's primary reads "Pay for <piece>". **WIRE_V 52 → 53.** Drills: `test/arcane.test.js` (the pick is theirs; cancel;
+  the AI control).
+- **Docs:** `docs/ALPHA.md` (the Alpha spec) and `SERVER-LEAN.md` (the ranked server) merged to main and listed in CLAUDE.md;
+  ROADMAP-MULTIPLAYER.md notes rock-paper-scissors retired for ranked.
+- Inbox: J22, J27, J28, J23 fixed; J16, J18, J20 wontfix (J16: Flurry's second swing and Boltyn's go again are legal, Raydn's
+  +4 is Glisten's counters; J18/J20: the tester retracted it, Swabbie's 7 is as printed).
+
 ## v7.32 — The sideboard on play.html (tester report J7)
 
 J7 (2026-11-30, Kayo v Viserai BW, play.html): "Seems like we may have lost the ability to side board". It was so: the classic

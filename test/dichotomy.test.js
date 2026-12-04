@@ -781,7 +781,8 @@ test("a `filters` prompt survives the wire, which is what the bump is ABOUT", ()
   /* 48 -> 49 AT v6.66: the `boardcost` pending kind and action, the `_destroyUid` declaration (test/boardcost.test.js). */
   /* 49 -> 50 AT v7.09: the game key `recap`, the end screen's count (test/recap.test.js). */
   /* 51 -> 52 AT v7.31: a side's `askPitch` and the game key `pitchFor`, the end phase's pitch order (test/pitchorder.test.js). */
-  assert.equal(W.WIRE_V, 52, "the bump moved — say what changed in wire.js's header");
+  /* 52 -> 53 AT v7.33: the `pay` pending's `from: "prompt"` + `prompt`, a soak paid by its payer (test/arcane.test.js). */
+  assert.equal(W.WIRE_V, 53, "the bump moved — say what changed in wire.js's header");
   const g = H.state({grave: [RATK("a1"), RNON("n1")], res: 9, ap: 1}, {}, {actor: 0, turn: 3});
   g.prompt = sheet([RATK("a1"), RNON("n1")]);
   assert.ok(g.prompt && g.prompt.filters, "fixture: the sheet carries the field");

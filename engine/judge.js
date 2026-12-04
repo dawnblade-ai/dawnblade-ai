@@ -669,7 +669,9 @@ function autoAnswer(g, o){
     /* A CHOSEN DISCARD (v4.81) is answered the way the engine used to make
        it — the back of the hand — by the one body both boards' seat-1
        answers share, so the ladder measures the route and not a new policy. */
-    if(p.discard && (p.min || 0) > 0){
+    /* AND A CHOSEN HAND BANISH (v7.33, J28: `foeBanish` now asks) the same way — the back of the hand, the
+       card the engine took before it asked. */
+    if((p.discard || (p.zone === "hand" && p.to === "banish")) && (p.min || 0) > 0){
       const want = PM.promptDiscardDefault(p);
       for(const i of want) if((p.sel || []).indexOf(i) < 0) return {t: "promptSel", i};
       return {t: "promptConfirm"};
@@ -3325,8 +3327,13 @@ function afterDefenders(g){
   const out = withEffects({...g, actor: P.attackingPlayer(g)},
     (fx, s) => fx.afterDefenders(s, wall, gearWall));
   if(!out._fizzled) return out;
-  const n = {...out}; delete n._fizzled;
-  return closeChain(P.reset(n));
+  let n = {...out}; delete n._fizzled;
+  /* THE WALL CLOSES WITH THE CHAIN (v7.33, J22 + J27): `strike` will not run for a popped attack, and
+     `closeChain` only clears the declarations, so the declared hand cards are filed and the declared
+     equipment worn here — `E.fileWall`, the one body both boards call. */
+  n = E.fileWall(n, def, wall.map(c => c.uid), gearWall.map(c => c.uid));
+  n = closeChain(P.reset(n));
+  return withEffects(n, (fx, st) => fx.fileDestroyedGear(st));
 }
 
 function strike(g){
@@ -3888,9 +3895,12 @@ function reduce(g, a, seat){
     case "promptDecline":n = {...n, prompt: PM.promptDecline(n.prompt)}; break;
     case "promptTakeBack":n = {...n, prompt: PM.promptTakeBack(n.prompt)}; break;
     case "promptMove":   n = {...n, prompt: PM.promptMove(n.prompt, a.i, a.dir)}; break;
-    case "promptConfirm":
+    case "promptConfirm": {
+      const owed = soakOwed(n, seat);
+      if(owed){ n = owed; break; }
       n = withEffects(n, (fx, s2) => fx.applyAnswer(s2, s2.prompt));
       break;
+    }
 
     case "play":      n = doPlay(n, a, seat); break;
     case "activate":  n = doActivate(n, a, seat); break;
@@ -4332,6 +4342,26 @@ function doActivate(g, a, seat){
   return commitPlay(g, piece, "weapon", seat, null, target);
 }
 
+/* AN ARCANE BARRIER'S PRICE IS PITCHED BY ITS PAYER (v7.33, J23). A soak answer whose barriers cost more than the
+   seat's floating resources was paid inside `applyAnswer` by `autoPitch` — the engine chose the cards (the tester's
+   Nullrune Gloves pitched Bare Fangs). At a seat a PERSON holds (`askPitch`, the page's flag for a person's seat; the AI,
+   self-play and drills leave it off and keep the auto-pitch, so the ladder does not move) the answer waits on the
+   ordinary payment instead: `pending: {kind: "pay", from: "prompt", prompt}`, the same pay sheet as a card's cost, its
+   card the first barrier chosen. `payConfirm` pitches and applies the answer (now affordable, so nothing is
+   auto-pitched); `payCancel` puts the sheet back. Null when the answer needs no pitch. */
+function soakOwed(g, seat){
+  const pr = g.prompt, sd = at(g, seat);
+  if(!pr || pr.tag !== "soak" || !sd || !sd.askPitch) return null;
+  const chosen = (pr.sel || []).map(i => (pr.options || [])[i]).filter(Boolean);
+  const cost = chosen.reduce((a, o) => a + (o.cost || 0), 0);
+  if(cost <= (sd.res || 0)) return null;
+  const first = chosen.find(o => (o.cost || 0) > 0) || chosen[0];
+  const piece = [...(sd.gear || []), ...(sd.board || []).map(b => b && b.card)]
+    .find(c => c && first && c.uid === first.uid) || {uid: "soak:" + (first ? first.uid : "?"), name: first ? first.name : "Arcane Barrier"};
+  return say({...g, prompt: null, pending: {kind: "pay", seat, card: piece, from: "prompt", need: cost, prompt: pr, target: null}},
+    GM.sv(sd, "pitch") + " for " + chosen.map(o => o.name).join(", ") + " — " + cost + "{r} to prevent the arcane.");
+}
+
 function doPaySel(g, a, seat){
   const sel = (at(g, seat).paySel || []);
   const next = sel.indexOf(a.uid) >= 0 ? sel.filter(u => u !== a.uid) : [...sel, a.uid];
@@ -4350,7 +4380,10 @@ function doPayCancel(g, seat){
      and uses the old answer. Latent for the half (both split cards cost 0,
      so no payment ever opens for them) and REACHABLE for X, whose whole
      cost is 2X. Nothing has been spent, so nothing is kept. */
+  const was = g.pending;
   n = {...n, pending: null};
+  /* A SOAK'S PAYMENT CANCELLED PUTS ITS SHEET BACK (v7.33): the damage still waits on an answer. */
+  if(was && was.from === "prompt" && was.prompt) return say({...n, prompt: was.prompt}, "Payment cancelled — choose again.");
   for(const k of HELD_DECL) delete n[k];
   return say(n, "Payment cancelled.");
 }
@@ -4369,6 +4402,8 @@ function doPayConfirm(g, seat){
     paySel: []}));
   n = say(n, "Pitched " + pitched.map(c => c.name).join(" and ") + " for " + gained + ".");
   n = {...n, pending: null};
+  /* A SOAK'S PRICE WAS THE PAYMENT (v7.33, `soakOwed`): the answer is applied now, affordable. */
+  if(p.from === "prompt" && p.prompt) return withEffects(n, (fx, s2) => fx.applyAnswer(s2, p.prompt));
   /* A HAND ABILITY'S TAX WAS THE PAYMENT (v4.87): it goes back through the
      activation, which finds the resources raised and resolves. Never
      through `maybeCharge`, which would PLAY the card the ability is on. */

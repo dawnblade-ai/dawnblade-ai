@@ -42,12 +42,13 @@ function hit(nm, o){
   if(o.grant)
     out = H.J.withEffects(out, (fx, s) =>
       fx.attackRx(s, H.card("Two Sides to the Blade", 1), {handBlockers: 0}).game);
-  return unwrap(H.fx(out, (fx, m) => {
+  /* the banish is the victim's choice since v7.33 (J28): a queued sheet, answered the seat policy's way */
+  return H.answerAll(H.J.openPrompt(unwrap(H.fx(out, (fx, m) => {
     const total = o.total != null ? o.total : m.pend.total;
     const heroHit = o.heroHit != null ? o.heroHit : total > 0;
     const r = fx.linkPayload(m, {total, pumps: 0, heroHit});
     return r.game || r;
-  }));
+  }))));
 }
 
 test("a hit from an opponent's attack wears the mark off", {skip}, () => {

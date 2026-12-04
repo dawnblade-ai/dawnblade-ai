@@ -1832,11 +1832,32 @@ function makeEffects(ctx){
           n = L(n, `${srcName}: ${sv(foe(n), "reveal")} ${esc.name} (${zonePow(esc, bFoe(n))}{p}, more than the ${dmg} dealt) — no discard.`);
           return;
         }
+        /* "THEY DISCARD A CARD" IS STILL THEIR CHOICE when the escape fails (v7.33, J28's family): the
+           text does not say at random, so a hand with more cards than the discard asks gets the sheet
+           `foeDiscard` opens (v4.81). A hand of exactly that many has nothing to choose. */
+        if(foe(n).hand.length > Math.max(1,v)){
+          n = L(n, `${srcName}: nothing in ${sp(foe(n))} hand beats the ${dmg} dealt.`);
+          n = queueDiscard(n, 1 - actorOf(n), Math.max(1,v), srcName, ops.slice(_oi + 1), false);
+          _halt = true;
+          return;
+        }
         const take = foe(n).hand.slice(-Math.max(1,v));
         if(!take.length){ n = L(n, `${srcName}: ${sp(foe(n))} hand is already empty.`); return; }
         foeMut(n).hand = foe(n).hand.slice(0, foe(n).hand.length-take.length);
         foeMut(n).grave = [...gyDisc(n.turn, ...take), ...foe(n).grave];
         n = L(n, `${srcName}: nothing in ${sp(foe(n))} hand beats the ${dmg} dealt — discards ${take.map(c=>c.name).join(", ")}.`);
+      }
+      /* "THEY BANISH A CARD FROM THEIR HAND" IS THE VICTIM'S CHOICE (v7.33, J28: Mark of the Black Widow
+         banished the tester's last card with no sheet). The text does not say at random — no foe-side hand
+         banish or discard in the pool does — so a hand holding more than the count asks the BANISHING seat,
+         the same shape as `foeDiscard`'s sheet; a hand of exactly that many has nothing to choose. */
+      else if(k==="foeBanish" && foe(n).hand.length > Math.max(1,v)){
+        const want = Math.max(1,v);
+        n = {...n, promptQ: [...(n.promptQ || []), {
+          tag: "pick", side: 1 - actorOf(n), src: srcName, zone: "hand", to: "banish", min: want, max: want,
+          title: want === 1 ? "Banish a card from hand" : "Banish " + want + " cards from hand",
+          hint: srcName + " — the card does not say at random, so which one is the banisher's call."}]};
+        n = L(n, `${sv(foe(n), "choose")} ${want === 1 ? "a card" : want + " cards"} to banish for ${srcName}.`);
       }
       else if(k==="foeBanish"){
         const take = foe(n).hand.slice(-Math.max(1,v));
@@ -11207,6 +11228,30 @@ function thisWayMet(cond, trace){
   return false;
 }
 
+/* A POPPED ATTACK'S WALL STILL CLOSES WITH THE CHAIN (v7.33, J22 + J27). CR 7.7 (the close step): every card on
+   the combat chain — the defending cards with it — leaves it; a defending card from hand goes to its owner's
+   graveyard, a defending equipment returns and takes its close-of-chain wear. Phantasm destroys the attack and
+   the chain closes at once ("the attack is destroyed and the combat chain closes", upstream's keyword text), but
+   `strike` — the only place either board filed the wall — never runs, so a declared HAND blocker went back to
+   the hand (Savage Feast, J22; Fyendal's Fighting Spirit, J27) and a declared piece wore nothing. One body, both
+   boards: judge's `afterDefenders` and the trainer's `afterDeclare` hand it WHICH cards defended (their own
+   answer, as for phantasm itself); the caller files any piece this destroys with `fileDestroyedGear`. Pure. */
+function fileWall(game, seat, handUids, gearUids){
+  const sd = (game.sides || [])[seat];
+  if(!sd) return game;
+  const hu = handUids || [], gu = gearUids || [];
+  const going = (sd.hand || []).filter(c => c && hu.indexOf(c.uid) >= 0);
+  if(!going.length && !gu.length) return game;
+  const sides = game.sides.slice();
+  sides[seat] = Object.assign({}, sd, {
+    hand: (sd.hand || []).filter(c => !(c && hu.indexOf(c.uid) >= 0)),
+    gear: (sd.gear || []).map(g => g && gu.indexOf(g.uid) >= 0 ? gearBlockApply(g) : g),
+    grave: [...going.filter(c => !P.ceasesToExist(c)).map(c => Object.assign({}, P.offArenaFace(c), {_gy: game.turn})),
+            ...(sd.grave || [])],
+    blockH: [], blockG: []});
+  return Object.assign({}, game, {sides});
+}
+
 function sweepGear(game, seat){
   const sd = (game.sides || [])[seat] || {};
   const gone = (sd.gear || []).filter(g => g && g.destroyed);
@@ -12300,6 +12345,6 @@ function payPolicy(live, sd){
   return true;
 }
 
-return {traverse, makeEffects, placeStartItem, jabTargets, arsNoOpWhy, DEFENDS_CONDS, defendsCondMet, CTX_KEYS, ACT_IF_KINDS, controlsAuraOf, PLAY_IF_KINDS, playIfOk, chainAtkOf, had6ThisTurn, defBuffOf, defenderByUid, defPerCount, powPer, tieGrantOf, lifeAhead, lifeBehind, CONDONHIT_CONDS, condOnHitKnown, leavePayout, CONDONLEAVE_CONDS, condOnLeaveMet, defendValue, defSelfMet, armNextTurn, restampHalving, returnStolen, pendPumped, attackBase, basePowOf, defLimitWhy, rxNoTargetWhy, pumpTargetWhy, playTargetWhy, ctrPutCands, rxPumpTotal, thawFrost, thawFreeze, resolveInertia, tickSuspense, sweepArena, sweepGear, thisWayMet, heaveOffer, heave, beginEndPhase, closeChainGrants, settleIntellect,
+return {traverse, makeEffects, fileWall, placeStartItem, jabTargets, arsNoOpWhy, DEFENDS_CONDS, defendsCondMet, CTX_KEYS, ACT_IF_KINDS, controlsAuraOf, PLAY_IF_KINDS, playIfOk, chainAtkOf, had6ThisTurn, defBuffOf, defenderByUid, defPerCount, powPer, tieGrantOf, lifeAhead, lifeBehind, CONDONHIT_CONDS, condOnHitKnown, leavePayout, CONDONLEAVE_CONDS, condOnLeaveMet, defendValue, defSelfMet, armNextTurn, restampHalving, returnStolen, pendPumped, attackBase, basePowOf, defLimitWhy, rxNoTargetWhy, pumpTargetWhy, playTargetWhy, ctrPutCands, rxPumpTotal, thawFrost, thawFreeze, resolveInertia, tickSuspense, sweepArena, sweepGear, thisWayMet, heaveOffer, heave, beginEndPhase, closeChainGrants, settleIntellect,
         activateIfOk, handAbilityOK, handAbilityWhy, soakPolicy, payPolicy};
 });

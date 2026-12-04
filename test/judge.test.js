@@ -1262,6 +1262,50 @@ test("phantasm pops the attack at the table, not just in the trainer", {skip}, (
   assert.deepEqual(INV.errors(n), [], "a popped attack still lands in exactly one zone");
 });
 
+/* THE POPPED ATTACK'S WALL CLOSES WITH THE CHAIN (v7.33, J22 + J27). The tester's Savage Feast and Fyendal's
+   Fighting Spirit popped an Enigma attack and went back to the HAND: `strike` was the only place the wall was
+   filed and a pop never reaches it. CR 7.7: the declared hand card goes to the graveyard, the declared
+   equipment takes its close-of-chain wear (battleworn: -1). Sabotage: revert the `fileWall` call in
+   `afterDefenders` — the blocker is in hand and the piece unworn. */
+test("a phantasm pop files the declared hand blocker and wears the declared equipment (J22, J27)", {skip}, () => {
+  const atk = {...C.resolveEntry(DB(), {name: "Spears of Surreality", p: 1, code: null, q: 1}), uid: "ph3"};
+  const big = {uid: "w3", name: "Six Power Wall", def: 3, power: 6, pitch: 1,
+               tt: "Generic Action - Attack", ty: ["Generic", "Action", "Attack"]};
+  const helm = {uid: "gh3", name: "Worn Helm", def: 2, tt: "Generic Equipment - Head",
+                ty: ["Generic", "Equipment", "Head"], kw: ["Battleworn"]};
+  let g = H.state({name: "You", res: 9, ap: 3, hand: [atk]},
+                  {name: "Them", hand: [big], gear: [helm]},
+                  {actor: 0, turnPlayer: 0, seed: "phantasmwall"});
+  g = {...g, phase: "action", step: "layer", priority: 0, passed: []};
+  let n = J.reduce(g, {t: "play", uid: "ph3", from: "hand"}, 0).state;
+  if(n.pending && n.pending.kind === "boost") n = J.reduce(n, {t: "boost", yes: false}, 0).state;
+  for(let i = 0; i < 8 && n.step !== "defend"; i++)
+    for(const seat of [0, 1]){
+      const out = J.reduce(n, {t: "pass"}, seat);
+      if(!out.error){ n = out.state; break; }
+    }
+  assert.equal(n.step, "defend", "the drill has to REACH the defend step");
+  for(const uid of ["w3", "gh3"]){
+    const d = J.reduce(n, {t: "defend", uid}, 1);
+    assert.equal(d.error, null, "declaring " + uid + " was refused: " + d.error);
+    n = d.state;
+  }
+  for(let i = 0; i < 16 && n.phase === "action" && n.step !== "layer"; i++)
+    for(const seat of [0, 1]){
+      const out = J.reduce(n, {t: "pass"}, seat);
+      if(!out.error){ n = out.state; break; }
+    }
+  assert.equal(n.sides[1].hp, 20, "the attack was popped");
+  assert.deepEqual(n.sides[0].grave.map(x => x.uid), ["ph3"], "the popped attack is destroyed");
+  assert.deepEqual(n.sides[1].hand.map(x => x.uid), [], "the declared hand blocker does NOT return to the hand");
+  assert.deepEqual(n.sides[1].grave.map(x => x.uid), ["w3"], "it goes to the graveyard, once");
+  const worn = n.sides[1].gear.find(x => x.uid === "gh3");
+  assert.ok(worn, "a battleworn piece stays in play");
+  assert.equal(G.gearDef(worn), 1, "and takes its close-of-chain wear (2 -> 1)");
+  assert.deepEqual(n.sides[1].blockH || [], [], "the declaration is spent");
+  assert.deepEqual(INV.errors(n), [], "every card in exactly one zone");
+});
+
 /* A five-power blocker is the control: without it the drill above passes
    just as well on an engine that pops EVERY blocked phantasm attack. */
 test("phantasm needs SIX printed power — five is an ordinary block", {skip}, () => {

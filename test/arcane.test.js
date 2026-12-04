@@ -450,3 +450,53 @@ test("the trainer routes seat 1's soak to the policy rather than to the player",
   assert.match(code, /DawnEffects\.soakPolicy\(live, opp\(s\)\)/,
     "and the decision must come from the pure policy, not a second copy in the trainer");
 });
+
+/* ---- THE BARRIER'S PITCH IS THE PAYER'S (v7.33, J23) -------------------
+   "Nullrune activation did not give me the choice of what is pitched": a soak answer the seat could not pay from
+   floating resources was paid inside `applyAnswer` by `autoPitch`, which chose the card. At a person's seat
+   (`askPitch`) the answer now waits on the ordinary payment, the same sheet as a card's cost. Sabotage: make
+   `judge.soakOwed` return null — the confirm auto-pitches, no payment opens. */
+test("a person's barrier opens the pay sheet, and pitches the card THEY chose (J23)", {skip}, () => {
+  const hand = [{uid: "b1", name: "Blue Probe", pitch: 3, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""},
+                {uid: "r1", name: "Red Probe", pitch: 1, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""}];
+  const n = bolt({gear: [gear("Nullrune Hood", "g1")], res: 0, hand, askPitch: true}, 1);
+  let g = J.openPrompt(n);
+  assert.ok(g.prompt && g.prompt.tag === "soak", "the barrier sheet opens");
+  g = J.reduce(g, {t: "promptSel", i: 0}, 1).state;
+  const c = J.reduce(g, {t: "promptConfirm"}, 1);
+  assert.equal(c.error, null, "the confirm was refused: " + c.error);
+  g = c.state;
+  assert.ok(g.pending && g.pending.kind === "pay" && g.pending.seat === 1, "the payment is the payer's to make");
+  assert.deepEqual(g.sides[1].hand.map(x => x.uid), ["b1", "r1"], "nothing was pitched for them");
+  assert.equal(g.sides[1].hp, 20, "and the damage still waits on the answer");
+  assert.ok(J.legal(g, {t: "pass"}, 0), "nothing else moves while the payment is open");
+  g = J.reduce(g, {t: "paySel", uid: "r1"}, 1).state;
+  const pc = J.reduce(g, {t: "payConfirm"}, 1);
+  assert.equal(pc.error, null, "the payment was refused: " + pc.error);
+  g = pc.state;
+  assert.deepEqual(g.sides[1].pitch.map(x => x.uid), ["r1"], "the card THEY chose is pitched");
+  assert.deepEqual(g.sides[1].hand.map(x => x.uid), ["b1"], "the other stays in hand");
+  assert.equal(g.sides[1].hp, 20, "the barrier prevented the point");
+  assert.ok(!g.pending && !g.prompt, "nothing is left open");
+});
+
+test("a cancelled barrier payment puts the sheet back, and taking none lands the damage (J23)", {skip}, () => {
+  const hand = [{uid: "r2", name: "Red Probe Two", pitch: 1, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""}];
+  let g = J.openPrompt(bolt({gear: [gear("Nullrune Hood", "g1")], res: 0, hand, askPitch: true}, 1));
+  g = J.reduce(g, {t: "promptSel", i: 0}, 1).state;
+  g = J.reduce(g, {t: "promptConfirm"}, 1).state;
+  g = J.reduce(g, {t: "payCancel"}, 1).state;
+  assert.ok(g.prompt && g.prompt.tag === "soak" && !g.pending, "the sheet is back");
+  g = J.reduce(g, {t: "promptSel", i: 0}, 1).state;   /* untoggle */
+  g = J.reduce(g, {t: "promptConfirm"}, 1).state;
+  assert.equal(g.sides[1].hp, 19, "no barrier: the point lands");
+  assert.deepEqual(g.sides[1].hand.map(x => x.uid), ["r2"], "and nothing was pitched");
+});
+
+test("a seat nobody holds (no askPitch) keeps the auto-pitch — the ladder does not move (J23's control)", {skip}, () => {
+  const hand = [{uid: "r3", name: "Red Probe Three", pitch: 1, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""}];
+  const {game: g} = answer(bolt({gear: [gear("Nullrune Hood", "g1")], res: 0, hand}, 1), [0]);
+  assert.ok(!g.pending, "no payment opens");
+  assert.deepEqual(g.sides[1].pitch.map(x => x.uid), ["r3"], "the engine pitched, as before");
+  assert.equal(g.sides[1].hp, 20);
+});
