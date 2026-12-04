@@ -1,3 +1,18 @@
+## v7.37 — ALPHA M5 (part 1): pitch and cost where the card prints them (J25), "Dealt" after the damage (J15), the pitch order's Done in reach (J10)
+
+play.html only. The rest of M5 (J14, J13, J24, hand reorder arrows, the opponent's hand-count lag, the JUDGE!! box vs the iOS keyboard)
+is the next handoff's.
+
+- **J25:** a hand card's stamps now read pitch top-left, cost top-right, as the printed card has them (`ui/shell.css`, `ui/flow.css`,
+  the style tile). No box moves: the stamps carry no box name.
+- **J15:** the stage's "Hit for N" was the forecast (power minus the wall), and it stood through the damage and resolution steps
+  after the damage had landed. Once the damage step has dealt it, the column says **Dealt N**, the engine's own `pend.dealt` (after
+  prevention, CR 7.5.5; "No hit" at 0), with no forecast ledger. Replayed on the tester's board (J15): Dash's Under Loop, 8 dealt.
+- **J10:** the end-of-turn pitch order is a decision: its sheet now rests on the bottom edge and its Done is a full-width button
+  in the thumb zone (a 1 s channel like every confirm), where it used to sit in the sheet's header at the top.
+- Drills: `test/ui-table.test.js` J15 (self-play reaches both sides of the damage; sabotaged by dropping the dealt branch).
+  `tools/ui-drive.js` PLAY checks the pitch order's Done is within 60 px of the bottom and at least 80% of the width.
+
 ## v7.36 — ALPHA M4: channel buttons — hold to fire, timed to the decision's weight (fixes J12; replaces J9/J26's plans)
 
 docs/ALPHA.md §1 (user rulings 2026-12-03/04). play.html only; the classic board is untouched.

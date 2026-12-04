@@ -164,7 +164,11 @@ function model(v, ctx){
     chain = {card: feat.card, mine: atkSeat === me};
     /* the engine's CURRENT figure for the link in flight (what the AI reads as incoming), never the printed power */
     const power = ctx.hitOf(v), wallN = defSd ? ctx.wallOf(defSd) : 0;
-    if(power != null){
+    /* J15 (Alpha M5): once the damage step has dealt it, the figure is what LANDED (`pend.dealt`, after prevention: CR 7.5.5), said
+       in the past ("Dealt"), never the forecast still standing through the damage and resolution steps */
+    const dealt = v.pend && v.pend.dealt != null ? v.pend.dealt : null;
+    if(dealt != null) hit = {kind: "hit", n: Math.max(0, dealt), dealt: true};
+    else if(power != null){
       const eq = defending || wallN > 0 || v.step === "reaction" || v.step === "damage";
       hit = {kind: "hit", n: Math.max(0, power - wallN), ...(eq ? {eq: {p: power, d: wallN}} : {})};
     }
@@ -336,7 +340,7 @@ function Stage(p){
       <div class="cost-coins">${Array.from({length: m.hit.need}, (_, i) => i < m.hit.have ? html`<span class="coin">1</span>` : html`<span class="coin off"></span>`)}</div>
       <div class=${"paid" + (m.hit.have < m.hit.need ? " short" : "")}>Paid ${Math.min(m.hit.have, m.hit.need)}/${m.hit.need}</div>
       ${m.hit.tip ? html`<div class="tip" data-b="pay-tip">Tap a card in your hand to pitch it</div>` : null}</div>` : null}
-    ${m.hit && m.hit.kind === "hit" ? html`<div class="hit" data-b="hit"><div class="lab" style=${m.hit.n === 0 ? "visibility:hidden" : undefined}>Hit for</div>${m.hit.n === 0 ? html`<div class="n zero nohit">No hit</div>` : html`<div class="n">${m.hit.n}</div>`}
+    ${m.hit && m.hit.kind === "hit" ? html`<div class="hit" data-b="hit"><div class="lab" style=${m.hit.n === 0 ? "visibility:hidden" : undefined}>${m.hit.dealt ? "Dealt" : "Hit for"}</div>${m.hit.n === 0 ? html`<div class="n zero nohit">No hit</div>` : html`<div class="n">${m.hit.n}</div>`}
       ${m.hit.eq ? html`<div class="eq" data-b="eq"><span class="p">${m.hit.eq.p}</span>−<span class="d">${m.hit.eq.d}</span></div>` : null}</div>` : null}
   </section>`;
 }

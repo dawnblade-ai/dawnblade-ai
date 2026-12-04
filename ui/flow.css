@@ -59,8 +59,8 @@
 .stage.fl .cd.dim>img{filter:var(--card-dim)}
 .stage.fl .num{position:absolute;z-index:4;left:50%;top:-11px;transform:translateX(-50%);min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--mat-0);color:var(--ink-0);font:var(--t-stamp);display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--brass),0 1px 3px rgba(0,0,0,.7)}
 .stage.fl .st{position:absolute;z-index:3;font:var(--t-stamp);display:grid;place-items:center;width:20px;height:20px;color:var(--ink-inv);box-shadow:0 1px 2px rgba(0,0,0,.6)}
-.stage.fl .st.cost{left:2px;top:6px;border-radius:50%;background:var(--mat-0);color:var(--ink-0);box-shadow:0 0 0 1.5px var(--brass)}
-.stage.fl .st.pitch{right:2px;top:6px;border-radius:5px;color:#fff}
+.stage.fl .st.cost{right:2px;top:6px;border-radius:50%;background:var(--mat-0);color:var(--ink-0);box-shadow:0 0 0 1.5px var(--brass)}
+.stage.fl .st.pitch{left:2px;top:6px;border-radius:5px;color:#fff}
 .stage.fl .red .st.pitch{background:var(--pitch-red)}
 .stage.fl .yellow .st.pitch{background:var(--pitch-yellow);color:var(--ink-inv)}
 .stage.fl .blue .st.pitch{background:var(--pitch-blue)}

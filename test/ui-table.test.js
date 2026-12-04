@@ -306,3 +306,25 @@ test("J19: an attack offers its targets only when the foe has an ally; the chose
   const non = mOf().hand.find(h => h.state === "ready" && !require("../engine/parser.js").isAttack(h.card));
   if(non) assert.strictEqual(mOf({ sel: { uid: non.card.uid, from: "hand" } }).targets, null, "a non-attack has no target");
 });
+
+/* J15 (Alpha M5): "Damage step and resolution step don't show hit for correctly". Before the damage step the stage forecasts (power minus
+   the wall); once the damage step has dealt it, the stage says what LANDED (`pend.dealt`, after prevention) as "Dealt". Self-play reaches
+   both sides of that line; the drill asks the model at each. Sabotage: drop the dealt branch and the resolution-step assertion fails. */
+test("J15: before the damage the stage forecasts; after it, it says what was dealt", () => {
+  let st = deal("kayo", "dash", "1"), before = 0, after = 0;
+  for(let i = 0; i < 600 && !st.over && (before < 2 || after < 2); i++){
+    if(st.pend && J.waitingOn(st) === 0){
+      const m = modelOf(st);
+      if(st.pend.dealt == null && m.hit && m.hit.kind === "hit"){ assert.ok(!m.hit.dealt, "a forecast is not marked dealt"); before++; }
+      if(st.pend.dealt != null && (st.step === "damage" || st.step === "resolution")){
+        assert.ok(m.hit && m.hit.dealt, "after the damage the stage says Dealt (" + st.step + ")");
+        assert.strictEqual(m.hit.n, Math.max(0, st.pend.dealt), "the dealt figure is the engine's");
+        assert.ok(!m.hit.eq, "no forecast ledger once it has landed");
+        after++;
+      }
+    }
+    const w = J.waitingOn(st), a = env.DawnSparring.act(st, w, {}); if(!a) break;
+    st = step(st, a, w);
+  }
+  assert.ok(before >= 2 && after >= 2, `self-play reached both sides (forecast ${before}, dealt ${after})`);
+});

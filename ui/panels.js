@@ -84,11 +84,10 @@ function PitchPile(p, K, cards, tapOf){
      Any other time it is a look at the zone in the order pitched; the order is chosen at the end of the turn, as the cards go under. */
   return html`<div class="pilelayer" data-b="pile">
     <div class="pveil" data-b="pile-veil" data-tap onClick=${step ? null : p.onClose}></div>
-    <div class="sheet pile pitchpile" data-b="pile-sheet">
+    <div class=${"sheet pile pitchpile" + (step ? " step" : "")} data-b="pile-sheet">
       <div class="grab"></div>
       <div class="ph"><div><h2 data-b="pile-title">${p.title}</h2><div class="n">${step ? "Goes under your deck in this order" : n > 1 ? "In the order you pitched them" : n + (n === 1 ? " card" : " cards")}</div></div>
-        ${step ? html`<button class="btn primary po-done" data-tap data-b="pitch-done" onClick=${p.onDone}>Done</button>`
-          : html`<button class="x" data-tap data-b="pile-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>`}</div>
+        ${step ? null : html`<button class="x" data-tap data-b="pile-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>`}</div>
       ${n > 1 ? html`<p class="po-note" data-b="pitch-note">${step
         ? "Card 1 goes under first, so it is the one you draw first. Move a card with the arrows. Only you know this order."
         : "At the end of the turn you choose the order they go under your deck."}</p>` : null}
@@ -97,6 +96,10 @@ function PitchPile(p, K, cards, tapOf){
           ${mv ? html`<div class="po-mv"><button class="po-b" data-tap data-b=${"pitch-up-" + i} aria-label=${"Move " + c.name + " earlier"} disabled=${i === 0} onClick=${() => mv(i, -1)}>${chev("M15 5l-7 7 7 7")}</button><button class="po-b" data-tap data-b=${"pitch-down-" + i} aria-label=${"Move " + c.name + " later"} disabled=${i === n - 1} onClick=${() => mv(i, 1)}>${chev("M9 5l7 7-7 7")}</button></div>` : null}
         </div>`)}</div>`
         : html`<div class="empty">Nothing here.</div>`}
+      ${step ? html`<div class="po-foot" data-b="pitch-foot">${(() => { const CB = root.DawnUIChannel && root.DawnUIChannel.ChannelButton;
+        /* J10 (Alpha M5): the decision's Done sits at the bottom, in the thumb's reach, a 1 s channel like every confirm (Alpha M4) */
+        return CB ? html`<${CB} cls="btn primary po-done" b="pitch-done" label="Done" ms=${1000} armKey="done" onFire=${p.onDone}/>`
+          : html`<button class="btn primary po-done" data-tap data-b="pitch-done" onClick=${p.onDone}>Done</button>`; })()}</div>` : null}
     </div>
   </div>`;
 }

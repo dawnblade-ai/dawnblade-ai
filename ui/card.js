@@ -1,7 +1,7 @@
 /* ============================================================
    ui/card.js — DawnUICard: THE CARD OBJECT (docs/crescendo/DESIGN-SYSTEM.md 6; SCREENS-TABLE.md 1 DEV-1).
    A card is a box with a reserved size, its art, and the numbers re-stamped at the printed corners:
-   cost TL, pitch TR, power BL, defence BR (hand size); power + defence only on the mat. A stamp restates
+   pitch TL, cost TR (J25, Alpha M5: as the printed card has them), power BL, defence BR (hand size); power + defence only on the mat. A stamp restates
    a value the card HAS (the engine already read it from the card text) — it is never invented, and a value the
    card lacks is simply not drawn. Art is the card's own `img` (the pinned database's printing), falling back to
    its `dbImg`, then to the real name on the same box (PHONE rule 14). Faces only: a hidden card is a back.

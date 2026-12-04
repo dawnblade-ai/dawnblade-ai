@@ -116,4 +116,7 @@ html[data-band="compact"] .mat-page .mb{--gt:32px}
 .pilelayer .pitchpile .po-b{flex:1;min-width:44px;height:44px;border:0;border-radius:12px;background:var(--mat-0);box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-0);display:grid;place-items:center;padding:0;touch-action:manipulation}
 .pilelayer .pitchpile .po-b:disabled{opacity:.3}
 .pilelayer .pitchpile .po-b.pressed{background:var(--mat-3)}
-.pilelayer .pitchpile .ph .po-done{flex:none;min-width:104px;height:44px;padding:0 20px}
+/* J10 (Alpha M5): the end-of-turn pitch order is a decision: its sheet rests on the bottom edge and Done fills the thumb zone */
+.pilelayer .sheet.pile.pitchpile.step{top:auto;bottom:10px}
+.pilelayer .pitchpile .po-foot{flex:none;padding-top:12px}
+.pilelayer .pitchpile .po-foot .po-done{width:100%;height:52px;padding:0 20px}

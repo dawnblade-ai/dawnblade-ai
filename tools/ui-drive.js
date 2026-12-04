@@ -1344,6 +1344,9 @@ async function runPlay(pw, browser, engine, opts){
       /* THE END PHASE'S PITCH ORDER (v7.31, judge `pitchFor`): move the first card one place later, read the order shown, Done; the deck's
          bottom must then be that order (CR 4.4.3c) */
       if(await P.locator('[data-b="pitch-done"]').count()){
+        /* J10 (Alpha M5): the decision's Done is in the thumb zone (its bottom within 60 px of the screen's) and full width */
+        const dg = await P.evaluate(() => { const b = document.querySelector('[data-b="pitch-done"]').getBoundingClientRect(); return { gap: innerHeight - b.bottom, w: b.width / innerWidth }; });
+        if(dg.gap > 60 || dg.w < 0.8) res.bad.push(`pitch: Done is not in the thumb zone (${dg.gap.toFixed(0)} px above the bottom, ${(dg.w * 100).toFixed(0)}% wide)`);
         const dn = P.locator('[data-b="pitch-down-0"]');
         if(await dn.count() && await dn.isEnabled()) await click(dn);
         const shown = await P.evaluate(() => [...document.querySelectorAll('.pitchpile [data-b^="pile-card-"] .cd')].map(e => e.getAttribute("aria-label")));
