@@ -22,6 +22,7 @@ const K = root.DawnUICard || {};
 const SH = root.DawnUIPanels || {};
 const CHAN = root.DawnUIChannel || {};   /* THE CHANNEL BUTTON (ui/channel.js, Alpha M4); absent, the primary is a plain button */
 /* THE PAGER (ui/pager.js, DawnUIPager): the three pages' order and the gesture runtime, re-exported below */
+const PRS = root.DawnParser || (typeof require === "function" ? require("../engine/parser.js") : {});   /* `isWeapon`: does a piece SWING (J32) */
 const PGR = root.DawnUIPager || (typeof require === "function" ? require("./pager.js") : {});
 const {PAGES, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager} = PGR;
 
@@ -100,7 +101,9 @@ function model(v, ctx){
     if(defending) return out;
     gear.forEach(g => {
       const weapon = isW(g);
-      if(weapon){ const a = {t: "activate", uid: g.uid}; out.push({card: g, a, from: "gear", key: "gear:" + g.uid, tag: "Weapon", verb: "Attack with ", state: st(a)}); }
+      /* J32: the SWING is `parser.isWeapon` (a printed weapon attack), never the type — on the Crucible, Death Dealer and Cosmo a bare uid
+         IS the ability (judge's default), so a type-keyed tile showed one ability twice, once called an attack */
+      if(weapon && PRS.isWeapon(g)){ const a = {t: "activate", uid: g.uid}; out.push({card: g, a, from: "gear", key: "gear:" + g.uid, tag: "Weapon", verb: "Attack with ", state: st(a)}); }
       if(g.pow && g.powCard){ const a = {t: "activate", uid: "gp" + g.uid};
         out.push({card: {...g.powCard, img: g.powCard.img || g.img, uid: "gp" + g.uid}, a, from: "ability", key: "ability:" + g.uid, tag: weapon ? "Weapon" : "Equipment", verb: "Activate ", state: st(a)}); }
       else if(!weapon){ const a = {t: "activate", uid: g.uid}; if(L(a) == null) out.push({card: g, a, from: "gear", key: "gear:" + g.uid, tag: "Equipment", verb: "Activate ", state: st(a)}); }

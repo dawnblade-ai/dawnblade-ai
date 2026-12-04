@@ -361,3 +361,36 @@ test("§5: ui.order reorders the hand fan; an unnamed card keeps its place after
   const part = [base[2], base[0]];
   assert.deepStrictEqual(modelOf(st, {order: part}).hand.map(h => h.card.uid), [base[2], base[0], ...base.filter(u => !part.includes(u))]);
 });
+
+/* J32 (tester, Iyslander, v7.34): "Weapon ability shows up twice — once as an attack, which it is not". The rail keyed its SWING tile on the
+   card's TYPE, and the Crucible of Aetherweave is a Weapon that prints no weapon attack, so a bare-uid "Attack with" tile appeared beside the
+   ability tile — and `legal` reads a bare uid on a non-swinging piece AS the ability, so both lit for the one ability. A census over every
+   hero's opening gear: a swing tile only on a piece that prints a weapon attack (`parser.isWeapon`), no two tiles name one legal move, and
+   `judge.moves` lists each move once. */
+test("J32: a swing tile only on a piece that prints a weapon attack; every hero's rail names each move once", () => {
+  const P = require("../engine/parser.js");
+  let crucible = 0, swings = 0;
+  for(const h of W.HEROES){
+    const st = deal(h.k, h.k === "viserai" ? "kayo" : "viserai", "j32");
+    const m = modelOf(st);
+    const gear = new Map((st.sides[0].gear || []).map(g => [g.uid, g]));
+    for(const x of m.xtra.filter(x => x.from === "gear" && /^Attack/.test(x.verb || ""))){
+      swings++;
+      assert.ok(P.isWeapon(gear.get(x.card.uid)), h.k + ": " + x.card.name + " has a swing tile but prints no weapon attack");
+    }
+    const keys = m.xtra.filter(x => x.state === "ready").map(x => JSON.stringify(x.a));
+    assert.strictEqual(new Set(keys).size, keys.length, h.k + ": two ready tiles carry one action");
+    const mv = J.moves(st, 0).map(a => JSON.stringify(a));
+    assert.strictEqual(new Set(mv).size, mv.length, h.k + ": moves repeats a move");
+    for(const a of J.moves(st, 0)) if(a.t === "activate" && typeof a.uid === "number" && gear.has(a.uid))
+      assert.ok(P.isWeapon(gear.get(a.uid)) || !gear.get(a.uid).powCard, h.k + ": moves lists the bare uid of an ability-only piece (" + gear.get(a.uid).name + ")");
+    const cru = [...gear.values()].find(g => g.name === "Crucible of Aetherweave");
+    if(cru){ crucible++;
+      const tiles = m.xtra.filter(x => String(x.card.uid).replace(/^gp/, "") === String(cru.uid));
+      assert.strictEqual(tiles.length, 1, "the Crucible is ONE tile (its ability): " + tiles.map(x => x.verb + x.card.name).join(", "));
+      assert.strictEqual(tiles[0].a.uid, "gp" + cru.uid);
+    }
+  }
+  assert.ok(crucible >= 1, "no hero carried the Crucible: the census missed the reported piece");
+  assert.ok(swings >= 5, "only " + swings + " swing tiles were seen: the census measured nothing");
+});

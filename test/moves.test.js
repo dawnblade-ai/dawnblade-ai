@@ -43,7 +43,8 @@ function match(i0, i1, seed){
                      heroKeys: [h0.k, h1.k], rng, first: 0, tokSeq: ctr.n});
 }
 const STARTS = ["play", "activate", "defend"];
-const same = (a, b) => a.t === b.t && String(a.uid) === String(b.uid)
+/* a bare uid on a piece that prints no weapon attack IS "gp"+uid (`legal`'s default; J32 lists that move once, as "gp") */
+const same = (a, b) => a.t === b.t && (String(a.uid) === String(b.uid) || (a.t === "activate" && ("gp" + a.uid === String(b.uid) || "gp" + b.uid === String(a.uid))))
   && (a.t !== "play" || (a.from || "hand") === (b.from || "hand"));
 
 /* `movesOf` is the reader under test, so a sabotaged copy can be driven too */

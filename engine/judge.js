@@ -5813,7 +5813,8 @@ function moves(g, seat){
   if(sd.arsenal) add({t: "play", uid: sd.arsenal.uid, from: "arsenal"});
   ["banish", "grave"].forEach(z => (sd[z] || []).forEach(c => c && add({t: "play", uid: c.uid, from: z})));
   (sd.gear || []).forEach(c => { if(!c) return;
-    add({t: "activate", uid: c.uid});
+    /* J32: a bare uid on a piece that prints no weapon attack IS its ability (`legal`'s default), the same move as "gp"+uid: list it once */
+    if(PR.isWeapon(c) || !(c.pow && c.powCard)) add({t: "activate", uid: c.uid});
     add({t: "activate", uid: "gp" + c.uid});
     add({t: "defend", uid: c.uid}); });
   (sd.board || []).forEach(b => b && add({t: "activate", uid: b.uid}));
