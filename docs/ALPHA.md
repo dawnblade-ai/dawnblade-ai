@@ -29,7 +29,8 @@ nothing happens. You play in a rhythm instead of tapping fast.
 | **Pass with nothing you could play** | **0.5 s** | user |
 | **Open a card preview** (hold the card) | **1.0 s**; a tap anywhere closes it | user |
 | No blocks, with a legal block available | 2.0 s (same as pass) | user (approved the proposal) |
-| Play / attack / block / confirm a payment | 0.5 s | user (approved the proposal) |
+| **Make a play (incl. an attack) / confirm blocks** | **1.0 s** | user, 2026-12-04 |
+| Confirm a payment | 0.5 s | user (approved the proposal) |
 | **Enter a match or the queue** | **2.0 s** | user |
 | Other menu buttons, where a misclick costs nothing | a tap, no channel: menus stay fast | user |
 
