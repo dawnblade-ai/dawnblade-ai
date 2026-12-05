@@ -73,6 +73,10 @@ test("Boulder Drop's crush forces a card back without naming it", {skip}, () => 
   const secret = card("Forced Secret");
   let g = H.state({}, {hand: [card("Other"), secret], deck: [card("Deck")]}, {turn: 3, actor: 0});
   g = H.runOps(g, [["foeHandToDeck", 1]], "Boulder Drop");
+  /* THEIR CHOICE NOW (Alpha M6, J28's sweep): two cards in hand open their pick, answered here the way a seat
+     nobody sits in answers it — the back of the hand, the card the engine used to take. */
+  assert.ok(!g.sides[1].deck.some(c => c.uid === secret.uid), "fixture: nothing moves before they choose");
+  g = H.answerAll(J.openPrompt(g));
   assert.equal(g.sides[1].deck[0].uid, secret.uid, "fixture: the card went to the deck");
   assert.ok(!/Forced Secret/.test(feedOf(g)), "the forced card was named");
 });

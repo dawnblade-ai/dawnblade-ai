@@ -282,11 +282,12 @@ function makeEffects(ctx){
      Returns {game, note} — the note is the caller's to place. */
   const intimidateFoe = (n0) => {
     let n = n0;
-    if(!(foe(n).hand || []).length)
+    const _fh = P.handFree(foe(n));
+    if(!_fh.length)
       return {game: n, note: `${sv(foe(n), "have")} no card in hand to banish.`};
-    const _ip = rngInt(n.rng, foe(n).hand.length); n.rng = _ip.rng;
-    const lost = foe(n).hand[_ip.v];
-    foeMut(n).hand = foe(n).hand.filter((_, i) => i !== _ip.v);
+    const _ip = rngInt(n.rng, _fh.length); n.rng = _ip.rng;
+    const lost = _fh[_ip.v];
+    foeMut(n).hand = foe(n).hand.filter(c => c !== lost);
     foeMut(n).intimidated = [...(foe(n).intimidated || []), lost];
     return {game: n, note: `a card is pulled at random from ${sp(foe(n))} hand`
       + ` and banished face-down (${foe(n).hand.length} left); it comes back at the end phase.`};
@@ -1409,14 +1410,18 @@ function makeEffects(ctx){
          resolution discarded, which is what "discarded this way" reads;
          `gyDisc` stamps the graveyard copy so "discarded this TURN" can
          tell a discard from a card that was merely played. */
+      /* EVERY HAND TAKE BELOW READS `parser.handFree` (Alpha M6, the sweep of J22/J27): a declared defender is on the
+         combat chain (CR 7.3.2d), not in the hand, so no discard, banish, deck-top put or random pull may reach it —
+         `invariants.js`'s DECLARED-NOT-IN-HAND names one that does. Cards leave `hand` by identity, never by index. */
       else if(k==="discardRandom"){
         const taken=[];
         for(let i=0;i<Math.max(1,v);i++){
-          const h=act(n).hand;
+          const h=P.handFree(act(n));
           if(!h.length) break;
           const r=rngInt(n.rng, h.length); n.rng=r.rng;
-          taken.push(h[r.v]);
-          actMut(n).hand = h.filter((_,ix)=>ix!==r.v);
+          const lost=h[r.v];
+          taken.push(lost);
+          actMut(n).hand = act(n).hand.filter(c=>c!==lost);
         }
         if(!taken.length){ n=L(n,`${srcName}: ${sp(act(n))} hand is empty — nothing to discard.`); return; }
         /* Reincarnate prints "When this is discarded at random, put it on
@@ -1458,7 +1463,7 @@ function makeEffects(ctx){
       /* The mirror of `foeDiscard`, for a payload resolving at the asked
          side's own actor. With a real choice the discarder is ASKED (v4.81,
          below); only a hand no bigger than the discard takes it all here. */
-      else if(k==="selfDiscard" && act(n).hand.length > Math.max(1,v)){
+      else if(k==="selfDiscard" && P.handFree(act(n)).length > Math.max(1,v)){
         /* THE DISCARDER CHOOSES (v4.81). "Discard a card" prints no
            randomness, so WHICH card is the player's decision — and for three
            of this op's claimants the choice is the whole card: Portside
@@ -1472,10 +1477,10 @@ function makeEffects(ctx){
         _halt = true;
       }
       else if(k==="selfDiscard"){
-        const take = act(n).hand.slice(-Math.max(1,v));
+        const take = P.handFree(act(n)).slice(-Math.max(1,v));
         if(!take.length) n = L(n, `${srcName}: ${sp(act(n))} hand is already empty.`);
         else {
-          actMut(n).hand = act(n).hand.slice(0, act(n).hand.length-take.length);
+          actMut(n).hand = act(n).hand.filter(c => take.indexOf(c) < 0);
           actMut(n).grave = [...gyDisc(n.turn, ...take), ...act(n).grave];
           /* THE EXISTING TRACE, NOT A SECOND ONE. `_discWay` has recorded
              "what this resolution discarded" since `discard6way` was
@@ -1553,13 +1558,24 @@ function makeEffects(ctx){
         } else
           n = L(n, `${srcName}: ${sv(foe(n), "feel")} it next turn.`);
       }
+      /* "THEY PUT A CARD FROM THEIR HAND ON TOP OF THEIR DECK" IS THEIR CHOICE (Alpha M6, the sweep of J28).
+         Boulder Drop's crush prints no randomness, so WHICH card is the victim's decision — this took the back
+         of the hand, the approximation the hardcoded trigger carried since v3.16 and said so. A hand holding
+         more than one card asks the PUTTING seat with the pick `foeBanish` opens (v7.33), aimed at the top of
+         their deck (`moveCards` asks `deckTopTo`, so Topsy Turvy still sends it under, and a hand-to-deck move
+         names no card). One card is no choice and keeps the immediate path below. */
+      else if(k==="foeHandToDeck" && P.handFree(foe(n)).length > 1){
+        n = {...n, promptQ: [...(n.promptQ || []), {
+          tag: "pick", side: 1 - actorOf(n), src: srcName, zone: "hand", to: "deckTop", min: 1, max: 1,
+          title: "Put a card from hand on top of the deck",
+          hint: srcName + " — the card does not say at random, so which one goes back is its owner's call."}]};
+        n = L(n, `${sv(foe(n), "choose")} a card to put back on top of the deck for ${srcName}.`);
+      }
       else if(k==="foeHandToDeck"){
-        /* WHICH card is an approximation and always was: the printed text
-           lets THEM choose, and this takes the last in hand. Carried over
-           verbatim from the hardcoded trigger rather than quietly changed. */
-        if(!foe(n).hand.length){ n = L(n, `${srcName}: ${sp(foe(n))} hand is empty.`); return; }
-        const top = foe(n).hand[foe(n).hand.length-1];
-        foeMut(n).hand = foe(n).hand.slice(0,-1);
+        const _fh = P.handFree(foe(n));
+        if(!_fh.length){ n = L(n, `${srcName}: ${sp(foe(n))} hand is empty.`); return; }
+        const top = _fh[_fh.length-1];
+        foeMut(n).hand = foe(n).hand.filter(c => c !== top);
         /* A DECK-TOP PUT ASKS `deckTopTo` (v4.65) — Topsy Turvy. */
         if(P.deckTopTo(n) === "deckBottom"){
           foeMut(n).deck = [...foe(n).deck, top];
@@ -1778,7 +1794,7 @@ function makeEffects(ctx){
         n = L(n, `${srcName}: ${hit.card.name} is destroyed.`);
         n = payLeave(n, hit.card, 1 - actorOf(n));
       }
-      else if(k==="foeDiscard" && foe(n).hand.length > Math.max(1,v)){
+      else if(k==="foeDiscard" && P.handFree(foe(n)).length > Math.max(1,v)){
         /* "THEY DISCARD A CARD" IS THEIR CHOICE (v4.81) — the sheet is
            addressed to the OPPONENT, and what the card prints after it (Loot
            the Hold's "if they do, create a Gold token") rides on it and runs
@@ -1787,10 +1803,10 @@ function makeEffects(ctx){
         _halt = true;
       }
       else if(k==="foeDiscard"){
-        const take = foe(n).hand.slice(-Math.max(1,v));
+        const take = P.handFree(foe(n)).slice(-Math.max(1,v));
         if(!take.length) n = L(n, `${srcName}: ${sp(foe(n))} hand is already empty.`);
         else {
-          foeMut(n).hand = foe(n).hand.slice(0, foe(n).hand.length-take.length);
+          foeMut(n).hand = foe(n).hand.filter(c => take.indexOf(c) < 0);
           /* A NEW PATH INTO A GRAVEYARD MUST STAMP THE TURN (v4.81 — this
              one never did). `gyDisc` is what answers "…discarded this turn",
              and a card the opponent made you discard is still a card you
@@ -1824,7 +1840,7 @@ function makeEffects(ctx){
          Revealing is free and public — nothing leaves their hand. */
       else if(k==="foeDiscardUnlessReveal"){
         const dmg = n.lastDmg || 0;
-        const esc = foe(n).hand.find(c => zonePow(c, bFoe(n)) > dmg);
+        const esc = P.handFree(foe(n)).find(c => zonePow(c, bFoe(n)) > dmg);
         if(esc){
           /* the revealed card stays in the hand, KNOWN to both (`_kh`,
              engine/view.js — HIDDEN HANDS: a reveal is public) */
@@ -1835,15 +1851,15 @@ function makeEffects(ctx){
         /* "THEY DISCARD A CARD" IS STILL THEIR CHOICE when the escape fails (v7.33, J28's family): the
            text does not say at random, so a hand with more cards than the discard asks gets the sheet
            `foeDiscard` opens (v4.81). A hand of exactly that many has nothing to choose. */
-        if(foe(n).hand.length > Math.max(1,v)){
+        if(P.handFree(foe(n)).length > Math.max(1,v)){
           n = L(n, `${srcName}: nothing in ${sp(foe(n))} hand beats the ${dmg} dealt.`);
           n = queueDiscard(n, 1 - actorOf(n), Math.max(1,v), srcName, ops.slice(_oi + 1), false);
           _halt = true;
           return;
         }
-        const take = foe(n).hand.slice(-Math.max(1,v));
+        const take = P.handFree(foe(n)).slice(-Math.max(1,v));
         if(!take.length){ n = L(n, `${srcName}: ${sp(foe(n))} hand is already empty.`); return; }
-        foeMut(n).hand = foe(n).hand.slice(0, foe(n).hand.length-take.length);
+        foeMut(n).hand = foe(n).hand.filter(c => take.indexOf(c) < 0);
         foeMut(n).grave = [...gyDisc(n.turn, ...take), ...foe(n).grave];
         n = L(n, `${srcName}: nothing in ${sp(foe(n))} hand beats the ${dmg} dealt — discards ${take.map(c=>c.name).join(", ")}.`);
       }
@@ -1851,7 +1867,7 @@ function makeEffects(ctx){
          banished the tester's last card with no sheet). The text does not say at random — no foe-side hand
          banish or discard in the pool does — so a hand holding more than the count asks the BANISHING seat,
          the same shape as `foeDiscard`'s sheet; a hand of exactly that many has nothing to choose. */
-      else if(k==="foeBanish" && foe(n).hand.length > Math.max(1,v)){
+      else if(k==="foeBanish" && P.handFree(foe(n)).length > Math.max(1,v)){
         const want = Math.max(1,v);
         n = {...n, promptQ: [...(n.promptQ || []), {
           tag: "pick", side: 1 - actorOf(n), src: srcName, zone: "hand", to: "banish", min: want, max: want,
@@ -1860,10 +1876,10 @@ function makeEffects(ctx){
         n = L(n, `${sv(foe(n), "choose")} ${want === 1 ? "a card" : want + " cards"} to banish for ${srcName}.`);
       }
       else if(k==="foeBanish"){
-        const take = foe(n).hand.slice(-Math.max(1,v));
+        const take = P.handFree(foe(n)).slice(-Math.max(1,v));
         if(!take.length) n = L(n, `${srcName}: ${sp(foe(n))} hand is already empty.`);
         else {
-          foeMut(n).hand = foe(n).hand.slice(0, foe(n).hand.length-take.length);
+          foeMut(n).hand = foe(n).hand.filter(c => take.indexOf(c) < 0);
           foeMut(n).banish = [...take, ...foe(n).banish];
           n = L(n, `${srcName}: ${sv(foe(n), "banish")} ${take.map(c=>c.name).join(", ")} — ${foe(n).hand.length} left in hand.`);
         }
@@ -2513,7 +2529,7 @@ function makeEffects(ctx){
         const spec = v || {};
         const zone = spec.zone || "hand";
         const filt = promptFilter(spec.filter);
-        const cands = ((foe(n)[zone]) || []).filter(filt);
+        const cands = (zone === "hand" ? P.handFree(foe(n)) : ((foe(n)[zone]) || [])).filter(filt);
         if(!cands.length){ n = L(n, `${srcName}: nothing in ${sp(foe(n))} ${zone === "grave" ? "graveyard" : zone} matches.`); return; }
         n.promptQ = [...(n.promptQ||[]), {
           tag:"pick", side:actorOf(n), src:srcName, cards:cands, min:1, max:1,
@@ -11241,6 +11257,22 @@ function thisWayMet(cond, trace){
    the hand (Savage Feast, J22; Fyendal's Fighting Spirit, J27) and a declared piece wore nothing. One body, both
    boards: judge's `afterDefenders` and the trainer's `afterDeclare` hand it WHICH cards defended (their own
    answer, as for phantasm itself); the caller files any piece this destroys with `fileDestroyedGear`. Pure. */
+/* A FORCED HAND PICK ITS OWNER ANSWERS FOR ANOTHER SEAT'S CARD (v4.81 discards, v7.33 J28 banishes, Alpha M6 the
+   deck-top put). "They discard / banish / put a card from their hand" prints no randomness, so the sheet is the
+   victim's — and a seat nobody sits in (the table's AI, the trainer's dummy) answers it the way the engine took the
+   card before it asked: the back of the hand (`prompts.promptDiscardDefault`), so the ladder measures the route and
+   not a new policy. A hand-to-deck-top pick is ALSO the shape of a seat's own "put a card from your hand on top of
+   your deck" (Stroke of Foresight, played on its own turn), so the deck-top half is the victim's only when it is
+   answered by the seat whose turn it is NOT. One predicate, so every seat-1 answer asks the same question. Pure. */
+function victimPick(p, g){
+  if(!p || p.tag !== "pick" || !((p.min || 0) > 0)) return false;
+  if(p.discard) return true;
+  if(p.zone !== "hand") return false;
+  if(p.to === "banish") return true;
+  const tp = g && g.turnPlayer != null ? g.turnPlayer : (g && g.actor != null ? g.actor : 0);
+  return p.to === "deckTop" && p.side !== tp;
+}
+
 function fileWall(game, seat, handUids, gearUids){
   const sd = (game.sides || [])[seat];
   if(!sd) return game;
@@ -12350,6 +12382,6 @@ function payPolicy(live, sd){
   return true;
 }
 
-return {traverse, makeEffects, fileWall, placeStartItem, jabTargets, arsNoOpWhy, DEFENDS_CONDS, defendsCondMet, CTX_KEYS, ACT_IF_KINDS, controlsAuraOf, PLAY_IF_KINDS, playIfOk, chainAtkOf, had6ThisTurn, defBuffOf, defenderByUid, defPerCount, powPer, tieGrantOf, lifeAhead, lifeBehind, CONDONHIT_CONDS, condOnHitKnown, leavePayout, CONDONLEAVE_CONDS, condOnLeaveMet, defendValue, defSelfMet, armNextTurn, restampHalving, returnStolen, pendPumped, attackBase, basePowOf, defLimitWhy, rxNoTargetWhy, pumpTargetWhy, playTargetWhy, ctrPutCands, rxPumpTotal, thawFrost, thawFreeze, resolveInertia, tickSuspense, sweepArena, sweepGear, thisWayMet, heaveOffer, heave, beginEndPhase, closeChainGrants, settleIntellect,
+return {traverse, makeEffects, fileWall, victimPick,placeStartItem, jabTargets, arsNoOpWhy, DEFENDS_CONDS, defendsCondMet, CTX_KEYS, ACT_IF_KINDS, controlsAuraOf, PLAY_IF_KINDS, playIfOk, chainAtkOf, had6ThisTurn, defBuffOf, defenderByUid, defPerCount, powPer, tieGrantOf, lifeAhead, lifeBehind, CONDONHIT_CONDS, condOnHitKnown, leavePayout, CONDONLEAVE_CONDS, condOnLeaveMet, defendValue, defSelfMet, armNextTurn, restampHalving, returnStolen, pendPumped, attackBase, basePowOf, defLimitWhy, rxNoTargetWhy, pumpTargetWhy, playTargetWhy, ctrPutCands, rxPumpTotal, thawFrost, thawFreeze, resolveInertia, tickSuspense, sweepArena, sweepGear, thisWayMet, heaveOffer, heave, beginEndPhase, closeChainGrants, settleIntellect,
         activateIfOk, handAbilityOK, handAbilityWhy, soakPolicy, payPolicy};
 });

@@ -670,8 +670,8 @@ function autoAnswer(g, o){
        it — the back of the hand — by the one body both boards' seat-1
        answers share, so the ladder measures the route and not a new policy. */
     /* AND A CHOSEN HAND BANISH (v7.33, J28: `foeBanish` now asks) the same way — the back of the hand, the
-       card the engine took before it asked. */
-    if((p.discard || (p.zone === "hand" && p.to === "banish")) && (p.min || 0) > 0){
+       card the engine took before it asked — and Boulder Drop's deck-top put (Alpha M6): `effects.victimPick`. */
+    if(E.victimPick(p, g)){
       const want = PM.promptDiscardDefault(p);
       for(const i of want) if((p.sel || []).indexOf(i) < 0) return {t: "promptSel", i};
       return {t: "promptConfirm"};
@@ -3704,9 +3704,24 @@ function closeChain(g){
     n = withEffects({...n, actor: by}, (fx, s) => fx.fileAttack(s, card, from || "hand"));
   }
   if(spent.length) n = {...n, actor: keepActor};
+  /* A DECLARATION STILL STANDING IS A DEFENDING CARD THE CLOSE STEP FILES (Alpha M6, the sweep of J22/J27). CR 7.7.6,
+     verbatim: "all remaining objects on the combat chain are cleared"; CR 7.7.5: "equipped permanents return to their
+     respective equipped zones". `strike` files the wall when the damage step runs; an attack that ceases to exist before
+     it (CR 7.7.2c: "If, before damage is calculated during the Damage Step, the active-attack ceases to exist and there
+     are no more attacks in the queue, the Close Step begins as a game state action" — the phantasm pop, J22/J27) never
+     gets there, and this used to CLEAR the declarations and leave the declared hand cards in the hand. The one body
+     `afterDefenders` already calls, `E.fileWall`, is called here for whatever is left, so the next path that closes a
+     chain early cannot repeat it; with nothing declared it is a no-op (a chaos probe at EPS 0.5 saw no path reach it today: latent). */
+  let filedAny = false;
   for(let i = 0; i < 2; i++){
+    const sd = at(n, i) || {};
+    if((sd.blockH || []).length || (sd.blockG || []).length){
+      n = E.fileWall(n, i, sd.blockH || [], sd.blockG || []);
+      filedAny = true;
+    }
     n = put(n, i, s => ({...s, blockH: [], blockG: [], blockRx: [], chainBlocked: []}));
   }
+  if(filedAny) n = withEffects(n, (fx, st) => fx.fileDestroyedGear(st));
   /* AND A GRANT THAT PRINTS "THIS COMBAT CHAIN" EXPIRES WITH IT (v3.87).
      One shared body, because a schedule written on one board is the bug
      this project keeps paying for (v3.01) — `beginEndPhase` sweeps the

@@ -376,6 +376,34 @@ function check(game){
            "chainCards");
   }
 
+  /* ---- a declaration does not outlive its chain (Alpha M6, the sweep of J22/J27) ----
+     CR 7.7 (the close step): every card on the combat chain leaves it, the defending cards with it — a card that
+     defended from hand goes to its owner's graveyard, a defending equipment returns and takes its wear. The table
+     holds a declared hand defender on `blockH` (a uid; the card itself stays in `hand` until the damage step files
+     it) and a declared piece on `blockG`; a played defence reaction on `blockRx`. So once no chain is open and no
+     link is in flight, a declaration still standing is a card the close step never filed: J22/J27 shipped exactly
+     that way (a phantasm pop closed the chain and the declared hand blocker went back to the hand) and nothing
+     looked. `closeChain` clears the declarations for both seats, so this names the path that closed a chain
+     WITHOUT it. The trainer is a different shape (the dummy's swing never opens a chain: the player blocks in
+     `mode: "block"` and its own sheets), so the closed-chain half reads only a state in the open action mode,
+     which is every table state and the trainer's quiet one. */
+  const chainClosed = !game.chainOpen && !game.pend && (game.mode == null || game.mode === "act");
+  sides.forEach((sd, si) => {
+    const left = ["blockH", "blockG", "blockRx"].filter(f => Array.isArray(sd[f]) && sd[f].length);
+    if(chainClosed && left.length)
+      err("DECLARATION-AFTER-CLOSE",
+          "sides[" + si + "] still declares " + left.map(f => f + " (" + sd[f].length + ")").join(", ") +
+          " with no combat chain open — the close step files every defending card (CR 7.7)", left.join(","));
+    /* AND A DECLARED HAND DEFENDER IS IN THE HAND. Declared, it is a defending card on the chain (CR 7.3): no
+       hand effect may take it (a discard, a banish, a pitch), and a uid on `blockH` naming no card in hand is
+       a defender some writer moved without withdrawing it — the wall then counts a card that is not there. */
+    for(const u of (Array.isArray(sd.blockH) ? sd.blockH : []))
+      if(!(Array.isArray(sd.hand) && sd.hand.some(c => c && c.uid === u)))
+        err("DECLARED-NOT-IN-HAND",
+            "sides[" + si + "].blockH declares uid " + u + ", which is not in that seat's hand — a declared " +
+            "defender left the hand while it was defending (CR 7.3)", String(u));
+  });
+
   /* ---- prompts ------------------------------------------------------ */
   if(game.prompt){
     const ps = game.prompt.side;
