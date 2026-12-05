@@ -500,3 +500,57 @@ test("a seat nobody holds (no askPitch) keeps the auto-pitch — the ladder does
   assert.deepEqual(g.sides[1].pitch.map(x => x.uid), ["r3"], "the engine pitched, as before");
   assert.equal(g.sides[1].hp, 20);
 });
+
+/* ---- THE PAY SHEET'S PITCH IS THE PAYER'S TOO (Alpha M6, the J23 row) ---------------
+   J23's cousin: a `pay` sheet ("you may pay {r}", "unless they pay {r}") counts the hand in its `avail`, and
+   `applyAnswer` auto-pitched whatever floating resources did not cover — the engine chose a person's cards.
+   At an `askPitch` seat Pay now opens the same payment as a card's cost. Sabotage: drop the `pay` branch of
+   `judge.soakOwed` — the confirm auto-pitches and no payment opens. */
+const tollDeck = () => [{uid: "pd", name: "Toll Deck Probe", pitch: 1, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""}];
+const payQ = (sd) => ({...game({}, {deck: tollDeck(), ...sd}), promptQ: [{tag: "pay", side: 1, src: "Probe Toll", cost: 2, ops: [["draw", 1]]}]});
+test("a person's Pay opens the pay sheet and pitches the card THEY chose (M6, J23 row)", {skip}, () => {
+  const hand = [{uid: "pb", name: "Blue Toll Probe", pitch: 3, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""},
+                {uid: "pr", name: "Red Toll Probe", pitch: 1, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""},
+                {uid: "py", name: "Yellow Toll Probe", pitch: 2, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""}];
+  let g = J.openPrompt(payQ({res: 0, hand, askPitch: true}));
+  assert.ok(g.prompt && g.prompt.tag === "pay" && g.prompt.side === 1, "the pay sheet opens for seat 1");
+  const deck0 = g.sides[1].deck.length;
+  g = J.reduce(g, {t: "promptChoose", choice: "pay"}, 1).state;
+  const c = J.reduce(g, {t: "promptConfirm"}, 1);
+  assert.equal(c.error, null, "the confirm was refused: " + c.error);
+  g = c.state;
+  assert.ok(g.pending && g.pending.kind === "pay" && g.pending.seat === 1 && g.pending.need === 2, "the payment is the payer's to make");
+  assert.deepEqual(g.sides[1].hand.map(x => x.uid), ["pb", "pr", "py"], "nothing was pitched for them");
+  g = J.reduce(g, {t: "paySel", uid: "py"}, 1).state;
+  const pc = J.reduce(g, {t: "payConfirm"}, 1);
+  assert.equal(pc.error, null, "the payment was refused: " + pc.error);
+  g = pc.state;
+  assert.deepEqual(g.sides[1].pitch.map(x => x.uid), ["py"], "the card THEY chose is pitched (the engine's cheapest-first would differ)");
+  assert.equal(g.sides[1].deck.length, deck0 - 1, "and the paid rider resolved");
+  assert.equal(g.sides[1].res || 0, 0, "the 2 were spent");
+  assert.ok(!g.pending && !g.prompt, "nothing is left open");
+});
+test("a cancelled Pay puts the sheet back; Decline pitches nothing; no askPitch keeps the auto-pitch (M6, J23 row)", {skip}, () => {
+  const hand = () => [{uid: "q1", name: "Blue Toll Probe Two", pitch: 3, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""}];
+  let g = J.openPrompt(payQ({res: 0, hand: hand(), askPitch: true}));
+  g = J.reduce(g, {t: "promptChoose", choice: "pay"}, 1).state;
+  g = J.reduce(g, {t: "promptConfirm"}, 1).state;
+  g = J.reduce(g, {t: "payCancel"}, 1).state;
+  assert.ok(g.prompt && g.prompt.tag === "pay" && !g.pending, "the sheet is back");
+  g = J.reduce(g, {t: "promptChoose", choice: "decline"}, 1).state;
+  g = J.reduce(g, {t: "promptConfirm"}, 1).state;
+  assert.ok(!g.pending && !g.prompt, "declined: nothing open");
+  assert.deepEqual(g.sides[1].hand.map(x => x.uid), ["q1"], "and nothing was pitched");
+  /* the control: a seat nobody holds is paid for by the engine, as before */
+  let a = J.openPrompt(payQ({res: 0, hand: hand()}));
+  a = J.reduce(a, {t: "promptChoose", choice: "pay"}, 1).state;
+  a = J.reduce(a, {t: "promptConfirm"}, 1).state;
+  assert.ok(!a.pending, "no payment opens without askPitch");
+  assert.deepEqual(a.sides[1].pitch.map(x => x.uid), ["q1"], "the engine pitched");
+  /* and a person who can cover it from floating resources is not asked */
+  let b = J.openPrompt(payQ({res: 2, hand: hand(), askPitch: true}));
+  b = J.reduce(b, {t: "promptChoose", choice: "pay"}, 1).state;
+  b = J.reduce(b, {t: "promptConfirm"}, 1).state;
+  assert.ok(!b.pending && (b.sides[1].res || 0) === 0 && !(b.sides[1].pitch || []).length, "paid from the pool, nothing pitched");
+  assert.deepEqual(b.sides[1].hand.map(x => x.uid), ["q1", "pd"], "and the rider drew");
+});

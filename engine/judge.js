@@ -4416,9 +4416,23 @@ function doActivate(g, a, seat){
    ordinary payment instead: `pending: {kind: "pay", from: "prompt", prompt}`, the same pay sheet as a card's cost, its
    card the first barrier chosen. `payConfirm` pitches and applies the answer (now affordable, so nothing is
    auto-pitched); `payCancel` puts the sheet back. Null when the answer needs no pitch. */
+/* AND ITS COUSIN, THE PAY SHEET (Alpha M6, the J23 row). "You may pay {r}: …" / "unless they pay {r}" counts the hand
+   in its `avail` (pitching is on demand) and `applyAnswer` auto-pitched the difference too, so a person answering
+   Pay had the engine choose their cards. Same rule, same payment: `pay` answered "pay" at an `askPitch` seat that
+   cannot cover the cost from floating resources waits on the pay sheet, its card the source the sheet names. */
 function soakOwed(g, seat){
   const pr = g.prompt, sd = at(g, seat);
-  if(!pr || pr.tag !== "soak" || !sd || !sd.askPitch) return null;
+  if(!pr || !sd || !sd.askPitch) return null;
+  if(pr.tag === "pay"){
+    const cost = pr.choice === "pay" ? (pr.cost || 0) : 0;
+    if(cost <= (sd.res || 0)) return null;
+    const zs = s => [...(s.gear || []), ...(s.board || []).map(b => b && b.card), ...(s.hand || []), ...(s.grave || []), s.arsenal];
+    const src = [g.pend && g.pend.card, ...(g.chainCards || []).map(e => (e && e.card) || e), ...zs(at(g, seat)), ...zs(at(g, 1 - seat))]
+      .find(c => c && c.name && c.name === pr.src) || {uid: "pay:" + (pr.src || "?"), name: pr.src || "the payment"};
+    return say({...g, prompt: null, pending: {kind: "pay", seat, card: src, from: "prompt", need: cost, prompt: pr, target: null}},
+      GM.sv(sd, "pitch") + " " + cost + "{r} for " + (pr.src || "the payment") + ".");
+  }
+  if(pr.tag !== "soak") return null;
   const chosen = (pr.sel || []).map(i => (pr.options || [])[i]).filter(Boolean);
   const cost = chosen.reduce((a, o) => a + (o.cost || 0), 0);
   if(cost <= (sd.res || 0)) return null;
