@@ -2,7 +2,10 @@
    ui/app.js — DawnUIApp: the screen router (README step 7). Title -> ways -> hero -> sit down -> TABLE -> result, and the
    menu, the pad and the thinking chip over the table.  boot.js calls `mount(el)` once the phone contract is set.
 
-     F1 Title   PLAY goes straight to F4 with the last choices (Q12); the gear opens the menu (sound, speed)
+     F1 Title   SINGLE PLAYER opens the select, MULTIPLAYER Ways filtered to two phones + online (Alpha M7b; Q12's straight-to-F4 retired);
+                the WHO chip opens WHO; a raw first visit passes WHO once on its way to either (`gate`); the gear opens the menu (sound, speed)
+     WHO        ui/select.js `Who` (name, public id, backup) · SEL ui/select.js `Select` (every portrait, your order; FIGHT / RANDOM UNBEATEN -> F4
+                with ctx {kind: "camp"}: "You chose", no coin; F4's Back and halves come back here)
      F2 Ways    F3 Heroes (the grid and the peek)   F4 Sit down (you below, them above, the coin)   F9 Waiting (?screen=f9&v=...)
      TABLE      DawnUITable.Live on a ui/session.js local session; over it: F8 menu (the hub's dots), F6 pad (the hub's pad button
                 or a tap on the bout), F9 "thinking" chip, F7 result (the KO word, then the result pad)
@@ -458,7 +461,7 @@ function App(){
   if(s.screen === "table") return body;
   return html`<div class="stage fl" data-screen=${s.screen}><${K.Sprite}/>${body}
     ${s.rules ? html`<${K.Rules} onClose=${() => nav({rules: false})}/>` : null}
-    ${s.nameAsk ? html`<${K.NameAsk} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}
+    ${s.nameAsk ? html`<${K.NameAsk} initial=${s.who && s.who.name} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}
     ${s.menu ? html`<${K.Menu} variant="title" director=${D} onClose=${() => nav({menu: false})}/>` : null}</div>`;
 }
 

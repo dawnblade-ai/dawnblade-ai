@@ -130,7 +130,7 @@ function nameWords(e){
   return "The server is not answering right now. Check your connection and try again.";
 }
 function NameAsk(p){
-  var d = useState(""), draft = d[0], setDraft = d[1], er = useState(""), err = er[0], setErr = er[1], bz = useState(false), busy = bz[0], setBusy = bz[1];
+  var d = useState(p.initial || ""), draft = d[0], setDraft = d[1], er = useState(""), err = er[0], setErr = er[1], bz = useState(false), busy = bz[0], setBusy = bz[1];
   var save = function(){
     if(busy) return;
     var t = draft.trim().replace(/ +/g, " ");
@@ -142,7 +142,7 @@ function NameAsk(p){
     <div class="scrim" onClick=${p.onCancel}></div>
     <div class="sheet mn" data-b="name-sheet">
       <div class="mh"><h2>Player name</h2><span class="chip br">Ranked</span></div>
-      <div class="rp"><p>A ranked table needs a name for both players. It stands on the ladder, and everyone starts at 1200.</p>
+      <div class="rp"><p>A ranked table needs a name for both players. It stands on the ladder, and everyone starts at 1200. The ladder still takes 3 to 16 letters and numbers (your name elsewhere can be anything up to 24).</p>
         <input class="ta" data-b="name-input" style="height:52px;font-size:16px" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Choose a player name" value=${draft} onInput=${function(e){ setDraft(e.target.value); }}/>
         <div class="meta"><span class="lab" data-b="name-msg" style=${err ? "color:var(--refused)" : ""}>${err || "3 to 16 letters and numbers"}</span></div></div>
       <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="name-cancel" onClick=${p.onCancel}>Not now</button><button class=${"btn" + (busy ? " dis" : "")} style="flex:1" disabled=${busy} data-tap data-b="name-save" onClick=${save}>Save and find a match</button></div>

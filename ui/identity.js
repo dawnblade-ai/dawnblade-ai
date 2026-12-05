@@ -50,7 +50,7 @@ function publicId(secret){
 }
 function fmtId(id){ return id ? String(id).slice(0, 4) + "-" + String(id).slice(4) : ""; }
 
-function clean(raw){
+function cleanRec(raw){
   if(!raw || typeof raw !== "object" || raw.v !== V || !SECRET_RE.test(raw.secret)) return null;
   return {v: V, secret: raw.secret, name: cleanName(raw.name), created: typeof raw.created === "number" ? raw.created : Date.now(),
     welcomed: raw.welcomed === true, id: publicId(raw.secret)};
@@ -58,7 +58,7 @@ function clean(raw){
 function load(storage){
   var s = st(storage), raw = null;
   try { raw = s ? JSON.parse(s.getItem(KEY)) : null; } catch(e){ raw = null; }
-  return clean(raw) || (memory ? clean(memory) : null);
+  return cleanRec(raw) || (memory ? cleanRec(memory) : null);
 }
 function save(rec, storage){
   var keep = {v: V, secret: rec.secret, name: cleanName(rec.name), created: rec.created, welcomed: !!rec.welcomed};
@@ -70,11 +70,11 @@ function save(rec, storage){
 function ensure(storage){
   var r = load(storage);
   if(r) return r;
-  r = clean({v: V, secret: sha().nonce(), name: "", created: Date.now(), welcomed: false});
+  r = cleanRec({v: V, secret: sha().nonce(), name: "", created: Date.now(), welcomed: false});
   save(r, storage);
   return r;
 }
-function setName(storage, name){ var r = ensure(storage); r.name = cleanName(name); save(r, storage); return r; }
+function renameTo(storage, name){ var r = ensure(storage); r.name = cleanName(name); save(r, storage); return r; }
 function welcome(storage){ var r = ensure(storage); r.welcomed = true; save(r, storage); return r; }
 
 function exportText(rec, circuit){
@@ -85,13 +85,13 @@ function importText(text){
   try { o = JSON.parse(String(text)); } catch(e){ return {ok: false, why: "That file is not a Dawnblade backup."}; }
   if(!o || o.kind !== KIND) return {ok: false, why: "That file is not a Dawnblade backup."};
   if(o.v !== V) return {ok: false, why: "That backup was made by a newer Dawnblade. Update the page and try again."};
-  var rec = clean({v: V, secret: o.secret, name: o.name, created: o.created, welcomed: true});
+  var rec = cleanRec({v: V, secret: o.secret, name: o.name, created: o.created, welcomed: true});
   if(!rec) return {ok: false, why: "That backup is damaged: its player id cannot be read."};
   return {ok: true, rec: rec, circuit: o.circuit && typeof o.circuit === "object" ? o.circuit : null};
 }
 /* apply a read backup: the identity is replaced; the campaign record is MERGED (a game already here is kept once; an empty record
    takes the backup whole, marks and folded cells included). Circuit = ui/circuit.js's API (DawnCircuit). */
-function restore(storage, parsed, Circuit){
+function restoreFrom(storage, parsed, Circuit){
   save(parsed.rec, storage);
   var C = Circuit || root.DawnCircuit;
   if(parsed.circuit && C){
@@ -107,5 +107,5 @@ function restore(storage, parsed, Circuit){
 }
 
 return {KEY: KEY, NAME_MAX: NAME_MAX, cleanName: cleanName, publicId: publicId, fmtId: fmtId, load: load, save: save, ensure: ensure,
-  setName: setName, welcome: welcome, exportText: exportText, importText: importText, restore: restore};
+  setName: renameTo, welcome: welcome, exportText: exportText, importText: importText, restore: restoreFrom};
 });

@@ -1,3 +1,27 @@
+## v7.42 — Alpha M7b: who's playing, and the one-screen matchup select
+
+- **The opening.** The title is now Single player | Multiplayer, with a WHO chip (your name and public player ID) on the hero
+  band. A raw first visit passes WHO once on its way to either. Multiplayer is Ways filtered to two phones + online; "Ways to
+  play" still lists every way (the Dummy, the Daily).
+- **WHO (`ui/identity.js`, `ui/select.js`).** A secret player key is made on the phone's first visit and never shown. The
+  public ID is eight base-32 characters of its SHA-256 (`XXXX-XXXX`). Your name is any text up to 24 characters: control and
+  invisible characters are stripped, it renders as text only, and nothing is policed. **Save a backup** downloads ONE file
+  holding the key and your campaign record. **Restore a backup** reads it back and merges the record. The key stays local
+  until M14. The ranked name sheet is prefilled from your name but still takes the server's 3–16 rule, because the database
+  bounds it (M14's migration).
+- **THE SELECT (Smash-style, ALPHA §3–§4).** Every hero's portrait is on one screen with no scroll: 5 columns × the pool's
+  rows, sized to the height left (≥ 44 px at 375x548). You pick your hero, then the foe, and the vs bar switches the pick.
+  The portraits carry your campaign marks: a bar of won halves on the hero pick, and two halves (first | second) on the foe
+  pick, green once won. **You choose the turn order**, and there is no coin. The pre-match record shows both orders.
+  **Random unbeaten** picks a half that is not green yet. Fight and Random go to the sit-down ("You chose"), whose Back returns
+  to the select.
+- **THE FIELD's cells (`ui/circuit.js`).** `cells` works over ANY receipts (M18 reuses it), and `field` over the campaign
+  (Sharp AI games: ai, road, daily). `matchRecord`, `campaign` and `pickUnbeaten` complete the set. A game folded at 2000 keeps
+  its cell (`foldCells`).
+- Drills: `test/campaign.test.js`, `test/identity.test.js`. Drive: `tools/ui-flow-drive.js --only select` (all three phone
+  sizes; the marks from a planted win, the order through F4 and back, random, the backup down and up). The journey passes WHO
+  and the select; the thumb list adds WHO and SELECT; the F1 mockup draws Multiplayer.
+
 ## v7.41 — the tester round: J33–J37 (iPhone, v7.38, Iyslander vs Gravy Bones)
 
 - **J33 — the pass hold is 1.5 s.** Pass / No block while the judge lists another play for you charged 2 s ("slightly too long,

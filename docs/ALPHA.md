@@ -67,6 +67,18 @@ nothing happens. You play in a rhythm instead of tapping fast.
   `tools/ui-flow-drive.js --only thumb` (bottom 40% at 393x852 and 375x548).
 - **Hero select: every portrait on one screen**, no scrolling (it is also the draft board). The pool's 17 heroes in a
   4–5 column grid fit 393x852 at ≥ 44 px per portrait; count the heroes from `data/formats.json`, don't hard-code it.
+  **Built (v7.42, M7b — defaults, no ruling asked):** the title shows a WHO chip (name + public ID) on the hero band and two
+  buttons, **Single player** (the select) and **Multiplayer** (Ways filtered to two phones + online); "Ways to play" keeps
+  every way (the Dummy, the Daily). A raw first visit passes WHO once on its way to either. WHO = the public ID, the name, and
+  the backup: ONE file holding the secret key AND the campaign record (a lost record is a lost campaign); a restore MERGES the
+  record into the phone's. The secret is local until M14 (ranked keeps the server's anonymous sign-in + recovery code). The
+  ranked name sheet is prefilled from the local name but still takes the SERVER's 3–16 rule: the database bounds the name
+  (002_players.sql CHECK 3–16, 003_names.sql unique fold) — moving it to 24 and dropping uniqueness is M14's migration.
+  The SELECT: a vs bar (you | foe; tap a side to re-pick it), 5 columns × the pool's rows sized to the height left (no
+  scroll at 375x548), Go first | Go second, the pre-match record (both orders, yours outlined), Back · Random unbeaten · Fight.
+  Marks: on your-hero pick a bar of that hero's won halves; on the foe pick two halves (first | second), green once won.
+  A campaign half counts SHARP AI games (ai, road, daily — the Road's rule); the Dummy, Steady, friendly and ranked do not.
+  Fight / Random go to F4 with "You chose" (no coin); F4's Back and its two halves return to the select.
 
 ## 4. Single player — the campaign
 

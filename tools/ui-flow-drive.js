@@ -10,10 +10,13 @@
            dead table are answered in words; a dropped link over a live table says so; a finished game is not offered (SCREENS-REJOIN.md).
    THUMB   (ALPHA §3, J10, v7.40) Back is never at the top: at 393x852 and 375x548 every visible Back control and each screen's primary
            sits inside the bottom 40% of the screen and on it, on every flow screen (F1-F4, the sideboard, F8's sheets, F9's pages).
+   SELECT  (Alpha M7b) every hero's portrait on one screen (>= 44 px, no scroll) at 393x852 / 393x660 / 375x548; a planted Sharp win greens
+           its half on the portraits, the campaign count and the pre-match record; FIGHT seats YOUR order on F4; F4's Back keeps it; RANDOM
+           UNBEATEN seats a chosen-order match; WHO's backup downloads with the key and the record, and a restore gives the player back.
    JOURNEY title -> (PLAY) sit down -> (SHUFFLE UP) a table mounts -> the menu -> concede -> the result frame -> the result pad ->
            LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals.
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead|thumb] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
+   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead|thumb|select] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -35,7 +38,7 @@ const TABLE = "?hero=iyslander&foe=viserai&seed=1&first=0&pace=0";
 const S = (...a) => a;
 const SCREENS = [
   { id: "F1 title", mock: "flow-1-title.html", app: "?screen=f1", root: ".f1",
-    sel: S(".top .lab", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".tag", ".band .artband", ".band .who", ".band .chip", ".cta .btn", ".cta small", ".row3 .link", ".foot") },
+    sel: S(".top .lab", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".tag", ".band .artband", ".band .who", ".band .chip", ".cta .btn", ".cta .btn.sec", ".row3 .link", ".foot") },
   { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2",
     sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link"),
 },
@@ -532,7 +535,11 @@ async function journey(pw, browser, engine, vp, o){
     await tapB(page, "rules"); await need('[data-b="rules-list"]', "Learn the rules opens the CR's keywords");
     if(!(await page.evaluate(() => document.querySelectorAll(".rl").length > 10))) bad.push("the rules sheet lists too few keywords");
     await tapB(page, "rules-close");
-    await tapB(page, "play"); await need(".f4", "PLAY goes to the sit-down (Q12)"); await settle(page, 2600); await sh("2-sitdown");
+    /* THE OPENING (Alpha M7b): a raw first visit passes WHO once on its way to the select; the select's FIGHT seats the chosen order */
+    await tapB(page, "play"); await need('[data-b="who"]', "SINGLE PLAYER on a raw first visit asks who is playing");
+    await page.fill('[data-b="who-name"]', "Journey Tester"); await tapB(page, "who-go"); await need('[data-b="select"]', "WHO continues to the select");
+    await tapB(page, "sel-iyslander"); await tapB(page, "sel-viserai"); await tapB(page, "sel-first");
+    await tapB(page, "sel-fight"); await need(".f4", "FIGHT goes to the sit-down"); await settle(page, 2600); await sh("2-sitdown");
     if(await has('[data-b="pick-first"]')){ await tapB(page, "pick-first"); steps.push("the coin was won: the call is made"); }
     await tapB(page, "shuffle"); await need('[data-b="bout"]', "SHUFFLE UP mounts a table"); await settle(page, 600); await sh("3-table");
     await tapB(page, "hub-right"); await need('[data-b="pad"]', "the pad button opens the pad"); await tapB(page, "pad-close");
@@ -728,6 +735,8 @@ async function rejoinTitleFit(pw, browser, engine, vp){
 const FOUR = "?screen=f4&hero=iyslander&foe=viserai&first=0";
 const THUMB = [
   { id: "F1 title", app: "?screen=f1", back: false, prim: ['.cta .btn'] },
+  { id: "WHO", app: "?screen=who", prim: ['[data-b="who-go"]'] },
+  { id: "SELECT", app: "?screen=sel", prim: ['[data-b="sel-fight"]', '[data-b="sel-random"]'] },
   { id: "F2 ways", app: "?screen=f2", prim: [] },
   { id: "F3 heroes", app: "?screen=f3", prim: [] },
   { id: "F3 peek", app: "?screen=f3&peek=iyslander", prim: ['[data-b="sit"]'] },
@@ -742,6 +751,64 @@ const THUMB = [
   { id: "F8 concede", app: TABLE, steps: ["menu", "ask-concede"], back: false, prim: ['[data-b="keep"]', '[data-b="concede"]'] },
 ];
 const THUMB_VPS = [[393, 852], [375, 548]];
+
+/* ---------- SELECT (Alpha M7b, ALPHA §3-§4): every portrait on one screen, the campaign marks, your order, the record, random, WHO's backup ----------
+   A store with ONE Sharp win (Iyslander vs Viserai, going first) is planted before the page loads, so the marks have one green half to show. */
+const SEL_WIN = () => { try {
+  if(localStorage.getItem("dawnblade.id")) return;   /* once: an init script runs on every navigation */
+  localStorage.setItem("dawnblade.circuit", JSON.stringify({v: 1, device: "d_drive", created: 1, games: [{id: "sel.1", at: 1e12, kind: "ai", me: "iyslander", foe: "viserai", level: "sharp",
+    result: "w", how: "life", turns: 7, life: [5, 0], first: 1, seed: "1", dv: ""}], marks: {beat: {iyslander: ["viserai"]}, road: {}, days: {}, best: {}, streak: {best: 0}, summit: null}, folded: {}, sync: {at: null}}));
+  localStorage.setItem("dawnblade.id", JSON.stringify({v: 1, secret: "0123456789abcdef0123456789abcdef", name: "Drive", created: 1, welcomed: true}));
+} catch(e){} };
+async function selectFor(pw, browser, engine, vp){
+  const errors = [], bad = [];
+  const { page, context } = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=sel&hero=iyslander&foe=kayo", errors, ART, SEL_WIN);
+  const q = fn => page.evaluate(fn);
+  try {
+    await settle(page, 500);
+    const n = await q(() => (window.HEROES || []).length);
+    const g = await q(() => { const H = innerHeight, W = innerWidth, pts = [...document.querySelectorAll(".sel .pt")].map(e => e.getBoundingClientRect());
+      const ord = document.querySelector('[data-b="sel-order"]').getBoundingClientRect(), vs = document.querySelector('[data-b="vs"]').getBoundingClientRect();
+      return { n: pts.length, small: pts.filter(r => r.width < 44 || r.height < 44).length, off: pts.filter(r => r.top < vs.bottom - 0.5 || r.bottom > ord.top + 0.5 || r.left < -0.5 || r.right > W + 0.5).length,
+        scroll: document.documentElement.scrollHeight > H + 1 || [...document.querySelectorAll(".sel *")].some(e => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)),
+        bar: (document.querySelector('[data-b="sel-iyslander"] .bar i') || {}).style?.width || "", camp: document.querySelector('[data-b="sel-camp"]').textContent }; });
+    if(g.n !== n) bad.push(`${g.n} portraits for ${n} heroes`);
+    if(g.small) bad.push(`${g.small} portraits under 44x44`);
+    if(g.off) bad.push(`${g.off} portraits outside the grid's band (under the vs bar, the order row or off screen)`);
+    if(g.scroll) bad.push("the select scrolls");
+    if(!/^[1-9]/.test(g.bar)) bad.push(`Iyslander's campaign bar shows no won half (${g.bar})`);
+    if(!new RegExp("^Campaign 1 / " + (n * n * 2) + "$").test(g.camp.trim())) bad.push(`the campaign count reads "${g.camp}"`);
+    await tapB(page, "sel-iyslander");
+    const f = await q(() => ({ step: document.querySelector('[data-b="select"]').getAttribute("data-step"), halves: [...document.querySelectorAll('[data-b="sel-viserai"] .halves i')].map(i => i.classList.contains("g")) }));
+    if(f.step !== "foe") bad.push("picking your hero does not move to the foe pick");
+    if(f.halves.join() !== "true,false") bad.push(`Viserai's halves read ${f.halves.join()} (want first won, second not)`);
+    await tapB(page, "sel-viserai");
+    const rec = await q(() => [document.querySelector('[data-b="rec-first"]').textContent, document.querySelector('[data-b="rec-second"]').textContent]);
+    if(!/1\u20130/.test(rec[0]) || !/0\u20130/.test(rec[1])) bad.push(`the pre-match record reads ${rec.join(" | ")}`);
+    await tapB(page, "sel-second"); await tapB(page, "sel-fight");
+    await page.waitForSelector(".f4", { timeout: 6000 }); await settle(page, 2600);
+    const seat = await q(() => document.querySelector('[data-b="slab"]').textContent);
+    if(!/You chose/.test(seat) || !/Viserai goes first/.test(seat)) bad.push(`F4 after FIGHT (going second) says "${seat}"`);
+    await tapB(page, "back"); await page.waitForSelector('[data-b="select"]', { timeout: 6000 });
+    if(!(await q(() => document.querySelector('[data-b="sel-second"]').getAttribute("aria-checked") === "true"))) bad.push("Back from F4 forgot the chosen order");
+    await tapB(page, "sel-random"); await page.waitForSelector(".f4", { timeout: 6000 }); await settle(page, 2600);
+    const rnd = await q(() => document.querySelector('[data-b="slab"]').textContent);
+    if(!/You chose/.test(rnd)) bad.push(`RANDOM UNBEATEN did not seat a chosen-order match ("${rnd}")`);
+    /* WHO: the backup leaves as a file and comes back */
+    await page.goto(PLAY + "?screen=who"); await settle(page, 400);
+    const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 6000 }), tapB(page, "who-export")]);
+    const file = await dl.path(), text = require("fs").readFileSync(file, "utf8");
+    if(!/"secret":"0123456789abcdef0123456789abcdef"/.test(text) || !/"games":\[/.test(text)) bad.push("the backup file lacks the key or the record");
+    await page.fill('[data-b="who-name"]', "Someone Else"); await tapB(page, "who-go");
+    await page.goto(PLAY + "?screen=who"); await settle(page, 400);
+    await page.setInputFiles('[data-b="who-file"]', file); await page.waitForSelector('[data-b="who-msg"]', { timeout: 4000 });
+    const back = await q(() => ({ v: document.querySelector('[data-b="who-name"]').value, id: JSON.parse(localStorage.getItem("dawnblade.id")).secret }));
+    if(back.v !== "Drive" || back.id !== "0123456789abcdef0123456789abcdef") bad.push(`restoring the backup gave name "${back.v}"`);
+  } catch(e){ bad.push("stopped: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => bad.push("page error: " + e));
+  await context.close();
+  return { bad };
+}
 const ZONE = ({ prim, back }) => {
   const H = innerHeight, W = innerWidth, top = H * 0.6, bad = [], seen = { back: 0, prim: 0 };
   const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
@@ -850,6 +917,12 @@ async function main(){
         if(r.bad.length) failed = true;
         console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${("thumb " + T.id).padEnd(20)} ${vp[0]}x${vp[1]}  ${r.seen.back || 0} back, ${r.seen.prim || 0} primary in the bottom 40%`);
         r.bad.slice(0, 6).forEach(b => console.log("        " + b));
+      }
+      if(!only || only === "select") for(const vp of THUMB_VPS.concat([[393, 660]])){
+        const r = await selectFor(pw, browser, engine, vp);
+        if(r.bad.length) failed = true;
+        console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"select".padEnd(14)} ${vp[0]}x${vp[1]}  every portrait, the marks, your order, the record, random, the backup`);
+        r.bad.slice(0, 8).forEach(b => console.log("        " + b));
       }
       if(!only || only === "journey") for(const vp of VIEWPORTS){
         const r = await journey(pw, browser, engine, vp, o);
