@@ -2206,7 +2206,7 @@ function lineOf(g, seat, a){
         return "Attack with " + nm(b.card) + (tg ? " at " + nm(tg) : ""); }
       const gp = String(a.uid).indexOf("gp") === 0 ? cardIn(sd, Number(String(a.uid).slice(2))) || cardIn(sd, String(a.uid).slice(2)) : null;
       if(gp) return "Activate " + nm(gp);
-      if(a.from === "hand") return "Discard " + nm(c) + " to use its ability";
+      if(a.from === "hand") return "Use " + nm(c) + "'s ability from your hand";   /* its cost may discard ANOTHER card (Rally): the call does not say which */
       return (c && c.power != null ? "Swing " : "Activate ") + nm(c);
     }
     case "defend": return "Block with " + nm(c);
