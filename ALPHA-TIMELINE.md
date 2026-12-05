@@ -2,10 +2,8 @@
 
 **What this is:** the whole Alpha chapter as ordered milestones, so every future CEO thread can cut its handoff from it.
 Each new handoff = the next unfinished milestone(s) + new tester reports. Tick a milestone (✅ + version) when it ships;
-never delete one. Specs: **`docs/ALPHA.md`** (the what) and **`SERVER-LEAN.md`** (the server), both on branch
-`claude/ceo-hero-draft-sideboarding-pfxewt` until M1 merges them to main
-(`git show origin/claude/ceo-hero-draft-sideboarding-pfxewt:docs/ALPHA.md`). Bug evidence for J8–J28: QUEUE-ARCHIVE.md,
-the PREVIOUS section archived 2026-12-03 (items 1–9 = verdict, evidence, fix plan per report).
+never delete one (a finished row shrinks to one line; its detail is in CHANGELOG.md). Specs on main: **`docs/ALPHA.md`**
+(the what) and **`SERVER-LEAN.md`** (the server). Bug evidence for J8–J28: QUEUE-ARCHIVE.md (grep "J2[0-9]").
 
 **Standing rules for the whole chapter:** tester reports first, every session (`node tools/reports.js`; the user plays one
 hero at a time). One release per milestone; inline work while credits are short. Thumb-first: menus fast, Back never at
@@ -16,13 +14,13 @@ chaos; play + Sharp p95 for AI changes; page drives at 393x852 for screens).
 
 | # | milestone | contents (spec) | depends on |
 |---|---|---|---|
-| M1 | **Engine bugs** ✅ v7.33 | J22+J27 phantasm pop leaves the hand blocker in hand (file it + gear wear, one body, grep the trainer); J28 the victim picks what they banish/discard ("at random" stays random); J23 Arcane Barrier's pitch is the person's (pending pay). Merge `docs/ALPHA.md` + `SERVER-LEAN.md` to main in this release. | — |
-| M2 | **Announcements** (the cycle's #1 QoL) ✅ v7.34 | every card effect announced as it happens (J11 triggers, J21 reveals; a census: every feed line kind has a beat); holds a little longer; a hold starts when its image has decoded (capped); preload both decks' images at match start (ALPHA §0) | M1 |
-| M3 | **Allies targetable** ✅ v7.35 | J19: a visible target chooser when the foe has an ally, both engines | — |
-| M4 | **Channel buttons** ✅ v7.36 | hold-to-fire charge: pass 2 s with a play / 0.5 s without; No blocks 2 s with a block available; a play (incl. attack) / confirm blocks / confirm a payment 1 s (user 2026-12-04); enter a match or the queue 2 s; harmless menus = taps; card preview = 1 s hold, a tap anywhere closes (fixes J12). One reader: does `judge.legal` hold a non-pass play. Replaces the J9/J26 two-tap plan (ALPHA §1) | M2 |
-| M5 | **Board polish** ✅ v7.37 + v7.38 (J25 J15 J10; J14 J13 J24 reorder hand-lag JUDGE-keyboard + J30 J31; every answer 1 s) | threatened damage red on the health bar (J14); hand reorder arrows over the selected card; opponent hand lag; J25 pitch TL / cost TR; J24 live block values (`defendValue`); J13 declared blockers leave the fan; J10 pitch Done to the thumb zone; J15 "hit for"; J28 preview z-order; J12 JUDGE!! box vs the iOS keyboard (ALPHA §5) | M1 |
-| M6 | **The sweep** ✅ v7.39 (every row but J10, which folds into M7's flow redraw) | each bug kind of M1–M5 → its cousins + a drill that keeps the kind out (ALPHA §8 table: chain close, foe choice, auto-pitch, printed vs live values, unreachable legal moves, stale board, thumb reach, unannounced effects) | M1–M5 |
-| M7 | **Menus + identity + THE FIELD** | opening: title → public player ID + display name (≤ 24, text-only) → Single \| Multiplayer; secret id made at a raw first visit + local backup (export/import); Smash-style matchup select, every portrait on one screen (your hero, then the foe, campaign marks on portraits); you choose turn order in single player; pre-match record (W–L this matchup, both turn orders); "Start random unbeaten campaign match"; THE FIELD replaces the Road: one scrollable grid, your heroes down / foes across, mirrors included, each box split first/second with W–L, a half green at its first win, all green = campaign cleared; built over ANY receipts (career multiplayer reuses it) (ALPHA §3, §4) | M4 (channels on Enter) |
+| M1 | **Engine bugs** ✅ v7.33 | J22+J27 phantasm pop, J28 the victim picks, J23 Arcane Barrier pitch; ALPHA.md + SERVER-LEAN.md merged | — |
+| M2 | **Announcements** ✅ v7.34 | every effect announced (J11, J21), longer holds, image decode + preload | M1 |
+| M3 | **Allies targetable** ✅ v7.35 | J19 target chooser, both engines | — |
+| M4 | **Channel buttons** ✅ v7.36 | hold-to-fire times (see RULINGS LOG); 1 s preview hold (J12) | M2 |
+| M5 | **Board polish** ✅ v7.37 + v7.38 | J14 J13 J24 J25 J15 J10(pitch) J28 J12 J30 J31, hand reorder, foe hand lag | M1 |
+| M6 | **The sweep** ✅ v7.39 | ALPHA §8 rows + their drills (ui-reach, takecensus, handNow, event voice); J10 thumb row → M7 | M1–M5 |
+| M7 | **Menus + identity + THE FIELD** (3 releases: M7a split + thumb zone, M7b identity + select, M7c THE FIELD) | opening: title → public player ID + display name (≤ 24, text-only) → Single \| Multiplayer; secret id made at a raw first visit + local backup (export/import); Smash-style matchup select, every portrait on one screen (your hero, then the foe, campaign marks on portraits); you choose turn order in single player; pre-match record (W–L this matchup, both turn orders); "Start random unbeaten campaign match"; THE FIELD replaces the Road: one scrollable grid, your heroes down / foes across, mirrors included, each box split first/second with W–L, a half green at its first win, all green = campaign cleared; built over ANY receipts (career multiplayer reuses it) (ALPHA §3, §4) | M4 (channels on Enter) |
 | M8 | **Sideboards** | on at the Daily (retire `loadout=default`, J8); presets per matchup x turn order; the sideboard guide (notes written after a game, shown before the next); recommended-board slot left empty until M12 (ALPHA §6) | M7 |
 | M9 | **Alpha branding + PUBLIC ALPHA** | ALPHA mark on the title, `ALPHA v7.xx` badge everywhere the same, fan-made non-profit notice (not affiliated with LSS); a last full gate + livecheck; announce the public alpha (ALPHA §7) | M1–M8 |
 
