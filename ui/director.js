@@ -849,6 +849,14 @@ function create(opts) {
     return true;
   }
 
+  /* A MERGED BEAT KEEPS ITS HOOKS (Alpha M6, the stale-board row): the second hit's `contact`/`commit` are where the table releases its
+     life hold, and a merge that dropped them left the life number frozen at the pre-hit value for good. They run after the first's,
+     each reading the merged beat (one pop, the summed damage). */
+  function joinHooks(a, b, def) {
+    (def.hooks || []).forEach(function (h) { var fa = a[h], fb = b[h]; if (typeof fb !== "function") return;
+      a[h] = function (x) { if (typeof fa === "function") fa.call(a, x); fb.call(b, x); }; });
+    return a;
+  }
   var api = {
     /* enqueue: returns the normalised beat (with .id), or null when the kind is unknown */
     enqueue: function (beat) {
@@ -858,8 +866,8 @@ function create(opts) {
       if (def.lane === "now") { startRun(beat, "now", false); return beat; }
       if (def.merge) {
         var tail = queue[queue.length - 1];
-        if (tail && tail.kind === beat.kind && def.merge(tail, beat)) return tail;
-        if (cur && cur.beat.kind === beat.kind && cur.idx <= 1 && def.merge(cur.beat, beat)) return cur.beat;   /* still in the strike: the contact has not happened */
+        if (tail && tail.kind === beat.kind && def.merge(tail, beat)) return joinHooks(tail, beat, def);
+        if (cur && cur.beat.kind === beat.kind && cur.idx <= 1 && def.merge(cur.beat, beat)) return joinHooks(cur.beat, beat, def);   /* still in the strike: the contact has not happened */
       }
       queue.push(beat);
       if (queue.length === 1 && cur) warm(beat);

@@ -237,6 +237,13 @@ test("hits in the same moment are one hit (summed damage, one stop)", () => {
   assert.deepStrictEqual(got, [7], "one contact, reading the sum");
   assert.strictEqual(r.cues.filter(c => /^hit/.test(c.name)).length, 1);
   assert.strictEqual(r.cues.find(c => /^hit/.test(c.name)).name, "hit7");
+  /* Alpha M6, the stale-board row: the MERGED hit keeps its own hooks (the table releases each hit's life hold on its contact / commit;
+     dropping the second's froze the life number at the pre-hit value) — each runs once, after the first's, reading the merged beat */
+  const r3 = rig(), log = [];
+  r3.d.enqueue(sample("hit", { dmg: 2, contact(b) { log.push("c1:" + b.dmg); }, commit() { log.push("k1"); } }));
+  r3.d.enqueue(sample("hit", { dmg: 5, contact(b) { log.push("c2:" + b.dmg); }, commit() { log.push("k2"); } }));
+  r3.clock.advance(5000);
+  assert.deepStrictEqual(log, ["c1:7", "c2:7", "k1", "k2"]);
   /* another side's hit does not join */
   const r2 = rig();
   const a = r2.d.enqueue(sample("hit", { side: "M" })), b = r2.d.enqueue(sample("hit", { side: "O" }));
