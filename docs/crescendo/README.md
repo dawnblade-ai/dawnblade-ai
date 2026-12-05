@@ -56,6 +56,7 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 | `ui/circuit.js` · `circuit-view.js` `circuit-play.js` `circuit.css` | THE CIRCUIT (v7.22, `SCREENS-CIRCUIT.md`): the local store and rules P1–P10 (`test/ui-circuit.test.js`) · C1–C4 record/heroes/games/ladder · C5 plate, C6 home, C7 road, C8 daily |
 | `ui/mat.*` · the pager in `ui/table.js` | THE MAT PAGES (v7.25, `MAT.md` rev 2, `SCREENS-MAT.md`): YOUR BOARD \| THE TABLE \| THEIR BOARD under a fixed bout; each board the stream's 3×7 half, cards sideways; the hero and every pile inspectable (`Pile` in `panels.js`); every mat rule scoped under `.mat-page` / `.pilelayer` (the menu shares `.mn .mh .mb`) |
 | `ui/flow.*` `app.js` | F1–F9 and the router: every table the session can seat is lit; THE ROLL (die) locally, THE THROW networked; Learn the rules (CR keyword rows from `data/crkw.js`) |
+| `ui/menu.js` | F8 the menu (JUDGE!!, concede, the game log) + the ranked name sheet; split from flow.js at v7.40, re-exported by it |
 
 **Drives** (deps: `PAGE_DEPS=<scratch>/pagedeps NODE_PATH=/opt/node-tools/node_modules`, see each header; WebKit at
 `/opt/pw-webkit`, installed by the environment's setup script): `tools/ui-drive.js` (table box-match vs the mockups,

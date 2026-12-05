@@ -8,10 +8,12 @@
            Every screen is also held to the phone rules: no page scroll, every tap >= 44x44 and on screen, no text under 11 px.
    REJOIN  (modes) a reload mid-game at a server table offers "Back to your table" and reseats the player in the SAME game; a silent server and a
            dead table are answered in words; a dropped link over a live table says so; a finished game is not offered (SCREENS-REJOIN.md).
+   THUMB   (ALPHA §3, J10, v7.40) Back is never at the top: at 393x852 and 375x548 every visible Back control and each screen's primary
+           sits inside the bottom 40% of the screen and on it, on every flow screen (F1-F4, the sideboard, F8's sheets, F9's pages).
    JOURNEY title -> (PLAY) sit down -> (SHUFFLE UP) a table mounts -> the menu -> concede -> the result frame -> the result pad ->
            LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals.
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
+   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead|thumb] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -35,11 +37,11 @@ const SCREENS = [
   { id: "F1 title", mock: "flow-1-title.html", app: "?screen=f1", root: ".f1",
     sel: S(".top .lab", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".tag", ".band .artband", ".band .who", ".band .chip", ".cta .btn", ".cta small", ".row3 .link", ".foot") },
   { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2",
-    sel: S(".hdr .ib", ".hdr h1", ".modes .mode", ".foot .link"),
+    sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link"),
 },
-  { id: "F3 heroes", mock: "flow-3-hero.html", app: "?screen=f3", root: ".f3", sel: S(".hdr .ib", ".hdr h1", ".grid", ".tile") },
+  { id: "F3 heroes", mock: "flow-3-hero.html", app: "?screen=f3", root: ".f3", sel: S(".tb .ib", ".hdr h1", ".grid", ".tile") },
   { id: "F3 peek", mock: "flow-3-hero.html?v=peek", app: "?screen=f3&peek=iyslander", root: ".f3",
-    sel: S(".scrim", ".sheet.pk", ".ban", ".ban .ib", ".ban .bn", ".bl", ".stats", ".dk-l", ".dstrip", ".sitbar .btn"),
+    sel: S(".scrim", ".sheet.pk", ".ban", ".sitbar .ib", ".ban .bn", ".bl", ".stats", ".dk-l", ".dstrip", ".sitbar .btn"),
     skip: { ".stats": "the HAND chip is omitted (the hero's intellect is not in the pinned card record): one chip fewer, the row's box is the same" } },
   { id: "F4 sit down", mock: "flow-4-sitdown.html", app: "?screen=f4&hero=iyslander&foe=viserai&first=0", root: ".f4", settle: 2800,
     sel: S(".hit", ".ib", ".nameo", ".swap", ".coin", ".slab", ".namey", ".hub .btn") },
@@ -50,7 +52,7 @@ const SCREENS = [
   { id: "F9 fail", mock: "flow-9-waiting.html?v=fail", app: "?screen=f9&v=fail", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".btns .btn") },
   /* over the live table: the app is driven to the screen */
   { id: "F8 menu", mock: "flow-8-menu.html", app: TABLE, root: ".f8", steps: ["menu"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".mh .ib", ".mb .mrow") },
-  { id: "F8 report", mock: "flow-8-menu.html?v=report", app: TABLE, root: ".f8", steps: ["menu", "report"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".mh .ib", ".rp p", ".foot .btn") },
+  { id: "F8 report", mock: "flow-8-menu.html?v=report", app: TABLE, root: ".f8", steps: ["menu", "report"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".rp p", ".foot .btn") },
   { id: "F8 concede", mock: "flow-8-menu.html?v=concede", app: TABLE, root: ".f8", steps: ["menu", "ask-concede"], sel: S(".sheet.mn", ".mh h2", ".cf p", ".foot .btn") },
   { id: "F6 pad", mock: "flow-6-pad.html", app: TABLE, root: ".f6", steps: ["pad"], sel: S(".scrim", ".paper", ".ph h3", ".ph p", ".ib.pen", ".cols", ".pnote") },
   { id: "F7 KO frame", mock: "flow-7-result.html?v=lose", app: TABLE, root: ".f7", steps: ["menu", "concede"], settle: 800, sel: S(".veil", ".word", ".word b", ".word span", ".tapon", ".tapfull"),
@@ -722,6 +724,49 @@ async function rejoinTitleFit(pw, browser, engine, vp){
   return { bad, steps: [vp.join("x")] };
 }
 
+/* ---------- THE THUMB ZONE: Back and the primary in the bottom 40% (ALPHA §3, J10) ---------- */
+const FOUR = "?screen=f4&hero=iyslander&foe=viserai&first=0";
+const THUMB = [
+  { id: "F1 title", app: "?screen=f1", back: false, prim: ['.cta .btn'] },
+  { id: "F2 ways", app: "?screen=f2", prim: [] },
+  { id: "F3 heroes", app: "?screen=f3", prim: [] },
+  { id: "F3 peek", app: "?screen=f3&peek=iyslander", prim: ['[data-b="sit"]'] },
+  { id: "F4 sit down", app: FOUR, settle: 2800, prim: ['[data-b="shuffle"]'] },
+  { id: "sideboard", app: FOUR, settle: 2800, tap: ["gear"], prim: ['[data-b="lo-done"]'] },
+  { id: "F9 phone", app: "?screen=f9&v=phone", prim: ['[data-b="share"]'] },
+  { id: "F9 server", app: "?screen=f9&v=server", back: false, prim: ['[data-b="play-ai"]', '[data-b="stop"]'] },
+  { id: "F9 fail", app: "?screen=f9&v=fail", prim: ['[data-b="again"]', '[data-b="play-ai"]'] },
+  { id: "F9 quiet", app: "?screen=f9&v=quiet", prim: ['[data-b="leave"]'] },
+  { id: "F8 report", app: TABLE, steps: ["menu", "report"], back: false, prim: ['[data-b="report-send"]', '[data-b="report-cancel"]'] },
+  { id: "F8 log", app: TABLE, steps: ["menu"], tap: ["row-log"], prim: ['[data-b="log-close"]'] },
+  { id: "F8 concede", app: TABLE, steps: ["menu", "ask-concede"], back: false, prim: ['[data-b="keep"]', '[data-b="concede"]'] },
+];
+const THUMB_VPS = [[393, 852], [375, 548]];
+const ZONE = ({ prim, back }) => {
+  const H = innerHeight, W = innerWidth, top = H * 0.6, bad = [], seen = { back: 0, prim: 0 };
+  const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
+  const check = (e, what) => { const r = e.getBoundingClientRect();
+    if(r.top < top - 0.5 || r.bottom > H + 0.5 || r.left < -0.5 || r.right > W + 0.5) bad.push(`${what} "${e.getAttribute("data-b") || e.textContent.trim().slice(0, 20)}" at y ${Math.round(r.top)}-${Math.round(r.bottom)} (the thumb zone is ${Math.round(top)}-${H})`); };
+  document.querySelectorAll('[aria-label="Back"]').forEach(e => { if(vis(e)){ seen.back++; check(e, "Back"); } });
+  prim.forEach(q => { const e = [...document.querySelectorAll(q)].filter(vis)[0]; if(!e) bad.push(`the primary ${q} is not on the screen`); else { seen.prim++; check(e, "primary"); } });
+  if(back !== false && !seen.back) bad.push("no Back control on this screen");
+  return { bad, seen };
+};
+async function thumbFor(pw, browser, engine, vp, T){
+  const errors = [], bad = [];
+  const a = await openPage(pw, browser, engine, vp, PLAY + T.app, errors);
+  let z = { seen: {} };
+  try {
+    await settle(a.page, 200); await drive(a.page, T.steps);
+    for(const b of T.tap || []) await tapB(a.page, b);
+    await settle(a.page, T.settle || 700);
+    z = await a.page.evaluate(ZONE, { prim: T.prim, back: T.back });
+    z.bad.forEach(b => bad.push(b));
+  } catch(e){ bad.push("could not reach the screen: " + e.message.split("\n")[0]); }
+  await a.context.close();
+  return { bad, seen: z.seen || {} };
+}
+
 async function main(){
   const argv = process.argv.slice(2);
   let pw;
@@ -800,6 +845,12 @@ async function main(){
           why.forEach(w => console.log("        " + w));
         }
       }
+      if(!only || only === "thumb") for(const T of THUMB.filter(x => !arg("--screen") || x.id.toLowerCase().includes(arg("--screen").toLowerCase()))) for(const vp of THUMB_VPS){
+        const r = await thumbFor(pw, browser, engine, vp, T);
+        if(r.bad.length) failed = true;
+        console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${("thumb " + T.id).padEnd(20)} ${vp[0]}x${vp[1]}  ${r.seen.back || 0} back, ${r.seen.prim || 0} primary in the bottom 40%`);
+        r.bad.slice(0, 6).forEach(b => console.log("        " + b));
+      }
       if(!only || only === "journey") for(const vp of VIEWPORTS){
         const r = await journey(pw, browser, engine, vp, o);
         if(r.bad.length) failed = true;
@@ -813,4 +864,4 @@ async function main(){
 }
 
 if(require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { SCREENS, VIEWPORTS, TOL, MEASURE, PHONE, settle, openPage, tapB, boxesFor, INIT, PLAY, MOCK };
+module.exports = { THUMB, ZONE, thumbFor, SCREENS, VIEWPORTS, TOL, MEASURE, PHONE, settle, openPage, tapB, boxesFor, INIT, PLAY, MOCK };

@@ -98,13 +98,13 @@ function Menu(p){
           <button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>` : null}
       </div></div>` : null}
     ${view === "report" ? html`<div class="sheet mn" data-b="report-sheet">
-      <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button></div>
+      <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span></div>
       <div class="rp"><p>${sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : "Tell the judge what looked wrong. The whole board and the game so far go with your note."}</p>
         <div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules", "ai", "screen", "other"].map(function(k){ return html`<button class=${kind === k ? "on" : ""} role="radio" aria-checked=${kind === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"kind-" + k} onClick=${function(){ setKind(kind === k ? null : k); }}>${KIND_LABEL[k]}</button>`; })}</div>
         <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending === "sent" || sending === "sending"} placeholder="What looked wrong?" value=${text} onInput=${function(e){ setText(e.target.value); }} onFocus=${function(e){ var t = e.target; root.setTimeout(function(){ t.scrollIntoView({block: "nearest"}); }, 350); }}></textarea>
         <div class="meta"><span class=${"lab" + (sending === "sent" ? " ok" : sending === "failed" ? " bad" : "")} data-b="report-msg" role="status">${msg || "The board is attached"}</span></div></div>
       ${sending === "sent" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-another" onClick=${another}>Another</button><button class="btn" style="flex:1" data-tap data-b="report-done" onClick=${p.onClose}>Back to the game</button></div>`
-        : sending === "failed" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
+        : sending === "failed" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
         : html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-cancel" onClick=${function(){ setView("menu"); }}>Cancel</button><button class=${"btn" + (sending === "sending" ? " dis" : "")} style="flex:1" disabled=${sending === "sending"} data-tap data-b="report-send" onClick=${send}>${sending === "sending" ? "Sending\u2026" : "Send to the judge"}</button></div>`}</div>` : null}
     ${view === "concede" ? html`<div class="sheet mn" data-b="concede-sheet">
       <div class="mh"><h2>Concede this game?</h2></div>
@@ -112,8 +112,9 @@ function Menu(p){
       <div class="foot" style="display:flex;flex-direction:column;gap:12px;padding:18px 10px 14px"><button class="btn" data-tap data-b="keep" onClick=${function(){ setView("menu"); }}>Keep playing</button>
         <${root.DawnUIChannel.ChannelButton} cls="btn sec dng w100" b="concede" label="Concede" ms=${1000} armKey="c" onFire=${p.onConcede}/></div></div>` : null}
     ${view === "log" ? html`<div class="sheet mn" data-b="log-sheet">
-      <div class="mh"><h2>Game log</h2><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button></div>
-      <div class="rp" style="max-height:340px;overflow-y:auto;touch-action:pan-y">${(p.log || []).slice().reverse().map(function(l){ return html`<p style="margin:0 0 6px;font:var(--t-small)"><b>${l.head}</b> ${l.sub}</p>`; })}${(p.log || []).length ? null : html`<p>Nothing has happened yet.</p>`}</div></div>` : null}
+      <div class="mh"><h2>Game log</h2></div>
+      <div class="rp" style="max-height:340px;overflow-y:auto;touch-action:pan-y">${(p.log || []).slice().reverse().map(function(l){ return html`<p style="margin:0 0 6px;font:var(--t-small)"><b>${l.head}</b> ${l.sub}</p>`; })}${(p.log || []).length ? null : html`<p>Nothing has happened yet.</p>`}</div>
+      <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button><button class="btn sec" style="flex:1" data-tap data-b="log-close" onClick=${p.onClose}>Back to the game</button></div></div>` : null}
   </div></div>`;
 }
 

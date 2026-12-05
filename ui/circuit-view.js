@@ -157,7 +157,9 @@ function serverNow(){
 
 /* ---------------- shared parts ---------------- */
 function Hdr(p){
-  return html`<div class="hdr" style="height:60px"><button class="ib" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}>${Ic("back")}</button><h1>${p.sub ? html`<span class="sub">${p.sub}</span>` : null}${p.title}</h1></div>`;
+  /* Back is never at the top (ALPHA §3, J10, v7.40): the header keeps the title; Back rests bottom-left, beside a screen's hub button */
+  return html`<div class="hdr" style="height:60px"><h1>${p.sub ? html`<span class="sub">${p.sub}</span>` : null}${p.title}</h1></div>
+    <button class="ib dk cx-back" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}>${Ic("back")}</button>`;
 }
 function Seg(p){
   return html`<div class=${"cx-seg" + (p.two ? " two" : "")} role="tablist" data-b="seg">${p.tabs.map(function(t, i){

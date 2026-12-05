@@ -1,3 +1,18 @@
+## v7.40 — ALPHA M7a: Back and the primary in the thumb zone (J10 / ALPHA §3), ui/menu.js
+
+- **Make room:** `ui/flow.js` had 18 bytes left under the 60 KiB cap. The F8 menu (Sound, Speed, the game log, Coach's call,
+  JUDGE!!, concede) and the ranked name sheet are now `ui/menu.js` (DawnUIMenu, loaded after flow.js); flow re-exports `Menu` and
+  `NameAsk`, so callers are unchanged (`test/ui-sync.test.js` pins the load order). flow.js: 61.4 KB -> 47.8 KB.
+- **Back is never at the top (ALPHA §3):** one home for it, bottom-left of the screen's bottom row beside the primary (flow.js
+  `Thumb`): F2 ways (beside the rules link), F3 heroes (floating bottom-left), the F3 peek (replaces the top X, beside Sit down),
+  F4 sit down (beside Deck and Shuffle up), F9 (beside Share / Play the AI instead / Leave), the sideboard (beside Done), every
+  circuit screen (C1–C8: beside the hub button, or floating over a list that scrolls clear of it), and the game log sheet. Where a
+  bottom button already goes back (Stop looking, Back to the title, Cancel), it is that button. The dropped-connection panel
+  rests on the bottom edge.
+- **Drive:** `node tools/ui-flow-drive.js --only thumb` holds 13 flow screens at 393x852 and 375x548: every visible Back and each
+  screen's primary inside the bottom 40%. The circuit drive checks every Back on every screen it visits. The mockups were redrawn
+  to match, so the box drives still compare every box.
+
 ## v7.39 — ALPHA M6 (the sweep, part 1): J32, printed vs live, the stale board, the auto-pitch, unreachable moves, unannounced events
 
 Each kind of bug M1–M5 fixed was searched for its cousins (docs/ALPHA.md §8), and each row got a drill that keeps the kind out.

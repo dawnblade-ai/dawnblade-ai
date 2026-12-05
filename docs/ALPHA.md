@@ -61,6 +61,10 @@ nothing happens. You play in a rhythm instead of tapping fast.
   the secret one never is (`SERVER-LEAN.md` identity rules: display name ≤ 24 chars, text-only rendering).
 - **Back is never at the top of the screen.** One home for it in the thumb zone, on every screen (the tester found it at
   the top on some). Primary actions sit at the bottom too; J10's pitch-order Done moves to the thumb zone.
+  **Defaults (v7.40, M7a — no ruling asked):** Back sits bottom-left in the bottom row beside the primary; where a bottom button
+  already goes back (Stop looking, Leave, Cancel) it is that button; a list screen with no bottom row floats Back bottom-left; the
+  F3 peek's top X became that Back; the F8 menu sheet keeps its close X (a bottom sheet; the scrim also closes it). Drive:
+  `tools/ui-flow-drive.js --only thumb` (bottom 40% at 393x852 and 375x548).
 - **Hero select: every portrait on one screen**, no scrolling (it is also the draft board). The pool's 17 heroes in a
   4–5 column grid fit 393x852 at ≥ 44 px per portrait; count the heroes from `data/formats.json`, don't hard-code it.
 

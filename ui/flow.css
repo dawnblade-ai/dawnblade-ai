@@ -411,7 +411,7 @@ html[data-band=compact] .stage.fl .f9 .disc{top:-4px}
 .stage.fl .thread{width:36px;height:2px;background:repeating-linear-gradient(to right,var(--ink-2) 0 4px,transparent 4px 9px);margin-top:-22px;opacity:.7}
 .stage.fl .think{position:absolute;left:50%;top:calc(var(--h-bout) + var(--h-half) + 14px);transform:translateX(-50%);z-index:var(--z-announce);height:32px;padding:0 14px;border-radius:16px;display:flex;align-items:center;gap:6px;white-space:nowrap;
   background:rgba(8,11,13,.82);box-shadow:0 0 0 1.5px rgba(183,148,255,.55),var(--e2);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-0)}
-.stage.fl .panel{position:absolute;left:var(--gut);right:var(--gut);top:calc(var(--h-bout) + 70px);z-index:var(--z-sheet);border-radius:16px;background:var(--mat-3);box-shadow:var(--e4),0 1px 0 rgba(255,255,255,.08) inset;padding:20px 18px 14px}
+.stage.fl .panel{position:absolute;left:var(--gut);right:var(--gut);bottom:14px;z-index:var(--z-sheet);border-radius:16px;background:var(--mat-3);box-shadow:var(--e4),0 1px 0 rgba(255,255,255,.08) inset;padding:20px 18px 14px}
 .stage.fl .panel h2{font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
 .stage.fl .panel p{font:var(--t-body);color:var(--ink-1);margin-top:8px}
 .stage.fl .panel .btn{margin-top:16px;width:100%}
@@ -492,3 +492,12 @@ html[data-band=compact] .stage.fl .f1 .tag{display:none}
 
 /* CONCEDE IS A CHANNEL (user, 2026-12-04: every consequential decision holds at least 1 s): full width, as the tap was */
 .stage.fl .btn.w100{width:100%}
+/* THE THUMB BAR (ALPHA §3, J10, v7.40): Back lives bottom-left, in the screen's bottom row beside its primary (flow.js `Thumb`) */
+.stage.fl .tb{display:flex;align-items:center;gap:10px;width:100%}
+.stage.fl .tb>.btn,.stage.fl .tb>.link{flex:1;min-width:0;max-width:none}
+.stage.fl .f3 .tb.gback{position:absolute;left:var(--gut);bottom:10px;width:auto;z-index:7}
+.stage.fl .f3 .grid .pad{height:64px}
+.stage.fl .f3 .pk .sitbar .tb{max-width:370px}
+/* the quiet panel rests on the bottom edge so its buttons are in the thumb zone (v7.40); in a thumb bar the row carries the gap */
+.stage.fl .panel .tb{margin-top:16px}
+.stage.fl .panel .tb .btn{margin-top:0}

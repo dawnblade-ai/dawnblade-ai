@@ -150,6 +150,10 @@ html[data-band=compact] .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top
 .c7 .bar2 .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .c7 .bar2 .tr i{background:var(--gain)}
 /* R2 END */
+/* THE THUMB BAR (ALPHA §3, J10, v7.40): Back bottom-left; a screen's hub button moves over to sit beside it (ui/circuit.css) */
+.cx .cx-back{position:absolute;left:var(--gut);bottom:calc(14px + (var(--btn-h) - 44px) / 2);z-index:calc(var(--z-hub) + 1)}
+.cx .hub:not(.two){left:calc(var(--gut) + 54px)}
+.cx .scin{padding-bottom:72px}
 </style>
 <script src="stage.js"></script>
 </head>
@@ -172,7 +176,7 @@ html[data-band=compact] .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top
 <div class="stage cx c3" data-variants="all|ranked|empty|detail" data-default="all">
 
 <div class="frame">
-<div class="hdr" style="height:60px"><button class="ib" aria-label="Back" data-href="flow-1-title.html"><svg class="ico"><use href="#i-back"/></svg></button><h1><span class="sub">Every one, from your side</span>Games</h1></div><div class="cx-seg" role="tablist"><button role="tab" aria-selected="false" class="" data-href="circuit-1-record.html">You</button><button role="tab" aria-selected="false" class="" data-href="circuit-2-heroes.html">Heroes</button><button role="tab" aria-selected="true" class="on" data-href="circuit-3-games.html">Games</button></div>
+<div class="hdr" style="height:60px"><h1><span class="sub">Every one, from your side</span>Games</h1></div><button class="ib dk cx-back" aria-label="Back" data-href="flow-1-title.html"><svg class="ico"><use href="#i-back"/></svg></button><div class="cx-seg" role="tablist"><button role="tab" aria-selected="false" class="" data-href="circuit-1-record.html">You</button><button role="tab" aria-selected="false" class="" data-href="circuit-2-heroes.html">Heroes</button><button role="tab" aria-selected="true" class="on" data-href="circuit-3-games.html">Games</button></div>
 <div class="vw" data-vs="all"><div class="fchips"><button class="fc on" data-href="circuit-3-games.html">All</button><button class="fc" data-href="circuit-3-games.html">AI</button><button class="fc" data-href="circuit-3-games.html">People</button><button class="fc" data-href="circuit-3-games.html?v=ranked">Ranked</button><button class="fc" data-href="circuit-3-games.html">Daily</button><button class="fc" data-href="circuit-3-games.html">Road</button><button class="fc" data-href="circuit-3-games.html">Dummy</button></div><div class="sc" style="top:164px;bottom:0"><div class="dayh">Today</div><div class="lst flat">
 <div class="gm"><span class="rs w">WON</span><span class="sp"><div class="tt">Gravy Bones<i>vs</i>Fai</div><div class="ss">Daily · turn 9 · won with 7 life</div></span><span class="rgt"><span class="tag br">Daily</span><span class="tm">9:12</span></span></div>
 <div class="gm"><span class="rs w">WON</span><span class="sp"><div class="tt">Iyslander<i>vs</i>Blaze</div><div class="ss">Ranked · turn 11 · won with 3 life</div></span><span class="rgt"><span class="mv up" role="img" aria-label="Rating up 14"><svg class="ico " style="width:14px;height:14px"><use href="#i-up3"/></svg><b>+14</b></span><span class="tm">7:40</span></span></div>

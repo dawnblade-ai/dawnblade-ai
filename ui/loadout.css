@@ -32,8 +32,8 @@
 .stage.fl .lo .lo-row.out .lo-n{color:var(--ink-2);text-decoration:line-through}
 .stage.fl .lo .lo-i{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-1);font:500 18px/44px var(--f-text);padding:0;touch-action:manipulation}
 .stage.fl .lo .lo-pad{display:block;height:16px}
-.stage.fl .lo .lo-bar{position:absolute;left:0;right:0;bottom:0;height:80px;display:grid;place-items:center;padding:0 var(--gut) 8px;background:linear-gradient(to top,var(--mat-bg) 62%,transparent)}
-.stage.fl .lo .lo-bar .btn{width:100%;max-width:370px}
+.stage.fl .lo .lo-bar{position:absolute;left:0;right:0;bottom:0;height:80px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 var(--gut) 8px;background:linear-gradient(to top,var(--mat-bg) 62%,transparent)}
+.stage.fl .lo .lo-bar .btn{flex:1;min-width:0;max-width:316px}
 .stage.fl .lo .lo-none{position:absolute;left:var(--gut);right:var(--gut);top:80px;font:var(--t-body);color:var(--ink-1)}
 .stage.fl .lo .lo-txt{background:var(--mat-3);border-radius:12px;padding:14px;box-shadow:var(--e4);font:var(--t-body);color:var(--ink-0)}
 .stage.fl .lo .lo-txt b{display:block;font:800 20px/22px var(--f-display);text-transform:uppercase;margin-bottom:6px}

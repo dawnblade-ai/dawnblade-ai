@@ -156,6 +156,10 @@ html[data-band=compact] .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top
 .c7 .bar2 .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .c7 .bar2 .tr i{background:var(--gain)}
 /* R2 END */
+/* THE THUMB BAR (ALPHA §3, J10, v7.40): Back bottom-left; a screen's hub button moves over to sit beside it (ui/circuit.css) */
+.cx .cx-back{position:absolute;left:var(--gut);bottom:calc(14px + (var(--btn-h) - 44px) / 2);z-index:calc(var(--z-hub) + 1)}
+.cx .hub:not(.two){left:calc(var(--gut) + 54px)}
+.cx .scin{padding-bottom:72px}
 </style>
 <script src="stage.js"></script>
 </head>
@@ -178,7 +182,7 @@ html[data-band=compact] .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top
 <div class="stage cx c2 f3" data-variants="list|sheet|empty" data-default="list">
 
 <div class="frame">
-<div class="hdr" style="height:60px"><button class="ib" aria-label="Back" data-href="flow-1-title.html"><svg class="ico"><use href="#i-back"/></svg></button><h1><span class="sub">Mastery, from your side</span>Heroes</h1></div><div class="cx-seg" role="tablist"><button role="tab" aria-selected="false" class="" data-href="circuit-1-record.html">You</button><button role="tab" aria-selected="true" class="on" data-href="circuit-2-heroes.html">Heroes</button><button role="tab" aria-selected="false" class="" data-href="circuit-3-games.html">Games</button></div>
+<div class="hdr" style="height:60px"><h1><span class="sub">Mastery, from your side</span>Heroes</h1></div><button class="ib dk cx-back" aria-label="Back" data-href="flow-1-title.html"><svg class="ico"><use href="#i-back"/></svg></button><div class="cx-seg" role="tablist"><button role="tab" aria-selected="false" class="" data-href="circuit-1-record.html">You</button><button role="tab" aria-selected="true" class="on" data-href="circuit-2-heroes.html">Heroes</button><button role="tab" aria-selected="false" class="" data-href="circuit-3-games.html">Games</button></div>
 <div class="vw" data-vs="list"><div class="sc" style="top:152px;bottom:0"><div class="lst flat"><button class="hrow" data-href="circuit-2-heroes.html?v=sheet"><span class="pt" style="--s:44px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SIY001.webp)"></span>
 <span class="sp" style="text-align:left"><div class="ttl3">Iyslander</div><div class="mono" style="margin-top:2px">Elemental Wizard</div><div class="row" style="gap:8px;margin-top:5px"><span class="pips" style="gap:2px" role="img" aria-label="Mastery 3 of 5, proven"><svg class="pip on" width="12" height="12" viewBox="0 0 24 24"><path d="M12 2L22 12 12 22 2 12z"/></svg><svg class="pip on" width="12" height="12" viewBox="0 0 24 24"><path d="M12 2L22 12 12 22 2 12z"/></svg><svg class="pip on" width="12" height="12" viewBox="0 0 24 24"><path d="M12 2L22 12 12 22 2 12z"/></svg><svg class="pip" width="12" height="12" viewBox="0 0 24 24"><path d="M12 2L22 12 12 22 2 12z"/></svg><svg class="pip" width="12" height="12" viewBox="0 0 24 24"><path d="M12 2L22 12 12 22 2 12z"/></svg></span><span class="mono br">PROVEN</span></div></span>
 <span style="text-align:right"><div class="ttl2" style="font-size:24px">17–5</div><div class="mono">9 of 17 foes</div></span><svg class="ico chev" style="width:20px;height:20px"><use href="#i-next"/></svg></button><button class="hrow" data-href="circuit-2-heroes.html?v=sheet"><span class="pt" style="--s:44px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SVI001.webp)"></span>

@@ -29,11 +29,10 @@
     <div data-vs="quiet"><div class="scrim"></div>
       <div class="panel"><h2>Waiting for Viserai's phone</h2><p>Their connection dropped. The table keeps your place and carries on the moment they are back.</p>
         <p style="margin-top:12px"><span class="lab" style="color:var(--brass-hi)">Waiting</span><span class="dots"><i></i><i></i><i></i></span></p>
-        <button class="btn sec" data-href="flow-1-title.html">Leave the table</button></div></div>
+        <div class="tb"><button class="ib dk" aria-label="Back" data-href="flow-2-ways.html"><svg class="ico"><use href="#i-back"/></svg></button><button class="btn sec" data-href="flow-1-title.html">Leave the table</button></div></div></div>
 
     <!-- ===== phone: host opened a table ===== -->
     <div class="wr" data-vs="phone">
-      <button class="ib dk" aria-label="Cancel" style="position:absolute;left:var(--gut);top:8px;z-index:3" data-href="flow-2-ways.html"><svg class="ico"><use href="#i-back"/></svg></button>
       <div class="stack">
         <div class="sunrise"><div class="halo"></div><div class="disc"></div><div class="horizon"><i></i></div></div>
         <div class="h"><h1>Waiting for your friend</h1><p>Tell them this code, or send it from your phone.</p></div>
@@ -44,12 +43,11 @@
           <div class="seat"><div class="c em">?</div><span class="lab">Waiting<span class="dots"><i></i><i></i><i></i></span></span></div>
         </div>
       </div>
-      <div class="btns"><button class="btn"><svg class="ico" style="width:22px;height:22px"><use href="#i-share"/></svg>Share the code</button></div>
+      <div class="btns"><div class="tb"><button class="ib dk" aria-label="Back" data-href="flow-2-ways.html"><svg class="ico"><use href="#i-back"/></svg></button><button class="btn"><svg class="ico" style="width:22px;height:22px"><use href="#i-share"/></svg>Share the code</button></div></div>
     </div>
 
     <!-- ===== server: finding a table ===== -->
     <div class="wr" data-vs="server" style="--btnh:138px">
-      <button class="ib dk" aria-label="Cancel" style="position:absolute;left:var(--gut);top:8px;z-index:3" data-href="flow-2-ways.html"><svg class="ico"><use href="#i-back"/></svg></button>
       <div class="stack">
         <div class="sunrise"><div class="halo"></div><div class="disc"></div><div class="horizon"><i></i></div></div>
         <div class="h"><h1>Finding you a table</h1><p>The usual wait is about 20 seconds.</p></div>
@@ -64,12 +62,11 @@
 
     <!-- ===== fail ===== -->
     <div class="wr" data-vs="fail" style="--btnh:138px">
-      <button class="ib dk" aria-label="Back" style="position:absolute;left:var(--gut);top:8px;z-index:3" data-href="flow-2-ways.html"><svg class="ico"><use href="#i-back"/></svg></button>
       <div class="stack">
         <div class="sunrise dim"><div class="halo" style="animation:none;opacity:.5"></div><div class="disc" style="transform:translateY(30px)"></div><div class="horizon"></div></div>
         <div class="h"><h1>The server did not answer.</h1><p>Check your connection, then try again. Nothing is lost, and the AI is always at the table.</p></div>
       </div>
-      <div class="btns"><button class="btn">Try again</button><button class="btn sec" data-href="flow-4-sitdown.html">Play the AI instead</button></div>
+      <div class="btns"><button class="btn">Try again</button><div class="tb"><button class="ib dk" aria-label="Back" data-href="flow-2-ways.html"><svg class="ico"><use href="#i-back"/></svg></button><button class="btn sec" data-href="flow-4-sitdown.html">Play the AI instead</button></div></div>
     </div>
   </div>
 </div>

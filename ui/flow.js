@@ -75,7 +75,10 @@ var nameOf = function(k){ var h = catalog.byKey(k); return h ? h.n : k; };
 /* ---------------- small parts ---------------- */
 function Sprite(){ return html`<div class="fl-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" dangerouslySetInnerHTML=${{__html: SPRITE}}></div>`; }
 function Ico(p){ return html`<svg class="ico" style=${p.style || ""}><use href=${"#fl-i-" + p.n}/></svg>`; }
-function Back(p){ return html`<button class=${"ib" + (p.dk ? " dk" : "")} aria-label="Back" data-tap data-b="back" style=${p.style || ""} onClick=${p.onClick}><${Ico} n="back"/></button>`; }
+function Back(p){ return html`<button class=${"ib" + (p.dk ? " dk" : "")} aria-label="Back" data-tap data-b=${p.b || "back"} style=${p.style || ""} onClick=${p.onClick}><${Ico} n="back"/></button>`; }
+/* THE THUMB BAR (ALPHA §3, J10, v7.40): Back is never at the top of a screen. Its one home is the bottom-left of the screen's bottom row,
+   beside the screen's primary, where a thumb rests (tools/ui-flow-drive.js --only thumb holds every flow screen to it). */
+function Thumb(p){ return html`<div class=${"tb" + (p.cls ? " " + p.cls : "")} data-b="thumb">${p.onBack ? html`<${Back} dk=${p.dk} b=${p.b} onClick=${p.onBack}/>` : null}${p.children}</div>`; }
 var bg = function(url, extra){ return url ? "background-image:url(" + url + ")" + (extra ? ";" + extra : "") : ""; };
 function Switch(p){ return html`<i class=${"sw" + (p.on ? " on" : "")}></i>`; }
 
@@ -216,7 +219,7 @@ function Ways(p){
   var cards = rows.slice(), cp = CP();
   if(cp && root.DawnCircuit) cards.splice(2, 0, Object.assign({enabled: true}, cp.WAYS_CARD));
   return html`<div class=${"scr f2" + (cards.length > rows.length ? " cx" : "")} data-b="ways"><div class="frame">
-    <div class="hdr" style="height:76px"><${Back} onClick=${p.onBack}/><h1><span class="sub">${["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][cards.length] || cards.length} way${cards.length === 1 ? "" : "s"} to play</span>How do you want to play?</h1></div>
+    <div class="hdr" style="height:76px"><h1><span class="sub">${["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][cards.length] || cards.length} way${cards.length === 1 ? "" : "s"} to play</span>How do you want to play?</h1></div>
     <div class="modes">
       ${cards.map(function(r){
         var pic = r.id === "ai" ? html`<span class="pic art hero" style=${"background-size:300%;background-position:50% 17%;box-shadow:0 0 0 2px var(--opp);" + bg(foe && catalog.art(foe.k))}></span>`
@@ -226,7 +229,7 @@ function Ways(p){
           ${r.enabled ? html`<${Ico} n="next"/>` : null}</button>`;
       })}
     </div>
-    <div class="foot"><button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Ico} n="book" style="width:20px;height:20px;margin-right:8px"/>New here? Learn the rules in two minutes</button></div>
+    <div class="foot"><${Thumb} onBack=${p.onBack}><button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Ico} n="book" style="width:20px;height:20px;margin-right:8px"/>New here? Learn the rules in two minutes</button></${Thumb}></div>
   </div></div>`;
 }
 
@@ -241,7 +244,7 @@ function Heroes(p){
   var info = peek ? catalog.info(peek) : null;
   var title = p.mode === "foe" ? "Choose your opponent" : "Choose your hero";
   return html`<div class="scr f3" data-b="heroes"><div class="frame">
-    <div class="hdr"><${Back} onClick=${p.onBack}/><h1><span class="sub">${p.mode === "foe" ? "Step 3 of 3" : "Step 2 of 3"}</span>${title}</h1>${p.fixedFoe && catalog.byKey(p.fixedFoe) ? html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>` : null}</div>
+    <div class="hdr"><h1><span class="sub">${p.mode === "foe" ? "Step 3 of 3" : "Step 2 of 3"}</span>${title}</h1>${p.fixedFoe && catalog.byKey(p.fixedFoe) ? html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>` : null}</div>
     ${p.online ? html`<div class="fr" data-b="fr"><div class="seg two" role="radiogroup" aria-label="Kind of table">${[["friendly", "Friendly"], ["ranked", "Ranked"]].map(function(x){
         var on = (p.ranked ? "ranked" : "friendly") === x[0];
         return html`<button class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} data-tap data-b=${"seg-" + x[0]} onClick=${function(){ p.onRanked(x[0] === "ranked"); }}>${x[1]}</button>`; })}</div>
@@ -255,10 +258,10 @@ function Heroes(p){
       })}<i class="pad"></i>
     </div>
     ${peek ? null : html`<div class=${"gfade" + (atEnd ? " end" : "")} aria-hidden="true" data-b="gfade"><span class="lab">${heroes.length} heroes</span></div>`}
+    ${peek ? null : html`<${Thumb} cls="gback" dk=${true} onBack=${p.onBack}/>`}
     ${peek ? html`<div class="scrim full" data-b="scrim" onClick=${function(){ setPeek(null); }}></div>
       <div class="sheet pk" data-b="peek">
         <div class="ban hero" style=${bg(catalog.art(peek))}><i class="bshade"></i>
-          <button class="ib dk" aria-label="Close" data-tap data-b="peek-close" onClick=${function(){ setPeek(null); }}><${Ico} n="x"/></button>
           <div class="bn"><span class="lab" style="color:var(--ink-1)">${info.type} · Chapter ${info.hero.ch}</span><b>${firstName(info.hero.n)}</b>${CP() ? CP().peekPips(peek) : null}</div></div>
         <p class="bl">${info.hero.blurb || ""}</p>
         <div class="stats">${info.life != null ? html`<span class="chip"><${Ico} n="heart" style="width:14px;height:14px;color:var(--damage)"/>Life ${info.life}</span>` : null}
@@ -269,7 +272,7 @@ function Heroes(p){
             return html`<button class=${"dc cd t56 " + (PITCH[g.pitch] || "")} data-tap aria-label=${g.name} onClick=${function(){ setCard(g.card); }}>${g.card && g.card.img ? html`<img alt=${g.name} src=${g.card.img}/>` : html`<span style="font:var(--t-label);padding:3px">${g.name}</span>`}<span class="strip"></span><span class="x">×${g.n}</span></button>`;
           })}
         </div>
-        <div class="sitbar"><button class="btn" data-tap data-b="sit" onClick=${function(){ p.onPick(peek); }}>${(p.mode === "foe" ? "Face " : "Sit down as ") + firstName(info.hero.n)}</button></div>
+        <div class="sitbar"><${Thumb} dk=${true} b="peek-close" onBack=${function(){ setPeek(null); }}><button class="btn" data-tap data-b="sit" onClick=${function(){ p.onPick(peek); }}>${(p.mode === "foe" ? "Face " : "Sit down as ") + firstName(info.hero.n)}</button></${Thumb}></div>
       </div>` : null}
     ${card ? html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=${function(){ setCard(null); }}></div>
       <div class="reader" data-b="reader-card" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);width:250px;z-index:91" onClick=${function(){ setCard(null); }}>
@@ -299,8 +302,7 @@ function SitDown(p){
     <div class="frame">
       ${fixFoe ? null : html`<button class="hit" aria-label="Change your opponent" data-tap data-b="hit-opp" style="top:52px;height:calc(46% - 52px)" onClick=${p.onFoe}></button>`}
       ${fixHero ? null : html`<button class="hit" aria-label="Change your hero" data-tap data-b="hit-you" style="top:54%;height:calc(46% - 76px)" onClick=${p.onHero}></button>`}
-      ${label ? html`<span class="lab" data-b="sit-label" style="position:absolute;left:64px;right:var(--gut);top:20px;z-index:6;color:var(--brass-hi)">${label}</span>` : null}
-      <button class="ib dk" aria-label="Back" data-tap data-b="back" style="position:absolute;left:var(--gut);top:8px;z-index:6" onClick=${p.onBack}><${Ico} n="back"/></button>
+      ${label ? html`<span class="lab" data-b="sit-label" style="position:absolute;left:var(--gut);right:var(--gut);top:20px;z-index:6;color:var(--brass-hi)">${label}</span>` : null}
       <div class="nameo" style="pointer-events:none"><span class="lab">${dummy ? "Them · iron-armored" : "Them · " + (p.net ? "your opponent" : "drawn by fate")}</span><b>${foeName}</b><i class="bar3"></i><span class="lab">${dummy ? "Training dummy" : role(them)}</span></div>
       ${p.net || fixFoe ? null : html`<span class="swap" style="right:var(--gut);top:calc(46% - 56px)"><span class="tp">Tap to </span>swap ›</span>`}
       ${sg.coin ? (sg.die
@@ -310,7 +312,7 @@ function SitDown(p){
       ${sg.choices ? html`<div class="seatpick" data-b="seatpick">${sg.choices.map(function(c){ return html`<button class="btn sec" data-tap data-b=${"pick-" + c.id} onClick=${function(){ p.onChoose(c.id); }}>${c.label}</button>`; })}</div>` : null}
       <div class="namey" style="pointer-events:none"><span class="lab">You</span><b>${firstName(me.hero.n)}</b><i class="bar3"></i><span class="lab">${role(me)}</span></div>
       ${fixHero ? null : html`<span class="swap low" style="right:var(--gut);bottom:84px"><span class="tp">Tap to </span>change ›</span>`}
-      <div class="hub">${cx && cx.kind === "daily" ? null : html`<button class="btn sec" data-tap aria-label="Sideboard: your equipment and cuts" data-b="gear" onClick=${p.onDeck}><${Ico} n="deck"/>Deck</button>`}
+      <div class="hub"><${Back} dk=${true} onClick=${p.onBack}/>${cx && cx.kind === "daily" ? null : html`<button class="btn sec" data-tap aria-label="Sideboard: your equipment and cuts" data-b="gear" onClick=${p.onDeck}><${Ico} n="deck"/>Deck</button>`}
         ${root.DawnUIChannel ? html`<${root.DawnUIChannel.ChannelButton} cls=${"btn" + (sg.ready ? "" : " dis")} b="shuffle" label="Shuffle up" disabled=${!sg.ready} ms=${2000} armKey=${String(!!sg.ready)} onFire=${function(){ if(sg.ready) p.onShuffle(); }}/>`
           : html`<button class=${"btn" + (sg.ready ? "" : " dis")} disabled=${!sg.ready} data-tap=${sg.ready ? "" : undefined} data-b="shuffle" onClick=${sg.ready ? p.onShuffle : null}>Shuffle up</button>`}</div>
     </div></div>`;
@@ -397,28 +399,29 @@ function Waiting(p){
   var v = p.v || "phone", me = p.hero || (catalog.list()[0] || {}).k;
   var code = p.code || "K7QM";
   var sun = function(dim){ return html`<div class=${"sunrise" + (dim ? " dim" : "")}><div class="halo"></div><div class="disc"></div><div class="horizon"><i></i></div></div>`; };
-  var back = html`<button class="ib dk" aria-label="Back" data-tap data-b="back" style="position:absolute;left:var(--gut);top:8px;z-index:3" onClick=${p.onBack}><${Ico} n="back"/></button>`;
+  /* Back sits in the bottom row (the thumb bar); where a bottom button already goes back (Stop looking, Back to the title) it is that button */
+  var tb = function(btn){ return html`<${Thumb} dk=${true} onBack=${p.onBack}>${btn}</${Thumb}>`; };
   var seats = function(l){ return html`<div class="seats" style="margin-top:12px"><${Seat} hero=${me} label=${"You · " + firstName(nameOf(me))}/><div class="thread"></div><${Seat} label=${l} dots=${true}/></div>`; };
   var body = null;
-  if(v === "phone") body = html`<div class="wr" data-b="waiting-phone">${back}<div class="stack">${sun()}<div class="h"><h1>Waiting for your friend</h1><p>Tell them this code, or send it from your phone.</p></div>
+  /* the quiet panel over a live table has the bout above it and no back arrow (the table is the screen); reached on its own (?screen=f9&v=quiet) it has a page and a way back */
+  var solo = v === "quiet" && !!p.onBack;
+  if(v === "phone") body = html`<div class="wr" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>Waiting for your friend</h1><p>Tell them this code, or send it from your phone.</p></div>
       <div class="codes">${code.split("").map(function(c){ return html`<b>${c}</b>`; })}</div>${seats("Waiting")}</div>
-      <div class="btns"><button class="btn" data-tap data-b="share" onClick=${function(){ var t = "Join my Dawnblade table: " + code; try { if(root.navigator.share) root.navigator.share({text: t}); else root.navigator.clipboard.writeText(t); } catch(e){} }}><${Ico} n="share" style="width:22px;height:22px"/>Share the code</button></div></div>`;
-  else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server">${back}<div class="stack">${sun()}<div class="h"><h1>${p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p>${p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."}</p></div>${seats("Looking")}</div>
+      <div class="btns">${tb(html`<button class="btn" data-tap data-b="share" onClick=${function(){ var t = "Join my Dawnblade table: " + code; try { if(root.navigator.share) root.navigator.share({text: t}); else root.navigator.clipboard.writeText(t); } catch(e){} }}><${Ico} n="share" style="width:22px;height:22px"/>Share the code</button>`)}</div></div>`;
+  else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p>${p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."}</p></div>${seats("Looking")}</div>
       <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI while you wait</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
-  else if(v === "fail") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-fail">${back}<div class="stack">${sun(true)}<div class="h"><h1>The server did not answer.</h1><p>Check your connection, then try again. Nothing is lost, and the AI is always at the table.</p></div></div>
-      <div class="btns"><button class="btn" data-tap data-b="again" onClick=${p.onAgain}>Try again</button><button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI instead</button></div></div>`;
+  else if(v === "fail") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-fail"><div class="stack">${sun(true)}<div class="h"><h1>The server did not answer.</h1><p>Check your connection, then try again. Nothing is lost, and the AI is always at the table.</p></div></div>
+      <div class="btns"><button class="btn" data-tap data-b="again" onClick=${p.onAgain}>Try again</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI instead</button>`)}</div></div>`;
   else if(v === "quiet") body = html`<div class="frame" data-b=${p.title ? "waiting-link" : "waiting-quiet"}><div class="scrim"></div><div class="panel"><h2>${p.title || "Waiting for " + (p.name || "your friend") + "'s phone"}</h2><p>${p.text || "Their connection dropped. The table keeps your place and carries on the moment they are back."}</p>
       ${p.busy === false ? null : html`<p style="margin-top:12px"><span class="lab" style="color:var(--brass-hi)">${p.busyLabel || "Waiting"}</span><${Dots}/></p>`}
       ${p.onRetry ? html`<button class="btn" data-tap data-b="reconnect" disabled=${!!p.retrying} onClick=${p.onRetry}>${p.retrying ? "Reconnecting…" : p.retryLabel || "Reconnect"}</button>` : null}
-      <button class="btn sec" data-tap data-b="leave" onClick=${p.onLeave}>${p.leaveLabel || "Leave the table"}</button></div></div>`;
+      ${solo ? tb(html`<button class="btn sec" data-tap data-b="leave" onClick=${p.onLeave}>${p.leaveLabel || "Leave the table"}</button>`) : html`<button class="btn sec" data-tap data-b="leave" onClick=${p.onLeave}>${p.leaveLabel || "Leave the table"}</button>`}</div></div>`;
   /* BACK TO YOUR TABLE (SCREENS-REJOIN.md): the page was reloaded or closed mid-game and this phone claims its seat back. One screen for
      reaching the table, for a table that is gone, and for a game that ended: the words say which, and nothing here claims a seat was won
      before the table has answered. */
-  else if(v === "rejoin") body = html`<div class="wr" style=${p.onAgain ? "--btnh:138px" : ""} data-b="waiting-rejoin">${back}<div class="stack">${sun(!!p.dim)}<div class="h"><h1>${p.title}</h1><p>${p.text}</p></div>${p.dim ? null : html`<p><${Dots}/></p>`}</div>
+  else if(v === "rejoin") body = html`<div class="wr" style=${p.onAgain ? "--btnh:138px" : ""} data-b="waiting-rejoin"><div class="stack">${sun(!!p.dim)}<div class="h"><h1>${p.title}</h1><p>${p.text}</p></div>${p.dim ? null : html`<p><${Dots}/></p>`}</div>
       <div class="btns">${p.onAgain ? html`<button class="btn" data-tap data-b="again" onClick=${p.onAgain}>Try again</button>` : null}<button class="btn sec" data-tap data-b="leave" onClick=${p.onLeave}>${p.leaveLabel || "Back to the title"}</button></div></div>`;
-  /* the quiet panel over a live table has the bout above it and no back arrow (the table is the screen); reached on its own (?screen=f9&v=quiet) it has a page and a way back */
-  var solo = v === "quiet" && !!p.onBack;
-  return html`<div class="scr f9" data-b="waiting">${v === "quiet" && !solo ? body : solo ? html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${back}${body}` : html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
+  return html`<div class="scr f9" data-b="waiting">${v === "quiet" && !solo ? body : solo ? html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}` : html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
 return {Sprite: Sprite, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,

@@ -7,7 +7,7 @@
            viewport): the named elements (the mockup's own classes) compared within TOL px. The app is fed a FIXTURE the way a phone would be: a
            Circuit store written by ui/circuit.js's own `record`, the server cache, and a fake server transport (window.__dawnServerTransport,
            the seam engine/servertable.js reads). A box the app draws differently ON PURPOSE is listed under DIFFERENCES.
-   PHONE   every screen: no page scroll, taps >= 44x44, no text under 11 px.
+   PHONE   every screen: no page scroll, taps >= 44x44, no text under 11 px; every Back in the bottom 40% (ALPHA §3, v7.40).
    FLOWS   the real thing, by taps: the daily (C6 -> C8 -> F4 fixed -> table -> concede -> F7 + plate -> the store holds the official loss, the
            Circuit's C8 shows it), the road (C7 -> F3 with the foe fixed -> F4 -> table), a Dummy game recorded as "plain", erase, and the
            result plate's ranked / beats variants mounted through the real F7 Result component with a model (the plate's own pure kit).
@@ -80,7 +80,7 @@ const initFor = (o) => ({ store: o.store || null, cache: o.cache || null, mode: 
 /* ---------- what is compared ---------- */
 const S = (...a) => a;
 const FULL = { store: fixtureStore(), cache: CACHE };
-const TOP = S(".hdr .ib", ".hdr h1", ".cx-seg", ".cx-seg button");
+const TOP = S(".cx-back", ".hdr h1", ".cx-seg", ".cx-seg button");
 const SCREENS = [
   { id: "C1 you", mock: "circuit-1-record.html?v=you", app: "?screen=c1", root: ".c1", fx: FULL, sel: S(...TOP, ".cx-card", ".scin > .cx-card:first-child .nn", ".mv.big", ".rowl", ".tile2", ".gm", ".link2", ".btn.sec.sm") },
   { id: "C1 new", mock: "circuit-1-record.html?v=new", app: "?screen=c1", root: ".c1", fx: {}, sel: S(...TOP, ".cx-card", ".empty", ".hub .btn") },
@@ -94,18 +94,18 @@ const SCREENS = [
   { id: "C3 ranked", mock: "circuit-3-games.html?v=ranked", app: "?screen=c3", root: ".c3", fx: FULL, steps: [["chip-ranked"]], sel: S(...TOP, ".fchips", ".note", ".gm"), skip: { ".gm": "the fixture's local ranked receipt joins the server's ten (eleven rows, the mockup has six)" } },
   { id: "C3 empty", mock: "circuit-3-games.html?v=empty", app: "?screen=c3", root: ".c3", fx: {}, sel: S(...TOP, ".fchips", ".cx-card", ".hub .btn") },
   { id: "C3 detail", mock: "circuit-3-games.html?v=detail", app: "?screen=c3", root: ".c3", fx: FULL, steps: [["game"]], sel: S(".scrimf", ".sheet.cs", ".sheet .rs", ".sheet .btn"), skip: { ".sheet.cs": "the app's detail sheet is as tall as the game's own lines (an AI game with a deal to replay has the mockup's five lines and two buttons; the first row is a different game)" } },
-  { id: "C4 you", mock: "circuit-4-ladder.html?v=you", app: "?screen=c4", root: ".c4", fx: { mode: "ok" }, sel: S(".hdr .ib", ".hdr h1", ".cx-seg", ".cx-card", ".nn", ".lr") },
+  { id: "C4 you", mock: "circuit-4-ladder.html?v=you", app: "?screen=c4", root: ".c4", fx: { mode: "ok" }, sel: S(".cx-back", ".hdr h1", ".cx-seg", ".cx-card", ".nn", ".lr") },
   { id: "C4 provisional", mock: "circuit-4-ladder.html?v=provisional", app: "?screen=c4", root: ".c4", fx: { mode: "provisional" }, sel: S(".cx-seg", ".cx-card", ".lr") },
   { id: "C4 signedout", mock: "circuit-4-ladder.html?v=signedout", app: "?screen=c4", root: ".c4", fx: { mode: "signedout" }, sel: S(".cx-seg", ".cx-card", ".cx-card .btn", ".lr") },
   { id: "C4 latest", mock: "circuit-4-ladder.html?v=latest", app: "?screen=c4", root: ".c4", fx: { mode: "ok" }, steps: [["tab-latest"]], sel: S(".cx-seg", ".cx-card", ".lg") },
   { id: "C4 empty", mock: "circuit-4-ladder.html?v=empty", app: "?screen=c4", root: ".c4", fx: { mode: "empty" }, sel: S(".cx-seg", ".cx-card", ".empty", ".hub .btn") },
   { id: "C4 loading", mock: "circuit-4-ladder.html?v=loading", app: "?screen=c4", root: ".c4", fx: { mode: "hang" }, sel: S(".cx-seg", ".lr", ".skel") },
   { id: "C4 fail", mock: "circuit-4-ladder.html?v=fail", app: "?screen=c4", root: ".c4", fx: { mode: "fail" }, sel: S(".cx-seg", ".note", ".hub .btn") },
-  { id: "C6 circuit", mock: "circuit-6-home.html?v=midway", app: "?screen=c6", root: ".c6", fx: FULL, sel: S(".hdr .ib", ".hdr h1", ".card", ".k1 .pt", ".dots17", ".tilel", ".hub .btn") },
+  { id: "C6 circuit", mock: "circuit-6-home.html?v=midway", app: "?screen=c6", root: ".c6", fx: FULL, sel: S(".cx-back", ".hdr h1", ".card", ".k1 .pt", ".dots17", ".tilel", ".hub .btn") },
   { id: "C6 fresh", mock: "circuit-6-home.html?v=fresh", app: "?screen=c6", root: ".c6", fx: {}, sel: S(".card", ".dots17", ".tilel", ".hub .btn") },
   { id: "C7 road", mock: "circuit-7-road.html?v=fresh", app: "?screen=c7", root: ".c7", fx: {}, sel: S(".hdr h1", ".bar2", ".bar2 .tr", ".tier", ".rung", ".hub .btn") },
   { id: "C8 open", mock: "circuit-8-daily.html?v=open", app: "?screen=c8", root: ".c8", fx: {}, sel: S(".hdr h1", ".faces", ".face", ".vsm", ".rl", ".week", ".wd", ".hub .btn"), skip: { ".rl": "the first-player sentence wraps with the day's heroes' names" } },
-  { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2", fx: {}, sel: S(".hdr .ib", ".hdr h1", ".modes .mode", ".foot .link") }
+  { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2", fx: {}, sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link") }
 ];
 
 async function openApp(pw, browser, engine, vp, url, fx, errors){
@@ -128,6 +128,7 @@ async function runBoxes(pw, browser, engine, vp, sc, diffsSeen){
     await settle(a.page, 400);
     L = await a.page.evaluate(MEASURE, { root: sc.root, sel });
     phone = await a.page.evaluate(PHONE, sc.root);
+    (await a.page.evaluate(F.ZONE, { prim: [], back: false })).bad.forEach(b => phone.push("thumb zone (ALPHA §3): " + b));   /* Back never at the top */
     if (OPT.shots) { require("fs").mkdirSync(OPT.shots, { recursive: true }); await a.page.screenshot({ path: path.join(OPT.shots, `${sc.id.replace(/\W+/g, "-")}-${engine}-${vp[0]}.png`) }); }
   } catch (e) { bad.push("could not reach the screen: " + e.message.split("\n")[0]); }
   await a.context.close();

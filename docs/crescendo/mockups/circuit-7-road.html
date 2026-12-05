@@ -159,6 +159,9 @@ html[data-band=compact] .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top
 .c7 .bar2 .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .c7 .bar2 .tr i{background:var(--gain)}
 /* R2 END */
+/* THE THUMB BAR (ALPHA §3, J10, v7.40): Back bottom-left; a screen's hub button moves over to sit beside it (ui/circuit.css) */
+.cx .cx-back{position:absolute;left:var(--gut);bottom:calc(14px + (var(--btn-h) - 44px) / 2);z-index:calc(var(--z-hub) + 1)}
+.cx .hub:not(.two){left:calc(var(--gut) + 54px)}
 </style>
 <script src="stage.js"></script>
 </head>
@@ -181,7 +184,7 @@ html[data-band=compact] .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top
 <div class="stage cx c7" data-variants="mid|fresh|summit" data-default="mid">
 
 <div class="frame">
-<div class="hdr" style="height:60px"><button class="ib" aria-label="Back" data-href="circuit-6-home.html"><svg class="ico"><use href="#i-back"/></svg></button><h1><span class="sub">Every foe, one at a time</span>The road</h1></div>
+<div class="hdr" style="height:60px"><h1><span class="sub">Every foe, one at a time</span>The road</h1></div><button class="ib dk cx-back" aria-label="Back" data-href="circuit-6-home.html"><svg class="ico"><use href="#i-back"/></svg></button>
 <div class="vw" data-vs="mid"><div class="bar2"><span class="mono i1">8 of 17 cleared</span><span class="tr"><i style="transform:scaleX(0.471)"></i></span></div><div class="sc" style="top:100px;bottom:76px"><div class="road"><div class="tier"><span class="ttl2">ARMORY</span><span class="cnt">5 of 5</span><span class="sp"></span><span class="stamp"><svg><use href="#i-check"/></svg>Cleared</span></div><button class="rung" aria-pressed="false" aria-label="Kayo, cleared"><span class="nd"><span class="pt " style="--s:44px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SKA001.webp);background-position:50% 18%"><span class="ck"><svg><use href="#i-check"/></svg></span></span></span>
 <span class="sp"><div class="ttl3">Kayo</div><div class="mono " style="margin-top:2px">Cleared · with Iyslander · turn 6</div></span></button><button class="rung" aria-pressed="false" aria-label="Iyslander, cleared"><span class="nd"><span class="pt " style="--s:44px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SIY001.webp);background-position:50% 18%"><span class="ck"><svg><use href="#i-check"/></svg></span></span></span>
 <span class="sp"><div class="ttl3">Iyslander</div><div class="mono " style="margin-top:2px">Cleared · with Kayo · turn 11</div></span></button><button class="rung" aria-pressed="false" aria-label="Viserai, cleared"><span class="nd"><span class="pt " style="--s:44px;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SVI001.webp);background-position:50% 18%"><span class="ck"><svg><use href="#i-check"/></svg></span></span></span>

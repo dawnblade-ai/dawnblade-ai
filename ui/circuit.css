@@ -294,3 +294,7 @@ html[data-band=compact] .stage.fl .c6 .k1 .strk{font-size:16px;line-height:18px;
 .stage.fl .c7 .bar2 .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .stage.fl .c7 .bar2 .tr i{background:var(--gain)}
 /* R2 END */
+/* THE THUMB BAR (ALPHA §3, J10, v7.40): Back bottom-left; a screen's hub button moves over to sit beside it */
+.stage.fl .cx .cx-back{position:absolute;left:var(--gut);bottom:calc(14px + (var(--btn-h) - 44px) / 2);z-index:calc(var(--z-hub) + 1)}
+.stage.fl .cx .hub:not(.two){left:calc(var(--gut) + 54px)}
+.stage.fl .cx .scin{padding-bottom:72px}   /* the end of a list scrolls clear of the bottom-left Back */

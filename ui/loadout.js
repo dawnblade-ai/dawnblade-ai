@@ -84,8 +84,7 @@ function Loadout(p){
   if(!m) return html`<div class="scr lo" data-b="loadout"><div class="frame"><p class="lo-none">This hero's deck is not on this page.</p></div></div>`;
   const left = m.size - m.floor;
   return html`<div class="scr lo" data-b="loadout"><div class="frame">
-    <div class="hdr"><button class="ib" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button>
-      <h1><span class="sub">${firstName(m.hero.n)} · before you sit down</span>Sideboard</h1></div>
+    <div class="hdr"><h1><span class="sub">${firstName(m.hero.n)} · before you sit down</span>Sideboard</h1></div>
     <div class="lo-sum" data-b="lo-sum">
       <span class=${"chip" + (left === 0 ? " at" : "")} data-b="lo-size"><${Ico} n="deck" style="width:14px;height:14px"/>Deck ${m.size}</span>
       <span class="chip" data-b="lo-worn">Wearing ${m.worn}</span>
@@ -107,7 +106,7 @@ function Loadout(p){
           <button class="lo-i" data-tap aria-label=${"Read " + r.name} data-b=${"lo-read-" + r.ei} onClick=${() => setCard(r.card)}>ⓘ</button></div>`)}</div>
       <i class="lo-pad"></i>
     </div>
-    <div class="lo-bar"><button class="btn" data-tap data-b="lo-done" onClick=${() => p.onDone(m.board)}>Done</button></div>
+    <div class="lo-bar"><button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button><button class="btn" data-tap data-b="lo-done" onClick=${() => p.onDone(m.board)}>Done</button></div>
     ${card ? html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=${() => setCard(null)}></div>
       <div class="reader" data-b="reader-card" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);width:250px;z-index:91" onClick=${() => setCard(null)}>
         ${card.img ? html`<img alt=${card.name} src=${card.img} style="width:250px;border-radius:12px;box-shadow:var(--e4)"/>` : html`<div class="lo-txt"><b>${card.name}</b><p>${card.tx || ""}</p></div>`}</div>` : null}

@@ -154,7 +154,7 @@
 .f3 .gfade.end{opacity:0}
 .f3 .gfade .lab{color:var(--ink-0);background:rgba(10,14,16,.78);border-radius:12px;padding:5px 11px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .f3 .tile.last{box-shadow:var(--e2),0 0 0 2px var(--brass)}
-.f3 .grid .pad{grid-column:1/-1;height:24px}
+.f3 .grid .pad{grid-column:1/-1;height:64px}
 .f3 .pk{top:92px;overflow:hidden}
 .f3 .pk .ban{position:absolute;left:0;right:0;top:0;height:230px;background-size:140% auto;background-position:50% 23%;border-radius:var(--r-sheet) var(--r-sheet) 0 0}
 .f3 .pk .bshade{position:absolute;inset:0;background:linear-gradient(to top,var(--mat-3) 0,rgba(32,43,48,.6) 28%,transparent 62%)}
@@ -412,7 +412,7 @@ html[data-band=compact] .f9 .disc{top:-4px}
 .thread{width:36px;height:2px;background:repeating-linear-gradient(to right,var(--ink-2) 0 4px,transparent 4px 9px);margin-top:-22px;opacity:.7}
 .think{position:absolute;left:50%;top:calc(var(--h-bout) + var(--h-half) + 14px);transform:translateX(-50%);z-index:var(--z-announce);height:32px;padding:0 14px;border-radius:16px;display:flex;align-items:center;gap:6px;white-space:nowrap;
   background:rgba(8,11,13,.82);box-shadow:0 0 0 1.5px rgba(183,148,255,.55),var(--e2);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-0)}
-.panel{position:absolute;left:var(--gut);right:var(--gut);top:calc(var(--h-bout) + 70px);z-index:var(--z-sheet);border-radius:16px;background:var(--mat-3);box-shadow:var(--e4),0 1px 0 rgba(255,255,255,.08) inset;padding:20px 18px 14px}
+.panel{position:absolute;left:var(--gut);right:var(--gut);bottom:14px;z-index:var(--z-sheet);border-radius:16px;background:var(--mat-3);box-shadow:var(--e4),0 1px 0 rgba(255,255,255,.08) inset;padding:20px 18px 14px}
 .panel h2{font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
 .panel p{font:var(--t-body);color:var(--ink-1);margin-top:8px}
 .panel .btn{margin-top:16px;width:100%}
@@ -423,3 +423,11 @@ html[data-band=compact] .pr .ask{padding:12px 16px 8px}
 html[data-band=compact] .lane{padding-top:26px}
 html[data-band=compact] .acts{padding-top:8px}
 html[data-band=compact] .pr .foot{padding-top:6px;padding-bottom:10px}
+
+/* THE THUMB BAR (ALPHA §3, J10, v7.40): Back lives bottom-left, in the screen's bottom row beside its primary (ui/flow.js `Thumb`) */
+.tb{display:flex;align-items:center;gap:10px;width:100%}
+.tb>.btn,.tb>.link{flex:1;min-width:0;max-width:none}
+.f3 .tb.gback{position:absolute;left:var(--gut);bottom:10px;width:auto;z-index:7}
+.f3 .pk .sitbar .tb{max-width:370px}
+.panel .tb{margin-top:16px}
+.panel .tb .btn{margin-top:0}
