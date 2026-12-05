@@ -160,7 +160,7 @@ test("the trainer's finishBlock files AFTER it releases the wall", {skip: false}
 
 /* ---- 5. THE CALL SITES, AS A SET -------------------------------------- */
 
-test("the filing is called from exactly seven places across three files", {skip: false}, () => {
+test("the filing is called from exactly nine places across three files", {skip: false}, () => {
   /* Each is a place a resolution or a combat wall ENDS. A sixth is a
      deliberate edit — and so is losing one, which the driven drills above
      and across the suite would see anyway. Comments are stripped, because
@@ -170,7 +170,7 @@ test("the filing is called from exactly seven places across three files", {skip:
     .match(/fileDestroyedGear\(/g) || []).length;
   /* effects.js: the definition, the two entry-point wrappers, resolveStack */
   assert.equal(count("engine/effects.js"), 4);
-  assert.equal(count("engine/judge.js"), 2, "strike, and a phantasm pop's wall (v7.33)");
+  assert.equal(count("engine/judge.js"), 3, "strike, a phantasm pop's wall (v7.33), and a close step that files a declaration still standing (Alpha M6)");
   assert.equal(count("index.html"), 2, "finishBlock, and a phantasm pop's wall (v7.33)");
   /* the stripper's control, routed through the count: a comment naming it
      must not be counted. Built by concatenation so this file's own source

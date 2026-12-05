@@ -127,9 +127,13 @@ test("crindex — the verdict counts are pinned", () => {
   /* 125 -> 127 and 115 -> 118 guarded, prose 2 -> 1, AT v7.24: CR 2.5.3e and 2.5.3f, a life total is never
      negative, and the life-loss rule left prose for the engine: judge.winCheck floors the downed hero at 0
      (test/lifefloor.test.js, REVIEW-2 #3). */
-  assert.equal(rs.length, 127, "the number of distinct CR rules this project cites moved");
+  /* 127 -> 131 and 118 -> 122 guarded AT Alpha M6 (the sweep of J22/J27): the declaration rule that puts declared cards
+     onto the chain link and three close-step rules (an attack gone before the damage, the permanents' return, the
+     clearing), quoted verbatim where `closeChain` and `prompts.promptSideZone` are built and driven in
+     test/declclose.test.js. */
+  assert.equal(rs.length, 131, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  118, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  122, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
   assert.equal(by(rs, "drill-only").length, 5, "drill-only count moved");
   assert.equal(by(rs, "prose").length,      1, "prose count moved");

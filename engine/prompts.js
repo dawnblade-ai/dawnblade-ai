@@ -79,6 +79,13 @@ function promptSideZone(s, zone){
   if(!s) return [];
   if(zone === "arsenal") return s.arsenal ? [s.arsenal] : [];
   if(zone === "board") return (s.board||[]).map(b=>b && b.card).filter(Boolean);
+  /* A DECLARED DEFENDER IS NOT IN THE HAND (Alpha M6, the sweep of J22/J27). CR 7.3.2d, verbatim: "All declared cards
+     for an attack-target are put onto the active chain link as a single multi-event as defending cards". Both boards
+     keep a declared hand card on `hand` (its uid on `blockH`) only as a representation, so a pick out of the hand
+     offered it: Blaze's banish, Prism's soul put and a "put a card from your hand on the bottom" each took a card the
+     wall was still counting, and `invariants.js` (DECLARED-NOT-IN-HAND) named all three in chaos. `parser.handFree` is
+     the one reader of "the hand without the wall" (v5.04). */
+  if(zone === "hand") return P.handFree(s);
   return s[zone] || [];
 }
 function promptZone(game, side, zone){
@@ -1066,7 +1073,8 @@ function discCostChoice(ab, sd){
   const pass = f ? promptFilter(f)
                  : (c => P.handFree(sd, ab).indexOf(c) >= 0);
   const seen = new Set(), uids = [];
-  for(const c of ((sd && sd.hand) || [])){
+  /* never a declared defender (CR 7.3.2d — it is on the chain link): `handFree` (Alpha M6, chaos's find, Arakni) */
+  for(const c of P.handFree(sd, ab)){
     if(!c || !pass(c)) continue;
     const k = (c.name || "") + "|" + (c.pitch || 0);
     if(seen.has(k)) continue;
