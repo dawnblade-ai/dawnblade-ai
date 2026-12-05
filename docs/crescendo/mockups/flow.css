@@ -154,7 +154,7 @@
 .f3 .gfade.end{opacity:0}
 .f3 .gfade .lab{color:var(--ink-0);background:rgba(10,14,16,.78);border-radius:12px;padding:5px 11px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .f3 .tile.last{box-shadow:var(--e2),0 0 0 2px var(--brass)}
-.f3 .grid .pad{grid-column:1/-1;height:64px}
+.f3 .grid .pad{grid-column:1/-1;height:24px}
 .f3 .pk{top:92px;overflow:hidden}
 .f3 .pk .ban{position:absolute;left:0;right:0;top:0;height:230px;background-size:140% auto;background-position:50% 23%;border-radius:var(--r-sheet) var(--r-sheet) 0 0}
 .f3 .pk .bshade{position:absolute;inset:0;background:linear-gradient(to top,var(--mat-3) 0,rgba(32,43,48,.6) 28%,transparent 62%)}
@@ -427,6 +427,7 @@ html[data-band=compact] .pr .foot{padding-top:6px;padding-bottom:10px}
 /* THE THUMB BAR (ALPHA §3, J10, v7.40): Back lives bottom-left, in the screen's bottom row beside its primary (ui/flow.js `Thumb`) */
 .tb{display:flex;align-items:center;gap:10px;width:100%}
 .tb>.btn,.tb>.link{flex:1;min-width:0;max-width:none}
+.f3 .grid{bottom:64px}
 .f3 .tb.gback{position:absolute;left:var(--gut);bottom:10px;width:auto;z-index:7}
 .f3 .pk .sitbar .tb{max-width:370px}
 .panel .tb{margin-top:16px}

@@ -496,7 +496,7 @@ html[data-band=compact] .stage.fl .f1 .tag{display:none}
 .stage.fl .tb{display:flex;align-items:center;gap:10px;width:100%}
 .stage.fl .tb>.btn,.stage.fl .tb>.link{flex:1;min-width:0;max-width:none}
 .stage.fl .f3 .tb.gback{position:absolute;left:var(--gut);bottom:10px;width:auto;z-index:7}
-.stage.fl .f3 .grid .pad{height:64px}
+.stage.fl .f3 .grid{bottom:64px}   /* the grid ends above the bottom strip that holds Back (a tile is never under it) */
 .stage.fl .f3 .pk .sitbar .tb{max-width:370px}
 /* the quiet panel rests on the bottom edge so its buttons are in the thumb zone (v7.40); in a thumb bar the row carries the gap */
 .stage.fl .panel .tb{margin-top:16px}

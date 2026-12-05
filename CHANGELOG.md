@@ -4,7 +4,7 @@
   JUDGE!!, concede) and the ranked name sheet are now `ui/menu.js` (DawnUIMenu, loaded after flow.js); flow re-exports `Menu` and
   `NameAsk`, so callers are unchanged (`test/ui-sync.test.js` pins the load order). flow.js: 61.4 KB -> 47.8 KB.
 - **Back is never at the top (ALPHA §3):** one home for it, bottom-left of the screen's bottom row beside the primary (flow.js
-  `Thumb`): F2 ways (beside the rules link), F3 heroes (floating bottom-left), the F3 peek (replaces the top X, beside Sit down),
+  `Thumb`): F2 ways (beside the rules link), F3 heroes (a bottom strip under the grid, so no tile sits under it), the F3 peek (replaces the top X, beside Sit down),
   F4 sit down (beside Deck and Shuffle up), F9 (beside Share / Play the AI instead / Leave), the sideboard (beside Done), every
   circuit screen (C1–C8: beside the hub button, or floating over a list that scrolls clear of it), and the game log sheet. Where a
   bottom button already goes back (Stop looking, Back to the title, Cancel), it is that button. The dropped-connection panel
