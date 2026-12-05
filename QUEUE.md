@@ -4,53 +4,52 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 8 — CEO session_013xG9x99T2hvBGoT9nepH3o, 2026-12-05, at v7.41)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 9 — CEO session_013xG9xBbjPUk6vtXiW9TH7S, 2026-12-05, at v7.42)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M7 row, and `docs/ALPHA.md` §3–§4 (main) + `SERVER-LEAN.md` "Identity".** Grep
-everything else (QUEUE-ARCHIVE.md, LESSONS.md, CHANGELOG.md), never read it whole.
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M7 row, `docs/ALPHA.md` §3–§4 (main; §3 has M7b's "Built (v7.42)" defaults).**
+Grep everything else (QUEUE-ARCHIVE.md has handoff 8, LESSONS.md, CHANGELOG.md), never read it whole.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty = go; `show <id> --out $SP` — never leave a report-J*.json in
-the repo). Open `seen`: J17 (names = M7b, draft = M15), J8 = M8, J29 = M10, J11 + J21 shipped. **J33–J37 shipped in v7.41, marked
-`fixed`** — the tester (iPhone, Iyslander vs Gravy) should confirm them on the phone; reopen any that still bite. The iOS keyboard
-fix (`--vt`) is still undriven on an iPhone.
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty = go; `show <id> --out $SP`, never a report-J*.json in the repo).
+Open `seen`: J17 (names = M7b's local name; ranked side = M14, draft = M15), J8 = M8, J29 = M10. J33–J37 (v7.41) are `fixed`, awaiting
+the tester's confirmation on the phone. The iOS keyboard fix (`--vt`) is still undriven on an iPhone; WHO's name field is the
+first text input on a flow screen, so watch it on the phone too.
 
-**DONE THIS THREAD — the tester round, v7.41 (not an M7 step; M7b moved to v7.42):** J33 the pass/no-block hold with plays left is
-1.5 s (ALPHA §1 table). J34 the priority holder's life bar glows in its colour; its portrait ring and your primary flash three
-times as priority arrives, then hold (opacity-only: an endless pulse slowed WebKit's flick drive). J35 arcane "any target" (Frosting,
-Ice Bolt, Aether Hail, …) can be aimed at an opposing ally: parser `["arcane", n, "any"]` + `arcAnyTarget`, judge `targetWhy`,
-effects `arcaneAlly`, the table's chooser ("Target", "Play at <ally>"); own-side targets + on-hit "any target" are stated in
-`tools/approx.js` `arcane-any-target-opposing-only`. J36 the ‹ › reorder arrows ride on a refused card's reason chip, so the hand
-reorders on their turn. J37 an ON HIT chip under the attack in flight opens the cards that put a "when this hits" clause on it
-(`pend.hitSrc`, `judge.hitNow`). Drills: `test/arcally.test.js`, `test/hitnow.test.js`, ui-table J34; drives: ui-drive states (J36 on
-their turn), targets (J35 Iyslander vs Gravy, plays until an ally stands).
+**DONE THIS THREAD — M7b, v7.42 (CHANGELOG top):** the opening, i.e. the title shows **Single player | Multiplayer** + the WHO chip,
+and a raw first visit passes **WHO** once (`ui/select.js` Who). Local identity is in `ui/identity.js`: a secret key, a public id
+(SHA-256 → `XXXX-XXXX`), a name of ≤ 24 characters (stripped, not policed), and a backup (one file: key + campaign record,
+restored by MERGE). **THE SELECT** (`ui/select.js` Select, screen `sel`) puts every portrait on one screen, with campaign marks,
+YOUR turn order, the pre-match record and **Random unbeaten** → F4 (`ctx.kind "camp"`, "You chose", no coin). The cells are
+pure in `ui/circuit.js`: `cells` (any receipts), `field`, `matchRecord`, `campaign`, `pickUnbeaten`, and `foldCells`
+survives the 2000 fold. Drills: `test/campaign.test.js`, `test/identity.test.js`. Drive: `tools/ui-flow-drive.js --only select`.
+**Not done, by design:** the server's name rule stays 3–16 + unique. The DB bounds it (`002_players.sql` CHECK,
+`003_names.sql` unique fold index, `008_ladder.sql` orders by the fold), so moving to 24 + no uniqueness is a migration, now
+M14's job. The ranked sheet says so and is prefilled from the local name.
 
-**THE WORK = M7b v7.42 (this next thread), then M7c v7.43 (the thread after).** One release per thread: build, gate, ship, livecheck,
-short handoff, notify.
-- **M7b — identity + select.** Title → public id + display name (≤ 24, text only) → Single | Multiplayer; a secret id made at a raw
-  first visit + local export/import backup (SERVER-LEAN "Identity": sent ONLY with a ranked result, server stores a hash); Smash-style
-  select (every portrait on one screen, your hero then the foe, campaign marks); you choose turn order; pre-match record (W–L this
-  matchup, both orders); "random unbeaten campaign match". **Watch:** the ranked name sheet (`ui/menu.js` NameAsk, `NAME_WHY`)
-  still enforces the OLD rule (3–16 chars, symbols refused, name-taken) and so does the server's `setName` — the ruling is ≤ 24,
-  any text, no policing of duplicates; reconcile both (server change = `tools/supabase-deploy.js`). Hero count from
-  `data/formats.json`, never hard-coded (ALPHA §3: 4–5 columns, ≥ 44 px portraits at 393x852, no scroll).
-- **M7c — THE FIELD** replaces the Road (ALPHA §4): your heroes down / foes across, mirrors in, each box split first/second with
-  W–L, half green at its first win; built over ANY receipts (M18 reuses it). Queue's Find = a 2 s channel.
-Ask the user only where ALPHA §3/§4 is silent; record the default in `docs/ALPHA.md`.
+**THE WORK = M7c v7.43 — THE FIELD** (ALPHA §4) replaces the Road. One scrollable grid: your heroes down, foes across, mirrors in.
+Each box is split first | second with W–L, and a half turns green at its first win. Build it over `DawnCircuit.cells(receipts, pick)` so
+that M18 reuses it with ranked receipts. The data is DONE: `campaign(store)` gives `open` and `hero[k]`, and `field(store)` the
+cells. Retire C7 (the Road) and its doors (`circ.road`, C6's road card, `ctx.kind "road"`): keep `kind: "road"` receipts counting
+(they are Sharp AI games). Put a Field door on the select (beside Random) and in the Circuit. Mockup first (the circuit mockups carry
+their own `<style>`), then a drive section beside `select`. Also on the select at M7c: a deck peek (F3's peek is reachable only via
+Ways now).
+Then **M8 sideboards** (the Daily's `loadout=default` → on; presets per matchup x order, which is exactly the select's three keys).
 
 **GAS MILEAGE:** logs to files, summaries to context (`grep -E '^# (tests|pass|fail|skipped)'`; drives `> $SP/x.log`, then
-`grep -c '^PASS'`/`grep -A3 '^FAIL'`). `npm run quick` in the loop; one full gate per release, in a clean worktree in the background.
-Never `git stash` while a background drive runs (it reads the tree). No workers by default. A box drive compares the app to its
-MOCKUP: a deliberate redraw redraws the mockup too (`docs/crescendo/mockups/flow.css` mirrors `ui/flow.css`; circuit mockups carry
-their own `<style>`). Shots: `--shots $SP/dir`, montage with PIL into ONE image before reading it.
+`grep -c '^PASS'` / `grep -A3 '^FAIL'`). `npm run quick` in the loop; ONE full gate per release, in a clean worktree in the
+background (a gate script appending `<NAME> EXIT n` lines to one summary file worked well). A box drive compares the app to its
+MOCKUP, so a deliberate redraw redraws the mockup too. A quick probe for a new screen: `D = require("tools/ui-drive.js")`,
+`D.openPage(pw, b, "chromium", [393,852], "file://"+D.PLAY+"?screen=sel", errors, false, init)` (`?screen=sel&step=foe`, `?screen=who`).
 
-**State:** live = **v7.41** on main (12e9458); WIRE_V 54, DATA_VER sage-v19.
-Gate (v7.41): npm test 4905 tests / fail 0 / skipped 5 · scenes 107/0 · fairness clean · chaos 0 findings · ladder 816 games, 0 refusals /
-violations / stalls · trainchaos CLEAN · ui-drive 79 PASS · ui-flow-drive 184 PASS · ui-circuit-drive 236 PASS · livecheck ALL PASS; function v230 stamped.
-**Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js
---dry-run` then for real; commit DEPLOYED.json; `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps:
-`npm install --prefix $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4
-@supabase/supabase-js@2.115.0 @fontsource/big-shoulders-display @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
-htm@3.1.1`, then `PAGE_DEPS=$SP/pagedeps NODE_PATH=/opt/node22/lib/node_modules`.
+**State:** live = **v7.42** on main (dfe5a03); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
+Gate (v7.42): npm test 4916 / fail 0 / skipped 5 · scenes 107/0 · fairness clean · ui-drive 79 PASS · ui-flow-drive 198 PASS (incl. select ×3 vp ×2 engines) · ui-circuit-drive 236 PASS · livecheck ALL PASS (57); function v232 stamped. Engine/AI untouched: chaos, ladder, trainchaos not rerun.
+**Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
+`node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps: `npm install --prefix $SP/pagedeps --save-exact
+react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0 @fontsource/big-shoulders-display
+@fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat htm@3.1.1`, then `PAGE_DEPS=$SP/pagedeps NODE_PATH=/opt/node22/lib/node_modules`.
+
+**NEW SMALL ITEMS (v7.42):** F3 back after a Multiplayer pick returns to the FULL Ways list (`go` clears `multi`). The F1 mockup
+does not draw the WHO chip (not compared). `sel`'s default foe is the URL/last foe, or a fresh draw on a bare `?screen=sel`. The
+campaign counts only Sharp; a Steady game (`?search=0`) never greens a half.
 
 **OPEN ITEMS (carried; pick up only where M7 touches the same code):** **S** the referee trusts a sent board's legality
 (`build.boardFor` in `buildMatch` for hero seats); a sideboard edit after a networked lobby sent its board applies next game; the
