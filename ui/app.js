@@ -6,7 +6,7 @@
      F2 Ways    F3 Heroes (the grid and the peek)   F4 Sit down (you below, them above, the coin)   F9 Waiting (?screen=f9&v=...)
      TABLE      DawnUITable.Live on a ui/session.js local session; over it: F8 menu (the hub's dots), F6 pad (the hub's pad button
                 or a tap on the bout), F9 "thinking" chip, F7 result (the KO word, then the result pad)
-     URL        ?hero=&foe=&seed=&first=&pace= opens the TABLE at once (drives, links); ?screen=f1|f2|f3|f4|f9 opens a screen
+     URL        ?hero=&foe=&seed=&first=&pace= opens the TABLE at once (drives, links); ?screen=f1|f2|f3|f4|f9|sel|who opens a screen (&step=foe for sel)
                 (&v= for f9, &peek=<hero> for f3); nothing in the URL opens the title.
    BACK TO YOUR TABLE (docs/crescendo/SCREENS-REJOIN.md): a server table's seat key lives in this phone's store ("dawnblade.srv.<CODE>", written by
      engine/servertable.js); the title offers the newest one back, F9 "rejoin" reaches the table with the session's `server-reclaim`, and only a table
@@ -53,7 +53,7 @@ function fromQuery(search){
   const base = {screen: "f1", hero, foe, kind: foe === "dummy" ? "dummy" : "ai", seed: newSeed(), choice: null, urlFirst, mode: "hero", game: 0, v: q.get("v") || "phone",
     peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, pace: q.get("pace"), join: q.get("join") || null};
   const sc = q.get("screen");
-  if(/^f[1-4]$|^f9$|^c[1-8]$/.test(sc || "")) return {...base, screen: sc};
+  if(/^f[1-4]$|^f9$|^c[1-8]$|^sel$|^who$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : {})};
   if(base.join) return {...base, screen: "f9", kind: "phones"};
   if(q.has("hero") || q.has("foe") || q.has("seed") || sc === "table")
     return {...base, screen: "table", query: Object.fromEntries(q.entries()), game: 1};
@@ -259,16 +259,22 @@ function TableScreen(p){
 function App(){
   const P = root.htmPreact, html = P.html, useState = P.useState, useEffect = P.useEffect;
   const K = root.DawnUIFlow, cat = K.catalog, D = dir(), S = root.DawnUISession;
-  const st = useState(() => ({...fromQuery(root.location && root.location.search), ranked: readRanked()})), s = st[0], setS = st[1];
+  const st = useState(() => ({...fromQuery(root.location && root.location.search), ranked: readRanked(), who: whoNow()})), s = st[0], setS = st[1];
   const tk = useState(0), bump = () => tk[1](n => n + 1);
   const nav = patch => setS(x => ({...x, ...patch}));
   /* a plain move clears what the daily and the road fixed; the Circuit's own screens remember where they were opened from */
-  const go = (screen, patch) => nav({screen, from: s.screen === "table" ? "f1" : s.screen, ...(/^(f3|f4)$/.test(screen) ? {} : {ctx: null, fixedFoe: null}), ...(patch || {})});
+  const go = (screen, patch) => nav({screen, from: s.screen === "table" ? "f1" : s.screen, ...(/^(f3|f4)$/.test(screen) ? {} : {ctx: null, fixedFoe: null}), multi: false, ...(patch || {})});
   const modes = S.modes(root);
   const dropPre = () => { if(s.pre){ try { s.pre.dispose(); } catch(e){} } };
   const dropNet = () => { stopFinder(); if(s.net){ try { s.net.dispose(); } catch(e){} } };
   /* F4: a fresh seed, a fresh coin */
-  const sit = patch => nav({screen: "f4", mode: "hero", seed: newSeed(), choice: null, pre: null, net: null, netErr: null, ...(patch || {})});
+  const sit = patch => nav({screen: "f4", mode: "hero", seed: newSeed(), choice: null, pre: null, net: null, netErr: null, urlFirst: null, ...(patch || {})});
+  /* THE OPENING (Alpha M7b): a raw first visit passes WHO once (name + player id) on its way to Single or Multiplayer */
+  const gate = (screen, patch) => s.who && !s.who.welcomed ? go("who", {after: {screen, patch: patch || null}}) : go(screen, patch);
+  const Sel = root.DawnUISelect, Id = root.DawnUIIdentity;
+  const single = step => gate("sel", {selStep: step || "hero"});
+  /* THE CAMPAIGN MATCH: the player chose both heroes and the order (no coin, ALPHA §4) */
+  const fight = pk => sit({hero: pk.me, foe: pk.foe, kind: "ai", urlFirst: pk.first ? 0 : 1, ctx: {kind: "camp", first: !!pk.first}, selFirst: !!pk.first, peek: null, fixedFoe: null});
   const fail = why => nav({screen: "fail", why});
   /* THE CIRCUIT's doors (ui/circuit-play.js, circuit-view.js): every one starts a real game through the same F3 / F4 / session path */
   const CCx = root.DawnCircuit, heroKeys = () => K.catalog.list().map(h => h.k);
@@ -364,7 +370,13 @@ function App(){
       const CV = root.DawnUICircuitView, CP = root.DawnUICircuitPlay, C = {c1: CV.C1, c2: CV.C2, c3: CV.C3, c4: CV.C4, c6: CP.C6, c7: CP.C7, c8: CP.C8}[s.screen];
       body = html`<${C} key=${s.screen} nav=${circ} sheet=${s.sheet} tab=${s.v === "latest" ? "latest" : null}/>`; break;
     }
-    case "f2": body = html`<${K.Ways} modes=${modes} onCircuit=${() => go("c6")} onBack=${() => go("f1")} onRules=${() => nav({rules: true})}
+    case "who": body = html`<${Sel.Who} rec=${s.who} first=${!s.who.welcomed} onSave=${n => nav({who: Id.setName(null, n)})}
+        onContinue=${() => { const w = Id.welcome(null), a = s.after; nav({who: w, after: null}); if(a) go(a.screen, a.patch || undefined); else go("f1"); }}
+        onBack=${() => go("f1", {after: null})} onExport=${() => Sel.download(Id.exportText(s.who, root.DawnUICircuitView ? root.DawnUICircuitView.store() : null), "dawnblade-" + s.who.id + ".json")}
+        onImport=${r => { const w = Id.restore(null, r, root.DawnCircuit); if(root.DawnUICircuitView) root.DawnUICircuitView.reload(); nav({who: w}); return w; }}/>`; break;
+    case "sel": body = html`<${Sel.Select} key=${"sel" + (s.selStep || "")} hero=${s.hero} foe=${s.foe} step=${s.selStep} first=${s.selFirst !== false}
+        onBack=${() => go("f1")} onFight=${fight}/>`; break;
+    case "f2": body = html`<${K.Ways} multi=${!!s.multi} modes=${modes} onCircuit=${() => go("c6")} onBack=${() => go("f1")} onRules=${() => nav({rules: true})}
         onDummy=${() => go("f3", {mode: "hero", kind: "dummy"})} onAI=${() => go("f3", {mode: "hero", kind: "ai"})}
         onPhones=${() => go("f3", {mode: "hero", kind: "phones"})} onServer=${() => go("f3", {mode: "hero", kind: "online"})}/>`; break;
     case "f3": body = html`<${K.Heroes} key=${s.mode + (s.peek || "") + (s.fixedFoe || "")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode === "foe" ? s.foe : s.hero} peek=${s.peek}
@@ -380,10 +392,11 @@ function App(){
         choose = id => { const why = s.net.awaiting() === "throw" ? s.net.throwNow(id) : s.net.callSeating(id); if(!why) bump(); };
         shuffle = () => nav({screen: "table", session: s.net, game: s.game + 1});
       } else if(s.pre){
-        seating = K.seatingLocal(s.pre.seating || {winner: 0, first: 0, needsChoice: false}, K.firstName((cat.byKey(s.foe) || {}).n), dummy);
+        seating = s.ctx && s.ctx.kind === "camp" && Sel ? Sel.campSeating(s.ctx.first, K.firstName((cat.byKey(s.foe) || {}).n)) : K.seatingLocal(s.pre.seating || {winner: 0, first: 0, needsChoice: false}, K.firstName((cat.byKey(s.foe) || {}).n), dummy);
         shuffle = () => nav({screen: "table", session: s.pre, pre: null, game: s.game + 1});
       } else {
-        const dcall = s.ctx && s.ctx.kind === "daily" && root.DawnUICircuitPlay ? root.DawnUICircuitPlay.dailySeating(s.urlFirst, K.firstName((cat.byKey(s.foe) || {}).n)) : null;
+        const dcall = s.ctx && s.ctx.kind === "daily" && root.DawnUICircuitPlay ? root.DawnUICircuitPlay.dailySeating(s.urlFirst, K.firstName((cat.byKey(s.foe) || {}).n))
+          : s.ctx && s.ctx.kind === "camp" && Sel ? Sel.campSeating(s.ctx.first, K.firstName((cat.byKey(s.foe) || {}).n)) : null;
         const call = s.urlFirst != null ? {winner: s.urlFirst === 0 ? 0 : 1, first: s.urlFirst, needsChoice: false} : S.coinCall(s.seed, root, s.choice);
         seating = dcall || K.seatingLocal(call, K.firstName((cat.byKey(s.foe) || {}).n), dummy, s.choice);
         choose = id => nav({choice: id});
@@ -396,7 +409,8 @@ function App(){
         };
       }
       body = html`<${K.SitDown} ctx=${s.ctx} key=${s.hero + foeKey + (s.seed || "") + (seating.text || "") + (seating.choices ? "c" : "")} hero=${s.hero} foe=${foeKey} seating=${seating} net=${!!s.net} director=${D}
-        onBack=${() => { dropPre(); dropNet(); go(s.ctx ? (s.ctx.kind === "daily" ? "c8" : "c7") : "f1", {pre: null, net: null}); }} onHero=${() => go("f3", {mode: "hero"})} onFoe=${() => go("f3", {mode: "foe"})}
+        onBack=${() => { dropPre(); dropNet(); go(s.ctx ? (s.ctx.kind === "daily" ? "c8" : s.ctx.kind === "camp" ? "sel" : "c7") : "f1", {pre: null, net: null}); }}
+        onHero=${() => s.ctx && s.ctx.kind === "camp" ? go("sel", {selStep: "hero"}) : go("f3", {mode: "hero"})} onFoe=${() => s.ctx && s.ctx.kind === "camp" ? go("sel", {selStep: "foe"}) : go("f3", {mode: "foe"})}
         onChoose=${choose} onShuffle=${shuffle} onDeck=${() => nav({screen: "lo"})}/>`;
       break;
     }
@@ -438,7 +452,7 @@ function App(){
       break;
     }
     default: { const back = modes.server && !s.net ? savedSeat(root) : null;
-      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onRecord=${() => go("c1")} onPlay=${() => sit({foe: cat.draw(s.hero), kind: "ai"})} onHero=${() => go("f3", {mode: "hero", kind: "ai"})} onWays=${() => go("f2")} onRules=${() => nav({rules: true})}
+      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onRecord=${() => go("c1")} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onWays=${() => go("f2", {multi: false})} onRules=${() => nav({rules: true})}
         onGear=${() => nav({menu: true})}/>`; }
   }
   if(s.screen === "table") return body;
@@ -447,6 +461,9 @@ function App(){
     ${s.nameAsk ? html`<${K.NameAsk} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}
     ${s.menu ? html`<${K.Menu} variant="title" director=${D} onClose=${() => nav({menu: false})}/>` : null}</div>`;
 }
+
+/* this phone's player (ui/identity.js): made on the raw first visit; null where the module is missing (a drive's stripped page) */
+function whoNow(){ try { return root.DawnUIIdentity ? root.DawnUIIdentity.ensure(null) : null; } catch(e){ return null; } }
 
 function mount(el){
   const P = root.htmPreact, html = P.html;

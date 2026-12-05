@@ -1,0 +1,65 @@
+/* ui/select.css — the Alpha opening's WHO and SELECT screens (ui/select.js, M7b). Plain px at 393 wide; SELECT never scrolls: its grid
+   takes the height that is left and splits it into the pool's rows (so every portrait is on one screen at 375x548 too). */
+.stage.fl{--won:#5FD07A}
+
+/* ---------------- WHO ---------------- */
+.stage.fl .who .frame{display:flex;flex-direction:column}
+.stage.fl .who .hdr{position:relative;flex:none;height:76px}
+.stage.fl .who .body{flex:1;min-height:0;overflow-y:auto;padding:4px var(--gut) 12px;display:flex;flex-direction:column;gap:10px}
+.stage.fl .who .idcard{border-radius:16px;background:#10181b;box-shadow:inset 0 0 0 1px var(--rail);padding:12px 14px}
+.stage.fl .who .idcard b{display:block;font:600 30px/36px var(--f-mono);letter-spacing:.12em;color:var(--brass-hi);margin:4px 0 6px}
+.stage.fl .who .idcard p, .stage.fl .who .msg{font:var(--t-small);color:var(--ink-1)}
+.stage.fl .who .ta{display:block;width:100%;height:52px;border-radius:14px;background:#10181b;box-shadow:inset 0 0 0 1.5px var(--rail);padding:0 14px;
+  font:500 18px/22px var(--f-text);color:var(--ink-0);border:0;outline:0;user-select:text;-webkit-user-select:text}
+.stage.fl .who .ta:focus{box-shadow:inset 0 0 0 2px var(--focus)}
+.stage.fl .who .meta{display:flex;justify-content:space-between}
+.stage.fl .who .bk{display:flex;gap:8px;margin-top:4px}
+.stage.fl .who .bk .btn{flex:1;min-width:0;padding:0 8px;font-size:14px}
+.stage.fl .who .msg{color:var(--brass-hi)}
+.stage.fl .who .foot, .stage.fl .sel .foot{flex:none;padding:8px var(--gut) 10px}
+
+/* ---------------- SELECT ---------------- */
+.stage.fl .sel .frame{display:flex;flex-direction:column}
+.stage.fl .sel .vs{flex:none;display:flex;align-items:center;gap:6px;padding:10px var(--gut) 4px;height:76px}
+.stage.fl .sel .vs .side{flex:1;min-width:0;height:62px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:14px;background:#10181b;
+  box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-0);text-align:left}
+.stage.fl .sel .vs .side.foe{justify-content:flex-end;text-align:right}
+.stage.fl .sel .vs .side.me.live{box-shadow:inset 0 0 0 2px var(--you)}
+.stage.fl .sel .vs .side.foe.live{box-shadow:inset 0 0 0 2px var(--opp)}
+.stage.fl .sel .vs .por{flex:none;width:46px;height:46px;border-radius:50%;background-size:260% auto;background-position:50% 18%;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+.stage.fl .sel .vs .nm{min-width:0;display:flex;flex-direction:column}
+.stage.fl .sel .vs .nm b{font:800 20px/22px var(--f-display);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .sel .vs .v{flex:none;font:800 18px/18px var(--f-display);color:var(--brass-hi);text-transform:uppercase}
+.stage.fl .sel .ask{flex:none;display:flex;justify-content:space-between;padding:6px var(--gut) 6px}
+.stage.fl .sel .ask .cp{color:var(--won)}
+.stage.fl .sel .grid{flex:1;min-height:0;display:grid;gap:6px;padding:0 var(--gut);align-content:center}
+.stage.fl .sel .pt{position:relative;min-width:44px;min-height:44px;border-radius:10px;overflow:hidden;background-size:cover;background-position:50% 18%;
+  box-shadow:var(--e1),inset 0 0 0 1px rgba(255,255,255,.08)}
+.stage.fl .sel .pt:active{transform:scale(.97)}
+.stage.fl .sel .pt::before{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(to top,rgba(8,11,13,.94),transparent)}
+.stage.fl .sel .pt .tn{position:absolute;left:4px;right:3px;bottom:10px;font:800 13px/13px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-0);
+  text-shadow:0 1px 4px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.stage.fl .sel .pt.on.me{box-shadow:0 0 0 3px var(--you),0 0 14px rgba(79,216,164,.5)}
+.stage.fl .sel .pt.on.foe{box-shadow:0 0 0 3px var(--opp),0 0 14px rgba(183,148,255,.5)}
+.stage.fl .sel .pt .bar{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.stage.fl .sel .pt .bar i{display:block;height:100%;background:var(--won)}
+.stage.fl .sel .pt .bar.full{box-shadow:0 0 6px var(--won)}
+.stage.fl .sel .pt .halves{position:absolute;left:4px;right:4px;bottom:3px;height:5px;display:flex;gap:2px}
+.stage.fl .sel .pt .halves i{flex:1;border-radius:2px;background:rgba(255,255,255,.2)}
+.stage.fl .sel .pt .halves i.g{background:var(--won)}
+.stage.fl .sel .order{flex:none;padding:8px var(--gut) 0;display:flex;flex-direction:column;gap:6px}
+.stage.fl .sel .rec{display:flex;align-items:center;gap:8px;min-height:24px}
+.stage.fl .sel .rec .lab:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .sel .rec .r{font:600 13px/16px var(--f-mono);color:var(--ink-2);padding:3px 7px;border-radius:9px}
+.stage.fl .sel .rec .r.cur{color:var(--ink-0);box-shadow:inset 0 0 0 1px var(--rail)}
+.stage.fl .sel .rec .r.g{color:var(--won)}
+.stage.fl .sel .tb .btn.sec{flex:0 0 auto;padding:0 12px;font-size:14px}
+html[data-band=compact] .stage.fl .sel .vs{height:62px;padding-top:6px}
+html[data-band=compact] .stage.fl .sel .vs .side{height:52px}
+html[data-band=compact] .stage.fl .sel .vs .por{width:38px;height:38px}
+
+/* ---------------- the title's WHO chip (top-left of the hero band; the band's other labels take no taps, this one does) ---------------- */
+.stage.fl .f1 .band .whochip{pointer-events:auto;display:inline-flex;align-items:center;background:rgba(10,14,16,.78);box-shadow:0 0 0 1px rgba(255,255,255,.18);position:absolute;left:var(--gut);top:8px;height:44px;max-width:calc(100% - 2*var(--gut));padding:0 12px;border-radius:22px;
+  gap:8px;color:var(--ink-0);text-transform:none;z-index:3}
+.stage.fl .f1 .band .whochip .nmx{font:600 15px/18px var(--f-text);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stage.fl .f1 .band .whochip .mono{font:600 12px/14px var(--f-mono);color:var(--brass-hi);flex:none}

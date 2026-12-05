@@ -198,9 +198,10 @@ function Title(p){
       <div class="band">
         <button class="artband hero" aria-label="Change your hero" data-tap data-b="band" onClick=${p.onHero} style=${"top:0;bottom:0;background-size:132% auto;background-position:50% 23%;" + bg(catalog.art(key))}></button>
         <div class="shade"></div><div class="who"><span class="lab" style="color:var(--ink-1)">Your hero</span><b>${h ? firstName(h.n) : ""}</b></div>
+        ${p.who ? html`<button class="whochip" data-tap data-b="who-chip" aria-label="Who's playing: your name, your player ID and your backup" onClick=${p.onWho}><span class="nmx">${p.who.name || "Player"}</span><span class="mono">${root.DawnUIIdentity ? root.DawnUIIdentity.fmtId(p.who.id) : ""}</span></button>` : null}
         <span class="chip br" style="position:absolute;right:var(--gut);bottom:8px">Change ›</span>
       </div>
-      <div class="cta"><button class="btn" data-tap data-b="play" onClick=${p.onPlay}>Play</button>${p.back ? html`<button class="btn sec back" data-tap data-b="back-table" aria-label=${"Back to your table " + p.back.code} onClick=${p.onBack}>Back to your table</button>` : html`<small>Against an AI hero, drawn by fate</small>`}</div>
+      <div class="cta"><button class="btn" data-tap data-b="play" onClick=${p.onPlay}>Single player</button>${p.back ? html`<button class="btn sec back" data-tap data-b="back-table" aria-label=${"Back to your table " + p.back.code} onClick=${p.onBack}>Back to your table</button>` : html`<button class="btn sec back" data-tap data-b="multi" onClick=${p.onMulti}>Multiplayer</button>`}</div>
       <div class="row3"><button class="link" data-tap data-b="ways" onClick=${p.onWays}>Ways to play</button>
         <button class="link" data-tap data-b="record" onClick=${p.onRecord}>Your record</button><button class="link" data-tap data-b="rules" onClick=${p.onRules}>Learn the rules</button></div>
       <div class="foot">Fan-made · non-profit · no ads, ever</div>
@@ -212,14 +213,14 @@ function Title(p){
    ============================================================ */
 function Ways(p){
   var key = (readLast() || {}).foe, foe = catalog.byKey(key) || catalog.list()[2];
-  var rows = modeRows(p.modes), last = store(K_WAY);
+  var rows = modeRows(p.modes).filter(function(r){ return !p.multi || r.id === "phones" || r.id === "online"; }), last = store(K_WAY);
   /* the way you took last time is lit (a first visit lights none: the Dummy's tag says where to start); taking one remembers it */
   var on = {}; [["dummy", p.onDummy], ["ai", p.onAI], ["phones", p.onPhones], ["online", p.onServer], ["circuit", p.onCircuit]].forEach(function(x){ on[x[0]] = function(){ store(K_WAY, x[0]); if(x[1]) x[1](); }; });
   var icon = {dummy: "m-dummy", phones: "m-phones", online: "m-online", circuit: "m-circuit"};
   var cards = rows.slice(), cp = CP();
-  if(cp && root.DawnCircuit) cards.splice(2, 0, Object.assign({enabled: true}, cp.WAYS_CARD));
+  if(cp && root.DawnCircuit && !p.multi) cards.splice(2, 0, Object.assign({enabled: true}, cp.WAYS_CARD));
   return html`<div class=${"scr f2" + (cards.length > rows.length ? " cx" : "")} data-b="ways"><div class="frame">
-    <div class="hdr" style="height:76px"><h1><span class="sub">${["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][cards.length] || cards.length} way${cards.length === 1 ? "" : "s"} to play</span>How do you want to play?</h1></div>
+    <div class="hdr" style="height:76px"><h1><span class="sub">${p.multi ? "Multiplayer · " : ""}${["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][cards.length] || cards.length} way${cards.length === 1 ? "" : "s"} to play</span>How do you want to play?</h1></div>
     <div class="modes">
       ${cards.map(function(r){
         var pic = r.id === "ai" ? html`<span class="pic art hero" style=${"background-size:300%;background-position:50% 17%;box-shadow:0 0 0 2px var(--opp);" + bg(foe && catalog.art(foe.k))}></span>`
@@ -303,7 +304,7 @@ function SitDown(p){
       ${fixFoe ? null : html`<button class="hit" aria-label="Change your opponent" data-tap data-b="hit-opp" style="top:52px;height:calc(46% - 52px)" onClick=${p.onFoe}></button>`}
       ${fixHero ? null : html`<button class="hit" aria-label="Change your hero" data-tap data-b="hit-you" style="top:54%;height:calc(46% - 76px)" onClick=${p.onHero}></button>`}
       ${label ? html`<span class="lab" data-b="sit-label" style="position:absolute;left:var(--gut);right:var(--gut);top:20px;z-index:6;color:var(--brass-hi)">${label}</span>` : null}
-      <div class="nameo" style="pointer-events:none"><span class="lab">${dummy ? "Them · iron-armored" : "Them · " + (p.net ? "your opponent" : "drawn by fate")}</span><b>${foeName}</b><i class="bar3"></i><span class="lab">${dummy ? "Training dummy" : role(them)}</span></div>
+      <div class="nameo" style="pointer-events:none"><span class="lab">${dummy ? "Them · iron-armored" : "Them · " + (p.net ? "your opponent" : cx && cx.kind === "camp" ? "your pick" : "drawn by fate")}</span><b>${foeName}</b><i class="bar3"></i><span class="lab">${dummy ? "Training dummy" : role(them)}</span></div>
       ${p.net || fixFoe ? null : html`<span class="swap" style="right:var(--gut);top:calc(46% - 56px)"><span class="tp">Tap to </span>swap ›</span>`}
       ${sg.coin ? (sg.die
         ? html`<div class="coin die" ref=${coin} data-b="coin" aria-label="The roll"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="9" fill="#F5F0E4" stroke="#0A0E10" stroke-opacity=".5" stroke-width="2"/><g fill="#0A0E10"><circle cx="15" cy="15" r="3.4"/><circle cx="33" cy="15" r="3.4"/><circle cx="24" cy="24" r="3.4"/><circle cx="15" cy="33" r="3.4"/><circle cx="33" cy="33" r="3.4"/></g></svg></div>`
