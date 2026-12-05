@@ -192,7 +192,7 @@ function abCostWhy(sd, ab, ctx){
      here for. `promptFilter` is the same matcher the CHARGE will use, so
      the two cannot disagree about what pays. */
   const _dc = PR.abDiscardCost(ab);
-  if(_dc && !(sd.hand || []).some(PM.promptFilter(_dc)))
+  if(_dc && !PR.handFree(sd).some(PM.promptFilter(_dc)))   /* a declared defender cannot pay (CR 7.3.2d, Alpha M6) */
   {
     /* THE ARTICLE AGREES WITH THE SUBJECT, and the subject is a printed
        word the parser captured — "an ally", not "a ally" (v4.14). Third

@@ -4269,7 +4269,8 @@ function makeEffects(ctx){
        it, and check where the state you write is cleared. */
     { const _dc = P.abDiscardCost(card);
       if(_dc){
-        const _hand = act(n).hand || [];
+        /* never a declared defender — it is on the chain link (CR 7.3.2d; Alpha M6, chaos's find on Arakni) */
+        const _hand = P.handFree(act(n));
         /* THE DECLARED CARD, IF THERE IS ONE (v4.85) — asked before the
            payment on both boards (`discCostChoice`) and riding on the state
            as `_discCostUid`, like `_x`. Re-derived here because `reduce` is
@@ -4284,7 +4285,7 @@ function makeEffects(ctx){
           return L(n, `${card.name} — ${sv(act(n), "hold")} no ${card._discardSubject||"card"} to discard. Nothing happens.`);
         const _paid = _hand[_i];
         const _sd = actMut(n);
-        _sd.hand = _hand.slice(0, _i).concat(_hand.slice(_i + 1));
+        _sd.hand = (_sd.hand || []).filter(c => c !== _paid);
         _sd.grave = [Object.assign({}, _paid, {_gy: n.turn})].concat(_sd.grave || []);
         /* THE VERB COMES FROM THE NAME THE LINE JUST USED (v2.83, v3.88,
            v3.90) — seat 0 is called "You", so a bare `discards` reads

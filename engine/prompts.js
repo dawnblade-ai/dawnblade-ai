@@ -1073,7 +1073,8 @@ function discCostChoice(ab, sd){
   const pass = f ? promptFilter(f)
                  : (c => P.handFree(sd, ab).indexOf(c) >= 0);
   const seen = new Set(), uids = [];
-  for(const c of ((sd && sd.hand) || [])){
+  /* never a declared defender (CR 7.3.2d — it is on the chain link): `handFree` (Alpha M6, chaos's find, Arakni) */
+  for(const c of P.handFree(sd, ab)){
     if(!c || !pass(c)) continue;
     const k = (c.name || "") + "|" + (c.pitch || 0);
     if(seen.has(k)) continue;

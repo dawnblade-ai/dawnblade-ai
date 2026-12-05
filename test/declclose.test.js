@@ -175,3 +175,29 @@ test("a no-choice hand take never takes a declared defender: discard, banish, de
     assert.ok(t.sides[1].hand.some(c => c.uid === "w1"), "intimidate pulled the declared defender (seed " + s + ")");
   }
 });
+
+test("an activation's discard cost neither offers nor spends a declared defender (chaos's find: Arakni's hero power)", {skip}, () => {
+  H.db();
+  const PM = require("../engine/prompts.js");
+  const C = require("../engine/cards.js");
+  const P = require("../engine/parser.js");
+  /* Carrion Crown, "Discard an ally, destroy this: Draw a card" — the board test/discost.test.js drives */
+  const cc = C.resolveEntry(H.db(), {name: "Carrion Crown", p: 0, code: null, q: 1});
+  const pw = P.parseHeroPower(cc.tx, true);
+  const ally = (u, nm) => Object.assign({}, C.resolveEntry(H.db(), {name: nm, p: 2, code: null, q: 1}), {uid: u});
+  const pc = {name: "Carrion Crown — ability", pitch: 0, cost: 0, power: null, def: null, tt: "Equipment Ability",
+    kw: ["Go again"], gkw: [], tx: "Draw a card. Go again", sd: true, _discardCost: pw.discardCost.filter,
+    _discardSubject: pw.discardCost.subject, uid: "gp901"};
+  const hand = [ally(500, "Barnacle"), ally(502, "Swabbie")];
+  assert.deepEqual(PM.discCostChoice(pc, {hand, blockH: []}), [500, 502], "control: two allies are a choice");
+  assert.equal(PM.discCostChoice(pc, {hand, blockH: [502]}), null, "Swabbie is declared: one ally left, no choice");
+  /* and the payment itself: only the declared ally could pay, so it is refused rather than spent off the wall */
+  let g = H.state({name: "You", res: 9, ap: 1, gear: [Object.assign({}, cc, {uid: 901, pow: pw, powCard: pc})],
+                   hand: [ally(502, "Swabbie"), vanilla("x1")], blockH: [502], deck: [vanilla("d1")]},
+                  {name: "Them"}, {actor: 0, turnPlayer: 0, turn: 3});
+  g = Object.assign(g, {phase: "action", step: "layer", priority: 0, passed: []});
+  assert.match(String(J.legal(g, {t: "activate", uid: 901, from: "gear"}, 0)), /costs an ally/,
+    "the declared ally cannot pay, so the activation is refused");
+  const free = Object.assign({}, g, {sides: [Object.assign({}, g.sides[0], {blockH: []}), g.sides[1]]});
+  assert.equal(J.legal(free, {t: "activate", uid: 901, from: "gear"}, 0), null, "control: undeclared, it pays");
+});
