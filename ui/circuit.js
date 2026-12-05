@@ -20,6 +20,9 @@
      road(store, heroes)       -> {rungs:[{k,ch,cleared}], tiers:[{ch,rungs,done,total,cleared}], next, summit, done, total}
      streak(store, today)      -> {cur, best, today}   (today = "YYYY-MM-DD")
      bests(store, extra?)      -> {fastWin, closeWin, run, peak, streak, dummy}; extra = {rating, best} (a live server rating, the legacy map)
+     cells(games, pick?)       -> {"me|foe|first"|"me|foe|second": {w,l,d}} over ANY receipts; cellKey(me, foe, first) names one
+     field(store)              the campaign's cells (Sharp AI games + store.foldCells); matchRecord(store, me, foe) -> {first, second}
+     campaign(store, heroes)   -> {total, green, open:[{me,foe,first}], hero:{k:{green,total}}}; pickUnbeaten(store, heroes, rnd?) -> open half | null
      legacyRead(storage?)      -> {ai, people, best, mine}: the classic page's dawnblade.aiRecord / dawnblade.best, READ ONLY, never written
      cleanGame(g), cleanStore(raw) the clean-on-load discipline (unknown fields dropped, bad games dropped alone)
    Decisions where the doc is silent (also in test/ui-circuit.test.js): record() takes an optional `heroes`; `best` events are the
@@ -47,7 +50,7 @@ function copy(x){ return JSON.parse(JSON.stringify(x)); }
 function empty(device){
   return {v: V, device: device || "d_" + Math.random().toString(36).slice(2, 10), created: Date.now(), games: [],
     marks: {beat: {}, road: {}, days: {}, best: {fastWin: null, closeWin: null, run: 0, peak: null}, streak: {best: 0}, summit: null},
-    folded: {}, sync: {at: null}, flag: null};
+    folded: {}, foldCells: {}, sync: {at: null}, flag: null};
 }
 
 /* ---------- days ---------- */
@@ -104,6 +107,9 @@ function cleanStore(raw){
       var c = raw.folded[k][h]; if(!isObj(c)) return;
       (s.folded[k] = s.folded[k] || {})[h] = {w: cnt(c.w), l: cnt(c.l), d: cnt(c.d)};
     });
+  });
+  if(isObj(raw.foldCells)) Object.keys(raw.foldCells).forEach(function(k){
+    var c = raw.foldCells[k]; if(CELL_RE.test(k) && isObj(c)) s.foldCells[k] = {w: cnt(c.w), l: cnt(c.l), d: cnt(c.d)};
   });
   if(isObj(raw.sync)) s.sync.at = typeof raw.sync.at === "number" ? raw.sync.at : null;
   return s;
@@ -273,6 +279,51 @@ function bests(store, extra){
   return {fastWin: b.fastWin, closeWin: b.closeWin, run: b.run, peak: peak, streak: store.marks.streak.best, dummy: dummy};
 }
 
+/* ---------- THE FIELD's cells (Alpha M7b, docs/ALPHA.md §4) ----------
+   A cell is one half-box of THE FIELD: your hero x the foe x your turn order. `cells(games)` tallies ANY list of receipts (M7c draws the
+   campaign's, M18 the ranked ones); `field(store)` is the campaign's: Sharp AI games (ai, road, daily — the Road's own rule, P10) plus
+   the cells of games folded away at FOLD. A half is GREEN at its first win. Mirrors are cells like any other (user, 2026-12-03). */
+var CELL_RE = /^[a-z0-9_]+\|[a-z0-9_]+\|(first|second)$/;
+function cellKey(me, foe, first){ return me + "|" + foe + "|" + (first ? "first" : "second"); }
+function campaignGame(g){ return AIK.indexOf(g.kind) >= 0 && g.level === "sharp" && g.foe !== "dummy"; }
+function cells(games, pick){
+  var out = {};
+  (games || []).forEach(function(g){
+    if(!g || (pick && !pick(g)) || ["w", "l", "d"].indexOf(g.result) < 0) return;
+    var k = cellKey(g.me, g.foe, g.first === 1); (out[k] = out[k] || zero())[g.result] += 1;
+  });
+  return out;
+}
+function field(store){
+  var out = cells(store.games, campaignGame);
+  Object.keys(store.foldCells || {}).forEach(function(k){ var c = store.foldCells[k], o = (out[k] = out[k] || zero()); o.w += c.w; o.l += c.l; o.d += c.d; });
+  return out;
+}
+/* your record in one matchup, both turn orders (the pre-match line): {first: {w,l,d}, second: {w,l,d}} */
+function matchRecord(store, me, foe, f){
+  f = f || field(store);
+  return {first: f[cellKey(me, foe, true)] || zero(), second: f[cellKey(me, foe, false)] || zero()};
+}
+/* the campaign over the pool: every hero x every foe (mirrors in) x both orders. -> {total, green, open: [{me, foe, first}], hero: {k: {green, total}}} */
+function campaign(store, heroes){
+  var keys = (heroes || root.HEROES || []).map(keyOf).filter(Boolean), f = field(store), open = [], per = {}, green = 0;
+  keys.forEach(function(me){
+    per[me] = {green: 0, total: keys.length * 2};
+    keys.forEach(function(foe){ [true, false].forEach(function(first){
+      var c = f[cellKey(me, foe, first)];
+      if(c && c.w > 0){ green++; per[me].green++; } else open.push({me: me, foe: foe, first: first});
+    }); });
+  });
+  return {total: keys.length * keys.length * 2, green: green, open: open, hero: per};
+}
+/* "Start random unbeaten campaign match": one open half at random (rnd in [0,1), default Math.random), or null when all are green */
+function pickUnbeaten(store, heroes, rnd){
+  var o = campaign(store, heroes).open;
+  if(!o.length) return null;
+  var r = rnd == null ? Math.random() : rnd;
+  return o[Math.min(o.length - 1, Math.floor(r * o.length))];
+}
+
 /* ---------- record (P1-P9) ---------- */
 function record(store, game, heroes){
   var g = cleanGame(game);
@@ -291,6 +342,7 @@ function record(store, game, heroes){
   while(s.games.length > FOLD){
     var o = s.games.shift(), f = (s.folded[o.kind] = s.folded[o.kind] || {});
     (f[o.me] = f[o.me] || zero())[o.result] += 1;
+    if(campaignGame(o)){ var ck = cellKey(o.me, o.foe, o.first === 1); (s.foldCells[ck] = s.foldCells[ck] || zero())[o.result] += 1; }
   }
 
   var newTierCh = null, newRung = false, summit = false, pairAdded = false;
@@ -337,6 +389,7 @@ function record(store, game, heroes){
 }
 
 return {KEY: KEY, CACHE_KEY: CACHE_KEY, FOLD: FOLD, RANKS: RANKS, empty: empty, load: load, save: save, record: record,
+  cellKey: cellKey, campaignGame: campaignGame, cells: cells, field: field, matchRecord: matchRecord, campaign: campaign, pickUnbeaten: pickUnbeaten,
   dailyDeal: dailyDeal, dayOf: dayOf, prevDay: prevDay, tallies: tallies, mastery: mastery, road: road, streak: streak,
   bests: bests, curRun: curRun, legacyRead: legacyRead, cleanGame: cleanGame, cleanStore: cleanStore};
 });
