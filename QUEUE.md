@@ -4,22 +4,27 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 7 — CEO session_013xG9xA8DtVVaUjVN4ueejp, 2026-12-05, at v7.40)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 8 — CEO session_013xG9x99T2hvBGoT9nepH3o, 2026-12-05, at v7.41)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M7 row, and `docs/ALPHA.md` §3–§4 (main) + `SERVER-LEAN.md` "Identity".** Grep
 everything else (QUEUE-ARCHIVE.md, LESSONS.md, CHANGELOG.md), never read it whole.
 
 **FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty = go; `show <id> --out $SP` — never leave a report-J*.json in
-the repo). Open `seen`: J17 (names = M7b, draft = M15), J8 = M8, J29 = M10, J11 + J21 shipped (mark `fixed` once the tester
-confirms). The user has not tested since v7.39; the iOS keyboard fix (`--vt`) is still undriven on an iPhone.
+the repo). Open `seen`: J17 (names = M7b, draft = M15), J8 = M8, J29 = M10, J11 + J21 shipped. **J33–J37 shipped in v7.41, marked
+`fixed`** — the tester (iPhone, Iyslander vs Gravy) should confirm them on the phone; reopen any that still bite. The iOS keyboard
+fix (`--vt`) is still undriven on an iPhone.
 
-**DONE THIS THREAD — M7a v7.40:** `ui/flow.js` split (F8 menu + JUDGE!! + concede + the name sheet → `ui/menu.js`, DawnUIMenu,
-loads after flow.js; flow re-exports; flow.js 47.8 KB, room for M7b). Back is never at the top: flow.js `Thumb` puts it bottom-left
-beside the primary on F2 F3 (+peek) F4 F9, the sideboard, the game log, every circuit screen (circuit-view `Hdr` floats it
-bottom-left; `.hub` slides right). Mockups redrawn to match. Drives: `node tools/ui-flow-drive.js --only thumb` (13 screens, bottom
-40% at 393x852 + 375x548); the circuit drive checks every Back. Defaults recorded in `docs/ALPHA.md` §3.
+**DONE THIS THREAD — the tester round, v7.41 (not an M7 step; M7b moved to v7.42):** J33 the pass/no-block hold with plays left is
+1.5 s (ALPHA §1 table). J34 the priority holder's life bar glows in its colour; its portrait ring and your primary flash three
+times as priority arrives, then hold (opacity-only: an endless pulse slowed WebKit's flick drive). J35 arcane "any target" (Frosting,
+Ice Bolt, Aether Hail, …) can be aimed at an opposing ally: parser `["arcane", n, "any"]` + `arcAnyTarget`, judge `targetWhy`,
+effects `arcaneAlly`, the table's chooser ("Target", "Play at <ally>"); own-side targets + on-hit "any target" are stated in
+`tools/approx.js` `arcane-any-target-opposing-only`. J36 the ‹ › reorder arrows ride on a refused card's reason chip, so the hand
+reorders on their turn. J37 an ON HIT chip under the attack in flight opens the cards that put a "when this hits" clause on it
+(`pend.hitSrc`, `judge.hitNow`). Drills: `test/arcally.test.js`, `test/hitnow.test.js`, ui-table J34; drives: ui-drive states (J36 on
+their turn), targets (J35 Iyslander vs Gravy, plays until an ally stands).
 
-**THE WORK = M7b v7.41 (this next thread), then M7c v7.42 (the thread after).** One release per thread: build, gate, ship, livecheck,
+**THE WORK = M7b v7.42 (this next thread), then M7c v7.43 (the thread after).** One release per thread: build, gate, ship, livecheck,
 short handoff, notify.
 - **M7b — identity + select.** Title → public id + display name (≤ 24, text only) → Single | Multiplayer; a secret id made at a raw
   first visit + local export/import backup (SERVER-LEAN "Identity": sent ONLY with a ranked result, server stores a hash); Smash-style
@@ -38,10 +43,10 @@ Never `git stash` while a background drive runs (it reads the tree). No workers 
 MOCKUP: a deliberate redraw redraws the mockup too (`docs/crescendo/mockups/flow.css` mirrors `ui/flow.css`; circuit mockups carry
 their own `<style>`). Shots: `--shots $SP/dir`, montage with PIL into ONE image before reading it.
 
-**State:** live = **v7.40** on main (ba4c4ea); WIRE_V 53, DATA_VER sage-v19.
-Gate (v7.40): npm test 4893 / fail 0 / skipped 5 · scenes 107/0 · fairness clean · ui-flow-drive 184 PASS (Chromium + WebKit, after
-the F3 fix) · ui-circuit-drive 133 PASS · ui-drive 71 PASS · livecheck ALL PASS (the 1st run's classic two-phone drive timed out on a
-guest pitch-order refusal under lag — a flake, see OPEN ITEMS); function v228 stamped. **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js
+**State:** live = **v7.41** on main (12e9458); WIRE_V 54, DATA_VER sage-v19.
+Gate (v7.41): npm test 4905 tests / fail 0 / skipped 5 · scenes 107/0 · fairness clean · chaos 0 findings · ladder 816 games, 0 refusals /
+violations / stalls · trainchaos CLEAN · ui-drive 79 PASS · ui-flow-drive 184 PASS · ui-circuit-drive 236 PASS · livecheck ALL PASS; function v230 stamped.
+**Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js
 --dry-run` then for real; commit DEPLOYED.json; `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps:
 `npm install --prefix $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4
 @supabase/supabase-js@2.115.0 @fontsource/big-shoulders-display @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -54,7 +59,8 @@ gesture on flow screens; a play.html livecheck; Gravy's allies overlap the "Acti
 page but a selection survives a pan; the soak pay sheet's cancel reads "Cancel the play"; an effect beat's gear flies to the chain
 rect; seven heroes' turn-start abilities refused (only fai, lyath driven); REVIEW-4 #3 #5–#8 #11; the trainer's phantasm-pop path.
 livecheck's classic two-phone drive flaked once at v7.40 (guest refused "the pitch zone is put in order at the end of the
-turn" while lagging; rerun clean). **H** the coach loses slow attrition games to the Dummy; the AI tick's worst ~400 ms at 4x.
+turn" while lagging; rerun clean). **J35 follow-ups:** your own hero/allies as an arcane "any target", and an on-hit "any target" (Vexing Gloomblade) still at the hero
+(`tools/approx.js`); the AI never aims arcane at an ally (it sends no target). **H** the coach loses slow attrition games to the Dummy; the AI tick's worst ~400 ms at 4x.
 
 **NEEDS A RULING (defaults standing):** crescendo README Q1–Q28, SCREENS-CIRCUIT.md Q1–Q20, REVIEW-3 #5–#6, REVIEW-4 #5's gear
 strip; sudden death when both clocks < 30 s (M16, back burner).

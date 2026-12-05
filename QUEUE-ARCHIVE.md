@@ -1,5 +1,33 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS — (ALPHA CHAPTER, HANDOFF 7 — CEO session_013xG9xA8DtVVaUjVN4ueejp, 2026-12-05, at v7.40) (archived 2026-12-05 by session_013xG9x99T2hvBGoT9nepH3o)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M7 row, and `docs/ALPHA.md` §3–§4 (main) + `SERVER-LEAN.md` "Identity".** Grep
+everything else (QUEUE-ARCHIVE.md, LESSONS.md, CHANGELOG.md), never read it whole.
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty = go; `show <id> --out $SP` — never leave a report-J*.json in
+the repo). Open `seen`: J17 (names = M7b, draft = M15), J8 = M8, J29 = M10, J11 + J21 shipped (mark `fixed` once the tester
+confirms). The user has not tested since v7.39; the iOS keyboard fix (`--vt`) is still undriven on an iPhone.
+
+**DONE THIS THREAD — M7a v7.40:** `ui/flow.js` split (F8 menu + JUDGE!! + concede + the name sheet → `ui/menu.js`, DawnUIMenu,
+loads after flow.js; flow re-exports; flow.js 47.8 KB, room for M7b). Back is never at the top: flow.js `Thumb` puts it bottom-left
+beside the primary on F2 F3 (+peek) F4 F9, the sideboard, the game log, every circuit screen (circuit-view `Hdr` floats it
+bottom-left; `.hub` slides right). Mockups redrawn to match. Drives: `node tools/ui-flow-drive.js --only thumb` (13 screens, bottom
+40% at 393x852 + 375x548); the circuit drive checks every Back. Defaults recorded in `docs/ALPHA.md` §3.
+
+**THE WORK = M7b v7.41 (this next thread), then M7c v7.42 (the thread after).** One release per thread: build, gate, ship, livecheck,
+short handoff, notify.
+- **M7b — identity + select.** Title → public id + display name (≤ 24, text only) → Single | Multiplayer; a secret id made at a raw
+  first visit + local export/import backup (SERVER-LEAN "Identity": sent ONLY with a ranked result, server stores a hash); Smash-style
+  select (every portrait on one screen, your hero then the foe, campaign marks); you choose turn order; pre-match record (W–L this
+  matchup, both orders); "random unbeaten campaign match". **Watch:** the ranked name sheet (`ui/menu.js` NameAsk, `NAME_WHY`)
+  still enforces the OLD rule (3–16 chars, symbols refused, name-taken) and so does the server's `setName` — the ruling is ≤ 24,
+  any text, no policing of duplicates; reconcile both (server change = `tools/supabase-deploy.js`). Hero count from
+  `data/formats.json`, never hard-coded (ALPHA §3: 4–5 columns, ≥ 44 px portraits at 393x852, no scroll).
+- **M7c — THE FIELD** replaces the Road (ALPHA §4): your heroes down / foes across, mirrors in, each box split first/second with
+  W–L, half green at its first win; built over ANY receipts (M18 reuses it). Queue's Find = a 2 s channel.
+Ask the user only where ALPHA §3/§4 is silent; record the default in `docs/ALPHA.md`.
+
 ### PREVIOUS — (ALPHA CHAPTER, HANDOFF 6 — CEO session_013xG9x9pFtprgpk2UgkGTku, 2026-12-05, at v7.39) (archived 2026-12-05 by session_013xG9xA8DtVVaUjVN4ueejp)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M7 row, and `docs/ALPHA.md` §3–§4 (main).** Grep everything else, never read
