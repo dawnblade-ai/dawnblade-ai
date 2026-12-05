@@ -1,3 +1,47 @@
+## v7.39 — ALPHA M6 (the sweep, part 1): J32, printed vs live, the stale board, the auto-pitch, unreachable moves, unannounced events
+
+Each kind of bug M1–M5 fixed was searched for its cousins (docs/ALPHA.md §8), and each row got a drill that keeps the kind out.
+
+- Inbox: **J32 fixed.** The thumb-zone row (J10) moves into M7, which redraws every flow screen.
+- **J32 (Iyslander: "Weapon ability shows up twice — once as an attack, which it is not"):** the rail keyed its swing tile on
+  the card's TYPE; the Crucible of Aetherweave is a Weapon that prints no weapon attack, and `legal` reads a bare uid on such a
+  piece AS its ability — so one ability lit twice, once called "Attack with". The swing tile now asks `parser.isWeapon` (the
+  classic board always did), and `judge.moves` lists the ability once (`"gp"+uid`). Census over every hero's rail
+  (`test/ui-table.test.js`, sabotaged).
+- **Printed vs live (the J24 row):** a hand card stamped its PRINTED cost and power while the payment asks `effCost` and the
+  attack swings for `effPowerNow` — a self-play census found Rune Flash, Amplify the Arknight, Agile Engagement, Mark of the Black
+  Widow (cost) and every Gloomblade, Phoenix Flame, Second Strike, Shrill of Skullform (power) differing. New
+  **`judge.handNow(g, seat, uid, from)`** `{cost, power}`; the hand fan and the arsenal tile stamp it, the mat stamps a weapon's
+  live swing (Mark of the Huntsman 2 vs a marked hero, Raydn 3 once charged), and a number that is not the printed one is ringed
+  green (better for its holder) or red (worse).
+- **The stale board (the J13 row):** two hits on one side merge into one beat (one stop, one pop), and the merge dropped the
+  second hit's hooks — the table releases each hit's life hold on its contact, so the life number froze at the pre-hit value.
+  A merged beat now keeps its hooks (`ui/director.js` `joinHooks`).
+- **The auto-pitch (the J23 row):** J23's cousin, the PAY sheet ("you may pay {r}", "unless they pay {r}"): its `avail` counts the
+  hand, and `applyAnswer` auto-pitched whatever floating resources did not cover. At a person's seat (`askPitch`) Pay now opens
+  the ordinary payment, like the barrier's (`judge.soakOwed`); Cancel puts the sheet back. Seats nobody holds keep the auto-pitch.
+- **Unreachable moves (the J19 row):** new **`test/ui-reach.test.js`** — every move `judge.moves` lists for a seat with priority,
+  over real games for every hero, must be reachable by a control on the table. It found two more: a card whose PLAY and hand
+  ABILITY are both legal (Agile Windup, Reaper's Call, Herald of Victoria) offered only the play — a **route chooser** ("Play it,
+  or use its ability", the target chooser's place and shape) now says which; and a group of identical tokens tapped through its
+  first copy even when only another could act (a Spectral Shield made this turn).
+- **Unannounced events (the J11/J21 row):** a census of every feed line self-play writes found public events narrated outside the
+  effect voice SILENT when nothing else rode the step: a clash's reveal (J21's kind), a card back from the graveyard, a face-up
+  arsenal, a mark, a destroy. **The event voice** (`announce.js` `EVENTS`) says them, when both seats can see the source.
+- **Declarations close with the chain (the J22/J27 row, a worker):** `invariants.js` gains DECLARATION-AFTER-CLOSE (no chain open,
+  yet a seat still declares `blockH/blockG/blockRx`) and DECLARED-NOT-IN-HAND. Chaos found the second at once: a hand pick or a
+  no-choice hand take (Blaze's banish, Prism's soul put, a discard, intimidate, an activation's discard cost) could take a card
+  already declared as a defender — it is on the chain link (CR 7.3.2d). They read the hand through `parser.handFree` now, and
+  `judge.closeChain` files any declaration still standing (CR 7.7.5/7.7.6) rather than clearing it. `test/declclose.test.js`.
+- **No op chooses for its chooser (the J28 row):** every op that takes cards without a sheet was classified (random / positional /
+  the chooser's). One was wrong: Boulder Drop's crush ("they put a card from their hand on top of their deck") took the back of
+  the hand; the victim now picks (`effects.victimPick`; an AI seat answers as the engine took it, so the ladder does not move).
+  `test/takecensus.test.js` drives every distinct op the pool emits and fails on a card taken with no sheet that is neither
+  random nor positional.
+- **The AI's call for a hand ability** says "Use X's ability from your hand" (its cost may discard ANOTHER card — Rally).
+- **`ui/model.js`** (DawnUIModel): the table's pure half, split out of `ui/table.js` at its 60 KiB cap; `DawnUITable.model` is
+  re-exported, so nothing calling it changed. Loads before ui/table.js (ui-sync).
+
 ## v7.38 — ALPHA M5 (part 2): the board shows the damage step's own numbers (J30 J24 J31), blockers leave the fan (J13), threatened damage on the bar (J14), every answer holds 1 s
 
 play.html, plus one engine reader pair and one feed line (both boards).
