@@ -169,6 +169,19 @@ const effectVoice = t => {
   if(/ — /.test(src) && !/ — (?:ability|hero power)$/i.test(src)) return null;
   return m;
 };
+/* THE EVENT VOICE (Alpha M6, the J11/J21 row): a public fact the engine narrates in a sentence of its own rather than in the
+   effect voice — a clash's reveal (J21's kind: hidden cards turned face up), a card coming back from the graveyard, a card set
+   face up in the arsenal, a hero marked, a permanent destroyed. A census of every feed line self-play writes (v7.39) found each
+   SILENT whenever no other line rode the same step (a clash on a hit, a destroy on a pass). Each pattern names one shape:
+   [regex, the source's capture, what is said]. The source is a name the feed already made public. */
+const EVENTS = [
+  [/^(.+?) clashes — (.+?)\.?$/, m => "clashes — " + m[2]],
+  [/^(.+?) goes from the graveyard to the hand\.?$/, () => "returns from the graveyard to the hand"],
+  [/^(.+?) set face up in arsenal\.?$/, () => "is set face up in the arsenal"],
+  [/^(.+?) is marked — /, () => "is marked"],
+  [/^(.+?) is destroyed — it goes to .+ graveyard\.?$/, () => "is destroyed"]
+];
+const eventVoice = t => { for(const [re, say] of EVENTS){ const m = re.exec(String(t || "")); if(m) return [m[1].trim(), say(m)]; } return null; };
 const textOf = f => typeof f === "string" ? f : (f && (f.t || f.text)) || "";
 function effectLines(prev, next, viewer, seen, actor){
   const pf = prev.feed || [], nf = next.feed || [];
@@ -176,9 +189,9 @@ function effectLines(prev, next, viewer, seen, actor){
   const to = next.feedTo || {}, order = [], by = new Map();
   for(let i = pf.length; i < nf.length; i++){
     if(to[i] != null && to[i] !== viewer) continue;
-    const m = effectVoice(textOf(nf[i]));
-    if(!m) continue;
-    const src = plain(m[1].trim()), body = m[2].trim();
+    const m = effectVoice(textOf(nf[i])), e = m ? null : eventVoice(textOf(nf[i]));
+    if(!m && !e) continue;
+    const src = plain(m ? m[1].trim() : e[0]), body = m ? m[2].trim() : e[1];
     if(!src || quietLine(body)) continue;
     if(!by.has(src)){ by.set(src, []); order.push(src); }
     by.get(src).push(body);
@@ -332,5 +345,5 @@ function marks(step){
 /* the words a voice says for a line (Web Speech, optional): the headline and its small words */
 const spoken = l => !l ? "" : [l.head, l.sub].filter(Boolean).join(", ").replace(/\bHIT\b/, "hit").toLowerCase();
 
-return {say, marks, spoken, cardAt, playedBy, quietLine, effectVoice, QUIET};
+return {say, marks, spoken, cardAt, playedBy, quietLine, effectVoice, eventVoice, EVENTS, QUIET};
 });

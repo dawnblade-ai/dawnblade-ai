@@ -243,3 +243,35 @@ test("an effect with no card to ask is said by the seat its source names, never 
   assert.deepEqual(A.say({seat: 0, action: {t: "pass"}, prev, next: {...next, feed: ["Mode chosen. Something: else"]}}, 0)
     .filter(l => l.k === "effect"), [], "a sentence with a colon later is not the effect voice");
 });
+
+/* ---- THE EVENT VOICE IS SAID (Alpha M6, the J11/J21 row) ----------------------------------------------------
+   A census of every feed line self-play writes found public events narrated OUTSIDE the effect voice — a clash's reveal,
+   a card back from the graveyard, a face-up arsenal, a mark, a destroy — silent whenever no other line rode the step.
+   Every such line (announce.js EVENTS) is now an `effect` line for each seat the feed line is for. Sabotage: empty EVENTS —
+   the census misses them. */
+test("CENSUS: every event-voice feed line (clash, graveyard to hand, face-up arsenal, mark, destroy) is said (M6)", {skip}, () => {
+  let said = 0; const missed = [], shapes = new Set();
+  for(const G0 of games()) for(const st of G0.steps){
+    const pf = st.prev.feed || [], nf = st.next.feed || [], to = st.next.feedTo || {};
+    for(let i = pf.length; i < nf.length; i++){
+      const t = typeof nf[i] === "string" ? nf[i] : "";
+      if(A.effectVoice(t)) continue;
+      const e = A.eventVoice(t); if(!e) continue;
+      for(const viewer of [0, 1]){
+        if(to[i] != null && to[i] !== viewer) continue;
+        const hit = A.say(st, viewer).some(l => l.k === "effect" && (l.lines || []).indexOf(e[1]) >= 0 && l.head === e[0].replace(/\s+[—-]\s+ability$/i, ""));
+        if(hit) said++; else missed.push(viewer + ": " + t);
+      }
+      shapes.add(e[1].split(" — ")[0]);
+    }
+  }
+  assert.deepEqual(missed.slice(0, 6), [], missed.length + " event lines went unsaid");
+  assert.ok(said >= 4 && shapes.size >= 2, "the sample must reach event lines (said " + said + ", shapes " + [...shapes].join(", ") + ")");
+});
+test("the event voice reads a clash's reveal and leaves a sentence it does not name alone", () => {
+  assert.deepEqual(A.eventVoice("Pummel clashes — Kayo reveals Bare Fangs (6) vs Dorinthea's Steelblade (3) — Kayo wins."),
+    ["Pummel", "clashes — Kayo reveals Bare Fangs (6) vs Dorinthea's Steelblade (3) — Kayo wins"]);
+  assert.deepEqual(A.eventVoice("Rally goes from the graveyard to the hand."), ["Rally", "returns from the graveyard to the hand"]);
+  assert.equal(A.eventVoice("Kayo passes the turn."), null);
+  assert.equal(A.eventVoice("Drew 2."), null);
+});
