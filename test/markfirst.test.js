@@ -42,7 +42,7 @@ test("H26: Reaper's Call is discarded to mark before a stealth attack that cashe
   assert.equal(x.key, "markFirst", "under its own reason");
   assert.ok(SP.CALL_WHY.markFirst, "and the reason is worded");
   assert.deepEqual(x.action, SP.act(g, 0), "explain is act plus the reason");
-  assert.match(x.line, /^Discard Reaper's Call/, "the line names the discard, not a swing");
+  assert.match(x.line, /^Use Reaper's Call's ability from your hand/, "the line names the hand ability, not a swing (v7.39: never \"Discard X\", whose cost may discard another card)");
   assert.deepEqual(J.markFirst(g, 0), {uid: "rc", takers: ["bw"]});
 });
 
