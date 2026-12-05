@@ -259,6 +259,12 @@ test("CENSUS: every event-voice feed line (clash, graveyard to hand, face-up ars
       const e = A.eventVoice(t); if(!e) continue;
       for(const viewer of [0, 1]){
         if(to[i] != null && to[i] !== viewer) continue;
+        /* rule 2, both seats alike: a source neither a hero nor a card both seats can see now (one gone back to a hand) is unsaid */
+        const pub = c => c && [0, 1].every(v => !V.hiddenUids(st.next, v).has(String(c.uid)));
+        const vis = (st.next.sides || []).some(sd => String(sd.name || "").split(/[ ,]/)[0] === e[0].split(/[ ,]/)[0]
+          || ["grave", "banish", "pitch", "gear", "hand", "soul"].some(z => (sd[z] || []).some(c => c && c.name === e[0] && pub(c)))
+          || (sd.board || []).some(b => b && (b.card || b).name === e[0]) || (sd.arsenal && sd.arsenal.name === e[0] && pub(sd.arsenal)));
+        if(!vis) continue;
         const hit = A.say(st, viewer).some(l => l.k === "effect" && (l.lines || []).indexOf(e[1]) >= 0 && l.head === e[0].replace(/\s+[—-]\s+ability$/i, ""));
         if(hit) said++; else missed.push(viewer + ": " + t);
       }

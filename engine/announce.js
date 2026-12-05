@@ -193,6 +193,9 @@ function effectLines(prev, next, viewer, seen, actor){
     if(!m && !e) continue;
     const src = plain(m ? m[1].trim() : e[0]), body = m ? m[2].trim() : e[1];
     if(!src || quietLine(body)) continue;
+    /* rule 2 holds for the event voice too, and both seats hear the same table: its source is said only where BOTH seats can see
+       the card now (a card gone back to its owner's hand is said to neither), or it is a hero */
+    if(e && heroSeat(next, src) == null && !findSeen(next, src, pubOf(next))) continue;
     if(!by.has(src)){ by.set(src, []); order.push(src); }
     by.get(src).push(body);
   }
@@ -217,6 +220,8 @@ function heroSeat(g, src){
   return null;
 }
 /* the card a source name names, only where the viewer may know it (a glimpse never reveals) */
+/* seen by BOTH seats in `g` (the event voice's test) */
+const pubOf = g => { const h = [0, 1].map(v => V.hiddenUids(g, v)); return c => !!c && c.uid != null && !h[0].has(String(c.uid)) && !h[1].has(String(c.uid)); };
 function findSeen(g, name, seen){
   const hit = c => c && plain(nameOf(c)) === name && seen(c);
   for(const sd of g.sides || []){
