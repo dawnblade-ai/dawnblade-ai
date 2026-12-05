@@ -288,7 +288,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 61 -> 62 AT v6.44: `traverse-life-carries`, stated. */
   /* 62 -> 63 AT v6.47: `spectra-trigger-at-once`, stated. */
   /* v6.60 closes `dealt-damage-reads-attacks` and adds nothing. */
-  assert.equal(Object.keys(APPROX).length, 63, "record count moved");
+  /* 63 -> 64 AT v7.41: `arcane-any-target-opposing-only` (J35, stated). */
+  assert.equal(Object.keys(APPROX).length, 64, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -362,7 +363,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 21, "stated count moved");
+  assert.equal(n("stated"), 22, "stated count moved");   /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
      (v4.02) — its probe went RED the moment the gap closed, and closing
@@ -2358,6 +2359,20 @@ probe("no-sudden-death", () => {
       .replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
     assert.ok(!/sudden[ _-]?death/i.test(src), f + " now speaks of sudden death — build it from the ruling and move the record");
   }
+});
+
+/* STATED AT v7.41 (J35): a played "any target" arcane card offers only the opposing side's hero and allies. */
+probe("arcane-any-target-opposing-only", () => {
+  if(!H.hasDb()) return;
+  H.db();
+  const fr = Object.assign({}, H.card("Frosting", 1), {uid: "fr1"});
+  const mine = Object.assign({}, H.card("Swabbie", 2), {uid: "own1"});
+  const g = H.state({hand: [fr], res: 9, ap: 1, board: [{card: mine, kind: "ally", uid: "own1", spent: false, life: 3}]}, {hp: 20},
+    {turn: 3, actor: 0, turnPlayer: 0});
+  g.builds = [{}, {}];
+  Object.assign(g, {phase: "action", step: "layer", priority: 0, passed: [false, false]});
+  assert.match(String(J.legal(g, {t: "play", uid: "fr1", from: "hand", target: "own1"}, 0)), /no such target/,
+    "your own ally is not offered — build it and move the record");
 });
 
 /* OPEN AT v6.42, CLOSED AT v6.66. DRIVEN: with a Runechant token AND a

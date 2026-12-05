@@ -2806,6 +2806,10 @@ function classifyClause(raw){
      v2.30 double-count. */
   if(m=c.match(/^(?:this|it) (?:gets|gains|has) (dominate|intimidate|overpower|crush|phantasm)$/))
     return R([["gainKw",m[1]]]);
+  /* "…ARCANE DAMAGE TO ANY TARGET" (J35, tester 2026-12-05: "Frosting couldn't target the ally") keeps its target word: CR 1.4.5's
+     target is declared as the card is played, and "any target" may be a hero or an ally. The third slot is read only by the play's
+     declared target (`effects` `_arcTgt`, judge `arcAnyTarget` / `targetWhy`); everything else reads the amount as before. */
+  if(m=c.match(/deals? (\d+) arcane damage to any target/)) return R([["arcane",+m[1],"any"]]);
   if(m=c.match(/deals? (\d+) arcane damage/)) return R([["arcane",+m[1]]]);
   /* plain (non-arcane) damage from an effect — "deal 2 damage to any target"
 
@@ -11425,7 +11429,15 @@ function rustedThrough(gear, counters){
 /* test hook — fxParse memoizes on name|pitch; drills must clear between fixtures */
 const fxReset = () => FXMEMO.clear();
 
-return {norm, noopFeedText, noopIsQuiet, isAttack, isArrow, isWeapon, hasGA, arcaneDmg, num, clean, optFilter,
+/* DOES THIS CARD'S PLAY DECLARE AN ARCANE "ANY TARGET" (J35)? The ops the clause reader marked `["arcane", n, "any"]`, on the card's
+   own resolution (an on-hit trigger's "any target" is not the play's and is not asked here). One reader: the judge's target list
+   and refusal, the table's target chooser. */
+function arcAnyTarget(c){
+  if(!c || !c.name || isAttack(c)) return false;
+  try { return (fxParse(c).ops || []).some(o => o && o[0] === "arcane" && o[2] === "any"); } catch(e){ return false; }
+}
+
+return {norm, noopFeedText, noopIsQuiet, isAttack, arcAnyTarget, isArrow, isWeapon, hasGA, arcaneDmg, num, clean, optFilter,
   PER_COUNT, DEF_PER, perCountKey, chainHits, pickSubject, attackQual, markRed, costCtx, qualMatches, abWindow, defCap, defCounts, defCapWhy, defCapRxWhy, isBlockCard,
         nextTurnTax, nextTurnDebuff, nextTurnHas, nextTurnBars, qualLabel, qualColour, CLASS_TALENT_WORDS, attackTail, isSplit, splitHalves, splitFx, splitCostsAP, isNonAtkActionCard, isActionCard, costOffFor, heaveOf,
         classifyClause, fxParse, fxReset, playableFromZone, playZoneWhy, addCostWhy, isArrowCard, boostPays, playsAsInstant, asInstantCond, asInstantMet, arcAmount, parseHeroPower, parseHandAbility, runeRed, boardRed, effCost, isActivation, isActionPaid, costTaxes, handAbilityTax,

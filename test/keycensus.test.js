@@ -342,12 +342,13 @@ test("the one-board reader sets are pinned", {skip}, () => {
     assert.ok(both.includes(n), n + " is demonstrably asked by both boards");
 
   assert.deepEqual(onlyJ.sort(),
-    ["abilityGa", "arcAmount", "arsGrantMet", "boostPays", "chiValue", "handFree", "isActionCard", "isAtkActionCard", "isDeclaredDefender", "isDR", "isFrostbite", "isToken",
+    ["abilityGa", "arcAmount", "arcAnyTarget", "arsGrantMet", "boostPays", "chiValue", "handFree", "isActionCard", "isAtkActionCard", "isDeclaredDefender", "isDR", "isFrostbite", "isToken",
      "printedKw", "qualMatches", "splitCostsAP", "weaponCost"].sort(),
     "a reader judge asks and the trainer does not. TWO LEFT this list at " +
     "v3.99: `tapsToActivate` (the trainer now refuses a tapped hero) and " +
     "`costCtx` (it now threads the game's half of every cost). Adding one is " +
     "fine when the two boards genuinely have different jobs; say which here.\n" +
+    "v7.41: `arcAnyTarget` ARRIVED (J35, \"Frosting couldn't target the ally\"): judge's `targetWhy` asks it to accept an ally as an arcane \"any target\". The trainer's dummy never fields an ally, so its only target is the hero and it has nothing to ask.\n" +
     "v4.54: `chiValue` ARRIVED, and the job is genuinely judge's. It is read " +
     "inside `judge.chiNeed`, which exists so `sparring.js` can ask WHICH cards " +
     "in hand are Chi without reading card text — the seam `boardAttackOf` " +

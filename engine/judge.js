@@ -3111,7 +3111,14 @@ const targetSpec = t => (t && t._target && t._target.kind !== "hero" && t._targe
   ? t._target.uid : "hero";
 
 function targetWhy(g, seat, c, spec){
-  if(spec == null || !isAttack(c)) return null;
+  if(spec == null) return null;
+  /* J35: a non-attack's target is read only when it prints "arcane damage to any target" (`parser.arcAnyTarget`): the opposing
+     hero or one of their allies (CR 1.4.5); anything else (a Spectra permanent, a uid not in play) is refused */
+  if(!isAttack(c)){
+    if(!PR.arcAnyTarget(c)) return null;
+    const t = targetOf(g, seat, spec);
+    return t && (t.kind === "hero" || t.kind === "ally") ? null : "no such target";
+  }
   return targetOf(g, seat, spec) ? null : "no such attack-target";
 }
 
@@ -3448,6 +3455,21 @@ function linkNow(g){
     if(pre && pre.total != null) power = pre.total;
   } catch(e){ /* a reader never throws into a render: the play's own figure stands */ }
   return {power, wall: t.wall, vals: t.vals, n: Math.max(0, power - t.wall)};
+}
+
+/* THE LINK'S LIVE ON-HIT CLAUSES (J37, tester 2026-12-05: "a little indicator if an on-hit effect is active and the ability to check what
+   it is"). The link in flight carries every "when this hits" clause it will pay out (`pend.onHit` / `onHitHero` / `condOnHit`, a rune
+   grant's `runeOnHit`) and the cards that put them there (`pend.hitSrc`, stamped by effects.js `hitSrcOf` / `addHitSrc`). Null with no
+   open link, once its damage is dealt, or with nothing on it. `from`: card names; `more`: a clause no named card accounts for (an
+   unstamped grant), which the board says as "a granted ability". Reads `pend` only, which `view.js` makes public, so a seat's view
+   answers it. */
+function hitNow(g){
+  const p = g && g.pend;
+  if(!p || !p.card || p.dealt != null) return null;
+  const n = (p.onHit || []).length + (p.onHitHero || []).length + (p.condOnHit || []).length + (p.runeOnHit ? 1 : 0);
+  if(!n) return null;
+  const from = (p.hitSrc || []).filter(x => typeof x === "string" && x);
+  return {from, more: !!p.runeOnHit || !from.length};
 }
 
 /* WHAT ONE CARD WOULD DEFEND FOR AGAINST THE OPEN LINK (v7.38, tester J24) — the number the board badges on a blocker
@@ -5260,6 +5282,8 @@ function commitPlay(g, card, zone, seat, window, target){
      nothing else would clear it. A card play's `_x` is stripped by
      `commitPlayBoosted`; an activation's is stripped here. */
   if(zone === "hero" || zone === "board"){ delete n._actTarget; delete n._x; delete n._destroyUid; }
+  /* J35: an "any target" clause's declared ally is spent by this resolution, whether or not a clause took it */
+  delete n._arcTgt; delete n._dmgWayAlly;
   if(n._declared){
     const d = n._declared; delete n._declared;
     return declareAttack(n, card, seat, zone, target, d);
@@ -5866,7 +5890,7 @@ function moves(g, seat){
 }
 
 return {STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

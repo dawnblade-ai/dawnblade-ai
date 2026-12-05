@@ -1130,6 +1130,20 @@ const APPROX = {
       "so it goes red the day somebody builds one and the record must move."},
 
   /* ---------------------------------------------------------------- */
+  "arcane-any-target-opposing-only": {
+  status:"stated", cr:"CR 1.4.5", board:"table", since:"v7.41", swept:"v7.41",
+  claim:"\"Deal N arcane damage to any target\", played, offers the OPPOSING hero or one of their allies "+
+        "(J35, `parser.arcAnyTarget`, judge `targetWhy`, effects `arcaneAlly`). Your own hero and allies are "+
+        "legal targets in print and are not offered, and the same words inside an on-hit trigger (Vexing "+
+        "Gloomblade's \"When this hits a hero, deal 2 arcane damage to any target\") still go to the opposing "+
+        "hero: only a PLAY declares the target. The trainer's dummy fields no ally, so it has only the hero.",
+  why:"Weaker than printed, never stronger: every offered target is a legal one. Aiming your own burn at "+
+      "yourself or your own ally is a corner the tester did not ask for (\"Frosting couldn't target the "+
+      "ally\" — the foe's pirate ally); the trigger's target needs a prompt at the hit, which the "+
+      "on-hit payload does not raise yet. The probe asserts the play offers no own-side target and that "+
+      "an on-hit \"any target\" still lands on the hero, so it goes red the day either is built."},
+
+  /* ---------------------------------------------------------------- */
   "destroy-a-runechant-cost-unasked": {
   status:"closed", cr:"1.8.8", board:"both", since:"v6.42", swept:"v6.66",
   claim:"WAS: Runebleed Robe's activation cost \"destroy this and a Runechant you control\" "+

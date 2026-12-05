@@ -143,6 +143,21 @@ function loseKwOf(fromBoard, matched){
   for(const b of (matched || [])) if(b && b.rider && b.rider.loseKw && out.indexOf(b.rider.loseKw) < 0) out.push(b.rider.loseKw);
   return out;
 }
+/* WHERE THE LINK'S ON-HIT CLAUSES CAME FROM (J37, tester 2026-12-05: "a little indicator if an on-hit effect is active and the
+   ability to check what it is"). `pend.hitSrc` names every card that put a "when this hits" clause on the link in flight: the
+   attack itself when it prints one, a matched grant (`buffQ` / `gaNextQ`, stamped with its source), an attack reaction's rider, a
+   rune grant. Names only (the board resolves the card to show it); first-come order, no repeats. Pure. */
+function addHitSrc(list, name){
+  const l = list || [];
+  return name && l.indexOf(name) < 0 ? l.concat([name]) : l;
+}
+function hitSrcOf(card, fx, matched, gaSrc){
+  let out = [];
+  if((fx.onHit || []).length || (fx.onHitHero || []).length || (fx.condOnHit || []).length) out = addHitSrc(out, card && card.name);
+  for(const b of (matched || [])) if(b && b.rider && ((b.rider.onHit || []).length || (b.rider.onHitHero || []).length)) out = addHitSrc(out, b.src || (card && card.name));
+  if(gaSrc) out = addHitSrc(out, gaSrc);
+  return out;
+}
 function riderWords(r){
   if(!r) return "";
   if(r.noDrx) return r.noDrx === true
@@ -1248,6 +1263,34 @@ function makeEffects(ctx){
     return n;
   };
 
+  /* ARCANE DAMAGE TO AN ALLY (J35, tester 2026-12-05: "Frosting couldn't target the ally"). "Deal N arcane damage to any target"
+     declares its target as it is played (CR 1.4.5); an ally is a legal one. The ally takes it as an attack aimed at it does (judge's
+     `strike`, CR 1.4.5 branch): `game.damageAlly` (its life, its death, Watery Grave's face-down filing), the turn stamp on a new
+     graveyard entry, the corpse's own text (`allyDeath`, not attacking), "you've dealt damage" and "you've dealt arcane damage" for
+     the dealer. No hero prevention stands in front of it (a hero's ward, arcane barrier and arcane shield guard the hero), and it is
+     not damage to a hero (`creditHeroDmg`, the fused "deals damage to a hero" gate: `_dmgWayAlly`). A target gone by resolution is
+     an illegal target and the damage does nothing (CR 1.4.5). */
+  const arcaneAlly = (n, tg, amount, srcName) => {
+    const left = Math.max(0, amount|0);
+    const sd = n.sides[tg.side] || {};
+    const dying = (sd.board || []).find(b => b && b.uid === tg.uid);
+    if(!dying) return L(n, `${srcName}: its target is no longer there — the arcane damage does nothing.`);
+    if(left <= 0) return n;
+    const out = G.damageAlly(n, tg.side, tg.uid, left, {ceases: c => P.ceasesToExist(c)});
+    n = out.game;
+    n = L(n, `${srcName}: ${left} arcane damage to ${dying.card.name}.`);
+    (out.msgs || []).forEach(m => { n = L(n, m); });
+    n = creditArc(n, actorOf(n), null);
+    n = creditDmg(n, actorOf(n), left);
+    n._dmgWay = (n._dmgWay || 0) + left;
+    n._dmgWayAlly = true;
+    if(out.killed){
+      n.sides = n.sides.map((x, i) => i !== tg.side ? x : {...x, grave: (x.grave || []).map(c => c._gy == null ? {...c, _gy: n.turn} : c)});
+      n = allyDeath(n, dying.card, tg.side, false).game;
+    }
+    return n;
+  };
+
   /* ---- ONE EXIT, ONE PAYOUT (v4.29) ---------------------------------
 
      Every route that takes a card off the board and files it to a
@@ -1897,7 +1940,12 @@ function makeEffects(ctx){
          ALL dead: there was nowhere for a prevention to stand. Driven
          before the fix, five arcane through arcane-ward 3 AND shield 3
          dealt five. `arcaneHit` is where every one of them now applies. */
-      else if(k==="arcane"){ const total=v+act(n).amp; actMut(n).amp=0; n=arcaneHit(n, 1-actorOf(n), total, srcName); }
+      else if(k==="arcane"){ const total=v+act(n).amp; actMut(n).amp=0;
+        /* "ANY TARGET" AIMED AT AN ALLY (J35): the play's declared target (`_arcTgt`, set by `execute` from the caller's CR 1.4.5
+           target and spent by the first "any target" clause it meets, so no later trigger inherits it) */
+        const tg = op[2] === "any" && n._arcTgt && n._arcTgt.kind === "ally" ? n._arcTgt : null;
+        if(tg){ n._arcTgt = null; n = arcaneAlly(n, tg, total, srcName); }
+        else n=arcaneHit(n, 1-actorOf(n), total, srcName); }
       /* "ARCANE DAMAGE EQUAL TO THE NUMBER OF <TOKENS> THEY CONTROL" (v4.72)
          — Ice Eternal's fused rider. Counted when the op RUNS, which the late
          pass puts after the tokens the card just created, then dealt as an
@@ -1954,7 +2002,7 @@ function makeEffects(ctx){
         if(op[2] || op[3]){
           actMut(n).buffQ = [...(act(n).buffQ||[]),
             Object.assign({amt:v, q:op[2]||null, rider:op[3]||null}, op[4] ? {once:true} : {},
-                          op[3] && op[3].noDrx ? {src: srcName} : {})];
+                          op[3] && (op[3].noDrx || (op[3].onHit || []).length || (op[3].onHitHero || []).length) && srcName ? {src: srcName} : {})];
           const who = op[2] ? P.qualLabel(op[2], {colour: false}).replace(/^an? /, "") : "attack";
           const hue = P.qualColour(op[2]);
           n=L(n,`Next ${who}${v ? " +" + v : ""}${hue ? " if it is " + hue : ""}${riderWords(op[3])}.`); }
@@ -2031,7 +2079,7 @@ function makeEffects(ctx){
            grant and is applied only to the attack that actually collects
            the go again — see `takeGaNext` and its call site. */
         const rider = op[2] || null;
-        if(gq){ actMut(n).gaNextQ = [...(act(n).gaNextQ||[]), {q: gq, rider}];
+        if(gq){ actMut(n).gaNextQ = [...(act(n).gaNextQ||[]), {q: gq, rider, ...(rider && srcName ? {src: srcName} : {})}];
                 n=L(n,`${srcName || act(n).name}: ${sp(act(n))} next ${P.qualLabel(gq).replace(/^an? /,"")} this turn will carry go again`
                      +`${riderWords(rider)}.`); }
         /* NAMED, BOTH OF THEM (v5.08): the source, because the line that
@@ -4787,6 +4835,9 @@ function makeEffects(ctx){
       n = L(n, `${card.name} came out of the arsenal with ${card._arsKw.join(" and ")}.`);
     }
     n._dmgWay  = 0;         // and so is the damage trace, for the same reason again
+    n._dmgWayAlly = false;  // …and whether any of it landed on an ally (J35: "deals damage to a hero" asks)
+    /* J35: an "any target" arcane clause's declared target, when it is an ally (CR 1.4.5); spent by the first such clause */
+    n._arcTgt = !(P.isAttack(card)) && opts && opts.target && opts.target.kind === "ally" ? opts.target : null;
     n._dmgDeferred = 0;     // …and how many of this card's hits wait on a soak sheet (v4.77)
     n._discDeferred = 0;    // …and how many of its discards wait on the discarder's choice (v4.81)
     n._arsWay  = 0;         // …and the cross-seat arsenal count (v3.88)
@@ -5126,7 +5177,7 @@ function makeEffects(ctx){
           if(hd){ nn = L(hd, `${card.name}: that waits on which card is discarded.`); continue; }
         }
         if(!thisWayMet(cond, {disc: nn._discWay, dmg: nn._dmgWay, ars: nn._arsWay,
-                              took: nn._tookWay, fused})){
+                              took: nn._tookWay, fused, ally: !!nn._dmgWayAlly})){
           nn = L(nn, wayMissLine(card.name, cond));
           continue;
         }
@@ -5497,12 +5548,13 @@ function makeEffects(ctx){
          token.\"" `qRider` above gathers the same shape off `buffQ`; this
          is its `gaNextQ` twin, joined into the same `pend.onHit` below so
          neither list has to know the other exists. */
-      let gaRider = [], gaRiderHero = [];
+      let gaRider = [], gaRiderHero = [], gaSrc = null;
       { const _gq = takeGaNext(n, card, qCtx);
         if(_gq){ ga = true; n = L(n, `${card.name} is what that grant was waiting for — go again.`);
           if(_gq.rider){
             gaRider = _gq.rider.onHit || [];
             gaRiderHero = _gq.rider.onHitHero || [];
+            if(gaRider.length || gaRiderHero.length) gaSrc = _gq.src || null;
             if(gaRider.length || gaRiderHero.length)
               n = L(n, `${card.name} carries a granted ability into the chain.`); } } }
       /* THE DEFENDER CAP RIDES ON `pend` (v3.64), taken here for the same
@@ -5810,7 +5862,7 @@ function makeEffects(ctx){
          and that this play IS an attack), so the answer travels with the
          link rather than being re-derived over there — v3.24's rule about
          an argument threaded through two call sites. */
-      n.pend = {card, from, by: actorOf(n), defCap: _cap || null, total, ga, _qCtx: qCtx, ops:fx.ops.filter(o=>o[0]!=="reveal"&&o[0]!=="revPitch"&&o[0]!=="revColorPitch"&&o[0]!=="payOrLose"&&o[0]!=="perBoost"&&o[0]!=="perChainHit"&&o[0]!=="perEquipDef"&&o[0]!=="piercing"&&!preRan.has(o)), onHit:[...fx.onHit, ...qRider, ...gaRider, ...smRider], onHitHero:[...(fx.onHitHero||[]), ...qRiderHero, ...gaRiderHero], condOnHit:[...(fx.condOnHit||[]), ...qRiderCond], ...(qNoDrx.length ? {noDrx: qNoDrx} : {}), chargedWay, fused, ...(loseKwOf(_loseKw, _qr).length ? {loseKw: loseKwOf(_loseKw, _qr)} : {}), ...(smCand ? {_sm: smCand} : {}), lateConds:fx.conds.filter(x=>isLateCond(x.cond)), lateOps:[...fx.ops.filter(o=>o[0]==="perEquipDef"||o[0]==="piercing"), ...(_pierce ? [["piercing", _pierce]] : [])], runeOnHit, ...(usurped ? {usurped: true} : {})};
+      n.pend = {card, from, by: actorOf(n), defCap: _cap || null, total, ga, _qCtx: qCtx, ops:fx.ops.filter(o=>o[0]!=="reveal"&&o[0]!=="revPitch"&&o[0]!=="revColorPitch"&&o[0]!=="payOrLose"&&o[0]!=="perBoost"&&o[0]!=="perChainHit"&&o[0]!=="perEquipDef"&&o[0]!=="piercing"&&!preRan.has(o)), onHit:[...fx.onHit, ...qRider, ...gaRider, ...smRider], onHitHero:[...(fx.onHitHero||[]), ...qRiderHero, ...gaRiderHero], condOnHit:[...(fx.condOnHit||[]), ...qRiderCond], ...(qNoDrx.length ? {noDrx: qNoDrx} : {}), chargedWay, fused, ...(loseKwOf(_loseKw, _qr).length ? {loseKw: loseKwOf(_loseKw, _qr)} : {}), ...(smCand ? {_sm: smCand} : {}), lateConds:fx.conds.filter(x=>isLateCond(x.cond)), lateOps:[...fx.ops.filter(o=>o[0]==="perEquipDef"||o[0]==="piercing"), ...(_pierce ? [["piercing", _pierce]] : [])], runeOnHit, ...(usurped ? {usurped: true} : {}), ...(hitSrcOf(card, fx, _qr, gaSrc).length ? {hitSrc: hitSrcOf(card, fx, _qr, gaSrc)} : {})};
       n.stack = [{k:"atk", label:`${card.name} — attack ${total}`}];
       /* ---- "WHEN THIS ATTACKS A HERO, …" FIRES AT DECLARATION (v3.46) --
          An attacks-trigger goes on the stack ABOVE the attack that
@@ -8114,7 +8166,7 @@ function makeEffects(ctx){
        sword) and the direction the fairness sweep exists to catch. */
     const riderOK = !fx.onHitQ || (n.pend && qualMatches(fx.onHitQ, n.pend.card, qo));
     if(rider && rider.length && n.pend && riderOK){
-      n.pend = {...n.pend, onHit: [...(n.pend.onHit || []), ...rider]};
+      n.pend = {...n.pend, onHit: [...(n.pend.onHit || []), ...rider], hitSrc: addHitSrc(n.pend.hitSrc, c.name)};
       n = L(n, `${c.name}: ${n.pend.card.name} carries its rider — it pays out if it connects.`);
     } else if(rider && rider.length && n.pend && !riderOK){
       n = L(n, `${c.name}: ${n.pend.card.name} is not ${P.qualLabel(fx.onHitQ)} — the rider does not attach.`);
@@ -8124,7 +8176,7 @@ function makeEffects(ctx){
        and the same restriction governs it. */
     const riderH = fx.onHitHero && fx.onHitHero.length ? fx.onHitHero : null;
     if(riderH && n.pend && riderOK){
-      n.pend = {...n.pend, onHitHero: [...(n.pend.onHitHero || []), ...riderH]};
+      n.pend = {...n.pend, onHitHero: [...(n.pend.onHitHero || []), ...riderH], hitSrc: addHitSrc(n.pend.hitSrc, c.name)};
       n = L(n, `${c.name}: ${n.pend.card.name} carries its rider — it pays out if it hits a hero.`);
     }
     /* `fx.ga` on an attack reaction is the TARGET's go again unless the
@@ -8405,7 +8457,7 @@ function makeEffects(ctx){
     let smNow = 0;
     if((n.pend._sm || 0) > 0 && foe(n).marked){
       smNow = n.pend._sm;
-      n.pend = {...n.pend, onHit: [...(n.pend.onHit || []), ["ga"]]};
+      n.pend = {...n.pend, onHit: [...(n.pend.onHit || []), ["ga"]], hitSrc: addHitSrc(n.pend.hitSrc, n.pend.card.name)};
       n = L(n, `${n.pend.card.name} strikes from stealth at a marked hero — +${smNow} power, and go again if it lands.`);
     }
     /* A STANDING GRANT CAN BE NEGATIVE (v6.47, Herald of Victoria's -1{p}); power floors at 0. */
@@ -8954,7 +9006,7 @@ function makeEffects(ctx){
         }
         const h = _atHit;                  /* the board at the hit, above */
         const met = /^way:/.test(cond)
-            ? thisWayMet(cond, {disc: n._discWay, dmg: n._dmgWay, ars: n._arsWay, took: n._tookWay})
+            ? thisWayMet(cond, {disc: n._discWay, dmg: n._dmgWay, ars: n._arsWay, ally: !!n._dmgWayAlly, took: n._tookWay})
           : cond==="charged" ? (act(h).hist.charged||0)>0
           /* A LIST SINCE v4.56, AND RENAMED WITH THE SHAPE — `chargedPitch`
              was a scalar naming the one card charged, and "any number of
@@ -11236,8 +11288,10 @@ function thisWayMet(cond, trace){
      "TO A HERO" IS SATISFIED BY CONSTRUCTION, and that is measured rather
      than assumed: both `arcane` call sites pass `1 - actorOf(n)`, the
      opposing SEAT, so arcane in this engine never reaches an ally. If a
-     route to one is ever built, this gate needs the target back. */
-  if(cond === "way:dealtFused") return (t.dmg||0) > 0 && !!t.fused;
+     route to one is ever built, this gate needs the target back.
+     J35 BUILT THAT ROUTE: an "any target" clause aimed at an ally sets `ally` on the trace (`_dmgWayAlly`), and damage
+     to an ally is not damage to a hero. */
+  if(cond === "way:dealtFused") return (t.dmg||0) > 0 && !!t.fused && !t.ally;
   /* "THEN IF THIS WAS FUSED" (v4.72) — Ice Eternal. The gate is a fact about
      the PLAY, and it is late only because the printed "then" orders its
      payload after the card's own ops (the Frostbites it counts). */

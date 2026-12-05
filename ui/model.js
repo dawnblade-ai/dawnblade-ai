@@ -45,6 +45,20 @@ const selI0 = (sel, selArs, hand) => { const u = selArs ? selArs.uid : sel && se
 
 /* view + what is legal -> everything the table draws.
    ctx: {seat, holder, legal(a), game: {slotOf, gearDef}, paySum(sideView), hitOf(view), wallOf(sideView, view), defOf(uid)?, defending, art[2], name(seat), ui: {sel, insp, ref, sl, menu}} */
+/* J37: a card the on-hit chip names, found where this seat may see it (the link, the chain, the stack, either side's public zones,
+   your own hand) — a name the view cannot place stays a name (`judge.hitNow`'s `more`) */
+function seenCard(v, name){
+  const hit = c => c && c.name === name && !c.hidden ? c : null;
+  const zone = z => (z || []).map(x => x && x.card ? x.card : x).find(hit) || null;
+  if(v.pend && hit(v.pend.card)) return v.pend.card;
+  const f = zone(v.chainCards) || zone((v.stack || []).map(e => e && e.card));
+  if(f) return f;
+  for(const sd of (v.sides || [])){ if(!sd) continue;
+    const g = zone(sd.grave) || zone(sd.board) || zone(sd.gear) || zone(sd.pitch) || zone(sd.banished) || zone(sd.hand) || zone(sd.arsenal);
+    if(g) return g; }
+  return null;
+}
+
 function model(v, ctx){
   const me = ctx.seat, you = v.sides[me], opp = v.sides[1 - me], L = ctx.legal, ui = ctx.ui || {};
   const mine = ctx.holder === me && !v.over;
@@ -123,7 +137,8 @@ function model(v, ctx){
 
   const bout = (sd, seatIdx) => {
     const frac = sd.maxHp > 0 ? Math.max(0, Math.min(1, sd.hp / sd.maxHp)) : 0;
-    return {life: sd.hp, frac, low: frac <= 0.25, turn: v.turnPlayer === seatIdx, art: ctx.art[seatIdx], name: ctx.name(seatIdx)};
+    /* J34 (tester 2026-12-05): who HOLDS PRIORITY (the seat the table waits on, `ctx.holder`) glows at its life bar */
+    return {life: sd.hp, frac, low: frac <= 0.25, turn: v.turnPlayer === seatIdx, prio: ctx.holder === seatIdx && !v.over, art: ctx.art[seatIdx], name: ctx.name(seatIdx)};
   };
 
   /* the centre's half: the marks (action points, resources), their hand as backs, and THE ARENA (the permanents). Equipment, the
@@ -172,6 +187,11 @@ function model(v, ctx){
     const power = ln ? ln.power : ctx.hitOf(v), wallN = ln ? ln.wall : defSd ? ctx.wallOf(defSd, v) : 0;
     const wallDef = c => ln && ln.vals[c.uid] != null ? ln.vals[c.uid] : c.def;
     if(ln) chain.pow = ln.power;
+    /* J37 (tester 2026-12-05): the link's live on-hit clauses and the cards that put them there (`judge.hitNow`): the chain wears an ON HIT chip */
+    const oh = ctx.onHit ? ctx.onHit(v) : null;
+    if(oh){ const cards = oh.from.map(nm => seenCard(v, nm)).filter(Boolean);
+      chain.onHit = {n: oh.from.length + (oh.more && oh.from.length ? 1 : 0) || 1, cards, more: oh.more,
+        text: oh.more && !cards.length ? "A granted ability pays out if this hits" : null}; }
     /* J15 (Alpha M5): once the damage step has dealt it, the figure is what LANDED (`pend.dealt`, after prevention: CR 7.5.5), said
        in the past ("Dealt"), never the forecast still standing through the damage and resolution steps */
     const dealt = v.pend && v.pend.dealt != null ? v.pend.dealt : null;
@@ -237,7 +257,9 @@ function model(v, ctx){
     const n = blockH.size + blockG.size;
     primary = L({t: "pass"}) == null ? {label: n ? "Block with " + n : "No block", act: {t: "pass"}} : {label: "Waiting for " + foe, disabled: true};   /* a declaration hands priority to them */
   } else if(mine){
-    if(sel && targets && tgtSpec !== "hero") primary = {label: "Attack " + targets.find(t => t.on).name, play: {...sel, a: {...sel.a, target: tgtSpec}}};
+    /* J35: an arcane "any target" card aimed at an ally says where it goes ("Play at <ally>"), never "Attack" */
+    if(sel && targets && tgtSpec !== "hero"){ const on = targets.find(t => t.on);
+      primary = {label: (on.arc ? "Play at " : "Attack ") + on.name, play: {...sel, a: {...sel.a, target: tgtSpec}}}; }
     else if(sel) primary = {label: (sel.verb || (sel.a.t === "activate" ? "Activate " : "Play ")) + nm, play: targets ? {...sel, a: {...sel.a, target: tgtSpec}} : sel};
     else if(L({t: "endTurn"}) == null) primary = {label: "End turn", act: {t: "endTurn"}};
     else if(L({t: "pass"}) == null) primary = {label: "Pass", act: {t: "pass"}};
@@ -249,13 +271,15 @@ function model(v, ctx){
   if(passLike && !sel && !selArs) primary.go = arsStep ? !(you.hand || []).some(c => L({t: "arsenal", uid: c.uid}) == null) : !!ctx.moves && ctx.moves().length === 0;
   /* THE CHANNEL (Alpha M4, docs/ALPHA.md §1, user 2026-12-03/04): a primary that acts is HELD while a charge fills (`hold`, ms; ui/channel.js).
      ONE reader weighs a pass: does the judge list a move besides passing (`ctx.moves`, the same reader the green uses). A pass with a play
-     left is 2 s and purple (it replaced the two-tap arming and J9/J26's plans); with nothing left 0.5 s and green; a play, a block, a
+     left is 1.5 s and purple (J33, user 2026-12-05: 2 s was a touch long; it replaced the two-tap arming and J9/J26's plans); with nothing left 0.5 s and green; a play, a block, a
      payment, the arsenal, the pitch order 1 s. Close and a disabled primary stay taps. */
   if(!primary.disabled && !primary.close && (primary.act || primary.play || primary.pitchDone)){
-    if(passLike){ primary.hold = primary.go ? 500 : 2000; if(!primary.go) primary.careful = true; }
+    if(passLike){ primary.hold = primary.go ? 500 : 1500; if(!primary.go) primary.careful = true; }
     else primary.hold = 1000;
   }
   primary.cls = lenClass(primary.label) + (primary.go ? " go" : primary.careful ? " careful" : "");
+  /* J34: the primary breathes while the move is yours (your priority, an enabled primary) — the table's `.prio` */
+  primary.prio = mine && !primary.disabled && !v.over;
 
   const stage = defending ? {ask: "Any blocks?"} : pitchStep ? {ask: "Pitch order?"} : arsStep ? {ask: "Arsenal?"} : {pill: pay ? "Paying" : pillOf(v), hot: !!pay || v.step === "reaction"};
 

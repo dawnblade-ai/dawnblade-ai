@@ -35,24 +35,19 @@ const run = () => R || (R = U.census());
 const PIN = [
   {
     "src": "/deals? (\\d+) arcane damage/",
-    "n": 19,
-    "why": "the TARGET phrase is the caller's routing — arcane goes to the opposing hero; an `instead` payload is flagged by the if/when handler",
+    "n": 14,
+    "why": "the TARGET phrase is the caller's routing — arcane goes to the opposing hero (\"any target\" is read whole since J35, v7.41: its play declares hero or ally); an `instead` payload is flagged by the if/when handler",
     "sentences": [
-      "deal 1 arcane damage to any target",
       "deal 1 arcane damage to target hero",
       "deal 1 arcane damage to the attacking hero",
       "deal 1 arcane damage to them",
-      "deal 2 arcane damage to any target",
       "deal 2 arcane damage to target hero",
       "deal 2 arcane damage to target opposing hero",
-      "deal 3 arcane damage to any target",
       "deal 3 arcane damage to target hero",
       "deal 3 arcane damage to target opposing hero",
-      "deal 4 arcane damage to any target",
       "deal 4 arcane damage to target hero",
       "deal 4 arcane damage to target opposing hero",
       "deal 4 arcane damage to them",
-      "deal 5 arcane damage to any target",
       "deal 5 arcane damage to target hero",
       "instead deal 4 arcane damage",
       "instead deal 5 arcane damage",
@@ -250,7 +245,8 @@ test("…and it SEES a loose match: a synthetic control through the same instrum
   I.begin(); const r1 = I.P.classifyClause("draw 2 cards"); const l1 = I.end();
   assert.equal(r1.status, "run");
   assert.ok(U.covers(l1[l1.length - 1].m0, l1[l1.length - 1].c), "a sentence read whole is not a leftover");
-  I.begin(); I.P.classifyClause("deal 3 arcane damage to any target"); const l2 = I.end();
+  /* J35 (v7.41): "…to any target" is read whole now (the play declares it), so the control is the hero form, still read in part */
+  I.begin(); I.P.classifyClause("deal 3 arcane damage to target hero"); const l2 = I.end();
   assert.equal(U.covers(l2[l2.length - 1].m0, l2[l2.length - 1].c), false,
     "a sentence a rule reads in part IS reported — or the census can never find one");
 });
@@ -267,7 +263,7 @@ test("the leftover set is pinned, family by family, with its reason", () => {
     assert.deepEqual(f.sentences, p.sentences, p.src + " — " + p.why);
     assert.ok(p.why && p.why.length > 20, "every family carries its reason");
   }
-  assert.equal(r.total, 72);
+  assert.equal(r.total, 67);   /* v7.41 J35: five "…arcane damage to any target" sentences are read whole now */
 });
 
 test("PREMISE: every opponent discard in the pool is ONE card", () => {

@@ -25,10 +25,10 @@ nothing happens. You play in a rhythm instead of tapping fast.
 
 | action | channel | ruling |
 |---|---|---|
-| **Pass while the judge has a legal non-pass play for you** | **2.0 s** | user |
+| **Pass while the judge has a legal non-pass play for you** | **1.5 s** | user (J33, 2026-12-05: "2 s is slightly too long, 1.5 would be better") |
 | **Pass with nothing you could play** | **0.5 s** | user |
 | **Open a card preview** (hold the card) | **1.0 s**; a tap anywhere closes it | user |
-| No blocks, with a legal block available | 2.0 s (same as pass) | user (approved the proposal) |
+| No blocks, with a legal block available | 1.5 s (same as pass) | user (approved the proposal; J33) |
 | **Make a play (incl. an attack) / confirm blocks** | **1.0 s** | user, 2026-12-04 |
 | **Confirm a payment** | **1.0 s** | user, 2026-12-04 |
 | **Enter a match or the queue** | **2.0 s** | user |

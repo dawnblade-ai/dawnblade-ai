@@ -98,7 +98,7 @@ const CARRIERS = {
   revealed: "revealed",
   chain: "names", chainHist: "names",
   "sides.name": "names", "sides.hero": "names", "sides.hist": "names", "sides.wardNext": "names",
-  "sides.hitNext": "names", "sides.buffQ": "names"
+  "sides.hitNext": "names", "sides.buffQ": "names", "sides.gaNextQ": "names"   /* J37: a granted rider names its public source */
 };
 /* The zones the view itself rules on (not carriers). */
 const ZONES = ["deck", "hand", "arsenal", "pitch", "grave", "banish", "soul", "board", "gear", "intimidated"];

@@ -391,7 +391,9 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 50 -> 51 AT v7.30: a new ACTION, `pitchOrder {uids}` — an action is no zone or side field, so the digest holds. */
   /* 51 -> 52 AT v7.31: a side field, `askPitch` (a NON-card field: the ledger list moves, so the digest moves), and the game key `pitchFor`. */
   /* 52 -> 53 AT v7.33: the `pay` pending gains `from: "prompt"` and `prompt` — `pending` ships whole, so the digest holds. */
-  assert.equal(W.WIRE_V, 53,
+  /* 53 -> 54 AT v7.41: a non-attack PLAY may carry `target` (J35, arcane "any target" at an ally; both peers must read it the same),
+     and `pend` gains `hitSrc` (J37) — `pend` ships whole, so the digest holds. */
+  assert.equal(W.WIRE_V, 54,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
   assert.equal(h, 1846597027,

@@ -136,7 +136,7 @@ test("Turn to Mindfire reads in full", {skip}, () => {
   H.db(); P.fxReset();
   const fx = P.fxParse(H.card("Turn to Mindfire", 1));
   assert.equal(fx.tier, "full");
-  assert.deepEqual(fx.ops, [["arcane", 5]]);
+  assert.deepEqual(fx.ops, [["arcane", 5, "any"]]);   /* J35: "any target" kept for the declared target */
   assert.deepEqual(fx.tapCost, {when: "dealt", ops: [["token", "ponder", 1, "self"]]});
 });
 

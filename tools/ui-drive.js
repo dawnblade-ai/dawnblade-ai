@@ -507,6 +507,20 @@ async function runStates(pw, browser, engine, vp, opts){
         ask(why.trim().length > 3, "refusal: tapping a card on their turn showed no reason");
         ask(await P.locator(".handrow .cd.refused").count() === 1, "refusal: the card has no refused ring");
         res.notes.push("refusal \"" + why.trim().slice(0, 40) + "\"");
+        /* J36 (tester 2026-12-05: "cards should be able to be reordered on the opponent's turn"): a refused tap selects nothing, so the
+           REFUSAL plate carries the ‹ › arrows; a move keeps the plate on the moved card */
+        const order = () => P.evaluate(() => [...document.querySelectorAll(".handrow .cd.hand:not(.xr)")].map(e => e.getAttribute("aria-label")));
+        const o0 = await order();
+        if(o0.length > 1){
+          const b0 = await P.locator('[data-b="ord-right"]').count() ? await P.locator('[data-b="ord-right"]').boundingBox() : null;
+          ask(b0 && b0.width >= 44 && b0.height >= 44, "J36: no reorder arrow on the refusal plate (" + JSON.stringify(b0) + ")");
+          if(b0){ await P.locator('[data-b="ord-right"]').click(); await P.waitForTimeout(120);
+            const o1 = await order(), want = o0.slice(); want[0] = o0[1]; want[1] = o0[0];
+            ask(JSON.stringify(o1) === JSON.stringify(want), `J36: the right arrow made ${JSON.stringify(o1)}, want ${JSON.stringify(want)}`);
+            ask(await P.locator(".peek .reason").count() === 1 && await P.locator('[data-b="ord-left"]').count() === 1, "J36: a move dropped the refusal plate");
+            await P.locator('[data-b="ord-left"]').click(); await P.waitForTimeout(120);
+            ask(JSON.stringify(await order()) === JSON.stringify(o0), "J36: the left arrow did not put it back");
+            res.notes.push("J36 reorder on their turn"); } }
       } else res.diffs.push("refusal: their turn was not reached to test a refused tap");
     }
     await a.context.close();
@@ -622,7 +636,7 @@ async function runStates2(pw, browser, engine, vp, opts){
     /* T9: end your turn; the arsenal question; select a card; SET IN ARSENAL (v7.28: the drop slot left with the lane) */
     {
       const P = await open(`?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0`);
-      /* v7.36 THE CHANNEL (Alpha M4): with plays to make, End turn is purple and asks a 2 s hold (the drive's click acts at once) */
+      /* v7.36 THE CHANNEL (Alpha M4): with plays to make, End turn is purple and asks a 1.5 s hold (J33) (the drive's click acts at once) */
       const careful = await P.locator('.hub [data-b="primary"].careful').count();
       ask(+(await P.locator('.hub [data-b="primary"]').getAttribute("data-hold").catch(() => 0) || 0) === 0, "T9: a drive's primary should carry no charge (DAWN_CHANNEL 0)");
       if(!careful) res.diffs.push("T9: End turn with plays to make is not purple");
@@ -829,6 +843,66 @@ async function runStates4(pw, browser, engine, vp, opts){
    Tapping it shows one chip per attack-target (hero first, lit), every chip >= 44 px, inside the viewport, clear of the hub and the
    hand; tapping the ally's chip lights it, says it cannot be blocked, and the primary names it; pressing the primary (and paying)
    puts the attack on the chain AT THE ALLY (the engine's `pend.target`). */
+/* J35 (tester 2026-12-05: "Frosting couldn't target the ally"): an arcane "any target" card in hand while their ally stands opens
+   the same chooser, captioned "Target" (no "can't be blocked" hint); the ally chip makes the primary "Play at <ally>", and the
+   play lands on the ally, not the hero. Iyslander vs Gravy: the AI fields pirate allies; the drive plays on until one stands. */
+async function runArcTarget(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  let a = null, how = "";
+  const pred = `(st, v, J) => J.waitingOn(st) === 0 && st.turnPlayer === 0 && st.phase === "action" && !st.pend && !(st.stack || []).length
+      && J.targets(st, 1, null).some(t => t._target.kind === "ally")
+      && st.sides[0].hand.some(c => DawnParser.arcAnyTarget(c) && J.legal(st, {t: "play", uid: c.uid, from: "hand"}, 0) === null)`;
+  try {
+    for(const seed of [1, 2, 3, 4, 5, 6]){
+      if(a) await a.context.close();
+      a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=iyslander&foe=gravy&seed=${seed}&first=0&pace=0&search=0` + UNASKED, errors, opts.art);
+      await a.page.waitForSelector(".stage[data-state] .bout", { timeout: 15000 });
+      for(let k = 0; k < 120; k++){
+        how = await a.page.evaluate(advanceTo(pred));
+        if(how === "ok" || how === "over" || /refused|no action|not reached/.test(how)) break;
+        await a.page.waitForTimeout(150);
+      }
+      if(how === "ok"){ res.notes.push("J35 seed " + seed); break; }
+    }
+    if(how !== "ok"){ res.notes.push("J35: no ally + arcane card reached (" + how + ") — skipped"); throw null; }
+    const P = a.page; await settle(P);
+    const pick = await P.evaluate(() => { const st = DawnUIApp.session().state(), J = DawnJudge;
+      const c = st.sides[0].hand.find(c => DawnParser.arcAnyTarget(c) && J.legal(st, {t: "play", uid: c.uid, from: "hand"}, 0) === null);
+      const al = J.targets(st, 1, null).find(t => t._target.kind === "ally");
+      return { name: c.name, uid: c.uid, i: st.sides[0].hand.indexOf(c), ally: al.name.split(",")[0], allyUid: al._target.uid, hp: st.sides[1].hp }; });
+    const card = P.locator(`.handrow [data-b="hand-${pick.i}"]`);
+    await card.scrollIntoViewIfNeeded(); await card.click(); await P.waitForTimeout(150);
+    const chips = P.locator('.tgts .tgt');
+    ask(await chips.count() >= 2, `J35: ${pick.name} opened no target chooser (${await chips.count()} chips)`);
+    ask(/^target$/i.test((await P.locator('[data-b="target-cap"]').innerText().catch(() => "")).trim()), "J35: the chooser should be captioned 'Target' (" + await P.locator('[data-b="target-cap"]').innerText().catch(() => "") + ")");
+    const k = await P.evaluate(u => [...document.querySelectorAll(".tgts .tgt")].findIndex(e => /ally|life/i.test(e.textContent) && !/^you/i.test(e.textContent)), pick.allyUid);
+    await chips.nth(Math.max(1, k)).click(); await P.waitForTimeout(120);
+    ask(await P.locator('[data-b="target-hint"]').count() === 0, "J35: an arcane target should not say 'can't be blocked'");
+    const lab = await primaryText(P);
+    ask(/^play at /i.test(lab), `J35: the primary should read 'Play at <ally>' (${lab})`);
+    if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `j35-${engine}-${vp[0]}x${vp[1]}.png`) });
+    await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(150);
+    for(let j = 0; j < 30; j++){
+      const st = await P.evaluate(() => { const s = DawnUIApp.session().state(); return { pay: !!(s.pending && s.pending.kind === "pay") }; });
+      if(!st.pay) break;
+      const r = P.locator(".handrow .cd.ready").first(); if(await r.count()) await r.click().catch(() => {}); await P.waitForTimeout(60);
+      if(!(await P.locator('.hub [data-b="primary"]').isDisabled().catch(() => true))) await P.locator('.hub [data-b="primary"]').click().catch(() => {});
+      await P.waitForTimeout(80);
+    }
+    const sent = await P.evaluate(u => DawnUIApp.session().replay().actions.filter(x => x.s === 0 && x.a.t === "play" && String(x.a.uid) === String(u)).map(x => x.a.target), pick.uid);
+    ask(sent.length === 1 && String(sent[0]) === String(pick.allyUid), `J35: ${pick.name} was sent with target ${JSON.stringify(sent)}, not the ally ${pick.allyUid}`);
+    await P.waitForTimeout(400);
+    const after = await P.evaluate(u => { const st = DawnUIApp.session().state(); const b = (st.sides[1].board || []).find(x => x.uid === u);
+      return { hp: st.sides[1].hp, life: b ? b.life : null }; }, pick.allyUid);
+    ask(after.hp === pick.hp, `J35: the hero behind the ally took damage (${pick.hp} -> ${after.hp})`);
+    res.notes.push(`J35 ${pick.name} -> ${pick.ally} (${after.life == null ? "dead" : after.life + " life"})`);
+  } catch(e){ if(e) res.bad.push("drive error: " + String(e && e.message || e).split("\n")[0]); }
+  if(a) await a.context.close();
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
 async function runTargets(pw, browser, engine, vp, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
   const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
@@ -890,7 +964,7 @@ async function runTargets(pw, browser, engine, vp, opts){
 }
 
 /* ---------- Alpha M4: THE CHANNEL (ui/channel.js), with the real charges (`channel=1`) ----------
-   iyslander vs viserai (seed 2, you on the play): End turn with plays left asks 2 s (purple) — a 0.4 s press does nothing, the fill runs
+   iyslander vs viserai (seed 2, you on the play): End turn with plays left asks 1.5 s (purple) — a 0.4 s press does nothing, the fill runs
    while held, a full hold ends the turn; a selected play asks 1 s — a 0.4 s press does nothing, a 1.2 s hold opens its payment. */
 async function runChannel(pw, browser, engine, vp, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
@@ -906,7 +980,7 @@ async function runChannel(pw, browser, engine, vp, opts){
       await P.waitForTimeout(Math.max(0, ms - 250)); await P.mouse.up(); await P.waitForTimeout(150); return mid; };
     const turn0 = await P.evaluate(() => DawnUIApp.session().state().turn);
     ask(/^end turn$/i.test(await primaryText(P)), "CH: the primary should read End turn (" + await primaryText(P) + ")");
-    ask(+(await pr.getAttribute("data-hold")) === 2000 && await P.locator('.hub [data-b="primary"].careful').count() === 1, "CH: End turn with plays left should ask 2000 ms, purple (" + await pr.getAttribute("data-hold") + ")");
+    ask(+(await pr.getAttribute("data-hold")) === 1500 && await P.locator('.hub [data-b="primary"].careful').count() === 1, "CH: End turn with plays left should ask 1500 ms, purple (" + await pr.getAttribute("data-hold") + ")");
     /* a play first: 1 s */
     const c = P.locator(".handrow .cd.hand.ready").first();
     await c.click(); await P.waitForTimeout(120);
@@ -922,9 +996,9 @@ async function runChannel(pw, browser, engine, vp, opts){
       mid = await hold(400);
       ask(mid.charging && mid.w > 0, "CH: End turn does not fill while held");
       ask(await P.evaluate(t => DawnUIApp.session().state().turn === t && DawnUIApp.session().state().phase === "action", turn0), "CH: a 0.4 s press ended the turn");
-      await hold(2250);
-      ask(await P.evaluate(t => { const s = DawnUIApp.session().state(); return s.turn !== t || s.phase !== "action"; }, turn0), "CH: a 2.25 s hold did not end the turn");
-      res.notes.push("CH play 1 s · end turn 2 s");
+      await hold(1750);
+      ask(await P.evaluate(t => { const s = DawnUIApp.session().state(); return s.turn !== t || s.phase !== "action"; }, turn0), "CH: a 1.75 s hold did not end the turn");
+      res.notes.push("CH play 1 s · end turn 1.5 s");
     } else res.diffs.push("CH: the play left no End turn to hold (" + await primaryText(P) + ")");
   } catch(e){ res.bad.push("drive error: " + String(e && e.message || e).split("\n")[0]); }
   if(a) await a.context.close();
@@ -1494,6 +1568,7 @@ async function main(){
       if(want("states4")) for(const vp of VIEWPORTS) report(await runStates4(pw, browser, engine, vp, o), "states4");
       if(want("states3")) for(const vp of VIEWPORTS) report(await runStates3(pw, browser, engine, vp, o), "states3");
       if(want("targets")) for(const vp of VIEWPORTS) report(await runTargets(pw, browser, engine, vp, o), "targets");
+      if(want("targets")) for(const vp of VIEWPORTS) report(await runArcTarget(pw, browser, engine, vp, o), "targets");
       if(want("channel")) for(const vp of VIEWPORTS) report(await runChannel(pw, browser, engine, vp, o), "channel");
       if(want("mat")) for(const vp of VIEWPORTS) report(await runMat(pw, browser, engine, vp, o), "mat");
       if(want("mat") && engine === "chromium") report(await runPanFrames(pw, browser, engine, o), "panfps");

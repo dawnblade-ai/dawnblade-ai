@@ -1,3 +1,22 @@
+## v7.41 — the tester round: J33–J37 (iPhone, v7.38, Iyslander vs Gravy Bones)
+
+- **J33 — the pass hold is 1.5 s.** Pass / No block while the judge lists another play for you charged 2 s ("slightly too long,
+  1.5 would be better"); now 1.5 s (`ui/model.js`, ALPHA §1's table). Nothing else to do stays 0.5 s; a play 1 s.
+- **J34 — who holds priority glows.** The seat the table waits on wears a breathing halo on its life bar and portrait, in its own
+  colour, and the primary breathes (a brass ring + a brightness pulse) while the move is yours. Reduced motion: a steady ring.
+- **J35 — arcane "any target" can hit an ally.** Frosting, Ice Bolt, Aether Hail, Arcane Twining, Photon Splicing, Turn to
+  Mindfire, Aether Icevein and Polar Cap now declare their target as they are played (CR 1.4.5): the parser keeps the
+  target word (`["arcane", n, "any"]`, `parser.arcAnyTarget`), the judge accepts the opposing hero or one of their allies and
+  refuses anything else (`targetWhy`), and the damage lands on the ally (`effects` `arcaneAlly`: its life, its death and Watery
+  Grave, the turn stamp; never the hero behind it; "deals damage to a hero" is not met by it). The table's target chooser opens
+  for these cards ("Target", the primary reads "Play at <ally>"). Own-side targets and on-hit "any target" are not offered yet
+  (`tools/approx.js` `arcane-any-target-opposing-only`). WIRE_V 54.
+- **J36 — reorder your hand on their turn.** A tap on a card you can't play explains why; that explanation now carries the
+  ‹ › arrows, and a move keeps it on the card (`ui/table.js`).
+- **J37 — the ON HIT chip.** When the attack in flight carries a "when this hits" clause, a brass ON HIT chip sits under it; a
+  tap opens the cards that put each clause there (its own text, a next-attack grant like Warrior's Valor or Drop the Anchor, an
+  attack reaction's rider). The engine stamps the source on the link (`pend.hitSrc`); `judge.hitNow` is the reader.
+
 ## v7.40 — ALPHA M7a: Back and the primary in the thumb zone (J10 / ALPHA §3), ui/menu.js
 
 - **Make room:** `ui/flow.js` had 18 bytes left under the 60 KiB cap. The F8 menu (Sound, Speed, the game log, Coach's call,

@@ -194,9 +194,9 @@ test("the green pass: a pass-like primary is green exactly when the judge lists 
 });
 
 /* ALPHA M4 THE CHANNEL (docs/ALPHA.md §1, user 2026-12-03/04): the primary says how long it must be held (`hold`, ms). ONE reader decides a
-   pass's weight: does the judge list a move besides passing (`ctx.moves`). A pass with plays left is 2 s and purple; with none, 0.5 s and
+   pass's weight: does the judge list a move besides passing (`ctx.moves`). A pass with plays left is 1.5 s (J33) and purple; with none, 0.5 s and
    green; a play, a block, a payment, the arsenal, the pitch order 1 s; Close and a disabled primary are taps. The two-tap arming is gone. */
-test("M4: the channel — a pass with plays is 2 s (purple), with none 0.5 s (green); a play 1 s; Close a tap; no two-tap arming", () => {
+test("M4: the channel — a pass with plays is 1.5 s (purple), with none 0.5 s (green); a play 1 s; Close a tap; no two-tap arming", () => {
   const st = deal("iyslander", "viserai", "2");
   const mk = (moves, ui) => T.model(env.DawnView.view(st, 0), { seat: 0, holder: J.waitingOn(st), legal: a => J.legal(st, a, 0), ui: ui || {},
     defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
@@ -204,7 +204,7 @@ test("M4: the channel — a pass with plays is 2 s (purple), with none 0.5 s (gr
   const real = mk(() => J.moves(st, 0));
   assert.ok(J.moves(st, 0).length > 0, "the fixture has plays");
   assert.strictEqual(real.primary.label, "End turn");
-  assert.strictEqual(real.primary.hold, 2000, "a pass while the judge lists a play: 2 s");
+  assert.strictEqual(real.primary.hold, 1500, "a pass while the judge lists a play: 1.5 s (J33)");
   assert.ok(real.primary.careful && / careful$/.test(real.primary.cls), "and purple");
   const none = mk(() => []);
   assert.strictEqual(none.primary.hold, 500, "a pass with nothing else to do: 0.5 s");
@@ -425,4 +425,18 @@ test("M6 J24: a hand card's cost and power stamps are the judge's live numbers (
   });
   assert.ok(items > 300, "only " + items + " hand items were looked at");
   assert.ok(seen.cost > 0 && seen.pow > 0, "a live cost AND a live power different from print were never seen: " + JSON.stringify(seen));
+});
+
+/* J34 (tester 2026-12-05): "the player with priority should be highlighted or flashing at the health bar, and the button even more
+   obvious". The seat the table waits on (`ctx.holder`) wears `prio` on its bout side; the primary wears it only while the move is yours. */
+test("J34: priority — the holder's bout side glows; the primary breathes only on your priority", () => {
+  const st = deal("iyslander", "viserai", "2");
+  const mk = holder => T.model(env.DawnView.view(st, 0), { seat: 0, holder, legal: a => J.legal(st, a, 0), ui: {},
+    defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
+    hitOf: () => null, wallOf: () => 0, moves: () => J.moves(st, 0) });
+  const mine = mk(0), theirs = mk(1);
+  assert.deepStrictEqual(mine.bout.map(b => !!b.prio), [true, false], "your priority: your bar");
+  assert.ok(mine.primary.prio && !mine.primary.disabled, "your priority: the primary breathes");
+  assert.deepStrictEqual(theirs.bout.map(b => !!b.prio), [false, true], "their priority: their bar");
+  assert.ok(!theirs.primary.prio, "their priority: the primary is still");
 });

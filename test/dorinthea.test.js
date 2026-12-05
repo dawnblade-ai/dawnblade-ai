@@ -966,7 +966,7 @@ function valorLine(o){
 test("the granted ability reaches the attack that collects the buff", {skip}, () => {
   const r = valorLine({});
   assert.deepStrictEqual(r.afterBuff.sides[0].buffQ,
-    [{amt: 3, q: {g: [["weapon"]]}, rider: {onHit: [["ga"]]}}],
+    [{amt: 3, q: {g: [["weapon"]]}, rider: {onHit: [["ga"]]}, src: "Warrior's Valor"}],   /* J37: the granting card is named */
     "the rider waits on the buff, not on the card that granted it");
 
   assert.strictEqual(r.declared.pend.total, (r.blade.power || 0) + 3, "the pump landed");

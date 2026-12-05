@@ -58,7 +58,7 @@ function press(tap, hold){
 function Bout(p){
   const [a, b] = p.m.bout, medal = p.m.medal;
   const side = (s, cls) => html`
-    <div class=${"side " + cls} data-b=${"bout-" + cls}>
+    <div class=${"side " + cls + (s.prio ? " prio" : "")} data-b=${"bout-" + cls}>
       <div class=${"por" + (s.turn ? " turn" : "")} style=${s.art ? "background-image:url(" + s.art + ")" + (cls === "opp" ? ";background-position:50% 14%" : "") : ""}>${p.onPor ? html`<i class="porhit" data-tap role="button" data-b=${"por-" + cls} aria-label=${cls === "you" ? "Your board" : "Their board"} aria-pressed=${p.page === cls} onClick=${p.onPor(cls)}></i>` : null}</div>
       <div class="col"><div class=${"bar" + (s.low ? " low" : "")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i>${s.threat ? html`<i class="threat" data-b=${"threat-" + cls} style=${(cls === "opp" ? "right:" : "left:") + (s.threat.at * 100).toFixed(1) + "%;width:" + (s.threat.w * 100).toFixed(1) + "%"}></i>` : null}<i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
       <div class=${"life" + (s.low ? " low" : "")} data-b="life">${s.life}<div class="pop" data-b="pop" style="opacity:0"></div></div>
@@ -107,7 +107,7 @@ function Stage(p){
     ${m.links.length ? html`<div class="links" data-b="links">${m.links.map((c, i) => html`<${F} key=${c.uid || i} card=${c} cls="link" place="none" b=${"link-" + i} style=${i ? "margin-left:-22px" : undefined} on=${p.on.inspect(c, "An earlier link on the chain")}/>`)}</div>` : null}
     ${m.rail ? html`<div class="stackrail" data-b="stack"><span class="lab">Stack</span><${F} card=${m.rail.card} cls="block" place="none" tap b="stack-card" on=${p.on.inspect(m.rail.card, "On the stack · played by " + m.rail.who)}/><div class="who">${m.rail.who}<br/>${m.rail.kind}</div></div>` : null}
     ${m.staged ? html`<div class="atk" data-b="staged"><${F} card=${m.staged.card} cls="chain staged" place="chain" tap b="staged-card" on=${p.on.inspect(m.staged.card, "Being played")}><span class="costring">${m.staged.need}</span><//></div>` : null}
-    ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "")} data-b="attack"><${F} card=${m.chain.card} pow=${m.chain.pow} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/></div>` : null}
+    ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "")} data-b="attack"><${F} card=${m.chain.card} pow=${m.chain.pow} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/>${m.chain.onHit ? html`<button class="onhit" data-tap data-b="onhit" aria-label="What happens if this hits" onClick=${p.on.onHit}><span>On hit${m.chain.onHit.n > 1 ? " ×" + m.chain.onHit.n : ""}</span></button>` : null}</div>` : null}
     ${m.wall.length ? html`<div class="wall" data-b="wall">${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls=${"block blk" + (m.wallAct && m.wallAct[c.uid] ? " " + m.wallAct[c.uid] : "")} place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.wall(c)}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
     ${m.hit && m.hit.kind === "cost" ? html`<div class="hit" data-b="hit"><div class="lab">Cost</div>
       <div class="cost-coins">${Array.from({length: m.hit.need}, (_, i) => i < m.hit.have ? html`<span class="coin">1</span>` : html`<span class="coin off"></span>`)}</div>
@@ -128,6 +128,11 @@ function Table(p){
   const selI = m.selUid != null ? railAll.findIndex(x => x.card.uid === m.selUid) : -1;
   const left = i => "calc(var(--gut) + " + i + " * (var(--cw-hand) + var(--gap-card)) - " + (m.sl - xr(i)) + "px)";
   const plate = (i, inner, l) => html`<div class=${"peek" + (l ? " l" : "")} data-b="peek" style=${"left:" + (l ? left(i) : "min(calc(100% - 66px), max(66px, " + handX(i) + "))") + ";bottom:" + (m.targets || m.routes ? "calc(var(--h-hub) + var(--h-hand) + 84px)" : "calc(var(--h-hub) + var(--ch-hand) + 26px)")}>${inner}</div>`;
+  /* REORDER YOUR HAND (ALPHA §5): ‹ › on the selected card's plate, and on a hand card's REFUSAL plate too (J36, tester 2026-12-05:
+     "cards should be able to be reordered on the opponent's turn" — there a tap selects nothing, it explains why it can't be played, so the
+     arrows ride on that explanation; a move keeps the plate on the card it moved) */
+  const ord = (i, keep, l) => i < m.hand.length && m.hand.length > 1 ? html`<span class=${"ord" + (l ? " l" : "")}>
+      <button class="ordb" data-tap data-b="ord-left" aria-label="Move it left" disabled=${i === 0} onClick=${() => on.order(i, -1, keep)}>‹</button><button class="ordb" data-tap data-b="ord-right" aria-label="Move it right" disabled=${i === m.hand.length - 1} onClick=${() => on.order(i, 1, keep)}>›</button></span>` : null;
   /* THE TARGET CHOOSER (J19): one chip per attack-target, over the top of the tray, in the thumb's reach; the chosen one is lit */
   const tg = m.targets, tgOn = tg && tg.find(t => t.on), rt = m.routes;
   /* THE ROUTE CHOOSER (M6 J19 row): a card whose play and hand ability are both legal says which, in the same place and shape (above the targets) */
@@ -135,7 +140,7 @@ function Table(p){
       <div class="row" data-b="routes">${rt.map((t, i) => html`<button key=${t.spec} class=${"tgt" + (t.on ? " on" : "")} data-tap data-b=${"route-" + i} role="radio" aria-checked=${t.on ? "true" : "false"} onClick=${() => on.route(t.spec)}>
         <b>${t.name}</b><small>${t.spec === "play" ? "Cast the card" : "From your hand"}</small></button>`)}</div>` : null;
   const chooser = (tg || rt) && m.page === HOME ? html`<div class="tgts" data-b=${tg ? "targets" : "route-box"} role="radiogroup" aria-label=${tg ? "Attack target" : "Play or ability"}>
-      ${rtRows}${tg ? html`<div class="cap" data-b="target-cap">Attack target${tgOn && !tgOn.open ? html`<span class="hint" data-b="target-hint"> · can’t be blocked</span>` : null}</div>
+      ${rtRows}${tg ? html`<div class="cap" data-b="target-cap">${tg[0] && tg[0].arc ? "Target" : "Attack target"}${tgOn && !tgOn.open && !tgOn.arc ? html`<span class="hint" data-b="target-hint"> · can’t be blocked</span>` : null}</div>
       <div class="row">${tg.map((t, i) => html`<button key=${t.spec} class=${"tgt" + (t.on ? " on" : "") + (t.ok ? "" : " dis")} data-tap data-b=${"target-" + i} role="radio" aria-checked=${t.on ? "true" : "false"} disabled=${!t.ok} onClick=${() => on.tgt(t.spec)}>
         <b>${t.name}</b><small>${t.kind === "hero" ? "Hero" : t.kind === "ally" ? "Ally" + (t.life != null ? " · " + t.life + " life" : "") : "Permanent"}</small></button>`)}</div>` : null}
     </div>` : null;
@@ -165,9 +170,9 @@ function Table(p){
     </main>
     <footer class="hub" data-b="hub">
       ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-left" aria-label=${pay ? "Cancel the play" : "Menu"} onClick=${pay ? on.cancel : on.menu}><svg class="ico"><use href=${pay ? "#i-x" : "#i-menu"}/></svg></button>`}
-      ${CHAN.ChannelButton ? html`<${CHAN.ChannelButton} cls=${"btn primary" + primary.cls + (primary.disabled ? " dis" : "")} b="primary" label=${primary.label} disabled=${primary.disabled}
+      ${CHAN.ChannelButton ? html`<${CHAN.ChannelButton} cls=${"btn primary" + primary.cls + (primary.prio ? " prio" : "") + (primary.disabled ? " dis" : "")} b="primary" label=${primary.label} disabled=${primary.disabled}
           ms=${primary.hold || 0} armKey=${primary.label + "|" + (primary.hold || 0)} onFire=${on.primary}/>`
-        : html`<button class=${"btn primary" + primary.cls + (primary.disabled ? " dis" : "")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}</button>`}
+        : html`<button class=${"btn primary" + primary.cls + (primary.prio ? " prio" : "") + (primary.disabled ? " dis" : "")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}</button>`}
       ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}
     </footer>`;
   const pages = {you: slot("you", matPage("you")), table: slot("table", tablePage), opp: slot("opp", matPage("opp"))};
@@ -175,9 +180,8 @@ function Table(p){
     <${Bout} m=${m} onPad=${on.pad} onPor=${on.por} page=${m.page}/>
     <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${PAGES.map(id => pages[id])}</div></div>
     ${chooser}
-    ${selI >= 0 && !m.ref ? plate(selI, html`${selI < m.hand.length && m.hand.length > 1 ? html`<span class=${"ord" + (m.plateL ? " l" : "")}>
-      <button class="ordb" data-tap data-b="ord-left" aria-label="Move it left" disabled=${selI === 0} onClick=${() => on.order(selI, -1)}>‹</button><button class="ordb" data-tap data-b="ord-right" aria-label="Move it right" disabled=${selI === m.hand.length - 1} onClick=${() => on.order(selI, 1)}>›</button></span>` : null}<span class=${"name" + (m.plateL ? " l" : "")}>${railAll[selI].card.name}</span>`, m.plateL) : null}
-    ${m.ref ? (at != null ? plate(at, html`<span class="reason">${m.ref.text}</span>`)
+    ${selI >= 0 && !m.ref ? plate(selI, html`${ord(selI, false, m.plateL)}<span class=${"name" + (m.plateL ? " l" : "")}>${railAll[selI].card.name}</span>`, m.plateL) : null}
+    ${m.ref ? (at != null ? plate(at, html`${ord(at, true, false)}<span class="reason">${m.ref.text}</span>`)
       : html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`) : null}
     ${m.pile && SH.Pile ? (m.pile.pitch
       ? html`<${SH.Pile} pitch=${true} title=${m.pile.title} cards=${m.pitchZone} order=${m.pitchCan ? on.pitchMove : null} onDone=${m.pile.step ? on.pitchDone : null} onInspect=${on.pileInspect} onClose=${m.pile.step ? null : on.closePile}/>`
@@ -255,9 +259,13 @@ function Live(p){
     const sd = state.sides[me], uid = a.uid;
     const swing = a.t === "activate" && a.from !== "hand" && a.from !== "hero" && !/^(gp|hpow)/.test(String(uid))
       && ((sd.gear || []).some(g => g && g.uid === uid && (/weapon/i.test(g.tt || "") || (g.ty || []).indexOf("Weapon") >= 0)) || !!J.boardAttackOf(state, me, uid));
-    if(!swing && !(a.t === "play" && root.DawnParser.isAttack(card))) return null;
-    return T.map(t => { const kind = t._target.kind;
-      return {spec: J.targetSpec(t), kind, name: firstName(kind === "hero" ? s.names[1 - me] : t.name), life: t._life != null ? t._life : null, open: kind === "hero"}; });
+    /* J35: a card that deals arcane damage to "any target" is asked the same way — the hero or one of their allies (`parser.arcAnyTarget`) */
+    const arc = !swing && a.t === "play" && !!root.DawnParser.arcAnyTarget && root.DawnParser.arcAnyTarget(card);
+    if(!swing && !arc && !(a.t === "play" && root.DawnParser.isAttack(card))) return null;
+    const T2 = arc ? T.filter(t => t._target.kind === "hero" || t._target.kind === "ally") : T;
+    if(T2.length < 2) return null;
+    return T2.map(t => { const kind = t._target.kind;
+      return {spec: J.targetSpec(t), kind, name: firstName(kind === "hero" ? s.names[1 - me] : t.name), life: t._life != null ? t._life : null, open: kind === "hero", ...(arc ? {arc: true} : {})}; });
   };
   const ctx = {
     seat: me, holder: J.waitingOn(state), legal: L, ui, tip: RT.tipOn,
@@ -268,6 +276,7 @@ function Live(p){
        and `wallTally` (each declared defender's `defendValue` vs THIS attack, defence reactions on `blockRx`) on a copy of
        the view — the bodies `strike` spends, so what the board says before the damage is what the damage does. */
     link: vw => vw.pend && vw.pend.total != null ? J.linkNow(vw) : null,
+    onHit: vw => J.hitNow ? J.hitNow(vw) : null,
     hitOf: vw => { const l = vw.pend && vw.pend.total != null ? J.linkNow(vw) : null; return l ? l.power : null; },
     wallOf: (sd, vw) => { const l = vw && vw.pend ? J.linkNow(vw) : null; return l ? l.wall : root.DawnSparring.wallNow(sd); },
     defOf: uid => J.defValueNow(state, me, uid),
@@ -353,6 +362,11 @@ function Live(p){
       setUi(u => ({...u, sel: {uid: x.card.uid, from: x.from}, ref: null}));
     }, () => open(x.card, RAIL_WHERE[x.from] || "Yours")),
     inspect: (card, where) => press(() => open(card, where), null),
+    /* J37: the ON HIT chip opens the cards that put a "when this hits" clause on the link (a pile sheet, each card opens on a tap); a
+       clause no seen card accounts for is said in words */
+    onHit: e => { if(e && e.stopPropagation) e.stopPropagation(); const oh = m.chain && m.chain.onHit; if(!oh) return;
+      if(oh.cards.length && SH.Pile) setUi(u => ({...u, pile: {title: "If it hits", cards: oh.cards}, sel: null, ref: null}));
+      else setUi(u => ({...u, ref: {text: oh.text || "A granted ability pays out if this hits", at: {k: "stage"}}, sel: null})); },
     /* a wall card: yours with a live ability selects it (J6); else a tap, or a hold, opens it */
     wall: card => press(() => {
       /* J13: in the defend step a declared card of mine is in the wall, and its tap takes the declaration back (the judge's
@@ -377,8 +391,9 @@ function Live(p){
     /* what a mat page may do (docs/crescendo/MAT.md, the contract) */
     mat: {inspect: (card, where) => open(card, where), pile: (title, cards, opt) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards, pitch: !!(opt && opt.pitch)}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
     /* the selected hand card one place left (-1) or right (+1): this viewer's order, the selection stays */
-    order: (i, dir) => { const z = m.hand.map(x => x.card.uid), j = i + dir; if(j < 0 || j >= z.length) return;
-      const t = z[i]; z[i] = z[j]; z[j] = t; setUi(u => ({...u, order: z, ref: null})); },
+    order: (i, dir, keep) => { const z = m.hand.map(x => x.card.uid), j = i + dir; if(j < 0 || j >= z.length) return;
+      const t = z[i]; z[i] = z[j]; z[j] = t;
+      setUi(u => ({...u, order: z, ref: keep && u.ref ? {...u.ref, at: {...u.ref.at, i: j}} : null})); },
     /* a card one place earlier (-1) or later (+1) in the order being built; the first goes under first, so it is drawn first */
     pitchMove: (i, dir) => { const z = (m.pitchZone || []).map(c => c.uid), j = i + dir; if(j < 0 || j >= z.length) return;
       const t = z[i]; z[i] = z[j]; z[j] = t; setUi(u => ({...u, porder: z, ref: null})); },

@@ -380,7 +380,7 @@
 /* 52 -> 53 AT v7.33: a soak answer a person's seat cannot pay from floating resources waits on the ordinary payment
    (J23): `pending: {kind: "pay"}` gains `from: "prompt"` and carries the answered sheet (`prompt`). A v52 peer would
    auto-pitch inside the answer and never open the payment. By hand. */
-const WIRE_V = 53;
+const WIRE_V = 54;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------
