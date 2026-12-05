@@ -68,7 +68,7 @@ test("classifyClause — op vocabulary", () => {
      it and `effects.preventDamage` spends it; see the pin below. */
   assert.equal(cc("Ward 3").status, "noop");
   assert.deepEqual(cc("Prevent the next 2 arcane damage that would be dealt to you.").ops, [["awd",2]]);
-  assert.deepEqual(cc("Deal 2 arcane damage to any target.").ops, [["arcane",2]]);
+  assert.deepEqual(cc("Deal 2 arcane damage to any target.").ops, [["arcane",2,"any"]]);   /* J35 (v7.41): the play declares its target */
   assert.deepEqual(cc("Draw two cards.").ops, [["draw",2]]);
   assert.deepEqual(cc("Gain 2 {r}.").ops, [["res",2]]);
   assert.deepEqual(cc("Gain 3 {h}.").ops, [["life",3]]);

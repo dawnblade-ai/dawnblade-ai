@@ -380,6 +380,8 @@
 /* 52 -> 53 AT v7.33: a soak answer a person's seat cannot pay from floating resources waits on the ordinary payment
    (J23): `pending: {kind: "pay"}` gains `from: "prompt"` and carries the answered sheet (`prompt`). A v52 peer would
    auto-pitch inside the answer and never open the payment. By hand. */
+/* 53 -> 54 AT v7.41: a non-attack PLAY may carry `target` (J35: arcane "any target" aimed at an ally, so both peers must parse
+   "any target" alike), and `pend` gains `hitSrc` (J37: the cards that put a "when this hits" clause on the link). */
 const WIRE_V = 54;
 const PROTO  = "dawnblade/1";
 
