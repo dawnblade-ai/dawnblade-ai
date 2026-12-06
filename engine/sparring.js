@@ -191,7 +191,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL");
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN");
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -590,6 +590,16 @@ function nextBlocker(g, seat, o){
     .filter(c => num(c, "def") > 0)
     .sort((a, b) => num(b, "def") - num(a, "def") || num(a, "power") - num(b, "power") || byUid(a, b))
     .find(c => legal(g, {t: "defend", uid: c.uid}, seat));
+  /* THE WALL KNOWS ITS OWN DEFENCE REACTION (SPXRXPLAN, v7.48, M10's over-block finding). Enigma declared a hand card
+     against 6 and then cast Unmovable (7), which stopped the link by itself: two cards where one did. When the best hand
+     card would leave a leak anyway and a defence reaction the seat can pay for covers the whole leak alone
+     (`judge.drCoverNow`; printed defence and cost), the hand stays home and the reaction step meets the hit
+     (the rxFit rule casts the one that covers). Never when the hit is lethal: then everything blocks. */
+  if(card && !lethal && rxPlanOn(g, seat) && num(card, "def") < leak
+     && J.drCoverNow(g, seat).some(x => x.def >= leak && affordableWithin(sd, x.card, o))){
+    if(NOTE) NOTE.rxPlan = true;
+    return null;
+  }
   if(card && !lethal && leak <= o.takeUpTo && num(card, "def") < leak) return null;   /* the best spare card leaves a leak */
   return card ? tag(lethal ? (leak >= sd.hp ? "blockLethal" : "blockReach") : leak <= o.takeUpTo ? "blockSpare" : "blockHand", {t: "defend", uid: card.uid}) : null;
 }
@@ -2116,6 +2126,7 @@ const CALL_WHY = {
   pitchKeep: "Leave them in the order you pitched them. They go under your deck, and the deck is long.",
   blockGear: "Block with armour first. Equipment wears down instead of leaving your hand.",
   blockLethal: "Block with everything. This hit would kill you.",
+  wallRxPlan: "Keep your hand. The defence reaction you hold stops this hit by itself.",
   blockReach: "Block it all. You are low enough that one pump from their hand makes this hit lethal.",
   blockHand: "Block with your best defender. This hit is too big to take.",
   blockSpare: "Block with a spare card. Your next turn cannot spend a hand this big, so the extra card stops this whole hit for free.",
@@ -2296,6 +2307,8 @@ function explainNow(g, seat, o){
   if((key === "endTurn" || key === "endTurnKeep") && n.idle) key = "endTurnIdle";
   /* AND WHEN A GRANT WAS HELD FOR WANT OF A SWING IT CAN PAY FOR (H-DAGGER residue). */
   if((key === "endTurn" || key === "endTurnKeep" || key === "grantWait") && n.grantHold) key = "grantHold";
+  /* AND WHEN THE HAND STAYS HOME FOR A DEFENCE REACTION THAT STOPS THE HIT ALONE (SPXRXPLAN) */
+  if(!a || a.t === "pass"){ if(n.rxPlan) key = "wallRxPlan"; }
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 

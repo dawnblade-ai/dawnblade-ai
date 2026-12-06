@@ -2060,6 +2060,19 @@ const defendsNow = (g, seat, uid, from) => {
   const fx = PR.fxParse(c);
   return !!fx.dr || (fx.ops || []).some(o => DEFENDS_OPS.indexOf(o[0]) >= 0);
 };
+/* THE DEFENCE REACTIONS THIS SEAT COULD STILL ADD TO THE OPEN LINK'S WALL (v7.48, M11, SPXRXPLAN). For `sparring.js`, which
+   reads no card text: every defence reaction in hand (not already declared) or arsenal that no "no defence reactions"
+   restriction on the link bars from that zone (`PR.drxBarred`), with its printed defence and cost. Whether the seat can pay
+   is the policy's question; whether it is legal NOW is `legal`'s, at the reaction step. Empty with no open link. */
+function drCoverNow(g, seat){
+  const sd = at(g, seat), link = g && g.pend;
+  if(!sd || !link || !link.card) return [];
+  const bh = sd.blockH || [];
+  return [...(sd.hand || []).filter(c => c && bh.indexOf(c.uid) < 0).map(c => ({c, from: "hand"})),
+          ...(sd.arsenal ? [{c: sd.arsenal, from: "arsenal"}] : [])]
+    .filter(x => PR.isDR(x.c) && !PR.drxBarred(link, x.from))
+    .map(x => ({uid: x.c.uid, from: x.from, def: +x.c.def || 0, cost: +x.c.cost || 0, card: x.c}));
+}
 /* IS THIS CARD WORTH CASTING INTO THE REACTION WINDOW OF THIS SEAT'S OWN ATTACK? (SPXRXPUMP)
    `defendsNow`'s twin for the attacking side. For `sparring.js`, which reads no card text: an
    attack reaction (played into the reaction step to affect the attack); a card whose
@@ -5910,7 +5923,7 @@ function moves(g, seat){
 }
 
 return {STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */
