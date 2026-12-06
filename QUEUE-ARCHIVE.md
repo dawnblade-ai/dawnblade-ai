@@ -1,5 +1,29 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS — (ALPHA CHAPTER, HANDOFF 13 — CEO session_013xG9xAgZow7N8oCcnstaiN, 2026-12-06, at v7.46) (archived 2026-12-06 by session_013xG9xBAvdKdAwS5xRi4QHL)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M10 row), `docs/ALPHA.md` §0 on main.** Grep everything else
+(QUEUE-ARCHIVE.md has handoffs 8–10; handoff 11 = the M9 brief, now done), never read it whole.
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.46 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
+Open `seen`: J17 (ranked side = M14, draft = M15), J29 = M10 (AI-vs-AI win rate per matchup: M10's tool answers it). J8 (v7.44),
+J33–J39 are `fixed`, waiting for the tester to confirm. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the
+Field's two-way scroll, the sideboard guide's textarea, and the new title (badge/stamp/notice).
+
+**DONE THIS THREAD — v7.46 (CHANGELOG top): J39, the user's own report: Back on the Field did nothing on the iPhone.** Root cause:
+`.stage.fl .ib:active{top:2px}` — the press nudge. The Circuit's Back (`.cx-back`, C1–C8) is anchored by `bottom`, so on press `top` won,
+the button leapt to the screen's top and the release hit empty frame. Now `transform:translateY(2px)`. **LESSON for every drive:** `tapB`
+is `element.click()` and skips hit-testing, so no drive ever pressed a button like a finger; the field journey now presses Back with
+a real pointer down/up (sabotaged: fails; Chromium + WebKit). Worth a sweep: a real-pointer press of EVERY Back/hub button per screen
+(ui-drive, flow-drive) — any `:active`/`.pressed` rule that moves layout (`top`, margins) can hide the same bug. Handoff 12's M9 notes
+(the public alpha, J38, ANNOUNCING IS THE USER'S CALL — drafts in `docs/ALPHA-ANNOUNCE.md`, nothing posted): QUEUE-ARCHIVE.md.
+
+**THE WORK = PART 2, M10 MATCHUP ANALYSIS** (the M10 row; it answers J29): a tool over the full hero grid, both turn orders, several
+seeds. For each cell: the win rate and WHY (damage by kind, reactions played or denied, over- and under-blocks, pitch-starved turns,
+unplayed cards), separating pilot weakness from deck weakness. Start from `tools/selfplay.js` (`match`, `play`, `classify`) and the ladder
+(`npm run play`). Keep it offline (a tool plus a generated report), the way `npm run eight` and `cup` work. RULING: this comes before any sideboard brute force.
+**Still small (carried):** the deck peek on the select (F3's peek only via Ways); the Field has no motion; the guide in the ranked
+1-minute window (M15); a networked table's board per matchup (the lobby's board step does not know the foe).
 ### PREVIOUS — (ALPHA CHAPTER, HANDOFF 10 — CEO session_013xG9xBzHCaJFNv4mKsK2Ze, 2026-12-06, at v7.43) (archived 2026-12-06 by session_013xG9xAS4w7mV62jc14R7NQ)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M8 row, `docs/ALPHA.md` §4 + §6 (main; §4 has M7c's "Built (v7.43)" defaults).**
