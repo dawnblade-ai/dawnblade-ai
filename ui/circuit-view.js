@@ -287,7 +287,7 @@ function C1(p){
       <div class="cx-card" style="padding:12px 14px"><div class="t13" style="margin-bottom:8px">Everything above is kept only on this phone. Ranked games are kept by the server.</div>
         <div class="row" style="gap:10px"><button class="btn sec sm sp" style="min-width:0" data-tap data-b="save" onClick=${function(){ setMsg(""); setSheet("manage"); }}>${Ic("copy", 20)}Save a copy</button><button class="btn sec sm dng sp" style="min-width:0" data-tap data-b="erase" onClick=${function(){ setSheet("erase"); }}>${Ic("trash", 20)}Erase</button></div></div></div></div>`;
   return html`<div class="scr cx c1" data-b="c1"><${Sprite}/><div class="frame">
-    <${Hdr} sub="Kept on this phone" title="Your record" onBack=${nav.toTitle}/><${Seg} tabs=${RECORD_TABS} active=${0} onGo=${nav.go}/>
+    <${Hdr} sub="Kept on this phone" title="Your record" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${0} onGo=${nav.go}/>
     <div class="vw">${body}
       ${sheet === "manage" ? html`<${Sheet} b="manage-sheet" onClose=${function(){ setSheet(null); }}><div class="ttl2">Save a copy</div>
         <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">Copies your whole record as plain text. Paste it into a note to keep it, or to move to another phone later. It holds heroes, results and dates, no names.</p>
@@ -354,7 +354,7 @@ function C2(p){
         <div class="sitbar"><button class="btn" style="width:100%;max-width:370px" data-tap data-b="sit" onClick=${function(){ nav.sitAs(h.k, nextFoe && nextFoe !== h.k ? nextFoe : null); }}>Sit down as ${first(h.k)}</button></div></div>`;
   }
   return html`<div class="scr cx c2 f3" data-b="c2"><${Sprite}/><div class="frame">
-    <${Hdr} sub="Mastery, from your side" title="Heroes" onBack=${nav.toTitle}/><${Seg} tabs=${RECORD_TABS} active=${1} onGo=${nav.go}/>
+    <${Hdr} sub="Mastery, from your side" title="Heroes" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${1} onGo=${nav.go}/>
     <div class="vw">
       ${empty ? html`<div class="sc" style="top:114px;bottom:0"><div class="scin"><${Empty} ic="heroes" title="Pick your first hero" text="Beat every other deck with one hero and it earns its marks, up to the Dawnblade. Tap a hero to sit down." w=${300}/>
           <div class="lst">${rows.map(function(r){
@@ -421,7 +421,7 @@ function C3(p){
       <button class="btn sec" style="width:100%;margin-top:10px" data-tap data-b="close" onClick=${function(){ setDetail(null); }}>Close</button></div><//>`;
   }
   return html`<div class="scr cx c3" data-b="c3"><${Sprite}/><div class="frame">
-    <${Hdr} sub="Every one, from your side" title="Games" onBack=${nav.toTitle}/><${Seg} tabs=${RECORD_TABS} active=${2} onGo=${nav.go}/>
+    <${Hdr} sub="Every one, from your side" title="Games" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${2} onGo=${nav.go}/>
     <div class="vw"><div class="fchips" role="tablist">${FILTERS.map(function(x){ return html`<button class=${"fc" + (f === x[0] ? " on" : "")} data-tap data-b=${"chip-" + x[0]} onClick=${function(){ setF(x[0]); setLimit(40); }}>${x[1]}</button>`; })}</div>
       ${body}${sheet}</div></div></div>`;
 }

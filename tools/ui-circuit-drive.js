@@ -184,7 +184,8 @@ async function flows(pw, browser, engine, vp){
     if (!/^Share\|Leave\|Practice this deal$/.test(bt)) bad.push("daily-loss buttons: " + bt);
     await tapB(page, "leave"); await need('[data-b="title"]', "LEAVE -> title");
     await page.evaluate(() => { history.replaceState(null, "", "?screen=c6"); });
-    await tapB(page, "record"); await need('[data-b="c1"]', "title -> Your record (C1)");
+    await tapB(page, "circuit"); await need('[data-b="c6"]', "title -> The Circuit (C6)");
+    await tapB(page, "record"); await need('[data-b="c1"]', "C6 -> Your record (C1)");
     if ((await page.evaluate(() => document.querySelectorAll(".c1 .gm").length)) !== 1) bad.push("C1 does not list the game just recorded");
     await tapB(page, "tab-c3"); await need('[data-b="c3"]', "C1 -> Games (C3)");
     await tapB(page, "game"); await need('[data-b="detail-sheet"]', "C3 -> the game's detail");
@@ -233,6 +234,7 @@ async function fieldFlow(pw, browser, engine, vp){
     /* ERASE */
     await page.evaluate(() => { const E = window.DawnUIApp; });
     await tapB(page, "leave"); await need('[data-b="title"]', "leave");
+    await tapB(page, "circuit"); await need('[data-b="c6"]', "title -> C6");
     await tapB(page, "record"); await need('[data-b="c1"]', "C1"); await tapB(page, "erase"); await tapB(page, "erase-all");
     await page.waitForTimeout(200);
     const after = await page.evaluate(() => [localStorage.getItem("dawnblade.circuit"), document.querySelectorAll(".c1 .empty").length]);

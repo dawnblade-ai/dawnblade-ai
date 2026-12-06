@@ -1,3 +1,15 @@
+## v7.47 — the title, simplified
+
+- **"Simplify the menus" (user, 2026-12-06).** The title had eight ways out: the gear, the player chip, the hero band,
+  SINGLE PLAYER, MULTIPLAYER and three links that overlapped them (*Ways to play* repeated both buttons; *Your record* is
+  also a tile on the Circuit). The links are now **The Circuit** (the daily, the field, your standing, your record),
+  **Train** (the Dummy in ONE tap with the title's hero; F4 can still change it) and **Learn the rules**. The record's
+  tabs (C1–C3) go Back to the Circuit; the Circuit goes Back to the title. *Ways to play* (F2) still opens from the Circuit's
+  "Play a game" buttons and Multiplayer.
+- **The press sweep (J39's follow-up).** `tools/ui-flow-drive.js --only press` presses every control on 14 menu screens with a
+  real pointer and holds it: the point must still hit the control. Sabotaged with the old `.ib:active{top:2px}`: C1–C8's Back fail.
+  Clean today on every screen.
+
 ## v7.46 — J39: the Field's Back works again
 
 - **J39: Back on the Field (and every Circuit screen) did nothing on a phone.** The round icon buttons' press nudge was

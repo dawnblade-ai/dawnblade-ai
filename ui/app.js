@@ -282,11 +282,13 @@ function App(){
   /* THE CAMPAIGN MATCH: the player chose both heroes and the order (no coin, ALPHA §4) */
   const fight = pk => sit({hero: pk.me, foe: pk.foe, kind: "ai", urlFirst: pk.first ? 0 : 1, ctx: {kind: "camp", first: !!pk.first, from: pk.from === "c7" || pk.from === "c6" ? pk.from : null}, selFirst: !!pk.first, peek: null, fixedFoe: null});
   const fail = why => nav({screen: "fail", why});
+  /* the hero the title shows (the last one played, else the first): TRAIN seats it against the Dummy in one tap, F4 can still change it */
+  const titleHero = () => { const h = (K.readLast() || {}).hero; return h && cat.byKey(h) ? h : cat.list()[0].k; };
   /* THE CIRCUIT's doors (ui/circuit-play.js, circuit-view.js): every one starts a real game through the same F3 / F4 / session path */
   const CCx = root.DawnCircuit, heroKeys = () => K.catalog.list().map(h => h.k);
   const circ = {
     go: id => go(id), back: () => go(s.from && /^(c\d|f\d)$/.test(s.from) && s.from !== "c4" ? s.from : "c6"),
-    toTitle: () => go("f1"), toWays: () => go("f2"),
+    toTitle: () => go("f1"), toWays: () => go("f2"), toCircuit: () => go("c6"),
     findOpponent: () => go("f3", {mode: "hero", kind: "online"}),
     sitAs: (hero, foe) => sit({hero, foe: foe || cat.draw(hero), kind: "ai", ctx: null, fixedFoe: null, peek: null}),
     replay: g => {
@@ -466,7 +468,7 @@ function App(){
       break;
     }
     default: { const back = modes.server && !s.net ? savedSeat(root) : null;
-      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onRecord=${() => go("c1")} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onWays=${() => go("f2", {multi: false})} onRules=${() => nav({rules: true})}
+      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onCircuit=${() => go("c6")} onTrain=${() => sit({hero: titleHero(), foe: "dummy", kind: "dummy", peek: null, fixedFoe: null, ctx: null})} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
         onGear=${() => nav({menu: true})}/>`; }
   }
   if(s.screen === "table") return body;

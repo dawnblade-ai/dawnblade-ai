@@ -217,7 +217,7 @@ function C6(p){
   if(you) standing = html_`<div class="row" style="margin-top:8px;gap:${offline ? 10 : 12}px"><span class="nn m" style=${offline ? "color:var(--ink-1)" : ""}>${you.rating}</span><span class="sp">${offline ? html_`<div class="t13">As of ${Vw.agoLong(Date.now() - srv.at)} ago. The server is not answering.</div>` : html_`<div class="ttl3">${you.listed && you.rank != null ? "#" + you.rank + " on the ladder" : "Rated, not yet listed"}</div>`}</span>${!offline && path ? html_`<${Pt.Mv} d=${path.move}/>` : null}${Ic("next", 22)}</div>`;
   else standing = html_`<div class="row" style="margin-top:8px;gap:12px"><span class="nn m" style="color:var(--ink-2)">1200</span><span class="sp"><div class="t13">Everyone starts here. Open a ranked table to be rated.</div></span>${Ic("next", 22)}</div>`;
   return html_`<div class="scr cx c6" data-b="c6"><${Pt.Sprite}/><div class="frame">
-    <${Pt.Hdr} title="The circuit" onBack=${nav.toWays}/>
+    <${Pt.Hdr} title="The circuit" onBack=${nav.toTitle}/>
     <div class="vw"><div class="col6">
       <button class="card k1 cx-card lead btnlike" data-tap data-b="daily" onClick=${function(){ nav.go("c8"); }}>
         <div class="row"><h2 class="ct br">Today’s challenge</h2><span class="sp"></span>${pill}</div>

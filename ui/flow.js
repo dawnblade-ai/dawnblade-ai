@@ -210,8 +210,8 @@ function Title(p){
         <span class="chip br" style="position:absolute;right:var(--gut);bottom:8px">Change ›</span>
       </div>
       <div class="cta"><button class="btn" data-tap data-b="play" onClick=${p.onPlay}>Single player</button>${p.back ? html`<button class="btn sec back" data-tap data-b="back-table" aria-label=${"Back to your table " + p.back.code} onClick=${p.onBack}>Back to your table</button>` : html`<button class="btn sec back" data-tap data-b="multi" onClick=${p.onMulti}>Multiplayer</button>`}</div>
-      <div class="row3"><button class="link" data-tap data-b="ways" onClick=${p.onWays}>Ways to play</button>
-        <button class="link" data-tap data-b="record" onClick=${p.onRecord}>Your record</button><button class="link" data-tap data-b="rules" onClick=${p.onRules}>Learn the rules</button></div>
+      <div class="row3"><button class="link" data-tap data-b="circuit" onClick=${p.onCircuit}>The Circuit</button>
+        <button class="link" data-tap data-b="train" aria-label="Train on the dummy, the coach on" onClick=${p.onTrain}>Train</button><button class="link" data-tap data-b="rules" onClick=${p.onRules}>Learn the rules</button></div>
       <div class="foot" data-b="notice"><span class="nfm">Fan-made · non-profit · no ads, ever</span><small><span class="nfc">Fan-made · not</span><span class="nfr">Not</span> affiliated with Legend Story Studios</small></div>
     </div></div>`;
 }

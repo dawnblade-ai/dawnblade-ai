@@ -14,9 +14,10 @@
            its half on the portraits, the campaign count and the pre-match record; FIGHT seats YOUR order on F4; F4's Back keeps it; RANDOM
            UNBEATEN seats a chosen-order match; WHO's backup downloads with the key and the record, and a restore gives the player back.
    JOURNEY title -> (PLAY) sit down -> (SHUFFLE UP) a table mounts -> the menu -> concede -> the result frame -> the result pad ->
-           LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals.
+           LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals. The title's three links (v7.47): Circuit, Train, Rules.
+   PRESS   (v7.47, J39) every control on every menu screen pressed with a real pointer: held, the point still hits it (393x852, 375x548).
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead|thumb|select|sideboard] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
+   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead|thumb|select|sideboard|press] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -578,6 +579,18 @@ async function journey(pw, browser, engine, vp, o){
     else steps.push("one ALPHA badge (" + bt.t + "), the same on the title and the menu");
     if(!/not affiliated with Legend Story Studios/i.test(notice) || !/not affiliated with or endorsed by Legend Story Studios/.test(about)) bad.push("the fan-made notice is missing: " + JSON.stringify([notice, about]));
     await tapB(page, "menu-close");
+    /* THE TITLE, SIMPLIFIED (v7.47, "simplify the menus"): two buttons and three links — The Circuit (the record lives there), Train (the Dummy in ONE
+       tap, the title's hero, F4 can change it), Learn the rules. No "Ways to play" or "Your record" on the title any more. */
+    const links = await page.evaluate(() => [...document.querySelectorAll(".f1 .row3 .link")].map(e => e.textContent.trim()).join("|"));
+    if(links !== "The Circuit|Train|Learn the rules") bad.push("the title's links read " + links); else steps.push("the title's links: " + links);
+    await tapB(page, "circuit"); await need('[data-b="c6"]', "The Circuit opens the circuit home (C6)");
+    await tapB(page, "record"); await need('[data-b="c1"]', "C6 -> Your record");
+    await tapB(page, "back"); await need('[data-b="c6"]', "the record's Back returns to the Circuit");
+    await tapB(page, "back"); await need('[data-b="title"]', "the Circuit's Back returns to the title");
+    await tapB(page, "train"); await need(".f4 .half.dummy", "TRAIN seats the Dummy in one tap (F4)");
+    const tr = await page.evaluate(() => { const b = document.querySelector('[data-b="slab"] b'); return b ? b.textContent : ""; });
+    if(!/^you go first$/i.test(tr)) bad.push('TRAIN\'s slab says "' + tr + '"');
+    await tapB(page, "back"); await need('[data-b="title"]', "F4's Back returns to the title");
     const ev = await page.evaluate(() => { const s = window.DawnUIApp && window.DawnUIApp.session && window.DawnUIApp.session(); return s ? s.events().length : 0; });
     steps.push("the session ended cleanly");
   } catch(e){ if(e.message !== "stop") bad.push("journey: " + e.message.split("\n")[0]); }
@@ -920,6 +933,31 @@ async function thumbFor(pw, browser, engine, vp, T){
   return { bad, seen: z.seen || {} };
 }
 
+/* ---------- PRESS (v7.47, J39's sweep): every visible control on every menu screen is pressed with a REAL pointer down at its centre; while it is held,
+   the point must still hit the control. A press look that moves layout (an :active `top` on a bottom-anchored button) makes the release land on empty
+   frame and the tap do nothing — the drives' element.click() skips hit-testing and never saw it. Sabotaged (`.ib:active{top:2px}`): C1-C8's Back fail. */
+const PRESS = ["?screen=f1&title=1", "?screen=f2", "?screen=f2&multi=1", "?screen=f3", "?screen=f4", "?screen=sel", "?screen=who", "?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8"];
+async function pressFor(pw, browser, engine, vp, q){
+  const errors = [], bad = [], a = await openPage(pw, browser, engine, vp, PLAY + q, errors), page = a.page;
+  let n = 0;
+  try {
+    await settle(page, 2800);
+    const pts = await page.evaluate(([W, H]) => [...document.querySelectorAll("button, [data-tap]")].map((e, i) => { e.setAttribute("data-pz", i); const b = e.getBoundingClientRect();
+      const x = b.x + b.width / 2, y = b.y + b.height / 2, t = document.elementFromPoint(x, y);
+      return b.width > 0 && x >= 0 && y >= 0 && x <= W && y <= H && t && (t === e || e.contains(t)) ? [i, x, y, e.getAttribute("data-b") || e.className] : null; }).filter(Boolean), vp);
+    for(const [i, x, y, name] of pts){
+      await page.mouse.move(x, y); await page.mouse.down();
+      const held = await page.evaluate(([i, x, y]) => { const e = document.querySelector(`[data-pz="${i}"]`), t = document.elementFromPoint(x, y); return !!e && !!t && (t === e || e.contains(t)); }, [i, x, y]);
+      await page.mouse.move(1, 1); await page.mouse.up();
+      n++;
+      if(!held) bad.push(`${q} ${name}: pressed at ${Math.round(x)},${Math.round(y)}, the press look moved it off the finger`);
+    }
+  } catch(e){ bad.push(q + ": " + e.message.split("\n")[0]); }
+  errors.forEach(e => bad.push(e));
+  await a.context.close();
+  return { bad, n };
+}
+
 async function main(){
   const argv = process.argv.slice(2);
   let pw;
@@ -997,6 +1035,13 @@ async function main(){
           console.log(`${why.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"F2/F3 details".padEnd(14)} ${vp[0]}x${vp[1]}  no step count, last way lit, Circuit glyph, class lines, scroll cue`);
           why.forEach(w => console.log("        " + w));
         }
+      }
+      if(!only || only === "press") for(const vp of [[393, 852], [375, 548]]){
+        let n = 0; const bads = [];
+        for(const q of PRESS){ const r = await pressFor(pw, browser, engine, vp, q); n += r.n; bads.push(...r.bad); }
+        if(bads.length) failed = true;
+        console.log(`${bads.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"press".padEnd(14)} ${vp[0]}x${vp[1]}  ${n} controls on ${PRESS.length} screens held under a real pointer`);
+        bads.slice(0, 12).forEach(b => console.log("        " + b));
       }
       if(!only || only === "thumb") for(const T of THUMB.filter(x => !arg("--screen") || x.id.toLowerCase().includes(arg("--screen").toLowerCase()))) for(const vp of THUMB_VPS){
         const r = await thumbFor(pw, browser, engine, vp, T);
