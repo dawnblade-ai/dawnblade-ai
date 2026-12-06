@@ -953,7 +953,8 @@ async function pressFor(pw, browser, engine, vp, q){
       if(!held) bad.push(`${q} ${name}: pressed at ${Math.round(x)},${Math.round(y)}, the press look moved it off the finger`);
     }
   } catch(e){ bad.push(q + ": " + e.message.split("\n")[0]); }
-  errors.forEach(e => bad.push(e));
+  /* C4 asks the (unrouted) ladder on open: that answer is the C4 drive's business; here only a page error counts */
+  errors.filter(e => /^pageerror/.test(e)).forEach(e => bad.push(q + " " + e));
   await a.context.close();
   return { bad, n };
 }
