@@ -440,7 +440,7 @@ html[data-band=compact] .stage.fl .pr .foot{padding-top:6px;padding-bottom:10px}
 .stage.fl .f1 .row3{flex:none;margin-top:2px}
 /* BACK TO YOUR TABLE (SCREENS-REJOIN.md): a secondary pill where the sub-line stood; PLAY stays the one primary */
 .stage.fl .f1 .cta .btn.sec.back{height:var(--btn-sec-h);font-size:16px;letter-spacing:.06em}
-.stage.fl .f1 .foot{flex:none;height:30px;text-align:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2);padding-top:4px}
+.stage.fl .f1 .foot{flex:none;height:46px;text-align:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2);padding-top:4px}
 html[data-band=compact] .stage.fl{--wm:92px}
 html[data-band=regular] .stage.fl{--wm:112px}
 html[data-band=tall] .stage.fl{--wm:132px}
@@ -512,3 +512,18 @@ html[data-band=compact] .stage.fl .f1 .tag{display:none}
 .stage.fl .gns .mb{padding:0 16px}
 .stage.fl .gns .gn-p{margin:0 0 8px;font:400 14px/19px var(--f-text);color:var(--ink-1)}
 .stage.fl .gns .gn-ta{display:block;width:100%;box-sizing:border-box;min-height:104px;padding:10px 12px;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-0);font:400 16px/20px var(--f-text);resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+
+/* THE ALPHA BADGE AND MARK (ALPHA §7, Alpha M9, v7.45): one badge, drawn the same wherever it appears; the stamp on the title */
+.stage.fl .alpha{display:inline-flex;align-items:stretch;height:26px;border-radius:6px;box-shadow:0 0 0 1.5px var(--brass) inset;overflow:hidden;vertical-align:middle;flex:none}
+.stage.fl .alpha b{display:flex;align-items:center;padding:0 7px 0 8px;background:var(--brass);color:var(--ink-inv);font:800 14px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase}
+.stage.fl .alpha .v{display:flex;align-items:center;padding:0 8px 0 7px;color:var(--brass-hi);font:600 12px/1 var(--f-mono);letter-spacing:.04em}
+.stage.fl .f1 .top .alpha{position:absolute;left:var(--gut);top:14px}
+.stage.fl .f1 .mark .stamp{position:absolute;right:20px;top:calc(var(--wm)*.86 + 44px);transform:rotate(-8deg);padding:1px 9px 0;border:2px solid var(--brass-hi);border-radius:6px;font:900 22px/26px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--brass-hi);background:rgba(10,14,16,.55);box-shadow:0 0 14px rgba(242,198,110,.35)}
+.stage.fl .f1 .foot small{display:block;font:500 11px/14px var(--f-text);letter-spacing:.02em;text-transform:none;color:var(--ink-2);margin-top:2px}
+.stage.fl .mn .about{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 12px 6px;margin-top:4px;box-shadow:0 -1px 0 var(--rail)}
+.stage.fl .mn .about p{font:var(--t-small);color:var(--ink-2)}
+.stage.fl .f1 .foot .nfc{display:none}
+html[data-band=compact] .stage.fl .f1 .foot{height:30px}
+html[data-band=compact] .stage.fl .f1 .foot .nfm,html[data-band=compact] .stage.fl .f1 .foot .nfr{display:none}
+html[data-band=compact] .stage.fl .f1 .foot .nfc{display:inline}
+html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}

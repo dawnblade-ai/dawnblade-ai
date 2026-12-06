@@ -38,7 +38,7 @@ const TABLE = "?hero=iyslander&foe=viserai&seed=1&first=0&pace=0";
 const S = (...a) => a;
 const SCREENS = [
   { id: "F1 title", mock: "flow-1-title.html", app: "?screen=f1", root: ".f1",
-    sel: S(".top .lab", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".tag", ".band .artband", ".band .who", ".band .chip", ".cta .btn", ".cta .btn.sec", ".row3 .link", ".foot") },
+    sel: S(".top .alpha", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".mark .stamp", ".tag", ".band .artband", ".band .who", ".band .whochip", ".band .chip", ".cta .btn", ".cta .btn.sec", ".row3 .link", ".foot") },
   { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2",
     sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link"),
 },
@@ -56,7 +56,7 @@ const SCREENS = [
   { id: "F9 quiet", mock: "flow-9-waiting.html?v=quiet", app: "?screen=f9&v=quiet", root: ".f9", sel: S(".scrim", ".panel", ".panel h2", ".panel p", ".panel .btn") },
   { id: "F9 fail", mock: "flow-9-waiting.html?v=fail", app: "?screen=f9&v=fail", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".btns .btn") },
   /* over the live table: the app is driven to the screen */
-  { id: "F8 menu", mock: "flow-8-menu.html", app: TABLE, root: ".f8", steps: ["menu"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".mh .ib", ".mb .mrow") },
+  { id: "F8 menu", mock: "flow-8-menu.html", app: TABLE, root: ".f8", steps: ["menu"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".mh .ib", ".mb .mrow", ".about .alpha", ".about p") },
   { id: "F8 report", mock: "flow-8-menu.html?v=report", app: TABLE, root: ".f8", steps: ["menu", "report"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".rp p", ".foot .btn") },
   { id: "F8 concede", mock: "flow-8-menu.html?v=concede", app: TABLE, root: ".f8", steps: ["menu", "ask-concede"], sel: S(".sheet.mn", ".mh h2", ".cf p", ".foot .btn") },
   { id: "F6 pad", mock: "flow-6-pad.html", app: TABLE, root: ".f6", steps: ["pad"], sel: S(".scrim", ".paper", ".ph h3", ".ph p", ".ib.pen", ".cols", ".pnote") },
@@ -565,7 +565,19 @@ async function journey(pw, browser, engine, vp, o){
     if(rs.prim.join() !== "rematch") bad.push("the result pad: the one primary should be REMATCH, found [" + rs.prim + "]");
     steps.push("the result pad: both columns end on a total, saved chip, one primary");
     await tapB(page, "leave"); await need(".f1", "LEAVE returns to the title");
-    await tapB(page, "gear"); await need('[data-b="menu-sheet"]', "the title's gear menu opens"); await tapB(page, "menu-close");
+    /* ALPHA §7 (Alpha M9, v7.45): ONE badge — the title's and the menu's read "ALPHA v<APP_VER>" and draw the same size; the notice is on both */
+    const badge = sel => page.evaluate(q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect();
+      return {t: e.textContent.replace(/\s+/g, "").toUpperCase(), w: Math.round(r.width), h: Math.round(r.height), ver: String(window.APP_VER)}; }, sel);
+    const bt = await badge('[data-b="alpha-title"]');
+    const notice = await page.evaluate(() => { const e = document.querySelector('[data-b="notice"]'); return e ? e.textContent : ""; });
+    await tapB(page, "gear"); await need('[data-b="menu-sheet"]', "the title's gear menu opens");
+    const bm = await badge('[data-b="alpha-menu"]');
+    const about = await page.evaluate(() => { const e = document.querySelector('[data-b="about"] p'); return e ? e.textContent : ""; });
+    if(!bt || bt.t !== "ALPHAV" + bt.ver) bad.push("the title's badge should read ALPHA v" + (bt && bt.ver) + ", found " + JSON.stringify(bt));
+    else if(!bm || bm.t !== bt.t || bm.w !== bt.w || bm.h !== bt.h) bad.push("the menu's badge differs from the title's: " + JSON.stringify([bt, bm]));
+    else steps.push("one ALPHA badge (" + bt.t + "), the same on the title and the menu");
+    if(!/not affiliated with Legend Story Studios/i.test(notice) || !/not affiliated with or endorsed by Legend Story Studios/.test(about)) bad.push("the fan-made notice is missing: " + JSON.stringify([notice, about]));
+    await tapB(page, "menu-close");
     const ev = await page.evaluate(() => { const s = window.DawnUIApp && window.DawnUIApp.session && window.DawnUIApp.session(); return s ? s.events().length : 0; });
     steps.push("the session ended cleanly");
   } catch(e){ if(e.message !== "stop") bad.push("journey: " + e.message.split("\n")[0]); }

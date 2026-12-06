@@ -929,6 +929,26 @@ const waitingOn = g => {
    It never restates a priority rule. Everything about who may act comes
    from priority.js; this asks only the zone and cost questions that
    module deliberately owns nothing about. */
+/* A REFUSAL THAT HIDES THE WAY OUT IS HALF A LESSON (J38, v7.45). Dorinthea's
+   hero ability freed Dawnblade for a second swing, the seat had an action
+   point, no card in hand and no resource — and Blossom of Spring still on
+   the board ("Action - Destroy this: Gain {r}. Go again"). "You cannot raise
+   it" was true of that instant and read as "the swing is gone". This names
+   another piece of your own whose ability, legal now, reads a resource gain
+   (its parsed `res` op — the card's text, never its name). */
+function raiseHint(g, sd, seat, piece){
+  if(g && g._raiseHint) return "";
+  const outs = [];
+  for(const x of (sd.gear || [])){
+    if(!x || x === piece || x.destroyed || !x.powCard) continue;
+    const ops = (PR.fxParse(x.powCard).ops || []);
+    if(!ops.some(o => o && o[0] === "res" && o[1] > 0)) continue;
+    const why = legal({...g, _raiseHint: true}, {t: "activate", uid: "gp" + x.uid}, seat);
+    if(!why) outs.push(x.name);
+  }
+  return outs.length ? " yet — " + outs.join(" or ") + " can gain a resource first" : "";
+}
+
 function legal(g, a, seat){
   if(!g || !a) return "no action";
   if(g.over) return "the game is over";
@@ -1675,7 +1695,7 @@ function legal(g, a, seat){
          route and left wrong on all three activation routes. */
       { const _ec = effCost(ab, sd, PR.costCtx(g, seat));
         if(_ec > sd.res + payCeiling(sd, null))
-          return piece.name + " costs " + _ec + " to activate and you cannot raise it"; }
+          return piece.name + " costs " + _ec + " to activate and you cannot raise it" + raiseHint(g, sd, seat, piece); }
       return null;
     }
     const wc = PR.weaponCost(piece.tx || "");
@@ -1741,7 +1761,7 @@ function legal(g, a, seat){
      route and left wrong on all three activation routes. */
     { const _ec = effCost(piece, sd, PR.costCtx(g, seat));
       if(_ec > sd.res + payCeiling(sd, null))
-        return piece.name + " costs " + _ec + " to swing and you cannot raise it"; }
+        return piece.name + " costs " + _ec + " to swing and you cannot raise it" + raiseHint(g, sd, seat, piece); }
     return null;
   }
   return "unhandled action: " + a.t;

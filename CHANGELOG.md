@@ -1,3 +1,20 @@
+## v7.45 — Alpha M9: the public alpha
+
+- **One ALPHA badge (ALPHA §7).** `DawnUIFlow.Alpha` draws `ALPHA v<APP_VER>` as one two-tone brass pill. The version is read
+  from the page, never typed. It sits in the title's top-left corner (where "Fan-made · free forever" was) and in the menu's
+  new about block, at the same size in both places. The flow drive's journey checks the two match and reads the right version.
+- **The ALPHA stamp on the title.** A tilted brass stamp sits on the sun, under the blade, clear of BLADE at all three phone sizes.
+- **The fan-made notice.** The title's foot adds "Not affiliated with Legend Story Studios" (on the smallest phones it reads
+  "Fan-made · not affiliated with Legend Story Studios", on one line). The menu's about block (title gear and in-game) gives
+  the full notice, `DawnUIFlow.NOTICE`. It is also in play.html's description, the README, and the classic title's tagline.
+- **J38: a swing you cannot fund now names what can fund it.** After Dorinthea's hero ability freed Dawnblade for a second
+  swing, the tester had an action point, no cards and no resources, but still had Blossom of Spring. The refusal said only
+  "you cannot raise it". `judge.raiseHint` now adds "yet — Blossom of Spring can gain a resource first". It names any piece of
+  yours whose ability is legal now and whose parsed ops include a resource gain (no card names in the code). This covers
+  swings and activations. `test/raisehint.test.js` (sabotaged: bites).
+- **Mockups.** `flow-1-title.html` now draws the badge, the stamp, the notice and the WHO chip (missing until now).
+  `flow-8-menu.html` draws the about block. The F1 and F8 box screens compare them.
+
 ## v7.44 — Alpha M8: sideboards per matchup and turn order, and the sideboard guide
 
 - **A board per matchup AND turn order (ALPHA §6).** The sideboard screen (F4's Deck) now holds two boards for the matchup,

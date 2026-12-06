@@ -75,6 +75,14 @@ var nameOf = function(k){ var h = catalog.byKey(k); return h ? h.n : k; };
 /* ---------------- small parts ---------------- */
 function Sprite(){ return html`<div class="fl-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" dangerouslySetInnerHTML=${{__html: SPRITE}}></div>`; }
 function Ico(p){ return html`<svg class="ico" style=${p.style || ""}><use href=${"#fl-i-" + p.n}/></svg>`; }
+/* THE ALPHA BADGE (ALPHA §7, Alpha M9, v7.45): ONE component, so "ALPHA v7.xx" reads the same on every screen that wears it (the
+   title's corner, the menu's about block). The version is the page's own APP_VER, never typed. NOTICE is the fan-made line any
+   public build carries: Flesh and Blood is Legend Story Studios' game, and Dawnblade is not theirs. */
+var NOTICE = "Flesh and Blood is Legend Story Studios\u2019 game. Dawnblade is a fan-made, non-profit sparring table \u2014 not affiliated with or endorsed by Legend Story Studios.";
+function Alpha(p){
+  var v = root.APP_VER || "";
+  return html`<span class="alpha" data-b=${(p && p.b) || "alpha"} role="img" aria-label=${"Alpha, version " + v}><b>Alpha</b><span class="v">v${v}</span></span>`;
+}
 function Back(p){ return html`<button class=${"ib" + (p.dk ? " dk" : "")} aria-label="Back" data-tap data-b=${p.b || "back"} style=${p.style || ""} onClick=${p.onClick}><${Ico} n="back"/></button>`; }
 /* THE THUMB BAR (ALPHA §3, J10, v7.40): Back is never at the top of a screen. Its one home is the bottom-left of the screen's bottom row,
    beside the screen's primary, where a thumb rests (tools/ui-flow-drive.js --only thumb holds every flow screen to it). */
@@ -187,13 +195,13 @@ function Title(p){
     <div class="bg"><div class="sunglow"></div><div class="sun"></div>
       <svg class="rays" viewBox="-210 -210 420 420" aria-hidden="true"><g stroke="#F2C66E" stroke-width="1.2" stroke-linecap="round" opacity=".55"><path d="M0 -96V-196M0 96V196M-96 0H-196M96 0H196M68 -68L138 -138M-68 -68L-138 -138M68 68L138 138M-68 68L-138 138"/><path d="M37 -89L75 -181M-37 -89L-75 -181M89 -37L181 -75M-89 -37L-181 -75M89 37L181 75M-89 37L-181 75M37 89L75 181M-37 89L-75 181" opacity=".5"/></g><circle r="88" fill="none" stroke="#D8A23E" stroke-opacity=".35" stroke-width="1.2"/></svg></div>
     <div class="frame">
-      <div class="top"><span class="lab">Fan-made · free forever</span><button class="ib" aria-label="Settings" data-tap data-b="gear" onClick=${p.onGear}><${Ico} n="gear"/></button></div>
+      <div class="top"><${Alpha} b="alpha-title"/><button class="ib" aria-label="Settings" data-tap data-b="gear" onClick=${p.onGear}><${Ico} n="gear"/></button></div>
       <div class="mark"><div class="wm w1">Dawn</div>
         <svg class="blade" viewBox="0 0 393 22" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bl" x1="0" x2="1"><stop offset="0" stop-color="#CFCABD"/><stop offset=".6" stop-color="#F5F0E4"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
           <circle cx="12" cy="11" r="4.5" fill="#D8A23E"/><rect x="14" y="9" width="30" height="4" rx="1.5" fill="#8A6420"/><rect x="42" y="2.5" width="7" height="17" rx="2.5" fill="#F2C66E"/>
           <path d="M49 8H356L386 11L356 14H49Z" fill="url(#bl)"/><path d="M52 11H352" stroke="#0A0E10" stroke-opacity=".28" stroke-width=".9"/><path d="M49 8H356L386 11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".7"/>
           <path d="M386 4.5L387.6 9.4L392.5 11L387.6 12.6L386 17.5L384.4 12.6L379.5 11L384.4 9.4Z" fill="#F2C66E"/></svg>
-        <div class="wm w2">Blade</div></div>
+        <div class="wm w2">Blade</div><span class="stamp" data-b="stamp" aria-hidden="true">Alpha</span></div>
       <p class="tag">Spar the Silver Age precons. Your hero, your deck.</p>
       <div class="band">
         <button class="artband hero" aria-label="Change your hero" data-tap data-b="band" onClick=${p.onHero} style=${"top:0;bottom:0;background-size:132% auto;background-position:50% 23%;" + bg(catalog.art(key))}></button>
@@ -204,7 +212,7 @@ function Title(p){
       <div class="cta"><button class="btn" data-tap data-b="play" onClick=${p.onPlay}>Single player</button>${p.back ? html`<button class="btn sec back" data-tap data-b="back-table" aria-label=${"Back to your table " + p.back.code} onClick=${p.onBack}>Back to your table</button>` : html`<button class="btn sec back" data-tap data-b="multi" onClick=${p.onMulti}>Multiplayer</button>`}</div>
       <div class="row3"><button class="link" data-tap data-b="ways" onClick=${p.onWays}>Ways to play</button>
         <button class="link" data-tap data-b="record" onClick=${p.onRecord}>Your record</button><button class="link" data-tap data-b="rules" onClick=${p.onRules}>Learn the rules</button></div>
-      <div class="foot">Fan-made · non-profit · no ads, ever</div>
+      <div class="foot" data-b="notice"><span class="nfm">Fan-made · non-profit · no ads, ever</span><small><span class="nfc">Fan-made · not</span><span class="nfr">Not</span> affiliated with Legend Story Studios</small></div>
     </div></div>`;
 }
 
@@ -433,6 +441,6 @@ function Waiting(p){
   return html`<div class="scr f9" data-b="waiting">${v === "quiet" && !solo ? body : solo ? html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}` : html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return {Sprite: Sprite, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
+return {Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
         catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, K_SPEED: K_SPEED, K_COACH: K_COACH, K_WAY: K_WAY};
 });

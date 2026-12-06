@@ -10,6 +10,9 @@ while you do it. Nothing to install, no account.
 Silver Age precons, competitively — 100% fan-made, non-profit, for fun and glory.
 No ads, forever.
 
+**Public alpha.** Flesh and Blood is Legend Story Studios’ game; Dawnblade is a fan-made,
+non-profit project, not affiliated with or endorsed by Legend Story Studios.
+
 ## Playing
 
 **On an iPhone.** Open the link in Safari. To keep it like an app: tap the Share

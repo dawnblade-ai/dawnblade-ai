@@ -29,11 +29,16 @@
 .f1 .cta small{font:var(--t-small);color:var(--ink-1)}
 .f1 .cta .btn.sec.back{height:var(--btn-sec-h);font-size:16px;letter-spacing:.06em}   /* Alpha M7b: Multiplayer under Single player */
 .f1 .row3{flex:none;margin-top:2px}
-.f1 .foot{flex:none;height:30px;text-align:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2);padding-top:4px}
+.f1 .foot{flex:none;height:46px;text-align:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2);padding-top:4px}
 html[data-band=compact] .stage{--wm:92px}
 html[data-band=regular] .stage{--wm:112px}
 html[data-band=tall] .stage{--wm:132px}
 html[data-band=compact] .f1 .tag{display:none}
+/* the WHO chip (Alpha M7b; drawn here at M9 — the app's rule is ui/select.css's, unscoped) */
+.f1 .band .whochip{pointer-events:auto;display:inline-flex;align-items:center;background:rgba(10,14,16,.78);box-shadow:0 0 0 1px rgba(255,255,255,.18);position:absolute;left:var(--gut);top:8px;height:44px;max-width:calc(100% - 2*var(--gut));padding:0 12px;border-radius:22px;
+  gap:8px;color:var(--ink-0);text-transform:none;z-index:3}
+.f1 .band .whochip .nmx{font:600 15px/18px var(--f-text);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.f1 .band .whochip .mono{font:600 12px/14px var(--f-mono);color:var(--brass-hi);flex:none}
 </style>
 </head>
 <body>
@@ -48,7 +53,7 @@ html[data-band=compact] .f1 .tag{display:none}
   </div>
   <div class="frame">
     <div class="top">
-      <span class="lab">Fan-made · free forever</span>
+      <span class="alpha" role="img" aria-label="Alpha, version 7.45"><b>Alpha</b><span class="v">v7.45</span></span>
       <button class="ib" aria-label="Settings" data-href="flow-8-menu.html"><svg class="ico"><use href="#i-gear"/></svg></button>
     </div>
 
@@ -61,6 +66,7 @@ html[data-band=compact] .f1 .tag{display:none}
         <path d="M386 4.5L387.6 9.4L392.5 11L387.6 12.6L386 17.5L384.4 12.6L379.5 11L384.4 9.4Z" fill="#F2C66E"/>
       </svg>
       <div class="wm w2">Blade</div>
+      <span class="stamp" aria-hidden="true">Alpha</span>
     </div>
     <p class="tag">Spar the Silver Age precons. Your hero, your deck.</p>
 
@@ -68,6 +74,7 @@ html[data-band=compact] .f1 .tag{display:none}
       <button class="artband hero" aria-label="Change your hero" data-href="flow-3-hero.html"
         style="top:0;bottom:0;background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SIY001.webp);background-size:132% auto;background-position:50% 23%"></button>
       <div class="shade"></div><div class="who"><span class="lab" style="color:var(--ink-1)">Your hero</span><b>Iyslander</b></div>
+      <button class="whochip"><span class="nmx">Player</span><span class="mono">H7Q5-RW3D</span></button>
       <span class="chip br" style="position:absolute;right:var(--gut);bottom:8px">Change ›</span>
     </div>
 
@@ -80,7 +87,7 @@ html[data-band=compact] .f1 .tag{display:none}
       <button class="link">Your record</button>
       <button class="link">Learn the rules</button>
     </div>
-    <div class="foot">Fan-made · non-profit · no ads, ever</div>
+    <div class="foot"><span class="nfm">Fan-made · non-profit · no ads, ever</span><small><span class="nfc">Fan-made · not</span><span class="nfr">Not</span> affiliated with Legend Story Studios</small></div>
   </div>
 </div>
 <script src="flow.js"></script>
