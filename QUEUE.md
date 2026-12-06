@@ -4,36 +4,37 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 11 — CEO session_013xG9xAS4w7mV62jc14R7NQ, 2026-12-06, at v7.44)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 12 — CEO session_013xG9x9nMYzVZ4ou8zpAjfS, 2026-12-06, at v7.45)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M9 row, `docs/ALPHA.md` §7 (+ §6's "Built (v7.44)" defaults) on main.**
-Grep everything else (QUEUE-ARCHIVE.md has handoffs 8–10, LESSONS.md, CHANGELOG.md), never read it whole.
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M10 row), `docs/ALPHA.md` §0 on main.** Grep everything else
+(QUEUE-ARCHIVE.md has handoffs 8–10; handoff 11 = the M9 brief, now done), never read it whole.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.44 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
-Open `seen`: J17 (names = M7b's local name; ranked side = M14, draft = M15), J29 = M10. **J8 (Daily sideboarding) is built at v7.44:
-mark it `fixed` once the tester confirms.** J33–J37 (v7.41) are `fixed`, awaiting the tester's word. Still undriven on an iPhone: the iOS
-keyboard fix (`--vt`) incl. WHO's name field, THE FIELD's two-way scroll, and now the sideboard guide's textarea (16 px, so no zoom).
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.45 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
+Open `seen`: J17 (ranked side = M14, draft = M15), J29 = M10 (AI-vs-AI win rate per matchup: M10's tool answers it). J8 (v7.44) and
+J33–J38 are `fixed`, waiting for the tester to confirm. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the
+Field's two-way scroll, the sideboard guide's textarea, and the new title (badge/stamp/notice).
 
-**DONE THIS THREAD — M8, v7.44 (CHANGELOG top): SIDEBOARDS.** `ui/loadout.js` holds a matchup's two boards, GOING 1ST | GOING 2ND
-(a toggle that opens on this game's order, "this game"); Done saves only touched orders under `board.<hero>.<foe>.<1st|2nd>`;
-`session.savedBoard(env, hero, foe, first)` = matchup board → hero board (`loadout.<hero>`, what a networked table still sends) → default.
-THE GUIDE: one note per matchup (`guide.<hero>.<foe>`, `session.guideNote/setGuide`, 600 chars), written on the sideboard screen or
-the result pad's book button (a sheet, local tables only), shown on F4 (`.gnote`, left of the swap pill, drilled clear of names/coin).
-The RECOMMENDED slot is drawn empty (M12 fills it). The Daily wears your board (app.js passes no `loadout`; the URL door remains for
-drives), and its F4 shows Deck. Small: the Field remembers its door (`s.fieldFrom`), so Back after a backed-out sit-down returns to the select.
-Mockup `flow-10-sideboard.html` (its inline `<style>` is loadout.css's rules). Drives: flow "F4 sideboard" boxes, `--only sideboard`
-(4 runs), the select drive's Field-Back check (sabotaged: bites), circuit Daily expects Deck.
+**DONE THIS THREAD — M9, v7.45 (CHANGELOG top): THE PUBLIC ALPHA IS LIVE (not announced).** `DawnUIFlow.Alpha` is one
+two-tone `ALPHA v<APP_VER>` badge, on the title's top-left and in the menu's new about block (`data-b="about"`, title gear + in-game).
+The flow journey checks that both say the same thing at the same size (sabotaged: the check fails). The title also gets a tilted ALPHA stamp
+on the sun and a notice in its foot ("Not affiliated with Legend Story Studios"; at compact a single line), and the full notice is
+`DawnUIFlow.NOTICE`. Mockups flow-1 (now with the WHO chip as well) and flow-8 were updated and are box-compared.
+**J38** (Dorinthea, Dawnblade's second swing "missing"): the engine was right (the swing costs 1; the player had 0 resources, no cards, and
+Blossom of Spring live). `judge.raiseHint` now ends every "cannot raise it" refusal with the resource pieces that could pay for it
+(parsed `res` op, asked via `legal`). `test/raisehint.test.js`. A/B on Sharp self-play: the same games step for step, no slowdown.
+**ANNOUNCING IS THE USER'S CALL:** drafts in `docs/ALPHA-ANNOUNCE.md` on main (long, Discord, one-line). Nothing has been posted.
 
-**THE WORK = M9 ALPHA BRANDING + PUBLIC ALPHA (v7.45)** (ALPHA §7, the M9 row): an ALPHA mark on the title, one `ALPHA v7.xx` badge
-drawn the same everywhere, the fan-made non-profit notice (not affiliated with LSS); a last full gate (+ chaos, ladder, trainchaos —
-untouched since v7.40-ish, rerun them for the public cut) + livecheck. **Announcing the public alpha is the USER's call: prepare
-the words, do not post anywhere.** Mock first (F1's mockup also lacks the WHO chip; draw both).
-**Still small (carried from M8):** the deck peek on the select (F3's peek only via Ways); the Field has no motion (a half's green could pop
-on arrival from a win); the guide in the ranked 1-minute window (M15); a networked table's board per matchup (the lobby's board step
-does not know the foe: `session.js` "board" step).
+**THE WORK = PART 2, M10 MATCHUP ANALYSIS** (the M10 row; it answers J29): a tool over the full hero grid, both turn orders, several
+seeds. For each cell: the win rate and WHY (damage by kind, reactions played or denied, over- and under-blocks, pitch-starved turns,
+unplayed cards), separating pilot weakness from deck weakness. Start from `tools/selfplay.js` (`match`, `play`, `classify`) and the ladder
+(`npm run play`). Keep it offline (a tool plus a generated report), the way `npm run eight` and `cup` work. RULING: this comes before any sideboard brute force.
+**Still small (carried):** the deck peek on the select (F3's peek only via Ways); the Field has no motion; the guide in the ranked
+1-minute window (M15); a networked table's board per matchup (the lobby's board step does not know the foe).
 
-**State:** live = **v7.44** on main (4ce9c39; release a11931d); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
-Gate (v7.44): npm test 4919 / fail 0 / skipped 5 · scenes clean · fairness clean · ui-drive 79 PASS · ui-flow-drive 208 PASS · ui-circuit-drive 236 PASS · livecheck ALL PASS (58; the first run right after the push failed 3 while Pages caught up — rerun clean); function v236 stamped. Engine/AI untouched: chaos, ladder, trainchaos not rerun (M9 reruns them).
+**State:** live = **v7.45** on main (release 5f6ed8d + function stamp); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
+Gate (v7.45, the public cut): npm test 4921 / fail 0 / skipped 5 · scenes 107 clean · fairness clean · chaos 289 games clean ·
+trainchaos 18 CLEAN · ladder 816 games, 0 refusals/violations/stalls (3 draws) · ui-drive 79 · ui-flow-drive 208 · ui-circuit-drive
+236 PASS · livecheck ALL PASS (58) · function v238 stamped.
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps: `npm install --prefix $SP/pagedeps --save-exact
 react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0 @fontsource/big-shoulders-display
