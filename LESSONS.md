@@ -14882,3 +14882,12 @@ unique before writing.
 bottom:…` — on press `top` won, the button leapt to the screen's top, and the release landed on `.frame`: Back did nothing on a
 phone. Press feedback is a `transform` (paint only), never `top`/margins. And drives that press with `element.click()` (`tapB`)
 skip hit-testing entirely; a button's own journey should press it once with a real pointer down/up at its box.
+
+## M10/M11 (v7.48–v7.49): measure the pilot's mistakes, not only its wins
+A win count is the noisiest number this project has (a hero moves ±5 of 192 between seeds); a COUNT of a specific misplay is not.
+`tools/matchups.js` counts over-blocks and lethal under-blocks per hero, and each fix was first seen there (Bravo dying at 1 life
+holding four blockers; Enigma walling with a hand card and then a defence reaction that stopped the link alone), then A/B'd per seat.
+Two traps met on the way: a played card leaves the hand at its PAYMENT (`payConfirm`), not at `play` — a census keyed on the action
+that removed it files every play as "other"; and a background A/B reads the engine at each process start, so sabotaging the live tree
+while it runs taints a sample — run A/Bs from a `git worktree` snapshot. A tuning constant is measured at two values before shipping:
+SPXLETHAL's reach of 2 cost 20 wins over 17 seats, a reach of 1 cost 2 (noise) and kept the fix.
