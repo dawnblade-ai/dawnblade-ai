@@ -161,12 +161,13 @@ test("every reason is keyed from a site in the policy, and the census names what
      `cloakPay`, test/arcane.test.js and test/sparring.test.js drive the soak answer). With SPXSTIRIDLE beside
      it (v6.69: an arsenal Stir with no taker is held on their turn) `arsenalSkip` is reached again.
      v7.31's `pitchKeep` (the end phase's (c) asks a person's seat for its pitch order) is never asked of these self-play seats:
-     test/pitchorder.test.js drives it. */
+     test/pitchorder.test.js drives it. v7.48's SPXLETHAL (the wall counts the foe's reach) re-routes it: `blockReach` is
+     reached, and `grantKeep` is out of reach again (test/grantwait.test.js drives it). */
   const seen = census().keys;
   for(const k of Object.keys(seen)) assert.ok(SP.CALL_WHY[k], "reached key " + k + " has no reason");
   assert.deepEqual(keys.filter(k => !seen[k]).sort(),
     ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "arenaRes", "bancost", "bancostNo", "boardcost", "boostNo",
-     "chargeDone", "chargeMore", "chargeNone", "discost", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "lookOwn",
+     "chargeDone", "chargeMore", "chargeNone", "discost", "grantKeep", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "lookOwn",
      "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "soak", "soakCard", "traverseBack", "traverseStay", "usurp"]);
 });
 
