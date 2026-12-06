@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dawnblade — C7 The field</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="flow.css">
+<style>
+.cx .vw{position:absolute;inset:0}
+.cx .sc{position:absolute;left:0;right:0}
+.cx .scin{padding:0 var(--gut) 24px;display:flex;flex-direction:column;gap:10px}
+.cx .hdr h1{font:var(--t-title);line-height:22px}
+.cx .hdr h1 .sub{margin-bottom:3px}
+.cx-seg{position:absolute;left:var(--gut);right:var(--gut);top:64px;height:44px;display:flex;border-radius:22px;background:var(--mat-0);box-shadow:inset 0 1px 3px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08);overflow:hidden}
+.cx-seg button{flex:1;height:44px;font:800 15px/44px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1);text-align:center;padding:0;position:relative}
+.cx-seg button.on{background:var(--mat-3);color:var(--ink-0);box-shadow:0 1px 0 rgba(255,255,255,.10) inset,0 -3px 0 var(--brass) inset;border-radius:22px}
+.cx-card{position:relative;background:var(--mat-2);border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 0 0 1px rgba(255,255,255,.05),var(--e1);padding:14px}
+.cx-card.lead{box-shadow:0 1px 0 rgba(255,255,255,.07) inset,var(--e1),inset 0 0 0 1.5px rgba(216,162,62,.7)}
+.cx-card.btnlike{text-align:left;display:block}
+.cx-card.btnlike:active{top:2px}
+.cx h2.ct{font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2)}
+.cx h2.ct.br{color:var(--brass-hi)}
+.nn{font:900 64px/58px var(--f-display);letter-spacing:.01em;font-variant-numeric:tabular-nums;color:var(--ink-0);text-shadow:0 2px 0 rgba(0,0,0,.55)}
+.nn.m{font-size:44px;line-height:42px}.nn.s{font-size:34px;line-height:34px}
+.cx .t13{font:var(--t-small);color:var(--ink-1)}
+.cx .t13 b{color:var(--ink-0);font-weight:600}
+.cx .ttl2{font:800 22px/24px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0)}
+.cx .ttl3{font:800 20px/22px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0)}
+.cx .mono{font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2)}
+.cx .mono.i1{color:var(--ink-1)}.cx .mono.br{color:var(--brass-hi)}
+.cx .row{display:flex;align-items:center}
+.cx .sp{flex:1;min-width:0}
+.cx .chev{color:var(--ink-2);flex:none}
+.pt{width:var(--s);height:var(--s);border-radius:50%;flex:none;display:inline-block;position:relative;background-color:#0b0d10;background-repeat:no-repeat;background-size:310%;box-shadow:0 0 0 2px var(--rail),0 0 0 3.5px var(--mat-0),var(--e1)}
+.pt.br{box-shadow:0 0 0 2px var(--brass),0 0 0 3.5px var(--mat-0),0 0 12px rgba(216,162,62,.5)}
+.pt.you{box-shadow:0 0 0 2px var(--you),0 0 0 3.5px var(--mat-0),var(--e1)}.pt.opp{box-shadow:0 0 0 2px var(--opp),0 0 0 3.5px var(--mat-0),var(--e1)}
+.pt.dim{filter:var(--card-dim)}
+.pt .ck{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--gain);color:var(--ink-inv);display:grid;place-items:center;box-shadow:0 0 0 2px var(--mat-1)}
+.pt .ck svg{width:13px;height:13px}
+.pips{display:inline-flex;align-items:center}
+.pip{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linejoin:round}
+.pip.on{fill:var(--brass);stroke:var(--brass-hi)}
+.mv{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 9px;border-radius:15px;background:var(--mat-0);box-shadow:inset 0 0 0 1.5px currentColor;font:800 19px/1 var(--f-display);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.mv.big{height:40px;border-radius:20px;padding:0 14px 0 11px;font-size:28px}
+.mv.up{color:var(--gain)}.mv.dn{color:var(--damage)}.mv.lv{color:var(--ink-1)}
+.rs{width:46px;height:36px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--mat-0);font:800 15px/1 var(--f-display);letter-spacing:.06em;box-shadow:inset 0 0 0 1.5px currentColor}
+.rs.w{color:var(--gain)}.rs.l{color:var(--damage)}.rs.d{color:var(--ink-1)}
+.gm{display:flex;align-items:center;gap:10px;min-height:64px;padding:0 var(--gut);position:relative;text-align:left;width:100%}
+.gm+.gm{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.gm .tt{font:800 18px/20px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm .tt i{font-style:normal;color:var(--ink-2);font-weight:700;margin:0 4px}
+.gm .ss{font:var(--t-label);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin-top:3px;padding:0 0 3px}
+.gm .tag{height:20px;padding:0 7px;border-radius:10px;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;display:inline-grid;place-items:center;background:var(--mat-0);color:var(--ink-1);box-shadow:inset 0 0 0 1px var(--rail);flex:none}
+.gm .tag.br{color:var(--brass-hi);box-shadow:inset 0 0 0 1px rgba(216,162,62,.6)}
+.dayh{height:30px;display:flex;align-items:flex-end;padding:0 var(--gut) 5px;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-2)}
+.lst{background:var(--mat-2);border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.05),var(--e1);overflow:hidden}
+.lst.flat{background:transparent;box-shadow:none;border-radius:0}
+.rowl{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;gap:10px}
+.rowl+.rowl{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.rowl .k{font:var(--t-body);color:var(--ink-1)}
+.rowl .v{font:800 22px/24px var(--f-display);letter-spacing:.03em;color:var(--ink-0);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rowl .v small{font:var(--t-label);letter-spacing:.06em;color:var(--ink-2);margin-left:6px;text-transform:uppercase}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile2{background:var(--mat-2);border-radius:14px;padding:11px 12px 10px;min-height:76px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 0 0 1px rgba(255,255,255,.04)}
+.tile2 b{display:block;font:900 30px/30px var(--f-display);letter-spacing:.01em;color:var(--ink-0);margin-top:4px;font-variant-numeric:tabular-nums}
+.tile2 b small{font:800 14px/1 var(--f-display);letter-spacing:.06em;color:var(--ink-1);margin-left:4px}
+.tile2 p{font:var(--t-small);color:var(--ink-2);margin-top:2px}
+.cx .hint{font:var(--t-small);color:var(--ink-2)}
+.cx .link2{font:600 14px/18px var(--f-text);color:var(--ink-1);min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.cx .btn.sec.sm{height:44px}
+.cx .hub{position:absolute;left:var(--gut);right:var(--gut);bottom:14px;display:flex;gap:10px;z-index:var(--z-hub)}
+.cx .hub.two{bottom:72px}
+.cx .hub .btn{flex:1;min-width:0;padding:0 14px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 14px 8px}
+.empty .sunm{width:140px;height:64px;position:relative;margin-bottom:6px}
+.empty .sunm i{position:absolute;left:30px;top:6px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFE7A8,#F2C66E 45%,#D8A23E 80%);box-shadow:0 0 36px rgba(242,198,110,.4);-webkit-mask-image:linear-gradient(to bottom,#000 0 58px,transparent 58px);mask-image:linear-gradient(to bottom,#000 0 58px,transparent 58px)}
+.empty .sunm b{position:absolute;left:0;right:0;top:58px;height:3px;border-radius:2px;background:linear-gradient(to right,transparent,var(--brass-hi) 30%,var(--brass-hi) 70%,transparent)}
+.scrimf{position:absolute;inset:0;background:rgba(4,6,8,.66);z-index:var(--z-scrim)}
+.sheet.cs{z-index:var(--z-sheet)}
+.cx .note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--mat-2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.cx .note svg{margin-top:1px;color:var(--ink-1)}
+.cx .note.warn{box-shadow:inset 0 0 0 1.5px rgba(255,138,153,.55)}
+.cx .note.warn svg{color:var(--refused)}
+.cx .dots{display:inline-flex;gap:5px;vertical-align:middle;margin-left:8px}
+.cx .dots i{width:6px;height:6px;border-radius:50%;background:var(--brass-hi);opacity:.5}
+.cx .dots i:nth-child(2){opacity:.75}.cx .dots i:nth-child(3){opacity:1}
+.cx .skel{height:14px;border-radius:7px;background:rgba(255,255,255,.07)}
+.cx .btn.sec.dng{color:var(--damage)}
+/* C7 THE FIELD (Alpha M7c): a grid that scrolls both ways under a sticky foe row and a sticky column of your heroes */
+.c7 .fsc{position:absolute;left:0;right:0;top:100px;bottom:132px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.c7 .fld{display:grid;grid-auto-rows:52px;grid-template-rows:62px;width:max-content;padding:0 var(--gut) 12px 0}
+.c7 .fq{display:flex;align-items:center;justify-content:center;background:var(--mat-1)}
+.c7 .fq.corner,.c7 .fq.fhd{position:sticky;top:0;z-index:2;flex-direction:column;gap:3px;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.c7 .fq.corner{left:0;z-index:3;font:600 11px/12px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.c7 .fq.fhd span{max-width:90px;font:600 11px/13px var(--f-mono);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c7 .fq.frw{position:sticky;left:0;z-index:1;flex-direction:column;gap:2px;box-shadow:1px 0 0 rgba(255,255,255,.08);font:600 11px/13px var(--f-mono);color:var(--ink-2)}
+.c7 .fq.frw.done{color:var(--gain)}
+.c7 .fq.fbx{gap:2px;padding:3px 2px;background:transparent}
+.c7 .fq.fbx.mir{background:rgba(255,255,255,.035)}
+.c7 .fhalf{flex:1;min-width:0;height:46px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--mat-2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.c7 .fhalf i{font:600 11px/12px var(--f-mono);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.c7 .fhalf b{font:800 15px/16px var(--f-display);letter-spacing:.02em;color:var(--ink-0);font-variant-numeric:tabular-nums}
+.c7 .fhalf.nil b{color:var(--ink-2)}
+.c7 .fhalf.g{background:rgba(70,170,100,.30);box-shadow:inset 0 0 0 1.5px var(--gain)}
+.c7 .fhalf.g i{color:var(--ink-1)}
+.c7 .fhalf.on{box-shadow:inset 0 0 0 2.5px var(--brass-hi),0 0 10px rgba(216,162,62,.5)}
+.c7 .fsel{position:absolute;left:var(--gut);right:var(--gut);bottom:76px;height:50px;display:flex;flex-direction:column;justify-content:center;gap:2px;box-shadow:0 -1px 0 rgba(255,255,255,.08)}
+.c7 .fsel .ttl3{font-size:18px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c7 .bar2{position:absolute;left:var(--gut);right:var(--gut);top:66px;height:30px;display:flex;align-items:center;gap:12px}
+.c7 .bar2 .tr{flex:1;height:8px;border-radius:4px;background:var(--mat-0);box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08);overflow:hidden}
+.c7 .bar2 .tr i{display:block;height:100%;transform-origin:0 50%;background:linear-gradient(to bottom,var(--brass-hi),var(--brass))}
+/* ---- R2 BEGIN: the second design review (docs/crescendo/REVIEW-2.md #6 #11-#19 #21), 2026-11-28. Mirrored into every circuit-*.html mockup between the same markers by a plain copy with "" stripped. ---- */
+:root{--pt-dim:brightness(.8)}
+/* #6 one crop everywhere: the face, as F3 and the bout draw it (the card art centred is the text box); an untried hero is a little darker, never grey */
+.pt{background-position:50% 18%}
+.hrow.none .pt,.fg .f.no .pt{filter:var(--pt-dim)}
+/* #21 eyebrows: 12 px and one step lighter */
+.cx .hdr h1 .sub{font-size:12px;line-height:14px;color:var(--ink-1)}
+.cx .mono{font-size:12px;line-height:14px;color:var(--ink-1)}
+.cx h2.ct{font-size:12px;line-height:14px;color:var(--ink-1)}
+.dayh{font-size:12px;color:var(--ink-1)}
+/* a cut-off list fades instead of stopping dead (#11 first view, #13) */
+.cx .sc{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
+.cx .scin{padding-bottom:36px}
+/* #11 C1: the reason to play one more */
+.cx .nxt{margin-top:8px;font:600 14px/19px var(--f-text);color:var(--ink-1)}
+.cx .nxt b{color:var(--brass-hi);font-weight:700}
+/* #12 each empty state has a glyph of its own; the C2 empty list is a list of ways in */
+.empty .glyph{width:64px;height:64px;border-radius:50%;margin-bottom:6px;display:grid;place-items:center;background:var(--mat-0);color:var(--brass-hi);box-shadow:inset 0 0 0 1.5px rgba(216,162,62,.7)}
+.hrow .try{height:26px;padding:0 10px;border-radius:13px;font:600 12px/26px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-0);box-shadow:inset 0 0 0 1.5px var(--ink-2);flex:none}
+/* #13 C3: the chips fade at the edge; the sentence under a row is plain words, the time rides the right edge */
+.fchips{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.fchips::after{content:"";flex:none;width:28px}
+.gm .ss{font:500 12px/16px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1)}
+.gm .rgt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.gm .rgt .tm{font:600 12px/14px var(--f-mono);letter-spacing:.04em;color:var(--ink-2)}
+/* #14 C3 detail: label and value sit together, 12 px at least */
+.dl{justify-content:flex-start;align-items:center;gap:12px}
+.dl .k{width:132px;flex:none;font-size:12px;line-height:14px;color:var(--ink-1)}
+.dl .v{text-align:left}
+.sheet.cs .hint{font-size:14px;line-height:19px;color:var(--ink-1)}
+/* #15 C4: the rules in one line, the rest behind (i) */
+.c4 .lnote{position:absolute;left:var(--gut);right:6px;top:108px;height:44px;display:flex;align-items:center;gap:4px}
+.c4 .lnote .t13{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c4 .lnote .inf{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--ink-1);border-radius:50%}
+.c4 .lnote .inf:active{background:rgba(255,255,255,.08)}
+/* #17 C6: the run is the headline of the daily card; the reset line is 12 px and stays on the small phone */
+.c6 .k1 .strk{font:800 18px/20px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--brass-hi);margin-top:3px}
+.c6 .k1 .ft{position:absolute;left:14px;right:14px;bottom:12px}
+html[data-band=compact] .c6 .k1 .ft{display:block;bottom:8px}
+html[data-band=compact] .c6 .k1 .pt{--s:40px!important}
+html[data-band=compact] .c6 .k1 .row+.row{margin-top:8px!important}
+html[data-band=compact] .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top:2px}
+/* #18 C7: gold marks only the next rung, green what is cleared, a lock what is ahead; a bar you can see */
+.c7 .bar2 .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.c7 .bar2 .tr i{background:var(--gain)}
+/* R2 END */
+/* THE THUMB BAR (ALPHA §3, J10, v7.40): Back bottom-left; a screen's hub button moves over to sit beside it (ui/circuit.css) */
+.cx .cx-back{position:absolute;left:var(--gut);bottom:calc(14px + (var(--btn-h) - 44px) / 2);z-index:calc(var(--z-hub) + 1)}
+.cx .hub:not(.two){left:calc(var(--gut) + 54px)}
+</style>
+<script src="stage.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-up3" viewBox="0 0 24 24"><path d="M12 5l8 13H4z" fill="currentColor"/></symbol>
+<symbol id="i-dn3" viewBox="0 0 24 24"><path d="M12 19L4 6h16z" fill="currentColor"/></symbol>
+<symbol id="i-eq3" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 012-2h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-road" viewBox="0 0 24 24"><path d="M9 3L5 21M15 3l4 18M12 5v3M12 11v3M12 17v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="14" r="5" fill="currentColor"/><path d="M12 3v3M4.5 7l2 2M19.5 7l-2 2M2 18h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0118 0M6.5 12.5a9 9 0 0111 0M10 16a4 4 0 014 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-ladder" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-heroes" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.700 2 7.500 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-seal" viewBox="0 0 24 24"><path d="M12 2.5l2.4 1.7 3-.2.9 2.8 2.5 1.7-1 2.8 1 2.8-2.500 1.7-.9 2.800-3-.2L12 21.500l-2.400-1.700-3 .2-.9-2.800L3.200 15.500l1-2.800-1-2.800L5.700 8.200l.9-2.800 3 .2z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/><path d="M8.500 12.200l2.500 2.500 4.500-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<!-- C7 THE FIELD (Alpha M7c, docs/ALPHA.md §4). ?v=mid | fresh | done  (default mid). The Road retired into it. Your heroes down, foes across
+     (mirrors in); each box split going first | going second with W–L; a half is green at its first win. Sample data, drawn by the script below. -->
+<div class="stage cx c7" data-variants="mid|fresh|done" data-default="mid">
+
+<div class="frame">
+<div class="hdr" style="height:60px"><h1><span class="sub">Every matchup, both turn orders</span>The field</h1></div><button class="ib dk cx-back" aria-label="Back" data-href="circuit-6-home.html"><svg class="ico"><use href="#i-back"/></svg></button>
+<div class="vw" data-vs="mid"><div class="bar2"><span class="mono i1">63 of 578 green</span><span class="tr"><i style="transform:scaleX(0.109)"></i></span></div>
+<div class="fsc"><div class="fld" data-gen="mid"></div></div>
+<div class="fsel"><span class="ttl3">Kayo <span style="color:var(--ink-2)">vs</span> Viserai</span><span class="mono i1">You go first · 0–1</span></div>
+<div class="hub"><button class="btn sec">Random unbeaten</button><button class="btn" data-href="flow-4-sitdown.html">Fight</button></div></div>
+<div class="vw" data-vs="fresh"><div class="bar2"><span class="mono i1">0 of 578 green</span><span class="tr"><i style="transform:scaleX(0.000)"></i></span></div>
+<div class="fsc"><div class="fld" data-gen="fresh"></div></div>
+<div class="fsel"><span class="mono i1">Tap a half to pick a match</span></div>
+<div class="hub"><button class="btn sec">Random unbeaten</button><button class="btn dis" disabled>Fight</button></div></div>
+<div class="vw" data-vs="done"><div class="bar2"><span class="mono i1">Campaign cleared · 578 of 578 green</span><span class="tr"><i style="transform:scaleX(1.000)"></i></span></div>
+<div class="fsc"><div class="fld" data-gen="done"></div></div>
+<div class="fsel"><span class="mono i1">Every half is green. Replay any of them.</span></div>
+<div class="hub"><button class="btn sec dis" disabled>Random unbeaten</button><button class="btn dis" disabled>Fight</button></div></div>
+</div>
+</div>
+<script>
+(function(){
+  var H = ["Kayo","Iyslander","Viserai","Dash","Bravo","Azalea","Dorinthea","Fai","Enigma","Arakni","Blaze","Boltyn","Briar","Gravy Bones","Lyath Goldmane","Viserai BW","Prism"], N = H.length;
+  [].forEach.call(document.querySelectorAll(".fld[data-gen]"), function(g){
+    var v = g.getAttribute("data-gen"), out = ['<div class="fq corner"><span>You ↓</span><span>Foe →</span></div>'];
+    g.style.gridTemplateColumns = "56px repeat(" + N + ",96px)";
+    H.forEach(function(n){ out.push('<div class="fq fhd"><span class="pt opp" style="--s:34px"></span><span>' + n + '</span></div>'); });
+    H.forEach(function(me, i){
+      var gr = 0, row = [];
+      H.forEach(function(foe, j){
+        var box = '<div class="fq fbx' + (i === j ? " mir" : "") + '">';
+        [1, 2].forEach(function(o){
+          var w = v === "done" ? 1 : v === "fresh" ? 0 : (i < 4 && (i + j + o) % 3 === 0) || (i === 0 && j < 6 && o === 1) ? 1 : 0;
+          var l = v === "mid" && i < 4 && (i * j + o) % 4 === 1 ? 1 : 0, on = v === "mid" && i === 0 && j === 2 && o === 1;
+          if(on){ w = 0; l = 1; }
+          if(w) gr++;
+          box += '<button class="fhalf' + (w ? " g" : "") + (on ? " on" : "") + (w + l ? "" : " nil") + '"><i>' + (o === 1 ? "1st" : "2nd") + '</i><b>' + (w + l ? w + "–" + l : "–") + '</b></button>';
+        });
+        row.push(box + '</div>');
+      });
+      out.push('<div class="fq frw' + (gr === N * 2 ? " done" : "") + '"><span class="pt you" style="--s:34px"></span><span>' + gr + '/' + (N * 2) + '</span></div>');
+      out.push.apply(out, row);
+    });
+    g.innerHTML = out.join("");
+  });
+})();
+</script>
+<script src="flow.js"></script>
+</body>
+</html>

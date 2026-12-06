@@ -9,7 +9,7 @@
            the seam engine/servertable.js reads). A box the app draws differently ON PURPOSE is listed under DIFFERENCES.
    PHONE   every screen: no page scroll, taps >= 44x44, no text under 11 px; every Back in the bottom 40% (ALPHA §3, v7.40).
    FLOWS   the real thing, by taps: the daily (C6 -> C8 -> F4 fixed -> table -> concede -> F7 + plate -> the store holds the official loss, the
-           Circuit's C8 shows it), the road (C7 -> F3 with the foe fixed -> F4 -> table), a Dummy game recorded as "plain", erase, and the
+           Circuit's C8 shows it), THE FIELD (C7 -> a half -> F4 "You chose" -> table), a Dummy game recorded as "plain", erase, and the
            result plate's ranked / beats variants mounted through the real F7 Result component with a model (the plate's own pure kit).
    RUN     node tools/ui-circuit-drive.js [--chromium-only] [--verbose] [--only boxes|flows|plate] [--screen C1] [--shots DIR] [--art]
    DEPS    as tools/ui-flow-drive.js (PAGE_DEPS, NODE_PATH, /opt/pw-webkit).
@@ -103,7 +103,7 @@ const SCREENS = [
   { id: "C4 fail", mock: "circuit-4-ladder.html?v=fail", app: "?screen=c4", root: ".c4", fx: { mode: "fail" }, sel: S(".cx-seg", ".note", ".hub .btn") },
   { id: "C6 circuit", mock: "circuit-6-home.html?v=midway", app: "?screen=c6", root: ".c6", fx: FULL, sel: S(".cx-back", ".hdr h1", ".card", ".k1 .pt", ".dots17", ".tilel", ".hub .btn") },
   { id: "C6 fresh", mock: "circuit-6-home.html?v=fresh", app: "?screen=c6", root: ".c6", fx: {}, sel: S(".card", ".dots17", ".tilel", ".hub .btn") },
-  { id: "C7 road", mock: "circuit-7-road.html?v=fresh", app: "?screen=c7", root: ".c7", fx: {}, sel: S(".hdr h1", ".bar2", ".bar2 .tr", ".tier", ".rung", ".hub .btn") },
+  { id: "C7 field", mock: "circuit-7-field.html?v=fresh", app: "?screen=c7", root: ".c7", fx: {}, sel: S(".hdr h1", ".bar2", ".bar2 .tr", ".fsc", ".fq.corner", ".fq.fhd", ".fq.frw", ".fhalf", ".fsel", ".hub .btn") },
   { id: "C8 open", mock: "circuit-8-daily.html?v=open", app: "?screen=c8", root: ".c8", fx: {}, sel: S(".hdr h1", ".faces", ".face", ".vsm", ".rl", ".week", ".wd", ".hub .btn"), skip: { ".rl": "the first-player sentence wraps with the day's heroes' names" } },
   { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2", fx: {}, sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link") }
 ];
@@ -194,26 +194,35 @@ async function flows(pw, browser, engine, vp){
   await a.context.close();
   return { bad, steps };
 }
-/* the road: C7 -> F3 (the foe fixed) -> F4 (the rung) -> the table; and a Dummy game kept as "plain", then ERASE */
-async function road(pw, browser, engine, vp){
+/* THE FIELD (M7c): C7 -> a half (Kayo vs Enigma, going second) -> FIGHT -> F4 ("You chose", no coin) -> the table; a Dummy game kept as
+   "plain", then ERASE */
+async function fieldFlow(pw, browser, engine, vp){
   const errors = [], bad = [], steps = [], ok = s => steps.push(s);
   const a = await openApp(pw, browser, engine, vp, "?screen=c7", {}, errors), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); ok(what); } catch (e) { bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   try {
     await settle(page, 300);
-    await tapB(page, "rung-enigma"); await tapB(page, "fight"); await need('[data-b="heroes"]', "C7 -> F3");
-    if (!(await page.evaluate(() => /Enigma/i.test((document.querySelector('[data-b="foe-chip"]') || {}).textContent || "")))) bad.push("F3 has no FOE chip for Enigma");
-    await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="sitdown"]', "F3 -> F4");
-    const f4 = await page.evaluate(() => ({ label: (document.querySelector('[data-b="sit-label"]') || {}).textContent, hits: document.querySelectorAll(".f4 .hit").length }));
-    if (!/rung 9 of 17/i.test(f4.label || "")) bad.push("F4 road label " + JSON.stringify(f4.label));
-    await page.waitForTimeout(2600); if (await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))) { await tapB(page, "pick-first"); await page.waitForTimeout(1500); } await tapB(page, "shuffle"); await need('[data-b="bout"]', "F4 -> table", 15000);
+    const n = await page.evaluate(() => (window.HEROES || []).length);
+    const g = await page.evaluate(() => ({ halves: document.querySelectorAll(".c7 .fhalf").length, green: document.querySelectorAll(".c7 .fhalf.g").length,
+      fight: document.querySelector('[data-b="fight"]').disabled }));
+    if (g.halves !== n * n * 2) bad.push(`${g.halves} halves for ${n} heroes (want ${n * n * 2}, mirrors in)`); else ok(`${g.halves} halves`);
+    if (g.green !== 0) bad.push(`${g.green} green halves on a fresh phone`);
+    if (!g.fight) bad.push("FIGHT is live before a half is picked");
+    await tapB(page, "half-kayo-enigma-2");
+    const pick = await page.evaluate(() => document.querySelector('[data-b="field-pick"]').textContent);
+    if (!/Kayo/.test(pick) || !/Enigma/.test(pick) || !/go second/i.test(pick)) bad.push(`the pick line reads "${pick}"`);
+    await tapB(page, "fight"); await need('[data-b="sitdown"]', "C7 -> F4");
+    await page.waitForTimeout(2600);
+    const seat = await page.evaluate(() => (document.querySelector('[data-b="slab"]') || {}).textContent || "");
+    if (!/You chose/.test(seat) || !/Enigma goes first/.test(seat)) bad.push(`F4 seating "${seat}"`);
+    await tapB(page, "shuffle"); await need('[data-b="bout"]', "F4 -> table");
     const t = await page.evaluate(() => { const s = window.DawnUIApp.session(); return [s.heroKeys[0], s.heroKeys[1]]; });
-    if (t[1] !== "enigma") bad.push("the road table's foe is " + t[1]);
+    if (t[0] !== "kayo" || t[1] !== "enigma") bad.push("the field table is " + t.join(" vs "));
     await tapB(page, "hub-left"); await need('[data-b="row-concede"]', "menu"); await page.evaluate(() => document.querySelector('[data-b="row-concede"]').click());
-    await page.waitForTimeout(150); await tapB(page, "concede"); await need('[data-b="continue"]', "concede -> KO", 12000); await tapB(page, "continue"); await need('[data-b="cap"]', "road loss: nothing earned, the plain line");
+    await page.waitForTimeout(150); await tapB(page, "concede"); await need('[data-b="continue"]', "concede -> KO", 12000); await tapB(page, "continue"); await need('[data-b="cap"]', "a loss: nothing earned, the plain line");
     const rec = await STORE(page);
-    if (!rec || rec.games.length !== 1 || rec.games[0].kind !== "road" || rec.games[0].foe !== "enigma" || Object.keys(rec.marks.road).length) bad.push("road game record: " + JSON.stringify(rec && rec.games));
-    else ok("the store holds the road game (a loss: no rung cleared)");
+    if (!rec || rec.games.length !== 1 || rec.games[0].kind !== "ai" || rec.games[0].foe !== "enigma" || rec.games[0].first !== 0 || rec.games[0].level !== "sharp") bad.push("field game record: " + JSON.stringify(rec && rec.games));
+    else ok("the store holds the field game (Sharp, going second, a loss)");
     /* ERASE */
     await page.evaluate(() => { const E = window.DawnUIApp; });
     await tapB(page, "leave"); await need('[data-b="title"]', "leave");
@@ -312,7 +321,7 @@ async function main(){
           r.bad.slice(0, verbose ? 999 : 5).forEach(b => console.log("        " + b));
         }
       }
-      if (!only || only === "flows") for (const [nm, fn] of [["daily flow", flows], ["road flow", road]]) {
+      if (!only || only === "flows") for (const [nm, fn] of [["daily flow", flows], ["field flow", fieldFlow]]) {
         const r = await fn(pw, browser, engine, [393, 660]);
         if (r.bad.length) failed = true;
         console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${nm.padEnd(15)} 393x660  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);

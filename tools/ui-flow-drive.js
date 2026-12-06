@@ -771,13 +771,18 @@ async function selectFor(pw, browser, engine, vp){
       const ord = document.querySelector('[data-b="sel-order"]').getBoundingClientRect(), vs = document.querySelector('[data-b="vs"]').getBoundingClientRect();
       return { n: pts.length, small: pts.filter(r => r.width < 44 || r.height < 44).length, off: pts.filter(r => r.top < vs.bottom - 0.5 || r.bottom > ord.top + 0.5 || r.left < -0.5 || r.right > W + 0.5).length,
         scroll: document.documentElement.scrollHeight > H + 1 || [...document.querySelectorAll(".sel *")].some(e => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)),
-        bar: (document.querySelector('[data-b="sel-iyslander"] .bar i') || {}).style?.width || "", camp: document.querySelector('[data-b="sel-camp"]').textContent }; });
+        bar: (document.querySelector('[data-b="sel-iyslander"] .bar i') || {}).style?.width || "", camp: document.querySelector('[data-b="sel-field"]').textContent }; });
     if(g.n !== n) bad.push(`${g.n} portraits for ${n} heroes`);
     if(g.small) bad.push(`${g.small} portraits under 44x44`);
     if(g.off) bad.push(`${g.off} portraits outside the grid's band (under the vs bar, the order row or off screen)`);
     if(g.scroll) bad.push("the select scrolls");
     if(!/^[1-9]/.test(g.bar)) bad.push(`Iyslander's campaign bar shows no won half (${g.bar})`);
-    if(!new RegExp("^Campaign 1 / " + (n * n * 2) + "$").test(g.camp.trim())) bad.push(`the campaign count reads "${g.camp}"`);
+    if(!new RegExp("^Field 1 / " + (n * n * 2) + " ›$").test(g.camp.trim())) bad.push(`the campaign count reads "${g.camp}"`);
+    /* THE FIELD's door (M7c): the count opens the grid, its one green half is Iyslander vs Viserai going first; Back returns to the select */
+    await tapB(page, "sel-field"); await page.waitForSelector('[data-b="c7"]', { timeout: 6000 });
+    const fg = await q(() => [...document.querySelectorAll(".c7 .fhalf.g")].map(e => e.getAttribute("data-b")));
+    if(fg.join() !== "half-iyslander-viserai-1") bad.push(`the field's green halves: ${fg.join() || "none"}`);
+    await tapB(page, "back"); await page.waitForSelector('[data-b="select"]', { timeout: 6000 });
     await tapB(page, "sel-iyslander");
     const f = await q(() => ({ step: document.querySelector('[data-b="select"]').getAttribute("data-step"), halves: [...document.querySelectorAll('[data-b="sel-viserai"] .halves i')].map(i => i.classList.contains("g")) }));
     if(f.step !== "foe") bad.push("picking your hero does not move to the foe pick");

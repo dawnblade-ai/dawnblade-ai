@@ -1,3 +1,18 @@
+## v7.43 — Alpha M7c: THE FIELD replaces the Road
+
+- **THE FIELD (C7, ALPHA §4).** One grid that scrolls both ways: your heroes down a sticky column, the foes across a sticky row,
+  mirrors included. Each box is split going first | going second, with your W–L in each half, and a half turns green at its
+  first win (Sharp AI games). Tap a half, then FIGHT; or RANDOM UNBEATEN. Both seat a "You chose" match (no coin), and F4's
+  Back returns to the Field. It is drawn from `DawnCircuit.cells`, so M18's career Field reuses it with ranked receipts.
+- **Doors.** The Circuit's road card is now the Field card (one dot per hero of yours, the halves count). Its primary button,
+  once the daily is done, is RANDOM UNBEATEN MATCH. On the select, the campaign count ("Field n / N ›") opens the Field.
+- **The result plate.** New store events `half` (a campaign win greened a half) and `field` (the last half: campaign cleared)
+  are the beats. After a campaign game the third button is NEXT UNBEATEN.
+- **The Road retires.** Its screen, its doors (`circ.road`, `ctx.kind "road"`, F4's rung label) and its beats are gone. Old
+  `road` receipts still count on the Field, and the store keeps `marks.road` without drawing it.
+- Drills: `test/campaign.test.js` (half / field events), `test/ui-circuit.test.js`. Mockup `circuit-7-field.html` replaces
+  `circuit-7-road.html`. Drives: `tools/ui-circuit-drive.js` (C7 boxes, the field flow), `tools/ui-flow-drive.js --only select` (the door).
+
 ## v7.42 — Alpha M7b: who's playing, and the one-screen matchup select
 
 - **The opening.** The title is now Single player | Multiplayer, with a WHO chip (your name and public player ID) on the hero

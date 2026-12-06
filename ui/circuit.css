@@ -177,20 +177,26 @@ html[data-band=compact] .stage.fl .c6 .tilerow .tilel{height:48px}
 .stage.fl .c6 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:12px;background:var(--mat-0);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-1)}
 .stage.fl .c6 .pill.br{color:var(--brass-hi);box-shadow:inset 0 0 0 1px rgba(216,162,62,.6)}
 .stage.fl .c6 .pill.w{color:var(--gain);box-shadow:inset 0 0 0 1px currentColor}
-.stage.fl .c7 .road{position:relative;padding:0 var(--gut) 20px}
-.stage.fl .c7 .road::before{content:"";position:absolute;left:calc(var(--gut) + 22px);top:0;bottom:0;width:3px;border-radius:2px;background:linear-gradient(to bottom,var(--rail),var(--rail))}
-.stage.fl .c7 .road .done-line{position:absolute;left:calc(var(--gut) + 22px);top:0;width:3px;border-radius:2px;background:linear-gradient(to bottom,var(--brass-hi),var(--brass))}
-.stage.fl .c7 .tier{position:relative;height:48px;display:flex;align-items:flex-end;gap:10px;padding:0 0 6px 58px}
-.stage.fl .c7 .tier .ttl2{font-size:20px}
-.stage.fl .c7 .tier .stamp{height:22px;padding:0 8px;border-radius:11px;display:inline-flex;align-items:center;gap:4px;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;background:var(--brass);color:var(--ink-inv)}
-.stage.fl .c7 .tier .stamp svg{width:13px;height:13px}
-.stage.fl .c7 .rung{position:relative;display:flex;align-items:center;gap:14px;min-height:64px;width:100%;text-align:left;padding:0 6px 0 0;border-radius:14px}
-.stage.fl .c7 .rung:active{background:rgba(255,255,255,.05)}
-.stage.fl .c7 .rung .nd{width:44px;display:grid;place-items:center;flex:none}
-.stage.fl .c7 .rung.sel{background:rgba(216,162,62,.09);box-shadow:inset 0 0 0 1.5px rgba(216,162,62,.7)}
-.stage.fl .c7 .rung.up .pt{filter:var(--card-dim)}
-.stage.fl .c7 .rung.up .ttl3{color:var(--ink-1)}
-.stage.fl .c7 .rung .go{height:24px;padding:0 9px;border-radius:12px;background:var(--brass);color:var(--ink-inv);font:600 11px/24px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;flex:none}
+/* C7 THE FIELD (Alpha M7c): a grid that scrolls both ways under a sticky foe row and a sticky column of your heroes */
+.stage.fl .c7 .fsc{position:absolute;left:0;right:0;top:100px;bottom:132px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.stage.fl .c7 .fld{display:grid;grid-auto-rows:52px;grid-template-rows:62px;width:max-content;padding:0 var(--gut) 12px 0}
+.stage.fl .c7 .fq{display:flex;align-items:center;justify-content:center;background:var(--mat-1)}
+.stage.fl .c7 .fq.corner,.stage.fl .c7 .fq.fhd{position:sticky;top:0;z-index:2;flex-direction:column;gap:3px;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.stage.fl .c7 .fq.corner{left:0;z-index:3;font:600 11px/12px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.stage.fl .c7 .fq.fhd span{max-width:90px;font:600 11px/13px var(--f-mono);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .c7 .fq.frw{position:sticky;left:0;z-index:1;flex-direction:column;gap:2px;box-shadow:1px 0 0 rgba(255,255,255,.08);font:600 11px/13px var(--f-mono);color:var(--ink-2)}
+.stage.fl .c7 .fq.frw.done{color:var(--gain)}
+.stage.fl .c7 .fq.fbx{gap:2px;padding:3px 2px;background:transparent}
+.stage.fl .c7 .fq.fbx.mir{background:rgba(255,255,255,.035)}
+.stage.fl .c7 .fhalf{flex:1;min-width:0;height:46px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--mat-2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.stage.fl .c7 .fhalf i{font:600 11px/12px var(--f-mono);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.stage.fl .c7 .fhalf b{font:800 15px/16px var(--f-display);letter-spacing:.02em;color:var(--ink-0);font-variant-numeric:tabular-nums}
+.stage.fl .c7 .fhalf.nil b{color:var(--ink-2)}
+.stage.fl .c7 .fhalf.g{background:rgba(70,170,100,.30);box-shadow:inset 0 0 0 1.5px var(--gain)}
+.stage.fl .c7 .fhalf.g i{color:var(--ink-1)}
+.stage.fl .c7 .fhalf.on{box-shadow:inset 0 0 0 2.5px var(--brass-hi),0 0 10px rgba(216,162,62,.5)}
+.stage.fl .c7 .fsel{position:absolute;left:var(--gut);right:var(--gut);bottom:76px;height:50px;display:flex;flex-direction:column;justify-content:center;gap:2px;box-shadow:0 -1px 0 rgba(255,255,255,.08)}
+.stage.fl .c7 .fsel .ttl3{font-size:18px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fl .c7 .bar2{position:absolute;left:var(--gut);right:var(--gut);top:66px;height:30px;display:flex;align-items:center;gap:12px}
 .stage.fl .c7 .bar2 .tr{flex:1;height:8px;border-radius:4px;background:var(--mat-0);box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08);overflow:hidden}
 .stage.fl .c7 .bar2 .tr i{display:block;height:100%;transform-origin:0 50%;background:linear-gradient(to bottom,var(--brass-hi),var(--brass))}
@@ -245,7 +251,7 @@ html[data-band=compact] .stage.fl .f2 .modes{top:76px;bottom:56px;gap:6px}
 :root{--pt-dim:brightness(.8)}
 /* #6 one crop everywhere: the face, as F3 and the bout draw it (the card art centred is the text box); an untried hero is a little darker, never grey */
 .stage.fl .pt{background-position:50% 18%}
-.stage.fl .hrow.none .pt,.stage.fl .fg .f.no .pt,.stage.fl .c7 .rung.up .pt{filter:var(--pt-dim)}
+.stage.fl .hrow.none .pt,.stage.fl .fg .f.no .pt{filter:var(--pt-dim)}
 /* #21 eyebrows: 12 px and one step lighter */
 .stage.fl .cx .hdr h1 .sub{font-size:12px;line-height:14px;color:var(--ink-1)}
 .stage.fl .cx .mono{font-size:12px;line-height:14px;color:var(--ink-1)}
@@ -284,13 +290,6 @@ html[data-band=compact] .stage.fl .c6 .k1 .pt{--s:40px!important}
 html[data-band=compact] .stage.fl .c6 .k1 .row+.row{margin-top:8px!important}
 html[data-band=compact] .stage.fl .c6 .k1 .strk{font-size:16px;line-height:18px;margin-top:2px}
 /* #18 C7: gold marks only the next rung, green what is cleared, a lock what is ahead; a bar you can see */
-.stage.fl .c7 .rung.sel{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px var(--ink-1)}
-.stage.fl .c7 .rung.next,.stage.fl .c7 .rung.sel.next{background:rgba(216,162,62,.09);box-shadow:inset 0 0 0 1.5px rgba(216,162,62,.7)}
-.stage.fl .c7 .rung .go{background:var(--ink-0)}
-.stage.fl .c7 .rung.next .go{background:var(--brass)}
-.stage.fl .c7 .rung .lk{width:24px;height:24px;display:grid;place-items:center;color:var(--ink-2);flex:none}
-.stage.fl .c7 .tier .cnt{font:800 16px/18px var(--f-display);letter-spacing:.04em;color:var(--ink-1);margin-bottom:2px}
-.stage.fl .c7 .tier .stamp{background:var(--gain)}
 .stage.fl .c7 .bar2 .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .stage.fl .c7 .bar2 .tr i{background:var(--gain)}
 /* R2 END */

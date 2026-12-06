@@ -221,11 +221,10 @@ function TableScreen(p){
     s.rejoin().then(() => { s.dropped = false; setDropped(false); setReco({busy: false, note: null}); },
       e => setReco({busy: false, note: String((e && e.message) || e)}));
   };
-  const road = ctx && ctx.kind === "road" ? ctx : null;
   /* REMATCH (F7): local — the session deals a fresh game and F4 seats it; server — both ask, the referee opens a table; a room has none */
   const kind = K.rematchKind(s);
   const rematch = () => {
-    if(kind === "local"){ try { const next = s.rematch(); exit({screen: "f4", pre: next, kind: s.dummy ? "dummy" : "ai", hero: s.pick.hero, foe: s.pick.foe, ctx: road, fixedFoe: road ? s.pick.foe : null}); } catch(e){ exit({screen: "f2"}); } return; }
+    if(kind === "local"){ try { const next = s.rematch(); exit({screen: "f4", pre: next, kind: s.dummy ? "dummy" : "ai", hero: s.pick.hero, foe: s.pick.foe, ctx: ctx && ctx.kind === "camp" ? ctx : null, fixedFoe: null}); } catch(e){ exit({screen: "f2"}); } return; }
     if(kind === "none") return exit({screen: "f2"});
     setAsking(true);
     const go = () => s.again().then(next => exit({screen: "f4", net: next, kind: "online", hero: s.pick.hero}), () => setAsking(false));
@@ -253,7 +252,7 @@ function TableScreen(p){
           onLadder: () => exit({screen: "c4", from: "f1", ctx: null}), onCircuit: () => exit({screen: "c6", ctx: null}),
           onPractice: () => exit({screen: "f4", mode: "hero", seed: ctx.seed, urlFirst: ctx.first, hero: s.heroKeys[0], foe: s.heroKeys[1], kind: "ai", ctx, pre: null}),
           onShare: t => { try { root.navigator.clipboard.writeText(t); } catch(e){} },
-          onNext: foe => exit({screen: "f4", mode: "hero", hero: s.heroKeys[0], foe, kind: "ai", ctx: {kind: "road"}, fixedFoe: foe, pre: null, seed: newSeed(), choice: null, urlFirst: null}),
+          onNext: pk => exit({screen: "f4", mode: "hero", hero: pk.me, foe: pk.foe, kind: "ai", ctx: {kind: "camp", first: !!pk.first, from: ctx && ctx.from || null}, selFirst: !!pk.first, urlFirst: pk.first ? 0 : 1, fixedFoe: null, pre: null, seed: newSeed(), choice: null}),
           onRematch: rematch, onLeave: () => exit({screen: "f1"})}}) : null}
         onRematch=${rematch} onNew=${() => exit({screen: "f3", mode: "foe", ctx: null, fixedFoe: null})} onLeave=${() => exit({screen: "f1"})}/>` : null}
     </div></div>`;
@@ -265,7 +264,7 @@ function App(){
   const st = useState(() => ({...fromQuery(root.location && root.location.search), ranked: readRanked(), who: whoNow()})), s = st[0], setS = st[1];
   const tk = useState(0), bump = () => tk[1](n => n + 1);
   const nav = patch => setS(x => ({...x, ...patch}));
-  /* a plain move clears what the daily and the road fixed; the Circuit's own screens remember where they were opened from */
+  /* a plain move clears what the daily and a campaign match fixed; the Circuit's own screens remember where they were opened from */
   const go = (screen, patch) => nav({screen, from: s.screen === "table" ? "f1" : s.screen, ...(/^(f3|f4)$/.test(screen) ? {} : {ctx: null, fixedFoe: null}), multi: false, ...(patch || {})});
   const modes = S.modes(root);
   const dropPre = () => { if(s.pre){ try { s.pre.dispose(); } catch(e){} } };
@@ -277,7 +276,7 @@ function App(){
   const Sel = root.DawnUISelect, Id = root.DawnUIIdentity;
   const single = step => gate("sel", {selStep: step || "hero"});
   /* THE CAMPAIGN MATCH: the player chose both heroes and the order (no coin, ALPHA §4) */
-  const fight = pk => sit({hero: pk.me, foe: pk.foe, kind: "ai", urlFirst: pk.first ? 0 : 1, ctx: {kind: "camp", first: !!pk.first}, selFirst: !!pk.first, peek: null, fixedFoe: null});
+  const fight = pk => sit({hero: pk.me, foe: pk.foe, kind: "ai", urlFirst: pk.first ? 0 : 1, ctx: {kind: "camp", first: !!pk.first, from: pk.from === "c7" || pk.from === "c6" ? pk.from : null}, selFirst: !!pk.first, peek: null, fixedFoe: null});
   const fail = why => nav({screen: "fail", why});
   /* THE CIRCUIT's doors (ui/circuit-play.js, circuit-view.js): every one starts a real game through the same F3 / F4 / session path */
   const CCx = root.DawnCircuit, heroKeys = () => K.catalog.list().map(h => h.k);
@@ -295,7 +294,7 @@ function App(){
       const d = CCx.dailyDeal(CCx.dayOf(), cat.list());
       sit({hero: d.me, foe: d.foe, seed: d.seed, urlFirst: d.first, kind: "ai", peek: null, fixedFoe: null, ctx: {kind: "daily", day: d.day, seed: d.seed, first: d.first}});
     },
-    road: foe => go("f3", {mode: "hero", kind: "ai", fixedFoe: foe, ctx: {kind: "road"}, peek: null})
+    fight: pk => fight({...pk, from: s.screen}), toSel: () => go("sel")
   };
 
   /* a networked surface in play: re-render on its phases and awaits, and every beat while it waits (the lobby has no event for "the friend arrived") */
@@ -371,20 +370,20 @@ function App(){
     case "fail": body = html`<div class="scr"><div class="frame"><div class="failbox"><b>The table could not be dealt.</b><p>${s.why}</p><button class="btn" data-tap data-b="back" onClick=${() => go("f1")}>Back to the title</button></div></div></div>`; break;
     case "c1": case "c2": case "c3": case "c4": case "c6": case "c7": case "c8": {
       const CV = root.DawnUICircuitView, CP = root.DawnUICircuitPlay, C = {c1: CV.C1, c2: CV.C2, c3: CV.C3, c4: CV.C4, c6: CP.C6, c7: CP.C7, c8: CP.C8}[s.screen];
-      body = html`<${C} key=${s.screen} nav=${circ} sheet=${s.sheet} tab=${s.v === "latest" ? "latest" : null}/>`; break;
+      body = html`<${C} key=${s.screen} nav=${circ} from=${s.from} sheet=${s.sheet} tab=${s.v === "latest" ? "latest" : null}/>`; break;
     }
     case "who": body = html`<${Sel.Who} rec=${s.who} first=${!s.who.welcomed} onSave=${n => nav({who: Id.setName(null, n)})}
         onContinue=${() => { const w = Id.welcome(null), a = s.after; nav({who: w, after: null}); if(a) go(a.screen, a.patch || undefined); else go("f1"); }}
         onBack=${() => go("f1", {after: null})} onExport=${() => Sel.download(Id.exportText(s.who, root.DawnUICircuitView ? root.DawnUICircuitView.store() : null), "dawnblade-" + s.who.id + ".json")}
         onImport=${r => { const w = Id.restore(null, r, root.DawnCircuit); if(root.DawnUICircuitView) root.DawnUICircuitView.reload(); nav({who: w}); return w; }}/>`; break;
     case "sel": body = html`<${Sel.Select} key=${"sel" + (s.selStep || "")} hero=${s.hero} foe=${s.foe} step=${s.selStep} first=${s.selFirst !== false}
-        onBack=${() => go("f1")} onFight=${fight}/>`; break;
+        onBack=${() => go("f1")} onFight=${fight} onField=${() => go("c7")}/>`; break;
     case "f2": body = html`<${K.Ways} multi=${!!s.multi} modes=${modes} onCircuit=${() => go("c6")} onBack=${() => go("f1")} onRules=${() => nav({rules: true})}
         onDummy=${() => go("f3", {mode: "hero", kind: "dummy"})} onAI=${() => go("f3", {mode: "hero", kind: "ai"})}
         onPhones=${() => go("f3", {mode: "hero", kind: "phones"})} onServer=${() => go("f3", {mode: "hero", kind: "online"})}/>`; break;
     case "f3": body = html`<${K.Heroes} key=${s.mode + (s.peek || "") + (s.fixedFoe || "")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode === "foe" ? s.foe : s.hero} peek=${s.peek}
         online=${s.kind === "online" && s.mode !== "foe" && !s.fixedFoe} ranked=${!!s.ranked} onRanked=${chooseRanked}
-        onBack=${() => go(s.mode === "foe" || s.fixedFoe ? (s.mode === "foe" ? "f4" : "c7") : "f2")} onPick=${picked}/>`; break;
+        onBack=${() => go(s.mode === "foe" || s.fixedFoe ? (s.mode === "foe" ? "f4" : "f2") : "f2")} onPick=${picked}/>`; break;
     case "f4": {
       const dummy = s.foe === "dummy" && !s.net;
       let seating, shuffle, choose = () => {}, foeKey = s.foe;
@@ -412,7 +411,7 @@ function App(){
         };
       }
       body = html`<${K.SitDown} ctx=${s.ctx} key=${s.hero + foeKey + (s.seed || "") + (seating.text || "") + (seating.choices ? "c" : "")} hero=${s.hero} foe=${foeKey} seating=${seating} net=${!!s.net} director=${D}
-        onBack=${() => { dropPre(); dropNet(); go(s.ctx ? (s.ctx.kind === "daily" ? "c8" : s.ctx.kind === "camp" ? "sel" : "c7") : "f1", {pre: null, net: null}); }}
+        onBack=${() => { dropPre(); dropNet(); go(s.ctx ? (s.ctx.kind === "daily" ? "c8" : s.ctx.kind === "camp" ? s.ctx.from || "sel" : "f1") : "f1", {pre: null, net: null}); }}
         onHero=${() => s.ctx && s.ctx.kind === "camp" ? go("sel", {selStep: "hero"}) : go("f3", {mode: "hero"})} onFoe=${() => s.ctx && s.ctx.kind === "camp" ? go("sel", {selStep: "foe"}) : go("f3", {mode: "foe"})}
         onChoose=${choose} onShuffle=${shuffle} onDeck=${() => nav({screen: "lo"})}/>`;
       break;

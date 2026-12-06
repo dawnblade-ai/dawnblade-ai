@@ -117,17 +117,24 @@ spoken label (`aria-label="Rating up 12"`), every mastery rank pips **and** the 
 | block | box (393×660) | content |
 |---|---|---|
 | **Today's challenge** (lead) | 10,68,373,152 (compact 120) | label (brass) + status pill (**NOT PLAYED YET** / ✓ **WON · TURN 9** / LOST · TURN 10); both heroes as two overlapping 52 px portraits (jade / orchid rings), "GRAVY BONES vs FAI", "Same deal for everyone."; footer (Mono 11): "Last played yesterday · new in 6 h 12 m" / "Three days running · best 4" (hidden at compact). Tap → C8 |
-| **The road** | 10,228,373,142 (compact 122) | label + "SKIRMISH · 3 OF 5"; **17 dots in four groups** (filled brass = cleared, brass ring = next, grey ring = to go; the groups are the tiers) with `aria-label="8 of 17 foes cleared"`; next foe portrait 44 (brass ring) + "NEXT UP / ENIGMA". At the summit: "YOU REACHED THE SUMMIT / Replay any rung". Tap → C7 |
+| **The field** (M7c; was the road) | 10,228,373,142 (compact 122) | label + "n OF 17 HEROES DONE"; one dot per hero of yours (brass = every half green, ring = started); "YOUR CAMPAIGN" / "n OF 578 HALVES GREEN"; tap → C7. Was: | label + "SKIRMISH · 3 OF 5"; **17 dots in four groups** (filled brass = cleared, brass ring = next, grey ring = to go; the groups are the tiers) with `aria-label="8 of 17 foes cleared"`; next foe portrait 44 (brass ring) + "NEXT UP / ENIGMA". At the summit: "YOU REACHED THE SUMMIT / Replay any rung". Tap → C7 |
 | **Your standing** | 10,378,373,96 (compact 80) | label + "7 WON · 4 LOST"; rating (BSD 900 44) + "#12 ON THE LADDER" + the move chip over the last ten; tap → C4. `fresh`/signed-out: "NOT RATED YET · 1200 · Everyone starts here. Open a ranked table to be rated." `offline`: the cached numbers + "As of 2 hours ago. The server is not answering." |
 | **Tiles** | 10,482,182,56 and 202,482,182,56 (compact 48) | YOUR RECORD → C1 · HEROES → C2 |
-| **Primary** | 10,594,373,52 | what to do next, in order: **PLAY TODAY'S CHALLENGE** (if unplayed) › **FIGHT ENIGMA ON THE ROAD** (daily done, road not finished) › **PLAY** → F2 |
+| **Primary** | 10,594,373,52 | what to do next, in order: **PLAY TODAY'S CHALLENGE** (if unplayed) › **RANDOM UNBEATEN MATCH** (daily done, a half still open; M7c, was FIGHT ENIGMA ON THE ROAD) › **PLAY** → F2 |
 States: `fresh` (no road clears, no rating): dots all empty, next = the first hero, "Armory · 0 of 5", standing = not rated · `done` (daily played) · `offline` (standing cached). **No notification, badge or banner anywhere says the daily is unplayed** — the card and the primary are the whole nudge.
 **Motion** — cards in 40 ms apart (`--m-std`, as F2). **Reads** `dailyDeal`, `marks.days`, `marks.road`, `cache.ranked`, `games` (tallies).
 
-## C7 The road  (`circuit-7-road.html`; `?v=mid|fresh|summit`)
+## C7 THE FIELD  (`circuit-7-field.html`; `?v=mid|fresh|done`) — Alpha M7c; the Road retired into it (RULING, user 2026-12-03)
 
-**Opens from** C6, the NEXT button on C5. Header "EVERY FOE, ONE AT A TIME" / "THE ROAD"; progress bar 10,66,373,30 ("8 OF 17 CLEARED" + a 8 px track; the fill is `scaleX`, origin left). Region 0,100,393,484 scrolls (opens scrolled so the **next** rung is in view): a vertical line at x 33, then per tier a **tier row** 48 tall (BSD 800 20 name, "5 OF 5" Mono, a brass **✓ CLEARED** stamp when complete) and **rung rows** 64 tall: node = hero portrait 44 on the line (cleared: ✓ disc, mint, bottom-right; next: brass ring; to go: dimmed, readable), name BSD 800 20, sub (Mono 11) "CLEARED · WITH IYSLANDER · TURN 9" / "NEXT UP" / "NOT YET". **Tap a rung to select it** (brass inset ring, a "FIGHT" tag right; default = next); the primary **FIGHT ENIGMA** 10,594,373,52 → F3 with that foe fixed. Any rung, cleared or not, can be fought any time: the road is a record, not a lock (Q8). Tiers are the distinct `ch` of `HEROES` ascending; names §Naming. `summit`: the top of the region gains the sun-on-horizon card "YOU REACHED THE SUMMIT / All 17 foes beaten, one by one. The road is yours to walk again, and every hero has its own book to fill." and the primary reads PICK A RUNG. When a new hero joins the roster the road gains a rung at its end and one line "1 new foe has joined the road" appears under the progress bar; the summit mark, once earned, stays.
-**Motion** — arriving from a win: the new rung's ✓ pops (`--m-slam`), the bar's `scaleX` moves old→new (`--m-emph`), a completed tier's stamp slams in (`--m-ease-slam`); the summit sun rises 24 px + halo opacity once (`--m-emph`). **Reads** `marks.road`, `HEROES`.
+**Opens from** C6's field card, the select's "Field n / N ›" count. Header "EVERY MATCHUP, BOTH TURN ORDERS" / "THE FIELD"; bar
+10,66,373,30 ("63 OF 578 GREEN", the gain-green fill is `scaleX`). The grid 0,100 → 132 from the bottom scrolls BOTH ways: a sticky
+foe row (portrait 34 + name, 62 tall), a sticky column of your heroes (portrait 34 + "green/total", 56 wide), and one 96x52 box per
+hero x foe (mirrors in, a faint tint) split **1ST | 2ND**, each half a ≥ 44x46 button with W–L ("–" unplayed); a half is GREEN at its
+first win (Sharp AI games: ai, the old road, daily — `DawnCircuit.field`). A tap selects a half (brass ring); the line above the hub
+names it ("KAYO VS VISERAI" / "YOU GO FIRST · 0–1"). Hub: **RANDOM UNBEATEN** (`pickUnbeaten`) + **FIGHT** → F4 "You chose" (ctx
+`camp`, from `c7`: F4's Back returns here). All green: "Campaign cleared · …", Random off. Built over `cells` (`p.cells`): M18 draws a
+ranked Field with the same component. C5's third button on a campaign game is **NEXT UNBEATEN**; its beats are `half` ("KAYO VS
+VISERAI: GREEN") and `field` ("CAMPAIGN CLEARED"); the store still keeps `marks.road` and its events, never drawn.
 
 ## C8 Today's challenge  (`circuit-8-daily.html`; `?v=open|won|lost`)
 

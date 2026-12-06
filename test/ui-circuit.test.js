@@ -20,7 +20,7 @@ test("worked fixture, step by step (the doc's six steps)", () => {
   let s = C.empty("d_t");
   let r = rec(s, {id: "a1"}); s = r.store;
   assert.deepStrictEqual(r.events, [
-    {t: "rank", hero: "iyslander", from: 0, to: 2}, {t: "rung", foe: "kayo"},
+    {t: "rank", hero: "iyslander", from: 0, to: 2}, {t: "half", me: "iyslander", foe: "kayo", first: true}, {t: "rung", foe: "kayo"},
     {t: "best", which: "fastWin", value: 6, was: null}, {t: "pair", hero: "iyslander", beaten: 1}]);
   r = rec(s, {id: "a2"}); assert.deepStrictEqual(r.events, []); s = r.store;
   assert.strictEqual(C.tallies(s).ai.w, 2); assert.strictEqual(s.marks.best.fastWin.turns, 6);
@@ -31,7 +31,7 @@ test("worked fixture, step by step (the doc's six steps)", () => {
   assert.deepStrictEqual(r.events, [{t: "daily", r: "l", turns: 10}]);
   assert.strictEqual(s.marks.days["2026-11-28"].r, "l"); assert.strictEqual(C.streak(s, "2026-11-28").cur, 1);
   r = rec(s, {id: "a5", kind: "daily", day: "2026-11-28", me: "gravy", foe: "fai", result: "w", turns: 4}); s = r.store;
-  assert.deepStrictEqual(r.events, [{t: "rank", hero: "gravy", from: 1, to: 2}, {t: "rung", foe: "fai"}, {t: "pair", hero: "gravy", beaten: 1}]);
+  assert.deepStrictEqual(r.events, [{t: "rank", hero: "gravy", from: 1, to: 2}, {t: "half", me: "gravy", foe: "fai", first: true}, {t: "rung", foe: "fai"}, {t: "pair", hero: "gravy", beaten: 1}]);
   assert.strictEqual(s.marks.days["2026-11-28"].r, "l", "practice never rewrites the official day");
   assert.strictEqual(s.games[s.games.length - 1].official, false);
   assert.strictEqual(s.marks.best.fastWin.turns, 6, "a practice win is no best");
@@ -209,11 +209,11 @@ test("P9 events: priority order and each one a fact of a change", () => {
   const ch3 = HEROES.filter(h => h.ch !== 4).map(h => h.k).filter(k => k !== "gravy");
   HEROES.forEach(h => { if(h.k !== "gravy") s = rec(s, {me: "dash", foe: h.k, turns: 20}).store; });
   const r = rec(s, {me: "dash", foe: "gravy", turns: 3, id: "last"});
-  assert.deepStrictEqual(types(r.events), ["summit", "tier", "rank", "rung", "best", "pair"]);
+  assert.deepStrictEqual(types(r.events), ["summit", "tier", "rank", "half", "rung", "best", "pair"]);
   assert.deepStrictEqual(r.events.find(e => e.t === "tier"), {t: "tier", ch: 3});
   assert.deepStrictEqual(r.events.find(e => e.t === "rank"), {t: "rank", hero: "dash", from: 4, to: 5});
   const daily = rec(C.empty("d"), {kind: "daily", day: "2026-11-28", me: "kayo", foe: "dash", turns: 4});
-  assert.deepStrictEqual(types(daily.events), ["rank", "daily", "rung", "best", "pair"]);
+  assert.deepStrictEqual(types(daily.events), ["rank", "daily", "half", "rung", "best", "pair"]);
   assert.ok(ch3.length > 0);
   const again = rec(r.store, {me: "dash", foe: "gravy", turns: 3}); assert.deepStrictEqual(again.events, [], "no change, no event");
   const spar = rec(C.empty("d"), {result: "l"}); assert.deepStrictEqual(spar.events, [], "SPARRED fills quietly");

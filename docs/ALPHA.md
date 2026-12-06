@@ -100,6 +100,11 @@ nothing happens. You play in a rhythm instead of tapping fast.
   Road RETIRES into THE FIELD** — the grid's name. The Field is the one screen where the player views their stats, fills
   the grid and clears the single player campaign; **later the same format shows their career MULTIPLAYER results** (a
   second Field over ranked receipts), so build it to take any set of game receipts, not campaign games only. The user's 2026-11-27 bar for the look: Melee's character select.
+  **Built (v7.43, M7c — defaults, no ruling asked):** the Field is C7 (`ui/circuit-play.js`), doors on the Circuit (its card
+  replaces the road's) and the select ("Field n / N ›"). Boxes are 96 px wide so each half is a ≥ 44 px tap; a tapped half +
+  FIGHT, or RANDOM UNBEATEN, seat a "You chose" match whose Back returns to the Field. The result plate draws `half` / `field`
+  beats and offers NEXT UNBEATEN after a campaign game. Old `road` receipts still count; the Road's screen, doors and F4 label
+  are gone (the store keeps its marks, undrawn). Not yet: the deck peek on the select (M8 or later).
 
 ## 5. The board — small things the tester wants
 

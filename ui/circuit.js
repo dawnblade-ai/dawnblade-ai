@@ -11,8 +11,8 @@
                                player); a missing key is a clean empty store; never throws. storage = Storage | () => Storage
      save(store, storage?)     -> true | false (false: nothing written: no storage, quota, or a newer build owns the key); never throws
      record(store, game, heroes?) -> {store, events} | null  (null: no result, unknown shape, or the id is already recorded: nothing changed);
-                               heroes defaults to window.HEROES. Events, in P9 order: {t:"summit",at} {t:"tier",ch} {t:"rank",hero,from,to}
-                               {t:"daily",r,turns} {t:"rung",foe} {t:"best",which:"fastWin"|"closeWin",value,was} {t:"pair",hero,beaten}
+                               heroes defaults to window.HEROES. Events, in P9 order: {t:"field",at} (M7c: the last half greened) {t:"summit",at} {t:"tier",ch} {t:"rank",hero,from,to}
+                               {t:"daily",r,turns} {t:"half",me,foe,first} {t:"rung",foe} {t:"best",which:"fastWin"|"closeWin",value,was} {t:"pair",hero,beaten}
      dailyDeal(day, heroes)    -> {day, me, foe, seed, first} (hero keys; heroes = objects with .k or plain keys); never a mirror
      dayOf(date?)              UTC "YYYY-MM-DD" of a Date or ms (default now); prevDay(day)
      tallies(store, legacy?, server?) -> {ai, people, ranked|null, dummy, total}, each {w,l,d}; server = ladder().you or {you}
@@ -337,6 +337,9 @@ function record(store, game, heroes){
   var official = false;
   if(g.kind === "daily"){ official = !m.days[g.day]; g.official = official; }
   var roadBefore = road(s, heroes);
+  /* THE FIELD (M7c): a campaign win in a half that had none greens it; the last open half clears the campaign */
+  var halfK = cellKey(g.me, g.foe, g.first === 1), fBefore = field(s), newHalf = campaignGame(g) && g.result === "w" && !(fBefore[halfK] && fBefore[halfK].w > 0);
+  var openB = newHalf && N > 0 ? campaign(s, heroes).open : [], fieldDone = openB.length === 1 && cellKey(openB[0].me, openB[0].foe, openB[0].first) === halfK;
 
   s.games.push(g);
   while(s.games.length > FOLD){
@@ -378,10 +381,12 @@ function record(store, game, heroes){
   }
 
   var after = heroCounts(s, g.me), rankAfter = rankFrom(after.games, after.wins, after.beat, N);
+  if(fieldDone) events.push({t: "field", at: g.at});
   if(summit) events.push({t: "summit", at: g.at});
   if(newTierCh !== null) events.push({t: "tier", ch: newTierCh});
   if(rankAfter > rankBefore && rankAfter >= 2) events.push({t: "rank", hero: g.me, from: rankBefore, to: rankAfter});
   if(official) events.push({t: "daily", r: g.result, turns: g.turns});
+  if(newHalf) events.push({t: "half", me: g.me, foe: g.foe, first: g.first === 1});
   if(newRung) events.push({t: "rung", foe: g.foe});
   if(bestEvent) events.push(bestEvent);
   if(pairAdded) events.push({t: "pair", hero: g.me, beaten: m.beat[g.me].length});

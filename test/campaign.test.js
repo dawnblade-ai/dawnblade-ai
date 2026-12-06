@@ -1,7 +1,8 @@
 /* test/campaign.test.js — THE FIELD's cells (Alpha M7b, docs/ALPHA.md §4): ui/circuit.js cells / field / matchRecord / campaign /
    pickUnbeaten. Pure drills on store fields. SABOTAGE LOG (each applied to ui/circuit.js, this file run, the named drill seen to FAIL,
    then reverted): campaignGame without the sharp gate -> "steady"; fold drops foldCells -> "fold"; cellKey ignores first -> "orders";
-   campaign skips mirrors (me === foe) -> "mirrors"; pickUnbeaten ignores green -> "random". */
+   campaign skips mirrors (me === foe) -> "mirrors"; pickUnbeaten ignores green -> "random"; M7c: no `field` event, a `half` on every win ->
+   "half and field events". */
 const test = require("node:test");
 const assert = require("node:assert");
 const C = require("../ui/circuit.js");
@@ -63,4 +64,22 @@ test("random: pickUnbeaten never answers a green half, and null once all are gre
   for(const r of [0, 0.3, 0.6, 0.999]) assert.deepStrictEqual(C.pickUnbeaten(s, two, r), {me: b, foe: b, first: false});
   s = play(s, [{me: b, foe: b, first: 0}]);
   assert.strictEqual(C.pickUnbeaten(s, two, 0.5), null);
+});
+
+/* M7c: the half / field events — a half greens once (a second win, a Steady win, a loss: no event); the LAST open half fires `field` */
+test("half and field events", () => {
+  const ev = (s, o) => C.record(s, G(o), HEROES);
+  let r = ev(C.empty("d"), {first: 0});
+  assert.deepStrictEqual(r.events.filter(e => e.t === "half"), [{t: "half", me: "iyslander", foe: "gravy", first: false}]);
+  assert.ok(!ev(r.store, {first: 0}).events.some(e => e.t === "half"), "a second win in a green half is no event");
+  assert.ok(!ev(r.store, {first: 1, level: "steady"}).events.some(e => e.t === "half"), "a Steady win greens nothing");
+  assert.ok(!ev(r.store, {first: 1, result: "l"}).events.some(e => e.t === "half"), "a loss greens nothing");
+  let s = C.empty("d");
+  const halves = C.campaign(s, HEROES).open, last = halves.pop();
+  s = halves.reduce((st, h) => C.record(st, G({me: h.me, foe: h.foe, first: h.first ? 1 : 0}), HEROES).store, s);
+  assert.strictEqual(C.campaign(s, HEROES).open.length, 1);
+  assert.ok(!ev(s, {me: last.me, foe: last.foe, first: last.first ? 1 : 0, result: "l"}).events.some(e => e.t === "field"));
+  r = ev(s, {me: last.me, foe: last.foe, first: last.first ? 1 : 0});
+  assert.strictEqual(r.events[0].t, "field", "clearing the campaign leads the plate");
+  assert.strictEqual(C.campaign(r.store, HEROES).open.length, 0);
 });
