@@ -191,7 +191,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP");
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL");
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -510,14 +510,30 @@ function wallOf(sd){
    damage step will total (`judge.strike` adds `blockRx` to the wall). */
 const wallNow = sd => wallOf(sd) + (sd.blockRx || []).reduce((t, l) => t + ((l && l.def) || 0), 0);
 
+/* THE FOE'S REACH (SPXLETHAL, v7.48, M10's finding): what an attacker still holding a card can add to a link after
+   the wall is declared — an attack reaction, a hero's pump. `tools/matchups.js` counted the rule pilot dying to a
+   hit it could have walled, holding blockers `judge.legal` would have taken (Bravo at 1 life, four cards in hand,
+   declared nothing against a 0-power Phoenix Flame that a reaction then made 1). So when the hit PLUS this reach
+   would kill, the seat walls as if it were lethal. Read from public counts only (the foe's hand size and arsenal). */
+const LETHAL_REACH = 2;
+function foeReach(g, seat){
+  const f = g.sides[1 - seat] || {};
+  return ((f.hand || []).length || f.arsenal) ? LETHAL_REACH : 0;
+}
+
 function nextBlocker(g, seat, o){
   const sd = g.sides[seat];
-  const incoming = (g.pend && g.pend.total) || 0;
+  const on = lethalOn(g, seat);
+  /* the LIVE power when gated on (`judge.linkNow`: the damage step's own pumps), never below the play's figure */
+  const live = on ? J.linkNow(g) : null;
+  const incoming = Math.max((g.pend && g.pend.total) || 0, live ? live.power : 0);
   const wall = wallOf(sd);
+  /* the reach counts only where it turns the hit lethal: above that line a seat keeps its cards exactly as before */
+  const threat = on && incoming - wall + foeReach(g, seat) >= sd.hp ? foeReach(g, seat) : 0;
   /* Nothing left to stop. Blocking past the swing throws cards away, and
      stopping here is also what makes the policy terminate: every call
      either adds defence or returns null. */
-  if(wall >= incoming) return null;
+  if(wall >= incoming + threat) return null;
 
   /* IRON FIRST, and only against a swing worth it. Equipment wears out
      rather than leaving, so a piece spent on a small hit is not in hand
@@ -538,7 +554,7 @@ function nextBlocker(g, seat, o){
      hit would kill it, where nothing in hand is worth more than being
      alive and it blocks with everything it has. */
   const leak = incoming - wall;
-  const lethal = leak >= sd.hp;
+  const lethal = leak + threat >= sd.hp;
   /* A CARD THE NEXT TURN CANNOT SPEND IS FREE TO BLOCK WITH (QUEUE v4 H21).
      `takeUpTo` keeps a card for the hit that is worth it, and that is right
      while the card has a use. A turn spends the play and the cards pitched to
@@ -572,7 +588,7 @@ function nextBlocker(g, seat, o){
     .sort((a, b) => num(b, "def") - num(a, "def") || num(a, "power") - num(b, "power") || byUid(a, b))
     .find(c => legal(g, {t: "defend", uid: c.uid}, seat));
   if(card && !lethal && leak <= o.takeUpTo && num(card, "def") < leak) return null;   /* the best spare card leaves a leak */
-  return card ? tag(lethal ? "blockLethal" : leak <= o.takeUpTo ? "blockSpare" : "blockHand", {t: "defend", uid: card.uid}) : null;
+  return card ? tag(lethal ? (leak >= sd.hp ? "blockLethal" : "blockReach") : leak <= o.takeUpTo ? "blockSpare" : "blockHand", {t: "defend", uid: card.uid}) : null;
 }
 
 /* ---- the action phase -------------------------------------------------
@@ -2097,6 +2113,7 @@ const CALL_WHY = {
   pitchKeep: "Leave them in the order you pitched them. They go under your deck, and the deck is long.",
   blockGear: "Block with armour first. Equipment wears down instead of leaving your hand.",
   blockLethal: "Block with everything. This hit would kill you.",
+  blockReach: "Block it all. You are low enough that one pump from their hand makes this hit lethal.",
   blockHand: "Block with your best defender. This hit is too big to take.",
   blockSpare: "Block with a spare card. Your next turn cannot spend a hand this big, so the extra card stops this whole hit for free.",
   rxHold: "Hold it. Your blocks already stop this whole hit, so the card stays in your hand.",
