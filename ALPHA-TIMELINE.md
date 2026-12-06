@@ -32,7 +32,7 @@ Carried open items (QUEUE.md "OPEN ITEMS") ride along where they touch the same 
 | # | milestone | contents | depends on |
 |---|---|---|---|
 | M10 | **Matchup analysis** ✅ v7.48 (`tools/matchups.js`, `MATCHUPS.md`; first fix SPXLETHAL) | a tool: the full hero grid, both turn orders, several seeds; per cell the win rate + WHY (damage by kind incl. arcane, reactions played/denied, over/under-blocks, pitch-starved turns, unplayed cards); separates pilot weakness from deck weakness. RULING: before any sideboard brute force | M9 |
-| M11 | **AI counter-play** | each SPX-gated, A/B'd, then the ladder: over-block to deny a likely reaction (Sharp has ONE determinization, `SPXLA_K`=1: sample the foe's hand from the public list minus seen cards); withhold a planned reaction once the block beats it; vs arcane hold blues for Nullrune/Arcane Barrier, trading offense; a `CALL_WHY` key per trick | M10 |
+| M11 | **AI counter-play** (begun: SPXLETHAL v7.48, SPXRXPLAN v7.49 — QUEUE.md handoff 15) | each SPX-gated, A/B'd, then the ladder: over-block to deny a likely reaction (Sharp has ONE determinization, `SPXLA_K`=1: sample the foe's hand from the public list minus seen cards); withhold a planned reaction once the block beats it; vs arcane hold blues for Nullrune/Arcane Barrier, trading offense; a `CALL_WHY` key per trick | M10 |
 | M12 | **Recommended boards** | precomputed OFFLINE by the improved pilot into a static data file (every hero x foe x turn order), deck size a variable leaning to the 40 minimum; rerun after every re-pin; fills M8's slot | M11 |
 
 ## PART 3 — MULTIPLAYER ALPHA (lean server, people only)
