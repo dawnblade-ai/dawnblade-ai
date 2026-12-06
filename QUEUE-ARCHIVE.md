@@ -1,5 +1,33 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS — (ALPHA CHAPTER, HANDOFF 14 — CEO session_013xG9xBAvdKdAwS5xRi4QHL, 2026-12-06, at v7.47) (archived 2026-12-06 by session_013xG9xCYqH9jCbcDsvXrVnT)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M10 row), `docs/ALPHA.md` §0 on main.** Grep everything else
+(QUEUE-ARCHIVE.md has handoffs 8–13), never read it whole.
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.47 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
+Open `seen`: J17 (ranked side = M14, draft = M15), J29 = M10. J8, J33–J39 are `fixed`, waiting for the tester to confirm. Still not driven
+on a real iPhone: the iOS keyboard fix (`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (badge/stamp/notice, v7.47's links).
+
+**DONE THIS THREAD — v7.47 (CHANGELOG top), the user's "simplify the menus, streamline the experience":** the title went from 8 exits to
+2 buttons + 3 links: SINGLE PLAYER (the select), MULTIPLAYER (F2 multi), **The Circuit** (C6: daily, field, standing, record, heroes),
+**Train** (the Dummy in ONE tap with the title's hero, F4 changes it), **Learn the rules**. Gone from the title: *Ways to play* (it
+repeated both buttons) and *Your record* (a C6 tile). C1–C3's Back → C6 (`nav.toCircuit`), C6's Back → title. F2 (all five ways) opens
+from the Circuit's "Play a game" buttons. **J39's sweep is built:** `tools/ui-flow-drive.js --only press` presses every control on 14
+menu screens with a real pointer and holds it (sabotaged with the old `.ib:active{top:2px}`: fails). Clean. It does not cover the table.
+**Streamline ideas not done (the user's call or the next thread):** F2 lists The Circuit as a "way" (from C6 it loops back); the hero
+band and SINGLE PLAYER both open the select; F3's deck peek is now reachable only through Multiplayer (fold it into the select = the
+carried "deck peek on the select"); the select's "Field 0 / 578" is jargon to a newcomer; the in-game menu (F8) is already lean.
+
+**THE WORK = PART 2, M10 MATCHUP ANALYSIS** (unchanged from handoff 13; the M10 row; it answers J29): a tool over the full hero grid,
+both turn orders, several seeds; per cell the win rate and WHY (damage by kind, reactions played or denied, over- and under-blocks,
+pitch-starved turns, unplayed cards), pilot weakness vs deck weakness. Start from `tools/selfplay.js` (`match`, `play`, `classify`) and
+`npm run play`. Offline (a tool plus a generated report), like `npm run eight` and `cup`. RULING: before any sideboard brute force.
+**Still small (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a
+networked table's board per matchup (the lobby's board step does not know the foe).
+
+
+
 ### PREVIOUS — (ALPHA CHAPTER, HANDOFF 13 — CEO session_013xG9xAgZow7N8oCcnstaiN, 2026-12-06, at v7.46) (archived 2026-12-06 by session_013xG9xBAvdKdAwS5xRi4QHL)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M10 row), `docs/ALPHA.md` §0 on main.** Grep everything else

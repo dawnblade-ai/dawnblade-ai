@@ -4,37 +4,45 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 14 — CEO session_013xG9xBAvdKdAwS5xRi4QHL, 2026-12-06, at v7.47)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 15 — CEO session_013xG9xCYqH9jCbcDsvXrVnT, 2026-12-06, at v7.48)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M10 row), `docs/ALPHA.md` §0 on main.** Grep everything else
-(QUEUE-ARCHIVE.md has handoffs 8–13), never read it whole.
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), `MATCHUPS.md`'s top on main.** Grep everything else
+(QUEUE-ARCHIVE.md has handoffs 8–14), never read it whole.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.47 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
-Open `seen`: J17 (ranked side = M14, draft = M15), J29 = M10. J8, J33–J39 are `fixed`, waiting for the tester to confirm. Still not driven
-on a real iPhone: the iOS keyboard fix (`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (badge/stamp/notice, v7.47's links).
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.48 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
+Open `seen`: J17 (ranked side = M14, draft = M15), J29 (M10 shipped: `MATCHUPS.md` answers it — mark it `fixed` with a pointer once the
+user has seen it). J8, J33–J39 are `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the
+Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD — v7.47 (CHANGELOG top), the user's "simplify the menus, streamline the experience":** the title went from 8 exits to
-2 buttons + 3 links: SINGLE PLAYER (the select), MULTIPLAYER (F2 multi), **The Circuit** (C6: daily, field, standing, record, heroes),
-**Train** (the Dummy in ONE tap with the title's hero, F4 changes it), **Learn the rules**. Gone from the title: *Ways to play* (it
-repeated both buttons) and *Your record* (a C6 tile). C1–C3's Back → C6 (`nav.toCircuit`), C6's Back → title. F2 (all five ways) opens
-from the Circuit's "Play a game" buttons. **J39's sweep is built:** `tools/ui-flow-drive.js --only press` presses every control on 14
-menu screens with a real pointer and holds it (sabotaged with the old `.ib:active{top:2px}`: fails). Clean. It does not cover the table.
-**Streamline ideas not done (the user's call or the next thread):** F2 lists The Circuit as a "way" (from C6 it loops back); the hero
-band and SINGLE PLAYER both open the select; F3's deck peek is now reachable only through Multiplayer (fold it into the select = the
-carried "deck peek on the select"); the select's "Field 0 / 578" is jargon to a newcomer; the in-game menu (F8) is already lean.
+**DONE THIS THREAD — v7.48 (CHANGELOG top), M10 ✅:** `node tools/matchups.js [A] [B] [seeds] [--write] [--json f] [--sharp]` (`npm run
+matchups`): the grid, both turn orders, per cell win rate + WHY (damage by kind, reactions played/stranded, over-blocks, lethal
+under-blocks checked against `judge.legal`, pitch-starved turns, cards drawn and not used) and a PILOT/DECK/VARIANCE heuristic per
+lopsided cell. `MATCHUPS.md` is GENERATED (`'' '' 4 --write`, ~2 min, 1088 games). Drill: `test/matchups.test.js` (the books balance).
+**Its first finding shipped (SPXLETHAL):** the wall counts the foe's reach (+1 when it still holds a card) — Bravo died at 1 life holding
+four blockers. Reach 1: -2 wins over 17 seats (noise), lethal under-blocks of the 4 weakest 34 -> 25 / 256 games; reach 2 cost 20 wins.
 
-**THE WORK = PART 2, M10 MATCHUP ANALYSIS** (unchanged from handoff 13; the M10 row; it answers J29): a tool over the full hero grid,
-both turn orders, several seeds; per cell the win rate and WHY (damage by kind, reactions played or denied, over- and under-blocks,
-pitch-starved turns, unplayed cards), pilot weakness vs deck weakness. Start from `tools/selfplay.js` (`match`, `play`, `classify`) and
-`npm run play`. Offline (a tool plus a generated report), like `npm run eight` and `cup`. RULING: before any sideboard brute force.
-**Still small (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a
-networked table's board per matchup (the lobby's board step does not know the foe).
+**THE WORK = PART 2, M11 AI COUNTER-PLAY, cut from M10's evidence** (each SPX-gated, A/B'd per seat at 12 seeds with `tourney.js
+<hero> '' 12` — 192 games a seat, the band is ~±5 — then the ladder; a script that does the 17 seats both ways: handoff 15's `ab.sh`
+idea, ~20 min). Measure each with `matchups.js` BEFORE and after (`--json`, compare the counter it targets):
+1. **The wall that ignores its own defence reaction** (over-blocks: Enigma 1.1/g, Viserai 1.1, Bravo 1.0). Enigma declares a hand
+   card against 6, then a defence reaction worth 7-8 that alone stopped it: two cards where one did. Plan the defend step knowing a
+   payable DR that covers the leak alone (`sparring.js` `nextBlocker` + the rxFit block near `fitOn`).
+2. **The rest of the lethal under-blocks** (still 25 / 256 for Bravo, Blaze, Lyath, Boltyn): sample them (the tool's measure, printed)
+   and split by cause — a pump over +1, arcane after the wall, a reaction the defender could not pay.
+3. **The ALPHA M11 list:** over-block to deny a likely reaction (Sharp's one determinization); withhold a planned reaction once the
+   block beats it; vs arcane hold blues for Nullrune/Arcane Barrier. A `CALL_WHY` key each.
+4. **Not run yet: the Sharp cross-check** — `node tools/matchups.js '' '' 1 --sharp` (~1.5 s a game, ~27 min for the grid, background
+   it): a cell that turns under the search pilot was a PILOT weakness. Put its verdict counts beside Steady's in MATCHUPS.md or here.
+**Deck evidence for M12 (from MATCHUPS.md's last section):** Gravy's allies sit idle 58–84% (Limpit, Cutty Shark, Barnacle — pilot or
+deck? read why `act` passes them); Boltyn's Duty Bound Blitz is stuck in hand 22%; Kayo's Wild Ride idle 67%; Prism's Figment of Hope 62%.
+**Streamline ideas (carried, the user's call):** F2 lists The Circuit as a "way"; the hero band and SINGLE PLAYER both open the select;
+F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small (carried):** the deck peek on the select; the
+Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's board per matchup.
 
-
-**State:** live = **v7.47** on main (`git log origin/main`); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
-Gate (v7.47): npm test pass 4916 / fail 0 / skipped 5 · scenes clean · fairness clean · ui-circuit-drive 118 PASS (Chromium) · ui-flow-drive
-journey + boxes PASS (Chromium) · press PASS (Chromium + WebKit, 393x852 + 375x548) · livecheck ALL PASS (one Pages 503 on data/crkw.js, rerun clean)
-· function v242 stamped. Not re-run (UI-only release): chaos, trainchaos, the ladder, ui-drive (last clean at v7.45/v7.46, handoff 13).
+**State:** live = **v7.48** on main (`git log origin/main`); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
+Gate (v7.48): npm test pass 4925 / fail 0 / skipped 5 · scenes clean · fairness clean · chaos clean (289 games) · trainchaos CLEAN (18)
+· ladder `'' '' 3` 816 games, 0 refusals / 0 violations / 0 stalls (2 draws) · Sharp decision time unchanged (desktop p95 14.5 ms vs 13.7)
+· livecheck ALL PASS · function v244 stamped. Not re-run (no UI change): the page drives (last clean at v7.47).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps: `npm install --prefix $SP/pagedeps --save-exact
 react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0 @fontsource/big-shoulders-display
