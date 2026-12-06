@@ -88,7 +88,7 @@ const isRx = c => PR.isAR(c) ? "ar" : PR.isDR(c) ? "dr" : PR.isInstantT(c) ? "in
 const heldOf = sd => { const m = new Map(); (sd.hand || []).forEach(c => c && m.set(c.uid, c));
   if(sd.arsenal) m.set(sd.arsenal.uid, sd.arsenal); return m; };
 
-function observeGame(k0, k1, seed, first, sharp){
+function observeGame(k0, k1, seed, first, sharp, onUnder){
   const g = S.match(k0, k1, seed, first);
   const st = [freshSeat(), freshSeat()];
   const fate = (s, c, k) => { const t = st[s].cards[c.name] || (st[s].cards[c.name] =
@@ -133,7 +133,14 @@ function observeGame(k0, k1, seed, first, sharp){
           if(spare.length && spare[0] >= ln.n) st[def].hitHolding++;
           /* the life the hit ACTUALLY took on this transition (prevention, a late pump), never the reader's forecast */
           const took = (sd.hp || 0) - (a.sides[def].hp || 0);
-          if(a.sides[def].hp <= 0 && took > 0 && took - spareSum < sd.hp) st[def].underLethal++;
+          if(a.sides[def].hp <= 0 && took > 0 && took - spareSum < sd.hp){
+            st[def].underLethal++;
+            if(onUnder) onUnder({def, k: [k0, k1][def], foe: [k0, k1][1 - def], seed, first, turn: b.turn, hp: sd.hp, took,
+              powerAtDef: dS ? (J.linkNow(dS) || {}).power : null, power: ln.power, wall: ln.wall, n: ln.n,
+              spare: held.map(c => ({name: c.name, dr: isRx(c) === "dr", def: c.def, legalDef: !!dS && J.legal(dS, {t: "defend", uid: c.uid}, def) === null,
+                legalRx: isRx(c) === "dr" && !!rS && J.legal(rS, {t: "play", uid: c.uid, from: sd.arsenal && sd.arsenal.uid === c.uid ? "arsenal" : "hand"}, def) === null})),
+              blocked: bh.length, card: b.pend.card.name, dSeen: !!dS, rSeen: !!rS});
+          }
         }
       }
     }
