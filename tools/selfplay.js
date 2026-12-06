@@ -115,6 +115,9 @@ function play(g, limit, opts){
       if(out.error){ errs.push({t: a.t, seat: s, why: out.error, turn: n.turn}); continue; }
       const before = n;
       n = out.state; steps++; moved = true;
+      /* `opts.observe` (v7.48, M10): a caller's read of every transition — `tools/matchups.js` measures blocks, damage
+         by kind and pitch starvation off it. The SAME loop, never a second drive (the no-mirror rule, in a tool). */
+      if(opts.observe) opts.observe(before, n, a, s);
       /* the longest unchanged stretch EITHER of the engine's trackers has seen
          (turns since `still.since`, the exact one, or `still.loop.since`, the
          once-a-turn cycle one): what a ladder reads to say how far from the draw
