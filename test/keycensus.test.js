@@ -342,7 +342,7 @@ test("the one-board reader sets are pinned", {skip}, () => {
     assert.ok(both.includes(n), n + " is demonstrably asked by both boards");
 
   assert.deepEqual(onlyJ.sort(),
-    ["abilityGa", "arcAmount", "arcAnyTarget", "arsGrantMet", "boostPays", "chiValue", "handFree", "isActionCard", "isAtkActionCard", "isDeclaredDefender", "isDR", "isFrostbite", "isToken",
+    ["abilityGa", "arcAmount", "arcAnyTarget", "arsGrantMet", "boostPays", "chiValue", "drxBarred", "handFree", "isActionCard", "isAtkActionCard", "isDeclaredDefender", "isDR", "isFrostbite", "isToken",
      "printedKw", "qualMatches", "splitCostsAP", "weaponCost"].sort(),
     "a reader judge asks and the trainer does not. TWO LEFT this list at " +
     "v3.99: `tapsToActivate` (the trainer now refuses a tapped hero) and " +
@@ -392,7 +392,10 @@ test("the one-board reader sets are pinned", {skip}, () => {
     "moment it is paid — so there is no window for a late Frostbite to arrive in, and the job is judge's.\n" +
     "v6.70: `arsGrantMet` ARRIVED, read inside `judge.arsTurnPays`, the seam `sparring.js` asks whether " +
     "Bravo's arsenal turn pays (`chiValue`'s reason). The trainer reaches the same body through the shared " +
-    "`effects.applyArsGrant`, and a human decides their own turn.");
+    "`effects.applyArsGrant`, and a human decides their own turn.\n" +
+    "v7.49: `drxBarred` ARRIVED, read inside `judge.drCoverNow`, the seam `sparring.js` asks which defence reactions it could " +
+    "still add to the wall (SPXRXPLAN; `chiValue`'s reason). The trainer refuses a barred reaction through `drxBarWhy`, which " +
+    "asks the same body, and a human plans their own wall.");
 
   assert.deepEqual(onlyT.sort(),
     ["clean", "defCap", "dracLinksNow", "frostCount", "hasKwNow", "instantAbilityReady",
