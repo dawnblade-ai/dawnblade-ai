@@ -252,7 +252,7 @@ function TableScreen(p){
           onLadder: () => exit({screen: "c4", from: "f1", ctx: null}), onCircuit: () => exit({screen: "c6", ctx: null}),
           onPractice: () => exit({screen: "f4", mode: "hero", seed: ctx.seed, urlFirst: ctx.first, hero: s.heroKeys[0], foe: s.heroKeys[1], kind: "ai", ctx, pre: null}),
           onShare: t => { try { root.navigator.clipboard.writeText(t); } catch(e){} },
-          onNext: pk => exit({screen: "f4", mode: "hero", hero: pk.me, foe: pk.foe, kind: "ai", ctx: {kind: "camp", first: !!pk.first, from: ctx && ctx.from || null}, selFirst: !!pk.first, urlFirst: pk.first ? 0 : 1, fixedFoe: null, pre: null, seed: newSeed(), choice: null}),
+          onNext: ctx && ctx.kind === "camp" ? pk => exit({screen: "f4", mode: "hero", hero: pk.me, foe: pk.foe, kind: "ai", ctx: {kind: "camp", first: !!pk.first, from: ctx && ctx.from || null}, selFirst: !!pk.first, urlFirst: pk.first ? 0 : 1, fixedFoe: null, pre: null, seed: newSeed(), choice: null}) : null,
           onRematch: rematch, onLeave: () => exit({screen: "f1"})}}) : null}
         onRematch=${rematch} onNew=${() => exit({screen: "f3", mode: "foe", ctx: null, fixedFoe: null})} onLeave=${() => exit({screen: "f1"})}/>` : null}
     </div></div>`;

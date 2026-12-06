@@ -188,7 +188,7 @@ function resultKit(m){
     kit.acts = {a: {label: "Share", onClick: function(){ h.onShare && h.onShare(shareText(g.day, rec)); }},
       c: daily.r === "w" ? {label: "Back to the Circuit", onClick: h.onCircuit} : {label: "Practice this deal", onClick: h.onPractice}};
   } else if(camp && nx && h.onNext){
-    /* a campaign game: the third button starts the next unbeaten half (THE FIELD, M7c) */
+    /* a campaign match (the caller passes onNext only for one): the third button starts the next unbeaten half (THE FIELD, M7c) */
     kit.acts = {a: {label: "Rematch", onClick: h.onRematch}, b: {label: "Leave", onClick: h.onLeave, dng: true}, c: {label: "Next unbeaten", onClick: function(){ h.onNext(nx); }}};
   }
   return kit;
