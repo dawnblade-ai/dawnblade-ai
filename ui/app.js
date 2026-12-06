@@ -254,6 +254,7 @@ function TableScreen(p){
           onShare: t => { try { root.navigator.clipboard.writeText(t); } catch(e){} },
           onNext: ctx && ctx.kind === "camp" ? pk => exit({screen: "f4", mode: "hero", hero: pk.me, foe: pk.foe, kind: "ai", ctx: {kind: "camp", first: !!pk.first, from: ctx && ctx.from || null}, selFirst: !!pk.first, urlFirst: pk.first ? 0 : 1, fixedFoe: null, pre: null, seed: newSeed(), choice: null}) : null,
           onRematch: rematch, onLeave: () => exit({screen: "f1"})}}) : null}
+        guide=${kind === "local" && s.heroKeys && root.DawnUISession ? {foe: root.DawnUILoadout ? root.DawnUILoadout.foeName(s.heroKeys[1]) : s.heroKeys[1], text: root.DawnUISession.guideNote(root, s.heroKeys[0], s.heroKeys[1]), onSave: t => root.DawnUISession.setGuide(root, s.heroKeys[0], s.heroKeys[1], t)} : null}
         onRematch=${rematch} onNew=${() => exit({screen: "f3", mode: "foe", ctx: null, fixedFoe: null})} onLeave=${() => exit({screen: "f1"})}/>` : null}
     </div></div>`;
 }
@@ -265,7 +266,10 @@ function App(){
   const tk = useState(0), bump = () => tk[1](n => n + 1);
   const nav = patch => setS(x => ({...x, ...patch}));
   /* a plain move clears what the daily and a campaign match fixed; the Circuit's own screens remember where they were opened from */
-  const go = (screen, patch) => nav({screen, from: s.screen === "table" ? "f1" : s.screen, ...(/^(f3|f4)$/.test(screen) ? {} : {ctx: null, fixedFoe: null}), multi: false, ...(patch || {})});
+  /* THE FIELD remembers its own door (M8 small item): entered from the select or the Circuit, its Back returns there even after a
+     game sat from it (F4's Back then arrives from "f4") */
+  const go = (screen, patch) => nav({screen, from: s.screen === "table" ? "f1" : s.screen, ...(/^(f3|f4)$/.test(screen) ? {} : {ctx: null, fixedFoe: null}), multi: false,
+    ...(screen === "c7" ? {fieldFrom: /^(sel|c6)$/.test(s.screen) ? s.screen : s.fieldFrom || null} : {}), ...(patch || {})});
   const modes = S.modes(root);
   const dropPre = () => { if(s.pre){ try { s.pre.dispose(); } catch(e){} } };
   const dropNet = () => { stopFinder(); if(s.net){ try { s.net.dispose(); } catch(e){} } };
@@ -370,7 +374,7 @@ function App(){
     case "fail": body = html`<div class="scr"><div class="frame"><div class="failbox"><b>The table could not be dealt.</b><p>${s.why}</p><button class="btn" data-tap data-b="back" onClick=${() => go("f1")}>Back to the title</button></div></div></div>`; break;
     case "c1": case "c2": case "c3": case "c4": case "c6": case "c7": case "c8": {
       const CV = root.DawnUICircuitView, CP = root.DawnUICircuitPlay, C = {c1: CV.C1, c2: CV.C2, c3: CV.C3, c4: CV.C4, c6: CP.C6, c7: CP.C7, c8: CP.C8}[s.screen];
-      body = html`<${C} key=${s.screen} nav=${circ} from=${s.from} sheet=${s.sheet} tab=${s.v === "latest" ? "latest" : null}/>`; break;
+      body = html`<${C} key=${s.screen} nav=${circ} from=${s.screen === "c7" ? s.fieldFrom || s.from : s.from} sheet=${s.sheet} tab=${s.v === "latest" ? "latest" : null}/>`; break;
     }
     case "who": body = html`<${Sel.Who} rec=${s.who} first=${!s.who.welcomed} onSave=${n => nav({who: Id.setName(null, n)})}
         onContinue=${() => { const w = Id.welcome(null), a = s.after; nav({who: w, after: null}); if(a) go(a.screen, a.patch || undefined); else go("f1"); }}
@@ -404,8 +408,8 @@ function App(){
         choose = id => nav({choice: id});
         shuffle = () => {
           try {
-            /* the Daily is one deal for everyone: it wears the default board, not the player's sideboard */
-            const sess = S.openLocal({query: {hero: s.hero, foe: s.foe, seed: s.seed, ...(s.pace != null ? {pace: s.pace} : {}), ...(s.ctx && s.ctx.kind === "daily" ? {loadout: "default"} : {})}, first: dummy ? 0 : call.first}, root);
+            /* the Daily deals everyone the same seed and seats; since M8 (J8's ruling) the player wears their own sideboard there too */
+            const sess = S.openLocal({query: {hero: s.hero, foe: s.foe, seed: s.seed, ...(s.pace != null ? {pace: s.pace} : {})}, first: dummy ? 0 : call.first}, root);
             nav({screen: "table", session: sess, game: s.game + 1});
           } catch(e){ fail(String(e && e.message || e)); }
         };
@@ -413,15 +417,21 @@ function App(){
       body = html`<${K.SitDown} ctx=${s.ctx} key=${s.hero + foeKey + (s.seed || "") + (seating.text || "") + (seating.choices ? "c" : "")} hero=${s.hero} foe=${foeKey} seating=${seating} net=${!!s.net} director=${D}
         onBack=${() => { dropPre(); dropNet(); go(s.ctx ? (s.ctx.kind === "daily" ? "c8" : s.ctx.kind === "camp" ? s.ctx.from || "sel" : "f1") : "f1", {pre: null, net: null}); }}
         onHero=${() => s.ctx && s.ctx.kind === "camp" ? go("sel", {selStep: "hero"}) : go("f3", {mode: "hero"})} onFoe=${() => s.ctx && s.ctx.kind === "camp" ? go("sel", {selStep: "foe"}) : go("f3", {mode: "foe"})}
-        onChoose=${choose} onShuffle=${shuffle} onDeck=${() => nav({screen: "lo"})}/>`;
+        note=${s.net || foeKey == null ? "" : S.guideNote(root, s.hero, foeKey)} onChoose=${choose} onShuffle=${shuffle} onDeck=${() => nav({screen: "lo"})}/>`;
       break;
     }
     /* THE SIDEBOARD (v7.32, J7; ui/loadout.js): the equipment and the cuts, saved per hero where every deal reads them. A game this
        sit-down already dealt (a rematch) is dealt again with the new board, the same seed and seating. */
     case "lo": {
-      const LO = root.DawnUILoadout;
-      const done = b => {
-        S.pageStore(root).set(S.LOADOUT_KEY(s.hero), b);
+      const LO = root.DawnUILoadout, foeK = s.foe || null, mine = !!foeK && !s.net;
+      /* who goes first at this sit-down (0 = you): the dealt game's, the campaign's chosen order, the URL's, else the coin's call */
+      const first = s.pre && s.pre.pick ? s.pre.pick.first : s.ctx && s.ctx.kind === "camp" ? (s.ctx.first ? 0 : 1)
+        : s.urlFirst === 0 || s.urlFirst === 1 ? s.urlFirst : foeK === "dummy" ? 0 : (() => { try { return S.coinCall(s.seed, root, s.choice).first; } catch(e){ return null; } })();
+      const st = S.pageStore(root);
+      const done = out => {
+        /* M8: a matchup's boards go under its own keys (only the orders the player touched); a networked table keeps the hero's board */
+        if(mine){ Object.keys(out.boards || {}).forEach(t => st.set(S.MATCH_KEY(s.hero, foeK, +t), out.boards[t])); S.setGuide(root, s.hero, foeK, out.note); }
+        else if(out.board) st.set(S.LOADOUT_KEY(s.hero), out.board);
         if(s.pre && s.pre.pick){
           const old = s.pre, pk = old.pick;
           try { const n = S.openLocal({query: {hero: pk.hero, foe: pk.foe, seed: pk.seed, ...(s.pace != null ? {pace: s.pace} : {})}, first: pk.first}, root);
@@ -429,7 +439,9 @@ function App(){
         }
         nav({screen: "f4"});
       };
-      body = LO ? html`<${LO.Loadout} key=${s.hero} hero=${s.hero} board=${S.savedBoard(root, s.hero)} onBack=${() => nav({screen: "f4"})} onDone=${done}/>`
+      const own = t => { const b = st.get(S.MATCH_KEY(s.hero, foeK, t), null); return b && Array.isArray(b.gearIdx) ? b : S.savedBoard(root, s.hero); };
+      body = LO ? html`<${LO.Loadout} key=${s.hero + (foeK || "")} hero=${s.hero} foe=${mine ? foeK : null} first=${first} boards=${mine ? [own(0), own(1)] : null}
+        board=${mine ? null : S.savedBoard(root, s.hero)} note=${mine ? S.guideNote(root, s.hero, foeK) : ""} onBack=${() => nav({screen: "f4"})} onDone=${done}/>`
         : html`<div class="scr"></div>`;
       break;
     }

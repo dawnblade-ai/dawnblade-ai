@@ -1,3 +1,20 @@
+## v7.44 — Alpha M8: sideboards per matchup and turn order, and the sideboard guide
+
+- **A board per matchup AND turn order (ALPHA §6).** The sideboard screen (F4's Deck) now holds two boards for the matchup,
+  GOING 1ST | GOING 2ND, behind a toggle that opens on this game's order ("this game"). Done saves only the orders you touched,
+  under `dawnblade.board.<hero>.<foe>.<1st|2nd>`. The deal wears the matchup's board for its order, else the hero's
+  (`loadout.<hero>`, the classic board's key, still what a networked table sends), else the default (`session.savedBoard`).
+- **The sideboard guide.** One note per matchup (yours vs theirs, both orders, 600 characters max, on this phone). You write it on
+  the sideboard screen, or after a game from the result pad's note button (a sheet). It shows on F4 before the next game.
+- **The recommended board** has an empty slot on the sideboard screen until the offline boards (M12) fill it.
+- **Sideboarding is on at the Daily (J8).** The Daily still deals the same seed and seats to everyone, but you now wear
+  your own board there. F4's Deck button shows at the Daily, and `loadout=default` is no longer passed (the URL door stays for drives).
+- **Small:** the Field remembers how you opened it, so its Back returns to the select even after you backed out of a sit-down
+  started from the Field.
+- **Mockup** `flow-10-sideboard.html`. Drives: `ui-flow-drive.js` gets an "F4 sideboard" box screen and `--only sideboard`
+  (your order opens, the other order is its own board, the guide on F4 and after the game, the deal wears it). The select
+  drive checks the Field's Back, and the circuit drive's Daily now expects the Deck button.
+
 ## v7.43 — Alpha M7c: THE FIELD replaces the Road
 
 - **THE FIELD (C7, ALPHA §4).** One grid that scrolls both ways: your heroes down a sticky column, the foes across a sticky row,

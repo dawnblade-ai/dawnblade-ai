@@ -305,6 +305,7 @@ function SitDown(p){
       ${fixHero ? null : html`<button class="hit" aria-label="Change your hero" data-tap data-b="hit-you" style="top:54%;height:calc(46% - 76px)" onClick=${p.onHero}></button>`}
       ${label ? html`<span class="lab" data-b="sit-label" style="position:absolute;left:var(--gut);right:var(--gut);top:20px;z-index:6;color:var(--brass-hi)">${label}</span>` : null}
       <div class="nameo" style="pointer-events:none"><span class="lab">${dummy ? "Them · iron-armored" : "Them · " + (p.net ? "your opponent" : cx && cx.kind === "camp" ? "your pick" : "drawn by fate")}</span><b>${foeName}</b><i class="bar3"></i><span class="lab">${dummy ? "Training dummy" : role(them)}</span></div>
+      ${p.note ? html`<div class="gnote" data-b="sit-note"><span class="lab">Your note</span><p>${p.note}</p></div>` : null}
       ${p.net || fixFoe ? null : html`<span class="swap" style="right:var(--gut);top:calc(46% - 56px)"><span class="tp">Tap to </span>swap ›</span>`}
       ${sg.coin ? (sg.die
         ? html`<div class="coin die" ref=${coin} data-b="coin" aria-label="The roll"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="9" fill="#F5F0E4" stroke="#0A0E10" stroke-opacity=".5" stroke-width="2"/><g fill="#0A0E10"><circle cx="15" cy="15" r="3.4"/><circle cx="33" cy="15" r="3.4"/><circle cx="24" cy="24" r="3.4"/><circle cx="15" cy="33" r="3.4"/><circle cx="33" cy="33" r="3.4"/></g></svg></div>`
@@ -313,7 +314,7 @@ function SitDown(p){
       ${sg.choices ? html`<div class="seatpick" data-b="seatpick">${sg.choices.map(function(c){ return html`<button class="btn sec" data-tap data-b=${"pick-" + c.id} onClick=${function(){ p.onChoose(c.id); }}>${c.label}</button>`; })}</div>` : null}
       <div class="namey" style="pointer-events:none"><span class="lab">You</span><b>${firstName(me.hero.n)}</b><i class="bar3"></i><span class="lab">${role(me)}</span></div>
       ${fixHero ? null : html`<span class="swap low" style="right:var(--gut);bottom:84px"><span class="tp">Tap to </span>change ›</span>`}
-      <div class="hub"><${Back} dk=${true} onClick=${p.onBack}/>${cx && cx.kind === "daily" ? null : html`<button class="btn sec" data-tap aria-label="Sideboard: your equipment and cuts" data-b="gear" onClick=${p.onDeck}><${Ico} n="deck"/>Deck</button>`}
+      <div class="hub"><${Back} dk=${true} onClick=${p.onBack}/><button class="btn sec" data-tap aria-label="Sideboard: your equipment, cuts and notes" data-b="gear" onClick=${p.onDeck}><${Ico} n="deck"/>Deck</button>
         ${root.DawnUIChannel ? html`<${root.DawnUIChannel.ChannelButton} cls=${"btn" + (sg.ready ? "" : " dis")} b="shuffle" label="Shuffle up" disabled=${!sg.ready} ms=${2000} armKey=${String(!!sg.ready)} onFire=${function(){ if(sg.ready) p.onShuffle(); }}/>`
           : html`<button class=${"btn" + (sg.ready ? "" : " dis")} disabled=${!sg.ready} data-tap=${sg.ready ? "" : undefined} data-b="shuffle" onClick=${sg.ready ? p.onShuffle : null}>Shuffle up</button>`}</div>
     </div></div>`;
@@ -332,6 +333,7 @@ function NameAsk(p){ return html`<${root.DawnUIMenu.NameAsk} ...${p}/>`; }
 function Result(p){
   var st = useState(p.conceded ? "frame" : "ko"), phase = st[0], setPhase = st[1];
   var ready = useState(false), tapReady = ready[0], setReady = ready[1];
+  var ns = useState(null), note = ns[0], setNote = ns[1];   /* the sideboard guide's note sheet (M8): null = closed */
   var veil = useRef(null), word = useRef(null), blade = useRef(null), dim = useRef(null);
   var me = p.winner === 0, loser = p.winner === 0 ? 1 : 0;
   useEffect(function(){
@@ -362,7 +364,13 @@ function Result(p){
       <${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} chips=${chips} style=${ex ? "" : "top:66px;height:470px"}/>
       ${ex && ex.plate}${ex && ex.cap ? html`<div class="cap" data-b="cap">${p.winner === 0 ? "One more?" : "Run it back?"}</div>` : null}
       <div class="acts2"><div class="row"><button class="btn sec" data-tap data-b="new" onClick=${A.onClick}>${A.label}</button><button class=${"btn sec" + (B.dng ? " dng" : "")} data-tap data-b="leave" onClick=${B.onClick}>${B.label}</button></div>
-        <button class=${"btn" + (C.busy ? " dis" : "")} disabled=${!!C.busy} data-tap=${C.busy ? undefined : ""} data-b="rematch" onClick=${C.onClick}>${C.label}</button></div></div></div>`;
+        <button class=${"btn" + (C.busy ? " dis" : "")} disabled=${!!C.busy} data-tap=${C.busy ? undefined : ""} data-b="rematch" onClick=${C.onClick}>${C.label}</button></div>
+      ${p.guide ? html`<button class="ib dk gnb" aria-label=${"Write a note on " + p.guide.foe} data-tap data-b="note" onClick=${function(){ setNote(p.guide.text || ""); }}><${Ico} n="book"/></button>` : null}
+      ${p.guide && note != null ? html`<div class="scrim gns" onClick=${function(){ setNote(null); }}></div><div class="sheet mn gns" data-b="note-sheet">
+        <div class="mh"><h2>Your note</h2><span class="chip br">vs ${p.guide.foe}</span><button class="ib dk" aria-label="Close" data-tap data-b="note-close" onClick=${function(){ setNote(null); }}><${Ico} n="x"/></button></div>
+        <div class="mb"><p class="gn-p">What you learned, for the next game against ${p.guide.foe}. It shows before that game and on your sideboard.</p>
+          <textarea class="gn-ta" data-b="note-text" rows="4" maxlength="600" aria-label=${"Your notes on " + p.guide.foe} value=${note} onInput=${function(e){ setNote(e.target.value); }}></textarea></div>
+        <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="note-cancel" onClick=${function(){ setNote(null); }}>Cancel</button><button class="btn" style="flex:1" data-tap data-b="note-save" onClick=${function(){ p.guide.onSave(note); setNote(null); }}>Save the note</button></div></div>` : null}</div></div>`;
   }
   return html`<div class="scr f7" data-b="result-ko"><div class="frame">
     <div class="hubcover" aria-hidden="true"></div>

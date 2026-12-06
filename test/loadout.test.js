@@ -6,6 +6,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const path = require("path");
+const fs = require("fs");
 const W = require("./helpers/extract").loadData();
 const ROOT = path.join(__dirname, "..");
 const env = { ...W, DAWN_POOL: require("../data/pool.js") };
@@ -98,10 +99,10 @@ test("openLocal reads the board this phone saved for the hero; the Daily wears t
   assert.deepStrictEqual(rp.board, B.boardFor(x.h, x.d, DB, board), "the recipe carries the board worn");
   assert.strictEqual(s.state().sides[0].gear.length, 0, "no equipment, as saved");
   s.dispose && s.dispose();
-  const daily = S.openLocal({ query: { hero: "kayo", foe: "viserai", seed: "4", pace: "0", loadout: "default" } }, e2);
-  assert.strictEqual(daily.replay().board, null, "the Daily wears the default board");
-  assert.ok(daily.state().sides[0].gear.length > 0);
-  daily.dispose && daily.dispose();
+  const dflt = S.openLocal({ query: { hero: "kayo", foe: "viserai", seed: "4", pace: "0", loadout: "default" } }, e2);
+  assert.strictEqual(dflt.replay().board, null, "loadout=default (a drive's door) wears the default board");
+  assert.ok(dflt.state().sides[0].gear.length > 0);
+  dflt.dispose && dflt.dispose();
   /* the recipe replays onto the same board (tools/reports.js) */
   const out = R.replay({ replay: { ...rp, actions: [] } });
   assert.ok(out.ok, out.reason);
@@ -132,4 +133,38 @@ test("the screen's model and transitions (ui/loadout.js): wear, swap, cut to the
   const mf = LO.model("kayo", b, env);
   assert.strictEqual(mf.size, 40, "the floor holds");
   assert.deepStrictEqual(LO.resetBoard("kayo", env), m0.board, "reset is the default board");
+});
+
+/* M8 (ALPHA §6): a board per matchup AND turn order (the select's three keys), the hero's board under them, the default under that;
+   the Daily (J8's ruling) wears the player's own; the guide is a note per matchup */
+test("M8: the deal wears the matchup's board for its turn order, else the hero's, else the default", () => {
+  const mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+  const e2 = { ...env, localStorage: store, location: { search: "" } };
+  const x = of("kayo"), st = S.pageStore(e2);
+  const hero = { gearIdx: [], cuts: { "0": 1 } }, go1 = { gearIdx: [], cuts: { "0": 2, "1": 2 } }, go2 = { gearIdx: [], cuts: { "2": 1 } };
+  const dealt = (first, foe) => { const s = S.openLocal({ query: { hero: "kayo", foe: foe || "viserai", seed: "4", pace: "0" }, first }, e2); const b = s.replay().board; s.dispose && s.dispose(); return b; };
+  assert.strictEqual(dealt(0), null, "nothing saved: the default");
+  st.set(S.LOADOUT_KEY("kayo"), hero);
+  assert.deepStrictEqual(dealt(0), B.boardFor(x.h, x.d, DB, hero), "only the hero's: the hero's");
+  st.set(S.MATCH_KEY("kayo", "viserai", 0), go1);
+  st.set(S.MATCH_KEY("kayo", "viserai", 1), go2);
+  assert.ok(mem["dawnblade.board.kayo.viserai.1st"] && mem["dawnblade.board.kayo.viserai.2nd"], "keys: board.<hero>.<foe>.<1st|2nd>");
+  assert.deepStrictEqual(dealt(0), B.boardFor(x.h, x.d, DB, go1), "going first: the 1st board");
+  assert.deepStrictEqual(dealt(1), B.boardFor(x.h, x.d, DB, go2), "going second: the 2nd board");
+  assert.notDeepStrictEqual(dealt(0), dealt(1));
+  const other = (env.HEROES.find(h => h.k !== "kayo" && h.k !== "viserai") || {}).k;
+  assert.deepStrictEqual(dealt(0, other), B.boardFor(x.h, x.d, DB, hero), "another foe: the hero's board");
+  assert.deepStrictEqual(S.savedBoard(e2, "kayo"), hero, "no matchup asked: the hero's");
+  /* the guide */
+  assert.strictEqual(S.guideNote(e2, "kayo", "viserai"), "", "no note yet");
+  S.setGuide(e2, "kayo", "viserai", "Hold a blue for his arcane.");
+  assert.strictEqual(S.guideNote(e2, "kayo", "viserai"), "Hold a blue for his arcane.");
+  assert.strictEqual(S.guideNote(e2, "viserai", "kayo"), "", "a note is yours-vs-theirs, not both ways");
+  S.setGuide(e2, "kayo", "viserai", "x".repeat(S.GUIDE_MAX + 50));
+  assert.strictEqual(S.guideNote(e2, "kayo", "viserai").length, S.GUIDE_MAX, "capped");
+});
+
+test("M8: the Daily no longer forces the default board (app.js passes no loadout for it)", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "ui", "app.js"), "utf8");
+  assert.ok(!/loadout: "default"/.test(src), "app.js asks no deal for the default board");
 });

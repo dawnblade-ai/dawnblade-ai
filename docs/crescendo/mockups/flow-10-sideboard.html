@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dawnblade — Sideboard (M8: a board per matchup and turn order, the guide, the recommended slot)</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="flow.css">
+<script src="stage.js"></script>
+<!-- THE SIDEBOARD (ui/loadout.js), drawn for Alpha M8 (ALPHA §6). Opened from F4's Deck button.
+     - a TOGGLE: Going 1st | Going 2nd — a matchup holds two boards (the select's three keys: you, the foe, who goes first);
+       it opens on this game's order ("this game"); Done saves only the orders you touched.
+     - YOUR GUIDE: one note per matchup (both orders), written here or on the result pad after a game, shown on F4 before the next.
+     - RECOMMENDED BOARD: an empty slot until the offline boards (M12) fill it.
+     - then the equipment tiles and the deck rows, as at v7.32. Back + Done in the thumb bar. -->
+<style>
+.scr{position:absolute;inset:0}
+.lo .lo-sum{position:absolute;left:var(--gut);right:var(--gut);top:60px;height:44px;display:flex;align-items:center;gap:6px}
+.lo .lo-sum .chip{background:var(--mat-2);height:28px;white-space:nowrap}
+.lo .lo-sum .chip.at{box-shadow:0 0 0 1.5px var(--brass)}
+.lo .lo-reset{margin-left:auto;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--ink-1);font:600 13px/16px var(--f-mono);letter-spacing:var(--track-caps);text-transform:uppercase;touch-action:manipulation}
+.lo .lo-reset:disabled{opacity:.35}
+.lo .lo-body{position:absolute;left:0;right:0;top:106px;bottom:80px;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--gut)}
+.lo .lo-h{display:flex;justify-content:space-between;gap:8px;margin:6px 0 8px}
+.lo .lo-h .lab:last-child{color:var(--ink-1)}
+.lo .lo-gear{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.lo .lo-pc{position:relative;display:block;width:100%;border:0;padding:0;border-radius:8px;overflow:hidden;aspect-ratio:1/1.3966;background:var(--mat-2);box-shadow:var(--e1),inset 0 0 0 1px rgba(255,255,255,.08);opacity:.55;filter:saturate(.35);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lo .lo-pc.on{opacity:1;filter:none;box-shadow:var(--e2),0 0 0 2px var(--brass)}
+.lo .lo-pc.dead{opacity:.28}
+.lo .lo-pc.pressed{transform:scale(.97)}
+.lo .lo-pc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.lo .lo-pc .lo-nm{position:absolute;left:4px;right:4px;top:6px;font:600 11px/13px var(--f-text);color:var(--ink-0);text-align:left}
+.lo .lo-pc .lo-slot{position:absolute;left:0;right:0;bottom:0;padding:4px 2px;background:rgba(8,11,13,.84);font:600 11px/13px var(--f-mono);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lo .lo-pc .lo-ck{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:11px;background:var(--brass);color:var(--ink-inv);font:800 14px/22px var(--f-text);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.lo .lo-deck{display:flex;flex-direction:column;gap:4px}
+.lo .lo-row{display:flex;gap:4px}
+.lo .lo-rb{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px 0 0;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-0);overflow:hidden;text-align:left;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lo .lo-rb.pressed{background:var(--mat-3)}
+.lo .lo-p{width:6px;align-self:stretch;flex:none;background:var(--pitch-none)}
+.lo .lo-p.red{background:var(--pitch-red-hi)}
+.lo .lo-p.yellow{background:var(--pitch-yellow-hi)}
+.lo .lo-p.blue{background:var(--pitch-blue-hi)}
+.lo .lo-n{flex:1;min-width:0;font:600 15px/18px var(--f-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lo .lo-q{flex:none;font:600 14px/16px var(--f-mono);color:var(--ink-1)}
+.lo .lo-q s{color:var(--ink-2);margin-right:4px}
+.lo .lo-row.cut .lo-q{color:var(--brass)}
+.lo .lo-row.out .lo-n{color:var(--ink-2);text-decoration:line-through}
+.lo .lo-i{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-1);font:500 18px/44px var(--f-text);padding:0;touch-action:manipulation}
+.lo .lo-pad{display:block;height:16px}
+.lo .lo-bar{position:absolute;left:0;right:0;bottom:0;height:80px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 var(--gut) 8px;background:linear-gradient(to top,var(--mat-bg) 62%,transparent)}
+.lo .lo-bar .btn{flex:1;min-width:0;max-width:316px}
+.lo .lo-none{position:absolute;left:var(--gut);right:var(--gut);top:80px;font:var(--t-body);color:var(--ink-1)}
+.lo .lo-txt{background:var(--mat-3);border-radius:12px;padding:14px;box-shadow:var(--e4);font:var(--t-body);color:var(--ink-0)}
+.lo .lo-txt b{display:block;font:800 20px/22px var(--f-display);text-transform:uppercase;margin-bottom:6px}
+
+.lo .lo-turn{position:absolute;left:var(--gut);right:var(--gut);top:60px;height:44px;display:flex;gap:0;border-radius:12px;background:var(--mat-2);padding:0;overflow:hidden}
+.lo .lo-t{flex:1;min-width:0;height:44px;border:0;background:transparent;color:var(--ink-1);font:600 13px/16px var(--f-mono);letter-spacing:var(--track-caps);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
+.lo .lo-t.on{background:var(--mat-3);color:var(--ink-0);box-shadow:inset 0 0 0 1.5px var(--brass)}
+.lo .lo-now{font:500 11px/13px var(--f-text);font-style:normal;letter-spacing:0;text-transform:none;color:var(--brass)}
+.lo.two .lo-sum{top:108px}
+.lo.two .lo-body{top:154px}
+.lo .lo-note{display:block;width:100%;box-sizing:border-box;min-height:76px;margin:0 0 10px;padding:10px 12px;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-0);font:400 16px/20px var(--f-text);resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lo .lo-note::placeholder{color:var(--ink-2)}
+.lo .lo-rec{margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1.5px dashed rgba(255,255,255,.18)}
+.lo .lo-rec p{margin:4px 0 0;font:400 13px/17px var(--f-text);color:var(--ink-1)}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="scr lo two"><div class="frame">
+  <div class="hdr"><h1><span class="sub">Iyslander vs Viserai</span>Sideboard</h1></div>
+  <div class="lo-turn" role="tablist"><button class="lo-t on" role="tab" aria-selected="true">Going 1st<i class="lo-now">this game</i></button><button class="lo-t" role="tab" aria-selected="false">Going 2nd</button></div>
+  <div class="lo-sum"><span class="chip">Deck 42</span><span class="chip">Wearing 4</span><button class="lo-reset">Reset</button></div>
+  <div class="lo-body sc">
+    <div class="lo-h"><span class="lab">Your guide · vs Viserai</span><span class="lab">Both turn orders</span></div>
+    <textarea class="lo-note" rows="3" aria-label="Your notes on Viserai">Keep a blue up for his arcane. Race him: he runs out of runechants late.</textarea>
+    <div class="lo-rec"><span class="lab">Recommended board</span><p>Not built yet. The AI's own boards for every matchup and turn order arrive in a later update.</p></div>
+    <div class="lo-h"><span class="lab">Equipment</span><span class="lab">Tap to wear · hold to read</span></div>
+    <div class="lo-gear"><button class="lo-pc on" aria-label="Two hands"><span class="lo-nm">Two hands piece</span><span class="lo-slot">Two hands</span><span class="lo-ck">✓</span></button><button class="lo-pc on" aria-label="Head"><span class="lo-nm">Head piece</span><span class="lo-slot">Head</span><span class="lo-ck">✓</span></button><button class="lo-pc on" aria-label="Chest"><span class="lo-nm">Chest piece</span><span class="lo-slot">Chest</span><span class="lo-ck">✓</span></button><button class="lo-pc" aria-label="Arms"><span class="lo-nm">Arms piece</span><span class="lo-slot">Arms</span></button><button class="lo-pc on" aria-label="Legs"><span class="lo-nm">Legs piece</span><span class="lo-slot">Legs</span><span class="lo-ck">✓</span></button></div>
+    <div class="lo-h"><span class="lab">Deck · 44 printed</span><span class="lab">Tap to cut · 2 can go</span></div>
+    <div class="lo-deck"><div class="lo-row"><button class="lo-rb"><i class="lo-p red"></i><span class="lo-n">Aether Spindle</span><span class="lo-q">×3</span></button><button class="lo-i" aria-label="Read Aether Spindle">ⓘ</button></div><div class="lo-row cut"><button class="lo-rb"><i class="lo-p red"></i><span class="lo-n">Blazing Aether</span><span class="lo-q"><s>×3</s> ×1</span></button><button class="lo-i" aria-label="Read Blazing Aether">ⓘ</button></div><div class="lo-row"><button class="lo-rb"><i class="lo-p yellow"></i><span class="lo-n">Frost Lock</span><span class="lo-q">×3</span></button><button class="lo-i" aria-label="Read Frost Lock">ⓘ</button></div><div class="lo-row"><button class="lo-rb"><i class="lo-p yellow"></i><span class="lo-n">Icy Encounter</span><span class="lo-q">×3</span></button><button class="lo-i" aria-label="Read Icy Encounter">ⓘ</button></div><div class="lo-row"><button class="lo-rb"><i class="lo-p blue"></i><span class="lo-n">Coalescence Mirage</span><span class="lo-q">×3</span></button><button class="lo-i" aria-label="Read Coalescence Mirage">ⓘ</button></div><div class="lo-row"><button class="lo-rb"><i class="lo-p blue"></i><span class="lo-n">Polar Cap</span><span class="lo-q">×2</span></button><button class="lo-i" aria-label="Read Polar Cap">ⓘ</button></div></div>
+    <i class="lo-pad"></i>
+  </div>
+  <div class="lo-bar"><button class="ib dk" aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><button class="btn">Done</button></div>
+</div></div>
+</div>
+<script src="flow.js"></script>
+</body>
+</html>

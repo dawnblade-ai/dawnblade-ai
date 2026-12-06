@@ -8,7 +8,7 @@
    and every board this screen holds is first made legal by `build.boardFor`, the same body the deal runs. It is kept per hero in
    the page's storage under the classic board's key and shape (`dawnblade.loadout.<hero>`, {gearIdx, cuts}; ui/session.js
    `savedBoard`), so a loadout saved on either page is worn on both. The deal reads it: an AI or Dummy table, a server or two-phone
-   table's sideboard step; the Daily wears the default (one deal for everyone).
+   table's sideboard step; the Daily too since M8 (J8). M8 adds a board per matchup and turn order and the guide (see Loadout).
 
    `model(hero, board)` is the pure half (node-testable); `toggleGear` / `cutOne` / `reset` are its transitions; `Loadout` draws it.
    A tap toggles a piece or cuts a copy; a hold (or the ⓘ) reads the card.
@@ -24,6 +24,8 @@ const SLOT = {head: "Head", chest: "Chest", arms: "Arms", legs: "Legs", "1h": "O
 const ORDER = ["2h", "1h", "off", "qvr", "head", "chest", "arms", "legs", "misc"];
 const PITCH = {1: "red", 2: "yellow", 3: "blue"};
 const firstName = n => String(n || "").split(/[ ,]/)[0];
+const GUIDE_MAX = 600;   /* ui/session.js GUIDE_MAX: the note's length cap */
+function foeName(k){ if(k === "dummy") return "the Dummy"; const h = (root.HEROES || []).find(x => x.k === k); return h ? firstName(h.n) : String(k); }
 
 /* the card database, built once (the flow's own when it is on the page) */
 let _db = null;
@@ -76,21 +78,41 @@ const resetBoard = (k, env) => model(k, null, env || root).board;
 const press = (tap, hold) => { const T = root.DawnUITable; return T && T.press ? T.press(tap, hold) : {onClick: tap}; };
 function Ico(p){ return html`<svg class="ico" style=${p.style || ""}><use href=${"#fl-i-" + p.n}/></svg>`; }
 
-/* p: {hero, board (the saved one, or null), onBack(), onDone(board)} */
+/* M8 (ALPHA §6): A BOARD PER MATCHUP AND TURN ORDER. With a foe the screen holds two boards, going 1st and going 2nd (the select's
+   three keys), behind a toggle that opens on this game's order; Done hands back the ones the player touched. Above the equipment:
+   THE GUIDE (the player's notes on this matchup, both orders) and the RECOMMENDED slot, left empty until the offline boards (M12).
+   p: {hero, foe (null = a table with no matchup yet: one board), first (0 = you go first, 1 = second, null = not called yet),
+       boards: [board1st, board2nd] (or board: the one), note, onBack(), onDone({boards: {0?, 1?}, board?, note})} */
 function Loadout(p){
-  const sb = useState(() => p.board || null), board = sb[0], setBoard = sb[1];
+  const two = p.foe != null, init = two ? (p.boards || [null, null]) : [p.board || null, null];
+  const sb = useState(() => ({0: init[0] || null, 1: init[1] || null})), boards = sb[0], setBoards = sb[1];
+  const st = useState(() => p.first === 1 && two ? 1 : 0), tab = st[0], setTab = st[1];
+  const sd = useState(() => ({})), dirty = sd[0], setDirty = sd[1];
+  const sn = useState(() => p.note || ""), note = sn[0], setNote = sn[1];
   const rd = useState(null), card = rd[0], setCard = rd[1];
+  const board = boards[tab];
+  const setBoard = b => { setBoards({...boards, [tab]: b}); setDirty({...dirty, [tab]: true}); };
   const m = model(p.hero, board);
   if(!m) return html`<div class="scr lo" data-b="loadout"><div class="frame"><p class="lo-none">This hero's deck is not on this page.</p></div></div>`;
-  const left = m.size - m.floor;
-  return html`<div class="scr lo" data-b="loadout"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${firstName(m.hero.n)} · before you sit down</span>Sideboard</h1></div>
+  const left = m.size - m.floor, foeN = two ? foeName(p.foe) : null;
+  const done = () => { const out = {note};
+    if(two){ out.boards = {}; [0, 1].forEach(t => { if(dirty[t]) out.boards[t] = t === tab ? m.board : model(p.hero, boards[t]).board; }); }
+    else out.board = m.board;
+    p.onDone(out); };
+  return html`<div class=${"scr lo" + (two ? " two" : "")} data-b="loadout"><div class="frame">
+    <div class="hdr"><h1><span class="sub">${firstName(m.hero.n)}${two ? " vs " + foeN : " · before you sit down"}</span>Sideboard</h1></div>
+    ${two ? html`<div class="lo-turn" role="tablist" data-b="lo-turn">${[0, 1].map(t => html`<button role="tab" class=${"lo-t" + (tab === t ? " on" : "")} data-tap data-b=${"lo-turn-" + t}
+        aria-selected=${tab === t ? "true" : "false"} onClick=${() => setTab(t)}>${t === 0 ? "Going 1st" : "Going 2nd"}${p.first === t ? html`<i class="lo-now">this game</i>` : null}</button>`)}</div>` : null}
     <div class="lo-sum" data-b="lo-sum">
       <span class=${"chip" + (left === 0 ? " at" : "")} data-b="lo-size"><${Ico} n="deck" style="width:14px;height:14px"/>Deck ${m.size}</span>
       <span class="chip" data-b="lo-worn">Wearing ${m.worn}</span>
       <button class="lo-reset" data-tap data-b="lo-reset" disabled=${m.isDefault} onClick=${() => setBoard(resetBoard(p.hero))}>Reset</button>
     </div>
     <div class="lo-body sc" data-b="lo-body">
+      ${two ? html`<div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
+      <textarea class="lo-note" data-b="lo-note" rows="3" maxlength=${GUIDE_MAX} placeholder=${"What wins this matchup? A note to yourself for the next game against " + foeN + "."}
+        aria-label=${"Your notes on " + foeN} value=${note} onInput=${e => setNote(e.target.value)}></textarea>
+      <div class="lo-rec" data-b="lo-rec"><span class="lab">Recommended board</span><p>Not built yet. The AI's own boards for every matchup and turn order arrive in a later update.</p></div>` : null}
       <div class="lo-h"><span class="lab">Equipment</span><span class="lab">Tap to wear · hold to read</span></div>
       <div class="lo-gear" data-b="lo-gear">${m.gear.map(g => html`<button class=${"lo-pc" + (g.on ? " on" : "") + (g.dead ? " dead" : "")} data-tap
           data-b=${"lo-gear-" + g.i} aria-label=${g.card ? g.card.name : "?"} aria-pressed=${g.on ? "true" : "false"}
@@ -106,12 +128,12 @@ function Loadout(p){
           <button class="lo-i" data-tap aria-label=${"Read " + r.name} data-b=${"lo-read-" + r.ei} onClick=${() => setCard(r.card)}>ⓘ</button></div>`)}</div>
       <i class="lo-pad"></i>
     </div>
-    <div class="lo-bar"><button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button><button class="btn" data-tap data-b="lo-done" onClick=${() => p.onDone(m.board)}>Done</button></div>
+    <div class="lo-bar"><button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button><button class="btn" data-tap data-b="lo-done" onClick=${done}>Done</button></div>
     ${card ? html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=${() => setCard(null)}></div>
       <div class="reader" data-b="reader-card" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);width:250px;z-index:91" onClick=${() => setCard(null)}>
         ${card.img ? html`<img alt=${card.name} src=${card.img} style="width:250px;border-radius:12px;box-shadow:var(--e4)"/>` : html`<div class="lo-txt"><b>${card.name}</b><p>${card.tx || ""}</p></div>`}</div>` : null}
   </div></div>`;
 }
 
-return {model, toggleGear, cutOne, resetBoard, Loadout, SLOT};
+return {model, toggleGear, cutOne, resetBoard, Loadout, SLOT, foeName};
 });

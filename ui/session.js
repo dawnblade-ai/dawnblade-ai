@@ -151,7 +151,21 @@ function deal(pick, env){
 /* THE SIDEBOARD THIS PHONE KEPT FOR A HERO (v7.32, J7): `dawnblade.loadout.<hero>`, the classic board's own key and shape
    ({gearIdx, cuts}), so a loadout saved there carries over. Read only; `build.boardFor` makes it legal at the deal. */
 const LOADOUT_KEY = k => "loadout." + k;
-function savedBoard(env, k){ const b = pageStore(env).get(LOADOUT_KEY(k), null); return b && typeof b === "object" && Array.isArray(b.gearIdx) ? b : null; }
+/* M8 (ALPHA §6): A BOARD PER MATCHUP AND TURN ORDER — the select's three keys (your hero, the foe, who goes first). `first` is the
+   seat that goes first (0 = you). A matchup with no board of its own wears the hero's board above, else the default. */
+const MATCH_KEY = (k, foe, first) => "board." + k + "." + foe + "." + (first === 1 ? "2nd" : "1st");
+const okBoard = b => b && typeof b === "object" && Array.isArray(b.gearIdx) ? b : null;
+function savedBoard(env, k, foe, first){
+  const st = pageStore(env);
+  const m = foe != null && (first === 0 || first === 1) ? okBoard(st.get(MATCH_KEY(k, foe, first), null)) : null;
+  return m || okBoard(st.get(LOADOUT_KEY(k), null));
+}
+/* THE SIDEBOARD GUIDE (M8): the player's own notes on a matchup (your hero vs that foe, both turn orders), written after a game,
+   shown before the next on F4 and the sideboard screen. Plain text, kept on this phone. */
+const GUIDE_KEY = (k, foe) => "guide." + k + "." + foe;
+const GUIDE_MAX = 600;
+function guideNote(env, k, foe){ const v = pageStore(env).get(GUIDE_KEY(k, foe), ""); return typeof v === "string" ? v : ""; }
+function setGuide(env, k, foe, text){ pageStore(env).set(GUIDE_KEY(k, foe), String(text || "").slice(0, GUIDE_MAX)); }
 
 /* THE AI'S THINKING OFF THE FRAME PATH (ui/worker/ai.js). Sharp is one long task; the pace already leaves ~1.7 s between the AI's
    plays, so the answer is asked for the moment a state is reached (a Worker thinks while the slab and the glimpse play) and the
@@ -455,8 +469,9 @@ function openLocal(opts, env){
   const q0 = opts && opts.query ? opts.query : parseQuery(env.location && env.location.search);
   const pick = choose(q0, env.HEROES, readLast());
   if(opts && (opts.first === 0 || opts.first === 1)) pick.first = opts.first;
-  /* the player's sideboard (J7): the one saved for this hero; `loadout=default` (the Daily: one deal for everyone) wears the default */
-  pick.board = q0.loadout === "default" ? null : savedBoard(env, pick.hero);
+  /* the player's sideboard (J7, M8): the one saved for this matchup in this turn order, else the hero's; `loadout=default` wears the
+     default (a drive's way; the Daily wears the player's own board since M8, J8's ruling) */
+  pick.board = q0.loadout === "default" ? null : savedBoard(env, pick.hero, pick.foe, pick.first);
   const dealt = deal(pick, env);
   writeLast({hero: pick.hero, foe: pick.foe});
   const subs = new Set(), steps = new Set(), evs = new Set(), events = [];
@@ -536,5 +551,5 @@ function openLocal(opts, env){
   return surface;
 }
 
-return {openLocal, openNetworked, modes, coinCall, pageStore, DUMMY, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, savedBoard, preloadArt};
+return {openLocal, openNetworked, modes, coinCall, pageStore, DUMMY, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
 });

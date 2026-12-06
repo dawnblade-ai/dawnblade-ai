@@ -120,6 +120,11 @@ nothing happens. You play in a rhythm instead of tapping fast.
 - **A sideboard guide**: notes per matchup, written after each game and shown before each game. The user says tournament
   rules allow bringing one. Shown on the sideboard screen and during the 1 minute ranked sideboard window.
 - Sideboarding is on at the Daily (J8 ruling).
+- **Built (v7.44, M8 — defaults, no ruling asked):** two boards per matchup, going 1st | going 2nd, behind a toggle on the
+  sideboard screen (`ui/loadout.js`), opening on this game's order; keys `board.<hero>.<foe>.<1st|2nd>`, falling back to the
+  hero's board, then the default. The guide is ONE note per matchup (both orders), written on the sideboard screen or from the
+  result pad's note button, shown on F4 before the game. The recommended slot is drawn empty. Networked tables still send the
+  hero's board (the lobby does not know the foe at its board step). Not yet: the guide in the ranked 1-minute window (M15).
 
 ## 7. Alpha branding
 

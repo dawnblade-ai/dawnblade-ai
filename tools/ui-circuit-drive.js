@@ -162,7 +162,8 @@ async function flows(pw, browser, engine, vp){
     await tapB(page, "daily"); await need('[data-b="c8"]', "C6 -> Today's challenge (C8)");
     await tapB(page, "play"); await need('[data-b="sitdown"]', "C8 -> F4 (fixed)");
     const f4 = await page.evaluate(() => ({ hits: document.querySelectorAll(".f4 .hit").length, gear: !!document.querySelector('[data-b="gear"]'), label: (document.querySelector('[data-b="sit-label"]') || {}).textContent, slab: (document.querySelector('[data-b="slab"]') || {}).textContent, swap: document.querySelectorAll(".f4 .swap").length }));
-    if (f4.hits || f4.gear || f4.swap) bad.push("the daily's F4 is not fixed: " + JSON.stringify(f4));
+    if (f4.hits || f4.swap) bad.push("the daily's F4 is not fixed: " + JSON.stringify(f4));
+    if (!f4.gear) bad.push("the daily's F4 offers no Deck: sideboarding is on at the Daily (M8, J8)");
     if (!/Today/.test(f4.label || "")) bad.push("F4 label is " + JSON.stringify(f4.label));
     if (!/goes first|You go first/.test(f4.slab || "")) bad.push("F4 slab is " + JSON.stringify(f4.slab));
     await page.waitForTimeout(2600);

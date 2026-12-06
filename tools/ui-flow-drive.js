@@ -16,7 +16,7 @@
    JOURNEY title -> (PLAY) sit down -> (SHUFFLE UP) a table mounts -> the menu -> concede -> the result frame -> the result pad ->
            LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals.
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead|thumb|select] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
+   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead|thumb|select|sideboard] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -48,6 +48,8 @@ const SCREENS = [
     skip: { ".stats": "the HAND chip is omitted (the hero's intellect is not in the pinned card record): one chip fewer, the row's box is the same" } },
   { id: "F4 sit down", mock: "flow-4-sitdown.html", app: "?screen=f4&hero=iyslander&foe=viserai&first=0", root: ".f4", settle: 2800,
     sel: S(".hit", ".ib", ".nameo", ".swap", ".coin", ".slab", ".namey", ".hub .btn") },
+  { id: "F4 sideboard", mock: "flow-10-sideboard.html", app: "?screen=f4&hero=iyslander&foe=viserai&first=0", root: ".lo", steps: ["deck"],
+    sel: S(".hdr h1", ".lo-turn", ".lo-t", ".lo-sum", ".lo-sum .lo-reset", ".lo-body", ".lo-note", ".lo-bar .ib", ".lo-bar .btn") },
   { id: "F9 phone", mock: "flow-9-waiting.html?v=phone", app: "?screen=f9&v=phone", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".h p", ".codes b", ".btns .btn") },
   { id: "F9 server", mock: "flow-9-waiting.html?v=server", app: "?screen=f9&v=server", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".h p", ".btns .btn"),
     skip: { ".h h1": "the stack's width follows its sentence: the mockup says \"The usual wait is about 20 seconds.\", a number only the server may give; with none the page says \"Looking for another player.\"", ".h p": "same sentence" } },
@@ -125,6 +127,7 @@ async function drive(page, steps){
     else if(st === "ask-concede") await tapB(page, "row-concede");
     else if(st === "concede") { await page.evaluate(() => (document.querySelector('[data-b="row-concede"]') || document.querySelector('[data-b="concede"]')).click()); await page.waitForTimeout(150); await tapB(page, "concede"); }
     else if(st === "continue") { await page.waitForSelector('[data-b="continue"]', { timeout: 6000 }); await tapB(page, "continue"); }
+    else if(st === "deck") { await page.waitForTimeout(2600); await tapB(page, "gear"); await page.waitForSelector('[data-b="loadout"]', { timeout: 6000 }); await page.waitForTimeout(300); }
     else throw new Error("unknown step " + st);
   }
 }
@@ -782,7 +785,11 @@ async function selectFor(pw, browser, engine, vp){
     await tapB(page, "sel-field"); await page.waitForSelector('[data-b="c7"]', { timeout: 6000 });
     const fg = await q(() => [...document.querySelectorAll(".c7 .fhalf.g")].map(e => e.getAttribute("data-b")));
     if(fg.join() !== "half-iyslander-viserai-1") bad.push(`the field's green halves: ${fg.join() || "none"}`);
-    await tapB(page, "back"); await page.waitForSelector('[data-b="select"]', { timeout: 6000 });
+    /* the Field keeps its own door (M8): a half seated from it and backed out of F4 returns to the Field, whose Back is still the select */
+    await tapB(page, "half-kayo-enigma-2"); await tapB(page, "fight"); await page.waitForSelector('[data-b="sitdown"]', { timeout: 6000 });
+    await tapB(page, "back"); await page.waitForSelector('[data-b="c7"]', { timeout: 6000 });
+    await tapB(page, "back");
+    try { await page.waitForSelector('[data-b="select"]', { timeout: 6000 }); } catch(e){ bad.push("the Field's Back after a sit-down did not return to the select"); throw e; }
     await tapB(page, "sel-iyslander");
     const f = await q(() => ({ step: document.querySelector('[data-b="select"]').getAttribute("data-step"), halves: [...document.querySelectorAll('[data-b="sel-viserai"] .halves i')].map(i => i.classList.contains("g")) }));
     if(f.step !== "foe") bad.push("picking your hero does not move to the foe pick");
@@ -824,6 +831,68 @@ const ZONE = ({ prim, back }) => {
   if(back !== false && !seen.back) bad.push("no Back control on this screen");
   return { bad, seen };
 };
+/* M8 SIDEBOARDS (ALPHA §6): F4's Deck opens on THIS game's turn order; the other order is its own board (only a touched order is
+   saved, under board.<hero>.<foe>.<1st|2nd>); the guide's note is saved per matchup and shown on F4 before the next game, clear of
+   the names, the swap and the coin; after a game the result pad's note button opens a sheet that edits the same note. */
+async function sideboardFor(pw, browser, engine, vp){
+  const errors = [], bad = [];
+  const { page } = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=f4&hero=iyslander&foe=viserai&first=1&pace=0&search=0", errors, ART);
+  const q = (fn, a) => page.evaluate(fn, a);
+  const need = async (sel, what) => { try { await page.waitForSelector(sel, { timeout: 9000 }); } catch(e){ bad.push(`${what}: ${sel} never appeared`); throw new Error("stop"); } };
+  const NOTE = "Keep a blue up for his arcane.";
+  try {
+    await settle(page, 2600);
+    if(await q(() => !!document.querySelector('[data-b="sit-note"]'))) bad.push("F4 shows a note before one was written");
+    await tapB(page, "gear"); await need('[data-b="loadout"]', "Deck opens the sideboard");
+    const t = await q(() => [0, 1].map(i => { const e = document.querySelector('[data-b="lo-turn-' + i + '"]'); return e && { on: e.getAttribute("aria-selected"), txt: e.textContent }; }));
+    if(!t[1] || t[1].on !== "true" || !/this game/.test(t[1].txt) || t[0].on !== "false") bad.push("the sideboard does not open on this game's order (going 2nd): " + JSON.stringify(t));
+    if(!(await q(() => !!document.querySelector('[data-b="lo-rec"]')))) bad.push("no recommended slot");
+    const ei = await q(() => document.querySelector('[data-b^="lo-cut-"]').getAttribute("data-b"));
+    await page.click(`[data-b="${ei}"]`); await page.waitForTimeout(150);   /* a press (tap/hold) row: a real pointer, not a synthetic click */
+    await page.fill('[data-b="lo-note"]', NOTE);
+    await tapB(page, "lo-done"); await need('[data-b="sitdown"]', "Done returns to F4");
+    const st = await q(() => ({ a: localStorage.getItem("dawnblade.board.iyslander.viserai.1st"), b: localStorage.getItem("dawnblade.board.iyslander.viserai.2nd"), n: localStorage.getItem("dawnblade.guide.iyslander.viserai") }));
+    if(st.a) bad.push("going 1st was saved though it was never touched");
+    if(!st.b || !/"cuts":\{"\d+":1\}/.test(st.b)) bad.push("going 2nd's board was not saved with the cut: " + st.b);
+    if(JSON.parse(st.n || '""') !== NOTE) bad.push("the guide note was not saved: " + st.n);
+    await settle(page, 600);
+    const f = await q(() => { const r = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); }, n = r('[data-b="sit-note"]');
+      const hit = (a, b) => a && b && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      return { txt: (document.querySelector('[data-b="sit-note"]') || {}).textContent || "", off: !n || n.top < 0 || n.left < 0 || n.right > innerWidth || n.bottom > innerHeight,
+        hits: [".nameo", ".swap", ".coin", ".slab", ".namey"].filter(s => [...document.querySelectorAll(".f4 " + s)].some(e => hit(n, e.getBoundingClientRect()))) }; });
+    if(!f.txt.includes(NOTE)) bad.push("F4 does not show the note: " + JSON.stringify(f.txt));
+    if(f.off) bad.push("F4's note is off screen");
+    if(f.hits.length) bad.push("F4's note overlaps " + f.hits.join(", "));
+    /* reopen: the touched order comes back as saved, the other is the hero's default */
+    await tapB(page, "gear"); await need('[data-b="loadout"]', "Deck opens again");
+    if(!(await q(() => !!document.querySelector('.lo-row.cut')))) bad.push("going 2nd's cut is not shown on reopening");
+    await tapB(page, "lo-turn-0");
+    if(await q(() => !!document.querySelector('.lo-row.cut'))) bad.push("going 1st shows going 2nd's cut");
+    if((await q(() => document.querySelector('[data-b="lo-note"]').value)) !== NOTE) bad.push("the note is not shown on the sideboard");
+    await tapB(page, "back"); await need('[data-b="sitdown"]', "Back returns to F4");
+    /* the deal wears going 2nd's board; after the game the note button edits the guide */
+    await tapB(page, "shuffle"); await need('[data-b="bout"]', "Shuffle up deals");
+    const cut = await q(() => { const s = window.DawnUIApp.session(); return { b: s.replay().board, first: s.state().firstPlayer }; });
+    if(cut.first !== 1 || !cut.b || !Object.keys(cut.b.cuts || {}).length) bad.push("the deal did not wear going 2nd's board: " + JSON.stringify(cut));
+    await drive(page, ["menu", "concede", "continue"]); await need('[data-b="result-pad"]', "the result pad");
+    const nb = await q(() => { const e = document.querySelector('[data-b="note"]'); if(!e) return null; const r = e.getBoundingClientRect(); return [r.width, r.height, r.top >= 0 && r.right <= innerWidth]; });
+    if(!nb || nb[0] < 44 || nb[1] < 44 || !nb[2]) bad.push("the result pad's note button is missing, small or off screen: " + JSON.stringify(nb));
+    else {
+      await tapB(page, "note"); await need('[data-b="note-sheet"]', "the note sheet opens");
+      if((await q(() => document.querySelector('[data-b="note-text"]').value)) !== NOTE) bad.push("the note sheet does not hold the note");
+      await page.fill('[data-b="note-text"]', NOTE + " Race him.");
+      const sv = await q(() => { const r = document.querySelector('[data-b="note-save"]').getBoundingClientRect(); return r.bottom <= innerHeight + 0.5 && r.height >= 44; });
+      if(!sv) bad.push("Save the note is off screen or small");
+      await tapB(page, "note-save");
+      if(await q(() => !!document.querySelector('[data-b="note-sheet"]'))) bad.push("the note sheet stays open after saving");
+      if(JSON.parse((await q(() => localStorage.getItem("dawnblade.guide.iyslander.viserai"))) || '""') !== NOTE + " Race him.") bad.push("the result pad's note was not saved");
+    }
+  } catch(e){ if(e.message !== "stop") bad.push("threw: " + e.message); }
+  if(errors.length) bad.push("page errors: " + errors.slice(0, 3).join(" | "));
+  await page.context().close();
+  return { bad };
+}
+
 async function thumbFor(pw, browser, engine, vp, T){
   const errors = [], bad = [];
   const a = await openPage(pw, browser, engine, vp, PLAY + T.app, errors);
@@ -927,6 +996,12 @@ async function main(){
         const r = await selectFor(pw, browser, engine, vp);
         if(r.bad.length) failed = true;
         console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"select".padEnd(14)} ${vp[0]}x${vp[1]}  every portrait, the marks, your order, the record, random, the backup`);
+        r.bad.slice(0, 8).forEach(b => console.log("        " + b));
+      }
+      if(!only || only === "sideboard") for(const vp of THUMB_VPS){
+        const r = await sideboardFor(pw, browser, engine, vp);
+        if(r.bad.length) failed = true;
+        console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"sideboard".padEnd(14)} ${vp[0]}x${vp[1]}  your order opens, the other is its own, the guide on F4 and after the game`);
         r.bad.slice(0, 8).forEach(b => console.log("        " + b));
       }
       if(!only || only === "journey") for(const vp of VIEWPORTS){

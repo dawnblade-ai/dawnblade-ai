@@ -37,3 +37,14 @@
 .stage.fl .lo .lo-none{position:absolute;left:var(--gut);right:var(--gut);top:80px;font:var(--t-body);color:var(--ink-1)}
 .stage.fl .lo .lo-txt{background:var(--mat-3);border-radius:12px;padding:14px;box-shadow:var(--e4);font:var(--t-body);color:var(--ink-0)}
 .stage.fl .lo .lo-txt b{display:block;font:800 20px/22px var(--f-display);text-transform:uppercase;margin-bottom:6px}
+/* M8: the turn-order toggle (a matchup's two boards), the guide's note and the recommended slot (empty until M12) */
+.stage.fl .lo .lo-turn{position:absolute;left:var(--gut);right:var(--gut);top:60px;height:44px;display:flex;gap:0;border-radius:12px;background:var(--mat-2);padding:0;overflow:hidden}
+.stage.fl .lo .lo-t{flex:1;min-width:0;height:44px;border:0;background:transparent;color:var(--ink-1);font:600 13px/16px var(--f-mono);letter-spacing:var(--track-caps);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
+.stage.fl .lo .lo-t.on{background:var(--mat-3);color:var(--ink-0);box-shadow:inset 0 0 0 1.5px var(--brass)}
+.stage.fl .lo .lo-now{font:500 11px/13px var(--f-text);font-style:normal;letter-spacing:0;text-transform:none;color:var(--brass)}
+.stage.fl .lo.two .lo-sum{top:108px}
+.stage.fl .lo.two .lo-body{top:154px}
+.stage.fl .lo .lo-note{display:block;width:100%;box-sizing:border-box;min-height:76px;margin:0 0 10px;padding:10px 12px;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-0);font:400 16px/20px var(--f-text);resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.stage.fl .lo .lo-note::placeholder{color:var(--ink-2)}
+.stage.fl .lo .lo-rec{margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1.5px dashed rgba(255,255,255,.18)}
+.stage.fl .lo .lo-rec p{margin:4px 0 0;font:400 13px/17px var(--f-text);color:var(--ink-1)}
