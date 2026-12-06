@@ -4,25 +4,23 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 12 — CEO session_013xG9x9nMYzVZ4ou8zpAjfS, 2026-12-06, at v7.45)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 13 — CEO session_013xG9xAgZow7N8oCcnstaiN, 2026-12-06, at v7.46)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M10 row), `docs/ALPHA.md` §0 on main.** Grep everything else
 (QUEUE-ARCHIVE.md has handoffs 8–10; handoff 11 = the M9 brief, now done), never read it whole.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.45 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
-Open `seen`: J17 (ranked side = M14, draft = M15), J29 = M10 (AI-vs-AI win rate per matchup: M10's tool answers it). J8 (v7.44) and
-J33–J38 are `fixed`, waiting for the tester to confirm. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.46 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
+Open `seen`: J17 (ranked side = M14, draft = M15), J29 = M10 (AI-vs-AI win rate per matchup: M10's tool answers it). J8 (v7.44),
+J33–J39 are `fixed`, waiting for the tester to confirm. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the
 Field's two-way scroll, the sideboard guide's textarea, and the new title (badge/stamp/notice).
 
-**DONE THIS THREAD — M9, v7.45 (CHANGELOG top): THE PUBLIC ALPHA IS LIVE (not announced).** `DawnUIFlow.Alpha` is one
-two-tone `ALPHA v<APP_VER>` badge, on the title's top-left and in the menu's new about block (`data-b="about"`, title gear + in-game).
-The flow journey checks that both say the same thing at the same size (sabotaged: the check fails). The title also gets a tilted ALPHA stamp
-on the sun and a notice in its foot ("Not affiliated with Legend Story Studios"; at compact a single line), and the full notice is
-`DawnUIFlow.NOTICE`. Mockups flow-1 (now with the WHO chip as well) and flow-8 were updated and are box-compared.
-**J38** (Dorinthea, Dawnblade's second swing "missing"): the engine was right (the swing costs 1; the player had 0 resources, no cards, and
-Blossom of Spring live). `judge.raiseHint` now ends every "cannot raise it" refusal with the resource pieces that could pay for it
-(parsed `res` op, asked via `legal`). `test/raisehint.test.js`. A/B on Sharp self-play: the same games step for step, no slowdown.
-**ANNOUNCING IS THE USER'S CALL:** drafts in `docs/ALPHA-ANNOUNCE.md` on main (long, Discord, one-line). Nothing has been posted.
+**DONE THIS THREAD — v7.46 (CHANGELOG top): J39, the user's own report: Back on the Field did nothing on the iPhone.** Root cause:
+`.stage.fl .ib:active{top:2px}` — the press nudge. The Circuit's Back (`.cx-back`, C1–C8) is anchored by `bottom`, so on press `top` won,
+the button leapt to the screen's top and the release hit empty frame. Now `transform:translateY(2px)`. **LESSON for every drive:** `tapB`
+is `element.click()` and skips hit-testing, so no drive ever pressed a button like a finger; the field journey now presses Back with
+a real pointer down/up (sabotaged: fails; Chromium + WebKit). Worth a sweep: a real-pointer press of EVERY Back/hub button per screen
+(ui-drive, flow-drive) — any `:active`/`.pressed` rule that moves layout (`top`, margins) can hide the same bug. Handoff 12's M9 notes
+(the public alpha, J38, ANNOUNCING IS THE USER'S CALL — drafts in `docs/ALPHA-ANNOUNCE.md`, nothing posted): QUEUE-ARCHIVE.md.
 
 **THE WORK = PART 2, M10 MATCHUP ANALYSIS** (the M10 row; it answers J29): a tool over the full hero grid, both turn orders, several
 seeds. For each cell: the win rate and WHY (damage by kind, reactions played or denied, over- and under-blocks, pitch-starved turns,
@@ -31,8 +29,8 @@ unplayed cards), separating pilot weakness from deck weakness. Start from `tools
 **Still small (carried):** the deck peek on the select (F3's peek only via Ways); the Field has no motion; the guide in the ranked
 1-minute window (M15); a networked table's board per matchup (the lobby's board step does not know the foe).
 
-**State:** live = **v7.45** on main (release 5f6ed8d + function stamp); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
-Gate (v7.45, the public cut): npm test 4921 / fail 0 / skipped 5 · scenes 107 clean · fairness clean · chaos 289 games clean ·
+**State:** live = **v7.46** on main (`git log origin/main`); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
+Gate (v7.45; v7.46 re-ran test/scenes/fairness/circuit 236/flow 208 (WebKit rejoin flaked once, then 2x clean)/ui-drive 79, livecheck ALL PASS, function v240): npm test 4921 / fail 0 / skipped 5 · scenes 107 clean · fairness clean · chaos 289 games clean ·
 trainchaos 18 CLEAN · ladder 816 games, 0 refusals/violations/stalls (3 draws) · ui-drive 79 · ui-flow-drive 208 · ui-circuit-drive
 236 PASS · livecheck ALL PASS (58) · function v238 stamped.
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;

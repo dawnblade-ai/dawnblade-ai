@@ -5079,3 +5079,15 @@ Gate (v7.42): npm test 4916 / fail 0 / skipped 5 · scenes 107/0 · fairness cle
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps: `npm install --prefix $SP/pagedeps --save-exact
 react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0 @fontsource/big-shoulders-display
 @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat htm@3.1.1`, then `PAGE_DEPS=$SP/pagedeps NODE_PATH=/opt/node22/lib/node_modules`.
+
+## HANDOFF 12 (session_013xG9x9nMYzVZ4ou8zpAjfS, v7.45) — its DONE notes, superseded by handoff 13
+
+**DONE THIS THREAD — M9, v7.45 (CHANGELOG top): THE PUBLIC ALPHA IS LIVE (not announced).** `DawnUIFlow.Alpha` is one
+two-tone `ALPHA v<APP_VER>` badge, on the title's top-left and in the menu's new about block (`data-b="about"`, title gear + in-game).
+The flow journey checks that both say the same thing at the same size (sabotaged: the check fails). The title also gets a tilted ALPHA stamp
+on the sun and a notice in its foot ("Not affiliated with Legend Story Studios"; at compact a single line), and the full notice is
+`DawnUIFlow.NOTICE`. Mockups flow-1 (now with the WHO chip as well) and flow-8 were updated and are box-compared.
+**J38** (Dorinthea, Dawnblade's second swing "missing"): the engine was right (the swing costs 1; the player had 0 resources, no cards, and
+Blossom of Spring live). `judge.raiseHint` now ends every "cannot raise it" refusal with the resource pieces that could pay for it
+(parsed `res` op, asked via `legal`). `test/raisehint.test.js`. A/B on Sharp self-play: the same games step for step, no slowdown.
+**ANNOUNCING IS THE USER'S CALL:** drafts in `docs/ALPHA-ANNOUNCE.md` on main (long, Discord, one-line). Nothing has been posted.
