@@ -1,3 +1,17 @@
+## v7.49 — Alpha M11 begins: the wall knows its own defence reaction
+
+- **SPXRXPLAN (M10's over-block finding).** Enigma declared a hand card against a 6 and then cast Unmovable (7), which stopped
+  the link by itself: two cards where one did. When the best hand card would leave a leak anyway and a defence reaction the
+  seat can pay for covers the whole leak alone, the hand now stays home and the reaction step meets the hit; the coach says
+  "Keep your hand. The defence reaction you hold stops this hit by itself." A new judge reader, `judge.drCoverNow`, answers which
+  defence reactions a seat could still add (no card text in the AI). Never when the hit is lethal.
+  Measured on each hero's own seat (12 seeds, 192 games a seat): Iyslander 68 -> 82, Bravo 83 -> 96, Blaze 70 -> 77, Enigma
+  97 -> 102, Viserai 87 -> 90; the twelve seats with nothing to plan around unchanged to the game; none down. Over-blocks of the
+  four heroes that made them most: 237 -> 96 over 256 games.
+- **`MATCHUPS-SHARP.md`** — `node tools/matchups.js '' '' 1 --sharp --write` writes the grid under the search pilot (the Circuit's)
+  beside the Steady one (~4 min). Read the two side by side: a hero that climbs under Sharp (Iyslander, Bravo at v7.48) was
+  pilot-limited under the rule AI; one that holds its place is the deck.
+
 ## v7.48 — Alpha M10: the matchup analysis, and the first thing it found
 
 - **M10 (answers J29): `node tools/matchups.js` (`npm run matchups`).** The full hero grid, both turn orders, N seeds a cell

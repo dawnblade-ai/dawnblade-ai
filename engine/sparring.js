@@ -594,7 +594,10 @@ function nextBlocker(g, seat, o){
      against 6 and then cast Unmovable (7), which stopped the link by itself: two cards where one did. When the best hand
      card would leave a leak anyway and a defence reaction the seat can pay for covers the whole leak alone
      (`judge.drCoverNow`; printed defence and cost), the hand stays home and the reaction step meets the hit
-     (the rxFit rule casts the one that covers). Never when the hit is lethal: then everything blocks. */
+     (the rxFit rule casts the one that covers). Never when the hit is lethal: then everything blocks.
+     MEASURED (v7.49, each hero's own seat, 12 seeds, 192 games a seat, `SPXRXPLAN=none` vs the hero): Iyslander 68 -> 82,
+     Bravo 83 -> 96, Blaze 70 -> 77, Enigma 97 -> 102, Viserai 87 -> 90; the 12 seats with no defence reaction to plan
+     around unchanged to the game; none down. Over-blocks of Enigma, Viserai, Bravo, Dorinthea: 237 -> 96 over 256 games. */
   if(card && !lethal && rxPlanOn(g, seat) && num(card, "def") < leak
      && J.drCoverNow(g, seat).some(x => x.def >= leak && affordableWithin(sd, x.card, o))){
     if(NOTE) NOTE.rxPlan = true;

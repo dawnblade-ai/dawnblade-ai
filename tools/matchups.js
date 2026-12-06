@@ -6,7 +6,8 @@
        node tools/matchups.js kayo,fai lyath 2      # a slice
        node tools/matchups.js '' '' 3 --write       # also write MATCHUPS.md (GENERATED: rerun, never hand-edit)
        node tools/matchups.js '' '' 3 --json <file> # the raw per-cell numbers
-       node tools/matchups.js kayo,bravo '' 1 --sharp  # the search pilot (slow: a slice), the PILOT/DECK cross-check
+       node tools/matchups.js kayo,bravo '' 1 --sharp  # the search pilot (~1 s a game), the PILOT/DECK cross-check
+       node tools/matchups.js '' '' 1 --sharp --write  # the whole grid under Sharp -> MATCHUPS-SHARP.md (~5 min)
 
    `npm run play` answers WHO wins. This answers WHY, per cell: the win rate in each turn order, then for each seat
    the damage it dealt BY KIND (combat, arcane, other), the reactions and instants it played and the ones it ended the
@@ -284,7 +285,8 @@ const fs = require("fs"), path = require("path");
 const ver = (fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").match(/APP_VER = "([^"]+)"/) || [])[1];
 const out = report(res, {ver, seeds, sharp, args: [pos[0] ? `'${pos[0]}'` : "''", pos[1] ? `'${pos[1]}'` : "''", seeds].join(" ") + (sharp ? " --sharp" : "") + (flags.has("--write") ? " --write" : "")});
 console.log(out);
-if(flags.has("--write")) fs.writeFileSync(path.join(__dirname, "..", "MATCHUPS.md"), out + "\n");
+/* the search pilot's grid is its own generated file: the Steady report stays the one `--write` keeps */
+if(flags.has("--write")) fs.writeFileSync(path.join(__dirname, "..", sharp ? "MATCHUPS-SHARP.md" : "MATCHUPS.md"), out + "\n");
 const ji = argv.indexOf("--json"); if(ji >= 0 && argv[ji + 1]) fs.writeFileSync(argv[ji + 1], JSON.stringify(res));
 console.error(`done: ${res.faults.games} games in ${Math.round((Date.now() - t0) / 1000)} s`);
 process.exit(res.faults.refusals || res.faults.viols || res.faults.stalls ? 1 : 0);
