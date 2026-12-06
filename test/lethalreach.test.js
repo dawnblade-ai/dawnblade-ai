@@ -38,6 +38,11 @@ test("SPXLETHAL: a hit one short of lethal is walled while the foe holds a card"
   assert.equal(SP.explain(g, 1).key, "blockReach");
 });
 
+test("SPXLETHAL: two short of lethal is taken (a reach of 1, measured: 2 cost wins)", {skip}, () => {
+  const g = defend(hand(3), 2, 4, 3);
+  assert.equal(SP.nextBlocker(g, 1, SP.DEFAULTS), null);
+});
+
 test("SPXLETHAL: an empty-handed foe has no reach — the old line stands", {skip}, () => {
   const g = defend(hand(3), 0, 1, 0);
   assert.equal(SP.nextBlocker(g, 1, SP.DEFAULTS), null);

@@ -1,3 +1,19 @@
+## v7.48 — Alpha M10: the matchup analysis, and the first thing it found
+
+- **M10 (answers J29): `node tools/matchups.js` (`npm run matchups`).** The full hero grid, both turn orders, N seeds a cell
+  (mirrors skipped), and per cell the WHY: damage dealt by kind (combat / arcane / other), reactions and instants played and
+  stranded, over-blocks, lethal under-blocks (died holding cards `judge.legal` would have walled with), pitch-starved turns,
+  and each hero's cards drawn and not used. Each lopsided cell (70%+) gets a PILOT / DECK / VARIANCE verdict — a heuristic
+  over those counters, and the report says so. `--write` regenerates `MATCHUPS.md` (generated: rerun, never hand-edit);
+  `--sharp` drives the search pilot on a slice, the pilot-vs-deck cross-check. The grid (1088 games) runs in about 2 minutes.
+  It reads only judge readers and state, through one new hook on the one drive loop (`selfplay.play`'s `observe`).
+- **Its first finding, fixed: the wall counts the foe's reach (SPXLETHAL).** The rule pilot died at low life holding blockers:
+  Bravo at 1 life, four cards in hand, walled nothing against a 0-power Phoenix Flame that an attack reaction then made 1.
+  When the hit plus 1 (the foe still holds a card) would kill, the seat now walls as if it were lethal, under its own coach
+  line. Measured on each hero's own seat (12 seeds, 192 games a hero): a reach of 1 moved the 17 seats by -2 wins in all
+  (noise) and cut the lethal under-blocks of the four weakest heroes from 34 to 25 over 256 games; a reach of 2 cost 20 wins
+  (it spent cards at 4-5 life), so it is 1. The blocker also reads the link's LIVE power (`judge.linkNow`) when gated on.
+
 ## v7.47 — the title, simplified
 
 - **"Simplify the menus" (user, 2026-12-06).** The title had eight ways out: the gear, the player chip, the hero band,

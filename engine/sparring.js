@@ -514,8 +514,11 @@ const wallNow = sd => wallOf(sd) + (sd.blockRx || []).reduce((t, l) => t + ((l &
    the wall is declared — an attack reaction, a hero's pump. `tools/matchups.js` counted the rule pilot dying to a
    hit it could have walled, holding blockers `judge.legal` would have taken (Bravo at 1 life, four cards in hand,
    declared nothing against a 0-power Phoenix Flame that a reaction then made 1). So when the hit PLUS this reach
-   would kill, the seat walls as if it were lethal. Read from public counts only (the foe's hand size and arsenal). */
-const LETHAL_REACH = 2;
+   would kill, the seat walls as if it were lethal. Read from public counts only (the foe's hand size and arsenal).
+   MEASURED (v7.48, each hero's own seat, 12 seeds, 192 games a hero, `SPXLETHAL=none` vs the hero): a reach of 2 lost
+   20 wins over the 17 seats (the wall spent cards at 4-5 life), a reach of 1 lost 2 — noise — and cut the lethal
+   under-blocks of Bravo, Blaze, Lyath and Boltyn from 34 to 25 over 256 games. So 1: the blunder goes, nothing else moves. */
+const LETHAL_REACH = 1;
 function foeReach(g, seat){
   const f = g.sides[1 - seat] || {};
   return ((f.hand || []).length || f.arsenal) ? LETHAL_REACH : 0;
