@@ -14876,3 +14876,9 @@ Both resolve card text through `effects.js`.
 When applying many scripted edits in one pass, record misses and continue, then report
 them — never abort a whole batch on one bad anchor. Assert a replacement anchor is
 unique before writing.
+
+## J39 (v7.46): a press style that moves layout can eat its own tap
+`.stage.fl .ib:active{top:2px}` was a harmless nudge for in-flow icon buttons, but the Circuit's Back is `position:absolute;
+bottom:…` — on press `top` won, the button leapt to the screen's top, and the release landed on `.frame`: Back did nothing on a
+phone. Press feedback is a `transform` (paint only), never `top`/margins. And drives that press with `element.click()` (`tapB`)
+skip hit-testing entirely; a button's own journey should press it once with a real pointer down/up at its box.

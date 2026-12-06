@@ -1,3 +1,12 @@
+## v7.46 — J39: the Field's Back works again
+
+- **J39: Back on the Field (and every Circuit screen) did nothing on a phone.** The round icon buttons' press nudge was
+  `top:2px`. The Circuit's Back is anchored by `bottom`, so the moment a finger pressed it, `top` won and the button leapt to
+  the top of the screen; the release landed on empty frame and nothing happened. The nudge is now a `transform`, which
+  moves the paint and never the anchor. It hit C1–C8 (the Field, the Circuit, your record, the daily), not the select.
+- **Why no drive caught it.** The drives press buttons with `element.click()`, which skips hit-testing. The Field journey in
+  `tools/ui-circuit-drive.js` now presses Back with a real pointer down/up at its box (sabotaged: it fails), Chromium and WebKit.
+
 ## v7.45 — Alpha M9: the public alpha
 
 - **One ALPHA badge (ALPHA §7).** `DawnUIFlow.Alpha` draws `ALPHA v<APP_VER>` as one two-tone brass pill. The version is read

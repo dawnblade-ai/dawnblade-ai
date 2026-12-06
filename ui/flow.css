@@ -29,7 +29,8 @@
 .stage.fl .btn.ghost:active{color:var(--ink-0);top:0;background:rgba(255,255,255,.06);box-shadow:none}
 .stage.fl .ib{position:relative;width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;flex:none;color:var(--ink-0);
   background:var(--mat-3);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 0 #0b1013,0 6px 12px rgba(0,0,0,.4)}
-.stage.fl .ib:active{top:2px;background:#2a373d;box-shadow:0 1px 0 #0b1013}
+/* the press nudge is a transform, never top: an absolute .ib anchored by bottom (the Circuit Back) would leap to the top on press and lose its own tap (J39) */
+.stage.fl .ib:active{transform:translateY(2px);background:#2a373d;box-shadow:0 1px 0 #0b1013}
 .stage.fl .ib.dk{background:rgba(10,14,16,.72);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 4px 10px rgba(0,0,0,.5)}
 .stage.fl .link{font:600 14px/18px var(--f-text);color:var(--ink-1);min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;border-radius:12px;text-align:center}
 .stage.fl .link:active{background:rgba(255,255,255,.07);color:var(--ink-0)}

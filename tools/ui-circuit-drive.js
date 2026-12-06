@@ -209,6 +209,12 @@ async function fieldFlow(pw, browser, engine, vp){
     if (g.halves !== n * n * 2) bad.push(`${g.halves} halves for ${n} heroes (want ${n * n * 2}, mirrors in)`); else ok(`${g.halves} halves`);
     if (g.green !== 0) bad.push(`${g.green} green halves on a fresh phone`);
     if (!g.fight) bad.push("FIGHT is live before a half is picked");
+    /* J39: Back pressed like a finger (real pointer down/up at its box, :active and all), not element.click() — the press nudge once
+       set top:2px on the bottom-anchored Back, which leapt to the top and lost its own tap. Sabotaged (the rule restored): this fails. */
+    const bb = await page.$eval('.c7 [data-b="back"]', e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await page.mouse.move(bb[0], bb[1]); await page.mouse.down(); await page.waitForTimeout(80); await page.mouse.up();
+    await need('[data-b="c6"]', "C7 Back pressed for real -> C6 (J39)", 4000);
+    await tapB(page, "field-door"); await need('[data-b="c7"]', "C6 -> the field again");
     await tapB(page, "half-kayo-enigma-2");
     const pick = await page.evaluate(() => document.querySelector('[data-b="field-pick"]').textContent);
     if (!/Kayo/.test(pick) || !/Enigma/.test(pick) || !/go second/i.test(pick)) bad.push(`the pick line reads "${pick}"`);
