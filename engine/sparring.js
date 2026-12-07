@@ -191,7 +191,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD");
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT");
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -680,6 +680,7 @@ function reaction(g, seat){
      105 pitches in 28 games) and began his own turn with two cards or fewer
      in about 70 of 219 turns. `judge.defendsNow` answers which cards defend. */
   const defending = g.pend && g.pend.by != null && g.pend.by !== seat;
+  let short = false;
   /* THE ARENA'S PUMP COSTS NOTHING BUT ITS TAP (QUEUE H20). Concealed Object's
      "target attack gets +1{p}" is only legal on an attack this seat is making,
      so there is no timing judgement to decline: `judge.arenaUseful` answers.
@@ -696,6 +697,8 @@ function reaction(g, seat){
     /* an instant that would land nothing is not a reaction either (QA-B H-5) */
     .filter(x => idleOK(g, seat, x.c.uid, x.from))
     .filter(x => legal(g, {t: "play", uid: x.c.uid, from: x.from}, seat))
+    /* A PUMP THAT CANNOT LAND STAYS HOME (SPXPUMPSHORT, v7.53, M11's attacker census): `judge.pumpShortNow`. */
+    .filter(x => defending || !pumpShortOn(g, seat) || !(J.pumpShortNow(g, seat, x.c.uid, x.from) && (short = true)))
     .sort((a, b) => num(a.c, "cost") - num(b.c, "cost") || byUid(a.c, b.c));
   const pick = legalRx[0];
   /* A DEFENCE REACTION IS HELD WHEN THE WALL ALREADY STOPS THE HIT (QUEUE v4 H22).
@@ -808,6 +811,8 @@ function reaction(g, seat){
      and then this returns nothing so the caller does exactly that): the same
      action either way, with the reason that decided it. */
   if(gaHeld && !legal(g, {t: "endTurn"}, seat)) return tag("rxGaHeld", {t: "pass"});
+  /* the pump held above (SPXPUMPSHORT) is a pass with its reason, never an end of turn mid-link */
+  if(short && !legal(g, {t: "endTurn"}, seat)) return tag("rxShort", {t: "pass"});
   return null;
 }
 
@@ -2176,6 +2181,7 @@ const CALL_WHY = {
   blockReach: "Block it all. You are low enough that one pump from their hand makes this hit lethal.",
   blockHand: "Block with your best defender. This hit is too big to take.",
   blockSpare: "Block with a spare card. Your next turn cannot spend a hand this big, so the extra card stops this whole hit for free.",
+  rxShort: "Hold the pump. Even with it the hit can't get past their blocks, so the card waits for an attack it can land.",
   rxHold: "Hold it. Your blocks already stop this whole hit, so the card stays in your hand.",
   rxDefend: "Play it now. It protects you from this attack.",
   rxFit: "Play this one. It stops everything your blocks leave on its own, so no second card is needed.",

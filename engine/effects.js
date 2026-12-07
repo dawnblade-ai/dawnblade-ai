@@ -3835,6 +3835,18 @@ function makeEffects(ctx){
     });
     return out;
   }
+  /* THE GATES THAT MIGHT STILL FIRE (SPXPUMPSHORT, v7.53): `gatesMetNow` plus every gate it cannot decide from the
+     board, so a reader asking "can this rider still happen?" never takes an undecidable gate for a closed one. */
+  function gatesOpenNow(g, seat, card, from){
+    if(!card || !card.name) return [];
+    const met = gatesMetNow(g, seat, card, from);
+    const fx = P.splitFx(card, P.isSplit(card) ? 0 : null);
+    (fx.conds || []).forEach(e => {
+      if(!e || !e.op || !e.op[0] || (e.wpnOnly && from !== "weapon")) return;
+      if(!EFF_DECIDABLE(e.cond, from)) met.push([e.cond, e.op[0]]);
+    });
+    return met;
+  }
 
   /* ---- THE LIFE A CARD WOULD GAIN IF PLAYED NOW (SPXPOLARITY) ------------
      `effPowerNow`'s sibling, for a card whose whole payout is gaining life:
@@ -9497,7 +9509,7 @@ function makeEffects(ctx){
 
   return {runOps, execute, afterDefenders, defendsTriggers, resolveClash, resolveStack, afterDiscard, payAddCost, fileAttack, allyDeath, creditHeroDmg, creditDmg, noteAttacked,
           linkPumps, linkPayload, linkOutcome, attackRx, preventDamage, autoPitch, applyAnswer,
-          activateHandAbility, playAtSpeed, fileDestroyedGear, effPowerNow, gatesMetNow, lifeNow, spectraStrike,
+          activateHandAbility, playAtSpeed, fileDestroyedGear, effPowerNow, gatesMetNow, gatesOpenNow, lifeNow, spectraStrike,
           /* `applyDefMod` IS NO LONGER EXPOSED (v4.57). It was exposed at
              v4.53 for exactly one outside caller — `index.html`'s
              `confirmDefPay`, the trainer's own pause for one of the four

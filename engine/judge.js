@@ -2123,6 +2123,39 @@ const pumpsNow = (g, seat, uid, from) => {
     || (fx.conds || []).some(k => k && k.op && k.op[0] === "self")
     || (fx.ops || []).some(o => o && PUMP_OPS.indexOf(o[0]) >= 0);
 };
+/* CAN THIS PUMP NOT LAND, AND DOES IT DO NOTHING ELSE? (SPXPUMPSHORT, v7.53, M11's attacker census) For `sparring.js`,
+   which reads no card text. Of 406 pumps Arakni and Dorinthea cast into their own reaction step (2 seeds, every foe), 67
+   left the hit at 0: Out for Blood (+3) into a wall 3 above the attack, Shred's -2{d} under a wall 2 above it. True when
+   the card is BARE — its whole payload is the link's power (`self`, a mode's `self`, a gate's `self`, piercing) or a
+   defending card's -N{d} (`defDebuff`, at most the biggest defending card) — and even the most it could add leaves
+   the live power (`linkNow`) at or under the wall. A go again, a draw, a token, a lasting buff (`buffNext`,
+   `atkBuff`), a permanent: not bare, never short — unless it sits behind a gate that is decidably shut now
+   (`effects.gatesOpenNow`) (each is worth its card on a link that does not hit). An on-hit rider
+   is worth nothing to a link that cannot hit. False with no link, or with a card it cannot find. */
+const SHORT_OPS = ["noop", "piercing"];
+const pumpShortNow = (g, seat, uid, from) => {
+  const sd = at(g, seat), ln = linkNow(g);
+  if(!sd || !ln) return false;
+  const c = from === "arsenal" ? (sd.arsenal && sd.arsenal.uid === uid ? sd.arsenal : null)
+          : (sd.hand || []).find(x => x && x.uid === uid);
+  if(!c || TY.isPermanent(c)) return false;
+  const fx = PR.fxParse(c);
+  if(fx.ga || fx.gaQ) return false;
+  if((fx.ops || []).some(o => !o || SHORT_OPS.indexOf(o[0]) < 0)) return false;
+  /* a rider behind a gate counts only while its gate might still fire (Out for Blood's reprise +1 to the next attack) */
+  const open = (fx.conds || []).some(k => k && k.op && k.op[0] !== "self")
+    ? withFx(g, f => f.gatesOpenNow(g, seat, c, from)).map(x => x[0]) : [];
+  if((fx.conds || []).some(k => !k || !k.op || (k.op[0] !== "self" && open.indexOf(k.cond) >= 0))) return false;
+  if((fx.modes || []).some(m => !m || (m.ops || []).length || m.ga)) return false;
+  /* piercing adds only against a defending equipment (the printing: "If this is defended by an equipment, this gets +N{p}", LESSONS v4.20) */
+  const dsd = at(g, 1 - seat) || {};
+  const pierce = (dsd.blockG || []).length ? (fx.ops || []).filter(o => o[0] === "piercing").reduce((n, o) => n + (+o[1] || 0), 0) : 0;
+  const deb = fx.defDebuff ? Math.min(+fx.defDebuff.amt || 0, Math.max(0, ...Object.values(ln.vals || {}).map(v => +v || 0))) : 0;
+  const reach = Math.max(+fx.self || 0, ...(fx.modes || []).map(m => +m.self || 0))
+    + (fx.conds || []).filter(k => k.op[0] === "self").reduce((n, k) => n + (+k.op[1] || 0), 0) + pierce + deb;
+  if(reach <= 0) return false;
+  return ln.power + reach <= ln.wall;
+};
 /* IS THIS ARSENAL CARD AN INSTANT ONLY BY A GRANT, AND CASTABLE NOW? (SPXOPPARS, v6.64) For
    `sparring.js`, which reads no card text. Iyslander: "If it's not your turn, you may play blue
    non-attack action cards from your arsenal as though they were instants." A card that is neither
@@ -5952,7 +5985,7 @@ function moves(g, seat){
 }
 
 return {STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */
