@@ -139,7 +139,7 @@ function observeGame(k0, k1, seed, first, sharp, onUnder){
               powerAtDef: dS ? (J.linkNow(dS) || {}).power : null, power: ln.power, wall: ln.wall, n: ln.n,
               spare: held.map(c => ({name: c.name, dr: isRx(c) === "dr", def: c.def, legalDef: !!dS && J.legal(dS, {t: "defend", uid: c.uid}, def) === null,
                 legalRx: isRx(c) === "dr" && !!rS && J.legal(rS, {t: "play", uid: c.uid, from: sd.arsenal && sd.arsenal.uid === c.uid ? "arsenal" : "hand"}, def) === null})),
-              blocked: bh.length, card: b.pend.card.name, dSeen: !!dS, rSeen: !!rS});
+              blocked: bh.length, card: b.pend.card.name, dSeen: !!dS, rSeen: !!rS, atDef: dS});
           }
         }
       }

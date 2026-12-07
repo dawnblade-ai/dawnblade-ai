@@ -2091,11 +2091,23 @@ function drCoverNow(g, seat){
    ASK IT ON THE SEAT'S VIEW (`view.view(g, seat)`; sparring.js does): a placeholder (uid "?…") has no text, and the
    cards behind the placeholders are the view's `unseen` multiset, so the real state and the view answer alike —
    the POLICY ON THE VIEW drill holds the AI to that. On a real state (no `unseen`) every card is read as it lies. */
-function foePumpOdds(g, seat){
+/* WIDE (SPXPUMPREAD, v7.52, the census after v7.51): of the 16 lethal under-blocks left, 10 followed a pump this
+   read could not see — an INSTANT that pumps (Lightning Press: "Target attack action card with cost 1 or less gets
+   +3{p}"), a MODAL reaction (Pummel: "Choose 1; - … gets +4{p}"), a GATED one (Courageous Steelhand: "If you've
+   charged this turn, target attack gets +3{p}"). With `wide` a card's pump is the most it can print: every gate
+   fired (`rxPump` with all its conds named), its biggest mode, and instants count beside reactions. */
+function cardPump(c, wide){
+  const fx = PR.fxParse(c);
+  if(!wide) return TY.isAR(c) ? PR.rxPump(fx, []).pump : 0;
+  if(!TY.isAR(c) && !TY.isInstant(c)) return 0;
+  const all = (fx.conds || []).map(k => k && k.cond).filter(Boolean);
+  return Math.max(PR.rxPump(fx, all).pump, PR.rxPump(fx, []).pump, ...(fx.modes || []).map(m => (m && +m.self) || 0));
+}
+function foePumpOdds(g, seat, wide){
   const f = at(g, 1 - seat) || {};
   const real = c => c && String(c.uid).charAt(0) !== "?";
   const pool = [...(f.hand || []), ...(f.deck || []), ...(f.arsenal ? [f.arsenal] : [])].filter(real).concat(f.unseen || []);
-  const pumps = pool.filter(c => TY.isAR(c)).map(c => PR.rxPump(PR.fxParse(c), []).pump).filter(n => n > 0).sort((x, y) => x - y);
+  const pumps = pool.map(c => cardPump(c, wide)).filter(n => n > 0).sort((x, y) => x - y);
   return {held: (f.hand || []).length + (f.arsenal ? 1 : 0), share: pool.length ? pumps.length / pool.length : 0, pumps};
 }
 const PUMP_OPS = ["hitNext"];
