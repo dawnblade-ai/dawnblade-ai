@@ -191,7 +191,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE");
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH");
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -519,9 +519,20 @@ const wallNow = sd => wallOf(sd) + (sd.blockRx || []).reduce((t, l) => t + ((l &
    20 wins over the 17 seats (the wall spent cards at 4-5 life), a reach of 1 lost 2 — noise — and cut the lethal
    under-blocks of Bravo, Blaze, Lyath and Boltyn from 34 to 25 over 256 games. So 1: the blunder goes, nothing else moves. */
 const LETHAL_REACH = 1;
+/* THE FOE'S LIKELY PUMP (SPXREACH, v7.51). v7.50's census: 23 of the 25 lethal under-blocks left followed a pump of
+   +2 to +4 after the wall (Dorinthea's Dawnblade above all). A flat +2 cost wins (above), because most foes rarely
+   hold one. So the reach reads the foe's deck: `judge.foePumpOdds` gives the share of its unseen multiset that is a
+   pump reaction and how many cards it holds; when it more likely than not holds one (1 - (1 - share)^held >= the
+   line), the reach is the MEDIAN of those pumps, else the flat 1. Public information only: composition, never the
+   hand's split. */
+const REACH_ODDS = 0.5;
 function foeReach(g, seat){
   const f = g.sides[1 - seat] || {};
-  return ((f.hand || []).length || f.arsenal) ? LETHAL_REACH : 0;
+  const flat = ((f.hand || []).length || f.arsenal) ? LETHAL_REACH : 0;
+  if(!flat || !reachOn(g, seat)) return flat;
+  const o = J.foePumpOdds(g, seat);
+  if(!o.pumps.length || 1 - Math.pow(1 - o.share, o.held) < REACH_ODDS) return flat;
+  return Math.max(flat, o.pumps[Math.floor((o.pumps.length - 1) / 2)]);
 }
 
 function nextBlocker(g, seat, o){

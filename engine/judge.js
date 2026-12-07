@@ -2081,6 +2081,19 @@ function drCoverNow(g, seat){
    Suspense auras are worth their place on his own turn (holding them measured 133 -> 95 of 384).
    Every other card (a prevention, a life gain, a draw, a graveyard pick) does nothing for this
    swing, and is kept for a window where it does: the opponent's turn, or its best "instead". */
+/* HOW LIKELY IS THE FOE TO HOLD A PUMP, AND HOW BIG? (SPXREACH, v7.51, M11's under-block census)
+   For `sparring.js`, which reads no card text. The ORDER and the split of a seat's hidden cards are hidden;
+   their COMPOSITION is not: the decklist minus every public card, which is the foe's hand, deck and arsenal
+   taken as ONE multiset (`view.js`'s O.unseen). This never says which of them are in the hand. It answers
+   `held` (how many cards the foe holds: hand + arsenal), `share` (the part of that multiset that is an attack
+   reaction printing an unconditional +N{p}, `parser.rxPump` with no gate fired) and `pumps` (those N, sorted).
+   v7.50's census: 23 of 25 lethal under-blocks left followed a pump of +2 to +4 after the wall was declared. */
+function foePumpOdds(g, seat){
+  const f = at(g, 1 - seat) || {};
+  const pool = [...(f.hand || []), ...(f.deck || []), ...(f.arsenal ? [f.arsenal] : [])].filter(Boolean);
+  const pumps = pool.filter(c => TY.isAR(c)).map(c => PR.rxPump(PR.fxParse(c), []).pump).filter(n => n > 0).sort((x, y) => x - y);
+  return {held: (f.hand || []).length + (f.arsenal ? 1 : 0), share: pool.length ? pumps.length / pool.length : 0, pumps};
+}
 const PUMP_OPS = ["hitNext"];
 const pumpsNow = (g, seat, uid, from) => {
   const sd = at(g, seat);
@@ -5923,7 +5936,7 @@ function moves(g, seat){
 }
 
 return {STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */
