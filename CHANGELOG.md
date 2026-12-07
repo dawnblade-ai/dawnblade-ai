@@ -1,3 +1,14 @@
+## v7.53 — Alpha M11: the attacker keeps a pump that cannot land
+
+- **SPXPUMPSHORT.** A census of the pumps Arakni and Dorinthea cast into their own reaction step (2 seeds, every foe):
+  67 of 406 left the hit at 0 — Out for Blood's +3 into a block 3 above the attack, Shred's -2{d} under a block 2 above
+  it. A new judge reader, `judge.pumpShortNow`, answers when even the most a card could add (its +N{p}, a mode's, a
+  gate's, piercing against a defending equipment, a defence cut up to the biggest defending card) leaves the live power
+  at or under the wall, and the card does nothing else (no go again, draw, token or lasting buff whose gate might still
+  fire). The attacker then holds it; the coach says "Hold the pump." Census 67 -> 33 (each left carries a rider).
+  Measured on each hero's own seat (12 seeds, 192 games a seat, `SPXPUMPSHORT=none` vs the hero): +5 wins over the 17
+  seats (Arakni 54 -> 58, Prism +2, Fai -1, the rest unchanged). Drill: `test/pumpshort.test.js`.
+
 ## v7.52 — Alpha M11: the wall sees every pump
 
 - **SPXPUMPREAD.** Of the 16 lethal under-blocks left after v7.51, 10 followed a pump `judge.foePumpOdds` could not see: an

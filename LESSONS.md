@@ -14915,3 +14915,14 @@ odds 0.06–0.2, and the bolder knob (0.25, max pump) cut the census 16 -> 11 fo
 census bottoms out at the foe's long shots, and past that point a lower count is not a better pilot. Two habits: one
 snapshot can A/B several candidates when temporary env knobs are read only behind the gate (strip them before shipping),
 and `xargs -P4` over (hero, variant) pairs runs 51 tourneys in ~25 min on 4 cores.
+
+## M11 (v7.53): the attacker's half — count what a pump BOUGHT, not whether it was cast
+Handoff 17 asked for the attacker's half of v7.50 (Arakni and Dorinthea lost ground once defenders answered pumps). A
+census of each attacker pump by outcome (landed because of it / landed anyway / answered by a defence reaction / short
+— never past the wall) found 16% short: the policy cast the cheapest legal pump whatever the wall. Holding those
+(`judge.pumpShortNow`) is a pure saving and A/B'd +5 over 17 seats. "Answered" (13%) is a card-for-card trade and was
+left alone. Two traps: piercing is +N only against a defending EQUIPMENT (reading it always counted Puncture's +1 on
+every block and hid 10 shorts), and a gated rider (Out for Blood's reprise) is worth its card only while its gate might
+still fire — `effects.gatesOpenNow` = met plus undecidable, never "undecidable = shut". Arcane, measured on the way
+(1 seed, all 136 pairs): only 5 heroes ever see a soak sheet (~125 in 272 games) and a barrier stops at most 1 a sheet —
+holding blues for Arcane Barrier has too little to win; M11's arcane item is parked on that number.

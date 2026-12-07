@@ -697,7 +697,10 @@ function reaction(g, seat){
     /* an instant that would land nothing is not a reaction either (QA-B H-5) */
     .filter(x => idleOK(g, seat, x.c.uid, x.from))
     .filter(x => legal(g, {t: "play", uid: x.c.uid, from: x.from}, seat))
-    /* A PUMP THAT CANNOT LAND STAYS HOME (SPXPUMPSHORT, v7.53, M11's attacker census): `judge.pumpShortNow`. */
+    /* A PUMP THAT CANNOT LAND STAYS HOME (SPXPUMPSHORT, v7.53, M11's attacker census): `judge.pumpShortNow`. Of 406
+       pumps Arakni and Dorinthea cast (2 seeds, every foe) 67 left the hit at 0; with this, 33, each carrying a rider.
+       MEASURED (each hero's own seat, 12 seeds, 192 games a seat, `SPXPUMPSHORT=none` vs the hero): +5 wins over the 17
+       seats — Arakni 54 -> 58, Prism 151 -> 153, Fai 114 -> 113, the rest unchanged to the game. */
     .filter(x => defending || !pumpShortOn(g, seat) || !(J.pumpShortNow(g, seat, x.c.uid, x.from) && (short = true)))
     .sort((a, b) => num(a.c, "cost") - num(b.c, "cost") || byUid(a.c, b.c));
   const pick = legalRx[0];
