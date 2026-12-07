@@ -1,3 +1,16 @@
+## v7.56 — Alpha M12: the one-copy screen finds the first board (Azalea)
+
+- **`tools/boards.js --screen <hero> [--seeds 4] [--jobs 4]`**: every list entry, one copy cut, Steady; the default board
+  plays once (`tools/board-ab.js --part off|on`). A screen line is a LEAD: at 4 seeds the spread is about +-8 of 128.
+- **Screened:** Blaze, Kayo, Iyslander, Azalea. Blaze's and Kayo's leads fell to the mean at 12 fresh seeds (Kayo's
+  Strongest Survive +13, then 0 on replication and -7 Sharp; Savage Feast 0 Steady over 24 seeds); Iyslander had no
+  positive line at all. These three keep the printed deck (`tried`).
+- **Azalea: one Memorial Ground (2) and one Spire Sniping (2) out**, 47 -> 45 cards: Steady +56 of 768 (seed blocks
+  17/5), Sharp +16 of 768 (13/9), positive on all four runs (seeds 4-15 and 16-27). `data/boards.js` holds it; the
+  sideboard's Recommended slot offers it with **Use it**.
+- `--from` pools runs of the same cut across seed ranges, reads screen logs into `tried`, and keeps earlier `tried`
+  counts on the same DATA_VER (`--fresh` starts over).
+
 ## v7.55 — Alpha M12: the recommended board, measured (and the printed decks win)
 
 - **The pipeline.** `tools/board-ab.js <hero> '<cut json>' [seeds] [--sharp]` plays a hero against the field, both turn

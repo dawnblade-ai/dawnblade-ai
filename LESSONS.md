@@ -14981,3 +14981,11 @@ candidate lost more seed blocks than it won. MATCHUPS.md's "idle" counts PITCHED
 card; Figment of Hope is Prism's win condition even when it sits. Sharp was not run: the rule needs both pilots.
 Lesson: idle-rate and fate censuses say why a card is quiet, not what replacing it with nothing costs. A cut needs the
 A/B, and the cheaper screen is one copy at a time across the whole list (4 seeds), confirmed at 12 and under Sharp.
+
+## M12 (v7.56): a 4-seed screen's top line is mostly noise — confirm on FRESH seeds, then replicate
+`node tools/boards.js --screen <hero>` (4 seeds, 128 games a cut). Blaze's +7/+6 leads went -11/-8 at seeds 4-15; Kayo's
++8 Bare Fangs went -22, Strongest Survive +13 then 0 (seeds 16-27) and -7 Sharp. Azalea was different in kind: its top
+three were +10..+12 with blocks 3/0..4/0, and held (+17..+28 at 12 seeds); the PAIR (Memorial Ground 2 + Spire Sniping 2)
+beat either alone (+36 Steady) and replicated (+20). Spire Sniping alone lost under Sharp (-5) — a cut can be good only
+as part of a pair. Lesson: screen leads under ~+10 of 128 with mixed blocks are noise; confirm on seeds the screen did
+not use, replicate on a third range, and test pairs of the survivors, not just singles.
