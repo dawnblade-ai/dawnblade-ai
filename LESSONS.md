@@ -14926,3 +14926,15 @@ every block and hid 10 shorts), and a gated rider (Out for Blood's reprise) is w
 still fire — `effects.gatesOpenNow` = met plus undecidable, never "undecidable = shut". Arcane, measured on the way
 (1 seed, all 136 pairs): only 5 heroes ever see a soak sheet (~125 in 272 games) and a barrier stops at most 1 a sheet —
 holding blues for Arcane Barrier has too little to win; M11's arcane item is parked on that number.
+
+## M11 (handoff 19, no release): an over-block buys under one damage a card — parked by census
+M11's last trick was to over-block (one more spare card) when the foe likely holds a pump. Census first (1 seed, all 136
+pairs, 272 games; and 2 seeds at the stricter line): on links fully walled at the defend step, with a legal spare hand
+card and `judge.foePumpOdds` (wide) at >= 0.5, the extra card would have been spent 145 times to stop 113 damage
+(0.78 a card; 3 of those links killed, which SPXREACH's lethal reach already walls); at odds >= 0.8, 74 cards for 77
+damage (1.04 a card). A card blocks ~3, and a denied pump stays in the attacker's hand (SPXPUMPSHORT holds it), so the
+trade loses at every line: over-blocking is only worth it where the hit is lethal, which v7.48–v7.52 already cover.
+On the way, item 2's first number: Arakni (1 seed, every foe, 348 of its turns) swings a Huntsman dagger on 77 turns
+(22%) and casts Scar Tissue ("Target dagger attack gets +3{p}") 13 times in 32 games; of 81 turns it held one, 51
+had no dagger swing. The swing is `offence`'s last-resort "spare action", never ranked with the attack reaction that
+would pump it — the next lead for why Arakni trails.
