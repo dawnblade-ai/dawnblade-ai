@@ -4,31 +4,32 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 21 — CEO session_013xG9xC7kQqMK9mK9dy7kvg, 2026-12-07, at v7.54)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 22 — CEO session_013xG9xBFopWzaGog22DdQ9E, 2026-12-07, at v7.54)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), and LESSONS.md's last entry ("M11 (v7.54)") on main, and the two grids (`MATCHUPS.md`, `MATCHUPS-SHARP.md`) top tables.**
-Grep everything else (QUEUE-ARCHIVE.md has 8–19; handoffs 19–20's text is in git history of this file).
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), LESSONS.md's last TWO entries on main ("M11 (v7.54)",
+"M11 (handoff 22)"), and the two grids' (`MATCHUPS.md`, `MATCHUPS-SHARP.md`) top tables.** Grep everything else.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 21 = go; `show <id> --out $SP`, never a
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 22 = go; `show <id> --out $SP`, never a
 report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
 it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
 two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 21, light):** grids regenerated at v7.54 and pushed to main (`23a7466`, docs only, no APP_VER bump):
-Steady 4 seeds 1088 games, Sharp 3 seeds 816 games, both 0 refusals/violations/stalls. **Arakni: Steady 30% -> 47%, Sharp 43% -> 52%**
-(SPXDAGGER holds). Scar Tissue re-asked: Steady idle 65% -> 57% (stuck in hand 13% -> 4%), Sharp idle 43% — better, not solved; left
-for a census (`SPXRXPUMP`/`SPXPUMPSHORT` own the window). v7.54 SPXDAGGER detail: LESSONS.md "M11 (v7.54)".
+**DONE THIS THREAD (handoff 22, light, docs + a tool on main, no APP_VER bump):** `tools/gate-census.js` (per-TURN census of a
+"Play this only if" card). **Boltyn's Duty Bound Blitz is the DECK, not the pilot:** 114 turns held with a point; the gate opened on 19,
+played 11. In 58 turns no charger was in hand. All 8 opened-but-unplayed turns: a charger without go again opened the gate and spent
+the point. Pilot ceiling ~8/114 turns → **no policy gate; it is M12 deck evidence** (LESSONS.md "M11 (handoff 22)").
 **THE WORK (next):**
-1. **The bottom of both grids, pilot or deck?** Steady bottom: Boltyn 16%, Lyath 27%, Blaze 31%, Viserai BW 34%. Sharp bottom: Viserai BW
-   20%, Boltyn 21%, Gravy 22%, Lyath 33%. Boltyn and Viserai BW are bottom-3 under BOTH pilots — start there. Use v7.54's lesson: census
-   at EVERY decision where the idle card was legal, not at the end of the turn. Boltyn's Duty Bound Blitz is 62% idle / 22% stuck in
-   hand (Steady) — the first census. Sample before tuning; ship only measured (the A/B recipe below).
-2. (Optional, small) Scar Tissue: census the Arakni turns where the dagger swung and Scar Tissue was legal but idle.
-3. Then close M11 in `ALPHA-TIMELINE.md` (its row's "begun" list ends at SPXDAGGER) and start **M12 (recommended boards)**.
+1. **Viserai BW** (bottom-3 under BOTH pilots: Steady 34%, Sharp 20%). Take its top idle card from `MATCHUPS.md`'s idle line (`grep -n
+   "Viserai" MATCHUPS.md`). If that card is gated, run `node tools/gate-census.js <key> "<card>" 1`. Otherwise census at every
+   decision where it was legal (v7.54's lesson). Ship a gate only measured (the A/B recipe below).
+2. Boltyn's other idle cards (Valiant Thrust 44%, Courageous Steelhand 37%) need "if you've charged this turn". They are
+   likely the same story: check with one census before tuning anything.
+3. (Optional) Scar Tissue: census the Arakni turns where the dagger swung and Scar Tissue was legal but idle.
+4. Then close M11 in `ALPHA-TIMELINE.md` and start **M12 (recommended boards)**. Boltyn's charge density is the first deck lead.
 **The A/B recipe:** a script over the 17 hero keys, `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`, grepping the
 hero's count off `^WINS`, run from a `git worktree` snapshot. With 4 cores, `xargs -P4` over (hero, variant) pairs: 51 runs (off + two
 candidates) took ~25 min. Temporary env knobs read inside the gate let one snapshot run several candidates — strip them before shipping.
-**Deck evidence for M12 (carried, MATCHUPS.md):** Gravy's allies idle 58–84%; Boltyn's Duty Bound Blitz stuck 20%; Kayo's Wild Ride
+**Deck evidence for M12 (carried, MATCHUPS.md):** Gravy's allies idle 58–84%; Boltyn's Duty Bound Blitz (gate opens 19/114 turns — too few go-again chargers, handoff 22); Kayo's Wild Ride
 idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's call):** F2 lists The Circuit as a "way"; the hero band
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
