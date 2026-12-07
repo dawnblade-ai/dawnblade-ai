@@ -14949,3 +14949,15 @@ thrown away most turns — the pump-reaction idea was a symptom. `judge.keepsAct
 `effects.execute` asks an activation: `fx.ga`) put it with the go-again attacks: 58 -> 87 of 192 on Arakni's seat. A
 "pay only with cards that print no power" variant played the identical games — the cheap answer was already right.
 Lesson: before building the clever trick a census suggests, check the plain ranking can even SEE the move.
+
+## M11 (handoff 22): Boltyn's Duty Bound Blitz is the DECK, not the pilot
+`node tools/gate-census.js boltyn "Duty Bound Blitz" 1` (32 games, v7.54, Steady) asks per TURN, not per decision.
+Boltyn held the card with an action point on 114 turns. The gate ("a yellow card has been put into your soul this turn")
+opened on 19, and the card was played on 11. In 58 turns no charge card was in hand at all. In most of the rest the only
+yellow card WAS the charger (the census's "yellow" count includes it). In all 8 opened-but-unplayed turns, a charger
+WITHOUT go again (Bolt of Courage, Engulfing Light, Light the Way) opened the gate and spent the point. Only Take Flight
+(charged: go again), and Beaming Bravado / V of the Vanguard (yellow charged: power over base, so the hero's ability
+gives go again) can chain into it, and `judge.gateRaises` already ranks those two. The ceiling for a pilot fix is
+about 8 turns in 114, and most of those are unfixable. Verdict: M12 deck evidence, not a policy gate.
+Lesson: a "Play this only if" card's idle rate measures the deck's enablers first. Count turns where the gate opened
+before you blame the pilot.
