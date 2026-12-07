@@ -14905,3 +14905,13 @@ baseline moves when an earlier fix turns on for the OPPONENTS (Arakni 72 -> 55 a
 pumps) — compare a gate's off/on in the same run, never across runs. A flat reach cost wins because most foes rarely
 hold a pump; reading the foe's deck COMPOSITION (public: hand + deck as one multiset, `judge.foePumpOdds`) put the
 larger reach only where it is likely, and it stopped costing.
+
+## M11 (v7.52): ask the reader on the death's own state before you move a threshold
+Handoff 16 said "try REACH_ODDS 0.4 / the max pump". Before tuning, `observeGame`'s `onUnder` payload got `atDef` (the
+defend-step state) and `judge.foePumpOdds` was asked on each death's own view: 10 of 16 showed share 0 — the foe held
+Lightning Press (an instant), Pummel (modal) or Courageous Steelhand (gated), which a reactions-only, no-gate read never
+counts. Reading those (SPXPUMPREAD) was the fix; the knobs were not. Once the reader was right, the deaths left sat at
+odds 0.06–0.2, and the bolder knob (0.25, max pump) cut the census 16 -> 11 for exactly 0 wins: a lethal under-block
+census bottoms out at the foe's long shots, and past that point a lower count is not a better pilot. Two habits: one
+snapshot can A/B several candidates when temporary env knobs are read only behind the gate (strip them before shipping),
+and `xargs -P4` over (hero, variant) pairs runs 51 tourneys in ~25 min on 4 cores.
