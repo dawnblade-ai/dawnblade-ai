@@ -4,31 +4,27 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 20 — CEO session_013xG9x9nr4Tf4ZuCQWMZ5MX, 2026-12-07, at v7.54)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 21 — CEO session_013xG9xC7kQqMK9mK9dy7kvg, 2026-12-07, at v7.54)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), and LESSONS.md's last entry ("M11 (v7.54)") on main.**
-Grep everything else (QUEUE-ARCHIVE.md has 8–19; handoff 19's text is in git history of this file).
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), and LESSONS.md's last entry ("M11 (v7.54)") on main, and the two grids (`MATCHUPS.md`, `MATCHUPS-SHARP.md`) top tables.**
+Grep everything else (QUEUE-ARCHIVE.md has 8–19; handoffs 19–20's text is in git history of this file).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 20 = go; `show <id> --out $SP`, never a
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 21 = go; `show <id> --out $SP`, never a
 report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
 it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
 two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD — v7.54 shipped (SPXDAGGER):** the Arakni lead was NOT the reaction. Asked at every action-phase decision
-with a point left, Mark of the Huntsman's swing was legal on 287 of 360 Arakni turns and taken on 76: it prints GO AGAIN, but an
-unpumped weapon only swung as `offence`'s last-resort spare action, after a hand attack spent the point. `judge.keepsActionPoint`
-now answers route "weapon" (`fx.ga`, as `effects.execute` asks); a go-again swing joins the attack ranking at `kap` 1
-(`swingKeepsAP`). Arakni's seat, 12 seeds: **58 -> 87 of 192**, 0 stalls; swings 254 of 408 turns. Only Arakni's weapon answers
-today. Drill `test/dagger.test.js`. `test/explain.test.js`'s census pin moved (`discost` reached, `gateKeep` not). Handoff 19's
-docs commits (LESSONS over-block entry, `MATCHUPS-SHARP.md`) went out with it.
-
+**DONE THIS THREAD (handoff 21, light):** grids regenerated at v7.54 and pushed to main (`23a7466`, docs only, no APP_VER bump):
+Steady 4 seeds 1088 games, Sharp 3 seeds 816 games, both 0 refusals/violations/stalls. **Arakni: Steady 30% -> 47%, Sharp 43% -> 52%**
+(SPXDAGGER holds). Scar Tissue re-asked: Steady idle 65% -> 57% (stuck in hand 13% -> 4%), Sharp idle 43% — better, not solved; left
+for a census (`SPXRXPUMP`/`SPXPUMPSHORT` own the window). v7.54 SPXDAGGER detail: LESSONS.md "M11 (v7.54)".
 **THE WORK (next):**
-1. **Regenerate the grids** after v7.54: `MATCHUPS.md` (Steady, 4 seeds) and `MATCHUPS-SHARP.md` (3 seeds) — Arakni was 43% Sharp /
-   30% Steady before. Then re-ask Scar Tissue's idle rate: with the dagger swinging, does the policy now cast the pump on it?
-   (`SPXRXPUMP`/`SPXPUMPSHORT` own that window; census before tuning.)
-2. **The bottom of both grids** (Gravy, Boltyn, Viserai BW, Lyath): pilot or deck? Use v7.54's lesson — census at EVERY decision
-   where the idle card was legal, not at the end of the turn. M12's deck evidence below; sample before tuning.
-3. Then close M11 in `ALPHA-TIMELINE.md` and start **M12 (recommended boards)**.
+1. **The bottom of both grids, pilot or deck?** Steady bottom: Boltyn 16%, Lyath 27%, Blaze 31%, Viserai BW 34%. Sharp bottom: Viserai BW
+   20%, Boltyn 21%, Gravy 22%, Lyath 33%. Boltyn and Viserai BW are bottom-3 under BOTH pilots — start there. Use v7.54's lesson: census
+   at EVERY decision where the idle card was legal, not at the end of the turn. Boltyn's Duty Bound Blitz is 62% idle / 22% stuck in
+   hand (Steady) — the first census. Sample before tuning; ship only measured (the A/B recipe below).
+2. (Optional, small) Scar Tissue: census the Arakni turns where the dagger swung and Scar Tissue was legal but idle.
+3. Then close M11 in `ALPHA-TIMELINE.md` (its row's "begun" list ends at SPXDAGGER) and start **M12 (recommended boards)**.
 **The A/B recipe:** a script over the 17 hero keys, `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`, grepping the
 hero's count off `^WINS`, run from a `git worktree` snapshot. With 4 cores, `xargs -P4` over (hero, variant) pairs: 51 runs (off + two
 candidates) took ~25 min. Temporary env knobs read inside the gate let one snapshot run several candidates — strip them before shipping.
