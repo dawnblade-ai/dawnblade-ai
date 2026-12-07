@@ -14972,3 +14972,12 @@ rest went to Duty Bound Blitz). Courageous Steelhand is played 74 of 154 copies.
 and charges are rare (handoff 22's go-again charger shortage) — M12 deck evidence again.
 Lesson: three of the last three idle-card leads were the deck. Before an M11-style pilot gate, run the fate census: a
 card pitched with no alternative, or a rider whose condition held on under a tenth of its turns, is a deck finding.
+
+## M12 (v7.55): an idle card is not a cut — the four leads all lost to the printed decks
+`node tools/board-ab.js <hero> '<cut>' 12` (Steady, 384 games a side, the same seeds; an empty cut measured 0 first):
+Gravy minus Limpit/Cutty/Barnacle -51 (minus two of them -18), Kayo minus Wild Ride -15 (and Buckwild -58), Boltyn minus
+Duty Bound Blitz red + Valiant Thrust -10 (both Blitzes -23), Prism minus Figment of Hope -154 (and Lay Low -138). Every
+candidate lost more seed blocks than it won. MATCHUPS.md's "idle" counts PITCHED copies, and a pitched card is a used
+card; Figment of Hope is Prism's win condition even when it sits. Sharp was not run: the rule needs both pilots.
+Lesson: idle-rate and fate censuses say why a card is quiet, not what replacing it with nothing costs. A cut needs the
+A/B, and the cheaper screen is one copy at a time across the whole list (4 seeds), confirmed at 12 and under Sharp.
