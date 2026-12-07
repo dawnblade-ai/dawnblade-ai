@@ -10,11 +10,43 @@
 {
  "v": 1,
  "dataVer": "sage-v19",
- "boards": {},
+ "boards": {
+  "azalea": {
+   "field": {
+    "cut": [
+     [
+      "Memorial Ground",
+      2,
+      1
+     ],
+     [
+      "Spire Sniping",
+      2,
+      1
+     ]
+    ],
+    "steady": [
+     56,
+     768,
+     17,
+     5
+    ],
+    "sharp": [
+     16,
+     768,
+     13,
+     9
+    ]
+   }
+  }
+ },
  "tried": {
+  "azalea": 26,
+  "blaze": 24,
+  "kayo": 27,
+  "iyslander": 25,
   "boltyn": 2,
   "gravy": 2,
-  "kayo": 2,
   "prism": 2
  }
 }
