@@ -14891,3 +14891,17 @@ Two traps met on the way: a played card leaves the hand at its PAYMENT (`payConf
 that removed it files every play as "other"; and a background A/B reads the engine at each process start, so sabotaging the live tree
 while it runs taints a sample — run A/Bs from a `git worktree` snapshot. A tuning constant is measured at two values before shipping:
 SPXLETHAL's reach of 2 cost 20 wins over 17 seats, a reach of 1 cost 2 (noise) and kept the fix.
+
+## M11 (v7.50–v7.51): sample the misplay before you tune against it; a "played" figure goes stale
+v7.48's flat reach was tuned against a COUNT of lethal under-blocks. v7.50 sampled them instead (`observeGame`'s `onUnder`
+hook: power at the defend step vs at the close, every spare card and whether `judge.legal` would have taken it) and the
+count split in two: 12 of 34 died holding a payable defence reaction — a plain bug, not a judgement — and the rest to a
+pump after the wall. The bug was twofold: `act` closed the reaction branch for BOTH seats once `pend.rxPump` was set (an
+attacker's one-pump stop that also silenced the defender), and `rxHold` compared the wall with `pend.total`, the figure
+the attack was PLAYED at, which a resolved pump never moves. Any number named "total" on a pending play is the play's,
+not the link's: ask `judge.linkNow`. Two traps: `took` (life lost) is capped at the life the defender had, so "could the
+spare cards have saved it" must use the real leak (power - wall), or every death reads as savable; and a later A/B's
+baseline moves when an earlier fix turns on for the OPPONENTS (Arakni 72 -> 55 against defenders that now answer its
+pumps) — compare a gate's off/on in the same run, never across runs. A flat reach cost wins because most foes rarely
+hold a pump; reading the foe's deck COMPOSITION (public: hand + deck as one multiset, `judge.foePumpOdds`) put the
+larger reach only where it is likely, and it stopped costing.
