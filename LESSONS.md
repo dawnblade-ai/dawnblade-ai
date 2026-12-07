@@ -14961,3 +14961,14 @@ gives go again) can chain into it, and `judge.gateRaises` already ranks those tw
 about 8 turns in 114, and most of those are unfixable. Verdict: M12 deck evidence, not a policy gate.
 Lesson: a "Play this only if" card's idle rate measures the deck's enablers first. Count turns where the gate opened
 before you blame the pilot.
+
+## M11 (handoff 23): Viserai BW's Runechant of Lust and Boltyn's charge riders are DECK-shaped — M11 closes
+`node tools/card-fate.js viseraibw "Runechant of Lust" 4` (181 copies, v7.54, Steady): 79 played, 85 pitched on its own
+turn, never cast off-turn (by design: a hand cast steals your own pitch). The pitch is not a bad pick: `pitchPick` breaks
+a pitch tie on LOWEST power, so a 0-power yellow goes first, but at 73 of 96 Lust pitches no other card of pitch 2+ was
+left, and the 23 others were mostly Runechant of Sloth, its twin. The deck is resource-starved, not mis-piloted.
+Boltyn: Valiant Thrust was legal on 161 action-phase turns with a point; Boltyn had charged on only 14 (played on 6; the
+rest went to Duty Bound Blitz). Courageous Steelhand is played 74 of 154 copies. Both need "if you've charged this turn",
+and charges are rare (handoff 22's go-again charger shortage) — M12 deck evidence again.
+Lesson: three of the last three idle-card leads were the deck. Before an M11-style pilot gate, run the fate census: a
+card pitched with no alternative, or a rider whose condition held on under a tenth of its turns, is a deck finding.
