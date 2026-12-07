@@ -39,7 +39,11 @@ function dataVer(){
 /* one board-ab.js log -> [{hero, pilot, cut, delta, n, won, lost}] */
 function parseLog(txt){
   const out = [], L = txt.split("\n");
+  let screen = null;   /* a --screen log's lines count in `tried` (pilot "screen": never a board on its own) */
   L.forEach((l, i) => {
+    const sm = l.match(/^SCREEN (\w+) /); if(sm) screen = sm[1];
+    const sl = screen && l.match(/^\s*(-?\d+) of (\d+)\s+blocks (\d+)\/(\d+)\s+(\[.*\])$/);
+    if(sl) out.push({hero: screen, pilot: "screen", cut: JSON.parse(sl[5]), delta: +sl[1], n: +sl[2], won: +sl[3], lost: +sl[4]});
     const m = l.match(/^(\w+) (Steady|Sharp) seeds \S+ cut (.*)$/);
     if(!m) return;
     const dl = L.slice(i + 1, i + 5).find(x => x.startsWith("DELTA"));
