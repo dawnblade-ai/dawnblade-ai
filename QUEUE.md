@@ -4,40 +4,42 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 23 — CEO session_013xG9xCgNDJX7ZytHw2jjjV, 2026-12-07, at v7.54)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 24 — CEO session_013xG9x8qR54YXEMnfb7R44Y, 2026-12-07, at v7.55)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11–M12 rows), `docs/ALPHA.md` §6, LESSONS.md's last TWO entries on main
-("M11 (handoff 22)", "M11 (handoff 23)"), and the two grids' (`MATCHUPS.md`, `MATCHUPS-SHARP.md`) top tables.** Grep everything else.
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M12 row, `docs/ALPHA.md` §6, LESSONS.md's last entry on main ("M12 (v7.55)"),
+and the header comments of `tools/board-ab.js` and `tools/boards.js`.** Grep everything else.
 
 **FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 23 = go; `show <id> --out $SP`, never a
 report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
 it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
 two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 23, light, a tool + docs on main, no APP_VER bump): M11 CLOSED.** `tools/card-fate.js <hero> "<card>"
-<seeds>`: where every drawn copy went (played / pitched / blocked / arsenal / held) and when it was legal. Viserai BW's Runechant
-of Lust: 79 played, 85 pitched, but 73 of 96 pitches had no other card of pitch 2+ left (the rest: its twin Runechant of Sloth):
-a resource-starved DECK. Boltyn's Valiant Thrust: legal 161 turns, charged on 14 (played 6); Courageous Steelhand played 74/154:
-the charge shortage again (DECK). Scar Tissue (item 3 of handoff 22) skipped — v7.54 already fixed the dagger swing.
-**THE WORK (next): M12, recommended boards** (`docs/ALPHA.md` §6; `build.boardFor(h, d, db, b)` reads a board as `cuts`, whole
-copies of a list entry, never below `build.DECK_FLOOR` = 40; keys `board.<hero>.<foe>.<1st|2nd>` in `ui/loadout.js`).
-1. Spec first, small: read `boardFor` and `ui/loadout.js`'s recommended slot (drawn empty); write the data shape for
-   `data/boards.js` (generated, never authored — a `tools/` writer, like `pin-pool.js`) and one drill that loads it.
-2. Candidate cuts per hero from evidence: `MATCHUPS.md`'s idle line + `tools/card-fate.js`. A cut wins only measured: the A/B
-   recipe below with the board as the variable (hero vs the field, 12 seeds), Steady AND Sharp. Start with the four
-   leads: Gravy's allies, Boltyn (Duty Bound Blitz / Valiant Thrust), Kayo's Wild Ride, Prism's Figment of Hope.
-3. Per-foe / per-order boards only where the field board loses a cell by a margin several seeds hold (17x16x2 cells is
-   too many to search blind: budget it before running).
-4. Fill the slot in the UI; drive `tools/ui-drive.js --only <the sideboard section>` at 393x852. Ship with the full gate.
-**The A/B recipe:** a script over the 17 hero keys, `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`, grepping the
-hero's count off `^WINS`, run from a `git worktree` snapshot. With 4 cores, `xargs -P4` over (hero, variant) pairs: 51 runs (off + two
-candidates) took ~25 min. Temporary env knobs read inside the gate let one snapshot run several candidates — strip them before shipping.
-**Deck evidence for M12 (carried, MATCHUPS.md):** Gravy's allies idle 58–84%; Boltyn's charge cards (Duty Bound Blitz gate opens 19/114 turns, Valiant Thrust charged 14/161 — too few go-again chargers, handoffs 22–23); Viserai BW starved of pitch (Runechant of Lust/Sloth pitched with no alternative, handoff 23); Kayo's Wild Ride
+**DONE THIS THREAD (handoff 24, v7.55 shipped): M12's PIPELINE, END TO END, and a negative result.** `tools/board-ab.js <hero>
+'<cut json>' [seeds] [--sharp] [--foes a,b] [--s0 N]`: hero vs the field, both orders, the SAME seeds on the default board and on a
+cut list (`[[name, pitch|null, copies]]`, `build.namedCuts`; an empty cut measures delta 0 — the control). `tools/boards.js
+--measure [heroes] | --from <logs> | --check` writes `data/boards.js` (GENERATED; a cut wins only if it beats the printed deck under
+Steady AND Sharp, in total and in seed blocks; `tried` records measured heroes). play.html + index.html load it; the sideboard's
+Recommended slot (`ui/loadout.js` `recommended`) shows a board with **Use it**, "The deck as printed" for a measured hero with no
+winner, else "Not built yet". Drive: `tools/ui-flow-drive.js --only sideboard`. **RESULT: all 8 lead cuts LOST (Steady, 12 seeds, 384
+games):** Gravy allies -51/-18, Kayo Wild Ride -15 (+Buckwild -58), Boltyn Blitz/Thrust -10/-23, Prism Figment of Hope -154 (+Lay Low
+-138). "Idle" counts pitched copies — it is NOT a cut signal (LESSONS "M12 (v7.55)"). The file holds no board today.
+**THE WORK (next): M12 step 2 again, with a better candidate source.**
+1. A ONE-COPY SCREEN: add `--screen <hero>` to `tools/boards.js` — every list entry with a copy to spare, one copy cut, Steady at 4
+   seeds (~23 entries x 128 x 2 games x 0.35 s ~ 35 min a hero on one core; `--jobs 4`). Budget it: start with 3 heroes over 40
+   by the most (`node -e` over `W.DECKS`: blaze 48; kayo, iyslander, azalea, dorinthea, fai, enigma, gravy, viseraibw 47).
+2. Confirm the screen's top 2–3 at 12 seeds Steady, then Sharp (~1 s a game: ~13 min per candidate per core); combine winners
+   (two one-copy cuts that each win need their own A/B together). Add confirmed ones to CANDIDATES; `--measure` writes the file.
+3. If no single copy ever wins for a hero, that is the answer for that hero ("The deck as printed") — record it in `tried`.
+4. Per-foe / per-order boards stay out until a field board exists (`recommended` already reads `<foe>.<1st|2nd>` keys).
+**The A/B recipe (unchanged for SPX gates):** `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`, from a `git worktree`
+snapshot, `xargs -P4`. For boards use `tools/board-ab.js` from a worktree snapshot (copy uncommitted tools in).
+**Deck evidence (carried; v7.55 showed idle is not a cut signal):** Gravy's allies idle 58–84%; Boltyn's charge cards (Duty Bound Blitz gate opens 19/114 turns, Valiant Thrust charged 14/161 — too few go-again chargers, handoffs 22–23); Viserai BW starved of pitch (Runechant of Lust/Sloth pitched with no alternative, handoff 23); Kayo's Wild Ride
 idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's call):** F2 lists The Circuit as a "way"; the hero band
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.54** on main. WIRE_V 54, DATA_VER sage-v19 (unchanged). Gate on v7.54: npm test fail 0 skipped 5, scenes, fairness, chaos clean, ladder 816 games 0 refusals/violations/stalls; livecheck ALL PASS; server v7.54 deployed.
+**State:** live = **v7.55** on main. WIRE_V 54, DATA_VER sage-v19 (unchanged). Gate on v7.55: npm test fail 0 skipped 5, scenes,
+fairness, chaos clean (ladder not rerun: no rules/AI change; selfplay's default path is unchanged); livecheck ALL PASS; server v7.55 deployed.
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps (trainchaos and livecheck need them): `npm install --prefix
 $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0
