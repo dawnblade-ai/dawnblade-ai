@@ -20,7 +20,7 @@
   power; the attacker keeps its one-pump stop. Sample: 34 -> 25 lethal under-blocks.
   Measured on each hero's own seat (12 seeds, 192 games a seat, `SPXRXLIVE=none` vs the hero): +25 wins over the 17 seats —
   Enigma 102 -> 112, Viserai 85 -> 90, Dorinthea 121 -> 125, Bravo 95 -> 98, Briar 160 -> 163; Iyslander 80 -> 77 (noise: at 24 seeds 164 -> 161, seeds 13-24 even),
-  the seats with no defence reaction unchanged to the game. Drill: `test/rxlive.test.js`.
+  the seats with no defence reaction unchanged to the game. Drill: `test/rxlive.test.js`. Census: `node tools/underblocks.js`.
 
 ## v7.49 — Alpha M11 begins: the wall knows its own defence reaction
 
