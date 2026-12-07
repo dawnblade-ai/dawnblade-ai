@@ -5343,3 +5343,31 @@ games):** Gravy allies -51/-18, Kayo Wild Ride -15 (+Buckwild -58), Boltyn Blitz
    (two one-copy cuts that each win need their own A/B together). Add confirmed ones to CANDIDATES; `--measure` writes the file.
 3. If no single copy ever wins for a hero, that is the answer for that hero ("The deck as printed") — record it in `tried`.
 4. Per-foe / per-order boards stay out until a field board exists (`recommended` already reads `<foe>.<1st|2nd>` keys).
+
+## (archived) HANDOFF (ALPHA CHAPTER, HANDOFF 25 — CEO session_013xG9xBEQjLZwu3wnH4Buqs, 2026-12-07, at v7.56)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M12 row, LESSONS.md's last two entries on main ("M12 (v7.55)", "M12 (v7.56)"),
+and the header comment of `tools/boards.js`.** Grep everything else.
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 25 = go; `show <id> --out $SP`, never a
+report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
+it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
+two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
+
+**DONE THIS THREAD (handoff 25, v7.56 shipped): THE ONE-COPY SCREEN, AND THE FIRST BOARD.** `node tools/boards.js --screen <hero>
+[--seeds 4] [--jobs 4]` (~5 min a hero at 4 jobs; the default plays once via `board-ab.js --part off|on`). Screened: blaze, kayo,
+iyslander, azalea. **Azalea's board ships:** one Memorial Ground (2) + one Spire Sniping (2) out (47 -> 45): Steady +56/768 (blocks
+17/5), Sharp +16/768 (13/9), positive on seeds 4-15 AND 16-27 under both pilots. Blaze/kayo leads regressed at fresh seeds;
+iyslander had no positive line: all three are "The deck as printed" (`tried`). `--from` now pools replications, reads screen logs,
+and keeps earlier `tried` on the same DATA_VER. **The confirm recipe that worked:** screen (seeds 0-3) -> top lines at 12 FRESH seeds
+(`--s0 4`) Steady -> survivors Sharp + pairs of survivors Steady -> replicate the best on seeds 16-27 both pilots -> `--from $SP/*.log`.
+A runner for parallel board-ab runs from a list file is trivial (`board-ab.js` takes the cut json as ONE argv: quote-safe only via
+node `spawn`, not `xargs sh -c`). Signal shape: azalea's real leads were +10..+12 of 128 with blocks 3/0..4/0; noise leads were
+under +8 with mixed blocks.
+**THE WORK (next):**
+1. Screen the remaining heroes over 40 by the most: dorinthea, fai, enigma, gravy, viseraibw (47), then the rest over 40
+   (`node -e` over `W.DECKS`). Confirm per the recipe. Strong-lead heroes first; a hero with no +10 3/0 line can be marked printed.
+2. Azalea: try a THIRD copy out on top of the pair (Take Aim (1) was +17 alone, but MG+SS+TA was +22 < pair's +36 Steady — rerun
+   with seeds 16-27 before dropping it), and the other Memorial Ground / Spire Sniping pitches.
+3. Re-measure every board after any re-pin or pilot change (`--check` flags a DATA_VER move only, not a pilot move).
+4. Per-foe / per-order boards stay out until several field boards exist (`recommended` already reads `<foe>.<1st|2nd>` keys).
