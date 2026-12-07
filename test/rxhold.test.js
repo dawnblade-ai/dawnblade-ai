@@ -134,7 +134,9 @@ test("H22: the attacker's own reaction is not held by the rule", {skip}, () => {
   const send = (a, seat) => { const r = J.reduce(g, a, seat); assert.ok(!r.error, r.error); g = r.state; };
   send({t: "play", uid: "atk1", from: "hand"}, 0);
   for(let i = 0; i < 12 && g.step !== "defend" && g.step !== "reaction"; i++) send({t: "pass"}, g.priority);
-  send({t: "defend", uid: "b1"}, 1); send({t: "defend", uid: "b2"}, 1);
+  /* ONE wall card: v7.53's SPXPUMPSHORT holds a +1 that cannot pass a wall of 6 (test/pumpshort.test.js); against 3
+     the pump lands, so only a misread of who is defending could hold it */
+  send({t: "defend", uid: "b1"}, 1);
   for(let i = 0; i < 12 && !(g.step === "reaction" && g.priority === 0); i++) send({t: "pass"}, g.priority);
   /* give the ATTACKER's own side a wall bigger than its swing, so a rule that
      forgot who is defending would hold here */
