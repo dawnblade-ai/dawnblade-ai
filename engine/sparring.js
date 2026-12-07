@@ -191,7 +191,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN");
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE");
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -688,7 +688,15 @@ function reaction(g, seat){
      10.7 -> 11.8, Boltyn 7.3 -> 7.8, Lyath 6.8 -> 7.5. The wall counts the
      defence reactions already played (`wallNow`), so a second one is held too
      when the first stopped the hit. */
-  if(pick && defending && wallNow(sd) >= ((g.pend && g.pend.total) || 0))
+  /* THE REACTION STEP READS THE LIVE POWER (SPXRXLIVE, v7.50, M11's under-block census). `pend.total` is the figure the
+     attack was PLAYED at; an attack reaction pumps the link and `pend.total` stays where it was. So Blaze at 1 life, wall
+     6, held Absorb in Aether against Dawnblade at "3" that Dorinthea's reaction had made 7 — and died to it. In a census of
+     34 lethal under-blocks (Boltyn, Blaze, Lyath, Bravo, Iyslander, Viserai, 2 seeds), 31 followed a pump after the
+     defend step, and 12 died holding a payable defence reaction this rule had held. `judge.linkNow` is the damage step's
+     own number; never below the played figure. */
+  const incoming = Math.max((g.pend && g.pend.total) || 0,
+    defending && rxLiveOn(g, seat) ? ((J.linkNow(g) || {}).power || 0) : 0);
+  if(pick && defending && wallNow(sd) >= incoming)
     return tag("rxHold", {t: "pass"});
   /* THE ONE THAT STOPS THE WHOLE LEAK, IF ONE DOES (trainer QA census). Cheapest first cast
      Big Blue Sky (+2) into a leak of 3, then paid a card for Unmovable (+7) to stop the last
@@ -702,12 +710,12 @@ function reaction(g, seat){
      still get through: first when the ability alone stops the leak (cheaper than a card),
      else after the cards, for whatever leak they leave. `judge.defActGainNow` answers how
      much it adds; `legal` answers whether it can be paid. */
-  const booLeak = defending && booOn(g, seat) ? ((g.pend && g.pend.total) || 0) - wallNow(sd) : 0;
+  const booLeak = defending && booOn(g, seat) ? incoming - wallNow(sd) : 0;
   const booGain = booLeak > 0 ? J.defActGainNow(g, seat, "hpow") : 0;
   const boo = booGain > 0 && legal(g, {t: "activate", from: "hero", uid: "hpow"}, seat) ? {t: "activate", from: "hero", uid: "hpow"} : null;
   if(boo && (!pick || booGain >= booLeak)) return tag("rxBoo", boo);
   if(pick && defending && fitOn(g, seat)){
-    const leak = ((g.pend && g.pend.total) || 0) - wallNow(sd);
+    const leak = incoming - wallNow(sd);
     const fit = legalRx.filter(x => num(x.c, "def") >= leak)
       .sort((a, b) => num(a.c, "cost") - num(b.c, "cost") || num(a.c, "def") - num(b.c, "def") || byUid(a.c, b.c))[0];
     if(fit && fit !== pick) return tag("rxFit", {t: "play", uid: fit.c.uid, from: fit.from});
@@ -1626,7 +1634,12 @@ function actBase(g, seat, o){
     if(ic && !J.defendsNow(g, seat, ic.uid, ic.from)) return tag("oppIce", {t: "play", uid: ic.uid, from: ic.from});
   }
   const rxWindow = speeds.some(w => w === "attack-reaction" || w === "defense-reaction");
-  if(rxWindow && g.pend && !(g.stack || []).length && !g.pend.rxPump){
+  /* ONE PUMP A LINK STOPS THE ATTACKER, NEVER THE DEFENDER (SPXRXLIVE, v7.50). `!pend.rxPump` closed this branch for
+     BOTH seats once any attack reaction had resolved on the link, so the defender never met the pump it had just been
+     dealt: Blaze at 1 life passed holding a payable Absorb in Aether (the census in `reaction`'s SPXRXLIVE note). The
+     attacker keeps the old stop; a defender is asked again, at the live power. */
+  const pumpedStop = !!g.pend && !!g.pend.rxPump && !(rxLiveOn(g, seat) && g.pend.by != null && g.pend.by !== seat);
+  if(rxWindow && g.pend && !(g.stack || []).length && !pumpedStop){
     const r = reaction(g, seat);
     if(r) return r;
   }
