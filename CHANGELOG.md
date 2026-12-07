@@ -1,3 +1,14 @@
+## v7.51 — Alpha M11: the wall reads the foe's deck
+
+- **SPXREACH.** After v7.50, 23 of the 25 lethal under-blocks left in the census followed a pump of +2 to +4 after the wall
+  was declared (Dorinthea's Dawnblade above all); the wall's flat reach of +1 did not see it coming, and a flat +2 had cost
+  20 wins at v7.48. A new judge reader, `judge.foePumpOdds`, reads the COMPOSITION of the foe's unseen cards (hand, deck and
+  arsenal as one multiset, public by format, never the hand's split): the share that is an attack reaction printing an
+  unconditional pump, and those pumps. When the foe more likely than not holds one, the wall's reach is their median, else
+  the flat +1. Sample's lethal under-blocks 25 -> 16. Measured on each hero's own seat (12 seeds, 192 games a seat,
+  `SPXREACH=none` vs the hero): +6 wins over the 17 seats, none down more than 1 (Blaze 75 -> 78, Iyslander 77 -> 79).
+  Drill: `test/reach.test.js`.
+
 ## v7.50 — Alpha M11: the defender answers the pump
 
 - **SPXRXLIVE (M11's lethal under-block census).** `tools/matchups.js`'s `observeGame` takes a new `onUnder` hook that records

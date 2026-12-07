@@ -524,7 +524,9 @@ const LETHAL_REACH = 1;
    hold one. So the reach reads the foe's deck: `judge.foePumpOdds` gives the share of its unseen multiset that is a
    pump reaction and how many cards it holds; when it more likely than not holds one (1 - (1 - share)^held >= the
    line), the reach is the MEDIAN of those pumps, else the flat 1. Public information only: composition, never the
-   hand's split. */
+   hand's split.
+   MEASURED (v7.51, each hero's own seat, 12 seeds, 192 games a seat, `SPXREACH=none` vs the hero): +6 wins over the 17
+   seats, none down more than 1 (Blaze 75 -> 78, Iyslander 77 -> 79); the census's lethal under-blocks 25 -> 16. */
 const REACH_ODDS = 0.5;
 function foeReach(g, seat){
   const f = g.sides[1 - seat] || {};
