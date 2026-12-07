@@ -693,7 +693,10 @@ function reaction(g, seat){
      6, held Absorb in Aether against Dawnblade at "3" that Dorinthea's reaction had made 7 — and died to it. In a census of
      34 lethal under-blocks (Boltyn, Blaze, Lyath, Bravo, Iyslander, Viserai, 2 seeds), 31 followed a pump after the
      defend step, and 12 died holding a payable defence reaction this rule had held. `judge.linkNow` is the damage step's
-     own number; never below the played figure. */
+     own number; never below the played figure.
+     MEASURED (v7.50, each hero's own seat, 12 seeds, 192 games a seat, `SPXRXLIVE=none` vs the hero): +25 wins over the 17
+     seats — Enigma 102 -> 112, Viserai 85 -> 90, Dorinthea 121 -> 125, Bravo 95 -> 98, Briar 160 -> 163; Iyslander 80 -> 77
+     (noise); the seats with no defence reaction unchanged to the game. Sample's lethal under-blocks 34 -> 25. */
   const incoming = Math.max((g.pend && g.pend.total) || 0,
     defending && rxLiveOn(g, seat) ? ((J.linkNow(g) || {}).power || 0) : 0);
   if(pick && defending && wallNow(sd) >= incoming)

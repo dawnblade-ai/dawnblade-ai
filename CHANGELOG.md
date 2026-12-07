@@ -1,3 +1,16 @@
+## v7.50 — Alpha M11: the defender answers the pump
+
+- **SPXRXLIVE (M11's lethal under-block census).** `tools/matchups.js`'s `observeGame` takes a new `onUnder` hook that records
+  each lethal under-block. Sampled over Boltyn, Blaze, Lyath, Bravo, Iyslander and Viserai (2 seeds, every foe): 34 deaths, 31
+  of them after an attack reaction pumped the link past the declared wall, and 12 died holding a defence reaction they could
+  pay for. Blaze at 1 life, wall 6, held Absorb in Aether against a Dawnblade played at 3 that Dorinthea's reaction made 7.
+  Two faults: the AI skipped the reaction step for BOTH seats once any pump had resolved on the link, and its "the wall already
+  stops it" hold read the attack's PLAYED power, not the live one (`judge.linkNow`). Now the defender is asked again at the live
+  power; the attacker keeps its one-pump stop. Sample: 34 -> 25 lethal under-blocks.
+  Measured on each hero's own seat (12 seeds, 192 games a seat, `SPXRXLIVE=none` vs the hero): +25 wins over the 17 seats —
+  Enigma 102 -> 112, Viserai 85 -> 90, Dorinthea 121 -> 125, Bravo 95 -> 98, Briar 160 -> 163; Iyslander 80 -> 77 (noise: IYS24),
+  the seats with no defence reaction unchanged to the game. Drill: `test/rxlive.test.js`.
+
 ## v7.49 — Alpha M11 begins: the wall knows its own defence reaction
 
 - **SPXRXPLAN (M10's over-block finding).** Enigma declared a hand card against a 6 and then cast Unmovable (7), which stopped
