@@ -4,7 +4,7 @@
    played twice on the SAME seeds: once on the default board, once on a candidate cut list. A cut ships into `data/boards.js`
    only when it wins here, under Steady AND Sharp, by a margin several seed blocks hold (QUEUE.md's A/B recipe).
 
-     node tools/board-ab.js <hero> '<cut json>' [seeds] [--sharp] [--foes a,b] [--s0 N]
+     node tools/board-ab.js <hero> '<cut json>' [seeds] [--sharp] [--foes a,b] [--s0 N] [--part off|on]
        cut json: [["Card name", pitch, copies], ...]   (engine/build.js `namedCuts`; the 40-card floor still holds)
      e.g. node tools/board-ab.js gravy '[["Limpit, Hop-a-long",1,2]]' 12
 
@@ -39,6 +39,14 @@ function run(b){
     blocks.push(bw);
   }
   return {w, n, blocks};
+}
+/* --part off|on (tools/boards.js --screen): play ONE side only and print a PART line, so a screen plays the default board once
+   and each candidate once, in parallel jobs, and diffs them itself. */
+const part = flag("--part");
+if(part){
+  const r = run(part === "off" ? null : board);
+  console.log(`PART ${hero} ${sharp ? "sharp" : "steady"} ${part} ${r.w} ${r.n} ${r.blocks.join(",")} ${JSON.stringify(cut)}`);
+  process.exit(0);
 }
 const off = run(null), on = run(board);
 const line = (lab, r) => `${lab.padEnd(4)} ${String(r.w).padStart(4)} / ${r.n}  (${(100 * r.w / r.n).toFixed(1)}%)  per seed: ${r.blocks.join(" ")}`;

@@ -9,6 +9,7 @@
    of the two deltas) is written, with its numbers; a hero with none gets no entry (the default board is the pick).
 
      node tools/boards.js --measure [heroes] [--seeds 12] [--jobs 4]   # ~5 min a candidate Steady, ~15 Sharp, on one core
+     node tools/boards.js --screen <hero> [--seeds 4] [--jobs 4]       # one copy of each entry cut, Steady: LEADS for CANDIDATES
      node tools/boards.js --from <log>...                              # write from board-ab.js logs already run
      node tools/boards.js --check                                      # the file's DATA_VER is the page's; every cut resolves
    Rerun after every re-pin (DATA_VER moves) and after any pilot change that moves the grids.
@@ -111,6 +112,38 @@ if(argv.includes("--from")){
     }
   };
   next();
-} else console.log("usage: --measure [heroes] | --from <log>... | --check");
+} else if(argv.includes("--screen")){
+  /* THE ONE-COPY SCREEN (handoff 24): every list entry with a copy to spare (the 40-card floor holds), one copy cut, Steady at
+     few seeds. The default board plays ONCE; each cut plays only its own side (board-ab.js --part). A screen line is a LEAD,
+     never a board: confirm the top few with --measure-style A/Bs (12 seeds, Steady then Sharp) before CANDIDATES. */
+  const W = require("./selfplay.js").W, G = require("../engine/game.js"), Bd = require("../engine/build.js");
+  const hero = argv[argv.indexOf("--screen") + 1], seeds = opt("--seeds") || "4", jobs = +(opt("--jobs") || 4);
+  const d = G.parseDeck(W.DECKS[hero] || "");
+  const size = d.deck.reduce((a, e) => a + (e.q || 1), 0);
+  if(size <= Bd.DECK_FLOOR) { console.log(`${hero}: ${size} cards, at the floor — nothing to cut`); process.exit(0); }
+  const cuts = d.deck.map(e => [[e.name, e.p || null, 1]]);
+  const runs = [["off", "[]"]].concat(cuts.map(c => ["on", JSON.stringify(c)]));
+  const parts = []; let i = 0, live = 0;
+  const done = () => {
+    const off = parts.find(p => p.part === "off");
+    const rows = parts.filter(p => p.part === "on").map(p => ({cut: p.cut, delta: p.w - off.w, n: p.n,
+      won: p.blocks.filter((x, k) => x > off.blocks[k]).length, lost: p.blocks.filter((x, k) => x < off.blocks[k]).length}))
+      .sort((a, b) => b.delta - a.delta);
+    console.log(`SCREEN ${hero} steady seeds ${seeds}: default ${off.w} / ${off.n} (${size} cards)`);
+    rows.forEach(r => console.log(`${String(r.delta).padStart(5)} of ${r.n}  blocks ${r.won}/${r.lost}  ${JSON.stringify(r.cut)}`));
+  };
+  const next = () => {
+    while(live < jobs && i < runs.length){
+      const [pt, cut] = runs[i++]; live++;
+      const ch = cp.spawn(process.execPath, [path.join(__dirname, "board-ab.js"), hero, cut, seeds, "--part", pt]); let o = "";
+      ch.stdout.on("data", x => o += x); ch.stderr.on("data", x => process.stderr.write(x));
+      ch.on("close", () => { const m = o.match(/^PART \S+ \S+ (\w+) (\d+) (\d+) (\S+) (.*)$/m);
+        if(m) parts.push({part: m[1], w: +m[2], n: +m[3], blocks: m[4].split(",").map(Number), cut: JSON.parse(m[5])});
+        else process.stderr.write("no PART line for " + cut + "\n");
+        live--; if(i < runs.length) next(); else if(!live) done(); });
+    }
+  };
+  next();
+} else console.log("usage: --measure [heroes] | --screen <hero> [--seeds 4] [--jobs 4] | --from <log>... | --check");
 
 module.exports = {parseLog, pick};
