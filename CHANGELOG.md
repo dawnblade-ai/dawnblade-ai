@@ -1,3 +1,19 @@
+## v7.55 — Alpha M12: the recommended board, measured (and the printed decks win)
+
+- **The pipeline.** `tools/board-ab.js <hero> '<cut json>' [seeds] [--sharp]` plays a hero against the field, both turn
+  orders, the same seeds on the default board and on a candidate cut list (control: an empty cut gives delta 0).
+  `tools/boards.js --measure | --from <log> | --check` writes `data/boards.js` (GENERATED): a cut is recommended only if
+  it beats the printed deck under Steady AND Sharp, in total and in more seed blocks than it loses. Cuts are named
+  `[name, pitch, copies]` (`build.namedCuts`), never an entry index. `tools/selfplay.js`'s `match` takes boards.
+- **The result (12 seeds, 384 games each, Steady):** all eight lead cuts LOST — Gravy without Limpit/Cutty/Barnacle -51,
+  Kayo without Wild Ride -15 (and Buckwild -58), Boltyn without Duty Bound Blitz/Valiant Thrust -10 and -23, Prism
+  without Figment of Hope -154. MATCHUPS.md's "idle" counts pitching, so it is not a cut signal. `data/boards.js` holds
+  no board, and records the four heroes as measured.
+- **The sideboard's Recommended slot** (`ui/loadout.js` `recommended`, play.html loads `data/boards.js`): a measured board
+  names its cut with a **Use it** button that wears it on this order's board; a measured hero with no winning cut reads
+  "The deck as printed"; the rest read "Not built yet". Drills: `test/boards.test.js`, `test/loadout.test.js`; drive:
+  `tools/ui-flow-drive.js --only sideboard` (a synthetic board, Use it at 393x852 and 375x548, Chromium + WebKit).
+
 ## v7.54 — Alpha M11: Arakni swings the dagger first
 
 - **SPXDAGGER.** Mark of the Huntsman prints "Once per Turn Action - {r}{r}: Attack. Go again", but an unpumped weapon

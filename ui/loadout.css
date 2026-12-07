@@ -48,3 +48,4 @@
 .stage.fl .lo .lo-note::placeholder{color:var(--ink-2)}
 .stage.fl .lo .lo-rec{margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1.5px dashed rgba(255,255,255,.18)}
 .stage.fl .lo .lo-rec p{margin:4px 0 0;font:400 13px/17px var(--f-text);color:var(--ink-1)}
+.stage.fl .lo .lo-use{margin-top:8px;min-height:44px;padding:0 16px;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;background:transparent;color:var(--ink-0);font:600 13px/16px var(--f-mono);letter-spacing:var(--track-caps);text-transform:uppercase;touch-action:manipulation}

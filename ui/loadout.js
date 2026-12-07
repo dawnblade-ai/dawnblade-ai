@@ -74,9 +74,35 @@ function cutOne(k, board, ei, env){
 }
 const resetBoard = (k, env) => model(k, null, env || root).board;
 
+/* M12: THE RECOMMENDED BOARD (data/boards.js, generated offline by tools/boards.js — a cut list that beat the printed deck
+   against the field under both AI pilots). Per matchup and turn order where measured (`<foe>.<1st|2nd>`), else the field
+   board. -> {kind: "board", board, cut} | {kind: "printed", tried} (measured: no cut beat the list) | {kind: "none"} */
+function recommended(k, foe, first, env){
+  env = env || root;
+  const R = env.DAWN_BOARDS, x = parts(k, env);
+  if(!R || !R.boards || !x) return {kind: "none"};
+  const per = R.boards[k] || {}, rec = (foe != null && per[foe + "." + (first === 1 ? "2nd" : "1st")]) || per.field;
+  if(rec && Array.isArray(rec.cut)){
+    const def = env.DawnBuild.boardFor(x.h, x.d, x.db, null);
+    const board = env.DawnBuild.boardFor(x.h, x.d, x.db, {gearIdx: def.gearIdx, cuts: env.DawnBuild.namedCuts(x.d, rec.cut)});
+    return {kind: "board", board, cut: rec.cut.map(c => ({name: c[0], q: c[2]}))};
+  }
+  return R.tried && R.tried[k] ? {kind: "printed", tried: R.tried[k]} : {kind: "none"};
+}
+
 /* ---------- the screen ---------- */
 const press = (tap, hold) => { const T = root.DawnUITable; return T && T.press ? T.press(tap, hold) : {onClick: tap}; };
 function Ico(p){ return html`<svg class="ico" style=${p.style || ""}><use href=${"#fl-i-" + p.n}/></svg>`; }
+
+function recSlot(r, use){
+  const body = r.kind === "board"
+    ? html`<p>Cut ${r.cut.map((c, i) => html`${i ? ", " : ""}<b>${c.name}</b> ×${c.q}`)}. It won more games than the printed deck against every hero.</p>
+        <button class="lo-use" data-tap data-b="lo-use" onClick=${() => use(r.board)}>Use it</button>`
+    : r.kind === "printed"
+    ? html`<p>The deck as printed. Every cut the AI tested lost more games than it won.</p>`
+    : html`<p>Not built yet for this hero. The AI's boards arrive hero by hero.</p>`;
+  return html`<div class="lo-rec" data-b="lo-rec"><span class="lab">Recommended board</span>${body}</div>`;
+}
 
 /* M8 (ALPHA §6): A BOARD PER MATCHUP AND TURN ORDER. With a foe the screen holds two boards, going 1st and going 2nd (the select's
    three keys), behind a toggle that opens on this game's order; Done hands back the ones the player touched. Above the equipment:
@@ -112,7 +138,7 @@ function Loadout(p){
       ${two ? html`<div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
       <textarea class="lo-note" data-b="lo-note" rows="3" maxlength=${GUIDE_MAX} placeholder=${"What wins this matchup? A note to yourself for the next game against " + foeN + "."}
         aria-label=${"Your notes on " + foeN} value=${note} onInput=${e => setNote(e.target.value)}></textarea>
-      <div class="lo-rec" data-b="lo-rec"><span class="lab">Recommended board</span><p>Not built yet. The AI's own boards for every matchup and turn order arrive in a later update.</p></div>` : null}
+      ${recSlot(recommended(p.hero, p.foe, tab), b => setBoard(b))}` : null}
       <div class="lo-h"><span class="lab">Equipment</span><span class="lab">Tap to wear · hold to read</span></div>
       <div class="lo-gear" data-b="lo-gear">${m.gear.map(g => html`<button class=${"lo-pc" + (g.on ? " on" : "") + (g.dead ? " dead" : "")} data-tap
           data-b=${"lo-gear-" + g.i} aria-label=${g.card ? g.card.name : "?"} aria-pressed=${g.on ? "true" : "false"}
@@ -135,5 +161,5 @@ function Loadout(p){
   </div></div>`;
 }
 
-return {model, toggleGear, cutOne, resetBoard, Loadout, SLOT, foeName};
+return {model, toggleGear, cutOne, resetBoard, recommended, Loadout, SLOT, foeName};
 });

@@ -894,6 +894,19 @@ async function sideboardFor(pw, browser, engine, vp){
     await tapB(page, "lo-turn-0");
     if(await q(() => !!document.querySelector('.lo-row.cut'))) bad.push("going 1st shows going 2nd's cut");
     if((await q(() => document.querySelector('[data-b="lo-note"]').value)) !== NOTE) bad.push("the note is not shown on the sideboard");
+    /* M12: a recommended board (a synthetic data/boards.js record) draws a Use it control, a full thumb target on the screen, that
+       wears the cut on this order's board; Back then discards it */
+    await q(() => { window.DAWN_BOARDS = {v: 1, boards: {iyslander: {field: {cut: [["Ice Bolt", null, 1]]}}}, tried: {}}; });
+    await tapB(page, "lo-turn-1"); await tapB(page, "lo-turn-0");
+    const u = await q(() => { const e = document.querySelector('[data-b="lo-use"]'), r = e && e.getBoundingClientRect();
+      return r && { h: r.height, w: r.width, off: r.left < 0 || r.right > innerWidth, txt: document.querySelector('[data-b="lo-rec"]').textContent }; });
+    if(!u) bad.push("a recommended board draws no Use it control");
+    else { if(u.h < 44 || u.w < 44) bad.push("Use it is under a 44px thumb target: " + JSON.stringify(u)); if(u.off) bad.push("Use it is off screen");
+      if(!/Ice Bolt/.test(u.txt)) bad.push("the recommended slot does not name its cut: " + u.txt);
+      await tapB(page, "lo-use");
+      const c = await q(() => [...document.querySelectorAll('.lo-row.cut')].map(e => e.textContent));
+      if(c.length !== 1 || !/Ice Bolt/.test(c[0])) bad.push("Use it did not wear the recommended cut: " + JSON.stringify(c)); }
+    await q(() => { delete window.DAWN_BOARDS; });
     await tapB(page, "back"); await need('[data-b="sitdown"]', "Back returns to F4");
     /* the deal wears going 2nd's board; after the game the note button edits the guide */
     await tapB(page, "shuffle"); await need('[data-b="bout"]', "Shuffle up deals");

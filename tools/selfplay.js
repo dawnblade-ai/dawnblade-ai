@@ -39,12 +39,15 @@ const H = require("../test/helpers/judged.js");
 const W = loadData();
 const DB = H.db();   /* buildMaps + setDb — the same two steps every drill uses */
 
-function match(k0, k1, seed, first){
+/* `boards` (M12): [board0, board1], either null = the default board; a board is `build.boardFor`'s input, made legal there */
+function match(k0, k1, seed, first, boards){
   const h0 = W.HEROES.find(h => h.k === k0), h1 = W.HEROES.find(h => h.k === k1);
   const ctr = {n: 0};
   let rng = RNG.make(seed);
-  const b0 = B.buildSideDefault(h0, G.parseDeck(W.DECKS[h0.k]), DB, rng, ctr); rng = b0.rng;
-  const b1 = B.buildSideDefault(h1, G.parseDeck(W.DECKS[h1.k]), DB, rng, ctr); rng = b1.rng;
+  const side = (h, i) => { const d = G.parseDeck(W.DECKS[h.k]), b = boards && boards[i];
+    return b ? B.buildSide(h, d, DB, B.boardFor(h, d, DB, b), rng, ctr) : B.buildSideDefault(h, d, DB, rng, ctr); };
+  const b0 = side(h0, 0); rng = b0.rng;
+  const b1 = side(h1, 1); rng = b1.rng;
   return J.newMatch({builds: [b0.b, b1.b], names: [h0.n, h1.n],
                      heroKeys: [h0.k, h1.k], rng, first: first || 0, tokSeq: ctr.n});
 }

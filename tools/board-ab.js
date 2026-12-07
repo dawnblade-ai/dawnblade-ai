@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+/* ============================================================
+   tools/board-ab.js — M12: A BOARD, MEASURED. One hero vs the field (every other hero, both turn orders, `seeds` per order),
+   played twice on the SAME seeds: once on the default board, once on a candidate cut list. A cut ships into `data/boards.js`
+   only when it wins here, under Steady AND Sharp, by a margin several seed blocks hold (QUEUE.md's A/B recipe).
+
+     node tools/board-ab.js <hero> '<cut json>' [seeds] [--sharp] [--foes a,b] [--s0 N]
+       cut json: [["Card name", pitch, copies], ...]   (engine/build.js `namedCuts`; the 40-card floor still holds)
+     e.g. node tools/board-ab.js gravy '[["Limpit, Hop-a-long",1,2]]' 12
+
+   Prints one line per variant: wins / games, and the per-seed-block wins, so the spread is in front of the reader.
+   ============================================================ */
+const {match, play, W} = require("./selfplay.js");
+const S = require("./selfplay.js");
+const G = require("../engine/game.js"), B = require("../engine/build.js");
+
+const pos = process.argv.slice(2).filter(a => !a.startsWith("--")), flags = process.argv.slice(2);
+const flag = k => { const i = flags.indexOf(k); return i >= 0 ? flags[i + 1] : null; };
+const hero = pos[0], cut = JSON.parse(pos[1] || "[]"), seeds = +(pos[2] || 12), sharp = flags.includes("--sharp");
+const s0 = +(flag("--s0") || 0);
+const h = W.HEROES.find(x => x.k === hero);
+if(!h) { console.error("no hero " + hero); process.exit(2); }
+const d = G.parseDeck(W.DECKS[hero]);
+const cuts = B.namedCuts(d, cut);
+const named = Object.keys(cuts).reduce((a, i) => a + cuts[i], 0);
+if(named !== cut.reduce((a, x) => a + (+x[2] || 0), 0)) { console.error("a cut names a card this list does not hold: " + JSON.stringify(cut) + " -> " + JSON.stringify(cuts)); process.exit(2); }
+const board = {gearIdx: B.defaultBoard(h, d, S.DB).gearIdx, cuts};
+const foes = flag("--foes") ? flag("--foes").split(",") : W.HEROES.map(x => x.k).filter(k => k !== hero);
+const opts = sharp ? {act: (n, st) => S.SP.act(n, st, {search: true})} : undefined;
+
+function run(b){
+  let w = 0, n = 0; const blocks = [];
+  for(let s = s0; s < s0 + seeds; s++){
+    let bw = 0;
+    for(const f of foes) for(const first of [0, 1]){
+      const r = play(match(hero, f, `${hero}-${f}-${s}-${first}`, first, [b, null]), 4000, opts);
+      n++; if(r.game.over && r.game.over.winner === 0){ w++; bw++; }
+    }
+    blocks.push(bw);
+  }
+  return {w, n, blocks};
+}
+const off = run(null), on = run(board);
+const line = (lab, r) => `${lab.padEnd(4)} ${String(r.w).padStart(4)} / ${r.n}  (${(100 * r.w / r.n).toFixed(1)}%)  per seed: ${r.blocks.join(" ")}`;
+console.log(`${hero} ${sharp ? "Sharp" : "Steady"} seeds ${s0}-${s0 + seeds - 1} cut ${JSON.stringify(cut)}`);
+console.log(line("off", off));
+console.log(line("on", on));
+console.log(`DELTA ${hero} ${sharp ? "sharp" : "steady"} ${on.w - off.w} of ${on.n}  (seed blocks won/lost/tied: ${on.blocks.filter((x, i) => x > off.blocks[i]).length}/${on.blocks.filter((x, i) => x < off.blocks[i]).length}/${on.blocks.filter((x, i) => x === off.blocks[i]).length})`);
