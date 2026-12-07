@@ -343,7 +343,7 @@ test("the one-board reader sets are pinned", {skip}, () => {
 
   assert.deepEqual(onlyJ.sort(),
     ["abilityGa", "arcAmount", "arcAnyTarget", "arsGrantMet", "boostPays", "chiValue", "drxBarred", "handFree", "isActionCard", "isAtkActionCard", "isDeclaredDefender", "isDR", "isFrostbite", "isToken",
-     "printedKw", "qualMatches", "splitCostsAP", "weaponCost"].sort(),
+     "printedKw", "qualMatches", "rxPump", "splitCostsAP", "weaponCost"].sort(),
     "a reader judge asks and the trainer does not. TWO LEFT this list at " +
     "v3.99: `tapsToActivate` (the trainer now refuses a tapped hero) and " +
     "`costCtx` (it now threads the game's half of every cost). Adding one is " +
@@ -395,7 +395,10 @@ test("the one-board reader sets are pinned", {skip}, () => {
     "`effects.applyArsGrant`, and a human decides their own turn.\n" +
     "v7.49: `drxBarred` ARRIVED, read inside `judge.drCoverNow`, the seam `sparring.js` asks which defence reactions it could " +
     "still add to the wall (SPXRXPLAN; `chiValue`'s reason). The trainer refuses a barred reaction through `drxBarWhy`, which " +
-    "asks the same body, and a human plans their own wall.");
+    "asks the same body, and a human plans their own wall.\n" +
+    "v7.51: `rxPump` ARRIVED, read inside `judge.foePumpOdds`, the seam `sparring.js` asks how likely the foe is to hold a " +
+    "pump and how big (SPXREACH; `chiValue`'s reason). The trainer reaches the same arithmetic through the shared " +
+    "`effects.js` reaction resolver, and a human reads their own foe.");
 
   assert.deepEqual(onlyT.sort(),
     ["clean", "defCap", "dracLinksNow", "frostCount", "hasKwNow", "instantAbilityReady",
