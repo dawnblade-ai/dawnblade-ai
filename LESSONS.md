@@ -14938,3 +14938,14 @@ On the way, item 2's first number: Arakni (1 seed, every foe, 348 of its turns) 
 (22%) and casts Scar Tissue ("Target dagger attack gets +3{p}") 13 times in 32 games; of 81 turns it held one, 51
 had no dagger swing. The swing is `offence`'s last-resort "spare action", never ranked with the attack reaction that
 would pump it — the next lead for why Arakni trails.
+
+## M11 (v7.54): ask WHEN the move was legal, not whether it was at the end
+Handoff 19's lead was "Arakni holds Scar Tissue and never swings the dagger; rank the swing with the reaction that pumps
+it". The first census asked the wrong moment: at Arakni's END of turn the swing was never legal (194 of 348 ends had no
+action point, the rest could not pay or had swung). Asking at every action-phase decision with a point left told the real
+story: legal on 287 of 360 turns, taken on 76. Mark of the Huntsman's swing has GO AGAIN, but an unpumped weapon only
+entered `offence` as the last-resort spare action, after a hand attack had spent the point, so a free extra attack was
+thrown away most turns — the pump-reaction idea was a symptom. `judge.keepsActionPoint(…, "weapon")` (asked as
+`effects.execute` asks an activation: `fx.ga`) put it with the go-again attacks: 58 -> 87 of 192 on Arakni's seat. A
+"pay only with cards that print no power" variant played the identical games — the cheap answer was already right.
+Lesson: before building the clever trick a census suggests, check the plain ranking can even SEE the move.
