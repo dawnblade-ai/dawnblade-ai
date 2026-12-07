@@ -4,35 +4,36 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 18 — CEO session_013xG9xAKcjTDbgrZcrqyU42, 2026-12-07, at v7.53)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 19 — CEO session_013xG9x8AaiQZgE6AQmcS1Ex, 2026-12-07, at v7.53)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), CHANGELOG's top (v7.53) and LESSONS.md's last entry on main.**
-Grep everything else (QUEUE-ARCHIVE.md has handoffs 8–17), never read it whole.
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), and LESSONS.md's last entry ("M11 (handoff 19 …)") on
+branch `claude/friendly-allen-g6qxrx`** (not yet on main — see State). Grep everything else (QUEUE-ARCHIVE.md has 8–18).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.53 = go — it answered 502 once, retry; `show <id> --out $SP`,
-never a report-J*.json in the repo). Open `seen`: J17 (ranked side = M14, draft = M15), J29 (`MATCHUPS.md` answers it — mark it `fixed`
-with a pointer once the user has seen it). J8, J33–J39 are `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS
-keyboard fix (`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 19 = go; `show <id> --out $SP`, never a
+report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
+it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
+two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD — v7.53 (CHANGELOG top), M11 item 1 (the attacker's half).**
-- **The attacker census** (scratch script, 2 seeds, every foe — rebuild it from `observeGame`'s `observe` hook: at the attacker's first
-  reaction-step play note `linkNow` power/wall, at the link's close sort it landed-by / landed-anyway / answered (wall rose) / short):
-  Arakni + Dorinthea, 406 pumps: 156 landed by the pump, 129 landed anyway, 54 answered, **67 short** (never past the wall).
-- **SPXPUMPSHORT v7.53:** `judge.pumpShortNow` (+ `effects.gatesOpenNow`) — the most the card adds still <= wall and it is bare -> hold
-  (`rxShort`). Short 67 -> 33 (the rest carry riders: go again, reprise draw/buff, tokens). A/B +5 over 17 seats (Arakni 54 -> 58, none
-  down > 1). Drill `test/pumpshort.test.js`; `test/rxhold.test.js`'s attacker drill now blocks with one card.
-- **"Answered" (13%) left alone** — a card-for-card trade. **Arcane item measured and PARKED:** 1 seed over all 136 pairs, only 5
-  heroes ever see a soak sheet (~125 in 272 games), a barrier stops <= 1 a sheet, 0 sheets starved of resources -> holding blues for
-  Arcane Barrier has too little to win (LESSONS v7.53). Revisit only if a tester reports it.
-- Win counts barely move for Arakni/Dorinthea from any reaction-step fix now; their gap is elsewhere (offence order, or the deck — M12).
+**DONE THIS THREAD (no release; a short session by design):**
+- **M11 item 1 (over-block to deny a likely pump) — MEASURED AND PARKED.** Census (`census/overblock.js` on this branch, ~40 s a
+  seed over all 136 pairs): links fully walled at the defend step, a legal spare hand card, foe pump odds (wide) >= 0.5 ->
+  145 extra cards would stop 113 damage (0.78 a card); at odds >= 0.8, 74 cards for 77 (1.04). A card blocks ~3 and the
+  attacker keeps the denied pump (SPXPUMPSHORT), so it loses at every line; the lethal case is SPXREACH's already.
+- **M11 item 3 — the Sharp grid at 3 seeds** (`MATCHUPS-SHARP.md`, 816 games, 0 refusals / 0 violations / 0 stalls):
+  Briar 81% · Kayo 74% · Bravo 65% · Viserai 64% … Dorinthea 52% · Arakni 43% · Lyath 34% · Gravy 24% · Boltyn 21% ·
+  Viserai BW 21%. (Steady, v7.52's: Dorinthea 63%, Arakni 30%.) Dorinthea no longer trails under Steady.
+- **M11 item 2, first lead (Arakni):** `census/arakni-dagger.js` (1 seed, every foe, 348 Arakni turns): a Huntsman dagger
+  swings on only 77 turns (22%); Scar Tissue ("Target dagger attack gets +3{p}") cast 13 times in 32 games, 65% idle
+  (MATCHUPS.md); of 81 turns holding one, 51 had no swing. In `sparring.js` the weapon swing is `offence`'s last-resort
+  "spare action" (the `w` fallback, ~line 1285), never ranked with an attack reaction that pumps it.
 
-**THE WORK = THE REST OF M11** (each SPX-gated, A/B'd by the recipe below, then the ladder):
-1. **Over-block to deny a likely reaction** (ALPHA M11's last trick): the defender reads the attacker's pump odds (`foePumpOdds`,
-   already in the wall's reach) — the open question is the attacker's side: does Arakni/Dorinthea lose to over-blocks? Census first
-   (count links where the foe's wall exceeded power+median pump), then decide. A `CALL_WHY` key.
-2. **Why Arakni (54/192) and Dorinthea trail** — not the reaction step any more (v7.53 census). Sample their turns for
-   offence order / stealth-mark sequencing before tuning; maybe it is the deck (M12's evidence).
-3. **Sharp's grid:** `node tools/matchups.js '' '' 3 --sharp --write` (~12 min; still 1 seed). The Steady grid is v7.52's (4 seeds).
+**THE WORK (next):**
+1. **Arakni's dagger line (SPX-gated, A/B'd):** rank a dagger swing as an attack when the hand holds a castable reaction that
+   targets it (Scar Tissue, Two Sides to the Blade's dagger mode; Up Sticks and Run's +4 next dagger attack) and the pool+
+   pitch covers {r}{r} + the reaction. A judge reader (no card text in the AI), like `weaponPumpOf` but for attack
+   reactions with a dagger target. A `CALL_WHY` key. First confirm the census: was the swing LEGAL and payable on those 51 turns?
+2. **The bottom of both grids** (Gravy, Boltyn, Viserai BW, Lyath): pilot or deck? M12's deck evidence below; sample before tuning.
+3. Then close M11 in `ALPHA-TIMELINE.md` and start **M12 (recommended boards)**.
 **The A/B recipe:** a script over the 17 hero keys, `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`, grepping the
 hero's count off `^WINS`, run from a `git worktree` snapshot. With 4 cores, `xargs -P4` over (hero, variant) pairs: 51 runs (off + two
 candidates) took ~25 min. Temporary env knobs read inside the gate let one snapshot run several candidates — strip them before shipping.
@@ -41,16 +42,16 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.53** on main (`git log origin/main`); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
-Gate (v7.53): npm test pass 4943 / fail 0 / skipped 5 (+ the rxhold fix after) · scenes clean · fairness clean · chaos clean (0
-findings) · ladder `'' '' 3` 816 games, 0 refusals / 0 violations / 0 stalls (2 draws) · livecheck ALL PASS · function v254 stamped.
-Not re-run (no trainer or UI change since v7.47): trainchaos, the page drives.
+**State:** live = **v7.53** on main (unchanged this thread). Branch `claude/friendly-allen-g6qxrx` holds two docs-only commits
+(LESSONS.md entry, MATCHUPS-SHARP.md) NOT pushed to main — merge them with the next release (no APP_VER bump needed for docs).
+WIRE_V 54, DATA_VER sage-v19. No gate run this thread (no engine change).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps (trainchaos and livecheck need them): `npm install --prefix
 $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0
 @fontsource/big-shoulders-display @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat htm@3.1.1`, then
 `PAGE_DEPS=$SP/pagedeps NODE_PATH=/opt/node22/lib/node_modules`.
 
+**Bumping APP_VER regenerates `ui/data.js`** (`node tools/ui-data.js`, then `--check`). A play.html runtime error shows only in a drive: grep its log for `pageerror`.
 **Bumping APP_VER regenerates `ui/data.js`** (`node tools/ui-data.js`, then `--check`). A play.html runtime error shows only in a drive: grep its log for `pageerror`.
 
 **SMALL ITEMS (v7.42, carried):** F3 back after a Multiplayer pick returns to the FULL Ways list (`go` clears `multi`). The F1 mockup
