@@ -4,50 +4,59 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 15 — CEO session_013xG9xCYqH9jCbcDsvXrVnT, 2026-12-06, at v7.49)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 16 — CEO session_013xG9xBM7Yx3BVRd1YSxjLm, 2026-12-07, at v7.51)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), `MATCHUPS.md`'s top on main.** Grep everything else
-(QUEUE-ARCHIVE.md has handoffs 8–14), never read it whole.
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), CHANGELOG's top (v7.50, v7.51) and LESSONS.md's last entry
+("M11 (v7.50–v7.51)") on main.** Grep everything else (QUEUE-ARCHIVE.md has handoffs 8–15), never read it whole.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.49 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
-Open `seen`: J17 (ranked side = M14, draft = M15), J29 (M10 shipped: `MATCHUPS.md` answers it — mark it `fixed` with a pointer once the
-user has seen it). J8, J33–J39 are `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the
-Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at v7.51 = go; `show <id> --out $SP`, never a report-J*.json in the repo).
+Open `seen`: J17 (ranked side = M14, draft = M15), J29 (M10: `MATCHUPS.md` answers it — mark it `fixed` with a pointer once the user has
+seen it). J8, J33–J39 are `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
+two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD — v7.48 + v7.49 (CHANGELOG top). M10 ✅ v7.48:** `node tools/matchups.js [A] [B] [seeds] [--write] [--json f]
-[--sharp]` (`npm run matchups`): the grid, both turn orders, per cell win rate + WHY (damage by kind, reactions played/stranded,
-over-blocks, lethal under-blocks checked against `judge.legal`, pitch-starved turns, cards drawn and not used), a PILOT/DECK/VARIANCE
-heuristic per lopsided cell. GENERATED: `MATCHUPS.md` (`'' '' 4 --write`, ~2 min) and `MATCHUPS-SHARP.md` (`'' '' 1 --sharp --write`,
-~4 min). Drill: `test/matchups.test.js`. **Two AI fixes from its evidence, each A/B'd per seat (12 seeds, 192 games a seat):**
-SPXLETHAL v7.48 (the wall counts the foe's reach +1: Bravo died at 1 life holding four blockers; -2 wins over 17 seats = noise, lethal
-under-blocks 34 -> 25; a reach of 2 cost 20 wins) and **SPXRXPLAN v7.49** (the hand stays home when a payable defence reaction stops
-the leak alone, `judge.drCoverNow`: +42 wins over 17 seats, none down — Iyslander +14, Bravo +13, Blaze +7; over-blocks 237 -> 96).
-**The A/B recipe that worked:** a script looping the 17 hero keys, `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`,
-grepping the hero's count off `^WINS`, run from a `git worktree` snapshot (never sabotage the live tree while it runs); ~20 min.
+**DONE THIS THREAD — v7.50 + v7.51 (CHANGELOG top), both M11, both A/B'd per seat (12 seeds, 192 games a seat).**
+- **The census tool:** `matchups.js`'s `observeGame(k0, k1, seed, first, sharp, onUnder)` hands each lethal under-block to `onUnder`
+  (power at the defend step vs the close, every spare card, whether `judge.legal` would have taken it). `node tools/underblocks.js` (6 heroes
+  x every foe x 2 seeds, ~40 s) — sample the misplay, then fix the cause (LESSONS' last entry; use the real leak power - wall, never
+  `took`, which is capped at the life left).
+- **SPXRXLIVE v7.50 (a bug):** `act` closed the reaction branch for BOTH seats once `pend.rxPump` was set, and `rxHold` read `pend.total`
+  (the PLAYED power). The defender now meets a resolved pump at `judge.linkNow`; the attacker keeps its one-pump stop. +25 wins over 17
+  seats (Enigma +10, Viserai +5, Dorinthea +4), Iyslander -3 = noise at 24 seeds. Census 34 -> 25. Drill `test/rxlive.test.js`.
+- **SPXREACH v7.51:** `judge.foePumpOdds(view, seat)` reads the foe's unseen COMPOSITION (hand + deck + arsenal as one multiset; on a
+  view, the real cards plus `unseen`); when the foe more likely than not holds a pump reaction, the wall's reach is their median, else +1.
+  +6 wins, none down more than 1. Census 25 -> 16. Drill `test/reach.test.js`. It MUST be asked on the seat's view (`sparring.js`'s
+  `seatView`, cached per state) — the first cut read the real state and broke "POLICY ON THE VIEW" (test/view.test.js).
+- **Baselines moved:** with SPXRXLIVE on for every opponent, Arakni's own-seat wins fell 72 -> 55 and Dorinthea's 125 -> 111 (their pumps
+  now get answered). Compare off/on in ONE run, never across runs.
 
-**THE WORK = THE REST OF M11** (each SPX-gated, A/B'd as above, then the ladder; measure with `matchups.js --json` before/after):
-1. **The rest of the lethal under-blocks** (25 / 256 for Bravo, Blaze, Lyath, Boltyn at v7.48): sample them and split by cause — a
-   pump over +1, arcane after the wall, a reaction the defender could not pay.
-2. **The ALPHA M11 list:** over-block to deny a likely reaction (Sharp's one determinization); withhold a planned reaction once the
-   block beats it; vs arcane hold blues for Nullrune/Arcane Barrier. A `CALL_WHY` key each.
-3. **Read MATCHUPS.md against MATCHUPS-SHARP.md:** at v7.48 Iyslander (41% -> 78%) and Bravo (41% -> 75%) climbed under Sharp
-   (pilot-limited under Steady; v7.49 already moved both), Prism fell 82% -> 59%. Sharp's grid is 1 seed (16 games a hero): rerun at
-   2-3 seeds (`'' '' 3 --sharp`, ~12 min) before trusting a single hero's number.
-**Deck evidence for M12 (from MATCHUPS.md's last section):** Gravy's allies sit idle 58–84% (Limpit, Cutty Shark, Barnacle — pilot or
-deck? read why `act` passes them); Boltyn's Duty Bound Blitz is stuck in hand 22%; Kayo's Wild Ride idle 67%; Prism's Figment of Hope 62%.
-**Streamline ideas (carried, the user's call):** F2 lists The Circuit as a "way"; the hero band and SINGLE PLAYER both open the select;
-F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small (carried):** the deck peek on the select; the
-Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's board per matchup.
+**THE WORK = THE REST OF M11** (each SPX-gated, A/B'd by the recipe below, then the ladder):
+1. **The 16 lethal under-blocks left** (`node tools/underblocks.js`, ~40 s: 14 after a pump with no defence reaction left, 2 with no pump):
+   still mostly pumps after the wall where the odds stayed under 0.5 or the pump beat the median. Try REACH_ODDS 0.4 / the max pump
+   (measure two values: a flat +2 cost 20 wins at v7.48).
+2. **Arakni and Dorinthea after v7.50** — the pump decks lost ground to defenders that now answer. Over-pumping into a held defence
+   reaction is the attacker's half: hold the pump until the defender has passed (or count the defender's `drCoverNow`-style odds).
+3. **The ALPHA M11 list:** over-block to deny a likely reaction (Sharp's one determinization); vs arcane hold blues for Nullrune/Arcane
+   Barrier. A `CALL_WHY` key each.
+4. **Regenerate and read the grids:** `node tools/matchups.js '' '' 4 --write` (~2 min; MATCHUPS.md is still v7.49's) and
+   `'' '' 3 --sharp --write` (~12 min) — Sharp's grid was 1 seed.
+**The A/B recipe:** a script over the 17 hero keys, `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`, grepping the
+hero's count off `^WINS`, run from a `git worktree` snapshot (~20 min). Never re-checkout a worktree a background run is using.
+**Deck evidence for M12 (carried, MATCHUPS.md v7.49):** Gravy's allies idle 58–84%; Boltyn's Duty Bound Blitz stuck 22%; Kayo's Wild Ride
+idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's call):** F2 lists The Circuit as a "way"; the hero band
+and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
+(carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
+board per matchup.
 
-**State:** live = **v7.49** on main (`git log origin/main`); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
-Gate (v7.49): npm test pass 4929 / fail 0 / skipped 5 · scenes clean · fairness clean · chaos clean (289) · trainchaos CLEAN (18) ·
-ladder `'' '' 3` 816 games, 0 refusals / 0 violations / 0 stalls (3 draws) · Sharp decision time unchanged · livecheck ALL PASS ·
-function v246 stamped. Not re-run (no UI change since v7.47): the page drives. Two census pins moved on purpose (explain: `grantKeep`
-out of reach; keycensus: `drxBarred` on judge's one-board list) — each with its reason in the test.
+**State:** live = **v7.51** on main (`git log origin/main`); WIRE_V 54, DATA_VER sage-v19 (both unchanged).
+Gate (v7.51): npm test pass 4935 / fail 0 / skipped 5 · scenes clean · fairness clean · chaos clean (0 findings) · trainchaos CLEAN (18) ·
+ladder `'' '' 3` 816 games, 0 refusals / 0 violations / 0 stalls (2 draws) · livecheck ALL PASS (the first run, before Pages rebuilt,
+failed on the version match: wait for the page to show the new APP_VER) · function v250 stamped.
+Not re-run (no UI change since v7.47): the page drives. One census pin moved on purpose (keycensus: `rxPump` on judge's one-board list).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
-`node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps: `npm install --prefix $SP/pagedeps --save-exact
-react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0 @fontsource/big-shoulders-display
-@fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat htm@3.1.1`, then `PAGE_DEPS=$SP/pagedeps NODE_PATH=/opt/node22/lib/node_modules`.
+`node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps (trainchaos and livecheck need them): `npm install --prefix
+$SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0
+@fontsource/big-shoulders-display @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat htm@3.1.1`, then
+`PAGE_DEPS=$SP/pagedeps NODE_PATH=/opt/node22/lib/node_modules`.
 
 **Bumping APP_VER regenerates `ui/data.js`** (`node tools/ui-data.js`, then `--check`). A play.html runtime error shows only in a drive: grep its log for `pageerror`.
 
