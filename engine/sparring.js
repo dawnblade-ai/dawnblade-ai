@@ -1183,14 +1183,16 @@ function offenceBase(g, seat, o){
     .map(x => { const w = (sd.gear || []).find(z => z && z.uid === x.uid);
       return w && affordableWithin(sd, w, o) ? {c: Object.assign({}, w, {power: x.power}), uid: x.uid, weapon: true, granted: true, kap: 0} : null; })
     .filter(Boolean) : [];
-  /* A SWING THAT KEEPS THE ACTION POINT RANKS WITH THE ATTACKS THAT DO (SPXDAGGER, M11). */
-  const SPARE = typeof process !== "undefined" && process.env && process.env.SPXDAGGER_SPARE === "1";
-  const spareRes = w => { const need = num(w, "cost") - (sd.res || 0); if(need <= 0) return true;
-    const pool = (sd.hand || []).filter(c => c && !(num(c, "power") > 0) && num(c, "pitch") > 0).map(c => num(c, "pitch")).sort((a, b) => b - a);
-    let got = 0; for(let i = 0; i < pool.length && i < o.maxPitch; i++){ got += pool[i]; if(got >= need) return true; } return false; };
+  /* A SWING THAT KEEPS THE ACTION POINT RANKS WITH THE ATTACKS THAT DO (SPXDAGGER, v7.54, M11). Arakni's Mark of
+     the Huntsman prints "Once per Turn Action - {r}{r}: Attack. Go again", and an unpumped weapon swung only as the
+     last-resort spare action below, after a hand attack had spent the point: legal on 287 of 360 census turns, taken
+     on 76. `judge.keepsActionPoint(…, "weapon")` asks the swing's go again the way `effects.execute` does; the swing
+     joins the ranking at `kap` 1, so it goes first and the hand attack follows on the point it gave back.
+     MEASURED (Arakni's seat, the only hero whose weapon answers, 12 seeds, 192 games, `SPXDAGGER=none` vs on):
+     58 -> 87 wins, 0 stalls. A variant paying only with cards that print no power played the same games. */
   const gaSwings = daggerOn(g, seat) ? weaponSwings(sd)
     .filter(w => !pumped.some(p => p.uid === w.uid) && !granted.some(p => p.uid === w.uid))
-    .filter(w => kap(g, seat, w.uid, "weapon") && affordableWithin(sd, w, o) && (!SPARE || spareRes(w)))
+    .filter(w => kap(g, seat, w.uid, "weapon") && affordableWithin(sd, w, o))
     .map(w => ({c: w, uid: w.uid, weapon: true, gaSwing: true, kap: 1})) : [];
   const pick0 = from
     .map(x => ({c: x.c, uid: x.c && x.c.uid, from: x.from}))

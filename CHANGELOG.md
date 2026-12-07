@@ -1,3 +1,13 @@
+## v7.54 — Alpha M11: Arakni swings the dagger first
+
+- **SPXDAGGER.** Mark of the Huntsman prints "Once per Turn Action - {r}{r}: Attack. Go again", but an unpumped weapon
+  only swung as the AI's last-resort spare action, after a hand attack had already spent the action point. Census (1
+  seed, every foe): the swing was legal on 287 of 360 Arakni turns and taken on 76. `judge.keepsActionPoint` now answers
+  a weapon's swing (route "weapon", asked as `effects.execute` asks it), and a go-again swing ranks with the attacks that
+  keep the point, so it goes first; the coach says "Swing the weapon first." Taken on 254 of 408 turns after. Measured on
+  Arakni's seat (the only hero whose weapon answers; 12 seeds, 192 games, `SPXDAGGER=none` vs on): 58 -> 87 wins, 0 stalls.
+  Drill: `test/dagger.test.js`. Docs: `MATCHUPS-SHARP.md` (the Sharp grid at 3 seeds, before this change).
+
 ## v7.53 — Alpha M11: the attacker keeps a pump that cannot land
 
 - **SPXPUMPSHORT.** A census of the pumps Arakni and Dorinthea cast into their own reaction step (2 seeds, every foe):
