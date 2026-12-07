@@ -191,7 +191,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT");
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER");
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -1183,6 +1183,15 @@ function offenceBase(g, seat, o){
     .map(x => { const w = (sd.gear || []).find(z => z && z.uid === x.uid);
       return w && affordableWithin(sd, w, o) ? {c: Object.assign({}, w, {power: x.power}), uid: x.uid, weapon: true, granted: true, kap: 0} : null; })
     .filter(Boolean) : [];
+  /* A SWING THAT KEEPS THE ACTION POINT RANKS WITH THE ATTACKS THAT DO (SPXDAGGER, M11). */
+  const SPARE = typeof process !== "undefined" && process.env && process.env.SPXDAGGER_SPARE === "1";
+  const spareRes = w => { const need = num(w, "cost") - (sd.res || 0); if(need <= 0) return true;
+    const pool = (sd.hand || []).filter(c => c && !(num(c, "power") > 0) && num(c, "pitch") > 0).map(c => num(c, "pitch")).sort((a, b) => b - a);
+    let got = 0; for(let i = 0; i < pool.length && i < o.maxPitch; i++){ got += pool[i]; if(got >= need) return true; } return false; };
+  const gaSwings = daggerOn(g, seat) ? weaponSwings(sd)
+    .filter(w => !pumped.some(p => p.uid === w.uid) && !granted.some(p => p.uid === w.uid))
+    .filter(w => kap(g, seat, w.uid, "weapon") && affordableWithin(sd, w, o) && (!SPARE || spareRes(w)))
+    .map(w => ({c: w, uid: w.uid, weapon: true, gaSwing: true, kap: 1})) : [];
   const pick0 = from
     .map(x => ({c: x.c, uid: x.c && x.c.uid, from: x.from}))
     .concat(allies)
@@ -1195,7 +1204,7 @@ function offenceBase(g, seat, o){
     .map(x => Object.assign(x, {kap: x.kap || x.rl}))
     .map(x => Object.assign(x, {cv: cv(x)}))
     .map(x => Object.assign(x, {gr: !x.ally && J.gateRaises(g, seat, x.uid, x.from)}))
-    .concat(pumped).concat(granted);
+    .concat(pumped).concat(granted).concat(gaSwings);
   /* A HAND ATTACK IS RANKED ON THE POWER IT HAS NOW (SPXEFFPOW). Printed power cannot see a
      self-pump whose gate is already true (Mocking Blow prints 1 and is 5 once the crowd has
      booed), and `execute` reads that gate only when the card resolves. `judge.effPowerNow`
@@ -1227,7 +1236,7 @@ function offenceBase(g, seat, o){
      offers a charge with room for it. (A rank-0 branch for a card whose
      charge turned on its go again changed no key over 30 games, so it is
      not written.) */
-  const pickWhy = x => x.granted ? "grantSwing" : x.weapon ? "pumpedWeapon"
+  const pickWhy = x => x.granted ? "grantSwing" : x.gaSwing ? "swingKeepsAP" : x.weapon ? "pumpedWeapon"
     : x.rl ? "riderFirst"
     : x.kap ? "atkKeepsAP"
     : rankC(x) < 3 && x.cv && !x.cv.charged ? (x.gr && !x.cv.gaIf ? "gateFirst" : "chargeFirst")
@@ -2198,6 +2207,7 @@ const CALL_WHY = {
   atkKeepsAP: "Lead with the attack that goes again. It keeps your action point.",
   chargeFirst: "Swing the attack that lets you charge first. Your other cards are waiting on a charge.",
   pumpedWeapon: "Swing the weapon. The charge pumped it.",
+  swingKeepsAP: "Swing the weapon first. It has go again, so you keep your action point for a card.",
   grantSwing: "Swing the weapon. The card you just played pumps its next attack, so it hits harder than anything in your hand.",
   allyTake: "Attack the ally. This swing kills it, and an attack on an ally can't be blocked.",
   allyIn: "Send your ally in.",

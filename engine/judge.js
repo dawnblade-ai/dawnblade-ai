@@ -2513,6 +2513,14 @@ const keepsActionPoint = (g, seat, uid, from) => {
       if(aa && aa.ga) return true;                        /* Iris's quoted "Go again" (v6.47) */
       if(aa && aa.gaWithCounters && (((sd.counters || {})[uid] || {}).pow || 0) > 0) return true;
     }
+  } else if(from === "weapon"){
+    /* A WEAPON'S SWING (SPXDAGGER, M11): asked the way `effects.execute` asks an activation, whose go
+       again is the card's `fx.ga` — Mark of the Huntsman's "Attack. Go again" (see `allyAttack`'s note
+       in parser.js). No sparring caller passed "weapon" before, so every other route reads as it did. */
+    c = (sd.gear || []).find(x => x && x.uid === uid && x.power != null) || null;
+    if(!c) return false;
+    if(PR.fxParse(c).ga === true) return true;
+    atk = true;
   } else {
     c = from === "arsenal" ? (sd.arsenal && sd.arsenal.uid === uid ? sd.arsenal : null)
       : from === "hand" ? (sd.hand || []).find(x => x && x.uid === uid) : null;
