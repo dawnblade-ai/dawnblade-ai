@@ -4,35 +4,30 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 19 — CEO session_013xG9x8AaiQZgE6AQmcS1Ex, 2026-12-07, at v7.53)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 20 — CEO session_013xG9x9nr4Tf4ZuCQWMZ5MX, 2026-12-07, at v7.54)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), and LESSONS.md's last entry ("M11 (handoff 19 …)") on
-branch `claude/friendly-allen-g6qxrx`** (not yet on main — see State). Grep everything else (QUEUE-ARCHIVE.md has 8–18).
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), and LESSONS.md's last entry ("M11 (v7.54)") on main.**
+Grep everything else (QUEUE-ARCHIVE.md has 8–19; handoff 19's text is in git history of this file).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 19 = go; `show <id> --out $SP`, never a
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 20 = go; `show <id> --out $SP`, never a
 report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
 it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
 two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (no release; a short session by design):**
-- **M11 item 1 (over-block to deny a likely pump) — MEASURED AND PARKED.** Census (`census/overblock.js` on this branch, ~40 s a
-  seed over all 136 pairs): links fully walled at the defend step, a legal spare hand card, foe pump odds (wide) >= 0.5 ->
-  145 extra cards would stop 113 damage (0.78 a card); at odds >= 0.8, 74 cards for 77 (1.04). A card blocks ~3 and the
-  attacker keeps the denied pump (SPXPUMPSHORT), so it loses at every line; the lethal case is SPXREACH's already.
-- **M11 item 3 — the Sharp grid at 3 seeds** (`MATCHUPS-SHARP.md`, 816 games, 0 refusals / 0 violations / 0 stalls):
-  Briar 81% · Kayo 74% · Bravo 65% · Viserai 64% … Dorinthea 52% · Arakni 43% · Lyath 34% · Gravy 24% · Boltyn 21% ·
-  Viserai BW 21%. (Steady, v7.52's: Dorinthea 63%, Arakni 30%.) Dorinthea no longer trails under Steady.
-- **M11 item 2, first lead (Arakni):** `census/arakni-dagger.js` (1 seed, every foe, 348 Arakni turns): a Huntsman dagger
-  swings on only 77 turns (22%); Scar Tissue ("Target dagger attack gets +3{p}") cast 13 times in 32 games, 65% idle
-  (MATCHUPS.md); of 81 turns holding one, 51 had no swing. In `sparring.js` the weapon swing is `offence`'s last-resort
-  "spare action" (the `w` fallback, ~line 1285), never ranked with an attack reaction that pumps it.
+**DONE THIS THREAD — v7.54 shipped (SPXDAGGER):** the Arakni lead was NOT the reaction. Asked at every action-phase decision
+with a point left, Mark of the Huntsman's swing was legal on 287 of 360 Arakni turns and taken on 76: it prints GO AGAIN, but an
+unpumped weapon only swung as `offence`'s last-resort spare action, after a hand attack spent the point. `judge.keepsActionPoint`
+now answers route "weapon" (`fx.ga`, as `effects.execute` asks); a go-again swing joins the attack ranking at `kap` 1
+(`swingKeepsAP`). Arakni's seat, 12 seeds: **58 -> 87 of 192**, 0 stalls; swings 254 of 408 turns. Only Arakni's weapon answers
+today. Drill `test/dagger.test.js`. `test/explain.test.js`'s census pin moved (`discost` reached, `gateKeep` not). Handoff 19's
+docs commits (LESSONS over-block entry, `MATCHUPS-SHARP.md`) went out with it.
 
 **THE WORK (next):**
-1. **Arakni's dagger line (SPX-gated, A/B'd):** rank a dagger swing as an attack when the hand holds a castable reaction that
-   targets it (Scar Tissue, Two Sides to the Blade's dagger mode; Up Sticks and Run's +4 next dagger attack) and the pool+
-   pitch covers {r}{r} + the reaction. A judge reader (no card text in the AI), like `weaponPumpOf` but for attack
-   reactions with a dagger target. A `CALL_WHY` key. First confirm the census: was the swing LEGAL and payable on those 51 turns?
-2. **The bottom of both grids** (Gravy, Boltyn, Viserai BW, Lyath): pilot or deck? M12's deck evidence below; sample before tuning.
+1. **Regenerate the grids** after v7.54: `MATCHUPS.md` (Steady, 4 seeds) and `MATCHUPS-SHARP.md` (3 seeds) — Arakni was 43% Sharp /
+   30% Steady before. Then re-ask Scar Tissue's idle rate: with the dagger swinging, does the policy now cast the pump on it?
+   (`SPXRXPUMP`/`SPXPUMPSHORT` own that window; census before tuning.)
+2. **The bottom of both grids** (Gravy, Boltyn, Viserai BW, Lyath): pilot or deck? Use v7.54's lesson — census at EVERY decision
+   where the idle card was legal, not at the end of the turn. M12's deck evidence below; sample before tuning.
 3. Then close M11 in `ALPHA-TIMELINE.md` and start **M12 (recommended boards)**.
 **The A/B recipe:** a script over the 17 hero keys, `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`, grepping the
 hero's count off `^WINS`, run from a `git worktree` snapshot. With 4 cores, `xargs -P4` over (hero, variant) pairs: 51 runs (off + two
@@ -42,9 +37,7 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.53** on main (unchanged this thread). Branch `claude/friendly-allen-g6qxrx` holds two docs-only commits
-(LESSONS.md entry, MATCHUPS-SHARP.md) NOT pushed to main — merge them with the next release (no APP_VER bump needed for docs).
-WIRE_V 54, DATA_VER sage-v19. No gate run this thread (no engine change).
+**State:** live = **v7.54** on main. WIRE_V 54, DATA_VER sage-v19 (unchanged). Gate on v7.54: npm test fail 0 skipped 5, scenes, fairness, chaos clean, ladder 816 games 0 refusals/violations/stalls; livecheck ALL PASS; server v7.54 deployed.
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps (trainchaos and livecheck need them): `npm install --prefix
 $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0
