@@ -527,6 +527,10 @@ const LETHAL_REACH = 1;
    hand's split.
    MEASURED (v7.51, each hero's own seat, 12 seeds, 192 games a seat, `SPXREACH=none` vs the hero): +6 wins over the 17
    seats, none down more than 1 (Blaze 75 -> 78, Iyslander 77 -> 79); the census's lethal under-blocks 25 -> 16. */
+/* SPXPUMPREAD (v7.52): the odds read WIDE (`judge.foePumpOdds`'s third argument): instants that pump, modal and gated
+   reactions at the most they print. MEASURED (v7.52, the recipe above): +2 wins over the 17 seats, none down more than 1;
+   census 16 -> 15. A second cut — the line at 0.25 and the MAX pump instead of the median — took the census to 11 but
+   moved wins 0 (Blaze -4, Viserai +3): the deaths left are mostly long shots (two Lightning Press in a deck). Not shipped. */
 const REACH_ODDS = 0.5;
 /* the seat's own view, once per state object (the search asks the wall many times on one state) */
 const VIEWS = typeof WeakMap !== "undefined" ? new WeakMap() : null;
@@ -543,10 +547,8 @@ function foeReach(g, seat){
   const flat = ((f.hand || []).length || f.arsenal) ? LETHAL_REACH : 0;
   if(!flat || !reachOn(g, seat)) return flat;
   const o = J.foePumpOdds(seatView(g, seat), seat, pumpReadOn(g, seat));
-  const wide = pumpReadOn(g, seat), _e = typeof process !== "undefined" ? process.env : {};
-  const _odds = wide ? (+_e.XODDS || REACH_ODDS) : REACH_ODDS, _q = wide ? (+_e.XQ || 0.5) : 0.5;
-  if(!o.pumps.length || 1 - Math.pow(1 - o.share, o.held) < _odds) return flat;
-  return Math.max(flat, o.pumps[Math.floor((o.pumps.length - 1) * _q)]);
+  if(!o.pumps.length || 1 - Math.pow(1 - o.share, o.held) < REACH_ODDS) return flat;
+  return Math.max(flat, o.pumps[Math.floor((o.pumps.length - 1) / 2)]);
 }
 
 function nextBlocker(g, seat, o){

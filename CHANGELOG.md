@@ -1,3 +1,12 @@
+## v7.52 — Alpha M11: the wall sees every pump
+
+- **SPXPUMPREAD.** Of the 16 lethal under-blocks left after v7.51, 10 followed a pump `judge.foePumpOdds` could not see: an
+  instant (Briar's Lightning Press), a modal reaction (Bravo's Pummel), a gated one (Boltyn's Courageous Steelhand). The reader
+  now counts each at the most it prints, instants beside reactions. Census 16 -> 15. Measured on each hero's own seat (12
+  seeds, 192 games a seat, `SPXPUMPREAD=none` vs the hero): +2 wins over the 17 seats, none down more than 1. A bolder cut
+  (block at 25% odds against the biggest pump) took the census to 11 but moved wins 0, so it is not shipped: the deaths left
+  are mostly long shots. Drill: `test/pumpread.test.js`. `MATCHUPS.md` regenerated (4 seeds).
+
 ## v7.51 — Alpha M11: the wall reads the foe's deck
 
 - **SPXREACH.** After v7.50, 23 of the 25 lethal under-blocks left in the census followed a pump of +2 to +4 after the wall
