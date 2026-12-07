@@ -2087,10 +2087,14 @@ function drCoverNow(g, seat){
    taken as ONE multiset (`view.js`'s O.unseen). This never says which of them are in the hand. It answers
    `held` (how many cards the foe holds: hand + arsenal), `share` (the part of that multiset that is an attack
    reaction printing an unconditional +N{p}, `parser.rxPump` with no gate fired) and `pumps` (those N, sorted).
-   v7.50's census: 23 of 25 lethal under-blocks left followed a pump of +2 to +4 after the wall was declared. */
+   v7.50's census: 23 of 25 lethal under-blocks left followed a pump of +2 to +4 after the wall was declared.
+   ASK IT ON THE SEAT'S VIEW (`view.view(g, seat)`; sparring.js does): a placeholder (uid "?…") has no text, and the
+   cards behind the placeholders are the view's `unseen` multiset, so the real state and the view answer alike —
+   the POLICY ON THE VIEW drill holds the AI to that. On a real state (no `unseen`) every card is read as it lies. */
 function foePumpOdds(g, seat){
   const f = at(g, 1 - seat) || {};
-  const pool = [...(f.hand || []), ...(f.deck || []), ...(f.arsenal ? [f.arsenal] : [])].filter(Boolean);
+  const real = c => c && String(c.uid).charAt(0) !== "?";
+  const pool = [...(f.hand || []), ...(f.deck || []), ...(f.arsenal ? [f.arsenal] : [])].filter(real).concat(f.unseen || []);
   const pumps = pool.filter(c => TY.isAR(c)).map(c => PR.rxPump(PR.fxParse(c), []).pump).filter(n => n > 0).sort((x, y) => x - y);
   return {held: (f.hand || []).length + (f.arsenal ? 1 : 0), share: pool.length ? pumps.length / pool.length : 0, pumps};
 }

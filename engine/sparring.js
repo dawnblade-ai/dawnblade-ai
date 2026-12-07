@@ -528,11 +528,21 @@ const LETHAL_REACH = 1;
    MEASURED (v7.51, each hero's own seat, 12 seeds, 192 games a seat, `SPXREACH=none` vs the hero): +6 wins over the 17
    seats, none down more than 1 (Blaze 75 -> 78, Iyslander 77 -> 79); the census's lethal under-blocks 25 -> 16. */
 const REACH_ODDS = 0.5;
+/* the seat's own view, once per state object (the search asks the wall many times on one state) */
+const VIEWS = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+function seatView(g, seat){
+  if(g.viewSeat === seat) return g;
+  const m = VIEWS && VIEWS.get(g), hit = m && m[seat];
+  if(hit) return hit;
+  const v = V.view(g, seat);
+  if(VIEWS){ const n = m || {}; n[seat] = v; if(!m) VIEWS.set(g, n); }
+  return v;
+}
 function foeReach(g, seat){
   const f = g.sides[1 - seat] || {};
   const flat = ((f.hand || []).length || f.arsenal) ? LETHAL_REACH : 0;
   if(!flat || !reachOn(g, seat)) return flat;
-  const o = J.foePumpOdds(g, seat);
+  const o = J.foePumpOdds(seatView(g, seat), seat);
   if(!o.pumps.length || 1 - Math.pow(1 - o.share, o.held) < REACH_ODDS) return flat;
   return Math.max(flat, o.pumps[Math.floor((o.pumps.length - 1) / 2)]);
 }
