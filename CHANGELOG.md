@@ -1,3 +1,15 @@
+## v7.57 — Alpha M12: the second board (Fai), and five more screens
+
+- **Screened:** Dorinthea, Fai, Enigma, Gravy, Viserai BW (`tools/boards.js --screen`). Dorinthea's best line was +1 of
+  128, Gravy's +6, Viserai BW's +8: all three keep the printed deck (`tried`).
+- **Fai: one Arcane Polarity (1) out**, Steady +42 of 768 (seed blocks 15/7), Sharp +33 of 768 (15/8), positive on all
+  four runs (seeds 4-15 and 16-27). Fire that Burns Within was weaker (Sharp blocks 11/10); Wax On (1) lost under Sharp;
+  every pair scored below the singles.
+- **Enigma keeps the printed deck:** Big Blue Sky and Astral Etchings (1) gained Steady at 24 seeds, but lost Sharp at seeds
+  16-27 (-1, -9); the pair lost -14.
+- `boards.js`: one losing run (any seed range, either pilot) now vetoes a cut, whatever the pooled total; `--from` keeps
+  earlier boards for heroes it did not measure on the same DATA_VER.
+
 ## v7.56 — Alpha M12: the one-copy screen finds the first board (Azalea)
 
 - **`tools/boards.js --screen <hero> [--seeds 4] [--jobs 4]`**: every list entry, one copy cut, Steady; the default board

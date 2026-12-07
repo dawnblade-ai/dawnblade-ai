@@ -38,15 +38,42 @@
      9
     ]
    }
+  },
+  "fai": {
+   "field": {
+    "cut": [
+     [
+      "Arcane Polarity",
+      1,
+      1
+     ]
+    ],
+    "steady": [
+     42,
+     768,
+     15,
+     7
+    ],
+    "sharp": [
+     33,
+     768,
+     15,
+     8
+    ]
+   }
   }
  },
  "tried": {
+  "dorinthea": 25,
+  "enigma": 27,
+  "fai": 29,
+  "gravy": 27,
+  "viseraibw": 24,
   "azalea": 26,
   "blaze": 24,
   "kayo": 27,
   "iyslander": 25,
   "boltyn": 2,
-  "gravy": 2,
   "prism": 2
  }
 }

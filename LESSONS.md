@@ -14989,3 +14989,11 @@ three were +10..+12 with blocks 3/0..4/0, and held (+17..+28 at 12 seeds); the P
 beat either alone (+36 Steady) and replicated (+20). Spire Sniping alone lost under Sharp (-5) — a cut can be good only
 as part of a pair. Lesson: screen leads under ~+10 of 128 with mixed blocks are noise; confirm on seeds the screen did
 not use, replicate on a third range, and test pairs of the survivors, not just singles.
+
+## M12 (v7.57): pooled totals hide a losing replication — veto on any losing run
+Handoff 26: `--from` pooled enigma's Big Blue Sky to Steady +23/768 and Sharp +17/768 (blocks 13/9), which passed the old
+rule, though its Sharp run on seeds 16-27 was -1 (5/5). Fai's Arcane Polarity (1) gained on all four runs (+22, +20 Steady;
++6, +27 Sharp). Fai's whole screen sat positive (+14..+18 with blocks 4/0) because the default board plays ONCE in a screen:
+one unlucky baseline lifts every line, so a uniformly positive screen still needs the fresh-seed step. Also: `--from` used to
+rebuild boards only from the logs given, which would have erased azalea's (its logs went with the last container).
+Lesson: require every replication to gain, not just the sum; keep earlier boards when a run doesn't measure that hero.
