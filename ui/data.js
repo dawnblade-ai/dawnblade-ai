@@ -8,7 +8,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "7.58"; /* v7.58 - M12: the third recommended board (Briar, one Arcane Polarity 1 and one Cloud Cover 1 out), the last eight one-copy screens; see CHANGELOG.md. */
+window.APP_VER = "7.59"; /* v7.59 - M13: the lean spike (tools/lean-spike.js) and S2a, a frozen face-down arsenal keeps its public freeze in every view; see CHANGELOG.md. */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

@@ -1,3 +1,11 @@
+## v7.59 — Alpha M13: the lean spike, and S2a (a freeze is public)
+
+- **M13 S1 (tool + doc):** `tools/lean-spike.js` runs each seat's reducer on its LEAN state (its own side whole, the foe's
+  hidden cards as tracing placeholders). 30 games: OK 85.4% · read-but-matched 7.9% · diverged 4.6% · refused 2.0%; the
+  ranked fix list is HIDDEN-HANDS.md §8. M12's close-out tools (`board-ab.js` ORDER line) ride along.
+- **S2a:** a face-down arsenal that is frozen keeps its public `_frozenBy` on the placeholder in `view` (never in the unseen
+  multiset); `determinize` and `reveal` put it back on the dealt card. The spike's `thawFreeze` reads went 110/303 to 0.
+
 ## v7.58 — Alpha M12: the third board (Briar), and the last eight screens
 
 - **Screened:** Viserai, Dash, Bravo, Arakni, Boltyn, Briar, Lyath, Prism (`tools/boards.js --screen`). Arakni, Bravo, Dash,
