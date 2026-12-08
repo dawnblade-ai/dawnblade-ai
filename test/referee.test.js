@@ -280,10 +280,14 @@ test("THE SCRAMBLE ON THE WIRE — swapping every card behind the guest's placeh
   assert.ok(n > 100, "scrambled " + n + " positions");
   assert.deepEqual(moved.slice(0, 3), [], moved.length + " positions moved");
 });
-test("SABOTAGE — without the `still` cut, the stalemate tracker's uid signature moves with the scramble", () => {
-  const leaky = (g, s) => ({...R.seatView(g, s), still: json(g.still)});
-  const {moved} = scrambleMoves(leaky);
-  assert.ok(moved.length > 0 && moved.every(m => /still/.test(m)), "the full `still` must be caught: " + moved.slice(0, 2).join(" / "));
+/* Until v7.61 the full `still` named hidden cards by uid and this drill caught it moving with the scramble. RULING (user,
+   2026-12-08): the dead-position draw reads hidden zones by size only (judge.stillSig/loopSig), so the full tracker is
+   public now: it must NOT move. (Sabotage: restore the uid census in stillSig and this fails.) */
+test("the stalemate tracker is public — even uncut, `still` does not move with the scramble", () => {
+  const uncut = (g, s) => ({...R.seatView(g, s), still: json(g.still)});
+  const {n, moved} = scrambleMoves(uncut);
+  assert.ok(n > 100, "scrambled " + n + " positions");
+  assert.deepEqual(moved.slice(0, 3), [], moved.length + " positions moved");
 });
 
 test("SABOTAGE — without the feed cut, the guest reads the host's private look (Compass)", () => {
