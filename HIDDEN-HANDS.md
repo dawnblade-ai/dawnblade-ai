@@ -459,3 +459,9 @@ pitch zone as a set, on both boards. Same spike: OK 92.3% · read-matched 2.4% �
 reads (`_loopId` 387 + `judge.js (anon)` 401) → `judge.js (anon)` 29. Top now: `prompts.js` 108 (item 4, slice c),
 `effects.js` 94 + `executeInner` 58, `resolveClash` 34 (P5). Drill: `test/lean.test.js` (both seats' lean states read the
 referee's signatures).
+
+**S2c part 1 (v7.62):** a pay/soak sheet's reach (`avail`) is the owner's: null on a `lean` state (`prompts.js ownerReach`),
+the soak keeps every option, the owner's policy counts its own (`effects.reachOf`), `judge.sheetReachWhy` refuses a confirm it
+cannot reach; `view.js` withholds `avail` from the other seat on every state (it was the foe's hand pitch total). Spike:
+DIVERGED 907 → 875, `prompts.js` 108 → 75. The 75 left + `autoPitch` + `faceUpArsenal` are owner PICKS out of a hidden hand
+(part 2, the sealed answer: the confirm carries the picked/pitched uids; a lean prompt holds slot handles, not copies).
