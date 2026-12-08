@@ -92,21 +92,6 @@ function promptZone(game, side, zone){
   return promptSideZone(game.sides[side], zone);
 }
 
-/* THE LEAN POOL (M13 S2c part 3). On a `lean` state (each seat's own copy of
-   the table: its own side whole, the foe's hidden cards as placeholders) an
-   observer builds the OWNER's sheet, and a filter cannot read a placeholder's
-   type, pitch or cost — it has none. So while a lean state is being judged
-   (`judge.legal`/`reduce` enter `leanScope`), a placeholder passes every FIELD
-   test: the pool is every hidden slot, the sealed confirm's `cards` names the
-   real pick (`judge.seal`), and the owner's own `legal`/`sealWhy` checks it on
-   the state that can read it. The STRUCTURAL exclusions (`notSelf`, `notUid`,
-   `onlyUid`, an unresolved bound) still refuse: they are uids, not fields. A
-   full state holds no placeholder and a view outside a lean judgement keeps
-   today's answer, so the referee and the AI see no change. */
-let LEAN = 0;
-function leanScope(fn){ LEAN++; try { return fn(); } finally { LEAN--; } }
-const leanPh = c => LEAN > 0 && c.hidden === true && /^\?/.test(String(c.uid));
-
 /* Selection filters read printed card FIELDS — type text, pitch, cost,
    power, name. They never interpret rules text; that is the parser's job.
    A filter spec is a plain object and every key present must match, so
@@ -212,6 +197,21 @@ function promptFilter(spec){
     return true;
   };
 }
+
+/* THE LEAN POOL (M13 S2c part 3). On a `lean` state (each seat's own copy of
+   the table: its own side whole, the foe's hidden cards as placeholders) an
+   observer builds the OWNER's sheet, and a filter cannot read a placeholder's
+   type, pitch or cost — it has none. So while a lean state is being judged
+   (`judge.legal`/`reduce` enter `leanScope`), a placeholder passes every FIELD
+   test: the pool is every hidden slot, the sealed confirm's `cards` names the
+   real pick (`judge.seal`), and the owner's own `legal`/`sealWhy` checks it on
+   the state that can read it. The STRUCTURAL exclusions (`notSelf`, `notUid`,
+   `onlyUid`, an unresolved bound) still refuse: they are uids, not fields. A
+   full state holds no placeholder and a view outside a lean judgement keeps
+   today's answer, so the referee and the AI see no change. */
+let LEAN = 0;
+function leanScope(fn){ LEAN++; try { return fn(); } finally { LEAN--; } }
+const leanPh = c => LEAN > 0 && c.hidden === true && /^\?/.test(String(c.uid));
 
 /* ---- TWO TARGETS IN ONE SENTENCE (v4.59) ----------------------------
    > "Put target Runeblade attack action card AND target Runeblade

@@ -474,3 +474,9 @@ DIVERGED 907 → 875, `prompts.js` 108 → 75. The 75 left + `autoPitch` + `face
 owner's sheet and filters placeholders by type (part 3: on a lean state a placeholder passes every filter; the sealed
 `cards` names the real pick and the owner's `legal` checks it). `faceUpArsenal` `:6850 :6874` reads the card it turns up
 (a reveal, item 6/P5). Not yet wired: the networked clients do not seal their sends (room/hub send `SP.act`'s raw action).
+
+**S2c part 3 (v7.64, the lean pool):** while a `lean` state is judged (`judge.legal`/`reduce` enter `prompts.leanScope`), a
+placeholder passes every FIELD test of `promptFilter` (the structural uid exclusions still refuse); the sealed `cards` names the
+real pick. Spike: `prompts.js` 32 → 4, hand-gated refusals ("holds no arrow", "nothing to choose") 22 → 0, REFUSED 504 → 488,
+DIVERGED 834 → 848 (steps that refused now reach later readers). Top now: `effects.js (anon)` 80, `executeInner` 60,
+`resolveClash` 34 (P5), `playableWhy` 34 + 486 P13 refusals (item d). Not yet wired: the networked sends are not sealed.
