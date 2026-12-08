@@ -92,6 +92,21 @@ function promptZone(game, side, zone){
   return promptSideZone(game.sides[side], zone);
 }
 
+/* THE LEAN POOL (M13 S2c part 3). On a `lean` state (each seat's own copy of
+   the table: its own side whole, the foe's hidden cards as placeholders) an
+   observer builds the OWNER's sheet, and a filter cannot read a placeholder's
+   type, pitch or cost — it has none. So while a lean state is being judged
+   (`judge.legal`/`reduce` enter `leanScope`), a placeholder passes every FIELD
+   test: the pool is every hidden slot, the sealed confirm's `cards` names the
+   real pick (`judge.seal`), and the owner's own `legal`/`sealWhy` checks it on
+   the state that can read it. The STRUCTURAL exclusions (`notSelf`, `notUid`,
+   `onlyUid`, an unresolved bound) still refuse: they are uids, not fields. A
+   full state holds no placeholder and a view outside a lean judgement keeps
+   today's answer, so the referee and the AI see no change. */
+let LEAN = 0;
+function leanScope(fn){ LEAN++; try { return fn(); } finally { LEAN--; } }
+const leanPh = c => LEAN > 0 && c.hidden === true && /^\?/.test(String(c.uid));
+
 /* Selection filters read printed card FIELDS — type text, pitch, cost,
    power, name. They never interpret rules text; that is the parser's job.
    A filter spec is a plain object and every key present must match, so
@@ -136,6 +151,7 @@ function promptFilter(spec){
        (`fxParse` memoizes on name|pitch: a uid in a parse names whichever
        copy parsed first). */
     if(spec.onlyUid != null && c.uid !== spec.onlyUid) return false;
+    if(leanPh(c)) return true;
     if(spec.type === "attack" && !isAttack(c)) return false;
     if(spec.type === "nonAttack" && isAttack(c)) return false;
     if(spec.tt != null && !new RegExp(spec.tt, "i").test(c.tt||"")) return false;
@@ -1582,7 +1598,7 @@ function applyPrompt(game, prompt){
   return out;
 }
 
-return {PROMPT_ZONES, promptZoneWord, promptDestWord, promptZone, promptSideZone, promptFilter,
+return {PROMPT_ZONES, promptZoneWord, promptDestWord, promptZone, promptSideZone, promptFilter, leanScope,
         promptMatchSet, promptMatchAssign,
         promptPickPool, promptPickAskable, buildPrompt,
         promptToggleSel, promptChoose, promptDecline, promptTakeBack, promptMove, optOrder, promptReady, promptForcedSel, promptLapse, promptDestroyGone, promptLapseLine,

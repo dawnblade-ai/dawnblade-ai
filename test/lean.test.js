@@ -189,3 +189,35 @@ test("a sealed answer that names a card the sheet does not hold is refused on th
   assert.equal(J.seal(f.g, {t: "pass"}, f.s).cards, undefined, "only a confirm is sealed");
   assert.equal(J.seal(f.g, f.raw, 1 - f.s), f.raw, "only the sheet's owner seals");
 });
+
+/* ---- S2c part 3: THE LEAN POOL — a placeholder passes every field filter while a lean state is judged ---- */
+const ph = {uid: "?1h0", name: "(hidden)", hidden: true};
+test("promptFilter: a placeholder passes the field tests only inside leanScope; the structural exclusions still refuse", () => {
+  const f = PM.promptFilter({type: "attack", pitch: 3, tt: "Arrow"});
+  assert.equal(f(ph), false, "outside a lean judgement a placeholder matches nothing (today's answer)");
+  assert.equal(PM.leanScope(() => f(ph)), true, "inside, the pool is every hidden slot");
+  assert.equal(PM.leanScope(() => PM.promptFilter({onlyUid: 7})(ph)), false, "a declared target is a uid, not a field");
+  assert.equal(PM.leanScope(() => PM.promptFilter({notSelf: true})(ph)), false, "an unresolved exclusion still refuses");
+  assert.equal(PM.leanScope(() => f({uid: 5, name: "x", ty: ["Action"], pitch: 1})), false, "a real card is still read");
+});
+/* the first activation of a hand-gated ability (Azalea's arrow gear) the referee accepts, with the observer's lean state */
+function handGated(k0, k1, seed){
+  let g = S.match(k0, k1, seed, 0);
+  for(let k = 0; k < 3000 && !g.over; k++){
+    let moved = false;
+    for(const s of [0, 1]){
+      const a = SP.act(g, s, {search: false}); if(!a) continue;
+      const r = J.reduce(g, a, s); if(r.error) continue;
+      if(a.t === "activate" && /arrow/i.test(J.legal(leanOf(g, 1 - s), a, s) || "")) return {g, a, s};
+      g = r.state; moved = true; break;
+    }
+    if(!moved) break;
+  }
+  return null;
+}
+test("lean: the observer accepts a hand-gated activation (\"holds an arrow\") the referee accepted; the same view unflagged refuses it", () => {
+  const f = handGated("azalea", "dorinthea", "lean-b") || handGated("dorinthea", "azalea", "lean-d");
+  assert.ok(f, "no hand-gated activation in the drive");
+  assert.equal(J.legal(f.g, f.a, f.s), null, "the referee accepts it");
+  assert.equal(J.legal({...leanOf(f.g, 1 - f.s), lean: true}, f.a, f.s), null, "the lean observer trusts the hidden hand");
+});

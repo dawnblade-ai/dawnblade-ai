@@ -1,3 +1,14 @@
+## v7.64 — Alpha M13: S2c, third part (the lean pool)
+
+- A lean observer builds the OWNER's sheet and filtered the hidden hand by type, pitch and cost — fields a placeholder does
+  not have, so a pick's pool came up empty and a hand-gated activation ("holds an arrow", "nothing to choose") was refused.
+  While a `lean` state is judged (`judge.legal`/`reduce` enter `prompts.leanScope`), a placeholder passes every FIELD test of
+  `promptFilter`; the structural exclusions (`notSelf`, `notUid(s)`, `onlyUid`, an unresolved bound) still refuse. The sealed
+  confirm names the real pick; the owner's `legal` checks it. A full state holds no placeholder and an unflagged view keeps
+  today's answer: the referee and the AI see no change. `test/lean.test.js` +2 drills (sabotaged).
+- **Spike** (`node tools/lean-spike.js 30 lean --lean`): `prompts.js` reads 32 → 4; hand-gated refusals 22 → 0 (REFUSED 504 →
+  488); DIVERGED 834 → 848 (steps that refused now run on to a later reader).
+
 ## v7.63 — Alpha M13: S2c, second part (the sealed answer)
 
 - A sheet that picks out of a hidden zone is answered by INDEX, and on the other seat's lean state that index lands on a

@@ -1018,7 +1018,9 @@ function raiseHint(g, sd, seat, piece){
   return outs.length ? " yet — " + outs.join(" or ") + " can gain a resource first" : "";
 }
 
-function legal(g, a, seat){
+/* a lean state is judged inside the lean pool (`prompts.js leanScope`) */
+function legal(g, a, seat){ return g && g.lean ? PM.leanScope(() => legalBody(g, a, seat)) : legalBody(g, a, seat); }
+function legalBody(g, a, seat){
   if(!g || !a) return "no action";
   if(g.over) return "the game is over";
   if(seat !== 0 && seat !== 1) return "no such seat";
@@ -4159,7 +4161,8 @@ function drawText(over, sides){
 }
 
 /* ---- the reducer ------------------------------------------------------ */
-function reduce(g, a, seat){
+function reduce(g, a, seat){ return g && g.lean ? PM.leanScope(() => reduceBody(g, a, seat)) : reduceBody(g, a, seat); }
+function reduceBody(g, a, seat){
   const why = legal(g, a, seat);
   if(why) return {state: g, error: why};
   /* THE ACTOR IS WHOEVER IS ACTING. The trainer had to thread this by
