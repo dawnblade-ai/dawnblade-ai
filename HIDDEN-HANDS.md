@@ -420,10 +420,11 @@ tracing Proxy: a read of any field but its uid is charged to the first `judge|ef
 | REFUSED on the lean state (482 of 504 = affordability before the pitch, P13) | 504 (2.0%) |
 
 **The ranked list for S2** (seat-steps behind a divergence; lines from `--ex`):
-1. **The pending card is a placeholder to the observer** (`judge.js legal` :1342 :1361, `playableWhy` :1785, `effects.js`
-   :4791): `payConfirm` re-validates the card being played from the foe's hand; the play action named it, but the
-   observer's hand slot is still a placeholder (CR 3.0.4d says it is public). ~390. Fix: the slot stays revealed
-   from the play action until the play resolves or is cancelled.
+1. **The auto-pass reads the foe's hand** (`judge.js someoneCanRespond` :5284, called at :5276, runs `legal` → `playableWhy`
+   :1342 :1361 :1785 over every card a seat could respond with; `effects.js` :4791). After a pay or a pass the
+   engine resolves at once when no seat can respond, and "can the foe respond" reads the foe's hidden hand. ~390.
+   (Probed: the pending card itself IS public in the view, CR 3.0.4d.) Fix: the owner decides its own auto-pass and
+   sends it as a pass; the lean reducer never asks whether the FOE could respond.
 2. **The dead-position detector** (`judge.js _loopId` :3999 and its caller :4009, `judge.stalemateCheck`) names
    every card in every zone, hidden ones included. ~400. Fix: hash a hidden zone by count (and placeholder),
    never by name.
