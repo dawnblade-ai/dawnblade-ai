@@ -4,23 +4,24 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 30 — CEO session_013xG9x9H3vYuG4q81ogZEwA, 2026-12-08, at v7.59)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 31 — CEO session_013xG9x9nr4Xh6B59S4jvgU2, 2026-12-08, at v7.60)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
-§8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoff 29's DONE paragraph is in QUEUE-ARCHIVE.md.)
+§8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoffs 29–30's DONE paragraphs are in QUEUE-ARCHIVE.md.)
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 30: fixed 24 · seen 5 · wontfix 6; `show <id>
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 31: fixed 24 · seen 5 · wontfix 6; `show <id>
 --out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 30): v7.59 SHIPPED** (main = M12 close-out + M13 S1 tool/doc + S2a; server fn v266; livecheck
-ALL PASS; gate fail 0 skipped 5, scenes, fairness, chaos clean). **S2a ✅:** `view.js` keeps a face-down arsenal's public
-`_frozenBy` on the placeholder (dropped from `unseen`); `determinize`/`reveal` restore it (drill in `test/view.test.js`,
-sabotaged). Spike: `thawFreeze` reads 110/303 → 0, but the TOTALS did not move (DIVERGED 1173): those same steps also read
-`_loopId` (the turn-start stalemate check) — slice 2 below is what frees them. The spike's signature now includes the marker
-(`F<seat>`) and `FREE` lists `_frozenBy`. Sharp A/B: Iyslander 2 seeds `board-ab --sharp` byte-identical, tourney 3 seeds identical.
-**S1 numbers (handoff 29, unchanged):** OK 85.4% · read-matched 7.9% · DIVERGED 4.6% · REFUSED 2.0%; ranked list HIDDEN-HANDS.md §8.
+**DONE THIS THREAD (handoff 31): v7.60 SHIPPED** (main = M13 S2b; server fn v268; livecheck ALL PASS; gate fail 0 skipped
+5, scenes, fairness, chaos clean; ladder not rerun: the flag is set by nobody, so no policy path moved). **S2b ✅:** `lean` on
+the state → `holdPlay` never auto-resolves (the window always opens); `judge.canRespond(g, seat)` (exported) asks ONE seat's
+own side, the lean client's auto-pass. `test/lean.test.js` (sabotaged): the lean rule + two passes land on the referee's
+board. **Spike `node tools/lean-spike.js 30 lean --lean`** (new flag): OK 89.8% · read-matched 4.9% · DIVERGED 3.4% · REFUSED
+1.9% (was 85.4/7.9/4.6/2.0); auto-pass reads `playableWhy`/`legal` 388/375 → 35/13 (the rest = P13 `.pitch`, slice d). Top
+readers now: `judge.js (anon)` 401 + `_loopId` 387 (the draw ruling), `prompts.js` 108 (slice c). Numbers: HIDDEN-HANDS.md §8 tail.
+**When the lean protocol sets `lean`:** it is a new top-level game key → WIRE_V bump then (not now: nobody sends it).
 **NEEDS A RULING (S2, asked of the user, default below):** the 20-unchanged-turns draw must be computable from PUBLIC facts
 under lean. Default proposal: hidden zones count by SIZE in `loopSig` on both boards (a hand that swaps cards without changing
 size reads "unchanged"). Measure the ladder's draw count before/after (`npm run play '' '' 3`).
@@ -28,8 +29,8 @@ size reads "unchanged"). Measure the ladder's draw count before/after (`npm run 
 policy-free ones need no A/B):**
    a. ✅ v7.59. (was: `view.js` keeps public markers on a placeholder (`_frozenBy`; then rerun the spike: thawFreeze → 0). Sharp's `laMask`
       deals into placeholder slots: check `determinize` keeps the marker, and A/B Sharp if it changes any pick.)
-   NEXT = b (pure engine, a `lean` flag nobody sets yet) — or the `_loopId` slice if the user rules on S2's draw default.
-   b. The auto-pass: the lean reducer never asks whether the FOE could respond (the owner sends its own pass). Today's
+   NEXT = c (owner-built prompts) — or the `_loopId` slice if the user rules on S2's draw default (still unanswered at 31).
+   b. ✅ v7.60. (was: The auto-pass: the lean reducer never asks whether the FOE could respond (the owner sends its own pass). Today's
       `someoneCanRespond` stays for the full-state referee; a `lean` flag on the state picks the owner-only rule. Drill: a
       lean seat's state after a pay equals lean(real after).
    c. Owner-built prompts (prompts.js :643, effects.js :6540 :6837): a prompt over a hidden zone is built and answered by its
@@ -56,8 +57,8 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.59** on main. WIRE_V 54, DATA_VER sage-v19 (unchanged). Gate on v7.59: npm test fail 0 skipped 5, scenes,
-fairness, chaos clean; ladder/drives not rerun (view.js marker only); livecheck ALL PASS; server v7.59 deployed (fn version 266).
+**State:** live = **v7.60** on main. WIRE_V 54, DATA_VER sage-v19 (unchanged). Gate on v7.60: npm test fail 0 skipped 5, scenes,
+fairness, chaos clean; ladder/drives not rerun (lean flag unset); livecheck ALL PASS; server v7.60 deployed (fn version 268).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps (trainchaos and livecheck need them): `npm install --prefix
 $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0

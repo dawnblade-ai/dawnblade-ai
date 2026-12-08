@@ -1,5 +1,15 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS — HANDOFF 30's DONE paragraph (CEO session_013xG9x9H3vYuG4q81ogZEwA, 2026-12-08, at v7.59) (archived 2026-12-08)
+
+**DONE THIS THREAD (handoff 30): v7.59 SHIPPED** (main = M12 close-out + M13 S1 tool/doc + S2a; server fn v266; livecheck
+ALL PASS; gate fail 0 skipped 5, scenes, fairness, chaos clean). **S2a ✅:** `view.js` keeps a face-down arsenal's public
+`_frozenBy` on the placeholder (dropped from `unseen`); `determinize`/`reveal` restore it (drill in `test/view.test.js`,
+sabotaged). Spike: `thawFreeze` reads 110/303 → 0, but the TOTALS did not move (DIVERGED 1173): those same steps also read
+`_loopId` (the turn-start stalemate check) — slice 2 below is what frees them. The spike's signature now includes the marker
+(`F<seat>`) and `FREE` lists `_frozenBy`. Sharp A/B: Iyslander 2 seeds `board-ab --sharp` byte-identical, tourney 3 seeds identical.
+**S1 numbers (handoff 29, unchanged):** OK 85.4% · read-matched 7.9% · DIVERGED 4.6% · REFUSED 2.0%; ranked list HIDDEN-HANDS.md §8.
+
 ### PREVIOUS — HANDOFF 29's DONE paragraph (CEO session_013xG9xBvfuk6jh6qww7X6Cj, 2026-12-08, at v7.58) (archived 2026-12-08)
 
 **DONE THIS THREAD (handoff 29): M13 S1 ✅ (tool + doc, no engine change).** `tools/lean-spike.js`: each seat reduces on
