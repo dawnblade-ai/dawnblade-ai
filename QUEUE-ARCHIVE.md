@@ -5505,3 +5505,12 @@ on both boards. Ladder `npm run play '' '' 3` before/after IDENTICAL (816 games,
 `test/lean.test.js` +2 drills (sabotaged); `test/referee.test.js`'s `still` sabotage turned around (the tracker is public
 now). Possible follow-up: `R.seatView` may stop cutting `still` (it no longer leaks); not done. Top readers now: `prompts.js`
 108 (slice c), `effects.js` 94 + `executeInner` 58, `resolveClash` 34 (P5, slice e).
+
+### Handoff 33 DONE (moved at handoff 34)
+**DONE THIS THREAD (handoff 33): v7.62 SHIPPED** (S2c part 1; handoff 32's v7.61 DONE note → QUEUE-ARCHIVE.md). A pay/soak
+sheet's reach (`avail` = res + hand pitch summed) is the OWNER's: on a `lean` state `prompts.js ownerReach` → null and the soak
+keeps every option; `effects.reachOf` lets the owner's `soakPolicy`/`payPolicy` count it; `judge.sheetReachWhy` refuses a confirm
+the owner cannot reach (the pay clamp would forgive it; an observer's placeholder hand is trusted → S4). `view.js` withholds
+`avail` from the non-addressed seat on EVERY state (it leaked the foe's hand pitch total). Drills: `test/lean.test.js` +3
+(sabotaged), `test/view.test.js`'s laMask reference counts "foe sheet's reach" apart. Spike `--lean`: DIVERGED 907 → 875,
+`prompts.js` 108 → 75. Ladder identical (816 games, 1 draw, 0/0/0).
