@@ -1,3 +1,13 @@
+## v7.62 — Alpha M13: S2c, first part (a pay or soak sheet's reach is its owner's)
+
+- A pay or soak sheet's reach (`avail`: floating resources + the hand's pitch summed) read every hidden card in the
+  answering hand. Under the lean rules (`lean` on the state) the sheet carries none and keeps every option
+  (`prompts.js ownerReach`); its owner judges it (`effects.reachOf` in `soakPolicy`/`payPolicy`) and the observer applies
+  the answer. `view.js` withholds the number from the seat the sheet is not addressed to on every state: it was the foe's
+  hand pitch total on the wire (a small leak). `test/lean.test.js` +2 drills (each sabotaged).
+- **Spike** (`node tools/lean-spike.js 30 lean --lean`): DIVERGED 907 → 875; `prompts.js` reads 108 → 75 (the rest are
+  owner PICKS out of a hidden hand: the sealed answer, next).
+
 ## v7.61 — Alpha M13: S2's draw (the dead-position draw reads public facts only)
 
 - **RULING (user, 2026-12-08):** the 20-unchanged-turns draw counts hidden zones by SIZE. `judge.stillSig` and `loopSig`

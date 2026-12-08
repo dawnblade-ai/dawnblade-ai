@@ -301,6 +301,21 @@ function promptMatchSet(cards, filters){ return !!promptMatchAssign(cards, filte
 /* Turn a queued spec into a live prompt, or null when there is nothing to
    ask — an empty zone, a cost that cannot be met. Returning null is how a
    prompt politely skips itself instead of showing an empty sheet. */
+/* WHAT A SIDE CAN REACH FOR A PAY OR SOAK SHEET: floating resources plus what
+   its hand would pitch for (pitching is on demand, RULING 2026-08-01).
+   UNDER THE LEAN RULES IT IS THE OWNER'S (M13 S2c, HIDDEN-HANDS.md §8 item 4):
+   the sum reads every hidden card in that hand, so a seat holding the foe's
+   hand as placeholders cannot compute it. On a `lean` state it is null — the
+   sheet opens with every option and the OWNER answers it (it knows its hand);
+   the observer applies the answer. `view.js` withholds it from the other
+   seat on every state: the number is the foe's hand. */
+function ownerReach(game, side, spec){
+  if(spec.avail != null) return spec.avail;
+  if(game && game.lean) return null;
+  const sd = (game.sides || [])[side] || {};
+  return (sd.res || 0) + (sd.hand || []).reduce((a, c) => a + ((c && c.pitch) || 0), 0);
+}
+
 function buildPrompt(game, spec){
   const side = spec.side != null ? spec.side : 0;
   const base = {tag:spec.tag, side, src:spec.src||"", cards:[], sel:[], down:[]};
@@ -638,9 +653,7 @@ function buildPrompt(game, spec){
        drains say why (`promptLapseLine`). */
     if(promptDestroyGone(game, spec)) return null;
     const cost = spec.cost || 0;
-    const sd = (game.sides || [])[side] || {};
-    const avail = spec.avail != null ? spec.avail
-      : (sd.res || 0) + (sd.hand || []).reduce((a, c) => a + ((c && c.pitch) || 0), 0);
+    const avail = ownerReach(game, side, spec);
     return {...base, cost, avail,
       ops: spec.ops || [],
       /* PITCH ONLY WHAT THE COST NEEDS (v5.71) — `effects.autoPitch`'s `exact`: a
@@ -743,11 +756,9 @@ function buildPrompt(game, spec){
        pitching is on demand (RULING 2026-08-01) and a hero being hit on
        someone else's turn has no other way to find an {r}. `openPrompt`
        does the same late binding for the `pay` variant. */
-    const sd = (game.sides || [])[side] || {};
-    const avail = spec.avail != null ? spec.avail
-      : (sd.res || 0) + (sd.hand || []).reduce((a, c) => a + ((c && c.pitch) || 0), 0);
+    const avail = ownerReach(game, side, spec);
     if(amount <= 0) return null;
-    const options = (spec.options || []).filter(o => o && (o.kind === "spellvoid" || (o.cost || 0) <= avail));
+    const options = (spec.options || []).filter(o => o && (o.kind === "spellvoid" || avail == null || (o.cost || 0) <= avail));
     if(!options.length) return null;
     return {...base, amount, avail, options, sel: [], src: spec.src || "",
       /* WHO DEALT IT. Carried explicitly, because a spec only keeps the
@@ -864,7 +875,7 @@ function promptToggleSel(prompt, i){
     const o = prompt.options[i];
     if(!o) return prompt;
     const spent = prompt.sel.reduce((a, k) => a + ((prompt.options[k] || {}).cost || 0), 0);
-    if(spent + (o.cost || 0) > prompt.avail) return prompt;
+    if(prompt.avail != null && spent + (o.cost || 0) > prompt.avail) return prompt;   /* null: the owner's reach (lean) */
     return {...prompt, sel: [...prompt.sel, i]};
   }
   return prompt;

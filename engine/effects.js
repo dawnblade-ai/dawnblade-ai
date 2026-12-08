@@ -12372,6 +12372,11 @@ function rxNoTargetWhy(s, c, defenders){
    then wipes, so 37 soaks in 24 games gave a card to stop 1 point. Pitched for,
    it is taken only at lethal or when it stops CARD_SOAK points or more. */
 const CARD_SOAK = 2;
+/* A SHEET'S REACH FOR ITS OWNER: the sheet's own number, or — under the lean
+   rules, where the sheet carries none (prompts.js `ownerReach`) — the owner's
+   own count from the side it holds whole. */
+const reachOf = (live, sd) => live.avail != null ? live.avail
+  : ((sd && sd.res) || 0) + ((sd && sd.hand) || []).reduce((a, c) => a + ((c && c.pitch) || 0), 0);
 function soakPolicy(live, sd, opt){
   if(!live || !live.options) return [];
   const lethal = ((sd && sd.hp) || 0) - (live.amount || 0) <= 0;
@@ -12382,7 +12387,7 @@ function soakPolicy(live, sd, opt){
     if(soaked >= (live.amount || 0)) return;                       /* already covered */
     if(o.kind === "spellvoid"){ sel.push(i); soaked += o.amount || 0; return; }
     if(!lethal && (o.cost || 0) > (live.amount || 0) - soaked) return;  /* a bad deal */
-    if(spent + (o.cost || 0) > (live.avail || 0)) return;          /* cannot reach it */
+    if(spent + (o.cost || 0) > reachOf(live, sd)) return;          /* cannot reach it */
     if(cardPrice && !lethal && spent + (o.cost || 0) > floating
        && Math.min(o.amount || 0, (live.amount || 0) - soaked) < CARD_SOAK) return;  /* a card for a point */
     sel.push(i); spent += o.cost || 0; soaked += o.amount || 0;
@@ -12437,7 +12442,7 @@ function payPolicy(live, sd){
                   || !!live.spendCtr || (!!live.taps && live.tapUid != null);
   if(cost <= 0) return !otherPrice;
   if(otherPrice) return false;
-  if(cost > (live.avail || 0)) return false;          /* cannot reach it */
+  if(cost > reachOf(live, sd)) return false;          /* cannot reach it */
   const res = (sd && sd.res) || 0;
   const hand = ((sd && sd.hand) || []).length;
   /* Free from the floating pool — always worth it, nothing is given up. */

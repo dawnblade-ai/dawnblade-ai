@@ -268,6 +268,11 @@ function view(g, seat){
     if(rule === "revealed"){ out.revealed = sweep(revealFor(g, seat), hid); continue; }
     out[k] = sweep(g[k], hid);
   }
+  /* A PAY OR SOAK SHEET'S REACH is the foe's hand pitch summed (prompts.js
+     `ownerReach`): withheld from the seat it is not addressed to while that
+     hand holds a card this seat cannot see. */
+  if(out.prompt && out.prompt.avail != null && out.prompt.side !== seat
+     && ((sides[out.prompt.side] || {}).hand || []).some(isPh)) out.prompt = {...out.prompt, avail: null};
   return out;
 }
 

@@ -98,3 +98,35 @@ test("a hand that swaps cards without changing size reads unchanged; a size chan
   const drawn = {...g, sides: [g.sides[0], {...sd, hand: sd.hand.concat(sd.deck[0]), deck: sd.deck.slice(1)}]};
   assert.notEqual(J.stillSig(drawn), J.stillSig(g)); assert.notEqual(J.loopSig(drawn), J.loopSig(g));
 });
+
+/* M13 S2c: A PAY OR SOAK SHEET'S REACH IS THE OWNER'S (HIDDEN-HANDS.md §8 item 4). The reach sums the hand's
+   pitch, so a lean seat holding the foe's hand as placeholders cannot compute it: on a lean state the sheet
+   carries none and opens with every option (the owner answers); the view withholds it from the other seat. */
+const PM = require("../engine/prompts.js");
+const FX = require("../engine/effects.js");
+const soakSpec = {tag: "soak", side: 1, amount: 3, options: [{kind: "ward", cost: 99, amount: 3, uid: -1}, {kind: "ward", cost: 0, amount: 1, uid: -2}]};
+
+test("lean: a soak sheet carries no reach and keeps an option the hand cannot reach; the full state filters it", () => {
+  const g = S.match("boltyn", "kayo", "lean-s2c", 0);
+  const full = PM.buildPrompt(g, soakSpec), lean = PM.buildPrompt({...g, lean: true}, soakSpec);
+  assert.equal(typeof full.avail, "number");
+  assert.equal(full.options.length, 1, "the full state drops the 99-cost option");
+  assert.equal(lean.avail, null);
+  assert.equal(lean.options.length, 2, "the lean sheet keeps every option for its owner to judge");
+  /* the lean sheet's answer is the same on both seats' states: the foe's hand masked never changes it */
+  for(const v of [0, 1]) assert.deepEqual(PM.buildPrompt({...V.view(g, v), lean: true}, soakSpec), lean);
+  /* the owner's policy still knows its reach: the 99 is skipped, the free one is taken */
+  const picked = sh => FX.soakPolicy(sh, g.sides[1]).map(i => sh.options[i].uid);
+  assert.deepEqual(picked(lean), picked(full));
+  assert.deepEqual(picked(lean), [-2]);
+  /* a select on the lean sheet is not refused for want of a number the observer cannot know */
+  assert.deepEqual(PM.promptToggleSel(lean, 0).sel, [0]);
+  assert.deepEqual(PM.promptToggleSel(full, 0).sel, [0], "index 0 of the filtered sheet is the free option");
+});
+
+test("the view withholds a sheet's reach from the seat it is not addressed to (it is the foe's hand pitch)", () => {
+  const g = S.match("boltyn", "kayo", "lean-s2c", 0);
+  const p = PM.buildPrompt(g, soakSpec), gp = {...g, prompt: p};
+  assert.equal(V.view(gp, 1).prompt.avail, p.avail, "the owner keeps it");
+  assert.equal(V.view(gp, 0).prompt.avail, null, "the other seat does not");
+});
