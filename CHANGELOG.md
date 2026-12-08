@@ -1,3 +1,12 @@
+## v7.58 — Alpha M12: the third board (Briar), and the last eight screens
+
+- **Screened:** Viserai, Dash, Bravo, Arakni, Boltyn, Briar, Lyath, Prism (`tools/boards.js --screen`). Arakni, Bravo, Dash,
+  Lyath and Prism had no line at +5 of 128 or better: printed. Boltyn's six +6..+10 lines all LOST at 12 seeds (-8..-19; the
+  screen's baseline was unlucky): printed. Viserai's Mauvrion Skies (1) gained Steady (+10, +4) but lost Sharp (-5): printed.
+- **Briar: one Arcane Polarity (1) and one Cloud Cover (1) out**, Steady +36 of 768 (seed blocks 18/5), Sharp +31 of 768
+  (13/4), positive on all four runs; each single also gained on every run (AP +13/+38, Cloud Cover +11/+38) but less in sum.
+- Every hero has now been screened once: three boards (Azalea, Fai, Briar); fourteen heroes keep the printed list.
+
 ## v7.57 — Alpha M12: the second board (Fai), and five more screens
 
 - **Screened:** Dorinthea, Fai, Enigma, Gravy, Viserai BW (`tools/boards.js --screen`). Dorinthea's best line was +1 of

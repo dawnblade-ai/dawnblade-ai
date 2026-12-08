@@ -61,9 +61,45 @@
      8
     ]
    }
+  },
+  "briar": {
+   "field": {
+    "cut": [
+     [
+      "Arcane Polarity",
+      1,
+      1
+     ],
+     [
+      "Cloud Cover",
+      1,
+      1
+     ]
+    ],
+    "steady": [
+     36,
+     768,
+     18,
+     5
+    ],
+    "sharp": [
+     31,
+     768,
+     13,
+     4
+    ]
+   }
   }
  },
  "tried": {
+  "arakni": 23,
+  "boltyn": 25,
+  "bravo": 22,
+  "briar": 24,
+  "dash": 23,
+  "lyath": 23,
+  "prism": 24,
+  "viserai": 23,
   "dorinthea": 25,
   "enigma": 27,
   "fai": 29,
@@ -72,9 +108,7 @@
   "azalea": 26,
   "blaze": 24,
   "kayo": 27,
-  "iyslander": 25,
-  "boltyn": 2,
-  "prism": 2
+  "iyslander": 25
  }
 }
 );

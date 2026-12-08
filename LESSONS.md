@@ -14997,3 +14997,9 @@ rule, though its Sharp run on seeds 16-27 was -1 (5/5). Fai's Arcane Polarity (1
 one unlucky baseline lifts every line, so a uniformly positive screen still needs the fresh-seed step. Also: `--from` used to
 rebuild boards only from the logs given, which would have erased azalea's (its logs went with the last container).
 Lesson: require every replication to gain, not just the sum; keep earlier boards when a run doesn't measure that hero.
+
+## M12 (v7.58): a uniformly positive screen can reverse whole — Boltyn
+Handoff 27: Boltyn's screen had six lines at +6..+10 of 128 (blocks up to 3/0); at seeds 4-15 every one lost (-8 to -19,
+two at 0/11 blocks). Same shape as Fai's positive screen (handoff 26), opposite outcome: the screen plays the default board
+once, so its baseline is one draw. Briar's two leads (+11, +9) held on all eight runs and their pair beat both singles.
+Lesson: never read a screen's magnitude; read only its ranking, and let 12-seed fresh runs under both pilots decide.

@@ -38,6 +38,14 @@ const CANDIDATES = {
      Sharp at seeds 16-27 (-9, -1), and the pair -14: the printed list stands until a pilot change */
   enigma: [[["Big Blue Sky", null, 1]],
            [["Astral Etchings", 1, 1]]],
+  /* --screen briar (handoff 27): Arcane Polarity (1) +11, Cloud Cover (1) +9 of 128; both and the pair positive at seeds 4-15
+     and 16-27 under both pilots — the pair Steady +36/768, Sharp +31/768 (singles: AP +13/+38, CC +11/+38) */
+  briar: [[["Arcane Polarity", 1, 1], ["Cloud Cover", 1, 1]],
+          [["Arcane Polarity", 1, 1]],
+          [["Cloud Cover", 1, 1]]],
+  /* --screen viserai (handoff 27): Shrill of Skullform (1) +11 of 128 was 0 at 12 seeds; Mauvrion Skies (1) +10 Steady but LOST
+     Sharp (-5): printed. boltyn: every screen line (+6..+10) lost at 12 seeds (the screen's baseline was unlucky): printed.
+     arakni, bravo, dash, lyath, prism: no screen line >= +5: printed */
   /* MATCHUPS.md: Figment of Hope 66% idle, Lay Low 47% */
   prism: [[["Figment of Hope", null, 4]],
           [["Figment of Hope", null, 4], ["Lay Low", null, 2]]],
