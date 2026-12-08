@@ -447,3 +447,8 @@ tracing Proxy: a read of any field but its uid is charged to the first `judge|ef
    shows only as `sides/FOE/arsenal`. Fix: a slot handle.
 
 Reads that matched today (7.9%) are the same paths at a time the answer happened not to matter: S2 fixes them too.
+
+**S2b (v7.60):** `lean` on the state opens every held play's window; each seat sends its own pass (`judge.canRespond`).
+`node tools/lean-spike.js 30 lean --lean`: OK 89.8% · read-matched 4.9% · DIVERGED 3.4% · REFUSED 1.9% (13,290 steps:
+the extra passes). Item 1's reads 388 → 35 (`playableWhy` :1923 `.pitch`, P13 = item 3). Top now: `judge.js (anon)` 401
+and `_loopId` 387 (item 2, the ruling), `prompts.js` 108 (item 4).

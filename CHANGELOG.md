@@ -1,3 +1,11 @@
+## v7.60 — Alpha M13: S2b (the auto-pass asks only your own side)
+
+- **S2b:** with `lean` on the state (set by nobody yet; the lean protocol will), a held play's window ALWAYS opens and each
+  seat answers for itself: `judge.canRespond(g, seat)` asks one seat's own side, and the seat sends its own pass. The
+  full-state referee keeps the auto-resolve. `test/lean.test.js` (sabotaged): the lean rule lands on the referee's board.
+- **Spike** (`node tools/lean-spike.js 30 lean --lean`): OK 85.4% → 89.8% · read-but-matched 7.9% → 4.9% · diverged 4.6% →
+  3.4% · refused 2.0% → 1.9%; the auto-pass's `playableWhy`/`legal` reads 388/375 → 35/13 (the rest are P13, slice d).
+
 ## v7.59 — Alpha M13: the lean spike, and S2a (a freeze is public)
 
 - **M13 S1 (tool + doc):** `tools/lean-spike.js` runs each seat's reducer on its LEAN state (its own side whole, the foe's
