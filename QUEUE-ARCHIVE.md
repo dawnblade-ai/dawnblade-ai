@@ -5494,3 +5494,14 @@ CANDIDATES comment does not list them). `data/boards.js` = azalea + fai + briar;
    12-seed runs; deck size toward 40 (two-card cuts).
 3. M13 (the lean protocol) is the next milestone: read SERVER-LEAN.md + the M13 row, then plan it in slices (it is the big
    engine job: opaque foe uids in the reducer).
+
+## Handoff 32 DONE (v7.61, archived 2026-12-08)
+
+**DONE THIS THREAD (handoff 32): v7.61 SHIPPED** (main = M13 S2's draw; server fn v270; livecheck ALL PASS; gate fail 0
+skipped 5, scenes, fairness, chaos, trainchaos clean). **RULING (user, 2026-12-08) "20 unchanged turn plan sounds good to me!":**
+`judge.stillSig`/`loopSig` read hidden zones (hand, deck, intimidated, face-down arsenal/gear) by SIZE, the pitch as a set,
+on both boards. Ladder `npm run play '' '' 3` before/after IDENTICAL (816 games, 1 draw dash-boltyn-0, 0/0/0). Spike
+`--lean`: OK 89.8 → 92.3% · read-matched 4.9 → 2.4% · DIVERGED 3.4% · REFUSED 1.9%; `_loopId`+`judge.js (anon)` 788 → 29.
+`test/lean.test.js` +2 drills (sabotaged); `test/referee.test.js`'s `still` sabotage turned around (the tracker is public
+now). Possible follow-up: `R.seatView` may stop cutting `still` (it no longer leaks); not done. Top readers now: `prompts.js`
+108 (slice c), `effects.js` 94 + `executeInner` 58, `resolveClash` 34 (P5, slice e).
