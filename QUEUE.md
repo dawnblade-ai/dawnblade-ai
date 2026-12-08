@@ -4,7 +4,7 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 31 — CEO session_013xG9x9nr4Xh6B59S4jvgU2, 2026-12-08, at v7.60)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 32 — CEO session_013xG9x8HMWGr971rHV8MBpi, 2026-12-08, at v7.61)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
 §8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoffs 29–30's DONE paragraphs are in QUEUE-ARCHIVE.md.)
@@ -14,22 +14,19 @@ CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSO
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 31): v7.60 SHIPPED** (main = M13 S2b; server fn v268; livecheck ALL PASS; gate fail 0 skipped
-5, scenes, fairness, chaos clean; ladder not rerun: the flag is set by nobody, so no policy path moved). **S2b ✅:** `lean` on
-the state → `holdPlay` never auto-resolves (the window always opens); `judge.canRespond(g, seat)` (exported) asks ONE seat's
-own side, the lean client's auto-pass. `test/lean.test.js` (sabotaged): the lean rule + two passes land on the referee's
-board. **Spike `node tools/lean-spike.js 30 lean --lean`** (new flag): OK 89.8% · read-matched 4.9% · DIVERGED 3.4% · REFUSED
-1.9% (was 85.4/7.9/4.6/2.0); auto-pass reads `playableWhy`/`legal` 388/375 → 35/13 (the rest = P13 `.pitch`, slice d). Top
-readers now: `judge.js (anon)` 401 + `_loopId` 387 (the draw ruling), `prompts.js` 108 (slice c). Numbers: HIDDEN-HANDS.md §8 tail.
-**When the lean protocol sets `lean`:** it is a new top-level game key → WIRE_V bump then (not now: nobody sends it).
-**NEEDS A RULING (S2, asked of the user, default below):** the 20-unchanged-turns draw must be computable from PUBLIC facts
-under lean. Default proposal: hidden zones count by SIZE in `loopSig` on both boards (a hand that swaps cards without changing
-size reads "unchanged"). Measure the ladder's draw count before/after (`npm run play '' '' 3`).
+**DONE THIS THREAD (handoff 32): v7.61 SHIPPED** (main = M13 S2's draw; server fn v270; livecheck ALL PASS; gate fail 0
+skipped 5, scenes, fairness, chaos, trainchaos clean). **RULING (user, 2026-12-08) "20 unchanged turn plan sounds good to me!":**
+`judge.stillSig`/`loopSig` read hidden zones (hand, deck, intimidated, face-down arsenal/gear) by SIZE, the pitch as a set,
+on both boards. Ladder `npm run play '' '' 3` before/after IDENTICAL (816 games, 1 draw dash-boltyn-0, 0/0/0). Spike
+`--lean`: OK 89.8 → 92.3% · read-matched 4.9 → 2.4% · DIVERGED 3.4% · REFUSED 1.9%; `_loopId`+`judge.js (anon)` 788 → 29.
+`test/lean.test.js` +2 drills (sabotaged); `test/referee.test.js`'s `still` sabotage turned around (the tracker is public
+now). Possible follow-up: `R.seatView` may stop cutting `still` (it no longer leaks); not done. Top readers now: `prompts.js`
+108 (slice c), `effects.js` 94 + `executeInner` 58, `resolveClash` 34 (P5, slice e).
 **THE WORK (next) — M13 S2, in sub-slices from §8 (each measured; `node tools/lean-spike.js 30 lean` before/after; the
 policy-free ones need no A/B):**
    a. ✅ v7.59. (was: `view.js` keeps public markers on a placeholder (`_frozenBy`; then rerun the spike: thawFreeze → 0). Sharp's `laMask`
       deals into placeholder slots: check `determinize` keeps the marker, and A/B Sharp if it changes any pick.)
-   NEXT = c (owner-built prompts) — or the `_loopId` slice if the user rules on S2's draw default (still unanswered at 31).
+   ✅ the draw (v7.61, the `_loopId` slice). NEXT = c (owner-built prompts).
    b. ✅ v7.60. (was: The auto-pass: the lean reducer never asks whether the FOE could respond (the owner sends its own pass). Today's
       `someoneCanRespond` stays for the full-state referee; a `lean` flag on the state picks the owner-only rule. Drill: a
       lean seat's state after a pay equals lean(real after).
@@ -57,8 +54,8 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.60** on main. WIRE_V 54, DATA_VER sage-v19 (unchanged). Gate on v7.60: npm test fail 0 skipped 5, scenes,
-fairness, chaos clean; ladder/drives not rerun (lean flag unset); livecheck ALL PASS; server v7.60 deployed (fn version 268).
+**State:** live = **v7.61** on main. WIRE_V 54, DATA_VER sage-v19 (unchanged). Gate on v7.61: npm test fail 0 skipped 5, scenes,
+fairness, chaos, trainchaos clean; ladder rerun (identical); drives not rerun (no UI change); livecheck ALL PASS; server v7.61 deployed (fn v270).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps (trainchaos and livecheck need them): `npm install --prefix
 $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0

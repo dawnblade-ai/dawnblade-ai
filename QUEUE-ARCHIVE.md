@@ -2273,6 +2273,20 @@ new APP_VER BEFORE `livecheck.js` (curl the page until it does), or the handshak
 - **Supabase access / EVERY RELEASE / parked AI items / known limits:** unchanged, see the archived sections below.
 
 
+## SUPERSEDED (2026-12-08) — HANDOFF 31 DONE paragraph (CEO session_013xG9x9nr4Xh6B59S4jvgU2, at v7.60)
+
+**DONE THIS THREAD (handoff 31): v7.60 SHIPPED** (main = M13 S2b; server fn v268; livecheck ALL PASS; gate fail 0 skipped
+5, scenes, fairness, chaos clean; ladder not rerun: the flag is set by nobody, so no policy path moved). **S2b ✅:** `lean` on
+the state → `holdPlay` never auto-resolves (the window always opens); `judge.canRespond(g, seat)` (exported) asks ONE seat's
+own side, the lean client's auto-pass. `test/lean.test.js` (sabotaged): the lean rule + two passes land on the referee's
+board. **Spike `node tools/lean-spike.js 30 lean --lean`** (new flag): OK 89.8% · read-matched 4.9% · DIVERGED 3.4% · REFUSED
+1.9% (was 85.4/7.9/4.6/2.0); auto-pass reads `playableWhy`/`legal` 388/375 → 35/13 (the rest = P13 `.pitch`, slice d). Top
+readers now: `judge.js (anon)` 401 + `_loopId` 387 (the draw ruling), `prompts.js` 108 (slice c). Numbers: HIDDEN-HANDS.md §8 tail.
+**When the lean protocol sets `lean`:** it is a new top-level game key → WIRE_V bump then (not now: nobody sends it).
+**NEEDS A RULING (S2, asked of the user, default below):** the 20-unchanged-turns draw must be computable from PUBLIC facts
+under lean. Default proposal: hidden zones count by SIZE in `loopSig` on both boards (a hand that swaps cards without changing
+size reads "unchanged"). Measure the ladder's draw count before/after (`npm run play '' '' 3`).
+
 ## SUPERSEDED (2026-12-03) — HANDOFF (CEO session_013xG9xALLuEAwHyNSZ6qRjN, 2026-11-30, at v7.32)
 
 **PHASE: THE FIRST CLIENT IS TESTING (the user, all week from 2026-11-29).** The tester's reports ARE the work list.
