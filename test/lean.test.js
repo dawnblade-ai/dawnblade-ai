@@ -138,3 +138,54 @@ test("lean: a soak confirm the owner cannot pay is refused (the clamp would forg
   assert.equal(J.legal({...g, prompt: PM.promptToggleSel(PM.buildPrompt(g, soakSpec), 1)}, {t: "promptConfirm"}, 1), null);
   assert.equal(J.legal({...V.view(g, 0), lean: true, prompt: p}, {t: "promptConfirm"}, 1), null);
 });
+
+/* ---- S2c part 2: THE SEALED ANSWER (v7.63). A sheet that picks out of a hidden hand, and a pay that pitches from it,
+   is answered by index on the owner's state; `judge.seal` names the picked and pitched uids, so the OTHER seat's lean
+   state (the named cards revealed into their slots) lands where the referee lands. ---- */
+function toSeal(k0, k1, want){
+  let g = {...S.match(k0, k1, "seal", 0), lean: true};
+  for(let k = 0; k < 1500 && !g.over; k++){
+    let moved = false;
+    for(const s of [0, 1]){
+      const raw = SP.act(g, s, {search: false}); if(!raw) continue;
+      const a = J.seal(g, raw, s);
+      if(a[want] && (want !== "cards" || g.prompt.zone === "hand")) return {g, s, raw, a};
+      const o = J.reduce(g, a, s); if(o.error) continue;
+      g = o.state; moved = true; break;
+    }
+    if(!moved) break;
+  }
+  return null;
+}
+/* the observer: its lean state, the uids the action names revealed in their slots */
+function observe(g, s, a){
+  const v = 1 - s, hid = V.hiddenUids(g, v);
+  let vg = {...leanOf(g, v), lean: true};
+  for(const u of [].concat(a.cards || [], a.pitch || [])) if(hid.has(String(u))) vg = V.reveal(vg, hid.get(String(u)));
+  return J.reduce(vg, a, s);
+}
+const pub = (g, s) => { const sd = g.sides[s]; return JSON.stringify({grave: (sd.grave || []).map(c => c.uid), pitch: (sd.pitch || []).map(c => c.uid),
+  banish: (sd.banish || []).map(c => c.uid), arsenal: sd.arsenal ? (sd.arsenal._faceUp ? sd.arsenal.uid : "down") : null, hand: (sd.hand || []).length, res: sd.res}); };
+for(const [k0, k1, want] of [["kayo", "bravo", "cards"], ["kayo", "iyslander", "pitch"]]){
+  test(`sealed ${want}: ${k0} v ${k1} — the observer's lean state lands on the referee's public board; unsealed it does not`, () => {
+    const f = toSeal(k0, k1, want);
+    assert.ok(f, "no sealed " + want + " in the drive");
+    const ref = J.reduce(f.g, f.a, f.s);
+    assert.equal(ref.error, null);
+    const obs = observe(f.g, f.s, f.a);
+    assert.equal(obs.error, null);
+    assert.equal(pub(obs.state, f.s), pub(ref.state, f.s));
+    /* the sabotage: the same answer unsealed names nothing to reveal, and the observer moves (or pitches) a placeholder */
+    const bare = observe(f.g, f.s, f.raw);
+    assert.ok(bare.error || pub(bare.state, f.s) !== pub(ref.state, f.s), "the unsealed answer should not land");
+  });
+}
+test("a sealed answer that names a card the sheet does not hold is refused on the full state; a lean placeholder slot is trusted", () => {
+  const f = toSeal("kayo", "bravo", "cards");
+  const bad = {...f.a, cards: [-999]};
+  assert.match(J.legal(f.g, bad, f.s) || "", /sealed answer names a card/);
+  assert.match(J.legal(f.g, {...f.a, cards: []}, f.s) || "", /names 0 cards for 1 picks/);
+  assert.equal(J.legal(f.g, f.a, f.s), null);
+  assert.equal(J.seal(f.g, {t: "pass"}, f.s).cards, undefined, "only a confirm is sealed");
+  assert.equal(J.seal(f.g, f.raw, 1 - f.s), f.raw, "only the sheet's owner seals");
+});

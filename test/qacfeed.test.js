@@ -42,5 +42,5 @@ test("FEED-1 — an instant-speed pitch names its seat (shared autoPitch, both b
   const fs = require("node:fs");
   const src = fs.readFileSync(require("node:path").join(__dirname, "../engine/effects.js"), "utf8");
   assert.equal((src.match(/Pitched \$\{p\.name\} at instant speed/g) || []).length, 0, "the unnamed 'Pitched …' line is back");
-  assert.equal((src.match(/\$\{sv\(act\(n\), "pitch"\)\} \$\{p\.name\} at instant speed/g) || []).length, 2, "both pitch loops name the seat");
+  assert.equal((src.match(/\$\{sv\(act\(n\), "pitch"\)\} \$\{p\.name\} at instant speed/g) || []).length, 1, "every pitch loop names the seat (one shared `pitchOne`, v7.63)");
 });

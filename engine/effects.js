@@ -6519,6 +6519,22 @@ function makeEffects(ctx){
     /* never a declared defender (v5.04): it is on the chain, and pitched
        it would both block and pay — `parser.handFree` is the one reader */
     const spendable = () => P.handFree(act(n)).filter(h=>keep.indexOf(h.uid) < 0);
+    const pitchOne = p => {
+      actMut(n).res += (p.pitch||0);
+      actMut(n).pitch = [...act(n).pitch, p];
+      actMut(n).hand = act(n).hand.filter(h=>h.uid!==p.uid);
+      n = L(n, `${sv(act(n), "pitch")} ${p.name} at instant speed (+${p.pitch||0}).`);
+    };
+    /* A SEALED PITCH (M13 S2c part 2): the owner named the cards it pitched
+       (`judge.seal`), in order. Each must still be spendable; whatever they
+       leave short falls back to the policy below. */
+    if(o && Array.isArray(o.only)) for(const u of o.only){
+      if(act(n).res >= cost) break;
+      const p = spendable().find(h => String(h.uid) === String(u));
+      if(!p) continue;
+      pitchOne(p);
+    }
+    if(o && Array.isArray(o.only) && act(n).res >= cost) return n;
     if(o && o.exact && act(n).res < cost){
       const pool = spendable();
       if(pool.length <= 12){
@@ -6527,10 +6543,7 @@ function makeEffects(ctx){
         if(!set) return null;
         for(const i of set.idxs){
           const p = pool[i];
-          actMut(n).res += (p.pitch||0);
-          actMut(n).pitch = [...act(n).pitch, p];
-          actMut(n).hand = act(n).hand.filter(h=>h.uid!==p.uid);
-          n = L(n, `${sv(act(n), "pitch")} ${p.name} at instant speed (+${p.pitch||0}).`);
+          pitchOne(p);
         }
         return act(n).res < cost ? null : n;
       }
@@ -6538,10 +6551,7 @@ function makeEffects(ctx){
     while(act(n).res < cost && spendable().length){
       const pool = spendable();
       const p = pool.map(h=>({h,v:advValue(h,n,{runeDmg:bAct(n).runeDmg})})).sort((a,b)=>a.v-b.v || a.h.uid-b.h.uid)[0].h;
-      actMut(n).res += (p.pitch||0);
-      actMut(n).pitch = [...act(n).pitch, p];
-      actMut(n).hand = act(n).hand.filter(h=>h.uid!==p.uid);
-      n = L(n, `${sv(act(n), "pitch")} ${p.name} at instant speed (+${p.pitch||0}).`);
+      pitchOne(p);
     }
     return act(n).res < cost ? null : n;
   };
@@ -6913,10 +6923,10 @@ function makeEffects(ctx){
     return n;
   }
 
-  const applyAnswer = (s, prompt) => {
-    return fileDestroyedGear(applyAnswerInner(s, prompt));     /* v4.79 */
+  const applyAnswer = (s, prompt, ao) => {
+    return fileDestroyedGear(applyAnswerInner(s, prompt, ao));     /* v4.79; `ao.pitch`: a sealed pitch (judge.seal) */
   };
-  const applyAnswerInner = (s, prompt) => {
+  const applyAnswerInner = (s, prompt, ao) => {
     const p = prompt;
     if(!p || !promptReady(p)) return s;
     /* AND A "DESTROY THIS" PRICE WHOSE PIECE IS GONE IS NOT AN ANSWER
@@ -6976,7 +6986,7 @@ function makeEffects(ctx){
        pitch here the clamp would hand them the prevention for free, which
        is a keyword strictly better than printed. */
     if(r.pay > 0){
-      if(act(n).res < r.pay){ const paid = autoPitch(n, r.pay, null, {exact: !!p.exactPitch}); if(paid) n = paid; }
+      if(act(n).res < r.pay){ const paid = autoPitch(n, r.pay, null, {exact: !!p.exactPitch, only: ao && ao.pitch}); if(paid) n = paid; }
       const ps = actMut(n); ps.res = Math.max(0, ps.res - r.pay);
     }
     if(_lateMsgs) r.msgs.forEach(m => { n = L(n, m); });

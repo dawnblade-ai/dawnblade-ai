@@ -1,3 +1,13 @@
+## v7.63 — Alpha M13: S2c, second part (the sealed answer)
+
+- A sheet that picks out of a hidden zone is answered by INDEX, and on the other seat's lean state that index lands on a
+  placeholder; a pay's pitch was chosen by the owner's policy out of a hand the other seat cannot read. `judge.seal(g, a,
+  seat)` (owner-side, deterministic) stamps a `promptConfirm` with `cards` (the picked uids) and `pitch` (the uids its pay
+  pitches). The referee refuses a `cards` that does not match the sheet (`sealWhy`); a lean state puts the named card where
+  its placeholder sat (`unseal`); `effects.autoPitch` pitches exactly `pitch` (`only`), the policy covering any shortfall.
+  One shared `pitchOne` body for every pitch loop. WIRE_V 54 → 55. `test/lean.test.js` +3 drills (each sabotaged).
+- **Spike** (`node tools/lean-spike.js 30 lean --lean`, now sealing): DIVERGED 875 → 834; `prompts.js` reads 75 → 32.
+
 ## v7.62 — Alpha M13: S2c, first part (a pay or soak sheet's reach is its owner's)
 
 - A pay or soak sheet's reach (`avail`: floating resources + the hand's pitch summed) read every hidden card in the

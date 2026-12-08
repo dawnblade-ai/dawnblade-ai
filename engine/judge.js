@@ -651,6 +651,60 @@ function sheetReachWhy(g, p){
   const reach = (sd.res || 0) + hand.reduce((a, c) => a + ((c && c.pitch) || 0), 0);
   return reach >= need ? null : sd.name + " cannot reach " + need + " (only " + reach + " from pool and hand)";
 }
+/* THE SEALED ANSWER (M13 S2c part 2). A sheet that picks out of a hidden
+   zone (a hand, a deck, a face-down arsenal) is answered by INDEX, and on the
+   other seat's lean state that index lands on a placeholder: it cannot move
+   the real card, and a pay's pitch is chosen by the owner's policy out of a
+   hand the other seat cannot read. So the OWNER seals its confirm: `cards`
+   names the picked uids (in `sel` order) and `pitch` the cards the pay
+   pitches, in order. The reducer checks `cards` against the sheet (a full
+   state refuses a mismatch; a lean state puts the named card where its
+   placeholder sat) and pitches exactly `pitch`. Built on the OWNER's state,
+   deterministic; any other action passes through unchanged. */
+const sealable = (g, a, seat) => !!(a && a.t === "promptConfirm" && g && g.prompt && (g.prompt.side || 0) === seat);
+function seal(g, a, seat){
+  if(!sealable(g, a, seat)) return a;
+  const p = g.prompt, out = {...a};
+  delete out.cards; delete out.pitch;
+  const picked = (p.sel || []).map(i => (p.cards || [])[i]).filter(Boolean);
+  if(Array.isArray(p.cards) && picked.length) out.cards = picked.map(c => c.uid);
+  const r = reduce(g, out, seat);
+  if(!r.error){
+    const before = new Set((at(g, seat).pitch || []).map(c => String(c.uid)));
+    const fresh = (at(r.state, seat).pitch || []).filter(c => c && !before.has(String(c.uid))
+      && (at(g, seat).hand || []).some(h => h && String(h.uid) === String(c.uid)));
+    if(fresh.length) out.pitch = fresh.map(c => c.uid);
+  }
+  return out;
+}
+/* A sealed confirm's `cards` against the sheet: null when it matches (or a
+   lean state's placeholder stands at the slot), else the refusal. */
+function sealWhy(g, a){
+  const p = g.prompt;
+  if(a.pitch != null && (!Array.isArray(a.pitch) || a.pitch.some(u => u == null || typeof u === "object"))) return "the sealed pitch is not a list of cards";
+  if(a.cards == null) return null;
+  const sel = p.sel || [];
+  if(!Array.isArray(a.cards) || a.cards.length !== sel.length) return "the sealed answer names " + (Array.isArray(a.cards) ? a.cards.length : 0) + " cards for " + sel.length + " picks";
+  for(let k = 0; k < sel.length; k++){
+    const c = (p.cards || [])[sel[k]];
+    if(!c) return "the sealed answer names a card the sheet does not hold";
+    if(String(c.uid) === String(a.cards[k])) continue;
+    if(g.lean && c.hidden === true && /^\?/.test(String(c.uid))) continue;
+    return "the sealed answer names a card the sheet does not hold";
+  }
+  return null;
+}
+/* On a lean state, the named card replaces its placeholder in the sheet (it
+   was revealed into its zone when the action arrived). */
+function unseal(g, a){
+  if(!g.lean || !Array.isArray(a.cards)) return g;
+  const p = g.prompt, sd = at(g, p.side || 0), cards = (p.cards || []).slice();
+  const find = u => ["hand", "deck", "pitch", "grave", "banish", "soul"].reduce((f, z) => f || (sd[z] || []).find(c => c && String(c.uid) === String(u)), null)
+    || (sd.arsenal && String(sd.arsenal.uid) === String(u) ? sd.arsenal : null);
+  let hit = false;
+  (p.sel || []).forEach((i, k) => { const c = cards[i]; if(c && c.hidden === true && String(c.uid) !== String(a.cards[k])){ const r = find(a.cards[k]); if(r){ cards[i] = r; hit = true; } } });
+  return hit ? {...g, prompt: {...p, cards}} : g;
+}
 function autoAnswer(g, o){
   const p = g && g.prompt;
   if(!p) return null;
@@ -1003,7 +1057,8 @@ function legal(g, a, seat){
     if(seat !== (g.prompt.side || 0)) return "that sheet is not addressed to you";
     if(a.t === "promptConfirm" && !PM.promptReady(g.prompt))
       return "the sheet is not answered yet";
-    if(a.t === "promptConfirm" && g.prompt.avail == null) return sheetReachWhy(g, g.prompt);
+    if(a.t === "promptConfirm" && g.prompt.avail == null){ const w = sheetReachWhy(g, g.prompt); if(w) return w; }
+    if(a.t === "promptConfirm") return sealWhy(g, a);
     return null;
   }
   if(PROMPT_ACTIONS.indexOf(a.t) >= 0) return "there is no sheet to answer";
@@ -4140,7 +4195,8 @@ function reduce(g, a, seat){
     case "promptConfirm": {
       const owed = soakOwed(n, seat);
       if(owed){ n = owed; break; }
-      n = withEffects(n, (fx, s2) => fx.applyAnswer(s2, s2.prompt));
+      n = unseal(n, a);
+      n = withEffects(n, (fx, s2) => fx.applyAnswer(s2, s2.prompt, a.pitch != null ? {pitch: a.pitch} : null));
       break;
     }
 
@@ -6033,7 +6089,7 @@ function moves(g, seat){
   return out;
 }
 
-return {canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
+return {seal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
         playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,

@@ -217,7 +217,7 @@ test("promptConfirm pays out to the prompt's SIDE, not always to seat 0", () => 
      a source guard aimed at the wrong file PASSES BY FINDING NOTHING.
      Repointed, with both anchors asserted found. */
   const EFFECTS = require("./helpers/extract.js").effects();
-  const a0 = EFFECTS.indexOf("  const applyAnswer = (s, prompt) => {");
+  const a0 = EFFECTS.indexOf("  const applyAnswer = (s, prompt, ao) => {");
   const b0 = EFFECTS.indexOf("  const fileAttack = (s2, card, from) => {");
   assert.ok(a0 > 0 && b0 > a0, "anchors moved — repoint this drill deliberately");
   const body = EFFECTS.slice(a0, b0);

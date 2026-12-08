@@ -382,7 +382,9 @@
    auto-pitch inside the answer and never open the payment. By hand. */
 /* 53 -> 54 AT v7.41: a non-attack PLAY may carry `target` (J35: arcane "any target" aimed at an ally, so both peers must parse
    "any target" alike), and `pend` gains `hitSrc` (J37: the cards that put a "when this hits" clause on the link). */
-const WIRE_V = 54;
+/* 54 -> 55 AT v7.63: a `promptConfirm` may carry `cards` (the picked uids, in `sel` order) and `pitch` (the uids its pay
+   pitches): the SEALED ANSWER (`judge.seal`, M13 S2c part 2). The referee checks `cards` against the sheet. */
+const WIRE_V = 55;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

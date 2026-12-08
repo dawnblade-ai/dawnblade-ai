@@ -104,7 +104,7 @@ outer: for(let i = 0; i < heroes.length; i++) for(let j = 0; j < heroes.length; 
   for(let k = 0; k < 3000 && !g.over; k++){
     let moved = false;
     for(const s of [0, 1]){
-      const a = SP.act(g, s, {search: false});
+      const a = J.seal(g, SP.act(g, s, {search: false}), s);   /* S2c part 2: the owner seals its confirm */
       if(!a) continue;
       const out = J.reduce(g, a, s);
       if(out.error) continue;
