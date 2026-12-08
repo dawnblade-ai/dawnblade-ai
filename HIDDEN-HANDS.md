@@ -401,3 +401,48 @@ switch in `engine/view.js` (`SWITCHES`); drilled in `test/view.test.js`.
 3. *"Is the order of pitched cards on the deck bottom known to the opponent?"* —
    **"No."** `PITCH_ORDER_PUBLIC: false`. The known bottom block (CR 4.4.3's end
    phase) is a set to the opponent, in canonical order; its owner knows the order.
+
+---
+
+## 8. Lean spike (M13 S1, 2026-12-08, v7.58)
+
+`tools/lean-spike.js` (`node tools/lean-spike.js 30 lean --ex`, ~80 s). Each seat runs `judge.reduce` on its LEAN
+state: its own side whole (it shuffled its own deck), the foe's hidden cards as `view.js` placeholders, the real
+rng standing in for the joint seed, and only the foe cards an action names revealed. Every foe placeholder is a
+tracing Proxy: a read of any field but its uid is charged to the first `judge|effects|prompts|priority.js` frame.
+30 games, 12,618 steps, 25,236 seat-steps:
+
+| result | seat-steps |
+|---|---|
+| OK (no read, no difference) | 21,556 (85.4%) |
+| READ a hidden card but the result matched | 2,003 (7.9%) |
+| DIVERGED from lean(after) | 1,173 (4.6%) |
+| REFUSED on the lean state (482 of 504 = affordability before the pitch, P13) | 504 (2.0%) |
+
+**The ranked list for S2** (seat-steps behind a divergence; lines from `--ex`):
+1. **The pending card is a placeholder to the observer** (`judge.js legal` :1342 :1361, `playableWhy` :1785, `effects.js`
+   :4791): `payConfirm` re-validates the card being played from the foe's hand; the play action named it, but the
+   observer's hand slot is still a placeholder (CR 3.0.4d says it is public). ~390. Fix: the slot stays revealed
+   from the play action until the play resolves or is cancelled.
+2. **The dead-position detector** (`judge.js _loopId` :3999 and its caller :4009, `judge.stalemateCheck`) names
+   every card in every zone, hidden ones included. ~400. Fix: hash a hidden zone by count (and placeholder),
+   never by name.
+3. **Affordability before the pitch (P13)**: 482 observer refusals (hero powers, weapons, cards). Fix: the
+   observer cannot check it; the actor's pitch picks carry the cards, and the legality check moves to the
+   end-of-game audit (or `legal` trusts a foe's pay as a promise the replay verifies).
+4. **Owner-side prompts built from a hidden zone** (`prompts.js` :643 `.pitch`, `effects.js` :6540 :6837): the foe's
+   prompt lists its own hidden cards. ~150. Fix: the prompt is the OWNER's (built on the owner's client); the
+   observer receives only the answer.
+5. **Freeze on a face-down arsenal** (`effects.js thawFreeze` :11075 `_frozenBy`): a public marker that the
+   placeholder drops. ~110. Fix: `view.js` keeps public markers (`_frozenBy`) on a placeholder.
+6. **Mid-resolution deck reveals** (`effects.js executeInner` :7325 :7654, `resolveClash`, `clearKnown` :4241,
+   `stamp` :766): clash, boost, deck-top banish, draws into known slots. ~150. Fix: a resolution reveal from the
+   owner (a protocol round trip; P5).
+7. **Hand-holds-X checks** (Azalea's arrow, Blaze's and Arakni's hero powers, Carrion Crown): 21 refusals. Same
+   as 3: the actor's choice carries the card; the audit checks it.
+8. **No read, still differs** (no engine frame): the foe's pitch order (45, P12), a foe's draw/deck move (37), a
+   foe's hand change (17), `revealed` (13), Boltyn's charge (`_chgWay`, 8), `builds/*/startGrave` (12).
+9. **`arsenal` names its card**: the action carries a uid that must stay hidden (P3). The spike reveals it, so it
+   shows only as `sides/FOE/arsenal`. Fix: a slot handle.
+
+Reads that matched today (7.9%) are the same paths at a time the answer happened not to matter: S2 fixes them too.
