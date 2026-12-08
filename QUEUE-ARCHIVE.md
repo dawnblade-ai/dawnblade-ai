@@ -1,5 +1,32 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS — (ALPHA CHAPTER, HANDOFF 28 — CEO session_013xG9xCKSsHAvCuZNPi8XGJ, 2026-12-08, at v7.58) (archived 2026-12-08)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and §4
+(grep the rest), and LESSONS.md's last entry ("M12 (close-out, handoff 28)").** Grep everything else. (Handoff 27's head is in
+QUEUE-ARCHIVE.md.)
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 28 = go; `show <id> --out $SP`, never a
+report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
+it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
+two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
+
+**DONE THIS THREAD (handoff 28): M12 ✅.** `tools/board-ab.js` prints an ORDER line (wins gained going 1st / 2nd). The three
+boards at seeds 4-15 and 16-27 under both pilots (totals reproduce handoffs 25-27): Briar gains both orders on all four runs; Fai
+and Azalea each have ONE losing order cell on one block only (Fai Sharp 1st -1; Azalea Sharp 2nd -7, its other block +3) — not
+replicated, so no `.1st|.2nd` keys; `data/boards.js` unchanged. **UNSHIPPED on branch `claude/pensive-faraday-ndq7v0`** (2
+commits: board-ab.js ORDER line + the LESSONS entry): merge it into main with the next release (tool + doc only, no APP_VER
+needed on its own). Standing rule: re-measure the boards after every re-pin/pilot change (Azalea Sharp 2nd first).
+**M12 depth left optional (the user's call):** a second screen pass with fresh seeds (top 3 lines per printed hero straight to
+12-seed runs); deck size toward 40 (two-card cuts).
+**THE WORK (next) — M13, the lean protocol, in slices (each a release, measured):**
+1. **S1 SPIKE (measure before building):** a tool (`tools/lean-spike.js`) that replays self-play logs for all heroes with each
+   seat's reducer on a state whose FOE hidden zones (hand, face-down arsenal, deck, unrevealed pitch order) are opaque uids
+   (`view.js` `view`/`hiddenUids` give the masking), feeding identities only when an action makes a card public. Report, per
+   hero, the FIRST divergence and its cause (a reducer path reading a foe hidden card: draws, "at random", reveals/look-at,
+   deck search, a foe's hidden-zone choice that must become the owner's prompt). The census is HIDDEN-HANDS.md §2. Output = the
+   ranked list of reducer paths to fix; ship the tool + the list, no engine change.
+
 ### PREVIOUS — (ALPHA CHAPTER, HANDOFF 16 — CEO session_013xG9xBM7Yx3BVRd1YSxjLm, 2026-12-07, at v7.51) (archived 2026-12-07 by session_013xG9xCjdgBwe41urC2nhyx, word for word)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s PART 2 (M11 row), CHANGELOG's top (v7.50, v7.51) and LESSONS.md's last entry

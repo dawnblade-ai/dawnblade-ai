@@ -4,32 +4,43 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 28 — CEO session_013xG9xCKSsHAvCuZNPi8XGJ, 2026-12-08, at v7.58)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 29 — CEO session_013xG9xBvfuk6jh6qww7X6Cj, 2026-12-08, at v7.58)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and §4
-(grep the rest), and LESSONS.md's last entry ("M12 (close-out, handoff 28)").** Grep everything else. (Handoff 27's head is in
-QUEUE-ARCHIVE.md.)
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
+§8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoff 28's head is in QUEUE-ARCHIVE.md.)
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 28 = go; `show <id> --out $SP`, never a
-report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
-it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
-two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 29: fixed 24 · seen 5 · wontfix 6; `show <id>
+--out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
+the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
+(`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 28): M12 ✅.** `tools/board-ab.js` prints an ORDER line (wins gained going 1st / 2nd). The three
-boards at seeds 4-15 and 16-27 under both pilots (totals reproduce handoffs 25-27): Briar gains both orders on all four runs; Fai
-and Azalea each have ONE losing order cell on one block only (Fai Sharp 1st -1; Azalea Sharp 2nd -7, its other block +3) — not
-replicated, so no `.1st|.2nd` keys; `data/boards.js` unchanged. **UNSHIPPED on branch `claude/pensive-faraday-ndq7v0`** (2
-commits: board-ab.js ORDER line + the LESSONS entry): merge it into main with the next release (tool + doc only, no APP_VER
-needed on its own). Standing rule: re-measure the boards after every re-pin/pilot change (Azalea Sharp 2nd first).
-**M12 depth left optional (the user's call):** a second screen pass with fresh seeds (top 3 lines per printed hero straight to
-12-seed runs); deck size toward 40 (two-card cuts).
-**THE WORK (next) — M13, the lean protocol, in slices (each a release, measured):**
-1. **S1 SPIKE (measure before building):** a tool (`tools/lean-spike.js`) that replays self-play logs for all heroes with each
-   seat's reducer on a state whose FOE hidden zones (hand, face-down arsenal, deck, unrevealed pitch order) are opaque uids
-   (`view.js` `view`/`hiddenUids` give the masking), feeding identities only when an action makes a card public. Report, per
-   hero, the FIRST divergence and its cause (a reducer path reading a foe hidden card: draws, "at random", reveals/look-at,
-   deck search, a foe's hidden-zone choice that must become the owner's prompt). The census is HIDDEN-HANDS.md §2. Output = the
-   ranked list of reducer paths to fix; ship the tool + the list, no engine change.
+**DONE THIS THREAD (handoff 29): M13 S1 ✅ (tool + doc, no engine change).** `tools/lean-spike.js`: each seat reduces on
+its LEAN state (own side whole, the foe's hidden cards = `view.js` placeholders wrapped in tracing Proxies, real rng = the
+joint seed, only action-named foe cards revealed); a read of a hidden card is charged to its judge/effects/prompts frame.
+30 games, 25,236 seat-steps: OK 85.4% · read-but-matched 7.9% · DIVERGED 4.6% · REFUSED 2.0% (482/504 = P13 affordability).
+The ranked fix list is HIDDEN-HANDS.md §8 (top: the auto-pass `someoneCanRespond` reads the foe's hand ~390; the dead-position
+detector `_loopId` names hidden cards ~400; P13 482; owner prompts built from a hidden zone ~150; `_frozenBy` lost on a
+placeholder ~110; mid-resolution deck reveals ~150). **UNSHIPPED on branch `claude/eager-maxwell-yd0pym`** (M12's two commits
+from `claude/pensive-faraday-ndq7v0`, fast-forwarded, + S1's two): tool + doc only; merge into main with the next release.
+**NEEDS A RULING (S2, asked of the user, default below):** the 20-unchanged-turns draw must be computable from PUBLIC facts
+under lean. Default proposal: hidden zones count by SIZE in `loopSig` on both boards (a hand that swaps cards without changing
+size reads "unchanged"). Measure the ladder's draw count before/after (`npm run play '' '' 3`).
+**THE WORK (next) — M13 S2, in sub-slices from §8 (each measured; `node tools/lean-spike.js 30 lean` before/after; the
+policy-free ones need no A/B):**
+   a. `view.js` keeps public markers on a placeholder (`_frozenBy`; then rerun the spike: thawFreeze → 0). Sharp's `laMask`
+      deals into placeholder slots: check `determinize` keeps the marker, and A/B Sharp if it changes any pick.
+   b. The auto-pass: the lean reducer never asks whether the FOE could respond (the owner sends its own pass). Today's
+      `someoneCanRespond` stays for the full-state referee; a `lean` flag on the state picks the owner-only rule. Drill: a
+      lean seat's state after a pay equals lean(real after).
+   c. Owner-built prompts (prompts.js :643, effects.js :6540 :6837): a prompt over a hidden zone is built and answered by its
+      owner; the observer gets the answer only.
+   d. P13 + "hand holds X": `legal` on the lean state trusts a foe's cost claim; the S4 replay is the check.
+   e. Mid-resolution reveals (clash, boost, deck-top banish, draws into known slots): an owner reveal message (P5).
+   f. `arsenal` names its card: a slot handle (P3). Then the S2 drill (every hero's self-play reproduces the same `wire.hash`
+      on both lean states) closes S2.
+**Carried from M12:** re-measure the boards after every re-pin/pilot change (`tools/board-ab.js`, Azalea Sharp 2nd first);
+M12 depth (a second screen pass, deck size toward 40) is the user's call.
+**The M13 slices after S1** (unchanged; a–f above are S2's parts):
 2. **S2** the reducer accepts opaque foe uids (fix S1's list in effects.js/judge.js, one shared body; owner-answered prompts);
    drill: every hero's self-play reproduces the same `wire.hash` on both seats' opaque states.
 3. **S3** commit: each seat shuffles its own deck with a private seed, sends the seed hash + board hash (lobby.js already
