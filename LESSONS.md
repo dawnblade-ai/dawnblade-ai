@@ -15003,3 +15003,11 @@ Handoff 27: Boltyn's screen had six lines at +6..+10 of 128 (blocks up to 3/0); 
 two at 0/11 blocks). Same shape as Fai's positive screen (handoff 26), opposite outcome: the screen plays the default board
 once, so its baseline is one draw. Briar's two leads (+11, +9) held on all eight runs and their pair beat both singles.
 Lesson: never read a screen's magnitude; read only its ranking, and let 12-seed fresh runs under both pilots decide.
+
+## M12 (close-out, handoff 28): the turn-order split — no board earns an order key
+`tools/board-ab.js` now prints an ORDER line (wins gained going 1st / 2nd, of 192 each at 12 seeds). The three boards at seeds
+4-15 and 16-27, Steady and Sharp (totals reproduce handoffs 25-27 exactly): **Briar** gains in both orders on all four runs
+(1st +4..+11, 2nd +6..+15). **Fai** gains going 2nd on all four (+7..+19); going 1st +4, +6, +8 and one -1 (Sharp 4-15).
+**Azalea** gains going 1st on all four (+8..+10); going 2nd Steady +26, +12, but Sharp +3 then -7 (pooled -4/384 — the
+weakest cell). No order lost on BOTH blocks of a pilot, so no `.1st|.2nd` key: one board per hero, both orders. M12 ✅.
+Re-measure Azalea Sharp going 2nd first after any pilot change (it is the cell most likely to flip).
