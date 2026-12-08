@@ -38,6 +38,15 @@ const CANDIDATES = {
      Sharp at seeds 16-27 (-9, -1), and the pair -14: the printed list stands until a pilot change */
   enigma: [[["Big Blue Sky", null, 1]],
            [["Astral Etchings", 1, 1]]],
+  /* --screen briar (handoff 27): Arcane Polarity (1) +11, Cloud Cover (1) +9 of 128; the pair won all four runs (seeds 4-15
+     and 16-27 x Steady/Sharp: +19 +17 / +16 +15); Cloud Cover alone +1 Steady at 16-27 */
+  briar: [[["Cloud Cover", 1, 1], ["Arcane Polarity", 1, 1]],
+          [["Cloud Cover", 1, 1]]],
+  /* --screen viserai (handoff 27): Shrill of Skullform (1) +11 (0 at 12 seeds), Mauvrion Skies (3) +8, (1) +7; Mauvrion (1)
+     alone lost Sharp (-5), the Mauvrion pair +12/+12 at seeds 4-15 */
+  viserai: [[["Mauvrion Skies", 1, 1], ["Mauvrion Skies", 3, 1]]],
+  /* --screen boltyn (handoff 27): Duty Bound Blitz (1) +10, Courageous Steelhand (1) +10 of 128; both -19/384 Steady at 12 seeds
+     (0/11 blocks). Arakni, bravo, dash, lyath, prism screened flat (best +5): printed */
   /* MATCHUPS.md: Figment of Hope 66% idle, Lay Low 47% */
   prism: [[["Figment of Hope", null, 4]],
           [["Figment of Hope", null, 4], ["Lay Low", null, 2]]],
