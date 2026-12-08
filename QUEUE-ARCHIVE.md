@@ -5514,3 +5514,13 @@ the owner cannot reach (the pay clamp would forgive it; an observer's placeholde
 `avail` from the non-addressed seat on EVERY state (it leaked the foe's hand pitch total). Drills: `test/lean.test.js` +3
 (sabotaged), `test/view.test.js`'s laMask reference counts "foe sheet's reach" apart. Spike `--lean`: DIVERGED 907 → 875,
 `prompts.js` 108 → 75. Ladder identical (816 games, 1 draw, 0/0/0).
+
+
+### Handoff 34's DONE note (moved at handoff 35)
+
+**DONE THIS THREAD (handoff 34): v7.63 SHIPPED** (S2c part 2, THE SEALED ANSWER; handoff 33's v7.62 DONE note → QUEUE-ARCHIVE.md).
+`judge.seal(g, a, seat)` (owner-side, deterministic, runs one `reduce`) stamps a `promptConfirm` with `cards` (picked uids, `sel`
+order) and `pitch` (uids its pay pitches). `legal` → `sealWhy` refuses a `cards` the sheet does not hold (a lean placeholder slot is
+trusted); `reduce` → `unseal` swaps the revealed card in for its placeholder on a lean state; `effects.autoPitch(…, {only})` pitches
+exactly `pitch` (one shared `pitchOne` body). WIRE_V 55. Drills `test/lean.test.js` +3 (sabotaged). Spike (now seals): DIVERGED 875 →
+834, `prompts.js` 75 → 32, `faceUpArsenal` 18 → 8 (HIDDEN-HANDS §8 tail).
