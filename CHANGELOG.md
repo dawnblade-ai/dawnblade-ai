@@ -1,3 +1,13 @@
+## v7.61 — Alpha M13: S2's draw (the dead-position draw reads public facts only)
+
+- **RULING (user, 2026-12-08):** the 20-unchanged-turns draw counts hidden zones by SIZE. `judge.stillSig` and `loopSig`
+  read the hand, deck, face-down banish, and a face-down arsenal or gear card by count only, and the pitch zone as a set, on
+  both boards. A hand that swaps cards without changing size reads "unchanged". So each lean seat reaches the referee's verdict.
+  `test/lean.test.js` (sabotaged): both seats' lean states read the referee's signatures.
+- **Ladder** (`npm run play '' '' 3`, before/after): 816 games, 1 draw (the same game, dash-boltyn-0), 0 refusals, violations or stalls.
+- **Spike** (`node tools/lean-spike.js 30 lean --lean`): OK 89.8% → 92.3% · read-but-matched 4.9% → 2.4%; the `_loopId` and
+  draw-census reads (387 + 401) → 29.
+
 ## v7.60 — Alpha M13: S2b (the auto-pass asks only your own side)
 
 - **S2b:** with `lean` on the state (set by nobody yet; the lean protocol will), a held play's window ALWAYS opens and each

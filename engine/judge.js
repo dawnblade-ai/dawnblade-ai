@@ -3986,10 +3986,22 @@ const _uidList = z => {
   if(v === undefined){ v = _uidListRaw(z); _uidMemo.set(z, v); }
   return v;
 };
+/* RULING (user, 2026-12-08): "20 unchanged turn plan sounds good to me!" — asked (M13 S2, HIDDEN-HANDS.md §8) whether the
+   dead-position draw may be computed from PUBLIC facts only, so a lean seat (which holds the foe's hidden cards as
+   placeholders) reaches the same verdict as the referee: hidden zones count by SIZE on both boards and for both seats. A
+   hand that swaps cards without changing size reads "unchanged"; so does a deck. HIDDEN here is what no OTHER seat may
+   tie to its slot, the same for every observer: the hand, the deck, the banished face down (`intimidated`), a face-down
+   arsenal card, face-down gear. The pitch zone's ORDER is private too, so `stillSig` reads it as a set. The soul is
+   public (RULING 2026-11-07). Neither tracker ever reads a hidden card (lean-spike: `_loopId` was 387 reads). */
+const HIDDEN_ZONES = new Set(["deck", "hand", "intimidated"]);
+const _faceDownAt = (z, c) => !!c && ((z === "arsenal" && !c._faceUp) || (z === "gear" && c._faceDown));
+const _pubUids = z => _uidList((z || []).filter(c => !_faceDownAt("gear", c))) + "#" + (z || []).filter(c => _faceDownAt("gear", c)).length;
 function stillSig(g){
   return (g.sides || []).map(sd =>
-    sd.hp + "|" + STILL_ZONES.map(z => _uidList(sd[z])).join("/") + "|"
-    + (sd.arsenal && sd.arsenal.uid != null ? sd.arsenal.uid : "-") + "|" + _uidList(sd.intimidated)
+    sd.hp + "|" + STILL_ZONES.map(z => HIDDEN_ZONES.has(z) ? "n" + (sd[z] || []).length
+      : z === "pitch" ? (sd.pitch || []).map(e => String(e && e.uid)).sort().join(".")
+      : z === "gear" ? _pubUids(sd.gear) : _uidList(sd[z])).join("/") + "|"
+    + (!sd.arsenal ? "-" : _faceDownAt("arsenal", sd.arsenal) ? "#" : (sd.arsenal.uid != null ? sd.arsenal.uid : "-")) + "|" + (sd.intimidated || []).length
   ).join("||");
 }
 const decksSpent = g => (g.sides || []).every(sd => !(sd.deck || []).length);
@@ -4002,11 +4014,18 @@ const _loopId = e => {
   return String(e.uid != null ? e.uid : (c.uid != null ? c.uid : "?"));
 };
 const _loopSet = z => (z || []).map(_loopId).sort().join(".");
+/* a zone's public face in the LOOP census: a hidden zone by its size, face-down gear by its count (see stillSig's RULING) */
+const _loopZone = (sd, z) => HIDDEN_ZONES.has(z) ? "n" + (sd[z] || []).length
+  : z === "gear" ? _loopSet((sd.gear || []).filter(c => !_faceDownAt("gear", c))) + "#" + (sd.gear || []).filter(c => _faceDownAt("gear", c)).length
+  : _loopSet(sd[z]);
 function loopSig(g){
   return (g.sides || []).map(sd => {
     const names = {};
     for(const z of STILL_ZONES) for(const e of (sd[z] || [])){
-      const c = e && e.card ? e.card : e;
+      if(!e || e.uid == null) continue;
+      /* a hidden piece is named only by its uid (never its card); its counters still show (they are public) */
+      if(HIDDEN_ZONES.has(z) || _faceDownAt(z, e)){ names[e.uid] = "#"; continue; }
+      const c = e.card ? e.card : e;
       if(c && c.uid != null) names[c.uid] = _loopId(e);
     }
     const ctr = Object.keys(sd.counters || {}).map(u => {
@@ -4014,8 +4033,8 @@ function loopSig(g){
       const held = Object.keys(bag).filter(k => bag[k]).sort().map(k => k + bag[k]).join(",");
       return held ? (names[u] || u) + "{" + held + "}" : "";
     }).filter(Boolean).sort().join(";");
-    return sd.hp + "|" + STILL_ZONES.map(z => _loopSet(sd[z])).join("/") + "|"
-      + (sd.arsenal ? _loopId(sd.arsenal) : "-") + "|" + _loopSet(sd.intimidated) + "|" + ctr;
+    return sd.hp + "|" + STILL_ZONES.map(z => _loopZone(sd, z)).join("/") + "|"
+      + (!sd.arsenal ? "-" : _faceDownAt("arsenal", sd.arsenal) ? "#" : _loopId(sd.arsenal)) + "|" + (sd.intimidated || []).length + "|" + ctr;
   }).join("||");
 }
 const DRAW_LINE = "Draw \u2014 nothing can change any more, so neither hero can win.";

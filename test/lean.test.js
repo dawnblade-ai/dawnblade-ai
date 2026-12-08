@@ -65,3 +65,36 @@ test("canRespond(g, seat) asks only that seat's side: the foe's hand masked to p
     assert.equal(J.canRespond({...v, sides, rng: g.rng}, s), J.canRespond(g, s));
   }
 });
+
+/* M13 S2 (the draw, RULING user 2026-12-08): both dead-position trackers are computed from PUBLIC facts, so the
+   referee and each lean seat (its own side whole, the foe's hidden cards as placeholders) read the same signature. */
+const leanOf = (g, s) => { const v = V.view(g, s), sides = v.sides.slice(); sides[s] = g.sides[s]; return {...v, sides}; };
+test("lean: stillSig and loopSig read the same on the referee's state and on both seats' lean states", () => {
+  let seen = 0, hidden = 0;
+  for(const [k0, k1, sd] of [["boltyn", "kayo", "lean-d"], ["azalea", "dorinthea", "lean-e"], ["viserai", "bravo", "lean-f"]]){
+    let g = S.match(k0, k1, sd, 0);
+    for(let k = 0; k < 1500 && !g.over; k++){
+      if(k % 7 === 0){
+        const st = J.stillSig(g), lp = J.loopSig(g);
+        for(const s of [0, 1]){ const l = leanOf(g, s);
+          assert.equal(J.stillSig(l), st, "stillSig differs for seat " + s + " at step " + k);
+          assert.equal(J.loopSig(l), lp, "loopSig differs for seat " + s + " at step " + k); }
+        seen++; if(g.sides.some(x => (x.hand || []).length)) hidden++;
+      }
+      let moved = false;
+      for(const s of [0, 1]){ const a = SP.act(g, s, {search: false}); if(!a) continue;
+        const r = J.reduce(g, a, s); if(r.error) continue; g = r.state; moved = true; break; }
+      if(!moved) break;
+    }
+  }
+  assert.ok(seen >= 60 && hidden >= 30, "too few states judged: " + seen + "/" + hidden);
+});
+
+test("a hand that swaps cards without changing size reads unchanged; a size change does not", () => {
+  const g = S.match("boltyn", "kayo", "lean-g", 0), sd = g.sides[1];
+  assert.ok(sd.hand.length >= 1 && sd.deck.length >= 1);
+  const swapped = {...g, sides: [g.sides[0], {...sd, hand: [sd.deck[0], ...sd.hand.slice(1)], deck: [sd.hand[0], ...sd.deck.slice(1)]}]};
+  assert.equal(J.stillSig(swapped), J.stillSig(g)); assert.equal(J.loopSig(swapped), J.loopSig(g));
+  const drawn = {...g, sides: [g.sides[0], {...sd, hand: sd.hand.concat(sd.deck[0]), deck: sd.deck.slice(1)}]};
+  assert.notEqual(J.stillSig(drawn), J.stillSig(g)); assert.notEqual(J.loopSig(drawn), J.loopSig(g));
+});

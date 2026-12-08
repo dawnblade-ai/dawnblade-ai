@@ -452,3 +452,10 @@ Reads that matched today (7.9%) are the same paths at a time the answer happened
 `node tools/lean-spike.js 30 lean --lean`: OK 89.8% · read-matched 4.9% · DIVERGED 3.4% · REFUSED 1.9% (13,290 steps:
 the extra passes). Item 1's reads 388 → 35 (`playableWhy` :1923 `.pitch`, P13 = item 3). Top now: `judge.js (anon)` 401
 and `_loopId` 387 (item 2, the ruling), `prompts.js` 108 (item 4).
+
+**S2 draw (v7.61, RULING user 2026-12-08 "20 unchanged turn plan sounds good to me!"):** both dead-position trackers
+(`stillSig`, `loopSig`) read hidden zones (hand, deck, intimidated, a face-down arsenal or gear card) by SIZE only, and the
+pitch zone as a set, on both boards. Same spike: OK 92.3% · read-matched 2.4% · DIVERGED 3.4% · REFUSED 1.9%; item 2's
+reads (`_loopId` 387 + `judge.js (anon)` 401) → `judge.js (anon)` 29. Top now: `prompts.js` 108 (item 4, slice c),
+`effects.js` 94 + `executeInner` 58, `resolveClash` 34 (P5). Drill: `test/lean.test.js` (both seats' lean states read the
+referee's signatures).
