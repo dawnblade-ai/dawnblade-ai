@@ -249,7 +249,13 @@ function view(g, seat){
       o[z] = (sd[z] || []).map((c, i) => { if(!set.has(i)) return c; (z === "gear" ? unseenGear : unseen).push(c); return z === "gear" ? {...ph(owner, z, i), _faceDown: true} : ph(owner, z, i); });
     };
     mask("hand", h.hand); mask("intimidated", h.intimidated); mask("gear", h.gear); mask("soul", h.soul);
-    if(h.arsenal.length){ unseen.push(sd.arsenal); o.arsenal = ph(owner, "arsenal", 0); }
+    if(h.arsenal.length){
+      /* `_frozenBy` is PUBLIC (the freeze was played face up): the placeholder
+         keeps it, the unseen copy drops it (it marks the slot, not a card) */
+      const fz = sd.arsenal._frozenBy, bare = {...sd.arsenal}; delete bare._frozenBy;
+      unseen.push(fz != null ? bare : sd.arsenal);
+      o.arsenal = fz != null ? {...ph(owner, "arsenal", 0), _frozenBy: fz} : ph(owner, "arsenal", 0);
+    }
     o.unseen = unseen.sort(canon);
     o.unseenGear = unseenGear.sort(canon);
     return o;
@@ -272,7 +278,7 @@ const hiddenUids = (g, seat) => hiddenFrom(g, seat);
    unit a commit would carry: {owner, zone, i, card}). */
 function reveal(v, r){
   const sides = v.sides.slice(), sd = {...sides[r.owner]};
-  if(r.zone === "arsenal") sd.arsenal = r.card;
+  if(r.zone === "arsenal") sd.arsenal = sd.arsenal && sd.arsenal._frozenBy != null ? {...r.card, _frozenBy: sd.arsenal._frozenBy} : r.card;
   else { const arr = (sd[r.zone] || []).slice(); arr[r.i] = r.card; sd[r.zone] = arr; }
   for(const k of ["unseen", "unseenGear"]) if(sd[k]){ const j = sd[k].findIndex(c => c && String(c.uid) === String(r.card.uid));
     if(j >= 0) sd[k] = sd[k].slice(0, j).concat(sd[k].slice(j + 1)); }
@@ -306,7 +312,7 @@ function determinize(v, k, salt){
   const nh = (o.hand || []).length, nd = (o.deck || []).length, na = hidArs ? 1 : 0;
   const so = strip(o);
   so.hand = sh.arr.slice(0, nh);
-  so.arsenal = hidArs ? sh.arr[nh] : o.arsenal;
+  so.arsenal = hidArs ? (o.arsenal._frozenBy != null ? {...sh.arr[nh], _frozenBy: o.arsenal._frozenBy} : sh.arr[nh]) : o.arsenal;
   so.deck = sh.arr.slice(nh + na, nh + na + nd);
   dealExtra(so, o, extra, sh.arr.slice(nh + na + nd));
   /* face-down gear: from its own multiset, in order (one piece per slot in

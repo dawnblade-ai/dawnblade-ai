@@ -36,7 +36,7 @@ Error.stackTraceLimit = 40;
 
 /* ---- the tracer ---- */
 let TRACE = null;                                  /* a Map(frame -> count) while a lean reduce runs */
-const FREE = new Set(["uid", "hidden", "_faceUp", "then", "toJSON", "constructor", "_faceDown", "_kt", "_kb", "_kh"]);
+const FREE = new Set(["uid", "hidden", "_faceUp", "then", "toJSON", "constructor", "_faceDown", "_kt", "_kb", "_kh", "_frozenBy"]);   /* `_frozenBy`: public, the placeholder keeps it (S2a) */
 const engineFrame = () => {
   const fr = new Error().stack.split("\n").slice(3);
   if(fr.some(l => /JSON\.stringify/.test(l))) return null;
@@ -72,7 +72,7 @@ function wrap(v, d){
 /* a placeholder's positional uid is not information: level it */
 function level(v, d){
   if(v == null || typeof v !== "object" || d > 12) return v;
-  if(V.isPh(v)) return v._faceDown ? "?FD" : "?";
+  if(V.isPh(v)) return (v._faceDown ? "?FD" : "?") + (v._frozenBy != null ? "F" + v._frozenBy : "");
   if(Array.isArray(v)) return v.map(x => level(x, d + 1));
   const o = {}; for(const k of Object.keys(v)) if(!SKIP.has(k)) o[k] = level(v[k], d + 1); return o;
 }

@@ -350,6 +350,28 @@ test("the feed-leak drill can fail: Compass's look, run at the table, names the 
   assert.equal(V.view(n, 0).revealed.uid, "tp");
 });
 
+/* M13 S2a: a freeze on a face-down arsenal is PUBLIC (the freezing card was
+   played face up; effects.js stamps `_frozenBy`, thawFreeze reads it). The
+   placeholder keeps the marker, the unseen multiset does not (it marks the
+   slot, not a card), and determinize/reveal put it back on the dealt card. */
+test("M13 S2a — a face-down arsenal's `_frozenBy` survives the placeholder, determinize and reveal; it never rides the unseen multiset", () => {
+  const g = match("kayo", "boltyn", "view-1", 0);
+  const o = g.sides[1], arsCard = {...o.hand[0], _frozenBy: 0};
+  const g2 = {...g, sides: [g.sides[0], {...o, hand: o.hand.slice(1), arsenal: arsCard}]};
+  const v = V.view(g2, 0);
+  assert.ok(V.isPh(v.sides[1].arsenal), "still a placeholder");
+  assert.equal(v.sides[1].arsenal._frozenBy, 0, "the placeholder keeps the public freeze");
+  assert.ok(!v.sides[1].unseen.some(c => c._frozenBy != null), "no unseen card carries the slot's marker");
+  const d = V.determinize(v, 0);
+  assert.equal(d.sides[1].arsenal._frozenBy, 0, "the dealt arsenal card is frozen");
+  assert.ok(!d.sides[1].hand.concat(d.sides[1].deck).some(c => c && c._frozenBy != null), "no dealt hand/deck card is frozen");
+  const r = V.reveal(v, {owner: 1, zone: "arsenal", i: 0, card: o.hand[0]});
+  assert.equal(r.sides[1].arsenal._frozenBy, 0, "a revealed arsenal keeps the freeze");
+  assert.equal(r.sides[1].arsenal.uid, o.hand[0].uid);
+  /* the owner's own view is the card itself, marker and all */
+  assert.equal(V.view(g2, 1).sides[1].arsenal._frozenBy, 0);
+});
+
 /* ONE BODY WITH laMask: Sharp's lookahead root is determinize(view). Here is
    v5.37's laMask, kept as the REFERENCE it must reproduce. It read the real
    state, so it saw what the view rightly withholds: the foe's intimidated
