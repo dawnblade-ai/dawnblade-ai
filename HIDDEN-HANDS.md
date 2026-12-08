@@ -465,3 +465,12 @@ the soak keeps every option, the owner's policy counts its own (`effects.reachOf
 cannot reach; `view.js` withholds `avail` from the other seat on every state (it was the foe's hand pitch total). Spike:
 DIVERGED 907 → 875, `prompts.js` 108 → 75. The 75 left + `autoPitch` + `faceUpArsenal` are owner PICKS out of a hidden hand
 (part 2, the sealed answer: the confirm carries the picked/pitched uids; a lean prompt holds slot handles, not copies).
+
+**S2c part 2 (v7.63, the sealed answer):** `judge.seal(g, a, seat)` (the sheet's owner, deterministic) stamps a
+`promptConfirm` with `cards` (picked uids, `sel` order) and `pitch` (the uids its pay pitches). The referee refuses a
+`cards` the sheet does not hold (`sealWhy`); a lean state swaps the revealed card in for its placeholder (`unseal`);
+`autoPitch` pitches exactly `pitch` (`only`). WIRE_V 55. Spike (now sealing): DIVERGED 875 → 834, `prompts.js` 75 → 32,
+`faceUpArsenal` 18 → 8. Left in `prompts.js`: the POOL FILTER (`:139 isAttack`, `:141 .tt`) — a lean observer builds the
+owner's sheet and filters placeholders by type (part 3: on a lean state a placeholder passes every filter; the sealed
+`cards` names the real pick and the owner's `legal` checks it). `faceUpArsenal` `:6850 :6874` reads the card it turns up
+(a reveal, item 6/P5). Not yet wired: the networked clients do not seal their sends (room/hub send `SP.act`'s raw action).
