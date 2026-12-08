@@ -4,35 +4,42 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 27 — CEO session_013xG9xAU1WWPYiQi5z9ee7F, 2026-12-08, at v7.58)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 28 — CEO session_013xG9xCKSsHAvCuZNPi8XGJ, 2026-12-08, at v7.58)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M12 row, LESSONS.md's last two entries on main ("M12 (v7.57)", "M12 (v7.58)"),
-and the header comment of `tools/boards.js`.** Grep everything else. (Handoff 26's head is in QUEUE-ARCHIVE.md.)
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and §4
+(grep the rest), and LESSONS.md's last entry ("M12 (close-out, handoff 28)").** Grep everything else. (Handoff 27's head is in
+QUEUE-ARCHIVE.md.)
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 27 = go; `show <id> --out $SP`, never a
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 28 = go; `show <id> --out $SP`, never a
 report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
 it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
 two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 27, v7.58): EVERY HERO SCREENED; THE THIRD BOARD (BRIAR).** Screened viserai, dash, bravo, arakni,
-boltyn, briar, lyath, prism. **Briar ships: one Arcane Polarity (1) + one Cloud Cover (1) out** — Steady +36/768 (18/5), Sharp
-+31/768 (13/4), all four runs positive (singles gained too, less). Printed: arakni/bravo/dash/lyath/prism (no screen line >= +5),
-boltyn (six +6..+10 lines ALL lost at 12 seeds, -8..-19), viserai (Mauvrion Skies (1) +10/+4 Steady, -5 Sharp: vetoed).
-**Extra copies, measured, NOT better:** Azalea pair + Take Aim (1) Steady +22, +19 (pair alone ~+56); Fai AP + Fire that Burns
-Within Steady +13, +11 (AP alone +42), Sharp 4-15 +16 (AP alone +6) — boards unchanged (logs not passed to `--from`; the
-CANDIDATES comment does not list them). `data/boards.js` = azalea + fai + briar; 14 heroes printed. Batch runner unchanged:
-`experiments/board-batch.js` on this branch (copy into a main worktree; list = `[[hero, cut, ["12","--s0","4","--sharp"]], ...]`).
-**THE WORK (next) — close M12, then open M13:**
-1. M12 close-out (cheap): per-turn-order read of the three boards (does each board gain going 1st AND 2nd? board-ab.js runs both
-   orders — split its output, or add a `--order` flag); if one order loses, write `<foe-agnostic>.1st|2nd` keys only after a
-   replication. Then mark M12 ✅ in ALPHA-TIMELINE.md (re-measure after every re-pin/pilot change stays a standing rule).
-2. Optional M12 depth (the user's call): a second screen pass with fresh seeds (`--screen` plays the default ONCE: its magnitude
-   is noise, only its ranking means anything — LESSONS "M12 (v7.58)"), taking the top 3 lines of each printed hero straight to
-   12-seed runs; deck size toward 40 (two-card cuts).
-3. M13 (the lean protocol) is the next milestone: read SERVER-LEAN.md + the M13 row, then plan it in slices (it is the big
-   engine job: opaque foe uids in the reducer).
+**DONE THIS THREAD (handoff 28): M12 ✅.** `tools/board-ab.js` prints an ORDER line (wins gained going 1st / 2nd). The three
+boards at seeds 4-15 and 16-27 under both pilots (totals reproduce handoffs 25-27): Briar gains both orders on all four runs; Fai
+and Azalea each have ONE losing order cell on one block only (Fai Sharp 1st -1; Azalea Sharp 2nd -7, its other block +3) — not
+replicated, so no `.1st|.2nd` keys; `data/boards.js` unchanged. **UNSHIPPED on branch `claude/pensive-faraday-ndq7v0`** (2
+commits: board-ab.js ORDER line + the LESSONS entry): merge it into main with the next release (tool + doc only, no APP_VER
+needed on its own). Standing rule: re-measure the boards after every re-pin/pilot change (Azalea Sharp 2nd first).
+**M12 depth left optional (the user's call):** a second screen pass with fresh seeds (top 3 lines per printed hero straight to
+12-seed runs); deck size toward 40 (two-card cuts).
+**THE WORK (next) — M13, the lean protocol, in slices (each a release, measured):**
+1. **S1 SPIKE (measure before building):** a tool (`tools/lean-spike.js`) that replays self-play logs for all heroes with each
+   seat's reducer on a state whose FOE hidden zones (hand, face-down arsenal, deck, unrevealed pitch order) are opaque uids
+   (`view.js` `view`/`hiddenUids` give the masking), feeding identities only when an action makes a card public. Report, per
+   hero, the FIRST divergence and its cause (a reducer path reading a foe hidden card: draws, "at random", reveals/look-at,
+   deck search, a foe's hidden-zone choice that must become the owner's prompt). The census is HIDDEN-HANDS.md §2. Output = the
+   ranked list of reducer paths to fix; ship the tool + the list, no engine change.
+2. **S2** the reducer accepts opaque foe uids (fix S1's list in effects.js/judge.js, one shared body; owner-answered prompts);
+   drill: every hero's self-play reproduces the same `wire.hash` on both seats' opaque states.
+3. **S3** commit: each seat shuffles its own deck with a private seed, sends the seed hash + board hash (lobby.js already
+   commits seeds; sha256 exists); joint seed for shared randomness; WIRE_V bump.
+4. **S4** reveal + replay: end-of-game seed reveal, each client replays the log and checks `wire.hash`; non-reveal = forfeit.
+5. **S5** the server: the record (`{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals, log}` < 1 KB
+   gzipped), agree → record, disagree/spot-check → the existing referee bundle replays the log (the dispute replayer).
+   Measure before/after per SERVER-LEAN.md's last section.
 **The A/B recipe (unchanged for SPX gates):** `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`, from a `git worktree`
-snapshot, `xargs -P4`. For boards use `tools/board-ab.js` from a worktree snapshot (copy uncommitted tools in).
+snapshot, `xargs -P4`. For boards use `tools/board-ab.js` from a worktree snapshot (12 runs of 12 seeds took ~1 h on 4 cores).
 **Deck evidence (carried; v7.55 showed idle is not a cut signal):** Gravy's allies idle 58–84%; Boltyn's charge cards (Duty Bound Blitz gate opens 19/114 turns, Valiant Thrust charged 14/161 — too few go-again chargers, handoffs 22–23); Viserai BW starved of pitch (Runechant of Lust/Sloth pitched with no alternative, handoff 23); Kayo's Wild Ride
 idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's call):** F2 lists The Circuit as a "way"; the hero band
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small

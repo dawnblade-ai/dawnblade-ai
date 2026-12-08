@@ -5402,3 +5402,33 @@ cores: a 4-seed screen ~5 min; 8 Steady 12-seed runs ~15 min; a batch with 5-6 S
    Azalea: a third copy on top of the pair (Take Aim (1)), and the other pitches.
 3. Re-measure every board after any re-pin or pilot change (`--check` flags a DATA_VER move only).
 4. Per-foe / per-order boards stay out until several field boards exist (`recommended` reads `<foe>.<1st|2nd>` keys).
+
+## SUPERSEDED: HANDOFF 27 (v7.58), head through THE WORK
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 27 — CEO session_013xG9xAU1WWPYiQi5z9ee7F, 2026-12-08, at v7.58)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M12 row, LESSONS.md's last two entries on main ("M12 (v7.57)", "M12 (v7.58)"),
+and the header comment of `tools/boards.js`.** Grep everything else. (Handoff 26's head is in QUEUE-ARCHIVE.md.)
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 27 = go; `show <id> --out $SP`, never a
+report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
+it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
+two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
+
+**DONE THIS THREAD (handoff 27, v7.58): EVERY HERO SCREENED; THE THIRD BOARD (BRIAR).** Screened viserai, dash, bravo, arakni,
+boltyn, briar, lyath, prism. **Briar ships: one Arcane Polarity (1) + one Cloud Cover (1) out** — Steady +36/768 (18/5), Sharp
++31/768 (13/4), all four runs positive (singles gained too, less). Printed: arakni/bravo/dash/lyath/prism (no screen line >= +5),
+boltyn (six +6..+10 lines ALL lost at 12 seeds, -8..-19), viserai (Mauvrion Skies (1) +10/+4 Steady, -5 Sharp: vetoed).
+**Extra copies, measured, NOT better:** Azalea pair + Take Aim (1) Steady +22, +19 (pair alone ~+56); Fai AP + Fire that Burns
+Within Steady +13, +11 (AP alone +42), Sharp 4-15 +16 (AP alone +6) — boards unchanged (logs not passed to `--from`; the
+CANDIDATES comment does not list them). `data/boards.js` = azalea + fai + briar; 14 heroes printed. Batch runner unchanged:
+`experiments/board-batch.js` on this branch (copy into a main worktree; list = `[[hero, cut, ["12","--s0","4","--sharp"]], ...]`).
+**THE WORK (next) — close M12, then open M13:**
+1. M12 close-out (cheap): per-turn-order read of the three boards (does each board gain going 1st AND 2nd? board-ab.js runs both
+   orders — split its output, or add a `--order` flag); if one order loses, write `<foe-agnostic>.1st|2nd` keys only after a
+   replication. Then mark M12 ✅ in ALPHA-TIMELINE.md (re-measure after every re-pin/pilot change stays a standing rule).
+2. Optional M12 depth (the user's call): a second screen pass with fresh seeds (`--screen` plays the default ONCE: its magnitude
+   is noise, only its ranking means anything — LESSONS "M12 (v7.58)"), taking the top 3 lines of each printed hero straight to
+   12-seed runs; deck size toward 40 (two-card cuts).
+3. M13 (the lean protocol) is the next milestone: read SERVER-LEAN.md + the M13 row, then plan it in slices (it is the big
+   engine job: opaque foe uids in the reducer).
