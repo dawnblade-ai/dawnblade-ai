@@ -5371,3 +5371,34 @@ under +8 with mixed blocks.
    with seeds 16-27 before dropping it), and the other Memorial Ground / Spire Sniping pitches.
 3. Re-measure every board after any re-pin or pilot change (`--check` flags a DATA_VER move only, not a pilot move).
 4. Per-foe / per-order boards stay out until several field boards exist (`recommended` already reads `<foe>.<1st|2nd>` keys).
+
+## SUPERSEDED: HANDOFF 26 (v7.57), head through THE WORK
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 26 — CEO session_013xG9xAD3772meH8hGqKhJE, 2026-12-07, at v7.57)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M12 row, LESSONS.md's last two entries on main ("M12 (v7.56)", "M12 (v7.57)"),
+and the header comment of `tools/boards.js`.** Grep everything else.
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 26 = go; `show <id> --out $SP`, never a
+report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once the user has seen
+it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix (`--vt`), the Field's
+two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
+
+**DONE THIS THREAD (handoff 26, v7.57): THE SECOND BOARD (FAI).** Screened dorinthea (best +1), fai, enigma, gravy (+6),
+viseraibw (+8): dorinthea/gravy/viseraibw printed. **Fai ships: one Arcane Polarity (1) out** — Steady +42/768 (15/7), Sharp
++33/768 (15/8), positive on all four runs. **Enigma printed:** Big Blue Sky / Astral Etchings (1) gained Steady at 24 seeds
+but lost Sharp at seeds 16-27 (-1, -9); pair -14. `boards.js` now VETOES a cut on any losing run (seed range x pilot), and
+`--from` keeps earlier boards for heroes the run did not measure (it used to erase them — azalea's logs are gone).
+`data/boards.js` = azalea + fai. **Batch runner:** `experiments/board-batch.js` on this branch: `node board-batch.js <list.json>
+<logdir> [jobs]` from a main worktree; list = `[[hero, cut, ["12","--s0","4","--sharp"]], ...]`; writes `ALL.done`. Cost on 4
+cores: a 4-seed screen ~5 min; 8 Steady 12-seed runs ~15 min; a batch with 5-6 Sharp runs ~40-60 min.
+**THE WORK (next):**
+1. Screen the rest (all but blaze, kayo, iyslander, azalea, dorinthea, fai, enigma, gravy, viseraibw): viserai, dash, bravo,
+   arakni, boltyn, briar, lyath, prism. Recipe: screen -> top lines (>= +10, blocks >= 3/0) Steady `12 --s0 4` -> survivors
+   Sharp + survivor pairs Steady -> best replicated `--s0 16` both pilots -> `node tools/boards.js --from $SP/...logs`
+   (pass EVERY log of the hero: tried counts and the veto read them). Note: a screen where every line is positive means
+   the one default-board baseline was unlucky (fai) — fresh seeds still decide.
+2. Fai: a second copy (Fire that Burns Within on top of Arcane Polarity was +13 Steady, below AP alone — rerun at 16-27).
+   Azalea: a third copy on top of the pair (Take Aim (1)), and the other pitches.
+3. Re-measure every board after any re-pin or pilot change (`--check` flags a DATA_VER move only).
+4. Per-foe / per-order boards stay out until several field boards exist (`recommended` reads `<foe>.<1st|2nd>` keys).
