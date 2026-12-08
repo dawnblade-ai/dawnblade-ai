@@ -407,6 +407,8 @@ function peeked(g, seat){
   /* v6.25: a uid-KEYED mark of a hidden card (weaponUsed, counters, hist.wpnHits) is withheld from the view */
   for(const sd of g.sides) for(const m of [sd.weaponUsed, sd.counters, (sd.hist || {}).wpnHits]) for(const k of Object.keys(m || {}))
     if(hid.has(k) || hid.has(k.replace(/^(?:ct|ally|aura|gp)/, ""))) return "hidden card's uid-keyed mark";
+  /* v7.62: a foe sheet's reach is the foe's hand pitch summed, withheld from the view */
+  if(g.prompt && g.prompt.side !== seat && g.prompt.avail != null && V.view(g, seat).prompt.avail == null) return "foe sheet's reach";
   for(const k of Object.keys(V.CARRIERS)) if(["sweep", "addressed"].includes(V.CARRIERS[k]) && g[k] != null){
     const s = new Set(); JSON.stringify(g[k], (kk, vv) => { if(kk === "uid") s.add(String(vv)); return vv; });
     for(const u of s) if(hid.has(u)) return "hidden copy in " + k;

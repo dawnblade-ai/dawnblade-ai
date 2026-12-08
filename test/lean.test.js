@@ -130,3 +130,11 @@ test("the view withholds a sheet's reach from the seat it is not addressed to (i
   assert.equal(V.view(gp, 1).prompt.avail, p.avail, "the owner keeps it");
   assert.equal(V.view(gp, 0).prompt.avail, null, "the other seat does not");
 });
+
+test("lean: a soak confirm the owner cannot pay is refused (the clamp would forgive it); an observer's placeholder hand is trusted", () => {
+  const g0 = S.match("boltyn", "kayo", "lean-s2c", 0), g = {...g0, lean: true};
+  const p = PM.promptToggleSel(PM.buildPrompt(g, soakSpec), 0);
+  assert.match(J.legal({...g, prompt: p}, {t: "promptConfirm"}, 1) || "", /cannot reach 99/);
+  assert.equal(J.legal({...g, prompt: PM.promptToggleSel(PM.buildPrompt(g, soakSpec), 1)}, {t: "promptConfirm"}, 1), null);
+  assert.equal(J.legal({...V.view(g, 0), lean: true, prompt: p}, {t: "promptConfirm"}, 1), null);
+});

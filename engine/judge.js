@@ -636,6 +636,21 @@ const riderLead = (g, seat, uid, from) => {
     return effCost(c, sd, PR.costCtx(g, seat)) + effCost(b, sd, PR.costCtx(g, seat)) <= (sd.res || 0) + pitch;
   });
 };
+/* A SHEET WITH NO REACH ON IT (prompts.js `ownerReach`, the lean rules): the
+   sheet kept every option, so the confirm is where an answer its owner cannot
+   pay is refused — the pay step's clamp would forgive it (an unpayable cost
+   is inert, never free). Counted from the answering side as this state holds
+   it; a hand holding placeholders (an observer's lean state) is the owner's
+   claim, checked by the end-of-game replay (M13 S4). */
+function sheetReachWhy(g, p){
+  const need = p.tag === "soak" ? (p.sel || []).reduce((a, i) => a + (((p.options || [])[i] || {}).cost || 0), 0)
+    : p.tag === "pay" && p.choice === "pay" ? (p.cost || 0) : 0;
+  if(need <= 0) return null;
+  const sd = at(g, p.side || 0), hand = sd.hand || [];
+  if(hand.some(c => c && /^\?/.test(String(c.uid)))) return null;
+  const reach = (sd.res || 0) + hand.reduce((a, c) => a + ((c && c.pitch) || 0), 0);
+  return reach >= need ? null : sd.name + " cannot reach " + need + " (only " + reach + " from pool and hand)";
+}
 function autoAnswer(g, o){
   const p = g && g.prompt;
   if(!p) return null;
@@ -988,6 +1003,7 @@ function legal(g, a, seat){
     if(seat !== (g.prompt.side || 0)) return "that sheet is not addressed to you";
     if(a.t === "promptConfirm" && !PM.promptReady(g.prompt))
       return "the sheet is not answered yet";
+    if(a.t === "promptConfirm" && g.prompt.avail == null) return sheetReachWhy(g, g.prompt);
     return null;
   }
   if(PROMPT_ACTIONS.indexOf(a.t) >= 0) return "there is no sheet to answer";
