@@ -29,16 +29,16 @@ const foes = flag("--foes") ? flag("--foes").split(",") : W.HEROES.map(x => x.k)
 const opts = sharp ? {act: (n, st) => S.SP.act(n, st, {search: true})} : undefined;
 
 function run(b){
-  let w = 0, n = 0; const blocks = [];
+  let w = 0, n = 0; const blocks = [], ord = [0, 0];
   for(let s = s0; s < s0 + seeds; s++){
     let bw = 0;
     for(const f of foes) for(const first of [0, 1]){
       const r = play(match(hero, f, `${hero}-${f}-${s}-${first}`, first, [b, null]), 4000, opts);
-      n++; if(r.game.over && r.game.over.winner === 0){ w++; bw++; }
+      n++; if(r.game.over && r.game.over.winner === 0){ w++; bw++; ord[first]++; }
     }
     blocks.push(bw);
   }
-  return {w, n, blocks};
+  return {w, n, blocks, ord};
 }
 /* --part off|on (tools/boards.js --screen): play ONE side only and print a PART line, so a screen plays the default board once
    and each candidate once, in parallel jobs, and diffs them itself. */
@@ -53,4 +53,6 @@ const line = (lab, r) => `${lab.padEnd(4)} ${String(r.w).padStart(4)} / ${r.n}  
 console.log(`${hero} ${sharp ? "Sharp" : "Steady"} seeds ${s0}-${s0 + seeds - 1} cut ${JSON.stringify(cut)}`);
 console.log(line("off", off));
 console.log(line("on", on));
+/* the turn-order split (handoff 27): `first` 0 = the hero goes first. A board ships per foe-agnostic order only if both gain. */
+console.log(`ORDER ${hero} ${sharp ? "sharp" : "steady"} 1st ${on.ord[0] - off.ord[0]} 2nd ${on.ord[1] - off.ord[1]} of ${on.n / 2} each  (off ${off.ord.join("/")}, on ${on.ord.join("/")})`);
 console.log(`DELTA ${hero} ${sharp ? "sharp" : "steady"} ${on.w - off.w} of ${on.n}  (seed blocks won/lost/tied: ${on.blocks.filter((x, i) => x > off.blocks[i]).length}/${on.blocks.filter((x, i) => x < off.blocks[i]).length}/${on.blocks.filter((x, i) => x === off.blocks[i]).length})`);
