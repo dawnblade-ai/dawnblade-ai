@@ -4,31 +4,31 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 29 — CEO session_013xG9xBvfuk6jh6qww7X6Cj, 2026-12-08, at v7.58)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 30 — CEO session_013xG9x9H3vYuG4q81ogZEwA, 2026-12-08, at v7.59)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
-§8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoff 28's head is in QUEUE-ARCHIVE.md.)
+§8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoff 29's DONE paragraph is in QUEUE-ARCHIVE.md.)
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 29: fixed 24 · seen 5 · wontfix 6; `show <id>
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 30: fixed 24 · seen 5 · wontfix 6; `show <id>
 --out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 29): M13 S1 ✅ (tool + doc, no engine change).** `tools/lean-spike.js`: each seat reduces on
-its LEAN state (own side whole, the foe's hidden cards = `view.js` placeholders wrapped in tracing Proxies, real rng = the
-joint seed, only action-named foe cards revealed); a read of a hidden card is charged to its judge/effects/prompts frame.
-30 games, 25,236 seat-steps: OK 85.4% · read-but-matched 7.9% · DIVERGED 4.6% · REFUSED 2.0% (482/504 = P13 affordability).
-The ranked fix list is HIDDEN-HANDS.md §8 (top: the auto-pass `someoneCanRespond` reads the foe's hand ~390; the dead-position
-detector `_loopId` names hidden cards ~400; P13 482; owner prompts built from a hidden zone ~150; `_frozenBy` lost on a
-placeholder ~110; mid-resolution deck reveals ~150). **UNSHIPPED on branch `claude/eager-maxwell-yd0pym`** (M12's two commits
-from `claude/pensive-faraday-ndq7v0`, fast-forwarded, + S1's two): tool + doc only; merge into main with the next release.
+**DONE THIS THREAD (handoff 30): v7.59 SHIPPED** (main = M12 close-out + M13 S1 tool/doc + S2a; server fn v266; livecheck
+ALL PASS; gate fail 0 skipped 5, scenes, fairness, chaos clean). **S2a ✅:** `view.js` keeps a face-down arsenal's public
+`_frozenBy` on the placeholder (dropped from `unseen`); `determinize`/`reveal` restore it (drill in `test/view.test.js`,
+sabotaged). Spike: `thawFreeze` reads 110/303 → 0, but the TOTALS did not move (DIVERGED 1173): those same steps also read
+`_loopId` (the turn-start stalemate check) — slice 2 below is what frees them. The spike's signature now includes the marker
+(`F<seat>`) and `FREE` lists `_frozenBy`. Sharp A/B: Iyslander 2 seeds `board-ab --sharp` byte-identical, tourney 3 seeds identical.
+**S1 numbers (handoff 29, unchanged):** OK 85.4% · read-matched 7.9% · DIVERGED 4.6% · REFUSED 2.0%; ranked list HIDDEN-HANDS.md §8.
 **NEEDS A RULING (S2, asked of the user, default below):** the 20-unchanged-turns draw must be computable from PUBLIC facts
 under lean. Default proposal: hidden zones count by SIZE in `loopSig` on both boards (a hand that swaps cards without changing
 size reads "unchanged"). Measure the ladder's draw count before/after (`npm run play '' '' 3`).
 **THE WORK (next) — M13 S2, in sub-slices from §8 (each measured; `node tools/lean-spike.js 30 lean` before/after; the
 policy-free ones need no A/B):**
-   a. `view.js` keeps public markers on a placeholder (`_frozenBy`; then rerun the spike: thawFreeze → 0). Sharp's `laMask`
-      deals into placeholder slots: check `determinize` keeps the marker, and A/B Sharp if it changes any pick.
+   a. ✅ v7.59. (was: `view.js` keeps public markers on a placeholder (`_frozenBy`; then rerun the spike: thawFreeze → 0). Sharp's `laMask`
+      deals into placeholder slots: check `determinize` keeps the marker, and A/B Sharp if it changes any pick.)
+   NEXT = b (pure engine, a `lean` flag nobody sets yet) — or the `_loopId` slice if the user rules on S2's draw default.
    b. The auto-pass: the lean reducer never asks whether the FOE could respond (the owner sends its own pass). Today's
       `someoneCanRespond` stays for the full-state referee; a `lean` flag on the state picks the owner-only rule. Drill: a
       lean seat's state after a pay equals lean(real after).
@@ -56,8 +56,8 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.58** on main. WIRE_V 54, DATA_VER sage-v19 (unchanged). Gate on v7.58: npm test fail 0 skipped 5, scenes,
-fairness clean; chaos/ladder/drives not rerun (data + tool change only); livecheck ALL PASS; server v7.58 deployed (fn version 264).
+**State:** live = **v7.59** on main. WIRE_V 54, DATA_VER sage-v19 (unchanged). Gate on v7.59: npm test fail 0 skipped 5, scenes,
+fairness, chaos clean; ladder/drives not rerun (view.js marker only); livecheck ALL PASS; server v7.59 deployed (fn version 266).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps (trainchaos and livecheck need them): `npm install --prefix
 $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0

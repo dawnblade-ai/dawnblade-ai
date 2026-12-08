@@ -1,5 +1,16 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS — HANDOFF 29's DONE paragraph (CEO session_013xG9xBvfuk6jh6qww7X6Cj, 2026-12-08, at v7.58) (archived 2026-12-08)
+
+**DONE THIS THREAD (handoff 29): M13 S1 ✅ (tool + doc, no engine change).** `tools/lean-spike.js`: each seat reduces on
+its LEAN state (own side whole, the foe's hidden cards = `view.js` placeholders wrapped in tracing Proxies, real rng = the
+joint seed, only action-named foe cards revealed); a read of a hidden card is charged to its judge/effects/prompts frame.
+30 games, 25,236 seat-steps: OK 85.4% · read-but-matched 7.9% · DIVERGED 4.6% · REFUSED 2.0% (482/504 = P13 affordability).
+The ranked fix list is HIDDEN-HANDS.md §8 (top: the auto-pass `someoneCanRespond` reads the foe's hand ~390; the dead-position
+detector `_loopId` names hidden cards ~400; P13 482; owner prompts built from a hidden zone ~150; `_frozenBy` lost on a
+placeholder ~110; mid-resolution deck reveals ~150). **UNSHIPPED on branch `claude/eager-maxwell-yd0pym`** (M12's two commits
+from `claude/pensive-faraday-ndq7v0`, fast-forwarded, + S1's two): tool + doc only; merge into main with the next release.
+
 ### PREVIOUS — (ALPHA CHAPTER, HANDOFF 28 — CEO session_013xG9xCKSsHAvCuZNPi8XGJ, 2026-12-08, at v7.58) (archived 2026-12-08)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and §4
