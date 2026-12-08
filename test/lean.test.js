@@ -1,0 +1,67 @@
+/* test/lean.test.js — M13 S2b: THE AUTO-PASS UNDER THE LEAN PROTOCOL (HIDDEN-HANDS.md §8 item 1).
+
+   The full-state referee resolves a held play at once when no seat can respond (`someoneCanRespond`);
+   that question reads the FOE's hidden hand, which a lean seat does not hold. With `lean` on the state
+   the window always opens and each seat answers for itself (`judge.canRespond(g, seat)`, its own side
+   only) by sending its own pass. The two rules must land on the same board. */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const S = require("../tools/selfplay.js");
+const V = require("../engine/view.js");
+const {J, SP} = S;
+
+const strip = g => JSON.stringify(g.sides.map(sd => { const o = {...sd}; delete o.log; delete o.feed; return o; }));
+
+/* the held plays a full-state self-play game auto-resolved: the state before, the action, the seat */
+function autoResolved(k0, k1, seed, want){
+  let g = S.match(k0, k1, seed, 0); const out = [];
+  for(let k = 0; k < 3000 && !g.over && out.length < want; k++){
+    let moved = false;
+    for(const s of [0, 1]){
+      const a = SP.act(g, s, {search: false}); if(!a) continue;
+      const r = J.reduce(g, a, s); if(r.error) continue;
+      if(a.t === "play" && !(r.state.stack || []).length && !J.canRespond(r.state, 0) && !J.canRespond(r.state, 1)
+         && !g.pending && !(g.stack || []).length && !r.state.pending && !r.state.promptQ?.length && !r.state.prompt)
+        out.push({g, a, s, after: r.state});
+      g = r.state; moved = true; break;
+    }
+    if(!moved) break;
+  }
+  return out;
+}
+
+const CASES = [["boltyn", "kayo", "lean-a"], ["azalea", "dorinthea", "lean-b"], ["iyslander", "fai", "lean-c"]]
+  .flatMap(([a, b, sd]) => autoResolved(a, b, sd, 6));
+
+test("the drill has held plays to judge", () => {
+  assert.ok(CASES.length >= 6, "only " + CASES.length + " auto-resolved plays found");
+});
+
+test("lean: the window OPENS where the referee auto-resolved, and both seats' own passes land on the referee's board", () => {
+  let opened = 0;
+  for(const {g, a, s, after} of CASES){
+    const r = J.reduce({...g, lean: true}, a, s);
+    assert.equal(r.error, null, r.error);
+    if(!(r.state.stack || []).length) continue;     /* not a held play (an attack goes to the chain) */
+    opened++;
+    let n = r.state;
+    for(let k = 0; k < 4 && (n.stack || []).length; k++){
+      const p = n.priority; assert.equal(J.canRespond(n, p), false, "a seat with nothing to do is asked to pass");
+      const x = J.reduce(n, {t: "pass"}, p); assert.equal(x.error, null, x.error); n = x.state;
+    }
+    assert.equal((n.stack || []).length, 0, "two passes resolve the held play");
+    assert.equal(strip(n), strip(after), "the lean rule's board differs from the referee's after " + a.t);
+  }
+  assert.ok(opened >= 3, "only " + opened + " windows opened");
+});
+
+test("the full-state referee keeps the auto-resolve (no lean flag)", () => {
+  for(const {g, a, s, after} of CASES) assert.equal(strip(J.reduce(g, a, s).state), strip(after));
+});
+
+test("canRespond(g, seat) asks only that seat's side: the foe's hand masked to placeholders never changes the answer", () => {
+  for(const {g} of CASES) for(const s of [0, 1]){
+    const v = V.view(g, s), sides = v.sides.slice(); sides[s] = g.sides[s];
+    assert.equal(J.canRespond({...v, sides, rng: g.rng}, s), J.canRespond(g, s));
+  }
+});

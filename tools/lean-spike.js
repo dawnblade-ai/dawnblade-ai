@@ -23,13 +23,13 @@
    OUTPUT: per hero the FIRST divergence (game, turn, action, cause), then the
    RANKED reducer paths (engine frame + field read), the list S2 fixes.
    A measuring instrument, not a drill.
-       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all]   (LEANDBG=1 prints the first divergence's paths) */
+       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all] [--lean]   (LEANDBG=1 prints the first divergence's paths) */
 const S  = require("./selfplay.js");
 const V  = require("../engine/view.js");
 const Wr = require("../engine/wire.js");
 const {J, SP, W} = S;
 
-const N = +(process.argv[2] || 30), SEED = process.argv[3] || "lean", EX = process.argv.includes("--ex"), ALL = process.argv.includes("--all");
+const N = +(process.argv[2] || 30), SEED = process.argv[3] || "lean", EX = process.argv.includes("--ex"), ALL = process.argv.includes("--all"), LEANF = process.argv.includes("--lean");
 const SKIP = new Set(["log", "feed", "inspect", "boostOn", "_unmapped", "img", "dbImg", "prs", "still", "viewSeat", "unseen", "unseenGear", "_unordered"]);
 const heroes = W.HEROES.filter(h => W.DECKS[h.k]).map(h => h.k);
 Error.stackTraceLimit = 40;
@@ -100,6 +100,7 @@ outer: for(let i = 0; i < heroes.length; i++) for(let j = 0; j < heroes.length; 
   if(gi++ % per !== 0) continue;
   if(T.games >= N) break outer;
   let g = S.match(heroes[i], heroes[j], SEED + gi, gi % 2); T.games++;
+  if(LEANF) g = {...g, lean: true};   /* S2b: the lean rules (the play window always opens; each seat sends its own pass) */
   for(let k = 0; k < 3000 && !g.over; k++){
     let moved = false;
     for(const s of [0, 1]){

@@ -5273,7 +5273,11 @@ function holdPlay(g, card, zone, seat, window, target){
   n = {...n, stack: [...(n.stack || []), layer],
            featured: {card, chip: "ON THE STACK"}};
   n = P.give(n, seat);
-  if(!someoneCanRespond(n)) return resolveHeld(n);
+  /* UNDER THE LEAN PROTOCOL (M13 S2b, HIDDEN-HANDS.md §8 item 1) the window ALWAYS opens: "can the foe
+     respond" reads the foe's hidden hand, which a lean seat does not hold. Each seat answers for itself
+     (`canRespond` on its own side, which it holds whole) and sends its own pass, so both seats' reducers
+     take the same step from public facts. The full-state referee keeps the auto-resolve. */
+  if(!n.lean && !someoneCanRespond(n)) return resolveHeld(n);
   return say(n, shown + " is on the stack — either seat may answer at instant speed before it resolves.");
 }
 
@@ -5282,25 +5286,27 @@ function holdPlay(g, card, zone, seat, window, target){
    Each seat is asked as though it held priority, because the question is
    whether its turn in the window could be anything but a pass. */
 function someoneCanRespond(g){
-  for(const s of [0, 1]){
-    const h = {...g, priority: s, passed: [false, false]};
-    const sd = at(h, s);
-    const cands = [];
-    for(const z of ["hand", "grave", "banish"])
-      for(const c of (sd[z] || [])) if(c && c.uid != null) cands.push({t: "play", uid: c.uid, from: z});
-    if(sd.arsenal) cands.push({t: "play", uid: sd.arsenal.uid, from: "arsenal"});
-    for(const x of (sd.gear || [])) if(x){
-      cands.push({t: "activate", uid: x.uid});
-      if(x.pow) cands.push({t: "activate", uid: "gp" + x.uid});
-    }
-    for(const b of (sd.board || [])) if(b && b.uid != null) cands.push({t: "activate", uid: b.uid});
-    cands.push({t: "activate", from: "hero", uid: "hpow"});
-    for(const c of (sd.hand || [])) if(c && c.uid != null) cands.push({t: "activate", from: "hand", uid: c.uid});
-    for(const a of cands){
-      let why;
-      try { why = legal(h, a, s); } catch(e){ why = "threw"; }
-      if(why == null) return true;
-    }
+  return canRespond(g, 0) || canRespond(g, 1);
+}
+/* ONE SEAT'S HALF of the question, asked of its own side only: the lean client's auto-pass (S2b). */
+function canRespond(g, s){
+  const h = {...g, priority: s, passed: [false, false]};
+  const sd = at(h, s);
+  const cands = [];
+  for(const z of ["hand", "grave", "banish"])
+    for(const c of (sd[z] || [])) if(c && c.uid != null) cands.push({t: "play", uid: c.uid, from: z});
+  if(sd.arsenal) cands.push({t: "play", uid: sd.arsenal.uid, from: "arsenal"});
+  for(const x of (sd.gear || [])) if(x){
+    cands.push({t: "activate", uid: x.uid});
+    if(x.pow) cands.push({t: "activate", uid: "gp" + x.uid});
+  }
+  for(const b of (sd.board || [])) if(b && b.uid != null) cands.push({t: "activate", uid: b.uid});
+  cands.push({t: "activate", from: "hero", uid: "hpow"});
+  for(const c of (sd.hand || [])) if(c && c.uid != null) cands.push({t: "activate", from: "hand", uid: c.uid});
+  for(const a of cands){
+    let why;
+    try { why = legal(h, a, s); } catch(e){ why = "threw"; }
+    if(why == null) return true;
   }
   return false;
 }
@@ -5992,7 +5998,7 @@ function moves(g, seat){
   return out;
 }
 
-return {STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
+return {canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
         playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
