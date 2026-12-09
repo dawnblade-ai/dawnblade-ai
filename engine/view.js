@@ -328,13 +328,15 @@ function liveUids(g){
   walk(g, 0);
   return out;
 }
-function revealsOf(before, after){
+/* `owner` (optional, M13 S2e part 2): only that seat's own cards, as its foe could not see them: what the
+   owner computes on its LEAN state (its own side whole) and sends itself ("each owner its own cards"). */
+function revealsOf(before, after, owner){
   const out = [], seen = new Set();
   let live = null;
-  for(const v of [0, 1]){
+  for(const v of owner == null ? [0, 1] : [1 - owner]){
     const was = hiddenFrom(before, v), now = hiddenFrom(after, v);
     for(const [u, r] of was){
-      if(r.owner === v || now.has(u) || seen.has(u)) continue;
+      if(r.owner === v || (owner != null && r.owner !== owner) || isPh(r.card) || now.has(u) || seen.has(u)) continue;
       live = live || liveUids(after);
       if(!live.has(u)) continue;
       seen.add(u); out.push({owner: r.owner, zone: r.zone, i: r.i, card: r.card});

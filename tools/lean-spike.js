@@ -23,13 +23,14 @@
    OUTPUT: per hero the FIRST divergence (game, turn, action, cause), then the
    RANKED reducer paths (engine frame + field read), the list S2 fixes.
    A measuring instrument, not a drill.
-       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all] [--lean] [--review] [--norv]   (LEANDBG=1 prints the first divergence's paths) */
+       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all] [--lean] [--review] [--norv] [--own]   (LEANDBG=1 prints the first divergence's paths) */
 const S  = require("./selfplay.js");
 const V  = require("../engine/view.js");
 const Wr = require("../engine/wire.js");
 const {J, SP, W} = S;
 
-const N = +(process.argv[2] || 30), SEED = process.argv[3] || "lean", EX = process.argv.includes("--ex"), ALL = process.argv.includes("--all"), LEANF = process.argv.includes("--lean"), REVIEW = process.argv.includes("--review"), NORV = process.argv.includes("--norv");
+const N = +(process.argv[2] || 30), SEED = process.argv[3] || "lean", EX = process.argv.includes("--ex"), ALL = process.argv.includes("--all"), LEANF = process.argv.includes("--lean"), REVIEW = process.argv.includes("--review"), NORV = process.argv.includes("--norv"), OWN = process.argv.includes("--own");
+const RT = {steps: 0, actor: 0, foe: 0, both: 0, mism: 0};   /* --own: who had to send reveals (the round trips) */
 const SKIP = new Set(["log", "feed", "inspect", "boostOn", "_unmapped", "img", "dbImg", "prs", "still", "viewSeat", "unseen", "unseenGear", "_unordered"]);
 const heroes = W.HEROES.filter(h => W.DECKS[h.k]).map(h => h.k);
 Error.stackTraceLimit = 40;
@@ -106,8 +107,21 @@ outer: for(let i = 0; i < heroes.length; i++) for(let j = 0; j < heroes.length; 
     let moved = false;
     for(const s of [0, 1]){
       const a0 = J.seal(g, SP.act(g, s, {search: false}), s);   /* S2c part 2: the owner seals its confirm */
-      const a = NORV ? a0 : J.reveals(g, a0, s);   /* S2e: the cards the step turns public ride it (--norv: without) */
+      let a = NORV ? a0 : J.reveals(g, a0, s);   /* S2e: the cards the step turns public ride it (--norv: without) */
       if(!a) continue;
+      if(OWN && !NORV && a0){
+        /* S2e part 2 (--own): each owner stamps its own cards from its LEAN state: the actor when it sends, the other
+           seat in answer (the round trip) -- the actor's part already on the action it steps */
+        const b0 = {...a0}; delete b0.rv;
+        const ra = J.ownReveals({...lean(g, s), lean: true}, b0, s);
+        const a1 = ra.length ? {...b0, rv: ra} : b0;
+        const rb = J.ownReveals({...lean(g, 1 - s), lean: true}, a1, s);
+        const own = ra.concat(rb), full = a.rv || [];
+        RT.steps++; if(ra.length) RT.actor++; if(rb.length) RT.foe++; if(ra.length && rb.length) RT.both++;
+        const key = x => x.map(r => r.owner + r.zone + r.i + ":" + r.card.uid).sort().join(",");
+        if(key(own) !== key(full)){ RT.mism++; if(RT.mism <= 3) console.log("RV MISMATCH", g.sides[s].heroKey, "actor", s, g.prompt && g.prompt.tag, g.prompt && (g.prompt.title||g.prompt.src||"").toString().slice(0,60), a0.t, "own", key(own), "full", key(full)); }
+        a = own.length ? {...b0, rv: own} : b0;
+      }
       const out = J.reduce(g, a, s);
       if(out.error) continue;
       const n = out.state; T.steps++; moved = true;
@@ -144,6 +158,7 @@ outer: for(let i = 0; i < heroes.length; i++) for(let j = 0; j < heroes.length; 
 const pct = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + "%", seats = 2 * T.steps;
 console.log(`games ${T.games}  steps ${T.steps}  seat-steps ${seats}`);
 console.log(`OK ${T.ok} (${pct(T.ok, seats)})  READ-but-matched ${T.read} (${pct(T.read, seats)})  DIVERGED ${T.div} (${pct(T.div, seats)})  REFUSED ${T.ref} (${pct(T.ref, seats)})`);
+if(OWN) console.log(`--own: ${RT.steps} steps; actor sent reveals ${RT.actor}, the other seat answered ${RT.foe} (round trips), both ${RT.both}; differs from the referee's rv ${RT.mism}`);
 console.log("\nFIRST DIVERGENCE PER HERO (the seat whose lean reducer broke):");
 for(const h of heroes) console.log("  " + h.padEnd(10), T.first[h] || "(none)");
 const list = (title, o) => { console.log("\n" + title); Object.entries(o).sort((p, q) => q[1] - p[1]).slice(0, ALL ? 1e9 : 25).forEach(([k, c]) => {

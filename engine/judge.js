@@ -736,6 +736,17 @@ function reveals(g, a, seat){
   if(rv.length) out.rv = rv;
   return out;
 }
+/* EACH OWNER ITS OWN CARDS (M13 S2e part 2): on a LEAN state (`viewSeat` = the owner, its own side whole) the
+   owner steps `a` (the foe's `rv` already on it, unrevealed first) and names only its OWN cards the step turns
+   public. The actor stamps its part when it sends; the other seat answers with its part (a clash, a foe-deck
+   banish: the round trip) before the actor steps. `rv` is then the two parts together. */
+function ownReveals(g, a, seat){
+  if(!a || !VW || !g || g.viewSeat == null) return [];
+  /* before the re-view: a private look the step gives the FOE (`revealed._to`, Scout the Periphery) is masked
+     from the owner's own view, but it is the owner who must send that card */
+  const u = unreveal(g, a), r = PM.leanScope(() => reduceBody(u, a, seat));
+  return r.error ? [] : VW.revealsOf(g, r.state, g.viewSeat);
+}
 function revealWhy(g, a){
   if(a.rv == null) return null;
   if(!Array.isArray(a.rv)) return "the reveal is not a list of cards";
@@ -6157,7 +6168,7 @@ function moves(g, seat){
   return out;
 }
 
-return {seal, reveals, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
+return {seal, reveals, ownReveals, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
         playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,

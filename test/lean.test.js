@@ -430,3 +430,53 @@ test("reveal: a draw is never revealed; a reveal naming the wrong card at its sl
   assert.match(J.legal(g, lie, s) || "", /not at its slot/);
   assert.match(J.legal(g, {...a, rv: "x"}, s) || "", /not a list/);
 });
+
+/* M13 S2e part 2: EACH OWNER ITS OWN CARDS. On two phones no state is whole: the actor stamps the reveals of its
+   own cards from its lean state as it sends, the other seat answers with its own (the round trip), and the two
+   parts together are the referee's `rv`. Neither part ever names the other seat's card. */
+const rvKey = rv => (rv || []).map(e => e.owner + e.zone + e.i + ":" + e.card.uid).sort().join(",");
+function ownParts(g, a, s){
+  const bare = {...a}; delete bare.rv;
+  const ra = J.ownReveals(leanAt(g, s), bare, s);
+  const rb = J.ownReveals(leanAt(g, 1 - s), ra.length ? {...bare, rv: ra} : bare, s);
+  return {ra, rb};
+}
+test("ownReveals: the actor's part and the other seat's answer together are the referee's rv; each names only its own cards", () => {
+  const DR = drs();
+  let answered = 0;
+  for(const {g, a, s} of DR){
+    const {ra, rb} = ownParts(g, a, s);
+    assert.ok(ra.every(e => e.owner === s), "the actor names only its own cards");
+    assert.ok(rb.every(e => e.owner === 1 - s), "the answer names only the answering seat's cards");
+    assert.equal(rvKey(ra.concat(rb)), rvKey(a.rv), "owner-stamped = referee-stamped");
+    if(rb.length) answered++;
+  }
+  assert.ok(answered >= 1, "steps that needed the other seat's answer: " + answered);
+});
+test("ownReveals: a full state (no viewSeat) or a refused action stamps nothing", () => {
+  const {g, a, s} = drs()[0];
+  assert.deepEqual(J.ownReveals(g, a, s), []);
+  assert.deepEqual(J.ownReveals(leanAt(g, s), {t: "nonsense"}, s), []);
+});
+/* A PRIVATE LOOK the step gives the foe (Azalea's "Whose deck do you look at?": `revealed._to`): the owner's own
+   re-viewed state masks it, so the owner's part is computed before the re-view — else this card is never sent. */
+test("ownReveals: a look at the foe's deck top is sent by the deck's owner (the round trip)", () => {
+  let g = {...S.match("prism", "azalea", "lean262", 0), lean: true}, hit = null;
+  for(let k = 0; k < 300 && !g.over && !hit; k++){
+    let moved = false;
+    for(const s of [0, 1]){
+      const a = J.seal(g, SP.act(g, s, {search: false}), s); if(!a) continue;
+      const r = J.reduce(g, a, s); if(r.error) continue;
+      if(g.prompt && /Whose deck/.test(g.prompt.title || "") && a.t === "promptConfirm"){
+        const full = J.reveals(g, a, s);
+        if((full.rv || []).some(e => e.owner !== s)) hit = {g, a, s, full};
+      }
+      g = r.state; moved = true; break;
+    }
+    if(!moved) break;
+  }
+  assert.ok(hit, "Azalea looks at the foe's deck top");
+  const {ra, rb} = ownParts(hit.g, hit.a, hit.s);
+  assert.ok(rb.some(e => e.owner === 1 - hit.s && e.zone === "deck"), "the deck's owner answers with the looked-at card");
+  assert.equal(rvKey(ra.concat(rb)), rvKey(hit.full.rv));
+});

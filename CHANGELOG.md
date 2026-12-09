@@ -1,3 +1,15 @@
+## v7.70 — Alpha M13: S2e part 2 (each owner its own cards)
+
+- On two phones no state is whole, so no one can stamp v7.69's `rv` as the referee does. New `judge.ownReveals(lean,
+  a, seat)`: on a seat's LEAN state (its own side whole) it steps the action and names only that seat's OWN cards the
+  step turns public (`view.revealsOf(before, after, owner)`). The actor stamps its part as it sends; the other seat
+  answers with its part (the round trip) before the actor steps; the two parts together are the referee's `rv`.
+  A private look given to the foe (Azalea's "Whose deck do you look at?", `revealed._to`) is masked from the owner's
+  re-viewed state, so the owner's part is computed before the re-view. No wire change (WIRE_V 57).
+- Spike (`node tools/lean-spike.js 30 lean --lean --own`): owner-stamped `rv` = the referee's in all 13,290 steps
+  (0 differences); DIVERGED 141 (unchanged), OK 99.0%, REFUSED 0. The other seat had to answer in 141 steps (1.1%);
+  the actor sent reveals in 2,160. Drill: `test/lean.test.js` +3 (the private look sabotaged).
+
 ## v7.69 — Alpha M13: S2e (the reveal message)
 
 - A step can turn a hidden card public mid-resolution (a clash, a boost's banish, a deck-top banish, a card played or

@@ -464,6 +464,13 @@ tracing Proxy: a read of any field but its uid is charged to the first `judge|ef
    DIVERGED 312 → 141, OK 99.0%, REFUSED 0; readers left: `clearKnown` 4, `maybeFuse` 7, `discCostChoice` 2, `executeInner` 2.
    No-read left: `sides/FOE/deck` 52, `prompt` 41, `pending` 18, `startGrave` 11. Not yet wired into net.js (like the seal
    was until S2c part 4); `rv` carries whole card objects (S5's < 1 KB record wants `{uid, name, pitch}` resolved by cards.js).
+   **S2e part 2 DONE (v7.70, each owner its own cards):** `judge.ownReveals(lean, a, seat)` = the reveals of that seat's
+   OWN cards, from its lean state (`view.revealsOf(before, after, owner)`), computed BEFORE the re-view (a private look
+   given to the foe, `revealed._to`, is masked from the owner's own view). The actor stamps its part as it sends; the
+   other seat answers with its part; together = the referee's `rv` in all 13,290 spike steps (`--own`). The answer was
+   needed in 141 steps (1.1%): THE PROTOCOL QUESTION for net.js is how the actor knows to wait — either every action
+   is acked with the other seat's part (empty mostly; the S4 hash ack can carry it), or the actor detects a step that
+   turns a foe placeholder's slot public and waits only then. Recommended: the ack (one shape, no detector to get wrong).
 
 Reads that matched today (7.9%) are the same paths at a time the answer happened not to matter: S2 fixes them too.
 
