@@ -1,3 +1,22 @@
+## v7.76 — Alpha M13: S3a, private deck seeds (the engine side)
+
+- **Each seat's deck can be shuffled by its OWN seed** (`build.buildMatch`'s `spec.seeds`; `tools/selfplay.js match(…,
+  seeds)`), and the game's shared stream is then the table seed alone. The lobby does not send private seeds yet (S3b).
+- **A card's uid is numbered AFTER the shuffle**, in dealt order (`buildSide`, `buildVanilla`). Numbered in deck-list
+  order, a uid NAMED its card to anyone who knew the list, so any action naming a hidden uid told the foe what it was.
+  Every seeded game is re-dealt by this (same cards, same order, new numbers); ten drills' fixtures moved and were
+  re-pinned: re-seeded, or mapped uid for uid where a script was recorded (`test/ui-table.test.js` J6).
+- **Dash's starting item and Fai's starting Phoenix Flame are taken from the LIST, before the shuffle.** They were the
+  first match in the shuffled deck, which made Dash's item random and made both depend on the seed the foe never sees.
+  Dash now always starts with his list's first eligible item (Boom Grenade). Making that "may" a board choice is open.
+- **The lean carry drill runs with private seeds** (`node tools/lean-carry.js 30 <seed> --private`): each seat's copy is
+  built knowing only its own seed, and is checked at the deal as well as after every step. 30 games, 0 divergences,
+  after three fixes it found: the two pregame picks above; a charge's sent picks (`view.js` no longer masks a
+  pending's `picked`: they are the actor's own sent answers, and a uid no longer names a card); and the known bottom
+  block, which was not broken when the end phase put the pitch zone under the deck and the next draw took from it in
+  the same action (`judge.clearKnown`). The old uid order had matched the sorted view by luck.
+- New drill `test/privateseed.test.js`. WIRE_V 61 and DATA_VER unchanged.
+
 ## v7.75 — Alpha M13: S2 closed, both seats carry their own lean state
 
 - **The closing drill: `tools/lean-carry.js`** (and `test/leancarry.test.js`). The lean spike re-derived each seat's
