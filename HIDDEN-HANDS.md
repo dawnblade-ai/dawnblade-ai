@@ -529,3 +529,12 @@ THE SEAL ON THE WIRE (Prism v Lyath, both seats seal; the game agrees, leaks not
 The observer trusts the foe's cost claim; the actor's own state still refuses an unpayable play; the S4 replay audits it.
 Spike: REFUSED 488 → 0 · read-matched 636 → 113 · DIVERGED 848 → 841 · OK 96.4%. Top now: `effects.js (anon)` 79,
 `executeInner` 54, `resolveClash` 34 (slice e, P5), `judge.js clearKnown` 24 + `stamp` 23 (draws into known slots, e).
+
+**S3a (v7.76, private deck seeds, engine side):** `build.buildMatch` takes `spec.seeds` (each seat's own deck seed; the shared
+stream is the table seed alone). A deck's uids are numbered AFTER its shuffle: in list order a uid NAMED its card, so any
+action naming a hidden uid (a sealed pick going back to the deck) told the foe what it was; now a uid names only an opening
+position. The pregame placements (Dash's item, Fai's Phoenix Flame) come from the list, before the shuffle. `tools/lean-carry.js
+--private` builds each seat's copy from its own seed only (the foe's is a stranger's): 30 games, 0 divergences, after
+`view.js` stopped masking a pending's `picked` (the actor's own sent answers) and `judge.clearKnown` broke the known bottom
+when the pitch goes under and the next draw takes from it in one action. Drill: `test/privateseed.test.js`. Open: mid-game
+shuffles still use the SHARED stream (S3c/S4 decide an owner-private one).

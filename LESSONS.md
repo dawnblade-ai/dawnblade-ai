@@ -15019,3 +15019,14 @@ over a revealed slot, a re-offer counting a hidden card twice) only shows when t
 `tools/lean-carry.js` steps each seat's own copy only, through the real wire (sealed, owner-stamped, slim). Rule: a
 protocol drill carries the state the protocol carries; a per-step re-derivation is a measuring aid, not the proof.
 Also: a PUBLIC move into a hidden zone must leave a known mark (`_kh`/`_kb`), or the other seat's copy cannot follow it.
+
+## v7.76 — an identifier numbered in list order is a name (M13 S3a, 2026-12-09)
+
+Card uids were handed out in deck-LIST order, then the deck was shuffled: anyone who knew the list could read a hidden
+card's identity off its uid. Shared seeds hid it (both seats built the same decks). Building each seat's copy WITHOUT the
+foe's seed (`tools/lean-carry.js --private`) exposed it, plus three things that silently depended on the shuffle: the
+pregame picks (first match in the SHUFFLED deck), and a known-bottom block whose sorted view only matched the owner's
+true order because low uids were pitched first. Rule: test a secret by building the observer from a DIFFERENT secret; a
+property that holds only because both sides share the secret is luck. Numbering after the shuffle re-deals every seeded
+game: re-seed a fixture with a scan that keeps its coverage (`test/explain.test.js` "ex4"), or MAP a recorded script's
+uids (same cards, same order) rather than re-recording it.
