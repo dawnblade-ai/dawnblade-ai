@@ -2280,6 +2280,14 @@ new APP_VER BEFORE `livecheck.js` (curl the page until it does), or the handshak
 - **Supabase access / EVERY RELEASE / parked AI items / known limits:** unchanged, see the archived sections below.
 
 
+## SUPERSEDED (2026-12-09) — HANDOFF 37 DONE paragraph (CEO session_013xG9xAFLG7Ad2FufRgkzo7, at v7.66)
+
+**DONE THIS THREAD (handoff 37): v7.66 SHIPPED** (S2d, P13 TRUSTED; handoff 36's v7.65 DONE note → QUEUE-ARCHIVE.md).
+The lean counter moved to `parser.js` (`leanScope`/`leanPh`, prompts.js reuses it); inside it a hand placeholder counts
+`PITCH_CEIL` (3, drill reads the pool) in `payCeiling`, `chiValue`, `addCostWhy` (`parser.pitchOf`). Spike `--lean`: REFUSED
+488 → 0, read-matched 636 → 113, DIVERGED 848 → 841, OK 96.4%. Drill `test/lean.test.js` +3 (sabotaged). **S2d is DONE. NEXT = f
+then e** (f is engine-only and owns 92+65+6 `sides/FOE/arsenal` no-read divergences; e needs the owner-reveal message).
+
 ## SUPERSEDED (2026-12-08) — HANDOFF 31 DONE paragraph (CEO session_013xG9x9nr4Xh6B59S4jvgU2, at v7.60)
 
 **DONE THIS THREAD (handoff 31): v7.60 SHIPPED** (main = M13 S2b; server fn v268; livecheck ALL PASS; gate fail 0 skipped
