@@ -798,7 +798,15 @@ function unreveal(g, a){
       if(k >= 0){ d[k] = c; d[r.i] = r.card; const sides = n.sides.slice(); sides[r.owner] = {...sd, deck: d}; n = {...n, sides}; }
     }
   }
-  /* a foe's pending lists its hidden candidates as carriers (view.js): the answer's card, now revealed, takes one */
+  /* A FOE'S OPT (M13 S2, the lean carry drill, arakni v viseraibw: Pull from Beyond's opt, then a banish off the
+     top): its sheet shows this seat carriers, but its cards ARE the deck's top slots, so the sheet takes those slots
+     (a revealed one included); resolved from carriers, it would put them back over the card the reveal named. */
+  const op = n.prompt;
+  if(op && op.tag === "opt" && op.side !== g.viewSeat && Array.isArray(op.cards) && op.cards.some(c => c && /^\?\dx$/.test(String(c.uid)))){
+    const dk = (at(n, op.side).deck || []);
+    if(dk.length >= op.cards.length) n = {...n, prompt: {...op, cards: op.cards.map((c, i) => c && /^\?\dx$/.test(String(c.uid)) ? dk[i] : c)}};
+  }
+    /* a foe's pending lists its hidden candidates as carriers (view.js): the answer's card, now revealed, takes one */
   const p = n.pending, car = p && p.seat !== g.viewSeat ? "?" + p.seat + "x" : null;
   if(car && a.uid != null){
     for(const f of ["uids", "picked"]){

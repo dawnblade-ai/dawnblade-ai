@@ -1405,7 +1405,12 @@ function applyPrompt(game, prompt){
     return out;
   }
   if(prompt.tag === "pick"){
-    const picked = prompt.sel.map(i=>prompt.cards[i]).filter(Boolean);
+    /* THE ZONE'S OWN OBJECT, not the sheet's copy (M13 S2, the lean carry drill, gravy v arakni): a sheet opened
+       before its card was drawn still carries the deck's stale known-bottom mark (`_kb`), and a foe's lean copy,
+       which got the card by its reveal, holds no such copy. */
+    const _live = c => { const z = ["hand", "deck", "grave", "banish", "soul", "pitch"].includes(prompt.zone) ? (((game.sides || [])[side] || {})[prompt.zone] || []) : [];
+      return (c && c.uid != null && z.find(x => x && String(x.uid) === String(c.uid))) || c; };
+    const picked = prompt.sel.map(i=>prompt.cards[i]).filter(Boolean).map(_live);
     /* DECLINED. The cost was not paid, so the "if you do" rider does NOT
        fire — out.ops stays empty. This is the same rule the `pay` variant
        enforces, and the reason an optional cost can be modelled at all

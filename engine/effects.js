@@ -1475,7 +1475,9 @@ function makeEffects(ctx){
         const toGrave=taken.filter(c=>!fxParse(c).bottomOnDiscard);
         if(toGrave.length) actMut(n).grave=[...gyDisc(n.turn,...toGrave),...act(n).grave];
         if(bottom.length){
-          actMut(n).deck=[...act(n).deck,...bottom];
+          /* named in public on its way down: it lands KNOWN (`_kb`), as a pitched card does (the lean carry
+             drill, viserai v kayo: unmarked, the foe's copy never learned it was a 6{p} card) */
+          actMut(n).deck=[...act(n).deck,...bottom.map(c=>G.markKnown(c,"_kb"))];
           n=L(n,`${bottom.map(c=>c.name).join(", ")} was discarded at random — it goes to the bottom of the deck instead.`);
         }
         n._discWay=[...(n._discWay||[]),...taken];
@@ -6321,7 +6323,7 @@ function makeEffects(ctx){
            which the self-play NO-ZONE fault reads as a card lost. A uid-less
            fixture still gets a minted one. */
         const chiUid = card.uid != null ? card.uid : "chi" + tokSeq();
-        actMut(n).hand = [...act(n).hand, {...chi, uid: chiUid}];
+        actMut(n).hand = [...act(n).hand, G.markKnown({...chi, uid: chiUid}, "_kh")];   /* flipped in public: known (`_kh`) */
         actMut(n).hist = {...act(n).hist, trans:(act(n).hist.trans||0)+1};
         n = L(n, `${card.name} transcends — it flips to Inner Chi and returns to ${sp(act(n))} hand.`);
         /* A HAND CHOICE THIS CARD PRINTED BEFORE THE TRANSCEND IS MADE FROM
@@ -6337,7 +6339,9 @@ function makeEffects(ctx){
       if(_ret){
         delete n._returnSelf;
         if(from === "hand" || from === "arsenal"){
-          actMut(n).hand = [...act(n).hand, card];
+          /* in public: both players watched it go back, so the hand holds it KNOWN (`_kh`; the lean carry drill,
+             boltyn v briar: Roaring Beam played from a face-down arsenal) */
+          actMut(n).hand = [...act(n).hand, G.markKnown(card, "_kh")];
           n = L(n, `${card.name} returns to ${sp(act(n))} hand.`);
         }
       }
