@@ -480,3 +480,8 @@ placeholder passes every FIELD test of `promptFilter` (the structural uid exclus
 real pick. Spike: `prompts.js` 32 → 4, hand-gated refusals ("holds no arrow", "nothing to choose") 22 → 0, REFUSED 504 → 488,
 DIVERGED 834 → 848 (steps that refused now reach later readers). Top now: `effects.js (anon)` 80, `executeInner` 60,
 `resolveClash` 34 (P5), `playableWhy` 34 + 486 P13 refusals (item d). Not yet wired: the networked sends are not sealed.
+
+**S2c part 4 (v7.65, the seal on the wire):** `net.js` sessions take `seal` (`judge.seal`) and apply it in every submit path —
+on the sender's own state/view, where its side is whole — so confirms reach the referee and the log sealed (play.html and the
+classic table pass it). A pick seen only as a placeholder (own face-down deck) stays unsealed. Drill: `test/hostref.test.js`
+THE SEAL ON THE WIRE (Prism v Lyath, both seats seal; the game agrees, leaks nothing, ends as unsealed). S2c is DONE; next d–f.
