@@ -5653,3 +5653,13 @@ policy-free ones need no A/B):**
    f. ✅ v7.67 (the arsenal slot). Then the S2 drill (every hero's self-play reproduces the same `wire.hash`
       on both lean states) closes S2.
 
+## Handoff 44 DONE (moved at handoff 45)
+
+**DONE THIS THREAD (handoff 44): v7.73 SHIPPED** — spike DIVERGED 9 → 3 (`node tools/lean-spike.js 30 lean --lean --own`,
+~80 s; OK 99.8%, REFUSED 0). (1) An activation's DISCARD COST on a hidden hand is veiled, v7.72's rule: `judge.askDiscCost`
+always opens the `discost` pending on a hidden hand (`parser.handVeiled`), ONE candidate included (`prompts.discCostChoice(ab,
+sd, all)`), `veiled`, `uids: null` to the other seat (view.js's generic veil), whose lean `legal` takes the owner's uid. A
+KNOWN hand (`_kh`) is unchanged. (2) A STALE PUBLIC REVEAL is dropped (`judge.clearKnown`: `revealed` without `_to` whose card
+sits unmarked in a hidden place). WIRE_V 60. Drills: `discost` (+1), new `leanreveal`, `carrion`/`handability` hold `_kh`.
+**Tell the user (told in handoff 44's chat; await their verdict):** v7.72's (b) (an extra EMPTY sheet when a search/fuse finds nothing, trainer too) now also covers Carrion Crown / Agents of Chaos / Rally: a one-candidate discard cost asks
+(one extra tap on a hidden hand). If they dislike the taps, the UI may auto-send a ONE-candidate veiled discost client-side.

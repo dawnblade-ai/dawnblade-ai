@@ -4,33 +4,31 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 44 — CEO session_013xG9xAUcjQamKbLQ2CsfsS, 2026-12-09, at v7.73)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 45 — CEO session_013xG9x9qsPW9WpoVP1DzjNs, 2026-12-09, at v7.74)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
-§8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoff 43's DONE paragraph → QUEUE-ARCHIVE.md.)
+§8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoff 44's DONE paragraph → QUEUE-ARCHIVE.md.)
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 42: fixed 25 · seen 5 · wontfix 6; `show <id>
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 45: fixed 25 · seen 5 · wontfix 7 — J41 Phoenix Flame was correct play; `show <id>
 --out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
-(`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
-
-**DONE THIS THREAD (handoff 44): v7.73 SHIPPED** — spike DIVERGED 9 → 3 (`node tools/lean-spike.js 30 lean --lean --own`,
-~80 s; OK 99.8%, REFUSED 0). (1) An activation's DISCARD COST on a hidden hand is veiled, v7.72's rule: `judge.askDiscCost`
-always opens the `discost` pending on a hidden hand (`parser.handVeiled`), ONE candidate included (`prompts.discCostChoice(ab,
-sd, all)`), `veiled`, `uids: null` to the other seat (view.js's generic veil), whose lean `legal` takes the owner's uid. A
-KNOWN hand (`_kh`) is unchanged. (2) A STALE PUBLIC REVEAL is dropped (`judge.clearKnown`: `revealed` without `_to` whose card
-sits unmarked in a hidden place). WIRE_V 60. Drills: `discost` (+1), new `leanreveal`, `carrion`/`handability` hold `_kh`.
-**Tell the user (told in handoff 44's chat; await their verdict):** v7.72's (b) (an extra EMPTY sheet when a search/fuse finds nothing, trainer too) now also covers Carrion Crown / Agents of Chaos / Rally: a one-candidate discard cost asks
-(one extra tap on a hidden hand). If they dislike the taps, the UI may auto-send a ONE-candidate veiled discost client-side.
+(`--vt`), the Field's two-way scroll, the sideboard guide's t**DONE THIS THREAD (handoff 45): v7.74 SHIPPED** — the lean spike at **DIVERGED 0** (`node tools/lean-spike.js 30 lean
+--lean --own`, ~100 s; OK 99.8%, REFUSED 0, `--own` = referee rv every step). (1) A card leaving the foe's KNOWN-BOTTOM
+block (`_kb`, shown as a sorted set) publicly is an `rv` at its slot (`view.revealsOf`); `judge.unreveal` (now exported)
+swaps it in — closed Blaze's `_discWay` AND Enigma's deck reveal. (2) `effects.js selfPayOr` (Bloodrot Pox): a veiled hand
+always gets the pay sheet; the owner declines what it cannot reach. (3) `judge.sheetReachWhy` now guards EVERY pay sheet,
+at promptChoose "pay" and at confirm (the full state had accepted an unreachable pay and dodged the damage free; chaos
+found the choose-side gap). WIRE_V 61. Drills: `leanreveal` (+1), `endpay` (+1, one rewritten to `_kh` hands).
+**Tell the user (told in handoff 45's chat; await their verdict):** v7.72–v7.74 add taps on a hidden hand: an EMPTY
+search/fuse sheet, a one-candidate discard cost (Carrion Crown / Agents of Chaos / Rally), and now an unpayable Bloodrot
+Pox sheet (decline). If they dislike them, the UI may auto-answer these client-side (the owner's own device knows).
+andidate veiled discost client-side.
 **NEXT (S2, what is left):**
-   1. The 3 singles (all `--ex`, no reads): Throw Caution to the Wind's deck reveal after a mid-step shuffle (enigma g25
-      t21: the observer's lean deck order differs — belongs with S3's private shuffles, or the owner's rv must carry the
-      revealed deck card); `_discWay` (blaze g2 t27 own pass); `arsenalFor + endHold + prompt + recap/hp` (azalea g14 t3).
-      `LEANDBG=<path> LEANDBGP=8 LEANDBGZ=deck` prints them.
+   1. ✅ v7.74 (the 3 singles; spike 0). Re-run the spike with more seeds (`... 60 lean2 --lean --own`) for rarer ones first.
    2. Slim `rv` to `{uid,name,pitch}` resolved by cards.js (S5's < 1 KB record), then the S2 drill (every hero's
       self-play: same `wire.hash` on both lean states) closes S2. net.js wiring of `rv`/sealed uids belongs with S3/S4
       (a sealed `cards` uid of a card going to a HIDDEN place names it — the wire must not send it: S3/S4).
-   a–g ✅ v7.59–v7.71 (QUEUE-ARCHIVE.md, handoffs 41–42). v7.72: the veiled search. v7.73: the veiled discard cost + stale reveal.
+   a–g ✅ v7.59–v7.71 (QUEUE-ARCHIVE.md, handoffs 41–42). v7.72: the veiled search. v7.73: the veiled discard cost + stale reveal. v7.74: spike 0.
 **S2 sub-slices a–g are all shipped** (v7.59–v7.71; their notes: QUEUE-ARCHIVE.md, handoff 41). What is left is NEXT above.
 **Carried from M12:** re-measure the boards after every re-pin/pilot change (`tools/board-ab.js`, Azalea Sharp 2nd first);
 M12 depth (a second screen pass, deck size toward 40) is the user's call.
@@ -50,10 +48,10 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.73** on main. WIRE_V 60, DATA_VER sage-v19 (unchanged). Gate on v7.73: npm test 4993 · fail 0 ·
-skipped 5, scenes 107/0, fairness clean, chaos 0/0, ladder 816 games 0 refusals/violations/stalls (trainchaos not run: no
-trainer code touched). Server v7.73 deployed (fn v294); livecheck ALL PASS (73 s). Inbox empty. Branch
-`claude/cool-johnson-gncoob` = main.
+**State:** live = **v7.74** on main. WIRE_V 61, DATA_VER sage-v19 (unchanged). Gate on v7.74: npm test 4995 · fail 0 ·
+skipped 5, scenes 107/0, fairness clean, chaos 0/0 (after the choose-side fix), ladder 816 games 0 refusals/violations/
+stalls (trainchaos not run: no trainer code touched). Server v7.74 deployed (fn v296); livecheck ALL PASS (74 s). Inbox:
+J41 wontfix. Branch `claude/jolly-bell-w4tumu` = main.
 **WebKit in a fresh container** needs its libs: `cd /opt/pw-webkit/webkit-*/minibrowser-wpe && yes | bash install-dependencies.sh`
 (+ `apt-get install -y libevent-2.1-7t64`).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
