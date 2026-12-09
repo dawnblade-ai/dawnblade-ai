@@ -5547,3 +5547,12 @@ exactly `pitch` (one shared `pitchOne` body). WIRE_V 55. Drills `test/lean.test.
 `ui/session.js` + classic table pass `DawnJudge.seal`); a placeholder pick (own face-down deck) stays unsealed; a queued intent
 now sends its in-flight (sealed) action. Drill: `test/hostref.test.js` THE SEAL ON THE WIRE + sabotage (Prism v Lyath — Kayo v
 Azalea answers no sealable sheet). WIRE_V stays 55 (fields shipped at v7.63). **S2c is DONE. NEXT = d** (below).
+
+## Handoff 38's DONE note (v7.67), archived at handoff 39
+
+**DONE THIS THREAD (handoff 38): v7.67 SHIPPED** (S2f + J40; handoff 37's v7.66 DONE note → QUEUE-ARCHIVE.md).
+S2f: the owner seals the arsenal step to `{t:"arsenal", slot}` (hand index; `judge.seal`/`arsSlot`/`arsUid`), WIRE_V 56;
+`test/lean.test.js` +2 (sabotaged). J40 `fixed`: the inspector draws an `hz` (sideways, Meld) card landscape (`ui/table.css`).
+**THE RE-VIEW FINDING (read HIDDEN-HANDS §8 item 9):** `node tools/lean-spike.js 30 lean --lean --review` (the lean client
+re-views its state after each step) → DIVERGED 759 → 312: arsenal 10 → 0, deck 328 → 50, pitch 58 → 0, hand 47 → 0. Most
+no-read divergences were knowledge the lean seat KEPT that view.js forgets. **NEXT = g, then e.**

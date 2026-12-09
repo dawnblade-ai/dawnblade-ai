@@ -4,25 +4,24 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 38 — CEO session_013xG9x91dVGu1NYMbZcd1Fo, 2026-12-09, at v7.67)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 39 — CEO session_013xG9x8ygQLbdP95K5ULPfK, 2026-12-09, at v7.68)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
 §8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoffs 29–30's DONE paragraphs are in QUEUE-ARCHIVE.md.)
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 38: fixed 25 · seen 5 · wontfix 6; `show <id>
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 39: fixed 25 · seen 5 · wontfix 6; `show <id>
 --out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 38): v7.67 SHIPPED** (S2f + J40; handoff 37's v7.66 DONE note → QUEUE-ARCHIVE.md).
-S2f: the owner seals the arsenal step to `{t:"arsenal", slot}` (hand index; `judge.seal`/`arsSlot`/`arsUid`), WIRE_V 56;
-`test/lean.test.js` +2 (sabotaged). J40 `fixed`: the inspector draws an `hz` (sideways, Meld) card landscape (`ui/table.css`).
-**THE RE-VIEW FINDING (read HIDDEN-HANDS §8 item 9):** `node tools/lean-spike.js 30 lean --lean --review` (the lean client
-re-views its state after each step) → DIVERGED 759 → 312: arsenal 10 → 0, deck 328 → 50, pitch 58 → 0, hand 47 → 0. Most
-no-read divergences were knowledge the lean seat KEPT that view.js forgets. **NEXT = g, then e.**
-   g. (NEW, engine) `view.js` `reView(lean, seat)`: re-mask a LEAN state (today `view` returns early on `viewSeat`, and a
-      plain re-view would push placeholders into `unseen`); judge/net apply it after each lean reduce. Drill: reView(lean
-      after) equals lean(real after) on the spike's steps; then rerun the spike with the rule ON by default.
+**DONE THIS THREAD (handoff 39): v7.68 SHIPPED** (S2g; handoff 38's v7.67 DONE note → QUEUE-ARCHIVE.md).
+S2g: `view.reView(lean, seat)` re-masks a LEAN state (a real card in a now-hidden slot → placeholder + `unseen`; a placeholder
+stays, renamed to its slot; own side + joint rng kept); `judge.reduce` applies it after every lean step (`lean` + `viewSeat`);
+`view.js` = judge.js's 11th factory arg. Spike by default (`node tools/lean-spike.js 30 lean --lean`): DIVERGED 759 → 312,
+OK 98.3%, REFUSED 0 (the tracer ignores view.js frames). `test/lean.test.js` +3 (sabotaged). **NEXT = e** (HIDDEN-HANDS §8
+item 9's S2g note lists the readers left with `--ex`: zonePow :1886, executeInner :4791/:5650 boost banish, resolveClash
+:7664, judge :849–850 token/face test, clearKnown :4361 `._from`, faceUpArsenal).
+   g. ✅ v7.68 (reView).
 **THE WORK (next) — M13 S2, in sub-slices from §8 (each measured; `node tools/lean-spike.js 30 lean` before/after; the
 policy-free ones need no A/B):**
    a. ✅ v7.59. (was: `view.js` keeps public markers on a placeholder (`_frozenBy`; then rerun the spike: thawFreeze → 0). Sharp's `laMask`
@@ -58,9 +57,9 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.67** on main. WIRE_V 56, DATA_VER sage-v19 (unchanged). Gate on v7.67: npm test 4979 · fail 0 · skipped 5,
-scenes 107/0, fairness clean, chaos 0/0, ladder 816 games (0 refusals/violations/stalls). livecheck ALL PASS; server v7.67
-deployed (fn v282). ui-drive `--only states` PASS on Chromium + WebKit. Inbox empty. Branch `claude/beautiful-lamport-5pwglf` = main.
+**State:** live = **v7.68** on main. WIRE_V 56, DATA_VER sage-v19 (unchanged). Gate on v7.68: npm test 4982 · fail 0 · skipped 5,
+scenes 107/0, fairness clean, chaos 0/0, ladder 816 games (0 refusals/violations/stalls). livecheck ALL PASS; server v7.68
+deployed (fn v284). (No UI change; ui-drive not rerun.) Inbox empty. Branch `claude/gifted-meitner-1q375c` = main.
 **WebKit in a fresh container** needs its libs: `cd /opt/pw-webkit/webkit-*/minibrowser-wpe && yes | bash install-dependencies.sh`
 (+ `apt-get install -y libevent-2.1-7t64`).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
