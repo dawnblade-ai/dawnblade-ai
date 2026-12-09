@@ -5578,3 +5578,37 @@ default; `--norv` without): DIVERGED 312 → 141, OK 99.0%, REFUSED 0. `test/lea
 §8's S2e note): (1) wire `rv` into net.js like the seal (S2c part 4) — who stamps it on two phones (each owner its own cards;
 a clash needs both: a round trip); (2) the no-read diffs left: `sides/FOE/deck` 52, `prompt` 41, `pending` 18, `startGrave` 11
 (LEANDBG=1 prints the first); readers `maybeFuse` 7, `clearKnown` 4; (3) `rv` carries whole cards — S5 wants `{uid,name,pitch}`.
+
+### Handoff 41 DONE (moved at handoff 42, 2026-12-09)
+
+**DONE THIS THREAD (handoff 41): v7.70 SHIPPED** (S2e part 2; handoff 40's v7.69 DONE note → QUEUE-ARCHIVE.md).
+`judge.ownReveals(lean, a, seat)`: on a seat's lean state, the reveals of its OWN cards only (`view.revealsOf(b, a, owner)`),
+computed before the re-view (a private look given to the foe, `revealed._to`, Azalea's "Whose deck", is masked from the
+owner's view). Actor stamps its part, the other seat answers with its part; together = the referee's `rv` in all 13,290
+spike steps (`node tools/lean-spike.js 30 lean --lean --own`); answer needed in 141 steps (1.1%). DIVERGED 141 unchanged.
+`test/lean.test.js` +3 (private look sabotaged). **NEXT:** (1) the remaining S2 diffs: no-read `sides/FOE/deck` 52, `prompt`
+41, `pending` 18, `startGrave` 11 (LEANDBG=1 prints the first); readers `maybeFuse` 7, `clearKnown` 4; (2) slim `rv` to
+`{uid,name,pitch}` resolved by cards.js (S5's < 1 KB record); (3) the S2 drill (every hero's self-play: same `wire.hash` on
+both lean states) closes S2. net.js wiring of `rv`/the answer belongs with the lean session (S3/S4): HIDDEN-HANDS §8
+recommends the other seat's part ride the per-action ack (S4's hash ack), not a detector.
+
+### Handoff 41 THE WORK list (S2 a–g, moved at handoff 42)
+
+**THE WORK (next) — M13 S2, in sub-slices from §8 (each measured; `node tools/lean-spike.js 30 lean` before/after; the
+policy-free ones need no A/B):**
+   a. ✅ v7.59. (was: `view.js` keeps public markers on a placeholder (`_frozenBy`; then rerun the spike: thawFreeze → 0). Sharp's `laMask`
+      deals into placeholder slots: check `determinize` keeps the marker, and A/B Sharp if it changes any pick.)
+   ✅ the draw (v7.61, the `_loopId` slice).
+   b. ✅ v7.60. (was: The auto-pass: the lean reducer never asks whether the FOE could respond (the owner sends its own pass). Today's
+      `someoneCanRespond` stays for the full-state referee; a `lean` flag on the state picks the owner-only rule. Drill: a
+      lean seat's state after a pay equals lean(real after).
+   c. ✅ Owner-built prompts, parts 1–4 (v7.62–v7.65: reach, sealed answer, lean pool, the seal on the wire). Still open from the
+      spike: `effects.js (anon)` 80 (:1886 `zonePow` in a discard-deferred pass; :1474 fxParse in a hero-ability prompt),
+      `executeInner` 60, `resolveClash` 34 (= e, P5), `legalBody` 19. Rerun `node tools/lean-spike.js 30 lean --lean` first.
+   d. ✅ v7.66 (P13 trusted: a hand placeholder counts the pitch ceiling inside the lean scope).
+   e. Mid-resolution reveals (clash, boost, deck-top banish, draws into known slots): an owner reveal message (P5).
+      Spike top after d: `effects.js (anon)` 79, `executeInner` 54, `resolveClash` 34, `judge.js clearKnown` 24 + `stamp` 23;
+      no-read: `sides/FOE/deck` 264, `sides/FOE/pitch` 58 (P12 order), `hand` 41, `prompt` 40.
+   f. ✅ v7.67 (the arsenal slot). Then the S2 drill (every hero's self-play reproduces the same `wire.hash`
+      on both lean states) closes S2.
+
