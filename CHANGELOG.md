@@ -1,3 +1,20 @@
+## v7.72 — Alpha M13: S2, the veiled search (handoff 42's design question)
+
+- **A filtered search of a hidden zone is veiled.** Prism's "Search your deck?", Golden Tipple's discard, Bull's Eye
+  Bracers' arrow, Mounting Anger's banish: which cards match, how many, and whether ANY does are the owner's hidden
+  information, and the referee's view leaked all three (a sheet opened only on a match; its card count). Now
+  (`prompts.promptVeiled`) a filtered pick out of the owner's deck, or out of a hand the other seat has not seen whole
+  (`parser.handVeiled`: a card with no `_kh`), ALWAYS opens for its owner — an empty one when nothing matches (CR: a
+  search may fail to find) — and is never confirmed on the spot; the other seat sees it `veiled` (`view.veilPrompt`:
+  no cards, no bounds, no selection), and its lean copy builds the same sheet (`judge.openPrompt`). The owner's sealed
+  confirm names the pick; `judge.unseal` builds the observer's sheet from it. A known hand or a two-target sheet is
+  unchanged. play.html: an empty search reads NOTHING MATCHES with one CONTINUE.
+- **The fusion offer, the same rule.** `judge.maybeFuse` opens the offer on a hidden hand even with no card of the
+  talent (an empty offer the seat declines); the other seat's pending holds `uids: null`; the feed never says "holds
+  no … card" about a hidden hand. WIRE_V 59.
+- Spike (`node tools/lean-spike.js 30 lean --lean --own`): DIVERGED 58 → 9 (prompt 42 → 0, maybeFuse 6 → 0), OK 99.5%,
+  REFUSED 0. Drills: `prompts` `draconic` `fusion` `ui-prompts` (+2), `goldtipple` `view` adjusted.
+
 ## v7.71 — Alpha M13: S2, three leaks the lean spike found
 
 - **The known bottom, drawn into.** The pitch zone's block on the deck bottom is a SET to the opponent (its order is

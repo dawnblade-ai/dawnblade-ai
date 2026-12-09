@@ -345,7 +345,7 @@ function promptVeiled(sd, spec){
   if(!spec.filter || !Object.keys(spec.filter).some(k => !STRUCT_FILTER[k] && spec.filter[k] != null)) return false;
   const zone = spec.zone || "hand";
   if(zone === "deck") return (sd.deck || []).length > 0;
-  if(zone === "hand") return (sd.hand || []).some(c => c && !c._kh);
+  if(zone === "hand") return P.handVeiled(sd);
   return false;
 }
 

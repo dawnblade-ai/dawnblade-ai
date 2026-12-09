@@ -390,7 +390,10 @@
    MESSAGE (`judge.reveals`, M13 S2e, P5). The referee checks each against its slot; a lean seat steps through them. */
 /* 57 -> 58 AT v7.71: the game's builds drop `startGrave` (a dealt card's copy), and a pending's `uids`/`picked` are
    slot placeholder uids to the seat it is not addressed to (M13 S2): the state's shape. */
-const WIRE_V = 58;
+/* 58 -> 59 AT v7.72: a pick prompt may carry `veiled` (a filtered search of its owner's hidden zone: it opens with no
+   match, and to the other seat it holds no `cards`/`min`/`max`), and a `fuse` pending may carry `veiled` with `uids:
+   null` to the other seat (M13 S2, handoff 42). A v58 peer would skip an empty search the other opened. */
+const WIRE_V = 59;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

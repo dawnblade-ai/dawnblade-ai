@@ -4800,7 +4800,7 @@ function makeEffects(ctx){
          line is addressed to the opponent as much as to the player. */
       n = L(n, fused
         ? `${sv(act(n), "reveal")} ${pick.name} from hand — ${card.name} is fused (Fusion).`
-        : offer
+        : (offer || P.handVeiled(act(n), card.uid))   /* a hidden hand never says whether it held one (judge.js `maybeFuse`) */
           ? `${card.name}: the ${fx.fusionCost.types.join("/")} reveal was declined — not fused.`
           : `${sv(act(n), "hold")} no ${fx.fusionCost.types.join("/")} card to reveal — ${card.name} is not fused.`);
     }

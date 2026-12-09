@@ -10269,13 +10269,19 @@ function bloodDebt(banish){
    carries BOTH faces, which is correct here rather than a hazard — the
    reveal shows the physical card, and a card printing Lightning on
    either face IS a Lightning card. */
+/* A HAND THE OTHER SEAT CANNOT SEE ALL OF (M13 S2, handoff 42): a card in it (not `except`) carries no known mark
+   (`_kh`). Read only off what both seats hold (a placeholder has no mark either), so both decide it alike. Whether
+   such a hand holds a card that MATCHES is its owner's secret: a search of it opens either way (prompts.js
+   `promptVeiled`, judge.js `maybeFuse`). */
+const handVeiled = (sd, except) => ((sd && sd.hand) || []).some(c => c && (except == null || c.uid !== except) && !c._kh);
 function fusionOffer(card, sd, uid){
   const fx = fxParse(card);
   if(!fx.fusionCost || !sd) return null;
   const types = fx.fusionCost.types;
+  /* a lean state's placeholder may be any card: it stands in the offer (judge.js `maybeFuse` veils the list) */
   const uids = (sd.hand || [])
     .filter(c => c && c.uid !== (uid != null ? uid : (card && card.uid)))
-    .filter(c => types.some(t => (c.ty || []).some(x => String(x).toLowerCase() === t)))
+    .filter(c => leanPh(c) || types.some(t => (c.ty || []).some(x => String(x).toLowerCase() === t)))
     .map(c => c.uid);
   return uids.length ? {types, uids} : null;
 }
@@ -11464,7 +11470,7 @@ return {norm, noopFeedText, noopIsQuiet, isAttack, arcAnyTarget, isArrow, isWeap
         DECL_OPS, dracLinks, dracNow, dracLinksNow, weaponCost, payTrigger, OFFER_TRIGGERS, allyAttack, auraWeaponGrant, wardValue, wardBearers, wardTotal, auraAttackOf, abilityGa, attackLineGa, perTurnCleared, tapsToActivate, instantAbilityReady, hasKw, isAR, isDR, isRx, isInstantT, costsAP, routeCostsAP, rxAllowed, drxBarred, drxBarWhy, noEquipDefendWhy, rxPump,
         idleCounterWipes, rustedThrough, bloodDebt, usurps, usurpTarget, usurpTargets, usurpOffer, isRunechantCard,
         isAtkActionCard, phantasmPops, zonePow, pow6, kwGated, hasKwNow, printedKw, arsGrantMet,
-        crankCost, fusionOffer, chargeOffer,
+        crankCost, fusionOffer, handVeiled, chargeOffer,
         isRunechant, runeCount, isAura, auraCount, isFrostbite, frostCount,
         isFrailty, frailtyCount,
         arcaneBarrier, spellvoid, spellvoidX, linksControlled, arcaneSoaks,

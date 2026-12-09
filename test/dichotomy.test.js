@@ -784,7 +784,8 @@ test("a `filters` prompt survives the wire, which is what the bump is ABOUT", ()
   /* 52 -> 53 AT v7.33: the `pay` pending's `from: "prompt"` + `prompt`, a soak paid by its payer (test/arcane.test.js). */
   /* 53 -> 54 AT v7.41: a non-attack play's `target` (J35) and `pend.hitSrc` (J37). */
   /* 57 -> 58 AT v7.71: the builds drop `startGrave`; a pending's candidate uids are slot placeholders to the other seat (M13 S2). */
-  assert.equal(W.WIRE_V, 58, "the bump moved — say what changed in wire.js's header");
+  /* 58 -> 59 AT v7.72: a pick prompt's and a fuse pending's `veiled` (M13 S2). */
+  assert.equal(W.WIRE_V, 59, "the bump moved — say what changed in wire.js's header");
   const g = H.state({grave: [RATK("a1"), RNON("n1")], res: 9, ap: 1}, {}, {actor: 0, turn: 3});
   g.prompt = sheet([RATK("a1"), RNON("n1")]);
   assert.ok(g.prompt && g.prompt.filters, "fixture: the sheet carries the field");

@@ -161,10 +161,24 @@ test("DRIVEN: the offer is a real pending, carrying the talent and the uids", {s
   assert.match(String(J.legal(n, {t: "pass"}, 0)), /fusion reveal/);
 });
 
-test("DRIVEN: a hand that cannot pay is never asked, and plays straight through", {skip}, () => {
-  const n = open([mk("Polar Cap", 1, "c1"), mk("Brutal Assault", 1, "h2")]);
+test("DRIVEN: a KNOWN hand that cannot pay is never asked, and plays straight through", {skip}, () => {
+  /* v7.72 (M13 S2): only a hand the other seat has seen whole; a hidden one is asked either way (next drill) */
+  const n = open([mk("Polar Cap", 1, "c1"), {...mk("Brutal Assault", 1, "h2"), _kh: true}]);
   assert.ok(!n.pending, "a question with one possible answer is a tap that teaches nothing");
   assert.ok((n.feed || []).some(l => /not fused/i.test(l)), "and the feed says why");
+});
+
+test("DRIVEN: a HIDDEN hand that cannot pay is still asked (an empty offer), and the other seat sees no list (v7.72)", {skip}, () => {
+  /* whether it holds an Ice card is the owner's secret: an offer that opened only with a match would tell */
+  const V = require("../engine/view.js");
+  const n = open([mk("Polar Cap", 1, "c1"), mk("Brutal Assault", 1, "h2")]);
+  assert.equal(n.pending && n.pending.kind, "fuse", "the offer opens");
+  assert.deepEqual([n.pending.uids, n.pending.veiled], [[], true], "empty, and veiled");
+  assert.equal(V.view(n, 1).pending.uids, null, "the other seat holds no candidate list");
+  assert.deepEqual(V.view(n, 0).pending.uids, [], "its owner does");
+  const r = J.reduce(n, {t: "fuse", uid: null}, 0);
+  assert.ok(!r.error && !(r.state.pending && r.state.pending.kind === "fuse"), "declined, it plays on");
+  assert.ok((r.state.feed || []).some(l => /reveal was declined/i.test(l)), "and the feed never says the hand held none");
 });
 
 test("DRIVEN: revealing pays the cost — the card is NAMED, and the rider fires", {skip}, () => {

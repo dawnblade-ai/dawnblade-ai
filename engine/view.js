@@ -290,6 +290,8 @@ function mask(g, seat, lean){
      and a real uid names its card (the decklist index): for the seat the pending is not addressed to, a hidden one
      becomes the carrier placeholder uid (`?<owner>x`, as the referee's seatView does since v6.25) — not its slot's,
      which would say WHICH hand slots qualify (THE SCRAMBLE). M13 S2, lean spike; judge.unreveal names it again. */
+  /* A VEILED OFFER (judge.js `maybeFuse`): the seat it is not addressed to holds no candidate list at all */
+  if(out.pending && out.pending.veiled && out.pending.seat !== seat && out.pending.uids != null) out.pending = {...out.pending, uids: null};
   if(out.pending && out.pending.seat !== seat){
     let pd = null;
     for(const f of ["uids", "picked"]){

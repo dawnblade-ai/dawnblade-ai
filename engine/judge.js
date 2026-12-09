@@ -1337,7 +1337,7 @@ function legalBody(g, a, seat){
        silently treated as a decline, because `legal` and `reduce` must
        agree about what a seat may send (fuzz.test.js), and a guest that
        sends a card it cannot reveal should be told so. */
-    if(a.uid != null && (p.uids || []).indexOf(a.uid) < 0)
+    if(a.uid != null && (p.uids == null ? !g.lean : p.uids.indexOf(a.uid) < 0))
       return "that card cannot be revealed for " + p.types.join("/") + " fusion";
     return null;
   }
@@ -5110,10 +5110,16 @@ function doCharge(g, a, seat){
 }
 
 function maybeFuse(g, card, zone, seat, window, target){
-  const offer = PR.fusionOffer(card, at(g, seat), card && card.uid);
+  let offer = PR.fusionOffer(card, at(g, seat), card && card.uid);
+  /* A VEILED OFFER (M13 S2, handoff 42): whether a hidden hand holds a card of the talent is its owner's secret, so
+     the offer opens either way (an empty one is declined) and the other seat holds no list (view.js; `uids: null`
+     on its lean copy, where the owner's answer is taken as sent: the owner's own state judged it). */
+  const fc = card && PR.fxParse(card).fusionCost, veiled = !!fc && PR.handVeiled(at(g, seat), card.uid);
+  if(!offer && veiled) offer = {types: fc.types, uids: []};
   if(!offer) return maybeAddPay(g, card, zone, seat, window, target);
+  const blind = veiled && g.lean && g.viewSeat != null && g.viewSeat !== seat;
   return say({...g, pending: {kind: "fuse", seat, card, from: zone, window, target,
-                              types: offer.types, uids: offer.uids}},
+                              types: offer.types, uids: blind ? null : offer.uids, ...(veiled ? {veiled: true} : {})}},
     card.name + " has " + offer.types.join("/") + " fusion — " + at(g, seat).name
     + " may reveal " + (/^[aeiou]/i.test(offer.types[0] || "") ? "an " : "a ")
     + offer.types.join("/") + " card from hand.");
@@ -5126,7 +5132,7 @@ function doFuse(g, a, seat){
      is a reducer fed by JSON off a wire (v2.48), and `execute`
      re-derives the answer anyway, so a bad packet costs a bonus and
      never a session. `legal` refuses it first. */
-  const uid = (a.uid != null && (p.uids || []).indexOf(a.uid) >= 0) ? a.uid : null;
+  const uid = (a.uid != null && (p.uids == null ? !!g.lean : p.uids.indexOf(a.uid) >= 0)) ? a.uid : null;
   return maybeAddPay(uid == null ? n : {...n, _fuseUid: uid},
                      p.card, p.from, seat, p.window, p.target);
 }
