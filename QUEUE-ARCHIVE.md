@@ -5531,3 +5531,11 @@ order) and `pitch` (uids its pay pitches). `legal` → `sealWhy` refuses a `card
 trusted); `reduce` → `unseal` swaps the revealed card in for its placeholder on a lean state; `effects.autoPitch(…, {only})` pitches
 exactly `pitch` (one shared `pitchOne` body). WIRE_V 55. Drills `test/lean.test.js` +3 (sabotaged). Spike (now seals): DIVERGED 875 →
 834, `prompts.js` 75 → 32, `faceUpArsenal` 18 → 8 (HIDDEN-HANDS §8 tail).
+
+## SUPERSEDED (2026-12-09) — HANDOFF 36 DONE paragraph (CEO session_013xG9x9EZrHfTCNqfEMFkFp, at v7.65)
+
+**DONE THIS THREAD (handoff 36): v7.65 SHIPPED** (S2c part 4, THE SEAL ON THE WIRE; handoff 35's v7.64 DONE note → QUEUE-ARCHIVE.md).
+`net.js` sessions take `seal` (`judge.seal`) and apply it in every submit path on the sender's own state/view (play.html
+`ui/session.js` + classic table pass `DawnJudge.seal`); a placeholder pick (own face-down deck) stays unsealed; a queued intent
+now sends its in-flight (sealed) action. Drill: `test/hostref.test.js` THE SEAL ON THE WIRE + sabotage (Prism v Lyath — Kayo v
+Azalea answers no sealable sheet). WIRE_V stays 55 (fields shipped at v7.63). **S2c is DONE. NEXT = d** (below).

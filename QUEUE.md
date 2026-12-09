@@ -4,7 +4,7 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 36 — CEO session_013xG9x9EZrHfTCNqfEMFkFp, 2026-12-09, at v7.65)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 37 — CEO session_013xG9xAFLG7Ad2FufRgkzo7, 2026-12-09, at v7.66)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
 §8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoffs 29–30's DONE paragraphs are in QUEUE-ARCHIVE.md.)
@@ -14,11 +14,11 @@ CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSO
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 36): v7.65 SHIPPED** (S2c part 4, THE SEAL ON THE WIRE; handoff 35's v7.64 DONE note → QUEUE-ARCHIVE.md).
-`net.js` sessions take `seal` (`judge.seal`) and apply it in every submit path on the sender's own state/view (play.html
-`ui/session.js` + classic table pass `DawnJudge.seal`); a placeholder pick (own face-down deck) stays unsealed; a queued intent
-now sends its in-flight (sealed) action. Drill: `test/hostref.test.js` THE SEAL ON THE WIRE + sabotage (Prism v Lyath — Kayo v
-Azalea answers no sealable sheet). WIRE_V stays 55 (fields shipped at v7.63). **S2c is DONE. NEXT = d** (below).
+**DONE THIS THREAD (handoff 37): v7.66 SHIPPED** (S2d, P13 TRUSTED; handoff 36's v7.65 DONE note → QUEUE-ARCHIVE.md).
+The lean counter moved to `parser.js` (`leanScope`/`leanPh`, prompts.js reuses it); inside it a hand placeholder counts
+`PITCH_CEIL` (3, drill reads the pool) in `payCeiling`, `chiValue`, `addCostWhy` (`parser.pitchOf`). Spike `--lean`: REFUSED
+488 → 0, read-matched 636 → 113, DIVERGED 848 → 841, OK 96.4%. Drill `test/lean.test.js` +3 (sabotaged). **S2d is DONE. NEXT = f
+then e** (f is engine-only and owns 92+65+6 `sides/FOE/arsenal` no-read divergences; e needs the owner-reveal message).
 **THE WORK (next) — M13 S2, in sub-slices from §8 (each measured; `node tools/lean-spike.js 30 lean` before/after; the
 policy-free ones need no A/B):**
    a. ✅ v7.59. (was: `view.js` keeps public markers on a placeholder (`_frozenBy`; then rerun the spike: thawFreeze → 0). Sharp's `laMask`
@@ -30,8 +30,10 @@ policy-free ones need no A/B):**
    c. ✅ Owner-built prompts, parts 1–4 (v7.62–v7.65: reach, sealed answer, lean pool, the seal on the wire). Still open from the
       spike: `effects.js (anon)` 80 (:1886 `zonePow` in a discard-deferred pass; :1474 fxParse in a hero-ability prompt),
       `executeInner` 60, `resolveClash` 34 (= e, P5), `legalBody` 19. Rerun `node tools/lean-spike.js 30 lean --lean` first.
-   d. P13 + "hand holds X": `legal` on the lean state trusts a foe's cost claim; the S4 replay is the check.
+   d. ✅ v7.66 (P13 trusted: a hand placeholder counts the pitch ceiling inside the lean scope).
    e. Mid-resolution reveals (clash, boost, deck-top banish, draws into known slots): an owner reveal message (P5).
+      Spike top after d: `effects.js (anon)` 79, `executeInner` 54, `resolveClash` 34, `judge.js clearKnown` 24 + `stamp` 23;
+      no-read: `sides/FOE/deck` 264, `sides/FOE/pitch` 58 (P12 order), `hand` 41, `prompt` 40.
    f. `arsenal` names its card: a slot handle (P3). Then the S2 drill (every hero's self-play reproduces the same `wire.hash`
       on both lean states) closes S2.
 **Carried from M12:** re-measure the boards after every re-pin/pilot change (`tools/board-ab.js`, Azalea Sharp 2nd first);
@@ -52,9 +54,9 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.65** on main. WIRE_V 55, DATA_VER sage-v19 (unchanged). Gate on v7.65: npm test 4974 · fail 0 · skipped 5,
-scenes 107/0, fairness clean, chaos 0/0; ladder/drives/trainchaos not rerun (transport-only change; no rules/AI/UI layout).
-livecheck ALL PASS; server v7.65 deployed (fn v278). Inbox empty (fixed 24 · seen 5 · wontfix 6).
+**State:** live = **v7.66** on main. WIRE_V 55, DATA_VER sage-v19 (unchanged). Gate on v7.66: npm test 4977 · fail 0 · skipped 5,
+scenes 107/0, fairness clean, chaos 0/0, ladder 816 games (0 refusals/violations/stalls). livecheck ALL PASS; server v7.66
+deployed (fn v280). Inbox empty (fixed 24 · seen 5 · wontfix 6). Branch `claude/dawnblade-ceo-thread-uu8fgg` = main.
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`. Page deps (trainchaos and livecheck need them): `npm install --prefix
 $SP/pagedeps --save-exact react@18.2.0 react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0
