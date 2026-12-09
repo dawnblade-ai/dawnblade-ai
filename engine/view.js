@@ -307,6 +307,10 @@ function mask(g, seat, lean){
   /* A PAY OR SOAK SHEET'S REACH is the foe's hand pitch summed (prompts.js
      `ownerReach`): withheld from the seat it is not addressed to while that
      hand holds a card this seat cannot see. */
+  /* AN X-COST'S BOUND (judge.js `xval`, Ice Eternal's XX) is the same reach, divided: withheld alike (the lean
+     carry drill, iyslander v blaze: the foe's copy cannot compute it, and the referee's view had shown it). */
+  if(out.pending && out.pending.kind === "xval" && out.pending.max != null && out.pending.seat !== seat
+     && ((sides[out.pending.seat] || {}).hand || []).some(isPh)) out.pending = {...out.pending, max: null};
   if(out.prompt && out.prompt.avail != null && out.prompt.side !== seat
      && ((sides[out.prompt.side] || {}).hand || []).some(isPh)) out.prompt = {...out.prompt, avail: null};
   return out;

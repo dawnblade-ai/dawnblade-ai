@@ -737,6 +737,14 @@ function unseal(g, a){
     || (sd.arsenal && String(sd.arsenal.uid) === String(u) ? sd.arsenal : null);
   let hit = false;
   (p.sel || []).forEach((i, k) => { const c = cards[i]; if(c && c.hidden === true && String(c.uid) !== String(a.cards[k])){ const r = find(a.cards[k]); if(r){ cards[i] = r; hit = true; } } });
+  /* A PICK STILL A CARRIER (view.js `phCarrier`, "?0x": the sheet shows the foe's hidden cards, not their slots) and
+     not revealed (Take Aim's Reload: a hand card set face down): a placeholder of the sheet's zone stands for it,
+     placeholders being interchangeable — else the step moves a card the zone does not hold (the lean carry drill,
+     azalea v viserai). */
+  const used = new Set(cards.map(c => c && String(c.uid)));
+  (p.sel || []).forEach(i => { const c = cards[i]; if(!c || c.hidden !== true || !/^\?\dx$/.test(String(c.uid)) || !p.zone) return;
+    const r = (p.zone === "arsenal" ? [sd.arsenal] : (sd[p.zone] || [])).find(x => x && x.hidden === true && /^\?/.test(String(x.uid)) && !used.has(String(x.uid)));
+    if(r){ used.add(String(r.uid)); cards[i] = r; hit = true; } });
   return hit ? {...g, prompt: {...p, cards}} : g;
 }
 /* THE REVEAL MESSAGE (M13 S2e, P5; view.js `revealsOf`). The cards a step turns
@@ -1262,7 +1270,9 @@ function legalBody(g, a, seat){
      rather than opening a payment nobody can finish. */
   if(p && p.kind === "xval"){
     if(a.t !== "xval") return "declare X for " + p.card.name + " first";
-    if(!Number.isInteger(a.x) || a.x < 0 || a.x > p.max)
+    /* a null bound: a lean seat's copy of its FOE's question (view.js withholds the owner's reach); the owner
+       checked it, the S4 replay checks it again */
+    if(!Number.isInteger(a.x) || a.x < 0 || (p.max != null && a.x > p.max))
       return "X must be a whole number from 0 to " + p.max;
     return null;
   }
@@ -4530,7 +4540,7 @@ function doPlay(g, a, seat){
       const max = Math.max(0, Math.floor(((sdx.res || 0) + payCeiling(sdx, cx0) - base) / cx0.cx));
       return say({...g, pending: {kind: "xval", seat, card: cx0, from: zone,
                                   target: a.target, max, per: cx0.cx}},
-        cx0.name + " costs X " + cx0.cx + " times — " + sdx.name + " declares X (0 to " + max + ").");
+        cx0.name + " costs X " + cx0.cx + " times — " + sdx.name + " declares X.");
     }
   }
   /* CR 1.4.5 — the attack-target, resolved now and carried through the
@@ -5094,7 +5104,16 @@ function usurpAnswer(g){
 
 function maybeCharge(g, card, zone, seat, window, target, picked){
   const got = picked || [];
-  const offer = PR.chargeOffer(card, at(g, seat), card && card.uid, got);
+  let offer = PR.chargeOffer(card, at(g, seat), card && card.uid, got);
+  /* A LEAN COPY OF THE FOE'S CHARGE (M13 S2, the lean carry drill, boltyn v fai): a picked card this seat cannot
+     see is one of the hand's placeholders, but its uid is not theirs (they are positional), so the re-offer would
+     still count it. Each such pick takes one placeholder out of the offer: the owner's own copy asked its hand. */
+  if(offer && g.lean && g.viewSeat != null && g.viewSeat !== seat){
+    const hand = at(g, seat).hand || [], held = new Set(hand.map(c => c && String(c.uid)));
+    let k = got.filter(u => !held.has(String(u))).length;
+    const uids = offer.uids.filter(u => !(k > 0 && /^\?/.test(String(u)) && k--));
+    offer = uids.length ? {...offer, uids} : null;
+  }
   /* THE ANSWER RIDES OUT ON EVERY EXIT, including the one where the offer
      runs dry mid-charge (a hand emptied by charging it). Set only on the
      way past, so a play with no charge carries no field at all. */

@@ -262,6 +262,42 @@ const crKeyword = (name, rows) => {
   return best;
 };
 
+/* ---- THE SLIM CARD (M13 S2, SERVER-LEAN.md's < 1 KB record) -------------
+   A card a step turns public (judge.js `reveals`, the `rv` unit) crosses the
+   wire as `{uid, name, pitch}` and nothing else when it is the pool's card as
+   printed: the receiving seat holds the same pinned pool (the build id keys
+   it) and `fatCard` rebuilds the object by the same `resolveEntry` the deck
+   builder used. Whatever the card carries that the bare resolve does not (a
+   printing's code and image, Silver Age's halved numbers, a turn stamp) rides
+   in `x`; a field the resolve adds that the card lacks is named in `d`. So the
+   round trip is EXACT by construction, never a guess at which fields matter:
+   `fatCard(slimCard(c, db), db)` deep-equals `c` (test/slimcard.test.js). */
+const sameV = (a, b) => {
+  if(a === b) return true;
+  if(a == null || b == null || typeof a !== "object" || typeof b !== "object") return a !== a && b !== b;
+  if(Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every(k => Object.prototype.hasOwnProperty.call(b, k) && sameV(a[k], b[k]));
+};
+const bareOf = (db, name, pitch) => resolveEntry(db, {name: String(name), p: pitch || 0, code: null, q: 1});
+function slimCard(c, db){
+  if(!c || c.uid == null || c.name == null) return c;
+  const base = bareOf(db, c.name, c.pitch), out = {uid: c.uid, name: c.name, pitch: c.pitch};
+  let x = null, d = null;
+  for(const k of Object.keys(c)) if(k !== "uid" && k !== "name" && k !== "pitch" && !sameV(c[k], base[k])) (x = x || {})[k] = c[k];
+  for(const k of Object.keys(base)) if(!(k in c)) (d = d || []).push(k);
+  if(!("pitch" in c)) (d = d || []).push("pitch");
+  if(x) out.x = x;
+  if(d) out.d = d;
+  return out;
+}
+function fatCard(s, db){
+  if(!s || s.uid == null || s.name == null) return s;
+  const out = {...bareOf(db, s.name, s.pitch), ...(s.x || {}), uid: s.uid, name: s.name, pitch: s.pitch};
+  for(const k of (s.d || [])) delete out[k];
+  return out;
+}
+
 return {setCDN, cdnImg, toNum, resolveEntry, resolveHero, mapDbCard, buildMaps,
-        SA_SETS, pickPrinting, deckKeywords, crKeyword};
+        SA_SETS, pickPrinting, deckKeywords, crKeyword, slimCard, fatCard};
 });
