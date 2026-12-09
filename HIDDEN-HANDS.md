@@ -459,6 +459,11 @@ tracing Proxy: a read of any field but its uid is charged to the first `judge|ef
    (anon)` 24 + `stamp` 23 (:849–850 a token/face test on a foe card), `clearKnown` 23 (:4361 `._from`), `faceUpArsenal` 8
    — mostly the reveals of item e (P5).
    No-read: `sides/FOE/deck` 50, `prompt` 40, `pending` 18, `_chgWay` 17.
+   **S2e DONE (v7.69, the reveal message):** `view.revealsOf` + `judge.reveals` stamp `rv` (the cards a step turns public,
+   at their slots); the referee checks them (`revealWhy`), a lean seat steps through them (`unreveal`). WIRE_V 57. Spike:
+   DIVERGED 312 → 141, OK 99.0%, REFUSED 0; readers left: `clearKnown` 4, `maybeFuse` 7, `discCostChoice` 2, `executeInner` 2.
+   No-read left: `sides/FOE/deck` 52, `prompt` 41, `pending` 18, `startGrave` 11. Not yet wired into net.js (like the seal
+   was until S2c part 4); `rv` carries whole card objects (S5's < 1 KB record wants `{uid, name, pitch}` resolved by cards.js).
 
 Reads that matched today (7.9%) are the same paths at a time the answer happened not to matter: S2 fixes them too.
 

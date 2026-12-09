@@ -309,6 +309,40 @@ function reveal(v, r){
   return {...v, sides};
 }
 
+/* THE REVEAL MESSAGE (M13 S2e, P5). A step can turn a hidden card public in
+   mid-resolution (a clash, a boost's banish, a deck-top banish, a card
+   discarded or played out of a hand): the other seat's lean state holds only
+   its placeholder and cannot step through it. The cards' owner sends them with
+   the action (`rv`, judge.js `reveals`): every card some seat could not see
+   BEFORE the step and can see AFTER it, at its slot as it was (the unit
+   `reveal` puts back). A card only its owner sees after the step (a draw)
+   is not in it, and neither is one that left the game unseen: `rv` tells a
+   seat nothing the step itself does not show it. */
+function liveUids(g){
+  const out = new Set(), walk = (v, d) => {
+    if(v == null || typeof v !== "object" || d > 8) return;
+    if(Array.isArray(v)){ for(const x of v) walk(x, d + 1); return; }
+    if(v.uid != null && !isPh(v)) out.add(String(v.uid));
+    for(const k of Object.keys(v)) if(k !== "log" && k !== "feed") walk(v[k], d + 1);
+  };
+  walk(g, 0);
+  return out;
+}
+function revealsOf(before, after){
+  const out = [], seen = new Set();
+  let live = null;
+  for(const v of [0, 1]){
+    const was = hiddenFrom(before, v), now = hiddenFrom(after, v);
+    for(const [u, r] of was){
+      if(r.owner === v || now.has(u) || seen.has(u)) continue;
+      live = live || liveUids(after);
+      if(!live.has(u)) continue;
+      seen.add(u); out.push({owner: r.owner, zone: r.zone, i: r.i, card: r.card});
+    }
+  }
+  return out;
+}
+
 /* ONE GUESS AT THE HIDDEN CARDS, as a playable state: Sharp's lookahead root
    (sparring.js `laMask`). The opponent's hand, face-down arsenal and deck are
    pooled with the cards behind its placeholders, sorted canonically, and
@@ -366,5 +400,5 @@ function dealExtra(dst, src, at, cards){
   }
 }
 
-return {view, reView, hiddenUids, reveal, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
+return {view, reView, hiddenUids, reveal, revealsOf, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
 });

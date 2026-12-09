@@ -720,6 +720,42 @@ function unseal(g, a){
   (p.sel || []).forEach((i, k) => { const c = cards[i]; if(c && c.hidden === true && String(c.uid) !== String(a.cards[k])){ const r = find(a.cards[k]); if(r){ cards[i] = r; hit = true; } } });
   return hit ? {...g, prompt: {...p, cards}} : g;
 }
+/* THE REVEAL MESSAGE (M13 S2e, P5; view.js `revealsOf`). The cards a step turns
+   public ride the action as `rv` ({owner, zone, i, card}, slots as they were
+   before it). Stamped where every hidden card is whole (the referee; in the
+   two-phone protocol, each card's owner sends its own); deterministic. A full
+   state checks each entry against the real card at its slot (`revealWhy`); a
+   lean state puts the foe's cards where their placeholders sit (`unreveal`)
+   and then steps through them as the referee does. */
+function reveals(g, a, seat){
+  if(!a || !VW || !g || g.viewSeat != null) return a;
+  const out = {...a}; delete out.rv;
+  const r = reduce(g, out, seat);
+  if(r.error) return a;
+  const rv = VW.revealsOf(g, r.state);
+  if(rv.length) out.rv = rv;
+  return out;
+}
+function revealWhy(g, a){
+  if(a.rv == null) return null;
+  if(!Array.isArray(a.rv)) return "the reveal is not a list of cards";
+  for(const r of a.rv){
+    if(!r || (r.owner !== 0 && r.owner !== 1) || !r.card || r.card.uid == null) return "the reveal names no card";
+    if(g.viewSeat != null) continue;   /* a lean seat cannot check its foe's slots: the S4 replay does */
+    const sd = at(g, r.owner), c = r.zone === "arsenal" ? sd.arsenal : (sd[r.zone] || [])[r.i];
+    if(!c || String(c.uid) !== String(r.card.uid)) return "the reveal names a card that is not at its slot";
+  }
+  return null;
+}
+function unreveal(g, a){
+  if(!a || !Array.isArray(a.rv) || g.viewSeat == null || !VW) return g;
+  let n = g;
+  for(const r of a.rv) if(r && r.owner !== g.viewSeat && r.card){
+    const sd = at(n, r.owner), c = r.zone === "arsenal" ? sd.arsenal : (sd[r.zone] || [])[r.i];
+    if(c && VW.isPh(c)) n = VW.reveal(n, r);
+  }
+  return n;
+}
 function autoAnswer(g, o){
   const p = g && g.prompt;
   if(!p) return null;
@@ -1041,6 +1077,7 @@ function legalBody(g, a, seat){
   if(seat !== 0 && seat !== 1) return "no such seat";
   if(ACTIONS.indexOf(a.t) < 0) return "unknown action: " + a.t;
   if(a.t === "concede") return null;
+  { const w = revealWhy(g, a); if(w) return w; }
   /* THE PITCH ORDER IS CHOSEN AT THE END PHASE'S STEP (c), AND ONLY THEN (user, 2026-11-30: "the pitch reordering needs to happen at
      the end step and only then - check the rules to verify"; v7.30 let it be rewritten at any moment, which the CR does not give).
      CR 4.4.3c, verbatim: "Each player puts all cards in their pitch zone (if any) on the bottom of their deck in any order.
@@ -4185,6 +4222,7 @@ function drawText(over, sides){
    way the referee's view would mask it (view.js `reView`). The full-state referee has no `viewSeat` and is untouched. */
 function reduce(g, a, seat){
   if(!(g && g.lean)) return reduceBody(g, a, seat);
+  g = unreveal(g, a);
   const r = PM.leanScope(() => reduceBody(g, a, seat));
   return !r.error && r.state && r.state.viewSeat != null && VW ? {...r, state: VW.reView(r.state, r.state.viewSeat)} : r;
 }
@@ -6119,7 +6157,7 @@ function moves(g, seat){
   return out;
 }
 
-return {seal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
+return {seal, reveals, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
         playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,

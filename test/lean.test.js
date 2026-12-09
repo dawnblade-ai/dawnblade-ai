@@ -377,3 +377,56 @@ test("reView: a full state is simply viewed; judge.reduce re-views a lean state 
   }
   assert.ok(hits >= 12, "lean steps: " + hits);
 });
+
+/* M13 S2e, P5: THE REVEAL MESSAGE. A step that turns a foe's hidden deck card public (a clash, a boost's banish,
+   a deck-top banish) carries it as `rv`; the observer's lean state steps through the real card and lands where
+   the referee's view lands. A draw (seen by its owner only) is never in `rv`; the referee refuses a lying `rv`. */
+function deckReveals(k0, k1, seed, want){
+  let g = {...S.match(k0, k1, seed, 0), lean: true}; const out = [];
+  for(let k = 0; k < 3000 && !g.over && out.length < want; k++){
+    let moved = false;
+    for(const s of [0, 1]){
+      const a = J.seal(g, SP.act(g, s, {search: false}), s); if(!a) continue;
+      const r = J.reduce(g, a, s); if(r.error) continue;
+      const ra = J.reveals(g, a, s);
+      if((ra.rv || []).some(e => e.zone === "deck")) out.push({g, a: ra, s, after: r.state});
+      g = r.state; moved = true; break;
+    }
+    if(!moved) break;
+  }
+  return out;
+}
+let DR_ = null; const drs = () => DR_ || (DR_ = [["kayo", "iyslander", "s2e-a"], ["dash", "kayo", "s2e-b"], ["kayo", "bravo", "s2e-c"]].flatMap(([a, b, sd]) => deckReveals(a, b, sd, 4)));
+test("reveal: a deck card the step turns public rides the action; the observer steps through it and lands on the referee's view", () => {
+  const DR = drs(); assert.ok(DR.length >= 3, "deck reveals found: " + DR.length);
+  let fixed = 0;
+  for(const {g, a, s, after} of DR){
+    assert.ok(!J.legal(g, a, s), "the referee accepts the true reveal");
+    for(const v of [0, 1]){
+      const mine = a.rv.filter(e => e.owner !== v && e.zone === "deck"); if(!mine.length) continue;
+      const want = V.view(after, v);
+      const x = J.reduce(leanAt(g, v), a, s);
+      assert.ok(!x.error, x.error);
+      for(const e of mine){
+        const where = o => JSON.stringify(o.sides[e.owner]).includes('"uid":' + JSON.stringify(e.card.uid));
+        assert.equal(where(x.state), where(want), "the revealed card stands where the referee's view shows it");
+      }
+      const bare = {...a}; delete bare.rv;
+      const y = J.reduce(leanAt(g, v), bare, s);
+      if(y.error || JSON.stringify(y.state.sides[1 - v]) !== JSON.stringify(x.state.sides[1 - v])) fixed++;
+    }
+  }
+  assert.ok(fixed >= 1, "steps the reveal changes for the observer: " + fixed);
+});
+test("reveal: a draw is never revealed; a reveal naming the wrong card at its slot is refused", () => {
+  const DR = drs();
+  for(const {g, a, s, after} of DR) for(const e of a.rv){
+    const hidAfter = V.hiddenUids(after, 1 - e.owner);
+    assert.ok(!hidAfter.has(String(e.card.uid)), "every revealed card is public after the step");
+  }
+  const {g, a, s} = DR[0], e = a.rv.find(x => x.zone === "deck"), sd = g.sides[e.owner];
+  const other = sd.deck.find((c, i) => i !== e.i && c.uid !== e.card.uid);
+  const lie = {...a, rv: a.rv.map(x => x === e ? {...x, card: other} : x)};
+  assert.match(J.legal(g, lie, s) || "", /not at its slot/);
+  assert.match(J.legal(g, {...a, rv: "x"}, s) || "", /not a list/);
+});

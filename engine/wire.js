@@ -386,7 +386,9 @@
    pitches): the SEALED ANSWER (`judge.seal`, M13 S2c part 2). The referee checks `cards` against the sheet. */
 /* 55 -> 56 AT v7.67: the `arsenal` step may carry `slot` (the card's index in its owner's hand) in place of `uid`: the
    owner seals it (`judge.seal`, M13 S2f, P3) so setting a card face down never names it. */
-const WIRE_V = 56;
+/* 56 -> 57 AT v7.69: any action may carry `rv` (the cards the step turns public, {owner, zone, i, card}): the REVEAL
+   MESSAGE (`judge.reveals`, M13 S2e, P5). The referee checks each against its slot; a lean seat steps through them. */
+const WIRE_V = 57;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

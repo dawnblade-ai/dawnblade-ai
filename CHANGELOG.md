@@ -1,3 +1,16 @@
+## v7.69 — Alpha M13: S2e (the reveal message)
+
+- A step can turn a hidden card public mid-resolution (a clash, a boost's banish, a deck-top banish, a card played or
+  discarded out of a hand); the other seat's lean state held only its placeholder and read through it. New
+  `view.revealsOf(before, after)`: every card some seat could not see before the step and can see after it, at its slot
+  as it was (a draw, seen by its owner only, and a card that left unseen are never in it). `judge.reveals(g, a, seat)`
+  stamps them on the action as `rv` where every card is whole (the referee; in the two-phone protocol each card's owner
+  sends its own); the referee refuses an `rv` naming a card that is not at its slot (`revealWhy`); a lean state puts the
+  foe's cards where their placeholders sit before it steps (`unreveal`). WIRE_V 57. Not yet sent by the networked clients.
+- Spike (`node tools/lean-spike.js 30 lean --lean`, now stamping `rv`; `--norv` without): DIVERGED 312 → 141, OK 99.0%,
+  REFUSED 0. Readers: `resolveClash` 34 → 0, `effects.js (anon)` 61 → 0, `executeInner` 54 → 2, `stamp` 23 → 0,
+  `clearKnown` 23 → 4. Drill: `test/lean.test.js` +2 (sabotaged both ways).
+
 ## v7.68 — Alpha M13: S2g (the re-view)
 
 - A lean seat (its own side whole, the foe's hidden cards as placeholders) could not FORGET: once a known card's mark went

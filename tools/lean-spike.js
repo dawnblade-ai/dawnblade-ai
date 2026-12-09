@@ -23,13 +23,13 @@
    OUTPUT: per hero the FIRST divergence (game, turn, action, cause), then the
    RANKED reducer paths (engine frame + field read), the list S2 fixes.
    A measuring instrument, not a drill.
-       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all] [--lean] [--review]   (LEANDBG=1 prints the first divergence's paths) */
+       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all] [--lean] [--review] [--norv]   (LEANDBG=1 prints the first divergence's paths) */
 const S  = require("./selfplay.js");
 const V  = require("../engine/view.js");
 const Wr = require("../engine/wire.js");
 const {J, SP, W} = S;
 
-const N = +(process.argv[2] || 30), SEED = process.argv[3] || "lean", EX = process.argv.includes("--ex"), ALL = process.argv.includes("--all"), LEANF = process.argv.includes("--lean"), REVIEW = process.argv.includes("--review");
+const N = +(process.argv[2] || 30), SEED = process.argv[3] || "lean", EX = process.argv.includes("--ex"), ALL = process.argv.includes("--all"), LEANF = process.argv.includes("--lean"), REVIEW = process.argv.includes("--review"), NORV = process.argv.includes("--norv");
 const SKIP = new Set(["log", "feed", "inspect", "boostOn", "_unmapped", "img", "dbImg", "prs", "still", "viewSeat", "unseen", "unseenGear", "_unordered"]);
 const heroes = W.HEROES.filter(h => W.DECKS[h.k]).map(h => h.k);
 Error.stackTraceLimit = 40;
@@ -105,7 +105,8 @@ outer: for(let i = 0; i < heroes.length; i++) for(let j = 0; j < heroes.length; 
   for(let k = 0; k < 3000 && !g.over; k++){
     let moved = false;
     for(const s of [0, 1]){
-      const a = J.seal(g, SP.act(g, s, {search: false}), s);   /* S2c part 2: the owner seals its confirm */
+      const a0 = J.seal(g, SP.act(g, s, {search: false}), s);   /* S2c part 2: the owner seals its confirm */
+      const a = NORV ? a0 : J.reveals(g, a0, s);   /* S2e: the cards the step turns public ride it (--norv: without) */
       if(!a) continue;
       const out = J.reduce(g, a, s);
       if(out.error) continue;
