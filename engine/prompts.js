@@ -1107,7 +1107,7 @@ function promptDiscardDefault(prompt){
    (name and pitch), and fewer than two is no question (v3.55). The uids
    come back in HAND ORDER, so the first is exactly the card the old
    auto-pick took, which is the answer a seat with nobody in it keeps. */
-function discCostChoice(ab, sd){
+function discCostChoice(ab, sd, all){
   const f = P.abDiscardCost(ab);
   /* AND A HAND ABILITY'S "Discard a card:" (v4.87) — Rally the Coast
      Guard's, the pool's only one. Any card may pay except the card whose
@@ -1125,7 +1125,8 @@ function discCostChoice(ab, sd){
     if(seen.has(k)) continue;
     seen.add(k); uids.push(c.uid);
   }
-  return uids.length >= 2 ? uids : null;
+  /* `all` (a VEILED hand, judge.js `askDiscCost`): every candidate, one or none included */
+  return all || uids.length >= 2 ? uids : null;
 }
 
 /* AN OPTIONAL GRAVEYARD BANISH PAID AS AN ADDITIONAL COST (v6.43) — Looking

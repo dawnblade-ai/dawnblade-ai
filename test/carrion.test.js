@@ -151,12 +151,15 @@ test("DRIVEN: a seat holding no ally is REFUSED before the ability resolves", {s
     "the article disagrees with the printed subject — \"a ally\" (v4.14)");
 });
 
+/* a hand the other seat has seen whole (`_kh`): a hidden one is asked even with one candidate (v7.73, M13 S2) */
+const KNOWN = c => ({...c, _kh: true});
+
 test("DRIVEN: with an ally, BOTH halves of the cost are paid and the payload lands", {skip}, () => {
   H.db();
   /* BOTH HALVES OR THE DRILL PROVES NOTHING (v3.45): a reader that
      charged only the discard would pass a draw-count assertion perfectly
      while the printed DRAWBACK — the piece shattering — was free. */
-  const g = board([ALLY(), PLAIN()]);
+  const g = board([ALLY(), PLAIN()].map(KNOWN));
   assert.equal(J.legal(g, {t: "activate", uid: 901, from: "gear"}, 0), null,
     "a payable cost was refused");
   const s = J.reduce(g, {t: "activate", uid: 901, from: "gear"}, 0).state;
@@ -184,7 +187,7 @@ test("DRIVEN: the feed's verb agrees with the seat it names", {skip}, () => {
      v3.90; the v4.09 line never asked it. In a training sim the
      sequence IS the lesson, so this asserts on prose deliberately —
      the exception v3.60 names, not a licence. */
-  const s = J.reduce(board([ALLY(), PLAIN()]),
+  const s = J.reduce(board([ALLY(), PLAIN()].map(KNOWN)),
                      {t: "activate", uid: 901, from: "gear"}, 0).state;
   const line = (s.feed || []).find(l => /Barnacle/.test(l) && /cost is paid/.test(l));
   assert.ok(line, "the discard is not announced at all");

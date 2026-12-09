@@ -1,3 +1,18 @@
+## v7.73 — Alpha M13: S2, the last lean readers (discard cost, stale reveal)
+
+- **An activation's discard cost on a hidden hand is veiled** (Carrion Crown, the Agents of Chaos, Rally the Coast
+  Guard). Which cards could pay is the owner's secret, and the question opened only with two different candidates —
+  so the other seat learned the count. Now (`judge.askDiscCost`, `prompts.discCostChoice(ab, sd, all)`) a hand the
+  other seat has not seen whole (`parser.handVeiled`) is ALWAYS asked, one candidate included, `veiled`; the other
+  seat's pending holds `uids: null` and its lean copy takes the owner's answer as sent. A known hand is unchanged.
+  WIRE_V 60.
+- **A stale public reveal is dropped** (`judge.clearKnown`): once a publicly revealed card sits unmarked in a hidden
+  place (drawn into a hand, shuffled away, face down), `revealed` goes, like a stale look. Kept, it let the other
+  seat follow that copy, and its lean reducer carried a placeholder past the moment the card turned public.
+- Spike (`node tools/lean-spike.js 30 lean --lean --own`): DIVERGED 9 → 3, OK 99.8%, REFUSED 0. The 3 left are
+  singles: a mid-resolution shuffle then a deck reveal (Throw Caution to the Wind; S3's private shuffles), `_discWay`
+  (Blaze), one end-phase recap (Azalea). Drills: `discost` (+1), `carrion`, new `leanreveal`.
+
 ## v7.72 — Alpha M13: S2, the veiled search (handoff 42's design question)
 
 - **A filtered search of a hidden zone is veiled.** Prism's "Search your deck?", Golden Tipple's discard, Bull's Eye

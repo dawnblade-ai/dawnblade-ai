@@ -1263,6 +1263,7 @@ function legalBody(g, a, seat){
      card the cost cannot spend. */
   if(p && p.kind === "discost"){
     if(a.t !== "discost") return "choose which card " + p.card.name + " discards first";
+    if(p.uids == null && g.lean) return a.uid != null && typeof a.uid !== "object" ? null : "that card is not one the cost can spend";
     if((p.uids || []).indexOf(a.uid) < 0) return "that card is not one the cost can spend";
     return null;
   }
@@ -4461,6 +4462,20 @@ function clearKnown(g, prev){
     const was = ids(prev.sides[lk._from]), now = ids(out.sides[lk._from]);
     if(was.some((u, j) => now[j] !== u)) out = {...out, revealed: null};
   }
+  /* A PUBLIC REVEAL GONE HIDDEN (M13 S2, lean spike): both seats saw the card, but once it sits unmarked in a
+     hidden place (a hand without `_kh`, the deck off its known blocks, a face-down arsenal, intimidated) the
+     reveal is stale, and keeping it would let the other seat follow that copy (view.js would have to mask it,
+     and an observer's own reducer could not tell when it turns public again). Dropped, like a stale look. */
+  const pr = out.revealed;
+  if(pr && pr._to == null && pr.uid != null && out.sides){
+    const u = String(pr.uid);
+    const hid = out.sides.some(sd => sd && (
+      (sd.hand || []).some(c => c && String(c.uid) === u && !c._kh)
+      || (sd.deck || []).some(c => c && String(c.uid) === u && !c._kt && !c._kb)
+      || (sd.arsenal && !sd.arsenal._faceUp && String(sd.arsenal.uid) === u)
+      || (sd.intimidated || []).some(c => c && String(c.uid) === u)));
+    if(hid) out = {...out, revealed: null};
+  }
   return out;
 }
 
@@ -5186,9 +5201,14 @@ function doSplit(g, a, seat){
    `_discCostUid`, so re-entering `doActivate` finds it and goes on. */
 function askDiscCost(g, seat, ab, a){
   if(g._discCostUid != null) return null;
-  const uids = PM.discCostChoice(ab, at(g, seat));
+  /* A VEILED HAND (M13 S2, the fusion offer's rule): which cards could pay is its owner's secret, so the question
+     opens whenever the cost is a discard, one candidate included, and the other seat's lean copy holds no list
+     (`uids: null`; the owner's own state judged the answer, the end-of-game replay checks it). */
+  const veiled = PR.handVeiled(at(g, seat), ab && ab.uid);
+  const uids = PM.discCostChoice(ab, at(g, seat), veiled);
   if(!uids) return null;
-  return say({...g, pending: {kind: "discost", seat, card: ab, act: {...a}, uids}},
+  const blind = veiled && g.lean && g.viewSeat != null && g.viewSeat !== seat;
+  return say({...g, pending: {kind: "discost", seat, card: ab, act: {...a}, uids: blind ? null : uids, ...(veiled ? {veiled: true} : {})}},
     ab.name + " costs a discard — which " + (ab._discardSubject || "card") + "?");
 }
 /* AN ACTIVATION'S SOUL BANISH ASKS WHICH CARD (v5.59) — `askDiscCost`'s

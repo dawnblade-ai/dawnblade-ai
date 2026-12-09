@@ -393,7 +393,9 @@
 /* 58 -> 59 AT v7.72: a pick prompt may carry `veiled` (a filtered search of its owner's hidden zone: it opens with no
    match, and to the other seat it holds no `cards`/`min`/`max`), and a `fuse` pending may carry `veiled` with `uids:
    null` to the other seat (M13 S2, handoff 42). A v58 peer would skip an empty search the other opened. */
-const WIRE_V = 59;
+/* 59 -> 60 AT v7.73: a `discost` pending may carry `veiled` (a hidden hand: it opens with one candidate too), with
+   `uids: null` to the other seat (M13 S2). A v59 peer would not open the one-candidate question the other asked. */
+const WIRE_V = 60;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

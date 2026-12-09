@@ -116,15 +116,36 @@ test("DRIVEN: the FIRST candidate is still the old answer — the question chang
   assert.ok(n.sides[0].hand.some(c => c.uid === 502));
 });
 
-test("DRIVEN: no choice, no question — one ally, or two copies of one", {skip}, () => {
+test("DRIVEN: no choice, no question — one ally, or two copies of one (a KNOWN hand)", {skip}, () => {
   H.db();
-  for(const hand of [[card("Barnacle", 2, 500), card("Brutal Assault", 1, 501)],
-                     [card("Barnacle", 2, 500), card("Barnacle", 2, 503)]]){
+  /* v7.73 (M13 S2): only a hand the other seat has seen whole (`_kh`); a hidden one is asked either way (next drill) */
+  const K = c => ({...c, _kh: true});
+  for(const hand of [[K(card("Barnacle", 2, 500)), K(card("Brutal Assault", 1, 501))],
+                     [K(card("Barnacle", 2, 500)), K(card("Barnacle", 2, 503))]]){
     const n = R(crownBoard(hand), ACT);
     assert.ok(!(n.pending && n.pending.kind === "discost"), "a forced choice was put to the seat");
     const d = H.drain(n);
     assert.ok(d.sides[0].grave.some(c => c.uid === 500), "the only answer was not taken");
   }
+});
+
+test("DRIVEN: a HIDDEN hand is asked even with one candidate, and the other seat sees no list (v7.73)", {skip}, () => {
+  /* which cards could pay is the owner's secret: a question that opened only with two would tell the other seat */
+  const V = require("../engine/view.js");
+  H.db();
+  const n = R(crownBoard([card("Barnacle", 2, 500), card("Brutal Assault", 1, 501)]), ACT);
+  assert.equal(n.pending && n.pending.kind, "discost", "the question opens");
+  assert.deepEqual([n.pending.uids, n.pending.veiled], [[500], true], "one candidate, veiled");
+  assert.equal(V.view(n, 1).pending.uids, null, "the other seat holds no candidate list");
+  assert.deepEqual(V.view(n, 0).pending.uids, [500], "its owner does");
+  /* the other seat's LEAN copy takes the owner's answer as sent (no list to check it against) */
+  const lean = {...V.view(n, 1, {lean: true}), lean: true};
+  assert.equal(lean.pending.uids, null);
+  assert.equal(J.legal(lean, {t: "discost", uid: 500}, 0), null, "the owner's answer is taken");
+  assert.match(String(J.legal(lean, {t: "discost", uid: {x: 1}}, 0)), /cost can spend/, "but not a non-uid");
+  assert.match(String(J.legal(n, {t: "discost", uid: 501}, 0)), /cost can spend/, "the full state still checks the list");
+  const d = H.drain(R(n, {t: "discost", uid: 500}));
+  assert.ok(d.sides[0].grave.some(c => c.uid === 500), "the named card is spent");
 });
 
 test("DRIVEN: while the ability WAITS, the answer rides on the layer, not the state", {skip}, () => {
