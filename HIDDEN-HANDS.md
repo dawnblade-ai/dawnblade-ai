@@ -471,6 +471,10 @@ tracing Proxy: a read of any field but its uid is charged to the first `judge|ef
    needed in 141 steps (1.1%): THE PROTOCOL QUESTION for net.js is how the actor knows to wait — either every action
    is acked with the other seat's part (empty mostly; the S4 hash ack can carry it), or the actor detects a step that
    turns a foe placeholder's slot public and waits only then. Recommended: the ack (one shape, no detector to get wrong).
+   **v7.72–v7.73 (the veil):** a filtered search, the fusion offer and an activation's discard cost on a hidden hand
+   ALWAYS open for the owner (`veiled`; the other seat holds no list); a stale public reveal is dropped
+   (`judge.clearKnown`). `--lean --own`: DIVERGED 58 → 9 → 3 (singles: a mid-resolution shuffle + deck reveal = S3;
+   `_discWay`; one end-phase recap). Next: slim `rv` to `{uid,name,pitch}`, then the S2 hash drill.
 
 Reads that matched today (7.9%) are the same paths at a time the answer happened not to matter: S2 fixes them too.
 
