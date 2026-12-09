@@ -5714,3 +5714,35 @@ KNOWN hand (`_kh`) is unchanged. (2) A STALE PUBLIC REVEAL is dropped (`judge.cl
 sits unmarked in a hidden place). WIRE_V 60. Drills: `discost` (+1), new `leanreveal`, `carrion`/`handability` hold `_kh`.
 **Tell the user (told in handoff 44's chat; await their verdict):** v7.72's (b) (an extra EMPTY sheet when a search/fuse finds nothing, trainer too) now also covers Carrion Crown / Agents of Chaos / Rally: a one-candidate discard cost asks
 (one extra tap on a hidden hand). If they dislike the taps, the UI may auto-send a ONE-candidate veiled discost client-side.
+
+
+---
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 46 — CEO session_013xG9xAhHxy4BvvAiPASJ4z, 2026-12-09, at v7.75)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
+§8's last paragraphs (v7.74, v7.75).** Grep everything else. (Handoff 45's text → QUEUE-ARCHIVE.md.)
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 46: fixed 25 · seen 5 · wontfix 7; `show <id>
+--out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
+the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
+(`--vt`), the Field's two-way scroll, the sideboard guide.
+**USER RULINGS THIS THREAD (in `docs/ALPHA.md` §1):** (1) non-decision taps STAY (an empty search sheet, a one-candidate
+discard cost, an unpayable pay sheet's decline): "I want them to feel the actions and mechanics that are at play" — never
+auto-answer them client-side. (2) WISH, later: each player customizes the channel time per button (a settings screen
+over §1's table; `ui/channel.js`'s `scaled` applies one page-wide factor today — per-button overrides would sit there).
+**DONE THIS THREAD (handoff 46): v7.75 SHIPPED — S2 CLOSED.** `tools/lean-carry.js` (+ `test/leancarry.test.js`): each seat
+CARRIES its own lean copy through the wire (sealed, owner-stamped `rv`, slim cards); per step its levelled `wire.hash` =
+the referee's view. Found 7 roots the one-step spike could not (CHANGELOG v7.75; LESSONS "v7.75"); after: 90 games ×3 seed
+sets, 38,945 steps, **0 divergences**, ~120 B/action. `cards.js slimCard/fatCard`: a revealed card = `{uid,name,pitch}` + a
+delta, exact, 550 → 77 B (`test/slimcard.test.js`). 60-seed spike at v7.74 (before the fixes): 2 diverged, 2 rv mismatches
+(azalea, `ownReveals` vs referee on a pass: re-check with `node tools/lean-spike.js 60 lean2 --lean --own` — likely closed).
+**NEXT — S3, then S4, S5 (the M13 slices):**
+3. **S3** commit: each seat shuffles its own deck with a private seed, sends the seed hash + board hash (lobby.js already
+   commits seeds; sha256 exists); joint seed for shared randomness. Wire the lean protocol into `net.js` here: `rv` cards go
+   SLIM (`slimCard`), each owner stamps its own (`judge.ownReveals`, the round trip). A sealed `cards` uid of a card going to
+   a HIDDEN place names it — the wire must not send it. Run `node tools/lean-carry.js 30 <seed>` after every engine change.
+4. **S4** reveal + replay: end-of-game seed reveal, each client replays the log and checks `wire.hash`; non-reveal = forfeit.
+5. **S5** the server: the record (`{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals, log}` < 1 KB
+   gzipped), agree → record, disagree/spot-check → the existing referee bundle replays the log (the dispute replayer).
+   Measure before/after per SERVER-LEAN.md's last section.
