@@ -475,6 +475,10 @@ tracing Proxy: a read of any field but its uid is charged to the first `judge|ef
    ALWAYS open for the owner (`veiled`; the other seat holds no list); a stale public reveal is dropped
    (`judge.clearKnown`). `--lean --own`: DIVERGED 58 → 9 → 3 (singles: a mid-resolution shuffle + deck reveal = S3;
    `_discWay`; one end-phase recap). Next: slim `rv` to `{uid,name,pitch}`, then the S2 hash drill.
+   **v7.74 (zero):** both singles had one root each. (1) A card leaving the foe's KNOWN BOTTOM block publicly (its set
+   shown sorted, its order hidden) is an `rv` at its slot (`view.revealsOf`; `judge.unreveal` swaps it in) — Blaze's
+   `_discWay` and Enigma's deck reveal. (2) Bloodrot Pox's pay sheet opens on any veiled hand (`effects.js selfPayOr`);
+   the owner declines what it cannot reach; `judge.sheetReachWhy` now guards every sheet. `--lean --own`: DIVERGED 0.
 
 Reads that matched today (7.9%) are the same paths at a time the answer happened not to matter: S2 fixes them too.
 
