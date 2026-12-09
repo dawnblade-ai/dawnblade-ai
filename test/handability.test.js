@@ -153,7 +153,8 @@ test("the whole gate is asked, not just the `defending` case", {skip}, () => {
 
 test("Rally the Coast Guard raises the wall AT THE TABLE", {skip}, () => {
   const rally = {...card("Rally the Coast Guard", 3), uid: "r1"};
-  const def = table([rally, {uid: "x1", name: "Spare", pitch: 1}], {blockH: ["r1"]});
+  /* the Spare is KNOWN (`_kh`): a hidden hand asks which card pays even with one candidate (v7.73, discost.test.js) */
+  const def = table([rally, {uid: "x1", name: "Spare", pitch: 1, _kh: true}], {blockH: ["r1"]});
   assert.equal(J.legal(def, {t: "activate", uid: "r1", from: "hand"}, 0), null,
     "the +{d} refusal is gone: `applyDefMod` IS the per-defender map this board was said to lack");
 

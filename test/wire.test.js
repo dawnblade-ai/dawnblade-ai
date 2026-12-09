@@ -396,7 +396,8 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 56 -> 57 AT v7.69: an action may carry `rv` (the reveal message, M13 S2e) — an action field, the digest holds. */
   /* 57 -> 58 AT v7.71: the builds drop `startGrave`; a view's pending candidate uids become slot placeholders — no zone or side field, the digest holds. */
   /* 58 -> 59 AT v7.72: a pick prompt's and a fuse pending's `veiled` — fields of the prompt and pending, which ship whole; the digest holds. */
-  assert.equal(W.WIRE_V, 59,
+  /* 59 -> 60 AT v7.73: a `discost` pending's `veiled` — a field of the pending, which ships whole; the digest holds. */
+  assert.equal(W.WIRE_V, 60,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
   assert.equal(h, 1846597027,
