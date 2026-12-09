@@ -38,6 +38,11 @@ nothing happens. You play in a rhythm instead of tapping fast.
   on both engines. **This replaces the earlier plan** (QUEUE: J9's purple "Break the chain", J26's two-tap red "No
   blocks"). It also fixes J12 (an inspect that flashes and vanishes).
 - The charge must be visible (a ring or bar filling, in the button's colour), with a light sound or haptic when it fires.
+- **RULING (user, 2026-12-09): it is fine to make players tap through non-decisions** (an empty search sheet, a
+  one-candidate discard cost, an unpayable pay sheet's decline): "I want them to feel the actions and mechanics that are
+  at play." Do NOT auto-answer them client-side.
+- **WISH (user, 2026-12-09), later:** each player may customize the channel time per button (a settings screen over the
+  table above; `ui/channel.js`'s `scaled` already applies one page-wide factor — per-button overrides would sit there).
 - Possible clashes: a tap on a hand card SELECTS and a 1 s hold PREVIEWS; the announcer's 150 ms "hold to keep a beat up"
   (`ui/announce-view.js`) must not fight a channel underneath it.
 
