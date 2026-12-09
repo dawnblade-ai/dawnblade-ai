@@ -5566,3 +5566,15 @@ S2f: the owner seals the arsenal step to `{t:"arsenal", slot}` (hand index; `jud
 **THE RE-VIEW FINDING (read HIDDEN-HANDS §8 item 9):** `node tools/lean-spike.js 30 lean --lean --review` (the lean client
 re-views its state after each step) → DIVERGED 759 → 312: arsenal 10 → 0, deck 328 → 50, pitch 58 → 0, hand 47 → 0. Most
 no-read divergences were knowledge the lean seat KEPT that view.js forgets. **NEXT = g, then e.**
+
+
+## SUPERSEDED (2026-12-09) — HANDOFF 40 DONE paragraph (CEO session_013xG9x9ewKLbNsRwN429LM8, at v7.69)
+
+**DONE THIS THREAD (handoff 40): v7.69 SHIPPED** (S2e, the reveal message; handoff 39's v7.68 DONE note → QUEUE-ARCHIVE.md).
+S2e: `view.revealsOf(before, after)` = the cards some seat could not see before a step and can after (never a draw, never a
+card that left unseen), at their slots; `judge.reveals(g, a, seat)` stamps them on the action as `rv` on a full state;
+`revealWhy` refuses an `rv` not at its slot; a lean seat `unreveal`s them before stepping. WIRE_V 57. Spike (stamps `rv` by
+default; `--norv` without): DIVERGED 312 → 141, OK 99.0%, REFUSED 0. `test/lean.test.js` +2 (sabotaged). **NEXT** (HIDDEN-HANDS
+§8's S2e note): (1) wire `rv` into net.js like the seal (S2c part 4) — who stamps it on two phones (each owner its own cards;
+a clash needs both: a round trip); (2) the no-read diffs left: `sides/FOE/deck` 52, `prompt` 41, `pending` 18, `startGrave` 11
+(LEANDBG=1 prints the first); readers `maybeFuse` 7, `clearKnown` 4; (3) `rv` carries whole cards — S5 wants `{uid,name,pitch}`.

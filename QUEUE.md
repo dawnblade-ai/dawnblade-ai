@@ -4,7 +4,7 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 40 — CEO session_013xG9x9ewKLbNsRwN429LM8, 2026-12-09, at v7.69)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 41 — CEO session_013xG9xAiGmGTQ3eU7hbgJ8A, 2026-12-09, at v7.70)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
 §8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoffs 29–30's DONE paragraphs are in QUEUE-ARCHIVE.md.)
@@ -14,15 +14,17 @@ CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSO
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide's textarea, the title (v7.47's links).
 
-**DONE THIS THREAD (handoff 40): v7.69 SHIPPED** (S2e, the reveal message; handoff 39's v7.68 DONE note → QUEUE-ARCHIVE.md).
-S2e: `view.revealsOf(before, after)` = the cards some seat could not see before a step and can after (never a draw, never a
-card that left unseen), at their slots; `judge.reveals(g, a, seat)` stamps them on the action as `rv` on a full state;
-`revealWhy` refuses an `rv` not at its slot; a lean seat `unreveal`s them before stepping. WIRE_V 57. Spike (stamps `rv` by
-default; `--norv` without): DIVERGED 312 → 141, OK 99.0%, REFUSED 0. `test/lean.test.js` +2 (sabotaged). **NEXT** (HIDDEN-HANDS
-§8's S2e note): (1) wire `rv` into net.js like the seal (S2c part 4) — who stamps it on two phones (each owner its own cards;
-a clash needs both: a round trip); (2) the no-read diffs left: `sides/FOE/deck` 52, `prompt` 41, `pending` 18, `startGrave` 11
-(LEANDBG=1 prints the first); readers `maybeFuse` 7, `clearKnown` 4; (3) `rv` carries whole cards — S5 wants `{uid,name,pitch}`.
-   g. ✅ v7.68 (reView).   e. ✅ v7.69 (the reveal message; net.js wiring still open).
+**DONE THIS THREAD (handoff 41): v7.70 SHIPPED** (S2e part 2; handoff 40's v7.69 DONE note → QUEUE-ARCHIVE.md).
+`judge.ownReveals(lean, a, seat)`: on a seat's lean state, the reveals of its OWN cards only (`view.revealsOf(b, a, owner)`),
+computed before the re-view (a private look given to the foe, `revealed._to`, Azalea's "Whose deck", is masked from the
+owner's view). Actor stamps its part, the other seat answers with its part; together = the referee's `rv` in all 13,290
+spike steps (`node tools/lean-spike.js 30 lean --lean --own`); answer needed in 141 steps (1.1%). DIVERGED 141 unchanged.
+`test/lean.test.js` +3 (private look sabotaged). **NEXT:** (1) the remaining S2 diffs: no-read `sides/FOE/deck` 52, `prompt`
+41, `pending` 18, `startGrave` 11 (LEANDBG=1 prints the first); readers `maybeFuse` 7, `clearKnown` 4; (2) slim `rv` to
+`{uid,name,pitch}` resolved by cards.js (S5's < 1 KB record); (3) the S2 drill (every hero's self-play: same `wire.hash` on
+both lean states) closes S2. net.js wiring of `rv`/the answer belongs with the lean session (S3/S4): HIDDEN-HANDS §8
+recommends the other seat's part ride the per-action ack (S4's hash ack), not a detector.
+   g. ✅ v7.68 (reView).   e. ✅ v7.69 (the reveal message) + v7.70 (owner-stamped parts; net.js wiring with S3/S4).
 **THE WORK (next) — M13 S2, in sub-slices from §8 (each measured; `node tools/lean-spike.js 30 lean` before/after; the
 policy-free ones need no A/B):**
    a. ✅ v7.59. (was: `view.js` keeps public markers on a placeholder (`_frozenBy`; then rerun the spike: thawFreeze → 0). Sharp's `laMask`
@@ -58,9 +60,9 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.69** on main. WIRE_V 57, DATA_VER sage-v19 (unchanged). Gate on v7.69: npm test 4984 · fail 0 · skipped 5,
-scenes 107/0, fairness clean, chaos 0/0, ladder 816 games (0 refusals/violations/stalls). livecheck ALL PASS; server v7.69
-deployed (fn v286). (No UI change; ui-drive not rerun.) Inbox empty. Branch `claude/eloquent-lovelace-hkzj9f` = main.
+**State:** live = **v7.70** on main. WIRE_V 57, DATA_VER sage-v19 (unchanged). Gate on v7.70: npm test 4987 · fail 0 · skipped 5,
+scenes 107/0, fairness clean, chaos 0/0 (ladder not rerun: no rule/AI path changed, a new export only). livecheck ALL PASS; server
+v7.70 deployed (fn v288). (No UI change.) Inbox empty. Branch `claude/laughing-tesla-6vgqkt` = main.
 **WebKit in a fresh container** needs its libs: `cd /opt/pw-webkit/webkit-*/minibrowser-wpe && yes | bash install-dependencies.sh`
 (+ `apt-get install -y libevent-2.1-7t64`).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
