@@ -4,43 +4,36 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 45 — CEO session_013xG9x9qsPW9WpoVP1DzjNs, 2026-12-09, at v7.74)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 46 — CEO session_013xG9xAhHxy4BvvAiPASJ4z, 2026-12-09, at v7.75)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), `HIDDEN-HANDS.md` §2 (census) and
-§8 (THE S1 RESULT, the ranked list).** Grep everything else. (Handoff 44's DONE paragraph → QUEUE-ARCHIVE.md.)
+§8's last paragraphs (v7.74, v7.75).** Grep everything else. (Handoff 45's text → QUEUE-ARCHIVE.md.)
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 45: fixed 25 · seen 5 · wontfix 7 — J41 Phoenix Flame was correct play; `show <id>
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 46: fixed 25 · seen 5 · wontfix 7; `show <id>
 --out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
-(`--vt`), the Field's two-way scroll, the sideboard guide's t**DONE THIS THREAD (handoff 45): v7.74 SHIPPED** — the lean spike at **DIVERGED 0** (`node tools/lean-spike.js 30 lean
---lean --own`, ~100 s; OK 99.8%, REFUSED 0, `--own` = referee rv every step). (1) A card leaving the foe's KNOWN-BOTTOM
-block (`_kb`, shown as a sorted set) publicly is an `rv` at its slot (`view.revealsOf`); `judge.unreveal` (now exported)
-swaps it in — closed Blaze's `_discWay` AND Enigma's deck reveal. (2) `effects.js selfPayOr` (Bloodrot Pox): a veiled hand
-always gets the pay sheet; the owner declines what it cannot reach. (3) `judge.sheetReachWhy` now guards EVERY pay sheet,
-at promptChoose "pay" and at confirm (the full state had accepted an unreachable pay and dodged the damage free; chaos
-found the choose-side gap). WIRE_V 61. Drills: `leanreveal` (+1), `endpay` (+1, one rewritten to `_kh` hands).
-**Tell the user (told in handoff 45's chat; await their verdict):** v7.72–v7.74 add taps on a hidden hand: an EMPTY
-search/fuse sheet, a one-candidate discard cost (Carrion Crown / Agents of Chaos / Rally), and now an unpayable Bloodrot
-Pox sheet (decline). If they dislike them, the UI may auto-answer these client-side (the owner's own device knows).
-andidate veiled discost client-side.
-**NEXT (S2, what is left):**
-   1. ✅ v7.74 (the 3 singles; spike 0). Re-run the spike with more seeds (`... 60 lean2 --lean --own`) for rarer ones first.
-   2. Slim `rv` to `{uid,name,pitch}` resolved by cards.js (S5's < 1 KB record), then the S2 drill (every hero's
-      self-play: same `wire.hash` on both lean states) closes S2. net.js wiring of `rv`/sealed uids belongs with S3/S4
-      (a sealed `cards` uid of a card going to a HIDDEN place names it — the wire must not send it: S3/S4).
-   a–g ✅ v7.59–v7.71 (QUEUE-ARCHIVE.md, handoffs 41–42). v7.72: the veiled search. v7.73: the veiled discard cost + stale reveal. v7.74: spike 0.
-**S2 sub-slices a–g are all shipped** (v7.59–v7.71; their notes: QUEUE-ARCHIVE.md, handoff 41). What is left is NEXT above.
-**Carried from M12:** re-measure the boards after every re-pin/pilot change (`tools/board-ab.js`, Azalea Sharp 2nd first);
-M12 depth (a second screen pass, deck size toward 40) is the user's call.
-**The M13 slices after S1** (unchanged; a–f above are S2's parts):
-2. **S2** the reducer accepts opaque foe uids (fix S1's list in effects.js/judge.js, one shared body; owner-answered prompts);
-   drill: every hero's self-play reproduces the same `wire.hash` on both seats' opaque states.
+(`--vt`), the Field's two-way scroll, the sideboard guide.
+**USER RULINGS THIS THREAD (in `docs/ALPHA.md` §1):** (1) non-decision taps STAY (an empty search sheet, a one-candidate
+discard cost, an unpayable pay sheet's decline): "I want them to feel the actions and mechanics that are at play" — never
+auto-answer them client-side. (2) WISH, later: each player customizes the channel time per button (a settings screen
+over §1's table; `ui/channel.js`'s `scaled` applies one page-wide factor today — per-button overrides would sit there).
+**DONE THIS THREAD (handoff 46): v7.75 SHIPPED — S2 CLOSED.** `tools/lean-carry.js` (+ `test/leancarry.test.js`): each seat
+CARRIES its own lean copy through the wire (sealed, owner-stamped `rv`, slim cards); per step its levelled `wire.hash` =
+the referee's view. Found 7 roots the one-step spike could not (CHANGELOG v7.75; LESSONS "v7.75"); after: 90 games ×3 seed
+sets, 38,945 steps, **0 divergences**, ~120 B/action. `cards.js slimCard/fatCard`: a revealed card = `{uid,name,pitch}` + a
+delta, exact, 550 → 77 B (`test/slimcard.test.js`). 60-seed spike at v7.74 (before the fixes): 2 diverged, 2 rv mismatches
+(azalea, `ownReveals` vs referee on a pass: re-check with `node tools/lean-spike.js 60 lean2 --lean --own` — likely closed).
+**NEXT — S3, then S4, S5 (the M13 slices):**
 3. **S3** commit: each seat shuffles its own deck with a private seed, sends the seed hash + board hash (lobby.js already
-   commits seeds; sha256 exists); joint seed for shared randomness; WIRE_V bump.
+   commits seeds; sha256 exists); joint seed for shared randomness. Wire the lean protocol into `net.js` here: `rv` cards go
+   SLIM (`slimCard`), each owner stamps its own (`judge.ownReveals`, the round trip). A sealed `cards` uid of a card going to
+   a HIDDEN place names it — the wire must not send it. Run `node tools/lean-carry.js 30 <seed>` after every engine change.
 4. **S4** reveal + replay: end-of-game seed reveal, each client replays the log and checks `wire.hash`; non-reveal = forfeit.
 5. **S5** the server: the record (`{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals, log}` < 1 KB
    gzipped), agree → record, disagree/spot-check → the existing referee bundle replays the log (the dispute replayer).
    Measure before/after per SERVER-LEAN.md's last section.
+**Carried from M12:** re-measure the boards after every re-pin/pilot change (`tools/board-ab.js`, Azalea Sharp 2nd first);
+M12 depth (a second screen pass, deck size toward 40) is the user's call.
 **The A/B recipe (unchanged for SPX gates):** `SPX<GATE>=none node tools/tourney.js $h '' 12` vs `SPX<GATE>=$h`, from a `git worktree`
 snapshot, `xargs -P4`. For boards use `tools/board-ab.js` from a worktree snapshot (12 runs of 12 seeds took ~1 h on 4 cores).
 **Deck evidence (carried; v7.55 showed idle is not a cut signal):** Gravy's allies idle 58–84%; Boltyn's charge cards (Duty Bound Blitz gate opens 19/114 turns, Valiant Thrust charged 14/161 — too few go-again chargers, handoffs 22–23); Viserai BW starved of pitch (Runechant of Lust/Sloth pitched with no alternative, handoff 23); Kayo's Wild Ride
@@ -48,10 +41,10 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.74** on main. WIRE_V 61, DATA_VER sage-v19 (unchanged). Gate on v7.74: npm test 4995 · fail 0 ·
-skipped 5, scenes 107/0, fairness clean, chaos 0/0 (after the choose-side fix), ladder 816 games 0 refusals/violations/
-stalls (trainchaos not run: no trainer code touched). Server v7.74 deployed (fn v296); livecheck ALL PASS (74 s). Inbox:
-J41 wontfix. Branch `claude/jolly-bell-w4tumu` = main.
+**State:** live = **v7.75** on main. WIRE_V 61 (no payload key moved), DATA_VER sage-v19 (unchanged). Gate on v7.75: npm
+test 4999 · fail 0 · skipped 5, scenes 107/0, fairness clean, chaos 0/0, ladder 816 games 0 refusals/violations/stalls
+(trainchaos not run: no trainer code touched). Server v7.75 deployed (fn v298); livecheck ALL PASS (70 s; run it only once
+Pages serves the new APP_VER, else the build check fails). Branch `claude/quirky-archimedes-a9dcrc` = main.
 **WebKit in a fresh container** needs its libs: `cd /opt/pw-webkit/webkit-*/minibrowser-wpe && yes | bash install-dependencies.sh`
 (+ `apt-get install -y libevent-2.1-7t64`).
 **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run` then for real; commit DEPLOYED.json;
