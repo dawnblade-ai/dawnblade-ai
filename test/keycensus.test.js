@@ -343,7 +343,7 @@ test("the one-board reader sets are pinned", {skip}, () => {
 
   assert.deepEqual(onlyJ.sort(),
     ["abilityGa", "arcAmount", "arcAnyTarget", "arsGrantMet", "boostPays", "chiValue", "drxBarred", "handFree", "isActionCard", "isAtkActionCard", "isDeclaredDefender", "isDR", "isFrostbite", "isToken",
-     "printedKw", "qualMatches", "rxPump", "splitCostsAP", "weaponCost"].sort(),
+     "leanScope", "printedKw", "qualMatches", "rxPump", "splitCostsAP", "weaponCost"].sort(),
     "a reader judge asks and the trainer does not. TWO LEFT this list at " +
     "v3.99: `tapsToActivate` (the trainer now refuses a tapped hero) and " +
     "`costCtx` (it now threads the game's half of every cost). Adding one is " +
@@ -398,7 +398,9 @@ test("the one-board reader sets are pinned", {skip}, () => {
     "asks the same body, and a human plans their own wall.\n" +
     "v7.51: `rxPump` ARRIVED, read inside `judge.foePumpOdds`, the seam `sparring.js` asks how likely the foe is to hold a " +
     "pump and how big (SPXREACH; `chiValue`'s reason). The trainer reaches the same arithmetic through the shared " +
-    "`effects.js` reaction resolver, and a human reads their own foe.");
+    "`effects.js` reaction resolver, and a human reads their own foe.\n" +
+    "v7.66: `leanScope` ARRIVED (M13 S2d, moved from prompts.js so `payCeiling` reads the same counter): judge enters it to " +
+    "judge a `lean` state (each seat's own copy of the table). The trainer always holds the full state and never judges a lean one.");
 
   assert.deepEqual(onlyT.sort(),
     ["clean", "defCap", "dracLinksNow", "frostCount", "hasKwNow", "instantAbilityReady",
