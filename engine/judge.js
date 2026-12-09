@@ -1164,6 +1164,8 @@ function legalBody(g, a, seat){
     /* every sheet, not only a lean one (M13 S2): a veiled hand gets the pay sheet even when it cannot reach the
        cost (effects.js `selfPayOr`), and a "pay" it cannot raise must not dodge the penalty for free */
     if(a.t === "promptConfirm"){ const w = sheetReachWhy(g, g.prompt); if(w) return w; }
+    /* and refused where it is CHOSEN: a sheet that cannot be confirmed must not take the answer (chaos, v7.74) */
+    if(a.t === "promptChoose" && g.prompt.tag === "pay" && a.choice === "pay"){ const w = sheetReachWhy(g, {...g.prompt, choice: "pay"}); if(w) return w; }
     if(a.t === "promptConfirm") return sealWhy(g, a);
     return null;
   }

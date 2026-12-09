@@ -9,7 +9,7 @@
 - **Bloodrot Pox's "pay or take damage" sheet opens on any hand the other seat cannot see** (`effects.js`
   `selfPayOr`): whether that hand can raise the cost is its owner's secret, and skipping the sheet told the other seat.
   The owner declines what it cannot reach (the AI's `payPolicy` does), and a pay it cannot raise is now refused on
-  EVERY sheet (`judge.sheetReachWhy`), not only a lean one — the full state had accepted it and dodged the damage free.
+  EVERY sheet (`judge.sheetReachWhy`, at the choice and the confirm), not only a lean one — the full state had accepted it and dodged the damage free.
   An empty or fully known hand still takes the damage without a question. WIRE_V 61.
 - Spike (`node tools/lean-spike.js 30 lean --lean --own`): DIVERGED 3 → **0**, OK 99.8%, REFUSED 0; each owner's
   reveals still equal the referee's in every step. Tester report J41 (Phoenix Flame) was correct play: Fire Tenet is
