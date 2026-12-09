@@ -8,7 +8,7 @@
    (the referee) steps beside them as the truth. After every step, for each seat:
      wire.hash(level(carried copy)) === wire.hash(level(lean(full, seat)))
    (`level`: a placeholder's positional uid is not information.) A self-play that never parts closes S2.
-       node tools/lean-carry.js [games=15] [seed=carry] [--v]      exit 1 on any divergence or refusal */
+       node tools/lean-carry.js [games=15] [seed=carry] [--v] [--private]      exit 1 on any divergence or refusal */
 const S  = require("./selfplay.js");
 const V  = require("../engine/view.js");
 const Wr = require("../engine/wire.js");
@@ -31,10 +31,20 @@ function lean(g, s){
 const ship = a => { const w = JSON.parse(JSON.stringify(a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.slimCard(r.card, DB)}))} : a));
   if(w.rv) w.rv = w.rv.map(r => ({...r, card: C.fatCard(r.card, DB)})); return w; };
 
+/* `o.private` (M13 S3): each seat's deck is shuffled by its OWN seed, and each seat's carried copy is built
+   knowing only its own — the foe's seed is a stranger's. Any trace of the foe's private seed in a public field
+   then parts the copies at the first check (step 0, before any action). */
 function carry(k0, k1, seed, first, o){
   o = o || {};
-  let g = {...S.match(k0, k1, seed, first), lean: true};
-  const L = [lean(g, 0), lean(g, 1)], out = {steps: 0, div: null, bytes: 0, rvBytes: 0};
+  const P = o.private ? [seed + ":p0", seed + ":p1"] : null;
+  let g = {...S.match(k0, k1, seed, first, null, P), lean: true};
+  const L = P ? [0, 1].map(s => lean({...S.match(k0, k1, seed, first, null, P.map((x, i) => i === s ? x : "stranger" + i)), lean: true}, s))
+              : [lean(g, 0), lean(g, 1)];
+  const out = {steps: 0, div: null, bytes: 0, rvBytes: 0};
+  for(const v of [0, 1]){
+    const A = level(L[v], 0), B = level(lean(g, v), 0);
+    if(Wr.hash(A) !== Wr.hash(B)){ out.div = {turn: g.turn, seat: v, actor: -1, t: "deal", paths: Wr.diffPaths(A, B, 6, SKIP)}; return out; }
+  }
   for(let k = 0; k < (o.max || 3000) && !g.over; k++){
     let moved = false;
     for(const s of [0, 1]){
@@ -54,10 +64,11 @@ function carry(k0, k1, seed, first, o){
         L[v] = x.state;
         const A = level(L[v], 0), B = level(lean(n, v), 0);
         if(Wr.hash(A) !== Wr.hash(B)){
-          out.div = {turn: g.turn, seat: v, actor: s, t: a.t, paths: Wr.diffPaths(A, B, 6, SKIP)};
+          out.div = {turn: g.turn, seat: v, actor: s, t: a.t, paths: Wr.diffPaths(A, B, 6, SKIP), A: o.dump ? L[v] : null, B: o.dump ? lean(n, v) : null, act: a};
           return out;
         }
       }
+      if(o.onStep) o.onStep(L, n, a, lean);
       g = n; out.steps++; moved = true; break;
     }
     if(!moved) break;
@@ -68,12 +79,12 @@ function carry(k0, k1, seed, first, o){
 module.exports = {carry, level, lean, ship};
 
 if(require.main === module){
-  const N = +(process.argv[2] || 15), SEED = process.argv[3] || "carry", VB = process.argv.includes("--v");
+  const N = +(process.argv[2] || 15), SEED = process.argv[3] || "carry", VB = process.argv.includes("--v"), PRIV = process.argv.includes("--private");
   const heroes = W.HEROES.filter(h => W.DECKS[h.k]).map(h => h.k);
   let games = 0, steps = 0, bad = 0, bytes = 0, rvBytes = 0;
   for(let i = 0; i < N; i++){
     const k0 = heroes[i % heroes.length], k1 = heroes[(i * 7 + 3) % heroes.length] === k0 ? heroes[(i + 1) % heroes.length] : heroes[(i * 7 + 3) % heroes.length];
-    const r = carry(k0, k1, SEED + i, i % 2);
+    const r = carry(k0, k1, SEED + i, i % 2, {private: PRIV});
     games++; steps += r.steps; bytes += r.bytes; rvBytes += r.rvBytes;
     if(r.div){ bad++; console.log(`DIVERGE g${i} ${k0} v ${k1}: t${r.div.turn} seat ${r.div.seat} (actor ${r.div.actor}, ${r.div.t}) ${r.div.why || (r.div.paths || []).join(" ")}`); }
     else if(VB) console.log(`ok g${i} ${k0} v ${k1}: ${r.steps} steps${r.over ? "" : " (not over)"}`);

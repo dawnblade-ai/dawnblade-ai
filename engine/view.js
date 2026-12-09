@@ -294,7 +294,10 @@ function mask(g, seat, lean){
   if(out.pending && out.pending.veiled && out.pending.seat !== seat && out.pending.uids != null) out.pending = {...out.pending, uids: null};
   if(out.pending && out.pending.seat !== seat){
     let pd = null;
-    for(const f of ["uids", "picked"]){
+    /* `picked` IS NOT MASKED (M13 S3, v7.76): its uids are the actor's own sent answers (the wire carries them), and
+       since build.js numbers a deck AFTER its private shuffle a uid names no card. The lean carry drill with private
+       seeds parted on it (boltyn's multi-charge: the observer's copy held the sent uid, the view a carrier). */
+    for(const f of ["uids"]){
       const l = out.pending[f];
       if(!Array.isArray(l) || !l.some(u => u != null && typeof u !== "object" && hid.has(String(u)))) continue;
       pd = pd || {...out.pending};

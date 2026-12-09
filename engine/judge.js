@@ -4438,7 +4438,10 @@ function clearKnown(g, prev){
       if(sd.arsenal && !sd.arsenal._faceUp) hidNow.add(String(sd.arsenal.uid));
       (sd.intimidated || []).forEach(c => c && hidNow.add(String(c.uid)));
       deck.slice(0, deck.length - kb).forEach(c => c && hidNow.add(String(c.uid)));
-      kbBroken = pdk.slice(pdk.length - pk).some(c => c && !nowKb.has(String(c.uid)) && hidNow.has(String(c.uid)));
+      /* THE PITCH ZONE JOINS THE BLOCK IN THE SAME ACTION as the next turn's draw (the end phase, then the draw):
+         a card of the old pitch zone now hidden outside the block was drawn out of it, unseen which (M13 S3, the lean
+         carry drill with private seeds, gravy v arakni — the old uid order had matched the canonical sort by luck). */
+      kbBroken = pdk.slice(pdk.length - pk).concat(was.pitch || []).some(c => c && !nowKb.has(String(c.uid)) && hidNow.has(String(c.uid)));
     }
     /* a known top in the hand came by a DRAW only if the deck simply lost its
        top cards (a search, then a shuffle, does not look like that, and the

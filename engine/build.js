@@ -895,14 +895,42 @@ function buildSide(h, d, db, opts, rng, ctr){
      this deck's own precon rather than whatever printing the database
      happened to list first. See cards.js `pickPrinting`. */
   const saSet = (h.code||"").slice(0,3) || null;
-  const _pd = RNG.shuffle(rng, d.deck.flatMap((e,ei)=>{
+  const _flat = d.deck.flatMap((e,ei)=>{
     const q = Math.max(0, e.q - (cuts[ei]||0));
     if(!q) return [];
     const c = halveCard(resolveEntry(db,e,saSet), _ab.halveBase);
-    return Array.from({length:q},()=>({...c,uid:++ctr.n}));
-  }));
+    return Array.from({length:q},()=>({...c}));
+  });
+  /* THE PREGAME PLACEMENTS ARE TAKEN BEFORE THE SHUFFLE (M13 S3, v7.76).
+     They were the first match in the SHUFFLED deck: under a private deck
+     seed that made Dash's item (a random one of his eligible items) and the
+     uid of Fai's Phoenix Flame a function of the seed the foe never sees —
+     the lean carry drill parted the two copies at the deal. Taken from the
+     LIST, in list order, they are public and deterministic (Dash's "may"
+     answered by the list's first eligible item), and spliced out before
+     the shuffle so the deck holds them once. Numbered after the deck. */
+  const _htxl = clean(heroRec.tx||"").toLowerCase();
+  let _si = null, _sgc = null;
+  if(/start the game with a mechanologist item with cost 2 or less/.test(_htxl)){
+    const ii = _flat.findIndex(c=>/\bitem\b/i.test(c.tt||"") && (c.cost||0)<=2);
+    if(ii>=0) _si = _flat.splice(ii,1)[0];
+  }
+  const _sg = _htxl.match(/you may start the game with an? (.+?) in your graveyard/);
+  if(_sg){
+    const want = _sg[1].trim();
+    const gi = _flat.findIndex(c => String(c.name||"").toLowerCase() === want);
+    if(gi >= 0) _sgc = _flat.splice(gi,1)[0];
+  }
+  const _pd = RNG.shuffle(rng, _flat);
   rng = _pd.rng;
-  const deck = _pd.arr;
+  /* THE UID IS GIVEN AFTER THE SHUFFLE (M13 S3, v7.76): a uid numbered in
+     deck-list order NAMES its card to anyone who knows the list, so an
+     action that names a hidden uid (a sealed pick going back to the deck)
+     would tell the foe what it was. Numbered in dealt order, a uid says only
+     where the card sat when the game began, which the private seed hides. */
+  const deck = _pd.arr.map(c => ({...c, uid: ++ctr.n}));
+  if(_si) _si = {..._si, uid: ++ctr.n};
+  if(_sgc) _sgc = {..._sgc, uid: ++ctr.n};
   /* THE GEAR IS HALVED AT THE SAME MOMENT, and it must be BEFORE the
      weapon-cost loop below and before any wear: `gearDef` reads `curDef`
      when one is set, so halving after a piece had been worn would halve
@@ -936,10 +964,7 @@ function buildSide(h, d, db, opts, rng, ctr){
     })()+(heroPow?" Hero power online — "+heroPow.label+".":"");
   const hasBoost = deck.some(c=>hasKw(c,"boost"));
   let startItem = null, startGrave = null;
-  if(/start the game with a mechanologist item with cost 2 or less/.test(clean(heroRec.tx||"").toLowerCase())){
-    const ii = deck.findIndex(c=>/\bitem\b/i.test(c.tt||"") && (c.cost||0)<=2);
-    if(ii>=0){ startItem = {card:deck[ii], kind:"item", spent:false, uid:deck[ii].uid}; deck.splice(ii,1); }
-  }
+  if(_si) startItem = {card:_si, kind:"item", spent:false, uid:_si.uid};
   /* FAI — "You may start the game with a Phoenix Flame in your graveyard."
      (v3.86)
 
@@ -958,13 +983,7 @@ function buildSide(h, d, db, opts, rng, ctr){
      the same reason Dash's item is spliced. And it is TURN-STAMPED with
      0: `_gy` answers the whole "…put into a graveyard this turn" family,
      and a card that was there before turn 1 must not satisfy it. */
-  const _sg = clean(heroRec.tx||"").toLowerCase()
-    .match(/you may start the game with an? (.+?) in your graveyard/);
-  if(_sg){
-    const want = _sg[1].trim();
-    const gi = deck.findIndex(c => String(c.name||"").toLowerCase() === want);
-    if(gi >= 0){ startGrave = Object.assign({}, deck[gi], {_gy: 0}); deck.splice(gi, 1); }
-  }
+  if(_sgc) startGrave = Object.assign({}, _sgc, {_gy: 0});   /* taken from the list above, before the shuffle */
   return {b:Object.assign({deck,gear,hasBoost,read,startItem,startGrave,
     hp:heroRec.hp!=null?heroRec.hp:20, int:heroRec.int!=null?heroRec.int:4}, _ab), rng};
 }
@@ -1089,12 +1108,12 @@ function buildVanilla(list, gearNames, db, rng, ctr, o){
   const flat = (list || []).reduce((acc, e) => {
     const [nm, p, q] = e;
     for(let i = 0; i < (q || 1); i++)
-      acc.push(Object.assign(resolveEntry(db, {name: nm, p, code: null, q: 1}), {uid: ++ctr.n}));
+      acc.push(resolveEntry(db, {name: nm, p, code: null, q: 1}));
     return acc;
   }, []).filter(c => c.resolved);
   const sh = RNG.shuffle(rng, flat);
   const b = {
-    deck: sh.arr, gear, hasBoost: false, read: "", heroPow: null, HPOW: null,
+    deck: sh.arr.map(c => Object.assign(c, {uid: ++ctr.n})),   /* numbered after the shuffle, as buildSide */ gear, hasBoost: false, read: "", heroPow: null, HPOW: null,
     HZOOM: null, heroRec: {},
     hp: o.hp != null ? o.hp : 42,
     int: o.int != null ? o.int : 4,
@@ -1128,7 +1147,12 @@ function buildMatch(spec, o){
   const ctr = {n: o.ctr0 || 0};
   const builds = [0, 1].map(i => {
     const key = spec.heroes[i];
-    const rng = RNG.make(RNG.seedFrom(buildSeed(spec.seed, i)));
+    /* PRIVATE DECK SEEDS (M13 S3, v7.76): `spec.seeds[i]`, when given, is
+       seat i's OWN seed — it shuffles that seat's deck and nothing else,
+       and the foe never needs it to play (only to audit, at the reveal).
+       Without it the table seed deals both, as before. */
+    const own = spec.seeds && spec.seeds[i] != null;
+    const rng = RNG.make(RNG.seedFrom(own ? String(spec.seeds[i]) + ":deck" : buildSeed(spec.seed, i)));
     if(key == null){
       const v = o.vanilla;
       if(!v) throw new Error("buildMatch: seat " + i + " is the dummy and no vanilla pile was given");
