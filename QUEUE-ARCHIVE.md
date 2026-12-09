@@ -2280,6 +2280,16 @@ new APP_VER BEFORE `livecheck.js` (curl the page until it does), or the handshak
 - **Supabase access / EVERY RELEASE / parked AI items / known limits:** unchanged, see the archived sections below.
 
 
+## SUPERSEDED (2026-12-09) — HANDOFF 39 DONE paragraph (CEO session_013xG9x8ygQLbdP95K5ULPfK, at v7.68)
+
+**DONE THIS THREAD (handoff 39): v7.68 SHIPPED** (S2g; handoff 38's v7.67 DONE note → QUEUE-ARCHIVE.md).
+S2g: `view.reView(lean, seat)` re-masks a LEAN state (a real card in a now-hidden slot → placeholder + `unseen`; a placeholder
+stays, renamed to its slot; own side + joint rng kept); `judge.reduce` applies it after every lean step (`lean` + `viewSeat`);
+`view.js` = judge.js's 11th factory arg. Spike by default (`node tools/lean-spike.js 30 lean --lean`): DIVERGED 759 → 312,
+OK 98.3%, REFUSED 0 (the tracer ignores view.js frames). `test/lean.test.js` +3 (sabotaged). **NEXT = e** (HIDDEN-HANDS §8
+item 9's S2g note lists the readers left with `--ex`: zonePow :1886, executeInner :4791/:5650 boost banish, resolveClash
+:7664, judge :849–850 token/face test, clearKnown :4361 `._from`, faceUpArsenal).
+
 ## SUPERSEDED (2026-12-09) — HANDOFF 37 DONE paragraph (CEO session_013xG9xAFLG7Ad2FufRgkzo7, at v7.66)
 
 **DONE THIS THREAD (handoff 37): v7.66 SHIPPED** (S2d, P13 TRUSTED; handoff 36's v7.65 DONE note → QUEUE-ARCHIVE.md).
