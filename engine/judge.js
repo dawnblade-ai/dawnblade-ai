@@ -667,7 +667,9 @@ function seal(g, a, seat){
   const p = g.prompt, out = {...a};
   delete out.cards; delete out.pitch;
   const picked = (p.sel || []).map(i => (p.cards || [])[i]).filter(Boolean);
-  if(Array.isArray(p.cards) && picked.length) out.cards = picked.map(c => c.uid);
+  /* a pick this client sees only as a placeholder (its own deck, face down)
+     is not sealed: the referee's full state names it, a lean one keeps the slot */
+  if(Array.isArray(p.cards) && picked.length && !picked.some(c => /^\?/.test(String(c.uid)))) out.cards = picked.map(c => c.uid);
   const r = reduce(g, out, seat);
   if(!r.error){
     const before = new Set((at(g, seat).pitch || []).map(c => String(c.uid)));

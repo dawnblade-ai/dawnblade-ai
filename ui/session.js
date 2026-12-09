@@ -327,7 +327,7 @@ function openNetworked(o, env){
     const catalog = env.DawnWire.makeCatalog(m.builds.flatMap(b => [...(b.deck || []), ...(b.gear || []), ...(b.startItem ? [b.startItem.card] : [])]));
     const names = m.names, heroKeys = m.heroKeys;
     sess = N.createSession({
-      seat, host, referee: true, check: env.DawnInvariants.errors, reduce: env.DawnJudge.reduce, legal: env.DawnJudge.legal,
+      seat, host, referee: true, check: env.DawnInvariants.errors, reduce: env.DawnJudge.reduce, legal: env.DawnJudge.legal, seal: env.DawnJudge.seal,
       catalog, build, state: host ? g : null,
       send: f => ch && ch.send({ch: FRAME.NET, m: f}),
       onState: (st, info) => {

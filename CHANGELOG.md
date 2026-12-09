@@ -1,3 +1,14 @@
+## v7.65 — Alpha M13: S2c, fourth part (the seal on the wire)
+
+- `judge.seal` (v7.63) now runs where an action LEAVES ITS OWNER'S PHONE: `net.js` sessions take `seal(state, action, seat)`
+  and apply it in every submit path (lockstep host/guest, referee host, referee guest — on the guest's own view, where its
+  hand is whole), so a confirm reaches the referee and the log naming its picks and its pay's pitch. play.html
+  (`ui/session.js`) and the classic table pass `DawnJudge.seal`. A pick this phone sees only as a placeholder (its own
+  face-down deck) is not sealed. Fixed on the way: a queued intent sent the unsealed action, not the in-flight one.
+  `test/hostref.test.js` +2 (THE SEAL ON THE WIRE: both seats' confirms on the log are sealed, the game agrees and leaks
+  nothing, and ends exactly as the unsealed game; sabotage: unsealed, no confirm carries them). WIRE_V unchanged (55: the
+  fields shipped at v7.63).
+
 ## v7.64 — Alpha M13: S2c, third part (the lean pool)
 
 - A lean observer builds the OWNER's sheet and filtered the hidden hand by type, pitch and cost — fields a placeholder does

@@ -53,7 +53,7 @@ function table(k0, k1, o){
   const ev = {a: [], b: []};
   const mk = (end, seat, host, extra) => {
     const s = N.createSession({seat, host, referee: true, reduce: J.reduce, legal: J.legal, check: INV.errors, catalog,
-      state: host ? g0 : null, send: m => end.send(m), onEvent: e => ev[end.name].push(e), ...(extra || {})});
+      state: host ? g0 : null, send: m => end.send(m), onEvent: e => ev[end.name].push(e), ...(o.seal ? {seal: J.seal} : {}), ...(extra || {})});
     end.session = s;
     return s;
   };
@@ -88,8 +88,9 @@ function tokens(v, out){
   return out;
 }
 
-test("A WHOLE GAME, host and guest: the guest's view agrees after every commit; no frame leaks a hidden uid or exceeds the budget", () => {
-  const t = table("kayo", "azalea");
+function wholeGame(o){
+  o = o || {};
+  const t = table(o.k0 || "kayo", o.k1 || "azalea", o);
   let n = 0, leaks = [], big = 0, mism = 0, scanned = 0;
   while(n < 3000 && step(t)){
     n++;
@@ -115,6 +116,29 @@ test("A WHOLE GAME, host and guest: the guest's view agrees after every commit; 
   /* the guest never ran the reducer: it holds a view, with the foe's hand as placeholders */
   assert.equal(t.guest.state().viewSeat, 1);
   assert.ok(t.guest.state().sides[0].deck.filter(c => !c._kb && !c._kt).every(V.isPh), "the host's deck is placeholders on the guest's phone (bar the known bottom and top blocks, public by their marks)");
+  return t;
+}
+test("A WHOLE GAME, host and guest: the guest's view agrees after every commit; no frame leaks a hidden uid or exceeds the budget", () => { wholeGame(); });
+/* THE SEAL ON THE WIRE (M13 S2c part 4): each phone seals its own confirms
+   (judge.seal on what it holds) as they leave it. The game still agrees,
+   leaks nothing, and the log carries the sealed answers from BOTH seats. */
+const sealedIn = (t, seat) => t.host.log().filter(e => e.seat === seat && e.action && e.action.t === "promptConfirm" && (e.action.pitch || e.action.cards));
+test("THE SEAL ON THE WIRE — both phones seal their own confirms; the game agrees, leaks nothing, ends as the unsealed one", () => {
+  /* Prism and Lyath both answer pick and pay sheets (a census over every hero) */
+  const t = wholeGame({seal: true, k0: "prism", k1: "lyath"}), u = table("prism", "lyath");
+  let n = 0; while(n < 3000 && step(u)) n++;
+  assert.ok(sealedIn(t, 0).length > 0, "the host's own confirms are sealed");
+  assert.ok(sealedIn(t, 1).length > 0, "the guest's confirms leave its phone sealed");
+  /* a guest's sealed pitch names cards from its own hand, which the full state pitched */
+  for(const e of sealedIn(t, 1).filter(e => e.action.pitch)) assert.ok(e.action.pitch.every(x => typeof x !== "object" && !/^\?/.test(String(x))), "a sealed pitch names real uids");
+  assert.deepEqual(t.host.full().over, u.host.full().over, "the sealed game ends exactly as the unsealed one");
+  assert.equal(t.host.log().length, u.host.log().length);
+});
+test("SABOTAGE — without the seal no confirm on the log names its picks or its pitch", () => {
+  const u = table("prism", "lyath");
+  let n = 0; while(n < 3000 && step(u)) n++;
+  assert.ok(u.host.log().some(e => e.action && e.action.t === "promptConfirm"), "fixture: the game answers sheets");
+  assert.equal(sealedIn(u, 0).length + sealedIn(u, 1).length, 0);
 });
 
 test("SABOTAGE — the same scan over a lockstep session (both phones hold the game) finds the leak", () => {

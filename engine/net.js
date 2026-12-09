@@ -155,6 +155,11 @@ function createSession(o){
      checked at the handshake and the match is refused rather than played
      to a silent divergence. DATA_VER belongs here. */
   const build   = o.build || null;
+  /* THE SEAL (M13 S2c part 4): `o.seal(state, action, seat)` (judge.seal)
+     rewrites an action at the moment it leaves its OWNER's client, where the
+     owner's own side is whole — a confirm names the picked uids and the pay's
+     pitch, so the other seat's lean state can replay it. Absent = unchanged. */
+  const sealer  = typeof o.seal === "function" ? o.seal : null;
 
   if(typeof reduce !== "function") throw new Error("net: a reduce(state, action, seat) is required");
   if(o.referee) return createRefereeSession(o);
@@ -213,6 +218,7 @@ function createSession(o){
     if(status !== "ready") return "session is " + status;
     const why = legal(state, action, seat);
     if(why){ evt("refused", {reason: why, action, local: true}); return why; }
+    if(sealer) action = sealer(state, action, seat);
     if(host) return sequence(action, seat, 0);
     /* One in flight at a time. A double-tap therefore queues instead of
        racing, and the second submit is re-checked against the state the
@@ -228,8 +234,8 @@ function createSession(o){
     const a = queued.shift();
     const why = legal(state, a, seat);
     if(why){ evt("refused", {reason: why, action: a, local: true}); return pump(); }
-    inflight = {id: nextId++, action: a};
-    out({t: MSG.INTENT, id: inflight.id, seat, action: a});
+    inflight = {id: nextId++, action: sealer ? sealer(state, a, seat) : a};
+    out({t: MSG.INTENT, id: inflight.id, seat, action: inflight.action});
   }
 
   /* `force` demands a snapshot instead of a log replay. THE TWO CASES ARE
@@ -571,6 +577,8 @@ function createRefereeSession(o){
   const onState = o.onState || (() => {});
   const onEvent = o.onEvent || (() => {});
   const build   = o.build || null;
+  const sealer  = typeof o.seal === "function" ? o.seal : null;   /* see createSession */
+  const sealed  = a => sealer ? sealer(view, a, seat) : a;
 
   let view = null, seq = 0;
   const show = (source, action, bySeat) => onState(view, {seq, action: action || null, seat: bySeat != null ? bySeat : null, source, hash: W.hash(view)});
@@ -586,7 +594,7 @@ function createRefereeSession(o){
     const submit = action => {
       const why = legal(view, action, seat);
       if(why){ evt("refused", {reason: why, action, local: true}); return why; }
-      return H.sequence(action, seat, 0);
+      return H.sequence(sealed(action), seat, 0);
     };
     return {
       join(){}, submit, receive: m => H.receive(m, null),
@@ -624,8 +632,8 @@ function createRefereeSession(o){
     const why = legal(view, action, seat);
     if(why){ evt("refused", {reason: why, action, local: true}); return why; }
     if(inflight){ queued.push(action); return null; }
-    inflight = {id: nextId++, action};
-    out({t: MSG.INTENT, id: inflight.id, seat, action});
+    inflight = {id: nextId++, action: sealed(action)};
+    out({t: MSG.INTENT, id: inflight.id, seat, action: inflight.action});
     return null;
   }
   function pump(){
@@ -633,8 +641,8 @@ function createRefereeSession(o){
     const a = queued.shift();
     const why = legal(view, a, seat);
     if(why){ evt("refused", {reason: why, action: a, local: true}); return pump(); }
-    inflight = {id: nextId++, action: a};
-    out({t: MSG.INTENT, id: inflight.id, seat, action: a});
+    inflight = {id: nextId++, action: sealed(a)};
+    out({t: MSG.INTENT, id: inflight.id, seat, action: inflight.action});
   }
   function requestResync(reason, force){
     stats.resyncs++; status = "resyncing";
