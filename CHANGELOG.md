@@ -1,3 +1,22 @@
+## v7.75 — Alpha M13: S2 closed, both seats carry their own lean state
+
+- **The closing drill: `tools/lean-carry.js`** (and `test/leancarry.test.js`). The lean spike re-derived each seat's
+  lean state from the full one every step; now each seat starts once and steps ONLY its own copy, through the actions
+  as they cross the wire (sealed, each owner stamping the cards it turns public, every revealed card slim), and after
+  every step its `wire.hash` (placeholders levelled) must equal the referee's view for that seat. It found seven bugs
+  the one-step spike could not see, all fixed:
+  - an X cost's bound (Ice Eternal's XX) is the owner's reach: the foe's view withholds it, the feed line names no
+    bound, and a lean copy takes the owner's X as sent (the owner checked it);
+  - Take Aim's Reload (a hand card set face down) on the foe's copy now moves one of the hand's placeholders;
+  - a charge (Boltyn) no longer re-offers, on the foe's copy, the hidden card already charged;
+  - a card that returns to hand in public (Roaring Beam's "return this", a transcend's Inner Chi) is KNOWN there;
+  - Reincarnate, discarded at random, lands on the bottom KNOWN (it was named on the way down);
+  - a pick moves the zone's own card, not the sheet's copy (a stale known-bottom mark rode along);
+  - a foe's Opt sheet holds its deck's top slots on a lean copy (resolved from carriers, it overwrote a revealed card).
+- **The slim reveal card** (`cards.js` `slimCard`/`fatCard`): a revealed card crosses as `{uid, name, pitch}` plus only
+  what the pinned pool's resolve cannot rebuild — exact by construction, 550 → 77 bytes per card; the whole action
+  averages ~120 bytes on the wire. WIRE_V stays 61 (no payload key moved).
+
 ## v7.74 — Alpha M13: S2, the lean spike at zero divergences
 
 - **A card leaving the foe's known bottom publicly is revealed at its slot.** The pitched-to-the-bottom block is shown
