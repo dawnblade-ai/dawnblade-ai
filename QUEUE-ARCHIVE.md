@@ -1,5 +1,33 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS — HANDOFF 42's DONE paragraph + NEXT (CEO session_013xG9xCrWuf57BQCFLQ8sSA, 2026-12-09, at v7.71) (archived 2026-12-09)
+
+**DONE THIS THREAD (handoff 42): v7.71 SHIPPED** — three hidden-info LEAKS the lean spike found (each was also a divergence):
+(1) a draw reaching the known-bottom block (pitch order hidden) let the block's set name the drawn card → `judge.clearKnown`
+clears the whole block when a card leaves it for a hidden place; (2) a pending's `uids`/`picked` (charge, discost, abtarget…)
+carried real uids (= decklist index = the card's name) to the other seat → `view.js` mask maps hidden ones to the
+carrier `?<owner>x`; (3) Fai's `startGrave` copy nulled in the game's builds. WIRE_V 58.
+Spike (`node tools/lean-spike.js 30 lean --lean --own`): DIVERGED 141 → 58, OK 99.3%, REFUSED 0. (A first cut used
+slot placeholder uids in the pending; THE SCRAMBLE caught it — they said WHICH slots qualify. Carriers `?<owner>x` it is,
+the referee seatView's v6.25 form; `judge.unreveal` swaps the answer's card in for one, with or without `rv`.) New: `LEANDBG=<path text>`
+(+`LEANDBGN`, `LEANDBGP`, `LEANDBGZ=<zone>`, `LEANDBGPR=1` prompt, `LEANDBGPE=1` pending) prints the matching divergences.
+**NEXT (S2, what is left — 58):**
+   1. **`prompt` 42 — A DESIGN QUESTION, decide before coding.** A foe's FILTERED pick out of a hidden zone (Prism's "Search
+      your deck?", Flamecall Awakening, Golden Tipple's discard, Bull's Eye Bracers' arrow): the observer's lean reducer
+      cannot filter placeholders, so it lists every slot (39) where the truth lists the matches (2) — and in 14 cases the
+      truth opens NO prompt (no match) where lean opens one. Both the count and "did it open" are hidden info today LEAKED by
+      the referee's view. Recommended: (a) view masks a prompt not addressed to the seat whose cards include a hidden one
+      to `{...p, cards: null, cardsHidden: n_slots_of_the_zone}` and lean builds the same; (b) a filtered search of a hidden
+      zone ALWAYS opens for its owner (CR "fail to find" is legal; an empty sheet the AI/autoAnswer confirms at once) so
+      "it opened" tells nothing; (c) `unseal`/`sealWhy` accept a sealed answer on a `cardsHidden` sheet (rv puts the card in
+      its zone). (b) changes play (an extra empty sheet): check `npm run play`, and ask the user if the UI shows it.
+   2. Readers behind 15 divergences: `judge.js maybeFuse` 7 — THE SAME FAMILY as 1 (`PR.fusionOffer` reads the foe's hidden
+      hand to decide whether the fuse pending opens; charge too: one rule for every hand-gated offer), `clearKnown` 4,
+      `prompts.js discCostChoice` 2, `executeInner` 2 — and singles `_discWay`, `revealed`, one recap/hp.
+   3. Then slim `rv` to `{uid,name,pitch}` resolved by cards.js (S5's < 1 KB record), then the S2 drill (every hero's
+      self-play: same `wire.hash` on both lean states) closes S2. net.js wiring of `rv` belongs with S3/S4.
+   g. ✅ v7.68 (reView).   e. ✅ v7.69 + v7.70.   v7.71: deck 52, pending 18, startGrave 11 → 0.
+
 ### PREVIOUS — HANDOFF 35's DONE paragraph (CEO session_013xG9xAyiSnjBPwbjroo9np, 2026-12-08, at v7.64) (archived 2026-12-09)
 
 **DONE THIS THREAD (handoff 35): v7.64 SHIPPED** (S2c part 3, THE LEAN POOL; handoff 34's v7.63 DONE note → QUEUE-ARCHIVE.md).
