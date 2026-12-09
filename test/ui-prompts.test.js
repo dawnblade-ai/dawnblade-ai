@@ -44,6 +44,7 @@ function variants(){
     pickM:    b({tag: "pick", cards: cs, min: 1, max: 1}),
     pickN:    b({tag: "pick", cards: cs, min: 1, max: 2}),
     pickF:    b({tag: "pick", cards: cs, filters: [{}, {}]}),
+    pickVeil: b({tag: "pick", zone: "deck", filter: {tt: "Arrow"}, min: 1, max: 1}),   /* v7.72: a search with no match still opens */
     modal:    b({tag: "modal", optional: true, options: [{label: "Discard a card", ops: []}, {label: "Destroy the top card", ops: []}]}),
     modalM:   b({tag: "modal", options: [{label: "Top", ops: []}, {label: "Bottom", ops: []}]}),
     modalOne: b({tag: "modal", optional: true, options: [{label: "Do it", ops: []}]}),
@@ -153,6 +154,16 @@ test("no control sends an answer the module refuses; a dark control would be ref
     if(m.primary.enabled) assert.ok(m.primary.actions.every(a => a.t === "promptConfirm" || a.t === "promptChoose"));
   }
   assert.ok(enabled > 40 && dark > 5, `controls checked: ${enabled} live, ${dark} dark`);
+});
+
+test("an empty veiled search reads NOTHING MATCHES with one CONTINUE that confirms (v7.72)", () => {
+  const p = variants().pickVeil;
+  assert.ok(p && p.veiled && p.cards.length === 0 && p.min === 0, "built: veiled, empty, nothing owed");
+  const m = S.model(p, {seat: 0});
+  assert.equal(m.reason, "NOTHING MATCHES");
+  assert.equal(m.primary.label, "CONTINUE");
+  assert.ok(m.primary.enabled, "lit");
+  assert.equal(m.secondary, null, "no second button");
 });
 
 test("shapes: pay, soak, modal, pick, opt and alloc read as the F5 spec says", () => {

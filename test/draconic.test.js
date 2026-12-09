@@ -357,14 +357,19 @@ test("driven: declining the cost fires no rider", {skip}, () => {
   assert.equal(n.sides[0].hand.length, 4, "and nothing left the hand");
 });
 
-test("driven: an empty hand skips the sheet rather than showing an empty one",
+test("driven: nothing qualifying skips the sheet in a KNOWN hand, and opens it empty and veiled in a hidden one",
      {skip}, () => {
   /* `buildPrompt` returns null when a spec has nothing to ask, and the
      prompt politely skips itself — a cost you cannot pay is not a tap
-     that teaches anything. */
+     that teaches anything. v7.72 (M13 S2): unless the hand is hidden from the
+     other seat — then whether it holds a qualifying card is its owner's
+     secret, and the sheet opens either way (prompts.js `promptVeiled`). */
   const g = swing(MA_TX, [hand()[3]], [dracLink(), dracLink()]);
   assert.equal((g.promptQ || []).length, 1, "the spec is still queued");
-  assert.equal(PR.buildPrompt(g, g.promptQ[0]), null, "and it builds nothing");
+  const p = PR.buildPrompt(g, g.promptQ[0]);
+  assert.ok(p && p.veiled && p.cards.length === 0 && p.optional, "a hidden hand: an empty, optional, veiled sheet");
+  const known = {...g, sides: g.sides.map(sd => ({...sd, hand: (sd.hand || []).map(c => ({...c, _kh: true}))}))};
+  assert.equal(PR.buildPrompt(known, g.promptQ[0]), null, "a known hand: it builds nothing");
 });
 
 /* ---- 6. THE REAL RECORDS, IN THE DECK THAT HOLDS THEM ---------------- */

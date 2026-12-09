@@ -103,6 +103,8 @@ function model(p, view, ui){
       : "PICK " + (min === max ? max : "UP TO " + max) + " · " + sel.length + " CHOSEN";
     m.primary = btn(max > 1 && sel.length ? "CHOOSE " + sel.length : "CHOOSE", [ACT.confirm()], ready);
     if(p.optional) m.secondary = btn("NO THANKS", [ACT.decline(), ACT.confirm()], true);
+    /* a search of a hidden zone opens even when nothing matches (prompts.js `promptVeiled`): say so, one button */
+    if(!m.items.length){ m.reason = "NOTHING MATCHES"; m.primary = btn("CONTINUE", [ACT.confirm()], true); m.secondary = null; }
   }
   else if(p.tag === "reveal"){
     m.items = (p.cards || []).map(function(c, i){ var it = cardItem(c, i); it.enabled = false; it.actions = []; return it; });

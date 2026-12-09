@@ -35,7 +35,7 @@ test("Gravy's Golden Tipple discards, draws, and makes a Gold", () => {
     const seat = gi % 2, foe = foes[gi % foes.length];
     let n = SPL.match(seat ? foe : "gravy", seat ? "gravy" : foe, "tipple-drill-" + gi, gi % 2);
     for(let i = 0; i < 3000 && !n.over && !found; i++){
-      if(n.prompt && n.prompt.tag === "pick" && n.prompt.src === "Golden Tipple" && n.prompt.side === seat){ found = {n, seat}; break; }
+      if(n.prompt && n.prompt.tag === "pick" && n.prompt.src === "Golden Tipple" && n.prompt.side === seat && n.prompt.cards.length){   /* v7.72: a veiled search opens with no match too */ found = {n, seat}; break; }
       let moved = false;
       for(const s of [0, 1]){
         const a = SP.act(n, s); if(!a) continue;

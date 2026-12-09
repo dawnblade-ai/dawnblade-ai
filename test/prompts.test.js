@@ -368,12 +368,19 @@ test("arsenal put — declining draws nothing and puts nothing", () => {
   assert.equal(out.game.sides[0].hand.length, 2);
 });
 
-test("arsenal put — no arrow in hand means no prompt at all", () => {
+test("arsenal put — no arrow in a KNOWN hand means no prompt at all; in a hidden hand the search still opens, veiled", () => {
+  /* v7.72 (M13 S2, handoff 42 item 1): whether a hidden hand holds an arrow is its owner's secret, so the sheet
+     opens (empty, optional) and the other seat sees only that it did. A hand both seats know (`_kh`) tells nothing. */
   const g = S.makeGame({seed: 11});
-  g.sides[0].hand = [{name:"Sharpen Steel", uid:82, tt:"Warrior Action", pitch:1}];
-  assert.equal(Q.buildPrompt(g, {tag:"pick", side:0, zone:"hand", to:"arsenal",
-    filter:{tt:"arrow"}, min:0, max:1}), null,
+  const spec = {tag:"pick", side:0, zone:"hand", to:"arsenal", filter:{tt:"arrow"}, min:0, max:1};
+  g.sides[0].hand = [{name:"Sharpen Steel", uid:82, tt:"Warrior Action", pitch:1, _kh:true}];
+  assert.equal(Q.buildPrompt(g, spec), null,
     "an enabler with nothing to put skips itself rather than showing an empty sheet");
+  g.sides[0].hand = [{name:"Sharpen Steel", uid:82, tt:"Warrior Action", pitch:1}];
+  const p = Q.buildPrompt(g, spec);
+  assert.ok(p && p.veiled, "a hidden hand: the search opens, veiled");
+  assert.deepEqual([p.cards.length, p.min, p.max, p.optional], [0, 0, 0, true], "with nothing to take and nothing owed");
+  assert.equal(Q.promptForcedSel({...p, cards:[{uid:1}], min:1, max:1}), null, "and a veiled sheet is never confirmed on the spot");
 });
 
 test("arsenal put — the Bracers' stamp rides on the spec, it is not an op", () => {

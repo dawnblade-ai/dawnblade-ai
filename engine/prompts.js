@@ -331,6 +331,24 @@ function ownerReach(game, side, spec){
   return (sd.res || 0) + (sd.hand || []).reduce((a, c) => a + ((c && c.pitch) || 0), 0);
 }
 
+/* A VEILED SEARCH (M13 S2, handoff 42 item 1): a FILTERED pick out of the owner's own HIDDEN zone (its deck, or a
+   hand holding a card the other seat has not seen) — Prism's "Search your deck?", Golden Tipple's discard, Bull's
+   Eye Bracers' arrow. Which cards match, how many, and whether ANY does are the owner's hidden information, so:
+   the sheet ALWAYS opens for its owner, even with no match (CR: a search may fail to find; the owner confirms an
+   empty sheet), and is never confirmed on the spot (`promptForcedSel`); the other seat sees it veiled
+   (view.js `veilPrompt`). Decided only by what both seats know: the deck's size, the hand's known marks (`_kh`),
+   a placeholder. A structural filter (uids only) or a caller's pool is not a search. A two-target sheet
+   (`filters`) is not veiled: an unsatisfiable one must still skip itself (v4.44's livelock). */
+const STRUCT_FILTER = {notUid: 1, notUids: 1, onlyUid: 1};
+function promptVeiled(sd, spec){
+  if(!spec || spec.tag !== "pick" || spec.cards || (spec.filters && spec.filters.length)) return false;
+  if(!spec.filter || !Object.keys(spec.filter).some(k => !STRUCT_FILTER[k] && spec.filter[k] != null)) return false;
+  const zone = spec.zone || "hand";
+  if(zone === "deck") return (sd.deck || []).length > 0;
+  if(zone === "hand") return (sd.hand || []).some(c => c && !c._kh);
+  return false;
+}
+
 function buildPrompt(game, spec){
   const side = spec.side != null ? spec.side : 0;
   const base = {tag:spec.tag, side, src:spec.src||"", cards:[], sel:[], down:[]};
@@ -386,7 +404,8 @@ function buildPrompt(game, spec){
        is fed by JSON off a wire. */
     const filters = spec.filters && spec.filters.length ? spec.filters : null;
     const pool = promptPickPool(game.sides[side] || {}, spec);
-    if(!promptPickAskable(pool, spec)) return null;
+    const veiled = promptVeiled(game.sides[side] || {}, spec);
+    if(!veiled){ if(!promptPickAskable(pool, spec)) return null; }
     /* "ANY NUMBER OF CARDS" IS RESOLVED HERE, AGAINST THE POOL THIS
        FUNCTION HAS ALREADY FILTERED (v4.43). Hope Merchant's Hood is the
        pool's first multi-card pick — every other `pickPrompt` in the
@@ -407,7 +426,7 @@ function buildPrompt(game, spec){
     const min = filters ? filters.length
       : Math.max(0, Math.min(spec.min != null ? spec.min : max, max));
     return {...base, zone: spec.cards ? null : zone, cards:pool, min, max,
-      to: spec.to || null, optional: min === 0,
+      to: spec.to || null, optional: min === 0, ...(veiled ? {veiled: true} : {}),
       /* A SPEC ONLY CARRIES FIELDS `buildPrompt` KNOWS ABOUT (v2.34's
          `arsStamp` rule, and this is the NINTH field to prove it, now with
          `test/speccensus.test.js` standing behind it). Dropped here, the
@@ -1001,7 +1020,7 @@ function promptDecline(prompt){
    Returns the selection, or null. */
 function promptForcedSel(prompt){
   const p = prompt;
-  if(!p || p.tag !== "pick") return null;
+  if(!p || p.tag !== "pick" || p.veiled) return null;
   if(!(p.min >= 1) || !Array.isArray(p.cards) || p.cards.length !== 1) return null;
   return [0];
 }
@@ -1182,6 +1201,8 @@ function promptReady(prompt){
      control reads as a broken screen rather than as a rule (v2.83), so the
      sheet has to say what it is waiting for. */
   if(prompt.tag === "pick"){
+    /* a veiled sheet seen from the other seat: its owner judges the answer on the state that holds the cards */
+    if(prompt.veiled && prompt.cards == null) return true;
     if(prompt.filters)
       return prompt.sel.length === prompt.filters.length
           && promptMatchSet(prompt.sel.map(i=>prompt.cards[i]), prompt.filters);
@@ -1599,7 +1620,7 @@ function applyPrompt(game, prompt){
 
 return {PROMPT_ZONES, promptZoneWord, promptDestWord, promptZone, promptSideZone, promptFilter, leanScope,
         promptMatchSet, promptMatchAssign,
-        promptPickPool, promptPickAskable, buildPrompt,
+        promptPickPool, promptPickAskable, promptVeiled, buildPrompt,
         promptToggleSel, promptChoose, promptDecline, promptTakeBack, promptMove, optOrder, promptReady, promptForcedSel, promptLapse, promptDestroyGone, promptLapseLine,
         promptDiscardDefault, discCostChoice, soulCostChoice, banCostChoice, banCostPaid,
         moveCards, applyPrompt};

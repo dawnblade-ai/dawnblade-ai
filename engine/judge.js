@@ -517,6 +517,10 @@ function openPrompt(g){
      drains the rest of the queue. See `prompts.promptForcedSel`. */
   const forced = PM.promptForcedSel(live);
   if(forced) return withEffects({...g, promptQ: rest}, (fx, s) => fx.applyAnswer(s, {...live, sel: forced}));
+  /* A VEILED SEARCH on a lean state of the seat it is not addressed to: the sheet the referee's view shows that
+     seat (prompts.js `promptVeiled`, view.js `veilPrompt`); the owner's sealed confirm names the pick (`unseal`). */
+  if(live.veiled && VW && g.lean && g.viewSeat != null && g.viewSeat !== (live.side || 0))
+    return {...g, promptQ: rest, prompt: VW.veilPrompt(live)};
   return {...g, promptQ: rest, prompt: live};
 }
 
@@ -698,6 +702,8 @@ function sealWhy(g, a){
   const p = g.prompt;
   if(a.pitch != null && (!Array.isArray(a.pitch) || a.pitch.some(u => u == null || typeof u === "object"))) return "the sealed pitch is not a list of cards";
   if(a.cards == null) return null;
+  /* a veiled sheet seen from the other seat holds no cards to check against: its owner checked the answer */
+  if(g.lean && p.veiled && p.cards == null) return Array.isArray(a.cards) && a.cards.every(u => u != null && typeof u !== "object") ? null : "the sealed answer is not a list of cards";
   const sel = p.sel || [];
   if(!Array.isArray(a.cards) || a.cards.length !== sel.length) return "the sealed answer names " + (Array.isArray(a.cards) ? a.cards.length : 0) + " cards for " + sel.length + " picks";
   for(let k = 0; k < sel.length; k++){
@@ -712,6 +718,19 @@ function sealWhy(g, a){
 /* On a lean state, the named card replaces its placeholder in the sheet (it
    was revealed into its zone when the action arrived). */
 function unseal(g, a){
+  const p0 = g.prompt;
+  /* A VEILED SHEET (no cards on this seat's copy) becomes the sheet of exactly the sealed pick: the named card where
+     the reveal put it, else a placeholder of the searched zone standing for it (placeholders are interchangeable).
+     No sealed pick = nothing taken. */
+  if(g.lean && p0 && p0.veiled && p0.cards == null){
+    const sd = at(g, p0.side || 0), zone = p0.zone || "hand", used = new Set(), cards = [];
+    for(const u of (Array.isArray(a.cards) ? a.cards : [])){
+      const pool = (sd[zone] || []).filter(c => c && !used.has(String(c.uid)));
+      const c = pool.find(x => String(x.uid) === String(u)) || pool.find(x => x.hidden === true && /^\?/.test(String(x.uid)));
+      if(c){ used.add(String(c.uid)); cards.push(c); }
+    }
+    return {...g, prompt: {...p0, cards, sel: cards.map((_, i) => i), min: 0, max: cards.length, optional: true}};
+  }
   if(!g.lean || !Array.isArray(a.cards)) return g;
   const p = g.prompt, sd = at(g, p.side || 0), cards = (p.cards || []).slice();
   const find = u => ["hand", "deck", "pitch", "grave", "banish", "soul"].reduce((f, z) => f || (sd[z] || []).find(c => c && String(c.uid) === String(u)), null)

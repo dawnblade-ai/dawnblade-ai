@@ -300,6 +300,8 @@ function mask(g, seat, lean){
     }
     if(pd) out.pending = pd;
   }
+  /* A VEILED SEARCH (prompts.js `promptVeiled`) shows the other seat only THAT its owner is searching. */
+  if(out.prompt && out.prompt.veiled && out.prompt.side !== seat) out.prompt = veilPrompt(out.prompt);
   /* A PAY OR SOAK SHEET'S REACH is the foe's hand pitch summed (prompts.js
      `ownerReach`): withheld from the seat it is not addressed to while that
      hand holds a card this seat cannot see. */
@@ -307,6 +309,12 @@ function mask(g, seat, lean){
      && ((sides[out.prompt.side] || {}).hand || []).some(isPh)) out.prompt = {...out.prompt, avail: null};
   return out;
 }
+
+/* A VEILED SHEET AS THE SEAT IT IS NOT ADDRESSED TO SEES IT (M13 S2, handoff 42 item 1): a filtered pick out of
+   its owner's hidden zone. The matches, their count and the bounds the count sets (`min`/`max`/`optional`) are
+   the owner's hidden cards; the owner's selection indexes them. One body: this view's mask and the lean
+   observer's `judge.openPrompt`, so both hold the same sheet. Idempotent. */
+const veilPrompt = p => ({...p, cards: null, sel: [], down: [], min: null, max: null, optional: null, veiled: true});
 
 /* The real uids `view(g, seat)` withheld, for leak scans and reveals. */
 const hiddenUids = (g, seat) => hiddenFrom(g, seat);
@@ -416,5 +424,5 @@ function dealExtra(dst, src, at, cards){
   }
 }
 
-return {view, reView, hiddenUids, reveal, revealsOf, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
+return {view, reView, veilPrompt, hiddenUids, reveal, revealsOf, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
 });

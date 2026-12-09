@@ -400,7 +400,7 @@ test("the WIDEST slices are pinned, so one growing is a deliberate edit", () => 
        27,065 -> 27,318 AT v6.66, READ FIRST, same body: `boardpick` joins the opening guard's list
        of busy modes (+22) and the destroy cost's question is asked after the soul's (`askBoardCost`, +231). */
     "costtaxes.test.js index.html 27318",
-    "dichotomy.test.js engine/prompts.js 13239",   /* +263 AT the hand reveals: buildPrompt carries `reveal`; +237 AT v6.40, READ FIRST: still the pick branch, the pick's `defUid` and its comment */
+    "dichotomy.test.js engine/prompts.js 13352",   /* +113 AT v7.72, READ FIRST: the pick branch opens a veiled search (`promptVeiled`); +263 AT the hand reveals: buildPrompt carries `reveal`; +237 AT v6.40, READ FIRST: still the pick branch, the pick's `defUid` and its comment */
     /* 8,550 -> 9,523 AT v4.60, and now THREE files take the same slice —
        `playRx`, anchored on its own declaration and bounded at `playRxA`, the
        next one, which is the safe form. READ FIRST (v4.57: a pin edited
