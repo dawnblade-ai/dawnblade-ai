@@ -317,3 +317,63 @@ test("lean: a sealed arsenal step refuses a slot past the hand and a slot beside
   assert.match(J.legal(g, {t: "arsenal", slot: 0, uid: a.uid}, s) || "", /not both/);
   assert.equal(J.seal(g, {t: "arsenal", uid: null}, s).slot, undefined, "an empty step is not sealed");
 });
+
+/* M13 S2g: THE RE-VIEW (HIDDEN-HANDS.md §8 item 9). A lean seat cannot forget: once a known card's mark goes stale
+   the lean state still holds it face up. `view.reView` re-masks a lean state the way the referee's view would, and
+   judge.reduce applies it after every lean step. */
+const leanAt = (g, s) => { const v = V.view(g, s), sides = v.sides.slice(); sides[s] = g.sides[s]; return {...v, sides, rng: g.rng, lean: true}; };
+function states(k0, k1, seed, want){
+  let g = S.match(k0, k1, seed, 0); const out = [];
+  for(let k = 0; k < 3000 && !g.over && out.length < want; k++){
+    let moved = false;
+    for(const s of [0, 1]){
+      const a = SP.act(g, s, {search: false}); if(!a) continue;
+      const r = J.reduce(g, a, s); if(r.error) continue;
+      g = r.state; moved = true; if(k % 7 === 0) out.push(g); break;
+    }
+    if(!moved) break;
+  }
+  return out;
+}
+const RV = [["boltyn", "kayo", "s2g-a"], ["azalea", "dorinthea", "s2g-b"], ["arakni", "fai", "s2g-c"]].flatMap(([a, b, sd]) => states(a, b, sd, 12));
+test("reView: a current lean state is left as it is (placeholders, unseen and the joint rng kept)", () => {
+  assert.ok(RV.length >= 24, "states: " + RV.length);
+  for(const g of RV) for(const v of [0, 1]){
+    const L = leanAt(g, v);
+    assert.deepEqual(V.reView(L, v), L);
+  }
+});
+test("reView: a foe hand card whose mark went stale is masked again, and its card joins unseen", () => {
+  let n = 0;
+  for(const g of RV) for(const v of [0, 1]){
+    const f = 1 - v, hand = g.sides[f].hand || [], vh = V.view(g, v).sides[f].hand, i = hand.findIndex((c, j) => c && vh[j].hidden);
+    if(i < 0) continue;
+    /* the seat saw it (a reveal marked it): its lean state holds it face up */
+    const sides = g.sides.slice(); sides[f] = {...sides[f], hand: hand.map((c, j) => j === i ? {...c, _kh: true} : c)};
+    const L = leanAt({...g, sides}, v);
+    assert.equal(L.sides[f].hand[i].uid, hand[i].uid);
+    /* the mark goes stale (clearKnown drops it); the lean state still holds the card, until re-viewed */
+    const stale = {...L, sides: L.sides.map((sd, o) => o !== f ? sd : {...sd, hand: sd.hand.map((c, j) => { if(j !== i) return c; const x = {...c}; delete x._kh; return x; })})};
+    const R = V.reView(stale, v);
+    assert.deepEqual(R, leanAt(g, v), "the re-view equals the referee's lean view");
+    assert.equal(R.sides[f].hand[i].hidden, true);
+    assert.ok(R.sides[f].unseen.some(c => c.uid === hand[i].uid), "the card is in unseen");
+    n++;
+  }
+  assert.ok(n >= 12, "cases: " + n);
+});
+test("reView: a full state is simply viewed; judge.reduce re-views a lean state and leaves the referee's alone", () => {
+  const g = RV[3];
+  assert.deepEqual(V.reView(g, 1), V.view(g, 1));
+  let hits = 0;
+  for(const g of RV) for(const v of [0, 1]){
+    const s = g.priority != null ? g.priority : g.turnSeat; if(s == null) continue;
+    const a = SP.act(g, s, {search: false}); if(!a) continue;
+    const full = J.reduce({...g, lean: true}, J.seal(g, a, s), s); if(full.error) continue;
+    assert.equal(full.state.viewSeat, undefined, "the referee's state is never masked");
+    const x = J.reduce(leanAt(g, v), J.seal(g, a, s), s); if(x.error) continue;
+    assert.deepEqual(V.reView(x.state, v), x.state, "a lean reduce returns a state already re-viewed");
+    hits++;
+  }
+  assert.ok(hits >= 12, "lean steps: " + hits);
+});

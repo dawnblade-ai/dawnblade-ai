@@ -226,12 +226,30 @@ function redactKeyed(m, hid){
 function view(g, seat){
   if(!g || !g.sides) return g;
   if(g.viewSeat === seat) return g;   /* a view of a view is the view */
+  return mask(g, seat, false);
+}
+
+/* RE-VIEW A LEAN STATE (M13 S2g, HIDDEN-HANDS.md §8 item 9). A lean seat holds its own side whole and the foe's
+   hidden cards as placeholders, and runs judge.reduce on that. The reducer cannot forget: a card both players saw
+   (`_kh` in a hand, a `_kt` top) stays face up in the lean state after clearKnown drops its mark, where view.js
+   would hide it. `reView` re-masks the lean state as the referee's view would: a REAL card in a slot now hidden
+   becomes a placeholder and joins `unseen`; a placeholder already there keeps standing for its card (it is
+   renamed to its slot and never pushed into `unseen` — its card is already in that multiset). The seat's own
+   side and the joint rng stay as the lean state held them. A full (non-lean) state is simply viewed. */
+function reView(L, seat){
+  if(!L || !L.sides) return L;
+  if(L.viewSeat == null) return view(L, seat);
+  return mask(L, seat, true);
+}
+
+function mask(g, seat, lean){
   const sl = slots(g, seat), hid = hiddenFrom(g, seat, sl);
   const sides = g.sides.map((sd, owner) => {
+    if(lean && owner === seat) return sd;
     const h = sl[owner], o = {...sd}, deck = sd.deck || [], foe = owner !== seat;
     for(const f of KEYED){ const m = redactKeyed(sd[f], hid); if(m !== sd[f]) o[f] = m; }
     if(sd.hist && sd.hist.wpnHits){ const m = redactKeyed(sd.hist.wpnHits, hid); if(m !== sd.hist.wpnHits) o.hist = {...sd.hist, wpnHits: m}; }
-    const unseen = [], unseenGear = [];
+    const unseen = lean ? (sd.unseen || []).slice() : [], unseenGear = lean ? (sd.unseenGear || []).slice() : [];
     const a = h.top, b = deck.length - h.kb;
     const mid = deck.slice(a, b);
     let block = deck.slice(b);
@@ -242,25 +260,25 @@ function view(g, seat){
     const dh = new Set(h.deck);
     o.deck = deck.slice(0, a).concat(foe ? mid.map((c, j) => dh.has(a + j) ? ph(owner, "deck", a + j) : c) : mid.slice().sort(canon), block);
     o._unordered = [a, b];
-    if(foe) unseen.push(...mid.filter((c, j) => dh.has(a + j)));
-    const mask = (z, hidIdx) => {
+    if(foe) unseen.push(...mid.filter((c, j) => dh.has(a + j) && !isPh(c)));
+    const hide = (z, hidIdx) => {
       if(!hidIdx.length) return;
       const set = new Set(hidIdx);
-      o[z] = (sd[z] || []).map((c, i) => { if(!set.has(i)) return c; (z === "gear" ? unseenGear : unseen).push(c); return z === "gear" ? {...ph(owner, z, i), _faceDown: true} : ph(owner, z, i); });
+      o[z] = (sd[z] || []).map((c, i) => { if(!set.has(i)) return c; if(!isPh(c)) (z === "gear" ? unseenGear : unseen).push(c); return z === "gear" ? {...ph(owner, z, i), _faceDown: true} : ph(owner, z, i); });
     };
-    mask("hand", h.hand); mask("intimidated", h.intimidated); mask("gear", h.gear); mask("soul", h.soul);
+    hide("hand", h.hand); hide("intimidated", h.intimidated); hide("gear", h.gear); hide("soul", h.soul);
     if(h.arsenal.length){
       /* `_frozenBy` is PUBLIC (the freeze was played face up): the placeholder
          keeps it, the unseen copy drops it (it marks the slot, not a card) */
       const fz = sd.arsenal._frozenBy, bare = {...sd.arsenal}; delete bare._frozenBy;
-      unseen.push(fz != null ? bare : sd.arsenal);
+      if(!isPh(sd.arsenal)) unseen.push(fz != null ? bare : sd.arsenal);
       o.arsenal = fz != null ? {...ph(owner, "arsenal", 0), _frozenBy: fz} : ph(owner, "arsenal", 0);
     }
     o.unseen = unseen.sort(canon);
     o.unseenGear = unseenGear.sort(canon);
     return o;
   });
-  const out = {...g, sides, rng: RNG_HIDDEN, viewSeat: seat};
+  const out = {...g, sides, rng: lean ? g.rng : RNG_HIDDEN, viewSeat: seat};
   for(const k of Object.keys(CARRIERS)){
     if(k.indexOf(".") >= 0 || g[k] == null) continue;
     const rule = CARRIERS[k];
@@ -348,5 +366,5 @@ function dealExtra(dst, src, at, cards){
   }
 }
 
-return {view, hiddenUids, reveal, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
+return {view, reView, hiddenUids, reveal, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
 });

@@ -86,11 +86,11 @@
     module.exports = factory(require("./priority.js"), require("./sides.js"), require("./rng.js"),
                              require("./parser.js"), require("./game.js"), require("./types.js"),
                              require("./effects.js"), require("./cards.js"), require("./prompts.js"),
-                             require("./build.js"));
+                             require("./build.js"), require("./view.js"));
   else root.DawnJudge = factory(root.DawnPriority, root.DawnSides, root.DawnRNG,
                                 root.DawnParser, root.DawnGame, root.DawnTypes,
                                 root.DawnEffects, root.DawnCards, root.DawnPrompts,
-                                root.DawnBuild);
+                                root.DawnBuild, root.DawnView);
 /* `build.js` IS THE TENTH FACTORY ARGUMENT (v4.47) — for `boardPow`, its
    third powCard builder, which the arena-ability branch below asks. It
    loads at tag 12 and this file at tag 17, and `build.js` depends only on
@@ -98,7 +98,7 @@
    there rather than here because the other two live there and v3.63's
    rule (grep the other builders when you add a flag) is then a grep in
    one file. */
-})(typeof self!=="undefined" ? self : this, function(P, S, RNG, PR, GM, TY, E, C, PM, BD){
+})(typeof self!=="undefined" ? self : this, function(P, S, RNG, PR, GM, TY, E, C, PM, BD, VW){
 
 const {effCost, fxParse} = PR;
 const {gearDef, gearBlockApply} = GM;
@@ -4180,7 +4180,14 @@ function drawText(over, sides){
 }
 
 /* ---- the reducer ------------------------------------------------------ */
-function reduce(g, a, seat){ return g && g.lean ? PM.leanScope(() => reduceBody(g, a, seat)) : reduceBody(g, a, seat); }
+/* A LEAN SEAT RE-VIEWS AFTER EVERY STEP (M13 S2g): the reducer cannot forget a card both players saw once its
+   mark goes stale (clearKnown), so a lean state (`lean` + `viewSeat`, the seat's own side whole) is re-masked the
+   way the referee's view would mask it (view.js `reView`). The full-state referee has no `viewSeat` and is untouched. */
+function reduce(g, a, seat){
+  if(!(g && g.lean)) return reduceBody(g, a, seat);
+  const r = PM.leanScope(() => reduceBody(g, a, seat));
+  return !r.error && r.state && r.state.viewSeat != null && VW ? {...r, state: VW.reView(r.state, r.state.viewSeat)} : r;
+}
 function reduceBody(g, a, seat){
   const why = legal(g, a, seat);
   if(why) return {state: g, error: why};

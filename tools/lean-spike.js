@@ -40,6 +40,7 @@ const FREE = new Set(["uid", "hidden", "_faceUp", "then", "toJSON", "constructor
 const engineFrame = () => {
   const fr = new Error().stack.split("\n").slice(3);
   if(fr.some(l => /JSON\.stringify/.test(l))) return null;
+  if(fr.some(l => /engine\/view\.js/.test(l))) return null;   /* S2g: the seat re-masking its own copy (reView) reads only what it holds */
   let leaf = null;
   for(const l of fr){ const m = /at (?:(\S+) \()?.*\/engine\/([a-z0-9]+\.js):(\d+)/.exec(l); if(!m) continue;
     const f = `${m[2]}:${m[3]} ${(m[1] || "(anon)").replace(/^Object\./, "")}`;
@@ -122,7 +123,7 @@ outer: for(let i = 0; i < heroes.length; i++) for(let j = 0; j < heroes.length; 
           if(!T.first[me]) T.first[me] = `${tag}: REFUSED ${why}`; continue; }
         /* --review (S2f): the lean client re-views its state after each step (view.js forgets what the seat no longer
            knows: a known hand card set face down, a known top shuffled away); its own side stays whole */
-        if(REVIEW) x = {...x, state: lean({...x.state, viewSeat: null}, v)};
+        if(REVIEW && !LEANF) x = {...x, state: V.reView(x.state, v)};   /* with --lean, judge.reduce re-views itself (S2g) */
         const d = Wr.diffPaths(level(x.state, 0), level(lean(n, v), 0), 12, SKIP);
         if(!d.length){ if(reads.size){ T.read++; for(const f of reads.keys()) bump(T.readOnly, f, 1); } else T.ok++; continue; }
         T.div++;

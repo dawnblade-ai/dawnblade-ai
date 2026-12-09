@@ -1,3 +1,17 @@
+## v7.68 — Alpha M13: S2g (the re-view)
+
+- A lean seat (its own side whole, the foe's hidden cards as placeholders) could not FORGET: once a known card's mark went
+  stale (`judge.clearKnown` — a revealed hand card after a private change, a known top after a shuffle) the lean state
+  still held it face up, where the referee's view hides it. New `view.reView(lean, seat)` re-masks a lean state as
+  `view` would: a real card in a slot now hidden becomes a placeholder and joins `unseen`; a placeholder already there
+  only takes its slot's name (its card is already in `unseen`); the seat's own side and the joint rng stay. A full state
+  is simply viewed. `judge.reduce` applies it after every lean step (`lean` + `viewSeat`); the referee is untouched.
+  `view.js` is judge.js's 11th factory argument (it already loaded first on both pages and in the server bundle).
+- Spike, now by default: `node tools/lean-spike.js 30 lean --lean` DIVERGED 759 → 312 (OK 98.3%, REFUSED 0). The
+  tracer ignores the seat's own re-mask (`view.js` frames). Drill: `test/lean.test.js` +3 (a current lean state is left
+  as it is; a stale known hand card is masked into `unseen` and equals the referee's lean view; a lean reduce returns a
+  state already re-viewed), sabotaged twice.
+
 ## v7.67 — Alpha M13: S2f (P3, the arsenal slot) · J40
 
 - Setting a card face down in the arsenal named it (`{t:"arsenal", uid}`): the other seat's lean state either refused

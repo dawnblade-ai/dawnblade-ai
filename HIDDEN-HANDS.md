@@ -451,6 +451,14 @@ tracing Proxy: a read of any field but its uid is charged to the first `judge|ef
    state after every step, DIVERGED 759 → 312 (arsenal 10 → 0, deck 328 → 50, pitch 58 → 0, hand 47 → 0). To make it real,
    `view.js` must accept a LEAN state (today `view` returns a state with `viewSeat` untouched, and a re-view would push
    placeholders into `unseen`): a `reView(lean, seat)` that keeps placeholders and `unseen` honest = S2g.
+   **S2g DONE (v7.68):** `view.reView(lean, seat)` (a real card in a now-hidden slot → placeholder + `unseen`; a
+   placeholder keeps standing for its card, renamed to its slot; own side and joint rng kept); `judge.reduce` applies it
+   after every lean step. `node tools/lean-spike.js 30 lean --lean` (no flag needed now): DIVERGED 312, OK 98.3%, REFUSED
+   0. Top readers left (`--ex`): `effects.js (anon)` 61 (:1886 `zonePow` in a discard-deferred pass; :1474 fxParse),
+   `executeInner` 54 (:4791 `.ty`; :5650 `boostPays` — a boost's deck-top banish), `resolveClash` 34 (:7664), `judge.js
+   (anon)` 24 + `stamp` 23 (:849–850 a token/face test on a foe card), `clearKnown` 23 (:4361 `._from`), `faceUpArsenal` 8
+   — mostly the reveals of item e (P5).
+   No-read: `sides/FOE/deck` 50, `prompt` 40, `pending` 18, `_chgWay` 17.
 
 Reads that matched today (7.9%) are the same paths at a time the answer happened not to matter: S2 fixes them too.
 
