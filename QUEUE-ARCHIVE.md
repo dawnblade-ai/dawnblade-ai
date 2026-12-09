@@ -1,5 +1,12 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS — HANDOFF 35's DONE paragraph (CEO session_013xG9xAyiSnjBPwbjroo9np, 2026-12-08, at v7.64) (archived 2026-12-09)
+
+**DONE THIS THREAD (handoff 35): v7.64 SHIPPED** (S2c part 3, THE LEAN POOL; handoff 34's v7.63 DONE note → QUEUE-ARCHIVE.md).
+While a `lean` state is judged (`judge.legal`/`reduce` enter `prompts.leanScope`), a placeholder passes every FIELD test of
+`promptFilter` (structural uid exclusions still refuse). Inert on full states and unflagged views (referee + AI unchanged). Drills
+`test/lean.test.js` +2 (sabotaged). Spike: `prompts.js` 32 → 4, hand-gated refusals 22 → 0, REFUSED 504 → 488, DIVERGED 834 → 848.
+
 ### PREVIOUS — HANDOFF 30's DONE paragraph (CEO session_013xG9x9H3vYuG4q81ogZEwA, 2026-12-08, at v7.59) (archived 2026-12-08)
 
 **DONE THIS THREAD (handoff 30): v7.59 SHIPPED** (main = M12 close-out + M13 S1 tool/doc + S2a; server fn v266; livecheck
