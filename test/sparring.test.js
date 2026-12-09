@@ -200,12 +200,15 @@ test("neither chair is privileged — a mirror splits its wins", {skip}, () => {
   const kayo = heroBy(/kayo/i);
   const wins = [0, 0];
   let played = 0;
-  for(const seed of ["m1", "m2", "m3", "m4", "m5", "m6"]) for(const first of [0, 1]){
+  /* 24 GAMES, NOT 12 (v7.76): numbering a deck after its shuffle re-dealt m1-m6 and they split 3-9 — noise (48 mirrors
+     split 26-22, against 25-23 before). At 12 games a fair policy fails the 4-win floor ~15% of deals; at 24 with the
+     same third (8) ~6%. */
+  for(const seed of ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12"]) for(const first of [0, 1]){
     const g = SP.run(match({h0: kayo, h1: kayo, seed, first})).game;
     assert.ok(g.over, `the mirror at ${seed}/first=${first} never finished`);
     wins[g.over.winner]++; played++;
   }
-  assert.equal(played, 12, "the drill stopped driving games");
+  assert.equal(played, 24, "the drill stopped driving games");
   /* A BAND, NOT A PINNED NUMBER, and the distinction is deliberate. These
      counts are an emergent property of what the cards do, so every honest
      card fix moves them by one or two — pinning 6-6 exactly would turn a
@@ -230,7 +233,7 @@ test("neither chair is privileged — a mirror splits its wins", {skip}, () => {
      one — v3.00's lesson about silent skips, wearing a different hat. When
      a band like this one breaks, look at what the fixture is playing
      before you widen it. */
-  assert.ok(wins[0] >= 4 && wins[1] >= 4,
+  assert.ok(wins[0] >= 8 && wins[1] >= 8,
     "a mirror match must not favour a chair — it split " + wins[0] + "-" + wins[1] + ". " +
     "Seat 1 is a seat somebody occupies, not a weaker shape wearing a deck; that is the " +
     "whole point of the policy.");

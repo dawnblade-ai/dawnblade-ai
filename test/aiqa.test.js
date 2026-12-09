@@ -112,7 +112,8 @@ test("H11 stays: with no weapon to pay for, Blossom is held", {skip}, () => {
    6 and 8 deals there. az10's rejection is the verify's own (`unverified`,
    with `over` 0) — asserted below, so a budget bail-out cannot pass again. */
 function azalea(){
-  const g0 = match("azalea", "viserai", "az10", 0), sd = g0.sides[0];
+  /* "az15" (v7.76): numbering uids after the private shuffle re-dealt "az10"; az15 deals the same shape (scanned az11-az18) */
+  const g0 = match("azalea", "viserai", "az15", 0), sd = g0.sides[0];
   const arr = sd.hand.find(c => /Arrow/.test(c.tt || ""));
   return {...g0, sides: [{...sd, arsenal: arr, hand: sd.hand.filter(c => c !== arr)}, g0.sides[1]]};
 }

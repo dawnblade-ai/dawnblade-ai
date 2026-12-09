@@ -28,15 +28,23 @@ const SP = require("../tools/selfplay.js");
 
 const skip = !H.hasDb() && "no cached card database";
 
-/* Real matches, real builds: the shuffle decides WHICH item Dash starts
-   with, so the seeds are the fixture. Measured: s1 deals a Hyper Driver,
-   s2 a Boom Grenade. */
-const opening = seed => SP.match("dash", "lyath", seed, 0);
+/* Real matches, real builds. Since v7.76 (M13 S3, private deck seeds) the
+   item is the LIST's first eligible one, taken before the shuffle — the
+   shuffle no longer decides it (it would make the public pregame item a
+   function of a seed the foe never sees). The list is the fixture: Dash's
+   own list deals the Grenade; the Driver's line moved to the top deals the
+   Driver. (Making the "may" a board choice is an open item, QUEUE.) */
+const opening = (seed, driverFirst) => {
+  const W = SP.W, real = W.DECKS.dash;
+  if(driverFirst){ const ls = real.split("\n"), i = ls.findIndex(l => /\|Hyper Driver\|/.test(l)), j = ls.findIndex(l => /\|Boom Grenade\|/.test(l));
+    const [x] = ls.splice(i, 1); ls.splice(j, 0, x); W.DECKS.dash = ls.join("\n"); }
+  try { return SP.match("dash", "lyath", seed, 0); } finally { W.DECKS.dash = real; }
+};
 const startEntry = g => g.sides[0].board[0];
 
 test("a starting Hyper Driver enters with its three steam counters", {skip}, () => {
-  const g = opening("s1"), b = startEntry(g);
-  assert.equal(b && b.card.name, "Hyper Driver", "fixture: seed s1 must deal the Driver");
+  const g = opening("s1", true), b = startEntry(g);
+  assert.equal(b && b.card.name, "Hyper Driver", "fixture: the Driver listed first must deal the Driver");
   assert.deepEqual(g.sides[0].counters[b.uid], {steam: 3},
     "the Driver entered with no counters — every boost would pay nothing");
   assert.equal(b.sd, null, "it prints no destroy schedule of its own");
@@ -44,7 +52,7 @@ test("a starting Hyper Driver enters with its three steam counters", {skip}, () 
 
 test("a starting Boom Grenade enters with its counter AND its clock", {skip}, () => {
   const g = opening("s2"), b = startEntry(g);
-  assert.equal(b && b.card.name, "Boom Grenade", "fixture: seed s2 must deal the Grenade");
+  assert.equal(b && b.card.name, "Boom Grenade", "fixture: Dash's own list deals the Grenade");
   assert.deepEqual(g.sides[0].counters[b.uid], {steam: 1});
   assert.equal(b.sd, "turn", "no `sd` stamp — the start-of-turn sweep never looks at it");
 });

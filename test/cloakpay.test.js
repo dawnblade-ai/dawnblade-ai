@@ -58,8 +58,9 @@ test("SPXCLOAK: the Cloak pays an off-turn cost and the hand keeps its pitch car
     let moved = false;
     for(const s of [0, 1]){
       const a = SP.act(n, s); if(!a) continue;
-      if(s === seat && a.t === "play") played = a.uid;
-      const r = J.reduce(n, a, s); if(r.error) continue; n = r.state; moved = true; break;
+      const r = J.reduce(n, a, s); if(r.error) continue; n = r.state; moved = true;
+      if(s === seat && a.t === "play") played = a.uid;   /* only a play the judge took (v7.76: a refused one had counted) */
+      break;
     }
     if(!moved) break;
   }
@@ -68,7 +69,9 @@ test("SPXCLOAK: the Cloak pays an off-turn cost and the hand keeps its pitch car
   }
   assert.ok(played != null, "a card was played after the Cloak");
   assert.equal((n.sides[seat].pitch || []).length, pitchBefore, "nothing was pitched");
-  assert.equal(n.sides[seat].hand.length, handBefore - 1, "only the played card left the hand");
+  /* the played card may come from the arsenal (SPXOPPARS: v7.76's deal casts Ice Bolt from it) */
+  const fromHand = F.n.sides[seat].hand.some(c => c && c.uid === played) ? 1 : 0;
+  assert.equal(n.sides[seat].hand.length, handBefore - fromHand, "only the played card left the hand");
 });
 
 test("SPXCLOAK: not spent when the pool already pays, nor when the piece blocks", () => {

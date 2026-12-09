@@ -193,6 +193,11 @@ const drive = () => {
      its own seed is the first. It is ADDED rather than swapped: Azalea v
      Enigma still carries `keepTop` (Spire Sniping's reorder), which left
      the set the moment that leg went. 35 -> 36 legs; the set stands. */
+  /* AND A LEG FOR COLD SNAP'S FREEZE PICK (v7.76). Numbering a deck's uids after its private shuffle (M13 S3)
+     re-dealt every leg, and no ring leg nor any Iyslander pairing under its ring seed reached `freezeSide` any more.
+     Measured over Iyslander against every entrant, both chairs, three seeds: Iyslander v E[4] under "fz3" is the
+     first. ADDED, as the legs above. */
+  { const r = T.leg(E[1], E[4], "fz3-1-4", 0); legs++; if(r && r.threw) threw++; }
   { const r = T.leg(E[5], E[8], "spec-5-8", 0); legs++; if(r && r.threw) threw++; }
   { const r = T.leg(E[8], E[5], "spec-8-5", 0); legs++; if(r && r.threw) threw++; }
   /* AND THE 34th IS THE SAME RULE A SECOND TIME (v4.59). Generalising the
@@ -288,9 +293,9 @@ const fnBody = name => {
 test("the driven census is alive — the legs really ran", () => {
   drive();
   /* 42 -> 44 AT v6.47: a seventeenth entrant (Prism) makes the ring 34 legs. */
-  assert.equal(legs, 44, "the leg count moved; the pinned field set is taken at 44 "
-    + "(34 in the ring, plus the six named legs that keep `keepTop`, `ctrStamp`, "
-    + "`shuffleAfter`, crank's `avail`/`spendCtr` and `charge` in it — see `drive`)");
+  assert.equal(legs, 45, "the leg count moved; the pinned field set is taken at 45 "
+    + "(34 in the ring, plus the named legs that keep `keepTop`, `ctrStamp`, "
+    + "`shuffleAfter`, crank's `avail`/`spendCtr`, `charge` and `freezeSide` in it — see `drive`)");
   assert.equal(threw, 0,
     "a leg threw — `leg` reports that as `threw: true` rather than raising, so a "
     + "census built on it reports ZERO exactly as a missing feature does (v3.81)");

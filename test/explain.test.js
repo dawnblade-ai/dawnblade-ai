@@ -40,13 +40,17 @@ const CALL_VOICE = DEV_VOICE.filter(([, why]) => why !== "the second person");
 const faults = s => CALL_VOICE.filter(([rx]) => rx.test(s)).map(([, why]) => why);
 
 let CENSUS = null;
+/* "ex4" (v7.76, M13 S3): numbering a deck's uids after its private shuffle re-dealt the "ex" games and `xval` went
+   unreached; "ex4" reaches every action type and five more reasons (gateKeep, grantKeep, lookOwn, soak, soakCard)
+   for two out of reach (arsenalSkip: test/freepick.test.js; oppIce: test/oppice.test.js). */
+const EXS = process.env.EXSALT || "ex4";
 function census(){
   if(CENSUS) return CENSUS;
   const out = {states: 0, acted: 0, bad: [], keys: {}, types: {}, lines: new Set(), resBurn: [], chargeOk: [], chargeBad: []};
   for(let i = 0; i < HEROES.length; i++){
     const k0 = HEROES[i], k1 = HEROES[(i + 3) % HEROES.length];
     for(const first of [0, 1]){
-      let g = match(k0, k1, `${k0}-${k1}-ex`, first), steps = 0;
+      let g = match(k0, k1, `${k0}-${k1}-${EXS}`, first), steps = 0;
       while(!g.over && steps < 4000){
         let moved = false;
         for(const s of [0, 1]){
@@ -164,13 +168,13 @@ test("every reason is keyed from a site in the policy, and the census names what
      test/pitchorder.test.js drives it. v7.48's SPXLETHAL (the wall counts the foe's reach) re-routes it: `blockReach` is
      reached, and `grantKeep` is out of reach again (test/grantwait.test.js drives it). v7.54's SPXDAGGER (a go-again
      weapon swing ranks first) re-routes the Arakni games: `discost` is reached again, and `gateKeep` is out of reach
-     (test/gatecharge.test.js drives it). */
+     (test/gatecharge.test.js drives it). v7.76: the census seeds moved ("ex4", above). */
   const seen = census().keys;
   for(const k of Object.keys(seen)) assert.ok(SP.CALL_WHY[k], "reached key " + k + " has no reason");
   assert.deepEqual(keys.filter(k => !seen[k]).sort(),
-    ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "arenaRes", "bancost", "bancostNo", "boardcost", "boostNo",
-     "chargeDone", "chargeMore", "chargeNone", "gateKeep", "grantKeep", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "lookOwn",
-     "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "soak", "soakCard", "traverseBack", "traverseStay", "usurp"]);
+    ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "arenaRes", "arsenalSkip", "bancost", "bancostNo", "boardcost", "boostNo",
+     "chargeDone", "chargeMore", "chargeNone", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "oppIce",
+     "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "traverseBack", "traverseStay", "usurp"]);
 });
 
 test("every reason and every line reads as game text", () => {

@@ -79,7 +79,8 @@ test("permanents group by kind with a count", () => {
 
 /* a defend step whose attack's CURRENT power is not its printed power: HIT FOR is the engine's figure, and a blocker moves it */
 test("T6: HIT FOR is the engine's current figure (not the printed power), and blocking lowers it by the wall", () => {
-  let st = deal("kayo", "dash", "1"), seen = null;
+  /* seed "2" (v7.76): uids numbered after the shuffle re-routed seed "1"'s AI game */
+  let st = deal("kayo", "dash", "2"), seen = null;
   for(let i = 0; i < 400 && !st.over && !seen; i++){
     const w = J.waitingOn(st);
     if(w === 0 && env.DawnPriority.canDeclareDefenders(st, 0) && st.pend && st.pend.total !== st.pend.card.power) seen = st;
@@ -230,32 +231,33 @@ test("M4: the channel — a pass with plays is 1.5 s (purple), with none 0.5 s (
    report's own replay recipe (tools/reports.js): Kayo has blocked Rune Flash with Rally the Coast Guard, and the judge allows its
    "Once per Turn Instant - Discard a card: This gets +3{d}" — but once blocks are declared the card stands in the WALL, not the hand,
    and a wall card only opened the inspector. Now it lights, the tap selects it and the primary names it; spent, it goes dark. */
-const J6 = [[{t:"play",uid:66,from:"hand"},1],[{t:"endTurn"},1],[{t:"pass"},0],[{t:"arsenal",uid:74},1],[{t:"play",uid:9,from:"hand"},0],
-  [{t:"paySel",uid:19},0],[{t:"paySel",uid:17},0],[{t:"payConfirm"},0],[{t:"pass"},0],[{t:"pass"},1],[{t:"defend",uid:102},1],[{t:"defend",uid:103},1],
-  [{t:"pass"},0],[{t:"defend",uid:104},1],[{t:"pass"},0],[{t:"defend",uid:75},1],[{t:"pass"},0],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1],
-  [{t:"pass"},0],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1],[{t:"endTurn"},0],[{t:"pass"},1],[{t:"arsenal",uid:4},0],
-  [{t:"play",uid:71,from:"hand",target:"hero"},1],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1],[{t:"defend",uid:37},0],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1]];
+/* uids renumbered at v7.76 (a deck is numbered after its shuffle): the same deal, the same cards — mapped, not re-recorded */
+const J6 = [[{t:"play",uid:57,from:"hand"},1],[{t:"endTurn"},1],[{t:"pass"},0],[{t:"arsenal",uid:56},1],[{t:"play",uid:4,from:"hand"},0],
+  [{t:"paySel",uid:2},0],[{t:"paySel",uid:1},0],[{t:"payConfirm"},0],[{t:"pass"},0],[{t:"pass"},1],[{t:"defend",uid:102},1],[{t:"defend",uid:103},1],
+  [{t:"pass"},0],[{t:"defend",uid:104},1],[{t:"pass"},0],[{t:"defend",uid:61},1],[{t:"pass"},0],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1],
+  [{t:"pass"},0],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1],[{t:"endTurn"},0],[{t:"pass"},1],[{t:"arsenal",uid:3},0],
+  [{t:"play",uid:58,from:"hand",target:"hero"},1],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1],[{t:"defend",uid:5},0],[{t:"pass"},1],[{t:"pass"},0],[{t:"pass"},1]];
 test("J6: a blocker in the wall whose ability the judge allows lights, selects, and the primary activates it; spent, it is dark", () => {
   let st = S.deal({ hero: "kayo", foe: "viserai", seed: "922838278", first: 1 }, env).state;
   for(const [a, s] of J6) st = step(st, a, s);
-  const rally = st.sides[0].hand.find(c => c.uid === 37);
-  assert.ok(rally && rally.name === "Rally the Coast Guard" && (st.sides[0].blockH || []).includes(37), "the fixture: Rally is blocking");
-  assert.strictEqual(J.legal(st, { t: "activate", from: "hand", uid: 37 }, 0), null, "the fixture: the judge allows the ability");
+  const rally = st.sides[0].hand.find(c => c.uid === 5);
+  assert.ok(rally && rally.name === "Rally the Coast Guard" && (st.sides[0].blockH || []).includes(5), "the fixture: Rally is blocking");
+  assert.strictEqual(J.legal(st, { t: "activate", from: "hand", uid: 5 }, 0), null, "the fixture: the judge allows the ability");
   const m = modelOf(st);
-  assert.ok(m.wall.some(c => c.uid === 37), "Rally stands in the wall");
-  assert.ok(!m.hand.some(h => h.card.uid === 37), "…not in the hand");
-  assert.strictEqual(m.wallAct[37], "ready", "and it lights");
-  const ms = modelOf(st, { sel: { uid: 37, from: "hand" } });
-  assert.strictEqual(ms.wallAct[37], "sel");
+  assert.ok(m.wall.some(c => c.uid === 5), "Rally stands in the wall");
+  assert.ok(!m.hand.some(h => h.card.uid === 5), "…not in the hand");
+  assert.strictEqual(m.wallAct[5], "ready", "and it lights");
+  const ms = modelOf(st, { sel: { uid: 5, from: "hand" } });
+  assert.strictEqual(ms.wallAct[5], "sel");
   assert.strictEqual(ms.primary.label, "Activate Rally the Coast Guard");
-  assert.deepStrictEqual(ms.primary.play.a, { t: "activate", from: "hand", uid: 37 });
+  assert.deepStrictEqual(ms.primary.play.a, { t: "activate", from: "hand", uid: 5 });
   /* activated and paid (the discard), it is once per turn: dark again */
-  st = step(st, { t: "activate", from: "hand", uid: 37 });
-  const d = st.sides[0].hand.find(c => c.uid !== 37 && !(st.sides[0].blockH || []).includes(c.uid));
+  st = step(st, { t: "activate", from: "hand", uid: 5 });
+  const d = st.sides[0].hand.find(c => c.uid !== 5 && !(st.sides[0].blockH || []).includes(c.uid));
   st = step(st, { t: "discost", uid: d.uid });
   while(st.pending && st.pending.kind === "pay") st = step(st, { t: "payConfirm" });
-  assert.notStrictEqual(J.legal(st, { t: "activate", from: "hand", uid: 37 }, 0), null, "the fixture: spent for the turn");
-  assert.ok(!modelOf(st).wallAct[37], "spent: it does not light");
+  assert.notStrictEqual(J.legal(st, { t: "activate", from: "hand", uid: 5 }, 0), null, "the fixture: spent for the turn");
+  assert.ok(!modelOf(st).wallAct[5], "spent: it does not light");
 });
 
 test("the end phase's pitch order: the stage asks, the primary is Done, the hand rests (judge `pitchFor`, CR 4.4.3c)", () => {
