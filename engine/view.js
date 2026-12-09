@@ -89,7 +89,7 @@ const CARRIERS = {
   pending: "public", pend: "public", chainCards: "public", featured: "public", stack: "public",
   _actTarget: "public",
   /* `builds` is swept (HIDDEN HANDS H2, found by the loopback drill): a
-     build keeps construction inputs, and Fai's `startGrave` is a COPY of a
+     build keeps construction inputs (Fai's `startGrave`, a COPY of a dealt card, is no longer kept: judge.newMatch). Was: a
      dealt card that can come back to a hand (Phoenix Flame), naming it. Only
      judge.newMatch reads those inputs, so the sweep moves no rule. */
   builds: "sweep",
@@ -286,6 +286,19 @@ function mask(g, seat, lean){
     if(rule === "revealed"){ out.revealed = sweep(revealFor(g, seat), hid); continue; }
     out[k] = sweep(g[k], hid);
   }
+  /* A PENDING'S CANDIDATE LISTS (`uids`, `picked`: a charge, a discard cost, an ability's targets) hold bare uids,
+     and a real uid names its card (the decklist index): for the seat the pending is not addressed to, a hidden one
+     becomes its slot's positional placeholder uid, the very uid a lean state holds there (M13 S2, lean spike). */
+  if(out.pending && out.pending.seat !== seat){
+    let pd = null;
+    for(const f of ["uids", "picked"]){
+      const l = out.pending[f];
+      if(!Array.isArray(l) || !l.some(u => u != null && typeof u !== "object" && hid.has(String(u)))) continue;
+      pd = pd || {...out.pending};
+      pd[f] = l.map(u => { const r = u != null && typeof u !== "object" ? hid.get(String(u)) : null; return r ? ph(r.owner, r.zone, r.i).uid : u; });
+    }
+    if(pd) out.pending = pd;
+  }
   /* A PAY OR SOAK SHEET'S REACH is the foe's hand pitch summed (prompts.js
      `ownerReach`): withheld from the seat it is not addressed to while that
      hand holds a card this seat cannot see. */
@@ -306,7 +319,14 @@ function reveal(v, r){
   for(const k of ["unseen", "unseenGear"]) if(sd[k]){ const j = sd[k].findIndex(c => c && String(c.uid) === String(r.card.uid));
     if(j >= 0) sd[k] = sd[k].slice(0, j).concat(sd[k].slice(j + 1)); }
   sides[r.owner] = sd;
-  return {...v, sides};
+  /* a pending's candidate list names the slot by its placeholder uid (`mask`): it names the card now */
+  let pending = v.pending;
+  const pu = ph(r.owner, r.zone, r.zone === "arsenal" ? 0 : r.i).uid;
+  if(pending) for(const f of ["uids", "picked"]){
+    const l = pending[f];
+    if(Array.isArray(l) && l.some(u => String(u) === pu)) pending = {...pending, [f]: l.map(u => String(u) === pu ? r.card.uid : u)};
+  }
+  return pending !== v.pending ? {...v, sides, pending} : {...v, sides};
 }
 
 /* THE REVEAL MESSAGE (M13 S2e, P5). A step can turn a hidden card public in

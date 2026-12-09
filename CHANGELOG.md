@@ -1,3 +1,19 @@
+## v7.71 — Alpha M13: S2, three leaks the lean spike found
+
+- **The known bottom, drawn into.** The pitch zone's block on the deck bottom is a SET to the opponent (its order is
+  hidden, CR 4.4.3c). Once a draw reached it, the set minus the drawn card named the card drawn into a hidden hand.
+  `judge.clearKnown` now clears the whole block when one of its cards leaves for a hidden place (a public departure
+  keeps it). Spike: `sides/FOE/deck` 52 → 0.
+- **A pending's candidate uids** (a charge's hand cards, a discard cost, an ability's targets) are bare uids, and a real
+  uid names its card: to the seat the pending is not addressed to, a hidden one is now its slot's placeholder uid
+  (`view.js` mask); `view.reveal` names the slot again when the owner's answer reveals the card. Spike: `pending` 18 → 0.
+- **Fai's `startGrave`** (a copy of a dealt card, read only by `judge.newMatch`) is no longer kept in the game's builds:
+  it followed its card into a hidden hand and back. Spike: `startGrave` 11 → 0. WIRE_V 58 (the state's shape).
+- Spike (`node tools/lean-spike.js 30 lean --lean --own`): DIVERGED 141 → 58, OK 99.3%, REFUSED 0. Left: `prompt` 42 (a
+  foe's filtered pick out of a hidden zone: whether it opens and its count are hidden — a protocol question, QUEUE.md).
+  `LEANDBG=<path text>` now prints the first divergences on that path. Drills: `test/known.test.js` +1,
+  `test/lean.test.js` +1 (both sabotaged).
+
 ## v7.70 — Alpha M13: S2e part 2 (each owner its own cards)
 
 - On two phones no state is whole, so no one can stamp v7.69's `rv` as the referee does. New `judge.ownReveals(lean,

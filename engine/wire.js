@@ -388,7 +388,7 @@
    owner seals it (`judge.seal`, M13 S2f, P3) so setting a card face down never names it. */
 /* 56 -> 57 AT v7.69: any action may carry `rv` (the cards the step turns public, {owner, zone, i, card}): the REVEAL
    MESSAGE (`judge.reveals`, M13 S2e, P5). The referee checks each against its slot; a lean seat steps through them. */
-const WIRE_V = 57;
+const WIRE_V = 58;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

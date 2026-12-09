@@ -1000,7 +1000,10 @@ function newMatch(o){
      seat) shrinks to "" or a "_BACK" marker the same reader answers identically. */
   const slimPr = pr => Object.fromEntries(Object.keys(pr).map(k =>
     [k, k === "_first" ? pr[k] : BD.isBackImg(pr[k]) ? "_BACK.webp" : ""]));
-  const rulesBuild = b => { const {deck, gear, ...rest} = b || {};
+  /* `startGrave` is a COPY of a dealt card, read only above: dropped from the game (M13 S2, lean spike) — it can
+     follow its card back into a hidden hand, so a view would hide it, then show it again once played, a toggle a
+     lean seat cannot reproduce */
+  const rulesBuild = b => { const {deck, gear, startGrave, ...rest} = b || {};
     if(rest.heroRec && rest.heroRec.prs){ const {prs, ...hr} = rest.heroRec; rest.heroRec = hr; }
     if(rest.heroRec && rest.heroRec.pr) rest.heroRec = {...rest.heroRec, pr: slimPr(rest.heroRec.pr)};
     return rest; };
@@ -4323,7 +4326,9 @@ function reduceBody(g, a, seat){
    card is drawn or put in the arsenal (put back on the bottom from there it
    would show a card the opponent never saw), or when something was put
    UNDER the block in private (the view would read the wrong cards as known
-   if those left again).
+   if those left again). When a block card leaves it for a hidden place
+   (a draw that reached the block), the whole block is cleared: its order
+   is hidden, so the remaining set would name the card that left.
 
    `_kt` (a known TOP: a public reveal of the top, a clash, Brain Freeze's
    hand-to-top) holds only for the unbroken block at the very top. A card
@@ -4362,6 +4367,20 @@ function clearKnown(g, prev){
       }
     }
     if((sd.intimidated || []).length) privateOut = privateOut || hand.some(c => c && c._kh);
+    /* the KNOWN BOTTOM's set is public, its ORDER is not (CR 4.4.3c): when a card leaves the block for a hidden
+       place (drawn, put face down in the arsenal, ...) the opponent cannot say which one, so the block's remaining
+       set would name it. The whole block goes unknown (view.js deals it as placeholders over `unseen`). */
+    let kbBroken = false;
+    if(was && kb){
+      const pdk = was.deck || []; let pk = 0;
+      while(pk < pdk.length && pdk[pdk.length - 1 - pk] && pdk[pdk.length - 1 - pk]._kb) pk++;
+      const nowKb = new Set(deck.slice(deck.length - kb).map(c => String(c.uid)));
+      const hidNow = new Set(hand.filter(c => c && !c._kh).map(c => String(c.uid)));
+      if(sd.arsenal && !sd.arsenal._faceUp) hidNow.add(String(sd.arsenal.uid));
+      (sd.intimidated || []).forEach(c => c && hidNow.add(String(c.uid)));
+      deck.slice(0, deck.length - kb).forEach(c => c && hidNow.add(String(c.uid)));
+      kbBroken = pdk.slice(pdk.length - pk).some(c => c && !nowKb.has(String(c.uid)) && hidNow.has(String(c.uid)));
+    }
     /* a known top in the hand came by a DRAW only if the deck simply lost its
        top cards (a search, then a shuffle, does not look like that, and the
        opponent did not see which card it took) */
@@ -4389,7 +4408,7 @@ function clearKnown(g, prev){
       if(!c) return c;
       let x = c;
       if(x._kh) x = GM.unmark(x, "_kh");
-      if(x._kb && j < deck.length - kb) x = GM.unmark(x, "_kb");
+      if(x._kb && (kbBroken || j < deck.length - kb)) x = GM.unmark(x, "_kb");
       if(x._kt && j >= kt) x = GM.unmark(x, "_kt");
       if(x !== c) ch = true;
       return x;

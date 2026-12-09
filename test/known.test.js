@@ -99,3 +99,19 @@ test("FUSION — the revealed card stays in the hand, known to both", () => {
   assert.equal(shown(k, 1, 0, "hand", 0), "ah1");
   assert.equal(shown(k, 1, 0, "hand", 1), null);
 });
+
+test("KNOWN BOTTOM, DRAWN INTO — the block's ORDER is hidden, so a hidden draw from it clears the whole block; a public one does not", () => {
+  /* M13 S2 (lean spike, sides/FOE/deck): the pitch zone's block is a SET to the opponent (CR 4.4.3c). Once a draw
+     reaches it, the set minus the drawn card would name the card drawn into a hidden hand. */
+  const n = put(fresh(), 0, s => ({...s, deck: s.deck.map(c => G.markKnown(c, "_kb"))}));
+  assert.ok(V.view(n, 1).sides[0].deck.every(c => !V.isPh(c)), "fixture: the whole deck is the known block");
+  const drew = J.clearKnown(put(n, 0, s => ({...s, hand: [...s.hand, s.deck[0]], deck: s.deck.slice(1)})), n);
+  assert.ok(drew.sides[0].deck.every(c => !c._kb), "the block is no longer known");
+  const v = V.view(drew, 1).sides[0];
+  assert.ok(v.deck.every(V.isPh) && V.isPh(v.hand[2]), "the opponent sees placeholders in the deck and the hand");
+  assert.ok(V.hiddenUids(drew, 1).has("at"), "the drawn card is hidden from the opponent");
+  /* SABOTAGE / the public case: the card left the block face up (to the graveyard) — the rest stays known */
+  const pub = J.clearKnown(put(n, 0, s => ({...s, grave: [G.unknown(s.deck[0])], deck: s.deck.slice(1)})), n);
+  assert.ok(pub.sides[0].deck.every(c => c._kb), "a public departure leaves the block known");
+  assert.ok(V.view(pub, 1).sides[0].deck.every(c => !V.isPh(c)), "and face up to the opponent");
+});

@@ -23,7 +23,8 @@
    OUTPUT: per hero the FIRST divergence (game, turn, action, cause), then the
    RANKED reducer paths (engine frame + field read), the list S2 fixes.
    A measuring instrument, not a drill.
-       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all] [--lean] [--review] [--norv] [--own]   (LEANDBG=1 prints the first divergence's paths) */
+       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all] [--lean] [--review] [--norv] [--own]   (LEANDBG=1 prints the first divergence's paths;
+       LEANDBG=<path text> the first whose paths contain it, LEANDBGN=<n> of them) */
 const S  = require("./selfplay.js");
 const V  = require("../engine/view.js");
 const Wr = require("../engine/wire.js");
@@ -94,6 +95,9 @@ const canonPath = (p, v) => p.replace(/^\//, "").replace(/\/#length.*/, "").repl
 const T = {games: 0, steps: 0, ok: 0, read: 0, div: 0, ref: 0, frames: {}, readOnly: {}, paths: {}, refusals: {}, first: {}, ex: {}};
 const bump = (o, k, n, ex) => { o[k] = (o[k] || 0) + (n || 1); if(ex && (!T.ex[k] || T.ex[k].length < 3)) (T.ex[k] = T.ex[k] || []).push(ex); };
 let dbg = !!process.env.LEANDBG;
+/* LEANDBG=<text> prints the first divergences whose canon paths contain <text> (LEANDBGN of them, default 1) */
+const DBGPAT = process.env.LEANDBG && process.env.LEANDBG !== "1" ? process.env.LEANDBG : "";
+let dbgLeft = +(process.env.LEANDBGN || 1);
 
 let gi = 0;
 const per = Math.max(1, Math.floor(heroes.length * (heroes.length - 1) / N));
@@ -146,9 +150,15 @@ outer: for(let i = 0; i < heroes.length; i++) for(let j = 0; j < heroes.length; 
         if(reads.size) for(const [f, ks] of reads) bump(T.frames, f, 1, `${me} ${tag} [${[...ks].join(" ")}] -> ${pats}`);
         else bump(T.paths, pats, 1, `${me} ${tag}`);
         if(!T.first[me]) T.first[me] = `${tag}: ${reads.size ? [...reads.keys()].slice(0, 2).join("; ") : "no read"} -> ${pats}`;
-        if(dbg){ dbg = false; const get = (o, p) => p.split("/").filter(Boolean).reduce((q, k2) => q && q[k2], o);
+        if(dbg && (!DBGPAT || pats.includes(DBGPAT))){ if(--dbgLeft <= 0) dbg = false; const get = (o, p) => p.split("/").filter(Boolean).reduce((q, k2) => q && q[k2], o);
           const A = level(x.state, 0), B = level(lean(n, v), 0);
-          console.log("DBG", me, tag, JSON.stringify(a)); d.slice(0, 4).forEach(p => console.log("  ", p, JSON.stringify(get(A, p)).slice(0, 110), "|", JSON.stringify(get(B, p)).slice(0, 110))); }
+          console.log("DBG", me, tag, JSON.stringify(a)); console.log("  PATS", pats.slice(0, 300)); d.slice(0, +(process.env.LEANDBGP || 4)).forEach(p => console.log("  ", p, String(JSON.stringify(get(A, p))).slice(0, 110), "|", String(JSON.stringify(get(B, p))).slice(0, 110)));
+          if(process.env.LEANDBGPR){ const pr = st => st.prompt && JSON.stringify({side: st.prompt.side, tag: st.prompt.tag, src: st.prompt.src, title: String(st.prompt.title || "").slice(0, 60), cards: (st.prompt.cards || []).map(c => c && (c.name || c.uid))}).slice(0, 400);
+            console.log("   v", v, "lean ", pr(x.state)); console.log("   truth", pr(lean(n, v))); console.log("   real ", pr(n)); }
+          if(process.env.LEANDBGPE){ const pe = st => JSON.stringify(st.pending && {...st.pending, card: st.pending.card && st.pending.card.name}).slice(0, 300);
+            console.log("   lean ", pe(x.state)); console.log("   truth", pe(lean(n, v))); console.log("   real ", pe(n)); }
+          if(process.env.LEANDBGZ){ const z = process.env.LEANDBGZ, f = 1 - v, zs = st => (st.sides[f][z] || []).map(c => c.uid + (c.name ? ":" + c.name : "")).join(" ");
+            console.log("   before", zs(lean(g, v))); console.log("   lean  ", zs(x.state)); console.log("   truth ", zs(lean(n, v))); console.log("   real  ", zs(n)); } }
       }
       g = n; break;
     }

@@ -480,3 +480,27 @@ test("ownReveals: a look at the foe's deck top is sent by the deck's owner (the 
   assert.ok(rb.some(e => e.owner === 1 - hit.s && e.zone === "deck"), "the deck's owner answers with the looked-at card");
   assert.equal(rvKey(ra.concat(rb)), rvKey(hit.full.rv));
 });
+
+test("a pending's candidate uids (a charge's hand cards) are slot placeholders to the other seat; reveal names the slot again", () => {
+  /* M13 S2 (lean spike, `pending`): a real uid is a decklist index, so a bare uid list NAMES the cards */
+  let found = null;
+  for(let seed = 1; seed < 40 && !found; seed++){
+    let g = S.match("azalea", "boltyn", "pend" + seed, seed % 2);
+    for(let k = 0; k < 600 && !g.over && !found; k++){
+      if(g.pending && Array.isArray(g.pending.uids)){
+        const o = 1 - g.pending.seat, hid = V.hiddenUids(g, o);
+        if(g.pending.uids.some(u => hid.has(String(u)))){ found = {g, o, hid}; break; }
+      }
+      let moved = false;
+      for(const s of [0, 1]){ const a = SP.act(g, s, {search: false}); if(!a) continue; const r = J.reduce(g, a, s); if(r.error) continue; g = r.state; moved = true; break; }
+      if(!moved) break;
+    }
+  }
+  assert.ok(found, "fixture: self-play opened a pending listing hidden hand cards");
+  const {g, o, hid} = found, p = g.pending, vo = V.view(g, o);
+  assert.ok(!vo.pending.uids.some(u => hid.has(String(u))), "no hidden card's uid reaches the other seat");
+  const k = p.uids.findIndex(u => hid.has(String(u))), r = hid.get(String(p.uids[k]));
+  assert.equal(vo.pending.uids[k], vo.sides[r.owner][r.zone][r.i].uid, "it is the placeholder's own uid at the card's slot");
+  assert.deepEqual(V.view(g, p.seat).pending.uids, p.uids, "the seat it is addressed to sees its cards");
+  assert.equal(V.reveal(vo, r).pending.uids[k], p.uids[k], "reveal puts the real uid back in the list");
+});
