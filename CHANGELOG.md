@@ -5,10 +5,11 @@
   `judge.clearKnown` now clears the whole block when one of its cards leaves for a hidden place (a public departure
   keeps it). Spike: `sides/FOE/deck` 52 → 0.
 - **A pending's candidate uids** (a charge's hand cards, a discard cost, an ability's targets) are bare uids, and a real
-  uid names its card: to the seat the pending is not addressed to, a hidden one is now its slot's placeholder uid
-  (`view.js` mask); `view.reveal` names the slot again when the owner's answer reveals the card. Spike: `pending` 18 → 0.
+  uid names its card: to the seat the pending is not addressed to, a hidden one is now the carrier placeholder `?<owner>x`
+  (`view.js` mask; the referee's seatView has done so since v6.25 — a slot uid would say which slots qualify);
+  `judge.unreveal` puts the answer's card in place of a carrier on a lean state. Spike: `pending` 18 → 0.
 - **Fai's `startGrave`** (a copy of a dealt card, read only by `judge.newMatch`) is no longer kept in the game's builds:
-  it followed its card into a hidden hand and back. Spike: `startGrave` 11 → 0. WIRE_V 58 (the state's shape).
+  it followed its card into a hidden hand and back (the key stays, null). Spike: `startGrave` 11 → 0. WIRE_V 58 (the state's shape).
 - Spike (`node tools/lean-spike.js 30 lean --lean --own`): DIVERGED 141 → 58, OK 99.3%, REFUSED 0. Left: `prompt` 42 (a
   foe's filtered pick out of a hidden zone: whether it opens and its count are hidden — a protocol question, QUEUE.md).
   `LEANDBG=<path text>` now prints the first divergences on that path. Drills: `test/known.test.js` +1,
