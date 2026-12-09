@@ -149,6 +149,12 @@ function settle(n){
        graveyard either way, because it is ONE card however many textboxes
        resolve. Recorded so a census that stopped being asked cannot pass
        by finding nothing. */
+    /* A FUSION OFFER IS DECLINED (v7.72): a hidden hand is asked even with no card of the talent (judge.js
+       `maybeFuse`, M13 S2), and declining moves nothing extra. */
+    if(p.kind === "fuse"){
+      n = J.reduce(n, {t: "fuse", uid: null}, p.seat).state;
+      continue;
+    }
     if(p.kind === "split"){
       splitsAsked.push(p.card.name);
       n = J.reduce(n, {t: "split", half: 0}, p.seat).state;

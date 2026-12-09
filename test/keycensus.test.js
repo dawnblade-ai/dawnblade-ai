@@ -342,7 +342,7 @@ test("the one-board reader sets are pinned", {skip}, () => {
     assert.ok(both.includes(n), n + " is demonstrably asked by both boards");
 
   assert.deepEqual(onlyJ.sort(),
-    ["abilityGa", "arcAmount", "arcAnyTarget", "arsGrantMet", "boostPays", "chiValue", "drxBarred", "handFree", "isActionCard", "isAtkActionCard", "isDeclaredDefender", "isDR", "isFrostbite", "isToken",
+    ["abilityGa", "arcAmount", "arcAnyTarget", "arsGrantMet", "boostPays", "chiValue", "drxBarred", "handFree", "handVeiled", "isActionCard", "isAtkActionCard", "isDeclaredDefender", "isDR", "isFrostbite", "isToken",
      "leanScope", "printedKw", "qualMatches", "rxPump", "splitCostsAP", "weaponCost"].sort(),
     "a reader judge asks and the trainer does not. TWO LEFT this list at " +
     "v3.99: `tapsToActivate` (the trainer now refuses a tapped hero) and " +
@@ -400,7 +400,10 @@ test("the one-board reader sets are pinned", {skip}, () => {
     "pump and how big (SPXREACH; `chiValue`'s reason). The trainer reaches the same arithmetic through the shared " +
     "`effects.js` reaction resolver, and a human reads their own foe.\n" +
     "v7.66: `leanScope` ARRIVED (M13 S2d, moved from prompts.js so `payCeiling` reads the same counter): judge enters it to " +
-    "judge a `lean` state (each seat's own copy of the table). The trainer always holds the full state and never judges a lean one.");
+    "judge a `lean` state (each seat's own copy of the table). The trainer always holds the full state and never judges a lean one.\n" +
+    "v7.72: `handVeiled` ARRIVED (M13 S2): judge's `maybeFuse` opens the fusion offer on a hand the other seat has not seen whole, " +
+    "so the offer never says whether the hand held a match. The trainer's foe is the dummy, which keeps no secret from the player; " +
+    "its search sheets reach the same rule through the shared `prompts.buildPrompt`.");
 
   assert.deepEqual(onlyT.sort(),
     ["clean", "defCap", "dracLinksNow", "frostCount", "hasKwNow", "instantAbilityReady",
