@@ -17,8 +17,8 @@ the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not 
 **DONE THIS THREAD (handoff 42): v7.71 SHIPPED** — three hidden-info LEAKS the lean spike found (each was also a divergence):
 (1) a draw reaching the known-bottom block (pitch order hidden) let the block's set name the drawn card → `judge.clearKnown`
 clears the whole block when a card leaves it for a hidden place; (2) a pending's `uids`/`picked` (charge, discost, abtarget…)
-carried real uids (= decklist index = the card's name) to the other seat → `view.js` mask maps hidden ones to the slot's
-placeholder uid, `view.reveal` restores it; (3) Fai's `startGrave` copy dropped from the game's builds. WIRE_V 58.
+carried real uids (= decklist index = the card's name) to the other seat → `view.js` mask maps hidden ones to the
+carrier `?<owner>x`; (3) Fai's `startGrave` copy nulled in the game's builds. WIRE_V 58.
 Spike (`node tools/lean-spike.js 30 lean --lean --own`): DIVERGED 141 → 58, OK 99.3%, REFUSED 0. (A first cut used
 slot placeholder uids in the pending; THE SCRAMBLE caught it — they said WHICH slots qualify. Carriers `?<owner>x` it is,
 the referee seatView's v6.25 form; `judge.unreveal` swaps the answer's card in for one, with or without `rv`.) New: `LEANDBG=<path text>`
