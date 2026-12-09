@@ -394,7 +394,8 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 53 -> 54 AT v7.41: a non-attack PLAY may carry `target` (J35, arcane "any target" at an ally; both peers must read it the same),
      and `pend` gains `hitSrc` (J37) — `pend` ships whole, so the digest holds. */
   /* 56 -> 57 AT v7.69: an action may carry `rv` (the reveal message, M13 S2e) — an action field, the digest holds. */
-  assert.equal(W.WIRE_V, 57,
+  /* 57 -> 58 AT v7.71: the builds drop `startGrave`; a view's pending candidate uids become slot placeholders — no zone or side field, the digest holds. */
+  assert.equal(W.WIRE_V, 58,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
   assert.equal(h, 1846597027,
