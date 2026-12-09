@@ -1,3 +1,20 @@
+## v7.74 — Alpha M13: S2, the lean spike at zero divergences
+
+- **A card leaving the foe's known bottom publicly is revealed at its slot.** The pitched-to-the-bottom block is shown
+  by its SET in a sorted order (its order is hidden, CR 4.4.3c), so its cards were never "hidden" and `rv` never named
+  one. When the deck held nothing else, a "draw, then discard at random" took the true top while the other seat's own
+  reducer took its sorted guess. Now `view.revealsOf` names a block card that lands where the other seat sees it (a
+  private draw still names nothing: `clearKnown` breaks the block) and `judge.unreveal` swaps it into its slot. This
+  also closed the Throw Caution to the Wind deck reveal (Enigma).
+- **Bloodrot Pox's "pay or take damage" sheet opens on any hand the other seat cannot see** (`effects.js`
+  `selfPayOr`): whether that hand can raise the cost is its owner's secret, and skipping the sheet told the other seat.
+  The owner declines what it cannot reach (the AI's `payPolicy` does), and a pay it cannot raise is now refused on
+  EVERY sheet (`judge.sheetReachWhy`), not only a lean one — the full state had accepted it and dodged the damage free.
+  An empty or fully known hand still takes the damage without a question. WIRE_V 61.
+- Spike (`node tools/lean-spike.js 30 lean --lean --own`): DIVERGED 3 → **0**, OK 99.8%, REFUSED 0; each owner's
+  reveals still equal the referee's in every step. Tester report J41 (Phoenix Flame) was correct play: Fire Tenet is
+  a Ninja attack, so Flame was the only Draconic link. Drills: `leanreveal` (+1), `endpay` (+1, one rewritten).
+
 ## v7.73 — Alpha M13: S2, the last lean readers (discard cost, stale reveal)
 
 - **An activation's discard cost on a hidden hand is veiled** (Carrion Crown, the Agents of Chaos, Rally the Coast

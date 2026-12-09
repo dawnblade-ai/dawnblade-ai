@@ -783,6 +783,12 @@ function unreveal(g, a){
   for(const r of (Array.isArray(a.rv) ? a.rv : [])) if(r && r.owner !== g.viewSeat && r.card){
     const sd = at(n, r.owner), c = r.zone === "arsenal" ? sd.arsenal : (sd[r.zone] || [])[r.i];
     if(c && VW.isPh(c)) n = VW.reveal(n, r);
+    /* a slot of the foe's known-bottom block (its set shown, its order sorted: view.js `revealsOf`): the named card
+       is in this deck somewhere, so the two swap and the set stays whole */
+    else if(c && r.zone === "deck" && String(c.uid) !== String(r.card.uid)){
+      const d = (sd.deck || []).slice(), k = d.findIndex(x => x && String(x.uid) === String(r.card.uid));
+      if(k >= 0){ d[k] = c; d[r.i] = r.card; const sides = n.sides.slice(); sides[r.owner] = {...sd, deck: d}; n = {...n, sides}; }
+    }
   }
   /* a foe's pending lists its hidden candidates as carriers (view.js): the answer's card, now revealed, takes one */
   const p = n.pending, car = p && p.seat !== g.viewSeat ? "?" + p.seat + "x" : null;
@@ -1155,7 +1161,9 @@ function legalBody(g, a, seat){
     if(seat !== (g.prompt.side || 0)) return "that sheet is not addressed to you";
     if(a.t === "promptConfirm" && !PM.promptReady(g.prompt))
       return "the sheet is not answered yet";
-    if(a.t === "promptConfirm" && g.prompt.avail == null){ const w = sheetReachWhy(g, g.prompt); if(w) return w; }
+    /* every sheet, not only a lean one (M13 S2): a veiled hand gets the pay sheet even when it cannot reach the
+       cost (effects.js `selfPayOr`), and a "pay" it cannot raise must not dodge the penalty for free */
+    if(a.t === "promptConfirm"){ const w = sheetReachWhy(g, g.prompt); if(w) return w; }
     if(a.t === "promptConfirm") return sealWhy(g, a);
     return null;
   }
@@ -6243,7 +6251,7 @@ function moves(g, seat){
   return out;
 }
 
-return {seal, reveals, ownReveals, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
+return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
         playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,

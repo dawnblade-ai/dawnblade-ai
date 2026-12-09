@@ -365,6 +365,27 @@ function revealsOf(before, after, owner){
       if(!live.has(u)) continue;
       seen.add(u); out.push({owner: r.owner, zone: r.zone, i: r.i, card: r.card});
     }
+    /* THE KNOWN BOTTOM'S ORDER (M13 S2, the lean spike's blaze g2 t27): a foe's pitched-to-the-bottom block is
+       shown by its SET, never its order (PITCH_ORDER_PUBLIC off, `mask` sorts it), so its cards are not hidden
+       and the loop above never names them. A card that leaves the block and lands where `v` sees it (drawn, then
+       discarded at random: the deck held nothing else) is a reveal of WHICH slot it held — without it the other
+       seat's lean deck takes its sorted guess. A card that leaves it for a hidden place is not named: clearKnown
+       breaks the whole block (its set would name the card). */
+    if(SWITCHES.PITCH_ORDER_PUBLIC) continue;
+    for(const o of [0, 1]){
+      if(o === v || (owner != null && o !== owner)) continue;
+      const deck = (before.sides[o] || {}).deck || [], kb = knownBottom(deck);
+      if(kb < 2) continue;
+      const ad = (after.sides[o] || {}).deck || [], akb = knownBottom(ad);
+      const stays = new Set(ad.slice(ad.length - akb).map(c => c && String(c.uid)));
+      for(let i = deck.length - kb; i < deck.length; i++){
+        const c = deck[i], u = c && String(c.uid);
+        if(!c || isPh(c) || stays.has(u) || seen.has(u) || now.has(u)) continue;
+        live = live || liveUids(after);
+        if(!live.has(u)) continue;
+        seen.add(u); out.push({owner: o, zone: "deck", i, card: c});
+      }
+    }
   }
   return out;
 }

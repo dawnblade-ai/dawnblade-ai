@@ -169,7 +169,9 @@ test("decline: the damage lands, no card is touched, and the end phase carries o
 
 test("nothing can cover it, even by pitching: no question, the damage lands, the line says why", {skip}, () => {
   H.db();
-  for(const [res, hand] of [[0, []], [0, [mk(1, 1), mk(2, 1)]], [1, [mk(1, 1)]]]){
+  /* an empty hand, or one the other seat knows card by card (`_kh`): what it could raise is public */
+  const kh = c => ({...c, _kh: true});
+  for(const [res, hand] of [[0, []], [0, [kh(mk(1, 1)), kh(mk(2, 1))]], [1, [kh(mk(1, 1))]]]){
     const g = toEnd(res, hand);
     assert.ok(!g.prompt && g.endHold == null, "asked a question that cannot be answered (res " + res + ")");
     assert.equal(g.sides[0].hp, 18, "2 damage lands");
@@ -178,6 +180,23 @@ test("nothing can cover it, even by pitching: no question, the damage lands, the
     assert.ok(lines(g).some(l => /Bloodrot/.test(l) && /floating/.test(l) && /pitching/.test(l)),
       "the line must say what was short");
   }
+});
+
+/* M13 S2 (the lean spike's azalea g14 t3): whether a HIDDEN hand can raise the cost is its owner's to say — the
+   other seat's own reducer cannot sum it, so the sheet always opens; the AI declines what it cannot reach, and a
+   pay it cannot raise is refused (`judge.sheetReachWhy`). */
+test("a hidden hand that cannot cover it is still ASKED; the AI declines; paying is refused", {skip}, () => {
+  H.db();
+  const g = toEnd(1, [mk(1, 1)]);
+  assert.ok(g.prompt && g.prompt.tag === "pay" && g.prompt.side === 0, "a veiled hand must get the sheet");
+  assert.equal(g.sides[0].hp, 20, "nothing lands before the owner answers");
+  const a = J.autoAnswer(g);
+  assert.deepEqual(a, {t: "promptChoose", choice: "decline"}, "the policy must decline a cost it cannot reach");
+  const p = J.reduce(J.reduce(g, {t: "promptChoose", choice: "pay"}, 0).state, {t: "promptConfirm"}, 0);
+  assert.ok(p.error, "a pay the hand cannot raise must be refused");
+  const n = answer(g, "decline");
+  assert.equal(n.sides[0].hp, 18, "declined: 2 damage lands");
+  assert.equal(n.sides[0].hand.length, 1, "nothing pitched");
 });
 
 test("floating alone covers it: paid without a question, the hand untouched", {skip}, () => {

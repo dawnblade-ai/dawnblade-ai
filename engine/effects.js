@@ -3476,15 +3476,20 @@ function makeEffects(ctx){
             (f) draws back up to intellect, so the price is which cards the
             seat keeps, not how many.
 
-         So: float 3 and Bloodrot is shrugged off; hold the cards and you
-         are ASKED; hold neither and you take it. Every branch says which
+         So: float 3 and Bloodrot is shrugged off; hold the cards (or any
+         card the other seat cannot see) and you are ASKED; hold neither and
+         you take it. Every branch says which
          happened. */
       else if(k==="selfPayOr"){
         const sdp = act(n), floating = sdp.res || 0;
         if(floating >= v){
           actMut(n).res = floating - v;
           n = L(n, `${srcName}: ${v} paid — shrugged off by ${act(n).name}.`);
-        } else if(floating + P.payCeiling(sdp) >= v){
+        /* WHETHER THE HAND CAN RAISE IT IS THE OWNER'S (M13 S2, the lean spike's azalea g14 t3): a hand the other
+           seat cannot see (`handVeiled`, v7.73's rule) always gets the sheet, and its owner declines what it cannot
+           reach (`payPolicy`; `judge.sheetReachWhy` refuses a pay it cannot raise) — the other seat's own reducer
+           cannot sum that hand, so it could not tell an unreachable cost from a declined one. */
+        } else if(P.handVeiled(sdp) || floating + P.payCeiling(sdp) >= v){
           const dmg = ((op[2] || []).find(o => o[0] === "dmgSelf") || [])[1];
           n.promptQ = [...(n.promptQ||[]), {tag:"pay", side:actorOf(n), src:srcName, cost:v,
             ops:[], elseOps: op[2] || [], exactPitch: true,

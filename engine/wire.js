@@ -395,7 +395,11 @@
    null` to the other seat (M13 S2, handoff 42). A v58 peer would skip an empty search the other opened. */
 /* 59 -> 60 AT v7.73: a `discost` pending may carry `veiled` (a hidden hand: it opens with one candidate too), with
    `uids: null` to the other seat (M13 S2). A v59 peer would not open the one-candidate question the other asked. */
-const WIRE_V = 60;
+/* 60 -> 61 AT v7.74: Bloodrot Pox's "pay or take damage" sheet opens on any hand the other seat cannot see, even one
+   that cannot reach the cost (the owner declines), and an `rv` may name a slot of the foe's known-bottom block (a
+   `deck` entry whose card is real, not a placeholder: the lean seat swaps it in) (M13 S2). A v60 peer would resolve
+   the damage the other asked about. */
+const WIRE_V = 61;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------
