@@ -23,13 +23,13 @@
    OUTPUT: per hero the FIRST divergence (game, turn, action, cause), then the
    RANKED reducer paths (engine frame + field read), the list S2 fixes.
    A measuring instrument, not a drill.
-       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all] [--lean]   (LEANDBG=1 prints the first divergence's paths) */
+       node tools/lean-spike.js [games=30] [seed=lean] [--ex] [--all] [--lean] [--review]   (LEANDBG=1 prints the first divergence's paths) */
 const S  = require("./selfplay.js");
 const V  = require("../engine/view.js");
 const Wr = require("../engine/wire.js");
 const {J, SP, W} = S;
 
-const N = +(process.argv[2] || 30), SEED = process.argv[3] || "lean", EX = process.argv.includes("--ex"), ALL = process.argv.includes("--all"), LEANF = process.argv.includes("--lean");
+const N = +(process.argv[2] || 30), SEED = process.argv[3] || "lean", EX = process.argv.includes("--ex"), ALL = process.argv.includes("--all"), LEANF = process.argv.includes("--lean"), REVIEW = process.argv.includes("--review");
 const SKIP = new Set(["log", "feed", "inspect", "boostOn", "_unmapped", "img", "dbImg", "prs", "still", "viewSeat", "unseen", "unseenGear", "_unordered"]);
 const heroes = W.HEROES.filter(h => W.DECKS[h.k]).map(h => h.k);
 Error.stackTraceLimit = 40;
@@ -84,7 +84,7 @@ function lean(g, s){
 }
 
 const scalars = (v, out) => { if(Array.isArray(v)) v.forEach(x => scalars(x, out));
-  else if(v && typeof v === "object") Object.values(v).forEach(x => scalars(x, out));
+  else if(v && typeof v === "object") Object.keys(v).forEach(k => { if(k !== "slot") scalars(v[k], out); });   /* S2f: a slot is an index, never a uid */
   else if(v != null) out.push(String(v)); return out; };
 const canonPath = (p, v) => p.replace(/^\//, "").replace(/\/#length.*/, "").replace(/^sides\/(\d)\/([a-zA-Z]+).*/, (m, o, z) =>
   "sides/" + (+o === v ? "SELF" : "FOE") + "/" + z).replace(/^(prompt|promptQ|pending|pend|chain|stack|revealed|lastRoll)\b.*/, "$1");
@@ -120,6 +120,9 @@ outer: for(let i = 0; i < heroes.length; i++) for(let j = 0; j < heroes.length; 
         const reads = TRACE; TRACE = null;
         if(x.error){ T.ref++; const why = /cannot raise it|cannot pay|afford/.test(x.error) ? "affordability before the pitch (P13: the cost reads the hidden hand)" : x.error.replace(/\d+/g, "N").slice(0, 80); bump(T.refusals, (v === s ? "ACTOR " : "OBSERVER ") + why, 1, `${me} ${tag}`);
           if(!T.first[me]) T.first[me] = `${tag}: REFUSED ${why}`; continue; }
+        /* --review (S2f): the lean client re-views its state after each step (view.js forgets what the seat no longer
+           knows: a known hand card set face down, a known top shuffled away); its own side stays whole */
+        if(REVIEW) x = {...x, state: lean({...x.state, viewSeat: null}, v)};
         const d = Wr.diffPaths(level(x.state, 0), level(lean(n, v), 0), 12, SKIP);
         if(!d.length){ if(reads.size){ T.read++; for(const f of reads.keys()) bump(T.readOnly, f, 1); } else T.ok++; continue; }
         T.div++;

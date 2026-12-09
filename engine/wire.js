@@ -384,7 +384,9 @@
    "any target" alike), and `pend` gains `hitSrc` (J37: the cards that put a "when this hits" clause on the link). */
 /* 54 -> 55 AT v7.63: a `promptConfirm` may carry `cards` (the picked uids, in `sel` order) and `pitch` (the uids its pay
    pitches): the SEALED ANSWER (`judge.seal`, M13 S2c part 2). The referee checks `cards` against the sheet. */
-const WIRE_V = 55;
+/* 55 -> 56 AT v7.67: the `arsenal` step may carry `slot` (the card's index in its owner's hand) in place of `uid`: the
+   owner seals it (`judge.seal`, M13 S2f, P3) so setting a card face down never names it. */
+const WIRE_V = 56;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

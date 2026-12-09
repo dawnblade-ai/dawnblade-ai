@@ -1,3 +1,18 @@
+## v7.67 — Alpha M13: S2f (P3, the arsenal slot) · J40
+
+- Setting a card face down in the arsenal named it (`{t:"arsenal", uid}`): the other seat's lean state either refused
+  ("card is not in hand", its hand holds placeholders) or had to be told the card. The owner now SEALS the step
+  (`judge.seal`): `{t:"arsenal", slot}`, the card's index in its own hand. `view.js` masks a hand in place, so the slot
+  moves the right placeholder face down and names nothing. `legal` refuses a slot past the hand and a slot beside a uid;
+  the referee lands the same board either way. A heave (face up) is unchanged. WIRE_V 55 → 56.
+- Spike: `node tools/lean-spike.js 30 lean --lean` DIVERGED 774 → 759 (a slot is no longer mistaken for a uid). New
+  `--review` flag: the lean client RE-VIEWS its state after each step (forgets what view.js says the seat no longer knows):
+  DIVERGED 759 → 312 — `sides/FOE/arsenal` 10 → 0, `deck` 328 → 50, `pitch` 58 → 0, `hand` 47 → 0. The no-read list was
+  mostly knowledge the lean seat kept that the view forgets (HIDDEN-HANDS §8 S2f).
+- J40: the card inspector draws a card printed sideways (`hz`, Meld — Burn Up // Shock) LANDSCAPE, the image turned -90°
+  like the classic board's `.cfw.hz`.
+- `test/lean.test.js` +2 (sabotaged: a reducer that ignores the slot fails).
+
 ## v7.66 — Alpha M13: S2d (P13, affordability before the pitch)
 
 - On a `lean` state the observer cannot read what the foe's hidden hand pitches, so every play the foe paid from hand was

@@ -313,7 +313,7 @@ const ACTIONS = [
   "bancost",     /* {uid|null}   which graveyard card an optional banish cost takes; null declines (v6.43) */
   "defend",      /* {uid}        toggle a defender (hand card or gear)    */
   "pass",        /*              pass priority — CR 4.2.2                 */
-  "arsenal",     /* {uid|null}   end-phase step (b); null leaves it empty */
+  "arsenal",     /* {uid|slot|null} end-phase step (b); null leaves it empty; `slot` = sealed (S2f) */
   "endTurn",     /*              a PASS carrying the turn-player's intent */
   "concede",
   "pitchOrder",  /* {uids}       the order your pitch zone goes under your deck: end-phase step (c), when asked (`pitchFor`) */
@@ -662,7 +662,20 @@ function sheetReachWhy(g, p){
    placeholder sat) and pitches exactly `pitch`. Built on the OWNER's state,
    deterministic; any other action passes through unchanged. */
 const sealable = (g, a, seat) => !!(a && a.t === "promptConfirm" && g && g.prompt && (g.prompt.side || 0) === seat);
+/* THE ARSENAL'S SLOT HANDLE (M13 S2f, P3). Setting a card face down must not
+   name it: the owner's client rewrites `{uid}` to `{slot}`, the card's index
+   in its own hand. The other seat's hand holds placeholders AT THE SAME
+   INDICES (view.js masks in place), so the slot moves the right placeholder
+   face down and tells it nothing. A heave turns its card face up: unchanged. */
+const arsSlot = (g, a, seat) => {
+  if(!a || a.t !== "arsenal" || a.heave || a.uid == null || !g) return null;
+  const i = find(at(g, seat).hand || [], a.uid);
+  return i < 0 ? null : {t: "arsenal", slot: i};
+};
+const arsUid = (g, a, seat) => a.slot == null ? a.uid : (((at(g, seat).hand || [])[a.slot]) || {}).uid;
 function seal(g, a, seat){
+  const ars = arsSlot(g, a, seat);
+  if(ars) return ars;
   if(!sealable(g, a, seat)) return a;
   const p = g.prompt, out = {...a};
   delete out.cards; delete out.pitch;
@@ -1349,6 +1362,10 @@ function legalBody(g, a, seat){
       if(!off) return a.uid != null ? "that card cannot be heaved right now"
                                     : "nothing in hand can be heaved right now";
       return null;
+    }
+    if(a.slot != null){
+      if(a.uid != null) return "the arsenal step names a slot or a card, not both";
+      return Number.isInteger(a.slot) && a.slot >= 0 && a.slot < (at(g, seat).hand || []).length ? null : "no card in that hand slot";
     }
     if(a.uid == null) return null;
     return find(at(g, seat).hand, a.uid) < 0 ? "card is not in hand" : null;
@@ -5741,9 +5758,10 @@ function doArsenal(g, a, seat){
       n = withEffects({...n, actor: seat}, (fx, s2) => fx.runOps(s2, h.ops, "Heave"));
     return endPhaseAfterArsenal({...n, arsenalFor: null}, seat);
   }
-  if(a.uid != null){
-    const c = at(n, seat).hand.find(x => x.uid === a.uid);
-    n = put(n, seat, s => ({...s, hand: s.hand.filter(x => x.uid !== a.uid), arsenal: c}));
+  const uid = arsUid(n, a, seat);   /* S2f: a sealed step names the hand SLOT */
+  if(uid != null){
+    const c = at(n, seat).hand.find(x => x.uid === uid);
+    n = put(n, seat, s => ({...s, hand: s.hand.filter(x => x.uid !== uid), arsenal: c}));
     /* THE SEAT, NOT THE CARD (v5.32). The feed is one list both seats
        read, and a face-down arsenal card is hidden from the opponent; the
        trainer's dummy line has always said "sets a card" (QUEUE v3 S2). */

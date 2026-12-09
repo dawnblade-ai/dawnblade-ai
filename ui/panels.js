@@ -42,7 +42,7 @@ function Inspect(p){
     <div class="veil" data-b="veil" data-tap></div>
     <div class="insp-wrap">
       <div class="insp-card" data-b="inspect-card" data-tap>${K0.isAbility && K0.isAbility(c) ? html`<${K0.Face} muid="insp" card=${c} cls="insp-ab" place="none" style="border-radius:12px;box-shadow:var(--e4)"/>`
-        : html`<div class="cd" style="border-radius:12px;box-shadow:var(--e4)">${c.img ? html`<img alt=${c.name} src=${c.img} decoding="async"/>` : html`<span class="cname">${c.name}</span>`}</div>`}</div>
+        : html`<div class=${c.hz ? "cd hz" : "cd"} style="border-radius:12px;box-shadow:var(--e4)">${c.img ? html`<img alt=${c.name} src=${c.img} decoding="async"/>` : html`<span class="cname">${c.name}</span>`}</div>`}</div>
       <div class="sheet" data-b="sheet">
       <div class="grab"></div>
       <h2>${c.name}</h2>

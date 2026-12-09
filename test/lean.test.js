@@ -277,3 +277,43 @@ test("lean: the actor's own lean state still refuses a play its real hand cannot
   assert.equal(PR.payCeiling({hand: ph}), 0, "a full-state reader never trusts a placeholder");
   assert.equal(PR.leanScope(() => PR.payCeiling({hand: ph})), PR.PITCH_CEIL * ph.length);
 });
+
+/* M13 S2f (P3): setting a card face down names its hand SLOT, never the card. */
+function arsenalSteps(k0, k1, seed, want){
+  let g = S.match(k0, k1, seed, 0); const out = [];
+  for(let k = 0; k < 3000 && !g.over && out.length < want; k++){
+    let moved = false;
+    for(const s of [0, 1]){
+      const a = SP.act(g, s, {search: false}); if(!a) continue;
+      const r = J.reduce(g, a, s); if(r.error) continue;
+      if(a.t === "arsenal" && a.uid != null && !a.heave) out.push({g, a, s, after: r.state});
+      g = r.state; moved = true; break;
+    }
+    if(!moved) break;
+  }
+  return out;
+}
+test("lean: the arsenal step seals to a hand slot; the referee lands the same board; the observer's lean state moves the placeholder", () => {
+  const xs = arsenalSteps("fai", "briar", "s2f", 3).concat(arsenalSteps("dash", "kayo", "s2f", 3));
+  assert.ok(xs.length >= 2, "arsenal steps found: " + xs.length);
+  for(const {g, a, s, after} of xs){
+    const sl = J.seal(g, a, s);
+    assert.equal(sl.uid, undefined, "the sealed step names no card");
+    assert.equal(g.sides[s].hand[sl.slot].uid, a.uid, "the slot is the card's hand index");
+    const r = J.reduce(g, sl, s);
+    assert.ok(!r.error, r.error);
+    assert.equal(strip(r.state), strip(after), "the slot and the uid land the same board");
+    const v = 1 - s, lv = V.view(g, v);
+    const x = J.reduce({...lv, sides: lv.sides.map((sd, i) => i === v ? g.sides[v] : sd), rng: g.rng}, sl, s);
+    assert.ok(!x.error, x.error);
+    assert.equal(x.state.sides[s].hand.length, after.sides[s].hand.length);
+    if(lv.sides[s].hand[sl.slot].hidden) assert.equal(x.state.sides[s].arsenal.hidden, true, "a hidden card stays hidden in the arsenal");
+  }
+});
+test("lean: a sealed arsenal step refuses a slot past the hand and a slot beside a card", () => {
+  const [{g, a, s}] = arsenalSteps("fai", "briar", "s2f", 1);
+  assert.match(J.legal(g, {t: "arsenal", slot: g.sides[s].hand.length}, s) || "", /no card in that hand slot/);
+  assert.match(J.legal(g, {t: "arsenal", slot: -1}, s) || "", /no card in that hand slot/);
+  assert.match(J.legal(g, {t: "arsenal", slot: 0, uid: a.uid}, s) || "", /not both/);
+  assert.equal(J.seal(g, {t: "arsenal", uid: null}, s).slot, undefined, "an empty step is not sealed");
+});

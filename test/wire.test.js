@@ -393,7 +393,7 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 52 -> 53 AT v7.33: the `pay` pending gains `from: "prompt"` and `prompt` — `pending` ships whole, so the digest holds. */
   /* 53 -> 54 AT v7.41: a non-attack PLAY may carry `target` (J35, arcane "any target" at an ally; both peers must read it the same),
      and `pend` gains `hitSrc` (J37) — `pend` ships whole, so the digest holds. */
-  assert.equal(W.WIRE_V, 55,
+  assert.equal(W.WIRE_V, 56,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
   assert.equal(h, 1846597027,

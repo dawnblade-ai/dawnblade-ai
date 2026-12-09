@@ -445,6 +445,12 @@ tracing Proxy: a read of any field but its uid is charged to the first `judge|ef
    foe's hand change (17), `revealed` (13), Boltyn's charge (`_chgWay`, 8), `builds/*/startGrave` (12).
 9. **`arsenal` names its card**: the action carries a uid that must stay hidden (P3). The spike reveals it, so it
    shows only as `sides/FOE/arsenal`. Fix: a slot handle.
+   **S2f DONE (v7.67):** the owner seals `{t:"arsenal", slot}` (`judge.seal`; WIRE_V 56). The 10 `sides/FOE/arsenal`
+   left were a KNOWN hand card (`_kh`) set face down: the lean seat kept it, `view.js` hides it (clearKnown drops the
+   mark). **The re-view finding** (`node tools/lean-spike.js 30 lean --lean --review`): if the lean client re-views its
+   state after every step, DIVERGED 759 → 312 (arsenal 10 → 0, deck 328 → 50, pitch 58 → 0, hand 47 → 0). To make it real,
+   `view.js` must accept a LEAN state (today `view` returns a state with `viewSeat` untouched, and a re-view would push
+   placeholders into `unseen`): a `reView(lean, seat)` that keeps placeholders and `unseen` honest = S2g.
 
 Reads that matched today (7.9%) are the same paths at a time the answer happened not to matter: S2 fixes them too.
 
