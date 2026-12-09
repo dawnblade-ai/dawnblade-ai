@@ -759,9 +759,9 @@ function revealWhy(g, a){
   return null;
 }
 function unreveal(g, a){
-  if(!a || !Array.isArray(a.rv) || g.viewSeat == null || !VW) return g;
+  if(!a || g.viewSeat == null || !VW) return g;
   let n = g;
-  for(const r of a.rv) if(r && r.owner !== g.viewSeat && r.card){
+  for(const r of (Array.isArray(a.rv) ? a.rv : [])) if(r && r.owner !== g.viewSeat && r.card){
     const sd = at(n, r.owner), c = r.zone === "arsenal" ? sd.arsenal : (sd[r.zone] || [])[r.i];
     if(c && VW.isPh(c)) n = VW.reveal(n, r);
   }

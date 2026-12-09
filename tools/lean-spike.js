@@ -138,6 +138,7 @@ outer: for(let i = 0; i < heroes.length; i++) for(let j = 0; j < heroes.length; 
         TRACE = new Map(); let x;
         try { x = J.reduce(vg, a, s); } catch(e){ x = {error: "THROW " + String(e.message).slice(0, 60)}; }
         const reads = TRACE; TRACE = null;
+        if(x.error && process.env.LEANDBGREF && !globalThis.__r){ globalThis.__r = 1; console.log("REF", x.error, JSON.stringify(a).slice(0,200), JSON.stringify(vg.pending && {uids: vg.pending.uids, seat: vg.pending.seat}), vg.lean, vg.viewSeat); }
         if(x.error){ T.ref++; const why = /cannot raise it|cannot pay|afford/.test(x.error) ? "affordability before the pitch (P13: the cost reads the hidden hand)" : x.error.replace(/\d+/g, "N").slice(0, 80); bump(T.refusals, (v === s ? "ACTOR " : "OBSERVER ") + why, 1, `${me} ${tag}`);
           if(!T.first[me]) T.first[me] = `${tag}: REFUSED ${why}`; continue; }
         /* --review (S2f): the lean client re-views its state after each step (view.js forgets what the seat no longer
