@@ -288,14 +288,15 @@ function mask(g, seat, lean){
   }
   /* A PENDING'S CANDIDATE LISTS (`uids`, `picked`: a charge, a discard cost, an ability's targets) hold bare uids,
      and a real uid names its card (the decklist index): for the seat the pending is not addressed to, a hidden one
-     becomes its slot's positional placeholder uid, the very uid a lean state holds there (M13 S2, lean spike). */
+     becomes the carrier placeholder uid (`?<owner>x`, as the referee's seatView does since v6.25) — not its slot's,
+     which would say WHICH hand slots qualify (THE SCRAMBLE). M13 S2, lean spike; judge.unreveal names it again. */
   if(out.pending && out.pending.seat !== seat){
     let pd = null;
     for(const f of ["uids", "picked"]){
       const l = out.pending[f];
       if(!Array.isArray(l) || !l.some(u => u != null && typeof u !== "object" && hid.has(String(u)))) continue;
       pd = pd || {...out.pending};
-      pd[f] = l.map(u => { const r = u != null && typeof u !== "object" ? hid.get(String(u)) : null; return r ? ph(r.owner, r.zone, r.i).uid : u; });
+      pd[f] = l.map(u => { const r = u != null && typeof u !== "object" ? hid.get(String(u)) : null; return r ? phCarrier(r.owner).uid : u; });
     }
     if(pd) out.pending = pd;
   }
@@ -319,14 +320,7 @@ function reveal(v, r){
   for(const k of ["unseen", "unseenGear"]) if(sd[k]){ const j = sd[k].findIndex(c => c && String(c.uid) === String(r.card.uid));
     if(j >= 0) sd[k] = sd[k].slice(0, j).concat(sd[k].slice(j + 1)); }
   sides[r.owner] = sd;
-  /* a pending's candidate list names the slot by its placeholder uid (`mask`): it names the card now */
-  let pending = v.pending;
-  const pu = ph(r.owner, r.zone, r.zone === "arsenal" ? 0 : r.i).uid;
-  if(pending) for(const f of ["uids", "picked"]){
-    const l = pending[f];
-    if(Array.isArray(l) && l.some(u => String(u) === pu)) pending = {...pending, [f]: l.map(u => String(u) === pu ? r.card.uid : u)};
-  }
-  return pending !== v.pending ? {...v, sides, pending} : {...v, sides};
+  return {...v, sides};
 }
 
 /* THE REVEAL MESSAGE (M13 S2e, P5). A step can turn a hidden card public in

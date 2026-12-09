@@ -481,7 +481,7 @@ test("ownReveals: a look at the foe's deck top is sent by the deck's owner (the 
   assert.equal(rvKey(ra.concat(rb)), rvKey(hit.full.rv));
 });
 
-test("a pending's candidate uids (a charge's hand cards) are slot placeholders to the other seat; reveal names the slot again", () => {
+test("a pending's candidate uids (a charge's hand cards) are carrier placeholders to the other seat; the owner's answer names its card again", () => {
   /* M13 S2 (lean spike, `pending`): a real uid is a decklist index, so a bare uid list NAMES the cards */
   let found = null;
   for(let seed = 1; seed < 40 && !found; seed++){
@@ -500,7 +500,11 @@ test("a pending's candidate uids (a charge's hand cards) are slot placeholders t
   const {g, o, hid} = found, p = g.pending, vo = V.view(g, o);
   assert.ok(!vo.pending.uids.some(u => hid.has(String(u))), "no hidden card's uid reaches the other seat");
   const k = p.uids.findIndex(u => hid.has(String(u))), r = hid.get(String(p.uids[k]));
-  assert.equal(vo.pending.uids[k], vo.sides[r.owner][r.zone][r.i].uid, "it is the placeholder's own uid at the card's slot");
+  assert.equal(vo.pending.uids[k], "?" + p.seat + "x", "the carrier placeholder: it says no slot");
   assert.deepEqual(V.view(g, p.seat).pending.uids, p.uids, "the seat it is addressed to sees its cards");
-  assert.equal(V.reveal(vo, r).pending.uids[k], p.uids[k], "reveal puts the real uid back in the list");
+  /* the owner picks that card: on the other seat's lean state the reveal lands it and the pick is legal */
+  const a = J.reveals(g, {t: g.pending.kind, uid: p.uids[k]}, p.seat);
+  const lean = {...V.view(g, o, true), lean: true};
+  const r2 = J.reduce(lean, a, p.seat);
+  assert.ok(!r2.error, "the observer accepts the owner's pick: " + r2.error);
 });

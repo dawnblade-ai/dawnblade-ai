@@ -765,6 +765,16 @@ function unreveal(g, a){
     const sd = at(n, r.owner), c = r.zone === "arsenal" ? sd.arsenal : (sd[r.zone] || [])[r.i];
     if(c && VW.isPh(c)) n = VW.reveal(n, r);
   }
+  /* a foe's pending lists its hidden candidates as carriers (view.js): the answer's card, now revealed, takes one */
+  const p = n.pending, car = p && p.seat !== g.viewSeat ? "?" + p.seat + "x" : null;
+  if(car && a.uid != null){
+    for(const f of ["uids", "picked"]){
+      const l = p[f];
+      if(!Array.isArray(l) || l.some(u => String(u) === String(a.uid))) continue;
+      const k = l.findIndex(u => String(u) === car);
+      if(k >= 0){ n = {...n, pending: {...n.pending, [f]: l.map((u, j) => j === k ? a.uid : u)}}; break; }
+    }
+  }
   return n;
 }
 function autoAnswer(g, o){
@@ -1000,10 +1010,11 @@ function newMatch(o){
      seat) shrinks to "" or a "_BACK" marker the same reader answers identically. */
   const slimPr = pr => Object.fromEntries(Object.keys(pr).map(k =>
     [k, k === "_first" ? pr[k] : BD.isBackImg(pr[k]) ? "_BACK.webp" : ""]));
-  /* `startGrave` is a COPY of a dealt card, read only above: dropped from the game (M13 S2, lean spike) — it can
+  /* `startGrave` is a COPY of a dealt card, read only above: nulled in the game (M13 S2, lean spike) — it can
      follow its card back into a hidden hand, so a view would hide it, then show it again once played, a toggle a
      lean seat cannot reproduce */
   const rulesBuild = b => { const {deck, gear, startGrave, ...rest} = b || {};
+    rest.startGrave = null;   /* the key stays (build.js PASSIVES census); its card does not */
     if(rest.heroRec && rest.heroRec.prs){ const {prs, ...hr} = rest.heroRec; rest.heroRec = hr; }
     if(rest.heroRec && rest.heroRec.pr) rest.heroRec = {...rest.heroRec, pr: slimPr(rest.heroRec.pr)};
     return rest; };
