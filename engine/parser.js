@@ -8633,6 +8633,26 @@ const frailtyCount = sd => (sd && sd.board) ? sd.board.filter(isFrailty).length 
    taking the reprieve without asking. `min(res, chiPitched)` is what that
    spend order leaves floating. */
 const CHI_TYPE = "Chi";
+/* THE LEAN SCOPE (M13 S2c part 3 → S2d, one counter for every engine module).
+   While a `lean` state (each seat's own copy: its own side whole, the foe's
+   hidden cards as `view.js` placeholders) is judged, `judge.legal`/`reduce`
+   enter `leanScope`; `leanPh` names a placeholder only inside it, so a full
+   state and a view outside a lean judgement keep today's answers.
+
+   P13, AFFORDABILITY BEFORE THE PITCH (HIDDEN-HANDS.md §8 item 3, slice d): the
+   observer cannot read what the foe's hidden hand pitches, so on its lean state
+   a placeholder in hand counts the most a card pitches (`PITCH_CEIL`; a drill
+   reads the pool for it). That TRUSTS a foe's cost claim: the actor's own state
+   holds its real hand and refuses an unpayable play there, and the pitch picks
+   that pay it arrive as revealed cards; the end-of-game replay (S4) audits the
+   rest. Never a free play: the sheet still has to be paid with real cards. `pitchOf` is
+   that one answer for every reader that sums a hand (`payCeiling`, `chiValue` — a
+   placeholder may be a Chi — and `addCostWhy`'s count of the cards a payment spends). */
+const PITCH_CEIL = 3;
+let LEAN = 0;
+function leanScope(fn){ LEAN++; try { return fn(); } finally { LEAN--; } }
+const leanPh = c => LEAN > 0 && !!c && c.hidden === true && /^\?/.test(String(c.uid));
+const pitchOf = c => leanPh(c) ? PITCH_CEIL : ((c && c.pitch) || 0);
 /* WHAT ONE CARD IS WORTH IN CHI — its printed pitch value if the card's
    TYPE says Chi, else nothing.
 
@@ -8643,7 +8663,7 @@ const CHI_TYPE = "Chi";
    hands her three Chi for pitching an attack. v4.25's "Lightning Fusion"
    falling back to "lightning", with the near-miss printed on a card the
    drills already deal. */
-const chiValue = c => (c && (c.ty || []).indexOf(CHI_TYPE) >= 0) ? (c.pitch || 0) : 0;
+const chiValue = c => leanPh(c) ? PITCH_CEIL : (c && (c.ty || []).indexOf(CHI_TYPE) >= 0) ? (c.pitch || 0) : 0;
 /* WHAT A LIST OF CARDS IS WORTH IN CHI. One body, because both boards sum
    it over their own pitch selection and six hand-rolled copies of one
    filter is what v4.53 had to collapse. */
@@ -8730,7 +8750,7 @@ const rxDefenders = sd => {
   return {all: ls.length, fromHand: ls.filter(l => l && l.from === "hand").length};
 };
 const payCeiling = (sd, self) => handFree(sd, self)
-  .reduce((t, c) => t + (c.pitch || 0), 0);
+  .reduce((t, c) => t + pitchOf(c), 0);
 const chiCeiling = (sd, self) => !sd ? 0 : chiFloating(sd) + chiSum(handFree(sd, self));
 
 /* ---- ARCANE BARRIER AND SPELLVOID (v2.74) ---------------------------
@@ -10492,7 +10512,7 @@ const addCostWhy = (sd, c, cost) => {
   if(!ac || !ac.discard) return null;
   const others = ((sd && sd.hand) || []).filter(x => !(x && c && x.uid === c.uid));
   let need = Math.max(0, (cost || 0) - ((sd && sd.res) || 0));
-  const ps = others.map(x => (x && x.pitch) || 0).sort((a, b) => b - a);
+  const ps = others.map(pitchOf).sort((a, b) => b - a);
   let spent = 0;
   while(need > 0 && spent < ps.length){ need -= ps[spent]; spent++; }
   const left = others.length - spent;
@@ -11449,6 +11469,6 @@ return {norm, noopFeedText, noopIsQuiet, isAttack, arcAnyTarget, isArrow, isWeap
         isFrailty, frailtyCount,
         arcaneBarrier, spellvoid, spellvoidX, linksControlled, arcaneSoaks,
         ARS_PUT, ARS_STAMP, arsCap, arsCount, arsFree, arsEmpty,
-        chiValue, chiSum, chiFloating, pitchExcessWhy, chiCeiling, payCeiling, handFree, isDeclaredDefender, rxDefenders, PLAY_ROUTES, isCardPlay, isNonAtkActionPlay, abChiCost, abSoulCost, soulPutNote, soulPutThisTurn, abSelfBanish, abDestroyBoard, abDiscardCost, abFlipUp, abPickSpec, abTargetSpec, swingSpentWhy, abPickBound, handPitch, abSourceUid, abCtrGateFails, ctrLabel, deckTopTo, isCloaked, abilitiesLive, boardEntryNamed, boardCostTargets, boardCostOffer, isEphemeral, isToken, ceasesToExist, offArenaFace, PLAY_GRANT_STAMPS, spendPlayGrant, ARENA_ZONES, arsenalPutSource, isHandWipe, gyFirstGaKw, gyFirstGaSource,
+        chiValue, chiSum, chiFloating, pitchExcessWhy, chiCeiling, payCeiling, PITCH_CEIL, leanScope, leanPh, handFree, isDeclaredDefender, rxDefenders, PLAY_ROUTES, isCardPlay, isNonAtkActionPlay, abChiCost, abSoulCost, soulPutNote, soulPutThisTurn, abSelfBanish, abDestroyBoard, abDiscardCost, abFlipUp, abPickSpec, abTargetSpec, swingSpentWhy, abPickBound, handPitch, abSourceUid, abCtrGateFails, ctrLabel, deckTopTo, isCloaked, abilitiesLive, boardEntryNamed, boardCostTargets, boardCostOffer, isEphemeral, isToken, ceasesToExist, offArenaFace, PLAY_GRANT_STAMPS, spendPlayGrant, ARENA_ZONES, arsenalPutSource, isHandWipe, gyFirstGaKw, gyFirstGaSource,
         CARD_OVERRIDES};
 });

@@ -209,9 +209,8 @@ function promptFilter(spec){
    `onlyUid`, an unresolved bound) still refuse: they are uids, not fields. A
    full state holds no placeholder and a view outside a lean judgement keeps
    today's answer, so the referee and the AI see no change. */
-let LEAN = 0;
-function leanScope(fn){ LEAN++; try { return fn(); } finally { LEAN--; } }
-const leanPh = c => LEAN > 0 && c.hidden === true && /^\?/.test(String(c.uid));
+/* one counter, `parser.js`'s (S2d: `payCeiling` reads it too) */
+const leanScope = P.leanScope, leanPh = P.leanPh;
 
 /* ---- TWO TARGETS IN ONE SENTENCE (v4.59) ----------------------------
    > "Put target Runeblade attack action card AND target Runeblade

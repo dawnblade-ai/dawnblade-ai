@@ -221,3 +221,59 @@ test("lean: the observer accepts a hand-gated activation (\"holds an arrow\") th
   assert.equal(J.legal(f.g, f.a, f.s), null, "the referee accepts it");
   assert.equal(J.legal({...leanOf(f.g, 1 - f.s), lean: true}, f.a, f.s), null, "the lean observer trusts the hidden hand");
 });
+
+/* ---- M13 S2d: P13, AFFORDABILITY BEFORE THE PITCH (HIDDEN-HANDS.md §8 item 3) ----
+   The observer's lean state holds the foe's hand as placeholders, which pitch nothing it can read, so
+   `payCeiling` said "you cannot raise it" to every play the foe paid from hand. Inside the lean scope a
+   placeholder counts `PITCH_CEIL`: the observer trusts the claim; the actor's own state still judges it. */
+const PR = require("../engine/parser.js");
+const {readPool} = require("./helpers/extract");
+
+test("PITCH_CEIL is the most any pinned card pitches", () => {
+  const pool = readPool(), cards = Array.isArray(pool) ? pool : Object.values(pool);
+  const max = cards.reduce((m, c) => Math.max(m, +(c && c.pitch) || 0), 0);
+  assert.ok(max > 0, "the pool read no pitch at all");
+  assert.equal(PR.PITCH_CEIL, max);
+});
+
+function paidFromHand(k0, k1, seed, want){
+  let g = S.match(k0, k1, seed, 0); const out = [];
+  for(let k = 0; k < 3000 && !g.over && out.length < want; k++){
+    let moved = false;
+    for(const s of [0, 1]){
+      const a = SP.act(g, s, {search: false}); if(!a) continue;
+      const r = J.reduce(g, a, s); if(r.error) continue;
+      if(a.t === "play" && a.from === "hand" && !g.pending && !g.prompt){
+        const c = (g.sides[s].hand || []).find(x => x.uid === a.uid);
+        if(c && (J.handNow(g, s, c.uid) || {}).cost > (g.sides[s].res || 0)) out.push({g, a, s});
+      }
+      g = r.state; moved = true; break;
+    }
+    if(!moved) break;
+  }
+  return out;
+}
+const P13 = [["boltyn", "kayo", "p13-a"], ["azalea", "dorinthea", "p13-b"], ["viserai", "prism", "p13-c"]]
+  .flatMap(([a, b, sd]) => paidFromHand(a, b, sd, 6));
+
+test("lean: a foe's play paid from its hidden hand is legal on the observer's lean state (P13 trusted)", () => {
+  assert.ok(P13.length >= 6, "only " + P13.length + " hand-paid plays found");
+  for(const {g, a, s} of P13){
+    assert.equal(J.legal(g, a, s), null, "the referee allows it");
+    const r = V.hiddenUids(g, 1 - s).get(String(a.uid));   /* the action names the card it plays: the observer learns it */
+    const obs = {...V.reveal(leanOf(g, 1 - s), r), lean: true};
+    assert.equal(J.legal(obs, a, s), null, a.uid + " refused on the observer's lean state");
+    assert.equal(J.legal({...leanOf(g, s), lean: true}, a, s), null, "the actor's own lean state allows it");
+  }
+});
+
+test("lean: the actor's own lean state still refuses a play its real hand cannot pay; outside a lean judgement a placeholder pitches 0", () => {
+  const {g, a, s} = P13[0];
+  const poor = JSON.parse(JSON.stringify(g)); const sd = poor.sides[s];
+  sd.hand = sd.hand.filter(c => c.uid === a.uid); sd.res = 0;
+  assert.match(String(J.legal({...poor, lean: true}, a, s)), /cannot raise it/);
+  const ph = V.view(g, 1 - s).sides[s].hand.filter(c => c.hidden === true);
+  assert.ok(ph.length, "the observer sees placeholders");
+  assert.equal(PR.payCeiling({hand: ph}), 0, "a full-state reader never trusts a placeholder");
+  assert.equal(PR.leanScope(() => PR.payCeiling({hand: ph})), PR.PITCH_CEIL * ph.length);
+});
