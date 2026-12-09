@@ -479,6 +479,10 @@ tracing Proxy: a read of any field but its uid is charged to the first `judge|ef
    shown sorted, its order hidden) is an `rv` at its slot (`view.revealsOf`; `judge.unreveal` swaps it in) — Blaze's
    `_discWay` and Enigma's deck reveal. (2) Bloodrot Pox's pay sheet opens on any veiled hand (`effects.js selfPayOr`);
    the owner declines what it cannot reach; `judge.sheetReachWhy` now guards every sheet. `--lean --own`: DIVERGED 0.
+   **v7.75 (S2 CLOSED): the CARRY drill** (`node tools/lean-carry.js 30 <seed>`, exit 1 on any divergence): each seat
+   steps only its OWN lean copy through the wire (sealed, owner-stamped `rv`, slim cards); per step `wire.hash` of the
+   levelled copy = the referee's view. 60-seed spike at v7.74: 2 diverged; the carry drill found 7 roots it could not
+   (CHANGELOG v7.75). After: 90 games, 38,945 steps, 0 divergences, ~120 B per action on the wire.
 
 Reads that matched today (7.9%) are the same paths at a time the answer happened not to matter: S2 fixes them too.
 

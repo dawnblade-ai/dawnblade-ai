@@ -15011,3 +15011,11 @@ Lesson: never read a screen's magnitude; read only its ranking, and let 12-seed 
 **Azalea** gains going 1st on all four (+8..+10); going 2nd Steady +26, +12, but Sharp +3 then -7 (pooled -4/384 — the
 weakest cell). No order lost on BOTH blocks of a pilot, so no `.1st|.2nd` key: one board per hero, both orders. M12 ✅.
 Re-measure Azalea Sharp going 2nd first after any pilot change (it is the cell most likely to flip).
+
+## v7.75 — a one-step instrument cannot see a carried state's drift (M13 S2, 2026-12-09)
+The lean spike re-derived each seat's lean copy from the full state at every step, so it read 0 divergences while seven
+bugs lived on: a copy that a CARRIED state accumulates (a stale mark riding a sheet's card copy, a carrier resolved back
+over a revealed slot, a re-offer counting a hidden card twice) only shows when the copy is never re-derived.
+`tools/lean-carry.js` steps each seat's own copy only, through the real wire (sealed, owner-stamped, slim). Rule: a
+protocol drill carries the state the protocol carries; a per-step re-derivation is a measuring aid, not the proof.
+Also: a PUBLIC move into a hidden zone must leave a known mark (`_kh`/`_kb`), or the other seat's copy cannot follow it.
