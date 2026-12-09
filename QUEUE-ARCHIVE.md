@@ -2308,6 +2308,19 @@ new APP_VER BEFORE `livecheck.js` (curl the page until it does), or the handshak
 - **Supabase access / EVERY RELEASE / parked AI items / known limits:** unchanged, see the archived sections below.
 
 
+## SUPERSEDED (2026-12-09) — HANDOFF 43 DONE paragraph (CEO session_013xG9xArFiiM4EEwZ6ycqfi, at v7.72)
+
+**DONE THIS THREAD (handoff 43): v7.72 SHIPPED** — handoff 42's DESIGN QUESTION decided as recommended (a)+(b)+(c), and
+the fusion offer under the same rule. A FILTERED pick out of the owner's deck, or a hand the other seat has not seen whole
+(`parser.handVeiled`: a card without `_kh`), is a VEILED SEARCH (`prompts.promptVeiled`): it ALWAYS opens for its owner
+(empty when nothing matches; never confirmed on the spot), the other seat sees `view.veilPrompt` (cards/min/max/sel null),
+the lean observer builds the same in `judge.openPrompt`, and `judge.unseal` builds its sheet from the sealed pick.
+`judge.maybeFuse`: same — an empty offer on a hidden hand; `uids: null` to the other seat; the feed never says "holds no …
+card". play.html: an empty pick reads NOTHING MATCHES / CONTINUE (`ui/sheets.js`; NOT driven on a phone). WIRE_V 59.
+Spike: DIVERGED 58 → 9 (prompt 42 → 0, maybeFuse → 0), OK 99.5%, REFUSED 0. **The user has not seen (b)** (an extra empty
+sheet when a search/fuse finds nothing, trainer too) — tell them; if they dislike the tap, the UI may auto-send CONTINUE
+for an EMPTY veiled sheet client-side (the protocol must still see it open).
+
 ## SUPERSEDED (2026-12-09) — HANDOFF 39 DONE paragraph (CEO session_013xG9x8ygQLbdP95K5ULPfK, at v7.68)
 
 **DONE THIS THREAD (handoff 39): v7.68 SHIPPED** (S2g; handoff 38's v7.67 DONE note → QUEUE-ARCHIVE.md).
