@@ -1,3 +1,14 @@
+## v7.66 — Alpha M13: S2d (P13, affordability before the pitch)
+
+- On a `lean` state the observer cannot read what the foe's hidden hand pitches, so every play the foe paid from hand was
+  refused there ("costs N and you cannot raise it"). Inside the lean scope a hand placeholder now counts `PITCH_CEIL` (3,
+  the most any pinned card pitches — a drill reads the pool) in every reader that sums a hand: `payCeiling`, `chiValue` (a
+  placeholder may be a Chi) and `addCostWhy`'s cards-spent count (`parser.pitchOf`). The observer TRUSTS the claim; the
+  actor's own state still refuses an unpayable play, the pitch picks arrive revealed, and the S4 replay audits the rest.
+  The lean counter moved to `parser.js` (`leanScope`/`leanPh`; `prompts.js` reuses it). A full state and the AI see no
+  change. Spike (`node tools/lean-spike.js 30 lean --lean`): REFUSED 488 → 0, read-matched 636 → 113, DIVERGED 848 → 841.
+  `test/lean.test.js` +3 (sabotaged: the ceiling off fails both P13 drills).
+
 ## v7.65 — Alpha M13: S2c, fourth part (the seal on the wire)
 
 - `judge.seal` (v7.63) now runs where an action LEAVES ITS OWNER'S PHONE: `net.js` sessions take `seal(state, action, seat)`

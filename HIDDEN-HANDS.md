@@ -485,3 +485,9 @@ DIVERGED 834 → 848 (steps that refused now reach later readers). Top now: `eff
 on the sender's own state/view, where its side is whole — so confirms reach the referee and the log sealed (play.html and the
 classic table pass it). A pick seen only as a placeholder (own face-down deck) stays unsealed. Drill: `test/hostref.test.js`
 THE SEAL ON THE WIRE (Prism v Lyath, both seats seal; the game agrees, leaks nothing, ends as unsealed). S2c is DONE; next d–f.
+
+**S2d (v7.66, P13 trusted):** inside the lean scope (now `parser.js leanScope`, one counter) a hand placeholder counts
+`PITCH_CEIL` (3, the pool's highest pitch) wherever a hand is summed: `payCeiling`, `chiValue`, `addCostWhy` (`parser.pitchOf`).
+The observer trusts the foe's cost claim; the actor's own state still refuses an unpayable play; the S4 replay audits it.
+Spike: REFUSED 488 → 0 · read-matched 636 → 113 · DIVERGED 848 → 841 · OK 96.4%. Top now: `effects.js (anon)` 79,
+`executeInner` 54, `resolveClash` 34 (slice e, P5), `judge.js clearKnown` 24 + `stamp` 23 (draws into known slots, e).
