@@ -406,6 +406,30 @@ function revealsOf(before, after, owner){
   return out;
 }
 
+/* LEVEL and COMMON (M13 S3c, the lean two-phone session's canary). `level` strips what is not information from a
+   lean state (the feed, a placeholder's positional uid: each copy names its placeholders by slot); `common(L)` is
+   what BOTH seats' lean copies agree on: each side as its foe knows it (`reView` toward the other seat), with every
+   hidden zone cut to its size. A private look one seat holds (Azalea's view of the foe's top, measured) is in one
+   copy only, so it is dropped with the zone. lean-carry measured it equal on both copies through 20 private-seed
+   games (8,667 steps); the S4 replay is the whole audit. */
+const LEVEL_SKIP = new Set(["log", "feed", "inspect", "boostOn", "_unmapped", "img", "dbImg", "prs", "still", "viewSeat", "unseen", "unseenGear", "_unordered"]);
+function level(v, d){
+  d = d || 0;
+  if(v == null || typeof v !== "object" || d > 12) return v;
+  if(isPh(v)) return (v._faceDown ? "?FD" : "?") + (v._frozenBy != null ? "F" + v._frozenBy : "");
+  if(Array.isArray(v)) return v.map(x => level(x, d + 1));
+  const o = {}; for(const k of Object.keys(v)) if(!LEVEL_SKIP.has(k)) o[k] = level(v[k], d + 1); return o;
+}
+const COMMON_HIDDEN = ["hand", "deck", "arsenal", "intimidated", "soul"];
+function common(L){
+  if(!L || !L.sides || L.viewSeat == null) return null;
+  const v = level(reView(L, 1 - L.viewSeat), 0);
+  v.sides = v.sides.map(sd => { const o = {...sd};
+    for(const z of COMMON_HIDDEN) if(Array.isArray(o[z])) o[z] = o[z].length; else if(o[z] && typeof o[z] === "object") o[z] = 1;
+    return o; });
+  return v;
+}
+
 /* ONE GUESS AT THE HIDDEN CARDS, as a playable state: Sharp's lookahead root
    (sparring.js `laMask`). The opponent's hand, face-down arsenal and deck are
    pooled with the cards behind its placeholders, sorted canonically, and
@@ -463,5 +487,5 @@ function dealExtra(dst, src, at, cards){
   }
 }
 
-return {view, reView, veilPrompt, hiddenUids, reveal, revealsOf, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
+return {level, common, LEVEL_SKIP, view, reView, veilPrompt, hiddenUids, reveal, revealsOf, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
 });

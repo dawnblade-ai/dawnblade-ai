@@ -124,6 +124,8 @@ const MSG = {
   CATCHUP:  "catchup",   /* host -> peer:  here are the commits you missed */
   REVEAL:   "reveal",    /* host -> guest: the game is over; the seed and the full log */
   PART:     "part",      /* host -> guest: one piece of a message too big for one frame */
+  PROPOSE:  "propose",   /* lean host -> guest: my action; stamp your cards it turns public */
+  ANSWER:   "answer",    /* lean guest -> host: the cards of mine it turns public (maybe none) */
   PING:     "ping",
   PONG:     "pong"
 };
@@ -163,6 +165,7 @@ function createSession(o){
 
   if(typeof reduce !== "function") throw new Error("net: a reduce(state, action, seat) is required");
   if(o.referee) return createRefereeSession(o);
+  if(o.lean) return createLeanSession(o);
 
   let state    = o.state || null;
   let seq      = 0;
@@ -441,6 +444,243 @@ function createSession(o){
     /* Load a state into a fresh host — used when the match begins, and by
        drills that want a pinned board. */
     load(s){ state = s; seq = 0; journal = []; status = host ? "ready" : status; }
+  };
+}
+
+/* ---- lean mode (M13 S3c, SERVER-LEAN.md "Play") ---------------------------
+   EACH SEAT STEPS ITS OWN LEAN COPY. Nobody holds the full state: a seat's own side is whole, the foe's hidden
+   zones are placeholders (view.js `mask`), and a card's identity crosses only in an action's `rv` the moment the
+   step turns it public — each OWNER stamps its own cards (`o.stamp` = judge.ownReveals). The host is still only
+   the SEQUENCER (the defend step's simultaneity, as above). The round trips:
+     guest acts: INTENT (its sealed action + its own reveals) -> host stamps ITS part, applies -> COMMIT.
+     host acts:  PROPOSE -> guest stamps its part -> ANSWER -> host applies -> COMMIT. Always: the guest's part is
+                 needed on ~1% of steps (a clash, a foe-deck banish, an end-phase draw from the known bottom), and
+                 no cheap test on the host's copy finds all of them (measured, handoff 53).
+   THE CANARY is `o.common(state)` (view.js `common`), what both copies agree on, never the whole copy.
+   NO SNAPSHOTS, EVER: a host's lean copy holds its own hand and deck order. A guest that missed commits gets them
+   from the log (the host keeps all of it: the log is public by construction, and S4 replays it); a guest that
+   DIVERGED replays the whole log from its own start state, and if it still parts the session stops ("diverged")
+   — there is nothing either phone may send the other that would repair it, and the S4 audit decides the game.
+   o: createSession's, plus {lean: true, stamp(state, action, seat) -> rv[], common(state) -> object,
+      pack(action) / unpack(action) (slim the rv cards for the wire; identity by default)} */
+function createLeanSession(o){
+  const seat = o.seat != null ? o.seat : 0, host = !!o.host, reduce = o.reduce;
+  const legal = o.legal || (() => null), catalog = o.catalog || null, build = o.build || null;
+  const send = o.send || (() => {}), onState = o.onState || (() => {}), onEvent = o.onEvent || (() => {});
+  const sealer = typeof o.seal === "function" ? o.seal : null;
+  const stamp = typeof o.stamp === "function" ? o.stamp : (() => []);
+  const commonOf = typeof o.common === "function" ? o.common : (st => st);
+  const pack = o.pack || (a => a), unpack = o.unpack || (a => a);
+  const hashOf = st => W.hash(commonOf(st));
+  let start = o.state || null;
+  let state = start, seq = 0, status = host ? "ready" : "new";
+  let log = [];                       /* host: every commit (the record S4 replays); guest: the ones it applied */
+  let inflight = null, queued = [], nextId = 1;
+  let proposal = null;                /* host: its own action, waiting on the guest's ANSWER */
+  let held = [];                      /* host: guest intents that arrived while a proposal was out */
+  let parts = null, partId = 0;
+  const stats = {sent: 0, recv: 0, commits: 0, desyncs: 0, resyncs: 0, nacks: 0, proposals: 0, answered: 0, bytesOut: 0, rtt: null};
+  const out = m => { const str = JSON.stringify(m); stats.sent++; stats.bytesOut += str.length;
+    if(str.length <= CHUNK) return send(m);
+    const id = ++partId, n = Math.ceil(str.length / CHUNK);
+    for(let i = 0; i < n; i++) send({t: MSG.PART, id, i, n, s: str.slice(i * CHUNK, (i + 1) * CHUNK)}); };
+  const evt = (t, d) => onEvent({t, seat, seq, ...(d || {})});
+  const now = () => (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+  const withRv = (a, rv) => { const b = {...a}; delete b.rv; return rv && rv.length ? {...b, rv} : b; };
+  /* the actor's part: sealed on its own whole side, its own reveals stamped on its own copy */
+  const own = a => { if(sealer) a = sealer(state, a, seat); const b = {...a}; delete b.rv; return withRv(b, stamp(state, b, seat)); };
+
+  function apply(action, bySeat, source, atSeq){
+    const r = reduce(state, action, bySeat);
+    if(r.error) return r.error;
+    state = r.state; seq = atSeq != null ? atSeq : seq + 1;
+    onState(state, {seq, action, seat: bySeat, source, hash: hashOf(state)});
+    return null;
+  }
+  /* host: the action is whole (both parts stamped) */
+  /* NO `legal` here: a foe's action names its own hidden cards, placeholders on this copy until its `rv` is
+     unrevealed — which `reduce` does first (judge.unreveal). The reducer's refusal is the NACK. */
+  function sequence(action, bySeat, id){
+    const err = apply(action, bySeat, bySeat === seat ? "local" : "remote");
+    if(err){ stats.nacks++; if(bySeat !== seat) out({t: MSG.NACK, id, reason: err}); return err; }
+    const c = {t: MSG.COMMIT, seq, seat: bySeat, action: pack(action), id, h: hashOf(state)};
+    log.push(c); stats.commits++; out(c);
+    return null;
+  }
+  /* host: a guest intent gets the host's part, then is sequenced */
+  function fromGuest(m){
+    const a = unpack(m.action), ra = Array.isArray(a.rv) ? a.rv : [];
+    sequence(withRv(a, ra.concat(stamp(state, a, m.seat))), m.seat, m.id);
+  }
+  function drain(){ while(!proposal && held.length) fromGuest(held.shift()); }
+
+  function submit(action){
+    if(status !== "ready") return "session is " + status;
+    const why = legal(state, action, seat);
+    if(why){ evt("refused", {reason: why, action, local: true}); return why; }
+    if(host){
+      if(proposal){ queued.push(action); return null; }
+      proposal = {id: nextId++, action: own(action)}; stats.proposals++;
+      out({t: MSG.PROPOSE, id: proposal.id, seq: seq + 1, seat, action: pack(proposal.action)});
+      return null;
+    }
+    if(inflight){ queued.push(action); return null; }
+    inflight = {id: nextId++, action: own(action)};
+    out({t: MSG.INTENT, id: inflight.id, seat, action: pack(inflight.action)});
+    return null;
+  }
+  function pump(){
+    if((host ? proposal : inflight) || !queued.length || status !== "ready") return;
+    const a = queued.shift();
+    const why = legal(state, a, seat);
+    if(why){ evt("refused", {reason: why, action: a, local: true}); return pump(); }
+    submit(a);
+  }
+  function requestResync(reason, force){
+    stats.resyncs++; status = "resyncing";
+    evt("resync-requested", {reason, have: seq, force: !!force});
+    out({t: MSG.RESYNC, have: force ? 0 : seq, seat, force: !!force});
+  }
+  /* guest: one commit onto its copy; false = parted */
+  function take(c){
+    const err = apply(unpack(c.action), c.seat, c.seat === seat ? "local" : "remote", c.seq);
+    if(err) return "reducer disagreed: " + err;
+    if(c.h && c.h !== hashOf(state)){ stats.desyncs++; return "state hash mismatch at seq " + c.seq; }
+    log.push(c); stats.commits++;
+    return null;
+  }
+  function receive(m){
+    if(!m || typeof m !== "object") return;
+    stats.recv++;
+    switch(m.t){
+      case MSG.HELLO: {
+        if(!host) return;
+        const why = vet(m);
+        if(why){ out({t: MSG.WELCOME, accepted: false, reason: why}); evt("refused-peer", {reason: why}); return; }
+        /* the guest built its own start (the lobby's matchSpec); it must agree with ours before a step */
+        out({t: MSG.WELCOME, accepted: true, seat: 1 - seat, proto: PROTO, wireV: W.WIRE_V, seq, lean: true, h0: start ? hashOf(start) : null});
+        if(log.length) out({t: MSG.CATCHUP, from: 0, commits: log});
+        if(proposal) out({t: MSG.PROPOSE, id: proposal.id, seq: seq + 1, seat, action: pack(proposal.action)});
+        evt("peer-joined", {});
+        return;
+      }
+      case MSG.WELCOME: {
+        if(!m.accepted){ status = "refused"; evt("refused-by-host", {reason: m.reason}); return; }
+        if(!m.lean){ status = "refused"; evt("refused-by-host", {reason: "the host is not playing the lean protocol"}); return; }
+        if(m.h0 && start && m.h0 !== hashOf(start)){ status = "diverged"; evt("start-mismatch", {expected: m.h0, local: hashOf(start)}); return; }
+        status = m.seq > 0 ? "resyncing" : "ready";
+        evt("joined", {}); pump();
+        return;
+      }
+      case MSG.INTENT: {
+        if(!host || status !== "ready") return;
+        if(m.seat === seat){ out({t: MSG.NACK, id: m.id, reason: "seat " + seat + " is the host's"}); return; }
+        if(proposal){ held.push(m); return; }
+        fromGuest(m);
+        return;
+      }
+      case MSG.PROPOSE: {
+        if(host || status !== "ready") return;
+        if(m.seq > seq + 1){ requestResync("a proposal from seq " + m.seq + " while at " + seq); return; }
+        if(m.seq !== seq + 1) return;
+        /* our part of the host's step: only what the step turns public of OUR cards */
+        const a = unpack(m.action);
+        stats.answered++;
+        out({t: MSG.ANSWER, id: m.id, rv: pack({rv: stamp(state, a, m.seat)}).rv || []});
+        return;
+      }
+      case MSG.ANSWER: {
+        if(!host || !proposal || proposal.id !== m.id) return;
+        const p = proposal; proposal = null;
+        const ra = Array.isArray(p.action.rv) ? p.action.rv : [];
+        const rb = Array.isArray(m.rv) ? unpack({rv: m.rv}).rv || [] : [];
+        sequence(withRv(p.action, ra.concat(rb)), seat, p.id);
+        drain(); pump();
+        return;
+      }
+      case MSG.COMMIT: {
+        if(host) return;
+        if(m.id && inflight && inflight.id === m.id && m.seat === seat) inflight = null;
+        if(status !== "ready") return;
+        if(m.seq <= seq) return;
+        if(m.seq !== seq + 1){ requestResync("sequence gap: at " + seq + ", received " + m.seq); return; }
+        const why = take(m);
+        if(why){ evt("desync", {reason: why, action: m.action}); requestResync(why, true); return; }
+        pump();
+        return;
+      }
+      case MSG.NACK: {
+        stats.nacks++;
+        if(inflight && inflight.id === m.id) inflight = null;
+        evt("nacked", {reason: m.reason}); pump();
+        return;
+      }
+      case MSG.RESYNC: {
+        if(!host) return;
+        const from = m.force ? 0 : (m.have | 0);
+        out({t: MSG.CATCHUP, from, commits: log.filter(c => c.seq > from)});
+        evt("catchup-sent", {from, count: seq - from, forced: !!m.force});
+        if(proposal) out({t: MSG.PROPOSE, id: proposal.id, seq: seq + 1, seat, action: pack(proposal.action)});
+        return;
+      }
+      case MSG.CATCHUP: {
+        if(host) return;
+        const replay = (m.from | 0) === 0 && seq > 0;
+        if(replay){ state = start; seq = 0; log = []; }
+        for(const c of m.commits || []){
+          if(c.seq <= seq) continue;
+          const why = c.seq !== seq + 1 ? "catch-up gap" : take(c);
+          if(why){
+            /* a replay from our own start that still parts: no message can repair it */
+            if(replay || (m.from | 0) === 0){ status = "diverged"; evt("diverged", {at: c.seq, reason: why}); return; }
+            requestResync(why, true); return;
+          }
+        }
+        status = "ready"; inflight = null;
+        evt("catchup-applied", {to: seq, replay});
+        pump();
+        return;
+      }
+      case MSG.PART: {
+        if(!parts || parts.id !== m.id) parts = {id: m.id, n: m.n, got: 0, s: new Array(m.n)};
+        if(parts.s[m.i] == null){ parts.s[m.i] = String(m.s); parts.got++; }
+        if(parts.got === parts.n){
+          const whole = parts.s.join(""); parts = null;
+          let msg; try { msg = JSON.parse(whole); } catch(_){ requestResync("a message arrived broken", true); return; }
+          stats.recv--; receive(msg);
+        }
+        return;
+      }
+      case MSG.PING: out({t: MSG.PONG, t0: m.t0, seq: host ? seq : undefined}); return;
+      /* a guest whose last commits were lost hears of it here, the host's seq riding the heartbeat */
+      case MSG.PONG: if(m.t0 != null) stats.rtt = now() - m.t0;
+        if(!host && status === "ready" && m.seq > seq) requestResync("the host is at " + m.seq + ", this phone at " + seq);
+        return;
+    }
+  }
+  function vet(m){
+    if(m.proto !== PROTO) return "protocol mismatch: " + m.proto + " vs " + PROTO;
+    if(m.wireV !== W.WIRE_V) return "wire version mismatch: v" + m.wireV + " vs v" + W.WIRE_V;
+    if(build && m.build && m.build !== build) return "build mismatch: " + m.build + " vs " + build + " — check APP_VER / DATA_VER on both clients";
+    const mine = catalog ? W.catalogHash(catalog) : null;
+    if(mine && m.catalog && mine !== m.catalog) return "card data mismatch — one client is on a stale DATA_VER cache";
+    if(m.seat === seat) return "seat " + seat + " is taken";
+    if(!m.lean) return "the guest is not playing the lean protocol";
+    return null;
+  }
+  return {
+    join(){ if(host) return; status = "handshaking";
+      out({t: MSG.HELLO, proto: PROTO, wireV: W.WIRE_V, seat, build, lean: true, catalog: catalog ? W.catalogHash(catalog) : null}); },
+    submit, receive,
+    /* the heartbeat; the host also re-sends a proposal still unanswered (a lost frame; the guest answers twice
+       harmlessly: only the first ANSWER with its id is taken) */
+    tick(){ if(status === "ready" || status === "resyncing") out({t: MSG.PING, t0: now()});
+      if(host && proposal) out({t: MSG.PROPOSE, id: proposal.id, seq: seq + 1, seat, action: pack(proposal.action)}); },
+    resync(){ if(!host) requestResync("requested by the app"); },
+    state: () => state, seq: () => seq, seat: () => seat, isHost: () => host, status: () => status,
+    hash: () => (state ? hashOf(state) : null), log: () => log.slice(), stats: () => ({...stats}), lean: true,
+    snapshot(){ throw new Error("net: a lean session never snapshots (its copy holds its own hidden cards)"); },
+    load(st){ if(seq) throw new Error("net: a lean session loads only before its first step"); state = start = st; }
   };
 }
 

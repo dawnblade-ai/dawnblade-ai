@@ -15,13 +15,7 @@ const Wr = require("../engine/wire.js");
 const C  = require("../engine/cards.js");
 const {J, SP, W, DB} = S;
 
-const SKIP = new Set(["log", "feed", "inspect", "boostOn", "_unmapped", "img", "dbImg", "prs", "still", "viewSeat", "unseen", "unseenGear", "_unordered"]);
-function level(v, d){
-  if(v == null || typeof v !== "object" || d > 12) return v;
-  if(V.isPh(v)) return (v._faceDown ? "?FD" : "?") + (v._frozenBy != null ? "F" + v._frozenBy : "");
-  if(Array.isArray(v)) return v.map(x => level(x, d + 1));
-  const o = {}; for(const k of Object.keys(v)) if(!SKIP.has(k)) o[k] = level(v[k], d + 1); return o;
-}
+const SKIP = V.LEVEL_SKIP, level = V.level;
 function lean(g, s){
   const v = V.view(g, s), sides = v.sides.slice();
   sides[s] = g.sides[s];
