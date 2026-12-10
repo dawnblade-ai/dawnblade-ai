@@ -1,3 +1,16 @@
+## v7.80 — Each seat shuffles its own deck (M13 S3c, part 1)
+
+- **The owner-private shuffle stream.** A seat with its own deck seed (the lean lobby) now shuffles its deck MID-GAME
+  (Flamecall Awakening's search, the Hood's shuffle-and-draw) with its own stream, `side.shuf`, never the joint `g.rng`:
+  with the joint stream the foe could compute the permutation and follow any slot it knew. The foe's view holds the
+  stream hidden; a seat's own copy of a private table holds the stranger's stream hidden and only forgets the order. The
+  game's `builds` no longer carry it. S4's seed reveal replays it exactly. Tables without private seeds are unchanged.
+  WIRE_V 62 (a new side field). Drill: `test/decksearch.test.js` §5 (four sabotages, each fails).
+- **The play+rx drive (failing since at least v7.78).** Its defender blocked every point, which spent Dorinthea's whole hand
+  against Kayo's 6-7 power attacks; she then passed her own turns and the game went ten turns at 20/20. The drive now
+  blocks until 2 or less would get through, and a "life never changed" failure prints the feed and the hand at each own turn.
+  `--only playrx` runs that pairing alone.
+
 ## v7.79 — The lift after a hold, and a prompt that reads its card (J42, J44)
 
 - **J42: "don't pay" opened the menu.** A held (channel) button fires while the finger is still down; what it answers often

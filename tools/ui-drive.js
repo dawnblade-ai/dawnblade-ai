@@ -1415,7 +1415,7 @@ async function runPlay(pw, browser, engine, opts){
     if(opts.trace) await browser.startTracing(P, { path: opts.trace, categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-v8.cpu_profiler", "v8"] });
     await P.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); await P.evaluate(() => { window.__fr.on = true; try { DawnUIApp.session().onStep(e => window.__fr.marks.push([Math.round(performance.now()), "step s" + e.seat + " " + e.action.t])); new MutationObserver(m => window.__fr.marks.push([Math.round(performance.now()), "dom " + m.map(x => [...x.addedNodes].map(n => n.className).join("|")).join(",").slice(0, 60)])).observe(document.querySelector(".stage[data-state]"), { childList: true }); } catch(e){} });
     await P.waitForSelector(".stage .bout", { timeout: 15000 });
-    const lives = [], did = { defended: 0, arsenal: 0, reaction: 0, sheets: 0, pitch: 0 }; let medalTurn = 0, medalAt = 0; const medalBad = new Set(); const trace = []; let refusals = 0, taps = 0, lastTurn = 0, idle = 0, same = 0, lastSeq = -1, started = Date.now();
+    const ownTurns = [], lives = [], did = { defended: 0, arsenal: 0, reaction: 0, sheets: 0, pitch: 0 }; let medalTurn = 0, medalAt = 0; const medalBad = new Set(); const trace = []; let refusals = 0, taps = 0, lastTurn = 0, idle = 0, same = 0, lastSeq = -1, started = Date.now();
     const snap = () => P.evaluate(() => { const s = DawnUIApp.session(), st = s.state(); return { turn: st.turn, step: st.step, phase: st.phase, over: !!st.over, hp: [st.sides[0].hp, st.sides[1].hp], busy: s.local.busy(), tp: st.turnPlayer, seq: s.local.seq() }; });
     const click = async loc => { try { await loc.click({ timeout: 1500 }); taps++; return true; } catch(e){ return false; } };
     let s0 = await snap(); lives.push(s0.hp);
@@ -1425,7 +1425,7 @@ async function runPlay(pw, browser, engine, opts){
       lastTurn = s.turn;
       if(opts.shots && !(took.pay && took.block && took.hit)) await moment(P);
       if(s.over || s.turn > turns * 2) break;
-      if(s.turn !== medalTurn){ medalTurn = s.turn; medalAt = Date.now(); did.medalDue = s.turn; }
+      if(s.turn !== medalTurn){ medalTurn = s.turn; medalAt = Date.now(); did.medalDue = s.turn;  if(s.tp === 0 && ownTurns.length < 8) ownTurns.push("t" + s.turn + " " + await P.evaluate(() => JSON.stringify({ hand: [...document.querySelectorAll(".handrow .cd")].map(e => (e.getAttribute("aria-label") || "").slice(0, 24) + ":" + e.className.replace(/cd hand ?/, "")), primary: (document.querySelector('.hub [data-b="primary"]') || {}).textContent, state: document.querySelector(".stage[data-state]").dataset.state, ap: DawnUIApp.session().state().sides[0].ap }))); }
       if(did.medalDue && Date.now() - medalAt > 3500){ const t = did.medalDue; did.medalDue = 0; const sn = await snap(); const why = sn.turn === t ? await checkMedal(P, sn.tp === 0 ? "you" : "opp") : null; if(sn.turn === t) did.medal = (did.medal || 0) + 1; if(why && !medalBad.has(why)){ medalBad.add(why); res.bad.push(`play: turn ${t}: ${why}`); } }
       same = s.seq === lastSeq && !s.busy ? same + 1 : 0; lastSeq = s.seq;
       if(same > 250 || Date.now() - started > 420000){
@@ -1474,7 +1474,9 @@ async function runPlay(pw, browser, engine, opts){
       if(await P.locator(".stage .ask").count()){        /* defend step / arsenal: block with one card if any, then commit */
         const ask = (await P.locator(".stage .ask").innerText()).trim();
         const hitN = +(await P.locator(".hit .n").innerText().catch(() => "0"));
-        if(/blocks/i.test(ask) && hitN > 0 && await ready.count()) { await click(ready); await P.waitForTimeout(20); continue; }
+        /* block until 2 or less would get through, not to 0 (v7.80): blocking every point spent the whole hand against Kayo's
+           6-7 power attacks, so Dorinthea passed her own turns and play+rx went ten turns at 20/20 ("life totals never changed") */
+        if(/blocks/i.test(ask) && hitN > 2 && await ready.count()) { await click(ready); await P.waitForTimeout(20); continue; }
         if(/blocks/i.test(ask) && /^block with/i.test(label)) did.defended++;
         if(/arsenal/i.test(ask) && /^no arsenal$/i.test(label) && await ready.count()){ await click(ready); await P.waitForTimeout(20); continue; }
         if(/arsenal/i.test(ask) && /^set in arsenal$/i.test(label)) did.arsenal++;
@@ -1509,7 +1511,8 @@ async function runPlay(pw, browser, engine, opts){
     if(lives.length < 2){
       res.bad.push("play: life totals never changed");
       /* say WHY: the feed's last lines (what each seat played, what was blocked) */
-      const tail = await P.evaluate(() => (DawnUIApp.session().state().feed || []).map(f => typeof f === "string" ? f : (f && (f.t || f.text)) || "").filter(Boolean).slice(-60));
+      const tail = await P.evaluate(() => (DawnUIApp.session().state().feed || []).map(f => typeof f === "string" ? f : (f && (f.t || f.text)) || "").filter(Boolean).filter(l => /turn \d|passes the turn|plays|attacks/.test(l)).slice(-40));
+      ownTurns.forEach(l => res.bad.push("  own turn: " + l));
       tail.forEach(l => res.bad.push("  feed: " + String(l).slice(0, 160)));
     }
     if(opts.needs && !fin.over){
