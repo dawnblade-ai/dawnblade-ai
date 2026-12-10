@@ -1,3 +1,14 @@
+## v7.84 — The reveal and the audit (M13 S4)
+
+- **At a lean room's end each phone opens its deck seed** (lobby `deckr`, `L.deckReveal`; refused unless it opens that
+  seat's `deckc` commitment). With both open, each phone rebuilds the WHOLE game (`matchSpec(lob, {deckSeeds})`) and
+  replays its commit log (`net.auditLean`): every commit must step the whole game and carry the hash both lean copies
+  agreed on; the log must end the game; the phone's own copy must be the whole game's lean copy. A FALSE REVEAL (a seat
+  naming a card it never turned over) passes its foe's copy and fails here, at that commit.
+- `session.audit()`: null until decided; `{ok, steps}`, `{ok: false, at, seat, why}` (disputed — S5 sends it to the
+  server referee), or `{ok: false, forfeit, why}` when the foe never opens its deck (90 s). The board's result is not
+  overturned on the phone. Drills: `test/leanaudit.test.js`, `test/ui-session.test.js` (S4).
+
 ## v7.83 — The two-phone room plays the lean protocol (M13 S3c, page half)
 
 - **A play.html room is lean**: `ui/session.js` opens `newLobby({lean: true})`. After its board opens, each phone sends

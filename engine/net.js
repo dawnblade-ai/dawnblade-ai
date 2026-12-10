@@ -1155,6 +1155,38 @@ function wsAdapter(socket){
   };
 }
 
+/* ---- the audit (M13 S4, SERVER-LEAN.md "Reveal") -------------------------------------------------------------
+   After the end each seat opens its deck seed (lobby `deckr`); with both open, EITHER phone rebuilds the WHOLE
+   game (the lobby's `matchSpec(lob, {deckSeeds})`, the caller builds and deals it: `o.truth`) and replays the
+   commit log through the reducer. Each commit must (1) step the truth — an action naming a card its seat did not
+   hold, or a step the rules refuse, fails here even though the foe's copy could not tell — and (2) carry the hash
+   both lean copies agreed on: `h` === hash(common(leanCopy(truth, seat))). A false reveal (`rv` naming a card that
+   was not there) passes both copies (the foe's copy believes it) and parts from the truth at that commit. Then the
+   log must END the game, and (`o.mine`) the auditing seat's own copy must be the truth's lean copy, levelled.
+   o: {truth, log, reduce, common, leanCopy, hash, level?, unpack?, mine?: {seat, state}}
+   -> {ok, steps, truth} | {ok: false, at: seq, seat: actor, why} */
+function auditLean(o){
+  const unpack = o.unpack || (a => a), H = o.hash, lc = o.leanCopy, common = o.common;
+  const hOf = st => H(common(lc(st, 0)));
+  let g = o.truth, steps = 0;
+  if(!g || !g.sides) return {ok: false, at: 0, seat: null, why: "no match to replay"};
+  let last = 0;
+  for(const c of (o.log || [])){
+    if(!c || c.seq !== last + 1) return {ok: false, at: c ? c.seq : last + 1, seat: c ? c.seat : null, why: "the log skips from " + last + " to " + (c ? c.seq : "?")};
+    if(g.over) return {ok: false, at: c.seq, seat: c.seat, why: "the log runs past the game's end"};
+    const r = o.reduce(g, unpack(c.action), c.seat);
+    if(r.error) return {ok: false, at: c.seq, seat: c.seat, why: "the rules refuse it on the whole game: " + r.error};
+    g = r.state; steps++; last = c.seq;
+    if(c.h && c.h !== hOf(g)) return {ok: false, at: c.seq, seat: c.seat, why: "the whole game parts from what both copies agreed"};
+  }
+  if(!g.over) return {ok: false, at: last, seat: null, why: "the log stops before the game's end"};
+  if(o.mine){
+    const lv = o.level || (x => x), m = o.mine;
+    if(H(lv(m.state, 0)) !== H(lv(lc(g, m.seat), 0))) return {ok: false, at: last, seat: null, why: "this phone's own copy parts from the whole game"};
+  }
+  return {ok: true, steps, truth: g};
+}
+
 /* WebRTC is not adapted here on purpose: the channel comes from a CDN
    library (Trystero, PeerJS) whose API this module must not depend on.
    The adapter is three lines at the call site —
@@ -1164,5 +1196,5 @@ function wsAdapter(socket){
 
    — and it belongs in the page that loaded the library, not in here. */
 
-return {PROTO, MSG, JOURNAL, CHUNK, createSession, createJudgeSession, loopback, wsAdapter, encodeSaved, decodeSaved};
+return {PROTO, MSG, JOURNAL, CHUNK, createSession, createJudgeSession, auditLean, loopback, wsAdapter, encodeSaved, decodeSaved};
 });

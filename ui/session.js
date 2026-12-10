@@ -257,6 +257,12 @@ function openNetworked(o, env){
      A server table and a judged room still play the referee (until S4). */
   const lean = !server;
   let deckSeed = null, revealed = false;
+  /* S4, THE REVEAL AND THE AUDIT: at the game's end this seat opens its deck seed (lobby `deckr`); once both are open, this
+     phone rebuilds the WHOLE game and replays the log (net.js `auditLean`). `audit` is null until it is decided:
+     {ok, steps} | {ok: false, at, seat, why} | {ok: false, forfeit: seat, why} (the foe never opened its deck in REVEAL_MS).
+     A failed audit is DISPUTED: S5 sends it to the server referee; nothing here overturns the result on the board. */
+  let audit = null, auditT = null, deckShown = false, unpackFn = null;
+  const REVEAL_MS = o.revealMs || 90000;
   let phase = "connecting", seedH = null, openK = null, boardK = null, sentSeed = false, reclaimed = o.how === "server-reclaim", lastState = null, dead = false;
   const rand = o.rand;
   const queue = [];   /* net frames that beat the session */
@@ -291,7 +297,7 @@ function openNetworked(o, env){
     if(dead || !lob || seat == null) return;
     const st = L.stepOf(lob), me = seat;
     if(st === "fault"){ fault(lob.fault); return; }
-    if(sess) return;
+    if(sess){ endgame(); return; }
     if(phase === "connecting") setPhase("lobby");
     if(reclaimed && st !== "ready") return;   /* a reloaded seat already answered every step; the table replays them */
     if(st === "hero" && lob.heroes[me] == null) return say(L.hero(me, o.hero));
@@ -366,6 +372,30 @@ function openNetworked(o, env){
 
   /* THE LEAN TABLE: this phone deals ITS OWN copy (its deck in its own shuffle, the foe's in a stranger's order the view
      masks) and steps it; the host only sequences. No phone ever holds the other's hidden cards. */
+  function endgame(){
+    if(dead || !lob || !lob.lean || !sess || audit) return;
+    const st = sess.state();
+    if(!st || !st.over) return;
+    if(!deckShown && deckSeed != null){ deckShown = true; return say(L.deckReveal(seat, deckSeed)); }
+    if(lob.deckRs && lob.deckRs[0] != null && lob.deckRs[1] != null){ if(auditT){ clearTimeout(auditT); auditT = null; } return decide(runAudit()); }
+    if(!auditT) auditT = setTimeout(() => { auditT = null;
+      if(!audit && !dead) decide({ok: false, forfeit: 1 - seat, why: "the other phone never opened its deck"}); }, REVEAL_MS);
+  }
+  function decide(r){ audit = r; emit({t: "audit", ...r}); }
+  function runAudit(){
+    try {
+      const sp = L.matchSpec(lob, {deckSeeds: lob.deckRs});
+      if(!sp) return {ok: false, at: 0, seat: null, why: "the opened decks do not rebuild this match"};
+      const m = env.DawnBuild.buildMatch(sp, {db, heroes, decks});
+      const g = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, askPitch: [true, true]});
+      const V = env.DawnView;
+      const r = N.auditLean({truth: {...g, lean: true}, log: sess.log(), reduce: env.DawnJudge.reduce, common: V.common, leanCopy: V.leanCopy,
+        hash: env.DawnWire.hash, level: V.level, unpack: unpackFn, mine: {seat, state: sess.state()}});
+      if(r.ok) return {ok: true, steps: r.steps};
+      return {ok: false, at: r.at, seat: r.seat, why: r.why};
+    } catch(e){ return {ok: false, at: 0, seat: null, why: "the audit could not run: " + (e.message || e)}; }
+  }
+
   function beginLean(){
     const spec0 = L.matchSpec(lob, {seat, deckSeed});
     if(!spec0) return fault("This phone's deck did not open its own commitment — leave and open a new table.");
@@ -381,6 +411,7 @@ function openNetworked(o, env){
     /* revealed cards cross slim (a name and its instance fields) and are filled from this phone's card data */
     const pack = a => a && a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.slimCard(r.card, db)}))} : a;
     const unpack = a => a && a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.fatCard(r.card, db)}))} : a;
+    unpackFn = unpack;
     sess = N.createSession({
       seat, host, lean: true, reduce: env.DawnJudge.reduce, legal: env.DawnJudge.legal, seal: env.DawnJudge.seal,
       stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: V.leanCopy(g, seat),
@@ -390,6 +421,8 @@ function openNetworked(o, env){
         lastState = st;
         if(st && st.over) setPhase("ended"); else if(phase === "lobby") setPhase("playing");
         subs.forEach(fn => fn(st));
+        /* after the step returns: the session calls onState BEFORE it logs the commit, and the audit replays the log */
+        if(st && st.over) Promise.resolve().then(endgame);
       },
       onEvent: e => emit(e)
     });
@@ -416,6 +449,8 @@ function openNetworked(o, env){
     seat: seat == null ? 0 : seat, pick: {hero: o.hero, how: o.how}, names: [null, null], heroKeys: [o.hero, null], networked: true, server,
     phase: () => phase, onPhase: fn => { phs.add(fn); return () => phs.delete(fn); },
     lobby: () => lob, code: () => ch && ch.code,
+    /* S4: null until decided (a lean room only): {ok, steps} | {ok: false, at, seat, why} | {ok: false, forfeit, why} */
+    audit: () => audit,
     channel: () => ch,
     /* this phone's own link: null before there is a channel. A server table answers its live status; a room, the last word its channel said */
     link: () => { try { if(server && ch && ch.status) return ch.status(); } catch(e){} return linkSt; },
@@ -500,7 +535,7 @@ function openNetworked(o, env){
       }
       return surface;
     },
-    dispose(){ dead = true; try { ch && ch.close(); } catch(e){} setPhase("closed"); }
+    dispose(){ dead = true; if(auditT){ clearTimeout(auditT); auditT = null; } try { ch && ch.close(); } catch(e){} setPhase("closed"); }
   };
   return surface;
 }

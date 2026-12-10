@@ -177,6 +177,53 @@ test("two phones: a room host and guest negotiate the lobby, deal, play 60 actio
   A.dispose(); B.dispose();
 });
 
+/* M13 S4: a room played to the END opens both deck seeds (lobby `deckr`) and each phone audits the whole game by replaying
+   its log (net.js `auditLean`, drilled hard in test/leanaudit.test.js); a phone whose foe never opens its deck reads a forfeit */
+async function roomToEnd(tag, o){
+  o = o || {};
+  const Peer = fakePeerLib();
+  const mk = (how, hero, pick) => S.openNetworked({how, code: tag, hero, build: BUILD, Peer, rand: T.seeded("s4|" + tag + how), throwPick: () => pick, revealMs: o.revealMs}, env);
+  const A = mk("room-host", H[0], "rock"), B = mk("room-guest", H[1], "scissors");
+  await Promise.all([A.start(), B.start()]);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  for(let i = 0; i < 300 && !(A.state() && B.state() && A.state().sides && B.state().sides); i++) await wait(10);
+  if(o.mute) o.mute(A, B);
+  const quiet = async () => { let same = 0; for(let i = 0; i < 400 && same < 2; i++){ await wait(1); same = A.session().seq() === B.session().seq() ? same + 1 : 0; } };
+  for(let i = 0; i < 4000 && !(A.state().over && B.state().over); i++){
+    await quiet();
+    let moved = false;
+    for(const x of [A, B]){
+      const st = x.state(); if(!st || st.over) continue;
+      const a = SP.act(st, x.seat, {search: false}); if(!a) continue;
+      if(x.submit(a) == null){ moved = true; break; }
+    }
+    if(!moved) await wait(5);
+  }
+  return {A, B, wait};
+}
+test("two phones (S4): a room played to the end opens both decks and each phone's audit of the whole game passes", async () => {
+  const {A, B, wait} = await roomToEnd("FAWN");
+  assert.ok(A.state().over && B.state().over, "the game ended");
+  for(let i = 0; i < 200 && !(A.audit() && B.audit()); i++) await wait(10);
+  for(const p of [A, B]){
+    assert.ok(p.audit() && p.audit().ok, "seat " + p.seat + "'s audit: " + JSON.stringify(p.audit()));
+    assert.strictEqual(p.audit().steps, A.session().log().length);
+    assert.ok(p.lobby().deckRs.every(x => typeof x === "string"), "both deck seeds open");
+    assert.ok(p.events().some(e => e.t === "audit" && e.ok));
+  }
+  assert.deepStrictEqual(A.events().concat(B.events()).filter(e => e.t === "refused" || e.t === "fault"), []);
+  A.dispose(); B.dispose();
+});
+test("two phones (S4): a foe that never opens its deck is a forfeit on the other phone", async () => {
+  /* the guest's lobby frames stop crossing once the game is dealt: its `deckr` never reaches the host */
+  const mute = (A, B) => { const ch = B.channel(), send = ch.send.bind(ch); ch.send = f => f && f.ch === "lobby" ? undefined : send(f); };
+  const {A, B, wait} = await roomToEnd("MUTE", {revealMs: 150, mute});
+  assert.ok(A.state().over, "the game ended");
+  for(let i = 0; i < 100 && !A.audit(); i++) await wait(10);
+  assert.deepStrictEqual([A.audit().ok, A.audit().forfeit], [false, 1], JSON.stringify(A.audit()));
+  A.dispose(); B.dispose();
+});
+
 /* ---- the coin, rematch, the door ---- */
 test("seating(): the coin off the seed, the winner chooses, the AI winner always goes first", () => {
   let p = null, a = null;

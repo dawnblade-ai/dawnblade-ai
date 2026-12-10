@@ -100,7 +100,8 @@ const MSG = {
   SEEDC: "seedc",   /* host (or judge) -> guest(s): my commitment to my half of the seed */
   SEEDG: "seedg",   /* guest (or each player) -> host (or judge): my half, answered after the commitment */
   DECKC: "deckc",   /* LEAN: seat -> seat: my commitment to my own deck seed (and my board) */
-  SEEDR: "seedr"    /* LEAN: host (or judge) -> all: my half of the seed, opened once the answer is in */
+  SEEDR: "seedr",   /* LEAN: host (or judge) -> all: my half of the seed, opened once the answer is in */
+  DECKR: "deckr"    /* LEAN (M13 S4): seat -> seat: my deck seed, opened after the game's end (the audit replays it) */
 };
 
 const STEPS = ["fault", "hero", "throw", "seat", "board", "seed", "ready"];
@@ -141,6 +142,7 @@ function newLobby(o){
        play: its committer opens it (`seedH`) after the answer. */
     lean: !!o.lean || undefined,
     deckCs: o.lean ? [null, null] : undefined,
+    deckRs: o.lean ? [null, null] : undefined,
     seedH: o.lean ? null : undefined
   };
 }
@@ -371,6 +373,19 @@ function reduce(s, m){
       if(typeof m.h !== "string" || SHA.seedCommit(m.h) !== s.seedC) return no("that reveal does not open the seed commitment");
       return {state: {...s, seedH: m.h}, error: null};
     }
+    /* LEAN (M13 S4): a seat opens its own deck seed once the game is over (the SESSION decides when: the lobby does
+       not know the game). Refused unless it opens that seat's commitment — a wrong seed is a refusal the audit
+       reads as no reveal at all, never a duplicate. */
+    case MSG.DECKR: {
+      if(!s.lean) return no("a deck reveal belongs to a lean lobby");
+      if(stepOf(s) !== "ready") return no("too early: a deck is revealed after the match is dealt");
+      if(m.seat !== 0 && m.seat !== 1) return no("only a player reveals a deck");
+      if(s.deckRs[m.seat] != null) return no("seat " + m.seat + " has already revealed its deck", true);
+      if(typeof m.deckSeed !== "string" || !deckOpens(s, m.seat, m.deckSeed)) return no("that deck seed does not open seat " + m.seat + "'s commitment");
+      const deckRs = s.deckRs.slice();
+      deckRs[m.seat] = m.deckSeed;
+      return {state: {...s, deckRs}, error: null};
+    }
   }
   return no("unknown lobby message: " + m.t);
 }
@@ -472,6 +487,7 @@ const seedReveal = (seedH, seat) => ({t: MSG.SEEDR, v: LOBBY_V, seat: seat == nu
 /* LEAN: a seat's own deck seed. Keep `deckSeed` on the phone (until S4's
    reveal), send `msg`. `board` is the seat's normalised board as the lobby
    holds it (`s.boards[seat]`). */
+const deckReveal = (seat, deckSeed) => ({t: MSG.DECKR, v: LOBBY_V, seat, deckSeed});
 function deckCommitMsg(rand, seat, board){ const deckSeed = SHA.nonce(rand); return {deckSeed, msg: {t: MSG.DECKC, v: LOBBY_V, seat, c: deckCommit(seat, deckSeed, board)}}; }
 /* What a throw seal commits to: the round and seat ride inside, so a seal
    from one round or seat cannot be opened as another's. */
@@ -521,5 +537,5 @@ function waitingOn(s){
 
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
-        seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckSeedOf, deckOpens, boardKey};
+        seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, deckSeedOf, deckOpens, boardKey};
 });
