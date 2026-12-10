@@ -1,5 +1,18 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+### PREVIOUS — HANDOFF 50's DONE paragraph + drive note (CEO session_013xG9xAq3JqCQopXB8sE84A, 2026-12-10, at v7.79) (archived 2026-12-10)
+
+**DONE THIS THREAD (handoff 50): v7.79 — J42 + J44, both marked `fixed`.** J42: a held (channel) button fires while the finger is
+down, and the lift clicked whatever lay under the closed sheet; `ui/channel.js` now eats the first pointer click within 500 ms
+of the lift (keyboard clicks are never eaten; drive `ui-drive --only channel`, sabotaged). J44: every prompt sheet shows the
+asking card's printed text (`sh-cardtx`), and a hand sheet shows what you drew THIS TURN (pick tiles wear DRAWN; a hand mode
+gets a DRAWN THIS TURN row; `ui/table.js` keeps the turn's first hand, `view.fresh`/`freshCards`). Driven on J44's own game
+(seed 909273182, seat-0 actions replayed through `DawnUIApp.session().submit`, `&first=1`): a reusable way to reach a report's
+state on the real page (script idea: filter `replay.actions` to `s:0`, retry each until accepted, skip after 10 s).
+**PRE-EXISTING DRIVE FAILURE (found at v7.79, identical on v7.78 main):** `tools/ui-drive.js --only play` → `play+rx 393x660`
+(dorinthea vs kayo seed 2) "life totals never changed" (turn 11, life 20/20, 112 taps). Every other section passes. Find why
+neither side takes damage at that size (a sheet the drive never answers? `sheets 0`) before the next UI release.
+
 ### PREVIOUS — HANDOFF 42's DONE paragraph + NEXT (CEO session_013xG9xCrWuf57BQCFLQ8sSA, 2026-12-09, at v7.71) (archived 2026-12-09)
 
 **DONE THIS THREAD (handoff 42): v7.71 SHIPPED** — three hidden-info LEAKS the lean spike found (each was also a divergence):
