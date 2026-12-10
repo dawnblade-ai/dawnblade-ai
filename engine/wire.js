@@ -399,7 +399,7 @@
    that cannot reach the cost (the owner declines), and an `rv` may name a slot of the foe's known-bottom block (a
    `deck` entry whose card is real, not a placeholder: the lean seat swaps it in) (M13 S2). A v60 peer would resolve
    the damage the other asked about. */
-const WIRE_V = 61;
+const WIRE_V = 62;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------
@@ -431,7 +431,7 @@ const NON_CARD_SIDE_FIELDS = [
   "runeHitNext","amp","ward","awd","wardTurn","awdTurn","arcShield",
   "lifeLock","namedBuff","dracNext","dracChain","dracCard","marked","hist",
   "blockH","blockG","blockRx","blockedHand","chainBlocked","intimidated","paySel",
-  "nextTurn","askPitch"
+  "nextTurn","askPitch","shuf"
 ];
 
 /* Per-instance by construction: never part of a dictionary entry. `uid`

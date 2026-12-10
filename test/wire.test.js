@@ -398,10 +398,11 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 58 -> 59 AT v7.72: a pick prompt's and a fuse pending's `veiled` — fields of the prompt and pending, which ship whole; the digest holds. */
   /* 59 -> 60 AT v7.73: a `discost` pending's `veiled` — a field of the pending, which ships whole; the digest holds. */
   /* 60 -> 61 AT v7.74: the Pox sheet opens on a veiled hand; an `rv` entry may name a known-bottom slot — no shape change, the digest holds. */
-  assert.equal(W.WIRE_V, 61,
+  /* 61 -> 62 AT v7.80: a side gains `shuf` (the owner-private shuffle stream, M13 S3c; the foe's view holds it hidden) — a NON-card side field: the ledger list moves, so the digest moves. */
+  assert.equal(W.WIRE_V, 62,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
-  assert.equal(h, 1846597027,
+  assert.equal(h, 2580763399,
     "the payload SHAPE moved and WIRE_V did not. A stale key decodes fine (the " +
     "lists are read by name) — what breaks is the FINGERPRINT, so two honest " +
     "peers desync on the opening state instead of being refused at the handshake.");

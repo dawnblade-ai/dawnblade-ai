@@ -28,7 +28,7 @@
              the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|states|play|mat|targets|channel]
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|states|play|playrx|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -1506,7 +1506,12 @@ async function runPlay(pw, browser, engine, opts){
     refusals = events.filter(e => e.t === "refused").length;
     const fin = await snap();
     if(fin.turn < turns * 2) res.bad.push(`play: only reached turn ${fin.turn} (wanted ${turns * 2})` + (fin.over ? " — the game ended" : ""));
-    if(lives.length < 2) res.bad.push("play: life totals never changed");
+    if(lives.length < 2){
+      res.bad.push("play: life totals never changed");
+      /* say WHY: the feed's last lines (what each seat played, what was blocked) */
+      const tail = await P.evaluate(() => (DawnUIApp.session().state().feed || []).map(f => typeof f === "string" ? f : (f && (f.t || f.text)) || "").filter(Boolean).slice(-60));
+      tail.forEach(l => res.bad.push("  feed: " + String(l).slice(0, 160)));
+    }
     if(opts.needs && !fin.over){
       if(!did.defended) res.bad.push("play: you never defended");
       if(!did.arsenal && !did.reaction) res.bad.push("play: you never set an arsenal card or played a reaction");
@@ -1578,7 +1583,7 @@ async function main(){
       if(want("mat")) for(const vp of VIEWPORTS) report(await runMat(pw, browser, engine, vp, o), "mat");
       if(want("mat") && engine === "chromium") report(await runPanFrames(pw, browser, engine, o), "panfps");
       if(want("play")) report(await runPlay(pw, browser, engine, { ...o, turns: +arg("--turns") || 5, needs: true, pace: arg("--pace"), vp: arg("--vp") ? arg("--vp").split("x").map(Number) : null }), "play");
-      if(want("play")) report(await runPlay(pw, browser, engine, { ...o, turns: 5, needs: true, hero: "dorinthea", foe: "kayo", seed: "2", reactions: true, pace: arg("--pace") }), "play+rx");
+      if(want("play") || want("playrx")) report(await runPlay(pw, browser, engine, { ...o, turns: 5, needs: true, hero: "dorinthea", foe: "kayo", seed: "2", reactions: true, pace: arg("--pace") }), "play+rx");
       if(want("frames") && engine === "chromium") report(await runPlay(pw, browser, engine, { ...o, turns: +arg("--turns") || 5, needs: true, throttle: 4, pace: arg("--pace"), search: arg("--search") || "0", trace: arg("--trace") }), "frames");
       if(want("frames") && engine === "chromium" && arg("--search") == null) report(await runPlay(pw, browser, engine, { ...o, turns: +arg("--turns") || 5, needs: true, throttle: 4, pace: arg("--pace"), informational: true }), "frames+AI");
     } finally { await browser.close(); }

@@ -196,6 +196,19 @@ function makeEffects(ctx){
   const {L, act, actMut, actorOf, bAct, bFoe, db, foe, foeMut,
          gy, gyDisc, had6ThisTurn, mkRune, openPrompt, tokSeq, typeAbbr, winCheck} = ctx;
 
+  /* SHUFFLE THE ACTOR'S DECK (both deck-shuffle sites). A shuffle ends every known slot (engine/view.js). A seat with an
+     owner-private stream (`side.shuf`, M13 S3c, build.js `withShuf`) shuffles with it, never the joint `g.rng`, so the foe
+     cannot follow a slot it knew; on the foe's lean copy the stream is hidden and the order is only forgotten (the slots
+     are placeholders there). Otherwise the joint stream, stored back (rng.js's founding discipline). */
+  function shuffleDeck(n){
+    const deck = (act(n).deck || []).map(G.unknown), own = act(n).shuf;
+    if(own && own.hidden){ actMut(n).deck = deck; return n; }
+    const sh = rngShuffle(own || n.rng, deck);
+    if(own) actMut(n).shuf = sh.rng; else n.rng = sh.rng;
+    actMut(n).deck = sh.arr;
+    return n;
+  }
+
   /* WHAT A DISCARD TRIGGERS. Kayo prints: "The first time you discard a
      card with 6 or more {p} during EACH OF YOUR ACTION PHASES, create a
      Might token." Three things in that sentence do work and all three are
@@ -7086,9 +7099,7 @@ function makeEffects(ctx){
        `act(n)` rather than the ambient actor (v3.46's inversion). */
     if(p.tag === "pick" && p.shuffleDraw && (r.picked || []).length){
       const back = r.picked.length;
-      const sh = rngShuffle(n.rng, (act(n).deck || []).map(G.unknown));  /* a shuffle ends every known slot (engine/view.js) */
-      n.rng = sh.rng;
-      actMut(n).deck = sh.arr;
+      n = shuffleDeck(n);
       /* NO VERB TO INFLECT, AND THE SEAT IS STILL NAMED (v2.83, v4.22).
          The subject would need `sv` and the possessive `sp`, and the seat
          that shuffles is the seat whose deck it is — "Dash shuffles 3
@@ -7127,9 +7138,7 @@ function makeEffects(ctx){
        itself, which is what the printed REVEAL is, so this line says only
        what the shuffle did. */
     if(p.tag === "pick" && p.shuffleAfter){
-      const sh = rngShuffle(n.rng, (act(n).deck || []).map(G.unknown));  /* a shuffle ends every known slot (engine/view.js) */
-      n.rng = sh.rng;
-      actMut(n).deck = sh.arr;
+      n = shuffleDeck(n);
       n = L(n, `${p.src || "Search"}: ${sp(act(n))} deck is shuffled.`);
     }
     /* A `defBuff` IN AN ANSWERED PAYLOAD IS THE NAMED DEFENDER'S (v4.53).

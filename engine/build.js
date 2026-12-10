@@ -1142,6 +1142,19 @@ function buildVanilla(list, gearNames, db, rng, ctr, o){
    threading and its build order are identical to a hero's — the seat is
    filled differently, it is not a different KIND of seat, which is what
    keeps `judge.reduce` unable to tell them apart. */
+/* THE OWNER-PRIVATE SHUFFLE STREAM (M13 S3c, v7.80). A seat with its own deck seed also shuffles its deck MID-GAME
+   with its own stream (`side.shuf`), never the joint `g.rng`: with the joint stream the foe could compute the
+   permutation and follow every slot it knew (a revealed top, a known bottom) through the shuffle. The foe's view holds
+   `view.RNG_HIDDEN` there, and its copy only forgets the order (every slot already a placeholder). The stream is
+   revealed with the deck seed at the game's end (S4), so the audit replays it exactly. Without a private seed the
+   joint stream shuffles, as before. A seat's OWN copy of a private table (`seeds: [mine, null]`, lobby.js `matchSpec`)
+   holds the foe's stream as hidden, exactly as the foe's view of the full game shows it. */
+function withShuf(b, seed, stranger){
+  if(seed != null && seed !== false) b.shuf = RNG.make(RNG.seedFrom(String(seed) + ":shuffle"));
+  else if(stranger) b.shuf = {seed: 0, s: 0, n: 0, hidden: true};   /* view.js's RNG_HIDDEN: the foe's private stream, unknown here */
+  return b;
+}
+
 function buildMatch(spec, o){
   o = o || {};
   const ctr = {n: o.ctr0 || 0};
@@ -1152,16 +1165,17 @@ function buildMatch(spec, o){
        and the foe never needs it to play (only to audit, at the reveal).
        Without it the table seed deals both, as before. */
     const own = spec.seeds && spec.seeds[i] != null;
+    const stranger = !!(spec.seeds && spec.seeds.some(x => x != null));
     const rng = RNG.make(RNG.seedFrom(own ? String(spec.seeds[i]) + ":deck" : buildSeed(spec.seed, i)));
     if(key == null){
       const v = o.vanilla;
       if(!v) throw new Error("buildMatch: seat " + i + " is the dummy and no vanilla pile was given");
-      return buildVanilla(v.deck, v.gear, o.db, rng, ctr, v).b;
+      return withShuf(buildVanilla(v.deck, v.gear, o.db, rng, ctr, v).b, own && spec.seeds[i], !own && stranger);
     }
     const h = o.heroes[key], d = o.decks[key];
     if(!h) throw new Error("buildMatch: no hero entry for " + key);
     if(!d) throw new Error("buildMatch: no deck for " + key);
-    return buildSide(h, d, o.db, spec.boards[i] || {}, rng, ctr).b;
+    return withShuf(buildSide(h, d, o.db, spec.boards[i] || {}, rng, ctr).b, own && spec.seeds[i], !own && stranger);
   });
   return {builds, first: spec.first, seed: spec.seed,
           heroKeys: spec.heroes.slice(),

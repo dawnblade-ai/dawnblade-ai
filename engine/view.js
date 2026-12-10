@@ -247,6 +247,7 @@ function mask(g, seat, lean){
   const sides = g.sides.map((sd, owner) => {
     if(lean && owner === seat) return sd;
     const h = sl[owner], o = {...sd}, deck = sd.deck || [], foe = owner !== seat;
+    if(foe && sd.shuf) o.shuf = RNG_HIDDEN;   /* the owner's private shuffle stream (M13 S3c) */
     for(const f of KEYED){ const m = redactKeyed(sd[f], hid); if(m !== sd[f]) o[f] = m; }
     if(sd.hist && sd.hist.wpnHits){ const m = redactKeyed(sd.hist.wpnHits, hid); if(m !== sd.hist.wpnHits) o.hist = {...sd.hist, wpnHits: m}; }
     const unseen = lean ? (sd.unseen || []).slice() : [], unseenGear = lean ? (sd.unseenGear || []).slice() : [];

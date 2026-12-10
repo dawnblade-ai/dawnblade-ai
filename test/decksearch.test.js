@@ -387,3 +387,43 @@ test("the sheet opens at the first DRAIN, and for this card that is unobservable
   assert.equal(P.rxAllowed(pf, "defense-reaction"), false,
     "…nor the defender's — the delay costs its controller no line of play");
 });
+
+/* ---- 5. THE OWNER-PRIVATE SHUFFLE STREAM (M13 S3c, v7.80) -------------
+   A seat with its own deck seed shuffles mid-game with ITS OWN stream (`side.shuf`, build.js `withShuf`): the joint
+   `g.rng` is public on a lean table, and a joint shuffle would let the foe follow every slot it knew. The foe's view
+   hides the stream, and the foe's lean copy only forgets the order. */
+const RNG = require("../engine/rng.js");
+const V = require("../engine/view.js");
+
+test("DRIVEN: a private stream shuffles the deck and the joint stream stays put", {skip}, () => {
+  const {game} = openSheet();
+  const g0 = {...game, sides: game.sides.map((s, i) => i === 0 ? {...s, shuf: RNG.make(RNG.seedFrom("mine:shuffle"))} : s)};
+  const take = R(R(g0, {t: "promptSel", i: 0}, 0), {t: "promptConfirm"}, 0);
+  assert.equal(take.rng.n, g0.rng.n, "the joint stream is untouched — the foe cannot compute this shuffle");
+  assert.ok(take.sides[0].shuf.n > g0.sides[0].shuf.n, "the owner's stream advanced and was stored back");
+  assert.equal(take.sides[0].shuf.seed, g0.sides[0].shuf.seed, "…and it is still the owner's own stream");
+  assert.notEqual(order(take), order(g0), "and the order is destroyed");
+  assert.equal(V.view(take, 1).sides[0].shuf.hidden, true, "the foe's view hides the stream");
+  assert.equal(V.view(take, 0).sides[0].shuf.n, take.sides[0].shuf.n, "the owner's own view keeps it");
+  P.fxReset();
+});
+
+test("DRIVEN: on the foe's copy (stream hidden) the shuffle forgets the order and steps nothing", {skip}, () => {
+  const {game} = openSheet();
+  const g0 = {...game, sides: game.sides.map((s, i) => i === 0 ? {...s, shuf: V.RNG_HIDDEN} : s)};
+  const take = R(R(g0, {t: "promptSel", i: 0}, 0), {t: "promptConfirm"}, 0);
+  assert.equal(take.rng.n, g0.rng.n, "no joint draw");
+  assert.equal(take.sides[0].shuf, V.RNG_HIDDEN, "the hidden stream is never stepped");
+  assert.equal(take.sides[0].deck.length, 7);
+  P.fxReset();
+});
+
+test("buildMatch: a private deck seed brings its own shuffle stream; a stranger's is hidden; the table seed brings none", () => {
+  const B = require("../engine/build.js");
+  const fake = {deck: [], gear: [], hp: 20, int: 4};
+  const m = B.buildMatch({heroes: [null, null], boards: [{}, {}], seed: "t", seeds: ["a", null], first: 0}, {vanilla: fake, db: {}});
+  assert.equal(m.builds[0].shuf.seed, RNG.make(RNG.seedFrom("a:shuffle")).seed, "seat 0's stream is its own seed's");
+  assert.equal(m.builds[1].shuf.hidden, true, "seat 1's seed is a stranger's on this copy: its stream is hidden, as the foe's view shows it");
+  const plain = B.buildMatch({heroes: [null, null], boards: [{}, {}], seed: "t", first: 0}, {vanilla: fake, db: {}});
+  assert.equal(plain.builds[0].shuf, undefined, "no private seeds: the joint stream shuffles both decks");
+});

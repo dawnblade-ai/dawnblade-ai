@@ -1025,7 +1025,8 @@ function newMatch(o){
          `build.js` splices the card out of the deck and stamps `_gy: 0`,
          so it is here rather than being re-derived: one place decides
          which card, both boards place it. */
-      grave: b.startGrave ? [b.startGrave] : []
+      grave: b.startGrave ? [b.startGrave] : [],
+      shuf: b.shuf || null
     }), b.startItem);
   });
 
@@ -1054,7 +1055,7 @@ function newMatch(o){
   /* `startGrave` is a COPY of a dealt card, read only above: nulled in the game (M13 S2, lean spike) — it can
      follow its card back into a hidden hand, so a view would hide it, then show it again once played, a toggle a
      lean seat cannot reproduce */
-  const rulesBuild = b => { const {deck, gear, startGrave, ...rest} = b || {};
+  const rulesBuild = b => { const {deck, gear, startGrave, shuf, ...rest} = b || {};   /* `shuf` is the seat's private stream (M13 S3c): dealt into its side, never a game key both seats see */
     rest.startGrave = null;   /* the key stays (build.js PASSIVES census); its card does not */
     if(rest.heroRec && rest.heroRec.prs){ const {prs, ...hr} = rest.heroRec; rest.heroRec = hr; }
     if(rest.heroRec && rest.heroRec.pr) rest.heroRec = {...rest.heroRec, pr: slimPr(rest.heroRec.pr)};

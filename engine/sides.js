@@ -46,6 +46,8 @@ const SIDE_FIELDS = [
   "deck","hand","arsenal","pitch","grave","banish","soul","board","gear",
   /* economy: floating resources, action points, fizzled resources */
   "res","ap","wasted",
+  /* the owner-private shuffle stream (M13 S3c), hidden from the foe (view.js) */
+  "shuf",
   /* counters and statuses that live on a hero */
   "counters","weaponUsed","heroTapped","buffNext","buffQ","atkBuff","defMod","gaNext","gaNextQ","costOff","instantNextQ","defCapNext","defActionBuff","wardNext","runeHitNext","hitNext","ctrEnd",
   /* `frost` RETIRED in v2.74, `rot` and `fra` in v3.09 — and `rune` in
@@ -191,6 +193,8 @@ function makeSide(o){
        nothing seeds them, and widening a shape ahead of a caller is how a
        field arrives with no reader (this file's own lesson at v3.82). */
     pitch: [], grave: o.grave || [], banish: [], soul: [], board: o.board || [], gear: o.gear || [],
+    /* the owner-private shuffle stream (M13 S3c; build.js `withShuf`), null when the joint g.rng shuffles */
+    shuf: o.shuf || null,
     res: 0, ap: 1, wasted: 0,
     counters: {}, weaponUsed: {}, heroTapped: false, buffNext: 0, buffQ: [], atkBuff: [], defMod: [], gaNext: false, gaNextQ: [], costOff: [], instantNextQ: [], defCapNext: [], defActionBuff: 0, wardNext: [], runeHitNext: 0, hitNext: [], ctrEnd: [],
     amp: 0, ward: 0, awd: 0, wardTurn: 0, awdTurn: 0,

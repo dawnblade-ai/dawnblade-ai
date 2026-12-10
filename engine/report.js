@@ -58,6 +58,7 @@ function seat(sd){
     name: sd.name, hero: sd.hero, heroKey: sd.heroKey,
     hp: sd.hp, maxHp: sd.maxHp, int: sd.int, baseInt: sd.baseInt,
     res: sd.res, ap: sd.ap, wasted: sd.wasted, askPitch: !!sd.askPitch,
+    shuf: sd.shuf ? (sd.shuf.hidden ? "hidden" : "n" + sd.shuf.n) : null,   /* the private shuffle stream: its count, never its seed */
     counts: {deck: list(sd.deck).length, hand: list(sd.hand).length, grave: list(sd.grave).length,
       pitch: list(sd.pitch).length, banish: list(sd.banish).length, soul: list(sd.soul).length,
       board: list(sd.board).length, gear: list(sd.gear).length, arsenal: sd.arsenal ? 1 : 0},
