@@ -203,6 +203,13 @@ function model(p, view, ui){
      because they only edit the answer being built. */
   if(m.primary && m.tag !== "reveal" && !m.waiting) m.primary.hold = HOLD_MS;
   if(m.secondary && (m.secondary.actions || []).some(function(a){ return a.t === "promptConfirm"; })) m.secondary.hold = HOLD_MS;
+  /* J44 (v7.79): a hand card drawn this turn wears DRAWN, so a "draw, then put one back" shows which card just came in.
+     `view.fresh` is the table's own set of this seat's uids that entered the hand since its turn began (ui/table.js). */
+  if(view.fresh && view.fresh.size) m.items.forEach(function(it){ var c = it.card; if(c && c.uid != null && !c.hidden && view.fresh.has(String(c.uid))) it.fresh = true; });
+  /* a mode that speaks of your hand ("top or bottom", then a card from your hand) shows the cards drawn this turn above its modes */
+  if(m.layout === "modes" && !m.waiting && (view.freshCards || []).length &&
+     /\bhand\b/i.test([p.title, p.hint].concat((p.options || []).map(function(o){ return o.label; })).join(" ")))
+    m.drawn = view.freshCards.filter(function(c){ return c && !c.hidden; }).map(cardItem);
   m.answers = answersOf(m);
   return m;
 }
@@ -235,6 +242,7 @@ function CardTile(p){
   return html`<button type="button" class=${cls} data-b=${"tile-" + it.i} aria-pressed=${it.selected ? "true" : "false"} aria-label=${it.name} aria-disabled=${it.enabled ? "false" : "true"} onClick=${tap}>
     ${it.hidden ? html`<span class="sh-back"></span>` : html`<${Thumb} card=${it.card} name=${it.name}/>`}
     ${it.num ? html`<span class="sh-num">${it.num}</span>` : null}
+    ${it.fresh ? html`<span class="sh-fresh" data-b=${"fresh-" + it.i}>DRAWN</span>` : null}
     <span class="sh-nm">${it.name}</span>
     ${it.sub ? html`<span class="sh-sub">${it.sub}</span>` : null}
     ${it.selected ? html`<span class="sh-tick" aria-hidden="true">✓</span>` : null}
@@ -254,7 +262,8 @@ function Btn(p){
 function Body(p){
   var m = p.m, tap = p.tap;
   if(m.layout === "modes")
-    return html`<div class="sh-modes">${m.items.map(function(it){
+    return html`${m.drawn && m.drawn.length ? html`<div class="sh-drawn" data-b="drawn"><span class="sh-lanelbl">DRAWN THIS TURN</span><div class="sh-drawnrow">${m.drawn.map(function(it){
+      return html`<span class="sh-dcard" data-b=${"drawn-" + it.i}><${Thumb} card=${it.card} name=${it.name}/><span class="sh-nm">${it.name}</span></span>`; })}</div></div>` : null}<div class="sh-modes">${m.items.map(function(it){
       return html`<button type="button" class=${"sh-mode" + (it.selected ? " on" : "") + (it.enabled ? "" : " off")} data-b=${"mode-" + it.i} aria-pressed=${it.selected ? "true" : "false"} aria-disabled=${it.enabled ? "false" : "true"} onClick=${function(){ tap(it); }}>
         <span class="sh-radio"></span><span class="sh-modetx"><b><${Glyphs} s=${it.label}/></b>${it.text ? html`<small><${Glyphs} s=${it.text}/></small>` : null}${it.why ? html`<em class="sh-why">${it.why}</em>` : null}</span></button>`;
     })}</div>`;
@@ -304,6 +313,8 @@ function Sheet(props){
   var go = function(b){ send(b.actions); };
   var tap = function(it){ if(it.local) setUi(function(u){ return Object.assign({}, u, it.local); }); else send(it.actions); };
   var srcCard = view.cardOf && m.source.name ? view.cardOf(m.source.name) : null;     /* no card found: the name alone is shown on a plain face, never a placeholder */
+  /* J44 (v7.79): the asking card's printed text, so the question reads against what the card does */
+  var srcTx = srcCard && srcCard.tx ? String(srcCard.tx).split("\n").filter(Boolean) : [];
   var cn = m.layout === "waiting" ? "sh-sheet waiting" : "sh-sheet " + m.layout;
   return html`<div class="sh-wrap" data-b="prompt" ref=${wrap}>
     <div class="sh-scrim" ref=${scrimEl}></div>
@@ -316,6 +327,7 @@ function Sheet(props){
           ${m.hint ? html`<p class="sh-hint"><${Glyphs} s=${m.hint}/></p>` : null}
         </div>
       </div>
+      ${srcTx.length && !m.waiting ? html`<div class="sh-cardtx" data-b="source-text">${srcTx.map(function(l){ return html`<p><${Glyphs} s=${l.replace(/\*\*/g, "")}/></p>`; })}</div>` : null}
       ${m.waiting ? null : html`<div class="sh-body" data-b="body"><${Body} m=${m} tap=${tap} go=${go}/></div>`}
       ${m.waiting ? null : html`<div class="sh-foot" data-b="foot">
         ${m.reason ? html`<div class="sh-reason" data-b="reason">${m.reason}</div>` : null}

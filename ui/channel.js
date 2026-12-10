@@ -29,6 +29,25 @@ function cue(){
   try { const A = root.DawnUIAudio, au = A && (A.cue ? A : A.shared); if(au && au.cue) au.cue("select", {gain: .8}); } catch(e){}
 }
 
+/* THE RELEASE AFTER A FIRE (J42, v7.79): a charge fires while the finger is still down, and what it answers often closes the sheet
+   under it; the finger's lift then makes a click wherever it lands (iOS aims it at the element now under the point) — a pay sheet's
+   DON'T PAY opened the menu beneath it. The first pointer click (detail > 0) after a fire, if it comes within SWALLOW_MS of the lift, is that lift's: it is eaten in
+   the capture phase, once. A keyboard click (detail 0) is never eaten. */
+const SWALLOW_MS = 500;
+let firedAt = 0, liftAt = 0;
+function lift(){ if(firedAt && !liftAt) liftAt = Date.now(); }
+function swallow(e){
+  if(!firedAt || e.detail === 0) return;
+  const now = Date.now(), ours = now - firedAt < 8000 && (!liftAt || now - liftAt < SWALLOW_MS);
+  firedAt = liftAt = 0;
+  if(ours){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+}
+function armSwallow(){ firedAt = Date.now(); liftAt = 0; }
+if(root.document && root.document.addEventListener){
+  root.document.addEventListener("click", swallow, true);
+  ["pointerup", "pointercancel"].forEach(n => root.document.addEventListener(n, lift, true));
+}
+
 /* <ChannelButton ms cls b label disabled armKey onFire/>: `armKey` names what the button would do; when it changes mid-hold
    (the state moved under the finger) the charge is dropped, never fired at the new action */
 function ChannelButton(p){
@@ -46,7 +65,7 @@ function ChannelButton(p){
     /* restart the fill from empty (a class removed and added in one frame does not restart a CSS animation) */
     void R.el.offsetWidth; R.el.classList.add("charging");
     const fire = p.onFire;
-    R.t = root.setTimeout(() => { R.t = 0; const el = R.el; stop(); R.fired = Date.now(); if(el){ el.classList.add("fired"); root.setTimeout(() => el.classList.remove("fired"), 260); } cue(); fire(); }, ms);
+    R.t = root.setTimeout(() => { R.t = 0; const el = R.el; stop(); R.fired = Date.now(); armSwallow(); if(el){ el.classList.add("fired"); root.setTimeout(() => el.classList.remove("fired"), 260); } cue(); fire(); }, ms);
   };
   const up = e => { if(R.id != null && e.pointerId === R.id) stop(); };
   const click = e => {

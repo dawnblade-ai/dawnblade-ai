@@ -988,8 +988,13 @@ async function runChannel(pw, browser, engine, vp, opts){
     let mid = await hold(400);
     ask(mid.charging, "CH: a held play button does not show its charge (.charging)");
     ask(!(await P.evaluate(() => { const s = DawnUIApp.session().state(); return !!(s.pending || s.pend || (s.stack || []).length); })), "CH: a 0.4 s press fired a 1 s play");
+    /* J42 (v7.79): the lift after a fire makes a click; it must reach nothing (it opened the menu under a closed pay sheet) */
+    await P.evaluate(() => { window.__lift = 0; document.addEventListener("click", () => { window.__lift++; }); });
     await hold(1250);
     ask(await P.evaluate(() => { const s = DawnUIApp.session().state(); return !!(s.pending || s.pend || (s.stack || []).length) || s.sides[0].hand.length < 4; }), "CH: a 1.25 s hold did not make the play");
+    ask(await P.evaluate(() => window.__lift) === 0, "CH: the lift after a fired hold reached the page as a click (J42)");
+    ask(await P.evaluate(() => { const b = document.querySelector('.hub [data-b="primary"]'); b.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })); return window.__lift; }) === 1,
+      "CH: a later tap is eaten too (the lift swallow must be once)");
     /* back to rest: cancel a payment if one opened */
     if(await P.evaluate(() => { const s = DawnUIApp.session().state(); return !!(s.pending && s.pending.kind === "pay"); })) { await P.locator('.hub [data-b="hub-left"]').click(); await P.waitForTimeout(150); }
     if(/^end turn$/i.test(await primaryText(P))){

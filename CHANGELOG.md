@@ -1,3 +1,14 @@
+## v7.79 — The lift after a hold, and a prompt that reads its card (J42, J44)
+
+- **J42: "don't pay" opened the menu.** A held (channel) button fires while the finger is still down; what it answers often
+  closes the sheet under it, and the finger's lift then clicked whatever lay beneath. `ui/channel.js` now eats the first
+  pointer click after a fire when it comes within 500 ms of the lift (a keyboard click is never eaten). Drive:
+  `tools/ui-drive.js --only channel` (the lift reaches nothing; a later tap still does; sabotaged: without it, it fails).
+- **J44: Stroke of Foresight's prompt.** Every engine prompt's sheet now shows the asking card's printed text under the
+  question, and a sheet about your hand shows what you drew this turn: a pick's tiles wear DRAWN, a mode that speaks of
+  your hand ("top or bottom", then a card from your hand) shows a DRAWN THIS TURN row. The table keeps the hand as the
+  turn first showed it (`ui/table.js`, `view.fresh`). Drill: `test/ui-prompts.test.js` "J44"; driven on J44's own game.
+
 ## v7.78 — Sealed sideboards (RULING, user, 2026-12-10)
 
 - **"We shouldn't see our opponent's sideboard choices before the game starts."** The lobby's board step is now a seal

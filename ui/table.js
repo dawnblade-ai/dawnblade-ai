@@ -441,7 +441,12 @@ function Live(p){
       (v.stack || []).map(e => e && e.card), v.pend ? [v.pend.card] : [], v.featured ? [v.featured.card] : []);
     return pool.find(c => c && c.name === name && !c.hidden) || null;
   };
-  on.prompt = pr ? {p: pr, key: [pr.src, pr.tag, pr.title].join("|"), view: {seat: me, names: s.names.map(firstName), cardOf: cardNamed}} : null;
+  /* J44 (v7.79): this seat's hand as the turn first showed it; a uid that joined it since was drawn (or returned) this turn, and a
+     sheet's tile says DRAWN — "draw, then put one back" shows which card just came in */
+  { const hu = (v.sides[me].hand || []).map(c => String(c.uid));
+    if(RT.turnHand == null || RT.turnHand.turn !== v.turn) RT.turnHand = {turn: v.turn, uids: new Set(hu)}; }
+  const freshCards = (v.sides[me].hand || []).filter(c => !RT.turnHand.uids.has(String(c.uid))), fresh = new Set(freshCards.map(c => String(c.uid)));
+  on.prompt = pr ? {p: pr, key: [pr.src, pr.tag, pr.title].join("|"), view: {seat: me, names: s.names.map(firstName), cardOf: cardNamed, fresh, freshCards}} : null;
   on.answer = a => submit(a);
   m.prompted = !!on.prompt;
   /* what owns the touch: a sheet over the table (a prompt, an options sheet), read by the pager's gestures; the app's overlays say so through `paused` */

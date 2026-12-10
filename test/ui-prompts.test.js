@@ -166,6 +166,19 @@ test("an empty veiled search reads NOTHING MATCHES with one CONTINUE that confir
   assert.equal(m.secondary, null, "no second button");
 });
 
+test("J44 (v7.79): a hand card drawn this turn wears DRAWN on a pick; a hidden card or an unnamed view marks nothing", () => {
+  const p = {tag: "pick", side: 0, src: "Stroke of Foresight", zone: "hand", to: "deckTop", min: 1, max: 1, title: "Put a card",
+    cards: [{uid: 11, name: "Old"}, {uid: 12, name: "New"}, {uid: 13, name: "Veiled", hidden: true}], sel: []};
+  const m = S.model(p, {seat: 0, fresh: new Set(["12", "13"])});
+  assert.deepEqual(m.items.map(it => !!it.fresh), [false, true, false]);
+  assert.ok(S.model(p, {seat: 0}).items.every(it => !it.fresh), "no fresh set: nothing marked");
+  const mo = {tag: "modal", side: 0, src: "Stroke of Foresight", title: "Top or bottom of your deck?", hint: "Then choose a card from your hand to put there.",
+    options: [{label: "Put a card from your hand on top of your deck"}, {label: "Put a card from your hand on the bottom of your deck"}], sel: []};
+  const fc = [{uid: 12, name: "New"}, {uid: 13, hidden: true}];
+  assert.deepEqual(S.model(mo, {seat: 0, freshCards: fc}).drawn.map(it => it.name), ["New"], "a hand mode shows what was drawn (never a hidden card)");
+  assert.equal(S.model({...mo, title: "Choose one", hint: "", options: [{label: "Gain 1 life"}]}, {seat: 0, freshCards: fc}).drawn, undefined, "a mode not about the hand shows none");
+});
+
 test("shapes: pay, soak, modal, pick, opt and alloc read as the F5 spec says", () => {
   const v = variants(), M = (k, ui) => S.model(v[k], {seat: 0}, ui);
   /* pay: PAY n is dark when the seat cannot reach it, DON'T PAY never is; both choose then confirm */
