@@ -4,17 +4,29 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 48 — CEO session_013xG9x8XckN4iKcyd9ofN1U, 2026-12-10, at v7.77)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 49 — CEO session_013xG9xB4DJveTtumSduTyaZ, 2026-12-10, at v7.78)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), CHANGELOG v7.77, `engine/lobby.js`
-(grep `lean`/`DECKC`/`SEEDR`), `engine/net.js` lines 1-80 + its host/guest step path.** Grep everything else. (Handoff 47 → QUEUE-ARCHIVE.md.)
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), CHANGELOG v7.77–v7.78, `engine/lobby.js`
+(grep `lean`/`DECKC`/`SEEDR`/`BOARDC`), `engine/net.js` lines 1-80 + its host/guest step path.** Grep everything else. (Handoff 48 → QUEUE-ARCHIVE.md.)
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 48: fixed 25 · seen 5 · wontfix 7; `show <id>
+**DONE THIS THREAD (handoff 49): v7.78 — SEALED SIDEBOARDS.** RULING (user, 2026-12-10, `docs/ALPHA.md` §1): "we shouldn't see our
+opponent's sideboard choices before the game starts." The board step is seal-then-open like the throw (LOBBY_V 5): `L.sideboard(seat,
+gearIdx, cuts, rand) → {board, seal, open}`; `board` is refused before BOTH `boardc` seals and unless it opens its own (`L.canOpenBoard`).
+Both pages + every helper/drive updated. **Not yet hidden: the CUTS after both seal** (the plain host referees the full game). S3c
+must finish the ruling: in a lean game a seat sends only what play makes public (its worn gear + deck size; the foe's deck is opaque
+uids), the cuts stay inside `deckc` and open at the game's end (S4). A reloaded seat between its seal and open loses its `open`
+(same as the throw's `openK`) — fine while reclaim replays only at `ready`.
+**NEW REPORTS (marked `seen`, UI, iPhone, v7.76 Dorinthea vs Viserai):** J42 "don't pay" on Refraction Bolters' pay sheet opens the
+menu right after (a tap falls through — `replay J42`); J44 Stroke of Foresight's prompt: show the card's text and WHICH card was drawn;
+J43 WISH: a big red "possession arrow" pointing at the seat with priority, maybe a glow around the board edge. J42/J44 are one small
+UI release; J43 is a design pass (mock it first, the user's call).
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 49: fixed 25 · seen 8 · wontfix 7; `show <id>
 --out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide.
 **USER RULINGS (handoff 46, in `docs/ALPHA.md` §1):** non-decision taps STAY; WISH later: per-button channel time.
-**DONE THIS THREAD (handoff 48): v7.77 — S3b, the lean lobby** (`newLobby({lean: true})`, LOBBY_V 4). Each seat sends `deckc`
+**v7.77 — S3b, the lean lobby** (`newLobby({lean: true})`, LOBBY_V 4). Each seat sends `deckc`
 = H(seat|deckSeed|board) after it sideboards (`L.deckCommitMsg`); `seedg` is refused until BOTH decks are committed (no seat can
 grind its own shuffle against a shared seed it knows); the committer then reveals (`seedr`, `L.seedReveal`, must open seedC);
 `ready` waits on it. A deck is shuffled by `L.deckSeedOf(deckSeed, sharedSeed)`. `matchSpec(s, {seat, deckSeed})` → `seeds:
@@ -22,7 +34,7 @@ grind its own shuffle against a shared seed it knows); the committer then reveal
 `L.deckOpens(s, seat, deckSeed)` for S4. Judge mode works (judge commits/reveals). Drill `test/leanlobby.test.js` (own copy ==
 auditor through the seat's view; sabotaged). **The pages still negotiate the PLAIN lobby** (`ui/session.js` ~311/442,
 `engine/hub.js`, index.html ~9668): switching them waits on S3c, since a host without the guest's deck seed cannot referee.
-Boards still cross in the clear (FaB hides a sideboard; hiding it = board only inside the commit, the user's call).
+(Boards: see v7.78 above.)
 **NEXT — S3c, then S4, S5:**
 3c. **Wire the lean protocol into `net.js`**: each seat steps its OWN lean copy (no host full state); `rv` cards go SLIM, each
    owner stamps its own (`judge.ownReveals`). A sealed `cards` uid of a card going to a HIDDEN place still names a uid: since
@@ -47,9 +59,11 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.77** on main. WIRE_V 61, DATA_VER sage-v19 (both unchanged), LOBBY_V 4. Gate on v7.77: npm test 5009 · fail 0
-(after the fix below) · skipped 5, scenes 107/0, fairness clean, chaos 0/0 (ladder not run: no rules/AI change). Server v7.77
-deployed (fn v302); livecheck ALL PASS (66 s). Branch `claude/inspiring-gates-o6obcp` = main. **LOBBY_V bumps move
+**State:** live = **v7.78** on main. WIRE_V 61, DATA_VER sage-v19 (both unchanged), LOBBY_V 5. Gate on v7.78: npm test 5010 · fail 0
+(after the LOBBY_V pin fix) · skipped 5, scenes 107/0, fairness clean, chaos 0/0 (ladder not run: no rules/AI change). Server v7.78
+deployed (fn v304); livecheck ALL PASS (72 s; the two-phone drive seals and opens boards). Branch `claude/jolly-cannon-9qmi6a` = main.
+**Livecheck right after a push fails until Pages serves the new APP_VER** — poll the page for it first.
+**LOBBY_V bumps move
 `test/helpers/v628scenario.js`'s byte pin**: it reads the lobby `v` back as 3 (as it does wireV); a bump needs nothing more.
 **WebKit in a fresh container** needs its libs: `cd /opt/pw-webkit/webkit-*/minibrowser-wpe && yes | bash install-dependencies.sh`
 (+ `apt-get install -y libevent-2.1-7t64`).

@@ -5784,3 +5784,5 @@ goes under and the next draw takes from it in ONE action. Drill `test/privatesee
 5. **S5** the server: the record (`{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals, log}` < 1 KB
    gzipped), agree → record, disagree/spot-check → the existing referee bundle replays the log (the dispute replayer).
    Measure before/after per SERVER-LEAN.md's last section.
+
+## HANDOFF 48 (superseded 2026-12-10 by handoff 49) — its body carried into 49; see git history of QUEUE.md on this branch.
