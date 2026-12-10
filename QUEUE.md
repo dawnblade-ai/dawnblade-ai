@@ -4,24 +4,25 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 49 — CEO session_013xG9xB4DJveTtumSduTyaZ, 2026-12-10, at v7.78)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 50 — CEO session_013xG9xAq3JqCQopXB8sE84A, 2026-12-10, at v7.79)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), CHANGELOG v7.77–v7.78, `engine/lobby.js`
-(grep `lean`/`DECKC`/`SEEDR`/`BOARDC`), `engine/net.js` lines 1-80 + its host/guest step path.** Grep everything else. (Handoff 48 → QUEUE-ARCHIVE.md.)
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), CHANGELOG v7.77–v7.79, `engine/lobby.js`
+(grep `lean`/`DECKC`/`SEEDR`/`BOARDC`), `engine/net.js` lines 1-80 + its host/guest step path.** Grep everything else. (Handoffs 48–49 → QUEUE-ARCHIVE.md.)
 
-**DONE THIS THREAD (handoff 49): v7.78 — SEALED SIDEBOARDS.** RULING (user, 2026-12-10, `docs/ALPHA.md` §1): "we shouldn't see our
-opponent's sideboard choices before the game starts." The board step is seal-then-open like the throw (LOBBY_V 5): `L.sideboard(seat,
-gearIdx, cuts, rand) → {board, seal, open}`; `board` is refused before BOTH `boardc` seals and unless it opens its own (`L.canOpenBoard`).
-Both pages + every helper/drive updated. **Not yet hidden: the CUTS after both seal** (the plain host referees the full game). S3c
-must finish the ruling: in a lean game a seat sends only what play makes public (its worn gear + deck size; the foe's deck is opaque
-uids), the cuts stay inside `deckc` and open at the game's end (S4). A reloaded seat between its seal and open loses its `open`
-(same as the throw's `openK`) — fine while reclaim replays only at `ready`.
-**NEW REPORTS (marked `seen`, UI, iPhone, v7.76 Dorinthea vs Viserai):** J42 "don't pay" on Refraction Bolters' pay sheet opens the
-menu right after (a tap falls through — `replay J42`); J44 Stroke of Foresight's prompt: show the card's text and WHICH card was drawn;
-J43 WISH: a big red "possession arrow" pointing at the seat with priority, maybe a glow around the board edge. J42/J44 are one small
-UI release; J43 is a design pass (mock it first, the user's call).
+**DONE THIS THREAD (handoff 50): v7.79 — J42 + J44, both marked `fixed`.** J42: a held (channel) button fires while the finger is
+down, and the lift clicked whatever lay under the closed sheet; `ui/channel.js` now eats the first pointer click within 500 ms
+of the lift (keyboard clicks are never eaten; drive `ui-drive --only channel`, sabotaged). J44: every prompt sheet shows the
+asking card's printed text (`sh-cardtx`), and a hand sheet shows what you drew THIS TURN (pick tiles wear DRAWN; a hand mode
+gets a DRAWN THIS TURN row; `ui/table.js` keeps the turn's first hand, `view.fresh`/`freshCards`). Driven on J44's own game
+(seed 909273182, seat-0 actions replayed through `DawnUIApp.session().submit`, `&first=1`): a reusable way to reach a report's
+state on the real page (script idea: filter `replay.actions` to `s:0`, retry each until accepted, skip after 10 s).
+**PRE-EXISTING DRIVE FAILURE (found at v7.79, identical on v7.78 main):** `tools/ui-drive.js --only play` → `play+rx 393x660`
+(dorinthea vs kayo seed 2) "life totals never changed" (turn 11, life 20/20, 112 taps). Every other section passes. Find why
+neither side takes damage at that size (a sheet the drive never answers? `sheets 0`) before the next UI release.
+**J43 (still `seen`)** WISH: a big red "possession arrow" at the seat with priority / a glow on the board edge — a design pass,
+mock it first, the user's call.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 49: fixed 25 · seen 8 · wontfix 7; `show <id>
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 50: fixed 27 · seen 6 · wontfix 7; `show <id>
 --out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide.
@@ -36,6 +37,10 @@ auditor through the seat's view; sabotaged). **The pages still negotiate the PLA
 `engine/hub.js`, index.html ~9668): switching them waits on S3c, since a host without the guest's deck seed cannot referee.
 (Boards: see v7.78 above.)
 **NEXT — S3c, then S4, S5:**
+(v7.78 sealed the BOARDS — RULING, user, 2026-12-10, `docs/ALPHA.md` §1 — but the CUTS still cross after both seal, since the plain
+host referees the full game. S3c finishes that ruling: a lean seat sends only what play makes public — worn gear + deck size, the foe's
+deck opaque uids — and the cuts stay inside `deckc`, opening at the game's end (S4). A seat reloaded between seal and open loses its
+`open`, as with the throw's `openK`: fine while reclaim replays only at `ready`.)
 3c. **Wire the lean protocol into `net.js`**: each seat steps its OWN lean copy (no host full state); `rv` cards go SLIM, each
    owner stamps its own (`judge.ownReveals`). A sealed `cards` uid of a card going to a HIDDEN place still names a uid: since
    v7.76 a uid names only an opening deck position, so this is now acceptable (say so in HIDDEN-HANDS §8).
@@ -59,9 +64,7 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.78** on main. WIRE_V 61, DATA_VER sage-v19 (both unchanged), LOBBY_V 5. Gate on v7.78: npm test 5010 · fail 0
-(after the LOBBY_V pin fix) · skipped 5, scenes 107/0, fairness clean, chaos 0/0 (ladder not run: no rules/AI change). Server v7.78
-deployed (fn v304); livecheck ALL PASS (72 s; the two-phone drive seals and opens boards). Branch `claude/jolly-cannon-9qmi6a` = main.
+**State:** live = **v7.79** on main. WIRE_V 61, DATA_VER sage-v19, LOBBY_V 5 (all unchanged). Gate on v7.79: npm test 5011 · fail 0 · skipped 5, scenes 107/0, fairness clean, ui-drive (chromium) all PASS but the pre-existing play+rx 393x660 (chaos/ladder not run: UI only). Server v7.79 deployed (fn v306); livecheck ALL PASS (68 s). Branch `claude/eloquent-sagan-bmmqcp` = main.
 **Livecheck right after a push fails until Pages serves the new APP_VER** — poll the page for it first.
 **LOBBY_V bumps move
 `test/helpers/v628scenario.js`'s byte pin**: it reads the lobby `v` back as 3 (as it does wireV); a bump needs nothing more.

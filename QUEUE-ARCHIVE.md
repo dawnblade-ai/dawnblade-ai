@@ -5786,3 +5786,18 @@ goes under and the next draw takes from it in ONE action. Drill `test/privatesee
    Measure before/after per SERVER-LEAN.md's last section.
 
 ## HANDOFF 48 (superseded 2026-12-10 by handoff 49) — its body carried into 49; see git history of QUEUE.md on this branch.
+
+## SUPERSEDED (2026-12-10) — HANDOFF 49 DONE + NEW REPORTS paragraphs (CEO session_013xG9xB4DJveTtumSduTyaZ, at v7.78)
+
+**DONE THIS THREAD (handoff 49): v7.78 — SEALED SIDEBOARDS.** RULING (user, 2026-12-10, `docs/ALPHA.md` §1): "we shouldn't see our
+opponent's sideboard choices before the game starts." The board step is seal-then-open like the throw (LOBBY_V 5): `L.sideboard(seat,
+gearIdx, cuts, rand) → {board, seal, open}`; `board` is refused before BOTH `boardc` seals and unless it opens its own (`L.canOpenBoard`).
+Both pages + every helper/drive updated. **Not yet hidden: the CUTS after both seal** (the plain host referees the full game). S3c
+must finish the ruling: in a lean game a seat sends only what play makes public (its worn gear + deck size; the foe's deck is opaque
+uids), the cuts stay inside `deckc` and open at the game's end (S4). A reloaded seat between its seal and open loses its `open`
+(same as the throw's `openK`) — fine while reclaim replays only at `ready`.
+**NEW REPORTS (marked `seen`, UI, iPhone, v7.76 Dorinthea vs Viserai):** J42 "don't pay" on Refraction Bolters' pay sheet opens the
+menu right after (a tap falls through — `replay J42`); J44 Stroke of Foresight's prompt: show the card's text and WHICH card was drawn;
+J43 WISH: a big red "possession arrow" pointing at the seat with priority, maybe a glow around the board edge. J42/J44 are one small
+UI release; J43 is a design pass (mock it first, the user's call).
+
