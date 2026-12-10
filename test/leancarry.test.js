@@ -22,3 +22,14 @@ test("lean carry: a wire that loses a revealed card's extra fields makes a seat 
     assert.ok(hit, "no game diverged with a lossy wire");
   } finally { C.slimCard = slim; }
 });
+/* v7.81: three private-seed games that had parted (QUEUE handoff 51). g21: a `_kh` card pitched kept its mark through
+   the pitch zone, the deck bottom and the end-phase draw (judge.clearKnown). s3c g2/g8: a known-bottom card drawn,
+   discarded at random and put back under the deck was never named by its owner (view.js `revealsOf`). */
+const PRIVATE = [["bravo", "lyath", "carry21", 1], ["viserai", "kayo", "s3c2", 0], ["enigma", "arakni", "s3c8", 0]];
+test("lean carry, private seeds: a pitched known card and a block card that leaves and comes back stay in step", () => {
+  for(const [a, b, sd, f] of PRIVATE){
+    const r = LC.carry(a, b, sd, f, {private: true});
+    assert.equal(r.div, null, `${a} v ${b} (${sd}): ` + JSON.stringify(r.div && {turn: r.div.turn, seat: r.div.seat, t: r.div.t, paths: r.div.paths, why: r.div.why}));
+    assert.ok(r.steps >= 300, `${a} v ${b}: only ${r.steps} steps`);
+  }
+});

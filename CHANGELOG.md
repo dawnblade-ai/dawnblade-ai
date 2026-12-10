@@ -1,3 +1,16 @@
+## v7.81 — Three lean-carry divergences closed (M13 S3c)
+
+- **A pitched card that was known in hand** (`_kh`: shown to both) kept its mark in the pitch zone, went under the deck
+  and was drawn again in the same end-phase action, so it came back face up at a hand slot that told the foe the order
+  its owner set for the pitch zone (hidden, CR 4.4.3c). `judge.clearKnown` now clears the pitch zone too, and the pitch
+  joins the deck bottom with only its `_kb` mark. (`lean-carry 30 carry --private` g21, bravo v lyath.)
+- **A known-bottom card that leaves the block and comes back in one step** (Bare Fangs draws the block's top, discards
+  it at random, Reincarnate puts itself under the deck) was never named by its owner: it "stayed" in the block, but a
+  public trace (`_discWay`) named it. `view.revealsOf` now counts such a card as revealed, with the slot it held.
+  (seed `s3c` g2 viserai v kayo and g8 enigma v arakni.)
+- `node tools/lean-carry.js 30 <seed> --private`: 0 divergences on seeds `carry`, `s3c`, `x9` (90 games). Drill:
+  `test/leancarry.test.js` §3 (each fix reverted fails it).
+
 ## v7.80 — Each seat shuffles its own deck (M13 S3c, part 1)
 
 - **The owner-private shuffle stream.** A seat with its own deck seed (the lean lobby) now shuffles its deck MID-GAME

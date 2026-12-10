@@ -386,9 +386,17 @@ function revealsOf(before, after, owner){
       if(kb < 2) continue;
       const ad = (after.sides[o] || {}).deck || [], akb = knownBottom(ad);
       const stays = new Set(ad.slice(ad.length - akb).map(c => c && String(c.uid)));
+      /* LEFT THE BLOCK AND CAME BACK in one step (lean carry s3c g2, viserai v kayo: Bare Fangs drew the block's top,
+         discarded it at random, and Reincarnate put itself under the deck): it "stays", but a public trace outside
+         the deck (`_discWay`) named it, and with it the slot it held */
+      let named = null;
       for(let i = deck.length - kb; i < deck.length; i++){
         const c = deck[i], u = c && String(c.uid);
-        if(!c || isPh(c) || stays.has(u) || seen.has(u) || now.has(u)) continue;
+        if(!c || isPh(c) || seen.has(u) || now.has(u)) continue;
+        if(stays.has(u)){
+          if(!named){ const sides = after.sides.slice(); sides[o] = {...sides[o], deck: []}; named = liveUids({...after, sides}); }
+          if(!named.has(u)) continue;
+        }
         live = live || liveUids(after);
         if(!live.has(u)) continue;
         seen.add(u); out.push({owner: o, zone: "deck", i, card: c});

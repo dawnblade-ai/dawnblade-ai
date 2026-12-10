@@ -4407,7 +4407,9 @@ function clearKnown(g, prev){
   (g.sides || []).forEach((sd, i) => {
     const deck = sd.deck || [], hand = sd.hand || [];
     const anyMark = c => c && (c._kb || c._kt || c._kh);
-    const hasMark = anyMark(sd.arsenal) || hand.some(anyMark) || deck.some(anyMark) || (sd.intimidated || []).some(anyMark);
+    /* the PITCH ZONE too (lean carry g21, bravo v lyath): a `_kh` card pitched kept its mark, went under the deck and was
+       drawn in ONE end-phase action, so it came back face up at a slot that told the foe the hidden pitch order */
+    const hasMark = anyMark(sd.arsenal) || hand.some(anyMark) || deck.some(anyMark) || (sd.intimidated || []).some(anyMark) || (sd.pitch || []).some(anyMark);
     if(!hasMark) return;
     let kb = 0; while(kb < deck.length && deck[deck.length - 1 - kb] && deck[deck.length - 1 - kb]._kb) kb++;
     let kt = 0; while(kt < deck.length - kb && deck[kt] && deck[kt]._kt) kt++;
@@ -4479,9 +4481,9 @@ function clearKnown(g, prev){
     const fixElse = c => { const x = GM.unknown(c); if(x !== c) ch = true; return x; };
     const nh = hand.map(fixHand), nd = deck.map(fixDeck);
     const na = sd.arsenal ? fixElse(sd.arsenal) : sd.arsenal;
-    const ni = (sd.intimidated || []).map(fixElse);
+    const ni = (sd.intimidated || []).map(fixElse), np = sd.pitch ? sd.pitch.map(fixElse) : sd.pitch;
     if(!ch) return;
-    out = put(out, i, s => ({...s, hand: nh, deck: nd, arsenal: na, intimidated: ni}));
+    out = put(out, i, s => ({...s, hand: nh, deck: nd, arsenal: na, intimidated: ni, pitch: np}));
   });
   /* A LOOK INTO THE OPPONENT'S DECK (`revealed._from`, S-item) holds only
      while that deck is unchanged but for cards put UNDER it: the old order
@@ -6061,7 +6063,7 @@ function endPhaseAfterPitch(g, seat){
        block they form at the bottom stays face-up to both in engine/view.js.
        `_kb` marks it; a shuffle clears it (effects.js) and so does leaving
        the deck for a private zone (`clearKnown`, in `reduce`). */
-    if(pz.length) n = put(n, i, s => ({...s, deck: [...s.deck, ...pz.map(c => c && !c._kb ? {...c, _kb: true} : c)], pitch: []}));
+    if(pz.length) n = put(n, i, s => ({...s, deck: [...s.deck, ...pz.map(c => c ? {...GM.unknown(c), _kb: true} : c)], pitch: []}));
   }
   n = say(n, "(c) Pitch zones go to the bottom of their decks.");
 
