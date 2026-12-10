@@ -538,3 +538,13 @@ position. The pregame placements (Dash's item, Fai's Phoenix Flame) come from th
 `view.js` stopped masking a pending's `picked` (the actor's own sent answers) and `judge.clearKnown` broke the known bottom
 when the pitch goes under and the next draw takes from it in one action. Drill: `test/privateseed.test.js`. Open: mid-game
 shuffles still use the SHARED stream (S3c/S4 decide an owner-private one).
+
+**S3c part 1 (v7.80, the owner-private shuffle stream):** a seat with a private deck seed shuffles its deck MID-GAME with its
+own stream, `side.shuf` (build.js `withShuf`: `seedFrom(seed + ":shuffle")`), never the joint `g.rng` — with the joint stream the
+foe computed the permutation and followed any slot it knew (a revealed top, a known bottom). The foe's view holds `RNG_HIDDEN`
+there; a seat's own copy of a private table (`seeds: [mine, null]`) holds the stranger's stream hidden; on that copy a shuffle
+only forgets the order (`effects.shuffleDeck`). The stream is NOT kept in the game's `builds` (judge `rulesBuild`). S4 reveals
+the deck seed, which replays the stream exactly. Without private seeds the joint stream shuffles, as before. A sealed `cards`
+uid of a card going to a hidden place still names a uid: since v7.76 a uid names only an opening deck position, so this is
+acceptable. Drill: `test/decksearch.test.js` §5. lean-carry `--private` on seeds `carry`/`s3c` diverges 1/2 games (the same on
+v7.79 — pre-existing: a foe hand slot after a pass, Viserai's `_discWay`).
