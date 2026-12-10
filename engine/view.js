@@ -242,6 +242,15 @@ function reView(L, seat){
   return mask(L, seat, true);
 }
 
+/* A SEAT'S OWN LEAN COPY of a full state (M13 S3c): the seat's view, its own side WHOLE (its hand, deck order and
+   private shuffle are its own to know), the joint rng kept, `lean: true`. What a two-phone room's phone steps
+   (net.js `createLeanSession`); tools/lean-carry.js and test/leannet.test.js build their copies here too. */
+function leanCopy(g, seat){
+  const v = view(g, seat), sides = v.sides.slice();
+  sides[seat] = g.sides[seat];
+  return {...v, sides, rng: g.rng, lean: true};
+}
+
 function mask(g, seat, lean){
   const sl = slots(g, seat), hid = hiddenFrom(g, seat, sl);
   const sides = g.sides.map((sd, owner) => {
@@ -487,5 +496,5 @@ function dealExtra(dst, src, at, cards){
   }
 }
 
-return {level, common, LEVEL_SKIP, view, reView, veilPrompt, hiddenUids, reveal, revealsOf, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
+return {level, common, LEVEL_SKIP, view, reView, leanCopy, veilPrompt, hiddenUids, reveal, revealsOf, determinize, canon, isPh, SWITCHES, CARRIERS, ZONES, KEYED_MAPS, RNG_HIDDEN};
 });

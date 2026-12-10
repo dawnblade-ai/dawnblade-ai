@@ -16,11 +16,7 @@ const C  = require("../engine/cards.js");
 const {J, SP, W, DB} = S;
 
 const SKIP = V.LEVEL_SKIP, level = V.level;
-function lean(g, s){
-  const v = V.view(g, s), sides = v.sides.slice();
-  sides[s] = g.sides[s];
-  return {...v, sides, rng: g.rng, lean: true};
-}
+const lean = V.leanCopy;   /* a seat's own lean copy (view.js) */
 /* the wire: JSON both ways, every revealed card slim on the way out and fat on the way in */
 const ship = a => { const w = JSON.parse(JSON.stringify(a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.slimCard(r.card, DB)}))} : a));
   if(w.rv) w.rv = w.rv.map(r => ({...r, card: C.fatCard(r.card, DB)})); return w; };

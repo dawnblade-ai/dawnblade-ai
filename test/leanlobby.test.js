@@ -24,7 +24,7 @@ const picks = k => { const o = opts(), h = o.heroes[k];
 function stages(keys, o){
   o = o || {};
   const judge = !!o.judge;
-  const pre = [L.hello(0, "b"), L.hello(1, "b"), ...(judge ? [L.hello(L.JUDGE, "b")] : []), L.hero(0, keys[0]), L.hero(1, keys[1])];
+  const pre = [L.hello(0, "b", true), L.hello(1, "b", true), ...(judge ? [L.hello(L.JUDGE, "b", true)] : []), L.hero(0, keys[0]), L.hero(1, keys[1])];
   const a = L.throwSeal(0, 0, "paper", seeded(3)), b = L.throwSeal(1, 0, "rock", seeded(4));
   const bx = L.sideboard(0, picks(keys[0]), {}, seeded(5)), by = L.sideboard(1, picks(keys[1]), {}, seeded(6));
   pre.push(a.seal, b.seal, a.open, b.open, L.seating(0, "first"),
@@ -82,7 +82,7 @@ test("lean lobby: ORDER IS THE SECURITY — each refusal, and ready only after t
   assert.deepEqual(L.waitingOn(pre), [0], "waiting on the host's reveal");
   assert.equal(L.matchSpec(pre, {seat: 0, deckSeed: "x"}), null);
   /* a deck commit before that seat's board */
-  const early = run([L.hello(0, "b"), L.hello(1, "b"), L.hero(0, "kayo"), L.hero(1, "dash")], L.newLobby({lean: true})).s;
+  const early = run([L.hello(0, "b", true), L.hello(1, "b", true), L.hero(0, "kayo"), L.hero(1, "dash")], L.newLobby({lean: true})).s;
   assert.match(why([L.deckCommitMsg(seeded(5), 0, null).msg], early)[0], /after it sideboards/);
   /* a lean message in a plain lobby */
   assert.match(why([d0], L.newLobby())[0], /lean lobby/);
@@ -137,4 +137,12 @@ test("a PLAIN lobby is unchanged: no lean fields, no seeds in its spec, the host
   const s = L.newLobby();
   assert.equal(s.lean, undefined);
   assert.equal("deckCs" in s && s.deckCs !== undefined, false);
+});
+
+test("a lean room and a plain one share the codes, not the protocol: a mismatched hello faults the table (M13 S3c)", () => {
+  const faultOf = (lobby, hs) => L.stepOf(run(hs, lobby).s) === "fault" ? run(hs, lobby).s.fault : null;
+  assert.equal(faultOf(L.newLobby({lean: true}), [L.hello(0, "b", true), L.hello(1, "b", true)]), null, "two lean phones meet");
+  assert.equal(faultOf(L.newLobby(), [L.hello(0, "b"), L.hello(1, "b")]), null, "two plain phones meet");
+  assert.match(faultOf(L.newLobby({lean: true}), [L.hello(0, "b", true), L.hello(1, "b")]) || "", /different table protocols/, "a plain guest at a lean room");
+  assert.match(faultOf(L.newLobby(), [L.hello(0, "b"), L.hello(1, "b", true)]) || "", /different table protocols/, "a lean guest at a plain room");
 });

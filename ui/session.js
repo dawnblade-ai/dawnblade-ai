@@ -252,6 +252,11 @@ function openNetworked(o, env){
   const subs = new Set(), steps = new Set(), phs = new Set(), evs = new Set(), events = [];
   let ch = null, seat = host ? 0 : o.how === "room-guest" ? 1 : null, lob = null, spec = null, sess = null, db = null;
   const heroMemo = {};
+  /* A ROOM PLAYS THE LEAN PROTOCOL (M13 S3c): each phone steps only its own copy (net.js `createLeanSession`); `deckSeed`
+     is this seat's private shuffle, committed in the lobby (`deckc`) and kept on this phone until the game's end (S4).
+     A server table and a judged room still play the referee (until S4). */
+  const lean = !server;
+  let deckSeed = null, revealed = false;
   let phase = "connecting", seedH = null, openK = null, boardK = null, sentSeed = false, reclaimed = o.how === "server-reclaim", lastState = null, dead = false;
   const rand = o.rand;
   const queue = [];   /* net frames that beat the session */
@@ -311,12 +316,20 @@ function openNetworked(o, env){
       }
       if(boardK && L.canOpenBoard(lob, me)){ const k = boardK; boardK = null; return say(k); }
     }
+    /* LEAN: once its board is open, a seat commits to its own deck (the board rides inside the hash) */
+    if(lob.lean && lob.boards[me] != null && lob.deckCs[me] == null && deckSeed == null){
+      const k = L.deckCommitMsg(rand, me, lob.boards[me]); deckSeed = k.deckSeed; return say(k.msg);
+    }
     /* the guest (a room's) answers the host's commitment; at a server table each player answers the referee's */
-    if(lob.seedC && !sentSeed && (server ? lob.seedGs && lob.seedGs[me] == null : !host && lob.seedG == null)){ sentSeed = true; return say(L.seedAnswer(rand, me)); }
+    if(lob.seedC && !sentSeed && (server ? lob.seedGs && lob.seedGs[me] == null : !host && lob.seedG == null)
+      && !(lob.lean && (lob.deckCs[0] == null || lob.deckCs[1] == null))){ sentSeed = true; return say(L.seedAnswer(rand, me)); }
+    /* LEAN: the host opens its half once the guest has answered (both decks were committed before the answer) */
+    if(lob.lean && host && lob.seedG != null && lob.seedH == null && !revealed){ revealed = true; return say(L.seedReveal(seedH, me)); }
     if(st === "ready") begin();
   }
 
   function begin(){
+    if(lob.lean) return beginLean();
     const spec0 = host ? L.matchSpec(lob, seedH) : L.matchSpec(lob);
     if(!spec0) return fault("The seed did not open its commitment — leave and open a new table.");
     spec = spec0;
@@ -343,6 +356,44 @@ function openNetworked(o, env){
       onEvent: e => emit(e)
     });
     surface.names = names; surface.heroKeys = heroKeys;
+    if(ch.setHave) ch.setHave(() => sess.seq());
+    queue.splice(0).forEach(f => sess.receive(f));
+    if(!host) sess.join();
+    lastState = sess.state();
+    setPhase("playing");
+    subs.forEach(fn => fn(sess.state()));
+  }
+
+  /* THE LEAN TABLE: this phone deals ITS OWN copy (its deck in its own shuffle, the foe's in a stranger's order the view
+     masks) and steps it; the host only sequences. No phone ever holds the other's hidden cards. */
+  function beginLean(){
+    const spec0 = L.matchSpec(lob, {seat, deckSeed});
+    if(!spec0) return fault("This phone's deck did not open its own commitment — leave and open a new table.");
+    spec = spec0;
+    let m, g;
+    try {
+      m = env.DawnBuild.buildMatch(spec0, {db, heroes, decks});
+      g = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, askPitch: [true, true]});
+    } catch(e){ return fault("Could not deal the match: " + (e.message || e)); }
+    preloadArt(env, m.builds);
+    const C = env.DawnCards, V = env.DawnView;
+    const catalog = env.DawnWire.makeCatalog(m.builds.flatMap(b => [...(b.deck || []), ...(b.gear || []), ...(b.startItem ? [b.startItem.card] : [])]));
+    /* revealed cards cross slim (a name and its instance fields) and are filled from this phone's card data */
+    const pack = a => a && a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.slimCard(r.card, db)}))} : a;
+    const unpack = a => a && a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.fatCard(r.card, db)}))} : a;
+    sess = N.createSession({
+      seat, host, lean: true, reduce: env.DawnJudge.reduce, legal: env.DawnJudge.legal, seal: env.DawnJudge.seal,
+      stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: V.leanCopy(g, seat),
+      send: f => ch && ch.send({ch: FRAME.NET, m: f}),
+      onState: (st, info) => {
+        if(info && info.action && lastState) steps.forEach(fn => fn({seat: info.seat, action: info.action, prev: lastState, next: st}));
+        lastState = st;
+        if(st && st.over) setPhase("ended"); else if(phase === "lobby") setPhase("playing");
+        subs.forEach(fn => fn(st));
+      },
+      onEvent: e => emit(e)
+    });
+    surface.names = m.names; surface.heroKeys = m.heroKeys;
     if(ch.setHave) ch.setHave(() => sess.seq());
     queue.splice(0).forEach(f => sess.receive(f));
     if(!host) sess.join();
@@ -388,7 +439,8 @@ function openNetworked(o, env){
       return surface;
     },
     state: () => sess ? sess.state() : null,
-    view: () => sess && sess.state(),   /* the referee session's state IS this seat's view */
+    /* the referee session's state IS this seat's view; a lean copy is re-masked (its own side stays whole: its own screen) */
+    view: () => sess && (lob && lob.lean && env.DawnView ? env.DawnView.reView(sess.state(), seat) : sess.state()),
     legal: a => sess ? env.DawnJudge.legal(sess.state(), a, seat) : "the game has not begun",
     holder: () => sess ? env.DawnJudge.waitingOn(sess.state()) : null,
     submit: a => sess ? sess.submit(a) : "the game has not begun",
@@ -442,9 +494,9 @@ function openNetworked(o, env){
       } else {
         ch = await env.DawnRoom.open({code: o.code, host, ...(o.Peer ? {Peer: o.Peer} : {}), onStatus: onSt});
         ch.listen(onFrame);
-        lob = L.newLobby({code: ch.code, judge: false});
-        if(host){ say(L.hello(0, build)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
-        else say(L.hello(1, build));
+        lob = L.newLobby({code: ch.code, judge: false, lean});
+        if(host){ say(L.hello(0, build, lean)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
+        else say(L.hello(1, build, lean));
       }
       return surface;
     },

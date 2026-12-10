@@ -164,6 +164,16 @@ test("two phones: a room host and guest negotiate the lobby, deal, play 60 actio
   assert.ok(acts >= 30, "played " + acts);
   for(const i of [0, 1]) assert.strictEqual(A.view().sides[i].hp, B.view().sides[i].hp);
   assert.deepStrictEqual(A.events().concat(B.events()).filter(e => e.t === "refused" || e.t === "fault"), []);
+  /* A ROOM IS LEAN (M13 S3c): both decks committed in the lobby, each phone steps its own copy, and neither copy ever
+     held the other's hand or deck — they agree on the canary (the common part) only */
+  for(const p of [A, B]){ const lb = p.lobby(); assert.ok(lb.lean && lb.deckCs.every(c => /^[0-9a-f]{64}$/.test(c)) && lb.seedH, "a lean lobby, both decks committed, the seed open"); assert.strictEqual(p.session().lean, true); }
+  assert.strictEqual(A.session().hash(), B.session().hash(), "the canary agrees");
+  /* re-masking a phone's copy from its own seat changes nothing on the foe's side: it held no card that seat may not see
+     (a known card — a reveal, the known bottom — stands as itself, as in the truth's view) */
+  const V = env.DawnView, Wr = env.DawnWire;
+  for(const [p, foe] of [[A, 1], [B, 0]]){ const st = p.state(), sd = st.sides[foe];
+    assert.ok(sd.deck.length && sd.deck.some(c => V.isPh(c)), "the foe's deck is placeholders");
+    assert.strictEqual(Wr.hash(V.level(V.reView(st, 1 - foe).sides[foe], 0)), Wr.hash(V.level(sd, 0)), "seat " + (1 - foe) + "'s copy holds nothing of the foe's it may not see"); }
   A.dispose(); B.dispose();
 });
 

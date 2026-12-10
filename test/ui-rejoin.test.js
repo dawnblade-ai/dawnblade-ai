@@ -189,22 +189,30 @@ test("two phones: a guest whose link dropped dials the same code again and lands
   assert.strictEqual(A.canRejoin(), false, "the host's page IS the table: nothing to dial");
   await assert.rejects(() => A.rejoin(), e => e.why === "none");
   assert.strictEqual(B.canRejoin(), true);
-  const quiet = async () => { let same = 0; for(let i = 0; i < 400 && same < 3; i++){ await wait(3); same = A.session().seq() === B.session().seq() ? same + 1 : 0; } };
+  const quiet = async () => { let same = 0; for(let i = 0; i < 400 && same < 3; i++){ await wait(3); same = A.session().seq() === B.session().seq() && !A.session().pending() && !B.session().pending() ? same + 1 : 0; } };
   const play = async n => { let acts = 0; for(let i = 0; i < n; i++){ await quiet(); let moved = false; for(const x of [A, B]){ const st = x.state(); if(!st || st.over) continue; const a = SP.act(st, x.seat, {search: false}); if(!a) continue; assert.strictEqual(x.submit(a), null); acts++; moved = true; break; } if(!moved) await wait(10); } return acts; };
   assert.ok(await play(12) >= 6);
   /* the guest's link dies, and the host goes on without it */
+  await quiet();   /* nothing in flight at the drop (a lean step is a round trip) */
+  for(let i = 0; i < 30 && A.holder() !== A.seat; i++){ await play(1); await quiet(); }
+  assert.strictEqual(A.holder(), A.seat, "the host holds priority at the drop");
   const seqDrop = B.session().seq();
   B.channel().peer().destroy(); B.channel().close();
   assert.strictEqual(B.link(), "closed", "the guest's link reads closed");
   await wait(30);
+  /* A ROOM IS LEAN (M13 S3c): the host's own step waits on the guest's part (PROPOSE → ANSWER), so a host alone cannot play
+     on; its one move is held, and lands when the guest is back. (The drill played on until the host held priority.) */
   let hostActs = 0;
-  for(let i = 0; i < 40 && hostActs < 3; i++){ const st = A.state(); const a = st && !st.over && A.holder() === A.seat ? SP.act(st, A.seat, {search: false}) : null; if(a && A.submit(a) === null) hostActs++; else await wait(10); }
-  assert.ok(A.session().seq() > seqDrop, "the host played on while the guest was away (" + seqDrop + " -> " + A.session().seq() + ")");
+  for(let i = 0; i < 40 && !hostActs; i++){ const st = A.state(); const a = st && !st.over && A.holder() === A.seat ? SP.act(st, A.seat, {search: false}) : null; if(a && A.submit(a) === null) hostActs++; else await wait(10); }
+  await wait(30);
+  assert.strictEqual(A.session().seq(), seqDrop, "the host's step waits on the guest's answer");
   assert.strictEqual(B.session().seq(), seqDrop, "the guest, cut off, saw none of it");
-  const hp = A.view().sides.map(x => x.hp);
   await B.rejoin();
   assert.strictEqual(B.link(), "connected");
   await quiet();
+  assert.strictEqual(hostActs, 1, "the host moved while alone");
+  assert.ok(A.session().seq() > seqDrop, "the held move landed once the guest was back (" + seqDrop + " -> " + A.session().seq() + ")");
+  const hp = A.view().sides.map(x => x.hp);
   assert.deepStrictEqual(B.view().sides.map(x => x.hp), hp, "the guest is on the host's game, at the same life totals");
   assert.strictEqual(B.session().seq(), A.session().seq(), "and has caught up on everything it missed");
   assert.ok(await play(10) >= 3, "and the game plays on after the rejoin");

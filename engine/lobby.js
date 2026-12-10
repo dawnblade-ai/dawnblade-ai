@@ -203,7 +203,10 @@ function reduce(s, m){
       const builds = s.builds.slice();
       builds[m.seat] = m.build == null ? null : String(m.build);
       let n = {...s, builds};
-      if(builds[0] != null && builds[1] != null && builds[0] !== builds[1])
+      /* LEAN (M13 S3c): a lean room and a plain one (the classic board's) share the room codes but not the protocol */
+      if(!!m.lean !== !!s.lean)
+        n = {...n, fault: "the two phones play different table protocols (one is the classic board's room). Open the room on the same page on both phones."};
+      else if(builds[0] != null && builds[1] != null && builds[0] !== builds[1])
         n = {...n, fault: "the two phones run different builds — seat 0 runs " + builds[0] +
                           ", seat 1 runs " + builds[1] + ". Reload the page on both."};
       /* judge mode: the judge's device runs the rules, so it must match both */
@@ -451,7 +454,8 @@ function matchSpec(s, seedH){
    trap test/sync.test.js pins. It caught this one on the first run,
    exactly as it caught `mySeat` and `tapTwice`'s `act`. The message type
    string stays "board" because that is what it is on the wire. */
-const hello = (seat, build) => ({t: MSG.HELLO, v: LOBBY_V, seat, build});
+/* `lean`: this seat plays the lean protocol (its lobby is `newLobby({lean: true})`); a mismatch faults the table */
+const hello = (seat, build, lean) => ({t: MSG.HELLO, v: LOBBY_V, seat, build, ...(lean ? {lean: true} : {})});
 
 /* WHAT "THE SAME BUILD" MEANS AT A TABLE (v4.69) — the release AND the card
    data, in one spelling both handshakes are handed. `DATA_VER` alone keys the

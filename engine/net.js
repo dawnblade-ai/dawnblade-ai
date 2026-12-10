@@ -679,6 +679,8 @@ function createLeanSession(o){
     resync(){ if(!host) requestResync("requested by the app"); },
     state: () => state, seq: () => seq, seat: () => seat, isHost: () => host, status: () => status,
     hash: () => (state ? hashOf(state) : null), log: () => log.slice(), stats: () => ({...stats}), lean: true,
+    /* this phone's own step still out (the host's PROPOSE awaiting its ANSWER, a guest's INTENT awaiting its COMMIT) or queued */
+    pending: () => !!(host ? proposal : inflight) || queued.length > 0,
     snapshot(){ throw new Error("net: a lean session never snapshots (its copy holds its own hidden cards)"); },
     load(st){ if(seq) throw new Error("net: a lean session loads only before its first step"); state = start = st; }
   };
