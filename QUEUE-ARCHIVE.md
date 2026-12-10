@@ -5833,3 +5833,17 @@ DRIVE: it blocked every point, spent Dorinthea's hand vs Kayo, so she passed her
 **PRE-EXISTING lean-carry divergences (identical on v7.79):** `node tools/lean-carry.js 30 carry --private` → g21 bravo v lyath t27
 `/sides/1/hand/3-4` after a pass; seed `s3c` → g2 viserai v kayo t22 `/_discWay/0/*`, g8 enigma v arakni t31 `/sides/0/hand/2-3`.
 v7.76 reported 0 on the default seed `carry`, so g21 is LIKELY a regression between v7.76 and v7.79 (bisect: `git worktree` per version). Chase these FIRST: 3c's net.js wiring relies on lean copies.
+
+## HANDOFF 52 (superseded by 53 — CEO session_013xG9x8tPA7pLEgBQjsUJn4, 2026-12-10, at v7.81)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), CHANGELOG v7.77–v7.81, `engine/lobby.js`
+(grep `lean`/`DECKC`/`SEEDR`/`BOARDC`), `engine/net.js` lines 1-80 + its host/guest step path.** Grep everything else. (Handoffs 48–51 → QUEUE-ARCHIVE.md.)
+
+**DONE THIS THREAD (handoff 52): v7.81 — the three pre-existing lean-carry divergences closed.** (1) g21 bravo v lyath: a pitched card
+still marked `_kh` (known in hand) rode pitch → deck bottom → end-phase draw in ONE action and came back face up at a slot that leaked
+the hidden pitch order — `judge.clearKnown` now clears the pitch zone, and the pitch joins the deck with only `_kb`. (2) s3c g2/g8: a
+known-bottom card drawn, discarded at random and put back under (Reincarnate) "stayed" in the block, so its owner never named it;
+`view.revealsOf` now counts a block card named by a public trace outside the deck. `lean-carry 30 --private` = 0 divergences on seeds
+`carry`, `s3c`, `x9` (90 games). Drill `test/leancarry.test.js` §3 (each fix reverted fails it). No WIRE_V change. The v7.76→v7.79
+"regression" was not one: g21 needed both a `_kh` pitch and a deck that ran into the block, which private seeds first produced.
+**NEXT = 3c's net.js wiring (below)** — the lean copies are now clean enough to build on.
