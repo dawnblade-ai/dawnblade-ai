@@ -312,6 +312,11 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
     await need('[data-b="pick-first"]', "the winner is asked to call the seating"); await tapB(page, "pick-first");
     await page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 12000 }).then(() => steps.push("SHUFFLE UP lights once the table has dealt"), () => bad.push("SHUFFLE UP never lit"));
     await tapB(page, "shuffle"); await need('[data-b="bout"]', "the networked table mounts");
+    /* A ROOM IS LEAN (M13 S3c): both decks committed in the lobby; the friend's phone steps its own copy */
+    const ln = await page.evaluate(() => { const g = window.__guest, lb = g.lobby(), ss = g.session();
+      return { lean: !!(lb && lb.lean && ss && ss.lean), decks: !!(lb && lb.deckCs && lb.deckCs.every(c => c)), status: ss && ss.status() }; });
+    if(!ln.lean || !ln.decks || ln.status !== "ready") bad.push("the room is not lean: " + JSON.stringify(ln));
+    else steps.push("the room plays the lean protocol (both decks committed, the friend's copy ready)");
     if(ending === "drop"){
       await page.evaluate(() => window.__guest.dispose());
       await need('[data-b="waiting-quiet"]', "the friend leaves: F9 quiet", 12000);

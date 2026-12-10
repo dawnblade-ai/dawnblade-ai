@@ -1,3 +1,17 @@
+## v7.83 — The two-phone room plays the lean protocol (M13 S3c, page half)
+
+- **A play.html room is lean**: `ui/session.js` opens `newLobby({lean: true})`. After its board opens, each phone sends
+  `deckc` (its own deck seed, kept on the phone for S4's reveal); the guest answers the seed only once both decks are
+  committed; the host then reveals its half (`seedr`). Each phone deals ITS OWN copy (`matchSpec(lob, {seat, deckSeed})`
+  → `buildMatch` → `newMatch` → `view.leanCopy`) and steps it in `createLeanSession`; no phone ever holds the other's
+  hand or deck order. `view()` re-masks the copy (`reView`).
+- **`view.leanCopy(g, seat)`** (from `tools/lean-carry.js`); `session.pending()` (this phone's step still out).
+- **The lobby hello carries `lean`**: a lean room and the classic board's plain room share the codes, so a mismatch now
+  faults the table in words, rather than stalling at the seed.
+- A lean host cannot play on while the guest is away (its step waits on the guest's ANSWER); its move lands when the
+  guest dials back (`test/ui-rejoin.test.js`). The server table, the judge's room and the classic board's room still
+  play the referee until S4.
+
 ## v7.82 — The lean two-phone session (M13 S3c, engine half)
 
 - **`net.js` `createSession({lean: true, ...})`** (`createLeanSession`): each phone steps ONLY its own lean copy (its
