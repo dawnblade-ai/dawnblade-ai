@@ -2321,6 +2321,34 @@ new APP_VER BEFORE `livecheck.js` (curl the page until it does), or the handshak
 - **Supabase access / EVERY RELEASE / parked AI items / known limits:** unchanged, see the archived sections below.
 
 
+## SUPERSEDED (2026-12-10) — HANDOFF 54 (CEO session_013xG9xCYhMZbS5qLiwTcHa3, at v7.83)
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 54 — CEO session_013xG9xCYhMZbS5qLiwTcHa3, 2026-12-10, at v7.83)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, CHANGELOG v7.83 + v7.82, `ui/session.js`'s `beginLean` (grep it, ~40
+lines) and the lean lobby lines in its `step()` (grep `deckCommitMsg`, `seedReveal`), `engine/lobby.js`'s `matchSpec` +
+`deckOpens` (S4's auditor entry points). Grep everything else.** (Handoff 53 → QUEUE-ARCHIVE.md.)
+
+**DONE THIS THREAD (handoff 54): v7.83 — S3c's page half: the play.html two-phone ROOM plays lean.** `ui/session.js`: `lean =
+!server`; the room opens `newLobby({lean})`, says `L.hello(seat, build, lean)`; after its board opens each seat sends
+`L.deckCommitMsg` (keeps `deckSeed` in the closure — NOT persisted); the guest answers the seed only once both `deckCs` are in;
+the host then `seedReveal`s. `beginLean()`: `matchSpec(lob, {seat, deckSeed})` → `buildMatch` → `newMatch` → `V.leanCopy(g, seat)`
+(new export, lean-carry uses it) → `createLeanSession` with slim/fat `pack`/`unpack` over the page's `db`. `surface.view()` =
+`V.reView(state, seat)` for a lean lobby. NEW: `lobby.hello` carries `lean`, and a lean/plain hello mismatch FAULTS (the classic
+board's room shares the PeerJS codes and would stall at the seed). NEW: lean `session.pending()`. Drills: `ui-session.test.js`
+(room is lean, canary equal, re-masking a copy changes nothing on the foe side — sabotaged: dealing the full sides fails it),
+`ui-rejoin.test.js` (a lean host CANNOT play on alone: its move is held as a PROPOSE and lands after the guest dials back),
+`leanlobby.test.js` (hello mismatch), `ui-flow-drive.js --only modes --mode phone` (the real page: room lean, guest ready).
+**Not done / known gaps of the page half:** nobody calls `sess.tick()` on a room (plain sessions never did either): a lost
+PROPOSE/COMMIT frame is only repaired by the next message or a rejoin — consider a page heartbeat (setInterval tick while playing).
+A HOST page reload loses `deckSeed` and the log (the room-reload item was already open). A person tapping on the host while its
+own PROPOSE is out queues the tap; a now-illegal queued tap surfaces as a local "refused" event (the guest always had this).
+**NEXT = S4 (reveal + replay)** — design first, small: at `over`, each phone sends its `deckSeed` (new lobby-or-net message,
+after the end); each checks `L.deckOpens(lob, foe, seed)`; builds the AUDITOR state `matchSpec(lob, {deckSeeds: [a, b]})` →
+newMatch, replays its log (host: `sess.log()`; guest: its applied log = the same commits) through `J.reduce`, and checks each
+commit's `h` against `V.common(V.leanCopy(truth, seat))`-hash and its own end state levelled == `leanCopy(truth, seat)`.
+Non-reveal (timeout) = forfeit, mismatch = "disputed" (S5 sends it to the server referee). Then S5 (the record + server).
+
 ## SUPERSEDED (2026-12-09) — HANDOFF 45 (CEO session_013xG9x9qsPW9WpoVP1DzjNs, at v7.74)
 
 ## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 45 — CEO session_013xG9x9qsPW9WpoVP1DzjNs, 2026-12-09, at v7.74)

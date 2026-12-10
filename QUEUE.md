@@ -4,31 +4,29 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 54 — CEO session_013xG9xCYhMZbS5qLiwTcHa3, 2026-12-10, at v7.83)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 55 — CEO session_013xG9x9iEFsNCAXtEBtqodr, 2026-12-10, at v7.84)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, CHANGELOG v7.83 + v7.82, `ui/session.js`'s `beginLean` (grep it, ~40
-lines) and the lean lobby lines in its `step()` (grep `deckCommitMsg`, `seedReveal`), `engine/lobby.js`'s `matchSpec` +
-`deckOpens` (S4's auditor entry points). Grep everything else.** (Handoff 53 → QUEUE-ARCHIVE.md.)
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, CHANGELOG v7.84 + v7.83, `engine/net.js`'s `auditLean` (grep it,
+~30 lines), `ui/session.js`'s `endgame`/`runAudit` (~25 lines), SERVER-LEAN.md's "What the server does" section (S5's spec).
+Grep everything else.** (Handoff 54 → QUEUE-ARCHIVE.md.)
 
-**DONE THIS THREAD (handoff 54): v7.83 — S3c's page half: the play.html two-phone ROOM plays lean.** `ui/session.js`: `lean =
-!server`; the room opens `newLobby({lean})`, says `L.hello(seat, build, lean)`; after its board opens each seat sends
-`L.deckCommitMsg` (keeps `deckSeed` in the closure — NOT persisted); the guest answers the seed only once both `deckCs` are in;
-the host then `seedReveal`s. `beginLean()`: `matchSpec(lob, {seat, deckSeed})` → `buildMatch` → `newMatch` → `V.leanCopy(g, seat)`
-(new export, lean-carry uses it) → `createLeanSession` with slim/fat `pack`/`unpack` over the page's `db`. `surface.view()` =
-`V.reView(state, seat)` for a lean lobby. NEW: `lobby.hello` carries `lean`, and a lean/plain hello mismatch FAULTS (the classic
-board's room shares the PeerJS codes and would stall at the seed). NEW: lean `session.pending()`. Drills: `ui-session.test.js`
-(room is lean, canary equal, re-masking a copy changes nothing on the foe side — sabotaged: dealing the full sides fails it),
-`ui-rejoin.test.js` (a lean host CANNOT play on alone: its move is held as a PROPOSE and lands after the guest dials back),
-`leanlobby.test.js` (hello mismatch), `ui-flow-drive.js --only modes --mode phone` (the real page: room lean, guest ready).
-**Not done / known gaps of the page half:** nobody calls `sess.tick()` on a room (plain sessions never did either): a lost
-PROPOSE/COMMIT frame is only repaired by the next message or a rejoin — consider a page heartbeat (setInterval tick while playing).
-A HOST page reload loses `deckSeed` and the log (the room-reload item was already open). A person tapping on the host while its
-own PROPOSE is out queues the tap; a now-illegal queued tap surfaces as a local "refused" event (the guest always had this).
-**NEXT = S4 (reveal + replay)** — design first, small: at `over`, each phone sends its `deckSeed` (new lobby-or-net message,
-after the end); each checks `L.deckOpens(lob, foe, seed)`; builds the AUDITOR state `matchSpec(lob, {deckSeeds: [a, b]})` →
-newMatch, replays its log (host: `sess.log()`; guest: its applied log = the same commits) through `J.reduce`, and checks each
-commit's `h` against `V.common(V.leanCopy(truth, seat))`-hash and its own end state levelled == `leanCopy(truth, seat)`.
-Non-reveal (timeout) = forfeit, mismatch = "disputed" (S5 sends it to the server referee). Then S5 (the record + server).
+**DONE THIS THREAD (handoff 55): v7.84 — S4, the reveal and the audit.** Lobby `deckr` (`L.deckReveal(seat, deckSeed)`, new
+lobby field `deckRs`; refused unless it opens that seat's `deckc`; no LOBBY_V bump, as with v7.83's hello). `net.auditLean(o)`
+(pure, dependency-injected: `{truth, log, reduce, common, leanCopy, hash, level, unpack, mine}`): replays the commit log on the
+WHOLE game; each commit must step it and its `h` must equal `hash(common(leanCopy(truth, 0)))`; the log must end the game; the
+phone's own copy must equal the truth's lean copy, levelled. The truth ignores `rv`, so a FALSE REVEAL (passes the foe's copy)
+fails at that commit — only the hash check catches it (sabotaged). Page: at `over` each phone says `deckr` (deferred a microtask:
+the session calls onState BEFORE logging the commit), audits once both are open, `surface.audit()` + an `audit` event; no reveal
+in `revealMs` (90 s) = `{ok: false, forfeit}`. Drills: `test/leanaudit.test.js` (real lobby → two lean sessions → end → audit
+from both seats; truncated/forged/skipped log; false reveal), `ui-session.test.js` "S4" (a room to the end audits ok on both
+phones; a muted guest = forfeit). **Gaps:** no UI shows the audit yet (a disputed/forfeit line on the end screen — design it
+small); a page reload before the end loses `deckSeed` (no reveal = a forfeit against yourself: persist it with the room-reload
+item); the AUDIT does not judge WHO cheated beyond the commit's actor (S5's referee decides); server table + judge room + classic
+room still referee.
+**NEXT = S5 (the record + the server)**: the record `{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals,
+log}` (< 1 KB gzipped — measure on a real log: `ss[0].log()` in leanaudit's drill); both phones send it; agree → record,
+disagree/spot-check → the existing referee bundle replays the log (`auditLean` IS the dispute replayer: run it server-side).
+Measure before/after per SERVER-LEAN.md's last section. Then the page heartbeat (`sess.tick()` while playing — handoff 54 gap).
 **J43 (still `seen`)** WISH: a big red "possession arrow" at the seat with priority / a glow on the board edge — a design pass,
 mock it first, the user's call.
 
@@ -68,7 +66,7 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.83** on main. WIRE_V 62, DATA_VER sage-v19, LOBBY_V 5 (hello's new optional `lean` field: no bump — a skewed build faults anyway). Gate on v7.83: npm test 5020 · fail 0 · skipped 5, scenes 107/0, fairness clean, chaos 0, lean-carry 30 --private 0 diverged (13,002 steps), ui-flow-drive phones (drop+end) PASS chromium (ladder, ui-chaos, WebKit not rerun: no rules/AI change). Server v7.83 deployed (fn v314); livecheck ALL PASS (69 s). Branch `claude/jolly-edison-jj0r2n` = main.
+**State:** live = **v7.84** on main. WIRE_V 62, DATA_VER sage-v19, LOBBY_V 5 (hello's new optional `lean` field: no bump — a skewed build faults anyway). Gate on v7.84: npm test 5024 · fail 0 · skipped 5, scenes 107/0, fairness clean, chaos 0, lean-carry 30 s4 --private 0 diverged (13,195 steps). ui-flow-drive/ladder/WebKit not rerun (S4 fires only at a game's end; no rules/AI change). Server v7.84 deployed (fn v316); livecheck ALL PASS (71 s). Branch `claude/friendly-wright-6dby83` = main.
 **Livecheck right after a push fails until Pages serves the new APP_VER** — poll the page for it first.
 **LOBBY_V bumps move
 `test/helpers/v628scenario.js`'s byte pin**: it reads the lobby `v` back as 3 (as it does wireV); a bump needs nothing more.
