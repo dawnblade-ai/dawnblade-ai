@@ -5814,3 +5814,22 @@ menu right after (a tap falls through — `replay J42`); J44 Stroke of Foresight
 J43 WISH: a big red "possession arrow" pointing at the seat with priority, maybe a glow around the board edge. J42/J44 are one small
 UI release; J43 is a design pass (mock it first, the user's call).
 
+
+
+## (archived at handoff 52) HANDOFF 51's head
+
+### HANDOFF 51 (ALPHA CHAPTER, HANDOFF 51 — CEO session_013xG9xC2B4MSXYxWTQcP1gP, 2026-12-10, at v7.80)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), CHANGELOG v7.77–v7.79, `engine/lobby.js`
+(grep `lean`/`DECKC`/`SEEDR`/`BOARDC`), `engine/net.js` lines 1-80 + its host/guest step path.** Grep everything else. (Handoffs 48–49 → QUEUE-ARCHIVE.md.)
+
+**DONE THIS THREAD (handoff 51): v7.80 — S3c PART 1, the owner-private shuffle stream + the play+rx drive fixed.** A seat with a
+private deck seed shuffles mid-game with `side.shuf` (build.js `withShuf`, `seedFrom(seed + ":shuffle")`), never the joint `g.rng`;
+the foe's view holds `RNG_HIDDEN`; a seat's own copy (`seeds: [mine, null]`) holds the stranger's stream hidden and a shuffle there
+only forgets the order (`effects.shuffleDeck`, both shuffle sites); `judge.rulesBuild` keeps it out of the game's `builds` (it had
+leaked the foe's stream through `g.builds`). WIRE_V 62, SIDE_FIELDS 55. HIDDEN-HANDS §8 "S3c part 1". The play+rx failure was the
+DRIVE: it blocked every point, spent Dorinthea's hand vs Kayo, so she passed her turns (10 turns at 20/20); now blocks to <= 2, and a
+"life never changed" failure dumps the feed + own-turn hands; `--only playrx` runs that pairing alone.
+**PRE-EXISTING lean-carry divergences (identical on v7.79):** `node tools/lean-carry.js 30 carry --private` → g21 bravo v lyath t27
+`/sides/1/hand/3-4` after a pass; seed `s3c` → g2 viserai v kayo t22 `/_discWay/0/*`, g8 enigma v arakni t31 `/sides/0/hand/2-3`.
+v7.76 reported 0 on the default seed `carry`, so g21 is LIKELY a regression between v7.76 and v7.79 (bisect: `git worktree` per version). Chase these FIRST: 3c's net.js wiring relies on lean copies.
