@@ -5847,3 +5847,25 @@ known-bottom card drawn, discarded at random and put back under (Reincarnate) "s
 `carry`, `s3c`, `x9` (90 games). Drill `test/leancarry.test.js` §3 (each fix reverted fails it). No WIRE_V change. The v7.76→v7.79
 "regression" was not one: g21 needed both a `_kh` pitch and a deck that ran into the block, which private seeds first produced.
 **NEXT = 3c's net.js wiring (below)** — the lean copies are now clean enough to build on.
+
+## HANDOFF 53 (superseded by 54) (ALPHA CHAPTER, HANDOFF 53 — CEO session_013xG9xCefGeEqSCr1Fcn2xC, 2026-12-10, at v7.82)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, CHANGELOG v7.82, `engine/net.js`'s lean block (grep `createLeanSession`,
+~200 lines), `ui/session.js` lines ~300-400 (the room's lobby → `N.createSession({referee: true ...})`), `test/leannet.test.js`
+(its `table()` is the exact option set a page must pass).** Grep everything else. (Handoff 52 → QUEUE-ARCHIVE.md.)
+
+**DONE THIS THREAD (handoff 53): v7.82 — S3c's engine half: the lean two-phone session.** `N.createSession({lean: true, stamp:
+J.ownReveals, common: V.common, pack/unpack: slim/fat rv cards, seal: J.seal, reduce, legal, state: <own lean copy>})`. Each phone
+steps only its own copy; host = sequencer only. Guest acts: INTENT → host stamps its part → COMMIT. Host acts: PROPOSE → guest
+ANSWER (its part) → COMMIT — ALWAYS (measured: the guest's part is needed on 57/5,640 steps and a placeholder-count predicate missed
+21 — end-phase draws from the known bottom). Canary = `V.common` (hidden zones cut to sizes; equal on 8,667 steps). Never a
+snapshot: catch-up / reload replay from the host's full log; a guest that still parts → status `diverged` (S4 decides). The host
+pre-checks nothing on a foe action (its cards are placeholders until `rv` is unrevealed): `reduce`'s refusal is the NACK.
+`V.level` moved from lean-carry into view.js. No WIRE_V change (new message types only ride a lean session).
+**NEXT = 3c's page half:** switch the ROOM (two phones; not the server table yet) in `ui/session.js` to `newLobby({lean: true})`
++ the lean session: after own board send `L.deckCommitMsg(rand, me, board)` (keep `deckSeed` private), the host's `seedReveal`
+after the answer, build own copy = `view(newMatch(matchSpec(lob, {seat, deckSeed})), seat)` with `rng` kept (lean-carry's `lean()`;
+consider exporting it from view.js), `lean: true` on the state. `view:` then = `V.reView(sess.state(), seat)` (own side whole is
+fine for its own screen — check what the board reads). Drive it: `tools/ui-flow-drive.js` two-phone room + `ui-chaos.js`. The
+classic board's room (index.html ~9668) and `hub.js` (judge) stay on the referee until S4. A rematch/room reload: `o.state` is the
+start copy; a reload needs the lobby secrets (`deckSeed`) persisted beside the room's saved state.

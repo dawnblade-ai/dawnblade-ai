@@ -4,27 +4,31 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 53 — CEO session_013xG9xCefGeEqSCr1Fcn2xC, 2026-12-10, at v7.82)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 54 — CEO session_013xG9xCYhMZbS5qLiwTcHa3, 2026-12-10, at v7.83)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, CHANGELOG v7.82, `engine/net.js`'s lean block (grep `createLeanSession`,
-~200 lines), `ui/session.js` lines ~300-400 (the room's lobby → `N.createSession({referee: true ...})`), `test/leannet.test.js`
-(its `table()` is the exact option set a page must pass).** Grep everything else. (Handoff 52 → QUEUE-ARCHIVE.md.)
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, CHANGELOG v7.83 + v7.82, `ui/session.js`'s `beginLean` (grep it, ~40
+lines) and the lean lobby lines in its `step()` (grep `deckCommitMsg`, `seedReveal`), `engine/lobby.js`'s `matchSpec` +
+`deckOpens` (S4's auditor entry points). Grep everything else.** (Handoff 53 → QUEUE-ARCHIVE.md.)
 
-**DONE THIS THREAD (handoff 53): v7.82 — S3c's engine half: the lean two-phone session.** `N.createSession({lean: true, stamp:
-J.ownReveals, common: V.common, pack/unpack: slim/fat rv cards, seal: J.seal, reduce, legal, state: <own lean copy>})`. Each phone
-steps only its own copy; host = sequencer only. Guest acts: INTENT → host stamps its part → COMMIT. Host acts: PROPOSE → guest
-ANSWER (its part) → COMMIT — ALWAYS (measured: the guest's part is needed on 57/5,640 steps and a placeholder-count predicate missed
-21 — end-phase draws from the known bottom). Canary = `V.common` (hidden zones cut to sizes; equal on 8,667 steps). Never a
-snapshot: catch-up / reload replay from the host's full log; a guest that still parts → status `diverged` (S4 decides). The host
-pre-checks nothing on a foe action (its cards are placeholders until `rv` is unrevealed): `reduce`'s refusal is the NACK.
-`V.level` moved from lean-carry into view.js. No WIRE_V change (new message types only ride a lean session).
-**NEXT = 3c's page half:** switch the ROOM (two phones; not the server table yet) in `ui/session.js` to `newLobby({lean: true})`
-+ the lean session: after own board send `L.deckCommitMsg(rand, me, board)` (keep `deckSeed` private), the host's `seedReveal`
-after the answer, build own copy = `view(newMatch(matchSpec(lob, {seat, deckSeed})), seat)` with `rng` kept (lean-carry's `lean()`;
-consider exporting it from view.js), `lean: true` on the state. `view:` then = `V.reView(sess.state(), seat)` (own side whole is
-fine for its own screen — check what the board reads). Drive it: `tools/ui-flow-drive.js` two-phone room + `ui-chaos.js`. The
-classic board's room (index.html ~9668) and `hub.js` (judge) stay on the referee until S4. A rematch/room reload: `o.state` is the
-start copy; a reload needs the lobby secrets (`deckSeed`) persisted beside the room's saved state.
+**DONE THIS THREAD (handoff 54): v7.83 — S3c's page half: the play.html two-phone ROOM plays lean.** `ui/session.js`: `lean =
+!server`; the room opens `newLobby({lean})`, says `L.hello(seat, build, lean)`; after its board opens each seat sends
+`L.deckCommitMsg` (keeps `deckSeed` in the closure — NOT persisted); the guest answers the seed only once both `deckCs` are in;
+the host then `seedReveal`s. `beginLean()`: `matchSpec(lob, {seat, deckSeed})` → `buildMatch` → `newMatch` → `V.leanCopy(g, seat)`
+(new export, lean-carry uses it) → `createLeanSession` with slim/fat `pack`/`unpack` over the page's `db`. `surface.view()` =
+`V.reView(state, seat)` for a lean lobby. NEW: `lobby.hello` carries `lean`, and a lean/plain hello mismatch FAULTS (the classic
+board's room shares the PeerJS codes and would stall at the seed). NEW: lean `session.pending()`. Drills: `ui-session.test.js`
+(room is lean, canary equal, re-masking a copy changes nothing on the foe side — sabotaged: dealing the full sides fails it),
+`ui-rejoin.test.js` (a lean host CANNOT play on alone: its move is held as a PROPOSE and lands after the guest dials back),
+`leanlobby.test.js` (hello mismatch), `ui-flow-drive.js --only modes --mode phone` (the real page: room lean, guest ready).
+**Not done / known gaps of the page half:** nobody calls `sess.tick()` on a room (plain sessions never did either): a lost
+PROPOSE/COMMIT frame is only repaired by the next message or a rejoin — consider a page heartbeat (setInterval tick while playing).
+A HOST page reload loses `deckSeed` and the log (the room-reload item was already open). A person tapping on the host while its
+own PROPOSE is out queues the tap; a now-illegal queued tap surfaces as a local "refused" event (the guest always had this).
+**NEXT = S4 (reveal + replay)** — design first, small: at `over`, each phone sends its `deckSeed` (new lobby-or-net message,
+after the end); each checks `L.deckOpens(lob, foe, seed)`; builds the AUDITOR state `matchSpec(lob, {deckSeeds: [a, b]})` →
+newMatch, replays its log (host: `sess.log()`; guest: its applied log = the same commits) through `J.reduce`, and checks each
+commit's `h` against `V.common(V.leanCopy(truth, seat))`-hash and its own end state levelled == `leanCopy(truth, seat)`.
+Non-reveal (timeout) = forfeit, mismatch = "disputed" (S5 sends it to the server referee). Then S5 (the record + server).
 **J43 (still `seen`)** WISH: a big red "possession arrow" at the seat with priority / a glow on the board edge — a design pass,
 mock it first, the user's call.
 
@@ -47,7 +51,7 @@ auditor through the seat's view; sabotaged). **The pages still negotiate the PLA
 host referees the full game. S3c finishes that ruling: a lean seat sends only what play makes public — worn gear + deck size, the foe's
 deck opaque uids — and the cuts stay inside `deckc`, opening at the game's end (S4). A seat reloaded between seal and open loses its
 `open`, as with the throw's `openK`: fine while reclaim replays only at `ready`.)
-3c. **The lean protocol**: engine half DONE v7.82 (`createLeanSession`); the page half is the NEXT above. Run
+3c. **The lean protocol**: DONE (engine v7.82, the room v7.83; server table + judge room + classic room stay on the referee until S4). Run
    `node tools/lean-carry.js 30 <seed> --private` and `node --test test/leannet.test.js` after every engine change.
 4. **S4** reveal + replay: end-of-game seed reveal, each client replays the log and checks `wire.hash`; non-reveal = forfeit.
 5. **S5** the server: the record (`{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals, log}` < 1 KB
@@ -64,7 +68,7 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.82** on main. WIRE_V 62, DATA_VER sage-v19, LOBBY_V 5. Gate on v7.82: npm test 5019 · fail 0 · skipped 5, scenes 107/0, fairness clean, chaos 0, lean-carry 30 --private 0 diverged (ladder and ui drives not rerun: no rules/AI/UI change). Server v7.82 deployed (fn v312); livecheck ALL PASS (84 s). Branch `claude/eloquent-gauss-yh0ue3` = main.
+**State:** live = **v7.83** on main. WIRE_V 62, DATA_VER sage-v19, LOBBY_V 5 (hello's new optional `lean` field: no bump — a skewed build faults anyway). Gate on v7.83: npm test 5020 · fail 0 · skipped 5, scenes 107/0, fairness clean, chaos 0, lean-carry 30 --private 0 diverged (13,002 steps), ui-flow-drive phones (drop+end) PASS chromium (ladder, ui-chaos, WebKit not rerun: no rules/AI change). Server v7.83 deployed (fn v314); livecheck ALL PASS (69 s). Branch `claude/jolly-edison-jj0r2n` = main.
 **Livecheck right after a push fails until Pages serves the new APP_VER** — poll the page for it first.
 **LOBBY_V bumps move
 `test/helpers/v628scenario.js`'s byte pin**: it reads the lobby `v` back as 3 (as it does wireV); a bump needs nothing more.
