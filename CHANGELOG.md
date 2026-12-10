@@ -1,3 +1,20 @@
+## v7.82 — The lean two-phone session (M13 S3c, engine half)
+
+- **`net.js` `createSession({lean: true, ...})`** (`createLeanSession`): each phone steps ONLY its own lean copy (its
+  own side whole, the foe's hidden zones placeholders). The host is still only the sequencer. A guest action: INTENT
+  (sealed, its own reveals stamped) → the host stamps its part → COMMIT. A host action: PROPOSE → the guest stamps its
+  part → ANSWER → COMMIT — always, because the guest's part is needed on ~1% of steps (57 of 5,640 measured) and no
+  cheap test on the host's copy finds them all (21 missed). Revealed cards cross slim (`pack`/`unpack`).
+- **The canary is `view.common(L)`**: each side as its foe knows it, every hidden zone cut to its size — equal on both
+  copies through 20 private-seed games (8,667 steps). `view.level` moved in from `tools/lean-carry.js`.
+- **Never a snapshot** (a lean copy holds its own hand and deck order): a guest that missed commits gets them from the
+  log (the host keeps all of it, the record S4 replays); a reloaded guest replays the log from its own start; a guest
+  that still parts stops (`diverged`). The heartbeat re-sends an unanswered proposal and carries the host's seq.
+- Drill `test/leannet.test.js`: three whole games through two loopback sessions, each copy equal to the truth through
+  its seat after every commit; no commit names a card the step kept hidden; a lost commit, a lost proposal and a reload
+  recover; a forged commit parts the guest; a guest that stamps nothing parts (each recovery path sabotaged fails it).
+  **The pages still play the referee session** — switching `ui/session.js` to the lean lobby + session is next.
+
 ## v7.81 — Three lean-carry divergences closed (M13 S3c)
 
 - **A pitched card that was known in hand** (`_kh`: shown to both) kept its mark in the pitch zone, went under the deck
