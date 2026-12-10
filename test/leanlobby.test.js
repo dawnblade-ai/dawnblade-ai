@@ -57,7 +57,7 @@ test("lean lobby: a whole negotiation reaches ready, and every legal order of th
   const {s, errs, tail, base} = negotiate(["kayo", "dash"]);
   assert.deepEqual(errs, []);
   assert.equal(L.stepOf(s), "ready");
-  assert.equal(s.v, 4);
+  assert.equal(s.v, L.LOBBY_V);
   /* the deck commits and the host's commitment commute; the answer, then the reveal, close it */
   const [d0, d1, sc, sg, sr] = tail;
   for(const head of [[d0, d1, sc], [sc, d1, d0], [d1, sc, d0], [d0, sc, d1]]){
