@@ -200,7 +200,8 @@ function tokens(v, out){
   /* a KEY can carry a uid inside it (`ct100083`, `ally100083`, v6.25): its digit runs are tokens too */
   if(typeof v === "object"){ for(const k of Object.keys(v)){ out.push(k); if(k === "tokSeq") continue;   /* a counter of tokens made, not a card: it can equal a uid by chance (Enigma's deal, 100110) */  const m = k.match(/\d{6,}/g); if(m) out.push(...m); tokens(v[k], out); } return out; }
   const s = String(v); out.push(s);
-  if(typeof v === "string"){ const m = s.match(/\d{6,}/g); if(m) out.push(...m); }
+  /* …but a 16-hex FINGERPRINT (`wire.hash`, a frame's `h`) is not a key: "100093f4dab0cfdc" names no uid (v7.80, a false leak) */
+  if(typeof v === "string" && !/^[0-9a-f]{16}$/.test(s)){ const m = s.match(/\d{6,}/g); if(m) out.push(...m); }
   return out;
 }
 const hiddenUidSet = (g, seat) => new Set([...V.hiddenUids(g, seat).keys()].map(String));
