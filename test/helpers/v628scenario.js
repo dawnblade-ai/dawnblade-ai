@@ -13,7 +13,12 @@ const W = require("../../engine/wire.js");
    of the wire, so that one field is read back as 40 before the row is hashed: a WIRE_V bump (40 -> 41 at v6.40) is not a
    change to a casual table. Exactly one occurrence is rewritten, and only that key; anything else that moves still fails. */
 const WIRE_V628 = 40;
-const rowText = t => { const k = '"wireV":' + W.WIRE_V + ','; return t.split(k).length === 2 ? t.replace(k, '"wireV":' + WIRE_V628 + ',') : t; };
+/* THE SAME FOR THE LOBBY VERSION (`v`, on the lobby state and every lobby message): v6.28 spoke 3, and the lean lobby
+   (M13 S3b, v7.77) moved it to 4 without touching a plain lobby's fields. Only the exact `"v":<LOBBY_V>` spelling is read
+   back; a row's own `v` (2 casual, 3 ranked) is never 4, so a referee stamping casual rows v3 still fails. */
+const LOBBY_V628 = 3;
+const lobV = t => L.LOBBY_V === LOBBY_V628 ? t : t.split('"v":' + L.LOBBY_V + ',').join('"v":' + LOBBY_V628 + ',');
+const rowText = t => { t = lobV(t); const k = '"wireV":' + W.WIRE_V + ','; return t.split(k).length === 2 ? t.replace(k, '"wireV":' + WIRE_V628 + ',') : t; };
 
 function run(server){
   const store = F.memStore(), sent = [];
@@ -22,7 +27,7 @@ function run(server){
   const steps = [], ID = "CASUAL1", TA = "tokenAAAAAAAAAAAAAAAA", TB = "tokenBBBBBBBBBBBBBBBB", TC = "tokenCCCCCCCCCCCCCCCC";
   let keys = [];
   const go = (what, req) => {
-    const res = server.handleNow(req, deps), text = JSON.stringify(res);
+    const res = server.handleNow(req, deps), text = lobV(JSON.stringify(res));
     steps.push({what, res: SHA.sha256(text), row: store.json(ID) ? SHA.sha256(rowText(store.json(ID))) : null, version: store.version(ID), ok: res.ok, refused: res.refused || null, pushes: sent.length});
     return res;
   };
