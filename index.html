@@ -1613,7 +1613,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "7.77"; /* v7.77 - M13 S3b: the lean lobby, where each seat commits to its own deck seed and the shared seed is revealed before play; see CHANGELOG.md. */
+window.APP_VER = "7.78"; /* v7.78 - sealed sideboards: each seat locks its board before either is opened (RULING, user, 2026-12-10); see CHANGELOG.md. */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the
@@ -9608,7 +9608,7 @@ function TableRoom({table, host, code, db, onExit, resume, judged, onAgain, onRe
   const netQ   = uR([]);                  /* net frames that beat the session */
   /* THE THROW'S OPENING, held on this phone until both seats have sealed
      (HIDDEN HANDS H2). It never enters the shared lobby state until then. */
-  const openRef = uR(null);
+  const openRef = uR(null), boardRef = uR(null);
   /* THE HOST'S HALF OF THE SEED (HIDDEN HANDS H2). It never enters the
      shared lobby state: only its commitment does, and the half itself is
      revealed when the game is over so the guest can verify every shuffle. */
@@ -9676,6 +9676,9 @@ function TableRoom({table, host, code, db, onExit, resume, judged, onAgain, onRe
   uE(()=>{
     const k = openRef.current;
     if(k && k.round === lob.round && DawnLobby.canOpen(lob, mySeat)){ openRef.current = null; say(k); }
+    /* the sealed sideboard opens once both are sealed (RULING, user, 2026-12-10) */
+    const bk = boardRef.current;
+    if(bk && DawnLobby.canOpenBoard(lob, mySeat)){ boardRef.current = null; say(bk); }
     /* the guest answers the host's seed commitment, never before it */
     /* at a judged table each player answers the judge's commitment */
     if(!host && lob.seedC && (judged ? lob.seedGs[mySeat] == null : lob.seedG == null) && !seedRef.current){
@@ -9763,7 +9766,7 @@ function TableRoom({table, host, code, db, onExit, resume, judged, onAgain, onRe
 
   /* ---- the sideboard: the trainer's own loadout screen ---------------- */
   if(step === "board" && myH){
-    if(lob.boards[mySeat]) return (
+    if(lob.boardCs[mySeat]) return (
       <div className="tblwrap">{head}
         <div className="tblstat live"><span className="tbldot"></span>
           Sideboard locked — waiting on {foeH ? heroShort(foeH) : "them"}…</div>
@@ -9772,7 +9775,7 @@ function TableRoom({table, host, code, db, onExit, resume, judged, onAgain, onRe
     );
     return <Loadout h={myH} db={db} netFoe={foeH} netOnPlay={lob.first === mySeat}
       onBack={onExit}
-      onStart={cfg=>say(DawnLobby.sideboard(mySeat, cfg.gearIdx, cfg.cuts))}/>;
+      onStart={cfg=>{ const k = DawnLobby.sideboard(mySeat, cfg.gearIdx, cfg.cuts); boardRef.current = k.open; say(k.seal); }}/>;
   }
 
   return (

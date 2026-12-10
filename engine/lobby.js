@@ -84,7 +84,7 @@
    commits to its OWN deck seed (`deckc`), and the seed's committer REVEALS its
    half (`seedr`) once the answer is in, so both seats know the shared seed
    during play. New messages, a new spec field (`seeds`): the version moves. */
-const LOBBY_V = 4;
+const LOBBY_V = 5;
 /* The judge's seat in the lobby. It never sits in a game seat: it only says
    hello (its build must match both players') and commits to the seed. */
 const JUDGE = 2;
@@ -95,7 +95,8 @@ const MSG = {
   THROW: "throw",   /* seat -> seat: my SEALED throw for round N (a commitment) */
   OPEN:  "open",    /* seat -> seat: my throw and its nonce, once both are sealed */
   SEAT:  "seat",    /* winner -> loser: this is who goes first      */
-  BOARD: "board",   /* seat -> seat: this is what I sideboarded     */
+  BOARDC: "boardc", /* seat -> seat: my SEALED sideboard (a commitment) */
+  BOARD: "board",   /* seat -> seat: what I sideboarded and its nonce, once both are sealed */
   SEEDC: "seedc",   /* host (or judge) -> guest(s): my commitment to my half of the seed */
   SEEDG: "seedg",   /* guest (or each player) -> host (or judge): my half, answered after the commitment */
   DECKC: "deckc",   /* LEAN: seat -> seat: my commitment to my own deck seed (and my board) */
@@ -125,7 +126,8 @@ function newLobby(o){
     ties: 0,
     winner: null,                  /* who won the throw                      */
     first: null,                   /* who takes the first turn               */
-    boards: [null, null],          /* {gearIdx, cuts}                        */
+    boardCs: [null, null],         /* each seat's sealed board, H(nonce|board) */
+    boards: [null, null],          /* {gearIdx, cuts}, opened once both are sealed */
     seedC: null,                   /* the host's commitment, H(seedH)        */
     seedG: null,                   /* the guest's half, in the clear (judge mode: both players' halves, joined) */
     seedGs: judge ? [null, null] : undefined,   /* judge mode: each player's half */
@@ -285,24 +287,28 @@ function reduce(s, m){
     }
 
     /* The sideboard comes AFTER the throw on purpose: you sideboard
-       knowing the matchup and knowing whether you are on the play. */
+       knowing the matchup and knowing whether you are on the play.
+       SEALED, LIKE THE THROW (RULING, user, 2026-12-10: "we shouldn't see
+       our opponent's sideboard choices before the game starts"): each seat
+       first sends a commitment, and a board is opened only once BOTH are
+       sealed — so no seat can answer the other's board with its own. */
+    case MSG.BOARDC: {
+      if(stepOf(s) !== "board") return no("the boards are settled", true);
+      if(s.boardCs[m.seat] != null) return no("seat " + m.seat + " has already sealed its sideboard", true);
+      if(typeof m.c !== "string" || !/^[0-9a-f]{64}$/.test(m.c)) return no("a sealed sideboard is a sha256");
+      const boardCs = s.boardCs.slice();
+      boardCs[m.seat] = m.c;
+      return {state: {...s, boardCs}, error: null};
+    }
     case MSG.BOARD: {
       if(stepOf(s) !== "board") return no("the boards are settled", true);
       if(s.boards[m.seat] != null) return no("seat " + m.seat + " has already sideboarded", true);
+      if(s.boardCs[0] == null || s.boardCs[1] == null) return no("too early: a sideboard is opened only once both are sealed");
       if(!Array.isArray(m.gearIdx)) return no("a board needs a gearIdx list");
+      const b = normBoard(m);
+      if(!SHA.opens(s.boardCs[m.seat], boardValue(m.seat, b), m.nonce)) return no("that sideboard does not open seat " + m.seat + "'s seal");
       const boards = s.boards.slice();
-      /* Normalised on the way in, so the two peers hold structurally
-         identical specs and `matchSpec` is a read rather than a repair.
-         The cut map is rebuilt key by key: an object off a wire can carry
-         anything, and a stray key would build a different deck on one
-         phone than the other. */
-      const cuts = {};
-      Object.keys(m.cuts || {}).forEach(k => {
-        const q = Math.max(0, Math.floor(Number((m.cuts || {})[k]) || 0));
-        if(q > 0 && /^\d+$/.test(String(k))) cuts[String(k)] = q;
-      });
-      boards[m.seat] = {gearIdx: m.gearIdx.map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b),
-                        cuts};
+      boards[m.seat] = b;
       return {state: {...s, boards}, error: null};
     }
 
@@ -366,6 +372,20 @@ function reduce(s, m){
   return no("unknown lobby message: " + m.t);
 }
 
+/* A board, normalised, so the two peers hold structurally identical specs
+   and `matchSpec` is a read rather than a repair. The cut map is rebuilt
+   key by key: an object off a wire can carry anything, and a stray key
+   would build a different deck on one phone than the other. The seal is
+   over this spelling, so a seat seals exactly what the lobby will hold. */
+function normBoard(m){
+  const cuts = {};
+  Object.keys(m.cuts || {}).forEach(k => {
+    const q = Math.max(0, Math.floor(Number((m.cuts || {})[k]) || 0));
+    if(q > 0 && /^\d+$/.test(String(k))) cuts[String(k)] = q;
+  });
+  return {gearIdx: (m.gearIdx || []).map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b), cuts};
+}
+const boardValue = (seat, b) => "board|" + seat + "|" + boardKey(b);
 /* THE DECK COMMITMENT (lean). The board rides inside in a canonical
    spelling (the lobby's normalised one), so the record can hold one hash
    per seat that binds the shuffle AND the sideboard. */
@@ -462,7 +482,15 @@ function throwSeal(seat, round, pick, rand){
 /* May `seat` open now? Both seals in, its own throw not yet shown. */
 const canOpen = (s, seat) => !!s && stepOf(s) === "throw" && s.seals[0] != null && s.seals[1] != null && s.throws[seat] == null;
 const seating = (seat, choice)   => ({t: MSG.SEAT,  v: LOBBY_V, seat, choice});
-const sideboard = (seat, gearIdx, cuts) => ({t: MSG.BOARD, v: LOBBY_V, seat, gearIdx, cuts});
+/* A sealed sideboard: send `seal` now, keep `open` until both seats have
+   sealed (`canOpenBoard`). `board` = the normalised board, for `deckCommitMsg`. */
+function sideboard(seat, gearIdx, cuts, rand){
+  const board = normBoard({gearIdx, cuts});
+  const k = SHA.makeCommit(boardValue(seat, board), rand);
+  return {board, seal: {t: MSG.BOARDC, v: LOBBY_V, seat, c: k.c},
+          open: {t: MSG.BOARD, v: LOBBY_V, seat, gearIdx: board.gearIdx.slice(), cuts: {...board.cuts}, nonce: k.nonce}};
+}
+const canOpenBoard = (s, seat) => !!s && stepOf(s) === "board" && s.boardCs[0] != null && s.boardCs[1] != null && s.boards[seat] == null;
 
 /* Has this seat already committed at the current step? The UI asks so it
    can show "waiting on them" rather than offering a button whose message
@@ -472,7 +500,10 @@ function waitingOn(s){
     case "hero":  return [s.heroes[0] == null ? 0 : null, s.heroes[1] == null ? 1 : null].filter(x => x != null);
     case "throw": return [s.seals[0] == null ? 0 : null, s.seals[1] == null ? 1 : null].filter(x => x != null);
     case "seat":  return s.winner == null ? [] : [s.winner];
-    case "board": return [s.boards[0] == null ? 0 : null, s.boards[1] == null ? 1 : null].filter(x => x != null);
+    case "board": {
+      const unsealed = [0, 1].filter(i => s.boardCs[i] == null);
+      return unsealed.length ? unsealed : [0, 1].filter(i => s.boards[i] == null);
+    }
     case "seed": {
       const who = s.lean ? [0, 1].filter(i => s.deckCs[i] == null) : [];
       if(who.length) return who;
@@ -485,6 +516,6 @@ function waitingOn(s){
 }
 
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
-        waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard,
+        waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
         seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckSeedOf, deckOpens, boardKey};
 });

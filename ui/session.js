@@ -252,7 +252,7 @@ function openNetworked(o, env){
   const subs = new Set(), steps = new Set(), phs = new Set(), evs = new Set(), events = [];
   let ch = null, seat = host ? 0 : o.how === "room-guest" ? 1 : null, lob = null, spec = null, sess = null, db = null;
   const heroMemo = {};
-  let phase = "connecting", seedH = null, openK = null, sentSeed = false, reclaimed = o.how === "server-reclaim", lastState = null, dead = false;
+  let phase = "connecting", seedH = null, openK = null, boardK = null, sentSeed = false, reclaimed = o.how === "server-reclaim", lastState = null, dead = false;
   const rand = o.rand;
   const queue = [];   /* net frames that beat the session */
   /* THE LINK, HONESTLY (SCREENS-REJOIN.md): the channel's own status, as the channel last said it. A server table's `status()` is live
@@ -303,9 +303,13 @@ function openNetworked(o, env){
       return say(L.seating(me, o.chooser || "first"));
     }
     if(st === "board" && lob.boards[me] == null){
-      /* the player's saved sideboard (J7), made legal for this deck; the default when none is kept */
-      const b = env.DawnBuild.boardFor(heroes[o.hero], decks[o.hero], db, savedBoard(env, o.hero));
-      return say(L.sideboard(me, b.gearIdx, b.cuts || {}));
+      /* the player's saved sideboard (J7), made legal for this deck; the default when none is kept. SEALED first, opened
+         once both are sealed (RULING, user, 2026-12-10: no seat sees the foe's board before it has locked its own) */
+      if(lob.boardCs[me] == null){
+        const b = env.DawnBuild.boardFor(heroes[o.hero], decks[o.hero], db, savedBoard(env, o.hero));
+        const k = L.sideboard(me, b.gearIdx, b.cuts || {}, rand); boardK = k.open; return say(k.seal);
+      }
+      if(boardK && L.canOpenBoard(lob, me)){ const k = boardK; boardK = null; return say(k); }
     }
     /* the guest (a room's) answers the host's commitment; at a server table each player answers the referee's */
     if(lob.seedC && !sentSeed && (server ? lob.seedGs && lob.seedGs[me] == null : !host && lob.seedG == null)){ sentSeed = true; return say(L.seedAnswer(rand, me)); }

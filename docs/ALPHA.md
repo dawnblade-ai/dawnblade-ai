@@ -41,6 +41,9 @@ nothing happens. You play in a rhythm instead of tapping fast.
 - **RULING (user, 2026-12-09): it is fine to make players tap through non-decisions** (an empty search sheet, a
   one-candidate discard cost, an unpayable pay sheet's decline): "I want them to feel the actions and mechanics that are
   at play." Do NOT auto-answer them client-side.
+- **RULING (user, 2026-12-10): "we shouldn't see our opponent's sideboard choices before the game starts."** Shipped
+  v7.78: boards are SEALED (commit, then open once both are sealed), so no seat can answer the other's board. The plain
+  host still needs the opened cuts to referee; the lean wiring (M13 S3c) hides the cuts until the end of the game.
 - **WISH (user, 2026-12-09), later:** each player may customize the channel time per button (a settings screen over the
   table above; `ui/channel.js`'s `scaled` already applies one page-wide factor — per-button overrides would sit there).
 - Possible clashes: a tap on a hand card SELECTS and a 1 s hold PREVIEWS; the announcer's 150 ms "hold to keep a beat up"

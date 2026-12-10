@@ -57,7 +57,8 @@ function makePhone(world, name, o){
       if(P.open && P.open.round === s.round && L.canOpen(s, me)){ const k = P.open; P.open = null; return P.lobby(k); }
     }
     if(st === "seat" && s.winner === me && s.first == null) return P.lobby(L.seating(me, o.chooser || "first"));
-    if(st === "board" && s.boards[me] == null) return P.lobby(L.sideboard(me, [], {}));
+    if(st === "board" && s.boardCs[me] == null){ const k = L.sideboard(me, [], {}, rand); P.bopen = k.open; return P.lobby(k.seal); }
+    if(P.bopen && L.canOpenBoard(s, me)){ const k = P.bopen; P.bopen = null; return P.lobby(k); }
     if(s.seedC && s.seedGs && s.seedGs[me] == null && !P.sentSeed){ P.sentSeed = true; return P.lobby(L.seedAnswer(rand, me)); }
     if(st === "ready" && !P.sess) P.start();
   };

@@ -320,7 +320,7 @@ function lobbyClaim(server){
   if(row.over !== true || row.hub.spec) bad.push("the lobby forfeit dealt a game or did not end the table");
   /* the absent player's late lobby frame changes nothing */
   const v = store.version(t);
-  const late = fr(b.seat, kB, L.sideboard(b.seat, [], {}));
+  const late = fr(b.seat, kB, L.sideboard(b.seat, [], {}).seal);
   if(store.version(t) !== v || (late.frames && late.frames.length)) bad.push("a lobby frame after the forfeit was applied");
   if(!late.ok || !late.result) bad.push("the late lobby frame does not read the ending: " + JSON.stringify(late).slice(0, 80));
   return bad;

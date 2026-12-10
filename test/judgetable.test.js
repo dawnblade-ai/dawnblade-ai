@@ -42,7 +42,8 @@ test("JUDGE LOBBY — the judge (seat 2) commits to the seed, BOTH players answe
   for(const m of [L.hero(0, "kayo"), L.hero(1, "azalea")]) ok(m);
   const t0 = L.throwSeal(0, 0, "paper", rand), t1 = L.throwSeal(1, 0, "rock", rand);
   ok(t0.seal); ok(t1.seal); ok(t0.open); ok(t1.open);
-  ok(L.seating(0, "first")); ok(L.sideboard(0, [], {})); ok(L.sideboard(1, [], {}));
+  ok(L.seating(0, "first")); const b0 = L.sideboard(0, [], {}, rand), b1 = L.sideboard(1, [], {}, rand);
+  ok(b0.seal); ok(b1.seal); ok(b0.open); ok(b1.open);
   const g0 = L.seedAnswer(rand, 0);
   ok(g0);
   assert.equal(L.stepOf(s), "seed", "one player's answer alone does not ready the table");

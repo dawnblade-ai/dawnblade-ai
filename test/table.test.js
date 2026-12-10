@@ -84,8 +84,9 @@ function negotiate(o){
   round(0, "rock", "rock");
   round(1, "paper", "rock");
   send(L.seating(0, o.choice || "first"));
-  send(L.sideboard(0, picks(keys[0]), o.cuts0 || {}));
-  send(L.sideboard(1, picks(keys[1]), o.cuts1 || {}));
+  /* each board: both seals, then both opens (RULING, user, 2026-12-10) */
+  const b0 = L.sideboard(0, picks(keys[0]), o.cuts0 || {}), b1 = L.sideboard(1, picks(keys[1]), o.cuts1 || {});
+  send(b0.seal); send(b1.seal); send(b0.open); send(b1.open);
   /* THE SEED (HIDDEN HANDS H2): the host commits, the guest answers. The
      host's half stays here, on "the host's phone" — `peers.seedH` — and is
      never sent (a property on the array: JSON.stringify(peers[i]) is the lobby). */

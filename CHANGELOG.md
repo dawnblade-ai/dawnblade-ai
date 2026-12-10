@@ -1,3 +1,15 @@
+## v7.78 — Sealed sideboards (RULING, user, 2026-12-10)
+
+- **"We shouldn't see our opponent's sideboard choices before the game starts."** The lobby's board step is now a seal
+  and an open, like the throw (LOBBY_V 4 → 5): each seat sends `boardc` (a commitment to its normalised board,
+  `L.sideboard(seat, gearIdx, cuts) → {board, seal, open}`), and a `board` is refused until BOTH are sealed and unless
+  it opens its own seal (`L.canOpenBoard`). No seat can see the other's board and then answer it. Both pages (play.html's
+  `ui/session.js`, the classic table) seal, then open; "Sideboard locked" shows at the seal.
+- **Still crossing after both seal:** the cuts, because the plain host referees the full game. The lean wiring (M13 S3c)
+  sends only what the game makes public, and the cuts open at the game's end (S4).
+- Drill: `test/lobby.test.js` "SEALED BOARDS" (an early open, a changed board and a borrowed seal are each refused;
+  sabotaged: without the both-sealed check it fails).
+
 ## v7.77 — Alpha M13: S3b, the lean lobby
 
 - **`newLobby({lean: true})`** (LOBBY_V 3 → 4). Each seat commits to its OWN deck seed with its board

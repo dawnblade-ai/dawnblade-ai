@@ -43,12 +43,13 @@ function run(msgs, s0){
 
 /* A complete negotiation, in causal order. Seat 0 wins the throw with
    paper over rock and elects to go first. */
+const B0 = L.sideboard(0, [1, 3], {2: 1}), B1 = L.sideboard(1, [0], {});
 const FULL = [
   L.hello(0, "sage-v11"), L.hello(1, "sage-v11"),
   L.hero(0, "kayo"),      L.hero(1, "dorinthea"),
   ...TP(0, "paper", "rock"),
   L.seating(0, "first"),
-  L.sideboard(0, [1, 3], {2: 1}), L.sideboard(1, [0], {}),
+  B0.seal, B1.seal, B0.open, B1.open,
   SEED.msg, SEEDG
 ];
 
@@ -73,12 +74,12 @@ test("ORDER CANNOT MATTER: every interleaving of a negotiation lands in one stat
     [K(0, 0, "paper").seal, K(1, 0, "rock").seal],
     [K(0, 0, "paper").open, K(1, 0, "rock").open],
     [L.seating(0, "first")],
-    [L.sideboard(0, [1, 3], {2: 1}), L.sideboard(1, [0], {})],
+    [B0.seal, B1.seal], [B0.open, B1.open],
     [SEED.msg], [SEEDG]
   ];
   const want = JSON.stringify(run(FULL).s);
   let seen = 0;
-  /* Cartesian product of each stage's permutations. 2*2*2*2*1*2 = 32 (seals, then opens)
+  /* Cartesian product of each stage's permutations. 2*2*2*2*1*2*2 = 64 (seals, then opens; boards the same)
      orderings — small, and it is the whole space that matters. */
   const walk = (i, acc) => {
     if(i === stages.length){
@@ -91,7 +92,7 @@ test("ORDER CANNOT MATTER: every interleaving of a negotiation lands in one stat
     for(const p of perms(stages[i])) walk(i + 1, acc.concat(p));
   };
   walk(0, []);
-  assert.equal(seen, 32, "the permutation walk stopped driving — it proved nothing");
+  assert.equal(seen, 64, "the permutation walk stopped driving — it proved nothing");
 });
 
 test("IDEMPOTENT: replaying every message changes nothing", () => {
@@ -141,7 +142,7 @@ test("WRITE-ONCE: a hero, a throw, a seating and a board each land once", () => 
   assert.ok(L.reduce(s, L.seating(0, "second")).error.dup, "seating is write-once");
 
   s = run(FULL).s;
-  assert.ok(L.reduce(s, L.sideboard(0, [9], {})).error.dup, "a board is write-once");
+  assert.ok(L.reduce(s, L.sideboard(0, [9], {}).seal).error.dup, "a board is write-once");
 });
 
 test("a hero cannot be changed after both seats have chosen", () => {
@@ -163,7 +164,7 @@ test("mismatched card data FAULTS the lobby before a card is resolved", () => {
 
 test("a faulted lobby refuses everything and cannot be driven past it", () => {
   const {s} = run([L.hello(0, "a"), L.hello(1, "b")]);
-  for(const m of [L.hero(0, "kayo"), K(0, 0, "rock").seal, L.seating(0, "first"), L.sideboard(0, [], {})]){
+  for(const m of [L.hero(0, "kayo"), K(0, 0, "rock").seal, L.seating(0, "first"), L.sideboard(0, [], {}).seal]){
     const r = L.reduce(s, m);
     assert.ok(r.error, m.t + " was accepted by a faulted lobby");
     assert.equal(L.stepOf(r.state), "fault");
@@ -295,15 +296,36 @@ test("a seating call that is neither first nor second is refused", () => {
 
 test("a board is NORMALISED on the way in, so two peers hold one spec", () => {
   let s = run(FULL.slice(0, 9)).s;
-  s = L.reduce(s, L.sideboard(0, [3, 1, 1], {"2": 1, "bad": 4, "5": 0, "6": -2})).state;
+  const k = L.sideboard(0, [3, 1, 1], {"2": 1});
+  s = run([k.seal, B1.seal], s).s;
+  s = L.reduce(s, {...k.open, gearIdx: [3, 1, 1], cuts: {"2": 1, "bad": 4, "5": 0, "6": -2}}).state;
   assert.deepEqual(s.boards[0].gearIdx, [1, 1, 3], "gear picks must arrive sorted");
   assert.deepEqual(s.boards[0].cuts, {"2": 1},
     "a non-numeric key, a zero and a negative would each build a different deck on one phone");
 });
 
 test("a board with no gear list is refused", () => {
-  const s = run(FULL.slice(0, 9)).s;
-  assert.ok(L.reduce(s, {t: "board", v: L.LOBBY_V, seat: 0, cuts: {}}).error);
+  const s = run([...FULL.slice(0, 9), B0.seal, B1.seal]).s;
+  assert.ok(L.reduce(s, {t: "board", v: L.LOBBY_V, seat: 0, cuts: {}, nonce: B0.open.nonce}).error);
+});
+
+/* RULING (user, 2026-12-10): "we shouldn't see our opponent's sideboard choices before the game starts". */
+test("SEALED BOARDS: no board opens before both are sealed, and an open must match its own seal", () => {
+  let s = run([...FULL.slice(0, 9), B0.seal]).s;
+  assert.deepEqual(L.waitingOn(s), [1], "the seat that has not sealed is the one waited on");
+  assert.ok(!L.canOpenBoard(s, 0), "one seal alone: nobody may open");
+  const early = L.reduce(s, B0.open);
+  assert.match(early.error.why, /both are sealed/, "a board shown before the foe sealed could be answered");
+  assert.equal(early.state.boards[0], null);
+  s = run([B1.seal], s).s;
+  assert.ok(L.canOpenBoard(s, 0) && L.canOpenBoard(s, 1));
+  assert.deepEqual(L.waitingOn(s), [0, 1], "both sealed: both owe their open");
+  const swapped = L.reduce(s, {...B0.open, cuts: {}});
+  assert.match(swapped.error.why, /does not open/, "a seat cannot change its board after sealing");
+  assert.ok(L.reduce(s, {...B1.open, seat: 0}).error, "a seat cannot open the other's board as its own");
+  s = run([B0.open], s).s;
+  assert.deepEqual(s.boards[0], {gearIdx: [1, 3], cuts: {"2": 1}});
+  assert.ok(L.reduce(s, B0.open).error.dup, "a replayed open is a duplicate");
 });
 
 /* ---- the handoff ------------------------------------------------------- */
@@ -383,7 +405,7 @@ test("waitingOn names the seats that have not committed at this step", () => {
   assert.deepEqual(L.waitingOn(s), [0], "only the winner may call the seating");
   s = L.reduce(s, L.seating(0, "first")).state;
   assert.deepEqual(L.waitingOn(s), [0, 1]);
-  s = run([L.sideboard(0, [], {}), L.sideboard(1, [], {})], s).s;
+  s = run([B0.seal, B1.seal, B0.open, B1.open], s).s;
   assert.deepEqual(L.waitingOn(s), [0], "the host has not committed to its half of the seed");
   s = run([SEED.msg], s).s;
   assert.deepEqual(L.waitingOn(s), [1]);

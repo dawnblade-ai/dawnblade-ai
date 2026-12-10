@@ -670,7 +670,8 @@ if(require.main === module){
           say(1, DawnLobby.hero(1, "azalea"));
           const t0 = DawnLobby.throwSeal(0, 0, "paper"), t1 = DawnLobby.throwSeal(1, 0, "rock");
           say(0, t0.seal); say(1, t1.seal); say(0, t0.open); say(1, t1.open);
-          say(0, DawnLobby.seating(0, "first")); say(0, DawnLobby.sideboard(0, [], {})); say(1, DawnLobby.sideboard(1, [], {}));
+          say(0, DawnLobby.seating(0, "first")); const b0 = DawnLobby.sideboard(0, [], {}), b1 = DawnLobby.sideboard(1, [], {});
+          say(0, b0.seal); say(1, b1.seal); say(0, b0.open); say(1, b1.open);
           [0, 1].forEach(i => say(i, DawnLobby.seedAnswer(undefined, i))); });
         await page.waitForFunction(() => /Turn \d/.test((document.querySelector(".judgeroom") || {}).innerText || ""), null, { timeout: 8000 }).catch(() => {});
         await screen("table: judge's device, the game dealt");

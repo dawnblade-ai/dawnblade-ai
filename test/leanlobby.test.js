@@ -26,8 +26,9 @@ function stages(keys, o){
   const judge = !!o.judge;
   const pre = [L.hello(0, "b"), L.hello(1, "b"), ...(judge ? [L.hello(L.JUDGE, "b")] : []), L.hero(0, keys[0]), L.hero(1, keys[1])];
   const a = L.throwSeal(0, 0, "paper", seeded(3)), b = L.throwSeal(1, 0, "rock", seeded(4));
+  const bx = L.sideboard(0, picks(keys[0]), {}, seeded(5)), by = L.sideboard(1, picks(keys[1]), {}, seeded(6));
   pre.push(a.seal, b.seal, a.open, b.open, L.seating(0, "first"),
-           L.sideboard(0, picks(keys[0]), {}), L.sideboard(1, picks(keys[1]), {}));
+           bx.seal, by.seal, bx.open, by.open);
   const sc = L.seedCommitMsg(seeded(9), judge ? L.JUDGE : 0);
   const boardsOf = s => s.boards;
   return {pre, sc, judge, boardsOf};
