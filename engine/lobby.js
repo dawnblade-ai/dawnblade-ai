@@ -80,7 +80,11 @@
    at the table as seat 2: it says hello with its build and commits to the
    seed, and BOTH players answer it (`seedGs`). A judge-mode message and a
    plain one cannot be told apart by a v2 lobby, so the version moves. */
-const LOBBY_V = 3;
+/* 3 -> 4 AT M13 S3b: THE LEAN LOBBY (`newLobby({lean: true})`). Each seat
+   commits to its OWN deck seed (`deckc`), and the seed's committer REVEALS its
+   half (`seedr`) once the answer is in, so both seats know the shared seed
+   during play. New messages, a new spec field (`seeds`): the version moves. */
+const LOBBY_V = 4;
 /* The judge's seat in the lobby. It never sits in a game seat: it only says
    hello (its build must match both players') and commits to the seed. */
 const JUDGE = 2;
@@ -93,7 +97,9 @@ const MSG = {
   SEAT:  "seat",    /* winner -> loser: this is who goes first      */
   BOARD: "board",   /* seat -> seat: this is what I sideboarded     */
   SEEDC: "seedc",   /* host (or judge) -> guest(s): my commitment to my half of the seed */
-  SEEDG: "seedg"    /* guest (or each player) -> host (or judge): my half, answered after the commitment */
+  SEEDG: "seedg",   /* guest (or each player) -> host (or judge): my half, answered after the commitment */
+  DECKC: "deckc",   /* LEAN: seat -> seat: my commitment to my own deck seed (and my board) */
+  SEEDR: "seedr"    /* LEAN: host (or judge) -> all: my half of the seed, opened once the answer is in */
 };
 
 const STEPS = ["fault", "hero", "throw", "seat", "board", "seed", "ready"];
@@ -123,7 +129,17 @@ function newLobby(o){
     seedC: null,                   /* the host's commitment, H(seedH)        */
     seedG: null,                   /* the guest's half, in the clear (judge mode: both players' halves, joined) */
     seedGs: judge ? [null, null] : undefined,   /* judge mode: each player's half */
-    fault: null                    /* set once; the lobby cannot continue    */
+    fault: null,                   /* set once; the lobby cannot continue    */
+    /* THE LEAN LOBBY (M13 S3b). Each seat shuffles its OWN deck: it commits
+       H(deckSeed|seat|board) (`deckCs`), and the deck is shuffled by
+       H(deckSeed|shared seed) — the owner could not grind it (the shared
+       seed was unknown when it committed: the answer waits on both deck
+       commits) and the foe cannot know it (deckSeed never leaves the phone
+       until the game is over, S4). The shared seed itself is PUBLIC during
+       play: its committer opens it (`seedH`) after the answer. */
+    lean: !!o.lean || undefined,
+    deckCs: o.lean ? [null, null] : undefined,
+    seedH: o.lean ? null : undefined
   };
 }
 
@@ -138,6 +154,7 @@ function stepOf(s){
   if(s.first == null) return "seat";
   if(s.boards[0] == null || s.boards[1] == null) return "board";
   if(s.seedC == null || s.seedG == null) return "seed";
+  if(s.lean && (s.deckCs[0] == null || s.deckCs[1] == null || s.seedH == null)) return "seed";
   return "ready";
 }
 
@@ -157,7 +174,7 @@ function reduce(s, m){
   if(!m || typeof m !== "object") return no("not a message");
   if(m.v != null && m.v !== s.v) return no("lobby version mismatch: " + m.v + " vs " + s.v);
   /* the judge's seat speaks twice: its hello and its seed commitment */
-  const judgeMsg = s.judge && m.seat === JUDGE && (m.t === MSG.HELLO || m.t === MSG.SEEDC);
+  const judgeMsg = s.judge && m.seat === JUDGE && (m.t === MSG.HELLO || m.t === MSG.SEEDC || m.t === MSG.SEEDR);
   if(!isSeat(m.seat) && !judgeMsg) return no("no such seat: " + m.seat);
   if(s.fault && m.t !== MSG.HELLO) return no("the lobby has faulted: " + s.fault);
 
@@ -301,6 +318,12 @@ function reduce(s, m){
       return {state: {...s, seedC: m.c}, error: null};
     }
     case MSG.SEEDG: {
+      /* LEAN: the answer fixes the shared seed, and the shared seed salts
+         every deck. So both decks are committed FIRST: a seat that saw the
+         answer could otherwise grind its own deck seed against it (the host
+         knows its own half; the guest learns it at the reveal, after). */
+      if(s.lean && (s.deckCs[0] == null || s.deckCs[1] == null))
+        return no("too early: the seed is answered only once both seats have committed to their decks");
       /* JUDGE MODE: both players answer, each once, and the seed's public
          half is the two answers joined (seat 0's first). Neither player can
          bias it alone, and the judge committed before seeing either. */
@@ -318,9 +341,43 @@ function reduce(s, m){
       if(typeof m.g !== "string" || !/^[0-9a-f]{16,128}$/.test(m.g)) return no("the guest's half of the seed is hex");
       return {state: {...s, seedG: m.g}, error: null};
     }
+    /* LEAN: a seat's commitment to its own deck. After its board, because it
+       binds the board too (the record's "board hash"); write-once. */
+    case MSG.DECKC: {
+      if(!s.lean) return no("a deck commitment belongs to a lean lobby");
+      if(s.boards[m.seat] == null) return no("too early: a seat commits to its deck after it sideboards");
+      if(s.deckCs[m.seat] != null) return no("seat " + m.seat + " has already committed to its deck", true);
+      if(typeof m.c !== "string" || !/^[0-9a-f]{64}$/.test(m.c)) return no("a deck commitment is a sha256");
+      const deckCs = s.deckCs.slice();
+      deckCs[m.seat] = m.c;
+      return {state: {...s, deckCs}, error: null};
+    }
+    /* LEAN: the committer opens its half once the answer is in. Refused
+       unless it opens the commitment — a wrong reveal is not a duplicate. */
+    case MSG.SEEDR: {
+      if(!s.lean) return no("a seed reveal belongs to a lean lobby (the plain host keeps its half to the end)");
+      if(s.judge ? m.seat !== JUDGE : m.seat !== 0) return no("only the seed's committer reveals it");
+      if(s.seedG == null) return no("too early: the seed is revealed after it is answered");
+      if(s.seedH != null) return no("the seed is already revealed", true);
+      if(typeof m.h !== "string" || SHA.seedCommit(m.h) !== s.seedC) return no("that reveal does not open the seed commitment");
+      return {state: {...s, seedH: m.h}, error: null};
+    }
   }
   return no("unknown lobby message: " + m.t);
 }
+
+/* THE DECK COMMITMENT (lean). The board rides inside in a canonical
+   spelling (the lobby's normalised one), so the record can hold one hash
+   per seat that binds the shuffle AND the sideboard. */
+const boardKey = b => b ? JSON.stringify({gearIdx: (b.gearIdx || []).slice(),
+  cuts: Object.keys(b.cuts || {}).sort((x, y) => Number(x) - Number(y)).map(k => [k, b.cuts[k]])}) : "null";
+const deckCommit = (seat, deckSeed, board) => SHA.sha256("dawnblade-deckc|" + seat + "|" + String(deckSeed) + "|" + boardKey(board));
+/* The seed that actually shuffles a seat's deck: its private seed salted
+   with the shared one (which nobody knew when the decks were committed). */
+const deckSeedOf = (deckSeed, seed) => SHA.sha256("dawnblade-deck|" + String(deckSeed) + "|" + String(seed));
+/* Does `deckSeed` open seat's commitment in this lobby? (S4's audit.) */
+const deckOpens = (s, seat, deckSeed) => !!(s && s.lean && s.deckCs && s.deckCs[seat] &&
+  deckCommit(seat, deckSeed, s.boards[seat]) === s.deckCs[seat]);
 
 /* ---- the handoff ------------------------------------------------------
    What both peers feed to build.js and judge.newMatch. Null until every
@@ -333,8 +390,29 @@ function reduce(s, m){
    half: the spec carries the real seed only if seedH opens the commitment.
    The guest calls it without one and gets `seed: null` (it builds a BLIND
    match for the card catalog only; the host's referee deals the game). */
+/* LEAN (`s.lean`): the shared seed is public (`s.seedH`), so both seats get
+   it; `seedH` is instead `{seat, deckSeed}` — the caller's OWN deck seed —
+   and the spec's `seeds` names that seat's shuffle and nothing else
+   (`[own, null]`): the foe's deck is built from the table seed, a stranger's
+   order its view masks (test/privateseed.test.js). The auditor at the
+   reveal passes `{deckSeeds: [a, b]}` and gets both. A seed that does not
+   open its commitment gives null. */
 function matchSpec(s, seedH){
   if(stepOf(s) !== "ready") return null;
+  if(s.lean){
+    const seed = SHA.seedOf(s.seedH, s.seedG);
+    const own = seedH || {};
+    const given = own.deckSeeds ? own.deckSeeds : [0, 1].map(i => i === own.seat ? own.deckSeed : null);
+    const seeds = [null, null];
+    for(const i of [0, 1]){
+      if(given[i] == null) continue;
+      if(!deckOpens(s, i, given[i])) return null;
+      seeds[i] = deckSeedOf(given[i], seed);
+    }
+    return {heroes: s.heroes.slice(), boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})),
+            first: s.first, seed, seeds, seedC: s.seedC, seedG: s.seedG, seedH: s.seedH, deckCs: s.deckCs.slice(),
+            build: s.builds[0]};
+  }
   let seed = null;
   if(seedH != null){
     if(SHA.seedCommit(seedH) !== s.seedC) return null;
@@ -365,6 +443,12 @@ const hero  = (seat, key)   => ({t: MSG.HERO,  v: LOBBY_V, seat, key});
 function seedCommitMsg(rand, seat){ const seedH = SHA.nonce(rand); return {seedH, msg: {t: MSG.SEEDC, v: LOBBY_V, seat: seat == null ? 0 : seat, c: SHA.seedCommit(seedH)}}; }
 /* `seat`: 1 (the guest) by default; at a judged table each player answers. */
 const seedAnswer = (rand, seat) => ({t: MSG.SEEDG, v: LOBBY_V, seat: seat == null ? 1 : seat, g: SHA.nonce(rand)});
+/* LEAN: the committer's reveal, once the answer is in. */
+const seedReveal = (seedH, seat) => ({t: MSG.SEEDR, v: LOBBY_V, seat: seat == null ? 0 : seat, h: seedH});
+/* LEAN: a seat's own deck seed. Keep `deckSeed` on the phone (until S4's
+   reveal), send `msg`. `board` is the seat's normalised board as the lobby
+   holds it (`s.boards[seat]`). */
+function deckCommitMsg(rand, seat, board){ const deckSeed = SHA.nonce(rand); return {deckSeed, msg: {t: MSG.DECKC, v: LOBBY_V, seat, c: deckCommit(seat, deckSeed, board)}}; }
 /* What a throw seal commits to: the round and seat ride inside, so a seal
    from one round or seat cannot be opened as another's. */
 const throwValue = (round, seat, pick) => "throw|" + round + "|" + seat + "|" + pick;
@@ -389,13 +473,18 @@ function waitingOn(s){
     case "throw": return [s.seals[0] == null ? 0 : null, s.seals[1] == null ? 1 : null].filter(x => x != null);
     case "seat":  return s.winner == null ? [] : [s.winner];
     case "board": return [s.boards[0] == null ? 0 : null, s.boards[1] == null ? 1 : null].filter(x => x != null);
-    case "seed":  return s.judge ? (s.seedC == null ? [JUDGE] : [0, 1].filter(i => s.seedGs[i] == null))
-                                 : [s.seedC == null ? 0 : 1];
+    case "seed": {
+      const who = s.lean ? [0, 1].filter(i => s.deckCs[i] == null) : [];
+      if(who.length) return who;
+      if(s.lean && s.seedC != null && s.seedG != null) return [s.judge ? JUDGE : 0];   /* the reveal */
+      return s.judge ? (s.seedC == null ? [JUDGE] : [0, 1].filter(i => s.seedGs[i] == null))
+                     : [s.seedC == null ? 0 : 1];
+    }
     default: return [];
   }
 }
 
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard,
-        seedCommitMsg, seedAnswer};
+        seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckSeedOf, deckOpens, boardKey};
 });

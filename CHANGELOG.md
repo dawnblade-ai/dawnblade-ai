@@ -1,3 +1,20 @@
+## v7.77 — Alpha M13: S3b, the lean lobby
+
+- **`newLobby({lean: true})`** (LOBBY_V 3 → 4). Each seat commits to its OWN deck seed with its board
+  (`deckc`: H(seat|deckSeed|board), `L.deckCommitMsg`), after it sideboards. The seed's answer (`seedg`) is refused
+  until BOTH decks are committed, and the deck is shuffled by H(deckSeed|shared seed) (`L.deckSeedOf`): the owner could
+  not grind its own shuffle (the shared seed was unknown when it committed) and the foe cannot know it (the deck seed
+  stays on the phone until the game's end, S4). The committer then REVEALS its half (`seedr`, `L.seedReveal`; refused
+  unless it opens the commitment), so both seats know the shared seed during play. `ready` waits on the reveal.
+- **`matchSpec(s, {seat, deckSeed})`** gives that seat's spec, `seeds: [own, null]` (the foe's deck is built in the table
+  seed's order, a stranger's, which its view masks); `{deckSeeds: [a, b]}` is the auditor's (S4). A seed that does not
+  open its commitment gives null. `L.deckOpens` checks one at the reveal. Judge mode works the same (the judge commits
+  and reveals; both players commit decks before they answer).
+- **The plain lobby is unchanged**, and the pages still use it: lean needs S3c (each seat stepping its own copy in
+  `net.js`), since a host that holds no foe deck seed cannot referee the foe's draws.
+- New drill `test/leanlobby.test.js` (each seat's copy equals the auditor's game through its view; sabotaged both ways).
+  WIRE_V 61 and DATA_VER unchanged.
+
 ## v7.76 — Alpha M13: S3a, private deck seeds (the engine side)
 
 - **Each seat's deck can be shuffled by its OWN seed** (`build.buildMatch`'s `spec.seeds`; `tools/selfplay.js match(…,
