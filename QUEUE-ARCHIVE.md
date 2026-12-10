@@ -5746,3 +5746,41 @@ delta, exact, 550 → 77 B (`test/slimcard.test.js`). 60-seed spike at v7.74 (be
 5. **S5** the server: the record (`{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals, log}` < 1 KB
    gzipped), agree → record, disagree/spot-check → the existing referee bundle replays the log (the dispute replayer).
    Measure before/after per SERVER-LEAN.md's last section.
+
+
+## SUPERSEDED (2026-12-10) — HANDOFF 47 (CEO session_013xG9x8E9X6frmKhpgDUqLi, at v7.76)
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 47 — CEO session_013xG9x8E9X6frmKhpgDUqLi, 2026-12-09, at v7.76)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, `SERVER-LEAN.md` (7 KB, whole), CHANGELOG v7.76, `engine/lobby.js`
+lines 1-60 + the SEEDC/SEEDG cases (~295-345).** Grep everything else. (Handoff 46's text → QUEUE-ARCHIVE.md.)
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (empty at handoff 47: fixed 25 · seen 5 · wontfix 7; `show <id>
+--out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
+the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
+(`--vt`), the Field's two-way scroll, the sideboard guide.
+**USER RULINGS (handoff 46, in `docs/ALPHA.md` §1):** non-decision taps STAY; WISH later: per-button channel time.
+**DONE THIS THREAD (handoff 47): v7.76 — S3a, private deck seeds, the ENGINE side.** `buildMatch` takes `spec.seeds` (each
+seat's own deck seed; the shared stream = the table seed alone); `selfplay.match(…, seeds)`. A deck's uids are numbered AFTER
+its shuffle (a list-order uid NAMED its card). Dash's item / Fai's Phoenix Flame come from the LIST before the shuffle (Dash =
+list's first eligible = Boom Grenade, was random). `tools/lean-carry.js --private`: each seat builds its copy from ITS seed
+only (foe's = a stranger's), checked at the deal + every step: **30 games, 0 divergences** (plain mode too). Fixes it found:
+the pregame picks; `view.js` no longer masks a pending's `picked`; `judge.clearKnown` breaks the known bottom when the pitch
+goes under and the next draw takes from it in ONE action. Drill `test/privateseed.test.js`. Ten fixtures re-pinned (CHANGELOG).
+**NEXT — S3b, S3c, then S4, S5:**
+3b. **Lobby** (`engine/lobby.js`, LOBBY_V bump): today the HOST holds the whole seed and the guest builds BLIND. New: each seat
+   sends `H(deckSeed)` (+ board hash) and keeps deckSeed; the SHARED seed must be known to BOTH during play, so after the
+   guest answers seedG the host REVEALS seedH (joint = existing `seedOf(seedH, seedG)`). `matchSpec` carries `seeds:[own|null]`;
+   each client builds the foe's deck from a stranger seed (its view masks it: privateseed.test.js proves the view is equal).
+   Judge mode (third device): the judge holds no deck seeds; it can only referee at S4's reveal. Drill: hostref-style table.
+3c. **Wire the lean protocol into `net.js`**: each seat steps its OWN lean copy (no host full state); `rv` cards go SLIM, each
+   owner stamps its own (`judge.ownReveals`). A sealed `cards` uid of a card going to a HIDDEN place still names a uid: since
+   v7.76 a uid names only an opening deck position, so this is now acceptable (say so in HIDDEN-HANDS §8).
+   Mid-game shuffles use the SHARED `g.rng` (effects.js ~7089/7130): the foe knows the permutation; with private
+   decks that leaks only where the foe knew slots before (a known top/bottom). Decide: owner-private shuffle stream (each
+   seat's own rng, committed) — likely needed for S4's replay to stay exact. Run `node tools/lean-carry.js 30 <seed> --private`
+   after every engine change.
+4. **S4** reveal + replay: end-of-game seed reveal, each client replays the log and checks `wire.hash`; non-reveal = forfeit.
+5. **S5** the server: the record (`{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals, log}` < 1 KB
+   gzipped), agree → record, disagree/spot-check → the existing referee bundle replays the log (the dispute replayer).
+   Measure before/after per SERVER-LEAN.md's last section.
