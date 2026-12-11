@@ -1,3 +1,20 @@
+## v7.93 — The default lean ranked game, driven in the real page (handoff 62 items A2 offline, A4)
+
+- **The page's default ranked path, end to end in a drive:** `tools/ui-flow-drive.js --only modes --mode "server lean"` taps Ranked with
+  no `?lean=0`, asserts every seek the page sent is ranked AND lean, that a refereed ranked seeker is NOT paired with the page's table
+  (014), matches a lean seeker, seats it as a second in-page `lean-join` surface (its own fake-server transport and sign-in) and plays
+  phone to phone over the fake PeerJS: F4 throw, seating, SHUFFLE UP, the board; the foe concedes; the plate reads the server's move
+  (1200 -> 1216), exactly one result, and the server REPLAYED the page's record clean (`recordSpot` 1, the live deal with `askPitch`).
+  No action reached the server (commit 3, submit 3). Before, only `test/ui-leanranked.test.js` (session level) played it.
+- **app.js's lean `open` passes the PeerJS seam** (`peerSeam()`, as the friend room's does) — the drive could not reach the table without it.
+- **A(4): a seat disposed before its foe connects frees its PeerJS id.** `engine/room.js` `open({onHandle})` hands the handle over
+  before the channel opens; `ui/session.js` closes a still-pending room on `dispose()` (lean seat 0 and a friend room's host). Drill in
+  `test/ui-leanranked.test.js` (the fake PeerJS's `registry`); sabotage seen.
+- **A failed phone link no longer says "The server did not answer."** F9's failure heading reads "Could not reach the other phone." for
+  a friend room (there is no server) and for a lean seat the server already seated. Drive: `"server lean (no relay)"` (a PeerJS that
+  answers `network`); sabotage seen. The live relay (0.peerjs.com) is unreachable from the cloud container, so the live two-phone lean
+  game is still A(2)'s open half.
+
 ## v7.92 — The queue pairs by kind; lean ranked is the default (M13 S5c, handoff 61 item A1)
 
 - **014_seek_lean.sql:** a seek carries `lean` (check: a lean seek is ranked), and `seek_step(p_player, p_ranked, p_lean, p_table, p_ttl)`

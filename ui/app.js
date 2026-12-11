@@ -463,7 +463,9 @@ function App(){
     } else {
       const v = stage === "fail" ? "fail" : s.kind === "online" || s.v === "server" ? "server" : s.v === "quiet" || s.v === "fail" ? s.v : "phone";
       const code = s.roomCode ? String(s.roomCode).toUpperCase() : s.join ? String(s.join).toUpperCase() : "K7QM";
-      body = html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} typical=${s.typical} ranked=${!!s.ranked}
+      /* a failure on the PHONE LINK, not the server: a friend room has no server, and a lean seat the server already gave a seat number failed reaching the other phone */
+      const peer = s.kind === "phones" || (!!s.ranked && leanRanked() && !!s.net && s.net.seat != null);
+      body = html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} typical=${s.typical} ranked=${!!s.ranked} peer=${peer}
         onBack=${() => { dropNet(); go("f2", {net: null, netErr: null}); }}
         onAgain=${() => { if(s.kind === "online"){ dropNet(); openServer(s.hero, s.ranked); } else if(s.kind === "phones"){ dropNet(); openRoom(s.hero, "room-host"); } else nav({v: "server", netErr: null}); }}
         onLeave=${() => { dropNet(); go("f1", {net: null}); }}

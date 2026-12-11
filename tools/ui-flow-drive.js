@@ -481,7 +481,7 @@ async function serverJourney(pw, browser, engine, vp, o, kind){
    table, a foe in the same page (a second lean-join surface on its own fake-server transport, its own sign-in) is matched to it, and the two phones play over the
    fake PeerJS at the table's rendezvous; the server sees only joins, commitments and records (every record replayed: recordSpot 1). The foe concedes on the
    board; the plate must carry the server's rating move. */
-async function leanJourney(pw, browser, engine, vp, o){
+async function leanJourney(pw, browser, engine, vp, o, broken){
   const errors = [], bad = [], steps = [], notes = [];
   const init = `(${SRV_SHIM.toString()})(); window.__mkTransport = ${(name => ({
     post: env => window.__srvPost(name, JSON.stringify(env)).then(t => JSON.parse(t)),
@@ -501,6 +501,8 @@ async function leanJourney(pw, browser, engine, vp, o){
     await tapB(page, "mode-online"); await need('[data-b="fr"]', "Find an opponent opens F3");
     await tapB(page, "seg-ranked"); await page.waitForTimeout(150);
     await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
+    if(broken) await page.evaluate(() => { window.__dawnPeer = function(){ const self = this, h = {}; this.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); return self; }; this.destroy = () => {};
+      setTimeout(() => (h.error || []).forEach(fn => fn({ type: "network" })), 0); }; });
     await tapB(page, "tile-iyslander"); await tapB(page, "sit");
     if(await page.waitForSelector('[data-b="name-sheet"]', { timeout: 4000 }).then(() => true, () => false)){
       await page.evaluate(() => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "Dawn Lean"); i.dispatchEvent(new Event("input", { bubbles: true })); });
@@ -520,6 +522,13 @@ async function leanJourney(pw, browser, engine, vp, o){
     want(other.state !== "matched" || other.table !== aTable, "a refereed ranked seek is not paired with the page's lean table (" + other.state + ")");
     const m = await ST.seek({ transport: wd.transport("B"), identity: { token: async () => tokFoe } }, { ranked: true, lean: true });
     want(m.state === "matched" && m.table === aTable, "a lean ranked seeker is matched with the page's table");
+    if(broken){
+      /* the relay is unreachable (as 0.peerjs.com is from a locked-down network): the server seated the page, the phone link failed — the screen must not blame the server */
+      await need('[data-b="waiting-fail"]', "the page's seat cannot reach the relay: the failure screen", 15000);
+      const h = await page.evaluate(() => (document.querySelector('[data-b="waiting-fail"] h1') || {}).textContent);
+      want(h === "Could not reach the other phone.", "it blames the phone link, not the server: " + JSON.stringify(h));
+      throw new Error("stop");
+    }
     await page.evaluate(([code, tok]) => { const S = window.DawnUISession; window.__guest = S.openNetworked({ how: "lean-join", code, hero: "viserai", transport: window.__mkTransport("B"),
       identity: { token: () => Promise.resolve(tok) }, Peer: window.__dawnPeer, throwPick: () => "scissors" }, window); return window.__guest.start().then(() => null); }, [m.table, tokFoe]);
     steps.push("the foe's lean surface sat at the table");
@@ -1088,7 +1097,7 @@ async function main(){
         r.bad.slice(0, 12).forEach(b => console.log("        " + b));
       }
       if(!only || only === "modes"){
-        for(const [name, fn] of [["dummy", dummyJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
+        for(const [name, fn] of [["dummy", dummyJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
           const vp = [393, 660], r = await fn(pw, browser, engine, vp, o);
           if(r.bad.length) failed = true;
           console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} 393x660  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);
