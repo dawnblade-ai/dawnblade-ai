@@ -968,6 +968,66 @@ async function runTargets(pw, browser, engine, vp, opts){
   return res;
 }
 
+/* ---------- J47 (v7.89): AN ARENA CARD WITH TWO ROUTES — Cutty Shark's attack and its second ability ----------
+   Selected on the board, the route chooser offers "Attack" (lit first) and "Its ability"; each puts its own action on the primary,
+   the ability resolves (the action point kept: go again) and is then spent for the turn. */
+async function runAllyRoutes(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  let a;
+  try {
+    let how = "", seed = 0;
+    for(seed of [20, 1, 12, 16]){
+      if(a) await a.context.close();
+      a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=gravy&foe=kayo&seed=${seed}&first=0&pace=0&search=0` + UNASKED, errors, opts.art);
+      await a.page.waitForSelector(".stage[data-state] .bout", { timeout: 15000 });
+      how = await a.page.evaluate(advanceTo(`(st, v, J) => J.waitingOn(st) === 0 && st.turnPlayer === 0 && st.phase === "action" && !st.pend && !(st.stack || []).length
+        && J.moves(st, 0).some(x => /^bp/.test(String(x.uid))) && (st.sides[0].board || []).some(b => b && b.kind === "ally" && J.legal(st, {t: "activate", uid: b.uid}, 0) === null && J.legal(st, {t: "activate", uid: "bp" + b.uid}, 0) === null)`));
+      if(how === "ok") break;
+    }
+    if(how !== "ok"){ res.bad.push("J47: no ally with two routes reached (" + how + ")"); throw null; }
+    const P = a.page;
+    await settle(P);
+    const pick = await P.evaluate(() => { const st = DawnUIApp.session().state(), J = DawnJudge;
+      const b = st.sides[0].board.find(b => b && b.kind === "ally" && J.legal(st, {t: "activate", uid: b.uid}, 0) === null && J.legal(st, {t: "activate", uid: "bp" + b.uid}, 0) === null);
+      return { uid: b.uid, name: b.card.name.split(",")[0], ap: st.sides[0].ap }; });
+    /* the arena tile of that card: tap your permanents in turn until one opens the two-route chooser (a face draws no name to find) */
+    const chips = P.locator('[data-b="routes"] .tgt'), tiles = P.locator('.arenahit[data-b^="you-perm-"]');
+    for(let k = 0; k < await tiles.count() && !(await chips.count()); k++){ await tiles.nth(k).click(); await P.waitForTimeout(150); }
+    ask(await chips.count() === 2, "J47: the arena card should offer 2 route chips, has " + await chips.count());
+    ask(/attack, or use its ability/i.test(await P.locator('[data-b="route-cap"]').innerText().catch(() => "")), "J47: the chooser's caption names the attack");
+    ask(await chips.nth(0).evaluate(e => e.classList.contains("on")), "J47: a new selection should start on Attack");
+    ask(/^attack/i.test(await primaryText(P)), "J47: on Attack the primary attacks (" + await primaryText(P) + ")");
+    const geo = await P.evaluate(() => ({ chips: [...document.querySelectorAll('[data-b="routes"] .tgt')].map(e => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; }),
+      tray: document.querySelector('[data-b="tray"]').getBoundingClientRect().top, W: innerWidth }));
+    geo.chips.forEach((c, i) => { ask(c.w >= 43.5 && c.h >= 43.5, `J47: chip ${i} is ${c.w.toFixed(1)}x${c.h.toFixed(1)} (< 44)`);
+      ask(c.x >= 0 && c.x + c.w <= geo.W + 0.5 && c.y + c.h <= geo.tray + 0.5, `J47: chip ${i} leaves the viewport or overlaps the tray`); });
+    await chips.nth(1).click(); await P.waitForTimeout(120);
+    ask(await chips.nth(1).evaluate(e => e.classList.contains("on")), "J47: tapping 'Its ability' did not light it");
+    ask(/^activate/i.test(await primaryText(P)), "J47: on 'Its ability' the primary activates (" + await primaryText(P) + ")");
+    await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(150);
+    for(let i = 0; i < 30; i++){
+      const st = await P.evaluate(() => { const s = DawnUIApp.session().state(); return { pay: !!(s.pending && s.pending.kind === "pay") }; });
+      if(!st.pay) break;
+      const r = P.locator(".handrow .cd.ready").first(); if(await r.count()) await r.click().catch(() => {}); await P.waitForTimeout(60);
+      if(!(await P.locator('.hub [data-b="primary"]').isDisabled().catch(() => true))) await P.locator('.hub [data-b="primary"]').click().catch(() => {});
+    }
+    /* it rests on the stack until both seats pass (a pass is a 1 s hold since J45: submitted, not held) */
+    await P.evaluate(() => { const s = DawnUIApp.session(); for(let i = 0; i < 6 && (s.state().stack || []).length && DawnJudge.waitingOn(s.state()) === 0; i++) s.submit({t: "pass"}); });
+    await P.waitForTimeout(200);
+    const after = await P.evaluate(u => { const s = DawnUIApp.session(), st = s.state();
+      return { used: !!(st.sides[0].weaponUsed || {})["bp" + u], again: DawnJudge.legal(st, {t: "activate", uid: "bp" + u}, 0),
+               acts: s.replay().actions.filter(x => x.s === 0 && x.a && x.a.uid === "bp" + u).length }; }, pick.uid);
+    ask(after.acts === 1 && after.used, "J47: the ability was not activated through the page: " + JSON.stringify(after));
+    ask(/spent this turn/.test(String(after.again)), "J47: once per turn — a second should be refused (" + after.again + ")");
+    res.notes.push(`J47 ${pick.name} (seed ${seed})`);
+    ask(!(await P.evaluate(() => DawnUIApp.session().events().some(e => e.t === "policy-refused" || e.t === "stalled"))), "J47: policy refused / stalled");
+  } catch(e){ if(e) res.bad.push("drive error: " + String(e && e.message || e).split("\n")[0]); }
+  if(a) await a.context.close();
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
 /* ---------- Alpha M4: THE CHANNEL (ui/channel.js), with the real charges (`channel=1`) ----------
    iyslander vs viserai (seed 2, you on the play): End turn with plays left asks 1.5 s (purple) — a 0.4 s press does nothing, the fill runs
    while held, a full hold ends the turn; a selected play asks 1 s — a 0.4 s press does nothing, a 1.2 s hold opens its payment. */
@@ -1589,6 +1649,7 @@ async function main(){
       if(want("states3")) for(const vp of VIEWPORTS) report(await runStates3(pw, browser, engine, vp, o), "states3");
       if(want("targets")) for(const vp of VIEWPORTS) report(await runTargets(pw, browser, engine, vp, o), "targets");
       if(want("targets")) for(const vp of VIEWPORTS) report(await runArcTarget(pw, browser, engine, vp, o), "targets");
+      if(want("targets")) for(const vp of VIEWPORTS) report(await runAllyRoutes(pw, browser, engine, vp, o), "targets");
       if(want("channel")) for(const vp of VIEWPORTS) report(await runChannel(pw, browser, engine, vp, o), "channel");
       if(want("mat")) for(const vp of VIEWPORTS) report(await runMat(pw, browser, engine, vp, o), "mat");
       if(want("mat") && engine === "chromium") report(await runPanFrames(pw, browser, engine, o), "panfps");

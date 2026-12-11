@@ -2300,6 +2300,9 @@ function lineOf(g, seat, a){
       if(a.uid === "hpow") return "Use " + short(sd.name) + "'s ability";
       const b = (sd.board || []).find(x => x && x.uid === a.uid);
       if(b && !J.boardAttackOf(g, seat, a.uid)) return "Use " + nm(b.card);
+      /* J47: an ally's second ability names the ally ("bp"+uid, the powCard's own uid) */
+      const bp = !b && /^bp/.test(String(a.uid)) ? (sd.board || []).find(x => x && ("bp" + x.uid) === a.uid) : null;
+      if(bp) return "Use " + nm(bp.card) + "'s ability";
       if(b){ const tg = a.target && a.target !== "hero" ? cardIn(g.sides[1 - seat], a.target) : null;
         return "Attack with " + nm(b.card) + (tg ? " at " + nm(tg) : ""); }
       const gp = String(a.uid).indexOf("gp") === 0 ? cardIn(sd, Number(String(a.uid).slice(2))) || cardIn(sd, String(a.uid).slice(2)) : null;

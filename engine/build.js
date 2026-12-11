@@ -686,10 +686,30 @@ function halveCard(c, on){
 
    AN ALLY IS NOT ONE OF THESE. Its attack is an activated ability read by
    `parser.allyAttack` and routed through the ATTACK path (v3.44), so this
-   answers null for one and both boards try the ally route first. */
+   answers null for one and both boards try the ally route first — unless
+   the ally prints a SECOND, non-attack line (J47, below). */
+/* AN ALLY THAT ALSO PRINTS A NON-ATTACK ABILITY (J47, v7.89). Cutty Shark
+   prints "Action - {r}, {t}: Attack" AND "Once per Turn Action - {r}: Your
+   next ally attack this turn gets +1{p}. Go again", and answering null for
+   every ally left the second line with no route at all — the tester's
+   report, and Plasma Barrel Shot's v4.63 shape one zone over. Measured over
+   the pinned pool: Cutty Shark is the ONLY ally with two activation lines.
+   The ability's OWN line is the one handed over (`equipPiece`'s `_wLine`
+   rule: the activation line whose payload is not a bare Attack), so an ally
+   with one line still answers null and keeps its attack route alone.
+   `_line` carries that printed line, because its `{t}` and its "Once per
+   Turn" are facts about THIS ability and not the attack beside it — the
+   tap is the attack's cost, never this one's. */
+const _abLineRe = /^(?:once per turn )?(?:attack reaction|action|instant)\s*[-\u2014]/i;
+function allyAbilityLine(tx){
+  return String(tx || "").split(/\n+/).map(l => clean(l))
+    .find(l => _abLineRe.test(l) && !/:\s*attack\b/i.test(l)) || null;
+}
 function boardPow(b){
-  if(!b || !b.card || b.kind === "ally" || !b.card.tx) return null;
-  const pw = parseHeroPower(b.card.tx, true);
+  if(!b || !b.card || !b.card.tx) return null;
+  const _line = b.kind === "ally" ? allyAbilityLine(b.card.tx) : null;
+  if(b.kind === "ally" && !_line) return null;
+  const pw = parseHeroPower(_line || b.card.tx, true);
   if(!pw) return null;
   return Object.assign({name: b.card.name + " — ability", pitch: 0, cost: pw.cost,
     power: null, def: null, tt: "Arena Ability", kw: pw.ga ? ["Go again"] : [],
@@ -704,6 +724,7 @@ function boardPow(b){
        route is the no-op blind spot. */
     _instant: pw.kind === "instant", _attackRx: pw.kind === "attackRx",
     img: b.card.img, dbImg: b.card.dbImg, _gearArt: true, uid: "bp" + b.uid},
+    _line ? {_line, _oncePerTurn: /^once per turn\b/i.test(_line)} : {},
     /* ---- THE COSTS THAT GENERALISE, AND THE TWO THAT DO NOT ----------
        v3.63's rule, SIXTH outing, and the first time answering it needed
        a measurement in both directions rather than a copy. `equipPiece`

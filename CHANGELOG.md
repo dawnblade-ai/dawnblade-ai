@@ -1,3 +1,19 @@
+## v7.89 — Cutty Shark's second ability is offered (J47)
+
+- **J47 (tester 2026-12-11):** Cutty Shark, Quick Clip prints TWO activated abilities — "Action - {r}, {t}: Attack" and "Once per
+  Turn Action - {r}: Your next ally attack this turn gets +1{p}. Go again" — and `judge.moves` listed only the attack. The parser read
+  the second line all along; the ROUTE was missing (Plasma Barrel Shot's v4.63 shape one zone over). `build.boardPow` now builds an
+  ally's non-attack line (`_line`, `_oncePerTurn`) as its own powCard, named `"bp"+uid` as gear's is `"gp"+uid`: `legal` /
+  `doActivate` read a `"bp"` uid as the ability and a bare uid as the attack; `moves` lists both; `execute` stamps the once-per-turn
+  allowance (`weaponUsed["bp"+uid]`, lifted at the turn boundary); the `{t}` is read off the ability's own line, so a TAPPED Cutty
+  Shark can still use it and using it taps nothing. Census over the pinned pool: Cutty Shark is the only ally with two activation lines.
+- **The table:** a selected arena card with both routes shows the route chooser — **Attack** / **Its ability** (the hand's "Play it" /
+  "Its ability" chips). The AI does not use the ability yet (no policy reads it; measured follow-up). The classic board's tile still
+  offers the attack only.
+- Drills: `test/allyability.test.js` (the move, the cost, go again, once per turn, the +1 on the next ally attack, the tapped case, the
+  route chooser reaching both moves — five sabotages seen); `test/arenaability.test.js`'s pinned gap rewritten; `test/ui-reach.test.js`
+  walks an arena card's route chips.
+
 ## v7.88 — The pass button says what comes next (J45), a looked-at card is shown (J46), the ally life badge fixed (J48)
 
 - **J45 (tester 2026-12-11):** EVERY pass of priority is a 1 s hold (`ui/model.js`; was 1.5 s with a play left, 0.5 s with none), the colours kept

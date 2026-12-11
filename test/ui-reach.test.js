@@ -25,7 +25,7 @@ const ctxOf = st => ({ seat: 0, holder: J.waitingOn(st), legal: a => J.legal(st,
   paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
   link: vw => vw.pend && vw.pend.total != null ? J.linkNow(vw) : null, hitOf: () => null, wallOf: sd => env.DawnSparring.wallNow(sd),
   defOf: uid => J.defValueNow(st, 0, uid), live: (u, f) => J.handNow(st, 0, u, f), moves: () => J.moves(st, 0),
-  board: uid => J.boardAttackOf(st, 0, uid) ? { attack: true } : J.boardAbilityOf(st, 0, uid) ? { attack: false } : null,
+  board: uid => J.boardAttackOf(st, 0, uid) ? { attack: true, ability: !!J.boardAbilityOf(st, 0, "bp" + uid) } : J.boardAbilityOf(st, 0, uid) ? { attack: false } : null,
   heroPow: (() => { const hp = J.bOf(st, 0).HPOW; return hp ? { ...hp, uid: "hpow" } : null; })() });
 
 /* every action a control of this model can put in motion */
@@ -43,10 +43,14 @@ function reachable(st, model){
   for(const x of m.xtra || []){ if(x.state !== "ready") continue; acts.push(x.a); prim(mk({ sel: { uid: x.card.uid, from: x.from } })); }
   for(const c of m.wall || []) if(m.wallAct && m.wallAct[c.uid]) prim(mk({ sel: { uid: c.uid, from: "hand" } }));
   const board = st.sides[0].board || [];
-  for(const x of (m.you && m.you.perms) || []) if(x.ready){ const m2 = mk({ sel: { uid: x.uid, from: "board" } });
-    if(m2.primary && m2.primary.play){ const a = m2.primary.play.a; acts.push(a);
+  for(const x of (m.you && m.you.perms) || []) if(x.ready){
+    /* J47: an arena card with an attack AND a second ability (Cutty Shark) is set on the route chooser, as a hand card is */
+    const sel = { uid: x.uid, from: "board" }, m2 = mk({ sel });
+    const ms2 = [m2].concat(((m2.routes) || []).map(r => mk({ sel, route: { uid: x.uid, spec: r.spec } })));
+    for(const m3 of ms2) if(m3.primary && m3.primary.play){ const a = m3.primary.play.a; acts.push(a);
       /* a group is one card: any copy of it the judge lets act is the same move by another uid */
-      board.filter(b => b && (b.card || b).name === x.card.name).forEach(b => acts.push({ ...a, uid: b.uid })); } }
+      const bp = /^bp/.test(String(a.uid));
+      board.filter(b => b && (b.card || b).name === x.card.name).forEach(b => acts.push({ ...a, uid: bp ? "bp" + b.uid : b.uid })); } }
   return acts;
 }
 const same = (x, a) => x.t === a.t && String(x.uid) === String(a.uid) && (a.t !== "play" || (x.from || "hand") === (a.from || "hand"))
@@ -62,7 +66,7 @@ function drive(model){
         const ms = J.moves(st, 0).filter(a => !decl || a.t === "defend");
         if(ms.length){ seen.states++; if(decl) seen.decl++;
           const acts = reachable(st, model);
-          for(const a of ms){ seen.moves++; seen.kinds[a.t + "/" + (a.from || "")] = (seen.kinds[a.t + "/" + (a.from || "")] || 0) + 1;
+          for(const a of ms){ seen.moves++; if(/^bp/.test(String(a.uid))) seen.bp = (seen.bp || 0) + 1; seen.kinds[a.t + "/" + (a.from || "")] = (seen.kinds[a.t + "/" + (a.from || "")] || 0) + 1;
             if(!acts.some(x => same(x, a))) miss.push(h.k + " " + st.phase + "/" + st.step + " " + JSON.stringify(a)); } }
       }
       const w = J.waitingOn(st), a = env.DawnSparring.act(st, w, {}); if(!a) break;

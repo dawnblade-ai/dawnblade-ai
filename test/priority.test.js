@@ -803,8 +803,11 @@ test("arena — the trainer offers board abilities and pays their destroy cost",
   assert.ok(ab, "the board powCard builder must answer for an arena activation line");
   assert.equal(ab.uid, "bp77", "keyed \"bp\"+uid so it cannot collide with gear's \"gp\"");
   assert.equal(ab.sd, true, "and it carries the destroy cost the card prints");
-  assert.equal(BD.boardPow({...ent, kind: "ally"}), null,
-    "…and refuses an ALLY, whose attack is the other route (v3.44)");
+  /* J47 (v7.89): an ally's attack line is never read here — it is `allyAttack`'s (v3.44) — so an ally printing ONLY its attack answers
+     null, while a non-attack line on an ally (Cutty Shark's second) is an ability of its own */
+  assert.equal(BD.boardPow({...ent, kind: "ally", card: {...ent.card, tx: "Action - {r}, {t}: Attack"}}), null,
+    "…and refuses an ALLY's attack, which is the other route (v3.44)");
+  assert.ok(BD.boardPow({...ent, kind: "ally"}), "…but answers an ally's NON-attack line (J47)");
   assert.match(HTML, /const boardPow = DawnBuild\.boardPow/,
     "the trainer reads the SHARED builder — a second copy is the no-mirror rule");
   assert.match(HTML, /tapTwice\(bp, "activate", \(\)=>tryPlay\(bp,"board",i\)\)/,

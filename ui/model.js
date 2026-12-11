@@ -97,10 +97,15 @@ function model(v, ctx){
   /* my priority with nothing asked: the state in which a tap may SELECT a play */
   const open = mine && !asked && !pay && !defending && !arsStep && !pitchStep;
   /* a permanent of mine that can act: its attack (an ally, an aura) first, else its ability — the judge's readers (ctx.board) */
-  const boardAct = uid => {
+  /* J47: a permanent that prints an attack AND a second ability (Cutty Shark) has two routes; `ab` asks for the ability, named by its
+     powCard's uid ("bp"+uid, the judge's discriminator) — `null` where there is no second one */
+  const boardAct = (uid, ab) => {
     const r = ctx.board && ctx.board(uid);
+    if(ab) return r && r.attack && r.ability ? {a: {t: "activate", uid: "bp" + uid}, verb: "Activate "} : null;
     return r ? {a: {t: "activate", uid}, verb: r.attack ? "Attack with " : "Activate "} : null;
   };
+  const boardLive = uid => { const b = boardAct(uid), x = boardAct(uid, true);
+    return b && L(b.a) == null ? b : x && L(x.a) == null ? x : null; };
   /* THE RAIL'S EXTRA PLAYABLES (user, 2026-11-29): every route besides the hand (index.html `railPlays`): the arsenal, a weapon's
      swing, an equipment or hero ability, a graveyard or banished play. Each is an ACTION `legal` lights; defending, the blockers. */
   const extras = (() => {
@@ -141,7 +146,10 @@ function model(v, ctx){
       const h = {t: "activate", from: "hand", uid: c.uid}, two = L({t: "play", uid: c.uid, from: "hand"}) == null && L(h) == null;
       const a = two && ui.route && ui.route.uid === u && ui.route.spec === "ability" ? h : handAct(c);
       return L(a) == null ? {...ui.sel, a, card: c, two} : null; }
-    if(f === "board"){ const b = boardAct(u), c = (you.board || []).find(x => x && x.uid === u); return b && c && L(b.a) == null ? {...ui.sel, a: b.a, verb: b.verb, card: c.card || c} : null; }
+    if(f === "board"){ const c = (you.board || []).find(x => x && x.uid === u), at = boardAct(u), ab = boardAct(u, true);
+      const two = !!(at && ab && L(at.a) == null && L(ab.a) == null);
+      const b = two && ui.route && ui.route.uid === u && ui.route.spec === "ability" ? ab : boardLive(u);
+      return b && c ? {...ui.sel, a: b.a, verb: b.verb, card: c.card || c, two} : null; }
     const x = extras.find(e => e.from === f && e.card.uid === u);
     return x && x.state === "ready" ? {...ui.sel, a: x.a, verb: x.verb, card: x.card} : null;
   };
@@ -164,7 +172,7 @@ function model(v, ctx){
     const perms = permsOf(sd).map(x => {
       if(!isYou || !open) return x;
       /* M6 J19 row: a group's tap is the first of its copies the judge lets act (a token made this turn, or one already used, is not) */
-      const u = (x.uids || [x.uid]).find(id => { const b = boardAct(id); return b && L(b.a) == null; }), a = boardAct(u != null ? u : x.uid);
+      const u = (x.uids || [x.uid]).find(id => !!boardLive(id)), a = (u != null && boardLive(u)) || boardAct(x.uid);
       if(!a) return x;
       return {...x, uid: u != null ? u : x.uid, a: a.a, verb: a.verb, ready: L(a.a) == null, sel: !!sel && sel.from === "board" && (x.uids || [x.uid]).indexOf(sel.uid) >= 0};
     });
@@ -250,7 +258,11 @@ function model(v, ctx){
      chosen one (`ui.tgt`, kept per selection: a new selection starts on the hero). Each chip is lit exactly when the judge lets
      the attack go there. Only a hero can be blocked (CR 7.3.2a): the chip says so. */
   let targets = null, tgtSpec = null;
-  const routes = sel && sel.two ? [{spec: "play", name: "Play it", on: sel.a.t === "play"}, {spec: "ability", name: "Its ability", on: sel.a.t === "activate"}] : null;
+  const routes = !(sel && sel.two) ? null : sel.from === "board"
+    ? [{spec: "play", name: "Attack", note: "Attack with it", cap: "Attack, or use its ability", on: !/^bp/.test(String(sel.a.uid))},   /* J47 */
+       {spec: "ability", name: "Its ability", note: "Activate it", cap: "Attack, or use its ability", on: /^bp/.test(String(sel.a.uid))}]
+    : [{spec: "play", name: "Play it", note: "Cast the card", cap: "Play it, or use its ability", on: sel.a.t === "play"},
+       {spec: "ability", name: "Its ability", note: "From your hand", cap: "Play it, or use its ability", on: sel.a.t === "activate"}];
   if(sel && ctx.targets){
     const T = ctx.targets(sel.a, sel.card);
     if(T && T.length >= 2){

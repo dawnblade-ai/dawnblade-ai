@@ -1700,7 +1700,15 @@ function legalBody(g, a, seat){
 
        `parser.allyAttack` is the reader and it is `weaponCost`'s body,
        because an ally prints a weapon's grammar exactly. */
-    const bi = (sd.board || []).findIndex(b => b && b.uid === a.uid);
+    /* WHICH OF THE PERMANENT'S ROUTES DID THE ACTION NAME? (J47, v7.89)
+       The gear branch's v4.49 rule one zone over: an action naming
+       `"bp"+uid` is the ABILITY (the powCard's own uid, `build.boardPow`),
+       one naming the bare uid is the ATTACK — or, on a permanent that prints
+       no attack, still the ability (the default every caller relies on).
+       Cutty Shark prints both, and the bare uid alone could only ever name
+       its attack. */
+    const _bpUid = typeof a.uid === "string" && /^bp/.test(a.uid);
+    const bi = (sd.board || []).findIndex(b => b && (_bpUid ? ("bp" + b.uid) === a.uid : b.uid === a.uid));
     if(bi >= 0){
       const b = sd.board[bi];
       /* AN AURA THAT IS A WEAPON (v3.84) — Cosmo's static. It is asked
@@ -1708,7 +1716,7 @@ function legalBody(g, a, seat){
          own attack, an aura is handed one by whatever is equipped, and a
          card that is both would be an ally first. One reader, shared with
          `doActivate` and `execute`. */
-      const aa = PR.allyAttack(b.card)
+      const aa = _bpUid ? null : PR.allyAttack(b.card)
         || PR.auraAttackOf(b.card, sd, {yourTurn: seat === g.turnPlayer,
                                         discount: bOf(g, seat).auraDiscount});
       /* ---- AN ARENA PERMANENT'S ACTIVATED ABILITY (v4.47) -------------
@@ -1748,8 +1756,15 @@ function legalBody(g, a, seat){
            `boardPow` strips the cost prefix, so the `{t}` lives in the
            half that was removed — the same reason the hero's tap reads
            `heroRec.tx` (v3.48, v4.46). */
-        if(PR.tapsToActivate(b.card.tx || "") && b.spent)
+        /* `_line` IS THE ABILITY'S OWN PRINTED LINE when the permanent
+           prints two (J47): Cutty Shark's `{t}` is its ATTACK's cost, and
+           read off the whole card it refused the ability on a tapped ally. */
+        if(PR.tapsToActivate(ab._line || b.card.tx || "") && b.spent)
           return b.card.name + " is tapped until your end phase";
+        /* "ONCE PER TURN" IS AN ALLOWANCE (`weaponUsed`, keyed by the
+           powCard's uid as the gear's is), stamped by `execute` (J47). */
+        if(ab._oncePerTurn && (sd.weaponUsed || {})[ab.uid])
+          return b.card.name + "'s ability is spent this turn";
         { const why = abCostWhy(sd, ab, PR.costCtx(g, seat)); if(why) return why; }
         const bgate = PR.fxParse(ab).activateIf;
         if(bgate && !E.activateIfOk({...g, actor: seat}, bgate, b))
@@ -2208,7 +2223,7 @@ const boardAttackOf = (g, seat, uid) => {
    an ability, and the attack is the route the pool's four ward auras are
    decked for. */
 const boardAbilityOf = (g, seat, uid) => {
-  const b = (at(g, seat).board || []).find(x => x && x.uid === uid);
+  const b = (at(g, seat).board || []).find(x => x && (x.uid === uid || ("bp" + x.uid) === uid));
   return b ? BD.boardPow(b) : null;
 };
 /* ---- WHICH WINDOW AN ACTIVATED ABILITY IS PRINTED IN (v4.38) --------
@@ -4731,7 +4746,8 @@ function doActivate(g, a, seat){
      is a permanent so nothing is spliced out of a zone and `fileAttack`
      already files nothing for an activation route. */
   {
-    const bi = (sd.board || []).findIndex(b => b && b.uid === a.uid);
+    const _bpUid = typeof a.uid === "string" && /^bp/.test(a.uid);   /* J47: `legal`'s discriminator */
+    const bi = (sd.board || []).findIndex(b => b && (_bpUid ? ("bp" + b.uid) === a.uid : b.uid === a.uid));
     if(bi >= 0){
       const b = sd.board[bi];
       /* THE ROUTE DECIDES THE COST AND THE POWER (v3.84), and it is the
@@ -4740,8 +4756,8 @@ function doActivate(g, a, seat){
          `commitPlay` carries the route through to `execute`, which reads
          the grant back from the one shared reader rather than being told
          a number — so no two of the three can disagree (v3.80). */
-      const _ally = PR.allyAttack(b.card);
-      const _aura = _ally ? null
+      const _ally = _bpUid ? null : PR.allyAttack(b.card);
+      const _aura = (_ally || _bpUid) ? null
         : PR.auraAttackOf(b.card, sd, {yourTurn: seat === g.turnPlayer,
                                        discount: bOf(g, seat).auraDiscount});
       /* ---- AN ARENA PERMANENT'S ACTIVATED ABILITY (v4.47) -------------
@@ -5587,7 +5603,10 @@ function canRespond(g, s){
     cands.push({t: "activate", uid: x.uid});
     if(x.pow) cands.push({t: "activate", uid: "gp" + x.uid});
   }
-  for(const b of (sd.board || [])) if(b && b.uid != null) cands.push({t: "activate", uid: b.uid});
+  for(const b of (sd.board || [])) if(b && b.uid != null){
+    cands.push({t: "activate", uid: b.uid});
+    if(b.kind === "ally" && PR.allyAttack(b.card) && BD.boardPow(b)) cands.push({t: "activate", uid: "bp" + b.uid});   /* J47 */
+  }
   cands.push({t: "activate", from: "hero", uid: "hpow"});
   for(const c of (sd.hand || [])) if(c && c.uid != null) cands.push({t: "activate", from: "hand", uid: c.uid});
   for(const a of cands){
@@ -6281,7 +6300,9 @@ function moves(g, seat){
     if(PR.isWeapon(c) || !(c.pow && c.powCard)) add({t: "activate", uid: c.uid});
     add({t: "activate", uid: "gp" + c.uid});
     add({t: "defend", uid: c.uid}); });
-  (sd.board || []).forEach(b => b && add({t: "activate", uid: b.uid}));
+  (sd.board || []).forEach(b => { if(!b) return; add({t: "activate", uid: b.uid});
+    /* J47: an ally's SECOND (non-attack) ability is its own move, named by the powCard's uid — the gear's "gp"+uid one zone over */
+    if(b.kind === "ally" && PR.allyAttack(b.card) && BD.boardPow(b)) add({t: "activate", uid: "bp" + b.uid}); });   /* (with no attack, the bare uid IS the ability) */
   add({t: "activate", from: "hero", uid: "hpow"});
   return out;
 }

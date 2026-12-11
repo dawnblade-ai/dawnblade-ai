@@ -4274,7 +4274,10 @@ function makeEffects(ctx){
        seven that does NOT print "destroy this". */
     if(from === "board"){
       const _te = act(n).board.find(x => x && ("bp" + x.uid) === card.uid);
-      if(_te && P.tapsToActivate(_te.card.tx || "")){
+      /* J47: an ally's second ability carries its OWN printed line (`_line`) — the `{t}` on Cutty Shark is its attack's cost — and
+         "Once per Turn" is the gear's allowance, keyed by the powCard's uid and lifted at the turn boundary */
+      if(_te && card._oncePerTurn) actMut(n).weaponUsed = {...(act(n).weaponUsed || {}), [card.uid]: true};
+      if(_te && P.tapsToActivate(card._line || _te.card.tx || "")){
         actMut(n).board = act(n).board.map(x => x === _te ? {...x, spent: true} : x);
         n = L(n, `${_te.card.name}: ${sv(act(n), "tap")} it to pay — `
                + "untaps in their own untap step (CR 4.4.3d).");

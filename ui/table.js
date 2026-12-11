@@ -136,9 +136,9 @@ function Table(p){
   /* THE TARGET CHOOSER (J19): one chip per attack-target, over the top of the tray, in the thumb's reach; the chosen one is lit */
   const tg = m.targets, tgOn = tg && tg.find(t => t.on), rt = m.routes;
   /* THE ROUTE CHOOSER (M6 J19 row): a card whose play and hand ability are both legal says which, in the same place and shape (above the targets) */
-  const rtRows = rt ? html`<div class="cap" data-b="route-cap">Play it, or use its ability</div>
+  const rtRows = rt ? html`<div class="cap" data-b="route-cap">${rt[0].cap}</div>
       <div class="row" data-b="routes">${rt.map((t, i) => html`<button key=${t.spec} class=${"tgt" + (t.on ? " on" : "")} data-tap data-b=${"route-" + i} role="radio" aria-checked=${t.on ? "true" : "false"} onClick=${() => on.route(t.spec)}>
-        <b>${t.name}</b><small>${t.spec === "play" ? "Cast the card" : "From your hand"}</small></button>`)}</div>` : null;
+        <b>${t.name}</b><small>${t.note}</small></button>`)}</div>` : null;
   const chooser = (tg || rt) && m.page === HOME ? html`<div class="tgts" data-b=${tg ? "targets" : "route-box"} role="radiogroup" aria-label=${tg ? "Attack target" : "Play or ability"}>
       ${rtRows}${tg ? html`<div class="cap" data-b="target-cap">${tg[0] && tg[0].arc ? "Target" : "Attack target"}${tgOn && !tgOn.open && !tgOn.arc ? html`<span class="hint" data-b="target-hint"> · can’t be blocked</span>` : null}</div>
       <div class="row">${tg.map((t, i) => html`<button key=${t.spec} class=${"tgt" + (t.on ? " on" : "") + (t.ok ? "" : " dis")} data-tap data-b=${"target-" + i} role="radio" aria-checked=${t.on ? "true" : "false"} disabled=${!t.ok} onClick=${() => on.tgt(t.spec)}>
@@ -283,7 +283,8 @@ function Live(p){
     live: (uid, from) => J.handNow(state, me, uid, from),   /* a held card's cost + power NOW (M6, J24 row) */
     name: i => i === me ? "You" : firstName(s.names[i]),
     /* the judge's own readers, never card text: what a permanent of mine can do, every move this seat has, the hero's ability */
-    board: uid => J.boardAttackOf(state, me, uid) ? {attack: true} : J.boardAbilityOf(state, me, uid) ? {attack: false} : null,
+    board: uid => J.boardAttackOf(state, me, uid) ? {attack: true, ability: !!J.boardAbilityOf(state, me, "bp" + uid)}   /* J47: an ally with a second, non-attack ability */
+      : J.boardAbilityOf(state, me, uid) ? {attack: false} : null,
     moves: () => J.moves(state, me),
     targets: targetsFor,
     heroPow: (() => { try {

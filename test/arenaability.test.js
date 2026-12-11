@@ -356,9 +356,16 @@ test("`boardAbilityOf` is how a caller asks, so no UI reads card text", {skip}, 
   assert.ok(PR.parseHeroPower(ally.tx, true),
     "fixture: `parseHeroPower` DOES read this line, so only the ally guard can refuse it");
   const ga = arena([{uid: 922, kind: "ally", card: ally, life: 3}]);
-  assert.equal(J.boardAbilityOf(ga, 0, 922), null,
-    "an ally is the ATTACK route — an ability powCard for one is a second reader " +
-    "of the same printed line");
+  /* J47 (v7.89): an ally's SECOND line is an ability of its own (Cutty Shark's), so it answers — built from THAT line alone, never
+     the attack line beside it (one reader per printed line still holds: the attack is `allyAttack`'s). An ally that prints ONLY its
+     attack still answers null. */
+  const gab = J.boardAbilityOf(ga, 0, 922);
+  assert.ok(gab && gab.uid === "bp922", "an ally's second ability is its own powCard, named bp+uid");
+  assert.equal(gab.tx, "Your next ally attack this turn gets +1{p}", "built off the SECOND line only — never the attack");
+  assert.equal(gab._oncePerTurn, true, "its own line's Once per Turn");
+  const lone = {...ally, uid: 923, name: "Probe Swab", tx: "Action - {r}, {t}: Attack"};
+  assert.equal(J.boardAbilityOf(arena([{uid: 923, kind: "ally", card: lone, life: 3}]), 0, 923), null,
+    "an ally with one line is the ATTACK route alone — an ability powCard for it is a second reader of the same printed line");
   assert.ok(J.boardAttackOf(ga, 0, 922), "…and the attack reader DOES answer for it");
   assert.equal(J.boardAttackOf(g, 0, 921), null,
     "…and the ATTACK reader answers null for the same entry — two questions");
