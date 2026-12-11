@@ -311,7 +311,8 @@ test("every spec field that reaches prompts.js is pinned", () => {
     /* +freezeSide AT v6.64: Cold Snap's freeze pick ("freeze a card in their arsenal"), reached now that
        Iyslander casts it from her arsenal on the opponent's turn (SPXOPPARS). Named in `buildPrompt`;
        read by `applyAnswer` (effects.js). */
-    "amount", "arsStamp", "avail", "awaken", "banStamp", "by", "cards", "charge", "classRider", "cost", "costRider",
+    /* +about AT v7.91 (J50): Crow's Nest's pay sheet names the arrow it asks about. Named in `buildPrompt`; display only. */
+    "about", "amount", "arsStamp", "avail", "awaken", "banStamp", "by", "cards", "charge", "classRider", "cost", "costRider",
     "ctrHeld", "ctrSpend", "ctrStamp", "defUid", "destroyEffect", "destroyUid", "discard", "elseOps", "equipStamp",
     "exactPitch", "faceUp", "filter", "freezeSide", "hint", "jab", "keepTop", "lateGa", "max", "min", "moveFoe", "n",
     "ops", "optional", "options", "playThisTurn", "reveal", "shuffleAfter", "side", "spendCtr",

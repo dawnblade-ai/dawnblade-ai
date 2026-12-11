@@ -787,7 +787,8 @@ test("a `filters` prompt survives the wire, which is what the bump is ABOUT", ()
   /* 58 -> 59 AT v7.72: a pick prompt's and a fuse pending's `veiled` (M13 S2). */
   /* 59 -> 60 AT v7.73: a `discost` pending's `veiled` (M13 S2). */
   /* 61 -> 62 AT v7.80: a side's `shuf`, the owner-private shuffle stream (M13 S3c; test/decksearch.test.js §5). */
-  assert.equal(W.WIRE_V, 62, "the bump moved — say what changed in wire.js's header");
+  /* 62 -> 63 AT v7.91: a `pay` prompt's `about` (J50: the card the question is about). */
+  assert.equal(W.WIRE_V, 63, "the bump moved — say what changed in wire.js's header");
   const g = H.state({grave: [RATK("a1"), RNON("n1")], res: 9, ap: 1}, {}, {actor: 0, turn: 3});
   g.prompt = sheet([RATK("a1"), RNON("n1")]);
   assert.ok(g.prompt && g.prompt.filters, "fixture: the sheet carries the field");
