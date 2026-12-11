@@ -2,6 +2,35 @@
 
 
 
+### PREVIOUS — HANDOFF 57's top section (CEO session_013xG9xAHwnTEChFPFjqVacj, 2026-12-11, at v7.86) (archived 2026-12-11)
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 57 — CEO session_013xG9xAHwnTEChFPFjqVacj, 2026-12-11, at v7.86)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13/M14 rows, CHANGELOG v7.86, SERVER-LEAN.md's last section ("The server
+takes the record"), `server/referee.js`'s M13 S5b block (`grep -n "M13 S5b" server/referee.js`, ~110 lines above `serve`) and
+`ui/session.js`'s lean `endgame`/`decide` (~30 lines, `grep -n "THE LEAN TABLE" ui/session.js`). Grep everything else.** (Handoff 56 → QUEUE-ARCHIVE.md.)
+
+**DECIDED THIS THREAD (CEO): ranked goes LEAN P2P + server record** (SERVER-LEAN.md's ruling: the per-action referee becomes the
+dispute replayer). The refereed ranked table stays as it is until the page switches.
+**DONE (handoff 57): v7.86 — S5b, server half.** A lean ranked row (`create` with `ranked:true, lean:true`; join as any ranked
+table; `frame` refused `lean`). `{op:"commit", seat, key, deckC, seedC?}` (seat 0 also seedC; write-once, `committed`; the answer
+carries both seats' commitments). `{op:"submit", seat, key, record}` (≤ 32 KB JSON, `too-big`; `uncommitted` before both commits;
+`recorded` on a second different record): two equal records anchored to the STORED commitments → result = the records' `end`, no
+replay; unequal / 10% spot (`deps.recordSpot`) / a lone record past `RECORD_WAIT_MS` (2 min; the same seat re-posts) → `N.auditRecord`
+per distinct record vs the stored commitments; the replayed result stands; `audit.failed` names failing seats; nothing replays →
+`disputed`, no Elo. Elo via `deps.record` once. The record gained `end` {winner, how, turns} (`leanRecord(…, {over, turns})`,
+session.js passes it); a false `end` fails the replay. referee.js's factory now takes net.js + view.js (bundle loads both first).
+Harness moved to `test/helpers/leanplay.js`; drill `test/serverlean.test.js` (8 tests, sabotages seen). Rows are stored in the
+table row (no migration). **NEXT = S5c (the page plays lean ranked):** ranked create/seek → a `lean:true` table; the phones' P2P
+lean lobby (PeerJS signaling as casual rooms) with each seat posting `commit` BEFORE sending its `deckc`/`seedc` and checking the
+foe's against the `commit` answer (refuse/forfeit on a mismatch); post `submit` from the audit (`session.audit().record`), re-post
+after the wait; show the result/`disputed` small on the end screen (the S4 open item). Then: a seat that never commits/records =
+forfeit (claim path, S5.2 clock analog); heroes in a lone record are its own word (bind heroes into the server row at join or commit);
+measure invocations per game (expect 4 + joins) and the replay CPU on the real edge (spot + dispute only).
+**Still open from S4:** a reload before the end loses `deckSeed` (persist with the room-reload item).
+**J43 (still `seen`)** WISH: a big red "possession arrow" at the seat with priority / a glow on the board edge — a design pass,
+mock it first, the user's call.
+
 ### PREVIOUS — the v7.77 S3b note and the S3c/S4/S5 plan (done by v7.85) (archived 2026-12-11)
 
 **v7.77 — S3b, the lean lobby** (`newLobby({lean: true})`, LOBBY_V 4). Each seat sends `deckc`
