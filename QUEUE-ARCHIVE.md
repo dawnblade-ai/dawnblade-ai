@@ -3,6 +3,43 @@
 
 ### PREVIOUS — HANDOFF 60's top section (CEO session_013xG9x9MDCYjRAVZjuhkk1D, 2026-12-11, at v7.90) (archived 2026-12-11)
 
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 61 — CEO session_013xG9x9fssRWfvUdcEZLKfZ, 2026-12-11, at v7.91)
+
+**READ ONLY: this section, CHANGELOG v7.91, `ALPHA-TIMELINE.md`'s M13/M14 rows. Grep everything else.** (Handoff 60 → QUEUE-ARCHIVE.md;
+handoff 58's lean-ranked detail — `ui/session.js` "M13 S5c", `engine/servertable.js` `leanSeat`, SERVER-LEAN.md's last section — is still the
+reference for item A.)
+
+**DONE (handoff 61):** **v7.91 — the three Azalea reports, all `fixed` with a reply:** **J50** a `pay` spec may carry `about` (the card the
+question is about; Crow's Nest's arrow) — `buildPrompt` declares it, the sheet draws an ABOUT strip (face + printed text) under the asking
+card's (`ui/sheets.js`, `.sh-about`); WIRE_V 62 → 63 (prompt field; `test/wire.test.js`/`dichotomy.test.js` pins moved, digest unchanged;
+`test/speccensus.test.js` pins `about`). **J51** `announce.js` EVENTS voices "X reveals Y (pitch N) off the top" as its own effect beat, so
+J46's `look` hold fires on Ravenous Rabble (it was folded into the attack's line). **J52** the link in flight that goes again
+(`judge.linkGoesAgain`) wears a GO AGAIN tag (`chain.ga`, class `.gatag` — `.goagain` was taken). Drills: arscycle (J50), announce (J51),
+linknow (J52), each sabotaged. Driven into the real page (393×852, Chromium) from the reports' own actions: ABOUT strip and GO AGAIN boxes on
+screen, 0 page errors. Other carriers of a "question about a card" (other `pay` sites, effects.js 457/1516/3509/5409/6117) ask about their own
+source — add `about` only where the subject differs.
+
+**NEXT, in order:**
+**A. Make lean ranked the default** (handoffs 58–60's NEXT, unchanged): (1) KEY THE QUEUE BY KIND — 009_seek.sql's `seek_step` pairs by `ranked`
+alone, so a refereed seeker can take a waiting lean seek that `seekGood` refuses (drill `test/serverseek.test.js` (12)'s comment): a migration
+(`p_lean` / a kind column; the fakes' `withSeek` and `tools/sql-sab-009.js` follow), then drop `?lean=1`. (2) Drive `?lean=1` on two REAL phones.
+(3) Forfeit for a seat that never commits/records; bind heroes at join/commit. (4) `dispose()` before the foe connects leaves the host's PeerJS
+claim up. (5) Measure invocations + replay CPU on the real edge.
+**B. J47 follow-ups:** (1) THE AI NEVER USES CUTTY SHARK'S ABILITY — `sparring.js` reads no `"bp"` move and `judge.arenaUseful` skips any permanent
+that attacks. A measured policy: activate it from FLOATING resources right before an ally attack (go again: no action point spent) — SPX gate, A/B
+Gravy's seat at 3 seeds, then the ladder. (2) The classic board (index.html `myBoardCell`) still offers the attack only. (3) A non-ally
+permanent's ability answers to its bare uid AND `"bp"+uid` (Gold): harmless.
+**C. J52 follow-up (small):** the tag rides only the link in flight. A HAND card that would go again now (`judge.condGaNow` / printed go again)
+could wear the same tag on the fan — ask the tester if the chain tag is enough first.
+**D. J45's wider ask (the user's call, mock first):** "a better representation of the chain, its length and the mechanic of breaking it"; "even
+more clear indication of who has priority and whose turn it is" — pairs with J43's possession-arrow wish (`seen`, mock it first).
+**Replaying a report INTO THE PAGE** (works, used for v7.91): `tools/ui-drive.js` exports `launch`, `openPage`, `PLAY`; open
+`play.html?hero=&foe=&seed=&first=&pace=0`, wait for `DawnUIApp.session()`, submit the report's seat-0 actions (`x.s === 0`) with
+`DawnUIApp.session().submit(a)` (the page's AI plays seat 1 and lands on the same board), then measure boxes. Headless:
+`require("./tools/reports.js").replay(rep, pageEnv())`. Worth a `tools/reports.js shot <id> [--at N]` subcommand.
+**FOUND (carried):** `test/helpers/pagedeal.js`'s `dealLikeThePage` deals WITHOUT `askPitch` but the live function deals with `askPitch:[true,true]`
+(v7.87 added an opt-in `{askPitch}`); aligning the default moves ~10 tools/drives. **Still open from S4:** a reload before the end loses `deckSeed`.
+
 ## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 60 — CEO session_013xG9x9MDCYjRAVZjuhkk1D, 2026-12-11, at v7.90)
 
 **READ ONLY: this section, CHANGELOG v7.90 and v7.89, `ALPHA-TIMELINE.md`'s M13/M14 rows. Grep everything else.** (Handoff 59 → QUEUE-ARCHIVE.md;
