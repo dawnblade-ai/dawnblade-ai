@@ -397,7 +397,8 @@ async function serverJourney(pw, browser, engine, vp, o, kind){
       want((await txt('[data-b="fr-note"]')).includes("Needs a player name") && await page.evaluate(() => document.querySelector('[data-b="seg-ranked"]').getAttribute("aria-checked")) === "true", "Ranked is chosen and says what it needs");
       want(await page.evaluate(() => localStorage.getItem("dawnblade.crescendo.ranked")) === "true", "the choice is remembered on this device");
       await page.waitForTimeout(500);   /* let the store commit before the page goes */
-      await page.goto(PLAY + "?screen=f2&pace=0"); await settle(page, 300);   /* a reload: the store is kept (so the choice must be), the exposed fake world stays */
+      await page.goto(PLAY + "?screen=f2&pace=0&lean=0"); await settle(page, 300);   /* a reload: the store is kept (so the choice must be), the exposed fake world stays.
+         ?lean=0: this drive plays a REFEREED ranked game (since v7.92 the page seeks LEAN ranked by default; test/ui-leanranked.test.js plays that) */
       await tapB(page, "mode-online"); await need('[data-b="fr"]', "after a reload the choice is still Ranked");
       const rk = await page.evaluate(() => [document.querySelector('[data-b="seg-ranked"]').getAttribute("aria-checked"), localStorage.getItem("dawnblade.crescendo.ranked"), location.href]);
       /* WebKit (the iPhone's engine) holds the choice on every run: strict there. Playwright's Chromium on file:// can lose
@@ -421,8 +422,8 @@ async function serverJourney(pw, browser, engine, vp, o, kind){
     await need('[data-b="waiting-server"]', "F9 server waits for an opponent");
     if(ranked) want((await txt(".f9 .h h1")) === "Finding you a ranked table", "the wait says it is a ranked table");
     await page.waitForFunction(() => (window.__sent || []).some(e => e.op === "seek"), null, { timeout: 8000 }).catch(() => {});
-    const sent = await page.evaluate(() => window.__sent.filter(e => e.op === "seek").map(e => !!e.ranked));
-    want(sent.length > 0 && sent.every(x => x === ranked), `every seek the page sent is ${ranked ? "ranked:true" : "friendly (no ranked flag)"} (${sent.length} sent)`);
+    const sent = await page.evaluate(() => window.__sent.filter(e => e.op === "seek").map(e => !!e.ranked && !e.lean));
+    want(sent.length > 0 && sent.every(x => x === ranked), `every seek the page sent is ${ranked ? "ranked:true (not lean: ?lean=0)" : "friendly (no ranked flag)"} (${sent.length} sent)`);
     const q0 = () => [...sk.q.values()][0];
     for(let i = 0; i < 40 && !q0(); i++) await page.waitForTimeout(100);
     const aTable = q0() && q0().table;

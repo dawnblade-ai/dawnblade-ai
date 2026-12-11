@@ -199,7 +199,7 @@ const mkReport = (c: any) => async (x: any) => {
     return await r.json();
   } finally { c.put += nowMs() - t; }
 };
-/* S6.1 — the matchmaking queue (009_seek.sql). `deps.seek({player, ranked, table, ttl})` is seek_step; `deps.seek({player, cancel:true, ttl})` is seek_cancel;
+/* S6.1 — the matchmaking queue (009_seek.sql). `deps.seek({player, ranked, lean?, table, ttl})` is seek_step (`p_lean` only on a lean seek: 014_seek_lean.sql's 5-argument form); `deps.seek({player, cancel:true, ttl})` is seek_cancel;
    `deps.seekCount(ttl)` is seek_count. Each is ONE statement answering ONE jsonb; the referee checks every answer's shape before it uses it. */
 const mkSeek = (c: any) => async (x: any) => {
   const t = nowMs();
@@ -207,7 +207,7 @@ const mkSeek = (c: any) => async (x: any) => {
     const k = conf();
     const cancel = x.cancel === true;
     const r = await fetch(k.url + "/rest/v1/rpc/" + (cancel ? "seek_cancel" : "seek_step"), {method: "POST", headers: k.headers,
-      body: JSON.stringify(cancel ? {p_player: x.player, p_ttl: x.ttl} : {p_player: x.player, p_ranked: x.ranked === true, p_table: x.table == null ? null : x.table, p_ttl: x.ttl})});
+      body: JSON.stringify(cancel ? {p_player: x.player, p_ttl: x.ttl} : {p_player: x.player, p_ranked: x.ranked === true, ...(x.lean === true ? {p_lean: true} : {}), p_table: x.table == null ? null : x.table, p_ttl: x.ttl})});
     if(!r.ok) throw new Error("seek " + r.status);
     const v: any = await r.json();
     if(!v || typeof v !== "object" || typeof v.state !== "string") throw new Error("seek answered no state");

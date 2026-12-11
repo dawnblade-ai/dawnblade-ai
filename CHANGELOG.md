@@ -1,3 +1,16 @@
+## v7.92 — The queue pairs by kind; lean ranked is the default (M13 S5c, handoff 61 item A1)
+
+- **014_seek_lean.sql:** a seek carries `lean` (check: a lean seek is ranked), and `seek_step(p_player, p_ranked, p_lean, p_table, p_ttl)`
+  takes only a seek of the same kind — friendly, refereed ranked or lean ranked. Before, 009/010 paired by `ranked` alone: a refereed
+  seeker could TAKE a waiting lean seek that the function's `seekGood` then refused, and the lean seeker waited for nobody until the seek
+  aged out. The 4-argument `seek_step` (every older function) now means `p_lean = false`, and the function sends `p_lean` only on a lean
+  seek, so either side works against the other. Self-check (run twice on PGlite) and `tools/sql-sab-014.js` (8 sabotages, all caught).
+- **The function** tells the queue `lean` (referee.js `opSeek`, entry.template.ts `mkSeek`); the drills' fake queue (`withSeek`, sabotage
+  `anyLean`) and `tools/supabase-stub.js` follow. Drill: `test/serverseek.test.js` (12) — a lean and a refereed seeker never strand each
+  other (each heartbeat still hears `waiting`); `seekGood` still keeps the tables apart behind a queue that mixes. Sabotages seen.
+- **The page seeks lean ranked by default** (ui/app.js `leanRanked`); `?lean=0` asks a refereed ranked game. `tools/ui-flow-drive.js`'s
+  ranked drive plays the refereed path with `?lean=0` and asserts no seek it sent was lean.
+
 ## v7.91 — Three tester reports from the Azalea games (J50, J51, J52)
 
 - **J50 (tester 2026-12-11, Azalea):** Crow's Nest asked "pay 1 to aim Infecting Shot?" with the arsenal under the sheet and no

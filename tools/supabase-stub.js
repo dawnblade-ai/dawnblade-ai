@@ -147,11 +147,11 @@ function makeStub(o){
           stats.seeks = (stats.seeks || 0) + 1;
           const a = JSON.parse(body), fn = url.pathname.split("_").pop();
           seekQ.clock = Date.now();
-          if(!Number.isInteger(a.p_ttl) || a.p_ttl < 5 || a.p_ttl > 3600 || (fn !== "count" && (typeof a.p_player !== "string" || !a.p_player)) || (fn === "step" && (typeof a.p_ranked !== "boolean" || (a.p_table !== null && !/^[A-Za-z0-9_-]{1,32}$/.test(a.p_table))))){
+          if(!Number.isInteger(a.p_ttl) || a.p_ttl < 5 || a.p_ttl > 3600 || (fn !== "count" && (typeof a.p_player !== "string" || !a.p_player)) || (fn === "step" && (typeof a.p_ranked !== "boolean" || (a.p_lean !== undefined && (a.p_lean !== true || a.p_ranked !== true)) || (a.p_table !== null && !/^[A-Za-z0-9_-]{1,32}$/.test(a.p_table))))){
             stats.bad.push("seek_" + fn + " args"); return reply(400, {message: "bad args"}); }
           if(fn === "count") return reply(200, seekQ.count(a.p_ttl));
           if(fn === "cancel") return reply(200, seekQ.seek({player: a.p_player, cancel: true, ttl: a.p_ttl}));
-          return reply(200, seekQ.seek({player: a.p_player, ranked: a.p_ranked, table: a.p_table, ttl: a.p_ttl}));
+          return reply(200, seekQ.seek({player: a.p_player, ranked: a.p_ranked, ...(a.p_lean === true ? {lean: true} : {}), table: a.p_table, ttl: a.p_ttl}));   /* 014_seek_lean.sql */
         }
         if(req.method === "POST" && url.pathname === "/rest/v1/rpc/identity_resolve"){
           stats.resolves++;

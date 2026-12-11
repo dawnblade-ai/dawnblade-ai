@@ -1072,7 +1072,7 @@ function opSeek(req, deps){
       const v = who.name != null ? validateName(who.name) : null;
       if(!v || !v.ok) return no("ranked-name");
     }
-    const step = (table, tries, made) => then(deps.seek({player: who.player, ranked, table, ttl: SEEK_TTL}), a => {
+    const step = (table, tries, made) => then(deps.seek({player: who.player, ranked, ...(lean ? {lean: true} : {}), table, ttl: SEEK_TTL}), a => {   /* 014_seek_lean.sql: the queue pairs a lean seek only with a lean seek */
       if(!a || typeof a !== "object" || ["matched", "waiting", "taken", "none"].indexOf(a.state) < 0) throw new Error("seek answered something that is not a seek");
       const dropped = typeof a.drop === "string" ? a.drop : null;
       const fin = ans => then(seekDrop(dropped, who, deps), () => ans);

@@ -97,9 +97,9 @@ function rejoinWords(why, code){
 const RANKED_KEY = "crescendo.ranked";
 const readRanked = () => { try { return root.DawnUISession.pageStore(root).get(RANKED_KEY, false) === true; } catch(e){ return false; } };
 const saveRanked = v => { try { root.DawnUISession.pageStore(root).set(RANKED_KEY, !!v); } catch(e){} };
-/* M13 S5c: a LEAN ranked game (the phones play peer to peer; the server keeps the commitments and the records) — opt-in with ?lean=1 until the queue
-   pairs by kind (009_seek.sql pairs by `ranked` alone: a refereed seeker could take a lean seek the function then refuses) */
-const leanRanked = () => { try { return /[?&]lean=1(&|$)/.test(String(root.location && root.location.search || "")); } catch(e){ return false; } };
+/* M13 S5c: a LEAN ranked game (the phones play peer to peer; the server keeps the commitments and the records) — THE DEFAULT since v7.92, when the
+   queue began pairing by kind (014_seek_lean.sql); ?lean=0 asks a refereed ranked game (the server plays every action) */
+const leanRanked = () => { try { return !/[?&]lean=0(&|$)/.test(String(root.location && root.location.search || "")); } catch(e){ return true; } };
 function startFinder(hero, ranked, hooks){
   const ST = root.DawnServerTable, S = root.DawnUISession, door = serverDoor(), lean = !!ranked && leanRanked();
   finder = root.DawnUIFlow.findOpponent({
