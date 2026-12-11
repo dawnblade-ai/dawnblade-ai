@@ -110,6 +110,12 @@ test("their arsenal is always a back; yours shows its face; a hidden piece of ge
   const up = withSide(st, 1, sd => { sd.arsenal = { ...sd.arsenal, _faceUp: true }; return sd; });
   const o2 = modelOf(up, 1).cells.arsenal;
   assert.strictEqual(o2.back, true); assert.strictEqual(o2.card, null, "their arsenal never shows a face");
+  /* J49 (v7.89): YOUR arsenal is marked "Face down" only while it is — Death Dealer puts an arrow face-up and the pill stood over it */
+  assert.strictEqual(you.down, true, "yours, face down: the pill");
+  const mineUp = withSide(st, 0, sd => { sd.arsenal = { ...sd.arsenal, _faceUp: true }; return sd; });
+  const y2 = modelOf(mineUp, 0).cells.arsenal;
+  assert.strictEqual(y2.down, false, "yours, face up: no 'Face down' pill"); assert.strictEqual(y2.up, true);
+  assert.strictEqual(y2.face, true); assert.strictEqual(y2.card.uid, mine.uid);
   /* face-down gear: the view hides it, the mat draws a back in a free cell */
   const sd0 = st.sides[1], pick = sd0.gear.find(g => GAME.slotOf(g).z === "legs");
   const down = withSide(st, 1, sd => { sd.gear = sd.gear.map(g => g === pick ? { ...g, _faceDown: true } : g); return sd; });

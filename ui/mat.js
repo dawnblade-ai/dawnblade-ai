@@ -86,9 +86,11 @@ function model(v, owner, ctx){
   if(grave.length) cells.gy = {card: top(grave), back: false, n: grave.length, spent: false, face: true, fan: []};
   if(banish.length || inti.length) cells.banish = {card: top(banish), back: !banish.length, n: banish.length + inti.length, spent: false, face: !!banish.length, fan: []};
   if(pitch.length) cells.pitch = {card: top(pitch), back: false, n: pitch.length, spent: false, face: true, fan: pitch.slice(-3)};
-  /* their arsenal is ALWAYS a back; yours shows its face, because you know it */
-  if(sd.arsenal) cells.arsenal = {card: mine && !sd.arsenal.hidden ? sd.arsenal : null, back: !(mine && !sd.arsenal.hidden), n: 1, spent: false,
-    face: mine && !sd.arsenal.hidden, fan: [], down: mine};
+  /* their arsenal is ALWAYS a back (SCREENS-MAT.md open question 3: a face-up one too, the user's call); yours shows its face, because
+     you know it, marked "Face down" only while it IS (J49: Death Dealer puts an arrow face-up, and the mat said "Face down" over it) */
+  const arsUp = !!(sd.arsenal && sd.arsenal._faceUp), arsSeen = !!(sd.arsenal && !sd.arsenal.hidden && mine);
+  if(sd.arsenal) cells.arsenal = {card: arsSeen ? sd.arsenal : null, back: !arsSeen, n: 1, spent: false,
+    face: arsSeen, fan: [], down: mine && !arsUp, up: arsUp};
   const hc = ctx.hero || null;
   return {
     who: mine ? "you" : "opp", owner, title: mine ? "Your board" : firstName(ctx.name || sd.name),
@@ -134,7 +136,8 @@ function Cell(p){
   const act = !tappable ? null
     : k === "gy" || k === "banish" || k === "pitch"
       ? () => on.pile((who === "you" ? "Your " : "Their ") + (k === "gy" ? "graveyard" : k === "banish" ? "banished" : "pitch"), m.piles[k], who === "you" && k === "pitch" ? {pitch: true} : null)
-      : () => on.inspect(c.card, k === "arsenal" ? "Your arsenal, face down to them" : (who === "you" ? "Your " : "Their ") + (k === "weapon" || k === "weapon2" ? "weapon" : "equipment"));
+      : () => on.inspect(c.card, k === "arsenal" ? (who === "you" ? "Your arsenal" : "Their arsenal") + (c.up ? ", face up" : ", face down to them")
+        : (who === "you" ? "Your " : "Their ") + (k === "weapon" || k === "weapon2" ? "weapon" : "equipment"));
   const count = c && (k === "gy" || k === "deck" || k === "banish" || (k === "pitch" && c.n > 1)) ? c.n : c && c.n > 1 ? "×" + c.n : null;
   return html`<div class=${"mz z-" + k + (c ? " occ" : "")} data-b=${"mat-" + who + "-" + k} data-tap=${act ? "" : undefined}
       style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (2 * g.row + 1)} aria-label=${LABEL[k] + (c ? (c.n > 1 ? ", " + c.n : "") : ", empty")}

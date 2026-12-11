@@ -361,7 +361,7 @@ function Live(p){
       const why = L(withTarget(x.a, x.card));
       if(why) return refuse(why, {k: "hand", i});
       setUi(u => ({...u, sel: {uid: x.card.uid, from: x.from}, ref: null}));
-    }, () => open(x.card, RAIL_WHERE[x.from] || "Yours")),
+    }, () => open(x.card, x.from === "arsenal" && x.card && x.card._faceUp ? "Your arsenal, face up" : RAIL_WHERE[x.from] || "Yours")),   /* J49 */
     inspect: (card, where) => press(() => open(card, where), null),
     /* J37: the ON HIT chip opens the cards that put a "when this hits" clause on the link (a pile sheet, each card opens on a tap); a
        clause no seen card accounts for is said in words */

@@ -1,3 +1,11 @@
+## v7.90 — Your face-up arsenal is no longer marked "Face down" (J49)
+
+- **J49 (tester 2026-12-11, Azalea):** Death Dealer puts an arrow FACE-UP into the arsenal, and the engine had it so (`_faceUp`, the
+  replay lands on the reported board) — but the mat drew your arsenal with the "Face down" pill always, and both inspect labels said
+  "face down to them". `ui/mat.js` now marks it only while it is (`down: mine && !_faceUp`, `up`), and the labels say "face up".
+  THEIR face-up arsenal stays a back: SCREENS-MAT.md open question 3 (TRP 5.1 would allow its face) is still the user's call.
+  Drill: `test/ui-mat.test.js` (the pill, face down and face up; sabotage seen).
+
 ## v7.89 — Cutty Shark's second ability is offered (J47)
 
 - **J47 (tester 2026-12-11):** Cutty Shark, Quick Clip prints TWO activated abilities — "Action - {r}, {t}: Attack" and "Once per
