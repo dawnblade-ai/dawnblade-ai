@@ -1,3 +1,20 @@
+## v7.85 — The record and the dispute replayer (M13 S5a)
+
+- **The record** (`lobby.leanRecord(lob, log, {match})`): what a phone will submit once a lean game ends and both decks are
+  open — the lobby's commitments (`seedC`, `deckCs`) and their openings (`seedH`, `seedG`, `deckRs`), heroes, boards,
+  seating, the log as `[seat, action]` (revealed cards and session ids dropped: the whole game holds the cards), and ONE
+  hash `chain` over every commit's agreed hash (`lobby.chainStep`). Two honest phones hold byte-equal records. Measured on
+  four self-play matchups (371–624 commits): **964–1174 bytes gzipped** (the log alone 565–769).
+- **The dispute replayer** (`net.auditRecord(rec, deps)`): rebuilds the whole game from the record alone
+  (`lobby.recordSpec`, which refuses a malformed record or an opening that does not open its commitment), replays it
+  (`auditLean` in a new chain mode) and must reach the record's chain. `deps.commits` = the server's own copy of the
+  commitments: a record could otherwise carry a whole forged game with commitments to match. ~0.4–0.6 s of CPU per game in Node.
+- The room's `audit()` now carries `record` (none on a forfeit). The server op that takes it is S5b.
+- Drills: `test/leanaudit.test.js` (S5: equal records, size ceiling, replay ok; a bent chain, a cut log, a changed
+  action, swapped deck seeds, a forged board, foreign commitments, junk), `test/ui-session.test.js` (both phones hold
+  the same record). Finding: a false reveal that crosses the wire diverges or stalls the liar's own honest session
+  (four matchups) — only a client that fools itself too reaches the end, and then only the replay catches it.
+
 ## v7.84 — The reveal and the audit (M13 S4)
 
 - **At a lean room's end each phone opens its deck seed** (lobby `deckr`, `L.deckReveal`; refused unless it opens that

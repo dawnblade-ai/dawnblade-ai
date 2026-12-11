@@ -211,6 +211,10 @@ test("two phones (S4): a room played to the end opens both decks and each phone'
     assert.ok(p.lobby().deckRs.every(x => typeof x === "string"), "both deck seeds open");
     assert.ok(p.events().some(e => e.t === "audit" && e.ok));
   }
+  /* S5: each phone holds the RECORD; two honest phones hold the same one, and the dispute replayer passes it */
+  assert.ok(A.audit().record && B.audit().record, "both phones hold a record");
+  assert.strictEqual(JSON.stringify(A.audit().record), JSON.stringify(B.audit().record));
+  assert.strictEqual(A.audit().record.match, "FAWN");
   assert.deepStrictEqual(A.events().concat(B.events()).filter(e => e.t === "refused" || e.t === "fault"), []);
   A.dispose(); B.dispose();
 });
@@ -221,6 +225,7 @@ test("two phones (S4): a foe that never opens its deck is a forfeit on the other
   assert.ok(A.state().over, "the game ended");
   for(let i = 0; i < 100 && !A.audit(); i++) await wait(10);
   assert.deepStrictEqual([A.audit().ok, A.audit().forfeit], [false, 1], JSON.stringify(A.audit()));
+  assert.strictEqual(A.audit().record, undefined, "a forfeit carries no record (the foe's deck never opened)");
   A.dispose(); B.dispose();
 });
 

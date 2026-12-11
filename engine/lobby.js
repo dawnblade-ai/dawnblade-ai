@@ -437,20 +437,7 @@ const deckOpens = (s, seat, deckSeed) => !!(s && s.lean && s.deckCs && s.deckCs[
    open its commitment gives null. */
 function matchSpec(s, seedH){
   if(stepOf(s) !== "ready") return null;
-  if(s.lean){
-    const seed = SHA.seedOf(s.seedH, s.seedG);
-    const own = seedH || {};
-    const given = own.deckSeeds ? own.deckSeeds : [0, 1].map(i => i === own.seat ? own.deckSeed : null);
-    const seeds = [null, null];
-    for(const i of [0, 1]){
-      if(given[i] == null) continue;
-      if(!deckOpens(s, i, given[i])) return null;
-      seeds[i] = deckSeedOf(given[i], seed);
-    }
-    return {heroes: s.heroes.slice(), boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})),
-            first: s.first, seed, seeds, seedC: s.seedC, seedG: s.seedG, seedH: s.seedH, deckCs: s.deckCs.slice(),
-            build: s.builds[0]};
-  }
+  if(s.lean) return leanSpec(s, seedH);
   let seed = null;
   if(seedH != null){
     if(SHA.seedCommit(seedH) !== s.seedC) return null;
@@ -459,6 +446,68 @@ function matchSpec(s, seedH){
   return {heroes: s.heroes.slice(), boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})),
           first: s.first, seed, seedC: s.seedC, seedG: s.seedG, build: s.builds[0]};
 }
+
+/* The lean branch of matchSpec, on any object holding the lobby's public fields (the lobby itself, or a RECORD's rebuild). */
+function leanSpec(s, seedH){
+  const seed = SHA.seedOf(s.seedH, s.seedG);
+  const own = seedH || {};
+  const given = own.deckSeeds ? own.deckSeeds : [0, 1].map(i => i === own.seat ? own.deckSeed : null);
+  const seeds = [null, null];
+  for(const i of [0, 1]){
+    if(given[i] == null) continue;
+    if(!deckOpens(s, i, given[i])) return null;
+    seeds[i] = deckSeedOf(given[i], seed);
+  }
+  return {heroes: s.heroes.slice(), boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})),
+          first: s.first, seed, seeds, seedC: s.seedC, seedG: s.seedG, seedH: s.seedH, deckCs: s.deckCs.slice(),
+          build: s.builds[0]};
+}
+
+/* ---- THE RECORD (M13 S5, SERVER-LEAN.md "What the server does") ------
+   What each phone submits once a lean game has ended and both decks are
+   open: the COMMITMENTS (seedC, deckCs) and their OPENINGS (seedH, seedG,
+   both deck seeds) — the commitments are the anchor: recomputed from the
+   openings they would let one record forge a whole consistent game (its
+   own board, its own shuffle), so the server checks them against the copy
+   it relayed (net.js `auditRecord`'s `commits`) — the heroes,
+   boards and seating, the log as [seat, action] with each revealed card
+   (`rv`) and session id dropped (the whole game ignores `rv`: it holds the
+   cards), and ONE chain over the hashes both lean copies agreed at every
+   commit (`chainStep`). Two honest phones send byte-equal records; the
+   dispute replayer (net.js `auditRecord`) rebuilds the whole game from it
+   and must reach the same chain — a FALSE REVEAL breaks it there.
+   Measured (v7.85, self-play, 371-624 commits): 565-769 bytes gzipped
+   for the log, ~1.1-1.2 KB for the whole record (SERVER-LEAN.md). */
+const RECORD_V = 1;
+const chainStep = (chain, h) => SHA.sha256("dawnblade-chain|" + (chain || "") + "|" + (h || "")).slice(0, 32);
+function leanRecord(s, log, o){
+  if(!s || !s.lean || !s.deckRs || s.deckRs[0] == null || s.deckRs[1] == null) return null;
+  let chain = "", seq = 0;
+  const out = [];
+  for(const c of (log || [])){
+    if(!c || c.seq !== seq + 1) return null;
+    seq = c.seq; chain = chainStep(chain, c.h);
+    const {rv, ...a} = c.action || {};
+    out.push([c.seat, a]);
+  }
+  return {rec: RECORD_V, match: (o && o.match) || null, build: s.builds[0], heroes: s.heroes.slice(),
+          boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})), first: s.first,
+          seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs: s.deckRs.slice(), log: out, chain};
+}
+/* A record (untrusted: it may come from anyone) -> the auditor's spec, or null when it is malformed. */
+function recordSpec(r){
+  const str = v => typeof v === "string" && v.length > 0 && v.length <= 128;
+  if(!r || r.rec !== RECORD_V || !Array.isArray(r.heroes) || r.heroes.length !== 2 || !r.heroes.every(str)) return null;
+  if(!Array.isArray(r.boards) || r.boards.length !== 2 || !Array.isArray(r.deckRs) || r.deckRs.length !== 2) return null;
+  if(!(r.first === 0 || r.first === 1) || !str(r.seedH) || !str(r.seedG) || !str(r.seedC) || !r.deckRs.every(str) || !Array.isArray(r.log)) return null;
+  if(!Array.isArray(r.deckCs) || r.deckCs.length !== 2 || !r.deckCs.every(str) || SHA.seedCommit(r.seedH) !== r.seedC) return null;
+  let boards;
+  try { boards = r.boards.map(b => normBoard(b)); } catch(e){ return null; }
+  const s = {lean: true, heroes: r.heroes, boards, first: r.first, seedH: r.seedH, seedG: r.seedG,
+             seedC: r.seedC, deckCs: r.deckCs.slice(), builds: [r.build || null]};
+  return leanSpec(s, {deckSeeds: r.deckRs});
+}
+
 
 /* Messages, built here so the two phones cannot spell them differently.
    Each carries `v` so a version skew is refused rather than misread.
@@ -537,5 +586,6 @@ function waitingOn(s){
 
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
-        seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, deckSeedOf, deckOpens, boardKey};
+        seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, deckSeedOf, deckOpens, boardKey,
+        RECORD_V, leanRecord, recordSpec, chainStep};
 });

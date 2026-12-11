@@ -98,3 +98,21 @@ not trust a client clock); the secret choice is a commit (hash) at the 10 s mark
 
 Per game: server function invocations, bytes up/down, DB rows written. Per day: invocations at N concurrent
 games. The target is a constant number of server calls per game, independent of game length.
+
+## The record, measured (v7.85, M13 S5a)
+
+`lobby.leanRecord` on four self-play lean games (`test/leanaudit.test.js`'s harness; build id and match id included):
+
+| matchup | commits | record gzipped | raw JSON | dispute replay (Node) |
+|---|---|---|---|---|
+| Kayo / Dash | 516 | 1036 B | 11.7 KB | 546 ms |
+| Azalea / Boltyn | 371 | 964 B | 8.7 KB | 366 ms |
+| Gravy / Fai | 435 | 1005 B | 10.0 KB | 428 ms |
+| Viserai / Prism | 624 | 1174 B | 14.1 KB | 623 ms |
+
+The log alone is 565–769 B; the rest is the commitments and openings (~350 B of hex that does not compress). Dropped
+from the 1 KB target on purpose: a record without its commitments cannot be anchored (it could carry a whole forged
+game), and a per-commit hash (16 hex) would be ~10 KB — one chain over them all replaces it. Revealed cards (`rv`) stay
+out: the whole game holds the cards. A replay's CPU (~0.6 s for a long game) is the number to watch against the edge
+function's limit: disputes and spot checks only. Re-measure with the replay before raising the spot-check rate.
+

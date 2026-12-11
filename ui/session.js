@@ -381,7 +381,12 @@ function openNetworked(o, env){
     if(!auditT) auditT = setTimeout(() => { auditT = null;
       if(!audit && !dead) decide({ok: false, forfeit: 1 - seat, why: "the other phone never opened its deck"}); }, REVEAL_MS);
   }
-  function decide(r){ audit = r; emit({t: "audit", ...r}); }
+  /* S5: once both decks are open the RECORD (lobby.js `leanRecord`) rides on the audit — what the phone submits to the server (S5b) */
+  function decide(r){
+    let record = null;
+    try { record = r.forfeit == null ? L.leanRecord(lob, sess.log(), {match: (ch && ch.code) || null}) : null; } catch(e){ record = null; }
+    audit = record ? {...r, record} : r; emit({t: "audit", ...audit});
+  }
   function runAudit(){
     try {
       const sp = L.matchSpec(lob, {deckSeeds: lob.deckRs});

@@ -121,3 +121,57 @@ test("lean audit: a FALSE REVEAL (the guest names a card it did not turn over) p
   assert.match(r.why, /parts from what both copies agreed|rules refuse/);
   assert.equal(log.find(c => c.seq === r.at).seat, 1, "the commit that fails is the liar's");
 });
+
+/* ---- M13 S5: THE RECORD and the dispute replayer (lobby.js `leanRecord`/`recordSpec`, net.js `auditRecord`) ---- */
+const zlib = require("zlib");
+const opened = (lob, deckSeeds) => { let s = lob;
+  for(const seat of [0, 1]){ const r = L.reduce(s, L.deckReveal(seat, deckSeeds[seat])); assert.equal(r.error, null); s = r.state; }
+  return s; };
+const replay = rec => N.auditRecord(rec, {L, deal: spec => deal(spec), reduce: J.reduce, common: V.common, leanCopy: V.leanCopy, hash: Wr.hash});
+
+test("lean record: both phones write the SAME record, under 1 KB gzipped, and the dispute replayer passes it", () => {
+  const {lob, deckSeeds, ss, truth} = play(["viserai", "prism"]);
+  assert.ok(truth.over);
+  const s = opened(lob, deckSeeds);
+  assert.equal(L.leanRecord(lob, ss[0].log()), null, "no record before both decks are open");
+  const recs = [0, 1].map(seat => L.leanRecord(s, ss[seat].log(), {match: "m1"}));
+  assert.equal(JSON.stringify(recs[0]), JSON.stringify(recs[1]), "two honest phones send byte-equal records");
+  const rec = recs[0];
+  assert.equal(rec.log.length, ss[0].log().length);
+  assert.ok(rec.log.every(x => !("rv" in x[1])), "revealed cards stay out of the record");
+  const bytes = zlib.gzipSync(JSON.stringify(rec)).length;
+  /* measured v7.85: ~1.0 KB (SERVER-LEAN.md "The record, measured"); the ceiling catches a blow-up, not a byte */
+  assert.ok(bytes < 1536, "the record is " + bytes + " bytes gzipped");
+  const r = replay(JSON.parse(JSON.stringify(rec)));
+  assert.equal(r.ok, true, r.why);
+  assert.equal(r.steps, rec.log.length);
+  assert.equal(Wr.hash(r.truth), Wr.hash(truth));
+  /* sabotage: a wrong chain, a cut log, a changed action, a swapped deck seed, a forged board, garbage */
+  assert.match(replay({...rec, chain: "0".repeat(32)}).why, /chain/);
+  assert.match(replay({...rec, log: rec.log.slice(0, -1)}).why, /stops before|chain/);
+  const k = rec.log.findIndex(x => x[1].t === "defend");
+  assert.ok(k >= 0);
+  const bent = replay({...rec, log: rec.log.map((x, i) => i === k ? [x[0], {t: "pass"}] : x)});
+  assert.equal(bent.ok, false);
+  assert.match(replay({...rec, deckRs: [rec.deckRs[1], rec.deckRs[0]]}).why, /does not rebuild/);
+  assert.match(replay({...rec, boards: [{gearIdx: [], cuts: {"0": 1}}, rec.boards[1]]}).why, /does not rebuild/);
+  for(const junk of [null, {}, {...rec, rec: 2}, {...rec, log: [[2, {t: "pass"}]]}, {...rec, log: [["x"]]}, {...rec, heroes: ["kayo"]}])
+    assert.equal(replay(junk).ok, false);
+});
+
+test("lean record: a chain the true game cannot reach (one commit's agreed hash bent — what two copies that both believed a false reveal would send) fails the replay", () => {
+  /* A false reveal that crosses the wire diverges or stalls the liar's own honest session (measured v7.85 on four matchups);
+     a modded client that also fools itself would hand over a chain built on the lie. The chain covers EVERY commit's hash. */
+  const {lob, deckSeeds, ss, truth} = play(["gravy", "fai"]);
+  assert.ok(truth.over);
+  const s = opened(lob, deckSeeds), log = ss[0].log(), k = Math.floor(log.length / 3);
+  assert.equal(replay(L.leanRecord(s, log)).ok, true);
+  const bent = L.leanRecord(s, log.map((c, i) => i === k ? {...c, h: "f".repeat(16)} : c));
+  assert.notEqual(bent.chain, L.leanRecord(s, log).chain);
+  assert.match(replay(bent).why, /chain/);
+  /* the server's own copy of the commitments anchors the record */
+  const rec = L.leanRecord(s, log), commits = {seedC: s.seedC, deckCs: s.deckCs.slice()};
+  const rp = (r, c) => N.auditRecord(r, {L, deal: spec => deal(spec), reduce: J.reduce, common: V.common, leanCopy: V.leanCopy, hash: Wr.hash, commits: c});
+  assert.equal(rp(rec, commits).ok, true);
+  assert.match(rp(rec, {...commits, deckCs: [commits.deckCs[1], commits.deckCs[0]]}).why, /commitments/);
+});

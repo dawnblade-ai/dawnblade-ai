@@ -1164,27 +1164,60 @@ function wsAdapter(socket){
    was not there) passes both copies (the foe's copy believes it) and parts from the truth at that commit. Then the
    log must END the game, and (`o.mine`) the auditing seat's own copy must be the truth's lean copy, levelled.
    o: {truth, log, reduce, common, leanCopy, hash, level?, unpack?, mine?: {seat, state}}
+   `o.chain` {fold, want} (a RECORD, S5): the commits carry no `h`; each step's hash folds into a chain that must
+   end equal to `want` — the record's (lobby.js `leanRecord`) — so a false reveal fails at the end, unplaced.
    -> {ok, steps, truth} | {ok: false, at: seq, seat: actor, why} */
 function auditLean(o){
   const unpack = o.unpack || (a => a), H = o.hash, lc = o.leanCopy, common = o.common;
   const hOf = st => H(common(lc(st, 0)));
   let g = o.truth, steps = 0;
   if(!g || !g.sides) return {ok: false, at: 0, seat: null, why: "no match to replay"};
-  let last = 0;
+  let last = 0, chain = "";
   for(const c of (o.log || [])){
     if(!c || c.seq !== last + 1) return {ok: false, at: c ? c.seq : last + 1, seat: c ? c.seat : null, why: "the log skips from " + last + " to " + (c ? c.seq : "?")};
     if(g.over) return {ok: false, at: c.seq, seat: c.seat, why: "the log runs past the game's end"};
     const r = o.reduce(g, unpack(c.action), c.seat);
     if(r.error) return {ok: false, at: c.seq, seat: c.seat, why: "the rules refuse it on the whole game: " + r.error};
     g = r.state; steps++; last = c.seq;
-    if(c.h && c.h !== hOf(g)) return {ok: false, at: c.seq, seat: c.seat, why: "the whole game parts from what both copies agreed"};
+    if(o.chain) chain = o.chain.fold(chain, hOf(g));
+    else if(c.h && c.h !== hOf(g)) return {ok: false, at: c.seq, seat: c.seat, why: "the whole game parts from what both copies agreed"};
   }
   if(!g.over) return {ok: false, at: last, seat: null, why: "the log stops before the game's end"};
+  if(o.chain && chain !== o.chain.want) return {ok: false, at: last, seat: null, why: "the whole game parts from what both copies agreed (the record's chain)"};
   if(o.mine){
     const lv = o.level || (x => x), m = o.mine;
     if(H(lv(m.state, 0)) !== H(lv(lc(g, m.seat), 0))) return {ok: false, at: last, seat: null, why: "this phone's own copy parts from the whole game"};
   }
   return {ok: true, steps, truth: g};
+}
+
+/* THE DISPUTE REPLAYER (M13 S5): auditLean on a RECORD (lobby.js `leanRecord`) — what the server runs when two
+   phones' records disagree or a spot check draws the game. Everything it needs comes from the record and the card
+   data; the record is untrusted, so a malformed one fails here rather than throwing.
+   d: {L (lobby.js), deal(spec) -> the whole game's state, reduce, common, leanCopy, hash, maxSteps?,
+       commits?: {seedC, deckCs} — the server's OWN copy of the lobby's commitments (it relayed them): a record naming
+       others fails, since a record alone could carry a whole forged game with commitments to match}
+   -> {ok, steps, truth} | {ok: false, at, seat, why} */
+function auditRecord(rec, d){
+  const fail = why => ({ok: false, at: 0, seat: null, why});
+  let spec = null;
+  try { spec = d.L.recordSpec(rec); } catch(e){ spec = null; }
+  if(!spec) return fail("the record does not rebuild a match");
+  if(d.commits && (d.commits.seedC !== rec.seedC || !Array.isArray(d.commits.deckCs) || d.commits.deckCs[0] !== rec.deckCs[0] || d.commits.deckCs[1] !== rec.deckCs[1]))
+    return fail("the record's commitments are not the ones this match made");
+  if(rec.log.length > (d.maxSteps || 20000)) return fail("the record's log is longer than any game");
+  let g;
+  try { g = d.deal(spec); } catch(e){ return fail("the record's match could not be dealt: " + (e && e.message || e)); }
+  const log = [];
+  for(let i = 0; i < rec.log.length; i++){
+    const x = rec.log[i];
+    if(!Array.isArray(x) || !(x[0] === 0 || x[0] === 1) || !x[1] || typeof x[1] !== "object") return {ok: false, at: i + 1, seat: null, why: "the record's log is malformed"};
+    log.push({seq: i + 1, seat: x[0], action: x[1]});
+  }
+  try {
+    return auditLean({truth: {...g, lean: true}, log, reduce: d.reduce, common: d.common, leanCopy: d.leanCopy, hash: d.hash,
+      chain: {fold: d.L.chainStep, want: rec.chain}});
+  } catch(e){ return fail("the replay could not run: " + (e && e.message || e)); }
 }
 
 /* WebRTC is not adapted here on purpose: the channel comes from a CDN
@@ -1196,5 +1229,5 @@ function auditLean(o){
 
    — and it belongs in the page that loaded the library, not in here. */
 
-return {PROTO, MSG, JOURNAL, CHUNK, createSession, createJudgeSession, auditLean, loopback, wsAdapter, encodeSaved, decodeSaved};
+return {PROTO, MSG, JOURNAL, CHUNK, createSession, createJudgeSession, auditLean, auditRecord, loopback, wsAdapter, encodeSaved, decodeSaved};
 });
