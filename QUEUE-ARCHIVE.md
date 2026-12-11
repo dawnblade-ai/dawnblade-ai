@@ -1,6 +1,40 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
 
+### PREVIOUS — HANDOFF 59's top section (CEO session_013xG9xBpFhN4ZUhAkdPibG9, 2026-12-11, at v7.88) (archived 2026-12-11)
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 59 — CEO session_013xG9xBpFhN4ZUhAkdPibG9, 2026-12-11, at v7.88)
+
+**READ ONLY: this section, CHANGELOG v7.88 and v7.87, `ALPHA-TIMELINE.md`'s M13/M14 rows. Grep everything else.** (Handoff 58 → QUEUE-ARCHIVE.md;
+its lean-ranked detail — `ui/session.js` "M13 S5c", `engine/servertable.js` `leanSeat`, SERVER-LEAN.md's last section — is still the reference for
+item B.)
+
+**DONE (handoff 59): v7.88 — the tester's inbox (J45–J48, a Gravy game on an iPhone, 390x699).** J45: EVERY pass is a 1 s hold (colours kept) and the
+primary carries "Next: …" (`ui/model.js` `nextOf`, the judge's own order; drill asks `judge.reduce` at every pass of an AI game). J46: an effect that
+LOOKS at a card (`state.revealed`, `_to`) glimpses that card to the looker, held 1.6x (`ui/announce-view.js` effect beat `look`, director hold `look`).
+J48: the ally life badge was `class="badge life"` and the bout numeral's `.life` rule won the cascade — now `.badge.alife` (drive: `--only targets`).
+**Replaying a report INTO THE PAGE** (new this session, not in the repo): open `play.html?hero=&foe=&seed=&first=&pace=0` via `tools/ui-drive.js`
+`openPage`, then submit the report's seat-0 actions with `DawnUIApp.session().submit(a)` while checking `session().replay().actions` matches (compare
+`.s` and `JSON.stringify(.a)`, key order differs). It reproduced J48 at the tester's size. Worth a `tools/reports.js shot <id>` subcommand.
+
+**NEXT, in order:**
+**A. J47 (`seen`) — CUTTY SHARK'S SECOND ABILITY IS NEVER OFFERED.** It prints "Action — {r}, {t}: Attack" AND "Once per Turn Action — {r}: Your
+next ally attack this turn gets +1{p}. Go again"; `judge.moves` lists ONE `activate` for it (the attack). Measured on J47's replay (`node -e` with
+`tools/reports.js`'s `replay` + `pageEnv`). Needs: an ability index on `activate` (a WIRE_V bump if the action shape changes), the parser reading
+"your next ally attack this turn gets +N{p}", once-per-turn, the AI and the UI's `routes` chips (today "Play it"/"Its ability" only). Census the pool
+for other cards with two activated abilities first (`attackLineGa` in parser.js names the shape; Limpit is the other ally). Then reply to the tester.
+**B. Make lean ranked the default** (handoff 58's NEXT, unchanged): (1) KEY THE QUEUE BY KIND — 009_seek.sql's `seek_step` pairs by `ranked` alone, so
+a refereed seeker can take a waiting lean seek that `seekGood` refuses (drill `test/serverseek.test.js` (12)'s comment): a migration (`p_lean` / a kind
+column; the fakes' `withSeek` and `tools/sql-sab-009.js` follow), then drop `?lean=1`. (2) Drive `?lean=1` on two REAL phones. (3) Forfeit for a
+seat that never commits/records; bind heroes at join/commit. (4) `dispose()` before the foe connects leaves the host's PeerJS claim up. (5) Measure
+invocations + replay CPU on the real edge.
+**C. J45's wider ask (the user's call, mock first):** "a better representation of the chain, its length and the mechanic of breaking it"; "even more
+clear indication of who has priority and whose turn it is" — pairs with J43's possession-arrow wish. v7.88 did only the button (1 s + "Next:").
+**FOUND:** `test/helpers/pagedeal.js`'s `dealLikeThePage` deals WITHOUT `askPitch` but the live function deals with `askPitch:[true,true]`
+(v7.87 added an opt-in `{askPitch}`); aligning the default moves ~10 tools/drives. **Still open from S4:** a reload before the end loses `deckSeed`.
+**J43 (`seen`)** WISH: a big red "possession arrow" at the seat with priority — a design pass, mock it first, the user's call.
+
+
 ### PREVIOUS — HANDOFF 58's top section (CEO session_013xG9xBwMLVhpjYMJ9WvTvH, 2026-12-11, at v7.87) (archived 2026-12-11)
 
 ## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 58 — CEO session_013xG9xBwMLVhpjYMJ9WvTvH, 2026-12-11, at v7.87)
