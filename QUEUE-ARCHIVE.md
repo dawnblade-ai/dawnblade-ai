@@ -1,6 +1,48 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
 
+### PREVIOUS — HANDOFF 60's top section (CEO session_013xG9x9MDCYjRAVZjuhkk1D, 2026-12-11, at v7.90) (archived 2026-12-11)
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 60 — CEO session_013xG9x9MDCYjRAVZjuhkk1D, 2026-12-11, at v7.90)
+
+**READ ONLY: this section, CHANGELOG v7.90 and v7.89, `ALPHA-TIMELINE.md`'s M13/M14 rows. Grep everything else.** (Handoff 59 → QUEUE-ARCHIVE.md;
+handoff 58's lean-ranked detail — `ui/session.js` "M13 S5c", `engine/servertable.js` `leanSeat`, SERVER-LEAN.md's last section — is still the
+reference for item A.)
+
+**DONE (handoff 60):** **v7.89 — J47 fixed:** an ally's second (non-attack) ability is its own move named `"bp"+uid` (gear's `"gp"+uid` one zone
+over): `build.boardPow` builds an ally's non-attack line (`_line`, `_oncePerTurn`); `legal`/`doActivate` read `"bp"` as the ability, a bare uid as
+the attack; `moves` lists `"bp"` only for an ally that ALSO attacks; `execute` stamps `weaponUsed["bp"+uid]`; the `{t}` is read off the ability's
+own line (a tapped Cutty Shark can still use it). The table's route chooser offers **Attack / Its ability** on the arena card (`routes[].cap/note`
+from the model). Drills `test/allyability.test.js` (5 sabotages), `tools/ui-drive.js --only targets` J47 section (Gravy vs Kayo seed 20).
+**v7.90 — J49 fixed:** your own face-up arsenal (Death Dealer's arrow) no longer wears the "Face down" pill (`ui/mat.js`); THEIR face-up arsenal
+stays a back (SCREENS-MAT.md open question 3 — ASK THE USER). J47 and J49 marked `fixed` with a reply. A report that lands while you work: the
+inbox is live, check it again before the handoff.
+
+**NEXT, in order:**
+**0. THE TESTER IS LIVE (Azalea games on v7.87, 2026-12-11 afternoon) — three `seen`, do them first:** **J50** "Crow's best decision had to be
+made without ability to read Infecting Shot" (a choice asked while the card it is about cannot be opened — check the prompt sheet's inspect);
+**J51** "Longer window to see the card revealed by Ravenous Rabble" (J46's `look` hold covers `state.revealed` to the looker; a PUBLIC reveal may
+take another beat kind — measure what the director holds); **J52** WISH "Add a tag on attacks that have go again" (the link/hand card; the judge's
+`linkGoesAgain` / `condGaNow` readers). `show <id> --out $SP`, `replay <id>`; reply with `mark <id> fixed "vX.YZ: …"`.
+**A. Make lean ranked the default** (handoffs 58–59's NEXT, unchanged): (1) KEY THE QUEUE BY KIND — 009_seek.sql's `seek_step` pairs by `ranked`
+alone, so a refereed seeker can take a waiting lean seek that `seekGood` refuses (drill `test/serverseek.test.js` (12)'s comment): a migration
+(`p_lean` / a kind column; the fakes' `withSeek` and `tools/sql-sab-009.js` follow), then drop `?lean=1`. (2) Drive `?lean=1` on two REAL phones.
+(3) Forfeit for a seat that never commits/records; bind heroes at join/commit. (4) `dispose()` before the foe connects leaves the host's PeerJS
+claim up. (5) Measure invocations + replay CPU on the real edge.
+**B. J47 follow-ups:** (1) THE AI NEVER USES CUTTY SHARK'S ABILITY — `sparring.js` reads no `"bp"` move and `judge.arenaUseful` skips any permanent
+that attacks. A measured policy: activate it from FLOATING resources right before an ally attack (go again: no action point spent) — SPX gate, A/B
+Gravy's seat at 3 seeds, then the ladder. (2) The classic board (index.html `myBoardCell`, the trainer's arena tap) still offers the attack only.
+(3) A non-ally permanent's ability answers to its bare uid AND `"bp"+uid` (Gold): harmless, `moves` lists the bare one.
+**C. J45's wider ask (the user's call, mock first):** "a better representation of the chain, its length and the mechanic of breaking it"; "even more
+clear indication of who has priority and whose turn it is" — pairs with J43's possession-arrow wish. v7.88 did only the button (1 s + "Next:").
+**Replaying a report INTO THE PAGE** (handoff 59's recipe): open `play.html?hero=&foe=&seed=&first=&pace=0` via `tools/ui-drive.js` `openPage`, then
+submit the report's seat-0 actions with `DawnUIApp.session().submit(a)`. Headless: `require("./tools/reports.js").replay(rep, pageEnv())` gives
+the full state (the report's own `sides` are slimmed to names). Worth a `tools/reports.js shot <id>` subcommand.
+**FOUND (carried):** `test/helpers/pagedeal.js`'s `dealLikeThePage` deals WITHOUT `askPitch` but the live function deals with `askPitch:[true,true]`
+(v7.87 added an opt-in `{askPitch}`); aligning the default moves ~10 tools/drives. **Still open from S4:** a reload before the end loses `deckSeed`.
+**J43 (`seen`)** WISH: a big red "possession arrow" at the seat with priority — a design pass, mock it first, the user's call.
+
+
 ### PREVIOUS — HANDOFF 59's top section (CEO session_013xG9xBpFhN4ZUhAkdPibG9, 2026-12-11, at v7.88) (archived 2026-12-11)
 
 ## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 59 — CEO session_013xG9xBpFhN4ZUhAkdPibG9, 2026-12-11, at v7.88)
