@@ -116,3 +116,13 @@ game), and a per-commit hash (16 hex) would be ~10 KB — one chain over them al
 out: the whole game holds the cards. A replay's CPU (~0.6 s for a long game) is the number to watch against the edge
 function's limit: disputes and spot checks only. Re-measure with the replay before raising the spot-check rate.
 
+
+## The server takes the record (v7.86, M13 S5b — server half)
+
+A **lean ranked table** (`create` with `ranked:true, lean:true`) keeps three things and plays nothing: each seat's lobby
+commitments (`commit`, write-once, sent BEFORE the foe sees them), each seat's record (`record`, ≤ 32 KB JSON), and the
+result. Per game that is **4 calls** (2 commits + 2 records) whatever the game's length, against one call per action
+(280–620) on the refereed table. Two equal records anchored to the stored commitments settle with **no replay**; the
+replay (~0.4–0.6 s CPU, the number to watch against the edge limit) runs only on unequal records, a lone record past
+2 minutes, or a 10% spot check (`RECORD_SPOT`). Still open (S5c): the page opens no lean ranked table yet; a phone must
+check its foe's lobby commitments against the `commit` answer; a seat that never commits or records is not yet a forfeit.
