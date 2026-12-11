@@ -1,6 +1,22 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
 
+### PREVIOUS — HANDOFF 62's top section (CEO session_013xG9x87zwKg1ixa2oAmX8Z, 2026-12-11, at v7.92) (archived 2026-12-11)
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 62 — CEO session_013xG9x87zwKg1ixa2oAmX8Z, 2026-12-11, at v7.92)
+
+**DONE (handoff 62):** **v7.92 — A(1), the queue keyed by kind; LEAN RANKED IS THE PAGE'S DEFAULT.** `server/supabase/014_seek_lean.sql`:
+`seeks.lean` (check `seeks_lean_ranked`), index `seeks_queue_kind_idx`, the 5-argument `seek_step(p_player, p_ranked, p_lean, p_table, p_ttl)`
+(010's body + same-lean candidate + a lean switch drops the old table); the 4-argument form now = `p_lean false` (old functions keep working).
+**014 WAS RUN ON THE PROJECT 2026-12-11 (`ok`)** — and must be RERUN after any rerun of 009/010 (they rewrite the 4-arg form; DEPLOY.md says
+so). Self-check on PGlite (twice) + `tools/sql-sab-014.js` 8/8 caught (`PGLITE_DIR=<scratch with @electric-sql/pglite>`). Function: referee.js
+`opSeek` sends `lean`, entry.template.ts sends `p_lean` only when true; `withSeek` (sabotage `anyLean`) and `tools/supabase-stub.js` follow;
+`test/serverseek.test.js` (12) now proves neither seeker is stranded (heartbeats still `waiting`) and that `seekGood` still guards a mixing
+queue. Page: ui/app.js `leanRanked` is true unless `?lean=0`; `tools/ui-flow-drive.js`'s ranked drive runs REFEREED via `?lean=0` (asserts no
+lean seek) — PASS chromium (`--only modes --mode server`). NOT driven: the default lean path in the real page (only `test/ui-leanranked.test.js`,
+session-level, plays it) — that is A(2).
+
+
 ### PREVIOUS — HANDOFF 60's top section (CEO session_013xG9x9MDCYjRAVZjuhkk1D, 2026-12-11, at v7.90) (archived 2026-12-11)
 
 ## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 61 — CEO session_013xG9x9fssRWfvUdcEZLKfZ, 2026-12-11, at v7.91)

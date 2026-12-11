@@ -4,28 +4,25 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 62 — CEO session_013xG9x87zwKg1ixa2oAmX8Z, 2026-12-11, at v7.92)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 63 — CEO session_013xG9xBy2JB64Ax5MEnmd7u, 2026-12-11, at v7.93)
 
-**READ ONLY: this section, CHANGELOG v7.92, `ALPHA-TIMELINE.md`'s M13/M14 rows. Grep everything else.** (Handoff 61 → QUEUE-ARCHIVE.md;
+**READ ONLY: this section, CHANGELOG v7.93, `ALPHA-TIMELINE.md`'s M13/M14 rows. Grep everything else.** (Handoff 62 → QUEUE-ARCHIVE.md;
 handoff 58's lean-ranked detail — `ui/session.js` "M13 S5c", `engine/servertable.js` `leanSeat`, SERVER-LEAN.md's last section — is still the
 reference for item A.)
 
-**DONE (handoff 62):** **v7.92 — A(1), the queue keyed by kind; LEAN RANKED IS THE PAGE'S DEFAULT.** `server/supabase/014_seek_lean.sql`:
-`seeks.lean` (check `seeks_lean_ranked`), index `seeks_queue_kind_idx`, the 5-argument `seek_step(p_player, p_ranked, p_lean, p_table, p_ttl)`
-(010's body + same-lean candidate + a lean switch drops the old table); the 4-argument form now = `p_lean false` (old functions keep working).
-**014 WAS RUN ON THE PROJECT 2026-12-11 (`ok`)** — and must be RERUN after any rerun of 009/010 (they rewrite the 4-arg form; DEPLOY.md says
-so). Self-check on PGlite (twice) + `tools/sql-sab-014.js` 8/8 caught (`PGLITE_DIR=<scratch with @electric-sql/pglite>`). Function: referee.js
-`opSeek` sends `lean`, entry.template.ts sends `p_lean` only when true; `withSeek` (sabotage `anyLean`) and `tools/supabase-stub.js` follow;
-`test/serverseek.test.js` (12) now proves neither seeker is stranded (heartbeats still `waiting`) and that `seekGood` still guards a mixing
-queue. Page: ui/app.js `leanRanked` is true unless `?lean=0`; `tools/ui-flow-drive.js`'s ranked drive runs REFEREED via `?lean=0` (asserts no
-lean seek) — PASS chromium (`--only modes --mode server`). NOT driven: the default lean path in the real page (only `test/ui-leanranked.test.js`,
-session-level, plays it) — that is A(2).
+**DONE (handoff 63):** **v7.93 — the DEFAULT lean ranked game, driven in the real page; A(4); an honest F9 failure.** `tools/ui-flow-drive.js
+--only modes --mode "server lean"` (chromium PASS, 23 steps): the page's own finder seeks ranked+lean, a refereed seeker is NOT paired with it,
+a lean seeker is; the foe is a second in-page `lean-join` surface (`window.__mkTransport("B")`, its own sign-in) over the fake PeerJS; throw,
+seating, board, foe concedes, plate 1200 -> 1216, one result, the server REPLAYED the page's record clean (`recordSpot` 1), no frame op. Needed
+app.js's lean `open` to pass `peerSeam()`. **A(4):** `room.open({onHandle})` + `session.js` `pendRoom` — `dispose()` before the foe connects frees
+the PeerJS id (lean seat 0 AND a friend room's host; drill in `test/ui-leanranked.test.js`, `fakePeerLib().registry`). **F9 fail** says "Could not
+reach the other phone." for a friend room and a server-seated lean seat (drive `"server lean (no relay)"`). Sabotages seen for all three.
+**THE CLOUD CONTAINER CANNOT REACH 0.peerjs.com** (proxy 403) — a live lean game cannot be driven from here; it needs real phones or a person.
 
 **NEXT, in order:**
-**A. Lean ranked, the rest:** (2) Drive the DEFAULT lean ranked on two REAL phones (or first a two-page Chromium drive over the live server —
-worth a `tools/liveranked.js --lean`). (3) Forfeit for a seat that never commits/records; bind heroes at join/commit. (4) `dispose()` before the
-foe connects leaves the host's PeerJS claim up. (5) Measure invocations + replay CPU on the real edge. A page-level drive of the default lean
-finder (fake PeerJS in `tools/ui-flow-drive.js`) would close the gap noted above.
+**A. Lean ranked, the rest:** (2) The DEFAULT lean ranked on two REAL phones (the user, or a machine whose network allows 0.peerjs.com: a
+`tools/liveranked.js --lean` would write two test players to live — ask first). (3) Forfeit for a seat that never commits/records; bind heroes at
+join/commit. (5) Measure invocations + replay CPU on the real edge. (6) WebKit run of `--mode "server lean"` (not yet run; needs the libs below).
 **B. J47 follow-ups:** (1) THE AI NEVER USES CUTTY SHARK'S ABILITY — `sparring.js` reads no `"bp"` move and `judge.arenaUseful` skips any permanent
 that attacks. A measured policy: activate it from FLOATING resources right before an ally attack (go again: no action point spent) — SPX gate, A/B
 Gravy's seat at 3 seeds, then the ladder. (2) The classic board (index.html `myBoardCell`) still offers the attack only. (3) A non-ally
@@ -42,7 +39,7 @@ more clear indication of who has priority and whose turn it is" — pairs with J
 (v7.87 added an opt-in `{askPitch}`); aligning the default moves ~10 tools/drives. **Still open from S4:** a reload before the end loses `deckSeed`.
 **Node fetch to api.supabase.com from a one-off script needs `NODE_USE_ENV_PROXY=1`** (tools/reports.js handles it itself).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 62: fixed 35 · seen 6 · wontfix 7, none new; `show <id>
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 63: fixed 35 · seen 6 · wontfix 7, none new; `show <id>
 --out $SP`, never a report-J*.json in the repo). Open `seen`: J17 (M14/M15), J29 (`MATCHUPS.md` answers it — mark `fixed` once
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide.
@@ -58,9 +55,9 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.92** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Gate on v7.92 (clean worktree): npm test 5047 tests · fail 0 ·
-skipped 5; scenes 107/0, fairness clean; ui-flow-drive chromium `--only modes --mode server` PASS; chaos/ladder not rerun (no rules/wire/AI
-change). SQL 014 run on the project (`ok`). Server v7.92 deployed (fn v332); `supabase-bundle --check` OK; livecheck ALL PASS (73 s). Branch `claude/pensive-gates-p0djeq` = main. Gate traps: sabotage drills anchor on exact source text (a new line that repeats one breaks them — grep the anchor). `test/serverranked.test.js` forbids any op named `record`/`result`/`settle`/`rate` and the digits 1200 in referee.js. A UI class name can collide with another file's rule (J48: `.life`) — grep the CSS for a class before reusing a word. **Refreshing a gate worktree:** `git reset --hard && git clean -fdq && git checkout --detach <HEAD>` BEFORE `git stash apply` — a stale worktree applies with conflicts and the suite fails by the hundred.
+**State:** live = **v7.93** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Gate on v7.93 (clean worktree): npm test 5048 tests · fail 0 ·
+skipped 5; scenes 107/0, fairness clean; ui-flow-drive chromium `--only modes --mode "two phones"` and `--mode server` (friendly, ranked, lean,
+lean no-relay) PASS; chaos/ladder not rerun (no rules/wire/AI change). Server v7.93 deployed (fn v334); `supabase-bundle --check` OK; livecheck ALL PASS (78 s). Branch `claude/serene-newton-7a809b` = main. Gate traps: sabotage drills anchor on exact source text (a new line that repeats one breaks them — grep the anchor). `test/serverranked.test.js` forbids any op named `record`/`result`/`settle`/`rate` and the digits 1200 in referee.js. A UI class name can collide with another file's rule (J48: `.life`) — grep the CSS for a class before reusing a word. **Refreshing a gate worktree:** `git reset --hard && git clean -fdq && git checkout --detach <HEAD>` BEFORE `git stash apply` — a stale worktree applies with conflicts and the suite fails by the hundred.
 **Livecheck right after a push fails until Pages serves the new APP_VER** — poll the page for it first.
 **LOBBY_V bumps move
 `test/helpers/v628scenario.js`'s byte pin**: it reads the lobby `v` back as 3 (as it does wireV); a bump needs nothing more.
