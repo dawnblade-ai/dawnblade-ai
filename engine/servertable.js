@@ -251,10 +251,10 @@ function leanSeat(o, T, code, seat, key, who){
     if(Array.isArray(v.names) && v.names.length === 2) names = v.names.map(x => typeof x === "string" && x.length <= 64 ? x : null);
     if(v.ranked === true) ranked = true;
     if(Array.isArray(v.ratings) && v.ratings.length === 2) ratings = v.ratings.map(x => Number.isInteger(x) && x >= 0 && x < 100000 ? x : null);
-    const r = v.result;
-    if(!result && r && typeof r === "object" && (r.winner === 0 || r.winner === 1 || r.winner === null) && typeof r.how === "string" && Array.isArray(r.change) && r.change.length === 2
-       && r.change.every(c => c && Number.isInteger(c.from) && Number.isInteger(c.to)))
-      result = {winner: r.winner, how: r.how, turns: Number.isInteger(r.turns) ? r.turns : null, change: r.change.map(c => ({from: c.from, to: c.to}))};
+    const got = v.result;
+    if(!result && got && typeof got === "object" && (got.winner === 0 || got.winner === 1 || got.winner === null) && typeof got.how === "string" && Array.isArray(got.change)
+       && got.change.length === 2 && got.change.every(c => c && Number.isInteger(c.from) && Number.isInteger(c.to)))
+      result = {winner: got.winner, how: got.how, turns: Number.isInteger(got.turns) ? got.turns : null, change: got.change.map(c => ({from: c.from, to: c.to}))};
     if(v.lean === true || v.commits) lean = {...lean, ...leanOf(v)};
     try { if(o.onRank) o.onRank(handle.rank()); } catch(_){}
   };
