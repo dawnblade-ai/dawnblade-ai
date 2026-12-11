@@ -1,5 +1,56 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+
+
+### PREVIOUS — the v7.77 S3b note and the S3c/S4/S5 plan (done by v7.85) (archived 2026-12-11)
+
+**v7.77 — S3b, the lean lobby** (`newLobby({lean: true})`, LOBBY_V 4). Each seat sends `deckc`
+= H(seat|deckSeed|board) after it sideboards (`L.deckCommitMsg`); `seedg` is refused until BOTH decks are committed (no seat can
+grind its own shuffle against a shared seed it knows); the committer then reveals (`seedr`, `L.seedReveal`, must open seedC);
+`ready` waits on it. A deck is shuffled by `L.deckSeedOf(deckSeed, sharedSeed)`. `matchSpec(s, {seat, deckSeed})` → `seeds:
+[own, null]` (foe's deck in the table seed's order — a stranger's, masked by the view); `{deckSeeds:[a,b]}` = the auditor (S4);
+`L.deckOpens(s, seat, deckSeed)` for S4. Judge mode works (judge commits/reveals). Drill `test/leanlobby.test.js` (own copy ==
+auditor through the seat's view; sabotaged). **The pages still negotiate the PLAIN lobby** (`ui/session.js` ~311/442,
+`engine/hub.js`, index.html ~9668): switching them waits on S3c, since a host without the guest's deck seed cannot referee.
+(Boards: see v7.78 above.)
+**NEXT — S3c (page half), then S4, S5:**
+(v7.78 sealed the BOARDS — RULING, user, 2026-12-10, `docs/ALPHA.md` §1 — but the CUTS still cross after both seal, since the plain
+host referees the full game. S3c finishes that ruling: a lean seat sends only what play makes public — worn gear + deck size, the foe's
+deck opaque uids — and the cuts stay inside `deckc`, opening at the game's end (S4). A seat reloaded between seal and open loses its
+`open`, as with the throw's `openK`: fine while reclaim replays only at `ready`.)
+3c. **The lean protocol**: DONE (engine v7.82, the room v7.83; server table + judge room + classic room stay on the referee until S4). Run
+   `node tools/lean-carry.js 30 <seed> --private` and `node --test test/leannet.test.js` after every engine change.
+4. **S4** reveal + replay: end-of-game seed reveal, each client replays the log and checks `wire.hash`; non-reveal = forfeit.
+5. **S5** the server: the record (`{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals, log}` < 1 KB
+   gzipped), agree → record, disagree/spot-check → the existing referee bundle replays the log (the dispute replayer).
+   Measure before/after per SERVER-LEAN.md's last section.
+
+### PREVIOUS — HANDOFF 55's top section (CEO session_013xG9x9iEFsNCAXtEBtqodr, 2026-12-10, at v7.84) (archived 2026-12-11)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, CHANGELOG v7.84 + v7.83, `engine/net.js`'s `auditLean` (grep it,
+~30 lines), `ui/session.js`'s `endgame`/`runAudit` (~25 lines), SERVER-LEAN.md's "What the server does" section (S5's spec).
+Grep everything else.** (Handoff 54 → QUEUE-ARCHIVE.md.)
+
+**DONE THIS THREAD (handoff 55): v7.84 — S4, the reveal and the audit.** Lobby `deckr` (`L.deckReveal(seat, deckSeed)`, new
+lobby field `deckRs`; refused unless it opens that seat's `deckc`; no LOBBY_V bump, as with v7.83's hello). `net.auditLean(o)`
+(pure, dependency-injected: `{truth, log, reduce, common, leanCopy, hash, level, unpack, mine}`): replays the commit log on the
+WHOLE game; each commit must step it and its `h` must equal `hash(common(leanCopy(truth, 0)))`; the log must end the game; the
+phone's own copy must equal the truth's lean copy, levelled. The truth ignores `rv`, so a FALSE REVEAL (passes the foe's copy)
+fails at that commit — only the hash check catches it (sabotaged). Page: at `over` each phone says `deckr` (deferred a microtask:
+the session calls onState BEFORE logging the commit), audits once both are open, `surface.audit()` + an `audit` event; no reveal
+in `revealMs` (90 s) = `{ok: false, forfeit}`. Drills: `test/leanaudit.test.js` (real lobby → two lean sessions → end → audit
+from both seats; truncated/forged/skipped log; false reveal), `ui-session.test.js` "S4" (a room to the end audits ok on both
+phones; a muted guest = forfeit). **Gaps:** no UI shows the audit yet (a disputed/forfeit line on the end screen — design it
+small); a page reload before the end loses `deckSeed` (no reveal = a forfeit against yourself: persist it with the room-reload
+item); the AUDIT does not judge WHO cheated beyond the commit's actor (S5's referee decides); server table + judge room + classic
+room still referee.
+**NEXT = S5 (the record + the server)**: the record `{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals,
+log}` (< 1 KB gzipped — measure on a real log: `ss[0].log()` in leanaudit's drill); both phones send it; agree → record,
+disagree/spot-check → the existing referee bundle replays the log (`auditLean` IS the dispute replayer: run it server-side).
+Measure before/after per SERVER-LEAN.md's last section. Then the page heartbeat (`sess.tick()` while playing — handoff 54 gap).
+**J43 (still `seen`)** WISH: a big red "possession arrow" at the seat with priority / a glow on the board edge — a design pass,
+mock it first, the user's call.
+
 ### PREVIOUS — HANDOFF 50's DONE paragraph + drive note (CEO session_013xG9xAq3JqCQopXB8sE84A, 2026-12-10, at v7.79) (archived 2026-12-10)
 
 **DONE THIS THREAD (handoff 50): v7.79 — J42 + J44, both marked `fixed`.** J42: a held (channel) button fires while the finger is

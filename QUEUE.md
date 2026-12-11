@@ -4,29 +4,33 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 55 — CEO session_013xG9x9iEFsNCAXtEBtqodr, 2026-12-10, at v7.84)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 56 — CEO session_013xG9xBFFqTAP3uwfuyAawo, 2026-12-11, at v7.85)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, CHANGELOG v7.84 + v7.83, `engine/net.js`'s `auditLean` (grep it,
-~30 lines), `ui/session.js`'s `endgame`/`runAudit` (~25 lines), SERVER-LEAN.md's "What the server does" section (S5's spec).
-Grep everything else.** (Handoff 54 → QUEUE-ARCHIVE.md.)
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13/M14 rows, CHANGELOG v7.85, SERVER-LEAN.md's "The record, measured"
+(last section), `engine/lobby.js`'s `leanRecord`/`recordSpec` (~40 lines), `engine/net.js`'s `auditRecord` (~30 lines),
+`server/referee.js`'s header (ops list, ~180 lines: skim) and its ranked result path (`grep -n "record\b\|result_record" server/referee.js`).
+Grep everything else.** (Handoff 55 → QUEUE-ARCHIVE.md.)
 
-**DONE THIS THREAD (handoff 55): v7.84 — S4, the reveal and the audit.** Lobby `deckr` (`L.deckReveal(seat, deckSeed)`, new
-lobby field `deckRs`; refused unless it opens that seat's `deckc`; no LOBBY_V bump, as with v7.83's hello). `net.auditLean(o)`
-(pure, dependency-injected: `{truth, log, reduce, common, leanCopy, hash, level, unpack, mine}`): replays the commit log on the
-WHOLE game; each commit must step it and its `h` must equal `hash(common(leanCopy(truth, 0)))`; the log must end the game; the
-phone's own copy must equal the truth's lean copy, levelled. The truth ignores `rv`, so a FALSE REVEAL (passes the foe's copy)
-fails at that commit — only the hash check catches it (sabotaged). Page: at `over` each phone says `deckr` (deferred a microtask:
-the session calls onState BEFORE logging the commit), audits once both are open, `surface.audit()` + an `audit` event; no reveal
-in `revealMs` (90 s) = `{ok: false, forfeit}`. Drills: `test/leanaudit.test.js` (real lobby → two lean sessions → end → audit
-from both seats; truncated/forged/skipped log; false reveal), `ui-session.test.js` "S4" (a room to the end audits ok on both
-phones; a muted guest = forfeit). **Gaps:** no UI shows the audit yet (a disputed/forfeit line on the end screen — design it
-small); a page reload before the end loses `deckSeed` (no reveal = a forfeit against yourself: persist it with the room-reload
-item); the AUDIT does not judge WHO cheated beyond the commit's actor (S5's referee decides); server table + judge room + classic
-room still referee.
-**NEXT = S5 (the record + the server)**: the record `{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals,
-log}` (< 1 KB gzipped — measure on a real log: `ss[0].log()` in leanaudit's drill); both phones send it; agree → record,
-disagree/spot-check → the existing referee bundle replays the log (`auditLean` IS the dispute replayer: run it server-side).
-Measure before/after per SERVER-LEAN.md's last section. Then the page heartbeat (`sess.tick()` while playing — handoff 54 gap).
+**DONE THIS THREAD (handoff 56): v7.85 — S5a, the record and the dispute replayer.** `L.leanRecord(lob, log, {match})` =
+`{rec:1, match, build, heroes, boards, first, seedC, seedG, deckCs, seedH, deckRs, log:[[seat, action-without-rv/id]], chain}`;
+`L.chainStep` folds every commit's agreed `h` into one 32-hex chain (per-commit h would be ~10 KB). `L.recordSpec(rec)` rebuilds
+the auditor's spec from an UNTRUSTED record (null on junk / an opening that does not open). `N.auditRecord(rec, {L, deal, reduce,
+common, leanCopy, hash, commits?})` = the dispute replayer (`auditLean`'s new chain mode). **`commits` (the server's own copy of
+`seedC`/`deckCs`) is load-bearing**: a record alone can carry a whole forged game with commitments to match — so the server
+must keep the lobby's commitments when it relays/matches (the server table's hub sees the lobby; a P2P room's do not reach the
+server today). The room's `audit()` carries `record` (none on a forfeit). Measured: 964–1174 B gzipped (log 565–769 B; the
+1 KB target was dropped on purpose — see SERVER-LEAN.md), replay 0.4–0.6 s CPU in Node. Finding: a false reveal that crosses
+the wire diverges/stalls the liar's own honest session in all four matchups tried.
+**NEXT = S5b (the server takes the record):** a referee op (e.g. `{op:"record", table, seat, key, record}`): store each seat's
+record; both equal → accept (Elo path as today's `result_record`), unequal / one missing past a window / spot-check draw →
+`auditRecord` server-side with the table's own commitments (deps.deal = hub.js's `deal`); the record that fails loses.
+Size-cap the body (~4 KB gz / ~32 KB raw) before parsing; watch the edge CPU limit (~0.6 s replay). Needs: where a lean game's
+commitments reach the server (the ranked table plays through the server hub today — switching it to lean is the bigger
+step: decide with the timeline whether ranked goes lean P2P + server record, or stays refereed until M14). A SQL migration
+(`014_…`) if records are stored. Then measure before/after (SERVER-LEAN.md's last two sections), then the page heartbeat
+(`sess.tick()` while playing — handoff 54 gap).
+**Still open from S4:** no UI shows the audit (a disputed/forfeit line on the end screen — design it small); a reload before
+the end loses `deckSeed` (persist with the room-reload item).
 **J43 (still `seen`)** WISH: a big red "possession arrow" at the seat with priority / a glow on the board edge — a design pass,
 mock it first, the user's call.
 
@@ -35,26 +39,6 @@ mock it first, the user's call.
 the user has seen it). J8, J33–J39 `fixed`, waiting for the tester. Still not driven on a real iPhone: the iOS keyboard fix
 (`--vt`), the Field's two-way scroll, the sideboard guide.
 **USER RULINGS (handoff 46, in `docs/ALPHA.md` §1):** non-decision taps STAY; WISH later: per-button channel time.
-**v7.77 — S3b, the lean lobby** (`newLobby({lean: true})`, LOBBY_V 4). Each seat sends `deckc`
-= H(seat|deckSeed|board) after it sideboards (`L.deckCommitMsg`); `seedg` is refused until BOTH decks are committed (no seat can
-grind its own shuffle against a shared seed it knows); the committer then reveals (`seedr`, `L.seedReveal`, must open seedC);
-`ready` waits on it. A deck is shuffled by `L.deckSeedOf(deckSeed, sharedSeed)`. `matchSpec(s, {seat, deckSeed})` → `seeds:
-[own, null]` (foe's deck in the table seed's order — a stranger's, masked by the view); `{deckSeeds:[a,b]}` = the auditor (S4);
-`L.deckOpens(s, seat, deckSeed)` for S4. Judge mode works (judge commits/reveals). Drill `test/leanlobby.test.js` (own copy ==
-auditor through the seat's view; sabotaged). **The pages still negotiate the PLAIN lobby** (`ui/session.js` ~311/442,
-`engine/hub.js`, index.html ~9668): switching them waits on S3c, since a host without the guest's deck seed cannot referee.
-(Boards: see v7.78 above.)
-**NEXT — S3c (page half), then S4, S5:**
-(v7.78 sealed the BOARDS — RULING, user, 2026-12-10, `docs/ALPHA.md` §1 — but the CUTS still cross after both seal, since the plain
-host referees the full game. S3c finishes that ruling: a lean seat sends only what play makes public — worn gear + deck size, the foe's
-deck opaque uids — and the cuts stay inside `deckc`, opening at the game's end (S4). A seat reloaded between seal and open loses its
-`open`, as with the throw's `openK`: fine while reclaim replays only at `ready`.)
-3c. **The lean protocol**: DONE (engine v7.82, the room v7.83; server table + judge room + classic room stay on the referee until S4). Run
-   `node tools/lean-carry.js 30 <seed> --private` and `node --test test/leannet.test.js` after every engine change.
-4. **S4** reveal + replay: end-of-game seed reveal, each client replays the log and checks `wire.hash`; non-reveal = forfeit.
-5. **S5** the server: the record (`{matchId, DATA_VER, APP_VER, heroes, board hashes, first, commits+reveals, log}` < 1 KB
-   gzipped), agree → record, disagree/spot-check → the existing referee bundle replays the log (the dispute replayer).
-   Measure before/after per SERVER-LEAN.md's last section.
 **OPEN (new, v7.76):** Dash's "may start with a Mechanologist item" is a player's choice: make it a board field (`boardFor`,
 lobby board, board hash) — the user's call which default; Dash's ladder strength moved (Grenade always, was random) — A/B it.
 **Carried from M12:** re-measure the boards after every re-pin/pilot change (`tools/board-ab.js`, Azalea Sharp 2nd first);
@@ -66,7 +50,7 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.84** on main. WIRE_V 62, DATA_VER sage-v19, LOBBY_V 5 (hello's new optional `lean` field: no bump — a skewed build faults anyway). Gate on v7.84: npm test 5024 · fail 0 · skipped 5, scenes 107/0, fairness clean, chaos 0, lean-carry 30 s4 --private 0 diverged (13,195 steps). ui-flow-drive/ladder/WebKit not rerun (S4 fires only at a game's end; no rules/AI change). Server v7.84 deployed (fn v316); livecheck ALL PASS (71 s). Branch `claude/friendly-wright-6dby83` = main.
+**State:** live = **v7.85** on main. WIRE_V 62, DATA_VER sage-v19, LOBBY_V 5 (S5a added no wire/lobby message). Gate on v7.85: npm test 5026 · fail 0 · skipped 5, scenes 107/0, fairness clean, chaos 0, lean-carry 30 s4 --private 0 diverged (12,821 steps), leannet 4/0. ui-flow-drive/ladder/WebKit not rerun (no rules/AI/UI-layout change; the record rides the end-of-game audit). Server v7.85 deployed (fn v318); livecheck ALL PASS (77 s). Branch `claude/sharp-planck-9me4ty` = main.
 **Livecheck right after a push fails until Pages serves the new APP_VER** — poll the page for it first.
 **LOBBY_V bumps move
 `test/helpers/v628scenario.js`'s byte pin**: it reads the lobby `v` back as 3 (as it does wireV); a bump needs nothing more.
