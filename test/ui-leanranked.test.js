@@ -142,3 +142,24 @@ test("lean ranked (S5c): seat 1 dials again until seat 0's rendezvous is up", as
   assert.deepStrictEqual(A.events().concat(B.events()).filter(e => e.t === "fault"), []);
   A.dispose(); B.dispose();
 });
+
+test("A(4): a seat torn down while it waits for its foe takes its rendezvous id back (lean seat 0, and a friend room's host)", async () => {
+  const x = table({tag: "early"});
+  const made = await x.world.transport("creator").post({op: "create", identity: {token: x.A.tok}, ranked: true, lean: true});
+  const Peer = fakePeerLib(), id = E.DawnRoom.leanIdFor(made.table);
+  const A = S.openNetworked({how: "lean-join", code: made.table, hero: H[0], build: BUILD, transport: x.world.transport("alpha"), identity: x.A.identity,
+    sleep: FAST.sleep, tune: FAST.tune, Peer, rand: T.seeded("early|a"), throwPick: () => "rock", dialMs: 5}, env);
+  await A.start();
+  for(let i = 0; i < 100 && !Peer.registry.has(id); i++) await wait(5);
+  assert.ok(Peer.registry.has(id), "seat 0 claimed the table's rendezvous");
+  A.dispose();
+  assert.ok(!Peer.registry.has(id), "dispose() before the foe connects frees the table's rendezvous id");
+  /* the friend room's host, the same way: its start() waits on the room, so it is not awaited */
+  const P2 = fakePeerLib();
+  const R = S.openNetworked({how: "room-host", code: "QZ7K", hero: H[0], build: BUILD, Peer: P2, rand: T.seeded("early|r"), throwPick: () => "rock"}, env);
+  R.start();
+  for(let i = 0; i < 100 && !P2.registry.size; i++) await wait(5);
+  assert.strictEqual(P2.registry.size, 1, "the host claimed its room's id");
+  R.dispose();
+  assert.strictEqual(P2.registry.size, 0, "dispose() before the friend arrives frees the room's id");
+});

@@ -20,6 +20,7 @@ function fakePeerLib(){
     registry.set(this.id, this);
     setTimeout(() => self.fire("open", this.id), 0);
   }
+  Peer.registry = registry;   /* the ids the rendezvous holds (a drill reads what a torn-down seat left claimed) */
   return Peer;
 }
 module.exports = {fakePeerLib};

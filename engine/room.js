@@ -201,6 +201,9 @@ function open(o){
       status: () => status,
       peer: () => peer
     };
+    /* `o.onHandle(handle)`: the handle BEFORE the channel opens (a host waits for its foe here). A caller that is torn down while it waits
+       closes it, which takes the claimed id back off the rendezvous; the promise alone hands it over only once a foe arrives. */
+    if(o.onHandle){ try { o.onHandle(handle); } catch(_){} }
 
     peer.on("error", e => {
       const t = (e && e.type) || "";

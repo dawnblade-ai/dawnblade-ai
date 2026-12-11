@@ -351,11 +351,14 @@ const SRV_SHIM = () => {
   window.__srvState = (id, st) => { const x = (window.__srvSubs || {})[id]; if(x && x.onState) x.onState(st); };
   window.__dawnServerIdentity = { token: () => Promise.resolve(window.__srvTok || null) };
 };
-async function serverWorld(page, engine){
+async function serverWorld(page, engine, opt){
   const { makeWorld } = require("../test/helpers/servertransport.js"), F = require("../test/helpers/serverfakes.js"), PHx = require("../test/helpers/serverphone.js"), T = require("../test/helpers/judgetable.js");
   const { dealLikeThePage, matchCatalog } = require("../test/helpers/pagedeal.js"), ST = require("../engine/servertable.js");
   const build = await page.evaluate(() => DawnLobby.buildId(window.APP_VER, window.DATA_VER));
-  const wd = makeWorld({ seedKey: "ui-ranked-" + engine, build, deal: dealLikeThePage });
+  /* a lean world deals as the live function does (askPitch on both seats: the record replay must land on the page's own board) and replays every record */
+  const lean = !!(opt && opt.lean);
+  const wd = makeWorld({ seedKey: "ui-ranked-" + engine, build, deal: lean ? (spec => dealLikeThePage(spec, 0, { askPitch: [true, true] })) : dealLikeThePage });
+  if(lean) wd.deps.recordSpot = 1;
   const unsubs = new Map();
   await page.exposeFunction("__srvPost", async (name, text) => JSON.stringify(await wd.transport(name).post(JSON.parse(text))));
   await page.exposeFunction("__srvSub", (name, topic, id) => {
@@ -468,6 +471,82 @@ async function serverJourney(pw, browser, engine, vp, o, kind){
     const acts = await page.evaluate(() => [...document.querySelectorAll(".acts2 button")].map(b => b.textContent.trim()));
     want(acts.join("|") === "New opponent|Leave|Rematch", "ranked buttons: " + acts.join("|"));
   } catch(e){ if(e.message !== "stop") bad.push("server: " + e.message.split("\n")[0]); }
+  if(W_ && W_.wd.errors.length) bad.push("the fake server logged: " + W_.wd.errors.join(" | ").slice(0, 200));
+  errors.filter(e => !/404|Failed to load resource/.test(e)).forEach(e => bad.push(e));
+  await a.context.close();
+  return { bad, steps, notes };
+}
+
+/* THE DEFAULT LEAN RANKED GAME, IN THE REAL PAGE (A(2)'s offline half, handoff 63). The page's own finder seeks LEAN ranked (no ?lean=0), its seek opens a
+   table, a foe in the same page (a second lean-join surface on its own fake-server transport, its own sign-in) is matched to it, and the two phones play over the
+   fake PeerJS at the table's rendezvous; the server sees only joins, commitments and records (every record replayed: recordSpot 1). The foe concedes on the
+   board; the plate must carry the server's rating move. */
+async function leanJourney(pw, browser, engine, vp, o){
+  const errors = [], bad = [], steps = [], notes = [];
+  const init = `(${SRV_SHIM.toString()})(); window.__mkTransport = ${(name => ({
+    post: env => window.__srvPost(name, JSON.stringify(env)).then(t => JSON.parse(t)),
+    subscribe: (topic, fn, onState) => { window.__srvSubs = window.__srvSubs || {}; window.__srvN = (window.__srvN || 0) + 1; const id = window.__srvN; window.__srvSubs[id] = { fn, onState }; window.__srvSub(name, topic, id);
+      return () => { delete window.__srvSubs[id]; window.__srvUnsub(id); }; } })).toString()}; (${INIT_PHONES.toString()})();`;
+  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors, false, init), page = a.page;
+  const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){
+    const here = await page.evaluate(() => { const st = document.querySelector(".stage"); return (st && st.getAttribute("data-screen")) + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / "); }).catch(() => "?");
+    bad.push(`${what}: ${q} never appeared (page: ${here})`); throw new Error("stop"); } };
+  const want = (ok, what) => { if(ok) steps.push(what); else bad.push(what); };
+  let W_ = null;
+  try {
+    await settle(page, 300);
+    W_ = await serverWorld(page, engine, { lean: true });
+    const { wd, rat, sk, ST, idp } = W_;
+    const tokFoe = idp.issue("P-ui-lean-foe"); idp.rename("P-ui-lean-foe", "Rival Lean", wd.server.nameFold("Rival Lean"));
+    await tapB(page, "mode-online"); await need('[data-b="fr"]', "Find an opponent opens F3");
+    await tapB(page, "seg-ranked"); await page.waitForTimeout(150);
+    await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
+    await tapB(page, "tile-iyslander"); await tapB(page, "sit");
+    if(await page.waitForSelector('[data-b="name-sheet"]', { timeout: 4000 }).then(() => true, () => false)){
+      await page.evaluate(() => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "Dawn Lean"); i.dispatchEvent(new Event("input", { bubbles: true })); });
+      await tapB(page, "name-save"); steps.push("the page took a player name");
+    }
+    await need('[data-b="waiting-server"]', "F9 server waits for an opponent");
+    await page.waitForFunction(() => (window.__sent || []).some(e => e.op === "seek"), null, { timeout: 8000 }).catch(() => {});
+    const sent = await page.evaluate(() => window.__sent.filter(e => e.op === "seek").map(e => !!e.ranked && !!e.lean));
+    want(sent.length > 0 && sent.every(Boolean), `every seek the page sent is ranked AND lean (the default; ${sent.length} sent)`);
+    const q0 = () => [...sk.q.values()][0];
+    for(let i = 0; i < 40 && !q0(); i++) await page.waitForTimeout(100);
+    want(!!q0() && q0().ranked && q0().lean && sk.q.size === 1, "the queue holds one LEAN ranked seek");
+    const aTable = q0() && q0().table;
+    /* a refereed ranked seeker is NOT paired with it (014: the queue keys by kind) */
+    const tokRef = idp.issue("P-ui-ref"); idp.rename("P-ui-ref", "Rival Refd", wd.server.nameFold("Rival Refd"));
+    const other = await ST.seek({ transport: wd.transport("C"), identity: { token: async () => tokRef } }, { ranked: true });
+    want(other.state !== "matched" || other.table !== aTable, "a refereed ranked seek is not paired with the page's lean table (" + other.state + ")");
+    const m = await ST.seek({ transport: wd.transport("B"), identity: { token: async () => tokFoe } }, { ranked: true, lean: true });
+    want(m.state === "matched" && m.table === aTable, "a lean ranked seeker is matched with the page's table");
+    await page.evaluate(([code, tok]) => { const S = window.DawnUISession; window.__guest = S.openNetworked({ how: "lean-join", code, hero: "viserai", transport: window.__mkTransport("B"),
+      identity: { token: () => Promise.resolve(tok) }, Peer: window.__dawnPeer, throwPick: () => "scissors" }, window); return window.__guest.start().then(() => null); }, [m.table, tokFoe]);
+    steps.push("the foe's lean surface sat at the table");
+    await need(".f4", "both heroes known: the coin (F4)", 15000);
+    await need('[data-b="pick-rock"]', "the throw is asked for"); await tapB(page, "pick-rock");
+    await need('[data-b="pick-first"]', "rock beats scissors: the page calls the seating"); await tapB(page, "pick-first");
+    await page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 15000 }).then(() => steps.push("SHUFFLE UP lights"), () => bad.push("SHUFFLE UP never lit"));
+    await tapB(page, "shuffle"); await need('[data-b="bout"]', "the lean table mounts", 15000);
+    const ln = await page.evaluate(() => { const s = window.DawnUIApp.session(); const g = window.__guest; return { lean: !!(s.lobby && s.lobby() && s.lobby().lean), ranked: !!(s.ranked && s.ranked()), seats: [s.seat, g.seat], dealt: !!(s.state() && g.state()) }; });
+    want(ln.lean && ln.ranked && ln.dealt && ln.seats.join() === "0,1", "the page's table is LEAN and ranked, seat 0, both phones dealt: " + JSON.stringify(ln));
+    const ops0 = wd.posts.map(p => p.op || (p.env && p.env.op)).filter(Boolean);
+    want(!ops0.includes("frame"), "no action reached the server");
+    await page.evaluate(() => window.__guest.submit({ t: "concede" }));
+    await need('[data-b="word"]', "the foe concedes: the result frame", 15000); await settle(page, 900);
+    await tapB(page, "continue"); await need('[data-b="result-pad"]', "the result pad");
+    await page.waitForFunction(() => document.querySelector('[data-b="plate"]'), null, { timeout: 20000 }).then(() => steps.push("the ranked plate arrives"), () => bad.push("the ranked plate never arrived"));
+    const plate = await page.evaluate(() => { const p = document.querySelector('[data-b="plate"]'); if(!p) return null; const r = p.getBoundingClientRect(); return { t: p.textContent.replace(/\s+/g, " ").trim(), old: (p.querySelector(".old") || {}).textContent, now: (p.querySelector(".new") || {}).textContent, box: [r.left, r.top, r.width, r.height] }; });
+    const mine = rat.rating("P-ui-me"), foeR = rat.rating("P-ui-lean-foe");
+    want(!!plate && plate.old === "1200" && plate.now === String(mine.rating) && mine.rating > 1200 && foeR.rating < 1200, `the plate shows the server's move 1200 -> ${plate && plate.now} (server: ${mine.rating}; foe ${foeR.rating})`);
+    want(!!plate && plate.box[0] >= 0 && plate.box[0] + plate.box[2] <= vp[0] + 0.5 && plate.box[1] + plate.box[3] <= vp[1] + 0.5, "the plate is inside the screen " + JSON.stringify(plate && plate.box.map(Math.round)));
+    want(rat.records === 1, "exactly one result was recorded by the server (" + rat.records + ")");
+    const row = wd.row(aTable);
+    want(!!row && row.audit && row.audit.checked && row.audit.failed.length === 0, "the server replayed the page's record clean: " + JSON.stringify(row && row.audit));
+    const ops = wd.posts.map(p => p.op || (p.env && p.env.op)).filter(Boolean), n = op => ops.filter(x => x === op).length;
+    want(n("frame") === 0 && n("commit") <= 4 && n("submit") <= 4, `the server was asked a handful of times (commit ${n("commit")}, submit ${n("submit")}, frame ${n("frame")})`);
+    await page.evaluate(() => { try { window.__guest.dispose(); } catch(e){} });
+  } catch(e){ if(e.message !== "stop") bad.push("lean: " + e.message.split("\n")[0]); }
   if(W_ && W_.wd.errors.length) bad.push("the fake server logged: " + W_.wd.errors.join(" | ").slice(0, 200));
   errors.filter(e => !/404|Failed to load resource/.test(e)).forEach(e => bad.push(e));
   await a.context.close();
@@ -1009,7 +1088,7 @@ async function main(){
         r.bad.slice(0, 12).forEach(b => console.log("        " + b));
       }
       if(!only || only === "modes"){
-        for(const [name, fn] of [["dummy", dummyJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
+        for(const [name, fn] of [["dummy", dummyJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
           const vp = [393, 660], r = await fn(pw, browser, engine, vp, o);
           if(r.bad.length) failed = true;
           console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} 393x660  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);

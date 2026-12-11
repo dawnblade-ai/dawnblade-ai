@@ -106,7 +106,7 @@ function startFinder(hero, ranked, hooks){
     /* engine/servertable.js's seek, as the classic page's seekAsk asks it: `ranked` rides on every ask (and the table it opened is ranked) */
     seek: q => ST.seek(door, {...q, ranked, ...(lean ? {lean: true} : {})}),
     /* the table the queue names: a match sits as a joiner; the one this seek opened is sat at as its creator (the classic's role: "creator") */
-    open: (table, matched) => S.openNetworked({how: lean ? "lean-join" : "server-join", code: table, hero, manual: MANUAL, ...door, keep: S.pageStore(root), ...(matched ? {} : {role: "creator"}), tune: {pollMs: 20000, fallbackMs: 2000}}, root).start(),
+    open: (table, matched) => S.openNetworked({how: lean ? "lean-join" : "server-join", code: table, hero, manual: MANUAL, ...door, ...(lean ? peerSeam() : {}), keep: S.pageStore(root), ...(matched ? {} : {role: "creator"}), tune: {pollMs: 20000, fallbackMs: 2000}}, root).start(),
     setTimer: (f, ms) => setTimeout(f, ms), clearTimer: h => clearTimeout(h)
   }, hooks);
 }

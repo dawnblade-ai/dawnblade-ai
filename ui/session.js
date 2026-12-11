@@ -386,11 +386,14 @@ function openNetworked(o, env){
   }
   /* the lean room's channel: a server-held lean seat dials (or, as seat 0, claims) the table's own rendezvous */
   const roomOpts = extra => ({...(srv ? {code: srv.code, id: env.DawnRoom.leanIdFor(srv.code)} : {code: o.code}), ...(o.Peer ? {Peer: o.Peer} : {}), ...extra});
+  /* A(4): a room still waiting for its foe is closed by dispose(), so a seat torn down early does not keep the rendezvous id claimed */
+  let pendRoom = null;
+  const keepPending = h => { pendRoom = h; if(dead){ try { h.close(); } catch(_){} } };
   async function openLeanRoom(){
     let c = null;
     for(let i = 0; !c; i++){
       let linked = false;
-      try { c = await env.DawnRoom.open(roomOpts({host, onStatus: x => { if(x === "connected") linked = true; if(linked || (x !== "closed" && x !== "error")) onSt(x); }})); }
+      try { c = await env.DawnRoom.open(roomOpts({host, onHandle: keepPending, onStatus: x => { if(x === "connected") linked = true; if(linked || (x !== "closed" && x !== "error")) onSt(x); }})); }
       catch(e){
         try { if(e && e.handle) e.handle.close(); } catch(_){}
         if(dead) return;
@@ -610,7 +613,8 @@ function openNetworked(o, env){
         rmFns.splice(0).forEach(fn => ch.onRematch && ch.onRematch(fn));
         ch.listen(onFrame);
       } else {
-        ch = await env.DawnRoom.open({code: o.code, host, ...(o.Peer ? {Peer: o.Peer} : {}), onStatus: onSt});
+        ch = await env.DawnRoom.open({code: o.code, host, ...(o.Peer ? {Peer: o.Peer} : {}), onHandle: keepPending, onStatus: onSt});
+        if(dead){ try { ch.close(); } catch(_){} return surface; }
         ch.listen(onFrame);
         lob = L.newLobby({code: ch.code, judge: false, lean});
         if(host){ say(L.hello(0, build, lean)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
@@ -618,7 +622,7 @@ function openNetworked(o, env){
       }
       return surface;
     },
-    dispose(){ dead = true; if(auditT){ clearTimeout(auditT); auditT = null; } if(recT){ clearTimeout(recT); recT = null; } try { ch && ch.close(); } catch(e){} setPhase("closed"); }
+    dispose(){ dead = true; if(auditT){ clearTimeout(auditT); auditT = null; } if(recT){ clearTimeout(recT); recT = null; } try { ch && ch.close(); } catch(e){} try { if(pendRoom && pendRoom !== ch) pendRoom.close(); } catch(e){} setPhase("closed"); }
   };
   return surface;
 }
