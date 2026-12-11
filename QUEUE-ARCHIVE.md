@@ -1,6 +1,36 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
 
+### PREVIOUS — HANDOFF 58's top section (CEO session_013xG9xBwMLVhpjYMJ9WvTvH, 2026-12-11, at v7.87) (archived 2026-12-11)
+
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 58 — CEO session_013xG9xBwMLVhpjYMJ9WvTvH, 2026-12-11, at v7.87)
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13/M14 rows, CHANGELOG v7.87, SERVER-LEAN.md's last section ("The page plays lean
+ranked"), `ui/session.js`'s lean ranked block (`grep -n "M13 S5c" ui/session.js`: `pinCommit`, `verifyPins`, `postRecord`, `openLeanRoom`)
+and `engine/servertable.js`'s `leanSeat`. Grep everything else.** (Handoff 57 → QUEUE-ARCHIVE.md.)
+
+**DECIDED (CEO, handoff 57): ranked goes LEAN P2P + server record.** The refereed ranked table stays the DEFAULT until the queue is fixed (below).
+**DONE (handoff 58): v7.87 — S5c, the page plays lean ranked, OPT-IN `?lean=1`.** app.js's ranked finder seeks `lean:true` and opens
+`openNetworked({how:"lean-join"})`: `DawnServerTable.open({lean:true})` answers a LEAN SEAT (join; `commit`; `submit`; `lean()`; `rank()` — no
+subscription, no frames); the game is a lean ROOM at `DawnRoom.leanIdFor(table)` (`DawnRoom.open` takes `id`; seat 0 hosts, seat 1 redials
+`DIAL_TRIES`×`DIAL_MS` on peer-unavailable). Each seat posts its deckC (seat 0 + seedC) BEFORE saying `deckc`; nothing is dealt until the server's
+commitments equal the lobby's (else fault); records posted at the end, first recorder re-asks 2/4/8 s then at the wait. End screen: `channel()`
+= room + `rank`/`lean` (the ranked plate reads it; new "Disputed · no rating moved" plate). Server `seek` takes `lean` (ranked only; `seekGood`/
+`seekMine` keep kinds apart). Measured in the drill: **8 server calls a game** (2 joins, 3 commits, 3 submits) for 202 actions. Drills
+`test/ui-leanranked.test.js` (page-made record REPLAYED on the server by spot check; a liar caught before the deal; redial — sabotages seen),
+`test/serverseek.test.js` (12). Fake PeerJS → `test/helpers/fakepeer.js`.
+**NEXT = make lean the default:** (1) KEY THE QUEUE BY KIND — 009_seek.sql's `seek_step` pairs by `ranked` alone, so a refereed seeker can TAKE a
+waiting lean seek that `seekGood` then refuses (the lean seeker is stranded; drill (12)'s comment). A migration (`p_lean` / a kind column; the
+fakes' `withSeek` and `tools/sql-sab-009.js` follow), then drop `?lean=1`. (2) Drive `?lean=1` on two REAL phones (real PeerJS; never driven).
+(3) Forfeit: a seat that never commits/records (claim path, S5.2 analog); bind heroes into the row at join/commit (a lone record's heroes are its
+own word). (4) `dispose()` before the foe connects leaves the host's PeerJS claim up (room.open exposes no pending handle). (5) Measure
+invocations + replay CPU on the real edge.
+**FOUND:** `test/helpers/pagedeal.js`'s `dealLikeThePage` deals WITHOUT `askPitch` but the live function (`entry.template.ts`) deals with
+`askPitch:[true,true]`; v7.87 added an opt-in `{askPitch}` (a lean record does not replay without it). Aligning the default moves ~10 tools/drives.
+**Still open from S4:** a reload before the end loses `deckSeed` (persist with the room-reload item).
+**J43 (still `seen`)** WISH: a big red "possession arrow" at the seat with priority / a glow on the board edge — a design pass,
+mock it first, the user's call.
+
 
 ### PREVIOUS — HANDOFF 57's top section (CEO session_013xG9xAHwnTEChFPFjqVacj, 2026-12-11, at v7.86) (archived 2026-12-11)
 
