@@ -52,7 +52,7 @@ function world(server, o){
   const id = made.table, keys = [null, null];
   for(const pl of [A, B]){ const a = go({op: "join", table: id, identity: {token: pl.tok}}); keys[a.seat] = (a.frames.find(f => f.ch === "judge" && f.key) || {}).key; }
   const commit = (seat, c) => go({op: "commit", table: id, seat, key: keys[seat], ...(c || (seat === 0 ? {seedC: g.s.seedC, deckC: g.s.deckCs[0]} : {deckC: g.s.deckCs[1]}))});
-  const record = (seat, rec) => go({op: "record", table: id, seat, key: keys[seat], record: rec || g.recs[seat]});
+  const record = (seat, rec) => go({op: "submit", table: id, seat, key: keys[seat], record: rec || g.recs[seat]});
   return {server, deps, go, id, keys, commit, record, rat, logs, row: () => store.row(id), tick: ms => { clock += ms; }};
 }
 const winner = () => game().truth.over.winner;
@@ -135,7 +135,7 @@ test("lean ranked table: each drill sees its sabotage", () => {
     ["spot", [["const spot = (deps.rand ? deps.rand() : Math.random)() < rate;", "const spot = false;"]], spot],
     ["false end", [["if(rec.end !== undefined && JSON.stringify(recEnd(rec.end)) !== JSON.stringify(end))", "if(false)"]], s => liar(s, r => ({...r, end: {...r.end, winner: 1 - r.end.winner}}), "a false end")],
     ["anchored", [["  if(!recordAnchored(rec, row)) return {ok: false", "  if(false) return {ok: false"], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], anchored],
-    ["lone", [["const RECORD_MAX = 32768, RECORD_WAIT_MS = 120000", "const RECORD_MAX = 32768, RECORD_WAIT_MS = 1e15"]], lone],
+    ["lone", [["const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000", "const RECORD_MAX = 32768, RECORD_WAIT_MS = 1e15"]], lone],
     ["refusals", [["if(recs[seat] && recs[seat].text !== text) return no(\"recorded\");", ""]], refusals]];
   for(const [name, edits, f] of sab) assert.ok(probe(() => f(loadServer(edits))).length > 0, "sabotage not seen: " + name);
 });

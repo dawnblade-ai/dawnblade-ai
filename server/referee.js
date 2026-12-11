@@ -1133,7 +1133,7 @@ function opReport(req, deps){
          seed's `seedC`), sent here BEFORE the foe sees it. Write-once: the same value again is answered as it stands, another value is `committed`.
          The answer carries both seats' commitments so far: a phone checks the foe's lobby message against them, so a seat that shows the server
          one commitment and the foe another is caught before the deal, not after the game.
-     {op:"record", table, seat, key, record}   the seat's RECORD (lobby.js `leanRecord`, with `end`). Capped at RECORD_MAX characters of JSON
+     {op:"submit", table, seat, key, record}   the seat's RECORD (lobby.js `leanRecord`, with `end`). Capped at RECORD_MAX characters of JSON
          before anything reads it. Both seats in, byte-equal, anchored to the STORED commitments and not drawn for a spot check -> the result is
          the records' own `end` (both players signed the same game; no replay). Otherwise -> net.js `auditRecord` on each distinct record against
          the stored commitments (never the record's own: a record alone can carry a whole forged game, commitments and all): the result is the
@@ -1142,7 +1142,7 @@ function opReport(req, deps){
          it replayed alone. Elo: deps.record (006 result_record, idempotent on the game id), once.
    OPEN (S5c): a seat that never commits / never records is not yet a forfeit; a lone record's heroes are its own word (a deck commitment binds
    the deck seed and the board, not the hero: the phones' lobby check covers it); the spot-check rate (RECORD_SPOT) against the edge CPU limit. */
-const RECORD_MAX = 32768, RECORD_WAIT_MS = 120000, RECORD_SPOT = 0.1;
+const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000, RECORD_SPOT = 0.1;
 const C_RE = /^[0-9a-f]{16,128}$/;
 const commitsOf = row => row.commits && typeof row.commits === "object" && Array.isArray(row.commits.deckCs) ? row.commits : {seedC: null, deckCs: [null, null]};
 const recsOf = row => Array.isArray(row.records) ? row.records : [null, null];
@@ -1246,7 +1246,7 @@ function serve(req, deps){
   if(req.op === "recovery-redeem") return opRedeemCode(req, deps);
   if(req.op === "report") return opReport(req, deps);
   if(typeof req.table !== "string" || !ID_RE.test(req.table)) return no("bad-request");
-  const fn = req.op === "join" ? join : req.op === "frame" ? frame : req.op === "resync" ? resync : req.op === "claim" ? claim : req.op === "rematch" ? rematch : req.op === "commit" ? opCommit : req.op === "record" ? opRecord : null;
+  const fn = req.op === "join" ? join : req.op === "frame" ? frame : req.op === "resync" ? resync : req.op === "claim" ? claim : req.op === "rematch" ? rematch : req.op === "commit" ? opCommit : req.op === "submit" ? opRecord : null;
   if(!fn) return no("bad-request");
   return then(deps.store.get(req.table), got => {
     if(!got || !got.row || got.row.closed === true) return no("no-table");       /* a closed table (S4.4) is gone for both seats */

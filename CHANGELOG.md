@@ -5,7 +5,7 @@
   - `{op:"commit", table, seat, key, deckC, seedC?}` — each seat's OWN lobby commitment (seat 0 also the seed's), sent
     before the foe sees it; write-once (`committed`). The answer carries both seats' commitments so a phone can check its
     foe's lobby message against what the server holds.
-  - `{op:"record", table, seat, key, record}` — capped at 32 KB of JSON before anything reads it. Two byte-equal records
+  - `{op:"submit", table, seat, key, record}` — capped at 32 KB of JSON before anything reads it. Two byte-equal records
     anchored to the STORED commitments → the result is the records' `end`, no replay. Unequal, a spot check (10%), or a
     lone record past 2 minutes → `net.auditRecord` on each distinct record against the stored commitments: the replayed
     game's result stands, a failing seat is named (`audit.failed`); no record replays → `disputed`, no rating moves.
