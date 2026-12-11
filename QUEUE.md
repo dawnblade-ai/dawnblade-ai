@@ -4,33 +4,30 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 56 — CEO session_013xG9xBFFqTAP3uwfuyAawo, 2026-12-11, at v7.85)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 57 — CEO session_013xG9xAHwnTEChFPFjqVacj, 2026-12-11, at v7.86)
 
-**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13/M14 rows, CHANGELOG v7.85, SERVER-LEAN.md's "The record, measured"
-(last section), `engine/lobby.js`'s `leanRecord`/`recordSpec` (~40 lines), `engine/net.js`'s `auditRecord` (~30 lines),
-`server/referee.js`'s header (ops list, ~180 lines: skim) and its ranked result path (`grep -n "record\b\|result_record" server/referee.js`).
-Grep everything else.** (Handoff 55 → QUEUE-ARCHIVE.md.)
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13/M14 rows, CHANGELOG v7.86, SERVER-LEAN.md's last section ("The server
+takes the record"), `server/referee.js`'s M13 S5b block (`grep -n "M13 S5b" server/referee.js`, ~110 lines above `serve`) and
+`ui/session.js`'s lean `endgame`/`decide` (~30 lines, `grep -n "THE LEAN TABLE" ui/session.js`). Grep everything else.** (Handoff 56 → QUEUE-ARCHIVE.md.)
 
-**DONE THIS THREAD (handoff 56): v7.85 — S5a, the record and the dispute replayer.** `L.leanRecord(lob, log, {match})` =
-`{rec:1, match, build, heroes, boards, first, seedC, seedG, deckCs, seedH, deckRs, log:[[seat, action-without-rv/id]], chain}`;
-`L.chainStep` folds every commit's agreed `h` into one 32-hex chain (per-commit h would be ~10 KB). `L.recordSpec(rec)` rebuilds
-the auditor's spec from an UNTRUSTED record (null on junk / an opening that does not open). `N.auditRecord(rec, {L, deal, reduce,
-common, leanCopy, hash, commits?})` = the dispute replayer (`auditLean`'s new chain mode). **`commits` (the server's own copy of
-`seedC`/`deckCs`) is load-bearing**: a record alone can carry a whole forged game with commitments to match — so the server
-must keep the lobby's commitments when it relays/matches (the server table's hub sees the lobby; a P2P room's do not reach the
-server today). The room's `audit()` carries `record` (none on a forfeit). Measured: 964–1174 B gzipped (log 565–769 B; the
-1 KB target was dropped on purpose — see SERVER-LEAN.md), replay 0.4–0.6 s CPU in Node. Finding: a false reveal that crosses
-the wire diverges/stalls the liar's own honest session in all four matchups tried.
-**NEXT = S5b (the server takes the record):** a referee op (e.g. `{op:"record", table, seat, key, record}`): store each seat's
-record; both equal → accept (Elo path as today's `result_record`), unequal / one missing past a window / spot-check draw →
-`auditRecord` server-side with the table's own commitments (deps.deal = hub.js's `deal`); the record that fails loses.
-Size-cap the body (~4 KB gz / ~32 KB raw) before parsing; watch the edge CPU limit (~0.6 s replay). Needs: where a lean game's
-commitments reach the server (the ranked table plays through the server hub today — switching it to lean is the bigger
-step: decide with the timeline whether ranked goes lean P2P + server record, or stays refereed until M14). A SQL migration
-(`014_…`) if records are stored. Then measure before/after (SERVER-LEAN.md's last two sections), then the page heartbeat
-(`sess.tick()` while playing — handoff 54 gap).
-**Still open from S4:** no UI shows the audit (a disputed/forfeit line on the end screen — design it small); a reload before
-the end loses `deckSeed` (persist with the room-reload item).
+**DECIDED THIS THREAD (CEO): ranked goes LEAN P2P + server record** (SERVER-LEAN.md's ruling: the per-action referee becomes the
+dispute replayer). The refereed ranked table stays as it is until the page switches.
+**DONE (handoff 57): v7.86 — S5b, server half.** A lean ranked row (`create` with `ranked:true, lean:true`; join as any ranked
+table; `frame` refused `lean`). `{op:"commit", seat, key, deckC, seedC?}` (seat 0 also seedC; write-once, `committed`; the answer
+carries both seats' commitments). `{op:"submit", seat, key, record}` (≤ 32 KB JSON, `too-big`; `uncommitted` before both commits;
+`recorded` on a second different record): two equal records anchored to the STORED commitments → result = the records' `end`, no
+replay; unequal / 10% spot (`deps.recordSpot`) / a lone record past `RECORD_WAIT_MS` (2 min; the same seat re-posts) → `N.auditRecord`
+per distinct record vs the stored commitments; the replayed result stands; `audit.failed` names failing seats; nothing replays →
+`disputed`, no Elo. Elo via `deps.record` once. The record gained `end` {winner, how, turns} (`leanRecord(…, {over, turns})`,
+session.js passes it); a false `end` fails the replay. referee.js's factory now takes net.js + view.js (bundle loads both first).
+Harness moved to `test/helpers/leanplay.js`; drill `test/serverlean.test.js` (8 tests, sabotages seen). Rows are stored in the
+table row (no migration). **NEXT = S5c (the page plays lean ranked):** ranked create/seek → a `lean:true` table; the phones' P2P
+lean lobby (PeerJS signaling as casual rooms) with each seat posting `commit` BEFORE sending its `deckc`/`seedc` and checking the
+foe's against the `commit` answer (refuse/forfeit on a mismatch); post `submit` from the audit (`session.audit().record`), re-post
+after the wait; show the result/`disputed` small on the end screen (the S4 open item). Then: a seat that never commits/records =
+forfeit (claim path, S5.2 clock analog); heroes in a lone record are its own word (bind heroes into the server row at join or commit);
+measure invocations per game (expect 4 + joins) and the replay CPU on the real edge (spot + dispute only).
+**Still open from S4:** a reload before the end loses `deckSeed` (persist with the room-reload item).
 **J43 (still `seen`)** WISH: a big red "possession arrow" at the seat with priority / a glow on the board edge — a design pass,
 mock it first, the user's call.
 
@@ -50,7 +47,7 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.85** on main. WIRE_V 62, DATA_VER sage-v19, LOBBY_V 5 (S5a added no wire/lobby message). Gate on v7.85: npm test 5026 · fail 0 · skipped 5, scenes 107/0, fairness clean, chaos 0, lean-carry 30 s4 --private 0 diverged (12,821 steps), leannet 4/0. ui-flow-drive/ladder/WebKit not rerun (no rules/AI/UI-layout change; the record rides the end-of-game audit). Server v7.85 deployed (fn v318); livecheck ALL PASS (77 s). Branch `claude/sharp-planck-9me4ty` = main.
+**State:** live = **v7.86** on main. WIRE_V 62, DATA_VER sage-v19, LOBBY_V 5 (S5b added no wire/lobby message; the record gained `end`). Gate on v7.86: npm test 5034 · fail 0 · skipped 5, scenes clean, fairness clean, chaos 0. ui-flow-drive/ladder/WebKit/lean-carry not rerun (server ops + record field only). Server v7.86 deployed (fn v320); livecheck ALL PASS (75 s). Branch `claude/affectionate-feynman-9mz4kh` = main. Gate trap seen this thread: `test/serverranked.test.js` forbids any op named `record`/`result`/`settle`/`rate` and the digits 1200 in referee.js (hence `submit`, `2 * 60 * 1000`).
 **Livecheck right after a push fails until Pages serves the new APP_VER** — poll the page for it first.
 **LOBBY_V bumps move
 `test/helpers/v628scenario.js`'s byte pin**: it reads the lobby `v` back as 3 (as it does wireV); a bump needs nothing more.

@@ -25,6 +25,33 @@ deck opaque uids — and the cuts stay inside `deckc`, opening at the game's end
    gzipped), agree → record, disagree/spot-check → the existing referee bundle replays the log (the dispute replayer).
    Measure before/after per SERVER-LEAN.md's last section.
 
+### PREVIOUS — HANDOFF 56's top section (CEO session_013xG9xBFFqTAP3uwfuyAawo, 2026-12-11, at v7.85) (archived 2026-12-11)
+
+
+**READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13/M14 rows, CHANGELOG v7.85, SERVER-LEAN.md's "The record, measured"
+(last section), `engine/lobby.js`'s `leanRecord`/`recordSpec` (~40 lines), `engine/net.js`'s `auditRecord` (~30 lines),
+`server/referee.js`'s header (ops list, ~180 lines: skim) and its ranked result path (`grep -n "record\b\|result_record" server/referee.js`).
+Grep everything else.** (Handoff 55 → QUEUE-ARCHIVE.md.)
+
+**DONE THIS THREAD (handoff 56): v7.85 — S5a, the record and the dispute replayer.** `L.leanRecord(lob, log, {match})` =
+`{rec:1, match, build, heroes, boards, first, seedC, seedG, deckCs, seedH, deckRs, log:[[seat, action-without-rv/id]], chain}`;
+`L.chainStep` folds every commit's agreed `h` into one 32-hex chain (per-commit h would be ~10 KB). `L.recordSpec(rec)` rebuilds
+the auditor's spec from an UNTRUSTED record (null on junk / an opening that does not open). `N.auditRecord(rec, {L, deal, reduce,
+common, leanCopy, hash, commits?})` = the dispute replayer (`auditLean`'s new chain mode). **`commits` (the server's own copy of
+`seedC`/`deckCs`) is load-bearing**: a record alone can carry a whole forged game with commitments to match — so the server
+must keep the lobby's commitments when it relays/matches (the server table's hub sees the lobby; a P2P room's do not reach the
+server today). The room's `audit()` carries `record` (none on a forfeit). Measured: 964–1174 B gzipped (log 565–769 B; the
+1 KB target was dropped on purpose — see SERVER-LEAN.md), replay 0.4–0.6 s CPU in Node. Finding: a false reveal that crosses
+the wire diverges/stalls the liar's own honest session in all four matchups tried.
+**NEXT = S5b (the server takes the record):** a referee op (e.g. `{op:"record", table, seat, key, record}`): store each seat's
+record; both equal → accept (Elo path as today's `result_record`), unequal / one missing past a window / spot-check draw →
+`auditRecord` server-side with the table's own commitments (deps.deal = hub.js's `deal`); the record that fails loses.
+Size-cap the body (~4 KB gz / ~32 KB raw) before parsing; watch the edge CPU limit (~0.6 s replay). Needs: where a lean game's
+commitments reach the server (the ranked table plays through the server hub today — switching it to lean is the bigger
+step: decide with the timeline whether ranked goes lean P2P + server record, or stays refereed until M14). A SQL migration
+(`014_…`) if records are stored. Then measure before/after (SERVER-LEAN.md's last two sections), then the page heartbeat
+(`sess.tick()` while playing — handoff 54 gap).
+
 ### PREVIOUS — HANDOFF 55's top section (CEO session_013xG9x9iEFsNCAXtEBtqodr, 2026-12-10, at v7.84) (archived 2026-12-11)
 
 **READ ONLY: this section, `ALPHA-TIMELINE.md`'s M13 row, CHANGELOG v7.84 + v7.83, `engine/net.js`'s `auditLean` (grep it,
