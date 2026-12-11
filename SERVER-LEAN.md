@@ -126,3 +126,15 @@ result. Per game that is **4 calls** (2 commits + 2 records) whatever the game's
 replay (~0.4–0.6 s CPU, the number to watch against the edge limit) runs only on unequal records, a lone record past
 2 minutes, or a 10% spot check (`RECORD_SPOT`). Still open (S5c): the page opens no lean ranked table yet; a phone must
 check its foe's lobby commitments against the `commit` answer; a seat that never commits or records is not yet a forfeit.
+
+## The page plays lean ranked (v7.87, M13 S5c — opt-in `?lean=1`)
+
+The page's ranked finder, with `?lean=1`, seeks `lean: true` and sits as a LEAN SEAT (`DawnServerTable.open({lean})`: join, `commit`, `submit`;
+no subscription, no frames). The game is a lean room at the table's own PeerJS id (`DawnRoom.leanIdFor`; seat 0 hosts, seat 1 redials). Each seat
+posts its commitment before the foe sees it, and nothing is dealt until the server holds the commitments the lobby was shown. Both phones post
+their records; the first asks again until it hears the result. **8 calls a game** in the drill (2 joins, 3 commits, 3 submits; 202 actions).
+**Why opt-in:** 009_seek.sql pairs by `ranked` alone, so a refereed seeker can take a lean seek the function then refuses (the lean seeker is
+stranded). Key the queue by kind (a migration: `seek_step(p_kind)` or a `lean` column), then make lean the default. Still open: a seat that
+never commits/records = forfeit (the claim path); heroes in a lone record are its own word; a host's pending PeerJS claim is not released by
+`dispose()` before the foe connects; a reload loses `deckSeed`; invocations and replay CPU measured on the real edge.
+

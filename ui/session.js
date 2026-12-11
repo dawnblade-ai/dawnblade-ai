@@ -240,12 +240,19 @@ function makeBrain(env, pick, getState){
 const FRAME = {JUDGE: "judge", LOBBY: "lobby", NET: "net"};
 const THROWS = ["rock", "paper", "scissors"];
 
-/* o: {how: "server-create"|"server-join"|"server-reclaim"|"room-host"|"room-guest", code, hero, transport?, keep?, Peer?, tune?, sleep?,
+/* o: {how: "server-create"|"server-join"|"server-reclaim"|"room-host"|"room-guest"|"lean-join", code, hero, transport?, keep?, Peer?, tune?, sleep?,
        rand?, now?, build?, throwPick?(round) -> "rock"|"paper"|"scissors", chooser?: "first"|"second", onStatus?} */
 function openNetworked(o, env){
   env = env || root;
   const L = env.DawnLobby, N = env.DawnNet;
-  const server = /^server/.test(o.how), host = o.how === "room-host";
+  const server = /^server/.test(o.how);
+  /* M13 S5c, A LEAN RANKED TABLE ("lean-join", app.js's ranked finder): the seat is held at the SERVER (engine/servertable.js `open({lean})`), the game
+     is a lean ROOM between the two phones (PeerJS at the table's own id, `DawnRoom.leanIdFor`; seat 0 hosts). The server keeps what a room cannot:
+     each seat's lobby commitments, posted BEFORE the foe sees them (`srv.commit`), checked against the foe's before the deal; and each seat's record
+     (`srv.submit`) once both decks are open. Its numbers reach the end screen through `channel().rank()`, as a refereed ranked table's do. */
+  const leanRk = o.how === "lean-join";
+  let host = o.how === "room-host", srv = null, pinning = false, verifying = false, verified = false, recT = null;
+  const DIAL_TRIES = o.dialTries || 12, DIAL_MS = o.dialMs || 2500;
   const build = o.build || L.buildId(env.APP_VER, env.DATA_VER);
   const heroes = Object.fromEntries(env.HEROES.map(h => [h.k, h]));
   const decks = Object.fromEntries(env.HEROES.filter(h => env.DECKS[h.k]).map(h => [h.k, env.DawnGame.parseDeck(env.DECKS[h.k])]));
@@ -322,16 +329,80 @@ function openNetworked(o, env){
       }
       if(boardK && L.canOpenBoard(lob, me)){ const k = boardK; boardK = null; return say(k); }
     }
-    /* LEAN: once its board is open, a seat commits to its own deck (the board rides inside the hash) */
+    /* LEAN: once its board is open, a seat commits to its own deck (the board rides inside the hash). At a lean RANKED table the server
+       takes the commitment first (seat 0's seed commitment with it), and only then does the foe see it */
     if(lob.lean && lob.boards[me] != null && lob.deckCs[me] == null && deckSeed == null){
-      const k = L.deckCommitMsg(rand, me, lob.boards[me]); deckSeed = k.deckSeed; return say(k.msg);
+      const k = L.deckCommitMsg(rand, me, lob.boards[me]);
+      if(srv) return pinCommit(k);
+      deckSeed = k.deckSeed; return say(k.msg);
     }
+    /* LEAN RANKED: both decks are committed — nothing is dealt until the server holds the SAME commitments this lobby was shown */
+    if(srv && lob.lean && lob.deckCs[0] != null && lob.deckCs[1] != null && !verified) return verifyPins();
     /* the guest (a room's) answers the host's commitment; at a server table each player answers the referee's */
     if(lob.seedC && !sentSeed && (server ? lob.seedGs && lob.seedGs[me] == null : !host && lob.seedG == null)
       && !(lob.lean && (lob.deckCs[0] == null || lob.deckCs[1] == null))){ sentSeed = true; return say(L.seedAnswer(rand, me)); }
     /* LEAN: the host opens its half once the guest has answered (both decks were committed before the answer) */
     if(lob.lean && host && lob.seedG != null && lob.seedH == null && !revealed){ revealed = true; return say(L.seedReveal(seedH, me)); }
     if(st === "ready") begin();
+  }
+
+  /* M13 S5c: the server takes this seat's commitment, then the foe is shown it (a refusal or no answer: the table cannot be played) */
+  function pinCommit(k){
+    if(pinning || dead) return;
+    pinning = true;
+    srv.commit(k.msg.c, seat === 0 ? lob.seedC : undefined).then(r => {
+      if(dead) return;
+      if(!r.ok) return fault("The server would not take this seat's deck commitment (" + r.refused + ") — leave and look for another game.");
+      deckSeed = k.deckSeed; say(k.msg);
+    }, e => { if(!dead) fault("Could not reach the server to commit this seat's deck — leave and look for another game."); });
+  }
+  /* the foe's commitments as this lobby holds them must be the ones the SERVER holds (the foe posted its own before it sent them here) */
+  function verifyPins(){
+    if(verifying || verified || dead) return;
+    const same = c => !!c && c.seedC === lob.seedC && c.deckCs[0] === lob.deckCs[0] && c.deckCs[1] === lob.deckCs[1];
+    /* the seat that committed second already holds both in its own commit's answer: no second ask */
+    if(same(srv.lean().commits)){ verified = true; return step(); }
+    verifying = true;
+    srv.commit(lob.deckCs[seat], seat === 0 ? lob.seedC : undefined).then(r => {
+      verifying = false;
+      if(dead) return;
+      if(r.ok && same(srv.lean().commits)){ verified = true; return step(); }
+      fault("The other phone showed this table a deck the server never saw — this ranked game cannot be played. Leave and look for another.");
+    }, e => { verifying = false; if(!dead) fault("Could not reach the server to check the other player's deck — leave and look for another game."); });
+  }
+  /* the record goes to the server once; a seat that records first asks again (the same bytes) until the server has settled the game or the
+     lone-record wait is over — each answer is the server's whole account, so the end screen hears the result either way */
+  function postRecord(rec, tries){
+    if(dead || !srv) return;
+    srv.submit(rec).then(r => {
+      if(dead) return;
+      if(r.ok && r.waiting){
+        const left = Number.isFinite(r.wait) ? Math.max(0, r.wait) : 120000, soon = [2000, 4000, 8000][tries];
+        recT = setTimeout(() => { recT = null; postRecord(rec, tries + 1); }, soon != null && soon < left ? soon : left + 500);
+        return emit({t: "record", state: "waiting"});
+      }
+      emit(r.ok ? {t: "record", state: r.disputed ? "disputed" : "settled"} : {t: "record", state: "refused", why: r.refused});
+    }, e => { if(!dead) emit({t: "record", state: "failed", why: (e && e.why) || "unavailable"}); });
+  }
+  /* the lean room's channel: a server-held lean seat dials (or, as seat 0, claims) the table's own rendezvous */
+  const roomOpts = extra => ({...(srv ? {code: srv.code, id: env.DawnRoom.leanIdFor(srv.code)} : {code: o.code}), ...(o.Peer ? {Peer: o.Peer} : {}), ...extra});
+  async function openLeanRoom(){
+    let c = null;
+    for(let i = 0; !c; i++){
+      let linked = false;
+      try { c = await env.DawnRoom.open(roomOpts({host, onStatus: x => { if(x === "connected") linked = true; if(linked || (x !== "closed" && x !== "error")) onSt(x); }})); }
+      catch(e){
+        try { if(e && e.handle) e.handle.close(); } catch(_){}
+        if(dead) return;
+        if(!host && e && e.type === "peer-unavailable" && i + 1 < DIAL_TRIES){ await new Promise(r => setTimeout(r, DIAL_MS)); if(dead) return; continue; }
+        return fault((e && e.message) || "Could not reach the other phone.");
+      }
+    }
+    if(dead){ try { c.close(); } catch(_){} return; }
+    ch = c; ch.listen(onFrame);
+    lob = L.newLobby({code: srv.code, judge: false, lean: true});
+    if(host){ say(L.hello(0, build, true)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
+    else say(L.hello(1, build, true));
   }
 
   function begin(){
@@ -386,6 +457,7 @@ function openNetworked(o, env){
     let record = null;
     try { const st = sess.state(); record = r.forfeit == null ? L.leanRecord(lob, sess.log(), {match: (ch && ch.code) || null, over: st && st.over, turns: st && st.turn}) : null; } catch(e){ record = null; }
     audit = record ? {...r, record} : r; emit({t: "audit", ...audit});
+    if(srv && record) postRecord(record, 0);
   }
   function runAudit(){
     try {
@@ -453,10 +525,11 @@ function openNetworked(o, env){
   const surface = {
     seat: seat == null ? 0 : seat, pick: {hero: o.hero, how: o.how}, names: [null, null], heroKeys: [o.hero, null], networked: true, server,
     phase: () => phase, onPhase: fn => { phs.add(fn); return () => phs.delete(fn); },
-    lobby: () => lob, code: () => ch && ch.code,
+    lobby: () => lob, code: () => srv ? srv.code : ch && ch.code,
     /* S4: null until decided (a lean room only): {ok, steps} | {ok: false, at, seat, why} | {ok: false, forfeit, why} */
     audit: () => audit,
-    channel: () => ch,
+    /* a lean ranked table's channel is the room, with the server seat's account beside it (`rank()`: the end screen's numbers; `lean()`) */
+    channel: () => srv ? {...(ch || {}), code: srv.code, rank: srv.rank, lean: srv.lean} : ch,
     /* this phone's own link: null before there is a channel. A server table answers its live status; a room, the last word its channel said */
     link: () => { try { if(server && ch && ch.status) return ch.status(); } catch(e){} return linkSt; },
     linkWhy: () => { try { return ch && ch.closedWhy ? ch.closedWhy() : null; } catch(e){ return null; } },
@@ -470,7 +543,7 @@ function openNetworked(o, env){
     async rejoin(){
       if(server || host || !sess || dead) throw Object.assign(new Error("nothing to rejoin"), {why: "none"});
       try { ch && ch.close(); } catch(e){}
-      const nc = await env.DawnRoom.open({code: o.code, host: false, ...(o.Peer ? {Peer: o.Peer} : {}), onStatus: onSt});
+      const nc = await env.DawnRoom.open(roomOpts({host: false, onStatus: onSt}));
       if(dead){ try { nc.close(); } catch(e){} throw Object.assign(new Error("left the table"), {why: "left"}); }
       ch = nc; nc.listen(onFrame);
       if(nc.setHave) nc.setHave(() => sess.seq());
@@ -487,7 +560,7 @@ function openNetworked(o, env){
     subscribe: fn => { subs.add(fn); return () => subs.delete(fn); },
     onStep: fn => { steps.add(fn); return () => steps.delete(fn); },
     /* A FRIENDLY OR RANKED TABLE has no coach (SCREENS-FLOW F8): the AI never answers for a person's seat there */
-    ranked: () => { try { return !!(ch && ch.rank && ch.rank().ranked); } catch(e){ return false; } },
+    ranked: () => { try { const c = srv || ch; return !!(c && c.rank && c.rank().ranked); } catch(e){ return false; } },
     suggest: () => null,
     events: () => events.slice(), onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     heroArt: i => null,
@@ -524,7 +597,12 @@ function openNetworked(o, env){
       db = openDb(env);
       const common = {onStatus: onSt, ...(o.transport ? {transport: o.transport} : {}), ...(o.keep ? {keep: o.keep} : {}), ...(o.tune ? {tune: o.tune} : {}),
         ...(o.sleep ? {sleep: o.sleep} : {}), ...(o.rand ? {rand: () => 0.5} : {}), ...(o.now ? {now: o.now} : {}), have: () => sess ? sess.seq() : undefined, code: o.code};
-      if(server){
+      if(leanRk){
+        /* the seat first (a ranked seat: the sign-in), then the room in the background: seat 0 waits there for the foe, seat 1 dials it */
+        srv = await env.DawnServerTable.sitAt({...common, ...(o.identity ? {identity: o.identity} : {}), ...(o.role ? {role: o.role} : {}), lean: true});
+        seat = srv.seat; surface.seat = seat; host = seat === 0;
+        openLeanRoom();
+      } else if(server){
         const ST = env.DawnServerTable, f = o.how === "server-create" ? ST.startTable : o.how === "server-reclaim" ? ST.reclaim : ST.sitAt;
         /* the page hands its door in (app.js: the transport, the sign-in that binds this seat to a PLAYER, the page's store for the seat keys): a ranked table needs the
            sign-in to be sat at. Nothing here reaches for a default sign-in: a drill that passes none is casual and never asks an auth service. `role` "creator" = the seat a seek opened */
@@ -540,7 +618,7 @@ function openNetworked(o, env){
       }
       return surface;
     },
-    dispose(){ dead = true; if(auditT){ clearTimeout(auditT); auditT = null; } try { ch && ch.close(); } catch(e){} setPhase("closed"); }
+    dispose(){ dead = true; if(auditT){ clearTimeout(auditT); auditT = null; } if(recT){ clearTimeout(recT); recT = null; } try { ch && ch.close(); } catch(e){} setPhase("closed"); }
   };
   return surface;
 }

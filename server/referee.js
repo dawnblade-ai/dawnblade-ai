@@ -994,11 +994,11 @@ function rematch(req, got, deps){
    table met the cap of open tables; `open` names them) | internal. */
 const SEEK_TTL = 60, SEEK_BEAT = 20000, SEEK_TRIES = 3;
 const seekOpen = (row, player) => !!row && row.closed !== true && row.over !== true && rowOk(row.v) && row.wireV === W.WIRE_V && !(row.hub && row.hub.spec);
-function seekMine(code, who, deps){
+function seekMine(code, who, deps, lean){
   if(code == null) return null;
   return then(deps.store.get(code), got => {
     const row = got && got.row;
-    if(!seekOpen(row) || row.creator !== who.player) return null;
+    if(!seekOpen(row) || row.creator !== who.player || (row.lean === true) !== (lean === true)) return null;
     const o = ownersOf(row);
     return o.every(x => x == null || x === who.player) ? code : null;
   });
@@ -1016,10 +1016,10 @@ function seekDrop(code, who, deps){
     });
   } catch(e){ return soft(e); }
 }
-function seekGood(code, who, ranked, deps){
+function seekGood(code, who, ranked, deps, lean){
   return then(deps.store.get(code), got => {
     const row = got && got.row;
-    if(!seekOpen(row) || (row.ranked === true) !== ranked || row.creator === who.player) return false;
+    if(!seekOpen(row) || (row.ranked === true) !== ranked || (row.lean === true) !== (lean === true) || row.creator === who.player) return false;
     const o = ownersOf(row);
     return o.indexOf(who.player) < 0 && o.some(x => x == null);
   });
@@ -1054,7 +1054,8 @@ function opSeek(req, deps){
   if(req.ranked !== undefined && req.ranked !== true) return no("bad-request");
   if(req.cancel !== undefined && req.cancel !== true) return no("bad-request");
   if(req.table !== undefined && (typeof req.table !== "string" || !ID_RE.test(req.table))) return no("bad-request");
-  const ranked = req.ranked === true;
+  if(req.lean !== undefined && (req.lean !== true || req.ranked !== true)) return no("bad-request");
+  const ranked = req.ranked === true, lean = req.lean === true;   /* M13 S5c: a lean seeker opens (and is matched only to) a LEAN ranked table */
   return recoveryWho(req, deps, (who, token) => {
     if(typeof deps.seek !== "function") return no("unavailable");
     if(req.cancel === true){
@@ -1078,7 +1079,7 @@ function opSeek(req, deps){
       if(a.state === "none"){
         if(made) throw new Error("seek forgot the table it was just given");
         /* nobody waiting: open this player's table (counted against the cap like any table they open) and queue it */
-        return then(seekDrop(dropped, who, deps), () => then(createAs({identity: req.identity, ...(ranked ? {ranked: true} : {})}, newId(deps), false, deps), c => {
+        return then(seekDrop(dropped, who, deps), () => then(createAs({identity: req.identity, ...(ranked ? {ranked: true} : {}), ...(lean ? {lean: true} : {})}, newId(deps), false, deps), c => {
           if(!c.ok) return c.refused === "exists" && tries < SEEK_TRIES ? step(null, tries + 1, false) : c;
           return step(c.table, tries, true);
         }));
@@ -1087,13 +1088,13 @@ function opSeek(req, deps){
       if(a.state === "waiting") return then(typicalWait(ranked, deps), t => then(crowdWord(ranked, deps), l => fin({ok: true, state: "waiting", table: a.table, beat: SEEK_BEAT, ...(t == null ? {} : {typical: t}), ...(l == null ? {} : {looking: l})})));
       if(a.state === "taken") return fin({ok: true, state: "taken", table: a.table, beat: SEEK_BEAT});
       /* matched: hand it out only if it is still a table the caller can sit at */
-      return then(seekGood(a.table, who, ranked, deps), good => {
+      return then(seekGood(a.table, who, ranked, deps, lean), good => {
         if(good) return fin({ok: true, state: "matched", table: a.table});
         if(tries >= SEEK_TRIES) return then(seekDrop(dropped, who, deps), () => no("unavailable", {retry: true}));
         return then(seekDrop(dropped, who, deps), () => step(null, tries + 1, false));
       });
     });
-    return then(seekMine(req.table === undefined ? null : req.table, who, deps), mine => step(mine, 1, false));
+    return then(seekMine(req.table === undefined ? null : req.table, who, deps, lean), mine => step(mine, 1, false));
   });
 }
 

@@ -107,6 +107,8 @@ function finish(s, over, ctx, o){
       }, function(){ if(!stop){ model = Object.assign({}, model, {ranked: Object.assign({}, model.ranked, {stand: "fail"})}); update(model); } });
       return;
     }
+    /* M13 S5c: a LEAN ranked game the server could not settle (the records disagree and none replays) moves no rating: say so, then stop */
+    if(rk && rk.disputed === true){ model = Object.assign({}, model, {ranked: Object.assign({}, model.ranked, {state: "disputed"})}); update(model); return; }
     if(Date.now() - t0 > wait){ model = Object.assign({}, model, {ranked: Object.assign({}, model.ranked, {state: "late"})}); update(model); return; }
     timer = setTimeout(poll, 300);
   };
@@ -161,6 +163,7 @@ function Beats(p){
 function RankedPlate(p){
   var Pt = PT(), r = p.ranked, Mv = Pt.Mv;
   if(r.state === "wait") return html`<div class="plate" style="pointer-events:none" data-b="plate-wait"><div class="mono">Rated game · the server’s numbers</div><div class="row" style="margin-top:8px;gap:10px;align-items:center"><span class="skel" style="width:96px;height:34px;border-radius:10px"></span><span class="mono br">Recording the result<span class="dots"><i></i><i></i><i></i></span></span></div><div class="stand"><span>Your new rating appears the moment the server has it.</span></div></div>`;
+  if(r.state === "disputed") return html`<div class="plate" style="pointer-events:none" data-b="plate-disputed"><div class="mono">Rated game · the server’s numbers</div><div class="row" style="margin-top:8px"><span class="ttl3" style="font-size:19px">Disputed · no rating moved</span></div><div class="stand"><span>The two phones’ records of this game did not agree, so the server could not settle it.</span></div></div>`;
   if(r.state === "late") return html`<button class="plate" data-tap data-b="plate" onClick=${p.onLadder} aria-label="The ladder"><div class="mono">Rated game · the server’s numbers</div><div class="row" style="margin-top:8px"><span class="ttl3" style="font-size:19px">The server has the result</span></div><div class="stand"><span>Your rating shows on the ladder when it answers.</span><span class="sp"></span>${Pt.Ic("next", 18)}</div></button>`;
   var you = r.you, place = you && !you.listed && you.toGo > 0, d = r.to - r.from, stand;
   if(r.stand === "loading") stand = html`<span>Reading the ladder…</span>`;

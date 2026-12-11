@@ -154,7 +154,7 @@ function beatFailures(server){
 }
 test("(4) the heartbeat's table is honoured only for the caller's own table", () => {
   assert.deepEqual(beatFailures(SERVER), []);
-  assert.ok(probe(() => beatFailures(loadServer([["    if(!seekOpen(row) || row.creator !== who.player) return null;\n    const o", "    if(!seekOpen(row)) return null;\n    const o"], ["    return o.every(x => x == null || x === who.player) ? code : null;", "    return code;"]]))).length > 0, "sabotage (any code is queued) must fail");
+  assert.ok(probe(() => beatFailures(loadServer([["    if(!seekOpen(row) || row.creator !== who.player || (row.lean === true) !== (lean === true)) return null;\n    const o", "    if(!seekOpen(row)) return null;\n    const o"], ["    return o.every(x => x == null || x === who.player) ? code : null;", "    return code;"]]))).length > 0, "sabotage (any code is queued) must fail");
 });
 
 /* ---------------------------------------------------------------------------------------------- (5) */
@@ -418,4 +418,43 @@ test("(11) who else is looking: an approximate word (none/one/few/many) for othe
   const w = world(SERVER, {salt: "crowdasync"}); w.deps.seekCount = () => Promise.reject(new Error("boom"));
   const out = await SERVER.handle({op: "seek", identity: {token: w.player("pz").tok}}, w.deps);
   assert.ok(out.ok && out.state === "waiting" && !("looking" in out), "a rejecting count must not fail the seek: " + JSON.stringify(out));
+});
+
+/* ---------------------------------------------------------------------------------------------- (12) M13 S5c */
+/* (12) A LEAN SEEK — `lean: true` (ranked only) opens a LEAN ranked table for the first seeker; a second lean seeker meets it; a refereed ranked seeker
+   is never handed a lean table, nor a lean seeker a refereed one (the function's own check, `seekGood`). KNOWN GAP (handoff 58): the queue
+   (009_seek.sql seek_step) pairs by `ranked` alone, so a refereed seeker can TAKE a waiting lean seek that the function then refuses — the lean
+   seeker is stranded. The page asks lean seeks only with ?lean=1 until the queue is keyed by kind. */
+function leanFailures(server){
+  const bad = [], w = world(server, {salt: "lean"});
+  const A = w.player("pa", "Alpha"), B = w.player("pb", "Bravo"), C = w.player("pc", "Charlie"), D = w.player("pd", "Delta"), E = w.player("pe", "Echo");
+  const odd = w.seek(A, {lean: true});
+  if(odd.ok || odd.refused !== "bad-request") bad.push("a lean seek that is not ranked was not refused: " + JSON.stringify(odd));
+  const a = w.seek(A, {ranked: true, lean: true});
+  const ra = a.table && w.store.row(a.table);
+  if(!a.ok || a.state !== "waiting" || !ra || ra.lean !== true || ra.ranked !== true) return bad.concat(["the first lean seeker does not wait at a lean ranked table: " + JSON.stringify(a)]);
+  w.sit(A, a.table);
+  const b = w.seek(B, {ranked: true, lean: true});
+  if(b.state !== "matched" || b.table !== a.table) bad.push("the second lean seeker did not meet the first: " + JSON.stringify(b));
+  w.sit(B, a.table);
+  /* a refereed ranked seeker waits at a refereed table; a lean seeker after it is not handed that table */
+  const c = w.seek(C, {ranked: true});
+  const rc = c.table && w.store.row(c.table);
+  if(!c.ok || c.state !== "waiting" || !rc || rc.lean === true) return bad.concat(["a refereed ranked seeker does not wait at a refereed table: " + JSON.stringify(c)]);
+  w.sit(C, c.table);
+  const d = w.seek(D, {ranked: true, lean: true});
+  if(d.table === c.table) bad.push("a lean seeker was handed a refereed ranked table: " + JSON.stringify(d));
+  /* and the other way: a lean seeker waits; a refereed seeker after it is not handed the lean table */
+  const e = w.seek(E, {ranked: true, lean: true});
+  if(e.ok && e.state === "waiting"){
+    w.sit(E, e.table);
+    const c2 = w.seek(C, {ranked: true, cancel: true}) && w.seek(C, {ranked: true});
+    if(c2.table === e.table) bad.push("a refereed ranked seeker was handed a lean table: " + JSON.stringify(c2));
+  }
+  return bad;
+}
+test("(12) a lean seek opens a lean ranked table, meets another lean seeker, and never mixes with a refereed ranked table", () => {
+  assert.deepEqual(leanFailures(SERVER), []);
+  assert.ok(probe(() => leanFailures(loadServer([["(row.lean === true) !== (lean === true) || row.creator === who.player", "row.creator === who.player"]]))).length > 0, "sabotage (lean mixes) must fail");
+  assert.ok(probe(() => leanFailures(loadServer([["...(lean ? {lean: true} : {})}, newId(deps), false, deps), c => {", "}, newId(deps), false, deps), c => {"]]))).length > 0, "sabotage (no lean table) must fail");
 });

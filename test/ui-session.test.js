@@ -109,27 +109,7 @@ test("a server table: two surfaces seat, negotiate the lobby, play 60 actions, a
 });
 
 /* ---- two phones, over a fake PeerJS ---- */
-function fakePeerLib(){
-  const registry = new Map();
-  const mkConn = () => { const h = {}; const c = {open: false, closed: false, other: null, on(ev, fn){ (h[ev] = h[ev] || []).push(fn); return c; }, fire(ev, d){ (h[ev] || []).forEach(fn => fn(d)); },
-    send(m){ if(c.open && c.other) setImmediate(() => c.other.fire("data", JSON.parse(JSON.stringify(m)))); },
-    close(){ if(c.closed) return; c.closed = true; c.open = false; c.fire("close"); if(c.other && !c.other.closed) c.other.close(); }}; return c; };
-  function Peer(id){
-    const self = this, h = {}; this.id = id || "rnd-" + Math.random().toString(36).slice(2);
-    this.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); return self; };
-    this.fire = (ev, d) => (h[ev] || []).forEach(fn => fn(d));
-    this.destroy = () => { registry.delete(self.id); };
-    this.connect = target => {
-      const host = registry.get(target), mine = mkConn(), theirs = mkConn(); mine.other = theirs; theirs.other = mine;
-      if(!host){ setTimeout(() => self.fire("error", {type: "peer-unavailable"}), 0); return mine; }
-      setTimeout(() => { host.fire("connection", theirs); mine.open = theirs.open = true; mine.fire("open"); theirs.fire("open"); }, 0);
-      return mine;
-    };
-    registry.set(this.id, this);
-    setTimeout(() => self.fire("open", this.id), 0);
-  }
-  return Peer;
-}
+const {fakePeerLib} = require("./helpers/fakepeer.js");
 test("two phones: a room host and guest negotiate the lobby, deal, play 60 actions, and agree", async () => {
   const Peer = fakePeerLib();
   const mk = (how, hero, pick) => S.openNetworked({how, code: "ABCD", hero, build: BUILD, Peer, rand: T.seeded("room|" + how), throwPick: () => pick}, env);

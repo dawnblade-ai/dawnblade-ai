@@ -86,6 +86,9 @@ function normalize(code){
 }
 const isValid = code => normalize(code).length === CODE_LEN;
 const peerIdFor = code => NS + normalize(code);
+/* M13 S5c: a LEAN RANKED table's rendezvous — the server table's code (6 characters, its own alphabet), in a namespace of its own so it can never
+   meet a friend's 4-character room. Seat 0 (the lean host) claims it; seat 1 dials it. */
+const leanIdFor = code => NS + "rk-" + String(code == null ? "" : code).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 
 /* ---- loading the library --------------------------------------------
    Injected once and memoized, so opening a second table costs nothing.
@@ -127,12 +130,15 @@ function loadLib(o){
    sequence gap as a dead channel rather than reassembling it. */
 function open(o){
   o = o || {};
-  const code = normalize(o.code);
+  /* `o.id`: a caller-chosen peer id (a lean RANKED table's, derived from the server table's code — session.js `leanPeerId`); `code` is then
+     only the label the channel answers. Without it the id is this module's own namespaced 4-character table code. */
+  const code = o.id ? String(o.code == null ? "" : o.code) : normalize(o.code);
+  const pid = o.id ? String(o.id) : peerIdFor(code);
   const host = !!o.host;
   const onStatus  = o.onStatus  || (() => {});
   const onClose   = o.onClose   || (() => {});
 
-  if(!isValid(code)) return Promise.reject(new Error("ROOM-CODE: a table code is " + CODE_LEN + " characters"));
+  if(!o.id && !isValid(code)) return Promise.reject(new Error("ROOM-CODE: a table code is " + CODE_LEN + " characters"));
 
   let peer = null, conn = null, status = "loading", closed = false;
   const set = (s, detail) => { status = s; onStatus(s, detail); };
@@ -160,7 +166,7 @@ function open(o){
     set("connecting");
     /* The host claims the table's id; the guest takes whatever id the
        rendezvous hands out and dials the host's. */
-    peer = host ? new Peer(peerIdFor(code), o.peerOpts || undefined)
+    peer = host ? new Peer(pid, o.peerOpts || undefined)
                 : new Peer(undefined, o.peerOpts || undefined);
 
     const handle = {
@@ -228,7 +234,7 @@ function open(o){
         /* RELIABLE AND ORDERED. PeerJS defaults are not, and an unordered
            channel would hand net.js a sequence gap on every reorder — it
            would read as a dead channel and resync in a loop. */
-        const c = peer.connect(peerIdFor(code), {reliable: true, serialization: "json"});
+        const c = peer.connect(pid, {reliable: true, serialization: "json"});
         if(!c){ const m = "Could not open a channel to table " + code + "."; set("error", m); return reject(new Error(m)); }
         attach(c);
         c.on("open", () => { set("connected"); resolve(handle); });
@@ -305,5 +311,5 @@ function openJudge(o){
 function _resetLib(){ libPromise = null; }
 
 return {ROOM_V, NS, LIB_URL, ALPHABET, CODE_LEN,
-        makeCode, normalize, isValid, peerIdFor, loadLib, open, openJudge, _resetLib};
+        makeCode, normalize, isValid, peerIdFor, leanIdFor, loadLib, open, openJudge, _resetLib};
 });

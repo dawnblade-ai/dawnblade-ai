@@ -11,9 +11,12 @@ require("../../engine/cards.js").setCDN("https://legendstory-production-s3-publi
 
 const HEROES_ = Object.fromEntries(T.W.HEROES.map(h => [h.k, h]));
 const DECKS_ = Object.fromEntries(T.W.HEROES.filter(h => T.W.DECKS[h.k]).map(h => [h.k, G_.parseDeck(T.W.DECKS[h.k])]));
-const dealLikeThePage = (spec, ctr0) => {
+/* `o.askPitch` ([true, true]): both seats are asked their pitch order, as the LIVE function's deal does (entry.template.ts) and every
+   two-person page deal does — a lean record replayed on the server needs it (test/ui-leanranked.test.js). Off by default: the drives and tools that
+   use this helper were measured without it (OPEN: align them). */
+const dealLikeThePage = (spec, ctr0, o) => {
   const m = B_.buildMatch(spec, {db: HJ_.db(), heroes: HEROES_, decks: DECKS_, ctr0: ctr0 || 0});
-  const state = J_.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed});
+  const state = J_.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, ...(o && o.askPitch ? {askPitch: o.askPitch} : {})});
   const catalog = Wr.makeCatalog(m.builds.flatMap(b => [...(b.deck || []), ...(b.gear || []), ...(b.startItem ? [b.startItem.card] : [])]));
   return {state, catalog};
 };

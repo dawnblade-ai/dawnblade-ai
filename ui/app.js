@@ -97,13 +97,16 @@ function rejoinWords(why, code){
 const RANKED_KEY = "crescendo.ranked";
 const readRanked = () => { try { return root.DawnUISession.pageStore(root).get(RANKED_KEY, false) === true; } catch(e){ return false; } };
 const saveRanked = v => { try { root.DawnUISession.pageStore(root).set(RANKED_KEY, !!v); } catch(e){} };
+/* M13 S5c: a LEAN ranked game (the phones play peer to peer; the server keeps the commitments and the records) — opt-in with ?lean=1 until the queue
+   pairs by kind (009_seek.sql pairs by `ranked` alone: a refereed seeker could take a lean seek the function then refuses) */
+const leanRanked = () => { try { return /[?&]lean=1(&|$)/.test(String(root.location && root.location.search || "")); } catch(e){ return false; } };
 function startFinder(hero, ranked, hooks){
-  const ST = root.DawnServerTable, S = root.DawnUISession, door = serverDoor();
+  const ST = root.DawnServerTable, S = root.DawnUISession, door = serverDoor(), lean = !!ranked && leanRanked();
   finder = root.DawnUIFlow.findOpponent({
     /* engine/servertable.js's seek, as the classic page's seekAsk asks it: `ranked` rides on every ask (and the table it opened is ranked) */
-    seek: q => ST.seek(door, {...q, ranked}),
+    seek: q => ST.seek(door, {...q, ranked, ...(lean ? {lean: true} : {})}),
     /* the table the queue names: a match sits as a joiner; the one this seek opened is sat at as its creator (the classic's role: "creator") */
-    open: (table, matched) => S.openNetworked({how: "server-join", code: table, hero, manual: MANUAL, ...door, keep: S.pageStore(root), ...(matched ? {} : {role: "creator"}), tune: {pollMs: 20000, fallbackMs: 2000}}, root).start(),
+    open: (table, matched) => S.openNetworked({how: lean ? "lean-join" : "server-join", code: table, hero, manual: MANUAL, ...door, keep: S.pageStore(root), ...(matched ? {} : {role: "creator"}), tune: {pollMs: 20000, fallbackMs: 2000}}, root).start(),
     setTimer: (f, ms) => setTimeout(f, ms), clearTimer: h => clearTimeout(h)
   }, hooks);
 }

@@ -221,8 +221,64 @@ async function open(o){
   if(!key) for(const f of res.frames || []) if(f && f.ch === CH_JUDGE && typeof f.key === "string") key = f.key;
   if(!key) throw fail("unavailable", "the table dealt no seat key");
   scrub.add(key);
+  /* M13 S5c: a LEAN ranked seat plays peer to peer: no frames, no reclaim yet (the room-reload item), so nothing is kept for a resume */
+  if(o.lean === true) return leanSeat(o, T, code, res.seat, key, {names: res.names, ranked: res.ranked, ratings: res.ratings, result: res.result, ...(res.lean === true ? leanOf(res) : {})});
   kset("srv." + code, {seat: res.seat, key, role: mode === "create" ? "creator" : (rec && rec.role) || (o.role === "creator" ? "creator" : "joiner"), at: (o.now || Date.now)()});
   return channel(o, T, code, res.seat, key, res.n | 0, res.frames || [], scrub, keep, {owned: res.owned === true, names: res.names, ranked: res.ranked, ratings: res.ratings, result: res.result});
+}
+
+/* ---- M13 S5c: THE LEAN RANKED SEAT ------------------------------------------------
+   `open({lean: true, ...})` at a lean ranked table (server/referee.js "THE LEAN RANKED TABLE") answers THIS instead of a channel: the seat is held
+   (join, as at any ranked table), but the game is played phone to phone (ui/session.js's lean room), so nothing is subscribed and no frame is sent.
+   The server keeps three things, and this is how a phone gives them:
+     commit(deckC, seedC?) -> answer   this seat's lobby commitment (seat 0 also the seed's), BEFORE the foe is shown it; write-once
+     submit(record)        -> answer   this seat's record once both decks are open (lobby.js `leanRecord`); re-post after `wait` ms when it waits alone
+   Each answer is the server's (`{ok, ...}`: a refusal resolves, a transport failure rejects with `.why`); a version race (`conflict`) is asked again.
+   `lean()` is the server's public account as last heard: {commits: {seedC, deckCs}, recorded, audit?, disputed?}; `rank()` has the shape a
+   ranked channel's has ({ranked, ratings, result}) plus `disputed`, so the end screen reads either. */
+const leanOf = r => {
+  const c = r && r.commits && typeof r.commits === "object" ? r.commits : null, okC = x => typeof x === "string" && /^[0-9a-f]{16,128}$/.test(x) ? x : null;
+  return {commits: c && Array.isArray(c.deckCs) && c.deckCs.length === 2 ? {seedC: okC(c.seedC), deckCs: c.deckCs.map(okC)} : null,
+    recorded: Array.isArray(r && r.recorded) && r.recorded.length === 2 ? r.recorded.map(x => x === true) : [false, false],
+    audit: r && r.audit && typeof r.audit === "object" ? {checked: r.audit.checked === true, failed: Array.isArray(r.audit.failed) ? r.audit.failed.filter(x => x === 0 || x === 1) : []} : null,
+    disputed: !!(r && r.disputed === true)};
+};
+function leanSeat(o, T, code, seat, key, who){
+  const sleep = o.sleep || defaultSleep, rand = o.rand || Math.random, tune = {conflictCap: 8, base: 120, max: 2000, ...(o.tune || {})};
+  let names = [null, null], ranked = false, ratings = [null, null], result = null, lean = {commits: null, recorded: [false, false], audit: null, disputed: false};
+  const read = v => {
+    if(!v || typeof v !== "object") return;
+    if(Array.isArray(v.names) && v.names.length === 2) names = v.names.map(x => typeof x === "string" && x.length <= 64 ? x : null);
+    if(v.ranked === true) ranked = true;
+    if(Array.isArray(v.ratings) && v.ratings.length === 2) ratings = v.ratings.map(x => Number.isInteger(x) && x >= 0 && x < 100000 ? x : null);
+    const r = v.result;
+    if(!result && r && typeof r === "object" && (r.winner === 0 || r.winner === 1 || r.winner === null) && typeof r.how === "string" && Array.isArray(r.change) && r.change.length === 2
+       && r.change.every(c => c && Number.isInteger(c.from) && Number.isInteger(c.to)))
+      result = {winner: r.winner, how: r.how, turns: Number.isInteger(r.turns) ? r.turns : null, change: r.change.map(c => ({from: c.from, to: c.to}))};
+    if(v.lean === true || v.commits) lean = {...lean, ...leanOf(v)};
+    try { if(o.onRank) o.onRank(handle.rank()); } catch(_){}
+  };
+  const ask = async req => {
+    let r = null;
+    for(let k = 0; k <= tune.conflictCap; k++){
+      r = await call(T, {...req, table: code, seat, key});
+      if(r.ok || r.refused !== "conflict") break;
+      await sleep(Math.min(tune.max, tune.base * Math.pow(2, k)) * (0.5 + rand()));
+    }
+    if(r.ok) read(r);
+    return r;
+  };
+  const handle = {
+    code, seat, lean: true,
+    names: () => names.slice(),
+    commit: (deckC, seedC) => ask({op: "commit", deckC, ...(seat === 0 ? {seedC} : {})}),
+    submit: record => ask({op: "submit", record}),
+    lean: () => clone(lean),
+    rank: () => ({ranked, ratings: ratings.slice(), result: result ? clone(result) : null, disputed: lean.disputed}),
+    status: () => "seated", close(){}, forget(){}
+  };
+  read(who);
+  return handle;
 }
 
 /* ---- the channel ----------------------------------------------------------- */
@@ -724,7 +780,7 @@ function defaultIdentity(config, keep, root_){
      {state: "waiting" | "taken", table, beat, typical?, looking?}   (`looking`: "none"|"one"|"few"|"many" other phones looking, approximate)   (`typical`: the usual wait in seconds, only when the server had enough seeks to say)   wait at `table` (this player's own: sitAt it, then call seek again every `beat` ms with {table});
                                          "taken": somebody is on their way there
      {state: "cancelled" | "none"}        (cancel) the seek is gone and its table closed
-   `ranked: true` queues for a ranked table (a chosen name). The server decides every match; nothing here judges one. Rejects with `.why`: unavailable (no sign-in,
+   `ranked: true` queues for a ranked table (a chosen name); with `lean: true` too, for a LEAN ranked table (M13 S5c: played peer to peer, `open({lean})`). The server decides every match; nothing here judges one. Rejects with `.why`: unavailable (no sign-in,
    no server, or a function that does not do this yet) | identity | ranked-name | table-cap (`.open`: this player's open tables) | code.
    `looking(o)` -> {friendly, ranked}: how many players wait in the queue right now (public; never signs in). Rejects `unavailable`. */
 async function seek(o, q){
@@ -735,7 +791,7 @@ async function seek(o, q){
   if(typeof token !== "string" || !token) throw fail("unavailable", "no sign-in");
   const table = q.table == null ? null : normalize(q.table);
   if(table != null && !isValid(table)) throw fail("code", "a table code is " + CODE_LEN + " characters");
-  const r = await call(T, {op: "seek", identity: {token}, ...(q.ranked === true ? {ranked: true} : {}), ...(q.cancel === true ? {cancel: true} : {}), ...(table ? {table} : {})});
+  const r = await call(T, {op: "seek", identity: {token}, ...(q.ranked === true ? {ranked: true} : {}), ...(q.ranked === true && q.lean === true ? {lean: true} : {}), ...(q.cancel === true ? {cancel: true} : {}), ...(table ? {table} : {})});
   if(r.ok){
     const st = r.state;
     if((st === "matched" || st === "waiting" || st === "taken") && isValid(normalize(r.table)))

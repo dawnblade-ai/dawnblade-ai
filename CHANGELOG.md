@@ -1,3 +1,23 @@
+## v7.87 — The page plays lean ranked (M13 S5c, opt-in: `?lean=1`)
+
+- **A lean ranked game on the page** (`openNetworked({how: "lean-join"})`, app.js's ranked finder with `?lean=1`): the seat is held at the server
+  (`DawnServerTable.open({lean: true})` answers a LEAN SEAT — join, `commit`, `submit`; nothing subscribed, no frame sent), and the game is a lean
+  ROOM between the two phones at the table's own PeerJS id (`DawnRoom.leanIdFor(code)`, a namespace of its own; seat 0 hosts, seat 1 dials again
+  while nobody is there yet). `DawnRoom.open` takes a caller-chosen `id`.
+- **Commit before show:** each seat posts its deck commitment (seat 0 with the seed's) to the server and only then sends it to the foe. **Check before
+  the deal:** once both decks are committed, nothing is dealt until the server holds the SAME commitments the lobby was shown (a phone that shows the
+  server one deck and its foe another faults the table before the deal). **The record:** once both decks are open each phone posts its record; the
+  seat that records first asks again (2 s, 4 s, 8 s, then at the lone-record wait). The server's account reaches the end screen through
+  `channel().rank()`, as a refereed ranked table's does; a `disputed` game shows "Disputed · no rating moved".
+- **The server's `seek`** takes `lean: true` (ranked only): it opens a lean table and never hands a lean seeker a refereed table or the other way.
+  OPT-IN because the queue (009_seek.sql) pairs by `ranked` alone: a refereed seeker can take a waiting lean seek that the function then refuses.
+- Measured (drill, a 202-action game): **8 server calls a game** — 2 joins, 3 commits (the second committer's answer already holds both), 3 submits
+  (the first recorder asks once more to hear the result) — against one per action on the refereed table.
+- Drills: `test/ui-leanranked.test.js` (a page-made record REPLAYED on the server with a spot check, both end screens read the result; a liar caught
+  before the deal; seat 1 dials until seat 0's rendezvous is up — each with its sabotage), `test/serverseek.test.js` (12). The fake PeerJS moved to
+  `test/helpers/fakepeer.js`; `dealLikeThePage` takes `{askPitch}` (the live deal asks both seats' pitch order; the helper did not — a page-made lean
+  record does not replay without it).
+
 ## v7.86 — The server takes the record (M13 S5b, server half)
 
 - **A lean ranked table** (`{op:"create", identity, ranked:true, lean:true}`): seats join as on any ranked table, but the
