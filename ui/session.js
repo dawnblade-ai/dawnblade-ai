@@ -270,13 +270,17 @@ function openNetworked(o, env){
      A failed audit is DISPUTED: S5 sends it to the server referee; nothing here overturns the result on the board. */
   let audit = null, auditT = null, deckShown = false, unpackFn = null;
   const REVEAL_MS = o.revealMs || 90000;
+  /* A(3), v7.94: at a lean RANKED table, a phone whose foe went silent (never opened its deck, or the link stayed down mid-game for
+     CLAIM_GRACE_MS) posts its HALF record to the server's `claim`; the server forfeits a seat that stays silent (server/referee.js leanClaim) */
+  const CLAIM_GRACE_MS = o.claimGraceMs || 20000;
+  let clmT = null;
   let phase = "connecting", seedH = null, openK = null, boardK = null, sentSeed = false, reclaimed = o.how === "server-reclaim", lastState = null, dead = false;
   const rand = o.rand;
   const queue = [];   /* net frames that beat the session */
   /* THE LINK, HONESTLY (SCREENS-REJOIN.md): the channel's own status, as the channel last said it. A server table's `status()` is live
      (connecting | waiting | seated | reconnecting | unavailable | closed); a room's is its last onStatus word (connected | closed | error). */
   let linkSt = null; const lks = new Set();
-  const onSt = x => { linkSt = x; lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
+  const onSt = x => { linkSt = x; linkWatch(x); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
   /* THE COIN'S SEAM (header): `manual` pauses the lobby at the person's own throw / seating call */
   const manual = o.manual || {}, awaits = new Set(), rmFns = [];
   let waiting = null;
@@ -384,6 +388,33 @@ function openNetworked(o, env){
       emit(r.ok ? {t: "record", state: r.disputed ? "disputed" : "settled"} : {t: "record", state: "refused", why: r.refused});
     }, e => { if(!dead) emit({t: "record", state: "failed", why: (e && e.why) || "unavailable"}); });
   }
+  /* A(3): the lean link dropped mid-game — after a grace with no reconnect, claim; a reconnect calls it off (a half already posted stays on file:
+     the game goes on and both records settle it as usual) */
+  function linkWatch(x){
+    if(!srv || !srv.claim || !lob || !lob.lean || !sess || audit || dead) return;
+    if(x === "connected"){ if(clmT){ clearTimeout(clmT); clmT = null; } return; }
+    const st = sess.state();
+    if((x === "closed" || x === "error") && !clmT && !(st && st.over)) clmT = setTimeout(() => { clmT = null; if(linkSt !== "connected") postClaim(); }, CLAIM_GRACE_MS);
+  }
+  /* this seat's HALF record (its own deck seed; the foe's as the lobby holds it), asked again until the server settles — a mid-game claim
+     stops asking once the link is back */
+  function postClaim(){
+    if(dead || !srv || !srv.claim || !sess) return;
+    const st = sess.state();
+    if(linkSt === "connected" && !(st && st.over)) return;
+    let half = null;
+    try { half = L.leanRecord(lob, sess.log(), {half: seat, deckSeed, match: (ch && ch.code) || null, over: st && st.over, turns: st && st.turn}); } catch(e){ half = null; }
+    if(!half) return;
+    srv.claim(half, st && Number.isInteger(st.turn) ? st.turn : 0).then(r => {
+      if(dead) return;
+      if(r.ok && r.waiting){
+        if(clmT) clearTimeout(clmT);
+        clmT = setTimeout(() => { clmT = null; postClaim(); }, Math.max(0, Number.isFinite(r.wait) ? r.wait : 120000) + 500);
+        return emit({t: "record", state: "waiting", claim: true, wait: r.wait});
+      }
+      emit(r.ok ? {t: "record", state: r.disputed ? "disputed" : "settled", claim: true} : {t: "record", state: "refused", why: r.refused, claim: true});
+    }, e => { if(!dead) emit({t: "record", state: "failed", why: (e && e.why) || "unavailable", claim: true}); });
+  }
   /* the lean room's channel: a server-held lean seat dials (or, as seat 0, claims) the table's own rendezvous */
   const roomOpts = extra => ({...(srv ? {code: srv.code, id: env.DawnRoom.leanIdFor(srv.code)} : {code: o.code}), ...(o.Peer ? {Peer: o.Peer} : {}), ...extra});
   /* A(4): a room still waiting for its foe is closed by dispose(), so a seat torn down early does not keep the rendezvous id claimed */
@@ -453,7 +484,7 @@ function openNetworked(o, env){
     if(!deckShown && deckSeed != null){ deckShown = true; return say(L.deckReveal(seat, deckSeed)); }
     if(lob.deckRs && lob.deckRs[0] != null && lob.deckRs[1] != null){ if(auditT){ clearTimeout(auditT); auditT = null; } return decide(runAudit()); }
     if(!auditT) auditT = setTimeout(() => { auditT = null;
-      if(!audit && !dead) decide({ok: false, forfeit: 1 - seat, why: "the other phone never opened its deck"}); }, REVEAL_MS);
+      if(!audit && !dead){ decide({ok: false, forfeit: 1 - seat, why: "the other phone never opened its deck"}); postClaim(); } }, REVEAL_MS);
   }
   /* S5: once both decks are open the RECORD (lobby.js `leanRecord`) rides on the audit — what the phone submits to the server (S5b) */
   function decide(r){
@@ -622,7 +653,7 @@ function openNetworked(o, env){
       }
       return surface;
     },
-    dispose(){ dead = true; if(auditT){ clearTimeout(auditT); auditT = null; } if(recT){ clearTimeout(recT); recT = null; } try { ch && ch.close(); } catch(e){} try { if(pendRoom && pendRoom !== ch) pendRoom.close(); } catch(e){} setPhase("closed"); }
+    dispose(){ dead = true; if(auditT){ clearTimeout(auditT); auditT = null; } if(clmT){ clearTimeout(clmT); clmT = null; } if(recT){ clearTimeout(recT); recT = null; } try { ch && ch.close(); } catch(e){} try { if(pendRoom && pendRoom !== ch) pendRoom.close(); } catch(e){} setPhase("closed"); }
   };
   return surface;
 }

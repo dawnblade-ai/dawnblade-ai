@@ -6,7 +6,13 @@
      (3) A LIAR'S RECORD (a false end, a cut log) is replayed beside the honest one: the honest game's result stands and the liar is named.
      (4) THE SERVER'S COMMITMENTS ANCHOR: records whose commitments are not the ones the seats sent here are disputed — no rating moves.
      (5) A LONE RECORD waits, then is replayed alone.
-     (6) REFUSALS: a second commitment, a record before both commitments, an oversized record, a game frame, a wrong key, a casual create. */
+     (6) REFUSALS: a second commitment, a record before both commitments, an oversized record, a game frame, a wrong key, a casual create.
+   A(3), v7.94 — THE CLAIM (a seat whose foe went silent posts its HALF record: its log, its own deck seed):
+     (7) A LONE HALF waits the forfeit limit (not the 2-minute record wait), then the silent seat FORFEITS — one result, how "forfeit".
+     (8) A HALF BESIDE THE FOE'S FULL RECORD is filled with the foe's seed; it waits for its own seat's full record, then settles on the game's winner.
+     (9) TWO HALVES (both phones lost each other at the end) are filled from each other and settle on the game's winner.
+    (10) A HALF THAT STOPS MID-GAME beside a record of the whole game: no signatures, so no result — disputed, nobody named, no rating moves.
+    (11) CLAIM REFUSALS: before the commitments, a seed that does not open the seat's own commitment, after its own full record; a NEWER half replaces the seat's own and restarts its wait. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -35,7 +41,7 @@ function game(){
   let s = lob;
   for(const seat of [0, 1]){ const r = L.reduce(s, L.deckReveal(seat, deckSeeds[seat])); assert.equal(r.error, null); s = r.state; }
   const recs = [0, 1].map(seat => L.leanRecord(s, ss[seat].log(), {match: "LEAN01", over: ss[seat].state().over, turns: ss[seat].state().turn}));
-  GAME = {s, truth, recs};
+  GAME = {s, truth, recs, logs: [0, 1].map(seat => ss[seat].log())};
   return GAME;
 }
 
@@ -56,6 +62,10 @@ function world(server, o){
   return {server, deps, go, id, keys, commit, record, rat, logs, row: () => store.row(id), tick: ms => { clock += ms; }};
 }
 const winner = () => game().truth.over.winner;
+/* seat's HALF record: its own seed, the foe's unopened (the page's leanRecord {half}) */
+const halfOf = (seat, o) => { const g = game(), s = {...g.s, deckRs: g.s.deckRs.map((x, i) => i === seat ? x : null)};
+  const r = L.leanRecord(s, null, {half: seat}); if(!r) throw new Error("no half record"); return {...g.recs[seat], deckRs: r.deckRs, ...(o || {})}; };
+const claimOf = (w, seat, rec) => w.go({op: "claim", table: w.id, seat, key: w.keys[seat], record: rec || halfOf(seat), turns: 9});
 
 function honest(server){
   const bad = [], w = world(server), g = game();
@@ -123,19 +133,89 @@ function refusals(server){
   return bad;
 }
 
-const SERVER = loadServer(), WAIT = SERVER.RECORD_WAIT_MS;
+function loneHalf(server){
+  const bad = [], w = world(server);
+  w.commit(0); w.commit(1);
+  const r0 = claimOf(w, 0);
+  if(!r0.ok || r0.waiting !== true || r0.claimed.join() !== "true,false") bad.push("a lone half did not wait: " + JSON.stringify(r0));
+  w.tick(WAIT);
+  const r1 = claimOf(w, 0);
+  if(!r1.ok || r1.waiting !== true || w.rat.results.size) bad.push("a lone half settled at the record wait, not the forfeit limit: " + JSON.stringify(r1));
+  w.tick(FORFEIT - WAIT);
+  const r2 = claimOf(w, 0);
+  if(!r2.ok || !r2.result || r2.result.winner !== 0 || r2.result.how !== "forfeit" || r2.result.turns !== 9) bad.push("the silent seat did not forfeit: " + JSON.stringify(r2));
+  if(w.rat.results.size !== 1) bad.push("not exactly one result: " + w.rat.results.size);
+  const late = w.record(1);
+  if(!late.ok || late.result.how !== "forfeit" || w.rat.results.size !== 1) bad.push("a late record moved the settled forfeit: " + JSON.stringify(late));
+  return bad;
+}
+function halfAndFull(server){
+  const bad = [], w = world(server);
+  w.commit(0); w.commit(1);
+  claimOf(w, 0);
+  const r1 = w.record(1);
+  if(!r1.ok || r1.waiting !== true || w.rat.results.size) bad.push("a half beside a full record did not wait for its own seat's record: " + JSON.stringify(r1));
+  w.tick(WAIT);
+  const r2 = w.record(1);
+  if(!r2.ok || !r2.result || r2.result.winner !== winner() || r2.result.how === "forfeit" || r2.audit.failed.length) bad.push("a filled half did not settle on the game's winner: " + JSON.stringify(r2));
+  return bad;
+}
+function twoHalves(server){
+  const bad = [], w = world(server);
+  w.commit(0); w.commit(1);
+  claimOf(w, 0);
+  const r = claimOf(w, 1);
+  if(!r.ok || !r.result || r.result.winner !== winner() || r.result.how === "forfeit" || r.audit.failed.length) bad.push("two halves did not settle on the game's winner: " + JSON.stringify(r));
+  return bad;
+}
+function midGame(server){
+  const bad = [], w = world(server), g = game();
+  w.commit(0); w.commit(1);
+  /* seat 0 lost the link 20 actions before the end; seat 1's half runs to the end (it may have invented seat 0's last moves) */
+  const cut = L.leanRecord({...g.s, deckRs: [g.s.deckRs[0], null]}, g.logs[0].slice(0, -20), {half: 0, match: "LEAN01"});
+  if(!cut || cut.end) return ["the cut half could not be written"];
+  claimOf(w, 0, cut);
+  const r = claimOf(w, 1);
+  if(!r.ok || r.result || r.disputed !== true || r.audit.failed.length || w.rat.results.size) bad.push("a half that stopped mid-game did not dispute the game: " + JSON.stringify(r));
+  return bad;
+}
+function claimRefusals(server){
+  const bad = [], w = world(server), g = game();
+  const want = (what, r, word) => { if(r.ok || r.refused !== word) bad.push(what + " answered " + JSON.stringify(r) + ", wanted " + word); };
+  want("a claim before the commitments", claimOf(w, 0), "claim-idle");
+  w.commit(0); w.commit(1);
+  want("a seed that does not open its own commitment", claimOf(w, 0, halfOf(0, {deckRs: ["0".repeat(32), null]})), "bad-request");
+  want("a half with no heroes", claimOf(w, 0, halfOf(0, {heroes: ["azalea"]})), "bad-request");
+  claimOf(w, 0);
+  w.tick(WAIT);
+  const newer = claimOf(w, 0, halfOf(0, {chain: "0".repeat(32)}));
+  if(!newer.ok || newer.waiting !== true || newer.wait !== FORFEIT) bad.push("a newer half did not replace the old one with its wait started again: " + JSON.stringify(newer));
+  w.record(1);
+  want("a claim after the seat's own record", claimOf(w, 1), "recorded");
+  return bad;
+}
+
+const SERVER = loadServer(), WAIT = SERVER.RECORD_WAIT_MS, FORFEIT = 7.5 * 60 * 1000;
 const drills = [["honest", honest], ["spot", spot], ["false end", s => liar(s, r => ({...r, end: {...r.end, winner: 1 - r.end.winner}}), "a false end")],
-  ["cut log", s => liar(s, r => ({...r, log: r.log.slice(0, -1)}), "a cut log")], ["anchored", anchored], ["lone", lone], ["refusals", refusals]];
+  ["cut log", s => liar(s, r => ({...r, log: r.log.slice(0, -1)}), "a cut log")], ["anchored", anchored], ["lone", lone], ["refusals", refusals],
+  ["lone half", loneHalf], ["half and full", halfAndFull], ["two halves", twoHalves], ["mid-game half", midGame], ["claim refusals", claimRefusals]];
 for(const [name, f] of drills) test("lean ranked table: " + name, () => assert.deepEqual(probe(() => f(SERVER)), []));
 
 test("lean ranked table: each drill sees its sabotage", () => {
   const sab = [
     ["honest", [["recordAnchored(mine, row) && recEnd(mine.end)) end = recEnd(mine.end);", "recordAnchored(mine, row) && recEnd(mine.end)) end = {...recEnd(mine.end), winner: 1 - mine.end.winner};"]], honest],
-    ["honest (wait)", [["if(!other && now - recs[seat].at < RECORD_WAIT_MS)", "if(false)"]], honest],
+    ["honest (wait)", [["if(recs[seat]){ if(now - mineAt < RECORD_WAIT_MS)", "if(recs[seat]){ if(false)"]], honest],
+    ["lone half (limit)", [["const left = forfeitLimit(deps) - (now - mineAt);", "const left = RECORD_WAIT_MS - (now - mineAt);"]], loneHalf],
+    ["lone half (winner)", [["return leanResult(id, row, got, deps, {winner: seat, how: \"forfeit\"", "return leanResult(id, row, got, deps, {winner: 1 - seat, how: \"forfeit\""]], loneHalf],
+    ["half and full (wait)", [["if(halfSeat !== undefined){", "if(false){"]], halfAndFull],
+    ["two halves (fill)", [["r.deckRs[1 - s] = other;", ""]], twoHalves],
+    ["mid-game half", [["return o.unfinished && full.has(t) ? {ok: false, why: o.why} : o;", "return o.unfinished ? {ok: false, why: o.why} : o;"]], midGame],
+    ["claim refusals (newer)", [["if(!cls[seat] || cls[seat].text !== text) cls[seat]", "if(!cls[seat]) cls[seat]"]], claimRefusals],
+    ["claim refusals (opens)", [["      L.deckOpens({lean: true, deckCs: commitsOf(row).deckCs, boards: rec.boards}, seat, rec.deckRs[seat]);", "      true;"]], claimRefusals],
     ["spot", [["const spot = (deps.rand ? deps.rand() : Math.random)() < rate;", "const spot = false;"]], spot],
     ["false end", [["if(rec.end !== undefined && JSON.stringify(recEnd(rec.end)) !== JSON.stringify(end))", "if(false)"]], s => liar(s, r => ({...r, end: {...r.end, winner: 1 - r.end.winner}}), "a false end")],
     ["anchored", [["  if(!recordAnchored(rec, row)) return {ok: false", "  if(false) return {ok: false"], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], anchored],
     ["lone", [["const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000", "const RECORD_MAX = 32768, RECORD_WAIT_MS = 1e15"]], lone],
     ["refusals", [["if(recs[seat] && recs[seat].text !== text) return no(\"recorded\");", ""]], refusals]];
-  for(const [name, edits, f] of sab) assert.ok(probe(() => f(loadServer(edits))).length > 0, "sabotage not seen: " + name);
+  for(const [name, edits, f] of sab){ const srv = loadServer(edits); assert.ok(probe(() => f(srv)).length > 0, "sabotage not seen: " + name); }
 });

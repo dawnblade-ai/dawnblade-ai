@@ -480,8 +480,12 @@ function leanSpec(s, seedH){
    for the log, ~1.1-1.2 KB for the whole record (SERVER-LEAN.md). */
 const RECORD_V = 1;
 const chainStep = (chain, h) => SHA.sha256("dawnblade-chain|" + (chain || "") + "|" + (h || "")).slice(0, 32);
+/* A(3), v7.94: `o.half` (a seat) asks for that seat's HALF record — its own deck seed (`o.deckSeed` when the lobby has not applied its
+   reveal yet), the foe's left as the lobby holds it (null: the foe never opened it, or the link dropped mid-game). The server's `claim`. */
 function leanRecord(s, log, o){
-  if(!s || !s.lean || !s.deckRs || s.deckRs[0] == null || s.deckRs[1] == null) return null;
+  const half = o && (o.half === 0 || o.half === 1) ? o.half : null;
+  const deckRs = s && s.deckRs ? s.deckRs.map((x, i) => i === half && x == null && o.deckSeed != null ? String(o.deckSeed) : x) : null;
+  if(!s || !s.lean || !deckRs || (half === null ? deckRs.some(x => x == null) : deckRs[half] == null)) return null;
   let chain = "", seq = 0;
   const out = [];
   for(const c of (log || [])){
@@ -492,7 +496,7 @@ function leanRecord(s, log, o){
   }
   return {rec: RECORD_V, match: (o && o.match) || null, build: s.builds[0], heroes: s.heroes.slice(),
           boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})), first: s.first,
-          seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs: s.deckRs.slice(), log: out, chain,
+          seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs, log: out, chain,
           /* S5b: the game's end as this phone's own copy has it (common knowledge, so two honest phones still write the same bytes); the
              server takes it only when both records are equal and no spot check is drawn, else it replays (server/referee.js opRecord) */
           ...(o && o.over ? {end: {winner: o.over.winner, how: o.over.how, turns: Number.isInteger(o.turns) ? o.turns : 0}} : {})};

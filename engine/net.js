@@ -1182,8 +1182,9 @@ function auditLean(o){
     if(o.chain) chain = o.chain.fold(chain, hOf(g));
     else if(c.h && c.h !== hOf(g)) return {ok: false, at: c.seq, seat: c.seat, why: "the whole game parts from what both copies agreed"};
   }
-  if(!g.over) return {ok: false, at: last, seat: null, why: "the log stops before the game's end"};
   if(o.chain && chain !== o.chain.want) return {ok: false, at: last, seat: null, why: "the whole game parts from what both copies agreed (the record's chain)"};
+  /* A(3), v7.94: an honest log of a game that stopped in the middle (every step legal, its chain its own) says so — still not ok */
+  if(!g.over) return {ok: false, unfinished: true, at: last, seat: null, why: "the log stops before the game's end"};
   if(o.mine){
     const lv = o.level || (x => x), m = o.mine;
     if(H(lv(m.state, 0)) !== H(lv(lc(g, m.seat), 0))) return {ok: false, at: last, seat: null, why: "this phone's own copy parts from the whole game"};

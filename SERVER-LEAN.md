@@ -138,3 +138,14 @@ their records; the first asks again until it hears the result. **8 calls a game*
 never commits/records = forfeit (the claim path); heroes in a lone record are its own word; a host's pending PeerJS claim is not released by
 `dispose()` before the foe connects; a reload loses `deckSeed`; invocations and replay CPU measured on the real edge.
 
+
+## A silent foe forfeits (v7.94, handoff 63 item A3)
+
+`{op:"claim", table, seat, key, record, turns?}` on a lean table takes the seat's HALF record (`lobby.js leanRecord {half}`: its log, its own
+deck seed — it must open the stored commitment; the server never shows a half). The page posts it when the foe never opens its deck
+(`REVEAL_MS`) or the lean link stays down mid-game for `CLAIM_GRACE_MS`. With the other seat's record or half on file, each half is filled
+with the other's seed and the records settle as before. A lone half waits the forfeit limit, then the silent seat forfeits (`how:"forfeit"`).
+**Without per-move signatures a game that stopped in the middle cannot be refereed:** a filled half that replays legally but unfinished
+disputes the game (no rating); a full record that stops early is still a liar. So the worst a quitter can force is a dispute (before v7.94 a
+quitter who never revealed left no result at all). Still open: per-move signatures (would let a mid-game split be judged: the seat the game
+waits on loses, as on the refereed table); a record's heroes are its own word (bind them at commit); a seat that never commits forfeits nothing.

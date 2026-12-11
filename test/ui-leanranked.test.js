@@ -37,7 +37,7 @@ async function sitDown(x, o){
   assert.ok(made.ok, JSON.stringify(made));
   const Peer = fakePeerLib();
   const mk = (name, hero, p, pick) => S.openNetworked({how: "lean-join", code: made.table, hero, build: BUILD, transport: (o.wire || (n => x.world.transport(n)))(name),
-    identity: p.identity, sleep: FAST.sleep, tune: FAST.tune, Peer, rand: T.seeded("lrk|" + name), throwPick: () => pick, dialMs: 5}, env);
+    identity: p.identity, sleep: FAST.sleep, tune: FAST.tune, Peer, rand: T.seeded("lrk|" + name), throwPick: () => pick, dialMs: 5, ...(o.extra || {})}, env);
   const A = mk("alpha", H[0], x.A, "rock");
   await A.start();
   const B = mk("bravo", H[1], x.B, "scissors");
@@ -96,6 +96,30 @@ test("lean ranked (S5c): two phones commit at the server, play peer to peer, rec
   assert.ok(n("commit") <= 4 && n("submit") <= 4, "commits " + n("commit") + ", submits " + n("submit"));
   console.log("# lean ranked server calls per game: " + JSON.stringify({join: n("join"), commit: n("commit"), submit: n("submit"), actions: A.session().log().length}));
   A.dispose(); B.dispose();
+});
+
+test("A(3): the foe's phone vanishes mid-game — after the grace this phone claims with its HALF record, and the silent seat forfeits", async () => {
+  const x = table({tag: "vanish"});
+  x.world.deps.forfeitMs = 0;   /* this world's clock ticks once per server call: the wait itself is test/serverlean.test.js's (7) */
+  const {A, B, code} = await sitDown(x, {extra: {claimGraceMs: 30}});
+  for(let i = 0; i < 400 && !(A.state() && B.state()); i++) await wait(10);
+  /* a few moves, then bravo's phone is gone (its tab closed: no reveal, no record, no claim) */
+  for(let k = 0; k < 6; k++){
+    for(const p of [A, B]){ const st = p.state(); const a = st && !st.over && SP.act(st, p.seat, {search: false}); if(a) p.submit(a); }
+    await wait(20);
+  }
+  assert.ok(!A.state().over, "the game is still going");
+  B.dispose();
+  for(let i = 0; i < 600 && !A.channel().rank().result; i++) await wait(10);
+  const row = x.world.row(code), r = row.result;
+  assert.ok(r, "the server settled the game: " + JSON.stringify({claims: (row.halves || []).map(c => !!c), ev: A.events().filter(e => e.t === "record"), bev: B.events().filter(e => e.t === "record"), errs: x.world.errors.slice(0, 2).map(String)}));
+  assert.deepStrictEqual([r.winner, r.how], [A.seat, "forfeit"], "the silent seat forfeits");
+  assert.deepStrictEqual((row.halves || []).map(c => !!c), [true, false], "only the seat that stayed posted a half");
+  const half = JSON.parse(row.halves[A.seat].text);
+  assert.strictEqual(half.deckRs[A.seat] != null && half.deckRs[1 - A.seat], null, "the half carries this seat's own deck seed and never the foe's");
+  assert.strictEqual(A.channel().rank().result.how, "forfeit", "the end screen reads the forfeit");
+  assert.ok(A.events().some(e => e.t === "record" && e.claim && e.state === "settled"), "the claim was heard to settle");
+  A.dispose();
 });
 
 test("lean ranked (S5c): a phone that shows the server one deck commitment and its foe another is caught before the deal", async () => {

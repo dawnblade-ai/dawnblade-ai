@@ -1,3 +1,20 @@
+## v7.94 — A lean ranked foe who goes silent forfeits (handoff 63 item A3)
+
+- **The hole:** at a lean ranked table a loser could close the app before opening its deck; the winner's phone then held no record it
+  could post (a record needs both deck seeds) and the server never heard of the game — no result, no rating. A foe who vanished mid-game
+  left the same nothing.
+- **`{op:"claim"}` on a lean table** (`server/referee.js` `leanClaim`): the seat posts its HALF record (`lobby.js leanRecord {half}`: its log
+  and its OWN deck seed, which must open its stored commitment; never shown to anyone). With the other seat's record or half on file, each
+  half is FILLED with the other's seed and settled as two records. A lone half waits the forfeit limit (7.5 min, the user's ruling), then
+  the silent seat FORFEITS (`how: "forfeit"`). A half beside a full record waits 2 minutes for its own seat's full record (a link that came back).
+- **No signatures, so no mid-game verdicts:** a filled half that replays legally but stops mid-game makes the game DISPUTED (no rating),
+  never a win for the longer log (it could carry moves the other seat never made). A FULL record that stops early is still a liar.
+  `net.js auditLean` now checks the chain before it reports an unfinished log, and marks it `unfinished` (still not ok).
+- **The page** (`ui/session.js`): the "other phone never opened its deck" timeout now posts the claim; a lean link down mid-game for
+  `CLAIM_GRACE_MS` (20 s) posts it too, and a reconnect calls it off. `servertable.js` lean handle `claim(record, turns)`.
+- A seat that never COMMITS forfeits nothing (no game was dealt — the refereed lobby's rule). Drills: `test/serverlean.test.js` (7)–(11) with
+  sabotages; `test/ui-leanranked.test.js` (a phone vanishes mid-game: half, wait, forfeit, the end screen reads it).
+
 ## v7.93 — The default lean ranked game, driven in the real page (handoff 62 items A2 offline, A4)
 
 - **The page's default ranked path, end to end in a drive:** `tools/ui-flow-drive.js --only modes --mode "server lean"` taps Ranked with

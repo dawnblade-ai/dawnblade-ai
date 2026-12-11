@@ -273,6 +273,8 @@ function leanSeat(o, T, code, seat, key, who){
     names: () => names.slice(),
     commit: (deckC, seedC) => ask({op: "commit", deckC, ...(seat === 0 ? {seedC} : {})}),
     submit: record => ask({op: "submit", record}),
+    /* A(3): the other phone went silent — this seat's HALF record (its own deck seed; lobby.js leanRecord {half}) */
+    claim: (record, turns) => ask({op: "claim", record, ...(Number.isInteger(turns) ? {turns} : {})}),
     lean: () => clone(lean),
     rank: () => ({ranked, ratings: ratings.slice(), result: result ? clone(result) : null, disputed: lean.disputed}),
     status: () => "seated", close(){}, forget(){}
