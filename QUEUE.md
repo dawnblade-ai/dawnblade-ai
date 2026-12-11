@@ -4,25 +4,24 @@
 answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it, don't read it). History lives in
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 
-## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 63 — CEO session_013xG9xBy2JB64Ax5MEnmd7u, 2026-12-11, at v7.93)
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 64 — CEO session_013xG9xBc8SrQHTGYwTdzmmj, 2026-12-11, at v7.94)
 
-**READ ONLY: this section, CHANGELOG v7.93, `ALPHA-TIMELINE.md`'s M13/M14 rows. Grep everything else.** (Handoff 62 → QUEUE-ARCHIVE.md;
-handoff 58's lean-ranked detail — `ui/session.js` "M13 S5c", `engine/servertable.js` `leanSeat`, SERVER-LEAN.md's last section — is still the
-reference for item A.)
+**READ ONLY: this section, CHANGELOG v7.94, `ALPHA-TIMELINE.md`'s M13/M14 rows. Grep everything else.** (Handoff 63 → QUEUE-ARCHIVE.md;
+lean-ranked reference: SERVER-LEAN.md's last two sections, `server/referee.js` "M13 S5b" header + `leanClaim`/`settleLean`, `ui/session.js` `postClaim`.)
 
-**DONE (handoff 63):** **v7.93 — the DEFAULT lean ranked game, driven in the real page; A(4); an honest F9 failure.** `tools/ui-flow-drive.js
---only modes --mode "server lean"` (chromium PASS, 23 steps): the page's own finder seeks ranked+lean, a refereed seeker is NOT paired with it,
-a lean seeker is; the foe is a second in-page `lean-join` surface (`window.__mkTransport("B")`, its own sign-in) over the fake PeerJS; throw,
-seating, board, foe concedes, plate 1200 -> 1216, one result, the server REPLAYED the page's record clean (`recordSpot` 1), no frame op. Needed
-app.js's lean `open` to pass `peerSeam()`. **A(4):** `room.open({onHandle})` + `session.js` `pendRoom` — `dispose()` before the foe connects frees
-the PeerJS id (lean seat 0 AND a friend room's host; drill in `test/ui-leanranked.test.js`, `fakePeerLib().registry`). **F9 fail** says "Could not
-reach the other phone." for a friend room and a server-seated lean seat (drive `"server lean (no relay)"`). Sabotages seen for all three.
-**THE CLOUD CONTAINER CANNOT REACH 0.peerjs.com** (proxy 403) — a live lean game cannot be driven from here; it needs real phones or a person.
+**DONE (handoff 64):** **v7.94 — A(3): a lean ranked foe who goes silent FORFEITS.** The hole: a loser closing the app before opening its deck
+left the winner no postable record (it needs both seeds) — no result at all. Now `{op:"claim"}` on a lean table takes the seat's HALF record
+(`lobby.leanRecord {half}`; own seed must open its stored commitment; stored in `row.halves` — NOT `row.claims`, the join's seat tokens). Other
+seat's record/half on file → each half FILLED with the other's seed, settled as two records. Lone half → waits forfeitLimit (7.5 min) → silent
+seat forfeits. Half beside a full record waits 2 min for its seat's full record. A filled half that replays legal but UNFINISHED → DISPUTED (no
+signatures: a longer log may hold moves never made); a FULL record that stops early is still a liar. `net.auditLean` checks the chain before it
+says `unfinished`. Page: the REVEAL_MS timeout and a lean link down 20 s mid-game (`CLAIM_GRACE_MS`) post the claim; reconnect calls it off.
+Drills: `test/serverlean.test.js` (7)–(11) + sabotages; `test/ui-leanranked.test.js` vanish→forfeit (its world clock ticks per CALL: `forfeitMs 0`).
 
 **NEXT, in order:**
 **A. Lean ranked, the rest:** (2) The DEFAULT lean ranked on two REAL phones (the user, or a machine whose network allows 0.peerjs.com: a
-`tools/liveranked.js --lean` would write two test players to live — ask first). (3) Forfeit for a seat that never commits/records; bind heroes at
-join/commit. (5) Measure invocations + replay CPU on the real edge. (6) WebKit run of `--mode "server lean"` (not yet run; needs the libs below).
+`tools/liveranked.js --lean` would write two test players to live — ask first). (3) DONE v7.94 except: bind heroes at commit (a record's/half's heroes are its own word); per-move signatures would let a mid-game
+split be judged (the seat waited on loses) instead of disputed — a big job, the user's call; a seat that never COMMITS forfeits nothing (ruling?). (5) Measure invocations + replay CPU on the real edge. (6) WebKit run of `--mode "server lean"` (not yet run; needs the libs below).
 **B. J47 follow-ups:** (1) THE AI NEVER USES CUTTY SHARK'S ABILITY — `sparring.js` reads no `"bp"` move and `judge.arenaUseful` skips any permanent
 that attacks. A measured policy: activate it from FLOATING resources right before an ally attack (go again: no action point spent) — SPX gate, A/B
 Gravy's seat at 3 seeds, then the ladder. (2) The classic board (index.html `myBoardCell`) still offers the attack only. (3) A non-ally
@@ -55,9 +54,9 @@ idle 67%; Prism's Figment of Hope 62%. **Streamline ideas (carried, the user's c
 and SINGLE PLAYER both open the select; F3's deck peek only via Multiplayer; the select's "Field 0 / 578" is jargon. **Still small
 (carried):** the deck peek on the select; the Field has no motion; the guide in the ranked 1-minute window (M15); a networked table's
 board per matchup.
-**State:** live = **v7.93** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Gate on v7.93 (clean worktree): npm test 5048 tests · fail 0 ·
-skipped 5; scenes 107/0, fairness clean; ui-flow-drive chromium `--only modes --mode "two phones"` and `--mode server` (friendly, ranked, lean,
-lean no-relay) PASS; chaos/ladder not rerun (no rules/wire/AI change). Server v7.93 deployed (fn v334); `supabase-bundle --check` OK; livecheck ALL PASS (78 s). Branch `claude/serene-newton-7a809b` = main. Gate traps: sabotage drills anchor on exact source text (a new line that repeats one breaks them — grep the anchor). `test/serverranked.test.js` forbids any op named `record`/`result`/`settle`/`rate` and the digits 1200 in referee.js. A UI class name can collide with another file's rule (J48: `.life`) — grep the CSS for a class before reusing a word. **Refreshing a gate worktree:** `git reset --hard && git clean -fdq && git checkout --detach <HEAD>` BEFORE `git stash apply` — a stale worktree applies with conflicts and the suite fails by the hundred.
+**State:** live = **v7.94** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Gate on v7.94 (clean worktree): npm test 5054 tests · fail 0 ·
+skipped 5; scenes 107/0, fairness clean, chaos exit 0. Server v7.94 deployed (fn v336); `supabase-bundle --check` OK; livecheck ALL PASS (75 s).
+Branch `claude/focused-rubin-481sfm` = main. Not run: WebKit drives, ui-flow-drive (no UI surface changed). Gate traps: sabotage drills anchor on exact source text (a new line that repeats one breaks them — grep the anchor). `test/serverranked.test.js` forbids any op named `record`/`result`/`settle`/`rate` and the digits 1200 in referee.js. A UI class name can collide with another file's rule (J48: `.life`) — grep the CSS for a class before reusing a word. **Refreshing a gate worktree:** `git reset --hard && git clean -fdq && git checkout --detach <HEAD>` BEFORE `git stash apply` — a stale worktree applies with conflicts and the suite fails by the hundred.
 **Livecheck right after a push fails until Pages serves the new APP_VER** — poll the page for it first.
 **LOBBY_V bumps move
 `test/helpers/v628scenario.js`'s byte pin**: it reads the lobby `v` back as 3 (as it does wireV); a bump needs nothing more.

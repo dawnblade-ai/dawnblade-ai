@@ -3,6 +3,21 @@
 
 ### PREVIOUS — HANDOFF 62's top section (CEO session_013xG9x87zwKg1ixa2oAmX8Z, 2026-12-11, at v7.92) (archived 2026-12-11)
 
+## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 63 — CEO session_013xG9xBy2JB64Ax5MEnmd7u, 2026-12-11, at v7.93)
+
+**READ ONLY: this section, CHANGELOG v7.93, `ALPHA-TIMELINE.md`'s M13/M14 rows. Grep everything else.** (Handoff 62 → QUEUE-ARCHIVE.md;
+handoff 58's lean-ranked detail — `ui/session.js` "M13 S5c", `engine/servertable.js` `leanSeat`, SERVER-LEAN.md's last section — is still the
+reference for item A.)
+
+**DONE (handoff 63):** **v7.93 — the DEFAULT lean ranked game, driven in the real page; A(4); an honest F9 failure.** `tools/ui-flow-drive.js
+--only modes --mode "server lean"` (chromium PASS, 23 steps): the page's own finder seeks ranked+lean, a refereed seeker is NOT paired with it,
+a lean seeker is; the foe is a second in-page `lean-join` surface (`window.__mkTransport("B")`, its own sign-in) over the fake PeerJS; throw,
+seating, board, foe concedes, plate 1200 -> 1216, one result, the server REPLAYED the page's record clean (`recordSpot` 1), no frame op. Needed
+app.js's lean `open` to pass `peerSeam()`. **A(4):** `room.open({onHandle})` + `session.js` `pendRoom` — `dispose()` before the foe connects frees
+the PeerJS id (lean seat 0 AND a friend room's host; drill in `test/ui-leanranked.test.js`, `fakePeerLib().registry`). **F9 fail** says "Could not
+reach the other phone." for a friend room and a server-seated lean seat (drive `"server lean (no relay)"`). Sabotages seen for all three.
+**THE CLOUD CONTAINER CANNOT REACH 0.peerjs.com** (proxy 403) — a live lean game cannot be driven from here; it needs real phones or a person.
+
 ## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 62 — CEO session_013xG9x87zwKg1ixa2oAmX8Z, 2026-12-11, at v7.92)
 
 **DONE (handoff 62):** **v7.92 — A(1), the queue keyed by kind; LEAN RANKED IS THE PAGE'S DEFAULT.** `server/supabase/014_seek_lean.sql`:
