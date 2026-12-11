@@ -384,7 +384,7 @@ function openNetworked(o, env){
   /* S5: once both decks are open the RECORD (lobby.js `leanRecord`) rides on the audit — what the phone submits to the server (S5b) */
   function decide(r){
     let record = null;
-    try { record = r.forfeit == null ? L.leanRecord(lob, sess.log(), {match: (ch && ch.code) || null}) : null; } catch(e){ record = null; }
+    try { const st = sess.state(); record = r.forfeit == null ? L.leanRecord(lob, sess.log(), {match: (ch && ch.code) || null, over: st && st.over, turns: st && st.turn}) : null; } catch(e){ record = null; }
     audit = record ? {...r, record} : r; emit({t: "audit", ...audit});
   }
   function runAudit(){

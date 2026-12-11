@@ -492,7 +492,10 @@ function leanRecord(s, log, o){
   }
   return {rec: RECORD_V, match: (o && o.match) || null, build: s.builds[0], heroes: s.heroes.slice(),
           boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})), first: s.first,
-          seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs: s.deckRs.slice(), log: out, chain};
+          seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs: s.deckRs.slice(), log: out, chain,
+          /* S5b: the game's end as this phone's own copy has it (common knowledge, so two honest phones still write the same bytes); the
+             server takes it only when both records are equal and no spot check is drawn, else it replays (server/referee.js opRecord) */
+          ...(o && o.over ? {end: {winner: o.over.winner, how: o.over.how, turns: Number.isInteger(o.turns) ? o.turns : 0}} : {})};
 }
 /* A record (untrusted: it may come from anyone) -> the auditor's spec, or null when it is malformed. */
 function recordSpec(r){

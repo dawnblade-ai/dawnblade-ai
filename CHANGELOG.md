@@ -1,3 +1,21 @@
+## v7.86 — The server takes the record (M13 S5b, server half)
+
+- **A lean ranked table** (`{op:"create", identity, ranked:true, lean:true}`): seats join as on any ranked table, but the
+  game is played peer to peer — a `frame` is refused `lean`. Two new ops (server/referee.js, the block above `serve`):
+  - `{op:"commit", table, seat, key, deckC, seedC?}` — each seat's OWN lobby commitment (seat 0 also the seed's), sent
+    before the foe sees it; write-once (`committed`). The answer carries both seats' commitments so a phone can check its
+    foe's lobby message against what the server holds.
+  - `{op:"record", table, seat, key, record}` — capped at 32 KB of JSON before anything reads it. Two byte-equal records
+    anchored to the STORED commitments → the result is the records' `end`, no replay. Unequal, a spot check (10%), or a
+    lone record past 2 minutes → `net.auditRecord` on each distinct record against the stored commitments: the replayed
+    game's result stands, a failing seat is named (`audit.failed`); no record replays → `disputed`, no rating moves.
+    Elo through the same `result_record` as refereed ranked games, once.
+- The record gains `end` (`{winner, how, turns}`, from the phone's own copy — common knowledge, so two honest phones still
+  write the same bytes); a record whose `end` is not where its game ended fails its replay.
+- The lean self-play harness moved to `test/helpers/leanplay.js`. Drill: `test/serverlean.test.js` (equal records, spot
+  check, a false end, a cut log, foreign commitments, a lone record, refusals — each with its sabotage).
+- Not yet: the page does not open lean ranked tables (S5c), a seat that never commits/records is not yet a forfeit.
+
 ## v7.85 — The record and the dispute replayer (M13 S5a)
 
 - **The record** (`lobby.leanRecord(lob, log, {match})`): what a phone will submit once a lean game ends and both decks are
