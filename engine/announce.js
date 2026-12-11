@@ -179,7 +179,10 @@ const EVENTS = [
   [/^(.+?) goes from the graveyard to the hand\.?$/, () => "returns from the graveyard to the hand"],
   [/^(.+?) set face up in arsenal\.?$/, () => "is set face up in the arsenal"],
   [/^(.+?) is marked — /, () => "is marked"],
-  [/^(.+?) is destroyed — it goes to .+ graveyard\.?$/, () => "is destroyed"]
+  [/^(.+?) is destroyed — it goes to .+ graveyard\.?$/, () => "is destroyed"],
+  /* J51 (v7.91): a PUBLIC reveal off the top (Ravenous Rabble) is an effect beat of its own, so the board glimpses the card and holds
+     it (ui/announce-view.js `look`) — folded into the attack's line it flashed by unseen */
+  [/^(.+?) reveals (.+? \(pitch \d+\)) off the top — (.+?)\.?$/, m => "reveals " + m[2] + " off the top — " + m[3]]
 ];
 const eventVoice = t => { for(const [re, say] of EVENTS){ const m = re.exec(String(t || "")); if(m) return [m[1].trim(), say(m)]; } return null; };
 const textOf = f => typeof f === "string" ? f : (f && (f.t || f.text)) || "";

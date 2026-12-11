@@ -1,3 +1,15 @@
+## v7.91 — Three tester reports from the Azalea games (J50, J51, J52)
+
+- **J50 (tester 2026-12-11, Azalea):** Crow's Nest asked "pay 1 to aim Infecting Shot?" with the arsenal under the sheet and no
+  way to read the arrow. The `pay` spec now carries `about` (the card the question is about; `buildPrompt` declares it), and the
+  prompt sheet draws its face and printed text under the asking card's ("ABOUT"). WIRE_V 62 -> 63 (a prompt field).
+  Drill: `test/arscycle.test.js` (the Quiver's sheet carries the arrow; the sheet model draws it; sabotage seen).
+- **J51 (tester 2026-12-11):** Ravenous Rabble's reveal flashed by: its feed line was folded into the attack's beat, so J46's
+  longer `look` hold never fired. `announce.js` EVENTS now voices "X reveals Y (pitch N) off the top" as an effect beat of its own;
+  the board glimpses the revealed card and holds it. Drill: `test/announce.test.js` (the event voice reads it).
+- **J52 (tester 2026-12-11, WISH):** the link in flight that goes again (`judge.linkGoesAgain`: printed, granted, or certain at
+  resolution) wears a GO AGAIN tag above the attack card (`chain.ga`, `.gatag`). Drill: `test/linknow.test.js` (sabotage seen).
+
 ## v7.90 — Your face-up arsenal is no longer marked "Face down" (J49)
 
 - **J49 (tester 2026-12-11, Azalea):** Death Dealer puts an arrow FACE-UP into the arsenal, and the engine had it so (`_faceUp`, the

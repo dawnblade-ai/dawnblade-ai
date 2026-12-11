@@ -74,13 +74,15 @@ function model(p, view, ui){
   var seat = view.seat, mine = seat == null || seat === p.side;
   var m = {tag: p.tag, side: p.side, mine: mine, waiting: false,
     title: p.title || "", hint: p.hint || "", source: {name: plain(p.src), raw: p.src || ""},
+    /* J50 (v7.91): the card the question is ABOUT (prompts.js `about`), shown with its text beside the asking card's */
+    about: p.about && p.about.name ? {name: p.about.name, card: p.about} : null,
     chip: p.tag === "reveal" ? "LOOK ONLY" : "YOUR CHOICE",
     items: [], controls: [], primary: null, secondary: null, reason: "", layout: "cards"};
   /* a question for the other seat: no cards, no facts, only that it is being asked */
   if(!mine && p.tag !== "reveal"){
     var who = names(view)[p.side] || "They";
     m.waiting = true; m.layout = "waiting"; m.chip = "THEIR CHOICE"; m.title = who + " is choosing"; m.hint = "";
-    m.source = {name: "", raw: ""};
+    m.source = {name: "", raw: ""}; m.about = null;
     return m;
   }
   var ready = PM.promptReady(p);
@@ -315,6 +317,9 @@ function Sheet(props){
   var srcCard = view.cardOf && m.source.name ? view.cardOf(m.source.name) : null;     /* no card found: the name alone is shown on a plain face, never a placeholder */
   /* J44 (v7.79): the asking card's printed text, so the question reads against what the card does */
   var srcTx = srcCard && srcCard.tx ? String(srcCard.tx).split("\n").filter(Boolean) : [];
+  /* J50 (v7.91): and the card it asks ABOUT — its face and printed text, read before answering (the sheet covers the arsenal) */
+  var abCard = m.about ? (view.cardOf && view.cardOf(m.about.name)) || m.about.card : null;
+  var abTx = abCard && abCard.tx ? String(abCard.tx).split("\n").filter(Boolean) : [];
   var cn = m.layout === "waiting" ? "sh-sheet waiting" : "sh-sheet " + m.layout;
   return html`<div class="sh-wrap" data-b="prompt" ref=${wrap}>
     <div class="sh-scrim" ref=${scrimEl}></div>
@@ -328,6 +333,8 @@ function Sheet(props){
         </div>
       </div>
       ${srcTx.length && !m.waiting ? html`<div class="sh-cardtx" data-b="source-text">${srcTx.map(function(l){ return html`<p><${Glyphs} s=${l.replace(/\*\*/g, "")}/></p>`; })}</div>` : null}
+      ${abCard && !m.waiting ? html`<div class="sh-about" data-b="about"><div class="sh-src sh-absrc"><${Thumb} card=${abCard} name=${m.about.name}/></div>
+        <div class="sh-abtx"><div class="sh-by"><span>ABOUT</span><i class="sh-who">${m.about.name}</i></div>${abTx.map(function(l){ return html`<p><${Glyphs} s=${l.replace(/\*\*/g, "")}/></p>`; })}</div></div>` : null}
       ${m.waiting ? null : html`<div class="sh-body" data-b="body"><${Body} m=${m} tap=${tap} go=${go}/></div>`}
       ${m.waiting ? null : html`<div class="sh-foot" data-b="foot">
         ${m.reason ? html`<div class="sh-reason" data-b="reason">${m.reason}</div>` : null}

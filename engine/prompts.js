@@ -690,6 +690,9 @@ function buildPrompt(game, spec){
     const avail = ownerReach(game, side, spec);
     return {...base, cost, avail,
       ops: spec.ops || [],
+      /* THE CARD THE QUESTION IS ABOUT (J50, v7.91), when it is not the asking card — Crow's Nest asks whether to aim
+         the arrow it saw; the sheet shows that arrow's face and text. Display only: no answer reads it. */
+      about: spec.about || null,
       /* PITCH ONLY WHAT THE COST NEEDS (v5.71) — `effects.autoPitch`'s `exact`: a
          spec only carries fields `buildPrompt` knows about (v2.34), so this is
          declared. Dropped, a Bloodrot Pox payment pitches the cheapest cards one

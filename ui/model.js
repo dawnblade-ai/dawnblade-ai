@@ -210,6 +210,8 @@ function model(v, ctx){
     const power = ln ? ln.power : ctx.hitOf(v), wallN = ln ? ln.wall : defSd ? ctx.wallOf(defSd, v) : 0;
     const wallDef = c => ln && ln.vals[c.uid] != null ? ln.vals[c.uid] : c.def;
     if(ln) chain.pow = ln.power;
+    /* J52 (tester 2026-12-11): the link in flight that goes again (`judge.linkGoesAgain`: printed, granted, or certain at resolution) wears a GO AGAIN tag */
+    if(ctx.goesAgain && ctx.goesAgain(v)) chain.ga = true;
     /* J37 (tester 2026-12-05): the link's live on-hit clauses and the cards that put them there (`judge.hitNow`): the chain wears an ON HIT chip */
     const oh = ctx.onHit ? ctx.onHit(v) : null;
     if(oh){ const cards = oh.from.map(nm => seenCard(v, nm)).filter(Boolean);

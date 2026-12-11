@@ -42,11 +42,16 @@
 .sh-tick{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--ink-0);color:var(--ink-inv);font:800 14px/22px var(--f-display);text-align:center}
 .sh-cardtx{flex:none;margin:8px 0 0;padding:8px 10px;max-height:96px;overflow-y:auto;border-radius:8px;background:rgba(255,255,255,.06);font:var(--t-small);color:var(--ink-1)}
 .sh-cardtx p{margin:0 0 4px}.sh-cardtx p:last-child{margin:0}
+/* J50 (v7.91): the card a question is ABOUT, beside its text */
+.sh-about{flex:none;display:flex;gap:10px;align-items:flex-start;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.06)}
+.sh-about .sh-absrc{width:44px;height:62px}
+.sh-abtx{min-width:0;max-height:96px;overflow-y:auto;font:var(--t-small);color:var(--ink-1)}
+.sh-abtx p{margin:0 0 4px}.sh-abtx p:last-child{margin:0}
 .sh-fresh{position:absolute;right:4px;top:4px;padding:0 6px;height:18px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:800 11px/18px var(--f-display);letter-spacing:.04em}
 .sh-drawn{margin:0 0 8px}.sh-drawnrow{display:flex;gap:8px;overflow-x:auto;padding-top:4px}
 .sh-dcard{display:flex;flex-direction:column;align-items:center;width:60px;flex:none}.sh-dcard .sh-img{width:60px;height:84px;object-fit:cover;border-radius:6px}
 .sh-dcard .sh-nm{font:var(--t-small);text-align:center;color:var(--ink-1);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
-@media (max-height:620px){.sh-cardtx{max-height:60px;padding:6px 8px}.sh-dcard{width:44px}.sh-dcard .sh-img{width:44px;height:62px}.sh-dcard .sh-nm{display:none}}
+@media (max-height:620px){.sh-cardtx,.sh-abtx{max-height:60px}.sh-cardtx{padding:6px 8px}.sh-dcard{width:44px}.sh-dcard .sh-img{width:44px;height:62px}.sh-dcard .sh-nm{display:none}}
 .sh-num{position:absolute;left:4px;top:4px;min-width:22px;height:22px;border-radius:11px;background:var(--brass);color:var(--ink-inv);font:800 14px/22px var(--f-display);text-align:center}
 .sh-tile.p1 .sh-img{outline:2px solid var(--pitch-red-hi)}.sh-tile.p2 .sh-img{outline:2px solid var(--pitch-yellow)}.sh-tile.p3 .sh-img{outline:2px solid var(--pitch-blue-hi)}
 /* modes */

@@ -399,7 +399,9 @@
    that cannot reach the cost (the owner declines), and an `rv` may name a slot of the foe's known-bottom block (a
    `deck` entry whose card is real, not a placeholder: the lean seat swaps it in) (M13 S2). A v60 peer would resolve
    the damage the other asked about. */
-const WIRE_V = 62;
+/* 62 -> 63 AT v7.91: a `pay` prompt may carry `about` (J50: the card the question is about — Crow's Nest's arrow), shown on the
+   sheet. A v62 peer would drop it and ask the question blind. */
+const WIRE_V = 63;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

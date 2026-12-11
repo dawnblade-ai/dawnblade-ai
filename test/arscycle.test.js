@@ -415,6 +415,20 @@ test("DRIVEN: paying puts the aim counter on the arrow; declining does not", {sk
   assert.equal(said.sides[0].res, 9);
 });
 
+test("J50 (v7.91): the Quiver's sheet carries the arrow it asks about, and the sheet shows its face and text", {skip}, () => {
+  /* The tester was asked "pay 1 to aim Infecting Shot?" with the arsenal under the sheet and no way to read the arrow.
+     The question names its subject as DATA (`about`), and the sheet model draws it. */
+  H.db();
+  const open = H.execute(nestBoard("Drill Shot"), build().HPOW, "hero", -1, {});
+  assert.ok(open.prompt && open.prompt.tag === "pay", "the Quiver must ask");
+  assert.equal(open.prompt.about && open.prompt.about.uid, 901, "the arrow off the top, by uid");
+  const SH = require("../ui/sheets.js");
+  const m = SH.model(open.prompt, {seat: 0, names: ["You", "Foe"]}, {});
+  assert.equal(m.about && m.about.name, "Drill Shot", "the sheet model names it");
+  const other = SH.model(open.prompt, {seat: 1, names: ["You", "Foe"]}, {});
+  assert.equal(other.about, null, "…and a seat only waiting sees no card");
+});
+
 test("DRIVEN: a NON-arrow off the top does not wake the Quiver", {skip}, () => {
   /* The printed subject, read off the type line. Both halves or the drill
      proves nothing (v3.45): a trigger that fires on nothing passes the

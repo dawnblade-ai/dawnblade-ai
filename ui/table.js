@@ -107,7 +107,7 @@ function Stage(p){
     ${m.links.length ? html`<div class="links" data-b="links">${m.links.map((c, i) => html`<${F} key=${c.uid || i} card=${c} cls="link" place="none" b=${"link-" + i} style=${i ? "margin-left:-22px" : undefined} on=${p.on.inspect(c, "An earlier link on the chain")}/>`)}</div>` : null}
     ${m.rail ? html`<div class="stackrail" data-b="stack"><span class="lab">Stack</span><${F} card=${m.rail.card} cls="block" place="none" tap b="stack-card" on=${p.on.inspect(m.rail.card, "On the stack · played by " + m.rail.who)}/><div class="who">${m.rail.who}<br/>${m.rail.kind}</div></div>` : null}
     ${m.staged ? html`<div class="atk" data-b="staged"><${F} card=${m.staged.card} cls="chain staged" place="chain" tap b="staged-card" on=${p.on.inspect(m.staged.card, "Being played")}><span class="costring">${m.staged.need}</span><//></div>` : null}
-    ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "")} data-b="attack"><${F} card=${m.chain.card} pow=${m.chain.pow} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/>${m.chain.onHit ? html`<button class="onhit" data-tap data-b="onhit" aria-label="What happens if this hits" onClick=${p.on.onHit}><span>On hit${m.chain.onHit.n > 1 ? " ×" + m.chain.onHit.n : ""}</span></button>` : null}</div>` : null}
+    ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "")} data-b="attack"><${F} card=${m.chain.card} pow=${m.chain.pow} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/>${m.chain.ga ? html`<span class="gatag" data-b="goagain">Go again</span>` : null}${m.chain.onHit ? html`<button class="onhit" data-tap data-b="onhit" aria-label="What happens if this hits" onClick=${p.on.onHit}><span>On hit${m.chain.onHit.n > 1 ? " ×" + m.chain.onHit.n : ""}</span></button>` : null}</div>` : null}
     ${m.wall.length ? html`<div class="wall" data-b="wall">${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls=${"block blk" + (m.wallAct && m.wallAct[c.uid] ? " " + m.wallAct[c.uid] : "")} place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.wall(c)}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
     ${m.hit && m.hit.kind === "cost" ? html`<div class="hit" data-b="hit"><div class="lab">Cost</div>
       <div class="cost-coins">${Array.from({length: m.hit.need}, (_, i) => i < m.hit.have ? html`<span class="coin">1</span>` : html`<span class="coin off"></span>`)}</div>
@@ -277,6 +277,7 @@ function Live(p){
        the view — the bodies `strike` spends, so what the board says before the damage is what the damage does. */
     link: vw => vw.pend && vw.pend.total != null ? J.linkNow(vw) : null,
     onHit: vw => J.hitNow ? J.hitNow(vw) : null,
+    goesAgain: vw => !!(J.linkGoesAgain && vw.pend && J.linkGoesAgain(vw)),
     hitOf: vw => { const l = vw.pend && vw.pend.total != null ? J.linkNow(vw) : null; return l ? l.power : null; },
     wallOf: (sd, vw) => { const l = vw && vw.pend ? J.linkNow(vw) : null; return l ? l.wall : root.DawnSparring.wallNow(sd); },
     defOf: uid => J.defValueNow(state, me, uid),

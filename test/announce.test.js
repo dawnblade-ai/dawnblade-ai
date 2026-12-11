@@ -281,3 +281,9 @@ test("the event voice reads a clash's reveal and leaves a sentence it does not n
   assert.equal(A.eventVoice("Kayo passes the turn."), null);
   assert.equal(A.eventVoice("Drew 2."), null);
 });
+test("J51 (v7.91): a public reveal off the top (Ravenous Rabble) is an effect beat naming the card, so the board glimpses and holds it", () => {
+  assert.deepEqual(A.eventVoice("Ravenous Rabble reveals Drill Shot (pitch 1) off the top — it stays there."),
+    ["Ravenous Rabble", "reveals Drill Shot (pitch 1) off the top — it stays there"]);
+  /* the beat's `look` asks that its body name the revealed card (ui/announce-view.js) */
+  assert.ok(A.eventVoice("Ravenous Rabble reveals Drill Shot (pitch 1) off the top — it stays there.")[1].indexOf("Drill Shot") >= 0);
+});

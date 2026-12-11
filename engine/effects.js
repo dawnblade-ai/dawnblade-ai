@@ -6942,6 +6942,8 @@ function makeEffects(ctx){
            there is nothing left to ask, so the sheet skips itself. */
         n.promptQ = [...(n.promptQ||[]), {tag:"pay", side:actorOf(n), src:w.name,
           cost:t.pay, ops:t.ops,
+          /* J50 (v7.91): the card the question is ABOUT rides the sheet, so its text can be read before answering */
+          about:up,
           title:`${w.name} — pay ${t.pay} to aim ${up.name}?`}];
       }
     }

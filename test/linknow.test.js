@@ -133,3 +133,20 @@ test(gate("the stage's attack stamp is the damage step's power (V of the Vanguar
   assert.match(require("fs").readFileSync(require("path").join(__dirname, "..", "ui", "card.js"), "utf8"), /pow != null \? pow : c\.power/,
     "card.js stamps the passed power at place chain");
 });
+
+/* J52 (tester 2026-12-11, v7.91): "Add a tag on attacks that have go again" — the link in flight that goes again (`judge.linkGoesAgain`)
+   wears a GO AGAIN tag; one that does not, none. */
+test(gate("J52: the link in flight that goes again carries `chain.ga`; one that does not, none"), () => {
+  const maps = H.db();
+  const s0 = declare(seat(maps), [2, 3, null]);
+  global.htmPreact = global.htmPreact || {};
+  const T = require("../ui/table.js");
+  const mod = s => T.model(require("../engine/view.js").view(s, 0), {seat: 0, holder: J.waitingOn(s), legal: a => J.legal(s, a, 0), ui: {},
+    defending: false, game: {slotOf: G.slotOf, gearDef: G.gearDef}, paySum: J.paySum, art: [null, null], name: i => i ? "Them" : "You",
+    link: vw => J.linkNow(vw), goesAgain: vw => J.linkGoesAgain(vw), hitOf: () => null, wallOf: () => 0, moves: () => J.moves(s, 0)});
+  const yes = mod({...s0, pend: {...s0.pend, ga: true}}), no = mod({...s0, pend: {...s0.pend, ga: false}, _gaGrant: false});
+  assert.ok(yes.chain && yes.chain.ga === true, "go again: tagged");
+  assert.ok(no.chain && !no.chain.ga, "no go again: no tag");
+  assert.match(require("fs").readFileSync(require("path").join(__dirname, "..", "ui", "table.js"), "utf8"), /goesAgain: vw => !!\(J\.linkGoesAgain/,
+    "the table asks the judge's reader");
+});

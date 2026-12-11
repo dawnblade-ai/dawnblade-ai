@@ -120,6 +120,8 @@
 .centre .hit .paid.short{color:var(--refused)}
 .goagain{position:absolute;color:var(--goagain)}
 .costring{position:absolute;z-index:6;left:-8px;top:-8px;width:34px;height:34px;border-radius:50%;background:var(--mat-0);box-shadow:0 0 0 2.5px var(--brass),0 2px 6px rgba(0,0,0,.7);display:grid;place-items:center;font:900 20px/20px var(--f-display);color:var(--ink-0)}
+/* J52 (v7.91): the link in flight goes again */
+.atk .gatag{position:absolute;left:50%;top:-11px;transform:translateX(-50%);z-index:3;height:22px;padding:0 9px;border-radius:11px;background:var(--mat-0);box-shadow:0 0 0 1.5px var(--goagain);color:var(--goagain);font:800 11px/22px var(--f-display);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
 .atk .onhit{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);z-index:3;height:44px;min-width:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-appearance:none}
 .atk .onhit span{display:block;height:22px;padding:0 9px;border-radius:11px;background:linear-gradient(to bottom,var(--brass-hi),var(--brass));color:var(--ink-inv);font:800 11px/22px var(--f-display);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px color-mix(in srgb,var(--brass-hi) 55%,transparent)}
 .atk .cd.staged{box-shadow:var(--e3),0 0 0 2px var(--brass)}
