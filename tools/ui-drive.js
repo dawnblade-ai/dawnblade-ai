@@ -373,7 +373,7 @@ async function answerSheet(P, count){
   if(await P.locator(".options .opt.coach").count()) return tap(P.locator(".options .opt.coach"));
   return false;
 }
-const primaryText = page => page.locator('.hub [data-b="primary"]').innerText().then(t => t.replace(/\s+/g, " ").trim());   /* the button upcases its label: compare lower-cased */
+const primaryText = page => page.locator('.hub [data-b="primary"]').evaluate(b => { const c = b.cloneNode(true); c.querySelectorAll(".chsub").forEach(x => x.remove()); return c.innerText || c.textContent; }).then(t => t.replace(/\s+/g, " ").trim());   /* the label alone: J45's "Next: …" line (.chsub) is read on its own */   /* the button upcases its label: compare lower-cased */
 
 async function runStates(pw, browser, engine, vp, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
@@ -867,6 +867,11 @@ async function runArcTarget(pw, browser, engine, vp, opts){
     }
     if(how !== "ok"){ res.notes.push("J35: no ally + arcane card reached (" + how + ") — skipped"); throw null; }
     const P = a.page; await settle(P);
+    /* J48 (v7.88): an ally's life badge sits at ITS card's top-right corner, badge-sized (it once took the bout numeral's `.life` rule and fell onto the coins) */
+    const lb = await P.evaluate(() => [...document.querySelectorAll(".arena .arenahit")].map(h => { const b = h.querySelector(".badge.alife"), c = h.querySelector(".cd"); if(!b || !c) return null;
+      const x = b.getBoundingClientRect(), y = c.getBoundingClientRect(); return { top: x.top - y.top, right: x.right - y.right, h: x.height }; }).filter(Boolean));
+    ask(lb.length > 0, "J48: no ally life badge drawn while an ally stands");
+    lb.forEach(d => ask(d.top < 0 && d.right > 0 && d.h <= 24, "J48: an ally's life badge is off its card's top-right corner (" + JSON.stringify(d) + ")"));
     const pick = await P.evaluate(() => { const st = DawnUIApp.session().state(), J = DawnJudge;
       const c = st.sides[0].hand.find(c => DawnParser.arcAnyTarget(c) && J.legal(st, {t: "play", uid: c.uid, from: "hand"}, 0) === null);
       const al = J.targets(st, 1, null).find(t => t._target.kind === "ally");
@@ -980,7 +985,7 @@ async function runChannel(pw, browser, engine, vp, opts){
       await P.waitForTimeout(Math.max(0, ms - 250)); await P.mouse.up(); await P.waitForTimeout(150); return mid; };
     const turn0 = await P.evaluate(() => DawnUIApp.session().state().turn);
     ask(/^end turn$/i.test(await primaryText(P)), "CH: the primary should read End turn (" + await primaryText(P) + ")");
-    ask(+(await pr.getAttribute("data-hold")) === 1500 && await P.locator('.hub [data-b="primary"].careful').count() === 1, "CH: End turn with plays left should ask 1500 ms, purple (" + await pr.getAttribute("data-hold") + ")");
+    ask(+(await pr.getAttribute("data-hold")) === 1000 && await P.locator('.hub [data-b="primary"].careful').count() === 1, "CH: End turn with plays left should ask 1000 ms (J45), purple (" + await pr.getAttribute("data-hold") + ")");
     /* a play first: 1 s */
     const c = P.locator(".handrow .cd.hand.ready").first();
     await c.click(); await P.waitForTimeout(120);
@@ -1001,9 +1006,11 @@ async function runChannel(pw, browser, engine, vp, opts){
       mid = await hold(400);
       ask(mid.charging && mid.w > 0, "CH: End turn does not fill while held");
       ask(await P.evaluate(t => DawnUIApp.session().state().turn === t && DawnUIApp.session().state().phase === "action", turn0), "CH: a 0.4 s press ended the turn");
-      await hold(1750);
-      ask(await P.evaluate(t => { const s = DawnUIApp.session().state(); return s.turn !== t || s.phase !== "action"; }, turn0), "CH: a 1.75 s hold did not end the turn");
-      res.notes.push("CH play 1 s · end turn 1.5 s");
+      /* J45: the End turn button names what comes next ("Next: End phase · <foe>'s turn") */
+      ask(/^next: end phase/i.test(await P.locator('.hub [data-b="primary"] .chsub').innerText().catch(() => "")), "CH: End turn should say what comes next (J45)");
+      await hold(1250);
+      ask(await P.evaluate(t => { const s = DawnUIApp.session().state(); return s.turn !== t || s.phase !== "action"; }, turn0), "CH: a 1.25 s hold did not end the turn");
+      res.notes.push("CH play 1 s · end turn 1 s (J45)");
     } else res.diffs.push("CH: the play left no End turn to hold (" + await primaryText(P) + ")");
   } catch(e){ res.bad.push("drive error: " + String(e && e.message || e).split("\n")[0]); }
   if(a) await a.context.close();

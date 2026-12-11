@@ -19,7 +19,7 @@
      {kind:"block", own, seat, cards}                                            blockers move up
      {kind:"arsenal", own, seat, card}                                           a card set (card null = face down)
      {kind:"note", seat, slab}                                                   a slab with no card (NO BLOCK)
-     {kind:"effect", seat, own, card, slab}                                      what a card's text did (slab.fx: it wraps)
+     {kind:"effect", seat, own, card, slab, look}                                what a card's text did (slab.fx: it wraps; look: the card it looked at)
      {kind:"hit", side, dmg, from, to, attacker, source}                         damage dealt (side = the victim)
      {kind:"ko", side, winner, dmg, from, to}                                    the lethal hit / the game ends
      {kind:"lifegain", side, n, from, to}   {kind:"prevent", side}   {kind:"goagain", seat}
@@ -119,7 +119,11 @@ function beatsFor(step, viewer, view){
       /* the engine's cost glyphs, said as words on the slab ("3 or less base {p}" -> "3 or less base power") */
       body = body.replace(/(\d)\{p\}/g, "$1 power").replace(/\{p\}/g, "power").replace(/(\d)\{d\}/g, "$1 defense").replace(/\{d\}/g, "defense")
                  .replace(/(?:\{r\})+/g, function(m){ return (m.length / 3) + " resource"; }).replace(/(\d)\{c\}/g, "$1 chi").replace(/\{c\}/g, "chi");
-      out.push({kind: "effect", seat: l.seat, own: own, line: l, card: l.card || null,
+      /* J46 (tester 2026-12-11): an effect that LOOKS at or reveals a card (the judge's `revealed`, set by this step) glimpses THAT card,
+         where this viewer may see it (`_to`: a private look is the looker's alone), and holds it longer (`look`); the slab still names the source */
+      var rv = next && next.revealed, pv = prev && prev.revealed;
+      var look = !!(rv && rv.name && !rv.hidden && (rv._to == null || rv._to === viewer) && !(pv && pv.uid === rv.uid) && body.indexOf(rv.name) >= 0);
+      out.push({kind: "effect", seat: l.seat, own: own, line: l, card: look ? rv : (l.card || null), look: look || undefined,
                 slab: {label: nm(l.seat) + " · " + upper(l.head), line: body, seat: l.seat, fx: true}});
     }
     else if(l.k === "turn"){
@@ -270,7 +274,7 @@ function createAnnouncer(o){
       case "effect": {
         var fc = d.card ? clone(d.card) : null;
         if(fc) fc.back.style.opacity = "0";
-        var eb = {kind: "announce", side: "left", reveal: !!d.card, els: {slab: q("slab"), card: fc && fc.el, back: fc && fc.back, scrim: q("scrim")}, extras: [],
+        var eb = {kind: "announce", side: "left", reveal: !!d.card, look: !!d.look, els: {slab: q("slab"), card: fc && fc.el, back: fc && fc.back, scrim: q("scrim")}, extras: [],
           pose: {back: poseOf(R("glimpse")), glimpse: poseOf(R("glimpse")), dest: poseOf(R("chain"), .6)},
           begin: function(){ setSlab(d); live(true); if(fc) fc.el.style.opacity = "1"; },
           commit: function(){ live(false); drop(fc); }};

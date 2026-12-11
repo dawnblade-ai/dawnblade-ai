@@ -75,7 +75,8 @@
 .arenahit .cd{position:absolute;left:0;top:0}
 .arena .anchor.zones{position:absolute;right:var(--gut);top:0;width:var(--cw-mat);height:var(--ch-mat);pointer-events:none;visibility:hidden}
 /* an ally's life: a red-backed number at the top-right corner */
-.badge.life{right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;background:var(--damage);color:var(--ink-0)}
+/* J48 (v7.88): NOT `.life` — the bout's life numeral owns that class (position, font, width) and won the cascade, so the badge fell onto the coins */
+.badge.alife{right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;background:var(--damage);color:var(--ink-0)}
 .half.opp .badge.xn{bottom:auto;top:-9px}
 .mk{position:absolute;left:var(--gut);top:0;bottom:0;display:flex;align-items:center;gap:8px}
 .ap{display:flex;gap:3px;align-items:center}
@@ -387,6 +388,9 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .btn.chan,.sh-btn.chan{overflow:hidden}
 .btn .chfill,.sh-btn .chfill{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:0 50%;transform:scaleX(0);background:currentColor;opacity:.24;pointer-events:none;border-radius:inherit}
 .btn .chlab,.sh-btn .chlab{position:relative;overflow:hidden;text-overflow:ellipsis}
+/* J45: the primary's second line, what a pass leads to ("Next: Defend step"), small and quiet under the verb */
+.btn .chlab.two{display:flex;flex-direction:column;align-items:center;max-width:100%}
+.btn .chsub{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 11px/13px var(--f-mono);letter-spacing:.02em;text-transform:none;opacity:.78;margin-top:1px}
 .btn.charging .chfill,.sh-btn.charging .chfill{animation:chfill var(--ch-ms,1000ms) linear forwards}
 .btn.fired .chfill,.sh-btn.fired .chfill{transform:scaleX(1);opacity:.4;animation:chdone .26s ease-out forwards}
 @keyframes chfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}

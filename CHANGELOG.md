@@ -1,3 +1,19 @@
+## v7.88 — The pass button says what comes next (J45), a looked-at card is shown (J46), the ally life badge fixed (J48)
+
+- **J45 (tester 2026-12-11):** EVERY pass of priority is a 1 s hold (`ui/model.js`; was 1.5 s with a play left, 0.5 s with none), the colours kept
+  (purple with plays, green with none). A pass-like primary (Pass, End turn, No block / Block with n) carries a small second line, **"Next: …"**,
+  what happens once both seats pass, in the judge's own order (`nextOf`): the top layer resolves; with an attack on the chain attack → "<foe>
+  blocks" → Reaction step → Damage step → Resolution step → "the chain closes"; an empty action phase → "End phase · <foe>'s turn". Drill: at every
+  pass of an AI-played Gravy game the line is checked against what `judge.reduce` does when both seats pass (two sabotages seen).
+- **J46 (tester 2026-12-11):** an effect that LOOKS at a card (the judge's `revealed`, e.g. Compass of Sunken Depths' top card) glimpses THAT card,
+  only to a seat that may see it (`_to`, and the line must name it), and holds it 1.6x the announce (`director` hold kind `look`). Drill
+  `test/ui-announce.test.js` J46 (the looker sees it, the foe never does; sabotages seen).
+- **J48 (tester 2026-12-11):** an ally's life badge was `class="badge life"`, and the bout's life numeral owns `.life` (position, font, width) later
+  in the cascade, so the badge fell, in the big numeral's font, onto the coin row. Now `.badge.alife`, back at its card's top-right corner.
+  `tools/ui-drive.js --only targets` asserts it at three phone sizes.
+- **J47 found (not fixed):** Cutty Shark's SECOND activated ability ("Once per Turn Action — {r}: Your next ally attack this turn gets +1{p}. Go
+  again") is never offered — `judge.moves` lists one `activate` for it (its attack). The next handoff's first engine item.
+
 ## v7.87 — The page plays lean ranked (M13 S5c, opt-in: `?lean=1`)
 
 - **A lean ranked game on the page** (`openNetworked({how: "lean-join"})`, app.js's ranked finder with `?lean=1`): the seat is held at the server

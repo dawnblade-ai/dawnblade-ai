@@ -82,7 +82,7 @@ function Arena(p){
     ${h.perms.map((x, i) => html`<div class="arenahit" key=${x.uid} data-tap data-b=${who + "-perm-" + i}>
       <${F} card=${x.card} cls=${"mat" + (x.ready ? " ready" : "") + (x.sel ? " sel" : "") + (x.spent ? " spent" : "")} place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${who + "-perm-card-" + i} on=${on.perm(who, x)}>
         ${x.n > 1 ? html`<span class="badge xn">×${x.n}</span>` : null}
-        ${x.life != null ? html`<span class="badge life" aria-label=${x.life + " life"}>${x.life}</span>` : null}<//></div>`)}
+        ${x.life != null ? html`<span class="badge alife" aria-label=${x.life + " life"}>${x.life}</span>` : null}<//></div>`)}
     <div class="anchor zones" data-anchor=${who + "-zones"} aria-hidden="true"></div>
   </div>`;
 }
@@ -170,9 +170,9 @@ function Table(p){
     </main>
     <footer class="hub" data-b="hub">
       ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-left" aria-label=${pay ? "Cancel the play" : "Menu"} onClick=${pay ? on.cancel : on.menu}><svg class="ico"><use href=${pay ? "#i-x" : "#i-menu"}/></svg></button>`}
-      ${CHAN.ChannelButton ? html`<${CHAN.ChannelButton} cls=${"btn primary" + primary.cls + (primary.prio ? " prio" : "") + (primary.disabled ? " dis" : "")} b="primary" label=${primary.label} disabled=${primary.disabled}
+      ${CHAN.ChannelButton ? html`<${CHAN.ChannelButton} cls=${"btn primary" + primary.cls + (primary.prio ? " prio" : "") + (primary.disabled ? " dis" : "")} b="primary" label=${primary.label} sub=${primary.sub} disabled=${primary.disabled}
           ms=${primary.hold || 0} armKey=${primary.label + "|" + (primary.hold || 0)} onFire=${on.primary}/>`
-        : html`<button class=${"btn primary" + primary.cls + (primary.prio ? " prio" : "") + (primary.disabled ? " dis" : "")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}</button>`}
+        : html`<button class=${"btn primary" + primary.cls + (primary.prio ? " prio" : "") + (primary.disabled ? " dis" : "")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}${primary.sub ? html`<small class="chsub">${primary.sub}</small>` : null}</button>`}
       ${m.insp || m.menu ? html`<span style="width:44px;flex:none"></span>` : html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}
     </footer>`;
   const pages = {you: slot("you", matPage("you")), table: slot("table", tablePage), opp: slot("opp", matPage("opp"))};

@@ -39,6 +39,21 @@ function permsOf(sd){
   return [...by.values()];
 }
 
+/* J45 (user, 2026-12-11: "add descriptions as to what phase will be next"): what a pass leads to once BOTH seats pass in a row, in the
+   judge's own order (measured on a game's trace: a layer on the stack resolves; with an attack on the chain attack -> defend ->
+   reaction -> damage -> resolution -> the chain closes; an empty action phase ends the turn). The foe may still answer first. */
+function nextOf(v, me, foe, defending){
+  if(v.over) return "";
+  const st = v.stack || [];
+  if(st.length){ const c = (st[st.length - 1] || {}).card; return c && c.name ? c.name + " resolves" : "the stack resolves"; }
+  if(defending) return "Reaction step";
+  const nx = {attack: (v.turnPlayer === me ? foe + " blocks" : "you block"), defend: "Reaction step", reaction: "Damage step",
+    damage: "Resolution step", resolution: "the chain closes"}[v.step];
+  if(nx) return nx;
+  if(v.phase === "action") return v.turnPlayer === me ? "End phase · " + foe + "’s turn" : "End phase · your turn";
+  return "";
+}
+
 const lenClass = s => s.length > 30 ? " fit15" : s.length > 17 ? " fit17" : "";
 
 const selI0 = (sel, selArs, hand) => { const u = selArs ? selArs.uid : sel && sel.from === "hand" ? sel.uid : null; return u == null ? -1 : hand.findIndex(x => x.card.uid === u); };
@@ -271,12 +286,15 @@ function model(v, ctx){
   if(passLike && !sel && !selArs) primary.go = arsStep ? !(you.hand || []).some(c => L({t: "arsenal", uid: c.uid}) == null) : !!ctx.moves && ctx.moves().length === 0;
   /* THE CHANNEL (Alpha M4, docs/ALPHA.md §1, user 2026-12-03/04): a primary that acts is HELD while a charge fills (`hold`, ms; ui/channel.js).
      ONE reader weighs a pass: does the judge list a move besides passing (`ctx.moves`, the same reader the green uses). A pass with a play
-     left is 1.5 s and purple (J33, user 2026-12-05: 2 s was a touch long; it replaced the two-tap arming and J9/J26's plans); with nothing left 0.5 s and green; a play, a block, a
-     payment, the arsenal, the pitch order 1 s. Close and a disabled primary stay taps. */
+     left is purple, with nothing left green; EVERY pass is 1 s (J45, user 2026-12-11: "1 second for every pass of priority regardless if a play is
+     available or not (keep the color indicators)"; was 1.5 s / 0.5 s, J33); a play, a block, a payment, the arsenal, the pitch order 1 s. Close and a disabled primary stay taps. */
   if(!primary.disabled && !primary.close && (primary.act || primary.play || primary.pitchDone)){
-    if(passLike){ primary.hold = primary.go ? 500 : 1500; if(!primary.go) primary.careful = true; }
+    if(passLike){ primary.hold = 1000; if(!primary.go) primary.careful = true; }
     else primary.hold = 1000;
   }
+  /* J45: a pass-like primary (not the end phase's arsenal/pitch asks) says what comes next */
+  if(passLike && !arsStep && (primary.act.t === "pass" || primary.act.t === "endTurn")) primary.sub = "Next: " + nextOf(v, me, foe, defending);
+  if(primary.sub === "Next: ") delete primary.sub;
   primary.cls = lenClass(primary.label) + (primary.go ? " go" : primary.careful ? " careful" : "");
   /* J34: the primary breathes while the move is yours (your priority, an enabled primary) — the table's `.prio` */
   primary.prio = mine && !primary.disabled && !v.over;

@@ -130,6 +130,9 @@ function makeCtx(o) {
       var fl = o.sp.floor || 0;
       if (kind === "announce") return rnd(Math.max(fl, o.sp.hold(T, "announce") * k));
       if (kind === "reaction") return rnd(Math.max(fl, o.sp.hold(T, "announce") * .6 * k));
+      /* J46 (tester 2026-12-11: "show the card on screen for a second and give us a chance to look at it a little longer"): a card
+         an effect let this seat LOOK at (Compass of Sunken Depths' top card) holds 1.6x the announce */
+      if (kind === "look") return rnd(Math.max(fl, o.sp.hold(T, "announce") * 1.6 * k));
       if (kind === "banner") return rnd(o.sp.banner || 0);
       if (kind === "reactionOwn") return rnd(T.glimpseOwn ? 300 * o.sp.hold(T, "own") / T.glimpseOwn * k : 0);
       return 0;
@@ -333,7 +336,7 @@ KINDS.announce = { lane: "q", hooks: ["commit"], phases: [
     cues.push(cue(0, "thud"), cue(at + fl, "slap", b.reaction ? { gain: .7 } : null));
     return ph("enter", items, cues);
   },
-  function (b, c) { return holdPhase("hold", c.hold(b.reaction ? "reaction" : "announce")); },
+  function (b, c) { return holdPhase("hold", c.hold(b.reaction ? "reaction" : b.look ? "look" : "announce")); },
   function (b, c) {
     var P = b.pose || {}, T = c.T, E = c.E, s = slabSide(b), items = [];
     if (c.rm) {

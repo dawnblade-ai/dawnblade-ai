@@ -231,3 +231,25 @@ test("a drawn game (winner null) ends in ONE ko beat for the viewer, never a fal
   const ds = AV.beatsFor({ seat: 0, action: { t: "pass" }, prev, next }, 0, { names: ["You", "Foe"] }).filter(d => d.kind === "ko");
   assert.equal(ds.length, 1); assert.equal(ds[0].winner, null); assert.equal(ds[0].how, "stalemate");
 });
+
+/* J46 (tester 2026-12-11: "Compass should show the card on screen for a second and give us a chance to look at it a little longer"): an effect
+   that LOOKS at a card (the judge's `revealed`, here Compass of Sunken Depths' top card, `_to` the looker) glimpses THAT card to the looker, with
+   the long hold (`look`); the other seat is never shown it. */
+test("J46: a look effect glimpses the looked-at card to the looker only, held longer", {skip}, () => {
+  let looks = 0;
+  for(const seed of ["look1", "look2", "look3"]){
+    const G0 = play("gravy", "bravo", seed, 0);
+    for(const st of G0.steps){
+      const rv = st.next.revealed;
+      if(!rv || !rv.name || rv._to == null || (st.prev.revealed && st.prev.revealed.uid === rv.uid)) continue;
+      const mine = AV.beatsFor(st, rv._to, {names: G0.names}), theirs = AV.beatsFor(st, 1 - rv._to, {names: G0.names});
+      const lk = mine.find(d => d.kind === "effect" && d.look);
+      assert.ok(lk, `T${st.next.turn}: the looker got no look beat for ${rv.name}`);
+      assert.equal(String(lk.card.uid), String(rv.uid), "the look beat glimpses the looked-at card");
+      assert.ok(!theirs.some(d => cardsOf(d).some(c => String(c.uid) === String(rv.uid))), "the other seat is shown the looked-at card");
+      assert.ok(!theirs.some(d => d.look), "the other seat holds a look beat");
+      looks++;
+    }
+  }
+  assert.ok(looks >= 3, "too few look effects reached in three Gravy games (" + looks + ")");
+});

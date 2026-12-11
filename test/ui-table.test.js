@@ -197,7 +197,7 @@ test("the green pass: a pass-like primary is green exactly when the judge lists 
 /* ALPHA M4 THE CHANNEL (docs/ALPHA.md §1, user 2026-12-03/04): the primary says how long it must be held (`hold`, ms). ONE reader decides a
    pass's weight: does the judge list a move besides passing (`ctx.moves`). A pass with plays left is 1.5 s (J33) and purple; with none, 0.5 s and
    green; a play, a block, a payment, the arsenal, the pitch order 1 s; Close and a disabled primary are taps. The two-tap arming is gone. */
-test("M4: the channel — a pass with plays is 1.5 s (purple), with none 0.5 s (green); a play 1 s; Close a tap; no two-tap arming", () => {
+test("M4: the channel — every pass is 1 s (J45), purple with plays, green with none; a play 1 s; Close a tap; no two-tap arming", () => {
   const st = deal("iyslander", "viserai", "2");
   const mk = (moves, ui) => T.model(env.DawnView.view(st, 0), { seat: 0, holder: J.waitingOn(st), legal: a => J.legal(st, a, 0), ui: ui || {},
     defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
@@ -205,10 +205,11 @@ test("M4: the channel — a pass with plays is 1.5 s (purple), with none 0.5 s (
   const real = mk(() => J.moves(st, 0));
   assert.ok(J.moves(st, 0).length > 0, "the fixture has plays");
   assert.strictEqual(real.primary.label, "End turn");
-  assert.strictEqual(real.primary.hold, 1500, "a pass while the judge lists a play: 1.5 s (J33)");
+  assert.strictEqual(real.primary.hold, 1000, "a pass while the judge lists a play: 1 s (J45; was 1.5 s, J33)");
+  assert.strictEqual(real.primary.sub, "Next: End phase · Viserai’s turn", "J45: End turn says what comes next");
   assert.ok(real.primary.careful && / careful$/.test(real.primary.cls), "and purple");
   const none = mk(() => []);
-  assert.strictEqual(none.primary.hold, 500, "a pass with nothing else to do: 0.5 s");
+  assert.strictEqual(none.primary.hold, 1000, "a pass with nothing else to do: 1 s too (J45, user 2026-12-11; was 0.5 s)");
   assert.ok(none.primary.go && !none.primary.careful, "and green");
   const c = real.hand.find(h => h.state === "ready").card, sel = mk(() => J.moves(st, 0), { sel: { uid: c.uid, from: "hand" } });
   assert.strictEqual(sel.primary.hold, 1000, "a play: 1 s");
@@ -441,4 +442,35 @@ test("J34: priority — the holder's bout side glows; the primary breathes only 
   assert.ok(mine.primary.prio && !mine.primary.disabled, "your priority: the primary breathes");
   assert.deepStrictEqual(theirs.bout.map(b => !!b.prio), [false, true], "their priority: their bar");
   assert.ok(!theirs.primary.prio, "their priority: the primary is still");
+});
+
+/* J45 (user, 2026-12-11: "add descriptions as to what phase will be next"): the pass button's "Next: …" line is ASKED OF THE ENGINE here — at every
+   pass of seat 0 in an AI-played game, both seats pass and the judge's next state must be what the line named (a layer resolved, the step it
+   names, the chain closed, the turn ended). */
+test("J45: the pass button's Next line is what the judge does when both seats pass", () => {
+  const SPA = env.DawnSparring;
+  let st = deal("gravy", "bravo", "7"), seen = new Set(), checked = 0;
+  for(let i = 0; i < 900 && !st.over && st.turn <= 6; i++){
+    const h = J.waitingOn(st);
+    if(h === 0){
+      const m = modelOf(st), p = m.primary, sub = p.sub;
+      if(sub && p.act && (p.act.t === "pass" || p.act.t === "endTurn")){
+        let n = J.reduce(st, p.act, 0); assert.strictEqual(n.error, null, sub + ": " + n.error);
+        let s2 = n.state;
+        if(J.waitingOn(s2) === 1 && J.legal(s2, {t: "pass"}, 1) == null && (s2.stack || []).length === (st.stack || []).length && s2.step === st.step && s2.turn === st.turn)
+          s2 = J.reduce(s2, {t: "pass"}, 1).state;
+        const what = sub.replace(/^Next: /, ""), was = (st.stack || []).length, now = (s2.stack || []).length;
+        if(/ resolves$/.test(what)) assert.ok(now < was, sub + ": the stack did not resolve (" + was + " -> " + now + ")");
+        else if(/ block(s)?$/.test(what)) assert.strictEqual(s2.step, "defend", sub);
+        else if(/^(Reaction|Damage|Resolution) step$/.test(what)) assert.strictEqual(s2.step, what.split(" ")[0].toLowerCase(), sub);
+        else if(what === "the chain closes") assert.ok(!(s2.chain || []).length && s2.step === "layer", sub + ": the chain is still open (" + s2.step + ")");
+        else if(/^End phase/.test(what)) assert.ok(s2.phase === "end" || s2.turn !== st.turn, sub + ": the turn did not end (" + s2.phase + ")");
+        else assert.fail("an unknown Next line: " + sub);
+        seen.add(what.replace(/^.* resolves$/, "resolves").replace(/^End phase.*/, "end")); checked++;
+      }
+    }
+    const a = SPA.act(st, h); st = step(st, a, h);
+  }
+  assert.ok(checked >= 20, "too few passes checked (" + checked + ")");
+  ["resolves", "Reaction step", "Damage step", "Resolution step", "the chain closes", "end"].forEach(k => assert.ok(seen.has(k), "never saw a Next line of kind " + k + " (" + [...seen] + ")"));
 });

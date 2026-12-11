@@ -48,7 +48,7 @@ if(root.document && root.document.addEventListener){
   ["pointerup", "pointercancel"].forEach(n => root.document.addEventListener(n, lift, true));
 }
 
-/* <ChannelButton ms cls b label disabled armKey onFire/>: `armKey` names what the button would do; when it changes mid-hold
+/* <ChannelButton ms cls b label sub disabled armKey onFire/> (`sub`: J45's small second line, what comes next): `armKey` names what the button would do; when it changes mid-hold
    (the state moved under the finger) the charge is dropped, never fired at the new action */
 function ChannelButton(p){
   const r = useRef({t: 0, id: null, el: null, fired: 0});
@@ -77,7 +77,7 @@ function ChannelButton(p){
   };
   return html`<button class=${p.cls + (ms ? " chan" : "")} data-tap data-b=${p.b} data-hold=${ms || undefined} disabled=${p.disabled} aria-disabled=${p.ariaDisabled}
     onPointerDown=${down} onPointerUp=${up} onPointerCancel=${up} onPointerLeave=${up} onClick=${click} onContextMenu=${e => e.preventDefault()}>
-    <i class="chfill" aria-hidden="true"></i><span class="chlab">${p.label}</span></button>`;
+    <i class="chfill" aria-hidden="true"></i><span class=${"chlab" + (p.sub ? " two" : "")}>${p.label}${p.sub ? html`<small class="chsub">${p.sub}</small>` : null}</span></button>`;
 }
 
 return {ChannelButton, scaled, cue};
