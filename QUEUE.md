@@ -5,33 +5,28 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 74 — CEO session_013xG9xBYRCsgBS1mvQS59aw, 2026-12-12, at v8.02)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 75 — CEO session_013xG9x8Cez6XNjrPUiHzUVw, 2026-12-12, at v8.03)
 
-**MODEL: opus · EFFORT: medium · NOW: J55, Arakni's Agents on the mat, a livelier die roll, the silent moments given lines (`ALPHA-TIMELINE.md:152`). Then S1.**
+**MODEL: opus · EFFORT: medium · NOW: J55b, F4's die roll animated + the silent moments given lines (`ALPHA-TIMELINE.md:152`). Then S1.**
 
-**DONE (handoff 74, v8.02 live): T3b, the tutorial coaches. T3 is complete.** In a tutorial (`ui/app.js` TableScreen, `railOn`): a rail over
-the foe's half (`.tut-rail`, `ui/flow.css`) with the log's last two lines (a tap opens the menu's log: Menu `view` prop) and, on your move,
-the Coach's call + its WHY (`DawnSparring.explain`, memoized on the state). The coach is on in every tutorial; the menu toggle is that game's
-last word (Menu `coach` prop; the store untouched). Settings: "Tutorial tips" + "Show tips again" (`ui/menu.js` `tipRows`: at a table only
-in a tutorial, in the title's Settings always). Tips: the hero row (quotes `heroCard(0).tx`; fires on a legal hero `activate`; 10 of 17
-heroes reach it) and four keyword rows (dominate, overpower, piercing, phantasm; CR 8.3.x verbatim) via the new judge reader
-`linkKwsNow(g, names)` (printed via `hasKwNow`, plus a granted one-card cap / piercing on `pend`, minus `loseKw`). Stealth's CR row
-"means nothing": no tip. Census moves: `hasKwNow` left keycensus's trainer-only set. Drill +2 tests (sabotaged three ways); the tutorial
-drive checks the rail's line/why, its box clear of hand/hub/your half/every tip, the log strip, the per-game coach toggle (sabotaged).
-**CEO default, user may overrule:** the rail sits over the foe's half and can cover the top of an attack card in the stage while it shows.
-Gate: 5089 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; ui-flow-drive (all) 216 PASS · 0 FAIL; livecheck ALL PASS (a first run hit a
-transient CDN tunnel error; rerun clean); server v8.02 (fn v352). Not rerun: `npm run play`/chaos (the only engine change is a new pure reader no policy asks).
+**DONE (handoff 75, v8.03 live): J55 part 1, Arakni's Agents on the mat.** New judge reader `agentsNow(g, seat)` (`engine/judge.js`,
+beside `linkKwsNow`): `{cls, agents: [resolved cards, name order], now: name|null}` from `build.becomeAgent` (read through `_brood`
+while she is an Agent) and `build.agentsOf`; null for every other hero. `ui/mat.js`: `BROOD` {col 2, row 3}, a free spot inside the
+hero, not in GRID (still twelve cells); `Brood` = a stack + count + "Agents" label; tap → the pile sheet (`ui/panels.js` Pile gained
+`note` + `mark`: a "Now" badge); once she IS an Agent, the hero cell shows that Agent and a tap inspects it. `ui/table.js` mctx passes
+`brood`. Drill `test/ui-mat.test.js` +2 (sabotaged twice). Gate: 5091 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean;
+ui-drive --only mat exit 0; a scratch drive at 393x852 (Chromium + WebKit) put the cell clear of every zone, inside the screen, six in
+the sheet; livecheck ALL PASS; server v8.03 (fn v354). J55 marked `fixed` (its note says the roll and lines come next).
+**Not driven live:** the transformed state on the page (no seed was hunted that reaches it); the model drill covers it. The art does
+not load under file:// drives, so the shots show grey faces. **CEO default:** her hero cell shows the Agent she has become.
 
-**NOW — J55 (opus · medium), UI only, the engine's choice untouched** (`node tools/reports.js show J55`; mark it `fixed` when shipped):
-1. **Arakni's Agents on the mat:** the six Chaos Demi-Heroes `engine/build.js:147` `agentsOf` derives (and :164/:301 notes; `_isAgent`
-   :445). Show them on Arakni's mat (`ui/mat.js` hero cell :158), the current one marked, each tappable to its card (the card sheet the
-   mat cells already open). Ask the build/state, never card text in the UI.
-2. **F4's die roll animated:** `ui/flow.js` `SitDown` :297 (the `sg.die` branch :318; `seatingLocal` sets `die: true` :115–117). A
+**NOW — J55b (opus · medium), UI only, the engine's choice untouched:**
+1. **F4's die roll animated:** `ui/flow.js` `SitDown` (~:297, the `sg.die` branch ~:318; `seatingLocal` sets `die: true` ~:115). A
    real roll per MOTION.md, honouring reduced motion; the drive's F4 checks (`tools/ui-flow-drive.js` rematchJourney reads `[data-b="coin"].die`).
-3. **The silent moments:** a drive that logs each state change with no `announce.say` line (`engine/announce.js`), the worst few given a
+2. **The silent moments:** a drive that logs each state change with no `announce.say` line (`engine/announce.js`), the worst few given a
    line (feed-voice rules; `noopvoice`/`feedvoice` drills).
-If it will not fit one thread, ship (1) alone and split (2)+(3) in the handoff.
-**THEN — S1** (opus · high, the strategy miner). RUN ORDER: … T3 ✅ → **J55** → S1 → P4 → P5 → P6 → S2 …
+If both will not fit, ship (1) alone and pass (2) on.
+**THEN — S1** (opus · high, the strategy miner). RUN ORDER: … T3 ✅ → J55 ✅ (part 1) → **J55b** → S1 → P4 → P5 → P6 → S2 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -39,10 +34,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do".
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 74: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
-answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J55 (planned), J8 J11 J21.
-J8, J33–J39, J53, J54 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.02** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.02 (fn v352). USER RULINGS: `docs/ALPHA.md` §1.
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 75: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
+J8, J33–J39, J53, J54, J55 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
+**State:** live = **v8.03** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.03 (fn v354). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

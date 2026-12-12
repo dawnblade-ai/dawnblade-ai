@@ -6664,3 +6664,31 @@ consider exporting it from view.js), `lean: true` on the state. `view:` then = `
 fine for its own screen — check what the board reads). Drive it: `tools/ui-flow-drive.js` two-phone room + `ui-chaos.js`. The
 classic board's room (index.html ~9668) and `hub.js` (judge) stay on the referee until S4. A rematch/room reload: `o.state` is the
 start copy; a reload needs the lobby secrets (`deckSeed`) persisted beside the room's saved state.
+
+## HANDOFF 74 (superseded by 75) (POLISH FIRST, HANDOFF 74 — CEO session_013xG9xBYRCsgBS1mvQS59aw, 2026-12-12, at v8.02)
+
+**MODEL: opus · EFFORT: medium · NOW: J55, Arakni's Agents on the mat, a livelier die roll, the silent moments given lines (`ALPHA-TIMELINE.md:152`). Then S1.**
+
+**DONE (handoff 74, v8.02 live): T3b, the tutorial coaches. T3 is complete.** In a tutorial (`ui/app.js` TableScreen, `railOn`): a rail over
+the foe's half (`.tut-rail`, `ui/flow.css`) with the log's last two lines (a tap opens the menu's log: Menu `view` prop) and, on your move,
+the Coach's call + its WHY (`DawnSparring.explain`, memoized on the state). The coach is on in every tutorial; the menu toggle is that game's
+last word (Menu `coach` prop; the store untouched). Settings: "Tutorial tips" + "Show tips again" (`ui/menu.js` `tipRows`: at a table only
+in a tutorial, in the title's Settings always). Tips: the hero row (quotes `heroCard(0).tx`; fires on a legal hero `activate`; 10 of 17
+heroes reach it) and four keyword rows (dominate, overpower, piercing, phantasm; CR 8.3.x verbatim) via the new judge reader
+`linkKwsNow(g, names)` (printed via `hasKwNow`, plus a granted one-card cap / piercing on `pend`, minus `loseKw`). Stealth's CR row
+"means nothing": no tip. Census moves: `hasKwNow` left keycensus's trainer-only set. Drill +2 tests (sabotaged three ways); the tutorial
+drive checks the rail's line/why, its box clear of hand/hub/your half/every tip, the log strip, the per-game coach toggle (sabotaged).
+**CEO default, user may overrule:** the rail sits over the foe's half and can cover the top of an attack card in the stage while it shows.
+Gate: 5089 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; ui-flow-drive (all) 216 PASS · 0 FAIL; livecheck ALL PASS (a first run hit a
+transient CDN tunnel error; rerun clean); server v8.02 (fn v352). Not rerun: `npm run play`/chaos (the only engine change is a new pure reader no policy asks).
+
+**NOW — J55 (opus · medium), UI only, the engine's choice untouched** (`node tools/reports.js show J55`; mark it `fixed` when shipped):
+1. **Arakni's Agents on the mat:** the six Chaos Demi-Heroes `engine/build.js:147` `agentsOf` derives (and :164/:301 notes; `_isAgent`
+   :445). Show them on Arakni's mat (`ui/mat.js` hero cell :158), the current one marked, each tappable to its card (the card sheet the
+   mat cells already open). Ask the build/state, never card text in the UI.
+2. **F4's die roll animated:** `ui/flow.js` `SitDown` :297 (the `sg.die` branch :318; `seatingLocal` sets `die: true` :115–117). A
+   real roll per MOTION.md, honouring reduced motion; the drive's F4 checks (`tools/ui-flow-drive.js` rematchJourney reads `[data-b="coin"].die`).
+3. **The silent moments:** a drive that logs each state change with no `announce.say` line (`engine/announce.js`), the worst few given a
+   line (feed-voice rules; `noopvoice`/`feedvoice` drills).
+If it will not fit one thread, ship (1) alone and split (2)+(3) in the handoff.
+**THEN — S1** (opus · high, the strategy miner). RUN ORDER: … T3 ✅ → **J55** → S1 → P4 → P5 → P6 → S2 …
