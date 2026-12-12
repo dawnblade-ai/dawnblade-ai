@@ -5,41 +5,38 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 68 — CEO session_013xG9xACUcZU7De9kkxxGh7, 2026-12-12, at v7.96)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 69 — CEO session_013xG9xB99UXiZtbGxAQRhfk, 2026-12-12, at v7.97)
 
-**MODEL: opus · EFFORT: high · NOW: P2, the witness's oracle half (its brief below, unchanged from handoff 67). Then T1 (opus · medium, a fresh thread).**
+**MODEL: opus · EFFORT: medium · NOW: T1, retire the Dummy from play.html (PART 5's T1 row, `ALPHA-TIMELINE.md:140`; read only that row and the files below). Then T2 (opus · high, a fresh thread).**
 
-**DONE (handoff 68, v7.96 live, server fn v340):** J53 — the user's note: the foe's hand BACKS under the life bars showed 4 for a 2-card
-hand at Dorinthea's reaction step. The judge keeps a declared hand defender (`blockH`) in the hand array until the chain closes; the table's
-count (`ui/model.js` `half()`, `handN`) now leaves those out beside the pay-lag cards (drill `test/ui-table.test.js` "J53", sabotaged; page
-drive of the report at 390x699: 2 backs in Chromium and WebKit). J54 — the user's wish: on your turn End turn's line reads "Next: End phase ·
-arsenal · <foe>'s turn" when the end phase will offer the arsenal (`ui/model.js` `nextOf`). Both quoted in ALPHA-TIMELINE.md PART 5.
-Gate: 5054 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; ui-drive channel + states clean; livecheck ALL PASS.
+**DONE (handoff 69, v7.97 live, server fn v342):** P2 — the witness's oracle. `effects.runOps` hands its optional tap the state before
+and after each op (`engine/effects.js` `_one`, ~:1465 and the loop at ~:3530); `tools/oracle.js` checks draw, res, life, rune, token,
+buffNext, gaNext, ga, discardRandom and arcane (arcane one-sided: the engine keeps no prevention record). Full Sharp census, 578 games:
+**12,364 ops checked, 0 contradictions**, 0 stalls, 0 refusals. `WITNESS.md` now lists the NOOPS THAT RESOLVED (7,189 resolutions, 25
+reasons, 73 cards): most name where they are honoured (costs, restrictions, statics), so it is the list P6–P11 CONFIRM by scene, not all
+gaps. Drill `test/oracle.test.js` (each check: real engine passes, skipped branch fires; draw sabotaged for real). J53: the user's note
+("the small card backs under the health bars, 4 should be 2") is exactly what v7.96 fixed; marked with it.
+Gate: 5076 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; chaos 289 games 0 findings; livecheck ALL PASS.
 
-**NOW — P2, the oracle half (READ ONLY `tools/witness.js`, the whole tool, and PART 5's P2 row in `ALPHA-TIMELINE.md`).** For each op kind the witness can check, compare the state AFTER the op with what the op claims, and
-report every contradiction with its seed, the hero pair, the turn order and the action index to replay. **Design (CEO default, user may
-overrule):** the tap already gets `(srcName, op)` per op; widen it to pass the state before and the running state after each op
-(`runOps`' `n` before and after the op's branch, `engine/effects.js:1463–1470`: snapshot only the fields a check reads, cheaply, only when
-a tap exists). Checks, most frequent first (`witness.json` census counts: noop 22,685 · buffNext 6,651 · token 6,187 · draw 2,347 · rune
-2,313 · arcane 2,137 · res 1,841 · life 1,336 · gaNext 1,062 · discardRandom 651 · ga 547): draw → the actor's hand grows by
-min(v, deck) · token → a token card appears · rune → the runechant count rises · res → resources rise by v · life → life rises (capped at
-max) · ga → go again is granted · discardRandom → the hand shrinks and the graveyard grows. Damage/arcane: life falls unless prevented
-(read the prevention record, never re-derive it). A test-side oracle that READS state; never a mirror of the effect. Each check gets a
-drill that sabotages it (break the op's branch once, see the check fire). Fix small contradictions; queue the rest at the front.
-**Also list, in WITNESS.md, the `noop` ops that RESOLVED in play** (22,685): each is a printed clause the engine skips in a real game.
-Group them by the noop's reason and card: that is the honest-gap list P6–P11 starts from.
+**NOW — T1 (exact pointers, at v7.97):** `ui/flow.js:102` (the lead "Train on the Dummy · Start here" way), `:113–114` (`seatingLocal`'s
+dummy branch), `:214` (the title's "Train" link, `data-b="train"`), `:226–227` (the `on`/`icon` maps), `:298`/`:305` (f4's dummy foe);
+`ui/app.js:54`, `:56`, `:230`, `:299`, `:372`, `:391` (`onDummy`), `:397`, `:406`, `:412`, `:417`; then `grep -n dummy ui/session.js ui/circuit*.js`
+and `tools/ui-flow-drive.js` (`dummyJourney`, ~:1100) plus every drill that walks it (`grep -ln "dummy" test/ui-*.test.js tools/ui-*.js`).
+The "Start here" slot becomes the tutorial placeholder (an AI mirror until T3). CEO default (user may overrule): the classic board
+(`?ui=classic`) keeps its dummy as the internal regression harness; update CLAUDE.md's "dummy seat" line to say so. QUEUE's item H closes as moot.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md` near the top and PART 5):** no ranked or multiplayer launch yet; polish single
 player; training the AI validates every card line and CR rule; the Dummy leaves play.html; every hero gets a tutorial; the torch is handed
-over for the week. RUN ORDER (PART 5): P1 ✅ → **P2** → T1 → T2 → P3 → T3 → S1 → …
+over for the week. RUN ORDER (PART 5): P1 ✅ → P2 ✅ → **T1** → T2 → P3 → T3 → S1 → …
 
 **IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate (a
-stall or contradiction in the Sharp census fails the release, ~7 min on 4 cores).
+stall or contradiction in the Sharp census fails the release, ~3 min on 4 cores now) · a prevention record in state (who prevented how
+much), so the oracle can judge arcane and damage in both directions.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 68: fixed 37 · seen 6 · wontfix 7, none new). Open `seen`: J17 (draft = M15),
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 69: fixed 37 · seen 6 · wontfix 7, none new). Open `seen`: J17 (draft = M15),
 J29 (MATCHUPS.md answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v7.96** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v7.96 (fn v340). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v7.97** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v7.97 (fn v342). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
