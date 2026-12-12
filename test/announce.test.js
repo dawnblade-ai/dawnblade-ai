@@ -287,3 +287,51 @@ test("J51 (v7.91): a public reveal off the top (Ravenous Rabble) is an effect be
   /* the beat's `look` asks that its body name the revealed card (ui/announce-view.js) */
   assert.ok(A.eventVoice("Ravenous Rabble reveals Drill Shot (pitch 1) off the top — it stays there.")[1].indexOf("Drill Shot") >= 0);
 });
+
+/* ---- J55c (v8.05): THE SILENT MOMENTS GIVEN LINES --------------------------------------------------------------
+   tools/silence.js counted the steps that changed something public and said nothing: ~990 of ~5000 over 48 self-play
+   games, three in four the combat chain closing. Each new line has a drill; the census itself holds the total down.
+   Sabotage: drop the `close` push, `resolvedLayer`, the hero-at-once branch, or the J55c EVENTS rows — each fails here. */
+test("J55c: the combat chain closing is said, once, by the turn's seat (CR 7.7.1)", () => {
+  const atk = {uid: "a1", name: "Zipper Hit"};
+  const prev = {turn: 2, turnPlayer: 1, sides: [{name: "Kayo", hp: 20}, {name: "Dash", hp: 20}], chain: [{kind: "atk", by: 1, n: "Zipper Hit", dmg: 3}], feed: []};
+  const next = {...prev, chain: [], sides: [{name: "Kayo", hp: 20}, {name: "Dash", hp: 20, grave: [atk]}]};
+  const ls = A.say({seat: 0, action: {t: "pass"}, prev, next}, 0).filter(l => l.k === "close");
+  assert.equal(ls.length, 1, "the close is said");
+  assert.equal(ls[0].seat, 1, "by the seat whose turn it is");
+  assert.equal(A.say({seat: 0, action: {t: "pass"}, prev: next, next}, 0).filter(l => l.k === "close").length, 0, "an empty chain staying empty says nothing");
+});
+test("J55c: a non-attack layer that resolves with no effect line is said resolving, with the grant it left (CR 5.3.1)", () => {
+  const c = {uid: "s1", name: "Sharpen Steel", ty: ["Action"]};
+  const prev = {turn: 2, turnPlayer: 0, sides: [{name: "Dorinthea", hp: 20}, {name: "Kayo", hp: 20}], stack: [{card: c, seat: 0}], feed: []};
+  const next = {...prev, stack: [], sides: [{name: "Dorinthea", hp: 20, grave: [c]}, {name: "Kayo", hp: 20}], feed: ["Next weapon attack +3."]};
+  for(const viewer of [0, 1]){
+    const ls = A.say({seat: 1, action: {t: "pass"}, prev, next}, viewer).filter(l => l.k === "effect");
+    assert.deepEqual(ls.map(l => [l.head, l.sub, l.seat]), [["Sharpen Steel", "Next weapon attack +3.", 0]], "both seats hear it, said by its controller");
+  }
+  const bare = A.say({seat: 1, action: {t: "pass"}, prev, next: {...next, feed: []}}, 0).filter(l => l.k === "effect");
+  assert.deepEqual(bare.map(l => l.sub), ["resolves"], "with nothing left behind, it still resolves aloud");
+  const voiced = A.say({seat: 1, action: {t: "pass"}, prev, next: {...next, feed: ["Sharpen Steel: 1 card drawn."]}}, 0).filter(l => l.k === "effect");
+  assert.equal(voiced.length, 1, "a layer its own effect line already names is not said twice");
+});
+test("J55c: a hero ability that resolves at once is said by the hero", () => {
+  const prev = {turn: 2, turnPlayer: 0, sides: [{name: "Fai", hp: 20}, {name: "Kayo", hp: 20}], feed: []};
+  const next = {...prev, feed: ["Fai plays Fai — hero power — activated."]};
+  const ls = A.say({seat: 0, action: {t: "activate", from: "hero", uid: "hpow"}, prev, next}, 1).filter(l => l.k === "hero");
+  assert.deepEqual(ls.map(l => [l.head, l.sub, l.seat, l.card]), [["Fai", "hero ability", 0, null]]);
+});
+test("J55c: a permanent entering, and the counters a card gains or loses, are the event voice", () => {
+  assert.deepEqual(A.eventVoice("Limpit, Hop-a-long enters play (ally)."), ["Limpit, Hop-a-long", "enters play (ally)"]);
+  assert.deepEqual(A.eventVoice("The Suspense is Killing Me enters play (aura) with 2 suspense counters — it pays out when it leaves."),
+    ["The Suspense is Killing Me", "enters play (aura) with 2 suspense counters"]);
+  assert.deepEqual(A.eventVoice("Malefic Incantation enters with 2 verse counters."), ["Malefic Incantation", "enters with 2 verse counters"]);
+  assert.deepEqual(A.eventVoice("Raydn, Duskbane loses its 4 +1{p} counters — weapons you control are wiped at the beginning of this end phase."),
+    ["Raydn, Duskbane", "loses its 4 +1{p} counters"]);
+  assert.deepEqual(A.eventVoice("Blaze, Firemind burns bright — 2 energy counters (now 4)."), ["Blaze, Firemind", "burns bright — 2 energy counters (now 4)"]);
+});
+test("J55c: the silence census — few public changes go unsaid in self-play", {skip}, () => {
+  const r = require("../tools/silence.js").census(12);
+  assert.ok(r.changed > 500, "the sample must change things (" + r.changed + ")");
+  assert.ok(r.quiet * 20 < r.changed, "under one public change in twenty is silent (" + r.quiet + " of " + r.changed + "; v8.04 was ~1 in 5)");
+  assert.ok(!r.silent.some(x => x.k === "chain closed"), "the chain never closes in silence");
+});

@@ -19,7 +19,8 @@
 
    A line is {k, seat, head, sub, card, cards, pitched, n, ga}:
      k        attack | play | ability | hero | block | noblock | arsenal |
-              pitch | effect | hit | blocked | life | turn | over
+              pitch | effect | hit | blocked | close | life | turn | over
+              (close: the combat chain closed — the log says it; the board's beats have none)
               (effect: what a card's text did, from the feed — `lines` holds each clause)
      seat     who is speaking (the actor), or whose life / turn it is
      head     the big words: a card's name, or the phrase ("NO BLOCK")
@@ -182,7 +183,13 @@ const EVENTS = [
   [/^(.+?) is destroyed — it goes to .+ graveyard\.?$/, () => "is destroyed"],
   /* J51 (v7.91): a PUBLIC reveal off the top (Ravenous Rabble) is an effect beat of its own, so the board glimpses the card and holds
      it (ui/announce-view.js `look`) — folded into the attack's line it flashed by unseen */
-  [/^(.+?) reveals (.+? \(pitch \d+\)) off the top — (.+?)\.?$/, m => "reveals " + m[2] + " off the top — " + m[3]]
+  [/^(.+?) reveals (.+? \(pitch \d+\)) off the top — (.+?)\.?$/, m => "reveals " + m[2] + " off the top — " + m[3]],
+  /* J55c (v8.05, tools/silence.js): a permanent arriving, and the counters a card gains or loses, were said by no one —
+     an ally or aura entering play rode a pass with no line at all */
+  [/^(.+?) enters play \((\w+)\)(?: with (\d+ suspense counters?))?/, m => "enters play (" + m[2] + ")" + (m[3] ? " with " + m[3] : "")],
+  [/^(.+?) enters with (\d+ [\w ]*?counters?)\.?$/, m => "enters with " + m[2]],
+  [/^(.+?) loses its (\d+ \S+ counters?) — /, m => "loses its " + m[2]],
+  [/^(.+?) burns bright — (.+?)\.?$/, m => "burns bright — " + m[2]]
 ];
 const eventVoice = t => { for(const [re, say] of EVENTS){ const m = re.exec(String(t || "")); if(m) return [m[1].trim(), say(m)]; } return null; };
 const textOf = f => typeof f === "string" ? f : (f && (f.t || f.text)) || "";
@@ -251,6 +258,19 @@ function ownerOf(g, card){
   return null;
 }
 
+/* the one layer that left the stack in this action, or null (none, or more than one) */
+function resolvedLayer(prev, next){
+  const keep = new Set((next.stack || []).map(l => l && l.card && String(l.card.uid)));
+  const gone = (prev.stack || []).filter(l => l && l.card && l.card.uid != null && !keep.has(String(l.card.uid)));
+  return gone.length === 1 && !T.isAttack(gone[0].card) ? gone[0] : null;
+}
+/* the step's new shared feed lines, as text (a line tagged for one seat only is heard only by it) */
+function newShared(prev, next, viewer){
+  const pf = prev.feed || [], nf = next.feed || [], to = next.feedTo || {}, out = [];
+  for(let i = pf.length; i < nf.length; i++) if(to[i] == null || to[i] === viewer) out.push(textOf(nf[i]));
+  return out;
+}
+
 /* WHAT IS SAID. `step` = {seat, action, prev, next} (local.js onStep). */
 function say(step, viewer){
   const {seat, action: a, prev, next} = step || {};
@@ -276,6 +296,10 @@ function say(step, viewer){
       out.push({k: waits ? "attack" : pl.how === "hero" ? "hero" : pl.how === "activate" ? "ability" : "play", seat,
                 head: plain(nameOf(pl.card)), card: pl.card, pitched: pitched[seat],
                 sub: waits ? (swings(pl.card) ? "swing" : "attack") : kindWords(pl.card, pl.how)});
+    } else if(pl.how === "hero" && !pl.card){
+      /* J55c: A HERO ABILITY THAT RESOLVED AT ONCE (Fai's, at instant speed) leaves no layer on the stack to name — the hero
+         speaks it, with no card to glimpse */
+      out.push({k: "hero", seat, head: String(sideOf(next, seat).name || ""), card: null, pitched: pitched[seat], sub: "hero ability"});
     }
     if(out.length) pitched[seat] = [];
   }
@@ -302,7 +326,17 @@ function say(step, viewer){
   [0, 1].forEach(i => { if(pitched[i].length) out.push({k: "pitch", seat: i, head: "PITCH", sub: pitched[i].map(nameOf).join(", "), card: null, pitched: pitched[i]}); });
 
   /* WHAT THE CARDS DID: every effect, said (v7.34, ALPHA M2) — after the play that caused it, before the damage it adds up to */
-  for(const l of effectLines(prev, next, viewer, seen, seat)) out.push(l);
+  const fx = effectLines(prev, next, viewer, seen, seat);
+  for(const l of fx) out.push(l);
+  /* J55c (v8.05): A LAYER RESOLVED WITH NOTHING IN THE EFFECT VOICE — the one non-attack card that left the stack in this action
+     (CR 5.3.1: "if the stack is not empty and all players pass in succession, the top layer of the stack resolves") is said resolving, with the grant it left behind ("Next attack +4"), the engine's
+     own sentence; it rode a silent pass before */
+  const gone = resolvedLayer(prev, next);
+  if(gone && seen(gone.card) && !fx.some(l => l.head === plain(nameOf(gone.card))) && !(atk && String(atk.card.uid) === String(gone.card.uid))){
+    const grants = newShared(prev, next, viewer).filter(t => /^Next .+[+.]/.test(t));
+    out.push({k: "effect", seat: gone.seat != null ? gone.seat : seat, head: plain(nameOf(gone.card)), card: gone.card,
+              sub: grants.length ? grants.join(" · ") : "resolves", lines: grants.length ? grants : ["resolves"]});
+  }
   /* A LINK RESOLVED: hit, or turned away */
   const pc = prev.chain || [], nc = next.chain || [];
   if(nc.length > pc.length){
@@ -315,6 +349,9 @@ function say(step, viewer){
   /* LIFE: said by whoever's life it is (the pad writes it, see marks) */
   for(const m of marks(step)) out.push({k: "life", seat: m.seat, head: (m.delta > 0 ? "+" : "") + m.delta, sub: m.source || "", n: m.delta, total: m.total, card: null});
 
+  /* J55c (v8.05): THE COMBAT CHAIN CLOSES (CR 7.7.1, "the combat chain closes and combat ends") — its cards go to the graveyard; the table's most common silence (tools/silence.js) */
+  if((prev.chain || []).length && !(next.chain || []).length && !(next.over && !prev.over))
+    out.push({k: "close", seat: prev.turnPlayer != null ? prev.turnPlayer : seat, head: "CHAIN CLOSED", sub: "", card: null});
   if((next.turn | 0) !== (prev.turn | 0) && next.turnPlayer != null)
     out.push({k: "turn", seat: next.turnPlayer, head: "TURN " + (next.turn | 0), sub: "", card: null, n: next.turn | 0});
   if(next.over && !prev.over)

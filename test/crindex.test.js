@@ -131,9 +131,11 @@ test("crindex — the verdict counts are pinned", () => {
      onto the chain link and three close-step rules (an attack gone before the damage, the permanents' return, the
      clearing), quoted verbatim where `closeChain` and `prompts.promptSideZone` are built and driven in
      test/declclose.test.js. */
-  assert.equal(rs.length, 131, "the number of distinct CR rules this project cites moved");
+  /* 131 -> 132 and 122 -> 123 guarded AT v8.05 (J55c): CR 5.3.1, the top layer resolving when all pass, quoted where
+     announce.js says a layer resolving and drilled in test/announce.test.js. */
+  assert.equal(rs.length, 132, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  122, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  123, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
   assert.equal(by(rs, "drill-only").length, 5, "drill-only count moved");
   assert.equal(by(rs, "prose").length,      1, "prose count moved");

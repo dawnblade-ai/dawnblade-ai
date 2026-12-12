@@ -1,3 +1,16 @@
+## v8.05 — The table speaks its silent moments (J55, part 3)
+
+- **A census of silence** (`tools/silence.js`, new): self-play games, every step's public change set beside what `announce.say`
+  said. At v8.04, 989 of 5059 public changes over 48 games said nothing; three in four were the combat chain closing.
+  Now 31 do (what is left: a card moved by a prompt's answer between hand, deck and graveyard, and a few end-phase counters).
+- **New lines** (`engine/announce.js`): **CHAIN CLOSED** when the combat chain closes (CR 7.7.1; the log says it, the board's
+  beats don't); a non-attack card that **resolves** with no effect line is said resolving, with the grant it left ("Sharpen Steel —
+  Next weapon attack +3."); a **hero ability that resolves at once** (Fai's, Blaze's) is said by the hero; and the event voice
+  learns a permanent **entering play** (ally, aura, item), the counters it **enters with**, a weapon **losing its counters**, and
+  Blaze **burning bright**.
+- Drills: `test/announce.test.js` +5 (each line, plus the census: under 1 public change in 20 silent, and never the chain's
+  close); each new piece sabotaged and seen to fail.
+
 ## v8.04 — The die rolls (J55, part 2)
 
 - **A real roll at the sit-down** (tester report J55): the die no longer sits still on five. It hops and tumbles in the coin's slot,
