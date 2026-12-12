@@ -7934,6 +7934,9 @@ function makeEffects(ctx){
     const _lost = ((n.pend && n.pend.loseKw) || []).indexOf("phantasm") >= 0;
     /* HAS, NOT NAMES (J58, v8.06): `printedKw`, never `hasKw` — Passing Mirage, swung through Iris
        of Reality, only NAMES the keyword ("loses and can't gain phantasm") and was popped for it.
+       CR 8.3.13 (verbatim): "Phantasm is a triggered-static ability that means \"Whenever this is
+       defended by a non-Illusionist attack action card with 6 or more {p}, destroy this.\"" — an
+       ability the attack HAS.
        Measured over the pool: the readers differ on Ash, Dream Weavers, Passing Mirage and Silent
        Stilettos, each a reference, none an owner. */
     if(printedKw(card,"phantasm") && !_lost){

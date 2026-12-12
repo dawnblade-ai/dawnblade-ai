@@ -284,7 +284,7 @@ test("`afterDefenders` still runs the families, through the shared body", {skip}
      attacking CARD and is why the block path could not call this function
      (its `if(!card) return n;` would have returned immediately, doing
      nothing, and looked exactly like a fix — v3.50). */
-  assert.match(slice, /hasKw\(card,\s*"phantasm"\)/);
+  assert.match(slice, /printedKw\(card,\s*"phantasm"\)/);
   P.fxReset();
 });
 

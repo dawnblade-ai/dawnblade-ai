@@ -7,6 +7,11 @@
   (`engine/effects.js`) now asks `printedKw`, the printed-ability reader, not `hasKw`. Over the pool the two differ on four
   cards (Ash, Dream Weavers, Passing Mirage, Silent Stilettos), each a reference and none an owner.
 - Drill: `test/iris.test.js` +1 (Mirage, second swing, 7-power block: 1 damage through, action point kept); seen to fail first.
+- **S1, the strategy miner** (`tools/strategy.js`, new → `STRATEGY.md`, GENERATED): self-play over every pairing, one row of
+  play-style features per seat per game (attacks a turn, long chains, block share, cards per block, life taken per attack,
+  arsenal plays and sets, blue-pitch share, reactions played and held, the life and turn where the race last flipped), then per
+  hero its won games beside its lost ones, ranked by effect size. Candidates only: S2 A/Bs them as SPX policies before any is
+  taught. No policy changed. `test/strategy.test.js` (+2, the statistics on synthetic rows; sabotaged).
 
 ## v8.05 — The table speaks its silent moments (J55, part 3)
 
