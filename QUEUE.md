@@ -7,13 +7,17 @@ CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSO
 
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 66 — CEO session_013xG9xAWCEGmxS8C6LvXu5c, 2026-12-12, at v7.94)
 
-**MODEL: opus · EFFORT: medium · NOW: P1 · READ ONLY: this section and PART 5's model list + WEEK 1 table in `ALPHA-TIMELINE.md` (`grep -n` them, read that line range). Grep everything else.**
+**MODEL: opus · EFFORT: medium · NOW: P1 · READ ONLY: this section and, in `ALPHA-TIMELINE.md` PART 5, the WEEK 1 table, the tutorial track with its RUN ORDER, and the model list (`grep -n` them, read those line ranges). Grep everything else.**
 
 **RULING (user, 2026-12-12): NO ranked or multiplayer launch yet.** Polish single player first: testing, the CR, and small gains across the
 player-vs-AI experience. **Training the AI is how we validate every line of every card and every relevant CR rule.** Multiplayer (a seasonal
 ranked hero draft, ranked 4- and 8-player tournaments, casual public lobbies with every mode, and a time solution; Arena's rope considered)
 is designed and built in WEEK 2, and launches only once the game is polished. Handoff 65's VICTORY DAY track (PART 4) is superseded.
 **RULING (user, 2026-12-12): multiplayer is NOT gated or hidden. The user is the only tester of the single-player version.**
+**RULING (user, 2026-12-12, last): the DUMMY LEAVES THE GAME; every hero gets a TUTORIAL** (a mirror match with extra text, the log, the coach,
+and heuristics and mnemonics from the best strategies found). Keep perfecting the AI in every matchup; explore deeper strategies and win
+conditions. **The torch is handed over for the week: build thread by thread without interruption; the user talks through the inbox.** PART 5's
+"TUTORIAL AND STRATEGY TRACK" has the steps (T1–T5, S1–S2) and the RUN ORDER, which supersedes the WEEK 1 table's day column.
 
 **DONE (handoffs 65–66, the CEO review, no release):** the gate re-run on v7.94 in a clean worktree on 2026-12-12: npm test 5054 tests ·
 fail 0 · skipped 5; scenes 107/0; fairness clean. The two-week plan is ALPHA-TIMELINE.md PART 5: WEEK 1 (P1–P17, single-player polish, with
@@ -34,10 +38,11 @@ dorinthea 3/28 · kayo 5/26 · viserai 5/26 · arakni 6/30 · iyslander 7/30 · 
 azalea 10/31 · boltyn 10/26 · lyath 12/29 (this is P6–P11's order unless the witness says otherwise).
 **In the background, same thread:** `node tools/matchups.js '' '' 4 --write` from a clean worktree snapshot (the AI's report card at v7.94).
 **With the commit:** copy the 2026-12-12 ruling (PART 5's quote) into `docs/ALPHA.md` near the top. Tools and docs only: no APP_VER bump
-unless the page changes. **THEN:** none: P2 is `opus · high`, so the user starts a fresh thread for it.
+unless the page changes. **THEN:** none: P2 is `opus · high`, so it gets a fresh thread. **Why the witness matters twice:** its census also feeds S1's strategy miner, so
+record what each transition did in a form a later tool can read again (a JSON census beside WITNESS.md).
 
 **IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
-· the Coach's Review (the three turns that decided a game) · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows
+· Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows
 the CR quote behind it. (Details: PART 4.)
 
 **FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 66: fixed 35 · seen 6 · wontfix 7, none new). Open `seen`: J17 (draft = M15),

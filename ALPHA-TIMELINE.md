@@ -117,9 +117,40 @@ test-side oracle that reads the game state; it never re-implements an effect (CL
 - every card or clause **never fired**. Each needs either a scene that forces it or an AI policy that uses it, so idle cards become AI
   training leads.
 
+### THE TUTORIAL AND THE STRATEGY TRACK (RULING, user, 2026-12-12, later the same night)
+
+> "Tutorial mode. I want to scrap the 'dummy' from the game entirely. For every hero have a tutorial mode which is a mirror match with a
+> ton of extra text and extra features like game log and coaching and even heuristics and pneumonics you are able to create and convey to
+> the player based on the most effective strategies you are able to find. Continue to perfect the ai strategy for every matchup and explore
+> other deeper level strategies and win conditions to make every game great and prepare new players for the rigor of ranked play." (user)
+> The user then handed over the torch for the week: build thread by thread without interruption; testing talk goes through the inbox.
+
+**THE CEO'S LINK: every tip is a tested policy.** The tutorial's heuristics and mnemonics come out of the AI work, never out of the air.
+A strategy idea becomes an SPX policy for the AI. If it wins its A/B (CLAUDE.md's recipe: several seeds, both seats), it becomes a
+**validated heuristic**: the AI plays it, and the tutorial teaches it with its evidence. If it loses, it is not taught. The strategy research
+(S-steps) feeds the curriculum (T-steps), so making the AI better and teaching players come from the same work. Card text shown in a tip is
+quoted verbatim from the pool and never paraphrased into an effect; rules text is quoted from the pinned CR (P3).
+
+| # | step | contents | model · effort |
+|---|---|---|---|
+| T1 | **Retire the Dummy from the game.** Remove it from play.html: the lead "Train on the Dummy · Start here" way (`ui/flow.js:102`, the `on` map at :226, the f4 card at :298), `ui/app.js` (:54, :56, :230, :299, :372: `kind "dummy"`), `ui/session.js`, the Circuit files, `tools/ui-flow-drive.js`'s `dummyJourney` (:1100) and every drill that walks it. The tutorial takes the "Start here" slot (a placeholder until T3: the AI mirror). **CEO default:** the classic board (`?ui=classic`, unlinked) keeps its dummy as the INTERNAL regression harness, because CLAUDE.md says the trainer does not retire until its drills pass on the table. Porting those drills is carried for after the week. Update CLAUDE.md's "dummy seat" lines to say this. QUEUE's item H (the coach losing to the Dummy) closes as moot | opus · medium |
+| T2 | **The tutorial's design** (`docs/TUTORIAL.md` + a 393x852 mock): a mirror match against the AI at Sharp, the same opponent as the campaign, so lessons carry over. Its layers: (1) a pre-game **primer**: the hero's plan in three lines plus its mnemonic (T4); (2) **first-time tips**, one per mechanic the first time it happens (pitching, defending, reactions, go again, the arsenal, equipment, the hero's own ability), each quoting the CR line it rests on; (3) **the Coach's call** on by default, with its WHY; (4) **the game log** open; (5) **the post-game review** (T5). **CEO defaults:** the foe's hand stays hidden during play (ranked rigor; HIDDEN-HANDS.md); the review shows both hands, because the game is over; tutorial games do not count on the Field; a "tips off" switch exists for repeat games | opus · high |
+| T3 | **The tutorial mode, built.** "Tutorial" on the select for every hero (17); the mirror deal; the first-time-tip engine (a TIPS table keyed by mechanic → the judge reader that detects it → its CR quote → its line of player text, following the feed-voice rules); coach and log on. Drives at 393x852 in Chromium + WebKit | opus · medium |
+| S1 | **The strategy miner.** `tools/strategy.js` reads self-play, using the witness's and matchups' observe hooks. Per hero and matchup, it asks what the winners did that the losers did not: damage per turn, when they blocked or took the hit, arsenal use, pitch order, go-again chains, holding versus spending reactions, the life thresholds where the race flips. It writes candidate heuristics, ranked by effect size, into `STRATEGY.md` (GENERATED) | opus · high |
+| S2 | **Deeper strategy: win conditions and matchup plans.** The top candidates from S1 become SPX policies, A/B'd (both seats, several seeds), then the ladder. Explore: who is the aggressor in each matchup (the role read from MATCHUPS); racing versus grinding (no deck-out loss here, and a dead position is a draw); arcane reach; the arsenal as a weapon; Sharp's sampling of the foe's hand (`SPXLA_K` > 1) within the phone bound (p95 < 150 ms). It may take several threads, run one per day beside the card pass. Each winning policy gets a `CALL_WHY` line, and goes into STRATEGY.md as VALIDATED with its numbers | opus · high |
+| T4a/b | **Hero primers and mnemonics** (two threads, nine and eight heroes): per hero, three validated heuristics (S2) plus a short mnemonic a new player can carry into ranked. Each line keeps its evidence in a source comment beside it: the policy, the seeds, the win delta. A hero with no validated heuristic yet gets its deck's printed plan only (honest gaps) | opus · medium |
+| T5 | **The post-game review** (the Coach's Review from PART 4, built for the tutorial first): the three turns where your play and the Sharp line differed most, said in plain words, with both hands shown. It replays the game's own record (`session.replay()`); the worker (`ui/worker`) keeps the phone responsive | opus · high |
+
+**RUN ORDER for WEEK 1 (it supersedes the WEEK 1 table's day column):** P1 → P2 → T1 → T2 → P3 → T3 → S1 → P4 → P5 → P6 → S2 → P7 →
+P8 → S2 (round 2) → P9 → P10 → P11 → P12/P13 (folded into S2's later rounds) → T4a → T4b → T5 → P15 (the first five minutes now lead
+a new player into a tutorial) → P16 → P17. P14 is folded into T3 and T5. The week will not hold all of it. Whatever slips stays in this
+order, and WEEK 2 (multiplayer) starts once the exit bar is met, or when the plan's next PART says so.
+**EXIT BAR additions:** the Dummy is gone from play.html · every hero has a tutorial · every heuristic a player sees cites an A/B it won.
+
 **MODEL AND EFFORT PER STEP (CEO, set to save credits; the handoff's first line repeats it, and so does the ping):**
-- **Opus 5.5 · medium** (the default): P1, P6–P11, P14, P15, P16, B3, B5, B7, B8, B10.
-- **Opus 5.5 · high** (protocol or security design, a rules ruling, an AI policy A/B): P2, P4, P5, P12, P13, D1, D2, B1, B2, B4, B6, B9.
+- **Opus 5.5 · medium** (the default): P1, P6–P11, P15, P16, T1, T3, T4a, T4b, B3, B5, B7, B8, B10.
+- **Opus 5.5 · high** (protocol or security design, a rules ruling, an AI policy A/B, a design step): P2, P4, P5, P12, P13, T2, T5, S1, S2, D1, D2, B1, B2,
+  B4, B6, B9.
 - **Sonnet 5.5 · medium** (half the price; ONLY for steps that change no engine, parser, AI or server code: report tools, docs, drives,
   the gate run): P3, P17, B11. This is a measured trial: if P3 ships clean, keep Sonnet for steps like these; if it needs a redo, go back to Opus.
 - A cold-judge subagent (P6–P11) runs with `model: sonnet`: it reads a small brief, not the whole thread.
@@ -197,4 +228,6 @@ mirrors on the Field · pre-match record · random unbeaten match button · Smas
 **Later rulings:** 2026-12-12 (user): no ranked or multiplayer launch yet; polish single player first (testing, the CR, the AI vs
 the player), validating every card line and every relevant CR rule through AI training; then multiplayer: seasonal ranked hero
 draft, ranked 4- and 8-player tournaments, casual public lobbies with every mode, and a time solution (Arena's rope considered). PART 5. Also 2026-12-12 (user): multiplayer is NOT gated; the user is the only tester
-of the single-player version.
+of the single-player version. Also 2026-12-12 (user): the Dummy leaves the game; every hero gets a TUTORIAL (a mirror match with extra text, the log,
+the coach, and heuristics and mnemonics from the best strategies found); keep perfecting the AI in every matchup, explore deeper strategies and
+win conditions, and prepare new players for ranked. The torch is handed over for the week; testing goes through the inbox. PART 5's tutorial track.

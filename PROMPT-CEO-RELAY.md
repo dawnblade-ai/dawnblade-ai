@@ -1,7 +1,8 @@
 # The CEO relay prompt: paste everything inside the fence into a fresh thread
 
 Written at handoff 65 (CEO review, 2026-12-11). At handoff 66 the goal line became plan-neutral (the prompt follows whichever PART of
-ALPHA-TIMELINE.md is newest), and the credit rules were added (MODEL line, the ~120-call cap, single-call waits, a Sonnet judge). The same
+ALPHA-TIMELINE.md is newest), and the credit rules were added (MODEL line, the ~120-call cap, single-call waits, a Sonnet judge). Rule 2 now treats the inbox as the
+user's voice for the week (2026-12-12: the torch was handed over; the user talks only through reports). The same
 text every time: what changes lives in `QUEUE.md`. Start each thread on the MODEL and EFFORT the handoff's first line names. A CEO may
 tighten this file; keep it under ~50 lines.
 
@@ -13,8 +14,9 @@ or makes the game better for the people who play it.
 
 1. START: `git fetch origin findings/queue main`. Read the HANDOFF section of QUEUE.md on that branch
    (`git show origin/findings/queue:QUEUE.md`) and only what it says to read. CLAUDE.md is already loaded; it wins.
-2. INBOX: `node tools/reports.js --status new`. A new report of a real bug in shipped play comes before the step:
-   fix it now if it is small, otherwise make it the next step.
+2. INBOX: `node tools/reports.js --status new`. It is also how I talk to you. A real bug in shipped play comes
+   before the step: fix it now if it is small, otherwise make it the next step. A ruling or a wish in a report is my
+   newest word: record it in ALPHA-TIMELINE.md (quoted, dated) and plan it in. `mark` every report you have read.
 3. THE STEP: do the handoff's NOW step and nothing else. If it is bigger than one thread, ship the part that stands
    alone (or nothing) and split the rest in the handoff. Take the handoff's THEN only if NOW shipped early (under
    ~60 tool calls) and THEN names the same MODEL and EFFORT.
