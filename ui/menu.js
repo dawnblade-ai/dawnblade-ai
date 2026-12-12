@@ -38,7 +38,8 @@ function Menu(p){
   var TP = root.DawnUITips, tp = useState(TP ? TP.tipsOn() : true), tipsOn = tp[0], setTipsOnS = tp[1], ag = useState(false), again = ag[0], setAgain = ag[1];
   var toggleTips = function(){ var on = !tipsOn; TP.setTipsOn(on); setTipsOnS(on); if(!on && p.tips) p.tips.off(); };
   var showAgain = function(){ TP.resetSeen(); setAgain(true); };
-  var tipRows = function(){ return TP && !p.daily && !ranked ? html`<button class="mrow" data-tap data-b="row-tips" onClick=${toggleTips}><${Ico} n="book"/><span class="t">Tutorial tips<small>A short note the first time something happens</small></span><${Switch} on=${tipsOn}/></button>
+  /* at a table only in a tutorial (beside its coach row); in the title's Settings always */
+  var tipRows = function(){ return TP && (table ? !!p.tips : true) ? html`<button class="mrow" data-tap data-b="row-tips" onClick=${toggleTips}><${Ico} n="book"/><span class="t">Tutorial tips<small>A short note the first time something happens</small></span><${Switch} on=${tipsOn}/></button>
         <button class="mrow" data-tap data-b="row-tips-again" onClick=${showAgain}><${Ico} n="book"/><span class="t">Show tips again<small data-b="tips-again-note">${again ? "Every tip shows again in your next tutorial" : "Tips you have seen stay quiet"}</small></span></button>` : null; };
   /* JUDGE!! (v7.26): the report goes straight to the judge's inbox (servertable.sendReport -> the function -> 013_reports.sql) and the
      player is shown its reference. Nothing is claimed that did not happen: a failure says why in plain words and offers the file instead

@@ -7,7 +7,7 @@
 - **Tutorial tips in Settings** (§6): a "Tutorial tips" switch (`dawnui.tips`) and "Show tips again" (clears the seen marks), in the
   table's menu beside the coach row and in the title's Settings. Turning tips off mid-tutorial ends that game's tips too.
 - **Hero and keyword tips** (§3's last rows): the hero tip when your hero's ability is first legal, quoting the hero card's printed
-  text; keyword tips (dominate, overpower, piercing, phantasm) when an attack aimed at you has one, each quoting its CR 8.3 row.
+  text; keyword tips (dominate, overpower, piercing, phantasm) when an attack aimed at you has one, each quoting its keyword's Comprehensive Rule row (chapter 8).
   New judge reader `linkKwsNow(g, names)`: printed keywords plus what the link carries from a grant (its one-card cap, piercing),
   minus a lost keyword. Stealth's CR row "means nothing", so it has no tip.
 - Drill `test/tutorial-tips.test.js` (+2 tests, sabotaged three ways); drive `--only modes --mode tutorial` checks the rail's line

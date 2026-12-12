@@ -406,11 +406,12 @@ test("the one-board reader sets are pinned", {skip}, () => {
     "its search sheets reach the same rule through the shared `prompts.buildPrompt`.");
 
   assert.deepEqual(onlyT.sort(),
-    ["clean", "defCap", "dracLinksNow", "frostCount", "hasKwNow", "instantAbilityReady",
+    ["clean", "defCap", "dracLinksNow", "frostCount", "instantAbilityReady",
      "isAttack", "isInstantT", "isNonAtkActionCard", "isRx", "norm",
      "playableFromZone", "runeCount", "rxAllowed", "wardTotal"].sort(),
     "a reader the trainer asks and judge does not — mostly UI (`norm`, `clean`, " +
     "`instantAbilityReady`) or reached through types.js/effects.js on the other side. " +
+    "v8.02: `hasKwNow` LEFT — judge asks it in `linkKwsNow`, the tutorial's keyword-tip reader (which keywords the link in flight has). " +
     "v5.55: `dracLinksNow` ARRIVED as a DISPLAY reader — the trainer's status rail " +
     "counts Draconic links with it, the open attack included; judge renders nothing " +
     "and reaches the same reader through `parser.costCtx` (Fai's discount). " +
