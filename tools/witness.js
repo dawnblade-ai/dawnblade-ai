@@ -21,7 +21,11 @@
    card of that name. A clause the parser reads WITHOUT ops (a play restriction, a clash trigger, a cost, a keyword the
    engine applies in place) is UNTRACKED here — this census cannot see it, and says so rather than calling it idle.
    Counts are keyed by CARD NAME across every deck that runs the name (both copies in a mirror count once each).
-   P2 (the oracle half) reads `witness.json` and checks each op's postcondition against the state.
+   THE ORACLE (P2, `tools/oracle.js`): the same tap hears the state before and after every op, and each op kind the
+   oracle knows is checked against what it claims (draw → the hand grew …). A contradiction is listed with the seed,
+   hero pair, turn order and action index to replay (`selfplay.match(h0, h1, seed, first)`, Sharp vs Sharp, then the
+   n-th action). The NOOPS THAT RESOLVED are listed too, by reason and card: a printed clause that resolved as a noop
+   (honoured elsewhere, as its reason says, or skipped), the honest-gap list P6–P11 start from (quiet noops — standing facts like a printed keyword — are not gaps).
    ============================================================ */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -29,9 +33,14 @@ const E = require("../engine/effects.js");
 const P = require("../engine/parser.js");
 
 /* THE TAP, installed before anything builds an effects context. */
-let tapOn = false, buf = [];
+const O = require("./oracle.js");
+let tapOn = false, buf = [], orc = O.make();
 const _make = E.makeEffects;
-E.makeEffects = ctx => _make({...ctx, tap: (src, op) => { if(tapOn) buf.push([src || "", op && op[0]]); }});
+E.makeEffects = ctx => _make({...ctx, tap: (src, op, phase, g) => {
+  if(!tapOn) return;
+  if(phase !== "post") buf.push([src || "", op && op[0], op && op[0] === "noop" ? String(op[1]) : null]);
+  if(phase) orc.tap(src, op, phase, g);
+}});
 
 const S = require("./selfplay.js");
 const {W, J, SP} = S;
@@ -63,7 +72,8 @@ function census(opts){
   const A = opts.a && opts.a.length ? opts.a : heroes, B = opts.b && opts.b.length ? opts.b : heroes;
   const C = {}, cardObj = {}, gamesOf = {}, equipped = new Set();
   const row = n => C[n] || (C[n] = {played: 0, blocked: 0, activated: 0, pitched: 0, ops: {}, games: 0});
-  const meta = {games: 0, over: 0, draws: 0, stalls: 0, errors: 0, ops: 0, unattributed: 0, pilot: opts.steady ? "steady" : "sharp", stallGames: []};
+  const meta = {games: 0, over: 0, draws: 0, stalls: 0, errors: 0, ops: 0, unattributed: 0, pilot: opts.steady ? "steady" : "sharp", stallGames: [],
+    checked: {}, contra: [], noops: {}};
   let gid = 0;
   const pilot = opts.steady ? SP.act : (n, s) => SP.act(n, s, {search: true});
   for(const h0 of A) for(const h1 of B) for(let sd = 1; sd <= opts.seeds; sd++) for(const first of [0, 1]){
@@ -73,11 +83,20 @@ function census(opts){
       if(c && c.name && !cardObj[c.name]) cardObj[c.name] = c;
     for(const side of g.sides) for(const c of side.gear || []) if(c && c.name) equipped.add(c.name);
     const touch = n => { const r = row(n); if(gamesOf[n] !== gid){ gamesOf[n] = gid; r.games++; } return r; };
-    const act = (n, s) => { tapOn = false; buf = []; const a = pilot(n, s); tapOn = true; return a; };
+    const seed = sd * 7919 + heroes.indexOf(h0) * 31 + heroes.indexOf(h1);
+    let step = 0;
+    const act = (n, s) => { tapOn = false; buf = []; orc = O.make(); const a = pilot(n, s); tapOn = true; return a; };
     const r = S.play(g, 4000, {act, observe(before, after, a){
       tapOn = false;
-      for(const [src, kind] of buf){ meta.ops++; if(!src){ meta.unattributed++; continue; } const x = touch(src); x.ops[kind] = (x.ops[kind] || 0) + 1; }
-      buf = [];
+      for(const [src, kind, why] of buf){
+        meta.ops++;
+        if(kind === "noop" && !P.noopIsQuiet(why)){ const key = why + "\u0000" + (src || "(no card)"); meta.noops[key] = (meta.noops[key] || 0) + 1; }
+        if(!src){ meta.unattributed++; continue; }
+        const x = touch(src); x.ops[kind] = (x.ops[kind] || 0) + 1;
+      }
+      for(const [k, n] of Object.entries(orc.checked)) meta.checked[k] = (meta.checked[k] || 0) + n;
+      for(const f of orc.found) meta.contra.push({...f, h0, h1, seed, first, step, action: a && a.t});
+      buf = []; orc = O.make(); step++;
       const kind = {play: "played", defend: "blocked", activate: "activated", paySel: "pitched"}[a.t];
       if(!kind) return;
       for(const uid of [].concat(a.uid != null ? [a.uid] : [], a.uids || [])){
@@ -89,7 +108,7 @@ function census(opts){
     meta.games++;
     const cl = S.classify(r.game || r.state || r.g || {});
     if(r.errs && r.errs.length) meta.errors += r.errs.length;
-    if(cl === "STALL"){ meta.stalls++; meta.stallGames.push(`${h0} v ${h1} seed ${sd * 7919 + heroes.indexOf(h0) * 31 + heroes.indexOf(h1)} first ${first}`); } else if(cl === "DRAW") meta.draws++; else meta.over++;
+    if(cl === "STALL"){ meta.stalls++; meta.stallGames.push(`${h0} v ${h1} seed ${seed} first ${first}`); } else if(cl === "DRAW") meta.draws++; else meta.over++;
   }
   return {C, cardObj, meta, A, B, equipped};
 }
@@ -131,6 +150,24 @@ function report(res, opts){
   L.push("");
   L.push(`v${ver} · ${meta.games} games (every hero pair incl. mirrors, both turn orders, ${opts.seeds} seed(s)) · pilot: ${meta.pilot === "sharp" ? "Sharp vs Sharp" : "Steady vs Steady"} · ${meta.over} won · ${meta.draws} drawn · ${meta.stalls} stalls · ${meta.errors} refusals · ${meta.ops} ops resolved (${meta.unattributed} with no source card).`);
   if(meta.stallGames.length) L.push("", "**STALLS (a game that hit the step limit; replay with `selfplay.match(h0, h1, seed, first)` under Sharp):** " + meta.stallGames.join(" · "));
+  const ck = Object.entries(meta.checked || {}).sort((x, y) => y[1] - x[1]);
+  L.push("", `**THE ORACLE (P2):** ${ck.reduce((s, [, n]) => s + n, 0)} ops checked against the state after them (${ck.map(([k, n]) => k + " " + n).join(" · ")}) · **${(meta.contra || []).length} contradictions**.`);
+  if((meta.contra || []).length){
+    L.push("", "Replay: `selfplay.match(h0, h1, seed, first)` under Sharp vs Sharp, to the listed action index (0-based, every reduced action counts).", "");
+    const by = {};
+    for(const c of meta.contra){ const key = c.kind + " · " + c.src + " · " + c.why.replace(/-?\d+/g, "#"); (by[key] = by[key] || []).push(c); }
+    for(const [key, cs] of Object.entries(by).sort((x, y) => y[1].length - x[1].length)){
+      const c = cs[0];
+      L.push(`- **${key}** ×${cs.length} — first: ${c.h0} v ${c.h1} seed ${c.seed} first ${c.first} action ${c.step} (${c.action}): ${c.why}`);
+    }
+  }
+  const nz = Object.entries(meta.noops || {}).map(([k, n]) => { const [why, src] = k.split("\u0000"); return {why, src, n}; });
+  const byWhy = {};
+  for(const x of nz) (byWhy[x.why] = byWhy[x.why] || []).push(x);
+  const whys = Object.entries(byWhy).map(([why, xs]) => ({why, xs: xs.sort((p, q) => q.n - p.n), n: xs.reduce((s, x) => s + x.n, 0)})).sort((p, q) => q.n - p.n);
+  L.push("", `**NOOPS THAT RESOLVED IN PLAY (the honest-gap list P6–P11 start from):** ${nz.reduce((s, x) => s + x.n, 0)} resolutions of ${whys.length} reasons across ${new Set(nz.map(x => x.src)).size} cards (quiet noops — standing facts — left out). Each is a printed clause that resolved as a noop in a real game: its reason either names where it is honoured instead (a cost, a restriction, a static read elsewhere) or names a skip. P6–P11 confirm each one with a scene.`, "");
+  L.push("| times | reason (the noop's own words) | cards (times) |", "|---|---|---|");
+  for(const w of whys) L.push(`| ${w.n} | ${w.why.replace(/\|/g, "/")} | ${w.xs.map(x => `${x.src} (${x.n})`).join(" · ")} |`);
   L.push("");
   L.push("Per deck: **NEVER USED** = never played, blocked with or activated (pitching alone does not count) · **NEVER FIRED** = a printed clause the parser gives ops for, and no op of those kinds resolved from the card · **untracked** = a clause read without ops (restrictions, clash triggers, keywords applied in place), which this census cannot see. Each idle card or clause needs a scene that forces it (P6–P11) or an AI policy that uses it (P12).");
   L.push("");
@@ -161,10 +198,13 @@ function report(res, opts){
 
 /* Merge shard censuses (the `--jobs` run): counts add, games add, the card objects and equipped names union. */
 function merge(parts){
-  const C = {}, cardObj = {}, equipped = new Set(), meta = {games: 0, over: 0, draws: 0, stalls: 0, errors: 0, ops: 0, unattributed: 0, pilot: parts[0].meta.pilot, stallGames: []};
+  const C = {}, cardObj = {}, equipped = new Set(), meta = {games: 0, over: 0, draws: 0, stalls: 0, errors: 0, ops: 0, unattributed: 0, pilot: parts[0].meta.pilot, stallGames: [],
+    checked: {}, contra: [], noops: {}};
   for(const p of parts){
     for(const k of Object.keys(meta)) if(typeof meta[k] === "number") meta[k] += p.meta[k];
     meta.stallGames.push(...(p.meta.stallGames || []));
+    meta.contra.push(...(p.meta.contra || []));
+    for(const f of ["checked", "noops"]) for(const [k, n] of Object.entries(p.meta[f] || {})) meta[f][k] = (meta[f][k] || 0) + n;
     Object.assign(cardObj, p.cardObj);
     (p.equipped || []).forEach(n => equipped.add(n));
     for(const [n, r] of Object.entries(p.C)){
@@ -189,7 +229,7 @@ if(require.main === module){
     const all = opts.a.length ? opts.a : W.HEROES.map(h => h.k);
     const mine = all.filter((_, j) => j % n === i);
     const res = mine.length ? census({...opts, a: mine})
-      : {C: {}, cardObj: {}, equipped: new Set(), meta: {games: 0, over: 0, draws: 0, stalls: 0, errors: 0, ops: 0, unattributed: 0, pilot: opts.steady ? "steady" : "sharp", stallGames: []}};
+      : {C: {}, cardObj: {}, equipped: new Set(), meta: {games: 0, over: 0, draws: 0, stalls: 0, errors: 0, ops: 0, unattributed: 0, pilot: opts.steady ? "steady" : "sharp", stallGames: [], checked: {}, contra: [], noops: {}}};
     fs.writeFileSync(raw, JSON.stringify({...res, equipped: [...res.equipped]}));
     process.exit(0);
   }
@@ -205,7 +245,7 @@ if(require.main === module){
     const res = merge(parts);
     const out = report(res, opts);
     const m = res.meta;
-    console.log(`witness: ${m.games} games · ${m.stalls} stalls · ${m.errors} refusals · ${m.ops} ops · ${out.tot.unused} cards never used · ${out.tot.never} clauses never fired · ${out.tot.untracked} untracked · ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    console.log(`witness: ${m.games} games · ${m.stalls} stalls · ${m.errors} refusals · ${m.ops} ops · ${Object.values(m.checked).reduce((s, n) => s + n, 0)} checked · ${m.contra.length} contradictions · ${out.tot.unused} cards never used · ${out.tot.never} clauses never fired · ${out.tot.untracked} untracked · ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     if(flags.includes("--write")){
       const root = path.join(__dirname, "..");
       fs.writeFileSync(path.join(root, "WITNESS.md"), out.md);

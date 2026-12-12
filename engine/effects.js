@@ -195,8 +195,8 @@ function makeEffects(ctx){
   if(missing.length) throw new Error("effects.js: missing context — " + missing.join(", "));
   const {L, act, actMut, actorOf, bAct, bFoe, db, foe, foeMut,
          gy, gyDisc, had6ThisTurn, mkRune, openPrompt, tokSeq, typeAbbr, winCheck} = ctx;
-  /* THE WITNESS'S TAP (v7.95, ALPHA P1). OPTIONAL and test-side: `tools/witness.js` hands a `tap(srcName, op)` in the
-     context to count which printed ops actually resolved, and from which card. No board passes one, and the tap only
+  /* THE WITNESS'S TAP (v7.95, ALPHA P1). OPTIONAL and test-side: `tools/witness.js` hands a `tap(srcName, op, phase, state)` in the
+     context (phase "pre" then "post" around each op, P2) to count which printed ops actually resolved, and from which card. No board passes one, and the tap only
      LISTENS (it is called with copies of nothing and its answer is ignored), so play is unchanged with or without it. */
   const tap = typeof ctx.tap === "function" ? ctx.tap : null;
 
@@ -1460,9 +1460,9 @@ function makeEffects(ctx){
        ("…then draw a card") rides on that sheet as its continuation, so it
        cannot run before the card it follows has been chosen. */
     let _halt = false;
-    ops.forEach((op, _oi)=>{
-      if(_halt) return;
-      if(tap) tap(srcName, op);
+    /* ONE OP (v7.97, ALPHA P2): the body of the old loop, so the witness's tap can hear the state before AND after it
+       (an early `return` below only ends this op). The tap only listens: it reads `n`, never writes it. */
+    const _one = (op, _oi)=>{
       const [k,v] = op;
       if(k==="draw"){ const take=act(n).deck.slice(0,v); actMut(n).hand=[...act(n).hand,...take]; actMut(n).deck=act(n).deck.slice(v); if(take.length) n=L(n,`Drew ${take.length}.`); }
       /* AT RANDOM, AND SEEDED. Two peers and a replay must discard the SAME
@@ -3522,6 +3522,12 @@ function makeEffects(ctx){
       }
       /* the feed gets the reason WITHOUT the reader it names (parser.noopFeedText) */
       else if(k==="noop"){ if(!P.noopIsQuiet(v)) n=L(n,`${srcName}: ${P.noopFeedText(v)}.`); }
+    };
+    ops.forEach((op, _oi)=>{
+      if(_halt) return;
+      if(tap) tap(srcName, op, "pre", n);
+      _one(op, _oi);
+      if(tap) tap(srcName, op, "post", n);
     });
     return n;
   };

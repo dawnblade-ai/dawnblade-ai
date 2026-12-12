@@ -1,3 +1,15 @@
+## v7.97 — The witness's oracle: every effect checked against the board after it (ALPHA P2)
+
+- **`tools/oracle.js` (new):** `effects.runOps` now hands its optional tap the state before and after each op (the loop body
+  became `_one`; with no tap, play is unchanged). For draw, res, life, rune, token, buffNext, gaNext, ga, discardRandom and arcane
+  the oracle READS the state and asks whether the op did what it claims; a contradiction names its seed, hero pair, turn order and
+  action index. The arcane check is one-sided (damage beyond the printed amount, or life rising): the engine keeps no prevention
+  record, so less damage is not judged.
+- **The full Sharp census (578 games):** 12,364 ops checked, **0 contradictions**, 0 stalls, 0 refusals. `WITNESS.md` now also lists
+  the NOOPS THAT RESOLVED in play by reason and card (7,189 resolutions, 25 reasons, 73 cards): the list P6–P11 confirm, scene by scene.
+- Drill: `test/oracle.test.js` — each check passes on the real engine and fires on a skipped (arcane: doubled) branch; sabotaged
+  for real once (the draw branch taking one card fewer) and the draw case fails.
+
 ## v7.96 — The foe's hand count is right while it blocks; End turn mentions the arsenal (J53, J54)
 
 - **J53 (tester, iPhone, Dorinthea vs Viserai BW):** at the reaction step the backs under the foe's life bar showed 4 cards for a
