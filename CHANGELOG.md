@@ -1,3 +1,13 @@
+## v8.03 — Arakni's Agents on the mat (J55, part 1)
+
+- **The brood, on the board** (tester report J55): Arakni's mat shows her six Agents of Chaos as a stack beside her hero, with a count.
+  A tap opens all six (the pile sheet), each a tap from its card. Once she has become one, her hero cell IS that Agent (a tap reads
+  its card) and the stack shows it ringed; in the sheet it carries a "Now" mark.
+- **New judge reader `agentsNow(g, seat)`**: the class word off the hero's printed line (`build.becomeAgent`), the Agents by
+  `build.agentsOf` over the pool (the transformation's own name order), and the one the seat is now (`_brood`). Null for any other
+  hero. The mat asks it and reads no card text (`test/ui-mat.test.js`, +2 tests, sabotaged twice).
+- The brood spot is not one of the twelve CR zones: a free spot on the inner side of the hero, turned with the page.
+
 ## v8.02 — The tutorial coaches: the call and its why, the log, the tips switch, hero and keyword tips (ALPHA T3b)
 
 - **The Coach's call, with its WHY** (docs/TUTORIAL.md §4): in a tutorial, while the move is yours, a slim rail over the foe's half

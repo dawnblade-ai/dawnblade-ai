@@ -197,7 +197,7 @@ function Table(p){
       : html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`) : null}
     ${m.pile && SH.Pile ? (m.pile.pitch
       ? html`<${SH.Pile} pitch=${true} title=${m.pile.title} cards=${m.pitchZone} order=${m.pitchCan ? on.pitchMove : null} onDone=${m.pile.step ? on.pitchDone : null} onInspect=${on.pileInspect} onClose=${m.pile.step ? null : on.closePile}/>`
-      : html`<${SH.Pile} title=${m.pile.title} cards=${m.pile.cards} onInspect=${on.pileInspect} onClose=${on.closePile}/>`) : null}
+      : html`<${SH.Pile} title=${m.pile.title} cards=${m.pile.cards} note=${m.pile.note} mark=${m.pile.mark} onInspect=${on.pileInspect} onClose=${on.closePile}/>`) : null}
     ${m.insp ? html`<${SH.Inspect} card=${m.insp.card} where=${m.insp.where} onClose=${on.close}/>` : null}
     ${m.menu ? html`<${SH.Menu} onClose=${on.close} onNew=${on.newGame}/>` : null}
     ${on.anc && root.DawnUIAnnounce ? html`<${root.DawnUIAnnounce.Announcer} ...${on.anc}/>` : null}
@@ -317,7 +317,8 @@ function Live(p){
     const asked = SH.sheetOf(v0, {seat: me, legal: L, coach});
     /* THE MAT PAGES (ui/mat.js): both boards modelled from this one view, once per change, so a pan mounts nothing */
     if(root.DawnUIMat && root.DawnUIMat.model){
-      const mctx = who => ({viewer: me, game: {slotOf: game.slotOf, gearDef: game.gearDef}, pow: uid => { const e = J.effPowerNow(state, who, uid, "weapon"); return e ? e.power : null; }, hero: s.heroCard ? s.heroCard(who) : null, name: ctx.name(who)});
+      const mctx = who => ({viewer: me, game: {slotOf: game.slotOf, gearDef: game.gearDef}, pow: uid => { const e = J.effPowerNow(state, who, uid, "weapon"); return e ? e.power : null; }, hero: s.heroCard ? s.heroCard(who) : null, name: ctx.name(who),
+        brood: (() => { try { return J.agentsNow ? J.agentsNow(state, who) : null; } catch(e){ return null; } })()});
       try { m0.mats = {you: root.DawnUIMat.model(v0, me, mctx(me)), opp: root.DawnUIMat.model(v0, 1 - me, mctx(1 - me))}; } catch(e){ m0.mats = null; }
     }
     m0.sheet = asked || (m0.primary.stuck ? SH.stuckSheet(v0, {seat: me, legal: L, coach, moves: J.moves(state, me)}) : null);
@@ -403,7 +404,7 @@ function Live(p){
     /* the bout's portraits: your board, their board; the same portrait again, home */
     por: who => e => { if(e && e.stopPropagation) e.stopPropagation(); if(ui.insp || ui.menu || ui.pile || RT.live.paused || RT.live.sheeted) return; RT.pager.go(RT.pager.g.page === who ? HOME : who, "portrait"); },
     /* what a mat page may do (docs/crescendo/MAT.md, the contract) */
-    mat: {inspect: (card, where) => open(card, where), pile: (title, cards, opt) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards, pitch: !!(opt && opt.pitch)}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
+    mat: {inspect: (card, where) => open(card, where), pile: (title, cards, opt) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards, pitch: !!(opt && opt.pitch), note: (opt && opt.note) || null, mark: (opt && opt.mark) || null}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
     /* the selected hand card one place left (-1) or right (+1): this viewer's order, the selection stays */
     order: (i, dir, keep) => { const z = m.hand.map(x => x.card.uid), j = i + dir; if(j < 0 || j >= z.length) return;
       const t = z[i]; z[i] = z[j]; z[j] = t;

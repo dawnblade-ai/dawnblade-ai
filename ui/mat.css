@@ -66,7 +66,7 @@ html[data-band="compact"] .mat-page .mb{--gt:32px}
 .mat-page .fp{position:absolute;inset:0;transform:translateX(calc(var(--sd) * var(--i) * 9px))}
 .mat-page .fp .cd{box-shadow:var(--e2),inset 0 0 0 1px var(--card-edge)}
 /* the deck and the piles: a second card edge under the first */
-.mat-page .z-deck .mc::before,.mat-page .z-gy .mc::before,.mat-page .z-banish .mc::before,.mat-page .z-soul .mc::before{content:"";position:absolute;inset:0;transform:translate(calc(var(--sd) * 3px),3px);border-radius:3px;background:#0b1019;box-shadow:0 0 0 1px #000}
+.mat-page .z-deck .mc::before,.mat-page .z-brood .mc:not(.ring)::before,.mat-page .z-gy .mc::before,.mat-page .z-banish .mc::before,.mat-page .z-soul .mc::before{content:"";position:absolute;inset:0;transform:translate(calc(var(--sd) * 3px),3px);border-radius:3px;background:#0b1019;box-shadow:0 0 0 1px #000}
 
 /* ---- stamps, counts and badges: UPRIGHT, drawn in the cell, never inside the turned card ---- */
 .mat-page .vis{position:absolute;inset:0;pointer-events:none}
@@ -88,6 +88,10 @@ html[data-band="compact"] .mat-page .mb{--gt:32px}
 .mat-page .z-soul{transform:translateX(calc(var(--sd) * var(--L) * .58))}
 .mat-page .z-soul::before{display:none}
 .mat-page .z-hero{z-index:1}
+/* the brood (J55): Arakni's Agents beside her, a stack and a count; the one she is now, ringed */
+.mat-page .z-brood .zl.bl{position:absolute;inset:auto;opacity:1;z-index:7;left:50%;transform:translateX(-50%);top:-9px;height:18px;padding:0 6px;border-radius:9px;background:var(--mat-0);color:var(--ink-1);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 0 0 1px var(--rail)}
+.mat-page.opp .z-brood .zl.bl{top:auto;bottom:-9px}
+.mat-page .z-brood.now .mc.ring .cd{box-shadow:var(--e2),0 0 0 2px var(--brass),inset 0 0 0 1px var(--card-edge)}
 .mat-page .mz.z-weapon,.mat-page .mz.z-weapon2,.mat-page .mz.z-hero,.mat-page .mz.z-arsenal{}
 .mat-page .mz[data-tap]{cursor:pointer}
 .mat-page .mz.pressed .mc{transform:scale(.97)}
@@ -101,6 +105,8 @@ html[data-band="compact"] .mat-page .mb{--gt:32px}
 .pilelayer .pile .ph .x{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--mat-0);box-shadow:inset 0 0 0 1px var(--rail);flex:none}
 .pilelayer .pile .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
 .pilelayer .pile .grid>div{position:relative;min-width:0;aspect-ratio:1/1.3966}
+.pilelayer .pile .grid>div.mk .cd{box-shadow:0 0 0 2px var(--brass)}
+.pilelayer .pile .mkb{position:absolute;z-index:3;left:50%;top:-6px;transform:translateX(-50%);height:18px;padding:0 6px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;pointer-events:none}
 .pilelayer .pile .cd{--w:100%;width:100%;height:100%;border-radius:4px;box-shadow:var(--e1),inset 0 0 0 1px var(--card-edge)}
 .pilelayer .pile .cd[data-tap]{cursor:pointer}
 .pilelayer .sheet.pile.ft{max-height:calc(var(--vh) - var(--h-bout) - var(--safe-b) - 92px)}

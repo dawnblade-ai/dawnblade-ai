@@ -39,6 +39,10 @@ const CELLS = Object.keys(GRID);
 /* THEIR page is yours turned 180 degrees: computed, never a second table */
 const turn = g => ({col: 2 - g.col, row: 6 - g.row});
 const place = (cell, who) => who === "you" ? GRID[cell] : turn(GRID[cell]);
+/* THE BROOD (J55): a hero who may become an Agent (Arakni) shows the Agents beside her, on the inner side of the hero. Not one of the
+   twelve CR zones, so not in GRID: a spot no zone uses, turned with the page like every cell. */
+const BROOD = Object.freeze({col: 2, row: 3});
+const placeBrood = who => who === "you" ? BROOD : turn(BROOD);
 
 const LABEL = {legs: "Legs", chest: "Chest", head: "Head", arms: "Arms", weapon: "Weapon", weapon2: "Weapon 2", arsenal: "Arsenal",
                hero: "Hero", pitch: "Pitch", deck: "Deck", gy: "Graveyard", banish: "Banished"};
@@ -91,11 +95,17 @@ function model(v, owner, ctx){
   const arsUp = !!(sd.arsenal && sd.arsenal._faceUp), arsSeen = !!(sd.arsenal && !sd.arsenal.hidden && mine);
   if(sd.arsenal) cells.arsenal = {card: arsSeen ? sd.arsenal : null, back: !arsSeen, n: 1, spent: false,
     face: arsSeen, fan: [], down: mine && !arsUp, up: arsUp};
-  const hc = ctx.hero || null;
+  /* the brood: judge `agentsNow` (the Agents this hero may become, sorted by name, and the one it IS now); copies carry their own uid */
+  const br = ctx.brood && ctx.brood.agents && ctx.brood.agents.length ? ctx.brood : null;
+  const agents = br ? br.agents.map((c, i) => ({...c, uid: "agent" + owner + "-" + i, now: c.name === br.now})) : [];
+  const nowA = agents.find(c => c.now) || null;
+  const hc = nowA || ctx.hero || null;
   return {
     who: mine ? "you" : "opp", owner, title: mine ? "Your board" : firstName(ctx.name || sd.name),
     counts: {hand: (sd.hand || []).length, int: sd.int != null ? sd.int : 0},
-    hero: {card: hc, key: sd.heroKey || null, name: firstName(sd.hero || sd.name), tapped: !!sd.heroTapped, counters: ctrOf(sd, hc && hc.uid), soulN: soul.length},
+    hero: {card: hc, key: sd.heroKey || null, name: firstName(sd.hero || sd.name), tapped: !!sd.heroTapped, counters: ctrOf(sd, hc && hc.uid), soulN: soul.length,
+      agent: nowA ? nowA.name : null},
+    brood: br ? {cls: br.cls, cards: agents, now: nowA ? nowA.name : null} : null,
     cells,
     /* newest first; an intimidated card is a back in the banished zone */
     piles: {gy: grave.slice().reverse(), banish: inti.concat(banish.slice().reverse()), pitch: pitch.slice().reverse(), soul: soul.slice().reverse()}
@@ -154,13 +164,31 @@ function Hero(p){
   const {m, on} = p, who = m.who, h = m.hero, g = place("hero", who), F = K.Face;
   /* a tap opens the HERO SHEET (ui/hero.js: the deck, its rules, its coverage) when this page holds the hero's deck; else Inspect */
   const HS = root.DawnUIHero, sheet = h.card && HS && h.key && HS.has(h.key);
-  const act = h.card ? () => { if(!(sheet && HS.show(h.key))) on.inspect(h.card, who === "you" ? "Your hero" : "Their hero"); } : null;
+  /* a hero who has BECOME an Agent (J55) is that Agent: the tap reads its card, the deck sheet waits for the brood */
+  const act = h.card ? () => { if(h.agent || !(sheet && HS.show(h.key))) on.inspect(h.card, (who === "you" ? "Your hero" : "Their hero") + (h.agent ? ", an Agent now" : "")); } : null;
   return html`<div class=${"mz z-hero" + (h.card ? " occ" : "")} data-b=${"mat-" + who + "-hero"} data-tap=${act ? "" : undefined}
       style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (2 * g.row + 1)} aria-label=${"Hero, " + h.name}
       ...${act ? tapOf(act, act) : {}}>
     ${h.card ? html`<div class=${"mc" + (h.tapped ? " spent" : "") + " ring"}><${F} muid=${h.card.uid != null ? h.card.uid : who + "-hero"} card=${h.card} cls="mm" place="none"/></div>`
       : html`<span class="zl hn">${h.name}<small>Hero</small></span>`}
     ${h.counters.length ? html`<span class="ctrs">${h.counters.map(x => html`<span class="ctr">${x[0]} ${x[1]}</span>`)}</span>` : null}
+  </div>`;
+}
+
+/* THE BROOD (J55): the Agents stacked beside the hero, a count; once the hero IS one, that Agent's face, ringed. A tap browses all of
+   them (the pile sheet), the one she is now marked */
+function Brood(p){
+  const {m, on} = p, who = m.who, b = m.brood, g = placeBrood(who), F = K.Face;
+  if(!b) return null;
+  const now = b.cards.find(c => c.now);
+  const nm = "Agents of " + b.cls.replace(/^./, c => c.toUpperCase());
+  const act = () => on.pile((who === "you" ? "Your " : "Their ") + nm, b.cards, {note: now ? "Now " + now.name : "Becomes one at random", mark: now ? now.uid : null});
+  return html`<div class=${"mz z-brood occ" + (now ? " now" : "")} data-b=${"mat-" + who + "-brood"} data-tap aria-label=${nm + ", " + b.cards.length + (now ? ", now " + now.name : "")}
+      style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (2 * g.row + 1)} ...${tapOf(act, null)}>
+    ${now ? html`<div class="mc ring"><${F} muid=${now.uid} card=${now} cls="mm" place="none"/></div>`
+      : html`<${Piece} c=${{card: b.cards[0]}} who=${who} muid=${who + "-brood"}/>`}
+    <span class="cnt">${b.cards.length}</span>
+    <span class="zl bl">Agents</span>
   </div>`;
 }
 
@@ -198,10 +226,11 @@ function Mat(p){
     <div class="mb"><div class="mg">
       ${CELLS.filter(k => k !== "hero").map(k => html`<${Cell} key=${k} m=${m} k=${k} on=${on}/>`)}
       <${Soul} m=${m} on=${on}/>
+      <${Brood} m=${m} on=${on}/>
       <${Hero} m=${m} on=${on}/>
     </div></div>
   </section>`;
 }
 
-return {GRID, CELLS, place, turn, LABEL, model, Mat, Cell, Hero, Soul, Head, PAGES};
+return {GRID, CELLS, place, turn, BROOD, placeBrood, LABEL, model, Mat, Cell, Hero, Soul, Brood, Head, PAGES};
 });

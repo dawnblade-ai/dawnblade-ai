@@ -264,3 +264,41 @@ test("M6 J24: a weapon's mat stamp is its live power (effPowerNow), marked when 
   assert.strictEqual(live.pow, 2, "against a marked hero it swings for 2");
   assert.deepStrictEqual(lst.find(s => s[0] === "pow"), ["pow", 2, "up"]);
 });
+
+/* ---------- the brood (J55): Arakni's Agents beside her, from the judge's reader, never card text ---------- */
+
+test("the brood: a hero who may become an Agent shows them all beside her; once she is one, the hero cell is that Agent", () => {
+  const J = env.DawnJudge, B = env.DawnBuild;
+  const st = deal("arakni", "kayo", "1");
+  const a = J.agentsNow(st, 0);
+  assert.strictEqual(a.cls, "chaos", "the class word comes off her printed line");
+  assert.strictEqual(a.agents.length, 6, "the six Chaos Demi-Heroes of the pool");
+  assert.deepStrictEqual(a.agents.map(c => c.name), a.agents.map(c => c.name).slice().sort((x, y) => x.localeCompare(y)), "in the transformation's own order");
+  assert.strictEqual(a.now, null, "at home she is herself");
+  assert.strictEqual(J.agentsNow(st, 1), null, "a hero with no brood has none");
+  const home = modelOf(st, 0, { brood: a });
+  assert.strictEqual(home.brood.cards.length, 6);
+  assert.ok(home.brood.cards.every(c => /^agent0-\d$/.test(c.uid) && !c.now), "copies carry their own uids; none is her yet");
+  assert.strictEqual(home.hero.agent, null);
+  assert.strictEqual(modelOf(st, 1, { brood: J.agentsNow(st, 1) }).brood, null, "no brood cell for Kayo");
+  /* the transformation, as effects.js makes it: the Agent's ability half over the build, `_brood` keeping her home record */
+  const b = J.bOf(st, 0), pick = B.agentsOf(J.getDb ? J.getDb() : null, "chaos")[3] || null;
+  const rec = pick || { n: a.agents[3].name, tx: a.agents[3].tx, tt: a.agents[3].tt };
+  const st2 = { ...st, builds: [Object.assign({}, b, B.heroAbilities(rec, rec.n), { _brood: b.heroRec }), st.builds[1]] };
+  const a2 = J.agentsNow(st2, 0);
+  assert.strictEqual(a2.now, a.agents[3].name, "the one she IS now");
+  assert.strictEqual(a2.agents.length, 6, "an Agent still reads its brood through her home record");
+  const m2 = modelOf(st2, 0, { brood: a2, hero: { name: "Arakni, Web of Deceit", uid: "h" } });
+  assert.strictEqual(m2.hero.agent, a.agents[3].name);
+  assert.strictEqual(m2.hero.card.name, a.agents[3].name, "the hero cell shows the Agent she has become");
+  assert.deepStrictEqual(m2.brood.cards.filter(c => c.now).map(c => c.name), [a.agents[3].name], "exactly one marked");
+});
+
+test("the brood sits where no zone does, turned with the page; the table asks the judge for it", () => {
+  const seen = new Set(Object.values(M.GRID).map(g => g.col + "," + g.row));
+  assert.ok(!seen.has(M.BROOD.col + "," + M.BROOD.row), "the brood spot is free on your page");
+  assert.deepStrictEqual({ ...M.placeBrood("opp") }, M.turn(M.BROOD), "and turned on theirs");
+  assert.ok(!("brood" in M.GRID), "not one of the twelve CR zones");
+  assert.ok(/brood:[^\n]*J\.agentsNow\(state, who\)/.test(read("ui/table.js")), "the table passes the judge's reader");
+  assert.ok(!/demi-hero|chaos/i.test(read("ui/mat.js").replace(/\/\*[\s\S]*?\*\//g, "")), "the mat reads no card text");
+});

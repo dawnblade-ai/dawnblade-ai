@@ -3789,6 +3789,17 @@ function linkNow(g){
   return {power, wall: t.wall, vals: t.vals, n: Math.max(0, power - t.wall)};
 }
 
+/* ARAKNI'S BROOD NOW (J55): a hero that prints "you become a random Agent of <class>" — the class word `build.becomeAgent` reads off
+   the printed line — and the Agents it may become, by `build.agentsOf` over the pool (sorted by name, the transformation's own
+   order), with the one this seat IS now (`_brood` keeps the home record while it is an Agent; null at home). Null for any hero
+   with no brood. The builds are public (both heroes are on the table), so a seat's view answers it; the mat asks it, never card text. */
+function agentsNow(g, seat){
+  const b = bOf(g, seat), home = b._brood ? BD.heroAbilities(b._brood, b._brood.n) : b, cls = home && home.becomeAgent;
+  if(!cls) return null;
+  const agents = BD.agentsOf(getDb(), cls).map(c => (C.resolveEntry(getDb(), {name: c.n, p: 0, code: null, q: 1}) || null)).filter(Boolean);
+  return {cls, agents, now: b._brood && b.heroRec ? b.heroRec.n : null};
+}
+
 /* THE LINK'S KEYWORDS NOW (T3b, docs/TUTORIAL.md §3): which of `names` the attack in flight has at this moment, by the parser's
    keyword predicate (`hasKwNow`: printed, and not gated behind an if/unless) or by what the link itself carries from a grant
    taken at declaration: a one-card cap on `pend.defCap` (`hand` = dominate, `action` = overpower, `parser.defCap`'s counted sets)
@@ -6332,7 +6343,7 @@ function moves(g, seat){
 }
 
 return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */
