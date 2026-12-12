@@ -7,6 +7,9 @@
 - `ui/session.js` lost its Dummy seat (`DUMMY`, `modes().dummy`, the surface's `dummy` flag, the vanilla deal); the Circuit still
   shows a Dummy record from before, only where one exists, and does not offer to replay it.
 - The classic board (`?ui=classic`, unlinked) keeps its Dummy as the internal regression harness (CLAUDE.md, CEO default).
+- **A shipped bug, fixed first:** a game could end with NO result screen. The ON HIT chip's card finder (`ui/model.js` `seenCard`, J37)
+  treated the arsenal (one card) as a list and threw whenever a side held an arsenal card; UI chaos found it in 4 of 19 games (also on
+  v7.97). Drill: `test/ui-seencard.test.js` (sabotaged: the old line fails it).
 - Drills: `test/ui-session.test.js` (`?foe=dummy` seats a hero; the mirror deals the same deck to both seats and plays out clean),
   `test/ui-flow.test.js` (the Tutorial leads; no row names the Dummy); `tools/ui-flow-drive.js`'s `tutorialJourney` replaces
   `dummyJourney`; `tools/ui-hero-drive.js` and `tools/ui-chaos.js` follow.

@@ -67,7 +67,8 @@ const selI0 = (sel, selArs, hand) => { const u = selArs ? selArs.uid : sel && se
    your own hand) — a name the view cannot place stays a name (`judge.hitNow`'s `more`) */
 function seenCard(v, name){
   const hit = c => c && c.name === name && !c.hidden ? c : null;
-  const zone = z => (z || []).map(x => x && x.card ? x.card : x).find(hit) || null;
+  /* the arsenal is ONE card (an object or null), not a list: `.map` on it threw, and the game ended with no result screen (v7.98, ui-chaos) */
+  const zone = z => (Array.isArray(z) ? z : z && typeof z === "object" ? [z] : []).map(x => x && x.card ? x.card : x).find(hit) || null;
   if(v.pend && hit(v.pend.card)) return v.pend.card;
   const f = zone(v.chainCards) || zone((v.stack || []).map(e => e && e.card));
   if(f) return f;
@@ -336,5 +337,5 @@ function model(v, ctx){
   };
 }
 
-return {model, pillOf, permsOf, firstName, cap};
+return {model, pillOf, permsOf, firstName, cap, seenCard};
 });
