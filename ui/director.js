@@ -901,6 +901,8 @@ function create(opts) {
     },
     speed: function (x) { if (x !== undefined) { sp = speedOf(x); spArg = x; } return spArg === undefined ? "standard" : spArg; },
     reduce: function (v) { rmSet = v == null ? null : !!v; return rm(); },
+    /* reduced: read whether motion is reduced now, changing nothing (reduce() with no argument clears the switch) */
+    reduced: function () { return rm(); },
     /* warm: set will-change ahead of a beat (cap 12 elements) */
     warm: function (beat) { warm(beat); },
     depth: function () { return queue.length + (cur ? 1 : 0); },

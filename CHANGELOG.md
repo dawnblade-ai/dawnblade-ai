@@ -1,3 +1,13 @@
+## v8.04 — The die rolls (J55, part 2)
+
+- **A real roll at the sit-down** (tester report J55): the die no longer sits still on five. It hops and tumbles in the coin's slot,
+  its face turning as it goes, and lands: on six when you won the roll, on two when you lost it. Cosmetic only: who won is still the
+  engine's seeded call (`DawnUISession.coinCall`).
+- **Reduced motion** (MOTION.md §1.5, the OS setting or the director's switch): no tumble; the die shows its landing face at once. The
+  director gained a read-only `reduced()` (its `reduce()` with no argument clears the switch).
+- `DawnUIFlow.dieRoll(won)` is pure (`test/ui-flow.test.js`, +1, sabotaged twice); `tools/ui-flow-drive.js` rematch checks the face
+  changes at least four times and lands on the roll's face (Chromium + WebKit at 393x852, reduced motion too).
+
 ## v8.03 — Arakni's Agents on the mat (J55, part 1)
 
 - **The brood, on the board** (tester report J55): Arakni's mat shows her six Agents of Chaos as a stack beside her hero, with a count.

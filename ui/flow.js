@@ -116,6 +116,44 @@ function seatingLocal(call, foeName, chosen){
   var f = call.first;
   return {label: "The roll", text: f === 0 ? "You go first" : (foeName || "They") + " goes first", first: f, choices: null, ready: true, coin: true, die: true, won: call.winner === 0, chosen: chosen || null};
 }
+/* THE DIE (J55b, user 2026-12-12: "a livelier roll"): what the F4 die shows as it tumbles and where it lands. Cosmetic only: the
+   engine's call (DawnUISession.coinCall) decides who won, and the die lands high when you won it, low when you lost. Pure, so a
+   drill reads it: {faces: the tumble's faces in order (never the same face twice running), land: the face it rests on}. */
+var PIPS = {1: [[24, 24]], 2: [[15, 15], [33, 33]], 3: [[15, 15], [24, 24], [33, 33]], 4: [[15, 15], [33, 15], [15, 33], [33, 33]],
+  5: [[15, 15], [33, 15], [24, 24], [15, 33], [33, 33]], 6: [[15, 14], [33, 14], [15, 24], [33, 24], [15, 34], [33, 34]]};
+function dieRoll(won, n){
+  var land = won ? 6 : 2, faces = [], f = land;
+  n = n == null ? 8 : n;
+  for(var i = 0; i < n; i++){
+    f = (f + 2 + (i % 3)) % 6 + 1;
+    while(f === land || f === faces[i - 1]) f = f % 6 + 1;   /* never the landing face early, never twice running */
+    faces.push(f);
+  }
+  faces.push(land);
+  return {faces: faces, land: land};
+}
+/* the die itself: it tumbles in the coin's slot when the sit-down opens (the faces change as it turns, then it lands); in reduced
+   motion (MOTION.md §1.5: the OS setting or the director's switch) it shows its landing face at once. The tumble rides the svg, so
+   the director's own coin beat (which moves the wrapper) composes with it. */
+var TUMBLE_AT = 800, TUMBLE_MS = 640;
+function Die(p){
+  var r = dieRoll(p.won), fs = useState(r.faces[0]), face = fs[0], setFace = fs[1], svg = useRef(null);
+  useEffect(function(){
+    var d = p.director, rm = false, ts = [], anim = null;
+    try { rm = d && d.reduced ? d.reduced() : !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e){ rm = false; }
+    if(rm){ setFace(r.land); return; }
+    var step = TUMBLE_MS / r.faces.length;
+    r.faces.forEach(function(f, i){ ts.push(setTimeout(function(){ setFace(f); }, TUMBLE_AT + Math.round(i * step))); });
+    try {
+      if(svg.current && svg.current.animate) anim = svg.current.animate([
+        {transform: "translateY(0) rotate(0deg) scale(1)"}, {transform: "translateY(-46px) rotate(260deg) scale(1.08)", offset: .35},
+        {transform: "translateY(0) rotate(540deg) scale(1)", offset: .7}, {transform: "translateY(-10px) rotate(650deg) scale(1)", offset: .85},
+        {transform: "translateY(0) rotate(720deg) scale(1)"}], {duration: TUMBLE_MS, delay: TUMBLE_AT, easing: "cubic-bezier(.2,.7,.3,1)"});
+    } catch(e){ anim = null; }
+    return function(){ ts.forEach(clearTimeout); if(anim) try { anim.cancel(); } catch(e){} };
+  }, [p.won]);
+  return html`<svg ref=${svg} viewBox="0 0 48 48" aria-hidden="true" data-face=${face}><rect x="5" y="5" width="38" height="38" rx="9" fill="#F5F0E4" stroke="#0A0E10" stroke-opacity=".5" stroke-width="2"/><g fill="#0A0E10">${PIPS[face].map(function(c){ return html`<circle cx=${c[0]} cy=${c[1]} r="3.4"/>`; })}</g></svg>`;
+}
 function seatingNet(s, foeName){
   var w = s.awaiting ? s.awaiting() : null, c = s.coin ? s.coin() : null, me = s.seat;
   if(w === "throw") return {label: "The throw", text: "Throw", first: null, choices: THROW_CHOICES, ready: false, coin: true};
@@ -316,7 +354,7 @@ function SitDown(p){
       ${p.note ? html`<div class="gnote" data-b="sit-note"><span class="lab">Your note</span><p>${p.note}</p></div>` : null}
       ${p.net || fixFoe ? null : html`<span class="swap" style="right:var(--gut);top:calc(46% - 56px)"><span class="tp">Tap to </span>swap ›</span>`}
       ${sg.coin ? (sg.die
-        ? html`<div class="coin die" ref=${coin} data-b="coin" aria-label="The roll"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="9" fill="#F5F0E4" stroke="#0A0E10" stroke-opacity=".5" stroke-width="2"/><g fill="#0A0E10"><circle cx="15" cy="15" r="3.4"/><circle cx="33" cy="15" r="3.4"/><circle cx="24" cy="24" r="3.4"/><circle cx="15" cy="33" r="3.4"/><circle cx="33" cy="33" r="3.4"/></g></svg></div>`
+        ? html`<div class="coin die" ref=${coin} data-b="coin" aria-label="The roll"><${Die} won=${!!sg.won} director=${p.director}/></div>`
         : html`<div class="coin" ref=${coin} data-b="coin"><div class="face hero" style=${bg(coinArt)}>${coinArt ? "" : "?"}</div></div>`) : null}
       <div class="slab" ref=${win} data-b="slab"><span class="lab">${sg.label || "Ready"}</span><b>${sg.text}</b></div>
       ${sg.choices ? html`<div class="seatpick" data-b="seatpick">${sg.choices.map(function(c){ return html`<button class="btn sec" data-tap data-b=${"pick-" + c.id} onClick=${function(){ p.onChoose(c.id); }}>${c.label}</button>`; })}</div>` : null}
@@ -441,6 +479,6 @@ function Waiting(p){
   return html`<div class="scr f9" data-b="waiting">${v === "quiet" && !solo ? body : solo ? html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}` : html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return {Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
+return {Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
         catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, K_SPEED: K_SPEED, K_COACH: K_COACH, K_WAY: K_WAY};
 });

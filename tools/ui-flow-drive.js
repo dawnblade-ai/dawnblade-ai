@@ -691,6 +691,12 @@ async function rematchJourney(pw, browser, engine, vp, o){
     if(!/goes first|go first/i.test(t)) bad.push('the rematch roll says "' + t + '"'); else steps.push('the roll: "' + t + '"');
     const lab = await page.evaluate(() => ({ l: document.querySelector('[data-b="slab"] .lab').textContent, die: !!document.querySelector('[data-b="coin"].die') }));
     if(!/^the roll$/i.test(lab.l) || !lab.die) bad.push("a local table decides first with THE ROLL and a die: " + JSON.stringify(lab));
+    /* J55b: the die TUMBLES (its face changes while it turns), then lands high if you won the roll, low if you lost it (DawnUIFlow.dieRoll) */
+    const seen = await page.evaluate(() => new Promise(res => { const f = new Set(), t0 = Date.now(), iv = setInterval(() => {
+      const s = document.querySelector('[data-b="coin"].die svg'); if(s) f.add(s.getAttribute("data-face"));
+      if(Date.now() - t0 > 1900){ clearInterval(iv); res({ faces: f.size, land: s && s.getAttribute("data-face") }); } }, 30); }));
+    if(seen.faces < 4) bad.push("the die does not tumble: " + JSON.stringify(seen)); else steps.push("the die tumbled through " + seen.faces + " faces, landed on " + seen.land);
+    if(!["6", "2"].includes(seen.land)) bad.push("the die did not land on the roll's face: " + JSON.stringify(seen));
     await page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 4000 }).catch(() => bad.push("SHUFFLE UP is not lit after a rematch"));
     await tapB(page, "shuffle"); await need('[data-b="bout"]', "a fresh table");
     const fresh = await page.evaluate(() => { const s = window.DawnUIApp.session(); return { other: s !== window.__first, over: !!s.state().over, seed: s.pick.seed }; });

@@ -55,6 +55,17 @@ test("the coin: the winner chooses; the AI winner always goes first", () => {
   assert.deepEqual([d.coin, d.die], [true, true]);
 });
 
+test("J55b: the die tumbles through changing faces and lands high when you won the roll, low when you lost it", () => {
+  for(const won of [true, false]){
+    const r = F.dieRoll(won);
+    assert.equal(r.land, won ? 6 : 2);
+    assert.equal(r.faces[r.faces.length - 1], r.land, "the tumble ends on the landing face");
+    assert.ok(r.faces.length >= 6, "a real tumble, not a cut: " + r.faces.length);
+    r.faces.forEach((f, i) => { assert.ok(f >= 1 && f <= 6, "a die face: " + f); if(i) assert.notEqual(f, r.faces[i - 1], "a face never repeats as it turns"); });
+    assert.ok(r.faces.slice(0, -1).every(f => f !== r.land), "it lands, it does not hover on the result early");
+  }
+});
+
 const fake = o => ({networked: true, server: false, seat: 0, phase: () => o.phase, state: () => o.state === undefined ? null : o.state, lobby: () => o.lobby || null,
   awaiting: () => o.awaiting || null, coin: () => o.coin || null, ...o.extra});
 test("netStage: where a networked table is in its life", () => {
