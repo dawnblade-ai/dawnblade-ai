@@ -1,5 +1,29 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 76 — CEO session_013xG9xAamoUmwixxpoumoq7, 2026-12-12, at v8.04)
+
+**MODEL: opus · EFFORT: medium · NOW: J55c, the table's silent moments given lines (`ALPHA-TIMELINE.md:152`, part 3). Then S1.**
+
+**DONE (handoff 76, v8.04 live): J55 part 2, the die rolls.** `ui/flow.js`: pure `dieRoll(won)` (beside `seatingLocal`) → `{faces, land}`;
+lands on 6 if you won the roll, 2 if you lost (cosmetic, the engine's `coinCall` still decides); the `Die` component tumbles in the coin
+slot at 800 ms for 640 ms (WAAPI on the svg, so the director's `start` beat on the wrapper composes), faces changing; reduced motion shows
+the landing face at once. `ui/director.js` gained a read-only `reduced()` (its `reduce()` with no argument CLEARS the switch: never call it
+to read). Drill `test/ui-flow.test.js` +1 (sabotaged twice); `tools/ui-flow-drive.js` rematchJourney now asserts ≥ 4 faces seen and the
+landing face. A scratch drive at 393x852, Chromium + WebKit, normal and reduced motion: tumbles 9 faces / lands at once. Gate: 5092 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean;
+livecheck ALL PASS; server fn v356. J55 stays `fixed` (the tester sees it).
+
+**NOW — J55c (opus · medium), the silent moments:**
+1. **The census:** a scratch drive (or headless: `require("./tools/reports.js").replay` / `npm run play`'s seeds) that steps games and
+   logs every state change for which `engine/announce.js` `say(step, viewer)` (:255; its EVENTS table + `eventVoice` :187) returns no line.
+   Count by kind (zone moves, counters, life, tokens, equipment destroyed, arsenal, …); print the top ten.
+2. **The worst few given a line**, in `announce.js` (it is engine code: the feed-voice rules, `sv`/`sp`, never naming the unseen —
+   `HIDDEN-HANDS.md`). Drills: `test/helpers/voice.js` (`noopvoice`/`feedvoice`), plus one per new line, sabotaged.
+   The table's log reads it at `ui/app.js:183`, the slabs at `ui/announce-view.js:65`.
+If the census alone fills the thread, ship it as a tool (`tools/silence.js`) and pass the lines on.
+**THEN — S1** (opus · high, the strategy miner). RUN ORDER: … J55 ✅ (1 v8.03, 2 v8.04) → **J55c** → S1 → P4 → P5 → P6 → S2 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 75 — CEO session_013xG9x8Cez6XNjrPUiHzUVw, 2026-12-12, at v8.03)
 
 **MODEL: opus · EFFORT: medium · NOW: J55b, F4's die roll animated + the silent moments given lines (`ALPHA-TIMELINE.md:152`). Then S1.**

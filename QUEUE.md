@@ -5,27 +5,29 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 76 — CEO session_013xG9xAamoUmwixxpoumoq7, 2026-12-12, at v8.04)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 77 — CEO session_013xG9xADvBbAhdpDy7qMUVx, 2026-12-12, at v8.05)
 
-**MODEL: opus · EFFORT: medium · NOW: J55c, the table's silent moments given lines (`ALPHA-TIMELINE.md:152`, part 3). Then S1.**
+**MODEL: opus · EFFORT: high · NOW: S1, the strategy miner (`ALPHA-TIMELINE.md:153`; J57 is the row under it). Then J57 (autosave), opus · medium.**
 
-**DONE (handoff 76, v8.04 live): J55 part 2, the die rolls.** `ui/flow.js`: pure `dieRoll(won)` (beside `seatingLocal`) → `{faces, land}`;
-lands on 6 if you won the roll, 2 if you lost (cosmetic, the engine's `coinCall` still decides); the `Die` component tumbles in the coin
-slot at 800 ms for 640 ms (WAAPI on the svg, so the director's `start` beat on the wrapper composes), faces changing; reduced motion shows
-the landing face at once. `ui/director.js` gained a read-only `reduced()` (its `reduce()` with no argument CLEARS the switch: never call it
-to read). Drill `test/ui-flow.test.js` +1 (sabotaged twice); `tools/ui-flow-drive.js` rematchJourney now asserts ≥ 4 faces seen and the
-landing face. A scratch drive at 393x852, Chromium + WebKit, normal and reduced motion: tumbles 9 faces / lands at once. Gate: 5092 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean;
-livecheck ALL PASS; server fn v356. J55 stays `fixed` (the tester sees it).
+**DONE (handoff 77, v8.05 live): J55 part 3, the silent moments.** `tools/silence.js` (new): self-play census of public changes with
+no `announce.say` line. v8.04: 989 of 5059 public changes over 48 games silent (3 in 4 the chain closing); v8.05: 31. `engine/announce.js`:
+a `close` line (CHAIN CLOSED, CR 7.7.1; the log says it, `ui/announce-view.js` makes no beat of it), a layer that resolves with no effect
+line said resolving with its "Next … +N" grant (`resolvedLayer`, CR 5.3.1), a hero ability that resolves at once said by the hero (card
+null), and EVENTS for enters play / enters with counters / loses its counters / burns bright. `test/announce.test.js` +5 (each
+sabotaged); `test/crindex.test.js` pins 132 rules / 123 guarded. Gate 5097 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean;
+livecheck ALL PASS; server fn v358. No play.html drive was run (log-only lines + effect slabs; `test/ui-announce.test.js` passes).
+What stays silent (31): a card moved by a prompt's answer (hand↔deck↔graveyard, face-down arsenal by an effect) and end-phase counters.
+**Seen in the census, not fixed:** tokens missing from the pool — "no card named \"spectral shield\" / \"Might\" / \"agility\" in the
+database — token not created" (QUIET by design, so honest, but a real gap in play); worth a card-pass look (`node tools/silence.js 48`).
 
-**NOW — J55c (opus · medium), the silent moments:**
-1. **The census:** a scratch drive (or headless: `require("./tools/reports.js").replay` / `npm run play`'s seeds) that steps games and
-   logs every state change for which `engine/announce.js` `say(step, viewer)` (:255; its EVENTS table + `eventVoice` :187) returns no line.
-   Count by kind (zone moves, counters, life, tokens, equipment destroyed, arsenal, …); print the top ten.
-2. **The worst few given a line**, in `announce.js` (it is engine code: the feed-voice rules, `sv`/`sp`, never naming the unseen —
-   `HIDDEN-HANDS.md`). Drills: `test/helpers/voice.js` (`noopvoice`/`feedvoice`), plus one per new line, sabotaged.
-   The table's log reads it at `ui/app.js:183`, the slabs at `ui/announce-view.js:65`.
-If the census alone fills the thread, ship it as a tool (`tools/silence.js`) and pass the lines on.
-**THEN — S1** (opus · high, the strategy miner). RUN ORDER: … J55 ✅ (1 v8.03, 2 v8.04) → **J55c** → S1 → P4 → P5 → P6 → S2 …
+**NOW — S1 (opus · high), the strategy miner.** `tools/strategy.js` → `STRATEGY.md` (GENERATED). Hooks: `tools/selfplay.js:124`
+(`opts.observe(before, after, action, seat)`), `tools/matchups.js:91` `observeGame` (the pattern to copy: judge readers only),
+`tools/witness.js:89`. Per hero and matchup, winners vs losers: damage per turn, block-or-take, arsenal use, pitch order, go-again
+chains, held vs spent reactions, the life threshold where the race flips. Candidates ranked by effect size; no policy change in S1.
+**THEN — J57 (opus · medium): autosave a single-player game after each move** (tester, 2026-12-12, recorded in ALPHA-TIMELINE.md).
+Start at `ui/session.js:48–74` (the localStorage store, `LAST_KEY`); the carried "a reload loses `deckSeed`" is the same work. A
+finished game forgets its seat (`ui/app.js` `s.forget`). No mid-game export (the tester said so).
+RUN ORDER: … J55 ✅ (v8.03–v8.05) → **S1** → J57 → P4 → P5 → P6 → S2 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -33,10 +35,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do".
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 76: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 77: none new; J57 marked `seen`, scheduled). Open `seen`: J57, J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.04** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.04 (fn v356). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.05** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.05 (fn v358). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
