@@ -36,7 +36,7 @@ over for the week. RUN ORDER (PART 5): P1 ✅ → **P2** → T1 → T2 → P3 �
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate (a
 stall or contradiction in the Sharp census fails the release, ~7 min on 4 cores).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 68: fixed 37 · seen 7 · wontfix 7, none new). Open `seen`: J17 (draft = M15),
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 68: fixed 37 · seen 6 · wontfix 7, none new). Open `seen`: J17 (draft = M15),
 J29 (MATCHUPS.md answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v7.96** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v7.96 (fn v340). USER RULINGS: `docs/ALPHA.md` §1.
