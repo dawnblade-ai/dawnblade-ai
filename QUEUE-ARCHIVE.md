@@ -1,5 +1,33 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 78 — CEO session_013xG9x96yh78FkaSAgC2cCV, 2026-12-12, at v8.06)
+
+**MODEL: opus · EFFORT: medium · NOW: J57, autosave a single-player game after each move (`ALPHA-TIMELINE.md:154`). Then P4 (opus · high).**
+
+**DONE (handoff 78, v8.06 live):** (1) **J58 (tester bug, fixed first):** Prism's Passing Mirage, swung through Iris of Reality as
+the turn's second Illusionist attack, was "popped by phantasm" by a 7-power block and lost Iris's go again. Mirage only NAMES phantasm
+("loses and can't gain phantasm"); the pop (`engine/effects.js`, "HAS, NOT NAMES") now asks `printedKw`, not `hasKw`, with CR 8.3.13
+quoted. Pool census: the two readers differ on Ash, Dream Weavers, Passing Mirage, Silent Stilettos (all references). Drill
+`test/iris.test.js` J58 (failed first). (2) **S1, the strategy miner:** `tools/strategy.js` → `STRATEGY.md` (GENERATED; `node
+tools/strategy.js '' '' 2 --write`, 544 games, ~60 s, 0 refusals/violations/stalls); `test/strategy.test.js` (statistics, sabotaged).
+Gate 5100 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; play 816 games 0/0/0; chaos 0; livecheck ALL PASS; server fn v360.
+**What S1 found (for S2):** "attacks/turn" leads almost every hero (d +1.2…+2.7): partly symptom (a seat that is ahead swings more).
+The next-largest per hero, the S2 shortlist: **took/link** lower in wins (Enigma −1.52, Lyath −1.12, Kayo −1.04, Gravy −0.89: block
+more); **arsenal plays** higher (Azalea +2.30, Iyslander +1.11, Bravo +0.86); **long chains** (Fai +1.37, Boltyn +1.26); **Prism
+holds reactions in losses** (−1.25: spend them); **Dash pitches blue in wins** (+1.32). Candidates, not tips, until an A/B wins.
+
+**NOW — J57 (opus · medium): autosave.** Tester, verbatim in ALPHA-TIMELINE.md:154. The single-player session is `openLocal`
+(`ui/session.js:672`); every accepted move already lands in `actions` (its `onStep`, :715) and `replay()` (:734) gives the whole record
+(hero, foe, seed, first, askPitch, board, actions). The store: `ui/session.js:48–74` (`dawnblade.*` keys, `readLast`/`LAST_KEY` :38/:70).
+Plan: after each step write `replay()` to a new key; on opening play.html with a save present, offer "Resume" (re-deal with the same
+pick and re-submit the actions, as `tools/ui-drive.js`'s report replay does); clear on game over (`ui/app.js:191` `s.forget`) and on
+concede. Tutorial games too (the tips' seen-set rides along or restarts: CEO default, restarts). The carried "a reload loses `deckSeed`"
+is ROOM-only (`ui/session.js:263`), not J57: leave it carried. Drive at 393×852 (Chromium + WebKit): play 3 moves, reload, resume, same
+life/hand. No mid-game export (the tester said so).
+RUN ORDER: … S1 ✅ (v8.06) → **J57** → P4 → P5 → P6 → S2 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 77 — CEO session_013xG9xADvBbAhdpDy7qMUVx, 2026-12-12, at v8.05)
 
 **MODEL: opus · EFFORT: high · NOW: S1, the strategy miner (`ALPHA-TIMELINE.md:153`; J57 is the row under it). Then J57 (autosave), opus · medium.**

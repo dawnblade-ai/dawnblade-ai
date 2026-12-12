@@ -5,31 +5,26 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 78 — CEO session_013xG9x96yh78FkaSAgC2cCV, 2026-12-12, at v8.06)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 79 — CEO session_013xG9xCPs2UDpXyv5cBG1Si, 2026-12-12, at v8.07)
 
-**MODEL: opus · EFFORT: medium · NOW: J57, autosave a single-player game after each move (`ALPHA-TIMELINE.md:154`). Then P4 (opus · high).**
+**MODEL: opus · EFFORT: high · NOW: P4a, the CR gaps of chapter 4, game structure (`ALPHA-TIMELINE.md:181`, split here). Then P4b, chapter 7 (opus · high).**
 
-**DONE (handoff 78, v8.06 live):** (1) **J58 (tester bug, fixed first):** Prism's Passing Mirage, swung through Iris of Reality as
-the turn's second Illusionist attack, was "popped by phantasm" by a 7-power block and lost Iris's go again. Mirage only NAMES phantasm
-("loses and can't gain phantasm"); the pop (`engine/effects.js`, "HAS, NOT NAMES") now asks `printedKw`, not `hasKw`, with CR 8.3.13
-quoted. Pool census: the two readers differ on Ash, Dream Weavers, Passing Mirage, Silent Stilettos (all references). Drill
-`test/iris.test.js` J58 (failed first). (2) **S1, the strategy miner:** `tools/strategy.js` → `STRATEGY.md` (GENERATED; `node
-tools/strategy.js '' '' 2 --write`, 544 games, ~60 s, 0 refusals/violations/stalls); `test/strategy.test.js` (statistics, sabotaged).
-Gate 5100 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; play 816 games 0/0/0; chaos 0; livecheck ALL PASS; server fn v360.
-**What S1 found (for S2):** "attacks/turn" leads almost every hero (d +1.2…+2.7): partly symptom (a seat that is ahead swings more).
-The next-largest per hero, the S2 shortlist: **took/link** lower in wins (Enigma −1.52, Lyath −1.12, Kayo −1.04, Gravy −0.89: block
-more); **arsenal plays** higher (Azalea +2.30, Iyslander +1.11, Bravo +0.86); **long chains** (Fai +1.37, Boltyn +1.26); **Prism
-holds reactions in losses** (−1.25: spend them); **Dash pitches blue in wins** (+1.32). Candidates, not tips, until an A/B wins.
+**DONE (handoff 79, v8.07 live): J57, autosave.** A single-player game (AI, tutorial, Daily, campaign) writes its recipe (`replay()`
+plus its ctx) to ONE slot, `dawnblade.crescendo.save`, after every accepted step (`ui/session.js` `SAVE_KEY`/`readSave`/`writeSave`/
+`clearSave`, the surface's `save(ctx)`; called from the table's `onStep` in `ui/app.js` TableScreen). The title offers **Resume**
+(`ui/flow.js` Title, `data-b="resume"`; Single player stays beside it; a server seat still wins the slot). `openLocal({resume: rec})`
+re-deals and re-applies every action through `judge.reduce`; a refused save throws, the app clears it and says so (screen "fail").
+Game over (concede too) clears it. **CEO defaults (user may overrule):** one slot (a new game overwrites it at its first step); a
+resumed tutorial restarts its tips and skips the primer; the scoresheet (pad) and log restart at the resume. Drill `test/autosave.test.js`
+(+2, sabotaged twice); drive `tools/ui-autosave-drive.js` (new, 393x852, Chromium + WebKit: ALL PASS). Gate 5102 pass · 0 fail · 5
+skipped; scenes 0 exit; fairness clean; ui-flow-drive 215 PASS (one "lean, no relay" Chromium miss, PASS alone: a flake), ui-drive exit 0, ui-chaos CLEAN, livecheck ALL PASS.
 
-**NOW — J57 (opus · medium): autosave.** Tester, verbatim in ALPHA-TIMELINE.md:154. The single-player session is `openLocal`
-(`ui/session.js:672`); every accepted move already lands in `actions` (its `onStep`, :715) and `replay()` (:734) gives the whole record
-(hero, foe, seed, first, askPitch, board, actions). The store: `ui/session.js:48–74` (`dawnblade.*` keys, `readLast`/`LAST_KEY` :38/:70).
-Plan: after each step write `replay()` to a new key; on opening play.html with a save present, offer "Resume" (re-deal with the same
-pick and re-submit the actions, as `tools/ui-drive.js`'s report replay does); clear on game over (`ui/app.js:191` `s.forget`) and on
-concede. Tutorial games too (the tips' seen-set rides along or restarts: CEO default, restarts). The carried "a reload loses `deckSeed`"
-is ROOM-only (`ui/session.js:263`), not J57: leave it carried. Drive at 393×852 (Chromium + WebKit): play 3 moves, reload, resume, same
-life/hand. No mid-game export (the tester said so).
-RUN ORDER: … S1 ✅ (v8.06) → **J57** → P4 → P5 → P6 → S2 …
+**NOW — P4a (opus · high): CR chapter 4 gaps.** `CR-COVERAGE.md:476–528` (chapter 4: 15 guarded, 8 ledger, **40 GAP**, listed from
+:484). Many GAPs are definitions the engine obeys unnamed: for each, either cite it where the engine does it (+ a drill that asks the
+engine), or an honest `tools/approx.js` entry, or ask the user (the verbatim quote in the repo). Regenerate with `node tools/cr-census.js`
+(and `tools/crindex.js`; `test/crindex.test.js` pins the counts). End of turn / end phase: `effects.beginEndPhase`; phases:
+`engine/priority.js`. P4b (chapter 7, `CR-COVERAGE.md:687–736`, 37 GAP from :695) is the next thread, same model.
+RUN ORDER: … S1 ✅ (v8.06) → J57 ✅ (v8.07) → **P4a** → P4b → P5 → P6 → S2 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -37,10 +32,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 78: none new; J58 fixed in v8.06). Open `seen`: J57, J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 79: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
-J8, J33–J39, J53, J54, J55, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.06** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.06 (fn v360). USER RULINGS: `docs/ALPHA.md` §1.
+J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
+**State:** live = **v8.07** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.07 (fn v362). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
