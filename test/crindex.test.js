@@ -178,7 +178,7 @@ test("crindex — the prose-only set is pinned, and it is where the unbuilt rule
    pinned so a report arriving or a doc losing its header is a deliberate edit. */
 test("crindex — generated reports are recognised by their header and never counted", () => {
   const j = idxAll();
-  assert.deepEqual(j.reports, ["AUDIT.md", "CARD_PROGRESS.md", "CR-INDEX.md", "STACK.md", "SWEEP.md"],
+  assert.deepEqual(j.reports, ["AUDIT.md", "CARD_PROGRESS.md", "CR-INDEX.md", "STACK.md", "SWEEP.md", "WITNESS.md"],
     "the set of root reports the index treats as GENERATED moved");
   /* ASK WHAT THE CORPUS READS, NOT WHAT IT FOUND. Today the reports cite
      nothing, so a citation check passes with them read — a census with
