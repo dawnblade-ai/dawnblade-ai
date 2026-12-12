@@ -310,7 +310,7 @@ test("a board with no gear list is refused", () => {
 });
 
 /* RULING (user, 2026-12-10): "we shouldn't see our opponent's sideboard choices before the game starts". */
-test("SEALED BOARDS: no board opens before both are sealed, and an open must match its own seal", () => {
+test("SEALED BOARDS: no board opens before both are sealed, and an open must match its own seal (CR 4.1.4b, 4.1.5, 4.1.5a)", () => {
   let s = run([...FULL.slice(0, 9), B0.seal]).s;
   assert.deepEqual(L.waitingOn(s), [1], "the seat that has not sealed is the one waited on");
   assert.ok(!L.canOpenBoard(s, 0), "one seal alone: nobody may open");

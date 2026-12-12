@@ -20,6 +20,8 @@
    test able to notice. Same reasoning that deleted sides.js's you/foe in
    v2.24: prefer removing a misusable helper over documenting it. */
 
+/* CR 4.1.6a — "Arena-cards cannot be included in a player's deck": a list's `G` lines (weapons, equipment) are the
+   arena-cards and go to `gear`; only its counted lines become the deck. */
 function parseDeck(raw){
   const gear=[], deck=[]; let hero=null;
   raw.trim().split("\n").forEach(line=>{

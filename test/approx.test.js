@@ -289,7 +289,9 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 62 -> 63 AT v6.47: `spectra-trigger-at-once`, stated. */
   /* v6.60 closes `dealt-damage-reads-attacks` and adds nothing. */
   /* 63 -> 64 AT v7.41: `arcane-any-target-opposing-only` (J35, stated). */
-  assert.equal(Object.keys(APPROX).length, 64, "record count moved");
+  /* 64 -> 69 AT v8.08 (P4a, CR chapter 4): `simultaneous-ko-seat-zero-first` (open), `no-agreed-draw`,
+     `unprinted-game-procedures`, `inventory-outside-the-game`, `one-game-two-seats` (stated). */
+  assert.equal(Object.keys(APPROX).length, 69, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -363,7 +365,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 22, "stated count moved");   /* v7.41: + arcane-any-target-opposing-only */
+  assert.equal(n("stated"), 26, "stated count moved");   /* v8.08: + 4, CR chapter 4 */
+    /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
      (v4.02) — its probe went RED the moment the gap closed, and closing
@@ -422,7 +425,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
      (a 0{d} piece may be declared, a blank may not). */
   /* 2 -> 1 AT v6.60: `dealt-damage-reads-attacks` is CLOSED (`hist.dmg`). */
   /* 1 -> 0 AT v6.66: `destroy-a-runechant-cost-unasked` is CLOSED (`boardcost`). */
-  assert.equal(n("open"),    0, "open count moved");
+  /* 0 -> 1 AT v8.08: `simultaneous-ko-seat-zero-first` (CR 4.5.4a), recorded by P4a; the fix crosses the server. */
+  assert.equal(n("open"),    1, "open count moved");
   /* 16 -> 17 AT v4.63: `steam-build-powcard-read`. 17 -> 18 AT v4.66:
      `play-held-on-the-stack`. 19 -> 20 AT v4.72: `x-cost-declared`.
      20 -> 21 AT v4.73: `crush-halving-rider-read`. 21 -> 22 AT v4.74:
@@ -1220,6 +1224,49 @@ probe("drx-bar-from-arsenal-read", () => {
                 noDrx: [{from: "arsenal", src: "Release the Tension"}]};
   assert.ok(PR.drxBarWhy(link, dr, "arsenal"), "the granted bar no longer closes the arsenal");
   assert.equal(PR.drxBarWhy(link, dr, "hand"), null, "the granted bar closes the HAND — stronger than printed");
+});
+
+probe("simultaneous-ko-seat-zero-first", () => {
+  /* the deviation: both at zero, seat 0 is read as down. Turns round when a simultaneous KO is a draw. */
+  const g = table();
+  const both = {...g, sides: g.sides.map(s => ({...s, hp: 0}))};
+  const over = J.winCheck(both).over;
+  assert.ok(over, "a double KO no longer ends the game");
+  assert.equal(over.winner, 1, "a simultaneous KO is no longer read as seat 0 losing: close this record");
+});
+
+probe("no-agreed-draw", () => {
+  const g = table();
+  assert.ok(!J.ACTIONS.some(t => /draw/i.test(t) && !/^draw$/i.test(t) && /offer|agree|accept/i.test(t)),
+    "a draw offer exists now: close this record");
+  assert.ok(J.reduce(g, {t: "offerDraw"}, 0).error, "an agreed draw is accepted now: close this record");
+  assert.ok(J.ACTIONS.includes("concede"), "concede is gone");
+});
+
+probe("unprinted-game-procedures", () => {
+  const rx = /\bextra turn\b|\bstart of the game\b|\bwins? the game\b|\bgame is a draw\b/i;
+  const hit = pool().filter(c => rx.test(c.tx || "")).map(c => c.name);
+  assert.ok(pool().length > 100, "the pool scan is aimed wrong");
+  assert.deepEqual(hit, [], "a pool card prints one of these procedures: build it, then close this record");
+});
+
+probe("inventory-outside-the-game", () => {
+  const side = S.makeSide({id: 0});
+  assert.ok(!("inventory" in side) && !S.SIDE_FIELDS.includes("inventory"), "a side carries an inventory now: close this record");
+  /* the pool holds two Levia cards that read the inventory; no precon lists them. A precon that does goes red here. */
+  const W2 = X.loadData(), listed = new Set();
+  for(const k in W2.DECKS){ const d = G.parseDeck(W2.DECKS[k]); for(const e of d.deck.concat(d.gear)) listed.add(e.name); }
+  const reach = pool().filter(c => /\binventory\b/i.test(c.tx || "")).map(c => c.name);
+  assert.ok(reach.length > 0, "fixture: the pool scan no longer finds the Levia cards (re-aim this probe)");
+  assert.deepEqual(reach.filter(nm => listed.has(nm)), [], "a precon card reaches into the inventory: build it, then close this record");
+});
+
+probe("one-game-two-seats", () => {
+  const g = table();
+  assert.equal(g.sides.length, 2);
+  const down = J.winCheck({...g, sides: g.sides.map((s, i) => i === 1 ? {...s, hp: 0} : s)});
+  assert.ok(down.over, "a loss with two seats no longer ends the game");
+  assert.ok(!("match" in g) && !("score" in g), "the game state carries a match now: revisit this record");
 });
 
 probe("heave-window", () => {

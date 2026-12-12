@@ -135,11 +135,14 @@ test("crindex — the verdict counts are pinned", () => {
      announce.js says a layer resolving and drilled in test/announce.test.js. */
   /* 132 -> 133 and 123 -> 124 guarded AT v8.06 (J58): CR 8.3.13, phantasm as an ability the attack HAS, quoted at the
      pop in effects.js and drilled in test/iris.test.js. */
-  assert.equal(rs.length, 133, "the number of distinct CR rules this project cites moved");
+  /* 133 -> 157 and 124 -> 147 guarded, 5 -> 6 drill-only AT v8.08 (P4a, CR chapter 4): the start-of-game procedure,
+     the turn's phases, the game's end, each quoted at its engine site and driven in test/cr4.test.js (and the lobby's
+     sealed boards, test/lobby.test.js); the new drill-only rule is the simultaneous KO, whose ledger probe drives it. */
+  assert.equal(rs.length, 157, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  124, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  147, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 5, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 6, "drill-only count moved");
   assert.equal(by(rs, "prose").length,      1, "prose count moved");
 });
 

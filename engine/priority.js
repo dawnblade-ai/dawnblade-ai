@@ -60,6 +60,7 @@
   else root.DawnPriority = factory();
 })(typeof self!=="undefined" ? self : this, function(){
 
+/* CR 4.0.3a — "A turn consists of 3 phases in order: Start Phase, Action Phase, and End Phase." */
 const PHASES = ["start","action","end"];
 /* CR 7.0.1 — "Layer, Attack, Defend, Reaction, Damage, and Resolution",
    plus the Close Step (CR 7.7) that ends the chain. `link` is GONE. */
@@ -339,6 +340,7 @@ function toPhase(g, phase){
    is where `toPhase` grants it — a turn opens in the start phase, and a
    player should not be holding an action point before their action phase. */
 function endTurn(g){
+  /* CR 4.0.3b — one turn-player at a time: `turnPlayer` is a single seat and passes to the other here. */
   const i = g.turnPlayer, nxt = other(i);
   const sides = g.sides ? g.sides.slice() : null;
   if(sides){

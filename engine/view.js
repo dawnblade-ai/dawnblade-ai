@@ -143,7 +143,7 @@ const knownTop = (deck, kb) => { let k = 0; while(k < deck.length - (kb || 0) &&
 const knownBottom = deck => { let k = 0; for(let i = deck.length - 1; i >= 0 && deck[i] && deck[i]._kb; i--) k++; return k; };
 
 /* Per owner: which slots are hidden from `seat`. Deck slots are listed for
-   both owners (nobody knows an order); `identity` is false for the seat's own
+   both owners (nobody knows an order; CR 4.1.8b, a starting deck is private); `identity` is false for the seat's own
    deck (it knows the composition). */
 function slots(g, seat){
   const pub = publicUids(g, seat);

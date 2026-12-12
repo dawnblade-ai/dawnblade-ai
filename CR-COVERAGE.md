@@ -23,13 +23,13 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 1 Game Concepts | 219 | 2 | 7 | 12 | 0 | 0 | 198 |
 | 2 Object Properties | 98 | 0 | 4 | 2 | 0 | 0 | 92 |
 | 3 Zones | 109 | 1 | 10 | 2 | 0 | 0 | 96 |
-| 4 Game Structure | 64 | 0 | 15 | 8 | 1 | 0 | 40 |
-| 5 Layers, Cards, & Abilities | 78 | 0 | 19 | 4 | 0 | 0 | 55 |
+| 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
+| 5 Layers, Cards, & Abilities | 78 | 0 | 21 | 4 | 0 | 0 | 53 |
 | 6 Effects | 90 | 0 | 7 | 2 | 0 | 0 | 81 |
 | 7 Combat | 82 | 0 | 32 | 8 | 0 | 5 | 37 |
-| 8 Keywords | 436 | 97 | 33 | 7 | 0 | 3 | 296 |
+| 8 Keywords | 436 | 97 | 36 | 7 | 0 | 3 | 293 |
 | 9 Additional Rules | 27 | 2 | 8 | 0 | 0 | 0 | 17 |
-| **all** | 1203 | 102 | 135 | 45 | 1 | 8 | 912 |
+| **all** | 1203 | 102 | 163 | 62 | 1 | 8 | 867 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -475,64 +475,19 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 4 — Game Structure
 
-**guarded (15):** 4.3.2, 4.3.2a (via 4.3.2), 4.3.2b (via 4.3.2), 4.3.3, 4.3.4, 4.4.2, 4.4.3a, 4.4.3b, 4.4.3c, 4.4.3d, 4.4.3e, 4.4.3f, 4.4.4, 4.5.3a, 4.5.3c
+**guarded (38):** 4.0.1, 4.0.3a, 4.0.3b, 4.1.1, 4.1.2, 4.1.2a, 4.1.3, 4.1.4, 4.1.4a, 4.1.4b, 4.1.5, 4.1.5a, 4.1.6, 4.1.6a, 4.1.6b, 4.1.8b, 4.1.8c, 4.1.10, 4.2.3, 4.3.2, 4.3.2a (via 4.3.2), 4.3.2b (via 4.3.2), 4.3.3, 4.3.4, 4.4.2, 4.4.3a, 4.4.3b, 4.4.3c, 4.4.3d, 4.4.3e, 4.4.3f, 4.4.4, 4.5.1, 4.5.2a, 4.5.3a, 4.5.3c, 4.5.4d, 4.5.4e
 
-**approx-ledger (8):** 4.1.8 (via 4.1.8a), 4.1.8a, 4.2.1, 4.2.2, 4.4.1, 4.4.3, 4.5.3, 4.5.3b (via 4.5.3)
+**approx-ledger (25):** 4.0.2, 4.0.3 (via 4.0.3c), 4.0.3c, 4.1.7, 4.1.7a, 4.1.7b, 4.1.7c, 4.1.8 (via 4.1.8a), 4.1.8a, 4.1.9, 4.1.9a, 4.1.9b, 4.2.1, 4.2.2, 4.4.1, 4.4.3, 4.5.1a, 4.5.2 (via 4.5.2b), 4.5.2b, 4.5.3, 4.5.3b (via 4.5.3), 4.5.4 (via 4.5.4a), 4.5.4a, 4.5.4b, 4.5.4c
 
 **cited-only (1):** 4.3.1
 
-**GAP (40):**
-
-| rule | docs | text (first 160 characters) |
-|---|---|---|
-| 4.0.1 |  | A game of Flesh and Blood is preceded by the start-of-game procedure and ends when a player wins or the game is a draw. |
-| 4.0.2 |  | A match consists of one or more consecutive games between the same players with the same decks. |
-| 4.0.3 |  | A turn is a game state concept that structures the order of play and phases. |
-| 4.0.3a |  | A turn consists of 3 phases in order: Start Phase, Action Phase, and End Phase. |
-| 4.0.3b |  | Only one player can have a turn at any point in time. A player whose turn it is is the "turn-player." A player whose turn it is not is a "non-turn-player." |
-| 4.0.3c |  | If an effect would give a player an extra turn, it is taken immediately after the specified turn. |
-| 4.1.1 |  | The process of starting a game is referred to as the start-of-game procedure. Players do not get priority during the start-of-game procedure. |
-| 4.1.2 |  | First, each player places their hero card face up in their hero zone. |
-| 4.1.2a |  | If the hero has a meta-static ability that modifies the start of game procedure, the number zones, or the ownership of zones, or the what cards in are placed i… |
-| 4.1.3 |  | Second, a player is selected and chooses the first-turn-player. If it is the first game of a match, one of the players is selected using a random method that i… |
-| 4.1.4 |  | Third, each player selects arena-cards from their card-pool that they will start the game with. |
-| 4.1.4a |  | A player may select up to one arena-card for each of their arms, chest, head, legs, and weapon zones. Each card will start the game equipped in its respective … |
-| 4.1.4b |  | Cards selected this way are placed face-down in their respective zones or in a single face-down pile next to the hero. These cards and their number are private… |
-| 4.1.5 |  | Fourth, each player in clockwise order presents their selected arena-cards by equipping or otherwise putting the cards face-up in their respective zones, start… |
-| 4.1.5a |  | A player may no longer change any arena-cards they have selected. |
-| 4.1.6 |  | Fifth, each player selects the deck-cards from their card-pool that will become their deck. |
-| 4.1.6a |  | Arena-cards cannot be included in a player's deck. |
-| 4.1.6b |  | If a meta-static ability effect allows the player to start the game with one or more cards in a zone other than their deck, these cards are selected from their… |
-| 4.1.7 |  | Sixth, all other cards in a player's card-pool that were not selected become that player's inventory. |
-| 4.1.7a |  | An inventory is a defined collection of cards in the game - it is not a zone. |
-| 4.1.7b |  | An inventory is private. Players may look at cards in their own inventory during a game but are not required to show any other player. |
-| 4.1.7c |  | If one or more cards remaining in the player's card-pool fail to meet the specifications of a rule or effect at the start of the game, those cards are removed … |
-| 4.1.8b |  | A starting deck is private to each player. The opponent may not look at the information of the cards in a deck presented to them. |
-| 4.1.8c |  | Any other cards that start the game in a zone other than the deck zone are put face-up into their respective zones. |
-| 4.1.9 |  | Eighth, the "start of the game" event occurs and effects that trigger at the start of the game are triggered. Layers on the stack resolve and game state action… |
-| 4.1.9a |  | If two or more triggered-layers are created, they are added to the stack in an order chosen by the first-turn-player. |
-| 4.1.9b |  | If an effect would only trigger during a player's turn, it does not trigger during the start-of-game procedure. |
-| 4.1.10 |  | Ninth and finally, each player draws cards up to their hero's intellect and the first turn-player begins their Start Phase. |
-| 4.2.3 |  | Second and finally, the Start Phase ends and the game proceeds to the action phase. |
-| 4.5.1 |  | A game ends immediately when a player wins, or the game is a draw. |
-| 4.5.1a |  | If a player loses a game, and the game does not end, all objects the player controls are cleared, and then all objects owned by the player are removed from the… |
-| 4.5.2 |  | A player can win the game in the following ways: |
-| 4.5.2a |  | A player wins the game if all of their opponents have lost the game. |
-| 4.5.2b |  | A player wins the game if an effect states that they win the game. |
-| 4.5.4 |  | The game can be a draw for the remaining players in the following ways: |
-| 4.5.4a |  | The game is a draw for the remaining players if all remaining players' hero's life totals are simultaneously reduced to zero. |
-| 4.5.4b |  | The game is a draw for the remaining players if an effect states that the game is a draw. |
-| 4.5.4c |  | The game is a draw for the remaining players if all remaining players agree to an intentional draw. The remaining players can agree to a draw at any time. |
-| 4.5.4d |  | The game is a draw for the remaining players if a stalemate occurs. A stalemate happens when no remaining player can legally advance the game state toward endi… |
-| 4.5.4e |  | The game is a draw for the remaining players if a deadlock occurs. A deadlock happens when all remaining players refuse to legally advance the game state towar… |
-
 ## Chapter 5 — Layers, Cards, & Abilities
 
-**guarded (19):** 5.1.1, 5.1.1a (via 5.1.1), 5.1.2, 5.1.2a (via 5.1.2), 5.1.2b (via 5.1.2), 5.1.2c (via 5.1.2), 5.1.5, 5.1.6, 5.1.6a (via 5.1.6), 5.1.6b (via 5.1.6), 5.1.6c (via 5.1.6), 5.1.7, 5.1.7a (via 5.1.7), 5.1.10, 5.3.4 (via 5.3.4b), 5.3.4b, 5.3.5, 5.3.5a (via 5.3.5), 5.4.2
+**guarded (21):** 5.1.1, 5.1.1a (via 5.1.1), 5.1.2, 5.1.2a (via 5.1.2), 5.1.2b (via 5.1.2), 5.1.2c (via 5.1.2), 5.1.5, 5.1.6, 5.1.6a (via 5.1.6), 5.1.6b (via 5.1.6), 5.1.6c (via 5.1.6), 5.1.7, 5.1.7a (via 5.1.7), 5.1.10, 5.3.1, 5.3.1a (via 5.3.1), 5.3.4 (via 5.3.4b), 5.3.4b, 5.3.5, 5.3.5a (via 5.3.5), 5.4.2
 
 **approx-ledger (4):** 5.1.4 (via 5.1.4a), 5.1.4a, 5.2.2 (via 5.2.2b), 5.2.2b
 
-**GAP (55):**
+**GAP (53):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
@@ -563,8 +518,6 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 | 5.2.4 |  | If an activated ability's cost can only be paid when the source is private, or if its activation condition specifies the privacy status and/or zone of its sour… |
 | 5.2.4a |  | If an activated ability is functional, but its source has no controller, then the owner may activate the ability instead. |
 | 5.2.4b |  | If a player activates an ability of a private source, the source of the ability becomes public until either the activated-layer resolves or ceases to exist, or… |
-| 5.3.1 |  | A resolution ability is an ability that generates effects when its source resolves as a layer on the stack. If the stack is not empty and all players pass in s… |
-| 5.3.1a |  | If the top layer of the stack is an attack and players pass in succession, instead the attack is moved from the stack to the queue to be resolved through comba… |
 | 5.3.2 |  | Check resolution: : First, whether the layer fails to resolve is evaluated. If a layer fails to resolve, the resolution stops, the layer is cleared from the st… |
 | 5.3.2a |  | If the layer is a triggered-layer created by a triggered effect with a state-trigger condition, the state-trigger condition must be met by the current game sta… |
 | 5.3.2b |  | If the layer is a defense reaction card and it cannot become a defending card on the current chain link, the layer fails to resolve. |
@@ -736,13 +689,13 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 8 — Keywords
 
-**guarded (33):** 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.6, 8.1.6a (via 8.1.6), 8.2.16, 8.2.16a, 8.2.16b, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.11, 8.3.11a, 8.3.14, 8.3.14a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.49, 8.3.49a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
+**guarded (36):** 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.6, 8.1.6a (via 8.1.6), 8.2.16, 8.2.16a, 8.2.16b, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.49, 8.3.49a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
 
 **approx-ledger (7):** 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.3.14b
 
 **drill-only (3):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3)
 
-**GAP (296):**
+**GAP (293):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
@@ -824,9 +777,6 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 | 8.3.9a |  | If a player pays the additional cost to play a card with boost, the player is considered to have boosted and the played card is considered to have been boosted… |
 | 8.3.9b |  | A player cannot boost if they cannot pay the additional cost of banishing the top card of their deck. |
 | 8.3.10 |  | Temper: Temper is a triggered-static ability that means "When the combat chain closes, if this defended, put a -1 {d} counter on it, then destroy it if it has … |
-| 8.3.13 |  | Phantasm: Phantasm is a triggered-static ability that means "Whenever this is defended by a non-Illusionist attack action card with 6 or more {p}, destroy this… |
-| 8.3.13a |  | If an attack with Phantasm is being defended by a non-Illusionist attack action card that has the power property with a value of 6 or more, then the state-cond… |
-| 8.3.13b |  | If an attack is destroyed by phantasm before damage for its chain link has been calculated, the combat chain closes. If an attack is destroyed by phantasm afte… |
 | 8.3.15 |  | Spellvoid: Spellvoid is a static ability. Spellvoid is written as "Spellvoid N" which means "If you would be dealt arcane damage, you may destroy this to preve… |
 | 8.3.15a |  | If the controlling player cannot destroy the object with Spellvoid, they cannot apply the optional prevention effect. |
 | 8.3.16 |  | Essence: Essence is a meta-static ability. Essence is written in the format "Essence of [SUPERTYPES]" which means "You may have [SUPERTYPES] cards in your deck… |

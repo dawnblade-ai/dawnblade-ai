@@ -998,6 +998,14 @@ function settleOut(g, cell, out){
    Two heroes, two builds, one seeded stream. No seat is privileged and
    there is no branch for "the opponent": seat 0 and seat 1 are the same
    construction with different arguments, which is the whole contract. */
+/* THE START-OF-GAME PROCEDURE, in its order. CR 4.1.1: "Players do not get priority during the
+   start-of-game procedure" — `P.seat` (via makeGame) opens with priority null, and only `toPhase(.., "action")` below
+   grants it. CR 4.1.2: each hero is placed face up (`hero`, `hp`, `int` from the build). CR 4.1.3: the first-turn-player
+   is chosen before this runs (the throw, rps.js / lobby.js) and arrives as `first`. CR 4.1.6: the build's `deck` is the
+   seat's deck. CR 4.1.2a / 4.1.6b / 4.1.8c: a hero's meta-static start (Dash's item into the arena, Fai's Phoenix Flame
+   into the graveyard; build.js reads both off the printed line) is placed face up here, out of the deck. CR 4.1.10:
+   "each player draws cards up to their hero's intellect and the first turn-player begins their Start Phase" — `hand`
+   is the top `int` cards. No pool card prints a start-of-the-game trigger (tools/approx.js records it). */
 function newMatch(o){
   o = o || {};
   const builds = o.builds || [];
@@ -1140,7 +1148,7 @@ function raiseHint(g, sd, seat, piece){
 function legal(g, a, seat){ return g && g.lean ? PM.leanScope(() => legalBody(g, a, seat)) : legalBody(g, a, seat); }
 function legalBody(g, a, seat){
   if(!g || !a) return "no action";
-  if(g.over) return "the game is over";
+  if(g.over) return "the game is over";   /* CR 4.5.1: "A game ends immediately" */
   if(seat !== 0 && seat !== 1) return "no such seat";
   if(ACTIONS.indexOf(a.t) < 0) return "unknown action: " + a.t;
   if(a.t === "concede") return null;
@@ -4129,6 +4137,8 @@ function closeChain(g){
    state a phone keeps reads 0; while the game runs, a total at or below zero never outlives this check.
    OPEN (QUEUE.md, "a simultaneous KO"): seat 0 is still checked first here; the rules call that a draw, and a draw
    that is not a stalemate is refused by the referee, the server's result_record and the clients' validators alike. */
+/* CR 4.0.1 / 4.5.1 — the game ends the moment a player wins: `over` is set here and `legalBody` refuses every action
+   after it. CR 4.5.2a: two seats, so the one left standing has seen "all of their opponents" lose. */
 const winCheck = (g, by) => {
   for(let i = 0; i < 2; i++){
     if(at(g, i).hp <= 0){
@@ -4325,6 +4335,8 @@ function stalemateCheck(g){
     still = {...still, loop: {turn: g.turn, ring: [ps].concat(ring).slice(0, LOOP_RING),
                               since: (lp && ring.includes(ps)) ? lp.since : g.turn}};
   }
+  /* CR 4.5.4d (stalemate: nothing a seat can win with moves, `still.since`) and CR 4.5.4e (deadlock: the same
+     positions cycling, the `loop` ring) both end as a draw. */
   const idle = Math.max(g.turn - still.since, g.turn - still.loop.since);
   if(idle >= STALEMATE_TURNS)
     return say({...g, still, over: {winner: null, how: "stalemate"}, priority: null}, DRAW_LINE);
@@ -6266,7 +6278,7 @@ function endPhaseAfterPitch(g, seat){
     }
   }
 
-  return P.toPhase(n, "action");                   /* CR 4.3.2 issues the AP */
+  return P.toPhase(n, "action");                   /* CR 4.2.3: the start phase ends; CR 4.3.2 issues the AP */
 }
 
 /* TWO LIMITS LIVE IN `weaponUsed` AND THEY EXPIRE DIFFERENTLY.

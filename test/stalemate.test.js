@@ -74,7 +74,7 @@ const quietAct = until => (g, seat) => {
   return a.t === "arsenal" ? {t: "arsenal", uid: null} : {t: "pass"};
 };
 
-test("a dead position ends as a draw, on the turn the window fills and not one turn earlier", () => {
+test("a dead position ends as a draw, on the turn the window fills and not one turn earlier (CR 4.5.4d)", () => {
   const states = [];
   const end = drive(deadStart(), null, 800, s => states.push(s));
   assert.ok(end.over, "the engine ended it (it used to run to the harness's limit)");
@@ -242,7 +242,7 @@ function cycle(start, turns, each, seen){
 /* two cards in seat 0's hand, so the order they come back in can differ */
 const cycleStart = () => { const g = deadStart(); return edit(g, 0, sd => ({hand: sd.hand.concat(sd.hand.map(c => ({...c, uid: "x" + c.uid, name: c.name + " II"})))})); };
 
-test("a position that cycles with both decks empty ends as a draw, a full window after its last new position", () => {
+test("a position that cycles with both decks empty ends as a draw, a full window after its last new position (CR 4.5.4e)", () => {
   const seen = [];
   const end = cycle(cycleStart(), 200, null, s => seen.push(s));
   assert.ok(end.over && end.over.winner === null && end.over.how === "stalemate", "the cycle ended as a draw (it used to run on)");

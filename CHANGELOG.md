@@ -1,3 +1,15 @@
+## v8.08 — The rules of game structure, each one asked of the engine (P4a)
+
+- **CR chapter 4 has no gap left** (`CR-COVERAGE.md`: 40 GAP -> 0). The start-of-game procedure (no priority, heroes placed,
+  the chosen first player, decks, a hero's printed start placed face up, hands to intellect), the loadout (one piece per slot;
+  no arena-card in a deck; the two-phone lobby's sealed boards are CR 4.1.4b/4.1.5), a private deck, the three phases and the one
+  turn-player, the game's end (a win ends it at once) and the stalemate/deadlock draws are each quoted where the engine does it
+  and driven by `test/cr4.test.js` (new, 7 drills, sabotaged three ways) or an existing drill now naming the rule.
+- **Five honest ledger records** (`tools/approx.js`): a simultaneous KO is read as seat 0 losing, where the CR calls it a draw
+  (OPEN: the fix crosses the server's result path); no agreed draw; no extra turn, start-of-game trigger, "wins the game" or
+  "is a draw" effect (no pool card prints one; the probe goes red when one joins); the inventory is not in the game state (no
+  precon card reads it); one game between two seats (a match is a rematch). No rule changed for a player.
+
 ## v8.07 — Autosave: a single-player game you can come back to (J57)
 
 - **Autosave** (J57, tester, 2026-12-12: "we need autosave after each move ... once a game is started let's help players see it

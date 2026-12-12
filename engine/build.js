@@ -57,6 +57,8 @@ const gearSlots = cards => (cards||[]).map((c,i)=>({i, c, s:slotOf(c)}));
 /* Toggle piece `i` in `sel`, evicting whatever it displaces. This is the
    legality of a loadout expressed as a transition rather than a checker,
    which is what lets the loadout screen and the auto-equipper share it. */
+/* CR 4.1.4 / 4.1.4a — "A player may select up to one arena-card for each of their arms, chest, head, legs, and weapon
+   zones": a second piece for an armour slot evicts the first, and the hands hold what `handsUsed` allows. */
 function applyPick(list, sel, i){
   const item = idx => list.find(x=>x.i===idx);
   if(sel.includes(i)){

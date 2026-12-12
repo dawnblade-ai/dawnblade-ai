@@ -444,6 +444,45 @@ const APPROX = {
       "declared wall holds indices keeps its array until the wall is released, "+
       "which is inside the same combat step."},
 
+"simultaneous-ko-seat-zero-first": {
+  status:"open", cr:"CR 4.5.4a", board:"table", since:"v8.08", swept:"v8.08",
+  claim:"Both heroes at zero life at once is read as seat 0 losing (judge `winCheck` checks seat 0 first); CR "+
+        "4.5.4a calls it a draw.",
+  why:"Waiting on the result path: a draw that is not a stalemate is refused by the referee, the server's "+
+      "result record and the clients' validators alike, so the fix crosses the server (QUEUE.md, 'a "+
+      "simultaneous KO')."},
+
+"no-agreed-draw": {
+  status:"stated", cr:"CR 4.5.4c", board:"table", since:"v8.08", swept:"v8.08",
+  claim:"Players cannot agree to an intentional draw: the table offers concede, never a draw offer.",
+  why:"Single player sits across from the AI, which has nothing to agree with; a ranked or two-phone draw by "+
+      "agreement is a result the server must accept, and no launch of those is planned (RULING, user, "+
+      "2026-12-12). A dead position still ends as a draw (CR 4.5.4d/e, `stalemateCheck`)."},
+
+"unprinted-game-procedures": {
+  status:"stated", cr:"CR 4.0.3c CR 4.1.9 CR 4.1.9a CR 4.1.9b CR 4.5.2b CR 4.5.4b", board:"both",
+  since:"v8.08", swept:"v8.08",
+  claim:"No extra turn, no start-of-the-game trigger window, no 'wins the game' and no 'the game is a draw' "+
+        "effect is modelled.",
+  why:"No card in the pinned pool prints any of them, and the golden rule builds effects only from printed "+
+      "text. The probe scans the pool, so the day a precon joins with one of these the record goes red."},
+
+"inventory-outside-the-game": {
+  status:"stated", cr:"CR 4.1.7 CR 4.1.7a CR 4.1.7b CR 4.1.7c", board:"both", since:"v8.08", swept:"v8.08",
+  claim:"A seat's inventory (the precon cards and gear it did not select) is not carried in the game state, and "+
+        "a player cannot look at it during a game.",
+  why:"No precon card reaches into an inventory (the pool's two Levia cards that do are in no precon list), so "+
+      "the game never needs it; the cut cards and unworn gear stay on "+
+      "the sideboard screen, before the deal. A card that fetches from the inventory would need a zone the "+
+      "invariant census can see."},
+
+"one-game-two-seats": {
+  status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",
+  claim:"A table game is one game between exactly two seats; a match (CR 4.0.2) is a rematch dealt as a new "+
+        "game, and CR 4.5.1a's clearing of a loser's objects in a game that goes on never happens.",
+  why:"Dawnblade seats two, so a loss always ends the game (CR 4.5.2a); the rematch keeps both heroes and "+
+      "decks, which is CR 4.0.2's 'same players with the same decks', without a match score in the state."},
+
 "heave-window": {
   status:"stated", cr:"CR 4.4.1", board:"both", since:"v3.32", swept:"v4.02",
   claim:"Heave is offered at the arsenal step rather than at the beginning of the "+

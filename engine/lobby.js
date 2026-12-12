@@ -296,7 +296,9 @@ function reduce(s, m){
        SEALED, LIKE THE THROW (RULING, user, 2026-12-10: "we shouldn't see
        our opponent's sideboard choices before the game starts"): each seat
        first sends a commitment, and a board is opened only once BOTH are
-       sealed — so no seat can answer the other's board with its own. */
+       sealed — so no seat can answer the other's board with its own.
+       CR 4.1.4b, 4.1.5, 4.1.5a: selected face down and private, then presented face up, and no change after
+       selecting (an open must match its own seal), for the arena-cards (`gearIdx`) and the deck (`cuts`) alike. */
     case MSG.BOARDC: {
       if(stepOf(s) !== "board") return no("the boards are settled", true);
       if(s.boardCs[m.seat] != null) return no("seat " + m.seat + " has already sealed its sideboard", true);
