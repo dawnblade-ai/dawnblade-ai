@@ -56,6 +56,8 @@ function dailyStats(s, day){
 function gameOf(s, over, ctx, now){
   var L = root.DawnLocal, st = s.state(), seat = s.seat, o = L && L.outcomeOf ? L.outcomeOf(over, seat) : null;
   if(!o || !st) return null;
+  /* T3: a tutorial is not counted on the Field (no record, streak or best; docs/TUTORIAL.md §1, CEO default, user may overrule) */
+  if(ctx && ctx.kind === "tutorial") return null;
   var hk = s.heroKeys || [], me = hk[seat], foe = hk[1 - seat];
   if(!me || !foe) return null;
   var net = !!s.networked, ranked = false;
@@ -346,6 +348,7 @@ function peekPips(k){
 function sitLabel(ctx, foe){
   if(!ctx) return null;
   if(ctx.kind === "daily") return "Today’s challenge";
+  if(ctx.kind === "tutorial") return "Tutorial · your mirror";
   return null;
 }
 /* the daily's seating: the seed's coin decides, no choice */

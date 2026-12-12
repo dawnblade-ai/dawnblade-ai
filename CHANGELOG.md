@@ -1,3 +1,17 @@
+## v8.01 — The tutorial teaches: a primer and first-time tips (ALPHA T3a)
+
+- **A tutorial is its own kind of game** (`ctx: {kind: "tutorial", hero, tips}`, docs/TUTORIAL.md §1), from both doors (the title's
+  Tutorial link and F2's Tutorial card); F4 names the foe "your mirror" and keeps it fixed; a rematch stays a tutorial. It is not
+  recorded on the Field (`gameOf` returns null: no record, streak or best). Local only: nothing on the wire.
+- **The primer** (§2): before the first turn, once per hero (`dawnui.tut.<hero>`, set at the game's end): the hero and class, "It
+  knows your deck as well as you do.", and the plan line (an honest gap until T4's validated heuristics). The game starts on Start.
+- **First-time tips** (`ui/tips.js`, §3): nine tips as data (action points, pitching, go again, blocking, equipment, reactions,
+  instants, the arsenal, drawing back up), each quoting its Comprehensive Rule VERBATIM from `data/cr.js` by number (a tip whose
+  rule is not pinned does not ship). The detector reads only the judge's readers. One tip at a time, once per game; Got it, Rule
+  (the quote) and Tips off; a tip seen in a finished tutorial is quiet in the next. `data/cr.js` loads only when a tutorial opens.
+- Drill `test/tutorial-tips.test.js`; drive `tools/ui-flow-drive.js --only modes --mode tutorial` at 393x852, Chromium + WebKit.
+  Still to come (T3b): the Coach's WHY beside the call, the log open, the Settings row for tips, keyword and hero-ability tips.
+
 ## v8.00 — The rulebook, pinned: every Comprehensive Rule gets a verdict (ALPHA P3)
 
 - **`tools/pin-cr.js` → `data/cr.js`:** all nine chapters of the Comprehensive Rules, every numbered rule and subrule verbatim from

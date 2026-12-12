@@ -1,0 +1,183 @@
+/* ============================================================
+   ui/tips.js — DawnUITips: THE TUTORIAL'S FIRST-TIME TIPS (T3, docs/TUTORIAL.md §3).
+   The TIPS table is DATA: one row per mechanic, its player line (second person: a tip is a coach, not the shared feed) and the
+   Comprehensive Rules numbers it rests on. The quotes are never typed here: `quote(n)` reads them by number from the pinned CR
+   (data/cr.js, tools/pin-cr.js), and a tip whose rule is not pinned does not ship (§3: honest gaps).
+   The detector reads ONLY the judge's readers and the seat's own state (judge.moves / waitingOn, priority's canDeclareDefenders,
+   engine/types.js for what a card IS), never card text, exactly as the AI does.
+
+   data/cr.js is 230 KB, so play.html does not load it: `loadCR` adds its <script> the first time a tutorial table opens (CEO default,
+   user may overrule; the handoff said a <script src>, which every visit would pay for).
+   ============================================================ */
+(function(root, factory){
+  if(typeof module === "object" && module.exports) module.exports = factory(root);
+  else root.DawnUITips = factory(root);
+})(typeof self !== "undefined" ? self : this, function(root){
+
+/* §3's table. `cr`: the rules it rests on (verbatim from data/cr.js); `line`: what the player reads */
+var TIPS = [
+  {key: "ap", title: "Action points", cr: ["4.3.2", "1.13.2"],
+    line: "Each of your turns starts with one action point. An attack or an action spends it."},
+  {key: "pitch", title: "Paying: pitch a card", cr: ["1.14.3", "4.4.3c"],
+    line: "Pay by pitching: a card's pitch value is the resources it makes. It goes to your pitch zone, and under your deck at the end of the turn."},
+  {key: "goagain", title: "Go again", cr: ["7.6.2", "1.13.2a"],
+    line: "Go again: you gain an action point back. Chain another attack or action."},
+  {key: "defend", title: "Blocking", cr: ["7.3.2a"],
+    line: "Block with cards from your hand or your equipment. Each blocks its defense value. Or take the hit to keep your cards."},
+  {key: "equip", title: "Your equipment blocks too", cr: ["8.1.4b"],
+    line: "Your equipment blocks too, and some of it is used up when it does. Hold it for the hit that matters."},
+  {key: "reaction", title: "Reactions", cr: ["8.1.2a", "8.1.3a"],
+    line: "A reaction is played during combat, after blocks. Attack reactions on your attack, defense reactions on theirs."},
+  {key: "instant", title: "Instants", cr: ["8.1.6a"],
+    line: "An instant costs no action point. You can play it whenever you have priority."},
+  {key: "arsenal", title: "Your arsenal", cr: ["4.4.3b", "3.3.4"],
+    line: "Put one card face down in your arsenal. You can play it later, even on their turn."},
+  {key: "intellect", title: "Drawing back up", cr: ["4.4.3f"],
+    line: "At the end of your turn you draw back up to your hero's intellect."}
+];
+var BY = {}; TIPS.forEach(function(t){ BY[t.key] = t; });
+
+/* ---- the pinned CR, by number ---- */
+var crRows = null;
+function crTable(){
+  if(crRows) return crRows;
+  var C = root.DAWN_CR || null;
+  if(!C && typeof require === "function"){ try { C = require("../data/cr.js"); } catch(e){ C = null; } }
+  if(!C || !C.rows) return null;
+  crRows = {}; C.rows.forEach(function(r){ crRows[r.r] = r; });
+  return crRows;
+}
+/* a rule's verbatim text, or null where it is not pinned */
+function quote(n){ var t = crTable(), r = t && t[n]; return r && !r.h ? r.t : null; }
+/* the tip's quotes, or null when any one is missing (that tip does not ship) */
+function quotes(key){
+  var t = BY[key]; if(!t) return null;
+  var q = t.cr.map(function(n){ return {n: n, t: quote(n)}; });
+  return q.every(function(x){ return !!x.t; }) ? q : null;
+}
+/* the tips that ship: every one whose rules are all pinned */
+function shipping(){ return TIPS.filter(function(t){ return !!quotes(t.key); }).map(function(t){ return t.key; }); }
+/* the page's lazy load of data/cr.js (once): fn() runs when it is there, or at once if it already is */
+var loading = null;
+function loadCR(fn){
+  if(crTable()) return fn && fn();
+  var d = root.document; if(!d) return;
+  if(!loading){ loading = []; var s = d.createElement("script"); s.src = "data/cr.js";
+    s.onload = function(){ var l = loading; loading = null; l.forEach(function(f){ try { f(); } catch(e){} }); };
+    s.onerror = function(){ loading = null; };
+    d.head.appendChild(s); }
+  if(fn) loading.push(fn);
+}
+
+/* ---- the detector ----
+   `detect(g, seat, mem)`: the keys whose moment is NOW for `seat`, in the table's order. `mem` is the detector's own memory between
+   pushes ({turn, tp}); pass the same object every time. Reads the judge (moves, waitingOn), priority (canDeclareDefenders) and
+   types (what a card IS); a missing reader means that tip does not fire. */
+function detect(g, seat, mem, env){
+  env = env || root; mem = mem || {};
+  var J = env.DawnJudge, PRI = env.DawnPriority, T = env.DawnTypes, out = [];
+  if(!g || g.over || !J) return out;
+  var sd = g.sides && g.sides[seat]; if(!sd) return out;
+  var mine = g.turnPlayer === seat, holder = J.waitingOn ? J.waitingOn(g) : g.priority;
+  var pend = g.pending && g.pending.seat === seat ? g.pending : null;
+  var mv = holder === seat ? J.moves(g, seat) : [];
+  var cardOf = function(uid){ var z = [sd.hand || [], sd.arsenal ? [sd.arsenal] : []]; for(var i = 0; i < z.length; i++){ var c = z[i].find(function(x){ return x && x.uid === uid; }); if(c) return c; } return null; };
+  var plays = mv.filter(function(a){ return a.t === "play"; }).map(function(a){ return cardOf(a.uid); }).filter(Boolean);
+  /* ap: my action phase, my one action point, an action card I may play */
+  if(mine && g.phase === "action" && (sd.ap | 0) === 1 && !pend && T && plays.some(function(c){ return T.isAction(c); })) out.push("ap");
+  /* pitch: a payment of mine is open */
+  if(pend && pend.kind === "pay") out.push("pitch");
+  /* go again: my attack's link resolves with go again (the judge's own reader, CR 7.6.2) */
+  if(mine && g.step === "resolution" && g.attacker === seat && J.linkGoesAgain && J.linkGoesAgain(g)) out.push("goagain");
+  /* defend / equip: a defend step that waits on me */
+  if(PRI && PRI.canDeclareDefenders && PRI.canDeclareDefenders(g, seat)){
+    out.push("defend");
+    var gear = {}; (sd.gear || []).forEach(function(c){ if(c) gear[c.uid] = 1; });
+    if(mv.some(function(a){ return a.t === "defend" && gear[a.uid]; })) out.push("equip");
+  }
+  /* reaction / instant: by what the playable card IS */
+  if(T && g.step === "reaction" && plays.some(function(c){ return T.isAR(c) || T.isDR(c); })) out.push("reaction");
+  if(T && !(mine && g.phase === "action" && g.step !== "reaction" && !(g.chain && g.chain.length)) && plays.some(function(c){ return T.isInstant(c); })) out.push("instant");
+  /* arsenal: the end phase asks me to arsenal a card */
+  if(g.phase === "end" && g.arsenalFor === seat && (sd.hand || []).length) out.push("arsenal");
+  /* intellect: the turn just passed from me to them (my end phase drew me back up) */
+  if(mem.tp === seat && g.turnPlayer != null && g.turnPlayer !== seat && mem.turn != null) out.push("intellect");
+  mem.turn = g.turn; mem.tp = g.turnPlayer;
+  return out;
+}
+
+/* ---- the queue: one tip at a time, each at most once per game, none once seen in an earlier finished tutorial ---- */
+var K_TIPS = "dawnui.tips", K_TIP = function(k){ return "dawnui.tip." + k; }, K_TUT = function(h){ return "dawnui.tut." + h; };
+function store(st){
+  if(st) return st;
+  try { var ls = root.localStorage; return {get: function(k){ return ls.getItem(k); }, set: function(k, v){ ls.setItem(k, v); }}; }
+  catch(e){ var m = {}; return {get: function(k){ return k in m ? m[k] : null; }, set: function(k, v){ m[k] = String(v); }}; }
+}
+/* stored setting: tips on unless "0" */
+function tipsOn(st){ return store(st).get(K_TIPS) !== "0"; }
+function setTipsOn(on, st){ store(st).set(K_TIPS, on ? "1" : "0"); }
+/* "Show tips again": every seen mark cleared */
+function resetSeen(st){ var s = store(st); TIPS.forEach(function(t){ s.set(K_TIP(t.key), "0"); }); }
+function seenBefore(key, st){ return store(st).get(K_TIP(key)) === "1"; }
+/* the hero's first tutorial (the primer shows once per hero) and its mark, stored at a game's end, win or lose */
+function tutored(hero, st){ return store(st).get(K_TUT(hero)) === "1"; }
+function markTutored(hero, st){ store(st).set(K_TUT(hero), "1"); }
+
+/* a game's tip queue: `feed(keys)` adds what fired (unshown, unseen, shipping), `head()` is the tip on screen, `done()` dismisses it */
+function queue(opts){
+  opts = opts || {};
+  var st = store(opts.store), shown = {}, q = [], seen = [], off = !tipsOn(st) || opts.off;
+  var ok = null;   /* what ships is read at the first feed: the page loads data/cr.js after the table opens */
+  return {
+    feed: function(keys){
+      if(off) return;
+      if(!ok){ if(!crTable()) return; ok = {}; shipping().forEach(function(k){ ok[k] = 1; }); }
+      (keys || []).forEach(function(k){ if(ok[k] && !shown[k] && !seenBefore(k, st)){ shown[k] = 1; q.push(k); } });
+    },
+    head: function(){ return off ? null : q[0] || null; },
+    done: function(){ var k = q.shift(); if(k) seen.push(k); return k || null; },
+    off: function(){ off = true; q = []; },
+    isOff: function(){ return off; },
+    /* at the game's end: what was seen and dismissed is quiet in a later tutorial */
+    commit: function(){ seen.forEach(function(k){ st.set(K_TIP(k), "1"); }); return seen.slice(); },
+    shown: function(){ return Object.keys(shown); }
+  };
+}
+
+/* the tip a key names, for the card: its title, line and quotes (null when it does not ship) */
+function tip(key){ var t = BY[key], q = quotes(key); return t && q ? {key: key, title: t.title, line: t.line, rules: q} : null; }
+
+/* the primer's plan line (§2, honest gaps until T4): the deck's printed plan where it has one, else the mirror's line */
+var PRIMER_LEAD = "It knows your deck as well as you do.";
+var PRIMER_GAP = "Your deck and theirs are the same list. Watch what the Coach picks and why.";
+
+/* ---- the two pieces on the table (Preact + htm, as every ui file) ---- */
+/* the primer (§2): the hero in one line, the plan (honest gap until T4), one Start button in the thumb zone */
+function Primer(p){
+  var html = (root.htmPreact || {}).html;
+  return html`<div class="tut-veil" data-b="tut-veil"></div>
+    <div class="tut-primer" data-b="primer" role="dialog" aria-label="The plan">
+      <h2>${p.name}</h2>${p.cls ? html`<div class="cls">${p.cls}</div>` : null}
+      <p class="mirror">${PRIMER_LEAD}</p>
+      <p class="plan" data-b="primer-plan">${p.plan || PRIMER_GAP}</p>
+    </div>
+    <button class="btn tut-start" data-tap data-b="primer-start" onClick=${p.onStart}>Start</button>`;
+}
+/* a tip (§3): never blocks; a tap anywhere on it (or Got it) dismisses it; Rule opens the verbatim quote; Tips off ends them for this game */
+function TipCard(p){
+  var P = root.htmPreact || {}, html = P.html, st = P.useState(false), open = st[0], setOpen = st[1], t = tip(p.k);
+  if(!t) return null;
+  return html`<div class="tut-tip" data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
+    <div class="k">First time</div><h3>${t.title}</h3><p data-b="tip-line">${t.line}</p>
+    ${open ? t.rules.map(function(r){ return html`<div class="rule" data-b="tip-rule">CR ${r.n}: ${r.t}</div>`; }) : null}
+    <div class="row">
+      <button class="ln" data-tap data-b="tip-rule-open" onClick=${function(e){ e.stopPropagation(); setOpen(!open); }}>${open ? "Hide rule" : "Rule"}</button>
+      <button class="ln" data-tap data-b="tip-off" onClick=${function(e){ e.stopPropagation(); p.onOff(); }}>Tips off</button>
+      <button class="got" data-tap data-b="tip-got" onClick=${function(e){ e.stopPropagation(); p.onDone(); }}>Got it</button>
+    </div></div>`;
+}
+
+return {Primer: Primer, TipCard: TipCard, TIPS: TIPS, quote: quote, quotes: quotes, shipping: shipping, loadCR: loadCR, detect: detect, queue: queue, tip: tip,
+        tipsOn: tipsOn, setTipsOn: setTipsOn, resetSeen: resetSeen, tutored: tutored, markTutored: markTutored, K_TIPS: K_TIPS,
+        PRIMER_LEAD: PRIMER_LEAD, PRIMER_GAP: PRIMER_GAP};
+});

@@ -99,7 +99,7 @@ function Switch(p){ return html`<i class=${"sw" + (p.on ? " on" : "")}></i>`; }
 function modeRows(m){
   m = m || {};
   return [
-    /* THE TUTORIAL (T1, user 2026-12-12: "scrap the dummy … for every hero have a tutorial mode which is a mirror match"): until T3 builds its tips, it is your hero against itself, the AI across, the coach on */
+    /* THE TUTORIAL (T1, user 2026-12-12: "scrap the dummy … for every hero have a tutorial mode which is a mirror match"; T3: the primer and first-time tips, ui/tips.js): your hero against itself, the AI across, the coach on */
     {id: "tutorial", enabled: !!m.local, lead: true, title: "Tutorial", text: "A mirror match: your hero against itself, the coach at your side.", tag: "Start here · Coach on"},
     {id: "ai", enabled: !!m.local, title: "Play an AI hero", text: "A real precon, piloted by the computer.", tag: "Practice · Hero's call on"},
     {id: "phones", enabled: !!m.room, title: "Two phones, one table", text: "Share a four-letter code and play a friend.", tag: "Friendly"},
@@ -303,7 +303,7 @@ function SitDown(p){
   }, [p.hero, p.foe, sg.first, sg.coin]);
   var role = function(i){ return String(i.type) + " · life " + (i.life == null ? "" : i.life); };
   var foeName = firstName(them.hero.n);
-  var cx = p.ctx || null, fixFoe = !!(cx && (cx.kind === "daily" || cx.kind === "road")), fixHero = !!(cx && cx.kind === "daily"), label = cx && CP() ? CP().sitLabel(cx, p.foe) : null;
+  var cx = p.ctx || null, fixFoe = !!(cx && (cx.kind === "daily" || cx.kind === "road" || cx.kind === "tutorial")), fixHero = !!(cx && cx.kind === "daily"), label = cx && CP() ? CP().sitLabel(cx, p.foe) : null;
   var coinArt = sg.first === 0 ? catalog.art(p.hero) : (sg.first === 1 ? catalog.art(p.foe) : null);
   return html`<div class="scr f4" data-b="sitdown">
     <div class="bg"><div class="half o hero" style=${bg(catalog.art(p.foe))}></div><div class="half y hero" style=${bg(catalog.art(p.hero))}></div><div class="tint o"></div><div class="tint y"></div>

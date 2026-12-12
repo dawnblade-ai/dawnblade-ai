@@ -160,6 +160,13 @@ function TableScreen(p){
   const ask = useState(null), asking = ask[0], setAsking = ask[1];
   const rk = useState(null), rec = rk[0], setRec = rk[1], recorded = useRef(false), cancelRec = useRef(null);
   const ctx = p.ctx || null, CP = root.DawnUICircuitPlay;
+  /* THE TUTORIAL (T3, docs/TUTORIAL.md): the primer before the first turn (once per hero), a first-time tip per mechanic */
+  const TP = root.DawnUITips, tut = !!(ctx && ctx.kind === "tutorial" && TP && s && !s.networked);
+  const tutHero = tut ? (s.heroKeys && s.heroKeys[0]) || ctx.hero : null;
+  const pr = useState(() => tut && !TP.tutored(tutHero)), primer = pr[0], setPrimer = pr[1];
+  const tq = useRef(null), tmem = useRef({}), tk = useState(null), tipK = tk[0], setTipK = tk[1];
+  if(tut && !tq.current) tq.current = TP.queue({off: ctx.tips === false});
+  const tipsNow = () => { if(!tut || !tq.current) return; try { tq.current.feed(TP.detect(s.state(), me, tmem.current)); } catch(e){} setTipK(tq.current.head()); };
   const timer = useRef(null);
   const pager = useRef({}).current, hist = useRef({sentinel: false, mat: false, skip: 0, over: false}).current;
   /* THE SHEETS ARE TOLD FROM THIS PHONE'S SIDE (v7.24): a networked table can seat this phone as seat 1, and the pad, the result and
@@ -181,6 +188,7 @@ function TableScreen(p){
         /* a finished game's seat is not offered again from the title */
         try { if(s.forget) s.forget(); } catch(e){}
         setLive({over: state.over, think: false});
+        if(tut){ try { tq.current.commit(); TP.markTutored(tutHero); } catch(e){} setTipK(null); }
         /* THE ONE RECORD: a finished game enters the Circuit's store once, here (ranked: a receipt, when the server's numbers arrive) */
         if(!recorded.current && CP && root.DawnCircuit){
           recorded.current = true;
@@ -189,6 +197,7 @@ function TableScreen(p){
         return;
       }
       setLive(x => x.think || x.over ? {over: null, think: false} : x);
+      tipsNow();
       /* a beat of silence while the other seat holds the move: the quiet chip (F9 ai) */
       timer.current = setTimeout(() => { if(!s.state().over && s.holder() === 1 - s.seat) setLive(x => ({...x, think: true})); }, 600);
     });
@@ -196,7 +205,8 @@ function TableScreen(p){
     const off3 = s.onPhase ? s.onPhase(ph => setDropped(K.netStage(s) === "drop")) : null;
     const look = () => { setDropped(K.netStage(s) === "drop"); setLink(s.link ? s.link() : null); };
     const poll = s.networked ? setInterval(look, 500) : null;
-    if(!s.networked) s.start();
+    if(tut) TP.loadCR(bump);
+    if(!s.networked && !primer) s.start();
     const unhold = holdHistory(root, hist, pager);
     return () => { unhold(); off1(); off2(); if(off3) off3(); if(poll) clearInterval(poll); clearTimeout(timer.current); if(cancelRec.current) cancelRec.current(); s.dispose(); if(current === s){ current = null; curPager = null; } };
   }, []);
@@ -227,7 +237,7 @@ function TableScreen(p){
   /* REMATCH (F7): local — the session deals a fresh game and F4 seats it; server — both ask, the referee opens a table; a room has none */
   const kind = K.rematchKind(s);
   const rematch = () => {
-    if(kind === "local"){ try { const next = s.rematch(); exit({screen: "f4", pre: next, kind: "ai", hero: s.pick.hero, foe: s.pick.foe, ctx: ctx && ctx.kind === "camp" ? ctx : null, fixedFoe: null}); } catch(e){ exit({screen: "f2"}); } return; }
+    if(kind === "local"){ try { const next = s.rematch(); exit({screen: "f4", pre: next, kind: "ai", hero: s.pick.hero, foe: s.pick.foe, ctx: ctx && (ctx.kind === "camp" || ctx.kind === "tutorial") ? ctx : null, fixedFoe: null}); } catch(e){ exit({screen: "f2"}); } return; }
     if(kind === "none") return exit({screen: "f2"});
     setAsking(true);
     const go = () => s.again().then(next => exit({screen: "f4", net: next, kind: "online", hero: s.pick.hero}), () => setAsking(false));
@@ -237,8 +247,10 @@ function TableScreen(p){
     s.askRematch().then(x => { if(x && x.state === "ready") go(); }, () => setAsking(false));
   };
   return html`<div class="tablewrap" style="display:contents">
-    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone)}/>
+    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone || (tut && primer))}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
+      ${tut && primer ? html`<${TP.Primer} name=${(K.catalog.byKey(tutHero) || {}).n || names[0]} cls=${(K.catalog.byKey(tutHero) || {}).cls || ""} onStart=${() => { setPrimer(false); s.start(); }}/>` : null}
+      ${tut && !primer && tipK && !live.over && !over.menu && !over.pad ? html`<${TP.TipCard} key=${tipK} k=${tipK} onDone=${() => { tq.current.done(); setTipK(tq.current.head()); }} onOff=${() => { tq.current.off(); setTipK(null); }}/>` : null}
       ${over.menu && !live.over ? html`<${K.Menu} session=${s} director=${dir()} daily=${!!(ctx && ctx.kind === "daily")} log=${log.current} onClose=${shut} onConcede=${concede}/>` : null}
       ${over.pad && !live.over ? html`<${Pad.PadSheet} pad=${pad.current} names=${names} first=${first} turn=${turn} onClose=${shut}/>` : null}
       ${live.think && !live.over && !over.menu && !over.pad ? html`<${K.Thinking} name=${names[1]}/>` : null}
@@ -286,6 +298,8 @@ function App(){
   const fight = pk => sit({hero: pk.me, foe: pk.foe, kind: "ai", urlFirst: pk.first ? 0 : 1, ctx: {kind: "camp", first: !!pk.first, from: pk.from === "c7" || pk.from === "c6" ? pk.from : null}, selFirst: !!pk.first, peek: null, fixedFoe: null});
   const fail = why => nav({screen: "fail", why});
   /* the hero the title shows (the last one played, else the first): the TUTORIAL seats it against its own mirror in one tap, F4 can still change it */
+  /* T3: a tutorial rides a ctx to the table, as the campaign and the daily do (docs/TUTORIAL.md §1); local only, never on the wire */
+  const tutCtx = k => ({kind: "tutorial", hero: k, tips: root.DawnUITips ? root.DawnUITips.tipsOn() : true});
   const titleHero = () => { const h = (K.readLast() || {}).hero; return h && cat.byKey(h) ? h : cat.list()[0].k; };
   /* THE CIRCUIT's doors (ui/circuit-play.js, circuit-view.js): every one starts a real game through the same F3 / F4 / session path */
   const CCx = root.DawnCircuit, heroKeys = () => K.catalog.list().map(h => h.k);
@@ -365,12 +379,13 @@ function App(){
   const chooseRanked = v => { saveRanked(v); nav({ranked: v}); };
   /* a hero picked in F3: the next step depends on what was chosen at F2 */
   const picked = k => {
-    if(s.mode === "foe") return sit({foe: k, kind: "ai", peek: null});
+    if(s.mode === "foe") return sit({foe: k, kind: "ai", peek: null, ...(s.ctx && s.ctx.kind === "tutorial" ? {ctx: null} : {})});   /* a foe that is not the mirror is no tutorial */
     if(s.fixedFoe) return sit({hero: k, foe: s.fixedFoe, kind: "ai", peek: null});
     if(s.kind === "phones") return openRoom(k, "room-host");
     if(s.kind === "online") return startOnline(k);
     /* the Tutorial (T1): the hero against its own mirror; any other way draws a foe that is not you */
-    sit({hero: k, foe: s.kind === "tutorial" ? k : s.foe === k || !cat.byKey(s.foe) ? cat.draw(k) : s.foe, peek: null});
+    const tut = s.kind === "tutorial" || (s.ctx && s.ctx.kind === "tutorial");
+    sit({hero: k, foe: tut ? k : s.foe === k || !cat.byKey(s.foe) ? cat.draw(k) : s.foe, peek: null, ...(tut ? {ctx: tutCtx(k)} : {})});
   };
 
   let body;
@@ -473,7 +488,7 @@ function App(){
       break;
     }
     default: { const back = modes.server && !s.net ? savedSeat(root) : null;
-      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onCircuit=${() => go("c6")} onTrain=${() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, ctx: null})} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
+      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onCircuit=${() => go("c6")} onTrain=${() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, ctx: tutCtx(titleHero())})} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
         onGear=${() => nav({menu: true})}/>`; }
   }
   if(s.screen === "table") return body;

@@ -526,3 +526,19 @@ html[data-band=compact] .stage.fl .f1 .foot{height:30px}
 html[data-band=compact] .stage.fl .f1 .foot .nfm,html[data-band=compact] .stage.fl .f1 .foot .nfr{display:none}
 html[data-band=compact] .stage.fl .f1 .foot .nfc{display:inline}
 html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
+/* THE TUTORIAL (T3, docs/TUTORIAL.md §2–§3; mock docs/crescendo/mockups/tutorial-1-tip.html): the primer sheet and a first-time tip */
+.stage.fl.ov .tut-veil{position:absolute;inset:0;background:rgba(5,8,10,.82);pointer-events:auto}
+.stage.fl.ov .tut-primer{position:absolute;left:10px;right:10px;top:max(64px,12%);background:var(--mat-3);border-radius:18px;padding:18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.6);pointer-events:auto}
+.tut-primer h2{margin:0 0 2px;font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
+.tut-primer .cls{font:var(--t-small);color:var(--ink-2);text-transform:uppercase;letter-spacing:.08em}
+.tut-primer .mirror{margin:14px 0 12px;font:600 16px/21px var(--f-text);color:var(--brass-hi)}
+.tut-primer .plan{margin:0;color:var(--ink-1)}
+.stage.fl.ov .tut-start{position:absolute;left:10px;right:10px;top:auto;bottom:24px;height:56px;pointer-events:auto}
+.stage.fl.ov .tut-tip{position:absolute;left:10px;right:10px;bottom:max(300px,46%);z-index:var(--z-sheet);background:var(--mat-3);border-radius:18px;padding:14px 14px 10px;border:1px solid var(--brass-lo);box-shadow:0 0 0 1px rgba(216,162,62,.25),0 12px 30px rgba(0,0,0,.6);pointer-events:auto}
+.tut-tip .k{font:700 12px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+.tut-tip h3{margin:4px 0 6px;font:800 20px/24px var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+.tut-tip p{margin:0;color:var(--ink-1)}
+.tut-tip .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px}
+.tut-tip .ln{font:600 14px/44px var(--f-text);color:var(--ink-2);padding:0 6px;min-width:44px;background:none;border:0}
+.tut-tip .got{height:44px;padding:0 18px;border-radius:10px;background:var(--mat-2);color:var(--ink-1);border:0;font:800 16px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em}
+.tut-tip .rule{margin-top:8px;padding:8px 10px;border-left:3px solid var(--brass-lo);background:rgba(0,0,0,.2);font:var(--t-small);color:var(--ink-1)}

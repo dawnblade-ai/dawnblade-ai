@@ -562,34 +562,84 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
   return { bad, steps, notes };
 }
 
-/* THE TUTORIAL, end to end (T1, user 2026-12-12: the Dummy left play.html; until T3 the tutorial is the AI mirror):
-   F2 -> "Tutorial" -> F3 -> F4 with YOUR hero across the table and the roll -> a table -> the coach plays it out -> the result -> REMATCH */
+/* THE TUTORIAL, end to end (T1, user 2026-12-12: the Dummy left play.html; T3: the primer and the first-time tips, docs/TUTORIAL.md §9.6):
+   F2 -> "Tutorial" -> F3 -> F4 with YOUR hero across the table -> the PRIMER (once per hero) -> the coach plays it out while each tip is
+   read and dismissed (pitch, defend and arsenal at least; none twice) -> the result, and no game on the Field -> REMATCH: no primer, and
+   with the seen marks cleared, "Tips off" on the first tip silences the rest */
+const TUT_LOOP = async (mode) => {
+  const s = window.DawnUIApp.session(), tick = () => new Promise(r => setTimeout(r, 0)), seen = [], after = [], boxes = [];
+  let off = false, idle = 0;
+  const look = async () => {
+    for(let k = 0; k < 4; k++){
+      await tick();
+      const t = document.querySelector('[data-b="tip"]'); if(!t) return;
+      const key = t.getAttribute("data-tip"), r = t.getBoundingClientRect();
+      if(off){ after.push(key); }
+      seen.push(key); boxes.push({key, top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: innerHeight, W: innerWidth});
+      if(mode === "off" && !off){ off = true; document.querySelector('[data-b="tip-off"]').click(); }
+      else document.querySelector('[data-b="tip-got"]').click();
+    }
+  };
+  for(let i = 0; i < 4000; i++){
+    const st = s.state(); if(st.over) return {over: st.over, seen, after, boxes};
+    await look();
+    const a = s.suggest();
+    if(!a){ if(++idle > 300) return {stuck: "no action", seen, after, boxes}; await new Promise(r => setTimeout(r, 100)); continue; }
+    idle = 0; const why = s.submit(a); if(why) return {stuck: "refused: " + why, seen, after, boxes};
+  }
+  return {stuck: "cap", seen, after, boxes};
+};
 async function tutorialJourney(pw, browser, engine, vp, o){
-  const errors = [], bad = [], steps = [];
+  const errors = [], bad = [], steps = [], HERO = "viserai";
   const a = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   const pickIfAsked = async () => { if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); await settle(page, 400); } };
+  const tipBoxes = r => r.boxes.forEach(b => { if(b.top < 0 || b.bottom > b.H || b.left < 0 || b.right > b.W) bad.push("the " + b.key + " tip leaves the screen " + JSON.stringify(b)); });
   try {
     await settle(page, 300);
     if(await page.evaluate(() => /dummy/i.test(document.body.textContent))) bad.push("F2 still names the Dummy");
-    await tapB(page, "mode-tutorial"); await need('[data-b="tile-iyslander"]', "the Tutorial asks for your hero");
-    await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="sitdown"]', "F4 seats the mirror");
+    await tapB(page, "mode-tutorial"); await need(`[data-b="tile-${HERO}"]`, "the Tutorial asks for your hero");
+    await tapB(page, "tile-" + HERO); await tapB(page, "sit"); await need('[data-b="sitdown"]', "F4 seats the mirror");
     if(await page.evaluate(() => !!document.querySelector(".f4 .half.dummy"))) bad.push("F4 draws the iron dummy");
     const lab = await page.evaluate(() => document.querySelector(".f4 .nameo .lab").textContent);
     if(!/your mirror/i.test(lab)) bad.push('F4 names the foe "' + lab + '"'); else steps.push("F4: " + lab);
     await pickIfAsked(); await settle(page, 2600); await tapB(page, "shuffle"); await need('[data-b="bout"]', "a mirror table mounts");
     await page.waitForFunction(() => window.DawnUIApp.session(), null, { timeout: 8000 });
     const keys = await page.evaluate(() => window.DawnUIApp.session().heroKeys);
-    if(keys[0] !== "iyslander" || keys[1] !== "iyslander") bad.push("the tutorial is not a mirror: " + JSON.stringify(keys));
+    if(keys[0] !== HERO || keys[1] !== HERO) bad.push("the tutorial is not a mirror: " + JSON.stringify(keys));
+    /* the primer: the hero's name, the mirror's line, Start in the thumb zone; the game waits behind it */
+    await need('[data-b="primer"]', "the primer opens before the first turn");
+    const pr = await page.evaluate(() => { const b = document.querySelector('[data-b="primer-start"]').getBoundingClientRect(), p = document.querySelector('[data-b="primer"]');
+      const cs = getComputedStyle(document.querySelector('[data-b="primer-start"]')); return { pos: cs.position, bot: cs.bottom, ovh: document.querySelector('[data-b="overlay"]').getBoundingClientRect().height, text: p.textContent, startTop: b.top, startBottom: b.bottom, H: innerHeight, pBottom: p.getBoundingClientRect().bottom, turn: window.DawnUIApp.session().state().turn, phase: window.DawnUIApp.session().state().phase }; });
+    if(!/as well as you do/.test(pr.text)) bad.push("the primer lacks the mirror's line: " + pr.text.slice(0, 80));
+    if(pr.startBottom > pr.H || pr.startTop < pr.H * 0.66) bad.push("Start is not in the thumb zone " + JSON.stringify(pr));
+    if(pr.pBottom > pr.startTop) bad.push("the primer runs under Start " + JSON.stringify(pr));
+    await tapB(page, "primer-start");
+    if(await page.evaluate(() => !!document.querySelector('[data-b="primer"]'))) bad.push("Start did not close the primer");
     await page.evaluate(() => { window.__first = window.DawnUIApp.session(); });
-    const over = await page.evaluate(COACH_LOOP);
-    if(!over.winner && over.winner !== 0 && over.winner !== null) bad.push("the mirror game did not end: " + JSON.stringify(over));
-    await need('[data-b="word"]', "the game ends in a result frame (" + (over.winner === 0 ? "you win" : "the mirror wins") + ")");
+    const r = await page.evaluate(TUT_LOOP, "got");
+    if(!r.over) bad.push("the mirror game did not end: " + JSON.stringify(r).slice(0, 200));
+    steps.push("tips: " + r.seen.join(" "));
+    ["pitch", "defend", "arsenal"].forEach(k => { if(!r.seen.includes(k)) bad.push("the " + k + " tip never showed"); });
+    if(new Set(r.seen).size !== r.seen.length) bad.push("a tip showed twice: " + r.seen.join(" "));
+    tipBoxes(r);
+    await need('[data-b="word"]', "the game ends in a result frame");
+    const field = await page.evaluate(h => ({ games: JSON.stringify(window.DawnUICircuitView.store()).includes(window.__first.pick.seed), tut: localStorage.getItem("dawnui.tut." + h) }), HERO);
+    if(field.games) bad.push("the tutorial was recorded on the Field"); else steps.push("the Field has no game");
+    if(field.tut !== "1") bad.push("the hero is not marked tutored: " + field.tut);
     await settle(page, 1200); await tapB(page, "continue"); await need('[data-b="result-pad"]', "the result pad");
+    /* the rematch: no primer (the hero is tutored); the seen tips cleared, Tips off on the first silences the rest */
+    await page.evaluate(() => { for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(/^dawnui\.tip\./.test(k)) localStorage.setItem(k, "0"); } });
     await tapB(page, "rematch"); await need('[data-b="sitdown"]', "REMATCH seats the same mirror (F4)");
     await pickIfAsked(); await tapB(page, "shuffle"); await need('[data-b="bout"]', "a fresh game starts");
-    const fresh = await page.evaluate(() => { const s = window.DawnUIApp.session(), st = s.state(); return { other: s !== window.__first, turn: st.turn, over: !!st.over, keys: s.heroKeys }; });
-    if(!fresh.other || fresh.over || fresh.keys[1] !== "iyslander") bad.push("the rematch is not a fresh mirror " + JSON.stringify(fresh)); else steps.push("a new session, turn " + fresh.turn);
+    await settle(page, 300);
+    if(await page.evaluate(() => !!document.querySelector('[data-b="primer"]'))) bad.push("the primer showed twice for one hero");
+    const fresh = await page.evaluate(() => { const s = window.DawnUIApp.session(), st = s.state(); return { other: s !== window.__first, over: !!st.over, keys: s.heroKeys }; });
+    if(!fresh.other || fresh.over || fresh.keys[1] !== HERO) bad.push("the rematch is not a fresh mirror " + JSON.stringify(fresh));
+    const r2 = await page.evaluate(TUT_LOOP, "off");
+    if(!r2.seen.length) bad.push("the rematch showed no tip to turn off");
+    else if(r2.after.length) bad.push("a tip showed after Tips off: " + r2.after.join(" "));
+    else steps.push("Tips off after " + r2.seen[0] + "; none after");
   } catch(e){ if(e.message !== "stop") bad.push("tutorial: " + e.message.split("\n")[0]); }
   errors.forEach(e => bad.push(e));
   await a.context.close();
@@ -1101,9 +1151,9 @@ async function main(){
       }
       if(!only || only === "modes"){
         for(const [name, fn] of [["tutorial", tutorialJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
-          const vp = [393, 660], r = await fn(pw, browser, engine, vp, o);
+          const vp = name === "tutorial" ? [393, 852] : [393, 660], r = await fn(pw, browser, engine, vp, o);
           if(r.bad.length) failed = true;
-          console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} 393x660  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);
+          console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} ${vp[0]}x${vp[1]}  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);
           r.bad.slice(0, 12).forEach(b => console.log("        " + b));
           (r.notes || []).forEach(d => diffsSeen.add(d));
         }
