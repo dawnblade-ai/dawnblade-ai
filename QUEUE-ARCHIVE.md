@@ -1,5 +1,32 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 73 — CEO session_013xG9x9uXuHzcyqbizVXNKr, 2026-12-12, at v8.01)
+
+**MODEL: opus · EFFORT: medium · NOW: T3b, the tutorial's last pieces (the Coach's WHY, the log open, the tips Settings row, keyword and hero tips). Then J55.**
+
+**DONE (handoff 73, v8.01 live): T3a, the tutorial teaches.** `ctx: {kind: "tutorial", hero, tips}` from both doors (`ui/app.js`
+`tutCtx`, `onTrain`, `picked`; a non-mirror foe drops it; a rematch keeps it); F4 labels "your mirror" and fixes the foe; `gameOf` returns
+null (no Field record). The primer (once per hero, `dawnui.tut.<hero>`, stored at game end; the game starts on Start). `ui/tips.js`: nine
+tips as DATA, each rule quoted verbatim from `data/cr.js` by number (`quote`/`shipping`), the detector (`detect`, judge readers only),
+the queue (once per game, Tips off, seen-once marks), `Primer` + `TipCard`. CEO default, user may overrule: `data/cr.js` (230 KB) is NOT a
+play.html `<script>`; `TP.loadCR` injects it when a tutorial table opens. Drill `test/tutorial-tips.test.js` (sabotaged twice); drive
+`tools/ui-flow-drive.js --only modes --mode tutorial` (393x852, Chromium + WebKit: primer once, 8 tips each once, Tips off holds, no Field game).
+Gate: 5087 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; all mode journeys PASS; livecheck ALL PASS; server v8.01 (fn v350).
+
+**NOW — T3b (opus · medium), docs/TUTORIAL.md §3–§6, the rest of §9:**
+1. **The Coach's call with its WHY (§4):** in a tutorial, a slim strip over the table naming the coach's move and its `CALL_WHY` line:
+   `DawnSparring.explain` (`engine/sparring.js:2356`, keys at :2160), rendered beside the TipCard in `ui/app.js:253` (TableScreen's
+   overlay; `tut` at :164). Never over the hand, the ask or the hub; seat 0's own move only (the AI reads no hidden card).
+2. **The log open (§5):** a folded strip of the last 2–3 lines of `log.current` (TableScreen), opening the menu's log view (`ui/menu.js:115`).
+3. **Settings row (§6):** "Tutorial tips" switch + "Show tips again" beside the coach row (`ui/menu.js:96`): `TP.setTipsOn`, `TP.resetSeen`.
+4. **Keyword and hero tips (§3's last rows):** a keyword on a link aimed at you (`judge.linkNow`) quoted from the CR's chapter-8 rows
+   (`n` field in data/cr.js); the hero tip on the first legal `{t:"activate", from:"hero", uid:"hpow"}`, quoting `s.heroCard(0)`'s
+   printed text verbatim. Add each to `TIPS` + `detect` (`ui/tips.js:76`) and the drill.
+Drive: extend `tutorialJourney` (`tools/ui-flow-drive.js`, `TUT_LOOP`). Then tick T3 in ALPHA-TIMELINE.md (PART 5, T3 row).
+**THEN — J55** (planned; `node tools/reports.js show J55`). RUN ORDER: P1 ✅ → P2 ✅ → T1 ✅ → T2 ✅ → P3 ✅ → T3a ✅ → **T3b** → J55 → S1 → P4 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 72 — CEO session_013xG9xAtcbwc7HDBSTWna7b, 2026-12-12, at v8.00)
 
 **MODEL: opus · EFFORT: medium · NOW: T3, the tutorial mode, built (`docs/TUTORIAL.md` §9, line 105; PART 5's T3 row, `ALPHA-TIMELINE.md:151`). Then J55.**

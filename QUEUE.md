@@ -5,30 +5,33 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 73 — CEO session_013xG9x9uXuHzcyqbizVXNKr, 2026-12-12, at v8.01)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 74 — CEO session_013xG9xBYRCsgBS1mvQS59aw, 2026-12-12, at v8.02)
 
-**MODEL: opus · EFFORT: medium · NOW: T3b, the tutorial's last pieces (the Coach's WHY, the log open, the tips Settings row, keyword and hero tips). Then J55.**
+**MODEL: opus · EFFORT: medium · NOW: J55, Arakni's Agents on the mat, a livelier die roll, the silent moments given lines (`ALPHA-TIMELINE.md:152`). Then S1.**
 
-**DONE (handoff 73, v8.01 live): T3a, the tutorial teaches.** `ctx: {kind: "tutorial", hero, tips}` from both doors (`ui/app.js`
-`tutCtx`, `onTrain`, `picked`; a non-mirror foe drops it; a rematch keeps it); F4 labels "your mirror" and fixes the foe; `gameOf` returns
-null (no Field record). The primer (once per hero, `dawnui.tut.<hero>`, stored at game end; the game starts on Start). `ui/tips.js`: nine
-tips as DATA, each rule quoted verbatim from `data/cr.js` by number (`quote`/`shipping`), the detector (`detect`, judge readers only),
-the queue (once per game, Tips off, seen-once marks), `Primer` + `TipCard`. CEO default, user may overrule: `data/cr.js` (230 KB) is NOT a
-play.html `<script>`; `TP.loadCR` injects it when a tutorial table opens. Drill `test/tutorial-tips.test.js` (sabotaged twice); drive
-`tools/ui-flow-drive.js --only modes --mode tutorial` (393x852, Chromium + WebKit: primer once, 8 tips each once, Tips off holds, no Field game).
-Gate: 5087 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; all mode journeys PASS; livecheck ALL PASS; server v8.01 (fn v350).
+**DONE (handoff 74, v8.02 live): T3b, the tutorial coaches. T3 is complete.** In a tutorial (`ui/app.js` TableScreen, `railOn`): a rail over
+the foe's half (`.tut-rail`, `ui/flow.css`) with the log's last two lines (a tap opens the menu's log: Menu `view` prop) and, on your move,
+the Coach's call + its WHY (`DawnSparring.explain`, memoized on the state). The coach is on in every tutorial; the menu toggle is that game's
+last word (Menu `coach` prop; the store untouched). Settings: "Tutorial tips" + "Show tips again" (`ui/menu.js` `tipRows`: at a table only
+in a tutorial, in the title's Settings always). Tips: the hero row (quotes `heroCard(0).tx`; fires on a legal hero `activate`; 10 of 17
+heroes reach it) and four keyword rows (dominate, overpower, piercing, phantasm; CR 8.3.x verbatim) via the new judge reader
+`linkKwsNow(g, names)` (printed via `hasKwNow`, plus a granted one-card cap / piercing on `pend`, minus `loseKw`). Stealth's CR row
+"means nothing": no tip. Census moves: `hasKwNow` left keycensus's trainer-only set. Drill +2 tests (sabotaged three ways); the tutorial
+drive checks the rail's line/why, its box clear of hand/hub/your half/every tip, the log strip, the per-game coach toggle (sabotaged).
+**CEO default, user may overrule:** the rail sits over the foe's half and can cover the top of an attack card in the stage while it shows.
+Gate: 5089 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; ui-flow-drive (all) 216 PASS · 0 FAIL; livecheck ALL PASS (a first run hit a
+transient CDN tunnel error; rerun clean); server v8.02 (fn v352). Not rerun: `npm run play`/chaos (the only engine change is a new pure reader no policy asks).
 
-**NOW — T3b (opus · medium), docs/TUTORIAL.md §3–§6, the rest of §9:**
-1. **The Coach's call with its WHY (§4):** in a tutorial, a slim strip over the table naming the coach's move and its `CALL_WHY` line:
-   `DawnSparring.explain` (`engine/sparring.js:2356`, keys at :2160), rendered beside the TipCard in `ui/app.js:253` (TableScreen's
-   overlay; `tut` at :164). Never over the hand, the ask or the hub; seat 0's own move only (the AI reads no hidden card).
-2. **The log open (§5):** a folded strip of the last 2–3 lines of `log.current` (TableScreen), opening the menu's log view (`ui/menu.js:115`).
-3. **Settings row (§6):** "Tutorial tips" switch + "Show tips again" beside the coach row (`ui/menu.js:96`): `TP.setTipsOn`, `TP.resetSeen`.
-4. **Keyword and hero tips (§3's last rows):** a keyword on a link aimed at you (`judge.linkNow`) quoted from the CR's chapter-8 rows
-   (`n` field in data/cr.js); the hero tip on the first legal `{t:"activate", from:"hero", uid:"hpow"}`, quoting `s.heroCard(0)`'s
-   printed text verbatim. Add each to `TIPS` + `detect` (`ui/tips.js:76`) and the drill.
-Drive: extend `tutorialJourney` (`tools/ui-flow-drive.js`, `TUT_LOOP`). Then tick T3 in ALPHA-TIMELINE.md (PART 5, T3 row).
-**THEN — J55** (planned; `node tools/reports.js show J55`). RUN ORDER: P1 ✅ → P2 ✅ → T1 ✅ → T2 ✅ → P3 ✅ → T3a ✅ → **T3b** → J55 → S1 → P4 …
+**NOW — J55 (opus · medium), UI only, the engine's choice untouched** (`node tools/reports.js show J55`; mark it `fixed` when shipped):
+1. **Arakni's Agents on the mat:** the six Chaos Demi-Heroes `engine/build.js:147` `agentsOf` derives (and :164/:301 notes; `_isAgent`
+   :445). Show them on Arakni's mat (`ui/mat.js` hero cell :158), the current one marked, each tappable to its card (the card sheet the
+   mat cells already open). Ask the build/state, never card text in the UI.
+2. **F4's die roll animated:** `ui/flow.js` `SitDown` :297 (the `sg.die` branch :318; `seatingLocal` sets `die: true` :115–117). A
+   real roll per MOTION.md, honouring reduced motion; the drive's F4 checks (`tools/ui-flow-drive.js` rematchJourney reads `[data-b="coin"].die`).
+3. **The silent moments:** a drive that logs each state change with no `announce.say` line (`engine/announce.js`), the worst few given a
+   line (feed-voice rules; `noopvoice`/`feedvoice` drills).
+If it will not fit one thread, ship (1) alone and split (2)+(3) in the handoff.
+**THEN — S1** (opus · high, the strategy miner). RUN ORDER: … T3 ✅ → **J55** → S1 → P4 → P5 → P6 → S2 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -36,10 +39,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do".
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 73: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 74: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J55 (planned), J8 J11 J21.
 J8, J33–J39, J53, J54 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.01** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.01 (fn v350). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.02** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.02 (fn v352). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
