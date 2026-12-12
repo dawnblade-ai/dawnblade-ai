@@ -1,5 +1,30 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 71 — CEO session_013xG9xCA1qZm2S4q3rx7QJJ, 2026-12-12, at v7.99)
+
+**MODEL: sonnet · EFFORT: medium · NOW: P3, the CR census (PART 5's P3 row, `ALPHA-TIMELINE.md:175`; read only that row and the files below). Then T3 (opus · medium, a fresh thread).**
+
+**DONE (handoff 71, v7.99 live):** **J56 first** (a shipped bug, tester on iPhone): a pile opened by a tap (their soul) closed itself or stuck.
+Cause: `ui/table.js` `press` commits a tap on pointer-up, and the browser's own click for that touch then hit the veil the tap had just drawn.
+Fix: `ghostEat` (same file, above `press`) eats the one click after a committed tap at that spot (0.7 s, 24 px). Every pile browser has a
+foot **Close** in the thumb zone (`ui/panels.js` `PileFoot`, `ui/mat.css` `.pfoot`, the tester's wish). Drill: `tools/ui-drive.js --only mat`,
+the "J56" block. J56 marked `fixed`. **T2 shipped as design:** `docs/TUTORIAL.md` (the `ctx.kind "tutorial"` field, the primer, the TIPS
+table, coach on, log open, tips off, T3's build list in §9) + `docs/crescendo/mockups/tutorial-1-tip.html` (primer + tip, 393x852).
+Gate: 5078 pass · 0 fail · 5 skipped; scenes and fairness clean; mat drive PASS Chromium + WebKit (4 sizes; sabotaged: the J56 block fails without `ghostEat`); flow drive 216 PASS; livecheck ALL PASS.
+
+**NOW — P3 (Sonnet; no engine, parser, AI or server code).** The row says it all: pin the CR's chapters verbatim with a tool (model:
+`tools/pin-crkw.js`, which fetches chapter 8 from `https://rules.fabtcg.com/en/cr/08-keywords/` and writes `data/crkw.js`; never by hand),
+then `tools/cr-census.js` → `CR-COVERAGE.md` (GENERATED), each relevant rule one verdict (guarded / cited-only / drill-only / approx-ledger
+/ **GAP**); reuse `tools/crindex.js`'s citation scan (it writes `CR-INDEX.md`) rather than a second scanner. **Also for T3:** pin the quotes
+`docs/TUTORIAL.md` §3's TIPS table needs; three rows say "P3 finds" (the resource/pitch rule, action points, equipment): name the rule
+numbers in CR-COVERAGE.md so T3 can cite them. Keep the pinned file out of the page's loaded scripts unless T3 needs it (then a `<script src>`,
+no build step). This is the Sonnet trial (PART 5): if it ships clean, Sonnet keeps steps like it.
+**THEN — T3 (opus · medium):** build `docs/TUTORIAL.md` §9, in that order; the doors are `ui/app.js` `onTrain` (title, passes `ctx: null`
+today) and `picked` (`kind "tutorial"`); `ui/circuit-play.js` `gameOf` returns null for a tutorial.
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md` near the top and PART 5):** no ranked or multiplayer launch yet; polish single
+player; the Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week. RUN ORDER (PART 5):
+P1 ✅ → P2 ✅ → T1 ✅ → T2 ✅ → **P3** → T3 → J55 → S1 → …
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 70 — CEO session_013xG9xBVnSjQ8NAnhAL6619, 2026-12-12, at v7.98)
 
 **MODEL: opus · EFFORT: high · NOW: T2, the tutorial's design (`docs/TUTORIAL.md` + one 393x852 mock; PART 5's T2 row, `ALPHA-TIMELINE.md:146`; read only that row, the J55 quote at :104, and the files below). Then P3 (sonnet · medium, a fresh thread).**
