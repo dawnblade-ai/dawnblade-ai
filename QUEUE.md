@@ -7,13 +7,13 @@ CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSO
 
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 66 — CEO session_013xG9xAWCEGmxS8C6LvXu5c, 2026-12-12, at v7.94)
 
-**EFFORT: medium · NOW: P1 · READ ONLY: this section and `ALPHA-TIMELINE.md` PART 5. Grep everything else.**
+**MODEL: opus · EFFORT: medium · NOW: P1 · READ ONLY: this section and PART 5's model list + WEEK 1 table in `ALPHA-TIMELINE.md` (`grep -n` them, read that line range). Grep everything else.**
 
 **RULING (user, 2026-12-12): NO ranked or multiplayer launch yet.** Polish single player first: testing, the CR, and small gains across the
 player-vs-AI experience. **Training the AI is how we validate every line of every card and every relevant CR rule.** Multiplayer (a seasonal
 ranked hero draft, ranked 4- and 8-player tournaments, casual public lobbies with every mode, and a time solution; Arena's rope considered)
 is designed and built in WEEK 2, and launches only once the game is polished. Handoff 65's VICTORY DAY track (PART 4) is superseded.
-Nothing multiplayer is removed from the page: it stays reachable and unannounced (CEO default; the user may ask to hide it behind a flag).
+**RULING (user, 2026-12-12): multiplayer is NOT gated or hidden. The user is the only tester of the single-player version.**
 
 **DONE (handoffs 65–66, the CEO review, no release):** the gate re-run on v7.94 in a clean worktree on 2026-12-12: npm test 5054 tests ·
 fail 0 · skipped 5; scenes 107/0; fairness clean. The two-week plan is ALPHA-TIMELINE.md PART 5: WEEK 1 (P1–P17, single-player polish, with
@@ -25,10 +25,16 @@ a few seeds; reuse `tools/selfplay.js`'s `match`/`play`, as `tools/card-fate.js`
 the clause fired. Read the fired clauses from the engine's own record (the ops `effects.runOps` resolved, or the announcer's events), never
 by re-parsing in the tool. It writes `WITNESS.md` (GENERATED; a header saying how to rerun it): per hero deck, the cards never played, the
 clauses never fired, and the fired counts. Add a drill that a known card's clause is counted, sabotaged once to see it fail. Find the
-cheapest honest hook: a test-only observer (as the invariants checker is called on every change), never a mirror of an effect.
+cheapest honest hook, never a mirror of an effect. **Pointers (CEO pre-read, so you need not explore):** `tools/selfplay.js:107`
+`play(g, limit, {observe(before, after, a, s)})` is the per-transition hook `tools/matchups.js` already uses (v7.48); `engine/effects.js:1452`
+`const runOps = (s, ops, srcName, srcCard)` is a closure inside the effects factory (see `test/helpers/judged.js` for how a ctx is built), so a
+per-op record needs a test-only ctx option; `tools/card-fate.js` shows a tool reading fates off transitions. Scene coverage per deck at v7.94
+(card names quoted in `tools/scenes/*.js` / distinct names in `W.DECKS[k]`): viseraibw 2/25 · blaze 2/23 · prism 2/23 · bravo 3/29 ·
+dorinthea 3/28 · kayo 5/26 · viserai 5/26 · arakni 6/30 · iyslander 7/30 · gravy 7/29 · fai 8/32 · briar 9/31 · enigma 10/32 · dash 8/25 ·
+azalea 10/31 · boltyn 10/26 · lyath 12/29 (this is P6–P11's order unless the witness says otherwise).
 **In the background, same thread:** `node tools/matchups.js '' '' 4 --write` from a clean worktree snapshot (the AI's report card at v7.94).
 **With the commit:** copy the 2026-12-12 ruling (PART 5's quote) into `docs/ALPHA.md` near the top. Tools and docs only: no APP_VER bump
-unless the page changes. **THEN** (if room): P2, the oracle half (EFFORT high: the user may switch the thread's effort).
+unless the page changes. **THEN:** none: P2 is `opus · high`, so the user starts a fresh thread for it.
 
 **IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
 · the Coach's Review (the three turns that decided a game) · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows

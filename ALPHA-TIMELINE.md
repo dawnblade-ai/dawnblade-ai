@@ -117,6 +117,14 @@ test-side oracle that reads the game state; it never re-implements an effect (CL
 - every card or clause **never fired**. Each needs either a scene that forces it or an AI policy that uses it, so idle cards become AI
   training leads.
 
+**MODEL AND EFFORT PER STEP (CEO, set to save credits; the handoff's first line repeats it, and so does the ping):**
+- **Opus 5.5 · medium** (the default): P1, P6–P11, P14, P15, P16, B3, B5, B7, B8, B10.
+- **Opus 5.5 · high** (protocol or security design, a rules ruling, an AI policy A/B): P2, P4, P5, P12, P13, D1, D2, B1, B2, B4, B6, B9.
+- **Sonnet 5.5 · medium** (half the price; ONLY for steps that change no engine, parser, AI or server code: report tools, docs, drives,
+  the gate run): P3, P17, B11. This is a measured trial: if P3 ships clean, keep Sonnet for steps like these; if it needs a redo, go back to Opus.
+- A cold-judge subagent (P6–P11) runs with `model: sonnet`: it reads a small brief, not the whole thread.
+- Never fast mode (twice the price), and never xhigh or max for a relay step: the planning thread at xhigh cost $7.
+
 ### WEEK 1 — SINGLE PLAYER POLISH (Sat Dec 12 – Fri Dec 18). One step per thread; the order matters more than the dates.
 
 | # | day | step | effort |
@@ -126,7 +134,7 @@ test-side oracle that reads the game state; it never re-implements an effect (CL
 | P3 | Sun | **The CR census.** Pin the CR's 9 chapters verbatim (as `tools/pin-crkw.js` pins chapter 8) with a tool, never by hand. `tools/cr-census.js` writes `CR-COVERAGE.md`: every numbered rule is either RELEVANT or not (with the reason: a keyword no pool card has, more than two players, tournament-only…). Each relevant rule gets one verdict: guarded / cited-only / drill-only / approx-ledger / **GAP** | medium |
 | P4 | Sun | **CR gaps, chapters 4 + 7** (game structure, combat: every game runs them). Each relevant GAP gets a drill, a fix, or an honest `tools/approx.js` entry; anything unsettled is asked of the user (CLAUDE.md: the verbatim quote in the repo) | high |
 | P5 | Mon | **CR gaps, chapters 1–3, 5, 6, 9** (concepts, properties, zones, layers, effects, additional rules) | high |
-| P6–P11 | Mon–Wed | **Every card, every line: three heroes a thread** (17 heroes, 6 threads), worst first by witness findings and fewest scenes. For each card: the verbatim text ↔ the parsed ops ↔ the witness record. Every card the witness never saw fire gets a scene that forces it. Hero abilities, equipment and tokens are included (the carried note: "seven heroes' turn-start abilities refused (only fai, lyath driven)"). At the end, a cold JUDGE subagent reads the hero's verbatim text against the scenes: PASS or REWORK. A release each | medium (high for a ruling) |
+| P6–P11 | Mon–Wed | **Every card, every line: three heroes a thread** (17 heroes, 6 threads), worst first by witness findings and fewest scenes (v7.94 order, cards in a scene / distinct cards in the deck: P6 viseraibw 2/25, blaze 2/23, prism 2/23 · P7 bravo 3/29, dorinthea 3/28, kayo 5/26 · P8 viserai 5/26, arakni 6/30, iyslander 7/30 · P9 gravy 7/29, fai 8/32, briar 9/31 · P10 enigma 10/32, dash 8/25, azalea 10/31 · P11 boltyn 10/26, lyath 12/29). For each card: the verbatim text ↔ the parsed ops ↔ the witness record. Every card the witness never saw fire gets a scene that forces it. Hero abilities, equipment and tokens are included (the carried note: "seven heroes' turn-start abilities refused (only fai, lyath driven)"). At the end, a cold JUDGE subagent reads the hero's verbatim text against the scenes: PASS or REWORK. A release each | medium (high for a ruling) |
 | P12 | Thu | **The AI's blind spots** from the witness's never-fired list (Cutty Shark is the known one): SPX policies, gated and A/B'd per CLAUDE.md, then the ladder | high |
 | P13 | Thu | **The weakest pilots** from the fresh MATCHUPS: read each PILOT verdict and make one measured fix per hero (several seeds on both seats) | high |
 | P14 | Thu | **The coach**: the Coach's call explains every new policy (`CALL_WHY`); carried item H, the coach losing slow attrition games to the Dummy | medium |
@@ -188,4 +196,5 @@ mirrors on the Field · pre-match record · random unbeaten match button · Smas
 
 **Later rulings:** 2026-12-12 (user): no ranked or multiplayer launch yet; polish single player first (testing, the CR, the AI vs
 the player), validating every card line and every relevant CR rule through AI training; then multiplayer: seasonal ranked hero
-draft, ranked 4- and 8-player tournaments, casual public lobbies with every mode, and a time solution (Arena's rope considered). PART 5.
+draft, ranked 4- and 8-player tournaments, casual public lobbies with every mode, and a time solution (Arena's rope considered). PART 5. Also 2026-12-12 (user): multiplayer is NOT gated; the user is the only tester
+of the single-player version.
