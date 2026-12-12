@@ -39,12 +39,52 @@ Carried open items (QUEUE.md "OPEN ITEMS") ride along where they touch the same 
 
 | # | milestone | contents (SERVER-LEAN.md) | depends on |
 |---|---|---|---|
-| M13 | **Lean protocol** | commit-play-reveal-audit: each seat shuffles its own deck, commits a hash; the foe's hidden zones are opaque uids in the reducer (the big engine job; HIDDEN-HANDS.md, `view.js`); end-of-game seed reveal + replay + `wire.hash`; server = match, record (seed + log, < 1 KB), replay only on dispute or spot check; non-reveal = forfeit; the per-action referee becomes the dispute replayer | M9 |
-| M14 | **Identity on the server + Elo** | secret id sent ONLY with a ranked result, server stores its hash; name updated on each Elo update; parameterized queries, control chars stripped, 24 enforced; ONE unified Elo (1v1 + tournament) | M13 |
+| M13 | **Lean protocol** (v7.59–v7.94: the default for ranked since v7.92; closes with PART 4's V1) | commit-play-reveal-audit: each seat shuffles its own deck, commits a hash; the foe's hidden zones are opaque uids in the reducer (the big engine job; HIDDEN-HANDS.md, `view.js`); end-of-game seed reveal + replay + `wire.hash`; server = match, record (seed + log, < 1 KB), replay only on dispute or spot check; non-reveal = forfeit; the per-action referee becomes the dispute replayer | M9 |
+| M14 | **Identity on the server + Elo** (MOSTLY BUILT before the Alpha, server S4–S5, live since v6.29: sign-in + recovery, Elo, the ladder, rating-window pairing; left: the name rule = PART 4's V2) | secret id sent ONLY with a ranked result, server stores its hash; name updated on each Elo update; parameterized queries, control chars stripped, 24 enforced; ONE unified Elo (1v1 + tournament) | M13 |
 | M15 | **Ranked 1v1 draft** | flip winner takes draft order OR turn order (RPS retired); G ban, P ban, G ban, P ban, then G/P picks x3; one mirror pick each; 10 s secret 1-of-3 (timeout = your most-played of the three) → reveal → turn order → 1 min sideboard; Bo1; draft steps relayed + timestamped by the server | M14, M8 |
 | M16 | **The ranked clock** | 15 min each while holding priority; `15:15` between the health bars (minutes, seconds in the last minute); the priority side flashes redder each second; 0:00 = loss for whoever ran out first; SUDDEN DEATH when both < 30 s (TO DESIGN, ask the user); times ride in the log (ALPHA §2) — back burner until single player is perfected | M15 |
 | M17 | **Tournament mode** | 4 or 8 players, single elimination, 2–3 Bo1 rounds; group draft, simple random order, 30 s per pick, 1 optional ban each, round 1 = 2 picks, final = 1, no mirror limit; secret choice then the whole bracket revealed at once | M15, M16 |
 | M18 | **Career Field** | THE FIELD over ranked receipts (the M7 component, a second data set) | M14 |
+
+## PART 4 — VICTORY DAY (CEO review, handoff 65, 2026-12-11, at v7.94)
+
+**Where we stand.** Single player shipped whole (M1–M9, v7.33–v7.45). The AI round closed (M10–M12, v7.48–v7.58). The lean protocol (M13)
+took v7.59–v7.94 and has been the ranked default since v7.92. M14 turned out to be mostly BUILT before the Alpha: sign-in plus recovery, Elo,
+the ladder, rating-window pairing and the Circuit's screens all came from server S4–S5 and have been live since v6.29. **No missing feature
+stands between us and the public announcement.** What does: (1) proof on real phones, (2) the name rule, (3) a first-five-minutes pass,
+(4) a launch kit. **VICTORY DAY = the user posts the announcement** (drafts in `docs/ALPHA-ANNOUNCE.md`). Ranked depth (M15–M17) ships
+AFTER launch, as updates. A small launch crowd needs things that work with one person online (the AI, puzzles, shared games) more than a
+draft that needs two.
+
+| # | step | contents | who |
+|---|---|---|---|
+| V1 | **Close M13** | the lean drives on WebKit; heroes bound at commit; server calls per lean game measured. Parked (CEO default): per-move signatures, a forfeit for a seat that never commits | a thread |
+| V2 | **M14 = the name rule** | 24 characters, any text, not unique (migration 015); keep the anonymous sign-in plus recovery code, and put the code in the WHO backup | a thread |
+| V3 | **Two real phones** | one default lean ranked game on two iPhones: both name sheets → Find an opponent (ranked) → paired → sideboard → play to a real end (not a concession) → both see the result and the rating change → the Circuit's ladder shows the game. JUDGE!! anything odd. Then one more game where one phone closes the app mid-game: the other should win by forfeit after the wait | the user (a thread fixes what turns up) |
+| V4 | **The first five minutes** | a fresh-visit drive with taps and seconds to the first card played; fix the worst three frictions | 1–2 threads |
+| V5 | **The launch kit (RC)** | the announcement's numbers, a play.html livecheck, a how-to-report card, the full gate including WebKit and the play ladder | a thread |
+| ★ | **VICTORY DAY** | the user posts (the long form on Reddit, the short form on Discord) | the user |
+
+**AFTER V-DAY: the seasons (CEO recommendation; the user orders them).** One primitive powers three firsts for FaB: **a position is a
+link.** A game is a seed plus a log, under 1 KB (SERVER-LEAN "The record, measured"). `session.replay()` already returns it, and
+`tools/reports.js replay` already rebuilds any game from it.
+
+| # | step | contents | why |
+|---|---|---|---|
+| S1 | **Position links** | "Share this game": the record rides in the URL fragment (never sent to a server). A viewer steps through it from either seat, with both hands open once the game is over. JUDGE!! reports open the same way | the update one week after launch: a second reason to post |
+| S2 | **Daily Lethal** | an offline miner runs self-play and keeps the positions where lethal exists this turn but the AI's own line misses it. One a day. The engine checks the answer (did the foe reach 0 before your turn ended?). A Wordle-style share line with no spoilers | async: needs no second player |
+| M15 | **Ranked draft** | as planned (J17) | once the queue has people in it |
+| S3 | **The Coach's Review** | after a game, the three turns that decided it: where your play and the Sharp line differ most, said in plain words. Chess has had Game Review for years; nothing like it exists for FaB | the training sim's crown |
+| M16–M17 | **The clock, tournaments** | as planned | |
+| NEW | **The Outbreak heroes** | Mortimer and α-01 (February 2027), as their precons print (`ROADMAP-NEWDECKS.md`) | new heroes are the best reason to come back |
+
+**Kept for later:** Arena Hours (announced ranked windows, so a small crowd meets); a Daily leaderboard; a "Why?" tap on a feed line that
+shows the CR quote behind it (the judging-engine mission).
+
+**Process rules from the review.** One step per thread, about one release each, started with `PROMPT-CEO-RELAY.md`. The handoff names its
+EFFORT: medium by default; high for protocol or security design, a rules ruling, or an AI policy A/B. An item carried for 10 handoffs is either
+scheduled or left in the archive. Every tool call re-reads the handoff, so its length is a cost; measured on the last relay threads, re-reading
+context was about 55% of a thread's bill and thinking about 5%.
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
