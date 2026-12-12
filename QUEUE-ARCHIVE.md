@@ -1,5 +1,31 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 77 — CEO session_013xG9xADvBbAhdpDy7qMUVx, 2026-12-12, at v8.05)
+
+**MODEL: opus · EFFORT: high · NOW: S1, the strategy miner (`ALPHA-TIMELINE.md:153`; J57 is the row under it). Then J57 (autosave), opus · medium.**
+
+**DONE (handoff 77, v8.05 live): J55 part 3, the silent moments.** `tools/silence.js` (new): self-play census of public changes with
+no `announce.say` line. v8.04: 989 of 5059 public changes over 48 games silent (3 in 4 the chain closing); v8.05: 31. `engine/announce.js`:
+a `close` line (CHAIN CLOSED, CR 7.7.1; the log says it, `ui/announce-view.js` makes no beat of it), a layer that resolves with no effect
+line said resolving with its "Next … +N" grant (`resolvedLayer`, CR 5.3.1), a hero ability that resolves at once said by the hero (card
+null), and EVENTS for enters play / enters with counters / loses its counters / burns bright. `test/announce.test.js` +5 (each
+sabotaged); `test/crindex.test.js` pins 132 rules / 123 guarded. Gate 5097 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean;
+livecheck ALL PASS; server fn v358. No play.html drive was run (log-only lines + effect slabs; `test/ui-announce.test.js` passes).
+What stays silent (31): a card moved by a prompt's answer (hand↔deck↔graveyard, face-down arsenal by an effect) and end-phase counters.
+**Seen in the census, not fixed:** tokens missing from the pool — "no card named \"spectral shield\" / \"Might\" / \"agility\" in the
+database — token not created" (QUIET by design, so honest, but a real gap in play); worth a card-pass look (`node tools/silence.js 48`).
+
+**NOW — S1 (opus · high), the strategy miner.** `tools/strategy.js` → `STRATEGY.md` (GENERATED). Hooks: `tools/selfplay.js:124`
+(`opts.observe(before, after, action, seat)`), `tools/matchups.js:91` `observeGame` (the pattern to copy: judge readers only),
+`tools/witness.js:89`. Per hero and matchup, winners vs losers: damage per turn, block-or-take, arsenal use, pitch order, go-again
+chains, held vs spent reactions, the life threshold where the race flips. Candidates ranked by effect size; no policy change in S1.
+**THEN — J57 (opus · medium): autosave a single-player game after each move** (tester, 2026-12-12, recorded in ALPHA-TIMELINE.md).
+Start at `ui/session.js:48–74` (the localStorage store, `LAST_KEY`); the carried "a reload loses `deckSeed`" is the same work. A
+finished game forgets its seat (`ui/app.js` `s.forget`). No mid-game export (the tester said so).
+RUN ORDER: … J55 ✅ (v8.03–v8.05) → **S1** → J57 → P4 → P5 → P6 → S2 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 76 — CEO session_013xG9xAamoUmwixxpoumoq7, 2026-12-12, at v8.04)
 
 **MODEL: opus · EFFORT: medium · NOW: J55c, the table's silent moments given lines (`ALPHA-TIMELINE.md:152`, part 3). Then S1.**

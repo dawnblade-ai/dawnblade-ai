@@ -5,40 +5,42 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 77 — CEO session_013xG9xADvBbAhdpDy7qMUVx, 2026-12-12, at v8.05)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 78 — CEO session_013xG9x96yh78FkaSAgC2cCV, 2026-12-12, at v8.06)
 
-**MODEL: opus · EFFORT: high · NOW: S1, the strategy miner (`ALPHA-TIMELINE.md:153`; J57 is the row under it). Then J57 (autosave), opus · medium.**
+**MODEL: opus · EFFORT: medium · NOW: J57, autosave a single-player game after each move (`ALPHA-TIMELINE.md:154`). Then P4 (opus · high).**
 
-**DONE (handoff 77, v8.05 live): J55 part 3, the silent moments.** `tools/silence.js` (new): self-play census of public changes with
-no `announce.say` line. v8.04: 989 of 5059 public changes over 48 games silent (3 in 4 the chain closing); v8.05: 31. `engine/announce.js`:
-a `close` line (CHAIN CLOSED, CR 7.7.1; the log says it, `ui/announce-view.js` makes no beat of it), a layer that resolves with no effect
-line said resolving with its "Next … +N" grant (`resolvedLayer`, CR 5.3.1), a hero ability that resolves at once said by the hero (card
-null), and EVENTS for enters play / enters with counters / loses its counters / burns bright. `test/announce.test.js` +5 (each
-sabotaged); `test/crindex.test.js` pins 132 rules / 123 guarded. Gate 5097 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean;
-livecheck ALL PASS; server fn v358. No play.html drive was run (log-only lines + effect slabs; `test/ui-announce.test.js` passes).
-What stays silent (31): a card moved by a prompt's answer (hand↔deck↔graveyard, face-down arsenal by an effect) and end-phase counters.
-**Seen in the census, not fixed:** tokens missing from the pool — "no card named \"spectral shield\" / \"Might\" / \"agility\" in the
-database — token not created" (QUIET by design, so honest, but a real gap in play); worth a card-pass look (`node tools/silence.js 48`).
+**DONE (handoff 78, v8.06 live):** (1) **J58 (tester bug, fixed first):** Prism's Passing Mirage, swung through Iris of Reality as
+the turn's second Illusionist attack, was "popped by phantasm" by a 7-power block and lost Iris's go again. Mirage only NAMES phantasm
+("loses and can't gain phantasm"); the pop (`engine/effects.js`, "HAS, NOT NAMES") now asks `printedKw`, not `hasKw`, with CR 8.3.13
+quoted. Pool census: the two readers differ on Ash, Dream Weavers, Passing Mirage, Silent Stilettos (all references). Drill
+`test/iris.test.js` J58 (failed first). (2) **S1, the strategy miner:** `tools/strategy.js` → `STRATEGY.md` (GENERATED; `node
+tools/strategy.js '' '' 2 --write`, 544 games, ~60 s, 0 refusals/violations/stalls); `test/strategy.test.js` (statistics, sabotaged).
+Gate 5100 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; play 816 games 0/0/0; chaos 0; livecheck ALL PASS; server fn v360.
+**What S1 found (for S2):** "attacks/turn" leads almost every hero (d +1.2…+2.7): partly symptom (a seat that is ahead swings more).
+The next-largest per hero, the S2 shortlist: **took/link** lower in wins (Enigma −1.52, Lyath −1.12, Kayo −1.04, Gravy −0.89: block
+more); **arsenal plays** higher (Azalea +2.30, Iyslander +1.11, Bravo +0.86); **long chains** (Fai +1.37, Boltyn +1.26); **Prism
+holds reactions in losses** (−1.25: spend them); **Dash pitches blue in wins** (+1.32). Candidates, not tips, until an A/B wins.
 
-**NOW — S1 (opus · high), the strategy miner.** `tools/strategy.js` → `STRATEGY.md` (GENERATED). Hooks: `tools/selfplay.js:124`
-(`opts.observe(before, after, action, seat)`), `tools/matchups.js:91` `observeGame` (the pattern to copy: judge readers only),
-`tools/witness.js:89`. Per hero and matchup, winners vs losers: damage per turn, block-or-take, arsenal use, pitch order, go-again
-chains, held vs spent reactions, the life threshold where the race flips. Candidates ranked by effect size; no policy change in S1.
-**THEN — J57 (opus · medium): autosave a single-player game after each move** (tester, 2026-12-12, recorded in ALPHA-TIMELINE.md).
-Start at `ui/session.js:48–74` (the localStorage store, `LAST_KEY`); the carried "a reload loses `deckSeed`" is the same work. A
-finished game forgets its seat (`ui/app.js` `s.forget`). No mid-game export (the tester said so).
-RUN ORDER: … J55 ✅ (v8.03–v8.05) → **S1** → J57 → P4 → P5 → P6 → S2 …
+**NOW — J57 (opus · medium): autosave.** Tester, verbatim in ALPHA-TIMELINE.md:154. The single-player session is `openLocal`
+(`ui/session.js:672`); every accepted move already lands in `actions` (its `onStep`, :715) and `replay()` (:734) gives the whole record
+(hero, foe, seed, first, askPitch, board, actions). The store: `ui/session.js:48–74` (`dawnblade.*` keys, `readLast`/`LAST_KEY` :38/:70).
+Plan: after each step write `replay()` to a new key; on opening play.html with a save present, offer "Resume" (re-deal with the same
+pick and re-submit the actions, as `tools/ui-drive.js`'s report replay does); clear on game over (`ui/app.js:191` `s.forget`) and on
+concede. Tutorial games too (the tips' seen-set rides along or restarts: CEO default, restarts). The carried "a reload loses `deckSeed`"
+is ROOM-only (`ui/session.js:263`), not J57: leave it carried. Drive at 393×852 (Chromium + WebKit): play 3 moves, reload, resume, same
+life/hand. No mid-game export (the tester said so).
+RUN ORDER: … S1 ✅ (v8.06) → **J57** → P4 → P5 → P6 → S2 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
 **IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
-record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do".
+record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 77: none new; J57 marked `seen`, scheduled). Open `seen`: J57, J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 78: none new; J58 fixed in v8.06). Open `seen`: J57, J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
-J8, J33–J39, J53, J54, J55 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.05** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.05 (fn v358). USER RULINGS: `docs/ALPHA.md` §1.
+J8, J33–J39, J53, J54, J55, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
+**State:** live = **v8.06** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.06 (fn v360). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
