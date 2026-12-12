@@ -1,3 +1,16 @@
+## v7.98 — The Dummy leaves play.html; the Tutorial takes "Start here" (ALPHA T1)
+
+- **The user's ruling (2026-12-12): "scrap the dummy from the game entirely … for every hero have a tutorial mode which is a mirror
+  match."** play.html no longer offers the iron Dummy anywhere: the Ways-to-play lead card is now **Tutorial** (your hero against its
+  own mirror, the AI across at Sharp, the coach on), the title's "Train" link is now "Tutorial" (one tap, the title's hero), and
+  `?foe=dummy` seats a real hero. The tutorial's tips, primer and review arrive in T2–T5; until then it is the plain mirror.
+- `ui/session.js` lost its Dummy seat (`DUMMY`, `modes().dummy`, the surface's `dummy` flag, the vanilla deal); the Circuit still
+  shows a Dummy record from before, only where one exists ("before the tutorial"), and does not offer to replay it.
+- The classic board (`?ui=classic`, unlinked) keeps its Dummy as the internal regression harness (CLAUDE.md, CEO default).
+- Drills: `test/ui-session.test.js` (`?foe=dummy` seats a hero; the mirror deals the same deck to both seats and plays out clean),
+  `test/ui-flow.test.js` (the Tutorial leads; no row names the Dummy); `tools/ui-flow-drive.js`'s `tutorialJourney` replaces
+  `dummyJourney`; `tools/ui-hero-drive.js` and `tools/ui-chaos.js` follow.
+
 ## v7.97 — The witness's oracle: every effect checked against the board after it (ALPHA P2)
 
 - **`tools/oracle.js` (new):** `effects.runOps` now hands its optional tap the state before and after each op (the loop body

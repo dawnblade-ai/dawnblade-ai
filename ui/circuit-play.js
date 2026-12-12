@@ -56,15 +56,15 @@ function dailyStats(s, day){
 function gameOf(s, over, ctx, now){
   var L = root.DawnLocal, st = s.state(), seat = s.seat, o = L && L.outcomeOf ? L.outcomeOf(over, seat) : null;
   if(!o || !st) return null;
-  var hk = s.heroKeys || [], me = hk[seat], foe = s.dummy ? "dummy" : hk[1 - seat];
+  var hk = s.heroKeys || [], me = hk[seat], foe = hk[1 - seat];
   if(!me || !foe) return null;
   var net = !!s.networked, ranked = false;
   try { ranked = net && !!(s.channel && s.channel() && s.channel().rank && s.channel().rank().ranked); } catch(e){}
-  var kind = net ? (ranked ? "ranked" : "friend") : s.dummy ? "dummy" : ctx && ctx.kind === "daily" ? "daily" : "ai";
+  var kind = net ? (ranked ? "ranked" : "friend") : ctx && ctx.kind === "daily" ? "daily" : "ai";
   var at = now == null ? Date.now() : now, seed = !net && s.pick && s.pick.seed != null ? String(s.pick.seed) : null;
   var code = net ? String((s.code && s.code()) || "table") : null;
   var g = {id: net ? code + "." + me + "." + foe + "." + at.toString(36) : (seed || "x") + "." + me + "." + foe + "." + at.toString(36), at: at, kind: kind, me: me, foe: foe,
-    level: net || s.dummy ? null : (s.pick && s.pick.search ? "sharp" : "steady"), result: o, how: over.how || (o === "d" ? "stalemate" : "life"),
+    level: net ? null : (s.pick && s.pick.search ? "sharp" : "steady"), result: o, how: over.how || (o === "d" ? "stalemate" : "life"),
     turns: st.turn | 0, life: [st.sides[seat].hp | 0, st.sides[1 - seat].hp | 0], first: st.firstPlayer === seat ? 1 : 0, seed: seed, rating: null, dv: root.DATA_VER || ""};
   if(kind === "daily"){ g.day = ctx.day || today(); g.official = false; }
   return g;

@@ -19,7 +19,7 @@
          (0 = the person); the WINNER CHOOSES who goes first (DawnRPS.rpsSeat); the AI as winner always goes first (stated, not a coin).
          needsChoice: the person won and gave no `choice` ("first"|"second"); show the choice, then call it again with it.
          openLocal({query, first: 0|1}) takes the result's `first` (default, unchanged: ?first=1 or seat 0).
-     local / Dummy:  s.rematch({seed?, choice?, first?}) -> a NEW surface (same heroes, a fresh seed, first by the coin; `choice`
+     local:  s.rematch({seed?, choice?, first?}) -> a NEW surface (same heroes, a fresh seed, first by the coin; `choice`
          defaults to "first" when the person wins it); it disposes s. The result carries .seating (the call). Not started: call start().
      server / room:  openNetworked option `manual: {throw: true, seat: true}` pauses the lobby at the person's own throw / seating
          call (default: automatic, as before). Then  s.awaiting() -> null|"throw"|"seat",  s.onAwait(fn) -> unsub,
@@ -36,8 +36,7 @@
 })(typeof self !== "undefined" ? self : this, function(root){
 
 const LAST_KEY = "dawnblade.crescendo.last";
-/* the foe key that seats THE DUMMY (a null hero key in buildMatch, the vanilla pile index.html deals); never a hero's own key */
-const DUMMY = "dummy";
+/* THE DUMMY LEFT play.html (T1, user 2026-12-12): every foe here is a hero (a mirror is the tutorial); the classic board (?ui=classic) keeps its vanilla pile as the internal regression harness */
 /* THE AI SEAT AT A HUMAN PACE (MOTION.md 4.2): one action a tick; a pass is quick, anything announced waits out its beat
    (the slab and the glimpse, ~1.7 s) plus the next think. A function of the action's kind only, never of a clock or a search. */
 const BUSY_CAP = 6000, BUSY_POLL = 80;   /* the AI waits for the table's beats at most 6 s a tick, looking every 80 ms */
@@ -78,7 +77,7 @@ function writeLast(o){
 /* which match: URL beats the last choice beats the first two heroes; an unknown key falls back to the default */
 function choose(q, heroes, last){
   const has = k => heroes.some(h => h.k === k);
-  const hasFoe = k => k === DUMMY || has(k);
+  const hasFoe = has;
   const dflt = [heroes[0].k, (heroes[1] || heroes[0]).k];
   const pick = (want, fallback) => has(want) ? want : fallback;
   const hero = pick(q.hero, pick(last && last.hero, dflt[0]));
@@ -87,7 +86,7 @@ function choose(q, heroes, last){
   const first = q.first === "1" ? 1 : 0;
   const pace = q.pace != null && q.pace !== "" && !isNaN(+q.pace) ? Math.max(0, +q.pace) : -1;   /* -1: the human pace; 0: unpaced; N: N ms a tick */
   /* ?pitch=0: the person's pitch zone goes under in the order pitched, unasked (the end phase's (c), CR 4.4.3c, asks by default) */
-  return {hero, foe, seed, first, pace, search: q.search !== "0" && foe !== DUMMY, askPitch: q.pitch !== "0"};   /* the Dummy is a vanilla pile: the rule policy (index.html's table seats it unsharpened unless asked) */   /* ?search=0: the Steady rule policy (a drive's way to tell the AI's own thinking from the shell's) */
+  return {hero, foe, seed, first, pace, search: q.search !== "0", askPitch: q.pitch !== "0"};   /* ?search=0: the Steady rule policy (a drive's way to tell the AI's own thinking from the shell's) */
 }
 
 /* the card pool as the page's own loader builds it (mapDbCard -> buildMaps), registered with the judge */
@@ -99,7 +98,7 @@ function openDb(env){
   return db;
 }
 
-/* a hero key -> its resolved hero card (the mat's hero cell), or null for the dummy's pile and a key the page does not hold */
+/* a hero key -> its resolved hero card (the mat's hero cell), or null for a key the page does not hold */
 function heroCardOf(env, db, heroes, decks, k){
   const h = k && heroes[k], d = k && decks[k];
   return h && d && db ? env.DawnCards.resolveEntry(db, d.hero, (h.code || "").slice(0, 3) || null) || null : null;
@@ -129,21 +128,19 @@ function deal(pick, env){
   const db = openDb(env);
   const heroes = Object.fromEntries(env.HEROES.map(h => [h.k, h]));
   const decks = Object.fromEntries(env.HEROES.filter(h => env.DECKS[h.k]).map(h => [h.k, env.DawnGame.parseDeck(env.DECKS[h.k])]));
-  const dummy = pick.foe === DUMMY;
-  /* A SEAT THE DUMMY FILLS IS ALWAYS THE VANILLA PILE (ruling 2026-08-16): a null hero key, dealt by buildMatch from the page's own pile */
   const board = pick.board ? env.DawnBuild.boardFor(heroes[pick.hero], decks[pick.hero], db, pick.board) : null;
   const m = env.DawnBuild.buildMatch({
-    heroes: [pick.hero, dummy ? null : pick.foe],
+    heroes: [pick.hero, pick.foe],
     boards: [board || env.DawnBuild.defaultBoard(heroes[pick.hero], decks[pick.hero], db),
-             dummy ? {} : env.DawnBuild.defaultBoard(heroes[pick.foe], decks[pick.foe], db)],
+             env.DawnBuild.defaultBoard(heroes[pick.foe], decks[pick.foe], db)],
     first: pick.first, seed: pick.seed
-  }, {db, heroes, decks, ...(dummy ? {vanilla: {deck: env.DUMMY_DECK, gear: env.DUMMY_GEAR, hp: 42, int: env.DUMMY_INT, name: "The Dummy"}} : {})});
+  }, {db, heroes, decks});
   preloadArt(env, m.builds);
   /* the person (seat 0) is asked its pitch order at the end phase's (c); the AI seat never is (CR 4.4.3c, `judge.newMatch`) */
   const state = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed,
     askPitch: pick.askPitch ? [true, false] : null});
   /* the hero's resolved card (the mat's hero cell wants the card itself; the bout wants only its art) */
-  const card = [pick.hero, pick.foe].map(k => k === DUMMY ? null : heroCardOf(env, db, heroes, decks, k));
+  const card = [pick.hero, pick.foe].map(k => heroCardOf(env, db, heroes, decks, k));
   const art = card.map(r => r && r.img ? r.img : null);
   return {state, names: m.names, heroKeys: m.heroKeys, art, card, board};
 }
@@ -664,7 +661,6 @@ function modes(env){
   const has = n => !!env[n];
   return {
     local: has("DawnLocal") && has("DawnSparring"),
-    dummy: has("DawnLocal") && has("DawnSparring") && !!env.DUMMY_DECK && !!env.DUMMY_GEAR,
     /* the ?server= door, read the way index.html does: this phone's remembered choice beats the shipped switch */
     server: has("DawnServerTable") && has("DawnLobby") && has("DawnNet") && !!env.SERVER_TABLE &&
             env.DawnServerTable.doorOpen(env.DawnServerTable.doorChoice(pageStore(env), env.location && env.location.search), env.SERVER_TABLE.on),
@@ -721,7 +717,7 @@ function openLocal(opts, env){
     onState: st => subs.forEach(fn => fn(st))
   });
   const surface = {
-    seat, pick, dummy: pick.foe === DUMMY,
+    seat, pick,
     names: dealt.names, heroKeys: dealt.heroKeys,
     state: () => local.state(),
     view: () => env.DawnView.view(local.state(), seat),
@@ -760,5 +756,5 @@ function openLocal(opts, env){
   return surface;
 }
 
-return {openLocal, openNetworked, modes, coinCall, pageStore, DUMMY, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
+return {openLocal, openNetworked, modes, coinCall, pageStore, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
 });

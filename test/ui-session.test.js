@@ -20,25 +20,30 @@ const BUILD = "ui-session-drill";
 const H = ["iyslander", "viserai"].filter(k => W.HEROES.some(h => h.k === k));
 const SP = E.DawnSparring, J = E.DawnJudge;
 
-/* ---- the Dummy ---- */
+/* ---- the local table (the Dummy left play.html at T1, user 2026-12-12: the tutorial is a mirror) ---- */
 test("modes(): what this page can run", () => {
   const m = S.modes(env);
-  assert.deepStrictEqual(Object.keys(m).sort(), ["dummy", "local", "room", "server"]);
-  assert.ok(m.local && m.dummy && m.room && m.server);
-  assert.deepStrictEqual(S.modes({}), {local: false, dummy: false, server: false, room: false});
+  assert.deepStrictEqual(Object.keys(m).sort(), ["local", "room", "server"], "no Dummy mode");
+  assert.ok(m.local && m.room && m.server);
+  assert.deepStrictEqual(S.modes({}), {local: false, server: false, room: false});
   assert.strictEqual(S.modes({...env, SERVER_TABLE: {on: false}}).server, false);
 });
 
-test("the Dummy: seat 1 is the vanilla pile on the judge path, the rule policy answers for it, and a game plays out clean", () => {
+test("the Dummy is gone: ?foe=dummy seats a hero, never the vanilla pile", () => {
   const s = S.openLocal({query: {hero: H[0], foe: "dummy", seed: "d1", pace: "0"}}, env);
-  assert.ok(s.dummy);
-  assert.strictEqual(s.names[1], "The Dummy");
-  assert.strictEqual(s.heroKeys[1], null);
-  assert.strictEqual(s.pick.search, false, "the dummy is never sharpened");
+  assert.ok(s.heroKeys[1] && W.HEROES.some(h => h.k === s.heroKeys[1]), "seat 1 is a hero: " + s.heroKeys[1]);
+  assert.notStrictEqual(s.names[1], "The Dummy"); assert.ok(s.heroCard(1));
+  assert.strictEqual(s.dummy, undefined, "the surface carries no Dummy flag");
+  s.dispose();
+});
+
+test("the tutorial's mirror: a hero against itself deals and plays out clean on the judge path", () => {
+  const s = S.openLocal({query: {hero: H[0], foe: H[0], seed: "d1", pace: "0", search: "0"}}, env);
+  assert.deepStrictEqual(s.heroKeys, [H[0], H[0]]);
   const st0 = s.state();
-  assert.strictEqual(st0.sides[1].hp, 42);
-  assert.ok(st0.sides[1].deck.concat(st0.sides[1].hand).every(c => (c.name || "").length && !/\w/.test(c.text || "")), "every dummy card is vanilla (no rules text)");
-  assert.strictEqual(st0.sides[1].gear.length, env.DUMMY_GEAR.length);
+  assert.strictEqual(st0.sides[1].hp, st0.sides[0].hp, "both seats are the same hero");
+  const names = i => st0.sides[i].deck.concat(st0.sides[i].hand).map(c => c.name).sort().join("|");
+  assert.strictEqual(names(1), names(0), "seat 1 holds the same deck as seat 0, not a vanilla pile");
   s.start();
   let n = 0;
   while(!s.state().over && n++ < 3000){
@@ -51,9 +56,6 @@ test("the Dummy: seat 1 is the vanilla pile on the judge path, the rule policy a
   assert.ok(s.state().turn > 3, "the game moved (turn " + s.state().turn + ")");
   assert.deepStrictEqual(E.DawnInvariants.errors(s.state()), []);
   s.dispose();
-  /* sabotage seam: a hero foe is NOT the dummy */
-  const h = S.openLocal({query: {hero: H[0], foe: H[1], seed: "d1", pace: "0"}}, env);
-  assert.ok(!h.dummy); assert.ok(h.heroKeys[1]); h.dispose();
 });
 
 /* ---- a server table, in process ---- */
@@ -224,13 +226,13 @@ test("seating(): the coin off the seed, the winner chooses, the AI winner always
   assert.strictEqual(S.openLocal({query: {hero: H[0], foe: H[1], seed: "f1", pace: "0"}, first: 1}, env).state().turnPlayer, 1);
 });
 
-for(const foe of ["hero", "dummy"]){
+for(const foe of ["hero", "mirror"]){
   test("local rematch (" + foe + "): same heroes, a fresh seed, the coin's first turn; the old table is disposed", () => {
-    const s = S.openLocal({query: {hero: H[0], foe: foe === "dummy" ? "dummy" : H[1], seed: "r1", pace: "0"}}, env);
+    const s = S.openLocal({query: {hero: H[0], foe: foe === "mirror" ? H[0] : H[1], seed: "r1", pace: "0"}}, env);
     const r = s.rematch({seed: "r2", choice: "second"});
     assert.strictEqual(r.pick.seed, "r2"); assert.notStrictEqual(r.pick.seed, s.pick.seed);
     assert.strictEqual(r.pick.hero, s.pick.hero); assert.strictEqual(r.pick.foe, s.pick.foe);
-    assert.strictEqual(r.dummy, foe === "dummy");
+    assert.strictEqual(r.pick.foe, foe === "mirror" ? H[0] : H[1]);
     const want = S.coinCall("r2", env, "second");
     assert.deepStrictEqual(r.seating, want);
     assert.strictEqual(r.state().turnPlayer, want.first);
@@ -330,19 +332,19 @@ test("two phones: a room has no rematch protocol, and says so", async () => {
 });
 
 /* THE PAGER's mat pages want each hero's resolved card, beside heroArt (ui/table.js `Live` hands it to DawnUIMat.model as ctx.hero) */
-test("the session surfaces carry heroCard(seat) beside heroArt(seat): the resolved hero card (null for the dummy and where unknown)", () => {
+test("the session surfaces carry heroCard(seat) beside heroArt(seat): the resolved hero card (and for a mirror, both seats)", () => {
   const s = S.openLocal({query: {hero: H[0], foe: H[1], seed: "hc1", pace: "0"}}, env);
   [0, 1].forEach(i => { const c = s.heroCard(i); assert.ok(c && c.name && Array.isArray(c.ty), "seat " + i + " has its hero card"); assert.strictEqual(s.heroArt(i), c.img || null); });
   s.dispose();
-  const d = S.openLocal({query: {hero: H[0], foe: "dummy", seed: "hc2", pace: "0"}}, env);
-  assert.strictEqual(d.heroCard(1), null); assert.ok(d.heroCard(0)); d.dispose();
+  const d = S.openLocal({query: {hero: H[0], foe: H[0], seed: "hc2", pace: "0"}}, env);
+  assert.strictEqual(d.heroCard(1).name, d.heroCard(0).name); d.dispose();
 });
 
 /* THE LINGER (user, 2026-11-29): at the human pace the AI's next move waits while the table still announces (holdWhile), and
    moves once the announcer is idle. Real timers: the first tick is aiPace's 500 ms. Sabotage: a `later` that ignores `busy`
    acts at ~500 ms while the table is still announcing, and the first assertion fails. */
 test("the human pace: the AI's tick waits while the table is busy announcing, then acts", async () => {
-  const s = S.openLocal({query: {hero: H[0], foe: "dummy", seed: "linger1"}, first: 1}, env);
+  const s = S.openLocal({query: {hero: H[0], foe: H[1], seed: "linger1", search: "0"}, first: 1}, env);
   assert.strictEqual(s.pick.pace, -1, "no ?pace: the human pace");
   let busy = true, steps = 0;
   s.onStep(() => steps++);

@@ -51,9 +51,9 @@ function fromQuery(search){
   const K = root.DawnUIFlow, q = new URLSearchParams(search || ""), cat = K.catalog;
   const last = K.readLast() || {}, has = k => !!cat.byKey(k);
   const hero = has(q.get("hero")) ? q.get("hero") : has(last.hero) ? last.hero : cat.list()[0].k;
-  const foe = q.get("foe") === "dummy" ? "dummy" : has(q.get("foe")) && q.get("foe") !== hero ? q.get("foe") : has(last.foe) && last.foe !== hero ? last.foe : cat.draw(hero);
+  const foe = has(q.get("foe")) && q.get("foe") !== hero ? q.get("foe") : has(last.foe) && last.foe !== hero ? last.foe : cat.draw(hero);
   const urlFirst = q.get("first") === "1" ? 1 : q.get("first") === "0" ? 0 : null;
-  const base = {screen: "f1", hero, foe, kind: foe === "dummy" ? "dummy" : "ai", seed: newSeed(), choice: null, urlFirst, mode: "hero", game: 0, v: q.get("v") || "phone",
+  const base = {screen: "f1", hero, foe, kind: "ai", seed: newSeed(), choice: null, urlFirst, mode: "hero", game: 0, v: q.get("v") || "phone",
     peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, pace: q.get("pace"), join: q.get("join") || null};
   const sc = q.get("screen");
   if(/^f[1-4]$|^f9$|^c[1-8]$|^sel$|^who$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : {})};
@@ -227,7 +227,7 @@ function TableScreen(p){
   /* REMATCH (F7): local — the session deals a fresh game and F4 seats it; server — both ask, the referee opens a table; a room has none */
   const kind = K.rematchKind(s);
   const rematch = () => {
-    if(kind === "local"){ try { const next = s.rematch(); exit({screen: "f4", pre: next, kind: s.dummy ? "dummy" : "ai", hero: s.pick.hero, foe: s.pick.foe, ctx: ctx && ctx.kind === "camp" ? ctx : null, fixedFoe: null}); } catch(e){ exit({screen: "f2"}); } return; }
+    if(kind === "local"){ try { const next = s.rematch(); exit({screen: "f4", pre: next, kind: "ai", hero: s.pick.hero, foe: s.pick.foe, ctx: ctx && ctx.kind === "camp" ? ctx : null, fixedFoe: null}); } catch(e){ exit({screen: "f2"}); } return; }
     if(kind === "none") return exit({screen: "f2"});
     setAsking(true);
     const go = () => s.again().then(next => exit({screen: "f4", net: next, kind: "online", hero: s.pick.hero}), () => setAsking(false));
@@ -285,7 +285,7 @@ function App(){
   /* THE CAMPAIGN MATCH: the player chose both heroes and the order (no coin, ALPHA §4) */
   const fight = pk => sit({hero: pk.me, foe: pk.foe, kind: "ai", urlFirst: pk.first ? 0 : 1, ctx: {kind: "camp", first: !!pk.first, from: pk.from === "c7" || pk.from === "c6" ? pk.from : null}, selFirst: !!pk.first, peek: null, fixedFoe: null});
   const fail = why => nav({screen: "fail", why});
-  /* the hero the title shows (the last one played, else the first): TRAIN seats it against the Dummy in one tap, F4 can still change it */
+  /* the hero the title shows (the last one played, else the first): the TUTORIAL seats it against its own mirror in one tap, F4 can still change it */
   const titleHero = () => { const h = (K.readLast() || {}).hero; return h && cat.byKey(h) ? h : cat.list()[0].k; };
   /* THE CIRCUIT's doors (ui/circuit-play.js, circuit-view.js): every one starts a real game through the same F3 / F4 / session path */
   const CCx = root.DawnCircuit, heroKeys = () => K.catalog.list().map(h => h.k);
@@ -296,7 +296,7 @@ function App(){
     sitAs: (hero, foe) => sit({hero, foe: foe || cat.draw(hero), kind: "ai", ctx: null, fixedFoe: null, peek: null}),
     replay: g => {
       const dailyNow = g.kind === "daily" && g.day === CCx.dayOf();
-      sit({hero: g.me, foe: g.foe, seed: g.seed, urlFirst: g.first ? 0 : 1, kind: g.foe === "dummy" ? "dummy" : "ai", peek: null, fixedFoe: null,
+      sit({hero: g.me, foe: g.foe, seed: g.seed, urlFirst: g.first ? 0 : 1, kind: "ai", peek: null, fixedFoe: null,
         ctx: dailyNow ? {kind: "daily", day: g.day, seed: g.seed, first: g.first ? 0 : 1} : null});
     },
     daily: () => {
@@ -369,7 +369,8 @@ function App(){
     if(s.fixedFoe) return sit({hero: k, foe: s.fixedFoe, kind: "ai", peek: null});
     if(s.kind === "phones") return openRoom(k, "room-host");
     if(s.kind === "online") return startOnline(k);
-    sit({hero: k, foe: s.kind === "dummy" ? "dummy" : s.foe === k || s.foe === "dummy" ? cat.draw(k) : s.foe, peek: null});
+    /* the Tutorial (T1): the hero against its own mirror; any other way draws a foe that is not you */
+    sit({hero: k, foe: s.kind === "tutorial" ? k : s.foe === k || !cat.byKey(s.foe) ? cat.draw(k) : s.foe, peek: null});
   };
 
   let body;
@@ -388,13 +389,12 @@ function App(){
     case "sel": body = html`<${Sel.Select} key=${"sel" + (s.selStep || "")} hero=${s.hero} foe=${s.foe} step=${s.selStep} first=${s.selFirst !== false}
         onBack=${() => go("f1")} onFight=${fight} onField=${() => go("c7")}/>`; break;
     case "f2": body = html`<${K.Ways} multi=${!!s.multi} modes=${modes} onCircuit=${() => go("c6")} onBack=${() => go("f1")} onRules=${() => nav({rules: true})}
-        onDummy=${() => go("f3", {mode: "hero", kind: "dummy"})} onAI=${() => go("f3", {mode: "hero", kind: "ai"})}
+        onTutorial=${() => go("f3", {mode: "hero", kind: "tutorial"})} onAI=${() => go("f3", {mode: "hero", kind: "ai"})}
         onPhones=${() => go("f3", {mode: "hero", kind: "phones"})} onServer=${() => go("f3", {mode: "hero", kind: "online"})}/>`; break;
     case "f3": body = html`<${K.Heroes} key=${s.mode + (s.peek || "") + (s.fixedFoe || "")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode === "foe" ? s.foe : s.hero} peek=${s.peek}
         online=${s.kind === "online" && s.mode !== "foe" && !s.fixedFoe} ranked=${!!s.ranked} onRanked=${chooseRanked}
         onBack=${() => go(s.mode === "foe" || s.fixedFoe ? (s.mode === "foe" ? "f4" : "f2") : "f2")} onPick=${picked}/>`; break;
     case "f4": {
-      const dummy = s.foe === "dummy" && !s.net;
       let seating, shuffle, choose = () => {}, foeKey = s.foe;
       if(s.net){
         const lob = s.net.lobby && s.net.lobby(), fk = lob && lob.heroes && lob.heroes[1 - s.net.seat];
@@ -403,18 +403,18 @@ function App(){
         choose = id => { const why = s.net.awaiting() === "throw" ? s.net.throwNow(id) : s.net.callSeating(id); if(!why) bump(); };
         shuffle = () => nav({screen: "table", session: s.net, game: s.game + 1});
       } else if(s.pre){
-        seating = s.ctx && s.ctx.kind === "camp" && Sel ? Sel.campSeating(s.ctx.first, K.firstName((cat.byKey(s.foe) || {}).n)) : K.seatingLocal(s.pre.seating || {winner: 0, first: 0, needsChoice: false}, K.firstName((cat.byKey(s.foe) || {}).n), dummy);
+        seating = s.ctx && s.ctx.kind === "camp" && Sel ? Sel.campSeating(s.ctx.first, K.firstName((cat.byKey(s.foe) || {}).n)) : K.seatingLocal(s.pre.seating || {winner: 0, first: 0, needsChoice: false}, K.firstName((cat.byKey(s.foe) || {}).n));
         shuffle = () => nav({screen: "table", session: s.pre, pre: null, game: s.game + 1});
       } else {
         const dcall = s.ctx && s.ctx.kind === "daily" && root.DawnUICircuitPlay ? root.DawnUICircuitPlay.dailySeating(s.urlFirst, K.firstName((cat.byKey(s.foe) || {}).n))
           : s.ctx && s.ctx.kind === "camp" && Sel ? Sel.campSeating(s.ctx.first, K.firstName((cat.byKey(s.foe) || {}).n)) : null;
         const call = s.urlFirst != null ? {winner: s.urlFirst === 0 ? 0 : 1, first: s.urlFirst, needsChoice: false} : S.coinCall(s.seed, root, s.choice);
-        seating = dcall || K.seatingLocal(call, K.firstName((cat.byKey(s.foe) || {}).n), dummy, s.choice);
+        seating = dcall || K.seatingLocal(call, K.firstName((cat.byKey(s.foe) || {}).n), s.choice);
         choose = id => nav({choice: id});
         shuffle = () => {
           try {
             /* the Daily deals everyone the same seed and seats; since M8 (J8's ruling) the player wears their own sideboard there too */
-            const sess = S.openLocal({query: {hero: s.hero, foe: s.foe, seed: s.seed, ...(s.pace != null ? {pace: s.pace} : {})}, first: dummy ? 0 : call.first}, root);
+            const sess = S.openLocal({query: {hero: s.hero, foe: s.foe, seed: s.seed, ...(s.pace != null ? {pace: s.pace} : {})}, first: call.first}, root);
             nav({screen: "table", session: sess, game: s.game + 1});
           } catch(e){ fail(String(e && e.message || e)); }
         };
@@ -431,7 +431,7 @@ function App(){
       const LO = root.DawnUILoadout, foeK = s.foe || null, mine = !!foeK && !s.net;
       /* who goes first at this sit-down (0 = you): the dealt game's, the campaign's chosen order, the URL's, else the coin's call */
       const first = s.pre && s.pre.pick ? s.pre.pick.first : s.ctx && s.ctx.kind === "camp" ? (s.ctx.first ? 0 : 1)
-        : s.urlFirst === 0 || s.urlFirst === 1 ? s.urlFirst : foeK === "dummy" ? 0 : (() => { try { return S.coinCall(s.seed, root, s.choice).first; } catch(e){ return null; } })();
+        : s.urlFirst === 0 || s.urlFirst === 1 ? s.urlFirst : (() => { try { return S.coinCall(s.seed, root, s.choice).first; } catch(e){ return null; } })();
       const st = S.pageStore(root);
       const done = out => {
         /* M8: a matchup's boards go under its own keys (only the orders the player touched); a networked table keeps the hero's board */
@@ -473,7 +473,7 @@ function App(){
       break;
     }
     default: { const back = modes.server && !s.net ? savedSeat(root) : null;
-      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onCircuit=${() => go("c6")} onTrain=${() => sit({hero: titleHero(), foe: "dummy", kind: "dummy", peek: null, fixedFoe: null, ctx: null})} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
+      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onCircuit=${() => go("c6")} onTrain=${() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, ctx: null})} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
         onGear=${() => nav({menu: true})}/>`; }
   }
   if(s.screen === "table") return body;

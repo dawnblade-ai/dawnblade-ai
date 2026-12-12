@@ -126,7 +126,7 @@ path passes its drills. Both resolve card text through `effects.js`.
 **State and seats**
 - `you()`/`opp()` = seat 0/1, the client's PERSPECTIVE (UI only); `act()`/`foe()` = the ACTOR (rules). Write only
   through `youMut`/`oppMut`/`actMut`/`foeMut`. Never a per-side field as a top-level game key. Builds: `bAct(s)`.
-- A dummy seat is always the vanilla pile; an AI hero may pilot seat 1 (ruling 2026-10-18).
+- The Dummy is gone from play.html (T1, user 2026-12-12; the Tutorial, a mirror, leads); only the classic board keeps it, as the internal regression harness: a dummy seat is always the vanilla pile.
 - A new zone or per-side field: `invariants.js`'s census must see it; a field naming a card needs a `view.js` `CARRIERS` rule.
 
 **Rules engine**

@@ -1,7 +1,7 @@
 /* ui-flow.test.js — the flow's LOGIC (ui/flow.js pure half), headless, over the session's real seams:
 
      modeRows       F2 lights each mode exactly when DawnUISession.modes() says this page can run it
-     seatingLocal   the coin off the seed: the winner chooses, the AI winner always goes first, the Dummy has no coin
+     seatingLocal   the coin off the seed: the winner chooses, the AI winner always goes first
      seatingNet /   a networked table's coin (the throw, the seating call) and where its life is: wait | sit | play | drop | fail
      netStage       — driven over a REAL room (two openNetworked surfaces over a fake PeerJS), the way the page's two phones talk
      rematchKind    local | server | none (a two-phone room offers "New table")
@@ -22,34 +22,37 @@ const env = {...W, ...E, DAWN_POOL: require("../data/pool.js")};
 
 test("F2 lights each mode exactly when the session says so, in the mockup's order", () => {
   const ids = m => F.modeRows(m).map(r => r.id + (r.enabled ? "+" : "-")).join(" ");
-  assert.equal(ids({local: true, dummy: true, server: true, room: true}), "dummy+ ai+ phones+ online+");
-  assert.equal(ids({local: true, dummy: false, server: false, room: true}), "dummy- ai+ phones+ online-");
-  assert.equal(ids({}), "dummy- ai- phones- online-");
-  assert.equal(ids(undefined), "dummy- ai- phones- online-");
-  assert.equal(F.modeRows({dummy: true})[0].lead, true, "the Dummy is the lead card");
+  /* T1 (user, 2026-12-12): the Dummy left play.html; the Tutorial (a mirror, the coach on) leads, lit wherever a local table runs */
+  assert.equal(ids({local: true, server: true, room: true}), "tutorial+ ai+ phones+ online+");
+  assert.equal(ids({local: true, dummy: true, server: false, room: true}), "tutorial+ ai+ phones+ online-");
+  assert.equal(ids({}), "tutorial- ai- phones- online-");
+  assert.equal(ids(undefined), "tutorial- ai- phones- online-");
+  assert.equal(F.modeRows({local: true})[0].lead, true, "the Tutorial is the lead card");
+  assert.ok(F.modeRows({local: true}).every(r => !/dummy/i.test(r.id + r.title + r.text + r.tag)), "no row offers the Dummy");
   assert.ok(F.modeRows({}).every(r => r.title && r.text && r.tag), "every row has its words");
   const real = S.modes(env);   /* and against this page's real answer */
-  assert.deepEqual(F.modeRows(real).map(r => r.enabled), [real.dummy, real.local, real.room, real.server]);
+  assert.deepEqual(F.modeRows(real).map(r => r.enabled), [real.local, real.local, real.room, real.server]);
 });
 
-test("the coin: the winner chooses; the AI winner always goes first; the Dummy has no coin", () => {
+test("the coin: the winner chooses; the AI winner always goes first", () => {
   let p = null, a = null;
   for(let n = 0; n < 60 && !(p && a); n++){ const c = S.coinCall("flow" + n, env); if(c.winner === 0) p = p || "flow" + n; else a = a || "flow" + n; }
-  const won = F.seatingLocal(S.coinCall(p, env), "Viserai", false);
+  const won = F.seatingLocal(S.coinCall(p, env), "Viserai");
   assert.equal(won.ready, false); assert.deepEqual(won.choices.map(c => c.id), ["first", "second"]); assert.equal(won.first, null); assert.equal(won.won, true);
-  const first = F.seatingLocal(S.coinCall(p, env, "first"), "Viserai", false, "first"), second = F.seatingLocal(S.coinCall(p, env, "second"), "Viserai", false, "second");
+  const first = F.seatingLocal(S.coinCall(p, env, "first"), "Viserai", "first"), second = F.seatingLocal(S.coinCall(p, env, "second"), "Viserai", "second");
   assert.equal(first.text, "You go first"); assert.equal(first.ready, true); assert.equal(first.first, 0);
   assert.equal(second.text, "Viserai goes first"); assert.equal(second.first, 1);
-  const ai = F.seatingLocal(S.coinCall(a, env), "Viserai", false);
+  const ai = F.seatingLocal(S.coinCall(a, env), "Viserai");
   assert.equal(ai.text, "Viserai goes first"); assert.equal(ai.ready, true); assert.equal(ai.choices, null);
-  assert.equal(F.seatingLocal(S.coinCall(a, env, "second"), "Viserai", false).first, 1, "the AI's call is a rule, not the person's choice");
+  assert.equal(F.seatingLocal(S.coinCall(a, env, "second"), "Viserai").first, 1, "the AI's call is a rule, not the person's choice");
   /* Flesh and Blood rolls a die; a networked table throws rock, paper, scissors: the words follow the table */
   assert.deepEqual([won.label, won.die], ["The roll", true]); assert.equal(won.text, "You won the roll");
   assert.deepEqual([ai.label, ai.die], ["The roll", true]);
   assert.deepEqual([F.seatingNet(fake({phase: "lobby", awaiting: "throw"}), "x").label, F.seatingNet(fake({phase: "lobby", awaiting: "throw"}), "x").die], ["The throw", undefined]);
   assert.equal(F.seatingNet(fake({phase: "lobby", awaiting: "seat"}), "x").text, "You won the throw");
-  const d = F.seatingLocal(null, "x", true);
-  assert.deepEqual([d.coin, d.text, d.first, d.ready], [false, "You go first", 0, true]);
+  /* T1: there is no coinless Dummy seating any more; every local table rolls (sabotage: the old third argument cannot skip it) */
+  const d = F.seatingLocal(S.coinCall(a, env), "x", true);
+  assert.deepEqual([d.coin, d.die], [true, true]);
 });
 
 const fake = o => ({networked: true, server: false, seat: 0, phase: () => o.phase, state: () => o.state === undefined ? null : o.state, lobby: () => o.lobby || null,

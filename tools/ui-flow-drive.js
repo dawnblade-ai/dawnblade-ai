@@ -14,7 +14,7 @@
            its half on the portraits, the campaign count and the pre-match record; FIGHT seats YOUR order on F4; F4's Back keeps it; RANDOM
            UNBEATEN seats a chosen-order match; WHO's backup downloads with the key and the record, and a restore gives the player back.
    JOURNEY title -> (PLAY) sit down -> (SHUFFLE UP) a table mounts -> the menu -> concede -> the result frame -> the result pad ->
-           LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals. The title's three links (v7.47): Circuit, Train, Rules.
+           LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals. The title's three links (v7.47; T1): Circuit, Tutorial, Rules.
    PRESS   (v7.47, J39) every control on every menu screen pressed with a real pointer: held, the point still hits it (393x852, 375x548).
 
    RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead|thumb|select|sideboard|press] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
@@ -240,7 +240,7 @@ async function deadTaps(pw, browser, engine, vp){
   errors.forEach(e => bad.push(e));
   return { bad, n };
 }
-const CIRCUIT_URLS = ["?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8", "?screen=f4&hero=iyslander&foe=dummy"];
+const CIRCUIT_URLS = ["?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8", "?screen=f4&hero=iyslander&foe=iyslander"];
 const COVERED = () => {
   const ctl = "button, a[href], [data-tap]", modal = ".scrim, .sh-scrim, .pveil, .hs-veil, .veil, .sheet, .panel";
   const out = [];
@@ -300,7 +300,7 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
   try {
     await settle(page, 300);
     const enabled = await page.evaluate(() => [...document.querySelectorAll('[data-b^="mode-"]')].map(b => b.getAttribute("data-b") + (b.disabled ? "-" : "+")).join(" "));
-    if(enabled !== "mode-dummy+ mode-ai+ mode-circuit+ mode-phones+ mode-online+") bad.push("F2 modes: " + enabled);
+    if(enabled !== "mode-tutorial+ mode-ai+ mode-circuit+ mode-phones+ mode-online+") bad.push("F2 modes: " + enabled);
     await tapB(page, "mode-phones"); await need('[data-b^="tile-"]', "two phones asks for a hero");
     await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="waiting-phone"]', "F9 phone waits for the friend");
     const code = await page.evaluate(() => [...document.querySelectorAll(".f9 .codes b")].map(b => b.textContent).join(""));
@@ -562,37 +562,40 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
   return { bad, steps, notes };
 }
 
-/* the Dummy, end to end (F2 -> F3 -> F4 with the iron dummy and no coin -> a table -> the coach plays it out -> the result -> REMATCH -> a fresh game) */
-async function dummyJourney(pw, browser, engine, vp, o){
+/* THE TUTORIAL, end to end (T1, user 2026-12-12: the Dummy left play.html; until T3 the tutorial is the AI mirror):
+   F2 -> "Tutorial" -> F3 -> F4 with YOUR hero across the table and the roll -> a table -> the coach plays it out -> the result -> REMATCH */
+async function tutorialJourney(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [];
   const a = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
+  const pickIfAsked = async () => { if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); await settle(page, 400); } };
   try {
     await settle(page, 300);
-    await tapB(page, "mode-dummy"); await need('[data-b="tile-iyslander"]', "the Dummy asks for your hero");
-    await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need(".f4 .half.dummy", "F4 draws the iron dummy on top");
-    if(await page.evaluate(() => !!document.querySelector('[data-b="coin"]'))) bad.push("the coin is drawn against the Dummy");
-    const slab = await page.evaluate(() => document.querySelector('[data-b="slab"] b').textContent);
-    if(!/^you go first$/i.test(slab)) bad.push('the Dummy slab says "' + slab + '"');
-    await settle(page, 2600); await tapB(page, "shuffle"); await need('[data-b="bout"]', "a table mounts against the Dummy");
+    if(await page.evaluate(() => /dummy/i.test(document.body.textContent))) bad.push("F2 still names the Dummy");
+    await tapB(page, "mode-tutorial"); await need('[data-b="tile-iyslander"]', "the Tutorial asks for your hero");
+    await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="sitdown"]', "F4 seats the mirror");
+    if(await page.evaluate(() => !!document.querySelector(".f4 .half.dummy"))) bad.push("F4 draws the iron dummy");
+    const lab = await page.evaluate(() => document.querySelector(".f4 .nameo .lab").textContent);
+    if(!/your mirror/i.test(lab)) bad.push('F4 names the foe "' + lab + '"'); else steps.push("F4: " + lab);
+    await pickIfAsked(); await settle(page, 2600); await tapB(page, "shuffle"); await need('[data-b="bout"]', "a mirror table mounts");
     await page.waitForFunction(() => window.DawnUIApp.session(), null, { timeout: 8000 });
-    if(!(await page.evaluate(() => window.DawnUIApp.session().dummy))) bad.push("the session is not the Dummy's");
+    const keys = await page.evaluate(() => window.DawnUIApp.session().heroKeys);
+    if(keys[0] !== "iyslander" || keys[1] !== "iyslander") bad.push("the tutorial is not a mirror: " + JSON.stringify(keys));
     await page.evaluate(() => { window.__first = window.DawnUIApp.session(); });
     const over = await page.evaluate(COACH_LOOP);
-    if(!over.winner && over.winner !== 0 && over.winner !== null) bad.push("the Dummy game did not end: " + JSON.stringify(over));
-    await need('[data-b="word"]', "the game ends in a result frame (" + (over.winner === 0 ? "you win" : "the Dummy wins") + ")");
+    if(!over.winner && over.winner !== 0 && over.winner !== null) bad.push("the mirror game did not end: " + JSON.stringify(over));
+    await need('[data-b="word"]', "the game ends in a result frame (" + (over.winner === 0 ? "you win" : "the mirror wins") + ")");
     await settle(page, 1200); await tapB(page, "continue"); await need('[data-b="result-pad"]', "the result pad");
-    await tapB(page, "rematch"); await need(".f4 .half.dummy", "REMATCH seats the same Dummy table (F4)");
-    await tapB(page, "shuffle"); await need('[data-b="bout"]', "a fresh game starts");
-    const fresh = await page.evaluate(() => { const s = window.DawnUIApp.session(), st = s.state(); return { other: s !== window.__first, turn: st.turn, over: !!st.over, same: st.sides[0].hp }; });
-    if(!fresh.other || fresh.over) bad.push("the rematch is not a fresh game " + JSON.stringify(fresh)); else steps.push("a new session, turn " + fresh.turn);
-  } catch(e){ if(e.message !== "stop") bad.push("dummy: " + e.message.split("\n")[0]); }
+    await tapB(page, "rematch"); await need('[data-b="sitdown"]', "REMATCH seats the same mirror (F4)");
+    await pickIfAsked(); await tapB(page, "shuffle"); await need('[data-b="bout"]', "a fresh game starts");
+    const fresh = await page.evaluate(() => { const s = window.DawnUIApp.session(), st = s.state(); return { other: s !== window.__first, turn: st.turn, over: !!st.over, keys: s.heroKeys }; });
+    if(!fresh.other || fresh.over || fresh.keys[1] !== "iyslander") bad.push("the rematch is not a fresh mirror " + JSON.stringify(fresh)); else steps.push("a new session, turn " + fresh.turn);
+  } catch(e){ if(e.message !== "stop") bad.push("tutorial: " + e.message.split("\n")[0]); }
   errors.forEach(e => bad.push(e));
   await a.context.close();
   return { bad, steps };
 }
 
-/* rematch from the result of a LOCAL game against an AI hero: the coin is asked again, a fresh game begins */
 async function rematchJourney(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [];
   const a = await openPage(pw, browser, engine, vp, PLAY + TABLE, errors), page = a.page;
@@ -673,17 +676,17 @@ async function journey(pw, browser, engine, vp, o){
     else steps.push("one ALPHA badge (" + bt.t + "), the same on the title and the menu");
     if(!/not affiliated with Legend Story Studios/i.test(notice) || !/not affiliated with or endorsed by Legend Story Studios/.test(about)) bad.push("the fan-made notice is missing: " + JSON.stringify([notice, about]));
     await tapB(page, "menu-close");
-    /* THE TITLE, SIMPLIFIED (v7.47, "simplify the menus"): two buttons and three links — The Circuit (the record lives there), Train (the Dummy in ONE
-       tap, the title's hero, F4 can change it), Learn the rules. No "Ways to play" or "Your record" on the title any more. */
+    /* THE TITLE, SIMPLIFIED (v7.47, "simplify the menus"): two buttons and three links — The Circuit (the record lives there), Tutorial (T1: the title's
+       hero against its own mirror in ONE tap, F4 can change it), Learn the rules. No "Ways to play" or "Your record" on the title any more. */
     const links = await page.evaluate(() => [...document.querySelectorAll(".f1 .row3 .link")].map(e => e.textContent.trim()).join("|"));
-    if(links !== "The Circuit|Train|Learn the rules") bad.push("the title's links read " + links); else steps.push("the title's links: " + links);
+    if(links !== "The Circuit|Tutorial|Learn the rules") bad.push("the title's links read " + links); else steps.push("the title's links: " + links);
     await tapB(page, "circuit"); await need('[data-b="c6"]', "The Circuit opens the circuit home (C6)");
     await tapB(page, "record"); await need('[data-b="c1"]', "C6 -> Your record");
     await tapB(page, "back"); await need('[data-b="c6"]', "the record's Back returns to the Circuit");
     await tapB(page, "back"); await need('[data-b="title"]', "the Circuit's Back returns to the title");
-    await tapB(page, "train"); await need(".f4 .half.dummy", "TRAIN seats the Dummy in one tap (F4)");
-    const tr = await page.evaluate(() => { const b = document.querySelector('[data-b="slab"] b'); return b ? b.textContent : ""; });
-    if(!/^you go first$/i.test(tr)) bad.push('TRAIN\'s slab says "' + tr + '"');
+    await tapB(page, "train"); await need('[data-b="sitdown"]', "TUTORIAL seats the mirror in one tap (F4)");
+    const tr = await page.evaluate(() => { const l = document.querySelector(".f4 .nameo .lab"); return (l ? l.textContent : "") + (document.querySelector(".f4 .half.dummy") ? " DUMMY" : ""); });
+    if(!/your mirror/i.test(tr) || /DUMMY/.test(tr)) bad.push('TUTORIAL\'s F4 reads "' + tr + '"');
     await tapB(page, "back"); await need('[data-b="title"]', "F4's Back returns to the title");
     const ev = await page.evaluate(() => { const s = window.DawnUIApp && window.DawnUIApp.session && window.DawnUIApp.session(); return s ? s.events().length : 0; });
     steps.push("the session ended cleanly");
@@ -1097,7 +1100,7 @@ async function main(){
         r.bad.slice(0, 12).forEach(b => console.log("        " + b));
       }
       if(!only || only === "modes"){
-        for(const [name, fn] of [["dummy", dummyJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
+        for(const [name, fn] of [["tutorial", tutorialJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
           const vp = [393, 660], r = await fn(pw, browser, engine, vp, o);
           if(r.bad.length) failed = true;
           console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} 393x660  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);

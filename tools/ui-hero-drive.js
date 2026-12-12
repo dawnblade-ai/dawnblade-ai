@@ -7,7 +7,7 @@
      inside the sheet (the page never does) and the last card is reachable; no text under 11 px and none larger than the title face
      (so life stays the largest type wherever a life total shows); no data-uid in the layer; a keyword chip opens its Comprehensive
      Rules row and a second tap folds it; a tile reads the card (the reader, not the sheet, closes on a tap); the arrows do not turn
-     the page under an open sheet; Escape and the veil close it; opening twice leaves one layer; the Dummy's empty hero cell opens nothing.
+     the page under an open sheet; Escape and the veil close it; opening twice leaves one layer; ?foe=dummy (T1) seats a real hero.
    RUN   PAGE_DEPS=<scratch>/pagedeps NODE_PATH=/opt/node-tools/node_modules node tools/ui-hero-drive.js [--chromium-only] [--verbose] [--shots DIR]
    DEPS  as tools/ui-drive.js's header (outside the repo). WebKit absent: the run says so and FAILS (--chromium-only is the knowing way past).
    EXIT  0 all PASS; 1 any FAIL.
@@ -132,11 +132,11 @@ async function run(pw, browser, engine, vp, opt){
       ask(await boutBox() === bout0, tag + "the bout moved after the sheet");
       notes.push(`${who} ${g.title} ${g.taps.length} taps, ${g.sections.map(s => s.n).join("/")}`);
     }
-    /* the Dummy has no hero: its cell is an outline with a name, not a tap, and the sheet is not offered for it */
+    /* T1 (user, 2026-12-12): the Dummy left play.html; ?foe=dummy seats a hero, whose cell IS a tap and opens its sheet */
     { const dm = await D.openPage(pw, browser, engine, vp, pathToFileURL(D.PLAY).href + "?hero=iyslander&foe=dummy&seed=2&first=0&pace=0", errors, false), Q = dm.page;
       await Q.waitForSelector('[data-b="bout"]', { timeout: 20000 }); await D.settle(Q);
-      const r = await Q.evaluate(() => { const e = document.querySelector('[data-b="mat-opp-hero"]'); return { tap: e.hasAttribute("data-tap"), has: DawnUIHero.has("dummy") }; });
-      ask(!r.tap && !r.has, "the Dummy's hero cell is tappable or the sheet claims a Dummy deck: " + JSON.stringify(r));
+      const r = await Q.evaluate(() => { const e = document.querySelector('[data-b="mat-opp-hero"]'), s = DawnUIApp.session(); return { tap: !!e && e.hasAttribute("data-tap"), foe: s && s.heroKeys[1], has: DawnUIHero.has("dummy") }; });
+      ask(r.tap && !!r.foe && !r.has, "?foe=dummy did not seat a hero with a tappable cell: " + JSON.stringify(r));
       await dm.context.close(); }
     ask(errors.length === 0, "page errors: " + errors.slice(0, 3).join(" ; "));
   } catch(e){ bad.push("drive threw: " + String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")); }
