@@ -97,6 +97,10 @@ context was about 55% of a thread's bill and thinking about 5%.
 > prepare to launch multiplayer - seasonal ranked hero draft, ranked 4 person and 8 person tourney modes and casual public lobbies with all
 > modes available. Some time solution will be necessary too - I do consider mtg arena's rope mechanic." (user, 2026-12-12)
 
+> J53 note (user, 2026-12-12): "the cards I mean are the small card backs that represent the opponents hand right under the health bars - 4
+> cards show but it should be 2". J54 wish (user, 2026-12-12): "On the end turn button just squeeze the word arsenal in there to give the
+> player more peace of mind". Both shipped in v7.96 (handoff 68): the foe's backs leave out its declared blockers; End turn's line names the arsenal step.
+
 **Where the gaps are, measured at v7.94 (rerun these; never trust the numbers here):**
 - **Cards.** The parser reads all 456 card names in full (`AUDIT.md`), but only **116** are named in an in-play scene (`tools/scenes/`). That
   leaves **~340 cards never checked against their printed text in actual play**. (Count: the names from `require("./data/pool.js")` found
