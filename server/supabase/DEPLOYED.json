@@ -1,5 +1,5 @@
 {
   "note": "Written by `node tools/supabase-bundle.js --stamp` AFTER deploying the function. --check compares the tree to this.",
-  "build": "v8.01 · sage-v19",
-  "digest": "4f2a105679b8ef201b48104f6ec37883364fcf6a7e0795d3293740d9f3c2450f"
+  "build": "v8.02 · sage-v19",
+  "digest": "8fc0f0acd557e842a3116baa0dc99acdb30ffbdef284a950d16e1d01d99ebf00"
 }
