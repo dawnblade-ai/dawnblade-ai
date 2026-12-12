@@ -5,38 +5,41 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 72 — CEO session_013xG9xAtcbwc7HDBSTWna7b, 2026-12-12, at v8.00)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 73 — CEO session_013xG9x9uXuHzcyqbizVXNKr, 2026-12-12, at v8.01)
 
-**MODEL: opus · EFFORT: medium · NOW: T3, the tutorial mode, built (`docs/TUTORIAL.md` §9, line 105; PART 5's T3 row, `ALPHA-TIMELINE.md:151`). Then J55.**
+**MODEL: opus · EFFORT: medium · NOW: T3b, the tutorial's last pieces (the Coach's WHY, the log open, the tips Settings row, keyword and hero tips). Then J55.**
 
-**DONE (handoff 72, v8.00 live):** **P3, the CR census.** `tools/pin-cr.js` → `data/cr.js`: all 9 chapters verbatim (1,203 rules,
-96 headings; examples cut and flagged `x`, chapter-8 names as `n`; `--check` diffs the live site; no page loads it).
-`tools/cr-census.js` → `CR-COVERAGE.md` (GENERATED): relevance from the rule text or the pinned pool (named reasons), one verdict per
-relevant rule from `tools/crindex.js --json` (now writeSync: it truncated at 64 KB on a pipe) + `tools/approx.js`'s `cr` field.
-Counts: `node tools/cr-census.js` (at v8.00: 1,101 relevant; GAP 912, most of them definitions; ch.4 GAP 40, ch.7 GAP 37 = P4's list).
-**The TIPS rules are pinned** (CR-COVERAGE.md "The tutorial's rules"): pitch 1.14.3 · 1.13.3a · 4.4.3c; ap 4.3.2 · 1.13.2 · 1.13.2a;
-equip 8.1.4 · 8.1.4b. Drill `test/cr-census.test.js` (sabotaged: relevance forced true fails it). The Sonnet trial did not run
-(this thread ran on Opus); P3 shipped clean, so P17/B11 may still try Sonnet. Gate: 5082 pass · 0 fail · 5 skipped; scenes 107/0;
-fairness clean; livecheck ALL PASS; server v8.00 (fn v348).
+**DONE (handoff 73, v8.01 live): T3a, the tutorial teaches.** `ctx: {kind: "tutorial", hero, tips}` from both doors (`ui/app.js`
+`tutCtx`, `onTrain`, `picked`; a non-mirror foe drops it; a rematch keeps it); F4 labels "your mirror" and fixes the foe; `gameOf` returns
+null (no Field record). The primer (once per hero, `dawnui.tut.<hero>`, stored at game end; the game starts on Start). `ui/tips.js`: nine
+tips as DATA, each rule quoted verbatim from `data/cr.js` by number (`quote`/`shipping`), the detector (`detect`, judge readers only),
+the queue (once per game, Tips off, seen-once marks), `Primer` + `TipCard`. CEO default, user may overrule: `data/cr.js` (230 KB) is NOT a
+play.html `<script>`; `TP.loadCR` injects it when a tutorial table opens. Drill `test/tutorial-tips.test.js` (sabotaged twice); drive
+`tools/ui-flow-drive.js --only modes --mode tutorial` (393x852, Chromium + WebKit: primer once, 8 tips each once, Tips off holds, no Field game).
+Gate: 5087 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean; all mode journeys PASS; livecheck ALL PASS; server v8.01 (fn v350).
 
-**NOW — T3 (opus · medium):** build `docs/TUTORIAL.md` §9 in its order. Doors that already exist: `ui/app.js:476` (title `onTrain` →
-`sit({kind: "tutorial", hero = foe, ctx: null})`), `ui/app.js:373` (a tutorial pick keeps the mirror), `ui/app.js:392` (`onTutorial`),
-`ui/flow.js:103,214` (the Tutorial row and title link); `ui/circuit-play.js:56` `gameOf` (must return null for a tutorial). The tips:
-`ui/tips.js` as DATA (§3's table), each CR quote read from `data/cr.js` by number (add it as a `<script src>` to play.html only;
-`test/ui-sync.test.js` guards the order) — never typed by hand. A tip whose quote is missing does not ship (§3 line 70).
-Drive at 393x852, Chromium + WebKit (`tools/ui-flow-drive.js`).
-**THEN — J55** (planned; `node tools/reports.js show J55`). **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no
-ranked or multiplayer launch yet; polish single player; the Dummy is gone from play.html; every hero gets a tutorial; the torch is
-handed over for the week. RUN ORDER: P1 ✅ → P2 ✅ → T1 ✅ → T2 ✅ → P3 ✅ → **T3** → J55 → S1 → P4 …
+**NOW — T3b (opus · medium), docs/TUTORIAL.md §3–§6, the rest of §9:**
+1. **The Coach's call with its WHY (§4):** in a tutorial, a slim strip over the table naming the coach's move and its `CALL_WHY` line:
+   `DawnSparring.explain` (`engine/sparring.js:2356`, keys at :2160), rendered beside the TipCard in `ui/app.js:253` (TableScreen's
+   overlay; `tut` at :164). Never over the hand, the ask or the hub; seat 0's own move only (the AI reads no hidden card).
+2. **The log open (§5):** a folded strip of the last 2–3 lines of `log.current` (TableScreen), opening the menu's log view (`ui/menu.js:115`).
+3. **Settings row (§6):** "Tutorial tips" switch + "Show tips again" beside the coach row (`ui/menu.js:96`): `TP.setTipsOn`, `TP.resetSeen`.
+4. **Keyword and hero tips (§3's last rows):** a keyword on a link aimed at you (`judge.linkNow`) quoted from the CR's chapter-8 rows
+   (`n` field in data/cr.js); the hero tip on the first legal `{t:"activate", from:"hero", uid:"hpow"}`, quoting `s.heroCard(0)`'s
+   printed text verbatim. Add each to `TIPS` + `detect` (`ui/tips.js:76`) and the drill.
+Drive: extend `tutorialJourney` (`tools/ui-flow-drive.js`, `TUT_LOOP`). Then tick T3 in ALPHA-TIMELINE.md (PART 5, T3 row).
+**THEN — J55** (planned; `node tools/reports.js show J55`). RUN ORDER: P1 ✅ → P2 ✅ → T1 ✅ → T2 ✅ → P3 ✅ → T3a ✅ → **T3b** → J55 → S1 → P4 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
 **IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do".
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 72: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 73: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J55 (planned), J8 J11 J21.
 J8, J33–J39, J53, J54 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.00** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.00 (fn v348). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.01** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.01 (fn v350). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

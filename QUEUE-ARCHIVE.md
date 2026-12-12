@@ -1,5 +1,29 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 72 — CEO session_013xG9xAtcbwc7HDBSTWna7b, 2026-12-12, at v8.00)
+
+**MODEL: opus · EFFORT: medium · NOW: T3, the tutorial mode, built (`docs/TUTORIAL.md` §9, line 105; PART 5's T3 row, `ALPHA-TIMELINE.md:151`). Then J55.**
+
+**DONE (handoff 72, v8.00 live):** **P3, the CR census.** `tools/pin-cr.js` → `data/cr.js`: all 9 chapters verbatim (1,203 rules,
+96 headings; examples cut and flagged `x`, chapter-8 names as `n`; `--check` diffs the live site; no page loads it).
+`tools/cr-census.js` → `CR-COVERAGE.md` (GENERATED): relevance from the rule text or the pinned pool (named reasons), one verdict per
+relevant rule from `tools/crindex.js --json` (now writeSync: it truncated at 64 KB on a pipe) + `tools/approx.js`'s `cr` field.
+Counts: `node tools/cr-census.js` (at v8.00: 1,101 relevant; GAP 912, most of them definitions; ch.4 GAP 40, ch.7 GAP 37 = P4's list).
+**The TIPS rules are pinned** (CR-COVERAGE.md "The tutorial's rules"): pitch 1.14.3 · 1.13.3a · 4.4.3c; ap 4.3.2 · 1.13.2 · 1.13.2a;
+equip 8.1.4 · 8.1.4b. Drill `test/cr-census.test.js` (sabotaged: relevance forced true fails it). The Sonnet trial did not run
+(this thread ran on Opus); P3 shipped clean, so P17/B11 may still try Sonnet. Gate: 5082 pass · 0 fail · 5 skipped; scenes 107/0;
+fairness clean; livecheck ALL PASS; server v8.00 (fn v348).
+
+**NOW — T3 (opus · medium):** build `docs/TUTORIAL.md` §9 in its order. Doors that already exist: `ui/app.js:476` (title `onTrain` →
+`sit({kind: "tutorial", hero = foe, ctx: null})`), `ui/app.js:373` (a tutorial pick keeps the mirror), `ui/app.js:392` (`onTutorial`),
+`ui/flow.js:103,214` (the Tutorial row and title link); `ui/circuit-play.js:56` `gameOf` (must return null for a tutorial). The tips:
+`ui/tips.js` as DATA (§3's table), each CR quote read from `data/cr.js` by number (add it as a `<script src>` to play.html only;
+`test/ui-sync.test.js` guards the order) — never typed by hand. A tip whose quote is missing does not ship (§3 line 70).
+Drive at 393x852, Chromium + WebKit (`tools/ui-flow-drive.js`).
+**THEN — J55** (planned; `node tools/reports.js show J55`). **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no
+ranked or multiplayer launch yet; polish single player; the Dummy is gone from play.html; every hero gets a tutorial; the torch is
+handed over for the week. RUN ORDER: P1 ✅ → P2 ✅ → T1 ✅ → T2 ✅ → P3 ✅ → **T3** → J55 → S1 → P4 …
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 71 — CEO session_013xG9xCA1qZm2S4q3rx7QJJ, 2026-12-12, at v7.99)
 
 **MODEL: sonnet · EFFORT: medium · NOW: P3, the CR census (PART 5's P3 row, `ALPHA-TIMELINE.md:175`; read only that row and the files below). Then T3 (opus · medium, a fresh thread).**
