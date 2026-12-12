@@ -1,3 +1,15 @@
+## v8.00 — The rulebook, pinned: every Comprehensive Rule gets a verdict (ALPHA P3)
+
+- **`tools/pin-cr.js` → `data/cr.js`:** all nine chapters of the Comprehensive Rules, every numbered rule and subrule verbatim from
+  rules.fabtcg.com (examples and notes cut, icons kept as tokens, cross-references dropped). Fetched data, never authored; no page
+  loads it. `--check` diffs against the live site.
+- **`tools/cr-census.js` → `CR-COVERAGE.md` (GENERATED):** each rule is relevant or not, for a named reason read from the rule or the
+  pinned pool (a keyword no pool card prints, a card form the pool lacks, tournament rules, more than two players, Living Legend),
+  and each relevant rule gets one verdict: guarded / approx-ledger / cited-only / drill-only / **GAP**, from `tools/crindex.js`'s one
+  citation scan and `tools/approx.js`'s ledger. Counts: `node tools/cr-census.js`. The GAP list is the work list for P4 (chapters 4 +
+  7) and P5 (the rest); a GAP is a lead, not a finding. The tutorial's TIPS rules (pitch, action points, equipment) are quoted there.
+- `tools/crindex.js --json` no longer truncates at 64 KB on a pipe. Drill: `test/cr-census.test.js`. No engine, page or rules change.
+
 ## v7.99 — A pile you tap open stays open, with a Close in reach (J56); the tutorial's design (ALPHA T2)
 
 - **J56 (tester, v7.97, iPhone):** "the game got stuck when I opened opponent Boltyn's soul from the playmat screen, the X button

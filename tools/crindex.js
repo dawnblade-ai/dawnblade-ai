@@ -193,7 +193,8 @@ all.sort(cmp);
 const by = v => all.filter(r => r.verdict === v);
 
 if (process.argv.includes("--json")) {
-  console.log(JSON.stringify({ rules: all, reports: GENERATED.reports, docsRead: GROUPS.find(g => g.key === "docs").files }, null, 2));
+  /* writeSync, not console.log: a pipe takes 64 KB, and the exit below would cut the rest off */
+  fs.writeSync(1, JSON.stringify({ rules: all, reports: GENERATED.reports, docsRead: GROUPS.find(g => g.key === "docs").files }, null, 2) + "\n");
   process.exit(0);
 }
 
