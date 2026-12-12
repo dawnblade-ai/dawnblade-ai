@@ -7,7 +7,18 @@ CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSO
 
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 67 — CEO session_013xG9x8kKEcq18WyyTQKny1, 2026-12-12, at v7.95)
 
-**MODEL: opus · EFFORT: high · NOW: P2, the witness's oracle half · READ ONLY: this section, `tools/witness.js` (178 lines, the whole tool), and PART 5's P2 row in `ALPHA-TIMELINE.md` (`grep -n "^| P2 " ALPHA-TIMELINE.md`). Grep everything else.**
+**MODEL: opus · EFFORT: medium · NOW: J53, the inbox bug (the hand at the reaction step) · READ ONLY: this section and the J53 report. Then the next thread takes P2 (opus · high; its brief is below, unchanged).**
+
+**NOW — J53 (user, iPhone 390x699, v7.92, Dorinthea vs Viserai BW, turn 1): "Cards in hand in reaction step not correctly represented".**
+A real report from shipped play, so it goes before P2 (the relay rule). `node tools/reports.js show J53 --out <dir>` · `replay J53` (lands:
+10 actions, seed 995712456, hash 1482eab0b6a3be74). The position: Dorinthea swung Dawnblade at 6 (Lead with Speed's +3); Viserai BW blocked
+with Bloodfrenzy Gloomblade + Vexing Malice; reaction step, Dorinthea to act; hand = Stroke of Foresight, Hit and Run (an attack reaction).
+Drive it INTO THE PAGE at 390x699 (TOOLBOX "Replaying a report INTO THE PAGE"), in Chromium AND WebKit, and read every hand card's box: which
+cards show as playable (`judge.moves`), their live numbers (`judge.handNow`), dimming, tags (QUEUE C: the J52 tag rides only the link in
+flight). Find what is wrong; fix it with a drill on element boxes; release. If the drive shows nothing wrong, ask the user one question in
+the report (`mark J53 seen "<question>"`) and go on to P2 in the same thread only if under ~60 tool calls (P2 is opus · high: else stop).
+
+**THEN — P2 (opus · high), the brief:** READ ONLY `tools/witness.js` (the whole tool) and PART 5's P2 row in `ALPHA-TIMELINE.md`.
 
 **The standing rulings (user, 2026-12-12; quoted in `docs/ALPHA.md` near the top and PART 5):** no ranked or multiplayer launch yet;
 polish single player; training the AI validates every card line and CR rule; the Dummy leaves play.html; every hero gets a tutorial; the
@@ -35,13 +46,13 @@ max) · ga → go again is granted · discardRandom → the hand shrinks and the
 drill that sabotages it (break the op's branch once, see the check fire). Fix small contradictions; queue the rest at the front.
 **Also list, in WITNESS.md, the `noop` ops that RESOLVED in play** (22,685): each is a printed clause the engine skips in a real game.
 Group them by the noop's reason and card: that is the honest-gap list P6–P11 starts from.
-**THEN:** none (T1 is opus · medium, a fresh thread).
+**After P2:** T1 (opus · medium, a fresh thread).
 
 **IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate (a
 stall or contradiction in the Sharp census fails the release, ~7 min on 4 cores).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 67: fixed 35 · seen 6 · wontfix 7, none new). Open `seen`: J17 (draft = M15),
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 67: fixed 35 · seen 7 · wontfix 7, none new; J53 is NOW). Open `seen`: J17 (draft = M15),
 J29 (MATCHUPS.md answers it, refreshed at v7.94; mark it `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8 and J33–J39 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v7.95** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v7.95 (fn v338). USER RULINGS: `docs/ALPHA.md` §1.
