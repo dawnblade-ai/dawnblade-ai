@@ -244,12 +244,15 @@ function bestTiles(s, srv, lg){
   var dummyHero = null, dv = null;
   Object.keys(lg.best || {}).forEach(function(k){ if(dv == null || lg.best[k] < dv){ dv = lg.best[k]; dummyHero = k; } });
   var run = Math.max(b.streak || 0, st.cur), no = "Not yet";
+  var mw = null; s.games.forEach(function(g){ if(g.me === g.foe && g.result === "w" && g.turns > 0 && (!mw || g.turns < mw.turns)) mw = g; });
   return [
     {k: "Fastest win", v: b.fastWin ? b.fastWin.turns : null, u: "TURNS", p: b.fastWin ? hname(b.fastWin.me) + " vs " + hname(b.fastWin.foe) : no},
     {k: "Closest win", v: b.closeWin ? b.closeWin.life : null, u: "LIFE LEFT", p: b.closeWin ? hname(b.closeWin.me) + " vs " + hname(b.closeWin.foe) : no},
     {k: "Longest winning run", v: b.run > 0 ? b.run : null, u: "GAMES", p: b.run > 0 ? "In a row, at any table" : no},
     {k: "Peak rating", v: b.peak, u: "", p: b.peak != null ? "Seen on this phone" : no},
-    b.dummy != null ? {k: "Dummy, fastest clear", v: b.dummy, u: "TURNS", p: dummyHero ? hname(dummyHero) : ""} : null,   /* T1: a record from before the tutorial, shown only where one exists */
+    /* T1: a Dummy best from before the tutorial shows only where one exists; otherwise the tutorial's own: the fastest mirror win */
+    b.dummy != null ? {k: "Dummy, fastest clear", v: b.dummy, u: "TURNS", p: dummyHero ? hname(dummyHero) : ""}
+      : {k: "Mirror, fastest win", v: mw ? mw.turns : null, u: "TURNS", p: mw ? hname(mw.me) + " vs " + hname(mw.foe) : no},
     {k: "Daily, best run", v: run > 0 ? run : null, u: "DAYS", p: run > 0 ? (st.cur > 0 ? cap1(numw(st.cur)) + (st.cur === 1 ? " day" : " days") + " running now" : "Not running today") : no}
   ];
 }
@@ -264,7 +267,7 @@ function C1(p){
     var t = "DAWNBLADE-RECORD 1 " + JSON.stringify(Object.assign({}, s, {flag: undefined}));
     try { root.navigator.clipboard.writeText(t).then(function(){ setMsg("Copied"); }, function(){ setMsg("Could not copy here"); }); } catch(e){ setMsg("Could not copy here"); }
   };
-  var tiles = bestTiles(s, srv, lg).filter(Boolean);
+  var tiles = bestTiles(s, srv, lg);
   var body;
   if(fresh) body = html`<div class="sc" style="top:116px;bottom:76px"><div class="scin">
       <${Empty} title="Nothing on the board yet" text="Finish a game and it is kept right here on this phone: who you played, who won, how it went. Nothing is counted that you did not play." w=${290}/>
@@ -279,7 +282,7 @@ function C1(p){
         <div class="rowl"><span class="k">Against the AI</span><span class="v">${lineOf(tl.ai)}</span></div>
         <div class="rowl"><span class="k">Against people</span><span class="v">${lineOf(tl.people)}</span></div>
         ${tl.ranked ? html`<div class="rowl"><span class="k">Ranked <span class="mono">from the server</span></span><span class="v">${lineOf(tl.ranked)}</span></div>` : null}
-        ${tl.dummy.w + tl.dummy.l + tl.dummy.d ? html`<div class="rowl"><span class="k">The Dummy <span class="mono">before the tutorial</span></span><span class="v">${lineOf(tl.dummy)}</span></div>` : null}</div>
+        ${tl.dummy.w + tl.dummy.l + tl.dummy.d ? html`<div class="rowl"><span class="k">The Dummy</span><span class="v">${lineOf(tl.dummy)}</span></div>` : null}</div>
       <div><div class="row" style="padding:2px 4px 8px"><h2 class="ct">Personal bests</h2></div><div class="tiles">${tiles.map(function(t){
         return html`<div class="tile2"><span class="mono">${t.k}</span><b>${t.v != null ? t.v : "–"}${t.v != null && t.u ? html`<small>${t.u}</small>` : null}</b><p>${t.p}</p></div>`; })}</div></div>
       <div><div class="row" style="padding:2px 4px 0"><h2 class="ct">Recent games</h2><span class="sp"></span><button class="link2" data-tap data-b="all-games" onClick=${function(){ nav.go("c3"); }}>All games ${Ic("next", 18)}</button></div>

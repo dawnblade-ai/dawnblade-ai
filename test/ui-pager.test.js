@@ -254,7 +254,7 @@ test("director: a flight never resolves to a card inside a side page", () => {
 });
 
 /* ---- the hero card for the mat's hero cell ---- */
-test("session: the dealt table carries each hero's resolved card (the dummy's seat: null)", () => {
+test("session: the dealt table carries each hero's resolved card (a mirror: both seats, T1)", () => {
   const W0 = require("./helpers/extract").loadData(), env = {...W0, DAWN_POOL: require("../data/pool.js")};
   Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view"})
     .forEach(([k, f]) => { env[k] = require("../engine/" + f + ".js"); });
@@ -263,8 +263,9 @@ test("session: the dealt table carries each hero's resolved card (the dummy's se
   assert.strictEqual(d.card.length, 2);
   d.card.forEach((c, i) => { assert.ok(c && c.name && Array.isArray(c.ty), "seat " + i + " has a card"); assert.strictEqual(d.art[i], c.img || null, "the art is the card's own image"); });
   assert.match(d.card[0].name, /Iyslander/i); assert.match(d.card[1].name, /Viserai/i);
-  const x = S.deal({hero: "iyslander", foe: S.DUMMY, seed: "2", first: 0}, env);
-  assert.strictEqual(x.card[1], null); assert.strictEqual(x.art[1], null);
+  const x = S.deal({hero: "iyslander", foe: "iyslander", seed: "2", first: 0}, env);
+  assert.strictEqual(S.DUMMY, undefined, "the session has no Dummy seat any more");
+  assert.strictEqual(x.card[1].name, x.card[0].name); assert.strictEqual(x.art[1], x.art[0]);
 });
 
 test("makePager: a drag that starts on the announcer's scrim turns the page; the same drag from any other window element does not (REVIEW-3 #3)", () => {

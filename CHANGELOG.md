@@ -5,7 +5,7 @@
   own mirror, the AI across at Sharp, the coach on), the title's "Train" link is now "Tutorial" (one tap, the title's hero), and
   `?foe=dummy` seats a real hero. The tutorial's tips, primer and review arrive in T2–T5; until then it is the plain mirror.
 - `ui/session.js` lost its Dummy seat (`DUMMY`, `modes().dummy`, the surface's `dummy` flag, the vanilla deal); the Circuit still
-  shows a Dummy record from before, only where one exists ("before the tutorial"), and does not offer to replay it.
+  shows a Dummy record from before, only where one exists, and does not offer to replay it.
 - The classic board (`?ui=classic`, unlinked) keeps its Dummy as the internal regression harness (CLAUDE.md, CEO default).
 - Drills: `test/ui-session.test.js` (`?foe=dummy` seats a hero; the mirror deals the same deck to both seats and plays out clean),
   `test/ui-flow.test.js` (the Tutorial leads; no row names the Dummy); `tools/ui-flow-drive.js`'s `tutorialJourney` replaces

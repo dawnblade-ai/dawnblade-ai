@@ -44,7 +44,7 @@ function fixtureStore(){
     mk(6, "dummy", "iyslander", "dummy", "w", 5, [20, 0], M0 - 5 * 3600e3),
     mk(7, "ai", "dorinthea", "bravo", "d", 31, [4, 4], M0 - 6 * 3600e3, { how: "stalemate" }),
     mk(8, "friend", "blaze", "arakni", "w", 9, [5, 0], M0 - DAY - 3 * 3600e3),
-    mk(9, "ai", "viserai", "dorinthea", "w", 14, [1, 0], M0 - DAY - 4 * 3600e3),
+    mk(9, "ai", "viserai", "viserai", "w", 14, [1, 0], M0 - DAY - 4 * 3600e3),   /* a mirror (T1: the tutorial), the C1 "Mirror, fastest win" tile */
     mk(10, "ai", "iyslander", "viserai", "l", 10, [0, 6], M0 - DAY - 5 * 3600e3)
   ];
   gs.forEach(g => { const r = CC.record(s, g, H); if (r) s = r.store; });
