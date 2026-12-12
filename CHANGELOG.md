@@ -1,3 +1,13 @@
+## v8.06 — Passing Mirage keeps its go again (J58)
+
+- **Phantasm is a keyword a card HAS, not one it names** (J58, tester, v8.04: "I think my second iris attack lost go again in
+  error"). Prism swung Passing Mirage through Iris of Reality as the turn's second Illusionist attack; Blaze blocked with a
+  7-power Wounded Bull, and the table "popped" Mirage by phantasm, so it lost Iris's go again. Mirage has no phantasm: its
+  text only names it ("Your first Illusionist attack each turn loses and can't gain phantasm."). The pop
+  (`engine/effects.js`) now asks `printedKw`, the printed-ability reader, not `hasKw`. Over the pool the two differ on four
+  cards (Ash, Dream Weavers, Passing Mirage, Silent Stilettos), each a reference and none an owner.
+- Drill: `test/iris.test.js` +1 (Mirage, second swing, 7-power block: 1 damage through, action point kept); seen to fail first.
+
 ## v8.05 — The table speaks its silent moments (J55, part 3)
 
 - **A census of silence** (`tools/silence.js`, new): self-play games, every step's public change set beside what `announce.say`

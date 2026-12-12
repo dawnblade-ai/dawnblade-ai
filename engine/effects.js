@@ -7932,7 +7932,11 @@ function makeEffects(ctx){
        one site phantasm acts at, so striking it here strikes the printed keyword (loses) and
        any granted one (can't gain) alike. `pend.loseKw` is the link's, built at declaration. */
     const _lost = ((n.pend && n.pend.loseKw) || []).indexOf("phantasm") >= 0;
-    if(hasKw(card,"phantasm") && !_lost){
+    /* HAS, NOT NAMES (J58, v8.06): `printedKw`, never `hasKw` — Passing Mirage, swung through Iris
+       of Reality, only NAMES the keyword ("loses and can't gain phantasm") and was popped for it.
+       Measured over the pool: the readers differ on Ash, Dream Weavers, Passing Mirage and Silent
+       Stilettos, each a reference, none an owner. */
+    if(printedKw(card,"phantasm") && !_lost){
       /* A DEFENDER'S POWER, AS IT DEFENDS (v6.47): Herald of Triumph's "attack action cards get
          -1{p} while defending this" (`fx.defAtkPow` on the attack) and Herald of Victoria's
          grant on the defending seat (`atkBuff` entries marked `def`). Power is never below 0. */

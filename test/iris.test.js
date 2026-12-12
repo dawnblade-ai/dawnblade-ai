@@ -93,3 +93,39 @@ test("not without Iris; not an aura of another class; not an Illusionist that is
     "an Illusionist that is not an aura was made a weapon");
   assert.equal(P.auraAttackOf(shield, sd, {yourTurn: false}), null, "the grant answered on the opponent's turn");
 });
+
+/* J58 (tester, v8.04, 2026-12-12: "I think my second iris attack lost go again in error"). Passing
+   Mirage, swung through Iris as the turn's SECOND Illusionist attack, was met by a 7-power Wounded
+   Bull and "popped by phantasm" — but Mirage does not have phantasm: its text only NAMES the keyword
+   ("Your first Illusionist attack each turn loses and can't gain phantasm."). CR 8.3.13: phantasm is
+   an ability the attack HAS; the pop asks `printedKw`, the printed-ability reader, never the
+   anywhere-in-the-text `hasKw`. Asserted on life and the action point. */
+test("J58: Passing Mirage swung through Iris has no phantasm — a 6-power block is an ordinary block, and it goes again", {skip}, () => {
+  const PM = (require("../data/pool.js").find(r => r.name === "Passing Mirage") && H.card("Passing Mirage", 3))
+    || C.resolveEntry(STAGED, {name: "Passing Mirage", p: 3, code: null, q: 1});
+  assert.ok(PM && PM.name === "Passing Mirage", "fixture: Passing Mirage did not resolve");
+  assert.equal(P.printedKw(PM, "phantasm"), false, "Passing Mirage read as having phantasm");
+  const mir = {card: {...PM, uid: "pm1"}, kind: "aura", spent: false, uid: "pm1"};
+  const t = table({board: [mir]});
+  const six = {uid: "w6", name: "Six Power w6", def: 3, power: 7, pitch: 1,
+               tt: "Generic Action - Attack", ty: ["Generic", "Action", "Attack"]};
+  const sides = t.g.sides.slice();
+  sides[1] = Object.assign({}, sides[1], {hand: [six]});
+  let n = Object.assign({}, t.g, {sides});
+  n = passOut(J.reduce(n, {t: "activate", uid: t.uid}, 0).state);      /* the Shield first: the turn's first Illusionist attack */
+  const hp0 = n.sides[1].hp, ap0 = n.sides[0].ap;
+  const d = J.reduce(n, {t: "activate", uid: "pm1"}, 0);
+  assert.equal(d.error, null, "fixture: Passing Mirage's swing was refused");
+  n = d.state;
+  for(let i = 0; i < 24 && n.step !== "defend"; i++){
+    let moved = false;
+    for(const s of [0, 1]){ const o = J.reduce(n, {t: "pass"}, s); if(o.error) continue; n = o.state; moved = true; break; }
+    if(!moved) break;
+  }
+  assert.equal(n.step, "defend", "fixture: the drill did not reach the defend step");
+  const b = J.reduce(n, {t: "defend", uid: "w6"}, 1);
+  assert.equal(b.error, null, "fixture: the block was refused");
+  n = passOut(b.state);
+  assert.equal(n.sides[1].hp, hp0 - 1, "Passing Mirage was popped (or not blocked for 3): 4 power into a 3-defense wall deals 1");
+  assert.equal(n.sides[0].ap, ap0, "Passing Mirage lost Iris's go again");
+});
