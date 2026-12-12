@@ -74,6 +74,22 @@ function writeLast(o){
   try { root.localStorage.setItem(LAST_KEY, JSON.stringify(o)); return true; } catch(e){ return false; }
 }
 
+/* THE AUTOSAVE (J57, tester 2026-12-12: "we need autosave after each move ... once a game is started let's help players see it
+   through even if they get interrupted"). ONE slot: a single-player game's recipe (`replay()`: hero, foe, seed, first, askPitch,
+   board, actions) plus its ctx (tutorial, daily, campaign), written after every accepted step; the title offers it back; a finished
+   game clears it. Resuming re-deals the recipe and re-applies every action through `judge.reduce` (tools/reports.js's replay), so a
+   save the rules no longer accept (an update changed them) is refused and dropped, never half-played. Storage may throw: never fatal. */
+const SAVE_KEY = "dawnblade.crescendo.save", SAVE_V = 1;
+function readSave(env){
+  env = env || root;
+  try {
+    const o = JSON.parse(env.localStorage.getItem(SAVE_KEY) || "null");
+    return o && o.v === SAVE_V && o.rec && o.rec.hero && o.rec.foe && o.rec.seed != null && Array.isArray(o.rec.actions) && o.rec.actions.length ? o : null;
+  } catch(e){ return null; }
+}
+function writeSave(env, o){ try { (env || root).localStorage.setItem(SAVE_KEY, JSON.stringify(o)); return true; } catch(e){ return false; } }
+function clearSave(env){ try { (env || root).localStorage.removeItem(SAVE_KEY); return true; } catch(e){ return false; } }
+
 /* which match: URL beats the last choice beats the first two heroes; an unknown key falls back to the default */
 function choose(q, heroes, last){
   const has = k => heroes.some(h => h.k === k);
@@ -672,16 +688,30 @@ function modes(env){
 function openLocal(opts, env){
   env = env || root;
   const q0 = opts && opts.query ? opts.query : parseQuery(env.location && env.location.search);
-  const pick = choose(q0, env.HEROES, readLast());
-  if(opts && (opts.first === 0 || opts.first === 1)) pick.first = opts.first;
+  /* a RESUMED game (J57): the saved recipe is the deal; the URL keeps only the shell's switches (pace, search) */
+  const res = opts && opts.resume && opts.resume.hero ? opts.resume : null;
+  const pick = choose(res ? {...q0, hero: res.hero, foe: res.foe, seed: String(res.seed), first: res.first === 1 ? "1" : "0"} : q0, env.HEROES, readLast());
+  if(res && (pick.hero !== res.hero || pick.foe !== res.foe)) throw new Error("the saved game's heroes are not on this page");
+  if(res) pick.askPitch = res.askPitch === true;
+  else if(opts && (opts.first === 0 || opts.first === 1)) pick.first = opts.first;
   /* the player's sideboard (J7, M8): the one saved for this matchup in this turn order, else the hero's; `loadout=default` wears the
-     default (a drive's way; the Daily wears the player's own board since M8, J8's ruling) */
-  pick.board = q0.loadout === "default" ? null : savedBoard(env, pick.hero, pick.foe, pick.first);
+     default (a drive's way; the Daily wears the player's own board since M8, J8's ruling). A resumed game wears the board it was dealt. */
+  pick.board = res ? res.board || null : q0.loadout === "default" ? null : savedBoard(env, pick.hero, pick.foe, pick.first);
   const dealt = deal(pick, env);
   writeLast({hero: pick.hero, foe: pick.foe});
   const subs = new Set(), steps = new Set(), evs = new Set(), events = [];
   /* THE REPLAY (v7.26): every accepted action, either seat's, in order — with the deal's recipe it IS the game (JUDGE!! sends it) */
   const actions = [];
+  if(res){
+    let g = dealt.state;
+    for(let i = 0; i < res.actions.length; i++){
+      const x = res.actions[i], out = env.DawnJudge.reduce(g, x.a, x.s);
+      if(out.error) throw new Error("the saved game could not be replayed (move " + (i + 1) + ": " + out.error + ")");
+      g = out.state; actions.push({s: x.s, a: x.a});
+    }
+    if(g.over) throw new Error("the saved game is already over");
+    dealt.state = g;
+  }
   const think = (st, i) => env.DawnSparring.act(st, i, {search: pick.search});
   let local = null;
   const seat = 0;
@@ -733,6 +763,9 @@ function openLocal(opts, env){
     /* the deal's recipe and every action since: tools/reports.js replays a JUDGE!! report from this (a copy; the session keeps its own) */
     replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, askPitch: !!pick.askPitch, board: dealt.board || null, actions: actions.map(x => ({s: x.s, a: x.a}))}),
     onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
+    /* THE AUTOSAVE (J57): the table calls this after each step with its ctx; a finished game clears the slot instead */
+    resumed: !!res,
+    save: ctx => { const g = local.state(); if(!g || g.over) return clearSave(env); return writeSave(env, {v: SAVE_V, at: Date.now(), ver: env.APP_VER || null, ctx: ctx || null, rec: surface.replay()}); },
     heroArt: i => dealt.art[i],
     heroCard: i => dealt.card[i] || null,
     /* REMATCH: the same heroes, a fresh seed, the first turn by the coin and the winner's call (the AI winner always goes first) */
@@ -756,5 +789,5 @@ function openLocal(opts, env){
   return surface;
 }
 
-return {openLocal, openNetworked, modes, coinCall, pageStore, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
+return {openLocal, openNetworked, SAVE_KEY, readSave, writeSave, clearSave, modes, coinCall, pageStore, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
 });

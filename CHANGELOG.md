@@ -1,3 +1,17 @@
+## v8.07 — Autosave: a single-player game you can come back to (J57)
+
+- **Autosave** (J57, tester, 2026-12-12: "we need autosave after each move ... once a game is started let's help players see it
+  through even if they get interrupted for a while"). A single-player game (AI, tutorial, Daily, campaign) writes its recipe (hero,
+  foe, seed, who went first, the board, every action) to one slot (`dawnblade.crescendo.save`) after every accepted step
+  (`ui/session.js` `save`, called from the table's step hook in `ui/app.js`). The title then offers **Resume** (Single player
+  stays beside it; a seat at a server table still wins the slot). Resuming re-deals the recipe and re-applies every action through
+  `judge.reduce`, so it lands on the same position; a save the rules no longer accept (an update changed them) is refused whole,
+  cleared, and said so on screen. A finished game (a concede too) clears the slot. A tutorial's first-time tips restart and its
+  primer is not shown again on a resume (CEO default). No mid-game export, as the tester asked.
+- Drills: `test/autosave.test.js` (+2: same hash, life and hand after a resume; the slot cleared at the end; a refused or foreign
+  save is no save), each seen to fail under sabotage. Drive: `tools/ui-autosave-drive.js` (new; 393x852, Chromium + WebKit: play,
+  reload, Resume, the same position, played out, Resume gone).
+
 ## v8.06 — Passing Mirage keeps its go again (J58)
 
 - **Phantasm is a keyword a card HAS, not one it names** (J58, tester, v8.04: "I think my second iris attack lost go again in

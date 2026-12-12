@@ -163,7 +163,7 @@ function TableScreen(p){
   /* THE TUTORIAL (T3, docs/TUTORIAL.md): the primer before the first turn (once per hero), a first-time tip per mechanic */
   const TP = root.DawnUITips, tut = !!(ctx && ctx.kind === "tutorial" && TP && s && !s.networked);
   const tutHero = tut ? (s.heroKeys && s.heroKeys[0]) || ctx.hero : null;
-  const pr = useState(() => tut && !TP.tutored(tutHero)), primer = pr[0], setPrimer = pr[1];
+  const pr = useState(() => tut && !(s && s.resumed) && !TP.tutored(tutHero)), primer = pr[0], setPrimer = pr[1];
   const tq = useRef(null), tmem = useRef({}), tk = useState(null), tipK = tk[0], setTipK = tk[1];
   if(tut && !tq.current) tq.current = TP.queue({off: ctx.tips === false, hero: s.heroCard ? s.heroCard(s.seat === 1 ? 1 : 0) : null});
   /* §4: the Coach's call is ON in a tutorial whatever the stored setting; the menu's toggle is this game's last word (the store is untouched) */
@@ -180,6 +180,8 @@ function TableScreen(p){
     current = s; curPager = pager;
     const off1 = s.onStep(step => {
       pad.current = Pad.record(pad.current, step, me);
+      /* J57: a single-player game saves itself after every accepted step (the session clears the slot once the game is over) */
+      if(s.save) try { s.save(ctx); } catch(e){}
       try { A.say(step, s.seat).forEach(l => { if(l.k !== "life" && l.k !== "again") log.current.push({head: l.head, sub: l.sub || ""}); }); } catch(e){}
       bump();
     });
@@ -189,6 +191,7 @@ function TableScreen(p){
       if(state.over){
         /* a finished game's seat is not offered again from the title */
         try { if(s.forget) s.forget(); } catch(e){}
+        if(s.save) root.DawnUISession.clearSave(root);
         setLive({over: state.over, think: false});
         if(tut){ try { tq.current.commit(); TP.markTutored(tutHero); } catch(e){} setTipK(null); }
         /* THE ONE RECORD: a finished game enters the Circuit's store once, here (ranked: a receipt, when the server's numbers arrive) */
@@ -502,7 +505,14 @@ function App(){
       break;
     }
     default: { const back = modes.server && !s.net ? savedSeat(root) : null;
-      body = html`<${K.Title} back=${back} onBack=${() => back && rejoin(back)} onCircuit=${() => go("c6")} onTrain=${() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, ctx: tutCtx(titleHero())})} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
+      /* J57: a saved single-player game is offered back (a seat at a server table, the rarer and older promise, wins the slot) */
+      const saved = back ? null : S.readSave(root);
+      const resume = saved ? {hero: saved.rec.hero, foe: saved.rec.foe, go: () => {
+        try { const sess = S.openLocal({query: s.pace != null ? {pace: s.pace} : {}, resume: saved.rec}, root);
+          nav({screen: "table", session: sess, query: null, ctx: saved.ctx || null, hero: saved.rec.hero, foe: saved.rec.foe, game: s.game + 1}); }
+        catch(e){ S.clearSave(root); fail("Your saved game could not be picked up again: " + String(e && e.message || e) + ". It has been cleared."); }
+      }} : null;
+      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && rejoin(back)} onCircuit=${() => go("c6")} onTrain=${() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, ctx: tutCtx(titleHero())})} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
         onGear=${() => nav({menu: true})}/>`; }
   }
   if(s.screen === "table") return body;
