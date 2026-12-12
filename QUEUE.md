@@ -5,46 +5,36 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (VICTORY DAY TRACK, HANDOFF 65 — CEO session_013xG9xAWCEGmxS8C6LvXu5c, 2026-12-11, at v7.94)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 66 — CEO session_013xG9xAWCEGmxS8C6LvXu5c, 2026-12-12, at v7.94)
 
-**EFFORT: medium · NOW: V1 · READ ONLY: this section and `ALPHA-TIMELINE.md` PART 4. Grep everything else.**
+**EFFORT: medium · NOW: P1 · READ ONLY: this section and `ALPHA-TIMELINE.md` PART 5. Grep everything else.**
 
-**DONE (handoff 65, the CEO review, no release):** re-planned the chapter toward **VICTORY DAY, the public announcement**
-(ALPHA-TIMELINE.md PART 4). **Found: M14 is mostly BUILT.** The pre-Alpha server (S4–S5, live since v6.29) already has anonymous sign-in
-plus a recovery code (`002`–`004`), Elo 1200/K32 (`006_ratings.sql`), the ladder (`008`), rating-window pairing (`010`) and the Circuit's
-ladder screens. Lean ranked settles through `deps.record`, which updates Elo. What M14 still lacks is the NAME RULE (V2). The gate re-run on v7.94 in a clean worktree on 2026-12-12: npm test 5054 tests · fail 0 · skipped 5; scenes 107/0; fairness clean.
+**RULING (user, 2026-12-12): NO ranked or multiplayer launch yet.** Polish single player first: testing, the CR, and small gains across the
+player-vs-AI experience. **Training the AI is how we validate every line of every card and every relevant CR rule.** Multiplayer (a seasonal
+ranked hero draft, ranked 4- and 8-player tournaments, casual public lobbies with every mode, and a time solution; Arena's rope considered)
+is designed and built in WEEK 2, and launches only once the game is polished. Handoff 65's VICTORY DAY track (PART 4) is superseded.
+Nothing multiplayer is removed from the page: it stays reachable and unannounced (CEO default; the user may ask to hide it behind a flag).
 
-**THE TRACK (one thread each; the reasons are in PART 4):**
-**V1 — Close M13 (NOW, v7.95).** (a) A WebKit run of the lean drives (`node tools/ui-flow-drive.js --only modes --mode "server lean"`;
-WebKit libs: TOOLBOX); never run before. (b) Bind the heroes at commit. Today a lean record's or half's heroes are its own word
-(`server/referee.js` ~l.1157, the OPEN note). Bind them where the deck commitment is made, and have the settle check them. Needs a drill with a
-sabotage, plus WIRE_V/LOBBY_V if a shape moves. (c) Measure A5 offline: count the server calls in one lean game (seek → join → commit/reveal →
-claim) from the fake-referee drive, and write the count into SERVER-LEAN.md "What to measure". **PARKED, CEO default (user may overrule):**
-per-move signatures. The honor-system identity ruling covers this case: a mid-game split stays DISPUTED and nobody wins it. A seat that never
-commits forfeits nothing.
-**V2 — M14 is the name rule (v7.96).** One name everywhere: up to 24 characters, any text (control and invisible characters stripped by the
-server), NOT unique. This is ALPHA §3 (user, 2026-12-03), which supersedes `003_names.sql`'s unique fold (2026-11-14). The work: a migration
-`015_names_24.sql` that drops the unique index and widens the 3–16 CHECK to 1–24 (prove it on PGlite with sabotages, as 011 was; then run
-it on live); `referee.js`'s name check; the ranked name sheet prefills the WHO name and stops saying "3 to 16" (`ui/menu.js` ~l.146).
-Check `004_recovery.sql` and the ladder for anything that assumes a unique name. **CEO default:** KEEP the anonymous sign-in and recovery
-code as the ranked identity (live, and it works). Put the recovery code inside the WHO backup file rather than building a new
-secret-id hash scheme.
-**V3 — Two real phones (THE USER).** One default lean ranked game on two iPhones, played to the end; the checklist is in PART 4. A cloud
-container cannot do it: 0.peerjs.com answers the proxy with a 403, and WebRTC needs UDP. Whatever the user reports becomes the next step.
-**V4 — The first five minutes (1–2 threads).** Drive a FRESH visit at 393x852 (Chromium + WebKit): title → WHO → Single player → select →
-first game vs the AI → result → JUDGE!!. Count the taps and seconds to the first card played, and fix the worst three frictions. Candidates
-(carried): F2 lists The Circuit as a "way"; the hero band and SINGLE PLAYER both open the select; F3's deck peek is reachable only through
-Multiplayer; the select's "Field 0 / 578" is jargon; Gravy's allies overlap the "Action phase" pill at 375x548; the iOS keyboard fix (`--vt`).
-**V5 — The launch kit (RC).** Refresh `docs/ALPHA-ANNOUNCE.md` (every number from its command; add ranked and the ladder). Add a play.html
-livecheck (carried) and a one-screen "how to report" on the first JUDGE!!. Check the fan-made notice is on every screen that needs it. Last,
-the full gate including the WebKit drives and `npm run play '' '' 3`. **Then ★ VICTORY DAY: the user posts.**
-**AFTER V-DAY (the user orders it; CEO recommendation):** S1 position links → S2 Daily Lethal → M15 ranked draft → S3 the Coach's Review →
-M16/M17 → the Outbreak heroes (Feb 2027). See PART 4.
+**DONE (handoffs 65–66, the CEO review, no release):** the gate re-run on v7.94 in a clean worktree on 2026-12-12: npm test 5054 tests ·
+fail 0 · skipped 5; scenes 107/0; fairness clean. The two-week plan is ALPHA-TIMELINE.md PART 5: WEEK 1 (P1–P17, single-player polish, with
+a measurable EXIT BAR) and WEEK 2 (D1–D2 design, B1–B11 build). Measured gaps: only 116 of the 456 card names appear in an in-play scene; the
+CR has ~1,380 numbered rules and our code cites 131; MATCHUPS.md dates from v7.54.
 
-**IDEAS (one line each; never built unscheduled):** Arena Hours (announced ranked windows, so a small crowd meets) · a Daily leaderboard
-(the same deal for everyone, ranked by turns and life) · a "Why?" tap on a feed line that shows the CR quote behind it (the judging-engine mission).
+**NOW — P1, the witness (census half).** Build `tools/witness.js`. It runs self-play over every hero pair (both turn orders, Sharp vs Sharp,
+a few seeds; reuse `tools/selfplay.js`'s `match`/`play`, as `tools/card-fate.js` does), and counts, for each card × printed clause, how many times
+the clause fired. Read the fired clauses from the engine's own record (the ops `effects.runOps` resolved, or the announcer's events), never
+by re-parsing in the tool. It writes `WITNESS.md` (GENERATED; a header saying how to rerun it): per hero deck, the cards never played, the
+clauses never fired, and the fired counts. Add a drill that a known card's clause is counted, sabotaged once to see it fail. Find the
+cheapest honest hook: a test-only observer (as the invariants checker is called on every change), never a mirror of an effect.
+**In the background, same thread:** `node tools/matchups.js '' '' 4 --write` from a clean worktree snapshot (the AI's report card at v7.94).
+**With the commit:** copy the 2026-12-12 ruling (PART 5's quote) into `docs/ALPHA.md` near the top. Tools and docs only: no APP_VER bump
+unless the page changes. **THEN** (if room): P2, the oracle half (EFFORT high: the user may switch the thread's effort).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 65: fixed 35 · seen 6 · wontfix 7, none new). Open `seen`: J17 (draft = M15),
+**IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
+· the Coach's Review (the three turns that decided a game) · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows
+the CR quote behind it. (Details: PART 4.)
+
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 66: fixed 35 · seen 6 · wontfix 7, none new). Open `seen`: J17 (draft = M15),
 J29 (MATCHUPS.md answers it; mark it `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21. J8 and J33–J39
 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v7.94** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v7.94 (fn v336). USER RULINGS: `docs/ALPHA.md` §1.

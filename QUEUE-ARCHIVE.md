@@ -1,6 +1,47 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
 
+### PREVIOUS — HANDOFF 65's top section (CEO session_013xG9xAWCEGmxS8C6LvXu5c, 2026-12-11, at v7.94) (archived 2026-12-12: superseded by the user's ruling before any thread ran it)
+
+## HANDOFF — START HERE (VICTORY DAY TRACK, HANDOFF 65 — CEO session_013xG9xAWCEGmxS8C6LvXu5c, 2026-12-11, at v7.94)
+
+**EFFORT: medium · NOW: V1 · READ ONLY: this section and `ALPHA-TIMELINE.md` PART 4. Grep everything else.**
+
+**DONE (handoff 65, the CEO review, no release):** re-planned the chapter toward **VICTORY DAY, the public announcement**
+(ALPHA-TIMELINE.md PART 4). **Found: M14 is mostly BUILT.** The pre-Alpha server (S4–S5, live since v6.29) already has anonymous sign-in
+plus a recovery code (`002`–`004`), Elo 1200/K32 (`006_ratings.sql`), the ladder (`008`), rating-window pairing (`010`) and the Circuit's
+ladder screens. Lean ranked settles through `deps.record`, which updates Elo. What M14 still lacks is the NAME RULE (V2). The gate re-run on v7.94 in a clean worktree on 2026-12-12: npm test 5054 tests · fail 0 · skipped 5; scenes 107/0; fairness clean.
+
+**THE TRACK (one thread each; the reasons are in PART 4):**
+**V1 — Close M13 (NOW, v7.95).** (a) A WebKit run of the lean drives (`node tools/ui-flow-drive.js --only modes --mode "server lean"`;
+WebKit libs: TOOLBOX); never run before. (b) Bind the heroes at commit. Today a lean record's or half's heroes are its own word
+(`server/referee.js` ~l.1157, the OPEN note). Bind them where the deck commitment is made, and have the settle check them. Needs a drill with a
+sabotage, plus WIRE_V/LOBBY_V if a shape moves. (c) Measure A5 offline: count the server calls in one lean game (seek → join → commit/reveal →
+claim) from the fake-referee drive, and write the count into SERVER-LEAN.md "What to measure". **PARKED, CEO default (user may overrule):**
+per-move signatures. The honor-system identity ruling covers this case: a mid-game split stays DISPUTED and nobody wins it. A seat that never
+commits forfeits nothing.
+**V2 — M14 is the name rule (v7.96).** One name everywhere: up to 24 characters, any text (control and invisible characters stripped by the
+server), NOT unique. This is ALPHA §3 (user, 2026-12-03), which supersedes `003_names.sql`'s unique fold (2026-11-14). The work: a migration
+`015_names_24.sql` that drops the unique index and widens the 3–16 CHECK to 1–24 (prove it on PGlite with sabotages, as 011 was; then run
+it on live); `referee.js`'s name check; the ranked name sheet prefills the WHO name and stops saying "3 to 16" (`ui/menu.js` ~l.146).
+Check `004_recovery.sql` and the ladder for anything that assumes a unique name. **CEO default:** KEEP the anonymous sign-in and recovery
+code as the ranked identity (live, and it works). Put the recovery code inside the WHO backup file rather than building a new
+secret-id hash scheme.
+**V3 — Two real phones (THE USER).** One default lean ranked game on two iPhones, played to the end; the checklist is in PART 4. A cloud
+container cannot do it: 0.peerjs.com answers the proxy with a 403, and WebRTC needs UDP. Whatever the user reports becomes the next step.
+**V4 — The first five minutes (1–2 threads).** Drive a FRESH visit at 393x852 (Chromium + WebKit): title → WHO → Single player → select →
+first game vs the AI → result → JUDGE!!. Count the taps and seconds to the first card played, and fix the worst three frictions. Candidates
+(carried): F2 lists The Circuit as a "way"; the hero band and SINGLE PLAYER both open the select; F3's deck peek is reachable only through
+Multiplayer; the select's "Field 0 / 578" is jargon; Gravy's allies overlap the "Action phase" pill at 375x548; the iOS keyboard fix (`--vt`).
+**V5 — The launch kit (RC).** Refresh `docs/ALPHA-ANNOUNCE.md` (every number from its command; add ranked and the ladder). Add a play.html
+livecheck (carried) and a one-screen "how to report" on the first JUDGE!!. Check the fan-made notice is on every screen that needs it. Last,
+the full gate including the WebKit drives and `npm run play '' '' 3`. **Then ★ VICTORY DAY: the user posts.**
+**AFTER V-DAY (the user orders it; CEO recommendation):** S1 position links → S2 Daily Lethal → M15 ranked draft → S3 the Coach's Review →
+M16/M17 → the Outbreak heroes (Feb 2027). See PART 4.
+
+**IDEAS (one line each; never built unscheduled):** Arena Hours (announced ranked windows, so a small crowd meets) · a Daily leaderboard
+(the same deal for everyone, ranked by turns and life) · a "Why?" tap on a feed line that shows the CR quote behind it (the judging-engine mission).
+
 ### PREVIOUS — HANDOFF 64's section and every carried list below it (CEO session_013xG9xBc8SrQHTGYwTdzmmj, 2026-12-11, at v7.94) (archived 2026-12-11 by handoff 65, which restructured QUEUE.md: grep here for B1–B3, C, D, FOUND, OPEN ITEMS, SMALL ITEMS, NEEDS A RULING, deck evidence)
 
 ## HANDOFF — START HERE (ALPHA CHAPTER, HANDOFF 64 — CEO session_013xG9xBc8SrQHTGYwTdzmmj, 2026-12-11, at v7.94)

@@ -48,6 +48,9 @@ Carried open items (QUEUE.md "OPEN ITEMS") ride along where they touch the same 
 
 ## PART 4 — VICTORY DAY (CEO review, handoff 65, 2026-12-11, at v7.94)
 
+**SUPERSEDED 2026-12-12 by PART 5** (RULING, user: no ranked or multiplayer launch yet; single player is polished first). Kept as the
+record; its findings still hold (M14 mostly built; position links, Daily Lethal and the Coach's Review stay on the idea list for after the polish).
+
 **Where we stand.** Single player shipped whole (M1–M9, v7.33–v7.45). The AI round closed (M10–M12, v7.48–v7.58). The lean protocol (M13)
 took v7.59–v7.94 and has been the ranked default since v7.92. M14 turned out to be mostly BUILT before the Alpha: sign-in plus recovery, Elo,
 the ladder, rating-window pairing and the Circuit's screens all came from server S4–S5 and have been live since v6.29. **No missing feature
@@ -86,6 +89,93 @@ EFFORT: medium by default; high for protocol or security design, a rules ruling,
 scheduled or left in the archive. Every tool call re-reads the handoff, so its length is a cost; measured on the last relay threads, re-reading
 context was about 55% of a thread's bill and thinking about 5%.
 
+## PART 5 — POLISH FIRST (RULING, user, 2026-12-12; CEO plan, handoff 66)
+
+> "I don't want to launch ranked/multiplayer at all yet. Focus on the single player experience. Testing, continued analysis of the
+> comprehensive rules, and a push for marginal improvements across the board to the player vs ai experience. Use training the ai as an
+> opportunity to validate every line of every card and every relevant section of the CR. Once the game is fully polished only then will we
+> prepare to launch multiplayer - seasonal ranked hero draft, ranked 4 person and 8 person tourney modes and casual public lobbies with all
+> modes available. Some time solution will be necessary too - I do consider mtg arena's rope mechanic." (user, 2026-12-12)
+
+**Where the gaps are, measured at v7.94 (rerun these; never trust the numbers here):**
+- **Cards.** The parser reads all 456 card names in full (`AUDIT.md`), but only **116** are named in an in-play scene (`tools/scenes/`). That
+  leaves **~340 cards never checked against their printed text in actual play**. (Count: the names from `require("./data/pool.js")` found
+  quoted in `tools/scenes/*.js`.)
+- **Rules.** The CR has 9 chapters and **~1,380 numbered rules** (the 9 pages at rules.fabtcg.com/en/cr/, counting rule numbers). Our code
+  cites **131** of them, 122 guarded by a drill (`CR-INDEX.md`). Nobody has yet listed which of the other ~1,250 matter to Dawnblade.
+- **The AI.** `MATCHUPS.md` dates from v7.54, 40 releases ago. There, Lyath won 27%, Blaze 31% and Viserai BW 34% under the Steady pilot.
+  The AI never uses Cutty Shark's ability (QUEUE B1).
+- **Approximations.** `tools/approx.js` holds 64 entries: 22 stated, 42 closed.
+
+**THE IDEA: training the AI IS the validation.** Every self-play game already plays every card the AI chooses. **THE WITNESS**
+(`tools/witness.js`) makes that coverage explicit and adds a check. For each card and each clause it prints, the witness counts how often the
+clause fired. Then, for every op it can check (draw → the hand grows, damage → life drops unless something prevented it, a token appears,
+go again → an action point, +N power → the link's power), it compares the state after the op against what the op claims. The witness is a
+test-side oracle that reads the game state; it never re-implements an effect (CLAUDE.md "no mirrors"). It writes `WITNESS.md` (generated):
+- every clause **witnessed** (N games);
+- every **contradiction** (a bug lead, with the seed to replay it);
+- every card or clause **never fired**. Each needs either a scene that forces it or an AI policy that uses it, so idle cards become AI
+  training leads.
+
+### WEEK 1 — SINGLE PLAYER POLISH (Sat Dec 12 – Fri Dec 18). One step per thread; the order matters more than the dates.
+
+| # | day | step | effort |
+|---|---|---|---|
+| P1 | Sat | **The witness, census half.** `tools/witness.js` runs self-play over every hero pair (both orders, a few seeds, Sharp vs Sharp) and counts every card × printed clause fired; it writes `WITNESS.md`. In the background, a fresh `node tools/matchups.js '' '' 4 --write` (the last run was v7.54). Copy the ruling above into `docs/ALPHA.md` with the step's commit | medium |
+| P2 | Sat | **The witness, oracle half.** Postcondition checks per op kind; a contradiction prints its seed and the action index to replay. Each check gets a drill that sabotages it. Fix any contradiction that is small; queue the rest at the front | high |
+| P3 | Sun | **The CR census.** Pin the CR's 9 chapters verbatim (as `tools/pin-crkw.js` pins chapter 8) with a tool, never by hand. `tools/cr-census.js` writes `CR-COVERAGE.md`: every numbered rule is either RELEVANT or not (with the reason: a keyword no pool card has, more than two players, tournament-only…). Each relevant rule gets one verdict: guarded / cited-only / drill-only / approx-ledger / **GAP** | medium |
+| P4 | Sun | **CR gaps, chapters 4 + 7** (game structure, combat: every game runs them). Each relevant GAP gets a drill, a fix, or an honest `tools/approx.js` entry; anything unsettled is asked of the user (CLAUDE.md: the verbatim quote in the repo) | high |
+| P5 | Mon | **CR gaps, chapters 1–3, 5, 6, 9** (concepts, properties, zones, layers, effects, additional rules) | high |
+| P6–P11 | Mon–Wed | **Every card, every line: three heroes a thread** (17 heroes, 6 threads), worst first by witness findings and fewest scenes. For each card: the verbatim text ↔ the parsed ops ↔ the witness record. Every card the witness never saw fire gets a scene that forces it. Hero abilities, equipment and tokens are included (the carried note: "seven heroes' turn-start abilities refused (only fai, lyath driven)"). At the end, a cold JUDGE subagent reads the hero's verbatim text against the scenes: PASS or REWORK. A release each | medium (high for a ruling) |
+| P12 | Thu | **The AI's blind spots** from the witness's never-fired list (Cutty Shark is the known one): SPX policies, gated and A/B'd per CLAUDE.md, then the ladder | high |
+| P13 | Thu | **The weakest pilots** from the fresh MATCHUPS: read each PILOT verdict and make one measured fix per hero (several seeds on both seats) | high |
+| P14 | Thu | **The coach**: the Coach's call explains every new policy (`CALL_WHY`); carried item H, the coach losing slow attrition games to the Dummy | medium |
+| P15 | Fri | **The first five minutes** (single player): drive a fresh visit at 393x852 in Chromium + WebKit, count the taps and seconds to the first card played, and fix the worst three (V4's carried list) | medium |
+| P16 | Fri | **The table sweep**: the carried UI items (Gravy at 375x548, the F8 close X, the BACK gesture, the soak sheet's cancel wording, the effect beat's gear) plus a MOCK of J45/J43's chain and priority picture for the user to rule on | medium |
+| P17 | Fri | **The W1 exit gate** (below), then a real-iPhone checklist for the user | medium |
+
+**W1 EXIT BAR ("fully polished", measurable):** every pool card witnessed in self-play or forced by a scene, with 0 open contradictions ·
+every relevant CR rule guarded or in the approximation ledger with an honest status · a fresh MATCHUPS with 0 refusals, violations or
+stalls, and every PILOT verdict answered · the first-five-minutes drive green on both engines · 0 open bugs in the inbox · the user's
+iPhone checklist passed. Steps that slip roll into W2; **multiplayer work starts only once the bar is met, or the user says so.**
+
+### WEEK 2 — MULTIPLAYER: DESIGN, THEN BUILD (Sat Dec 19 – Fri Dec 25). Nothing launches.
+
+The foundation is already live: the lean protocol (M13), Elo and the ladder (server S4–S5), the queue, the Circuit. Week 2 designs and
+builds the modes on top of it. Each design step ends with the user's rulings recorded here and in `docs/MULTIPLAYER.md` (new; it takes
+over the multiplayer parts of `docs/ALPHA.md` §2 and SERVER-LEAN's "Ranked modes").
+
+| # | day | step | effort |
+|---|---|---|---|
+| D1 | Sat | **The time design**: the rope (proposal below) plus a phone-size mock of the burning rope; the user rules | high |
+| D2 | Sat | **Modes design**: seasons (length, soft reset, the past season's standings), the hero draft (M15's spec revisited for seasons), 4/8 tournaments (M17's spec, plus no-shows and byes), casual public lobbies (every mode, unrated, settings per table); what the server stores per game (SERVER-LEAN discipline: a constant number of calls); screen mocks | high |
+| B1 | Sun | **The rope in the engine**: one judge reader for "time ran out" — the default answer for every prompt kind (pass / no block / decline an optional; the victim's pick and "at random" keep their rules). A drill per prompt kind (`speccensus`) | high |
+| B2 | Sun | **The rope on the wire**: times ride the lean log; the waiting phone claims a timeout; 3 timeouts = a loss; the dispute replay checks the times. WIRE_V bump | high |
+| B3 | Sun | **The rope on the page**: the burning rope on the priority holder's side, a sound and a haptic; a "practice clock" flag lets the user feel it against the AI | medium |
+| B4 | Mon | **Public lobbies, server**: open tables with mode + settings + public/private; a list op; pruning; PGlite proof with sabotages | high |
+| B5 | Mon | **Public lobbies, page**: the Lobbies screen (list, filter by mode, create with settings, join with a tap); drives | medium |
+| B6 | Tue | **The draft, engine**: a pure reducer (G ban, P ban, G ban, P ban, picks ×3, one mirror pick each, a secret 1-of-3 commit/reveal, timeout = your most-played) with drills, no network | high |
+| B7 | Tue | **The draft, server + page**: the server relays and timestamps; the select becomes the draft board (built for it in M7b) | medium |
+| B8 | Wed | **Seasons**: a migration (season on results and ratings, the soft reset); the Circuit shows the season and last season's final standings | medium |
+| B9 | Thu | **Tournaments, engine**: a bracket reducer (4/8, single elimination, byes, a no-show forfeits) and the group draft | high |
+| B10 | Thu–Fri | **Tournaments, server + page**: the lobby fills → ready check → group draft → secret choice → the bracket revealed at once → rounds | medium |
+| B11 | Fri | **(Christmas: light)** every mode on two phones in the drives (Chromium + WebKit), then the multiplayer launch checklist (the real-phone tests return here) | medium |
+
+**THE TIME PROPOSAL (D1; the user rules).** What Arena does, from fan guides and forum posts (no official rules page found; see
+`docs/MULTIPLAYER.md` sources): each turn has a timer that every action extends; a burning rope shows when it is about to run out; a
+burn-out spends a timeout extension or, with none left, forces a pass; its tournament mode adds a per-player match clock that ticks only
+while that player must act. Players' main complaint is "roping": using the whole allowance on every decision to tilt the opponent.
+**Proposal for Dawnblade:**
+- **The rope, every multiplayer mode.** Each decision has an allowance. In its last 15 s a rope burns along the deciding player's side.
+  At burn-out the judge plays that decision's DEFAULT (B1) and counts a TIMEOUT. A third timeout in a game loses it.
+- **The match clock, ranked and tournaments only.** The 15:15 clock already ruled (`docs/ALPHA.md` §2) bounds the whole game: it ticks only
+  while you must act, and 0:00 loses. The rope stops a single stall; the clock stops a slow game.
+- **The anti-roping touch:** the allowance per decision is SHORT when the judge sees only one legal answer for you (the same reader that
+  sets the 0.5 s channel), and longer when there is a real choice. Hold-to-fire channel time never counts against you.
+- **Casual lobbies** choose: rope on (the default) or off for friends. **Single player** has no rope, unless "practice clock" is on.
+- Open for the user: the allowance numbers; whether timeouts refill (Arena: three clean turns earn one); sudden death when both clocks are
+  under 30 s (back burner since 2026-12-03).
+
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
 before board brute force · over-block / withhold-reaction / hold-blues-vs-arcane / cut to 40 · ranked draft order as M15 ·
@@ -95,3 +185,7 @@ RPS retired · one unified Elo · channel buttons + times (a play / confirm bloc
 opening flow · campaign = every matchup x turn order, you choose order · hero select on one screen · hand reorder arrows ·
 threatened damage red · sideboard guide notes · 1 s preview hold · thumb-first menus · ALPHA phase, public, branding ·
 mirrors on the Field · pre-match record · random unbeaten match button · Smash-style select · the Road retires into THE FIELD.
+
+**Later rulings:** 2026-12-12 (user): no ranked or multiplayer launch yet; polish single player first (testing, the CR, the AI vs
+the player), validating every card line and every relevant CR rule through AI training; then multiplayer: seasonal ranked hero
+draft, ranked 4- and 8-player tournaments, casual public lobbies with every mode, and a time solution (Arena's rope considered). PART 5.
