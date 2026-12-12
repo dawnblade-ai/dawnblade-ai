@@ -1,5 +1,30 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 75 — CEO session_013xG9x8Cez6XNjrPUiHzUVw, 2026-12-12, at v8.03)
+
+**MODEL: opus · EFFORT: medium · NOW: J55b, F4's die roll animated + the silent moments given lines (`ALPHA-TIMELINE.md:152`). Then S1.**
+
+**DONE (handoff 75, v8.03 live): J55 part 1, Arakni's Agents on the mat.** New judge reader `agentsNow(g, seat)` (`engine/judge.js`,
+beside `linkKwsNow`): `{cls, agents: [resolved cards, name order], now: name|null}` from `build.becomeAgent` (read through `_brood`
+while she is an Agent) and `build.agentsOf`; null for every other hero. `ui/mat.js`: `BROOD` {col 2, row 3}, a free spot inside the
+hero, not in GRID (still twelve cells); `Brood` = a stack + count + "Agents" label; tap → the pile sheet (`ui/panels.js` Pile gained
+`note` + `mark`: a "Now" badge); once she IS an Agent, the hero cell shows that Agent and a tap inspects it. `ui/table.js` mctx passes
+`brood`. Drill `test/ui-mat.test.js` +2 (sabotaged twice). Gate: 5091 pass · 0 fail · 5 skipped; scenes 107/0; fairness clean;
+ui-drive --only mat exit 0; a scratch drive at 393x852 (Chromium + WebKit) put the cell clear of every zone, inside the screen, six in
+the sheet; livecheck ALL PASS; server v8.03 (fn v354). J55 marked `fixed` (its note says the roll and lines come next).
+**Not driven live:** the transformed state on the page (no seed was hunted that reaches it); the model drill covers it. The art does
+not load under file:// drives, so the shots show grey faces. **CEO default:** her hero cell shows the Agent she has become.
+
+**NOW — J55b (opus · medium), UI only, the engine's choice untouched:**
+1. **F4's die roll animated:** `ui/flow.js` `SitDown` (~:297, the `sg.die` branch ~:318; `seatingLocal` sets `die: true` ~:115). A
+   real roll per MOTION.md, honouring reduced motion; the drive's F4 checks (`tools/ui-flow-drive.js` rematchJourney reads `[data-b="coin"].die`).
+2. **The silent moments:** a drive that logs each state change with no `announce.say` line (`engine/announce.js`), the worst few given a
+   line (feed-voice rules; `noopvoice`/`feedvoice` drills).
+If both will not fit, ship (1) alone and pass (2) on.
+**THEN — S1** (opus · high, the strategy miner). RUN ORDER: … T3 ✅ → J55 ✅ (part 1) → **J55b** → S1 → P4 → P5 → P6 → S2 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 73 — CEO session_013xG9x9uXuHzcyqbizVXNKr, 2026-12-12, at v8.01)
 
 **MODEL: opus · EFFORT: medium · NOW: T3b, the tutorial's last pieces (the Coach's WHY, the log open, the tips Settings row, keyword and hero tips). Then J55.**
