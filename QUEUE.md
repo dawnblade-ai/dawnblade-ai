@@ -5,26 +5,29 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 79 — CEO session_013xG9xCPs2UDpXyv5cBG1Si, 2026-12-12, at v8.07)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 80 — CEO session_013xG9xCdogDJV2RaiaN352H, 2026-12-12, at v8.08)
 
-**MODEL: opus · EFFORT: high · NOW: P4a, the CR gaps of chapter 4, game structure (`ALPHA-TIMELINE.md:181`, split here). Then P4b, chapter 7 (opus · high).**
+**MODEL: opus · EFFORT: high · NOW: P4b, the CR gaps of chapter 7, combat (`ALPHA-TIMELINE.md:181`). Then P5 (opus · high).**
 
-**DONE (handoff 79, v8.07 live): J57, autosave.** A single-player game (AI, tutorial, Daily, campaign) writes its recipe (`replay()`
-plus its ctx) to ONE slot, `dawnblade.crescendo.save`, after every accepted step (`ui/session.js` `SAVE_KEY`/`readSave`/`writeSave`/
-`clearSave`, the surface's `save(ctx)`; called from the table's `onStep` in `ui/app.js` TableScreen). The title offers **Resume**
-(`ui/flow.js` Title, `data-b="resume"`; Single player stays beside it; a server seat still wins the slot). `openLocal({resume: rec})`
-re-deals and re-applies every action through `judge.reduce`; a refused save throws, the app clears it and says so (screen "fail").
-Game over (concede too) clears it. **CEO defaults (user may overrule):** one slot (a new game overwrites it at its first step); a
-resumed tutorial restarts its tips and skips the primer; the scoresheet (pad) and log restart at the resume. Drill `test/autosave.test.js`
-(+2, sabotaged twice); drive `tools/ui-autosave-drive.js` (new, 393x852, Chromium + WebKit: ALL PASS). Gate 5102 pass · 0 fail · 5
-skipped; scenes 0 exit; fairness clean; ui-flow-drive 215 PASS (one "lean, no relay" Chromium miss, PASS alone: a flake), ui-drive exit 0, ui-chaos CLEAN, livecheck ALL PASS.
+**DONE (handoff 80, v8.08 live): P4a, CR chapter 4.** `CR-COVERAGE.md` chapter 4: 40 GAP -> **0** (36 guarded, 25 ledger, 1
+cited-only: 4.3.1, 2 drill-only: 4.1.5/4.1.5a, cited in `engine/lobby.js` BOARDC but the scanner did not count it; cheap to look at).
+How it was done: each rule quoted at the engine site that does it (`judge.js` newMatch header + winCheck + `legalBody`'s over refusal +
+stalemateCheck's idle line + the turn walk's `toPhase`; `priority.js` PHASES/endTurn; `build.js` applyPick; `game.js` parseDeck;
+`view.js` slots; `lobby.js` BOARDC) and driven by the new `test/cr4.test.js` (7 drills, sabotaged 3 ways) or an existing drill renamed to
+name the rule (`test/stalemate.test.js` 4.5.4d/e, `test/lobby.test.js` sealed boards). Five ledger records (`tools/approx.js`, probes
+in `test/approx.test.js`): `simultaneous-ko-seat-zero-first` (**OPEN**, CR 4.5.4a: winCheck reads seat 0 first; the fix crosses the
+server's result path), `no-agreed-draw`, `unprinted-game-procedures` (pool scan: extra turn, start of the game, wins the game, is a draw),
+`inventory-outside-the-game` (the pool's two Levia cards read it; no precon lists them), `one-game-two-seats`. Pins moved: approx 64->69
+(stated 26, open 1), crindex 157 rules / 147 guarded / 6 drill-only. **Traps met:** a section pointer ("CR 4.1") or a rule cited in code
+with no drill turns crindex's UNGUARDED set red, so cite only what a drill drives; a comment list "CR a, b and c" counts only the first
+number unless each follows "CR " in one comma list ("CR 4.1.4b, 4.1.5, 4.1.5a" works). Comments only: no rule changed for a player.
 
-**NOW — P4a (opus · high): CR chapter 4 gaps.** `CR-COVERAGE.md:476–528` (chapter 4: 15 guarded, 8 ledger, **40 GAP**, listed from
-:484). Many GAPs are definitions the engine obeys unnamed: for each, either cite it where the engine does it (+ a drill that asks the
-engine), or an honest `tools/approx.js` entry, or ask the user (the verbatim quote in the repo). Regenerate with `node tools/cr-census.js`
-(and `tools/crindex.js`; `test/crindex.test.js` pins the counts). End of turn / end phase: `effects.beginEndPhase`; phases:
-`engine/priority.js`. P4b (chapter 7, `CR-COVERAGE.md:687–736`, 37 GAP from :695) is the next thread, same model.
-RUN ORDER: … S1 ✅ (v8.06) → J57 ✅ (v8.07) → **P4a** → P4b → P5 → P6 → S2 …
+**NOW — P4b (opus · high): CR chapter 7 gaps.** `CR-COVERAGE.md:640–689` (chapter 7: 32 guarded, 8 ledger, 5 drill-only, **37 GAP**,
+the table from :648). Same method as P4a: quote at the engine site (combat: `engine/judge.js` declare/defend/damage, `engine/priority.js`
+steps :66 STEPS and `advance`), drive it in a new `test/cr7.test.js` (copy `test/cr4.test.js`'s `table()`), or an honest ledger record
+with a probe (bump the pins in `test/approx.test.js` ~:292/:366/:425 and `test/crindex.test.js` ~:138). Regenerate with `node
+tools/cr-census.js` and `node tools/crindex.js`. Many chapter 7 GAPs are the combat chain as a zone (7.0.2…): `g.chain`/`chainOpen`.
+RUN ORDER: … J57 ✅ (v8.07) → P4a ✅ (v8.08) → **P4b** → P5 → P6 → S2 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -32,10 +35,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 79: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 80: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.07** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.07 (fn v362). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.08** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.08 (fn v364). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

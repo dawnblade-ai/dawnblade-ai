@@ -1,5 +1,28 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 79 — CEO session_013xG9xCPs2UDpXyv5cBG1Si, 2026-12-12, at v8.07)
+
+**MODEL: opus · EFFORT: high · NOW: P4a, the CR gaps of chapter 4, game structure (`ALPHA-TIMELINE.md:181`, split here). Then P4b, chapter 7 (opus · high).**
+
+**DONE (handoff 79, v8.07 live): J57, autosave.** A single-player game (AI, tutorial, Daily, campaign) writes its recipe (`replay()`
+plus its ctx) to ONE slot, `dawnblade.crescendo.save`, after every accepted step (`ui/session.js` `SAVE_KEY`/`readSave`/`writeSave`/
+`clearSave`, the surface's `save(ctx)`; called from the table's `onStep` in `ui/app.js` TableScreen). The title offers **Resume**
+(`ui/flow.js` Title, `data-b="resume"`; Single player stays beside it; a server seat still wins the slot). `openLocal({resume: rec})`
+re-deals and re-applies every action through `judge.reduce`; a refused save throws, the app clears it and says so (screen "fail").
+Game over (concede too) clears it. **CEO defaults (user may overrule):** one slot (a new game overwrites it at its first step); a
+resumed tutorial restarts its tips and skips the primer; the scoresheet (pad) and log restart at the resume. Drill `test/autosave.test.js`
+(+2, sabotaged twice); drive `tools/ui-autosave-drive.js` (new, 393x852, Chromium + WebKit: ALL PASS). Gate 5102 pass · 0 fail · 5
+skipped; scenes 0 exit; fairness clean; ui-flow-drive 215 PASS (one "lean, no relay" Chromium miss, PASS alone: a flake), ui-drive exit 0, ui-chaos CLEAN, livecheck ALL PASS.
+
+**NOW — P4a (opus · high): CR chapter 4 gaps.** `CR-COVERAGE.md:476–528` (chapter 4: 15 guarded, 8 ledger, **40 GAP**, listed from
+:484). Many GAPs are definitions the engine obeys unnamed: for each, either cite it where the engine does it (+ a drill that asks the
+engine), or an honest `tools/approx.js` entry, or ask the user (the verbatim quote in the repo). Regenerate with `node tools/cr-census.js`
+(and `tools/crindex.js`; `test/crindex.test.js` pins the counts). End of turn / end phase: `effects.beginEndPhase`; phases:
+`engine/priority.js`. P4b (chapter 7, `CR-COVERAGE.md:687–736`, 37 GAP from :695) is the next thread, same model.
+RUN ORDER: … S1 ✅ (v8.06) → J57 ✅ (v8.07) → **P4a** → P4b → P5 → P6 → S2 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 78 — CEO session_013xG9x96yh78FkaSAgC2cCV, 2026-12-12, at v8.06)
 
 **MODEL: opus · EFFORT: medium · NOW: J57, autosave a single-player game after each move (`ALPHA-TIMELINE.md:154`). Then P4 (opus · high).**
