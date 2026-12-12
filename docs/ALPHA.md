@@ -7,6 +7,22 @@ Server-side rules for ranked are in `SERVER-LEAN.md`.
 > "We are now in the 'Alpha' development phase. The design shows enough promise to commit to. We have simplified and
 > streamlined a product that will be digestible." — user, 2026-12-03. **The Alpha is the first release open to the public.**
 
+## The newest rulings: POLISH FIRST (user, 2026-12-12) — they outrank the ranking below
+
+> "I don't want to launch ranked/multiplayer at all yet. Focus on the single player experience. Testing, continued analysis of the
+> comprehensive rules, and a push for marginal improvements across the board to the player vs ai experience. Use training the ai as an
+> opportunity to validate every line of every card and every relevant section of the CR. Once the game is fully polished only then will we
+> prepare to launch multiplayer - seasonal ranked hero draft, ranked 4 person and 8 person tourney modes and casual public lobbies with all
+> modes available. Some time solution will be necessary too - I do consider mtg arena's rope mechanic." (user, 2026-12-12)
+
+> "Tutorial mode. I want to scrap the 'dummy' from the game entirely. For every hero have a tutorial mode which is a mirror match with a
+> ton of extra text and extra features like game log and coaching and even heuristics and pneumonics you are able to create and convey to
+> the player based on the most effective strategies you are able to find. Continue to perfect the ai strategy for every matchup and explore
+> other deeper level strategies and win conditions to make every game great and prepare new players for the rigor of ranked play." (user, 2026-12-12)
+
+Also 2026-12-12 (user): multiplayer is NOT gated or hidden; the user is the only tester of the single-player version. The plan that carries
+these out is `ALPHA-TIMELINE.md` PART 5 (branch `findings/queue`); training the AI is the validation (`tools/witness.js`, `WITNESS.md`).
+
 ## 0. What matters most this cycle (the user's own ranking)
 
 1. **The announcements: the biggest QoL item.** They let the user check that the right thing happened. Every card effect

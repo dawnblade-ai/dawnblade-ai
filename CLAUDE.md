@@ -32,7 +32,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
   plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
   answers only `?ui=classic`. Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
   `SCREENS-*.md` / `mockups/`. `UI-GUIDE.md` is the CLASSIC board's guide (index.html) — read it only for trainer work.
-- Generated (rerun the tool, never hand-edit): `AUDIT.md` `CARD_PROGRESS.md` `CR-INDEX.md` `STACK.md` `SWEEP.md`.
+- Generated (rerun the tool, never hand-edit): `AUDIT.md` `CARD_PROGRESS.md` `CR-INDEX.md` `STACK.md` `SWEEP.md` `WITNESS.md`+`witness.json` (`tools/witness.js`).
   Reference: `ARCHITECTURE.md`, `POLISH.md` (quality bar), `TORCH.md` (rules/lore), `HIDDEN-HANDS.md` (what each seat may
   see), `DESKTOP-TASKS.md`. Plans: `ROADMAP-*.md`, `SUPABASE.md`, `GEMMY.md`. `docs/TABLE-TALK.md` only when asked.
   `docs/archive/` = frozen history (code comments citing HANDOFF.md, WEEK.md, … mean that folder).

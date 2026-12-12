@@ -195,6 +195,10 @@ function makeEffects(ctx){
   if(missing.length) throw new Error("effects.js: missing context — " + missing.join(", "));
   const {L, act, actMut, actorOf, bAct, bFoe, db, foe, foeMut,
          gy, gyDisc, had6ThisTurn, mkRune, openPrompt, tokSeq, typeAbbr, winCheck} = ctx;
+  /* THE WITNESS'S TAP (v7.95, ALPHA P1). OPTIONAL and test-side: `tools/witness.js` hands a `tap(srcName, op)` in the
+     context to count which printed ops actually resolved, and from which card. No board passes one, and the tap only
+     LISTENS (it is called with copies of nothing and its answer is ignored), so play is unchanged with or without it. */
+  const tap = typeof ctx.tap === "function" ? ctx.tap : null;
 
   /* SHUFFLE THE ACTOR'S DECK (both deck-shuffle sites). A shuffle ends every known slot (engine/view.js). A seat with an
      owner-private stream (`side.shuf`, M13 S3c, build.js `withShuf`) shuffles with it, never the joint `g.rng`, so the foe
@@ -1458,6 +1462,7 @@ function makeEffects(ctx){
     let _halt = false;
     ops.forEach((op, _oi)=>{
       if(_halt) return;
+      if(tap) tap(srcName, op);
       const [k,v] = op;
       if(k==="draw"){ const take=act(n).deck.slice(0,v); actMut(n).hand=[...act(n).hand,...take]; actMut(n).deck=act(n).deck.slice(v); if(take.length) n=L(n,`Drew ${take.length}.`); }
       /* AT RANDOM, AND SEEDED. Two peers and a replay must discard the SAME

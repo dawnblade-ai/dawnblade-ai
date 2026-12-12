@@ -1662,7 +1662,7 @@ function legalBody(g, a, seat){
          reads are different questions. It was found there on the PLAY
          route and left wrong on all three activation routes. */
       { const _ec = effCost(ab, sd, PR.costCtx(g, seat));
-        if(_ec > sd.res + payCeiling(sd, null))
+        if(_ec > sd.res + abPayCeiling(sd, ab))
           return ab.name + " costs " + _ec + " to activate and you cannot raise it"; }
       /* A COUNTER-SPENDING ABILITY WITH NOTHING IT CAN AFFORD IS A DEAD
          TAP (v3.39). Blaze's spends the chosen card's own arcane, so with
@@ -1775,7 +1775,7 @@ function legalBody(g, a, seat){
         if(bwant === "action" && !(sd.ap > 0)) return "no action point left";
         { const why = rxTargetWhy(g, sd, ab, bwant, seat); if(why) return why; }
         { const _ec = effCost(ab, sd, PR.costCtx(g, seat));
-          if(_ec > sd.res + payCeiling(sd, null))
+          if(_ec > sd.res + abPayCeiling(sd, ab))
             return b.card.name + " costs " + _ec + " to activate and you cannot raise it"; }
         return null;
       }
@@ -1912,7 +1912,7 @@ function legalBody(g, a, seat){
          reads are different questions. It was found there on the PLAY
          route and left wrong on all three activation routes. */
       { const _ec = effCost(ab, sd, PR.costCtx(g, seat));
-        if(_ec > sd.res + payCeiling(sd, null))
+        if(_ec > sd.res + abPayCeiling(sd, ab))
           return piece.name + " costs " + _ec + " to activate and you cannot raise it" + raiseHint(g, sd, seat, piece); }
       return null;
     }
@@ -3448,6 +3448,17 @@ function targetWhy(g, seat, c, spec){
    the hand pitches. The body is `parser.payCeiling` (v4.95): the trainer's
    instant-speed doors ask the same question now. */
 const payCeiling = PR.payCeiling;   /* one reader, both boards (v4.95) */
+/* A DISCARD COST AND A PITCH CANNOT SPEND THE SAME CARD (v7.95, the witness's first stall). An activation that
+   prints "Discard an Assassin card:" discards before its payment opens, so the card it discards is no longer in hand to
+   pitch. Asking `payCeiling` over the whole hand counted it twice: Sharp's Arakni, holding one Assassin card under a
+   Frostbite (+1), was told yes, discarded it, met a payment of 1 with nothing left, cancelled, and asked again — 4,000
+   steps (`node tools/witness.js arakni iyslander`, seed 8199). The best ceiling over the cards that could pay the discard. */
+function abPayCeiling(sd, ab){
+  const dc = PR.abDiscardCost(ab);
+  if(!dc) return payCeiling(sd, null);
+  const can = PR.handFree(sd).filter(PM.promptFilter(dc));
+  return can.length ? Math.max(...can.map(c => payCeiling(sd, c))) : payCeiling(sd, null);
+}
 
 /* What the selected pitch is worth. */
 const paySum = sd => (sd.paySel || []).reduce((t, uid) => {

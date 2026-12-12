@@ -1,3 +1,20 @@
+## v7.95 — The witness: what self-play actually resolved, card by card (ALPHA P1)
+
+- **`tools/witness.js` + `WITNESS.md` (GENERATED) + `witness.json`:** every hero pair incl. mirrors, both turn orders, Sharp vs Sharp,
+  in 4 worker processes. Per deck: each card's plays, blocks, activations, pitches and the op kinds that resolved FROM it; each printed
+  clause FIRED / NEVER FIRED / UNTRACKED (a clause the parser reads without ops, which this census cannot see and says so). The never-used
+  and never-fired lists are the leads for P6–P12 (a scene that forces it, or an AI policy that uses it). `witness.json` feeds P2's oracle and S1.
+- **The hook is the engine's own record:** `effects.runOps` calls an optional context `tap(srcName, op)` per resolved op (a listener; no
+  board passes one, play is unchanged). The witness switches it on only for the drive loop's real `judge.reduce`, never the pilot's search.
+  `test/witness.test.js` (sabotaged: removing the tap fails it; leaving the tap on during search fails it).
+- **The witness's first find, fixed: a discard cost and a pitch cannot spend the same card.** Sharp's Arakni, holding one Assassin
+  card and taxed +1 by a Frostbite, was told its hero ability was affordable (the card it must discard was also counted as its pitch),
+  discarded, could not pay, cancelled and asked again: the game froze (the one stall in 1,156 Sharp games). `judge.abPayCeiling` asks the
+  best ceiling over the cards that could pay the discard, on the hero, board and gear activation routes. Drilled on the real position.
+- **`MATCHUPS.md` refreshed at v7.94** (`node tools/matchups.js '' '' 4 --write`, 1088 games, 0 refusals · 0 violations · 0 stalls); the last
+  run was v7.54.
+- **`docs/ALPHA.md`** carries the 2026-12-12 rulings (polish single player first; the Dummy leaves; every hero gets a tutorial).
+
 ## v7.94 — A lean ranked foe who goes silent forfeits (handoff 63 item A3)
 
 - **The hole:** at a lean ranked table a loser could close the app before opening its deck; the winner's phone then held no record it
