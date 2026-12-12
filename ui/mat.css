@@ -103,6 +103,9 @@ html[data-band="compact"] .mat-page .mb{--gt:32px}
 .pilelayer .pile .grid>div{position:relative;min-width:0;aspect-ratio:1/1.3966}
 .pilelayer .pile .cd{--w:100%;width:100%;height:100%;border-radius:4px;box-shadow:var(--e1),inset 0 0 0 1px var(--card-edge)}
 .pilelayer .pile .cd[data-tap]{cursor:pointer}
+.pilelayer .sheet.pile.ft{max-height:calc(var(--vh) - var(--h-bout) - var(--safe-b) - 92px)}
+.pilelayer .pfoot{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--safe-b) + 12px);z-index:82}
+.pilelayer .pfoot .pclose{width:100%;height:52px;padding:0 20px}
 .pilelayer .pile .empty{font:var(--t-small);color:var(--ink-2);padding:18px 4px;text-align:center}
 .pilelayer{display:contents}
 .pilelayer .pile .cd.pc{--w:100%}

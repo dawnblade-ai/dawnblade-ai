@@ -56,6 +56,9 @@ function Inspect(p){
   </div>`;
 }
 
+/* J56: a second Close at the foot of the screen, in the thumb's reach (the X sits at the top) */
+const PileFoot = p => html`<div class="pfoot" data-b="pile-foot"><button class="btn sec pclose" data-tap data-b="pile-done" onClick=${p.onClose}>Close</button></div>`;
+
 /* the pile browser: `cards` arrive newest first (DawnUIMat.model's piles); a copy of a card carries data-muid, never data-uid (the
    director resolves [data-uid] with querySelector, and a copy here would steal a flight); a hidden card is a back */
 function Pile(p){
@@ -65,7 +68,7 @@ function Pile(p){
   if(p.pitch) return PitchPile(p, K, cards, tapOf);
   return html`<div class="pilelayer" data-b="pile">
     <div class="pveil" data-b="pile-veil" data-tap onClick=${p.onClose}></div>
-    <div class="sheet pile" data-b="pile-sheet">
+    <div class=${"sheet pile" + (p.onClose ? " ft" : "")} data-b="pile-sheet">
       <div class="grab"></div>
       <div class="ph"><div><h2 data-b="pile-title">${p.title}</h2><div class="n">${cards.length} ${cards.length === 1 ? "card" : "cards"} · newest first</div></div>
         <button class="x" data-tap data-b="pile-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button></div>
@@ -74,6 +77,7 @@ function Pile(p){
         : html`<${K.Face} muid=${c.uid} card=${c} cls="pc" place="none" tap=${true} on=${tapOf(() => p.onInspect(c, p.title))}/>`}</div>`)}</div>`
         : html`<div class="empty">Nothing here.</div>`}
     </div>
+    ${p.onClose ? html`<${PileFoot} onClose=${p.onClose}/>` : null}
   </div>`;
 }
 
@@ -84,7 +88,7 @@ function PitchPile(p, K, cards, tapOf){
      Any other time it is a look at the zone in the order pitched; the order is chosen at the end of the turn, as the cards go under. */
   return html`<div class="pilelayer" data-b="pile">
     <div class="pveil" data-b="pile-veil" data-tap onClick=${step ? null : p.onClose}></div>
-    <div class=${"sheet pile pitchpile" + (step ? " step" : "")} data-b="pile-sheet">
+    <div class=${"sheet pile pitchpile" + (step ? " step" : p.onClose ? " ft" : "")} data-b="pile-sheet">
       <div class="grab"></div>
       <div class="ph"><div><h2 data-b="pile-title">${p.title}</h2><div class="n">${step ? "Goes under your deck in this order" : n > 1 ? "In the order you pitched them" : n + (n === 1 ? " card" : " cards")}</div></div>
         ${step ? null : html`<button class="x" data-tap data-b="pile-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>`}</div>
@@ -101,6 +105,7 @@ function PitchPile(p, K, cards, tapOf){
         return CB ? html`<${CB} cls="btn primary po-done" b="pitch-done" label="Done" ms=${1000} armKey="done" onFire=${p.onDone}/>`
           : html`<button class="btn primary po-done" data-tap data-b="pitch-done" onClick=${p.onDone}>Done</button>`; })()}</div>` : null}
     </div>
+    ${!step && p.onClose ? html`<${PileFoot} onClose=${p.onClose}/>` : null}
   </div>`;
 }
 

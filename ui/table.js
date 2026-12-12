@@ -40,6 +40,18 @@ const HOLD_MS = 1000;   /* Alpha M4 (ALPHA §1, user): a card preview is a 1 s h
 
 /* TAP vs HOLD (PHONE rule 9, SCREENS-TABLE 2): a press paints at once (boot.js); the tap commits on pointer-up, a hold of
    HOLD_MS opens the card instead, a drag past 8 px (a scroll) is neither */
+/* J56: a tap commits on pointer-up, so the browser's own click for that same touch lands a moment later on whatever the tap just drew
+   under the finger: a sheet's veil (which closed the soul browser as it opened) or a card in it. Each committed tap eats the one click
+   that follows it at that spot, inside GHOST_MS; any other click, or a later one, goes through */
+const GHOST_MS = 700;
+let ghost = null;
+function ghostEat(e){
+  const g = ghost; if(!g || e.detail === 0) return;
+  ghost = null;
+  if(Date.now() - g.at < GHOST_MS && Math.abs(e.clientX - g.x) < 24 && Math.abs(e.clientY - g.y) < 24){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+}
+if(root.document && root.document.addEventListener) root.document.addEventListener("click", ghostEat, true);
+
 function press(tap, hold){
   const of = e => e.currentTarget.__press;
   const unlit = s => { if(s && s.el) s.el.classList.remove("holding"); };
@@ -49,7 +61,7 @@ function press(tap, hold){
       if(hold){ s.t = setTimeout(() => { unlit(s); if(s.live){ s.held = true; hold(); } }, HOLD_MS); s.el.classList.add("holding"); }
       e.currentTarget.__press = s; },
     onPointerMove: e => { const s = of(e); if(s && s.live && (Math.abs(e.clientX - s.x) > 8 || Math.abs(e.clientY - s.y) > 8)){ clearTimeout(s.t); s.live = false; unlit(s); } },
-    onPointerUp: e => { const s = of(e); if(!s) return; clearTimeout(s.t); unlit(s); const go = s.live && !s.held; e.currentTarget.__press = null; if(go && tap) tap(); },
+    onPointerUp: e => { const s = of(e); if(!s) return; clearTimeout(s.t); unlit(s); const go = s.live && !s.held; e.currentTarget.__press = null; if(go && tap){ ghost = {at: Date.now(), x: e.clientX, y: e.clientY}; tap(); } },
     onPointerCancel: end, onPointerLeave: end,
     onContextMenu: e => e.preventDefault()
   };

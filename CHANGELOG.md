@@ -1,3 +1,16 @@
+## v7.99 — A pile you tap open stays open, with a Close in reach (J56); the tutorial's design (ALPHA T2)
+
+- **J56 (tester, v7.97, iPhone):** "the game got stuck when I opened opponent Boltyn's soul from the playmat screen, the X button
+  wouldn't work; there should also be a lower button to close the window in the thumb range." A tap on the table commits on
+  pointer-up (`ui/table.js` `press`), and the browser's own click for that same touch landed a moment later on whatever the tap had
+  just drawn under the finger: the soul browser's veil, which closed it as it opened (or a card in it). Now each committed tap eats the
+  one click that follows it at the same spot (within 0.7 s and 24 px); any other click goes through. Every pile browser (graveyard,
+  banished, pitch, soul, If it hits) also has a full-width **Close** at the foot of the screen, in the thumb zone.
+  Drill: `tools/ui-drive.js --only mat` (J56 block): a real tap on their soul leaves it open, the foot Close and the X each close it.
+- **T2, the tutorial's design:** `docs/TUTORIAL.md` and the mock `docs/crescendo/mockups/tutorial-1-tip.html`: the `ctx.kind
+  "tutorial"` field (tutorial games stay off the Field), the primer, the TIPS table (mechanic → judge reader → CR line → player line),
+  coach on, log open, tips off, and T3's build list. No engine change.
+
 ## v7.98 — The Dummy leaves play.html; the Tutorial takes "Start here" (ALPHA T1)
 
 - **The user's ruling (2026-12-12): "scrap the dummy from the game entirely … for every hero have a tutorial mode which is a mirror

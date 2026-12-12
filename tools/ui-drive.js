@@ -1424,6 +1424,33 @@ async function runMat(pw, browser, engine, vp, opts){
       /* no auto-return while an inspect or a pile is open: the opening edge passes, the page stays */
       await q.context.close();
     }
+
+    /* ---- J56: THEIR SOUL, opened by a real TAP, stays open (the tap commits on pointer-up, and the browser's own click for that touch
+       used to land on the veil the tap had just drawn and close it at once); it closes by the X, and by a Close at the foot, in the thumb
+       zone (the tester's wish) ---- */
+    {
+      const q = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0` + UNASKED, errors, opts.art);
+      const P3 = q.page; await P3.waitForSelector(".stage .bout", { timeout: 15000 });
+      await P3.evaluate(`(${ADVANCE_SRC})(window, window.DawnUIApp.session())`); await quiet(P3);
+      /* two cards into their soul (a drive's own staging, no rule), then one move of ours so the board pushes and the mat shows them */
+      await P3.evaluate(() => { const sd = DawnUIApp.session().state().sides[1]; sd.soul = (sd.soul || []).concat(sd.deck.splice(0, 2)); });
+      for(let k = 0; k < 60; k++){ const r = await P3.evaluate(() => { const s = DawnUIApp.session(), a = s.suggest(); return a && !s.submit(a) ? "ok" : "no"; }); if(r === "ok") break; await P3.waitForTimeout(60); }
+      await P3.waitForTimeout(300); await quiet(P3); await calm(P3);
+      await P3.evaluate(() => DawnUIApp.pager().go("opp", "dot")); await settledPg(P3);
+      const soul = P3.locator('[data-b="mat-opp-soul"]'), open = () => P3.locator('[data-b="pile-sheet"]').count();
+      if(!await soul.count()) res.bad.push("J56: their soul (two cards) does not show on their board");
+      else {
+        await soul.tap(); await P3.waitForTimeout(400);
+        ask(await open() === 1, "J56: a tap on their soul did not leave the soul browser open (the tap's own click closed it)");
+        const ft = await P3.evaluate(() => { const e = document.querySelector('[data-b="pile-done"]'); if(!e) return null; const b = e.getBoundingClientRect(); return { gap: innerHeight - b.bottom, w: b.width / innerWidth }; });
+        ask(ft && ft.gap <= 60 && ft.w >= 0.8, "J56: the pile's Close is not in the thumb zone: " + JSON.stringify(ft));
+        if(ft){ await P3.locator('[data-b="pile-done"]').tap(); await P3.waitForTimeout(300); ask(await open() === 0, "J56: the pile's Close at the foot did not close it"); }
+        await soul.tap(); await P3.waitForTimeout(400);
+        if(await open()){ await P3.locator('[data-b="pile-close"]').tap(); await P3.waitForTimeout(300); ask(await open() === 0, "J56: the pile's X did not close it"); }
+        else res.bad.push("J56: the second tap on their soul did not open it");
+      }
+      await q.context.close();
+    }
   } catch(e){ res.bad.push("mat drive error: " + String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")); }
   errors.forEach(e => res.bad.push(e));
   return res;
