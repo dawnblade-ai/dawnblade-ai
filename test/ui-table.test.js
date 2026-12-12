@@ -206,7 +206,12 @@ test("M4: the channel — every pass is 1 s (J45), purple with plays, green with
   assert.ok(J.moves(st, 0).length > 0, "the fixture has plays");
   assert.strictEqual(real.primary.label, "End turn");
   assert.strictEqual(real.primary.hold, 1000, "a pass while the judge lists a play: 1 s (J45; was 1.5 s, J33)");
-  assert.strictEqual(real.primary.sub, "Next: End phase · Viserai’s turn", "J45: End turn says what comes next");
+  assert.strictEqual(real.primary.sub, "Next: End phase · arsenal · Viserai’s turn", "J45: End turn says what comes next; J54: and names the arsenal step it will offer");
+  const st2 = { ...st, sides: st.sides.map((sd, i) => i === 0 ? { ...sd, hand: [] } : sd) };
+  const empty = T.model(env.DawnView.view(st2, 0), { seat: 0, holder: J.waitingOn(st2), legal: a => J.legal(st2, a, 0), ui: {},
+    defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
+    hitOf: () => null, wallOf: () => 0, moves: () => [] });
+  assert.strictEqual(empty.primary.sub, "Next: End phase · Viserai’s turn", "J54: no card to set, no arsenal step named");
   assert.ok(real.primary.careful && / careful$/.test(real.primary.cls), "and purple");
   const none = mk(() => []);
   assert.strictEqual(none.primary.hold, 1000, "a pass with nothing else to do: 1 s too (J45, user 2026-12-11; was 0.5 s)");
@@ -353,6 +358,22 @@ test("§5: the opponent's hand count leaves out the card being paid for and the 
   const o = seen.sides[1], spent = new Set([...(o.paySel || []), seen.pending.card.uid]);
   const want = o.hand.filter(c => !spent.has(c.uid)).length;
   assert.ok(want < o.hand.length - 1, "the fixture discriminates: at least two spent cards are still in the array");
+  assert.strictEqual(modelOf(seen).opp.handN, want);
+});
+
+/* J53 (tester 2026-12-12): the foe's declared defenders from hand (`blockH`) stay in its hand array until the chain closes, but they
+   stand in the wall — four backs showed for a two-card hand at Dorinthea's reaction step. The count leaves them out. */
+test("J53: the opponent's hand count leaves out its declared defenders", () => {
+  let st = deal("dorinthea", "viserai", "3"), seen = null;
+  for(let i = 0; i < 900 && !st.over && !seen; i++){
+    const w = J.waitingOn(st), a = env.DawnSparring.act(st, w, {}); if(!a) break; st = step(st, a, w);
+    const o = st.sides[1];
+    if(st.turnPlayer === 0 && (o.blockH || []).length && o.hand.some(c => o.blockH.indexOf(c.uid) >= 0)) seen = st;
+  }
+  assert.ok(seen, "no state with the AI's hand defenders declared and still in its hand array (the fixture moved)");
+  const o = seen.sides[1], blk = new Set(o.blockH);
+  const want = o.hand.filter(c => !blk.has(c.uid)).length;
+  assert.ok(want < o.hand.length, "the fixture discriminates: a declared defender is still in the array");
   assert.strictEqual(modelOf(seen).opp.handN, want);
 });
 

@@ -50,7 +50,10 @@ function nextOf(v, me, foe, defending){
   const nx = {attack: (v.turnPlayer === me ? foe + " blocks" : "you block"), defend: "Reaction step", reaction: "Damage step",
     damage: "Resolution step", resolution: "the chain closes"}[v.step];
   if(nx) return nx;
-  if(v.phase === "action") return v.turnPlayer === me ? "End phase · " + foe + "’s turn" : "End phase · your turn";
+  /* J54 (tester 2026-12-12, "squeeze the word arsenal in there … for peace of mind"): your End turn names the arsenal step when the
+     end phase will offer it (an empty arsenal and a card in hand; the judge asks the same at its step (b)) */
+  const yo = (v.sides || [])[me] || {}, ars = v.turnPlayer === me && !yo.arsenal && (yo.hand || []).length > 0;
+  if(v.phase === "action") return v.turnPlayer === me ? "End phase · " + (ars ? "arsenal · " : "") + foe + "’s turn" : "End phase · your turn";
   return "";
 }
 
@@ -178,9 +181,11 @@ function model(v, ctx){
     });
     /* THE HAND COUNT LAGGED (ALPHA §5): mid-payment the card being played and the cards pitched are still in the hand array, and the
        AI pays one action a tick, so their backs stood a tick or two after the card had gone. A card being paid for and a pitched
-       card are spent: not counted. */
-    const sp = v.pending && v.pending.kind === "pay" && v.pending.seat === (isYou ? me : 1 - me) ? new Set([...(sd.paySel || []), v.pending.card && v.pending.card.uid]) : null;
-    return {ap: sd.ap || 0, coins: have, handN: (sd.hand || []).filter(c => !(sp && c && sp.has(c.uid))).length, deckN: (sd.deck || []).length, perms};
+       card are spent: not counted. J53 (tester 2026-12-12): a declared defender from hand (`blockH`) stays in the hand array until
+       the chain closes, but it stands in the wall, so its back is not counted either (four backs showed for a two-card hand). */
+    const sp = new Set(sd.blockH || []);
+    if(v.pending && v.pending.kind === "pay" && v.pending.seat === (isYou ? me : 1 - me)) [...(sd.paySel || []), v.pending.card && v.pending.card.uid].forEach(u => sp.add(u));
+    return {ap: sd.ap || 0, coins: have, handN: (sd.hand || []).filter(c => !(c && sp.has(c.uid))).length, deckN: (sd.deck || []).length, perms};
   };
 
   const handState = c => {

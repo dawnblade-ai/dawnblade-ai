@@ -1,3 +1,12 @@
+## v7.96 — The foe's hand count is right while it blocks; End turn mentions the arsenal (J53, J54)
+
+- **J53 (tester, iPhone, Dorinthea vs Viserai BW):** at the reaction step the backs under the foe's life bar showed 4 cards for a
+  2-card hand. The judge keeps a declared defender from hand (`blockH`) in the hand array until the chain closes; the table counted it,
+  though it stands in the wall. `ui/model.js` `half()` now leaves declared defenders out, beside the cards being paid for (ALPHA §5).
+  Drill: `test/ui-table.test.js` "J53" (self-play state with the AI's blockers still in its array; fails without the fix).
+- **J54 (tester's wish, "squeeze the word arsenal in there … for peace of mind"):** on your turn, End turn's line reads
+  "Next: End phase · arsenal · <foe>'s turn" when the end phase will offer the arsenal (an empty arsenal and a card in hand).
+
 ## v7.95 — The witness: what self-play actually resolved, card by card (ALPHA P1)
 
 - **`tools/witness.js` + `WITNESS.md` (GENERATED) + `witness.json`:** every hero pair incl. mirrors, both turn orders, Sharp vs Sharp,
