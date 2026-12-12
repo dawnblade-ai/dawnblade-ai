@@ -141,7 +141,7 @@ quoted verbatim from the pool and never paraphrased into an effect; rules text i
 | T4a/b | **Hero primers and mnemonics** (two threads, nine and eight heroes): per hero, three validated heuristics (S2) plus a short mnemonic a new player can carry into ranked. Each line keeps its evidence in a source comment beside it: the policy, the seeds, the win delta. A hero with no validated heuristic yet gets its deck's printed plan only (honest gaps) | opus · medium |
 | T5 | **The post-game review** (the Coach's Review from PART 4, built for the tutorial first): the three turns where your play and the Sharp line differed most, said in plain words, with both hands shown. It replays the game's own record (`session.replay()`); the worker (`ui/worker`) keeps the phone responsive | opus · high |
 
-**RUN ORDER for WEEK 1 (it supersedes the WEEK 1 table's day column):** P1 → P2 → T1 → T2 → P3 → T3 → S1 → P4 → P5 → P6 → S2 → P7 →
+**RUN ORDER for WEEK 1 (it supersedes the WEEK 1 table's day column):** P1 ✅ → P2 → T1 → T2 → P3 → T3 → S1 → P4 → P5 → P6 → S2 → P7 →
 P8 → S2 (round 2) → P9 → P10 → P11 → P12/P13 (folded into S2's later rounds) → T4a → T4b → T5 → P15 (the first five minutes now lead
 a new player into a tutorial) → P16 → P17. P14 is folded into T3 and T5. The week will not hold all of it. Whatever slips stays in this
 order, and WEEK 2 (multiplayer) starts once the exit bar is met, or when the plan's next PART says so.
@@ -160,7 +160,7 @@ order, and WEEK 2 (multiplayer) starts once the exit bar is met, or when the pla
 
 | # | day | step | effort |
 |---|---|---|---|
-| P1 | Sat | **The witness, census half.** `tools/witness.js` runs self-play over every hero pair (both orders, a few seeds, Sharp vs Sharp) and counts every card × printed clause fired; it writes `WITNESS.md`. In the background, a fresh `node tools/matchups.js '' '' 4 --write` (the last run was v7.54). Copy the ruling above into `docs/ALPHA.md` with the step's commit | medium |
+| P1 | Sat | ✅ v7.95 (handoff 67; first find: the Sharp Arakni stall, fixed) **The witness, census half.** `tools/witness.js` runs self-play over every hero pair (both orders, a few seeds, Sharp vs Sharp) and counts every card × printed clause fired; it writes `WITNESS.md`. In the background, a fresh `node tools/matchups.js '' '' 4 --write` (the last run was v7.54). Copy the ruling above into `docs/ALPHA.md` with the step's commit | medium |
 | P2 | Sat | **The witness, oracle half.** Postcondition checks per op kind; a contradiction prints its seed and the action index to replay. Each check gets a drill that sabotages it. Fix any contradiction that is small; queue the rest at the front | high |
 | P3 | Sun | **The CR census.** Pin the CR's 9 chapters verbatim (as `tools/pin-crkw.js` pins chapter 8) with a tool, never by hand. `tools/cr-census.js` writes `CR-COVERAGE.md`: every numbered rule is either RELEVANT or not (with the reason: a keyword no pool card has, more than two players, tournament-only…). Each relevant rule gets one verdict: guarded / cited-only / drill-only / approx-ledger / **GAP** | medium |
 | P4 | Sun | **CR gaps, chapters 4 + 7** (game structure, combat: every game runs them). Each relevant GAP gets a drill, a fix, or an honest `tools/approx.js` entry; anything unsettled is asked of the user (CLAUDE.md: the verbatim quote in the repo) | high |

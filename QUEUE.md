@@ -5,50 +5,46 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 66 — CEO session_013xG9xAWCEGmxS8C6LvXu5c, 2026-12-12, at v7.94)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 67 — CEO session_013xG9x8kKEcq18WyyTQKny1, 2026-12-12, at v7.95)
 
-**MODEL: opus · EFFORT: medium · NOW: P1 · READ ONLY: this section and, in `ALPHA-TIMELINE.md` PART 5, the WEEK 1 table, the tutorial track with its RUN ORDER, and the model list (`grep -n` them, read those line ranges). Grep everything else.**
+**MODEL: opus · EFFORT: high · NOW: P2, the witness's oracle half · READ ONLY: this section, `tools/witness.js` (178 lines, the whole tool), and PART 5's P2 row in `ALPHA-TIMELINE.md` (`grep -n "^| P2 " ALPHA-TIMELINE.md`). Grep everything else.**
 
-**RULING (user, 2026-12-12): NO ranked or multiplayer launch yet.** Polish single player first: testing, the CR, and small gains across the
-player-vs-AI experience. **Training the AI is how we validate every line of every card and every relevant CR rule.** Multiplayer (a seasonal
-ranked hero draft, ranked 4- and 8-player tournaments, casual public lobbies with every mode, and a time solution; Arena's rope considered)
-is designed and built in WEEK 2, and launches only once the game is polished. Handoff 65's VICTORY DAY track (PART 4) is superseded.
-**RULING (user, 2026-12-12): multiplayer is NOT gated or hidden. The user is the only tester of the single-player version.**
-**RULING (user, 2026-12-12, last): the DUMMY LEAVES THE GAME; every hero gets a TUTORIAL** (a mirror match with extra text, the log, the coach,
-and heuristics and mnemonics from the best strategies found). Keep perfecting the AI in every matchup; explore deeper strategies and win
-conditions. **The torch is handed over for the week: build thread by thread without interruption; the user talks through the inbox.** PART 5's
-"TUTORIAL AND STRATEGY TRACK" has the steps (T1–T5, S1–S2) and the RUN ORDER, which supersedes the WEEK 1 table's day column.
+**The standing rulings (user, 2026-12-12; quoted in `docs/ALPHA.md` near the top and PART 5):** no ranked or multiplayer launch yet;
+polish single player; training the AI validates every card line and CR rule; the Dummy leaves play.html; every hero gets a tutorial; the
+torch is handed over for the week (build thread by thread; the user talks through the inbox). RUN ORDER (PART 5): P1 ✅ → **P2** → T1 → T2 → P3 → T3 → S1 → …
 
-**DONE (handoffs 65–66, the CEO review, no release):** the gate re-run on v7.94 in a clean worktree on 2026-12-12: npm test 5054 tests ·
-fail 0 · skipped 5; scenes 107/0; fairness clean. The two-week plan is ALPHA-TIMELINE.md PART 5: WEEK 1 (P1–P17, single-player polish, with
-a measurable EXIT BAR) and WEEK 2 (D1–D2 design, B1–B11 build). Measured gaps: only 116 of the 456 card names appear in an in-play scene; the
-CR has ~1,380 numbered rules and our code cites 131; MATCHUPS.md dates from v7.54.
+**DONE (handoff 67, v7.95 live):** P1, the witness census. `tools/witness.js` (4 worker processes; `node tools/witness.js '' '' 2 --write`,
+~7 min) writes `WITNESS.md` + `witness.json` (GENERATED): every pair incl. mirrors, both orders, Sharp vs Sharp, 1,156 games. Per card:
+played/blocked/activated/pitched and the op kinds that resolved FROM it; per printed clause FIRED / NEVER FIRED / UNTRACKED. The hook:
+`engine/effects.js:201` (`const tap = ctx.tap`) and `:1465` (`if(tap) tap(srcName, op)` in `runOps`); the tool wraps `E.makeEffects`
+(`tools/witness.js:34`) and switches the tap on only for the drive loop's real `judge.reduce`, never Sharp's search (drilled).
+**The witness's first find, fixed:** Sharp's Arakni froze the game (activate → discard → can't pay → cancel, forever) because `legal`
+counted the card its discard cost spends as its pitch too (`judge.abPayCeiling`, `engine/judge.js:3456`; drilled on the real position).
+MATCHUPS.md refreshed (v7.94, Steady, 1088 games, 0/0/0): **Boltyn 13% · Lyath 26% · Viserai BW 30% · Blaze 32%** (P13's leads).
+Totals at v7.95: 475 deck entries, 0 never used (by name, all decks); 846 clauses: 231 never fired, 378 untracked; 0 stalls in 1,156 Sharp games after the fix.
 
-**NOW — P1, the witness (census half).** Build `tools/witness.js`. It runs self-play over every hero pair (both turn orders, Sharp vs Sharp,
-a few seeds; reuse `tools/selfplay.js`'s `match`/`play`, as `tools/card-fate.js` does), and counts, for each card × printed clause, how many times
-the clause fired. Read the fired clauses from the engine's own record (the ops `effects.runOps` resolved, or the announcer's events), never
-by re-parsing in the tool. It writes `WITNESS.md` (GENERATED; a header saying how to rerun it): per hero deck, the cards never played, the
-clauses never fired, and the fired counts. Add a drill that a known card's clause is counted, sabotaged once to see it fail. Find the
-cheapest honest hook, never a mirror of an effect. **Pointers (CEO pre-read, so you need not explore):** `tools/selfplay.js:107`
-`play(g, limit, {observe(before, after, a, s)})` is the per-transition hook `tools/matchups.js` already uses (v7.48); `engine/effects.js:1452`
-`const runOps = (s, ops, srcName, srcCard)` is a closure inside the effects factory (see `test/helpers/judged.js` for how a ctx is built), so a
-per-op record needs a test-only ctx option; `tools/card-fate.js` shows a tool reading fates off transitions. Scene coverage per deck at v7.94
-(card names quoted in `tools/scenes/*.js` / distinct names in `W.DECKS[k]`): viseraibw 2/25 · blaze 2/23 · prism 2/23 · bravo 3/29 ·
-dorinthea 3/28 · kayo 5/26 · viserai 5/26 · arakni 6/30 · iyslander 7/30 · gravy 7/29 · fai 8/32 · briar 9/31 · enigma 10/32 · dash 8/25 ·
-azalea 10/31 · boltyn 10/26 · lyath 12/29 (this is P6–P11's order unless the witness says otherwise).
-**In the background, same thread:** `node tools/matchups.js '' '' 4 --write` from a clean worktree snapshot (the AI's report card at v7.94).
-**With the commit:** copy the 2026-12-12 ruling (PART 5's quote) into `docs/ALPHA.md` near the top. Tools and docs only: no APP_VER bump
-unless the page changes. **THEN:** none: P2 is `opus · high`, so it gets a fresh thread. **Why the witness matters twice:** its census also feeds S1's strategy miner, so
-record what each transition did in a form a later tool can read again (a JSON census beside WITNESS.md).
+**NOW — P2, the oracle half.** For each op kind the witness can check, compare the state AFTER the op with what the op claims, and
+report every contradiction with its seed, the hero pair, the turn order and the action index to replay. **Design (CEO default, user may
+overrule):** the tap already gets `(srcName, op)` per op; widen it to pass the state before and the running state after each op
+(`runOps`' `n` before and after the op's branch, `engine/effects.js:1463–1470`: snapshot only the fields a check reads, cheaply, only when
+a tap exists). Checks, most frequent first (`witness.json` census counts: noop 22,685 · buffNext 6,651 · token 6,187 · draw 2,347 · rune
+2,313 · arcane 2,137 · res 1,841 · life 1,336 · gaNext 1,062 · discardRandom 651 · ga 547): draw → the actor's hand grows by
+min(v, deck) · token → a token card appears · rune → the runechant count rises · res → resources rise by v · life → life rises (capped at
+max) · ga → go again is granted · discardRandom → the hand shrinks and the graveyard grows. Damage/arcane: life falls unless prevented
+(read the prevention record, never re-derive it). A test-side oracle that READS state; never a mirror of the effect. Each check gets a
+drill that sabotages it (break the op's branch once, see the check fire). Fix small contradictions; queue the rest at the front.
+**Also list, in WITNESS.md, the `noop` ops that RESOLVED in play** (22,685): each is a printed clause the engine skips in a real game.
+Group them by the noop's reason and card: that is the honest-gap list P6–P11 starts from.
+**THEN:** none (T1 is opus · medium, a fresh thread).
 
 **IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
-· Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows
-the CR quote behind it. (Details: PART 4.)
+· Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate (a
+stall or contradiction in the Sharp census fails the release, ~7 min on 4 cores).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 66: fixed 35 · seen 6 · wontfix 7, none new). Open `seen`: J17 (draft = M15),
-J29 (MATCHUPS.md answers it; mark it `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21. J8 and J33–J39
-are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v7.94** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v7.94 (fn v336). USER RULINGS: `docs/ALPHA.md` §1.
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 67: fixed 35 · seen 6 · wontfix 7, none new). Open `seen`: J17 (draft = M15),
+J29 (MATCHUPS.md answers it, refreshed at v7.94; mark it `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
+J8 and J33–J39 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
+**State:** live = **v7.95** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v7.95 (fn v338). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
