@@ -575,7 +575,8 @@ const TUT_LOOP = async (mode) => {
       const t = document.querySelector('[data-b="tip"]'); if(!t) return;
       const key = t.getAttribute("data-tip"), r = t.getBoundingClientRect();
       if(off){ after.push(key); }
-      seen.push(key); boxes.push({key, top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: innerHeight, W: innerWidth});
+      const rl = document.querySelector('[data-b="tut-rail"]'), rb = rl ? rl.getBoundingClientRect().bottom : null;
+      seen.push(key); boxes.push({key, top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: innerHeight, W: innerWidth, rail: rb});
       if(mode === "off" && !off){ off = true; document.querySelector('[data-b="tip-off"]').click(); }
       else document.querySelector('[data-b="tip-got"]').click();
     }
@@ -594,7 +595,8 @@ async function tutorialJourney(pw, browser, engine, vp, o){
   const a = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   const pickIfAsked = async () => { if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); await settle(page, 400); } };
-  const tipBoxes = r => r.boxes.forEach(b => { if(b.top < 0 || b.bottom > b.H || b.left < 0 || b.right > b.W) bad.push("the " + b.key + " tip leaves the screen " + JSON.stringify(b)); });
+  const tipBoxes = r => r.boxes.forEach(b => { if(b.top < 0 || b.bottom > b.H || b.left < 0 || b.right > b.W) bad.push("the " + b.key + " tip leaves the screen " + JSON.stringify(b));
+    if(b.rail != null && b.rail > b.top) bad.push("the " + b.key + " tip runs under the coach's rail " + JSON.stringify(b)); });
   try {
     await settle(page, 300);
     if(await page.evaluate(() => /dummy/i.test(document.body.textContent))) bad.push("F2 still names the Dummy");
@@ -617,6 +619,33 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     await tapB(page, "primer-start");
     if(await page.evaluate(() => !!document.querySelector('[data-b="primer"]'))) bad.push("Start did not close the primer");
     await page.evaluate(() => { window.__first = window.DawnUIApp.session(); });
+    /* T3b, §4–§5: the coach's call with its WHY while the move is yours, the log's last lines; both over the foe's half, clear of the hand and the hub */
+    await need('[data-b="coach-call"]', "the coach's call shows on your move");
+    const rail = await page.evaluate(() => { const bx = q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect(); return {top: r.top, bottom: r.bottom, left: r.left, right: r.right}; };
+      return { rail: bx('[data-b="tut-rail"]'), tray: bx('[data-b="tray"]'), hub: bx('[data-b="hub"]'), you: bx('[data-b="you-half"]'), line: (document.querySelector('[data-b="coach-line"]') || {}).textContent, why: (document.querySelector('[data-b="coach-why"]') || {}).textContent, W: innerWidth }; });
+    if(!rail.line || !rail.why) bad.push("the coach's call lacks its line or its why " + JSON.stringify(rail)); else steps.push('coach: "' + rail.line + '" (' + rail.why.slice(0, 40) + "…)");
+    [["the hand", rail.tray], ["the hub", rail.hub], ["your half", rail.you]].forEach(([n, b]) => { if(b && rail.rail && rail.rail.bottom > b.top) bad.push("the coach's rail runs over " + n + " " + JSON.stringify(rail)); });
+    if(rail.rail && (rail.rail.left < 0 || rail.rail.right > rail.W)) bad.push("the coach's rail leaves the screen " + JSON.stringify(rail.rail));
+    /* the log strip opens the menu's log; the coach toggle there is this game's last word (the stored setting untouched); the tips rows sit beside it */
+    await page.evaluate(async () => { const s = window.DawnUIApp.session();
+      for(let i = 0; i < 60 && !document.querySelector('[data-b="log-strip"]'); i++){ if(s.holder() === 0 && !s.state().over){ const a = s.suggest(); if(a) s.submit(a); } await new Promise(r => setTimeout(r, 50)); } });
+    const coach0 = await page.evaluate(() => localStorage.getItem("dawnui.coach"));
+    await tapB(page, "log-strip").catch(() => bad.push("the log strip never showed"));
+    await settle(page, 200);
+    if(!await page.evaluate(() => !!document.querySelector('[data-b="log-sheet"]'))) bad.push("the log strip did not open the game log");
+    else {
+      steps.push("the log strip opens the game log");
+      await tapB(page, "menu-back"); await settle(page, 150);
+      const rows = await page.evaluate(() => ["row-coach", "row-tips", "row-tips-again"].map(b => !!document.querySelector('[data-b="' + b + '"]')));
+      if(rows.some(x => !x)) bad.push("the table's menu lacks the coach or tips rows " + JSON.stringify(rows));
+      await tapB(page, "row-coach"); await tapB(page, "menu-close"); await settle(page, 200);
+      await page.evaluate(async () => { const s = window.DawnUIApp.session(); for(let i = 0; i < 100 && s.holder() !== 0 && !s.state().over; i++) await new Promise(r => setTimeout(r, 50)); });
+      if(await page.evaluate(() => !!document.querySelector('[data-b="coach-call"]'))) bad.push("Coach's call off in the menu still shows the call");
+      if(await page.evaluate(() => localStorage.getItem("dawnui.coach")) !== coach0) bad.push("the tutorial's coach toggle wrote the stored setting");
+      await tapB(page, "log-strip"); await settle(page, 150); await tapB(page, "menu-back"); await tapB(page, "row-coach"); await tapB(page, "menu-close"); await settle(page, 200);
+      if(!await page.evaluate(() => !!document.querySelector('[data-b="coach-call"]') || window.DawnUIApp.session().holder() !== 0)) bad.push("Coach's call back on does not show the call");
+      else steps.push("the menu's coach toggle holds for this game only");
+    }
     const r = await page.evaluate(TUT_LOOP, "got");
     if(!r.over) bad.push("the mirror game did not end: " + JSON.stringify(r).slice(0, 200));
     steps.push("tips: " + r.seen.join(" "));

@@ -542,3 +542,11 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 .tut-tip .ln{font:600 14px/44px var(--f-text);color:var(--ink-2);padding:0 6px;min-width:44px;background:none;border:0}
 .tut-tip .got{height:44px;padding:0 18px;border-radius:10px;background:var(--mat-2);color:var(--ink-1);border:0;font:800 16px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em}
 .tut-tip .rule{margin-top:8px;padding:8px 10px;border-left:3px solid var(--brass-lo);background:rgba(0,0,0,.2);font:var(--t-small);color:var(--ink-1)}
+/* T3b: the tutorial's rail over the foe's half (docs/TUTORIAL.md §4–§5): the log's last lines (a tap opens the log) and the coach's call */
+.stage.fl.ov .tut-rail{position:absolute;left:10px;right:10px;top:calc(var(--h-bout) + 6px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.tut-rail .tut-log{pointer-events:auto;display:block;width:100%;min-height:44px;text-align:left;padding:6px 10px;border:0;border-radius:12px;background:rgba(10,14,16,.78);color:var(--ink-1);font:var(--t-small)}
+.tut-rail .tut-log .ll{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tut-rail .tut-coach{pointer-events:auto;padding:8px 10px;border-radius:12px;background:rgba(10,14,16,.86);border-left:3px solid var(--brass)}
+.tut-coach .k{display:block;font:700 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+.tut-coach b{display:block;margin-top:4px;font:700 15px/19px var(--f-text);color:var(--ink-0)}
+.tut-coach p{margin:2px 0 0;font:var(--t-small);color:var(--ink-1)}

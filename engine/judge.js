@@ -3789,6 +3789,19 @@ function linkNow(g){
   return {power, wall: t.wall, vals: t.vals, n: Math.max(0, power - t.wall)};
 }
 
+/* THE LINK'S KEYWORDS NOW (T3b, docs/TUTORIAL.md §3): which of `names` the attack in flight has at this moment, by the parser's
+   keyword predicate (`hasKwNow`: printed, and not gated behind an if/unless) or by what the link itself carries from a grant
+   taken at declaration: a one-card cap on `pend.defCap` (`hand` = dominate, `action` = overpower, `parser.defCap`'s counted sets)
+   and a piercing late op. A keyword the link lost (`pend.loseKw`) is not had. Empty with no open link or once its damage is dealt.
+   Reads `pend` only, which `view.js` makes public, so a seat's view answers it; the tutorial's tips ask it, never card text. */
+function linkKwsNow(g, names){
+  const p = g && g.pend;
+  if(!p || !p.card || p.dealt != null || !Array.isArray(names)) return [];
+  const cap = p.defCap && p.defCap.n === 1 ? (p.defCap.count || "hand") : null, lost = Array.isArray(p.loseKw) ? p.loseKw.map(x => String(x).toLowerCase()) : [];
+  const carried = {dominate: cap === "hand", overpower: cap === "action", piercing: (p.lateOps || []).some(o => o && o[0] === "piercing")};
+  return names.filter(k => { if(lost.indexOf(k) >= 0) return false; try { return !!carried[k] || PR.hasKwNow(p.card, k); } catch(e){ return false; } });
+}
+
 /* THE LINK'S LIVE ON-HIT CLAUSES (J37, tester 2026-12-05: "a little indicator if an on-hit effect is active and the ability to check what
    it is"). The link in flight carries every "when this hits" clause it will pay out (`pend.onHit` / `onHitHero` / `condOnHit`, a rune
    grant's `runeOnHit`) and the cards that put them there (`pend.hitSrc`, stamped by effects.js `hitSrcOf` / `addHitSrc`). Null with no
@@ -6319,7 +6332,7 @@ function moves(g, seat){
 }
 
 return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

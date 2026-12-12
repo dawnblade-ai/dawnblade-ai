@@ -19,7 +19,9 @@ test("every tip's rule is the pinned CR's own text, and a tip with an unpinned r
   const byN = {}; CR.rows.forEach(r => { byN[r.r] = r; });
   assert.ok(TP.TIPS.length >= 9);
   TP.TIPS.forEach(t => t.cr.forEach(n => assert.strictEqual(TP.quote(n), byN[n] && byN[n].t, t.key + " cites CR " + n + " verbatim")));
-  assert.deepStrictEqual(TP.shipping(), TP.TIPS.map(t => t.key), "all of today's tips have their rules pinned");
+  assert.deepStrictEqual(TP.shipping(), TP.TIPS.filter(t => !t.hero).map(t => t.key), "all of today's CR tips have their rules pinned");
+  assert.deepStrictEqual(TP.shipping({hero: {name: "X", tx: "Printed."}}), TP.TIPS.map(t => t.key), "the hero row ships with a hero that prints text");
+  assert.ok(!TP.shipping({hero: {name: "X", tx: ""}}).includes("hero"), "and not without");
   TP.TIPS.push({key: "zz", title: "x", line: "x", cr: ["99.9.9"]});
   try { assert.ok(!TP.shipping().includes("zz") && TP.tip("zz") === null, "an unpinned rule keeps its tip off the table"); }
   finally { TP.TIPS.pop(); }
@@ -51,6 +53,42 @@ test("a mirror game fires pitch, defend and arsenal at their moments, each tip o
   assert.ok(r.fired.pitch > 1 && r.fired.defend > 1, "the moments recur …");
   assert.strictEqual(new Set(r.order).size, r.order.length, "… but each tip shows once");
   assert.ok(r.order.indexOf("ap") < r.order.indexOf("defend") || r.order.indexOf("pitch") < r.order.indexOf("defend"), "your first turn's tips come before the foe's first attack");
+});
+
+/* T3b: the keyword rows (§3's last row) ask the judge's `linkKwsNow`, never card text; the hero row quotes the hero card's printed text */
+test("the keyword tips fire on an attack aimed at you that has the keyword now, from the judge's reader", () => {
+  const J = E.DawnJudge, card = {name: "Drill Dominator", ty: ["Action", "Attack"], tt: "Action - Attack", kw: ["Dominate"], gkw: [], tx: "Dominate"};
+  const plain = {...card, name: "Drill Plain", kw: [], tx: ""};
+  assert.deepStrictEqual(J.linkKwsNow({pend: {card}}, TP.KWS), ["dominate"], "printed dominate");
+  assert.deepStrictEqual(J.linkKwsNow({pend: {card: plain}}, TP.KWS), [], "no keyword, no tip");
+  assert.deepStrictEqual(J.linkKwsNow({pend: {card: plain, defCap: {n: 1, count: "hand"}}}, TP.KWS), ["dominate"], "a dominate granted at declaration rides on the link's cap");
+  assert.deepStrictEqual(J.linkKwsNow({pend: {card: plain, defCap: {n: 1, count: "action"}}}, TP.KWS), ["overpower"], "a granted overpower");
+  assert.deepStrictEqual(J.linkKwsNow({pend: {card: plain, lateOps: [["piercing", 1]]}}, TP.KWS), ["piercing"], "piercing");
+  assert.deepStrictEqual(J.linkKwsNow({pend: {card, loseKw: ["dominate"]}}, TP.KWS), [], "a lost keyword is not had");
+  assert.deepStrictEqual(J.linkKwsNow({pend: {card, dealt: 3}}, TP.KWS), [], "once the damage is dealt, the link is past");
+  TP.KWS.forEach(k => assert.ok(TP.tip("kw." + k), k + "'s CR row is pinned, so its tip ships"));
+  /* the real mirror: Enigma's phantasm attacks come at you */
+  const s = S.openLocal({query: {hero: "enigma", foe: "enigma", seed: "t3benigma", pace: "0", search: "0"}}, env), m = {}, fired = {};
+  s.subscribe(x => { const st = s.state(); if(x && st) TP.detect(st, 0, m, env).forEach(k => { fired[k] = 1; }); });
+  s.start();
+  for(let n = 0; !s.state().over && n < 3000 && s.holder() === 0; n++) s.submit(s.suggest());
+  s.dispose();
+  assert.ok(fired["kw.phantasm"], "phantasm on a foe's attack fired: " + Object.keys(fired).join(" "));
+});
+
+test("the hero tip fires when the hero's ability is legal, and quotes the hero card's printed text", () => {
+  const s = S.openLocal({query: {hero: "bravo", foe: "bravo", seed: "t3bbravo", pace: "0", search: "0"}}, env), m = {}, fired = {};
+  const hc = s.heroCard(0), q = TP.queue({store: mem(), hero: hc}), shown = [];
+  s.subscribe(x => { const st = s.state(); if(!x || !st) return; const ks = TP.detect(st, 0, m, env); ks.forEach(k => { fired[k] = 1; }); q.feed(ks); let h; while((h = q.head())){ shown.push(h); q.done(); } });
+  s.start();
+  for(let n = 0; !s.state().over && n < 3000 && s.holder() === 0; n++) s.submit(s.suggest());
+  s.dispose();
+  assert.ok(fired.hero && shown.includes("hero"), "the hero tip fired and showed");
+  const t = TP.tip("hero", {hero: hc});
+  assert.strictEqual(t.rules[0].t, hc.tx, "the quote is the card's own text");
+  assert.strictEqual(t.rules[0].n, hc.name);
+  assert.strictEqual(TP.tip("hero", {}), null, "no hero card, no hero tip");
+  const q2 = TP.queue({store: mem()}); q2.feed(["hero"]); assert.strictEqual(q2.head(), null, "a queue with no hero card never shows it");
 });
 
 test("tips off shows none; a tip seen in a finished tutorial is quiet in the next; 'show tips again' brings them back", () => {

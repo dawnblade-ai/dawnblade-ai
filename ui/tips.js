@@ -33,8 +33,22 @@ var TIPS = [
   {key: "arsenal", title: "Your arsenal", cr: ["4.4.3b", "3.3.4"],
     line: "Put one card face down in your arsenal. You can play it later, even on their turn."},
   {key: "intellect", title: "Drawing back up", cr: ["4.4.3f"],
-    line: "At the end of your turn you draw back up to your hero's intellect."}
+    line: "At the end of your turn you draw back up to your hero's intellect."},
+  /* §3's hero row: its rule is the hero card's own printed text (the pool, as the board shows it), so `cr` is empty and `hero` says so */
+  {key: "hero", title: "Your hero's ability", cr: [], hero: true,
+    line: "Your hero's own ability is ready to use. Rule shows its text, as printed."},
+  /* §3's keyword rows: a keyword on an attack aimed at you, each quoted from its CR chapter-8 row (a keyword without a line is not tipped;
+     the pool's attacks print dominate and phantasm; overpower and piercing come by grants). Stealth's row "means nothing", so it has no tip. */
+  {key: "kw.dominate", kw: "dominate", title: "Dominate", cr: ["8.3.4"],
+    line: "This attack has dominate: you can block it with at most one card from your hand."},
+  {key: "kw.overpower", kw: "overpower", title: "Overpower", cr: ["8.3.22"],
+    line: "This attack has overpower: you can block it with at most one action card."},
+  {key: "kw.piercing", kw: "piercing", title: "Piercing", cr: ["8.3.23"],
+    line: "This attack has piercing: if you block it with equipment, it gets more power."},
+  {key: "kw.phantasm", kw: "phantasm", title: "Phantasm", cr: ["8.3.13"],
+    line: "This attack has phantasm: if you block it with a non-Illusionist attack action card with 6 or more power, it is destroyed."}
 ];
+var KWS = TIPS.filter(function(t){ return t.kw; }).map(function(t){ return t.kw; });
 var BY = {}; TIPS.forEach(function(t){ BY[t.key] = t; });
 
 /* ---- the pinned CR, by number ---- */
@@ -49,14 +63,17 @@ function crTable(){
 }
 /* a rule's verbatim text, or null where it is not pinned */
 function quote(n){ var t = crTable(), r = t && t[n]; return r && !r.h ? r.t : null; }
-/* the tip's quotes, or null when any one is missing (that tip does not ship) */
-function quotes(key){
+/* the hero card's printed text (`tx`, the pool's text as the mat shows it), or null */
+function heroText(card){ return card && typeof card.tx === "string" && card.tx.trim() ? card.tx : null; }
+/* the tip's quotes, or null when any one is missing (that tip does not ship). `o.hero`: the player's hero card, for the hero row */
+function quotes(key, o){
   var t = BY[key]; if(!t) return null;
+  if(t.hero){ var h = o && o.hero, x = heroText(h); return x ? [{n: h.name || h.n, t: x, card: true}] : null; }
   var q = t.cr.map(function(n){ return {n: n, t: quote(n)}; });
   return q.every(function(x){ return !!x.t; }) ? q : null;
 }
-/* the tips that ship: every one whose rules are all pinned */
-function shipping(){ return TIPS.filter(function(t){ return !!quotes(t.key); }).map(function(t){ return t.key; }); }
+/* the tips that ship: every one whose rules are all pinned (the hero row: only with a hero card that prints text) */
+function shipping(o){ return TIPS.filter(function(t){ return !!quotes(t.key, o); }).map(function(t){ return t.key; }); }
 /* the page's lazy load of data/cr.js (once): fn() runs when it is there, or at once if it already is */
 var loading = null;
 function loadCR(fn){
@@ -100,6 +117,10 @@ function detect(g, seat, mem, env){
   if(T && !(mine && g.phase === "action" && g.step !== "reaction" && !(g.chain && g.chain.length)) && plays.some(function(c){ return T.isInstant(c); })) out.push("instant");
   /* arsenal: the end phase asks me to arsenal a card */
   if(g.phase === "end" && g.arsenalFor === seat && (sd.hand || []).length) out.push("arsenal");
+  /* hero: my hero's own ability is a legal move (the judge's own candidate, `activate` from the hero) */
+  if(mv.some(function(a){ return a.t === "activate" && (a.from === "hero" || a.uid === "hpow"); })) out.push("hero");
+  /* keywords: the attack in flight is aimed at me and has the keyword NOW (the judge's reader, printed or granted) */
+  if(!mine && J.linkKwsNow && g.pend && g.pend.card) J.linkKwsNow(g, KWS).forEach(function(k){ out.push("kw." + k); });
   /* intellect: the turn just passed from me to them (my end phase drew me back up) */
   if(mem.tp === seat && g.turnPlayer != null && g.turnPlayer !== seat && mem.turn != null) out.push("intellect");
   mem.turn = g.turn; mem.tp = g.turnPlayer;
@@ -131,7 +152,7 @@ function queue(opts){
   return {
     feed: function(keys){
       if(off) return;
-      if(!ok){ if(!crTable()) return; ok = {}; shipping().forEach(function(k){ ok[k] = 1; }); }
+      if(!ok){ if(!crTable()) return; ok = {}; shipping({hero: opts.hero}).forEach(function(k){ ok[k] = 1; }); }
       (keys || []).forEach(function(k){ if(ok[k] && !shown[k] && !seenBefore(k, st)){ shown[k] = 1; q.push(k); } });
     },
     head: function(){ return off ? null : q[0] || null; },
@@ -145,7 +166,7 @@ function queue(opts){
 }
 
 /* the tip a key names, for the card: its title, line and quotes (null when it does not ship) */
-function tip(key){ var t = BY[key], q = quotes(key); return t && q ? {key: key, title: t.title, line: t.line, rules: q} : null; }
+function tip(key, o){ var t = BY[key], q = quotes(key, o); return t && q ? {key: key, title: t.title, line: t.line, rules: q} : null; }
 
 /* the primer's plan line (§2, honest gaps until T4): the deck's printed plan where it has one, else the mirror's line */
 var PRIMER_LEAD = "It knows your deck as well as you do.";
@@ -165,11 +186,11 @@ function Primer(p){
 }
 /* a tip (§3): never blocks; a tap anywhere on it (or Got it) dismisses it; Rule opens the verbatim quote; Tips off ends them for this game */
 function TipCard(p){
-  var P = root.htmPreact || {}, html = P.html, st = P.useState(false), open = st[0], setOpen = st[1], t = tip(p.k);
+  var P = root.htmPreact || {}, html = P.html, st = P.useState(false), open = st[0], setOpen = st[1], t = tip(p.k, {hero: p.hero});
   if(!t) return null;
   return html`<div class="tut-tip" data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
     <div class="k">First time</div><h3>${t.title}</h3><p data-b="tip-line">${t.line}</p>
-    ${open ? t.rules.map(function(r){ return html`<div class="rule" data-b="tip-rule">CR ${r.n}: ${r.t}</div>`; }) : null}
+    ${open ? t.rules.map(function(r){ return html`<div class="rule" data-b="tip-rule">${r.card ? r.n : "CR " + r.n}: ${r.t}</div>`; }) : null}
     <div class="row">
       <button class="ln" data-tap data-b="tip-rule-open" onClick=${function(e){ e.stopPropagation(); setOpen(!open); }}>${open ? "Hide rule" : "Rule"}</button>
       <button class="ln" data-tap data-b="tip-off" onClick=${function(e){ e.stopPropagation(); p.onOff(); }}>Tips off</button>
@@ -177,7 +198,7 @@ function TipCard(p){
     </div></div>`;
 }
 
-return {Primer: Primer, TipCard: TipCard, TIPS: TIPS, quote: quote, quotes: quotes, shipping: shipping, loadCR: loadCR, detect: detect, queue: queue, tip: tip,
+return {Primer: Primer, TipCard: TipCard, TIPS: TIPS, quote: quote, quotes: quotes, shipping: shipping, KWS: KWS, loadCR: loadCR, detect: detect, queue: queue, tip: tip,
         tipsOn: tipsOn, setTipsOn: setTipsOn, resetSeen: resetSeen, tutored: tutored, markTutored: markTutored, K_TIPS: K_TIPS,
         PRIMER_LEAD: PRIMER_LEAD, PRIMER_GAP: PRIMER_GAP};
 });

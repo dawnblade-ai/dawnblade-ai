@@ -16,10 +16,10 @@ function store(k, v){ return F().store(k, v); }
 function Ico(p){ return F().Ico(p); }          /* flow's icon (its sprite is in the page) */
 function Switch(p){ return F().Switch(p); }
 /* ============================================================
-   F8 Menu (+ JUDGE!!, concede, the game log). `variant:"title"` shows only Sound and Speed.
+   F8 Menu (+ JUDGE!!, concede, the game log). `variant:"title"` shows only Sound, Speed and the tutorial tips.
    ============================================================ */
 function Menu(p){
-  var st = useState("menu"), view = st[0], setView = st[1];
+  var st = useState(p.view || "menu"), view = st[0], setView = st[1];
   var aud = root.DawnUIAudio, snd = useState(aud ? !aud.muted() : true), sound = snd[0], setSound = snd[1];
   var sp = useState(store(F().K_SPEED) || "standard"), speed = sp[0], setSpeed = sp[1];
   var co = useState(store(F().K_COACH) !== "0"), coach = co[0], setCoach = co[1];
@@ -31,7 +31,15 @@ function Menu(p){
   var manners = ranked ? "Ranked table" : net ? "Friendly table" : "Practice table";
   var toggleSound = function(){ var on = !sound; if(aud){ aud.setMuted(!on); if(on){ aud.unlock(); aud.cue("tap"); } } setSound(on); };
   var pickSpeed = function(v){ store(F().K_SPEED, v); setSpeed(v); if(p.director) p.director.speed(v); };
-  var toggleCoach = function(){ var on = !coach; store(F().K_COACH, on ? "1" : "0"); setCoach(on); };
+  /* a tutorial hands its own coach (§4: on for its game, the store untouched): the toggle is that game's last word */
+  var toggleCoach = function(){ if(p.coach){ p.coach.set(!p.coach.on); return; } var on = !coach; store(F().K_COACH, on ? "1" : "0"); setCoach(on); };
+  var coachShown = p.coach ? !!p.coach.on : coach;
+  /* TUTORIAL TIPS (docs/TUTORIAL.md §6): the stored switch (`dawnui.tips`), and "Show tips again" clears every seen mark */
+  var TP = root.DawnUITips, tp = useState(TP ? TP.tipsOn() : true), tipsOn = tp[0], setTipsOnS = tp[1], ag = useState(false), again = ag[0], setAgain = ag[1];
+  var toggleTips = function(){ var on = !tipsOn; TP.setTipsOn(on); setTipsOnS(on); if(!on && p.tips) p.tips.off(); };
+  var showAgain = function(){ TP.resetSeen(); setAgain(true); };
+  var tipRows = function(){ return TP && !p.daily && !ranked ? html`<button class="mrow" data-tap data-b="row-tips" onClick=${toggleTips}><${Ico} n="book"/><span class="t">Tutorial tips<small>A short note the first time something happens</small></span><${Switch} on=${tipsOn}/></button>
+        <button class="mrow" data-tap data-b="row-tips-again" onClick=${showAgain}><${Ico} n="book"/><span class="t">Show tips again<small data-b="tips-again-note">${again ? "Every tip shows again in your next tutorial" : "Tips you have seen stay quiet"}</small></span></button>` : null; };
   /* JUDGE!! (v7.26): the report goes straight to the judge's inbox (servertable.sendReport -> the function -> 013_reports.sql) and the
      player is shown its reference. Nothing is claimed that did not happen: a failure says why in plain words and offers the file instead
      (the old path, kept whole). `kind` is optional; the note may be empty (the board is the report). */
@@ -93,9 +101,11 @@ function Menu(p){
           <div class="seg">${["standard", "quick", "instant"].map(function(v){ return html`<button class=${speed === v ? "on" : ""} data-tap data-b=${"speed-" + v} onClick=${function(){ pickSpeed(v); }}>${v[0].toUpperCase() + v.slice(1)}</button>`; })}</div></div>
         ${table ? html`
           ${ranked ? null : html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){ setView("log"); }}><${Ico} n="log"/><span class="t">Game log<small>Practice tables only</small></span><${Ico} n="next" /></button>`}
-          ${p.daily || ranked ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coach}/></button>`}
+          ${p.daily || ranked ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coachShown}/></button>`}
+          ${tipRows()}
           <button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : null}</span><${Ico} n="next"/></button>
           <button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>` : null}
+        ${table ? null : tipRows()}
         <div class="about" data-b="about"><${F().Alpha} b="alpha-menu"/><p>${F().NOTICE}</p></div>
       </div></div>` : null}
     ${view === "report" ? html`<div class="sheet mn" data-b="report-sheet">

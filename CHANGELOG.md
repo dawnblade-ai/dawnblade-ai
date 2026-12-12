@@ -1,3 +1,18 @@
+## v8.02 — The tutorial coaches: the call and its why, the log, the tips switch, hero and keyword tips (ALPHA T3b)
+
+- **The Coach's call, with its WHY** (docs/TUTORIAL.md §4): in a tutorial, while the move is yours, a slim rail over the foe's half
+  names the coach's move and its reason (`DawnSparring.explain`, the same answer as "Let the coach choose"; it reads no hidden card).
+  On in every tutorial whatever the stored setting; the menu's Coach's call toggle is that game's last word and writes nothing.
+- **The log, open** (§5): the rail also folds the game log's last two lines; a tap opens the menu's Game log.
+- **Tutorial tips in Settings** (§6): a "Tutorial tips" switch (`dawnui.tips`) and "Show tips again" (clears the seen marks), in the
+  table's menu beside the coach row and in the title's Settings. Turning tips off mid-tutorial ends that game's tips too.
+- **Hero and keyword tips** (§3's last rows): the hero tip when your hero's ability is first legal, quoting the hero card's printed
+  text; keyword tips (dominate, overpower, piercing, phantasm) when an attack aimed at you has one, each quoting its CR 8.3 row.
+  New judge reader `linkKwsNow(g, names)`: printed keywords plus what the link carries from a grant (its one-card cap, piercing),
+  minus a lost keyword. Stealth's CR row "means nothing", so it has no tip.
+- Drill `test/tutorial-tips.test.js` (+2 tests, sabotaged three ways); drive `--only modes --mode tutorial` checks the rail's line
+  and why, its box clear of the hand, the hub, your half and every tip, the log strip, and the per-game coach toggle.
+
 ## v8.01 — The tutorial teaches: a primer and first-time tips (ALPHA T3a)
 
 - **A tutorial is its own kind of game** (`ctx: {kind: "tutorial", hero, tips}`, docs/TUTORIAL.md §1), from both doors (the title's
