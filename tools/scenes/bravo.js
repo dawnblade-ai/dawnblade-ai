@@ -289,7 +289,7 @@ module.exports = [
 },
 
 {
-  name: "a crush hit of 3 runs no rider",
+  name: "a crush hit of 3 runs no rider, and a hit of exactly 4 does",
   why: "P7 — the threshold is printed (4 or more), and the hit is the event: a " +
        "Boulder Drop blocked down to 3 leaves the hand alone.",
   run(c){
@@ -298,9 +298,15 @@ module.exports = [
       {hp: 20, hand: [blk, c.card("Raging Onslaught", 1, "fh")], deck: [c.card("Raging Onslaught", 3, "fd")]},
       {actor: 0, turnPlayer: 0, turn: 3}));
     const r = swing(c, g, {t: "play", uid: "cr", from: "hand"}, ["b1"]);
-    return {"damage": r.dmg, "their hand": r.n.sides[1].hand.map(x => x.uid)};
+    /* and exactly 4 does: the same swing into a 3 */
+    const g4 = c.acting(c.state({res: 9, ap: 1, hand: [c.card("Boulder Drop", 1, "cr")]},
+      {hp: 20, hand: [Object.assign({}, blk, {def: 3}), c.card("Raging Onslaught", 1, "fh")], deck: [c.card("Raging Onslaught", 3, "fd")]},
+      {actor: 0, turnPlayer: 0, turn: 3}));
+    const r4 = swing(c, g4, {t: "play", uid: "cr", from: "hand"}, ["b1"]);
+    return {"damage": r.dmg, "their hand": r.n.sides[1].hand.map(x => x.uid),
+            "exactly 4: [damage, their deck top]": [r4.dmg, r4.n.sides[1].deck[0].uid]};
   },
-  want: {"damage": 3, "their hand": ["fh"]}
+  want: {"damage": 3, "their hand": ["fh"], "exactly 4: [damage, their deck top]": [4, "fh"]}
 },
 
 {
@@ -341,7 +347,7 @@ module.exports = [
 {
   name: "Pummel's attack-card mode: +4 and a discard on the hit, only on a cost-2-or-more card",
   why: "P7 — \"Target attack action card with cost 2 or more gets +4{p} and 'When " +
-       "this hits a hero, they discard a card.'\" On Boulder Drop (cost 3) it lands; " +
+       "this hits a hero, they discard a card.'\" On Zealous Belting (cost 2, the boundary) it lands; " +
        "on a cost-1 attack there is no legal target.",
   run(c){
     const go = atk => {
@@ -357,10 +363,11 @@ module.exports = [
     };
     const cheap = {uid: "ch", name: "Drill Jab", tt: "Generic Action - Attack", ty: ["Generic", "Action", "Attack"],
                    tx: "", kw: [], power: 3, def: 2, pitch: 1, cost: 1};
-    return {"on Boulder Drop: [refused, damage, their graveyard]": go(c.card("Boulder Drop", 1, "bd")),
+    /* Zealous Belting (cost 2, no crush) — the boundary, and no second on-hit to race the discard */
+    return {"on a cost-2 attack: [refused, damage, their graveyard]": go(c.card("Zealous Belting", 1, "zb")),
             "on a cost-1 attack": go(cheap)};
   },
-  want: {"on Boulder Drop: [refused, damage, their graveyard]": [false, 11, ["fh"]],
+  want: {"on a cost-2 attack: [refused, damage, their graveyard]": [false, 9, ["fh"]],
          "on a cost-1 attack": [true, 3, []]}
 },
 

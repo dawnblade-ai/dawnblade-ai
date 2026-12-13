@@ -5,13 +5,15 @@
   every game. A defender's own condition is now read off its controller (`effects.defCondMet`; the Surge test is one
   helper, `controlsSeismic`, for both askers). Mournful Casket (Gravy, "if an ally has been put into your graveyard this
   turn") has the same shape and still answers false: a side does not hold the turn. Carried to Gravy's P-step.
-- **Thirteen new scenes** (`tools/scenes/kayo.js` +6, `bravo.js` +7): every line WITNESS.md lists as NEVER
+- **Fourteen new scenes** (`tools/scenes/kayo.js` +7, `bravo.js` +7): every line WITNESS.md lists as NEVER
   FIRED for the two heroes is forced at the table — Bare Fangs and Wild Ride on a drawn 6 and a drawn 2; Pulping against
-  0, 1, 1 + a boot and 2 blockers; Buckwild and Rough Up off the pitch zone; Mandible Claw after a real Bare Fangs discard;
+  0, 1, 1 + a boot and 2 blockers, and its dominate on a drawn 6; Buckwild and Rough Up off the pitch zone; Mandible Claw after a real Bare Fangs discard;
   Knucklehead's d6; Nullrune Gloves paid and declined; all nine Crush riders on a real hit (and none on a hit of 3); Fault
   Line with and without an arsenal card; Titan's Fist off a cost-3 pitch; Pummel's hammer mode and its attack-card mode
   (refused on a cost-1 attack); Zealous Belting; Basalt Boots; Blade Beckoner Helm. Each was sabotaged in the engine and
-  caught. Dorinthea's lines are P7b.
+  caught. A cold judge (Sonnet) read the printed text against the scenes: every asserted value is right; its gaps (an
+  exact-4 crush, Pulping's dominate, a 5 his ability makes a 6, the die equal to the intellect, Pummel at cost 2) are in.
+  Dorinthea's lines are P7b.
 
 ## v8.14 — Every card, every line: Viserai Between Worlds, Blaze, Prism (P6)
 

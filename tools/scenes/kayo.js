@@ -380,6 +380,7 @@ module.exports = [
     return {
       "Buckwild, a 6 pitched: [damage, action points]": go("Buckwild", 6),
       "Buckwild, a 2 pitched":                         go("Buckwild", 2),
+      "Buckwild, a 5 pitched (his ability makes it 6)": go("Buckwild", 5),
       "Rough Up, a 6 pitched":                         go("Rough Up", 6),
       "Rough Up, a 2 pitched":                         go("Rough Up", 2)
     };
@@ -387,6 +388,7 @@ module.exports = [
   want: {
     "Buckwild, a 6 pitched: [damage, action points]": [7, 1],
     "Buckwild, a 2 pitched": [7, 0],
+    "Buckwild, a 5 pitched (his ability makes it 6)": [7, 1],
     "Rough Up, a 6 pitched": [7, 0],
     "Rough Up, a 2 pitched": [6, 0]
   }
@@ -419,15 +421,16 @@ module.exports = [
     const g = c.acting(c.state({res: 0, ap: 1, int: 4, baseInt: 4, gear: [gear(c, "Knucklehead", "kh")], hand: []},
       {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3, seed: "knuckle"}));
     /* the ability resolves on activation: no chain link, so no swing() */
-    const s = c.reduce(g, {t: "activate", uid: "kh", from: "gear"}, 0).sides[0];
+    const n = c.reduce(g, {t: "activate", uid: "kh", from: "gear"}, 0), s = n.sides[0];
     return {
       "destroyed": c.H.filed(s, "kh"),
       "intellect is a d6": s.int >= 1 && s.int <= 6,
+      "…and it is the die that was rolled": s.int === n.lastRoll,
       "the printed 4 is parked": s.intWas,
       "an action point spent": s.ap
     };
   },
-  want: {"destroyed": true, "intellect is a d6": true, "the printed 4 is parked": 4, "an action point spent": 0}
+  want: {"destroyed": true, "intellect is a d6": true, "…and it is the die that was rolled": true, "the printed 4 is parked": 4, "an action point spent": 0}
 },
 {
   name: "Nullrune Gloves: Arcane Barrier 1 is offered against arcane damage, and paying prevents 1",
@@ -445,5 +448,26 @@ module.exports = [
     return {"pay: [asked, life, {r}, gloves gone]": go(true), "decline": go(false)};
   },
   want: {"pay: [asked, life, {r}, gloves gone]": [1, 17, 2, false], "decline": [1, 16, 3, false]}
+},
+{
+  name: "Pulping gets dominate when the random discard is a 6",
+  why: "P7 (cold judge) — \"If a card with 6 or more {p} is discarded this way, this " +
+       "gets dominate.\" Dominate holds the wall to one card from hand: the second " +
+       "hand card is refused after a drawn 6, and allowed after a drawn 2.",
+  run(c){
+    const go = top => {
+      let n = c.acting(c.state({res: 9, ap: 1, hand: [c.card("Pulping", 1, "pu")], deck: [vanilla("top", top)]},
+        {hp: 20, hand: [vanilla("b1", 1), vanilla("b2", 1)]}, {actor: 0, turnPlayer: 0, turn: 3, builds: [built(c), {}]}));
+      n = c.reduce(n, {t: "play", uid: "pu", from: "hand"}, 0);
+      for(let i = 0; i < 40 && n.step !== "defend"; i++){
+        if(n.prompt){ n = c.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0); continue; }
+        const o = c.J.reduce(n, {t: "pass"}, n.priority); if(o.error) break; n = o.state;
+      }
+      n = c.reduce(n, {t: "defend", uid: "b1"}, 1);
+      return !!c.J.legal(n, {t: "defend", uid: "b2"}, 1);
+    };
+    return {"a 6 discarded: second hand card refused": go(6), "a 2 discarded": go(2)};
+  },
+  want: {"a 6 discarded: second hand card refused": true, "a 2 discarded": false}
 },
 ];
