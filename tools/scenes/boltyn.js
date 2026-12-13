@@ -2,6 +2,22 @@
    His hero ability is still unread (FINISH.md P1); what is drilled here is
    the Sharpen -> Flurry -> extra-swing chain his deck is built around, and
    the prevention his Instant grants. */
+/* P11 (WITNESS.md v7.97, "NEVER FIRED"): played for real through `c.drive` (runner.js), which now settles a charge
+   cost from `o.charge`. `deskB` is Boltyn with {r} 9, one action point and an empty arsenal; `gearB` equips a piece the
+   way the build does. ALREADY DRIVEN elsewhere, so only cited here: Gauntlets and Helm of Unity, Springboard
+   Somersault (dorinthea.js). */
+const deskB = (c, me, foe) => c.acting(c.state(
+  Object.assign({name: "Boltyn", res: 9, ap: 1, hand: [], board: [], arsenal: null,
+                 deck: [c.card("Nimblism", 1, "dk"), c.card("Nimblism", 1, "dk2")]}, me || {}),
+  Object.assign({name: "Them", hp: 20, hand: [], board: []}, foe || {}), {actor: 0, turnPlayer: 0, turn: 3}));
+const gearB = (c, nm, uid) => {
+  const B = require("../../engine/build.js");
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+const PLAYB = (uid, from) => ({t: "play", uid, from: from || "hand"});
+
 module.exports = [
 
 {
@@ -595,6 +611,83 @@ module.exports = [
     "…with nothing to charge": false,
     "the Courage token lands either way": true
   }
+}
+,
+{
+  name: "\"if you've charged this turn\": Raydn and Valiant Thrust +3, Courageous Steelhand +3 to an attack",
+  why: "P11 — Raydn, Duskbane (0) and Valiant Thrust (4): \"If you've charged this turn, this gets +3{p}.\" " +
+       "Courageous Steelhand: \"If you've charged this turn, target attack gets +3{p}.\" — driven onto a plain " +
+       "6-power Brutal Assault, which reads no charge of its own. Each swung unblocked with and without a charge " +
+       "on the turn's record.",
+  run(c){
+    const H = ch => ({hist: {charged: ch}});
+    const raydn = ch => c.drive(deskB(c, Object.assign({gear: [gearB(c, "Raydn, Duskbane", "rd")]}, H(ch))),
+                                {t: "activate", uid: "rd", from: "gear"}).dmg;
+    const valiant = ch => c.drive(deskB(c, Object.assign({hand: [c.card("Valiant Thrust", 1, "vt")]}, H(ch))), PLAYB("vt")).dmg;
+    const steel = ch => {
+      let n = c.reduce(deskB(c, Object.assign({hand: [c.card("Brutal Assault", 1, "ba"), c.card("Courageous Steelhand", 1, "st")]}, H(ch))),
+                       PLAYB("ba"), 0);
+      return c.drive(c.passTo(n, "reaction"), PLAYB("st")).dmg;
+    };
+    return {"Raydn: [no charge, charged]": [raydn(0), raydn(1)],
+            "Valiant Thrust: [no charge, charged]": [valiant(0), valiant(1)],
+            "Brutal Assault + Steelhand: [no charge, charged]": [steel(0), steel(1)]};
+  },
+  want: {"Raydn: [no charge, charged]": [0, 3],
+         "Valiant Thrust: [no charge, charged]": [4, 7],
+         "Brutal Assault + Steelhand: [no charge, charged]": [6, 9]}
+},
+
+{
+  name: "Take Flight goes again only when it charges, and the yellow it charges lets Duty Bound Blitz in",
+  why: "P11 — Take Flight: \"you may charge your hero's soul. If you've charged this turn, this gets go again.\" " +
+       "Duty Bound Blitz: \"Play this only if a yellow card has been put into your soul this turn. Go again\". " +
+       "Charging a yellow Bolt of Courage pays Take Flight's go again and opens the Blitz; declining ends the turn.",
+  run(c){
+    const hand = () => [c.card("Take Flight", 1, "tf"), c.card("Bolt of Courage", 2, "y"),
+                        c.card("Duty Bound Blitz", 1, "db"), c.card("Nimblism", 3, "f")];
+    const tf = c.drive(deskB(c, {hand: hand()}), PLAYB("tf"), {charge: ["y"]});
+    const db = c.drive(tf.n, PLAYB("db"));
+    const no = c.drive(deskB(c, {hand: hand()}), PLAYB("tf"));
+    return {"charged: [action points, damage, soul]": [tf.ap, tf.dmg, tf.n.sides[0].soul.map(x => x.name).join(",")],
+            "…then Duty Bound Blitz: [action points, damage]": [db.ap, db.dmg],
+            "declined: [action points, damage]": [no.ap, no.dmg]};
+  },
+  want: {"charged: [action points, damage, soul]": [1, 4, "Bolt of Courage"],
+         "…then Duty Bound Blitz: [action points, damage]": [1, 5],
+         "declined: [action points, damage]": [0, 4]}
+},
+
+{
+  name: "Beaming Bravado is +1 only when the card it charges is yellow",
+  why: "P11 — \"you may charge your soul. If a yellow card is charged this way, this gets +1{p}.\" A 3-power " +
+       "Beaming Bravado charging a yellow Bolt of Courage, a red one, and nothing.",
+  run(c){
+    const go = (pitch, charge) => {
+      const r = c.drive(deskB(c, {hand: [c.card("Beaming Bravado", 1, "bb"), c.card("Bolt of Courage", pitch, "y")]}),
+                        PLAYB("bb"), {charge});
+      return [r.dmg, r.n.sides[0].soul.length];
+    };
+    return {"charging a yellow: [damage, soul]": go(2, ["y"]), "charging a red": go(1, ["y"]), "charging nothing": go(2, [])};
+  },
+  want: {"charging a yellow: [damage, soul]": [4, 1], "charging a red": [3, 1], "charging nothing": [3, 0]}
+},
+
+{
+  name: "every plain \"Go again\" in his deck hands the action point back",
+  why: "P11 — Flat Trackers (\"Destroy this: Create an Agility token. Go again\"), Garland of Spring (\"Destroy " +
+       "this: Gain {r}. Go again\", from 0{r}) and Edict of Steel (Sharpen, with Raydn to target) at one action point.",
+  run(c){
+    const ft = c.drive(deskB(c, {gear: [gearB(c, "Flat Trackers", "ft")]}), {t: "activate", uid: "ft", from: "gear"});
+    const gs = c.drive(deskB(c, {res: 0, gear: [gearB(c, "Garland of Spring", "gs")]}), {t: "activate", uid: "gs", from: "gear"});
+    const ed = c.drive(deskB(c, {gear: [gearB(c, "Raydn, Duskbane", "rd")], hand: [c.card("Edict of Steel", 1, "x")]}), PLAYB("x"));
+    return {"Flat Trackers: [action points, board, still worn]": [ft.ap, ft.n.sides[0].board.map(b => b.card.name).join(","), ft.n.sides[0].gear.length],
+            "Garland of Spring: [action points, resources, still worn]": [gs.ap, gs.n.sides[0].res, gs.n.sides[0].gear.length],
+            "Edict of Steel: [action points, Raydn's +1 counters]": [ed.ap, (ed.n.sides[0].counters.rd || {}).pow]};
+  },
+  want: {"Flat Trackers: [action points, board, still worn]": [1, "Agility", 0],
+         "Garland of Spring: [action points, resources, still worn]": [1, 1, 0],
+         "Edict of Steel: [action points, Raydn's +1 counters]": [1, 1]}
 }
 
 ];

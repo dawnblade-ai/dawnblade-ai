@@ -1,3 +1,15 @@
+## after v8.19 — Every card, every line: Boltyn and Lyath (P11; scenes only, no release)
+
+- **Eight new scenes, no engine change.** Every NEVER FIRED line WITNESS.md (v7.97) lists for the last two heroes was
+  probed first and played for real; none misbehaved. Boltyn (`tools/scenes/boltyn.js`, +4): "if you've charged this
+  turn" on Raydn, Valiant Thrust and Courageous Steelhand, with and without a charge; Take Flight going again only when
+  it charges, and the yellow it charges opening Duty Bound Blitz; Beaming Bravado +1 only for a yellow charge; the
+  go-agains of Flat Trackers, Garland of Spring and Edict of Steel. Lyath (`lyath.js`, +4): five go-agains (Stand Strong
+  with an aura of suspense); Mocking Blow +4 after Villainous Pose's boo and not after Sadistic Scowl; Short Shrift and
+  Wee Wrecking Ball growing once pumped, then crushing; Power Play from arsenal; Blade Beckoner Plating against a
+  weapon. Three sabotages caught (charged, booed, pumped). `c.drive` now settles a charge cost from `o.charge`. This
+  closes P6–P11: every hero's never-fired lines are driven or cited.
+
 ## after v8.19 — Every card, every line: Enigma, Dash and Azalea (P10; scenes only, no release)
 
 - **Eight new scenes, no engine change.** Every NEVER FIRED line WITNESS.md (v7.97) lists for these three heroes was

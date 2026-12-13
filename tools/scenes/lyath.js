@@ -18,6 +18,21 @@ function lyath(c){
                      RNG.make("scene-lyath"), {n: 0}).b;
 }
 
+/* P11 (WITNESS.md v7.97, "NEVER FIRED"): played for real through `c.drive` (runner.js). `deskL` is a plain desk at
+   {r} 9 and one action point — NOT his built side, so the halving above is out of these numbers on purpose. ALREADY
+   DRIVEN elsewhere, so only cited here: Blade Beckoner Helm (azalea.js, bravo.js), Titan's Fist, Goon Beatdown and
+   Goon Tactics (bravo.js), Walk in My Shoes (this file). */
+const deskL = (c, me, foe) => c.acting(c.state(
+  Object.assign({name: "Lyath", res: 9, ap: 1, hand: [], board: [], arsenal: null,
+                 deck: [c.card("Nimblism", 1, "dk"), c.card("Nimblism", 1, "dk2")]}, me || {}),
+  Object.assign({name: "Them", hp: 20, hand: [], board: []}, foe || {}), {actor: 0, turnPlayer: 0, turn: 3}));
+const gearL = (c, nm, uid) => {
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+const PLAYL = (uid, from) => ({t: "play", uid, from: from || "hand"});
+
 module.exports = [
 
 {
@@ -291,6 +306,88 @@ module.exports = [
     "3 to the hero halves nothing": 6,
     "the end of their next turn restores it": [6, 3]
   }
+}
+,
+{
+  name: "every plain \"Go again\" in his deck hands the action point back",
+  why: "P11 — Prime the Crowd, Sadistic Scowl, Villainous Pose and Booze! at one action point; Stand Strong " +
+       "(\"{r}{r}{r}, destroy this: Create a Confidence token. Activate this only if you control an aura of " +
+       "suspense. Go again\") with an Act of Glory on the board.",
+  run(c){
+    const out = {};
+    for(const [nm, pitch] of [["Prime the Crowd", 1], ["Sadistic Scowl", 1], ["Villainous Pose", 1], ["Booze!", 3]])
+      out[nm + ": action points after"] = c.drive(deskL(c, {hand: [c.card(nm, pitch, "x"), c.card("Nimblism", 3, "f")]}), PLAYL("x")).ap;
+    const aog = Object.assign({}, c.card("Act of Glory", 1), {uid: "ag"});
+    const ss = c.drive(deskL(c, {gear: [gearL(c, "Stand Strong", "ss")], board: [{uid: "ag", kind: "aura", card: aog}]}),
+                       {t: "activate", uid: "ss", from: "gear"});
+    out["Stand Strong: [action points, resources, token made]"] =
+      [ss.ap, ss.n.sides[0].res, ss.n.sides[0].board.some(b => b.card.name === "Confidence")];
+    return out;
+  },
+  want: {"Prime the Crowd: action points after": 1, "Sadistic Scowl: action points after": 1,
+         "Villainous Pose: action points after": 1, "Booze!: action points after": 1,
+         "Stand Strong: [action points, resources, token made]": [1, 6, true]}
+},
+
+{
+  name: "Mocking Blow is +4 once the crowd has booed him: Villainous Pose boos, Sadistic Scowl does not",
+  why: "P11 — Mocking Blow (1): \"If you've been booed this turn, this gets +4{p}.\" At level life (so its own boo " +
+       "does not fire), after Villainous Pose (+4, \"The crowd boos you.\") it is 1+4+4; after Sadistic Scowl (+5, " +
+       "no boo) it is 1+5.",
+  run(c){
+    const go = pump => {
+      const a = c.drive(deskL(c, {hp: 20, hand: [c.card(pump, 1, "p"), c.card("Mocking Blow", 1, "mb"), c.card("Nimblism", 3, "f")]}), PLAYL("p"));
+      return c.drive(a.n, PLAYL("mb")).dmg;
+    };
+    return {"after Villainous Pose": go("Villainous Pose"), "after Sadistic Scowl": go("Sadistic Scowl")};
+  },
+  want: {"after Villainous Pose": 9, "after Sadistic Scowl": 6}
+},
+
+{
+  name: "Short Shrift and Wee Wrecking Ball grow once pumped, and then they crush",
+  why: "P11 — \"If this has {p} greater than its base, it gets +1{p}. Crush - When this deals 4 or more damage to a " +
+       "hero, …\" (Short Shrift: they discard a card; Wee Wrecking Ball: destroy a card in their arsenal). After " +
+       "Villainous Pose (+4) each is 3+4+1 and crushes; plain, each is a 3 and crushes nothing.",
+  run(c){
+    const go = (nm, pumped) => {
+      const foe = {hp: 30, hand: [c.card("Nimblism", 1, "o1")], arsenal: c.card("Nimblism", 2, "oa")};
+      let g = deskL(c, {hand: [c.card("Villainous Pose", 1, "vp"), c.card(nm, 2, "x"), c.card("Nimblism", 3, "f")]}, foe);
+      if(pumped) g = c.drive(g, PLAYL("vp")).n;
+      const r = c.drive(g, PLAYL("x"));
+      return [r.dmg, r.n.sides[1].hand.length, !!r.n.sides[1].arsenal];
+    };
+    return {"Short Shrift [damage, their hand, their arsenal]: pumped": go("Short Shrift", true),
+            "…plain": go("Short Shrift", false),
+            "Wee Wrecking Ball [damage, their hand, their arsenal]: pumped": go("Wee Wrecking Ball", true),
+            "…plain ": go("Wee Wrecking Ball", false)};
+  },
+  want: {"Short Shrift [damage, their hand, their arsenal]: pumped": [8, 0, true],
+         "…plain": [3, 1, true],
+         "Wee Wrecking Ball [damage, their hand, their arsenal]: pumped": [8, 1, false],
+         "…plain ": [3, 1, true]}
+},
+
+{
+  name: "Power Play is +5 from the arsenal; Blade Beckoner Plating is +1 against a weapon",
+  why: "P11 — Power Play (3): \"If this was played from arsenal, it gets +5{p}.\" Blade Beckoner Plating (1{d}): " +
+       "\"This gets +1{d} while defending a weapon attack.\" — blocking a charged Raydn (3) and a charged Valiant " +
+       "Thrust (7, an action card).",
+  run(c){
+    const pp = from => c.drive(deskL(c, from === "arsenal" ? {arsenal: c.card("Power Play", 1, "x")} : {hand: [c.card("Power Play", 1, "x")]}),
+                               PLAYL("x", from)).dmg;
+    const foe = () => ({gear: [gearL(c, "Blade Beckoner Plating", "pl")]});
+    const wpn = c.drive(deskL(c, {gear: [gearL(c, "Raydn, Duskbane", "rd")], hist: {charged: 1}}, foe()),
+                        {t: "activate", uid: "rd", from: "gear"}, {blocks: ["pl"]});
+    const act = c.drive(deskL(c, {hand: [c.card("Valiant Thrust", 1, "vt")], hist: {charged: 1}}, foe()),
+                        PLAYL("vt"), {blocks: ["pl"]});
+    return {"Power Play: [from hand, from arsenal]": [pp("hand"), pp("arsenal")],
+            "Plating vs Raydn: [worth, damage]": [wpn.worth.pl, wpn.dmg],
+            "Plating vs Valiant Thrust: [worth, damage]": [act.worth.pl, act.dmg]};
+  },
+  want: {"Power Play: [from hand, from arsenal]": [3, 8],
+         "Plating vs Raydn: [worth, damage]": [2, 1],
+         "Plating vs Valiant Thrust: [worth, damage]": [1, 6]}
 }
 
 ];

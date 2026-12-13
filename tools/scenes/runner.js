@@ -90,7 +90,8 @@ function ctx(){
     },
     /* P10: play or activate ONE thing for seat 0 and run it to its end, for real. A prompt takes its
        first answer (a "pick" picks its first card); at the defend step seat 1 blocks with `o.blocks`
-       (uids; their live worth is read first); in the reaction step `o.react(n)` acts once for seat 1;
+       (uids; their live worth is read first); in the reaction step `o.react(n)` acts once for seat 1; a cost
+       charges `o.charge` (uids, in order) and declines every other optional cost (P11);
        it stops when the chain is closed and the layer is empty. Returns {n, dmg, worth, ap}. (fai.js,
        briar.js and gravy.js keep their own P9 copies; new scenes use this one.) */
     drive: (g, A, o) => {
@@ -100,7 +101,17 @@ function ctx(){
       if(n.error) throw new Error("the scene proposed an illegal action: " + n.error);
       n = n.state;
       let blocked = false, reacted = false;
+      const charge = (o.charge || []).slice();
       for(let i = 0; i < 80 && !n.over; i++){
+        /* P11: a cost settled before resolution — charge `o.charge`'s uids in order, then decline the rest */
+        if(n.pending){
+          const k = n.pending.kind, s = n.pending.seat || 0;
+          const x = J.reduce(n, k === "charge" ? (charge.length ? {t: "charge", uid: charge.shift()} : {t: "charge"})
+                              : k === "boost" || k === "addPay" ? {t: k, yes: false}
+                              : k === "fuse" ? {t: "fuse", uid: null} : {t: "payConfirm"}, s);
+          if(x.error) throw new Error("the scene could not settle a " + k + ": " + x.error);
+          n = x.state; continue;
+        }
         if(n.prompt){
           const s = n.prompt.side || 0;
           if(n.prompt.tag === "pick"){ n = J.reduce(J.reduce(n, {t: "promptSel", i: 0}, s).state, {t: "promptConfirm"}, s).state; continue; }
