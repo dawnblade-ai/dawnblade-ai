@@ -3291,6 +3291,21 @@ const arsTurnPays = (g, seat, uid) => {
   const c = sd.arsenal;
   return {pays: !!c && !c._faceUp && PR.arsGrantMet(c, op[1]), cost: +ab.cost || 0, uid: c ? c.uid : null};
 };
+/* A PIECE THAT LOADS THE ARSENAL FROM THE HAND AND GIVES THE POINT BACK (SPXLOADFIRST, v8.15). For
+   `sparring.js`, which reads no card text: the seat's gear whose ability's whole payload is
+   `fx.arsenalPut` (Death Dealer: "If you have no cards in your arsenal, you may put an arrow card from
+   your hand face-up into your arsenal. If you do, draw a card. Go again"), with go again, in uid order.
+   Each answer carries the printed cost and the hand cards the put admits (`prompts.promptFilter`, the
+   matcher the put's own pick uses) and whether using it destroys the piece (`sd`). Whether it is usable NOW is `legal`'s (`effects.arsNoOpWhy`). */
+const arsLoadPieces = (g, seat) => {
+  const sd = at(g, seat);
+  return (sd.gear || []).filter(x => x && x.powCard).slice().sort((a, b) => (+a.uid || 0) - (+b.uid || 0)).map(x => {
+    const fx = PR.fxParse(x.powCard), ap = fx.arsenalPut;
+    if(!ap || !fx.ga) return null;
+    const ok = PM.promptFilter(ap.filter || {});
+    return {uid: x.uid, cost: +x.powCard.cost || 0, destroys: !!x.powCard.sd, takers: (sd.hand || []).filter(c => c && ok(c)).map(c => c.uid)};
+  }).filter(Boolean);
+};
 /* ---- WHAT DOES A CHARGE DO FOR THIS PLAY? (v5.41, QUEUE v4 H6) -------
    `keepsActionPoint`'s sibling, for `sparring.js`, which reads no card
    text. Boltyn's deck turns on "if you've charged this turn" (`charged`,
@@ -6413,7 +6428,7 @@ function moves(g, seat){
 }
 
 return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, arsLoadPieces, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

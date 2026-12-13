@@ -191,7 +191,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER");
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), arsKeepOn = subGate("SPXARSKEEP"), loadFirstOn = subGate("SPXLOADFIRST"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER");
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -239,6 +239,16 @@ function pitchPick(sd, self, o, keep, need){
     .sort((a, b) => num(b, "pitch") - num(a, "pitch") || num(a, "power") - num(b, "power") || byUid(a, b))[0] || null;
 }
 
+/* SPXARSKEEP's pick: the hand attack the arsenal step would store, ranked as that step ranks it. */
+function arsKeepOf(g, seat, card, o){
+  const sd = g.sides[seat], sel = sd.paySel || [];
+  const pw = c => { const v = J.arsenalPower(g, seat, c.uid); return v == null ? num(c, "power") : v; };
+  const best = (sd.hand || []).filter(c => c && (!card || c.uid !== card.uid) && sel.indexOf(c.uid) < 0)
+    .filter(c => J.arsenalUsable(g, seat, c.uid) && J.arsenalAttack(g, seat, c.uid))
+    .filter(c => !arsPayOn(g, seat) || J.arsenalPayable(g, seat, c.uid, cfg(o).maxPitch))
+    .sort((a, b) => pw(b) - pw(a) || byUid(a, b))[0];
+  return best ? best.uid : null;
+}
 const BOOST_SHARE = 1/2;
 function payAction(g, seat, p, o){
   const sd = g.sides[seat];
@@ -471,7 +481,16 @@ function payAction(g, seat, p, o){
   const gr = gate ? null : J.grantReserve(g, seat, p.card);
   const held = gr && gr.filter(k => (sd.paySel || []).indexOf(k.uid) < 0 && jointly(sd, p.card, k, o, owe))
     .sort((a, b) => b.power - a.power || a.cost - b.cost || byUid(a, b))[0];
-  const keep = gate || (held ? [held.uid] : null);
+  /* THE CARD THE ARSENAL STEP WILL WANT STAYS IN THE HAND (SPXARSKEEP, v8.15, S2 round 1). STRATEGY.md's
+     candidate: Azalea's arsenal plays per turn, 1.16 in her wins and 0.63 in her losses (d +2.30). A census
+     (202 of her turns, 5 foes): her turn began with an EMPTY arsenal 111 times, and the arsenal step was asked
+     only 94 times, because the hand was spent by the end phase, arrows pitched to pay for the turn. On her own
+     turn, when the arsenal will end it empty (it is empty now, or this payment plays its card), the best attack
+     the step would store (`judge.arsenalUsable`, `arsenalAttack`, `arsenalPower`) is passed over while the rest
+     of the hand can still pay, the gate's and the grant's keep shape. */
+  const ak = !gate && !held && arsKeepOn(g, seat) && g.turnPlayer === seat
+    && (!sd.arsenal || (p.card && sd.arsenal.uid === p.card.uid)) ? arsKeepOf(g, seat, p.card, o) : null;
+  const keep = gate || (held ? [held.uid] : ak ? [ak] : null);
   /* THE CARD A DISCARD COST NAMED IS NOT PITCHED (v6.64). `legal` refuses it (v4.87: pitched, the
      cost it was named for has nothing left to spend), and the payment never offered it until five
      Frostbites made Carrion Crown's free draw cost 5: Gravy named Cutty Shark for the discard, and
@@ -480,7 +499,7 @@ function payAction(g, seat, p, o){
   const pz = g._discCostUid != null ? {...sd, paySel: [...(sd.paySel || []), g._discCostUid]} : sd;
   const c = pitchPick(pz, p.card, o, keep, owe);
   /* the call names the gate, or the grant's attack, only when keeping it changed the card pitched */
-  if(c && keep){ const plain = pitchPick(pz, p.card, o); if(plain && plain.uid !== c.uid) return tag(gate ? "gateKeep" : "grantKeep", {t: "paySel", uid: c.uid}); }
+  if(c && keep){ const plain = pitchPick(pz, p.card, o); if(plain && plain.uid !== c.uid) return tag(gate ? "gateKeep" : held ? "grantKeep" : "arsKeep", {t: "paySel", uid: c.uid}); }
   /* Unreachable after a play this policy proposed — `legal` guarantees
      the hand covers the cost. It is here for a payment the policy did not
      open: a human who taps a card and hands the seat over mid-decision
@@ -862,6 +881,21 @@ function offence(g, seat, o){
      when `judge.arsTurnPays` says the rider applies, the card is an attack `legal` lets the seat
      play from the arsenal now, and the pool and hand cover both the {r}{r} and the attack's cost
      (go again gives the action point back). Not turned at all when the rider would not apply. */
+  /* AN EMPTY ARSENAL IS LOADED BEFORE THE TURN IS SPENT (SPXLOADFIRST, v8.15, S2 round 1). STRATEGY.md's
+     candidate: Azalea's arsenal plays per turn (wins 1.16, losses 0.63, d +2.30). A census (202 of her turns,
+     5 foes): 84 began with an empty arsenal and an arrow in hand, and Death Dealer loaded one on 51 of them;
+     on the rest a go-again non-attack went first and the {r} was gone by the time the gear fallback asked.
+     A piece that loads the arsenal from the hand and gives the point back (`judge.arsLoadPieces`) is used
+     first, when `legal` says it would load a card and the seat can pay for the piece and for one card it
+     admits; a piece that is not destroyed by its use goes before one that is. */
+  if(loadFirstOn(g, seat) && g.turnPlayer === seat && !g.sides[seat].arsenal){
+    const sd = g.sides[seat];
+    const lp = J.arsLoadPieces(g, seat).filter(x => x.takers.length)
+      .sort((a, b) => (a.destroys - b.destroys) || (a.cost - b.cost) || byUid(a, b))
+      .find(x => legal(g, {t: "activate", uid: x.uid}, seat)
+        && x.takers.some(u => { const t = (sd.hand || []).find(c => c && c.uid === u); return t && affordsBoth(sd, x.cost, t, o); }));
+    if(lp) return tag("loadFirst", {t: "activate", uid: lp.uid});
+  }
   if(flipOn(g, seat) && legal(g, {t: "activate", from: "hero", uid: "hpow"}, seat)){
     const ft = J.arsTurnPays(g, seat, "hpow"), sd = g.sides[seat];
     if(ft && ft.pays && sd.arsenal && num(sd.arsenal, "power") > 0 && legal(g, {t: "play", uid: ft.uid, from: "arsenal"}, seat)
@@ -2171,6 +2205,8 @@ const CALL_WHY = {
   gateColour: "Charge a COLOUR card. A card in your hand only plays once a COLOUR card has gone into your soul this turn.",
   gateKeep: "Pitch a different card. The card you are waiting to play, and the colour you need to charge, stay in your hand.",
   grantKeep: "Pitch a different card. The attack this card pumps stays in your hand.",
+  loadFirst: "Load your arsenal from your hand first: the ability gives the action point back, and the card is ready to play.",
+  arsKeep: "Pitch a different card. Your best attack stays in hand for the arsenal at the end of your turn.",
   gateFirst: "Lead with the attack your charge pumps. Pumped, it can take go again, and the card you are holding plays after it.",
   chargeNone: "Don't charge. There is no card worth giving up.",
   chargeMore: "Charge another Light card. It is not needed for what comes next, and every Light card charged adds power to your attacks this chain.",
