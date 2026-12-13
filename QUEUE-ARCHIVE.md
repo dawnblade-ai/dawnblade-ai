@@ -1,5 +1,25 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 95 — CEO session_013xG9xAXPQo2PX2iBEu8RtF, 2026-12-13, at v8.19 + 7453f24)
+
+**MODEL: opus · EFFORT: high · NOW: P5c — CR gaps, chapter 1 part 1 (CR 1.0–1.4, 59 GAPs).**
+
+**DONE (handoff 95): P11, on main as 7453f24 (scenes only, NO release: APP_VER stays v8.19, server untouched). P6–P11 CLOSED.**
+Probed every NEVER FIRED line of boltyn (12) and lyath (18): NONE misbehaved. Eight scenes: boltyn.js +4 ("if you've charged" on
+Raydn / Valiant Thrust / Courageous Steelhand; Take Flight charges a yellow, goes again, opens Duty Bound Blitz; Beaming Bravado +1
+only for yellow; Flat Trackers / Garland / Edict go again), lyath.js +4 (five go-agains incl. Stand Strong with Act of Glory; Mocking
+Blow +4 after Villainous Pose's boo, not after Sadistic Scowl; Short Shrift and Wee Wrecking Ball pumped then crush; Power Play from
+arsenal; Blade Beckoner Plating vs a weapon). Cited only: Unity pieces + Springboard (dorinthea.js), Blade Beckoner Helm, Titan's Fist,
+Goons (bravo.js), Walk in My Shoes. Three sabotages caught (charged, booed, pumped). `c.drive` now settles a charge cost from
+`o.charge` (uids; other optional costs declined). Cold judge (sonnet): PASS. Gate: 5249 tests 0 fail 5 skipped (after splitting one
+scene's observation: `test/scenes.test.js` wants >= 2 checks a scene), fairness clean, scenes 179.
+
+**NOW — P5c (opus · high):** CR 1.0–1.4 GAPs (`sed -n "/^## Chapter 1/,/^## Chapter 2/p" CR-COVERAGE.md | grep -E "^\| *1\.[0-4]\b"`),
+the P5a/P5b recipe (grep QUEUE-ARCHIVE.md "HANDOFF 83"): for each rule, the engine obeys it (cite it in the source comment that does
++ a drill), approximates it (a `tools/approx.js` record, verbatim quote), or it is a definition no code needs (a named not-relevant
+reason in `tools/cr-census.js`, if it offers one). Regenerate CR-COVERAGE.md; 1.0–1.4 GAP -> 0. A real bug found = a release.
+THEN P5d (CR 1.5–1.15, 139 GAPs; split it if it won't fit), P5e (ch 2, 92), P5f (ch 3, 96).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 92 — CEO session_013xG9xASrK7bt8hbjqR1e2s, 2026-12-13, at v8.18)
 
 **MODEL: opus · EFFORT: medium · NOW: P9 — every card, every line: gravy, fai, briar (the P8 recipe), plus Mournful Casket.**
