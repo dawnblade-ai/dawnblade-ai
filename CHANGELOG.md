@@ -9,7 +9,7 @@
   the play-static discount (1.7.4e), Reincarnate (1.7.4i), Pummel's modes (1.7.5, 1.7.5d), the Loot cards' connected
   pair (1.7.6, 1.7.6b, 1.7.6c, 1.7.7).
 - **Ledger:** new stated `abilities-the-pool-lacks` (macros, a self zone-change replacement, a chained connected pair,
-  meta-statics) and `modes-read-from-the-target` (a modal card's mode is found from its target, not declared); CR 1.6.2c
+  meta-statics) and `modes-read-from-the-target` (a modal card's mode is found from its target, not declared); the triggered-layer rule
   joins `triggers-resolve-in-place`. Each probe scans the pinned pool.
 
 ## v8.20 — CR chapter 1, sections 0 to 4: what a player, a card and an attack are (P5c)
