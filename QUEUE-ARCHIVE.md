@@ -1,5 +1,30 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 81 — CEO session_013xG9xADSf4sRgijohHaHgX, 2026-12-13, at v8.09)
+
+**MODEL: opus · EFFORT: high · NOW: P5a, the CR gaps of chapters 5 and 9 (layers, cards and abilities; twin-cards), 70 GAP. Then P5b (opus · high).**
+
+**DONE (handoff 81, v8.09 live): P4b, CR chapter 7.** `CR-COVERAGE.md` chapter 7: 37 GAP -> **0** (59 guarded, 18 ledger, 5
+drill-only, unchanged). **One real bug fixed (CR 7.5.2b):** an attack on an ally that was gone before the damage step still recorded a
+5-damage HIT (on-hit, crush, hit counts fired off nothing); `judge.strike` now deals 0 (guard right after `let total`). How the rest was
+done: quotes at `judge.js` (the chainCards site in the attack declaration, the proxy `inPlay` line, the spectra clear, `afterDefenders`'
+pop, `strike`, `closeChain`, `resolveHeld`), `priority.js` (toReaction/toDamage/toResolution, the pass-walk header) and `effects.js`
+(Unity); drills in the new `test/cr7.test.js` (8, a driven chain each; sabotaged: the 7.5.2b guard, the damage step's priority) plus two
+renamed (`test/judge.test.js` phantasm pop = 7.2.2d, `test/defstatic.test.js` Unity = 7.0.5e). Five ledger records, all stated, probes
+in `test/approx.test.js`: `chain-opens-at-the-attack-step`, `chain-time-words-unrefused` (pins the 4 pool cards), `chain-link-lki-and-
+layer-tags`, `no-effect-puts-an-attacker-or-defender`, `one-attack-target-each`. Pins: approx 69->74 (stated 31), crindex 186 rules /
+174 guarded / 9 drill-only / prose 0. **Trap met:** a probe's assert MESSAGE naming "CR 7.0.2a" counts as a drill site (drill-only in
+crindex); harmless, since the census ranks the ledger first. A `ty` entry reads "Attack Reaction", so test types with a regex.
+
+**NOW — P5a (opus · high): CR chapters 5 + 9.** `CR-COVERAGE.md:484–547` (chapter 5, 53 GAP: declaring method, costs, X, targets
+5.1.3–5.1.4, the stack and abilities) and `:958–` (chapter 9, 17 GAP: twin-cards 9.1.4…; check relevance first, the census says the pool
+has a Transcend/double-faced card). Same method as P4a/P4b: quote at the engine site (`judge.js` doPlay/commitPlay/`resolveHeld`,
+`priority.js`, `parser.js` costs), drive it in a new `test/cr5.test.js` (copy `test/cr7.test.js`'s `table()`/`walk()`), or an honest
+ledger record with a pool-scan probe (pins: `test/approx.test.js` ~:294 record count, ~:367 stated; `test/crindex.test.js` ~:138).
+Regenerate: `node tools/cr-census.js`, `node tools/crindex.js`. **P5 IS SPLIT (CEO default, user may overrule):** chapters 1–3, 5, 6, 9
+hold 537 GAPs, about ten threads at this pace. Order: P5a ch 5 + 9 (70) → P5b ch 6, effects (81) → then P6–P11 (every card); chapters
+1–3 (386 GAP, mostly definitions: concepts, properties, zones) move after P11 as P5c–P5f, so the card sweep is not starved.
+RUN ORDER: … P4a ✅ (v8.08) → P4b ✅ (v8.09) → **P5a** → P5b → P6 … P11 → P5c–f → P12 …
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 80 — CEO session_013xG9xCdogDJV2RaiaN352H, 2026-12-12, at v8.08)
 
 **MODEL: opus · EFFORT: high · NOW: P4b, the CR gaps of chapter 7, combat (`ALPHA-TIMELINE.md:181`). Then P5 (opus · high).**
