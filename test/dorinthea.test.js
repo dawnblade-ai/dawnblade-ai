@@ -622,7 +622,7 @@ test("the schedules are NOT on-play ops — runOps must never see them", {skip},
   assert.ok(!kinds.includes("wipePowIfIdle"), "nor is an end-phase schedule");
 });
 
-test("the SECOND hit each turn earns the counter — not the first, not the third", {skip}, () => {
+test("the SECOND hit each turn earns the counter — not the first, not the third (CR 6.6.1b, 6.6.5d)", {skip}, () => {
   const blade = bladeOf(buildOf("dorinthea"));
   const pow = g => (g.sides[0].counters[blade.uid] || {}).pow || 0;
   let g = swing({});          assert.strictEqual(pow(g), 0, "one hit earns nothing");

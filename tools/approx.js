@@ -144,7 +144,7 @@ const APPROX = {
       "instant prevention meets an instant that deals damage, the measurement moves."},
 
 "simultaneous-trigger-order": {
-  status:"stated", cr:"CR 4.1.8a", board:"both", since:"v2.45", swept:"v5.11",
+  status:"stated", cr:"CR 4.1.8a CR 6.6.6b", board:"both", since:"v2.45", swept:"v5.11",
   claim:"Simultaneous triggers resolve in a fixed order. CR 4.1.8a hands "+
         "the order to the turn-player, and no sheet asks.",
   why:"MEASURED AT v5.09-v5.11, EVERY EVENT AT ONCE. A scratch copy of the engine "+
@@ -653,6 +653,22 @@ const APPROX = {
       "(CR 6.4.10b) or a cut to another prevention (CR 6.4.10g), and the standard replacements all change an arcane "+
       "number, a blood-debt loss or a deck top, none of which a prevention or a second replacement touches before "+
       "the event. The probe pins the pool's 'instead' and 'enters the arena with' printings and the absences."},
+
+"triggers-resolve-in-place": {
+  status:"stated", cr:"CR 6.6.1 CR 6.6.1c CR 6.6.1d CR 6.6.2 CR 6.6.2a CR 6.6.4 CR 6.6.5 CR 6.6.5f CR 6.6.6 CR 6.6.6a",
+  board:"both", since:"v8.13", swept:"v8.13",
+  claim:"A triggered effect makes no triggered-layer. When its event happens, its abilities run where the engine "+
+        "makes the event (a play, a hit, a removal, the start or end of a phase), and its parameters are chosen "+
+        "there. An inline trigger ('When [CONDITION] [EFFECT]') is read as a conditional discrete effect, once, as "+
+        "it is generated (CR 6.1.3, drilled). A trigger whose condition is met but whose ability finds nothing "+
+        "(a counter clock with no counter to remove) does not spend its once-per-turn limit.",
+  why:"With no layer there is no priority window between a trigger and its resolution (`spectra-trigger-at-once`, "+
+      "`layer-resolves-in-one-body`), and nothing in the pool answers a triggered-layer on the stack. A pool trigger "+
+      "that takes a target names a hero (always there at a two-seat table) or, once, 'target equipment they control' "+
+      "(Buckling Blow): with none, nothing happens, which is what CR 6.6.6a's layer that 'ceases to exist' does. No "+
+      "pool card prevents a trigger (CR 6.6.5f). The unspent limit (CR 6.6.1c: the trigger, not its 'if you do') "+
+      "never shows: every clock the pool prints enters the arena with a counter and is destroyed at the removal that "+
+      "empties it (CR 6.6.5c), and no card makes a Hyper Driver token, so no clock lives empty. The probe pins these."},
 
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",

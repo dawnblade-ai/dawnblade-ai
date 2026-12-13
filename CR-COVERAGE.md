@@ -25,11 +25,11 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 3 Zones | 109 | 1 | 10 | 2 | 0 | 0 | 96 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
-| 6 Effects | 90 | 0 | 33 | 37 | 0 | 0 | 20 |
+| 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 36 | 7 | 0 | 3 | 293 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 254 | 139 | 1 | 8 | 699 |
+| **all** | 1203 | 102 | 263 | 150 | 1 | 8 | 679 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -489,34 +489,9 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 6 — Effects
 
-**guarded (33):** 6.1.1, 6.1.2, 6.1.3, 6.2.1, 6.2.2, 6.2.2a, 6.2.2b, 6.2.2d, 6.2.3, 6.2.3a (via 6.2.3), 6.2.3b (via 6.2.3), 6.2.3c, 6.2.3d, 6.2.4, 6.3.1, 6.3.2, 6.3.3, 6.4.1, 6.4.2, 6.4.2a, 6.4.2b, 6.4.3, 6.4.4, 6.4.5, 6.4.6, 6.4.7, 6.4.7a, 6.4.7b, 6.4.10c, 6.4.10i, 6.4.10j, 6.5.5, 6.5.6
+**guarded (42):** 6.1.1, 6.1.2, 6.1.3, 6.2.1, 6.2.2, 6.2.2a, 6.2.2b, 6.2.2d, 6.2.3, 6.2.3a (via 6.2.3), 6.2.3b (via 6.2.3), 6.2.3c, 6.2.3d, 6.2.4, 6.3.1, 6.3.2, 6.3.3, 6.4.1, 6.4.2, 6.4.2a, 6.4.2b, 6.4.3, 6.4.4, 6.4.5, 6.4.6, 6.4.7, 6.4.7a, 6.4.7b, 6.4.10c, 6.4.10i, 6.4.10j, 6.5.5, 6.5.6, 6.6.1a, 6.6.1b, 6.6.3, 6.6.3a, 6.6.5a, 6.6.5b, 6.6.5c, 6.6.5d, 6.6.5e
 
-**approx-ledger (37):** 6.2.2c, 6.2.5, 6.2.5a, 6.3.2a, 6.3.2b, 6.3.2c, 6.3.3a, 6.3.4, 6.3.4a, 6.3.4b, 6.3.4c, 6.3.5, 6.3.5a, 6.3.5b, 6.3.6, 6.3.7, 6.4.1a, 6.4.8, 6.4.8a, 6.4.9, 6.4.10 (via 6.4.10a), 6.4.10a, 6.4.10b, 6.4.10d, 6.4.10e, 6.4.10f, 6.4.10g, 6.4.10h, 6.4.11, 6.5.1, 6.5.2, 6.5.2a, 6.5.2b, 6.5.3, 6.5.4, 6.5.7, 6.5.8
-
-**GAP (20):**
-
-| rule | docs | text (first 160 characters) |
-|---|---|---|
-| 6.6.1 |  | A triggered effect is an effect that can be triggered to put a triggered-layer on the stack. Triggered effects are typically written in the format "[LIMIT?] (W… |
-| 6.6.1a |  | The LIMIT (if any) specifies the trigger limit, which is the maximum number of times the effect can be triggered. If there is no limit, the effect can be trigg… |
-| 6.6.1b |  | The ORDINAL (if any) is one or more ordinal numbers that specify which event(s) within the given duration will match the trigger condition. |
-| 6.6.1c |  | The EVENT and/or STATE specifies the event- and/or state-trigger condition that triggers the effect and creates a triggered-layer. If the triggered condition d… |
-| 6.6.1d |  | The ABILITIES specifies the resolution abilities of the triggered-layer created by the effect. When the triggered-layer resolves, the resolution abilities of t… |
-| 6.6.2 |  | An inline-triggered effect is a discrete triggered effect that can only trigger when it is generated. Inline-triggered effects are typically written in the for… |
-| 6.6.2a |  | An inline-triggered effect does not trigger retroactively if the condition is met after the effect is generated. |
-| 6.6.3 |  | A delayed-triggered effect is a layer-continuous triggered effect. Delayed triggered effects typically contain, but do not start with the phrase "(when / whene… |
-| 6.6.3a |  | A delayed triggered effect always specifies its duration, unless it is conditional on a change in phase (end of turn) or step (combat chain closes), in which c… |
-| 6.6.4 |  | A static-triggered effect is a static-continuous triggered effect. Static triggered effects typically start with the phrase "[LIMIT?] (When / Whenever)" or "At… |
-| 6.6.5 |  | If a game event or game state meets a triggered effect's trigger condition, the effect is considered triggered. When an effect is triggered, it creates a trigg… |
-| 6.6.5a |  | A triggered effect must exist during an event or state that meets its trigger condition, for it to be triggered. If a triggered effect is generated after the e… |
-| 6.6.5b |  | An event-based triggered effect only triggers if an event that meets the triggered condition occurs. If the event is modified before it occurs and no longer me… |
-| 6.6.5c |  | A state-based triggered effect triggers if the game state did not initially meet the trigger condition, then changes and meets the trigger condition. If a stat… |
-| 6.6.5d |  | If the trigger condition is preceded by an ordinal relative to a specified duration, the effect will only trigger on that ordinal of time the condition would b… |
-| 6.6.5e |  | If the triggered effect is triggered, but it would exceed the maximum number of times specified by the trigger limit (if any), the triggered-layer is not creat… |
-| 6.6.5f |  | If the triggered effect is triggered, but there is an effect that prevents it from triggering, the triggered-layer is not created and will not be added to the … |
-| 6.6.6 |  | When a triggered-layer is created, it is added to the stack before the next player receives priority as a game state process. |
-| 6.6.6a |  | When a triggered-layer is added to the stack, the player that controls the effect must declare the parameters of all abilities of that layer. If the card has a… |
-| 6.6.6b |  | If two or more triggered-layers would have been created, the turn-player selects a player, then each player in clockwise order adds all pending triggered-layer… |
+**approx-ledger (48):** 6.2.2c, 6.2.5, 6.2.5a, 6.3.2a, 6.3.2b, 6.3.2c, 6.3.3a, 6.3.4, 6.3.4a, 6.3.4b, 6.3.4c, 6.3.5, 6.3.5a, 6.3.5b, 6.3.6, 6.3.7, 6.4.1a, 6.4.8, 6.4.8a, 6.4.9, 6.4.10 (via 6.4.10a), 6.4.10a, 6.4.10b, 6.4.10d, 6.4.10e, 6.4.10f, 6.4.10g, 6.4.10h, 6.4.11, 6.5.1, 6.5.2, 6.5.2a, 6.5.2b, 6.5.3, 6.5.4, 6.5.7, 6.5.8, 6.6.1, 6.6.1c, 6.6.1d, 6.6.2, 6.6.2a, 6.6.4, 6.6.5, 6.6.5f, 6.6.6, 6.6.6a, 6.6.6b
 
 ## Chapter 7 — Combat
 

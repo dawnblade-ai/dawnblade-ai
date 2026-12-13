@@ -1,3 +1,15 @@
+## v8.13 — Effects, part three: triggered effects (P5b3)
+
+- **CR chapter 6 has no gap left** (`CR-COVERAGE.md`: 6.6 20 GAP -> 0; chapter 6 now 42 guarded, 48 ledger, 0 GAP). A trigger
+  limit stops the second trigger (Malefic Incantation, Hyper Driver); an ordinal fires on its ordinal only (the Dawnblade's
+  second hit, Briar's second non-attack action); a clock's "when this has none" fires when the count changes to none; a hit
+  prevented to 0 fires no on-hit; a Runechant made by an attack's play does not answer that play; Intimidate's return waits
+  for the end phase, fires once, and is spent. Each is quoted verbatim where the engine does it and driven by a drill (two
+  new in `test/cr6.test.js`, each sabotaged and caught; four existing drills now name their rules). No rules change.
+- **One honest ledger record** (`tools/approx.js`, `triggers-resolve-in-place`, stated, with a pool-scan probe): a trigger
+  makes no triggered-layer and resolves where its event happens; nothing in the pool can tell. The order of simultaneous
+  triggers (`simultaneous-trigger-order`) now names CR 6.6.6b too.
+
 ## v8.12 — Effects, part two: replacement and prevention (P5b2)
 
 - **Replacement and prevention in CR chapter 6 have no gap left** (`CR-COVERAGE.md`, 6.4–6.5: 35 GAP -> 0; chapter 6 now

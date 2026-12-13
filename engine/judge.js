@@ -6101,7 +6101,11 @@ function doEndTurn(g, seat){
      putting it in the wrong place would never have been noticed.
 
      CR 4.1.8a orders simultaneous triggers by the turn-player and this
-     reducer does not model that choice. The order therefore lives in the
+     reducer does not model that choice. CR 6.6.6b: "If two or more
+     triggered-layers would have been created, the turn-player selects a
+     player, then each player in clockwise order adds all pending
+     triggered-layers they control onto the stack in an order they choose,
+     starting with the selected player." (`simultaneous-trigger-order`) The order therefore lives in the
      shared body, where two callers cannot drift out of agreement about
      it — which is what "the same order on both boards" used to mean and
      could not enforce. */

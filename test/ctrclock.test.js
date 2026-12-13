@@ -212,7 +212,7 @@ const freshLayer = n => ({...n, phase: "action", step: "layer", priority: 0, pas
                           chain: [], chainCards: [], pend: null, _doBoost: true,
                           sides: n.sides.map((s, i) => i === 0 ? {...s, weaponUsed: {}} : s)});
 
-test("DRIVEN: a Hyper Driver spends a steam counter per boost, pays {r}, and DIES when empty", {skip}, () => {
+test("DRIVEN: a Hyper Driver spends a steam counter per boost, pays {r}, and DIES when empty (CR 6.6.5c)", {skip}, () => {
   H.db();
   const drv = mk("Hyper Driver", 1, "hd1");
   let n = H.state({name: "Dash", res: 9, ap: 9,
@@ -242,7 +242,7 @@ test("DRIVEN: a Hyper Driver spends a steam counter per boost, pays {r}, and DIE
   assert.equal(n.sides[0].res, res0, "two counters, two {r}");
 });
 
-test("DRIVEN: the once-per-turn latch holds — a second boost the same turn ticks nothing", {skip}, () => {
+test("DRIVEN: the once-per-turn latch holds — a second boost the same turn ticks nothing (CR 6.6.1a, 6.6.5e)", {skip}, () => {
   H.db();
   const drv = mk("Hyper Driver", 1, "hd1");
   let n = H.state({name: "Dash", res: 9, ap: 9,

@@ -328,7 +328,7 @@ test("DRIVEN: the FICTION fires, and it fires BEFORE the destroy", {skip}, () =>
   assert.ok(H.filed(n.sides[0], 60), "the drawback still lands");
 });
 
-test("DRIVEN: a fully prevented jab does NOT hit (CR 7.5.5)", {skip}, () => {
+test("DRIVEN: a fully prevented jab does NOT hit (CR 7.5.5, 6.6.5b)", {skip}, () => {
   /* `dmg` routes through `preventDamage` (v4.35), so the printed "IF
      damage is dealt this way" is answered by the life total rather than
      restated.

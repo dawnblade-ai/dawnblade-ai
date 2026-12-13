@@ -1,5 +1,5 @@
 /* ============================================================
-   CHAPTER 6 OF THE CR (6.1–6.3), ASKED OF THE ENGINE (P5b, v8.11).
+   CHAPTER 6 OF THE CR (6.1–6.6), ASKED OF THE ENGINE (P5b–P5b3, v8.11–v8.13).
 
    The census (tools/cr-census.js) listed the discrete and continuous
    effect rules, and the staging system that orders continuous effects,
@@ -172,4 +172,37 @@ test("a typed prevention stops only its type; an untyped one stops every type (C
   g = H.state({hp: 20, ward: 2, wardTurn: 2}, {}, {actor: 1, turnPlayer: 1, turn: 3});
   g = H.runOps(g, [["arcane", 2]], "their spell");
   assert.equal(g.sides[0].hp, 20, "an untyped prevention let arcane damage through");
+});
+
+/* ---- TRIGGERED EFFECTS (P5b3, v8.13) ---------------------------------------------------------------------- */
+const mk = (nm, p, uid) => Object.assign({}, H.card(nm, p), {uid});
+
+test("a trigger made by the event it would answer does not trigger on it (CR 6.6.5a)", {skip}, () => {
+  /* Malefic Incantation answers the attack action card's play with a Runechant. The Runechant prints "When you play
+     an attack action card ... destroy this and deal 1 arcane damage": it did not exist when that play happened. */
+  H.db();
+  let n = H.state({name: "Viserai", res: 9, ap: 9, hand: [mk("Brutal Assault", 1, "a1")],
+                   board: [{card: mk("Malefic Incantation", 1, "mi1"), kind: "aura", spent: false, uid: "mi1"}],
+                   counters: {mi1: {verse: 3}}, deck: [{uid: "f1", name: "F1"}]},
+                  {name: "Them", hp: 20, deck: [{uid: "d2", name: "T"}]},
+                  {actor: 0, turnPlayer: 0, seed: "cr66", turn: 3});
+  n = {...n, phase: "action", step: "layer", priority: 0, passed: [false, false], stack: [], chain: [], chainCards: []};
+  n = step(n, {t: "play", uid: "a1", from: "hand"}, 0);
+  assert.equal(n.sides[0].counters.mi1.verse, 2, "the clock ticked for the play");
+  assert.equal((n.sides[0].board || []).filter(b => b.card.name === "Runechant").length, 1, "the Runechant was made");
+  assert.equal(n.sides[1].hp, 20, "the new Runechant answered the play that made it");
+});
+
+test("a delayed trigger waits for its phase, fires once, and is gone (CR 6.6.3, 6.6.3a)", {skip}, () => {
+  H.db();
+  const scowl = mk("Sadistic Scowl", 1, "sc");
+  let g = H.state({res: 9, ap: 1}, {hand: [vanilla("h1"), vanilla("h2")]}, {turn: 3, actor: 0, turnPlayer: 0});
+  g = H.execute(g, scowl, "hand");
+  assert.equal(g.sides[1].intimidated.length, 1, "the card waits face-down");
+  assert.equal(g.sides[1].hand.length, 1);
+  g = E.beginEndPhase(g, 0).game;
+  assert.equal(g.sides[1].hand.length, 2, "the beginning of the end phase returned it");
+  assert.deepEqual(g.sides[1].intimidated, [], "triggered, the effect is spent");
+  g = E.beginEndPhase(g, 0).game;
+  assert.equal(g.sides[1].hand.length, 2, "a second end phase returns nothing more");
 });

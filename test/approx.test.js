@@ -301,7 +301,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
      `properties-recomputed-on-read` (stated). */
   /* 88 -> 90 AT v8.12 (P5b2, chapter 6's replacements): `unpreventable-spares-shields`, `replacement-kinds-the-pool-prints`
      (stated). */
-  assert.equal(Object.keys(APPROX).length, 90, "record count moved");
+  /* 90 -> 91 AT v8.13 (P5b3, chapter 6's triggered effects): `triggers-resolve-in-place` (stated). */
+  assert.equal(Object.keys(APPROX).length, 91, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -375,7 +376,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 47, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2) */
+  assert.equal(n("stated"), 48, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -794,7 +795,7 @@ probe("simultaneous-trigger-order", () => {
      phase's order is one fixed description. */
   const g = H.state({hand:[], deck:[]}, {});
   assert.equal(PM.buildPrompt(g, {tag:"trigorder", side:0, options:[1,2]}), null,
-    "an ordering prompt now builds — CR 4.1.8a is BUILD-ABLE and the record must move");
+    "an ordering prompt now builds — CR 4.1.8a and CR 6.6.6b are BUILD-ABLE and the record must move");
   const a = E.beginEndPhase(H.state({hand:[{uid:1,name:"X",tt:"Generic Action",ty:["Generic","Action"],tx:"",kw:[]}]}, {}), 0);
   const b = E.beginEndPhase(H.state({hand:[{uid:1,name:"X",tt:"Generic Action",ty:["Generic","Action"],tx:"",kw:[]}]}, {}), 0);
   assert.deepEqual(a.msgs, b.msgs, "the end-phase order is no longer deterministic");
@@ -1417,6 +1418,15 @@ probe("replacement-kinds-the-pool-prints", () => {
     "a pool card prints an 'As ... enters' or a copy (CR 6.4.8, 6.4.8a)");
   assert.deepEqual(named(pool(), /prevent (all|that|the) damage|prevent[^.]*\b(less|fewer)\b|can.t prevent/i), [],
     "a pool prevention is unsized, or cut by another effect (CR 6.4.10b, 6.4.10g)");
+});
+
+probe("triggers-resolve-in-place", () => {
+  assert.deepEqual(named(pool(), /can.t trigger|don.t trigger|doesn.t trigger|prevent[^.]*\btrigger/i), [],
+    "a pool card prevents a trigger: does it still count toward the limit (CR 6.6.5f)?");
+  assert.deepEqual(named(pool(), /\b(when|whenever)\b[^.]*\btarget (?!(opposing )?hero\b)/i), ["Buckling Blow"],
+    "a pool trigger targets something new: can it find no legal target (CR 6.6.6a)?");
+  assert.deepEqual(named(pool(), /create an? [^.]*Hyper Driver|create an? [^.]*Malefic/i), [],
+    "a card makes a counter clock with no counter: the unspent once-per-turn limit is now observable (CR 6.6.1c)");
 });
 
 probe("one-game-two-seats", () => {

@@ -306,6 +306,13 @@ function makeEffects(ctx){
      face-down, and then at the beginning of the end phase, it returns it to
      their hand." CR 8.5.10a: "The player is considered to have been
      intimidated, even if they did not banish a card from their hand."
+     ITS RETURN IS A DELAYED TRIGGER. CR 6.6.3: "A delayed-triggered effect
+     is a layer-continuous triggered effect." CR 6.6.3a: "A delayed triggered
+     effect always specifies its duration, unless it is conditional on a
+     change in phase (end of turn) or step (combat chain closes), in which
+     case the effect lasts until it is triggered." So the pile waits for the
+     beginning of the end phase, returns once, and is empty after (driven in
+     test/cr6.test.js).
      It lived inline in the attack declaration only, so a non-attack action
      that prints "Intimidate target hero" (Sadistic Scowl) read as a noop.
      Both the keyword on an attack and the op `intimidate` call this; the
@@ -373,6 +380,12 @@ function makeEffects(ctx){
      it as an allowance and lifts it at every turn boundary — which is
      what "once per turn" says, and is a DIFFERENT record from a tap
      (v3.91), which only the controller's untap step lifts.
+     CR 6.6.1a: "The LIMIT (if any) specifies the trigger limit, which is the
+     maximum number of times the effect can be triggered." CR 6.6.5e: "If the
+     triggered effect is triggered, but it would exceed the maximum number of
+     times specified by the trigger limit (if any), the triggered-layer is not
+     created and will not be added to the stack." Driven in test/ctrclock.test.js
+     (the once-per-turn latch drill).
 
      AND "ct" IS DELIBERATELY NOT IN `perTurnCleared`'s PREFIX STRIP. That
      strip exists so an ABILITY's flag can find its gear piece and be held
@@ -400,7 +413,11 @@ function makeEffects(ctx){
          STATE TEST, so it is asked HERE — at the removal that could have
          emptied the bag — rather than on every board scan. That is what
          the printed "when" says, and it is also what keeps a permanent
-         created with no counters at all from evaporating on sight. */
+         created with no counters at all from evaporating on sight.
+         CR 6.6.5c: "A state-based triggered effect triggers if the game state
+         did not initially meet the trigger condition, then changes and meets
+         the trigger condition." Driven in test/ctrclock.test.js (Hyper Driver
+         dies when empty; an empty bag that never changed does not). */
       n = sweepEmpty(n, actorOf(n));
     }
     return n;
@@ -825,6 +842,10 @@ function makeEffects(ctx){
     return runOps(n, [["token", b.earthOnFirstHeroDmg, 1, "self"]], heroAbilityName(n));
   };
 
+  /* CR 6.6.1b: "The ORDINAL (if any) is one or more ordinal numbers that specify which event(s) within the
+     given duration will match the trigger condition." CR 6.6.5d: "If the trigger condition is preceded by an
+     ordinal relative to a specified duration, the effect will only trigger on that ordinal of time the
+     condition would be met." Driven for the Dawnblade's second hit in test/dorinthea.test.js. */
   /* "The SECOND time you play a non-attack action card each turn." Exactly
      the second — not the second and every one after, which is what a
      `>= 2` test would mint. `hist.non` is incremented by `execute` on the
@@ -6022,6 +6043,10 @@ function makeEffects(ctx){
          defend step. That is why this is here and not in resolveStack,
          where the arcane damage used to land after the attack's own damage.
 
+         CR 6.6.5a: "A triggered effect must exist during an event or state
+         that meets its trigger condition, for it to be triggered. If a
+         triggered effect is generated after the event or state occurs, it
+         does not retroactively trigger." Driven in test/cr6.test.js.
          `atkTrigAt` is the firing set captured before this card did
          anything, so a runechant this attack conjured is not among them —
          it is popped BY UID, because the board is about to change
@@ -9188,6 +9213,10 @@ function makeEffects(ctx){
         else n = L(n, `${pc.name}: the granted on-hit bonus — condition not met (${condWhy(h, cond, h.pend.chargedWay, true)}).`);
       });
     }
+    /* CR 6.6.5b: "An event-based triggered effect only triggers if an event that meets the triggered condition
+       occurs. If the event is modified before it occurs and no longer meets the triggered condition, the effect
+       does not trigger." A hit prevented to 0 is no hit (CR 7.5.5), so the on-hit triggers here ask `total>0`;
+       driven in test/jab.test.js (a fully prevented jab). */
     if(n.pend.runeOnHit && total>0){ const many = n.pend.runeOnHit; n = mkRune(n, many); n = runesMade(n, many);
       n = L(n, `${pc.name} connects — ${many>1?`${many} Runechants are`:"a Runechant is"} forged (now ${runeCount(act(n))}), poised for ${sp(act(n))} next swing.`); }
     /* ---- A WEAPON THAT HITS EARNS ITS COUNTERS -----------------------
