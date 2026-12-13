@@ -5,29 +5,33 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 87 — CEO session_013xG9xCYp3ccwYDdQCfzShV, 2026-12-13, at v8.14)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 88 — CEO session_013xG9x87wiVrXunSAxjYfR7, 2026-12-13, at v8.15)
 
-**MODEL: opus · EFFORT: medium · NOW: P7, every card, every line, for kayo, bravo and dorinthea (ALPHA-TIMELINE.md's P6–P11 row; the P6 recipe). Then P8.**
+**MODEL: opus · EFFORT: medium · NOW: P7b, every card, every line, for dorinthea (the P6 recipe). Then P8.**
 
-**DONE (handoff 87): S2 round 1, TRIED, NOT SHIPPED (no release; live stays v8.14).** Azalea's "arsenal plays" (d +2.09) became two
-policies, each A/B'd on her seat at 48 seeds (768 games per arm, `TOURNEY_S0` chunks, `xargs -P4`, ~2 min): SPXARSKEEP (a payment
-keeps the attack the arsenal step would store) 445 -> 446; SPXLOADFIRST (Death Dealer loads an empty arsenal first) 445 -> 437. Both
-noise, 0 refusals/violations/stalls. LOADFIRST moved its mechanism (loads 51 -> 83 of 84 chances) and NOT the feature (arsenal plays
-0.97/turn both ways): the feature is an outcome of winning. Code on commit `bdb6e27` (branch claude/upbeat-faraday-jlkbt6), reverted.
-On main: `tools/strategy.js` gains the **S2 ledger** (`S2` array, printed as its own STRATEGY.md section, pinned by
-`test/strategy.test.js`); STRATEGY.md regenerated at v8.14; LESSONS.md "S2 round 1". **S2 round 2 rule:** before writing a policy,
-probe in ~30 games (an `observe` hook on `selfplay.play`) that the mechanism MOVES THE FEATURE; only then A/B for wins. Round 2's
-candidates: Prism "reactions held" (-1.25), Kayo / Lyath "took/link" (a defence read), Dash "blue pitch" (`pitchPick` already pitches
-highest first, so probe what else starves blues).
+**DONE (handoff 88): P7 for kayo + bravo, SHIPPED v8.15** (server fn v378, livecheck ALL PASS). **Bug fixed:** Basalt Boots
+(Bravo's own legs) never got "+1{d} if you control a Seismic Surge": the line parses into `conds` with a `defBuff` op, and
+`effects.defendValue` read only `defSelf`. Now `defCondMet(cond, defSide)` reads a defender's own condition off its
+CONTROLLER; the Surge test is one helper, `controlsSeismic`, used by both askers. **Found, not fixed (Gravy's P9):** Mournful
+Casket "If an ally has been put into your graveyard this turn, this gets +1{d}" has the same shape (`allyDied`) and still answers
+false in `defCondMet`: a side holds no turn number; pass `turn` in `defendValue`'s opts from its 5 callers (`effects.js` ~6889,
+~9496, ~9508; `judge.js` ~3737, ~3751, ~3865, ~5812) and compare `_gy`. **Scenes:** kayo.js +7, bravo.js +7 (14), each sabotaged
+and caught; a cold judge (Sonnet) found every value right and five gaps, all closed. Gate: 5195 pass / 0 fail / 5 skipped;
+scenes 137/137; fairness clean; ladder 816 games 0 refusals/violations/stalls; chaos 0.
 
-**NOW — P7 (opus · medium):** the P6 recipe, for kayo, bravo, dorinthea (WITNESS.md: kayo `:43` 9 findings, bravo `:230` 18,
-dorinthea `:349` 22; regenerate the witness first ONLY if it is cheap: `node tools/witness.js '' '' 1 --write` is slow). Scenes go in
-`tools/scenes/kayo.js` (277 lines), `bravo.js` (219), `dorinthea.js` (218): force every NEVER FIRED line and every GEAR NEVER USED
-piece, and drive each hero's own ability. Copy `settle` from `tools/scenes/prism.js` (stop when `!pend && !stack.length`). Sabotage
-each in the engine and see it fail. A line that CANNOT fire is a bug to fix (P6 found Seven Sin Nebula's gate). Then a cold judge
-(subagent, `model: sonnet`, a small brief: the scene files + the witness lines). Gate per CLAUDE.md, then ship v8.15. Too big for one
-thread: ship kayo + bravo, split dorinthea into P7b.
-RUN ORDER: … P6 ✅ (v8.14) → S2 round 1 (tried, no ship) → **P7** → P8 → S2 (round 2) → P9 … P11 → P5c–f → P12 …
+**NOW — P7b (opus · medium):** dorinthea (WITNESS.md `:349`, 21 NEVER FIRED + Nullrune Gloves). Scenes go in
+`tools/scenes/dorinthea.js` (218 lines; it has its own `swing` at `:22`). Copy the `swing(c, n, A, blocks, react)` helper
+from `tools/scenes/bravo.js` (top of file; `react` plays an attack reaction in the reaction step) and `gear`. Already driven
+elsewhere, so only cite: Blossom of Spring (viseraibw.js), Nullrune Gloves (kayo.js), Dawnblade's second-hit counter (check
+blaze.js; drive the end-phase wipe `wipePowIfIdle` here). Mostly go-again lines (read `ap` after the link) and weapon pumps
+(Out for Blood, Overpower + its Reprise +6 "instead", Stroke of Foresight, Ironsong Response's Reprise, Agile Engagement on a
+Warrior attack and NOT on another class, Run Through on a sword only, Nip at the Heels on base 3 or less); Gauntlets/Helm of
+Unity with a hand card (`defSelfMet` "withHandDefender"); Springboard Somersault from arsenal; Scar for a Scar behind on life.
+Sabotage helper that worked: a script that swaps one exact engine line, runs `node tools/scenes.js <hero>`, restores
+(anchors must be unique; a +1 threshold sabotage cannot bite a 7+ hit). Then the cold judge, gate, ship v8.16.
+RUN ORDER: … P6 ✅ (v8.14) → S2 round 1 (tried, no ship) → P7 ✅ (kayo + bravo, v8.15) → **P7b** → P8 → S2 (round 2) → P9 … P11 → P5c–f → P12 …
+**S2 round 2 (from handoff 87):** before writing a policy, probe in ~30 games that the mechanism MOVES THE FEATURE; candidates:
+Prism "reactions held", Kayo / Lyath "took/link", Dash "blue pitch". The S2 ledger is in `tools/strategy.js`.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -35,10 +39,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js`: the "does the mechanism move the feature" census, before any S2 A/B.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 87: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 88: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.14** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.14 (fn v376). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.15** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.15 (fn v378). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

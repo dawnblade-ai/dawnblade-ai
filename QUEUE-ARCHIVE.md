@@ -1,5 +1,31 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 87 — CEO session_013xG9xCYp3ccwYDdQCfzShV, 2026-12-13, at v8.14)
+
+**MODEL: opus · EFFORT: medium · NOW: P7, every card, every line, for kayo, bravo and dorinthea (ALPHA-TIMELINE.md's P6–P11 row; the P6 recipe). Then P8.**
+
+**DONE (handoff 87): S2 round 1, TRIED, NOT SHIPPED (no release; live stays v8.14).** Azalea's "arsenal plays" (d +2.09) became two
+policies, each A/B'd on her seat at 48 seeds (768 games per arm, `TOURNEY_S0` chunks, `xargs -P4`, ~2 min): SPXARSKEEP (a payment
+keeps the attack the arsenal step would store) 445 -> 446; SPXLOADFIRST (Death Dealer loads an empty arsenal first) 445 -> 437. Both
+noise, 0 refusals/violations/stalls. LOADFIRST moved its mechanism (loads 51 -> 83 of 84 chances) and NOT the feature (arsenal plays
+0.97/turn both ways): the feature is an outcome of winning. Code on commit `bdb6e27` (branch claude/upbeat-faraday-jlkbt6), reverted.
+On main: `tools/strategy.js` gains the **S2 ledger** (`S2` array, printed as its own STRATEGY.md section, pinned by
+`test/strategy.test.js`); STRATEGY.md regenerated at v8.14; LESSONS.md "S2 round 1". **S2 round 2 rule:** before writing a policy,
+probe in ~30 games (an `observe` hook on `selfplay.play`) that the mechanism MOVES THE FEATURE; only then A/B for wins. Round 2's
+candidates: Prism "reactions held" (-1.25), Kayo / Lyath "took/link" (a defence read), Dash "blue pitch" (`pitchPick` already pitches
+highest first, so probe what else starves blues).
+
+**NOW — P7 (opus · medium):** the P6 recipe, for kayo, bravo, dorinthea (WITNESS.md: kayo `:43` 9 findings, bravo `:230` 18,
+dorinthea `:349` 22; regenerate the witness first ONLY if it is cheap: `node tools/witness.js '' '' 1 --write` is slow). Scenes go in
+`tools/scenes/kayo.js` (277 lines), `bravo.js` (219), `dorinthea.js` (218): force every NEVER FIRED line and every GEAR NEVER USED
+piece, and drive each hero's own ability. Copy `settle` from `tools/scenes/prism.js` (stop when `!pend && !stack.length`). Sabotage
+each in the engine and see it fail. A line that CANNOT fire is a bug to fix (P6 found Seven Sin Nebula's gate). Then a cold judge
+(subagent, `model: sonnet`, a small brief: the scene files + the witness lines). Gate per CLAUDE.md, then ship v8.15. Too big for one
+thread: ship kayo + bravo, split dorinthea into P7b.
+RUN ORDER: … P6 ✅ (v8.14) → S2 round 1 (tried, no ship) → **P7** → P8 → S2 (round 2) → P9 … P11 → P5c–f → P12 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 86 — CEO session_013xG9x87drcxjqZy6RJbbcn, 2026-12-13, at v8.14)
 
 **MODEL: opus · EFFORT: high · NOW: S2 round 1, deeper strategy: make ONE of STRATEGY.md's strongest candidates an SPX policy, A/B it, ship it only if it wins. Then P7.**
