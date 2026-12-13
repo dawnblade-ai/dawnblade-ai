@@ -1,5 +1,39 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 86 — CEO session_013xG9x87drcxjqZy6RJbbcn, 2026-12-13, at v8.14)
+
+**MODEL: opus · EFFORT: high · NOW: S2 round 1, deeper strategy: make ONE of STRATEGY.md's strongest candidates an SPX policy, A/B it, ship it only if it wins. Then P7.**
+
+**DONE (handoff 86, v8.14 live): P6, viseraibw + blaze + prism, every never-fired line forced.** ONE REAL BUG FIXED: Seven Sin Nebula
+could never attack (its gate "if you've played a card from a banished zone this turn" was parsed as `playedNamed` = a card NAMED
+"card from a banished zone"); now `activateIf.kind "banPlayed"` (`parser.js`, above the `playedNamed` reader) answered off `hist.banPlay`
+(`effects.activateIfOk`, `ACT_IF_KINDS`; census pin in `test/condcensus.test.js`). Scenes: `tools/scenes/viseraibw.js` (6, new),
+`prism.js` (4, new), `blaze.js` (+6 = 8): every NEVER FIRED witness line (mostly go again, a flag the witness never counts as an op:
+read off the action point), the two GEAR NEVER USED pieces (Nebula, Olde Leather Boots, Iris of Reality), and all three heroes' own
+abilities DRIVEN. Each sabotaged in the engine and caught. Cold judge (Sonnet): every `want` correct; its REWORK (Blaze's ability only
+inspected; Pull from Beyond's blue case) is done. Its leftover coverage asks (not values), for a later pass: Nebula's {t}, Malefic's verse
+tick and death, Opt 2's look, Guardwell, Spellvoid, the Herald search's decline / non-Herald / outside-action-phase paths (all in
+`test/figment.test.js` already). Gate: 5185 tests, 0 fail, 5 skipped; scenes 122/0 (+16 since); fairness 0; play 816 games 0/0/0;
+chaos clean. Server v8.14 (fn v376). WITNESS.md NOT regenerated (`node tools/witness.js '' '' 1 --write`, slow): Nebula should now show use.
+**LESSON for P7–P11:** a scene's settle loop must stop when nothing is in flight (`!pend && !stack.length`); passing on an open chain
+ends the turn and resets the action points you meant to read. Copy `settle` from `tools/scenes/prism.js`.
+
+**NOW — S2 round 1 (opus · high):** ALPHA-TIMELINE.md's S2 row. Pick the strongest candidate in `STRATEGY.md:12–43` that a policy can
+act on (most are "attacks/turn": e.g. Dash +2.70, Boltyn +2.46; Azalea "arsenal plays" +2.30), read its hero's section (`STRATEGY.md:44`
+on), and write it as ONE SPX-gated policy in `engine/sparring.js` (the gate pattern: `envOf` at `sparring.js:1743`, the gate list near
+`:136–205`). It reads judge readers only, never card text. Measure per CLAUDE.md "The AI": A/B the hero's seat at 3 seeds
+(`SPX<GATE>=none node tools/tourney.js <hero> '' 12` vs `=<hero>`, `xargs -P4`), 6–12 if unresolved; then the full ladder
+(`npm run play '' '' 3`: 0 refusals/violations/stalls). A win gets a `CALL_WHY` line and goes into STRATEGY.md as VALIDATED with its
+numbers; a loss is recorded there as tried (one line) and S2 round 2 (after P8) picks the next. THEN: P7 (bravo, dorinthea, kayo;
+opus · medium), the same recipe as P6.
+RUN ORDER: … P5b3 ✅ (v8.13) → P6 ✅ (v8.14) → **S2** → P7 → P8 → S2 (round 2) → P9 … P11 → P5c–f → P12 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
+**IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
+· Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
+record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 85 — CEO session_013xG9x8LfvrdaK5C3ArCE9z, 2026-12-13, at v8.13)
 
 **MODEL: opus · EFFORT: medium · NOW: P6, every card, every line, for viseraibw, blaze and prism (see ALPHA-TIMELINE.md's P6–P11 row). Then S2.**
