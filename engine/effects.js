@@ -11148,6 +11148,9 @@ function activateIfOk(game, gate, card){
      The record is `hist.playNames`, cleared at the turn boundary (CR
      4.4.4), which is the whole of "this turn". */
   if(k === "playedNamed") return ((sd.hist || {}).playNames || []).includes(P.norm(gate.name || ""));
+  /* "IF YOU'VE PLAYED A CARD FROM A BANISHED ZONE THIS TURN" (P6, v8.14) — Seven Sin Nebula:
+     `hist.banPlay`, counted where a played card leaves the banished zone. */
+  if(k === "banPlayed")  return ((sd.hist || {}).banPlay || 0) > 0;
   /* "IF YOU CONTROL AN AURA OF <KEYWORD>" (v4.89) — Stand Strong; the
      same reader Full of Bravado's printed condition asks. */
   if(k === "auraOf")     return controlsAuraOf(sd, gate.kw);
@@ -11171,7 +11174,7 @@ function activateIfOk(game, gate, card){
   return false;
 }
 const ACT_IF_KINDS = ["atkNamed", "hits", "boosted", "controlPow", "defending", "foeTurn", "ctrlAtkOf",
-                      "playedNamed", "auraOf", "unreadable"];
+                      "playedNamed", "banPlayed", "auraOf", "unreadable"];
 
 /* "PLAY THIS ONLY IF …" — ONE EVALUATOR, BOTH BOARDS (v4.90).
 

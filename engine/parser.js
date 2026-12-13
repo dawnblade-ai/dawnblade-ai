@@ -7671,6 +7671,12 @@ function fxParse(card){
     fx.activateIf = {kind:"defending", why:"this card isn't defending"};
   else if(tl.match(A("during an opponent'?s? turn")))
     fx.activateIf = {kind:"foeTurn", why:"it's your turn, not your opponent's"};
+  /* "…PLAYED A CARD FROM A BANISHED ZONE THIS TURN" (P6, v8.14) — Seven Sin Nebula. This is
+     WHERE a card was played from, not a NAME: read by the line below it as `playedNamed` "card from
+     a banished zone", it asked for a card so named, which no card is, and the sword could never swing.
+     `hist.banPlay` is the record (the `banPlayed` condition Bloodfrenzy-era cards already ask). */
+  else if(tl.match(A("if " + YOUVE + "played a card from (?:a|your) banished zone this turn")))
+    fx.activateIf = {kind:"banPlayed", why:"you haven't played a card from a banished zone this turn"};
   else if(ag = tl.match(A("if " + YOUVE + "played an? ([a-z' -]+) this turn")))
   {
     /* the NAME as printed — `tl` is this same cleaned text lowercased, so

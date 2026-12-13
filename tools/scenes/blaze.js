@@ -12,6 +12,24 @@ const P = require("../../engine/parser.js");
 const RNG = require("../../engine/rng.js");
 const {loadData} = require("../../test/helpers/extract.js");
 
+/* answer every sheet with its default and pass until the chain is closed */
+const settle = (c, n) => {
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){ n = c.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0); continue; }
+    if(n.pending) break;
+    if(!n.pend && !(n.stack || []).length) break;
+    const o = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(o.error) break;
+    n = o.state;
+  }
+  return n;
+};
+const gear = (c, nm, uid) => {
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+
 function built(c, k){
   const W = loadData();
   const h = W.HEROES.find(x => x.k === k);
@@ -75,6 +93,112 @@ module.exports = [
     };
   },
   want: {"it emits a lookOrder op": true, "…and never an opt": true}
+},
+
+/* ── P6 (v8.14): the lines WITNESS.md saw NEVER FIRE, forced at the table ── */
+
+{
+  name: "Whisper of the Oracle opts 4, goes again, and puts 4 energy counters on Blaze",
+  why: "P6 — \"Opt 4 / Go again\". The go again is a GAIN (CR 5.3.5) the witness " +
+       "does not count as an op, so it is read off the action point the seat keeps; " +
+       "his passive turns the four cards looked at into four energy counters.",
+  run(c){
+    const deck = [1, 2, 3, 4, 5, 6].map(i => c.card("Voltic Bolt", 1, "d" + i));
+    const g = c.acting(c.state({res: 0, ap: 1, hand: [c.card("Whisper of the Oracle", 0, "w")], deck},
+      {hp: 20}, {actor: 0, turnPlayer: 0, turn: 3, builds: [built(c, "blaze"), {}]}));
+    const s = settle(c, c.reduce(g, {t: "play", uid: "w", from: "hand"}, 0)).sides[0];
+    return {"action points kept": s.ap, "energy counters": ((s.counters || {}).hero || {}).energy,
+            "the deck keeps all six": s.deck.length};
+  },
+  want: {"action points kept": 1, "energy counters": 4, "the deck keeps all six": 6}
+},
+
+{
+  name: "Aether Quickening surges only when MORE than 4 lands",
+  why: "P6 — \"Deal 4 arcane damage to target hero. Surge - If this deals more than " +
+       "4 damage, it gets go again.\" The pair either side of the threshold: 4 is " +
+       "not more than 4; an amp of 1 makes it 5.",
+  run(c){
+    const cast = amp => {
+      const g = c.acting(c.state({res: 9, ap: 1, amp, hand: [c.card("Aether Quickening", 1, "aq")]},
+        {hp: 20}, {actor: 0, turnPlayer: 0, turn: 3}));
+      const n = settle(c, c.reduce(g, {t: "play", uid: "aq", from: "hand"}, 0));
+      return [20 - n.sides[1].hp, n.sides[0].ap];
+    };
+    return {"no amp: [dealt, action points]": cast(0), "amp 1: [dealt, action points]": cast(1)};
+  },
+  want: {"no amp: [dealt, action points]": [4, 0], "amp 1: [dealt, action points]": [5, 1]}
+},
+
+{
+  name: "Wounded Bull gets +1 only while its controller has less life than the opposing hero",
+  why: "P6 — \"When this is played, if you have less {h} than an opposing hero, it " +
+       "gets +1{p}.\" Equal life is not less: driven at 20 v 20 and 15 v 20.",
+  run(c){
+    const swing = hp => {
+      const g = c.acting(c.state({res: 9, ap: 1, hp, hand: [c.card("Wounded Bull", 1, "wb")]},
+        {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3}));
+      return 20 - settle(c, c.reduce(g, {t: "play", uid: "wb", from: "hand"}, 0)).sides[1].hp;
+    };
+    return {"level on life: damage": swing(20), "behind on life: damage": swing(15)};
+  },
+  want: {"level on life: damage": 7, "behind on life: damage": 8}
+},
+
+{
+  name: "Look Tuff: pay {r} and it keeps its power; decline and it swings for one less",
+  why: "P6 — \"When this attacks, it gets -1{p} unless you pay {r}.\" The witness " +
+       "never saw the penalty because the AI always paid. The sheet is the " +
+       "controller's (v5.24); both answers are driven to the damage step.",
+  run(c){
+    const swing = choice => {
+      const g = c.acting(c.state({res: 4, ap: 1, hand: [c.card("Look Tuff", 1, "lt")]},
+        {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3}));
+      let n = c.H.drain(c.reduce(g, {t: "play", uid: "lt", from: "hand"}, 0));
+      const asked = !!(n.prompt && n.prompt.tag === "pay");
+      n = c.reduce(c.reduce(n, {t: "promptChoose", choice}, 0), {t: "promptConfirm"}, 0);
+      n = settle(c, n);
+      return [asked, 20 - n.sides[1].hp, n.sides[0].res];
+    };
+    return {"pay: [asked, damage, {r} left]": swing("pay"), "decline: [asked, damage, {r} left]": swing("decline")};
+  },
+  want: {"pay: [asked, damage, {r} left]": [true, 8, 0], "decline: [asked, damage, {r} left]": [true, 7, 1]}
+},
+
+{
+  name: "Blade Beckoner Boots and Gauntlets are worth +1 against a weapon attack, and only a weapon attack",
+  why: "P6 (and J24) — \"This gets +1{d} while defending a weapon attack.\" A real " +
+       "Dawnblade swing and a real Wounded Bull, each blocked by the piece and " +
+       "followed to the damage step.",
+  run(c){
+    const block = (piece, weapon) => {
+      const sw = gear(c, "Dawnblade", "sw"), pc = gear(c, piece, "pc");
+      let n = c.acting(c.state({res: 9, ap: 1, gear: [sw], hand: [c.card("Wounded Bull", 1, "wb")]},
+        {hp: 20, gear: [pc], hand: []}, {actor: 0, turnPlayer: 0, turn: 3}));
+      n = c.reduce(n, weapon ? {t: "activate", uid: "sw", from: "gear"} : {t: "play", uid: "wb", from: "hand"}, 0);
+      let dv = null, done = false;
+      for(let i = 0; i < 60 && !n.over; i++){
+        if(n.step === "defend" && !done){ dv = c.J.defValueNow(n, 1, "pc"); n = c.reduce(n, {t: "defend", uid: "pc"}, 1); done = true; continue; }
+        if(done && !n.pend && !(n.stack || []).length) break;
+        const o = c.J.reduce(n, {t: "pass"}, n.priority);
+        if(o.error) break;
+        n = o.state;
+      }
+      return [dv, 20 - n.sides[1].hp];
+    };
+    return {
+      "Boots v the 3-power sword: [worth, damage]":   block("Blade Beckoner Boots", true),
+      "Boots v the 7-power Bull: [worth, damage]":    block("Blade Beckoner Boots", false),
+      "Gauntlets v the sword: [worth, damage]":       block("Blade Beckoner Gauntlets", true),
+      "Gauntlets v the Bull: [worth, damage]":        block("Blade Beckoner Gauntlets", false)
+    };
+  },
+  want: {
+    "Boots v the 3-power sword: [worth, damage]": [2, 1],
+    "Boots v the 7-power Bull: [worth, damage]": [1, 6],
+    "Gauntlets v the sword: [worth, damage]": [2, 1],
+    "Gauntlets v the Bull: [worth, damage]": [1, 6]
+  }
 }
 
 ];
