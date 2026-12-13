@@ -1,5 +1,31 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 92 — CEO session_013xG9xASrK7bt8hbjqR1e2s, 2026-12-13, at v8.18)
+
+**MODEL: opus · EFFORT: medium · NOW: P9 — every card, every line: gravy, fai, briar (the P8 recipe), plus Mournful Casket.**
+
+**DONE (handoff 92): S2 round 2b, SHIPPED as v8.18.** Two knob gates, on the MEASURED seats only (`engine/sparring.js`: `seatGate`
+reads an SPX gate whose unset value is a seat list; `seatCfg` is the ONE place a seat's knobs are settled, read by `actBase` and
+Sharp's `laBlockSets`; a caller's own knob still wins, so `tools/s2probe.js knob:` arms still work). **SPXPITCH3** (maxPitch 3): Dash
+only, 187 -> 232 of 384 (seeds 0-23); it lost on every other seat (Kayo -37, Bravo -20 of 192). **SPXTAKE2** (takeUpTo 2): Iyslander
++34, Bravo +25, Enigma +24, Kayo +21, Dorinthea +20, Blaze +18, Viserai +16 of 384; both 12-seed halves gained on every one; Lyath
+-17, Azalea -11, Dash -8 left out. New CALL_WHY `blockTight` (a hit of 3 blocked by a take-2 seat). Ledger rows VALIDATED
+(`tools/strategy.js` S2). Drills: `test/seatknobs.test.js` (sabotaged three ways). Ladder 816 games 0/0/0 stalls, chaos clean.
+**Also fixed:** Disable's crush named the foe's FACE-DOWN arsenal card in the feed (`engine/effects.js` `foeArsBottom`; the feed-leak
+drill caught it once the new blocks re-routed a game). Fixtures re-seeded: T6 (`test/ui-table.test.js` "6"), the phantasm tip
+(`test/tutorial-tips.test.js` "t3benigma2"), the reason census pin (`test/explain.test.js`). NOT rerun: STRATEGY.md (the report
+prints the ledger; rerun it in any S2 thread). Not measured: Sharp's phone bound with the new knobs (Sharp's blocks ask `seatCfg`).
+
+**NOW — P9 (opus · medium):** gravy, fai, briar (the P8 recipe: WITNESS.md NEVER FIRED per hero; `swing`/`cast`/`table` from the top
+of `tools/scenes/viserai.js` or `arakni.js`, `drive` (pay sheets) from `iyslander.js`). Carried into P9: **Mournful Casket** "If an ally
+has been put into your graveyard this turn, this gets +1{d}" answers false in `defCondMet` (`allyDied`): pass `turn` in `defendValue`'s
+opts from its callers (`grep -n "defendValue(" engine/effects.js engine/judge.js`) and compare `_gy`. End with the cold JUDGE (sonnet).
+**The P8 judge's leftovers** (small scenes, any thread): Condemn to Slaughter's aura trade, Sigil of Silphidae's enter/leave arcane and its
+action-phase destroy, Malefic Incantation at 0 verse and its once-per-turn, Pick Up the Point / Up Sticks and Run retrieving a dagger.
+RUN ORDER: … P8 ✅ (v8.17) → S2 round 2 ✅ (probe f6933d9, ladder v8.18) → **P9** → P10 → P11 → P5c–f → P12 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 91 — CEO session_013xG9xAriWY7RGGbB4tjhd3, 2026-12-13, at v8.17)
 
 **MODEL: opus · EFFORT: high · NOW: S2 round 2b — turn the two seat wins into SPX gates and take them through the ladder. Then P9.**

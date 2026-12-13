@@ -5,29 +5,30 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 92 — CEO session_013xG9xASrK7bt8hbjqR1e2s, 2026-12-13, at v8.18)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 93 — CEO session_013xG9xCRtaWvL1bXrT6JsJ6, 2026-12-13, at v8.19)
 
-**MODEL: opus · EFFORT: medium · NOW: P9 — every card, every line: gravy, fai, briar (the P8 recipe), plus Mournful Casket.**
+**MODEL: opus · EFFORT: medium · NOW: P10 — every card, every line: enigma, dash, azalea (the P9 recipe).**
 
-**DONE (handoff 92): S2 round 2b, SHIPPED as v8.18.** Two knob gates, on the MEASURED seats only (`engine/sparring.js`: `seatGate`
-reads an SPX gate whose unset value is a seat list; `seatCfg` is the ONE place a seat's knobs are settled, read by `actBase` and
-Sharp's `laBlockSets`; a caller's own knob still wins, so `tools/s2probe.js knob:` arms still work). **SPXPITCH3** (maxPitch 3): Dash
-only, 187 -> 232 of 384 (seeds 0-23); it lost on every other seat (Kayo -37, Bravo -20 of 192). **SPXTAKE2** (takeUpTo 2): Iyslander
-+34, Bravo +25, Enigma +24, Kayo +21, Dorinthea +20, Blaze +18, Viserai +16 of 384; both 12-seed halves gained on every one; Lyath
--17, Azalea -11, Dash -8 left out. New CALL_WHY `blockTight` (a hit of 3 blocked by a take-2 seat). Ledger rows VALIDATED
-(`tools/strategy.js` S2). Drills: `test/seatknobs.test.js` (sabotaged three ways). Ladder 816 games 0/0/0 stalls, chaos clean.
-**Also fixed:** Disable's crush named the foe's FACE-DOWN arsenal card in the feed (`engine/effects.js` `foeArsBottom`; the feed-leak
-drill caught it once the new blocks re-routed a game). Fixtures re-seeded: T6 (`test/ui-table.test.js` "6"), the phantasm tip
-(`test/tutorial-tips.test.js` "t3benigma2"), the reason census pin (`test/explain.test.js`). NOT rerun: STRATEGY.md (the report
-prints the ledger; rerun it in any S2 thread). Not measured: Sharp's phone bound with the new knobs (Sharp's blocks ask `seatCfg`).
+**DONE (handoff 93): P9, SHIPPED as v8.19.** Mournful Casket's "If an ally has been put into your graveyard this turn" was read
+and always false: `effects.defCondMet` (engine/effects.js, above `defSelfMet`) now answers `allyDied` from `opts.turn`, and every
+`defendValue` caller passes `turn` (both walls, `judge.wallTally(sd, link, turn)`, `defValueNow`, a defense reaction's value,
+`temperHold(sd, piece, hd, turn)`, `fileWall`, the trainer's `_atkOpts`). Eight scenes: gravy.js +3 (the casket, High Tide, every go
+again incl. Limpit/Carrion Crown/Mage Master Boots), fai.js +3 (plain go agains; the "2 or more Draconic chain links" five + Dragon
+Power; Blaze Headlong), briar.js +2 (plain go agains; Lightning Surge, Entwine Lightning, Path of Same Ends). Three sabotages caught.
+Cold judge (sonnet): PASS, every value right. **FINDING:** WITNESS.md is a v7.97 census and stale: every other NEVER FIRED line of
+these three heroes already resolved at the table (go again returned the point). So in P10, PROBE FIRST: one throwaway script that
+plays each never-fired card at 1 ap and prints ap/damage (`sceneRun`/`table`/`gear`/`atLinks` at the top of `tools/scenes/fai.js`,
+`briar.js` adds a `soak` answer); write scenes from what it prints, and look hard only at what misbehaves. Gate: 816 games 0/0/0
+stalls, chaos clean, fairness clean. Trap: `test/defstatic.test.js:385` scans source for the text `handDefenders}`: keep that key LAST.
 
-**NOW — P9 (opus · medium):** gravy, fai, briar (the P8 recipe: WITNESS.md NEVER FIRED per hero; `swing`/`cast`/`table` from the top
-of `tools/scenes/viserai.js` or `arakni.js`, `drive` (pay sheets) from `iyslander.js`). Carried into P9: **Mournful Casket** "If an ally
-has been put into your graveyard this turn, this gets +1{d}" answers false in `defCondMet` (`allyDied`): pass `turn` in `defendValue`'s
-opts from its callers (`grep -n "defendValue(" engine/effects.js engine/judge.js`) and compare `_gy`. End with the cold JUDGE (sonnet).
-**The P8 judge's leftovers** (small scenes, any thread): Condemn to Slaughter's aura trade, Sigil of Silphidae's enter/leave arcane and its
-action-phase destroy, Malefic Incantation at 0 verse and its once-per-turn, Pick Up the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P8 ✅ (v8.17) → S2 round 2 ✅ (probe f6933d9, ladder v8.18) → **P9** → P10 → P11 → P5c–f → P12 …
+**NOW — P10 (opus · medium):** enigma (12 never fired), dash (8), azalea (23) — `sed -n "/^## enigma /,/^## /p" WITNESS.md | grep
+"NEVER FIRED"`; check each name with `grep -l -F "<name>" tools/scenes/*.js test/*.js` and only CITE what a scene already drives (in
+the new helper comment). End with the cold JUDGE (sonnet, a small brief: the new scenes' diff + the printed-text one-liner in this
+thread's brief pattern). **Leftovers (small scenes, any thread):** P9 judge: Mage Master Boots' granted go again on the NEXT non-attack
+action; Path of Same Ends' instant "{r}: This gets go again" with the arcane soaked; Carrion Crown refused with no ally in hand.
+P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae's enter/leave arcane and its action-phase destroy, Malefic Incantation
+at 0 verse and its once-per-turn, Pick Up the Point / Up Sticks and Run retrieving a dagger.
+RUN ORDER: … P8 ✅ (v8.17) → S2 round 2 ✅ (v8.18) → P9 ✅ (v8.19) → **P10** → P11 → P5c–f → P12 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -35,10 +36,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 92: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 93: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.18** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.18. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.19** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.19. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
