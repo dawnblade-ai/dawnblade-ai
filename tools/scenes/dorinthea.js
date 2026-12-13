@@ -457,5 +457,51 @@ module.exports = [
   },
   want: {"after the first hit": 0, "after the second hit": 1,
          "end phase, the blade hit this turn": 1, "end phase, the blade did not hit": 0}
+},
+
+{
+  name: "the cold judge's gaps: Agile's token, the next-attack riders, and Reprise only from hand",
+  why: "P7b — the cold judge (Sonnet) found every value right and these lines unasserted. Agile " +
+       "Engagement makes an Agility token only when an ATTACK action card defends (a Scar for a Scar, 2{d}, " +
+       "against a plain 2). Out for Blood's Reprise rides to her NEXT attack (+1 on a Scar for a Scar); " +
+       "open, it does not. Hit and Run's \"if you've attacked with a weapon this turn, your next attack " +
+       "gets +1\" (blue) pays after a Dawnblade swing, not before one. Lead with Speed names a Brute or " +
+       "Warrior attack, so a Generic Scar gets nothing. Overpower blocked by EQUIPMENT alone: no Reprise, +4.",
+  run(c){
+    const blade = (hand, foe, me, rx) => swing(c, table(c, hand, foe, Object.assign({ap: 2}, me)), BLADE,
+                                               (foe && foe.hand || []).map(x => x.uid).concat(foe && foe.gear ? ["pc"] : []),
+                                               rx ? react(c, rx) : null);
+    const agile = w => (blade([c.card("Agile Engagement", 1, "rx")], {hand: [w]}, {}, "rx").n.sides[0].board || [])
+      .map(x => x.card ? x.card.name : x.name).join(",");
+    const ofb = blocked => swing(c, blade([c.card("Out for Blood", 1, "rx"), c.card("Scar for a Scar", 1, "sc")],
+                                          {hand: blocked ? [wall("w1", 1)] : []}, {}, "rx").n, SCAR).dmg;
+    const hnr = swungFirst => {
+      let n = table(c, [c.card("Hit and Run", 3, "ac"), c.card("Scar for a Scar", 1, "sc")], {}, {ap: 2});
+      if(swungFirst) n = swing(c, n, BLADE).n;
+      return swing(c, cast(c, n, "ac"), SCAR).dmg;
+    };
+    const lws = swing(c, cast(c, table(c, [c.card("Lead with Speed", 1, "ac"), c.card("Scar for a Scar", 1, "sc")]), "ac"), SCAR).dmg;
+    const helm = blade([c.card("Overpower", 1, "rx")], {gear: [gear(c, "Helm of Unity", "pc")]}, {}, "rx").dmg;
+    return {
+      "Agile Engagement, defended by an attack action: tokens": agile(c.card("Scar for a Scar", 1, "w1")),
+      "…defended by a plain card":                               agile(wall("w1", 2)),
+      "Out for Blood's Reprise, then Scar for a Scar: damage":   ofb(true),
+      "…no Reprise, then Scar for a Scar":                       ofb(false),
+      "Hit and Run after a Dawnblade swing, then Scar: damage":  hnr(true),
+      "…with no weapon attack first":                            hnr(false),
+      "Lead with Speed, then a Generic Scar for a Scar: damage": lws,
+      "Overpower blocked by a 1{d} helm alone: damage":          helm
+    };
+  },
+  want: {
+    "Agile Engagement, defended by an attack action: tokens": "Agility",
+    "…defended by a plain card": "",
+    "Out for Blood's Reprise, then Scar for a Scar: damage": 5,
+    "…no Reprise, then Scar for a Scar": 4,
+    "Hit and Run after a Dawnblade swing, then Scar: damage": 5,
+    "…with no weapon attack first": 4,
+    "Lead with Speed, then a Generic Scar for a Scar: damage": 4,
+    "Overpower blocked by a 1{d} helm alone: damage": 6
+  }
 }
 ];

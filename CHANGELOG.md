@@ -7,13 +7,15 @@
   Seismic Surge and Stonewall Impasse after a won clash (Mournful Casket too, once its turn reading lands). One reader,
   `effects.temperHold` (the piece's {d} over its worn base, without "while defending a weapon attack"), is passed to
   `game.gearBlockApply` by all three walls: the table's `strike`, the trainer's, and `fileWall`.
-- **Eight new scenes** (`tools/scenes/dorinthea.js`): every line WITNESS.md lists as NEVER FIRED for Dorinthea is forced
+- **Nine new scenes** (`tools/scenes/dorinthea.js`): every line WITNESS.md lists as NEVER FIRED for Dorinthea is forced
   at the table: Out for Blood, Overpower (both colours, its Reprise +6 "instead"), Stroke of Foresight (its Reprise draw
   and put-back), Ironsong Response, Agile Engagement, Run Through and Nip at the Heels on a Dawnblade swing, open and
   hand-blocked; four of them refused on Scar for a Scar; the go again on Lead with Speed, Sharpen Steel, Warrior's Valor
   (and its on-hit go again), Goblet of Bloodrun Wine, Hit and Run and Trot Along, each grant waiting for the attack it
   names; Scar for a Scar behind, level and ahead; Unity with and without a hand card; Springboard Somersault from arsenal
-  and hand; the Dawnblade's second-hit counter and its end-phase wipe. Each was sabotaged in the engine and caught.
+  and hand; the Dawnblade's second-hit counter and its end-phase wipe. Each was sabotaged in the engine and caught. A cold
+  judge (Sonnet) read the printed text against the scenes: every value right; its gaps (Agile Engagement's token, the
+  next-attack riders of Out for Blood and Hit and Run, Lead with Speed on a Generic attack, Reprise against equipment) are in.
 
 ## v8.15 — Every card, every line: Kayo and Bravo (P7)
 
