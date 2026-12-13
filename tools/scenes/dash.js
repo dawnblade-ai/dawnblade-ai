@@ -9,6 +9,10 @@ const P = require("../../engine/parser.js");
 const RNG = require("../../engine/rng.js");
 const {loadData} = require("../../test/helpers/extract.js");
 
+/* P10 (WITNESS.md v7.97, "NEVER FIRED"): played for real through `c.drive` (runner.js). ALREADY DRIVEN elsewhere,
+   so only cited here: Blade Beckoner Boots/Gauntlets/Helm (blaze.js, bravo.js), Blossom of Spring (viseraibw.js),
+   Fender Bender and Overblast (this file). Talishar's death is also driven through judge.reduce in
+   test/endphase.test.js; its scene below is the beginning-of-end-phase body on her own built gear. */
 function built(c, k){
   const W = loadData();
   const h = W.HEROES.find(x => x.k === k);
@@ -394,6 +398,31 @@ module.exports = [
     "…holding one counter": 1,
     "at two it holds two, as before": 2
   }
+},
+
+{
+  name: "Re-Charge! hands the action point back, and Talishar shatters at its third rust counter",
+  why: "P10 — Re-Charge!'s plain \"Go again\", played for real at one action point. Talishar, the Lost Prince: " +
+       "\"At the beginning of your end phase, if this has 3 or more rust counters, destroy it\" — her built " +
+       "Talishar at 2 counters, then at 3, through `beginEndPhase`.",
+  run(c){
+    const rc = c.drive(c.acting(c.state({name: "Dash", res: 9, ap: 1, hand: [c.card("Re-Charge!", 1, "x")], board: [],
+                                         deck: [c.card("Nimblism", 1, "dk")]}, {hp: 20, hand: [], board: []},
+                                        {actor: 0, turnPlayer: 0, turn: 3})), {t: "play", uid: "x", from: "hand"});
+    const b = built(c, "dash");
+    const tal = b.gear.find(g => /Talishar/.test(g.name));
+    const end = rust => {
+      const g = c.state({name: "Dash", gear: b.gear, counters: {[tal.uid]: {rust}}, hand: [], deck: []}, {hp: 20},
+                        {actor: 0, turnPlayer: 0, turn: 3});
+      return (c.E.beginEndPhase(g, 0, c.H.db()).game.sides[0].gear || []).some(x => x.uid === tal.uid && !x.destroyed);
+    };
+    return {"Re-Charge!: action points after": rc.ap,
+            "Talishar at 2 rust: still in her gear": end(2),
+            "Talishar at 3 rust": end(3)};
+  },
+  want: {"Re-Charge!: action points after": 1,
+         "Talishar at 2 rust: still in her gear": true,
+         "Talishar at 3 rust": false}
 }
 
 ];

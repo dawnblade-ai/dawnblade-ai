@@ -88,6 +88,38 @@ function ctx(){
       if(out.error) throw new Error("the scene proposed an illegal action: " + out.error);
       return out.state;
     },
+    /* P10: play or activate ONE thing for seat 0 and run it to its end, for real. A prompt takes its
+       first answer (a "pick" picks its first card); at the defend step seat 1 blocks with `o.blocks`
+       (uids; their live worth is read first); in the reaction step `o.react(n)` acts once for seat 1;
+       it stops when the chain is closed and the layer is empty. Returns {n, dmg, worth, ap}. (fai.js,
+       briar.js and gravy.js keep their own P9 copies; new scenes use this one.) */
+    drive: (g, A, o) => {
+      o = o || {};
+      const hp0 = g.sides[1].hp, worth = {};
+      let n = J.reduce(g, A, 0);
+      if(n.error) throw new Error("the scene proposed an illegal action: " + n.error);
+      n = n.state;
+      let blocked = false, reacted = false;
+      for(let i = 0; i < 80 && !n.over; i++){
+        if(n.prompt){
+          const s = n.prompt.side || 0;
+          if(n.prompt.tag === "pick"){ n = J.reduce(J.reduce(n, {t: "promptSel", i: 0}, s).state, {t: "promptConfirm"}, s).state; continue; }
+          const x = J.reduce(n, {t: "promptConfirm"}, s);
+          n = x.error ? J.reduce(J.reduce(n, {t: "promptSel", i: 0}, s).state, {t: "promptConfirm"}, s).state : x.state;
+          continue;
+        }
+        if(n.step === "defend" && !blocked){
+          for(const u of o.blocks || []){ worth[u] = J.defValueNow(n, 1, u); n = J.reduce(n, {t: "defend", uid: u}, 1).state; }
+          blocked = true; continue;
+        }
+        if(o.react && !reacted && n.step === "reaction" && n.priority === 1){ reacted = true; n = o.react(n); continue; }
+        if(!n.pend && !(n.stack || []).length && (n.step === "layer" || n.step == null)) break;
+        const x = J.reduce(n, {t: "pass"}, n.priority);
+        if(x.error) break;
+        n = x.state;
+      }
+      return {n, dmg: hp0 - n.sides[1].hp, worth, ap: n.sides[0].ap};
+    },
     /* pass until the chain reaches a step, so a scene can watch damage
        land without restating the CR's priority dance */
     passTo: (g, step, limit) => {

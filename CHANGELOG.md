@@ -1,3 +1,14 @@
+## after v8.19 — Every card, every line: Enigma, Dash and Azalea (P10; scenes only, no release)
+
+- **Eight new scenes, no engine change.** Every NEVER FIRED line WITNESS.md (v7.97) lists for these three heroes was
+  probed first and played for real; none misbehaved. Enigma (`tools/scenes/enigma.js`, +2): Fluid Motion, Manifest
+  Muscle and Second Tenet of Chi: Wind pay only after their own fact (a card made, a transcend), Spears of Surreality's
+  go again, Unmovable +1{d} from arsenal. Dash (`dash.js`, +1): Re-Charge!'s go again, Talishar shattering at its third
+  rust counter. Azalea (`azalea.js`, +5): nine plain go-agains; Bull's Eye Bracers and Death Dealer putting an arrow up
+  (then Swift Shot's go again and Dry Powder Shot's +2); Bolt'n' Shot only when pumped; Drill Shot's and Infecting
+  Shot's aim counter; Widowmaker against 0, 1 and 2 defenders. Three sabotages caught. The scene context gains one
+  shared driver, `c.drive` (`tools/scenes/runner.js`), so new scenes stop copying `sceneRun`.
+
 ## v8.19 — Every card, every line: Fai, Briar and Gravy (P9)
 
 - **Fixed: Mournful Casket never got its +1{d}.** "If an ally has been put into your graveyard this turn, this gets

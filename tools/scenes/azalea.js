@@ -1,6 +1,22 @@
 /* AZALEA — arrows, the arsenal, and the difference between face up and
    face down. Her whole package hangs on one distinction, and it is the
    distinction the engine got wrong. */
+/* P10 (WITNESS.md v7.97, "NEVER FIRED"): played for real through `c.drive` (runner.js). `deskA` is Azalea with
+   {r} 9, one action point and an empty arsenal; `gearA` equips a piece the way the build does. ALREADY DRIVEN
+   elsewhere, so only cited here: Blade Beckoner Helm (bravo.js), Blossom of Spring (viseraibw.js), Nimblism and
+   Ravenous Rabble (briar.js), Murkmire Grapnel's aim (this file). */
+const deskA = (c, me, foe) => c.acting(c.state(
+  Object.assign({name: "Azalea", res: 9, ap: 1, hand: [], board: [], arsenal: null,
+                 deck: [c.card("Nimblism", 1, "dk"), c.card("Nimblism", 1, "dk2")]}, me || {}),
+  Object.assign({name: "Them", hp: 20, hand: [], board: []}, foe || {}), {actor: 0, turnPlayer: 0, turn: 3}));
+const gearA = (c, nm, uid) => {
+  const B = require("../../engine/build.js");
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+const PLAY = (uid, from) => ({t: "play", uid, from: from || "hand"});
+
 module.exports = [
 
 {
@@ -330,6 +346,100 @@ module.exports = [
     "and out of the HAND it goes up too": 902,
     "…but pays nothing": 1
   }
+},
+
+{
+  name: "every plain \"Go again\" in her deck hands the action point back",
+  why: "P10 — WITNESS.md (v7.97) lists nine plain \"Go again\" lines as never fired. Each card is played for real " +
+       "at one action point and the point is read afterwards.",
+  run(c){
+    const out = {};
+    for(const nm of ["Call in the Big Guns", "Drop the Anchor", "Lace with Bloodrot", "Lace with Frailty", "Lace with Inertia",
+                     "Read the Glide Path", "Release the Tension", "Scout the Periphery", "Take Aim"])
+      out[nm + ": action points after"] = c.drive(deskA(c, {hand: [c.card(nm, 1, "x"), c.card("Nimblism", 3, "h2")]}), PLAY("x")).ap;
+    return out;
+  },
+  want: {"Call in the Big Guns: action points after": 1, "Drop the Anchor: action points after": 1,
+         "Lace with Bloodrot: action points after": 1, "Lace with Frailty: action points after": 1,
+         "Lace with Inertia: action points after": 1, "Read the Glide Path: action points after": 1,
+         "Release the Tension: action points after": 1, "Scout the Periphery: action points after": 1,
+         "Take Aim: action points after": 1}
+},
+
+{
+  name: "her face-up puts pay out: Bull's Eye Bracers, Death Dealer, then Swift Shot and Dry Powder Shot",
+  why: "P10 — Bull's Eye Bracers: \"Destroy this: … put an arrow from your hand face-up into your arsenal. It gets " +
+       "+1{p} until end of turn. Go again\"; Death Dealer: \"{r}: … put an arrow card from your hand face-up into " +
+       "your arsenal. If you do, draw a card. Go again\". Swift Shot (4) \"When this is put face-up into your " +
+       "arsenal, it gets go again this turn\"; Dry Powder Shot (3) \"…it gets +2{p} this turn\". Each activation " +
+       "is driven, then the arrow is fired from the arsenal; a face-down Swift Shot is the control.",
+  run(c){
+    const out = {};
+    const be = c.drive(deskA(c, {gear: [gearA(c, "Bull's Eye Bracers", "be")], hand: [c.card("Swift Shot", 1, "ar")]}),
+                       {t: "activate", uid: "be", from: "gear"});
+    const beArs = be.n.sides[0].arsenal || {};
+    out["Bracers: [action points, arsenal, face up]"] = [be.ap, beArs.name, !!beArs._faceUp];
+    const ss = c.drive(be.n, PLAY("ar", "arsenal"));
+    out["…then Swift Shot: [action points, damage]"] = [ss.ap, ss.dmg];
+    const dd = c.drive(deskA(c, {gear: [gearA(c, "Death Dealer", "dd")], hand: [c.card("Dry Powder Shot", 1, "ar")]}),
+                       {t: "activate", uid: "dd", from: "gear"});
+    out["Death Dealer: [action points, arsenal, hand after]"] =
+      [dd.ap, (dd.n.sides[0].arsenal || {}).name, dd.n.sides[0].hand.map(x => x.name).join(",")];
+    const dp = c.drive(dd.n, PLAY("ar", "arsenal"));
+    out["…then Dry Powder Shot: [action points, damage]"] = [dp.ap, dp.dmg];
+    const down = c.drive(deskA(c, {arsenal: c.card("Swift Shot", 1, "ar")}), PLAY("ar", "arsenal"));
+    out["a face-down Swift Shot: [action points, damage]"] = [down.ap, down.dmg];
+    return out;
+  },
+  want: {"Bracers: [action points, arsenal, face up]": [1, "Swift Shot", true],
+         "…then Swift Shot: [action points, damage]": [1, 5],
+         "Death Dealer: [action points, arsenal, hand after]": [1, "Dry Powder Shot", "Nimblism"],
+         "…then Dry Powder Shot: [action points, damage]": [0, 5],
+         "a face-down Swift Shot: [action points, damage]": [0, 4]}
+},
+
+{
+  name: "Bolt'n' Shot goes again only when it is bigger than its base",
+  why: "P10 — \"If this card's {p} is greater than its base, it gets go again and 'When this hits, reload.'\" " +
+       "Fired after Call in the Big Guns (+3, and it puts the arrow face up) it goes again for 7; fired plain " +
+       "from the arsenal it is a 4 that ends the turn.",
+  run(c){
+    const n = c.drive(deskA(c, {hand: [c.card("Call in the Big Guns", 1, "cb"), c.card("Bolt'n' Shot", 1, "ar")]}), PLAY("cb")).n;
+    const big = c.drive(n, PLAY("ar", "arsenal"));
+    const plain = c.drive(deskA(c, {arsenal: c.card("Bolt'n' Shot", 1, "ar")}), PLAY("ar", "arsenal"));
+    return {"pumped: [action points, damage]": [big.ap, big.dmg], "plain": [plain.ap, plain.dmg]};
+  },
+  want: {"pumped: [action points, damage]": [1, 7], "plain": [0, 4]}
+},
+
+{
+  name: "an aim counter pays: Drill Shot pierces a helm, Infecting Shot swings +1",
+  why: "P10 — \"If this has an aim counter, it gets piercing 1\" (Drill Shot, 4, blocked by a 1{d} Blade Beckoner " +
+       "Helm: piercing is +1 against a defending equipment) and \"If this has an aim counter, it gets +1{p}\" " +
+       "(Infecting Shot, 5, unblocked). Each fired from the arsenal with and without the counter.",
+  run(c){
+    const fire = (nm, aim, foe, blocks) => c.drive(deskA(c, {arsenal: c.card(nm, 1, "ar"), counters: aim ? {ar: {aim: 1}} : {}}, foe),
+                                                   PLAY("ar", "arsenal"), {blocks}).dmg;
+    const helm = () => ({gear: [gearA(c, "Blade Beckoner Helm", "hm")]});
+    return {"Drill Shot into the helm: [no aim, aimed]": [fire("Drill Shot", false, helm(), ["hm"]), fire("Drill Shot", true, helm(), ["hm"])],
+            "Infecting Shot: [no aim, aimed]": [fire("Infecting Shot", false), fire("Infecting Shot", true)]};
+  },
+  want: {"Drill Shot into the helm: [no aim, aimed]": [3, 4],
+         "Infecting Shot: [no aim, aimed]": [5, 6]}
+},
+
+{
+  name: "Widowmaker is +3 against fewer than 2 defenders",
+  why: "P10 — \"If this is defended by fewer than 2 cards, it gets +3{p}.\" A 4-power Widowmaker against 0, 1 and 2 " +
+       "blocking cards (2{d} each): 7 through, 7 less 2, and 4 less 4.",
+  run(c){
+    const go = k => c.drive(deskA(c, {arsenal: c.card("Widowmaker", 1, "ar")},
+                                  {hp: 30, hand: [c.card("Nimblism", 3, "b1"), c.card("Nimblism", 3, "b2")]}),
+                            PLAY("ar", "arsenal"), {blocks: ["b1", "b2"].slice(0, k)}).dmg;
+    return {"printed power": c.card("Widowmaker", 1).power,
+            "damage: [no block, one card, two cards]": [go(0), go(1), go(2)]};
+  },
+  want: {"printed power": 4, "damage: [no block, one card, two cards]": [7, 5, 0]}
 }
 
 ];

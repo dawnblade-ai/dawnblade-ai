@@ -10,6 +10,14 @@
    the pool — her own — for which the database prints no reminder text. */
 const P = require("../../engine/parser.js");
 
+/* P10 (WITNESS.md v7.97, "NEVER FIRED"): these scenes play her cards for real through `c.drive` (runner.js).
+   `deskE` is Enigma with {r} 9 and one action point. ALREADY DRIVEN elsewhere, so only cited here: Blade Beckoner
+   Boots/Helm (blaze.js, bravo.js), Blossom of Spring (viseraibw.js), Look Tuff (blaze.js, iyslander.js), On the
+   Horizon (iyslander.js), Spectral Manifestations (prism.js). */
+const deskE = (c, me, foe) => c.acting(c.state(
+  Object.assign({name: "Enigma", res: 9, ap: 1, hand: [], board: [], deck: [c.card("Nimblism", 1, "dk")]}, me || {}),
+  Object.assign({name: "Them", hp: 20, hand: [], board: []}, foe || {}), {actor: 0, turnPlayer: 0, turn: 3}));
+
 /* ONE BUILD HELPER FOR THE SCENES THAT DRIVE HER ABILITY — five lines
    copied three times is the no-mirror rule broken where nothing watches
    it (v4.25). The seed is the caller's, because a scene that names its
@@ -560,6 +568,49 @@ module.exports = [
     "declining costs nothing": 0,
     "…and keeps the piece": true
   }
+},
+
+{
+  name: "her conditional Mystic attacks: go again or +1 only after a card was created, or after she transcended",
+  why: "P10 — \"If you've created a card this turn, this gets go again\" (Fluid Motion), \"…this gets +1{p}\" " +
+       "(Manifest Muscle), \"If you've transcended this turn, this gets go again\" (Second Tenet of Chi: Wind). " +
+       "Each is played for real at one action point on a fresh turn, after a card was created, and after a " +
+       "transcend — and only its own fact pays. Spears of Surreality's plain go again rides along.",
+  run(c){
+    const out = {};
+    const go = (nm, hist) => c.drive(deskE(c, {hand: [c.card(nm, 1, "x")], hist: hist || {}}), {t: "play", uid: "x", from: "hand"});
+    for(const [nm, k] of [["Fluid Motion", "ap"], ["Manifest Muscle", "dmg"], ["Second Tenet of Chi: Wind", "ap"]])
+      out[nm + " — " + (k === "ap" ? "action points" : "damage") + ": [fresh, made a card, transcended]"] =
+        [go(nm)[k], go(nm, {made: 1})[k], go(nm, {trans: 1})[k]];
+    out["Spears of Surreality: action points after"] = go("Spears of Surreality").ap;
+    out["Manifest Muscle printed power"] = c.card("Manifest Muscle", 1).power;
+    return out;
+  },
+  want: {"Fluid Motion — action points: [fresh, made a card, transcended]": [0, 1, 0],
+         "Manifest Muscle — damage: [fresh, made a card, transcended]": [5, 6, 5],
+         "Second Tenet of Chi: Wind — action points: [fresh, made a card, transcended]": [0, 0, 1],
+         "Spears of Surreality: action points after": 1,
+         "Manifest Muscle printed power": 5}
+},
+
+{
+  name: "Unmovable is +1 from arsenal",
+  why: "P10 — \"If this was played from arsenal, it gets +1{d}.\" The blue (5{d}) is played by the defender in the " +
+       "reaction step against an 8-power Dry Powder Shot (Call in the Big Guns +3, face up +2): from arsenal 6 " +
+       "stops it to 2, from hand 5 lets 3 through.",
+  run(c){
+    const go = fromArs => {
+      const u = c.card("Unmovable", 3, "um");
+      const g = deskE(c, {name: "Azalea", hand: [c.card("Call in the Big Guns", 1, "cb"), c.card("Dry Powder Shot", 1, "ar")], arsenal: null},
+                      Object.assign({res: 9}, fromArs ? {arsenal: u} : {hand: [u]}));
+      const n = c.drive(g, {t: "play", uid: "cb", from: "hand"}).n;
+      return c.drive(n, {t: "play", uid: "ar", from: "arsenal"},
+                     {react: m => c.reduce(m, {t: "play", uid: "um", from: fromArs ? "arsenal" : "hand"}, 1)}).dmg;
+    };
+    return {"printed defense (blue)": c.card("Unmovable", 3).def,
+            "from arsenal: damage through": go(true), "from hand": go(false)};
+  },
+  want: {"printed defense (blue)": 5, "from arsenal: damage through": 2, "from hand": 3}
 }
 
 ];
