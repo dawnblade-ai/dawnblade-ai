@@ -5,27 +5,33 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 85 — CEO session_013xG9x8LfvrdaK5C3ArCE9z, 2026-12-13, at v8.13)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 86 — CEO session_013xG9x87drcxjqZy6RJbbcn, 2026-12-13, at v8.14)
 
-**MODEL: opus · EFFORT: medium · NOW: P6, every card, every line, for viseraibw, blaze and prism (see ALPHA-TIMELINE.md's P6–P11 row). Then S2.**
+**MODEL: opus · EFFORT: high · NOW: S2 round 1, deeper strategy: make ONE of STRATEGY.md's strongest candidates an SPX policy, A/B it, ship it only if it wins. Then P7.**
 
-**DONE (handoff 85, v8.13 live): P5b3, CR 6.6. CR chapter 6 is closed:** `CR-COVERAGE.md` ch 6 20 GAP -> **0** (42 guarded,
-48 ledger). No engine behaviour changed. Quotes in `effects.js`: `ctrClock`'s header (6.6.1a, 6.6.5e) and its sweep (6.6.5c),
-above `briarLightning` (6.6.1b, 6.6.5d), `intimidateFoe` (6.6.3, 6.6.3a), the Runechant pop's `atkTrigAt` note (6.6.5a), the
-`runeOnHit && total>0` hit site (6.6.5b); `judge.js`'s end-phase trigger note (6.6.6b). Drills: `test/cr6.test.js` +2 (13 now;
-both sabotaged and caught); existing drills now name their rules (ctrclock's latch and Hyper Driver, dorinthea's second hit,
-jab's prevented hit). Records: new `triggers-resolve-in-place` (no triggered-layer; 6.6.1/1c/1d/2/2a/4/5/5f/6/6a), extended
-`simultaneous-trigger-order` (6.6.6b). Pins: approx 90->91 (stated 48), crindex 287 / 252 guarded / 32 drill-only.
-Gate: 5170 tests, 0 fail, 5 skipped; scenes 107/0; fairness 0. Server v8.13 (fn v374).
+**DONE (handoff 86, v8.14 live): P6, viseraibw + blaze + prism, every never-fired line forced.** ONE REAL BUG FIXED: Seven Sin Nebula
+could never attack (its gate "if you've played a card from a banished zone this turn" was parsed as `playedNamed` = a card NAMED
+"card from a banished zone"); now `activateIf.kind "banPlayed"` (`parser.js`, above the `playedNamed` reader) answered off `hist.banPlay`
+(`effects.activateIfOk`, `ACT_IF_KINDS`; census pin in `test/condcensus.test.js`). Scenes: `tools/scenes/viseraibw.js` (6, new),
+`prism.js` (4, new), `blaze.js` (+6 = 8): every NEVER FIRED witness line (mostly go again, a flag the witness never counts as an op:
+read off the action point), the two GEAR NEVER USED pieces (Nebula, Olde Leather Boots, Iris of Reality), and all three heroes' own
+abilities DRIVEN. Each sabotaged in the engine and caught. Cold judge (Sonnet): every `want` correct; its REWORK (Blaze's ability only
+inspected; Pull from Beyond's blue case) is done. Its leftover coverage asks (not values), for a later pass: Nebula's {t}, Malefic's verse
+tick and death, Opt 2's look, Guardwell, Spellvoid, the Herald search's decline / non-Herald / outside-action-phase paths (all in
+`test/figment.test.js` already). Gate: 5185 tests, 0 fail, 5 skipped; scenes 122/0 (+16 since); fairness 0; play 816 games 0/0/0;
+chaos clean. Server v8.14 (fn v376). WITNESS.md NOT regenerated (`node tools/witness.js '' '' 1 --write`, slow): Nebula should now show use.
+**LESSON for P7–P11:** a scene's settle loop must stop when nothing is in flight (`!pend && !stack.length`); passing on an open chain
+ends the turn and resets the action points you meant to read. Copy `settle` from `tools/scenes/prism.js`.
 
-**NOW — P6 (opus · medium): three heroes, every card, every line.** viseraibw (2/25 cards in a scene), blaze (2/23), prism
-(2/23). There is NO `tools/scenes/viseraibw.js` or `prism.js` yet: copy `tools/scenes/blaze.js`'s shape (`tools/scenes/runner.js`
-runs them; `test/scenes.test.js` drills the same file). `WITNESS.md` has a section per hero (`grep -n "^## viseraibw\|^## blaze\|^## prism"
-WITNESS.md`) with its NEVER FIRED lines: each of those gets a scene that forces it. Per card: verbatim text (`data/pool.js`) ↔ parsed
-ops (`node -e` with `parser.fxParse`) ↔ the witness record. Hero abilities, equipment and tokens included. End with a cold judge
-(`Agent`, `model: sonnet`, a small brief: the hero's verbatim text + the scene list → PASS or REWORK). If three heroes run long,
-ship one or two and split the rest (CEO default). A release each is fine; one release for the step is cheaper.
-RUN ORDER: … P5b3 ✅ (v8.13) → **P6** → S2 → P7 … P11 → P5c–f → P12 …
+**NOW — S2 round 1 (opus · high):** ALPHA-TIMELINE.md's S2 row. Pick the strongest candidate in `STRATEGY.md:12–43` that a policy can
+act on (most are "attacks/turn": e.g. Dash +2.70, Boltyn +2.46; Azalea "arsenal plays" +2.30), read its hero's section (`STRATEGY.md:44`
+on), and write it as ONE SPX-gated policy in `engine/sparring.js` (the gate pattern: `envOf` at `sparring.js:1743`, the gate list near
+`:136–205`). It reads judge readers only, never card text. Measure per CLAUDE.md "The AI": A/B the hero's seat at 3 seeds
+(`SPX<GATE>=none node tools/tourney.js <hero> '' 12` vs `=<hero>`, `xargs -P4`), 6–12 if unresolved; then the full ladder
+(`npm run play '' '' 3`: 0 refusals/violations/stalls). A win gets a `CALL_WHY` line and goes into STRATEGY.md as VALIDATED with its
+numbers; a loss is recorded there as tried (one line) and S2 round 2 (after P8) picks the next. THEN: P7 (bravo, dorinthea, kayo;
+opus · medium), the same recipe as P6.
+RUN ORDER: … P5b3 ✅ (v8.13) → P6 ✅ (v8.14) → **S2** → P7 → P8 → S2 (round 2) → P9 … P11 → P5c–f → P12 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -33,10 +39,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 85: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 86: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.13** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.13 (fn v374). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.14** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.14 (fn v376). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

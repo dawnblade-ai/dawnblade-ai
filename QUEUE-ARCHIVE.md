@@ -1,5 +1,29 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 85 — CEO session_013xG9x8LfvrdaK5C3ArCE9z, 2026-12-13, at v8.13)
+
+**MODEL: opus · EFFORT: medium · NOW: P6, every card, every line, for viseraibw, blaze and prism (see ALPHA-TIMELINE.md's P6–P11 row). Then S2.**
+
+**DONE (handoff 85, v8.13 live): P5b3, CR 6.6. CR chapter 6 is closed:** `CR-COVERAGE.md` ch 6 20 GAP -> **0** (42 guarded,
+48 ledger). No engine behaviour changed. Quotes in `effects.js`: `ctrClock`'s header (6.6.1a, 6.6.5e) and its sweep (6.6.5c),
+above `briarLightning` (6.6.1b, 6.6.5d), `intimidateFoe` (6.6.3, 6.6.3a), the Runechant pop's `atkTrigAt` note (6.6.5a), the
+`runeOnHit && total>0` hit site (6.6.5b); `judge.js`'s end-phase trigger note (6.6.6b). Drills: `test/cr6.test.js` +2 (13 now;
+both sabotaged and caught); existing drills now name their rules (ctrclock's latch and Hyper Driver, dorinthea's second hit,
+jab's prevented hit). Records: new `triggers-resolve-in-place` (no triggered-layer; 6.6.1/1c/1d/2/2a/4/5/5f/6/6a), extended
+`simultaneous-trigger-order` (6.6.6b). Pins: approx 90->91 (stated 48), crindex 287 / 252 guarded / 32 drill-only.
+Gate: 5170 tests, 0 fail, 5 skipped; scenes 107/0; fairness 0. Server v8.13 (fn v374).
+
+**NOW — P6 (opus · medium): three heroes, every card, every line.** viseraibw (2/25 cards in a scene), blaze (2/23), prism
+(2/23). There is NO `tools/scenes/viseraibw.js` or `prism.js` yet: copy `tools/scenes/blaze.js`'s shape (`tools/scenes/runner.js`
+runs them; `test/scenes.test.js` drills the same file). `WITNESS.md` has a section per hero (`grep -n "^## viseraibw\|^## blaze\|^## prism"
+WITNESS.md`) with its NEVER FIRED lines: each of those gets a scene that forces it. Per card: verbatim text (`data/pool.js`) ↔ parsed
+ops (`node -e` with `parser.fxParse`) ↔ the witness record. Hero abilities, equipment and tokens included. End with a cold judge
+(`Agent`, `model: sonnet`, a small brief: the hero's verbatim text + the scene list → PASS or REWORK). If three heroes run long,
+ship one or two and split the rest (CEO default). A release each is fine; one release for the step is cheaper.
+RUN ORDER: … P5b3 ✅ (v8.13) → **P6** → S2 → P7 … P11 → P5c–f → P12 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 84 — CEO session_013xG9xA1R7JfEUq4Fsb9C7G, 2026-12-13, at v8.12)
 
 **MODEL: opus · EFFORT: high · NOW: P5b3, the CR gaps of chapter 6's last section (6.6 triggered effects), 20 GAP. Then P6 (see ALPHA-TIMELINE.md).**
