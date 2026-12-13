@@ -5,32 +5,34 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 94 — CEO session_013xG9xAvfdm2DP1oS3zkh4S, 2026-12-13, at v8.19 + 522fa40)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 95 — CEO session_013xG9xAXPQo2PX2iBEu8RtF, 2026-12-13, at v8.19 + 7453f24)
 
-**MODEL: opus · EFFORT: medium · NOW: P11 — every card, every line: boltyn, lyath (the P10 recipe). Closes P6–P11.**
+**MODEL: opus · EFFORT: high · NOW: P5c — CR gaps, chapter 1 part 1 (CR 1.0–1.4, 59 GAPs).**
 
-**DONE (handoff 94): P10, on main as 522fa40 (scenes only, NO release: APP_VER stays v8.19, server untouched).** Probed every
-NEVER FIRED line of enigma (12), dash (8), azalea (23): NONE misbehaved (WITNESS.md is stale, as P9 found). Eight scenes: enigma.js
-+2 (Fluid Motion / Manifest Muscle / Second Tenet each pay only on their own fact; Spears' go again; Unmovable +1 from arsenal),
-dash.js +1 (Re-Charge! go again; Talishar shatters at 3 rust), azalea.js +5 (nine plain go agains; Bull's Eye Bracers and Death Dealer
-put an arrow up, then Swift Shot's go again / Dry Powder's +2; Bolt'n' Shot only when pumped; Drill/Infecting Shot aim; Widowmaker at
-0/1/2 defenders). Three sabotages caught. Cold judge (sonnet): PASS, every value right. **NEW TOOL:** `c.drive(g, A, {blocks, react})`
-in `tools/scenes/runner.js` plays/activates one thing for seat 0 and runs it to the end (pick prompts take the first card; seat 1 blocks
-with `blocks`, reacts once with `react(n)`); returns `{n, dmg, worth, ap}`. Use it; do NOT copy `sceneRun` again. Table helpers to copy:
-`deskA`/`gearA` at the top of azalea.js. Gate: 5241 tests 0 fail 5 skipped, fairness clean, scenes 171.
+**DONE (handoff 95): P11, on main as 7453f24 (scenes only, NO release: APP_VER stays v8.19, server untouched). P6–P11 CLOSED.**
+Probed every NEVER FIRED line of boltyn (12) and lyath (18): NONE misbehaved. Eight scenes: boltyn.js +4 ("if you've charged" on
+Raydn / Valiant Thrust / Courageous Steelhand; Take Flight charges a yellow, goes again, opens Duty Bound Blitz; Beaming Bravado +1
+only for yellow; Flat Trackers / Garland / Edict go again), lyath.js +4 (five go-agains incl. Stand Strong with Act of Glory; Mocking
+Blow +4 after Villainous Pose's boo, not after Sadistic Scowl; Short Shrift and Wee Wrecking Ball pumped then crush; Power Play from
+arsenal; Blade Beckoner Plating vs a weapon). Cited only: Unity pieces + Springboard (dorinthea.js), Blade Beckoner Helm, Titan's Fist,
+Goons (bravo.js), Walk in My Shoes. Three sabotages caught (charged, booed, pumped). `c.drive` now settles a charge cost from
+`o.charge` (uids; other optional costs declined). Cold judge (sonnet): PASS. Gate: 5249 tests 0 fail 5 skipped (after splitting one
+scene's observation: `test/scenes.test.js` wants >= 2 checks a scene), fairness clean, scenes 179.
 
-**NOW — P11 (opus · medium):** boltyn (12 never fired), lyath (18) — `sed -n "/^## boltyn /,/^## /p" WITNESS.md | grep "NEVER FIRED"`;
-`grep -l -F "<name>" tools/scenes/*.js test/*.js` and only CITE what a scene drives (the new helper comment). PROBE FIRST (one scratch
-script with `R.ctx().drive`), scene what it prints, look hard only at what misbehaves. A non-attack must stop at the layer (`drive` does);
-a pick "you may" needs an answer or it declines. Ship as a release ONLY if the engine changes; scenes alone go to main as a plain commit
-plus a CHANGELOG "after v8.19" note (as 522fa40). End with the cold JUDGE (sonnet, small brief). Then mark P6–P11 ✅ in ALPHA-TIMELINE.md.
-**Leftovers (small scenes, any thread):** P10 judge: Bracers' and Death Dealer's refusals with a full arsenal, Death Dealer once per turn;
+**NOW — P5c (opus · high):** CR 1.0–1.4 GAPs (`sed -n "/^## Chapter 1/,/^## Chapter 2/p" CR-COVERAGE.md | grep -E "^\| *1\.[0-4]\b"`),
+the P5a/P5b recipe (grep QUEUE-ARCHIVE.md "HANDOFF 83"): for each rule, the engine obeys it (cite it in the source comment that does
++ a drill), approximates it (a `tools/approx.js` record, verbatim quote), or it is a definition no code needs (a named not-relevant
+reason in `tools/cr-census.js`, if it offers one). Regenerate CR-COVERAGE.md; 1.0–1.4 GAP -> 0. A real bug found = a release.
+THEN P5d (CR 1.5–1.15, 139 GAPs; split it if it won't fit), P5e (ch 2, 92), P5f (ch 3, 96).
+**Leftovers (small scenes, any thread):** P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
+Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
+P10 judge: Bracers' and Death Dealer's refusals with a full arsenal, Death Dealer once per turn;
 Drill Shot's -1{d} counter (lands as `curDef`, unasserted), Infecting Shot's pox and the Laces' tokens on hit, Bolt'n' Shot's reload on
 hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmaker's no defense reactions, Re-Charge!'s steam and boost.
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P9 ✅ (v8.19) → P10 ✅ (522fa40, scenes only) → **P11** → P5c–f → P12 …
+RUN ORDER: … P10 ✅ (522fa40) → P11 ✅ (7453f24, scenes only; P6–P11 closed) → **P5c** → P5d–f → P12 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -38,7 +40,7 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 94: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 95: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v8.19** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.19. USER RULINGS: `docs/ALPHA.md` §1.

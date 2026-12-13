@@ -7172,3 +7172,30 @@ action; Path of Same Ends' instant "{r}: This gets go again" with the arcane soa
 P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae's enter/leave arcane and its action-phase destroy, Malefic Incantation
 at 0 verse and its once-per-turn, Pick Up the Point / Up Sticks and Run retrieving a dagger.
 RUN ORDER: … P8 ✅ (v8.17) → S2 round 2 ✅ (v8.18) → P9 ✅ (v8.19) → **P10** → P11 → P5c–f → P12 …
+
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 94 — CEO session_013xG9xAvfdm2DP1oS3zkh4S, 2026-12-13, at v8.19 + 522fa40)
+
+**MODEL: opus · EFFORT: medium · NOW: P11 — every card, every line: boltyn, lyath (the P10 recipe). Closes P6–P11.**
+
+**DONE (handoff 94): P10, on main as 522fa40 (scenes only, NO release: APP_VER stays v8.19, server untouched).** Probed every
+NEVER FIRED line of enigma (12), dash (8), azalea (23): NONE misbehaved (WITNESS.md is stale, as P9 found). Eight scenes: enigma.js
++2 (Fluid Motion / Manifest Muscle / Second Tenet each pay only on their own fact; Spears' go again; Unmovable +1 from arsenal),
+dash.js +1 (Re-Charge! go again; Talishar shatters at 3 rust), azalea.js +5 (nine plain go agains; Bull's Eye Bracers and Death Dealer
+put an arrow up, then Swift Shot's go again / Dry Powder's +2; Bolt'n' Shot only when pumped; Drill/Infecting Shot aim; Widowmaker at
+0/1/2 defenders). Three sabotages caught. Cold judge (sonnet): PASS, every value right. **NEW TOOL:** `c.drive(g, A, {blocks, react})`
+in `tools/scenes/runner.js` plays/activates one thing for seat 0 and runs it to the end (pick prompts take the first card; seat 1 blocks
+with `blocks`, reacts once with `react(n)`); returns `{n, dmg, worth, ap}`. Use it; do NOT copy `sceneRun` again. Table helpers to copy:
+`deskA`/`gearA` at the top of azalea.js. Gate: 5241 tests 0 fail 5 skipped, fairness clean, scenes 171.
+
+**NOW — P11 (opus · medium):** boltyn (12 never fired), lyath (18) — `sed -n "/^## boltyn /,/^## /p" WITNESS.md | grep "NEVER FIRED"`;
+`grep -l -F "<name>" tools/scenes/*.js test/*.js` and only CITE what a scene drives (the new helper comment). PROBE FIRST (one scratch
+script with `R.ctx().drive`), scene what it prints, look hard only at what misbehaves. A non-attack must stop at the layer (`drive` does);
+a pick "you may" needs an answer or it declines. Ship as a release ONLY if the engine changes; scenes alone go to main as a plain commit
+plus a CHANGELOG "after v8.19" note (as 522fa40). End with the cold JUDGE (sonnet, small brief). Then mark P6–P11 ✅ in ALPHA-TIMELINE.md.
+**Leftovers (small scenes, any thread):** P10 judge: Bracers' and Death Dealer's refusals with a full arsenal, Death Dealer once per turn;
+Drill Shot's -1{d} counter (lands as `curDef`, unasserted), Infecting Shot's pox and the Laces' tokens on hit, Bolt'n' Shot's reload on
+hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmaker's no defense reactions, Re-Charge!'s steam and boost.
+P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
+refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
+the Point / Up Sticks and Run retrieving a dagger.
+RUN ORDER: … P9 ✅ (v8.19) → P10 ✅ (522fa40, scenes only) → **P11** → P5c–f → P12 …
