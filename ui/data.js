@@ -8,7 +8,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "8.13"; /* v8.13 - the CR's triggered effects (chapter 6, its last section) are cited where the engine does them and driven by drills, or recorded as one honest approximation (P5b3); see CHANGELOG.md */
+window.APP_VER = "8.14"; /* v8.14 - Seven Sin Nebula can swing again, and every line the self-play witness never saw fire for Viserai Between Worlds, Blaze and Prism is forced by a scene (P6); see CHANGELOG.md */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

@@ -246,8 +246,10 @@ test("the other three evaluators' vocabularies are closed too", {skip}, () => {
   for(const [nm, set] of [["gate", defSelf], ["count", defPer]])
     assert.ok(![...set].includes(undefined),
       "a defSelf entry reached the census with no " + nm + " and no other key");
+  /* + banPlayed AT v8.14 (P6): Seven Sin Nebula's "if you've played a card from a banished zone this turn"
+     was emitted as `playedNamed` "card from a banished zone" — a NAME no card has — so the sword never swung. */
   assert.deepEqual([...actIf].sort(),
-    ["atkNamed", "auraOf", "boosted", "controlPow", "ctrlAtkOf", "defending", "foeTurn", "hits", "playedNamed", "unreadable"],
+    ["atkNamed", "auraOf", "banPlayed", "boosted", "controlPow", "ctrlAtkOf", "defending", "foeTurn", "hits", "playedNamed", "unreadable"],
     "`unreadable` is in the list on purpose — an activation condition with no " +
     "reader REFUSES rather than running unrestricted (v3.04)");
   /* …AND EVERY ONE IS ANSWERED (v4.89). This pinned the EMITTED set and

@@ -15030,3 +15030,12 @@ true order because low uids were pitched first. Rule: test a secret by building 
 property that holds only because both sides share the secret is luck. Numbering after the shuffle re-deals every seeded
 game: re-seed a fixture with a scan that keeps its coverage (`test/explain.test.js` "ex4"), or MAP a recorded script's
 uids (same cards, same order) rather than re-recording it.
+
+## v8.14 — a location read as a name (P6, 2026-12-13)
+
+The "played a <NAME> this turn" gate reader (Quick Clicks' Nimblism) also matched Seven Sin Nebula's "played a card FROM A
+BANISHED ZONE this turn" and took the place for a name, so the gate asked for a card nobody prints and the sword never swung.
+The witness had flagged it for weeks as GEAR NEVER USED and nobody asked why. Rule: a "never used" piece of gear is a question
+for `judge.legal`, not a build choice, until a scene shows it can be used. And a scene's settle loop must stop when nothing is
+in flight (no `pend`, no stack): passing on an open chain with nothing in flight ends the turn and resets the action points
+the scene meant to read.
