@@ -9,6 +9,59 @@ const G = require("../../engine/game.js");
 const RNG = require("../../engine/rng.js");
 const {loadData} = require("../../test/helpers/extract.js");
 
+/* P7b helpers — the same `gear` and `swing` as tools/scenes/bravo.js: one swing to the end of its chain link,
+   `blocks` declared by seat 1 at the defend step, `react` run once when seat 0 holds priority in the reaction
+   step. A sheet (Stroke of Foresight's Reprise) is answered with its first option, and a pick with its first card. */
+const gear = (c, nm, uid) => {
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+const swing = (c, n, A, blocks, react) => {
+  const hp0 = n.sides[1].hp, worth = {};
+  n = c.reduce(n, A, 0);
+  let done = false, reacted = false;
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){
+      const s = n.prompt.side || 0;
+      if(n.prompt.tag === "modal") n = c.reduce(n, {t: "promptChoose", choice: 0}, s);
+      const o = c.J.reduce(n, {t: "promptConfirm"}, s);
+      n = o.error ? c.answer(n, 0) : o.state;   /* a pick with a choice to make: the first card offered */
+      continue;
+    }
+    if(n.step === "defend" && !done){
+      for(const u of blocks || []){ worth[u] = c.J.defValueNow(n, 1, u); n = c.reduce(n, {t: "defend", uid: u}, 1); }
+      done = true; continue;
+    }
+    if(react && !reacted && n.step === "reaction" && n.priority === 0){ reacted = true; n = react(n); continue; }
+    if(done && !n.pend && !(n.stack || []).length) break;
+    const o = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(o.error) break;
+    n = o.state;
+  }
+  return {n, dmg: hp0 - n.sides[1].hp, worth};
+};
+/* a non-attack action, played and resolved */
+const cast = (c, n, uid) => {
+  n = c.reduce(n, {t: "play", uid, from: "hand"}, 0);
+  for(let i = 0; i < 40 && ((n.stack || []).length || n.prompt); i++){
+    if(n.prompt){ n = c.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0); continue; }
+    const o = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(o.error) break;
+    n = o.state;
+  }
+  return n;
+};
+const wall = (uid, d) => ({uid, name: "Drill Wall", tt: "Generic Action", ty: ["Generic", "Action"],
+                           tx: "", kw: [], def: d, pitch: 1, cost: 0});
+/* Dorinthea's table: the Dawnblade equipped, a hand, a foe at 20 (level on life unless `me` says otherwise) */
+const table = (c, hand, foe, me) => c.acting(c.state(
+  Object.assign({res: 9, ap: 1, gear: [gear(c, "Dawnblade", "db")], hand, deck: [c.card("Puncture", 1, "dk")]}, me || {}),
+  Object.assign({hp: 20, hand: []}, foe || {}), {actor: 0, turnPlayer: 0, turn: 3}));
+const BLADE = {t: "activate", uid: "db", from: "gear"};
+const SCAR = {t: "play", uid: "sc", from: "hand"};
+const react = (c, uid) => n => c.reduce(n, {t: "play", uid, from: "hand"}, 0);
+
 function built(c, k){
   const W = loadData();
   const h = W.HEROES.find(x => x.k === k);
@@ -214,5 +267,195 @@ module.exports = [
     "…and nothing reaches the graveyard": 0,
     "an empty arsenal offers nothing at all": false
   }
+}
+
+,
+
+{
+  name: "her weapon pumps land on the Dawnblade, and Reprise pays only when they defend from hand",
+  why: "P7b — six attack reactions the witness never saw fire. Each is played in the reaction step of a " +
+       "Dawnblade swing (base 3), once into an open board and once into a 1{d} card blocked FROM HAND, " +
+       "which is what every Reprise asks. Overpower's Reprise is \"instead\": +6 REPLACES the +4, never " +
+       "adds to it. Out for Blood's Reprise rides to the NEXT attack, so this link shows only its +3. " +
+       "Agile Engagement reads \"Warrior attack\" — the Dawnblade is a Warrior weapon. Run Through gives " +
+       "the sword go again (the action point is back). Nip at the Heels: base 3 or less.",
+  run(c){
+    const go = (nm, pitch, blocked) => {
+      const g = table(c, [c.card(nm, pitch, "rx")], {hand: blocked ? [wall("w1", 1)] : []});
+      const r = swing(c, g, BLADE, blocked ? ["w1"] : [], react(c, "rx"));
+      return [r.dmg, r.n.sides[0].ap];
+    };
+    const o = {};
+    for(const [nm, p] of [["Out for Blood", 1], ["Overpower", 1], ["Overpower", 3], ["Stroke of Foresight", 1],
+                          ["Ironsong Response", 1], ["Ironsong Response", 3], ["Agile Engagement", 1],
+                          ["Run Through", 2], ["Nip at the Heels", 3]])
+      o[nm + " (" + ["", "red", "yellow", "blue"][p] + "): [damage, ap] open / hand-blocked by a 1"] = [go(nm, p, false), go(nm, p, true)];
+    return o;
+  },
+  want: {
+    "Out for Blood (red): [damage, ap] open / hand-blocked by a 1":       [[6, 0], [5, 0]],
+    "Overpower (red): [damage, ap] open / hand-blocked by a 1":           [[7, 0], [8, 0]],
+    "Overpower (blue): [damage, ap] open / hand-blocked by a 1":          [[5, 0], [6, 0]],
+    "Stroke of Foresight (red): [damage, ap] open / hand-blocked by a 1": [[6, 0], [5, 0]],
+    "Ironsong Response (red): [damage, ap] open / hand-blocked by a 1":   [[3, 0], [5, 0]],
+    "Ironsong Response (blue): [damage, ap] open / hand-blocked by a 1":  [[3, 0], [3, 0]],
+    "Agile Engagement (red): [damage, ap] open / hand-blocked by a 1":    [[6, 0], [5, 0]],
+    "Run Through (yellow): [damage, ap] open / hand-blocked by a 1":      [[3, 1], [2, 1]],
+    "Nip at the Heels (blue): [damage, ap] open / hand-blocked by a 1":   [[4, 0], [3, 0]]
+  }
+},
+
+{
+  name: "Stroke of Foresight's Reprise draws, then puts a hand card back on the deck",
+  why: "P7b — \"Reprise - … draw a card, then put a card from your hand on the top or bottom of your " +
+       "deck.\" She holds a Sharpen Steel; blocked from hand, she draws the Puncture and the sheet puts one " +
+       "card back on top. Into an open board there is no Reprise: hand and deck stay as they were.",
+  run(c){
+    const go = blocked => {
+      const g = table(c, [c.card("Stroke of Foresight", 1, "rx"), c.card("Sharpen Steel", 1, "ss")],
+                      {hand: blocked ? [wall("w1", 1)] : []});
+      const r = swing(c, g, BLADE, blocked ? ["w1"] : [], react(c, "rx")).n.sides[0];
+      return {hand: r.hand.map(x => x.uid), deck: r.deck.map(x => x.uid)};
+    };
+    return {"hand-blocked": go(true), "open": go(false)};
+  },
+  want: {"hand-blocked": {hand: ["dk"], deck: ["ss"]}, "open": {hand: ["ss"], deck: ["dk"]}}
+},
+
+{
+  name: "her reactions refuse a target their text does not name",
+  why: "P7b — Scar for a Scar is a Generic attack ACTION with base 4: not a Warrior attack (Agile " +
+       "Engagement), not a sword (Run Through), not a weapon (Out for Blood), and not 3 or less base " +
+       "(Nip at the Heels). Each is refused at the table, and the swing stays 4.",
+  run(c){
+    const o = {};
+    for(const [nm, p] of [["Agile Engagement", 1], ["Run Through", 2], ["Out for Blood", 1], ["Nip at the Heels", 3]]){
+      let why = null;
+      const g = table(c, [c.card("Scar for a Scar", 1, "sc"), c.card(nm, p, "rx")]);
+      const r = swing(c, g, SCAR, [], n => { why = c.J.legal(n, {t: "play", uid: "rx", from: "hand"}, 0); return n; });
+      o[nm + ": [refused, damage]"] = [!!why, r.dmg];
+    }
+    return o;
+  },
+  want: {
+    "Agile Engagement: [refused, damage]": [true, 4],
+    "Run Through: [refused, damage]": [true, 4],
+    "Out for Blood: [refused, damage]": [true, 4],
+    "Nip at the Heels: [refused, damage]": [true, 4]
+  }
+},
+
+{
+  name: "her go-again actions keep the action point, and each grant waits for the attack it names",
+  why: "P7b — six \"Go again\" lines: after each resolves she still holds her one action point. Then the " +
+       "Dawnblade swings: Lead with Speed and Sharpen Steel add 3; Warrior's Valor adds 3 and the hit " +
+       "hands back go again; Hit and Run and Trot Along give the swing go again (base 3, a weapon); " +
+       "Goblet's two tokens are made. Then the same grants before Scar for a Scar (base 4, not a weapon, " +
+       "level on life): Trot Along and Hit and Run give it nothing.",
+  run(c){
+    const o = {};
+    for(const [nm, p] of [["Lead with Speed", 1], ["Sharpen Steel", 1], ["Warrior's Valor", 1],
+                          ["Goblet of Bloodrun Wine", 3], ["Hit and Run", 3], ["Trot Along", 3]]){
+      const n = cast(c, table(c, [c.card(nm, p, "ac")]), "ac");
+      const r = swing(c, n, BLADE);
+      o[nm + ": [ap after it, tokens, blade damage, ap after the swing]"] =
+        [n.sides[0].ap, (n.sides[0].board || []).map(x => x.card ? x.card.name : x.name).join(","), r.dmg, r.n.sides[0].ap];
+    }
+    for(const nm of ["Trot Along", "Hit and Run"]){
+      const n = cast(c, table(c, [c.card(nm, 3, "ac"), c.card("Scar for a Scar", 1, "sc")]), "ac");
+      o[nm + " then Scar for a Scar: [damage, ap]"] = (r => [r.dmg, r.n.sides[0].ap])(swing(c, n, SCAR));
+    }
+    return o;
+  },
+  want: {
+    "Lead with Speed: [ap after it, tokens, blade damage, ap after the swing]":         [1, "Agility", 6, 0],
+    "Sharpen Steel: [ap after it, tokens, blade damage, ap after the swing]":           [1, "", 6, 0],
+    "Warrior's Valor: [ap after it, tokens, blade damage, ap after the swing]":         [1, "", 6, 1],
+    "Goblet of Bloodrun Wine: [ap after it, tokens, blade damage, ap after the swing]": [1, "Agility,Vigor", 3, 0],
+    "Hit and Run: [ap after it, tokens, blade damage, ap after the swing]":             [1, "", 3, 1],
+    "Trot Along: [ap after it, tokens, blade damage, ap after the swing]":              [1, "", 3, 1],
+    "Trot Along then Scar for a Scar: [damage, ap]":  [4, 0],
+    "Hit and Run then Scar for a Scar: [damage, ap]": [4, 0]
+  }
+},
+
+{
+  name: "Scar for a Scar goes again only when she is behind on life",
+  why: "P7b — \"When this is played, if you have less {h} than an opposing hero, it gets go again.\" " +
+       "Strict: level is not behind.",
+  run(c){
+    const go = hp => swing(c, table(c, [c.card("Scar for a Scar", 1, "sc")], {hp: 20}, {hp}), SCAR).n.sides[0].ap;
+    return {"at 12 against 20: ap after": go(12), "at 20 against 20": go(20), "at 25 against 20": go(25)};
+  },
+  want: {"at 12 against 20: ap after": 1, "at 20 against 20": 0, "at 25 against 20": 0}
+},
+
+{
+  name: "Gauntlets and Helm of Unity: +1 with a hand card, and Temper spares them while it holds",
+  why: "P7b — \"Unity - When this defends together with a card from hand, this gets +1{d} until end of " +
+       "turn. Temper\". Each piece (1{d}) blocks a Scar for a Scar (4). BUG FOUND HERE (v8.16): Temper " +
+       "wore the piece as it blocked and shattered it at 0, but CR 8.3.10 reads \"When the combat chain " +
+       "closes, if this defended, put a -1 {d} counter on it, then destroy it if it has zero {d}\" — and " +
+       "the Unity +1 lasts until end of turn, so the piece is still at 1 then and stays (worn to 0). " +
+       "Alone, it is at 0 and goes. `effects.temperHold` is the one reader (Basalt Boots, Mournful " +
+       "Casket and Stonewall Impasse share it).",
+  run(c){
+    const o = {};
+    for(const piece of ["Gauntlets of Unity", "Helm of Unity"]) for(const withHand of [true, false]){
+      const g = table(c, [c.card("Scar for a Scar", 1, "sc")], {gear: [gear(c, piece, "pc")], hand: withHand ? [wall("w1", 1)] : []});
+      const r = swing(c, g, SCAR, withHand ? ["w1", "pc"] : ["pc"]);
+      const left = r.n.sides[1].gear.find(x => x.uid === "pc");
+      o[piece + (withHand ? " with a hand card" : " alone") + ": [worth, damage, still equipped]"] = [r.worth.pc, r.dmg, !!left];
+    }
+    return o;
+  },
+  want: {
+    "Gauntlets of Unity with a hand card: [worth, damage, still equipped]": [2, 1, true],
+    "Gauntlets of Unity alone: [worth, damage, still equipped]":            [1, 3, false],
+    "Helm of Unity with a hand card: [worth, damage, still equipped]":      [2, 1, true],
+    "Helm of Unity alone: [worth, damage, still equipped]":                 [1, 3, false]
+  }
+},
+
+{
+  name: "Springboard Somersault is +2 from arsenal",
+  why: "P7b — \"If this was played from arsenal, it gets +2{d}.\" The yellow (2{d}) is played by the " +
+       "defender in the reaction step against Scar for a Scar (4): from arsenal it stops all 4, from hand 2.",
+  run(c){
+    const go = fromArs => {
+      const sb = c.card("Springboard Somersault", 2, "sb");
+      const g = table(c, [c.card("Scar for a Scar", 1, "sc")], fromArs ? {arsenal: sb} : {hand: [sb]});
+      return swing(c, g, SCAR, [], n => {
+        for(let i = 0; i < 4 && n.priority !== 1; i++){ const o = c.J.reduce(n, {t: "pass"}, n.priority); if(o.error) break; n = o.state; }
+        return c.reduce(n, {t: "play", uid: "sb", from: fromArs ? "arsenal" : "hand"}, 1);
+      }).dmg;
+    };
+    return {"from arsenal: damage": go(true), "from hand": go(false)};
+  },
+  want: {"from arsenal: damage": 0, "from hand": 2}
+},
+
+{
+  name: "the Dawnblade earns a +1 counter on its second hit, and keeps it only while it keeps hitting",
+  why: "P7b — \"The second time this hits each turn, put a +1{p} counter on it. At the beginning of your " +
+       "end phase, if this hasn't hit this turn, remove all +1{p} counters from it.\" Dorinthea's own " +
+       "ability frees the blade after the first hit, so with 2 action points she swings twice: one " +
+       "counter. Then the end phase: a turn the blade hit keeps it, a turn it did not wipes it.",
+  run(c){
+    const b = built(c, "dorinthea");
+    const g = table(c, [], {hp: 30}, {name: "Dorinthea", ap: 2});
+    const one = swing(c, Object.assign({}, g, {builds: [b, {}]}), BLADE);
+    const two = swing(c, one.n, BLADE);
+    const ctr = n => ((n.sides[0].counters || {}).db || {}).pow || 0;
+    const idle = Object.assign({}, two.n, {sides: [Object.assign({}, two.n.sides[0], {hist: {}}), two.n.sides[1]]});
+    return {
+      "after the first hit":  ctr(one.n),
+      "after the second hit": ctr(two.n),
+      "end phase, the blade hit this turn": ctr(c.E.beginEndPhase(two.n, 0, c.H.db()).game),
+      "end phase, the blade did not hit":   ctr(c.E.beginEndPhase(idle, 0, c.H.db()).game)
+    };
+  },
+  want: {"after the first hit": 0, "after the second hit": 1,
+         "end phase, the blade hit this turn": 1, "end phase, the blade did not hit": 0}
 }
 ];

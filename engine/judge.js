@@ -3717,7 +3717,7 @@ function wallTally(sd, link){
      total reduces the attack once. Report each card's real contribution
      rather than a running remainder, which makes the last blocker look
      weaker than it is. */
-  const parts = [], vals = {};
+  const parts = [], vals = {}, holds = {};
   let wall = 0, handBlockers = 0;
   const spentGear = [], spentHand = [];
 
@@ -3737,7 +3737,7 @@ function wallTally(sd, link){
     const gv = E.defendValue(sd, piece,
       {base: gearDef(piece), weaponAttack: link.from === "weapon", atkCard: link.card,
        handDefenders});
-    wall += gv; vals[uid] = gv;
+    wall += gv; vals[uid] = gv; holds[uid] = E.temperHold(sd, piece, handDefenders);
     parts.push(piece.name + " " + gv);
     spentGear.push(uid);
   }
@@ -3778,7 +3778,7 @@ function wallTally(sd, link){
      plus one declared card as one. Every played DR is a non-equipment
      defending card; `parser.rxDefenders` is the one reader. */
   const rxDef = PR.rxDefenders(sd);
-  return {parts, vals, wall, handBlockers, spentGear, spentHand, rxDef};
+  return {parts, vals, wall, handBlockers, spentGear, spentHand, rxDef, holds};
 }
 
 /* THE LINK AS THE DAMAGE STEP WILL SEE IT, NOW (v7.38, tester J30 + J24 + J31) — `{power, wall, vals, n}`.
@@ -3877,7 +3877,7 @@ function strike(g){
      under the wrong actor pops the wrong hero's runechants and credits
      the wrong hero's history. */
   n = {...n, actor: link.by != null ? link.by : atk};
-  const {parts, wall, handBlockers, spentGear, spentHand, rxDef} = wallTally(sd, link);
+  const {parts, wall, handBlockers, spentGear, spentHand, rxDef, holds} = wallTally(sd, link);
 
   /* Equipment WEARS rather than leaving; a card GOES to the graveyard.
 
@@ -3901,7 +3901,7 @@ function strike(g){
      not the same as the declaration being over, and only one of those
      survives a card that defends from somewhere other than hand. */
   n = put(n, def, s => ({...s,
-    gear: (s.gear || []).map(x => spentGear.indexOf(x.uid) >= 0 ? gearBlockApply(x) : x),
+    gear: (s.gear || []).map(x => spentGear.indexOf(x.uid) >= 0 ? gearBlockApply(x, holds[x.uid]) : x),
     chainBlocked: [...(s.chainBlocked || []), ...spentGear],
     hand: (s.hand || []).filter(c => spentHand.indexOf(c) < 0),
     blockH: [], blockG: [], blockRx: [],

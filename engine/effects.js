@@ -9497,7 +9497,8 @@ function makeEffects(ctx){
             {base: gearDef(piece), weaponAttack: n.pend && n.pend.from === "weapon",
              atkCard: n.pend && n.pend.card, handDefenders});
           wall += _gv;
-          foeMut(n).gear = foe(n).gear.map((x,ix)=>ix===dl.gi?gearBlockApply(x):x);
+          const _hold = temperHold(foe(n), piece, handDefenders);
+          foeMut(n).gear = foe(n).gear.map((x,ix)=>ix===dl.gi?gearBlockApply(x, _hold):x);
           /* an equipment that has blocked is spent for the rest of this chain */
           foeMut(n).chainBlocked = [...(foe(n).chainBlocked||[]), piece.uid];
           parts.push(`${piece.name} ${_gv}`);
@@ -10408,6 +10409,15 @@ function defendValue(defSide, card, opts){
     if(e && card && e.uid === card.uid) d += e.d;
 
   return Math.max(0, d);
+}
+
+/* WHAT HOLDS A TEMPERED PIECE UP AS THE CHAIN CLOSES (v8.16, P7b) — its {d} over its worn base, read by
+   `defendValue` with base 0: Unity's "+1{d} until end of turn" (with the link's hand-defender count), a static
+   like Basalt Boots' Seismic Surge or Mournful Casket's ally, a turn-scoped `defMod` (Stonewall Impasse's clash).
+   Not "while defending a weapon attack": the chain has closed. `game.gearBlockApply`'s second argument; every
+   caller that wears a wall passes it (judge `strike`, the trainer's wall, `fileWall`). */
+function temperHold(defSide, piece, handDefenders){
+  return defendValue(defSide, piece, {base: 0, handDefenders: handDefenders || 0});
 }
 
 /* ONE DESCRIPTION OF THE OPTIONAL-COST OFFER (v3.20).
@@ -11535,7 +11545,7 @@ function fileWall(game, seat, handUids, gearUids){
   const sides = game.sides.slice();
   sides[seat] = Object.assign({}, sd, {
     hand: (sd.hand || []).filter(c => !(c && hu.indexOf(c.uid) >= 0)),
-    gear: (sd.gear || []).map(g => g && gu.indexOf(g.uid) >= 0 ? gearBlockApply(g) : g),
+    gear: (sd.gear || []).map(g => g && gu.indexOf(g.uid) >= 0 ? gearBlockApply(g, temperHold(sd, g, going.length)) : g),
     grave: [...going.filter(c => !P.ceasesToExist(c)).map(c => Object.assign({}, P.offArenaFace(c), {_gy: game.turn})),
             ...(sd.grave || [])],
     blockH: [], blockG: []});
@@ -12644,6 +12654,6 @@ function payPolicy(live, sd){
   return true;
 }
 
-return {traverse, makeEffects, fileWall, victimPick,placeStartItem, jabTargets, arsNoOpWhy, DEFENDS_CONDS, defendsCondMet, CTX_KEYS, ACT_IF_KINDS, controlsAuraOf, PLAY_IF_KINDS, playIfOk, chainAtkOf, had6ThisTurn, defBuffOf, defenderByUid, defPerCount, powPer, tieGrantOf, lifeAhead, lifeBehind, CONDONHIT_CONDS, condOnHitKnown, leavePayout, CONDONLEAVE_CONDS, condOnLeaveMet, defendValue, defSelfMet, armNextTurn, restampHalving, returnStolen, pendPumped, attackBase, basePowOf, defLimitWhy, rxNoTargetWhy, pumpTargetWhy, playTargetWhy, ctrPutCands, rxPumpTotal, thawFrost, thawFreeze, resolveInertia, tickSuspense, sweepArena, sweepGear, thisWayMet, heaveOffer, heave, beginEndPhase, closeChainGrants, settleIntellect,
+return {traverse, makeEffects, fileWall, temperHold, victimPick,placeStartItem, jabTargets, arsNoOpWhy, DEFENDS_CONDS, defendsCondMet, CTX_KEYS, ACT_IF_KINDS, controlsAuraOf, PLAY_IF_KINDS, playIfOk, chainAtkOf, had6ThisTurn, defBuffOf, defenderByUid, defPerCount, powPer, tieGrantOf, lifeAhead, lifeBehind, CONDONHIT_CONDS, condOnHitKnown, leavePayout, CONDONLEAVE_CONDS, condOnLeaveMet, defendValue, defSelfMet, armNextTurn, restampHalving, returnStolen, pendPumped, attackBase, basePowOf, defLimitWhy, rxNoTargetWhy, pumpTargetWhy, playTargetWhy, ctrPutCands, rxPumpTotal, thawFrost, thawFreeze, resolveInertia, tickSuspense, sweepArena, sweepGear, thisWayMet, heaveOffer, heave, beginEndPhase, closeChainGrants, settleIntellect,
         activateIfOk, handAbilityOK, handAbilityWhy, soakPolicy, payPolicy};
 });

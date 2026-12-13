@@ -53,14 +53,18 @@ const gearDeclareWhy = gr => !gr ? "that piece is not there"
   : gr.destroyed ? gr.name + " is destroyed"
   : (gr.def == null && gr.curDef == null) ? gr.name + " prints no defence"
   : null;
-function gearBlockApply(gr){
+/* `hold` (v8.16): the piece's live {d} bonus when the chain closes (`effects.temperHold`). CR 8.3.10 (verbatim):
+   "Temper is a triggered-static ability that means \"When the combat chain closes, if this defended, put a -1 {d}
+   counter on it, then destroy it if it has zero {d}.\"" A Gauntlets of Unity that defended with a hand card holds
+   +1{d} until end of turn, so it survives at 0 worn + 1. Absent, nothing holds it up (the pre-v8.16 reading). */
+function gearBlockApply(gr, hold){
   const kws = (gr.kw||[]).map(k=>String(k).toLowerCase());
   const d = gearDef(gr); const n = {...gr};
   /* `brk`: a defend-cost rider ("When the combat chain closes, destroy this", Ironhide Gauntlet,
      v6.47) granted the piece Blade Break's meaning for this block. */
   if(gr.brk || kws.some(k=>k.includes("blade break"))) n.destroyed = true;
   else if(kws.some(k=>k.includes("guardwell"))){ n.curDef = 0; }
-  else if(kws.some(k=>k.includes("temper"))){ n.curDef = Math.max(0,d-1); if(n.curDef===0) n.destroyed = true; }
+  else if(kws.some(k=>k.includes("temper"))){ n.curDef = Math.max(0,d-1); if(n.curDef + Math.max(0, +hold || 0) <= 0) n.destroyed = true; }
   else if(kws.some(k=>k.includes("battleworn"))){ n.curDef = Math.max(0,d-1); }
   return n;
 }
