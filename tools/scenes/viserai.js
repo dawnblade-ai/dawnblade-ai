@@ -9,6 +9,44 @@ const P = require("../../engine/parser.js");
 const RNG = require("../../engine/rng.js");
 const {loadData} = require("../../test/helpers/extract.js");
 
+/* P8 helpers — the same `swing` and `cast` as tools/scenes/dorinthea.js: one swing to the end of its chain
+   link (`blocks` declared by seat 1 at the defend step), and a non-attack action played and resolved.
+   ALREADY DRIVEN elsewhere, so only cited here (P8, WITNESS.md): Blade Beckoner Boots/Helm (blaze.js,
+   bravo.js), Blossom of Spring (blaze.js), Malefic Incantation's aura (viseraibw.js), Trot Along (dorinthea.js). */
+const swing = (c, n, A, blocks) => {
+  const hp0 = n.sides[1].hp;
+  n = c.reduce(n, A, 0);
+  let done = false;
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){ n = c.answer(n, 0); continue; }
+    if(n.step === "defend" && !done){
+      for(const u of blocks || []) n = c.reduce(n, {t: "defend", uid: u}, 1);
+      done = true; continue;
+    }
+    if(done && !n.pend && !(n.stack || []).length) break;
+    const o = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(o.error) break;
+    n = o.state;
+  }
+  return {n, dmg: hp0 - n.sides[1].hp};
+};
+const cast = (c, n, uid) => {
+  n = c.reduce(n, {t: "play", uid, from: "hand"}, 0);
+  for(let i = 0; i < 40 && ((n.stack || []).length || n.prompt); i++){
+    if(n.prompt){ n = c.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0); continue; }
+    const o = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(o.error) break;
+    n = o.state;
+  }
+  return n;
+};
+/* his table: a hand, a foe at 20, one action point unless `me` says otherwise */
+const table = (c, hand, me) => c.acting(c.state(
+  Object.assign({name: "Viserai", res: 9, ap: 1, hand, deck: [c.card("Read the Runes", 1, "dk")]}, me || {}),
+  {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3}));
+const AT = {t: "play", uid: "at", from: "hand"};
+const board = n => (n.sides[0].board || []).map(x => x.card ? x.card.name : x.name).join(",");
+
 function built(c, k){
   const W = loadData();
   const h = W.HEROES.find(x => x.k === k);
@@ -216,6 +254,101 @@ module.exports = [
     "resources left of 9": 8,
     "one type only — refused": "needs BOTH its targets, and your graveyard cannot supply them"
   }
+},
+
+{
+  name: "his go-again actions keep the action point, and each rider waits for the attack it names",
+  why: "P8 — six \"Go again\" lines the witness never saw fire, because the census reads the clause and not the " +
+       "point (CR 5.3.5: go again is a GAIN of one). Each is played on one action point and must hand it back, and " +
+       "each rider must land on the attack it names: Condemn's +3 on the next Runeblade attack, Mauvrion's go " +
+       "again and three Runechants on a hit, Flying High's +1 only on a BLUE attack. Shrill of Skullform is the " +
+       "Runeblade attack (4 red, 2 blue); no aura is in play, so its own +3 stays off.",
+  run(c){
+    const o = {};
+    for(const [nm, p] of [["Condemn to Slaughter", 1], ["Mauvrion Skies", 1], ["Flying High", 3],
+                          ["Sigil of Silphidae", 0], ["Malefic Incantation", 1]])
+      o[nm + ": ap after it"] = cast(c, table(c, [c.card(nm, p, "ac")]), "ac").sides[0].ap;
+    for(const [nm, p] of [["Condemn to Slaughter", 1], ["Mauvrion Skies", 1], ["Flying High", 3]])
+      for(const sp of [1, 3]){
+        const r = swing(c, cast(c, table(c, [c.card(nm, p, "ac"), c.card("Shrill of Skullform", sp, "at")]), "ac"), AT);
+        o[nm + " then Shrill (" + (sp === 1 ? "red" : "blue") + "): [damage, ap, board]"] = [r.dmg, r.n.sides[0].ap, board(r.n)];
+      }
+    const rf = swing(c, table(c, [c.card("Rune Flash", 1, "at")]), AT);
+    o["Rune Flash: [damage, ap, resources left of 9]"] = [rf.dmg, rf.n.sides[0].ap, rf.n.sides[0].res];
+    const mi = cast(c, table(c, [c.card("Malefic Incantation", 1, "ac"), c.card("Shrill of Skullform", 3, "at")]), "ac");
+    const verse = n => ((n.sides[0].counters || {}).ac || {}).verse;
+    o["Malefic Incantation: verse counters, then after one attack [verse, board]"] =
+      [verse(mi), (r => [verse(r.n), board(r.n)])(swing(c, mi, AT))];
+    return o;
+  },
+  want: {
+    "Condemn to Slaughter: ap after it": 1,
+    "Mauvrion Skies: ap after it": 1,
+    "Flying High: ap after it": 1,
+    "Sigil of Silphidae: ap after it": 1,
+    "Malefic Incantation: ap after it": 1,
+    "Condemn to Slaughter then Shrill (red): [damage, ap, board]": [7, 0, ""],
+    "Condemn to Slaughter then Shrill (blue): [damage, ap, board]": [5, 0, ""],
+    "Mauvrion Skies then Shrill (red): [damage, ap, board]": [4, 1, "Runechant,Runechant,Runechant"],
+    "Mauvrion Skies then Shrill (blue): [damage, ap, board]": [2, 1, "Runechant,Runechant,Runechant"],
+    "Flying High then Shrill (red): [damage, ap, board]": [4, 1, ""],
+    "Flying High then Shrill (blue): [damage, ap, board]": [3, 1, ""],
+    "Rune Flash: [damage, ap, resources left of 9]": [4, 1, 6],
+    "Malefic Incantation: verse counters, then after one attack [verse, board]": [3, [2, "Malefic Incantation,Runechant"]]
+  }
+},
+
+{
+  name: "the aura trio pays off only once an aura has been played this turn",
+  why: "P8 — \"If you've played or created an aura this turn\" gates three of his attacks: Hit the High Notes " +
+       "+2, Runerager Swarm go again, Shrill of Skullform +3. Each swings twice from two action points, once cold " +
+       "and once after Sigil of Silphidae (an aura with its own go again, so both lines start the swing on the " +
+       "same point). The gate is the turn's history, not the board: the Sigil is still there either way.",
+  run(c){
+    const o = {};
+    for(const nm of ["Hit the High Notes", "Runerager Swarm", "Shrill of Skullform"])
+      o[nm + " (red): [damage, ap] cold / after an aura"] = [false, true].map(aura => {
+        let n = table(c, [c.card(nm, 1, "at"), c.card("Sigil of Silphidae", 0, "au")], {ap: 2});
+        if(aura) n = cast(c, n, "au");
+        const r = swing(c, n, AT);
+        return [r.dmg, r.n.sides[0].ap];
+      });
+    return o;
+  },
+  want: {
+    "Hit the High Notes (red): [damage, ap] cold / after an aura":  [[4, 1], [6, 1]],
+    "Runerager Swarm (red): [damage, ap] cold / after an aura":     [[3, 1], [3, 2]],
+    "Shrill of Skullform (red): [damage, ap] cold / after an aura": [[4, 1], [7, 1]]
+  }
+},
+
+{
+  name: "Sigil of Suffering burns the attacker, then stands taller for it",
+  why: "P8 — \"Deal 1 arcane damage to the attacking hero. If you've dealt arcane damage this turn, this gets " +
+       "+1{d}.\" On HIS opponent's turn: the Sigil resolves as a defense reaction, its arcane lands, and the 3 it " +
+       "prints is a 4 against a 6, so he takes 2 and they take 1. Played as a plain block it can't be — it is a " +
+       "defense reaction, and the judge refuses it at the defend step.",
+  run(c){
+    const plain = {uid: "pa", name: "Plain Swing", tt: "Generic Action - Attack", ty: ["Generic", "Action", "Attack"],
+                   tx: "", kw: [], power: 6, def: 3, pitch: 1, cost: 0};
+    const start = () => c.reduce(c.acting(c.state({name: "Them", res: 9, ap: 1, hand: [plain]},
+      {name: "Viserai", hp: 20, res: 5, hand: [c.card("Sigil of Suffering", 0, "ss")]},
+      {actor: 0, turnPlayer: 0, turn: 3})), {t: "play", uid: "pa", from: "hand"}, 0);
+    let n = start(), played = false;
+    for(let i = 0; i < 80 && !n.over; i++){
+      if(n.prompt){ n = c.answer(n, 0); continue; }
+      if(!played && n.step === "reaction" && n.priority === 1){ played = true; n = c.reduce(n, {t: "play", uid: "ss", from: "hand"}, 1); continue; }
+      if(played && !n.pend && !(n.stack || []).length) break;
+      const o = c.J.reduce(n, {t: "pass"}, n.priority);
+      if(o.error) break;
+      n = o.state;
+    }
+    let blk = start();
+    for(let i = 0; i < 20 && blk.step !== "defend"; i++) blk = c.J.reduce(blk, {t: "pass"}, blk.priority).state;
+    return {"played in the reaction step: [his life, theirs]": [n.sides[1].hp, n.sides[0].hp],
+            "declared as a blocker": !!c.J.reduce(blk, {t: "defend", uid: "ss"}, 1).error};
+  },
+  want: {"played in the reaction step: [his life, theirs]": [18, 19], "declared as a blocker": true}
 }
 
 ];

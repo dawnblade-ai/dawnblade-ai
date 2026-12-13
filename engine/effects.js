@@ -7903,6 +7903,13 @@ function makeEffects(ctx){
         n = runOps({...n, actor: defSeat}, [ce.op], dc.name);
         n = {...n, actor: was};
       }
+      /* THE UNGATED "when this defends, …" PAYLOAD (P8, `fx.onDef`): On the Horizon's look, at the defender's
+         seat, borrowed and handed back as above. */
+      if((dfx.onDef || []).length){
+        const was = n.actor;
+        n = runOps({...n, actor: defSeat}, dfx.onDef, dc.name);
+        n = {...n, actor: was};
+      }
       /* A MODAL OPTIONAL COST (v3.90) — Washed Up Wave. Its sibling
          Jittery Bones prints the identical cost on the `attacks`
          trigger; one reader, two sites, exactly as `optCost` keeps. */

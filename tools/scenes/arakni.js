@@ -13,6 +13,58 @@ const P0 = require("../../engine/parser.js");
 
 /* Build a piece's ability the way `build.js` does, so a scene exercises the
    real powCard rather than a hand-written stand-in. */
+/* P8 helpers — `gear` and `swing` as tools/scenes/dorinthea.js has them: one swing to the end of its chain link,
+   no blockers, and `rx` (a hand card) played once when she holds priority in the reaction step; a refusal is
+   KEPT as `err` rather than thrown, because asking for the refusal is half of each reaction's scene. ALREADY
+   DRIVEN elsewhere, so only cited here (P8, WITNESS.md): Blade Beckoner Boots (blaze.js, bravo.js), Blossom of
+   Spring (blaze.js). */
+const gear = (c, nm, uid) => {
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+const swing = (c, n, A, rx) => {
+  const hp0 = n.sides[1].hp;
+  n = c.reduce(n, A, 0);
+  let done = false, reacted = false, err = null;
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){
+      const o = c.J.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0);
+      n = o.error ? c.answer(n, 0) : o.state;
+      continue;
+    }
+    if(n.step === "defend" && !done){ done = true; continue; }
+    if(rx && !reacted && n.step === "reaction" && n.priority === 0){
+      reacted = true;
+      const o = c.J.reduce(n, {t: "play", uid: rx, from: "hand"}, 0);
+      if(o.error) err = o.error; else n = o.state;
+      continue;
+    }
+    if(done && !n.pend && !(n.stack || []).length) break;
+    const o = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(o.error) break;
+    n = o.state;
+  }
+  return {n, dmg: hp0 - n.sides[1].hp, err};
+};
+const cast = (c, n, uid) => {
+  n = c.reduce(n, {t: "play", uid, from: "hand"}, 0);
+  for(let i = 0; i < 40 && ((n.stack || []).length || n.prompt); i++){
+    if(n.prompt){ n = c.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0); continue; }
+    const o = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(o.error) break;
+    n = o.state;
+  }
+  return n;
+};
+/* her table: Mark of the Huntsman worn, a hand, a foe at 20 (unmarked unless `foe` says otherwise) */
+const table = (c, hand, foe) => c.acting(c.state(
+  {name: "Arakni", res: 9, ap: 1, hand, gear: [gear(c, "Mark of the Huntsman", "mh")], deck: [c.card("Shred", 3, "dk")]},
+  Object.assign({name: "Them", hp: 20, hand: []}, foe || {}), {actor: 0, turnPlayer: 0, turn: 3}));
+const DAGGER = {t: "activate", uid: "mh", from: "gear"};
+const AT = {t: "play", uid: "at", from: "hand"};
+const pox = n => (n.sides[1].board || []).filter(b => b.card.name === "Bloodrot Pox").length;
+
 function ability(P, piece, uid){
   const pw = P.parseHeroPower(piece.tx || "", true);
   if(!pw) return null;
@@ -527,6 +579,76 @@ module.exports = [
     "…not on top":                             "t1",
     "my pick lands on the bottom too":         "gy1",
     "the replacement is gone at the end phase": false
+  }
+},
+
+{
+  name: "her go-again lines: the Huntsman's swing, two attacks, and two set-ups that wait for the attack they name",
+  why: "P8 — six \"Go again\" lines the witness never saw fire (CR 5.3.5: a GAIN of one action point). Mark of the " +
+       "Huntsman swings for {r}{r} and +1 into a MARKED hero (the hit takes the mark off). Orb-Weaver Spinneret's " +
+       "+3 waits for a STEALTH attack (Infect, 3) and gives the dagger nothing; Up Sticks and Run's +4 waits for a " +
+       "DAGGER attack.",
+  run(c){
+    const hunt = m => (r => [r.dmg, r.n.sides[0].ap, r.n.sides[0].res, !!r.n.sides[1].marked])(swing(c, table(c, [], {marked: m}), DAGGER));
+    const o = {"the Huntsman, unmarked: [damage, ap, resources left of 9, still marked]": hunt(0),
+               "the Huntsman, marked": hunt(1)};
+    for(const nm of ["Hyper Inflation", "Pick Up the Point"])
+      o[nm + ": [damage, ap]"] = (r => [r.dmg, r.n.sides[0].ap])(swing(c, table(c, [c.card(nm, 1, "at")]), AT));
+    for(const nm of ["Orb-Weaver Spinneret", "Up Sticks and Run"]){
+      const set = () => cast(c, table(c, [c.card(nm, 1, "ac"), c.card("Infect", 1, "at")]), "ac");
+      o[nm + ": [ap after it, then the dagger's damage, then Infect's]"] =
+        [set().sides[0].ap, swing(c, set(), DAGGER).dmg, swing(c, set(), AT).dmg];
+    }
+    return o;
+  },
+  want: {
+    "the Huntsman, unmarked: [damage, ap, resources left of 9, still marked]": [1, 1, 7, false],
+    "the Huntsman, marked": [2, 1, 7, false],
+    "Hyper Inflation: [damage, ap]": [4, 1],
+    "Pick Up the Point: [damage, ap]": [3, 1],
+    "Orb-Weaver Spinneret: [ap after it, then the dagger's damage, then Infect's]": [1, 1, 6],
+    "Up Sticks and Run: [ap after it, then the dagger's damage, then Infect's]": [1, 5, 3]
+  }
+},
+
+{
+  name: "her four reactions land on the attack their text names, and are refused on any other",
+  why: "P8 — four attack reactions, each with a printed target, none of them seen firing. Each is played on a " +
+       "legal target (the Huntsman is a DAGGER attack; Infect, 3, is an attack ACTION card with STEALTH) and asked " +
+       "for on the wrong one. Scar Tissue marks on the hit; Spike with Bloodrot adds a second Pox beside Infect's " +
+       "own; Stains of the Redback gives go again and costs {r} less into a marked hero; Two Sides to the Blade's " +
+       "modes have disjoint targets, so the board picks the one that fits (parser.js, \"THE BOARD PICKS THE " +
+       "MODE\") — the dagger gets +3 alone, Infect +3 and the mark — and an attack that is neither is refused.",
+  run(c){
+    const R = (rx, p, onDagger, foe, atk) => {
+      const r = swing(c, table(c, [c.card(rx, p, "rx")].concat(onDagger ? [] : [c.card(atk || "Infect", 1, "at")]), foe),
+                      onDagger ? DAGGER : AT, "rx");
+      return r.err ? "refused" : [r.dmg, !!r.n.sides[1].marked, pox(r.n), r.n.sides[0].ap, r.n.sides[0].res];
+    };
+    return {
+      "Scar Tissue on the dagger: [damage, marked, Pox, ap, resources left]": R("Scar Tissue", 1, true),
+      "Scar Tissue on Infect":                       R("Scar Tissue", 1, false),
+      "Spike with Bloodrot on Infect":               R("Spike with Bloodrot", 0, false),
+      "Spike with Bloodrot on the dagger":           R("Spike with Bloodrot", 0, true),
+      "Stains of the Redback on Infect":             R("Stains of the Redback", 1, false),
+      "Stains of the Redback on Infect, marked":     R("Stains of the Redback", 1, false, {marked: 1}),
+      "Stains of the Redback on the dagger":         R("Stains of the Redback", 1, true),
+      "Two Sides to the Blade on the dagger":        R("Two Sides to the Blade", 0, true),
+      "Two Sides to the Blade on Infect":            R("Two Sides to the Blade", 0, false),
+      "Two Sides to the Blade on Hyper Inflation":   R("Two Sides to the Blade", 0, false, null, "Hyper Inflation")
+    };
+  },
+  want: {
+    "Scar Tissue on the dagger: [damage, marked, Pox, ap, resources left]": [4, true, 0, 1, 7],
+    "Scar Tissue on Infect": "refused",
+    "Spike with Bloodrot on Infect": [6, false, 2, 0, 8],
+    "Spike with Bloodrot on the dagger": "refused",
+    "Stains of the Redback on Infect": [6, false, 1, 1, 8],
+    "Stains of the Redback on Infect, marked": [6, false, 1, 1, 9],
+    "Stains of the Redback on the dagger": "refused",
+    "Two Sides to the Blade on the dagger": [4, false, 0, 1, 6],
+    "Two Sides to the Blade on Infect": [6, true, 1, 0, 8],
+    "Two Sides to the Blade on Hyper Inflation": "refused"
   }
 }
 

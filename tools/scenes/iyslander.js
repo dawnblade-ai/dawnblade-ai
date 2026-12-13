@@ -15,6 +15,42 @@ const P = require("../../engine/parser.js");
 const RNG = require("../../engine/rng.js");
 const {loadData} = require("../../test/helpers/extract.js");
 
+/* P8 helpers. `drive` plays one action for seat 0 and runs the stack and every sheet to the end, declaring
+   `blocks` for seat 1 at the defend step; a pay sheet is answered `pay` (or `decline` when `pay` is false), any
+   other sheet with its first answer. ALREADY DRIVEN elsewhere, so only cited here (P8, WITNESS.md): Blade
+   Beckoner Boots/Gauntlets/Helm (blaze.js, bravo.js), Nullrune Gloves (kayo.js). */
+const drive = (c, g, A, o) => {
+  o = o || {};
+  const hp0 = g.sides[1].hp;
+  let n = c.reduce(g, A, 0), done = false;
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){
+      const s = n.prompt.side || 0;
+      if(n.prompt.tag === "pay"){
+        n = c.reduce(c.reduce(n, {t: "promptChoose", choice: o.pay === false ? "decline" : "pay"}, s), {t: "promptConfirm"}, s);
+        continue;
+      }
+      const x = c.J.reduce(n, {t: "promptConfirm"}, s);
+      n = x.error ? c.answer(n, 0) : x.state;
+      continue;
+    }
+    if(n.step === "defend" && !done){
+      for(const u of o.blocks || []) n = c.reduce(n, {t: "defend", uid: u}, 1);
+      done = true; continue;
+    }
+    if(!n.pend && !(n.stack || []).length && (done || n.step === "layer" || n.step == null)) break;
+    const x = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(x.error) break;
+    n = x.state;
+  }
+  return {n, dmg: hp0 - n.sides[1].hp};
+};
+/* her table: a hand, a foe at 20, one action point unless `me` says otherwise */
+const table = (c, hand, me, foe) => c.acting(c.state(
+  Object.assign({name: "Iyslander", res: 9, ap: 1, hand, deck: [c.card("Ice Bolt", 3, "dk")]}, me || {}),
+  Object.assign({name: "Them", hp: 20, hand: [], board: []}, foe || {}), {actor: 0, turnPlayer: 0, turn: 3}));
+const PLAY = uid => ({t: "play", uid, from: "hand"});
+
 function built(c, k){
   const W = loadData();
   const h = W.HEROES.find(x => x.k === k);
@@ -193,6 +229,103 @@ module.exports = [
     "X = 0 makes none and costs nothing": [0, 4],
     "unfused, the arcane rider stays quiet": 20
   }
+},
+
+{
+  name: "her generic attacks: Look Tuff's toll, Wounded Bull's grudge",
+  why: "P8 — two lines the witness never saw fire. \"When this attacks, it gets -1{p} unless you pay {r}\" is a " +
+       "sheet at the attack, paid or not (8 or 7, and the resource is spent only when paid). \"If you have less " +
+       "{h} than an opposing hero, it gets +1{p}\" reads life at the play: behind, level and ahead.",
+  run(c){
+    const tuff = pay => (r => [r.dmg, r.n.sides[0].res])(drive(c, table(c, [c.card("Look Tuff", 1, "at")]), PLAY("at"), {pay}));
+    const bull = me => drive(c, table(c, [c.card("Wounded Bull", 1, "at")], {hp: me}), PLAY("at")).dmg;
+    return {"Look Tuff paid: [damage, resources left of 9]": tuff(true),
+            "Look Tuff declined: [damage, resources left of 9]": tuff(false),
+            "Wounded Bull at 15 / 20 / 25 against 20": [bull(15), bull(20), bull(25)]};
+  },
+  want: {"Look Tuff paid: [damage, resources left of 9]": [8, 5],
+         "Look Tuff declined: [damage, resources left of 9]": [7, 6],
+         "Wounded Bull at 15 / 20 / 25 against 20": [8, 7, 7]}
+},
+
+{
+  name: "On the Horizon looks at the top of her deck when it blocks, and shows it to her alone",
+  why: "P8 — \"When this defends, look at the top card of your deck.\" The parser read the look and left it with " +
+       "the PLAY-time ops, and On the Horizon is a Block: never played, so the look fired on neither board. It " +
+       "rides `fx.onDef` now and `defendsTriggers` runs it at the wall. A look is not a reveal (HIDDEN HANDS H1): " +
+       "the card is shown to her seat and stays on top.",
+  run(c){
+    const plain = {uid: "pa", name: "Plain Swing", tt: "Generic Action - Attack", ty: ["Generic", "Action", "Attack"],
+                   tx: "", kw: [], power: 6, def: 3, pitch: 1, cost: 0};
+    const g = c.acting(c.state({name: "Them", res: 9, ap: 1, hand: [plain]},
+      {name: "Iyslander", hp: 20, hand: [c.card("On the Horizon", 1, "oh")],
+       deck: [c.card("Ice Bolt", 3, "top"), c.card("Frosting", 3, "d2")]}, {actor: 0, turnPlayer: 0, turn: 3}));
+    const r = drive(c, g, {t: "play", uid: "pa", from: "hand"}, {blocks: ["oh"]});
+    return {"she takes (6 against its 4)": 20 - r.n.sides[1].hp,
+            "the card looked at, and the seat it is shown to": r.n.revealed && [r.n.revealed.uid, r.n.revealed._to],
+            "her deck, unchanged": r.n.sides[1].deck.map(x => x.uid)};
+  },
+  want: {"she takes (6 against its 4)": 2,
+         "the card looked at, and the seat it is shown to": ["top", 1],
+         "her deck, unchanged": ["top", "d2"]}
+},
+
+{
+  name: "Cold Snap goes again and draws only from arsenal; Stir the Aetherwinds makes the next spell an instant, +1",
+  why: "P8 — Cold Snap's \"Go again\" hands back its action point from either zone, and \"If this was played " +
+       "from arsenal, draw a card\" draws only from there. Stir the Aetherwinds has no go again: the next Wizard " +
+       "non-attack plays as an instant on NO action point, and \"instead it deals that much arcane damage plus 1\" " +
+       "makes Aether Hail's 2 a 3.",
+  run(c){
+    const snap = from => {
+      const cs = c.card("Cold Snap", 3, "ac");
+      const g = table(c, from === "hand" ? [cs] : [], from === "hand" ? {} : {arsenal: cs},
+                      {arsenal: c.card("Ice Bolt", 3, "x1"), res: 0});
+      const n = drive(c, g, {t: "play", uid: "ac", from}, {pay: false}).n;
+      return [n.sides[0].ap, n.sides[0].hand.map(x => x.uid).join(",")];
+    };
+    const hail = stir => {
+      let n = table(c, (stir ? [c.card("Stir the Aetherwinds", 3, "st")] : []).concat([c.card("Aether Hail", 3, "ah")]));
+      if(stir) n = drive(c, n, PLAY("st")).n;
+      const ap = n.sides[0].ap;
+      const r = drive(c, n, PLAY("ah"));
+      return [ap, r.dmg, r.n.sides[0].ap];
+    };
+    return {"Cold Snap from hand: [ap, hand]": snap("hand"),
+            "Cold Snap from arsenal: [ap, hand]": snap("arsenal"),
+            "Aether Hail alone: [ap before, damage, ap after]": hail(false),
+            "Aether Hail after Stir: [ap before, damage, ap after]": hail(true)};
+  },
+  want: {"Cold Snap from hand: [ap, hand]": [1, ""],
+         "Cold Snap from arsenal: [ap, hand]": [1, "dk"],
+         "Aether Hail alone: [ap before, damage, ap after]": [1, 2, 0],
+         "Aether Hail after Stir: [ap before, damage, ap after]": [0, 3, 0]}
+},
+
+{
+  name: "Ice Eternal, fused, burns for every Frostbite they control",
+  why: "P8 — \"Then if this was fused, deal arcane damage to that hero equal to the number of Frostbites they " +
+       "control.\" The v4.72 scene proved the unfused half stays quiet; this is the other half, through the real " +
+       "play: X, then the fusion reveal (an Ice card from hand), then the count — taken AFTER the mint, so X = 2 " +
+       "on a clean board burns 2, and X = 1 beside a Frostbite already there burns 2 as well.",
+  run(c){
+    const ice = {name: "Ice Junk", uid: "i1", pitch: 3, cost: 0, tt: "Elemental Ice Wizard Action",
+                 ty: ["Elemental", "Ice", "Wizard", "Action"], tx: "", kw: []};
+    const go = (x, fuse, board) => {
+      let n = c.reduce(table(c, [c.card("Ice Eternal", 0, "ie"), Object.assign({}, ice)], {}, board ? {board} : {}),
+                       PLAY("ie"), 0);
+      n = c.reduce(c.reduce(n, {t: "xval", x}, 0), {t: "fuse", uid: fuse ? "i1" : null}, 0);
+      n = drive(c, n, {t: "pass"}).n;
+      return [n.sides[1].board.filter(b => /^frostbite$/i.test(b.card.name)).length, 20 - n.sides[1].hp];
+    };
+    const fb = Object.assign(c.card("Frostbite", 0), {uid: "fb0"});
+    return {"X = 2, fused: [Frostbites, arcane taken]": go(2, true),
+            "X = 2, not fused": go(2, false),
+            "X = 1, fused, one already there": go(1, true, [{card: fb, kind: "aura", uid: "fb0"}])};
+  },
+  want: {"X = 2, fused: [Frostbites, arcane taken]": [2, 2],
+         "X = 2, not fused": [2, 0],
+         "X = 1, fused, one already there": [2, 2]}
 }
 
 ];

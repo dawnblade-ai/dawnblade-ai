@@ -1,3 +1,24 @@
+## v8.17 — Every card, every line: Viserai, Iyslander and Arakni (P8)
+
+- **Fixed: On the Horizon never looked at the top of your deck.** "When this defends, look at the top card of your
+  deck." The parser read the look and left it with the PLAY-time ops, and On the Horizon is a Block: it is never
+  played, so the look fired on neither board. An ungated "when this defends" payload now rides `fx.onDef` (opt-in, so
+  no other card's parse changes shape) and `effects.defendsTriggers`, the one body both walls call, runs it at the
+  defender's seat. A look is not a reveal: the card is shown to that seat alone and stays on top. A pool census found
+  no other card carrying a payload on that route.
+- **Nine new scenes.** Viserai (`tools/scenes/viserai.js`, +3): the go again on Condemn to Slaughter, Mauvrion Skies,
+  Flying High, Sigil of Silphidae, Malefic Incantation and Rune Flash, each rider on the attack it names (Condemn's +3,
+  Mauvrion's three Runechants on a hit, Flying High's +1 on a blue attack only, Malefic's verse counter); the aura trio
+  (Hit the High Notes +2, Runerager Swarm go again, Shrill of Skullform +3) cold and after an aura; Sigil of Suffering
+  burning the attacker and defending for 4. Iyslander (+4): Look Tuff paid and declined, Wounded Bull behind, level and
+  ahead, On the Horizon's look, Cold Snap's go again (and its draw from arsenal only), Stir the Aetherwinds making Aether
+  Hail an instant for 3, Ice Eternal fused counting every Frostbite. Arakni (+2): Mark of the Huntsman's go again and +1
+  into a marked hero, Hyper Inflation, Pick Up the Point, Orb-Weaver Spinneret and Up Sticks and Run each waiting for
+  the attack they name; Scar Tissue, Spike with Bloodrot, Stains of the Redback (and its cheaper cost into a marked
+  hero) and Two Sides to the Blade (both modes) on a legal target and refused on a wrong one. Each was sabotaged in the
+  engine and caught. Already driven elsewhere, so only cited: Blade Beckoner Boots/Gauntlets/Helm, Blossom of Spring,
+  Nullrune Gloves, Look Tuff's family, Trot Along.
+
 ## v8.16 — Every card, every line: Dorinthea (P7b)
 
 - **Fixed: Temper shattered gear that a live +1{d} should have held up.** The engine wore a Temper piece as it blocked

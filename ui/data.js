@@ -8,7 +8,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "8.16"; /* v8.16 - Tempered gear held up by a live +1{d} (Unity with a hand card, Basalt Boots beside a Surge) now survives its block as the rules say, and every line the witness never saw fire for Dorinthea is forced by a scene (P7b); see CHANGELOG.md */
+window.APP_VER = "8.17"; /* v8.17 - On the Horizon now looks at the top of your deck when it blocks, and every line the witness never saw fire for Viserai, Iyslander and Arakni is forced by a scene (P8); see CHANGELOG.md */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

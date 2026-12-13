@@ -1451,8 +1451,10 @@ function classifyClause(raw){
        rider only fires when the cost was actually paid. Running it free
        is still the v2.04 bug; the difference is the prompt now exists. */
     if(/^(?:this is played|you play this|this attacks(?: a hero)?)$/.test(cond)) return rest;
-    /* "When this defends, …" — the block step is a real trigger point */
-    if(/^this defends(?: an attack)?$/.test(cond)) return rest;
+    /* "When this defends, …" — the block step is a real trigger point. `onDef` (P8) carries an ungated payload to
+       `fx.onDef`, which `effects.defendsTriggers` runs at the wall: left in `fx.ops` it waited for a PLAY, and
+       On the Horizon is a Block — never played, so "look at the top card of your deck" never fired anywhere. */
+    if(/^this defends(?: an attack)?$/.test(cond)) return Object.assign(rest,{onDef:true});
     /* THE FOUR TRAPS (v3.08) — "when this defends AN ATTACK WITH …".
 
        Arakni's Den of the Spider, Lair of the Spider, Frailty Trap and
@@ -7068,6 +7070,9 @@ function fxParse(card){
       /* AN UNGATED "when this attacks a HERO" PAYLOAD gets its own list
          (v3.46), for the reason `onHitHero` does: an op is a bare array
          and a flag on it sits where a reader expects a parameter. */
+      /* AN UNGATED "when this defends" PAYLOAD (P8): its own list, opt-in for v4.97's reason (a new always-present
+         key changes the shape every deepEqual drill compares) — `onDeath`'s shape, read by `defendsTriggers`. */
+      else if(r.onDef){ fx.onDef = [...(fx.onDef||[]), op]; return; }
       else if(r.atkHero){ fx.onAtkHero.push(op); return; }
       /* A BARE ATTACKS-TRIGGER, FOR THE OPS THAT CAN HONOUR IT (v4.08).
          `DECL_OPS` is an ALLOW-list, pinned, because the safe direction
