@@ -4,8 +4,9 @@
   deck." The parser read the look and left it with the PLAY-time ops, and On the Horizon is a Block: it is never
   played, so the look fired on neither board. An ungated "when this defends" payload now rides `fx.onDef` (opt-in, so
   no other card's parse changes shape) and `effects.defendsTriggers`, the one body both walls call, runs it at the
-  defender's seat. A look is not a reveal: the card is shown to that seat alone and stays on top. A pool census found
-  no other card carrying a payload on that route.
+  defender's seat. A look is not a reveal: the card is shown to that seat alone and stays on top. Only a card that is never
+  played (a Block, Equipment) takes that route: Drag Down prints the same trigger on a defense reaction, which is
+  played, so its -3{p} stays on the play (the scene's control, sabotaged and caught).
 - **Nine new scenes.** Viserai (`tools/scenes/viserai.js`, +3): the go again on Condemn to Slaughter, Mauvrion Skies,
   Flying High, Sigil of Silphidae, Malefic Incantation and Rune Flash, each rider on the attack it names (Condemn's +3,
   Mauvrion's three Runechants on a hit, Flying High's +1 on a blue attack only, Malefic's verse counter); the aura trio

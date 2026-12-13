@@ -7072,7 +7072,11 @@ function fxParse(card){
          and a flag on it sits where a reader expects a parameter. */
       /* AN UNGATED "when this defends" PAYLOAD (P8): its own list, opt-in for v4.97's reason (a new always-present
          key changes the shape every deepEqual drill compares) — `onDeath`'s shape, read by `defendsTriggers`. */
-      else if(r.onDef){ fx.onDef = [...(fx.onDef||[]), op]; return; }
+      /* ONLY ON A CARD THAT IS NEVER PLAYED (a Block, a piece of Equipment): a DEFENSE REACTION is played, and its
+         "when this defends an attack, …" (Drag Down) resolves on that play, so it stays in `fx.ops`. */
+      else if(r.onDef && ((card.ty || []).length ? (card.ty || []).some(t => t === "Block" || t === "Equipment")
+                                                  : /\b(?:block|equipment)\b/.test(tt))){
+        fx.onDef = [...(fx.onDef||[]), op]; return; }
       else if(r.atkHero){ fx.onAtkHero.push(op); return; }
       /* A BARE ATTACKS-TRIGGER, FOR THE OPS THAT CAN HONOUR IT (v4.08).
          `DECL_OPS` is an ALLOW-list, pinned, because the safe direction

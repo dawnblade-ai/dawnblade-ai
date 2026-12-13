@@ -121,7 +121,7 @@ test("every `fx.*` field the pool emits is pinned", () => {
     "ctrTick", "daggerJab", "deckFaceUp", "defAtkPow", "defDebuff", "defGrant", "defLimit",
     "defSelf", "dr", "emptyDies", "firstAtk", "firstLoseKw", "firstPlayBuff", "fromBan", "fusionCost", "ga", "gaQ", "gyFirstGa",
     "handAbility", "handWipe", "hitCounter", "hitWatch", "lifeTie", "millCost", "modes",
-    "noDrx", "noEquipDefend", "onAtk", "onAtkHero", "onAwaken", "onDeath", "onDestroy", "onHit",
+    "noDrx", "noEquipDefend", "onAtk", "onAtkHero", "onAwaken", "onDeath", "onDef", "onDestroy", "onHit",
     "onHitHero", "onLeave", "onUsurp", "ops", "optCost", "payCost", "perm", "playIf",
     "playable", "powFormula", "rustDestroy", "self", "selfQ",
     "tapCost", "tier", "unpreventable", "wipePowIfIdle",

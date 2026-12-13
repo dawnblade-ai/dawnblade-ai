@@ -58,12 +58,16 @@ test("witness find: an activation whose only pitch is the card its discard cost 
       if(s === 0 && a.t === "payCancel" && b.pending && b.pending.card && b.pending.card.uid === "hpow"){ snap = b; throw halt; }
     }});
   } catch(e){ if(e !== halt) throw e; }
-  /* the fixed engine never reaches the cancel; find the position by its shape instead */
+  /* the fixed engine never reaches the cancel; find the position by its shape instead. v8.17 (On the Horizon's look
+     fires at the wall) re-routed seed 8199 past it; seed 8269 reaches the same shape: one Assassin card in hand, no
+     resources, priority in her reaction window, and a hero power whose discard cost would spend the only pitch. */
   if(!snap){
     try {
-      S.play(S.match("arakni", "iyslander", 8199, 0), 4000, {act: (n, s) => S.SP.act(n, s, {search: true}), observe(b, n, a, s){
+      S.play(S.match("arakni", "iyslander", 8269, 0), 4000, {act: (n, s) => S.SP.act(n, s, {search: true}), observe(b, n, a, s){
         const sd = b.sides[0];
-        if(b.turnPlayer === 0 && sd.res === 0 && (sd.hand || []).length === 1 && sd.hand[0].name === "Frailty Trap" && b.step === "reaction" && b.pend){ snap = b; throw halt; }
+        if(b.turnPlayer === 0 && sd.res === 0 && (sd.hand || []).length === 1 && /Assassin/.test(sd.hand[0].tt || "")
+           && b.step === "reaction" && b.pend && b.priority === 0
+           && !/no activated|spent/.test(S.J.legal(b, {t: "activate", from: "hero", uid: "hpow"}, 0) || "")){ snap = b; throw halt; }
       }});
     } catch(e){ if(e !== halt) throw e; }
   }

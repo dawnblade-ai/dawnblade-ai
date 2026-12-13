@@ -261,11 +261,27 @@ module.exports = [
       {name: "Iyslander", hp: 20, hand: [c.card("On the Horizon", 1, "oh")],
        deck: [c.card("Ice Bolt", 3, "top"), c.card("Frosting", 3, "d2")]}, {actor: 0, turnPlayer: 0, turn: 3}));
     const r = drive(c, g, {t: "play", uid: "pa", from: "hand"}, {blocks: ["oh"]});
-    return {"she takes (6 against its 4)": 20 - r.n.sides[1].hp,
+    /* THE CONTROL: Drag Down prints the same trigger ("when this defends an attack, the attack gets -3{p}") on a
+       DEFENSE REACTION, which is played, so its payload must stay on the play. Played in her reaction step. */
+    const dd = c.acting(c.state({name: "Them", res: 9, ap: 1, hand: [Object.assign({}, plain)]},
+      {name: "Iyslander", hp: 20, res: 3, hand: [c.card("Drag Down", 1, "dd")], deck: [c.card("Ice Bolt", 3, "top")]},
+      {actor: 0, turnPlayer: 0, turn: 3}));
+    let n = c.reduce(dd, {t: "play", uid: "pa", from: "hand"}, 0), played = false;
+    for(let i = 0; i < 80 && !n.over; i++){
+      if(n.prompt){ n = c.answer(n, 0); continue; }
+      if(!played && n.step === "reaction" && n.priority === 1){ played = true; n = c.reduce(n, {t: "play", uid: "dd", from: "hand"}, 1); continue; }
+      if(played && !n.pend && !(n.stack || []).length) break;
+      const o = c.J.reduce(n, {t: "pass"}, n.priority);
+      if(o.error) break;
+      n = o.state;
+    }
+    return {"Drag Down played: she takes (6 - 3, against its printed 0)": 20 - n.sides[1].hp,
+            "she takes (6 against its 4)": 20 - r.n.sides[1].hp,
             "the card looked at, and the seat it is shown to": r.n.revealed && [r.n.revealed.uid, r.n.revealed._to],
             "her deck, unchanged": r.n.sides[1].deck.map(x => x.uid)};
   },
-  want: {"she takes (6 against its 4)": 2,
+  want: {"Drag Down played: she takes (6 - 3, against its printed 0)": 3,
+         "she takes (6 against its 4)": 2,
          "the card looked at, and the seat it is shown to": ["top", 1],
          "her deck, unchanged": ["top", "d2"]}
 },
