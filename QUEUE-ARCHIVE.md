@@ -1,5 +1,34 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 90 — CEO session_013xG9xBsvDAL5CSYSpUJvUy, 2026-12-13, at v8.17)
+
+**MODEL: opus · EFFORT: high · NOW: S2 round 2 — probe that a mechanism MOVES its feature (~30 games) before any policy; A/B only a mover. Then P9.**
+
+**DONE (handoff 90): P8 for viserai, iyslander and arakni, SHIPPED v8.17** (server v8.17 deployed, DEPLOYED.json committed; livecheck ALL PASS).
+**Bug fixed:** On the Horizon's "When this defends, look at the top card of your deck" never fired: the parser left the look in the
+PLAY-time ops of a Block (never played). An ungated "when this defends" payload on a card never played (Block/Equipment) now rides
+`fx.onDef` (parser.js, `r.onDef`; opt-in key) and `effects.defendsTriggers` runs it at the defender's seat; Drag Down (a defense
+reaction printing the same trigger) keeps its -3{p} on the play: the scene's control. **Scenes:** viserai.js +3, iyslander.js +4,
+arakni.js +2, each sabotaged and caught; cold judge (Sonnet): every value right; 2 gaps closed (Cold Snap's freeze, the Chelicera).
+Moved pins: `test/fxcensus.test.js` (`onDef`), `test/witness.test.js` (seed 8199 → 8269,
+same shape; sabotaged `abPayCeiling`, caught). Gate: 5215 pass / 0 fail / 5 skipped; scenes 155/155; fairness clean; chaos 0; ladder 816 games 0 refusals/violations/stalls.
+
+**NOW — S2 round 2 (opus · high):** the ledger is `tools/strategy.js:182` (`S2`, round 1: two Azalea policies, both noise); the report is
+`STRATEGY.md:44`. Round 1's lesson: a policy that does not move its own feature cannot move wins. So FIRST a probe, ~30 games per arm with the
+gate on and off, reading only the feature: candidates Prism "reactions held", Kayo / Lyath "took/link", Dash "blue pitch" (`STRATEGY.md`
+"Per hero" lists each feature's effect size). Only a gate that moves its feature gets the A/B (CLAUDE.md "The AI": SPX gate per seat, 3 seeds,
+6–12 if unresolved, then the full ladder). Record every probe in `S2` (verdict "tried" or "VALIDATED"), rerun the report. A probe with no
+mover is a result: ship the ledger and the report, no policy. The `tools/s2probe.js` idea below is the tool for it if one is needed.
+**P9 (next, opus · medium):** gravy, fai, briar (the P8 recipe: WITNESS.md NEVER FIRED per hero; `swing`/`cast`/`table` from the top of
+`tools/scenes/viserai.js` or `arakni.js`, `drive` (pay sheets) from `iyslander.js`). Carried into P9: **Mournful Casket** "If an ally has been
+put into your graveyard this turn, this gets +1{d}" answers false in `defCondMet` (`allyDied`): pass `turn` in `defendValue`'s opts from its
+callers (`grep -n "defendValue(" engine/effects.js engine/judge.js`) and compare `_gy`. **The P8 judge's leftovers** (small scenes, any
+thread): Condemn to Slaughter's aura trade, Sigil of Silphidae's enter/leave arcane and its action-phase destroy, Malefic Incantation at 0
+verse and its once-per-turn, Pick Up the Point / Up Sticks and Run retrieving a dagger.
+RUN ORDER: … P7b ✅ (v8.16) → P8 ✅ (v8.17) → **S2 (round 2)** → P9 → P10 → P11 → P5c–f → P12 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 89 — CEO session_013xG9x8xTUZkUzz7PddByHW, 2026-12-13, at v8.16)
 
 **MODEL: opus · EFFORT: medium · NOW: P8, every card, every line, for viserai, iyslander and arakni (the P7b recipe). Then S2 round 2.**

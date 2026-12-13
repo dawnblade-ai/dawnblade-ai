@@ -5,40 +5,42 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 90 — CEO session_013xG9xBsvDAL5CSYSpUJvUy, 2026-12-13, at v8.17)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 91 — CEO session_013xG9xAriWY7RGGbB4tjhd3, 2026-12-13, at v8.17)
 
-**MODEL: opus · EFFORT: high · NOW: S2 round 2 — probe that a mechanism MOVES its feature (~30 games) before any policy; A/B only a mover. Then P9.**
+**MODEL: opus · EFFORT: high · NOW: S2 round 2b — turn the two seat wins into SPX gates and take them through the ladder. Then P9.**
 
-**DONE (handoff 90): P8 for viserai, iyslander and arakni, SHIPPED v8.17** (server v8.17 deployed, DEPLOYED.json committed; livecheck ALL PASS).
-**Bug fixed:** On the Horizon's "When this defends, look at the top card of your deck" never fired: the parser left the look in the
-PLAY-time ops of a Block (never played). An ungated "when this defends" payload on a card never played (Block/Equipment) now rides
-`fx.onDef` (parser.js, `r.onDef`; opt-in key) and `effects.defendsTriggers` runs it at the defender's seat; Drag Down (a defense
-reaction printing the same trigger) keeps its -3{p} on the play: the scene's control. **Scenes:** viserai.js +3, iyslander.js +4,
-arakni.js +2, each sabotaged and caught; cold judge (Sonnet): every value right; 2 gaps closed (Cold Snap's freeze, the Chelicera).
-Moved pins: `test/fxcensus.test.js` (`onDef`), `test/witness.test.js` (seed 8199 → 8269,
-same shape; sabotaged `abPayCeiling`, caught). Gate: 5215 pass / 0 fail / 5 skipped; scenes 155/155; fairness clean; chaos 0; ladder 816 games 0 refusals/violations/stalls.
+**DONE (handoff 91): S2 round 2's probe, SHIPPED to main as f6933d9** (tools + report only; no APP_VER bump, no server change: nothing the
+page loads moved). New `tools/s2probe.js` (header = manual): one seat changed (a `DEFAULTS` knob handed to the hero's `act`, or an SPX gate
+`none` vs `<hero>`), every foe, both orders; prints each feature's shift; |shift| >= 0.2 = MOVES. `strategy.js`'s `observeGame` takes an `act`.
+Ledger (`tools/strategy.js` S2, round 2 rows; a new verdict "seat win", drilled + sabotaged in `test/strategy.test.js`):
+Prism reactions held: no gate moves it (she holds Angelic Wrath with no Herald, Lay Low, Figment of Hope) → tried. Lyath took/link:
+`takeUpTo=1` moves it but wins 23 → 8 of 64 → tried. **Kayo `takeUpTo=2`: 579 → 613 of 768 (seat win). Dash `maxPitch=3`: 387 → 470 of
+768 (seat win, the biggest AI gain S2 has seen).** Gate 5215 / 0 / 5. STRATEGY.md rerun (v8.17, 544 games, 0 faults).
 
-**NOW — S2 round 2 (opus · high):** the ledger is `tools/strategy.js:182` (`S2`, round 1: two Azalea policies, both noise); the report is
-`STRATEGY.md:44`. Round 1's lesson: a policy that does not move its own feature cannot move wins. So FIRST a probe, ~30 games per arm with the
-gate on and off, reading only the feature: candidates Prism "reactions held", Kayo / Lyath "took/link", Dash "blue pitch" (`STRATEGY.md`
-"Per hero" lists each feature's effect size). Only a gate that moves its feature gets the A/B (CLAUDE.md "The AI": SPX gate per seat, 3 seeds,
-6–12 if unresolved, then the full ladder). Record every probe in `S2` (verdict "tried" or "VALIDATED"), rerun the report. A probe with no
-mover is a result: ship the ledger and the report, no policy. The `tools/s2probe.js` idea below is the tool for it if one is needed.
+**NOW — S2 round 2b (opus · high):** the knobs are `DEFAULTS.maxPitch` (`engine/sparring.js:100`) and `DEFAULTS.takeUpTo` (`:96`, read at
+`:609` and `:633`). Reproduce first: `node tools/s2probe.js dash knob:maxPitch=3 24` (~2 min). Then ask whether it is a DASH finding or a
+global one: `node tools/s2probe.js <h> knob:maxPitch=3 6` for every hero (`xargs -P4`, ~1 min each). Build ONE gate per knob in the CLAUDE.md
+way (`subGate("SPXPITCH3")`, `SPXTAKE2`: unset = on, `none` = off, a hero list = those seats) that raises the knob on the gated seats only
+(`cfg(o)` merges at `actBase` `:1459`; the gate needs `g`+`seat`, so set it inside `actBase` after `cfg`, not in DEFAULTS). A/B per seat
+with `tools/tourney.js` (12 seeds; 6–12 more if unresolved), keep only the seats that win, then the full ladder (`npm run play '' '' 3`,
+0 refusals/violations/stalls) and chaos. Ship with a `CALL_WHY` key and the ledger row VALIDATED (MEASURED comment beside the code).
+Watch: `maxPitch` also feeds `canAfford` (`:122`), `arsenalPayable` and `arenaUseful`; Dash's block share fell 87% → 67% (the hand goes
+into the attack), so check the phone bound if Sharp is on (`tools/` perf drive) and Kayo's attacks/turn (−0.13).
 **P9 (next, opus · medium):** gravy, fai, briar (the P8 recipe: WITNESS.md NEVER FIRED per hero; `swing`/`cast`/`table` from the top of
 `tools/scenes/viserai.js` or `arakni.js`, `drive` (pay sheets) from `iyslander.js`). Carried into P9: **Mournful Casket** "If an ally has been
 put into your graveyard this turn, this gets +1{d}" answers false in `defCondMet` (`allyDied`): pass `turn` in `defendValue`'s opts from its
 callers (`grep -n "defendValue(" engine/effects.js engine/judge.js`) and compare `_gy`. **The P8 judge's leftovers** (small scenes, any
 thread): Condemn to Slaughter's aura trade, Sigil of Silphidae's enter/leave arcane and its action-phase destroy, Malefic Incantation at 0
 verse and its once-per-turn, Pick Up the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P7b ✅ (v8.16) → P8 ✅ (v8.17) → **S2 (round 2)** → P9 → P10 → P11 → P5c–f → P12 …
+RUN ORDER: … P8 ✅ (v8.17) → S2 round 2 probe ✅ (f6933d9) → **S2 round 2b (the ladder)** → P9 → P10 → P11 → P5c–f → P12 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
 **IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
-record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js`: the "does the mechanism move the feature" census, before any S2 A/B.
+record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 90: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 91: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v8.17** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.17. USER RULINGS: `docs/ALPHA.md` §1.
