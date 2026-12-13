@@ -1,3 +1,18 @@
+## v8.09 — Combat, each rule asked of the engine; an attack on a vanished ally is no hit (P4b)
+
+- **A rules fix (CR 7.5.2b):** an attack aimed at an ally that was destroyed or sacrificed before the damage step used to deal
+  its damage to nothing and still count as a HIT, so on-hit effects, crush and "if you've hit" counts fired anyway. Now the
+  link deals 0 and is no hit (`judge.strike`; driven in `test/cr7.test.js`, sabotaged).
+- **CR chapter 7 has no gap left** (`CR-COVERAGE.md`: 37 GAP -> 0; 59 guarded, 18 ledger). The combat chain as a zone, link
+  N+1, the active-attack, an attack-proxy (a weapon stays equipped), the Layer Step, the steps in order with the turn-player
+  holding priority, the damage as power over the wall, a cleared attack closing the chain, and the close step's clearing are
+  each quoted where the engine does it and driven by `test/cr7.test.js` (new, 8 drills, sabotaged twice) or an existing drill
+  now naming the rule (the phantasm pop, CR 7.2.2d; Unity, CR 7.0.5e).
+- **Five honest ledger records** (`tools/approx.js`, all stated, each with a probe): the chain flag rises at the Attack Step,
+  not when the attack joins the stack; a "this combat chain"/"this chain link" effect is not refused with no chain open (the
+  four pool cards that could are pinned); the link in flight is its own last known information and layers are not tagged with
+  a link; no effect puts an attacker or a defender onto a link; one attack-target per attack.
+
 ## v8.08 — The rules of game structure, each one asked of the engine (P4a)
 
 - **CR chapter 4 has no gap left** (`CR-COVERAGE.md`: 40 GAP -> 0). The start-of-game procedure (no priority, heroes placed,

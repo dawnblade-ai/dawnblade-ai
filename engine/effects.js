@@ -9383,6 +9383,9 @@ function makeEffects(ctx){
       const parts = [];
       let wall = 0;
       /* HOW MANY CARDS FROM HAND ARE DEFENDING, counted BEFORE the loop.
+         CR 7.0.5e: "If two or more cards are put onto a chain link as
+         defending cards in the same event, they are considered to defend
+         together."
          "Unity — when this defends together with a card from hand" is a
          fact about the whole wall, and a piece read mid-loop would see
          only the defenders declared before it. */

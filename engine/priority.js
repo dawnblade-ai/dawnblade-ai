@@ -112,6 +112,10 @@ const allPassed   = g => !!(g.passed && g.passed[0] && g.passed[1]);
                  succession, the Defend Step ends"
      CR 7.6.4 — "when the stack and queue are empty and all players pass
                  in succession, the Resolution Step ends"
+     CR 7.2.5 — "when the stack is empty and all players pass in
+                 succession, the Attack Step ends and the Defend Step begins"
+     CR 7.7.2a — in the Resolution Step, all pass on an empty stack and
+                 queue, and the Close Step begins
      CR 4.3.4 — "when the stack is empty, the combat chain is closed, and
                  both players pass priority in succession, the action
                  phase ends"
@@ -247,11 +251,16 @@ function toDefend(g){ return {...give(g, g.turnPlayer), step:"defend"}; }
    naturally ("it's their attack") and is not the rule; it is the same
    mistake `toDefend` already had corrected above. Behaviour-identical
    while one side attacks, wrong the moment a card lets it diverge. */
+/* CR 7.4.1 (verbatim): "The Reaction Step is a game state where players may use reactions related to combat." */
 function toReaction(g){ return {...give(g, g.turnPlayer), step:"reaction"}; }
+/* CR 7.5.1, 7.5.3: the damage of the active chain link is calculated and applied, then the turn-player gains
+   priority. */
 function toDamage(g){ return {...give(g, g.turnPlayer), step:"damage"}; }
 /* CR 7.6 — the chain link resolves here, go again pays out here
    (CR 7.6.2), and the turn-player holds the window in which combat may
    continue (CR 7.6.3a/b). This is the step the deleted `link` stood in for. */
+/* CR 7.6.1 (verbatim): "The Resolution Step is a game state where the active chain link resolves, the attacker may
+   gain an action point from go again, and combat may continue with more attacks." */
 function toResolution(g){ return {...give(g, g.turnPlayer), step:"resolution"}; }
 /* CR 7.7 — the Close Step. "Players do not get priority during the Close
    Step" (CR 7.7.1), so the step is set BEFORE priority is requested and

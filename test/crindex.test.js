@@ -138,12 +138,15 @@ test("crindex — the verdict counts are pinned", () => {
   /* 133 -> 157 and 124 -> 147 guarded, 5 -> 6 drill-only AT v8.08 (P4a, CR chapter 4): the start-of-game procedure,
      the turn's phases, the game's end, each quoted at its engine site and driven in test/cr4.test.js (and the lobby's
      sealed boards, test/lobby.test.js); the new drill-only rule is the simultaneous KO, whose ledger probe drives it. */
-  assert.equal(rs.length, 157, "the number of distinct CR rules this project cites moved");
+  /* 157 -> 186 and 147 -> 174 guarded, 6 -> 9 drill-only AT v8.09 (P4b, CR chapter 7): the combat chain as a zone, its
+     steps and the damage, each quoted at its engine site and driven in test/cr7.test.js; the three new drill-only rules
+     are named by their ledger probes in test/approx.test.js (CR 7.0.2a, 7.0.2b, 7.0.3d). */
+  assert.equal(rs.length, 186, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  147, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  174, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 6, "drill-only count moved");
-  assert.equal(by(rs, "prose").length,      1, "prose count moved");
+  assert.equal(by(rs, "drill-only").length, 9, "drill-only count moved");
+  assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 
 /* A COUNT IS NOT A SET. Two rules swapping buckets keeps every number
@@ -161,7 +164,8 @@ test("crindex — the UNGUARDED set is the three section pointers, by name", () 
 
 test("crindex — the prose-only set is pinned, and it is where the unbuilt rules live", () => {
   const rs = idx();
-  assert.deepEqual(by(rs, "prose"), ["7.5.2"],
+  /* ["7.5.2"] -> [] AT v8.09 (P4b): CR 7.5.2, the damage, is quoted in `strike` and driven in test/cr7.test.js. */
+  assert.deepEqual(by(rs, "prose"), [],
     "the set of rules cited ONLY in documentation moved. A rule leaving this set " +
     "has been encoded (good — check it gained a drill too); a rule arriving has " +
     "been written about and not built, and belongs in tools/approx.js.");

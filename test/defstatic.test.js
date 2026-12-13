@@ -351,7 +351,7 @@ const springboard = () => { const r = rec("Springboard Somersault"); return {
   name: r.name, tt: r.type_text, ty: r.types, def: 2, uid: "sb1",
   tx: (r.functional_text || "").replace(/\*\*/g, "")}; };
 
-test("Unity asks about the REST of the wall", {skip}, () => {
+test("Unity asks about the REST of the wall: cards that defend together (CR 7.0.5e)", {skip}, () => {
   P.fxReset();
   const s = {board: []};
   assert.equal(E.defendValue(s, unity(), {base: 1, handDefenders: 0}), 1,

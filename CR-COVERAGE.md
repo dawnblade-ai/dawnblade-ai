@@ -26,10 +26,10 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
 | 5 Layers, Cards, & Abilities | 78 | 0 | 21 | 4 | 0 | 0 | 53 |
 | 6 Effects | 90 | 0 | 7 | 2 | 0 | 0 | 81 |
-| 7 Combat | 82 | 0 | 32 | 8 | 0 | 5 | 37 |
+| 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 36 | 7 | 0 | 3 | 293 |
 | 9 Additional Rules | 27 | 2 | 8 | 0 | 0 | 0 | 17 |
-| **all** | 1203 | 102 | 163 | 62 | 1 | 8 | 867 |
+| **all** | 1203 | 102 | 190 | 72 | 1 | 8 | 830 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -639,53 +639,11 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 7 — Combat
 
-**guarded (32):** 7.0.1, 7.0.1a (via 7.0.1), 7.2.2 (via 7.2.2c), 7.2.2c, 7.2.3, 7.2.3a (via 7.2.3), 7.2.3b, 7.3.1, 7.3.2, 7.3.2a, 7.3.2c (via 7.3.2), 7.3.2d, 7.3.2e (via 7.3.2), 7.3.2f (via 7.3.2), 7.3.3, 7.3.4, 7.4.2c, 7.4.3, 7.5.4, 7.6.2, 7.6.2a (via 7.6.2), 7.6.3, 7.6.3a, 7.6.3b, 7.6.4, 7.7.1, 7.7.2 (via 7.7.2c), 7.7.2c, 7.7.4, 7.7.5, 7.7.6, 7.7.7
+**guarded (59):** 7.0.1, 7.0.1a (via 7.0.1), 7.0.2, 7.0.3, 7.0.3a, 7.0.3b, 7.0.3f, 7.0.4, 7.0.5, 7.0.5a, 7.0.5e, 7.1.1, 7.1.3, 7.2.1, 7.2.2 (via 7.2.2a), 7.2.2a, 7.2.2b, 7.2.2c, 7.2.2d, 7.2.3, 7.2.3a (via 7.2.3), 7.2.3b, 7.2.5, 7.3.1, 7.3.2, 7.3.2a, 7.3.2c (via 7.3.2), 7.3.2d, 7.3.2e (via 7.3.2), 7.3.2f (via 7.3.2), 7.3.3, 7.3.4, 7.4.1, 7.4.2c, 7.4.3, 7.5.1, 7.5.2, 7.5.2a, 7.5.2b, 7.5.3, 7.5.4, 7.6.1, 7.6.2, 7.6.2a (via 7.6.2), 7.6.3, 7.6.3a, 7.6.3b, 7.6.4, 7.7.1, 7.7.2 (via 7.7.2a), 7.7.2a, 7.7.2b, 7.7.2c, 7.7.2d, 7.7.3, 7.7.4, 7.7.5, 7.7.6, 7.7.7
 
-**approx-ledger (8):** 7.1.2, 7.1.2a (via 7.1.2), 7.3.2b, 7.5.5, 7.5.5a (via 7.5.5), 7.5.5b (via 7.5.5), 7.5.5c (via 7.5.5), 7.5.5d (via 7.5.5)
+**approx-ledger (18):** 7.0.2a, 7.0.2b, 7.0.3c, 7.0.3d, 7.0.3e, 7.0.4a, 7.0.5b, 7.0.5c, 7.0.5d, 7.1.2, 7.1.2a (via 7.1.2), 7.3.2b, 7.5.2c, 7.5.5, 7.5.5a (via 7.5.5), 7.5.5b (via 7.5.5), 7.5.5c (via 7.5.5), 7.5.5d (via 7.5.5)
 
 **drill-only (5):** 7.2.4, 7.4.2, 7.4.2a (via 7.4.2), 7.4.2b (via 7.4.2), 7.4.2d (via 7.4.2)
-
-**GAP (37):**
-
-| rule | docs | text (first 160 characters) |
-|---|---|---|
-| 7.0.2 |  | The combat chain is a zone that is open during combat and closed otherwise. It comprises chain links when it is open, and is empty when it is closed. |
-| 7.0.2a |  | The combat chain starts the game closed. If the combat chain is closed and an attack or attack-layer is added to the stack, the combat chain opens and the Laye… |
-| 7.0.2b |  | When referring to combat chain as a time, the combat chain starts when it opens and ends when closes. If an effect states "this combat chain" it refers to the … |
-| 7.0.3 |  | A chain link is an element of the combat chain and represents the resolution of an attack. A chain link is neither an object nor a zone. A chain link comprises… |
-| 7.0.3a |  | A chain link is created when an attack is added to the combat chain as a chain link. The attack becomes the active-attack of chain link N+1, where N is the num… |
-| 7.0.3b |  | The active chain link is the most recent chain link of the combat chain to be resolved. When a chain link is created during the Attack Step it remains the acti… |
-| 7.0.3c |  | When referring to a chain link as a collection, the properties, control, and ownership of a chain link are considered to be the same as the active-attack of th… |
-| 7.0.3d |  | If an effect states to "this chain link" it refers to the chain link that the source is on, or the active chain link if the source is not on the combat chain. … |
-| 7.0.3e |  | If there is an active chain link, any layer that is played/activated/triggered is considered to be played/activated/triggered on the active chain link for rule… |
-| 7.0.3f |  | To put a card on a chain link, that card moves to the combat chain and is associated with that chain link until it leaves the combat chain. Cards on a chain li… |
-| 7.0.4 |  | An active-attack, is an attack that has been put onto the combat chain as a chain link. |
-| 7.0.4a |  | If a card is put onto a chain link as an attacking card, the existing active-attack (if any) is cleared, and the new card becomes the active-attack for that ch… |
-| 7.0.5 |  | A defending card is a card that is designated as defending on a chain link for an attack-target by a rule or effect. |
-| 7.0.5a |  | To be added as a defending card, the card is put on the respective chain link. The card is considered to be defending until it leaves the combat chain. Then th… |
-| 7.0.5b |  | If an effect would add a card on a chain link as a defending card, but the card is already defending on that chain link or the card cannot become a defending c… |
-| 7.0.5c |  | A defending card is considered to be defending against the active-attack on the chain link. If the active-attack ceases to exist, last known information about … |
-| 7.0.5d |  | A card can only defend on one chain link for one attack-target at a time. If there are multiple attack-targets and an effect adds a defending card to a chain l… |
-| 7.0.5e |  | If exactly one card is put onto a chain link as a defending card it is considered to defend alone. If two or more cards are put onto a chain link as defending … |
-| 7.1.1 |  | The Layer Step is a game state where an attack is unresolved as a layer on the stack and there are no attacks in the queue. |
-| 7.1.3 |  | Second and finally, when the stack is empty the Layer Step ends. If there's an attack in the queue, the Attack Step begins. Otherwise, the combat chain closes. |
-| 7.2.1 |  | The Attack Step is a game state where an attack is put on the combat chain as a chain link and becomes attacking before any defending cards are declared. |
-| 7.2.2a |  | If the attack is an attack-card, it moves onto the combat chain as a chain link. The attack-card is the active-attack and becomes attacking. |
-| 7.2.2b |  | If the attack is an attack-proxy, the attack and its attack-source move onto the combat chain as the chain link. The attack-proxy is the active-attack and the … |
-| 7.2.2d |  | Until the damage step of combat, if the active-attack ceases to exist with no explicit replacement, and there is another attack in the queue, the Attack Step b… |
-| 7.2.5 |  | Fourth and finally, when the stack is empty and all players pass in succession, the Attack Step ends and the Defend Step begins. |
-| 7.4.1 |  | The Reaction Step is a game state where players may use reactions related to combat. |
-| 7.5.1 |  | The Damage Step is a game state where the physical damage of the active chain link is calculated and applied. |
-| 7.5.2 | yes | First, damage is calculated for the attack-target(s). If the power of the attack is greater than the sum total defense value of the public defending cards for … |
-| 7.5.2a |  | Dealing {p} damage to the attack-target this way, is a hit-event generated by the game. The source of the damage is the attack. |
-| 7.5.2b |  | If the attack-target has ceased to exist or is illegal when the damage is calculated, no damage is dealt, and the event is not generated. |
-| 7.5.2c |  | If there are two or more attack-targets, damage is calculated and dealt separately for each attack-target controlled by players in clockwise-order. If there ar… |
-| 7.5.3 |  | Second, the turn-player gains priority. |
-| 7.6.1 |  | The Resolution Step is a game state where the active chain link resolves, the attacker may gain an action point from go again, and combat may continue with mor… |
-| 7.7.2a |  | If, during the Resolution Step, all players pass in succession when the stack is empty and there are no more attacks in the queue, the Close Step begins. |
-| 7.7.2b |  | If, at the beginning of the Attack Step, (A) the active-attack or attack-source cannot become a chain link, (B) they cannot become attacking or (C) there are n… |
-| 7.7.2d |  | If an effect closes the combat chain, the Close Step begins as a game state action. |
-| 7.7.3 |  | First, the "combat chain closes" event occurs and effects that trigger from the combat chain closing are triggered. All attacks, attack-layers, and reactions a… |
 
 ## Chapter 8 — Keywords
 

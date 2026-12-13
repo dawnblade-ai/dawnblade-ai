@@ -476,6 +476,42 @@ const APPROX = {
       "the sideboard screen, before the deal. A card that fetches from the inventory would need a zone the "+
       "invariant census can see."},
 
+"chain-opens-at-the-attack-step": {
+  status:"stated", cr:"CR 7.0.2a", board:"table", since:"v8.09", swept:"v8.09",
+  claim:"The table raises `chainOpen` when a held attack resolves into the Attack Step, not when the attack is "+
+        "added to the stack: in the Layer Step it reads `step: layer` with the attack on the stack and the chain closed.",
+  why:"Nothing at the table asks whether the chain is open during the Layer Step: no chain link exists yet, so no "+
+      "attack or defence reaction can be played, and a 'this combat chain' effect made in that window lasts to the "+
+      "next close either way. The step itself is CR 7.1.1's (`judge.resolveHeld`, drilled in test/cr7.test.js)."},
+
+"chain-time-words-unrefused": {
+  status:"stated", cr:"CR 7.0.2b CR 7.0.3d", board:"both", since:"v8.09", swept:"v8.09",
+  claim:"An effect that prints 'this combat chain' or 'this chain link' is generated even when no combat chain (or "+
+        "no active chain link) is open; CR 7.0.2b and 7.0.3d say it fails to be generated.",
+  why:"In the pool the words ride attacks and reactions (played only on an open chain) or four cards that use them "+
+      "as a count or hand them to a later attack (Double Cross Strap, Plasma Barrel Shot, Release the Tension, "+
+      "Toughness); none makes an effect with no chain open that would outlive it. The probe pins that list."},
+
+"chain-link-lki-and-layer-tags": {
+  status:"stated", cr:"CR 7.0.3c CR 7.0.3e CR 7.0.5c", board:"both", since:"v8.09", swept:"v8.09",
+  claim:"The link in flight (`pend`) keeps the card object it was declared with, which serves as last known "+
+        "information when the active-attack ceases to exist; a layer is not tagged with the chain link it was played on.",
+  why:"No pool card asks which chain link a layer was played on, and an attack that ceases to exist closes the "+
+      "chain at once (CR 7.2.2d): after that only the close step reads it, through the card `pend` still holds."},
+
+"no-effect-puts-an-attacker-or-defender": {
+  status:"stated", cr:"CR 7.0.4a CR 7.0.5b", board:"both", since:"v8.09", swept:"v8.09",
+  claim:"No effect puts a card onto a chain link as an attacking or a defending card: a card attacks by being "+
+        "played or activated and defends by a declaration or a defence reaction.",
+  why:"No card in the pinned pool prints such an effect; the probe scans the pool, so the day one joins the "+
+      "record goes red."},
+
+"one-attack-target-each": {
+  status:"stated", cr:"CR 7.0.5d CR 7.5.2c", board:"both", since:"v8.09", swept:"v8.09",
+  claim:"Every attack has exactly one attack-target (`judge.targetSpec`), so a defending card defends for that "+
+        "target and the damage is calculated once.",
+  why:"Dawnblade seats two, and no pool card gives an attack a second attack-target; the probe scans the pool."},
+
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",
   claim:"A table game is one game between exactly two seats; a match (CR 4.0.2) is a rematch dealt as a new "+

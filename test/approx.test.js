@@ -291,7 +291,9 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 63 -> 64 AT v7.41: `arcane-any-target-opposing-only` (J35, stated). */
   /* 64 -> 69 AT v8.08 (P4a, CR chapter 4): `simultaneous-ko-seat-zero-first` (open), `no-agreed-draw`,
      `unprinted-game-procedures`, `inventory-outside-the-game`, `one-game-two-seats` (stated). */
-  assert.equal(Object.keys(APPROX).length, 69, "record count moved");
+  /* 69 -> 74 AT v8.09 (P4b, CR chapter 7): `chain-opens-at-the-attack-step`, `chain-time-words-unrefused`,
+     `chain-link-lki-and-layer-tags`, `no-effect-puts-an-attacker-or-defender`, `one-attack-target-each` (stated). */
+  assert.equal(Object.keys(APPROX).length, 74, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -365,7 +367,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 26, "stated count moved");   /* v8.08: + 4, CR chapter 4 */
+  assert.equal(n("stated"), 31, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7 */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1259,6 +1261,44 @@ probe("inventory-outside-the-game", () => {
   const reach = pool().filter(c => /\binventory\b/i.test(c.tx || "")).map(c => c.name);
   assert.ok(reach.length > 0, "fixture: the pool scan no longer finds the Levia cards (re-aim this probe)");
   assert.deepEqual(reach.filter(nm => listed.has(nm)), [], "a precon card reaches into the inventory: build it, then close this record");
+});
+
+probe("chain-opens-at-the-attack-step", () => {
+  /* a defender holding an instant keeps the attack on the stack: the Layer Step */
+  const n = J.reduce(stackTable([["Oasis Respite", 1]]), {t: "play", uid: "atk", from: "hand"}, 0).state;
+  assert.equal(n.step, "layer", "fixture: the attack did not wait in the Layer Step");
+  assert.equal((n.stack || []).length, 1, "fixture: the attack is not on the stack");
+  assert.equal(!!n.chainOpen, false, "the chain opens when the attack is added to the stack now (CR 7.0.2a): close this record");
+});
+
+probe("chain-time-words-unrefused", () => {
+  const rx = /this combat chain|this chain link/i;
+  const off = [...new Set(pool().filter(c => rx.test(c.tx || "") && !(c.ty || []).some(t => /Attack|Reaction/.test(t)))
+    .map(c => c.name))].sort();
+  assert.deepEqual(off, ["Double Cross Strap", "Plasma Barrel Shot", "Release the Tension", "Toughness"],
+    "a card that can be played with no chain open prints a chain time word: read it against CR 7.0.2b/7.0.3d");
+});
+
+probe("chain-link-lki-and-layer-tags", () => {
+  assert.deepEqual(pool().filter(c => /chain link (it|this) was|played on (this|the active) chain link/i.test(c.tx || "")).map(c => c.name), [],
+    "a pool card asks which chain link a layer was played on: build it, then close this record");
+  const n = J.reduce(stackTable([]), {t: "play", uid: "atk", from: "hand"}, 0).state;
+  assert.equal(n.pend && n.pend.card && n.pend.card.uid, "atk", "the link in flight no longer carries its card (the LKI this record leans on)");
+});
+
+probe("no-effect-puts-an-attacker-or-defender", () => {
+  const rx = /\bas an? (attacking|defending) card\b|onto the combat chain|onto a chain link/i;
+  assert.ok(pool().length > 100, "the pool scan is aimed wrong");
+  assert.deepEqual(pool().filter(c => rx.test(c.tx || "")).map(c => c.name), [],
+    "a pool card puts a card onto a chain link: build it, then close this record");
+});
+
+probe("one-attack-target-each", () => {
+  const rx = /attack-targets|additional attack-target|attacks? (all|both) (opposing )?heroes/i;
+  assert.deepEqual(pool().filter(c => rx.test(c.tx || "")).map(c => c.name), [],
+    "a pool card gives an attack more than one attack-target: build it, then close this record");
+  const n = J.reduce(stackTable([]), {t: "play", uid: "atk", from: "hand"}, 0).state;
+  assert.ok(n.pend && n.pend.target && !Array.isArray(n.pend.target), "an attack carries a list of attack-targets now");
 });
 
 probe("one-game-two-seats", () => {

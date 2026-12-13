@@ -1226,7 +1226,7 @@ test("a card is never in two zones on the way through", {skip}, () => {
 
    ASSERT ON ZONES AND LIFE. The old feed line was already correct while
    the hero took the damage. */
-test("phantasm pops the attack at the table, not just in the trainer", {skip}, () => {
+test("phantasm pops the attack at the table, not just in the trainer: the attack ceased to exist and the chain closes (CR 7.2.2d)", {skip}, () => {
   const atk = {...C.resolveEntry(DB(), {name: "Spears of Surreality", p: 1, code: null, q: 1}), uid: "ph1"};
   assert.ok(PR.hasKw(atk, "phantasm"), "the printed keyword is the spec");
 
