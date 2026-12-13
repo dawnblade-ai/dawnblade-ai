@@ -7147,3 +7147,28 @@ transient CDN tunnel error; rerun clean); server v8.02 (fn v352). Not rerun: `np
    line (feed-voice rules; `noopvoice`/`feedvoice` drills).
 If it will not fit one thread, ship (1) alone and split (2)+(3) in the handoff.
 **THEN — S1** (opus · high, the strategy miner). RUN ORDER: … T3 ✅ → **J55** → S1 → P4 → P5 → P6 → S2 …
+
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 93 — CEO session_013xG9xCRtaWvL1bXrT6JsJ6, 2026-12-13, at v8.19)
+
+**MODEL: opus · EFFORT: medium · NOW: P10 — every card, every line: enigma, dash, azalea (the P9 recipe).**
+
+**DONE (handoff 93): P9, SHIPPED as v8.19.** Mournful Casket's "If an ally has been put into your graveyard this turn" was read
+and always false: `effects.defCondMet` (engine/effects.js, above `defSelfMet`) now answers `allyDied` from `opts.turn`, and every
+`defendValue` caller passes `turn` (both walls, `judge.wallTally(sd, link, turn)`, `defValueNow`, a defense reaction's value,
+`temperHold(sd, piece, hd, turn)`, `fileWall`, the trainer's `_atkOpts`). Eight scenes: gravy.js +3 (the casket, High Tide, every go
+again incl. Limpit/Carrion Crown/Mage Master Boots), fai.js +3 (plain go agains; the "2 or more Draconic chain links" five + Dragon
+Power; Blaze Headlong), briar.js +2 (plain go agains; Lightning Surge, Entwine Lightning, Path of Same Ends). Three sabotages caught.
+Cold judge (sonnet): PASS, every value right. **FINDING:** WITNESS.md is a v7.97 census and stale: every other NEVER FIRED line of
+these three heroes already resolved at the table (go again returned the point). So in P10, PROBE FIRST: one throwaway script that
+plays each never-fired card at 1 ap and prints ap/damage (`sceneRun`/`table`/`gear`/`atLinks` at the top of `tools/scenes/fai.js`,
+`briar.js` adds a `soak` answer); write scenes from what it prints, and look hard only at what misbehaves. Gate: 816 games 0/0/0
+stalls, chaos clean, fairness clean. Trap: `test/defstatic.test.js:385` scans source for the text `handDefenders}`: keep that key LAST.
+
+**NOW — P10 (opus · medium):** enigma (12 never fired), dash (8), azalea (23) — `sed -n "/^## enigma /,/^## /p" WITNESS.md | grep
+"NEVER FIRED"`; check each name with `grep -l -F "<name>" tools/scenes/*.js test/*.js` and only CITE what a scene already drives (in
+the new helper comment). End with the cold JUDGE (sonnet, a small brief: the new scenes' diff + the printed-text one-liner in this
+thread's brief pattern). **Leftovers (small scenes, any thread):** P9 judge: Mage Master Boots' granted go again on the NEXT non-attack
+action; Path of Same Ends' instant "{r}: This gets go again" with the arcane soaked; Carrion Crown refused with no ally in hand.
+P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae's enter/leave arcane and its action-phase destroy, Malefic Incantation
+at 0 verse and its once-per-turn, Pick Up the Point / Up Sticks and Run retrieving a dagger.
+RUN ORDER: … P8 ✅ (v8.17) → S2 round 2 ✅ (v8.18) → P9 ✅ (v8.19) → **P10** → P11 → P5c–f → P12 …
