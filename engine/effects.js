@@ -2371,6 +2371,9 @@ function makeEffects(ctx){
         n = L(n, `${rec.name} is equipped${piece.cost != null ? ` — ${piece.cost} to activate` : ""}.`);
       }
       else if(k==="token"){
+        /* CR 1.3.1a (verbatim): "The owner of a card is ... the player instructed to create it or otherwise put it into
+           the game." CR 1.3.1b: it has a controller once in the arena, its owner as it enters. So the token goes to the
+           seat the clause names, `self` the actor (CR 1.2.1, 1.2.1a, 1.2.1b: an object's owner and controller are its card's). */
         let rec = resolveEntry(db, {name:v, p:0, code:null, q:1});
         if(!rec.resolved){ n = L(n, `${srcName}: no card named "${v}" in the database — token not created.`); return; }
         const side = op[3]==="foe" ? "foe" : "self";
@@ -5990,7 +5993,9 @@ function makeEffects(ctx){
          and that this play IS an attack), so the answer travels with the
          link rather than being re-derived over there — v3.24's rule about
          an argument threaded through two call sites. */
-      n.pend = {card, from, by: actorOf(n), defCap: _cap || null, total, ga, _qCtx: qCtx, ops:fx.ops.filter(o=>o[0]!=="reveal"&&o[0]!=="revPitch"&&o[0]!=="revColorPitch"&&o[0]!=="payOrLose"&&o[0]!=="perBoost"&&o[0]!=="perChainHit"&&o[0]!=="perEquipDef"&&o[0]!=="piercing"&&!preRan.has(o)), onHit:[...fx.onHit, ...qRider, ...gaRider, ...smRider], onHitHero:[...(fx.onHitHero||[]), ...qRiderHero, ...gaRiderHero], condOnHit:[...(fx.condOnHit||[]), ...qRiderCond], ...(qNoDrx.length ? {noDrx: qNoDrx} : {}), chargedWay, fused, ...(loseKwOf(_loseKw, _qr).length ? {loseKw: loseKwOf(_loseKw, _qr)} : {}), ...(smCand ? {_sm: smCand} : {}), lateConds:fx.conds.filter(x=>isLateCond(x.cond)), lateOps:[...fx.ops.filter(o=>o[0]==="perEquipDef"||o[0]==="piercing"), ...(_pierce ? [["piercing", _pierce]] : [])], runeOnHit, ...(usurped ? {usurped: true} : {}), ...(hitSrcOf(card, fx, _qr, gaSrc).length ? {hitSrc: hitSrcOf(card, fx, _qr, gaSrc)} : {})};
+      /* THE ATTACK (CR 1.4.1, 1.4.1a, 1.4.1b): an object on the chain whose owner and controller are those of the card or
+         ability that represents it — `by`, the seat that played or activated it. */
+      n.pend = {card, from, by: actorOf(n), defCap: _cap || null, total, ga, _qCtx: qCtx, ...(powCtr ? {ctr0: powCtr} : {}), ops:fx.ops.filter(o=>o[0]!=="reveal"&&o[0]!=="revPitch"&&o[0]!=="revColorPitch"&&o[0]!=="payOrLose"&&o[0]!=="perBoost"&&o[0]!=="perChainHit"&&o[0]!=="perEquipDef"&&o[0]!=="piercing"&&!preRan.has(o)), onHit:[...fx.onHit, ...qRider, ...gaRider, ...smRider], onHitHero:[...(fx.onHitHero||[]), ...qRiderHero, ...gaRiderHero], condOnHit:[...(fx.condOnHit||[]), ...qRiderCond], ...(qNoDrx.length ? {noDrx: qNoDrx} : {}), chargedWay, fused, ...(loseKwOf(_loseKw, _qr).length ? {loseKw: loseKwOf(_loseKw, _qr)} : {}), ...(smCand ? {_sm: smCand} : {}), lateConds:fx.conds.filter(x=>isLateCond(x.cond)), lateOps:[...fx.ops.filter(o=>o[0]==="perEquipDef"||o[0]==="piercing"), ...(_pierce ? [["piercing", _pierce]] : [])], runeOnHit, ...(usurped ? {usurped: true} : {}), ...(hitSrcOf(card, fx, _qr, gaSrc).length ? {hitSrc: hitSrcOf(card, fx, _qr, gaSrc)} : {})};
       n.stack = [{k:"atk", label:`${card.name} — attack ${total}`}];
       /* ---- "WHEN THIS ATTACKS A HERO, …" FIRES AT DECLARATION (v3.46) --
          An attacks-trigger goes on the stack ABOVE the attack that
@@ -8620,8 +8625,20 @@ function makeEffects(ctx){
       n.pend = {...n.pend, onHit: [...(n.pend.onHit || []), ["ga"]], hitSrc: addHitSrc(n.pend.hitSrc, n.pend.card.name)};
       n = L(n, `${n.pend.card.name} strikes from stealth at a marked hero — +${smNow} power, and go again if it lands.`);
     }
+    /* THE PROXY FOLLOWS ITS SOURCE (CR 1.4.3a, 1.4.3d, v8.20). A weapon or aura swing is an attack-proxy, and CR 1.4.3d
+       (verbatim): "If an effect applies to an attack-source and modifies its properties, the modified properties of the
+       object are inherited by the attack-proxy." So a +1{p} counter put on the source AFTER the declaration (Astral
+       Etchings at instant speed onto an attacking Spectral Shield) reaches the attack: the counters now, less those
+       `pend.ctr0` already struck into `pend.total` at the declaration. A source no longer in the arena lends nothing more. */
+    let srcCtr = 0;
+    const _uid = n.pend.card.uid, _here = sd => [...(sd.gear || []), ...(sd.board || [])].some(e => e && (e.uid === _uid || (e.card && e.card.uid === _uid)));
+    if((n.pend.from === "weapon" || n.pend.from === "aura") && _here(act(n))){
+      srcCtr = ((act(n).counters || {})[n.pend.card.uid] || {}).pow || 0;
+      srcCtr -= n.pend.ctr0 || 0;
+      if(srcCtr) n = L(n, `${n.pend.card.name} carries ${srcCtr > 0 ? "+" : ""}${srcCtr}{p} more in counters since it swung.`);
+    }
     /* A STANDING GRANT CAN BE NEGATIVE (v6.47, Herald of Victoria's -1{p}); power floors at 0. */
-    let total = capNoPump(n, n.pend.card, Math.max(0, n.pend.total + pumps + stand + smNow));
+    let total = capNoPump(n, n.pend.card, Math.max(0, n.pend.total + pumps + stand + smNow + srcCtr));
     /* RULING (Fender Bender): +1 per separate equipment the opponent defended
        with — only knowable once defenders are declared, so it lands here. */
     for(const op of (n.pend.lateOps||[])){

@@ -66,6 +66,9 @@ const PHASES = ["start","action","end"];
    plus the Close Step (CR 7.7) that ends the chain. `link` is GONE. */
 const STEPS  = ["layer","attack","defend","reaction","damage","resolution","close"];
 
+/* TWO SEATS (CR 1.1.4, 1.1.4a, 1.1.5, 1.1.6): each player is a party of one ("A player is always considered to be in a
+   party with themselves"), so "opponents include all other players who are not in their party" is the other seat, and
+   "the next player in clockwise order" is the other seat too. `endTurn` passes the turn by this. */
 const other = i => i === 0 ? 1 : 0;
 
 /* ---- seating --------------------------------------------------------- */

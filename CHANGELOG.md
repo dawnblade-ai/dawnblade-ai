@@ -1,3 +1,19 @@
+## v8.20 — CR chapter 1, sections 0 to 4: what a player, a card and an attack are (P5c)
+
+- **A counter on an attacking weapon or aura now reaches the attack.** CR 1.4.3d (verbatim): "If an effect applies to an
+  attack-source and modifies its properties, the modified properties of the object are inherited by the attack-proxy."
+  A +1{p} counter put on the source after its attack was declared (Astral Etchings at instant speed onto an attacking
+  Spectral Shield) used to stay on the permanent; `effects.linkPumps` now adds the source's counters since the
+  declaration (`pend.ctr0`), on both boards. `attack-power-fixed-at-declaration` is closed; its probe is the drill.
+- **The fifty-nine rules of chapter 1, sections 0 to 4, that the census listed as GAP are 0.** `test/cr1.test.js` (6 drills): a seat is a
+  player playing as their hero and "you" is the controller; two seats make two parties and the turn passes clockwise;
+  every deck is a legal card-pool (supertypes a subset of the hero's, a hybrid by either set, Essence widening the hero;
+  deck-cards in the deck, arena-cards out, no token); a token belongs to the seat told to make it, a permanent enters
+  untapped and a token that leaves ceases to exist; an attack-card is an attack only on the stack or chain; a weapon
+  swings as an attack-proxy. Each rule is quoted at its engine site. What the pool never reaches is in the ledger:
+  `attack-forms-the-pool-lacks` (CR 1.1.3a, 1.3.4, 1.4.3c, 1.4.4, 1.4.6), and last known information is added to
+  `chain-link-lki-and-layer-tags` (last known information). Two sabotages caught (the turn not passing, an aura not a permanent).
+
 ## after v8.19 — Every card, every line: Boltyn and Lyath (P11; scenes only, no release)
 
 - **Eight new scenes, no engine change.** Every NEVER FIRED line WITNESS.md (v7.97) lists for the last two heroes was

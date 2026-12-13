@@ -1425,7 +1425,9 @@ function legalBody(g, a, seat){
       /* CR 7.3.2b — a piece already spent on THIS chain cannot block
          again. It clears when the chain breaks, not when the turn ends. */
       if((sd.chainBlocked || []).indexOf(a.uid) >= 0) return c.name + " already blocked this chain";
-      /* CR 1.0.2 — "This can't be defended by equipment" is a restriction, and it beats
+      /* CR 1.0.1a (verbatim): "If an effect directly contradicts a rule contained in this document, the effect supersedes
+         that rule." (CR 1.0.1: the rules apply to every game.)
+         CR 1.0.2 — "This can't be defended by equipment" is a restriction, and it beats
          7.3.2a's allowance above. `parser.noEquipDefendWhy` is the one body; the trainer's
          dummy asks the same. */
       { const nw = PR.noEquipDefendWhy(g.pend && g.pend.card); if(nw) return nw; }
@@ -5885,7 +5887,12 @@ function declareAttack(g, card, seat, fromZone, target, declared){
      told again. The shape is "an ACTIVATION route leaves its card where
      it is" — every new source of attacks belongs here the day it is
      built. */
-  /* CR 7.2.2b (verbatim): "If the attack is an attack-proxy, the attack and its attack-source move onto the combat
+  /* CR 1.4.3 (verbatim): "An attack-proxy is a non-card object with the attack ability that represents the attack of
+     another object (attack-source)." CR 1.4.3b: the source is what the proxy represents; CR 1.2.4: a card is the
+     source of its abilities (the activated-layer, CR 1.2.2g, holds the weapon as `card`). The link (`pend.card`) names
+     the source and carries its power (CR 1.4.3a); a pump to the attack lands on `pend`, never on the source (CR 1.4.3e),
+     and a counter on the source reaches the attack (CR 1.4.3d, `effects.linkPumps`). test/cr1.test.js drives it.
+     CR 7.2.2b (verbatim): "If the attack is an attack-proxy, the attack and its attack-source move onto the combat
      chain as the chain link. The attack-proxy is the active-attack and the attack-source becomes attacking." A weapon,
      ally or aura swing is a proxy: its source stays where both boards hold it, never on `chainCards`. */
   const inPlay = fromWeapon || fromZone === "ally" || fromZone === "aura";

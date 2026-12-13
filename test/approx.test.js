@@ -302,7 +302,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 88 -> 90 AT v8.12 (P5b2, chapter 6's replacements): `unpreventable-spares-shields`, `replacement-kinds-the-pool-prints`
      (stated). */
   /* 90 -> 91 AT v8.13 (P5b3, chapter 6's triggered effects): `triggers-resolve-in-place` (stated). */
-  assert.equal(Object.keys(APPROX).length, 91, "record count moved");
+  /* 91 -> 92 AT v8.20 (P5c, chapter 1 sections 0-4): `attack-forms-the-pool-lacks` (stated). */
+  assert.equal(Object.keys(APPROX).length, 92, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -376,7 +377,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 48, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 48, "stated count moved");   /* v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -459,7 +460,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 39 -> 40 closed AT v6.45: `zero-defence-gear-refused`. */
   /* 40 -> 41 closed AT v6.60: `dealt-damage-reads-attacks`. */
   /* 41 -> 42 closed AT v6.66: `destroy-a-runechant-cost-unasked`. */
-  assert.equal(n("closed"), 42, "closed count moved");
+  assert.equal(n("closed"), 43, "closed count moved");   /* v8.20: + `attack-power-fixed-at-declaration` (CR 1.4.3d) */
 });
 
 /* ============================================================
@@ -876,8 +877,11 @@ probe("attack-power-fixed-at-declaration", () => {
     "fixture: counters on the aura AT declaration do reach the attack");
   const late = set(plain.g, sd => ({...sd, counters: {[plain.uid]: {pow: 2}}}));
   const pumped = J.withEffects(late, (fx, s2) => fx.linkPumps(s2, {defenders: 0, handBlockers: 0}));
-  assert.equal(pumped.total, plain.g.pend.total,
-    "a counter put on the aura after the declaration now reaches the attack — the record must move");
+  assert.equal(pumped.total, plain.g.pend.total + 2,
+    "a counter put on the aura after the declaration does not reach the attack (CR 1.4.3d)");
+  const both = set(armed.g, sd => ({...sd, counters: {[armed.uid]: {pow: 3}}}));
+  const pb = J.withEffects(both, (fx, s2) => fx.linkPumps(s2, {defenders: 0, handBlockers: 0}));
+  assert.equal(pb.total, armed.g.pend.total + 1, "a counter there at the declaration is counted twice, or the late one lost");
 });
 
 /* QUEUE item 15, CLOSED AT v6.02 (HIDDEN HANDS H1) — the probe is turned
@@ -1427,6 +1431,25 @@ probe("triggers-resolve-in-place", () => {
     "a pool trigger targets something new: can it find no legal target (CR 6.6.6a)?");
   assert.deepEqual(named(pool(), /create an? [^.]*Hyper Driver|create an? [^.]*Malefic/i), [],
     "a card makes a counter clock with no counter: the unspent once-per-turn limit is now observable (CR 6.6.1c)");
+});
+
+probe("attack-forms-the-pool-lacks", () => {
+  const ps = pool();
+  /* Dash's Mechanologist item and Fai's Phoenix Flame (Draconic) are inside their heroes' supertypes */
+  assert.deepEqual(named(ps, /start the game with|begin the game with/i), ["Dash", "Fai"],
+    "a new card starts the game somewhere: is it outside its hero's supertypes (CR 1.1.3a)?");
+  assert.deepEqual(named(ps, /\bdistinct\b|different names?\b/i), [], "a pool card asks whether cards are distinct (CR 1.3.4)");
+  /* Condemn to Slaughter is a non-attack ACTION: it can be played only once a link has resolved, so the aura it
+     destroys is no attack-source in flight. (An aura banished FROM A GRAVEYARD is not in the arena.) */
+  assert.deepEqual(named(ps, /\b(destroys?|banish(es)?) (target|an?|the|each|all) [^.]*?\b(attacking|weapons?|auras?|ally|allies)\b(?! from your graveyard)/i),
+    ["Condemn to Slaughter"],
+    "a new card removes a weapon, aura or ally: if it can hit an attacking source mid-chain, its attack-proxy must cease (CR 1.4.3c)");
+  assert.deepEqual(named(ps, /\battack (target|an?|each|the) (hero|ally|opponent|opposing)[^.]*\bwith\b/i), [],
+    "a pool card prints an attack (with) effect: build its attack-layer (CR 1.4.4)");
+  assert.deepEqual(named(ps, /can.t (attack|play or activate)/i), ["Bait"], "a new card stops a seat attacking (CR 1.4.6)");
+  const makes = nm => ps.some(c => c.name !== nm && new RegExp("\\b" + nm + "\\b").test(c.tx || ""));
+  assert.equal(makes("Bait"), false, "a pool card now creates Bait: its restriction must refuse attacks (CR 1.4.6)");
+  assert.equal(makes("Ash"), false, "a pool card now creates Ash: it is a permanent CR 1.3.3 names (types.PERMANENT_SUBTYPES)");
 });
 
 probe("one-game-two-seats", () => {

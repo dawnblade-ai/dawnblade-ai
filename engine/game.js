@@ -425,6 +425,8 @@ function addRunechants(game, side, n, template, mkUid){
 /* Destroy up to `limit` runechants and report the arcane damage they deal.
    `limit` is the count captured when the attack was PLAYED (see note 3):
    pass it and a runechant forged by this very attack correctly survives. */
+/* CR 1.3.3a (verbatim): "If a permanent leaves the arena, it is no longer considered a permanent." A popped Runechant
+   is a token, so it ceases to exist rather than being filed. */
 function popRunechants(game, side, limit, dmgEach){
   const sd = game.sides[side];
   const board = (sd && sd.board) || [];

@@ -66,6 +66,11 @@
 /* The CR card types the pool prints. Ordered LONGEST-FIRST because the
    scan is greedy and "Reaction" contains "action": matching `\bAction\b`
    before `\bAttack Reaction\b` turns every reaction into an action. */
+/* WHAT A CARD IS (CR 1.2.1, 1.2.2, 1.2.2a, 1.2.2b, 1.2.2e, 1.2.2f, 1.3.1, 1.3.2, 1.3.2a, 1.3.2b, 1.3.2c, 1.3.2d): an object whose identities are its name, traits,
+   types and subtypes (CR 1.2.2c: "except for the subtype attack" — an attack-card is "an attack" only on the stack or
+   the chain, CR 1.2.2d, 1.4.2, 1.4.2a, which is judge's `pend`, not this reader). Its category follows its type: Hero a
+   hero-card, Token a token-card (never in the card-pool), CR 1.3.2c's list a deck-card, the rest arena-cards
+   (test/cr1.test.js checks every deck against it). */
 const CARD_TYPES = [
   "Attack Reaction", "Defense Reaction",
   "Action", "Instant", "Equipment", "Weapon", "Block",
@@ -324,6 +329,9 @@ function typeCostsAP(c, window){
 
    Getting this wrong is not subtle: a permanent that resolves to the
    graveyard is a card the player paid for and never receives. */
+/* CR 1.3.3: a deck-card "become[s a] permanent ... when [it is] put into the arena (but not the combat chain)" with a
+   permanent subtype; CR 1.3.3b: it enters untapped. CR 1.3.3 also names Affliction, Ash, Construct, Invocation and
+   Landmark; the pool prints none but Ash, a token no card makes (`attack-forms-the-pool-lacks`). */
 function destination(c){
   const t = T(c);
   if(isAttack(t)) return "chain";

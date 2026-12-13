@@ -905,6 +905,11 @@ function equipPiece(gr){
   return gr;
 }
 
+/* A SEAT IS A PLAYER PLAYING AS THEIR HERO (CR 1.1.1, 1.1.1a, 1.1.2, 1.1.2a, 1.1.2b): a build holds the hero, the
+   card-pool, the life total and the tokens it can make; the game holds the play-space and the random source. Card text's
+   "you" is the seat that controls the object. THE CARD-POOL (CR 1.1.3, 1.1.3b) is not checked here: Dawnblade's decks
+   are printed precons, and test/cr1.test.js holds every list to "a card's supertypes are a subset of the hero's" (a
+   hybrid by either set, an Essence widening the hero's). */
 function buildSide(h, d, db, opts, rng, ctr){
   const o = opts || {};
   const heroRec = resolveHero(db, d.hero) || {};

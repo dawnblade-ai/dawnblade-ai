@@ -39,7 +39,7 @@ function find(){
 const F = find();
 const iron = (n, s) => (n.sides[s].gear || []).filter(x => x && x.def > 0 && !(n.sides[s].chainBlocked || []).includes(x.uid));
 
-test("Out Pace: the table refuses an equipment defender, and still takes a card from hand", () => {
+test("Out Pace: the table refuses an equipment defender, and still takes a card from hand (CR 1.0.1, 1.0.1a, 1.0.2)", () => {
   assert.ok(F, "found in self-play");
   const {n, def} = F;
   const pieces = iron(n, def);

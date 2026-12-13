@@ -159,11 +159,15 @@ test("crindex — the verdict counts are pinned", () => {
      are named by the `triggers-resolve-in-place` probe's messages in test/approx.test.js. */
   /* 287 -> 288 and 252 -> 253 guarded AT v8.16 (P7b): CR 8.3.10, Temper read at chain close (game.gearBlockApply's
      `hold`), driven in test/game.test.js and tools/scenes/dorinthea.js. */
-  assert.equal(rs.length, 288, "the number of distinct CR rules this project cites moved");
+  /* 288 -> 342, 253 -> 299 guarded and 32 -> 40 drill-only AT v8.20 (P5c, chapter 1 sections 0 to 4): what a player,
+     hero, card-pool, object, card, permanent and attack are, each cited at its engine site and driven in
+     test/cr1.test.js; the drill-only eight are the five `attack-forms-the-pool-lacks` names (test/approx.test.js) and
+     the supertype lists, hybrids and Essence the card-pool drill reads (CR 2.11.6a, 2.14.1b, 8.3.16). */
+  assert.equal(rs.length, 342, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  253, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  299, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 32, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 40, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

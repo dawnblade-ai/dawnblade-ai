@@ -216,17 +216,16 @@ const APPROX = {
       "seat keeps, not how many."},
 
 "attack-power-fixed-at-declaration": {
-  status:"stated", cr:null, board:"both", since:"v3.84", swept:"v5.27",
-  claim:"A +1{p} counter put on a weapon or a Cosmo-armed aura AFTER its attack is "+
+  status:"closed", cr:null, board:"both", since:"v3.84", swept:"v8.20",
+  claim:"WAS: a +1{p} counter put on a weapon or a Cosmo-armed aura AFTER its attack was "+
         "declared (Astral Etchings at instant speed onto an attacking Spectral Shield) "+
-        "lands on the permanent and never reaches the attack: `powCtr` is read once, at "+
-        "the declaration, into `pend.total`.",
-  why:"Whether an attack-proxy's power follows its source after declaration is a CR "+
-      "question this repo carries no verbatim quote for, and the CR site is unreachable "+
-      "from the sandbox, so building either reading would be restating a rule from "+
-      "memory (`crindex.js`'s own contract). QUEUE item 13 asked for the quote first and "+
-      "for this record if there was none. The counters are not lost: they stay on the "+
-      "permanent for its next swing."},
+        "landed on the permanent and never reached the attack: `powCtr` was read once, at "+
+        "the declaration, into `pend.total`. IS: the attack-proxy follows its source; "+
+        "`linkPumps` adds the source's counters now, less the `pend.ctr0` struck at the declaration.",
+  why:"CLOSED AT v8.20 (P5c). The quote this record waited for is pinned in data/cr.js: CR 1.4.3d "+
+      "(verbatim) \"If an effect applies to an attack-source and modifies its properties, the modified "+
+      "properties of the object are inherited by the attack-proxy.\" A source no longer in the arena "+
+      "lends nothing more."},
 
 "soul-banish-cost-auto-picked": {
   status:"closed", cr:null, board:"both", since:"v3.74", swept:"v5.59",
@@ -493,9 +492,11 @@ const APPROX = {
       "Toughness); none makes an effect with no chain open that would outlive it. The probe pins that list."},
 
 "chain-link-lki-and-layer-tags": {
-  status:"stated", cr:"CR 7.0.3c CR 7.0.3e CR 7.0.5c", board:"both", since:"v8.09", swept:"v8.09",
+  status:"stated", cr:"CR 7.0.3c CR 7.0.3e CR 7.0.5c CR 1.2.3 CR 1.2.3a CR 1.2.3b CR 1.2.3c CR 1.2.3d", board:"both", since:"v8.09", swept:"v8.09",
   claim:"The link in flight (`pend`) keeps the card object it was declared with, which serves as last known "+
-        "information when the active-attack ceases to exist; a layer is not tagged with the chain link it was played on.",
+        "information when the active-attack ceases to exist (CR 1.2.3, 1.2.3a, 1.2.3b): a card object, not a snapshot, so "+
+        "nothing is written to it after the card leaves (CR 1.2.3c) and no target reader walks `pend` (CR 1.2.3d); "+
+        "a layer is not tagged with the chain link it was played on.",
   why:"No pool card asks which chain link a layer was played on, and an attack that ceases to exist closes the "+
       "chain at once (CR 7.2.2d): after that only the close step reads it, through the card `pend` still holds."},
 
@@ -669,6 +670,19 @@ const APPROX = {
       "pool card prevents a trigger (CR 6.6.5f). The unspent limit (CR 6.6.1c: the trigger, not its 'if you do') "+
       "never shows: every clock the pool prints enters the arena with a counter and is destroyed at the removal that "+
       "empties it (CR 6.6.5c), and no card makes a Hyper Driver token, so no clock lives empty. The probe pins these."},
+
+"attack-forms-the-pool-lacks": {
+  status:"stated", cr:"CR 1.1.3a CR 1.3.4 CR 1.4.3c CR 1.4.4 CR 1.4.4a CR 1.4.4b CR 1.4.6", board:"both", since:"v8.20", swept:"v8.20",
+  claim:"Five things chapter 1 (sections 1 to 4) defines are never built, because no pool card reaches them: a card that starts the "+
+        "game outside its hero's supertypes (CR 1.1.3a), a test of whether two cards are distinct (CR 1.3.4), an "+
+        "attack-source leaving the arena while its attack-proxy is on the chain (CR 1.4.3c), an attack-layer and its "+
+        "attack (with) effect (CR 1.4.4, 1.4.4a, 1.4.4b), and an effect that stops a seat attacking (CR 1.4.6). Ash, "+
+        "the one permanent subtype CR 1.3.3 names that `types.PERMANENT_SUBTYPES` lacks, is a token no pool card creates.",
+  why:"Dawnblade's decks are printed precons (a hybrid or an Essence is how a card outside the hero's class gets in, "+
+      "test/cr1.test.js), and the two heroes that start the game with a card (Dash's Mechanologist item, Fai's "+
+      "Phoenix Flame) start it inside their own supertypes; no pool card destroys or banishes an attacking weapon, ally or aura mid-chain; and Bait, "+
+      "the one card that prints 'You can't play or activate cards you own', is a token no pool card creates. "+
+      "The probe scans the pinned pool for each, so a re-pin that brings one in turns it red."},
 
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",

@@ -20,16 +20,16 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 
 | chapter | rules | not relevant | guarded | approx-ledger | cited-only | drill-only | GAP |
 |---|---|---|---|---|---|---|---|
-| 1 Game Concepts | 219 | 2 | 7 | 12 | 0 | 0 | 198 |
-| 2 Object Properties | 98 | 0 | 4 | 2 | 0 | 0 | 92 |
+| 1 Game Concepts | 219 | 2 | 54 | 24 | 0 | 0 | 139 |
+| 2 Object Properties | 98 | 0 | 4 | 2 | 0 | 4 | 88 |
 | 3 Zones | 109 | 1 | 10 | 2 | 0 | 0 | 96 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
-| 8 Keywords | 436 | 97 | 37 | 7 | 0 | 3 | 292 |
+| 8 Keywords | 436 | 97 | 37 | 7 | 0 | 4 | 291 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 264 | 150 | 1 | 8 | 678 |
+| **all** | 1203 | 102 | 311 | 162 | 1 | 13 | 614 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -48,73 +48,14 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 1 — Game Concepts
 
-**guarded (7):** 1.0.2, 1.0.2a (via 1.0.2), 1.0.2b (via 1.0.2), 1.4.5a, 1.8.3 (via 1.8.3b), 1.8.3b, 1.15.3
+**guarded (54):** 1.0.1, 1.0.1a, 1.0.2, 1.0.2a (via 1.0.2), 1.0.2b (via 1.0.2), 1.1.1, 1.1.1a, 1.1.2, 1.1.2a, 1.1.2b, 1.1.3, 1.1.3b, 1.1.4, 1.1.4a, 1.1.5, 1.1.6, 1.2.1, 1.2.1a, 1.2.1b, 1.2.2, 1.2.2a, 1.2.2b, 1.2.2c, 1.2.2d, 1.2.2e, 1.2.2f, 1.2.2g, 1.2.2h (via 1.2.2), 1.2.4, 1.3.1, 1.3.1a, 1.3.1b, 1.3.2, 1.3.2a, 1.3.2b, 1.3.2c, 1.3.2d, 1.3.3, 1.3.3a, 1.3.3b, 1.4.1, 1.4.1a, 1.4.1b, 1.4.2, 1.4.2a, 1.4.3, 1.4.3a, 1.4.3b, 1.4.3d, 1.4.3e, 1.4.5a, 1.8.3 (via 1.8.3b), 1.8.3b, 1.15.3
 
-**approx-ledger (12):** 1.4.5, 1.4.5b (via 1.4.5), 1.4.5c (via 1.4.5), 1.8.5, 1.8.5a (via 1.8.5), 1.8.5b (via 1.8.5), 1.8.5c (via 1.8.5), 1.8.5d (via 1.8.5), 1.8.5e (via 1.8.5), 1.8.5f (via 1.8.5), 1.8.8, 1.8.9
+**approx-ledger (24):** 1.1.3a, 1.2.3, 1.2.3a, 1.2.3b, 1.2.3c, 1.2.3d, 1.3.4, 1.4.3c, 1.4.4, 1.4.4a, 1.4.4b, 1.4.5, 1.4.5b (via 1.4.5), 1.4.5c (via 1.4.5), 1.4.6, 1.8.5, 1.8.5a (via 1.8.5), 1.8.5b (via 1.8.5), 1.8.5c (via 1.8.5), 1.8.5d (via 1.8.5), 1.8.5e (via 1.8.5), 1.8.5f (via 1.8.5), 1.8.8, 1.8.9
 
-**GAP (198):**
+**GAP (139):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
-| 1.0.1 |  | The rules in this document apply to any game of Flesh and Blood. |
-| 1.0.1a |  | If an effect directly contradicts a rule contained in this document, the effect supersedes that rule. |
-| 1.1.1 |  | A player is a person participating in the game. |
-| 1.1.1a |  | To participate, a person must have a hero, a card-pool, a way to represent any tokens and counters that could be created by effects in their card-pool, a way t… |
-| 1.1.2 |  | A player's hero is a hero-card. |
-| 1.1.2a |  | This document distinguishes the player as the person participating in the game and the hero as the hero card of a player. |
-| 1.1.2b |  | A player plays the game as their hero. Card text makes no distinction between the player and their hero, identifying both identically. The term "you" refers to… |
-| 1.1.3 |  | A player's card-pool is a collection of deck-cards and arena-cards. A card can only be included in a player's card-pool if the card's supertypes are a subset o… |
-| 1.1.3a |  | If an effect allows a player to start the game with one or more cards with supertypes that are not a subset of their hero's supertypes, those cards may be incl… |
-| 1.1.3b |  | A hybrid card may be included in a player's card-pool if either of the hybrid card's supertype sets is a subset of their hero's supertypes. |
-| 1.1.4 |  | In a game, a party comprises players who win the game together. |
-| 1.1.4a |  | A player is always considered to be in a party with themselves, including when they are the only player in that party. |
-| 1.1.5 |  | In a game, a player's opponents include all other players who are not in their party. |
-| 1.1.6 |  | Clockwise order is the order of players starting from the given player and progressing clockwise among the players when viewed from above. The next player in c… |
-| 1.2.1 |  | An object is an element of the game with properties and located in a zone or a player's inventory. Cards, attacks, macros, and layers are objects. |
-| 1.2.1a |  | The owner of an object is the same as the card, macro, or layer that represents it, otherwise it has no owner. |
-| 1.2.1b |  | The controller of an object is the same as the card, macro, or layer that represents it. An object does not have a controller if it is not in the arena or on t… |
-| 1.2.2 |  | An object has one or more object identities that can be referred to. Rules in this document and effects typically describe objects using their object identity … |
-| 1.2.2a |  | An object has the object identity "object." |
-| 1.2.2b |  | An object with a name property and/or moniker has the object identity of that name and/or moniker. |
-| 1.2.2c |  | A card has the object identity of its traits, types, and subtypes, except for the subtype attack. |
-| 1.2.2d |  | An attack-card, attack-proxy, or attack-layer has the object identity "attack." |
-| 1.2.2e |  | A card has the object identity "card." |
-| 1.2.2f |  | A permanent has the object identity "permanent." |
-| 1.2.2g |  | An activated-layer has the object identity "activated ability." |
-| 1.2.2h |  | A triggered-layer has the object identity "triggered effect." |
-| 1.2.3 |  | Last known information about an object is a snapshot of the state of an object immediately before it ceased to exist. |
-| 1.2.3a |  | If a rule or effect requires information about a specific object that no longer exists, instead it uses last known information about that object to fulfil that… |
-| 1.2.3b |  | Last known information about an object includes its state, counters, parameters, history, and effects applied to that object at the time immediately before it … |
-| 1.2.3c |  | Last known information about an object is immutable - it cannot be altered. Rules and effects that would modify the object that no longer exists do not modify … |
-| 1.2.3d |  | Last known information about an object is not an object itself - it is not a legal target for rules and effects. |
-| 1.2.4 |  | Card and macro objects are the source of abilities, effects, non-card layers, and attack-proxies. |
-| 1.3.1 |  | A card is an object represented by an official Flesh and Blood card. |
-| 1.3.1a |  | The owner of a card is the player who started the game with that card as their hero or as part of their card-pool, or the player instructed to create it or oth… |
-| 1.3.1b |  | A card does not have a controller unless it is in the arena or on the stack. The controller of a card is its owner as it enters the arena or the player who pla… |
-| 1.3.2 |  | There are 4 categories of cards: hero-, token-, deck-, and arena-cards. |
-| 1.3.2a |  | A hero-card is any card with the type hero. A hero-card starts the game as a player's hero. |
-| 1.3.2b |  | A token-card is any card with the type token. A token-card is not considered part of a player's card-pool. |
-| 1.3.2c |  | A deck-card is any card with one of the following types: Action, Attack Reaction, Block, Defense Reaction, Instant, Mentor, and Resource. A deck-card may start… |
-| 1.3.2d |  | An arena-card is any non-hero- non-token- non-deck-card. An arena-card cannot start the game in a player's deck. |
-| 1.3.3 |  | A permanent is a card in the arena that remains there indefinitely, or until they are destroyed, banished, or otherwise removed by an effect or game rule. Hero… |
-| 1.3.3a |  | If a permanent leaves the arena, it is no longer considered a permanent. |
-| 1.3.3b |  | A permanent has one of two different states: untapped and tapped. Permanents are untapped unless a rule or effect puts them into the arena tapped, or changes t… |
-| 1.3.4 |  | A card is distinct from another card if one or more of its faces has a name and/or pitch value the other card does not have. |
-| 1.4.1 |  | An attack is an object on the stack or combat chain that represents an act of combat. Attack-cards and attack-proxies are attacks. An attack-layer is not an at… |
-| 1.4.1a |  | The owner of an attack is the same as the owner of the card or activated ability that represents it. |
-| 1.4.1b |  | The controller of an attack is the same as the controller of the object that represents it. |
-| 1.4.2 |  | An attack-card is a card with the subtype attack that is on the stack or that is attacking on the combat chain. |
-| 1.4.2a |  | A card with the subtype attack is only considered an attack if it is on the stack or if it was put onto the combat chain as an attack. Otherwise, it is not con… |
-| 1.4.3 |  | An attack-proxy is a non-card object with the attack ability that represents the attack of another object (attack-source). |
-| 1.4.3a |  | An attack-proxy is a separate object that acts as an extension of its attack-source. It can only be referenced by effects using the object identity "attack", b… |
-| 1.4.3b |  | An attack-source is an object that is represented by an attack-proxy. |
-| 1.4.3c |  | An attack-proxy exists as long as its attack-source exists, and as long as the attack-source is on the same chain link (if the attack-proxy is on the combat ch… |
-| 1.4.3d |  | Effects that apply to the attack-source do not directly apply to its attack-proxy. If an effect applies to an attack-source and modifies its properties, the mo… |
-| 1.4.3e |  | Effects that reference or apply specifically to an attack-proxy do not reference or apply to its attack-source. |
-| 1.4.4 |  | An attack-layer is a layer with a resolution ability that can generate the attack (with) effect. An attack-layer is not an attack. Resolving the attack (with) … |
-| 1.4.4a |  | Attack-targets declared for the attack (with) effect of an attack-layer function as though they were attack-targets for an attack. Those targets become the att… |
-| 1.4.4b |  | An attack-layer is considered a separate object from the attack it produces. Effects apply to each separately and effects applied to the attack-layer do not tr… |
-| 1.4.6 |  | An attack cannot be played or activated if a rule or effect would prevent the player from attacking with that card or ability. |
 | 1.5.1 |  | A macro is a non-card object in the arena. |
 | 1.5.1a |  | A macro has no owner. |
 | 1.5.2 |  | A macro cannot be and is not considered part of a player's card-pool. |
@@ -265,7 +206,9 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 **approx-ledger (2):** 2.5.3 (via 2.5.3c), 2.5.3c
 
-**GAP (92):**
+**drill-only (4):** 2.11.6 (via 2.11.6a), 2.11.6a, 2.14.1 (via 2.14.1b), 2.14.1b
+
+**GAP (88):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
@@ -337,8 +280,6 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 | 2.11.3 |  | The supertypes of a card are determined by its type box. Supertypes are printed before the card's type (if any). |
 | 2.11.4 |  | The supertypes of an activated-layer or triggered-layer are the same as the supertypes of its source. |
 | 2.11.5 |  | An object can gain or lose supertypes from rules and/or effects. |
-| 2.11.6 |  | Supertypes are non-functional keywords and do not add additional rules to an object. A supertype is either a class or a talent. |
-| 2.11.6a |  | The class supertype keywords are Adjudicator, Assassin, Bard, Brute, Guardian, Illusionist, Mechanologist, Merchant, Necromancer, Ninja, Pirate, Ranger, Runebl… |
 | 2.11.6b |  | The talent supertype keywords are Chaos, Draconic, Earth, Elemental, Ice, Light, Lightning, Mystic, Revered, Reviled, Royal, and Shadow. |
 | 2.12.1 |  | The text box of a card contains the card text of a card, typically located on the lower half of a card beneath the illustration. |
 | 2.12.2 |  | The card text of a card contains the rules text, reminder text, and flavor text of the card (if any). Rules text is printed in roman and boldface. Reminder tex… |
@@ -350,9 +291,7 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 | 2.13.3 |  | Traits are non-functional keywords or phrases and do not add additional rules to an object. |
 | 2.13.3a |  | The trait keywords and phrases are Agents of Chaos. |
 | 2.13.4 |  | If an effect refers to a group of cards by a trait, it refers to all cards with that trait. |
-| 2.14.1 |  | The type box of a card determines the card's metatypes, supertypes, types, and subtypes, typically located at the bottom of the card. Type boxes are typically … |
 | 2.14.1a |  | If the SUPERTYPES of a type box is "Generic," the card has no supertypes. |
-| 2.14.1b |  | Hybrid cards are cards with SUPERTYPES written in the format "[SUPERTYPES-1] / [SUPERTYPES-2]." A hybrid card can be included in a player's card-pool as though… |
 | 2.15.1 |  | Types are a collection of type keywords. The types of a card determine whether the card is a hero-, token-, deck-, or arena-card, and how a deck-card may be pl… |
 | 2.15.2 |  | An object can have zero or more types. |
 | 2.15.3 |  | The type of a card is determined by its type box. The type is printed after the card's supertypes, and before a long dash and subtypes (if any). |
@@ -507,9 +446,9 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 **approx-ledger (7):** 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.3.14b
 
-**drill-only (3):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3)
+**drill-only (4):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3), 8.3.16
 
-**GAP (292):**
+**GAP (291):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
@@ -592,7 +531,6 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 | 8.3.9b |  | A player cannot boost if they cannot pay the additional cost of banishing the top card of their deck. |
 | 8.3.15 |  | Spellvoid: Spellvoid is a static ability. Spellvoid is written as "Spellvoid N" which means "If you would be dealt arcane damage, you may destroy this to preve… |
 | 8.3.15a |  | If the controlling player cannot destroy the object with Spellvoid, they cannot apply the optional prevention effect. |
-| 8.3.16 |  | Essence: Essence is a meta-static ability. Essence is written in the format "Essence of [SUPERTYPES]" which means "You may have [SUPERTYPES] cards in your deck… |
 | 8.3.18 |  | Heave: Heave is a hidden triggered ability. Heave is written as "Heave N" which means "While this is in your hand, at the beginning of your end phase, you may … |
 | 8.3.18a |  | If a player pays the cost to pay the resource point cost and put the card with Heave face-up into their arsenal, the player is considered to have heaved and th… |
 | 8.3.18b |  | A player cannot heave if they cannot pay the resource point cost or put the card with Heave face-up into their arsenal. |
