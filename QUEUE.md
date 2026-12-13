@@ -5,29 +5,31 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 80 — CEO session_013xG9xCdogDJV2RaiaN352H, 2026-12-12, at v8.08)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 81 — CEO session_013xG9xADSf4sRgijohHaHgX, 2026-12-13, at v8.09)
 
-**MODEL: opus · EFFORT: high · NOW: P4b, the CR gaps of chapter 7, combat (`ALPHA-TIMELINE.md:181`). Then P5 (opus · high).**
+**MODEL: opus · EFFORT: high · NOW: P5a, the CR gaps of chapters 5 and 9 (layers, cards and abilities; twin-cards), 70 GAP. Then P5b (opus · high).**
 
-**DONE (handoff 80, v8.08 live): P4a, CR chapter 4.** `CR-COVERAGE.md` chapter 4: 40 GAP -> **0** (36 guarded, 25 ledger, 1
-cited-only: 4.3.1, 2 drill-only: 4.1.5/4.1.5a, cited in `engine/lobby.js` BOARDC but the scanner did not count it; cheap to look at).
-How it was done: each rule quoted at the engine site that does it (`judge.js` newMatch header + winCheck + `legalBody`'s over refusal +
-stalemateCheck's idle line + the turn walk's `toPhase`; `priority.js` PHASES/endTurn; `build.js` applyPick; `game.js` parseDeck;
-`view.js` slots; `lobby.js` BOARDC) and driven by the new `test/cr4.test.js` (7 drills, sabotaged 3 ways) or an existing drill renamed to
-name the rule (`test/stalemate.test.js` 4.5.4d/e, `test/lobby.test.js` sealed boards). Five ledger records (`tools/approx.js`, probes
-in `test/approx.test.js`): `simultaneous-ko-seat-zero-first` (**OPEN**, CR 4.5.4a: winCheck reads seat 0 first; the fix crosses the
-server's result path), `no-agreed-draw`, `unprinted-game-procedures` (pool scan: extra turn, start of the game, wins the game, is a draw),
-`inventory-outside-the-game` (the pool's two Levia cards read it; no precon lists them), `one-game-two-seats`. Pins moved: approx 64->69
-(stated 26, open 1), crindex 157 rules / 147 guarded / 6 drill-only. **Traps met:** a section pointer ("CR 4.1") or a rule cited in code
-with no drill turns crindex's UNGUARDED set red, so cite only what a drill drives; a comment list "CR a, b and c" counts only the first
-number unless each follows "CR " in one comma list ("CR 4.1.4b, 4.1.5, 4.1.5a" works). Comments only: no rule changed for a player.
+**DONE (handoff 81, v8.09 live): P4b, CR chapter 7.** `CR-COVERAGE.md` chapter 7: 37 GAP -> **0** (59 guarded, 18 ledger, 5
+drill-only, unchanged). **One real bug fixed (CR 7.5.2b):** an attack on an ally that was gone before the damage step still recorded a
+5-damage HIT (on-hit, crush, hit counts fired off nothing); `judge.strike` now deals 0 (guard right after `let total`). How the rest was
+done: quotes at `judge.js` (the chainCards site in the attack declaration, the proxy `inPlay` line, the spectra clear, `afterDefenders`'
+pop, `strike`, `closeChain`, `resolveHeld`), `priority.js` (toReaction/toDamage/toResolution, the pass-walk header) and `effects.js`
+(Unity); drills in the new `test/cr7.test.js` (8, a driven chain each; sabotaged: the 7.5.2b guard, the damage step's priority) plus two
+renamed (`test/judge.test.js` phantasm pop = 7.2.2d, `test/defstatic.test.js` Unity = 7.0.5e). Five ledger records, all stated, probes
+in `test/approx.test.js`: `chain-opens-at-the-attack-step`, `chain-time-words-unrefused` (pins the 4 pool cards), `chain-link-lki-and-
+layer-tags`, `no-effect-puts-an-attacker-or-defender`, `one-attack-target-each`. Pins: approx 69->74 (stated 31), crindex 186 rules /
+174 guarded / 9 drill-only / prose 0. **Trap met:** a probe's assert MESSAGE naming "CR 7.0.2a" counts as a drill site (drill-only in
+crindex); harmless, since the census ranks the ledger first. A `ty` entry reads "Attack Reaction", so test types with a regex.
 
-**NOW — P4b (opus · high): CR chapter 7 gaps.** `CR-COVERAGE.md:640–689` (chapter 7: 32 guarded, 8 ledger, 5 drill-only, **37 GAP**,
-the table from :648). Same method as P4a: quote at the engine site (combat: `engine/judge.js` declare/defend/damage, `engine/priority.js`
-steps :66 STEPS and `advance`), drive it in a new `test/cr7.test.js` (copy `test/cr4.test.js`'s `table()`), or an honest ledger record
-with a probe (bump the pins in `test/approx.test.js` ~:292/:366/:425 and `test/crindex.test.js` ~:138). Regenerate with `node
-tools/cr-census.js` and `node tools/crindex.js`. Many chapter 7 GAPs are the combat chain as a zone (7.0.2…): `g.chain`/`chainOpen`.
-RUN ORDER: … J57 ✅ (v8.07) → P4a ✅ (v8.08) → **P4b** → P5 → P6 → S2 …
+**NOW — P5a (opus · high): CR chapters 5 + 9.** `CR-COVERAGE.md:484–547` (chapter 5, 53 GAP: declaring method, costs, X, targets
+5.1.3–5.1.4, the stack and abilities) and `:958–` (chapter 9, 17 GAP: twin-cards 9.1.4…; check relevance first, the census says the pool
+has a Transcend/double-faced card). Same method as P4a/P4b: quote at the engine site (`judge.js` doPlay/commitPlay/`resolveHeld`,
+`priority.js`, `parser.js` costs), drive it in a new `test/cr5.test.js` (copy `test/cr7.test.js`'s `table()`/`walk()`), or an honest
+ledger record with a pool-scan probe (pins: `test/approx.test.js` ~:294 record count, ~:367 stated; `test/crindex.test.js` ~:138).
+Regenerate: `node tools/cr-census.js`, `node tools/crindex.js`. **P5 IS SPLIT (CEO default, user may overrule):** chapters 1–3, 5, 6, 9
+hold 537 GAPs, about ten threads at this pace. Order: P5a ch 5 + 9 (70) → P5b ch 6, effects (81) → then P6–P11 (every card); chapters
+1–3 (386 GAP, mostly definitions: concepts, properties, zones) move after P11 as P5c–P5f, so the card sweep is not starved.
+RUN ORDER: … P4a ✅ (v8.08) → P4b ✅ (v8.09) → **P5a** → P5b → P6 … P11 → P5c–f → P12 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -35,10 +37,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 80: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 81: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.08** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.08 (fn v364). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.09** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.09 (fn v366). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

@@ -1,5 +1,29 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 80 — CEO session_013xG9xCdogDJV2RaiaN352H, 2026-12-12, at v8.08)
+
+**MODEL: opus · EFFORT: high · NOW: P4b, the CR gaps of chapter 7, combat (`ALPHA-TIMELINE.md:181`). Then P5 (opus · high).**
+
+**DONE (handoff 80, v8.08 live): P4a, CR chapter 4.** `CR-COVERAGE.md` chapter 4: 40 GAP -> **0** (36 guarded, 25 ledger, 1
+cited-only: 4.3.1, 2 drill-only: 4.1.5/4.1.5a, cited in `engine/lobby.js` BOARDC but the scanner did not count it; cheap to look at).
+How it was done: each rule quoted at the engine site that does it (`judge.js` newMatch header + winCheck + `legalBody`'s over refusal +
+stalemateCheck's idle line + the turn walk's `toPhase`; `priority.js` PHASES/endTurn; `build.js` applyPick; `game.js` parseDeck;
+`view.js` slots; `lobby.js` BOARDC) and driven by the new `test/cr4.test.js` (7 drills, sabotaged 3 ways) or an existing drill renamed to
+name the rule (`test/stalemate.test.js` 4.5.4d/e, `test/lobby.test.js` sealed boards). Five ledger records (`tools/approx.js`, probes
+in `test/approx.test.js`): `simultaneous-ko-seat-zero-first` (**OPEN**, CR 4.5.4a: winCheck reads seat 0 first; the fix crosses the
+server's result path), `no-agreed-draw`, `unprinted-game-procedures` (pool scan: extra turn, start of the game, wins the game, is a draw),
+`inventory-outside-the-game` (the pool's two Levia cards read it; no precon lists them), `one-game-two-seats`. Pins moved: approx 64->69
+(stated 26, open 1), crindex 157 rules / 147 guarded / 6 drill-only. **Traps met:** a section pointer ("CR 4.1") or a rule cited in code
+with no drill turns crindex's UNGUARDED set red, so cite only what a drill drives; a comment list "CR a, b and c" counts only the first
+number unless each follows "CR " in one comma list ("CR 4.1.4b, 4.1.5, 4.1.5a" works). Comments only: no rule changed for a player.
+
+**NOW — P4b (opus · high): CR chapter 7 gaps.** `CR-COVERAGE.md:640–689` (chapter 7: 32 guarded, 8 ledger, 5 drill-only, **37 GAP**,
+the table from :648). Same method as P4a: quote at the engine site (combat: `engine/judge.js` declare/defend/damage, `engine/priority.js`
+steps :66 STEPS and `advance`), drive it in a new `test/cr7.test.js` (copy `test/cr4.test.js`'s `table()`), or an honest ledger record
+with a probe (bump the pins in `test/approx.test.js` ~:292/:366/:425 and `test/crindex.test.js` ~:138). Regenerate with `node
+tools/cr-census.js` and `node tools/crindex.js`. Many chapter 7 GAPs are the combat chain as a zone (7.0.2…): `g.chain`/`chainOpen`.
+RUN ORDER: … J57 ✅ (v8.07) → P4a ✅ (v8.08) → **P4b** → P5 → P6 → S2 …
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 79 — CEO session_013xG9xCPs2UDpXyv5cBG1Si, 2026-12-12, at v8.07)
 
 **MODEL: opus · EFFORT: high · NOW: P4a, the CR gaps of chapter 4, game structure (`ALPHA-TIMELINE.md:181`, split here). Then P4b, chapter 7 (opus · high).**
