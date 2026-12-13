@@ -100,6 +100,16 @@ const DEFAULTS = {
   maxPitch: 2
 };
 const cfg = o => Object.assign({}, DEFAULTS, o || {});
+/* S2 ROUND 2b's TWO KNOB GATES (v8.18), read the SPX way (`subGate`, defined below; called only at play time):
+   SPXPITCH3 raises `maxPitch` to 3, SPXTAKE2 lowers `takeUpTo` to 2, on the gated seats only, and only
+   where the caller left that knob at its default (a probe's `knob:` arm still wins). `seatCfg` is the
+   ONE place a seat's knobs are settled: `actBase` and Sharp's block sets both read it. */
+const seatCfg = (g, seat, o) => {
+  const c = cfg(o);
+  if(!(o && o.maxPitch != null) && pitch3On(g, seat)) c.maxPitch = 3;
+  if(!(o && o.takeUpTo != null) && take2On(g, seat)) c.takeUpTo = 2;
+  return c;
+};
 
 /* Printed numbers only, and null-safe: a non-attack prints no power, a
    Block prints no cost, and `null` must not sort as anything clever. */
@@ -191,7 +201,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER");
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), pitch3On = subGate("SPXPITCH3"), take2On = subGate("SPXTAKE2");
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -1456,7 +1466,7 @@ function energyPick(g, seat, o){
    of the game it is the other seat's window. A caller drives both seats
    and lets each one answer for itself. */
 function actBase(g, seat, o){
-  o = cfg(o);
+  o = seatCfg(g, seat, o);
   if(!g || g.over || (seat !== 0 && seat !== 1)) return null;
 
   /* A SEAT THAT IS ASKED, ANSWERS (v2.77). A prompt sheet stops the game
@@ -1972,7 +1982,7 @@ function laBlockSets(g, seat, o){
   /* A0: the rules' own wall, played forward from here on the real state
      (declaring reads nothing hidden) */
   let n = g; const a0 = [];
-  for(let i = 0; i < 12; i++){ const d = nextBlocker(n, seat, cfg(o)); if(!d) break;
+  for(let i = 0; i < 12; i++){ const d = nextBlocker(n, seat, seatCfg(g, seat, o)); if(!d) break;
     const out = J.reduce(n, d, seat); if(out.error) break; n = out.state; a0.push(d.uid); }
   const avail = (sd.gear || []).filter(x => x && (sd.blockG || []).indexOf(x.uid) < 0 && GM.gearDef(x) > 0)
       .map(x => ({uid: x.uid, gear: true, def: GM.gearDef(x)}))
@@ -2382,5 +2392,5 @@ function explainNow(g, seat, o){
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 
-return {DEFAULTS, act, actBase, LA, laMask, laCands, laEval, boardVal, explain, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
+return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, boardVal, explain, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
 });
