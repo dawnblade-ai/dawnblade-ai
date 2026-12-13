@@ -176,6 +176,20 @@ function runGrid(A, B, seeds, onGame){
 
 /* ---------- the report ---------- */
 
+/* THE S2 LEDGER: every candidate S2 turned into a policy, and what the A/B said. DATA, written by the
+   thread that measured it (the report prints it; a rerun keeps it). verdict: "VALIDATED" (shipped, with
+   its CALL_WHY key) or "tried" (not shipped; `ref` names the commit that holds the code). */
+const S2 = [
+  {round: 1, hero: "azalea", feature: "arsenal plays", gate: "SPXARSKEEP", ver: "8.14",
+   policy: "on her own turn, with the arsenal ending empty, a payment passes over the attack the arsenal step would store",
+   result: "Azalea's seat, 48 seeds, 768 games each arm: 445 -> 446 wins (noise); arsenal steps 94 -> 103 of ~200 turns",
+   verdict: "tried", ref: "bdb6e27 (branch claude/upbeat-faraday-jlkbt6)"},
+  {round: 1, hero: "azalea", feature: "arsenal plays", gate: "SPXLOADFIRST", ver: "8.14",
+   policy: "an empty arsenal is loaded first by a piece that loads it from the hand and gives the point back (Death Dealer)",
+   result: "Azalea's seat, 48 seeds, 768 games each arm: 445 -> 437 wins (noise); Death Dealer loads 51 -> 83 of 84 chances, arsenal plays per turn unmoved (0.97)",
+   verdict: "tried", ref: "bdb6e27 (branch claude/upbeat-faraday-jlkbt6)"},
+];
+
 const name = k => (W.HEROES.find(h => h.k === k) || {}).n || k;
 const fmt = (k, v) => v == null ? "—" : (/Share|Chain|Set|bluePitch/.test(k) ? Math.round(100 * v) + "%" : v.toFixed(2));
 const size = d => Math.abs(d) >= 0.8 ? "large" : Math.abs(d) >= 0.5 ? "medium" : Math.abs(d) >= 0.2 ? "small" : "none";
@@ -204,6 +218,14 @@ function report(res, meta){
   L.push("");
   L.push("(dmg/turn is left out of this table: dealing more damage IS winning. It stays in each hero's table as the yardstick.)");
   L.push("");
+  L.push("## S2 — the candidates turned into policies");
+  L.push("");
+  L.push("Each row was A/B'd on the hero's own seat (the gate off against it on). Only VALIDATED rows ship and are taught.");
+  L.push("");
+  L.push("| round | hero | feature | gate | the policy | result | verdict |");
+  L.push("|---|---|---|---|---|---|---|");
+  S2.forEach(r => L.push(`| ${r.round} | ${name(r.hero)} | ${r.feature} | ${r.gate} | ${r.policy} | ${r.result} (v${r.ver}) | ${r.verdict}${r.ref ? " — code: " + r.ref : ""} |`));
+  L.push("");
   L.push("## Per hero");
   Object.keys(heroes).sort((x, y) => name(x).localeCompare(name(y))).forEach(h => {
     const m = heroes[h];
@@ -226,7 +248,7 @@ function report(res, meta){
   return L.join("\n");
 }
 
-module.exports = {FEATURES, observeGame, effect, mine, cellTops, runGrid, report};
+module.exports = {FEATURES, observeGame, effect, mine, cellTops, runGrid, report, S2};
 if(require.main !== module) return;
 
 const argv = process.argv.slice(2), flags = new Set(argv.filter(x => x.startsWith("--")));

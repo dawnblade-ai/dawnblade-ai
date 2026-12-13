@@ -26,3 +26,13 @@ test("mine: per hero, ranked by |d|; draws are neither side", () => {
   assert.equal(m.cands[0].d, 2);
   assert.equal(m.cands.find(c => c.k === "blockShare").d, 0);
 });
+
+test("the S2 ledger: every row names its gate, its numbers and a verdict; a row not shipped names its code", () => {
+  assert.ok(T.S2.length > 0, "the ledger is empty");
+  for(const r of T.S2){
+    for(const f of ["round", "hero", "feature", "gate", "policy", "result", "verdict", "ver"]) assert.ok(r[f] != null && r[f] !== "", `${r.gate}: no ${f}`);
+    assert.ok(/^SPX[A-Z]+$/.test(r.gate), `${r.gate}: not an SPX gate name`);
+    assert.ok(["VALIDATED", "tried"].includes(r.verdict), `${r.gate}: verdict ${r.verdict}`);
+    if(r.verdict === "tried") assert.ok(r.ref, `${r.gate}: a tried policy names no commit holding its code`);
+  }
+});

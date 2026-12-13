@@ -15039,3 +15039,11 @@ The witness had flagged it for weeks as GEAR NEVER USED and nobody asked why. Ru
 for `judge.legal`, not a build choice, until a scene shows it can be used. And a scene's settle loop must stop when nothing is
 in flight (no `pend`, no stack): passing on an open chain with nothing in flight ends the turn and resets the action points
 the scene meant to read.
+
+## S2 round 1 (2026-12-13, at v8.14): a mined feature can be an OUTCOME, not a lever
+STRATEGY.md's Azalea "arsenal plays" (d +2.09) was turned into two policies, both A/B'd at 48 seeds (768 games each arm) on
+her own seat: SPXARSKEEP (keep the attack the arsenal step would store) 445 -> 446; SPXLOADFIRST (Death Dealer loads an empty
+arsenal first) 445 -> 437. The second moved its mechanism hard (loads 51 -> 83 of 84 chances) and the feature not at all
+(arsenal plays per turn 0.97 both ways): the feature follows from winning, not the other way round. Rule for S2: before
+writing a policy, probe that the mechanism MOVES THE FEATURE (a 5-foe, 30-game census, `observe` in `selfplay.play`); only then
+A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `xargs -P4`. The code is on commit bdb6e27.
