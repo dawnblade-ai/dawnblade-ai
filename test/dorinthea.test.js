@@ -385,7 +385,7 @@ test("the ability is read off Dorinthea's PRINTED text, and only hers", {skip}, 
     assert.strictEqual(buildOf(k).weaponRefresh, false, k + " must not gain it");
 });
 
-test("a weapon that HITS is freed to swing again, and the latch is set", {skip}, () => {
+test("a weapon that HITS is freed to swing again, and the latch is set (CR 5.2.3, 5.2.3c)", {skip}, () => {
   const blade = bladeOf(buildOf("dorinthea"));
   const out = swing({});
   assert.ok(!out.sides[0].weaponUsed[blade.uid],

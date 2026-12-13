@@ -42,7 +42,7 @@ function acting(side){
     {phase: "action", step: "layer", priority: 0, passed: [], firstPlayer: 0, round: 1, over: null});
 }
 
-test("Quick Clicks and Swiftstrike Bracers wait for a Nimblism", {skip}, () => {
+test("Quick Clicks and Swiftstrike Bracers wait for a Nimblism (CR 5.2.1e)", {skip}, () => {
   H.db();
   const qc = piece("Quick Clicks", 501);
   const sw = piece("Swiftstrike Bracers", 502);

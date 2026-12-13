@@ -121,7 +121,7 @@ test("NO-ZONE is a FAULT, and it names the card and the action", () => {
   assert.match(src, /events\.push\(\["NO-ZONE", `\$\{c\.name\}#\$\{c\.uid\} left every zone after \$\{a\.t\}`\]\)/);
 });
 
-test("DRIVEN: a transcended card keeps its uid as Inner Chi", {skip}, () => {
+test("DRIVEN: a transcended card keeps its uid as Inner Chi (CR 9.1.5b)", {skip}, () => {
   /* The back face of every transcend printing IS Inner Chi; a fresh uid made
      the card leave every zone under its own identity. */
   const drop = mk("A Drop in the Ocean", 3);

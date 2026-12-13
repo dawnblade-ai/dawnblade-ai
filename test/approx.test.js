@@ -293,7 +293,11 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
      `unprinted-game-procedures`, `inventory-outside-the-game`, `one-game-two-seats` (stated). */
   /* 69 -> 74 AT v8.09 (P4b, CR chapter 7): `chain-opens-at-the-attack-step`, `chain-time-words-unrefused`,
      `chain-link-lki-and-layer-tags`, `no-effect-puts-an-attacker-or-defender`, `one-attack-target-each` (stated). */
-  assert.equal(Object.keys(APPROX).length, 74, "record count moved");
+  /* 74 -> 85 AT v8.10 (P5a, CR chapters 5 + 9): `no-alternative-costs`, `play-permission-undeclared`,
+     `effect-cost-order-fixed`, `extra-activations-one-swing`, `private-source-activation`, `layer-resolves-in-one-body`,
+     `meld-resolves-once`, `meta-static-outside-the-table`, `static-kinds-the-pool-lacks`, `twin-card-one-face`,
+     `split-card-names-and-pool` (stated). */
+  assert.equal(Object.keys(APPROX).length, 85, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -367,7 +371,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 31, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7 */
+  assert.equal(n("stated"), 42, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9 */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1299,6 +1303,79 @@ probe("one-attack-target-each", () => {
     "a pool card gives an attack more than one attack-target: build it, then close this record");
   const n = J.reduce(stackTable([]), {t: "play", uid: "atk", from: "hand"}, 0).state;
   assert.ok(n.pend && n.pend.target && !Array.isArray(n.pend.target), "an attack carries a list of attack-targets now");
+});
+
+const named = (ps, rx) => [...new Set(ps.filter(c => rx.test(c.tx || "")).map(c => c.name))].sort();
+
+probe("no-alternative-costs", () => {
+  assert.ok(pool().length > 100, "the pool scan is aimed wrong");
+  assert.deepEqual(named(pool(), /rather than pay|without paying/i), [],
+    "a pool card prints an alternative cost or a free play: build its declaration (CR 5.1.3c), then close this record");
+});
+
+probe("play-permission-undeclared", () => {
+  assert.deepEqual(named(pool(), /you may play|as though it were an instant/i), ["Arakni, Trap-Door", "Astral Etchings",
+    "Blasmophet, Levia Consumed", "Blaze, Firemind", "Bloodfrenzy Gloomblade", "Cindering Foresight", "Cullingsong Gloomblade",
+    "Demonbound Gloomblade", "Gate to i'Arathael", "Gravy Bones", "Iyslander", "Mounting Anger", "Murmuring Gloomblade",
+    "Plundersong Gloomblade", "Pouncing Paws", "Rising Resentment", "Snapback", "Stir the Aetherwinds", "Vexing Gloomblade"],
+    "the pool's play permissions moved: read the new one against CR 5.1.3d");
+});
+
+probe("effect-cost-order-fixed", () => {
+  assert.deepEqual(named(pool(), /\bboost\b[\s\S]*as an additional cost|as an additional cost[\s\S]*\bboost\b/i), [],
+    "a pool card prints boost and an additional cost: the player declares their order (CR 5.1.3e)");
+  assert.deepEqual(named(pool(), /instead[^.]*\bcosts?\b|\bcosts?\b[^.]*\binstead\b/i), [],
+    "a pool replacement effect touches a cost: read it against CR 5.1.9a");
+});
+
+probe("extra-activations-one-swing", () => {
+  assert.deepEqual(named(pool(), /additional time|activated an additional|can be activated [^.]* times/i), ["Dorinthea"],
+    "a second pool card lets an ability be activated past its LIMIT: read it against CR 5.2.3a-e");
+});
+
+probe("private-source-activation", () => {
+  const hand = [...new Set(pool().filter(c => { try { return !!PR.fxParse(c).handAbility; } catch(e){ return false; } })
+    .map(c => c.name))].sort();
+  assert.deepEqual(hand, ["Agile Windup", "Arcane Twining", "Herald of Victoria", "Photon Splicing", "Rally the Coast Guard",
+    "Reaper's Call", "Runic Disposition"], "the pool's hand abilities moved: read the new one against CR 5.2.4");
+  assert.deepEqual(named(pool(), /activate this only while this is in your/i), ["Levia, Redeemed"],
+    "a new activation condition names a private zone: read it against CR 5.2.4");
+});
+
+probe("layer-resolves-in-one-body", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "engine", "judge.js"), "utf8");
+  assert.ok(/if\(PR\.isDR\(card\) && n\.pend\)/.test(src), "the guard that makes a linkless defence reaction defend nothing moved");
+  assert.deepEqual(named(pool(), /^when(ever)? (you have|there are|a hero has) (no|\d+ or (more|fewer))/im), [],
+    "a pool card prints a state-trigger: its layer checks the state again as it resolves (CR 5.3.2a)");
+});
+
+probe("meld-resolves-once", () => {
+  assert.deepEqual([...new Set(pool().filter(c => / \/\/ /.test(c.name || "")).map(c => c.name))].sort(),
+    ["Arcane Seeds // Life", "Burn Up // Shock"], "the pool's meld cards moved: read the new one against CR 5.3.4d");
+});
+
+probe("meta-static-outside-the-table", () => {
+  assert.equal(named(pool(), /\bspecialization\b|\blegendary\b/i).length, 12,
+    "the pool's meta-static abilities moved: read the new one against this record");
+});
+
+probe("static-kinds-the-pool-lacks", () => {
+  assert.deepEqual(named(pool(), /\bwhen you do\b/i), [], "a pool card prints a play-static 'When you do' (CR 5.4.4c)");
+  assert.deepEqual(named(pool(), /this has (power|defen[cs]e|cost|life)[^.]*equal to|\bthis's (power|defen[cs]e) is\b/i), [],
+    "a pool card defines its own property in text (CR 5.4.5)");
+  assert.deepEqual(named(pool(), /while this is (face-down|in your (hand|arsenal|deck))[^.]*,\s*(when|whenever|at the)/i), [],
+    "a pool card prints a hidden triggered ability (CR 5.4.7b)");
+});
+
+probe("twin-card-one-face", () => {
+  const tv = [...new Set(pool().filter(c => /\btraverse\b/i.test(c.tx || "")).map(c => c.name))];
+  assert.ok(tv.length > 0, "the scan is aimed wrong");
+  for(const nm of tv) assert.ok(pool().find(c => c.name === nm).ty.indexOf("Hero") >= 0, nm + " traverses and is not a hero");
+});
+
+probe("split-card-names-and-pool", () => {
+  assert.deepEqual(named(pool(), /\bname a card\b|\bnamed card\b|\bchoose a card name\b/i), [],
+    "a pool effect names a card: a split-card answers to either name (CR 9.2.2b, 9.2.2c)");
 });
 
 probe("one-game-two-seats", () => {

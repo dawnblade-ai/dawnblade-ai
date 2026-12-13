@@ -155,6 +155,10 @@ const abWindow = ab => PR.abWindow(ab);
    a cost read in one place and re-derived in another is two descriptions
    of one price (v3.79, v3.86). */
 function abCostWhy(sd, ab, ctx){
+  /* CR 5.1.8: "Seventh, all effect-costs of the proposed cards are calculated." CR 5.1.8a: "If any
+     effect-cost cannot be paid, based on the order declared by the player, the card is illegal to play".
+     CR 5.1.9: "Eighth, the player pays all effect-costs." An activation obeys these steps (CR 5.2.2b); an
+     unpayable effect-cost is refused here, before anything moves. Driven in test/cr5.test.js. */
   const _sc = PR.abSoulCost(ab);
   if(_sc && (sd.soul || []).length < _sc)
     return ab.name + " costs " + _sc + " from the soul, and " + GM.sv(sd, "hold")
@@ -1645,6 +1649,9 @@ function legalBody(g, a, seat){
          PERMANENT (v3.86) — one body, because the GEAR branch below has
          to ask exactly the same three and asked none of them. */
       { const why = abCostWhy(sd, ab, PR.costCtx(g, seat)); if(why) return why; }
+      /* CR 5.2.1e: "If the activated ability has an activation condition and that condition is not met,
+         the ability cannot be activated." The gear branch below asks the same gate. Driven in
+         test/actgate.test.js. */
       const gate = PR.fxParse(ab).activateIf;
       if(gate && !E.activateIfOk({...g, actor: seat}, gate, ab))
         return ab.name + " can't be activated — " + gate.why;
@@ -4602,6 +4609,9 @@ function doPlay(g, a, seat){
      nothing observable rides on the order today — which is exactly why
      getting it right now costs nothing and getting it wrong later would
      cost a rewrite. */
+  /* CR 5.1.3: "Second, the player declares the method in which the card is being played and the parameters
+     for any costs to play the card." CR 9.2.3: "When a split-card is put onto the stack, the player that puts
+     it there chooses one of its two sides." Driven in test/cr5.test.js. */
   {
     const sd0 = at(g, seat);
     const c0 = zone === "arsenal" ? sd0.arsenal : (sd0[zone] || [])[find(sd0[zone] || [], a.uid)];
@@ -4614,6 +4624,8 @@ function doPlay(g, a, seat){
         + (PR.hasKw(c0, "meld") ? ", or melds both." : "."));
     }
   }
+  /* CR 5.1.3a: "If the card has a variable cost that includes X, the player must declare the value of X."
+     (Its free-play half has no card in the pool: tools/approx.js `no-alternative-costs`.) */
   /* HOW MUCH IS X? (v4.72) — declared before the payment for the reason
      the split half is: the price depends on it, so a player cannot be asked
      to pitch before they have said what they are paying for. Ice Eternal
@@ -4635,6 +4647,7 @@ function doPlay(g, a, seat){
         cx0.name + " costs X " + cx0.cx + " times — " + sdx.name + " declares X.");
     }
   }
+  /* CR 5.1.4b: "If the card is an attack, the player must declare the target(s) of the attack." */
   /* CR 1.4.5 — the attack-target, resolved now and carried through the
      payment, exactly like `window`: the board must not be allowed to
      change under a choice already made while the player pitches. */
@@ -5492,6 +5505,9 @@ function doXval(g, a, seat){
 }
 
 function doAddPay(g, a, seat){
+  /* CR 5.1.3b: "If the card has additional costs that are optional, the player must declare all additional
+     costs that will be paid." CR 5.4.4a: "An additional-cost ability is optional if the COST of the ability
+     uses the term "may" and must be declared when playing a card." Driven in test/cr5.test.js. */
   const p = g.pending;
   const n = {...g, pending: null};
   /* The boost question, if the card also asks one, comes after — two
@@ -5564,6 +5580,9 @@ const heldSpeed = (card, zone, window) =>
     ((zone === "hero" || zone === "board") && PR.abWindow(card) === "action")));
 
 function holdPlay(g, card, zone, seat, window, target){
+  /* CR 5.2.2a: "Announce the activated ability to be activated. The activated-layer is created in the stack
+     zone under that player's control and becomes the topmost layer of the stack." A played card takes the
+     same road (CR 5.1.2). Driven in test/cr5.test.js. */
   const sd = at(g, seat);
   const lifted = !!HELD_LIFT[zone];
   const decl = {};
@@ -5784,6 +5803,8 @@ function commitPlay(g, card, zone, seat, window, target){
      reaction its own controller somehow played on their own swing defends
      nothing (CR 8.1.3a: the player must control a hero as an
      attack-target). */
+  /* CR 5.3.6b: "A card-layer with the type defense reaction becomes a defending card active chain link."
+     Driven in test/cr5.test.js. */
   if(PR.isDR(card) && n.pend){
     const atkSeat = n.pend.by != null ? n.pend.by : n.turnPlayer;
     if(seat !== atkSeat){
@@ -5825,6 +5846,11 @@ function commitPlay(g, card, zone, seat, window, target){
 
      `reset` is a no-op in a closed phase (`give` refuses priority there),
      so it cannot hand out a window the phase does not have.
+
+     CR 5.3.6: "Fifth, if a rule or effect would cause the layer to leave the stack, it does so." CR 5.3.6a:
+     "A card-layer that becomes a permanent is moved to the arena." CR 5.3.7: "Sixth and finally, if the
+     layer is still on the stack, it is cleared, then the turn-player gains priority." Driven in
+     test/cr5.test.js.
 
      WHERE THE CARD WENT IS ALREADY DECIDED. `execute` placed a permanent
      in the arena off `fx.perm`, filed a spent card to the graveyard

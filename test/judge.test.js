@@ -509,7 +509,7 @@ function withAlly(seedName){
   return {g, ally, atk, seat, def};
 }
 
-test("CR 1.4.5 — an ally in the arena is an attack-target, and a bogus one is refused", {skip}, () => {
+test("CR 1.4.5, 5.1.4b — an ally in the arena is an attack-target, and a bogus one is refused", {skip}, () => {
   const {g, ally, atk, seat, def} = withAlly("targets");
   const list = J.targets(g, def);
   assert.equal(list.length, 2, "the ally is not offered as a target");

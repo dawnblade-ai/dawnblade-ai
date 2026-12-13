@@ -89,6 +89,16 @@ test("a token and Lust: the Robe asks which, and the answer is what is destroyed
   }
 });
 
+test("an unpayable effect-cost makes the activation illegal before anything moves (CR 5.1.8, 5.1.8a, 5.1.9)", {skip}, () => {
+  /* "Destroy this and a Runechant you control": the Runechant is an effect-cost (judge's `abCostWhy`).
+     Sabotage: return null from `abCostWhy`'s named-permanent branch — the empty board is let through. */
+  const none = robeGame([]);
+  assert.match(String(J.legal(none.g, {t: "activate", uid: none.robe.uid}, 0)), /controls none/,
+    "an unpayable effect-cost was allowed");
+  const one = robeGame([tokE("rc1")]);
+  assert.equal(J.legal(one.g, {t: "activate", uid: one.robe.uid}, 0), null, "a payable effect-cost was refused");
+});
+
 test("tokens only: nothing to choose, nothing asked, a token pays", {skip}, () => {
   const {g, robe} = robeGame([tokE("t1"), tokE("t2")]);
   let n = J.reduce(g, {t: "activate", uid: robe.uid}, 0).state;

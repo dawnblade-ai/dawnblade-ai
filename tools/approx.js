@@ -512,6 +512,95 @@ const APPROX = {
         "target and the damage is calculated once.",
   why:"Dawnblade seats two, and no pool card gives an attack a second attack-target; the probe scans the pool."},
 
+"no-alternative-costs": {
+  status:"stated", cr:"CR 5.1.3c CR 5.4.4b", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"The table has no alternative-cost or free-play declaration: a card is always played for its printed cost "+
+        "(with its taxes, reductions and declared additional costs).",
+  why:"No card in the pinned pool prints an alternative cost ('rather than pay') or an effect that plays a card "+
+        "'without paying' its cost, so there is nothing to declare. The probe scans the pool, so the day one joins "+
+        "the record goes red."},
+
+"play-permission-undeclared": {
+  status:"stated", cr:"CR 5.1.3d", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"The player is never asked which rule or effect a play uses when two could allow it: the table settles it "+
+        "from the zone the card is played from, the window it is played in, and the one-shot grant (if any) it "+
+        "spends.",
+  why:"Nineteen pool cards print a play permission ('you may play', 'as though it were an instant'); the "+
+        "declaration matters only when two of them could allow the same play and one is a one-shot grant. The probe "+
+        "pins the list, so a new permission is read against this rule first."},
+
+"effect-cost-order-fixed": {
+  status:"stated", cr:"CR 5.1.3e CR 5.1.9a", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"A card's costs are paid in a fixed order (the resource cost, then a declared additional cost, then boost); "+
+        "the player does not declare the order of two effect-costs, and no replacement effect modifies an "+
+        "effect-cost.",
+  why:"No pool card prints both boost and an additional cost (judge's `doAddPay` says the same), and no pool "+
+        "replacement effect ('instead') touches a cost. The probe scans both."},
+
+"extra-activations-one-swing": {
+  status:"stated", cr:"CR 5.2.3a CR 5.2.3b CR 5.2.3d CR 5.2.3e", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"The only effect that lets an ability be activated past its LIMIT is Dorinthea's one extra swing of the "+
+        "weapon that hit (CR 5.2.3, 5.2.3c, built); no effect sets a LIMIT, spreads extra activations over two "+
+        "abilities, or stacks with another.",
+  why:"Dorinthea is the one pool card that prints an additional activation; the probe pins that, so a second one "+
+        "is read against these rules first."},
+
+"private-source-activation": {
+  status:"stated", cr:"CR 5.2.4 CR 5.2.4a CR 5.2.4b", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"A hand ability (seven pool cards, Agile Windup among them) is offered only while its card is in the hand, "+
+        "but the table keeps no 'public until the layer resolves' state for its source; every object has a "+
+        "controller, so the owner fallback never arises; Levia, Redeemed's inventory activation is not offered.",
+  why:"A hand ability's card is named in the shared feed as it is used, which is what 'public' gives the other "+
+        "seat; Levia, Redeemed's line activates from the inventory, outside the table. The probe pins the "+
+        "hand-ability cards and the private-zone activation conditions."},
+
+"layer-resolves-in-one-body": {
+  status:"stated", cr:"CR 5.3.2 CR 5.3.2a CR 5.3.2b CR 5.3.3 CR 5.3.4a CR 5.3.4c", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"A layer resolves in one body (`effects.execute`), not in the CR's separate steps: no state-trigger is "+
+        "checked again as its layer resolves, a defence reaction with no active chain link still resolves (it "+
+        "defends nothing), its static abilities and undetermined parameters are read as the body runs, and the card "+
+        "object the layer holds serves as last known information.",
+  why:"The pool's triggers resolve at once (`spectra-trigger-at-once`, `simultaneous-trigger-order`), so no "+
+        "state-trigger layer waits on the stack; a defence reaction can lose its chain link only if the attack "+
+        "ceases to exist while it waits, which closes the chain (CR 7.2.2d). The probe pins judge's guard (a defence "+
+        "reaction joins the wall only while a link is in flight) and scans the pool for a state-trigger."},
+
+"meld-resolves-once": {
+  status:"stated", cr:"CR 5.3.4d", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"A melded card resolves both sides in one resolution, right side first (CR 5.3.4d's order, built in v8.10), "+
+        "with no priority window between the two sides.",
+  why:"The two pool meld cards (Arcane Seeds // Life, Burn Up // Shock) have nothing a seat could answer between "+
+        "the halves that changes either half's effect. The probe pins the two names."},
+
+"meta-static-outside-the-table": {
+  status:"stated", cr:"CR 5.4.3 CR 5.4.3a", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"Meta-static abilities (Specialization, Legendary) are deck-building rules the table does not enforce: a "+
+        "DAWNBLADE deck is a printed precon, and its legality is data/formats.json's.",
+  why:"RULING (user, 2026-09-26): the DAWNBLADE format is the Silver Age precons as printed. The probe pins how "+
+        "many pool cards print one, so a new one is read against this record."},
+
+"static-kinds-the-pool-lacks": {
+  status:"stated", cr:"CR 5.4.4c CR 5.4.5 CR 5.4.5a CR 5.4.7b", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"The table reads no play-static 'When you do' trigger, no property-static ability that defines a card's own "+
+        "property, and no hidden triggered ability.",
+  why:"No pool card prints one: the probe scans for 'When you do', a text-defined power, defence, cost or life "+
+        "('equal to'), and a trigger gated on its source being private."},
+
+"twin-card-one-face": {
+  status:"stated", cr:"CR 9.1.4 CR 9.1.4a CR 9.1.4b", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"The table never treats a double-faced card as having both faces active: a double-faced hero shows one face "+
+        "at a time and traverse turns it over.",
+  why:"The pool's double-faced cards are the Mystic transcend-cards (CR 9.1.5, built) and the traverse heroes; a "+
+        "hero is in the arena from the start, where CR 9.1.4b would make one face active even for a twin-card. The "+
+        "probe pins that every pool card printing traverse is a hero."},
+
+"split-card-names-and-pool": {
+  status:"stated", cr:"CR 9.2.2a CR 9.2.2b CR 9.2.2c", board:"both", since:"v8.10", swept:"v8.10",
+  claim:"No effect at the table names a card, so a split-card's two names are never asked for; whether a split-card "+
+        "belongs in a deck is the printed precon's, not CR 9.2.2a's supertype test.",
+  why:"No pool card prints 'name a card'; the DAWNBLADE format plays the precons as printed (RULING, user, "+
+        "2026-09-26). The probe scans for a naming effect and pins the two split-cards."},
+
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",
   claim:"A table game is one game between exactly two seats; a match (CR 4.0.2) is a rematch dealt as a new "+

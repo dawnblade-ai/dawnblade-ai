@@ -1,3 +1,20 @@
+## v8.10 — Playing a card, activating an ability, the layer's resolution; transcend, split-cards and the mark (P5a)
+
+- **A rules fix (CR 5.3.4d):** a melded card (Arcane Seeds // Life, Burn Up // Shock) resolved its LEFT side first; the CR
+  resolves the right side first, then the left. `parser.splitFx` now orders them so (driven in `test/cr5.test.js`,
+  sabotaged). The CR's priority window between the two halves is not built (ledger `meld-resolves-once`).
+- **CR chapters 5 and 9 have no gap left** (`CR-COVERAGE.md`: ch 5 53 GAP -> 0, 48 guarded, 30 ledger; ch 9 17 -> 0). Declaring
+  the method, X and an optional additional cost; the attack-target; effect-costs refused when unpayable; an activated
+  ability's LIMIT/TYPE/COST/ABILITIES and its layer on top of the stack; Dorinthea's extra swing; a permanent moving to the
+  arena, a defence reaction becoming a defending card and priority returning to the turn-player; the static-ability kinds;
+  transcend, split-cards and the marked condition are each quoted where the engine does it and driven by
+  `test/cr5.test.js` (new, 7 drills, sabotaged twice), a new drill in `test/boardcost.test.js`, or an existing drill now
+  naming the rule.
+- **Eleven honest ledger records** (`tools/approx.js`, all stated, each with a pool-scan probe): no alternative costs; play
+  permissions are not declared; effect-costs in a fixed order; one extra activation (Dorinthea); private-source activation;
+  a layer resolves in one body; meld in one resolution; meta-static abilities sit outside the table; three static kinds the
+  pool lacks; a twin-card's faces; split-card names.
+
 ## v8.09 — Combat, each rule asked of the engine; an attack on a vanished ally is no hit (P4b)
 
 - **A rules fix (CR 7.5.2b):** an attack aimed at an ally that was destroyed or sacrificed before the damage step used to deal

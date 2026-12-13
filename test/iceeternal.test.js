@@ -114,7 +114,7 @@ test("the whole card: the mint, and the count behind the fusion gate", {skip}, (
 
 /* ---- 3. THE QUESTION ----------------------------------------------------- */
 
-test("the question comes BEFORE the payment, bounded by what the seat could raise", {skip}, () => {
+test("the question comes BEFORE the payment, bounded by what the seat could raise (CR 5.1.3a)", {skip}, () => {
   const r = play(table({res: 4}));
   const p = r.state.pending;
   assert.equal(p && p.kind, "xval", "no X was asked — the payment cannot know what it is paying for");

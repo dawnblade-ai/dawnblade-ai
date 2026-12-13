@@ -5312,6 +5312,9 @@ function fxParse(card){
       m = cl.match(/^if you(?:.?ve| have) been attacked (\d+) or more times this turn, this gets \+(\d+)\{d\}\.?$/i);
       if(m) ds = {amt: +m[2], when: "attackedN", n: +m[1]};
     }
+    /* CR 5.4.7: "A while-static ability is a static ability with a condition that makes it functional under
+       specified circumstances." CR 5.4.7a: "A while-static ability is functional when its while-condition is
+       met and when its source is public". Driven in test/defstatic.test.js. */
     /* "while this is defending an ATTACK ACTION CARD WITH COST N" — Wax On
        x3. A property of the incoming attack, like the weapon test, so the
        caller supplies the card. The COST IS READ OFF THE CLAUSE rather
@@ -9208,6 +9211,10 @@ function chainHits(chain){
   return (chain || []).filter(l => l && l.kind === "atk" && (l.dmg || 0) > 0).length;
 }
 function weaponCost(tx){
+  /* CR 5.2.1: "Activated abilities are always written in the format "[LIMIT?] [TYPE] -- [COST]: [ABILITIES]
+     [CONDITION?]."" CR 5.2.1a: "The LIMIT (if any) is written at the start of the ability". CR 5.2.1b: "The
+     TYPE is written directly before the dash". CR 5.2.1c: "The COST is written between the dash and colon."
+     CR 5.2.1d: "The ABILITIES are written after the colon". Driven in test/cr5.test.js. */
   const t = clean(tx||"");
   const m = t.match(/((?:once per turn )?)action\s*[-—]*\s*([^:]{0,90}?):\s*attack\b/i);
   if(!m) return null;
@@ -9649,6 +9656,9 @@ const hasKw = (c,k) => (c.kw||[]).some(x=>String(x).toLowerCase().includes(k)) |
    into one list ("Runeblade","Action","Earth","Instant") — v2.39's note —
    so each half's types are read off its own segment of the display
    string. That is the documented case where `tt` knows more than `ty`. */
+/* CR 9.2.1: "A split-card is a card with two names, typeboxes, and textboxes". CR 9.2.2: "A split-card is
+   considered a single card with all the properties of both sides, except when put onto the stack."
+   Driven in test/split.test.js. */
 const isSplit = c => !!(c && (c.hz || /\/\//.test(String(c.tt || ""))));
 
 /* The halves, left to right as the card is read when turned. Returns null
@@ -9706,8 +9716,13 @@ function splitFx(card, half){
   if(!hs) return fxParse(card);
   if(half === 0 || half === 1) return fxParse(hs[half]);
   const a = fxParse(hs[0]), b = fxParse(hs[1]);
+  /* MELDED, THE RIGHT SIDE RESOLVES FIRST (v8.10). CR 5.3.4d: "If the layer is melded and it is its first time
+     being resolved, only the right-side resolution abilities generate their effects, then resolution stops and
+     the turn-player gains priority; if it is the second time is being resolved, only the left-side resolution
+     abilities generate their effects". The order is the CR's; the priority window between the two is not
+     (tools/approx.js `meld-resolves-once`). Driven in test/cr5.test.js. */
   return Object.assign({}, a, b, {
-    ops: [...(a.ops || []), ...(b.ops || [])],
+    ops: [...(b.ops || []), ...(a.ops || [])],
     onHit: [...(a.onHit || []), ...(b.onHit || [])],
     conds: [...(a.conds || []), ...(b.conds || [])],
     ga: !!(a.ga || b.ga),

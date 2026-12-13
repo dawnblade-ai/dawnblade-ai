@@ -141,11 +141,15 @@ test("crindex — the verdict counts are pinned", () => {
   /* 157 -> 186 and 147 -> 174 guarded, 6 -> 9 drill-only AT v8.09 (P4b, CR chapter 7): the combat chain as a zone, its
      steps and the damage, each quoted at its engine site and driven in test/cr7.test.js; the three new drill-only rules
      are named by their ledger probes in test/approx.test.js (CR 7.0.2a, 7.0.2b, 7.0.3d). */
-  assert.equal(rs.length, 186, "the number of distinct CR rules this project cites moved");
+  /* 186 -> 238 and 174 -> 214 guarded, 9 -> 21 drill-only AT v8.10 (P5a, CR chapters 5 + 9): playing a card and
+     activating an ability, a layer's resolution, the static abilities, transcend, split-cards and the mark, each quoted
+     at its engine site and driven in test/cr5.test.js (or a renamed drill); the twelve new drill-only rules are named
+     by their ledger probes' messages in test/approx.test.js (the census ranks the ledger first). */
+  assert.equal(rs.length, 238, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  174, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  214, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 9, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 21, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

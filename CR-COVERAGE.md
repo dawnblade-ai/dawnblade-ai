@@ -24,12 +24,12 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 2 Object Properties | 98 | 0 | 4 | 2 | 0 | 0 | 92 |
 | 3 Zones | 109 | 1 | 10 | 2 | 0 | 0 | 96 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
-| 5 Layers, Cards, & Abilities | 78 | 0 | 21 | 4 | 0 | 0 | 53 |
+| 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 7 | 2 | 0 | 0 | 81 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 36 | 7 | 0 | 3 | 293 |
-| 9 Additional Rules | 27 | 2 | 8 | 0 | 0 | 0 | 17 |
-| **all** | 1203 | 102 | 190 | 72 | 1 | 8 | 830 |
+| 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
+| **all** | 1203 | 102 | 228 | 104 | 1 | 8 | 760 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -483,67 +483,9 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 5 — Layers, Cards, & Abilities
 
-**guarded (21):** 5.1.1, 5.1.1a (via 5.1.1), 5.1.2, 5.1.2a (via 5.1.2), 5.1.2b (via 5.1.2), 5.1.2c (via 5.1.2), 5.1.5, 5.1.6, 5.1.6a (via 5.1.6), 5.1.6b (via 5.1.6), 5.1.6c (via 5.1.6), 5.1.7, 5.1.7a (via 5.1.7), 5.1.10, 5.3.1, 5.3.1a (via 5.3.1), 5.3.4 (via 5.3.4b), 5.3.4b, 5.3.5, 5.3.5a (via 5.3.5), 5.4.2
+**guarded (48):** 5.1.1, 5.1.1a (via 5.1.1), 5.1.2, 5.1.2a (via 5.1.2), 5.1.2b (via 5.1.2), 5.1.2c (via 5.1.2), 5.1.3, 5.1.3a, 5.1.3b, 5.1.4b, 5.1.5, 5.1.6, 5.1.6a (via 5.1.6), 5.1.6b (via 5.1.6), 5.1.6c (via 5.1.6), 5.1.7, 5.1.7a (via 5.1.7), 5.1.8, 5.1.8a, 5.1.9, 5.1.10, 5.2.1, 5.2.1a, 5.2.1b, 5.2.1c, 5.2.1d, 5.2.1e, 5.2.2a, 5.2.3, 5.2.3c, 5.3.1, 5.3.1a (via 5.3.1), 5.3.4b, 5.3.5, 5.3.5a (via 5.3.5), 5.3.6, 5.3.6a, 5.3.6b, 5.3.7, 5.4.1, 5.4.2, 5.4.4, 5.4.4a, 5.4.4d, 5.4.6, 5.4.6a, 5.4.7, 5.4.7a
 
-**approx-ledger (4):** 5.1.4 (via 5.1.4a), 5.1.4a, 5.2.2 (via 5.2.2b), 5.2.2b
-
-**GAP (53):**
-
-| rule | docs | text (first 160 characters) |
-|---|---|---|
-| 5.1.3 |  | Declare Method and Costs: : Second, the player declares the method in which the card is being played and the parameters for any costs to play the card. |
-| 5.1.3a |  | If the card has a variable cost that includes X, the player must declare the value of X. If the player uses an effect to play the card without paying the cost … |
-| 5.1.3b |  | If the card has additional costs that are optional, the player must declare all additional costs that will be paid. |
-| 5.1.3c |  | If the card has an alternative cost or an effect that allows the player to play the card without paying the cost, the player must declare if the alternative co… |
-| 5.1.3d |  | If the card may be played through the use of two or more rules and/or effects, the player must declare which of one these rules or effects is being used to pla… |
-| 5.1.3e |  | If there are two or more effect-costs to be paid, the player declares the order those costs will be paid. |
-| 5.1.4b |  | If the card is an attack, the player must declare the target(s) of the attack. |
-| 5.1.8 |  | Calculate Effect-Costs: : Seventh, all effect-costs of the proposed cards are calculated. |
-| 5.1.8a |  | If any effect-cost cannot be paid, based on the order declared by the player, the card is illegal to play and the game state is reversed to before the card was… |
-| 5.1.9 |  | Pay Effect-Costs: : Eighth, the player pays all effect-costs. |
-| 5.1.9a |  | If a replacement effect modifies an effect-cost, and that cost cannot be paid (the effect does not resolve successfully), the card can still be played. |
-| 5.2.1 |  | An activated ability is an ability that can be activated to put an activated-layer on the stack. Activated abilities are always written in the format "[LIMIT?]… |
-| 5.2.1a |  | The LIMIT (if any) is written at the start of the ability and specifies the maximum number of times the ability can be activated. If there is no limit, the abi… |
-| 5.2.1b |  | The TYPE is written directly before the dash and specifies the type of the ability and the type of the activated-layer created by activating the ability. |
-| 5.2.1c |  | The COST is written between the dash and colon. It specifies the cost to be paid to activate the ability. Costs may be a combination of asset- and effect-costs… |
-| 5.2.1d |  | The ABILITIES are written after the colon and specify the base abilities of the activated-layer. When the activated-layer resolves, the resolution abilities of… |
-| 5.2.1e |  | The CONDITION (if any) is typically written at the end of the ability and specifies the activation condition. If the activated ability has an activation condit… |
-| 5.2.2a |  | Announce the activated ability to be activated. The activated-layer is created in the stack zone under that player's control and becomes the topmost layer of t… |
-| 5.2.3 |  | If an effect allows an ability to be activated additional times, that activated ability may be activated to exceed its LIMIT by the specified amount of times. |
-| 5.2.3a |  | If an effect allows all abilities on an object to be activated additional times and the object has two or more activated abilities, each activated ability of t… |
-| 5.2.3b |  | If an effect allows an object to be activated additional times and the object has two or more activated abilities, the effect applies at the time the ability i… |
-| 5.2.3c |  | If an effect allows a source to attack additional times or a set number of times, it refers to activating an ability on the source with the attack ability. |
-| 5.2.3d |  | Effects that allow the additional activation of an activated ability are additive. If an effect would allow to two or more activated abilities to be activated … |
-| 5.2.3e |  | Effects that state how many times an ability can be activated in total, set the LIMIT of the activated ability. If the effect would set the LIMIT of two or mor… |
-| 5.2.4 |  | If an activated ability's cost can only be paid when the source is private, or if its activation condition specifies the privacy status and/or zone of its sour… |
-| 5.2.4a |  | If an activated ability is functional, but its source has no controller, then the owner may activate the ability instead. |
-| 5.2.4b |  | If a player activates an ability of a private source, the source of the ability becomes public until either the activated-layer resolves or ceases to exist, or… |
-| 5.3.2 |  | Check resolution: : First, whether the layer fails to resolve is evaluated. If a layer fails to resolve, the resolution stops, the layer is cleared from the st… |
-| 5.3.2a |  | If the layer is a triggered-layer created by a triggered effect with a state-trigger condition, the state-trigger condition must be met by the current game sta… |
-| 5.3.2b |  | If the layer is a defense reaction card and it cannot become a defending card on the current chain link, the layer fails to resolve. |
-| 5.3.3 |  | Static effects: : Second, static abilities of the layer become functional. |
-| 5.3.4a |  | If the parameters of any effect are undetermined, those parameters are determined before the effect is generated. |
-| 5.3.4c |  | If the layer no longer exists after the generation of an effect, the last known information of the layer is used to determine the remainder of the resolution a… |
-| 5.3.4d |  | If the layer is melded and it is its first time being resolved, only the right-side resolution abilities generate their effects, then resolution stops and the … |
-| 5.3.6 |  | Leave stack: : Fifth, if a rule or effect would cause the layer to leave the stack, it does so. |
-| 5.3.6a |  | A card-layer that becomes a permanent is moved to the arena. |
-| 5.3.6b |  | A card-layer with the type defense reaction becomes a defending card active chain link. |
-| 5.3.7 |  | Clear: : Sixth and finally, if the layer is still on the stack, it is cleared, then the turn-player gains priority. |
-| 5.4.1 |  | A static ability is an ability that generates effects without resolving a layer on the stack. Static abilities are written as statements. |
-| 5.4.3 |  | A meta-static ability is a static ability that generates effects that apply to the rules outside of the game. |
-| 5.4.3a |  | If a meta-static ability that modifies rules outside the game ceases to exist during a game, it does not affect the legality of the rules followed outside the … |
-| 5.4.4 |  | A play-static ability is a static ability that generates effects that apply to the playing of its source card. |
-| 5.4.4a |  | An additional-cost ability is a play-static ability that adds one or more asset-costs and/or effect-costs to play the source card. Additional-cost abilities ar… |
-| 5.4.4b |  | An alternative-cost ability is a play-static ability that replaces one or more asset-costs and/or effect-costs to play the source card. Alternative-cost abilit… |
-| 5.4.4c |  | If a play-static ability generates a triggered effect that references the playing of its source, the effect triggers immediately if the trigger condition is me… |
-| 5.4.4d |  | If a play-static ability generates a conditional continuous effect that references the playing of its source, the effect is generated at the time the condition… |
-| 5.4.5 |  | A property-static ability is a static ability that defines the property, or value of a property, on an object that would normally be found elsewhere on that ob… |
-| 5.4.5a |  | Property-static abilities function anywhere in and outside the game. |
-| 5.4.6 |  | A triggered-static ability is a static ability that generates a single triggered effect. |
-| 5.4.6a |  | If the source of a triggered-static ability ceases to exist from an event that would trigger its effect, and the ability was functional immediately before the … |
-| 5.4.7 |  | A while-static ability is a static ability with a condition that makes it functional under specified circumstances. While-conditional abilities are written in … |
-| 5.4.7a |  | A while-static ability is functional when its while-condition is met and when its source is public, when its source is private if the while-condition explicitl… |
-| 5.4.7b |  | A hidden triggered ability is both a while-static ability and triggered-static ability, where the while-condition specifies that the source is private or in a … |
+**approx-ledger (30):** 5.1.3c, 5.1.3d, 5.1.3e, 5.1.4 (via 5.1.4a), 5.1.4a, 5.1.9a, 5.2.2 (via 5.2.2b), 5.2.2b, 5.2.3a, 5.2.3b, 5.2.3d, 5.2.3e, 5.2.4, 5.2.4a, 5.2.4b, 5.3.2, 5.3.2a, 5.3.2b, 5.3.3, 5.3.4 (via 5.3.4a), 5.3.4a, 5.3.4c, 5.3.4d, 5.4.3, 5.4.3a, 5.4.4b, 5.4.4c, 5.4.5, 5.4.5a, 5.4.7b
 
 ## Chapter 6 — Effects
 
@@ -957,29 +899,9 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 9 — Additional Rules
 
-**guarded (8):** 9.1.1, 9.1.2, 9.1.2a (via 9.1.2), 9.1.2b (via 9.1.2), 9.1.2c, 9.1.3, 9.1.3a (via 9.1.3), 9.1.3b
+**guarded (19):** 9.1.1, 9.1.2, 9.1.2a (via 9.1.2), 9.1.2b (via 9.1.2), 9.1.2c, 9.1.3, 9.1.3a (via 9.1.3), 9.1.3b, 9.1.5, 9.1.5a, 9.1.5b, 9.2.1, 9.2.2, 9.2.3, 9.3.1, 9.3.2, 9.3.2a, 9.3.2b, 9.3.3
 
-**GAP (17):**
-
-| rule | docs | text (first 160 characters) |
-|---|---|---|
-| 9.1.4 |  | A twin-card is a double-faced card that has two faces. One or both faces of a twin-card may be active at any given point. The properties of a twin-card are def… |
-| 9.1.4a |  | If a twin-card is outside the arena and not on the stack, both of its faces are active. |
-| 9.1.4b |  | If a twin-card is in the arena or on the stack, only one of its faces is active. Its active face is determined by the player that played it, or by the effect t… |
-| 9.1.5 |  | A transcend-card is a double-faced card that has a front-face and a back-face, with the front-face that has an ability that generates the transcend effect. Onl… |
-| 9.1.5a |  | If a transcend-card is outside the game, its front-face is active. |
-| 9.1.5b |  | If a transcend-card is inside the game, its front-face is active until it transcends and makes its back-face active. Its back-face remains active even if it wo… |
-| 9.2.1 |  | A split-card is a card with two names, typeboxes, and textboxes - each printed on different sides of the card. |
-| 9.2.2 |  | A split-card is considered a single card with all the properties of both sides, except when put onto the stack. |
-| 9.2.2a |  | A split-card can only be included in a player's card-pool if the supertypes of both sides are a subset of their hero's supertypes. |
-| 9.2.2b |  | If an effect instructs a player to name a card, they may name one of the two split-card names, but not both. |
-| 9.2.2c |  | A card has the same name as a split-card if it has all the names of that split-card. |
-| 9.2.3 |  | When a split-card is put onto the stack, the player that puts it there chooses one of its two sides. For the remainder of its existence, it is considered to ha… |
-| 9.3.1 |  | Marked is a special condition that a hero may have. |
-| 9.3.2 |  | A hero is marked if an effect causes them to be marked |
-| 9.3.2a |  | If an effect would cause a marked hero to become marked, they continue to be marked. |
-| 9.3.2b |  | A marked hero continues to be marked until they are hit by a source controlled by an opponent or they cease to exist. |
-| 9.3.3 |  | When a marked hero is hit by a source controlled by an opponent, the marked condition of that hero is removed as part of the hit event. The removal of the mark… |
+**approx-ledger (6):** 9.1.4, 9.1.4a, 9.1.4b, 9.2.2a, 9.2.2b, 9.2.2c
 
 **Not relevant (2):**
 

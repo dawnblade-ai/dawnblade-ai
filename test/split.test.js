@@ -47,7 +47,7 @@ test("the database names them, and it is exactly two", {skip}, () => {
   assert.equal(H.card("Raging Onslaught", 1).hz, false, "and an ordinary card must not");
 });
 
-test("it is ONE card — one pitch, one defence, one cost", {skip}, () => {
+test("it is ONE card — one pitch, one defence, one cost (CR 9.2.1, 9.2.2)", {skip}, () => {
   H.db();
   for(const nm of SPLITS){
     const c = H.card(nm, 1);
@@ -247,7 +247,7 @@ test("driven: judge ASKS before the card resolves", {skip}, () => {
   assert.equal(out.sides[1].hp, 20, "nor has anything resolved");
 });
 
-test("driven: each declaration resolves its own half at the table", {skip}, () => {
+test("driven: each declaration resolves its own half at the table (CR 9.2.3)", {skip}, () => {
   H.db();
   const asked = J.reduce(standing(), {t: "play", uid: "s1", from: "hand"}, 0).state;
 

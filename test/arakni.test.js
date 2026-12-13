@@ -170,7 +170,7 @@ test("DRIVEN: the rider is an ON-HIT go again, not an unconditional one", {skip}
     "and an ungated swing carries no rider at all");
 });
 
-test("DRIVEN RULING-A: a mark that ARRIVES after declaration counts, and one that LEAVES does not", {skip}, () => {
+test("DRIVEN RULING-A: a mark that ARRIVES after declaration counts, and one that LEAVES does not (CR 5.4.1)", {skip}, () => {
   /* QA-A S-3: Prey Spotters marked Bravo during the reaction step and the
      +1 never came; Danger Digits' hit cleared Dorinthea's mark and the +1
      stayed. CR 6.2.3d: "its condition is evaluated at all times." */
