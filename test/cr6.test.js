@@ -119,3 +119,57 @@ test("a base-value change applies before a value change: halve, then add (CR 6.3
   n = swing(n, "w");
   assert.equal(J.linkNow(n).power, 6, "the grant was added before the halving");
 });
+
+/* ---- chapter 6, replacement and prevention (P5b2, v8.12) ---------------------------------------------- */
+
+test("a self-replacement replaces its own card's event, read once as it resolves (CR 6.4.1, 6.4.6, 6.4.7, 6.4.7a, 6.4.7b)", {skip}, () => {
+  /* Emeritus Scolding: "Deal 4 arcane damage to target hero. If this was played during an opponent's turn, instead
+     deal 6 arcane damage." The replaced event (4) does not occur: the hero loses 6, never 4 + 6. */
+  const run = (turnPlayer, pitch) => {
+    const c = real("Emeritus Scolding", "es", pitch);
+    let g = H.state({res: 9, ap: 3, hand: [c]}, {hp: 20}, {actor: 0, turnPlayer, turn: 3});
+    return 20 - H.execute(g, c, "hand", 0, {}).sides[1].hp;
+  };
+  assert.equal(run(0, 1), 4, "on its own turn: the printed event");
+  assert.equal(run(1, 1), 6, "on the opponent's turn: 6 replaces 4 (10 means the replaced event occurred too)");
+});
+
+test("each one-event shield meets the event once, after the ones before it, and is gone (CR 6.4.10i, 6.4.2b, 6.4.4, 6.4.5)", {skip}, () => {
+  let g = H.state({hp: 20, wardNext: [{n: 2, src: "A", ops: []}, {n: 3, src: "B", ops: []}]}, {},
+                  {actor: 1, turnPlayer: 1, turn: 3});
+  g = H.runOps(g, [["dmg", 4]], "their hit");
+  assert.equal(g.sides[0].hp, 20, "4 met 2 then 3: all of it is prevented");
+  assert.deepEqual(g.sides[0].wardNext, [], "a shield outlived the event it applied to");
+  g = H.runOps(g, [["dmg", 4]], "their next hit");
+  assert.equal(g.sides[0].hp, 16, "the second shield's unused 1 was kept for a later event");
+});
+
+test("a shielding pool keeps what it did not spend, and ends at 0 (CR 6.4.10j)", {skip}, () => {
+  let g = H.state({hp: 20, ward: 3, wardTurn: 3}, {}, {actor: 1, turnPlayer: 1, turn: 3});
+  g = H.runOps(g, [["dmg", 2]], "their hit");
+  assert.equal(g.sides[0].hp, 20);
+  assert.equal(g.sides[0].ward, 1, "the unspent prevention was not kept");
+  g = H.runOps(g, [["dmg", 2]], "their next hit");
+  assert.equal(g.sides[0].hp, 19, "the kept 1 did not prevent the next event");
+  assert.equal(g.sides[0].ward, 0, "a pool reduced to 0 still stands");
+});
+
+test("a prevention exists before the event or replaces nothing (CR 6.4.2, 6.4.2a, 6.4.3, 6.5.5, 6.5.6)", {skip}, () => {
+  let g = H.state({hp: 20}, {}, {actor: 1, turnPlayer: 1, turn: 3});
+  g = H.runOps(g, [["dmg", 3]], "their hit");
+  g = {...g, sides: g.sides.map((s, i) => i ? s : {...s, wardNext: [{n: 3, src: "late", ops: []}]})};
+  assert.equal(g.sides[0].hp, 17, "a prevention made after the event replaced it retroactively");
+  assert.equal(g.sides[0].wardNext.length, 1, "the late shield was spent on an event it never saw");
+  g = H.runOps(g, [["dmg", 3]], "their next hit");
+  assert.equal(g.sides[0].hp, 17, "the shield standing when the event came was not applied before it occurred");
+});
+
+test("a typed prevention stops only its type; an untyped one stops every type (CR 6.4.10c)", {skip}, () => {
+  let g = H.state({hp: 20, awd: 2}, {}, {actor: 1, turnPlayer: 1, turn: 3});
+  g = H.runOps(g, [["dmg", 2]], "their hit");
+  assert.equal(g.sides[0].hp, 18, "an arcane-only prevention stopped physical damage");
+  assert.equal(g.sides[0].awd, 2, "the arcane pool was spent on physical damage");
+  g = H.state({hp: 20, ward: 2, wardTurn: 2}, {}, {actor: 1, turnPlayer: 1, turn: 3});
+  g = H.runOps(g, [["arcane", 2]], "their spell");
+  assert.equal(g.sides[0].hp, 20, "an untyped prevention let arcane damage through");
+});

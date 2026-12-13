@@ -1,3 +1,17 @@
+## v8.12 — Effects, part two: replacement and prevention (P5b2)
+
+- **Replacement and prevention in CR chapter 6 have no gap left** (`CR-COVERAGE.md`, 6.4–6.5: 35 GAP -> 0; chapter 6 now
+  33 guarded, 37 ledger, 20 GAP). A self-replacement ("..., instead deal 6") replaces its own card's event, read once as it
+  resolves; each one-event shield meets one event once, after the shields before it, and is gone; a shielding pool keeps
+  what it did not spend; a prevention must exist before the event; a typed prevention (arcane) stops only its type. Each is
+  quoted verbatim where the engine does it and driven by `test/cr6.test.js` (+5 drills, sabotaged four times). No rules
+  change: the engine already did each of these.
+- **Two honest ledger records, two extended** (`tools/approx.js`, stated, with pool-scan probes): damage that can't be
+  prevented leaves a one-event shield waiting (`unpreventable-spares-shields`, CR 6.4.10h); no replacement layer sorts the
+  CR's kinds, because the pool never puts two kinds on one event (`replacement-kinds-the-pool-prints`). The order of two
+  preventions (`ward-spend-order`) and an untargeted prevention (`prevention-target-and-source`) now name their CR rules.
+  Triggered effects (6.6, 20 GAP) are P5b3.
+
 ## v8.11 — Effects, part one: discrete and continuous effects, and stage 7 before stage 8 (P5b)
 
 - **The first three sections of CR chapter 6 have no gap left** (`CR-COVERAGE.md`, 6.1–6.3: 26 GAP -> 0). Discrete effects

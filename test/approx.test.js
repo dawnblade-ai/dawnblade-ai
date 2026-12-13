@@ -299,7 +299,9 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
      `split-card-names-and-pool` (stated). */
   /* 85 -> 88 AT v8.11 (P5b, the first three sections of CR chapter 6): `continuous-effects-summed`, `continuous-effects-apply-silently`,
      `properties-recomputed-on-read` (stated). */
-  assert.equal(Object.keys(APPROX).length, 88, "record count moved");
+  /* 88 -> 90 AT v8.12 (P5b2, chapter 6's replacements): `unpreventable-spares-shields`, `replacement-kinds-the-pool-prints`
+     (stated). */
+  assert.equal(Object.keys(APPROX).length, 90, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -373,7 +375,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 45, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b) */
+  assert.equal(n("stated"), 47, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1396,6 +1398,25 @@ probe("properties-recomputed-on-read", () => {
   assert.deepEqual(named(pool(), /\b(loses?|lose) (all|its|go again|[a-z]+ and)|can.t gain|can.t be (given|modified)/i),
     ["Chokeslam", "Dream Weavers", "Passing Mirage", "Reaping Blade"],
     "the pool's removals moved: does the new one meet a property another effect added (CR 6.3.6)?");
+});
+
+probe("unpreventable-spares-shields", () => {
+  assert.deepEqual(named(pool(), /can.t be prevented|cannot be prevented/i), ["Murkmire Grapnel"],
+    "the pool's unpreventable damage moved: read the new one against CR 6.4.10h");
+});
+
+probe("replacement-kinds-the-pool-prints", () => {
+  assert.deepEqual(named(pool(), /\binstead\b/i),
+    ["Absorb in Aether", "Arcane Polarity", "Blasmophet, Levia Consumed", "Cindering Foresight", "Crucible of Aetherweave",
+     "Emeritus Scolding", "Overpower", "Stir the Aetherwinds", "Topsy Turvy"],
+    "the pool's replacements moved: is the new one a kind the table applies at its op (CR 6.4.9, 6.4.11)?");
+  assert.deepEqual(named(pool(), /enters? the arena with/i),
+    ["Boom Grenade", "Golden Cog", "Hyper Driver", "Malefic Incantation", "Waxing Specter", "Zen State"],
+    "the pool's identity-replacements moved (CR 6.4.8)");
+  assert.deepEqual(named(pool(), /(^|[.\n] *)As [^.]*\benters?\b|\bcop(y|ies) of\b/i), [],
+    "a pool card prints an 'As ... enters' or a copy (CR 6.4.8, 6.4.8a)");
+  assert.deepEqual(named(pool(), /prevent (all|that|the) damage|prevent[^.]*\b(less|fewer)\b|can.t prevent/i), [],
+    "a pool prevention is unsized, or cut by another effect (CR 6.4.10b, 6.4.10g)");
 });
 
 probe("one-game-two-seats", () => {

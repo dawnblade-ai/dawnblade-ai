@@ -149,11 +149,15 @@ test("crindex — the verdict counts are pinned", () => {
      discrete effects, layer- and static-continuous effects, and stage 7 before stage 8, each quoted at its engine site
      and driven in test/cr6.test.js; the two new drill-only rules are named by their ledger probes' messages in
      test/approx.test.js (CR 6.2.5, 6.3.6). */
-  assert.equal(rs.length, 251, "the number of distinct CR rules this project cites moved");
+  /* 251 -> 274 and 225 -> 242 guarded, 23 -> 29 drill-only AT v8.12 (P5b2, chapter 6's replacement and prevention):
+     self-replacement, the one-event shield, the shielding pool, the typed prevention and the prevention before the event,
+     each quoted at its engine site and driven in test/cr6.test.js; the six new drill-only rules are named by the
+     `replacement-kinds-the-pool-prints` probe's messages in test/approx.test.js. */
+  assert.equal(rs.length, 274, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  225, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  242, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 23, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 29, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

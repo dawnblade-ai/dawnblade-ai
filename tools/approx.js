@@ -297,7 +297,7 @@ const APPROX = {
       "attacked (it is the thief's) and nothing Briar decks destroys an ally."},
 
 "prevention-target-and-source": {
-  status:"stated", cr:null, board:"both", since:"v3.67", swept:"v4.36",
+  status:"stated", cr:"CR 6.4.10d CR 6.4.10e", board:"both", since:"v3.67", swept:"v4.36",
   claim:"Oasis Respite prints \"prevent the next N damage that would be dealt to "+
         "TARGET HERO this turn BY A SOURCE OF YOUR CHOICE\" and the engine reads "+
         "neither restriction: the pool is the actor's, and it soaks the next N "+
@@ -385,7 +385,7 @@ const APPROX = {
       "spends 63 of Gravy's 64 Golds for free."},
 
 "ward-spend-order": {
-  status:"stated", cr:"CR 4.1.8a", board:"both", since:"v4.34", swept:"v5.06",
+  status:"stated", cr:"CR 4.1.8a CR 6.4.10f CR 6.5.1 CR 6.5.2 CR 6.5.2a CR 6.5.2b", board:"both", since:"v4.34", swept:"v5.06",
   claim:"A seat holding more than one ward chooses which to spend. Here the order "+
         "is fixed: the one-event SHIELDS first (\"the next time you would be dealt "+
         "damage\", v5.06), in the order they were made, then the windowed budget POOL, "+
@@ -628,6 +628,31 @@ const APPROX = {
   why:"Every pool effect that removes a property also prints that it can't be gained (Dream Weavers and Passing "+
       "Mirage: 'loses and can't gain phantasm'; Chokeslam and Reaping Blade: 'can't gain'), which is the explicit "+
       "form CR 6.3.7 asks for and leaves CR 6.3.6's question unasked. The probe pins that list."},
+
+"unpreventable-spares-shields": {
+  status:"stated", cr:"CR 6.4.10h", board:"both", since:"v8.12", swept:"v8.12",
+  claim:"Damage that 'can't be prevented' (Murkmire Grapnel) meets no prevention at all: the pool and every Ward N "+
+        "permanent keep what they hold, and a one-event shield ('the next time you would be dealt damage') keeps "+
+        "waiting for a later event.",
+  why:"CR 6.4.10h says the prevention 'still applies to the event but its prevention amount is not reduced', which "+
+      "is the pool's and the permanents' answer exactly. For a one-event shield the CR's reading is open: applied, "+
+      "it would be used up by the event it could not touch (CR 6.4.10i), so keeping it is the defender's gain. "+
+      "Murkmire Grapnel is the pool's one printing; the probe pins it."},
+
+"replacement-kinds-the-pool-prints": {
+  status:"stated", cr:"CR 6.4.1a CR 6.4.8 CR 6.4.8a CR 6.4.9 CR 6.4.10b CR 6.4.10g CR 6.4.11 CR 6.5.3 CR 6.5.4 "+
+     "CR 6.5.7 CR 6.5.8", board:"both", since:"v8.12", swept:"v8.12",
+  claim:"The table has no replacement layer that sorts effects into the CR's kinds and steps. Each replacement the "+
+        "pool prints is applied where its event is made: a self-replacement as its card resolves (`insteadKinds`), "+
+        "a standard one ('the next card you play ... instead deals that much plus N'; Blasmophet; Topsy Turvy) at the "+
+        "op it changes, an 'enters the arena with N counters' as the card enters, prevention in `preventDamage` "+
+        "before life moves. No sub-events, no copy of an identity, no outcome-replacement, no unsized or reduced "+
+        "prevention.",
+  why:"The order of CR 6.5 only decides something when two kinds meet one event. Over the pinned pool they never "+
+      "do: no card prints 'As ... enters', a copy, an outcome-replacement, 'prevent all/that damage' without a number "+
+      "(CR 6.4.10b) or a cut to another prevention (CR 6.4.10g), and the standard replacements all change an arcane "+
+      "number, a blood-debt loss or a deck top, none of which a prevention or a second replacement touches before "+
+      "the event. The probe pins the pool's 'instead' and 'enters the arena with' printings and the absences."},
 
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",

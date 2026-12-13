@@ -1037,11 +1037,23 @@ function makeEffects(ctx){
      soaking from the same pool at the same moment, so a rider held while
      ANY of it drains really was prevented "this way". Stated as an
      approximation rather than derived. */
+  /* REPLACEMENT BEFORE THE EVENT (CR 6.4.2, 6.4.2a, 6.4.3, 6.5.5, 6.5.6, verbatim): "A replacement effect is
+     considered active if an event is about to occur that can be replaced by the effect." / "The condition of
+     replacement and any variable values are determined each time a replacement effect could be applied to an
+     event." / "A replacement effect must exist before an event occurs to replace it. If a replacement effect is
+     generated after an event occurs, it does not retroactively replace that event." / "Prevention: : Fourth, each
+     player applies any active prevention effects they control." / "Event: : Fifth, the event occurs." Every
+     caller asks this BEFORE life moves and deals only the `dealt` it returns; what the seat holds is read here, at
+     the moment, and a shield made after the hit finds nothing to replace. */
   const preventDamage = (n, seat, amount, srcName, o) => {
     let left = Math.max(0, amount | 0);
     /* "CAN'T BE PREVENTED" (v5.26) — the caller's answer, off the attacking
        card's own parse. Nothing below applies, and no shield or ward is
        spent on damage it could not have stopped. */
+    /* CR 6.4.10h (verbatim): "If an effect states that a prevention effect cannot prevent the damage of an
+       event, the prevention effect still applies to the event but its prevention amount is not reduced." The
+       pool and the permanents keep every point; a one-event shield keeps waiting (`unpreventable-spares-
+       shields` in tools/approx.js). */
     if(o && o.unpreventable && left > 0)
       return {game: L(n, `${srcName}: its damage can't be prevented.`), dealt: left, prevented: 0};
     /* NOTHING TO PREVENT PREVENTS NOTHING — CR 7.5.5's shape, and the
@@ -1069,6 +1081,14 @@ function makeEffects(ctx){
        ITS RIDER IS ITS OWN. Toe the Line's "if you prevent damage this way"
        fires when THAT shield turned something aside, at the controller's
        seat (borrowed and handed back, v3.46). */
+    /* FIXED-PREVENTION (CR 6.4.10i, 6.4.2b, 6.4.4, 6.4.5, verbatim): "A fixed-prevention effect is a prevention
+       effect that acts as a one-off effect. ... After a fixed-prevention effect prevents damage, any remaining
+       prevention amount is not used to prevent a subsequent damage event." / "If the replacement effect is
+       preceded by an ordinal relative to a specified duration, the replacement effect is only active for that
+       ordinal of event." / "A replacement effect can replace an event that has been modified by another
+       replacement effect, as long as the effect is active for that modified event." / "A replacement effect can
+       only replace an event once per original event." Each shield meets the event once, after the shields before
+       it have made it smaller, and is gone with it. */
     {
       const shields = (n.sides[seat] || {}).wardNext || [];
       if(shields.length){
@@ -1107,6 +1127,10 @@ function makeEffects(ctx){
        A second `off > 0` guard around the rider read as belt-and-braces
        and was DEAD: inside this branch both numbers are positive, so
        `off` is always at least 1 (v3.67). */
+    /* SHIELDING-PREVENTION (CR 6.4.10j, verbatim): "...After a shielding-prevention effect prevents damage, any
+       remaining prevention amount is used to prevent a future damage event. If the prevention amount of a
+       shielding-prevention effect is reduced to zero, the effect ceases to exist." The pool keeps what it did not
+       spend for the next hit, and a pool spent to 0 is 0. */
     const pool = (n.sides[seat] || {}).ward || 0;
     if(pool > 0){
       const off = Math.min(pool, left);
@@ -1217,7 +1241,11 @@ function makeEffects(ctx){
        are both printed without qualifying the type, and the pool draws
        that distinction ITSELF: Pyroglyphic Protection says "arcane damage"
        and feeds `arcShield`, while Cloud Cover, Toe the Line, Radiant
-       Touch and every `Ward N` say damage and feed this. The engine had
+       Touch and every `Ward N` say damage and feed this. CR 6.4.10c
+       (verbatim): "If the prevention damage type is not specified, the
+       prevention applies to any and all damage types. If the prevention
+       damage type is specified, the prevention only applies to that type of
+       damage." The engine had
        half of it — the qualified half — so a Spectral Shield watched an
        arcane point go straight through.
 
@@ -4861,7 +4889,15 @@ function makeEffects(ctx){
        condition is MET, the unconditional base op of the same kind must NOT
        also fire. Emeritus Scolding printed "deal 2 ... instead deal 4" and
        dealt 6 on the opponent's turn — 50% over, and in a game of margins
-       that decides races. Collected here, filtered out of fx.ops below. */
+       that decides races. Collected here, filtered out of fx.ops below.
+       SELF-REPLACEMENT (CR 6.4.1, 6.4.6, 6.4.7, 6.4.7a, 6.4.7b, verbatim in part): "A replacement effect is a type
+       of effect that replaces an event with a modified event." / "If an event is replaced with a modified event,
+       the event does not occur and the modified event occurs instead." / "A self-replacement effect is a
+       replacement effect that applies to a preceding effect generated by either the same ability or a leading
+       connected ability." / "A self-replacement effect does not modify any event other than the event created by
+       the proceeding effect on its source..." / "The condition of a self-replacement effect is evaluated at the
+       time the preceding effect is generated." So the base op of the SAME kind, on this card, is the one dropped;
+       the condition is read once, as the card resolves, and nothing else on the board is touched. */
     const insteadKinds = new Set();
     /* "DRAW A CARD THEN DISCARD A RANDOM CARD. If a card with 6 or more {p}
        is discarded THIS WAY, ..." — the discard decides the rider, so it
