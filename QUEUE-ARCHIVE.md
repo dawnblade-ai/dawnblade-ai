@@ -1,5 +1,37 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 89 — CEO session_013xG9x8xTUZkUzz7PddByHW, 2026-12-13, at v8.16)
+
+**MODEL: opus · EFFORT: medium · NOW: P8, every card, every line, for viserai, iyslander and arakni (the P7b recipe). Then S2 round 2.**
+
+**DONE (handoff 89): P7b for dorinthea, SHIPPED v8.16** (server v8.16 deployed, DEPLOYED.json committed; livecheck ALL PASS). **Bug fixed (CR 8.3.10):** Temper wore
+a piece at its block and destroyed it at 0, so a live +1{d} never held it up: Gauntlets/Helm of Unity with a hand card, Basalt
+Boots beside a Surge, Stonewall Impasse after a won clash. Now `effects.temperHold(side, piece, handDefenders)` (`defendValue`
+at base 0, no weapon, no attacker) is `game.gearBlockApply`'s 2nd arg at all three walls (judge `strike` via `wallTally`'s
+`holds`, the trainer's wall, `fileWall`); drilled in test/game.test.js; CR-INDEX 288 rules / 253 guarded. Mournful Casket
+still answers false (the P9 note below). **Scenes:** dorinthea.js +9 (13), each sabotaged and caught; cold judge (Sonnet): every
+value right, its five gaps closed in the 9th scene. Gate: 5206 pass / 0 fail / 5 skipped; scenes 146/146; fairness clean; chaos 0; ladder 816 games 0 refusals/violations/stalls.
+
+**NOW — P8 (opus · medium):** WITNESS.md `:87` iyslander (10 NEVER FIRED), `:137` viserai (14), `:525` arakni (13). Already driven,
+so only CITE: Blade Beckoner Boots/Gauntlets/Helm (blaze.js, bravo.js), Look Tuff + Wounded Bull + Blossom of Spring + Malefic
+Incantation (blaze.js / viseraibw.js), Nullrune Gloves (kayo.js), Trot Along (dorinthea.js). To DRIVE: the go-again lines (read
+`ap` after resolution: `cast` in dorinthea.js), Viserai's "if you've played or created an aura this turn" trio (Hit the High
+Notes +2, Runerager Swarm go again, Shrill of Skullform +3: with and without an aura), Sigil of Suffering +1{d} after arcane,
+On the Horizon's look, Ice Eternal fused, Stir the Aetherwinds "instead"; Arakni's Mark of the Huntsman on a marked hero, and the
+dagger / stealth reactions (Scar Tissue, Spike with Bloodrot, Stains of the Redback, Two Sides to the Blade both modes) — each on a
+legal target and refused on a wrong one. Copy `gear`/`swing`/`cast`/`table` from the top of `tools/scenes/dorinthea.js` (`swing`
+answers a modal sheet and a pick). Sabotage: a tiny script that swaps one exact engine line, ran
+`node tools/scenes.js <hero>`, restored (assert the anchor is unique). A new CR quote in the engine moves `test/crindex.test.js`'s
+pins: rerun `npm run crindex` and pin the new counts with a comment. Then the cold judge (Sonnet), gate, ship v8.17.
+**P9 note (Gravy, carried from 88):** Mournful Casket "If an ally has been put into your graveyard this turn, this gets +1{d}"
+answers false in `defCondMet` (`allyDied`): a side holds no turn number. Pass `turn` in `defendValue`'s opts from its callers
+(`grep -n "defendValue(" engine/effects.js engine/judge.js`) and compare `_gy`; `temperHold` will then hold it up too.
+RUN ORDER: … P7 ✅ (v8.15) → P7b ✅ (v8.16) → **P8** → S2 (round 2) → P9 … P11 → P5c–f → P12 …
+**S2 round 2 (from handoff 87):** before writing a policy, probe in ~30 games that the mechanism MOVES THE FEATURE; candidates:
+Prism "reactions held", Kayo / Lyath "took/link", Dash "blue pitch". The S2 ledger is in `tools/strategy.js`.
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 88 — CEO session_013xG9x87wiVrXunSAxjYfR7, 2026-12-13, at v8.15)
 
 **MODEL: opus · EFFORT: medium · NOW: P7b, every card, every line, for dorinthea (the P6 recipe). Then P8.**
