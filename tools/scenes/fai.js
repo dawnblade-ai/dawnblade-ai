@@ -17,6 +17,46 @@ const S = require("../../engine/sides.js");
 const RNG = require("../../engine/rng.js");
 const {loadData} = require("../../test/helpers/extract.js");
 
+/* P9 helpers (the P8 recipe). `sceneRun` plays or activates one thing for seat 0 and runs the stack, every
+   sheet (first answer) and any chain to its end; `table` is Fai with {r} 9 and one action point; `gear` equips
+   a piece the way the build does; `atLinks` executes an attack as the (k+1)th link behind k Draconic ones.
+   ALREADY DRIVEN elsewhere, so only cited here (P9, WITNESS.md): Blade Beckoner Helm and Hot on Their Heels'
+   mark (bravo.js), Scar for a Scar and Nip at the Heels (dorinthea.js); Lava Burst, Enflame the Firebrand,
+   Salt the Wound, Mounting Anger's and Rising Resentment's riders (this file). */
+const sceneRun = (c, g, A) => {
+  const hp0 = g.sides[1].hp;
+  let n = c.reduce(g, A, 0);
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){
+      const x = c.J.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0);
+      n = x.error ? c.answer(n, 0) : x.state;
+      continue;
+    }
+    if(!n.pend && !(n.stack || []).length && (n.step === "layer" || n.step == null)) break;
+    const x = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(x.error) break;
+    n = x.state;
+  }
+  return {n, dmg: hp0 - n.sides[1].hp};
+};
+const table = (c, me) => c.acting(c.state(
+  Object.assign({name: "Fai", res: 9, ap: 1, hand: [], board: [], deck: [c.card("Phoenix Flame", 1, "dk")]}, me || {}),
+  {name: "Them", hp: 20, hand: [], board: []}, {actor: 0, turnPlayer: 0, turn: 3}));
+const gear = (c, nm, uid) => {
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+const dlink = () => ({n: "x", kind: "atk", drac: true});
+const atLinks = (c, nm, k, me) => {
+  const g = c.H.state(Object.assign({res: 9, ap: 1}, me || {}), {}, {turn: 3, actor: 0, turnPlayer: 0});
+  const atk = Object.assign({}, c.H.card(nm, 1), {uid: 70});
+  const out = c.J.withEffects(Object.assign({}, g, {stack: [], chain: Array.from({length: k}, dlink)}),
+                              (fx, st) => fx.execute(st, atk, "hand", 0));
+  return {ga: !!out.pend.ga, pump: out.pend.total - atk.power,
+          board: (out.sides[0].board || []).map(b => b.card.name).join(",")};
+};
+
 module.exports = [
 
 {
@@ -521,6 +561,80 @@ module.exports = [
     "an arcane link is not an attack": 2,
     "one of three counts": 3
   }
+},
+{
+  name: "every plain \"Go again\" in her deck hands the action point back",
+  why: "P9 — WITNESS.md (v7.97) lists nine \"Go again\" lines as never fired. Each card is played for real at " +
+       "one action point (an attack's chain run to its end) and the point is read afterwards.",
+  run(c){
+    const out = {};
+    for(const nm of ["Brand with Cinderclaw", "Fire Tenet: Strike First", "Fire that Burns Within", "Flamecall Awakening",
+                     "Mounting Anger", "Phoenix Flame", "Rise from the Ashes", "Rising Resentment", "Ronin Renegade"])
+      out[nm + ": action points after"] = sceneRun(c, table(c, {hand: [c.card(nm, 1, "x"), c.card("Phoenix Flame", 3, "h2")]}),
+                                                   {t: "play", uid: "x", from: "hand"}).n.sides[0].ap;
+    return out;
+  },
+  want: {"Brand with Cinderclaw: action points after": 1, "Fire Tenet: Strike First: action points after": 1,
+         "Fire that Burns Within: action points after": 1, "Flamecall Awakening: action points after": 1,
+         "Mounting Anger: action points after": 1, "Phoenix Flame: action points after": 1,
+         "Rise from the Ashes: action points after": 1, "Rising Resentment: action points after": 1,
+         "Ronin Renegade: action points after": 1}
+},
+
+{
+  name: "\"If you control 2 or more Draconic chain links\" — paid at two links (itself and one before), not at one",
+  why: "P9 — five cards print the same gate with different payloads: Phoenix Flame +1{p}, Display Loyalty go again " +
+       "and a Fealty token as it attacks, Hot on Their Heels and Cinderskin Devotion go again, Searing Emberblade's " +
+       "attacks go again (activated for real behind the links). The attack counts its OWN link (ruling 2026-10-31). " +
+       "Dragon Power's \"if it is Draconic\" is the other question: +3 only once her attacks are Draconic.",
+  run(c){
+    const out = {};
+    for(const nm of ["Phoenix Flame", "Display Loyalty", "Hot on Their Heels", "Cinderskin Devotion"])
+      for(const k of [0, 1]){
+        const r = atLinks(c, nm, k);
+        out[nm + ", " + (k + 1) + " link(s): [go again, +power, board]"] = [r.ga, r.pump, r.board];
+      }
+    for(const k of [0, 1]){
+      const g = table(c, {gear: [gear(c, "Searing Emberblade", "sb")]});
+      const n = c.reduce(Object.assign({}, g, {chain: Array.from({length: k}, dlink)}), {t: "activate", uid: "sb", from: "gear"}, 0);
+      out["Searing Emberblade, " + (k + 1) + " link(s): go again"] = !!(n.pend && n.pend.ga);
+    }
+    out["Dragon Power, not Draconic: +power"] = atLinks(c, "Dragon Power", 0).pump;
+    out["Dragon Power, her attacks Draconic: +power"] = atLinks(c, "Dragon Power", 0, {dracChain: true}).pump;
+    return out;
+  },
+  want: {"Phoenix Flame, 1 link(s): [go again, +power, board]": [true, 0, ""],
+         "Phoenix Flame, 2 link(s): [go again, +power, board]": [true, 1, ""],
+         "Display Loyalty, 1 link(s): [go again, +power, board]": [false, 0, ""],
+         "Display Loyalty, 2 link(s): [go again, +power, board]": [true, 0, "Fealty"],
+         "Hot on Their Heels, 1 link(s): [go again, +power, board]": [false, 0, ""],
+         "Hot on Their Heels, 2 link(s): [go again, +power, board]": [true, 0, ""],
+         "Cinderskin Devotion, 1 link(s): [go again, +power, board]": [false, 0, ""],
+         "Cinderskin Devotion, 2 link(s): [go again, +power, board]": [true, 0, ""],
+         "Searing Emberblade, 1 link(s): go again": false,
+         "Searing Emberblade, 2 link(s): go again": true,
+         "Dragon Power, not Draconic: +power": 0,
+         "Dragon Power, her attacks Draconic: +power": 3}
+},
+
+{
+  name: "Blaze Headlong goes again after ANOTHER red card, and not after a blue one or alone",
+  why: "P9 — \"If you've played another red card this turn, this gets go again.\" Played for real after a red " +
+       "Phoenix Flame (which goes again itself), after a blue Brand with Cinderclaw, and as the turn's first card.",
+  run(c){
+    const after = first => {
+      let n = table(c, {hand: (first ? [first] : []).concat([c.card("Blaze Headlong", 1, "bh")])});
+      if(first) n = sceneRun(c, n, {t: "play", uid: first.uid, from: "hand"}).n;
+      return sceneRun(c, n, {t: "play", uid: "bh", from: "hand"}).n.sides[0].ap;
+    };
+    return {"after a red Phoenix Flame: action points": after(c.card("Phoenix Flame", 1, "f1")),
+            "after a blue Brand with Cinderclaw": after(c.card("Brand with Cinderclaw", 3, "f1")),
+            "as the first card": after(null)};
+  },
+  want: {"after a red Phoenix Flame: action points": 1,
+         "after a blue Brand with Cinderclaw": 0,
+         "as the first card": 0}
 }
 
 ];
+

@@ -6888,7 +6888,7 @@ function makeEffects(ctx){
     n = {...n}; delete n._addPaid; delete n._x; delete n._fuseUid;
     let dv = 0;
     if(o.window === "defense-reaction" && isDR(c)){
-      dv = defendValue(act(n), c, {weaponAttack: !!o.weaponAttack, atkCard: o.atkCard || null,
+      dv = defendValue(act(n), c, {weaponAttack: !!o.weaponAttack, atkCard: o.atkCard || null, turn: n.turn,
         fromArsenal: from === "arsenal", addPaid, handDefenders: o.handDefenders || 0});
       if(dv > 0) actMut(n).blockRx = [...(act(n).blockRx || []),
         {label: `${c.name}${from === "arsenal" ? " (arsenal)" : ""} — defend ${dv}`, def: dv, from}];
@@ -9504,9 +9504,9 @@ function makeEffects(ctx){
           /* the WEAR is gearDef's; the situational buff is the card's */
           const _gv = defendValue(foe(n), piece,
             {base: gearDef(piece), weaponAttack: n.pend && n.pend.from === "weapon",
-             atkCard: n.pend && n.pend.card, handDefenders});
+             atkCard: n.pend && n.pend.card, handDefenders, turn: n.turn});
           wall += _gv;
-          const _hold = temperHold(foe(n), piece, handDefenders);
+          const _hold = temperHold(foe(n), piece, handDefenders, n.turn);
           foeMut(n).gear = foe(n).gear.map((x,ix)=>ix===dl.gi?gearBlockApply(x, _hold):x);
           /* an equipment that has blocked is spent for the rest of this chain */
           foeMut(n).chainBlocked = [...(foe(n).chainBlocked||[]), piece.uid];
@@ -9517,7 +9517,7 @@ function makeEffects(ctx){
           /* the DEFENDING side is the foe of whoever is swinging */
           const _dv = defendValue(foe(n), c,
             {weaponAttack: n.pend && n.pend.from === "weapon", atkCard: n.pend && n.pend.card,
-             handDefenders});
+             handDefenders, turn: n.turn});
           wall += _dv;
           foeMut(n).hand = foe(n).hand.filter(x=>x.uid!==dl.uid);
           foeMut(n).grave = [c, ...foe(n).grave];
@@ -10160,11 +10160,15 @@ const controlsSeismic = sd => ((sd && sd.board) || []).some(b => /seismic surge/
    as a `conds` entry carrying a `defBuff` op — the shape a PLAYED card's
    conditions take — and `defendValue` read only `defSelf`, so the boots
    blocked for their printed 1 in every game the witness saw. "You" is the
-   piece's CONTROLLER, the defending side. An unread condition never fires:
-   Mournful Casket's `allyDied` needs the turn, which a side does not hold
-   (QUEUE.md carries it to Gravy's P-step). */
-function defCondMet(cond, defSide){
+   piece's CONTROLLER, the defending side. An unread condition never fires.
+   Mournful Casket's `allyDied` (P9, v8.19) reads the defender's graveyard for
+   an ally stamped this turn (`_gy`) — the same scan the played-card condition
+   makes — and a side does not hold the turn, so every caller of `defendValue`
+   hands it in as `opts.turn`; absent, the casket blocks for its printed value. */
+function defCondMet(cond, defSide, opts){
   if(cond === "seismic") return controlsSeismic(defSide);
+  if(cond === "allyDied") return opts && opts.turn != null &&
+    ((defSide && defSide.grave) || []).some(c => c && c._gy === opts.turn && /\bally\b/i.test(c.tt || ""));
   return false;
 }
 function defSelfMet(self, defSide, opts){
@@ -10388,7 +10392,7 @@ function defendValue(defSide, card, opts){
   }
   if(card && !card.destroyed)
     for(const k of P.fxParse(card).conds || [])
-      if(k && k.op && k.op[0] === "defBuff" && defCondMet(k.cond, defSide)) d += +k.op[1] || 0;
+      if(k && k.op && k.op[0] === "defBuff" && defCondMet(k.cond, defSide, opts)) d += +k.op[1] || 0;
 
   /* A CHAIN-SCOPED SHIFT ON THIS PARTICULAR DEFENDER (v3.89, signed at
      v3.90). Two pool cards move one named defender's defence for the rest
@@ -10425,8 +10429,8 @@ function defendValue(defSide, card, opts){
    like Basalt Boots' Seismic Surge or Mournful Casket's ally, a turn-scoped `defMod` (Stonewall Impasse's clash).
    Not "while defending a weapon attack": the chain has closed. `game.gearBlockApply`'s second argument; every
    caller that wears a wall passes it (judge `strike`, the trainer's wall, `fileWall`). */
-function temperHold(defSide, piece, handDefenders){
-  return defendValue(defSide, piece, {base: 0, handDefenders: handDefenders || 0, weaponAttack: false, atkCard: null});
+function temperHold(defSide, piece, handDefenders, turn){
+  return defendValue(defSide, piece, {base: 0, handDefenders: handDefenders || 0, weaponAttack: false, atkCard: null, turn});
 }
 
 /* ONE DESCRIPTION OF THE OPTIONAL-COST OFFER (v3.20).
@@ -11554,7 +11558,7 @@ function fileWall(game, seat, handUids, gearUids){
   const sides = game.sides.slice();
   sides[seat] = Object.assign({}, sd, {
     hand: (sd.hand || []).filter(c => !(c && hu.indexOf(c.uid) >= 0)),
-    gear: (sd.gear || []).map(g => g && gu.indexOf(g.uid) >= 0 ? gearBlockApply(g, temperHold(sd, g, going.length)) : g),
+    gear: (sd.gear || []).map(g => g && gu.indexOf(g.uid) >= 0 ? gearBlockApply(g, temperHold(sd, g, going.length, game.turn)) : g),
     grave: [...going.filter(c => !P.ceasesToExist(c)).map(c => Object.assign({}, P.offArenaFace(c), {_gy: game.turn})),
             ...(sd.grave || [])],
     blockH: [], blockG: []});

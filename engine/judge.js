@@ -3712,7 +3712,7 @@ function afterDefenders(g){
 /* THE WALL, COUNTED (v7.38, J24 + J13) — what each declared defender is worth against THIS link (`E.defendValue`:
    battleworn, "+1{d} vs a weapon attack", Unity) and the sum. `strike` spends it; `linkNow` reports it to the board,
    so the figure a player reads before the damage is the figure the damage step uses — one body. */
-function wallTally(sd, link){
+function wallTally(sd, link, turn){
   /* CR 7.3.2 — every declared defender's printed defence sums, and the
      total reduces the attack once. Report each card's real contribution
      rather than a running remainder, which makes the last blocker look
@@ -3736,8 +3736,8 @@ function wallTally(sd, link){
        it is defending is this file's answer — the same split as `heroHit`. */
     const gv = E.defendValue(sd, piece,
       {base: gearDef(piece), weaponAttack: link.from === "weapon", atkCard: link.card,
-       handDefenders});
-    wall += gv; vals[uid] = gv; holds[uid] = E.temperHold(sd, piece, handDefenders);
+       handDefenders, turn});
+    wall += gv; vals[uid] = gv; holds[uid] = E.temperHold(sd, piece, handDefenders, turn);
     parts.push(piece.name + " " + gv);
     spentGear.push(uid);
   }
@@ -3749,7 +3749,7 @@ function wallTally(sd, link){
        holds its defenders on `blockH` and the trainer on the hand — which
        is the split `linkPumps`/`linkPayload` already keep. */
     const dv = E.defendValue(sd, c,
-      {weaponAttack: link.from === "weapon", atkCard: link.card, handDefenders});
+      {weaponAttack: link.from === "weapon", atkCard: link.card, handDefenders, turn});
     wall += dv; vals[uid] = dv;
     handBlockers++;
     parts.push(c.name + " " + dv);
@@ -3798,7 +3798,7 @@ function linkNow(g){
   const atk = P.attackingPlayer(g), def = P.defendingPlayer(g), sd = at(g, def);
   if(!sd) return null;
   const n = {...g, actor: link.by != null ? link.by : atk};
-  const t = wallTally(sd, link);
+  const t = wallTally(sd, link, g.turn);
   let power = link.total || 0;
   try {
     const pre = withEffects(n, (fx, s) => fx.linkPumps(s, {equipDefenders: t.spentGear.length,
@@ -3862,7 +3862,7 @@ function defValueNow(g, seat, uid){
   const bh = sd.blockH || [];
   const handDefenders = bh.filter(u => (sd.hand || []).some(x => x.uid === u)).length
     + (!piece && bh.indexOf(uid) < 0 ? 1 : 0) + PR.rxDefenders(sd).fromHand;
-  return E.defendValue(sd, c, {...(piece ? {base: gearDef(piece)} : {}), weaponAttack: link.from === "weapon", atkCard: link.card, handDefenders});
+  return E.defendValue(sd, c, {...(piece ? {base: gearDef(piece)} : {}), weaponAttack: link.from === "weapon", atkCard: link.card, handDefenders, turn: g.turn});
 }
 
 function strike(g){
@@ -3877,7 +3877,7 @@ function strike(g){
      under the wrong actor pops the wrong hero's runechants and credits
      the wrong hero's history. */
   n = {...n, actor: link.by != null ? link.by : atk};
-  const {parts, wall, handBlockers, spentGear, spentHand, rxDef, holds} = wallTally(sd, link);
+  const {parts, wall, handBlockers, spentGear, spentHand, rxDef, holds} = wallTally(sd, link, n.turn);
 
   /* Equipment WEARS rather than leaving; a card GOES to the graveyard.
 
@@ -5810,7 +5810,7 @@ function commitPlay(g, card, zone, seat, window, target){
     if(seat !== atkSeat){
       const dsd = at(n, seat);
       const dv = E.defendValue(dsd, card,
-        {weaponAttack: n.pend.from === "weapon", atkCard: n.pend.card,
+        {weaponAttack: n.pend.from === "weapon", atkCard: n.pend.card, turn: n.turn,
          /* the zone it was PLAYED from — Springboard Somersault */
          fromArsenal: zone === "arsenal",
          /* and whether the optional additional cost was paid — Staunch

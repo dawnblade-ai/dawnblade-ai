@@ -1,6 +1,40 @@
 /* BRIAR — the Elemental Runeblade. Her Embodiments are her engine, and
    Cloud Cover is the pool's plainest prevention, which is why it is the
    card that proves ward reaches the table at all. */
+/* P9 helpers (the P8 recipe). `sceneRun` plays one card for seat 0 and runs the stack, every sheet (first
+   answer; seat 1 SPENDS its first arcane barrier when `o.soak`) and any chain to its end; `table` is Briar with
+   {r} 9 and one action point; `gear` equips a piece the way the build does. ALREADY DRIVEN elsewhere, so only
+   cited here (P9, WITNESS.md): Blade Beckoner Boots/Gauntlets/Helm (blaze.js, bravo.js), Blossom of Spring
+   (blaze.js), Sigil of Suffering (viserai.js), Scar for a Scar (dorinthea.js); Rush of Power and Second Strike
+   (this file). */
+const B = require("../../engine/build.js");
+const sceneRun = (c, g, A, o) => {
+  o = o || {};
+  const hp0 = g.sides[1].hp;
+  let n = c.reduce(g, A, 0);
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){
+      if(n.prompt.tag === "soak" && o.soak){ n = c.answer(n, 0); continue; }
+      const x = c.J.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0);
+      n = x.error ? c.answer(n, 0) : x.state;
+      continue;
+    }
+    if(!n.pend && !(n.stack || []).length && (n.step === "layer" || n.step == null)) break;
+    const x = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(x.error) break;
+    n = x.state;
+  }
+  return {n, dmg: hp0 - n.sides[1].hp};
+};
+const table = (c, me, foe) => c.acting(c.state(
+  Object.assign({name: "Briar", res: 9, ap: 1, hand: [], board: [], deck: [c.card("Fry", 1, "dk")]}, me || {}),
+  Object.assign({name: "Them", hp: 20, hand: [], board: []}, foe || {}), {actor: 0, turnPlayer: 0, turn: 3}));
+const gear = (c, nm, uid) => {
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+
 module.exports = [
 
 {
@@ -307,6 +341,63 @@ module.exports = [
     "the end phase hands it back": true,
     "…tapped, and unstamped": [true, true]
   }
+},
+{
+  name: "every plain \"Go again\" in her deck hands the action point back",
+  why: "P9 — WITNESS.md (v7.97) lists eight \"Go again\" lines as never fired, the two Meld cards among them. " +
+       "Each is played for real at one action point (an attack's chain run to its end) and the point is read after.",
+  run(c){
+    const out = {};
+    for(const nm of ["Arcane Seeds // Life", "Burn Up // Shock", "Fry", "Sizzle", "Sprout Strength", "Weave Lightning",
+                     "Ravenous Rabble", "Nimblism"])
+      out[nm + ": action points after"] = sceneRun(c, table(c, {hand: [c.card(nm, 1, "x"), c.card("Fry", 3, "h2")]}),
+                                                   {t: "play", uid: "x", from: "hand"}).n.sides[0].ap;
+    return out;
+  },
+  want: {"Arcane Seeds // Life: action points after": 1, "Burn Up // Shock: action points after": 1,
+         "Fry: action points after": 1, "Sizzle: action points after": 1, "Sprout Strength: action points after": 1,
+         "Weave Lightning: action points after": 1, "Ravenous Rabble: action points after": 1,
+         "Nimblism: action points after": 1}
+},
+
+{
+  name: "go again on a condition: Lightning Surge from arsenal, Entwine Lightning fused, Path of Same Ends when its arcane lands",
+  why: "P9 — \"If this was played from arsenal, it gets go again\" (Lightning Surge: arsenal and hand); \"If this " +
+       "was fused, it gets go again\" (Entwine Lightning: fused with a Lightning card from hand, and not fused); " +
+       "\"When this attacks a hero, deal 1 arcane damage to them. If damage is dealt this way, this gets go again\" " +
+       "(Path of Same Ends with no {r} for its instant: the arcane lands, and Nullrune Gloves' barrier soaks it).",
+  run(c){
+    const surge = from => {
+      const ls = c.card("Lightning Surge", 1, "x");
+      return sceneRun(c, table(c, from === "hand" ? {hand: [ls]} : {arsenal: ls}), {t: "play", uid: "x", from}).n.sides[0].ap;
+    };
+    const entwine = fuse => {
+      const lt = {name: "Light Junk", uid: "l1", pitch: 3, cost: 0, tt: "Elemental Lightning Action",
+                  ty: ["Elemental", "Lightning", "Action"], tx: "", kw: []};
+      let n = c.reduce(table(c, {hand: [c.card("Entwine Lightning", 1, "x"), lt]}), {t: "play", uid: "x", from: "hand"}, 0);
+      n = c.reduce(n, {t: "fuse", uid: fuse ? "l1" : null}, 0);
+      return sceneRun(c, n, {t: "pass"}).n.sides[0].ap;
+    };
+    const path = soak => {
+      const r = sceneRun(c, table(c, {hand: [c.card("Path of Same Ends", 1, "x")], res: 0},
+                                  {gear: [gear(c, "Nullrune Gloves", "ng")], hand: [c.card("Fry", 3, "fh")]}),
+                         {t: "play", uid: "x", from: "hand"}, {soak});
+      return [r.n.sides[0].ap, r.dmg];
+    };
+    return {"Lightning Surge from arsenal: action points": surge("arsenal"),
+            "Lightning Surge from hand": surge("hand"),
+            "Entwine Lightning fused: action points": entwine(true),
+            "Entwine Lightning not fused": entwine(false),
+            "Path of Same Ends, the arcane lands: [ap, damage]": path(false),
+            "Path of Same Ends, the barrier soaks it": path(true)};
+  },
+  want: {"Lightning Surge from arsenal: action points": 1,
+         "Lightning Surge from hand": 0,
+         "Entwine Lightning fused: action points": 1,
+         "Entwine Lightning not fused": 0,
+         "Path of Same Ends, the arcane lands: [ap, damage]": [1, 4],
+         "Path of Same Ends, the barrier soaks it": [0, 3]}
 }
 
 ];
+

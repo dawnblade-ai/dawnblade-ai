@@ -1,3 +1,24 @@
+## v8.19 — Every card, every line: Fai, Briar and Gravy (P9)
+
+- **Fixed: Mournful Casket never got its +1{d}.** "If an ally has been put into your graveyard this turn, this gets
+  +1{d}." The condition was read and always answered false: a side does not hold the turn, so the casket could not tell
+  an ally that died this turn from one that died last turn. Every caller of `effects.defendValue` now hands in the turn
+  (both walls, the badge on a blocker, a defense reaction's value, Temper's hold as the chain closes), and the casket
+  blocks for 2 after an ally died this turn, and survives the block as Temper says. Not on the classic board's dummy.
+- **Eight new scenes.** Gravy (`tools/scenes/gravy.js`, +3): Mournful Casket (no ally, an ally from last turn, one from
+  this turn; sabotaged twice, the condition and the Temper hold, and caught), High Tide on Battalion Barque (+2) and
+  Swiftwater Sloop (go again) at two blue cards and not at one, and every "Go again" in his deck: eight actions,
+  Limpit's attack, Carrion Crown and Mage Master Boots. Fai (`fai.js`, +3): her nine plain go-agains; "If you control
+  2 or more Draconic chain links" on Phoenix Flame, Display Loyalty, Hot on Their Heels, Cinderskin Devotion and
+  Searing Emberblade at one link and two (sabotaged and caught), Dragon Power's +3 once her attacks are Draconic;
+  Blaze Headlong after a red card, a blue one, and alone. Briar (`briar.js`, +2): her eight go-agains (both Meld cards
+  among them); Lightning Surge from arsenal and hand, Entwine Lightning fused and not, Path of Same Ends when its
+  arcane lands and when Nullrune Gloves soak it (sabotaged and caught). Already driven elsewhere, so only cited in the
+  files: the Blade Beckoner pieces, Blossom of Spring, Sigil of Suffering, Scar for a Scar, Nip at the Heels, Cutty
+  Shark's ability, Back Alley Breakline, Flying High, Hot on Their Heels' mark.
+- Every other line WITNESS.md (v7.97) called never fired for these three heroes already resolved at the table: that
+  census is stale, and only the casket was a real gap.
+
 ## v8.18 — The AI plays each hero the way it wins (S2 round 2b)
 
 - **Dash pitches up to three cards for one play** (`SPXPITCH3`, her seat only). Her hand goes into the attack instead

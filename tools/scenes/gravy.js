@@ -13,6 +13,41 @@ const E = require("../../engine/effects.js");
 const RNG = require("../../engine/rng.js");
 const {loadData} = require("../../test/helpers/extract.js");
 
+
+/* P9 helpers (the P8 recipe). `run` plays or activates one thing for seat 0 and runs the stack, every sheet
+   (first answer) and any chain to its end, seat 1 declaring `blocks` at the defend step; `gear` equips a piece
+   the way the build does. ALREADY DRIVEN elsewhere, so only cited here (P9, WITNESS.md): Cutty Shark's
+   go-again ability (test/allyability.test.js), Back Alley Breakline (azalea.js), Flying High (viserai.js). */
+const gear = (c, nm, uid) => {
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+const run = (c, g, A, blocks) => {
+  const hp0 = g.sides[1].hp;
+  let n = c.reduce(g, A, 0), done = false;
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){
+      const x = c.J.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0);
+      n = x.error ? c.answer(n, 0) : x.state;
+      continue;
+    }
+    if(n.step === "defend" && !done){
+      for(const u of blocks || []) n = c.reduce(n, {t: "defend", uid: u}, 1);
+      done = true; continue;
+    }
+    if(!n.pend && !(n.stack || []).length && (done || n.step === "layer" || n.step == null)) break;
+    const x = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(x.error) break;
+    n = x.state;
+  }
+  return {n, dmg: hp0 - n.sides[1].hp};
+};
+/* his table: `me` over a Gravy with {r} 9 and one action point, a foe at 20 */
+const table = (c, me, foe) => c.acting(c.state(
+  Object.assign({name: "Gravy Bones", res: 9, ap: 1, hand: [], board: [], deck: [c.card("Saltwater Swell", 1, "dk")]}, me || {}),
+  Object.assign({name: "Them", hp: 20, hand: [], board: []}, foe || {}), {actor: 0, turnPlayer: 0, turn: 3}));
+
 function built(c, k){
   const W = loadData();
   const h = W.HEROES.find(x => x.k === k);
@@ -339,6 +374,89 @@ module.exports = [
     "the second pays for itself": 0,
     "and with no Compass equipped, neither does the first": 0
   }
+},
+
+{
+  name: "Mournful Casket is worth +1 once an ally has gone to his graveyard THIS turn",
+  why: "P9 — \"If an ally has been put into your graveyard this turn, this gets +1{d}.\" The condition was read " +
+       "and answered false everywhere (`defCondMet` had no turn to compare the graveyard's stamp with). A real " +
+       "Wounded Bull into the casket: no ally, an ally stamped last turn, an ally stamped this turn. Temper: the " +
+       "worn piece survives a block for 2 (its +1 holds it up as the chain closes) and for 1 it does not.",
+  run(c){
+    const block = stamp => {
+      const ally = Object.assign(c.card("Barnacle", 1, "al"), stamp == null ? {} : {_gy: stamp});
+      let n = table(c, {hand: [c.card("Wounded Bull", 1, "wb")]},
+                    {name: "Gravy Bones", gear: [gear(c, "Mournful Casket", "mc")], grave: stamp == null ? [] : [ally]});
+      let dv = null;
+      n = c.reduce(n, {t: "play", uid: "wb", from: "hand"}, 0);
+      for(let i = 0; i < 60 && !n.over; i++){
+        if(n.step === "defend" && dv == null){ dv = c.J.defValueNow(n, 1, "mc"); n = c.reduce(n, {t: "defend", uid: "mc"}, 1); continue; }
+        if(dv != null && !n.pend && !(n.stack || []).length) break;
+        const o = c.J.reduce(n, {t: "pass"}, n.priority);
+        if(o.error) break;
+        n = o.state;
+      }
+      return [dv, 20 - n.sides[1].hp, (n.sides[1].gear || []).some(x => x && x.uid === "mc" && !x.destroyed)];
+    };
+    return {"no ally in the graveyard: [worth, damage, casket still on]": block(null),
+            "an ally put there LAST turn": block(2),
+            "an ally put there THIS turn": block(3)};
+  },
+  want: {"no ally in the graveyard: [worth, damage, casket still on]": [1, 6, false],
+         "an ally put there LAST turn": [1, 6, false],
+         "an ally put there THIS turn": [2, 5, true]}
+},
+
+{
+  name: "High Tide: Battalion Barque +2 and Swiftwater Sloop's go again, at 2 blue cards in the pitch zone and not at 1",
+  why: "P9 — \"High Tide - If there are 2 or more blue cards in your pitch zone, this gets +2{p}\" (Barque) and " +
+       "\"...this gets go again\" (Sloop). The pitch zone is set before the play and nothing is pitched to pay " +
+       "({r} 9), so the count is exactly the one named.",
+  run(c){
+    const blue = i => c.card("Saltwater Swell", 3, "pb" + i), red = c.card("Saltwater Swell", 1, "pr");
+    const go = (nm, pitch) => {
+      const r = run(c, table(c, {hand: [c.card(nm, 1, "x")], pitch}), {t: "play", uid: "x", from: "hand"});
+      return [r.dmg, r.n.sides[0].ap];
+    };
+    return {"Barque, 2 blue: [damage, ap]": go("Battalion Barque", [blue(1), blue(2)]),
+            "Barque, 1 blue and a red": go("Battalion Barque", [blue(1), red]),
+            "Sloop, 2 blue": go("Swiftwater Sloop", [blue(1), blue(2)]),
+            "Sloop, 1 blue and a red": go("Swiftwater Sloop", [blue(1), red])};
+  },
+  want: {"Barque, 2 blue: [damage, ap]": [9, 0],
+         "Barque, 1 blue and a red": [7, 0],
+         "Sloop, 2 blue": [6, 1],
+         "Sloop, 1 blue and a red": [6, 0]}
+},
+
+{
+  name: "every \"Go again\" in his deck hands the action point back — eight actions, Limpit's attack, two pieces",
+  why: "P9 — WITNESS.md (v7.97) lists these \"Go again\" lines as never fired. Each is played (or activated) " +
+       "for real at one action point and the point is read after its chain or stack is done. Limpit's go again " +
+       "is its ATTACK's; Carrion Crown discards an ally and draws; Mage Master Boots costs {r}.",
+  run(c){
+    const out = {};
+    for(const nm of ["Golden Tipple", "Saltwater Swell", "Avast Ye!", "Loot the Arsenal", "Loot the Hold",
+                     "Murderous Rabble", "Portside Exchange", "Yo Ho Ho!"])
+      out[nm + ": action points after"] = run(c, table(c, {hand: [c.card(nm, 1, "x"), c.card("Saltwater Swell", 3, "h2")]}),
+                                              {t: "play", uid: "x", from: "hand"}).n.sides[0].ap;
+    const lp = c.card("Limpit, Hop-a-long", 1);
+    const lim = run(c, table(c, {res: 3, board: [{uid: 60, kind: "ally", card: Object.assign({}, lp, {uid: 60}), life: +lp.life || 1, spent: false}]}),
+                    {t: "activate", uid: 60});
+    out["Limpit attacks: [ap, damage]"] = [lim.n.sides[0].ap, lim.dmg];
+    const cr = run(c, table(c, {res: 3, gear: [gear(c, "Carrion Crown", "cc")], hand: [Object.assign(c.card("Barnacle", 1, "b1"), {_kh: true})]}),
+                   {t: "activate", uid: "cc", from: "gear"}).n.sides[0];
+    out["Carrion Crown: [ap, hand]"] = [cr.ap, cr.hand.map(x => x.uid).join(",")];
+    const mb = run(c, table(c, {res: 3, gear: [gear(c, "Mage Master Boots", "mb")]}), {t: "activate", uid: "mb", from: "gear"}).n.sides[0];
+    out["Mage Master Boots: [ap, {r} left]"] = [mb.ap, mb.res];
+    return out;
+  },
+  want: {"Golden Tipple: action points after": 1, "Saltwater Swell: action points after": 1,
+         "Avast Ye!: action points after": 1, "Loot the Arsenal: action points after": 1,
+         "Loot the Hold: action points after": 1, "Murderous Rabble: action points after": 1,
+         "Portside Exchange: action points after": 1, "Yo Ho Ho!: action points after": 1,
+         "Limpit attacks: [ap, damage]": [1, 2], "Carrion Crown: [ap, hand]": [1, "dk"],
+         "Mage Master Boots: [ap, {r} left]": [1, 2]}
 }
 
 ];
