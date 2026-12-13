@@ -3736,7 +3736,7 @@ function wallTally(sd, link, turn){
        it is defending is this file's answer — the same split as `heroHit`. */
     const gv = E.defendValue(sd, piece,
       {base: gearDef(piece), weaponAttack: link.from === "weapon", atkCard: link.card,
-       handDefenders, turn});
+       turn, handDefenders});
     wall += gv; vals[uid] = gv; holds[uid] = E.temperHold(sd, piece, handDefenders, turn);
     parts.push(piece.name + " " + gv);
     spentGear.push(uid);
@@ -3749,7 +3749,7 @@ function wallTally(sd, link, turn){
        holds its defenders on `blockH` and the trainer on the hand — which
        is the split `linkPumps`/`linkPayload` already keep. */
     const dv = E.defendValue(sd, c,
-      {weaponAttack: link.from === "weapon", atkCard: link.card, handDefenders, turn});
+      {weaponAttack: link.from === "weapon", atkCard: link.card, turn, handDefenders});
     wall += dv; vals[uid] = dv;
     handBlockers++;
     parts.push(c.name + " " + dv);
@@ -3862,7 +3862,7 @@ function defValueNow(g, seat, uid){
   const bh = sd.blockH || [];
   const handDefenders = bh.filter(u => (sd.hand || []).some(x => x.uid === u)).length
     + (!piece && bh.indexOf(uid) < 0 ? 1 : 0) + PR.rxDefenders(sd).fromHand;
-  return E.defendValue(sd, c, {...(piece ? {base: gearDef(piece)} : {}), weaponAttack: link.from === "weapon", atkCard: link.card, handDefenders, turn: g.turn});
+  return E.defendValue(sd, c, {...(piece ? {base: gearDef(piece)} : {}), weaponAttack: link.from === "weapon", atkCard: link.card, turn: g.turn, handDefenders});
 }
 
 function strike(g){

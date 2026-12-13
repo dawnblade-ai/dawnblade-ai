@@ -9504,7 +9504,7 @@ function makeEffects(ctx){
           /* the WEAR is gearDef's; the situational buff is the card's */
           const _gv = defendValue(foe(n), piece,
             {base: gearDef(piece), weaponAttack: n.pend && n.pend.from === "weapon",
-             atkCard: n.pend && n.pend.card, handDefenders, turn: n.turn});
+             atkCard: n.pend && n.pend.card, turn: n.turn, handDefenders});
           wall += _gv;
           const _hold = temperHold(foe(n), piece, handDefenders, n.turn);
           foeMut(n).gear = foe(n).gear.map((x,ix)=>ix===dl.gi?gearBlockApply(x, _hold):x);
@@ -9517,7 +9517,7 @@ function makeEffects(ctx){
           /* the DEFENDING side is the foe of whoever is swinging */
           const _dv = defendValue(foe(n), c,
             {weaponAttack: n.pend && n.pend.from === "weapon", atkCard: n.pend && n.pend.card,
-             handDefenders, turn: n.turn});
+             turn: n.turn, handDefenders});
           wall += _dv;
           foeMut(n).hand = foe(n).hand.filter(x=>x.uid!==dl.uid);
           foeMut(n).grave = [c, ...foe(n).grave];
