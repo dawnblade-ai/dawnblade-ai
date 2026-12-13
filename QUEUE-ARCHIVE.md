@@ -1,5 +1,36 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 91 — CEO session_013xG9xAriWY7RGGbB4tjhd3, 2026-12-13, at v8.17)
+
+**MODEL: opus · EFFORT: high · NOW: S2 round 2b — turn the two seat wins into SPX gates and take them through the ladder. Then P9.**
+
+**DONE (handoff 91): S2 round 2's probe, SHIPPED to main as f6933d9** (tools + report only; no APP_VER bump, no server change: nothing the
+page loads moved). New `tools/s2probe.js` (header = manual): one seat changed (a `DEFAULTS` knob handed to the hero's `act`, or an SPX gate
+`none` vs `<hero>`), every foe, both orders; prints each feature's shift; |shift| >= 0.2 = MOVES. `strategy.js`'s `observeGame` takes an `act`.
+Ledger (`tools/strategy.js` S2, round 2 rows; a new verdict "seat win", drilled + sabotaged in `test/strategy.test.js`):
+Prism reactions held: no gate moves it (she holds Angelic Wrath with no Herald, Lay Low, Figment of Hope) → tried. Lyath took/link:
+`takeUpTo=1` moves it but wins 23 → 8 of 64 → tried. **Kayo `takeUpTo=2`: 579 → 613 of 768 (seat win). Dash `maxPitch=3`: 387 → 470 of
+768 (seat win, the biggest AI gain S2 has seen).** Gate 5215 / 0 / 5. STRATEGY.md rerun (v8.17, 544 games, 0 faults).
+
+**NOW — S2 round 2b (opus · high):** the knobs are `DEFAULTS.maxPitch` (`engine/sparring.js:100`) and `DEFAULTS.takeUpTo` (`:96`, read at
+`:609` and `:633`). Reproduce first: `node tools/s2probe.js dash knob:maxPitch=3 24` (~2 min). Then ask whether it is a DASH finding or a
+global one: `node tools/s2probe.js <h> knob:maxPitch=3 6` for every hero (`xargs -P4`, ~1 min each). Build ONE gate per knob in the CLAUDE.md
+way (`subGate("SPXPITCH3")`, `SPXTAKE2`: unset = on, `none` = off, a hero list = those seats) that raises the knob on the gated seats only
+(`cfg(o)` merges at `actBase` `:1459`; the gate needs `g`+`seat`, so set it inside `actBase` after `cfg`, not in DEFAULTS). A/B per seat
+with `tools/tourney.js` (12 seeds; 6–12 more if unresolved), keep only the seats that win, then the full ladder (`npm run play '' '' 3`,
+0 refusals/violations/stalls) and chaos. Ship with a `CALL_WHY` key and the ledger row VALIDATED (MEASURED comment beside the code).
+Watch: `maxPitch` also feeds `canAfford` (`:122`), `arsenalPayable` and `arenaUseful`; Dash's block share fell 87% → 67% (the hand goes
+into the attack), so check the phone bound if Sharp is on (`tools/` perf drive) and Kayo's attacks/turn (−0.13).
+**P9 (next, opus · medium):** gravy, fai, briar (the P8 recipe: WITNESS.md NEVER FIRED per hero; `swing`/`cast`/`table` from the top of
+`tools/scenes/viserai.js` or `arakni.js`, `drive` (pay sheets) from `iyslander.js`). Carried into P9: **Mournful Casket** "If an ally has been
+put into your graveyard this turn, this gets +1{d}" answers false in `defCondMet` (`allyDied`): pass `turn` in `defendValue`'s opts from its
+callers (`grep -n "defendValue(" engine/effects.js engine/judge.js`) and compare `_gy`. **The P8 judge's leftovers** (small scenes, any
+thread): Condemn to Slaughter's aura trade, Sigil of Silphidae's enter/leave arcane and its action-phase destroy, Malefic Incantation at 0
+verse and its once-per-turn, Pick Up the Point / Up Sticks and Run retrieving a dagger.
+RUN ORDER: … P8 ✅ (v8.17) → S2 round 2 probe ✅ (f6933d9) → **S2 round 2b (the ladder)** → P9 → P10 → P11 → P5c–f → P12 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 90 — CEO session_013xG9xBsvDAL5CSYSpUJvUy, 2026-12-13, at v8.17)
 
 **MODEL: opus · EFFORT: high · NOW: S2 round 2 — probe that a mechanism MOVES its feature (~30 games) before any policy; A/B only a mover. Then P9.**

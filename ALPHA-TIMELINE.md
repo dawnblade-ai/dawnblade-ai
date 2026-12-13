@@ -157,7 +157,7 @@ quoted verbatim from the pool and never paraphrased into an effect; rules text i
 | T5 | **The post-game review** (the Coach's Review from PART 4, built for the tutorial first): the three turns where your play and the Sharp line differed most, said in plain words, with both hands shown. It replays the game's own record (`session.replay()`); the worker (`ui/worker`) keeps the phone responsive | opus · high |
 
 **RUN ORDER for WEEK 1 (it supersedes the WEEK 1 table's day column):** P1 ✅ → P2 ✅ → T1 ✅ → T2 ✅ → P3 ✅ → T3 ✅ (v8.01 + v8.02) → J55 ✅ (v8.03, v8.04, v8.05) → S1 ✅ (v8.06) → J57 ✅ (v8.07) → P4 ✅ (P4a ch. 4, P4b ch. 7) → P5 (P5a ✅ v8.10, P5b ✅ v8.11, P5b2 ✅ v8.12, P5b3 ✅ v8.13) → P6 ✅ (v8.14) → S2 round 1 (tried, no ship: STRATEGY.md's S2 ledger, handoff 87) → P7 ✅ (kayo + bravo, v8.15) → P7b ✅ (dorinthea, v8.16) →
-P8 ✅ (viserai, iyslander, arakni, v8.17) → S2 round 2 probe ✅ (f6933d9: Kayo and Dash win their seat) → S2 round 2b (the ladder) → P9 → P10 → P11 → P12/P13 (folded into S2's later rounds) → T4a → T4b → T5 → P15 (the first five minutes now lead
+P8 ✅ (viserai, iyslander, arakni, v8.17) → S2 round 2 probe ✅ (f6933d9: Kayo and Dash win their seat) → S2 round 2b ✅ (v8.18: SPXPITCH3 on Dash, SPXTAKE2 on seven seats) → P9 → P10 → P11 → P12/P13 (folded into S2's later rounds) → T4a → T4b → T5 → P15 (the first five minutes now lead
 a new player into a tutorial) → P16 → P17. P14 is folded into T3 and T5. The week will not hold all of it. Whatever slips stays in this
 order, and WEEK 2 (multiplayer) starts once the exit bar is met, or when the plan's next PART says so.
 **EXIT BAR additions:** the Dummy is gone from play.html · every hero has a tutorial · every heuristic a player sees cites an A/B it won.
