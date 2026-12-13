@@ -67,8 +67,9 @@ test("the keyword tips fire on an attack aimed at you that has the keyword now, 
   assert.deepStrictEqual(J.linkKwsNow({pend: {card, loseKw: ["dominate"]}}, TP.KWS), [], "a lost keyword is not had");
   assert.deepStrictEqual(J.linkKwsNow({pend: {card, dealt: 3}}, TP.KWS), [], "once the damage is dealt, the link is past");
   TP.KWS.forEach(k => assert.ok(TP.tip("kw." + k), k + "'s CR row is pinned, so its tip ships"));
-  /* the real mirror: Enigma's phantasm attacks come at you */
-  const s = S.openLocal({query: {hero: "enigma", foe: "enigma", seed: "t3benigma", pace: "0", search: "0"}}, env), m = {}, fired = {};
+  /* the real mirror: Enigma's phantasm attacks come at you (seed "t3benigma2" since v8.18: Enigma's seat takes 2 at
+     most now, SPXTAKE2, and "t3benigma"'s game ended before a phantasm attack came at seat 0) */
+  const s = S.openLocal({query: {hero: "enigma", foe: "enigma", seed: "t3benigma2", pace: "0", search: "0"}}, env), m = {}, fired = {};
   s.subscribe(x => { const st = s.state(); if(x && st) TP.detect(st, 0, m, env).forEach(k => { fired[k] = 1; }); });
   s.start();
   for(let n = 0; !s.state().over && n < 3000 && s.holder() === 0; n++) s.submit(s.suggest());

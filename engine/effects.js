@@ -1815,7 +1815,9 @@ function makeEffects(ctx){
         const a = foe(n).arsenal;
         foeMut(n).arsenal = null;
         foeMut(n).deck = [...foe(n).deck, a];
-        n = L(n, `${srcName}: ${a.name} goes to the bottom of ${sp(foe(n))} deck.`);
+        /* a face-down arsenal card stays hidden on its way to the deck (HIDDEN-HANDS.md; v8.18, the feed-leak drill
+           caught Disable's crush naming it): the twin of the own-arsenal line below */
+        n = L(n, `${srcName}: ${a._faceUp ? a.name : "the face-down arsenal card"} goes to the bottom of ${sp(foe(n))} deck.`);
       }
       /* ---- AZALEA'S ARSENAL CYCLE (v3.71) ---------------------------
          "Put a card from your arsenal on the bottom of your deck. If you

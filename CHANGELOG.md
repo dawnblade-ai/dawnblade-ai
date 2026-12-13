@@ -6,6 +6,11 @@
 - **Seven heroes block any hit above 2** (`SPXTAKE2`: Iyslander +34, Bravo +25, Enigma +24, Kayo +21, Dorinthea +20,
   Blaze +18, Viserai +16 of 384; both 12-seed halves gained). The coach names it: "Block it. Even a small hit adds up
   for this hero, so it takes 2 at most." Lyath, Azalea and Dash lost with it and keep taking a 3.
+- **Fixed: a crush named your face-down arsenal card.** Disable's "put a card from their arsenal on the bottom of its
+  owner's deck" printed the card's name to the attacker. A face-down card now goes to the deck as "the face-down arsenal
+  card", the way your own arsenal's line already read. The feed-leak drill found it once the new blocks re-routed a game.
+- Fixtures re-seeded (the AI's games moved): T6's HIT FOR game (`test/ui-table.test.js`, seed "6"), the phantasm tip's
+  mirror (`test/tutorial-tips.test.js`, "t3benigma2"), and the reason census (`arsenalSkip` reached, `gateFirst` not).
 - `engine/sparring.js`'s `seatCfg` is the one place a seat's knobs are settled (the policy and Sharp's block sets);
   `seatGate` reads an SPX gate whose unset value is the MEASURED seat list. Drills: `test/seatknobs.test.js`. The S2
   ledger (`tools/strategy.js`) marks both VALIDATED.
