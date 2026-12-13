@@ -1,5 +1,35 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 88 — CEO session_013xG9x87wiVrXunSAxjYfR7, 2026-12-13, at v8.15)
+
+**MODEL: opus · EFFORT: medium · NOW: P7b, every card, every line, for dorinthea (the P6 recipe). Then P8.**
+
+**DONE (handoff 88): P7 for kayo + bravo, SHIPPED v8.15** (server fn v378, livecheck ALL PASS). **Bug fixed:** Basalt Boots
+(Bravo's own legs) never got "+1{d} if you control a Seismic Surge": the line parses into `conds` with a `defBuff` op, and
+`effects.defendValue` read only `defSelf`. Now `defCondMet(cond, defSide)` reads a defender's own condition off its
+CONTROLLER; the Surge test is one helper, `controlsSeismic`, used by both askers. **Found, not fixed (Gravy's P9):** Mournful
+Casket "If an ally has been put into your graveyard this turn, this gets +1{d}" has the same shape (`allyDied`) and still answers
+false in `defCondMet`: a side holds no turn number; pass `turn` in `defendValue`'s opts from its 5 callers (`effects.js` ~6889,
+~9496, ~9508; `judge.js` ~3737, ~3751, ~3865, ~5812) and compare `_gy`. **Scenes:** kayo.js +7, bravo.js +7 (14), each sabotaged
+and caught; a cold judge (Sonnet) found every value right and five gaps, all closed. Gate: 5195 pass / 0 fail / 5 skipped;
+scenes 137/137; fairness clean; ladder 816 games 0 refusals/violations/stalls; chaos 0.
+
+**NOW — P7b (opus · medium):** dorinthea (WITNESS.md `:349`, 21 NEVER FIRED + Nullrune Gloves). Scenes go in
+`tools/scenes/dorinthea.js` (218 lines; it has its own `swing` at `:22`). Copy the `swing(c, n, A, blocks, react)` helper
+from `tools/scenes/bravo.js` (top of file; `react` plays an attack reaction in the reaction step) and `gear`. Already driven
+elsewhere, so only cite: Blossom of Spring (viseraibw.js), Nullrune Gloves (kayo.js), Dawnblade's second-hit counter (check
+blaze.js; drive the end-phase wipe `wipePowIfIdle` here). Mostly go-again lines (read `ap` after the link) and weapon pumps
+(Out for Blood, Overpower + its Reprise +6 "instead", Stroke of Foresight, Ironsong Response's Reprise, Agile Engagement on a
+Warrior attack and NOT on another class, Run Through on a sword only, Nip at the Heels on base 3 or less); Gauntlets/Helm of
+Unity with a hand card (`defSelfMet` "withHandDefender"); Springboard Somersault from arsenal; Scar for a Scar behind on life.
+Sabotage helper that worked: a script that swaps one exact engine line, runs `node tools/scenes.js <hero>`, restores
+(anchors must be unique; a +1 threshold sabotage cannot bite a 7+ hit). Then the cold judge, gate, ship v8.16.
+RUN ORDER: … P6 ✅ (v8.14) → S2 round 1 (tried, no ship) → P7 ✅ (kayo + bravo, v8.15) → **P7b** → P8 → S2 (round 2) → P9 … P11 → P5c–f → P12 …
+**S2 round 2 (from handoff 87):** before writing a policy, probe in ~30 games that the mechanism MOVES THE FEATURE; candidates:
+Prism "reactions held", Kayo / Lyath "took/link", Dash "blue pitch". The S2 ledger is in `tools/strategy.js`.
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 87 — CEO session_013xG9xCYp3ccwYDdQCfzShV, 2026-12-13, at v8.14)
 
 **MODEL: opus · EFFORT: medium · NOW: P7, every card, every line, for kayo, bravo and dorinthea (ALPHA-TIMELINE.md's P6–P11 row; the P6 recipe). Then P8.**

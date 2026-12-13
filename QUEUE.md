@@ -5,31 +5,33 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 88 — CEO session_013xG9x87wiVrXunSAxjYfR7, 2026-12-13, at v8.15)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 89 — CEO session_013xG9x8xTUZkUzz7PddByHW, 2026-12-13, at v8.16)
 
-**MODEL: opus · EFFORT: medium · NOW: P7b, every card, every line, for dorinthea (the P6 recipe). Then P8.**
+**MODEL: opus · EFFORT: medium · NOW: P8, every card, every line, for viserai, iyslander and arakni (the P7b recipe). Then S2 round 2.**
 
-**DONE (handoff 88): P7 for kayo + bravo, SHIPPED v8.15** (server fn v378, livecheck ALL PASS). **Bug fixed:** Basalt Boots
-(Bravo's own legs) never got "+1{d} if you control a Seismic Surge": the line parses into `conds` with a `defBuff` op, and
-`effects.defendValue` read only `defSelf`. Now `defCondMet(cond, defSide)` reads a defender's own condition off its
-CONTROLLER; the Surge test is one helper, `controlsSeismic`, used by both askers. **Found, not fixed (Gravy's P9):** Mournful
-Casket "If an ally has been put into your graveyard this turn, this gets +1{d}" has the same shape (`allyDied`) and still answers
-false in `defCondMet`: a side holds no turn number; pass `turn` in `defendValue`'s opts from its 5 callers (`effects.js` ~6889,
-~9496, ~9508; `judge.js` ~3737, ~3751, ~3865, ~5812) and compare `_gy`. **Scenes:** kayo.js +7, bravo.js +7 (14), each sabotaged
-and caught; a cold judge (Sonnet) found every value right and five gaps, all closed. Gate: 5195 pass / 0 fail / 5 skipped;
-scenes 137/137; fairness clean; ladder 816 games 0 refusals/violations/stalls; chaos 0.
+**DONE (handoff 89): P7b for dorinthea, SHIPPED v8.16** (server v8.16 deployed, DEPLOYED.json committed; livecheck ALL PASS). **Bug fixed (CR 8.3.10):** Temper wore
+a piece at its block and destroyed it at 0, so a live +1{d} never held it up: Gauntlets/Helm of Unity with a hand card, Basalt
+Boots beside a Surge, Stonewall Impasse after a won clash. Now `effects.temperHold(side, piece, handDefenders)` (`defendValue`
+at base 0, no weapon, no attacker) is `game.gearBlockApply`'s 2nd arg at all three walls (judge `strike` via `wallTally`'s
+`holds`, the trainer's wall, `fileWall`); drilled in test/game.test.js; CR-INDEX 288 rules / 253 guarded. Mournful Casket
+still answers false (the P9 note below). **Scenes:** dorinthea.js +9 (13), each sabotaged and caught; cold judge (Sonnet): every
+value right, its five gaps closed in the 9th scene. Gate: 5206 pass / 0 fail / 5 skipped; scenes 146/146; fairness clean; chaos 0; ladder 816 games 0 refusals/violations/stalls.
 
-**NOW — P7b (opus · medium):** dorinthea (WITNESS.md `:349`, 21 NEVER FIRED + Nullrune Gloves). Scenes go in
-`tools/scenes/dorinthea.js` (218 lines; it has its own `swing` at `:22`). Copy the `swing(c, n, A, blocks, react)` helper
-from `tools/scenes/bravo.js` (top of file; `react` plays an attack reaction in the reaction step) and `gear`. Already driven
-elsewhere, so only cite: Blossom of Spring (viseraibw.js), Nullrune Gloves (kayo.js), Dawnblade's second-hit counter (check
-blaze.js; drive the end-phase wipe `wipePowIfIdle` here). Mostly go-again lines (read `ap` after the link) and weapon pumps
-(Out for Blood, Overpower + its Reprise +6 "instead", Stroke of Foresight, Ironsong Response's Reprise, Agile Engagement on a
-Warrior attack and NOT on another class, Run Through on a sword only, Nip at the Heels on base 3 or less); Gauntlets/Helm of
-Unity with a hand card (`defSelfMet` "withHandDefender"); Springboard Somersault from arsenal; Scar for a Scar behind on life.
-Sabotage helper that worked: a script that swaps one exact engine line, runs `node tools/scenes.js <hero>`, restores
-(anchors must be unique; a +1 threshold sabotage cannot bite a 7+ hit). Then the cold judge, gate, ship v8.16.
-RUN ORDER: … P6 ✅ (v8.14) → S2 round 1 (tried, no ship) → P7 ✅ (kayo + bravo, v8.15) → **P7b** → P8 → S2 (round 2) → P9 … P11 → P5c–f → P12 …
+**NOW — P8 (opus · medium):** WITNESS.md `:87` iyslander (10 NEVER FIRED), `:137` viserai (14), `:525` arakni (13). Already driven,
+so only CITE: Blade Beckoner Boots/Gauntlets/Helm (blaze.js, bravo.js), Look Tuff + Wounded Bull + Blossom of Spring + Malefic
+Incantation (blaze.js / viseraibw.js), Nullrune Gloves (kayo.js), Trot Along (dorinthea.js). To DRIVE: the go-again lines (read
+`ap` after resolution: `cast` in dorinthea.js), Viserai's "if you've played or created an aura this turn" trio (Hit the High
+Notes +2, Runerager Swarm go again, Shrill of Skullform +3: with and without an aura), Sigil of Suffering +1{d} after arcane,
+On the Horizon's look, Ice Eternal fused, Stir the Aetherwinds "instead"; Arakni's Mark of the Huntsman on a marked hero, and the
+dagger / stealth reactions (Scar Tissue, Spike with Bloodrot, Stains of the Redback, Two Sides to the Blade both modes) — each on a
+legal target and refused on a wrong one. Copy `gear`/`swing`/`cast`/`table` from the top of `tools/scenes/dorinthea.js` (`swing`
+answers a modal sheet and a pick). Sabotage: a tiny script that swaps one exact engine line, ran
+`node tools/scenes.js <hero>`, restored (assert the anchor is unique). A new CR quote in the engine moves `test/crindex.test.js`'s
+pins: rerun `npm run crindex` and pin the new counts with a comment. Then the cold judge (Sonnet), gate, ship v8.17.
+**P9 note (Gravy, carried from 88):** Mournful Casket "If an ally has been put into your graveyard this turn, this gets +1{d}"
+answers false in `defCondMet` (`allyDied`): a side holds no turn number. Pass `turn` in `defendValue`'s opts from its callers
+(`grep -n "defendValue(" engine/effects.js engine/judge.js`) and compare `_gy`; `temperHold` will then hold it up too.
+RUN ORDER: … P7 ✅ (v8.15) → P7b ✅ (v8.16) → **P8** → S2 (round 2) → P9 … P11 → P5c–f → P12 …
 **S2 round 2 (from handoff 87):** before writing a policy, probe in ~30 games that the mechanism MOVES THE FEATURE; candidates:
 Prism "reactions held", Kayo / Lyath "took/link", Dash "blue pitch". The S2 ledger is in `tools/strategy.js`.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
@@ -39,10 +41,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js`: the "does the mechanism move the feature" census, before any S2 A/B.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 88: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 89: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.15** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.15 (fn v378). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.16** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.16. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
