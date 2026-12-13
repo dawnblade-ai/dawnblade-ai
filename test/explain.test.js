@@ -168,13 +168,12 @@ test("every reason is keyed from a site in the policy, and the census names what
      test/pitchorder.test.js drives it. v7.48's SPXLETHAL (the wall counts the foe's reach) re-routes it: `blockReach` is
      reached, and `grantKeep` is out of reach again (test/grantwait.test.js drives it). v7.54's SPXDAGGER (a go-again
      weapon swing ranks first) re-routes the Arakni games: `discost` is reached again, and `gateKeep` is out of reach
-     (test/gatecharge.test.js drives it). v7.76: the census seeds moved ("ex4", above). v8.17 (On the Horizon's
-     look now fires at the wall) re-routes it: `lookOwn` is out of reach again (test/misplays.test.js drives it). */
+     (test/gatecharge.test.js drives it). v7.76: the census seeds moved ("ex4", above). */
   const seen = census().keys;
   for(const k of Object.keys(seen)) assert.ok(SP.CALL_WHY[k], "reached key " + k + " has no reason");
   assert.deepEqual(keys.filter(k => !seen[k]).sort(),
     ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "arenaRes", "arsenalSkip", "bancost", "bancostNo", "boardcost", "boostNo",
-     "chargeDone", "chargeMore", "chargeNone", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "lookOwn", "oppIce",
+     "chargeDone", "chargeMore", "chargeNone", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "oppIce",
      "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "traverseBack", "traverseStay", "usurp"]);
 });
 
