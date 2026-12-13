@@ -27,9 +27,9 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
-| 8 Keywords | 436 | 97 | 36 | 7 | 0 | 3 | 293 |
+| 8 Keywords | 436 | 97 | 37 | 7 | 0 | 3 | 292 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 263 | 150 | 1 | 8 | 679 |
+| **all** | 1203 | 102 | 264 | 150 | 1 | 8 | 678 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -503,13 +503,13 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 8 — Keywords
 
-**guarded (36):** 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.6, 8.1.6a (via 8.1.6), 8.2.16, 8.2.16a, 8.2.16b, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.49, 8.3.49a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
+**guarded (37):** 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.6, 8.1.6a (via 8.1.6), 8.2.16, 8.2.16a, 8.2.16b, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.49, 8.3.49a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
 
 **approx-ledger (7):** 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.3.14b
 
 **drill-only (3):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3)
 
-**GAP (293):**
+**GAP (292):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
@@ -590,7 +590,6 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 | 8.3.9 |  | Boost: Boost is an optional additional-cost play-static ability that means "As an additional cost to play this, you may banish the top card of your deck. If yo… |
 | 8.3.9a |  | If a player pays the additional cost to play a card with boost, the player is considered to have boosted and the played card is considered to have been boosted… |
 | 8.3.9b |  | A player cannot boost if they cannot pay the additional cost of banishing the top card of their deck. |
-| 8.3.10 |  | Temper: Temper is a triggered-static ability that means "When the combat chain closes, if this defended, put a -1 {d} counter on it, then destroy it if it has … |
 | 8.3.15 |  | Spellvoid: Spellvoid is a static ability. Spellvoid is written as "Spellvoid N" which means "If you would be dealt arcane damage, you may destroy this to preve… |
 | 8.3.15a |  | If the controlling player cannot destroy the object with Spellvoid, they cannot apply the optional prevention effect. |
 | 8.3.16 |  | Essence: Essence is a meta-static ability. Essence is written in the format "Essence of [SUPERTYPES]" which means "You may have [SUPERTYPES] cards in your deck… |

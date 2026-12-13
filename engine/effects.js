@@ -10417,7 +10417,7 @@ function defendValue(defSide, card, opts){
    Not "while defending a weapon attack": the chain has closed. `game.gearBlockApply`'s second argument; every
    caller that wears a wall passes it (judge `strike`, the trainer's wall, `fileWall`). */
 function temperHold(defSide, piece, handDefenders){
-  return defendValue(defSide, piece, {base: 0, handDefenders: handDefenders || 0});
+  return defendValue(defSide, piece, {base: 0, handDefenders: handDefenders || 0, weaponAttack: false, atkCard: null});
 }
 
 /* ONE DESCRIPTION OF THE OPTIONAL-COST OFFER (v3.20).

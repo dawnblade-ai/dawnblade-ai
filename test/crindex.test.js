@@ -157,9 +157,11 @@ test("crindex — the verdict counts are pinned", () => {
      limit, the ordinal, the state trigger, the delayed trigger, the no-retroactive trigger, the modified event and the
      order of simultaneous triggers, each quoted at its engine site and driven by a drill; the three new drill-only rules
      are named by the `triggers-resolve-in-place` probe's messages in test/approx.test.js. */
-  assert.equal(rs.length, 287, "the number of distinct CR rules this project cites moved");
+  /* 287 -> 288 and 252 -> 253 guarded AT v8.16 (P7b): CR 8.3.10, Temper read at chain close (game.gearBlockApply's
+     `hold`), driven in test/game.test.js and tools/scenes/dorinthea.js. */
+  assert.equal(rs.length, 288, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  252, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  253, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
   assert.equal(by(rs, "drill-only").length, 32, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");

@@ -25,6 +25,18 @@ test("gearBlockApply — Battleworn loses 1 per block, survives at 0", () => {
   assert.ok(!n.destroyed);
 });
 
+/* CR 8.3.10 (verbatim): "Temper is a triggered-static ability that means \"When the combat chain closes, if this
+   defended, put a -1 {d} counter on it, then destroy it if it has zero {d}.\"" — so a live +1{d} still on the piece
+   when the chain closes (Unity's "until end of turn", a Seismic Surge beside Basalt Boots) holds it up (v8.16, P7b;
+   the table route is tools/scenes/dorinthea.js's Unity scene). */
+test("gearBlockApply — CR 8.3.10: a tempered piece held up by a live +1{d} wears but stays", () => {
+  const held = G.gearBlockApply({name:"tp", def:1, kw:["Temper"]}, 1);
+  assert.equal(held.curDef, 0);
+  assert.ok(!held.destroyed, "worn to 0, but at 1 while the bonus holds");
+  assert.ok(G.gearBlockApply({name:"tp", def:1, kw:["Temper"]}, 0).destroyed, "with nothing holding it, it goes");
+  assert.ok(G.gearBlockApply({name:"tp", def:1, kw:["Temper"]}).destroyed, "absent means nothing holds it");
+});
+
 test("gearBlockApply — Temper loses 1 per block, shatters at 0", () => {
   let n = G.gearBlockApply({name:"tp", def:2, kw:["Temper"]});
   assert.equal(n.curDef, 1);
