@@ -5,28 +5,27 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 84 — CEO session_013xG9xA1R7JfEUq4Fsb9C7G, 2026-12-13, at v8.12)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 85 — CEO session_013xG9x8LfvrdaK5C3ArCE9z, 2026-12-13, at v8.13)
 
-**MODEL: opus · EFFORT: high · NOW: P5b3, the CR gaps of chapter 6's last section (6.6 triggered effects), 20 GAP. Then P6 (see ALPHA-TIMELINE.md).**
+**MODEL: opus · EFFORT: medium · NOW: P6, every card, every line, for viseraibw, blaze and prism (see ALPHA-TIMELINE.md's P6–P11 row). Then S2.**
 
-**DONE (handoff 84, v8.12 live): P5b2, CR 6.4–6.5.** `CR-COVERAGE.md`: 6.4–6.5 35 GAP -> **0** (ch 6 now 33 guarded, 37 ledger,
-20 GAP). No engine behaviour changed. Quotes in `effects.js`: above `preventDamage` (6.4.2/2a/3, 6.5.5/6), its unpreventable
-branch (6.4.10h), the shields block (6.4.10i, 6.4.2b, 6.4.4, 6.4.5), the pool (6.4.10j), `arcaneHit`'s general prevention
-(6.4.10c), `insteadKinds` (6.4.1, 6.4.6, 6.4.7/7a/7b). Drills: `test/cr6.test.js` +5 (11 now; four sabotages each caught).
-Records: new `unpreventable-spares-shields`, `replacement-kinds-the-pool-prints` (grep `since:"v8.12"`); extended
-`prevention-target-and-source` (6.4.10d/e), `ward-spend-order` (6.4.10f, 6.5.1–6.5.2b). Pins: approx 88->90 (stated 47), crindex
-274 / 242 guarded / 29 drill-only. **Open reading (not a bug, recorded):** a "can't be prevented" hit leaves a one-event shield
-waiting; CR 6.4.10h + 6.4.10i might use it up. Only Murkmire Grapnel prints it. Ask the user only if a tester trips on it.
+**DONE (handoff 85, v8.13 live): P5b3, CR 6.6. CR chapter 6 is closed:** `CR-COVERAGE.md` ch 6 20 GAP -> **0** (42 guarded,
+48 ledger). No engine behaviour changed. Quotes in `effects.js`: `ctrClock`'s header (6.6.1a, 6.6.5e) and its sweep (6.6.5c),
+above `briarLightning` (6.6.1b, 6.6.5d), `intimidateFoe` (6.6.3, 6.6.3a), the Runechant pop's `atkTrigAt` note (6.6.5a), the
+`runeOnHit && total>0` hit site (6.6.5b); `judge.js`'s end-phase trigger note (6.6.6b). Drills: `test/cr6.test.js` +2 (13 now;
+both sabotaged and caught); existing drills now name their rules (ctrclock's latch and Hyper Driver, dorinthea's second hit,
+jab's prevented hit). Records: new `triggers-resolve-in-place` (no triggered-layer; 6.6.1/1c/1d/2/2a/4/5/5f/6/6a), extended
+`simultaneous-trigger-order` (6.6.6b). Pins: approx 90->91 (stated 48), crindex 287 / 252 guarded / 32 drill-only.
+Gate: 5170 tests, 0 fail, 5 skipped; scenes 107/0; fairness 0. Server v8.13 (fn v374).
 
-**NOW — P5b3 (opus · high): CR 6.6.** `CR-COVERAGE.md` chapter 6 GAP table (20: 6.6.1–6.6.6b). Leads: trigger limits (6.6.1a,
-6.6.5e) = `oncePerTurn`/`weaponUsed` at `judge.js:1781`, `effects.js:4336`, `:6735` and Malefic Incantation's "Once per turn,
-when you play"; order (6.6.6b) = EXTEND `simultaneous-trigger-order`'s `cr` (tools/approx.js:146; `judge.js:6103`); delayed
-triggers (6.6.3/3a) = Intimidate `effects.js:304`; no retroactive trigger (6.6.2a, 6.6.5a) and a replaced event not triggering
-(6.6.5b: a hit fully prevented is no hit, CR 7.5.5, already drilled). Same method: quote verbatim at the site, drive in
-`test/cr6.test.js`, sabotage, or a stated record + pool probe (pins `test/approx.test.js` ~:300/~:378, `test/crindex.test.js` ~:148).
-**Traps:** a SECTION number in a comment ("CR 6.6") counts as a citation: write "chapter 6". `npm run crindex` AFTER the changelog
-(it cites rules too). `named()` in approx.test.js reads the pinned pool's text, so census with it before pinning a list.
-RUN ORDER: … P5b ✅ (v8.11) → P5b2 ✅ (v8.12, 6.4–6.5) → **P5b3** → P6 … P11 → P5c–f → P12 …
+**NOW — P6 (opus · medium): three heroes, every card, every line.** viseraibw (2/25 cards in a scene), blaze (2/23), prism
+(2/23). There is NO `tools/scenes/viseraibw.js` or `prism.js` yet: copy `tools/scenes/blaze.js`'s shape (`tools/scenes/runner.js`
+runs them; `test/scenes.test.js` drills the same file). `WITNESS.md` has a section per hero (`grep -n "^## viseraibw\|^## blaze\|^## prism"
+WITNESS.md`) with its NEVER FIRED lines: each of those gets a scene that forces it. Per card: verbatim text (`data/pool.js`) ↔ parsed
+ops (`node -e` with `parser.fxParse`) ↔ the witness record. Hero abilities, equipment and tokens included. End with a cold judge
+(`Agent`, `model: sonnet`, a small brief: the hero's verbatim text + the scene list → PASS or REWORK). If three heroes run long,
+ship one or two and split the rest (CEO default). A release each is fine; one release for the step is cheaper.
+RUN ORDER: … P5b3 ✅ (v8.13) → **P6** → S2 → P7 … P11 → P5c–f → P12 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -34,10 +33,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it).
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 84: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 85: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.12** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.12 (fn v372). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.13** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.13 (fn v374). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

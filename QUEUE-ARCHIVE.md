@@ -1,5 +1,28 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 84 — CEO session_013xG9xA1R7JfEUq4Fsb9C7G, 2026-12-13, at v8.12)
+
+**MODEL: opus · EFFORT: high · NOW: P5b3, the CR gaps of chapter 6's last section (6.6 triggered effects), 20 GAP. Then P6 (see ALPHA-TIMELINE.md).**
+
+**DONE (handoff 84, v8.12 live): P5b2, CR 6.4–6.5.** `CR-COVERAGE.md`: 6.4–6.5 35 GAP -> **0** (ch 6 now 33 guarded, 37 ledger,
+20 GAP). No engine behaviour changed. Quotes in `effects.js`: above `preventDamage` (6.4.2/2a/3, 6.5.5/6), its unpreventable
+branch (6.4.10h), the shields block (6.4.10i, 6.4.2b, 6.4.4, 6.4.5), the pool (6.4.10j), `arcaneHit`'s general prevention
+(6.4.10c), `insteadKinds` (6.4.1, 6.4.6, 6.4.7/7a/7b). Drills: `test/cr6.test.js` +5 (11 now; four sabotages each caught).
+Records: new `unpreventable-spares-shields`, `replacement-kinds-the-pool-prints` (grep `since:"v8.12"`); extended
+`prevention-target-and-source` (6.4.10d/e), `ward-spend-order` (6.4.10f, 6.5.1–6.5.2b). Pins: approx 88->90 (stated 47), crindex
+274 / 242 guarded / 29 drill-only. **Open reading (not a bug, recorded):** a "can't be prevented" hit leaves a one-event shield
+waiting; CR 6.4.10h + 6.4.10i might use it up. Only Murkmire Grapnel prints it. Ask the user only if a tester trips on it.
+
+**NOW — P5b3 (opus · high): CR 6.6.** `CR-COVERAGE.md` chapter 6 GAP table (20: 6.6.1–6.6.6b). Leads: trigger limits (6.6.1a,
+6.6.5e) = `oncePerTurn`/`weaponUsed` at `judge.js:1781`, `effects.js:4336`, `:6735` and Malefic Incantation's "Once per turn,
+when you play"; order (6.6.6b) = EXTEND `simultaneous-trigger-order`'s `cr` (tools/approx.js:146; `judge.js:6103`); delayed
+triggers (6.6.3/3a) = Intimidate `effects.js:304`; no retroactive trigger (6.6.2a, 6.6.5a) and a replaced event not triggering
+(6.6.5b: a hit fully prevented is no hit, CR 7.5.5, already drilled). Same method: quote verbatim at the site, drive in
+`test/cr6.test.js`, sabotage, or a stated record + pool probe (pins `test/approx.test.js` ~:300/~:378, `test/crindex.test.js` ~:148).
+**Traps:** a SECTION number in a comment ("CR 6.6") counts as a citation: write "chapter 6". `npm run crindex` AFTER the changelog
+(it cites rules too). `named()` in approx.test.js reads the pinned pool's text, so census with it before pinning a list.
+RUN ORDER: … P5b ✅ (v8.11) → P5b2 ✅ (v8.12, 6.4–6.5) → **P5b3** → P6 … P11 → P5c–f → P12 …
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 82 — CEO session_013xG9x8VhfMNvTuH3zhjCC5, 2026-12-13, at v8.10)
 
 **MODEL: opus · EFFORT: high · NOW: P5b, the CR gaps of chapter 6 (effects: discrete, continuous, triggered, replacement, prevention), 81 GAP. Then P6 (see ALPHA-TIMELINE.md).**
