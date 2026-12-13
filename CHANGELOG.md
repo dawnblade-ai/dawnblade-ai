@@ -1,3 +1,16 @@
+## v8.11 — Effects, part one: discrete and continuous effects, and stage 7 before stage 8 (P5b)
+
+- **The first three sections of CR chapter 6 have no gap left** (`CR-COVERAGE.md`, 6.1–6.3: 26 GAP -> 0). Discrete effects
+  run one at a time (a "draw, then discard at random" can discard the drawn card); a conditional effect reads its condition
+  once, as it is generated; a layer effect with no printed duration ends with the turn; "your next attack" waits for the
+  next object that meets it; a layer effect's X is fixed when it is generated; a halving of a BASE value (stage 7) applies
+  before every +N (stage 8). Each is quoted verbatim where the engine does it and driven by `test/cr6.test.js` (new, 6
+  drills, sabotaged twice). No rules change: the engine already did each of these.
+- **Three honest ledger records** (`tools/approx.js`, stated, each with a pool-scan probe): live numbers are base plus a
+  sum, with no timestamps or substage machinery (`continuous-effects-summed`); a continuous effect applying is not an
+  event (`continuous-effects-apply-silently`); properties are recomputed on read, and every pool removal prints its own
+  "can't gain" (`properties-recomputed-on-read`). Replacement, prevention and triggered effects (6.4–6.6, 55 GAP) are P5b2.
+
 ## v8.10 — Playing a card, activating an ability, the layer's resolution; transcend, split-cards and the mark (P5a)
 
 - **A rules fix (CR 5.3.4d):** a melded card (Arcane Seeds // Life, Burn Up // Shock) resolved its LEFT side first; the CR

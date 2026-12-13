@@ -145,11 +145,15 @@ test("crindex — the verdict counts are pinned", () => {
      activating an ability, a layer's resolution, the static abilities, transcend, split-cards and the mark, each quoted
      at its engine site and driven in test/cr5.test.js (or a renamed drill); the twelve new drill-only rules are named
      by their ledger probes' messages in test/approx.test.js (the census ranks the ledger first). */
-  assert.equal(rs.length, 238, "the number of distinct CR rules this project cites moved");
+  /* 238 -> 251 and 214 -> 225 guarded, 21 -> 23 drill-only AT v8.11 (P5b, the first three sections of CR chapter 6):
+     discrete effects, layer- and static-continuous effects, and stage 7 before stage 8, each quoted at its engine site
+     and driven in test/cr6.test.js; the two new drill-only rules are named by their ledger probes' messages in
+     test/approx.test.js (CR 6.2.5, 6.3.6). */
+  assert.equal(rs.length, 251, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  214, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  225, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 21, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 23, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

@@ -297,7 +297,9 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
      `effect-cost-order-fixed`, `extra-activations-one-swing`, `private-source-activation`, `layer-resolves-in-one-body`,
      `meld-resolves-once`, `meta-static-outside-the-table`, `static-kinds-the-pool-lacks`, `twin-card-one-face`,
      `split-card-names-and-pool` (stated). */
-  assert.equal(Object.keys(APPROX).length, 85, "record count moved");
+  /* 85 -> 88 AT v8.11 (P5b, the first three sections of CR chapter 6): `continuous-effects-summed`, `continuous-effects-apply-silently`,
+     `properties-recomputed-on-read` (stated). */
+  assert.equal(Object.keys(APPROX).length, 88, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -371,7 +373,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 42, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9 */
+  assert.equal(n("stated"), 45, "stated count moved");   /* v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1376,6 +1378,24 @@ probe("twin-card-one-face", () => {
 probe("split-card-names-and-pool", () => {
   assert.deepEqual(named(pool(), /\bname a card\b|\bnamed card\b|\bchoose a card name\b/i), [],
     "a pool effect names a card: a split-card answers to either name (CR 9.2.2b, 9.2.2c)");
+});
+
+probe("continuous-effects-summed", () => {
+  assert.deepEqual(named(pool(), /\b(halved|doubled?|double the|is equal to|base \{[pdi]\} (is|equal)|with \d+ base|with base)\b/i),
+    ["Cosmo, Scroll of Ancestral Tapestry", "Iris of Reality", "Knucklehead", "Lyath Goldmane", "Plasma Barrel Shot",
+     "Walk in My Shoes"], "the pool's base-or-set effects moved: read the new one against CR 6.3.3's substages");
+});
+
+probe("continuous-effects-apply-silently", () => {
+  assert.ok(pool().length > 100, "the pool scan is aimed wrong");
+  assert.deepEqual(named(pool(), /\b(when|whenever) [^.,]*\b(gets|gains|loses) [+-]?\d[^.,]*,/i), [],
+    "a pool card triggers on a card getting a value: its application is an event (CR 6.2.5)");
+});
+
+probe("properties-recomputed-on-read", () => {
+  assert.deepEqual(named(pool(), /\b(loses?|lose) (all|its|go again|[a-z]+ and)|can.t gain|can.t be (given|modified)/i),
+    ["Chokeslam", "Dream Weavers", "Passing Mirage", "Reaping Blade"],
+    "the pool's removals moved: does the new one meet a property another effect added (CR 6.3.6)?");
 });
 
 probe("one-game-two-seats", () => {

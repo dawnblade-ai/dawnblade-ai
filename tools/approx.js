@@ -601,6 +601,34 @@ const APPROX = {
   why:"No pool card prints 'name a card'; the DAWNBLADE format plays the precons as printed (RULING, user, "+
         "2026-09-26). The probe scans for a naming effect and pins the two split-cards."},
 
+"continuous-effects-summed": {
+  status:"stated", cr:"CR 6.2.5a CR 6.3.2a CR 6.3.2b CR 6.3.2c CR 6.3.3a CR 6.3.4 CR 6.3.4a CR 6.3.4b CR 6.3.4c",
+  board:"both", since:"v8.11", swept:"v8.11",
+  claim:"A live number is the card's base (printed, or halved: Lyath, Walk in My Shoes) plus the sum of every +N "+
+        "and -N on it. The table keeps no timestamps, no set/multiply/divide substages and no dependency order, and "+
+        "never asks the turn-player to order two effects.",
+  why:"The halving is stage 7 and is stamped on the base before any +N (CR 6.3.2, drilled in test/cr6.test.js); "+
+      "every other pool effect on a number adds or subtracts, and addition gives the same number in any order. The "+
+      "pool's six base-or-set printings (Cosmo, Iris of Reality, Knucklehead, Lyath, Plasma Barrel Shot, Walk in My "+
+      "Shoes) never meet a second set, multiply or divide. The probe pins that list, so a new one is read against "+
+      "CR 6.3.3 first."},
+
+"continuous-effects-apply-silently": {
+  status:"stated", cr:"CR 6.2.5", board:"both", since:"v8.11", swept:"v8.11",
+  claim:"A continuous effect starting to apply ('gets +3{p}', 'gains go again') is not an event the table can "+
+        "replace or trigger on.",
+  why:"No pool card prints a trigger whose condition is a card getting, gaining or losing a value ('whenever an "+
+      "attack gets +N, ...') or a replacement of one. The probe scans for that shape."},
+
+"properties-recomputed-on-read": {
+  status:"stated", cr:"CR 6.2.2c CR 6.3.5 CR 6.3.5a CR 6.3.5b CR 6.3.6 CR 6.3.7", board:"both", since:"v8.11",
+  swept:"v8.11",
+  claim:"Live values are recomputed from the state on every read (`judge.linkNow`, `defValueNow`, `handNow`), and "+
+        "the table keeps no record of which effect added a property, so it never asks whether a removal reaches it.",
+  why:"Every pool effect that removes a property also prints that it can't be gained (Dream Weavers and Passing "+
+      "Mirage: 'loses and can't gain phantasm'; Chokeslam and Reaping Blade: 'can't gain'), which is the explicit "+
+      "form CR 6.3.7 asks for and leaves CR 6.3.6's question unasked. The probe pins that list."},
+
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",
   claim:"A table game is one game between exactly two seats; a match (CR 4.0.2) is a rematch dealt as a new "+
