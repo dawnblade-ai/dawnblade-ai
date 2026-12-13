@@ -3,14 +3,15 @@
 - **Fixed: Seven Sin Nebula could never attack.** "Activate this only if you've played a card from a banished zone this
   turn" was read as "played a card NAMED 'card from a banished zone'", so the sword was refused all game (the witness's GEAR
   NEVER USED). It is now its own gate (`banPlayed`, `parser.js`), answered off `hist.banPlay` (`effects.activateIfOk`).
-- **Seventeen new scenes** (`tools/scenes/viseraibw.js` and `prism.js`, new; `blaze.js` +5): every line WITNESS.md lists as
+- **Sixteen new scenes** (`tools/scenes/viseraibw.js` and `prism.js`, new; `blaze.js` +6): every line WITNESS.md lists as
   NEVER FIRED for the three heroes is forced at the table and followed to the board — the go again on Blossom of Spring,
   Runehold Release, Malefic Incantation, Otherworldly Sins, Pull from Beyond, Whisper of the Oracle, Dream Weavers and
   Spectral Manifestations (a gain the witness never counts, read off the action point); Bloodfrenzy Gloomblade's condition
   both ways; Olde Leather Boots on the second attack; Look Tuff paid and declined; Wounded Bull level and behind; Aether
   Quickening at 4 and 5; Blade Beckoner Boots and Gauntlets against a sword and an action; Iris of Reality (4 + counters,
-  once per turn); and both heroes' own lines (Viserai's banish and traverse, Prism's search and awaken). Each was sabotaged
-  in the engine and caught.
+  once per turn); and all three heroes' own lines (Viserai's banish and traverse, Prism's search and awaken, Blaze's energy spent to banish
+  and cast a card as an instant). Each was sabotaged in the engine and caught. A cold judge (Sonnet) read the printed text
+  against the scenes: every asserted value is right; its coverage asks (Blaze's ability, Pull from Beyond's blue case) are in.
 
 ## v8.13 — Effects, part three: triggered effects (P5b3)
 

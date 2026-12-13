@@ -113,12 +113,13 @@ module.exports = [
        "counters; the Sins' Runechant and its +3 waiting for the next Runeblade or " +
        "Shadow attack; Pull from Beyond's banish (a red top card makes a Gate).",
   run(c){
-    const play = nm => {
-      const g = board(c, {}, {builds: [built(c), {}]});
+    const play = (nm, top) => {
+      const g = board(c, top ? {deck: [c.card(top, 3, "top")].concat(deck(c))} : {}, {builds: [built(c), {}]});
       const g1 = Object.assign({}, g, {sides: [Object.assign({}, g.sides[0], {hand: [c.card(nm, 1, "x")]}), g.sides[1]]});
       return settle(c, c.reduce(g1, {t: "play", uid: "x", from: "hand"}, 0));
     };
     const mi = play("Malefic Incantation"), os = play("Otherworldly Sins"), pb = play("Pull from Beyond");
+    const pblue = play("Pull from Beyond", "Vexing Malice");
     const aura = (mi.sides[0].board || []).find(b => b.card.name === "Malefic Incantation");
     return {
       "Malefic: action points kept":   mi.sides[0].ap,
@@ -128,7 +129,8 @@ module.exports = [
       "Sins: +3 waits for the next Runeblade/Shadow attack": (os.sides[0].buffQ || []).map(b => b.amt),
       "Pull: action points kept":      pb.sides[0].ap,
       "Pull: the top card is banished": pb.sides[0].banish.length,
-      "Pull: a red card makes a Gate": (pb.sides[0].board || []).map(b => b.card.name)
+      "Pull: a red card makes a Gate": (pb.sides[0].board || []).map(b => b.card.name),
+      "Pull: a blue card is banished and makes none": [pblue.sides[0].banish.map(x => x.pitch), (pblue.sides[0].board || []).length]
     };
   },
   want: {
@@ -136,7 +138,8 @@ module.exports = [
     "Sins: action points kept": 1, "Sins: Runechants": 1,
     "Sins: +3 waits for the next Runeblade/Shadow attack": [3],
     "Pull: action points kept": 1, "Pull: the top card is banished": 1,
-    "Pull: a red card makes a Gate": ["Gate to i'Arathael"]
+    "Pull: a red card makes a Gate": ["Gate to i'Arathael"],
+    "Pull: a blue card is banished and makes none": [[3], 0]
   }
 },
 

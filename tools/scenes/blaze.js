@@ -98,6 +98,47 @@ module.exports = [
 /* ── P6 (v8.14): the lines WITNESS.md saw NEVER FIRE, forced at the table ── */
 
 {
+  name: "his ability, driven: Whisper's opt pays 4 energy, Emeritus Scolding is banished and cast as an instant",
+  why: "P6 (the cold judge's REWORK: the first scene only INSPECTS the ability) — " +
+       "\"Remove X energy counters from Blaze: Banish a Wizard non-attack action card " +
+       "from your hand with an effect that deals arcane damage equal to X. You may " +
+       "play it this turn as though it were an instant.\" Driven from a real opt: the " +
+       "counters are spent, only a card worth X is offered, the banished card is cast " +
+       "at 0 action points (an instant costs none, CR 8.1.6) and deals its 4, once per turn.",
+  run(c){
+    const deck = [1, 2, 3, 4, 5, 6].map(i => c.card("Voltic Bolt", 1, "d" + i));
+    const g = c.acting(c.state({res: 9, ap: 1, deck, hand: [c.card("Whisper of the Oracle", 0, "w"),
+      c.card("Emeritus Scolding", 1, "es"), c.card("Voltic Bolt", 1, "vb")]},
+      {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3, builds: [built(c, "blaze"), {}]}));
+    const n = settle(c, c.reduce(g, {t: "play", uid: "w", from: "hand"}, 0));
+    const A = {t: "activate", from: "hero", uid: "hpow"};
+    let m = c.reduce(n, A, 0);
+    const offered = ((m.prompt || {}).cards || []).map(x => x.name);
+    m = c.reduce(m, {t: "promptSel", i: offered.indexOf("Emeritus Scolding")}, 0);
+    m = c.H.drain(c.reduce(m, {t: "promptConfirm"}, 0));
+    const s = m.sides[0];
+    const dry = Object.assign({}, m, {sides: m.sides.map((x, i) => i ? x : Object.assign({}, x, {ap: 0}))});
+    const k = settle(c, c.reduce(dry, {t: "play", uid: "es", from: "banish"}, 0));
+    return {
+      "energy before / after":                 [n.sides[0].counters.hero.energy, s.counters.hero.energy],
+      "offered for X = 4":                     offered,
+      "banished from hand":                    s.banish.map(x => x.name),
+      "a second use this turn: refused":       /spent/.test(String(c.J.legal(m, A, 0) || "")),
+      "at 0 action points, a hand card: refused": !!c.J.legal(dry, {t: "play", uid: "vb", from: "hand"}, 0),
+      "…the banished card is cast, and deals": 20 - k.sides[1].hp
+    };
+  },
+  want: {
+    "energy before / after": [4, 0],
+    "offered for X = 4": ["Emeritus Scolding"],
+    "banished from hand": ["Emeritus Scolding"],
+    "a second use this turn: refused": true,
+    "at 0 action points, a hand card: refused": true,
+    "…the banished card is cast, and deals": 4
+  }
+},
+
+{
   name: "Whisper of the Oracle opts 4, goes again, and puts 4 energy counters on Blaze",
   why: "P6 — \"Opt 4 / Go again\". The go again is a GAIN (CR 5.3.5) the witness " +
        "does not count as an op, so it is read off the action point the seat keeps; " +
