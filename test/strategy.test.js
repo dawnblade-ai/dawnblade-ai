@@ -31,8 +31,10 @@ test("the S2 ledger: every row names its gate, its numbers and a verdict; a row 
   assert.ok(T.S2.length > 0, "the ledger is empty");
   for(const r of T.S2){
     for(const f of ["round", "hero", "feature", "gate", "policy", "result", "verdict", "ver"]) assert.ok(r[f] != null && r[f] !== "", `${r.gate}: no ${f}`);
-    assert.ok(/^SPX[A-Z]+$/.test(r.gate), `${r.gate}: not an SPX gate name`);
-    assert.ok(["VALIDATED", "tried"].includes(r.verdict), `${r.gate}: verdict ${r.verdict}`);
-    if(r.verdict === "tried") assert.ok(r.ref, `${r.gate}: a tried policy names no commit holding its code`);
+    /* an SPX gate, or (round 2 on) a knob: a DEFAULTS value of the policy handed to the hero's seat by tools/s2probe.js */
+    const knob = /^knob (\w+)=\d+$/.exec(r.gate);
+    assert.ok(/^SPX[A-Z]+$/.test(r.gate) || (knob && knob[1] in require("../engine/sparring.js").DEFAULTS), `${r.gate}: not an SPX gate name or a policy knob`);
+    assert.ok(["VALIDATED", "seat win", "tried"].includes(r.verdict), `${r.gate}: verdict ${r.verdict}`);
+    if(r.verdict !== "VALIDATED") assert.ok(r.ref, `${r.gate}: a policy not shipped names no commit or command holding its code`);
   }
 });

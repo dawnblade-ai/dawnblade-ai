@@ -58,7 +58,7 @@ const tp = g => g.turnPlayer != null ? g.turnPlayer : g.actor;
 
 /* ---------- one game: a feature row per seat ---------- */
 
-function observeGame(k0, k1, seed, first){
+function observeGame(k0, k1, seed, first, act){
   const g = S.match(k0, k1, seed, first);
   const st = [0, 1].map(() => ({turns: 0, dmg: 0, links: 0, long: 0, foeLinks: 0, blocked: 0, blockCards: 0, took: 0,
     arsPlay: 0, arsSet: 0, pitched: 0, blue: 0, rx: 0}));
@@ -101,7 +101,7 @@ function observeGame(k0, k1, seed, first){
       if(l !== lead){ lead = l; flip = {hp: [a.sides[0].hp, a.sides[1].hp], turn: [st[0].turns, st[1].turns]}; }
     }
   };
-  const r = S.play(g, 4000, {observe});
+  const r = S.play(g, 4000, {observe, act});            /* `act`: a caller's seat policy (tools/s2probe.js); default the rule AI */
   const n = r.game, w = n.over ? n.over.winner : null;
   if(!n.over) [0, 1].forEach(s => s === tp(n) && endTurn(n, s));
   const rows = [0, 1].map(s => {
@@ -113,7 +113,7 @@ function observeGame(k0, k1, seed, first){
       tookLink: x.foeLinks ? x.took / x.foeLinks : null,
       arsPlay: x.arsPlay / tn, arsSet: x.arsSet / tn, bluePitch: x.pitched ? x.blue / x.pitched : null,
       rxPlayed: x.rx, rxHeld: heldOf(n.sides[s]).filter(isRx).length,
-      flipLife: flip.hp[s], flipTurn: flip.turn[s]};
+      flipLife: flip.hp[s], flipTurn: flip.turn[s], held: heldOf(n.sides[s]).filter(isRx).map(c => c.name)};
   });
   return {rows, refusals: r.errs.length, viols: r.viols.length, stall: r.verdict === "STALL"};
 }
@@ -178,7 +178,8 @@ function runGrid(A, B, seeds, onGame){
 
 /* THE S2 LEDGER: every candidate S2 turned into a policy, and what the A/B said. DATA, written by the
    thread that measured it (the report prints it; a rerun keeps it). verdict: "VALIDATED" (shipped, with
-   its CALL_WHY key) or "tried" (not shipped; `ref` names the commit that holds the code). */
+   its CALL_WHY key), "seat win" (won the A/B on the hero's own seat, not shipped: the ladder decides; `ref` is the
+   command that reproduces it) or "tried" (not shipped; `ref` names the commit or probe that holds the code). */
 const S2 = [
   {round: 1, hero: "azalea", feature: "arsenal plays", gate: "SPXARSKEEP", ver: "8.14",
    policy: "on her own turn, with the arsenal ending empty, a payment passes over the attack the arsenal step would store",
@@ -188,6 +189,25 @@ const S2 = [
    policy: "an empty arsenal is loaded first by a piece that loads it from the hand and gives the point back (Death Dealer)",
    result: "Azalea's seat, 48 seeds, 768 games each arm: 445 -> 437 wins (noise); Death Dealer loads 51 -> 83 of 84 chances, arsenal plays per turn unmoved (0.97)",
    verdict: "tried", ref: "bdb6e27 (branch claude/upbeat-faraday-jlkbt6)"},
+  /* ROUND 2 (v8.17, handoff 91): the probe first (`tools/s2probe.js`, 64 games an arm: does the mechanism MOVE its
+     feature?), and the A/B (768 games an arm, the hero's seat only) only for a mover. A knob is a `DEFAULTS` value of
+     engine/sparring.js handed to the hero's seat alone; nothing here is shipped policy. */
+  {round: 2, hero: "prism", feature: "reactions held", gate: "SPXRXPUMP", ver: "8.17",
+   policy: "probe: the reaction gates off against on, Prism's seat (SPXPUMPSHORT and SPXRXPLAN the same)",
+   result: "probe, 64 games an arm: reactions held 0.36 -> 0.36 under every gate (no mover); what she holds at the end is Angelic Wrath (needs a Herald attack), Lay Low and Figment of Hope: no policy lever",
+   verdict: "tried", ref: "probe only: node tools/s2probe.js prism env:SPXRXPUMP 2"},
+  {round: 2, hero: "lyath", feature: "took/link", gate: "knob takeUpTo=1", ver: "8.17",
+   policy: "Lyath blocks any hit over 1 (the AI takes up to 3)",
+   result: "probe, 64 games an arm: took/link 1.19 -> 0.94 (moves), but wins 23 -> 8 and attacks/turn 0.85 -> 0.69: his hand is his offence; no A/B. handBlockers=3 does not move took/link (-0.13)",
+   verdict: "tried", ref: "probe only: node tools/s2probe.js lyath knob:takeUpTo=1 2"},
+  {round: 2, hero: "kayo", feature: "took/link", gate: "knob takeUpTo=2", ver: "8.17",
+   policy: "Kayo blocks any hit over 2 (the AI takes up to 3)",
+   result: "probe: took/link 1.27 -> 0.89 at takeUpTo=1 (moves); A/B, Kayo's seat, 24 seeds, 768 games an arm: 579 -> 613 wins (takeUpTo=1: 608); took/link 1.24 -> 0.95, block share 90% -> 94%. handBlockers=3 does not move it",
+   verdict: "seat win", ref: "node tools/s2probe.js kayo knob:takeUpTo=2 24"},
+  {round: 2, hero: "dash", feature: "blue pitch", gate: "knob maxPitch=3", ver: "8.17",
+   policy: "Dash may pitch three cards for one play (the AI pitches at most 2); the AI already pitches the highest pitch first",
+   result: "probe: blue pitch 48% -> 57% (moves; maxPitch=1 moves it down and loses 35 -> 22 of 64); A/B, Dash's seat, 24 seeds, 768 games an arm: 387 -> 470 wins; attacks/turn 1.75 -> 2.13, block share 87% -> 67%",
+   verdict: "seat win", ref: "node tools/s2probe.js dash knob:maxPitch=3 24"},
 ];
 
 const name = k => (W.HEROES.find(h => h.k === k) || {}).n || k;
@@ -220,7 +240,9 @@ function report(res, meta){
   L.push("");
   L.push("## S2 — the candidates turned into policies");
   L.push("");
-  L.push("Each row was A/B'd on the hero's own seat (the gate off against it on). Only VALIDATED rows ship and are taught.");
+  L.push("Round 1 A/B'd on the hero's own seat (the gate off against it on). From round 2, `tools/s2probe.js` first asks whether");
+  L.push("the mechanism MOVES its feature (64 games an arm), and only a mover is A/B'd. Only VALIDATED rows ship and are taught;");
+  L.push("a \"seat win\" won its hero's seat and waits for the full ladder.");
   L.push("");
   L.push("| round | hero | feature | gate | the policy | result | verdict |");
   L.push("|---|---|---|---|---|---|---|");
