@@ -204,10 +204,18 @@ const S2 = [
    policy: "Kayo blocks any hit over 2 (the AI takes up to 3)",
    result: "probe: took/link 1.27 -> 0.89 at takeUpTo=1 (moves); A/B, Kayo's seat, 24 seeds, 768 games an arm: 579 -> 613 wins (takeUpTo=1: 608); took/link 1.24 -> 0.95, block share 90% -> 94%. handBlockers=3 does not move it",
    verdict: "seat win", ref: "node tools/s2probe.js kayo knob:takeUpTo=2 24"},
+  {round: 2, hero: "seven seats", feature: "took/link", gate: "SPXTAKE2", ver: "8.18",
+   policy: "take a hit of 2 or less to the face, block anything bigger (takeUpTo 3 -> 2), on Iyslander, Bravo, Enigma, Kayo, Dorinthea, Blaze and Viserai; CALL_WHY blockTight",
+   result: "each hero's own seat, seeds 0-23, 384 games a seat, SPXTAKE2=none vs the hero: Iyslander 163 -> 197, Bravo 190 -> 215, Enigma 211 -> 235, Kayo 272 -> 293, Dorinthea 217 -> 237, Blaze 117 -> 135, Viserai 166 -> 182 (both halves gained); left out on seeds 0-11: Lyath -17, Azalea -11, Dash -8",
+   verdict: "VALIDATED"},
   {round: 2, hero: "dash", feature: "blue pitch", gate: "knob maxPitch=3", ver: "8.17",
    policy: "Dash may pitch three cards for one play (the AI pitches at most 2); the AI already pitches the highest pitch first",
    result: "probe: blue pitch 48% -> 57% (moves; maxPitch=1 moves it down and loses 35 -> 22 of 64); A/B, Dash's seat, 24 seeds, 768 games an arm: 387 -> 470 wins; attacks/turn 1.75 -> 2.13, block share 87% -> 67%",
    verdict: "seat win", ref: "node tools/s2probe.js dash knob:maxPitch=3 24"},
+  {round: 2, hero: "dash", feature: "blue pitch", gate: "SPXPITCH3", ver: "8.18",
+   policy: "pitch up to 3 cards for one play (maxPitch 2 -> 3), on Dash's seat only",
+   result: "Dash's seat, seeds 0-23, 384 games, SPXPITCH3=none vs dash: 187 -> 232 (both halves gained); every other seat lost or held on seeds 0-11 (Kayo -37, Bravo -20, Prism -18 of 192)",
+   verdict: "VALIDATED"},
 ];
 
 const name = k => (W.HEROES.find(h => h.k === k) || {}).n || k;

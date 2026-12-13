@@ -1,3 +1,15 @@
+## v8.18 — The AI plays each hero the way it wins (S2 round 2b)
+
+- **Dash pitches up to three cards for one play** (`SPXPITCH3`, her seat only). Her hand goes into the attack instead
+  of the wall: 187 -> 232 wins of 384 on her own seat (seeds 0-23, every foe, both orders). On every other seat it lost
+  or held (Kayo -37, Bravo -20 of 192), so it stays hers.
+- **Seven heroes block any hit above 2** (`SPXTAKE2`: Iyslander +34, Bravo +25, Enigma +24, Kayo +21, Dorinthea +20,
+  Blaze +18, Viserai +16 of 384; both 12-seed halves gained). The coach names it: "Block it. Even a small hit adds up
+  for this hero, so it takes 2 at most." Lyath, Azalea and Dash lost with it and keep taking a 3.
+- `engine/sparring.js`'s `seatCfg` is the one place a seat's knobs are settled (the policy and Sharp's block sets);
+  `seatGate` reads an SPX gate whose unset value is the MEASURED seat list. Drills: `test/seatknobs.test.js`. The S2
+  ledger (`tools/strategy.js`) marks both VALIDATED.
+
 ## v8.17 — Every card, every line: Viserai, Iyslander and Arakni (P8)
 
 - **Fixed: On the Horizon never looked at the top of your deck.** "When this defends, look at the top card of your

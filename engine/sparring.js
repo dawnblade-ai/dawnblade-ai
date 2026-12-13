@@ -197,11 +197,31 @@ const subGate = k => {
     return !!(sd && v.split(",").indexOf(sd.heroKey) >= 0);
   };
 };
+/* A KNOB GATE THAT SHIPS ON SOME SEATS ONLY (v8.18, S2 round 2b): read like `subGate`, except that unset means
+   the MEASURED seat list, not every seat ("none" = off, a hero list = those seats, "all" = every seat). */
+const seatGate = (k, seats) => {
+  const v = (typeof process !== "undefined" && process.env && process.env[k]) || "";
+  return (g, seat) => {
+    if(!fixOn(g, seat) || v === "none") return false;
+    if(v === "all") return true;
+    const sd = g && g.sides && g.sides[seat];
+    return !!(sd && (v ? v.split(",") : seats).indexOf(sd.heroKey) >= 0);
+  };
+};
+/* MEASURED (v8.18, each hero's own seat, seeds 0-23, 384 games a seat, `<GATE>=none` vs `<GATE>=<hero>`, every
+   foe on the shipped knobs; `tools/tourney.js`, then `TOURNEY_S0=12` for the second half; both halves gained):
+   SPXPITCH3 (pitch up to 3 for one play): Dash 187 -> 232. Every other seat lost or stayed in the noise on seeds 0-11
+   (Kayo -37, Bravo -20, Prism -18 of 192), so it ships on Dash alone: her Mechanologist hand is cheap to pitch and
+   her attacks want it all at once. SPXTAKE2 (take a hit of 2 or less, block above it): Iyslander 163 -> 197, Bravo
+   190 -> 215, Enigma 211 -> 235, Kayo 272 -> 293, Dorinthea 217 -> 237, Blaze 117 -> 135, Viserai 166 -> 182. Seats
+   left out on seeds 0-11: Lyath -17, Azalea -11, Dash -8 (the rest within 5). */
+const PITCH3_SEATS = ["dash"];
+const TAKE2_SEATS = ["iyslander", "bravo", "enigma", "kayo", "dorinthea", "blaze", "viserai"];
 const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate("SPXPAY"), idleOn = subGate("SPXIDLE"),
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), pitch3On = subGate("SPXPITCH3"), take2On = subGate("SPXTAKE2");
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -641,7 +661,7 @@ function nextBlocker(g, seat, o){
     return null;
   }
   if(card && !lethal && leak <= o.takeUpTo && num(card, "def") < leak) return null;   /* the best spare card leaves a leak */
-  return card ? tag(lethal ? (leak >= sd.hp ? "blockLethal" : "blockReach") : leak <= o.takeUpTo ? "blockSpare" : "blockHand", {t: "defend", uid: card.uid}) : null;
+  return card ? tag(lethal ? (leak >= sd.hp ? "blockLethal" : "blockReach") : leak <= o.takeUpTo ? "blockSpare" : leak <= DEFAULTS.takeUpTo ? "blockTight" : "blockHand", {t: "defend", uid: card.uid}) : null;
 }
 
 /* ---- the action phase -------------------------------------------------
@@ -2204,6 +2224,7 @@ const CALL_WHY = {
   wallRxPlan: "Keep your hand. The defence reaction you hold stops this hit by itself.",
   blockReach: "Block it all. You are low enough that one pump from their hand makes this hit lethal.",
   blockHand: "Block with your best defender. This hit is too big to take.",
+  blockTight: "Block it. Even a small hit adds up for this hero, so it takes 2 at most.",   /* SPXTAKE2, v8.18 */
   blockSpare: "Block with a spare card. Your next turn cannot spend a hand this big, so the extra card stops this whole hit for free.",
   rxShort: "Hold the pump. Even with it the hit can't get past their blocks, so the card waits for an attack it can land.",
   rxHold: "Hold it. Your blocks already stop this whole hit, so the card stays in your hand.",
