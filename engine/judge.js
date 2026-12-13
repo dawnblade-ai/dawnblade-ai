@@ -1403,6 +1403,12 @@ function legalBody(g, a, seat){
      action, NOT a priority action. It is the one thing a seat may do
      while the other holds priority, and therefore the one moment both
      seats can legally act at once. That is why net.js needs a sequencer. */
+  /* A DEFENDING CARD'S OWN TEXT DOES NOTHING (P5d): a defending action card is not resolved, so its resolution
+     abilities never run; only a defending trigger ("when this defends", `effects.js`'s defend payloads) and the
+     defense statics the wall reads answer. Driven in test/cr1b.test.js.
+     CR 1.7.4a (verbatim): "An ability of a non-permanent defending card is non-functional unless the ability is an
+     activated ability that specifies it can be activated when the card is defending, a triggered ability with a
+     trigger condition that includes the card defending, or a static ability that is stated as an exception." */
   if(a.t === "defend"){
     if(!P.canDeclareDefenders(g, seat)) return "not your defend step";
     /* CR 7.3.2a — only a HERO attack-target may have cards declared for
@@ -1571,6 +1577,19 @@ function legalBody(g, a, seat){
        heroes print one, and the route was built in `Battle` (v2.63), so
        none of the four could be activated here. `handAbilityOK` is the
        shared question and `activateHandAbility` the shared body. */
+    /* AN ACTIVATED ABILITY OF A PRIVATE CARD (P5d). The rule: an ability works from a public card in the arena; a hand
+       ability is the exception, because its cost ("Discard this") can only be paid from the hand. The layer it makes
+       resolves after its source has left (test/handability.test.js).
+       CR 1.7.4 (verbatim): "An activated ability can only be activated when it is functional. A resolution or static
+       ability only generates its effects when it is functional. An ability is functional when its source is public and
+       in the arena; otherwise, it is non-functional, with the following exceptions:"
+       CR 1.7.4b (verbatim): "An activated ability is functional if its cost can only be paid, or it explicitly
+       specifies it can be activated, when the source is private or outside the arena, and the source meets that
+       condition."
+       CR 1.7.1a (verbatim): "The source of an ability is the card or token that has that ability. The source of an
+       ability of an activated-layer or triggered-layer is the same as the source of the ability that created that
+       layer. Activated-layers and triggered-layers exist independently of their source - if the source of an
+       activated-layer or triggered-layer ceases to exist, it does not prevent the resolution of that layer." */
     if(a.from === "hand"){
       const hi = find(sd.hand, a.uid);
       if(hi < 0) return "card is not in your hand";
@@ -5655,6 +5674,25 @@ function holdPlay(g, card, zone, seat, window, target){
      Runechant destroyed in the window (Runebleed Robe) charged it again. The price is read here, off
      the state the payment just covered, and `execute` charges exactly it (`_heldPrice`). */
   const price = PR.effCost(card, sd, PR.costCtx(g, seat));
+  /* A LAYER (chapter 1, section 6; P5d). Every layer the table makes is this one: a card-layer (the card itself) or
+     an activated-layer (the card whose ability was activated, or its "— ability" stand-in), owned and controlled by `seat`, the
+     player who played or activated it. It exists only here on the stack; `resolveHeld` takes it off as it resolves.
+     Triggered effects make no layer (`triggers-resolve-in-place` in tools/approx.js). Driven in
+     test/cr1b.test.js.
+     CR 1.6.1 (verbatim): "A layer is an object on the stack that is yet to be resolved. Card-layers,
+     activated-layers, and triggered-layers are layers."
+     CR 1.6.1a (verbatim): "The owner of a card-layer is the player who owns the card. The owner of an
+     activated-layer is the player who activated the activated ability. The owner of a triggered-layer is the player
+     who controlled the source of the triggered effect when the triggered-layer was created, or player who owned the
+     source if there was no controller."
+     CR 1.6.1b (verbatim): "The controller of a layer is the player that put it on the stack."
+     CR 1.6.2 (verbatim): "There are 3 categories of layers: card-, activated-, and triggered-layers."
+     CR 1.6.2a (verbatim): "A card-layer is a layer represented by a card on the stack."
+     CR 1.6.2b (verbatim): "An activated-layer is a layer created by an activated ability. An activated-layer is
+     created on the stack, and then can only exist on the stack."
+     CR 1.7.1b (verbatim): "The controller of an activated-layer is the player who activated its source. The
+     controller of a triggered-layer is the player who controlled its source when it triggered - if the source has no
+     controller, the controller of the triggered-layer is player who owns the source." */
   const layer = {k: "play", label: shown + aimed + " (on the stack)", seat, card, zone, window,
                  target: target || null, decl, res: sd.res || 0, lifted, frostAt, price};
   n = {...n, stack: [...(n.stack || []), layer],
@@ -5707,6 +5745,10 @@ function canRespond(g, s){
    played. `_resolvingHeld` stops `commitPlay` holding it a second time. */
 /* CR 7.1.1, 7.1.3: an attack held here is the Layer Step (the attack unresolved as a layer, no attack queued); when
    the stack empties the held attack resolves into the Attack Step (`P.declareAttack`). */
+/* A RESOLUTION ABILITY WORKS AS ITS LAYER RESOLVES (P5d): `commitPlay` below runs the card's ops now, never while
+   it waits (test/cr1b.test.js).
+   CR 1.7.4c (verbatim): "A resolution ability is functional when its source object resolves as a layer on the
+   stack, otherwise, it is non-functional." */
 function resolveHeld(g){
   const L = g.stack[g.stack.length - 1];
   let n = {...g, stack: g.stack.slice(0, -1)};

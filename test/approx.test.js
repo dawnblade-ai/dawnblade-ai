@@ -303,7 +303,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
      (stated). */
   /* 90 -> 91 AT v8.13 (P5b3, chapter 6's triggered effects): `triggers-resolve-in-place` (stated). */
   /* 91 -> 92 AT v8.20 (P5c, chapter 1 sections 0-4): `attack-forms-the-pool-lacks` (stated). */
-  assert.equal(Object.keys(APPROX).length, 92, "record count moved");
+  /* 92 -> 94 AT v8.21 (P5d, chapter 1 sections 5-7): `abilities-the-pool-lacks`, `modes-read-from-the-target` (stated). */
+  assert.equal(Object.keys(APPROX).length, 94, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -377,7 +378,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 48, "stated count moved");   /* v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 50, "stated count moved");   /* v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1450,6 +1451,25 @@ probe("attack-forms-the-pool-lacks", () => {
   const makes = nm => ps.some(c => c.name !== nm && new RegExp("\\b" + nm + "\\b").test(c.tx || ""));
   assert.equal(makes("Bait"), false, "a pool card now creates Bait: its restriction must refuse attacks (CR 1.4.6)");
   assert.equal(makes("Ash"), false, "a pool card now creates Ash: it is a permanent CR 1.3.3 names (types.PERMANENT_SUBTYPES)");
+});
+
+probe("abilities-the-pool-lacks", () => {
+  const ps = pool();
+  assert.deepEqual(named(ps, /\bmacro\b/i), [], "a pool card names a macro (CR 1.5)");
+  assert.deepEqual([...new Set(ps.filter(c => (c.ty || []).includes("Macro")).map(c => c.name))], [], "a pool card is a macro (CR 1.5.1)");
+  assert.deepEqual(named(ps, /\bthis would (be put|leave|be destroyed|be banished|be discarded|go)\b/i), [],
+    "a pool card replaces its own zone change (CR 1.7.4j)");
+  assert.deepEqual(named(ps, /(if (you|they) do|this way)[\s\S]*(if (you|they) do|this way)/i), [],
+    "a pool card chains two connected pairs (CR 1.7.6a)");
+  assert.deepEqual(named(ps, /\bEssence of\b|\bSpecialization\b/), ["Blasmophet, Levia Consumed", "Briar", "Crow's Nest",
+    "Herald of Judgment", "Ice Eternal", "Iyslander", "Knucklehead", "Levia, Redeemed", "V of the Vanguard"],
+    "the pool's meta-static abilities moved: are the precon lists still legal (CR 1.7.4d)?");
+});
+
+probe("modes-read-from-the-target", () => {
+  const ps = pool();
+  assert.deepEqual(named(ps, /\bchoose \d/i), ["Pummel", "Two Sides to the Blade"], "a new modal card (CR 1.7.5a)");
+  assert.deepEqual(named(ps, /\bchoose (?!1\b)\d/i), [], "a modal card chooses more than one mode (CR 1.7.5b, 1.7.5c, 1.7.5e)");
 });
 
 probe("one-game-two-seats", () => {

@@ -102,7 +102,7 @@ test("a Frostbite is an AURA, so the generic aura questions can finally see it",
   assert.equal(P.isFrostbite({card: tok("Runechant")}), false, "and it is not a Runechant");
 });
 
-test("effCost charges an additional {r} PER Frostbite", {skip}, () => {
+test("effCost charges an additional {r} PER Frostbite: a static in the arena (CR 1.7.4h)", {skip}, () => {
   const c = {cost: 2, tx: "", tt: "Wizard Action"};
   assert.equal(P.effCost(c, side({board: []})), 2, "no Frostbite, printed cost");
   assert.equal(P.effCost(c, side({board: [frostEntry(1)]})), 3);

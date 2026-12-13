@@ -163,11 +163,15 @@ test("crindex — the verdict counts are pinned", () => {
      hero, card-pool, object, card, permanent and attack are, each cited at its engine site and driven in
      test/cr1.test.js; the drill-only eight are the five `attack-forms-the-pool-lacks` names (test/approx.test.js) and
      the supertype lists, hybrids and Essence the card-pool drill reads (CR 2.11.6a, 2.14.1b, 8.3.16). */
-  assert.equal(rs.length, 342, "the number of distinct CR rules this project cites moved");
+  /* 342 -> 380, 299 -> 328 guarded and 40 -> 49 drill-only AT v8.21 (P5d, chapter 1 sections 5 to 7): layers and
+     abilities, each cited at its engine site and driven in test/cr1b.test.js or beside its card (handability, defstatic,
+     frostbite, parser, kayo, rxtarget, loot); the new drill-only nine are named by the `abilities-the-pool-lacks` and
+     `modes-read-from-the-target` probes' messages in test/approx.test.js. */
+  assert.equal(rs.length, 380, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  299, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  328, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 40, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 49, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

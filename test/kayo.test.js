@@ -231,7 +231,7 @@ test("discardRandom is SEEDED — same seed, same card", {skip}, () => {
   assert.ok(a.rng.n > 0, "the seeded stream was consumed, not Math.random");
 });
 
-test("Reincarnate discarded at random goes to the DECK BOTTOM, not the graveyard", {skip}, () => {
+test("Reincarnate discarded at random goes to the DECK BOTTOM, not the graveyard: a trigger met outside the arena (CR 1.7.4i)", {skip}, () => {
   const b = kayoBuild();
   const out = runOps(game([card("Reincarnate")]), [["discardRandom", 1]], "probe");
   assert.equal(out.sides[0].grave.length, 0, "it never reaches the graveyard — its own printed text says so");

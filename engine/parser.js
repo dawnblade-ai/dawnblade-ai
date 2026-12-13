@@ -366,6 +366,13 @@ const perCountKey = (tab, phrase) => {
 function quotedText(txt){
   const g = txt.match(/\band (["\u201c\u2018'])(.+?)\1/) || txt.match(/\band ["\u201c](.+?)["\u201d]/);
   if(g) return g[2] != null ? g[2] : g[1];
+  /* AN ADDED PAIR (P5d): the Loot cards add both abilities of a connected pair at once, so they are connected on the
+     attack they are added to (test/loot.test.js).
+     CR 1.7.6c (verbatim): "If an effect adds a connected ability pair (both the leading and following abilities) to
+     an object, they are connected on that object and the added following ability will only refer to the added
+     leading ability. If only one of the abilities is added, or both abilities are added by separate effects, then
+     they are not connected on the object they are added to."
+     CR 1.7.7 (verbatim): "The abilities of an object can be modified." */
   /* A RIDER-ONLY GRANT HAS NO "and" (v3.45). "Your next Pirate ally attack
      this turn gets \"…\"" is the whole card, so the anchor every other
      shape leans on is simply absent — and this returned null, which meant
@@ -4942,6 +4949,22 @@ function applyOverride(card, fx){
   fx.overrideApplied = key;
 }
 
+/* WHAT AN ABILITY IS (P5d). `fxParse` reads a card's rules text into its base abilities: activated ones
+   (`handAbility`, and the weapon or ally attack judge.js reads off the type), resolution ones (`ops`, run by
+   `execute` as the layer resolves) and static ones (`countsAs`, cost changes, keywords). Driven in
+   test/cr1b.test.js.
+   CR 1.7.1 (verbatim): "An ability is a property of an object that influences the game by generating effects or by
+   creating a layer on the stack that resolves and generates effects. The base abilities of a non-token card are
+   determined by its rules text. The base abilities of a token card, macro, or non-card layer are defined by a
+   rule, or the effect or ability that created it."
+   CR 1.7.2 (verbatim): "If an object has an ability as a property, it is considered a card with that ability. If
+   the ability is a base ability, it is considered a card with that base ability."
+   CR 1.7.3 (verbatim): "There are three categories of abilities: activated abilities, resolution abilities, and
+   static abilities. An ability is categorized based on how it generates effects."
+   CR 1.7.3a (verbatim): "Activated abilities can be activated by a player to put an activated-layer on the stack."
+   CR 1.7.3b (verbatim): "Resolution abilities generate effects when a layer with the ability resolves on the
+   stack."
+   CR 1.7.3c (verbatim): "Static abilities simply generate effects." */
 function fxParse(card){
   const key = norm(card.name)+"|"+(card.pitch||0);
   if(FXMEMO.has(key)) return FXMEMO.get(key);
@@ -5317,6 +5340,8 @@ function fxParse(card){
     /* CR 5.4.7: "A while-static ability is a static ability with a condition that makes it functional under
        specified circumstances." CR 5.4.7a: "A while-static ability is functional when its while-condition is
        met and when its source is public". Driven in test/defstatic.test.js. */
+    /* (P5d) The same rule in chapter 1:
+       CR 1.7.4g (verbatim): "A while-static ability is functional when its while-condition is met." */
     /* "while this is defending an ATTACK ACTION CARD WITH COST N" — Wax On
        x3. A property of the incoming attack, like the weapon test, so the
        caller supplies the card. The COST IS READ OFF THE CLAUSE rather
@@ -5715,6 +5740,9 @@ function fxParse(card){
      `isRunechant` is the one reader. */
   for(let ci = 0; ci < clauses.length; ci++){
     if(handled.has(ci)) continue;
+    /* A PROPERTY-STATIC (P5d): the card counts as a Runechant wherever it is (test/cr1b.test.js reads it in a hand).
+       CR 1.7.4f (verbatim): "A property-static ability is functional when its source is in any zone or outside the
+       game." */
     const cm = clauses[ci].match(/^this counts as an? ([a-z][a-z' -]*?)\.?$/i);
     if(!cm || !/^runechant$/i.test(cm[1])) continue;   /* only the object a reader asks about */
     fx.countsAs = cm[1].toLowerCase();
@@ -8606,6 +8634,10 @@ const auraCount = sd => (sd && sd.board) ? sd.board.filter(isAura).length : 0;
 const rCost = s => /^\d+$/.test(String(s||"")) ? +s : (String(s||"").match(/\{r\}/g)||[]).length;
 
 const isFrostbite = b => !!(b && b.card && norm(b.card.name) === "frostbite");
+/* A STATIC IN THE ARENA (P5d): Frostbite's tax counts only the Frostbites on the board, public and in the arena;
+   it works from the moment the token enters. Driven in test/frostbite.test.js.
+   CR 1.7.4h (verbatim): "A static ability is functional when its source resolves as a layer on the stack and/or as
+   its source enters the arena." */
 const frostCount = sd => (sd && sd.board) ? sd.board.filter(isFrostbite).length : 0;
 
 /* FRAILTY IS A BOARD FACT TOO (v3.09), read the same way frostbite's tax
@@ -9098,6 +9130,10 @@ function costTaxes(c, sd, o, route){
        + (isActivation(c, route) ? 0 : (o.costTax || 0));
 }
 
+  /* A PLAY-STATIC (P5d): "This costs {r} less to play" is read here, off the card being played
+     (test/parser.test.js's runeRed drill).
+     CR 1.7.4e (verbatim): "A play-static ability is functional when its source is public in any zone and when it is
+     played." */
 function effCost(c,sd,o){
   o = o || {};
   /* AND WHAT A BANISH-RIDER STAMPED ON THE CARD ITSELF (v3.92) — Rising

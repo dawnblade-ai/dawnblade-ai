@@ -286,7 +286,7 @@ test("a side with no hist at all does not crash, and does not buff", {skip}, () 
   assert.equal(E.defendValue({board: []}, sigil(), {}), 3);
 });
 
-test("Wax On reads the INCOMING attack — its type and its cost (CR 5.4.7, 5.4.7a)", {skip}, () => {
+test("Wax On reads the INCOMING attack — its type and its cost (CR 5.4.7, 5.4.7a, 1.7.4g)", {skip}, () => {
   P.fxReset();
   const s = {board: []};
   assert.equal(E.defendValue(s, waxOn(), {atkCard: atkAction(0)}), waxOn().def + 2,

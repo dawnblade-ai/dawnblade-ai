@@ -40,7 +40,7 @@ const linkOf = (atk, extra) => ({pend: Object.assign({card: {...atk, uid: "a1"},
                                                        ga: false, ops: [], onHit: []}, extra || {}),
                                  stack: []});
 
-test("a MODAL card has a target when any mode it can read matches — and none when no mode does", {skip}, () => {
+test("a MODAL card has a target when any mode it can read matches — and none when no mode does (CR 1.7.5, 1.7.5d)", {skip}, () => {
   H.db();
   const pummel = H.card("Pummel", 1);
   /* mode 2: attack action card with cost 2 or more */

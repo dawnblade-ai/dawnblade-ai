@@ -152,7 +152,7 @@ test("driven: Loot the Hold — a hand to take from pays the Gold", {skip}, () =
   assert.equal(golds(out), 1, "and the Gold is created");
 });
 
-test("driven: Loot the Hold — an EMPTY hand pays nothing", {skip}, () => {
+test("driven: Loot the Hold — an EMPTY hand pays nothing: the following ability fails (CR 1.7.6, 1.7.6b)", {skip}, () => {
   /* THE WHOLE POINT OF THE GATE. Read unconditionally the Gold arrives
      off a discard that never happened — stronger than printed, and the
      direction that steals games. */
@@ -186,7 +186,7 @@ test("driven: neither card fires its payload ON PLAY", {skip}, () => {
   assert.equal(golds(b), 0);
 });
 
-test("driven: the grant WAITS for a Pirate ally and is not spent by anything else",
+test("driven: the grant WAITS for a Pirate ally and is not spent by anything else: an added connected pair (CR 1.7.6c, 1.7.7)",
      {skip}, () => {
   /* A qualified grant that does not match is not spent, it waits (v2.30,
      v3.31) — and go again is the most valuable keyword in the game to

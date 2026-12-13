@@ -656,9 +656,9 @@ const APPROX = {
       "the event. The probe pins the pool's 'instead' and 'enters the arena with' printings and the absences."},
 
 "triggers-resolve-in-place": {
-  status:"stated", cr:"CR 6.6.1 CR 6.6.1c CR 6.6.1d CR 6.6.2 CR 6.6.2a CR 6.6.4 CR 6.6.5 CR 6.6.5f CR 6.6.6 CR 6.6.6a",
+  status:"stated", cr:"CR 6.6.1 CR 6.6.1c CR 6.6.1d CR 6.6.2 CR 6.6.2a CR 6.6.4 CR 6.6.5 CR 6.6.5f CR 6.6.6 CR 6.6.6a CR 1.6.2c",
   board:"both", since:"v8.13", swept:"v8.13",
-  claim:"A triggered effect makes no triggered-layer. When its event happens, its abilities run where the engine "+
+  claim:"A triggered effect makes no triggered-layer (CR 1.6.2c). When its event happens, its abilities run where the engine "+
         "makes the event (a play, a hit, a removal, the start or end of a phase), and its parameters are chosen "+
         "there. An inline trigger ('When [CONDITION] [EFFECT]') is read as a conditional discrete effect, once, as "+
         "it is generated (CR 6.1.3, drilled). A trigger whose condition is met but whose ability finds nothing "+
@@ -683,6 +683,27 @@ const APPROX = {
       "Phoenix Flame) start it inside their own supertypes; no pool card destroys or banishes an attacking weapon, ally or aura mid-chain; and Bait, "+
       "the one card that prints 'You can't play or activate cards you own', is a token no pool card creates. "+
       "The probe scans the pinned pool for each, so a re-pin that brings one in turns it red."},
+
+"abilities-the-pool-lacks": {
+  status:"stated", cr:"CR 1.5.1 CR 1.5.1a CR 1.5.2 CR 1.5.3 CR 1.7.4d CR 1.7.4j CR 1.7.6a", board:"both", since:"v8.21", swept:"v8.21",
+  claim:"Four things chapter 1 (sections 5 to 7) defines are never built, because no pool card reaches them: a macro "+
+        "(CR 1.5), a replacement effect whose condition is its own source moving zones (CR 1.7.4j), and an ability that "+
+        "is both the following ability of one connected pair and the leading ability of another (CR 1.7.6a). A "+
+        "meta-static ability (Essence, Specialization: CR 1.7.4d) is never asked by the engine: the decks are the "+
+        "printed precon lists, and test/cr1.test.js's card-pool drill reads Essence outside the game.",
+  why:"No pool card is a Macro or prints 'If this would' about its own zone change, and no pool text chains two "+
+      "'if you do' or 'this way' clauses. The probe scans the pinned pool for each and pins the Essence and "+
+      "Specialization cards, so a re-pin that brings one in turns it red."},
+
+"modes-read-from-the-target": {
+  status:"stated", cr:"CR 1.7.5a CR 1.7.5b CR 1.7.5c CR 1.7.5e", board:"both", since:"v8.21", swept:"v8.21",
+  claim:"A modal card's mode is not declared as it is put on the stack (CR 1.7.5a): the one mode whose printed "+
+        "target restriction the attack meets is found as it resolves (`effects.js`, beside `fx.modes`), and the "+
+        "card is refused before it leaves the hand if no mode can be met. Choosing several modes, or the same mode "+
+        "twice (CR 1.7.5b, 1.7.5c), and a mode count set by a condition (CR 1.7.5e) are never built.",
+  why:"The pool's only modal cards are Pummel and Two Sides to the Blade, both 'Choose 1', and each one's two "+
+      "restrictions are disjoint (a weapon attack, an attack action card), so the target declared at play already "+
+      "fixes the mode. The probe pins both cards and 'Choose 1'."},
 
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",

@@ -65,7 +65,7 @@ test("exactly six pool cards print a hand ability, and nothing is named", {skip}
 
 /* ---- THE ROUTE, AT THE TABLE ------------------------------------------- */
 
-test("a hand ability resolves at the table, and the card pays for itself", {skip}, () => {
+test("a hand ability resolves at the table, and the card pays for itself: functional in a hand, its layer outlives its source (CR 1.7.1a, 1.7.3a, 1.7.4b)", {skip}, () => {
   const at = {...card("Arcane Twining", 3), uid: "h1"};
   const g = table([at, {uid: "x1", name: "Spare", pitch: 1, def: 2}]);
   assert.equal(J.legal(g, {t: "activate", uid: "h1", from: "hand"}, 0), null,

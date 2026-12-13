@@ -1,3 +1,17 @@
+## v8.21 — CR chapter 1, sections 5 to 7: layers and abilities (P5d)
+
+- **The forty-one rules of chapter 1, sections 5 to 7, that the census listed as GAP are 0** (chapter 1: 139 -> 98). No
+  play changed: every rule the engine obeys is now quoted verbatim at the site that does it. New `test/cr1b.test.js`
+  (3 drills): a card-layer and an activated-layer wait on the stack, owned and controlled by the seat that put them
+  there, and a resolution ability works only as its layer resolves; abilities read into activated, resolution and static
+  kinds, a property-static working from a hand; a defending action card's own text never runs. Drills already beside
+  their cards now name their rules: a hand ability (1.7.4b, 1.7.1a), Wax On's while-static (1.7.4g), Frostbite (1.7.4h),
+  the play-static discount (1.7.4e), Reincarnate (1.7.4i), Pummel's modes (1.7.5, 1.7.5d), the Loot cards' connected
+  pair (1.7.6, 1.7.6b, 1.7.6c, 1.7.7).
+- **Ledger:** new stated `abilities-the-pool-lacks` (macros, a self zone-change replacement, a chained connected pair,
+  meta-statics) and `modes-read-from-the-target` (a modal card's mode is found from its target, not declared); CR 1.6.2c
+  joins `triggers-resolve-in-place`. Each probe scans the pinned pool.
+
 ## v8.20 — CR chapter 1, sections 0 to 4: what a player, a card and an attack are (P5c)
 
 - **A counter on an attacking weapon or aura now reaches the attack.** CR 1.4.3d (verbatim): "If an effect applies to an

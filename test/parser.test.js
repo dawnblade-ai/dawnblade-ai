@@ -398,7 +398,7 @@ const runeBoard = n => ({board: Array.from({length:n}, (_,i) =>
 
 /* ---------- runechant cost reduction ---------- */
 
-test("runeRed / effCost — 'costs less per runechant' discounts, floored at 0", () => {
+test("runeRed / effCost — 'costs less per runechant' discounts, floored at 0: a play-static (CR 1.7.4e)", () => {
   const card = {cost:3, tx:"This costs {1} less for each Runechant you control."};
   assert.equal(P.runeRed(card), 1);
   assert.equal(P.effCost(card, runeBoard(2)), 1);

@@ -20,7 +20,7 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 
 | chapter | rules | not relevant | guarded | approx-ledger | cited-only | drill-only | GAP |
 |---|---|---|---|---|---|---|---|
-| 1 Game Concepts | 219 | 2 | 54 | 24 | 0 | 0 | 139 |
+| 1 Game Concepts | 219 | 2 | 83 | 36 | 0 | 0 | 98 |
 | 2 Object Properties | 98 | 0 | 4 | 2 | 0 | 4 | 88 |
 | 3 Zones | 109 | 1 | 10 | 2 | 0 | 0 | 96 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
@@ -29,7 +29,7 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 37 | 7 | 0 | 4 | 291 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 311 | 162 | 1 | 13 | 614 |
+| **all** | 1203 | 102 | 340 | 174 | 1 | 13 | 573 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -48,55 +48,14 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 1 — Game Concepts
 
-**guarded (54):** 1.0.1, 1.0.1a, 1.0.2, 1.0.2a (via 1.0.2), 1.0.2b (via 1.0.2), 1.1.1, 1.1.1a, 1.1.2, 1.1.2a, 1.1.2b, 1.1.3, 1.1.3b, 1.1.4, 1.1.4a, 1.1.5, 1.1.6, 1.2.1, 1.2.1a, 1.2.1b, 1.2.2, 1.2.2a, 1.2.2b, 1.2.2c, 1.2.2d, 1.2.2e, 1.2.2f, 1.2.2g, 1.2.2h (via 1.2.2), 1.2.4, 1.3.1, 1.3.1a, 1.3.1b, 1.3.2, 1.3.2a, 1.3.2b, 1.3.2c, 1.3.2d, 1.3.3, 1.3.3a, 1.3.3b, 1.4.1, 1.4.1a, 1.4.1b, 1.4.2, 1.4.2a, 1.4.3, 1.4.3a, 1.4.3b, 1.4.3d, 1.4.3e, 1.4.5a, 1.8.3 (via 1.8.3b), 1.8.3b, 1.15.3
+**guarded (83):** 1.0.1, 1.0.1a, 1.0.2, 1.0.2a (via 1.0.2), 1.0.2b (via 1.0.2), 1.1.1, 1.1.1a, 1.1.2, 1.1.2a, 1.1.2b, 1.1.3, 1.1.3b, 1.1.4, 1.1.4a, 1.1.5, 1.1.6, 1.2.1, 1.2.1a, 1.2.1b, 1.2.2, 1.2.2a, 1.2.2b, 1.2.2c, 1.2.2d, 1.2.2e, 1.2.2f, 1.2.2g, 1.2.2h (via 1.2.2), 1.2.4, 1.3.1, 1.3.1a, 1.3.1b, 1.3.2, 1.3.2a, 1.3.2b, 1.3.2c, 1.3.2d, 1.3.3, 1.3.3a, 1.3.3b, 1.4.1, 1.4.1a, 1.4.1b, 1.4.2, 1.4.2a, 1.4.3, 1.4.3a, 1.4.3b, 1.4.3d, 1.4.3e, 1.4.5a, 1.6.1, 1.6.1a, 1.6.1b, 1.6.2, 1.6.2a, 1.6.2b, 1.7.1, 1.7.1a, 1.7.1b, 1.7.2, 1.7.3, 1.7.3a, 1.7.3b, 1.7.3c, 1.7.4, 1.7.4a, 1.7.4b, 1.7.4c, 1.7.4e, 1.7.4f, 1.7.4g, 1.7.4h, 1.7.4i, 1.7.5, 1.7.5d, 1.7.6, 1.7.6b, 1.7.6c, 1.7.7, 1.8.3 (via 1.8.3b), 1.8.3b, 1.15.3
 
-**approx-ledger (24):** 1.1.3a, 1.2.3, 1.2.3a, 1.2.3b, 1.2.3c, 1.2.3d, 1.3.4, 1.4.3c, 1.4.4, 1.4.4a, 1.4.4b, 1.4.5, 1.4.5b (via 1.4.5), 1.4.5c (via 1.4.5), 1.4.6, 1.8.5, 1.8.5a (via 1.8.5), 1.8.5b (via 1.8.5), 1.8.5c (via 1.8.5), 1.8.5d (via 1.8.5), 1.8.5e (via 1.8.5), 1.8.5f (via 1.8.5), 1.8.8, 1.8.9
+**approx-ledger (36):** 1.1.3a, 1.2.3, 1.2.3a, 1.2.3b, 1.2.3c, 1.2.3d, 1.3.4, 1.4.3c, 1.4.4, 1.4.4a, 1.4.4b, 1.4.5, 1.4.5b (via 1.4.5), 1.4.5c (via 1.4.5), 1.4.6, 1.5.1, 1.5.1a, 1.5.2, 1.5.3, 1.6.2c, 1.7.4d, 1.7.4j, 1.7.5a, 1.7.5b, 1.7.5c, 1.7.5e, 1.7.6a, 1.8.5, 1.8.5a (via 1.8.5), 1.8.5b (via 1.8.5), 1.8.5c (via 1.8.5), 1.8.5d (via 1.8.5), 1.8.5e (via 1.8.5), 1.8.5f (via 1.8.5), 1.8.8, 1.8.9
 
-**GAP (139):**
+**GAP (98):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
-| 1.5.1 |  | A macro is a non-card object in the arena. |
-| 1.5.1a |  | A macro has no owner. |
-| 1.5.2 |  | A macro cannot be and is not considered part of a player's card-pool. |
-| 1.5.3 |  | If a macro leaves the arena, it is removed from the game. |
-| 1.6.1 |  | A layer is an object on the stack that is yet to be resolved. Card-layers, activated-layers, and triggered-layers are layers. |
-| 1.6.1a |  | The owner of a card-layer is the player who owns the card. The owner of an activated-layer is the player who activated the activated ability. The owner of a tr… |
-| 1.6.1b |  | The controller of a layer is the player that put it on the stack. |
-| 1.6.2 |  | There are 3 categories of layers: card-, activated-, and triggered-layers. |
-| 1.6.2a |  | A card-layer is a layer represented by a card on the stack. |
-| 1.6.2b |  | An activated-layer is a layer created by an activated ability. An activated-layer is created on the stack, and then can only exist on the stack. |
-| 1.6.2c |  | A triggered-layer is a layer created by a triggered effect. A triggered-layer is created before it is put on the stack, and then can only exist on the stack. |
-| 1.7.1 |  | An ability is a property of an object that influences the game by generating effects or by creating a layer on the stack that resolves and generates effects. T… |
-| 1.7.1a |  | The source of an ability is the card or token that has that ability. The source of an ability of an activated-layer or triggered-layer is the same as the sourc… |
-| 1.7.1b |  | The controller of an activated-layer is the player who activated its source. The controller of a triggered-layer is the player who controlled its source when i… |
-| 1.7.2 |  | If an object has an ability as a property, it is considered a card with that ability. If the ability is a base ability, it is considered a card with that base … |
-| 1.7.3 |  | There are three categories of abilities: activated abilities, resolution abilities, and static abilities. An ability is categorized based on how it generates e… |
-| 1.7.3a |  | Activated abilities can be activated by a player to put an activated-layer on the stack. |
-| 1.7.3b |  | Resolution abilities generate effects when a layer with the ability resolves on the stack. |
-| 1.7.3c |  | Static abilities simply generate effects. |
-| 1.7.4 |  | An activated ability can only be activated when it is functional. A resolution or static ability only generates its effects when it is functional. An ability i… |
-| 1.7.4a |  | An ability of a non-permanent defending card is non-functional unless the ability is an activated ability that specifies it can be activated when the card is d… |
-| 1.7.4b |  | An activated ability is functional if its cost can only be paid, or it explicitly specifies it can be activated, when the source is private or outside the aren… |
-| 1.7.4c |  | A resolution ability is functional when its source object resolves as a layer on the stack, otherwise, it is non-functional. |
-| 1.7.4d |  | A meta-static ability is functional outside the game. |
-| 1.7.4e |  | A play-static ability is functional when its source is public in any zone and when it is played. |
-| 1.7.4f |  | A property-static ability is functional when its source is in any zone or outside the game. |
-| 1.7.4g |  | A while-static ability is functional when its while-condition is met. |
-| 1.7.4h |  | A static ability is functional when its source resolves as a layer on the stack and/or as its source enters the arena. |
-| 1.7.4i |  | A triggered-static ability with a triggered condition where its source's origin is outside the arena, or a triggered condition which can typically only be met … |
-| 1.7.4j |  | A static ability, with a replacement effect with a condition where its source is moves zones, or a condition which can typically only be met when its source is… |
-| 1.7.5 |  | A modal ability is a choice of modes, where each mode is a base ability the source could have. A modal ability typically contains the phrase "choose [X] [CONDI… |
-| 1.7.5a |  | Modes of the source are declared as the source is added as a layer on the stack. |
-| 1.7.5b |  | If the modal ability allows the player to select two or more modes, they cannot select the same mode more than once, unless specified by the ability. If the pl… |
-| 1.7.5c |  | If the same mode is selected more than once, the modes are considered separate and do not create a multi-event. If the mode contains a targeted effect, the sam… |
-| 1.7.5d |  | Once the modes of a modal ability have been selected, those modes determine the base abilities of the source for rules and effects. If no modes for the source … |
-| 1.7.5e |  | If the number or the availability of modes is affected by a conditional or an undetermined parameter, the conditional or parameter is evaluated at the time the… |
-| 1.7.6 |  | A connected ability pair is a pair of abilities where the parameters and/or events of one connected ability (leading ability) are specifically referred to by t… |
-| 1.7.6a |  | An ability can be part of one or more connected ability pairs. An ability can be both a leading and following ability for different connected ability pairs. |
-| 1.7.6b |  | If a following ability cannot refer to the parameters and/or events of the leading ability, or if there are no parameters and/or events to refer to, the releva… |
-| 1.7.6c |  | If an effect adds a connected ability pair (both the leading and following abilities) to an object, they are connected on that object and the added following a… |
-| 1.7.7 |  | The abilities of an object can be modified. |
 | 1.8.1 |  | An effect is generated by an ability or another effect, and can change the game state by producing events or applying changes to objects or the game itself. Wh… |
 | 1.8.1a |  | The source of an effect is the same as the source of the ability or effect that generated it, unless otherwise specified by the effect. |
 | 1.8.1b |  | The controller of an effect is the same as the controller of the ability or effect that generated it unless otherwise specified by the effect. |

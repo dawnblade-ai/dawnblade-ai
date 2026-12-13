@@ -1534,6 +1534,11 @@ function makeEffects(ctx){
           actMut(n).hand = act(n).hand.filter(c=>c!==lost);
         }
         if(!taken.length){ n=L(n,`${srcName}: ${sp(act(n))} hand is empty — nothing to discard.`); return; }
+        /* A TRIGGER THAT WORKS OUTSIDE THE ARENA (P5d): Reincarnate's condition can only be met in a hand
+           (test/kayo.test.js).
+           CR 1.7.4i (verbatim): "A triggered-static ability with a triggered condition where its source's origin is
+           outside the arena, or a triggered condition which can typically only be met when its source is outside the
+           arena, is functional when that condition is met." */
         /* Reincarnate prints "When this is discarded at random, put it on
            the bottom of its owner's deck" — it IS discarded (so it still
            answers "discarded this way"), it just never lands in the
@@ -8258,6 +8263,16 @@ function makeEffects(ctx){
        Pummel pump a card it cannot legally target, which is the direction
        that steals games. Refusing leaves it visibly weaker than printed
        instead, the same call v2.04 made for unpayable costs. */
+    /* A MODAL ABILITY (P5d): the mode found here is the card's base ability for the rest of its resolution
+       (test/rxtarget.test.js). Modes are not declared as the layer is put on the stack: `modes-read-from-the-target`
+       in tools/approx.js.
+       CR 1.7.5 (verbatim): "A modal ability is a choice of modes, where each mode is a base ability the source could
+       have. A modal ability typically contains the phrase "choose [X] [CONDITIONS?]; [MODES]" where X is a cardinal
+       number or a description of the number of modes to choose, CONDITIONS (if any) specifies one or more conditions
+       for selecting modes, and MODES is a list of modes that can be selected."
+       CR 1.7.5d (verbatim): "Once the modes of a modal ability have been selected, those modes determine the base
+       abilities of the source for rules and effects. If no modes for the source have been selected it is considered to
+       not have any of those modes as base abilities." */
     let mode = null;
     if(fx.modes && fx.modes.length){
       /* never null past the reader above, which asks the same `find` */
@@ -11490,6 +11505,14 @@ function wayMissLine(name, cond){
   return `${name}: condition not met (${wayWhy(cond)}).`;
 }
 
+/* A CONNECTED ABILITY PAIR (P5d): "if you do" / "this way" is a following ability that reads the leading one's
+   events off the resolution's trace; with no event it fails (test/loot.test.js).
+   CR 1.7.6 (verbatim): "A connected ability pair is a pair of abilities where the parameters and/or events of one
+   connected ability (leading ability) are specifically referred to by the effect(s) of the other connected ability
+   (following ability)."
+   CR 1.7.6b (verbatim): "If a following ability cannot refer to the parameters and/or events of the leading
+   ability, or if there are no parameters and/or events to refer to, the relevant effects of the following ability
+   fail." */
 function thisWayMet(cond, trace){
   const t = trace || {};
   const pm = String(cond||"").match(/^way:discardPitch(\d+)$/);
