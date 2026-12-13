@@ -1,5 +1,30 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 82 — CEO session_013xG9x8VhfMNvTuH3zhjCC5, 2026-12-13, at v8.10)
+
+**MODEL: opus · EFFORT: high · NOW: P5b, the CR gaps of chapter 6 (effects: discrete, continuous, triggered, replacement, prevention), 81 GAP. Then P6 (see ALPHA-TIMELINE.md).**
+
+**DONE (handoff 82, v8.10 live): P5a, CR chapters 5 + 9.** `CR-COVERAGE.md`: ch 5 53 GAP -> **0** (48 guarded, 30 ledger); ch 9
+17 -> **0** (19 guarded, 6 ledger). **One real bug fixed (CR 5.3.4d):** a melded card resolved its LEFT side first; `parser.splitFx`
+now runs the right side's ops first (no pool card's outcome changed, the feed order did). Quotes at `judge.js` (doPlay's split/X
+blocks, `doAddPay`, the attack-target, `abCostWhy`, the hero-ability `activateIf` gate, `holdPlay`, the defence-reaction wall and the
+"where the card went" paragraph), `parser.js` (`weaponCost`, `isSplit`, `splitFx`, Wax On's while-static) and `effects.js` (mark,
+`wearMark`, the leave-the-arena header, transcend, the addPay rider, Dorinthea, Arakni's static). Drills: the new `test/cr5.test.js`
+(7; sabotaged: meld order, `wearMark`), one new drill in `test/boardcost.test.js` (CR 5.1.8a), and eight titles renamed to name the
+rule they drive (iceeternal, dorinthea, actgate, defstatic, arakni, soulbanish, split x2, judge). Eleven stated ledger records with
+pool-scan probes (`no-alternative-costs` … `split-card-names-and-pool`; grep `since:"v8.10"` in tools/approx.js). Pins: approx 74->85
+(stated 42), crindex 238 rules / 214 guarded / 21 drill-only / prose 0. **Traps met:** an approx probe body must name `pool()` (or
+another REACHES token) itself, a helper that calls it does not count (`test/approx.test.js` "every probe reaches"); in approx.test.js
+`P` is priority.js, the parser is `PR`; `H.runOps` takes `[["mark", 1]]`-shaped ops and needs `actor` set.
+
+**NOW — P5b (opus · high): CR chapter 6.** `CR-COVERAGE.md:490–581` (81 GAP: 6.1 discrete, 6.2 continuous, 6.3, 6.4 replacement
+incl. 6.4.10b–j, 6.5, 6.6; read the section heads in `data/cr.js` first). Same method: quote at the engine site (`effects.js`
+`runOps`, `linkPumps`, the `instead` readers `rxPump`, prevention `prevention-is-per-damage-type`), drive it in a new `test/cr6.test.js`
+(copy `test/cr5.test.js`'s `table()`/`walk()`/`real()`), or an honest stated ledger record with a pool-scan probe (pins:
+`test/approx.test.js` ~:294 record count, ~:372 stated; `test/crindex.test.js` ~:138). Regenerate: `node tools/cr-census.js`, `node
+tools/crindex.js`. Chapter 6 is big: if it runs long, ship 6.1–6.3 as P5b and leave 6.4–6.6 as P5b2 (CEO default).
+RUN ORDER: … P4b ✅ (v8.09) → P5a ✅ (v8.10) → **P5b** → P6 … P11 → P5c–f → P12 …
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 81 — CEO session_013xG9xADSf4sRgijohHaHgX, 2026-12-13, at v8.09)
 
 **MODEL: opus · EFFORT: high · NOW: P5a, the CR gaps of chapters 5 and 9 (layers, cards and abilities; twin-cards), 70 GAP. Then P5b (opus · high).**
