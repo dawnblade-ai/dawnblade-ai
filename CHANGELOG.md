@@ -4,7 +4,7 @@
   +1{d}." The condition was read and always answered false: a side does not hold the turn, so the casket could not tell
   an ally that died this turn from one that died last turn. Every caller of `effects.defendValue` now hands in the turn
   (both walls, the badge on a blocker, a defense reaction's value, Temper's hold as the chain closes), and the casket
-  blocks for 2 after an ally died this turn, and survives the block as Temper says. Not on the classic board's dummy.
+  blocks for 2 after an ally died this turn, and survives the block as Temper says.
 - **Eight new scenes.** Gravy (`tools/scenes/gravy.js`, +3): Mournful Casket (no ally, an ally from last turn, one from
   this turn; sabotaged twice, the condition and the Temper hold, and caught), High Tide on Battalion Barque (+2) and
   Swiftwater Sloop (go again) at two blue cards and not at one, and every "Go again" in his deck: eight actions,
