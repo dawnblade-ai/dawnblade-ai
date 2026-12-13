@@ -587,7 +587,8 @@ module.exports = [
   why: "P8 — six \"Go again\" lines the witness never saw fire (CR 5.3.5: a GAIN of one action point). Mark of the " +
        "Huntsman swings for {r}{r} and +1 into a MARKED hero (the hit takes the mark off). Orb-Weaver Spinneret's " +
        "+3 waits for a STEALTH attack (Infect, 3) and gives the dagger nothing; Up Sticks and Run's +4 waits for a " +
-       "DAGGER attack.",
+       "DAGGER attack. The Huntsman's own \"you may destroy this and mark them\" is the scene \"Mark of the " +
+       "Huntsman OFFERS its destroy\" above; this driver declines every may.",
   run(c){
     const hunt = m => (r => [r.dmg, r.n.sides[0].ap, r.n.sides[0].res, !!r.n.sides[1].marked])(swing(c, table(c, [], {marked: m}), DAGGER));
     const o = {"the Huntsman, unmarked: [damage, ap, resources left of 9, still marked]": hunt(0),
@@ -599,6 +600,13 @@ module.exports = [
       o[nm + ": [ap after it, then the dagger's damage, then Infect's]"] =
         [set().sides[0].ap, swing(c, set(), DAGGER).dmg, swing(c, set(), AT).dmg];
     }
+    /* the cold judge's gap: "Equip a Graphene Chelicera token" — a STEALTH dagger, so the +3 lands on it too */
+    const ow = cast(c, table(c, [c.card("Orb-Weaver Spinneret", 1, "ac")]), "ac");
+    const ch = ow.sides[0].gear.find(g => g.name === "Graphene Chelicera");
+    const cold = c.acting(c.state({name: "Arakni", res: 9, ap: 1, hand: [], gear: [Object.assign({}, ch)], deck: []},
+                                  {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3}));
+    o["the Chelicera it equips: damage after Spinneret / on a fresh turn"] =
+      [swing(c, ow, {t: "activate", uid: ch.uid, from: "gear"}).dmg, swing(c, cold, {t: "activate", uid: ch.uid, from: "gear"}).dmg];
     return o;
   },
   want: {
@@ -607,7 +615,8 @@ module.exports = [
     "Hyper Inflation: [damage, ap]": [4, 1],
     "Pick Up the Point: [damage, ap]": [3, 1],
     "Orb-Weaver Spinneret: [ap after it, then the dagger's damage, then Infect's]": [1, 1, 6],
-    "Up Sticks and Run: [ap after it, then the dagger's damage, then Infect's]": [1, 5, 3]
+    "Up Sticks and Run: [ap after it, then the dagger's damage, then Infect's]": [1, 5, 3],
+    "the Chelicera it equips: damage after Spinneret / on a fresh turn": [4, 1]
   }
 },
 

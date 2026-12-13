@@ -291,12 +291,23 @@ module.exports = [
       const r = drive(c, n, PLAY("ah"));
       return [ap, r.dmg, r.n.sides[0].ap];
     };
-    return {"Cold Snap from hand: [ap, hand]": snap("hand"),
+    /* the cold judge's gap: "Target hero may pay {r}. If they don't, freeze a card in their arsenal" */
+    const frz = pay => {
+      const g = table(c, [c.card("Cold Snap", 3, "ac")], {},
+                      {arsenal: c.card("Ice Bolt", 3, "x1"), res: 0, hand: [c.card("Ice Bolt", 3, "hp")]});
+      const n = drive(c, g, PLAY("ac"), {pay}).n;
+      return [n.sides[1].arsenal._frozenBy != null, n.sides[1].hand.length];
+    };
+    return {"they decline: [arsenal frozen, their hand]": frz(false),
+            "they pay (pitching their one card)": frz(true),
+            "Cold Snap from hand: [ap, hand]": snap("hand"),
             "Cold Snap from arsenal: [ap, hand]": snap("arsenal"),
             "Aether Hail alone: [ap before, damage, ap after]": hail(false),
             "Aether Hail after Stir: [ap before, damage, ap after]": hail(true)};
   },
-  want: {"Cold Snap from hand: [ap, hand]": [1, ""],
+  want: {"they decline: [arsenal frozen, their hand]": [true, 1],
+         "they pay (pitching their one card)": [false, 0],
+         "Cold Snap from hand: [ap, hand]": [1, ""],
          "Cold Snap from arsenal: [ap, hand]": [1, "dk"],
          "Aether Hail alone: [ap before, damage, ap after]": [1, 2, 0],
          "Aether Hail after Stir: [ap before, damage, ap after]": [0, 3, 0]}

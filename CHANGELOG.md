@@ -17,7 +17,9 @@
   the attack they name; Scar Tissue, Spike with Bloodrot, Stains of the Redback (and its cheaper cost into a marked
   hero) and Two Sides to the Blade (both modes) on a legal target and refused on a wrong one. Each was sabotaged in the
   engine and caught. Already driven elsewhere, so only cited: Blade Beckoner Boots/Gauntlets/Helm, Blossom of Spring,
-  Nullrune Gloves, Look Tuff's family, Trot Along.
+  Nullrune Gloves, Trot Along. A cold judge (Sonnet)
+  read the printed text against the scenes: every value right; two of its gaps are in (Cold Snap's freeze when
+  they decline, the Graphene Chelicera's +3 after Orb-Weaver Spinneret), the rest carried in the handoff.
 
 ## v8.16 — Every card, every line: Dorinthea (P7b)
 
