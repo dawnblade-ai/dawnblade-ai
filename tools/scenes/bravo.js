@@ -6,6 +6,37 @@
 
    The rest of these drill the rule his deck leans on: how many cards may be
    declared against an attack. */
+const B = require("../../engine/build.js");
+
+const gear = (c, nm, uid) => {
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+/* P7: one swing to the end of its chain link. `blocks` are the defender's
+   uids, declared at the defend step; `react` runs once when the attacker
+   holds priority in the reaction step. Returns the state, the damage and
+   what each blocker was worth when declared. */
+const swing = (c, n, A, blocks, react) => {
+  const hp0 = n.sides[1].hp, worth = {};
+  n = c.reduce(n, A, 0);
+  let done = false, reacted = false;
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){ n = c.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0); continue; }
+    if(n.step === "defend" && !done){
+      for(const u of blocks || []){ worth[u] = c.J.defValueNow(n, 1, u); n = c.reduce(n, {t: "defend", uid: u}, 1); }
+      done = true; continue;
+    }
+    if(react && !reacted && n.step === "reaction" && n.priority === 0){ reacted = true; n = react(n); continue; }
+    if(done && !n.pend && !(n.stack || []).length) break;
+    const o = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(o.error) break;
+    n = o.state;
+  }
+  return {n, dmg: hp0 - n.sides[1].hp, worth};
+};
+const surge = (c, uid) => ({card: c.card("Seismic Surge", 0, uid), kind: "token", spent: false, uid});
+
 module.exports = [
 
 {
@@ -214,6 +245,159 @@ module.exports = [
     "Hot on Their Heels marks at 2 links": true,
     "…and not at none": false
   }
-}
+},
 
+{
+  name: "every crush rider lands at the table on a real 4-or-more hit, each on the zone it names",
+  why: "P7 — nine \"Crush - When this deals 4 or more damage to a hero, …\" lines " +
+       "the witness never saw fire. Each card is played from hand, unblocked, into " +
+       "a foe holding a hand card, an arsenal card, a helm and a Seismic Surge. The " +
+       "payloads are drilled headless in test/crush.test.js; this is the table route.",
+  run(c){
+    const hit = nm => {
+      const g = c.acting(c.state({res: 9, ap: 1, hand: [c.card(nm, 1, "cr")], arsenal: c.card("Raging Onslaught", 3, "ma")},
+        {hp: 20, hand: [c.card("Raging Onslaught", 1, "fh")], arsenal: c.card("Raging Onslaught", 2, "fa"),
+         gear: [gear(c, "Blade Beckoner Helm", "fg")], board: [surge(c, "st")], deck: [c.card("Raging Onslaught", 3, "fd")]},
+        {actor: 0, turnPlayer: 0, turn: 3}));
+      const r = swing(c, g, {t: "play", uid: "cr", from: "hand"});
+      const s = r.n.sides[1], mine = r.n.sides[0];
+      const out = [];
+      if(!s.hand.length) out.push("hand card to deck top: " + s.deck[0].uid);
+      if(s.gear[0].curDef != null && s.gear[0].curDef < s.gear[0].def) out.push("helm -1{d}");
+      if(!s.arsenal) out.push("arsenal to deck bottom: " + s.deck[s.deck.length - 1].uid);
+      if(!mine.arsenal) out.push("MY arsenal gone too");
+      if(!(s.board || []).length) out.push("Surge destroyed");
+      for(const t of s.nextTurn || []) out.push("next turn: " + t.kind + " " + t.amt);
+      return out;
+    };
+    const o = {};
+    for(const nm of ["Boulder Drop", "Buckling Blow", "Cartilage Crush", "Chokeslam", "Debilitate",
+                     "Fault Line", "Crush the Weak", "Disable", "Flatten the Field"]) o[nm] = hit(nm);
+    return o;
+  },
+  want: {
+    "Boulder Drop": ["hand card to deck top: fh"],
+    "Buckling Blow": ["helm -1{d}"],
+    "Cartilage Crush": ["next turn: firstActionTax 1"],
+    "Chokeslam": ["next turn: noPump 0"],
+    "Debilitate": ["next turn: firstAtkMinus 2"],
+    "Fault Line": ["arsenal to deck bottom: fa", "MY arsenal gone too"],
+    "Crush the Weak": ["next turn: noSmallAtk 3"],
+    "Disable": ["arsenal to deck bottom: fa"],
+    "Flatten the Field": ["Surge destroyed"]
+  }
+},
+
+{
+  name: "a crush hit of 3 runs no rider",
+  why: "P7 — the threshold is printed (4 or more), and the hit is the event: a " +
+       "Boulder Drop blocked down to 3 leaves the hand alone.",
+  run(c){
+    const blk = {uid: "b1", name: "Drill Wall", tt: "Generic Action", ty: ["Generic", "Action"], tx: "", kw: [], def: 4, pitch: 1, cost: 0};
+    const g = c.acting(c.state({res: 9, ap: 1, hand: [c.card("Boulder Drop", 1, "cr")]},
+      {hp: 20, hand: [blk, c.card("Raging Onslaught", 1, "fh")], deck: [c.card("Raging Onslaught", 3, "fd")]},
+      {actor: 0, turnPlayer: 0, turn: 3}));
+    const r = swing(c, g, {t: "play", uid: "cr", from: "hand"}, ["b1"]);
+    return {"damage": r.dmg, "their hand": r.n.sides[1].hand.map(x => x.uid)};
+  },
+  want: {"damage": 3, "their hand": ["fh"]}
+},
+
+{
+  name: "Fault Line is +1 with a card in his arsenal",
+  why: "P7 — \"If you have a card in your arsenal, this gets +1{p}.\" Blocked by " +
+       "a 4, so the crush (and its arsenal sweep) does not muddy the count.",
+  run(c){
+    const go = ars => {
+      const blk = {uid: "b1", name: "Drill Wall", tt: "Generic Action", ty: ["Generic", "Action"], tx: "", kw: [], def: 4, pitch: 1, cost: 0};
+      const g = c.acting(c.state({res: 9, ap: 1, hand: [c.card("Fault Line", 1, "fl")], arsenal: ars ? c.card("Raging Onslaught", 3, "ma") : null},
+        {hp: 20, hand: [blk]}, {actor: 0, turnPlayer: 0, turn: 3}));
+      return swing(c, g, {t: "play", uid: "fl", from: "hand"}, ["b1"]).dmg;
+    };
+    return {"with an arsenal card: damage through a 4": go(true), "with none": go(false)};
+  },
+  want: {"with an arsenal card: damage through a 4": 4, "with none": 3}
+},
+
+{
+  name: "Titan's Fist is +1 with a cost-3 card in the pitch zone, and Pummel's hammer mode adds 4",
+  why: "P7 — \"If there is a card with cost 3 or more in your pitch zone, this gets " +
+       "+1{p}.\" and Pummel's \"Target club or hammer weapon attack gets +4{p}\". " +
+       "The hammer swings at {r}{r}{r}; Pummel is played in the reaction step.",
+  run(c){
+    const go = (cost, pummel) => {
+      const pz = Object.assign(c.card("Raging Onslaught", 3, "pz"), {cost});
+      const g = c.acting(c.state({res: 9, ap: 1, pitch: [pz], gear: [gear(c, "Titan's Fist", "tf")],
+        hand: pummel ? [c.card("Pummel", 1, "pm")] : []}, {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3}));
+      return swing(c, g, {t: "activate", uid: "tf", from: "gear"}, [],
+        pummel ? n => c.reduce(n, {t: "play", uid: "pm", from: "hand"}, 0) : null).dmg;
+    };
+    return {"a cost-3 card pitched: damage": go(3, false), "a cost-2 card pitched": go(2, false),
+            "a cost-2 card pitched, then Pummel": go(2, true)};
+  },
+  want: {"a cost-3 card pitched: damage": 4, "a cost-2 card pitched": 3, "a cost-2 card pitched, then Pummel": 7}
+},
+
+{
+  name: "Pummel's attack-card mode: +4 and a discard on the hit, only on a cost-2-or-more card",
+  why: "P7 — \"Target attack action card with cost 2 or more gets +4{p} and 'When " +
+       "this hits a hero, they discard a card.'\" On Boulder Drop (cost 3) it lands; " +
+       "on a cost-1 attack there is no legal target.",
+  run(c){
+    const go = atk => {
+      const g = c.acting(c.state({res: 9, ap: 1, hand: [atk, c.card("Pummel", 1, "pm")]},
+        {hp: 30, hand: [c.card("Raging Onslaught", 1, "fh")], deck: [c.card("Raging Onslaught", 3, "fd")]},
+        {actor: 0, turnPlayer: 0, turn: 3}));
+      let refused = null;
+      const r = swing(c, g, {t: "play", uid: atk.uid, from: "hand"}, [], n => {
+        refused = !!c.J.legal(n, {t: "play", uid: "pm", from: "hand"}, 0);
+        return refused ? n : c.reduce(n, {t: "play", uid: "pm", from: "hand"}, 0);
+      });
+      return [refused, r.dmg, r.n.sides[1].grave.map(x => x.uid)];
+    };
+    const cheap = {uid: "ch", name: "Drill Jab", tt: "Generic Action - Attack", ty: ["Generic", "Action", "Attack"],
+                   tx: "", kw: [], power: 3, def: 2, pitch: 1, cost: 1};
+    return {"on Boulder Drop: [refused, damage, their graveyard]": go(c.card("Boulder Drop", 1, "bd")),
+            "on a cost-1 attack": go(cheap)};
+  },
+  want: {"on Boulder Drop: [refused, damage, their graveyard]": [false, 11, ["fh"]],
+         "on a cost-1 attack": [true, 3, []]}
+},
+
+{
+  name: "Zealous Belting goes again when a bigger card sits in the pitch zone",
+  why: "P7 — \"If there is a card in your pitch zone with {p} greater than this " +
+       "card's base {p}, this gets go again.\" Its base is 5: a 6 pitched, then a 5.",
+  run(c){
+    const go = pw => {
+      const pz = Object.assign(c.card("Raging Onslaught", 3, "pz"), {power: pw});
+      const g = c.acting(c.state({res: 9, ap: 1, pitch: [pz], hand: [c.card("Zealous Belting", 1, "zb")]},
+        {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3}));
+      return swing(c, g, {t: "play", uid: "zb", from: "hand"}).n.sides[0].ap;
+    };
+    return {"a 6 pitched: action points": go(6), "a 5 pitched": go(5)};
+  },
+  want: {"a 6 pitched: action points": 1, "a 5 pitched": 0}
+},
+
+{
+  name: "Basalt Boots are +1 with a Seismic Surge; Blade Beckoner Helm is +1 against a weapon",
+  why: "P7 — \"If you control a Seismic Surge token, this gets +1{d}.\" and \"This " +
+       "gets +1{d} while defending a weapon attack.\" Each piece blocks a real swing; " +
+       "its worth is read at the declaration (judge.defValueNow).",
+  run(c){
+    const go = (piece, board, weapon) => {
+      const g = c.acting(c.state({res: 9, ap: 1, gear: [gear(c, "Titan's Fist", "tf")], hand: [c.card("Boulder Drop", 1, "bd")]},
+        {hp: 20, hand: [], board, gear: [gear(c, piece, "pc")]}, {actor: 0, turnPlayer: 0, turn: 3}));
+      return swing(c, g, weapon ? {t: "activate", uid: "tf", from: "gear"} : {t: "play", uid: "bd", from: "hand"}, ["pc"]).worth.pc;
+    };
+    return {
+      "Boots with a Surge":       go("Basalt Boots", [surge(c, "st")], false),
+      "Boots with none":          go("Basalt Boots", [], false),
+      "Helm v the hammer":        go("Blade Beckoner Helm", [], true),
+      "Helm v Boulder Drop":      go("Blade Beckoner Helm", [], false)
+    };
+  },
+  want: {"Boots with a Surge": 2, "Boots with none": 1, "Helm v the hammer": 2, "Helm v Boulder Drop": 1}
+},
 ];

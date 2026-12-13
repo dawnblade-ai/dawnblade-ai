@@ -7,6 +7,43 @@
    more {p}". And his hero ability is why — clause 2 gives attack action
    cards +1{p} outside the combat chain, which moved his own threshold from
    22 of 47 cards to 45. Read the hero ability before the cards. */
+const B = require("../../engine/build.js");
+const G = require("../../engine/game.js");
+const RNG = require("../../engine/rng.js");
+const {loadData} = require("../../test/helpers/extract.js");
+
+const built = c => {
+  const W = loadData(), h = W.HEROES.find(x => x.k === "kayo");
+  return B.buildSide(h, G.parseDeck(W.DECKS.kayo), c.H.db(), {}, RNG.make("scene-kayo"), {n: 0}).b;
+};
+const gear = (c, nm, uid) => {
+  const g = Object.assign({}, c.card(nm, 0), {uid});
+  c.P.fxReset(); B.equipPiece(g); c.P.fxReset();
+  return g;
+};
+/* P7: one swing to the end of its chain link. `blocks` are the defender's
+   uids, declared at the defend step; returns the state and the damage. */
+const swing = (c, n, A, blocks) => {
+  const hp0 = n.sides[1].hp;
+  n = c.reduce(n, A, 0);
+  let done = false;
+  for(let i = 0; i < 80 && !n.over; i++){
+    if(n.prompt){ n = c.reduce(n, {t: "promptConfirm"}, n.prompt.side || 0); continue; }
+    if(n.step === "defend" && !done){
+      for(const u of blocks || []) n = c.reduce(n, {t: "defend", uid: u}, 1);
+      done = true; continue;
+    }
+    if(done && !n.pend && !(n.stack || []).length) break;
+    const o = c.J.reduce(n, {t: "pass"}, n.priority);
+    if(o.error) break;
+    n = o.state;
+  }
+  return {n, dmg: hp0 - n.sides[1].hp};
+};
+/* a vanilla card for a deck top or a defender, its power named */
+const vanilla = (uid, power) => ({uid, name: "Drill Card " + uid, tt: "Generic Action - Attack",
+  ty: ["Generic", "Action", "Attack"], tx: "", kw: [], power, def: 3, pitch: 1, cost: 0});
+
 module.exports = [
 
 {
@@ -273,5 +310,140 @@ module.exports = [
     "read off the printed line": 3,
     "chain-scoped, which is what it prints": undefined
   }
+},
+{
+  name: "Bare Fangs and Wild Ride draw, discard at random, and pay out only on a 6",
+  why: "P7 — \"When this attacks, draw a card, then discard a random card. If a " +
+       "card with 6 or more {p} is discarded this way, this gets +2{p} / go again / " +
+       "dominate.\" An empty hand makes the random discard the drawn card, so the " +
+       "deck's top decides each branch. The witness never saw a 6 land.",
+  run(c){
+    const go = (nm, top) => {
+      const g = c.acting(c.state({res: 9, ap: 1, hand: [c.card(nm, 1, "k1")], deck: [vanilla("top", top)]},
+        {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3, builds: [built(c), {}]}));
+      const r = swing(c, g, {t: "play", uid: "k1", from: "hand"});
+      return [r.dmg, r.n.sides[0].ap, r.n.sides[0].grave.map(x => x.uid).includes("top")];
+    };
+    return {
+      "Bare Fangs, a 6 discarded: [damage, action points, discarded]": go("Bare Fangs", 6),
+      "Bare Fangs, a 2 discarded":                                    go("Bare Fangs", 2),
+      "Wild Ride, a 6 discarded":                                     go("Wild Ride", 6),
+      "Wild Ride, a 2 discarded":                                     go("Wild Ride", 2)
+    };
+  },
+  want: {
+    "Bare Fangs, a 6 discarded: [damage, action points, discarded]": [8, 0, true],
+    "Bare Fangs, a 2 discarded": [6, 0, true],
+    "Wild Ride, a 6 discarded": [6, 1, true],
+    "Wild Ride, a 2 discarded": [6, 0, true]
+  }
+},
+
+{
+  name: "Pulping goes again against one blocker, not against two",
+  why: "P7 — \"If this is defended by fewer than 2 non-equipment cards, it gets go " +
+       "again.\" Unblocked, one hand card, two hand cards; and a piece of equipment " +
+       "beside one card does not make two.",
+  run(c){
+    const go = blocks => {
+      const g = c.acting(c.state({res: 9, ap: 1, hand: [c.card("Pulping", 1, "pu")], deck: [vanilla("top", 2)]},
+        {hp: 20, hand: [vanilla("b1", 1), vanilla("b2", 1)], gear: [gear(c, "Beaten Trackers", "bt")]},
+        {actor: 0, turnPlayer: 0, turn: 3, builds: [built(c), {}]}));
+      return swing(c, g, {t: "play", uid: "pu", from: "hand"}, blocks).n.sides[0].ap;
+    };
+    return {
+      "unblocked: action points":            go([]),
+      "one card: action points":             go(["b1"]),
+      "one card and a boot: action points":  go(["b1", "bt"]),
+      "two cards: action points":            go(["b1", "b2"])
+    };
+  },
+  want: {
+    "unblocked: action points": 1,
+    "one card: action points": 1,
+    "one card and a boot: action points": 1,
+    "two cards: action points": 0
+  }
+},
+
+{
+  name: "Buckwild and Rough Up read the pitch zone for a 6",
+  why: "P7 — \"If there is a card with 6 or more {p} in your pitch zone, this gets " +
+       "go again / +1{p}.\" A 6 already pitched, against a 2.",
+  run(c){
+    const go = (nm, pitched) => {
+      const g = c.acting(c.state({res: 9, ap: 1, hand: [c.card(nm, 1, "k1")], pitch: [vanilla("pz", pitched)]},
+        {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3, builds: [built(c), {}]}));
+      const r = swing(c, g, {t: "play", uid: "k1", from: "hand"});
+      return [r.dmg, r.n.sides[0].ap];
+    };
+    return {
+      "Buckwild, a 6 pitched: [damage, action points]": go("Buckwild", 6),
+      "Buckwild, a 2 pitched":                         go("Buckwild", 2),
+      "Rough Up, a 6 pitched":                         go("Rough Up", 6),
+      "Rough Up, a 2 pitched":                         go("Rough Up", 2)
+    };
+  },
+  want: {
+    "Buckwild, a 6 pitched: [damage, action points]": [7, 1],
+    "Buckwild, a 2 pitched": [7, 0],
+    "Rough Up, a 6 pitched": [7, 0],
+    "Rough Up, a 2 pitched": [6, 0]
+  }
+},
+
+{
+  name: "Mandible Claw goes again once a 6 was discarded this turn",
+  why: "P7 — \"If you've discarded a card with 6 or more {p} this turn, this card's " +
+       "attacks get go again.\" Bare Fangs discards the 6 for real, then the Claw " +
+       "swings; a turn with no such discard keeps no action point.",
+  run(c){
+    const go = top => {
+      const g = c.acting(c.state({res: 9, ap: 2, hand: [c.card("Bare Fangs", 1, "bf")], deck: [vanilla("top", top)],
+        gear: [gear(c, "Mandible Claw", "mc")]}, {hp: 30, hand: []}, {actor: 0, turnPlayer: 0, turn: 3, builds: [built(c), {}]}));
+      const a = swing(c, g, {t: "play", uid: "bf", from: "hand"}).n;
+      const b = swing(c, a, {t: "activate", uid: "mc", from: "gear"});
+      return [b.dmg, b.n.sides[0].ap];
+    };
+    return {"after a 6 discarded: [Claw damage, action points]": go(6), "after a 2 discarded": go(2)};
+  },
+  want: {"after a 6 discarded: [Claw damage, action points]": [3, 1], "after a 2 discarded": [3, 0]}
+},
+
+{
+  name: "Knucklehead is destroyed for a d6, which becomes his base intellect",
+  why: "P7 — \"Action - Destroy this: Roll a 6 sided die. Until end of turn, your " +
+       "base {i} is the number rolled.\" The witness never saw the AI wear it out. " +
+       "The roll is the game's own die (seeded), so the scene asks only its range.",
+  run(c){
+    const g = c.acting(c.state({res: 0, ap: 1, int: 4, baseInt: 4, gear: [gear(c, "Knucklehead", "kh")], hand: []},
+      {hp: 20, hand: []}, {actor: 0, turnPlayer: 0, turn: 3, seed: "knuckle"}));
+    /* the ability resolves on activation: no chain link, so no swing() */
+    const s = c.reduce(g, {t: "activate", uid: "kh", from: "gear"}, 0).sides[0];
+    return {
+      "destroyed": c.H.filed(s, "kh"),
+      "intellect is a d6": s.int >= 1 && s.int <= 6,
+      "the printed 4 is parked": s.intWas,
+      "an action point spent": s.ap
+    };
+  },
+  want: {"destroyed": true, "intellect is a d6": true, "the printed 4 is parked": 4, "an action point spent": 0}
+},
+{
+  name: "Nullrune Gloves: Arcane Barrier 1 is offered against arcane damage, and paying prevents 1",
+  why: "P7 — GEAR NEVER USED (the build wears other arms). \"Arcane Barrier 1\": " +
+       "the sheet goes to the threatened hero, {r} buys 1 prevented, declining takes " +
+       "it all, and the gloves survive either way (a barrier is not a spellvoid).",
+  run(c){
+    const go = pay => {
+      let n = c.open(c.ops(c.state({}, {hp: 20, res: 3, gear: [gear(c, "Nullrune Gloves", "ng")]}, {seed: "ng"}),
+        [["arcane", 4]], "Drill Bolt"));
+      const asked = n.prompt ? n.prompt.side : null;
+      n = c.answer(n, pay ? 0 : null);
+      return [asked, n.sides[1].hp, n.sides[1].res, c.H.filed(n.sides[1], "ng")];
+    };
+    return {"pay: [asked, life, {r}, gloves gone]": go(true), "decline": go(false)};
+  },
+  want: {"pay: [asked, life, {r}, gloves gone]": [1, 17, 2, false], "decline": [1, 16, 3, false]}
 },
 ];

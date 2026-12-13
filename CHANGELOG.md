@@ -1,3 +1,18 @@
+## v8.15 — Every card, every line: Kayo and Bravo (P7)
+
+- **Fixed: Basalt Boots never got their +1{d}.** "If you control a Seismic Surge token, this gets +1{d}" is filed by the
+  parser as a condition with a `defBuff` op, and `defendValue` read only `defSelf`, so Bravo's own legs blocked for 1 in
+  every game. A defender's own condition is now read off its controller (`effects.defCondMet`; the Surge test is one
+  helper, `controlsSeismic`, for both askers). Mournful Casket (Gravy, "if an ally has been put into your graveyard this
+  turn") has the same shape and still answers false: a side does not hold the turn. Carried to Gravy's P-step.
+- **Thirteen new scenes** (`tools/scenes/kayo.js` +6, `bravo.js` +7): every line WITNESS.md lists as NEVER
+  FIRED for the two heroes is forced at the table — Bare Fangs and Wild Ride on a drawn 6 and a drawn 2; Pulping against
+  0, 1, 1 + a boot and 2 blockers; Buckwild and Rough Up off the pitch zone; Mandible Claw after a real Bare Fangs discard;
+  Knucklehead's d6; Nullrune Gloves paid and declined; all nine Crush riders on a real hit (and none on a hit of 3); Fault
+  Line with and without an arsenal card; Titan's Fist off a cost-3 pitch; Pummel's hammer mode and its attack-card mode
+  (refused on a cost-1 attack); Zealous Belting; Basalt Boots; Blade Beckoner Helm. Each was sabotaged in the engine and
+  caught. Dorinthea's lines are P7b.
+
 ## v8.14 — Every card, every line: Viserai Between Worlds, Blaze, Prism (P6)
 
 - **Fixed: Seven Sin Nebula could never attack.** "Activate this only if you've played a card from a banished zone this

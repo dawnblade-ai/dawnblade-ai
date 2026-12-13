@@ -3772,7 +3772,7 @@ function makeEffects(ctx){
       })()
     : /^auras\d+$/.test(cond) ? (act(n).board||[]).filter(b=>b.kind==="aura").length >= +cond.slice(5)
     : cond==="hasArsenal" ? !!act(n).arsenal
-    : cond==="seismic" ? (act(n).board||[]).some(b=>/seismic surge/i.test((b.card&&b.card.name)||""))
+    : cond==="seismic" ? controlsSeismic(act(n))
     /* A NAMED PERMANENT YOU CONTROL (v4.22). The name travels IN the
        condition, read off the printed line (v3.21), so this evaluator
        knows no card — `seismic` one line up is the same question with
@@ -10141,6 +10141,22 @@ const isActionCard = P.isActionCard;
    condition needs gets the printed value, never the buffed one: a
    defender blocking for more than it prints because the caller was
    incomplete is the direction that steals games. */
+/* "YOU CONTROL A SEISMIC SURGE TOKEN" — the parser's `seismic` condition,
+   asked of one side. ONE reader for both askers: a played card's condition
+   (the actor's board) and a defender's own (its controller's, v8.15). */
+const controlsSeismic = sd => ((sd && sd.board) || []).some(b => /seismic surge/i.test((b.card && b.card.name) || ""));
+/* A DEFENDER'S OWN CONDITIONAL "+N{d}" (P7, v8.15). Basalt Boots print "If
+   you control a Seismic Surge token, this gets +1{d}." The parser files it
+   as a `conds` entry carrying a `defBuff` op — the shape a PLAYED card's
+   conditions take — and `defendValue` read only `defSelf`, so the boots
+   blocked for their printed 1 in every game the witness saw. "You" is the
+   piece's CONTROLLER, the defending side. An unread condition never fires:
+   Mournful Casket's `allyDied` needs the turn, which a side does not hold
+   (QUEUE.md carries it to Gravy's P-step). */
+function defCondMet(cond, defSide){
+  if(cond === "seismic") return controlsSeismic(defSide);
+  return false;
+}
 function defSelfMet(self, defSide, opts){
   if(!self) return false;
   if(self.when === "weaponAttack") return opts.weaponAttack === true;
@@ -10360,6 +10376,9 @@ function defendValue(defSide, card, opts){
     if(self.per) d += self.amt * defPerCount(self.per, defSide);
     else if(defSelfMet(self, defSide, opts)) d += self.amt;
   }
+  if(card && !card.destroyed)
+    for(const k of P.fxParse(card).conds || [])
+      if(k && k.op && k.op[0] === "defBuff" && defCondMet(k.cond, defSide)) d += +k.op[1] || 0;
 
   /* A CHAIN-SCOPED SHIFT ON THIS PARTICULAR DEFENDER (v3.89, signed at
      v3.90). Two pool cards move one named defender's defence for the rest
