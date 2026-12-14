@@ -57,13 +57,46 @@ function deckList(k){
   return out;
 }
 
+/* An ACTIVATED ABILITY rides its powCard's uid: "gp"+uid for a gear piece, "bp"+uid for an arena permanent
+   (`build.boardPow`). P12b: the prefix is stripped and the ability credited to the card that prints it, so an
+   ally's or an equipment's ability counts as that card ACTIVATED. A board entry is `{uid, kind, card}`: its card. */
 function cardByUid(g, uid){
   if(uid == null) return null;
-  const m = S.heldCards(g);
-  if(m.has(uid)) return m.get(uid);
-  for(const sd of g.sides || []) for(const c of [].concat(sd.gear || [], sd.board || [], sd.arsenal ? [sd.arsenal] : []))
-    if(c && c.uid === uid) return c;
+  const pre = typeof uid === "string" ? (uid.match(/^(bp|gp)(.+)$/) || null) : null;
+  const want = pre ? pre[2] : uid;
+  if(!pre){ const m = S.heldCards(g); if(m.has(uid)) return m.get(uid); }
+  for(const sd of g.sides || []) for(const c of [].concat(pre && pre[1] === "bp" ? [] : sd.gear || [], pre && pre[1] === "gp" ? [] : sd.board || [], !pre && sd.arsenal ? [sd.arsenal] : []))
+    if(c && String(c.uid) === String(want)) return c.card && !c.name ? c.card : c;
   return null;
+}
+
+/* PRINTED GO AGAIN IS A FLAG, NOT AN OP (P12b). `fxParse(c).ga` is a standing fact the engine applies in place, so
+   no op of kind `ga` ever resolves from a card that simply prints "Go again" — every such clause read NEVER FIRED.
+   It is credited here instead, once per play of a card whose parse says the go again is printed and unconditional,
+   and once per activation of an ability whose own line ends "Go again" (the gear `pow.ga`, the arena powCard's kw).
+   A CONDITIONAL go again ("if ..., this gets go again") is not in that flag and stays op-counted. */
+const B = require("../engine/build.js");
+function printedGa(before, a, c){
+  try {
+    /* a play: the card's own go again, never one its ability line prints (Cutty Shark) — judge's hand reader */
+    if(a.t === "play") return !P.abilityGa(c) && P.fxParse(c).ga === true;
+    if(a.t !== "activate") return false;
+    const u = String(a.uid);
+    if(/^gp/.test(u)) return !!(c.pow && c.pow.ga);
+    for(const sd of before.sides || []) for(const b of sd.board || []){
+      if(!b) continue;
+      if("bp" + b.uid === u){ const pc = B.boardPow(b); return !!(pc && (pc.kw || []).includes("Go again")); }
+      if(String(b.uid) === u) return !!(b.kind === "ally" && (P.allyAttack(b.card) || {}).ga);   /* an ally's swing */
+    }
+    for(const sd of before.sides || []) for(const x of sd.gear || []){
+      if(!x || String(x.uid) !== u) continue;
+      if(x.power != null) return !!P.attackLineGa(x);                                            /* a weapon's swing */
+      /* an equipment's ability: `execute` asks its powCard's own parse (the whole line, "... Go again"), not `pow.ga`,
+         which reads only a go again right after the first sentence (Death Dealer, Bull's Eye Bracers, Stand Strong) */
+      return !!(x.powCard ? P.fxParse(x.powCard).ga === true : x.pow && x.pow.ga);
+    }
+  } catch(e){ return false; }
+  return false;
 }
 
 /* The census: name -> {played, blocked, activated, pitched, ops: {kind: n}, games: Set-size via last game id}. */
@@ -92,7 +125,9 @@ function census(opts){
         meta.ops++;
         if(kind === "noop" && !P.noopIsQuiet(why)){ const key = why + "\u0000" + (src || "(no card)"); meta.noops[key] = (meta.noops[key] || 0) + 1; }
         if(!src){ meta.unattributed++; continue; }
-        const x = touch(src); x.ops[kind] = (x.ops[kind] || 0) + 1;
+        /* P12b: an ability's or a rider's ops run under its powCard's name ("Knucklehead — ability", "Chokeslam —
+           crush", "Azalea — hero power"); they are the card's own printed clauses, so they are credited to the card. */
+        const x = touch(String(src).replace(/ \u2014 [a-z ]+$/, "")); x.ops[kind] = (x.ops[kind] || 0) + 1;
       }
       for(const [k, n] of Object.entries(orc.checked)) meta.checked[k] = (meta.checked[k] || 0) + n;
       for(const f of orc.found) meta.contra.push({...f, h0, h1, seed, first, step, action: a && a.t});
@@ -101,7 +136,9 @@ function census(opts){
       if(!kind) return;
       for(const uid of [].concat(a.uid != null ? [a.uid] : [], a.uids || [])){
         const c = cardByUid(before, uid);
-        if(c && c.name) touch(c.name)[kind]++;
+        if(!c || !c.name) continue;
+        const x = touch(c.name); x[kind]++;
+        if(printedGa(before, a, c)) x.ops.ga = (x.ops.ga || 0) + 1;
       }
     }});
     tapOn = false; buf = [];
@@ -117,7 +154,10 @@ function census(opts){
 function clauseKinds(text){
   let r; try { r = P.classifyClause(text); } catch(e){ return null; }
   if(!r || r.status !== "run") return null;
-  const ks = (r.ops || []).map(o => o && o[0]).filter(k => k && k !== "noop");
+  /* P12b: a crush rider is a WRAPPER — `["crushRider", 4, [inner ops]]` — and what resolves (under "<card> — crush")
+     is its inner ops, so the clause answers to their kinds. */
+  const ks = (r.ops || []).flatMap(o => o && o[0] === "crushRider" && Array.isArray(o[2]) ? o[2].map(x => x && x[0]) : [o && o[0]])
+    .filter(k => k && k !== "noop");
   return ks.length ? [...new Set(ks)] : null;
 }
 
@@ -255,4 +295,4 @@ if(require.main === module){
     fs.rmSync(tmp, {recursive: true, force: true});
   }).catch(e => { console.error(e.message); process.exit(1); });
 }
-module.exports = {census, report, merge, deckList, clauseKinds};
+module.exports = {census, report, merge, deckList, clauseKinds, cardByUid, printedGa};

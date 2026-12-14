@@ -42,6 +42,60 @@ test("witness: the census games are clean and the search is not counted", () => 
     `Sharp credits ${sharp.meta.ops} ops against Steady's ${res.meta.ops}: the search's reduces would be thousands`);
 });
 
+/* P12b — PRINTED GO AGAIN IS A FLAG, NOT AN OP. `fxParse(c).ga` is applied in place, so before P12b every card printing
+   "Go again" read NEVER FIRED (91 of 91 lines at v7.97). The witness now credits `ga` once per play of a card whose own go
+   again is printed and unconditional. Sabotaged (the `printedGa` credit line in observe removed): Fai's cards read "never". */
+test("witness P12b: a card's printed go again is credited each time it is played", () => {
+  const fai = out.json.decks.fai.cards.filter(c => c.played && c.clauses.some(x => /^Go again$/i.test(x.t)));
+  assert.ok(fai.length >= 3, "Fai plays go-again cards in the Steady Kayo-Fai game");
+  for(const c of fai){
+    assert.ok((c.ops.ga || 0) >= c.played, `${c.name}: ga ${c.ops.ga || 0} for ${c.played} plays`);
+    assert.equal(c.clauses.find(x => /^Go again$/i.test(x.t)).verdict, "fired", c.name);
+  }
+});
+
+/* P12b — AN ABILITY'S GO AGAIN BELONGS TO THE ABILITY, AND "bp"+uid NAMES ITS CARD. Cutty Shark prints "Go again" on its
+   Once per Turn line, so PLAYING it earns no go again; activating that line ("bp"+uid) does, and is credited to Cutty
+   Shark. Limpit's own swing ("Attack. Go again") does; Swabbie's ("Attack") does not. Sabotaged (`abilityGa` dropped from
+   the play test; the "bp" strip in `cardByUid` removed): each fails. */
+test("witness P12b: abilities are credited to their card, and only their own go again counts", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("gravy", "kayo", 1, 0);
+  const all = [].concat(...g.sides.map(sd => [].concat(sd.deck || [], sd.hand || [])));
+  const card = n => { const c = all.find(x => x.name === n); assert.ok(c, n + " is in Gravy's deck"); return c; };
+  const cutty = card("Cutty Shark, Quick Clip"), limpit = card("Limpit, Hop-a-long"), swab = card("Swabbie");
+  const g2 = {sides: [{gear: [], board: [{uid: 901, kind: "ally", card: cutty}, {uid: 902, kind: "ally", card: limpit},
+    {uid: 903, kind: "ally", card: swab}]}, {gear: [], board: []}]};
+  assert.equal(W.cardByUid(g2, "bp901"), cutty, "the ability's uid names Cutty Shark");
+  assert.equal(W.cardByUid(g2, 902), limpit, "a board ally's own uid names its card");
+  assert.equal(W.printedGa(g2, {t: "play", uid: cutty.uid}, cutty), false, "playing Cutty Shark earns no go again");
+  assert.equal(W.printedGa(g2, {t: "activate", uid: "bp901"}, cutty), true, "its Once per Turn line does");
+  assert.equal(W.printedGa(g2, {t: "activate", uid: 902}, limpit), true, "Limpit's swing goes again");
+  assert.equal(W.printedGa(g2, {t: "activate", uid: 903}, swab), false, "Swabbie's does not");
+});
+
+/* P12b — AN ABILITY'S OPS ARE ITS CARD'S. `runOps` names an activated ability's ops after its powCard ("Knucklehead —
+   ability"), so before P12b Knucklehead's "your base {i} is the number rolled" read NEVER FIRED while it resolved every
+   activation. Sabotaged (the " — ability" fold removed): Knucklehead's ops read empty. */
+test("witness P12b: an equipment ability's ops are credited to the equipment", () => {
+  const r = W.census({a: ["kayo"], b: ["fai"], seeds: 1});
+  const k = r.C["Knucklehead"];
+  assert.ok(k && k.activated > 0, "Sharp's Kayo activates Knucklehead");
+  assert.ok((k.ops.intRoll || 0) > 0, "its roll is credited to Knucklehead: " + JSON.stringify(k.ops));
+  assert.ok(!r.C["Knucklehead \u2014 ability"], "and not to a powCard name");
+  /* Death Dealer's "... If you do, draw a card. Go again": the go again sits past the first sentence, where `pow.ga`
+     does not look; the engine asks the powCard's parse, and so does the witness. Sabotaged (back to `pow.ga`): false. */
+  const S = require("../tools/selfplay.js");
+  const g = S.match("azalea", "kayo", 1, 0), dd = g.sides[0].gear.find(x => x.name === "Death Dealer");
+  assert.ok(dd, "Azalea carries Death Dealer");
+  assert.equal(W.printedGa(g, {t: "activate", uid: dd.uid}, dd), true, "Death Dealer's ability goes again");
+});
+
+/* P12b — A CRUSH RIDER ANSWERS TO ITS INNER OPS. Sabotaged (the crushRider unwrap removed): the kind reads crushRider. */
+test("witness P12b: a crush clause's kinds are the ops it wraps", () => {
+  assert.deepEqual(W.clauseKinds("Crush - When this deals 4 or more damage to a hero, they discard a card."), ["foeDiscard"]);
+});
+
 /* THE WITNESS'S FIRST FIND (v7.95): a discard cost and a pitch cannot spend the same card. Sharp's Arakni (seed 8199,
    vs Iyslander) reached an attack reaction window holding ONE card, an Assassin card pitching 1, with 0 resources, under
    a Frostbite (+1): its hero ability costs "Discard an Assassin card" plus 1. `legal` counted that card as the pitch too,
