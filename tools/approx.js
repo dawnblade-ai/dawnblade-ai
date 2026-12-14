@@ -705,6 +705,44 @@ const APPROX = {
       "restrictions are disjoint (a weapon attack, an attack action card), so the target declared at play already "+
       "fixes the mode. The probe pins both cards and 'Choose 1'."},
 
+"effect-forms-the-pool-lacks": {
+  status:"stated", cr:"CR 1.8.4a CR 1.8.4d CR 1.8.6a CR 1.8.6b CR 1.8.6c CR 1.8.6d CR 1.8.10a", board:"both", since:"v8.22", swept:"v8.22",
+  claim:"Effect forms chapter 1 (section 8) defines that the engine never builds as rules of their own: an 'Otherwise' "+
+        "effect (CR 1.8.4a); a ladder of conditions on one amount, all read at once (CR 1.8.4d); parameters two players "+
+        "determine in turn (CR 1.8.6a); the general limit that a chosen object is public (CR 1.8.6b: each reader that "+
+        "picks an object reads its own zone); two or more objects chosen from too few (CR 1.8.6c); the order of a "+
+        "multi-event's events (CR 1.8.6d); and an object that becomes an attack after it was played (CR 1.8.10a).",
+  why:"No pool card prints 'Otherwise', a second 'if' on the same amount, a choice two players make, a choice of two or "+
+      "more objects, or an effect that makes a played card an attack; Glisten's 'up to four' counters are distributed "+
+      "by its controller, and the pool's one 'each hero' instruction is the multi-event `events-the-pool-never-splits` "+
+      "records. The probe scans the pinned pool for each phrase, so a re-pin that brings one in turns it red."},
+
+"events-the-pool-never-splits": {
+  status:"stated", cr:"CR 1.9.1a CR 1.9.1b CR 1.9.1c CR 1.9.2 CR 1.9.2a CR 1.9.2b CR 1.9.2c CR 1.9.3 CR 1.9.3a CR 1.9.3b", board:"both", since:"v8.22", swept:"v8.22",
+  claim:"The engine keeps no event object: an effect's instructions run in order as ops (`runOps`), and each trigger "+
+        "or replacement the pool prints is asked at the op that makes its event. So a multi-event (CR 1.9.2) is one op: "+
+        "Concoct Disorder's 'each hero puts the top card of their deck face-down into their arsenal' is `eachArsPut`, "+
+        "both seats at once, with no per-seat order (CR 1.9.2c), and a named-event (CR 1.9.3: a clash, an opt) is the "+
+        "body its keyword runs. An instruction to do nothing (CR 1.9.1b), an event outside the game (CR 1.9.1a: "+
+        "Knucklehead's die is the seeded game rng) and choosing to fail an instruction nobody can verify (CR 1.9.1c) "+
+        "are not built as rules of their own.",
+  why:"No pool trigger or replacement reads one event inside a multi-event or a named-event (CR 1.9.2a, 1.9.2b, "+
+      "1.9.3a, 1.9.3b), so splitting them changes no pool outcome; the pool's hidden-deck searches (Arakni, Trap-Door; "+
+      "Flamecall Awakening; Prism, Advent of Thrones) all print 'you may', so a seat can always decline. The probe "+
+      "pins the pool's 'each hero' cards, its searches, its dice and that no replacement names a clash or an opt."},
+
+"state-actions-asked-where-they-happen": {
+  status:"stated", cr:"CR 1.10.2b CR 1.10.2c CR 1.10.2d CR 1.10.2e", board:"both", since:"v8.22", swept:"v8.22",
+  claim:"After the death check (`judge.winCheck`, CR 1.10.2a), the game-state actions are asked at the change that "+
+        "could make each true, not in one sweep as a priority state begins: an ally at 0 life is cleared where its "+
+        "damage is dealt (`game.damageAlly`); a state-based trigger is asked at the change that can meet it (the "+
+        "counter removal in `effects.js`, CR 6.6.5c; test/ctrclock.test.js); combat moves to its next step in "+
+        "`priority.js`'s `advance`. Unique, bind (CR 1.10.2b) and a continuous look at a card by its location "+
+        "(CR 1.10.2c) are never built.",
+  why:"Each of those changes happens only at a site that asks, so no priority state is reached with one unanswered. "+
+      "No pool card prints unique or bind, and the pool's looks (Compass of Sunken Depths, On the Horizon, Scout the "+
+      "Periphery, Spire Sniping) are one-shot. The probe pins all of that."},
+
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",
   claim:"A table game is one game between exactly two seats; a match (CR 4.0.2) is a rematch dealt as a new "+

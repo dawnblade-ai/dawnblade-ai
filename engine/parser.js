@@ -2576,6 +2576,12 @@ function classifyClause(raw){
      prompt at the actor of the side it is addressed TO. Writing it
      actor-relative to the caster would discard from the caster's own hand,
      which is the seat-hardcoding bug v2.25 fixed wearing a prompt. */
+  /* "[EFFECT] UNLESS [OPPCONDITION]" (P5d2): the discard runs unless the asked hero pays, and paying is their option
+     (`payOr`, a sheet addressed to them). Driven in test/paytoll.test.js.
+     CR 1.8.4b (verbatim): "A conditional effect, written in the format "[EFFECT] unless [OPPCONDITION]," is an effect
+        that is conditional on the opposite of the OPPCONDITION. This effect's condition is only met when the
+        OPPCONDITION is not met, or the OPPCONDITION is an effect that fails. If the OPPCONDITION is an effect instead
+        of a condition, it is an optional effect." */
   if(m=c.match(/(?:they|the defending hero|target hero|defending hero|opponent) discards? a card unless (?:they|he|she) pays? ((?:\{r\})+|\d+)/))
     return R([["payOr", rCost(m[1]), [["selfDiscard",1]]]]);
   if(/(?:they|the defending hero|target hero|defending hero|opponent|each opponent) discards?/.test(c)) return R([["foeDiscard",1]]);
@@ -3974,6 +3980,11 @@ function classifyClause(raw){
   /* upstream dropped ", in addition to its other card types" and moved the
      trigger to the front; the if/when handler above unwraps "when this
      attacks," and hands the payload here either way. */
+  /* "YOUR NEXT ATTACK" (P5d2): the grant waits on the seat and is spent by the next attack that seat plays or
+     activates, whatever it is. Driven in test/costtax.test.js.
+     CR 1.8.10 (verbatim): "If an effect specifies "your next attack" but does not specify how the player gains
+        control of the attack, it refers to the next attack that is played, activated, triggered, or otherwise comes
+        under the player's control, and the effect applies to the attack at that time." */
   if(/^your next attack this combat chain is draconic(?: in addition to its other card types)?$/.test(c))
     return R([["dracNext",1]]);
   /* ---- THE STANDING TWIN (v4.19) -----------------------------------
@@ -5342,6 +5353,11 @@ function fxParse(card){
        met and when its source is public". Driven in test/defstatic.test.js. */
     /* (P5d) The same rule in chapter 1:
        CR 1.7.4g (verbatim): "A while-static ability is functional when its while-condition is met." */
+    /* "[EFFECT] WHILE [CONDITION]" (P5d2): the defence bonus applies only while its condition holds, read per
+       defending card each time the wall is counted (`defendValue`). Driven in test/defstatic.test.js.
+       CR 1.8.4c (verbatim): "A conditional effect, written in the format "[EFFECT] while [CONDITION]," is an effect
+          that only applies as long as CONDITION is met. The CONDITION is evaluated at all times while the effect
+          exists. If the effect applies to one or more subjects, CONDITION is evaluated per subject." */
     /* "while this is defending an ATTACK ACTION CARD WITH COST N" — Wax On
        x3. A property of the incoming attack, like the weapon test, so the
        caller supplies the card. The COST IS READ OFF THE CLAUSE rather

@@ -167,11 +167,16 @@ test("crindex — the verdict counts are pinned", () => {
      abilities, each cited at its engine site and driven in test/cr1b.test.js or beside its card (handability, defstatic,
      frostbite, parser, kayo, rxtarget, loot); the new drill-only nine are named by the `abilities-the-pool-lacks` and
      `modes-read-from-the-target` probes' messages in test/approx.test.js. */
-  assert.equal(rs.length, 380, "the number of distinct CR rules this project cites moved");
+  /* 380 -> 421, 328 -> 354 guarded and 49 -> 64 drill-only AT v8.22 (P5d2, chapter 1 sections 8 to 11): effects,
+     events, game state and priority, each cited at its engine site and driven in test/cr1c.test.js or beside its card
+     (paytoll, latecond, defstatic, takecensus, costtax, priority); the new drill-only fifteen are named by the
+     `effect-forms-the-pool-lacks`, `events-the-pool-never-splits` and `state-actions-asked-where-they-happen` probes'
+     messages in test/approx.test.js. */
+  assert.equal(rs.length, 421, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  328, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  354, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 49, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 64, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

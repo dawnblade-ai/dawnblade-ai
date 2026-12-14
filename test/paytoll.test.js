@@ -78,7 +78,7 @@ function bite(defender, choice){
 
 /* ---- THE ESCAPE HATCH -------------------------------------------------- */
 
-test("the printed 'unless they pay' is READ, not dropped", {skip}, () => {
+test("the printed 'unless they pay' is READ, not dropped (CR 1.8.4b)", {skip}, () => {
   const wb = card("Winter's Bite", 3);
   assert.match(P.clean(wb.tx || ""), /unless they pay/i, "fixture drifted");
   assert.deepEqual(P.fxParse(wb).ops, [["payOr", 1, [["selfDiscard", 1]]]],
@@ -105,7 +105,7 @@ test("the qualified sentence is not eaten by the bare discard rule", {skip}, () 
   ).ops[0][0], "foeDiscardUnlessReveal", "and the reveal hatch still claims its own sentence");
 });
 
-test("the sheet is addressed to the TARGET hero, not the caster", {skip}, () => {
+test("the sheet is addressed to the TARGET hero, not the caster (CR 1.8.3a)", {skip}, () => {
   H.db();
   const wb = {...card("Winter's Bite", 3), uid: "wb1"};
   let g = H.state({res: 9, hand: [wb]},

@@ -99,7 +99,7 @@ test("only the DEFENDER's own board is consulted — the phrase is 'cards you co
     "an aura on the other seat's board is not on this side's, and defendValue is handed one side");
 });
 
-test("a card printing no defence is still 0, not NaN", {skip}, () => {
+test("a card printing no defence is still 0, not NaN (CR 1.8.7, 1.8.7a)", {skip}, () => {
   P.fxReset();
   const noDef = {name: "Powerless", ty: ["Runeblade", "Action"], tt: "Runeblade Action", uid: "n1"};
   const v = E.defendValue({board: [earth("e1")]}, noDef);
@@ -229,7 +229,7 @@ test("the four Blade Beckoner pieces read the clause, and only they", {skip}, ()
      amount is read off the clause instead of hardcoded. */
 });
 
-test("it applies against a WEAPON attack and not against an attack action card", {skip}, () => {
+test("it applies against a WEAPON attack and not against an attack action card (CR 1.8.4c)", {skip}, () => {
   P.fxReset();
   assert.equal(E.defendValue({board: []}, helm(), {base: 1, weaponAttack: true}), 2);
   assert.equal(E.defendValue({board: []}, helm(), {base: 1, weaponAttack: false}), 1);

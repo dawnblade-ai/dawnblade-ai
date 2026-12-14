@@ -1,3 +1,20 @@
+## v8.22 — CR chapter 1, sections 8 to 11: effects, events, game state and priority (P5d2)
+
+- **The forty-seven rules of chapter 1, sections 8 to 11, that the census listed as GAP are 0** (chapter 1: 98 -> 51).
+  No play changed: every rule the engine obeys is now quoted verbatim at the site that does it. New `test/cr1c.test.js`
+  (4 drills): a resolving effect acts for the seat that controls its source; the player who plays a card regains
+  priority, passes hand it across, and both passing resolves the top layer and gives the turn-player priority; an
+  illegal action hands back the very state it was given, and a play left unpaid is abandoned with nothing spent; a hero
+  at 0 life loses before anyone is given priority again. Drills already beside their cards now name their rules: the
+  priority drills (1.11.1 to 1.11.4a), Winter's Bite's "unless they pay" and its sheet to the asked hero (1.8.4b,
+  1.8.3a), Short Shrift's pumped condition (1.8.4), a card with no defence (1.8.7, 1.8.7a), Blade Beckoner's while
+  (1.8.4c), Boulder Drop's victim pick (1.8.6), Brand with Cinderclaw's next attack (1.8.10). Four sabotages caught.
+- **Ledger:** new stated `effect-forms-the-pool-lacks` (Otherwise, a condition ladder, multi-player and multi-object
+  choices, an object made an attack after play), `events-the-pool-never-splits` (no event object; a multi-event or
+  named-event is one op, and no pool card reads inside one) and `state-actions-asked-where-they-happen` (an ally at 0
+  life, a state trigger and a combat step are asked where they change; unique, bind and a lasting look are never
+  built). Each probe scans the pinned pool.
+
 ## v8.21 — CR chapter 1, sections 5 to 7: layers and abilities (P5d)
 
 - **The forty-one rules of chapter 1, sections 5 to 7, that the census listed as GAP are 0** (chapter 1: 139 -> 98). No

@@ -4183,6 +4183,12 @@ function closeChain(g){
    that is not a stalemate is refused by the referee, the server's result_record and the clients' validators alike. */
 /* CR 4.0.1 / 4.5.1 — the game ends the moment a player wins: `over` is set here and `legalBody` refuses every action
    after it. CR 4.5.2a: two seats, so the one left standing has seen "all of their opponents" lose. */
+/* THE FIRST GAME-STATE ACTION (P5d2): a hero at 0 life has died, and the game ends before anyone is given priority
+   again (`priority: null`). Driven in test/cr1c.test.js.
+   CR 1.10.2 (verbatim): "When the game transitions to a new priority state, the following game state actions are
+      performed first:"
+   CR 1.10.2a (verbatim): "First, if one or more heroes have died, their player loses the game (or the game ends in a
+      draw)." */
 const winCheck = (g, by) => {
   for(let i = 0; i < 2; i++){
     if(at(g, i).hp <= 0){
@@ -4407,6 +4413,19 @@ function reduce(g, a, seat){
   return !r.error && r.state && r.state.viewSeat != null && VW ? {...r, state: VW.reView(r.state, r.state.viewSeat)} : r;
 }
 function reduceBody(g, a, seat){
+  /* AN ILLEGAL ACTION NEVER STARTS (P5d2). Every action is asked of `legal` before anything moves, and a refusal
+     hands back the very state it was given: nothing is undone because nothing was done, so no trigger and no
+     replacement can see it, and there is never a state that cannot be reversed. A play started and not finished (its
+     payment open) is abandoned with `payCancel` (`doPayCancel`), before anything was spent. Each accepted action moves
+     the game to its next state. Driven in test/cr1c.test.js.
+     CR 1.10.1 (verbatim): "A game state is a moment in the game. The game transitions between states when an event
+        occurs. A priority state is a game state where a player would typically receive priority."
+     CR 1.10.3 (verbatim): "If a player makes an illegal action, or starts to make an action that becomes illegal to
+        complete, the game state is reversed to the legal state before that action started."
+     CR 1.10.3a (verbatim): "Triggered effects do not trigger as a result of the action being reversed."
+     CR 1.10.3b (verbatim): "Replacement effects cannot replace any event as a result of the action being reversed."
+     CR 1.10.3c (verbatim): "If the game state cannot be reversed, as much as possible about the state is reversed and
+        the game continues as though it were the last legal state before the reversal." */
   const why = legal(g, a, seat);
   if(why) return {state: g, error: why};
   /* THE ACTOR IS WHOEVER IS ACTING. The trainer had to thread this by
@@ -5697,6 +5716,12 @@ function holdPlay(g, card, zone, seat, window, target){
                  target: target || null, decl, res: sd.res || 0, lifted, frostAt, price};
   n = {...n, stack: [...(n.stack || []), layer],
            featured: {card, chip: "ON THE STACK"}};
+  /* THE PLAYER WHO PLAYED IT HOLDS PRIORITY AGAIN (P5d2): the card is on the stack and its player regains priority.
+     Driven in test/cr1c.test.js.
+     CR 1.11.5 (verbatim): "If the active player plays a card or activates an ability, they regain priority after the
+        card has been played or the ability has been activated. If the active player passes, they lose priority until
+        they receive it again from a rule. No player has priority while playing a card, activating an ability,
+        resolving a layer, during a game process, and/or during game state actions." */
   n = P.give(n, seat);
   /* UNDER THE LEAN PROTOCOL (M13 S2b, HIDDEN-HANDS.md §8 item 1) the window ALWAYS opens: "can the foe
      respond" reads the foe's hidden hand, which a lean seat does not hold. Each seat answers for itself

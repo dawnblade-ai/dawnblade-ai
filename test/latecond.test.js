@@ -100,7 +100,7 @@ function trainerSwing(o){
 }
 const dealt = out => 20 - out.game.sides[1].hp;
 
-test("DRIVEN: a pumped attack's +1{p} reaches LIFE, blocked or not", {skip}, () => {
+test("DRIVEN: a pumped attack's +1{p} reaches LIFE, blocked or not (CR 1.8.4)", {skip}, () => {
   H.db();
   /* base 3, pitch 2. Unblocked and pumped: 3 + 2 pump + 1 = 6.
      Blocked by a 3-defence card: 6 - 3 = 3. Before v3.71 both were one
@@ -112,7 +112,7 @@ test("DRIVEN: a pumped attack's +1{p} reaches LIFE, blocked or not", {skip}, () 
   assert.equal(dealt(block), 3);
 });
 
-test("DRIVEN: …and an UNPUMPED attack gets nothing", {skip}, () => {
+test("DRIVEN: …and an UNPUMPED attack gets nothing (CR 1.8.4: the condition is not met)", {skip}, () => {
   /* THE CONTROL. Without it the drill above passes just as well against an
      engine that adds +1 to every attack in the game. */
   H.db();

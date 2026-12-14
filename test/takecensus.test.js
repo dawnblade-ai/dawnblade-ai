@@ -179,7 +179,7 @@ test("each asker's sheet is addressed to the chooser the text names, offers the 
   }
 });
 
-test("DRIVEN: Boulder Drop's crush — the victim picks the card that goes on top (the census's find)", {skip}, () => {
+test("DRIVEN: Boulder Drop's crush — the victim picks the card that goes on top (the census's find; CR 1.8.6)", {skip}, () => {
   H.db();
   let n = J.openPrompt(H.runOps(board("boulder"), [["foeHandToDeck", 1]], "Boulder Drop"));
   const want = n.prompt.cards[1].uid;   /* NOT the back of the hand, the card the engine used to take */

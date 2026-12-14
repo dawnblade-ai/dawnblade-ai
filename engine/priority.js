@@ -161,6 +161,16 @@ const actionPhaseEnds = g =>
 /* Hand priority to a specific player and clear the pass record — every
    time something resolves or is added to the chain, the count restarts.
    Refuses to grant it in a phase that has none (CR 4.2.1 / 4.4.1). */
+/* PRIORITY IS ONE NUMBER (P5d2): `g.priority` is the seat that holds it, or null, so only one player can hold it;
+   `phaseGivesPriority` keeps it inside the action phase, and `reset` hands it to the turn-player after a layer
+   resolves. Driven in test/priority.test.js and test/cr1c.test.js.
+   CR 1.11.1 (verbatim): "Priority is a game state concept that describes which player (if any), may play a card,
+      activate an ability, or pass priority to the next player."
+   CR 1.11.2 (verbatim): "Only one player can have priority at any point in time. A player who has priority is the
+      "active player." A player who does not have priority is an "inactive player.""
+   CR 1.11.3 (verbatim): "The Action Phase is the only phase when players get priority. Within the action phase,
+      players do not get priority during the Close Step of combat. At the beginning of the action phase, during most
+      steps of combat, and after the resolution of a layer, the turn-player gains priority." */
 function give(g, i){
   if(!phaseGivesPriority(g)) return {...g, priority:null, passed:[false,false]};
   return {...g, priority:i, passed:[false,false]};
@@ -173,6 +183,13 @@ function reset(g){ return give(g, g.turnPlayer); }
    priority slides to them; when both have passed the caller advances the
    step (`allPassed` reports it — this function never advances on its own,
    because what "advance" means depends on the step). */
+/* PASSING (P5d2): the holder passes and priority goes to the other seat; when both have passed in succession
+   `allPassed` says so, and the caller resolves the top layer or ends the step. Driven in test/priority.test.js and
+   test/cr1c.test.js.
+   CR 1.11.4 (verbatim): "The active player may pass priority to the next player, referred to as "pass.""
+   CR 1.11.4a (verbatim): "If a player passes, priority is given to the next player in clockwise order. Typically, if
+      all players pass in succession without playing any cards or activating any abilities, and the stack is not
+      empty, the top layer of the stack resolves - otherwise if the stack is empty, the phase or step ends." */
 function pass(g){
   if(g.over || g.priority == null) return g;   /* nobody to pass */
   const passed = (g.passed||[false,false]).slice();

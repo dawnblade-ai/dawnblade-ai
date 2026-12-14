@@ -37,7 +37,7 @@ test("action phase: the turn-player is issued exactly 1 action point (CR 4.3.2)"
   assert.equal(g.sides[0].ap, 0, "the non-turn-player has none");
 });
 
-test("priority: a closed phase refuses to be handed priority at all", () => {
+test("priority: a closed phase refuses to be handed priority at all (CR 1.11.3)", () => {
   const g = P.give(fresh(0), 1);
   assert.equal(g.priority, null, "give() must not grant priority in the start phase");
   const e = P.give({...fresh(0), phase:"end"}, 0);
@@ -49,13 +49,13 @@ test("priority: passing with nobody holding it is a no-op", () => {
   assert.deepEqual(P.pass(g).passed, [false,false]);
 });
 
-test("priority: passing slides it to the other player", () => {
+test("priority: passing slides it to the other player, and only one seat holds it (CR 1.11.2, 1.11.4)", () => {
   const g = P.pass(active(0));
   assert.equal(g.priority, 1);
   assert.equal(P.allPassed(g), false);
 });
 
-test("priority: both passing ends the window", () => {
+test("priority: both passing ends the window (CR 1.11.4a)", () => {
   const g = P.pass(P.pass(active(0)));
   assert.equal(P.allPassed(g), true);
 });
@@ -74,12 +74,12 @@ test("priority: acting resets the pass count — that is why a chain can run lon
   assert.equal(P.allPassed(g), false, "an earlier pass must not still count");
 });
 
-test("priority: reset hands it back to the turn player", () => {
+test("priority: reset hands it back to the turn player (CR 1.11.3)", () => {
   const g = P.reset(P.pass(active(1)));
   assert.equal(g.priority, 1);
 });
 
-test("priority: a finished game holds nobody", () => {
+test("priority: a finished game holds nobody (CR 1.11.1)", () => {
   const g = {...fresh(0), over:{win:true}};
   assert.equal(P.holder(g), null);
   assert.equal(P.hasPriority(g, 0), false);

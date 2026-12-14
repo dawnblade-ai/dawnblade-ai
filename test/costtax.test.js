@@ -182,7 +182,7 @@ function swing(g, c){
   return n;
 }
 
-test("the Draconic grant is SPENT by the next attack, not left standing", {skip}, () => {
+test("the Draconic grant is SPENT by the next attack, not left standing (CR 1.8.10)", {skip}, () => {
   H.db();
   const brand = card("Brand with Cinderclaw", 1);
   assert.match(String(brand.tx), /your next attack this combat chain is draconic/i,

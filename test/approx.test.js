@@ -304,7 +304,9 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 90 -> 91 AT v8.13 (P5b3, chapter 6's triggered effects): `triggers-resolve-in-place` (stated). */
   /* 91 -> 92 AT v8.20 (P5c, chapter 1 sections 0-4): `attack-forms-the-pool-lacks` (stated). */
   /* 92 -> 94 AT v8.21 (P5d, chapter 1 sections 5-7): `abilities-the-pool-lacks`, `modes-read-from-the-target` (stated). */
-  assert.equal(Object.keys(APPROX).length, 94, "record count moved");
+  /* 94 -> 97 AT v8.22 (P5d2, chapter 1 sections 8-11): `effect-forms-the-pool-lacks`, `events-the-pool-never-splits`,
+     `state-actions-asked-where-they-happen` (stated). */
+  assert.equal(Object.keys(APPROX).length, 97, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -378,7 +380,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 50, "stated count moved");   /* v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 53, "stated count moved");   /* v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1470,6 +1472,44 @@ probe("modes-read-from-the-target", () => {
   const ps = pool();
   assert.deepEqual(named(ps, /\bchoose \d/i), ["Pummel", "Two Sides to the Blade"], "a new modal card (CR 1.7.5a)");
   assert.deepEqual(named(ps, /\bchoose (?!1\b)\d/i), [], "a modal card chooses more than one mode (CR 1.7.5b, 1.7.5c, 1.7.5e)");
+});
+
+probe("effect-forms-the-pool-lacks", () => {
+  const ps = pool();
+  assert.deepEqual(named(ps, /\botherwise\b/i), [], "a pool card prints an 'Otherwise' effect (CR 1.8.4a)");
+  assert.deepEqual(named(ps, /\bif [^.]*\b(\d+) or more\b[^.]*[.,;] *if [^.]*\b(\d+) or more\b/i), [],
+    "a pool card prints a ladder of conditions on one amount (CR 1.8.4d)");
+  assert.deepEqual(named(ps, /\b(each|both) (hero|player|opponent)e?s? (chooses?|names?)\b/i), [], "two players determine a parameter (CR 1.8.6a)");
+  assert.deepEqual(named(ps, /\bchoose (two|three|2|3)\b|\b(two|three|2|3) target\b/i), [], "a pool card chooses two or more objects (CR 1.8.6c)");
+  assert.deepEqual(named(ps, /\bup to (two|three|four|2|3|4)\b/i), ["Glisten"], "a new 'up to N' choice (CR 1.8.6c)");
+  assert.deepEqual(named(ps, /\bbecomes? an attack\b|\bis an attack\b/i), [], "a pool card makes a played object an attack (CR 1.8.10a)");
+  assert.deepEqual(named(ps, /\bfrom (their|any|an opponent's|your opponent's) (hand|deck)\b[^.]*\b(choose|search)/i), [],
+    "a pool card picks an object from a private zone it does not own (CR 1.8.6b)");
+});
+
+probe("events-the-pool-never-splits", () => {
+  const ps = pool();
+  assert.deepEqual(named(ps, /\beach (hero|player|opponent)\b/i), ["Concoct Disorder", "Condemn to Slaughter"],
+    "a new 'each hero' instruction: is it a multi-event a trigger reads per seat (CR 1.9.2, 1.9.2c)?");
+  assert.deepEqual(PR.fxParse(ps.find(c => c.name === "Concoct Disorder")).ops, [["eachArsPut"]],
+    "Concoct Disorder's multi-event is no longer one op (CR 1.9.2)");
+  assert.deepEqual(named(ps, /\bsearch (your|their|a|target) deck\b/i), ["Arakni, Trap-Door", "Flamecall Awakening", "Prism, Advent of Thrones"],
+    "a new hidden-deck search: can its seat fail it (CR 1.9.1c)?");
+  assert.deepEqual(named(ps, /\bsearch (your|their|a|target) deck\b/i).filter(nm =>
+    !/\bmay search\b/i.test(ps.find(c => c.name === nm).tx || "")), [], "a pool search is no longer optional (CR 1.9.1c)");
+  assert.deepEqual(named(ps, /\broll\b|\bflip a coin\b|outside the game/i), ["Knucklehead"], "a new die, coin or outside-the-game instruction (CR 1.9.1a)");
+  assert.deepEqual(named(ps, /\bwould (clash|opt|reveal)\b|\bfor each (clash|opt)\b/i), [],
+    "a pool card replaces or counts one event of a named-event (CR 1.9.3a, 1.9.3b)");
+});
+
+probe("state-actions-asked-where-they-happen", () => {
+  const ps = pool();
+  assert.deepEqual(named(ps, /\bunique\b/i), [], "a pool card is unique (CR 1.10.2b)");
+  assert.deepEqual(named(ps, /\bbind\b/i), [], "a pool card has bind (CR 1.10.2b)");
+  assert.deepEqual(named(ps, /\b(you may )?look at\b/i), ["Compass of Sunken Depths", "On the Horizon", "Scout the Periphery", "Spire Sniping"],
+    "a new look: is it a continuous look at a card by location (CR 1.10.2c)?");
+  assert.equal(typeof G.damageAlly, "function", "the ally-damage site that clears an ally at 0 life moved (CR 1.10.2b)");
+  assert.equal(typeof P.advance, "function", "priority.js's advance moved (CR 1.10.2e)");
 });
 
 probe("one-game-two-seats", () => {
