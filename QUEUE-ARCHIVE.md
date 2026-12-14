@@ -1,5 +1,36 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 103 — CEO session_013xG9xBrBnJfTsB7TZ9AxMJ, 2026-12-14, at v8.27)
+
+**MODEL: opus · EFFORT: high · NOW: P5f3 — CR gaps, chapter 3 sections 10 to 16 (head, hero, legs, permanent, pitch, stack, weapon; 33 GAPs; closes chapter 3).**
+
+**DONE (handoff 103): P5f2, v8.27 LIVE. Chapter 3 sections 2-9 closed** (32 GAP -> 0). `CR_ZONES` (invariants.js ~70) gains
+`pub`, checked against EVERY zone's own 3.x.1 text (all fifteen, 3.10-3.16 included: the drill's `SEC` table in
+test/cr3b.test.js). Quotes at: `CR_ZONES` (3.x.1 definitions, terms 3.6.3/3.7.3/3.8.3/3.9.3), prompts.js `moveCards` (3.3.2,
+3.3.2a, 3.3.3b), parser.js `arsCap` (3.3.3, 3.3.3a), judge.js `moves` (3.3.4), game.js `slotOf` (3.2.2a/3.5.2a), build.js
+`applyPick` (3.2.2/3.5.2), the loadout `const gear = o.gearIdx` (3.2.3/3.5.3), the starting deck (3.7.2/3.7.5/3.7.6), view.js
+`slots` (3.7.4), effects.js `fileAttack` (3.4.2/3.8.2), priority.js `declareAttack` (3.6.2/3.6.4). **One fix:** a put into a
+full arsenal FAILS (CR 3.3.2a; `moveCards` overwrote the card there, which left the game; a two-card put now moves one).
+New invariant warn `CHAIN-NON-CARD` (3.6.2; 0 hits in 816 games + chaos). New `test/cr3b.test.js` (10 drills); 10 sabotages caught.
+Pins: crindex 611 / 516 guarded / 92 drill-only (test/crindex.test.js ~189). No approx records added.
+Gate: 5318 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0/0/0; chaos clean; server v402 stamped v8.27; livecheck ALL PASS.
+**NEEDS A RULING (user, carried from 102):** Topsy Turvy flips both decks; CR 3.0.13 reads "a deck" as its controller's own.
+CEO default: leave it, recorded OPEN (`topsy-turvy-flips-every-deck`); the fix is a WIRE_V bump.
+**Learned:** the inserter (sites.json [{file, anchor, heading, rules}], quotes from `data/cr.js`, wrap 118) takes the indent
+from text BEFORE the anchor on its line: give an anchor WITHOUT its leading spaces, or the block lands at column 0.
+`H.state` + `{phase:"action", step:"layer", priority:0}` and `ap:1` on the seat is enough for `J.legal`/`J.moves` to offer a play.
+`B.buildMatch` returns seats in `.builds` (not `.sides`); `parseDeck` gives `{hero, gear, deck}`.
+
+**NOW — P5f3 (opus · high):** `sed -n "/^## Chapter 3/,/^## Chapter 4/p" CR-COVERAGE.md | grep -E "^\| 3\.1[0-6]\."`. Sites:
+head/legs 3.10/3.12 = the arms/chest recipe (add "head", "legs" to cr3b's slotOf drill pattern; quotes beside 3.2.2a at
+game.js `slotOf`, applyPick, the loadout); 3.11 hero (the `hero` field + `soul`; 3.11.4 build.js `buildSide`; 3.11.3 the term);
+3.13 permanent (`board`, entries {card, kind}; 3.13.2 only permanents: invariants.js census of `board`); 3.14.2 pitch (owner's
+deck-cards: a token pitched? `ceasesToExist`); 3.15 stack (top-level `stack`, layers top = last: judge.js `resolveHeld` ~5845
+reads `g.stack[g.stack.length - 1]`; 3.15.7 the queue: grep "queue" in priority.js/judge.js — likely a stated record if the
+pool never queues attacks); 3.16 weapon (1h/2h/off-hand/quiver: `slotOf`, `game.handsUsed`, build.js `applyPick`'s hands).
+Same recipe: drills in a new `test/cr3c.test.js` (cr3b's `SEC` table already holds 3.10-3.16's definitions: name them in a
+drill title there or in cr3c); stated pin approx.test.js ~395, record pin ~315; re-pin test/crindex.test.js ~189. THEN P12.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 102 — CEO session_013xG9x8YAjSNzeT4yPjwfNK, 2026-12-14, at v8.26)
 
 **MODEL: opus · EFFORT: high · NOW: P5f2 — CR gaps, chapter 3 sections 2 to 9 (arms, arsenal, banished, chest, combat chain, deck, graveyard, hand; 32 GAPs; 3.1 closed with 3.0).**
