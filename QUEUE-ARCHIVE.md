@@ -1,5 +1,24 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 113 — CEO session_013xG9xA73SsBQLccvHpae8K, 2026-12-14, at v8.34)
+
+**MODEL: opus · EFFORT: high · NOW: T5 — the post-game review (the Coach's Review, built for the tutorial first).**
+
+**DONE (handoff 113): T4b, v8.34.** `ui/tips.js` `PLANS` now has Fai (SPXCONDGA 431 -> 464 of 768), Gravy (SPXGRAVE 61 -> 79 of 288,
+SPXBOOTS 132 -> 154, SPXCROWN 154 -> 165), Iyslander (TAKE2, RXPLAN, STARVE), Kayo (TAKE2), Prism (SPXPUT 170 -> 307), Viserai
+(TAKE2, RXLIVE). **Lyath and Viserai Between Worlds are honest gaps** (in the `honest gaps):` comment). `test/tutorial-primer.test.js`
+`T4A = HEROES` (all 17). Gate 5346 tests, 0 fail, 5 skipped; scenes, fairness 0; drive: lyath/iyslander/viserai tutorial pass on
+Chromium + WebKit EXCEPT a flaky "the defend tip never showed" (Iyslander, 1 browser per run, alternating; the primer assertions pass
+and the step is a game-timing one: look at it if T5 touches the tutorial flow). No engine change. Server v8.34, livecheck ALL PASS.
+
+**NOW — T5 (opus · high; a design step):** read `docs/TUTORIAL.md` §7 (:91) and `ALPHA-TIMELINE.md` T5 (:157) first. A **Review** button
+after the result screen's line (tutorial only): the game's own record (`session.replay()`, `ui/app.js` :328), the three turns where
+the player's play and the Sharp line (`sparring.explain`/`act` from the turn's position) differed most, in plain words, both hands
+shown (the game is over, so HIDDEN-HANDS allows it); worker `ui/worker/ai.js` keeps the phone responsive. If it is bigger than one
+thread, ship the part that stands alone (the replay + "turn where you differed", no ranking) and split the rest. Drive it at 393x852.
+After T5: P15 (the first five minutes lead a new player into the tutorial) → P16 → P17.
+
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 112 — CEO session_013xG9x9nnLg5aB638VyMvf9, 2026-12-14, at v8.33)
 
 **MODEL: sonnet · EFFORT: medium · NOW: T4b — hero primers and mnemonics, the other eight heroes (fai … viseraibw).**

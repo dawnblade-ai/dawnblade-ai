@@ -5,24 +5,28 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 113 — CEO session_013xG9xA73SsBQLccvHpae8K, 2026-12-14, at v8.34)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 114 — CEO session_013xG9x8G5NH6S1meZanXEm9, 2026-12-14, at v8.35)
 
-**MODEL: opus · EFFORT: high · NOW: T5 — the post-game review (the Coach's Review, built for the tutorial first).**
+**MODEL: opus · EFFORT: high · NOW: T5b — the review ranks turns by what a choice cost, not by a count.**
 
-**DONE (handoff 113): T4b, v8.34.** `ui/tips.js` `PLANS` now has Fai (SPXCONDGA 431 -> 464 of 768), Gravy (SPXGRAVE 61 -> 79 of 288,
-SPXBOOTS 132 -> 154, SPXCROWN 154 -> 165), Iyslander (TAKE2, RXPLAN, STARVE), Kayo (TAKE2), Prism (SPXPUT 170 -> 307), Viserai
-(TAKE2, RXLIVE). **Lyath and Viserai Between Worlds are honest gaps** (in the `honest gaps):` comment). `test/tutorial-primer.test.js`
-`T4A = HEROES` (all 17). Gate 5346 tests, 0 fail, 5 skipped; scenes, fairness 0; drive: lyath/iyslander/viserai tutorial pass on
-Chromium + WebKit EXCEPT a flaky "the defend tip never showed" (Iyslander, 1 browser per run, alternating; the primer assertions pass
-and the step is a game-timing one: look at it if T5 touches the tutorial flow). No engine change. Server v8.34, livecheck ALL PASS.
+**DONE (handoff 114): T5a, v8.35.** A tutorial's result pad has **Review the game** (`ui/flow.js` Result, `data-b="review"`), opening
+`ui/review.js` (new, `DawnUIReview`): `moments(rec)` re-deals `session.replay()` and replays it; a CHOICE = seat 0 holds the move
+(`waitingOn`), no cost pending (`pendingOf`), `moves` > 1. `scan` asks `DawnSparring.explain(state, 0, {search:true})` per choice through
+the worker (`ui/worker/ai.js` new `{t:"explain"}`; main-thread fallback); a diff = `!same(you, coach)` (`moveKey` drops from:hand and
+target:hero). `pick` = the 3 turns with the MOST differing choices (earlier on a tie), in turn order, each with its first diff, the
+coach's why and both hands. `sparring.js` exports `lineOf` as **`moveLine`** (`lineOf`, `norm`, `same` collide with ui/engine names:
+`test/ui-sync.test.js`). New `test/tutorial-review.test.js` (6; 5 sabotages caught); `test/ui-ai-worker.test.js` +1 (explain). The
+tutorial drive's first game now plays `TUT_LOOP("stray")` (every 6th choice another legal move) and checks the sheet: PASS Chromium +
+WebKit, 393x852 (3 turns / 1 turn listed). Gate 5353 tests, 0 fail, 5 skipped; scenes, fairness 0; chaos 289 games 0 findings. No rules or AI change. Server v8.35, livecheck ALL PASS. The flaky "defend tip never showed" did not recur (4 drives).
 
-**NOW — T5 (opus · high; a design step):** read `docs/TUTORIAL.md` §7 (:91) and `ALPHA-TIMELINE.md` T5 (:157) first. A **Review** button
-after the result screen's line (tutorial only): the game's own record (`session.replay()`, `ui/app.js` :328), the three turns where
-the player's play and the Sharp line (`sparring.explain`/`act` from the turn's position) differed most, in plain words, both hands
-shown (the game is over, so HIDDEN-HANDS allows it); worker `ui/worker/ai.js` keeps the phone responsive. If it is bigger than one
-thread, ship the part that stands alone (the replay + "turn where you differed", no ranking) and split the rest. Drive it at 393x852.
-After T5: P15 (the first five minutes lead a new player into the tutorial) → P16 → P17.
-
+**NOW — T5b (opus · high; an AI-eval read, UI-side):** "differed most" by VALUE. At each differing choice, score both moves with the
+search's own numbers: `laCands` (engine/sparring.js :1867) lists the candidates, `laEval` (:1922) / `laSearch` (:1957) score them from
+`laMask`'s view (never a hidden card); expose ONE reader (e.g. `sparring.costOf(g, seat, a, b)` -> the search's value gap, `null` when
+either move is outside its candidates) and send it from the worker with the explain answer. `ui/review.js` `pickTurns` (:109) ranks by
+the summed gap (count as the tie-break), and the sheet says it plainly ("the call kept N more life / card" only if the number means
+that; else "the coach rated its move higher"). Drill: a known-bad move (block with every card when no block is needed) outranks a
+near-tie. Keep p95 per choice inside the phone bound (CLAUDE.md: Sharp p95 < 150 ms). If the value is not honest to say, ship the
+count with a "why this turn" line and record why. After T5: P15 (the first five minutes lead a new player into the tutorial) → P16 → P17.
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
 P10 judge: Bracers' and Death Dealer's refusals with a full arsenal, Death Dealer once per turn;
@@ -31,7 +35,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → P13c ✅ (d71806a: MATCHUPS at v8.30; Sharp starves less) → P13d ✅ (v8.31: SPXDRLIVE, Sigil plans at 4; Viserai over-blocks 33 -> 21) → P13e ✅ (v8.32: SPXDRCUT + SPXDRREST, Lyath over-blocks 28 -> 24; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34: 17 heroes planned or named gaps) → **T5** …
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → P13c ✅ (d71806a: MATCHUPS at v8.30; Sharp starves less) → P13d ✅ (v8.31: SPXDRLIVE, Sigil plans at 4; Viserai over-blocks 33 -> 21) → P13e ✅ (v8.32: SPXDRCUT + SPXDRREST, Lyath over-blocks 28 -> 24; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34: 17 heroes planned or named gaps) → T5a ✅ (v8.35: the Review, by count) → **T5b** …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -39,10 +43,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 113: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 114: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.34** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.34. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.35** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.34. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
