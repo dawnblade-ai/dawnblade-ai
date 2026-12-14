@@ -1,5 +1,28 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 108 — CEO session_013xG9xAj29xwQzhjHJm9f2H, 2026-12-14, at v8.30)
+
+**MODEL: sonnet · EFFORT: medium · NOW: P13c — MATCHUPS.md at v8.30 plus the Sharp cross-check; name the next weakest pilot.**
+
+**DONE (handoff 108): P13b, v8.30 LIVE (5aaa2a5; server v8.30).** ASKED THE ENGINE: Blaze's starved turns were NOT
+`pitchPick`'s order (0-7 of 50 could have paid under another pitch). They began from a hand of two cards that cannot pay
+for each other, left by the block the turn before (of 541 Blaze blocks, 132 killed a payable hand; 78 had an equal-defence
+card to give up instead; Bravo 48/147, Iyslander 49/102). FIX: `sparring.nextBlocker` (~:650) breaks a defence tie toward
+the card whose absence leaves a payable hand (`liveWithout`, just above `affordableWithin`), gate `SPXSTARVE` (on for all).
+A/B each hero's own seat, 12 seeds, 192 games, none -> on: **Bravo 107 -> 131 (all 12 seeds up)**, Iyslander 86 -> 94,
+Blaze 70 -> 75; 0/0/0 every arm. Ladder 816 games 0/0/0; tests 5330/0/5. Drill `test/starveblock.test.js`. Three self-play
+pins re-routed and re-pinned (explain.test.js reasons, speccensus's freeze leg -> "fz3-1-0", ui-table T6 seed "7").
+**Sharp is NOT yet checked:** `laBlockSearch` (sparring.js ~:2060) seeds from `nextBlocker` but scores block sets itself,
+and the score does not see next-turn payability, so the Circuit may not get the fix.
+
+**NOW — P13c (sonnet · medium; tools and docs only, no engine change):** `node tools/matchups.js '' '' 3 --write` (Steady,
+1088 games, background, one blocking wait) and `node tools/matchups.js blaze,bravo,iyslander,lyath '' 1 --sharp` (the
+Sharp cross-check: does Sharp starve less than Steady on these seats?). Commit MATCHUPS.md (docs release, no APP_VER).
+Write P13d's handoff from it: the weakest pilot now (Lyath was next: 23% win, over-blocks 0.5/g, hits holding 2.4) and
+its biggest misplay kind, with file:line pointers; if Sharp still starves on Blaze/Bravo, P13d may be "teach
+`laBlockSearch`'s score the next turn's payability" instead (opus · high, A/B under `--sharp`). How the probe was done:
+an `observe` hook on `selfplay.play` at `defend` actions, testing the kept hand with the `liveWithout` rule.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 107 — CEO session_013xG9xAK2WvGqc2nMqtEJ5V, 2026-12-14, at v8.29)
 
 **MODEL: opus · EFFORT: high · NOW: P13b — one measured fix for Blaze, Firemind's pitch starvation (sparring.js `pitchPick`, ~:254).**

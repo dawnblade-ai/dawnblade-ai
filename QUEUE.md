@@ -5,28 +5,26 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 108 — CEO session_013xG9xAj29xwQzhjHJm9f2H, 2026-12-14, at v8.30)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 109 — CEO session_013xG9xAg72ZWw8NiC9Gfn3S, 2026-12-14, at v8.30)
 
-**MODEL: sonnet · EFFORT: medium · NOW: P13c — MATCHUPS.md at v8.30 plus the Sharp cross-check; name the next weakest pilot.**
+**MODEL: opus · EFFORT: high · NOW: P13d — Viserai (the Warmonger/Steady seat) over-blocks: one measured fix, A/B at 12 seeds on its own seat.**
 
-**DONE (handoff 108): P13b, v8.30 LIVE (5aaa2a5; server v8.30).** ASKED THE ENGINE: Blaze's starved turns were NOT
-`pitchPick`'s order (0-7 of 50 could have paid under another pitch). They began from a hand of two cards that cannot pay
-for each other, left by the block the turn before (of 541 Blaze blocks, 132 killed a payable hand; 78 had an equal-defence
-card to give up instead; Bravo 48/147, Iyslander 49/102). FIX: `sparring.nextBlocker` (~:650) breaks a defence tie toward
-the card whose absence leaves a payable hand (`liveWithout`, just above `affordableWithin`), gate `SPXSTARVE` (on for all).
-A/B each hero's own seat, 12 seeds, 192 games, none -> on: **Bravo 107 -> 131 (all 12 seeds up)**, Iyslander 86 -> 94,
-Blaze 70 -> 75; 0/0/0 every arm. Ladder 816 games 0/0/0; tests 5330/0/5. Drill `test/starveblock.test.js`. Three self-play
-pins re-routed and re-pinned (explain.test.js reasons, speccensus's freeze leg -> "fz3-1-0", ui-table T6 seed "7").
-**Sharp is NOT yet checked:** `laBlockSearch` (sparring.js ~:2060) seeds from `nextBlocker` but scores block sets itself,
-and the score does not see next-turn payability, so the Circuit may not get the fix.
+**DONE (handoff 109): P13c, MATCHUPS.md at v8.30 (d71806a on main; docs release, no APP_VER; 816 games).** Pilot table, Steady 3 seeds:
+over-blocks/g Viserai **0.9** (win 41%, hits holding 5.3), Lyath 0.5 (23%), Bravo/Dorinthea/Boltyn 0.3-0.4; starved/g Blaze 1.8 (was
+worst; 38% win, 8 lethal under-blocks), Bravo 1.5, Dash 1.2, Iyslander 1.1. PILOT verdicts name Viserai as loser with 10 over-blocks
+vs Kayo and **16 vs Dorinthea** (100% cells); Dorinthea over Lyath 9. Weakest by win is Boltyn (11%) but its cells read DECK, not pilot.
+**Sharp cross-check (1 seed, 116 games; `matchups.js blaze,bravo,iyslander,lyath '' 1 --sharp`, whole grid shown): Sharp starves LESS
+than Steady** (Blaze 0.7 vs 1.8, Bravo 0.5 vs 1.5, Iyslander 0.5 vs 1.1) and over-blocks ~0 on Viserai (0.0), so `laBlockSearch`
+needs no starve fix; the over-block is a STEADY-seat policy gap. Dash starves 1.4 under Sharp (1.2 Steady) with 0 reactions: a deck
+shape, noted, not scheduled. One Sharp seed is noisy (2 games a cell).
 
-**NOW — P13c (sonnet · medium; tools and docs only, no engine change):** `node tools/matchups.js '' '' 3 --write` (Steady,
-1088 games, background, one blocking wait) and `node tools/matchups.js blaze,bravo,iyslander,lyath '' 1 --sharp` (the
-Sharp cross-check: does Sharp starve less than Steady on these seats?). Commit MATCHUPS.md (docs release, no APP_VER).
-Write P13d's handoff from it: the weakest pilot now (Lyath was next: 23% win, over-blocks 0.5/g, hits holding 2.4) and
-its biggest misplay kind, with file:line pointers; if Sharp still starves on Blaze/Bravo, P13d may be "teach
-`laBlockSearch`'s score the next turn's payability" instead (opus · high, A/B under `--sharp`). How the probe was done:
-an `observe` hook on `selfplay.play` at `defend` actions, testing the kept hand with the `liveWithout` rule.
+**NOW — P13d (opus · high; AI policy A/B):** read `nextBlocker` (engine/sparring.js :584, the `spare`/`takeUpTo`/`handBlockers`
+caps ~:625-640) and ask the ENGINE why Viserai over-blocks: probe with an `observe` hook on `selfplay.play` at `defend`/reaction close,
+as P13b did (over-block = a declared hand card could have stayed home and the wall still stops the link; `tools/matchups.js` header
+has the exact measure). Likely causes to test, not assume: the lethal branch (`threat` from `foeReach`) counting reach that never
+lands; arcane-heavy Viserai (27/71 combat/arcane) blocking combat it need not. Gate the fix `SPX<NAME>` (on for all), A/B Viserai's
+seat 12 seeds (`SPX<GATE>=none node tools/tourney.js viserai '' 12` vs on, worktree snapshot, `xargs -P4`), then the full ladder
+(0/0/0) and `npm test`. If Viserai is clean, take Lyath (0.5/g; `spare` rule H21b was written for it). Ship v8.31 (APP_VER, server deploy).
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -36,7 +34,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → **P13c** (MATCHUPS at v8.30 + Sharp check) → P13d (the next pilot) …
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → P13c ✅ (d71806a: MATCHUPS at v8.30; Sharp starves less) → **P13d** (Viserai over-blocks) …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
