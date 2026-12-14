@@ -846,12 +846,21 @@ const APPROX = {
       "pins both."},
 
 "topsy-turvy-flips-every-deck": {
-  status:"open", cr:"CR 3.0.13", board:"both", since:"v8.26", swept:"v8.26",
+  status:"stated", cr:"CR 3.0.13", board:"both", since:"v8.26", swept:"v8.28",
   claim:"Topsy Turvy's \"if one or more cards would be put on top of a deck\" flips a put onto EITHER deck "+
-        "(`game.deckFlip`, read by `parser.deckTopTo` with no seat); CR 3.0.13 reads a zone named with no owner "+
-        "as the controller's, so only its controller's deck would flip.",
-  why:"Waiting on the user's ruling (QUEUE.md, handoff 102): the change gives `deckFlip` a seat, which is a "+
-      "WIRE_V bump and five writers (test/topsy.test.js's census)."},
+        "(`game.deckFlip`, read by `parser.deckTopTo` with no seat), where CR 3.0.13 would read a zone named with "+
+        "no owner as the controller's and flip only its controller's deck.",
+  why:"RULING (user, 2026-12-14): \"Topsy turvy I think both players should be affected\". The engine already "+
+      "played it so; the ruling keeps it. The probe goes red if `deckTopTo` ever takes a seat."},
+
+"attack-queue-never-filled": {
+  status:"stated", cr:"CR 3.15.7a CR 3.15.7b CR 3.15.7c CR 3.15.7d CR 3.15.7f", board:"both", since:"v8.28", swept:"v8.28",
+  claim:"The table keeps no attack queue: when both seats pass on a held attack it goes from the stack straight to "+
+        "the Attack Step (`judge.resolveHeld`, `priority.declareAttack`), so the queue's order, its next item, its "+
+        "renumbering and an attack in it counting as on the stack are never asked.",
+  why:"An attack is played at action speed, only with the stack empty, so at most one attack ever waits; a second "+
+      "would need an attack (with) effect (CR 8.5.38), which no pool card prints. The probe pins both: no engine "+
+      "writer of a `queue` key, and no attack (with) text in the pool."},
 
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",

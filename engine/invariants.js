@@ -32,9 +32,9 @@
      "warn"  — legal but almost certainly a mistake.
    ============================================================ */
 (function(root, factory){
-  if(typeof module==="object" && module.exports) module.exports = factory(require("./sides.js"), require("./priority.js"), require("./parser.js"), require("./game.js"));
-  else root.DawnInvariants = factory(root.DawnSides, root.DawnPriority, root.DawnParser, root.DawnGame);
-})(typeof self!=="undefined" ? self : this, function(S, P, PR, GM){
+  if(typeof module==="object" && module.exports) module.exports = factory(require("./sides.js"), require("./priority.js"), require("./parser.js"), require("./game.js"), require("./types.js"));
+  else root.DawnInvariants = factory(root.DawnSides, root.DawnPriority, root.DawnParser, root.DawnGame, root.DawnTypes);
+})(typeof self!=="undefined" ? self : this, function(S, P, PR, GM, TY){
 
 /* THE CR'S FIFTEEN ZONES, AND WHERE EACH LIVES IN THE STATE (P5f). Per seat: `sides[i].<field>`; the shared
    three are the top-level `stack` and `chainCards` and each seat's `board` (its share of the one permanent
@@ -64,7 +64,20 @@
    CR 3.6.3 (verbatim): "The term "combat chain" refers to the combat chain zone."
    CR 3.7.3 (verbatim): "The term "deck" refers to the deck zone."
    CR 3.8.3 (verbatim): "The term "graveyard" refers to the graveyard zone."
-   CR 3.9.3 (verbatim): "The term "hand" refers to the hand zone." */
+   CR 3.9.3 (verbatim): "The term "hand" refers to the hand zone."
+   THE REST OF THE FIFTEEN (P5f3): the head, legs and weapon zones are `gear` (one piece each, told apart by
+   `game.slotOf`), the hero zone is `hero` with its soul (`soul`) beside it, the permanent zone the seats' `board`
+   lists, the stack the top-level `stack`.
+   CR 3.10.1 (verbatim): "A head zone is a public equipment zone in the arena, owned by a player."
+   CR 3.11.1 (verbatim): "A hero zone is a public zone in the arena, owned by a player."
+   CR 3.12.1 (verbatim): "A legs zone is a public equipment zone in the arena, owned by a player."
+   CR 3.13.1 (verbatim): "The permanent zone is a public zone in the arena. There is only one permanent zone, shared
+      by all players, and it does not have an owner."
+   CR 3.15.1 (verbatim): "The stack zone is a public zone outside the arena. There is only one stack zone, shared by
+      all players, and it does not have an owner."
+   CR 3.16.1 (verbatim): "A weapon zone is a public zone in the arena, owned by a player."
+   CR 3.11.3 (verbatim): "The term "hero" refers to the card with the type hero in the hero zone."
+   CR 3.15.2 (verbatim): "The term "stack" refers to the stack zone." */
 const CR_ZONES = {
   arms:     {field: "gear",       owned: true,  arena: true, pub: true},
   arsenal:  {field: "arsenal",    owned: true,  arena: false, pub: false},
@@ -426,6 +439,19 @@ function check(game){
            + "the chain zone should empty when the chain closes (CR 7.7)",
            "chainCards");
   }
+
+  /* ---- the permanent zone holds permanents, a pitch zone its owner's deck-cards (P5f3) ----
+     0 hits over 34 driven games (every hero, both seeds) when they were added: a warn, the CHAIN-NON-CARD way.
+     CR 3.13.2 (verbatim): "The permanent zone can only contain permanents."
+     CR 3.14.2 (verbatim): "A pitch zone can only contain its owner's deck-cards." */
+  sides.forEach((sd, si) => {
+    for(const e of (sd.board || []))
+      if(e && e.card && TY && !TY.isPermanent(e.card))
+        warn("BOARD-NON-PERMANENT", (e.card.name || "a card") + " sits in the permanent zone but is no permanent", "sides[" + si + "].board");
+    for(const c of (sd.pitch || []))
+      if(c && (c.token || (c._owner != null && c._owner !== si)))
+        warn("PITCH-NOT-OWNED", (c.name || "a card") + " is in seat " + si + "'s pitch zone but is not its deck-card", "sides[" + si + "].pitch");
+  });
 
   /* ---- a declaration does not outlive its chain (Alpha M6, the sweep of J22/J27) ----
      CR 7.7 (the close step): every card on the combat chain leaves it, the defending cards with it — a card that

@@ -22,14 +22,14 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 |---|---|---|---|---|---|---|---|
 | 1 Game Concepts | 219 | 2 | 152 | 65 | 0 | 0 | 0 |
 | 2 Object Properties | 98 | 0 | 76 | 19 | 0 | 3 | 0 |
-| 3 Zones | 109 | 1 | 58 | 17 | 0 | 0 | 33 |
+| 3 Zones | 109 | 1 | 86 | 22 | 0 | 0 | 0 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
-| 8 Keywords | 436 | 97 | 37 | 7 | 0 | 4 | 291 |
+| 8 Keywords | 436 | 97 | 37 | 7 | 0 | 8 | 287 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 529 | 235 | 1 | 12 | 324 |
+| **all** | 1203 | 102 | 557 | 240 | 1 | 16 | 287 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -66,47 +66,9 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 3 — Zones
 
-**guarded (58):** 3.0.1, 3.0.1a, 3.0.2, 3.0.3, 3.0.3a, 3.0.4a, 3.0.4c, 3.0.4d, 3.0.5, 3.0.5a, 3.0.5b, 3.0.7, 3.0.7b, 3.0.9, 3.0.9a (via 3.0.9), 3.0.9b (via 3.0.9), 3.0.9c (via 3.0.9), 3.0.11, 3.0.12, 3.0.12a, 3.1.1 (via 3.1.1a), 3.1.1a, 3.1.2, 3.1.2a, 3.2.1, 3.2.2, 3.2.2a, 3.2.3, 3.3.1, 3.3.2, 3.3.2a, 3.3.3, 3.3.3a, 3.3.3b, 3.3.4, 3.4.1, 3.4.2, 3.5.1, 3.5.2, 3.5.2a, 3.5.3, 3.6.1, 3.6.2, 3.6.3, 3.6.4, 3.7.1, 3.7.2, 3.7.3, 3.7.4, 3.7.5, 3.7.6, 3.8.1, 3.8.2, 3.8.3, 3.9.1, 3.9.2, 3.9.3, 3.14.1
+**guarded (86):** 3.0.1, 3.0.1a, 3.0.2, 3.0.3, 3.0.3a, 3.0.4a, 3.0.4c, 3.0.4d, 3.0.5, 3.0.5a, 3.0.5b, 3.0.7, 3.0.7b, 3.0.9, 3.0.9a (via 3.0.9), 3.0.9b (via 3.0.9), 3.0.9c (via 3.0.9), 3.0.11, 3.0.12, 3.0.12a, 3.1.1 (via 3.1.1a), 3.1.1a, 3.1.2, 3.1.2a, 3.2.1, 3.2.2, 3.2.2a, 3.2.3, 3.3.1, 3.3.2, 3.3.2a, 3.3.3, 3.3.3a, 3.3.3b, 3.3.4, 3.4.1, 3.4.2, 3.5.1, 3.5.2, 3.5.2a, 3.5.3, 3.6.1, 3.6.2, 3.6.3, 3.6.4, 3.7.1, 3.7.2, 3.7.3, 3.7.4, 3.7.5, 3.7.6, 3.8.1, 3.8.2, 3.8.3, 3.9.1, 3.9.2, 3.9.3, 3.10.1, 3.10.2, 3.10.2a, 3.10.3, 3.11.1, 3.11.2, 3.11.3, 3.11.4, 3.11.5, 3.12.1, 3.12.2, 3.12.2a, 3.12.3, 3.13.1, 3.13.2, 3.14.1, 3.14.2, 3.15.1, 3.15.2, 3.15.3, 3.15.4, 3.15.5, 3.15.6, 3.15.7, 3.15.7e, 3.16.1, 3.16.2, 3.16.2a, 3.16.3
 
-**approx-ledger (17):** 3.0.4 (via 3.0.4b), 3.0.4b, 3.0.4e, 3.0.7a, 3.0.8, 3.0.8a, 3.0.10, 3.0.10a, 3.0.10b, 3.0.10c, 3.0.13, 3.0.14, 3.0.14a, 3.0.14b, 3.0.14c, 3.0.14d, 3.0.14e
-
-**GAP (33):**
-
-| rule | docs | text (first 160 characters) |
-|---|---|---|
-| 3.10.1 |  | A head zone is a public equipment zone in the arena, owned by a player. |
-| 3.10.2 |  | A head zone can only contain up to one object which is equipped to that zone. |
-| 3.10.2a |  | An object can only be equipped to a head zone if it has subtype head. |
-| 3.10.3 |  | A player may equip a head card to their head zone at the start of the game. |
-| 3.11.1 |  | A hero zone is a public zone in the arena, owned by a player. |
-| 3.11.2 |  | A hero zone can only contain one card, with the type hero, and zero or more cards in the hero's soul. |
-| 3.11.3 |  | The term "hero" refers to the card with the type hero in the hero zone. |
-| 3.11.4 |  | A player must start the game with their hero card in their hero zone. |
-| 3.11.5 |  | A hero's soul refers to the collection of sub-objects under the hero card. |
-| 3.12.1 |  | A legs zone is a public equipment zone in the arena, owned by a player. |
-| 3.12.2 |  | A legs zone can only contain up to one object which is equipped to that zone. |
-| 3.12.2a |  | An object can only be equipped to a legs zone if it has subtype legs. |
-| 3.12.3 |  | A player may equip a legs card to their legs zone at the start of the game. |
-| 3.13.1 |  | The permanent zone is a public zone in the arena. There is only one permanent zone, shared by all players, and it does not have an owner. |
-| 3.13.2 |  | The permanent zone can only contain permanents. |
-| 3.14.2 |  | A pitch zone can only contain its owner's deck-cards. |
-| 3.15.1 |  | The stack zone is a public zone outside the arena. There is only one stack zone, shared by all players, and it does not have an owner. |
-| 3.15.2 |  | The term "stack" refers to the stack zone. |
-| 3.15.3 |  | The stack contains an ordered collection of layers. |
-| 3.15.4 |  | When a layer is added onto the stack, it becomes layer N+1 where N is the number of existing layers on the stack. |
-| 3.15.5 |  | The top layer of the stack is layer N, with the highest value of N. |
-| 3.15.6 |  | When a layer N is removed from the stack by a rule or effect, any layer M where M>N becomes layer M-1. |
-| 3.15.7 |  | The queue is an extension of the stack zone. It is a collection of attacks waiting to be resolved through combat. |
-| 3.15.7a |  | The queue contains an ordered collection of attacks. |
-| 3.15.7b |  | When an attack is added into the queue, it becomes item N+1 where N is the number of existing attacks in the queue. |
-| 3.15.7c |  | The next attack of the queue is item 1. |
-| 3.15.7d |  | When an item N is removed from the queue by a rule or effect, any layer M where M>N becomes layer M-1. |
-| 3.15.7e |  | The stack is empty when there are no layers on the stack. The queue is empty when there are no attacks in the queue. |
-| 3.15.7f |  | Attacks in the queue are considered to be on the stack for the purposes of ability functionality, and determining effect targets and parameters. |
-| 3.16.1 |  | A weapon zone is a public zone in the arena, owned by a player. |
-| 3.16.2 |  | A weapon zone can only contain up to one object which is equipped to that zone. |
-| 3.16.2a |  | An object can only be equipped to a weapon zone if it has the type weapon or the subtype off-hand or quiver. An object with the subtype 2H must be equipped to … |
-| 3.16.3 |  | A player may equip a weapon card or an off-hand card to their weapon zone at the start of the game. |
+**approx-ledger (22):** 3.0.4 (via 3.0.4b), 3.0.4b, 3.0.4e, 3.0.7a, 3.0.8, 3.0.8a, 3.0.10, 3.0.10a, 3.0.10b, 3.0.10c, 3.0.13, 3.0.14, 3.0.14a, 3.0.14b, 3.0.14c, 3.0.14d, 3.0.14e, 3.15.7a, 3.15.7b, 3.15.7c, 3.15.7d, 3.15.7f
 
 **Not relevant (1):**
 
@@ -146,9 +108,9 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 **approx-ledger (7):** 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.3.14b
 
-**drill-only (4):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3), 8.3.16
+**drill-only (8):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3), 8.3.16, 8.5.38, 8.5.38a (via 8.5.38), 8.5.38b (via 8.5.38), 8.5.38c (via 8.5.38)
 
-**GAP (291):**
+**GAP (287):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
@@ -366,10 +328,6 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 | 8.5.36b |  | If the specified object to transform into exists but is not a permanent, it first becomes permanent, and then the object is put under it. |
 | 8.5.36c |  | If the specified permanent is a token keyword, create that token, then put the transformed objects under it. |
 | 8.5.36d |  | If the transform involves transforming two or more objects into a permanent, all of those objects must exist and be put under the permanent, otherwise the effe… |
-| 8.5.38 |  | Attack (with): Attack (with) is a targeted discrete effect. To attack a target with a card, the card is added to the queue as an attack. Only attackable object… |
-| 8.5.38a |  | A layer on the stack with a resolution ability that can generate an attack (with) effect is an attack-layer. |
-| 8.5.38b |  | If the card does not have the attack subtype, instead an attack-proxy is put into the queue with the card as its attack-source. |
-| 8.5.38c |  | If the card doesn't exist, nothing is put into the queue and the effect fails. |
 | 8.5.40 |  | Create (card): Create is a discrete effect. To create a card in a zone, produce the specified card and put it in that zone. |
 | 8.5.40a |  | The properties of a created card, specified by name (and pitch if any), are defined by the properties printed on that card. |
 | 8.5.40b |  | A card that is created does not exist before being created. The created card does not have to be included in a player's card-pool to be created. |

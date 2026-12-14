@@ -280,7 +280,9 @@ const GAME_KEYS = [
   "feedTo",
   /* TOPSY TURVY'S REPLACEMENT (v4.65) — "if one or more cards would be put
      on top of a DECK, instead they're put on the bottom". "A deck" names no
-     seat, so it is the game's, for `costTax`'s reason one line up. Read by
+     seat, so it is the game's, for `costTax`'s reason one line up (RULING, user,
+     2026-12-14: "both players should be affected", over CR 3.0.13's
+     controller's-zone reading; tools/approx.js `topsy-turvy-flips-every-deck`). Read by
      `parser.deckTopTo`, which every deck-top writer asks; swept at the end
      phase by `effects.beginEndPhase`. */
   "deckFlip",

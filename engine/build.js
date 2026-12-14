@@ -61,7 +61,11 @@ const gearSlots = cards => (cards||[]).map((c,i)=>({i, c, s:slotOf(c)}));
    zones": a second piece for an armour slot evicts the first, and the hands hold what `handsUsed` allows. */
 /* ONE PIECE PER ARMOUR ZONE (P5f2): the eviction below.
    CR 3.2.2 (verbatim): "An arms zone can only contain up to one object which is equipped to that zone."
-   CR 3.5.2 (verbatim): "A chest zone can only contain up to one object which is equipped to that zone." */
+   CR 3.5.2 (verbatim): "A chest zone can only contain up to one object which is equipped to that zone."
+   CR 3.10.2 (verbatim): "A head zone can only contain up to one object which is equipped to that zone."
+   CR 3.12.2 (verbatim): "A legs zone can only contain up to one object which is equipped to that zone."
+   CR 3.16.2 (verbatim): "A weapon zone can only contain up to one object which is equipped to that zone." (the two
+      zones are the two hands below: a third piece evicts one) */
 function applyPick(list, sel, i){
   const item = idx => list.find(x=>x.i===idx);
   if(sel.includes(i)){
@@ -999,7 +1003,11 @@ function buildSide(h, d, db, opts, rng, ctr){
     halveCard(resolveEntry(db,e,saSet), _ab.halveBase), {gi,uid:++ctr.n,used:false}));
   /* THE LOADOUT IS EQUIPPED AT THE START OF THE GAME (P5f2): the pieces the seat picked, each to its own zone.
      CR 3.2.3 (verbatim): "A player may equip an arms card to their arms zone at the start of the game."
-     CR 3.5.3 (verbatim): "A player may equip a chest card to their chest zone at the start of the game." */
+     CR 3.5.3 (verbatim): "A player may equip a chest card to their chest zone at the start of the game."
+     CR 3.10.3 (verbatim): "A player may equip a head card to their head zone at the start of the game."
+     CR 3.12.3 (verbatim): "A player may equip a legs card to their legs zone at the start of the game."
+     CR 3.16.3 (verbatim): "A player may equip a weapon card or an off-hand card to their weapon zone at the start of
+        the game." */
   const gear = o.gearIdx ? gearAll.filter(x=>o.gearIdx.includes(x.gi)) : gearAll;
   gear.forEach(equipPiece);
   const _atk = deck.filter(isAttack);

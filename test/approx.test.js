@@ -312,8 +312,9 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 102 -> 105 AT v8.25 (P5e2, chapter 2 sections 8-15): `unmodified-pitch-and-subtypes`, `ability-layer-types`,
      `agents-read-by-type-not-trait` (stated). */
   /* 105 -> 109 AT v8.26 (P5f, chapter 3 section 0): `zone-visibility-read-from-the-zone`, `weapon-zones-are-hands`,
-     `sub-cards-the-pool-never-makes` (stated), `topsy-turvy-flips-every-deck` (open). */
-  assert.equal(Object.keys(APPROX).length, 109, "record count moved");
+     `sub-cards-the-pool-never-makes` (stated), `topsy-turvy-flips-every-deck` (open; stated at v8.28 by the user's ruling). */
+  /* 109 -> 110 AT v8.28 (P5f3, chapter 3 sections 10-16): `attack-queue-never-filled` (stated). */
+  assert.equal(Object.keys(APPROX).length, 110, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -387,7 +388,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 64, "stated count moved");   /* v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 66, "stated count moved");   /* v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -448,7 +449,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 2 -> 1 AT v6.60: `dealt-damage-reads-attacks` is CLOSED (`hist.dmg`). */
   /* 1 -> 0 AT v6.66: `destroy-a-runechant-cost-unasked` is CLOSED (`boardcost`). */
   /* 0 -> 1 AT v8.08: `simultaneous-ko-seat-zero-first` (CR 4.5.4a), recorded by P4a; the fix crosses the server. */
-  assert.equal(n("open"),    2, "open count moved");   /* v8.26: + topsy-turvy-flips-every-deck (P5f) */
+  /* 1 -> 2 AT v8.26: + `topsy-turvy-flips-every-deck` (P5f). 2 -> 1 AT v8.28: it is STATED by the user's ruling (both decks flip). */
+  assert.equal(n("open"),    1, "open count moved");
   /* 16 -> 17 AT v4.63: `steam-build-powcard-read`. 17 -> 18 AT v4.66:
      `play-held-on-the-stack`. 19 -> 20 AT v4.72: `x-cost-declared`.
      20 -> 21 AT v4.73: `crush-halving-rider-read`. 21 -> 22 AT v4.74:
@@ -1612,7 +1614,16 @@ probe("sub-cards-the-pool-never-makes", () => {
 
 probe("topsy-turvy-flips-every-deck", () => {
   assert.equal(PR.deckTopTo({deckFlip: "Topsy Turvy"}), "deckBottom", "the flip is gone");
-  assert.equal(PR.deckTopTo.length, 1, "deckTopTo takes a seat now: the flip may be the controller's alone (CR 3.0.13) — close this record");
+  assert.equal(PR.deckTopTo.length, 1, "deckTopTo takes a seat now, but the user ruled (2026-12-14) that Topsy Turvy flips BOTH decks");
+});
+
+probe("attack-queue-never-filled", () => {
+  const fs = require("fs"), path = require("path");
+  for(const f of ["judge.js", "priority.js", "effects.js", "prompts.js", "local.js"])
+    assert.ok(!/\bqueue\s*:/.test(fs.readFileSync(path.join(__dirname, "../engine", f), "utf8")),
+      "engine/" + f + " writes a `queue` key: the attack queue is real now (CR 3.15.7a-f)");
+  assert.deepEqual(named(pool(), /\battack (target|an?|each|the) (hero|ally|opponent|opposing)[^.]*\bwith\b|\bput [^.]* into the (attack )?queue\b/i), [],
+    "a pool card adds an attack to the queue (CR 8.5.38): build the queue (CR 3.15.7a-f)");
 });
 
 probe("one-game-two-seats", () => {

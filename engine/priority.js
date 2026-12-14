@@ -134,7 +134,12 @@ const allPassed   = g => !!(g.passed && g.passed[0] && g.passed[1]);
    WHICH of the two is happening and lets the caller do the zone work. */
 const stackEmpty = g => !(g.stack && g.stack.length);
 /* The attack queue (CR 7.6.3b). The trainer has no queue, so absent reads
-   as empty rather than being invented as state nothing writes. */
+   as empty rather than being invented as state nothing writes. Nor does the table write one: a held attack goes
+   from the stack straight to the Attack Step (tools/approx.js `attack-queue-never-filled`).
+   CR 3.15.7 (verbatim): "The queue is an extension of the stack zone. It is a collection of attacks waiting to be
+      resolved through combat."
+   CR 3.15.7e (verbatim): "The stack is empty when there are no layers on the stack. The queue is empty when there
+      are no attacks in the queue." */
 const queueEmpty = g => !(g.queue && g.queue.length);
 
 /* The priority window is closed: everyone has passed AND there is nothing

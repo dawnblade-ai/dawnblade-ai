@@ -1034,6 +1034,12 @@ function newMatch(o){
       name: (o.names && o.names[i]) || ("Seat " + i),
       /* asked to order its pitch at the end phase's (c) (CR 4.4.3c): the page sets it for a person's seat */
       askPitch: !!(o.askPitch && o.askPitch[i]),
+      /* THE HERO STARTS IN ITS HERO ZONE (P5f3): one card, held by name (the build's `HZOOM` is the card), its soul
+         the seat's `soul` list beside it, empty at the start.
+         CR 3.11.2 (verbatim): "A hero zone can only contain one card, with the type hero, and zero or more cards in the
+            hero's soul."
+         CR 3.11.4 (verbatim): "A player must start the game with their hero card in their hero zone."
+         CR 3.11.5 (verbatim): "A hero's soul refers to the collection of sub-objects under the hero card." */
       hero: b.HZOOM ? b.HZOOM.name : null,
       heroKey: (o.heroKeys && o.heroKeys[i]) || null,
       hp: b.hp != null ? b.hp : 20, maxHp: b.hp != null ? b.hp : 20,
@@ -3675,6 +3681,10 @@ function settle(g){
 /* A layer resolves off the top of the stack. Stage A has no card effects,
    so a layer is a reaction's printed contribution and resolving it is the
    pop plus the handoff; the effects port gives it a payload. */
+/* THE TOP LAYER IS THE LAST ONE (P5f3): it resolves and leaves, and the layers under it keep their order.
+   CR 3.15.5 (verbatim): "The top layer of the stack is layer N, with the highest value of N."
+   CR 3.15.6 (verbatim): "When a layer N is removed from the stack by a rule or effect, any layer M where M>N becomes
+      layer M-1." */
 function resolveLayer(g){
   const top = g.stack[g.stack.length - 1];
   /* A HELD PLAY (v4.66) resolves by running the card, which hands out its
@@ -5782,6 +5792,10 @@ function holdPlay(g, card, zone, seat, window, target){
      controller, the controller of the triggered-layer is player who owns the source." */
   const layer = {k: "play", label: shown + aimed + " (on the stack)", seat, card, zone, window,
                  target: target || null, decl, res: sd.res || 0, lifted, frostAt, price};
+  /* A LAYER GOES ON TOP (P5f3): the stack is an ordered list, the new layer appended after the N already there.
+     CR 3.15.3 (verbatim): "The stack contains an ordered collection of layers."
+     CR 3.15.4 (verbatim): "When a layer is added onto the stack, it becomes layer N+1 where N is the number of
+        existing layers on the stack." */
   n = {...n, stack: [...(n.stack || []), layer],
            featured: {card, chip: "ON THE STACK"}};
   /* THE PLAYER WHO PLAYED IT HOLDS PRIORITY AGAIN (P5d2): the card is on the stack and its player regains priority.

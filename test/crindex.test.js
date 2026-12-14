@@ -195,11 +195,16 @@ test("crindex — the verdict counts are pinned", () => {
      (invariants.js `CR_ZONES` with `pub`), the arsenal's one card (a put into a full arsenal fails, prompts.js
      `moveCards`), the arms and chest zones and the loadout, the deck, the filing of a played card and the combat
      chain, each cited at its engine site and driven in test/cr3b.test.js. */
-  assert.equal(rs.length, 611, "the number of distinct CR rules this project cites moved");
+  /* 611 -> 641, 516 -> 544 guarded and 92 -> 94 drill-only AT v8.28 (P5f3, chapter 3 sections 10-16; chapter 3
+     closed): the head, hero, legs, permanent, stack and weapon zones' definitions, the loadout, the hero and its soul,
+     two invariant warns (BOARD-NON-PERMANENT, PITCH-NOT-OWNED) and the stack's order, each cited at its engine site and
+     driven in test/cr3c.test.js; the new drill-only two (3.15.7a, 8.5.38) are named by the `attack-queue-never-filled`
+     probe's messages in test/approx.test.js. */
+  assert.equal(rs.length, 641, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  516, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  544, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 92, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 94, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

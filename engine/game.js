@@ -72,7 +72,13 @@ function gearBlockApply(gr, hold){
 /* A PIECE GOES TO THE ZONE ITS SUBTYPE NAMES (P5f2): "Equipment - Arms" is the arms zone, "Equipment - Chest" the
    chest.
    CR 3.2.2a (verbatim): "An object can only be equipped to an arms zone if it has subtype arms."
-   CR 3.5.2a (verbatim): "An object can only be equipped to a chest zone if it has subtype chest." */
+   CR 3.5.2a (verbatim): "An object can only be equipped to a chest zone if it has subtype chest."
+   AND THE REST (P5f3): head and legs the same way; a weapon, an off-hand or a quiver to the weapon zones, a 2H
+   piece costing both (`h: 2`, the two zones `handsUsed` counts).
+   CR 3.10.2a (verbatim): "An object can only be equipped to a head zone if it has subtype head."
+   CR 3.12.2a (verbatim): "An object can only be equipped to a legs zone if it has subtype legs."
+   CR 3.16.2a (verbatim): "An object can only be equipped to a weapon zone if it has the type weapon or the subtype
+      off-hand or quiver. An object with the subtype 2H must be equipped to two weapon zones." */
 function slotOf(c){
   const t = ((c&&c.tt)||"").toLowerCase();
   if(/off[\s-]?hand/.test(t)) return {z:"off",h:1,lab:"off"};

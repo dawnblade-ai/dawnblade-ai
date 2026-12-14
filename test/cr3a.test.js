@@ -7,8 +7,8 @@
    the table asks and names the rules it drives; the engine names them at
    the site that does it. What the pool never asks is in tools/approx.js
    (`zone-visibility-read-from-the-zone`, `weapon-zones-are-hands`,
-   `sub-cards-the-pool-never-makes`) and one deviation waits on the user
-   (`topsy-turvy-flips-every-deck`).
+   `sub-cards-the-pool-never-makes`), and one deviation the user ruled on
+   (`topsy-turvy-flips-every-deck`: both decks flip, RULING user 2026-12-14).
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");

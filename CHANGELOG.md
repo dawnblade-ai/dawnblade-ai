@@ -1,3 +1,17 @@
+## v8.28 — CR chapter 3, sections 10 to 16: head, hero, legs, permanent, pitch, stack, weapon (P5f3; chapter 3 closed)
+
+- **The thirty-three rules of chapter 3, sections 10 to 16, that the census listed as GAP are 0; chapter 3 is closed.**
+  Quotes at: invariants.js `CR_ZONES` (3.10.1, 3.11.1, 3.12.1, 3.13.1, 3.15.1, 3.16.1, terms 3.11.3, 3.15.2), game.js
+  `slotOf` (3.10.2a, 3.12.2a, 3.16.2a), build.js `applyPick` (3.10.2, 3.12.2, 3.16.2) and the loadout (3.10.3, 3.12.3,
+  3.16.3), judge.js `newMatch` (3.11.2, 3.11.4, 3.11.5), the stack push and `resolveLayer` (3.15.3-3.15.6), priority.js
+  `queueEmpty` (3.15.7, 3.15.7e). New `test/cr3c.test.js` (8 drills); nine sabotages caught.
+- Two new invariant warnings, 0 hits over 34 driven games: `BOARD-NON-PERMANENT` (CR 3.13.2) and `PITCH-NOT-OWNED`
+  (a token or the other seat's card in a pitch zone, CR 3.14.2). invariants.js now reads types.js.
+- New stated record `attack-queue-never-filled` (CR 3.15.7a-d, 3.15.7f): the table keeps no attack queue, since no
+  pool card prints an attack (with) effect.
+- **RULING (user, 2026-12-14): "Topsy turvy I think both players should be affected".** `topsy-turvy-flips-every-deck`
+  goes from open to stated: Topsy Turvy keeps flipping a put onto either deck. No play change.
+
 ## v8.27 — CR chapter 3, sections 2 to 9: arms, arsenal, banished, chest, combat chain, deck, graveyard, hand (P5f2)
 
 - **The thirty-two rules of chapter 3, sections 2 to 9, that the census listed as GAP are 0.** `CR_ZONES` gains `pub`
