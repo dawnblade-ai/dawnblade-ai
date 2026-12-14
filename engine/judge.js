@@ -2780,6 +2780,42 @@ const arenaUseful = (g, seat, o) => {
   }
   return null;
 };
+/* ---- AN ALLY PUMP WITH GO AGAIN GOES BEFORE THE ALLY ATTACK IT RAISES (P12a, SPXALLYPUMP) ----
+   `arenaUseful`'s sibling for one shape it skips: an arena permanent that prints an attack AND a
+   second ability ("bp"+uid, `build.boardPow`). Cutty Shark, Quick Clip: "Once per Turn Action -
+   {r}: Your next ally attack this turn gets +1{p}. Go again". It was never activated (WITNESS.md,
+   111 attacks, 0 uses): `arenaUseful` passes over any permanent `boardAttackOf` answers.
+   For `sparring.js`, which reads no card text. `next` is the action the policy is about to take;
+   when it is an ALLY attack (a bare board uid `boardAttackOf` calls "ally"), the answer is
+   `{uid: "bp"+uid, cost, amt}` for the first board ability (by uid) that `legal` allows now, whose
+   go again keeps the action point, whose whole payout is `buffNext` that the attacking ally
+   matches, and whose cost plus the attack's fits in the pool and up to `o.maxPitch` hand cards
+   (the attack's own card is on the board, so every hand card may pay). Null otherwise. */
+const allyPumpFirst = (g, seat, next, o) => {
+  if(!next || next.t !== "activate" || next.from != null || typeof next.uid === "string") return null;
+  const sd = at(g, seat);
+  const atk = boardAttackOf(g, seat, next.uid);
+  const ally = (sd.board || []).find(x => x && x.uid === next.uid);
+  if(!atk || atk.kind !== "ally" || !ally) return null;
+  const maxPitch = (o && o.maxPitch) || 2;
+  const ents = (sd.board || []).filter(b => b && b.uid != null).slice()
+    .sort((a, b) => String(a.uid) < String(b.uid) ? -1 : String(a.uid) > String(b.uid) ? 1 : 0);
+  for(const b of ents){
+    const ab = BD.boardPow(b);
+    if(!ab || ab.uid !== "bp" + b.uid || legal(g, {t: "activate", uid: ab.uid}, seat) != null) continue;
+    const fx = PR.fxParse(ab);
+    const ops = (fx.ops || []).filter(x => x && x[0] !== "noop");
+    if(!fx.ga || !ops.length || !ops.every(x => x[0] === "buffNext" && (+x[1] || 0) > 0
+        && PR.qualMatches(x[2] || null, ally.card, {from: "ally", atk: true}))) continue;
+    const cost = effCost(ab, sd, PR.costCtx(g, seat));
+    const need = cost + (+atk.cost || 0) - (sd.res || 0);
+    const got = (sd.hand || []).filter(c => c && (+c.pitch || 0) > 0).map(c => +c.pitch)
+      .sort((a, c) => c - a).slice(0, maxPitch).reduce((a, c) => a + c, 0);
+    if(need > got) continue;
+    return {uid: ab.uid, cost, amt: ops.reduce((n, x) => n + (+x[1] || 0), 0)};
+  }
+  return null;
+};
 /* ---- IS THIS SHEET A TRAVERSE, AND WHICH MODE IS WHICH? (v6.46) ----------
    For `sparring.js`, which reads no card text: the end phase's "you may
    traverse" sheet (`effects.beginEndPhase` step 10) is a modal whose one
@@ -6577,7 +6613,7 @@ function moves(g, seat){
 }
 
 return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

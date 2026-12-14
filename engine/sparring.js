@@ -221,7 +221,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -899,6 +899,15 @@ function offence(g, seat, o){
       return tag("flipFirst", {t: "activate", from: "hero", uid: "hpow"});
   }
   const a = offenceBase(g, seat, o);
+  /* AN ALLY PUMP WITH GO AGAIN GOES BEFORE THE ALLY ATTACK IT RAISES (P12a, SPXALLYPUMP). Cutty Shark's
+     "Once per Turn Action - {r}: Your next ally attack this turn gets +1{p}. Go again" was never used:
+     111 ally attacks, 0 activations (WITNESS.md), because `arenaUseful` passes over a permanent that also
+     prints an attack. Asked only when the policy is about to make an ally attack and the pool and hand
+     cover both prices (`judge.allyPumpFirst`); go again gives the action point back for that attack. */
+  if(allyPumpOn(g, seat)){
+    const ap = J.allyPumpFirst(g, seat, a, o);
+    if(ap && legal(g, {t: "activate", uid: ap.uid}, seat)) return tag("allyPump", {t: "activate", uid: ap.uid});
+  }
   /* A DRAW PAID WITH A CARD THE SEAT GETS BACK GOES FIRST (SPXCROWN). Carrion Crown
      was legal on 72 of Gravy's turns and spent on 1: the gear fallback sits after the
      attacks, and the attack spent the action point. Its go again keeps the point and
@@ -2259,6 +2268,7 @@ const CALL_WHY = {
   gaNextTaker: "Play the card the go again is waiting for first. The attack still has its action point after.",
   gaNextPiece: "Spend the piece for go again on the card you play next, so it does not end the turn before your attack.",
   weaponPump: "Pump the weapon before it swings. The counters ride on this turn's swing.",
+  allyPump: "Pump the ally attack first. The ability has go again, so the attack still has its action point.",
   tokenPiece: "Spend the piece for its token first. It has go again, so the action point is still yours to attack with.",
   pieceRes: "Spend the piece for its resource first. It pays for this play, so the card you would pitch stays in hand.",
   resUnlockWeapon: "Spend the piece for its resource. It pays for a swing of your weapon.",
