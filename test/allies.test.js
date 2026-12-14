@@ -250,7 +250,7 @@ test("the death trigger is read, and it belongs to the ally's CONTROLLER", {skip
   assert.equal(f.tier, "full", "its printed clause is read now");
 });
 
-test("the death payload runs for the loser, and the actor is restored", {skip}, () => {
+test("the death payload runs for the loser, and the actor is restored (CR 2.5.3g: a killed ally has died)", {skip}, () => {
   H.db();
   /* INSIDE A COMBAT LINK THE ACTOR IS THE ATTACKER. Running these ops as
      they stand would hand Oysten's Gold to the player who shot it down —

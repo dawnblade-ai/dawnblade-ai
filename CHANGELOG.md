@@ -1,3 +1,21 @@
+## v8.24 — CR chapter 2, sections 0 to 7: object properties (P5e)
+
+- **The forty-seven rules of chapter 2, sections 0 to 7, that the census listed as GAP are 0** (chapter 2: 88 -> 41).
+  No play change: every rule the engine obeys is now quoted verbatim at the site that does it (cards.js's record
+  reader and name-and-pitch key, parser.js's color, cost, name and ability-cost readers, judge.js's defense and
+  draw-to-intellect, effects.js's -1{d} counter and life gain, game.js's living-card and ally damage, build.js's
+  ability object). New `test/cr2a.test.js` (10 drills): a card's properties are its database record (a blank is no
+  property, 0 is a value, XX is two undefined values); name and pitch make a card; color is read off pitch; a discount
+  never changes the cost and "cost 2 or less" reads the printed cost; an ability's {r} symbols are its cost and
+  "Prism's soul" is her own; a -1{d} counter modifies the defense, not its base, and nothing goes below 0; the
+  end-of-turn draw reads the modified intellect; an ally with life is a living-card, damage lowers its total, a hero
+  gains life past its base; "with X in its name" matches a whole word in any case; every Specialization card sits in
+  the deck of the hero it names. Oysten's death drill names CR 2.5.3g. Seven sabotages caught.
+- **Ledger:** new stated `color-read-from-pitch` (every pool card's strip matches its pitch), `property-change-words`
+  (Chokeslam and Reaping Blade are the pool's only gain-or-lose questions, and neither meets a base change) and
+  `metatypes-and-monikers-outside-the-table` (no type box prints a metatype; "Prism's soul" is the only moniker read).
+  Each probe scans the pinned pool.
+
 ## v8.23 — CR chapter 1, sections 12 to 15: numbers, assets, costs and counters (P5d3)
 
 - **The fifty-one rules of chapter 1, sections 12 to 15, that the census listed as GAP are 0: chapter 1 has none

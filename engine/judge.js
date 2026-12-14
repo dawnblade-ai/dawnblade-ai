@@ -3909,6 +3909,16 @@ function hitNow(g){
    card and the hand-defender count, the piece's worn defence as its base), asked for a card that may not be declared
    yet: an undeclared hand card is counted among the hand defenders it would join (Unity). No open link, the printed /
    worn figure. */
+/* THE MODIFIED DEFENSE (P5e): what a defender contributes is its printed defense as changed by counters and effects
+   (`curDef`, `defendValue`); the printed `def` is never written. Driven in test/cr2a.test.js.
+   CR 2.0.3 (verbatim): "A numeric property is a property that has a numeric value. The value of some numeric
+      properties can be modified by effects and/or counters to produce a modified value."
+   CR 2.0.3a (verbatim): "An effect that modifies the value of a numeric property does not modify the base value of
+      that property unless otherwise specified by the effect."
+   CR 2.3.1 (verbatim): "Defense is a numeric property of an object, which represents the value contributed to the
+      total sum of defense used in the damage step of combat."
+   CR 2.3.3 (verbatim): "The defense of an object can be modified. The term "defense" or the symbol {d} refers to the
+      modified defense of an object." */
 function defValueNow(g, seat, uid){
   const sd = at(g, seat) || {}, link = g && g.pend;
   const gi = (sd.gear || []).findIndex(x => x && x.uid === uid), piece = gi >= 0 ? sd.gear[gi] : null;
@@ -6493,6 +6503,12 @@ const perTurnCleared = PR.perTurnCleared;
    earn it while their opponent is still alive and still holding cards.
    A hero who runs their deck out keeps playing, keeps blocking with what
    is in hand, and loses only when their life reaches 0 like anyone. */
+/* INTELLECT IS THE DRAW (P5e): the hand fills to the seat's intellect as it is now (`sd.int`, which Knucklehead's
+   roll may have set). Driven in test/cr2a.test.js.
+   CR 2.4.1 (verbatim): "Intellect is a numeric property of a hero card, which represents the number of cards the
+      controlling player draws up to at the end of their turn."
+   CR 2.4.3 (verbatim): "The intellect of an object can be modified. The term "intellect" or the symbol {i} refers to
+      the modified intellect of an object." */
 function drawTo(g, i){
   const sd = at(g, i);
   const need = Math.max(0, (sd.int || 0) - sd.hand.length);

@@ -176,11 +176,16 @@ test("crindex — the verdict counts are pinned", () => {
      assets, costs and counters, each cited at its engine site and driven in test/cr1d.test.js or beside its card
      (iceeternal, lyath, walkinmyshoes, arakni, chi, cosmo, carrion); the new drill-only eight are named by the
      `costs-the-pool-never-mixes` and `counters-never-diametric` probes' messages in test/approx.test.js. */
-  assert.equal(rs.length, 472, "the number of distinct CR rules this project cites moved");
+  /* 472 -> 515, 397 -> 433 guarded and 72 -> 79 drill-only AT v8.24 (P5e, chapter 2 sections 0 to 7): properties,
+     color, cost, defense, intellect, life, metatypes and names, each cited at its engine site and driven in
+     test/cr2a.test.js (or test/allies.test.js for the death of an ally); the new drill-only seven are 2.6.6 (cr2a's
+     Specialization drill) and the six named by the `color-read-from-pitch`, `property-change-words` and
+     `metatypes-and-monikers-outside-the-table` probes' messages in test/approx.test.js. */
+  assert.equal(rs.length, 515, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  397, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  433, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 72, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 79, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

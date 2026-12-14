@@ -153,6 +153,30 @@ function mapDbCard(c){
       if(!prints._first) prints._first=url;
     }
   });
+  /* A CARD'S PROPERTIES ARE ITS RECORD (P5e): the pinned pool is the database's own text, and each printed number is
+     the base value of its property; a blank is no property at all (`toNum` gives null), while a printed 0 is a value.
+     Every reader asks these fields of the card itself. Driven in test/cr2a.test.js.
+     CR 2.0.1 (verbatim): "A property is an attribute of an object that defines how the object interacts with the
+        rules and effects of the game. There are 13 properties an object may have: abilities, color strip, cost,
+        defense, intellect, life, name, pitch, power, subtypes, supertypes, text box, and type."
+     CR 2.0.2 (verbatim): "The properties of a card or macro are determined by the true text of the card or macro on
+        cardvault.fabtcg.com."
+     CR 2.0.5 (verbatim): "The source of a property is the object of which the property is an attribute."
+     CR 2.2.1 (verbatim): "Cost is a numeric property of a card or ability, which determines the starting resource
+        asset-cost to play the card or activate the ability."
+     CR 2.2.2 (verbatim): "The printed cost of a card is typically expressed within a resource point symbol located in
+        the top right corner of the card. The printed cost defines the base cost of a card. If a card does not have a
+        printed cost, it does not have the cost property (0 is a valid printed cost)."
+     CR 2.4.2 (verbatim): "The printed intellect of a card is typically located at the bottom left corner of a card
+        next to the {i} symbol. The printed intellect defines the base intellect of a card. If a card does not have a
+        printed intellect, it does not have the intellect property (0 is a valid printed intellect)."
+     CR 2.5.2 (verbatim): "The printed life of a card is typically located at the bottom right corner of a card next
+        to the {h} symbol. The printed life defines the base life of a card. If a card does not have a printed life,
+        it does not have the life property (0 is a valid printed life)."
+     CR 2.7.2 (verbatim): "The printed name of a card is typically located at the top of the card. The printed name
+        defines the name of a card."
+     CR 2.7.4 (verbatim): "An object's printed name is always considered to be the English language version of its
+        name, regardless of the printed language." */
   return {
     n:c.name, p:toNum(c.pitch), c:toNum(c.cost), pw:toNum(c.power),
     d:toNum(c.defense), hp:toNum(c.health), int:toNum(c.intelligence),
@@ -186,6 +210,10 @@ function mapDbCard(c){
        survives — the structured `ty` array flattens both faces into a
        single list (v2.39). */
     hz:!!c.played_horizontally,
+    /* TWO X ARE ADDED (P5e): Ice Eternal's "XX" is two undefined values, so its base cost is 2X. Driven in
+       test/cr2a.test.js and test/iceeternal.test.js.
+       CR 2.2.2a (verbatim): "If the printed value is expressed as two or more undefined symbols and/or numeric
+          values, they are additive for determining the base cost of a card." */
     /* HOW MANY X THE PRINTED COST CARRIES (v4.72). Ice Eternal prints
        "XX", which `toNum` reads as no cost at all — so the price of the
        pool's only free-X card was simply not in the record, and nothing
@@ -200,6 +228,10 @@ function buildMaps(cards){
   const byNP={}, byName={}, byCode={};
   cards.forEach(c=>{
     const k=norm(c.n);
+    /* NAME AND PITCH ARE THE KEY (P5e): two printings of one name at different pitches are different cards. Driven in
+       test/cr2a.test.js.
+       CR 2.7.1 (verbatim): "Name is a property of an object, which represents one of its object identities and
+          determines the object's uniqueness (along with the pitch property)." */
     byNP[k+"|"+(c.p==null?0:c.p)]=c;
     (byName[k]=byName[k]||[]).push(c);
     Object.keys(c.pr||{}).forEach(id=>{ if(id!=="_first" && !(byCode[id] && /_BACK\.[a-z0-9]+$/i.test(String(c.pr[id])))) byCode[id]=c; });  /* a back face never shadows its front under the shared code */

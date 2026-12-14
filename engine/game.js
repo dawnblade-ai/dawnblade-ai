@@ -248,6 +248,10 @@ const hasExposedZone = sd => exposedZones(sd).length > 0;
 /* A board entry is {card, kind, spent, uid}. An ally is a living object
    only if it actually has a life value; without one it is not attackable
    and the target prompt must not offer it. */
+/* A LIVING-CARD (P5e): an ally with a printed life is one, a permanent without is not. Driven in test/cr2a.test.js.
+   CR 2.5.1 (verbatim): "Life is a numeric property of an object, which represents the starting life total of that
+      object."
+   CR 2.5.1a (verbatim): "A permanent with the life property is a living-card." */
 const isAlly = b => !!(b && b.kind === "ally" && b.card);
 const allyBaseLife = b => (b && b.card && b.card.life != null) ? b.card.life : null;
 const allyLife = b => {
@@ -313,11 +317,20 @@ function damageAlly(game, side, uid, amount, opts){
   sd.board = (sd.board || []).map(b => {
     if(b.uid !== uid) return b;
     const before = allyLife(b);
+    /* LIFE IS RECORDED, NOT RECOMPUTED (P5e): damage lowers `b.life` once; the card's base life is untouched. Driven
+       in test/cr2a.test.js.
+       CR 2.5.3a (verbatim): "A living-card's life total is equal to the living-card's base life, plus life gained and
+          minus life lost, as recorded by the players of the game."
+       CR 2.5.3b (verbatim): "Life gained and life lost are not continuous effects - they are discrete effects that
+          apply once, and they permanently modify the life total." */
     const after = before - amount;
     if(after <= 0){ killed = b; return Object.assign({}, b, {life: 0, _dead: true}); }
     return Object.assign({}, b, {life: after});
   });
   if(killed){
+    /* CEASING TO EXIST IS DYING (P5e): a killed ally leaves the arena, and its "when this dies" fires (Oysten).
+       Driven in test/allies.test.js.
+       CR 2.5.3g (verbatim): "If a living-card ceases to exist, it is considered to have died." */
     /* AN ALLY THAT DIES GOES FACE-DOWN. RULING 2026-07-25, verbatim:
        "Because gravy can often play allies from the grave - they must be
        turned face down when they die so they can not be used infinitely.

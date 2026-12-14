@@ -1714,6 +1714,13 @@ function makeEffects(ctx){
         const live = (foe(n).gear||[]).filter(g => g && !g.destroyed && (g.curDef != null ? g.curDef : g.def) > 0);
         if(!live.length){ n = L(n, `${srcName}: ${foe(n).name} has no equipment left to weaken.`); return; }
         const worst = live.slice().sort((a,b) => ((b.curDef!=null?b.curDef:b.def)||0) - ((a.curDef!=null?a.curDef:a.def)||0))[0];
+        /* A COUNTER MODIFIES, AND ZERO IS THE FLOOR (P5e): the -1{d} counter lands on `curDef`, `def` stays printed,
+           and no defense goes below 0. Driven in test/cr2a.test.js.
+           CR 2.0.3c (verbatim): "A numeric property cannot have a negative base or modified value. If one or more
+              effects would set or reduce the base or modified value of a numeric property to be less than zero,
+              instead they set or reduce it to zero."
+           CR 2.0.3d (verbatim): "A +1 or -1 property-related counter on an object, modifies the value of the property
+              but does not change the base value." */
         foeMut(n).gear = foe(n).gear.map(g => g && g.uid === worst.uid
           ? {...g, curDef: Math.max(0, ((g.curDef!=null?g.curDef:g.def)||0) + v)} : g);
         n = L(n, `${srcName}: ${worst.name} takes a ${v}{d} counter.`);
@@ -2032,6 +2039,9 @@ function makeEffects(ctx){
       else if(k==="life"){
         /* RULING (Reaping Blade): if you are the hero ahead, the gain fizzles */
         if(act(n).lifeLock && lifeAhead(act(n), foe(n))){ n = L(n, `${srcName}: ${sv(act(n), "are")} ahead on life — the gain fizzles.`); return; }
+        /* LIFE GAINED HAS NO CEILING (P5e): a hero's total may pass its printed life. Driven in test/cr2a.test.js and
+           test/cr1d.test.js.
+           CR 2.5.3d (verbatim): "A living-card's life total can be greater than its base life." */
         actMut(n).hp+=v; n=L(n,`+${v} life.`);
       }
       /* ARCANE DAMAGE GOES THROUGH THE ONE CHOKE POINT (v2.74). It used to

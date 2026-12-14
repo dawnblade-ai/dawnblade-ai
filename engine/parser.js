@@ -106,6 +106,12 @@ const KW_PREFIX = new Set(["lightning flow", "solflare"]);
    the shape that makes a sabotage silent (v3.41's `quotedText`) — and the
    sentence above said "two readers" while two more gates carried their own
    copy inline. v4.82 retired both copies. */
+/* COLOR IS READ OFF THE PITCH (P5e): "if it's blue" asks pitch 3; every pool card's strip matches its pitch, which
+   tools/approx.js's `color-read-from-pitch` pins. Driven in test/cr2a.test.js.
+   CR 2.1.1 (verbatim): "Color is a visual representation of the color of a card."
+   CR 2.1.2 (verbatim): "The printed color of a card is typically expressed at the top of a card as a color strip. * A
+      card with a red color strip is considered red. * A card with a yellow color strip is considered yellow. * A card
+      with a blue color strip is considered blue." */
 const COLOR_PITCH = {red: 1, yellow: 2, blue: 3};
 const KW_VOCAB = new RegExp("^(?:" + KW_VOCAB_SRC + ")$", "i");
 const hasGA = c => (c.kw||[]).some(k=>/go again/i.test(k)) || /\bgo again\b/i.test(c.tx||"");
@@ -4477,6 +4483,10 @@ function qualMatches(qual, card, opts){
   if(qual.aac && !isAtkActionCard(c)) return false;
   if(qual.nonAtk && !isNonAtkActionCard(c)) return false;
   if(qual.kw && !printedKw(c, qual.kw)) return false;
+  /* A NAME MATCHES WORD FOR WORD (P5e): "with Shark in its name" is a whole word in any case, never part of one.
+     Driven in test/cr2a.test.js.
+     CR 2.7.5 (verbatim): "A name or part of a name is equal to another name or part of a name only if it is an exact
+        case-insensitive match of each whole word in order." */
   if(qual.named && !new RegExp("(?:^|[^a-z])" + qual.named.replace(/[^a-z'-]/g, "") + "(?:$|[^a-z])")
                       .test(String(c.name || "").toLowerCase())) return false;
   /* A PRINTED COLOUR IS A PRINTED FIELD (v4.12) — the safest kind, and the
@@ -4487,6 +4497,11 @@ function qualMatches(qual, card, opts){
      that prints no pitch (Equipment, Weapons, Blocks) satisfies no colour
      comparison, for `costLe`'s reason one field up. */
   if(qual.pitch != null && !(c.pitch != null && +c.pitch === qual.pitch)) return false;
+  /* A CARD THAT NAMES A COST READS THE PRINTED ONE (P5e): "with cost 2 or less" compares `c.cost`, never `effCost`.
+     Driven in test/cr2a.test.js.
+     CR 2.2.4b (verbatim): "An effect that refers to the cost of an object refers to the unmodified cost property of
+        an object. An effect that refers to the payment of an object, refers to the modified cost of an object when it
+        was paid to play/activate and put that object on the stack." */
   /* A CARD THAT PRINTS NO COST CANNOT SATISFY A PRINTED COST COMPARISON.
      Equipment, Weapons and Blocks carry `cost: null`, and reading that as
      0 would hand every "cost 1 or less" buff to a weapon swing. */
@@ -8213,6 +8228,20 @@ function parseHeroPower(tx, allowDestroy){
      "Once per Turn Instant - {r}{r}, banish a card from Prism's soul: Awaken target figment
      you control." The pips are the resource cost, counted; the soul is the hero's own (her
      name, possessive, is the only other owner a soul has). Nothing else moves. */
+  /* PIPS COUNTED, A MONIKER READ AS ITS HERO (P5e): {r}{r} is a cost of 2, and "Prism's soul" names Prism, Advent of
+     Thrones by her moniker. Driven in test/cr2a.test.js.
+     CR 2.2.3 (verbatim): "The printed cost of an activated ability is expressed as {r} symbols as part of the
+        description of the ability, where the number of {r} symbols dictates the printed cost. If there are no
+        resource symbols, then the printed cost is 0. The printed cost defines the base resource cost of the ability."
+     CR 2.2.5 (verbatim): "The visual expression in {r} symbols and the numerical expression of cost are functionally
+        identical."
+     CR 2.7.3 (verbatim): "If an object has a name that is a personal name, that name determines the object's moniker
+        - the most significant identifier of the object's name. A personal name is typically written in the format
+        "[HONORIFIC?] [MONIKER] [LAST?] [, SUFFIX?]," where HONORIFIC (if any) is one or more name honorifics, MONIKER
+        is the moniker of the name, LAST (if any) is one or more middle and/or last names, and SUFFIX (if any) is a
+        title or nickname written after a comma."
+     CR 2.7.3b (verbatim): "If two objects have different names, they may have the same moniker. An effect that refers
+        to an object using a moniker may refer to two or more objects with different names but the same moniker." */
   const pipM = costStr.match(/^((?:\{r\})+),\s*(banish .*)$/i);
   const pips = pipM ? (pipM[1].match(/\{r\}/gi) || []).length : 0;
   const soulM = (pipM ? pipM[2] : costStr).match(/^banish (this and )?(a|an|one|two|three|\d+) cards? from (?:your|[a-z][a-z' -]*'s) (?:hero'?s? )?soul$/i);
@@ -9175,6 +9204,12 @@ function costTaxes(c, sd, o, route){
      (test/parser.test.js's runeRed drill).
      CR 1.7.4e (verbatim): "A play-static ability is functional when its source is public in any zone and when it is
      played." */
+/* A DISCOUNT OR A TAX IS A PRICE, NEVER THE CARD (P5e): this returns what playing the card costs now and writes
+   nothing back, so `c.cost` stays printed. Driven in test/cr2a.test.js.
+   CR 2.2.4 (verbatim): "The cost property of an object cannot be modified."
+   CR 2.2.4a (verbatim): "An effect that increases or reduces the cost of an object does not modify the cost property
+      of that object. Effects that modify cost are only applied as part of the process for playing or activating that
+      object." */
 function effCost(c,sd,o){
   o = o || {};
   /* AND WHAT A BANISH-RIDER STAMPED ON THE CARD ITSELF (v3.92) — Rising

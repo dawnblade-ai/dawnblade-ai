@@ -765,6 +765,37 @@ const APPROX = {
   why:"The pool's numbered counters are +1{p} and -1{d} only (no -N{p} and no +N{d}), so no object can carry two "+
       "diametrically opposing counters. The probe pins it."},
 
+"color-read-from-pitch": {
+  status:"stated", cr:"CR 2.1.2a", board:"both", since:"v8.24", swept:"v8.24",
+  claim:"A card's color is read off its printed pitch: 1 is red, 2 yellow, 3 blue, and a card with no pitch has no "+
+        "color strip (parser.js's `COLOR_PITCH`, `qualMatches`). The rules make the two independent (CR 2.1.2a); "+
+        "the engine keeps no color field of its own.",
+  why:"Every pool card's color strip matches its pitch, and every card without a pitch has no strip. The probe "+
+      "reads both fields of the pinned database record, so a re-pin that brings in a card whose strip and pitch "+
+      "differ turns it red."},
+
+"property-change-words": {
+  status:"stated", cr:"CR 2.0.3b CR 2.0.4", board:"both", since:"v8.24", swept:"v8.24",
+  claim:"No effect is asked whether a number was gained or lost against a change to its base: Chokeslam's \"can't "+
+        "gain {p}\" caps the pumps (`noPump`), Reaping Blade's \"can't gain {h}\" stops a life gain (a discrete "+
+        "effect, CR 2.5.3b, never a base change), and those are the pool's only such questions; the effects that set a base "+
+        "(Knucklehead's intellect roll, Walk in My Shoes's halved base {p} and {d}) are never read as a gain or a "+
+        "loss (CR 2.0.3b). A keyword or ability an object gains is a grant (`gkw`), never counted as an increase "+
+        "(CR 2.0.4).",
+  why:"The pool prints two gain-or-lose questions about a number (Chokeslam's pumps, Reaping Blade's life gain), "+
+      "and neither meets a base change. The probe pins that list, so a re-pin that brings in another turns it red."},
+
+"metatypes-and-monikers-outside-the-table": {
+  status:"stated", cr:"CR 2.6.1 CR 2.6.2 CR 2.6.3 CR 2.6.4 CR 2.6.5 CR 2.7.3a CR 2.7.3c", board:"both", since:"v8.24", swept:"v8.24",
+  claim:"Metatypes are never read in a game: no pool card prints one in its type box, so no layer inherits one from "+
+        "its source and nothing gains or loses one (CR 2.6.1 to 2.6.5). The pool's hero locks are Specialization "+
+        "lines in the rules text, which test/cr2a.test.js checks against every deck (CR 2.6.6). A moniker is read "+
+        "in one place, Prism's \"Prism's soul\" (CR 2.7.3); no pool effect identifies an object by a name that is "+
+        "another object's moniker (CR 2.7.3c), so a name without a moniker (CR 2.7.3a) is never asked for one.",
+  why:"DAWNBLADE decks are printed precons (RULING, user, 2026-09-26). The probe checks that no type line carries a "+
+      "hero's moniker or Specialization, that no text grants or removes a Specialization, and that \"Prism's soul\" "+
+      "is the pool's only possessive soul, so a re-pin that brings in another turns it red."},
+
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",
   claim:"A table game is one game between exactly two seats; a match (CR 4.0.2) is a rematch dealt as a new "+

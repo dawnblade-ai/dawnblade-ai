@@ -21,7 +21,7 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | chapter | rules | not relevant | guarded | approx-ledger | cited-only | drill-only | GAP |
 |---|---|---|---|---|---|---|---|
 | 1 Game Concepts | 219 | 2 | 152 | 65 | 0 | 0 | 0 |
-| 2 Object Properties | 98 | 0 | 4 | 2 | 0 | 4 | 88 |
+| 2 Object Properties | 98 | 0 | 40 | 12 | 0 | 5 | 41 |
 | 3 Zones | 109 | 1 | 10 | 2 | 0 | 0 | 96 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
@@ -29,7 +29,7 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 37 | 7 | 0 | 4 | 291 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 409 | 203 | 1 | 13 | 475 |
+| **all** | 1203 | 102 | 445 | 213 | 1 | 14 | 428 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -58,63 +58,16 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 2 — Object Properties
 
-**guarded (4):** 2.3.2, 2.3.2a (via 2.3.2), 2.5.3e, 2.5.3f
+**guarded (40):** 2.0.1, 2.0.1a, 2.0.2, 2.0.3, 2.0.3a, 2.0.3c, 2.0.3d, 2.0.5, 2.1.1, 2.1.2, 2.2.1, 2.2.2, 2.2.2a, 2.2.3, 2.2.4, 2.2.4a, 2.2.4b, 2.2.5, 2.3.1, 2.3.2, 2.3.2a (via 2.3.2), 2.3.3, 2.4.1, 2.4.2, 2.4.3, 2.5.1, 2.5.1a, 2.5.2, 2.5.3a, 2.5.3b, 2.5.3d, 2.5.3e, 2.5.3f, 2.5.3g, 2.7.1, 2.7.2, 2.7.3, 2.7.3b, 2.7.4, 2.7.5
 
-**approx-ledger (2):** 2.5.3 (via 2.5.3c), 2.5.3c
+**approx-ledger (12):** 2.0.3b, 2.0.4, 2.1.2a, 2.5.3 (via 2.5.3c), 2.5.3c, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.6.5, 2.7.3a, 2.7.3c
 
-**drill-only (4):** 2.11.6 (via 2.11.6a), 2.11.6a, 2.14.1 (via 2.14.1b), 2.14.1b
+**drill-only (5):** 2.6.6, 2.11.6 (via 2.11.6a), 2.11.6a, 2.14.1 (via 2.14.1b), 2.14.1b
 
-**GAP (88):**
+**GAP (41):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
-| 2.0.1 |  | A property is an attribute of an object that defines how the object interacts with the rules and effects of the game. There are 13 properties an object may hav… |
-| 2.0.1a |  | An ability is a property, not an object. However, activated abilities have the object properties cost and type, for the purposes of rules and effects. |
-| 2.0.2 |  | The properties of a card or macro are determined by the true text of the card or macro on cardvault.fabtcg.com. |
-| 2.0.3 |  | A numeric property is a property that has a numeric value. The value of some numeric properties can be modified by effects and/or counters to produce a modifie… |
-| 2.0.3a |  | An effect that modifies the value of a numeric property does not modify the base value of that property unless otherwise specified by the effect. |
-| 2.0.3b |  | If the base value of a numeric property would be modified by an effect, it is not considered to increase or decrease the value for the purposes of effects that… |
-| 2.0.3c |  | A numeric property cannot have a negative base or modified value. If one or more effects would set or reduce the base or modified value of a numeric property t… |
-| 2.0.3d |  | A +1 or -1 property-related counter on an object, modifies the value of the property but does not change the base value. |
-| 2.0.4 |  | An object is considered to have gained a property, or part of a property, if it did not have that property/part before, but currently does. An object is consid… |
-| 2.0.5 |  | The source of a property is the object of which the property is an attribute. |
-| 2.1.1 |  | Color is a visual representation of the color of a card. |
-| 2.1.2 |  | The printed color of a card is typically expressed at the top of a card as a color strip. * A card with a red color strip is considered red. * A card with a ye… |
-| 2.1.2a |  | The printed pitch of a card is typically associated with the printed color of a card, but they are independent. Cards with a printed pitch of 1, 2, and 3, typi… |
-| 2.2.1 |  | Cost is a numeric property of a card or ability, which determines the starting resource asset-cost to play the card or activate the ability. |
-| 2.2.2 |  | The printed cost of a card is typically expressed within a resource point symbol located in the top right corner of the card. The printed cost defines the base… |
-| 2.2.2a |  | If the printed value is expressed as two or more undefined symbols and/or numeric values, they are additive for determining the base cost of a card. |
-| 2.2.3 |  | The printed cost of an activated ability is expressed as {r} symbols as part of the description of the ability, where the number of {r} symbols dictates the pr… |
-| 2.2.4 |  | The cost property of an object cannot be modified. |
-| 2.2.4a |  | An effect that increases or reduces the cost of an object does not modify the cost property of that object. Effects that modify cost are only applied as part o… |
-| 2.2.4b |  | An effect that refers to the cost of an object refers to the unmodified cost property of an object. An effect that refers to the payment of an object, refers t… |
-| 2.2.5 |  | The visual expression in {r} symbols and the numerical expression of cost are functionally identical. |
-| 2.3.1 |  | Defense is a numeric property of an object, which represents the value contributed to the total sum of defense used in the damage step of combat. |
-| 2.3.3 |  | The defense of an object can be modified. The term "defense" or the symbol {d} refers to the modified defense of an object. |
-| 2.4.1 |  | Intellect is a numeric property of a hero card, which represents the number of cards the controlling player draws up to at the end of their turn. |
-| 2.4.2 |  | The printed intellect of a card is typically located at the bottom left corner of a card next to the {i} symbol. The printed intellect defines the base intelle… |
-| 2.4.3 |  | The intellect of an object can be modified. The term "intellect" or the symbol {i} refers to the modified intellect of an object. |
-| 2.5.1 |  | Life is a numeric property of an object, which represents the starting life total of that object. |
-| 2.5.1a |  | A permanent with the life property is a living-card. |
-| 2.5.2 |  | The printed life of a card is typically located at the bottom right corner of a card next to the {h} symbol. The printed life defines the base life of a card. … |
-| 2.5.3a |  | A living-card's life total is equal to the living-card's base life, plus life gained and minus life lost, as recorded by the players of the game. |
-| 2.5.3b |  | Life gained and life lost are not continuous effects - they are discrete effects that apply once, and they permanently modify the life total. |
-| 2.5.3d |  | A living-card's life total can be greater than its base life. |
-| 2.5.3g |  | If a living-card ceases to exist, it is considered to have died. |
-| 2.6.1 |  | Metatypes are a collection of metatype keywords. The metatypes of an object determine whether it may be added to a game. |
-| 2.6.2 |  | An object can have zero or more metatypes. |
-| 2.6.3 |  | The metatype of a card is determined by its type box. The metatype is printed before the card's supertypes. |
-| 2.6.4 |  | The metatypes of an activated-layer or triggered-layer are the same as the metatypes of its source. |
-| 2.6.5 |  | An object cannot gain or lose metatypes. |
-| 2.6.6 |  | Metatypes are either hero-metatypes or set-metatypes. Hero-metatypes specify the moniker(s) of a hero, and the card can only be included in a player's card-poo… |
-| 2.7.1 |  | Name is a property of an object, which represents one of its object identities and determines the object's uniqueness (along with the pitch property). |
-| 2.7.2 |  | The printed name of a card is typically located at the top of the card. The printed name defines the name of a card. |
-| 2.7.3 |  | If an object has a name that is a personal name, that name determines the object's moniker - the most significant identifier of the object's name. A personal n… |
-| 2.7.3a |  | If an object does not have a name that is a personal name, it does not have a moniker. |
-| 2.7.3b |  | If two objects have different names, they may have the same moniker. An effect that refers to an object using a moniker may refer to two or more objects with d… |
-| 2.7.3c |  | A moniker is not considered a name. If an effect identifies an object by a name, it does not identify objects with a moniker that is the same as that name. |
-| 2.7.4 |  | An object's printed name is always considered to be the English language version of its name, regardless of the printed language. |
-| 2.7.5 |  | A name or part of a name is equal to another name or part of a name only if it is an exact case-insensitive match of each whole word in order. |
 | 2.8.1 |  | Pitch is a property of a card, which represents the assets a player gains when they pitch the card. The pitch value of the card is the total number of assets g… |
 | 2.8.2 |  | The printed pitch of a card is expressed visually as one, two, or three socketed {r} or {c} symbols, typically located in the top left corner of a card, where … |
 | 2.8.3 |  | The pitch of an object can be modified. The term "pitch" refers to the modified pitch value of an object. |

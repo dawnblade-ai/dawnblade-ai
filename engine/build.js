@@ -723,6 +723,10 @@ function boardPow(b){
   if(b.kind === "ally" && !_line) return null;
   const pw = parseHeroPower(_line || b.card.tx, true);
   if(!pw) return null;
+  /* AN ABILITY IS NOT AN OBJECT, BUT IT HAS A COST AND A TYPE (P5e): the powCard carries the cost and the window
+     (`kind`) the parser read. Driven in test/cr2a.test.js.
+     CR 2.0.1a (verbatim): "An ability is a property, not an object. However, activated abilities have the object
+        properties cost and type, for the purposes of rules and effects." */
   return Object.assign({name: b.card.name + " — ability", pitch: 0, cost: pw.cost,
     power: null, def: null, tt: "Arena Ability", kw: pw.ga ? ["Go again"] : [],
     tx: pw.eff, sd: pw.sd,

@@ -307,7 +307,9 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 94 -> 97 AT v8.22 (P5d2, chapter 1 sections 8-11): `effect-forms-the-pool-lacks`, `events-the-pool-never-splits`,
      `state-actions-asked-where-they-happen` (stated). */
   /* 97 -> 99 AT v8.23 (P5d3, chapter 1 sections 12-15): `costs-the-pool-never-mixes`, `counters-never-diametric` (stated). */
-  assert.equal(Object.keys(APPROX).length, 99, "record count moved");
+  /* 99 -> 102 AT v8.24 (P5e, chapter 2 sections 0-7): `color-read-from-pitch`, `property-change-words`,
+     `metatypes-and-monikers-outside-the-table` (stated). */
+  assert.equal(Object.keys(APPROX).length, 102, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -381,7 +383,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 55, "stated count moved");   /* v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 58, "stated count moved");   /* v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1530,6 +1532,30 @@ probe("counters-never-diametric", () => {
   const ps = pool();
   assert.deepEqual(named(ps, /-\d+\{p\} counter|\+\d+\{d\} counter/i), [], "a pool card prints a counter opposite to one the pool already puts (CR 1.15.4)");
   assert.ok(named(ps, /\+1\{p\} counter/i).length && named(ps, /-1\{d\} counter/i).length, "the pool's +1{p} and -1{d} counters moved");
+});
+
+probe("color-read-from-pitch", () => {
+  const COLOR = {Red: "1", Yellow: "2", Blue: "3", "": ""};
+  const raw = require("./helpers/extract").readCards(X.POOL).filter(c => c && c.name);
+  assert.ok(raw.some(c => c.color === "Blue") && raw.some(c => c.color === ""), "the pool's color field did not read");
+  const off = [...new Set(raw.filter(c => COLOR[c.color || ""] !== String(c.pitch == null ? "" : c.pitch)).map(c => c.name))];
+  assert.deepEqual(off, [], "a pool card's color strip and pitch differ: read color as its own field (CR 2.1.2a)");
+});
+
+probe("property-change-words", () => {
+  assert.deepEqual(named(pool(), /can'?t (gain|lose) \{[pdih]\}|\b(gains?|loses?) \{[pdi]\}|\b(has|have|was) (gained|lost) \{[pdi]\}/i), ["Chokeslam", "Reaping Blade"],
+    "a new card asks whether a number was gained or lost: does a base change count (CR 2.0.3b, 2.0.4)?");
+});
+
+probe("metatypes-and-monikers-outside-the-table", () => {
+  const ps = pool();
+  const monikers = [...new Set(ps.filter(c => (c.ty || []).includes("Hero")).map(c => c.name.split(",")[0].trim().split(/\s+/)[0]))];
+  assert.ok(monikers.includes("Prism") && monikers.includes("Kayo"), "the heroes' monikers did not read");
+  const typed = [...new Set(ps.filter(c => !(c.ty || []).includes("Hero") && !(c.ty || []).includes("Demi-Hero")
+    && (/Specialization/.test(c.tt || "") || monikers.includes((c.tt || "").split(/\s+/)[0]))).map(c => c.name))];
+  assert.deepEqual(typed, [], "a pool card prints a metatype in its type box (CR 2.6.3)");
+  assert.deepEqual(named(ps, /\b(gains?|loses?)\b[^.]*\bSpecialization\b/i), [], "a pool card grants or removes a metatype (CR 2.6.5)");
+  assert.deepEqual(named(ps, /\b(?!your\b|hero\b)[A-Za-z]+'s soul\b/), ["Prism, Advent of Thrones"], "a new possessive soul: is it a moniker (CR 2.7.3c)?");
 });
 
 probe("one-game-two-seats", () => {
