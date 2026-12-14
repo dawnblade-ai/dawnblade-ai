@@ -1,3 +1,17 @@
+## v8.25 — CR chapter 2, sections 8 to 15: pitch, power, subtypes, supertypes, text box, traits, types (P5e2)
+
+- **The forty-one rules of chapter 2, sections 8 to 15, that the census listed as GAP are 0** (chapter 2 closed).
+  Quotes at: cards.js `mapDbCard` (pitch, power, text box), judge.js `paySum` (2.8.1), effects.js `basePowOf`'s defined
+  power (2.9.2a), `effPowerNow` (2.9.1, 2.9.3), the Fealty grant (2.11.5) and reprieve (2.12.3b); types.js's type,
+  subtype and supertype readers; parser.js `CLASS_TALENT_WORDS` (2.11.6b), the self-reference rewrite (2.12.3a) and
+  Cosmo's weapons (2.15.5); build.js `buildSide` (2.11.1) and `agentsOf` (traits). New `test/cr2b.test.js` (6 drills);
+  CR numbers named in the cr1d payment, basepow, Fealty and card-pool drills.
+- **One fix:** CR 2.15.6a lists Demi-Hero as a TYPE; types.js filed it as a subtype, so the six Agents had no type at
+  all and a fallback type line read "Demi-Hero" as Hero. It is now a type, scanned before Hero.
+- Found: the pool's three pox tokens print the subtype Disease, which neither CR subtype list names (the drill allows it
+  by name). Three stated records: `unmodified-pitch-and-subtypes`, `ability-layer-types` (the "— ability" stand-in
+  is typed "Arena Ability", not its source's type box), `agents-read-by-type-not-trait`.
+
 ## v8.24 — CR chapter 2, sections 0 to 7: object properties (P5e)
 
 - **The forty-seven rules of chapter 2, sections 0 to 7, that the census listed as GAP are 0** (chapter 2: 88 -> 41).

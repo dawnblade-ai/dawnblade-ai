@@ -796,6 +796,31 @@ const APPROX = {
       "hero's moniker or Specialization, that no text grants or removes a Specialization, and that \"Prism's soul\" "+
       "is the pool's only possessive soul, so a re-pin that brings in another turns it red."},
 
+"unmodified-pitch-and-subtypes": {
+  status:"stated", cr:"CR 2.8.3 CR 2.10.5", board:"both", since:"v8.25", swept:"v8.25",
+  claim:"A card's pitch is its printed pitch and its subtypes are its printed subtypes: no pool effect modifies a "+
+        "pitch (the Rabbles and Throw Caution to the Wind read the pitch of a revealed card, never change it) and none "+
+        "gives or takes away a subtype, so the engine keeps no modified pitch and no subtype grant.",
+  why:"The probe reads the pool's rules text for a pitch gained, lost or set and for an object that becomes or "+
+      "gains an aura, item, ally, arrow, figment, landmark, trap or attack, so a re-pin that brings one in turns it red."},
+
+"ability-layer-types": {
+  status:"stated", cr:"CR 2.10.4 CR 2.11.4 CR 2.15.4 CR 2.15.4a", board:"both", since:"v8.25", swept:"v8.25",
+  claim:"An activated-layer carries its source's types, supertypes and subtypes, and an activated ability's own type "+
+        "(CR 2.15.4a). A weapon's attack layer is the weapon card itself, so that holds; but a permanent's ability "+
+        "rides as build.js `boardPow`'s \"— ability\" stand-in, typed \"Arena Ability\" with its window (`kind`), "+
+        "not its source's type box. Triggered effects make no layer (`triggers-resolve-in-place`).",
+  why:"No pool card asks the type, supertype or subtype of an ability or a layer (\"a Draconic ability\", \"an "+
+      "aura's ability\"): the probe reads the rules text for one and checks the stand-in's type, so a re-pin that "+
+      "brings in such a question turns it red."},
+
+"agents-read-by-type-not-trait": {
+  status:"stated", cr:"CR 2.13.4", board:"both", since:"v8.25", swept:"v8.25",
+  claim:"Arakni's \"Agent of Chaos\" group is read as the Chaos Demi-Heroes (build.js `agentsOf`), not by the trait: "+
+        "a mapped card carries no trait field.",
+  why:"The pool's only trait is \"Agent of Chaos\", and the cards that print it are exactly the six Chaos "+
+      "Demi-Heroes; the probe checks the two sets are equal, so a re-pin that splits them turns it red."},
+
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",
   claim:"A table game is one game between exactly two seats; a match (CR 4.0.2) is a rematch dealt as a new "+

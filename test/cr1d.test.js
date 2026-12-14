@@ -66,7 +66,7 @@ test("assets: an action point, a resource and life are gained by their effects; 
   assert.equal(H.runOps({...g, phase: "end"}, [["ap", 1]], "Probe").sides[0].ap, 1, "an action point was gained in the end phase");
 });
 
-test("a payment: short is refused, a pitched card moves to the pitch zone and gains its assets, a card the cost does not need is refused (CR 1.14.1, 1.14.2, 1.14.2b, 1.14.2d, 1.14.3, 1.14.3a, 1.14.3b)", {skip}, () => {
+test("a payment: short is refused, a pitched card moves to the pitch zone and gains its assets, a card the cost does not need is refused (CR 1.14.1, 2.8.1, 1.14.2, 1.14.2b, 1.14.2d, 1.14.3, 1.14.3a, 1.14.3b)", {skip}, () => {
   const hand = [drawAct("c2", {cost: 2}), vanilla("b1", {pitch: 3}), vanilla("b2", {pitch: 3}), vanilla("z0", {pitch: 0})];
   let n = table({res: 0, hand, deck: [vanilla("d0")]}, {});
   n = step(n, {t: "play", uid: "c2", from: "hand"}, 0);

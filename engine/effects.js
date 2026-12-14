@@ -3930,6 +3930,12 @@ function makeEffects(ctx){
     sides[seat] = Object.assign({}, sides[seat], {hist: Object.assign({}, sides[seat].hist || {}, {booed: 1})});
     return Object.assign({}, n, {sides});
   }
+  /* POWER IS THE MODIFIED VALUE (P5e2): the base plus every live modifier is the power the damage step deals
+     (`linkNow`); a printed number is never read where the power is asked. Driven in test/cr2b.test.js.
+     CR 2.9.1 (verbatim): "Power is a numeric property of an object, which represents the power value used in the
+        damage step of combat."
+     CR 2.9.3 (verbatim): "The power of an object can be modified. The term "power" or the symbol {p} refers to the
+        modified power of an object." */
   function effPowerNow(g, seat, card, from, opts){
     if(!card || !card.name) return null;
     let n = Object.assign({}, g, {actor: seat});
@@ -4066,6 +4072,9 @@ function makeEffects(ctx){
        now, and it made Burn Up // Shock deal FIVE arcane on play. */
     const _half = P.isSplit(card) ? (s._half != null ? s._half : 0) : null;
     const fx = P.splitFx(card, _half);
+    /* A SUPERTYPE GAINED (P5e2): Fealty's grant gives the next card played the Draconic talent. Driven in
+       test/fealty.test.js.
+       CR 2.11.5 (verbatim): "An object can gain or lose supertypes from rules and/or effects." */
     /* ---- "THE NEXT CARD YOU PLAY THIS TURN IS DRACONIC" (v5.53) -------
        Fealty's grant makes the PLAYED CARD Draconic, so the stamp rides on
        this instance and every reader asks the card: its chain link
@@ -10997,6 +11006,13 @@ function sweepArena(game, seat, when){
        one of the printed reasons spares it, and nothing is paid. Asked of
        the CONTROLLER's record, which is still this turn's: the sweep runs
        at the beginning of their own end phase. */
+    /* A NAME IN THE CONTEXT OF CREATING IT NAMES THE KIND, NOT THIS OBJECT (P5e2): "if you haven't created a Fealty
+       token" asks the turn's record of tokens made by that name (`made: "self"` reads the card's name), never this
+       Fealty. Driven in test/fealty.test.js.
+       CR 2.12.3b (verbatim): "If the rules text specifies the name and/or moniker of another object in the context of
+          creating it, it refers to a hypothetical object with defined properties, including that name. Otherwise, if
+          the rules text specifies the name and/or moniker of another object it refers to any existing object with
+          that name and/or moniker." */
     if(sp.spare){
       const name = norm(b.card.name);
       const kept = sp.spare.find(a =>
@@ -12457,6 +12473,12 @@ function basePowOf(card, from, s){
      is reached from `judge.legal`, whose contract is that it never throws
      (v4.59's `abPickSpec` guard, one reader over): a nameless card off a
      wire has no printed definition to read, so its base is its power. */
+  /* A POWER THE CARD DEFINES (P5e2): Plasma Barrel Shot prints X and "This card's {p} is equal to 1 plus the number
+     of times you've boosted this combat chain"; the definition is its base, and a count with nothing to count adds 0.
+     Driven in test/basepow.test.js.
+     CR 2.9.2a (verbatim): "If the power value of a card is represented as a (c) then the card has an ability that
+        defines the base power of the card at any point in or out of the game. If the ability requires a number that
+        cannot be determined, the power of the card is 0." */
   const pf = card.name ? P.fxParse(card).powFormula : null;
   if(pf) return pf.base + powPer(s, pf.per);
   return card.power || 0;

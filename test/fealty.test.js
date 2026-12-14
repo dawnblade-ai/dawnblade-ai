@@ -64,7 +64,7 @@ test("Display Loyalty's rider makes a Fealty at 2 Draconic links attacking a her
 
 /* ---- 2. THE GRANT: the next CARD, spent by it ------------------------- */
 
-test("Fealty's ability, at the table: the next card played is Draconic, once", {skip}, () => {
+test("Fealty's ability, at the table: the next card played is Draconic, once (CR 2.11.5)", {skip}, () => {
   H.db();
   const fealty = H.tok("Fealty");
   const dp = {...H.card("Dragon Power", 1), uid: 71};           /* Ninja; "if it is Draconic, +3{p}" */
@@ -138,7 +138,7 @@ test("an unspent grant expires with the turn", {skip}, () => {
 
 /* ---- 3. THE CLOCK ------------------------------------------------------ */
 
-test("Fealty's clock: destroyed unless a Fealty was created or a Draconic card played this turn", {skip}, () => {
+test("Fealty's clock: destroyed unless a Fealty was created or a Draconic card played this turn (CR 2.12.3b)", {skip}, () => {
   H.db();
   const fealty = H.tok("Fealty");
   const withFealty = hist => {

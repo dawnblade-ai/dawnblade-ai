@@ -146,6 +146,14 @@ function defaultPicks(list){
    SORTED BY NAME, because "random" must be reproducible: the caller picks
    an index out of the seeded stream, and an unstable order would make two
    peers replaying one log become different Agents (v2.26). */
+/* TRAITS (P5e2): the six Agents print the trait "Agent of Chaos" (the CR spells the phrase "Agents of Chaos"). A
+   mapped card carries no trait field, so the group is read by its type and talent; tools/approx.js's
+   `agents-read-by-type-not-trait` holds the two equal. Driven in test/cr2b.test.js.
+   CR 2.13.1 (verbatim): "Trait is a property of an object, which represents one of its object identities."
+   CR 2.13.2 (verbatim): "The printed traits of a card are typically located at the top of the card, under the card
+      name. The printed traits define the traits of a card."
+   CR 2.13.3 (verbatim): "Traits are non-functional keywords or phrases and do not add additional rules to an object."
+   CR 2.13.3a (verbatim): "The trait keywords and phrases are Agents of Chaos." */
 function agentsOf(db, cls){
   if(!db || db.status !== "ready" || !cls) return [];
   const want = String(cls).toLowerCase();
@@ -924,6 +932,9 @@ function equipPiece(gr){
    "you" is the seat that controls the object. THE CARD-POOL (CR 1.1.3, 1.1.3b) is not checked here: Dawnblade's decks
    are printed precons, and test/cr1.test.js holds every list to "a card's supertypes are a subset of the hero's" (a
    hybrid by either set, an Essence widening the hero's). */
+/* SUPERTYPES DECIDE THE CARD-POOL (P5e2), which a build does not check (above). Driven in test/cr1.test.js.
+   CR 2.11.1 (verbatim): "Supertypes are a collection of supertype keywords. The supertypes of a card determine
+      whether a card can be included in a player's card-pool." */
 function buildSide(h, d, db, opts, rng, ctr){
   const o = opts || {};
   const heroRec = resolveHero(db, d.hero) || {};

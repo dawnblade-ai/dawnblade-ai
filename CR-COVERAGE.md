@@ -21,7 +21,7 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | chapter | rules | not relevant | guarded | approx-ledger | cited-only | drill-only | GAP |
 |---|---|---|---|---|---|---|---|
 | 1 Game Concepts | 219 | 2 | 152 | 65 | 0 | 0 | 0 |
-| 2 Object Properties | 98 | 0 | 40 | 12 | 0 | 5 | 41 |
+| 2 Object Properties | 98 | 0 | 76 | 19 | 0 | 3 | 0 |
 | 3 Zones | 109 | 1 | 10 | 2 | 0 | 0 | 96 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
@@ -29,7 +29,7 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 37 | 7 | 0 | 4 | 291 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 445 | 213 | 1 | 14 | 428 |
+| **all** | 1203 | 102 | 481 | 220 | 1 | 12 | 387 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -58,57 +58,11 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 2 — Object Properties
 
-**guarded (40):** 2.0.1, 2.0.1a, 2.0.2, 2.0.3, 2.0.3a, 2.0.3c, 2.0.3d, 2.0.5, 2.1.1, 2.1.2, 2.2.1, 2.2.2, 2.2.2a, 2.2.3, 2.2.4, 2.2.4a, 2.2.4b, 2.2.5, 2.3.1, 2.3.2, 2.3.2a (via 2.3.2), 2.3.3, 2.4.1, 2.4.2, 2.4.3, 2.5.1, 2.5.1a, 2.5.2, 2.5.3a, 2.5.3b, 2.5.3d, 2.5.3e, 2.5.3f, 2.5.3g, 2.7.1, 2.7.2, 2.7.3, 2.7.3b, 2.7.4, 2.7.5
+**guarded (76):** 2.0.1, 2.0.1a, 2.0.2, 2.0.3, 2.0.3a, 2.0.3c, 2.0.3d, 2.0.5, 2.1.1, 2.1.2, 2.2.1, 2.2.2, 2.2.2a, 2.2.3, 2.2.4, 2.2.4a, 2.2.4b, 2.2.5, 2.3.1, 2.3.2, 2.3.2a (via 2.3.2), 2.3.3, 2.4.1, 2.4.2, 2.4.3, 2.5.1, 2.5.1a, 2.5.2, 2.5.3a, 2.5.3b, 2.5.3d, 2.5.3e, 2.5.3f, 2.5.3g, 2.7.1, 2.7.2, 2.7.3, 2.7.3b, 2.7.4, 2.7.5, 2.8.1, 2.8.2, 2.8.4, 2.9.1, 2.9.2, 2.9.2a, 2.9.3, 2.10.1, 2.10.2, 2.10.3, 2.10.6, 2.10.6a, 2.10.6b, 2.11.1, 2.11.2, 2.11.3, 2.11.5, 2.11.6 (via 2.11.6b), 2.11.6b, 2.12.1, 2.12.2, 2.12.3, 2.12.3a, 2.12.3b, 2.13.1, 2.13.2, 2.13.3, 2.13.3a, 2.14.1 (via 2.14.1a), 2.14.1a, 2.15.1, 2.15.2, 2.15.3, 2.15.5, 2.15.6, 2.15.6a
 
-**approx-ledger (12):** 2.0.3b, 2.0.4, 2.1.2a, 2.5.3 (via 2.5.3c), 2.5.3c, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.6.5, 2.7.3a, 2.7.3c
+**approx-ledger (19):** 2.0.3b, 2.0.4, 2.1.2a, 2.5.3 (via 2.5.3c), 2.5.3c, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.6.5, 2.7.3a, 2.7.3c, 2.8.3, 2.10.4, 2.10.5, 2.11.4, 2.13.4, 2.15.4, 2.15.4a
 
-**drill-only (5):** 2.6.6, 2.11.6 (via 2.11.6a), 2.11.6a, 2.14.1 (via 2.14.1b), 2.14.1b
-
-**GAP (41):**
-
-| rule | docs | text (first 160 characters) |
-|---|---|---|
-| 2.8.1 |  | Pitch is a property of a card, which represents the assets a player gains when they pitch the card. The pitch value of the card is the total number of assets g… |
-| 2.8.2 |  | The printed pitch of a card is expressed visually as one, two, or three socketed {r} or {c} symbols, typically located in the top left corner of a card, where … |
-| 2.8.3 |  | The pitch of an object can be modified. The term "pitch" refers to the modified pitch value of an object. |
-| 2.8.4 |  | The visual expression of {r} or {c} symbols and the numerical expression of pitch are functionally identical. |
-| 2.9.1 |  | Power is a numeric property of an object, which represents the power value used in the damage step of combat. |
-| 2.9.2 |  | The printed power of a card is typically located at the bottom left corner of a card next to the {p} symbol. The printed power defines the base power of a card… |
-| 2.9.2a |  | If the power value of a card is represented as a (c) then the card has an ability that defines the base power of the card at any point in or out of the game. I… |
-| 2.9.3 |  | The power of an object can be modified. The term "power" or the symbol {p} refers to the modified power of an object. |
-| 2.10.1 |  | Subtypes are a collection of subtype keywords. The functional subtypes of a card determine what additional rules apply to the card. |
-| 2.10.2 |  | An object can have zero or more subtypes. |
-| 2.10.3 |  | The subtypes of a card are determined by its type box. Subtypes (if any) are printed after a long dash after the card's type. |
-| 2.10.4 |  | The subtypes of an activated-layer or triggered-layer are the same as the subtypes of its source. |
-| 2.10.5 |  | An object can gain or lose subtypes from rules and/or effects. |
-| 2.10.6 |  | Subtypes are either functional or non-functional keywords. Functional subtypes add additional rules to an object. Non-functional subtypes do not add additional… |
-| 2.10.6a |  | The functional subtype keywords are (1H), (2H), Affliction, Ally, Arrow, Ash, Attack, Aura, Construct, Figment, Invocation, Item, Landmark, Off-Hand, and Quive… |
-| 2.10.6b |  | The non-functional subtypes keywords are Angel, Arms, Axe, Base, Book, Bow, Brush, Cannon, Chest, Chi, Claw, Club, Cog, Dagger, Demon, Dragon, Evo, Fiddle, Fla… |
-| 2.11.1 |  | Supertypes are a collection of supertype keywords. The supertypes of a card determine whether a card can be included in a player's card-pool. |
-| 2.11.2 |  | An object can have zero or more supertypes. |
-| 2.11.3 |  | The supertypes of a card are determined by its type box. Supertypes are printed before the card's type (if any). |
-| 2.11.4 |  | The supertypes of an activated-layer or triggered-layer are the same as the supertypes of its source. |
-| 2.11.5 |  | An object can gain or lose supertypes from rules and/or effects. |
-| 2.11.6b |  | The talent supertype keywords are Chaos, Draconic, Earth, Elemental, Ice, Light, Lightning, Mystic, Revered, Reviled, Royal, and Shadow. |
-| 2.12.1 |  | The text box of a card contains the card text of a card, typically located on the lower half of a card beneath the illustration. |
-| 2.12.2 |  | The card text of a card contains the rules text, reminder text, and flavor text of the card (if any). Rules text is printed in roman and boldface. Reminder tex… |
-| 2.12.3 |  | The rules text of a card defines the base abilities of the card. A paragraph of rules text typically defines a single ability. Reminder and flavor text do not … |
-| 2.12.3a |  | If the rules text specifies the name and/or moniker of its source object in the third-person it is a self-reference. A self-reference can be interpreted as "th… |
-| 2.12.3b |  | If the rules text specifies the name and/or moniker of another object in the context of creating it, it refers to a hypothetical object with defined properties… |
-| 2.13.1 |  | Trait is a property of an object, which represents one of its object identities. |
-| 2.13.2 |  | The printed traits of a card are typically located at the top of the card, under the card name. The printed traits define the traits of a card. |
-| 2.13.3 |  | Traits are non-functional keywords or phrases and do not add additional rules to an object. |
-| 2.13.3a |  | The trait keywords and phrases are Agents of Chaos. |
-| 2.13.4 |  | If an effect refers to a group of cards by a trait, it refers to all cards with that trait. |
-| 2.14.1a |  | If the SUPERTYPES of a type box is "Generic," the card has no supertypes. |
-| 2.15.1 |  | Types are a collection of type keywords. The types of a card determine whether the card is a hero-, token-, deck-, or arena-card, and how a deck-card may be pl… |
-| 2.15.2 |  | An object can have zero or more types. |
-| 2.15.3 |  | The type of a card is determined by its type box. The type is printed after the card's supertypes, and before a long dash and subtypes (if any). |
-| 2.15.4 |  | The types of an activated-layer or triggered-layer are the same as the types of its source. |
-| 2.15.4a |  | The types of an activated ability layer include the types determined by the activated ability. |
-| 2.15.5 |  | An object can gain or lose types from rules and/or effects. |
-| 2.15.6 |  | Types are functional keywords and add additional rules to an object. |
-| 2.15.6a |  | The type keywords are Action, Attack Reaction, Block, Companion, Defense Reaction, Demi-Hero, Equipment, Hero, Instant, Macro, Mentor, Resource, Token, and Wea… |
+**drill-only (3):** 2.6.6, 2.11.6a, 2.14.1b
 
 ## Chapter 3 — Zones
 

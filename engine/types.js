@@ -71,10 +71,21 @@
    the chain, CR 1.2.2d, 1.4.2, 1.4.2a, which is judge's `pend`, not this reader). Its category follows its type: Hero a
    hero-card, Token a token-card (never in the card-pool), CR 1.3.2c's list a deck-card, the rest arena-cards
    (test/cr1.test.js checks every deck against it). */
+/* THE TYPE KEYWORDS (P5e2): read off the type box (the structured array first), after the supertypes and before the
+   long dash; a card has zero or more. Demi-Hero is a type (the six Agents), so it is scanned before Hero, which it
+   contains. No pool card prints Companion or Mentor. Driven in test/cr2b.test.js.
+   CR 2.15.1 (verbatim): "Types are a collection of type keywords. The types of a card determine whether the card is a
+      hero-, token-, deck-, or arena-card, and how a deck-card may be played."
+   CR 2.15.2 (verbatim): "An object can have zero or more types."
+   CR 2.15.3 (verbatim): "The type of a card is determined by its type box. The type is printed after the card's
+      supertypes, and before a long dash and subtypes (if any)."
+   CR 2.15.6 (verbatim): "Types are functional keywords and add additional rules to an object."
+   CR 2.15.6a (verbatim): "The type keywords are Action, Attack Reaction, Block, Companion, Defense Reaction,
+      Demi-Hero, Equipment, Hero, Instant, Macro, Mentor, Resource, Token, and Weapon." */
 const CARD_TYPES = [
   "Attack Reaction", "Defense Reaction",
   "Action", "Instant", "Equipment", "Weapon", "Block",
-  "Hero", "Token", "Resource", "Macro"
+  "Demi-Hero", "Hero", "Token", "Resource", "Macro"
 ];
 
 /* Subtypes that change what a card DOES rather than what it is. The
@@ -85,8 +96,25 @@ const CARD_TYPES = [
 /* "Figment" (v6.47, CR 8.2.16 Figment; CR 8.2.16a, 8.2.16b): "When a figment resolves as a layer on the stack, it enters
    the arena. When a figment enters the arena, it becomes a permanent, except when it is added
    as a defending card to a chain link." */
+/* THE SUBTYPE KEYWORDS (P5e2): read after the long dash, zero or more. The functional ones the pool prints are each
+   read: (1H) and (2H) as `hands`, Off-Hand and Quiver as `slot`, Arrow, Attack and the permanents below; Ash is
+   printed by one token no card makes. A non-functional one (Dagger, Sword, Trap and the rest) adds no rule: it is a
+   word other cards name. Driven in test/cr2b.test.js.
+   CR 2.10.1 (verbatim): "Subtypes are a collection of subtype keywords. The functional subtypes of a card determine
+      what additional rules apply to the card."
+   CR 2.10.2 (verbatim): "An object can have zero or more subtypes."
+   CR 2.10.3 (verbatim): "The subtypes of a card are determined by its type box. Subtypes (if any) are printed after a
+      long dash after the card's type."
+   CR 2.10.6 (verbatim): "Subtypes are either functional or non-functional keywords. Functional subtypes add
+      additional rules to an object. Non-functional subtypes do not add additional rules to an object."
+   CR 2.10.6a (verbatim): "The functional subtype keywords are (1H), (2H), Affliction, Ally, Arrow, Ash, Attack, Aura,
+      Construct, Figment, Invocation, Item, Landmark, Off-Hand, and Quiver."
+   CR 2.10.6b (verbatim): "The non-functional subtypes keywords are Angel, Arms, Axe, Base, Book, Bow, Brush, Cannon,
+      Chest, Chi, Claw, Club, Cog, Dagger, Demon, Dragon, Evo, Fiddle, Flail, Gem, Gun, Hammer, Head, Legs, Log, Lute,
+      Mercenary, Orb, Pistol, Pit-Fighter, Polearm, Rock, Scepter, Scroll, Scythe, Shuriken, Song, Staff, Sword, Trap,
+      Wrench, Young, and Zombie." */
 const PERMANENT_SUBTYPES = ["Aura", "Item", "Ally", "Landmark", "Figment"];
-const SUBTYPES = ["Attack", "Arrow", "Trap", "Demi-Hero"].concat(PERMANENT_SUBTYPES);
+const SUBTYPES = ["Attack", "Arrow", "Trap"].concat(PERMANENT_SUBTYPES);
 
 /* Equipment slots, as the type line spells them, mapped to the zone
    names game.js's `slotOf` already uses so the two cannot disagree. */
@@ -199,6 +227,13 @@ function cardTypeRaw(c){
      has been accounted for. "Assassin / Warrior" says who may DECK the
      card and how other cards refer to it; it says nothing about what the
      card IS, which is the mistake that started this. */
+  /* THE SUPERTYPES STAND BEFORE THE TYPE (P5e2), zero or more. `classes` keeps the word Generic because card text can
+     name it, but Generic is no supertype: the card-pool check gives it none (test/cr1.test.js). Driven in
+     test/cr2b.test.js.
+     CR 2.11.2 (verbatim): "An object can have zero or more supertypes."
+     CR 2.11.3 (verbatim): "The supertypes of a card are determined by its type box. Supertypes are printed before the
+        card's type (if any)."
+     CR 2.14.1a (verbatim): "If the SUPERTYPES of a type box is "Generic," the card has no supertypes." */
   const known = new Set(CARD_TYPES.concat(SUBTYPES, Object.keys(SLOT_WORDS)).map(x => x.toLowerCase()));
   const isMeta = w => known.has(String(w).toLowerCase()) || /^\dH$/i.test(w);
 

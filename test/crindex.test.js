@@ -181,11 +181,16 @@ test("crindex — the verdict counts are pinned", () => {
      test/cr2a.test.js (or test/allies.test.js for the death of an ally); the new drill-only seven are 2.6.6 (cr2a's
      Specialization drill) and the six named by the `color-read-from-pitch`, `property-change-words` and
      `metatypes-and-monikers-outside-the-table` probes' messages in test/approx.test.js. */
-  assert.equal(rs.length, 515, "the number of distinct CR rules this project cites moved");
+  /* 515 -> 553, 433 -> 467 guarded and 79 -> 83 drill-only AT v8.25 (P5e2, chapter 2 sections 8 to 15): pitch, power,
+     subtypes, supertypes, the text box, traits, the type box and types, each cited at its engine site and driven in
+     test/cr2b.test.js or beside its card (cr1d, basepow, fealty, cr1); the new drill-only four (2.8.3, 2.10.5, 2.13.4,
+     2.15.4) are named by the `unmodified-pitch-and-subtypes`, `ability-layer-types` and `agents-read-by-type-not-trait`
+     probes' messages in test/approx.test.js. */
+  assert.equal(rs.length, 553, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  433, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  467, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 79, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 83, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

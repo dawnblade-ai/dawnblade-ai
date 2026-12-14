@@ -3532,6 +3532,11 @@ function abPayCeiling(sd, ab){
 }
 
 /* What the selected pitch is worth. */
+/* A PITCHED CARD IS WORTH ITS PITCH (P5e2): the selected cards gain their pitch values, and a card with no pitch
+   gains nothing. Driven in test/cr1d.test.js.
+   CR 2.8.1 (verbatim): "Pitch is a property of a card, which represents the assets a player gains when they pitch the
+      card. The pitch value of the card is the total number of assets gained when pitched and it determines the
+      object's uniqueness (along with the name property)." */
 const paySum = sd => (sd.paySel || []).reduce((t, uid) => {
   const c = (sd.hand || []).find(x => x.uid === uid);
   return t + ((c && c.pitch) || 0);

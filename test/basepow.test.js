@@ -37,7 +37,7 @@ const skip = !H.hasDb() && "no cached DB — run: node tools/audit.js";
 
 /* ---- 1. THE READER --------------------------------------------------- */
 
-test("basePowOf: printed power, an aura's WARD, the Gun's DEFINITION", {skip}, () => {
+test("basePowOf: printed power, an aura's WARD, the Gun's DEFINITION (CR 2.9.2a, 2.15.5)", {skip}, () => {
   H.db();
   const blow = H.card("Wounding Blow", 1);
   assert.equal(E.basePowOf(blow, "hand", {}), blow.power, "an attack action card's base is its power");

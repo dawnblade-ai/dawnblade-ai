@@ -309,7 +309,9 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 97 -> 99 AT v8.23 (P5d3, chapter 1 sections 12-15): `costs-the-pool-never-mixes`, `counters-never-diametric` (stated). */
   /* 99 -> 102 AT v8.24 (P5e, chapter 2 sections 0-7): `color-read-from-pitch`, `property-change-words`,
      `metatypes-and-monikers-outside-the-table` (stated). */
-  assert.equal(Object.keys(APPROX).length, 102, "record count moved");
+  /* 102 -> 105 AT v8.25 (P5e2, chapter 2 sections 8-15): `unmodified-pitch-and-subtypes`, `ability-layer-types`,
+     `agents-read-by-type-not-trait` (stated). */
+  assert.equal(Object.keys(APPROX).length, 105, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -383,7 +385,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 58, "stated count moved");   /* v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 61, "stated count moved");   /* v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1556,6 +1558,30 @@ probe("metatypes-and-monikers-outside-the-table", () => {
   assert.deepEqual(typed, [], "a pool card prints a metatype in its type box (CR 2.6.3)");
   assert.deepEqual(named(ps, /\b(gains?|loses?)\b[^.]*\bSpecialization\b/i), [], "a pool card grants or removes a metatype (CR 2.6.5)");
   assert.deepEqual(named(ps, /\b(?!your\b|hero\b)[A-Za-z]+'s soul\b/), ["Prism, Advent of Thrones"], "a new possessive soul: is it a moniker (CR 2.7.3c)?");
+});
+
+probe("unmodified-pitch-and-subtypes", () => {
+  const PITCH = /\b(gains?|loses?|gets?) [+-]?\w* ?pitch\b|\bpitch (value )?(becomes|is (increased|reduced|equal))/i;
+  assert.ok(PITCH.test("This gets +1 pitch.") && !PITCH.test("X is the pitch value of the card revealed this way"), "the pitch probe does not read");
+  assert.deepEqual(named(pool(), PITCH), [], "a pool card modifies a pitch (CR 2.8.3)");
+  assert.deepEqual(named(pool(), /\b(is|are|becomes?|gains?|loses?) (an? |also )?(aura|item|ally|arrow|figment|landmark|trap|attack)s?\b(?! (action|card|reaction|you|this|token))/i), [],
+    "a pool card gives or takes away a subtype (CR 2.10.5)");
+});
+
+probe("ability-layer-types", () => {
+  const WORDS = "Draconic|Chaos|Shadow|Light|Ice|Earth|Lightning|Mystic|Elemental|Reviled|Revered|Royal|aura|item|ally|weapon|equipment|attack|action|instant|reaction|hero";
+  assert.deepEqual(named(pool(), new RegExp("\\b(" + WORDS + ")'?s?\\s+(activated\\s+)?(abilit|layer)", "i")), [],
+    "a pool card asks an ability's or a layer's type (CR 2.15.4)");
+  const pw = BL.boardPow({kind: "aura", card: {name: "Probe", tx: "Instant - {r}: Gain 1{h}."}});
+  assert.ok(pw && pw.tt === "Arena Ability", "the ability stand-in carries a type now: revisit this record");
+});
+
+probe("agents-read-by-type-not-trait", () => {
+  const raw = require("./helpers/extract").readCards(X.POOL).filter(c => c && c.name);
+  const traited = [...new Set(raw.filter(c => (c.traits || []).includes("Agent of Chaos")).map(c => c.name))].sort();
+  const agents = [...new Set(raw.filter(c => (c.types || []).includes("Demi-Hero") && (c.types || []).includes("Chaos")).map(c => c.name))].sort();
+  assert.equal(traited.length, 6, "the pool's Agents of Chaos moved");
+  assert.deepEqual(traited, agents, "the trait and the Chaos Demi-Heroes split: read the trait (CR 2.13.4)");
 });
 
 probe("one-game-two-seats", () => {

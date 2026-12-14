@@ -100,7 +100,7 @@ test("two seats: each player is a party of one, the opponent is the other seat, 
 const SUPERS = new Set(["2.11.6a", "2.11.6b"].flatMap(n => crText(n).split(" are ")[1].replace(/\.$/, "").split(/, (?:and )?/)));
 const supSets = c => c.type_text.split(" // ").map(face => face.split(/\s+-\s+/)[0].split(" / ")
   .map(part => part.split(/\s+/).filter(w => SUPERS.has(w))));
-test("every deck is a legal card-pool: its cards' supertypes are a subset of the hero's (a hybrid by either set), deck-cards in the deck, arena-cards out of it, no token (CR 1.1.3, 1.1.3b, 1.3.2, 1.3.2a, 1.3.2b, 1.3.2c, 1.3.2d)", {skip}, () => {
+test("every deck is a legal card-pool: its cards' supertypes are a subset of the hero's (a hybrid by either set), deck-cards in the deck, arena-cards out of it, no token (CR 1.1.3, 1.1.3b, 2.11.1, 2.11.6b, 2.14.1a, 1.3.2, 1.3.2a, 1.3.2b, 1.3.2c, 1.3.2d)", {skip}, () => {
   assert.ok(SUPERS.has("Warrior") && SUPERS.has("Lightning") && !SUPERS.has("Generic"), "the supertype lists did not read");
   const DECK_TYPES = crText("1.3.2c").match(/following types: ([^.]*)\./)[1].split(/, (?:and )?/);
   assert.ok(DECK_TYPES.includes("Defense Reaction") && DECK_TYPES.includes("Action"), "CR 1.3.2c's list did not read");

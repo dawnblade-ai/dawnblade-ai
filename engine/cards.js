@@ -178,6 +178,28 @@ function mapDbCard(c){
      CR 2.7.4 (verbatim): "An object's printed name is always considered to be the English language version of its
         name, regardless of the printed language." */
   return {
+    /* PITCH, POWER AND THE TEXT BOX ARE THE RECORD'S TOO (P5e2): `p` is the printed pitch, the number the {r} symbols
+       draw; `pw` is the printed power; both are null where nothing is printed, and 0 is a value. `tx` is the
+       database's functional text: the rules text alone (no pool record carries reminder or flavor text), one ability
+       a line. Driven in test/cr2b.test.js.
+       CR 2.8.2 (verbatim): "The printed pitch of a card is expressed visually as one, two, or three socketed {r} or
+          {c} symbols, typically located in the top left corner of a card, where the types of symbols dictate what
+          asset is generated when pitched and the number of symbols dictates the printed pitch value. The printed
+          pitch value defines the base pitch value of a card. If a card does not have a printed pitch value, it does
+          not have the pitch property."
+       CR 2.8.4 (verbatim): "The visual expression of {r} or {c} symbols and the numerical expression of pitch are
+          functionally identical."
+       CR 2.9.2 (verbatim): "The printed power of a card is typically located at the bottom left corner of a card next
+          to the {p} symbol. The printed power defines the base power of a card. If a card does not have a printed
+          power, it does not have the power property (0 is a valid printed power)."
+       CR 2.12.1 (verbatim): "The text box of a card contains the card text of a card, typically located on the lower
+          half of a card beneath the illustration."
+       CR 2.12.2 (verbatim): "The card text of a card contains the rules text, reminder text, and flavor text of the
+          card (if any). Rules text is printed in roman and boldface. Reminder text is printed in parenthesized
+          italics. Flavor text is separated vertically from the rules and reminder text (if any) by a horizontal bar
+          and is printed in italics."
+       CR 2.12.3 (verbatim): "The rules text of a card defines the base abilities of the card. A paragraph of rules
+          text typically defines a single ability. Reminder and flavor text do not affect the game." */
     n:c.name, p:toNum(c.pitch), c:toNum(c.cost), pw:toNum(c.power),
     d:toNum(c.defense), hp:toNum(c.health), int:toNum(c.intelligence),
     tt:c.type_text||((c.types||[]).join(" ")),

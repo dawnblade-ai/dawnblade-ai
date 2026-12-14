@@ -4423,6 +4423,10 @@ function attackQual(phrase, tail){
    only these are raised. Presentation vocabulary, not a rule: the CR's
    classes and talents. `test/qualifier.test.js` holds it against the pool's
    own type lines, both ways. */
+/* THE SUPERTYPE WORDS (P5e2): the class and talent keywords, as printed, and "generic", a word card text names that
+   is no supertype. Driven in test/cr2b.test.js.
+   CR 2.11.6b (verbatim): "The talent supertype keywords are Chaos, Draconic, Earth, Elemental, Ice, Light, Lightning,
+      Mystic, Revered, Reviled, Royal, and Shadow." */
 const CLASS_TALENT_WORDS = new Set([
   "adjudicator", "assassin", "bard", "brute", "guardian", "illusionist", "mechanologist",
   "merchant", "necromancer", "ninja", "pirate", "ranger", "runeblade", "shapeshifter",
@@ -5110,6 +5114,11 @@ function fxParse(card){
      card.name, so it works for cards the parser has never seen. */
   if(card.name){
     const esc = String(card.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    /* A SELF-REFERENCE IS "THIS" (P5e2): Cintari Sellsword's "Cintari Sellsword can only attack if…", Blasmophet's
+       "When Blasmophet attacks". Driven in test/cr2b.test.js.
+       CR 2.12.3a (verbatim): "If the rules text specifies the name and/or moniker of its source object in the
+          third-person it is a self-reference. A self-reference can be interpreted as "this" and it refers to its
+          source object and not other cards with the same name." */
     const selfRe = new RegExp("\\b"+esc+"(?:'s)?\\b", "gi");
     clauses = clauses.map(s => s.replace(selfRe, mm => /'s$/i.test(mm) ? "this's" : "this"));
     /* A subtitled name ("Raydn, Duskbane") is often shortened to its first
@@ -9448,6 +9457,8 @@ function allyAttack(c){
   return {cost: wc.cost, taps: wc.taps, oncePerTurn: wc.oncePerTurn, ga: attackLineGa(c)};
 }
 
+/* A TYPE GAINED (P5e2): during your turn Cosmo makes each warded aura a weapon. Driven in test/basepow.test.js.
+   CR 2.15.5 (verbatim): "An object can gain or lose types from rules and/or effects." */
 /* ---- AN AURA THAT IS A WEAPON (v3.84) -------------------------------
    Cosmo, Scroll of Ancestral Tapestry:
 
