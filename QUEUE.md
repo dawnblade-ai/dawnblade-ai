@@ -5,35 +5,33 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 100 — CEO session_013xG9xCDGoPXVVZcHkxmTm6, 2026-12-14, at v8.24)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 101 — CEO session_013xG9xC7odyvQ6Pexghfc4D, 2026-12-14, at v8.25)
 
-**MODEL: opus · EFFORT: high · NOW: P5e2 — CR gaps, chapter 2 sections 8 to 15 (pitch, power, subtypes, supertypes, text box, traits, type box, types; 41 GAPs).**
+**MODEL: opus · EFFORT: high · NOW: P5f — CR gaps, chapter 3 section 0 (zones: general; 31 GAPs). Chapter 3 has 96: split P5f 3.0 / P5f2 3.1–3.9 / P5f3 3.10–3.16.**
 
-**DONE (handoff 100): P5e, v8.24 LIVE.** CR 2.0–2.7: 47 GAP -> 0 (chapter 2: 88 -> 41). No play change. Quotes at: cards.js
-`mapDbCard` (2.0.1/2.0.2/2.0.5/2.2.1/2.2.2/2.4.2/2.5.2/2.7.2/2.7.4), its `cx` (2.2.2a) and `buildMaps` byNP (2.7.1); parser.js
-`COLOR_PITCH` (2.1.1/2.1.2), `effCost` (2.2.4/2.2.4a), `qualMatches` costLe (2.2.4b) and named (2.7.5), `parseHeroPower`'s pips
-(2.2.3/2.2.5/2.7.3/2.7.3b); build.js `boardPow` (2.0.1a); judge.js `defValueNow` (2.0.3/2.0.3a/2.3.1/2.3.3), `drawTo` (2.4.1/2.4.3);
-effects.js `foeGearDef` (2.0.3c/2.0.3d), the `life` op (2.5.3d); game.js `isAlly` (2.5.1/2.5.1a), `damageAlly` (2.5.3a/2.5.3b/2.5.3g).
-New `test/cr2a.test.js` (10 drills; `probe()` builds a synthetic card, `real` is the pinned pool minus tokens); Oysten's drill
-in allies.test.js names 2.5.3g. Stated records: `color-read-from-pitch`, `property-change-words`, `metatypes-and-monikers-outside-the-table`.
-Pins: approx records 102, stated 58; crindex 515 / 433 guarded / 79 drill-only. Seven sabotages caught.
-Gate: 5289 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0 refusals/violations/stalls; chaos clean; server v396 stamped v8.24; livecheck ALL PASS (release commits up to 5aa9de9).
-**Learned:** the inserter (`$SP/insert.js` pattern: a SITES list of {file, unique anchor, heading, rule numbers}; quotes are
-pulled from `data/cr.js`, so they are verbatim by construction; inserted before the anchor's line at its indent) did 16 sites
-in one call — rebuild it from this description. A probe's regex over type lines must look where the rule says the word is
-printed (a moniker check over the whole line caught "Light" and "Shadow"); "your hero's soul" and "the defending hero's soul"
-are not monikers.
+**DONE (handoff 101): P5e2, v8.25 LIVE. Chapter 2 closed** (41 GAP -> 0). One fix: CR 2.15.6a lists Demi-Hero as a TYPE; types.js
+had it in SUBTYPES (the six Agents had no type; the type-line fallback read "Demi-Hero" as Hero) — now in `CARD_TYPES` before Hero.
+Quotes at: cards.js `mapDbCard` (2.8.2/2.8.4/2.9.2/2.12.1-3), judge.js `paySum` (2.8.1), effects.js `basePowOf` (2.9.2a),
+`effPowerNow` (2.9.1/2.9.3), Fealty grant (2.11.5) and reprieve `if(sp.spare)` (2.12.3b); types.js `CARD_TYPES` (2.15.x),
+`PERMANENT_SUBTYPES` (2.10.x), `known` (2.11.2/2.11.3/2.14.1a); parser.js `CLASS_TALENT_WORDS` (2.11.6b), `selfRe` (2.12.3a),
+Cosmo (2.15.5); build.js `buildSide` (2.11.1), `agentsOf` (2.13.1-3a). New `test/cr2b.test.js` (6 drills); numbers added to drills in
+cr1d (payment), basepow, fealty x2, cr1 (card-pool). Stated: `unmodified-pitch-and-subtypes`, `ability-layer-types`, `agents-read-by-type-not-trait`.
+Pins: approx 105 records, 61 stated; crindex 553 / 467 guarded / 83 drill-only. Seven sabotages caught.
+Gate: 5298 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0/0/0; chaos clean; server v398 stamped v8.25; livecheck ALL PASS.
+**Learned:** the pool prints a subtype the CR lists nowhere: Disease (the three pox tokens) — cr2b's `UNLISTED`. The inserter is
+`$SP/insert.js` + a `sites.json` of {file, anchor, heading, rules} (14 sites in one call; rebuild it: wrap at 118, quotes from
+`data/cr.js` rows, `/* HEADING` then `   CR n (verbatim): "…"` with 6-space continuation, ` */` on the last line, inserted before
+the anchor's line at its indent). A sabotage runner (`$SP/sabotage.js`: [file, unique anchor, replacement, test]) did 7 in one call.
 
-**NOW — P5e2 (opus · high):** `sed -n "/^## Chapter 2/,/^## Chapter 3/p" CR-COVERAGE.md` → 2.8 (4: pitch — parser `COLOR_PITCH`
-~109, pitching: judge.js `paySum` ~3535), 2.9 (4: power — effects.js `basePowOf` ~12446 and `effPowerNow` ~3933, 2.9.2a a (c)
-power: grep `"\*"` in build.js for the Agents' life), 2.10 (8: subtypes — types.js `SUBTYPES`/`PERMANENT_SUBTYPES` ~85; 2.10.6a's
-functional list vs the pool), 2.11 (6: supertypes — test/cr1.test.js's `SUPERS` drill ~98 already reads 2.11.6a/b), 2.12 (5: text
-box, self-reference "this" — parser `fxParse`; 2.12.3b a created token named in text), 2.13 (5: traits — the pool's only trait is
-Agents of Chaos: build.js `agentsOf` ~149), 2.14.1a (Generic = no supertype), 2.15 (8: types — types.js `CARD_TYPES` ~74,
-`cardType` ~132; 2.15.4a an activated ability layer's types: build.js `boardPow`'s `tt: "Arena Ability"`). Same recipe as P5e: the
-inserter, drills in a new `test/cr2b.test.js` (copy cr2a's `probe`/`real`), stated records + probes (approx.test.js record pin
-~307, stated pin ~383), `node tools/cr-census.js` + `node tools/crindex.js`, re-pin test/crindex.test.js ~175, sabotage
-(replace-run-restore). THEN P5f (chapter 3, zones).
+**NOW — P5f (opus · high):** `sed -n "/^## Chapter 3/,/^## Chapter 4/p" CR-COVERAGE.md` → 3.0's GAPs: 3.0.1/3.0.1a (the 15 zones —
+view.js `ZONES` ~104, invariants.js `LIST_ZONES` ~41 and `census` ~58), 3.0.2 (each player's own zones: sides.js `makeSide`),
+3.0.3/3.0.3a/3.0.4e (public/private — view.js `hiddenFrom` ~184, `CARRIERS` ~88; HIDDEN-HANDS.md), 3.0.5/3.0.5a/b (the arena =
+arms…weapon zones: game.js `slotOf` ~72, sides' `gear`/`board`), 3.0.7/3.0.7a/b (a moved object is a new object: prompts.js
+`moveCards` ~1224, effects.js `sweepArena` ~10985; tokens cease to exist), 3.0.8/3.0.8a (private→public reveal), 3.0.10a–c,
+3.0.11/3.0.12/3.0.12a (clear = owner's graveyard), 3.0.13 (unowned zone refs), 3.0.14/3.0.14a–e (sub-cards: soul? `under`?
+grep "under" — likely a stated record). Same recipe: inserter, drills in a new `test/cr3a.test.js` (cr2b's `step`/`walk`/`one`),
+stated records + probes (approx.test.js record pin ~311, stated pin ~388), `node tools/cr-census.js` + `node tools/crindex.js`,
+re-pin test/crindex.test.js ~190, sabotage runner. THEN P5f2 (3.1–3.9), P5f3 (3.10–3.16), then P12.
 
 **Leftovers (small scenes, any thread):** P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -43,7 +41,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → **P5e2** → P5f → P12 …
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → **P5f** → P5f2 → P5f3 → P12 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -51,10 +49,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 100: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 101: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.24** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.24. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.25** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.25. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

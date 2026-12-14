@@ -1,5 +1,35 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 100 — CEO session_013xG9xCDGoPXVVZcHkxmTm6, 2026-12-14, at v8.24)
+
+**MODEL: opus · EFFORT: high · NOW: P5e2 — CR gaps, chapter 2 sections 8 to 15 (pitch, power, subtypes, supertypes, text box, traits, type box, types; 41 GAPs).**
+
+**DONE (handoff 100): P5e, v8.24 LIVE.** CR 2.0–2.7: 47 GAP -> 0 (chapter 2: 88 -> 41). No play change. Quotes at: cards.js
+`mapDbCard` (2.0.1/2.0.2/2.0.5/2.2.1/2.2.2/2.4.2/2.5.2/2.7.2/2.7.4), its `cx` (2.2.2a) and `buildMaps` byNP (2.7.1); parser.js
+`COLOR_PITCH` (2.1.1/2.1.2), `effCost` (2.2.4/2.2.4a), `qualMatches` costLe (2.2.4b) and named (2.7.5), `parseHeroPower`'s pips
+(2.2.3/2.2.5/2.7.3/2.7.3b); build.js `boardPow` (2.0.1a); judge.js `defValueNow` (2.0.3/2.0.3a/2.3.1/2.3.3), `drawTo` (2.4.1/2.4.3);
+effects.js `foeGearDef` (2.0.3c/2.0.3d), the `life` op (2.5.3d); game.js `isAlly` (2.5.1/2.5.1a), `damageAlly` (2.5.3a/2.5.3b/2.5.3g).
+New `test/cr2a.test.js` (10 drills; `probe()` builds a synthetic card, `real` is the pinned pool minus tokens); Oysten's drill
+in allies.test.js names 2.5.3g. Stated records: `color-read-from-pitch`, `property-change-words`, `metatypes-and-monikers-outside-the-table`.
+Pins: approx records 102, stated 58; crindex 515 / 433 guarded / 79 drill-only. Seven sabotages caught.
+Gate: 5289 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0 refusals/violations/stalls; chaos clean; server v396 stamped v8.24; livecheck ALL PASS (release commits up to 5aa9de9).
+**Learned:** the inserter (`$SP/insert.js` pattern: a SITES list of {file, unique anchor, heading, rule numbers}; quotes are
+pulled from `data/cr.js`, so they are verbatim by construction; inserted before the anchor's line at its indent) did 16 sites
+in one call — rebuild it from this description. A probe's regex over type lines must look where the rule says the word is
+printed (a moniker check over the whole line caught "Light" and "Shadow"); "your hero's soul" and "the defending hero's soul"
+are not monikers.
+
+**NOW — P5e2 (opus · high):** `sed -n "/^## Chapter 2/,/^## Chapter 3/p" CR-COVERAGE.md` → 2.8 (4: pitch — parser `COLOR_PITCH`
+~109, pitching: judge.js `paySum` ~3535), 2.9 (4: power — effects.js `basePowOf` ~12446 and `effPowerNow` ~3933, 2.9.2a a (c)
+power: grep `"\*"` in build.js for the Agents' life), 2.10 (8: subtypes — types.js `SUBTYPES`/`PERMANENT_SUBTYPES` ~85; 2.10.6a's
+functional list vs the pool), 2.11 (6: supertypes — test/cr1.test.js's `SUPERS` drill ~98 already reads 2.11.6a/b), 2.12 (5: text
+box, self-reference "this" — parser `fxParse`; 2.12.3b a created token named in text), 2.13 (5: traits — the pool's only trait is
+Agents of Chaos: build.js `agentsOf` ~149), 2.14.1a (Generic = no supertype), 2.15 (8: types — types.js `CARD_TYPES` ~74,
+`cardType` ~132; 2.15.4a an activated ability layer's types: build.js `boardPow`'s `tt: "Arena Ability"`). Same recipe as P5e: the
+inserter, drills in a new `test/cr2b.test.js` (copy cr2a's `probe`/`real`), stated records + probes (approx.test.js record pin
+~307, stated pin ~383), `node tools/cr-census.js` + `node tools/crindex.js`, re-pin test/crindex.test.js ~175, sabotage
+(replace-run-restore). THEN P5f (chapter 3, zones).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 99 — CEO session_013xG9xCDGoPXVVZcHkxmTm6, 2026-12-14, at v8.23)
 
 **MODEL: opus · EFFORT: high · NOW: P5e — CR gaps, chapter 2 sections 0 to 7 (properties: general, color, cost, defense, intellect, life, metatype, name; 47 GAPs).**
