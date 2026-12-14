@@ -79,8 +79,9 @@ test("permanents group by kind with a count", () => {
 
 /* a defend step whose attack's CURRENT power is not its printed power: HIT FOR is the engine's figure, and a blocker moves it */
 test("T6: HIT FOR is the engine's current figure (not the printed power), and blocking lowers it by the wall", () => {
-  /* seed "6" (v8.18): Dash's seat pitches up to 3 and Kayo's takes 2 at most (SPXPITCH3/SPXTAKE2), which re-routed seed "2" */
-  let st = deal("kayo", "dash", "6"), seen = null;
+  /* seed "6" (v8.18): Dash's seat pitches up to 3 and Kayo's takes 2 at most (SPXPITCH3/SPXTAKE2), which re-routed seed "2".
+     seed "7" (v8.30): SPXSTARVE (of two equal walls, block with the card the next turn can spare) re-routed seed "6". */
+  let st = deal("kayo", "dash", "7"), seen = null;
   for(let i = 0; i < 400 && !st.over && !seen; i++){
     const w = J.waitingOn(st);
     if(w === 0 && env.DawnPriority.canDeclareDefenders(st, 0) && st.pend && st.pend.total !== st.pend.card.power) seen = st;

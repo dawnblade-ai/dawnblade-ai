@@ -170,13 +170,15 @@ test("every reason is keyed from a site in the policy, and the census names what
      weapon swing ranks first) re-routes the Arakni games: `discost` is reached again, and `gateKeep` is out of reach
      (test/gatecharge.test.js drives it). v7.76: the census seeds moved ("ex4", above). v8.18's SPXPITCH3/SPXTAKE2 (Dash
      pitches 3, seven seats take 2 at most) re-route it: `arsenalSkip` is reached again, `blockTight` is reached, and
-     `gateFirst` is out of reach (test/gatecharge.test.js drives it). */
+     `gateFirst` is out of reach (test/gatecharge.test.js drives it). v8.30's SPXSTARVE (of two equal walls, block with the
+     card the next turn can spare) re-routes it: `arenaRes` is reached, and `chargeColour` and `rxShort` are out of reach
+     (test/ampfirst.test.js and test/freepick.test.js drive the first, test/pumpshort.test.js the second). */
   const seen = census().keys;
   for(const k of Object.keys(seen)) assert.ok(SP.CALL_WHY[k], "reached key " + k + " has no reason");
   assert.deepEqual(keys.filter(k => !seen[k]).sort(),
-    ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "arenaRes", "bancost", "bancostNo", "boardcost", "boostNo",
-     "chargeDone", "chargeMore", "chargeNone", "gateFirst", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "oppIce",
-     "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "traverseBack", "traverseStay", "usurp"]);
+    ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "bancost", "bancostNo", "boardcost", "boostNo",
+     "chargeColour", "chargeDone", "chargeMore", "chargeNone", "gateFirst", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "oppIce",
+     "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "rxShort", "traverseBack", "traverseStay", "usurp"]);
 });
 
 test("every reason and every line reads as game text", () => {

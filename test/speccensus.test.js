@@ -196,8 +196,11 @@ const drive = () => {
   /* AND A LEG FOR COLD SNAP'S FREEZE PICK (v7.76). Numbering a deck's uids after its private shuffle (M13 S3)
      re-dealt every leg, and no ring leg nor any Iyslander pairing under its ring seed reached `freezeSide` any more.
      Measured over Iyslander against every entrant, both chairs, three seeds: Iyslander v E[4] under "fz3" is the
-     first. ADDED, as the legs above. */
-  { const r = T.leg(E[1], E[4], "fz3-1-4", 0); legs++; if(r && r.threw) threw++; }
+     first. ADDED, as the legs above.
+     MOVED AT v8.30: SPXSTARVE (of two equal walls, block with the card the next turn can spare) re-routed that game and
+     it stopped reaching the pick. Measured over Iyslander against every entrant, both chairs, seeds fz3-fz6: Iyslander v
+     E[0] under "fz3" is the first. SWAPPED, one leg for one field: the count and the pinned set stand. */
+  { const r = T.leg(E[1], E[0], "fz3-1-0", 0); legs++; if(r && r.threw) threw++; }
   { const r = T.leg(E[5], E[8], "spec-5-8", 0); legs++; if(r && r.threw) threw++; }
   { const r = T.leg(E[8], E[5], "spec-8-5", 0); legs++; if(r && r.threw) threw++; }
   /* AND THE 34th IS THE SAME RULE A SECOND TIME (v4.59). Generalising the
