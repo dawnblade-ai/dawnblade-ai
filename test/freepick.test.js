@@ -96,7 +96,8 @@ const seen = (a, src) => {
 
 test("H12 taken (driven games): the reveal for Crash and Bash's Seismic Surge, and Sigil's graveyard banish", {skip}, () => {
   for(const r of seen(4, "Crash and Bash")){ assert.equal(r.cls, "rev"); assert.equal(r.ans, "promptSel"); }
-  for(const r of seen(2, "Sigil of Silphidae")){ assert.equal(r.cls, "dead"); assert.equal(r.ans, "promptSel"); }
+  /* Sigil of Silphidae re-anchored from leg 2 to "2e" at v8.32 (SPXDRREST moved Viserai's blocks; leg 2 no longer casts it) */
+  for(const r of seen("2e", "Sigil of Silphidae")){ assert.equal(r.cls, "dead"); assert.equal(r.ans, "promptSel"); }
 });
 
 test("H12 still declined: every priced pick keeps its refusal", {skip}, () => {

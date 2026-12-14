@@ -12,7 +12,8 @@
 - MEASURED (12 seeds, 192 games a seat, both gates `none` vs the hero): Lyath 45 -> 45 (cut alone: game for game the
   same; with the rest rule a few games move, the total does not); Viserai 86 -> 86 and Enigma 125 -> 125, game for game
   (take-two seats: the rule never fires). 0 refusals / violations / stalls in every arm. A tie: shipped on (CEO default).
-- Only Lyath's deck holds Drag Down. Drills: `test/rxplan.test.js` (five new, each sabotaged).
+- Only Lyath's deck holds Drag Down. Drills: `test/rxplan.test.js` (five new, each sabotaged); `test/freepick.test.js`
+  re-anchors its Sigil of Silphidae leg from 2 to "2e" (the policy moved Viserai's game on leg 2).
 
 ## v8.31 — Viserai stops blocking beside a Sigil of Suffering (P13d, SPXDRLIVE)
 
