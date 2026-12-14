@@ -1,3 +1,19 @@
+## v8.30 — the AI blocks with the card its next turn can spare (P13b, SPXSTARVE)
+
+- **Of two hand cards that defend alike, the AI now blocks with the one whose absence still leaves a hand that pays
+  for something in it.** `sparring.nextBlocker`'s sort gains one tie-break after defence (`liveWithout`: printed cost,
+  the rest pitched within `maxPitch`, as `affordableWithin`); a better wall still blocks first. Behind `SPXSTARVE` (on
+  for every seat; `none` turns it off).
+- ASKED OF THE ENGINE first (MATCHUPS v8.29 named Blaze starved 2.3 turns a game; the handoff suspected `pitchPick`'s
+  order). It was not the pitch order: of Blaze's 50 starved turns over 6 foes, 2 seeds, 0-7 could have paid under
+  another pitch. They began from a hand of two cards that cannot pay for each other (Wounded Bull and Fyendal's
+  Fighting Spirit, cost 3, pitch 1), left by the block the turn before. Of Blaze's 541 blocks over 8 foes, 132 turned a
+  hand that could pay into one that could not, and 78 had an equal-defence card to give up instead (Bravo 48 of 147,
+  Iyslander 49 of 102). With the rule: 102 and 49.
+- MEASURED (each hero's own seat, every foe, 12 seeds, 192 games, `SPXSTARVE=none` vs the hero): **Bravo 107 -> 131**
+  (up on all 12 seeds), Iyslander 86 -> 94, Blaze 70 -> 75. 0 refusals, violations and stalls on every arm.
+- New `test/starveblock.test.js` (2 drills); sabotage `SPXSTARVE=none` fails the first.
+
 ## v8.29 — the AI uses Cutty Shark's second ability (P12a, SPXALLYPUMP)
 
 - **Cutty Shark, Quick Clip's "Once per Turn Action - {r}: Your next ally attack this turn gets +1{p}. Go again" is

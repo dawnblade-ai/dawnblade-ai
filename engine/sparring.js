@@ -221,7 +221,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -643,9 +643,19 @@ function nextBlocker(g, seat, o){
      (CR 8.1.3a) — `legal` refuses it, so the policy does not have to
      know that, and would be wrong here if it tried. */
   if(!lethal && (sd.blockH || []).length >= o.handBlockers) return null;
-  const card = J.handFree(sd)
+  /* AMONG EQUAL WALLS, THE CARD THE NEXT TURN CAN SPARE (P13b, SPXSTARVE). The next turn starts from the cards a block
+     leaves, so of two cards that defend alike, the one to give up is the one whose absence still leaves a hand that
+     pays for something in it (`liveWithout`: printed cost, the rest pitched within `maxPitch`, as `affordableWithin`).
+     ASKED OF THE ENGINE (v8.29, P13a's starved turns): Blaze's starved turns were not the pitch order (a turn that could
+     have paid for one more card under another pitch: 0-7 of 50); they began from a hand of two cards that cannot pay for
+     each other (Wounded Bull and Fyendal's Fighting Spirit, cost 3, pitch 1). Of Blaze's 541 blocks over 8 foes, 2 seeds,
+     132 turned a hand that could still pay into one that could not, and 78 of those had an equal-defence card to give up
+     instead (Bravo 48 of 147, Iyslander 49 of 102). Only the tie moves: a higher defence still blocks first. */
+  const free = J.handFree(sd), keepsLive = starveOn(g, seat)
+    ? new Map(free.map(c => [c.uid, liveWithout(free, c.uid, o) ? 0 : 1])) : null;
+  const card = free
     .filter(c => num(c, "def") > 0)
-    .sort((a, b) => num(b, "def") - num(a, "def") || num(a, "power") - num(b, "power") || byUid(a, b))
+    .sort((a, b) => num(b, "def") - num(a, "def") || (keepsLive ? keepsLive.get(a.uid) - keepsLive.get(b.uid) : 0) || num(a, "power") - num(b, "power") || byUid(a, b))
     .find(c => legal(g, {t: "defend", uid: c.uid}, seat));
   /* THE WALL KNOWS ITS OWN DEFENCE REACTION (SPXRXPLAN, v7.48, M10's over-block finding). Enigma declared a hand card
      against 6 and then cast Unmovable (7), which stopped the link by itself: two cards where one did. When the best hand
@@ -1463,6 +1473,19 @@ function jointly(sd, gcard, k, o, owe){
   let got = 0;
   for(let i = 0; i < pool.length && i < o.maxPitch; i++){ got += pool[i]; if(got >= need) return true; }
   return false;
+}
+/* A HAND THAT STILL PAYS FOR SOMETHING once `uid` leaves it (SPXSTARVE): some card in what is left prints a cost the
+   rest can pitch for, `maxPitch` cards at most (the next turn's own resources start at 0). A card that prints no cost
+   (a Block, an equipment) is not a play. Reads printed numbers only, as `affordableWithin`. */
+function liveWithout(hand, uid, o){
+  const kept = hand.filter(c => c && c.uid !== uid);
+  return kept.some(x => {
+    if(x.cost == null || x.cost === "") return false;
+    const need = num(x, "cost");
+    if(need <= 0) return true;
+    const pool = kept.filter(c => c.uid !== x.uid).map(c => num(c, "pitch")).sort((a, b) => b - a).slice(0, o.maxPitch);
+    return pool.reduce((t, v) => t + v, 0) >= need;
+  });
 }
 function affordableWithin(sd, card, o){
   const need = num(card, "cost") - (sd.res || 0);
