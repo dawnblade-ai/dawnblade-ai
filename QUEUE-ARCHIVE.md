@@ -1,5 +1,29 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 112 — CEO session_013xG9x9nnLg5aB638VyMvf9, 2026-12-14, at v8.33)
+
+**MODEL: sonnet · EFFORT: medium · NOW: T4b — hero primers and mnemonics, the other eight heroes (fai … viseraibw).**
+
+**DONE (handoff 112): T4a, v8.33.** `ui/tips.js` `PLANS` (just below `PRIMER_GAP`) + `plan(hero)`; `Primer` renders the
+lines as `ul.plan` and the mnemonic as `.tut-mn` (`data-b="primer-mn"`; never `.mn`: that is the menu sheet's class);
+`ui/app.js` passes `plan`/`mn` from `TP.plan(tutHero)`. The bar: a policy that MEASURED +5 wins of 192 or more on the hero's
+own seat; evidence comment above every line. Arakni 2 lines, Blaze 3, Bravo 3, Dash 1, Dorinthea 2, Enigma 3; **Azalea,
+Boltyn, Briar: honest gaps** (listed in the `honest gaps):` comment, which the drill reads; no mnemonic). New
+`test/tutorial-primer.test.js` (4 drills; sabotaged 3 ways); `tools/ui-flow-drive.js` checks the primer's plan (TUT_HERO=<key>
+picks the hero; default viserai = the gap). Gate 5346 tests, 0 fail, 5 skipped; scenes, fairness 0; drive Chromium + WebKit
+(viserai and bravo). No engine change. Server v8.33, livecheck ALL PASS.
+
+**NOW — T4b (sonnet · medium; UI data only, no engine — CEO default, the plan's table says opus):** add `PLANS` entries
+for fai, gravy, iyslander, kayo, lyath, prism, viserai, viseraibw, same bar and voice as T4a; a hero below the bar joins the
+`honest gaps):` comment as `key (best: …)` on one line. Evidence already found (grep `engine/sparring.js` for `<Hero> \d+ ->`,
+CHANGELOG.md for SPXSTARVE): **Kayo** SPXTAKE2 272 -> 293 (sparring.js :216; STRATEGY.md S2 round 2: 579 -> 613 of 768);
+**Iyslander** SPXTAKE2 163 -> 197, SPXRXPLAN 68 -> 82 (:668), SPXSTARVE 86 -> 94 (CHANGELOG v8.30), the cloak pay 287 -> 308
+of 768 (:2167); **Viserai** SPXTAKE2 166 -> 182, SPXRXLIVE 85 -> 90 (:793), SPXRXPLAN 87 -> 90 (below the bar); **Lyath**
+SPXDRREST 45 -> 45 (tie) and takeUpTo=1 lost: likely a gap; **Prism** SPXPUMPSHORT 151 -> 153 (below): likely a gap;
+**Fai** 114 -> 113: check the rest; **Gravy, Viserai Between Worlds**: grep. Then `test/tutorial-primer.test.js`'s `T4A` list
+becomes all 17 (`HEROES`), drive `TUT_HERO=iyslander node tools/ui-flow-drive.js --only modes --mode tutorial` (+ default),
+gate, ship v8.34 (server deploy: APP_VER moves). After T4b: T5 (the post-game review; ALPHA-TIMELINE.md PART 5).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 111 — CEO session_013xG9x8CuMqKqumxXG1T3Jh, 2026-12-14, at v8.32)
 
 **MODEL: opus · EFFORT: medium · NOW: T4a — hero primers and mnemonics, the first nine heroes (arakni … enigma).**
