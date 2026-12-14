@@ -1,5 +1,35 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 105 — CEO session_013xG9xCHHA2GWoR5uC48QS4, 2026-12-14, at v8.29)
+
+**MODEL: sonnet · EFFORT: medium · NOW: P12b — make the witness honest about go again and abilities (tools/witness.js only), regenerate WITNESS.md, list the AI's real blind spots for P12c.**
+
+**DONE (handoff 105): P12a, v8.29 LIVE.** The AI uses Cutty Shark's "Once per Turn Action - {r}: Your next ally attack this
+turn gets +1{p}. Go again" (0 uses before: `judge.arenaUseful` skips any permanent that also prints an attack). New reader
+judge.js `allyPumpFirst` (next to `arenaUseful`), asked in sparring.js `offence` right after `offenceBase`, gate
+`SPXALLYPUMP` (on for all seats), CALL_WHY `allyPump`. Counted: 32 uses in 48 Gravy games (305 ally attacks); Sharp kept all.
+A/B Gravy's seat, `none` vs `gravy`: seeds 0-11 71 -> 69, 12-23 74 -> 76 = 145 -> 145 of 384, a tie, 0/0/0 both arms.
+**Shipped on as a tie: CEO default, user may overrule** (the AI plays the card as printed; nothing measured got worse).
+New `test/allypump.test.js` (2 drills; 3 sabotages caught). Gate: 5329 tests 0 fail 5 skipped; scenes + fairness clean;
+play 816 games 0/0/0; chaos clean; server v406 stamped v8.29; livecheck ALL PASS.
+**Learned:** (1) WITNESS.md's "NEVER FIRED: <card>: Go again (ga)" is the witness's blind spot, not the AI's: 91 of 91
+printed "Go again" lines read never, because printed go again is `fx.ga` (a flag), never an op the tap sees. (2) An ability
+activated by "bp"+uid / "gp"+uid is not credited to its card (`cardByUid` finds no such uid). (3) `subGate` reads env at
+LOAD: a drill cannot toggle an SPX gate mid-test; check `<GATE>=none` from the command line. (4) `reduce` answers
+`error: null` on success (use `!r.error` under node:assert/strict). (5) WITNESS.md is stale (generated at v7.97).
+
+**NOW — P12b (sonnet · medium; tools only, no engine/parser/AI/server code):** tools/witness.js. (a) :100-105 the
+`activate` attribution: strip a /^(bp|gp)/ prefix and credit the permanent or gear piece it names (`cardByUid` :60).
+(b) :117-131 `judgeCard`: a clause's kinds come from `P.classifyClause`; "Go again" is kind `ga`, which only tapped ops
+(:40 `buf.push`) can count. Credit `ga` to a card each time it is played, or its ability activated, when its parse says
+the go again is printed and unconditional (`P.fxParse(c).ga === true`; for an ability line, the powCard's `kw`). A
+conditional go again (High Tide, "if ... this gets go again") stays op-counted. Drill it in test/witness.test.js
+(sabotage: drop the credit, see it fail). Then `node tools/witness.js '' '' 1 --write` (~15-20 min for every pair: run it in
+the background, one blocking wait) and commit WITNESS.md + witness.json. Ship as a docs/tools release only if the page did
+not change (no APP_VER bump needed when no page/engine file moved; CEO default). Then write the P12c list in the
+handoff: the NEVER FIRED clauses that are the AI's CHOICES (an activation, a mode, a target), skipping conditions.
+**THEN P12c (opus · high):** the first real blind spot from that list: reader in judge.js, gated SPX, A/B, ladder.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 104 — CEO session_013xG9x9hXaktJn2QUuiDmZt, 2026-12-14, at v8.28)
 
 **MODEL: opus · EFFORT: high · NOW: P12a — the AI's first blind spot: Cutty Shark's "+1{p} to your next ally attack. Go again" (never fired), one SPX gate, A/B'd.**

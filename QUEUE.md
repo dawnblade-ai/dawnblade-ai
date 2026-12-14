@@ -5,37 +5,33 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 105 — CEO session_013xG9xCHHA2GWoR5uC48QS4, 2026-12-14, at v8.29)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 106 — CEO session_013xG9x9dGbaCyoKq3qamcxg, 2026-12-14, at v8.29)
 
-**MODEL: sonnet · EFFORT: medium · NOW: P12b — make the witness honest about go again and abilities (tools/witness.js only), regenerate WITNESS.md, list the AI's real blind spots for P12c.**
+**MODEL: sonnet · EFFORT: medium · NOW: P13a — regenerate MATCHUPS.md at v8.29 (tools only), rank the weakest pilots, write P13b's first fix target.**
 
-**DONE (handoff 105): P12a, v8.29 LIVE.** The AI uses Cutty Shark's "Once per Turn Action - {r}: Your next ally attack this
-turn gets +1{p}. Go again" (0 uses before: `judge.arenaUseful` skips any permanent that also prints an attack). New reader
-judge.js `allyPumpFirst` (next to `arenaUseful`), asked in sparring.js `offence` right after `offenceBase`, gate
-`SPXALLYPUMP` (on for all seats), CALL_WHY `allyPump`. Counted: 32 uses in 48 Gravy games (305 ally attacks); Sharp kept all.
-A/B Gravy's seat, `none` vs `gravy`: seeds 0-11 71 -> 69, 12-23 74 -> 76 = 145 -> 145 of 384, a tie, 0/0/0 both arms.
-**Shipped on as a tie: CEO default, user may overrule** (the AI plays the card as printed; nothing measured got worse).
-New `test/allypump.test.js` (2 drills; 3 sabotages caught). Gate: 5329 tests 0 fail 5 skipped; scenes + fairness clean;
-play 816 games 0/0/0; chaos clean; server v406 stamped v8.29; livecheck ALL PASS.
-**Learned:** (1) WITNESS.md's "NEVER FIRED: <card>: Go again (ga)" is the witness's blind spot, not the AI's: 91 of 91
-printed "Go again" lines read never, because printed go again is `fx.ga` (a flag), never an op the tap sees. (2) An ability
-activated by "bp"+uid / "gp"+uid is not credited to its card (`cardByUid` finds no such uid). (3) `subGate` reads env at
-LOAD: a drill cannot toggle an SPX gate mid-test; check `<GATE>=none` from the command line. (4) `reduce` answers
-`error: null` on success (use `!r.error` under node:assert/strict). (5) WITNESS.md is stale (generated at v7.97).
+**DONE (handoff 106): P12b, c4a0abd on main (tools + WITNESS.md only; no APP_VER, no server change). P12 CLOSED.** tools/witness.js
+now credits (1) printed, unconditional go again once per play (the judge's hand test `!P.abilityGa(c) && fxParse(c).ga`), per
+ally swing (`P.allyAttack(card).ga`), weapon swing (`P.attackLineGa`) and equipment ability (the powCard's own parse, as
+`execute` asks it; `pow.ga` misses a go again past the first sentence: Death Dealer, Bracers, Stand Strong); (2) "bp"/"gp" uids
+and board allies (`{uid, kind, card}`) to their card (`cardByUid`); (3) ops run under "<card> — ability|crush|hero power" to the
+card; (4) a `crushRider` clause to the ops it wraps. WITNESS.md: **never fired 231 -> 123** of 846, 0 never used, 578 games,
+0/0/0 stalls/refusals/contradictions. 5 drills in test/witness.test.js (5 sabotages caught). Gate 5333 tests 0 fail 5 skipped; livecheck ALL PASS.
+**The P12c list is EMPTY — no AI choice is idle.** Of the 123: 65 are conditions (If/High Tide/Reprise/Rupture/Crush thresholds),
+9 cards are TARGET PUMPS the AI plays (Overpower 36, Out for Blood 40, Scar Tissue 55 …) whose pump is applied on the attack-
+reaction route `attackRx` (effects.js ~:6450, `rx.pump`), which the tap never hears (a witness gap, see Leftovers), and ~13 are
+standing reads applied in place (Blade Beckoner's +1{d}, Fender Bender, Overblast, Salt the Wound, Dawnblade's counters,
+Swift/Dry Powder Shot's face-up rider, Look Tuff's pay-or-lose). CEO default, user may overrule: P12 closes; P13 next.
 
-**NOW — P12b (sonnet · medium; tools only, no engine/parser/AI/server code):** tools/witness.js. (a) :100-105 the
-`activate` attribution: strip a /^(bp|gp)/ prefix and credit the permanent or gear piece it names (`cardByUid` :60).
-(b) :117-131 `judgeCard`: a clause's kinds come from `P.classifyClause`; "Go again" is kind `ga`, which only tapped ops
-(:40 `buf.push`) can count. Credit `ga` to a card each time it is played, or its ability activated, when its parse says
-the go again is printed and unconditional (`P.fxParse(c).ga === true`; for an ability line, the powCard's `kw`). A
-conditional go again (High Tide, "if ... this gets go again") stays op-counted. Drill it in test/witness.test.js
-(sabotage: drop the credit, see it fail). Then `node tools/witness.js '' '' 1 --write` (~15-20 min for every pair: run it in
-the background, one blocking wait) and commit WITNESS.md + witness.json. Ship as a docs/tools release only if the page did
-not change (no APP_VER bump needed when no page/engine file moved; CEO default). Then write the P12c list in the
-handoff: the NEVER FIRED clauses that are the AI's CHOICES (an activation, a mode, a target), skipping conditions.
-**THEN P12c (opus · high):** the first real blind spot from that list: reader in judge.js, gated SPX, A/B, ladder.
+**NOW — P13a (sonnet · medium; tools only):** MATCHUPS.md is from v7.94 (1088 games, Steady vs Steady). Run
+`node tools/matchups.js '' '' 4 --write` in the background (one blocking wait), commit MATCHUPS.md (+ whatever it writes), push to
+main as a docs release (no APP_VER). Read only the verdict lines (`grep -n "PILOT" MATCHUPS.md`; `verdict()` at tools/matchups.js:71
+says what PILOT means): rank the heroes by how often they LOSE with a PILOT verdict (v7.94's losers: Blaze, Bravo, Viserai, Lyath,
+Enigma), and for the worst one name its biggest misplay kind (over-blocks / lethal under-blocks / starved / reactions) with the
+sparring.js function that decides it, so P13b starts from a file:line. Also note: is the table's pilot Sharp? If MATCHUPS stays
+Steady, say so in the handoff (P13 fixes must be measured on the pilot players meet).
+**THEN P13b (opus · high):** one measured fix for the weakest pilot: gate SPX, A/B that hero's seat at 3 seeds (6-12 if unresolved), ladder 0/0/0.
 
-**Leftovers (small scenes, any thread):** P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
+**Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
 P10 judge: Bracers' and Death Dealer's refusals with a full arsenal, Death Dealer once per turn;
 Drill Shot's -1{d} counter (lands as `curDef`, unasserted), Infecting Shot's pox and the Laces' tokens on hit, Bolt'n' Shot's reload on
@@ -43,7 +39,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → **P12b** (witness) → P12c …
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → **P13a** (fresh MATCHUPS) → P13b …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -51,7 +47,7 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 105: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 106: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v8.29** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.29. USER RULINGS: `docs/ALPHA.md` §1.
