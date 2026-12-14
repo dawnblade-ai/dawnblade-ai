@@ -5,31 +5,30 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 106 — CEO session_013xG9x9dGbaCyoKq3qamcxg, 2026-12-14, at v8.29)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 107 — CEO session_013xG9xAK2WvGqc2nMqtEJ5V, 2026-12-14, at v8.29)
 
-**MODEL: sonnet · EFFORT: medium · NOW: P13a — regenerate MATCHUPS.md at v8.29 (tools only), rank the weakest pilots, write P13b's first fix target.**
+**MODEL: opus · EFFORT: high · NOW: P13b — one measured fix for Blaze, Firemind's pitch starvation (sparring.js `pitchPick`, ~:254).**
 
-**DONE (handoff 106): P12b, c4a0abd on main (tools + WITNESS.md only; no APP_VER, no server change). P12 CLOSED.** tools/witness.js
-now credits (1) printed, unconditional go again once per play (the judge's hand test `!P.abilityGa(c) && fxParse(c).ga`), per
-ally swing (`P.allyAttack(card).ga`), weapon swing (`P.attackLineGa`) and equipment ability (the powCard's own parse, as
-`execute` asks it; `pow.ga` misses a go again past the first sentence: Death Dealer, Bracers, Stand Strong); (2) "bp"/"gp" uids
-and board allies (`{uid, kind, card}`) to their card (`cardByUid`); (3) ops run under "<card> — ability|crush|hero power" to the
-card; (4) a `crushRider` clause to the ops it wraps. WITNESS.md: **never fired 231 -> 123** of 846, 0 never used, 578 games,
-0/0/0 stalls/refusals/contradictions. 5 drills in test/witness.test.js (5 sabotages caught). Gate 5333 tests 0 fail 5 skipped; livecheck ALL PASS.
-**The P12c list is EMPTY — no AI choice is idle.** Of the 123: 65 are conditions (If/High Tide/Reprise/Rupture/Crush thresholds),
-9 cards are TARGET PUMPS the AI plays (Overpower 36, Out for Blood 40, Scar Tissue 55 …) whose pump is applied on the attack-
-reaction route `attackRx` (effects.js ~:6450, `rx.pump`), which the tap never hears (a witness gap, see Leftovers), and ~13 are
-standing reads applied in place (Blade Beckoner's +1{d}, Fender Bender, Overblast, Salt the Wound, Dawnblade's counters,
-Swift/Dry Powder Shot's face-up rider, Look Tuff's pay-or-lose). CEO default, user may overrule: P12 closes; P13 next.
+**DONE (handoff 107): P13a, 79d2d92 on main (MATCHUPS.md only; docs release, no APP_VER, no server change).** v8.29, 1088 games, 0/0/0.
+**The pilot in MATCHUPS is STEADY, not Sharp** (header: "the rule AI (Steady) in both seats"); `--sharp` is a flag (~1 s a game, whole grid ~5 min,
+-> MATCHUPS-SHARP.md). P13 fixes ship to Steady's policy but check the Sharp cross-check before claiming a pilot fix reaches players
+(the Circuit plays Sharp). **Verdicts over the lopsided cells: PILOT 30 · DECK 58 · VARIANCE 6.**
+**Losing with a PILOT verdict, by hero (count, mean misplays/game over the winner's):** Blaze 8 (+2.7) · Bravo 4 (+2.8) · Lyath 4 (+2.1) ·
+Iyslander 4 (+1.6) · Viserai 2 · Viserai BW 2 · Fai 2 · Dash 1 · Prism 1 · Arakni 1 · Dorinthea 1. Win rates: Lyath 23%, Viserai BW 30%,
+Blaze 32%, Arakni 37%, Gravy 38%, Viserai 40% (Kayo 81% top).
+**The weakest pilot is Blaze (32% win; 8 PILOT losses; starved 2.3/g, the highest on the grid, with Bravo 2.0; lethal under-blocks 10, the most).**
+Its biggest misplay kind is **STARVED** (the turn ends with an action point and a non-blue action card in hand, and `judge.moves` has no
+`play`: it cannot pay — `tools/matchups.js:148-152`). Losses show starved 8-36 a cell (Kayo over Blaze: 36). The function that decides the
+payment is `pitchPick` (engine/sparring.js:254): it pitches the HIGHEST pitch first, in as few cards as possible, so an early cheap play
+can pitch the card a later play needed; the order of plays (what `act` starts the turn with) is the other half. Blaze also leaves
+Cindering Foresight 45% idle of 611 draws (MATCHUPS "unplayed" list). Second target: Bravo (starved 2.0/g, +2.8 misplays), then Lyath
+(over-blocks 0.5/g, hits holding 2.4).
 
-**NOW — P13a (sonnet · medium; tools only):** MATCHUPS.md is from v7.94 (1088 games, Steady vs Steady). Run
-`node tools/matchups.js '' '' 4 --write` in the background (one blocking wait), commit MATCHUPS.md (+ whatever it writes), push to
-main as a docs release (no APP_VER). Read only the verdict lines (`grep -n "PILOT" MATCHUPS.md`; `verdict()` at tools/matchups.js:71
-says what PILOT means): rank the heroes by how often they LOSE with a PILOT verdict (v7.94's losers: Blaze, Bravo, Viserai, Lyath,
-Enigma), and for the worst one name its biggest misplay kind (over-blocks / lethal under-blocks / starved / reactions) with the
-sparring.js function that decides it, so P13b starts from a file:line. Also note: is the table's pilot Sharp? If MATCHUPS stays
-Steady, say so in the handoff (P13 fixes must be measured on the pilot players meet).
-**THEN P13b (opus · high):** one measured fix for the weakest pilot: gate SPX, A/B that hero's seat at 3 seeds (6-12 if unresolved), ladder 0/0/0.
+**NOW — P13b (opus · high):** gate it `SPXSTARVE` (a new gate; grep `SPX` in sparring.js for the pattern), A/B Blaze's seat at 3 seeds
+(6-12 if unresolved) with `SPX<GATE>=none node tools/tourney.js blaze '' 12` vs `=blaze` from a worktree snapshot, ladder 0/0/0, and ask
+the engine (not this note) why the hand starves before choosing the fix: replay a starved Blaze turn from `observeGame`'s `onUnder`
+hook. If the A/B is unresolved, record it in this file and move to Bravo. A fix ships as v8.30 (APP_VER, DEPLOYED.json).
+
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -39,7 +38,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → **P13a** (fresh MATCHUPS) → P13b …
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → **P13b** (Blaze starvation) → P13c (Bravo) …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -47,7 +46,7 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 106: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 107: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v8.29** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.29. USER RULINGS: `docs/ALPHA.md` §1.
