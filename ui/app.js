@@ -261,7 +261,7 @@ function TableScreen(p){
   return html`<div class="tablewrap" style="display:contents">
     <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone || (tut && primer))}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
-      ${tut && primer ? html`<${TP.Primer} name=${(K.catalog.byKey(tutHero) || {}).n || names[0]} cls=${(K.catalog.byKey(tutHero) || {}).cls || ""} onStart=${() => { setPrimer(false); s.start(); }}/>` : null}
+      ${tut && primer ? html`<${TP.Primer} name=${(K.catalog.byKey(tutHero) || {}).n || names[0]} cls=${(K.catalog.byKey(tutHero) || {}).cls || ""} plan=${(TP.plan(tutHero) || {}).plan} mn=${(TP.plan(tutHero) || {}).mn} onStart=${() => { setPrimer(false); s.start(); }}/>` : null}
       ${railOn && (tail.length || (call && call.line)) ? html`<div class="tut-rail" data-b="tut-rail">
         ${tail.length ? html`<button class="tut-log" data-tap data-b="log-strip" aria-label="Open the game log" onClick=${() => setOver({menu: "log", pad: false})}>${tail.map(l => html`<span class="ll"><b>${l.head}</b> ${l.sub}</span>`)}</button>` : null}
         ${call && call.line ? html`<div class="tut-coach" data-b="coach-call" role="status"><span class="k">Coach's call</span><b data-b="coach-line">${call.line}</b>${call.why ? html`<p data-b="coach-why">${call.why}</p>` : null}</div>` : null}

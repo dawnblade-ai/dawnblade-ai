@@ -1,3 +1,15 @@
+## v8.33 — the tutorial primer teaches the plan (T4a, the first nine heroes)
+
+- **The primer shows each hero's plan and a mnemonic** (`docs/TUTORIAL.md` §2): `ui/tips.js`'s `PLANS`, read by
+  `plan(hero)` and wired in `ui/app.js`. A line is a policy the AI plays that MEASURED a win on that hero's own seat
+  (bar: +5 wins of 192 or more), its evidence in the comment above it: Arakni (SPXDAGGER 58 -> 87, the held reaction),
+  Blaze (SPXTAKE2, SPXRXPLAN, SPXSTARVE), Bravo (SPXSTARVE 107 -> 131, SPXTAKE2, SPXRXPLAN), Dash (SPXPITCH3 187 -> 232),
+  Dorinthea (SPXTAKE2, the held reaction), Enigma (SPXTAKE2, SPXRXLIVE 102 -> 112, SPXRXPLAN).
+- **Honest gaps:** Azalea, Boltyn and Briar have no policy that cleared the bar; their primer keeps the mirror's line
+  and shows no mnemonic. CEO default, user may overrule: the precon lists print no plan, so the gap line stands in.
+- New `test/tutorial-primer.test.js` (4 drills: plan or named gap, evidence beside each line, a seat-gated line only on a
+  seat its gate ships on, no identifiers in player text); sabotaged three ways, each fails.
+
 ## v8.32 — Lyath stops blocking beside Drag Down (P13e, SPXDRCUT + SPXDRREST)
 
 - **The AI counts a defence reaction's -N{p} as cover.** Drag Down prints 0{d} and "When this defends an attack, the

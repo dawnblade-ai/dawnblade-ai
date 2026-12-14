@@ -172,15 +172,70 @@ function tip(key, o){ var t = BY[key], q = quotes(key, o); return t && q ? {key:
 var PRIMER_LEAD = "It knows your deck as well as you do.";
 var PRIMER_GAP = "Your deck and theirs are the same list. Watch what the Coach picks and why.";
 
+/* THE PLAN, PER HERO (T4a, docs/TUTORIAL.md §2): up to three lines, each a policy the AI plays that MEASURED a win on that
+   hero's own seat (the gate off against on, every foe, 12+ seeds; the bar: +5 wins of 192 or more), plus a mnemonic.
+   A hero with no such policy gets no entry: the primer shows PRIMER_GAP and no mnemonic (the honest gap; this pool's
+   precon lists print no plan of their own). Each line names its evidence beside it; the numbers are the engine/sparring.js
+   comment or CHANGELOG entry that ships the policy. T4b fills the other eight heroes. */
+var PLANS = {
+  arakni: {plan: [
+    /* SPXDAGGER (sparring.js, "A SWING THAT KEEPS THE ACTION POINT"): Arakni's seat, 12 seeds, 192 games: 58 -> 87 wins */
+    "Swing Mark of the Huntsman before the attack in your hand: its go again hands the action point back, so you get both.",
+    /* the held defence reaction (sparring.js, QUEUE v4 H22): Arakni's seat, 24 seeds paired, wins of 28: 8.0 -> 10.1 */
+    "When your blocks already stop the hit, keep your defence reaction for a link that gets through."],
+    mn: "Mark first, hand after."},
+  blaze: {plan: [
+    /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Blaze's seat, seeds 0-23, 384 games: 117 -> 135 wins */
+    "Take a hit of 2 or less and keep the card; block anything bigger.",
+    /* SPXRXPLAN (sparring.js, "THE WALL KNOWS ITS OWN DEFENCE REACTION"): Blaze's seat, 12 seeds, 192 games: 70 -> 77 */
+    "If a defence reaction you can pay for stops the whole hit by itself, keep your hand home and let it.",
+    /* SPXSTARVE (CHANGELOG v8.30): Blaze's seat, 12 seeds, 192 games: 70 -> 75 */
+    "Between two blockers that defend alike, give up the one your next turn can do without."],
+    mn: "Small hits are cheap. Empty hands are not."},
+  bravo: {plan: [
+    /* SPXSTARVE (CHANGELOG v8.30): Bravo's seat, 12 seeds, 192 games: 107 -> 131, up on all 12 seeds */
+    "Between two blockers that defend alike, give up the one your next turn can do without: a hand that still pays is your next hit.",
+    /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Bravo's seat, seeds 0-23, 384 games: 190 -> 215 */
+    "Take a hit of 2 or less and keep the card; block anything bigger.",
+    /* SPXRXPLAN (sparring.js): Bravo's seat, 12 seeds, 192 games: 83 -> 96 */
+    "If a defence reaction you can pay for stops the whole hit by itself, keep your hand home and let it."],
+    mn: "Block with what you can spare."},
+  dash: {plan: [
+    /* SPXPITCH3 (sparring.js, PITCH3_SEATS): Dash's seat, seeds 0-23, 384 games: 187 -> 232; STRATEGY.md S2 round 2,
+       768 games: 387 -> 470, attacks a turn 1.75 -> 2.13 */
+    "Pitch up to three cards to pay for one play: your cards pitch cheap, and your attacks want everything at once."],
+    mn: "Pitch deep, swing big."},
+  dorinthea: {plan: [
+    /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Dorinthea's seat, seeds 0-23, 384 games: 217 -> 237 */
+    "Take a hit of 2 or less and keep the card; block anything bigger.",
+    /* the held defence reaction (sparring.js, QUEUE v4 H22): Dorinthea's seat, 24 seeds paired, wins of 28: 10.7 -> 11.8 */
+    "When your blocks already stop the hit, keep your defence reaction for a link that gets through."],
+    mn: "Take the small ones. Save the reaction."},
+  enigma: {plan: [
+    /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Enigma's seat, seeds 0-23, 384 games: 211 -> 235 */
+    "Take a hit of 2 or less and keep the card; block anything bigger.",
+    /* SPXRXLIVE (sparring.js, "THE REACTION STEP READS THE LIVE POWER"): Enigma's seat, 12 seeds, 192 games: 102 -> 112 */
+    "Judge a hit by its power after their reactions, not the number it was played at: meet the real number.",
+    /* SPXRXPLAN (sparring.js): Enigma's seat, 12 seeds, 192 games: 97 -> 102 */
+    "If a defence reaction you can pay for stops the whole hit by itself, keep your hand home and let it."],
+    mn: "Read the real number, then answer it."}
+  /* no validated policy yet (honest gaps): azalea (SPXARSKEEP, SPXLOADFIRST: noise, STRATEGY.md S2 round 1),
+     boltyn (best: the held reaction, 7.3 -> 7.8 of 28), briar (best: SPXRXLIVE, 160 -> 163 of 192) */
+};
+/* the primer's plan for a hero key: {plan: [lines], mn} or null (the gap) */
+function plan(hero){ var p = PLANS[hero]; return p ? {plan: p.plan.slice(), mn: p.mn} : null; }
+
 /* ---- the two pieces on the table (Preact + htm, as every ui file) ---- */
-/* the primer (§2): the hero in one line, the plan (honest gap until T4), one Start button in the thumb zone */
+/* the primer (§2): the hero in one line, the plan and its mnemonic (or the honest gap), one Start button in the thumb zone */
 function Primer(p){
   var html = (root.htmPreact || {}).html;
   return html`<div class="tut-veil" data-b="tut-veil"></div>
     <div class="tut-primer" data-b="primer" role="dialog" aria-label="The plan">
       <h2>${p.name}</h2>${p.cls ? html`<div class="cls">${p.cls}</div>` : null}
       <p class="mirror">${PRIMER_LEAD}</p>
-      <p class="plan" data-b="primer-plan">${p.plan || PRIMER_GAP}</p>
+      ${p.plan && p.plan.length ? html`<ul class="plan" data-b="primer-plan">${p.plan.map(function(l){ return html`<li>${l}</li>`; })}</ul>`
+        : html`<p class="plan" data-b="primer-plan">${PRIMER_GAP}</p>`}
+      ${p.mn ? html`<p class="tut-mn" data-b="primer-mn">${p.mn}</p>` : null}
     </div>
     <button class="btn tut-start" data-tap data-b="primer-start" onClick=${p.onStart}>Start</button>`;
 }
@@ -200,5 +255,5 @@ function TipCard(p){
 
 return {Primer: Primer, TipCard: TipCard, TIPS: TIPS, quote: quote, quotes: quotes, shipping: shipping, KWS: KWS, loadCR: loadCR, detect: detect, queue: queue, tip: tip,
         tipsOn: tipsOn, setTipsOn: setTipsOn, resetSeen: resetSeen, tutored: tutored, markTutored: markTutored, K_TIPS: K_TIPS,
-        PRIMER_LEAD: PRIMER_LEAD, PRIMER_GAP: PRIMER_GAP};
+        PRIMER_LEAD: PRIMER_LEAD, PRIMER_GAP: PRIMER_GAP, PLANS: PLANS, plan: plan};
 });

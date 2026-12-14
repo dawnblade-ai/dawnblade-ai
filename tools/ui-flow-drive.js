@@ -591,7 +591,7 @@ const TUT_LOOP = async (mode) => {
   return {stuck: "cap", seen, after, boxes};
 };
 async function tutorialJourney(pw, browser, engine, vp, o){
-  const errors = [], bad = [], steps = [], HERO = "viserai";
+  const errors = [], bad = [], steps = [], HERO = process.env.TUT_HERO || "viserai";   /* TUT_HERO=<key>: the primer of another hero (T4a) */
   const a = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   const pickIfAsked = async () => { if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); await settle(page, 400); } };
@@ -614,6 +614,12 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     const pr = await page.evaluate(() => { const b = document.querySelector('[data-b="primer-start"]').getBoundingClientRect(), p = document.querySelector('[data-b="primer"]');
       const cs = getComputedStyle(document.querySelector('[data-b="primer-start"]')); return { pos: cs.position, bot: cs.bottom, ovh: document.querySelector('[data-b="overlay"]').getBoundingClientRect().height, text: p.textContent, startTop: b.top, startBottom: b.bottom, H: innerHeight, pBottom: p.getBoundingClientRect().bottom, turn: window.DawnUIApp.session().state().turn, phase: window.DawnUIApp.session().state().phase }; });
     if(!/as well as you do/.test(pr.text)) bad.push("the primer lacks the mirror's line: " + pr.text.slice(0, 80));
+    /* T4a: the hero's measured plan (one item a line) and its mnemonic, or the honest gap and no mnemonic slot */
+    const pl = await page.evaluate(h => { const P = window.DawnUITips.plan(h), q = s => [...document.querySelectorAll('[data-b="primer"] ' + s)].map(e => e.textContent.trim());
+      return {want: P, li: q('[data-b="primer-plan"] li'), gap: q('p[data-b="primer-plan"]'), mn: q('[data-b="primer-mn"]')}; }, HERO);
+    if(pl.want ? (JSON.stringify(pl.li) !== JSON.stringify(pl.want.plan) || pl.mn.length !== 1 || pl.mn[0] !== pl.want.mn)
+      : (pl.li.length || pl.gap.length !== 1 || pl.mn.length)) bad.push("the primer's plan is not the hero's " + JSON.stringify(pl));
+    else steps.push("primer plan: " + (pl.want ? pl.li.length + " lines + mnemonic" : "the honest gap"));
     if(pr.startBottom > pr.H || pr.startTop < pr.H * 0.66) bad.push("Start is not in the thumb zone " + JSON.stringify(pr));
     if(pr.pBottom > pr.startTop) bad.push("the primer runs under Start " + JSON.stringify(pr));
     await tapB(page, "primer-start");
