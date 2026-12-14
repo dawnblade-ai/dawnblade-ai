@@ -19,7 +19,7 @@
      {kind:"block", own, seat, cards}                                            blockers move up
      {kind:"arsenal", own, seat, card}                                           a card set (card null = face down)
      {kind:"note", seat, slab}                                                   a slab with no card (NO BLOCK)
-     {kind:"effect", seat, own, card, slab, look}                                what a card's text did (slab.fx: it wraps; look: the card it looked at)
+     {kind:"effect", seat, own, card, slab, look, src}                                what a card's text did (slab.fx: it wraps; look: the card it looked at)
      {kind:"hit", side, dmg, from, to, attacker, source}                         damage dealt (side = the victim)
      {kind:"ko", side, winner, dmg, from, to}                                    the lethal hit / the game ends
      {kind:"lifegain", side, n, from, to}   {kind:"prevent", side}   {kind:"goagain", seat}
@@ -123,7 +123,10 @@ function beatsFor(step, viewer, view){
          where this viewer may see it (`_to`: a private look is the looker's alone), and holds it longer (`look`); the slab still names the source */
       var rv = next && next.revealed, pv = prev && prev.revealed;
       var look = !!(rv && rv.name && !rv.hidden && (rv._to == null || rv._to === viewer) && !(pv && pv.uid === rv.uid) && body.indexOf(rv.name) >= 0);
+      /* `src`: the card the slab names (the line's own card, resolving and public), kept when `card` is the glimpsed one,
+         so a reader can check what the label names (P13d: a hidden twin of the source in the deck is not what it names) */
       out.push({kind: "effect", seat: l.seat, own: own, line: l, card: look ? rv : (l.card || null), look: look || undefined,
+                src: look && l.card ? l.card : undefined,
                 slab: {label: nm(l.seat) + " · " + upper(l.head), line: body, seat: l.seat, fx: true}});
     }
     else if(l.k === "turn"){

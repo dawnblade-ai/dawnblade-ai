@@ -57,7 +57,7 @@ const games = () => _games || (_games = GAMES.map(x => ({key: x.slice(0, 2).join
 
 const KINDS = new Set(["play", "pitch", "block", "arsenal", "note", "effect", "hit", "ko", "lifegain", "prevent", "goagain", "turn", "draw", "again"]);
 /* every card a descriptor names */
-const cardsOf = d => [d.card, ...(d.cards || []), ...(d.extras || []).map(e => e.card), d.attacker].filter(Boolean);
+const cardsOf = d => [d.card, d.src, ...(d.cards || []), ...(d.extras || []).map(e => e.card), d.attacker].filter(Boolean);
 const strings = d => [d.slab && d.slab.label, d.slab && d.slab.line, d.source].filter(Boolean);
 
 test("beatsFor never names a card the viewer may not know, on any step, from either seat", {skip}, () => {

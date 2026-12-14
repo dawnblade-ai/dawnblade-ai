@@ -2366,7 +2366,22 @@ function drCoverNow(g, seat){
   return [...(sd.hand || []).filter(c => c && bh.indexOf(c.uid) < 0).map(c => ({c, from: "hand"})),
           ...(sd.arsenal ? [{c: sd.arsenal, from: "arsenal"}] : [])]
     .filter(x => PR.isDR(x.c) && !PR.drxBarred(link, x.from))
-    .map(x => ({uid: x.c.uid, from: x.from, def: +x.c.def || 0, cost: +x.c.cost || 0, card: x.c}));
+    .map(x => ({uid: x.c.uid, from: x.from, def: +x.c.def || 0, defPlan: drDefPlan(g, sd, x.c, x.from), cost: +x.c.cost || 0, card: x.c}));
+}
+/* THE DEFENCE A DEFENCE REACTION WILL ADD IF CAST NOW (P13d, SPXDRLIVE) — `drCoverNow`'s `defPlan`. A FORECAST for the
+   policy, never the wall (the wall is `wallTally`'s, counted when the card has resolved). `E.defendValue` with what the
+   card's own resolution makes true before its defence is counted: Sigil of Suffering prints 3 and "Deal 1 arcane damage
+   to the attacking hero. If you've dealt arcane damage this turn, this gets +1{d}." — its unconditional `arcane` op
+   satisfies its own `arcDealt` gate, so it plans as 4. P13d's census (Viserai, 2 seeds, 15 foes): of 33 over-blocks, 17
+   declared a hand card beside a Sigil the planner read at 3. Only that one self-satisfied gate is assumed; a prevented
+   arcane leaves it at 3, which the reaction step then meets like any other leak. */
+function drDefPlan(g, sd, c, from){
+  const fx = PR.fxParse(c), link = g.pend || {};
+  const selfArc = !!(fx.defSelf && fx.defSelf.when === "arcDealt") && (fx.ops || []).some(o => o && o[0] === "arcane" && (+o[1] || 0) > 0);
+  const side = selfArc ? {...sd, hist: {...(sd.hist || {}), arc: Math.max(1, ((sd.hist || {}).arc || 0))}} : sd;
+  const bh = sd.blockH || [];
+  return E.defendValue(side, c, {weaponAttack: link.from === "weapon", atkCard: link.card, turn: g.turn, fromArsenal: from === "arsenal",
+    handDefenders: bh.filter(u => (sd.hand || []).some(x => x && x.uid === u)).length + PR.rxDefenders(sd).fromHand});
 }
 /* IS THIS CARD WORTH CASTING INTO THE REACTION WINDOW OF THIS SEAT'S OWN ATTACK? (SPXRXPUMP)
    `defendsNow`'s twin for the attacking side. For `sparring.js`, which reads no card text: an

@@ -1,3 +1,25 @@
+## v8.31 — Viserai stops blocking beside a Sigil of Suffering (P13d, SPXDRLIVE)
+
+- **The AI now plans a defence reaction at the defence it will have once its own text resolves.** Sigil of Suffering
+  prints 3 and reads "Deal 1 arcane damage to the attacking hero. If you've dealt arcane damage this turn, this gets
+  +1{d}." — its own arcane meets its gate, so it defends for 4. The wall planner (`SPXRXPLAN`, which keeps a hand card
+  home when one payable reaction stops the hit alone) read the printed 3, so Viserai declared a hand card AND cast the
+  Sigil. New judge reader: `drCoverNow`'s `defPlan` (`drDefPlan`: `E.defendValue` with what the card's own
+  resolution makes true; only that one self-met gate is assumed). `sparring.nextBlocker` reads it behind `SPXDRLIVE`
+  (on for every seat; `none` turns it off). Only Viserai's deck holds a Sigil.
+- ASKED OF THE ENGINE (MATCHUPS v8.30 named Viserai the worst over-blocker, 0.9 a game): of 33 over-blocks over 15
+  foes, 2 seeds, 19 were a last defence reaction cast to stop a leak of 1, and 17 of those had a Sigil in hand that the
+  planner under-read; 10 were lethal or reach blocks (by design: at lethal everything blocks). With the rule: 21.
+- MEASURED (Viserai's own seat, every foe, 12 seeds, 192 games, `SPXDRLIVE=none` vs `viserai`): **85 -> 86**, a tie,
+  0 refusals, violations and stalls on both arms. Shipped on (CEO default, user may overrule): the same games with a
+  card fewer spent.
+- `test/rxplan.test.js` +2 drills (Sigil plans at 4 and keeps the hand card home; a reaction with no self-met gate plans
+  at its printed defence); sabotage (`defPlan` read as printed) fails the first.
+- Found by the gate: the new trajectory put `test/ui-announce.test.js` on a Briar effect slab ("BRIAR · RAVENOUS RABBLE —
+  reveals Fry off the top") while a second Rabble sat in her deck. The slab names the resolving, public card; the drill
+  only counted the glimpsed card as known. The effect descriptor now keeps its named source as `src`
+  (`ui/announce-view.js`), and the drill checks that card's uid is not hidden — a stricter check than the name match.
+
 ## v8.30 — the AI blocks with the card its next turn can spare (P13b, SPXSTARVE)
 
 - **Of two hand cards that defend alike, the AI now blocks with the one whose absence still leaves a hand that pays
