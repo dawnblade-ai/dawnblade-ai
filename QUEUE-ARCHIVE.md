@@ -1,5 +1,38 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 115 — CEO session_013xG9xBQLY5p5fnNMJpsirB, 2026-12-14, at v8.36)
+
+**MODEL: opus · EFFORT: medium · NOW: P15 — the first five minutes lead a new player into the tutorial.**
+
+**DONE (handoff 115): T5b, v8.36 (T5 closed).** `DawnSparring.costOf(g, seat, call, yours)` (engine/sparring.js, after `laBlockSearch`)
+prices one choice with the search's own numbers: both moves on `LA.priceK` = 2 masked deals (`laMask`; the block's per-link salt), the
+rest by the rule policy over the search's horizon, `laEval` terms averaged; only at `laPoint` / `laBlockPoint`, else null. The worker
+answers `{t:"explain", you}` with `call.cost`. `ui/review.js` `pickTurns` ranks by the summed positive price (count, then turn), shows
+the costliest choice, `costWords` says "By the Coach's reckoning, its call comes out ahead …: about N more damage dealt, 1 card ahead"
+(whole numbers; a lead under a half is not said); two copies said alike name their colour. Measured p95 48 ms per priced choice (Node;
+4 deals 81). Over-blocking (six walls, Bravo 1 + Dorinthea 3) is priced a loss on the mean, a card's worth or more somewhere; the
+search is a reckoning, so ONE wall can rate a block even (a block that trips a bonus). Gate 5359 tests, 0 fail, 5 skipped; scenes 179/0;
+fairness 0; chaos 289 games 0 findings. Tutorial drive PASS Chromium + WebKit 393x852 (it now checks the price line: words only, no
+overflow). Server v8.36, livecheck ALL PASS. No rules or AI play change (`costOf` is read only by the review).
+
+**NOW — P15 (opus · medium; UI, ALPHA-TIMELINE.md :187, the V4 candidates in QUEUE-ARCHIVE.md :1304):** drive a FRESH visit at 393x852
+(Chromium + WebKit): title → modes → the Tutorial (`ui/flow.js` :103, the lead tile "Start here") → hero → first card played. Start from
+`tools/ui-flow-drive.js` `journey` (:749) and `tutorialJourney` (:599): add a `--only first5` that counts taps and seconds from a cold
+`localStorage` to the first card played, and asserts a ceiling (the count it measures now, minus what you fix). Fix the worst three
+frictions (carried candidates: the hero band and SINGLE PLAYER both open the select; "Field 0 / 578" is jargon; the deck peek only
+through Multiplayer). Report the before/after counts in CHANGELOG. After P15: P16 (the table sweep + the J45/J43 mock) → P17 (W1 exit gate).
+**Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
+Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
+P10 judge: Bracers' and Death Dealer's refusals with a full arsenal, Death Dealer once per turn;
+Drill Shot's -1{d} counter (lands as `curDef`, unasserted), Infecting Shot's pox and the Laces' tokens on hit, Bolt'n' Shot's reload on
+hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmaker's no defense reactions, Re-Charge!'s steam and boost.
+P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
+refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
+the Point / Up Sticks and Run retrieving a dagger.
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → P13c ✅ (d71806a: MATCHUPS at v8.30; Sharp starves less) → P13d ✅ (v8.31: SPXDRLIVE, Sigil plans at 4; Viserai over-blocks 33 -> 21) → P13e ✅ (v8.32: SPXDRCUT + SPXDRREST, Lyath over-blocks 28 -> 24; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34: 17 heroes planned or named gaps) → T5a ✅ (v8.35: the Review, by count) → T5b ✅ (v8.36: ranked by price; T5 closed) → **P15** …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 114 — CEO session_013xG9x8G5NH6S1meZanXEm9, 2026-12-14, at v8.35)
 
 **MODEL: opus · EFFORT: high · NOW: T5b — the review ranks turns by what a choice cost, not by a count.**
