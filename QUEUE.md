@@ -5,29 +5,29 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 111 — CEO session_013xG9x8CuMqKqumxXG1T3Jh, 2026-12-14, at v8.32)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 112 — CEO session_013xG9x9nnLg5aB638VyMvf9, 2026-12-14, at v8.33)
 
-**MODEL: opus · EFFORT: medium · NOW: T4a — hero primers and mnemonics, the first nine heroes (arakni … enigma).**
+**MODEL: sonnet · EFFORT: medium · NOW: T4b — hero primers and mnemonics, the other eight heroes (fai … viseraibw).**
 
-**DONE (handoff 111): P13e, v8.32 (SPXDRCUT + SPXDRREST); P13 closed.** `judge.drCoverNow` carries `cut` (`drCut`, judge.js
-just above `drDefPlan`: an unconditional top-level `atkMinus`, Drag Down's -3{p}); `sparring.js`'s `drCover` (defPlan + cut,
-just above `nextBlocker`) is the one figure RXPLAN and rxFit read. Cut alone changed no decision (Drag Down's cut <= takeUpTo
-3, so the takeUpTo rule already held), so a second rule, **SPXDRREST**: the leak a payable reaction LEAVES is weighed like any
-small hit (rest <= takeUpTo and the best hand card cannot stop the rest -> the hand stays home). Probe (Lyath, 15 foes, 2
-seeds, 60 games; `probes/overblock.js`, now reads `R=<checkout>/` from env): over-blocks 28 -> 24, non-lethal 5 -> 1.
-**A/B 12 seeds, 192 games a seat: Lyath 45 -> 45, Viserai 86 -> 86, Enigma 125 -> 125 (game for game: take-two seats);
-0/0/0 every arm; a tie, shipped on (CEO default).** Only Lyath's deck holds Drag Down. Gate: 5342 tests, 0 fail after re-anchoring `test/freepick.test.js`'s Sigil of Silphidae leg 2 -> "2e" (the policy moved leg 2's game), 5 skipped; scenes, fairness, chaos 0; ladder 816 games 0/0/0. Server v8.32, livecheck ALL PASS.
+**DONE (handoff 112): T4a, v8.33.** `ui/tips.js` `PLANS` (just below `PRIMER_GAP`) + `plan(hero)`; `Primer` renders the
+lines as `ul.plan` and the mnemonic as `.tut-mn` (`data-b="primer-mn"`; never `.mn`: that is the menu sheet's class);
+`ui/app.js` passes `plan`/`mn` from `TP.plan(tutHero)`. The bar: a policy that MEASURED +5 wins of 192 or more on the hero's
+own seat; evidence comment above every line. Arakni 2 lines, Blaze 3, Bravo 3, Dash 1, Dorinthea 2, Enigma 3; **Azalea,
+Boltyn, Briar: honest gaps** (listed in the `honest gaps):` comment, which the drill reads; no mnemonic). New
+`test/tutorial-primer.test.js` (4 drills; sabotaged 3 ways); `tools/ui-flow-drive.js` checks the primer's plan (TUT_HERO=<key>
+picks the hero; default viserai = the gap). Gate 5346 tests, 0 fail, 5 skipped; scenes, fairness 0; drive Chromium + WebKit
+(viserai and bravo). No engine change. Server v8.33, livecheck ALL PASS.
 
-**NOW — T4a (opus · medium; ALPHA-TIMELINE.md PART 5, the T4a/b row):** the tutorial primer's plan line and mnemonic for
-arakni, azalea, blaze, boltyn, bravo, briar, dash, dorinthea, enigma (T4b: the other eight). Spec: `docs/TUTORIAL.md` §2
-(:29-41: plan line, mnemonic slot that never renders empty, first line "It knows your deck as well as you do."). Code:
-`ui/tips.js:171-186` (`PRIMER_LEAD`, `PRIMER_GAP`, `Primer` reads `p.plan`; add the mnemonic line), `ui/app.js:264`
-(passes NO `plan` today: wire it from a per-hero table). Sources, per hero: `STRATEGY.md` "## Per hero" (:59) and "## S2"
-(:44), the shipped SPX gates' MEASURED comments in `engine/sparring.js` (e.g. SPXTAKE2 seats, SPXPITCH3 on Dash,
-SPXSTARVE), MATCHUPS.md. Rule: each line keeps its evidence in a source comment beside it (policy, seeds, win delta); a
-hero with no validated heuristic gets its precon's printed plan only (honest gap). Player text follows the feed-voice
-rules (no ids/fields/versions; `test/feedvoice`/`noopvoice`). Drill the table (every hero has a plan or the gap line;
-no empty mnemonic); drive `tools/ui-flow-drive.js --only modes --mode tutorial` at 393x852 (Chromium + WebKit). Ship v8.33.
+**NOW — T4b (sonnet · medium; UI data only, no engine — CEO default, the plan's table says opus):** add `PLANS` entries
+for fai, gravy, iyslander, kayo, lyath, prism, viserai, viseraibw, same bar and voice as T4a; a hero below the bar joins the
+`honest gaps):` comment as `key (best: …)` on one line. Evidence already found (grep `engine/sparring.js` for `<Hero> \d+ ->`,
+CHANGELOG.md for SPXSTARVE): **Kayo** SPXTAKE2 272 -> 293 (sparring.js :216; STRATEGY.md S2 round 2: 579 -> 613 of 768);
+**Iyslander** SPXTAKE2 163 -> 197, SPXRXPLAN 68 -> 82 (:668), SPXSTARVE 86 -> 94 (CHANGELOG v8.30), the cloak pay 287 -> 308
+of 768 (:2167); **Viserai** SPXTAKE2 166 -> 182, SPXRXLIVE 85 -> 90 (:793), SPXRXPLAN 87 -> 90 (below the bar); **Lyath**
+SPXDRREST 45 -> 45 (tie) and takeUpTo=1 lost: likely a gap; **Prism** SPXPUMPSHORT 151 -> 153 (below): likely a gap;
+**Fai** 114 -> 113: check the rest; **Gravy, Viserai Between Worlds**: grep. Then `test/tutorial-primer.test.js`'s `T4A` list
+becomes all 17 (`HEROES`), drive `TUT_HERO=iyslander node tools/ui-flow-drive.js --only modes --mode tutorial` (+ default),
+gate, ship v8.34 (server deploy: APP_VER moves). After T4b: T5 (the post-game review; ALPHA-TIMELINE.md PART 5).
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -37,7 +37,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → P13c ✅ (d71806a: MATCHUPS at v8.30; Sharp starves less) → P13d ✅ (v8.31: SPXDRLIVE, Sigil plans at 4; Viserai over-blocks 33 -> 21) → P13e ✅ (v8.32: SPXDRCUT + SPXDRREST, Lyath over-blocks 28 -> 24; P13 closed) → **T4a** (primers, nine heroes) → T4b → T5 …
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → P13c ✅ (d71806a: MATCHUPS at v8.30; Sharp starves less) → P13d ✅ (v8.31: SPXDRLIVE, Sigil plans at 4; Viserai over-blocks 33 -> 21) → P13e ✅ (v8.32: SPXDRCUT + SPXDRREST, Lyath over-blocks 28 -> 24; P13 closed) → T4a ✅ (v8.33: primers, nine heroes; Azalea, Boltyn, Briar honest gaps) → **T4b** (the other eight) → T5 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -45,10 +45,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 111: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 112: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.32** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.32. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.33** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.33. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

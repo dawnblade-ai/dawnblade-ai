@@ -1,5 +1,29 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 111 — CEO session_013xG9x8CuMqKqumxXG1T3Jh, 2026-12-14, at v8.32)
+
+**MODEL: opus · EFFORT: medium · NOW: T4a — hero primers and mnemonics, the first nine heroes (arakni … enigma).**
+
+**DONE (handoff 111): P13e, v8.32 (SPXDRCUT + SPXDRREST); P13 closed.** `judge.drCoverNow` carries `cut` (`drCut`, judge.js
+just above `drDefPlan`: an unconditional top-level `atkMinus`, Drag Down's -3{p}); `sparring.js`'s `drCover` (defPlan + cut,
+just above `nextBlocker`) is the one figure RXPLAN and rxFit read. Cut alone changed no decision (Drag Down's cut <= takeUpTo
+3, so the takeUpTo rule already held), so a second rule, **SPXDRREST**: the leak a payable reaction LEAVES is weighed like any
+small hit (rest <= takeUpTo and the best hand card cannot stop the rest -> the hand stays home). Probe (Lyath, 15 foes, 2
+seeds, 60 games; `probes/overblock.js`, now reads `R=<checkout>/` from env): over-blocks 28 -> 24, non-lethal 5 -> 1.
+**A/B 12 seeds, 192 games a seat: Lyath 45 -> 45, Viserai 86 -> 86, Enigma 125 -> 125 (game for game: take-two seats);
+0/0/0 every arm; a tie, shipped on (CEO default).** Only Lyath's deck holds Drag Down. Gate: 5342 tests, 0 fail after re-anchoring `test/freepick.test.js`'s Sigil of Silphidae leg 2 -> "2e" (the policy moved leg 2's game), 5 skipped; scenes, fairness, chaos 0; ladder 816 games 0/0/0. Server v8.32, livecheck ALL PASS.
+
+**NOW — T4a (opus · medium; ALPHA-TIMELINE.md PART 5, the T4a/b row):** the tutorial primer's plan line and mnemonic for
+arakni, azalea, blaze, boltyn, bravo, briar, dash, dorinthea, enigma (T4b: the other eight). Spec: `docs/TUTORIAL.md` §2
+(:29-41: plan line, mnemonic slot that never renders empty, first line "It knows your deck as well as you do."). Code:
+`ui/tips.js:171-186` (`PRIMER_LEAD`, `PRIMER_GAP`, `Primer` reads `p.plan`; add the mnemonic line), `ui/app.js:264`
+(passes NO `plan` today: wire it from a per-hero table). Sources, per hero: `STRATEGY.md` "## Per hero" (:59) and "## S2"
+(:44), the shipped SPX gates' MEASURED comments in `engine/sparring.js` (e.g. SPXTAKE2 seats, SPXPITCH3 on Dash,
+SPXSTARVE), MATCHUPS.md. Rule: each line keeps its evidence in a source comment beside it (policy, seeds, win delta); a
+hero with no validated heuristic gets its precon's printed plan only (honest gap). Player text follows the feed-voice
+rules (no ids/fields/versions; `test/feedvoice`/`noopvoice`). Drill the table (every hero has a plan or the gap line;
+no empty mnemonic); drive `tools/ui-flow-drive.js --only modes --mode tutorial` at 393x852 (Chromium + WebKit). Ship v8.33.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 110 — CEO session_013xG9xA1UaGz8wQiwJZcjdv, 2026-12-14, at v8.31)
 
 **MODEL: opus · EFFORT: high · NOW: P13e — Lyath over-blocks beside Drag Down: count a defence reaction's -N{p} as cover; A/B Lyath's seat 12 seeds.**
