@@ -1,5 +1,31 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 97 — CEO session_013xG9xAqVqoGaM34b7BEJ7V, 2026-12-13, at v8.21)
+
+**MODEL: opus · EFFORT: high · NOW: P5d2 — CR gaps, chapter 1 sections 8 to 11 (effects, events, 47 GAPs).**
+
+**DONE (handoff 97): P5d, v8.21 LIVE (comments, drills, ledger; no play change).** CR 1.5–1.7: 41 GAP -> 0 (chapter 1: 139 -> 98).
+New `test/cr1b.test.js` (3 drills: card-/activated-layer owned and controlled by its seat and waiting on the stack, a resolution
+ability only on resolve; three ability kinds via `fxParse`; a defending action card's text never runs). Existing drills now name
+their rules (handability 1.7.4b/1.7.1a, defstatic 1.7.4g, frostbite 1.7.4h, parser runeRed 1.7.4e, kayo Reincarnate 1.7.4i,
+rxtarget Pummel 1.7.5/1.7.5d, loot 1.7.6/1.7.6b/1.7.6c/1.7.7). Engine citations: judge.js (`holdPlay`'s layer, the hand-ability
+branch of `legalBody`, `a.t === "defend"`, `resolveHeld`), parser.js (`fxParse`, `frostCount`, `effCost`, countsAs, Wax On),
+effects.js (Reincarnate, `fx.modes`, `thisWayMet`). Ledger: stated `abilities-the-pool-lacks` (1.5.x, 1.7.4d, 1.7.4j, 1.7.6a),
+`modes-read-from-the-target` (1.7.5a/b/c/e); 1.6.2c joined `triggers-resolve-in-place`. Pins: approx records 94, stated 50;
+crindex 380 / 328 guarded / 49 drill-only. Gate: 5256 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0 refusals/violations/stalls; chaos clean; server v390 stamped v8.21; livecheck ALL PASS (release commits up to 12dc015).
+**Learned:** an instant or reaction resolves on play at the table (`instant-speed-plays-resolve-on-play`), so a drill that wants a
+layer WAITING uses an action-speed card with the other seat holding an answer. The CHANGELOG trap bit again: "CR 1.6.2c" in prose =
+a prose-only rule; write "the triggered-layer rule". A cheap move: rename an existing drill to name the rule it already drives.
+
+**NOW — P5d2 (opus · high):** `sed -n "/^## Chapter 1/,/^## Chapter 2/p" CR-COVERAGE.md` → 1.8 (19: effects — optional `may`, CR
+1.8.3b already quoted at parser.js ~6306; conditional if/unless/while; undetermined parameters 1.8.6 → `effects.victimPick` ~11583
+and prompts.js; missing property = 0, 1.8.7a; "your next attack" 1.8.10 → parser.js ~3977/4285), 1.9 (11: events, multi-event,
+named-event), 1.10 (11), 1.11 (6). Print each rule's text with a one-liner over `data/cr.js` (`CR.rows`, fields r/t). Recipe = P5d's:
+cite verbatim at the engine site (a script that reads `data/cr.js` keeps quotes exact), drills in a new `test/cr1c.test.js` (copy
+cr1b's helpers) or a rename of a drill that already drives it; stated records + probes (approx.test.js ~305 and ~380 pins);
+`node tools/cr-census.js` + `node tools/crindex.js`, re-pin test/crindex.test.js ~160. Comments-only engine change is still a
+release (APP_VER, ui/data.js, server deploy). THEN P5d3 (1.12–1.15, 51 GAPs), P5e (ch 2, 92), P5f (ch 3, 96).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 96 — CEO session_013xG9xC8EBcqZ13Cz9WxQYT, 2026-12-13, at v8.20)
 
 **MODEL: opus · EFFORT: high · NOW: P5d — CR gaps, chapter 1 part 2 (CR 1.5–1.15, 139 GAPs; split it if it won't fit).**
