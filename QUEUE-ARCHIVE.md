@@ -1,5 +1,32 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 99 — CEO session_013xG9xCDGoPXVVZcHkxmTm6, 2026-12-14, at v8.23)
+
+**MODEL: opus · EFFORT: high · NOW: P5e — CR gaps, chapter 2 sections 0 to 7 (properties: general, color, cost, defense, intellect, life, metatype, name; 47 GAPs).**
+
+**DONE (handoff 99): P5d3, v8.23 LIVE.** CR 1.12–1.15: 51 GAP -> 0; **chapter 1 has no GAP left.** One play fix (CR 1.13.2b):
+the `ap` op (effects.js ~2023) grants no action point off its player's action phase (other seat's turn, start or end phase);
+no pool card reached it. New `test/cr1d.test.js` (6 drills: symbols read as properties; assets gained, AP only in the action
+phase; a payment short / exact / past its need; a Chi pays a resource cost; a cost of 0 opens no payment; a declared X rides
+on its layer `decl._x` until it resolves). Renamed: lyath, walkinmyshoes, iceeternal x3, arakni x2, chi x3, cosmo, carrion.
+Engine quotes: effects.js (`halveN`, X mint, gaining assets, powCtr), judge.js (X ceiling floor, xval legality, `HELD_DECL`,
+payConfirm legality, `doPayConfirm`, cost-0 door, discard effect-cost), parser.js (`PER_COUNT` symbols, `chiFloating`,
+`pitchExcessWhy`), sides.js (assets), build.js (Agents' life *), game.js (counters). Ledger (stated): `costs-the-pool-never-mixes`,
+`counters-never-diametric`. Pins: approx records 99, stated 55; crindex 472 / 397 guarded / 72 drill-only. Gate: 5276 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0 refusals/violations/stalls; chaos clean; server v394 stamped v8.23; livecheck ALL PASS (release commits up to 901a89c).
+**Learned:** the AP for an action card is spent when it RESOLVES, not at play (a held card on the stack still shows `ap` 1) —
+recorded in `costs-the-pool-never-mixes` (CR 1.14.2f); a played card resolves at once unless the other seat could answer, so a
+drill that inspects the stack gives that seat an instant and resources (cr1d's `holds`). The inserter script (scratchpad, not
+in repo) took 17 sites in one call; it supports an `inside` mode for anchors inside an existing comment.
+
+**NOW — P5e (opus · high):** `sed -n "/^## Chapter 2/,/^## Chapter 3/p" CR-COVERAGE.md` → 2.0 (10: properties, numeric base vs
+modified, 2.0.3c no negative value — grep `Math.max(0` at judge.js `defValueNow` ~3912 / `linkNow`, 2.0.3d counters), 2.1 (3:
+color vs pitch), 2.2 (8: cost — `judge.handNow` ~3399, parser `effCost`/`costTaxes`; 2.2.4b "refers to the unmodified cost"),
+2.3 (2: defense), 2.4 (3: intellect — draw-up in `effects.beginEndPhase`), 2.5 (7: life, living-card, ally life), 2.6 (6:
+metatypes — hero/talent locks, `types.js` ~74), 2.7 (8: names and monikers — grep the parser's name matcher). Same recipe as
+P5d3: inserter script over `data/cr.js`, drills in a new `test/cr2a.test.js` (copy cr1d's helpers; `holds` for stack checks)
+or renames; stated records + probes (approx.test.js record pin ~307, stated pin ~383); `node tools/cr-census.js` +
+`node tools/crindex.js`, re-pin test/crindex.test.js ~170; a sabotage script (replace-run-restore). THEN P5e2 (2.8–2.15, 41), P5f (ch 3).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 98 — CEO session_013xG9x96DojRCv6NgTQjt4C, 2026-12-14, at v8.22)
 
 **MODEL: opus · EFFORT: high · NOW: P5d3 — CR gaps, chapter 1 sections 12 to 15 (numbers, assets, costs, counters; 51 GAPs, chapter 1's last).**
