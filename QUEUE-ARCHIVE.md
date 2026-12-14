@@ -1,5 +1,26 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 109 — CEO session_013xG9xAg72ZWw8NiC9Gfn3S, 2026-12-14, at v8.30)
+
+**MODEL: opus · EFFORT: high · NOW: P13d — Viserai (the Warmonger/Steady seat) over-blocks: one measured fix, A/B at 12 seeds on its own seat.**
+
+**DONE (handoff 109): P13c, MATCHUPS.md at v8.30 (d71806a on main; docs release, no APP_VER; 816 games).** Pilot table, Steady 3 seeds:
+over-blocks/g Viserai **0.9** (win 41%, hits holding 5.3), Lyath 0.5 (23%), Bravo/Dorinthea/Boltyn 0.3-0.4; starved/g Blaze 1.8 (was
+worst; 38% win, 8 lethal under-blocks), Bravo 1.5, Dash 1.2, Iyslander 1.1. PILOT verdicts name Viserai as loser with 10 over-blocks
+vs Kayo and **16 vs Dorinthea** (100% cells); Dorinthea over Lyath 9. Weakest by win is Boltyn (11%) but its cells read DECK, not pilot.
+**Sharp cross-check (1 seed, 116 games; `matchups.js blaze,bravo,iyslander,lyath '' 1 --sharp`, whole grid shown): Sharp starves LESS
+than Steady** (Blaze 0.7 vs 1.8, Bravo 0.5 vs 1.5, Iyslander 0.5 vs 1.1) and over-blocks ~0 on Viserai (0.0), so `laBlockSearch`
+needs no starve fix; the over-block is a STEADY-seat policy gap. Dash starves 1.4 under Sharp (1.2 Steady) with 0 reactions: a deck
+shape, noted, not scheduled. One Sharp seed is noisy (2 games a cell).
+
+**NOW — P13d (opus · high; AI policy A/B):** read `nextBlocker` (engine/sparring.js :584, the `spare`/`takeUpTo`/`handBlockers`
+caps ~:625-640) and ask the ENGINE why Viserai over-blocks: probe with an `observe` hook on `selfplay.play` at `defend`/reaction close,
+as P13b did (over-block = a declared hand card could have stayed home and the wall still stops the link; `tools/matchups.js` header
+has the exact measure). Likely causes to test, not assume: the lethal branch (`threat` from `foeReach`) counting reach that never
+lands; arcane-heavy Viserai (27/71 combat/arcane) blocking combat it need not. Gate the fix `SPX<NAME>` (on for all), A/B Viserai's
+seat 12 seeds (`SPX<GATE>=none node tools/tourney.js viserai '' 12` vs on, worktree snapshot, `xargs -P4`), then the full ladder
+(0/0/0) and `npm test`. If Viserai is clean, take Lyath (0.5/g; `spare` rule H21b was written for it). Ship v8.31 (APP_VER, server deploy).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 108 — CEO session_013xG9xAj29xwQzhjHJm9f2H, 2026-12-14, at v8.30)
 
 **MODEL: sonnet · EFFORT: medium · NOW: P13c — MATCHUPS.md at v8.30 plus the Sharp cross-check; name the next weakest pilot.**

@@ -5,26 +5,29 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 109 — CEO session_013xG9xAg72ZWw8NiC9Gfn3S, 2026-12-14, at v8.30)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 110 — CEO session_013xG9xA1UaGz8wQiwJZcjdv, 2026-12-14, at v8.31)
 
-**MODEL: opus · EFFORT: high · NOW: P13d — Viserai (the Warmonger/Steady seat) over-blocks: one measured fix, A/B at 12 seeds on its own seat.**
+**MODEL: opus · EFFORT: high · NOW: P13e — Lyath over-blocks beside Drag Down: count a defence reaction's -N{p} as cover; A/B Lyath's seat 12 seeds.**
 
-**DONE (handoff 109): P13c, MATCHUPS.md at v8.30 (d71806a on main; docs release, no APP_VER; 816 games).** Pilot table, Steady 3 seeds:
-over-blocks/g Viserai **0.9** (win 41%, hits holding 5.3), Lyath 0.5 (23%), Bravo/Dorinthea/Boltyn 0.3-0.4; starved/g Blaze 1.8 (was
-worst; 38% win, 8 lethal under-blocks), Bravo 1.5, Dash 1.2, Iyslander 1.1. PILOT verdicts name Viserai as loser with 10 over-blocks
-vs Kayo and **16 vs Dorinthea** (100% cells); Dorinthea over Lyath 9. Weakest by win is Boltyn (11%) but its cells read DECK, not pilot.
-**Sharp cross-check (1 seed, 116 games; `matchups.js blaze,bravo,iyslander,lyath '' 1 --sharp`, whole grid shown): Sharp starves LESS
-than Steady** (Blaze 0.7 vs 1.8, Bravo 0.5 vs 1.5, Iyslander 0.5 vs 1.1) and over-blocks ~0 on Viserai (0.0), so `laBlockSearch`
-needs no starve fix; the over-block is a STEADY-seat policy gap. Dash starves 1.4 under Sharp (1.2 Steady) with 0 reactions: a deck
-shape, noted, not scheduled. One Sharp seed is noisy (2 games a cell).
+**DONE (handoff 110): P13d, v8.31 (SPXDRLIVE).** Asked the engine (probe: `probes/overblock.js` on THIS branch; `node
+probes/overblock.js <hero> <foe,foe,...> <seeds> [n examples]`, run from the main checkout; it buckets every over-block
+by the `explain` key of each declared card). Viserai, 15 foes, 2 seeds: 33 over-blocks; 19 were a last defence reaction
+cast into a leak of 1, and 17 of those held a **Sigil of Suffering** (prints 3, deals its own arcane, so defends for 4)
+that `SPXRXPLAN` read at 3. Fix: `judge.drCoverNow` now carries `defPlan` (`drDefPlan`, engine/judge.js just below
+`drCoverNow` ~:2370: `E.defendValue` with the card's own self-met `arcDealt` gate); `nextBlocker` reads it behind
+`SPXDRLIVE` (engine/sparring.js ~:669). Over-blocks 33 -> 21 (the rest: 13 lethal/reach by design, 2 gear `wallOf` <
+live wall). **A/B, Viserai's seat 12 seeds: 85 -> 86 (a tie), 0/0/0 both arms; shipped on (CEO default).** Gate: 5337 tests 0 fail 5 skipped, ladder 816 games 0/0/0, chaos 0; the gate also surfaced a ui-announce drill blind spot,
+fixed (effect descriptor keeps its named source as `src`). Server v8.31, livecheck ALL PASS.
 
-**NOW — P13d (opus · high; AI policy A/B):** read `nextBlocker` (engine/sparring.js :584, the `spare`/`takeUpTo`/`handBlockers`
-caps ~:625-640) and ask the ENGINE why Viserai over-blocks: probe with an `observe` hook on `selfplay.play` at `defend`/reaction close,
-as P13b did (over-block = a declared hand card could have stayed home and the wall still stops the link; `tools/matchups.js` header
-has the exact measure). Likely causes to test, not assume: the lethal branch (`threat` from `foeReach`) counting reach that never
-lands; arcane-heavy Viserai (27/71 combat/arcane) blocking combat it need not. Gate the fix `SPX<NAME>` (on for all), A/B Viserai's
-seat 12 seeds (`SPX<GATE>=none node tools/tourney.js viserai '' 12` vs on, worktree snapshot, `xargs -P4`), then the full ladder
-(0/0/0) and `npm test`. If Viserai is clean, take Lyath (0.5/g; `spare` rule H21b was written for it). Ship v8.31 (APP_VER, server deploy).
+**NOW — P13e (opus · high; AI policy A/B):** the Lyath probe (60 games) found 28 over-blocks: 19 lethal/reach (by
+design), and the clean bug: Lyath declares Power Play + Wee Wrecking Ball (2+2) against 6, then casts **Drag Down**
+(def 0, "When this defends an attack, the attack gets -3{p}", fx op `["atkMinus",3]`), which makes both redundant.
+`drCoverNow` lists Drag Down at def 0, so `SPXRXPLAN` (sparring.js ~:660-672) never plans around it. Teach `drDefPlan`
+(or a sibling `cutPlan` field) the reaction's unconditional `atkMinus` (a top-level op; the judge reads it, the AI reads
+no text), and let RXPLAN test `defPlan + cut >= leak`; check the reaction step's `rxFit` (sparring.js ~:795, `num(x.c,
+"def") >= leak`) reads the same cover. Gate `SPX<NAME>`, A/B Lyath's seat 12 seeds (`SPX<GATE>=none node tools/tourney.js
+lyath '' 12` vs `=lyath`, from a worktree snapshot, both arms in parallel ~10 min), the full ladder, ship v8.32. Drill:
+extend `test/rxplan.test.js` (pattern: `H.card("Drag Down", <pitch>)`). After P13e, P13 can close: run order goes to T4a.
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -34,7 +37,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → P13c ✅ (d71806a: MATCHUPS at v8.30; Sharp starves less) → **P13d** (Viserai over-blocks) …
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → P13c ✅ (d71806a: MATCHUPS at v8.30; Sharp starves less) → P13d ✅ (v8.31: SPXDRLIVE, Sigil plans at 4; Viserai over-blocks 33 -> 21) → **P13e** (Lyath, Drag Down) …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -42,10 +45,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 108: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 110: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.30** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.30. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.31** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.31. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
