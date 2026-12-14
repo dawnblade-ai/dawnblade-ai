@@ -1,5 +1,39 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 116 — CEO session_013xG9xCn6zzxz1AxCTfqrsv, 2026-12-14, at v8.37)
+
+**MODEL: opus · EFFORT: medium · NOW: P16a — the table sweep (the five carried UI items); the J45/J43 mock is P16b.**
+
+**DONE (handoff 116): P15, v8.37.** `node tools/ui-flow-drive.js --only first5` (new, `first5Journey`, before `rematchJourney`): a COLD
+visit (no INIT: no last choice, no name, no tutored hero) at 393x852 follows the title's lead button to its first move with real pointer
+taps (`page.click`: the hand's `press` ignores a DOM `.click()`), Chromium + WebKit; asserts a mirror, `FIRST5_TAPS` = 7 (tips aside),
+30 s. Before: SINGLE PLAYER led, 8 taps, no coach. After: (1) a player with no `readLast()` and nothing to resume sees **Tutorial** as
+the title's primary (`ui/flow.js` `Title`, `data-b="lead-tut"`; Single player beside it; Multiplayer takes the Tutorial link's place);
+(2) a Tutorial's first game seats you first (`ui/app.js` `sit`: `urlFirst` 0 for a tutorial ctx; the rematch still rolls) — CEO
+default, user may overrule; (3) the select's "Field 0 / 578" reads "Matchups won 0 of 578" (`ui/select.js` :90; the select drive checks it
+fits). Found answered: the deck peek is on F4 ("Deck"). Kept: the hero band and SINGLE PLAYER both open the select. Gate 5359 tests, 0 fail, 5 skipped; scenes 179/0; fairness 0; first5 PASS both engines (6–9 taps, 2–5 s). Server v8.37, livecheck ALL PASS. **FOUND, PRE-EXISTING (fails identically on main v8.36):** `tools/ui-drive.js --only states3` FAILS on both engines at every size: T5's glimpse is ~50 px right of its mock and `glimpse-pitch` is missing — fold into P16a. `ui-flow-drive` "server lean (no relay)" 393x660 flaked once (rerun PASS).
+
+**NOW — P16a (opus · medium; UI, ALPHA-TIMELINE.md :188):** five carried table items, each with a box drill in a drive (CLAUDE.md "UI"):
+(1) Gravy's allies overlap the "Action phase" pill at 375x548 (drive `?hero=gravy` at 375x548, `tools/ui-drive.js`; find the pill and the
+ally row boxes); (2) the F8 menu sheet's close X scrolls away with the sheet (`ui/menu.js`, `data-b="menu-close"`; keep it pinned);
+(3) the phone's BACK gesture on the FLOW screens (only the table handles `popstate`: `ui/app.js` :120–134; F2/F3/F4/select/WHO should
+step back as their Back button does); (4) the soak pay sheet's cancel says "Cancel the play" (`ui/panels.js` :131 `payCancel`; say what
+is cancelled for a soak); (5) an effect beat's gear flies to the chain rect (grep `ui/director.js` for the beat's target). Ship what
+stands; split the rest. **THEN P16b** (opus · medium): a MOCK (docs/crescendo/mockups/) of J45's chain and priority picture with J43's
+possession arrow, for the user to rule on; no code. After P16: P17 (the W1 exit gate + a real-iPhone checklist for the user).
+
+**Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
+Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
+P10 judge: Bracers' and Death Dealer's refusals with a full arsenal, Death Dealer once per turn;
+Drill Shot's -1{d} counter (lands as `curDef`, unasserted), Infecting Shot's pox and the Laces' tokens on hit, Bolt'n' Shot's reload on
+hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmaker's no defense reactions, Re-Charge!'s steam and boost.
+P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
+refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
+the Point / Up Sticks and Run retrieving a dagger.
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → P5f3 ✅ (v8.28; chapter 3 closed) → P12a ✅ (v8.29; SPXALLYPUMP, a tie, shipped on) → P12b ✅ (c4a0abd; witness honest, never fired 231 -> 123; P12 closed, no AI choice idle) → P13a ✅ (79d2d92; MATCHUPS at v8.29, weakest pilot Blaze, starved) → P13b ✅ (v8.30; SPXSTARVE, Bravo 107 -> 131) → P13c ✅ (d71806a: MATCHUPS at v8.30; Sharp starves less) → P13d ✅ (v8.31: SPXDRLIVE, Sigil plans at 4; Viserai over-blocks 33 -> 21) → P13e ✅ (v8.32: SPXDRCUT + SPXDRREST, Lyath over-blocks 28 -> 24; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34: 17 heroes planned or named gaps) → T5a ✅ (v8.35: the Review, by count) → T5b ✅ (v8.36: ranked by price; T5 closed) → P15 ✅ (v8.37: the Tutorial leads; 8 -> 7 taps, coach on) → **P16a** → P16b → P17 …
+**The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
+Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 115 — CEO session_013xG9xBQLY5p5fnNMJpsirB, 2026-12-14, at v8.36)
 
 **MODEL: opus · EFFORT: medium · NOW: P15 — the first five minutes lead a new player into the tutorial.**

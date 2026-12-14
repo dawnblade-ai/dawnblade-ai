@@ -185,7 +185,7 @@ order, and WEEK 2 (multiplayer) starts once the exit bar is met, or when the pla
 | P13 | Thu | **The weakest pilots** from the fresh MATCHUPS: read each PILOT verdict and make one measured fix per hero (several seeds on both seats) | high |
 | P14 | Thu | **The coach**: the Coach's call explains every new policy (`CALL_WHY`); carried item H, the coach losing slow attrition games to the Dummy | medium |
 | P15 | Fri | ✅ v8.37 (handoff 116; the Tutorial leads a cold visit, 8 -> 7 taps, coach on; first tutorial seats you first; "Matchups won") **The first five minutes** (single player): drive a fresh visit at 393x852 in Chromium + WebKit, count the taps and seconds to the first card played, and fix the worst three (V4's carried list) | medium |
-| P16 | Fri | **The table sweep**: the carried UI items (Gravy at 375x548, the F8 close X, the BACK gesture, the soak sheet's cancel wording, the effect beat's gear) plus a MOCK of J45/J43's chain and priority picture for the user to rule on | medium |
+| P16 | Fri | ✅ P16a v8.38 (handoff 117; 5/5: BACK on the flow screens, the soak's cancel words, gear's effects fade in place; Gravy's pill and the F8 X found answered, now drilled) · P16b the mock next **The table sweep**: the carried UI items (Gravy at 375x548, the F8 close X, the BACK gesture, the soak sheet's cancel wording, the effect beat's gear) plus a MOCK of J45/J43's chain and priority picture for the user to rule on | medium |
 | P17 | Fri | **The W1 exit gate** (below), then a real-iPhone checklist for the user | medium |
 
 **W1 EXIT BAR ("fully polished", measurable):** every pool card witnessed in self-play or forced by a scene, with 0 open contradictions ·
