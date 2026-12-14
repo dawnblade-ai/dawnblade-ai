@@ -57,6 +57,13 @@ function seatName(seat, viewer, view){
 }
 const clamp01 = function(x){ return x < 0 ? 0 : x > 1 ? 1 : x; };
 
+/* is this card on the combat chain or the stack once the step is done (P16a)? An effect beat's card flies to the chain only then;
+   one whose card stays where it lives (a piece of gear, an aura, the hero, a looked-at card) fades where it was glimpsed */
+function onChain(st, card){
+  if(!st || !card || card.uid == null) return false;
+  return [].concat(st.chainCards || [], st.stack || []).some(function(e){ var c = (e && e.card) || e; return !!c && c.uid === card.uid; });
+}
+
 /* ============================================================
    beatsFor — PURE
    ============================================================ */
@@ -126,7 +133,7 @@ function beatsFor(step, viewer, view){
       /* `src`: the card the slab names (the line's own card, resolving and public), kept when `card` is the glimpsed one,
          so a reader can check what the label names (P13d: a hidden twin of the source in the deck is not what it names) */
       out.push({kind: "effect", seat: l.seat, own: own, line: l, card: look ? rv : (l.card || null), look: look || undefined,
-                src: look && l.card ? l.card : undefined,
+                src: look && l.card ? l.card : undefined, stays: !onChain(next, look ? rv : l.card),
                 slab: {label: nm(l.seat) + " · " + upper(l.head), line: body, seat: l.seat, fx: true}});
     }
     else if(l.k === "turn"){
@@ -277,7 +284,7 @@ function createAnnouncer(o){
       case "effect": {
         var fc = d.card ? clone(d.card) : null;
         if(fc) fc.back.style.opacity = "0";
-        var eb = {kind: "announce", side: "left", reveal: !!d.card, look: !!d.look, els: {slab: q("slab"), card: fc && fc.el, back: fc && fc.back, scrim: q("scrim")}, extras: [],
+        var eb = {kind: "announce", side: "left", reveal: !!d.card, look: !!d.look, fadeOut: !!d.stays, els: {slab: q("slab"), card: fc && fc.el, back: fc && fc.back, scrim: q("scrim")}, extras: [],
           pose: {back: poseOf(R("glimpse")), glimpse: poseOf(R("glimpse")), dest: poseOf(R("chain"), .6)},
           begin: function(){ setSlab(d); live(true); if(fc) fc.el.style.opacity = "1"; },
           commit: function(){ live(false); drop(fc); }};

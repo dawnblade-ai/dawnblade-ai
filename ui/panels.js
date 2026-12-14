@@ -119,7 +119,15 @@ function named(v, me){
   (v.chainCards || []).forEach(e => { const c = e && (e.card || e); if(c && c.uid != null) m.set(String(c.uid), c); });
   return m;
 }
-function labelOf(a, nm){
+/* what a payment's cancel undoes: a card's play, or (a toll or an arcane barrier's price, `from: "prompt"`) the choice that
+   asked for it, which `payCancel` hands back (judge.js `doPayCancel`) */
+function cancelWord(pend){
+  const pr = pend && pend.from === "prompt" ? pend.prompt : null;
+  if(!pr) return "Cancel the play";
+  return pr.tag === "soak" ? "Back to the barriers" : "Back to the choice";
+}
+
+function labelOf(a, nm, pend){
   const c = a.uid != null ? nm.get(String(a.uid)) : null, n = c ? c.name : "";
   switch(a.t){
     case "play": return "Play " + n;
@@ -128,7 +136,7 @@ function labelOf(a, nm){
     case "arsenal": return a.uid == null ? "No arsenal" : "Set " + n + " in arsenal";
     case "pass": return "Pass";
     case "endTurn": return "End turn";
-    case "payCancel": return "Cancel the play";
+    case "payCancel": return cancelWord(pend);
     case "payConfirm": return "Confirm the payment";
     case "boost": case "addPay": return a.yes ? "Yes" : "No";
     case "xval": return a.yes === false ? "No" : "X = " + a.x;
@@ -167,7 +175,7 @@ function sheetOf(v, ctx){
 /* a holder with no button the table can draw: every move there is, plainly, so nobody is stuck */
 function stuckSheet(v, ctx){
   const nm = named(v, ctx.seat), items = [];
-  [...ctx.moves, {t: "pass"}, {t: "endTurn"}, {t: "payCancel"}].forEach(a => { if(ctx.legal(a) == null) items.push({label: labelOf(a, nm), act: a, why: null}); });
+  [...ctx.moves, {t: "pass"}, {t: "endTurn"}, {t: "payCancel"}].forEach(a => { if(ctx.legal(a) == null) items.push({label: labelOf(a, nm, v.pending), act: a, why: null}); });
   if(ctx.coach !== false) items.push({label: "Let the coach choose", act: {suggest: true}, why: null, coach: true});
   return {title: "Your move", src: "", hint: "", items};
 }
@@ -203,5 +211,5 @@ function Menu(p){
   </div>`;
 }
 
-return {Inspect, Pile, Options, Menu, Glyphs, sheetOf, stuckSheet, labelOf, candidates, named, plain};
+return {Inspect, Pile, Options, Menu, Glyphs, sheetOf, stuckSheet, labelOf, cancelWord, candidates, named, plain};
 });

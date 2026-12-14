@@ -185,8 +185,9 @@ test("makePager: abort (the table coming back by itself) drops the finger's pan;
 function fakeRoot(){
   const stack = [{dawn: "arrival"}], at = {i: 0}, L = {};
   const H = {pushState: s => { stack.length = at.i + 1; stack.push(s); at.i++; }, get state(){ return stack[at.i]; }, back(){ H.go(-1); },
-    go(n){ const to = at.i + n; if(to < 0 || to >= stack.length) return; at.i = to; setTimeout(() => L.popstate && L.popstate(), 0); }};
-  return {stack, at, H, root: {history: H, addEventListener: (n, f) => { L[n] = f; }, removeEventListener: n => { delete L[n]; }}};
+    go(n){ const to = at.i + n; if(to < 0 || to >= stack.length) return; at.i = to; setTimeout(() => (L.popstate || []).slice().forEach(f => f()), 0); }};
+  /* listeners as a browser keeps them: several per event (the table's and the flow's both hear a popstate) */
+  return {stack, at, H, root: {history: H, addEventListener: (n, f) => { (L[n] = L[n] || []).push(f); }, removeEventListener: (n, f) => { L[n] = (L[n] || []).filter(g => g !== f); }}};
 }
 const tick = () => new Promise(r => setTimeout(r, 5));
 
@@ -219,6 +220,31 @@ test("history: leaving the table unwinds what it pushed; with no history API not
   assert.strictEqual(f.H.state.dawn, "arrival", "sentinel and mat entry both popped");
   assert.doesNotThrow(() => App.holdHistory({}, {sentinel: false, mat: false, skip: 0}, {go(){}})());
   App.pageHistory({}, {sentinel: false}, "you", "swipe");
+});
+
+test("history: on a flow screen a back gesture presses the screen's Back button; the title lets go; a table on top unwinds past it (P16a)", async () => {
+  const f = fakeRoot(), F = {held: false, skip: 0, screen: () => scr}, pressed = [];
+  let scr = "f1", back = {disabled: false, click(){ pressed.push(scr); scr = scr === "f3" ? "f2" : "f1"; }};
+  Object.assign(f.root, {setTimeout: (g, ms) => setTimeout(g, ms), document: {querySelector: q => q === '.scr [aria-label="Back"]' ? back : null}});
+  const h = App.holdFlow(f.root, F);
+  h.sync(); assert.strictEqual(f.stack.length, 1, "the title holds nothing");
+  scr = "f2"; h.sync(); scr = "f3"; h.sync();
+  assert.strictEqual(f.stack.length, 2, "one entry for the whole flow, not one per screen");
+  f.H.go(-1); await tick(); await tick();               /* a back gesture on F3 */
+  assert.deepStrictEqual(pressed, ["f3"], "F3's Back was pressed"); assert.strictEqual(scr, "f2");
+  assert.strictEqual(f.H.state.dawn, "flow", "still on a flow screen: the entry is held again");
+  f.H.go(-1); await tick(); await tick();               /* a back gesture on F2: its Back goes to the title */
+  assert.deepStrictEqual(pressed, ["f3", "f2"]); assert.strictEqual(scr, "f1");
+  assert.strictEqual(f.H.state.dawn, "arrival", "on the title nothing is held: the next back leaves the page");
+  scr = "f4"; h.sync(); scr = "table";                  /* a game sits: the table pushes its own entries on top of ours */
+  const t = {sentinel: false, mat: false, skip: 0, over: false}, off = App.holdHistory(f.root, t, {go(){}});
+  scr = "f3"; off(); await tick(); await tick();       /* the table leaves onto F3 ("New table"): it unwinds onto our entry */
+  assert.deepStrictEqual(pressed, ["f3", "f2"], "a table unwinding is no back gesture");
+  assert.strictEqual(scr, "f3"); assert.strictEqual(f.H.state.dawn, "flow");
+  scr = "f1"; h.sync(); await tick();
+  assert.strictEqual(f.H.state.dawn, "arrival", "back on the title, the held entry is let go");
+  assert.doesNotThrow(() => App.holdFlow({}, F).sync());
+  h.off();
 });
 
 /* ---- flights resolve only inside the table page ---- */

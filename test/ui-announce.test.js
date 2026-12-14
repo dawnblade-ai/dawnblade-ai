@@ -232,6 +232,27 @@ test("a drawn game (winner null) ends in ONE ko beat for the viewer, never a fal
   assert.equal(ds.length, 1); assert.equal(ds[0].winner, null); assert.equal(ds[0].how, "stalemate");
 });
 
+/* P16a (carried since handoff 64: "an effect beat's gear flies to the chain rect"): an effect beat's card leaves toward the chain only when
+   it IS on the chain or the stack after the step; a piece of gear, an aura or the hero stays home, so its glimpse fades where it stands
+   (`stays`, toBeats' `fadeOut`, the director's leave). Real games, both kinds asserted. */
+test("P16a: an effect beat's card flies to the chain only if it is on the chain; gear and the like fade in place", {skip}, () => {
+  const seen = {stays: 0, flies: 0, gear: 0};
+  for(const [h, f, seed] of [["gravy", "bravo", "fx1"], ["dash", "kayo", "fx2"], ["viserai", "prism", "fx3"]]){
+    const G0 = play(h, f, seed, 0);
+    for(const st of G0.steps) for(const d of AV.beatsFor(st, 0, {names: G0.names}).filter(d => d.kind === "effect" && d.card && d.card.uid != null)){
+      const on = [].concat(st.next.chainCards || [], st.next.stack || []).some(e => ((e && e.card) || e || {}).uid === d.card.uid);
+      assert.equal(d.stays, !on, `${d.card.name}: stays=${d.stays} but on the chain=${on}`);
+      seen[d.stays ? "stays" : "flies"]++;
+      if(d.stays && (st.next.sides || []).some(sd => (sd.gear || []).some(c => c && c.uid === d.card.uid))) seen.gear++;
+    }
+  }
+  assert.ok(seen.flies > 0 && seen.stays > 0 && seen.gear > 0, "both kinds reached, a piece of gear among those that stay: " + JSON.stringify(seen));
+  const P = (x, y, s) => ({x, y, s}), pose = {back: P(90, -250, .7), glimpse: P(90, 96, .9), dest: P(164, 96, .27)};
+  const card = fo => D.plan({kind: "announce", els: {}, pose, fadeOut: fo}).slice(-1)[0].items.find(i => i.role === "card").kf;
+  assert.equal(card(true)[1].opacity, 0, "fadeOut: the card fades"); assert.equal(card(true)[1].transform, card(true)[0].transform, "where it stands");
+  assert.notEqual(card(false)[1].transform, card(false)[0].transform, "otherwise it flies to its destination");
+});
+
 /* J46 (tester 2026-12-11: "Compass should show the card on screen for a second and give us a chance to look at it a little longer"): an effect
    that LOOKS at a card (the judge's `revealed`, here Compass of Sunken Depths' top card, `_to` the looker) glimpses THAT card to the looker, with
    the long hold (`look`); the other seat is never shown it. */

@@ -872,6 +872,13 @@ async function runArcTarget(pw, browser, engine, vp, opts){
       const x = b.getBoundingClientRect(), y = c.getBoundingClientRect(); return { top: x.top - y.top, right: x.right - y.right, h: x.height }; }).filter(Boolean));
     ask(lb.length > 0, "J48: no ally life badge drawn while an ally stands");
     lb.forEach(d => ask(d.top < 0 && d.right > 0 && d.h <= 24, "J48: an ally's life badge is off its card's top-right corner (" + JSON.stringify(d) + ")"));
+    /* P16a (the carried "Gravy's allies overlap the Action phase pill at 375x548"): no arena card, badge or chip of either seat
+       crosses the stage's phase pill (it is absolute in the centre; the arenas are their own rows) */
+    const pillHit = await P.evaluate(() => { const p = document.querySelector('[data-b="pill"]'); if(!p) return "no pill";
+      const q = p.getBoundingClientRect();
+      return [...document.querySelectorAll(".arena .arenahit, .arena .arenahit *")].map(e => { const r = e.getBoundingClientRect(); return {c: String(e.className.baseVal != null ? e.className.baseVal : e.className), r: [r.left, r.top, r.right, r.bottom].map(Math.round)}; })
+        .filter(x => x.r[2] - x.r[0] > 1 && x.r[0] < q.right - 0.5 && x.r[2] > q.left + 0.5 && x.r[1] < q.bottom - 0.5 && x.r[3] > q.top + 0.5).slice(0, 3); });
+    ask(Array.isArray(pillHit) && pillHit.length === 0, "P16a: an arena card crosses the Action phase pill: " + JSON.stringify(pillHit));
     const pick = await P.evaluate(() => { const st = DawnUIApp.session().state(), J = DawnJudge;
       const c = st.sides[0].hand.find(c => DawnParser.arcAnyTarget(c) && J.legal(st, {t: "play", uid: c.uid, from: "hand"}, 0) === null);
       const al = J.targets(st, 1, null).find(t => t._target.kind === "ally");
@@ -1693,4 +1700,4 @@ async function main(){
 
 if(require.main === module) main().catch(e => { console.error(e); process.exit(1); });
 /* the drive's parts, for the other drives (tools/ui-flow-drive.js): the browsers (Chromium; WebKit by the /opt/pw-webkit lookup) and the offline page */
-module.exports = { judgePhone, judgeBoxes, norm, ADVANCE_SRC, needs, launch, openPage, webkitBinary, settle, answerSheet, MEASURE, PLAY, MOCKDIR, VIEWPORTS };
+module.exports = { judgePhone, judgeBoxes, norm, ADVANCE_SRC, advanceTo, needs, launch, openPage, webkitBinary, settle, answerSheet, MEASURE, PLAY, MOCKDIR, VIEWPORTS };

@@ -650,6 +650,13 @@ async function tutorialJourney(pw, browser, engine, vp, o){
       await tapB(page, "menu-back"); await settle(page, 150);
       const rows = await page.evaluate(() => ["row-coach", "row-tips", "row-tips-again"].map(b => !!document.querySelector('[data-b="' + b + '"]')));
       if(rows.some(x => !x)) bad.push("the table's menu lacks the coach or tips rows " + JSON.stringify(rows));
+      /* P16a (the carried "the F8 close X scrolls away with the sheet"): the menu's body scrolls, its header (and the X) stays put */
+      const pin = await page.evaluate(() => { const x = () => { const r = document.querySelector('[data-b="menu-close"]').getBoundingClientRect(); return [r.left, r.top, r.bottom].map(Math.round); };
+        const before = x(), mb = document.querySelector('[data-b="menu-sheet"] .mb'), sh = document.querySelector('[data-b="menu-sheet"]');
+        if(mb) mb.scrollTop = 1e4; sh.scrollTop = 1e4; const after = x();
+        return {before, after, inside: after[1] >= 0 && after[2] <= innerHeight, scrolls: !!mb && mb.scrollHeight > mb.clientHeight}; });
+      if(JSON.stringify(pin.before) !== JSON.stringify(pin.after) || !pin.inside) bad.push("the menu's close X moved when its body scrolled: " + JSON.stringify(pin));
+      else steps.push("the menu's X stays put" + (pin.scrolls ? " while its body scrolls" : ""));
       await tapB(page, "row-coach"); await tapB(page, "menu-close"); await settle(page, 200);
       await page.evaluate(async () => { const s = window.DawnUIApp.session(); for(let i = 0; i < 100 && s.holder() !== 0 && !s.state().over; i++) await new Promise(r => setTimeout(r, 50)); });
       if(await page.evaluate(() => !!document.querySelector('[data-b="coach-call"]'))) bad.push("Coach's call off in the menu still shows the call");
@@ -718,6 +725,40 @@ async function tutorialJourney(pw, browser, engine, vp, o){
    lost, is answered through the coach (counted apart: it is the game, not the way in). Before P15 the lead was SINGLE PLAYER (WHO, then the
    select, no coach); P15 leads a new player into the Tutorial. FIRST5_TAPS is the ceiling: the count P15 measured, never to grow. ---------- */
 const FIRST5_TAPS = 7, FIRST5_SECS = 30;   /* measured at P15 (v8.37): 7 taps (8 before, by SINGLE PLAYER, no coach), 2-12 s */
+/* P16a: the phone's BACK gesture on the flow screens (ui/app.js `holdFlow`). A cold visit: the title's Single player, then BACK
+   (history.back, as the iOS edge swipe and the Android button do) steps back exactly as the screen's Back button would, and stays on
+   play.html; Multiplayer's F2 the same; once on the title a BACK leaves the page (nothing is held there). */
+async function backJourney(pw, browser, engine, vp, o){
+  const errors = [], bad = [], steps = [];
+  const a = await D.openPage(pw, browser, engine, vp, PLAY, errors, ART, null), page = a.page;
+  const on = () => page.evaluate(() => { const e = document.querySelector(".scr[data-b]"); return location.pathname.split("/").pop() + ":" + (e ? e.dataset.b : "none"); });
+  const back = async () => { await page.goBack({ timeout: 4000 }).catch(() => null); await page.waitForTimeout(400); return on(); };
+  try {
+    await settle(page, 300);
+    if(!await page.evaluate(() => !!document.querySelector('[data-b="title"]'))) { bad.push("a cold visit does not open on the title"); throw new Error("stop"); }
+    for(const b of ["play", "multi"]){
+      await page.click(`[data-b="${b}"]`); await page.waitForTimeout(400);
+      const there = await on();
+      if(/:title$/.test(there)) { bad.push(`"${b}" did not leave the title`); continue; }
+      const now = await back();
+      if(now === "play.html:title") steps.push(`${there.split(":")[1]} -> BACK -> the title`);
+      else bad.push(`BACK on ${there} went to ${now}, not the title`);
+    }
+    /* a deeper flow: past WHO (a cold visit names the player first) to the select, then BACK twice: the select's Back, then WHO's */
+    await page.click('[data-b="play"]'); await page.waitForTimeout(400);
+    if(await on() === "play.html:who"){ await page.click('[data-b="who-go"]').catch(() => null); await page.waitForTimeout(400); }
+    const deep = await on(); steps.push("deep: " + deep.split(":")[1]);
+    for(let k = 0; k < 4 && await on() !== "play.html:title"; k++) steps.push("BACK -> " + (await back()).split(":")[1]);
+    if(await on() !== "play.html:title") bad.push("BACK from " + deep + " never reached the title");
+    const gone = await back();
+    if(/^play\.html:/.test(gone)) bad.push("BACK on the title did not leave the page (" + gone + "): the title must hold nothing");
+    else steps.push("title -> BACK -> left the page");
+  } catch(e){ if(e.message !== "stop") bad.push("threw: " + e.message); }
+  errors.forEach(e => bad.push(e));
+  await a.context.close();
+  return { bad, steps };
+}
+
 async function first5Journey(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [], path_ = [];
   const a = await D.openPage(pw, browser, engine, vp, PLAY, errors, ART, null), page = a.page;   /* no INIT: a cold localStorage */
@@ -1360,6 +1401,12 @@ async function main(){
         const r = await sideboardFor(pw, browser, engine, vp);
         if(r.bad.length) failed = true;
         console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"sideboard".padEnd(14)} ${vp[0]}x${vp[1]}  your order opens, the other is its own, the guide on F4 and after the game`);
+        r.bad.slice(0, 8).forEach(b => console.log("        " + b));
+      }
+      if(!only || only === "back") for(const vp of [[393, 852]]){
+        const r = await backJourney(pw, browser, engine, vp, o);
+        if(r.bad.length) failed = true;
+        console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"back".padEnd(14)} ${vp[0]}x${vp[1]}  ${r.steps.join(" | ")}`);
         r.bad.slice(0, 8).forEach(b => console.log("        " + b));
       }
       if(!only || only === "first5") for(const vp of [[393, 852]]){

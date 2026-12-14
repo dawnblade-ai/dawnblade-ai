@@ -349,7 +349,9 @@ KINDS.announce = { lane: "q", hooks: ["commit"], phases: [
     }
     items.push(it("slab", 0, c.d(T.fast + 40), [{ transform: "translate3d(0,0,0)", opacity: 1 }, { transform: "translate3d(" + (-s * 100) + "%,0,0)", opacity: 0 }], E["in"]));
     items.push(it("scrim", 0, c.d(T.fast), fadeKf(1, 0), "linear"));
-    items.push(it("card", 0, c.d(T.std), [{ transform: tf(P.glimpse), opacity: 1 }, { transform: tf(P.dest), opacity: 1 }], E.inout));
+    /* P16a: a card that is not going to the chain (an effect of gear, an aura, the hero: `fadeOut`) fades where it stands */
+    items.push(b.fadeOut ? it("card", 0, c.d(T.fast), [{ transform: tf(P.glimpse), opacity: 1 }, { transform: tf(P.glimpse), opacity: 0 }], "linear")
+      : it("card", 0, c.d(T.std), [{ transform: tf(P.glimpse), opacity: 1 }, { transform: tf(P.dest), opacity: 1 }], E.inout));
     (b.extras || []).forEach(function (x, i) { items.push(it("x" + i, 0, c.d(T.std), [{ transform: tf(x.glimpse), opacity: 1 }, { transform: tf(x.to), opacity: 1 }], E.inout)); });
     return ph("leave", items, []);
   }] };

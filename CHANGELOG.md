@@ -1,3 +1,21 @@
+## v8.38 — the table sweep: BACK on the menus, a soak's cancel, gear's effects (P16a)
+
+- **The phone's BACK gesture on the flow screens** (`ui/app.js` `holdFlow`): off the title and off the table the app holds one history
+  entry; a back gesture (the iOS edge swipe, the Android button) that pops it presses the screen's own Back button, so F2, F3, F4, the
+  select and WHO step back as their button does instead of leaving the page. On the title nothing is held: the next back leaves. The
+  table's own entries sit above it; a table unwinding them onto a flow screen is not taken for a back gesture (the entry carries this
+  page's token). Drills: `test/ui-pager.test.js` (a fake history with several listeners, as a browser keeps them);
+  `node tools/ui-flow-drive.js --only back` (new, real `history.back()`, Chromium + WebKit).
+- **A soak's cancel says what it undoes** (`ui/panels.js` `cancelWord`): paying an arcane barrier's price, the hub's cancel read
+  "Cancel the play"; it reads "Back to the barriers" (a toll's price: "Back to the choice"), as `payCancel` hands the choice back. Drill in
+  `test/arcane.test.js`.
+- **An effect of gear fades where it stands** (`ui/announce-view.js` `onChain`, `ui/director.js`): an effect beat's card left toward the
+  chain even when it was a piece of gear, an aura or the hero; it now flies to the chain only if it is on the chain or the stack after
+  the step, and otherwise fades in place. Drill in `test/ui-announce.test.js` (three real games; both kinds and a piece of gear reached).
+- **Found answered, now drilled:** Gravy's allies clear the "Action phase" pill at 375x548 (the J35 ally drive asserts no arena card
+  crosses the pill at every size, both engines); the F8 menu's close X stays put while its body scrolls (the tutorial journey asserts it).
+  No rules, engine or AI change.
+
 ## v8.37 — the first five minutes lead a new player into the Tutorial (P15)
 
 - **Measured first** (`node tools/ui-flow-drive.js --only first5`, new): a cold visit (no stored choice, no name, no tutored hero) at

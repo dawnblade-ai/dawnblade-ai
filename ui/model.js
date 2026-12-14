@@ -11,6 +11,7 @@
   else root.DawnUIModel = factory(root);
 })(typeof self !== "undefined" ? self : this, function(root){
 
+const PAN = root.DawnUIPanels || (typeof require === "function" ? require("./panels.js") : {});   /* `cancelWord`: what a payment's cancel undoes */
 const PRS = root.DawnParser || (typeof require === "function" ? require("../engine/parser.js") : {});   /* `isWeapon`: does a piece SWING (J32) */
 /* ---------- the pure half ---------- */
 
@@ -322,7 +323,7 @@ function model(v, ctx){
   const stage = defending ? {ask: "Any blocks?"} : pitchStep ? {ask: "Pitch order?"} : arsStep ? {ask: "Arsenal?"} : {pill: pay ? "Paying" : pillOf(v), hot: !!pay || v.step === "reaction"};
 
   return {
-    seat: me, over: !!v.over, mine, pay: !!pay, defending, arsStep, pitchStep,
+    seat: me, over: !!v.over, mine, pay: !!pay, payCancel: pay && PAN.cancelWord ? PAN.cancelWord(pay) : null, defending, arsStep, pitchStep,
     /* J14 (Alpha M5): the forecast hit (never one already dealt) painted red on the DEFENDER's bar: the slice it would take */
     bout: [bout(you, me), bout(opp, 1 - me)].map((x, i) => { const d = chain && hit && hit.kind === "hit" && !hit.dealt && hit.n > 0 && (chain.mine ? 1 : 0) === i,
       max = (i ? opp : you).maxHp || 1; return d ? {...x, threat: {at: Math.max(0, x.life - hit.n) / max, w: Math.min(hit.n, x.life) / max}} : x; }),

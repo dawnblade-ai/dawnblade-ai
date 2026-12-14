@@ -143,6 +143,37 @@ function pageHistory(r, h, id, how){
   else if(id === "table" && h.mat && how !== "pop"){ h.mat = false; h.skip++; try { H.back(); } catch(e){ h.skip--; } }
 }
 
+/* ---- BACK ON THE FLOW SCREENS (P16a) ----
+   Off the title and off the table (the table keeps its own entries, above), the app holds ONE history entry; a back gesture that pops
+   it presses the screen's own Back button (every flow screen draws one, `aria-label="Back"`), so the gesture steps back exactly as the
+   button does and never leaves play.html from F2/F3/F4/the select/WHO. On the title the entry is let go (the next back leaves, as a
+   page should). A pop that lands ON our own entry is the table unwinding its own above it (it may exit onto a flow screen), not a back past ours:
+   it is ignored.
+   `f` is {held, skip, screen}; `screen()` names the screen now. Pure of React: a drive and a node drill may call it with a fake `root`. */
+function holdFlow(r, f){
+  const H = r.history;
+  if(!H || !H.pushState) return { sync: () => {}, off: () => {} };
+  const flow = sc => sc !== "table" && sc !== "f1";
+  const tok = String(Math.random()).slice(2), ours = st => !!(st && st.dawn === "flow" && st.id === tok);   /* this page's own entry, not a stale one a reload left */
+  const sync = () => {
+    const sc = f.screen();
+    if(flow(sc) && !f.held){ try { H.pushState({dawn: "flow", id: tok}, ""); f.held = true; } catch(e){} }
+    else if(sc === "f1" && f.held){ f.held = false; f.skip++; try { H.back(); } catch(e){ f.skip--; } }
+  };
+  const pop = e => {
+    if(f.skip > 0){ f.skip--; return; }
+    const sc = f.screen();
+    if(sc === "table" || ours(H.state)) return;
+    if(!f.held) return;
+    f.held = false;
+    const d = r.document, b = d && d.querySelector('.scr [aria-label="Back"]');
+    if(b && !b.disabled) b.click();
+    r.setTimeout(sync, 0);                      /* still on a flow screen (or one with no Back): hold again */
+  };
+  r.addEventListener("popstate", pop);
+  return { sync, off: () => r.removeEventListener("popstate", pop) };
+}
+
 /* ---- the table and what lies over it ---- */
 function TableScreen(p){
   const P = root.htmPreact, html = P.html, useState = P.useState, useEffect = P.useEffect, useRef = P.useRef;
@@ -347,6 +378,12 @@ function App(){
     const t = setInterval(bump, 400);
     return () => { offs.forEach(f => f()); clearInterval(t); };
   }, [s.net]);
+  /* BACK on the flow screens (holdFlow above): one listener for the app's life, re-synced on every screen */
+  const flowH = P.useRef(null);
+  if(!flowH.current) flowH.current = {held: false, skip: 0, screen: () => "f1", h: null};
+  flowH.current.screen = () => s.screen;
+  useEffect(() => { const f = flowH.current; f.h = holdFlow(root, f); return () => f.h.off(); }, []);
+  useEffect(() => { if(flowH.current.h) flowH.current.h.sync(); });
   useEffect(() => { if(s.screen === "f9" && s.join && !s.net && !s.netErr){ nav({join: null}); openRoom(s.hero, "room-guest", s.join); } }, []);
   const stage = s.net || s.netErr ? K.netStage(s.net, s.netErr) : null;
   /* a reclaimed seat is "playing" before the table's snapshot lands: the TABLE needs the game itself (state), so it waits for it */
@@ -536,5 +573,5 @@ function mount(el){
   return current;
 }
 
-return {mount, savedSeat, rejoinWords, session: () => current, pager: () => curPager, director: dir, fromQuery, holdHistory, pageHistory};
+return {mount, savedSeat, rejoinWords, session: () => current, pager: () => curPager, director: dir, fromQuery, holdHistory, holdFlow, pageHistory};
 });

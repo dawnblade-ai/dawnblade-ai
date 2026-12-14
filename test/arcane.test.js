@@ -485,6 +485,8 @@ test("a cancelled barrier payment puts the sheet back, and taking none lands the
   let g = J.openPrompt(bolt({gear: [gear("Nullrune Hood", "g1")], res: 0, hand, askPitch: true}, 1));
   g = J.reduce(g, {t: "promptSel", i: 0}, 1).state;
   g = J.reduce(g, {t: "promptConfirm"}, 1).state;
+  /* the hub's cancel says what it undoes: the barrier choice, not "the play" (P16a) */
+  assert.equal(require("../ui/panels.js").cancelWord(g.pending), "Back to the barriers");
   g = J.reduce(g, {t: "payCancel"}, 1).state;
   assert.ok(g.prompt && g.prompt.tag === "soak" && !g.pending, "the sheet is back");
   g = J.reduce(g, {t: "promptSel", i: 0}, 1).state;   /* untoggle */
@@ -535,6 +537,7 @@ test("a cancelled Pay puts the sheet back; Decline pitches nothing; no askPitch 
   let g = J.openPrompt(payQ({res: 0, hand: hand(), askPitch: true}));
   g = J.reduce(g, {t: "promptChoose", choice: "pay"}, 1).state;
   g = J.reduce(g, {t: "promptConfirm"}, 1).state;
+  assert.equal(require("../ui/panels.js").cancelWord(g.pending), "Back to the choice");
   g = J.reduce(g, {t: "payCancel"}, 1).state;
   assert.ok(g.prompt && g.prompt.tag === "pay" && !g.pending, "the sheet is back");
   g = J.reduce(g, {t: "promptChoose", choice: "decline"}, 1).state;
