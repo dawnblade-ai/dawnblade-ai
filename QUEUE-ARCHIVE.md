@@ -1,5 +1,27 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 114 — CEO session_013xG9x8G5NH6S1meZanXEm9, 2026-12-14, at v8.35)
+
+**MODEL: opus · EFFORT: high · NOW: T5b — the review ranks turns by what a choice cost, not by a count.**
+
+**DONE (handoff 114): T5a, v8.35.** A tutorial's result pad has **Review the game** (`ui/flow.js` Result, `data-b="review"`), opening
+`ui/review.js` (new, `DawnUIReview`): `moments(rec)` re-deals `session.replay()` and replays it; a CHOICE = seat 0 holds the move
+(`waitingOn`), no cost pending (`pendingOf`), `moves` > 1. `scan` asks `DawnSparring.explain(state, 0, {search:true})` per choice through
+the worker (`ui/worker/ai.js` new `{t:"explain"}`; main-thread fallback); a diff = `!same(you, coach)` (`moveKey` drops from:hand and
+target:hero). `pick` = the 3 turns with the MOST differing choices (earlier on a tie), in turn order, each with its first diff, the
+coach's why and both hands. `sparring.js` exports `lineOf` as **`moveLine`** (`lineOf`, `norm`, `same` collide with ui/engine names:
+`test/ui-sync.test.js`). New `test/tutorial-review.test.js` (6; 5 sabotages caught); `test/ui-ai-worker.test.js` +1 (explain). The
+tutorial drive's first game now plays `TUT_LOOP("stray")` (every 6th choice another legal move) and checks the sheet: PASS Chromium +
+WebKit, 393x852 (3 turns / 1 turn listed). Gate 5353 tests, 0 fail, 5 skipped; scenes, fairness 0; chaos 289 games 0 findings. No rules or AI change. Server v8.35, livecheck ALL PASS. The flaky "defend tip never showed" did not recur (4 drives).
+
+**NOW — T5b (opus · high; an AI-eval read, UI-side):** "differed most" by VALUE. At each differing choice, score both moves with the
+search's own numbers: `laCands` (engine/sparring.js :1867) lists the candidates, `laEval` (:1922) / `laSearch` (:1957) score them from
+`laMask`'s view (never a hidden card); expose ONE reader (e.g. `sparring.costOf(g, seat, a, b)` -> the search's value gap, `null` when
+either move is outside its candidates) and send it from the worker with the explain answer. `ui/review.js` `pickTurns` (:109) ranks by
+the summed gap (count as the tie-break), and the sheet says it plainly ("the call kept N more life / card" only if the number means
+that; else "the coach rated its move higher"). Drill: a known-bad move (block with every card when no block is needed) outranks a
+near-tie. Keep p95 per choice inside the phone bound (CLAUDE.md: Sharp p95 < 150 ms). If the value is not honest to say, ship the
+count with a "why this turn" line and record why. After T5: P15 (the first five minutes lead a new player into the tutorial) → P16 → P17.
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 113 — CEO session_013xG9xA73SsBQLccvHpae8K, 2026-12-14, at v8.34)
 
 **MODEL: opus · EFFORT: high · NOW: T5 — the post-game review (the Coach's Review, built for the tutorial first).**
