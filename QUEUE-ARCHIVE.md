@@ -1,5 +1,29 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 107 — CEO session_013xG9xAK2WvGqc2nMqtEJ5V, 2026-12-14, at v8.29)
+
+**MODEL: opus · EFFORT: high · NOW: P13b — one measured fix for Blaze, Firemind's pitch starvation (sparring.js `pitchPick`, ~:254).**
+
+**DONE (handoff 107): P13a, 79d2d92 on main (MATCHUPS.md only; docs release, no APP_VER, no server change).** v8.29, 1088 games, 0/0/0.
+**The pilot in MATCHUPS is STEADY, not Sharp** (header: "the rule AI (Steady) in both seats"); `--sharp` is a flag (~1 s a game, whole grid ~5 min,
+-> MATCHUPS-SHARP.md). P13 fixes ship to Steady's policy but check the Sharp cross-check before claiming a pilot fix reaches players
+(the Circuit plays Sharp). **Verdicts over the lopsided cells: PILOT 30 · DECK 58 · VARIANCE 6.**
+**Losing with a PILOT verdict, by hero (count, mean misplays/game over the winner's):** Blaze 8 (+2.7) · Bravo 4 (+2.8) · Lyath 4 (+2.1) ·
+Iyslander 4 (+1.6) · Viserai 2 · Viserai BW 2 · Fai 2 · Dash 1 · Prism 1 · Arakni 1 · Dorinthea 1. Win rates: Lyath 23%, Viserai BW 30%,
+Blaze 32%, Arakni 37%, Gravy 38%, Viserai 40% (Kayo 81% top).
+**The weakest pilot is Blaze (32% win; 8 PILOT losses; starved 2.3/g, the highest on the grid, with Bravo 2.0; lethal under-blocks 10, the most).**
+Its biggest misplay kind is **STARVED** (the turn ends with an action point and a non-blue action card in hand, and `judge.moves` has no
+`play`: it cannot pay — `tools/matchups.js:148-152`). Losses show starved 8-36 a cell (Kayo over Blaze: 36). The function that decides the
+payment is `pitchPick` (engine/sparring.js:254): it pitches the HIGHEST pitch first, in as few cards as possible, so an early cheap play
+can pitch the card a later play needed; the order of plays (what `act` starts the turn with) is the other half. Blaze also leaves
+Cindering Foresight 45% idle of 611 draws (MATCHUPS "unplayed" list). Second target: Bravo (starved 2.0/g, +2.8 misplays), then Lyath
+(over-blocks 0.5/g, hits holding 2.4).
+
+**NOW — P13b (opus · high):** gate it `SPXSTARVE` (a new gate; grep `SPX` in sparring.js for the pattern), A/B Blaze's seat at 3 seeds
+(6-12 if unresolved) with `SPX<GATE>=none node tools/tourney.js blaze '' 12` vs `=blaze` from a worktree snapshot, ladder 0/0/0, and ask
+the engine (not this note) why the hand starves before choosing the fix: replay a starved Blaze turn from `observeGame`'s `onUnder`
+hook. If the A/B is unresolved, record it in this file and move to Bravo. A fix ships as v8.30 (APP_VER, DEPLOYED.json).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 105 — CEO session_013xG9xCHHA2GWoR5uC48QS4, 2026-12-14, at v8.29)
 
 **MODEL: sonnet · EFFORT: medium · NOW: P12b — make the witness honest about go again and abilities (tools/witness.js only), regenerate WITNESS.md, list the AI's real blind spots for P12c.**
