@@ -1,5 +1,31 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 104 — CEO session_013xG9x9hXaktJn2QUuiDmZt, 2026-12-14, at v8.28)
+
+**MODEL: opus · EFFORT: high · NOW: P12a — the AI's first blind spot: Cutty Shark's "+1{p} to your next ally attack. Go again" (never fired), one SPX gate, A/B'd.**
+
+**DONE (handoff 104): P5f3, v8.28 LIVE. Chapter 3 closed** (3.10-3.16: 33 GAP -> 0; ch 3 now 86 guarded / 22 ledger / 0 GAP).
+Quotes at: invariants.js `CR_ZONES` (3.10.1-3.16.1 defs, terms 3.11.3/3.15.2), game.js `slotOf` (3.10.2a/3.12.2a/3.16.2a),
+build.js `applyPick` (3.10.2/3.12.2/3.16.2) + the loadout (3.x.3), judge.js `newMatch`'s `hero:` (3.11.2/3.11.4/3.11.5), the stack
+push (3.15.3/3.15.4) and `resolveLayer` (3.15.5/3.15.6), priority.js `queueEmpty` (3.15.7/3.15.7e). Two new invariant warns,
+`BOARD-NON-PERMANENT` (3.13.2) and `PITCH-NOT-OWNED` (3.14.2): 0 hits in 816 games + chaos; invariants.js now loads types.js.
+New stated record `attack-queue-never-filled` (3.15.7a-d/f). New `test/cr3c.test.js` (8 drills); 9 sabotages caught.
+**RULING (user, 2026-12-14): "Topsy turvy I think both players should be affected".** `topsy-turvy-flips-every-deck` open -> stated;
+no play change (the engine already flipped both decks). Ledger: 110 records, 66 stated, 1 open (`simultaneous-ko-seat-zero-first`).
+Pins: crindex 641 / 544 guarded / 94 drill-only. Gate: 5327 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games
+0/0/0; chaos 289 games clean; server v404 stamped v8.28; livecheck ALL PASS.
+**Learned:** a held action resolves AT ONCE unless the other seat can answer (`someoneCanRespond`): a stack drill must give the
+foe an instant and resources. Instants and reactions never rest on the stack (`instant-speed-plays-resolve-on-play`), so a
+two-layer stack only exists if a drill builds it (copy the held layer with a new card: cr3c's last drill).
+
+**NOW — P12a (opus · high):** WITNESS.md:734 — Gravy's Cutty Shark, Quick Clip prints "Once per Turn Action - {r}: Your next
+ally attack this turn gets +1{p}. Go again"; the AI activates its attack (111 times) but never this. Start: sparring.js ~714-722
+(`arenaPump`, asks `J.arenaUseful(g, seat, {kinds: ["pump"]})`): find why Cutty's ability is not a "pump" `arenaUseful` offers
+(grep `arenaUseful` in judge.js), make the policy (go again is the point: worth {r} when an ally attack follows), gate it
+(`SPX<GATE>`, the SPXTAKE2 pattern), A/B Gravy's seat at 3 seeds (6-12 if unresolved), then the ladder (0/0/0). Rerun
+`node tools/witness.js` and confirm the clause fires. THEN P12b: the next never-fired clause the AI could choose (WITNESS.md
+per hero; most of the 231 are conditions, e.g. Kayo's 6{p} discards, which are not choices: skip those).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 103 — CEO session_013xG9xBrBnJfTsB7TZ9AxMJ, 2026-12-14, at v8.27)
 
 **MODEL: opus · EFFORT: high · NOW: P5f3 — CR gaps, chapter 3 sections 10 to 16 (head, hero, legs, permanent, pitch, stack, weapon; 33 GAPs; closes chapter 3).**
