@@ -1,3 +1,21 @@
+## v8.29 — the AI uses Cutty Shark's second ability (P12a, SPXALLYPUMP)
+
+- **Cutty Shark, Quick Clip's "Once per Turn Action - {r}: Your next ally attack this turn gets +1{p}. Go again" is
+  now used by the AI.** Before, 0 uses: `judge.arenaUseful` passes over a permanent that also prints an attack, so
+  the ability ("bp"+uid, J47's route) was never proposed. New judge reader `allyPumpFirst`: when the policy is about
+  to make an ally attack, the first board ability that `legal` allows, has go again, pays only `buffNext` the
+  attacking ally matches, and fits with the attack's cost in the pool plus up to `maxPitch` hand cards.
+  `sparring.offence` asks it behind `SPXALLYPUMP` (on for every seat; `none` turns it off). Counted: 32 uses in
+  48 Gravy games (305 ally attacks), and Sharp's search kept every one.
+- MEASURED (Gravy's own seat, every foe, `SPXALLYPUMP=none` vs `gravy`): seeds 0-11 71 -> 69, seeds 12-23 74 -> 76,
+  145 -> 145 of 384. A tie, with 0 refusals, violations and stalls on both arms. Shipped on (CEO default, user may
+  overrule): the AI now plays the card the way it is printed, and nothing measured got worse.
+- Found: WITNESS.md lists every printed "Go again" as NEVER FIRED (91 of 91 lines). Printed go again is `fx.ga`, a
+  flag rather than an op, so the witness cannot see it fire, and an ability's activation ("bp"/"gp" uid) is not
+  credited to its card. Those lines are a witness blind spot, not the AI's.
+- New `test/allypump.test.js` (2 drills); sabotages caught: the reader never answering, always answering, and
+  `SPXALLYPUMP=none`.
+
 ## v8.28 — CR chapter 3, sections 10 to 16: head, hero, legs, permanent, pitch, stack, weapon (P5f3; chapter 3 closed)
 
 - **The thirty-three rules of chapter 3, sections 10 to 16, that the census listed as GAP are 0; chapter 3 is closed.**
