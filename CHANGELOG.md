@@ -1,3 +1,16 @@
+## v8.35 — the tutorial's post-game Review (T5a)
+
+- **A tutorial game ends with a Review** (`docs/TUTORIAL.md` §7): a "Review the game" button on the result pad opens a sheet (`ui/review.js`,
+  new). The game's own record (`session.replay()`) is dealt again and replayed through `judge.reduce`; at each real choice you made
+  (your move, no cost being paid, more than one legal move) the Coach's call is asked: `DawnSparring.explain` with Sharp's search,
+  the same call the tutorial's rail shows, through the AI worker (`ui/worker/ai.js` answers a new `{t:"explain"}`; the main thread
+  is the fallback). The sheet lists the three turns where your play and the call parted most often (a count, not a value; ranking
+  by what a choice cost is T5b), each with your move, the call and its reason, and both hands at that moment (the game is over).
+- `engine/sparring.js` exports `lineOf` as `moveLine` (the review says your move in the coach's own words). No rules or AI change.
+- Drills: `test/tutorial-review.test.js` (a Sharp player is never told they differed; a Steady one is, with real moves and the
+  replayed hands; five sabotages caught), `test/ui-ai-worker.test.js` (the worker's explain equals the page's). The tutorial drive's
+  first game strays every sixth choice, so the review shows turns (Chromium + WebKit, 393x852).
+
 ## v8.34 — the tutorial primer teaches the plan (T4b, the other eight heroes)
 
 - `ui/tips.js` `PLANS` gains Fai, Gravy, Iyslander, Kayo, Prism, Viserai (same bar as T4a: a policy that MEASURED +5 wins of 192 or

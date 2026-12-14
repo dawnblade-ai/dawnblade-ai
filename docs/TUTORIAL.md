@@ -94,6 +94,11 @@ After the result screen's line, a **Review** button (the tutorial's only extra o
 (`session.replay()`), the three turns where your play and the Sharp line differed most, said in plain words, with both hands shown
 (the game is over, so nothing is hidden; HIDDEN-HANDS.md's rule is about play).
 
+**Built (T5a, v8.35):** `ui/review.js`. A "choice" is a moment the player's seat holds the move, no cost is being paid and more than
+one move is legal; it "differs" when the player's move is not the Coach's call (`DawnSparring.explain`, Sharp, asked through the AI
+worker). The three turns are the ones with the most differing choices (the earlier on a tie), shown in the order played, each with
+its first difference. **T5b (open):** rank by what a choice cost (a value, not a count), and say it in plain words.
+
 ## 8. What stays as it is (CEO defaults, user may overrule)
 
 - **The foe's hand stays hidden during play** (ranked rigor, HIDDEN-HANDS.md). The mirror is the lesson: you know their list, not

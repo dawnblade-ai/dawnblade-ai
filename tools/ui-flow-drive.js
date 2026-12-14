@@ -568,7 +568,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
    with the seen marks cleared, "Tips off" on the first tip silences the rest */
 const TUT_LOOP = async (mode) => {
   const s = window.DawnUIApp.session(), tick = () => new Promise(r => setTimeout(r, 0)), seen = [], after = [], boxes = [];
-  let off = false, idle = 0;
+  let off = false, idle = 0, strays = 0;
   const look = async () => {
     for(let k = 0; k < 4; k++){
       await tick();
@@ -584,7 +584,13 @@ const TUT_LOOP = async (mode) => {
   for(let i = 0; i < 4000; i++){
     const st = s.state(); if(st.over) return {over: st.over, seen, after, boxes};
     await look();
-    const a = s.suggest();
+    let a = s.suggest();
+    /* "stray" (T5a): every sixth real choice of yours is another legal move, so the review has turns to show */
+    const J = window.DawnJudge;
+    if(mode === "stray" && a && !J.pendingOf(st) && J.waitingOn(st) === 0 && ++strays % 6 === 0){
+      const alt = (J.moves(st, 0) || []).filter(m => m && m.t !== "concede" && JSON.stringify(m) !== JSON.stringify(a) && J.legal(st, m, 0) == null);
+      if(alt.length) a = alt[0];
+    }
     if(!a){ if(++idle > 300) return {stuck: "no action", seen, after, boxes}; await new Promise(r => setTimeout(r, 100)); continue; }
     idle = 0; const why = s.submit(a); if(why) return {stuck: "refused: " + why, seen, after, boxes};
   }
@@ -652,7 +658,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
       if(!await page.evaluate(() => !!document.querySelector('[data-b="coach-call"]') || window.DawnUIApp.session().holder() !== 0)) bad.push("Coach's call back on does not show the call");
       else steps.push("the menu's coach toggle holds for this game only");
     }
-    const r = await page.evaluate(TUT_LOOP, "got");
+    const r = await page.evaluate(TUT_LOOP, "stray");
     if(!r.over) bad.push("the mirror game did not end: " + JSON.stringify(r).slice(0, 200));
     steps.push("tips: " + r.seen.join(" "));
     ["pitch", "defend", "arsenal"].forEach(k => { if(!r.seen.includes(k)) bad.push("the " + k + " tip never showed"); });
@@ -663,6 +669,28 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     if(field.games) bad.push("the tutorial was recorded on the Field"); else steps.push("the Field has no game");
     if(field.tut !== "1") bad.push("the hero is not marked tutored: " + field.tut);
     await settle(page, 1200); await tapB(page, "continue"); await need('[data-b="result-pad"]', "the result pad");
+    /* T5a: the review: its button above the result's actions, its sheet on the screen, each turn with both moves and both hands */
+    const bx = q => page.evaluate(q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect(); return {top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: innerHeight, W: innerWidth}; }, q);
+    const rb = await bx('[data-b="review"]'), nb = await bx('[data-b="new"]');
+    if(!rb) bad.push("the tutorial's result has no Review button");
+    else {
+      if(rb.top < 0 || rb.bottom > rb.H || (nb && rb.bottom > nb.top)) bad.push("the Review button is off the screen or over the actions " + JSON.stringify([rb, nb]));
+      await tapB(page, "review"); await need('[data-b="review-sheet"]', "Review opens its sheet");
+      try { await page.waitForSelector('[data-b="review-turn"], [data-b="review-none"], [data-b="review-err"]', { timeout: 60000 }); } catch(e){ bad.push("the review never finished reading the game"); }
+      const rv = await page.evaluate(() => { const q = s => [...document.querySelectorAll(s)], sh = document.querySelector('[data-b="review-sheet"]').getBoundingClientRect();
+        return {err: (document.querySelector('[data-b="review-err"]') || {}).textContent || null, none: !!document.querySelector('[data-b="review-none"]'),
+          turns: q('[data-b="review-turn"]').map(t => ({you: (t.querySelector('[data-b="review-you"] b') || {}).textContent, coach: (t.querySelector('[data-b="review-coach"] b') || {}).textContent,
+            hands: t.querySelectorAll('[data-b^="review-hand-"]').length, cards: t.querySelectorAll('[data-b="review-hand-you"] i').length})),
+          sheet: {top: sh.top, bottom: sh.bottom, left: sh.left, right: sh.right}, H: innerHeight, W: innerWidth}; });
+      if(rv.err) bad.push("the review failed: " + rv.err);
+      if(rv.turns.length > 3) bad.push("the review lists more than three turns");
+      rv.turns.forEach(t => { if(!t.you || !t.coach || t.hands !== 2) bad.push("a review turn lacks a move or a hand " + JSON.stringify(t)); });
+      if(rv.sheet.top < 0 || rv.sheet.bottom > rv.H + 1 || rv.sheet.left < 0 || rv.sheet.right > rv.W + 1) bad.push("the review sheet leaves the screen " + JSON.stringify(rv.sheet));
+      if(o.shots){ fs.mkdirSync(o.shots, { recursive: true }); await page.screenshot({ path: path.join(o.shots, `tutorial-review-${engine}-${vp[0]}.png`) }); }
+      steps.push(rv.none ? "review: every choice was the Coach's call" : "review: " + rv.turns.length + " turn(s) (" + rv.turns.map(t => t.you + " / " + t.coach).join("; ").slice(0, 120) + ")");
+      await tapB(page, "review-close"); await settle(page, 150);
+      if(await page.evaluate(() => !!document.querySelector('[data-b="review-sheet"]'))) bad.push("the review's close left it open");
+    }
     /* the rematch: no primer (the hero is tutored); the seen tips cleared, Tips off on the first silences the rest */
     await page.evaluate(() => { for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(/^dawnui\.tip\./.test(k)) localStorage.setItem(k, "0"); } });
     await tapB(page, "rematch"); await need('[data-b="sitdown"]', "REMATCH seats the same mirror (F4)");

@@ -63,6 +63,24 @@ test("the worker's answer equals DawnSparring.act's, byte for byte, on real self
   assert.ok(acted >= 20, "the sample must hold real decisions (" + acted + ")");
 });
 
+test("the worker's explain (the post-game review's ask, T5a) equals DawnSparring.explain's call, action, reason and words", () => {
+  const wk = makeWorker();
+  wk.send({t: "init", cdn: CDN});
+  let id = 0, said = 0;
+  for(const [g, s] of samples().slice(0, 40)){
+    const want = S.SP.explain(g, s, {search: true});
+    const r = wk.send({t: "explain", id: ++id, state: structuredClone(g), seat: s});
+    assert.strictEqual(r.length, 1, "no answer");
+    assert.strictEqual(r[0].t, "explain", JSON.stringify(r[0]));
+    assert.strictEqual(r[0].id, id);
+    const c = r[0].call;
+    assert.strictEqual(JSON.stringify(c.action), JSON.stringify(want.action == null ? null : want.action));
+    assert.strictEqual(c.key, want.key || null); assert.strictEqual(c.why, want.why || null); assert.strictEqual(c.line, want.line || null);
+    if(c.line) said++;
+  }
+  assert.ok(said >= 10, "the sample must hold calls said in words (" + said + ")");
+});
+
 test("a state survives structured clone: nothing in it is a function or a cycle", () => {
   for(const [g] of samples().slice(0, 30)) assert.doesNotThrow(() => structuredClone(g));
 });

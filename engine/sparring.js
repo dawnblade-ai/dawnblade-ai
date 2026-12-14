@@ -2375,6 +2375,7 @@ function cardIn(sd, uid){
 }
 const nm = c => (c && c.name) || "it";
 const short = n => String(n || "").split(",")[0];
+/* exported as `moveLine` (ui/circuit-view.js has its own lineOf): the post-game review (ui/review.js, T5) says the player's own move in these same words */
 function lineOf(g, seat, a){
   if(!a) return null;
   const sd = g.sides[seat], c = cardIn(sd, a.uid), p = g.prompt;
@@ -2470,5 +2471,5 @@ function explainNow(g, seat, o){
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 
-return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, boardVal, explain, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
+return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, boardVal, explain, moveLine: lineOf, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
 });

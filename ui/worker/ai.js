@@ -8,7 +8,8 @@
 
    Messages in:   {t:"init", cdn}                      build the card database the way the page does
                   {t:"act", id, state, seat, search}   think
-   Messages out:  {t:"ready"} · {t:"act", id, action} · {t:"error", id?, error}
+                  {t:"explain", id, state, seat}       the Coach's call with its reason (Sharp; the post-game review, ui/review.js)
+   Messages out:  {t:"ready"} · {t:"act", id, action} · {t:"explain", id, call: {action, key, why, line}} · {t:"error", id?, error}
    ============================================================ */
 /* the engine, in play.html's order (a subset; paths are relative to this file) */
 var ENGINE = [
@@ -35,6 +36,11 @@ var ENGINE = [
         load();
         var a = root.DawnSparring.act(m.state, m.seat, {search: m.search !== false});
         root.postMessage({t: "act", id: m.id, action: a == null ? null : a});
+      }
+      else if(m.t === "explain"){
+        load();
+        var e = root.DawnSparring.explain(m.state, m.seat, {search: true});
+        root.postMessage({t: "explain", id: m.id, call: {action: e.action == null ? null : e.action, key: e.key || null, why: e.why || null, line: e.line || null}});
       }
     } catch(e){
       root.postMessage({t: "error", id: m.id, error: String(e && e.message || e)});
