@@ -1,3 +1,17 @@
+## v8.26 — CR chapter 3, section 0: zones in general (P5f)
+
+- **The twenty-eight rules of chapter 3, section 0, that the census listed as GAP are 0.** New `CR_ZONES` in
+  invariants.js: the fifteen zones, each with the state field it lives in, who owns it and whether it is in the arena
+  (3.0.1, 3.0.2, 3.0.5, 3.0.5b). Quotes at: game.js `exposedZones` (3.0.1a), view.js `slots` (3.0.3, 3.0.3a),
+  prompts.js `moveCards` (3.0.5a, 3.0.7, 3.0.7b, 3.1.2), effects.js `fileDestroyed` (3.0.12), parser.js
+  `ceasesToExist` (3.0.11, 3.0.12a), `ARENA_ZONES` (3.1.2a) and Seven Sin Nebula's "a banished zone" (3.0.13). New
+  `test/cr3a.test.js` (6 drills).
+- **One fix:** a move whose origin is its destination is no move (CR 3.0.7b); `moveCards` used to put the card back on
+  top of the same zone.
+- Ledger: three stated (`zone-visibility-read-from-the-zone`, `weapon-zones-are-hands`: Kayo's "You have 1 weapon
+  zone" is not read, and his list holds one weapon; `sub-cards-the-pool-never-makes`) and one OPEN for the user:
+  `topsy-turvy-flips-every-deck` (CR 3.0.13 reads "a deck" as its controller's own).
+
 ## v8.25 — CR chapter 2, sections 8 to 15: pitch, power, subtypes, supertypes, text box, traits, types (P5e2)
 
 - **The forty-one rules of chapter 2, sections 8 to 15, that the census listed as GAP are 0** (chapter 2 closed).

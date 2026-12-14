@@ -145,6 +145,14 @@ const knownBottom = deck => { let k = 0; for(let i = deck.length - 1; i >= 0 && 
 /* Per owner: which slots are hidden from `seat`. Deck slots are listed for
    both owners (nobody knows an order; CR 4.1.8b, a starting deck is private); `identity` is false for the seat's own
    deck (it knows the composition). */
+/* PUBLIC AND PRIVATE (P5f): a seat sees its own private cards (hand, arsenal, soul) but not its own deck's order; a
+   foe's private cards are slots.
+   CR 3.0.3 (verbatim): "An object can have one of two possible states of visibility: public, or private. A public
+      object is an object where information about the properties of the object is currently available to all players.
+      A private object is an object where the information about the properties of that object is not currently
+      available to all players."
+   CR 3.0.3a (verbatim): "A player may look at any private object they own, or is in a zone that they own, unless the
+      object is in the deck zone." */
 function slots(g, seat){
   const pub = publicUids(g, seat);
   return g.sides.map((sd, owner) => {

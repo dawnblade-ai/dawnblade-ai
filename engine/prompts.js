@@ -1220,8 +1220,23 @@ function promptReady(prompt){
 }
 
 /* Move cards between two zones of one side, immutably. Board and arsenal
-   are shaped differently from the list zones, so both ends normalise. */
+   are shaped differently from the list zones, so both ends normalise.
+   ONE STEP, ONE STATE (P5f): the card leaves `from` and enters `to` in the one returned state, so no state
+   ever holds it in no zone (invariants.js's census fails a card in two); a move whose origin IS its
+   destination is no move (a pick filed back into the zone it came from used to jump to the top).
+   "Put into the arena" names no zone: it enters the permanent zone (`board`) as a permanent.
+   CR 3.0.7 (verbatim): "When an object moves from one zone to another, the object leaving its old zone (origin) and
+      the object entering its new zone (destination) is performed simultaneously. At no point is the object not in a
+      zone."
+   CR 3.0.7b (verbatim): "If the origin and the destination of a move are the same, then no move occurs. If the object
+      would go from public to private during the move, it just becomes private instead. If the object would go from
+      private to public during the move, it just becomes public instead."
+   CR 3.0.5a (verbatim): "The arena is not a zone. If an object would be put into the arena by a rule or effect
+      without specifying a zone, it is placed into the permanent zone as a permanent."
+   CR 3.1.2 (verbatim): "The arena is not a zone. If an object would be put into the arena by a rule or effect without
+      specifying a zone, it is placed into the permanent zone as a permanent." */
 function moveCards(game, side, from, to, cards){
+  if(to && from === to) return game;
   const sides = game.sides.slice();
   const s = {...sides[side]};
   const ids = new Set(cards.map(c=>c.uid));

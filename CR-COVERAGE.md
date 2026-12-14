@@ -22,14 +22,14 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 |---|---|---|---|---|---|---|---|
 | 1 Game Concepts | 219 | 2 | 152 | 65 | 0 | 0 | 0 |
 | 2 Object Properties | 98 | 0 | 76 | 19 | 0 | 3 | 0 |
-| 3 Zones | 109 | 1 | 10 | 2 | 0 | 0 | 96 |
+| 3 Zones | 109 | 1 | 26 | 17 | 0 | 0 | 65 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 37 | 7 | 0 | 4 | 291 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 481 | 220 | 1 | 12 | 387 |
+| **all** | 1203 | 102 | 497 | 235 | 1 | 12 | 356 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -66,44 +66,14 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 3 — Zones
 
-**guarded (10):** 3.0.4a, 3.0.4c, 3.0.4d, 3.0.9, 3.0.9a (via 3.0.9), 3.0.9b (via 3.0.9), 3.0.9c (via 3.0.9), 3.1.1 (via 3.1.1a), 3.1.1a, 3.14.1
+**guarded (26):** 3.0.1, 3.0.1a, 3.0.2, 3.0.3, 3.0.3a, 3.0.4a, 3.0.4c, 3.0.4d, 3.0.5, 3.0.5a, 3.0.5b, 3.0.7, 3.0.7b, 3.0.9, 3.0.9a (via 3.0.9), 3.0.9b (via 3.0.9), 3.0.9c (via 3.0.9), 3.0.11, 3.0.12, 3.0.12a, 3.1.1 (via 3.1.1a), 3.1.1a, 3.1.2, 3.1.2a, 3.9.2, 3.14.1
 
-**approx-ledger (2):** 3.0.4 (via 3.0.4b), 3.0.4b
+**approx-ledger (17):** 3.0.4 (via 3.0.4b), 3.0.4b, 3.0.4e, 3.0.7a, 3.0.8, 3.0.8a, 3.0.10, 3.0.10a, 3.0.10b, 3.0.10c, 3.0.13, 3.0.14, 3.0.14a, 3.0.14b, 3.0.14c, 3.0.14d, 3.0.14e
 
-**GAP (96):**
+**GAP (65):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
-| 3.0.1 |  | A zone is a collection of objects. There are 15 types of zones: arms, arsenal, banished, chest, combat chain, deck, graveyard, hand, head, hero, legs, permanen… |
-| 3.0.1a |  | A zone is considered empty when it does not contain any objects and has no permanents equipped to it. An equipment zone is exposed if it is empty. A zone does … |
-| 3.0.2 |  | Each player has their own arms, arsenal, banished, chest, deck, graveyard, hand, head, hero, legs, and pitch zones; and has two weapon zones. The stack zone, p… |
-| 3.0.3 |  | An object can have one of two possible states of visibility: public, or private. A public object is an object where information about the properties of the obj… |
-| 3.0.3a |  | A player may look at any private object they own, or is in a zone that they own, unless the object is in the deck zone. |
-| 3.0.4e |  | If a rule or effect specifies an object in a public zone, the source must be public for the rule or effect to apply unless otherwise stated. |
-| 3.0.5 |  | The arena is a collection of all the arms, chest, combat chain, head, hero, legs, permanent, and weapon zones. |
-| 3.0.5a |  | The arena is not a zone. If an object would be put into the arena by a rule or effect without specifying a zone, it is placed into the permanent zone as a perm… |
-| 3.0.5b |  | The arsenal, banished, deck, graveyard, hand, pitch, and stack zones are not part of the arena. |
-| 3.0.7 |  | When an object moves from one zone to another, the object leaving its old zone (origin) and the object entering its new zone (destination) is performed simulta… |
-| 3.0.7a |  | The object as it leaves the origin is considered to be the object that is moving zones for rules and effects, including leaving the origin and entering the des… |
-| 3.0.7b |  | If the origin and the destination of a move are the same, then no move occurs. If the object would go from public to private during the move, it just becomes p… |
-| 3.0.8 |  | If a private object would move zones and be public at the destination, it becomes public before any further replacement effects are applied and it is moved. |
-| 3.0.8a |  | If the destination or visibility of the movement of an object is modified, then the visibility of the object is immediately re-evaluated before any further rep… |
-| 3.0.10 |  | Zones of the same type are independent of their creation method. If a rule or effect creates a zone of the same type as an existing zone, the created zone is n… |
-| 3.0.10a |  | If a rule or effect moves an object into a specified type of zone, and there are two or more zones that match the specified type, the player that owns the obje… |
-| 3.0.10b |  | If the zone of a player ceases to exist, and there is only one of that type of zone owned by the player, any cards in that zone are cleared and the zone ceases… |
-| 3.0.10c |  | If the zone of a player ceases to exist, and there are two or more of that type of zone owned by the player, an empty zone of that type owned by the player cea… |
-| 3.0.11 |  | If an object would move to a zone that does not exist, or the zone cannot contain that object, the object is cleared instead. If an effect caused that object t… |
-| 3.0.12 |  | To clear an object, move it from its current zone to its owner's graveyard. |
-| 3.0.12a |  | If the object is a token, macro, or a non-card-layer, it leaves its current zone and simply ceases to exist. |
-| 3.0.13 |  | If an effect refers to one or more zones without specifying the owner of those zones (or specifying "any"), it refers to the zones owned by the controller of t… |
-| 3.0.14 |  | A sub-card is a card that is under a permanent or a card on the stack. A top-card is the card on top, and the sub-card is underneath. |
-| 3.0.14a |  | A card is only considered to be under a permanent if specified by a rule or effect. |
-| 3.0.14b |  | A sub-card is not considered to be in the arena, even if its top-card is in the arena. If a card becomes a sub-card, it ceases to exist and becomes a new card … |
-| 3.0.14c |  | If a top-card moves zones and remains the same object, its sub-cards move to the same zone as part of the same event and remain sub-cards. If a top-card become… |
-| 3.0.14d |  | If the top-card is public, all sub-cards are also public. If a top-card is private, all sub-cards are also private. |
-| 3.0.14e |  | If a top-card ceases to exist, its sub-cards are cleared as part of the same event. |
-| 3.1.2 |  | The arena is not a zone. If an object would be put into the arena by a rule or effect without specifying a zone, it is placed into the permanent zone as a perm… |
-| 3.1.2a |  | A card is considered to be in the arena if it is in any of the arena zones, and it is not a sub-card under permanent. |
 | 3.2.1 |  | An arms zone is a public equipment zone in the arena, owned by a player. |
 | 3.2.2 |  | An arms zone can only contain up to one object which is equipped to that zone. |
 | 3.2.2a |  | An object can only be equipped to an arms zone if it has subtype arms. |
@@ -135,7 +105,6 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 | 3.8.2 |  | A graveyard zone can only contain its owner's cards. |
 | 3.8.3 |  | The term "graveyard" refers to the graveyard zone. |
 | 3.9.1 |  | A hand zone is a private zone outside the arena, owned by a player. |
-| 3.9.2 |  | A hand zone can only contain its owner's deck-cards. |
 | 3.9.3 |  | The term "hand" refers to the hand zone. |
 | 3.10.1 |  | A head zone is a public equipment zone in the arena, owned by a player. |
 | 3.10.2 |  | A head zone can only contain up to one object which is equipped to that zone. |

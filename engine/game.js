@@ -209,6 +209,9 @@ function typeAbbr(c){
    which is the exact opposite of the card. */
 const ARMOR_SLOTS = ["head","chest","arms","legs"];
 const gearLive = p => !!p && !p.destroyed;
+/* AN EMPTY ZONE (P5f): an armour zone with no live piece equipped is exposed, and it is still there.
+   CR 3.0.1a (verbatim): "A zone is considered empty when it does not contain any objects and has no permanents
+      equipped to it. An equipment zone is exposed if it is empty. A zone does not cease to exist if it is empty." */
 const exposedZones = sd =>
   ARMOR_SLOTS.filter(z => !((sd && sd.gear) || []).some(p => gearLive(p) && slotOf(p).z === z));
 const hasExposedZone = sd => exposedZones(sd).length > 0;

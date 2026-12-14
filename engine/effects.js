@@ -1389,6 +1389,9 @@ function makeEffects(ctx){
      card's own line as its CONTROLLER (`seat`, borrowed and handed back, the
      contract `payLeave` keeps below). The caller has already taken the
      entries off the board. */
+  /* CLEARING (P5f): a destroyed card goes to its OWNER's graveyard (`home`), and a token is filed nowhere (`gy` drops
+     it).
+     CR 3.0.12 (verbatim): "To clear an object, move it from its current zone to its owner's graveyard." */
   const fileDestroyed = (s, entries, seat) => {
     const list = (entries || []).filter(b => b && b.card);
     if(!list.length) return s;

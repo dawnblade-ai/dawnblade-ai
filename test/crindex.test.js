@@ -186,11 +186,16 @@ test("crindex — the verdict counts are pinned", () => {
      test/cr2b.test.js or beside its card (cr1d, basepow, fealty, cr1); the new drill-only four (2.8.3, 2.10.5, 2.13.4,
      2.15.4) are named by the `unmodified-pitch-and-subtypes`, `ability-layer-types` and `agents-read-by-type-not-trait`
      probes' messages in test/approx.test.js. */
-  assert.equal(rs.length, 553, "the number of distinct CR rules this project cites moved");
+  /* 553 -> 579, 467 -> 484 guarded and 83 -> 92 drill-only AT v8.26 (P5f, chapter 3 section 0): the fifteen zones
+     (invariants.js `CR_ZONES`), an exposed zone, public and private, a move, the arena, clearing and an unowned zone,
+     each cited at its engine site and driven in test/cr3a.test.js; the new drill-only nine (3.0.4e, 3.0.7a, 3.0.8,
+     3.0.8a, 3.0.10, 3.0.10b, 3.0.14, 3.0.14a, 3.0.14b) are named by the `zone-visibility-read-from-the-zone`,
+     `weapon-zones-are-hands` and `sub-cards-the-pool-never-makes` probes' messages in test/approx.test.js. */
+  assert.equal(rs.length, 579, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  467, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  484, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 83, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 92, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

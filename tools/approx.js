@@ -821,6 +821,38 @@ const APPROX = {
   why:"The pool's only trait is \"Agent of Chaos\", and the cards that print it are exactly the six Chaos "+
       "Demi-Heroes; the probe checks the two sets are equal, so a re-pin that splits them turns it red."},
 
+"zone-visibility-read-from-the-zone": {
+  status:"stated", cr:"CR 3.0.4e CR 3.0.7a CR 3.0.8 CR 3.0.8a", board:"both", since:"v8.26", swept:"v8.26",
+  claim:"A card's visibility is read from where it sits (view.js `slots`: its zone, plus the face-up, face-down and "+
+        "known marks), never carried through a move as a property of its own; no replacement re-reads it mid-move.",
+  why:"The pool's moves that change visibility are a face-down banish (Arakni, Trap-Door; Blasmophet; Levia, Redeemed) "+
+      "and Topsy Turvy's deck-top-to-bottom, private to private; none reveals a card on its way, so CR 3.0.8's "+
+      "order never shows. Every public zone a pool card names holds only public cards apart from the face-down "+
+      "banished ones, which no pool card asks about. The probe pins the five face-down printings."},
+
+"weapon-zones-are-hands": {
+  status:"stated", cr:"CR 3.0.10 CR 3.0.10a CR 3.0.10b CR 3.0.10c", board:"both", since:"v8.26", swept:"v8.26",
+  claim:"Weapon zones are counted as two hands (game.js `HANDS`), never as zones a rule makes or ends; Kayo's "+
+        "\"You have 1 weapon zone\" is not read.",
+  why:"No pool card makes or ends a zone during a game: Kayo's is the one zone count the pool prints, fixed from "+
+      "the start, and his precon lists one weapon, so no game ever asks for his second zone. The probe goes red "+
+      "on a second zone count or a second weapon in his list."},
+
+"sub-cards-the-pool-never-makes": {
+  status:"stated", cr:"CR 3.0.14 CR 3.0.14a CR 3.0.14b CR 3.0.14c CR 3.0.14d CR 3.0.14e", board:"both", since:"v8.26", swept:"v8.26",
+  claim:"The state has no sub-cards: nothing is ever under a permanent or a card on the stack.",
+  why:"The pool's one card that speaks of being under a permanent is Ash (\"Material - While this is under a "+
+      "permanent\"), a token no pool card creates; every other \"under\" is \"under their control\". The probe "+
+      "pins both."},
+
+"topsy-turvy-flips-every-deck": {
+  status:"open", cr:"CR 3.0.13", board:"both", since:"v8.26", swept:"v8.26",
+  claim:"Topsy Turvy's \"if one or more cards would be put on top of a deck\" flips a put onto EITHER deck "+
+        "(`game.deckFlip`, read by `parser.deckTopTo` with no seat); CR 3.0.13 reads a zone named with no owner "+
+        "as the controller's, so only its controller's deck would flip.",
+  why:"Waiting on the user's ruling (QUEUE.md, handoff 102): the change gives `deckFlip` a seat, which is a "+
+      "WIRE_V bump and five writers (test/topsy.test.js's census)."},
+
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",
   claim:"A table game is one game between exactly two seats; a match (CR 4.0.2) is a rematch dealt as a new "+

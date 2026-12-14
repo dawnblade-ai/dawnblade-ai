@@ -7766,6 +7766,10 @@ function fxParse(card){
      WHERE a card was played from, not a NAME: read by the line below it as `playedNamed` "card from
      a banished zone", it asked for a card so named, which no card is, and the sword could never swing.
      `hist.banPlay` is the record (the `banPlayed` condition Bloodfrenzy-era cards already ask). */
+  /* A ZONE WITH NO OWNER NAMED IS THE CONTROLLER'S (P5f): Seven Sin Nebula's "a banished zone" reads as "your
+     banished zone".
+     CR 3.0.13 (verbatim): "If an effect refers to one or more zones without specifying the owner of those zones (or
+        specifying "any"), it refers to the zones owned by the controller of the effect." */
   else if(tl.match(A("if " + YOUVE + "played a card from (?:a|your) banished zone this turn")))
     fx.activateIf = {kind:"banPlayed", why:"you haven't played a card from a banished zone this turn"};
   else if(ag = tl.match(A("if " + YOUVE + "played an? ([a-z' -]+) this turn")))
@@ -11028,6 +11032,11 @@ const isToken = c => {
    Chelicera token is in the arena), and a move between those two is not a
    departure. QUEUE item 3: twelve Might tokens sat in one graveyard by the
    end of a game, and Pass Over then offered one as a legal banish. */
+/* THE ARENA (P5f): of the arena's zones, a card is moved into the permanent zone (`board`) or an equipment or weapon
+   zone (`gear`); the hero zone and the combat chain are entered only by playing and by the hero itself, and nothing
+   here is a sub-card.
+   CR 3.1.2a (verbatim): "A card is considered to be in the arena if it is in any of the arena zones, and it is not a
+      sub-card under permanent." */
 const ARENA_ZONES = ["board", "gear"];
 /* WHERE DOES A CLAUSE THAT PUTS A CARD INTO AN ARSENAL TAKE IT FROM? (S-item close-out)
    `game.js resetLeavers` sweeps counters off a card that entered the hand, deck, pitch,
@@ -11057,6 +11066,13 @@ function arsenalPutSource(text){
    object. `effects.awaken` keeps the front as `_front` on the awakened card; every filer of a
    board card asks this, so the graveyard holds the figment, never the angel. */
 function offArenaFace(c){ return c && c._front ? c._front : c; }
+/* A TOKEN IS NEVER FILED (P5f): clearing a token, or moving it to a zone that cannot hold it (a hand holds only
+   deck-cards, CR 3.9.2), ends it.
+   CR 3.0.11 (verbatim): "If an object would move to a zone that does not exist, or the zone cannot contain that
+      object, the object is cleared instead. If an effect caused that object to move, and the object would not be
+      removed from the game by another rule or effect, then the move event fails."
+   CR 3.0.12a (verbatim): "If the object is a token, macro, or a non-card-layer, it leaves its current zone and simply
+      ceases to exist." */
 const ceasesToExist = (c, to) => {
   const dest = to || "grave";
   if(ARENA_ZONES.indexOf(dest) >= 0) return false;

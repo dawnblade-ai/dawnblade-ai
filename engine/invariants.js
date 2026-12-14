@@ -36,6 +36,37 @@
   else root.DawnInvariants = factory(root.DawnSides, root.DawnPriority, root.DawnParser, root.DawnGame);
 })(typeof self!=="undefined" ? self : this, function(S, P, PR, GM){
 
+/* THE CR'S FIFTEEN ZONES, AND WHERE EACH LIVES IN THE STATE (P5f). Per seat: `sides[i].<field>`; the shared
+   three are the top-level `stack` and `chainCards` and each seat's `board` (its share of the one permanent
+   zone, split by controller). Four armour zones and the weapon zones all live in `gear`, told apart by
+   `game.slotOf`; the hero zone is `hero` (the card) with its soul beside it. `arena` marks CR 3.0.5's list.
+   CR 3.0.1 (verbatim): "A zone is a collection of objects. There are 15 types of zones: arms, arsenal, banished,
+      chest, combat chain, deck, graveyard, hand, head, hero, legs, permanent, pitch, stack, and weapon."
+   CR 3.0.2 (verbatim): "Each player has their own arms, arsenal, banished, chest, deck, graveyard, hand, head, hero,
+      legs, and pitch zones; and has two weapon zones. The stack zone, permanent zone, and combat chain zone are
+      shared by all players."
+   CR 3.0.5 (verbatim): "The arena is a collection of all the arms, chest, combat chain, head, hero, legs, permanent,
+      and weapon zones."
+   CR 3.0.5b (verbatim): "The arsenal, banished, deck, graveyard, hand, pitch, and stack zones are not part of the
+      arena." */
+const CR_ZONES = {
+  arms:     {field: "gear",       owned: true,  arena: true},
+  arsenal:  {field: "arsenal",    owned: true,  arena: false},
+  banished: {field: "banish",     owned: true,  arena: false},
+  chest:    {field: "gear",       owned: true,  arena: true},
+  "combat chain": {field: "chainCards", owned: false, arena: true},
+  deck:     {field: "deck",       owned: true,  arena: false},
+  graveyard:{field: "grave",      owned: true,  arena: false},
+  hand:     {field: "hand",       owned: true,  arena: false},
+  head:     {field: "gear",       owned: true,  arena: true},
+  hero:     {field: "hero",       owned: true,  arena: true},
+  legs:     {field: "gear",       owned: true,  arena: true},
+  permanent:{field: "board",      owned: false, arena: true},
+  pitch:    {field: "pitch",      owned: true,  arena: false},
+  stack:    {field: "stack",      owned: false, arena: false},
+  weapon:   {field: "gear",       owned: true,  arena: true}
+};
+
 /* Zones that hold an ARRAY of cards. `arsenal` is deliberately absent:
    it holds a single card or null, which is its own check below. */
 const LIST_ZONES = ["deck","hand","pitch","grave","banish","soul","board","gear"];
@@ -440,5 +471,5 @@ function assertClean(game, label){
   return game;
 }
 
-return {LIST_ZONES, census, check, errors, clean, describe, assertClean};
+return {CR_ZONES, LIST_ZONES, census, check, errors, clean, describe, assertClean};
 });
