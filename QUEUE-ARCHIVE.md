@@ -1,5 +1,32 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 98 — CEO session_013xG9x96DojRCv6NgTQjt4C, 2026-12-14, at v8.22)
+
+**MODEL: opus · EFFORT: high · NOW: P5d3 — CR gaps, chapter 1 sections 12 to 15 (numbers, assets, costs, counters; 51 GAPs, chapter 1's last).**
+
+**DONE (handoff 98): P5d2, v8.22 LIVE (comments, drills, ledger; no play change).** CR 1.8–1.11: 47 GAP -> 0 (chapter 1: 98 -> 51).
+New `test/cr1c.test.js` (4 drills: a resolving draw acts for the seat controlling its source, played on seat 1's turn; the player
+who plays regains priority, passes hand it across, both passing resolves and the turn-player gains it; an illegal action returns
+the SAME state object and an unpaid play is abandoned by `payCancel` with nothing spent; a hero at 0 life loses with priority null).
+Existing drills renamed to their rules: priority.test (1.11.1–1.11.4a), paytoll Winter's Bite (1.8.4b, 1.8.3a), latecond Short
+Shrift (1.8.4), defstatic no-defence (1.8.7, 1.8.7a) and Blade Beckoner (1.8.4c), takecensus Boulder Drop (1.8.6), costtax Brand
+(1.8.10). Engine citations: effects.js (`execute`, `payOr`, `pumped`, `victimPick`, `defendValue`), parser.js (unless-pay reader,
+Wax On while-reader, Draconic next attack), judge.js (`reduceBody`'s refusal, `winCheck`, `holdPlay`'s `P.give`), priority.js
+(`give`, `pass`). Ledger (stated): `effect-forms-the-pool-lacks`, `events-the-pool-never-splits`, `state-actions-asked-where-they-happen`.
+Pins: approx records 97, stated 53; crindex 421 / 354 guarded / 64 drill-only. Gate: 5268 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0 refusals/violations/stalls; chaos clean; server v392 stamped v8.22; livecheck ALL PASS (release commits up to e8dd363).
+**Learned:** a script that inserts the quotes (read `data/cr.js`, assert each anchor unique, refuse a `*/` in the text) did all 13 sites
+in one call (scratchpad only; it is not in the repo); four sabotages via a replace-run-restore script, one call. In approx.test.js `P` is priority.js and `PR` is the parser.
+
+**NOW — P5d3 (opus · high):** `sed -n "/^## Chapter 1/,/^## Chapter 2/p" CR-COVERAGE.md` → 1.12 (19: integers, rounding — effects.js
+~9912 `Math.ceil(x / 2)`; X — judge.js `doXval` ~5539; the symbols {d}{i}{h}{p}{r}{c}{t}{u} — parser.js's symbol readers), 1.13
+(11: assets — action points `ap`, resources `res`, life, chi; 1.13.2b no action point off your action phase), 1.14 (17: costs — judge.js
+`paySum` ~3500, `doPaySel` ~4985, `doPayConfirm` ~5011, `doPayCancel` ~4990; pitch only on demand 1.14.3b; effect-costs = the
+`pending` costs, CLAUDE.md "A COST is a pending"), 1.15 (4: counters; 1.15.4 diametric counters — grep the counter adder first).
+Same recipe as P5d2: write a small inserter script (anchor → comment block, quotes read from `data/cr.js`), drills in a new `test/cr1d.test.js` (copy cr1c's helpers,
+all of them: the table helper spans two lines past the H.state call) or a rename of a drill that drives it; stated records +
+probes (approx.test.js record pin ~307, stated pin ~381); `node tools/cr-census.js` + `node tools/crindex.js`, re-pin
+test/crindex.test.js ~170. Chi: check the pool first (13 hits for "chi" in data/pool.js, maybe substrings). THEN P5e (ch 2, 92), P5f (ch 3, 96).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 97 — CEO session_013xG9xAqVqoGaM34b7BEJ7V, 2026-12-13, at v8.21)
 
 **MODEL: opus · EFFORT: high · NOW: P5d2 — CR gaps, chapter 1 sections 8 to 11 (effects, events, 47 GAPs).**
