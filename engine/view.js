@@ -153,6 +153,9 @@ const knownBottom = deck => { let k = 0; for(let i = deck.length - 1; i >= 0 && 
       available to all players."
    CR 3.0.3a (verbatim): "A player may look at any private object they own, or is in a zone that they own, unless the
       object is in the deck zone." */
+/* NOT EVEN ITS OWNER LOOKS INTO A DECK (P5f2): the seat knows what its deck holds (its list, less what it has seen)
+   but not where; the order is the hidden part.
+   CR 3.7.4 (verbatim): "A player cannot look at objects in their own deck zone unless specified by a rule or effect." */
 function slots(g, seat){
   const pub = publicUids(g, seat);
   return g.sides.map((sd, owner) => {

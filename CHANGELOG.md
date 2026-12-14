@@ -1,3 +1,16 @@
+## v8.27 — CR chapter 3, sections 2 to 9: arms, arsenal, banished, chest, combat chain, deck, graveyard, hand (P5f2)
+
+- **The thirty-two rules of chapter 3, sections 2 to 9, that the census listed as GAP are 0.** `CR_ZONES` gains `pub`
+  (public or private), checked against each zone's own first rule (3.x.1) for all fifteen zones. Quotes at:
+  invariants.js `CR_ZONES` (the eight definitions and four terms), prompts.js `moveCards` (3.3.2, 3.3.2a, 3.3.3b),
+  parser.js `arsCap` (3.3.3, 3.3.3a), judge.js `moves` (3.3.4), game.js `slotOf` (3.2.2a, 3.5.2a), build.js
+  `applyPick` (3.2.2, 3.5.2), the loadout (3.2.3, 3.5.3) and the starting deck (3.7.2, 3.7.5, 3.7.6), view.js `slots`
+  (3.7.4), effects.js `fileAttack` (3.4.2, 3.8.2), priority.js `declareAttack` (3.6.2, 3.6.4). New `test/cr3b.test.js`
+  (10 drills); ten sabotages caught.
+- **One fix:** a card put into a full arsenal stays where it was (CR 3.3.2a: the effect fails). `moveCards` used to
+  overwrite the card already in the arsenal, which then left the game; a put of two cards now moves only the first.
+- New invariant warning `CHAIN-NON-CARD`: an entry on the combat chain that is not a card (CR 3.6.2).
+
 ## v8.26 — CR chapter 3, section 0: zones in general (P5f)
 
 - **The twenty-eight rules of chapter 3, section 0, that the census listed as GAP are 0.** New `CR_ZONES` in

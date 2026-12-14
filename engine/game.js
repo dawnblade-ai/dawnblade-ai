@@ -69,6 +69,10 @@ function gearBlockApply(gr, hold){
   return n;
 }
 
+/* A PIECE GOES TO THE ZONE ITS SUBTYPE NAMES (P5f2): "Equipment - Arms" is the arms zone, "Equipment - Chest" the
+   chest.
+   CR 3.2.2a (verbatim): "An object can only be equipped to an arms zone if it has subtype arms."
+   CR 3.5.2a (verbatim): "An object can only be equipped to a chest zone if it has subtype chest." */
 function slotOf(c){
   const t = ((c&&c.tt)||"").toLowerCase();
   if(/off[\s-]?hand/.test(t)) return {z:"off",h:1,lab:"off"};

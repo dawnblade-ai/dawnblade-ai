@@ -8991,6 +8991,10 @@ function arcaneSoaks(sd, o){
    storage stays a single card or null — `arsCap` is read off the side with a
    default, so the seam exists without adding a field the migration ledger
    would have to carry. */
+/* "THE ARSENAL" IS ALL OF A PLAYER'S ARSENAL ZONES (P5f2), one in every format this project plays:
+   CR 3.3.3 (verbatim): "The term "arsenal" refers to all arsenal zones owned by a player and the cards in those
+      zones."
+   CR 3.3.3a (verbatim): "A player's arsenal is considered empty if all of their arsenal zones are empty." */
 const arsCap   = sd => (sd && sd.arsCap) || 1;
 const arsCount = sd => (sd && sd.arsenal) ? 1 : 0;
 const arsFree  = sd => arsCap(sd) - arsCount(sd);

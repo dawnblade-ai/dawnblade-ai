@@ -22,14 +22,14 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 |---|---|---|---|---|---|---|---|
 | 1 Game Concepts | 219 | 2 | 152 | 65 | 0 | 0 | 0 |
 | 2 Object Properties | 98 | 0 | 76 | 19 | 0 | 3 | 0 |
-| 3 Zones | 109 | 1 | 26 | 17 | 0 | 0 | 65 |
+| 3 Zones | 109 | 1 | 58 | 17 | 0 | 0 | 33 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 37 | 7 | 0 | 4 | 291 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 497 | 235 | 1 | 12 | 356 |
+| **all** | 1203 | 102 | 529 | 235 | 1 | 12 | 324 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -66,46 +66,14 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 3 — Zones
 
-**guarded (26):** 3.0.1, 3.0.1a, 3.0.2, 3.0.3, 3.0.3a, 3.0.4a, 3.0.4c, 3.0.4d, 3.0.5, 3.0.5a, 3.0.5b, 3.0.7, 3.0.7b, 3.0.9, 3.0.9a (via 3.0.9), 3.0.9b (via 3.0.9), 3.0.9c (via 3.0.9), 3.0.11, 3.0.12, 3.0.12a, 3.1.1 (via 3.1.1a), 3.1.1a, 3.1.2, 3.1.2a, 3.9.2, 3.14.1
+**guarded (58):** 3.0.1, 3.0.1a, 3.0.2, 3.0.3, 3.0.3a, 3.0.4a, 3.0.4c, 3.0.4d, 3.0.5, 3.0.5a, 3.0.5b, 3.0.7, 3.0.7b, 3.0.9, 3.0.9a (via 3.0.9), 3.0.9b (via 3.0.9), 3.0.9c (via 3.0.9), 3.0.11, 3.0.12, 3.0.12a, 3.1.1 (via 3.1.1a), 3.1.1a, 3.1.2, 3.1.2a, 3.2.1, 3.2.2, 3.2.2a, 3.2.3, 3.3.1, 3.3.2, 3.3.2a, 3.3.3, 3.3.3a, 3.3.3b, 3.3.4, 3.4.1, 3.4.2, 3.5.1, 3.5.2, 3.5.2a, 3.5.3, 3.6.1, 3.6.2, 3.6.3, 3.6.4, 3.7.1, 3.7.2, 3.7.3, 3.7.4, 3.7.5, 3.7.6, 3.8.1, 3.8.2, 3.8.3, 3.9.1, 3.9.2, 3.9.3, 3.14.1
 
 **approx-ledger (17):** 3.0.4 (via 3.0.4b), 3.0.4b, 3.0.4e, 3.0.7a, 3.0.8, 3.0.8a, 3.0.10, 3.0.10a, 3.0.10b, 3.0.10c, 3.0.13, 3.0.14, 3.0.14a, 3.0.14b, 3.0.14c, 3.0.14d, 3.0.14e
 
-**GAP (65):**
+**GAP (33):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
-| 3.2.1 |  | An arms zone is a public equipment zone in the arena, owned by a player. |
-| 3.2.2 |  | An arms zone can only contain up to one object which is equipped to that zone. |
-| 3.2.2a |  | An object can only be equipped to an arms zone if it has subtype arms. |
-| 3.2.3 |  | A player may equip an arms card to their arms zone at the start of the game. |
-| 3.3.1 |  | An arsenal zone is a private zone outside the arena, owned by a player. |
-| 3.3.2 |  | An arsenal zone can only contain up to one of its owner's deck-cards. |
-| 3.3.2a |  | If an effect would put a card into an arsenal zone that is not empty, or into the arsenal and there are no empty arsenal zones, that effect fails. |
-| 3.3.3 |  | The term "arsenal" refers to all arsenal zones owned by a player and the cards in those zones. |
-| 3.3.3a |  | A player's arsenal is considered empty if all of their arsenal zones are empty. |
-| 3.3.3b |  | If a rule or effect would specify a card to move into a player's arsenal, it is moved into one of their empty arsenal zones. |
-| 3.3.4 |  | Cards in an arsenal zone may be played. |
-| 3.4.1 |  | A banished zone is a public zone outside the arena, owned by a player. |
-| 3.4.2 |  | A banished zone can only contain its owner's cards. |
-| 3.5.1 |  | A chest zone is a public equipment zone in the arena, owned by a player. |
-| 3.5.2 |  | A chest zone can only contain up to one object which is equipped to that zone. |
-| 3.5.2a |  | An object can only be equipped to a chest zone if it has subtype chest. |
-| 3.5.3 |  | A player may equip a chest card to their chest zone at the start of the game. |
-| 3.6.1 |  | The combat chain zone is a public zone in the arena. There is only one combat chain zone, shared by all players, and it does not have an owner. |
-| 3.6.2 |  | The combat chain zone can only contain cards and attack-proxies. |
-| 3.6.3 |  | The term "combat chain" refers to the combat chain zone. |
-| 3.6.4 |  | The combat chain is "open" during combat - otherwise it is "closed." |
-| 3.7.1 |  | A deck zone is a private zone outside the arena, owned by a player. |
-| 3.7.2 |  | A deck zone can only contain its owner's deck-cards. |
-| 3.7.3 |  | The term "deck" refers to the deck zone. |
-| 3.7.4 |  | A player cannot look at objects in their own deck zone unless specified by a rule or effect. |
-| 3.7.5 |  | Objects in the deck zone are placed face down in an ordered uniform pile. |
-| 3.7.6 |  | A player's starting deck starts the game in their deck zone. |
-| 3.8.1 |  | A graveyard zone is a public zone outside the arena, owned by a player. |
-| 3.8.2 |  | A graveyard zone can only contain its owner's cards. |
-| 3.8.3 |  | The term "graveyard" refers to the graveyard zone. |
-| 3.9.1 |  | A hand zone is a private zone outside the arena, owned by a player. |
-| 3.9.3 |  | The term "hand" refers to the hand zone. |
 | 3.10.1 |  | A head zone is a public equipment zone in the arena, owned by a player. |
 | 3.10.2 |  | A head zone can only contain up to one object which is equipped to that zone. |
 | 3.10.2a |  | An object can only be equipped to a head zone if it has subtype head. |

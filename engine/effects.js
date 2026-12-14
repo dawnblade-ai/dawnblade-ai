@@ -7795,6 +7795,10 @@ function makeEffects(ctx){
      `blueGY` rides here rather than at declaration because it counts
      blue cards IN THE GRAVEYARD, and until this runs the card is not in
      one. */
+  /* A PLAYED CARD IS FILED IN ITS OWNER'S ZONES (P5f2): the actor played it from their own hand, arsenal, graveyard or
+     banished zone, so their own graveyard or banished zone takes it.
+     CR 3.4.2 (verbatim): "A banished zone can only contain its owner's cards."
+     CR 3.8.2 (verbatim): "A graveyard zone can only contain its owner's cards." */
   const fileAttack = (s2, card, from) => {
     let n = {...s2};
     if(from==="hand"||from==="arsenal"){

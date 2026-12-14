@@ -6546,6 +6546,8 @@ function moves(g, seat){
     add({t: "play", uid: c.uid, from: "hand"});
     add({t: "activate", from: "hand", uid: c.uid});
     add({t: "defend", uid: c.uid}); });
+  /* THE ARSENAL IS A PLACE TO PLAY FROM (P5f2):
+     CR 3.3.4 (verbatim): "Cards in an arsenal zone may be played." */
   if(sd.arsenal) add({t: "play", uid: sd.arsenal.uid, from: "arsenal"});
   ["banish", "grave"].forEach(z => (sd[z] || []).forEach(c => c && add({t: "play", uid: c.uid, from: z})));
   (sd.gear || []).forEach(c => { if(!c) return;

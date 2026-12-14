@@ -191,9 +191,13 @@ test("crindex — the verdict counts are pinned", () => {
      each cited at its engine site and driven in test/cr3a.test.js; the new drill-only nine (3.0.4e, 3.0.7a, 3.0.8,
      3.0.8a, 3.0.10, 3.0.10b, 3.0.14, 3.0.14a, 3.0.14b) are named by the `zone-visibility-read-from-the-zone`,
      `weapon-zones-are-hands` and `sub-cards-the-pool-never-makes` probes' messages in test/approx.test.js. */
-  assert.equal(rs.length, 579, "the number of distinct CR rules this project cites moved");
+  /* 579 -> 611 and 484 -> 516 guarded AT v8.27 (P5f2, chapter 3 sections 2-9): each zone's own definition and term
+     (invariants.js `CR_ZONES` with `pub`), the arsenal's one card (a put into a full arsenal fails, prompts.js
+     `moveCards`), the arms and chest zones and the loadout, the deck, the filing of a played card and the combat
+     chain, each cited at its engine site and driven in test/cr3b.test.js. */
+  assert.equal(rs.length, 611, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  484, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  516, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
   assert.equal(by(rs, "drill-only").length, 92, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");

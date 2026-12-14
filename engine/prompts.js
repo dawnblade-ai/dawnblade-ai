@@ -1237,6 +1237,18 @@ function promptReady(prompt){
       specifying a zone, it is placed into the permanent zone as a permanent." */
 function moveCards(game, side, from, to, cards){
   if(to && from === to) return game;
+  /* A PUT INTO A FULL ARSENAL FAILS (P5f2): the card stays where it was. It used to overwrite the card already
+     there, which then left the game; and a put of several cards moves only as many as there are empty arsenal
+     zones (one: the arsenal is a card or null, `parser.arsCap`).
+     CR 3.3.2 (verbatim): "An arsenal zone can only contain up to one of its owner's deck-cards."
+     CR 3.3.2a (verbatim): "If an effect would put a card into an arsenal zone that is not empty, or into the arsenal
+        and there are no empty arsenal zones, that effect fails."
+     CR 3.3.3b (verbatim): "If a rule or effect would specify a card to move into a player's arsenal, it is moved into
+        one of their empty arsenal zones." */
+  if(to === "arsenal"){
+    if(P.arsFree(game.sides[side]) <= 0 || !cards.length) return game;
+    cards = cards.slice(0, 1);
+  }
   const sides = game.sides.slice();
   const s = {...sides[side]};
   const ids = new Set(cards.map(c=>c.uid));

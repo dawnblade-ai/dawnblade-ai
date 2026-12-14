@@ -59,6 +59,9 @@ const gearSlots = cards => (cards||[]).map((c,i)=>({i, c, s:slotOf(c)}));
    which is what lets the loadout screen and the auto-equipper share it. */
 /* CR 4.1.4 / 4.1.4a — "A player may select up to one arena-card for each of their arms, chest, head, legs, and weapon
    zones": a second piece for an armour slot evicts the first, and the hands hold what `handsUsed` allows. */
+/* ONE PIECE PER ARMOUR ZONE (P5f2): the eviction below.
+   CR 3.2.2 (verbatim): "An arms zone can only contain up to one object which is equipped to that zone."
+   CR 3.5.2 (verbatim): "A chest zone can only contain up to one object which is equipped to that zone." */
 function applyPick(list, sel, i){
   const item = idx => list.find(x=>x.i===idx);
   if(sel.includes(i)){
@@ -981,6 +984,10 @@ function buildSide(h, d, db, opts, rng, ctr){
      action that names a hidden uid (a sealed pick going back to the deck)
      would tell the foe what it was. Numbered in dealt order, a uid says only
      where the card sat when the game began, which the private seed hides. */
+  /* THE STARTING DECK STARTS IN THE DECK ZONE (P5f2): shuffled, face down, an ordered list with its top first.
+     CR 3.7.6 (verbatim): "A player's starting deck starts the game in their deck zone."
+     CR 3.7.5 (verbatim): "Objects in the deck zone are placed face down in an ordered uniform pile."
+     CR 3.7.2 (verbatim): "A deck zone can only contain its owner's deck-cards." */
   const deck = _pd.arr.map(c => ({...c, uid: ++ctr.n}));
   if(_si) _si = {..._si, uid: ++ctr.n};
   if(_sgc) _sgc = {..._sgc, uid: ++ctr.n};
@@ -990,6 +997,9 @@ function buildSide(h, d, db, opts, rng, ctr){
      the WORN value rather than the base. Halve first, wear from there. */
   const gearAll = d.gear.map((e,gi)=>Object.assign(
     halveCard(resolveEntry(db,e,saSet), _ab.halveBase), {gi,uid:++ctr.n,used:false}));
+  /* THE LOADOUT IS EQUIPPED AT THE START OF THE GAME (P5f2): the pieces the seat picked, each to its own zone.
+     CR 3.2.3 (verbatim): "A player may equip an arms card to their arms zone at the start of the game."
+     CR 3.5.3 (verbatim): "A player may equip a chest card to their chest zone at the start of the game." */
   const gear = o.gearIdx ? gearAll.filter(x=>o.gearIdx.includes(x.gi)) : gearAll;
   gear.forEach(equipPiece);
   const _atk = deck.filter(isAttack);

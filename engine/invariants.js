@@ -49,22 +49,38 @@
       and weapon zones."
    CR 3.0.5b (verbatim): "The arsenal, banished, deck, graveyard, hand, pitch, and stack zones are not part of the
       arena." */
+/* EACH ZONE'S OWN DEFINITION (P5f2): public or private (`pub`; `view.js` hides a private zone's cards from the other
+   seat), in the arena or out, owned by a player or shared. Each zone's TERM is its key here: "graveyard" is the
+   graveyard zone.
+   CR 3.2.1 (verbatim): "An arms zone is a public equipment zone in the arena, owned by a player."
+   CR 3.3.1 (verbatim): "An arsenal zone is a private zone outside the arena, owned by a player."
+   CR 3.4.1 (verbatim): "A banished zone is a public zone outside the arena, owned by a player."
+   CR 3.5.1 (verbatim): "A chest zone is a public equipment zone in the arena, owned by a player."
+   CR 3.6.1 (verbatim): "The combat chain zone is a public zone in the arena. There is only one combat chain zone,
+      shared by all players, and it does not have an owner."
+   CR 3.7.1 (verbatim): "A deck zone is a private zone outside the arena, owned by a player."
+   CR 3.8.1 (verbatim): "A graveyard zone is a public zone outside the arena, owned by a player."
+   CR 3.9.1 (verbatim): "A hand zone is a private zone outside the arena, owned by a player."
+   CR 3.6.3 (verbatim): "The term "combat chain" refers to the combat chain zone."
+   CR 3.7.3 (verbatim): "The term "deck" refers to the deck zone."
+   CR 3.8.3 (verbatim): "The term "graveyard" refers to the graveyard zone."
+   CR 3.9.3 (verbatim): "The term "hand" refers to the hand zone." */
 const CR_ZONES = {
-  arms:     {field: "gear",       owned: true,  arena: true},
-  arsenal:  {field: "arsenal",    owned: true,  arena: false},
-  banished: {field: "banish",     owned: true,  arena: false},
-  chest:    {field: "gear",       owned: true,  arena: true},
-  "combat chain": {field: "chainCards", owned: false, arena: true},
-  deck:     {field: "deck",       owned: true,  arena: false},
-  graveyard:{field: "grave",      owned: true,  arena: false},
-  hand:     {field: "hand",       owned: true,  arena: false},
-  head:     {field: "gear",       owned: true,  arena: true},
-  hero:     {field: "hero",       owned: true,  arena: true},
-  legs:     {field: "gear",       owned: true,  arena: true},
-  permanent:{field: "board",      owned: false, arena: true},
-  pitch:    {field: "pitch",      owned: true,  arena: false},
-  stack:    {field: "stack",      owned: false, arena: false},
-  weapon:   {field: "gear",       owned: true,  arena: true}
+  arms:     {field: "gear",       owned: true,  arena: true, pub: true},
+  arsenal:  {field: "arsenal",    owned: true,  arena: false, pub: false},
+  banished: {field: "banish",     owned: true,  arena: false, pub: true},
+  chest:    {field: "gear",       owned: true,  arena: true, pub: true},
+  "combat chain": {field: "chainCards", owned: false, arena: true, pub: true},
+  deck:     {field: "deck",       owned: true,  arena: false, pub: false},
+  graveyard:{field: "grave",      owned: true,  arena: false, pub: true},
+  hand:     {field: "hand",       owned: true,  arena: false, pub: false},
+  head:     {field: "gear",       owned: true,  arena: true, pub: true},
+  hero:     {field: "hero",       owned: true,  arena: true, pub: true},
+  legs:     {field: "gear",       owned: true,  arena: true, pub: true},
+  permanent:{field: "board",      owned: false, arena: true, pub: true},
+  pitch:    {field: "pitch",      owned: true,  arena: false, pub: true},
+  stack:    {field: "stack",      owned: false, arena: false, pub: true},
+  weapon:   {field: "gear",       owned: true,  arena: true, pub: true}
 };
 
 /* Zones that hold an ARRAY of cards. `arsenal` is deliberately absent:
@@ -400,6 +416,10 @@ function check(game){
        a close fires it, an arcane display link does not. Found by hiring
        a judge to read the WARN band in `tools/tournament.js` — nothing
        in this project had ever read it. */
+    /* CR 3.6.2: the chain holds cards (an attack-proxy rides as the card it stands for) — nothing else. */
+    for(const e of (game.chainCards || []))
+      if(!e || !e.card || e.card.uid == null || !e.card.name)
+        warn("CHAIN-NON-CARD", "the combat chain holds an entry that is not a card", "chainCards");
     if(!game.chainOpen && (game.chainCards || []).length)
       warn("CHAIN-CLOSED-WITH-LINKS",
            "the chain is closed but " + game.chainCards.length + " card(s) are still on it — "

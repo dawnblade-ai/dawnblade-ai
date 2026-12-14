@@ -250,6 +250,10 @@ const defendingPlayer = g => other(attackingPlayer(g));
 /* ---- the combat chain ------------------------------------------------ */
 /* An attack is layered by the turn player. The defending player is the
    other side — stated once, here, so no call site has to assume "dummy". */
+/* THE CHAIN OPENS WITH THE ATTACK (P5f2), and `breakChain` below closes it (`chainOpen`); `invariants.js` warns on a
+   card left on a closed chain, or on a chain entry that is not a card.
+   CR 3.6.4 (verbatim): "The combat chain is "open" during combat - otherwise it is "closed.""
+   CR 3.6.2 (verbatim): "The combat chain zone can only contain cards and attack-proxies." */
 function declareAttack(g, attacker){
   const a = attacker != null ? attacker : g.turnPlayer;
   /* CR 7.2 — the ATTACK step gives priority to the turn-player. Note the
