@@ -1,5 +1,33 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 101 — CEO session_013xG9xC7odyvQ6Pexghfc4D, 2026-12-14, at v8.25)
+
+**MODEL: opus · EFFORT: high · NOW: P5f — CR gaps, chapter 3 section 0 (zones: general; 31 GAPs). Chapter 3 has 96: split P5f 3.0 / P5f2 3.1–3.9 / P5f3 3.10–3.16.**
+
+**DONE (handoff 101): P5e2, v8.25 LIVE. Chapter 2 closed** (41 GAP -> 0). One fix: CR 2.15.6a lists Demi-Hero as a TYPE; types.js
+had it in SUBTYPES (the six Agents had no type; the type-line fallback read "Demi-Hero" as Hero) — now in `CARD_TYPES` before Hero.
+Quotes at: cards.js `mapDbCard` (2.8.2/2.8.4/2.9.2/2.12.1-3), judge.js `paySum` (2.8.1), effects.js `basePowOf` (2.9.2a),
+`effPowerNow` (2.9.1/2.9.3), Fealty grant (2.11.5) and reprieve `if(sp.spare)` (2.12.3b); types.js `CARD_TYPES` (2.15.x),
+`PERMANENT_SUBTYPES` (2.10.x), `known` (2.11.2/2.11.3/2.14.1a); parser.js `CLASS_TALENT_WORDS` (2.11.6b), `selfRe` (2.12.3a),
+Cosmo (2.15.5); build.js `buildSide` (2.11.1), `agentsOf` (2.13.1-3a). New `test/cr2b.test.js` (6 drills); numbers added to drills in
+cr1d (payment), basepow, fealty x2, cr1 (card-pool). Stated: `unmodified-pitch-and-subtypes`, `ability-layer-types`, `agents-read-by-type-not-trait`.
+Pins: approx 105 records, 61 stated; crindex 553 / 467 guarded / 83 drill-only. Seven sabotages caught.
+Gate: 5298 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0/0/0; chaos clean; server v398 stamped v8.25; livecheck ALL PASS.
+**Learned:** the pool prints a subtype the CR lists nowhere: Disease (the three pox tokens) — cr2b's `UNLISTED`. The inserter is
+`$SP/insert.js` + a `sites.json` of {file, anchor, heading, rules} (14 sites in one call; rebuild it: wrap at 118, quotes from
+`data/cr.js` rows, `/* HEADING` then `   CR n (verbatim): "…"` with 6-space continuation, ` */` on the last line, inserted before
+the anchor's line at its indent). A sabotage runner (`$SP/sabotage.js`: [file, unique anchor, replacement, test]) did 7 in one call.
+
+**NOW — P5f (opus · high):** `sed -n "/^## Chapter 3/,/^## Chapter 4/p" CR-COVERAGE.md` → 3.0's GAPs: 3.0.1/3.0.1a (the 15 zones —
+view.js `ZONES` ~104, invariants.js `LIST_ZONES` ~41 and `census` ~58), 3.0.2 (each player's own zones: sides.js `makeSide`),
+3.0.3/3.0.3a/3.0.4e (public/private — view.js `hiddenFrom` ~184, `CARRIERS` ~88; HIDDEN-HANDS.md), 3.0.5/3.0.5a/b (the arena =
+arms…weapon zones: game.js `slotOf` ~72, sides' `gear`/`board`), 3.0.7/3.0.7a/b (a moved object is a new object: prompts.js
+`moveCards` ~1224, effects.js `sweepArena` ~10985; tokens cease to exist), 3.0.8/3.0.8a (private→public reveal), 3.0.10a–c,
+3.0.11/3.0.12/3.0.12a (clear = owner's graveyard), 3.0.13 (unowned zone refs), 3.0.14/3.0.14a–e (sub-cards: soul? `under`?
+grep "under" — likely a stated record). Same recipe: inserter, drills in a new `test/cr3a.test.js` (cr2b's `step`/`walk`/`one`),
+stated records + probes (approx.test.js record pin ~311, stated pin ~388), `node tools/cr-census.js` + `node tools/crindex.js`,
+re-pin test/crindex.test.js ~190, sabotage runner. THEN P5f2 (3.1–3.9), P5f3 (3.10–3.16), then P12.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 100 — CEO session_013xG9xCDGoPXVVZcHkxmTm6, 2026-12-14, at v8.24)
 
 **MODEL: opus · EFFORT: high · NOW: P5e2 — CR gaps, chapter 2 sections 8 to 15 (pitch, power, subtypes, supertypes, text box, traits, type box, types; 41 GAPs).**
