@@ -1,3 +1,20 @@
+## v8.23 — CR chapter 1, sections 12 to 15: numbers, assets, costs and counters (P5d3)
+
+- **The fifty-one rules of chapter 1, sections 12 to 15, that the census listed as GAP are 0: chapter 1 has none
+  left** (98 -> 51 -> 0). One play fix: an effect that grants action points grants none off its player's action phase
+  (the other seat's turn, a start or end phase), as the rules say; no pool card reached it in play. Every other rule
+  the engine obeys is now quoted verbatim at the site that does it. New `test/cr1d.test.js` (6 drills): each printed
+  symbol ({p} {d} {h} {r} {i} {t} {u}, and a +1{p} counter) is read as its property; action points, resources and
+  life are gained by their effects, and an action point only in the action phase; a payment that is short is refused,
+  a pitched card moves to the pitch zone and gains its value, a card the cost does not need is refused; a Chi pays a
+  resource cost; a cost of 0 is paid with no payment opened; a declared X stays on its card until it resolves. Drills
+  already beside their cards now name their rules: Lyath's and Walk in My Shoes' rounding (1.12.1a), Ice Eternal's X
+  (1.12.1b to 1.12.2a), the Agents' life of * (1.12.3), Enigma's Chi and counter (1.13.5, 1.14.2c, 1.15.1, 1.15.2,
+  1.12.4f), Cosmo's +1{p} counter (1.15.2a), Carrion Crown's discard cost (1.14.4, 1.14.4b). Five sabotages caught.
+- **Ledger:** new stated `costs-the-pool-never-mixes` (no Y or Z, no life cost, no pitch trigger, no replaced cost
+  event; an action point spent at resolution; two-effect costs paid in printed order) and `counters-never-diametric`
+  (the pool's counters are +1{p} and -1{d} only). Each probe scans the pinned pool.
+
 ## v8.22 — CR chapter 1, sections 8 to 11: effects, events, game state and priority (P5d2)
 
 - **The forty-seven rules of chapter 1, sections 8 to 11, that the census listed as GAP are 0** (chapter 1: 98 -> 51).

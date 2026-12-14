@@ -114,7 +114,7 @@ test("the whole card: the mint, and the count behind the fusion gate", {skip}, (
 
 /* ---- 3. THE QUESTION ----------------------------------------------------- */
 
-test("the question comes BEFORE the payment, bounded by what the seat could raise (CR 5.1.3a)", {skip}, () => {
+test("the question comes BEFORE the payment, bounded by what the seat could raise, floored (CR 5.1.3a, 1.12.1a)", {skip}, () => {
   const r = play(table({res: 4}));
   const p = r.state.pending;
   assert.equal(p && p.kind, "xval", "no X was asked — the payment cannot know what it is paying for");
@@ -128,7 +128,7 @@ test("the question comes BEFORE the payment, bounded by what the seat could rais
   assert.equal(play(table({res: 3})).state.pending.max, 1);
 });
 
-test("the answer is an integer in range, and the question freezes everything else", {skip}, () => {
+test("the answer is an integer in range, and the question freezes everything else (CR 1.12.1b, 1.12.2)", {skip}, () => {
   const n = play(table({res: 4})).state;
   for(const x of [3, -1, 1.5, "2", null, true])
     assert.match(String(J.legal(n, {t: "xval", x}, 0)), /whole number from 0 to 2/,
@@ -162,7 +162,7 @@ test("X = 0 creates NONE and costs nothing — the card is legal to play for not
   assert.equal(n.sides[0].res, 4);
 });
 
-test("a mint with NO declared X creates none — inert, never free (v2.04)", {skip}, () => {
+test("a mint with NO declared X creates none — inert, never free (v2.04; CR 1.12.2a)", {skip}, () => {
   /* The route every play takes asks the question, so this is the guard for
      a state that arrived some other way. */
   const g = table({res: 4});

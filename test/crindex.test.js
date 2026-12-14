@@ -172,11 +172,15 @@ test("crindex — the verdict counts are pinned", () => {
      (paytoll, latecond, defstatic, takecensus, costtax, priority); the new drill-only fifteen are named by the
      `effect-forms-the-pool-lacks`, `events-the-pool-never-splits` and `state-actions-asked-where-they-happen` probes'
      messages in test/approx.test.js. */
-  assert.equal(rs.length, 421, "the number of distinct CR rules this project cites moved");
+  /* 421 -> 472, 354 -> 397 guarded and 64 -> 72 drill-only AT v8.23 (P5d3, chapter 1 sections 12 to 15): numbers,
+     assets, costs and counters, each cited at its engine site and driven in test/cr1d.test.js or beside its card
+     (iceeternal, lyath, walkinmyshoes, arakni, chi, cosmo, carrion); the new drill-only eight are named by the
+     `costs-the-pool-never-mixes` and `counters-never-diametric` probes' messages in test/approx.test.js. */
+  assert.equal(rs.length, 472, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  354, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  397, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 64, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 72, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

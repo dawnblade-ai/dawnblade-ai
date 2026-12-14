@@ -283,7 +283,7 @@ test("the Agent set is exactly six, and derived rather than listed", {skip}, () 
   assert.deepEqual(B.agentsOf(H.db(), ""), [], "and an absent class names nobody");
 });
 
-test("every Agent is life-`*` and intellect 4, which is why only the ABILITY swaps", {skip}, () => {
+test("every Agent is life-`*` and intellect 4, which is why only the ABILITY swaps (CR 1.12.3, 1.12.3a)", {skip}, () => {
   /* THE MEASUREMENT THE WHOLE BUILD RESTS ON. If an Agent printed its own
      life, becoming one would be a different and much larger mechanic. */
   const b = build("arakni");
@@ -388,7 +388,7 @@ test("DRIVEN: the pick is SEEDED and the rng is stored back", {skip}, () => {
   assert.ok(c.game.builds[0].heroRec.n, "the control seed produced one at all");
 });
 
-test("DRIVEN: the ability swaps and the rest of the build does NOT", {skip}, () => {
+test("DRIVEN: the ability swaps and the rest of the build does NOT — a life of * is the life the effect carries (CR 1.12.3, 1.12.3b)", {skip}, () => {
   /* THE WHOLE CLAIM, in one assertion each way. Her stealth passive is
      GONE while she is an Agent — which is what the cards say: you have the
      Agent's ability, not your own — and her life, intellect and deck are

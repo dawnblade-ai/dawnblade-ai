@@ -522,6 +522,13 @@ const markTop = deck => (deck || []).map((c, j) => j === 0 ? markKnown(c, "_kt")
      3.1.1a "The arsenal, banished, deck, graveyard, hand, pitch, and
      stack zones are not part of the arena."
 
+   COUNTERS (P5d3): a counter is a marker on a public object, kept by kind and count (steam, rust, aim, verse, +1{p}),
+   never an object of its own. Driven in test/chi.test.js.
+   CR 1.15.1 (verbatim): "A counter is a physical marker placed on any public object. A counter is not an object and
+      does not have properties. The identity of a counter is defined by its name, or its numerical value and symbol.
+      Counters with the same name, or value and symbol, are functionally identical and interchangeable."
+   CR 1.15.2 (verbatim): "When a counter is on an object, it modifies its properties and/or interacts with effects."
+
    Counters live in ONE bag per side, `sd.counters`, keyed by the card's
    uid — and a uid survives every zone move, so a Malefic Incantation
    bounced to hand kept its verse counters in the bag and re-entered on

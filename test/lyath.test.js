@@ -66,7 +66,7 @@ test("the printing's own example: 5 becomes 3", {skip}, () => {
   assert.equal(bravado.power, 3);
 });
 
-test("ceil, across every value his list actually prints", {skip}, () => {
+test("ceil, across every value his list actually prints (CR 1.12.1, 1.12.1a)", {skip}, () => {
   /* HIS OWN VALUES ARE THE FIXTURE, so a rounding change is measured
      against real cards rather than against arithmetic. 1 and 0 are the
      ones that catch a floor: ceil(1/2) is 1 and floor is 0, which would

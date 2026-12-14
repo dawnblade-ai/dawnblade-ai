@@ -743,6 +743,28 @@ const APPROX = {
       "No pool card prints unique or bind, and the pool's looks (Compass of Sunken Depths, On the Horizon, Scout the "+
       "Periphery, Spire Sniping) are one-shot. The probe pins all of that."},
 
+"costs-the-pool-never-mixes": {
+  status:"stated", cr:"CR 1.12.2c CR 1.14.2a CR 1.14.2e CR 1.14.2f CR 1.14.3c CR 1.14.4a CR 1.14.4c", board:"both", since:"v8.23", swept:"v8.23",
+  claim:"Costs are paid one kind at a time: the payment pays resources and Chi together (a Chi is a resource, CR "+
+        "1.13.5b), and the action point of an action card is spent when the card resolves, not while it is played "+
+        "(CR 1.14.2a, 1.14.2f). A cost that generates two effects is paid in its printed order, with no order "+
+        "declared (CR 1.14.4a). A life cost (CR 1.14.2e), a second or third undefined value Y or Z (CR 1.12.2c), a "+
+        "trigger or replacement on pitching (CR 1.14.3c) and a cost's event replaced so it cannot resolve "+
+        "(CR 1.14.4c) are not built as rules of their own.",
+  why:"No pool card prints a {h} cost, a Y or a Z, a pitch trigger, a replacement of a destroy, discard or banish, "+
+      "or anything that takes a card off the stack before it resolves (which is when an action point spent at "+
+      "resolution would differ from one spent at play). The pool's two-effect costs (Carrion Crown, Goldkiss Rum, "+
+      "Gravy Bones, Prism, Advent of Thrones, Talishar, the Lost Prince) cannot fail one half and pay the other, "+
+      "so their order changes no outcome. The probe scans the pinned pool for each, so a re-pin that brings one in "+
+      "turns it red."},
+
+"counters-never-diametric": {
+  status:"stated", cr:"CR 1.15.4", board:"both", since:"v8.23", swept:"v8.23",
+  claim:"The counter bag keeps a count per kind (`sd.counters`), and no rule sets a counter against its opposite: "+
+        "a diametrically opposing counter (CR 1.15.4) is never built.",
+  why:"The pool's numbered counters are +1{p} and -1{d} only (no -N{p} and no +N{d}), so no object can carry two "+
+      "diametrically opposing counters. The probe pins it."},
+
 "one-game-two-seats": {
   status:"stated", cr:"CR 4.0.2 CR 4.5.1a", board:"table", since:"v8.08", swept:"v8.08",
   claim:"A table game is one game between exactly two seats; a match (CR 4.0.2) is a rematch dealt as a new "+

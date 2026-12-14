@@ -334,7 +334,7 @@ test("the discount is spent by name, and the record clears with the turn", {skip
     "the swing is recorded by NAME, not by uid — a second copy spends it too");
 });
 
-test("DRIVEN: a +1{p} counter makes it 2, and it goes again", {skip}, () => {
+test("DRIVEN: a +1{p} counter makes it 2, and it goes again (CR 1.15.2, 1.15.2a)", {skip}, () => {
   /* COSMO'S SECOND SENTENCE, and Enigma's deck is where the counters come
      from — Astral Etchings, Uphold Tradition, Spectral Manifestations all
      put +1{p} on an aura with ward. Go again is a GAIN (CR 5.3.5), so the

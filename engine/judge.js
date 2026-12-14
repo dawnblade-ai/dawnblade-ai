@@ -195,6 +195,15 @@ function abCostWhy(sd, ab, ctx){
      rules never allowed (v3.11), which is the shape every cost above is
      here for. `promptFilter` is the same matcher the CHARGE will use, so
      the two cannot disagree about what pays. */
+  /* AN EFFECT-COST (P5d3): a discard cost is an effect the seat must be able to generate: with no card in hand that
+     can pay it, the activation is refused before it starts. Driven in test/carrion.test.js.
+     CR 1.14.4 (verbatim): "An effect-cost is a cost that requires payment in the form of generating one or more
+        effects. To pay an effect-cost, the player must be able to successfully generate and resolve the specified
+        costs."
+     CR 1.14.4b (verbatim): "Before the effect-cost is paid, if any of the effects cannot be generated due to a rule
+        or effect, or the effects cannot resolve successfully based on the current game state, the cost cannot be paid
+        and the game state is reversed to before the cost is paid. If the effect-cost is mandatory and part of another
+        action, the entire action is reversed.." */
   const _dc = PR.abDiscardCost(ab);
   if(_dc && !PR.handFree(sd).some(PM.promptFilter(_dc)))   /* a declared defender cannot pay (CR 7.3.2d, Alpha M6) */
   {
@@ -1220,6 +1229,25 @@ function legalBody(g, a, seat){
       if(g._discCostUid != null && a.uid === g._discCostUid) return "that card is already spent on the discard";
       return null;
     }
+    /* AN ASSET-COST IS PAID IN FULL OR NOT AT ALL (P5d3): the payment confirms only when what is floating plus what
+       is pitched reaches the cost, and a Chi cost only when the Chi part does; short, it is refused, and `payCancel`
+       returns the play to where it began. Driven in test/cr1d.test.js and test/chi.test.js.
+       CR 1.14.1 (verbatim): "A cost is the requirement of payment from a player incurred by playing a card,
+          activating an ability, or resolving/applying an effect. A cost requires the payment of assets (asset-costs)
+          and/or the successful resolution of effects (effect-costs)."
+       CR 1.14.2 (verbatim): "An asset-cost is a cost that requires the payment of one or more assets. To pay an
+          asset-cost as a player, the player must have or gain assets of the appropriate type equal to, or greater
+          than, the cost to be paid; then those the asset-cost amounts are subtracted from the player's assets and the
+          cost is considered paid."
+       CR 1.14.2b (verbatim): "If a player does not have enough assets and does not gain any additional assets to pay
+          an asset-cost, the cost cannot be paid and the game state is reversed to before the cost is paid. If the
+          asset-cost is mandatory and part of another action, the entire action is reversed.."
+       CR 1.14.2c (verbatim): "To pay a chi point cost, the player must use chi points. If they have fewer chi points
+          than required, the player may pitch cards one at a time until they have enough chi points to pay the cost."
+       CR 1.14.2d (verbatim): "To pay a resource point cost, the player must use resource points and chi points. If
+          they have fewer resource points and chi points than required, the player may pitch cards one at a time until
+          they have enough resource points and chi points to pay the cost, then the cost is paid. The player must use
+          all of their chi points before using any of their resource points to pay a resource point cost." */
     if(a.t === "payConfirm"){
       const have = at(g, seat).res + paySum(at(g, seat));
       if(have < p.need) return "still " + (p.need - have) + " short";
@@ -1289,6 +1317,13 @@ function legalBody(g, a, seat){
      the pending — computed when the question was asked, off the same
      ceiling a payment would reach — so a wire answer past it is refused
      rather than opening a payment nobody can finish. */
+  /* X IS DEFINED HERE (P5d3): a card whose cost prints X carries it undefined until the seat declares it, and the
+     declaration is a whole number from 0 to what the seat can pay. Driven in test/iceeternal.test.js.
+     CR 1.12.1b (verbatim): "If a rule or effect requires a player to choose a number, the number selected must be a
+        non-negative integer - zero and above. If it requires the player to choose "up to" a number, the number
+        selected must be between zero and the specified number, inclusive."
+     CR 1.12.2 (verbatim): "The letter X is used to represent a value that starts undefined and is defined later by a
+        rule or effect." */
   if(p && p.kind === "xval"){
     if(a.t !== "xval") return "declare X for " + p.card.name + " first";
     /* a null bound: a lean seat's copy of its FOE's question (view.js withholds the owner's reach); the owner
@@ -4681,6 +4716,10 @@ function doPlay(g, a, seat){
     const cx0 = zone === "arsenal" ? sdx.arsenal : (sdx[zone] || [])[find(sdx[zone] || [], a.uid)];
     if(cx0 && cx0.cx && g._x == null){
       const base = effCost(cx0, sdx, PR.costCtx(g, seat));
+      /* ROUNDED TOWARD ZERO (P5d3): the most X a seat can pay is its reach divided by the X count, a fraction the
+         rule does not round, so it is floored (3 floating pays XX up to X = 1). Driven in test/iceeternal.test.js.
+         CR 1.12.1a (verbatim): "If a rule or effect would calculate a fractional number and does not specify to round
+            up or down, the number is rounded towards zero." */
       const max = Math.max(0, Math.floor(((sdx.res || 0) + payCeiling(sdx, cx0) - base) / cx0.cx));
       return say({...g, pending: {kind: "xval", seat, card: cx0, from: zone,
                                   target: a.target, max, per: cx0.cx}},
@@ -4704,6 +4743,10 @@ function doPlay(g, a, seat){
   /* PITCHING IS ON DEMAND, NEVER PROACTIVE (ruling, 2026-08-01): you
      cannot pitch to bank resources. The pool is filled only when a cost
      exceeds what you hold, and then you may pitch OR cancel. */
+  /* A COST OF 0 IS STILL A COST (P5d3): a payment opens only when the cost is more than the pool holds, so a cost of
+     0 (or one reduced to 0) is paid with nothing pitched and the card is played. Driven in test/cr1d.test.js.
+     CR 1.14.5 (verbatim): "A cost that is represented by "0," or a cost in which all asset-costs are reduced to zero
+        and there are no effect-costs, is still considered a cost which is paid by acknowledging the zero cost." */
   if(cost > sd.res){
     /* A LOG LINE IS READ BY BOTH SEATS, SO IT NAMES THE SEAT (v2.83). This
        said "you hold 0" for whichever side was paying, so the dummy's own
@@ -5008,6 +5051,11 @@ function doPayCancel(g, seat){
   return say(n, "Payment cancelled.");
 }
 
+/* PITCHING (P5d3): each selected card moves from the hand to the pitch zone and its pitch value is gained as
+   resources. Driven in test/cr1d.test.js.
+   CR 1.14.3 (verbatim): "To pitch a card as a player, the player moves the card from their hand to the pitch zone and
+      gains assets. The pitch property of a card determines what type and how many assets a player gains when the card
+      is pitched." */
 function doPayConfirm(g, seat){
   const p = g.pending;
   const sd = at(g, seat);
@@ -5606,6 +5654,11 @@ function doBoost(g, a, seat){
    outcome of the window is the one this produces. It is also what keeps
    the change invisible to every game in which neither seat holds an
    instant-speed answer. */
+/* X STAYS DEFINED WITH ITS CARD (P5d3): a declared X rides on the card's layer (`decl._x`) while the card waits on
+   the stack, and is spent when it resolves and the card leaves for the graveyard, where it is a new object (CR
+   3.0.9). Driven in test/cr1d.test.js.
+   CR 1.12.2b (verbatim): "If an object has a property with the value X, and the value of X is defined, it remains
+      defined until the object ceases to exist." */
 const HELD_DECL = ["_half", "_doBoost", "_addPaid", "_fuseUid", "_chargeUids", "_x", "_discCostUid", "_addDiscPaid", "_soulCostUids", "_actTarget", "_usurpUid", "_banCostUid", "_destroyUid"];
 const HELD_LIFT = {hand: 1, arsenal: 1, grave: 1, banish: 1};
 /* WHICH PLAYS WAIT: everything at ACTION speed. A card played in the

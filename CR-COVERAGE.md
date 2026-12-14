@@ -20,7 +20,7 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 
 | chapter | rules | not relevant | guarded | approx-ledger | cited-only | drill-only | GAP |
 |---|---|---|---|---|---|---|---|
-| 1 Game Concepts | 219 | 2 | 109 | 57 | 0 | 0 | 51 |
+| 1 Game Concepts | 219 | 2 | 152 | 65 | 0 | 0 | 0 |
 | 2 Object Properties | 98 | 0 | 4 | 2 | 0 | 4 | 88 |
 | 3 Zones | 109 | 1 | 10 | 2 | 0 | 0 | 96 |
 | 4 Game Structure | 64 | 0 | 38 | 25 | 1 | 0 | 0 |
@@ -29,7 +29,7 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 37 | 7 | 0 | 4 | 291 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 366 | 195 | 1 | 13 | 526 |
+| **all** | 1203 | 102 | 409 | 203 | 1 | 13 | 475 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -48,65 +48,9 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 1 — Game Concepts
 
-**guarded (109):** 1.0.1, 1.0.1a, 1.0.2, 1.0.2a (via 1.0.2), 1.0.2b (via 1.0.2), 1.1.1, 1.1.1a, 1.1.2, 1.1.2a, 1.1.2b, 1.1.3, 1.1.3b, 1.1.4, 1.1.4a, 1.1.5, 1.1.6, 1.2.1, 1.2.1a, 1.2.1b, 1.2.2, 1.2.2a, 1.2.2b, 1.2.2c, 1.2.2d, 1.2.2e, 1.2.2f, 1.2.2g, 1.2.2h (via 1.2.2), 1.2.4, 1.3.1, 1.3.1a, 1.3.1b, 1.3.2, 1.3.2a, 1.3.2b, 1.3.2c, 1.3.2d, 1.3.3, 1.3.3a, 1.3.3b, 1.4.1, 1.4.1a, 1.4.1b, 1.4.2, 1.4.2a, 1.4.3, 1.4.3a, 1.4.3b, 1.4.3d, 1.4.3e, 1.4.5a, 1.6.1, 1.6.1a, 1.6.1b, 1.6.2, 1.6.2a, 1.6.2b, 1.7.1, 1.7.1a, 1.7.1b, 1.7.2, 1.7.3, 1.7.3a, 1.7.3b, 1.7.3c, 1.7.4, 1.7.4a, 1.7.4b, 1.7.4c, 1.7.4e, 1.7.4f, 1.7.4g, 1.7.4h, 1.7.4i, 1.7.5, 1.7.5d, 1.7.6, 1.7.6b, 1.7.6c, 1.7.7, 1.8.1, 1.8.1a, 1.8.1b, 1.8.2, 1.8.3 (via 1.8.3a), 1.8.3a, 1.8.3b, 1.8.4, 1.8.4b, 1.8.4c, 1.8.6, 1.8.7, 1.8.7a, 1.8.10, 1.9.1, 1.10.1, 1.10.2, 1.10.2a, 1.10.3, 1.10.3a, 1.10.3b, 1.10.3c, 1.11.1, 1.11.2, 1.11.3, 1.11.4, 1.11.4a, 1.11.5, 1.15.3
+**guarded (152):** 1.0.1, 1.0.1a, 1.0.2, 1.0.2a (via 1.0.2), 1.0.2b (via 1.0.2), 1.1.1, 1.1.1a, 1.1.2, 1.1.2a, 1.1.2b, 1.1.3, 1.1.3b, 1.1.4, 1.1.4a, 1.1.5, 1.1.6, 1.2.1, 1.2.1a, 1.2.1b, 1.2.2, 1.2.2a, 1.2.2b, 1.2.2c, 1.2.2d, 1.2.2e, 1.2.2f, 1.2.2g, 1.2.2h (via 1.2.2), 1.2.4, 1.3.1, 1.3.1a, 1.3.1b, 1.3.2, 1.3.2a, 1.3.2b, 1.3.2c, 1.3.2d, 1.3.3, 1.3.3a, 1.3.3b, 1.4.1, 1.4.1a, 1.4.1b, 1.4.2, 1.4.2a, 1.4.3, 1.4.3a, 1.4.3b, 1.4.3d, 1.4.3e, 1.4.5a, 1.6.1, 1.6.1a, 1.6.1b, 1.6.2, 1.6.2a, 1.6.2b, 1.7.1, 1.7.1a, 1.7.1b, 1.7.2, 1.7.3, 1.7.3a, 1.7.3b, 1.7.3c, 1.7.4, 1.7.4a, 1.7.4b, 1.7.4c, 1.7.4e, 1.7.4f, 1.7.4g, 1.7.4h, 1.7.4i, 1.7.5, 1.7.5d, 1.7.6, 1.7.6b, 1.7.6c, 1.7.7, 1.8.1, 1.8.1a, 1.8.1b, 1.8.2, 1.8.3 (via 1.8.3a), 1.8.3a, 1.8.3b, 1.8.4, 1.8.4b, 1.8.4c, 1.8.6, 1.8.7, 1.8.7a, 1.8.10, 1.9.1, 1.10.1, 1.10.2, 1.10.2a, 1.10.3, 1.10.3a, 1.10.3b, 1.10.3c, 1.11.1, 1.11.2, 1.11.3, 1.11.4, 1.11.4a, 1.11.5, 1.12.1, 1.12.1a, 1.12.1b, 1.12.2, 1.12.2a, 1.12.2b, 1.12.3, 1.12.3a, 1.12.3b, 1.12.4, 1.12.4a, 1.12.4b, 1.12.4c, 1.12.4d, 1.12.4e, 1.12.4f, 1.12.4g, 1.12.4h, 1.13.1, 1.13.2, 1.13.2a, 1.13.2b, 1.13.3, 1.13.3a, 1.13.4, 1.13.4a, 1.13.5, 1.13.5a, 1.13.5b, 1.14.1, 1.14.2, 1.14.2b, 1.14.2c, 1.14.2d, 1.14.3, 1.14.3a, 1.14.3b, 1.14.4, 1.14.4b, 1.14.5, 1.15.1, 1.15.2, 1.15.2a, 1.15.3
 
-**approx-ledger (57):** 1.1.3a, 1.2.3, 1.2.3a, 1.2.3b, 1.2.3c, 1.2.3d, 1.3.4, 1.4.3c, 1.4.4, 1.4.4a, 1.4.4b, 1.4.5, 1.4.5b (via 1.4.5), 1.4.5c (via 1.4.5), 1.4.6, 1.5.1, 1.5.1a, 1.5.2, 1.5.3, 1.6.2c, 1.7.4d, 1.7.4j, 1.7.5a, 1.7.5b, 1.7.5c, 1.7.5e, 1.7.6a, 1.8.4a, 1.8.4d, 1.8.5, 1.8.5a (via 1.8.5), 1.8.5b (via 1.8.5), 1.8.5c (via 1.8.5), 1.8.5d (via 1.8.5), 1.8.5e (via 1.8.5), 1.8.5f (via 1.8.5), 1.8.6a, 1.8.6b, 1.8.6c, 1.8.6d, 1.8.8, 1.8.9, 1.8.10a, 1.9.1a, 1.9.1b, 1.9.1c, 1.9.2, 1.9.2a, 1.9.2b, 1.9.2c, 1.9.3, 1.9.3a, 1.9.3b, 1.10.2b, 1.10.2c, 1.10.2d, 1.10.2e
-
-**GAP (51):**
-
-| rule | docs | text (first 160 characters) |
-|---|---|---|
-| 1.12.1 |  | Numbers are always integers. |
-| 1.12.1a |  | If a rule or effect would calculate a fractional number and does not specify to round up or down, the number is rounded towards zero. |
-| 1.12.1b |  | If a rule or effect requires a player to choose a number, the number selected must be a non-negative integer - zero and above. If it requires the player to cho… |
-| 1.12.2 |  | The letter X is used to represent a value that starts undefined and is defined later by a rule or effect. |
-| 1.12.2a |  | If an object has a property with the value X, and the value of X undefined, the object is still considered to have that property and the value of X is evaluate… |
-| 1.12.2b |  | If an object has a property with the value X, and the value of X is defined, it remains defined until the object ceases to exist. |
-| 1.12.2c |  | If there are two or more undefined values in the same context, the letters Y and Z may also be used to represent those undefined values. |
-| 1.12.3 |  | The asterisk symbol (*) is used to represent a value that is defined by a meta-static ability or continuous effect. |
-| 1.12.3a |  | If * is undefined, the object is still considered to have that property and the value of * is evaluated to be zero. |
-| 1.12.3b |  | If meta-static ability can be used to define the value of *, then it is evaluated according to the ability. Otherwise, if an effect defines the value of *, it … |
-| 1.12.4 |  | Symbols are typically used to represent the value of specified properties. |
-| 1.12.4a |  | The defense symbol is {d} and represents a defense value. |
-| 1.12.4b |  | The intellect symbol is {i} and represents an intellect value. |
-| 1.12.4c |  | The life symbol is {h} and represents a life value. |
-| 1.12.4d |  | The power symbol is {p} and represents a power value. It is also used to refer to physical damage. |
-| 1.12.4e |  | The resource symbol is {r} and represents a resource value. |
-| 1.12.4f |  | The chi symbol is {c} and represents a chi value. |
-| 1.12.4g |  | The tap symbol is {t} and represents the tap effect. |
-| 1.12.4h |  | The untap symbol is {u} and represents a untap effect. |
-| 1.13.1 |  | An asset is a point of a given type, owned by a player. There are four types of assets: action points, resource points, life points, and chi points. |
-| 1.13.2 |  | An action point is an asset that is typically used to play an action card and/or activate an action ability. |
-| 1.13.2a |  | A player can gain action points during their action phase from the following: at the start of their action phase, the ability go again, and effects that grant … |
-| 1.13.2b |  | A player cannot gain action points if it is not their action phase. If a player would gain an action point from a rule or effect but it is not their action pha… |
-| 1.13.3 |  | A resource point is an asset that is typically used to play cards and activate abilities. |
-| 1.13.3a |  | A player can gain resource points from the following: pitching cards during the payment of an asset-cost that requires resource points, and effects that grant … |
-| 1.13.4 |  | A life point is an asset that is paid from a player's hero's life total and is typically used to activate abilities. |
-| 1.13.4a |  | A player can gain life points from effects that increase the player's hero's life total. |
-| 1.13.5 |  | A chi point is an asset that is typically used to play cards and activate abilities. |
-| 1.13.5a |  | A player can gain chi points from the following: pitching cards during the payment of an asset-cost that requires chi or resource points. |
-| 1.13.5b |  | A chi point can be used in place of a resource point for paying resource point costs. |
-| 1.14.1 |  | A cost is the requirement of payment from a player incurred by playing a card, activating an ability, or resolving/applying an effect. A cost requires the paym… |
-| 1.14.2 |  | An asset-cost is a cost that requires the payment of one or more assets. To pay an asset-cost as a player, the player must have or gain assets of the appropria… |
-| 1.14.2a |  | If an asset-cost involves paying two or more types of assets, they must be paid in the following order: chi points, resource points, life points, action points… |
-| 1.14.2b |  | If a player does not have enough assets and does not gain any additional assets to pay an asset-cost, the cost cannot be paid and the game state is reversed to… |
-| 1.14.2c |  | To pay a chi point cost, the player must use chi points. If they have fewer chi points than required, the player may pitch cards one at a time until they have … |
-| 1.14.2d |  | To pay a resource point cost, the player must use resource points and chi points. If they have fewer resource points and chi points than required, the player m… |
-| 1.14.2e |  | To pay a life point cost, the player must use life points. |
-| 1.14.2f |  | To pay an action point cost, the player must use action points. |
-| 1.14.3 |  | To pitch a card as a player, the player moves the card from their hand to the pitch zone and gains assets. The pitch property of a card determines what type an… |
-| 1.14.3a |  | A card cannot be pitched if it does not have the pitch property. |
-| 1.14.3b |  | A player may only pitch a card if that card will gain them assets they need to pay an asset-cost or if they are instructed by an effect. |
-| 1.14.3c |  | Pitching a card is an event that can trigger and be replaced by effects. |
-| 1.14.4 |  | An effect-cost is a cost that requires payment in the form of generating one or more effects. To pay an effect-cost, the player must be able to successfully ge… |
-| 1.14.4a |  | If an effect-cost involves generating two or more effects, the player declares the order in which the effects will be generated. |
-| 1.14.4b |  | Before the effect-cost is paid, if any of the effects cannot be generated due to a rule or effect, or the effects cannot resolve successfully based on the curr… |
-| 1.14.4c |  | During the payment of an effect-cost, if the events of any effects are replaced and cannot be successfully resolved, the cost is still considered paid. |
-| 1.14.5 |  | A cost that is represented by "0," or a cost in which all asset-costs are reduced to zero and there are no effect-costs, is still considered a cost which is pa… |
-| 1.15.1 |  | A counter is a physical marker placed on any public object. A counter is not an object and does not have properties. The identity of a counter is defined by it… |
-| 1.15.2 |  | When a counter is on an object, it modifies its properties and/or interacts with effects. |
-| 1.15.2a |  | A counter with a numerical value and symbol that corresponds to an object property modifies that property of the object it is on. This modification is consider… |
-| 1.15.4 |  | If a counter would be added to an object that has a diametrically opposing counter on it, both diametrically opposing counters remain on the object. |
+**approx-ledger (65):** 1.1.3a, 1.2.3, 1.2.3a, 1.2.3b, 1.2.3c, 1.2.3d, 1.3.4, 1.4.3c, 1.4.4, 1.4.4a, 1.4.4b, 1.4.5, 1.4.5b (via 1.4.5), 1.4.5c (via 1.4.5), 1.4.6, 1.5.1, 1.5.1a, 1.5.2, 1.5.3, 1.6.2c, 1.7.4d, 1.7.4j, 1.7.5a, 1.7.5b, 1.7.5c, 1.7.5e, 1.7.6a, 1.8.4a, 1.8.4d, 1.8.5, 1.8.5a (via 1.8.5), 1.8.5b (via 1.8.5), 1.8.5c (via 1.8.5), 1.8.5d (via 1.8.5), 1.8.5e (via 1.8.5), 1.8.5f (via 1.8.5), 1.8.6a, 1.8.6b, 1.8.6c, 1.8.6d, 1.8.8, 1.8.9, 1.8.10a, 1.9.1a, 1.9.1b, 1.9.1c, 1.9.2, 1.9.2a, 1.9.2b, 1.9.2c, 1.9.3, 1.9.3a, 1.9.3b, 1.10.2b, 1.10.2c, 1.10.2d, 1.10.2e, 1.12.2c, 1.14.2a, 1.14.2e, 1.14.2f, 1.14.3c, 1.14.4a, 1.14.4c, 1.15.4
 
 **Not relevant (2):**
 

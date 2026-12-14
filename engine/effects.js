@@ -2007,8 +2007,28 @@ function makeEffects(ctx){
           n = L(n, `${srcName}: ${sv(foe(n), "banish")} ${take.map(c=>c.name).join(", ")} — ${foe(n).hand.length} left in hand.`);
         }
       }
+      /* GAINING ASSETS (P5d3): an effect that grants resources, life or action points adds to `res`, `hp` or `ap` (go
+         again's action point is granted where the attack resolves); an action point is gained only in its player's
+         action phase, so the `ap` op below gives none on the other seat's turn or in a start or end phase. Driven in
+         test/cr1d.test.js.
+         CR 1.13.2a (verbatim): "A player can gain action points during their action phase from the following: at the
+            start of their action phase, the ability go again, and effects that grant the player action points."
+         CR 1.13.2b (verbatim): "A player cannot gain action points if it is not their action phase. If a player would
+            gain an action point from a rule or effect but it is not their action phase, instead they do not gain any
+            action points."
+         CR 1.13.3a (verbatim): "A player can gain resource points from the following: pitching cards during the
+            payment of an asset-cost that requires resource points, and effects that grant the player resource
+            points."
+         CR 1.13.4a (verbatim): "A player can gain life points from effects that increase the player's hero's life
+            total." */
       else if(k==="res"){ actMut(n).res+=v; n=L(n,`+${v} resource.`); }
-      else if(k==="ap"){ actMut(n).ap+=v; n=L(n,`+${v} action point${v>1?"s":""} — the turn stretches.`); }
+      else if(k==="ap"){
+        /* ONLY IN ITS PLAYER'S ACTION PHASE (P5d3): a table state names the turn and the phase, so a gain on the
+           other seat's turn, or in a start or end phase, is no gain. The trainer's seat 0 only ever gains on its own
+           turn. Driven in test/cr1d.test.js. */
+        const offPhase = (n.turnPlayer != null && n.actor != null && n.turnPlayer !== n.actor) || n.phase === "start" || n.phase === "end";
+        if(offPhase){ n = L(n, `${srcName}: it is not ${sp(act(n))} action phase — no action point.`); return; }
+        actMut(n).ap+=v; n=L(n,`+${v} action point${v>1?"s":""} — the turn stretches.`); }
       else if(k==="life"){
         /* RULING (Reaping Blade): if you are the hero ahead, the gain fizzles */
         if(act(n).lifeLock && lifeAhead(act(n), foe(n))){ n = L(n, `${srcName}: ${sv(act(n), "are")} ahead on life — the gain fizzles.`); return; }
@@ -2429,6 +2449,10 @@ function makeEffects(ctx){
            by the `xval` pending and riding on the state beside the split
            half. Nothing declared creates NONE: an X nobody paid for is
            inert, never free (v2.04). */
+        /* AN UNDEFINED X IS ZERO (P5d3): a mint whose X nobody declared creates none. Driven in
+           test/iceeternal.test.js.
+           CR 1.12.2a (verbatim): "If an object has a property with the value X, and the value of X undefined, the
+              object is still considered to have that property and the value of X is evaluated to be zero." */
         const _q = op[2] === "X" ? (Number.isInteger(n._x) ? n._x : 0) : (op[2] || 1);
         if(!(_q > 0)){ n = L(n, `${srcName}: X is 0 — no ${rec.name} is created.`); return; }
         op = [op[0], op[1], _q].concat(op.slice(3));
@@ -5646,6 +5670,11 @@ function makeEffects(ctx){
          gear since v3.55, and Enigma's deck is where those counters come
          from — Astral Etchings, Uphold Tradition and Spectral
          Manifestations all put +1{p} on an aura with ward. */
+      /* A +1{p} COUNTER MODIFIES POWER (P5d3): the counter's value is added to the attack's power. Driven in
+         test/cosmo.test.js.
+         CR 1.15.2a (verbatim): "A counter with a numerical value and symbol that corresponds to an object property
+            modifies that property of the object it is on. This modification is considered a rule, not an effect, but
+            does take place at the same time as continuous effects that modify the object in the same way." */
       const powCtr = (from==="weapon" || from==="aura")
         ? ((act(n).counters[card.uid]||{}).pow||0) : 0;
       /* AN AURA'S BASE {p} IS ITS WARD (v3.84). The card prints no power
@@ -9907,6 +9936,13 @@ const HALVE_ZONES = ["deck","hand","pitch","grave","banish","soul","board","gear
    values of numeric properties are applied." A halving is a stage-7 effect, so it is stamped on the card's BASE and
    every +N/-N (stage 8, substages 5 and 6) adds on top: 5 halved is 3, then +3 is 6. The rest of the staging
    machinery is `continuous-effects-summed` in tools/approx.js. */
+/* NUMBERS ARE INTEGERS, AND A FRACTION IS ROUNDED AS THE CARD SAYS (P5d3): the pool's one fractional number is a
+   halving, and both cards that halve (Lyath Goldmane, Walk in My Shoes) print "rounded up", so `halveN` takes the
+   ceiling; a rule that divides without saying (the most X a seat can pay, judge.js's X question) floors toward zero.
+   Driven in test/lyath.test.js and test/walkinmyshoes.test.js.
+   CR 1.12.1 (verbatim): "Numbers are always integers."
+   CR 1.12.1a (verbatim): "If a rule or effect would calculate a fractional number and does not specify to round up or
+      down, the number is rounded towards zero." */
 function halveN(v, k){
   let x = v;
   for(let i = 0; i < k; i++) x = Math.ceil(x / 2);

@@ -128,7 +128,7 @@ test("chiSum, chiFloating and chiCeiling — the three derived numbers", () => {
 
 /* ---- 2. THE COST READ ----------------------------------------------- */
 
-test("parseHeroPower counts {c} pips, into the cost AND into `chi`", () => {
+test("parseHeroPower counts {c} pips, into the cost AND into `chi` (CR 1.12.4f)", () => {
   const c3 = P.parseHeroPower("Once per Turn Instant - {c}{c}{c}: Draw a card.", false);
   assert.equal(c3.cost, 3, "three Chi really is three points out of the pool");
   assert.equal(c3.chi, 3, "…and at least three of them must BE Chi");
@@ -208,7 +208,7 @@ function board(o, seed){
                                {hp: 20}, {actor: 0, turnPlayer: 0, turn: 3, builds: [b, {}]}))};
 }
 
-test("three Chi buys a Spectral Shield carrying its printed counter", () => {
+test("three Chi buys a Spectral Shield carrying its printed counter (CR 1.13.5, 1.14.2c, 1.15.1, 1.15.2)", () => {
   H.db();
   const chi = Object.assign({}, H.card("Inner Chi", 3), {uid: 801});
   const {b, g} = board({res: 3, pitch: [chi]});
@@ -243,7 +243,7 @@ test("the counter is an OVERRIDE, never an addition to the token's own", () => {
 
 /* ---- 5. THREE LEGALITIES, THREE LAYERS ------------------------------ */
 
-test("plain resources buy nothing — and each layer refuses its own row", () => {
+test("plain resources buy nothing — and each layer refuses its own row (CR 1.14.2c)", () => {
   H.db();
   const chi  = Object.assign({}, H.card("Inner Chi", 3), {uid: 801});
   const blue = Object.assign({}, H.card("Unmovable", 3), {uid: 802});

@@ -139,7 +139,7 @@ function board(hand){
 const ALLY = () => C.resolveEntry(H.db(), {name: "Barnacle", p: 2, code: null, q: 1});
 const PLAIN = () => C.resolveEntry(H.db(), {name: "Brutal Assault", p: 1, code: null, q: 1});
 
-test("DRIVEN: a seat holding no ally is REFUSED before the ability resolves", {skip}, () => {
+test("DRIVEN: a seat holding no ally is REFUSED before the ability resolves — an effect-cost it cannot generate (CR 1.14.4, 1.14.4b)", {skip}, () => {
   H.db();
   /* v3.11: refusing AFTER it resolves spends the piece and the seat's
      once-per-turn allowance on a play the rules never allowed. And the

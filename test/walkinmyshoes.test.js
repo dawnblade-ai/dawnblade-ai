@@ -95,7 +95,7 @@ test("ATTACK ACTION CARDS only — a non-attack, a defence reaction and a weapon
   assert.equal(g.sides[1].gear[0].power, 4, "a weapon was halved — it is not an attack action card");
 });
 
-test("rounded UP — a 1 stays 1, and a card with no printed value gains none", () => {
+test("rounded UP — a 1 stays 1, and a card with no printed value gains none (CR 1.12.1a)", () => {
   const g = pushed({hand: [atk("one", 1, 1), atk("zero", 0, null)]});
   const [one, zero] = g.sides[1].hand;
   assert.deepEqual([one.power, one.def], [1, 1], "floor would read a 1-power attack as a blank");

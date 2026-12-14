@@ -306,7 +306,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 92 -> 94 AT v8.21 (P5d, chapter 1 sections 5-7): `abilities-the-pool-lacks`, `modes-read-from-the-target` (stated). */
   /* 94 -> 97 AT v8.22 (P5d2, chapter 1 sections 8-11): `effect-forms-the-pool-lacks`, `events-the-pool-never-splits`,
      `state-actions-asked-where-they-happen` (stated). */
-  assert.equal(Object.keys(APPROX).length, 97, "record count moved");
+  /* 97 -> 99 AT v8.23 (P5d3, chapter 1 sections 12-15): `costs-the-pool-never-mixes`, `counters-never-diametric` (stated). */
+  assert.equal(Object.keys(APPROX).length, 99, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -380,7 +381,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 53, "stated count moved");   /* v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 55, "stated count moved");   /* v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1510,6 +1511,25 @@ probe("state-actions-asked-where-they-happen", () => {
     "a new look: is it a continuous look at a card by location (CR 1.10.2c)?");
   assert.equal(typeof G.damageAlly, "function", "the ally-damage site that clears an ally at 0 life moved (CR 1.10.2b)");
   assert.equal(typeof P.advance, "function", "priority.js's advance moved (CR 1.10.2e)");
+});
+
+probe("costs-the-pool-never-mixes", () => {
+  const ps = pool();
+  assert.deepEqual(named(ps, /\b[YZ]\b/), [], "a pool card prints a second or third undefined value (CR 1.12.2c)");
+  assert.deepEqual(named(ps, /\{h\}[^.:\n]*:|pay \d+ ?\{h\}/i), [], "a pool card prints a life cost (CR 1.14.2a, 1.14.2e)");
+  assert.deepEqual(named(ps, /\b(when|whenever|if) (you|a player|an opponent|they) (would )?pitch|\bis pitched\b|\bwould be pitched\b/i), [],
+    "a pool card triggers on or replaces a pitch (CR 1.14.3c)");
+  assert.deepEqual(named(ps, /\bnegate\b|counter target/i), [], "a pool card takes a card off the stack before it resolves (CR 1.14.2f)");
+  assert.deepEqual(named(ps, /would be (destroyed|discarded|banished)/i), [], "a pool card replaces a cost's event (CR 1.14.4c)");
+  assert.deepEqual(named(ps, /(^|\n)[^:\n]*(\{t\}|discard|destroy|banish|remove|put|turn)[^:\n]*,\s*(\{t\}|discard|destroy|banish|remove|put|turn)[^:\n]*:/i),
+    ["Carrion Crown", "Goldkiss Rum", "Gravy Bones", "Prism, Advent of Thrones", "Talishar, the Lost Prince"],
+    "a new cost that generates two effects: does its order matter (CR 1.14.4a)?");
+});
+
+probe("counters-never-diametric", () => {
+  const ps = pool();
+  assert.deepEqual(named(ps, /-\d+\{p\} counter|\+\d+\{d\} counter/i), [], "a pool card prints a counter opposite to one the pool already puts (CR 1.15.4)");
+  assert.ok(named(ps, /\+1\{p\} counter/i).length && named(ps, /-1\{d\} counter/i).length, "the pool's +1{p} and -1{d} counters moved");
 });
 
 probe("one-game-two-seats", () => {

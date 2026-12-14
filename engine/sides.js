@@ -195,6 +195,16 @@ function makeSide(o){
     pitch: [], grave: o.grave || [], banish: [], soul: [], board: o.board || [], gear: o.gear || [],
     /* the owner-private shuffle stream (M13 S3c; build.js `withShuf`), null when the joint g.rng shuffles */
     shuf: o.shuf || null,
+    /* THE FOUR ASSETS (P5d3): `ap` holds action points, `res` resource points, `hp` the life total; Chi points are
+       the part of `res` a Chi card pitched (`parser.chiFloating`). Driven in test/cr1d.test.js.
+       CR 1.13.1 (verbatim): "An asset is a point of a given type, owned by a player. There are four types of assets:
+          action points, resource points, life points, and chi points."
+       CR 1.13.2 (verbatim): "An action point is an asset that is typically used to play an action card and/or
+          activate an action ability."
+       CR 1.13.3 (verbatim): "A resource point is an asset that is typically used to play cards and activate
+          abilities."
+       CR 1.13.4 (verbatim): "A life point is an asset that is paid from a player's hero's life total and is typically
+          used to activate abilities." */
     res: 0, ap: 1, wasted: 0,
     counters: {}, weaponUsed: {}, heroTapped: false, buffNext: 0, buffQ: [], atkBuff: [], defMod: [], gaNext: false, gaNextQ: [], costOff: [], instantNextQ: [], defCapNext: [], defActionBuff: 0, wardNext: [], runeHitNext: 0, hitNext: [], ctrEnd: [],
     amp: 0, ward: 0, awd: 0, wardTurn: 0, awdTurn: 0,

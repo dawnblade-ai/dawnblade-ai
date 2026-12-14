@@ -172,6 +172,16 @@ function agentsOf(db, cls){
    Arakni prints intellect 4, so becoming one swaps the ABILITY and
    nothing else.
 
+   A LIFE OF * (P5d3): every Agent prints life `*`, and the effect that makes Arakni one defines it: the hero's life
+   total carries over (`traverse-life-carries` records the same reading for a back face). Driven in
+   test/arakni.test.js.
+   CR 1.12.3 (verbatim): "The asterisk symbol (*) is used to represent a value that is defined by a meta-static
+      ability or continuous effect."
+   CR 1.12.3a (verbatim): "If * is undefined, the object is still considered to have that property and the value of *
+      is evaluated to be zero."
+   CR 1.12.3b (verbatim): "If meta-static ability can be used to define the value of *, then it is evaluated according
+      to the ability. Otherwise, if an effect defines the value of *, it is evaluated according to the effect."
+
    ONE BODY, TWO CALLERS. `buildSide` calls it once at deal time and the
    transformation calls it again on the swap — a second copy of the
    passive readers is the no-mirror rule broken in the one place where the

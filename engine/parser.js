@@ -283,6 +283,20 @@ const levelIdiom = c => SYNONYMS.reduce((s, [re, to]) => s.replace(re, to), c);
    single flat table would have allowed the moment somebody built it. The
    empty set is pinned by a drill, so the day an entry arrives somebody
    decides where it lands (v4.33's `multi` rule). */
+/* THE SYMBOLS (P5d3): each printed symbol is read as the property it stands for: {p} a power pump (`self`), {d} a
+   defense buff (`defBuff`), {h} life (`life`), {r} resources (`res`), {c} a Chi cost (`parseHeroPower`'s pips,
+   `_chiCost`), {i} intellect (Knucklehead's `intRoll`), {t} a tap cost (`tapsToActivate`), {u} an untap (Jack Be
+   Quick's `stealAlly`). Driven in test/cr1d.test.js and test/chi.test.js.
+   CR 1.12.4 (verbatim): "Symbols are typically used to represent the value of specified properties."
+   CR 1.12.4a (verbatim): "The defense symbol is {d} and represents a defense value."
+   CR 1.12.4b (verbatim): "The intellect symbol is {i} and represents an intellect value."
+   CR 1.12.4c (verbatim): "The life symbol is {h} and represents a life value."
+   CR 1.12.4d (verbatim): "The power symbol is {p} and represents a power value. It is also used to refer to physical
+      damage."
+   CR 1.12.4e (verbatim): "The resource symbol is {r} and represents a resource value."
+   CR 1.12.4f (verbatim): "The chi symbol is {c} and represents a chi value."
+   CR 1.12.4g (verbatim): "The tap symbol is {t} and represents the tap effect."
+   CR 1.12.4h (verbatim): "The untap symbol is {u} and represents a untap effect." */
 const PER_COUNT = {
   "{p}": {
     "equipment defending it":                  "perEquipDef",
@@ -8735,6 +8749,12 @@ const chiValue = c => leanPh(c) ? PITCH_CEIL : (c && (c.ty || []).indexOf(CHI_TY
    filter is what v4.53 had to collapse. */
 const chiSum = cards => (cards || []).reduce((t, c) => t + chiValue(c), 0);
 /* HOW MUCH OF THE FLOATING POOL IS CHI. */
+/* CHI POINTS (P5d3): a Chi card pitched gains its pitch value as resources, and that much of the pool is Chi: it pays
+   a resource cost like any resource, and only it pays a Chi cost. Driven in test/chi.test.js and test/cr1d.test.js.
+   CR 1.13.5 (verbatim): "A chi point is an asset that is typically used to play cards and activate abilities."
+   CR 1.13.5a (verbatim): "A player can gain chi points from the following: pitching cards during the payment of an
+      asset-cost that requires chi or resource points."
+   CR 1.13.5b (verbatim): "A chi point can be used in place of a resource point for paying resource point costs." */
 const chiFloating = sd => !sd ? 0 : Math.min(sd.res || 0, chiSum(sd.pitch || []));
 
 /* ---- A CARD IS PITCHED ONLY WHILE THE COST IS UNPAID (v4.93) ----------
@@ -8760,6 +8780,11 @@ const chiFloating = sd => !sd ? 0 : Math.min(sd.res || 0, chiSum(sd.pitch || [])
    Inner Chi pitched for the Chi half is NEEDED. A test of the resource half
    alone refuses every Chi payment there is. `need` is the whole cost the
    pool must reach and `chiCost` the Chi it must hold. */
+/* A CARD IS PITCHED ONLY FOR ASSETS THE COST NEEDS (P5d3): a selection with a card the cost did not need is refused,
+   and a card with no pitch value adds nothing, so it never pays. Driven in test/cr1d.test.js.
+   CR 1.14.3a (verbatim): "A card cannot be pitched if it does not have the pitch property."
+   CR 1.14.3b (verbatim): "A player may only pitch a card if that card will gain them assets they need to pay an
+      asset-cost or if they are instructed by an effect." */
 const pitchExcessWhy = (sd, sel, need, chiCost) => {
   sel = (sel || []).filter(Boolean);
   if(!sel.length) return null;
