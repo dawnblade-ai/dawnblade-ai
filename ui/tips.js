@@ -218,9 +218,44 @@ var PLANS = {
     "Judge a hit by its power after their reactions, not the number it was played at: meet the real number.",
     /* SPXRXPLAN (sparring.js): Enigma's seat, 12 seeds, 192 games: 97 -> 102 */
     "If a defence reaction you can pay for stops the whole hit by itself, keep your hand home and let it."],
-    mn: "Read the real number, then answer it."}
+    mn: "Read the real number, then answer it."},
+  fai: {plan: [
+    /* SPXCONDGA (CHANGELOG, "a card's own gated go again counts when its gate holds now"): Fai's own seat + other chair, 24 seeds, 768 games: 431 -> 464 */
+    "Count a card's go again when its condition already holds: with two Draconic links on the chain, the swing that follows keeps your action point."],
+    mn: "Two links in, go again."},
+  gravy: {plan: [
+    /* SPXGRAVE (CHANGELOG, "a card the judge lets you play from the graveyard is a card you hold"): Gravy's own seat, 12 seeds first-named + 6 second-named, 288 games: 61 -> 79 */
+    "Look in your graveyard before you pass: a blue card filed there this turn can play again.",
+    /* SPXBOOTS (CHANGELOG, "Mage Master Boots buys the go again for the ally, then the attack"): Gravy's own seat, 384 games: 132 -> 154 */
+    "Spend Mage Master Boots on the ally, so it keeps your action point, and swing after.",
+    /* SPXCROWN (CHANGELOG, "Carrion Crown's draw goes first"): Gravy's own seat, 384 games: 154 -> 165 */
+    "Draw with Carrion Crown first when the ally you discard plays again from the graveyard: the discard is free."],
+    mn: "Graveyard first, boots on the ally."},
+  iyslander: {plan: [
+    /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Iyslander's seat, seeds 0-23, 384 games: 163 -> 197 */
+    "Take a hit of 2 or less and keep the card; block anything bigger.",
+    /* SPXRXPLAN (sparring.js, "THE WALL KNOWS ITS OWN DEFENCE REACTION"): Iyslander's seat, 12 seeds, 192 games: 68 -> 82 */
+    "If a defence reaction you can pay for stops the whole hit by itself, keep your hand home and let it.",
+    /* SPXSTARVE (CHANGELOG v8.30): Iyslander's seat, 12 seeds, 192 games: 86 -> 94 */
+    "Between two blockers that defend alike, give up the one your next turn can do without."],
+    mn: "Take the small ones, keep a hand that pays."},
+  kayo: {plan: [
+    /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Kayo's seat, seeds 0-23, 384 games: 272 -> 293; STRATEGY.md S2 round 2, 768 games: 579 -> 613 */
+    "Take a hit of 2 or less and keep the card; block anything bigger."],
+    mn: "Small hits are cheap."},
+  prism: {plan: [
+    /* SPXPUT (CHANGELOG v6.54, "Prism takes her figment"): Prism's own seat, 12 seeds each chair, 384 games: 170 -> 307 */
+    "When a Herald lets you search for a figment, take it: Prism wakes it into Suraya, an ally with Ward."],
+    mn: "Take the figment."},
+  viserai: {plan: [
+    /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Viserai's seat, seeds 0-23, 384 games: 166 -> 182 */
+    "Take a hit of 2 or less and keep the card; block anything bigger.",
+    /* SPXRXLIVE (sparring.js, "THE REACTION STEP READS THE LIVE POWER"): Viserai's seat, 12 seeds, 192 games: 85 -> 90 */
+    "Judge a hit by its power after their reactions, not the number it was played at: meet the real number."],
+    mn: "Read the real number, take the small ones."}
   /* no validated policy yet (honest gaps): azalea (SPXARSKEEP, SPXLOADFIRST: noise, STRATEGY.md S2 round 1),
-     boltyn (best: the held reaction, 7.3 -> 7.8 of 28), briar (best: SPXRXLIVE, 160 -> 163 of 192) */
+     boltyn (best: the held reaction, 7.3 -> 7.8 of 28), briar (best: SPXRXLIVE, 160 -> 163 of 192),
+     lyath (best: SPXDRREST, 45 -> 45, a tie), viseraibw (best: SPXCONDGA, 114 -> 112, none above the bar) */
 };
 /* the primer's plan for a hero key: {plan: [lines], mn} or null (the gap) */
 function plan(hero){ var p = PLANS[hero]; return p ? {plan: p.plan.slice(), mn: p.mn} : null; }

@@ -1,3 +1,10 @@
+## v8.34 — the tutorial primer teaches the plan (T4b, the other eight heroes)
+
+- `ui/tips.js` `PLANS` gains Fai, Gravy, Iyslander, Kayo, Prism, Viserai (same bar as T4a: a policy that MEASURED +5 wins of 192 or
+  more on the hero's own seat, its evidence in a comment above every line). **Lyath and Viserai Between Worlds are honest gaps**
+  (Lyath's best is a tie, 45 -> 45; Between Worlds has no gain above the bar). All 17 heroes now have a plan or a named gap;
+  `test/tutorial-primer.test.js` checks all 17. No engine change.
+
 ## v8.33 — the tutorial primer teaches the plan (T4a, the first nine heroes)
 
 - **The primer shows each hero's plan and a mnemonic** (`docs/TUTORIAL.md` §2): `ui/tips.js`'s `PLANS`, read by
