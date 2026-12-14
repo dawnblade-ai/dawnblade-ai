@@ -1,3 +1,21 @@
+## v8.37 — the first five minutes lead a new player into the Tutorial (P15)
+
+- **Measured first** (`node tools/ui-flow-drive.js --only first5`, new): a cold visit (no stored choice, no name, no tutored hero) at
+  393x852 follows the title's lead button to its first move on a table, with real pointer taps, Chromium + WebKit. **Before:** the
+  lead was SINGLE PLAYER: 8 taps (WHO, the select, Fight, Shuffle up, then 4 on the table), 2.5 s Chromium / 11.5 s WebKit, and the
+  first game had no coach and no tips. **After:** the lead is the Tutorial: 7 taps with the tips aside (Tutorial, Shuffle up, Start,
+  then the same 4), 2-5 s, the coach and the tips on. The drive asserts the mirror, a ceiling of 7 taps and 30 s.
+- **Fix 1, the lead.** A player who has never sat at a table (no last choice, nothing to resume or rejoin) sees **Tutorial** as the
+  title's primary button, Single player beside it, and Multiplayer in the Tutorial link's place (`ui/flow.js` `Title`, the same two
+  buttons and three links). Once a game has been opened, the title is the one it was.
+- **Fix 2, no roll to call in the first tutorial.** A Tutorial's first game seats you first (`ui/app.js` `sit`): a new player was asked
+  to call a roll they could not weigh, and on a lost roll sat through the mirror's whole turn, blocks to choose, 26-38 s before a first move (the probe before the fix).
+  The rematch rolls as any local table does. CEO default, the user may overrule.
+- **Fix 3, plain words on the select.** "Field 0 / 578" now reads "Matchups won 0 of 578" (each pairing going first and going second;
+  the tap still opens the field). The select drive checks the line fits beside "Pick your hero" at every size.
+- Carried candidates found already answered: the deck peek is on F4 ("Deck"), not only through Multiplayer. The hero band and
+  SINGLE PLAYER both opening the select stays (the band says "Change ›"). No rules, engine or AI change.
+
 ## v8.36 — the Review ranks turns by what a choice cost (T5b)
 
 - **The post-game Review prices each choice** that was not the Coach's call: `DawnSparring.costOf(g, seat, call, yours)` (new,

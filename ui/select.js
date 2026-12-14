@@ -87,7 +87,7 @@ function Select(p){
         <span class="nm"><span class="lab">Foe</span><b>${nm(s.foe)}</b></span><span class="por hero" style=${bg(cat.art(s.foe))}></span></button>
     </div>
     <div class="ask"><span class="lab" data-b="sel-ask">${s.step === "hero" ? "Pick your hero" : "Pick your opponent"}</span>
-      ${camp ? html`<button class="lab cp" data-tap data-b="sel-field" aria-label=${"The field: " + camp.green + " of " + camp.total + " halves green"} onClick=${p.onField}>Field ${camp.green} / ${camp.total} ›</button>` : null}</div>
+      ${camp ? html`<button class="lab cp" data-tap data-b="sel-field" aria-label=${"Matchups won: " + camp.green + " of " + camp.total + ", each pairing going first and going second. Opens the field"} onClick=${p.onField}>Matchups won ${camp.green} of ${camp.total} ›</button>` : null}</div>
     <div class="grid" data-b="sel-grid" style=${"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));grid-template-rows:repeat(" + rows + ",minmax(0,112px))"}>
       ${heroes.map(function(h){
         var on = s.step === "hero" ? h.k === s.hero : h.k === s.foe, mark = null;

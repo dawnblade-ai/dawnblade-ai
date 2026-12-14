@@ -307,7 +307,9 @@ function App(){
   const dropPre = () => { if(s.pre){ try { s.pre.dispose(); } catch(e){} } };
   const dropNet = () => { stopFinder(); if(s.net){ try { s.net.dispose(); } catch(e){} } };
   /* F4: a fresh seed, a fresh coin */
-  const sit = patch => nav({screen: "f4", mode: "hero", seed: newSeed(), choice: null, pre: null, net: null, netErr: null, urlFirst: null, ...(patch || {})});
+  /* P15: a Tutorial's first game seats you first (no roll to call): your first move comes at once, not after the mirror's whole turn;
+     its rematch rolls as any local table does (CEO default, the user may overrule) */
+  const sit = patch => nav({screen: "f4", mode: "hero", seed: newSeed(), choice: null, pre: null, net: null, netErr: null, urlFirst: patch && patch.ctx && patch.ctx.kind === "tutorial" ? 0 : null, ...(patch || {})});
   /* THE OPENING (Alpha M7b): a raw first visit passes WHO once (name + player id) on its way to Single or Multiplayer */
   const gate = (screen, patch) => s.who && !s.who.welcomed ? go("who", {after: {screen, patch: patch || null}}) : go(screen, patch);
   const Sel = root.DawnUISelect, Id = root.DawnUIIdentity;

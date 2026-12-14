@@ -17,7 +17,7 @@
            LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals. The title's three links (v7.47; T1): Circuit, Tutorial, Rules.
    PRESS   (v7.47, J39) every control on every menu screen pressed with a real pointer: held, the point still hits it (393x852, 375x548).
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|modes|dead|thumb|select|sideboard|press] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
+   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|first5|modes|dead|thumb|select|sideboard|press] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -713,6 +713,70 @@ async function tutorialJourney(pw, browser, engine, vp, o){
   return { bad, steps };
 }
 
+/* ---------- THE FIRST FIVE MINUTES (P15): a COLD visit (no stored choice, no name, no tutored hero) follows the title's lead button to its
+   first move on a table. Every tap is a real pointer tap on the page (the hand's press needs one), counted; the foe's turn, when the coin is
+   lost, is answered through the coach (counted apart: it is the game, not the way in). Before P15 the lead was SINGLE PLAYER (WHO, then the
+   select, no coach); P15 leads a new player into the Tutorial. FIRST5_TAPS is the ceiling: the count P15 measured, never to grow. ---------- */
+const FIRST5_TAPS = 7, FIRST5_SECS = 30;   /* measured at P15 (v8.37): 7 taps (8 before, by SINGLE PLAYER, no coach), 2-12 s */
+async function first5Journey(pw, browser, engine, vp, o){
+  const errors = [], bad = [], steps = [], path_ = [];
+  const a = await D.openPage(pw, browser, engine, vp, PLAY, errors, ART, null), page = a.page;   /* no INIT: a cold localStorage */
+  const t0 = Date.now(); let taps = 0, foeAnswers = 0, tips = 0, first = null, sig = null;
+  const tap = async (b, why) => { await page.click(`[data-b="${b}"]`, { timeout: 8000 }); taps++; path_.push(why || b); await page.waitForTimeout(150); };
+  const has = q => page.evaluate(q => !!document.querySelector(q), q);
+  try {
+    await settle(page, 300);
+    if(!await has('[data-b="title"]')) { bad.push("a cold visit does not open on the title"); throw new Error("stop"); }
+    const lead = await page.evaluate(() => { const b = document.querySelector(".f1 .cta .btn"); return b ? {b: b.dataset.b, t: b.textContent.trim()} : null; });
+    steps.push('the title leads with "' + (lead && lead.t) + '"');
+    await tap(lead.b, "title: " + lead.t);
+    for(let k = 0; k < 400 && !first; k++){
+      if(Date.now() - t0 > 120000) { bad.push("no first move in 120 s"); break; }
+      if(await has('[data-b="who-go"]')) { await tap("who-go", "who: Continue"); continue; }
+      if(await has('[data-b="sel-fight"]')) { await tap("sel-fight", "select: Fight"); continue; }
+      if(await has('[data-b="pick-first"]')) { await tap("pick-first", "F4: Go first"); continue; }
+      if(await has('[data-b="shuffle"]') && !await has('[data-b="bout"]')) { await page.waitForTimeout(400); if(await has('[data-b="shuffle"]')) await tap("shuffle", "F4: Shuffle up"); continue; }
+      if(await has('[data-b="primer-start"]')) { await tap("primer-start", "primer: Start"); continue; }
+      if(!await has('[data-b="bout"]')) { await page.waitForTimeout(200); continue; }
+      if(await has('[data-b="tip-got"]')) { tips++; await tap("tip-got", "tip: Got it"); continue; }
+      /* the table: the coach's move, tapped as a player would (the card, then the primary; a pitch is a tap on the card) */
+      const w = await page.evaluate(() => { const s = window.DawnUIApp.session(), g = s.state(), J = window.DawnJudge, a = s.suggest();
+        if(s.holder() !== 0 || !a) return {wait: true};
+        const ours = g.turnPlayer === 0 && g.phase === "action" && J.waitingOn(g) === 0, h = g.sides[0].hand;
+        if(a.t === "paySel"){   /* the hand row on screen, by name (a staged card leaves the row before it leaves the hand) */
+          const c = h.find(c => c.uid === a.uid), e = c && [...document.querySelectorAll('[data-b^="hand-"]')].find(e => e.textContent.startsWith(c.name) && !/Pitched/.test(e.textContent));
+          return e ? {tap: e.dataset.b, why: "pitch " + c.name} : {foe: a}; }
+        if(a.t === "payConfirm") return {tap: "primary", why: "confirm the play"};
+        if(!ours || J.pendingOf(g) || !(a.t === "play" || a.t === "activate")) return {foe: a};
+        const i = h.findIndex(c => c.uid === a.uid);
+        if(i >= 0) return {tap: "hand-" + i, then: "primary", uid: a.uid, why: "pick " + h[i].name};
+        const r = [...document.querySelectorAll('[data-b^="rail-"]')].find(e => { const c = [].concat(g.sides[0].gear || [], g.sides[0].arsenal || [], g.sides[0].hero || []).find(c => c.uid === a.uid); return c && e.textContent.includes(c.name); });
+        return r ? {tap: r.dataset.b, then: "primary", uid: a.uid, why: "pick " + r.textContent.slice(0, 24)} : {foe: a}; });
+      if(w.wait) { await page.waitForTimeout(150); continue; }
+      if(w.foe) { await page.evaluate(a => window.DawnUIApp.session().submit(a), w.foe); foeAnswers++; await page.waitForTimeout(150); continue; }
+      const sig0 = w.then ? await page.evaluate(() => { const g = window.DawnUIApp.session().state(); return JSON.stringify(g.sides[0]) + (g.chain || []).length; }) : null;
+      if(sig0) sig = sig0;
+      await tap(w.tap, w.why);
+      if(w.then){ await tap(w.then, "the primary: " + await page.evaluate(() => (document.querySelector('[data-b="primary"]') || {}).textContent || "")); }
+      /* the move has landed once nothing is left to pay and your side (or the chain) has changed since the pick */
+      first = await page.evaluate(sig => { const g = window.DawnUIApp.session().state(), J = window.DawnJudge;
+        return J.pendingOf(g) != null ? {pend: true} : sig !== JSON.stringify(g.sides[0]) + (g.chain || []).length ? {turn: g.turn} : null; }, sig);
+      if(first && first.pend){ first = null; continue; }   /* still paying: the next pass taps the pitch */
+    }
+    const secs = (Date.now() - t0) / 1000;
+    if(!first) bad.push("the first move never landed");
+    const tut = await page.evaluate(() => { const s = window.DawnUIApp.session && window.DawnUIApp.session(); return s ? {mirror: s.heroKeys[0] === s.heroKeys[1], coach: !!document.querySelector('[data-b="coach-call"], [data-b="tut-rail"]')} : null; });
+    steps.push(`first move: ${taps} taps (${tips} of them a tip's Got it), ${secs.toFixed(1)} s${foeAnswers ? ", " + foeAnswers + " answers on the foe's turn first (the coin was lost)" : ""}`);
+    steps.push("path: " + path_.join(" > "));
+    if(!tut || !tut.mirror) bad.push("a new player's first game is not the Tutorial's mirror " + JSON.stringify(tut));
+    if(taps - tips > FIRST5_TAPS) bad.push(`${taps - tips} taps to the first move (tips aside); the ceiling is ${FIRST5_TAPS}`);
+    if(!foeAnswers && secs > FIRST5_SECS) bad.push(`${secs.toFixed(1)} s to the first move; the ceiling is ${FIRST5_SECS} s`);
+  } catch(e){ if(e.message !== "stop") bad.push("first5: " + e.message.split("\n")[0]); }
+  errors.forEach(e => bad.push(e));
+  await a.context.close();
+  return { bad, steps };
+}
+
 async function rematchJourney(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [];
   const a = await openPage(pw, browser, engine, vp, PLAY + TABLE, errors), page = a.page;
@@ -1019,13 +1083,16 @@ async function selectFor(pw, browser, engine, vp){
       const ord = document.querySelector('[data-b="sel-order"]').getBoundingClientRect(), vs = document.querySelector('[data-b="vs"]').getBoundingClientRect();
       return { n: pts.length, small: pts.filter(r => r.width < 44 || r.height < 44).length, off: pts.filter(r => r.top < vs.bottom - 0.5 || r.bottom > ord.top + 0.5 || r.left < -0.5 || r.right > W + 0.5).length,
         scroll: document.documentElement.scrollHeight > H + 1 || [...document.querySelectorAll(".sel *")].some(e => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)),
-        bar: (document.querySelector('[data-b="sel-iyslander"] .bar i') || {}).style?.width || "", camp: document.querySelector('[data-b="sel-field"]').textContent }; });
+        bar: (document.querySelector('[data-b="sel-iyslander"] .bar i') || {}).style?.width || "", camp: document.querySelector('[data-b="sel-field"]').textContent,
+        /* P15: the count says what it counts in plain words, on one line, clear of the ask beside it */
+        campBox: (() => { const c = document.querySelector('[data-b="sel-field"]').getBoundingClientRect(), a = document.querySelector('[data-b="sel-ask"]').getBoundingClientRect(); return {right: c.right, left: c.left, h: c.height, askRight: a.right, askH: a.height, W}; })() }; });
     if(g.n !== n) bad.push(`${g.n} portraits for ${n} heroes`);
     if(g.small) bad.push(`${g.small} portraits under 44x44`);
     if(g.off) bad.push(`${g.off} portraits outside the grid's band (under the vs bar, the order row or off screen)`);
     if(g.scroll) bad.push("the select scrolls");
     if(!/^[1-9]/.test(g.bar)) bad.push(`Iyslander's campaign bar shows no won half (${g.bar})`);
-    if(!new RegExp("^Field 1 / " + (n * n * 2) + " ›$").test(g.camp.trim())) bad.push(`the campaign count reads "${g.camp}"`);
+    if(!new RegExp("^Matchups won 1 of " + (n * n * 2) + " ›$").test(g.camp.trim())) bad.push(`the campaign count reads "${g.camp}"`);
+    if(g.campBox.right > g.campBox.W + 0.5 || g.campBox.left < g.campBox.askRight - 0.5 || g.campBox.h > g.campBox.askH * 1.6 + 4) bad.push("the campaign count wraps, leaves the screen or runs into the ask " + JSON.stringify(g.campBox));
     /* THE FIELD's door (M7c): the count opens the grid, its one green half is Iyslander vs Viserai going first; Back returns to the select */
     await tapB(page, "sel-field"); await page.waitForSelector('[data-b="c7"]', { timeout: 6000 });
     const fg = await q(() => [...document.querySelectorAll(".c7 .fhalf.g")].map(e => e.getAttribute("data-b")));
@@ -1293,6 +1360,12 @@ async function main(){
         const r = await sideboardFor(pw, browser, engine, vp);
         if(r.bad.length) failed = true;
         console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"sideboard".padEnd(14)} ${vp[0]}x${vp[1]}  your order opens, the other is its own, the guide on F4 and after the game`);
+        r.bad.slice(0, 8).forEach(b => console.log("        " + b));
+      }
+      if(!only || only === "first5") for(const vp of [[393, 852]]){
+        const r = await first5Journey(pw, browser, engine, vp, o);
+        if(r.bad.length) failed = true;
+        console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"first5".padEnd(14)} ${vp[0]}x${vp[1]}  ${r.steps.join(" | ")}`);
         r.bad.slice(0, 8).forEach(b => console.log("        " + b));
       }
       if(!only || only === "journey") for(const vp of VIEWPORTS){
