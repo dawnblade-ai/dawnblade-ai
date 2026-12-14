@@ -221,7 +221,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -581,6 +581,9 @@ function foeReach(g, seat){
   return Math.max(flat, o.pumps[Math.floor((o.pumps.length - 1) / 2)]);
 }
 
+/* WHAT A DEFENCE REACTION STOPS IF CAST NOW, for the policy (`judge.drCoverNow`'s entry): the printed defence, or its
+   planned defence once its own text resolves (SPXDRLIVE), plus the power it takes off the attack (SPXDRCUT). */
+const drCover = (g, seat, x) => (drLiveOn(g, seat) ? Math.max(x.def, x.defPlan || 0) : x.def) + (drCutOn(g, seat) ? (x.cut || 0) : 0);
 function nextBlocker(g, seat, o){
   const sd = g.sides[seat];
   const on = lethalOn(g, seat);
@@ -666,11 +669,26 @@ function nextBlocker(g, seat, o){
      Bravo 83 -> 96, Blaze 70 -> 77, Enigma 97 -> 102, Viserai 87 -> 90; the 12 seats with no defence reaction to plan
      around unchanged to the game; none down. Over-blocks of Enigma, Viserai, Bravo, Dorinthea: 237 -> 96 over 256 games.
      THE REACTION'S PLANNED DEFENCE (P13d, SPXDRLIVE): `defPlan`, what the card adds once its own text resolves (Sigil of
-     Suffering prints 3, deals its own arcane and so defends for 4), never below the printed figure. */
+     Suffering prints 3, deals its own arcane and so defends for 4), never below the printed figure.
+     THE REACTION'S CUT (P13e, SPXDRCUT): plus the power its own text takes off the attack (`cut`: Drag Down's -3{p} covers
+     a leak of 3 at 0{d}). `drCover` is the one figure RXPLAN and the reaction step's rxFit both read. */
   if(card && !lethal && rxPlanOn(g, seat) && num(card, "def") < leak
-     && J.drCoverNow(g, seat).some(x => (drLiveOn(g, seat) ? Math.max(x.def, x.defPlan || 0) : x.def) >= leak && affordableWithin(sd, x.card, o))){
+     && J.drCoverNow(g, seat).some(x => drCover(g, seat, x) >= leak && affordableWithin(sd, x.card, o))){
     if(NOTE) NOTE.rxPlan = true;
     return null;
+  }
+  /* WHAT THE REACTION LEAVES, TAKEN LIKE ANY SMALL HIT (P13e, SPXDRREST). `takeUpTo` keeps a hand card that cannot stop a
+     small leak; with a defence reaction in reach the leak to weigh is the one it leaves (`leak - drCover`). Lyath declared
+     Power Play and Wee Wrecking Ball (2+2) against 6 and then cast Drag Down (-3{p}): two cards where the reaction alone
+     left 3, and one more card left 1. When the best payable reaction leaves at most `takeUpTo` and the best hand card
+     cannot stop that rest, the hand stays home and the reaction step meets the hit. */
+  if(card && !lethal && drRestOn(g, seat)){
+    const best = J.drCoverNow(g, seat).filter(x => affordableWithin(sd, x.card, o)).reduce((m, x) => Math.max(m, drCover(g, seat, x)), 0);
+    const rest = leak - best;
+    if(best > 0 && rest > 0 && rest <= o.takeUpTo && num(card, "def") < rest){
+      if(NOTE) NOTE.rxPlan = true;
+      return null;
+    }
   }
   if(card && !lethal && leak <= o.takeUpTo && num(card, "def") < leak) return null;   /* the best spare card leaves a leak */
   return card ? tag(lethal ? (leak >= sd.hp ? "blockLethal" : "blockReach") : leak <= o.takeUpTo ? "blockSpare" : leak <= DEFAULTS.takeUpTo ? "blockTight" : "blockHand", {t: "defend", uid: card.uid}) : null;
@@ -794,8 +812,10 @@ function reaction(g, seat){
   if(boo && (!pick || booGain >= booLeak)) return tag("rxBoo", boo);
   if(pick && defending && fitOn(g, seat)){
     const leak = incoming - wallNow(sd);
-    const fit = legalRx.filter(x => num(x.c, "def") >= leak)
-      .sort((a, b) => num(a.c, "cost") - num(b.c, "cost") || num(a.c, "def") - num(b.c, "def") || byUid(a.c, b.c))[0];
+    const cov = drCutOn(g, seat) ? new Map(J.drCoverNow(g, seat).map(x => [x.uid, drCover(g, seat, x)])) : null;
+    const covOf = x => cov && cov.has(x.c.uid) ? cov.get(x.c.uid) : num(x.c, "def");
+    const fit = legalRx.filter(x => covOf(x) >= leak)
+      .sort((a, b) => num(a.c, "cost") - num(b.c, "cost") || covOf(a) - covOf(b) || byUid(a.c, b.c))[0];
     if(fit && fit !== pick) return tag("rxFit", {t: "play", uid: fit.c.uid, from: fit.from});
   }
   if(pick) return tag(defending ? "rxDefend" : "rxAttack", {t: "play", uid: pick.c.uid, from: pick.from});

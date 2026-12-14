@@ -2366,7 +2366,7 @@ function drCoverNow(g, seat){
   return [...(sd.hand || []).filter(c => c && bh.indexOf(c.uid) < 0).map(c => ({c, from: "hand"})),
           ...(sd.arsenal ? [{c: sd.arsenal, from: "arsenal"}] : [])]
     .filter(x => PR.isDR(x.c) && !PR.drxBarred(link, x.from))
-    .map(x => ({uid: x.c.uid, from: x.from, def: +x.c.def || 0, defPlan: drDefPlan(g, sd, x.c, x.from), cost: +x.c.cost || 0, card: x.c}));
+    .map(x => ({uid: x.c.uid, from: x.from, def: +x.c.def || 0, defPlan: drDefPlan(g, sd, x.c, x.from), cut: drCut(x.c), cost: +x.c.cost || 0, card: x.c}));
 }
 /* THE DEFENCE A DEFENCE REACTION WILL ADD IF CAST NOW (P13d, SPXDRLIVE) — `drCoverNow`'s `defPlan`. A FORECAST for the
    policy, never the wall (the wall is `wallTally`'s, counted when the card has resolved). `E.defendValue` with what the
@@ -2375,6 +2375,15 @@ function drCoverNow(g, seat){
    satisfies its own `arcDealt` gate, so it plans as 4. P13d's census (Viserai, 2 seeds, 15 foes): of 33 over-blocks, 17
    declared a hand card beside a Sigil the planner read at 3. Only that one self-satisfied gate is assumed; a prevented
    arcane leaves it at 3, which the reaction step then meets like any other leak. */
+/* THE POWER A DEFENCE REACTION TAKES OFF THE ATTACK IT DEFENDS (P13e, SPXDRCUT) — `drCoverNow`'s `cut`. Drag Down
+   prints 0{d} and "When this defends an attack, the attack gets -3{p}." (`["atkMinus",3]`, a top-level op: it resolves
+   with the card, and `effects.js` shaves the hostile link's total). A wall of 2 against 6 with it is a leak of 1, not 4.
+   Only the unconditional shape counts: a top-level `atkMinus` with no rider (a "target attack" carries `{target:true}`
+   and may name another link). P13e's census (Lyath, 12 games): a hand card declared beside a Drag Down the planner
+   read at 0 made both redundant. */
+function drCut(c){
+  return (PR.fxParse(c).ops || []).reduce((n, o) => n + (o && o[0] === "atkMinus" && o.length === 2 && (+o[1] || 0) > 0 ? +o[1] : 0), 0);
+}
 function drDefPlan(g, sd, c, from){
   const fx = PR.fxParse(c), link = g.pend || {};
   const selfArc = !!(fx.defSelf && fx.defSelf.when === "arcDealt") && (fx.ops || []).some(o => o && o[0] === "arcane" && (+o[1] || 0) > 0);

@@ -68,3 +68,40 @@ test("SPXDRLIVE: a reaction with no self-met gate plans at its printed defence",
   assert.equal(J.drCoverNow(g, 1)[0].defPlan, 3);
   assert.equal((SP.nextBlocker(g, 1, SP.DEFAULTS) || {}).uid, "h1");
 });
+
+/* P13e (SPXDRCUT, SPXDRREST): a defence reaction's -N{p} is cover (`drCoverNow`'s `cut`: Drag Down prints 0{d} and takes
+   3 off the attack), and the leak a reaction leaves is weighed like any small hit (`takeUpTo`). Sabotaged: `cut` read as 0
+   fails the first three; the SPXDRREST rule's `return null` removed fails the fourth (Power Play is declared). */
+const dragDown = uid => ({...H.card("Drag Down", 1), uid});
+
+test("SPXDRCUT: the reader counts Drag Down's -3{p} as its cut, a plain reaction's as 0", {skip}, () => {
+  const g = defend([wall("h1", 3), dragDown("r1"), drx("r2", 2)], 6);
+  const by = Object.fromEntries(J.drCoverNow(g, 1).map(x => [x.uid, x]));
+  assert.equal(by.r1.def, 0, "printed defence");
+  assert.equal(by.r1.cut, 3, "the attack gets -3{p}");
+  assert.equal(by.r2.cut, 0);
+});
+
+test("SPXDRCUT: the reaction step casts the reaction whose cut stops the leak, not the cheapest first", {skip}, () => {
+  const g0 = defend([drx("a1", 1), dragDown("r1")], 3);
+  const g = Object.assign({}, g0, {step: "reaction", priority: 1});
+  const x = SP.explain(g, 1);
+  assert.equal(x.key, "rxFit");
+  assert.equal(x.action && x.action.uid, "r1");
+});
+
+test("SPXDRCUT: a take-two seat keeps its hand card home when Drag Down alone stops a hit of 3", {skip}, () => {
+  const g = defend([wall("h1", 2), dragDown("r1")], 3);
+  assert.equal(SP.nextBlocker(g, 1, {...SP.DEFAULTS, takeUpTo: 2}), null);
+});
+
+test("SPXDRREST: against 6, Drag Down leaves 3, which the hand card of 2 cannot stop: the hand stays home", {skip}, () => {
+  const g = defend([wall("h1", 2), dragDown("r1")], 6);
+  assert.equal(SP.nextBlocker(g, 1, SP.DEFAULTS), null);
+  assert.equal(SP.explain(g, 1).key, "wallRxPlan");
+});
+
+test("SPXDRREST: a hand card that stops what the reaction leaves is still declared", {skip}, () => {
+  const g = defend([wall("h1", 3), dragDown("r1")], 6);
+  assert.equal((SP.nextBlocker(g, 1, SP.DEFAULTS) || {}).uid, "h1");
+});
