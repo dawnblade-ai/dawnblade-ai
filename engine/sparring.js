@@ -1847,6 +1847,10 @@ const LA = {
      Azalea +16, Dash +12). Two determinizations at 600 won about as much (3303) at twice the steps and
      cost Arakni 18 — not taken. A larger budget only spends steps where 300 used to give up (A0 stood). */
   budgetOwn: envOf("SPXLA_BO") !== "" ? +envOf("SPXLA_BO") : 600,
+  /* deals a post-game price is averaged over (`costOf`, T5b). Measured on 12 Steady-vs-Sharp games (explain + price per
+     differing choice, Node): 1 deal p95 37 ms, 2 deals 48 ms (worst 55), 4 deals 81 ms (worst 93; x4 for a phone is 372 of
+     the 400 ms bound). Two: the price no longer hangs on one deal, and a phone keeps its margin. */
+  priceK: envOf("SPXLA_PK") !== "" ? +envOf("SPXLA_PK") : 2,
   stats: {decisions: 0, searched: 0, overruled: 0, steps: 0, ms: 0, maxSteps: 0, over: 0, hist: {}}
 };
 let IN_SEARCH = false;
@@ -2131,6 +2135,41 @@ function laBlockSearch(g, seat, o){
     if(cands.length >= 2){ const b = Math.floor(spent / 10) * 10; LA.stats.hist[b] = (LA.stats.hist[b] || 0) + 1; }
     if(best){ LA.stats.overruled++; LA.stats.bOverruled = (LA.stats.bOverruled || 0) + 1; }
   }
+}
+/* WHAT ONE CHOICE COST, BY THE SEARCH'S OWN RECKONING (T5b: the post-game review, ui/review.js, ranks its turns by
+   this). At the two points the search decides (an own-turn action, `laPoint`; a defender, `laBlockPoint`), both moves are
+   played on the same masked deals the search would see there (`laMask`, the block's per-link salt: never a hidden card;
+   `priceK` deals, averaged, so one lucky deal does not set the price),
+   the rest played out by the rule policy over the search's own horizon (this turn; at a block, through this seat's next
+   turn), and scored with `laEval` (life dealt minus taken, `mu` (`bMu` at a block) per card held, the board). -> {gap, d,
+   at} where `gap` = a's score minus b's (a = the Coach's call, b = the player's move; it can be negative: the search
+   picked among its own candidates, this measures one choice with the rest played by the rules) and `d` its terms
+   (dealt, taken, cards, board: a minus b). null at any other point, when either move is not legal, or over budget: the
+   review then falls back to the count. One choice only: what the player did next is its own choice, measured on its own. */
+function costOf(g, seat, a, b){
+  if(!g || g.over || !a || !b || !legal(g, a, seat) || !legal(g, b, seat)) return null;
+  const blk = LA.blocks && laBlockPoint(g, seat);
+  if(!blk && !laPoint(g, seat)) return null;
+  const keep = NOTE, was = IN_SEARCH; NOTE = null; IN_SEARCH = true;
+  try {
+    const cap = blk ? Math.max(LA.budget, LA.budgetOwn) : LA.budgetOwn, F = ["v", "dealt", "taken", "cards", "board"];
+    const sum = {}, nd = Math.max(1, LA.priceK);
+    F.forEach(f => sum[f] = 0);
+    let over = false;
+    for(let k = 0; k < nd; k++){
+      const root = blk ? laMask(g, seat, k, "blk" + linkOf(g)) : laMask(g, seat, k);
+      const until = !blk ? null : LA.bH === "own" ? (x => x.turn >= root.turn + 2) : (x => x.turn > root.turn && laPoint(x, seat));
+      const score = m => { const out = J.reduce(root, m, seat); if(out.error) return null;
+        const r = laRollout(out.state, seat, root, 0, until, null, cap);
+        return r.done ? laEval(r.n, seat, root, blk ? LA.bMu : null) : null; };
+      const ea = score(a), eb = score(b);
+      if(!ea || !eb) return null;
+      if(ea.over || eb.over) over = true;
+      F.forEach(f => sum[f] += (ea[f] || 0) - (eb[f] || 0));
+    }
+    const d = ["dealt", "taken", "cards", "board"].reduce((m, f) => (m[f] = sum[f] / nd, m), {});
+    return {gap: sum.v / nd, d, at: blk ? "block" : "own", over, deals: nd};
+  } finally { IN_SEARCH = was; NOTE = keep; }
 }
 
 /* A PIECE THAT PAYS ON THE OPPONENT'S TURN PAYS INSTEAD OF A CARD (SPXCLOAK).
@@ -2471,5 +2510,5 @@ function explainNow(g, seat, o){
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 
-return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, boardVal, explain, moveLine: lineOf, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
+return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, boardVal, explain, moveLine: lineOf, costOf, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
 });

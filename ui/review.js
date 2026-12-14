@@ -4,8 +4,10 @@
    through `judge.reduce`, and at each real choice the player made (their seat holds the move, no cost is being paid, and more
    than one move is legal) the Coach's call is asked: `DawnSparring.explain(state, 0, {search: true})`, Sharp, the same call the
    tutorial's rail showed. NO NEW RULES, NO JUDGEMENT OF OUR OWN: a choice "differs" when the player's move is not the call's move.
-   The review lists the three turns where the two parted most often (a count, not a value: ranking by what a choice cost is T5b),
-   each with the first choice that differed, the coach's reason, and BOTH HANDS at that moment (the game is over, so nothing is
+   T5b: each differing choice is priced by the search's own numbers (`DawnSparring.costOf`: both moves played on the deal the
+   call itself saw, the rest by the rules, scored as the search scores), and the review lists the three turns where the player's
+   choices cost the most (the count breaks a tie; with no price at all, the count alone), each with its costliest choice, the
+   coach's reason, what the call came out ahead by, and BOTH HANDS at that moment (the game is over, so nothing is
    hidden: HIDDEN-HANDS.md's rule is about play). The call itself still reads only what the player could see (`laMask`).
    The asking goes to the AI worker (ui/worker/ai.js, `{t:"explain"}`) so the phone stays responsive; any failure, or no Worker
    (file:// in Chromium), asks on the main thread with a yield between choices.
@@ -56,7 +58,13 @@ function bothHands(g){
 
 /* the asker: the worker if one starts, else the page (with a yield, so a frame can paint between two searches) */
 function pageAsk(env){
-  return function(g){ return new Promise(function(ok){ setTimeout(function(){ ok(env.DawnSparring.explain(g, SEAT, {search: true})); }, 0); }); };
+  return function(g, you){ return new Promise(function(ok){ setTimeout(function(){ ok(withCost(env, g, env.DawnSparring.explain(g, SEAT, {search: true}), you)); }, 0); }); };
+}
+/* the call, priced against the player's move (the same reader the worker asks; null where the search has no price) */
+function withCost(env, g, call, you){
+  if(call && call.cost === undefined && call.action && you && !sameMove(call.action, you) && env.DawnSparring.costOf)
+    call.cost = env.DawnSparring.costOf(g, SEAT, call.action, you);
+  return call;
 }
 function rvWorkerAsk(env){
   var W = env.Worker, w = null, id = 0, wait = {}, broken = false, page = pageAsk(env);
@@ -67,13 +75,13 @@ function rvWorkerAsk(env){
   w.onerror = fail;
   try { w.postMessage({t: "init", cdn: env.CDN}); } catch(e){ fail(); }
   return {
-    ask: function(g){
-      if(broken) return page(g);
+    ask: function(g, you){
+      if(broken) return page(g, you);
       return new Promise(function(ok){
         var n = ++id, t = setTimeout(function(){ if(wait[n]){ delete wait[n]; fail(); ok(null); } }, 15000);
         wait[n] = function(call){ clearTimeout(t); ok(call); };
-        try { w.postMessage({t: "explain", id: n, state: g, seat: SEAT}); } catch(e){ delete wait[n]; clearTimeout(t); ok(null); }
-      }).then(function(call){ return call || page(g); });
+        try { w.postMessage({t: "explain", id: n, state: g, seat: SEAT, you: you || null}); } catch(e){ delete wait[n]; clearTimeout(t); ok(null); }
+      }).then(function(call){ return call || page(g, you); });
     },
     stop: function(){ try { w.terminate(); } catch(e){} }
   };
@@ -93,10 +101,15 @@ function reviewScan(rec, env, o){
       if(o.onProgress) o.onProgress(k, ms.length);
       if(k >= ms.length){ asker.stop(); return ok({moments: ms.length, diffs: diffs}); }
       var m = ms[k++];
-      Promise.resolve(asker.ask(m.state)).then(function(call){
-        if(call && call.action && !sameMove(call.action, m.you))
-          diffs.push({i: m.i, turn: m.turn, mine: m.mine, acts: {you: m.you, coach: call.action}, you: env.DawnSparring.moveLine(m.state, SEAT, m.you) || "Pass",
-            coach: call.line || env.DawnSparring.moveLine(m.state, SEAT, call.action), why: call.why || null, hands: bothHands(m.state)});
+      Promise.resolve(asker.ask(m.state, m.you)).then(function(call){
+        if(call && call.action && !sameMove(call.action, m.you)){
+          withCost(env, m.state, call, m.you);
+          var you = env.DawnSparring.moveLine(m.state, SEAT, m.you) || "Pass", coach = call.line || env.DawnSparring.moveLine(m.state, SEAT, call.action);
+          /* two copies of one card, said alike: name the colour, so the two lines never read the same */
+          if(you === coach){ you += colourOf(m.state, m.you); coach += colourOf(m.state, call.action); }
+          diffs.push({i: m.i, turn: m.turn, mine: m.mine, acts: {you: m.you, coach: call.action}, you: you,
+            coach: coach, why: call.why || null, cost: call.cost || null, hands: bothHands(m.state)});
+        }
         next();
       }, function(e){ asker.stop(); bad(e); });
     };
@@ -105,15 +118,46 @@ function reviewScan(rec, env, o){
   return {done: done, cancel: function(){ dead = true; asker.stop(); }};
 }
 
-/* THE THREE TURNS where the player and the call parted most often (ties: the earlier turn), shown in the order they were played */
+var COLOURS = ["", "red", "yellow", "blue"];
+function colourOf(g, a){
+  var sd = g.sides[SEAT] || {}, u = a && a.uid;
+  var c = u == null ? null : [].concat(sd.hand || [], sd.arsenal ? [sd.arsenal] : []).filter(function(x){ return x && x.uid === u; })[0];
+  return c && COLOURS[c.pitch | 0] ? " (" + COLOURS[c.pitch | 0] + ")" : "";
+}
+
+/* what a choice cost: the call's lead in the search's score, never below 0 (the search can rate the player's move higher) */
+function priceOf(d){ return d && d.cost && d.cost.gap > 0 ? d.cost.gap : 0; }
+/* THE THREE TURNS where the player's choices cost the most (the summed price; ties: more choices apart, then the earlier turn),
+   each showing its costliest choice (the first on a tie), in the order they were played */
 function pickTurns(diffs, n){
   n = n || 3;
   var by = {}, order = [];
-  diffs.forEach(function(d){ if(!by[d.turn]){ by[d.turn] = {turn: d.turn, mine: d.mine, first: d, count: 0}; order.push(d.turn); } by[d.turn].count++; });
+  diffs.forEach(function(d){
+    if(!by[d.turn]){ by[d.turn] = {turn: d.turn, mine: d.mine, top: d, count: 0, cost: 0}; order.push(d.turn); }
+    var t = by[d.turn]; t.count++; t.cost += priceOf(d);
+    if(priceOf(d) > priceOf(t.top)) t.top = d;
+  });
   return order.map(function(t){ return by[t]; })
-    .sort(function(a, b){ return b.count - a.count || a.turn - b.turn; })
+    .sort(function(a, b){ return b.cost - a.cost || b.count - a.count || a.turn - b.turn; })
     .slice(0, n)
     .sort(function(a, b){ return a.turn - b.turn; });
+}
+
+/* WHAT THE CALL CAME OUT AHEAD BY, in words, from the search's own terms (a = the call minus b = the player's move), or null
+   when the call was not ahead. Each term says what it measured: damage dealt and taken, cards held against the opponent's,
+   the board; over the search's own horizon (this turn; at a block, through the player's next turn). */
+function costWords(c){
+  if(!c || !(c.gap > 0)) return null;
+  var when = c.at === "block" ? "by the end of your next turn" : "by the end of the turn";
+  if(c.over) return "By the Coach's reckoning, its call wins the game from here, " + when + ".";
+  /* averaged over the deals the price was taken on: whole numbers, "about", and a term that rounds to nothing is not said */
+  var d = c.d || {}, parts = [], n = function(x){ return Math.round(Math.abs(x || 0)); };
+  if(n(d.dealt)) parts.push(n(d.dealt) + (d.dealt > 0 ? " more" : " less") + " damage dealt");
+  if(n(d.taken)) parts.push(n(d.taken) + (d.taken > 0 ? " more" : " less") + " damage taken");
+  if(n(d.cards)) parts.push(n(d.cards) + (n(d.cards) === 1 ? " card " : " cards ") + (d.cards > 0 ? "ahead" : "behind"));
+  if(n(d.board)) parts.push(d.board > 0 ? "a stronger board" : "a weaker board");
+  if(!parts.length) return null;
+  return "By the Coach's reckoning, its call comes out ahead " + when + ": about " + parts.join(", ") + ".";
 }
 
 /* ---- the sheet (Preact + htm, as every ui file): opened from the result's Review button ---- */
@@ -137,13 +181,13 @@ function ReviewSheet(p){
   if(s.err) body = html`<p class="rv-p" data-b="review-err">The review could not read this game: ${s.err}</p>`;
   else if(!s.res) body = html`<p class="rv-p" data-b="review-busy">Reading your game${s.of ? ": choice " + Math.min(s.n + 1, s.of) + " of " + s.of : ""}…</p>`;
   else if(!turns.length) body = html`<p class="rv-p" data-b="review-none">You made ${s.res.moments} choices, and every one was the Coach's call.</p>`;
-  else body = html`<p class="rv-p" data-b="review-lead">You made ${s.res.moments} choices; ${s.res.diffs.length} of them were not the Coach's call. ${turns.length === 1 ? "The turn" : "The " + turns.length + " turns"} where you parted most often:</p>
+  else body = html`<p class="rv-p" data-b="review-lead">You made ${s.res.moments} choices; ${s.res.diffs.length} of them were not the Coach's call. ${turns.length === 1 ? "The turn" : "The " + turns.length + " turns"} ${turns.some(function(t){ return t.cost > 0; }) ? "where your choices cost the most" : "where you parted most often"}:</p>
     ${turns.map(function(t){
-      var d = t.first;
+      var d = t.top, cw = costWords(d.cost);
       return html`<div class="rv-turn" data-b="review-turn" data-turn=${t.turn}>
         <h3>Turn ${t.turn} <small>${t.mine ? "your turn" : foe + "'s turn"}${t.count > 1 ? " · " + t.count + " choices apart" : ""}</small></h3>
         <div class="rv-line you" data-b="review-you"><span class="k">You</span><b>${d.you}</b></div>
-        <div class="rv-line coach" data-b="review-coach"><span class="k">Coach's call</span><b>${d.coach}</b>${d.why ? html`<p>${d.why}</p>` : null}</div>
+        <div class="rv-line coach" data-b="review-coach"><span class="k">Coach's call</span><b>${d.coach}</b>${d.why ? html`<p>${d.why}</p>` : null}${cw ? html`<p class="rv-cost" data-b="review-cost">${cw}</p>` : null}</div>
         <${RvHand} who="you" label="Your hand" cards=${d.hands[0]}/>
         <${RvHand} who="foe" label=${foe + "'s hand"} cards=${d.hands[1]}/>
       </div>`;
@@ -153,5 +197,5 @@ function ReviewSheet(p){
     <div class="mb" data-b="review-body">${body}</div></div>`;
 }
 
-return {moveKey: moveKey, same: sameMove, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, Sheet: ReviewSheet, SEAT: SEAT};
+return {moveKey: moveKey, same: sameMove, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, Sheet: ReviewSheet, SEAT: SEAT};
 });

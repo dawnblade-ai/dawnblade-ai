@@ -1,3 +1,19 @@
+## v8.36 — the Review ranks turns by what a choice cost (T5b)
+
+- **The post-game Review prices each choice** that was not the Coach's call: `DawnSparring.costOf(g, seat, call, yours)` (new,
+  `engine/sparring.js`) plays both moves on the masked deals the search itself would see there (`laMask`; never a hidden card),
+  the rest by the rule policy over the search's own horizon (this turn; at a block, through your next turn), scored with the
+  search's own `laEval` (damage dealt and taken, cards held, the board), averaged over `LA.priceK` = 2 deals. Only at the two
+  points the search decides (an own-turn action, a defender); elsewhere no price, and the count stands in.
+- `ui/review.js` ranks the three turns by their summed price (a choice the search rated for you never pays for another; the
+  count breaks a tie), shows each turn's costliest choice, and says what the call came out ahead by, in whole numbers ("By the
+  Coach's reckoning, its call comes out ahead by the end of the turn: about 2 more damage dealt, 1 card ahead"); a lead too
+  small to say is not said. Two copies of one card said alike now name their colour. The worker prices with its explain answer.
+- Measured (12 Steady-vs-Sharp games, Node): explain + price per differing choice p95 48 ms, worst 55 (1 deal 37; 4 deals 81).
+- Drills: `test/tutorial-review.test.js` +5 (over-blocking priced as a loss across six walls, a card's worth somewhere; signed;
+  masked; the ranking; the words; the colours), `test/ui-ai-worker.test.js` +1 (the worker's price is `costOf`'s). No rules or
+  AI play change: `costOf` is read only by the review.
+
 ## v8.35 — the tutorial's post-game Review (T5a)
 
 - **A tutorial game ends with a Review** (`docs/TUTORIAL.md` §7): a "Review the game" button on the result pad opens a sheet (`ui/review.js`,

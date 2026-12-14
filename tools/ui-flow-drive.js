@@ -680,14 +680,18 @@ async function tutorialJourney(pw, browser, engine, vp, o){
       const rv = await page.evaluate(() => { const q = s => [...document.querySelectorAll(s)], sh = document.querySelector('[data-b="review-sheet"]').getBoundingClientRect();
         return {err: (document.querySelector('[data-b="review-err"]') || {}).textContent || null, none: !!document.querySelector('[data-b="review-none"]'),
           turns: q('[data-b="review-turn"]').map(t => ({you: (t.querySelector('[data-b="review-you"] b') || {}).textContent, coach: (t.querySelector('[data-b="review-coach"] b') || {}).textContent,
-            hands: t.querySelectorAll('[data-b^="review-hand-"]').length, cards: t.querySelectorAll('[data-b="review-hand-you"] i').length})),
+            hands: t.querySelectorAll('[data-b^="review-hand-"]').length, cards: t.querySelectorAll('[data-b="review-hand-you"] i').length,
+            cost: (t.querySelector('[data-b="review-cost"]') || {}).textContent || null, wide: t.scrollWidth > t.clientWidth + 1})),
           sheet: {top: sh.top, bottom: sh.bottom, left: sh.left, right: sh.right}, H: innerHeight, W: innerWidth}; });
       if(rv.err) bad.push("the review failed: " + rv.err);
       if(rv.turns.length > 3) bad.push("the review lists more than three turns");
       rv.turns.forEach(t => { if(!t.you || !t.coach || t.hands !== 2) bad.push("a review turn lacks a move or a hand " + JSON.stringify(t)); });
+      /* T5b: a turn's price, when said, is words only, and nothing in a turn runs off its card */
+      rv.turns.forEach(t => { if(t.cost && /undefined|NaN|null|\{/.test(t.cost)) bad.push("a review price shows an identifier: " + t.cost);
+        if(t.wide) bad.push("a review turn runs off its card " + JSON.stringify(t).slice(0, 160)); });
       if(rv.sheet.top < 0 || rv.sheet.bottom > rv.H + 1 || rv.sheet.left < 0 || rv.sheet.right > rv.W + 1) bad.push("the review sheet leaves the screen " + JSON.stringify(rv.sheet));
       if(o.shots){ fs.mkdirSync(o.shots, { recursive: true }); await page.screenshot({ path: path.join(o.shots, `tutorial-review-${engine}-${vp[0]}.png`) }); }
-      steps.push(rv.none ? "review: every choice was the Coach's call" : "review: " + rv.turns.length + " turn(s) (" + rv.turns.map(t => t.you + " / " + t.coach).join("; ").slice(0, 120) + ")");
+      steps.push(rv.none ? "review: every choice was the Coach's call" : "review: " + rv.turns.length + " turn(s), " + rv.turns.filter(t => t.cost).length + " priced (" + rv.turns.map(t => t.you + " / " + t.coach).join("; ").slice(0, 120) + ")");
       await tapB(page, "review-close"); await settle(page, 150);
       if(await page.evaluate(() => !!document.querySelector('[data-b="review-sheet"]'))) bad.push("the review's close left it open");
     }
