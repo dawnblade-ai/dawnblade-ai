@@ -681,7 +681,9 @@ function nextBlocker(g, seat, o){
      small leak; with a defence reaction in reach the leak to weigh is the one it leaves (`leak - drCover`). Lyath declared
      Power Play and Wee Wrecking Ball (2+2) against 6 and then cast Drag Down (-3{p}): two cards where the reaction alone
      left 3, and one more card left 1. When the best payable reaction leaves at most `takeUpTo` and the best hand card
-     cannot stop that rest, the hand stays home and the reaction step meets the hit. */
+     cannot stop that rest, the hand stays home and the reaction step meets the hit.
+     MEASURED (v8.32, 12 seeds, 192 games a seat, SPXDRCUT/SPXDRREST `none` vs the hero): Lyath 45 -> 45, Viserai 86 -> 86
+     and Enigma 125 -> 125 game for game; Lyath's over-blocks over 15 foes, 2 seeds: 28 -> 24 (non-lethal 5 -> 1). */
   if(card && !lethal && drRestOn(g, seat)){
     const best = J.drCoverNow(g, seat).filter(x => affordableWithin(sd, x.card, o)).reduce((m, x) => Math.max(m, drCover(g, seat, x)), 0);
     const rest = leak - best;

@@ -1,3 +1,19 @@
+## v8.32 — Lyath stops blocking beside Drag Down (P13e, SPXDRCUT + SPXDRREST)
+
+- **The AI counts a defence reaction's -N{p} as cover.** Drag Down prints 0{d} and "When this defends an attack, the
+  attack gets -3{p}." The wall planner read it at 0, so it never planned around it. New judge reader: `drCoverNow`'s
+  `cut` (`drCut`: an unconditional top-level `atkMinus`; a "target attack" rider does not count). `sparring.js`'s
+  `drCover` (planned defence + cut) is the one figure RXPLAN and the reaction step's rxFit both read (`SPXDRCUT`).
+- **The leak a reaction leaves is taken like any small hit (`SPXDRREST`).** Lyath declared Power Play and Wee Wrecking
+  Ball (2+2) against 6, then cast Drag Down: two cards where the reaction alone left 3. When the best payable reaction
+  leaves at most `takeUpTo` and the best hand card cannot stop that rest, the hand stays home.
+- ASKED OF THE ENGINE (Lyath, 15 foes, 2 seeds, 60 games): over-blocks 28 -> 24; the non-lethal hand blocks a
+  reaction made redundant 5 -> 1 (`blockHand` after the power moved 9 -> 1); the rest are lethal/reach blocks, by design.
+- MEASURED (12 seeds, 192 games a seat, both gates `none` vs the hero): Lyath 45 -> 45 (cut alone: game for game the
+  same; with the rest rule a few games move, the total does not); Viserai 86 -> 86 and Enigma 125 -> 125, game for game
+  (take-two seats: the rule never fires). 0 refusals / violations / stalls in every arm. A tie: shipped on (CEO default).
+- Only Lyath's deck holds Drag Down. Drills: `test/rxplan.test.js` (five new, each sabotaged).
+
 ## v8.31 — Viserai stops blocking beside a Sigil of Suffering (P13d, SPXDRLIVE)
 
 - **The AI now plans a defence reaction at the defence it will have once its own text resolves.** Sigil of Suffering
