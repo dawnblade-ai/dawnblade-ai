@@ -1,7 +1,7 @@
 /* P13d over-block probe (handoff 110). Run from the main checkout: node probes/overblock.js <hero> <foe,foe> <seeds> [n examples].
    Buckets every link where a declared hand card could have stayed home (tools/matchups.js's measure) by each card's explain key.
    Env gates (SPX*) pass through, so SPX<GATE>=none compares. */
-const R="/home/user/dawnblade-ai/";
+const R=process.env.R||"/home/user/dawnblade-ai/";
 const S=require(R+"tools/selfplay.js"),P=require(R+"engine/priority.js");const {J,SP}=S;
 const hero=process.argv[2]||"viserai", foes=(process.argv[3]||"kayo,dorinthea").split(","), seeds=+(process.argv[4]||3);
 const out=[];let links=0;

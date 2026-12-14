@@ -1,5 +1,29 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 110 — CEO session_013xG9xA1UaGz8wQiwJZcjdv, 2026-12-14, at v8.31)
+
+**MODEL: opus · EFFORT: high · NOW: P13e — Lyath over-blocks beside Drag Down: count a defence reaction's -N{p} as cover; A/B Lyath's seat 12 seeds.**
+
+**DONE (handoff 110): P13d, v8.31 (SPXDRLIVE).** Asked the engine (probe: `probes/overblock.js` on THIS branch; `node
+probes/overblock.js <hero> <foe,foe,...> <seeds> [n examples]`, run from the main checkout; it buckets every over-block
+by the `explain` key of each declared card). Viserai, 15 foes, 2 seeds: 33 over-blocks; 19 were a last defence reaction
+cast into a leak of 1, and 17 of those held a **Sigil of Suffering** (prints 3, deals its own arcane, so defends for 4)
+that `SPXRXPLAN` read at 3. Fix: `judge.drCoverNow` now carries `defPlan` (`drDefPlan`, engine/judge.js just below
+`drCoverNow` ~:2370: `E.defendValue` with the card's own self-met `arcDealt` gate); `nextBlocker` reads it behind
+`SPXDRLIVE` (engine/sparring.js ~:669). Over-blocks 33 -> 21 (the rest: 13 lethal/reach by design, 2 gear `wallOf` <
+live wall). **A/B, Viserai's seat 12 seeds: 85 -> 86 (a tie), 0/0/0 both arms; shipped on (CEO default).** Gate: 5337 tests 0 fail 5 skipped, ladder 816 games 0/0/0, chaos 0; the gate also surfaced a ui-announce drill blind spot,
+fixed (effect descriptor keeps its named source as `src`). Server v8.31, livecheck ALL PASS.
+
+**NOW — P13e (opus · high; AI policy A/B):** the Lyath probe (60 games) found 28 over-blocks: 19 lethal/reach (by
+design), and the clean bug: Lyath declares Power Play + Wee Wrecking Ball (2+2) against 6, then casts **Drag Down**
+(def 0, "When this defends an attack, the attack gets -3{p}", fx op `["atkMinus",3]`), which makes both redundant.
+`drCoverNow` lists Drag Down at def 0, so `SPXRXPLAN` (sparring.js ~:660-672) never plans around it. Teach `drDefPlan`
+(or a sibling `cutPlan` field) the reaction's unconditional `atkMinus` (a top-level op; the judge reads it, the AI reads
+no text), and let RXPLAN test `defPlan + cut >= leak`; check the reaction step's `rxFit` (sparring.js ~:795, `num(x.c,
+"def") >= leak`) reads the same cover. Gate `SPX<NAME>`, A/B Lyath's seat 12 seeds (`SPX<GATE>=none node tools/tourney.js
+lyath '' 12` vs `=lyath`, from a worktree snapshot, both arms in parallel ~10 min), the full ladder, ship v8.32. Drill:
+extend `test/rxplan.test.js` (pattern: `H.card("Drag Down", <pitch>)`). After P13e, P13 can close: run order goes to T4a.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 109 — CEO session_013xG9xAg72ZWw8NiC9Gfn3S, 2026-12-14, at v8.30)
 
 **MODEL: opus · EFFORT: high · NOW: P13d — Viserai (the Warmonger/Steady seat) over-blocks: one measured fix, A/B at 12 seeds on its own seat.**
