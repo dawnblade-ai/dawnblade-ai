@@ -1,5 +1,34 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 102 — CEO session_013xG9x8YAjSNzeT4yPjwfNK, 2026-12-14, at v8.26)
+
+**MODEL: opus · EFFORT: high · NOW: P5f2 — CR gaps, chapter 3 sections 2 to 9 (arms, arsenal, banished, chest, combat chain, deck, graveyard, hand; 32 GAPs; 3.1 closed with 3.0).**
+
+**DONE (handoff 102): P5f, v8.26 LIVE. Chapter 3 section 0 closed** (28 GAP -> 0, plus 3.1.2/3.1.2a). New `CR_ZONES` in
+invariants.js ~52 (the 15 zones -> state field, owned, arena; 3.0.1/3.0.2/3.0.5/3.0.5b). Quotes at: game.js `exposedZones`
+(3.0.1a), view.js `slots` (3.0.3/3.0.3a), prompts.js `moveCards` (3.0.5a/3.0.7/3.0.7b/3.1.2), effects.js `fileDestroyed`
+(3.0.12), parser.js `ceasesToExist` (3.0.11/3.0.12a), `ARENA_ZONES` (3.1.2a), Seven Sin Nebula's "a banished zone" (3.0.13).
+**One fix:** `moveCards` with origin = destination now returns the game unchanged (CR 3.0.7b; it re-put the card on top).
+New `test/cr3a.test.js` (6 drills). Stated: `zone-visibility-read-from-the-zone`, `weapon-zones-are-hands` (Kayo's "You have
+1 weapon zone" is unread; his list holds one weapon), `sub-cards-the-pool-never-makes`. OPEN: `topsy-turvy-flips-every-deck`.
+Pins: approx 109 records, 64 stated, 2 open; crindex 579 / 484 guarded / 92 drill-only. Nine sabotages caught.
+Gate: 5308 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0/0/0; chaos clean; server v400 stamped v8.26; livecheck ALL PASS.
+**NEEDS A RULING (user):** Topsy Turvy prints "if one or more cards would be put on top of a deck"; CR 3.0.13 reads a zone named
+without an owner as the CONTROLLER's, so only Topsy's controller's deck would flip. The engine flips both decks (`game.deckFlip`,
+`parser.deckTopTo(game)` has no seat). CEO default: leave it, recorded OPEN, until the user rules; the fix is a WIRE_V bump.
+**Learned:** rebuild the inserter + sabotage runner each thread (scratch is wiped): insert.js reads `sites.json` [{file, anchor,
+heading, rules}] and wraps `CR n (verbatim): "…"` at 118 from `data/cr.js`; sabotage.js takes [[file, anchor, replacement, test]].
+A comment that names a NEW CR number (3.9.2 here) makes it cited-only: name it in a drill title too.
+
+**NOW — P5f2 (opus · high):** `sed -n "/^## Chapter 3/,/^## Chapter 4/p" CR-COVERAGE.md` -> the 3.2–3.9 GAPs. Sites: equipment
+zones 3.2/3.5 (subtype -> zone: game.js `slotOf` ~72, build.js loadout ~90 `handsUsed`); arsenal 3.3 (3.3.2a an occupied arsenal
+FAILS the put — LEAD: prompts.js ~1261 `s.arsenal = cards[0] || s.arsenal` overwrites; its callers check at queue time only,
+effects.js ~2787 Reload `arsEmpty` and ~5422 `arsPutQueue` — drill a put whose arsenal filled before the answer; 3.3.3 the
+arsenal = all arsenal zones, sides' single `arsenal`); banished 3.4 and graveyard 3.8 (owner's cards only: `fileDestroyed`
+`home`); combat chain 3.6 (`chainCards`, judge.js close ~4224, "open" = `pend`/chain); deck 3.7 (3.7.4 no looking:
+view.js `slots` canon order; 3.7.5 face down ordered); hand 3.9. Same recipe; drills in a new `test/cr3b.test.js`; stated pin
+approx.test.js ~395, record pin ~315; re-pin test/crindex.test.js ~195. THEN P5f3 (3.10–3.16; 33 GAPs), then P12.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 101 — CEO session_013xG9xC7odyvQ6Pexghfc4D, 2026-12-14, at v8.25)
 
 **MODEL: opus · EFFORT: high · NOW: P5f — CR gaps, chapter 3 section 0 (zones: general; 31 GAPs). Chapter 3 has 96: split P5f 3.0 / P5f2 3.1–3.9 / P5f3 3.10–3.16.**

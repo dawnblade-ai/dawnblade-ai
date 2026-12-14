@@ -5,35 +5,36 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 102 — CEO session_013xG9x8YAjSNzeT4yPjwfNK, 2026-12-14, at v8.26)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 103 — CEO session_013xG9xBrBnJfTsB7TZ9AxMJ, 2026-12-14, at v8.27)
 
-**MODEL: opus · EFFORT: high · NOW: P5f2 — CR gaps, chapter 3 sections 2 to 9 (arms, arsenal, banished, chest, combat chain, deck, graveyard, hand; 32 GAPs; 3.1 closed with 3.0).**
+**MODEL: opus · EFFORT: high · NOW: P5f3 — CR gaps, chapter 3 sections 10 to 16 (head, hero, legs, permanent, pitch, stack, weapon; 33 GAPs; closes chapter 3).**
 
-**DONE (handoff 102): P5f, v8.26 LIVE. Chapter 3 section 0 closed** (28 GAP -> 0, plus 3.1.2/3.1.2a). New `CR_ZONES` in
-invariants.js ~52 (the 15 zones -> state field, owned, arena; 3.0.1/3.0.2/3.0.5/3.0.5b). Quotes at: game.js `exposedZones`
-(3.0.1a), view.js `slots` (3.0.3/3.0.3a), prompts.js `moveCards` (3.0.5a/3.0.7/3.0.7b/3.1.2), effects.js `fileDestroyed`
-(3.0.12), parser.js `ceasesToExist` (3.0.11/3.0.12a), `ARENA_ZONES` (3.1.2a), Seven Sin Nebula's "a banished zone" (3.0.13).
-**One fix:** `moveCards` with origin = destination now returns the game unchanged (CR 3.0.7b; it re-put the card on top).
-New `test/cr3a.test.js` (6 drills). Stated: `zone-visibility-read-from-the-zone`, `weapon-zones-are-hands` (Kayo's "You have
-1 weapon zone" is unread; his list holds one weapon), `sub-cards-the-pool-never-makes`. OPEN: `topsy-turvy-flips-every-deck`.
-Pins: approx 109 records, 64 stated, 2 open; crindex 579 / 484 guarded / 92 drill-only. Nine sabotages caught.
-Gate: 5308 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0/0/0; chaos clean; server v400 stamped v8.26; livecheck ALL PASS.
-**NEEDS A RULING (user):** Topsy Turvy prints "if one or more cards would be put on top of a deck"; CR 3.0.13 reads a zone named
-without an owner as the CONTROLLER's, so only Topsy's controller's deck would flip. The engine flips both decks (`game.deckFlip`,
-`parser.deckTopTo(game)` has no seat). CEO default: leave it, recorded OPEN, until the user rules; the fix is a WIRE_V bump.
-**Learned:** rebuild the inserter + sabotage runner each thread (scratch is wiped): insert.js reads `sites.json` [{file, anchor,
-heading, rules}] and wraps `CR n (verbatim): "…"` at 118 from `data/cr.js`; sabotage.js takes [[file, anchor, replacement, test]].
-A comment that names a NEW CR number (3.9.2 here) makes it cited-only: name it in a drill title too.
+**DONE (handoff 103): P5f2, v8.27 LIVE. Chapter 3 sections 2-9 closed** (32 GAP -> 0). `CR_ZONES` (invariants.js ~70) gains
+`pub`, checked against EVERY zone's own 3.x.1 text (all fifteen, 3.10-3.16 included: the drill's `SEC` table in
+test/cr3b.test.js). Quotes at: `CR_ZONES` (3.x.1 definitions, terms 3.6.3/3.7.3/3.8.3/3.9.3), prompts.js `moveCards` (3.3.2,
+3.3.2a, 3.3.3b), parser.js `arsCap` (3.3.3, 3.3.3a), judge.js `moves` (3.3.4), game.js `slotOf` (3.2.2a/3.5.2a), build.js
+`applyPick` (3.2.2/3.5.2), the loadout `const gear = o.gearIdx` (3.2.3/3.5.3), the starting deck (3.7.2/3.7.5/3.7.6), view.js
+`slots` (3.7.4), effects.js `fileAttack` (3.4.2/3.8.2), priority.js `declareAttack` (3.6.2/3.6.4). **One fix:** a put into a
+full arsenal FAILS (CR 3.3.2a; `moveCards` overwrote the card there, which left the game; a two-card put now moves one).
+New invariant warn `CHAIN-NON-CARD` (3.6.2; 0 hits in 816 games + chaos). New `test/cr3b.test.js` (10 drills); 10 sabotages caught.
+Pins: crindex 611 / 516 guarded / 92 drill-only (test/crindex.test.js ~189). No approx records added.
+Gate: 5318 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0/0/0; chaos clean; server v402 stamped v8.27; livecheck ALL PASS.
+**NEEDS A RULING (user, carried from 102):** Topsy Turvy flips both decks; CR 3.0.13 reads "a deck" as its controller's own.
+CEO default: leave it, recorded OPEN (`topsy-turvy-flips-every-deck`); the fix is a WIRE_V bump.
+**Learned:** the inserter (sites.json [{file, anchor, heading, rules}], quotes from `data/cr.js`, wrap 118) takes the indent
+from text BEFORE the anchor on its line: give an anchor WITHOUT its leading spaces, or the block lands at column 0.
+`H.state` + `{phase:"action", step:"layer", priority:0}` and `ap:1` on the seat is enough for `J.legal`/`J.moves` to offer a play.
+`B.buildMatch` returns seats in `.builds` (not `.sides`); `parseDeck` gives `{hero, gear, deck}`.
 
-**NOW — P5f2 (opus · high):** `sed -n "/^## Chapter 3/,/^## Chapter 4/p" CR-COVERAGE.md` -> the 3.2–3.9 GAPs. Sites: equipment
-zones 3.2/3.5 (subtype -> zone: game.js `slotOf` ~72, build.js loadout ~90 `handsUsed`); arsenal 3.3 (3.3.2a an occupied arsenal
-FAILS the put — LEAD: prompts.js ~1261 `s.arsenal = cards[0] || s.arsenal` overwrites; its callers check at queue time only,
-effects.js ~2787 Reload `arsEmpty` and ~5422 `arsPutQueue` — drill a put whose arsenal filled before the answer; 3.3.3 the
-arsenal = all arsenal zones, sides' single `arsenal`); banished 3.4 and graveyard 3.8 (owner's cards only: `fileDestroyed`
-`home`); combat chain 3.6 (`chainCards`, judge.js close ~4224, "open" = `pend`/chain); deck 3.7 (3.7.4 no looking:
-view.js `slots` canon order; 3.7.5 face down ordered); hand 3.9. Same recipe; drills in a new `test/cr3b.test.js`; stated pin
-approx.test.js ~395, record pin ~315; re-pin test/crindex.test.js ~195. THEN P5f3 (3.10–3.16; 33 GAPs), then P12.
-
+**NOW — P5f3 (opus · high):** `sed -n "/^## Chapter 3/,/^## Chapter 4/p" CR-COVERAGE.md | grep -E "^\| 3\.1[0-6]\."`. Sites:
+head/legs 3.10/3.12 = the arms/chest recipe (add "head", "legs" to cr3b's slotOf drill pattern; quotes beside 3.2.2a at
+game.js `slotOf`, applyPick, the loadout); 3.11 hero (the `hero` field + `soul`; 3.11.4 build.js `buildSide`; 3.11.3 the term);
+3.13 permanent (`board`, entries {card, kind}; 3.13.2 only permanents: invariants.js census of `board`); 3.14.2 pitch (owner's
+deck-cards: a token pitched? `ceasesToExist`); 3.15 stack (top-level `stack`, layers top = last: judge.js `resolveHeld` ~5845
+reads `g.stack[g.stack.length - 1]`; 3.15.7 the queue: grep "queue" in priority.js/judge.js — likely a stated record if the
+pool never queues attacks); 3.16 weapon (1h/2h/off-hand/quiver: `slotOf`, `game.handsUsed`, build.js `applyPick`'s hands).
+Same recipe: drills in a new `test/cr3c.test.js` (cr3b's `SEC` table already holds 3.10-3.16's definitions: name them in a
+drill title there or in cr3c); stated pin approx.test.js ~395, record pin ~315; re-pin test/crindex.test.js ~189. THEN P12.
 **Leftovers (small scenes, any thread):** P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
 P10 judge: Bracers' and Death Dealer's refusals with a full arsenal, Death Dealer once per turn;
@@ -42,7 +43,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → **P5f2** → P5f3 → P12 …
+RUN ORDER: … P5c ✅ (v8.20) → P5d ✅ (v8.21) → P5d2 ✅ (v8.22) → P5d3 ✅ (v8.23; chapter 1 closed) → P5e ✅ (v8.24) → P5e2 ✅ (v8.25; chapter 2 closed) → P5f ✅ (v8.26; 3.0 closed) → P5f2 ✅ (v8.27; 3.2–3.9) → **P5f3** → P12 …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -50,10 +51,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 102: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 103: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.26** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.26. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.27** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.27. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
