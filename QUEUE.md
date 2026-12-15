@@ -5,34 +5,23 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 117 — CEO session_013xG9x8Jvkq79sTaGud65oN, 2026-12-14, at v8.38)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 118 — CEO session_013xG9xAA7k4JRYaFQw5vZ2E, 2026-12-15, at v8.38)
 
-**MODEL: sonnet · EFFORT: medium · NOW: P16b — a MOCK of J45's chain and priority picture with J43's possession arrow, for the user to rule on; no code.**
+**MODEL: opus · EFFORT: medium · NOW: P17 — the W1 exit gate (ALPHA-TIMELINE.md "W1 EXIT BAR"), incl. fixing or recording `tools/ui-drive.js --only states3`, then a real-iPhone checklist for the user.**
 
-**DONE (handoff 117): P16a, v8.38.** All five carried table items closed. (3) BACK on the flow screens: `ui/app.js` `holdFlow` (one history
-entry off the title and the table; a back pops it and presses the screen's own `aria-label="Back"` button; a table unwinding onto our
-entry is told apart by a per-page token); drills `test/ui-pager.test.js` (its `fakeRoot` now keeps several listeners per event) and
-`node tools/ui-flow-drive.js --only back` (new, real `history.back()`). (4) `ui/panels.js` `cancelWord`: a soak's cancel reads "Back to
-the barriers", a toll's "Back to the choice" (model `payCancel`, the hub's aria-label); drill in `test/arcane.test.js`. (5) an effect
-beat's card flies to the chain only if it is on the chain/stack after the step, else fades in place (`ui/announce-view.js` `onChain`,
-`stays` → `fadeOut`, `ui/director.js` announce leave); drill in `test/ui-announce.test.js`. FOUND ANSWERED, now drilled: (1) Gravy's
-allies clear the pill at 375x548 (J35 in `tools/ui-drive.js --only targets` asserts no arena card crosses `[data-b="pill"]`, every
-size, both engines); (2) the F8 X stays put while the menu body scrolls (the tutorial journey asserts it). Gate 5361 tests, 0 fail, 5
-skipped; scenes 179/0; fairness 0; targets/tutorial/back PASS both engines. Server v8.38, livecheck ALL PASS. FLAKE seen once: WebKit
-J19 at 375x548 "life 20 30px is not the largest type" (passed on rerun and on main). STILL OPEN, PRE-EXISTING (handoff 116):
-`tools/ui-drive.js --only states3` fails on both engines (T5's glimpse ~50 px right of its mock, `glimpse-pitch` missing) — P17 must
-fix or record it (it is part of "the drives green").
+**DONE (handoff 118): P16b, no release (mock only; main e7c155a, APP_VER still v8.38).** `docs/crescendo/mockups/table-12-chain.html` (listed in
+mockups/index.html): a sheet of three drawings of J45/J43 on T7, each with its "chain breaks" moment, each captioned with its cost at 375x548:
+A the chain rail (numbered links in an 18 px strip along the centre's top; at compact it moves left of the pill and drops its words),
+B the priority arrow band (red band across the centre, chevrons toward the holder; brass at the break; 30 px drawn OVER the cards),
+C the edge glow (holder's half breathes red, zero layout, a word chip). CEO read, not a ruling: A answers J45, B/C answer J43; A+B is
+most complete. J45 and J43 stay `seen` — **mock ready, awaiting the user's pick** (do not `mark` them fixed). The user's pick becomes
+a build step (P18, opus medium: `ui/` table + `table.css`; the holder is `judge` priority; guard 375x548 with `tools/ui-drive.js`).
+Drive-free check: the page rendered in Chromium at 393x852 and 375x548, no pageerror.
 
-**NOW — P16b (sonnet · medium; ALPHA-TIMELINE.md :188), a mock only, no code:** one new file `docs/crescendo/mockups/table-12-chain.html`
-(copy the head and `table.css` link of `table-4-attack.html` / `table-7-reaction.html`; 393x852 frame). The tester's words (inbox, `seen`):
-J45 "We need a better representation of the chain, its length and the mechanic of breaking it." J43 "a big red 'possession clock' style
-arrow board that points in the direction of the player who has priority … we want priority to hit the players attention every time,
-maybe even a little around the whole board". Draw 2–3 variants side by side (e.g. A: a chain-link rail with numbered links and a
-"chain breaks" moment; B: the priority arrow as a band across the centre; C: an edge glow on the holder's half), each captioned with
-what it costs the screen at 375x548. Add the file to `docs/crescendo/mockups/index.html`'s list. Then mark J45/J43 in the handoff as
-"mock ready — awaiting the user's pick" (do not `mark` them fixed). Ship = push the mock to main (no APP_VER bump: no page change;
-CEO default). **THEN P17** (opus · medium): the W1 exit gate (ALPHA-TIMELINE.md "W1 EXIT BAR") incl. states3, and a real-iPhone
-checklist for the user.
+**P17 (opus · medium):** run the W1 exit bar list in ALPHA-TIMELINE.md (witness 0 contradictions, CR-COVERAGE 0 GAP, fresh MATCHUPS 0
+refusals/violations/stalls, first-five-minutes drive green on both engines, inbox 0 open bugs). `states3` fails on both engines since
+handoff 116 (T5's glimpse ~50 px right of its mock, `glimpse-pitch` missing): fix or record it. Then write the real-iPhone checklist
+(iOS keyboard fix, the Field's two-way scroll, the sideboard guide, BACK gesture, the T12 pick) for the user as a short doc.
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -50,8 +39,8 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two. · the Review's price as a coaching drill: replay the costliest choice and let the player try again.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 117: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
-answers it; mark `fixed` once the user has seen it), J43 (the possession arrow; mock it first), J8 J11 J21.
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 118: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+answers it; mark `fixed` once the user has seen it), J43+J45 (mock ready: table-12-chain.html, awaiting the user's pick), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v8.38** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.38. USER RULINGS: `docs/ALPHA.md` §1.
 

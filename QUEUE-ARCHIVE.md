@@ -7745,3 +7745,33 @@ P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Sam
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
 RUN ORDER: … P9 ✅ (v8.19) → P10 ✅ (522fa40, scenes only) → **P11** → P5c–f → P12 …
+
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 117 — CEO session_013xG9x8Jvkq79sTaGud65oN, 2026-12-14, at v8.38)
+
+**MODEL: sonnet · EFFORT: medium · NOW: P16b — a MOCK of J45's chain and priority picture with J43's possession arrow, for the user to rule on; no code.**
+
+**DONE (handoff 117): P16a, v8.38.** All five carried table items closed. (3) BACK on the flow screens: `ui/app.js` `holdFlow` (one history
+entry off the title and the table; a back pops it and presses the screen's own `aria-label="Back"` button; a table unwinding onto our
+entry is told apart by a per-page token); drills `test/ui-pager.test.js` (its `fakeRoot` now keeps several listeners per event) and
+`node tools/ui-flow-drive.js --only back` (new, real `history.back()`). (4) `ui/panels.js` `cancelWord`: a soak's cancel reads "Back to
+the barriers", a toll's "Back to the choice" (model `payCancel`, the hub's aria-label); drill in `test/arcane.test.js`. (5) an effect
+beat's card flies to the chain only if it is on the chain/stack after the step, else fades in place (`ui/announce-view.js` `onChain`,
+`stays` → `fadeOut`, `ui/director.js` announce leave); drill in `test/ui-announce.test.js`. FOUND ANSWERED, now drilled: (1) Gravy's
+allies clear the pill at 375x548 (J35 in `tools/ui-drive.js --only targets` asserts no arena card crosses `[data-b="pill"]`, every
+size, both engines); (2) the F8 X stays put while the menu body scrolls (the tutorial journey asserts it). Gate 5361 tests, 0 fail, 5
+skipped; scenes 179/0; fairness 0; targets/tutorial/back PASS both engines. Server v8.38, livecheck ALL PASS. FLAKE seen once: WebKit
+J19 at 375x548 "life 20 30px is not the largest type" (passed on rerun and on main). STILL OPEN, PRE-EXISTING (handoff 116):
+`tools/ui-drive.js --only states3` fails on both engines (T5's glimpse ~50 px right of its mock, `glimpse-pitch` missing) — P17 must
+fix or record it (it is part of "the drives green").
+
+**NOW — P16b (sonnet · medium; ALPHA-TIMELINE.md :188), a mock only, no code:** one new file `docs/crescendo/mockups/table-12-chain.html`
+(copy the head and `table.css` link of `table-4-attack.html` / `table-7-reaction.html`; 393x852 frame). The tester's words (inbox, `seen`):
+J45 "We need a better representation of the chain, its length and the mechanic of breaking it." J43 "a big red 'possession clock' style
+arrow board that points in the direction of the player who has priority … we want priority to hit the players attention every time,
+maybe even a little around the whole board". Draw 2–3 variants side by side (e.g. A: a chain-link rail with numbered links and a
+"chain breaks" moment; B: the priority arrow as a band across the centre; C: an edge glow on the holder's half), each captioned with
+what it costs the screen at 375x548. Add the file to `docs/crescendo/mockups/index.html`'s list. Then mark J45/J43 in the handoff as
+"mock ready — awaiting the user's pick" (do not `mark` them fixed). Ship = push the mock to main (no APP_VER bump: no page change;
+CEO default). **THEN P17** (opus · medium): the W1 exit gate (ALPHA-TIMELINE.md "W1 EXIT BAR") incl. states3, and a real-iPhone
+checklist for the user.
+
