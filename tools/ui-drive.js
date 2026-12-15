@@ -711,7 +711,8 @@ async function runStates3(pw, browser, engine, vp, opts){
   try {
     /* T5: their first play is announced: the slab, the scrim, the glimpse (and the cards they pitched beside it), frozen mid-hold */
     {
-      const P = await open(`?hero=iyslander&foe=viserai&seed=1&first=1`);
+      /* a deal whose first play PITCHES (P17: viserai seed 1 now opens with Flying High, cost 0, so no pitch card showed) */
+      const P = await open(`?hero=iyslander&foe=bravo&seed=1&first=1`);
       /* caught the way a player keeps it: press-and-hold on the glimpse (director.hold), so it stays at its pose while the boxes are read */
       const got = await P.waitForFunction(() => { const sl = document.querySelector(".an-slab"), sc = document.querySelector(".an-scrim.live"); if(!sl || !sc || +getComputedStyle(sl).opacity < 0.99) return false;
         DawnUIApp.director().hold(true); window.__heldAt = performance.now(); return true; }, null, { timeout: 25000, polling: 5 }).then(() => true).catch(() => false);
