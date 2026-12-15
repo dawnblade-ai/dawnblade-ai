@@ -1,5 +1,34 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 120 — CEO session_013xG9xAFnJaeUpMdGyQBu3G, 2026-12-15, at v8.39)
+
+**MODEL: opus · EFFORT: medium · NOW: P5g2 — CR chapter 8.3–8.4 GAPs (57 -> 0: ability keywords + label keywords), the way P5g1 closed 8.0–8.2.**
+
+**DONE (handoff 120): P5g1, v8.39 LIVE. CR 8.0–8.2: 61 GAP -> 0** (chapter 8 now 287 -> 226 GAP). **One bug fixed:** a defense reaction
+could answer an attack on an ALLY (CR 8.2.8d forbids it); priority.js `speedAllowed` now gives the defending seat only instants then,
+through `game.targetCanBeDefended` (priority.js now loads game.js: page + server already load it first). Quotes at: types.js (keyword
+kinds above `PERMANENT_SUBTYPES`, `NO_PLAY`, `destination`), parser.js (`hasKw`, the window table, `ceasesToExist`, the arrow line in
+`playZoneWhy`), game.js (`parseDeck`, `slotOf`, `damageAlly`, `resetAllyLife`), build.js (`applyPick`, the loadout, `agentsOf`),
+judge.js (hero zone, defend gear, ally attack, the 7.3.2a gate), priority.js (`declareAttack`, the fix). New `test/cr8a.test.js`
+(11 drills; 5 sabotages caught). Ledger +3 stated: `demi-heroes-by-becoming`, `bow-read-from-the-loadout` (8.2.6a's bow half unread,
+8.2.15a quiver only beside a 2H), `keyword-events-where-asked` (8.0.6a); Ash (8.2.12) joined `attack-forms-the-pool-lacks`. Pins:
+approx 113 records / 69 stated; crindex 690 / 593 guarded / 94 drill-only. Gate: 5375 tests 0 fail 5 skipped; scenes 179; fairness
+clean; play 816 games 0/0/0; chaos clean; server v426 stamped v8.39; livecheck ALL PASS. Inbox: 0 new.
+**Learned:** the inserter (scratch is wiped; ~20 lines): sites.json [{file, anchor (one unique line), heading, rules}], insert the block
+BEFORE the anchor line at its indent, `CR n (verbatim): "…"` wrapped at 118 from `data/cr.js`; a header row with empty text (8.2.7)
+gets "prints its keyword with no rules text of its own". A rule cited only in code + ledger reads UNGUARDED in crindex: name it in the
+probe's message too (8.1.11). A sabotage must change behaviour the drill can see (the off-hand cap was also enforced by the hand count).
+
+**P5g2 (opus · medium):** `awk '/^\*\*GAP/,0' CR-COVERAGE.md | grep -E "^\| 8\.[34]\."` — 45 in 8.3 (attack-proxy 8.3.1, battleworn,
+blade break, go again 8.3.5abc, legendary/specialization/unlimited (deck legality: build/formats), arcane barrier, boost 8.3.9ab,
+spellvoid, heave 8.3.18ab, ward, ephemeral, overpower 8.3.22ab, piercing, stealth, mirage, crank, scrap, guardwell, cloaked, meld
+8.3.38abc, watery grave, suspense) and 12 in 8.4 (crush 8.4.2a, reprise 8.4.3a, material, rupture, surge, solflare, unity, flow, high
+tide, quickstrike). Most have a reader already: grep the keyword in parser.js/effects.js (`KW_VOCAB_SRC` parser.js ~83) and quote at it;
+a keyword no rule reads gets a stated record. New drills in `test/cr8b.test.js`; pins approx.test.js ~316 / ~395, crindex.test.js ~203.
+If it runs long, ship 8.3 and pass 8.4 on. **THEN** P5g3–4 (8.5, 131, split at 8.5.20), P5g5 (8.6, 38); then the PILOT pass (opus high,
+an A/B per loser seat, SPX gates) — or P18 the moment the user picks a T12 drawing (`ui/` table + `table.css`; holder = judge priority;
+guard 375x548 in `tools/ui-drive.js`).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 119 — CEO session_013xG9x9Giq6UwQcKhbHc1wN, 2026-12-15, at v8.38)
 
 **MODEL: opus · EFFORT: medium · NOW: P5g1 — CR chapter 8.0–8.2 GAPs (61 -> 0), the way P5c–P5f3 closed chapters 1–3.**
