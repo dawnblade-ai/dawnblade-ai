@@ -173,7 +173,7 @@ test("each half resolves ONLY its own textbox", {skip}, () => {
   assert.equal(right.sides[0].hp, 19, "1 life, and only that");
 });
 
-test("meld runs both, and it is still ONE play", {skip}, () => {
+test("meld runs both, and it is still ONE play (CR 8.3.38, 8.3.38a)", {skip}, () => {
   H.db();
   const both = halfPlay("Arcane Seeds // Life", "both");
   assert.equal(both.sides[0].board.filter(b => /runechant/i.test(b.card.name)).length, 2);

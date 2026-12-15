@@ -95,7 +95,7 @@ test("the damage: the power over the wall, a hit whose source is the attack; the
   assert.deepEqual(n.sides[1].hand.map(c => c.uid), ["w2"]);
 });
 
-test("an attack-proxy: a weapon swing puts the attack on the chain and its source stays equipped (CR 7.2.2b)", {skip}, () => {
+test("an attack-proxy: a weapon swing puts the attack on the chain and its source stays equipped (CR 7.2.2b, 8.3.1a, 8.3.1b)", {skip}, () => {
   const blade = {...H.card("Dawnblade"), uid: "wpn"};
   let n = table({gear: [blade]}, {hand: []});
   n = step(n, {t: "activate", uid: "wpn"}, 0);

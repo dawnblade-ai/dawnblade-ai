@@ -216,7 +216,7 @@ function strokeBoard(){
   passTo(() => false);
 }
 
-test("DRIVEN: Stroke of Foresight's reprise draws, then asks top or bottom — TOP", {skip}, () => {
+test("DRIVEN: Stroke of Foresight's reprise draws, then asks top or bottom — TOP (CR 8.4.3)", {skip}, () => {
   strokeBoard();
   assert.ok(n.sides[0].hand.some(c => c.uid === "d1"), "it drew");
   mode(0);
@@ -250,6 +250,27 @@ test("DRIVEN: no card from hand defended — no reprise, no draw, no sheet (the 
   passTo(() => false);
   assert.ok(!n.prompt, "nothing is asked");
   assert.equal(n.sides[0].hand.some(c => c.uid === "d1"), false, "and nothing is drawn");
+});
+
+test("DRIVEN: a reprise is asked as it resolves — a card from hand that defends AFTERWARDS draws nothing (CR 8.4.3a)", {skip}, () => {
+  /* The control for the draw is the TOP drill above: the same board with the hand card defending first draws d1. */
+  H.db();
+  const drName = require("../data/pool.js").find(c => (c.types || []).includes("Defense Reaction") && !(c.types || []).includes("Action")).name;
+  const dr = mk(drName, 1, "dr");
+  n = table({name: "Dorinthea", gear: [mk("Dawnblade", 0, "wpn")],
+             hand: [mk("Stroke of Foresight", 1, "sf"), van("keep", 1)], deck: [van("d1", 3)]},
+            {res: 9, hand: [dr]});
+  R({t: "activate", uid: "wpn"}, 0);
+  passTo(s => s.step === "reaction");
+  R({t: "play", uid: "sf", from: "hand"}, 0);
+  passTo(s => !(s.stack || []).length);
+  assert.equal(n.sides[0].hand.some(c => c.uid === "d1"), false, "fixture: the reprise drew with no card from hand defending");
+  assert.equal(n.step, "reaction", "fixture: the reaction step is over");
+  if(n.priority === 0) R({t: "pass"}, 0);
+  R({t: "play", uid: "dr", from: "hand"}, 1);
+  passTo(() => false);
+  assert.equal(n.sides[1].hand.some(c => c.uid === "dr"), false, "fixture: the defense reaction was not played");
+  assert.equal(n.sides[0].hand.some(c => c.uid === "d1"), false, "the reprise drew after it had resolved");
 });
 
 /* Art of Desire into a hero whose top card is `top` */

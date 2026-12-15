@@ -672,13 +672,14 @@ const APPROX = {
       "empties it (CR 6.6.5c), and no card makes a Hyper Driver token, so no clock lives empty. The probe pins these."},
 
 "attack-forms-the-pool-lacks": {
-  status:"stated", cr:"CR 1.1.3a CR 1.3.4 CR 1.4.3c CR 1.4.4 CR 1.4.4a CR 1.4.4b CR 1.4.6 CR 8.2.12 CR 8.2.12a CR 8.2.12b", board:"both", since:"v8.20", swept:"v8.20",
+  status:"stated", cr:"CR 1.1.3a CR 1.3.4 CR 1.4.3c CR 1.4.4 CR 1.4.4a CR 1.4.4b CR 1.4.6 CR 8.2.12 CR 8.2.12a CR 8.2.12b CR 8.4.5", board:"both", since:"v8.20", swept:"v8.20",
   claim:"Five things chapter 1 (sections 1 to 4) defines are never built, because no pool card reaches them: a card that starts the "+
         "game outside its hero's supertypes (CR 1.1.3a), a test of whether two cards are distinct (CR 1.3.4), an "+
         "attack-source leaving the arena while its attack-proxy is on the chain (CR 1.4.3c), an attack-layer and its "+
         "attack (with) effect (CR 1.4.4, 1.4.4a, 1.4.4b), and an effect that stops a seat attacking (CR 1.4.6). Ash, "+
         "the one permanent subtype CR 1.3.3 names that `types.PERMANENT_SUBTYPES` lacks, is a token no pool card creates, "+
-        "so an ash never resolves or enters the arena (CR 8.2.12a, 8.2.12b).",
+        "so an ash never resolves or enters the arena (CR 8.2.12a, 8.2.12b), and its Material ability is never under a "+
+        "permanent (CR 8.4.5).",
   why:"Dawnblade's decks are printed precons (a hybrid or an Essence is how a card outside the hero's class gets in, "+
       "test/cr1.test.js), and the two heroes that start the game with a card (Dash's Mechanologist item, Fai's "+
       "Phoenix Flame) start it inside their own supertypes; no pool card destroys or banishes an attacking weapon, ally or aura mid-chain; and Bait, "+
@@ -880,6 +881,21 @@ const APPROX = {
   why:"Every pool card that reads a keyword event reads it as a count or a name this turn, or as \"when/whenever\" "+
       "at the moment of the effect; none replays an event list. The probe pins that no game key holds an event "+
       "stream and that `hist` keeps the counters the readers ask."},
+
+"keywords-only-in-a-name": {
+  status:"stated", cr:"CR 8.3.25 CR 8.3.32 CR 8.3.32a CR 8.3.32b", board:"both", since:"v8.40", swept:"v8.40",
+  claim:"Mirage and Scrap are never read: the census counts them relevant only because a pool card's NAME holds the "+
+        "word (Passing Mirage, Looking for a Scrap), and no pool card prints either as a keyword or in its text.",
+  why:"Passing Mirage's text is about phantasm, and Looking for a Scrap is staged, not loaded. The probe goes red "+
+      "the day a pool card prints either keyword."},
+
+"meld-at-zero": {
+  status:"stated", cr:"CR 8.3.38b CR 8.3.38c", board:"both", since:"v8.40", swept:"v8.40",
+  claim:"Meld's cost order and its combined card are not built: the pool's two meld cards print 0 for each half, so "+
+        "twice the base cost is 0 before or after any change (CR 8.3.38b), and while a melded card is on the stack no "+
+        "pool card asks a card's names or types, so the combination (CR 8.3.38c) is never read.",
+  why:"Arcane Seeds // Life and Burn Up // Shock are the only split cards, both cost 0 (split.test.js drives the "+
+      "halves and the meld). The probe pins both cards and both costs."},
 
 "attack-queue-never-filled": {
   status:"stated", cr:"CR 3.15.7a CR 3.15.7b CR 3.15.7c CR 3.15.7d CR 3.15.7f", board:"both", since:"v8.28", swept:"v8.28",

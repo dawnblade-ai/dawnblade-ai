@@ -87,7 +87,7 @@ test("cloaked is read off the PRINTED keyword, never a mention", {skip}, () => {
     "…and the keyword list still answers when the text says nothing");
 });
 
-test("a cloaked piece is equipped face-down, and nothing else is", {skip}, () => {
+test("a cloaked piece is equipped face-down, and nothing else is (CR 8.3.36)", {skip}, () => {
   const gear = enigma().gear || [];
   assert.ok(gear.length, "Enigma equips something");
   const down = gear.filter(g => g._faceDown);

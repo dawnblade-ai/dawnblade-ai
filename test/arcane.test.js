@@ -163,7 +163,7 @@ test("declining takes the full hit", {skip}, () => {
   assert.equal(g.prompt, null, "and the sheet is gone — a soak answered is not a soak pending");
 });
 
-test("paying an Arcane Barrier prevents its number and charges its cost", {skip}, () => {
+test("paying an Arcane Barrier prevents its number and charges its cost (CR 8.3.8)", {skip}, () => {
   const {game: g} = answer(bolt({gear: [gear("Nullrune Hood", "g1")], res: 3}), [0]);
   assert.equal(g.sides[1].hp, 16, "5 arcane, 1 prevented");
   assert.equal(g.sides[1].res, 2, "1 resource spent");

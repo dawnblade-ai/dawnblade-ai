@@ -1,3 +1,18 @@
+## v8.40 — a swing at a missing target is refused; CR chapter 8.3–8.4 guarded (P5g2)
+
+- **A weapon or ally swing must name a target that is there** (`engine/judge.js` `legal`): `doActivate` read `a.target` only to aim
+  the swing, and an id naming no attackable target fell through to the opposing hero, a swing nobody declared. CR 8.3.1c: "a legal
+  attackable target must be declared". Now `legal` refuses it ("no such attack-target"), as it already did for an attack card.
+- **CR chapter 8, sections 3–4 (ability keywords, label keywords): 57 GAP -> 0** (chapter 8 now 169 GAP). Each rule is quoted verbatim
+  at the site that obeys it (judge.js's attack-proxy; effects.js's go again, boost, heave, ward, suspense and crush; game.js's wear
+  keywords and watery grave; parser.js's deck-building keywords, arcane barrier and spellvoid, ephemeral, overpower, piercing, stealth,
+  crank, cloaked, meld and the label readers) and driven: the new `test/cr8b.test.js` (10 drills: the precon lists against Legendary,
+  Specialization, Ephemeral and Unlimited; go again's timing and its one-only rule; the proxy's target; boost with an empty deck; a
+  destroyed Spellvoid; overpower; stealth; watery grave; suspense; High Tide; 8 sabotages caught), a reprise drill in
+  `test/drawthen.test.js` (8.4.3a), and the keywords' own drills, which now name their rules. Two stated records in
+  `tools/approx.js`: `keywords-only-in-a-name` (Mirage and Scrap: pool names only) and `meld-at-zero` (8.3.38b, 8.3.38c); Ash's
+  Material (8.4.5) joins `attack-forms-the-pool-lacks`.
+
 ## v8.39 — no defense reaction for an attack on an ally; CR chapter 8.0–8.2 guarded (P5g1)
 
 - **A defense reaction can no longer answer an attack on an ally** (`engine/priority.js` `speedAllowed`): CR 8.2.8d says the ally's

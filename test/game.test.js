@@ -11,12 +11,12 @@ test("gearDef — printed, worn, destroyed", () => {
   assert.equal(G.gearDef({def:2, destroyed:true}), 0);
 });
 
-test("gearBlockApply — Blade Break destroys after one block", () => {
+test("gearBlockApply — Blade Break destroys after one block (CR 8.3.3)", () => {
   const n = G.gearBlockApply({name:"bb", def:3, kw:["Blade Break"]});
   assert.equal(n.destroyed, true);
 });
 
-test("gearBlockApply — Battleworn loses 1 per block, survives at 0", () => {
+test("gearBlockApply — Battleworn loses 1 per block, survives at 0 (CR 8.3.2)", () => {
   let n = G.gearBlockApply({name:"bw", def:2, kw:["Battleworn"]});
   assert.equal(n.curDef, 1);
   assert.ok(!n.destroyed);
@@ -46,7 +46,7 @@ test("gearBlockApply — Temper loses 1 per block, shatters at 0", () => {
   assert.equal(n.destroyed, true);
 });
 
-test("gearBlockApply — Guardwell drops to 0 (chain close), stays in play", () => {
+test("gearBlockApply — Guardwell drops to 0 (chain close), stays in play (CR 8.3.34)", () => {
   const n = G.gearBlockApply({name:"gw", def:3, kw:["Guardwell"]});
   assert.equal(n.curDef, 0);
   assert.ok(!n.destroyed);

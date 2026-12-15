@@ -301,7 +301,7 @@ test("Banneret's payload is HELD OFF `fx.ops` — nothing fires on play", {skip}
   assert.deepEqual(fx.chargeSoul, [["hitNext", [["life", 1]], false]]);
 });
 
-test("DRIVEN: charging Banneret arms the grant, and the next hit pays it", {skip}, () => {
+test("DRIVEN: charging Banneret arms the grant, and the next hit pays it (CR 8.4.9)", {skip}, () => {
   /* THE WHOLE ROUTE. `boostBanish`'s site one cost over (v3.56): the
      CHARGED card's own trigger, fired at the one place a card goes to the
      soul as an additional cost of some OTHER card. */

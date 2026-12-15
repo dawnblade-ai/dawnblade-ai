@@ -1625,6 +1625,11 @@ function legalBody(g, a, seat){
 
   if(a.t === "activate"){
     const sd = at(g, seat);
+    /* AN ATTACK-PROXY'S TARGET IS DECLARED, AND IT MUST BE THERE (P5g2). `doActivate` reads `a.target` only for a
+       weapon or an ally swing, and an id that names no attackable target used to fall through to the hero: a swing
+       the player never declared. CR 8.3.1c (verbatim): "To add an attack-proxy onto the stack, a legal attackable
+       target must be declared as the target of the attack." Driven in test/cr8b.test.js. */
+    if(a.target != null && !targetOf(g, seat, a.target)) return "no such attack-target";
     /* ---- AN ACTIVATED ABILITY ON A CARD IN HAND (v3.05) --------------
        "Instant - Discard this: Amp 1" — four pool cards across three
        heroes print one, and the route was built in `Battle` (v2.63), so
@@ -6120,6 +6125,15 @@ function declareAttack(g, card, seat, fromZone, target, declared){
      CR 7.2.2b (verbatim): "If the attack is an attack-proxy, the attack and its attack-source move onto the combat
      chain as the chain link. The attack-proxy is the active-attack and the attack-source becomes attacking." A weapon,
      ally or aura swing is a proxy: its source stays where both boards hold it, never on `chainCards`. */
+  /* ATTACK, THE KEYWORD (P5g2): a weapon's or an ally's printed attack is an attack-proxy; it needs a legal target
+     (`targetSpec`), opens the chain, and joins it as a link with its source still in the arena.
+     CR 8.3.1 (verbatim): "Attack is a static ability. A layer with the attack ability is an attack-proxy."
+     CR 8.3.1a (verbatim): "When an attack-proxy resolves on the stack, it and its source move onto the combat chain
+     as a chain link."
+     CR 8.3.1b (verbatim): "If attack-proxy is added to the stack, the combat chain opens (if it is closed) and the
+     Layer Step of combat begins."
+     CR 8.3.1c (verbatim): "To add an attack-proxy onto the stack, a legal attackable target must be declared as the
+     target of the attack." */
   const inPlay = fromWeapon || fromZone === "ally" || fromZone === "aura";
   const tgt = target || {kind: "hero", side: P.other(seat), uid: null};
   /* THE SPECTRA PERMANENT IS GONE, AND WITH IT THE ONLY ATTACK-TARGET (v6.47). CR 7.2.2c:

@@ -495,7 +495,7 @@ test("boost opens a pending, and it is OPTIONAL", {skip}, () => {
   assert.equal(J.pendingOf(no.state), null, "the pending is spent either way");
 });
 
-test("accepting boost moves the top card DECK -> BANISH, exactly once", {skip}, () => {
+test("accepting boost moves the top card DECK -> BANISH, exactly once (CR 8.3.9, 8.3.9a)", {skip}, () => {
   const card = boostCard();
   let g = topped(card, PLAIN);
   const before = g.sides[SEAT].deck.length;

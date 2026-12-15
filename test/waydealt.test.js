@@ -53,7 +53,7 @@ function play(name, pitch, o){
 
 /* ---- 1. SURGE, OFF THE DAMAGE THAT LANDED ---------------------------------- */
 
-test("surge fires when more than its printed amount LANDS, and not otherwise", {skip}, () => {
+test("surge fires when more than its printed amount LANDS, and not otherwise (CR 8.4.8)", {skip}, () => {
   /* Aether Quickening, pitch 3: "Deal 2 arcane… Surge - if this deals more
      than 2 damage, it gets go again." The pair either side of the threshold
      is what tests anything (v3.92). */

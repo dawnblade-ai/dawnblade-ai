@@ -133,7 +133,7 @@ test("Static Shock's gate survives, and it is an ON-HIT-HERO arcane", {skip}, ()
   ], "the trigger, the gate and the payload all survive the prefix");
 });
 
-test("DRIVEN: Static Shock's arcane needs the Lightning card AND the hit",
+test("DRIVEN: Static Shock's arcane needs the Lightning card AND the hit (CR 8.4.16)",
      {skip}, () => {
   /* BOTH HALVES OR THE DRILL PROVES NOTHING (v3.45). A gate that refuses
      everything passes the "does not fire" half perfectly. */

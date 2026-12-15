@@ -118,7 +118,7 @@ test("DRIVEN: the aim gate AND the equipment gate both hold", {skip}, () => {
   }
 });
 
-test("DRIVEN: piercing is FLAT, where Fender Bender's is PER equipment", {skip}, () => {
+test("DRIVEN: piercing is FLAT, where Fender Bender's is PER equipment (CR 8.3.23)", {skip}, () => {
   /* THE ROW THAT SEPARATES THE TWO OPS. The printed parenthetical says
      "if this is defended by AN equipment", so the count is a yes/no —
      multiplying by it would be `perEquipDef`, which is a different card

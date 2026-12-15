@@ -215,7 +215,7 @@ function strike(nm, total){
                                                         defenders: 0, blkNote: ""}).game);
 }
 
-test("driven through linkPayload: a crush hit runs THAT card's rider", {skip}, () => {
+test("driven through linkPayload: a crush hit runs THAT card's rider (CR 8.4.2)", {skip}, () => {
   H.db();
   /* Buckling Blow weakens a piece and takes nothing from the hand.
      Boulder Drop takes from the hand and touches no piece. Before v3.16
@@ -230,7 +230,7 @@ test("driven through linkPayload: a crush hit runs THAT card's rider", {skip}, (
     "and leaves the helm alone");
 });
 
-test("driven: below the printed threshold, no rider fires", {skip}, () => {
+test("driven: below the printed threshold, no rider fires — the hit alone is not the damage (CR 8.4.2a)", {skip}, () => {
   H.db();
   const under = strike("Buckling Blow", 3).sides[1];
   assert.equal(under.gear[0].curDef == null ? under.gear[0].def : under.gear[0].curDef, 1,

@@ -162,7 +162,7 @@ test("the ally stays in the arena and taps; it is never filed to a graveyard", {
     "`fileAttack` files nothing on an activation route — same as a weapon staying equipped");
 });
 
-test("the action point is charged at RESOLUTION, and go again keeps it", {skip}, () => {
+test("the action point is charged at RESOLUTION, and go again keeps it (CR 8.3.5b)", {skip}, () => {
   H.db();
   /* Both fall out of the shared `pend` path rather than being restated —
      the old `allySwing` charged no action point at all and said so. */

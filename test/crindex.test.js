@@ -203,11 +203,16 @@ test("crindex — the verdict counts are pinned", () => {
   /* 641 -> 690, 544 -> 593 guarded AT v8.39 (P5g1, chapter 8 sections 0-2): what a keyword is, the type keywords
      and the subtype keywords, each cited at its engine site and driven in test/cr8a.test.js; the Demi-Hero (8.1.11)
      is named by the `demi-heroes-by-becoming` probe's message in test/approx.test.js. */
-  assert.equal(rs.length, 690, "the number of distinct CR rules this project cites moved");
+  /* 690 -> 743, 593 -> 643 guarded and 94 -> 97 drill-only AT v8.40 (P5g2, chapter 8 sections 3-4): the ability keywords and the label
+     keywords, each cited at its engine site and driven in test/cr8b.test.js or in the keyword's own drill (game,
+     arcane, ward, heave, crank, cloaked, piercing, split, keywordgate, crush, drawthen, waydealt, prefix, hitnext);
+     8.3.1c refuses a swing at a target that is not there. The new drill-only three (8.3.25, 8.3.32, 8.3.38b) are named
+     by the `keywords-only-in-a-name` and `meld-at-zero` probes in test/approx.test.js. */
+  assert.equal(rs.length, 743, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  593, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  643, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 94, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 97, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

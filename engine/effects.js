@@ -1167,6 +1167,9 @@ function makeEffects(ctx){
          shield's, fired in step (0) above. */
     }
 
+    /* WARD (P5g2):
+       CR 8.3.20 (verbatim): "Ward is a static ability. Ward is written as "Ward N" which means "If you would be dealt
+       damage, destroy this to prevent N of that damage."" */
     /* ---- (2) THE PERMANENTS THAT PRINT `Ward N` (v4.34) --------------
        "Ward 1 (If you would be dealt damage, DESTROY THIS to prevent 1 of
        that damage.)" — SEN037's own reminder text, which the database
@@ -6564,6 +6567,11 @@ function makeEffects(ctx){
            exactly why the ruling exists; `printedKw` and not `hasKw`,
            because two pool cards only ASK whether you control an aura of
            suspense (Full of Bravado, Stand Strong). */
+        /* SUSPENSE (P5g2): two counters on entering; the start-of-turn tick and the destroy at none are
+           `tickSuspense`'s.
+           CR 8.3.42 (verbatim): "Suspense is a static ability and two triggered-static abilities that means "This
+           enters the arena with 2 suspense counters," "At the start of your turn, remove a suspense counter from
+           this," and "When this has no suspense counters, destroy it."" */
         const _susp = printedKw(card, "suspense") ? 2 : 0;
         /* `verse` LEFT THE BOARD ENTRY AT v4.23. It was a SECOND counter
            storage for one card, filled by a regex over raw text right
@@ -6678,6 +6686,9 @@ function makeEffects(ctx){
            a lie (v3.41), so it says so rather than dropping it quietly. */
         if(_gq.rider && _gq.rider.onHit)
           n = L(n, `${card.name} isn't an attack — the granted on-hit ability has no hit to fire on.`); } }
+    /* GO AGAIN ON A NON-ATTACK (P5g2): this line runs after the card's own ops have resolved.
+       CR 8.3.5a (verbatim): "If go again is an ability of a non-attack layer on the stack, the controlling player
+       gains 1 action point after all other resolution abilities have resolved." */
     const apCost = P.splitCostsAP(card, _half, opts && opts.window) ? 1 : 0;
     actMut(n).ap = act(n).ap - apCost + (ga ? 1 : 0);
     if(ga) n = L(n, `${gaSourceName(card)}: ` + (apCost ? "go again — action point kept." : "go again on an instant — an action point gained (CR 5.3.5)."));
@@ -8672,6 +8683,15 @@ function makeEffects(ctx){
      a "your next attack YOU BOOST this turn" buff only lands on a play
      that actually paid it. `printedKw` is the predicate — a card that
      merely MENTIONS boost is not offered it (v2.84). */
+  /* BOOST (P5g2): the cost is paid only with a card on top of the deck; a paid boost is the play `isBoostPlay` names.
+     CR 8.3.9 (verbatim): "Boost is an optional additional-cost play-static ability that means "As an additional cost
+     to play this, you may banish the top card of your deck. If you do, if it's a Mechanologist card, this gets go
+     again.""
+     CR 8.3.9a (verbatim): "If a player pays the additional cost to play a card with boost, the player is considered
+     to have boosted and the played card is considered to have been boosted, even if the banished card is not a
+     Mechanologist card."
+     CR 8.3.9b (verbatim): "A player cannot boost if they cannot pay the additional cost of banishing the top card of
+     their deck." */
   const isBoostPlay = (n, card) =>
     !!(n._doBoost && printedKw(card, "boost") && act(n).deck.length);
 
@@ -9538,6 +9558,10 @@ function makeEffects(ctx){
       /* CRUSH PRINTS "damage to a HERO" on all 15 pool cards, and the
          reader's own anchor requires those words — so an ally hit never
          crushes, however large it is (v3.45). */
+      /* CRUSH (P5g2): `total` is the damage this link dealt, not the hit.
+         CR 8.4.2 (verbatim): "Crush is a label for a triggered-static ability typically written as "Crush - When this
+         deals 4 or more damage, [EFFECTS].""
+         CR 8.4.2a (verbatim): "The Crush ability is conditional on an event that deals damage, not just a hit-event." */
       if(cr && total >= cr.n && (!cr.heroOnly || heroHit)) n = runOps(n, cr.ops, pc.name + " — crush");
       else if(cr && total >= cr.n && cr.heroOnly && !heroHit)
         n = L(n, `${pc.name} crushed an ally — crush asks for damage to a hero.`);
@@ -9554,8 +9578,16 @@ function makeEffects(ctx){
         n = L(n, `${pc.name} ascends to the soul.`); n = soulEntered(n, [pc]); }
     }
     n.featured = {card:{name:pc.name,img:pc.img,dbImg:pc.dbImg,pitch:0}, chip:`LINK ${n.chain.length} — ${total} DMG`};
+    /* ONE GO AGAIN (P5g2): `ga` is a flag, so a grant to an attack that already has it changes nothing.
+       CR 8.3.5c (verbatim): "An object cannot have more than one "go again" ability. If an effect would give the "go
+       again" ability to an object that already has the "go again" ability, then that part of the effect fails." */
     if(n._gaGrant){ n.pend = {...n.pend, ga:true}; delete n._gaGrant; }
     actMut(n).hist = {...act(n).hist, atk:act(n).hist.atk+1};
+    /* GO AGAIN ON THE ACTIVE LINK (P5g2): the attack's point is spent and the go again's gained here, in one sum,
+       before the Resolution Step's window opens.
+       CR 8.3.5 (verbatim): "Go again is a special resolution ability that means "Gain 1 action point.""
+       CR 8.3.5b (verbatim): "If go again is an ability of an attack on the active chain link, the controlling player
+       gains 1 action point at the beginning of the Resolution Step of combat." */
     actMut(n).ap = n.pend.ga ? act(n).ap : act(n).ap-1;
     if(n.pend.ga) n = L(n, `${gaSourceName(n.pend.card)}: go again — action point kept.`);
     return {game:n, total};
@@ -10900,6 +10932,16 @@ function optCostSpec(oc, card, side, leaving){
    have the second permanently unreachable, and `heave` checks its uid
    against whatever this returned. A card the player cannot choose is the
    same defect as a dead button. */
+/* HEAVE (P5g2): offered in hand at the end phase, only with the resources and an arsenal the card can go into
+   face-up.
+   CR 8.3.18 (verbatim): "Heave is a hidden triggered ability. Heave is written as "Heave N" which means "While this
+   is in your hand, at the beginning of your end phase, you may pay N {r} and put this face-up into your arsenal. If
+   you do, create N Seismic Surge tokens.""
+   CR 8.3.18a (verbatim): "If a player pays the cost to pay the resource point cost and put the card with Heave
+   face-up into their arsenal, the player is considered to have heaved and the card is considered to have been
+   heaved."
+   CR 8.3.18b (verbatim): "A player cannot heave if they cannot pay the resource point cost or put the card with Heave
+   face-up into their arsenal." */
 function heaveOffer(game, seat, uid){
   const sd = ((game.sides || [])[seat]) || {};
   if(!P.arsEmpty(sd)) return null;

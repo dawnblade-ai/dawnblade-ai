@@ -316,7 +316,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 109 -> 110 AT v8.28 (P5f3, chapter 3 sections 10-16): `attack-queue-never-filled` (stated). */
   /* 110 -> 113 AT v8.39 (P5g1, chapter 8 sections 0-2): `demi-heroes-by-becoming`, `bow-read-from-the-loadout`,
      `keyword-events-where-asked` (stated). */
-  assert.equal(Object.keys(APPROX).length, 113, "record count moved");
+  /* 113 -> 115 AT v8.40 (P5g2, chapter 8 sections 3-4): `keywords-only-in-a-name`, `meld-at-zero` (stated). */
+  assert.equal(Object.keys(APPROX).length, 115, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -390,7 +391,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 69, "stated count moved");   /* v8.39: + 3 (P5g1); v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 71, "stated count moved");   /* v8.40: + 2 (P5g2); v8.39: + 3 (P5g1); v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1674,6 +1675,21 @@ probe("keyword-events-where-asked", () => {
   const S = require("../engine/sides.js");
   for(const k of ["made", "madeNames", "runes", "banPlay", "soulPut", "actNames"])
     assert.ok(k in S.freshHist(), "hist no longer counts `" + k + "`");
+});
+
+probe("keywords-only-in-a-name", () => {
+  for(const k of ["mirage", "scrap"]){
+    const re = new RegExp("\\b" + k + "\\b", "i");
+    assert.deepEqual(pool().filter(c => (c.kw || []).some(x => re.test(x)) || re.test(c.tx || "")).map(c => c.name), [],
+      "a pool card prints " + k + " (CR 8.3.25, 8.3.32): build it");
+  }
+});
+
+probe("meld-at-zero", () => {
+  const melds = pool().filter(c => (c.kw || []).some(x => /^meld$/i.test(x)));
+  assert.deepEqual([...new Set(melds.map(c => c.name))].sort(), ["Arcane Seeds // Life", "Burn Up // Shock"],
+    "a new meld card: read CR 8.3.38b's cost order and 8.3.38c's combined card");
+  for(const c of melds) assert.equal(c.cost, 0, c.name + " costs " + c.cost + ": twice its base is not 0 now (CR 8.3.38b)");
 });
 
 probe("one-game-two-seats", () => {

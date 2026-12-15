@@ -97,6 +97,11 @@ const KW_VOCAB_SRC = "crush|stealth|dominate|go again|piercing|intimidate|blade 
    `test/prefix.test.js` holds the census from the other end — it fails
    the day the pool prints a prefix that reaches the loose matchers
    ungated, which is how these two should have been found. */
+/* THE PREFIX LABELS (P5g2): each stays a gate on its own ability (prefix.test.js).
+   CR 8.4.9 (verbatim): "Solflare is a label for an ability typically written as "Solflare - When this is charged to
+   your hero's soul, [EFFECTS].""
+   CR 8.4.16 (verbatim): "Flow is a label for an ability typically written as "[ELEMENT] Flow - If you've played a
+   [ELEMENT] card this turn, [EFFECTS]," where ELEMENT is either earth, ice, or lightning." */
 const KW_PREFIX = new Set(["lightning flow", "solflare"]);
 /* A PRINTED COLOUR IS A PRINTED PITCH VALUE, and it is one map (v4.12):
    `revColorPitch`'s reveal-and-pitch op, the next-attack pump Flying High
@@ -1881,6 +1886,11 @@ function classifyClause(raw){
      with a card from their hand this chain link" is a real count of the
      non-equipment defenders currently declared. */
   if(/^reprise$/.test(c)) return NOOP("qualifier — the payload clause below carries the condition");
+  /* REPRISE (P5g2): a gate asked when the card resolves, never again.
+     CR 8.4.3 (verbatim): "Reprise is a label for a resolution ability typically written as "Reprise - If the
+     defending hero has defended with a card from their hand this chain link, [EFFECTS].""
+     CR 8.4.3a (verbatim): "The condition of a reprise ability effect is checked on resolution - it does not
+     retroactively generate effects if the condition is met after resolution." */
   if(m=c.match(/^reprise\s*[-—]\s*if the defending hero has defended with a card from their hand this chain link, (.+)$/))
     return GATED(m[1], "reprise");
   /* HIGH TIDE — named-keyword-gated, same shape as Reprise above:
@@ -1890,6 +1900,9 @@ function classifyClause(raw){
      execute()); the printed threshold rides in the cond name so a future
      High Tide card with a different number is read correctly rather than
      assumed to be 2. */
+  /* HIGH TIDE (P5g2): the count is asked of the pitch zone as the card resolves (effects.js `pitchBlue`).
+     CR 8.4.18 (verbatim): "High Tide is a label for an ability typically written as "High Tide - If there are 2 or
+     more blue cards in your pitch zone, [EFFECTS]."" */
   if(m=c.match(/^high tide\s*[-—]\s*if there are (\d+) or more blue cards in your pitch zone,\s*(.+)$/i))
     return GATED(m[2], "pitchBlue"+m[1]);
   /* SURGE — "Surge - If this deals more than N damage, it gets go again"
@@ -1899,6 +1912,9 @@ function classifyClause(raw){
      arcane effect above its printed value, so "will this deal more than
      its base" reduces exactly to "is there a live Amp bonus queued right
      now". Evaluated before the arcane op runs and consumes it. */
+  /* SURGE (P5g2): asked of the damage that landed (`thisWayMet`), never of a prediction.
+     CR 8.4.8 (verbatim): "Surge is a label for a resolution or static ability typically written as "Surge - If this
+     deals N damage, [EFFECTS]."" */
   if(m=c.match(/^surge\s*[-—]\s*if this deals more than (\d+) damage,\s*(.+)$/i))
     return GATED(m[2], "way:dealtOver"+m[1]);
   /* ---- QUICKSTRIKE AND RUPTURE (v3.99) ------------------------------
@@ -1967,8 +1983,14 @@ function classifyClause(raw){
     if(!KW_VOCAB.test(kwName)) return null;
     return R([["noop", "a standing ability — it applies when its controller plays that card from the graveyard"]], {gyFirstGa: kwName});
   }
+  /* QUICKSTRIKE (P5g2):
+     CR 8.4.20 (verbatim): "Quickstrike is a label for an ability typically written as "If this has go again,
+     [EFFECTS]."" */
   if(m=c.match(/^quickstrike\s*[-—]\s*if this (?:gets|has) go again,\s*(.+)$/i))
     return GATED(m[1], "hasGa");
+  /* RUPTURE (P5g2):
+     CR 8.4.6 (verbatim): "Rupture is a label for an ability typically written as "Rupture - If this is played [as /
+     at] chain link 4 or higher, [EFFECTS]." %" */
   if(m=c.match(/^rupture\s*[-—]\s*if (?:this|[a-z' ]+) is played as chain link (\d+) or higher,\s*(.+)$/i))
     return GATED(m[2], "chainLinkGe"+m[1]);
   /* ---- THE REST OF v3.99's FAMILY (v4.21) ---------------------------
@@ -2037,6 +2059,13 @@ function classifyClause(raw){
      than fire a payload with no schedule. */
   if(/^(?:once per turn, )?when you [a-z ]+, remove (?:a|an|one|two|three|four|five|six|\d+) [a-z+{}0-9-]+ counters? from (?:this|it)\b/.test(c))
     return null;
+  /* DECK-BUILDING KEYWORDS (P5g2): Dawnblade's decks are the printed precons, so these are read by no game rule;
+     test/cr8b.test.js asks every list to obey them.
+     CR 8.3.6 (verbatim): "Legendary is a meta-static ability that means "You may only have 1 of this in your
+     constructed deck.""
+     CR 8.3.40 (verbatim): "Unlimited is a meta-static ability that means "You may have any number of this card in
+     your deck.""
+     CR 8.3.21a (verbatim): "A player cannot include a card with ephemeral in their card-pool." */
   if(/^legendary$/.test(c)) return NOOP("deckbuilding marker — one copy per deck");
   if(/^unlimited$/.test(c)) return NOOP("deckbuilding marker — any number of copies per deck");   /* v6.47, Figment of Hope */
   /* COLD SNAP's cost-offer half is UNREAD with the freeze it gates — see
@@ -2051,6 +2080,8 @@ function classifyClause(raw){
      own" — they are qualifiers other cards test for. So the bare keyword
      line is genuinely a no-op; what matters is the state it leaves behind,
      which the mark/aim effect clauses below actually set. */
+  /* STEALTH (P5g2): no rule reads it; only the cards that ask for it do.
+     CR 8.3.24 (verbatim): "Stealth is an ability that means nothing." */
   if(/^stealth$/.test(c)) return NOOP("qualifier only — other cards check an attack for it");
   /* CLOAKED IS NOT A QUALIFIER, AND FILING IT WITH STEALTH SAID IT WAS
      (v3.99). Its printed reminder text (ENG005) is "Equip this
@@ -2075,6 +2106,11 @@ function classifyClause(raw){
      which is the whole of v3.16's rule. Filed before the offer was built
      it would have been the no-op blind spot exactly (v3.32's argument for
      heave), which is why it stayed `skip` through v4.23. */
+  /* CRANK (P5g2): offered as the item enters (effects.js), and a taken crank is a cranked card.
+     CR 8.3.29 (verbatim): "Crank is a static ability that means "As this enters the arena, you may remove a steam
+     counter from it. If you do, gain an action point.""
+     CR 8.3.29a (verbatim): "If a player removes a steam counter using crank, they are considered to have cranked, and
+     the card is considered to be cranked." */
   if(/^crank$/.test(c)) return NOOP("offered as this enters the arena — a counter for an action point");
   /* MELD (v3.34). The printed reminder text is the whole rule:
 
@@ -2130,6 +2166,10 @@ function classifyClause(raw){
   if(/^the crowd boos (?:you|each reviled hero)$/.test(c)) return R([["boo",1]]);
   if(/^the crowd cheers each revered hero$/.test(c)) return NOOP("Revered is a static talent — nothing to resolve");
   if(/^(?:mark|marked)$/.test(c)) return NOOP("qualifier only — marking is a state other cards read");
+  /* SPECIALIZATION (P5g2): a precon list's specializations are its own hero's (test/cr8b.test.js).
+     CR 8.3.7 (verbatim): "Specialization is a meta-static ability. Specialization is written as "[HERO]
+     Specialization" which means "You may only have this in your deck if your hero is [HERO]," where HERO is the
+     moniker of the player's hero card." */
   if(/^[a-z' ]+ specialization$/.test(c)) return NOOP("hero-locked card — deckbuilding marker");
   /* THE NOTE WAS STALE, NOT THE CARD (v3.06). It read "the payload reaches
      for a hand, arsenal or turn the dummy hasn't got" — a fact about a
@@ -2436,6 +2476,9 @@ function classifyClause(raw){
     else if(m[4]) ops.push(["piercing", +m[4].match(/\d+/)[0], q1]);
     return rider ? R(ops, {riderOnHit: rider}) : R(ops);
   }
+  /* PIERCING (P5g2):
+     CR 8.3.23 (verbatim): "Piercing is a static ability. Piercing is written as "Piercing N" which means "If this is
+     defended by an equipment, it gets +N {p}."" */
   /* ---- PIERCING N (v4.20) -------------------------------------------
      The database carries no reminder text for any keyword, and this one
      was `unreviewed` in `tools/ledger.js` — so it sat in `KW_VOCAB_SRC`,
@@ -5409,6 +5452,9 @@ function fxParse(card){
        the rest of the wall, not about the piece. The keyword prefix is
        part of the printed line and is consumed with it. */
     if(!ds){
+      /* UNITY (P5g2):
+         CR 8.4.10 (verbatim): "Unity is a label for an ability typically written as "Unity - When this defends
+         together with a card from hand, [EFFECTS]."" */
       m = cl.match(/^unity\s*[-—]\s*when this defends together with a card from hand, this gets \+(\d+)\{d\}(?: until end of turn)?\.?$/i);
       if(m) ds = {amt: +m[1], when: "withHandDefender"};
     }
@@ -8961,6 +9007,13 @@ function linksControlled(g, seat){
    wears rather than leaving, so the flag has to be read here the same way
    `exposedZones` reads it. Returned as data so the prompt layer can offer
    them without knowing a single card name. */
+/* ARCANE BARRIER AND SPELLVOID (P5g2): a piece whose abilities are not live (`abilitiesLive`) is not offered.
+   CR 8.3.8 (verbatim): "Arcane Barrier is a static ability. Arcane Barrier is written as "Arcane Barrier N" which
+   means "If you would be dealt arcane damage, you may pay N {r} to prevent N of that damage.""
+   CR 8.3.15 (verbatim): "Spellvoid is a static ability. Spellvoid is written as "Spellvoid N" which means "If you
+   would be dealt arcane damage, you may destroy this to prevent N of that damage.""
+   CR 8.3.15a (verbatim): "If the controlling player cannot destroy the object with Spellvoid, they cannot apply the
+   optional prevention effect." */
 function arcaneSoaks(sd, o){
   const out = [];
   for(const p of ((sd && sd.gear) || [])){
@@ -9792,6 +9845,12 @@ const hasKw = (c,k) => (c.kw||[]).some(x=>String(x).toLowerCase().includes(k)) |
    only by melding, so every type question is asked of the front. Reading the
    whole line called Arcane Seeds // Life and Burn Up // Shock instants, which
    is exactly how an action card would slip past its action point below. */
+/* MELD (P5g2): declared on the play, both halves resolve as one card. The pool's two melds print each half at 0, so
+   twice the base cost is 0 (tools/approx.js `meld-at-zero`).
+   CR 8.3.38 (verbatim): "Meld is a static ability that means "You may pay twice the base cost of this to play both
+   halves of this.""
+   CR 8.3.38a (verbatim): "If a player chooses to pay the alternative cost to play a card with meld, the player is
+   considered to have melded and the card is melded. The card remains melded until it ceases to exist." */
 /* ---- SPLIT CARDS (v3.34) ---------------------------------------------
 
    Two records in this pool are printed HORIZONTALLY and cut in half, and
@@ -11029,6 +11088,13 @@ const abWindow = ab => ab && ab._attackRx ? "attack-reaction"
    MENTIONS the wipe does not have it; the reader is the parse. */
 const isHandWipe = c => !!(c && fxParse(c).handWipe);
 
+/* EPHEMERAL (P5g2): `ceasesToExist` answers the graveyard half; a card removed from the game is in no zone the engine
+   reads again.
+   CR 8.3.21 (verbatim): "Ephemeral is a meta-static ability and a static ability that respectively mean "You can't
+   start the game with this in your deck." and "If this would be put into a graveyard from anywhere, instead remove it
+   from the game.""
+   CR 8.3.21b (verbatim): "A card that is removed from the game has no further interaction with the rules and effects
+   in the game." */
 const isEphemeral = c => printedKw(c, "ephemeral");
 /* A TOKEN, off the structured array (v5.16) — `isArrowCard`'s shape, with
    the same fallback to the FRONT of the printed line for a record that has
@@ -11341,6 +11407,8 @@ const abChiCost = ab => (ab && ab._chiCost) || 0;
    `printedKw` is the question (v2.84's three), not `hasKw`: a card that
    merely MENTIONED the keyword would otherwise be equipped face-down,
    which is a rule invented at the keyword level. */
+/* CLOAKED (P5g2): build.js equips it face-down.
+   CR 8.3.36 (verbatim): "Cloaked is a static ability that means "Equip this face-down."" */
 const isCloaked = c => printedKw(c, "cloaked");
 /* A FACE-DOWN PIECE'S PRINTED ABILITIES ARE NOT LIVE (v4.94).
 
@@ -11488,6 +11556,14 @@ function defCounts(cap, card, fromGear){
    two boards hold the wall differently (uids at the table, indices into
    `gear` on the trainer). A WITHDRAWAL never asks: the cap limits how many
    may be declared. THE MESSAGE NAMES THE COUNTED SET (v3.64, v4.22). */
+/* OVERPOWER (P5g2): the cap is asked of each NEW defender only, so a wall declared before the attack gained it keeps
+   every card.
+   CR 8.3.22 (verbatim): "Overpower is a static ability that means "This can't be defended by more than one action
+   card.""
+   CR 8.3.22a (verbatim): "If an attack with overpower is currently defended by an action card, an additional action
+   card cannot be added as a defending card to the attack's chain link.."
+   CR 8.3.22b (verbatim): "If an attack is defended by two or more action cards and then the attack gains overpower,
+   no cards are retroactively removed from defending." */
 function defCapWhy(pend, declared, card, fromGear){
   const cap = defCap(pend && pend.card, pend && pend.defCap);
   if(!cap || !defCounts(cap, card, fromGear)) return null;

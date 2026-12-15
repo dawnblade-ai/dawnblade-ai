@@ -59,6 +59,13 @@ const gearDeclareWhy = gr => !gr ? "that piece is not there"
    "Temper is a triggered-static ability that means \"When the combat chain closes, if this defended, put a -1 {d}
    counter on it, then destroy it if it has zero {d}.\"" A Gauntlets of Unity that defended with a hand card holds
    +1{d} until end of turn, so it survives at 0 worn + 1. Absent, nothing holds it up (the pre-v8.16 reading). */
+/* THE WEAR KEYWORDS (P5g2), applied here when the chain closes to each piece that defended:
+   CR 8.3.2 (verbatim): "Battleworn is triggered-static ability that means "When the combat chain closes, if this
+   defended, put a -1 {d} counter on it.""
+   CR 8.3.3 (verbatim): "Blade Break is a triggered-static ability that means "When the combat chain closes, if this
+   defended, destroy it.""
+   CR 8.3.34 (verbatim): "Guardwell is a static ability that means "When the combat chain closes, if this defended,
+   put -1 {d} counters on it equal to its {d}."" */
 function gearBlockApply(gr, hold){
   const kws = (gr.kw||[]).map(k=>String(k).toLowerCase());
   const d = gearDef(gr); const n = {...gr};
@@ -370,6 +377,10 @@ function damageAlly(game, side, uid, amount, opts){
 
        It is stamped on EVERY ally that dies, which is what the ruling
        says; the consequence only bites the cards that could be replayed. */
+    /* WATERY GRAVE (P5g2): the `_fd` stamp below turns it face-down; RULING 2026-07-25 stamps every ally that dies,
+       which is the same for the cards that print it.
+       CR 8.3.41 (verbatim): "Watery Grave is a triggered-static ability that means "When this is put into your
+       graveyard from the arena, turn it face-down."" */
     const wg = (killed.card.kw || []).some(k => String(k).toLowerCase() === "watery grave");
     msgs.push(killed.card.name + " takes " + amount + " and goes down" +
       (wg ? " — face-down in the graveyard, so it will not be replayed." : "."));

@@ -27,9 +27,9 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
-| 8 Keywords | 436 | 97 | 87 | 18 | 0 | 8 | 226 |
+| 8 Keywords | 436 | 97 | 137 | 25 | 0 | 8 | 169 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 607 | 251 | 1 | 16 | 226 |
+| **all** | 1203 | 102 | 657 | 258 | 1 | 16 | 169 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -104,73 +104,16 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 8 — Keywords
 
-**guarded (87):** 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.0.5, 8.0.6, 8.0.7, 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.2b, 8.1.2c, 8.1.4, 8.1.4a, 8.1.4b, 8.1.5, 8.1.5a, 8.1.5b, 8.1.6, 8.1.6a (via 8.1.6), 8.1.7, 8.1.7a, 8.1.8, 8.1.8a, 8.1.9, 8.1.9a, 8.1.12, 8.1.12a, 8.2.1 (via 8.2.1a), 8.2.1a, 8.2.1b, 8.2.2 (via 8.2.2a), 8.2.2a, 8.2.2b, 8.2.2c, 8.2.3 (via 8.2.3a), 8.2.3a, 8.2.3b, 8.2.4 (via 8.2.4a), 8.2.4a, 8.2.4b, 8.2.5 (via 8.2.5a), 8.2.5a, 8.2.5b, 8.2.7, 8.2.8 (via 8.2.8a), 8.2.8a, 8.2.8b, 8.2.8c, 8.2.8d, 8.2.8e, 8.2.10 (via 8.2.10a), 8.2.10a, 8.2.10b, 8.2.15b, 8.2.16, 8.2.16a, 8.2.16b, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.49, 8.3.49a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
+**guarded (137):** 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.0.5, 8.0.6, 8.0.7, 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.2b, 8.1.2c, 8.1.4, 8.1.4a, 8.1.4b, 8.1.5, 8.1.5a, 8.1.5b, 8.1.6, 8.1.6a (via 8.1.6), 8.1.7, 8.1.7a, 8.1.8, 8.1.8a, 8.1.9, 8.1.9a, 8.1.12, 8.1.12a, 8.2.1 (via 8.2.1a), 8.2.1a, 8.2.1b, 8.2.2 (via 8.2.2a), 8.2.2a, 8.2.2b, 8.2.2c, 8.2.3 (via 8.2.3a), 8.2.3a, 8.2.3b, 8.2.4 (via 8.2.4a), 8.2.4a, 8.2.4b, 8.2.5 (via 8.2.5a), 8.2.5a, 8.2.5b, 8.2.7, 8.2.8 (via 8.2.8a), 8.2.8a, 8.2.8b, 8.2.8c, 8.2.8d, 8.2.8e, 8.2.10 (via 8.2.10a), 8.2.10a, 8.2.10b, 8.2.15b, 8.2.16, 8.2.16a, 8.2.16b, 8.3.1, 8.3.1a, 8.3.1b, 8.3.1c, 8.3.2, 8.3.3, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.5, 8.3.5a, 8.3.5b, 8.3.5c, 8.3.6, 8.3.7, 8.3.8, 8.3.9, 8.3.9a, 8.3.9b, 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.15, 8.3.15a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.18, 8.3.18a, 8.3.18b, 8.3.20, 8.3.21, 8.3.21a, 8.3.21b, 8.3.22, 8.3.22a, 8.3.22b, 8.3.23, 8.3.24, 8.3.29, 8.3.29a, 8.3.34, 8.3.36, 8.3.38, 8.3.38a, 8.3.40, 8.3.41, 8.3.42, 8.3.49, 8.3.49a, 8.4.2, 8.4.2a, 8.4.3, 8.4.3a, 8.4.6, 8.4.8, 8.4.9, 8.4.10, 8.4.16, 8.4.18, 8.4.20, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
 
-**approx-ledger (18):** 8.0.6a, 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.1.11, 8.1.11a, 8.1.11b, 8.2.6 (via 8.2.6a), 8.2.6a, 8.2.12, 8.2.12a, 8.2.12b, 8.2.15 (via 8.2.15a), 8.2.15a, 8.3.14b
+**approx-ledger (25):** 8.0.6a, 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.1.11, 8.1.11a, 8.1.11b, 8.2.6 (via 8.2.6a), 8.2.6a, 8.2.12, 8.2.12a, 8.2.12b, 8.2.15 (via 8.2.15a), 8.2.15a, 8.3.14b, 8.3.25, 8.3.32, 8.3.32a, 8.3.32b, 8.3.38b, 8.3.38c, 8.4.5
 
 **drill-only (8):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3), 8.3.16, 8.5.38, 8.5.38a (via 8.5.38), 8.5.38b (via 8.5.38), 8.5.38c (via 8.5.38)
 
-**GAP (226):**
+**GAP (169):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
-| 8.3.1 |  | Attack: Attack is a static ability. A layer with the attack ability is an attack-proxy. |
-| 8.3.1a |  | When an attack-proxy resolves on the stack, it and its source move onto the combat chain as a chain link. |
-| 8.3.1b |  | If attack-proxy is added to the stack, the combat chain opens (if it is closed) and the Layer Step of combat begins. |
-| 8.3.1c |  | To add an attack-proxy onto the stack, a legal attackable target must be declared as the target of the attack. |
-| 8.3.2 |  | Battleworn: Battleworn is triggered-static ability that means "When the combat chain closes, if this defended, put a -1 {d} counter on it." |
-| 8.3.3 |  | Blade Break: Blade Break is a triggered-static ability that means "When the combat chain closes, if this defended, destroy it." |
-| 8.3.5 |  | Go again: Go again is a special resolution ability that means "Gain 1 action point." |
-| 8.3.5a |  | If go again is an ability of a non-attack layer on the stack, the controlling player gains 1 action point after all other resolution abilities have resolved. |
-| 8.3.5b |  | If go again is an ability of an attack on the active chain link, the controlling player gains 1 action point at the beginning of the Resolution Step of combat. |
-| 8.3.5c |  | An object cannot have more than one "go again" ability. If an effect would give the "go again" ability to an object that already has the "go again" ability, th… |
-| 8.3.6 |  | Legendary: Legendary is a meta-static ability that means "You may only have 1 of this in your constructed deck." |
-| 8.3.7 |  | Specialization: Specialization is a meta-static ability. Specialization is written as "[HERO] Specialization" which means "You may only have this in your deck … |
-| 8.3.8 |  | Arcane Barrier: Arcane Barrier is a static ability. Arcane Barrier is written as "Arcane Barrier N" which means "If you would be dealt arcane damage, you may p… |
-| 8.3.9 |  | Boost: Boost is an optional additional-cost play-static ability that means "As an additional cost to play this, you may banish the top card of your deck. If yo… |
-| 8.3.9a |  | If a player pays the additional cost to play a card with boost, the player is considered to have boosted and the played card is considered to have been boosted… |
-| 8.3.9b |  | A player cannot boost if they cannot pay the additional cost of banishing the top card of their deck. |
-| 8.3.15 |  | Spellvoid: Spellvoid is a static ability. Spellvoid is written as "Spellvoid N" which means "If you would be dealt arcane damage, you may destroy this to preve… |
-| 8.3.15a |  | If the controlling player cannot destroy the object with Spellvoid, they cannot apply the optional prevention effect. |
-| 8.3.18 |  | Heave: Heave is a hidden triggered ability. Heave is written as "Heave N" which means "While this is in your hand, at the beginning of your end phase, you may … |
-| 8.3.18a |  | If a player pays the cost to pay the resource point cost and put the card with Heave face-up into their arsenal, the player is considered to have heaved and th… |
-| 8.3.18b |  | A player cannot heave if they cannot pay the resource point cost or put the card with Heave face-up into their arsenal. |
-| 8.3.20 |  | Ward: Ward is a static ability. Ward is written as "Ward N" which means "If you would be dealt damage, destroy this to prevent N of that damage." |
-| 8.3.21 |  | Ephemeral: Ephemeral is a meta-static ability and a static ability that respectively mean "You can't start the game with this in your deck." and "If this would… |
-| 8.3.21a |  | A player cannot include a card with ephemeral in their card-pool. |
-| 8.3.21b |  | A card that is removed from the game has no further interaction with the rules and effects in the game. |
-| 8.3.22 |  | Overpower: Overpower is a static ability that means "This can't be defended by more than one action card." |
-| 8.3.22a |  | If an attack with overpower is currently defended by an action card, an additional action card cannot be added as a defending card to the attack's chain link.. |
-| 8.3.22b |  | If an attack is defended by two or more action cards and then the attack gains overpower, no cards are retroactively removed from defending. |
-| 8.3.23 |  | Piercing: Piercing is a static ability. Piercing is written as "Piercing N" which means "If this is defended by an equipment, it gets +N {p}." |
-| 8.3.24 |  | Stealth: Stealth is an ability that means nothing. |
-| 8.3.25 |  | Mirage: Mirage is a triggered-static ability that means "When this is defending a non-Illusionist attack with 6 or more {p}, destroy this." |
-| 8.3.29 |  | Crank: Crank is a static ability that means "As this enters the arena, you may remove a steam counter from it. If you do, gain an action point." |
-| 8.3.29a |  | If a player removes a steam counter using crank, they are considered to have cranked, and the card is considered to be cranked. |
-| 8.3.32 |  | Scrap: Scrap is a play-static ability that means "As an additional cost to play this, you may banish an item or equipment from your graveyard." |
-| 8.3.32a |  | If a player pays the additional cost to play a card with scrap, the player is considered to have scrapped, and the banished card is considered to have been scr… |
-| 8.3.32b |  | A player cannot scrap if they cannot pay the additional cost of banishing an item or equipment from their graveyard. |
-| 8.3.34 |  | Guardwell: Guardwell is a static ability that means "When the combat chain closes, if this defended, put -1 {d} counters on it equal to its {d}." |
-| 8.3.36 |  | Cloaked: Cloaked is a static ability that means "Equip this face-down." |
-| 8.3.38 |  | Meld: Meld is a static ability that means "You may pay twice the base cost of this to play both halves of this." |
-| 8.3.38a |  | If a player chooses to pay the alternative cost to play a card with meld, the player is considered to have melded and the card is melded. The card remains meld… |
-| 8.3.38b |  | Meld sets the asset-cost of a card before increases and decreases are applied. () |
-| 8.3.38c |  | A melded card has the properties of both of its sides on a split-card: both names, and the combination of its abilities, supertypes, types, and subtypes. If me… |
-| 8.3.40 |  | Unlimited: Unlimited is a meta-static ability that means "You may have any number of this card in your deck." |
-| 8.3.41 |  | Watery Grave: Watery Grave is a triggered-static ability that means "When this is put into your graveyard from the arena, turn it face-down." |
-| 8.3.42 |  | Suspense: Suspense is a static ability and two triggered-static abilities that means "This enters the arena with 2 suspense counters," "At the start of your tu… |
-| 8.4.2 |  | Crush: Crush is a label for a triggered-static ability typically written as "Crush - When this deals 4 or more damage, [EFFECTS]." |
-| 8.4.2a |  | The Crush ability is conditional on an event that deals damage, not just a hit-event. |
-| 8.4.3 |  | Reprise: Reprise is a label for a resolution ability typically written as "Reprise - If the defending hero has defended with a card from their hand this chain … |
-| 8.4.3a |  | The condition of a reprise ability effect is checked on resolution - it does not retroactively generate effects if the condition is met after resolution. |
-| 8.4.5 |  | Material: Material is a label for an ability typically written as "Material - While this is under a permanent, [EFFECTS]." |
-| 8.4.6 |  | Rupture: Rupture is a label for an ability typically written as "Rupture - If this is played [as / at] chain link 4 or higher, [EFFECTS]." % |
-| 8.4.8 |  | Surge: Surge is a label for a resolution or static ability typically written as "Surge - If this deals N damage, [EFFECTS]." |
-| 8.4.9 |  | Solflare: Solflare is a label for an ability typically written as "Solflare - When this is charged to your hero's soul, [EFFECTS]." |
-| 8.4.10 |  | Unity: Unity is a label for an ability typically written as "Unity - When this defends together with a card from hand, [EFFECTS]." |
-| 8.4.16 |  | Flow: Flow is a label for an ability typically written as "[ELEMENT] Flow - If you've played a [ELEMENT] card this turn, [EFFECTS]," where ELEMENT is either ea… |
-| 8.4.18 |  | High Tide: High Tide is a label for an ability typically written as "High Tide - If there are 2 or more blue cards in your pitch zone, [EFFECTS]." |
-| 8.4.20 |  | Quickstrike: Quickstrike is a label for an ability typically written as "If this has go again, [EFFECTS]." |
 | 8.5.1 |  | Banish: Banish is a discrete effect. To banish an object, the instructed player moves the object to its owner's banished zone. |
 | 8.5.1a |  | Putting an object into the banished zone because of a rule or effect other than banish is not considered banishing that object. |
 | 8.5.1b |  | If an object would be banished but a replacement effect specifically modifies the destination to a zone other than the banished zone, the card is still conside… |

@@ -49,7 +49,7 @@ const withTQ = (o) => {
   return H.state(Object.assign({hand: [tq], res: 3, ap: 0}, o || {}), {}, {turn: 3, actor: 0});
 };
 
-test("heaveOffer needs the card in HAND, an EMPTY arsenal and the resources", {skip}, () => {
+test("heaveOffer needs the card in HAND, an EMPTY arsenal and the resources (CR 8.3.18b)", {skip}, () => {
   H.db();
   const ok = E.heaveOffer(withTQ(), 0);
   assert.ok(ok, "the control must actually be offered, or every refusal below proves nothing");
@@ -79,7 +79,7 @@ test("the gate is arsEmpty, not arsFree — they only coincide at capacity 1", {
 
 /* ---- 3. WHAT IT DOES ------------------------------------------------ */
 
-test("heave pays, puts the card FACE UP, and mints its printed number", {skip}, () => {
+test("heave pays, puts the card FACE UP, and mints its printed number (CR 8.3.18, 8.3.18a)", {skip}, () => {
   H.db();
   const r = E.heave(withTQ({res: 5}), 0, "tq1");
   const sd = r.game.sides[0];

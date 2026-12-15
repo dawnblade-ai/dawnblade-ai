@@ -82,7 +82,7 @@ function tableSwing(defWard){
   return n;
 }
 
-test("DRIVEN: ward soaks at the TABLE — it read `.ward` nowhere at all", {skip}, () => {
+test("DRIVEN: ward soaks at the TABLE — it read `.ward` nowhere at all (CR 8.3.20)", {skip}, () => {
   const bare = tableSwing(0);
   const warded = tableSwing(3);
   assert.equal(bare.sides[1].hp, 15, "a 5-power swing with no ward takes 5");

@@ -107,7 +107,7 @@ test("Rush of Power's gate is READ, not dropped", {skip}, () => {
   }
 });
 
-test("driven: no go again, no bonus — go again, bonus", {skip}, () => {
+test("driven: no go again, no bonus — go again, bonus (CR 8.4.20)", {skip}, () => {
   const c = H.card("Rush of Power", 1);            /* printed power 3 */
   const off = swing(c, {});
   const on  = swing(c, {gaNext: true});            /* a waiting grant, taken at declaration */
@@ -149,7 +149,7 @@ test("Lava Burst's chain-link gate is READ", {skip}, () => {
    `chain.length + 1`. A fixture at 0 links and one at 6 agree under BOTH
    readings; only the pair either side of the printed threshold can tell
    `>= 4` from `>= 3`. */
-test("driven: link 3 gets nothing, link 4 gets the printed +3", {skip}, () => {
+test("driven: link 3 gets nothing, link 4 gets the printed +3 (CR 8.4.6)", {skip}, () => {
   const c = H.card("Lava Burst", 1);               /* printed power 2, +3 at link 4 */
   const three = swing(c, {links: 2});              /* two prior links → this is link 3 */
   const four  = swing(c, {links: 3});              /* three prior links → this is link 4 */

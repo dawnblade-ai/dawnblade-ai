@@ -41,7 +41,7 @@ const skip = !H.hasDb() && "no cached card database";
 const plain = (nm, uid) => ({name: nm, uid, pitch: 1, cost: 0, power: 3, def: 2,
   tt: "Generic Action - Attack", ty: ["Generic", "Action", "Attack"], tx: "", kw: []});
 
-test("the READER: a token ceases outside the arena; an ephemeral card only on the way to a graveyard", {skip}, () => {
+test("the READER: a token ceases outside the arena; an ephemeral card only on the way to a graveyard (CR 8.3.21, 8.3.21b)", {skip}, () => {
   const might = H.card("Might", 0), tiger = H.card("Crouching Tiger", 0), card = plain("Plain", "p");
   assert.equal(P.isToken(might), true);
   assert.equal(P.isToken(tiger), false, "Crouching Tiger is a real card that is ephemeral, not a token");

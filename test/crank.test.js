@@ -93,7 +93,7 @@ function answer(n, choice){
   return r.state;
 }
 
-test("DRIVEN: taking crank spends the counter and gains the action point", {skip}, () => {
+test("DRIVEN: taking crank spends the counter and gains the action point (CR 8.3.29, 8.3.29a)", {skip}, () => {
   H.db();
   let n = playGrenade();
   assert.equal(n.prompt && n.prompt.tag, "pay", "the offer is made");

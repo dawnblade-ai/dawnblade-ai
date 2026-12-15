@@ -209,7 +209,7 @@ test("the helm alone blocks for its printed 1", {skip}, () => {
   assert.equal(g.sides[1].hp, 15, "20 - (6 - 1). Unity has nothing to pair with.");
 });
 
-test("the helm ALONGSIDE a card from hand blocks for 2 — Unity, driven", {skip}, () => {
+test("the helm ALONGSIDE a card from hand blocks for 2 — Unity, driven (CR 8.4.10)", {skip}, () => {
   /* wall = (1 printed + 1 Unity) + 3 from hand = 5, so 1 gets through.
      A wall that stopped counting its hand defenders gives 4 and lets 2
      through, and no source guard would notice. */
