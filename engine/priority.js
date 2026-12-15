@@ -56,9 +56,9 @@
    escalation table and the score both read it.
    ============================================================ */
 (function(root, factory){
-  if(typeof module==="object" && module.exports) module.exports = factory();
-  else root.DawnPriority = factory();
-})(typeof self!=="undefined" ? self : this, function(){
+  if(typeof module==="object" && module.exports) module.exports = factory(require("./game.js"));
+  else root.DawnPriority = factory(root.DawnGame);
+})(typeof self!=="undefined" ? self : this, function(GM){
 
 /* CR 4.0.3a — "A turn consists of 3 phases in order: Start Phase, Action Phase, and End Phase." */
 const PHASES = ["start","action","end"];
@@ -220,7 +220,16 @@ function speedAllowed(g, i){
        is legal, and it is a different question from who holds the window
        (which is always the turn-player, CR 7.4). */
     const atk = attackingPlayer(g);
-    return i === atk ? ["attack-reaction","instant"] : ["defense-reaction","instant"];
+    if(i === atk) return ["attack-reaction","instant"];
+    /* AN ATTACK ON AN ALLY HAS NO DEFENSE REACTION (P5g1). The defending seat answers it at instant speed only:
+       its defense reactions, cards and abilities alike, are not legal while the attack-target is not its hero
+       (`game.targetCanBeDefended`, the defend step's same gate). Driven in test/cr8a.test.js. */
+    /* THE ALLY'S CONTROLLER DEFENDS IT WITH NOTHING (P5g1).
+       CR 8.2.8d (verbatim): "If an ally is the target of an attack, the controlling player and their hero are
+          considered a defending hero for that chain link, but the player cannot declare defending cards during the
+          defend step of combat, or play or activate defense reaction cards or abilities during the reaction step of
+          combat." */
+    return GM.targetCanBeDefended(g.pend && g.pend.target) ? ["defense-reaction","instant"] : ["instant"];
   }
   /* CR 7.3.3 — "the turn-player gains priority" in the Defend Step, so
      instants ARE legal here. This used to return [] on the grounds that
@@ -259,6 +268,9 @@ const defendingPlayer = g => other(attackingPlayer(g));
    card left on a closed chain, or on a chain entry that is not a card.
    CR 3.6.4 (verbatim): "The combat chain is "open" during combat - otherwise it is "closed.""
    CR 3.6.2 (verbatim): "The combat chain zone can only contain cards and attack-proxies." */
+/* AN ATTACK OPENS THE CHAIN (P5g1). Driven in test/cr8a.test.js.
+   CR 8.2.3b (verbatim): "When an attack card is played, the combat chain opens (if it is closed) and the layer step
+      of combat begins." */
 function declareAttack(g, attacker){
   const a = attacker != null ? attacker : g.turnPlayer;
   /* CR 7.2 — the ATTACK step gives priority to the turn-player. Note the

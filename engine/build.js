@@ -66,6 +66,21 @@ const gearSlots = cards => (cards||[]).map((c,i)=>({i, c, s:slotOf(c)}));
    CR 3.12.2 (verbatim): "A legs zone can only contain up to one object which is equipped to that zone."
    CR 3.16.2 (verbatim): "A weapon zone can only contain up to one object which is equipped to that zone." (the two
       zones are the two hands below: a third piece evicts one) */
+/* THE WEAPON ZONES (P5g1): two hands; a two-hander takes both, a third one-hander is refused, one off-hand, one
+   quiver. The quiver hangs only beside a two-hander (tools/approx.js `bow-read-from-the-loadout`). Driven in
+   test/cr8a.test.js.
+   CR 8.2.1b (verbatim): "A one-hander permanent must be equipped to a player's weapon zone. A one-hander cannot be
+      equipped if the player does not have an empty weapon zone."
+   CR 8.2.2b (verbatim): "A two-hander permanent must be equipped to two of a player's weapon zones. A two-hander
+      cannot be equipped if the player does not have two empty weapon zones."
+   CR 8.2.2c (verbatim): "A two-hander occupies either of the two weapon zones it is equipped to, but not both."
+   CR 8.2.10a (verbatim): "An off-hand permanent must be equipped to a player's weapon zone. An off-hand cannot be
+      equipped if the player does not have an empty weapon zone."
+   CR 8.2.10b (verbatim): "A player cannot equip more than one off-hand."
+   CR 8.2.15a (verbatim): "A quiver permanent must be equipped to a player's weapon zone. A quiver may be equipped to,
+      and occupy, a weapon zone that a two-hander bow is already equipped to but does not occupy; otherwise, a quiver
+      cannot be equipped if the player does not have an empty weapon zone."
+   CR 8.2.15b (verbatim): "A player cannot equip more than one quiver." */
 function applyPick(list, sel, i){
   const item = idx => list.find(x=>x.i===idx);
   if(sel.includes(i)){
@@ -161,6 +176,15 @@ function defaultPicks(list){
       name. The printed traits define the traits of a card."
    CR 2.13.3 (verbatim): "Traits are non-functional keywords or phrases and do not add additional rules to an object."
    CR 2.13.3a (verbatim): "The trait keywords and phrases are Agents of Chaos." */
+/* THE DEMI-HERO (P5g1): read from the database, never a card-pool card; becoming one swaps the hero's ability half
+   (tools/approx.js `demi-heroes-by-becoming`).
+   CR 8.1.11 (verbatim): "A demi-hero card is an arena-card."
+   CR 8.1.11a (verbatim): "A demi-hero card is distinct from a hero-card. It is included as part of a player's
+      card-pool and it cannot be used in place of a player's hero at the start of the game."
+   CR 8.1.11b (verbatim): "If a demi-hero becomes a permanent in the arena and the controlling player does not control
+      a hero, the demi-hero is considered to be that player's hero and has the hero type for the purposes of rules and
+      effects for the rest of the game. Otherwise, if the player already controls a hero, the demi-hero is cleared
+      from the arena." */
 function agentsOf(db, cls){
   if(!db || db.status !== "ready" || !cls) return [];
   const want = String(cls).toLowerCase();
@@ -1008,6 +1032,12 @@ function buildSide(h, d, db, opts, rng, ctr){
      CR 3.12.3 (verbatim): "A player may equip a legs card to their legs zone at the start of the game."
      CR 3.16.3 (verbatim): "A player may equip a weapon card or an off-hand card to their weapon zone at the start of
         the game." */
+  /* EQUIPMENT AND WEAPONS ARE ARENA-CARDS (P5g1): equipped from the card-pool here, never dealt into the deck. Driven
+     in test/cr8a.test.js.
+     CR 8.1.4a (verbatim): "As an arena-card, a player may equip an equipment card from their card-pool during the
+        start-of-game procedure to its respective zone."
+     CR 8.1.9a (verbatim): "As an arena-card, a player may equip a weapon card from their card-pool during the
+        start-of-game procedure to its respective zone." */
   const gear = o.gearIdx ? gearAll.filter(x=>o.gearIdx.includes(x.gi)) : gearAll;
   gear.forEach(equipPiece);
   const _atk = deck.filter(isAttack);

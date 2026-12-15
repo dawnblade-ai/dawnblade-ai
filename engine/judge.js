@@ -1040,6 +1040,8 @@ function newMatch(o){
             hero's soul."
          CR 3.11.4 (verbatim): "A player must start the game with their hero card in their hero zone."
          CR 3.11.5 (verbatim): "A hero's soul refers to the collection of sub-objects under the hero card." */
+      /* THE HERO STARTS IN ITS ZONE (P5g1). Driven in test/cr8a.test.js.
+         CR 8.1.5a (verbatim): "A player starts the game with their hero card as a permanent in their hero zone." */
       hero: b.HZOOM ? b.HZOOM.name : null,
       heroKey: (o.heroKeys && o.heroKeys[i]) || null,
       hp: b.hp != null ? b.hp : 20, maxHp: b.hp != null ? b.hp : 20,
@@ -1459,12 +1461,22 @@ function legalBody(g, a, seat){
        Nothing in this pool specifies it, so an attack on an ally cannot
        be blocked — which is the whole reason targeting one is a decision
        rather than a worse way to hit the hero. */
+    /* AN ATTACK ON AN ALLY (P5g1): no defender here, and no defense reaction (priority.js `speedAllowed`). Driven in
+       test/cr8a.test.js.
+       CR 8.2.8d (verbatim): "If an ally is the target of an attack, the controlling player and their hero are
+          considered a defending hero for that chain link, but the player cannot declare defending cards during the
+          defend step of combat, or play or activate defense reaction cards or abilities during the reaction step of
+          combat." */
     if(!GM.targetCanBeDefended(g.pend && g.pend.target))
       return "an attack on an ally cannot be blocked (CR 7.3.2a)";
     const sd = at(g, seat);
     const gi = find(sd.gear, a.uid);
     const ci = gi >= 0 ? -1 : find(sd.hand, a.uid);
     if(gi < 0 && ci < 0) return "card is not in hand or gear";
+    /* AN EQUIPMENT PERMANENT DEFENDS (P5g1): a piece in a gear zone is declared like a card from hand. Driven in
+       test/cr8a.test.js.
+       CR 8.1.4b (verbatim): "An equipment permanent may be declared as a defending card during the Defend Step of
+          combat." */
     const c = gi >= 0 ? sd.gear[gi] : sd.hand[ci];
     if(gi >= 0){
       /* CR 7.3.2b (A): 0 is a value, a blank is not (`game.gearDeclareWhy`, v6.45) */
@@ -1793,6 +1805,10 @@ function legalBody(g, a, seat){
          own attack, an aura is handed one by whatever is equipped, and a
          card that is both would be an ally first. One reader, shared with
          `doActivate` and `execute`. */
+      /* AN ATTACKING ALLY (P5g1): its controller is the attacking seat (`declareAttack`'s `attacker`). Driven in
+         test/cr8a.test.js.
+         CR 8.2.8c (verbatim): "If an ally is attacking, the controlling player and their hero are considered an
+            attacking hero for that chain link." */
       const aa = _bpUid ? null : PR.allyAttack(b.card)
         || PR.auraAttackOf(b.card, sd, {yourTurn: seat === g.turnPlayer,
                                         discount: bOf(g, seat).auraDiscount});

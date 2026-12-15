@@ -1,3 +1,17 @@
+## v8.39 — no defense reaction for an attack on an ally; CR chapter 8.0–8.2 guarded (P5g1)
+
+- **A defense reaction can no longer answer an attack on an ally** (`engine/priority.js` `speedAllowed`): CR 8.2.8d says the ally's
+  controller "cannot declare defending cards … or play or activate defense reaction cards or abilities". The defend step already
+  refused defenders (CR 7.3.2a); the reaction step still offered the defending seat its defense reactions. Now that seat answers an
+  attack on its ally at instant speed only, through the same `game.targetCanBeDefended` gate (priority.js now loads game.js, which
+  every page and the server already load first). Drill in `test/cr8a.test.js`.
+- **CR chapter 8, sections 0–2 (keyword kinds, type keywords, subtype keywords): 61 GAP -> 0.** Each rule is quoted verbatim at the
+  engine site that obeys it (types.js's type tables, `NO_PLAY`, `destination`; parser.js `hasKw`, `ceasesToExist`, the arrow's zone;
+  game.js `slotOf`, `parseDeck`, `damageAlly`, `resetAllyLife`; build.js `applyPick`, the loadout, `agentsOf`; judge.js's defend
+  step, hero zone and ally attack; priority.js `declareAttack`) and driven in the new `test/cr8a.test.js` (11 drills; 5 sabotages
+  caught). Three stated records in `tools/approx.js`: `demi-heroes-by-becoming` (8.1.11), `bow-read-from-the-loadout` (8.2.6a's bow
+  half and 8.2.15a's quiver zone), `keyword-events-where-asked` (8.0.6a); Ash (8.2.12) joins `attack-forms-the-pool-lacks`.
+
 ## v8.38 — the table sweep: BACK on the menus, a soak's cancel, gear's effects (P16a)
 
 - **The phone's BACK gesture on the flow screens** (`ui/app.js` `holdFlow`): off the title and off the table the app holds one history

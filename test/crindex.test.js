@@ -200,9 +200,12 @@ test("crindex — the verdict counts are pinned", () => {
      two invariant warns (BOARD-NON-PERMANENT, PITCH-NOT-OWNED) and the stack's order, each cited at its engine site and
      driven in test/cr3c.test.js; the new drill-only two (3.15.7a, 8.5.38) are named by the `attack-queue-never-filled`
      probe's messages in test/approx.test.js. */
-  assert.equal(rs.length, 641, "the number of distinct CR rules this project cites moved");
+  /* 641 -> 690, 544 -> 593 guarded AT v8.39 (P5g1, chapter 8 sections 0-2): what a keyword is, the type keywords
+     and the subtype keywords, each cited at its engine site and driven in test/cr8a.test.js; the Demi-Hero (8.1.11)
+     is named by the `demi-heroes-by-becoming` probe's message in test/approx.test.js. */
+  assert.equal(rs.length, 690, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  544, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  593, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
   assert.equal(by(rs, "drill-only").length, 94, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");

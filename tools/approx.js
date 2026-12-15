@@ -672,12 +672,13 @@ const APPROX = {
       "empties it (CR 6.6.5c), and no card makes a Hyper Driver token, so no clock lives empty. The probe pins these."},
 
 "attack-forms-the-pool-lacks": {
-  status:"stated", cr:"CR 1.1.3a CR 1.3.4 CR 1.4.3c CR 1.4.4 CR 1.4.4a CR 1.4.4b CR 1.4.6", board:"both", since:"v8.20", swept:"v8.20",
+  status:"stated", cr:"CR 1.1.3a CR 1.3.4 CR 1.4.3c CR 1.4.4 CR 1.4.4a CR 1.4.4b CR 1.4.6 CR 8.2.12 CR 8.2.12a CR 8.2.12b", board:"both", since:"v8.20", swept:"v8.20",
   claim:"Five things chapter 1 (sections 1 to 4) defines are never built, because no pool card reaches them: a card that starts the "+
         "game outside its hero's supertypes (CR 1.1.3a), a test of whether two cards are distinct (CR 1.3.4), an "+
         "attack-source leaving the arena while its attack-proxy is on the chain (CR 1.4.3c), an attack-layer and its "+
         "attack (with) effect (CR 1.4.4, 1.4.4a, 1.4.4b), and an effect that stops a seat attacking (CR 1.4.6). Ash, "+
-        "the one permanent subtype CR 1.3.3 names that `types.PERMANENT_SUBTYPES` lacks, is a token no pool card creates.",
+        "the one permanent subtype CR 1.3.3 names that `types.PERMANENT_SUBTYPES` lacks, is a token no pool card creates, "+
+        "so an ash never resolves or enters the arena (CR 8.2.12a, 8.2.12b).",
   why:"Dawnblade's decks are printed precons (a hybrid or an Essence is how a card outside the hero's class gets in, "+
       "test/cr1.test.js), and the two heroes that start the game with a card (Dash's Mechanologist item, Fai's "+
       "Phoenix Flame) start it inside their own supertypes; no pool card destroys or banishes an attacking weapon, ally or aura mid-chain; and Bait, "+
@@ -852,6 +853,33 @@ const APPROX = {
         "no owner as the controller's and flip only its controller's deck.",
   why:"RULING (user, 2026-12-14): \"Topsy turvy I think both players should be affected\". The engine already "+
       "played it so; the ruling keeps it. The probe goes red if `deckTopTo` ever takes a seat."},
+
+"demi-heroes-by-becoming": {
+  status:"stated", cr:"CR 8.1.11 CR 8.1.11a CR 8.1.11b", board:"both", since:"v8.39", swept:"v8.39",
+  claim:"A Demi-Hero is never a card in a seat's card-pool and never enters the arena as a permanent: Arakni's \"you "+
+        "become a random Agent of Chaos\" swaps the hero's ability half for the Agent's (effects.js, build.js "+
+        "`agentsOf` reads the six from the database), so the Agent is that seat's hero at once and CR 8.1.11b's "+
+        "clearing branch (a demi-hero entering beside a hero) is never asked.",
+  why:"No precon list holds a Demi-Hero, and the pool's one card that makes a seat an Agent is Arakni, Web of "+
+      "Deceit; nothing puts a Demi-Hero into the arena any other way. The probe pins both."},
+
+"bow-read-from-the-loadout": {
+  status:"stated", cr:"CR 8.2.6a CR 8.2.15a", board:"both", since:"v8.39", swept:"v8.39",
+  claim:"An arrow is played only from the arsenal (parser `playZoneWhy`), but \"only if they control a bow\" is not "+
+        "asked; and the loadout (build.js `applyPick`) hangs a quiver only beside a two-hander, where CR 8.2.15a also "+
+        "lets it take an empty weapon zone.",
+  why:"Azalea's is the one list with arrows and the one with a quiver, and it equips Death Dealer, a 2H bow, with "+
+      "Crow's Nest beside it; no pool card destroys or unequips a weapon (Flurry destroys itself). So a seat with an "+
+      "arrow always controls a bow, and the quiver's other zone is never wanted. The probe pins all three."},
+
+"keyword-events-where-asked": {
+  status:"stated", cr:"CR 8.0.6a", board:"both", since:"v8.39", swept:"v8.39",
+  claim:"An effect keyword's event (a draw, a discard, a create, a boost) is not kept as a stream: each is noted "+
+        "where a pool card asks about it, as a per-turn counter in `hist` (sides.js `freshHist`: made, runes, "+
+        "banPlay, madeNames, soulPut and the rest) or as the trigger fired by the op that does it.",
+  why:"Every pool card that reads a keyword event reads it as a count or a name this turn, or as \"when/whenever\" "+
+      "at the moment of the effect; none replays an event list. The probe pins that no game key holds an event "+
+      "stream and that `hist` keeps the counters the readers ask."},
 
 "attack-queue-never-filled": {
   status:"stated", cr:"CR 3.15.7a CR 3.15.7b CR 3.15.7c CR 3.15.7d CR 3.15.7f", board:"both", since:"v8.28", swept:"v8.28",

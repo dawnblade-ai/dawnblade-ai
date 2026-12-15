@@ -9774,6 +9774,18 @@ function perTurnCleared(sd){
   }
   return out;
 }
+/* THE KEYWORD READERS (P5g1): an ability keyword is read by `hasKw` / `printedKw`; a label keyword's ability is
+   lifted to its own gated field ("Crush - ..." to `fx.crush`), not run on play; an effect keyword is its op (draw,
+   discard, banish), and a token keyword names the token an op creates. A keyword's event is noted where a card asks
+   (tools/approx.js `keyword-events-where-asked`). Driven in test/cr8a.test.js.
+   CR 8.0.4 (verbatim): "An ability keyword is a keyword that substitutes for the rules text of an ability."
+   CR 8.0.5 (verbatim): "A label keyword is a keyword that groups abilities with common effects. A label keyword and
+      its ability are typically written in the format "[KEYWORD] - [ABILITY].""
+   CR 8.0.6 (verbatim): "An effect keyword is a keyword that substitutes for the rules text of an effect."
+   CR 8.0.6a (verbatim): "When a discrete keyword effect is generated, or when a continuous effect is applied, it
+      produces a corresponding event of that keyword."
+   CR 8.0.7 (verbatim): "A token keyword is a keyword that refers to a specific token. A token keyword is typically
+      written in the format "[KEYWORD] token."" */
 const hasKw = (c,k) => (c.kw||[]).some(x=>String(x).toLowerCase().includes(k)) || new RegExp("\\b"+k+"\\b","i").test(c.tx||"");
 /* A DOUBLE-FACED CARD'S TYPE LINE CARRIES BOTH FACES — "Runeblade Action //
    Earth Instant". The card you PLAY is the front face; the back is reachable
@@ -10576,6 +10588,9 @@ const playZoneWhy = (c, zone, o) => {
      (`effects.thawFreeze`) reads the same mark, so no turn arithmetic is
      stored and the two boards' different `turn` clocks cannot disagree. */
   if(c._frozenBy != null) return "it is frozen until the start of its freezer's next turn";
+  /* THE ARROW (P5g1): the arsenal half is read here; the bow half is not asked (tools/approx.js
+     `bow-read-from-the-loadout`).
+     CR 8.2.6a (verbatim): "An arrow can only be played from the player's arsenal and only if they control a bow." */
   if(isArrowCard(c) && zone !== "arsenal")
     return "an arrow is played only from the arsenal; set it there at the end of your turn";
   /* the ordinary routes, and the two the trainer models as zones */
@@ -10799,6 +10814,9 @@ const playsAsInstant = (c, o) => {
   return asInstantMet(fxParse(c).asInstant, o);
 };
 
+/* AN ATTACK REACTION IS A REACTION (P5g1): it plays in the attacking seat's reaction window (`types.playWindows`).
+   Driven in test/cr8a.test.js.
+   CR 8.1.2c (verbatim): "An attack reaction card/activated ability is considered to be a reaction card/ability." */
 /* ---- WHICH CARD FITS WHICH WINDOW (CR 8.1.2a / 8.1.3a / 8.1.6) ------
    CR 8.1.2a — an attack reaction "can only be played/activated by a
    player who controls the attack during the Reaction Step of combat."
@@ -11077,6 +11095,9 @@ function offArenaFace(c){ return c && c._front ? c._front : c; }
       removed from the game by another rule or effect, then the move event fails."
    CR 3.0.12a (verbatim): "If the object is a token, macro, or a non-card-layer, it leaves its current zone and simply
       ceases to exist." */
+/* A TOKEN LIVES ONLY IN THE ARENA (P5g1): leaving it, it is gone. Driven in test/cr8a.test.js.
+   CR 8.1.8a (verbatim): "Tokens only exist in the arena or as sub-cards. If a token leaves the arena and it is not a
+      sub-card, it is removed from the game." */
 const ceasesToExist = (c, to) => {
   const dest = to || "grave";
   if(ARENA_ZONES.indexOf(dest) >= 0) return false;

@@ -113,6 +113,15 @@ const CARD_TYPES = [
       Chest, Chi, Claw, Club, Cog, Dagger, Demon, Dragon, Evo, Fiddle, Flail, Gem, Gun, Hammer, Head, Legs, Log, Lute,
       Mercenary, Orb, Pistol, Pit-Fighter, Polearm, Rock, Scepter, Scroll, Scythe, Shuriken, Song, Staff, Sword, Trap,
       Wrench, Young, and Zombie." */
+/* THE KEYWORD KINDS (P5g1): a type box is read as type and subtype keywords off the structured array, and a
+   non-functional subtype such as Trap adds no rule (the same card without it plays in the same windows). Driven in
+   test/cr8a.test.js.
+   CR 8.0.1 (verbatim): "A keyword is a reserved term or phrase that serves as a descriptive element for rules and/or
+      effects to reference or has some rules meaning."
+   CR 8.0.2 (verbatim): "A type keyword is a keyword used by a card's text box to describe the type of an object."
+   CR 8.0.3 (verbatim): "A subtype keyword is a keyword used by a card's text box to describe the subtype of an
+      object."
+   CR 8.2.7 prints its keyword with no rules text of its own. */
 const PERMANENT_SUBTYPES = ["Aura", "Item", "Ally", "Landmark", "Figment"];
 const SUBTYPES = ["Attack", "Arrow", "Trap"].concat(PERMANENT_SUBTYPES);
 
@@ -294,6 +303,16 @@ const isItem     = c => hasSubtype(c, "Item");
    never leaves it. A Weapon is equipped too, and ACTIVATED from there. A
    Block has no play at all — it may only be pitched or defended with.
    Everything else has a play. */
+/* THE TYPES WITH NO PLAY (P5g1): equipment and weapons are equipped, a hero starts in its zone, a token is made, and
+   a resource or block card is only pitched (or, a block, declared). Driven in test/cr8a.test.js.
+   CR 8.1.4 (verbatim): "An equipment card (without any other types) is an arena-card."
+   CR 8.1.5 (verbatim): "A hero card is a hero-card."
+   CR 8.1.7 (verbatim): "A resource card is a deck-card."
+   CR 8.1.7a (verbatim): "A resource card cannot be played."
+   CR 8.1.8 (verbatim): "A token card is a token-card."
+   CR 8.1.9 (verbatim): "A weapon card is an arena-card."
+   CR 8.1.12 (verbatim): "A block card is a deck-card."
+   CR 8.1.12a (verbatim): "A block card cannot be played." */
 const NO_PLAY = ["Equipment", "Weapon", "Block", "Hero", "Token"];
 const isPlayable = c => {
   const t = T(c);
@@ -367,6 +386,18 @@ function typeCostsAP(c, window){
 /* CR 1.3.3: a deck-card "become[s a] permanent ... when [it is] put into the arena (but not the combat chain)" with a
    permanent subtype; CR 1.3.3b: it enters untapped. CR 1.3.3 also names Affliction, Ash, Construct, Invocation and
    Landmark; the pool prints none but Ash, a token no card makes (`attack-forms-the-pool-lacks`). */
+/* WHERE A RESOLVING CARD GOES (P5g1): an attack to the chain, a permanent to the arena, anything else is cleared to
+   the graveyard. A card added as a defender is filed by the chain's close, never here, so it does not become a
+   permanent. Driven in test/cr8a.test.js.
+   CR 8.1.2b (verbatim): "When an attack reaction card resolves as a layer on the stack, it is cleared."
+   CR 8.2.3a (verbatim): "An attack card is considered an attack when on the stack or when it is on the combat chain
+      as an attacking card."
+   CR 8.2.4a (verbatim): "When an aura resolves as a layer on the stack, it enters the arena."
+   CR 8.2.4b (verbatim): "When an aura enters the arena, it becomes a permanent, except when it is added as a
+      defending card to a chain link."
+   CR 8.2.5a (verbatim): "When an item resolves as a layer on the stack, it enters the arena."
+   CR 8.2.5b (verbatim): "When an item enters the arena, it becomes a permanent, except when it is added as a
+      defending card to a chain link." */
 function destination(c){
   const t = T(c);
   if(isAttack(t)) return "chain";

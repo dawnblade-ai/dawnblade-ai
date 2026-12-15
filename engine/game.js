@@ -22,6 +22,8 @@
 
 /* CR 4.1.6a — "Arena-cards cannot be included in a player's deck": a list's `G` lines (weapons, equipment) are the
    arena-cards and go to `gear`; only its counted lines become the deck. */
+/* THE HERO IS READ APART (P5g1): the list's hero line is the hero, not a card-pool card. Driven in test/cr8a.test.js.
+   CR 8.1.5b (verbatim): "A hero card is separate from, and cannot be included in a player's, card-pool." */
 function parseDeck(raw){
   const gear=[], deck=[]; let hero=null;
   raw.trim().split("\n").forEach(line=>{
@@ -79,6 +81,10 @@ function gearBlockApply(gr, hold){
    CR 3.12.2a (verbatim): "An object can only be equipped to a legs zone if it has subtype legs."
    CR 3.16.2a (verbatim): "An object can only be equipped to a weapon zone if it has the type weapon or the subtype
       off-hand or quiver. An object with the subtype 2H must be equipped to two weapon zones." */
+/* (1H) AND (2H) (P5g1): a one-hander costs one hand, a two-hander two, and each is one piece in one zone. Driven in
+   test/cr8a.test.js.
+   CR 8.2.1a (verbatim): "A (1H) object considered to be a one-hander."
+   CR 8.2.2a (verbatim): "A (2H) object considered to be a two-hander." */
 function slotOf(c){
   const t = ((c&&c.tt)||"").toLowerCase();
   if(/off[\s-]?hand/.test(t)) return {z:"off",h:1,lab:"off"};
@@ -340,6 +346,11 @@ function damageAlly(game, side, uid, amount, opts){
     if(after <= 0){ killed = b; return Object.assign({}, b, {life: 0, _dead: true}); }
     return Object.assign({}, b, {life: after});
   });
+  /* AN ALLY'S DAMAGE IS ITS OWN (P5g1): the hero's life is not touched, and an ally that ceases to exist has died.
+     Driven in test/cr8a.test.js.
+     CR 8.2.8a (verbatim): "If an ally permanent ceases to exist, it is considered to have died."
+     CR 8.2.8e (verbatim): "If an ally is dealt damage, the controlling player and their hero are not considered to
+        have been dealt damage." */
   if(killed){
     /* CEASING TO EXIST IS DYING (P5e): a killed ally leaves the arena, and its "when this dies" fires (Oysten).
        Driven in test/allies.test.js.
@@ -384,6 +395,8 @@ function damageAlly(game, side, uid, amount, opts){
 }
 
 /* CR 4.4.3a — "Allies' life totals reset to base" in the end phase. */
+/* THE END PHASE HEALS AN ALLY (P5g1): judge.js `endPhaseAfterBegin` (a). Driven in test/cr8a.test.js.
+   CR 8.2.8b (verbatim): "During the End Phase, an ally's life total is reset to its base life." */
 function resetAllyLife(game, side){
   const sides = game.sides.slice();
   const sd = Object.assign({}, sides[side]);

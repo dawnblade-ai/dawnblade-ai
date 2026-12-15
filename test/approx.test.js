@@ -314,7 +314,9 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 105 -> 109 AT v8.26 (P5f, chapter 3 section 0): `zone-visibility-read-from-the-zone`, `weapon-zones-are-hands`,
      `sub-cards-the-pool-never-makes` (stated), `topsy-turvy-flips-every-deck` (open; stated at v8.28 by the user's ruling). */
   /* 109 -> 110 AT v8.28 (P5f3, chapter 3 sections 10-16): `attack-queue-never-filled` (stated). */
-  assert.equal(Object.keys(APPROX).length, 110, "record count moved");
+  /* 110 -> 113 AT v8.39 (P5g1, chapter 8 sections 0-2): `demi-heroes-by-becoming`, `bow-read-from-the-loadout`,
+     `keyword-events-where-asked` (stated). */
+  assert.equal(Object.keys(APPROX).length, 113, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -388,7 +390,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 66, "stated count moved");   /* v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 69, "stated count moved");   /* v8.39: + 3 (P5g1); v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1624,6 +1626,54 @@ probe("attack-queue-never-filled", () => {
       "engine/" + f + " writes a `queue` key: the attack queue is real now (CR 3.15.7a-f)");
   assert.deepEqual(named(pool(), /\battack (target|an?|each|the) (hero|ally|opponent|opposing)[^.]*\bwith\b|\bput [^.]* into the (attack )?queue\b/i), [],
     "a pool card adds an attack to the queue (CR 8.5.38): build the queue (CR 3.15.7a-f)");
+});
+
+probe("demi-heroes-by-becoming", () => {
+  const raw = require("./helpers/extract").readCards(X.POOL).filter(c => c && c.name);
+  const demi = new Set(raw.filter(c => (c.types || []).includes("Demi-Hero")).map(c => c.name));
+  const W = X.loadData();
+  for(const [k, list] of Object.entries(W.DECKS)){
+    const d = G.parseDeck(list);
+    assert.deepEqual(d.deck.concat(d.gear).filter(e => demi.has(e.name)).map(e => e.name), [],
+      k + "'s list holds a Demi-Hero: it is in a card-pool now (CR 8.1.11, 8.1.11a)");
+  }
+  assert.deepEqual(named(pool(), /\bbecomes?\b[^.]*\b(agent|demi-hero)/i), ["Arakni, Web of Deceit"],
+    "a new card makes a seat a Demi-Hero: does it enter the arena beside a hero (CR 8.1.11b)?");
+});
+
+probe("bow-read-from-the-loadout", () => {
+  const raw = require("./helpers/extract").readCards(X.POOL).filter(c => c && c.name);
+  const tyOf = nm => (raw.find(c => c.name === nm) || {}).types || [];
+  const W = X.loadData();
+  const withArrows = [], withQuiver = [];
+  for(const [k, list] of Object.entries(W.DECKS)){
+    const d = G.parseDeck(list);
+    if(d.deck.some(e => tyOf(e.name).includes("Arrow"))){
+      withArrows.push(k);
+      assert.ok(d.gear.some(e => tyOf(e.name).includes("Bow") && tyOf(e.name).includes("2H")),
+        k + " holds arrows and no 2H bow: ask \"only if they control a bow\" (CR 8.2.6a)");
+    }
+    if(d.gear.some(e => tyOf(e.name).includes("Quiver"))) withQuiver.push(k);
+  }
+  assert.deepEqual(withArrows, ["azalea"], "a new list holds arrows");
+  assert.deepEqual(withQuiver, ["azalea"], "a new list holds a quiver: may it take an empty weapon zone (CR 8.2.15a)?");
+  assert.deepEqual(named(pool(), /destroy[^.]*\bweapon|\bunequip/i), ["Flurry"],
+    "a new card removes a weapon: an arrow could be left with no bow (CR 8.2.6a)");
+  const arrow = pool().find(c => (c.ty || []).includes("Arrow"));
+  assert.equal(PR.playZoneWhy(arrow, "arsenal", {}), null, "the bow half is read now: close this record");
+});
+
+probe("keyword-events-where-asked", () => {
+  const g = table();
+  for(const k of Object.keys(g)) assert.ok(!/^(events?|eventLog)$/.test(k), "a game key `" + k + "` keeps events: read CR 8.0.6a from it");
+  /* `log` is the feed (judge.js, the newest LOG_KEEP lines), words for a player: no rule reads it */
+  const fs = require("fs"), path = require("path");
+  for(const f of ["judge.js", "effects.js", "parser.js", "priority.js"])
+    assert.ok(!/\bg\.log\.(filter|some|find|indexOf|includes)\b|\bgame\.log\.(filter|some|find|indexOf|includes)\b/.test(fs.readFileSync(path.join(__dirname, "../engine", f), "utf8")),
+      "engine/" + f + " reads the feed as events: CR 8.0.6a's events live there now");
+  const S = require("../engine/sides.js");
+  for(const k of ["made", "madeNames", "runes", "banPlay", "soulPut", "actNames"])
+    assert.ok(k in S.freshHist(), "hist no longer counts `" + k + "`");
 });
 
 probe("one-game-two-seats", () => {

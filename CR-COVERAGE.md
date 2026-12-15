@@ -27,9 +27,9 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
-| 8 Keywords | 436 | 97 | 37 | 7 | 0 | 8 | 287 |
+| 8 Keywords | 436 | 97 | 87 | 18 | 0 | 8 | 226 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 557 | 240 | 1 | 16 | 287 |
+| **all** | 1203 | 102 | 607 | 251 | 1 | 16 | 226 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -104,77 +104,16 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 8 — Keywords
 
-**guarded (37):** 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.6, 8.1.6a (via 8.1.6), 8.2.16, 8.2.16a, 8.2.16b, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.49, 8.3.49a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
+**guarded (87):** 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.0.5, 8.0.6, 8.0.7, 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.2b, 8.1.2c, 8.1.4, 8.1.4a, 8.1.4b, 8.1.5, 8.1.5a, 8.1.5b, 8.1.6, 8.1.6a (via 8.1.6), 8.1.7, 8.1.7a, 8.1.8, 8.1.8a, 8.1.9, 8.1.9a, 8.1.12, 8.1.12a, 8.2.1 (via 8.2.1a), 8.2.1a, 8.2.1b, 8.2.2 (via 8.2.2a), 8.2.2a, 8.2.2b, 8.2.2c, 8.2.3 (via 8.2.3a), 8.2.3a, 8.2.3b, 8.2.4 (via 8.2.4a), 8.2.4a, 8.2.4b, 8.2.5 (via 8.2.5a), 8.2.5a, 8.2.5b, 8.2.7, 8.2.8 (via 8.2.8a), 8.2.8a, 8.2.8b, 8.2.8c, 8.2.8d, 8.2.8e, 8.2.10 (via 8.2.10a), 8.2.10a, 8.2.10b, 8.2.15b, 8.2.16, 8.2.16a, 8.2.16b, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.49, 8.3.49a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
 
-**approx-ledger (7):** 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.3.14b
+**approx-ledger (18):** 8.0.6a, 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.1.11, 8.1.11a, 8.1.11b, 8.2.6 (via 8.2.6a), 8.2.6a, 8.2.12, 8.2.12a, 8.2.12b, 8.2.15 (via 8.2.15a), 8.2.15a, 8.3.14b
 
 **drill-only (8):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3), 8.3.16, 8.5.38, 8.5.38a (via 8.5.38), 8.5.38b (via 8.5.38), 8.5.38c (via 8.5.38)
 
-**GAP (287):**
+**GAP (226):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
-| 8.0.1 |  | A keyword is a reserved term or phrase that serves as a descriptive element for rules and/or effects to reference or has some rules meaning. |
-| 8.0.2 |  | A type keyword is a keyword used by a card's text box to describe the type of an object. |
-| 8.0.3 |  | A subtype keyword is a keyword used by a card's text box to describe the subtype of an object. |
-| 8.0.4 |  | An ability keyword is a keyword that substitutes for the rules text of an ability. |
-| 8.0.5 |  | A label keyword is a keyword that groups abilities with common effects. A label keyword and its ability are typically written in the format "[KEYWORD] - [ABILI… |
-| 8.0.6 |  | An effect keyword is a keyword that substitutes for the rules text of an effect. |
-| 8.0.6a |  | When a discrete keyword effect is generated, or when a continuous effect is applied, it produces a corresponding event of that keyword. |
-| 8.0.7 |  | A token keyword is a keyword that refers to a specific token. A token keyword is typically written in the format "[KEYWORD] token." |
-| 8.1.2b |  | When an attack reaction card resolves as a layer on the stack, it is cleared. |
-| 8.1.2c |  | An attack reaction card/activated ability is considered to be a reaction card/ability. |
-| 8.1.4 |  | Equipment: An equipment card (without any other types) is an arena-card. |
-| 8.1.4a |  | As an arena-card, a player may equip an equipment card from their card-pool during the start-of-game procedure to its respective zone. |
-| 8.1.4b |  | An equipment permanent may be declared as a defending card during the Defend Step of combat. |
-| 8.1.5 |  | Hero: A hero card is a hero-card. |
-| 8.1.5a |  | A player starts the game with their hero card as a permanent in their hero zone. |
-| 8.1.5b |  | A hero card is separate from, and cannot be included in a player's, card-pool. |
-| 8.1.7 |  | Resource: A resource card is a deck-card. |
-| 8.1.7a |  | A resource card cannot be played. |
-| 8.1.8 |  | Token: A token card is a token-card. |
-| 8.1.8a |  | Tokens only exist in the arena or as sub-cards. If a token leaves the arena and it is not a sub-card, it is removed from the game. |
-| 8.1.9 |  | Weapon: A weapon card is an arena-card. |
-| 8.1.9a |  | As an arena-card, a player may equip a weapon card from their card-pool during the start-of-game procedure to its respective zone. |
-| 8.1.11 |  | Demi-Hero: A demi-hero card is an arena-card. |
-| 8.1.11a |  | A demi-hero card is distinct from a hero-card. It is included as part of a player's card-pool and it cannot be used in place of a player's hero at the start of… |
-| 8.1.11b |  | If a demi-hero becomes a permanent in the arena and the controlling player does not control a hero, the demi-hero is considered to be that player's hero and ha… |
-| 8.1.12 |  | Block: A block card is a deck-card. |
-| 8.1.12a |  | A block card cannot be played. |
-| 8.2.1 |  | (1H):  |
-| 8.2.1a |  | A (1H) object considered to be a one-hander. |
-| 8.2.1b |  | A one-hander permanent must be equipped to a player's weapon zone. A one-hander cannot be equipped if the player does not have an empty weapon zone. |
-| 8.2.2 |  | (2H):  |
-| 8.2.2a |  | A (2H) object considered to be a two-hander. |
-| 8.2.2b |  | A two-hander permanent must be equipped to two of a player's weapon zones. A two-hander cannot be equipped if the player does not have two empty weapon zones. |
-| 8.2.2c |  | A two-hander occupies either of the two weapon zones it is equipped to, but not both. |
-| 8.2.3 |  | Attack:  |
-| 8.2.3a |  | An attack card is considered an attack when on the stack or when it is on the combat chain as an attacking card. |
-| 8.2.3b |  | When an attack card is played, the combat chain opens (if it is closed) and the layer step of combat begins. |
-| 8.2.4 |  | Aura:  |
-| 8.2.4a |  | When an aura resolves as a layer on the stack, it enters the arena. |
-| 8.2.4b |  | When an aura enters the arena, it becomes a permanent, except when it is added as a defending card to a chain link. |
-| 8.2.5 |  | Item:  |
-| 8.2.5a |  | When an item resolves as a layer on the stack, it enters the arena. |
-| 8.2.5b |  | When an item enters the arena, it becomes a permanent, except when it is added as a defending card to a chain link. |
-| 8.2.6 |  | Arrow:  |
-| 8.2.6a |  | An arrow can only be played from the player's arsenal and only if they control a bow. |
-| 8.2.7 |  | Trap:  |
-| 8.2.8 |  | Ally:  |
-| 8.2.8a |  | If an ally permanent ceases to exist, it is considered to have died. |
-| 8.2.8b |  | During the End Phase, an ally's life total is reset to its base life. |
-| 8.2.8c |  | If an ally is attacking, the controlling player and their hero are considered an attacking hero for that chain link. |
-| 8.2.8d |  | If an ally is the target of an attack, the controlling player and their hero are considered a defending hero for that chain link, but the player cannot declare… |
-| 8.2.8e |  | If an ally is dealt damage, the controlling player and their hero are not considered to have been dealt damage. |
-| 8.2.10 |  | Off-Hand:  |
-| 8.2.10a |  | An off-hand permanent must be equipped to a player's weapon zone. An off-hand cannot be equipped if the player does not have an empty weapon zone. |
-| 8.2.10b |  | A player cannot equip more than one off-hand. |
-| 8.2.12 |  | Ash:  |
-| 8.2.12a |  | When an ash resolves as a layer on the stack, it enters the arena. |
-| 8.2.12b |  | When an ash enters the arena, it becomes a permanent, except when it is added as a defending card to a chain link. |
-| 8.2.15 |  | Quiver:  |
-| 8.2.15a |  | A quiver permanent must be equipped to a player's weapon zone. A quiver may be equipped to, and occupy, a weapon zone that a two-hander bow is already equipped… |
-| 8.2.15b |  | A player cannot equip more than one quiver. |
 | 8.3.1 |  | Attack: Attack is a static ability. A layer with the attack ability is an attack-proxy. |
 | 8.3.1a |  | When an attack-proxy resolves on the stack, it and its source move onto the combat chain as a chain link. |
 | 8.3.1b |  | If attack-proxy is added to the stack, the combat chain opens (if it is closed) and the Layer Step of combat begins. |
