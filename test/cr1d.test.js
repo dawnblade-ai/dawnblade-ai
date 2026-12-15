@@ -52,7 +52,7 @@ test("the symbols are read as the values they represent (CR 1.12.4, 1.12.4a, 1.1
   assert.equal(P.ctrLabel("pow"), "+1{p}", "a +1{p} counter is not the power counter");
 });
 
-test("assets: an action point, a resource and life are gained by their effects; an action point only in its player's action phase (CR 1.13.1, 1.13.2, 1.13.2a, 1.13.2b, 1.13.3, 1.13.3a, 1.13.4, 1.13.4a)", {skip}, () => {
+test("assets: an action point, a resource and life are gained by their effects; an action point only in its player's action phase (CR 1.13.1, 1.13.2, 1.13.2a, 1.13.2b, 1.13.3, 1.13.3a, 1.13.4, 1.13.4a, 8.5.7, 8.5.7b)", {skip}, () => {
   const g = table({ap: 1, res: 0, hp: 20}, {ap: 0, res: 0, hp: 20});
   const n = H.runOps(g, [["ap", 2], ["res", 2], ["life", 3]], "Probe");
   assert.equal(n.sides[0].ap, 3, "an action point was not gained in the action phase");

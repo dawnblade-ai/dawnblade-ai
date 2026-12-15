@@ -23,7 +23,7 @@ test("the clause reads as life loss, not damage", () => {
   assert.deepEqual(P.classifyClause("target hero loses 2{h}").ops, [["loseLife", 2]]);
 });
 
-test("DRIVEN: a waiting prevention shield does not touch life loss", () => {
+test("DRIVEN: a waiting prevention shield does not touch life loss (CR 8.5.3d)", () => {
   const shield = [{n: 3, src: "Shield probe", ops: []}];
   const g = H.state({}, {hp: 20, wardNext: shield}, {turn: 3, actor: 0, turnPlayer: 0});
   const out = H.runOps(g, [["loseLife", 1]], "Searing Shot");

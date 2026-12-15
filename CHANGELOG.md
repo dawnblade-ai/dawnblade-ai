@@ -1,3 +1,17 @@
+## v8.41 — CR chapter 8.5.1–8.5.19 guarded: the effect keywords banish … search (P5g3)
+
+- **CR chapter 8, section 5, rules 1–19 (the effect keywords): 62 GAP -> 0** (chapter 8 now 107 GAP). No play change: every effect
+  already did what the rule says. Each is quoted verbatim at its `runOps` site in `engine/effects.js` (draw, discard, banish and its
+  rider, create, deal, arcane, gain, the off-turn action point, gets/is, Knucklehead's base intellect, look and reveal, roll, put a
+  counter, put on top, destroy off a deck, the end-phase counter wipe, the deck search) and driven: the new `test/cr8c.test.js`
+  (13 drills: the owner's banished zone, a rider that pays only for what it banished, a token under the seat the clause names,
+  an arcane shield that leaves physical damage alone, a discard from an empty hand, a draw past an empty deck that loses nothing,
+  a look that stays the looker's, a reveal that moves nothing, a put onto an empty deck, every face of the die, a search that may
+  come back empty; 4 sabotages caught), and the ops' own drills, which now name their rules (loselife, cr1d, crank, glisten,
+  optorder, decksearch, phantasmlose). Eleven stated records in `tools/approx.js` for the forms no pool card prints (a banish
+  until, damage to a lifeless object, a counted draw, a reveal for a duration, two dice, a mandatory search, N from the top…),
+  each with a probe that goes red the day a card prints one.
+
 ## v8.40 — a swing at a missing target is refused; CR chapter 8.3–8.4 guarded (P5g2)
 
 - **A weapon or ally swing must name a target that is there** (`engine/judge.js` `legal`): `doActivate` read `a.target` only to aim

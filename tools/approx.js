@@ -897,6 +897,83 @@ const APPROX = {
   why:"Arcane Seeds // Life and Burn Up // Shock are the only split cards, both cost 0 (split.test.js drives the "+
       "halves and the meld). The probe pins both cards and both costs."},
 
+"banish-forms-the-pool-lacks": {
+  status:"stated", cr:"CR 8.5.1b CR 8.5.1c", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"No banish is replaced and none lasts until a condition: no pool card moves a banished card elsewhere "+
+        "instead (CR 8.5.1b) or banishes a card until something happens (CR 8.5.1c), so neither is built.",
+  why:"The pool's one sentence with a banish and an until is Herald of Judgment, whose until governs \"can't play "+
+      "cards from their banished zone\", not a banish. The probe pins that set."},
+
+"damage-and-gain-need-life": {
+  status:"stated", cr:"CR 8.5.3c CR 8.5.7a", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"Damage to, and life gained by, an object with no life is never asked: every pool damage effect names a "+
+        "hero, an ally or \"any target\" (heroes and allies), and every life gain is a hero's, so the failure of "+
+        "either on a lifeless object is not built.",
+  why:"The probe pins that no pool sentence deals damage to, or gives {h} to, a weapon, equipment, item, aura, "+
+      "token or card. An arcane hit on an ally that is gone does nothing (`arcaneAlly`)."},
+
+"draws-and-discards-never-replaced": {
+  status:"stated", cr:"CR 8.5.5c CR 8.5.6a CR 8.5.6c", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"Nothing asks whether a card was DRAWN, and no draw or discard is sent elsewhere: no pool card counts "+
+        "draws or reads \"drawn\" (CR 8.5.6a), and none replaces a draw's or a discard's destination (CR 8.5.5c, "+
+        "8.5.6c). A discard is stamped `_disc` (cr8c.test.js drives it), a draw is not stamped at all.",
+  why:"The probe pins that no pool text says drawn, drew, whenever you draw, or would draw / would discard."},
+
+"looks-and-reveals-are-private": {
+  status:"stated", cr:"CR 8.5.11c CR 8.5.11d CR 8.5.17a CR 8.5.17d CR 8.5.17e", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"Every pool look and reveal is of a private card (a deck's top, a hand card, a found card) at the moment "+
+        "of the effect: none is for a duration (CR 8.5.11d), none reveals until a condition (CR 8.5.17e), none "+
+        "triggers on a reveal (CR 8.5.17a), so a look or reveal of a public card (CR 8.5.11c, 8.5.17d) never comes up.",
+  why:"The probe pins that every pool \"look at\" names the top card(s) of a deck, and that no pool text reveals "+
+      "until, reveals for a duration, or triggers whenever a card is revealed."},
+
+"loses-comes-with-cant-gain": {
+  status:"stated", cr:"CR 8.5.13a", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"\"Loses\" is read as \"has none\": two of the pool's three property-loss lines (Passing Mirage, Dream "+
+        "Weavers) print \"loses and can't gain phantasm\", so a granted (non-base) phantasm, which CR 8.5.13a says "+
+        "loses does not remove, is blocked by the can't-gain half anyway; the third (Levia, Redeemed: cards you own "+
+        "lose blood debt) meets only printed, base blood debt, since no pool card grants it.",
+  why:"phantasmlose.test.js drives both cards. The probe goes red the day a pool card loses a property without "+
+      "also being unable to gain it."},
+
+"one-die-at-a-time": {
+  status:"stated", cr:"CR 8.5.18a", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"Two or more dice are never rolled together: the pool's one roll is Knucklehead's single six-sided die.",
+  why:"The probe pins the set of pool cards that roll. cr8c.test.js drives the die (every face, seeded)."},
+
+"every-search-is-optional": {
+  status:"stated", cr:"CR 8.5.19c", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"A search with no property to match, which may not fail (CR 8.5.19c), is never mandatory here: the pool's "+
+        "searches all print \"you may search\", so the player may always decline.",
+  why:"Arakni, Trap-Door's \"search your deck for a card\" is the one unqualified search, and it is optional. The "+
+      "probe goes red on a mandatory search."},
+
+"put-n-from-the-top-never-printed": {
+  status:"stated", cr:"CR 8.5.15b", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"No card is put N cards from the top of a deck: puts go on top or on the bottom only.",
+  why:"The probe pins that no pool text puts a card a number of cards from the top (second, third, N from the top)."},
+
+"token-enter-triggers-absent": {
+  status:"stated", cr:"CR 8.5.2b", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"The order \"created, then enters\" is never asked: the pool's one create trigger (Viserai, Between Worlds, "+
+        "\"whenever you create 1 or more Runechants\") fires at the create, and no pool card triggers on a token "+
+        "entering the arena.",
+  why:"The probe pins that no pool text says a token (or Runechant) enters the arena as a trigger."},
+
+"destroy-read-at-its-sites": {
+  status:"stated", cr:"CR 8.5.4a", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"\"When this is destroyed\" (`fx.onDestroy`) fires only where the engine destroys (the phantasm pop, a board "+
+        "destroy, a destroy cost); a card that reaches the graveyard any other way (a chain link closing) fires "+
+        "nothing, because the payload is held off `fx.ops`.",
+  why:"Phantasmal Haze, Wave of Reality and Runechant of Lust and Sloth print it. The probe pins that their "+
+      "payloads read and are not in `ops`, so playing or filing the card never fires them."},
+
+"modify-never-adds-a-number": {
+  status:"stated", cr:"CR 8.5.8a", board:"both", since:"v8.41", swept:"v8.41",
+  claim:"A modifier never lands on a number its object lacks: no pool card gives a weapon {d} or an item or "+
+        "equipment {p}; the one property SET where there was none is Knucklehead's base intellect (CR 8.5.8b).",
+  why:"The probe pins that no pool sentence gives a weapon a defense modifier or an item or equipment a power one."},
+
 "attack-queue-never-filled": {
   status:"stated", cr:"CR 3.15.7a CR 3.15.7b CR 3.15.7c CR 3.15.7d CR 3.15.7f", board:"both", since:"v8.28", swept:"v8.28",
   claim:"The table keeps no attack queue: when both seats pass on a held attack it goes from the stack straight to "+

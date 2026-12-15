@@ -317,7 +317,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 110 -> 113 AT v8.39 (P5g1, chapter 8 sections 0-2): `demi-heroes-by-becoming`, `bow-read-from-the-loadout`,
      `keyword-events-where-asked` (stated). */
   /* 113 -> 115 AT v8.40 (P5g2, chapter 8 sections 3-4): `keywords-only-in-a-name`, `meld-at-zero` (stated). */
-  assert.equal(Object.keys(APPROX).length, 115, "record count moved");
+  /* 115 -> 126 AT v8.41 (P5g3, CR 8.5.1-8.5.19): eleven stated records, the effect forms the pool never prints. */
+  assert.equal(Object.keys(APPROX).length, 126, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -391,7 +392,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 71, "stated count moved");   /* v8.40: + 2 (P5g2); v8.39: + 3 (P5g1); v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 82, "stated count moved");   /* v8.41: + 11 (P5g3); v8.40: + 2 (P5g2); v8.39: + 3 (P5g1); v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1690,6 +1691,86 @@ probe("meld-at-zero", () => {
   assert.deepEqual([...new Set(melds.map(c => c.name))].sort(), ["Arcane Seeds // Life", "Burn Up // Shock"],
     "a new meld card: read CR 8.3.38b's cost order and 8.3.38c's combined card");
   for(const c of melds) assert.equal(c.cost, 0, c.name + " costs " + c.cost + ": twice its base is not 0 now (CR 8.3.38b)");
+});
+
+/* P5g3 (CR 8.5.1-8.5.19): the effect forms the pool never prints. Each scans the pinned pool's text, sentence by sentence. */
+const sentences = () => pool().flatMap(c => String(c.tx || "").replace(/\s+/g, " ").split(/(?<=\.)\s+/).map(t => ({name: c.name, t})));
+const namesWhere = re => [...new Set(sentences().filter(x => re.test(x.t)).map(x => x.name))].sort();
+probe("banish-forms-the-pool-lacks", () => {
+  assert.deepEqual(namesWhere(/banish[^.]*\b(until|instead)\b/i), ["Herald of Judgment"],
+    "a banish that lasts until something or is replaced (CR 8.5.1b, 8.5.1c): build it");
+  const n = H.runOps(H.state({}, {hand: [{...H.card("Snatch", 1), uid: "b1"}]}, {turn: 3}), [["foeBanish", 1]], "probe");
+  assert.deepEqual(n.sides[1].banish.map(c => c.uid), ["b1"], "a banish lands in the owner's banished zone, and stays");
+  assert.ok(sentences().some(x => x.name === "Herald of Judgment" && /can't play cards from their banished zone until/.test(x.t)));
+});
+probe("damage-and-gain-need-life", () => {
+  assert.deepEqual(namesWhere(/(damage|\{h\}) to (target |an? |each |all )?(weapon|equipment|item|aura|token|card)/i), [],
+    "damage or life aimed at a lifeless object (CR 8.5.3c, 8.5.7a)");
+  const n = H.runOps(H.state({hp: 20}, {}, {turn: 3}), [["life", 2]], "probe");
+  assert.equal(n.sides[0].hp, 22, "life is gained by the hero");
+});
+probe("draws-and-discards-never-replaced", () => {
+  assert.deepEqual(namesWhere(/\bdrawn\b|\bdrew\b|whenever you draw|would (draw|discard)/i), [],
+    "a card that counts draws or replaces a draw or discard (CR 8.5.5c, 8.5.6a, 8.5.6c)");
+  const n = H.runOps(H.state({deck: [{...H.card("Snatch", 1), uid: "d1"}]}, {}, {turn: 3}), [["draw", 1]], "probe");
+  assert.deepEqual(n.sides[0].hand.map(c => c.uid), ["d1"], "a draw goes to the hand");
+  assert.deepEqual(Object.keys(n.sides[0].hand[0]).filter(k => /^_dr/.test(k)), [], "a draw is stamped: something reads it now");
+});
+probe("looks-and-reveals-are-private", () => {
+  for(const x of sentences().filter(x => /\blook at\b/i.test(x.t)))
+    assert.match(x.t, /look at the top (\d+ )?cards? of/i, x.name + " looks at something other than a deck's top (CR 8.5.11c, 8.5.11d)");
+  assert.deepEqual(namesWhere(/reveal[^.]*\buntil\b|until [^.]*reveal|whenever [^.]*revealed?|reveal[^.]*for the rest of/i), [],
+    "a reveal until a condition, for a duration, or as a trigger (CR 8.5.17a, 8.5.17e)");
+  const n = H.runOps(H.state({deck: [{...H.card("Snatch", 1), uid: "x1"}]}, {}, {turn: 3, actor: 0}), [["reveal", null, "look"]], "probe");
+  assert.equal(n.revealed && n.revealed._to, 0, "a look is the looker's alone");
+});
+probe("loses-comes-with-cant-gain", () => {
+  const loses = sentences().filter(x => /\bloses?\b(?! \d)(?! \{h\})/i.test(x.t));
+  assert.deepEqual([...new Set(loses.map(x => x.name))].sort(), ["Dream Weavers", "Levia, Redeemed", "Passing Mirage"]);
+  for(const x of loses) assert.match(x.t, /loses and can't gain phantasm|Cards you own lose blood debt/, x.name + " (CR 8.5.13a)");
+  assert.deepEqual(namesWhere(/(gains?|gets?|have|has) blood debt/i), [], "a card GRANTS blood debt: Levia's loss now meets a non-base one");
+  const P = require("../engine/parser.js");
+  assert.ok(P.fxParse(H.card("Dream Weavers", 0) || H.card("Dream Weavers", 3)), "Dream Weavers reads");
+});
+probe("one-die-at-a-time", () => {
+  assert.deepEqual(namesWhere(/\broll\b|\bdice\b/i), ["Knucklehead"], "a new roll (CR 8.5.18a)");
+  assert.ok(sentences().some(x => x.name === "Knucklehead" && /Roll a 6 sided die/.test(x.t)));
+  const n = H.runOps(H.state({}, {}, {turn: 3, seed: 5}), [["roll", 6]], "probe");
+  assert.ok(n.lastRoll >= 1 && n.lastRoll <= 6, "one die, one face");
+});
+probe("every-search-is-optional", () => {
+  const ss = sentences().filter(x => /\bsearch\b/i.test(x.t));
+  assert.ok(ss.length >= 3, "the pool's searches went missing");
+  for(const x of ss) assert.match(x.t, /you may search/, x.name + " searches without a may (CR 8.5.19c)");
+  const P = require("../engine/parser.js");
+  assert.ok(P.fxParse(H.card("Flamecall Awakening", 1)), "Flamecall Awakening reads");
+});
+probe("put-n-from-the-top-never-printed", () => {
+  assert.deepEqual(namesWhere(/(\d+|second|third|fourth) (cards? )?from the top/i), [], "CR 8.5.15b");
+  const n = H.runOps(H.state({}, {hand: [{...H.card("Snatch", 1), uid: "h1"}], deck: [{...H.card("Snatch", 2), uid: "d1"}]}, {turn: 3}), [["foeHandToDeck", 1]], "probe");
+  assert.deepEqual(n.sides[1].deck.map(c => c.uid), ["h1", "d1"], "a put goes on top");
+});
+probe("token-enter-triggers-absent", () => {
+  assert.deepEqual(namesWhere(/(when|whenever) [^.]*(token|runechant)[^.]* enters/i), [], "CR 8.5.2b");
+  assert.deepEqual(namesWhere(/whenever you create/i), ["Viserai, Between Worlds"]);
+  const n = H.runOps(H.state({}, {}, {turn: 3}), [["token", "Might"]], "probe");
+  assert.ok(n.sides[0].board.some(b => b.kind === "token"), "a create puts the token in the arena");
+});
+probe("destroy-read-at-its-sites", () => {
+  const P = require("../engine/parser.js");
+  const said = namesWhere(/when this is destroyed,/i);
+  assert.deepEqual(said, ["Phantasmal Haze", "Runechant of Lust", "Runechant of Sloth", "Wave of Reality"]);
+  for(const nm of said){
+    const c = pool().find(x => x.name === nm);
+    const fx = P.fxParse({name: c.name, pitch: c.pitch, tx: c.tx, functional_text_plain: c.tx, tt: c.tt, ty: c.ty, kw: c.kw, power: c.power, def: c.def, cost: c.cost});
+    assert.ok((fx.onDestroy || []).length, nm + " reads no destroy payload");
+    assert.ok(!(fx.ops || []).some(o => (fx.onDestroy || []).includes(o)), nm + "'s destroy payload rides on play (CR 8.5.4a)");
+  }
+});
+probe("modify-never-adds-a-number", () => {
+  assert.deepEqual(namesWhere(/weapons?[^.]*gets? [+-]\d+\{d\}|(items?|equipment)[^.]*gets? [+-]\d+\{p\}/i), [], "CR 8.5.8a");
+  const n = H.runOps(H.state({int: 4}, {}, {turn: 3, seed: 5}), [["roll", 6], ["intRoll"]], "probe");
+  assert.equal(n.sides[0].int, n.lastRoll, "Knucklehead SETS the base intellect it names (CR 8.5.8b)");
 });
 
 probe("one-game-two-seats", () => {

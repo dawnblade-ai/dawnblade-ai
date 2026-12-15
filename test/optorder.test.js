@@ -79,7 +79,7 @@ test("an order that is not a permutation reads as the dealt order", () => {
     assert.deepEqual(PM.optOrder({...p, order: bad}), [0, 1, 2], JSON.stringify(bad));
 });
 
-test("applyPrompt writes the kept cards in the chosen order, and the bottom after the rest", () => {
+test("applyPrompt writes the kept cards in the chosen order, and the bottom after the rest (CR 8.5.15c)", () => {
   let p = sheet(3);
   p = PM.promptMove(p, 2, -1);
   p = PM.promptMove(p, 2, -1);           /* order 2,0,1 */

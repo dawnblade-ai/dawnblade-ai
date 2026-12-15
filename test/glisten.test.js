@@ -378,7 +378,7 @@ test("driven — ONE weapon places them all and opens no sheet", () => {
     "the p3 printing distributed something other than its printed two");
 });
 
-test("driven — the wipe fires at the CONTROLLER's own end phase, once", () => {
+test("driven — the wipe fires at the CONTROLLER's own end phase, once, every counter in one event (CR 8.5.16, 8.5.16b)", () => {
   const gl = glisten(1);
   let n = H.J.reduce(seatWith([wpn(4)], [gl]), {t: "play", uid: gl.uid, from: "hand"}, 0).state;
   assert.equal((n.sides[0].ctrEnd || []).length, 1, "the second sentence armed nothing");

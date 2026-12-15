@@ -96,7 +96,7 @@ test("Passing Mirage counts Illusionist attacks only: a Generic attack first doe
   assert.equal(hp - n.sides[1].hp, 2, "the first ILLUSIONIST attack popped after a Generic one");
 });
 
-test("Dream Weavers: destroy it, and the next Illusionist attack action card is an ordinary block", {skip}, () => {
+test("Dream Weavers: destroy it, and the next Illusionist attack action card is an ordinary block (CR 8.5.13)", {skip}, () => {
   const dw = {...staged("Dream Weavers"), uid: "dw1"}; B.equipPiece(dw);
   assert.ok(dw.resolved, "fixture: Dream Weavers did not resolve");
   let g = table({gear: [dw]});

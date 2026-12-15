@@ -1519,6 +1519,11 @@ function makeEffects(ctx){
        (an early `return` below only ends this op). The tap only listens: it reads `n`, never writes it. */
     const _one = (op, _oi)=>{
       const [k,v] = op;
+      /* DRAW (P5g3): the top card, to the hand; past an empty deck it fails, and no one loses. Driven in test/cr8c.test.js.
+         CR 8.5.6 (verbatim): "Draw is a discrete effect. To draw a card, move the top card of the deck to the
+            player's hand."
+         CR 8.5.6b (verbatim): "If a player tries to draw a card when there are no cards in their deck, the draw
+            effect fails." */
       if(k==="draw"){ const take=act(n).deck.slice(0,v); actMut(n).hand=[...act(n).hand,...take]; actMut(n).deck=act(n).deck.slice(v); if(take.length) n=L(n,`Drew ${take.length}.`); }
       /* AT RANDOM, AND SEEDED. Two peers and a replay must discard the SAME
          card, so this consumes the seeded stream and stores it back — the
@@ -1698,6 +1703,12 @@ function makeEffects(ctx){
           hint: srcName + " — the card does not say at random, so which one goes back is its owner's call."}]};
         n = L(n, `${sv(foe(n), "choose")} a card to put back on top of the deck for ${srcName}.`);
       }
+      /* PUT ON TOP (P5g3): on an empty deck it is the top. Driven in test/cr8c.test.js.
+         CR 8.5.15 (verbatim): "Put/Return is a discrete effect. To put/return an object into/to a zone, move it from
+            its current zone to the specified zone."
+         CR 8.5.15a (verbatim): "If a card would be put on top of a deck and there no other cards in the deck, it
+            would be considered to be put on top of the deck and not on the bottom. The same applies if a card would
+            be put on the bottom of the deck - it is not considered to be put on the top." */
       else if(k==="foeHandToDeck"){
         const _fh = P.handFree(foe(n));
         if(!_fh.length){ n = L(n, `${srcName}: ${sp(foe(n))} hand is empty.`); return; }
@@ -1824,6 +1835,10 @@ function makeEffects(ctx){
          rider says, and an op that took a side as a parameter would let a
          card's text choose. Same reason `revPitch` and `revColorPitch`
          stay apart. */
+      /* DESTROY (P5g3): to the owner's graveyard, filed with `gy`, so it is no discard. Driven in test/cr8c.test.js.
+         CR 8.5.4 (verbatim): "Destroy is a discrete effect. To destroy an object, put it into its owner's graveyard."
+         CR 8.5.5a (verbatim): "Putting an object into the graveyard because of a rule or effect other than discard is
+            not considered discarding that object." */
       else if(k==="foeDeckDestroy"){
         const take = foe(n).deck.slice(0, Math.max(1, v));
         if(!take.length){ n = L(n, `${srcName}: ${foe(n).name} has no deck left to destroy from.`); return; }
@@ -1938,6 +1953,11 @@ function makeEffects(ctx){
         n = queueDiscard(n, 1 - actorOf(n), Math.max(1,v), srcName, ops.slice(_oi + 1), false);
         _halt = true;
       }
+      /* DISCARD (P5g3): hand to its owner's graveyard, stamped `_disc`; an empty hand fails. Driven in test/cr8c.test.js.
+         CR 8.5.5 (verbatim): "Discard is a discrete effect. To discard a card from a player's hand, put it from the
+            player's hand into their graveyard."
+         CR 8.5.5b (verbatim): "If a player tries to discard a card when there are no cards in their hand, the discard
+            effect fails." */
       else if(k==="foeDiscard"){
         const take = P.handFree(foe(n)).slice(-Math.max(1,v));
         if(!take.length) n = L(n, `${srcName}: ${sp(foe(n))} hand is already empty.`);
@@ -2011,6 +2031,9 @@ function makeEffects(ctx){
           hint: srcName + " — the card does not say at random, so which one is the banisher's call."}]};
         n = L(n, `${sv(foe(n), "choose")} ${want === 1 ? "a card" : want + " cards"} to banish for ${srcName}.`);
       }
+      /* BANISH (P5g3): into the OWNER's banished zone. Driven in test/cr8c.test.js.
+         CR 8.5.1 (verbatim): "Banish is a discrete effect. To banish an object, the instructed player moves the
+            object to its owner's banished zone." */
       else if(k==="foeBanish"){
         const take = P.handFree(foe(n)).slice(-Math.max(1,v));
         if(!take.length) n = L(n, `${srcName}: ${sp(foe(n))} hand is already empty.`);
@@ -2035,6 +2058,8 @@ function makeEffects(ctx){
          CR 1.13.4a (verbatim): "A player can gain life points from effects that increase the player's hero's life
             total." */
       else if(k==="res"){ actMut(n).res+=v; n=L(n,`+${v} resource.`); }
+      /* NO ACTION POINT FOR THE NON-TURN PLAYER (P5g3). Driven in test/cr1d.test.js and test/cr8c.test.js.
+         CR 8.5.7b (verbatim): "If a non-turn-player would gain action points, then the gain effect fails." */
       else if(k==="ap"){
         /* ONLY IN ITS PLAYER'S ACTION PHASE (P5d3): a table state names the turn and the phase, so a gain on the
            other seat's turn, or in a start or end phase, is no gain. The trainer's seat 0 only ever gains on its own
@@ -2042,6 +2067,9 @@ function makeEffects(ctx){
         const offPhase = (n.turnPlayer != null && n.actor != null && n.turnPlayer !== n.actor) || n.phase === "start" || n.phase === "end";
         if(offPhase){ n = L(n, `${srcName}: it is not ${sp(act(n))} action phase — no action point.`); return; }
         actMut(n).ap+=v; n=L(n,`+${v} action point${v>1?"s":""} — the turn stretches.`); }
+      /* GAIN (P5g3). Driven in test/cr8c.test.js.
+         CR 8.5.7 (verbatim): "Gain is a discrete effect. To gain an asset, the player's or object's assets of the
+            given type is increased by the specified amount." */
       else if(k==="life"){
         /* RULING (Reaping Blade): if you are the hero ahead, the gain fizzles */
         if(act(n).lifeLock && lifeAhead(act(n), foe(n))){ n = L(n, `${srcName}: ${sv(act(n), "are")} ahead on life — the gain fizzles.`); return; }
@@ -2056,6 +2084,13 @@ function makeEffects(ctx){
          ALL dead: there was nowhere for a prevention to stand. Driven
          before the fix, five arcane through arcane-ward 3 AND shield 3
          dealt five. `arcaneHit` is where every one of them now applies. */
+      /* ARCANE IS ITS OWN TYPE (P5g3): an arcane shield or ward never touches physical damage, and a physical hit is no arcane event. Driven in test/cr8c.test.js.
+         CR 8.5.3b (verbatim): "There are 3 types of damage: generic, physical, and arcane. Generic damage is damage
+            without a specified type - it is referred to as "damage." Physical damage is damage dealt by an object
+            using its power value {p} during the damage step of combat - it is referred to as " {p} damage". Arcane
+            damage is damage dealt by an effect that specifically deals arcane damage."
+         CR 8.5.3f (verbatim): "An effect that modifies or prevents a specific type of damage, other than generic
+            damage, cannot modify or prevent another type of damage." */
       else if(k==="arcane"){ const total=v+act(n).amp; actMut(n).amp=0;
         /* "ANY TARGET" AIMED AT AN ALLY (J35): the play's declared target (`_arcTgt`, set by `execute` from the caller's CR 1.4.5
            target and spent by the first "any target" clause it meets, so no later trigger inherits it) */
@@ -2147,6 +2182,11 @@ function makeEffects(ctx){
       }
       /* a keyword this resolution has GRANTED — read beside the printed
          ones, so a gated keyword works when its condition actually fires */
+      /* GETS / IS (P5g3): a granted keyword joins the ones already there. Driven in test/cr8c.test.js.
+         CR 8.5.9 (verbatim): "Gets/is is a continuous effect, referred to as modify. To modify an object, the object
+            gains the specified object properties."
+         CR 8.5.9a (verbatim): "If the effect specifies the object gains a property, the object gains that property in
+            addition to any existing properties it already has." */
       else if(k==="gainKw"){ n._kwGrant=[...(n._kwGrant||[]), String(v).toLowerCase()];
         n=L(n,`${srcName} gains ${v}.`); }
       /* a named piece of the actor's iron pays with itself */
@@ -2415,6 +2455,12 @@ function makeEffects(ctx){
         actMut(n).gear = [...(act(n).gear || []), piece];
         n = L(n, `${rec.name} is equipped${piece.cost != null ? ` — ${piece.cost} to activate` : ""}.`);
       }
+      /* CREATE (P5g3): made into the arena under the seat the clause names. Driven in test/cr8c.test.js.
+         CR 8.5.2 (verbatim): "Create is a discrete effect. To create a token, produce the specified token and put it
+            in the arena."
+         CR 8.5.2c (verbatim): "A token enters the arena under the control of the player instructed to create it. If
+            the token is created in a zone owned by a player, the token enters that zone under the control of that
+            player." */
       else if(k==="token"){
         /* CR 1.3.1a (verbatim): "The owner of a card is ... the player instructed to create it or otherwise put it into
            the game." CR 1.3.1b: it has a controller once in the arena, its owner as it enters. So the token goes to the
@@ -2939,6 +2985,9 @@ function makeEffects(ctx){
         n = Object.assign(n, {builds: t.game.builds});
         n = L(n, t.msg);
       }
+      /* A BANISH RIDER PAYS FOR WHAT THIS BANISH TOOK (P5g3), `take`, never a card already in the zone. Driven in test/cr8c.test.js.
+         CR 8.5.1a (verbatim): "Putting an object into the banished zone because of a rule or effect other than banish
+            is not considered banishing that object." */
       else if(k==="banTop"){
         const take = act(n).deck.slice(0,v);
         if(!take.length){ n = L(n, `${srcName}: ${sp(act(n))} deck is empty — nothing is banished.`); return; }
@@ -2982,6 +3031,13 @@ function makeEffects(ctx){
          a prevention to stand. The general prevention had the same hole.
          Boom Grenade's 4, Danger Digits' 1, Arakni's dagger drain and a
          clash payoff all arrive here. */
+      /* DEAL (P5g3): the hero loses that much life, and the damage is the source's controller's (`creditHeroDmg`). Driven in test/cr8c.test.js.
+         CR 8.5.3 (verbatim): "Deal is a discrete effect. To deal damage to an object, that object loses {h} equal to
+            the damage dealt. Only living-cards may be targeted."
+         CR 8.5.3a (verbatim): "If an object loses life from being dealt damage, the ability that generated the damage
+            effect, the ability's source, and that source's controller, are considered to have dealt that damage. If
+            the effect specifies the source of the damage, that source and its controller are considered to have dealt
+            that damage instead." */
       else if(k==="dmg"){
         const seat = 1 - actorOf(n);
         const pv = preventDamage(n, seat, v, srcName);
@@ -3330,6 +3386,13 @@ function makeEffects(ctx){
       }
       /* RULING (Ravenous Rabble): both players see the reveal, and the attack
          shifts by the revealed card's PITCH. The card stays on top. */
+      /* LOOK AND REVEAL (P5g3): neither moves the card; a look tells the looker alone. Driven in test/cr8c.test.js.
+         CR 8.5.11b (verbatim): "If a player looks at a private object, it does not become a public object and it is
+            not put into another zone."
+         CR 8.5.17 (verbatim): "Reveal is a discrete effect or continuous effect. To reveal a private object, make it
+            public, then make it private again."
+         CR 8.5.17c (verbatim): "Revealing a private object does not change its position in the deck (if it's in the
+            deck) or put it into another zone." */
       else if(k==="reveal"){
         /* WHOSE DECK IS THE OP'S FOURTH ELEMENT (S-item): "foe" is the
            opposing hero's, chosen off "target hero's deck"; absent, the
@@ -3403,12 +3466,25 @@ function makeEffects(ctx){
       }
       /* RULING (Knucklehead): a d6 both players see; base intellect becomes
          the roll, and intellect is the end-of-turn draw. */
+      /* ROLL (P5g3): one die, a face from one to its size. Driven in test/cr8c.test.js.
+         CR 8.5.18 (verbatim): "Roll is a discrete effect. To roll a die, toss a die to produce a sufficiently random
+            orientation, and then the value of the uppermost die face is used as the result of the roll."
+         CR 8.5.18b (verbatim): "A die used in a roll must have uniquely distinguishable faces, with each face
+            representative of a distinct integer value from one up to, and including, the number of faces on the die;
+            and an equal likelihood that it will land face up." */
       else if(k==="roll"){
         /* SEEDED: a die both players see must be the SAME die on both
            clients, and a replay must roll it again identically. */
         const _r = rngRoll(n.rng, v); n.rng = _r.rng; n.lastRoll = _r.v;
         n = L(n, `${srcName}: d${v} comes up ${n.lastRoll}.`);
       }
+      /* A BASE NUMBER SET (P5g3): Knucklehead's roll becomes the base intellect. Driven in test/cr8c.test.js.
+         CR 8.5.8 (verbatim): "Gets is a continuous effect, referred to as modify, and includes all modifications to
+            existing numerical properties. To modify an object, the numerical properties of the object are altered by
+            the specified amount."
+         CR 8.5.8b (verbatim): "If the effect specifies the object has a base numerical property, the object gains
+            that property with the specified base value. If the object already has that numeric property, it sets the
+            base value of that property." */
       else if(k==="intRoll"){
         if(!n.lastRoll){ n = L(n, `${srcName}: no die has been rolled — nothing to set.`); return; }
         actMut(n).intWas = act(n).intWas==null ? act(n).int : act(n).intWas;
@@ -3473,6 +3549,11 @@ function makeEffects(ctx){
          the second is a claim about idempotence rather than a reading of
          the card. Measured: Boltyn decks two copies, so the list is
          bounded at two in a turn. */
+      /* REMOVE COUNTERS (P5g3): every one at once, one event. Driven in test/glisten.test.js.
+         CR 8.5.16 (verbatim): "Remove is a discrete effect. To remove a counter from an object, a specified counter
+            ceases to exist on the object."
+         CR 8.5.16b (verbatim): "If two or more counters are removed, they are removed simultaneously in a single
+            event." */
       else if(k==="ctrEnd"){
         const spec = v || {};
         if(!spec.kind) return;
@@ -3485,6 +3566,9 @@ function makeEffects(ctx){
            as the reader's own weapons (v2.83). */
         n = L(n, `${srcName}: at the beginning of ${sp(act(n))} end phase, every ${spec.label || spec.kind} counter on ${String(spec.subj || "a permanent").replace(/\byou control\b/, sv(act(n), "control").replace(/^You\b/, "you"))} falls away.`);
       }
+      /* PUT A COUNTER (P5g3). Driven in test/cr8c.test.js.
+         CR 8.5.14 (verbatim): "Put is a discrete effect. To put a counter onto an object, a specified counter begins
+            to exist on the object." */
       else if(k==="ctrPut"){
         const spec = v || {};
 
@@ -7337,6 +7421,9 @@ function makeEffects(ctx){
        the lesson (v3.60) — the card was named one line up by the pick
        itself, which is what the printed REVEAL is, so this line says only
        what the shuffle did. */
+    /* SEARCH (P5g3). Driven in test/decksearch.test.js and test/cr8c.test.js.
+       CR 8.5.19 (verbatim): "Search is a discrete effect. To search for a card in a set of zones, the player looks at
+          all the cards in those zones and then chooses a card from them." */
     if(p.tag === "pick" && p.shuffleAfter){
       n = shuffleDeck(n);
       n = L(n, `${p.src || "Search"}: ${sp(act(n))} deck is shuffled.`);

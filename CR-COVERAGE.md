@@ -27,9 +27,9 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
-| 8 Keywords | 436 | 97 | 137 | 25 | 0 | 8 | 169 |
+| 8 Keywords | 436 | 97 | 168 | 44 | 0 | 20 | 107 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 657 | 258 | 1 | 16 | 169 |
+| **all** | 1203 | 102 | 688 | 277 | 1 | 28 | 107 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -104,78 +104,16 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 8 — Keywords
 
-**guarded (137):** 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.0.5, 8.0.6, 8.0.7, 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.2b, 8.1.2c, 8.1.4, 8.1.4a, 8.1.4b, 8.1.5, 8.1.5a, 8.1.5b, 8.1.6, 8.1.6a (via 8.1.6), 8.1.7, 8.1.7a, 8.1.8, 8.1.8a, 8.1.9, 8.1.9a, 8.1.12, 8.1.12a, 8.2.1 (via 8.2.1a), 8.2.1a, 8.2.1b, 8.2.2 (via 8.2.2a), 8.2.2a, 8.2.2b, 8.2.2c, 8.2.3 (via 8.2.3a), 8.2.3a, 8.2.3b, 8.2.4 (via 8.2.4a), 8.2.4a, 8.2.4b, 8.2.5 (via 8.2.5a), 8.2.5a, 8.2.5b, 8.2.7, 8.2.8 (via 8.2.8a), 8.2.8a, 8.2.8b, 8.2.8c, 8.2.8d, 8.2.8e, 8.2.10 (via 8.2.10a), 8.2.10a, 8.2.10b, 8.2.15b, 8.2.16, 8.2.16a, 8.2.16b, 8.3.1, 8.3.1a, 8.3.1b, 8.3.1c, 8.3.2, 8.3.3, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.5, 8.3.5a, 8.3.5b, 8.3.5c, 8.3.6, 8.3.7, 8.3.8, 8.3.9, 8.3.9a, 8.3.9b, 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.15, 8.3.15a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.18, 8.3.18a, 8.3.18b, 8.3.20, 8.3.21, 8.3.21a, 8.3.21b, 8.3.22, 8.3.22a, 8.3.22b, 8.3.23, 8.3.24, 8.3.29, 8.3.29a, 8.3.34, 8.3.36, 8.3.38, 8.3.38a, 8.3.40, 8.3.41, 8.3.42, 8.3.49, 8.3.49a, 8.4.2, 8.4.2a, 8.4.3, 8.4.3a, 8.4.6, 8.4.8, 8.4.9, 8.4.10, 8.4.16, 8.4.18, 8.4.20, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
+**guarded (168):** 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.0.5, 8.0.6, 8.0.7, 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.2b, 8.1.2c, 8.1.4, 8.1.4a, 8.1.4b, 8.1.5, 8.1.5a, 8.1.5b, 8.1.6, 8.1.6a (via 8.1.6), 8.1.7, 8.1.7a, 8.1.8, 8.1.8a, 8.1.9, 8.1.9a, 8.1.12, 8.1.12a, 8.2.1 (via 8.2.1a), 8.2.1a, 8.2.1b, 8.2.2 (via 8.2.2a), 8.2.2a, 8.2.2b, 8.2.2c, 8.2.3 (via 8.2.3a), 8.2.3a, 8.2.3b, 8.2.4 (via 8.2.4a), 8.2.4a, 8.2.4b, 8.2.5 (via 8.2.5a), 8.2.5a, 8.2.5b, 8.2.7, 8.2.8 (via 8.2.8a), 8.2.8a, 8.2.8b, 8.2.8c, 8.2.8d, 8.2.8e, 8.2.10 (via 8.2.10a), 8.2.10a, 8.2.10b, 8.2.15b, 8.2.16, 8.2.16a, 8.2.16b, 8.3.1, 8.3.1a, 8.3.1b, 8.3.1c, 8.3.2, 8.3.3, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.5, 8.3.5a, 8.3.5b, 8.3.5c, 8.3.6, 8.3.7, 8.3.8, 8.3.9, 8.3.9a, 8.3.9b, 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.15, 8.3.15a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.18, 8.3.18a, 8.3.18b, 8.3.20, 8.3.21, 8.3.21a, 8.3.21b, 8.3.22, 8.3.22a, 8.3.22b, 8.3.23, 8.3.24, 8.3.29, 8.3.29a, 8.3.34, 8.3.36, 8.3.38, 8.3.38a, 8.3.40, 8.3.41, 8.3.42, 8.3.49, 8.3.49a, 8.4.2, 8.4.2a, 8.4.3, 8.4.3a, 8.4.6, 8.4.8, 8.4.9, 8.4.10, 8.4.16, 8.4.18, 8.4.20, 8.5.1, 8.5.1a, 8.5.2, 8.5.2c, 8.5.3, 8.5.3a, 8.5.3b, 8.5.3f, 8.5.4, 8.5.5, 8.5.5a, 8.5.5b, 8.5.6, 8.5.6b, 8.5.7, 8.5.7b, 8.5.8, 8.5.8b, 8.5.9, 8.5.9a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.11b, 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.14, 8.5.15, 8.5.15a, 8.5.16, 8.5.16b, 8.5.17, 8.5.17c, 8.5.18, 8.5.18b, 8.5.19, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
 
-**approx-ledger (25):** 8.0.6a, 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.1.11, 8.1.11a, 8.1.11b, 8.2.6 (via 8.2.6a), 8.2.6a, 8.2.12, 8.2.12a, 8.2.12b, 8.2.15 (via 8.2.15a), 8.2.15a, 8.3.14b, 8.3.25, 8.3.32, 8.3.32a, 8.3.32b, 8.3.38b, 8.3.38c, 8.4.5
+**approx-ledger (44):** 8.0.6a, 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.1.11, 8.1.11a, 8.1.11b, 8.2.6 (via 8.2.6a), 8.2.6a, 8.2.12, 8.2.12a, 8.2.12b, 8.2.15 (via 8.2.15a), 8.2.15a, 8.3.14b, 8.3.25, 8.3.32, 8.3.32a, 8.3.32b, 8.3.38b, 8.3.38c, 8.4.5, 8.5.1b, 8.5.1c, 8.5.2b, 8.5.3c, 8.5.4a, 8.5.5c, 8.5.6a, 8.5.6c, 8.5.7a, 8.5.8a, 8.5.11c, 8.5.11d, 8.5.13a, 8.5.15b, 8.5.17a, 8.5.17d, 8.5.17e, 8.5.18a, 8.5.19c
 
-**drill-only (8):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3), 8.3.16, 8.5.38, 8.5.38a (via 8.5.38), 8.5.38b (via 8.5.38), 8.5.38c (via 8.5.38)
+**drill-only (20):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3), 8.3.16, 8.5.2a, 8.5.3d, 8.5.3e, 8.5.11, 8.5.11a, 8.5.13, 8.5.15c, 8.5.16a, 8.5.17b, 8.5.19a, 8.5.19b, 8.5.19d, 8.5.38, 8.5.38a (via 8.5.38), 8.5.38b (via 8.5.38), 8.5.38c (via 8.5.38)
 
-**GAP (169):**
+**GAP (107):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
-| 8.5.1 |  | Banish: Banish is a discrete effect. To banish an object, the instructed player moves the object to its owner's banished zone. |
-| 8.5.1a |  | Putting an object into the banished zone because of a rule or effect other than banish is not considered banishing that object. |
-| 8.5.1b |  | If an object would be banished but a replacement effect specifically modifies the destination to a zone other than the banished zone, the card is still conside… |
-| 8.5.1c |  | If an object is banished until a certain condition is met, the banish event is generated normally and the object is returned to its previous zone immediately a… |
-| 8.5.2 |  | Create (token): Create is a discrete effect. To create a token, produce the specified token and put it in the arena. |
-| 8.5.2a |  | The properties of a created token, specified by the token keyword, are defined in. |
-| 8.5.2b |  | A token is put into the arena as it is created. Effects that trigger from the token entering the arena trigger as though the token was created first, then ente… |
-| 8.5.2c |  | A token enters the arena under the control of the player instructed to create it. If the token is created in a zone owned by a player, the token enters that zo… |
-| 8.5.3 |  | Deal (damage): Deal is a discrete effect. To deal damage to an object, that object loses {h} equal to the damage dealt. Only living-cards may be targeted. |
-| 8.5.3a |  | If an object loses life from being dealt damage, the ability that generated the damage effect, the ability's source, and that source's controller, are consider… |
-| 8.5.3b |  | There are 3 types of damage: generic, physical, and arcane. Generic damage is damage without a specified type - it is referred to as "damage." Physical damage … |
-| 8.5.3c |  | If a non-living-card would be dealt damage, the effect fails. |
-| 8.5.3d |  | Losing life because of a rule or effect other than dealing damage is not considered dealing damage. An effect that causes life loss is not considered damage. |
-| 8.5.3e |  | An effect that triggers from a specific type of damage being dealt, other than generic damage, does not trigger from another type of damage being dealt. |
-| 8.5.3f |  | An effect that modifies or prevents a specific type of damage, other than generic damage, cannot modify or prevent another type of damage. |
-| 8.5.4 |  | Destroy: Destroy is a discrete effect. To destroy an object, put it into its owner's graveyard. |
-| 8.5.4a |  | Putting an object into the graveyard because of a rule or effect other than destroy is not considered destroying that object. |
-| 8.5.5 |  | Discard: Discard is a discrete effect. To discard a card from a player's hand, put it from the player's hand into their graveyard. |
-| 8.5.5a |  | Putting an object into the graveyard because of a rule or effect other than discard is not considered discarding that object. |
-| 8.5.5b |  | If a player tries to discard a card when there are no cards in their hand, the discard effect fails. |
-| 8.5.5c |  | If a card is discarded but a replacement effect modifies the destination to a zone other than the graveyard, the card is still considered discarded. |
-| 8.5.6 |  | Draw: Draw is a discrete effect. To draw a card, move the top card of the deck to the player's hand. |
-| 8.5.6a |  | Putting a card into the hand because of a rule or effect other than draw is not considered drawing that card. |
-| 8.5.6b |  | If a player tries to draw a card when there are no cards in their deck, the draw effect fails. |
-| 8.5.6c |  | If a card is drawn but a replacement effect modifies the destination to a zone other than the hand, the card is still considered drawn. |
-| 8.5.7 |  | Gain (asset): Gain is a discrete effect. To gain an asset, the player's or object's assets of the given type is increased by the specified amount. |
-| 8.5.7a |  | If a living-card gains {h}, its life total is increased by the specified amount. If the object does not have the life property, then the gain effect fails. |
-| 8.5.7b |  | If a non-turn-player would gain action points, then the gain effect fails. |
-| 8.5.8 |  | Gets (numerical property): Gets is a continuous effect, referred to as modify, and includes all modifications to existing numerical properties. To modify an ob… |
-| 8.5.8a |  | If the effect specifies to alter an existing property of the object, but the object does not have that property, it does not give it that property. |
-| 8.5.8b |  | If the effect specifies the object has a base numerical property, the object gains that property with the specified base value. If the object already has that … |
-| 8.5.9 |  | Gets / Is (non-numerical property): Gets/is is a continuous effect, referred to as modify. To modify an object, the object gains the specified object propertie… |
-| 8.5.9a |  | If the effect specifies the object gains a property, the object gains that property in addition to any existing properties it already has. |
-| 8.5.11 |  | Look: Look is a discrete effect or continuous effect. To look at a private object, the information about the properties of that object becomes known to the spe… |
-| 8.5.11a |  | If a duration is not specified, look is a discrete effect and the player(s) may look at the specified object until the next event in the game occurs. If a dura… |
-| 8.5.11b |  | If a player looks at a private object, it does not become a public object and it is not put into another zone. |
-| 8.5.11c |  | If the object is public, the look effect fails. |
-| 8.5.11d |  | If look is a continuous effect and the object is specified by a location, the object the player may look at are determined as a game state action. If the objec… |
-| 8.5.13 |  | Loses (non-numerical property): Loses is a continuous effect, referred to as modify. To modify an object, the object loses the specified object base properties. |
-| 8.5.13a |  | If the effect specifies the object loses a property, and the object does not have that property as a base property, it does not lose that property. |
-| 8.5.14 |  | Put (counter): Put is a discrete effect. To put a counter onto an object, a specified counter begins to exist on the object. |
-| 8.5.15 |  | Put / Return (object): Put/Return is a discrete effect. To put/return an object into/to a zone, move it from its current zone to the specified zone. |
-| 8.5.15a |  | If a card would be put on top of a deck and there no other cards in the deck, it would be considered to be put on top of the deck and not on the bottom. The sa… |
-| 8.5.15b |  | If a card would be put X cards from the top of the deck and there are fewer than X cards in the deck, the card is put beneath any cards in that zone. The same … |
-| 8.5.15c |  | If two or more cards would be put into the deck zone in the same location of a deck, the player chooses the order in which the cards are put there. If the deck… |
-| 8.5.16 |  | Remove (counter): Remove is a discrete effect. To remove a counter from an object, a specified counter ceases to exist on the object. |
-| 8.5.16a |  | If there are two or more of the same counters on an object, it is irrelevant which of those counters is removed. |
-| 8.5.16b |  | If two or more counters are removed, they are removed simultaneously in a single event. |
-| 8.5.17 |  | Reveal: Reveal is a discrete effect or continuous effect. To reveal a private object, make it public, then make it private again. |
-| 8.5.17a |  | Making an object public because of a rule or effect other than reveal is not considered revealing that object. |
-| 8.5.17b |  | If a duration is not specified, reveal is a discrete effect and the object becomes public and then private as consecutive events. If a duration is specified, r… |
-| 8.5.17c |  | Revealing a private object does not change its position in the deck (if it's in the deck) or put it into another zone. |
-| 8.5.17d |  | If the object is public, the reveal effect fails. |
-| 8.5.17e |  | If a player is instructed to reveal cards until a condition is met, it is considered to be revealing N cards as a single reveal event, where N is the total num… |
-| 8.5.18 |  | Roll: Roll is a discrete effect. To roll a die, toss a die to produce a sufficiently random orientation, and then the value of the uppermost die face is used a… |
-| 8.5.18a |  | A roll is specified with the number and type of dice to roll. If two or more dice are specified then all dice are rolled and their result is taken simultaneous… |
-| 8.5.18b |  | A die used in a roll must have uniquely distinguishable faces, with each face representative of a distinct integer value from one up to, and including, the num… |
-| 8.5.19 |  | Search: Search is a discrete effect. To search for a card in a set of zones, the player looks at all the cards in those zones and then chooses a card from them. |
-| 8.5.19a |  | If the search specifies any properties of the card that can be chosen, the search is performed on a non-empty zone, and there are no public cards with those pr… |
-| 8.5.19b |  | If the search specifies any properties of the card that can be chosen and there are one or more public cards with those properties in that zone, the player can… |
-| 8.5.19c |  | If the search does not specify any properties of the card that can be chosen and the search is performed on a non-empty zone, the player cannot fail the search. |
-| 8.5.19d |  | If the zone is empty, the search effect fails. |
 | 8.5.20 |  | Shuffle: Shuffle is a discrete effect. To shuffle a zone, put the cards in that zone in a sufficiently random order such that no one knows their order. |
 | 8.5.20a |  | If there are no cards in the zone to shuffle, the zone is still considered shuffled. |
 | 8.5.20b |  | If the effect specifies to shuffle cards into a zone, put the cards into the zone then shuffle that zone. |

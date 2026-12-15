@@ -208,11 +208,15 @@ test("crindex — the verdict counts are pinned", () => {
      arcane, ward, heave, crank, cloaked, piercing, split, keywordgate, crush, drawthen, waydealt, prefix, hitnext);
      8.3.1c refuses a swing at a target that is not there. The new drill-only three (8.3.25, 8.3.32, 8.3.38b) are named
      by the `keywords-only-in-a-name` and `meld-at-zero` probes in test/approx.test.js. */
-  assert.equal(rs.length, 743, "the number of distinct CR rules this project cites moved");
+  /* 743 -> 804, 643 -> 674 guarded and 97 -> 127 drill-only AT v8.41 (P5g3, CR 8.5.1-8.5.19, the effect keywords banish
+     … search): each op cited at its `runOps` site and driven in test/cr8c.test.js or the op's own drill (loselife,
+     cr1d, crank, glisten, optorder, decksearch, phantasmlose); the forms the pool never prints are eleven stated
+     records, each named by its probe in test/approx.test.js. */
+  assert.equal(rs.length, 804, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  643, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  674, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 97, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 127, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

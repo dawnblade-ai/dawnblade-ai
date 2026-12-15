@@ -264,7 +264,7 @@ function openSheet(){
   return {queued: (n.promptQ || []).length, game: J.openPrompt(n)};
 }
 
-test("DRIVEN: the sheet offers exactly the matching cards, and the deck is untouched", {skip}, () => {
+test("DRIVEN: the sheet offers exactly the matching cards, and the deck is untouched (CR 8.5.19, 8.5.19b)", {skip}, () => {
   const {queued, game} = openSheet();
   assert.equal(queued, 1, "the spec is QUEUED at declaration, not opened there");
   assert.equal(game.prompt.tag, "pick");
