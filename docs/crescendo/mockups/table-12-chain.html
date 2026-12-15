@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dawnblade — Table 12 · the chain and priority</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="table.css">
+<script src="stage.js"></script>
+<style>
+
+/* T12 is a SHEET and a TABLE in one file. No ?v: the comparison sheet (iframes of this very file). ?v=a|b|c: the T7 table with one
+   chain/priority picture drawn on it; ?s=break shows the moment the chain closes. Mock only: no page change, nothing here ships. */
+.sheet-h{padding:24px 20px 4px}.sheet-h h1{font:900 34px/34px var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.sheet-h p{font:var(--t-small);color:var(--ink-2);margin-top:8px;max-width:760px}
+.sheet-row{display:flex;gap:36px;padding:20px;align-items:flex-start;flex-wrap:wrap}
+.sheet-row figure{flex:none;max-width:393px}
+.sheet-row figcaption{font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--brass);margin:0 0 10px}
+.sheet-row figcaption i{font-style:normal;color:var(--ink-2)}
+.sheet-row p.cost{font:var(--t-small);color:var(--ink-1);margin-top:14px;line-height:17px}
+.sheet-row iframe{display:block;border:0;border-radius:18px;box-shadow:0 0 0 10px #1a1d22,0 20px 60px rgba(0,0,0,.6);background:#000}
+.sheet-body{background:#0b0d10;color:var(--ink-0);font:var(--t-body);overflow:auto!important;height:auto!important}
+.fx{display:none}
+/* the shared words: red is "your move now", brass is "the chain", orchid is theirs */
+.stage{--go:#E5493A;--go-hi:#FF7A63}
+/* A — the chain-link rail: numbered links down the right edge, newest at the bottom (it resolves FIRST) */
+.v-a .rail{display:flex;position:absolute;right:var(--gut);top:5px;height:18px;flex-direction:row;align-items:center;gap:0;z-index:5}
+.rail .tit{font:var(--t-label);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-right:6px}
+.rail .lk{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 var(--f-display);color:#0A0E10;background:var(--brass);box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.rail .lk.opp{background:var(--opp)}.rail .lk.new{box-shadow:0 0 0 2px var(--go),0 0 10px rgba(229,73,58,.7)}
+.rail .ln{height:3px;width:12px;background:linear-gradient(90deg,var(--brass-lo),var(--brass))}
+.rail .nx{margin-left:7px;white-space:nowrap;font:var(--t-label);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1);line-height:10px}
+.v-a[data-s="break"] .rail .ln{background:none;border-top:3px dashed var(--go);height:0;width:14px}
+.v-a[data-s="break"] .rail .lk{transform:translateX(0)}
+.v-a[data-s="break"] .rail .lk:nth-of-type(1){transform:translate(-3px,-2px) rotate(-12deg)}
+.v-a[data-s="break"] .rail .lk:nth-of-type(2){transform:translate(3px,2px) rotate(10deg)}
+[data-band="compact"] .rail .nx,[data-band="compact"] .rail .tit{display:none}   /* 375x548: the pill and the rail share one row, so the rail keeps only its links */
+[data-band="compact"] .v-a .rail{right:auto;left:var(--gut)}   /* compact: the pill rides the right, so the links take the left */
+.brk{display:none;position:absolute;right:var(--gut);top:28px;z-index:5;padding:3px 8px;border-radius:9px;background:rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px var(--go);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--go-hi);white-space:nowrap}
+.v-a[data-s="break"] .brk{display:block}
+/* B — the priority arrow band: the possession clock, a red band across the centre, its chevrons pointing at the holder */
+.v-b .band{display:flex;position:absolute;left:0;right:0;top:calc(50% - 15px);height:30px;z-index:4;align-items:center;justify-content:center;gap:10px;
+  background:linear-gradient(90deg,rgba(229,73,58,0),rgba(229,73,58,.85) 18%,rgba(229,73,58,.85) 82%,rgba(229,73,58,0));pointer-events:none}
+.band .ch{width:22px;height:22px;color:#fff;animation:t12pt 1.1s ease-in-out infinite}
+.band b{font:900 15px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.v-b[data-s="break"] .band{background:linear-gradient(90deg,rgba(216,162,62,0),rgba(216,162,62,.85) 18%,rgba(216,162,62,.85) 82%,rgba(216,162,62,0))}
+.v-b[data-s="break"] .band b{color:#0A0E10;text-shadow:none}.v-b[data-s="break"] .band .ch{display:none}
+@keyframes t12pt{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+/* C — the edge glow: the holder's half breathes red, and a thin red line runs the screen edge on their side */
+.v-c .you-edge{display:block;position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:0;box-shadow:inset 0 -3px 0 var(--go),inset 0 -46px 46px -26px rgba(229,73,58,.55);animation:t12br 1.6s ease-in-out infinite}
+.v-c .chip{display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--h-hub,62px) + var(--h-hand,134px) + 4px);z-index:6;padding:3px 10px;border-radius:9px;background:var(--go);font:800 11px/13px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:#fff}
+.v-c[data-s="break"] .you-edge{animation:none;box-shadow:inset 0 0 0 3px var(--brass)}
+.v-c[data-s="break"] .chip{background:var(--brass);color:#0A0E10}
+@keyframes t12br{0%,100%{opacity:.55}50%{opacity:1}}
+.v-a .rail,.v-a .brk,.v-b .band,.v-c .you-edge,.v-c .chip{}
+.stage:not(.v-a) .rail,.stage:not(.v-a) .brk,.stage:not(.v-b) .band,.stage:not(.v-c) .you-edge,.stage:not(.v-c) .chip{display:none}
+
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-ap" viewBox="0 0 24 24"><path d="M12 2.5 21 12l-9 9.5L3 12z" fill="#D8A23E"/><path d="M12 2.5 21 12H3z" fill="#F2C66E"/><path d="M12 2.5 21 12l-9 9.5L3 12z" fill="none" stroke="#0A0E10" stroke-opacity=".55" stroke-width="1.2"/><path d="M12 6 17.5 12 12 18 6.5 12z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-4.9M19 12a7 7 0 0 1-12 4.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.6 3.4v4.8h-4.8M5.4 20.6v-4.8h4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 20 5.5v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
+</defs></svg>
+<div class="stage" data-state="t12">
+<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad">
+    <div class="side you" data-b="bout-you">
+      <div class="por turn" style="background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/EVR120.webp)"></div>
+      <div class="col"><div class="bar"><i class="ghost" style="transform:scaleX(0)"></i><i class="fill" style="transform:scaleX(0.725)"></i></div><div class="nm">You</div></div>
+      <div class="life" data-b="life">29</div>
+    </div>
+    <div class="medal" data-b="medal"><em class="l"></em><b>3</b><span>TURN</span></div>
+    <div class="side opp" data-b="bout-opp">
+      <div class="por" style="background-image:url(https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/1HP259.webp);background-position:50% 14%"></div>
+      <div class="col"><div class="bar"><i class="ghost" style="transform:scaleX(0)"></i><i class="fill" style="transform:scaleX(0.500)"></i></div><div class="nm">Viserai</div></div>
+      <div class="life" data-b="life">20</div>
+    </div>
+  </header>
+  <main class="world" data-b="world">
+  <section class="half opp" data-b="opp-half">
+      <div class="mkrow"><div class="hf" data-b="their-hand"><div class="cd back hb"></div><div class="cd back hb"></div><div class="cd back hb"></div></div></div>
+      <div class="arena" data-b="opp-arena"></div>
+    </section>
+  <section class="centre" data-b="stage"><div class="pill hot" data-b="pill">Reaction step</div>
+    <div class="stackrail" data-b="stack"><span class="lab">Stack</span><div class="cd block red" data-tap data-b="stack-card"><img alt="Arcane Polarity" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/ROS232.webp"><span class="strip"></span></div><div class="who">Viserai<br>Instant</div></div>
+    <div class="atk mine" data-b="attack"><div class="cd chain red" data-tap><img alt="Wounding Blow" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/DRO022.webp"><span class="strip"></span><span class="st pow">4</span></div></div>
+    <div class="wall" data-b="wall"><div class="cd block blk yellow" data-tap data-b="blocker"><img alt="Read the Runes" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/1HP295.webp"><span class="strip"></span><span class="st def">2</span><span class="badge sh"><svg class="ico"><use href="#i-shield"/></svg>2</span></div></div>
+    <div class="hit" data-b="hit"><div class="lab">Hit for</div><div class="n">2</div><div class="eq"><span class="p">4</span>−<span class="d">2</span></div></div>
+  </section>
+    <section class="half you" data-b="you-half">
+      <div class="arena" data-b="you-arena"></div>
+      <div class="mkrow"></div>
+    </section>
+    <section class="tray" data-b="tray"><div class="handrow" data-b="handrow">
+      <div class="cd hand red dim" data-tap data-b="hand-ROS227" aria-label="Fyendal's Fighting Spirit"><img alt="Fyendal's Fighting Spirit" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/ROS227.webp"><span class="strip"></span><span class="st cost">3</span><span class="st pitch">1</span><span class="st pow">7</span><span class="st def">2</span></div>
+      <div class="cd hand red dim" data-tap data-b="hand-SIY016" aria-label="Ice Bolt"><img alt="Ice Bolt" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/SIY016.webp"><span class="strip"></span><span class="st cost">2</span><span class="st pitch">1</span><span class="st def">3</span></div>
+      <div class="cd hand blue dim" data-tap data-b="hand-1HP373" aria-label="Snatch"><img alt="Snatch" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/1HP373.webp"><span class="strip"></span><span class="st cost">0</span><span class="st pitch">3</span><span class="st pow">2</span><span class="st def">2</span></div>
+      <div class="cd hand blue dim" data-tap data-b="hand-ARC125" aria-label="Absorb in Aether"><img alt="Absorb in Aether" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/ARC125.webp"><span class="strip"></span><span class="st cost">1</span><span class="st pitch">3</span><span class="st def">2</span></div>
+      <div class="cd hand yellow dim" data-tap data-b="hand-UPR117" aria-label="Brain Freeze"><img alt="Brain Freeze" src="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/UPR117.webp"><span class="strip"></span><span class="st cost">0</span><span class="st pitch">2</span><span class="st def">3</span></div>
+    </div></section>
+  </main>
+  <footer class="hub" data-b="hub">
+    <button class="btn sec sq" data-tap data-b="hub-left" aria-label="Menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+    <button class="btn primary " data-tap data-b="primary">Pass</button>
+    <button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad"><svg class="ico"><use href="#i-pad"/></svg></button>
+  </footer>
+
+<div class="rail fx" aria-hidden="true"><span class="tit">Chain</span><i class="lk">1</i><i class="ln"></i><i class="lk opp new">2</i><span class="nx">2 resolves first</span></div>
+<div class="brk fx">Chain closes: 2, then 1</div>
+<div class="band fx" aria-hidden="true"><svg class="ch" viewBox="0 0 24 24"><path d="M5 8l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b data-w>Your priority</b><svg class="ch" viewBox="0 0 24 24"><path d="M5 8l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="you-edge fx"></div><div class="chip fx" data-w>Your priority</div>
+</div>
+
+<script>
+(function(){var q=new URLSearchParams(location.search),v=q.get('v'),s=q.get('s')||'';
+ var st=document.querySelector('.stage');
+ if(!v){document.documentElement.classList.add('sheet');st.remove();document.body.className='sheet-body';
+  var f=function(v,s,w,h,t,n,c){return '<figure><figcaption>'+t+' <i>'+n+'</i></figcaption><iframe src="table-12-chain.html?v='+v+(s?'&s='+s:'')+'&noframe" width="'+w+'" height="'+h+'" title="'+t+'"></iframe><p class="cost">'+c+'</p></figure>'};
+  document.body.insertAdjacentHTML('beforeend','<div class="sheet-h"><h1>The chain and who holds priority</h1><p>J45: "a better representation of the chain, its length and the mechanic of breaking it." J43: "a big red possession-clock style arrow board that points in the direction of the player who has priority ... we want priority to hit the players attention every time, maybe even a little around the whole board." Three ways to draw it on T7 (Viserai answered your Wounding Blow with Arcane Polarity; it is YOUR priority). Frames are live pages. Pick one, mix, or say none: a mock only, nothing ships until you rule.</p></div>'
+  +'<div class="sheet-row">'
+  +f('a','',393,852,'A · the chain rail','393 × 852','<b>Shows the chain\'s LENGTH</b> (two links, who played each, which resolves first). <b>Cost at 375×548:</b> one 18 px strip along the top of the 150 px centre, opposite the REACTION STEP pill, over empty margin; at compact it drops its words (the pill moves to the right and the links take the left) and keeps the numbered links; ten still fit, past that it squeezes to a "×12" count. Does not say who has priority.')
+  +f('a','break',393,852,'A · the chain breaks','the moment both pass','<b>The break:</b> the links part, a red dashed seam, the chip reads "Chain closes: 2, then 1"; then each link flies to the stack in order. <b>Cost:</b> same strip, plus one chip under it for about a second.')
+  +'</div><div class="sheet-row">'
+  +f('b','',393,852,'B · the priority arrow band','393 × 852','<b>Priority hits the eye:</b> a red band across the centre, chevrons bobbing toward the holder; it flips to point UP when Viserai holds. <b>Cost at 375×548:</b> 30 px of a 150 px centre, drawn over the cards (not beside them): it covers the middle of the attack and the wall. At compact it drops its words and keeps a 14 px chevron strip.')
+  +f('b','break',393,852,'B · the band at the break','brass, no arrow','<b>The break:</b> the band turns brass and loses its arrow: nobody holds priority, the chain is settling. <b>Cost:</b> none beyond B.')
+  +'</div><div class="sheet-row">'
+  +f('c','',393,852,'C · the edge glow','393 × 852','<b>Around the whole board:</b> your half breathes red and a red line rides the bottom edge while you hold; the TOP edge does it when Viserai holds. One word chip above the hand. <b>Cost at 375×548:</b> zero layout (an inset glow); the chip is 18 px over the hand lift room. Quietest of the three; says nothing about chain length.')
+  +f('c','break',393,852,'C · the glow at the break','brass ring','<b>The break:</b> the glow goes still and brass, ringing the whole screen for a beat. <b>Cost:</b> none.')
+  +'</div><div class="sheet-h"><p><b>CEO read (not a ruling):</b> A answers J45, B and C answer J43; A + B together is the most complete (the rail for length, the band for turn), at the price of both costs above. At 375×548 I would drop A\'s title and C\'s chip first.</p></div>');
+  return}
+ st.classList.add('v-'+v);st.setAttribute('data-s',s);
+ if(s==='break')document.querySelectorAll('[data-w]').forEach(function(e){e.textContent='Chain closing'});
+ document.querySelectorAll('.fx').forEach(function(e){e.classList.remove('fx')});
+ var c=st.querySelector('.centre');
+ ['rail','brk','band'].forEach(function(k){var e=document.querySelector('.'+k);if(e)c.appendChild(e)});
+ ['you-edge','chip'].forEach(function(k){var e=document.querySelector('.'+k);if(e)st.appendChild(e)});
+})();
+</script>
+</body>
+</html>
