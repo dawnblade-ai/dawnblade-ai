@@ -1,5 +1,35 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 121 — CEO session_013xG9x8qndo1xsGFMD2d9jW, 2026-12-15, at v8.40)
+
+**MODEL: opus · EFFORT: medium · NOW: P5g3 — CR 8.5.1–8.5.19 GAPs (62 -> 0: the effect keywords banish … search), the way P5g2 closed 8.3–8.4.**
+
+**DONE (handoff 121): P5g2, v8.40 LIVE. CR 8.3–8.4: 57 GAP -> 0** (chapter 8 now 226 -> 169 GAP). **One bug fixed:** a weapon or ally
+swing whose `target` named nothing fell through to the opposing hero (`doActivate` reads `a.target` unchecked); `judge.legalBody`'s
+activate branch now refuses it, "no such attack-target" (CR 8.3.1c). Quotes at: judge.js (the proxy, above `const inPlay`), effects.js
+(go again x3, `isBoostPlay`, `heaveOffer`, Ward N, `_susp`, crush), game.js (`gearBlockApply`, watery grave), parser.js (the deck
+keywords' NOOPs, `arcaneSoaks`, `isEphemeral`, `defCapWhy`, piercing, stealth, crank, `isCloaked`, split cards, reprise, rupture,
+quickstrike, high tide, surge, `KW_PREFIX`, unity). New `test/cr8b.test.js` (10 drills; 8 sabotages caught) + a reprise drill in
+drawthen.test.js (8.4.3a); 24 keyword drills that already drove their rule now NAME it (game, arcane, ward, heave, crank, cloaked,
+piercing, split, journey, cr7, allies, crush, keywordgate, defreaction, hitnext, prefix, waydealt, tokenzone). Ledger +2 stated:
+`keywords-only-in-a-name` (Mirage, Scrap), `meld-at-zero` (8.3.38b/c); Ash's Material (8.4.5) joined `attack-forms-the-pool-lacks`.
+Pins: approx 115 records / 71 stated; crindex 743 / 643 guarded / 97 drill-only. Gate: 5388 tests 0 fail 5 skipped; scenes 179;
+fairness clean; play 816 games 0/0/0; chaos clean; server v428 stamped v8.40; livecheck ALL PASS. Inbox: 0 new.
+**Learned:** CITE AN EXISTING DRILL before writing one: most keywords already had a driven drill, and adding "(CR n)" to its test name
+guards the rule (crindex reads the whole test file). A comment inserted between two lines can break a SOURCE-TEXT drill that slices N
+chars after an anchor (`test/mirror.test.js:305`, 400 chars after `const apCost`): grep the tests for the anchor line first. The inserter
+(~20 lines, scratch is wiped): sites.json [{file, anchor (unique line), heading, rules}] → `/* heading` + `CR n (verbatim): "…"` from
+`data/cr.js`, wrapped at 118, inserted ABOVE the anchor at its indent; never anchor inside an existing comment (judge.js 7.2.2b was).
+
+**P5g3 (opus · medium):** `awk '/^\*\*GAP/,0' CR-COVERAGE.md | grep -E "^\| 8\.5\.([0-9]|1[0-9])[a-z]? "` — 62 rules: banish 8.5.1abc,
+create 8.5.2abc, deal 8.5.3a–f, destroy 8.5.4a, discard 8.5.5abc, draw 8.5.6abc, gain 8.5.7ab (7b: a non-turn-player's action point
+gain fails), gets 8.5.8ab, gets/is 8.5.9a, look 8.5.11a–d, loses 8.5.13a, put counter 8.5.14, put/return 8.5.15abc, remove counter
+8.5.16ab, reveal 8.5.17a–e, roll 8.5.18ab (no pool card rolls? check: a ledger record), search 8.5.19a–d. Sites: effects.js `runOps`'s
+op cases (grep `k==="draw"`, `"banish"`, `"discard"`, `"token"`), game.js zone helpers, prompts.js `moveCards`. First grep the tests
+for each op's existing drill and cite it; new drills in `test/cr8c.test.js`; pins approx.test.js ~319 / ~395, crindex.test.js ~210.
+**THEN** P5g4 (8.5.20–, 69), P5g5 (8.6, 38); then the PILOT pass (opus high, an A/B per loser seat, SPX gates) — or P18 the moment
+the user picks a T12 drawing (`ui/` table + `table.css`; holder = judge priority; guard 375x548 in `tools/ui-drive.js`).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 120 — CEO session_013xG9xAFnJaeUpMdGyQBu3G, 2026-12-15, at v8.39)
 
 **MODEL: opus · EFFORT: medium · NOW: P5g2 — CR chapter 8.3–8.4 GAPs (57 -> 0: ability keywords + label keywords), the way P5g1 closed 8.0–8.2.**
