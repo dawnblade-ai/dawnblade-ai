@@ -1,5 +1,25 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 119 — CEO session_013xG9x9Giq6UwQcKhbHc1wN, 2026-12-15, at v8.38)
+
+**MODEL: opus · EFFORT: medium · NOW: P5g1 — CR chapter 8.0–8.2 GAPs (61 -> 0), the way P5c–P5f3 closed chapters 1–3.**
+
+**DONE (handoff 119): P17, no release (main 7fdac15; APP_VER still v8.38).** The W1 exit bar, measured (see ALPHA-TIMELINE.md under P17):
+✅ witness 578 games, 0 contradictions, 0 cards never used (124 clauses never fired, was 123) · ✅ fresh MATCHUPS at v8.38 (816 games,
+refusals 0 · violations 0 · stalls 0; MATCHUPS.md rewritten) · ✅ first5 PASS on Chromium + WebKit (9 taps, 3.0 / 6.9 s) · ✅ inbox:
+0 new, no open bug (J11/J21 are announcement wishes) · ✅ `states3` green again on both engines, every size: viserai seed 1 now opens
+with Flying High (cost 0), so no pitch card showed; the drive deals bravo seed 1, whose first play pitches (tools/ui-drive.js ~:714).
+**NOT MET:** ❌ CR-COVERAGE chapter 8 (Keywords) has **287 GAP** (8.0: 8 · 8.1: 19 · 8.2: 34 · 8.3: 45 · 8.4: 12 · 8.5: 131 · 8.6: 38) ·
+❌ **23 PILOT verdicts** unanswered (losers: Viserai, Lyath, Blaze, Dash, Arakni, Iyslander, Bravo, Azalea; `grep "— PILOT" MATCHUPS.md`) ·
+⏳ **the user's iPhone checklist**: `docs/IPHONE-CHECKLIST.md` on main (6 lines, incl. the T12 pick for J43/J45). CEO default (user may
+overrule): W1 slips into W2's first days as polish; multiplayer (D1) waits for the bar or the user's word, per the plan.
+
+**P5g1 (opus · medium):** `node tools/cr-census.js` → CR-COVERAGE.md; take every GAP row with rule 8.0.x–8.2.x (`awk '/^\*\*GAP/,0'
+CR-COVERAGE.md | grep "^| 8\.[012]\."`) and guard it (a drill citing it), ledger it (`tools/approx.js`, honest status) or mark it
+not relevant — the method in QUEUE-ARCHIVE.md, grep "P5f3". Release if any engine fix lands. **THEN** P5g2 (8.3–8.4, 57), P5g3–4 (8.5,
+131, split at 8.5.20), P5g5 (8.6, 38); then the PILOT pass (opus high, an A/B per loser seat, SPX gates) — or P18 the moment the user
+picks a T12 drawing (`ui/` table + `table.css`; holder = judge priority; guard 375x548 in `tools/ui-drive.js`).
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 118 — CEO session_013xG9xAA7k4JRYaFQw5vZ2E, 2026-12-15, at v8.38)
 
 **MODEL: opus · EFFORT: medium · NOW: P17 — the W1 exit gate (ALPHA-TIMELINE.md "W1 EXIT BAR"), incl. fixing or recording `tools/ui-drive.js --only states3`, then a real-iPhone checklist for the user.**
