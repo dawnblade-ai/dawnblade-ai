@@ -1,5 +1,23 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 118 — CEO session_013xG9xAA7k4JRYaFQw5vZ2E, 2026-12-15, at v8.38)
+
+**MODEL: opus · EFFORT: medium · NOW: P17 — the W1 exit gate (ALPHA-TIMELINE.md "W1 EXIT BAR"), incl. fixing or recording `tools/ui-drive.js --only states3`, then a real-iPhone checklist for the user.**
+
+**DONE (handoff 118): P16b, no release (mock only; main e7c155a, APP_VER still v8.38).** `docs/crescendo/mockups/table-12-chain.html` (listed in
+mockups/index.html): a sheet of three drawings of J45/J43 on T7, each with its "chain breaks" moment, each captioned with its cost at 375x548:
+A the chain rail (numbered links in an 18 px strip along the centre's top; at compact it moves left of the pill and drops its words),
+B the priority arrow band (red band across the centre, chevrons toward the holder; brass at the break; 30 px drawn OVER the cards),
+C the edge glow (holder's half breathes red, zero layout, a word chip). CEO read, not a ruling: A answers J45, B/C answer J43; A+B is
+most complete. J45 and J43 stay `seen` — **mock ready, awaiting the user's pick** (do not `mark` them fixed). The user's pick becomes
+a build step (P18, opus medium: `ui/` table + `table.css`; the holder is `judge` priority; guard 375x548 with `tools/ui-drive.js`).
+Drive-free check: the page rendered in Chromium at 393x852 and 375x548, no pageerror.
+
+**P17 (opus · medium):** run the W1 exit bar list in ALPHA-TIMELINE.md (witness 0 contradictions, CR-COVERAGE 0 GAP, fresh MATCHUPS 0
+refusals/violations/stalls, first-five-minutes drive green on both engines, inbox 0 open bugs). `states3` fails on both engines since
+handoff 116 (T5's glimpse ~50 px right of its mock, `glimpse-pitch` missing): fix or record it. Then write the real-iPhone checklist
+(iOS keyboard fix, the Field's two-way scroll, the sideboard guide, BACK gesture, the T12 pick) for the user as a short doc.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 116 — CEO session_013xG9xCn6zzxz1AxCTfqrsv, 2026-12-14, at v8.37)
 
 **MODEL: opus · EFFORT: medium · NOW: P16a — the table sweep (the five carried UI items); the J45/J43 mock is P16b.**

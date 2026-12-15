@@ -5,23 +5,25 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 118 — CEO session_013xG9xAA7k4JRYaFQw5vZ2E, 2026-12-15, at v8.38)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 119 — CEO session_013xG9x9Giq6UwQcKhbHc1wN, 2026-12-15, at v8.38)
 
-**MODEL: opus · EFFORT: medium · NOW: P17 — the W1 exit gate (ALPHA-TIMELINE.md "W1 EXIT BAR"), incl. fixing or recording `tools/ui-drive.js --only states3`, then a real-iPhone checklist for the user.**
+**MODEL: opus · EFFORT: medium · NOW: P5g1 — CR chapter 8.0–8.2 GAPs (61 -> 0), the way P5c–P5f3 closed chapters 1–3.**
 
-**DONE (handoff 118): P16b, no release (mock only; main e7c155a, APP_VER still v8.38).** `docs/crescendo/mockups/table-12-chain.html` (listed in
-mockups/index.html): a sheet of three drawings of J45/J43 on T7, each with its "chain breaks" moment, each captioned with its cost at 375x548:
-A the chain rail (numbered links in an 18 px strip along the centre's top; at compact it moves left of the pill and drops its words),
-B the priority arrow band (red band across the centre, chevrons toward the holder; brass at the break; 30 px drawn OVER the cards),
-C the edge glow (holder's half breathes red, zero layout, a word chip). CEO read, not a ruling: A answers J45, B/C answer J43; A+B is
-most complete. J45 and J43 stay `seen` — **mock ready, awaiting the user's pick** (do not `mark` them fixed). The user's pick becomes
-a build step (P18, opus medium: `ui/` table + `table.css`; the holder is `judge` priority; guard 375x548 with `tools/ui-drive.js`).
-Drive-free check: the page rendered in Chromium at 393x852 and 375x548, no pageerror.
+**DONE (handoff 119): P17, no release (main 7fdac15; APP_VER still v8.38).** The W1 exit bar, measured (see ALPHA-TIMELINE.md under P17):
+✅ witness 578 games, 0 contradictions, 0 cards never used (124 clauses never fired, was 123) · ✅ fresh MATCHUPS at v8.38 (816 games,
+refusals 0 · violations 0 · stalls 0; MATCHUPS.md rewritten) · ✅ first5 PASS on Chromium + WebKit (9 taps, 3.0 / 6.9 s) · ✅ inbox:
+0 new, no open bug (J11/J21 are announcement wishes) · ✅ `states3` green again on both engines, every size: viserai seed 1 now opens
+with Flying High (cost 0), so no pitch card showed; the drive deals bravo seed 1, whose first play pitches (tools/ui-drive.js ~:714).
+**NOT MET:** ❌ CR-COVERAGE chapter 8 (Keywords) has **287 GAP** (8.0: 8 · 8.1: 19 · 8.2: 34 · 8.3: 45 · 8.4: 12 · 8.5: 131 · 8.6: 38) ·
+❌ **23 PILOT verdicts** unanswered (losers: Viserai, Lyath, Blaze, Dash, Arakni, Iyslander, Bravo, Azalea; `grep "— PILOT" MATCHUPS.md`) ·
+⏳ **the user's iPhone checklist**: `docs/IPHONE-CHECKLIST.md` on main (6 lines, incl. the T12 pick for J43/J45). CEO default (user may
+overrule): W1 slips into W2's first days as polish; multiplayer (D1) waits for the bar or the user's word, per the plan.
 
-**P17 (opus · medium):** run the W1 exit bar list in ALPHA-TIMELINE.md (witness 0 contradictions, CR-COVERAGE 0 GAP, fresh MATCHUPS 0
-refusals/violations/stalls, first-five-minutes drive green on both engines, inbox 0 open bugs). `states3` fails on both engines since
-handoff 116 (T5's glimpse ~50 px right of its mock, `glimpse-pitch` missing): fix or record it. Then write the real-iPhone checklist
-(iOS keyboard fix, the Field's two-way scroll, the sideboard guide, BACK gesture, the T12 pick) for the user as a short doc.
+**P5g1 (opus · medium):** `node tools/cr-census.js` → CR-COVERAGE.md; take every GAP row with rule 8.0.x–8.2.x (`awk '/^\*\*GAP/,0'
+CR-COVERAGE.md | grep "^| 8\.[012]\."`) and guard it (a drill citing it), ledger it (`tools/approx.js`, honest status) or mark it
+not relevant — the method in QUEUE-ARCHIVE.md, grep "P5f3". Release if any engine fix lands. **THEN** P5g2 (8.3–8.4, 57), P5g3–4 (8.5,
+131, split at 8.5.20), P5g5 (8.6, 38); then the PILOT pass (opus high, an A/B per loser seat, SPX gates) — or P18 the moment the user
+picks a T12 drawing (`ui/` table + `table.css`; holder = judge priority; guard 375x548 in `tools/ui-drive.js`).
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -31,7 +33,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P13e ✅ (v8.32; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34) → T5a ✅ (v8.35) → T5b ✅ (v8.36; T5 closed) → P15 ✅ (v8.37: the Tutorial leads) → P16a ✅ (v8.38: the table sweep, 5/5) → **P16b** → P17 …
+RUN ORDER: … P13e ✅ (v8.32; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34) → T5a ✅ (v8.35) → T5b ✅ (v8.36; T5 closed) → P15 ✅ (v8.37: the Tutorial leads) → P16a ✅ (v8.38: the table sweep, 5/5) → P16b ✅ (mock) → P17 ✅ (bar measured, not met) → **P5g1** …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -39,7 +41,7 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two. · the Review's price as a coaching drill: replay the costliest choice and let the player try again.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 118: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 119: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43+J45 (mock ready: table-12-chain.html, awaiting the user's pick), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v8.38** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.38. USER RULINGS: `docs/ALPHA.md` §1.
