@@ -447,7 +447,8 @@ async function runStates(pw, browser, engine, vp, opts){
     /* T3b / T3: pay for a costed card */
     const cur = await handOf(P);
     const costed = cur.filter(c => c.cost > 0);
-    const pitcher = (c, short) => cur.find(x => x.uid !== c.uid && (short ? x.pitch < c.cost : x.pitch >= c.cost));
+    /* an EXACT payment plays itself (v8.43, REVIEW-5 #5), so T3's paid state, with its confirm, is driven with an OVER-payment */
+    const pitcher = (c, short) => cur.find(x => x.uid !== c.uid && (short ? x.pitch < c.cost : x.pitch > c.cost));
     const shortPair = costed.map(c => [c, pitcher(c, true)]).find(x => x[1]);
     if(shortPair){
       const [c, pi] = shortPair;

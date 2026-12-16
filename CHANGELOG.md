@@ -1,3 +1,12 @@
+## v8.43 — one tap less: an exact payment plays the card (P19b)
+
+- **Pitch the cost and the card plays itself.** A paid play was pick, Play, pitch, pitch, confirm. When the pitched cards cover the
+  cost exactly the table plays the card after a short beat; any other tap in that beat cancels it. Over-paying, a cost your
+  resources already cover, a hand ability's cost and an effect's cost keep their confirm. (`ui/model.js` `payAuto`, `ui/table.js`.)
+- **The mat page keeps its bottom row off the screen edge** (REVIEW-4 #8): 14 px, or the phone's safe-area inset, under the last row.
+- Drives: first5 passes on both engines (Chromium 6 taps, WebKit 8 with 2 tips, ceiling 7 plus tips); T3's paid state is now driven
+  with an over-payment.
+
 ## v8.42 — the Melee look-back: the duel behind the table, and four collisions gone (P19)
 
 - **The duel.** The table at rest was a bare grey plain between the two halves. Now both heroes face off behind the play, theirs

@@ -346,6 +346,9 @@ function Live(p){
   const refuse = (text, at) => setUi(u => ({...u, ref: {text, at: at || {k: "stage"}}, sel: null}));
   const submit = (a, at) => { if(RT.dir && RT.dir.skip) RT.dir.skip(); const why = a.suggest ? (() => { const x = s.suggest(); return x ? s.submit(x) : "nothing to suggest"; })() : s.submit(a);
     if(why) refuse(why, at); else { if(a.t === "payConfirm") RT.tipSeen(); setUi(u => ({...u, sel: null, ref: null})); } return !why; };
+  /* ONE TAP LESS (REVIEW-5 #5): an exact payment plays the card after a short beat; any other tap changes the state and cancels it */
+  const autoKey = m.payAuto && v.pending ? "pay:" + v.pending.card.uid + ":" + (v.sides[me].paySel || []).join(",") : null;
+  useEffect(() => { if(!autoKey) return; const t = setTimeout(() => { if(RT.memo.m && RT.memo.m.payAuto) submit({t: "payConfirm"}); }, 450); return () => clearTimeout(t); }, [autoKey]);
   const open = (card, where) => setUi(u => ({...u, insp: {card, where}, sel: null, ref: null}));
   if(p.pager) p.pager.inspect = open;
   /* an attack that can go at more than one target needs the target said (CR 1.4.5): the one the chooser holds (the model's primary

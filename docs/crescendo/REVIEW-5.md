@@ -38,16 +38,20 @@ responsiveness and intuitive nature of the flow. Tap in to the true spirit of fl
    inside the hub's box.
 4. **FIXED v8.42: an ability's name in the glimpse out-sized life** (J19 drive FAIL at 375x548: the face's `13.5cqw` on the 236 px
    glimpse = 31.86 px over life's 30). Capped at 26 px (`ui/announce.css`). Guard: the existing J19 `judgePhone`.
-5. **OPEN (P19b): a full payment still asks for one more tap.** T3 (393x660): "PAID 3/3" and the primary still reads "PLAY LOOK TUFF".
+5. **FIXED v8.43: an exact payment plays itself.** (Was: a full payment still asked for one more tap.) T3 (393x660): "PAID 3/3" and the primary still reads "PLAY LOOK TUFF".
    The WebKit Tutorial deal (first5) took 8 taps to the first move, ceiling 7: pick, Play, pitch, pitch, confirm. Proposal: when the
    pitched cards cover the cost exactly, the play goes (a short undo beat instead of the confirm). One tap off every paid play.
    Touches `ui/table.js`'s pay flow and the T3/T3b mockup states; a CEO call with a drive, not a CSS fix.
-6. **OPEN (P19b): the primary's sub-line truncates** ("Next: End phase · arsenal · Vise…" at 393x660 and 375x548, journey-3-table).
+6. **FIXED v8.42 (nextOf, 30-char drill): the primary's sub-line truncates** ("Next: End phase · arsenal · Vise…" at 393x660 and 375x548, journey-3-table).
    Shorten the forecast (drop "End phase", or the foe's name for "their turn") or measure and drop the tail item; guard: the sub's
    `scrollWidth <= clientWidth` in t1.
 7. **OPEN: the chain card sits left of centre when nothing is on its right** (REVIEW-4 #6, unchanged by design while HIT FOR/COST hold
    the column; the announce shots show it on the foe's non-attack plays).
-8. **OPEN, not re-measured: the mat page's bottom row near the screen edge** (REVIEW-4 #8). `--only mat` passed its boxes.
+8. **FIXED v8.43: the mat page's bottom row near the screen edge** (REVIEW-4 #8): `.mat-page` keeps 14 px (or the safe-area inset) under its last row; the mockup's `mat.css` moved the same way (mat drive 20 boxes 0.00 px at both sizes).
+
+## P19b look-back (v8.43)
+
+Against Melee's flow (tap, tap, done): a paid play was pick, Play, pitch, pitch, confirm. It is now pick, Play, pitch: when the pitched cards cover the cost EXACTLY the table plays the card after a 450 ms beat (any tap in that beat changes the state and cancels it). Over-payment, a payment resources already cover, a hand ability and a prompt's cost keep their confirm. First5 (Tutorial, 393x852): Chromium 6 taps / 2.2 s, WebKit 8 taps (2 tips) / 6 s, ceiling 7 plus tips. REVIEW-4 #3 (name plate at the right edge): `plate` clamps `left` to `min(100% - 66px, max(66px, x))`, so it cannot leave the screen; still unmeasured on a real iPhone.
 
 ## REVIEW-4's items now
 

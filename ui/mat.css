@@ -15,7 +15,7 @@
    declared on .mb, a CHILD of the container (a container's own cq units resolve against its parent).
    ========================================================================== */
 .mat-page{container-type:size;position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
-  --c:var(--you);--sd:1;background:linear-gradient(to right,rgba(255,255,255,.018),transparent 38%)}
+  --c:var(--you);--sd:1;padding-bottom:max(14px,env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(to right,rgba(255,255,255,.018),transparent 38%)}
 .mat-page.opp{--c:var(--opp);--sd:-1;background:linear-gradient(to left,rgba(255,255,255,.018),transparent 38%)}
 /* the stitched seam on the edge that faces the table (yours: the right edge; theirs: the left) */
 .mat-page.you::after,.mat-page.opp::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(255,255,255,.07);pointer-events:none}

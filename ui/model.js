@@ -327,6 +327,9 @@ function model(v, ctx){
   const stage = defending ? {ask: "Any blocks?"} : pitchStep ? {ask: "Pitch order?"} : arsStep ? {ask: "Arsenal?"} : {pill: pay ? "Paying" : pillOf(v), hot: !!pay || v.step === "reaction"};
 
   return {
+    /* ONE TAP LESS: a pitch that makes the payment exactly whole plays the card by itself (table.js waits a beat). Over-paying,
+       a payment already covered by resources, a hand ability and a prompt's cost keep their confirm. */
+    payAuto: !!pay && pay.from !== "handAbility" && pay.from !== "prompt" && !ui.insp && !ui.menu && have === pay.need && ctx.paySum(you) > 0 && L({t: "payConfirm"}) == null,
     seat: me, over: !!v.over, mine, pay: !!pay, payCancel: pay && PAN.cancelWord ? PAN.cancelWord(pay) : null, defending, arsStep, pitchStep,
     /* J14 (Alpha M5): the forecast hit (never one already dealt) painted red on the DEFENDER's bar: the slice it would take */
     bout: [bout(you, me), bout(opp, 1 - me)].map((x, i) => { const d = chain && hit && hit.kind === "hit" && !hit.dealt && hit.n > 0 && (chain.mine ? 1 : 0) === i,

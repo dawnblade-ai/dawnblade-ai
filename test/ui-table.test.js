@@ -61,6 +61,23 @@ test("a payment: the played card is staged, a pitched card stays on the rail mar
   assert.ok(!modelOf(st).pay, "the cross cancels");
 });
 
+test("ONE TAP LESS: an exact pitch asks the table to play the card; no pitch, an over-payment, or an open sheet does not", () => {
+  let sawExact = 0, sawOver = 0;
+  for(let seed = 1; seed <= 12; seed++){
+    const st0 = deal("iyslander", "viserai", String(seed)), hand = modelOf(st0).hand.map(h => h.card), c = hand.find(x => x.cost >= 1 && x.cost <= 3 && J.legal(st0, { t: "play", uid: x.uid, from: "hand" }, 0) == null);
+    if(!c) continue;
+    const st = step(st0, { t: "play", uid: c.uid, from: "hand" });
+    assert.strictEqual(modelOf(st).payAuto, false, "nothing pitched yet");
+    for(const x of hand.filter(h => h.uid !== c.uid && J.legal(st, { t: "paySel", uid: h.uid }, 0) == null)){
+      const paid = step(st, { t: "paySel", uid: x.uid }), m = modelOf(paid);
+      if(x.pitch === c.cost){ sawExact++; assert.strictEqual(m.payAuto, true, "exact"); assert.strictEqual(modelOf(paid, { insp: { card: x } }).payAuto, false, "an open card sheet cancels it"); }
+      else if(x.pitch > c.cost){ sawOver++; assert.strictEqual(m.payAuto, false, "over-paid keeps its confirm"); }
+      else assert.strictEqual(m.payAuto, false, "under-paid waits");
+    }
+  }
+  assert.ok(sawExact && sawOver, "the seeds offered an exact and an over-payment: " + sawExact + "/" + sawOver);
+});
+
 test("the opponent's turn: the primary waits and nothing is ready; their hand is a count of backs, never faces", () => {
   let st = deal("iyslander", "viserai", "2");
   st = step(st, { t: "endTurn" });

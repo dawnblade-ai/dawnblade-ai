@@ -787,13 +787,19 @@ async function first5Journey(pw, browser, engine, vp, o){
         if(a.t === "paySel"){   /* the hand row on screen, by name (a staged card leaves the row before it leaves the hand) */
           const c = h.find(c => c.uid === a.uid), e = c && [...document.querySelectorAll('[data-b^="hand-"]')].find(e => e.textContent.startsWith(c.name) && !/Pitched/.test(e.textContent));
           return e ? {tap: e.dataset.b, why: "pitch " + c.name} : {foe: a}; }
-        if(a.t === "payConfirm") return {tap: "primary", why: "confirm the play"};
+        if(a.t === "payConfirm") return {auto: true};   /* an exact payment plays itself (REVIEW-5 #5): no confirm tap */
         if(!ours || J.pendingOf(g) || !(a.t === "play" || a.t === "activate")) return {foe: a};
         const i = h.findIndex(c => c.uid === a.uid);
         if(i >= 0) return {tap: "hand-" + i, then: "primary", uid: a.uid, why: "pick " + h[i].name};
         const r = [...document.querySelectorAll('[data-b^="rail-"]')].find(e => { const c = [].concat(g.sides[0].gear || [], g.sides[0].arsenal || [], g.sides[0].hero || []).find(c => c.uid === a.uid); return c && e.textContent.includes(c.name); });
         return r ? {tap: r.dataset.b, then: "primary", uid: a.uid, why: "pick " + r.textContent.slice(0, 24)} : {foe: a}; });
       if(w.wait) { await page.waitForTimeout(150); continue; }
+      if(w.auto){   /* ONE TAP LESS: the table plays an exact payment after a beat; an over-payment keeps its confirm (tapped after 1.2 s) */
+        const t1 = Date.now(); let paid = false;
+        while(Date.now() - t1 < 1200){ if(await page.evaluate(() => window.DawnJudge.pendingOf(window.DawnUIApp.session().state()) == null)){ paid = true; break; } await page.waitForTimeout(100); }
+        if(paid){ path_.push("auto-play"); first = await page.evaluate(sig => { const g = window.DawnUIApp.session().state(); return sig !== JSON.stringify(g.sides[0]) + (g.chain || []).length ? {turn: g.turn} : null; }, sig); continue; }
+        await tap("primary", "confirm the play (over-paid)"); first = await page.evaluate(sig => { const g = window.DawnUIApp.session().state(), J = window.DawnJudge;
+          return J.pendingOf(g) != null ? null : sig !== JSON.stringify(g.sides[0]) + (g.chain || []).length ? {turn: g.turn} : null; }, sig); continue; }
       if(w.foe) { await page.evaluate(a => window.DawnUIApp.session().submit(a), w.foe); foeAnswers++; await page.waitForTimeout(150); continue; }
       const sig0 = w.then ? await page.evaluate(() => { const g = window.DawnUIApp.session().state(); return JSON.stringify(g.sides[0]) + (g.chain || []).length; }) : null;
       if(sig0) sig = sig0;
