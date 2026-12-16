@@ -27,9 +27,9 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
-| 8 Keywords | 436 | 97 | 220 | 61 | 0 | 20 | 38 |
+| 8 Keywords | 436 | 97 | 238 | 81 | 0 | 20 | 0 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 740 | 294 | 1 | 28 | 38 |
+| **all** | 1203 | 102 | 758 | 314 | 1 | 28 | 0 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -104,54 +104,11 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 8 — Keywords
 
-**guarded (220):** 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.0.5, 8.0.6, 8.0.7, 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.2b, 8.1.2c, 8.1.4, 8.1.4a, 8.1.4b, 8.1.5, 8.1.5a, 8.1.5b, 8.1.6, 8.1.6a (via 8.1.6), 8.1.7, 8.1.7a, 8.1.8, 8.1.8a, 8.1.9, 8.1.9a, 8.1.12, 8.1.12a, 8.2.1 (via 8.2.1a), 8.2.1a, 8.2.1b, 8.2.2 (via 8.2.2a), 8.2.2a, 8.2.2b, 8.2.2c, 8.2.3 (via 8.2.3a), 8.2.3a, 8.2.3b, 8.2.4 (via 8.2.4a), 8.2.4a, 8.2.4b, 8.2.5 (via 8.2.5a), 8.2.5a, 8.2.5b, 8.2.7, 8.2.8 (via 8.2.8a), 8.2.8a, 8.2.8b, 8.2.8c, 8.2.8d, 8.2.8e, 8.2.10 (via 8.2.10a), 8.2.10a, 8.2.10b, 8.2.15b, 8.2.16, 8.2.16a, 8.2.16b, 8.3.1, 8.3.1a, 8.3.1b, 8.3.1c, 8.3.2, 8.3.3, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.5, 8.3.5a, 8.3.5b, 8.3.5c, 8.3.6, 8.3.7, 8.3.8, 8.3.9, 8.3.9a, 8.3.9b, 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.15, 8.3.15a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.18, 8.3.18a, 8.3.18b, 8.3.20, 8.3.21, 8.3.21a, 8.3.21b, 8.3.22, 8.3.22a, 8.3.22b, 8.3.23, 8.3.24, 8.3.29, 8.3.29a, 8.3.34, 8.3.36, 8.3.38, 8.3.38a, 8.3.40, 8.3.41, 8.3.42, 8.3.49, 8.3.49a, 8.4.2, 8.4.2a, 8.4.3, 8.4.3a, 8.4.6, 8.4.8, 8.4.9, 8.4.10, 8.4.16, 8.4.18, 8.4.20, 8.5.1, 8.5.1a, 8.5.2, 8.5.2c, 8.5.3, 8.5.3a, 8.5.3b, 8.5.3f, 8.5.4, 8.5.5, 8.5.5a, 8.5.5b, 8.5.6, 8.5.6b, 8.5.7, 8.5.7b, 8.5.8, 8.5.8b, 8.5.9, 8.5.9a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.11b, 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.14, 8.5.15, 8.5.15a, 8.5.16, 8.5.16b, 8.5.17, 8.5.17c, 8.5.18, 8.5.18b, 8.5.19, 8.5.20, 8.5.20a, 8.5.20b, 8.5.20c, 8.5.22, 8.5.22a, 8.5.22b, 8.5.23, 8.5.23a, 8.5.24, 8.5.24a, 8.5.25, 8.5.25a, 8.5.25e, 8.5.29, 8.5.29a, 8.5.29b, 8.5.30, 8.5.31, 8.5.31a, 8.5.34, 8.5.34a, 8.5.34b, 8.5.40, 8.5.40a, 8.5.40b, 8.5.40c, 8.5.41, 8.5.41a, 8.5.41b, 8.5.41c, 8.5.41d, 8.5.41e, 8.5.41f, 8.5.43, 8.5.43a, 8.5.44, 8.5.45, 8.5.45a, 8.5.45b, 8.5.45c, 8.5.45d, 8.5.47, 8.5.48, 8.5.48a, 8.5.50, 8.5.51, 8.5.51a, 8.5.52, 8.5.54, 8.5.54a, 8.5.57, 8.5.58, 8.5.58a, 8.5.60, 8.5.60a
+**guarded (238):** 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.0.5, 8.0.6, 8.0.7, 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.2b, 8.1.2c, 8.1.4, 8.1.4a, 8.1.4b, 8.1.5, 8.1.5a, 8.1.5b, 8.1.6, 8.1.6a (via 8.1.6), 8.1.7, 8.1.7a, 8.1.8, 8.1.8a, 8.1.9, 8.1.9a, 8.1.12, 8.1.12a, 8.2.1 (via 8.2.1a), 8.2.1a, 8.2.1b, 8.2.2 (via 8.2.2a), 8.2.2a, 8.2.2b, 8.2.2c, 8.2.3 (via 8.2.3a), 8.2.3a, 8.2.3b, 8.2.4 (via 8.2.4a), 8.2.4a, 8.2.4b, 8.2.5 (via 8.2.5a), 8.2.5a, 8.2.5b, 8.2.7, 8.2.8 (via 8.2.8a), 8.2.8a, 8.2.8b, 8.2.8c, 8.2.8d, 8.2.8e, 8.2.10 (via 8.2.10a), 8.2.10a, 8.2.10b, 8.2.15b, 8.2.16, 8.2.16a, 8.2.16b, 8.3.1, 8.3.1a, 8.3.1b, 8.3.1c, 8.3.2, 8.3.3, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.5, 8.3.5a, 8.3.5b, 8.3.5c, 8.3.6, 8.3.7, 8.3.8, 8.3.9, 8.3.9a, 8.3.9b, 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.15, 8.3.15a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.18, 8.3.18a, 8.3.18b, 8.3.20, 8.3.21, 8.3.21a, 8.3.21b, 8.3.22, 8.3.22a, 8.3.22b, 8.3.23, 8.3.24, 8.3.29, 8.3.29a, 8.3.34, 8.3.36, 8.3.38, 8.3.38a, 8.3.40, 8.3.41, 8.3.42, 8.3.49, 8.3.49a, 8.4.2, 8.4.2a, 8.4.3, 8.4.3a, 8.4.6, 8.4.8, 8.4.9, 8.4.10, 8.4.16, 8.4.18, 8.4.20, 8.5.1, 8.5.1a, 8.5.2, 8.5.2c, 8.5.3, 8.5.3a, 8.5.3b, 8.5.3f, 8.5.4, 8.5.5, 8.5.5a, 8.5.5b, 8.5.6, 8.5.6b, 8.5.7, 8.5.7b, 8.5.8, 8.5.8b, 8.5.9, 8.5.9a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.11b, 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.14, 8.5.15, 8.5.15a, 8.5.16, 8.5.16b, 8.5.17, 8.5.17c, 8.5.18, 8.5.18b, 8.5.19, 8.5.20, 8.5.20a, 8.5.20b, 8.5.20c, 8.5.22, 8.5.22a, 8.5.22b, 8.5.23, 8.5.23a, 8.5.24, 8.5.24a, 8.5.25, 8.5.25a, 8.5.25e, 8.5.29, 8.5.29a, 8.5.29b, 8.5.30, 8.5.31, 8.5.31a, 8.5.34, 8.5.34a, 8.5.34b, 8.5.40, 8.5.40a, 8.5.40b, 8.5.40c, 8.5.41, 8.5.41a, 8.5.41b, 8.5.41c, 8.5.41d, 8.5.41e, 8.5.41f, 8.5.43, 8.5.43a, 8.5.44, 8.5.45, 8.5.45a, 8.5.45b, 8.5.45c, 8.5.45d, 8.5.47, 8.5.48, 8.5.48a, 8.5.50, 8.5.51, 8.5.51a, 8.5.52, 8.5.54, 8.5.54a, 8.5.57, 8.5.58, 8.5.58a, 8.5.60, 8.5.60a, 8.6.2, 8.6.3, 8.6.8, 8.6.10, 8.6.11, 8.6.12, 8.6.16, 8.6.17, 8.6.19, 8.6.20, 8.6.21, 8.6.22, 8.6.26, 8.6.27, 8.6.28, 8.6.30, 8.6.31, 8.6.35
 
-**approx-ledger (61):** 8.0.6a, 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.1.11, 8.1.11a, 8.1.11b, 8.2.6 (via 8.2.6a), 8.2.6a, 8.2.12, 8.2.12a, 8.2.12b, 8.2.15 (via 8.2.15a), 8.2.15a, 8.3.14b, 8.3.25, 8.3.32, 8.3.32a, 8.3.32b, 8.3.38b, 8.3.38c, 8.4.5, 8.5.1b, 8.5.1c, 8.5.2b, 8.5.3c, 8.5.4a, 8.5.5c, 8.5.6a, 8.5.6c, 8.5.7a, 8.5.8a, 8.5.11c, 8.5.11d, 8.5.13a, 8.5.15b, 8.5.17a, 8.5.17d, 8.5.17e, 8.5.18a, 8.5.19c, 8.5.21, 8.5.21a, 8.5.21b, 8.5.25b, 8.5.25c, 8.5.25d, 8.5.36, 8.5.36a, 8.5.36b, 8.5.36c, 8.5.36d, 8.5.44a, 8.5.49, 8.5.49a, 8.5.49b, 8.5.54b, 8.5.57a
+**approx-ledger (81):** 8.0.6a, 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.1.11, 8.1.11a, 8.1.11b, 8.2.6 (via 8.2.6a), 8.2.6a, 8.2.12, 8.2.12a, 8.2.12b, 8.2.15 (via 8.2.15a), 8.2.15a, 8.3.14b, 8.3.25, 8.3.32, 8.3.32a, 8.3.32b, 8.3.38b, 8.3.38c, 8.4.5, 8.5.1b, 8.5.1c, 8.5.2b, 8.5.3c, 8.5.4a, 8.5.5c, 8.5.6a, 8.5.6c, 8.5.7a, 8.5.8a, 8.5.11c, 8.5.11d, 8.5.13a, 8.5.15b, 8.5.17a, 8.5.17d, 8.5.17e, 8.5.18a, 8.5.19c, 8.5.21, 8.5.21a, 8.5.21b, 8.5.25b, 8.5.25c, 8.5.25d, 8.5.36, 8.5.36a, 8.5.36b, 8.5.36c, 8.5.36d, 8.5.44a, 8.5.49, 8.5.49a, 8.5.49b, 8.5.54b, 8.5.57a, 8.6.1, 8.6.4, 8.6.5, 8.6.6, 8.6.7, 8.6.9, 8.6.13, 8.6.14, 8.6.15, 8.6.18, 8.6.23, 8.6.24, 8.6.25, 8.6.29, 8.6.32, 8.6.33, 8.6.34, 8.6.36, 8.6.37, 8.6.38
 
 **drill-only (20):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3), 8.3.16, 8.5.2a, 8.5.3d, 8.5.3e, 8.5.11, 8.5.11a, 8.5.13, 8.5.15c, 8.5.16a, 8.5.17b, 8.5.19a, 8.5.19b, 8.5.19d, 8.5.38, 8.5.38a (via 8.5.38), 8.5.38b (via 8.5.38), 8.5.38c (via 8.5.38)
-
-**GAP (38):**
-
-| rule | docs | text (first 160 characters) |
-|---|---|---|
-| 8.6.1 |  | Quicken: A Quicken token is a token with the name "Quicken," the subtype aura, and the triggered-static ability "When you play an attack action card or activat… |
-| 8.6.2 |  | Seismic Surge: A Seismic Surge token is a token with the name "Seismic Surge," the subtype aura, and the triggered-static ability "At the beginning of your act… |
-| 8.6.3 |  | Runechant: A Runechant token is a token with the name "Runechant," the subtype aura, and the triggered-static ability "When you play an attack action card or a… |
-| 8.6.4 |  | Copper: A Copper token is a token with the name "Copper," the subtype item, and the activated ability "Action ‐- {r} {r} {r} {r}, destroy this: Draw a card. Go… |
-| 8.6.5 |  | Zen State: A Zen State token is a token with the name "Zen State," the supertype ninja, the subtype aura, and the static abilities "This enters the arena with … |
-| 8.6.6 |  | Blasmophet, the Soul Harvester: A Blasmophet, the Soul Harvester token is a token with the name "Blasmophet, the Soul Harvester," the supertype shadow, the sub… |
-| 8.6.7 |  | Soul Shackle: A Soul Shackle token is a token with the name "Soul Shackle," the subtype aura, and the triggered-static ability "At the beginning of your action… |
-| 8.6.8 |  | Spectral Shield: A Spectral Shield token is a token with the name "Spectral Shield," the supertype illusionist, the subtype aura, and the static ability "Ward … |
-| 8.6.9 |  | Ursur, the Soul Reaper: A Ursur, the Soul Reaper token is a token with the name "Ursur, the Soul Reaper," the supertype shadow, the subtypes demon and ally, a … |
-| 8.6.10 |  | Frostbite: A Frostbite token is a token with the name "Frostbite," the supertype elemental, the subtype aura, the static ability "Cards and abilities cost you … |
-| 8.6.11 |  | Embodiment of Earth: An Embodiment of Earth token is a token with the name "Embodiment of Earth," the supertype elemental, the subtype aura, the static ability… |
-| 8.6.12 |  | Embodiment of Lightning: An Embodiment of Lightning token is a token with the name "Embodiment of Lightning," the supertype elemental, the subtype aura, and th… |
-| 8.6.13 |  | Silver: A Silver token is a token with the name "Silver," the subtype item, and the activated ability "Action ‐- {r} {r} {r}, destroy this: Draw a card. Go aga… |
-| 8.6.14 |  | Ash: An Ash token is a token with the name "Ash," the supertypes draconic and illusionist, the subtype ash, and the static ability "Material - While this is un… |
-| 8.6.15 |  | Aether Ashwing: An Aether Ashwing token is a token with the name "Aether Ashwing," the supertypes draconic and illusionist, the subtypes dragon and ally, a pow… |
-| 8.6.16 |  | Gold: A Gold token is a token with the name "Gold," the subtype item, and the activated ability "Action ‐- {r} {r}, destroy this: Draw a card. Go again." |
-| 8.6.17 |  | Ponder: A Ponder token is a token with the name "Ponder," the subtype aura, and the triggered ability "At the beginning of your end phase, destroy this and dra… |
-| 8.6.18 |  | Spellbane Aegis: A Spellbane Aegis token is a token with the name "Spellbane Aegis," the subtype aura, and the static ability "Spellvoid 1." |
-| 8.6.19 |  | Bloodrot Pox: A Bloodrot Pox token is a token with the name "Bloodrot Pox," the subtype aura, and the triggered ability "At the beginning of your end phase, de… |
-| 8.6.20 |  | Frailty: A Frailty token is a token with the name "Frailty," the subtype aura, the static ability "Your attack action cards played from arsenal and weapon atta… |
-| 8.6.21 |  | Inertia: A Inertia token is a token with the name "Inertia," the subtype aura, and the triggered ability "At the beginning of your end phase, destroy this, the… |
-| 8.6.22 |  | Courage: A Courage token is a token with the name "Courage," the subtype aura, and the triggered ability "When you play an attack action card or activate a wea… |
-| 8.6.23 |  | Eloquence: An Eloquence token is a token with the name "Eloquence," the subtype aura, and the triggered ability "When you play a non-attack action card, destro… |
-| 8.6.24 |  | Nasreth, the Soul Harrower: A Nasreth, the Soul Harrower token is a token with the name "Nasreth, the Soul Harrower," the supertype shadow, the subtypes demon … |
-| 8.6.25 |  | Hyper Driver: A Hyper Driver token is a token with the name "Hyper Driver," the subtype item, the triggered ability "When this has no steam counters, destroy i… |
-| 8.6.26 |  | Might: A Might token is a token with the name "Might," the subtype aura, and the triggered ability "At the start of your turn, destroy this, then your next att… |
-| 8.6.27 |  | Vigor: A Vigor token is a token with the name "Vigor," the subtype aura, and the triggered ability "At the start of your turn, destroy this, then gain {r}." |
-| 8.6.28 |  | Agility: An Agility token is a token with the name "Agility," the subtype aura, and the triggered ability "At the start of your turn, destroy this, then your n… |
-| 8.6.29 |  | Cintari Sellsword: A Cintari Sellsword token is a token with the name "Cintari Sellsword," the supertype warrior, the subtypes mercenary and ally, a power of 3… |
-| 8.6.30 |  | Graphene Chelicera: A Graphene Chelicera token is a token with the name "Graphene Chelicera," the supertype Assassin, the type Weapon, the subtypes Dagger and … |
-| 8.6.31 |  | Fealty: A Fealty token is a token with the name "Fealty," the supertype Draconic, the subtype aura, the activated ability "Instant -- Destroy this: The next ca… |
-| 8.6.32 |  | Golden Cog: A Golden Cog token is a token with the name "Golden Cog," the supertype Mechanologist, the subtypes cog and item, and the static abilities Crank an… |
-| 8.6.33 |  | Goldkiss Rum: A Goldkiss Rum token is a token with the name "Goldkiss Rum," the subtype item, and the activated ability "Instant -- {t} your hero, destroy this… |
-| 8.6.34 |  | Bait: A Bait token is a token with the name "Bait," the subtype aura, the static ability "You can’t play or activate cards you own." and the activated abilitoe… |
-| 8.6.35 |  | Confidence: A Confidence token is a token with the name "Confidence," the subtype aura, and the triggered ability "At the start of your turn, destroy this, the… |
-| 8.6.36 |  | Toughness: A Toughness token is a token with the name "Toughness," the subtype aura, and the activated ability "At the start of your opponent’s turn, destroy t… |
-| 8.6.37 |  | Sigil of Fate: A Sigil of Fate token is a token with the name "Sigil of Fate," the supertype Wizard, the subtype aura, the triggered-static ability "When this … |
-| 8.6.38 |  | Lightning Flow: A Lightning Flow token is a token with the name "Lightning Flow," the supertype Elemental, and the subtype aura. |
 
 **Not relevant (97):**
 

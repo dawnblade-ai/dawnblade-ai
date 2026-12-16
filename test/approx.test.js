@@ -323,7 +323,8 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
      `cheer-never-happens` (stated). */
   /* 130 -> 133 AT v8.46 (P5g4c, CR 8.5.25-8.5.52): `become-only-the-brood`, `transform-never-asked`,
      `exchange-never-printed` (stated). */
-  assert.equal(Object.keys(APPROX).length, 133, "record count moved");
+  /* 133 -> 134 AT v8.48 (P5g5, CR 8.6): `tokens-the-pool-never-makes` (stated). */
+  assert.equal(Object.keys(APPROX).length, 134, "record count moved");
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -397,7 +398,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 89, "stated count moved");   /* v8.46: + 3 (P5g4c); v8.45: + 3 (P5g4b); v8.44: + 1 (P5g4); v8.41: + 11 (P5g3); v8.40: + 2 (P5g2); v8.39: + 3 (P5g1); v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 90, "stated count moved");   /* v8.48: + 1 (P5g5); v8.46: + 3 (P5g4c); v8.45: + 3 (P5g4b); v8.44: + 1 (P5g4); v8.41: + 11 (P5g3); v8.40: + 2 (P5g2); v8.39: + 3 (P5g1); v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -1826,6 +1827,21 @@ probe("exchange-never-printed", () => {
   assert.deepEqual(namesWhere(/\bexchange/i), [], "a card exchanges (CR 8.5.49): build it");
 });
 
+probe("tokens-the-pool-never-makes", () => {
+  /* P5g5 (CR 8.6): the 20 token definitions no pinned pool card makes. A new maker: add it to test/cr8g.test.js's MADE. */
+  /* Pinned here: CR 8.6.1, CR 8.6.4, CR 8.6.5, CR 8.6.6, CR 8.6.7, CR 8.6.9, CR 8.6.13, CR 8.6.14, CR 8.6.15, CR 8.6.18,
+     CR 8.6.23, CR 8.6.24, CR 8.6.25, CR 8.6.29, CR 8.6.32, CR 8.6.33, CR 8.6.34, CR 8.6.36, CR 8.6.37, CR 8.6.38. */
+  assert.ok(pool().length > 800, "fixture: the pool scan reads nothing (re-aim this probe)");
+  const CR = require("../data/cr.js");
+  const never = CR.rows.filter(r => /^8\.6\.\d+$/.test(r.r) && APPROX["tokens-the-pool-never-makes"].cr.split(" ").includes(r.r));
+  assert.equal(never.length, 20, "the record's rule list moved");
+  for(const r of never){
+    const nm = r.n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.deepEqual(namesWhere(new RegExp("\\b(creates?|equip)\\b[^.]*\\b" + nm + " token", "i")), [],
+      r.n + " is made by a pool card now (CR " + r.r + "): drive it in test/cr8g.test.js");
+  }
+  assert.ok(namesWhere(/\bcreates? a Runechant token/i).length, "fixture: the scan no longer sees a maker it should");
+});
 probe("one-game-two-seats", () => {
   const g = table();
   assert.equal(g.sides.length, 2);

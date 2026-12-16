@@ -1,3 +1,14 @@
+## v8.48 — CR 8.6 guarded: the 38 token definitions (P5g5); chapter 8 of the CR closed
+
+- **Every token a precon or its hero makes is the token the CR defines.** Eighteen can be made (Runechant, Spectral
+  Shield, Frostbite, Gold, Might, Vigor, Agility, the diseases, Briar's two Embodiments, the Graphene Chelicera, …):
+  `test/cr8g.test.js` checks each minted record's supertypes, subtypes, power, life and every ability the CR quotes.
+  Five printings word an ability differently from the CR's older line (Seismic Surge, both Embodiments, Frostbite,
+  Frailty); each pair is pinned verbatim with why they mean the same, so a reprint that changes the meaning turns red.
+- The other twenty (Quicken, Copper, the Soul demons, Silver, Ash, …) no pool card makes: the stated record
+  `tokens-the-pool-never-makes`, its probe scanning the whole pinned pool, heroes included. CR-COVERAGE: GAP 0.
+- No behaviour change: no record disagreed with its definition.
+
 ## v8.47 — the look-back (P19c): a foe's non-attack play stands on the stage centre
 
 - **REVIEW-4 #6 / REVIEW-5 #7 closed.** When the card on the chain is a non-attack from the stack (the foe's Read the Runes,

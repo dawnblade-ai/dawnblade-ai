@@ -2494,7 +2494,17 @@ function makeEffects(ctx){
             in the arena."
          CR 8.5.2c (verbatim): "A token enters the arena under the control of the player instructed to create it. If
             the token is created in a zone owned by a player, the token enters that zone under the control of that
-            player." */
+            player."
+         THE TOKEN DEFINITIONS (P5g5): the token minted is the pinned database record, never the CR's wording. Each
+         one a precon makes agrees with its definition (driven in test/cr8g.test.js): CR 8.6.2 Seismic Surge, CR 8.6.3
+         Runechant, CR 8.6.8 Spectral Shield, CR 8.6.10 Frostbite, CR 8.6.11
+         and CR 8.6.12 the Embodiments (Briar), CR 8.6.16 Gold, CR 8.6.17 Ponder, CR 8.6.19 Bloodrot
+         Pox, CR 8.6.20 Frailty, CR 8.6.21 Inertia, CR 8.6.22 Courage, CR 8.6.26 Might, CR 8.6.27 Vigor, CR 8.6.28
+         Agility, CR 8.6.30 Graphene Chelicera (equipped, `equipTok`), CR 8.6.31 Fealty, CR 8.6.35 Confidence.
+         CR 8.6.3 (verbatim): "A Runechant token is a token with the name "Runechant," the subtype aura, and the
+            triggered-static ability "When you play an attack action card or activate a weapon attack, destroy this
+            and deal 1 arcane damage to target opposing hero."" The other 20 no pool card makes:
+            `tokens-the-pool-never-makes` (tools/approx.js). */
       else if(k==="token"){
         /* CR 1.3.1a (verbatim): "The owner of a card is ... the player instructed to create it or otherwise put it into
            the game." CR 1.3.1b: it has a controller once in the arena, its owner as it enters. So the token goes to the

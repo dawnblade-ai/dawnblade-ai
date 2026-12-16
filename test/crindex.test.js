@@ -222,11 +222,14 @@ test("crindex — the verdict counts are pinned", () => {
      equip, transcend, retrieve, return to the brood): each cited at its engine site (`game.equipWhy` for 8.5.41b/c) and
      driven in test/cr8f.test.js (a retrieve into a full pair of hands FIXED); the four drill-only are 8.5.25b, 8.5.25d,
      8.5.36 and 8.5.49, named by the `become-only-the-brood`, `transform-never-asked` and `exchange-never-printed` probes. */
-  assert.equal(rs.length, 864, "the number of distinct CR rules this project cites moved");
+  /* 864 -> 903, 728 -> 746 guarded and 133 -> 154 drill-only AT v8.48 (P5g5, CR 8.6, the 38 token definitions; ch. 8
+     closed): the 18 a precon or its hero makes are cited at the token op and driven in test/cr8g.test.js; the 20 no
+     pool card makes, and CR 8.6 itself, are drill-only, named by the `tokens-the-pool-never-makes` probe. */
+  assert.equal(rs.length, 903, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  728, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  746, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 133, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 154, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

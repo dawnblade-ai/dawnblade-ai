@@ -1024,6 +1024,17 @@ const APPROX = {
   claim:"No two objects ever swap zone, visibility and control: the table has no exchange.",
   why:"No pool card prints exchange; the probe pins it."},
 
+"tokens-the-pool-never-makes": {
+  status:"stated", cr:"CR 8.6.1 CR 8.6.4 CR 8.6.5 CR 8.6.6 CR 8.6.7 CR 8.6.9 CR 8.6.13 CR 8.6.14 CR 8.6.15 "+
+     "CR 8.6.18 CR 8.6.23 CR 8.6.24 CR 8.6.25 CR 8.6.29 CR 8.6.32 CR 8.6.33 CR 8.6.34 CR 8.6.36 CR 8.6.37 CR 8.6.38",
+  board:"both", since:"v8.48", swept:"v8.48",
+  claim:"Twenty of the CR's 38 token definitions are never checked against the record the table would mint: "+
+        "Quicken, Copper, Zen State, the three Soul demons, Soul Shackle, Silver, Ash, Aether Ashwing, "+
+        "Spellbane Aegis, Eloquence, the Hyper Driver token, Cintari Sellsword, Golden Cog, Goldkiss Rum, Bait, "+
+        "Toughness, Sigil of Fate and Lightning Flow.",
+  why:"No pinned pool card creates or equips one (a Hyper Driver in the pool is the action card, and Lightning Flow "+
+      "is only a keyword's name there); the eighteen a precon or its hero makes are driven in test/cr8g.test.js. The probe pins it."},
+
 "attack-queue-never-filled": {
   status:"stated", cr:"CR 3.15.7a CR 3.15.7b CR 3.15.7c CR 3.15.7d CR 3.15.7f", board:"both", since:"v8.28", swept:"v8.28",
   claim:"The table keeps no attack queue: when both seats pass on a held attack it goes from the stack straight to "+
