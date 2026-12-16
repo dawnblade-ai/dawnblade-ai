@@ -1002,6 +1002,28 @@ const APPROX = {
   why:"The probe pins that Prime the Crowd is the pool's only card naming Revered or a cheer, and that the parser files "+
       "its cheer as a no-op."},
 
+"become-only-the-brood": {
+  status:"stated", cr:"CR 8.5.25b CR 8.5.25c CR 8.5.25d", board:"both", since:"v8.46", swept:"v8.46",
+  claim:"The pool's only become is Arakni, Web of Deceit's \"you become a random Agent of Chaos\", and no card copies. "+
+        "So a reference never carries a parameter chosen when it was played (an Agent is a printed hero card), its "+
+        "copyable values never change after the become (nothing in the pool edits a hero's printed line), and a seat "+
+        "is never asked to become the Agent it already is: every Agent returns to the brood first (effects.js "+
+        "`beginEndPhase` step 9).",
+  why:"The probe pins that \"become\" and \"copy\" print on Web of Deceit and Trap-Door only (Trap-Door's is a trigger "+
+      "on becoming, refused by name), and that every Agent prints the return to the brood."},
+
+"transform-never-asked": {
+  status:"stated", cr:"CR 8.5.36 CR 8.5.36a CR 8.5.36b CR 8.5.36c CR 8.5.36d", board:"both", since:"v8.46", swept:"v8.46",
+  claim:"No card at this table transforms: nothing is put under a permanent as a transformation, and no token is "+
+        "created to transform into.",
+  why:"The pool's two cards that print transform are Levia's inventory Demi-Heroes (Blasmophet, Levia Consumed; Levia, "+
+      "Redeemed), and no precon lists them (`inventory-outside-the-game`). The probe pins both."},
+
+"exchange-never-printed": {
+  status:"stated", cr:"CR 8.5.49 CR 8.5.49a CR 8.5.49b", board:"both", since:"v8.46", swept:"v8.46",
+  claim:"No two objects ever swap zone, visibility and control: the table has no exchange.",
+  why:"No pool card prints exchange; the probe pins it."},
+
 "attack-queue-never-filled": {
   status:"stated", cr:"CR 3.15.7a CR 3.15.7b CR 3.15.7c CR 3.15.7d CR 3.15.7f", board:"both", since:"v8.28", swept:"v8.28",
   claim:"The table keeps no attack queue: when both seats pass on a held attack it goes from the stack straight to "+

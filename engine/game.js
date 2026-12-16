@@ -123,6 +123,25 @@ const handsUsed = cards => (cards || [])
   .reduce((a, c) => a + slotOf(c).h, 0);
 const handsFree = cards => HANDS - handsUsed(cards);
 
+/* CAN THIS BE EQUIPPED NOW? (P5g4c) — the one answer for every runtime equip: a token an effect equips, and a card a
+   retrieve brings back. null = yes; otherwise the reason, in player words.
+   CR 8.5.41b (verbatim): "An object can only be equipped if it has one of the following subtypes: 1H, 2H, Arms,
+      Chest, Heads, Legs, Off-Hand, or Quiver."
+   CR 8.5.41c (verbatim): "An object can only be equipped to a zone if the zone is empty and it is not already
+      equipped to a zone of the same type. If a rule or effect requires an object to be equipped to two or more
+      zones, all of those zones must be empty."
+   A two-hander is the "two or more zones": it needs both hands free. The weapon zones are the hands (`handsFree`); an
+   armour piece needs its own zone empty. A destroyed piece holds no zone (it is filed by the end of its resolution). */
+const EQUIP_SUBTYPES = /\b(1h|2h|arms|chest|head|heads|legs|off-hand|quiver)\b/i;
+function equipWhy(gear, c){
+  const t = (c && c.tt) || "";
+  if(!EQUIP_SUBTYPES.test(t) && !((c && c.ty) || []).some(w => EQUIP_SUBTYPES.test(String(w))))
+    return "it has no subtype that can be equipped";
+  const sl = slotOf(c), live = (gear || []).filter(g => g && !g.destroyed);
+  if(sl.h > 0) return sl.h > handsFree(live) ? "no free hand" : null;
+  return live.some(g => slotOf(g).z === sl.z) ? "its " + sl.lab + " zone is taken" : null;
+}
+
 /* A SEAT AND ITS VERB, AGREEING (v4.15). Seat 0 is literally named
    "You" (v2.83), so a feed line that NAMES the seat and then uses a
    third-person verb reads "You controls no ally". `isSecondPerson` was
@@ -630,7 +649,7 @@ function resetLeavers(game){
   return sides ? Object.assign({}, game, {sides}) : game;
 }
 
-return {parseDeck, gearDef, gearDeclareWhy, gearBlockApply, slotOf, HANDS, handsUsed, handsFree,
+return {parseDeck, gearDef, gearDeclareWhy, gearBlockApply, slotOf, HANDS, handsUsed, handsFree, equipWhy,
   isSecondPerson, thirdPerson, svName, sv, spName, sp, typeAbbr, pipParts, pipWords,
         ARMOR_SLOTS, exposedZones, hasExposedZone,
         isAlly, allyBaseLife, allyLife, isAttackable,

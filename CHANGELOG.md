@@ -1,3 +1,19 @@
+## v8.46 — CR 8.5.25–8.5.52 guarded: become, create a card, equip, transcend, retrieve, return to the brood (P5g4c)
+
+- **A retrieve fix (CR 8.5.51a).** Pick Up the Point and Up Sticks and Run offered a dagger from the graveyard even with
+  both hands holding a weapon (one Mark of the Huntsman and a Graphene Chelicera), so Arakni could pay {r} for a third
+  weapon. A card that cannot be equipped is no longer offered, so its {r} is never asked. `game.equipWhy` is now the
+  one answer for a token equip and a retrieve: an equipment subtype (CR 8.5.41b) and an empty zone (CR 8.5.41c).
+- **Six effect keywords, asked of the engine.** Each quoted verbatim at its site and driven in the new
+  `test/cr8f.test.js` (10 drills; sabotage of the fix and of the equip check both caught): Arakni becoming an Agent
+  takes the Agent's printed line instead of hers and keeps her life (8.5.25, 25a, 25e) and returning to the brood brings
+  hers back (8.5.52); Pouncing Paws' Crouching Tiger is the printed card, new, and counts as created (8.5.40); an
+  equipped token goes into its subtype's zone, is not made at all when it cannot be equipped, and frees its hand when
+  it ceases to exist (8.5.41); A Drop in the Ocean transcends to its owner's hand as Inner Chi (8.5.48).
+- **Three ledger records** for what the pool never asks: `become-only-the-brood` (8.5.25b–d), `transform-never-asked`
+  (8.5.36, Levia's inventory cards are in no precon), `exchange-never-printed` (8.5.49).
+- CR chapter 8 GAP: 68 → 38 (`node tools/cr-census.js`); section 8.5 has no GAP left. Next: 8.6 (P5g5).
+
 ## v8.45 — CR 8.5.34–8.5.58 guarded: freeze, pitch, clash, amp, mark, steal, boo, sharpen (P5g4b)
 
 - **A clash fix (CR 8.5.45b).** A revealed card with no power, and an empty deck, scored 0, so a 0-power attack

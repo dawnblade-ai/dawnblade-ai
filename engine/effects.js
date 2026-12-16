@@ -2466,13 +2466,23 @@ function makeEffects(ctx){
         let rec = resolveEntry(db, {name:v, p:0, code:null, q:1});
         if(!rec.resolved){ n = L(n, `${srcName}: no card named "${v}" in the database — nothing equipped.`); return; }
         if(rec.dbName) rec = {...rec, name: rec.dbName};
+        /* EQUIP (P5g4c). Driven in test/cr8f.test.js.
+           CR 8.5.41 (verbatim): "Equip is a discrete effect. To equip an object, put the object into an equipment or
+              weapon zone as a permanent and it becomes equipped to that zone."
+           CR 8.5.41a (verbatim): "If no zone is specified, the object may be equipped to any zone determined by its
+              subtype." — `slotOf` reads the zone off the subtype; Spinneret names none.
+           CR 8.5.41d (verbatim): "If the specified object is a token keyword, create that token, then equip it. If the
+              token cannot be created or equipped, the effect fails."
+           CR 8.5.41e (verbatim): "If an object cannot be equipped, it does not become a permanent." — so both refusals
+              below return BEFORE the token is minted: no token is made, in the gear or anywhere else.
+           `G.equipWhy` is CR 8.5.41b's subtypes and 8.5.41c's empty zone, the same answer a retrieve asks. */
         if(!/\b(weapon|equipment)\b/i.test(rec.tt || "")){
           n = L(n, `${srcName}: ${rec.name} is not equipment — there is nowhere to equip it.`);
           return;
         }
-        const _need = G.slotOf(rec).h;
-        if(_need > G.handsFree(act(n).gear || [])){
-          n = L(n, `${act(n).name}: no free hand for ${rec.name} — it stays unequipped.`);
+        const _why = G.equipWhy(act(n).gear || [], rec);
+        if(_why){
+          n = L(n, `${act(n).name}: ${_why === "no free hand" ? "no free hand for " + rec.name : rec.name + " cannot be equipped — " + _why} — it stays unequipped.`);
           return;
         }
         const piece = BD.equipPiece({...rec, uid:"tok"+tokSeq(), used:false});
@@ -2816,6 +2826,19 @@ function makeEffects(ctx){
            a card he cannot pay for is not a legal choice at all. With no
            counters the filter admits nothing and `buildPrompt` returns
            null, so the sheet politely skips itself. */
+        /* RETRIEVE (P5g4c): a card that cannot be equipped now is not offered, so its {r} is never asked for — and
+           with none to offer the sheet skips itself. Driven in test/cr8f.test.js. Before P5g4c a dagger came back
+           into a third hand (both hands held a weapon: a Graphene Chelicera beside the other Mark).
+           CR 8.5.51 (verbatim): "Retrieve is a discrete effect. To retrieve a card, the player may pay {r} to equip
+              the card."
+           CR 8.5.51a (verbatim): "The card must exist and be able to be equipped for the player to pay {r}. If the
+              player cannot equip the card, they cannot choose to pay {r}." — `G.equipWhy`, the token equip's answer. */
+        if(v && v.to === "gear" && v.zone === "grave"){
+          const gear = act(n).gear || [];
+          const no = (act(n).grave || []).filter(c => c && G.equipWhy(gear, c)).map(c => c.uid);
+          if(no.length) spec.filter = Object.assign({}, spec.filter,
+            {notUids: ((spec.filter && spec.filter.notUids) || []).concat(no)});
+        }
         if(v && v.ctrSpend){
           const held = ((act(n).counters.hero||{})[v.ctrSpend]) || 0;
           spec.filter = Object.assign({}, spec.filter, {arcLe: held});
@@ -3116,6 +3139,17 @@ function makeEffects(ctx){
         const _it = intimidateFoe(n); n = _it.game;
         n = L(n, `${srcName}: intimidate — ${_it.note}`);
       }
+      /* CREATE A CARD (P5g4c): Pouncing Paws' Crouching Tiger, made in the banished zone. Driven in test/cr8f.test.js.
+         CR 8.5.40 (verbatim): "Create is a discrete effect. To create a card in a zone, produce the specified card and
+            put it in that zone."
+         CR 8.5.40a (verbatim): "The properties of a created card, specified by name (and pitch if any), are defined by
+            the properties printed on that card." — the database record, never a hand-written stat line.
+         CR 8.5.40b (verbatim): "A card that is created does not exist before being created. The created card does not
+            have to be included in a player's card-pool to be created." — a fresh uid; the deck list is never asked.
+         CR 8.5.40c (verbatim): "A card is put into the zone as it is created. Effects that trigger from the card
+            entering the zone trigger as though the card was created first, then entered the zone. If an effect
+            applies to the created card as it is created, it applies to it as it enters the zone." — the play-this-turn
+            stamp rides in on the card itself, and `hist.made` (Fluid Motion's "if you've created a card") counts it. */
       else if(k==="mkBanish"){
         const rec = resolveEntry(db, {name:v, p:0, code:null, q:1});
         if(!rec.resolved){ n = L(n, `${srcName}: no card named "${v}" in the database.`); return; }
@@ -6657,6 +6691,10 @@ function makeEffects(ctx){
          unset stash, `undefined === undefined`, and never be filed —
          which is exactly what the first draft did to every uid-less
          fixture in the suite. */
+      /* CR 8.5.48 (verbatim): "Transcend is a discrete effect. To transcend, the transcend source is put into its
+            owner's hand with its back-face active." CR 8.5.48a (verbatim): "The player that controls the effect is
+            considered to have transcended." — `hist.trans`, which Second Tenet of Chi: Wind asks (P5g4c;
+            test/cr8f.test.js). */
       const _ret = n._returnSelf != null && n._returnSelf === card.uid;
       const _offGrave = !!n._transcended || _ret;
       if(n._transcended){
@@ -11945,7 +11983,9 @@ function sweepGear(game, seat){
      for both, and one mark says which. */
   /* A TOKEN IN THE GEAR ZONE (an equipped Graphene Chelicera, v4.15) is
      in the arena, so destroying or banishing it makes it cease to exist
-     rather than filing it (v5.16). */
+     rather than filing it (v5.16).
+     CR 8.5.41f (verbatim): "If an equipped object ceases to exist, it is no longer equipped to any zones." — it
+     leaves `gear` here and is filed nowhere, so its hand is free again (test/cr8f.test.js). */
   const banished = gone.filter(g => g._banished && !P.ceasesToExist(g, "banish"));
   const destroyed = gone.filter(g => !g._banished && !P.ceasesToExist(g));
   me.grave = [...destroyed.map(g => Object.assign({}, g, {_gy: game.turn})), ...(sd.grave || [])];
@@ -12440,6 +12480,20 @@ function beginEndPhase(game, seat, db){
      THE PICK COMES OUT OF THE SEEDED STREAM and the rng is stored back
      (v2.26): two peers replaying one log must become the same Agent, and
      a forgotten store-back repeats the last draw forever.
+
+     THE CR'S WORDS FOR IT (P5g4c; driven in test/cr8f.test.js):
+     CR 8.5.25 (verbatim): "Become/Copy is a continuous effect. To become/copy a reference, the object loses all
+        existing properties and gets all of the copyable properties of the specified reference."
+     CR 8.5.25a (verbatim): "The copyable properties of a card are determined by the printed properties on that card -
+        properties that are derived from printed properties (abilities, type, supertypes, subtypes) are not duplicated
+        (doubled up) on the object." — `heroAbilities` reads the Agent's PRINTED line, and REPLACES the ability half:
+        Arakni's own passive is gone, not doubled up beside the Agent's.
+     CR 8.5.25e (verbatim): "If the reference has a copyable property with a value of *, the become/copy effect defines
+        the value to be same as the corresponding printed property of the original object, or 0 if the object did not
+        have that property." — every Agent prints life "*" and so keeps Arakni's; life total and intellect are untouched.
+     CR 8.5.52 (verbatim): "Return to the Brood is a discrete effect. To return to the brood, existing become/copy
+        effects that apply to the player's hero cease to exist." — `_brood` restores the home hero's ability half.
+     8.5.25b-d are never asked here: tools/approx.js `become-only-the-brood`.
 
      `_brood` REMEMBERS WHO YOU WERE. It is on the BUILD rather than the
      side, because everything it restores is a build field — and a side
