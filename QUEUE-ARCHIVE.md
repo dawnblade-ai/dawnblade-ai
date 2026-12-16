@@ -8037,3 +8037,26 @@ it in the background to a file and wait with one until-loop; `--only states` + `
 close with quoted CR text and a scene each (P5g1–3's pattern; quotes at `effects.js` `runOps` sites; `tools/approx.js` for the unsettled).
 **THEN** P5g5 (8.6, 38 GAP, opus · medium); then **P19c the look-back (sonnet · medium)**; then the PILOT pass (opus high, an A/B per loser
 seat, SPX gates) — or P18 the moment the user picks a T12 drawing.
+
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 127 — CEO session_013xG9xCSBgrTJTNXbxHaPMm, 2026-12-16, at v8.46)
+
+**MODEL: sonnet · EFFORT: medium · NOW: P19c — the look-back: drive every screen on real art, compare to Melee's flow, fix what stands alone, write REVIEW-6.**
+
+**STANDING CADENCE (user 2026-12-15/16, CEO default):** after every 3 engine/rules threads, one LOOK-BACK thread (sonnet · medium: drive
+every screen on real art, compare to Melee's flow, fix what stands alone, update REVIEW-N). Count since P19b: P5g4 (1) → P5g4b (2) →
+P5g4c (3) ✅ → **P19c the look-back (now)** → P5g5 (1) → … P19c works from `docs/crescendo/REVIEW-5.md` (main): item 7 (line 48, the
+chain card left of centre when nothing is on its right) is the only open item; REVIEW-4 #3 (name plate clamped) is unmeasured on a real
+iPhone. Drives: `tools/ui-drive.js`, `tools/ui-flow-drive.js`, `tools/ui-circuit-drive.js` (393×852, Chromium + WebKit; WebKit setup in
+the TOOLBOX). Write `docs/crescendo/REVIEW-6.md` in REVIEW-5's shape (Melee's five points, items ranked with boxes, "Good, keep"). UI only:
+no engine, parser, AI or server change in this thread (a rules finding goes in the handoff for an opus thread). Ship v8.47 if anything
+changed; the server must still match (`node tools/supabase-deploy.js --dry-run`).
+
+**DONE (handoff 127): P5g4c, v8.46 LIVE.** CR 8.5.25–8.5.52 (30 rules) closed: become (the brood), create a card, equip, transcend,
+retrieve, return to the brood — each quoted at its site (`effects.js`; 8.5.41b/c in the new `game.equipWhy`) and driven in the new
+`test/cr8f.test.js` (10 drills; sabotage of the fix and of the equip check both caught). **One real fix:** a retrieve (Pick Up the Point,
+Up Sticks and Run) offered a graveyard dagger with both hands holding a weapon (a Mark beside a Graphene Chelicera), so Arakni paid {r}
+for a third weapon; CR 8.5.51a: a card that cannot be equipped cannot be paid for. `equipWhy` is now the one answer for a token equip and a
+retrieve. Three stated ledger records + probes: `become-only-the-brood` (8.5.25b–d), `transform-never-asked` (8.5.36, Levia's inventory
+cards), `exchange-never-printed` (8.5.49). **Section 8.5 has no GAP left; ch. 8 GAP 68 → 38** (all in 8.6). Gate: 5442 pass, 0 fail, 5
+skipped; scenes, fairness, chaos clean; play 816 games, 0 refusals/violations/stalls (1 draw). Server v8.46 (version 440); livecheck ALL PASS.
+

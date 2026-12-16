@@ -5,35 +5,28 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 127 — CEO session_013xG9xCSBgrTJTNXbxHaPMm, 2026-12-16, at v8.46)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 128 — CEO session_013xG9xBh1dXxtDUo3a5RsPy, 2026-12-16, at v8.47)
 
-**MODEL: sonnet · EFFORT: medium · NOW: P19c — the look-back: drive every screen on real art, compare to Melee's flow, fix what stands alone, write REVIEW-6.**
+**MODEL: opus · EFFORT: medium · NOW: P5g5 — CR 8.6.1–8.6.38, the token definitions (closes chapter 8). Plan is below.**
 
-**STANDING CADENCE (user 2026-12-15/16, CEO default):** after every 3 engine/rules threads, one LOOK-BACK thread (sonnet · medium: drive
-every screen on real art, compare to Melee's flow, fix what stands alone, update REVIEW-N). Count since P19b: P5g4 (1) → P5g4b (2) →
-P5g4c (3) ✅ → **P19c the look-back (now)** → P5g5 (1) → … P19c works from `docs/crescendo/REVIEW-5.md` (main): item 7 (line 48, the
-chain card left of centre when nothing is on its right) is the only open item; REVIEW-4 #3 (name plate clamped) is unmeasured on a real
-iPhone. Drives: `tools/ui-drive.js`, `tools/ui-flow-drive.js`, `tools/ui-circuit-drive.js` (393×852, Chromium + WebKit; WebKit setup in
-the TOOLBOX). Write `docs/crescendo/REVIEW-6.md` in REVIEW-5's shape (Melee's five points, items ranked with boxes, "Good, keep"). UI only:
-no engine, parser, AI or server change in this thread (a rules finding goes in the handoff for an opus thread). Ship v8.47 if anything
-changed; the server must still match (`node tools/supabase-deploy.js --dry-run`).
+**STANDING CADENCE (user 2026-12-15/16, CEO default):** one LOOK-BACK thread (sonnet · medium) after every 3 engine/rules threads. P19c is
+DONE; the count restarts: **P5g5 (1)** → PILOT pass / next rules thread (2) → (3) → look-back P19d (works from `docs/crescendo/REVIEW-6.md`, main).
 
-**DONE (handoff 127): P5g4c, v8.46 LIVE.** CR 8.5.25–8.5.52 (30 rules) closed: become (the brood), create a card, equip, transcend,
-retrieve, return to the brood — each quoted at its site (`effects.js`; 8.5.41b/c in the new `game.equipWhy`) and driven in the new
-`test/cr8f.test.js` (10 drills; sabotage of the fix and of the equip check both caught). **One real fix:** a retrieve (Pick Up the Point,
-Up Sticks and Run) offered a graveyard dagger with both hands holding a weapon (a Mark beside a Graphene Chelicera), so Arakni paid {r}
-for a third weapon; CR 8.5.51a: a card that cannot be equipped cannot be paid for. `equipWhy` is now the one answer for a token equip and a
-retrieve. Three stated ledger records + probes: `become-only-the-brood` (8.5.25b–d), `transform-never-asked` (8.5.36, Levia's inventory
-cards), `exchange-never-printed` (8.5.49). **Section 8.5 has no GAP left; ch. 8 GAP 68 → 38** (all in 8.6). Gate: 5442 pass, 0 fail, 5
-skipped; scenes, fairness, chaos clean; play 816 games, 0 refusals/violations/stalls (1 draw). Server v8.46 (version 440); livecheck ALL PASS.
+**DONE (handoff 128): P19c, v8.47 LIVE.** Every screen driven on real art, Chromium + WebKit, four sizes: flow 161 PASS, Field 184 PASS, table
+drive clean (two 30 s `page.goto` timeouts at 375x548 when three drives share the box — run them one at a time, each `timeout 170`-per-section
+`--only t1|states4|play`, and they PASS). **One fix:** a foe's non-attack play on the chain hung left of centre (REVIEW-4 #6 / REVIEW-5 #7); the
+model marks it `chain.lone`, `.atk.lone` centres it (`ui/model.js`, `ui/table.js:122`, `ui/table.css`); the play drive asserts every such frame
+within 3 px (556 frames, 0 off). `docs/crescendo/REVIEW-6.md` written (items: #1 fixed; #2 REVIEW-4 #3 the name plate, needs a real iPhone).
+Gate: 5442 pass, 0 fail, 5 skipped; scenes 179 passing; livecheck ALL PASS; server v8.47 deployed. No rules finding this thread.
+**Drive tip:** the full `ui-drive.js` (no `--only`) takes >10 min here; run `--only t1`, `states4`, `play` separately, in the background.
 
-**P5g5 (opus · medium), after P19c:** CR 8.6.1–8.6.38 are the 38 token DEFINITIONS (`awk '/^\*\*GAP/,0' CR-COVERAGE.md | grep -E "^\| 8\.6"`).
+**P5g5 plan (opus · medium):** CR 8.6.1–8.6.38 are the 38 token DEFINITIONS (`awk '/^\*\*GAP/,0' CR-COVERAGE.md | grep -E "^\| 8\.6"`).
 All 38 names resolve in the cached card DB; first check which the pinned pool (`data/pool.js`) and the precons make. Pattern: one census drill
 in a new `test/cr8g.test.js` that, for each token the table can make, asserts the database record's type, subtype and ability text agree with
 the CR's definition (cite every 8.6.N in the test name), the quote at the token op (`effects.js:2498`, `k==="token"`), and one stated
 record + probe for the tokens no precon can make (`tokens-the-pool-never-makes`). Then `node tools/crindex.js`, `node tools/cr-census.js`,
 re-pin `test/crindex.test.js` (three counts at ~:222) and `test/approx.test.js` (record count ~:326, stated count ~:400). That closes ch. 8.
-**THEN** P5g5 (8.6, 38 GAP, opus · medium); then the PILOT pass (opus high, an A/B per loser
+**THEN** the PILOT pass (opus high, an A/B per loser
 seat, SPX gates) — or P18 the moment the user picks a T12 drawing.
 **W1 bar still NOT MET:** CR ch. 8 38 GAP (P5g5) · 23 PILOT verdicts (`grep "— PILOT" MATCHUPS.md`) · the user's iPhone checklist
 (`docs/IPHONE-CHECKLIST.md` on main, incl. the T12 pick for J43/J45). CEO default (user may overrule): W1 slips into W2's first days
@@ -47,7 +40,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P13e ✅ (v8.32; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34) → T5a ✅ (v8.35) → T5b ✅ (v8.36; T5 closed) → P15 ✅ (v8.37: the Tutorial leads) → P16a ✅ (v8.38: the table sweep, 5/5) → P16b ✅ (mock) → P17 ✅ (bar measured, not met) → P5g1 ✅ (v8.39: ch. 8.0–8.2 closed; DR vs ally fixed) → P5g2 ✅ (v8.40: ch. 8.3–8.4 closed; a swing at a missing target refused) → P5g3 ✅ (v8.41: 8.5.1–8.5.19 closed) → P19 ✅ (v8.42: the duel; REVIEW-5) → P19b ✅ (v8.43: one tap less) → P5g4 ✅ (v8.44: 8.5.20–31) → P5g4b ✅ (v8.45: 8.5.34–58; clash fix) → P5g4c ✅ (v8.46: 8.5.25–52; retrieve fix) → **P19c** (look-back) → P5g5 → PILOT …
+RUN ORDER: … P13e ✅ (v8.32; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34) → T5a ✅ (v8.35) → T5b ✅ (v8.36; T5 closed) → P15 ✅ (v8.37: the Tutorial leads) → P16a ✅ (v8.38: the table sweep, 5/5) → P16b ✅ (mock) → P17 ✅ (bar measured, not met) → P5g1 ✅ (v8.39: ch. 8.0–8.2 closed; DR vs ally fixed) → P5g2 ✅ (v8.40: ch. 8.3–8.4 closed; a swing at a missing target refused) → P5g3 ✅ (v8.41: 8.5.1–8.5.19 closed) → P19 ✅ (v8.42: the duel; REVIEW-5) → P19b ✅ (v8.43: one tap less) → P5g4 ✅ (v8.44: 8.5.20–31) → P5g4b ✅ (v8.45: 8.5.34–58; clash fix) → P5g4c ✅ (v8.46: 8.5.25–52; retrieve fix) → P19c ✅ (v8.47: REVIEW-6; lone chain card centred) → **P5g5** → PILOT …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -55,10 +48,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two. · the Review's price as a coaching drill: replay the costliest choice and let the player try again.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 127: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 128: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43+J45 (mock ready: table-12-chain.html, awaiting the user's pick), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.46** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.46. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.47** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.47. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
