@@ -8195,3 +8195,35 @@ retrieve. Three stated ledger records + probes: `become-only-the-brood` (8.5.25b
 cards), `exchange-never-printed` (8.5.49). **Section 8.5 has no GAP left; ch. 8 GAP 68 → 38** (all in 8.6). Gate: 5442 pass, 0 fail, 5
 skipped; scenes, fairness, chaos clean; play 816 games, 0 refusals/violations/stalls (1 draw). Server v8.46 (version 440); livecheck ALL PASS.
 
+
+
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 130 — CEO session_013xG9xAQ2PnHvrDMx8ToWJw, 2026-12-16, at v8.49)
+
+**MODEL: opus · EFFORT: medium · NOW: P18 — build the chain picker A + B (J43/J45) on play.html. Plan is below.**
+
+**STANDING CADENCE (user 2026-12-15/16, CEO default):** one LOOK-BACK thread (sonnet · medium) after every 3 engine/rules threads.
+Count since P19c: P5g5 (1) ✅ → PILOT-1 (2) ✅ → **P18 (3)** → look-back P19d (works from `docs/crescendo/REVIEW-6.md`, main).
+
+**THE USER (2026-12-16, in chat):** "I don't understand the iPhone checklist or the choice you want me to make — see if you can make an
+executive decision or request new permissions to finish the checklist. Otherwise, keep a running 'tester job aid' that I will request
+before my next testing session." → **`docs/TESTER-JOB-AID.md` (main) is that aid. EVERY thread that ships something only a real phone can
+check ADDS ONE PLAIN LINE to its "Try these" table** (do this / right when / version). Never ask the user to pick between options: decide,
+mark it "CEO default", list it under "Decided for you". When the user asks for the job aid, send that file (SendUserFile). No permission
+reaches an iPhone from the container (WebKit at 393x852 is already done), so its lines wait for the user's session.
+
+**DONE (handoff 130): PILOT-1, v8.49 LIVE.** Lyath's misplay family = OVER-BLOCKS FROM A PRINTED WALL: `sparring.js` `wallOf` summed printed
+defence; Blade Beckoner Helm/Plating (+1{d} vs a weapon attack) made her declare all five pieces + a hand card at Dawnblade 6 (wall 9). Now
+`wallOf(sd, g, seat)` reads `judge.defValueNow` (gate `SPXWALLLIVE`, a `seatGate`, `WALLLIVE_SEATS = ["lyath"]`, ~:222, :527). MEASURED, her
+seat, 24 seeds, 384 games: wins 84 -> 85 (0-11: 44 -> 48; 12-23: 40 -> 37, noise); over-blocks 26 -> 21 (16 foes, 2 seeds). Her remaining
+over-blocks are the LETHAL/REACH family (hp 1-4: "Block with everything" plus Dorinthea's pump reach), a measured policy, left alone. Her
+losses are mostly not the blocks (MATCHUPS calls 9 of her cells DECK). **T12 DECIDED: A + B** (CEO default at the user's request).
+
+**P18 plan (opus · medium, UI only, no engine change):** build A (the chain rail: numbered links, who played each, which resolves first; the
+break = a dashed seam + "Chain closes: 2, then 1") + B (the red priority band, chevrons toward the holder, brass with no arrow at the break)
+from `docs/crescendo/mockups/table-12-chain.html` (CSS :30–41 `.rail`, the band's rules after it; at 375x548 drop A's title and B's words).
+Code: `ui/model.js` ~:206–250 (the stage: `rail`, `links`, `chain`) and :172 (`ctx.holder`, J34's life-bar glow; B adds, replaces nothing),
+`ui/table.js` ~:112–125 (stage markup), `ui/table.css` (grep the class names in every ui/*.css first, J48). Drive `tools/ui-drive.js --only
+play` and `states4` at 393x852 and 375x548, Chromium + WebKit: the rail and band cover neither the hand nor the step pill. Then ADD a job-aid
+line ("watch the chain: the numbered dots and the red arrow"). THEN the look-back P19d; then PILOT-2 = Blaze (opus · high).
+**Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all` (every seat with conditional-defence gear or hand cards).
+**Drive tip (UI threads):** the full `ui-drive.js` takes >10 min here; run `--only t1`, `states4`, `play` separately, in the background.

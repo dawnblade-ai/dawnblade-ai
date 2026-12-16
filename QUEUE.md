@@ -5,38 +5,37 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 130 — CEO session_013xG9xAQ2PnHvrDMx8ToWJw, 2026-12-16, at v8.49)
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 131 — CEO session_013xG9x9SrmsxUCNnE8EAfna, 2026-12-16, at v8.50)
 
-**MODEL: opus · EFFORT: medium · NOW: P18 — build the chain picker A + B (J43/J45) on play.html. Plan is below.**
+**MODEL: sonnet · EFFORT: medium · NOW: P19d — the look-back (3 threads since P19c: P5g5, PILOT-1, P18). UI/docs only; any fix it finds that needs engine code waits for PILOT-2.**
 
 **STANDING CADENCE (user 2026-12-15/16, CEO default):** one LOOK-BACK thread (sonnet · medium) after every 3 engine/rules threads.
-Count since P19c: P5g5 (1) ✅ → PILOT-1 (2) ✅ → **P18 (3)** → look-back P19d (works from `docs/crescendo/REVIEW-6.md`, main).
+Count since P19c: P5g5 (1) ✅ → PILOT-1 (2) ✅ → P18 (3) ✅ → **P19d (look-back)** → PILOT-2 Blaze (1) …
 
-**THE USER (2026-12-16, in chat):** "I don't understand the iPhone checklist or the choice you want me to make — see if you can make an
-executive decision or request new permissions to finish the checklist. Otherwise, keep a running 'tester job aid' that I will request
-before my next testing session." → **`docs/TESTER-JOB-AID.md` (main) is that aid. EVERY thread that ships something only a real phone can
-check ADDS ONE PLAIN LINE to its "Try these" table** (do this / right when / version). Never ask the user to pick between options: decide,
-mark it "CEO default", list it under "Decided for you". When the user asks for the job aid, send that file (SendUserFile). No permission
-reaches an iPhone from the container (WebKit at 393x852 is already done), so its lines wait for the user's session.
+**THE USER (2026-12-16):** wants no option sheets: decide, mark "CEO default", list under "Decided for you" in `docs/TESTER-JOB-AID.md`
+(main). EVERY thread that ships something only a real phone can check ADDS ONE PLAIN LINE to its "Try these" table (do this / right
+when / version). When the user asks for the job aid, send that file (SendUserFile). Line 7 (the chain rail + band) is new at v8.50.
 
-**DONE (handoff 130): PILOT-1, v8.49 LIVE.** Lyath's misplay family = OVER-BLOCKS FROM A PRINTED WALL: `sparring.js` `wallOf` summed printed
-defence; Blade Beckoner Helm/Plating (+1{d} vs a weapon attack) made her declare all five pieces + a hand card at Dawnblade 6 (wall 9). Now
-`wallOf(sd, g, seat)` reads `judge.defValueNow` (gate `SPXWALLLIVE`, a `seatGate`, `WALLLIVE_SEATS = ["lyath"]`, ~:222, :527). MEASURED, her
-seat, 24 seeds, 384 games: wins 84 -> 85 (0-11: 44 -> 48; 12-23: 40 -> 37, noise); over-blocks 26 -> 21 (16 foes, 2 seeds). Her remaining
-over-blocks are the LETHAL/REACH family (hp 1-4: "Block with everything" plus Dorinthea's pump reach), a measured policy, left alone. Her
-losses are mostly not the blocks (MATCHUPS calls 9 of her cells DECK). **T12 DECIDED: A + B** (CEO default at the user's request).
+**DONE (handoff 131): P18, v8.50 LIVE.** T12 A + B built on play.html (UI only). `ui/model.js` (after `walled`, ~:236) builds `crail`
+(the combat chain's `chainCards` by `by`, then stack layers not already a link, numbered; the newest `isNew`; "N resolves first" with a
+stack, else "N links"; shown from 2 entries; `brk` when nobody holds / close step) and `band` (`up` when `ctx.holder !== me`; `brk` brass).
+`ui/table.js` Stage renders `.crail` (a column: the row of links, the note under it, so a GO AGAIN tag on the attack is clear) / `.cbrk` /
+`.pband`; `ui/table.css` tail block (T12). Compact: rail left, links only; band a 14 px chevron strip. Drill: `test/ui-table.test.js`
+"T12" (AI game, every state; sabotaged: an inverted band fails). Drive: a scratch box drive (rail/band vs pill, ask, tray, hub, hit,
+stack, go-again, on-hit) at 393x852 + 375x548, Chromium + WebKit, 2 games each: 0 overlaps; `ui-drive.js --only play` + `states4` PASS.
+NOT SEEN in a drive: the band pointing UP (pace=0 skips the AI's holds; the drill covers it) and the brass break (the close step is
+settled before the page draws: the brass band likely never shows — P19d may judge whether a short "Chain closes" beat is worth adding).
 
-**P18 plan (opus · medium, UI only, no engine change):** build A (the chain rail: numbered links, who played each, which resolves first; the
-break = a dashed seam + "Chain closes: 2, then 1") + B (the red priority band, chevrons toward the holder, brass with no arrow at the break)
-from `docs/crescendo/mockups/table-12-chain.html` (CSS :30–41 `.rail`, the band's rules after it; at 375x548 drop A's title and B's words).
-Code: `ui/model.js` ~:206–250 (the stage: `rail`, `links`, `chain`) and :172 (`ctx.holder`, J34's life-bar glow; B adds, replaces nothing),
-`ui/table.js` ~:112–125 (stage markup), `ui/table.css` (grep the class names in every ui/*.css first, J48). Drive `tools/ui-drive.js --only
-play` and `states4` at 393x852 and 375x548, Chromium + WebKit: the rail and band cover neither the hand nor the step pill. Then ADD a job-aid
-line ("watch the chain: the numbered dots and the red arrow"). THEN the look-back P19d; then PILOT-2 = Blaze (opus · high).
+**P19d plan (sonnet · medium):** follow REVIEW-6's recipe (`docs/crescendo/REVIEW-6.md` :1–10): drive `tools/ui-drive.js --shots <dir>
+--art` (run `--only t1`, `states4`, `play`, `playrx` SEPARATELY in the background; the full drive is >10 min), `tools/ui-flow-drive.js`,
+`tools/ui-circuit-drive.js` at 375x548 · 393x852, Chromium + WebKit, real art. LOOK at the new chain rail + band in `playrx` shots with
+art (does the band hide the attack's power or the HIT FOR number? if so, CEO default: drop its opacity or move it to the seam under the
+wall). Write `docs/crescendo/REVIEW-7.md` (ranked items, each with its box measure), fix the top items that stand alone (UI only), each
+guarded in a drive. THEN PILOT-2 = Blaze (opus · high).
 **Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all` (every seat with conditional-defence gear or hand cards).
 **Drive tip (UI threads):** the full `ui-drive.js` takes >10 min here; run `--only t1`, `states4`, `play` separately, in the background.
 **W1 bar still NOT MET:** CR ch. 8 ✅ (v8.48) · 23 PILOT verdicts (Lyath's 5 answered, v8.49; `grep "— PILOT" MATCHUPS.md`) · the user's iPhone lines
-(`docs/TESTER-JOB-AID.md` on main; the T12 pick is decided). CEO default (user may overrule): W1 slips into W2's first days
+(`docs/TESTER-JOB-AID.md` on main; T12 built v8.50). CEO default (user may overrule): W1 slips into W2's first days
 as polish; multiplayer (D1) waits for the bar or the user's word.
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
@@ -47,7 +46,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P13e ✅ (v8.32; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34) → T5a ✅ (v8.35) → T5b ✅ (v8.36; T5 closed) → P15 ✅ (v8.37: the Tutorial leads) → P16a ✅ (v8.38: the table sweep, 5/5) → P16b ✅ (mock) → P17 ✅ (bar measured, not met) → P5g1 ✅ (v8.39: ch. 8.0–8.2 closed; DR vs ally fixed) → P5g2 ✅ (v8.40: ch. 8.3–8.4 closed; a swing at a missing target refused) → P5g3 ✅ (v8.41: 8.5.1–8.5.19 closed) → P19 ✅ (v8.42: the duel; REVIEW-5) → P19b ✅ (v8.43: one tap less) → P5g4 ✅ (v8.44: 8.5.20–31) → P5g4b ✅ (v8.45: 8.5.34–58; clash fix) → P5g4c ✅ (v8.46: 8.5.25–52; retrieve fix) → P19c ✅ (v8.47: REVIEW-6; lone chain card centred) → P5g5 ✅ (v8.48: CR ch. 8 closed) → PILOT-1 ✅ (v8.49: Lyath's live wall) → **P18 chain A+B** → P19d → PILOT-2 Blaze …
+RUN ORDER: … P13e ✅ (v8.32; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34) → T5a ✅ (v8.35) → T5b ✅ (v8.36; T5 closed) → P15 ✅ (v8.37: the Tutorial leads) → P16a ✅ (v8.38: the table sweep, 5/5) → P16b ✅ (mock) → P17 ✅ (bar measured, not met) → P5g1 ✅ (v8.39: ch. 8.0–8.2 closed; DR vs ally fixed) → P5g2 ✅ (v8.40: ch. 8.3–8.4 closed; a swing at a missing target refused) → P5g3 ✅ (v8.41: 8.5.1–8.5.19 closed) → P19 ✅ (v8.42: the duel; REVIEW-5) → P19b ✅ (v8.43: one tap less) → P5g4 ✅ (v8.44: 8.5.20–31) → P5g4b ✅ (v8.45: 8.5.34–58; clash fix) → P5g4c ✅ (v8.46: 8.5.25–52; retrieve fix) → P19c ✅ (v8.47: REVIEW-6; lone chain card centred) → P5g5 ✅ (v8.48: CR ch. 8 closed) → PILOT-1 ✅ (v8.49: Lyath's live wall) → P18 ✅ (v8.50: chain rail + priority band) → **P19d** → PILOT-2 Blaze …
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
 
@@ -55,10 +54,10 @@ Dummy is gone from play.html; every hero gets a tutorial; the torch is handed ov
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two. · the Review's price as a coaching drill: replay the costliest choice and let the player try again.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 130: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
-answers it; mark `fixed` once the user has seen it), J43+J45 (T12 decided A + B, CEO default; build = P18), J8 J11 J21.
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 131: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+answers it; mark `fixed` once the user has seen it), J43+J45 (built v8.50, P18; mark `fixed` once the tester has seen job-aid line 7), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.49** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.49. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.50** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.50. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
