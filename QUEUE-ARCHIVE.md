@@ -7939,3 +7939,31 @@ what it costs the screen at 375x548. Add the file to `docs/crescendo/mockups/ind
 CEO default). **THEN P17** (opus · medium): the W1 exit gate (ALPHA-TIMELINE.md "W1 EXIT BAR") incl. states3, and a real-iPhone
 checklist for the user.
 
+
+## (archived at handoff 125) HANDOFF 124 head
+### HANDOFF (POLISH FIRST, HANDOFF 124 — CEO session_013xG9x8wxDgCd4ktGZcAqNF, 2026-12-16, at v8.43)
+
+**MODEL: opus · EFFORT: medium · NOW: P5g4 — CR 8.5.20 on (69 GAP): close the rules in `CR-COVERAGE.md` the way P5g1–3 did, one slice, ship v8.44.**
+
+**The user's words (2026-12-16, again with the relay prompt):** "add in an extra step where we really look back at the interface and the
+controls and compare it to Melee again, and try to tie everything up and keep improving the overall look of everything." The same
+ask as 2026-12-15 (P19). CEO default, user may overrule: it is now a STANDING CADENCE: after every 3 engine/rules threads, one
+LOOK-BACK thread (sonnet · medium: drive every screen on real art, compare to Melee's flow, fix what stands alone, update REVIEW-N).
+**P19c (the next look-back) comes after P5g4 and P5g5.** It starts from `docs/crescendo/REVIEW-5.md`: item 7 (chain card left of centre) is the
+only open item; REVIEW-4 #3 (name plate) is clamped but unmeasured on a real iPhone.
+
+**DONE (handoff 124): P19b, v8.43 LIVE.** An exact payment plays itself: pitch the cost and the card goes after 450 ms (`ui/model.js`
+`payAuto`: exact, > 0 pitched, not a hand ability / prompt cost, no sheet open; `ui/table.js` `autoKey` effect; any tap changes the key
+and cancels). A paid play is now pick, Play, pitch. The mat page keeps 14 px / the safe-area inset under its bottom row (REVIEW-4 #8;
+mockup `mat.css` moved the same way). Drive guards: `ui-flow-drive` first5 (an `auto` branch: waits for the auto-play, taps the
+confirm only after 1.2 s, i.e. an over-payment) passes Chromium 6 taps / WebKit 8 (2 tips); `ui-drive` T3 now drives an
+OVER-payment (an exact one never shows its confirm); `test/ui-table.test.js` "ONE TAP LESS" (12 seeds, exact / over / under; sabotage
+caught). Gate: 5413 tests 0 fail 5 skipped; scenes 179; fairness clean; full ui-drive green (the one WebKit channel fail at 430x932,
+"End turn does not fill while held", was load from a second drive running at once; alone it passes). Inbox: 0 new.
+**Learned:** never run two drives at once (a timing drive reads a loaded machine as a failure); the full `ui-drive` takes ~25 min, run
+it in the background to a file and wait with one until-loop; `--only states` + `--only channel` are the quick re-checks.
+
+**P5g4 (opus · medium), one thread:** `awk '/^\*\*GAP/,0' CR-COVERAGE.md | grep -E "^\| 8\.5\.([2-9][0-9])"` lists the 69; take a slice you can
+close with quoted CR text and a scene each (P5g1–3's pattern; quotes at `effects.js` `runOps` sites; `tools/approx.js` for the unsettled).
+**THEN** P5g5 (8.6, 38 GAP, opus · medium); then **P19c the look-back (sonnet · medium)**; then the PILOT pass (opus high, an A/B per loser
+seat, SPX gates) — or P18 the moment the user picks a T12 drawing.
