@@ -1,0 +1,28 @@
+# Tester job aid — what to try on your next play session
+
+**For the tester (the user). Ask any CEO thread for it before you play ("send me the tester job aid").** Every thread that ships
+something only a real phone can check adds a line here, in plain words. A line leaves once you have tried it.
+Short version: open the game, try each line, and if one goes wrong, tap **JUDGE!!** in that game and say what you saw.
+That's all. You never need to pick between options or read code: the CEO decides those (you can always overrule).
+
+**Where:** https://dawnblade-ai.github.io/dawnblade-ai/ in Safari on your iPhone. About 15 minutes.
+
+## Try these (oldest first)
+
+| # | do this | it is right when | added |
+|---|---|---|---|
+| 1 | Start any game. Tap **JUDGE!!**, tap the note box, type a couple of lines. | The box and its Send button stay above the keyboard. When the keyboard closes, the page doesn't jump or leave a blank gap. | v8.38 |
+| 2 | Open **the Field** (the big grid of heroes vs foes). Drag it up/down, sideways, then diagonally. | Your heroes stay stuck on the left and the foes stay stuck on top while the grid slides under them. | v8.38 |
+| 3 | Pick a hero and a foe, open **Sideboard**, write a one-line note, go back and start that game. | Your note shows before the game. After the game the note button on the result screen opens it again, even after you close Safari. | v8.38 |
+| 4 | From the title screen, go into hero select, then **swipe right from the left edge** of the screen. | You go back one screen, like the Back button. In the middle of a game, the swipe never throws you out of the game. | v8.38 |
+| 5 | Open the site in a **private tab** (so it forgets you) and play until your first card lands. | It took under about 10 taps and you never had to guess what to do. | v8.37 |
+| 6 | Play **Dorinthea** against **Lyath** (Lyath is the computer). Swing Dawnblade, your sword, at her early on. | Lyath blocks with just enough armour to stop the hit, not every piece she has plus a card from her hand. | v8.49 |
+
+**If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
+that game is best (it carries the game's replay); a line number in chat works too.
+
+## Decided for you (no action needed; say so if you disagree)
+
+- **The chain picker (J43/J45)** — the CEO picked **A + B** (2026-12-16): a numbered rail across the top of the centre that shows
+  how long the chain is and which card resolves first (J45), plus a red arrow band that points at whoever holds priority (J43).
+  It gets built as step P18. Want to see the options anyway? https://dawnblade-ai.github.io/dawnblade-ai/docs/crescendo/mockups/table-12-chain.html

@@ -216,12 +216,16 @@ const seatGate = (k, seats) => {
    190 -> 215, Enigma 211 -> 235, Kayo 272 -> 293, Dorinthea 217 -> 237, Blaze 117 -> 135, Viserai 166 -> 182. Seats
    left out on seeds 0-11: Lyath -17, Azalea -11, Dash -8 (the rest within 5). */
 const PITCH3_SEATS = ["dash"];
+/* SPXWALLLIVE (v8.49, PILOT-1): the policy's wall at each blocker's live defence (`wallOf`). MEASURED on Lyath's own seat,
+   seeds 0-23, 384 games, `none` vs `lyath`: wins 84 -> 85 (seeds 0-11 44 -> 48, 12-23 40 -> 37: noise), over-blocks over the
+   16 foes, 2 seeds 26 -> 21; 0 refusals, violations, stalls. Ships on the measured seat; the other seats are unmeasured. */
+const WALLLIVE_SEATS = ["lyath"];
 const TAKE2_SEATS = ["iyslander", "bravo", "enigma", "kayo", "dorinthea", "blaze", "viserai"];
 const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate("SPXPAY"), idleOn = subGate("SPXIDLE"),
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -524,14 +528,20 @@ function payAction(g, seat, p, o){
    One card per call: each declaration reopens the window (CR 7.3.4), and
    returning them one at a time is what keeps every step of the wall a
    real action in the log rather than a hidden batch. */
-function wallOf(sd){
+function wallOf(sd, g, seat){
+  /* THE LIVE WALL (PILOT-1, SPXWALLLIVE): with the state in hand, each declared blocker at the defence the damage step
+     will count (`judge.defValueNow`, CLAUDE.md: "a blocker = judge.defValueNow, never a printed def"). The printed
+     figure undercounted Lyath's Blade Beckoner Helm and Plating (+1{d} while defending a weapon attack): against
+     Dorinthea's Dawnblade (6) the seat declared all five pieces AND a hand card, a wall of 9, because it read 6 as 5. */
+  const live = g && wallLiveOn(g, seat);
+  const val = (u, base) => { if(!live) return base; const v = J.defValueNow(g, seat, u); return v == null ? base : v; };
   return (sd.blockG || []).reduce((t, u) => {
       const piece = (sd.gear || []).find(x => x && x.uid === u);
-      return t + (piece ? GM.gearDef(piece) : 0);
+      return t + (piece ? val(u, GM.gearDef(piece)) : 0);
     }, 0)
     + (sd.blockH || []).reduce((t, u) => {
       const c = (sd.hand || []).find(x => x && x.uid === u);
-      return t + num(c, "def");
+      return t + (c ? val(u, num(c, "def")) : 0);
     }, 0);
 }
 
@@ -590,7 +600,7 @@ function nextBlocker(g, seat, o){
   /* the LIVE power when gated on (`judge.linkNow`: the damage step's own pumps), never below the play's figure */
   const live = on ? J.linkNow(g) : null;
   const incoming = Math.max((g.pend && g.pend.total) || 0, live ? live.power : 0);
-  const wall = wallOf(sd);
+  const wall = wallOf(sd, g, seat);
   /* the reach counts only where it turns the hit lethal: above that line a seat keeps its cards exactly as before */
   const threat = on && incoming - wall + foeReach(g, seat) >= sd.hp ? foeReach(g, seat) : 0;
   /* Nothing left to stop. Blocking past the swing throws cards away, and

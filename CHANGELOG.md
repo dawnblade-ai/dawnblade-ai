@@ -1,3 +1,13 @@
+## v8.49 — PILOT-1: Lyath's AI reads her wall at its live defence; the tester job aid
+
+- **Lyath no longer throws her whole armour set and a card at a hit she has already stopped.** The AI's blocker policy
+  added up its declared wall from printed defence; Blade Beckoner Helm and Plating print 1 and defend for 2 against a
+  weapon attack, so against Dorinthea's Dawnblade (6) the seat declared all five pieces and a hand card (a wall of 9).
+  `wallOf` now reads each blocker through `judge.defValueNow` (gate `SPXWALLLIVE`, Lyath's seat). Measured on her own seat,
+  24 seeds, 384 games: wins 84 -> 85 (noise), over-blocks 26 -> 21 over 64 games; 0 refusals, violations, stalls.
+- **`docs/TESTER-JOB-AID.md`**: the iPhone checklist rewritten in plain words as one running list the tester asks for before a
+  session. The T12 chain picker (J43/J45) is decided: A + B (CEO default at the user's request), built as P18.
+
 ## v8.48 — CR 8.6 guarded: the 38 token definitions (P5g5); chapter 8 of the CR closed
 
 - **Every token a precon or its hero makes is the token the CR defines.** Eighteen can be made (Runechant, Spectral
