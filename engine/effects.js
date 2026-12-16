@@ -204,6 +204,10 @@ function makeEffects(ctx){
      owner-private stream (`side.shuf`, M13 S3c, build.js `withShuf`) shuffles with it, never the joint `g.rng`, so the foe
      cannot follow a slot it knew; on the foe's lean copy the stream is hidden and the order is only forgotten (the slots
      are placeholders there). Otherwise the joint stream, stored back (rng.js's founding discipline). */
+  /* SHUFFLE (P5g4). An empty deck is shuffled by doing nothing to it. Driven in test/cr8d.test.js.
+     CR 8.5.20 (verbatim): "Shuffle is a discrete effect. To shuffle a zone, put the cards in that zone in a
+        sufficiently random order such that no one knows their order."
+     CR 8.5.20a (verbatim): "If there are no cards in the zone to shuffle, the zone is still considered shuffled." */
   function shuffleDeck(n){
     const deck = (act(n).deck || []).map(G.unknown), own = act(n).shuf;
     if(own && own.hidden){ actMut(n).deck = deck; return n; }
@@ -1495,6 +1499,15 @@ function makeEffects(ctx){
      being PLAYED it would fire whenever Banneret pays for something else,
      which is the opposite card. IT FIRES PER CHARGED CARD, because two
      cards charged is two triggers. */
+  /* CHARGE (P5g4): hand to soul, and only a CHARGE counts as charging: a pick into the soul without the `charge`
+     flag ("put a card from your hand into your soul") or a card ascending (`_soulSelf`) never reaches here.
+     Driven in test/cr8d.test.js.
+     CR 8.5.29 (verbatim): "Charge is a discrete effect. To charge a card, move it from the player's hand to their
+        hero's soul."
+     CR 8.5.29a (verbatim): "The player that controls the effect is considered to have charged a card, and the
+        card put into their soul is considered to be charged."
+     CR 8.5.29b (verbatim): "Moving a card to a hero's soul from a rule or effect other than charge is not
+        considered charging." */
   const creditCharge = (s, picked) => {
     let n = s;
     actMut(n).hist = {...act(n).hist, charged:(act(n).hist.charged||0)+1};
@@ -1585,6 +1598,10 @@ function makeEffects(ctx){
          theirs (`side: 1-actorOf(n)`), never the caster's. Driven in test/paytoll.test.js.
          CR 1.8.3a (verbatim): "When an optional effect would be generated, or would apply to objects or the game, the
             player instructed by the effect chooses whether or not to generate or apply the effect." */
+      /* PAY (P5g4): the asked hero may refuse, and then the payload lands. Driven in test/paytoll.test.js.
+         CR 8.5.31 (verbatim): "Pay is a discrete effect. To pay an asset-cost, the player spends assets of the
+            specified type and amount."
+         CR 8.5.31a (verbatim): "Pay effects are optional and the affected player can refuse to pay the asset-cost." */
       else if(k==="payOr"){
         n.promptQ = [...(n.promptQ||[]), {
           tag:"pay", side:1-actorOf(n), src:srcName, cost:v,
@@ -1916,6 +1933,10 @@ function makeEffects(ctx){
          (Bravo is Guardian, the arrows are Ranger), so it is LATENT — but
          it is a printed distinction, and a reader that ignores one is
          reading the card wrong whether or not anything notices today. */
+      /* TURN (P5g4): a face-down arsenal card becomes public; one already face-up fails. Driven in test/cr8d.test.js.
+         CR 8.5.24 (verbatim): "Turn is a discrete effect. To turn a card face-up or face-down, that card becomes
+            public (face-up) or private (face-down) respectively."
+         CR 8.5.24a (verbatim): "If the card already has the specified visibility, the turn effect fails." */
       else if(k==="arsTurn"){
         const cur = act(n).arsenal;
         if(!cur){ n = L(n, `${srcName}: the arsenal is empty — nothing to turn.`); return; }
@@ -2601,6 +2622,12 @@ function makeEffects(ctx){
            point. Left in place it would have told the player their
            Frostbite did nothing on the very version that made it bite. */
       }
+      /* OPT (P5g4): the top N, or the whole deck when it holds fewer; an empty deck opens no sheet. Driven in test/cr8d.test.js.
+         CR 8.5.22 (verbatim): "Opt is a discrete effect. To opt N, the player looks at the top N cards of their deck,
+            then puts any number of those cards on the top or bottom of their deck in any order."
+         CR 8.5.22a (verbatim): "If the deck has less than N cards, the player will look at all cards in their deck
+            and put them back in any order."
+         CR 8.5.22b (verbatim): "If the deck has no cards in it, the opt effect fails." */
       else if(k==="opt"){
         /* RULING: look at the top X, then put them back on top or bottom in
            any order — the player's call, so it queues a prompt. Queued rather
@@ -2832,6 +2859,11 @@ function makeEffects(ctx){
          prompt like the other optional zone-moves rather than auto-picking
          — nothing about which card to reload is implied by the rest of the
          card's text the way Charge's colour preference was. */
+      /* RELOAD (P5g4): optional, only into an EMPTY arsenal (`arsEmpty` reads every arsenal zone), face-down. Driven in test/cr8d.test.js.
+         CR 8.5.23 (verbatim): "Reload is an optional discrete effect. To reload a card, if the player's arsenal is
+            empty and they choose to do so, move it from the player's hand to their arsenal face-down."
+         CR 8.5.23a (verbatim): "If the player has two or more arsenal zones, all of those arsenal zones must be empty
+            for the player's arsenal to be considered empty." */
       else if(k==="reload"){
         if(!arsEmpty(act(n))){ n = L(n, `${srcName}: ${sp(act(n))} arsenal isn't empty — Reload needs it clear.`); return; }
         if(!act(n).hand.length){ n = L(n, `${srcName}: ${sp(act(n))} hand is empty — nothing to reload.`); return; }
@@ -3603,6 +3635,9 @@ function makeEffects(ctx){
            IT SITS BELOW THE SINGLE-CANDIDATE FAST PATH, so a forced
            distribution never opens a sheet at all — which is the case
            Boltyn actually faces, because he prints one weapon. */
+        /* DISTRIBUTE (P5g4). Driven in test/glisten.test.js.
+           CR 8.5.30 (verbatim): "Distribute is a discrete effect. To distribute counters, create the counters if they
+              do not exist, and divide and put them on a specified set of objects." */
         if(spec.spread){
           n.promptQ = [...(n.promptQ||[]), {
             tag:"alloc", side:actorOf(n), src:srcName,
@@ -7381,6 +7416,12 @@ function makeEffects(ctx){
        this whole body (twenty lines up), so `act(n)` is the seat that
        activated the Hood — the same reason the leave payout below reads
        `act(n)` rather than the ambient actor (v3.46's inversion). */
+    /* SHUFFLE INTO (P5g4): the cards go in first, then the zone is shuffled, and it is the deck of the seat the
+       sheet asked. Driven in test/cr8d.test.js.
+       CR 8.5.20b (verbatim): "If the effect specifies to shuffle cards into a zone, put the cards into the zone
+          then shuffle that zone."
+       CR 8.5.20c (verbatim): "If the effect does not specify what zone to shuffle, the player shuffles their own
+          deck." */
     if(p.tag === "pick" && p.shuffleDraw && (r.picked || []).length){
       const back = r.picked.length;
       n = shuffleDeck(n);

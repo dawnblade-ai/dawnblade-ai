@@ -304,7 +304,7 @@ let _gu = 700;
 const glisten = pitch => Object.assign(
   C.resolveEntry(H.db(), {name: "Glisten", p: pitch, code: null, q: 1}), {uid: ++_gu});
 
-test("driven — TWO weapons open the sheet and the split lands", () => {
+test("driven — TWO weapons open the sheet and the split lands (CR 8.5.30)", () => {
   const cards = [wpn(1), wpn(3), HELM];
   const gl = glisten(1);
   let r = H.J.reduce(seatWith(cards, [gl]), {t: "play", uid: gl.uid, from: "hand"}, 0);

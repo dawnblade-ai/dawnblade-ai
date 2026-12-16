@@ -1,3 +1,13 @@
+## v8.44 — CR 8.5.20–8.5.31 guarded: shuffle, opt, reload, turn, charge, distribute, pay (P5g4)
+
+- **Seven effect keywords, asked of the engine.** Each is quoted verbatim at its `effects.js` site and driven in the new
+  `test/cr8d.test.js` (shuffle, opt, reload, turn face-up, charge) or its own drill (`glisten`: distribute; `paytoll`: pay):
+  a search that finds nothing still shuffles; a Hood shuffle puts the cards in, then shuffles the asking seat's own deck;
+  opt into a short deck shows what is there and an empty one opens nothing; reload is optional and only into an empty
+  arsenal, face-down; a face-up card cannot be turned face-up again; only a charge counts as charging.
+- **Name (CR 8.5.21) is a ledger record** (`nothing-is-named`): no pool card asks a player to name a card.
+- CR chapter 8 GAP: 107 → 87 (`node tools/cr-census.js`). No behaviour changed.
+
 ## v8.43 — one tap less: an exact payment plays the card (P19b)
 
 - **Pitch the cost and the card plays itself.** A paid play was pick, Play, pitch, pitch, confirm. When the pitched cards cover the

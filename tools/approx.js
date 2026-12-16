@@ -974,6 +974,14 @@ const APPROX = {
         "equipment {p}; the one property SET where there was none is Knucklehead's base intellect (CR 8.5.8b).",
   why:"The probe pins that no pool sentence gives a weapon a defense modifier or an item or equipment a power one."},
 
+"nothing-is-named": {
+  status:"stated", cr:"CR 8.5.21 CR 8.5.21a CR 8.5.21b", board:"both", since:"v8.44", swept:"v8.44",
+  claim:"No pool card asks a player to NAME a card, so declaring a name, its full-name rule and its limits are not "+
+        "built. The pool's three \"in its name\" lines (Angelic Wrath, Luminaris, Prism) READ a printed name for a "+
+        "word; nobody declares one.",
+  why:"The probe pins that no pool sentence says \"name a card\", \"named card\" or \"the named\", and that the only "+
+      "\"name\" lines are the three \"with Herald in its name\" readers."},
+
 "attack-queue-never-filled": {
   status:"stated", cr:"CR 3.15.7a CR 3.15.7b CR 3.15.7c CR 3.15.7d CR 3.15.7f", board:"both", since:"v8.28", swept:"v8.28",
   claim:"The table keeps no attack queue: when both seats pass on a held attack it goes from the stack straight to "+

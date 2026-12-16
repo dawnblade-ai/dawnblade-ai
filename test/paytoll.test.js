@@ -127,7 +127,7 @@ test("the sheet is addressed to the TARGET hero, not the caster (CR 1.8.3a)", {s
   assert.equal(J.legal(out.state, {t: "promptConfirm"}, 0), "that sheet is not addressed to you");
 });
 
-test("paying keeps the card; declining loses it", {skip}, () => {
+test("paying keeps the card; declining loses it (CR 8.5.31, 8.5.31a)", {skip}, () => {
   const held = [{uid: "h1", name: "a card", pitch: 3}];
   const paid = bite({res: 9, hand: held}, "pay");
   assert.equal(paid.n.sides[1].hand.length, 1, "the card stays");

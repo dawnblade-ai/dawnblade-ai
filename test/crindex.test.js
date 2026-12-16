@@ -212,11 +212,14 @@ test("crindex — the verdict counts are pinned", () => {
      … search): each op cited at its `runOps` site and driven in test/cr8c.test.js or the op's own drill (loselife,
      cr1d, crank, glisten, optorder, decksearch, phantasmlose); the forms the pool never prints are eleven stated
      records, each named by its probe in test/approx.test.js. */
-  assert.equal(rs.length, 804, "the number of distinct CR rules this project cites moved");
+  /* 804 -> 822, 674 -> 691 guarded and 127 -> 128 drill-only AT v8.44 (P5g4, CR 8.5.20-8.5.31: shuffle, opt, reload,
+     turn, charge, distribute, pay): each cited at its engine site and driven in test/cr8d.test.js, glisten.test.js or
+     paytoll.test.js; the drill-only one is 8.5.21, named by the `nothing-is-named` probe in test/approx.test.js. */
+  assert.equal(rs.length, 822, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  674, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  691, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 127, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 128, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

@@ -27,9 +27,9 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
-| 8 Keywords | 436 | 97 | 168 | 44 | 0 | 20 | 107 |
+| 8 Keywords | 436 | 97 | 185 | 47 | 0 | 20 | 87 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 688 | 277 | 1 | 28 | 107 |
+| **all** | 1203 | 102 | 705 | 280 | 1 | 28 | 87 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -104,42 +104,22 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 ## Chapter 8 — Keywords
 
-**guarded (168):** 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.0.5, 8.0.6, 8.0.7, 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.2b, 8.1.2c, 8.1.4, 8.1.4a, 8.1.4b, 8.1.5, 8.1.5a, 8.1.5b, 8.1.6, 8.1.6a (via 8.1.6), 8.1.7, 8.1.7a, 8.1.8, 8.1.8a, 8.1.9, 8.1.9a, 8.1.12, 8.1.12a, 8.2.1 (via 8.2.1a), 8.2.1a, 8.2.1b, 8.2.2 (via 8.2.2a), 8.2.2a, 8.2.2b, 8.2.2c, 8.2.3 (via 8.2.3a), 8.2.3a, 8.2.3b, 8.2.4 (via 8.2.4a), 8.2.4a, 8.2.4b, 8.2.5 (via 8.2.5a), 8.2.5a, 8.2.5b, 8.2.7, 8.2.8 (via 8.2.8a), 8.2.8a, 8.2.8b, 8.2.8c, 8.2.8d, 8.2.8e, 8.2.10 (via 8.2.10a), 8.2.10a, 8.2.10b, 8.2.15b, 8.2.16, 8.2.16a, 8.2.16b, 8.3.1, 8.3.1a, 8.3.1b, 8.3.1c, 8.3.2, 8.3.3, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.5, 8.3.5a, 8.3.5b, 8.3.5c, 8.3.6, 8.3.7, 8.3.8, 8.3.9, 8.3.9a, 8.3.9b, 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.15, 8.3.15a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.18, 8.3.18a, 8.3.18b, 8.3.20, 8.3.21, 8.3.21a, 8.3.21b, 8.3.22, 8.3.22a, 8.3.22b, 8.3.23, 8.3.24, 8.3.29, 8.3.29a, 8.3.34, 8.3.36, 8.3.38, 8.3.38a, 8.3.40, 8.3.41, 8.3.42, 8.3.49, 8.3.49a, 8.4.2, 8.4.2a, 8.4.3, 8.4.3a, 8.4.6, 8.4.8, 8.4.9, 8.4.10, 8.4.16, 8.4.18, 8.4.20, 8.5.1, 8.5.1a, 8.5.2, 8.5.2c, 8.5.3, 8.5.3a, 8.5.3b, 8.5.3f, 8.5.4, 8.5.5, 8.5.5a, 8.5.5b, 8.5.6, 8.5.6b, 8.5.7, 8.5.7b, 8.5.8, 8.5.8b, 8.5.9, 8.5.9a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.11b, 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.14, 8.5.15, 8.5.15a, 8.5.16, 8.5.16b, 8.5.17, 8.5.17c, 8.5.18, 8.5.18b, 8.5.19, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
+**guarded (185):** 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.0.5, 8.0.6, 8.0.7, 8.1.2 (via 8.1.2a), 8.1.2a, 8.1.2b, 8.1.2c, 8.1.4, 8.1.4a, 8.1.4b, 8.1.5, 8.1.5a, 8.1.5b, 8.1.6, 8.1.6a (via 8.1.6), 8.1.7, 8.1.7a, 8.1.8, 8.1.8a, 8.1.9, 8.1.9a, 8.1.12, 8.1.12a, 8.2.1 (via 8.2.1a), 8.2.1a, 8.2.1b, 8.2.2 (via 8.2.2a), 8.2.2a, 8.2.2b, 8.2.2c, 8.2.3 (via 8.2.3a), 8.2.3a, 8.2.3b, 8.2.4 (via 8.2.4a), 8.2.4a, 8.2.4b, 8.2.5 (via 8.2.5a), 8.2.5a, 8.2.5b, 8.2.7, 8.2.8 (via 8.2.8a), 8.2.8a, 8.2.8b, 8.2.8c, 8.2.8d, 8.2.8e, 8.2.10 (via 8.2.10a), 8.2.10a, 8.2.10b, 8.2.15b, 8.2.16, 8.2.16a, 8.2.16b, 8.3.1, 8.3.1a, 8.3.1b, 8.3.1c, 8.3.2, 8.3.3, 8.3.4, 8.3.4a (via 8.3.4), 8.3.4b, 8.3.4c (via 8.3.4), 8.3.5, 8.3.5a, 8.3.5b, 8.3.5c, 8.3.6, 8.3.7, 8.3.8, 8.3.9, 8.3.9a, 8.3.9b, 8.3.10, 8.3.11, 8.3.11a, 8.3.13, 8.3.13a (via 8.3.13), 8.3.13b (via 8.3.13), 8.3.14, 8.3.14a, 8.3.15, 8.3.15a, 8.3.17, 8.3.17a (via 8.3.17), 8.3.17b (via 8.3.17), 8.3.17c (via 8.3.17), 8.3.17d (via 8.3.17), 8.3.18, 8.3.18a, 8.3.18b, 8.3.20, 8.3.21, 8.3.21a, 8.3.21b, 8.3.22, 8.3.22a, 8.3.22b, 8.3.23, 8.3.24, 8.3.29, 8.3.29a, 8.3.34, 8.3.36, 8.3.38, 8.3.38a, 8.3.40, 8.3.41, 8.3.42, 8.3.49, 8.3.49a, 8.4.2, 8.4.2a, 8.4.3, 8.4.3a, 8.4.6, 8.4.8, 8.4.9, 8.4.10, 8.4.16, 8.4.18, 8.4.20, 8.5.1, 8.5.1a, 8.5.2, 8.5.2c, 8.5.3, 8.5.3a, 8.5.3b, 8.5.3f, 8.5.4, 8.5.5, 8.5.5a, 8.5.5b, 8.5.6, 8.5.6b, 8.5.7, 8.5.7b, 8.5.8, 8.5.8b, 8.5.9, 8.5.9a, 8.5.10, 8.5.10a, 8.5.10b, 8.5.10c (via 8.5.10), 8.5.11b, 8.5.12 (via 8.5.12a), 8.5.12a, 8.5.12b, 8.5.14, 8.5.15, 8.5.15a, 8.5.16, 8.5.16b, 8.5.17, 8.5.17c, 8.5.18, 8.5.18b, 8.5.19, 8.5.20, 8.5.20a, 8.5.20b, 8.5.20c, 8.5.22, 8.5.22a, 8.5.22b, 8.5.23, 8.5.23a, 8.5.24, 8.5.24a, 8.5.29, 8.5.29a, 8.5.29b, 8.5.30, 8.5.31, 8.5.31a, 8.5.43, 8.5.43a, 8.5.60, 8.5.60a
 
-**approx-ledger (44):** 8.0.6a, 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.1.11, 8.1.11a, 8.1.11b, 8.2.6 (via 8.2.6a), 8.2.6a, 8.2.12, 8.2.12a, 8.2.12b, 8.2.15 (via 8.2.15a), 8.2.15a, 8.3.14b, 8.3.25, 8.3.32, 8.3.32a, 8.3.32b, 8.3.38b, 8.3.38c, 8.4.5, 8.5.1b, 8.5.1c, 8.5.2b, 8.5.3c, 8.5.4a, 8.5.5c, 8.5.6a, 8.5.6c, 8.5.7a, 8.5.8a, 8.5.11c, 8.5.11d, 8.5.13a, 8.5.15b, 8.5.17a, 8.5.17d, 8.5.17e, 8.5.18a, 8.5.19c
+**approx-ledger (47):** 8.0.6a, 8.1.1, 8.1.1a (via 8.1.1), 8.1.1b (via 8.1.1), 8.1.1c (via 8.1.1), 8.1.1d (via 8.1.1), 8.1.3a, 8.1.11, 8.1.11a, 8.1.11b, 8.2.6 (via 8.2.6a), 8.2.6a, 8.2.12, 8.2.12a, 8.2.12b, 8.2.15 (via 8.2.15a), 8.2.15a, 8.3.14b, 8.3.25, 8.3.32, 8.3.32a, 8.3.32b, 8.3.38b, 8.3.38c, 8.4.5, 8.5.1b, 8.5.1c, 8.5.2b, 8.5.3c, 8.5.4a, 8.5.5c, 8.5.6a, 8.5.6c, 8.5.7a, 8.5.8a, 8.5.11c, 8.5.11d, 8.5.13a, 8.5.15b, 8.5.17a, 8.5.17d, 8.5.17e, 8.5.18a, 8.5.19c, 8.5.21, 8.5.21a, 8.5.21b
 
 **drill-only (20):** 8.1.3, 8.1.3b (via 8.1.3), 8.1.3c (via 8.1.3), 8.3.16, 8.5.2a, 8.5.3d, 8.5.3e, 8.5.11, 8.5.11a, 8.5.13, 8.5.15c, 8.5.16a, 8.5.17b, 8.5.19a, 8.5.19b, 8.5.19d, 8.5.38, 8.5.38a (via 8.5.38), 8.5.38b (via 8.5.38), 8.5.38c (via 8.5.38)
 
-**GAP (107):**
+**GAP (87):**
 
 | rule | docs | text (first 160 characters) |
 |---|---|---|
-| 8.5.20 |  | Shuffle: Shuffle is a discrete effect. To shuffle a zone, put the cards in that zone in a sufficiently random order such that no one knows their order. |
-| 8.5.20a |  | If there are no cards in the zone to shuffle, the zone is still considered shuffled. |
-| 8.5.20b |  | If the effect specifies to shuffle cards into a zone, put the cards into the zone then shuffle that zone. |
-| 8.5.20c |  | If the effect does not specify what zone to shuffle, the player shuffles their own deck. |
-| 8.5.21 |  | Name: Name is a discrete effect. To name a card, declare the name property of a card. |
-| 8.5.21a |  | A card cannot be named using its moniker, the full name of the card must be declared. |
-| 8.5.21b |  | Only specified cards that exist in the game can be named. The card does not have to be legal to play in the current game to be named. The player cannot name a … |
-| 8.5.22 |  | Opt: Opt is a discrete effect. To opt N, the player looks at the top N cards of their deck, then puts any number of those cards on the top or bottom of their d… |
-| 8.5.22a |  | If the deck has less than N cards, the player will look at all cards in their deck and put them back in any order. |
-| 8.5.22b |  | If the deck has no cards in it, the opt effect fails. |
-| 8.5.23 |  | Reload: Reload is an optional discrete effect. To reload a card, if the player's arsenal is empty and they choose to do so, move it from the player's hand to t… |
-| 8.5.23a |  | If the player has two or more arsenal zones, all of those arsenal zones must be empty for the player's arsenal to be considered empty. |
-| 8.5.24 |  | Turn: Turn is a discrete effect. To turn a card face-up or face-down, that card becomes public (face-up) or private (face-down) respectively. |
-| 8.5.24a |  | If the card already has the specified visibility, the turn effect fails. |
 | 8.5.25 |  | Become / Copy: Become/Copy is a continuous effect. To become/copy a reference, the object loses all existing properties and gets all of the copyable properties… |
 | 8.5.25a |  | The copyable properties of a card are determined by the printed properties on that card - properties that are derived from printed properties (abilities, type,… |
 | 8.5.25b |  | If the reference has any determined parameters from when it was played, activated, or otherwise created, the object also uses those parameters. |
 | 8.5.25c |  | After the become/copy effect has been generated, any change to the copyable values of the reference will not change the copied values of the subject. |
 | 8.5.25d |  | If an object has become the reference, any other effect that would cause the object to become the same reference fails. |
 | 8.5.25e |  | If the reference has a copyable property with a value of *, the become/copy effect defines the value to be same as the corresponding printed property of the or… |
-| 8.5.29 |  | Charge: Charge is a discrete effect. To charge a card, move it from the player's hand to their hero's soul. |
-| 8.5.29a |  | The player that controls the effect is considered to have charged a card, and the card put into their soul is considered to be charged. |
-| 8.5.29b |  | Moving a card to a hero's soul from a rule or effect other than charge is not considered charging. |
-| 8.5.30 |  | Distribute: Distribute is a discrete effect. To distribute counters, create the counters if they do not exist, and divide and put them on a specified set of ob… |
-| 8.5.31 |  | Pay: Pay is a discrete effect. To pay an asset-cost, the player spends assets of the specified type and amount. |
-| 8.5.31a |  | Pay effects are optional and the affected player can refuse to pay the asset-cost. |
 | 8.5.34 |  | Freeze: Freeze is a continuous effect. To freeze an object, that object cannot be played and its abilities cannot be activated for the duration of the effect. |
 | 8.5.34a |  | The player that controls the effect is considered to have frozen an object, and the object is considered to be frozen. The object can be unfrozen by an effect. |
 | 8.5.34b |  | If a freeze effect already applies to an object, a new freeze effect that would apply to that object does not fail. |
