@@ -1,3 +1,13 @@
+## v8.50 — P18: the chain rail and the priority band (T12 A + B, J43/J45)
+
+- **The chain, counted (J45).** While two or more cards stand on the chain, numbered links run along the top of the centre:
+  the combat chain's links, then the stack's layers above them, each in its player's colour, the newest ringed red; with a
+  stack, "N resolves first" names the top layer (CR 3.15.4). At 375x548 the rail keeps only its links, on the left.
+- **Priority, pointed at (J43).** While a chain or stack stands, a red band crosses the centre with its chevrons toward the
+  seat that holds priority (`judge.waitingOn`); it turns brass and loses its arrow when nobody holds (CR 7.7.1). At 375x548 it
+  is a 14 px chevron strip. UI only (`ui/model.js` `crail`/`band`, `ui/table.js` Stage, `ui/table.css`); drill: `test/ui-table.test.js` "T12".
+- The tester job aid gains line 7.
+
 ## v8.49 — PILOT-1: Lyath's AI reads her wall at its live defence; the tester job aid
 
 - **Lyath no longer throws her whole armour set and a card at a hit she has already stopped.** The AI's blocker policy

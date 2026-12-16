@@ -520,3 +520,34 @@ test("J45: the pass button's Next line is what the judge does when both seats pa
   assert.ok(checked >= 20, "too few passes checked (" + checked + ")");
   ["resolves", "Reaction step", "Damage step", "Resolution step", "the chain closes", "end"].forEach(k => assert.ok(seen.has(k), "never saw a Next line of kind " + k + " (" + [...seen] + ")"));
 });
+
+/* T12 A + B (J45 + J43, CEO default 2026-12-16): the chain rail numbers what is ON the chain — the combat chain's links, then the stack's
+   layers not already standing as a link — and names the stack's top as resolving first; the priority band points at the judge's holder,
+   brass when nobody holds. Asked of the engine at every state of an AI-played game. */
+test("T12: the chain rail counts the chain and the stack; the band points at the holder", () => {
+  const SPA = env.DawnSparring;
+  let st = deal("gravy", "bravo", "7"), rails = 0, stacked = 0, bands = {up: 0, down: 0};
+  for(let i = 0; i < 900 && !st.over && st.turn <= 6; i++){
+    const h = J.waitingOn(st), m = modelOf(st), v = env.DawnView.view(st, 0);
+    const ids = new Set((v.chainCards || []).map(e => (e.card || e).uid));
+    const want = (v.chainCards || []).length + (v.stack || []).filter(e => e.card && !ids.has(e.card.uid)).length;
+    if(m.crail){
+      rails++;
+      assert.strictEqual(m.crail.items.length, want, "the rail's count is the chain plus the stack");
+      assert.ok(want >= 2, "a rail of one");
+      m.crail.items.forEach((x, k) => assert.strictEqual(x.n, k + 1));
+      assert.strictEqual(m.crail.items.filter(x => x.isNew).length, 1);
+      const top = (v.stack || [])[(v.stack || []).length - 1];
+      if(top && top.card && !ids.has(top.card.uid) && h != null){ stacked++;
+        assert.strictEqual(m.crail.note, want + " resolves first");
+        assert.strictEqual(m.crail.items[want - 1].mine, top.seat === 0, "the top layer's colour is its player's"); }
+    } else if(m.chain && !m.chain.lone) assert.ok(want < 2, "a chain of " + want + " with no rail");
+    if(m.band){
+      if(h == null) assert.ok(m.band.brk);
+      else { assert.strictEqual(!!m.band.up, h !== 0, "the band points at the holder"); bands[m.band.up ? "up" : "down"]++; }
+    }
+    const a = SPA.act(st, h); st = step(st, a, h);
+  }
+  assert.ok(rails >= 5 && stacked >= 1, "too few rails seen (" + rails + ", " + stacked + " with a stack)");
+  assert.ok(bands.up > 0 && bands.down > 0, "the band never pointed both ways: " + JSON.stringify(bands));
+});

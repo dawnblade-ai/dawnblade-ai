@@ -248,6 +248,26 @@ function model(v, ctx){
     chain = {card: stackTop, mine: false, lone: true};
   }
   const walled = new Set(wall.map(c => c.uid));
+  /* T12 A + B (J45 + J43; the user asked the CEO to pick, 2026-12-16: CEO default A + B). A — THE CHAIN RAIL: the combat chain's
+     links (`chainCards`, each by the seat that played it), then the stack's layers above them (a layer already standing as a link
+     is not counted twice), numbered from 1; the newest wears the red ring, and with a stack the top layer RESOLVES FIRST (CR 3.15.4:
+     "it becomes layer N+1"). It shows from two entries up (one is the card on the stage already). B — THE PRIORITY BAND: while a
+     chain or a stack stands, a red band across the centre points at the seat that holds priority (`ctx.holder`); when nobody holds
+     it (CR 7.7.1: the close step) it turns brass and loses its arrow. */
+  let crail = null, band = null;
+  if((feat || stackTop) && !v.over){
+    const seen = new Set(), items = [];
+    for(const e of (v.chainCards || [])){ const c = e && (e.card || e); if(!c || !c.name) continue; if(c.uid != null) seen.add(c.uid); items.push({mine: e.by === me, name: c.name}); }
+    for(const e of (v.stack || [])){ const c = e && e.card; if(!c || !c.name || (c.uid != null && seen.has(c.uid))) continue; items.push({mine: e.seat === me, name: c.name, layer: true}); }
+    const shut = v.step === "close" || ctx.holder == null;
+    if(items.length >= 2){
+      const n = items.length, top = (v.stack || []).length && items[n - 1].layer ? n : null;
+      crail = {items: items.map((x, i) => ({...x, n: i + 1, isNew: i === n - 1})), more: Math.max(0, n - 10),
+        note: shut ? null : top ? top + " resolves first" : n + " links",
+        brk: shut ? "Chain closes: " + items.map((x, i) => i + 1).reverse().join(", ").replace(/, (\d+)$/, ", then $1") : null};
+    }
+    band = shut ? {brk: true, word: "Chain closing"} : {up: ctx.holder !== me, word: ctx.holder === me ? "Your priority" : foe + "'s priority"};
+  }
   /* YOUR BLOCKER'S ABILITY, FROM THE WALL (tester J6: Rally the Coast Guard's "Discard a card: This gets +3{d}" had no tap once its
      block was declared): a wall card `handAct` can activate lights; a tap selects it, the primary names it */
   const wallAct = {};
@@ -335,7 +355,7 @@ function model(v, ctx){
     bout: [bout(you, me), bout(opp, 1 - me)].map((x, i) => { const d = chain && hit && hit.kind === "hit" && !hit.dealt && hit.n > 0 && (chain.mine ? 1 : 0) === i,
       max = (i ? opp : you).maxHp || 1; return d ? {...x, threat: {at: Math.max(0, x.life - hit.n) / max, w: Math.min(hit.n, x.life) / max}} : x; }),
     medal: {n: v.turn, mine: v.turnPlayer === me},
-    stage, primary, staged, chain, hit, wall, wallAct, mineWall, rail, links, targets, routes,
+    stage, primary, staged, chain, hit, wall, wallAct, mineWall, rail, links, crail, band, targets, routes,
     menu: !!ui.menu,
     opp: half(opp, false), you: half(you, true), hand, xtra,
     selUid: sel ? sel.uid : selArs ? selArs.uid : null,
