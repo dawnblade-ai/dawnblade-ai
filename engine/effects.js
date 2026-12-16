@@ -2294,6 +2294,9 @@ function makeEffects(ctx){
          whole engine. */
       else if(k==="runeHitNext"){ const many=Math.max(1,v||1); actMut(n).runeHitNext=many;
         n=L(n,`${srcName}: ${sp(act(n))} next attack — if it hits, ${many>1?`${many} Runechants are`:"a Runechant is"} forged.`); }
+      /* CR 8.5.47 (verbatim): "Amp is a continuous effect. To amp N, the next time an event the player controls
+            would deal arcane damage this turn, instead it deals that much arcane damage plus N." Spent by the next
+            `arcane` op (above), swept by the end of turn. Driven in test/cr8e.test.js. */
       else if(k==="amp"){ actMut(n).amp+=v; n=L(n,`Amp ${v} — next arcane +${v}.`); }
       else if(k==="ward" && op[2] && op[2].next){
         /* ONE EVENT, NOT A BUDGET (v5.06). "The next time you would be dealt
@@ -2788,6 +2791,10 @@ function makeEffects(ctx){
          living allies, offered as cards, and the move is performed by
          `applyAnswer`'s cross-seat branch — the same split `foePick` keeps,
          because `prompts.js` moves cards within ONE side. */
+      /* CR 8.5.54 (verbatim): "Steal is a discrete effect. To steal a card, the player gains control of the object."
+         CR 8.5.54a (verbatim): "The player that controls the effect is considered to have stolen." Driven in
+         test/cr8e.test.js. CR 8.5.54b (an equipped object) is never printed: the pool's only steal is Jack Be
+         Quick's ally (tools/approx.js `steal-equipped-never-printed`). */
       else if(k==="stealAlly"){
         const allies = (foe(n).board || []).filter(b => b && b.card && G.isAlly(b) && G.allyLife(b) > 0);
         if(!allies.length){ n = L(n, `${srcName}: ${sp(foe(n))} side of the arena holds no ally to steal.`); return; }
@@ -2970,6 +2977,14 @@ function makeEffects(ctx){
          not attack (see judge.js's module header); the stamp is on the
          entry and will be read the moment they do. */
       else if(k==="freeze"){
+        /* FREEZE (P5g4b). Driven in test/cr8e.test.js and test/freeze.test.js.
+           CR 8.5.34 (verbatim): "Freeze is a continuous effect. To freeze an object, that object cannot be played and
+              its abilities cannot be activated for the duration of the effect."
+           CR 8.5.34a (verbatim): "The player that controls the effect is considered to have frozen an object, and the
+              object is considered to be frozen. The object can be unfrozen by an effect." The stamp `_frozenBy`
+              records the freezing seat; the start of that seat's next turn unfreezes it.
+           CR 8.5.34b (verbatim): "If a freeze effect already applies to an object, a new freeze effect that would
+              apply to that object does not fail." So a frozen card stays a candidate here. */
         /* THE ACTOR HERE IS THE DECLINING HERO, not the caster. `payOr`'s
            `elseOps` are actor-relative to the side that was ASKED — that
            is the actor a prompt resolves at, and it is the whole reason
@@ -3398,6 +3413,10 @@ function makeEffects(ctx){
            second-person debt; a new line must not grow it. `sv` takes the
            SIDE, so seat 0 reads "You have" and seat 1 reads "Fai has". */
         n = L(n, `${sv(act(n), "have")} Draconic attacks for the rest of this chain.`); }
+      /* CR 8.5.57 (verbatim): "The crowd cheers/boos is a discrete effect. The player that is cheered/booed is
+            considered to be cheered/booed." Driven in test/cr8e.test.js. The pool's only cheer is Prime the Crowd's
+         "each Revered hero", and no pool hero is Revered, so 8.5.57a (cheered AND booed) never arises:
+         tools/approx.js `cheer-never-happens`. */
       else if(k==="boo"){
         actMut(n).hist = {...act(n).hist, booed:(act(n).hist.booed||0)+1};
         /* NAMED, AND TRUE (v5.28, QUEUE N9). It said "the crowd boos you" in
@@ -3413,6 +3432,8 @@ function makeEffects(ctx){
         /* CR 9.3.1: "Marked is a special condition that a hero may have." CR 9.3.2: "A hero is marked if an
            effect causes them to be marked". CR 9.3.2a: "If an effect would cause a marked hero to become
            marked, they continue to be marked." Driven in test/cr5.test.js. */
+        /* CR 8.5.50 (verbatim): "Mark is a discrete effect. To mark a hero, that hero has the marked condition."
+           Driven in test/cr8e.test.js. */
         foeMut(n).marked = true;
         n = L(n, `${foe(n).name} is marked — a qualifier ${sp(act(n))} Assassin cards can read.`);
       }
@@ -3484,6 +3505,9 @@ function makeEffects(ctx){
          moves the actual top-of-deck card into the pitch zone — the reveal
          op itself only looks, it never moves the card. */
       else if(k==="revColorPitch"){
+        /* CR 8.5.44 (verbatim): "Pitch is a discrete effect. To pitch a card, put it into it's owner's pitch zone
+              and the player gains assets equal to its pitch." Driven in test/cr8e.test.js. CR 8.5.44a (two or more
+              cards) is never printed: tools/approx.js `pitch-many-never-printed`. */
         if(!n.revealed){ n = L(n, `${srcName}: nothing was revealed, so there is nothing to pitch.`); return; }
         if(n.revealed.pitch !== v){
           n = L(n, `${n.revealed.name} isn't ${["","red","yellow","blue"][v]} — stays on top of the deck.`);
@@ -8012,10 +8036,26 @@ function makeEffects(ctx){
       const myTop = act(n).deck[0], foeTop = foe(n).deck[0];
       const mine = myTop ? zonePow(myTop, bAct(n)) : 0;
       const theirs = foeTop ? zonePow(foeTop, bFoe(n)) : 0;
-      const win = mine > theirs, tie = mine === theirs;
+      /* NO POWER IS LESS THAN ZERO (P5g4b). An empty deck and a card with no {p} (a non-attack action, null
+         `power`, CR 2.9.2) both read 0 above for the feed, but a 0-power attack revealed against either WINS.
+         CR 8.5.45 (verbatim): "Clash is a discrete effect. To clash, the clashing players reveal the top card of
+            their respective decks, and then the player that reveals the card with the greatest {p} value wins the
+            clash."
+         CR 8.5.45a (verbatim): "The {p} values of the revealed cards are compared and the player that revealed the
+            card with the greatest {p} value is considered to have won the clash by revealing that card."
+         CR 8.5.45b (verbatim): "If a player's revealed card does not have the power property, or they do not reveal
+            a card, any other revealed card with the power property is considered to have greater power."
+         CR 8.5.45c (verbatim): "If none of the players reveals a card with power greater than all other revealed
+            cards, no player is considered to have won the clash."
+         CR 8.5.45d (verbatim): "If the heroes specified by the clash do not exist or there are less than two
+            clashing heroes, the clash effect fails." Dawnblade seats exactly two heroes, so it never fails.
+         Driven in test/cr8e.test.js. */
+      const rank = (c, v) => (c && c.power != null) ? v : -1;
+      const rMine = rank(myTop, mine), rTheirs = rank(foeTop, theirs);
+      const win = rMine > rTheirs, tie = rMine === rTheirs;
       n = L(n, `${cc.name} clashes — ${sv(act(n), "reveal")} `
-        + `${myTop ? myTop.name + " (" + mine + ")" : "nothing (0)"} vs `
-        + `${sp(foe(n))} ${foeTop ? foeTop.name + " (" + theirs + ")" : "empty deck (0)"} — `
+        + `${myTop ? myTop.name + (rMine < 0 ? " (no power)" : " (" + mine + ")") : "nothing"} vs `
+        + `${sp(foe(n))} ${foeTop ? foeTop.name + (rTheirs < 0 ? " (no power)" : " (" + theirs + ")") : "empty deck"} — `
         /* A TIE IS NO WINNER — CONFIRMED (user, 2026-08-19), so it is
            settled rather than assumed. */
         + (tie ? "a tie, no winner." : win ? `${sv(act(n), "win")}.` : `${sv(foe(n), "win")}.`));

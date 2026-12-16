@@ -3761,6 +3761,10 @@ function classifyClause(raw){
      to the sharpen rather than to the sword — the sword's own text says
      nothing about it, which is exactly why `idleCounterWipes` (whose
      predicate is the PIECE's printed line) cannot answer for it. */
+  /* CR 8.5.58 (verbatim): "Sharpen is a discrete effect and delayed-triggered effect. To sharpen a card, put a +1 {p}
+        counter on it, and then at the beginning of the end phase, remove all +1 {p} counters from it."
+     CR 8.5.58a (verbatim): "The player is considered to sharpened, and the card is considered to be sharpened."
+     The put is `ctrPut`; the end-phase removal is its `wipeEnd` stamp. Driven in test/cr8e.test.js. */
   if(m = c.match(/^sharpen (.+)$/)){
     let subj = String(cased(/^sharpen (.+)$/, 1, m[1]) || "").trim()
                  .replace(/\s+you control\b/i, " ")

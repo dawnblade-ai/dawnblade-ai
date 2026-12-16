@@ -1,3 +1,17 @@
+## v8.45 — CR 8.5.34–8.5.58 guarded: freeze, pitch, clash, amp, mark, steal, boo, sharpen (P5g4b)
+
+- **A clash fix (CR 8.5.45b).** A revealed card with no power, and an empty deck, scored 0, so a 0-power attack
+  revealed against either tied. Now any card with power beats no power or no card; two with no power are no winner.
+  The feed says "(no power)" instead of "(0)". Driven in the new `test/cr8e.test.js`.
+- **Eight effect keywords, asked of the engine.** Each is quoted verbatim at its site and driven in `cr8e`: a frozen
+  card cannot be played, a second freeze still applies, and its freezer's turn thaws it; Saltwater Swell's pitch goes to
+  the owner's pitch zone with its resources; amp adds to the next arcane only and dies with the turn; mark; Jack Be
+  Quick's steal; the crowd's boo; sharpen's counter and its end-phase wipe.
+- **Three ledger records** for what the pool never prints: `pitch-many-never-printed` (8.5.44a),
+  `steal-equipped-never-printed` (8.5.54b), `cheer-never-happens` (8.5.57a).
+- CR chapter 8 GAP: 87 → 68 (`node tools/cr-census.js`). Left in 8.5: become/copy, transform, create, equip,
+  transcend, exchange, retrieve, return to the brood (P5g4c).
+
 ## v8.44 — CR 8.5.20–8.5.31 guarded: shuffle, opt, reload, turn, charge, distribute, pay (P5g4)
 
 - **Seven effect keywords, asked of the engine.** Each is quoted verbatim at its `effects.js` site and driven in the new

@@ -215,11 +215,14 @@ test("crindex — the verdict counts are pinned", () => {
   /* 804 -> 822, 674 -> 691 guarded and 127 -> 128 drill-only AT v8.44 (P5g4, CR 8.5.20-8.5.31: shuffle, opt, reload,
      turn, charge, distribute, pay): each cited at its engine site and driven in test/cr8d.test.js, glisten.test.js or
      paytoll.test.js; the drill-only one is 8.5.21, named by the `nothing-is-named` probe in test/approx.test.js. */
-  assert.equal(rs.length, 822, "the number of distinct CR rules this project cites moved");
+  /* 822 -> 841, 691 -> 709 guarded and 128 -> 129 drill-only AT v8.45 (P5g4b, CR 8.5.34-8.5.58: freeze, pitch, clash, amp, mark, steal, the crowd's boo, sharpen):
+     each cited at its engine site and driven in test/cr8e.test.js (the clash's no-power reveal FIXED); the forms the
+     pool never prints are three stated records, each named by its probe in test/approx.test.js. */
+  assert.equal(rs.length, 841, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  691, "guarded count moved");
+  assert.equal(by(rs, "guarded").length,  709, "guarded count moved");
   assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 128, "drill-only count moved");
+  assert.equal(by(rs, "drill-only").length, 129, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 

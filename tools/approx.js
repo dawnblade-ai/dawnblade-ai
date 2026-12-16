@@ -982,6 +982,26 @@ const APPROX = {
   why:"The probe pins that no pool sentence says \"name a card\", \"named card\" or \"the named\", and that the only "+
       "\"name\" lines are the three \"with Herald in its name\" readers."},
 
+"pitch-many-never-printed": {
+  status:"stated", cr:"CR 8.5.44a", board:"both", since:"v8.45", swept:"v8.45",
+  claim:"No pool card pitches two or more cards as an effect, so the all-or-nothing rule for a multi-card pitch is not "+
+        "built. The pool's one pitch effect is Saltwater Swell's \"If it's blue, pitch it\" (one revealed card).",
+  why:"The probe pins that no pool sentence pitches two, all, them or a number of cards, and that \"pitch it\" is "+
+      "Saltwater Swell's alone."},
+
+"steal-equipped-never-printed": {
+  status:"stated", cr:"CR 8.5.54b", board:"both", since:"v8.45", swept:"v8.45",
+  claim:"The pool's only steal is Jack Be Quick's ally (\"steal it until the end of this action phase\"), so stealing "+
+        "an EQUIPPED object, and equipping it to the thief as part of the steal, is not built.",
+  why:"The probe pins that \"steal\" (not stealth) is printed by Jack Be Quick alone, and that its op offers allies only."},
+
+"cheer-never-happens": {
+  status:"stated", cr:"CR 8.5.57a", board:"both", since:"v8.45", swept:"v8.45",
+  claim:"The crowd only boos at this table. The pool's one cheer is Prime the Crowd's \"The crowd cheers each Revered "+
+        "hero\", and no pool card is Revered, so no player is ever cheered, and never both cheered and booed.",
+  why:"The probe pins that Prime the Crowd is the pool's only card naming Revered or a cheer, and that the parser files "+
+      "its cheer as a no-op."},
+
 "attack-queue-never-filled": {
   status:"stated", cr:"CR 3.15.7a CR 3.15.7b CR 3.15.7c CR 3.15.7d CR 3.15.7f", board:"both", since:"v8.28", swept:"v8.28",
   claim:"The table keeps no attack queue: when both seats pass on a held attack it goes from the stack straight to "+

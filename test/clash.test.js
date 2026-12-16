@@ -174,7 +174,7 @@ test("driven: a TIE is no winner", {skip}, () => {
                /a tie, no winner/);
 });
 
-test("driven: an EMPTY DECK reveals nothing and counts as zero", {skip}, () => {
+test("driven: an EMPTY DECK reveals nothing and loses to any power (CR 8.5.45b)", {skip}, () => {
   const cc = Object.assign(H.card("Clash of Might", 1), {uid: "cc1"});
   const g = H.state({name: "Alice", deck: []}, {name: "Bob", deck: [top("t", 1)]},
                     {turn: 3, actor: 0});
