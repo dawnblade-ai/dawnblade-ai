@@ -1555,6 +1555,11 @@ async function runPlay(pw, browser, engine, opts){
           if(h && (r.top < h.top - 0.5 || r.bottom > h.bottom + 0.5)) hit.push("outside the hub");
           return hit.length ? hit.join(", ") : null; });
         if(tb && !res.bad.some(b => b.startsWith("play: the thinking chip"))) res.bad.push("play: the thinking chip covers " + tb); }
+      /* REVIEW-6 #7: a chain card with no HIT FOR / COST / links beside it stands on the stage's centre (+-3 px) */
+      { const lone = await P.evaluate(() => { const c = document.querySelector('.centre'), a = c && c.querySelector('.atk.lone [data-b="attack-card"]');
+          if(!a) return null; const r = a.getBoundingClientRect(), k = c.getBoundingClientRect();
+          return Math.abs((r.left + r.right) / 2 - (k.left + k.right) / 2); });
+        if(lone != null) { res.lone = (res.lone || 0) + 1; if(lone > 3) res.bad.push("play: a lone chain card is " + lone.toFixed(1) + " px off the stage centre"); } }
       if(s.over || s.turn > turns * 2) break;
       if(s.turn !== medalTurn){ medalTurn = s.turn; medalAt = Date.now(); did.medalDue = s.turn;  if(s.tp === 0 && ownTurns.length < 8) ownTurns.push("t" + s.turn + " " + await P.evaluate(() => JSON.stringify({ hand: [...document.querySelectorAll(".handrow .cd")].map(e => (e.getAttribute("aria-label") || "").slice(0, 24) + ":" + e.className.replace(/cd hand ?/, "")), primary: (document.querySelector('.hub [data-b="primary"]') || {}).textContent, state: document.querySelector(".stage[data-state]").dataset.state, ap: DawnUIApp.session().state().sides[0].ap }))); }
       if(did.medalDue && Date.now() - medalAt > 3500){ const t = did.medalDue; did.medalDue = 0; const sn = await snap(); const why = sn.turn === t ? await checkMedal(P, sn.tp === 0 ? "you" : "opp") : null; if(sn.turn === t) did.medal = (did.medal || 0) + 1; if(why && !medalBad.has(why)){ medalBad.add(why); res.bad.push(`play: turn ${t}: ${why}`); } }
@@ -1622,6 +1627,7 @@ async function runPlay(pw, browser, engine, opts){
     }
     const frAll = await P.evaluate(() => { window.__fr.on = false; return window.__fr; }), fr = frAll.d;
     if(opts.trace) await browser.stopTracing();
+    if(res.lone) res.notes.push(`lone chain card centred x${res.lone}`);
     if(opts.throttle && argvHas("--verbose")) frAll.long.forEach(([t, d]) => { const m = frAll.marks.filter(x => x[0] <= t).slice(-2).map(x => (t - x[0]) + "ms after " + x[1]).join("; "); console.log("        long frame " + d + " ms at " + t + " · " + m); });
     if(opts.throttle && fr.length){
       const so = fr.slice().sort((x, y) => x - y), p95 = so[Math.min(so.length - 1, Math.floor(.95 * so.length))], mx = so[so.length - 1], over = fr.filter(x => x > 34).length;

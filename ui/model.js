@@ -245,7 +245,7 @@ function model(v, ctx){
     if(stackTop && stackE.k !== "rx") rail = {card: stackTop, who: firstName(v.sides[stackE.seat != null ? stackE.seat : 1 - me].name), kind: cap(String(stackE.window || "instant"))};
     if(!rail) links = (v.chainCards || []).slice(0, -1).map(e => (e && e.card) || e).filter(c => c && c.name).slice(-4);
   } else if(stackTop){
-    chain = {card: stackTop, mine: false};
+    chain = {card: stackTop, mine: false, lone: true};
   }
   const walled = new Set(wall.map(c => c.uid));
   /* YOUR BLOCKER'S ABILITY, FROM THE WALL (tester J6: Rally the Coast Guard's "Discard a card: This gets +3{d}" had no tap once its

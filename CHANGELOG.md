@@ -1,3 +1,12 @@
+## v8.47 — the look-back (P19c): a foe's non-attack play stands on the stage centre
+
+- **REVIEW-4 #6 / REVIEW-5 #7 closed.** When the card on the chain is a non-attack from the stack (the foe's Read the Runes,
+  say), no HIT FOR or COST column and no links sit beside it, and it used to hang left of centre. It now stands on the
+  stage's centre (`.atk.lone`, `ui/table.css`; the model marks it `chain.lone`). Attacks and every card with a column keep
+  their place. Guard: the play drive asserts every such frame within 3 px of the centre (556 frames in one run, 0 off).
+- Every screen driven on real art, both engines, four sizes: flow 161 PASS, Field 184 PASS, table drive clean on rerun
+  (two 30 s page loads timed out while three drives shared the box, both PASS alone). `docs/crescendo/REVIEW-6.md`.
+
 ## v8.46 — CR 8.5.25–8.5.52 guarded: become, create a card, equip, transcend, retrieve, return to the brood (P5g4c)
 
 - **A retrieve fix (CR 8.5.51a).** Pick Up the Point and Up Sticks and Run offered a dagger from the graveyard even with

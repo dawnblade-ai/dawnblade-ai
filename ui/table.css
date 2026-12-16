@@ -106,6 +106,8 @@
 .centre .ask small{display:block;font:var(--t-small);letter-spacing:0;text-transform:none;color:var(--ink-1);text-shadow:none;margin-top:1px}
 /* the chain */
 .atk{position:absolute;left:var(--atk-x);top:var(--atk-top)}
+/* REVIEW-6 #7: a lone chain card (a non-attack on the stack: no HIT FOR column, no links) stands on the stage centre */
+.atk.lone{left:50%;transform:translateX(-50%)}
 .atk .cd{transform:rotate(1.5deg)}
 .atk.mine .cd{transform:rotate(-1.5deg)}
 .wall{position:absolute;left:calc(var(--atk-x) + var(--cw-chain) - var(--ov1));top:calc(var(--atk-top) + (var(--ch-chain) - var(--ch-block))/2);display:flex}
