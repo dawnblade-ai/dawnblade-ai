@@ -6,6 +6,13 @@
    ========================================================================== */
 .world{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;z-index:var(--z-cards)}
 .world.shake{transform:translate(-6px,4px)}
+/* THE DUEL (P19): the heroes' art behind the play, fading into the seam; the turn player's half is lit (opacity only, BRIEF 1) */
+.duel{position:absolute;left:0;right:0;top:0;bottom:var(--h-hand);z-index:-1;pointer-events:none;overflow:hidden}
+.duel .d{position:absolute;left:-14%;right:-14%;height:60%;background-size:cover;background-repeat:no-repeat;opacity:.08;transition:opacity 420ms cubic-bezier(.2,.7,.2,1)}
+.duel .d.o{top:0;background-position:50% 16%;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent);mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent)}
+.duel .d.y{bottom:0;background-position:50% 24%;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent);mask-image:linear-gradient(to top,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent)}
+.duel .d.turn{opacity:.2}
+@media (prefers-reduced-motion:reduce){.duel .d{transition:none}}
 /* =============================== THE BOUT =============================== */
 .bout{height:var(--h-bout);flex:none;position:relative;display:flex;align-items:center;justify-content:center;padding:0 var(--gut);z-index:var(--z-bout);background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,0))}
 .side{display:flex;align-items:center;position:relative}
@@ -94,6 +101,8 @@
 .pill{position:absolute;left:var(--gut);top:5px;height:18px;display:flex;align-items:center;padding:0 8px;border-radius:9px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-1);white-space:nowrap}
 .pill.hot{color:var(--brass-hi);box-shadow:inset 0 0 0 1px rgba(242,198,110,.45)}
 .centre .ask{position:absolute;left:var(--gut);top:2px;font:800 20px/22px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0);text-shadow:0 2px 0 rgba(0,0,0,.6);white-space:nowrap}
+/* P19 (REVIEW-4 #7): with a card in the stage the question stands right, over the HIT FOR column, clear of the card and its Go again tag */
+.centre:has(.atk:not(.anchor)) .ask{left:auto;right:var(--gut);text-align:right}
 .centre .ask small{display:block;font:var(--t-small);letter-spacing:0;text-transform:none;color:var(--ink-1);text-shadow:none;margin-top:1px}
 /* the chain */
 .atk{position:absolute;left:var(--atk-x);top:var(--atk-top)}

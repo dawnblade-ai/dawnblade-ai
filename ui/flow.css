@@ -410,7 +410,7 @@ html[data-band=compact] .stage.fl .f9 .disc{top:-4px}
 .stage.fl .seat .c.em{border:2px dashed var(--opp);display:grid;place-items:center;font:800 28px/28px var(--f-display);color:var(--opp);background:transparent}
 .stage.fl .seat .lab{color:var(--ink-1)}
 .stage.fl .thread{width:36px;height:2px;background:repeating-linear-gradient(to right,var(--ink-2) 0 4px,transparent 4px 9px);margin-top:-22px;opacity:.7}
-.stage.fl .think{position:absolute;left:50%;top:calc(var(--h-bout) + var(--h-half) + 14px);transform:translateX(-50%);z-index:var(--z-announce);height:32px;padding:0 14px;border-radius:16px;display:flex;align-items:center;gap:6px;white-space:nowrap;
+.stage.fl .think{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + (var(--h-hub) - 32px) / 2);transform:translateX(-50%);z-index:var(--z-announce);height:32px;padding:0 14px;border-radius:16px;display:flex;align-items:center;gap:6px;white-space:nowrap;
   background:rgba(8,11,13,.82);box-shadow:0 0 0 1.5px rgba(183,148,255,.55),var(--e2);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-0)}
 .stage.fl .panel{position:absolute;left:var(--gut);right:var(--gut);bottom:14px;z-index:var(--z-sheet);border-radius:16px;background:var(--mat-3);box-shadow:var(--e4),0 1px 0 rgba(255,255,255,.08) inset;padding:20px 18px 14px}
 .stage.fl .panel h2{font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
@@ -449,6 +449,8 @@ html[data-band=compact] .stage.fl .f1 .tag{display:none}
 
 /* ---- the router's own rules (ui/app.js) ---- */
 .stage.fl .scr{position:absolute;left:0;right:0;top:0;bottom:0}
+/* P19: the "is thinking" chip sits ON the hub, over the disabled primary (the one place that says whose move it is): in the stage it
+   ran across the chain card's Go again tag and the step pill (play-*-hit.png, the Melee look-back) */
 /* screens drawn OVER the live table (menu, pad, result, the thinking chip): the table stays visible and tappable where they are not */
 .stage.fl.ov{background:transparent;z-index:100;pointer-events:none}
 .stage.fl.ov .scr,.stage.fl.ov .frame{pointer-events:none}

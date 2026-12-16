@@ -1,3 +1,20 @@
+## v8.42 — the Melee look-back: the duel behind the table, and four collisions gone (P19)
+
+- **The duel.** The table at rest was a bare grey plain between the two halves. Now both heroes face off behind the play, theirs
+  above the seam and yours below, the way the sit-down screen stages them; the hero whose turn it is burns brighter (opacity only,
+  never in a finger's way). `ui/table.js` `duel`, `ui/table.css` `.duel`.
+- **"Any blocks?" no longer runs into the attack card** and its Go again tag (it did at every phone size): with a card in the stage
+  the question stands on the right, over the HIT FOR column (REVIEW-4 #7).
+- **"<Foe> is thinking" sits on the hub**, over the disabled main button, instead of across the chain card's Go again tag and the
+  step pill.
+- **An ability's name in the big glimpse is capped under the life totals** (it was 31.9 px against life's 30 at 375x548; the J19
+  drive caught it).
+- **The End turn forecast is never cut:** "Next: arsenal · Viserai’s turn" (the arsenal step is the end phase), and a name that
+  would run the 11 px line past 30 characters becomes "their turn".
+- `docs/crescendo/REVIEW-5.md`: the Melee look-back, every screen driven in Chromium and WebKit with real art; ranked items with
+  their boxes; REVIEW-4's leftovers marked. Guards in `tools/ui-drive.js`: the duel (play), the thinking chip on every play step,
+  the T6 question's clearance, the forecast's fit (channel); `test/ui-table.test.js` drills the 30-character rule (sabotage caught).
+
 ## v8.41 — CR chapter 8.5.1–8.5.19 guarded: the effect keywords banish … search (P5g3)
 
 - **CR chapter 8, section 5, rules 1–19 (the effect keywords): 62 GAP -> 0** (chapter 8 now 107 GAP). No play change: every effect

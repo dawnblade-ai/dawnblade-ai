@@ -207,12 +207,19 @@ test("M4: the channel — every pass is 1 s (J45), purple with plays, green with
   assert.ok(J.moves(st, 0).length > 0, "the fixture has plays");
   assert.strictEqual(real.primary.label, "End turn");
   assert.strictEqual(real.primary.hold, 1000, "a pass while the judge lists a play: 1 s (J45; was 1.5 s, J33)");
-  assert.strictEqual(real.primary.sub, "Next: End phase · arsenal · Viserai’s turn", "J45: End turn says what comes next; J54: and names the arsenal step it will offer");
+  assert.strictEqual(real.primary.sub, "Next: arsenal · Viserai’s turn", "J45: End turn says what comes next; J54: and names the arsenal step it will offer (P19: in place of 'End phase', so the line fits)");
   const st2 = { ...st, sides: st.sides.map((sd, i) => i === 0 ? { ...sd, hand: [] } : sd) };
   const empty = T.model(env.DawnView.view(st2, 0), { seat: 0, holder: J.waitingOn(st2), legal: a => J.legal(st2, a, 0), ui: {},
     defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
     hitOf: () => null, wallOf: () => 0, moves: () => [] });
-  assert.strictEqual(empty.primary.sub, "Next: End phase · Viserai’s turn", "J54: no card to set, no arsenal step named");
+  assert.strictEqual(empty.primary.sub, "Next: End phase · their turn", "J54: no card to set, no arsenal step named (P19: 'Viserai’s turn' would run the line past 30 characters)");
+  /* P19 (REVIEW-5 #6): a foe name that would run the line past 30 characters becomes "their turn" (the 11 px line is never cut) */
+  { const st3 = { ...st, sides: st.sides.map((sd, i) => i === 1 ? { ...sd, name: "Gravy Bones, Shipwrecked Looter" } : sd) };
+    const long = T.model(env.DawnView.view(st3, 0), { seat: 0, holder: J.waitingOn(st3), legal: a => J.legal(st3, a, 0), ui: {},
+      defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === 0 ? "You" : "Foe",
+      hitOf: () => null, wallOf: () => 0, moves: () => J.moves(st3, 0) });
+    assert.strictEqual(long.primary.sub, "Next: arsenal · their turn", "a long name gives way, the arsenal stays");
+    assert.ok(long.primary.sub.length <= 30); }
   assert.ok(real.primary.careful && / careful$/.test(real.primary.cls), "and purple");
   const none = mk(() => []);
   assert.strictEqual(none.primary.hold, 1000, "a pass with nothing else to do: 1 s too (J45, user 2026-12-11; was 0.5 s)");
@@ -486,9 +493,9 @@ test("J45: the pass button's Next line is what the judge does when both seats pa
         else if(/ block(s)?$/.test(what)) assert.strictEqual(s2.step, "defend", sub);
         else if(/^(Reaction|Damage|Resolution) step$/.test(what)) assert.strictEqual(s2.step, what.split(" ")[0].toLowerCase(), sub);
         else if(what === "the chain closes") assert.ok(!(s2.chain || []).length && s2.step === "layer", sub + ": the chain is still open (" + s2.step + ")");
-        else if(/^End phase/.test(what)) assert.ok(s2.phase === "end" || s2.turn !== st.turn, sub + ": the turn did not end (" + s2.phase + ")");
+        else if(/^(End phase|arsenal) · /.test(what)) assert.ok(s2.phase === "end" || s2.turn !== st.turn, sub + ": the turn did not end (" + s2.phase + ")");
         else assert.fail("an unknown Next line: " + sub);
-        seen.add(what.replace(/^.* resolves$/, "resolves").replace(/^End phase.*/, "end")); checked++;
+        seen.add(what.replace(/^.* resolves$/, "resolves").replace(/^(End phase|arsenal) · .*/, "end")); checked++;
       }
     }
     const a = SPA.act(st, h); st = step(st, a, h);

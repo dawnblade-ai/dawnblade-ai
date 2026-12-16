@@ -54,7 +54,11 @@ function nextOf(v, me, foe, defending){
   /* J54 (tester 2026-12-12, "squeeze the word arsenal in there … for peace of mind"): your End turn names the arsenal step when the
      end phase will offer it (an empty arsenal and a card in hand; the judge asks the same at its step (b)) */
   const yo = (v.sides || [])[me] || {}, ars = v.turnPlayer === me && !yo.arsenal && (yo.hand || []).length > 0;
-  if(v.phase === "action") return v.turnPlayer === me ? "End phase · " + (ars ? "arsenal · " : "") + foe + "’s turn" : "End phase · your turn";
+  /* P19 (REVIEW-5 #6): the sub-line is 11 px mono on one line, and "End phase · arsenal · Viserai’s turn" was cut at 393 and 375 px.
+     The arsenal step IS the end phase, so it stands in for it; a name that still runs long becomes "their turn" (30 characters fit). */
+  if(v.phase === "action"){ if(v.turnPlayer !== me) return "End phase · your turn";
+    const head = ars ? "arsenal · " : "End phase · ", s = head + foe + "’s turn";
+    return ("Next: " + s).length > 30 ? head + "their turn" : s; }
   return "";
 }
 

@@ -575,6 +575,12 @@ async function runStates2(pw, browser, engine, vp, opts){
       await P.waitForTimeout(150);
       ask(await P.locator(".stage .ask").count() === 1 && /any blocks/i.test(await P.locator(".stage .ask").innerText()), "T6: no 'Any blocks?' question");
       ask(/^no block$/i.test(await primaryText(P)), "T6: the primary should read No block (" + await primaryText(P) + ")");
+      /* P19 (REVIEW-4 #7, the Melee look-back): "Any blocks?" stands clear of the Go again tag, the attack card and the cards above it */
+      { const cl = await P.evaluate(() => { const a = document.querySelector('[data-b="ask"]'); if(!a) return "no ask"; const r = a.getBoundingClientRect(), bad = [];
+          const over = (b, pad) => r.left < b.right + pad && b.left < r.right + pad && r.top < b.bottom + pad && b.top < r.bottom + pad;
+          document.querySelectorAll('[data-b="goagain"], [data-b="attack-card"], [data-b="opp-half"] .cd').forEach(e => { const b = e.getBoundingClientRect(); if(b.width && over(b, 3)) bad.push((e.dataset.b || "opp card") + " " + Math.round(b.left) + "," + Math.round(b.top) + " " + Math.round(b.width) + "x" + Math.round(b.height)); });
+          return bad.length ? "ask " + Math.round(r.left) + "," + Math.round(r.top) + " " + Math.round(r.width) + "x" + Math.round(r.height) + " meets " + bad.join("; ") : null; });
+        ask(!cl, "T6: " + cl); }
       const hit0 = await P.evaluate(() => { const s = DawnUIApp.session(), v = DawnView.view(s.state(), 0), ln = DawnJudge.linkNow(v); return { total: ln && ln.power, printed: v.pend && v.pend.card.power, shown: (+((document.querySelector(".hit .n") || {}).textContent) || 0) }; });
       ask(hit0.shown === hit0.total, `T6: HIT FOR shows ${hit0.shown}, the engine's figure is ${hit0.total} (printed ${hit0.printed})`);
       /* J14 (v7.38): the forecast hit is painted on the DEFENDER's bar (yours), as wide as the life it would take, never on theirs */
@@ -1075,7 +1081,9 @@ async function runChannel(pw, browser, engine, vp, opts){
       ask(mid.charging && mid.w > 0, "CH: End turn does not fill while held");
       ask(await P.evaluate(t => DawnUIApp.session().state().turn === t && DawnUIApp.session().state().phase === "action", turn0), "CH: a 0.4 s press ended the turn");
       /* J45: the End turn button names what comes next ("Next: End phase · <foe>'s turn") */
-      ask(/^next: end phase/i.test(await P.locator('.hub [data-b="primary"] .chsub').innerText().catch(() => "")), "CH: End turn should say what comes next (J45)");
+      ask(/^next: (end phase|arsenal) · /i.test(await P.locator('.hub [data-b="primary"] .chsub').innerText().catch(() => "")), "CH: End turn should say what comes next (J45)");
+      /* P19 (REVIEW-5 #6): the forecast is never cut */
+      ask(await P.evaluate(() => { const e = document.querySelector('.hub [data-b="primary"] .chsub'); return !!e && e.scrollWidth <= e.clientWidth + 0.5; }), "CH: the End turn forecast is cut (" + await P.locator('.hub [data-b="primary"] .chsub').innerText().catch(() => "") + ")");
       await hold(1250);
       ask(await P.evaluate(t => { const s = DawnUIApp.session().state(); return s.turn !== t || s.phase !== "action"; }, turn0), "CH: a 1.25 s hold did not end the turn");
       res.notes.push("CH play 1 s · end turn 1 s (J45)");
@@ -1517,6 +1525,18 @@ async function runPlay(pw, browser, engine, opts){
     if(opts.trace) await browser.startTracing(P, { path: opts.trace, categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-v8.cpu_profiler", "v8"] });
     await P.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); await P.evaluate(() => { window.__fr.on = true; try { DawnUIApp.session().onStep(e => window.__fr.marks.push([Math.round(performance.now()), "step s" + e.seat + " " + e.action.t])); new MutationObserver(m => window.__fr.marks.push([Math.round(performance.now()), "dom " + m.map(x => [...x.addedNodes].map(n => n.className).join("|")).join(",").slice(0, 60)])).observe(document.querySelector(".stage[data-state]"), { childList: true }); } catch(e){} });
     await P.waitForSelector(".stage .bout", { timeout: 15000 });
+    /* P19 THE DUEL: both heroes behind the play, the turn player's lit brighter, and never in a finger's way */
+    { await P.waitForTimeout(500);
+      const d = await P.evaluate(() => { const L = [...document.querySelectorAll('[data-b="world"] .duel .d')], st = DawnUIApp.session().state(), w = document.querySelector('[data-b="stage"]').getBoundingClientRect();
+        const at = document.elementFromPoint(w.left + w.width / 2, w.top + w.height / 2);
+        return { n: L.length, lit: L.filter(e => e.classList.contains("turn")).map(e => e.dataset.b), tp: st.turnPlayer, op: L.map(e => +getComputedStyle(e).opacity),
+          pe: L.map(e => getComputedStyle(e.parentNode).pointerEvents), hitDuel: !!(at && at.closest(".duel")) }; });
+      if(d.n !== 2) res.bad.push(`play: the duel shows ${d.n} heroes (2 expected)`);
+      else {
+        if(d.lit.length !== 1 || d.lit[0] !== (d.tp === 0 ? "duel-you" : "duel-opp")) res.bad.push(`play: the duel lights ${d.lit.join("+") || "nobody"} on seat ${d.tp}'s turn`);
+        if(!(Math.max(...d.op) > Math.min(...d.op) + 0.05) || Math.max(...d.op) > 0.3) res.bad.push(`play: the duel's opacities ${d.op.join("/")} (lit > dim, lit <= .3)`);
+        if(d.pe.some(x => x !== "none") || d.hitDuel) res.bad.push("play: the duel takes a tap");
+      } }
     const ownTurns = [], lives = [], did = { defended: 0, arsenal: 0, reaction: 0, sheets: 0, pitch: 0 }; let medalTurn = 0, medalAt = 0; const medalBad = new Set(); const trace = []; let refusals = 0, taps = 0, lastTurn = 0, idle = 0, same = 0, lastSeq = -1, started = Date.now();
     const snap = () => P.evaluate(() => { const s = DawnUIApp.session(), st = s.state(); return { turn: st.turn, step: st.step, phase: st.phase, over: !!st.over, hp: [st.sides[0].hp, st.sides[1].hp], busy: s.local.busy(), tp: st.turnPlayer, seq: s.local.seq() }; });
     const click = async loc => { try { await loc.click({ timeout: 1500 }); taps++; return true; } catch(e){ return false; } };
@@ -1526,6 +1546,14 @@ async function runPlay(pw, browser, engine, opts){
       if(s.hp[0] !== lives[lives.length - 1][0] || s.hp[1] !== lives[lives.length - 1][1]) lives.push(s.hp);
       lastTurn = s.turn;
       if(opts.shots && !(took.pay && took.block && took.hit)) await moment(P);
+      /* P19 (the Melee look-back): while the AI thinks, its chip sits on the hub and covers no card, tag, pill or HIT FOR */
+      { const tb = await P.evaluate(() => { const t = document.querySelector('[data-b="think"]'); if(!t || getComputedStyle(t).visibility === "hidden") return null;
+          const r = t.getBoundingClientRect(), hub = document.querySelector('[data-b="hub"]'), h = hub && hub.getBoundingClientRect(), hit = [];
+          const over = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+          document.querySelectorAll('.world .cd:not(.anchor .cd), [data-b="goagain"], [data-b="pill"], [data-b="ask"], [data-b="hit"], [data-b="life"]').forEach(e => { const b = e.getBoundingClientRect(); if(b.width && over(r, b)) hit.push(e.dataset.b || e.className.split(" ").slice(0, 2).join(".")); });
+          if(h && (r.top < h.top - 0.5 || r.bottom > h.bottom + 0.5)) hit.push("outside the hub");
+          return hit.length ? hit.join(", ") : null; });
+        if(tb && !res.bad.some(b => b.startsWith("play: the thinking chip"))) res.bad.push("play: the thinking chip covers " + tb); }
       if(s.over || s.turn > turns * 2) break;
       if(s.turn !== medalTurn){ medalTurn = s.turn; medalAt = Date.now(); did.medalDue = s.turn;  if(s.tp === 0 && ownTurns.length < 8) ownTurns.push("t" + s.turn + " " + await P.evaluate(() => JSON.stringify({ hand: [...document.querySelectorAll(".handrow .cd")].map(e => (e.getAttribute("aria-label") || "").slice(0, 24) + ":" + e.className.replace(/cd hand ?/, "")), primary: (document.querySelector('.hub [data-b="primary"]') || {}).textContent, state: document.querySelector(".stage[data-state]").dataset.state, ap: DawnUIApp.session().state().sides[0].ap }))); }
       if(did.medalDue && Date.now() - medalAt > 3500){ const t = did.medalDue; did.medalDue = 0; const sn = await snap(); const why = sn.turn === t ? await checkMedal(P, sn.tp === 0 ? "you" : "opp") : null; if(sn.turn === t) did.medal = (did.medal || 0) + 1; if(why && !medalBad.has(why)){ medalBad.add(why); res.bad.push(`play: turn ${t}: ${why}`); } }

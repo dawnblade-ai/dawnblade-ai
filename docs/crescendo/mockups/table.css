@@ -271,6 +271,8 @@ html[data-band="tall"] .pf{transform:translateX(calc(var(--cw-mat) + 10px + var(
 html[data-band="compact"] .centre .hit .n{font-size:28px;line-height:36px}   /* life 30 */
 .centre .ask{font-size:24px;line-height:25px;top:0}
 @media (min-width:414px){.centre .ask{font-size:26px;line-height:27px}}
+/* P19 (REVIEW-4 #7, live ui/table.css): with a card in the stage the question stands right, clear of the card and its Go again tag */
+.centre:has(.atk:not(.anchor)) .ask{left:auto;right:var(--gut);text-align:right}
 /* the paying hint: where the first-timer learns the HAND is where to pay (review 2026-11-28 #23) */
 .centre .hit .tip{margin-top:8px;font:var(--t-small);font-size:12px;line-height:14px;color:var(--ink-1);text-align:center;text-wrap:balance}
 html[data-band="compact"] .centre .hit .tip{margin-top:5px;font-size:11px;line-height:13px}

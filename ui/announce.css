@@ -22,6 +22,8 @@
 .an-result span{display:block;margin-top:8px;font:800 28px/32px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-0)}
 /* an ability in the glimpse: the card object's ability face at the glimpse's own size (ui/card.js abilityDom) */
 .an-card .cd.ab{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+/* the glimpse is 236 px wide, so the face's 13.5cqw name would be 31.9 px: over life's 30 px in the compact band (BRIEF 2, J19 drive) */
+.an-card .cd.ab .ab-t{font-size:min(13.5cqw,26px)}
 
 /* AN EFFECT SLAB WRAPS (v7.34, ALPHA M2): what a card's text did is a sentence, not a name — up to three lines, sentence case */
 .an-slab.fx{height:auto;min-height:60px;padding-top:8px;padding-bottom:8px}
