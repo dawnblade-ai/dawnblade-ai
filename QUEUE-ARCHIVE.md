@@ -1,5 +1,40 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 122 — CEO session_013xG9x9hpCPhNwAyiusw7Cx, 2026-12-15, at v8.41)
+
+**MODEL: opus · EFFORT: medium · NOW: P19 — THE MELEE LOOK-BACK (the user's new step, 2026-12-15): look again at the interface and the controls against the Melee bar, tie up the loose ends, improve the look.**
+
+**The user's words (2026-12-15, ALPHA-TIMELINE.md "Later rulings"):** "add in an extra step where we really look back at the interface
+and the controls and compare it to Melee again, and try to tie everything up and keep improving the overall look of everything. And
+now that we've learned a little more". Scheduled NEXT, ahead of P5g4 (CEO default, user may overrule).
+
+**DONE (handoff 122): P5g3, v8.41 LIVE. CR 8.5.1–8.5.19: 62 GAP -> 0** (chapter 8 now 169 -> 107 GAP). No play change: every effect
+keyword already did what its rule says. Quotes at effects.js's `runOps` sites (draw, foeDiscard, foeBanish, banTop, token, dmg, arcane,
+life, ap, gainKw, intRoll, reveal, roll, ctrPut, foeHandToDeck, foeDeckDestroy, ctrEnd) and the search shuffle (`p.shuffleAfter`). New
+`test/cr8c.test.js` (13 drills, 4 sabotages caught); 7 drills that already drove a rule now NAME it (loselife, cr1d, crank, glisten,
+optorder, decksearch, phantasmlose). Ledger +11 stated (the forms no pool card prints: `banish-forms-the-pool-lacks`,
+`damage-and-gain-need-life`, `draws-and-discards-never-replaced`, `looks-and-reveals-are-private`, `loses-comes-with-cant-gain`,
+`one-die-at-a-time`, `every-search-is-optional`, `put-n-from-the-top-never-printed`, `token-enter-triggers-absent`,
+`destroy-read-at-its-sites`, `modify-never-adds-a-number`). Pins: approx 126 records / 82 stated; crindex 804 / 674 guarded / 127
+drill-only. Gate: 5412 tests 0 fail 5 skipped; scenes 179; fairness clean; play 816 games 0/0/0; chaos 289 clean; server v430 stamped
+v8.41; livecheck ALL PASS. Inbox: 0 new.
+**Learned:** an approx PROBE must reach the engine (test "every probe reaches the engine or a real source file"): a pool-text scan
+alone is inert, so give each probe one `H.runOps` / `P.fxParse` line that drives the claim. Two hand cards make `foeDiscard` /
+`foeBanish` queue the VICTIM's pick sheet (CR: the victim picks); drill with one card to see the move.
+
+**P19 (opus · medium), one thread:** (1) read `docs/crescendo/BRIEF.md` 25–31 (the five Melee points), POLISH.md "The five
+conditions", `docs/crescendo/REVIEW-4.md`'s header (STATUS: #1 #2 #4 #9 #10 fixed; the rest open) and `docs/IPHONE-CHECKLIST.md`.
+(2) Drive play.html at 393x660 and 375x548, Chromium AND WebKit, real art: `node tools/ui-drive.js --shots <scratch> --art` (sections:
+t1 states play mat targets channel; `--only` one at a time), plus `tools/ui-flow-drive.js` (title, Tutorial, select, Review) and
+`tools/ui-circuit-drive.js` (the Field); look at every shot. (3) Write `docs/crescendo/REVIEW-5.md`: ranked items, each with the file
+and the element box that shows it (life the biggest number, one primary button, taps >= 44 px, nothing clipped, same event = same
+timing, controls where the thumb is); mark REVIEW-4's open items fixed or open. (4) Fix the top items that stand alone (`ui/*.css`,
+`ui/table.js`, `ui/sheets.js`…; grep a class name across ui/*.css first, J48), each guarded by a box assert in the drive that saw it;
+ship as v8.42. Leftovers become P19b. A cold judge (sonnet) on before/after shots is allowed. T12 (J43/J45) stays the user's pick.
+**THEN** P5g4 (8.5.20–, 69 GAP: `awk '/^\*\*GAP/,0' CR-COVERAGE.md | grep -E "^\| 8\.5\.([2-9][0-9])"`), P5g5 (8.6, 38); then the
+PILOT pass (opus high, an A/B per loser seat, SPX gates) — or P18 the moment the user picks a T12 drawing.
+
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 121 — CEO session_013xG9x8qndo1xsGFMD2d9jW, 2026-12-15, at v8.40)
 
 **MODEL: opus · EFFORT: medium · NOW: P5g3 — CR 8.5.1–8.5.19 GAPs (62 -> 0: the effect keywords banish … search), the way P5g2 closed 8.3–8.4.**
