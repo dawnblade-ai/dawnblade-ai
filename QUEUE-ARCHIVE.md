@@ -1,5 +1,37 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 123 — CEO session_013xG9xA5D4MzTY1EhhKhbqv, 2026-12-16, at v8.42)
+
+**MODEL: sonnet · EFFORT: medium · NOW: P19b — the Melee look-back's leftovers: one less tap per paid play (auto-play on an exact payment), then REVIEW-5's open items.**
+
+**The user's words (2026-12-16, with P19's relay prompt; ALPHA-TIMELINE.md "Later rulings"):** "the initial visual impact of the game on
+the player is extremely important as is the overall responsiveness and intuitive nature of the flow. Tap in to the true spirit of
+flesh and blood and bring the action to life!" P19b serves exactly this; then P5g4 (CEO default, user may overrule).
+
+**DONE (handoff 123): P19, v8.42 LIVE.** `docs/crescendo/REVIEW-5.md` (every screen driven, Chromium + WebKit, real art, 4 sizes;
+8 ranked items with boxes; REVIEW-4: #5 #7 #11 #12 now fixed, #3 #6 #8 open). Shipped: **the duel** (both heroes' art behind the
+table, the turn player's half lit; `ui/table.js` `duel`, `ui/table.css` `.duel`); "Any blocks?" right-aligned with a card in the
+stage (it hit the attack card + Go again tag at every size); the thinking chip on the hub (it ran across the chain); the glimpse's
+ability name capped at 26 px (J19 drive FAIL: 31.86 > life 30); the End turn forecast never cut ("Next: arsenal · Viserai’s turn",
+"their turn" past 30 chars, `ui/model.js` `nextOf`). Guards: `tools/ui-drive.js` play (duel; chip on every step), T6 clearance,
+channel (forecast fit); `test/ui-table.test.js` 30-char drill (sabotage caught). Gate: 5412 tests 0 fail 5 skipped; scenes 179;
+fairness clean; ui-drive play/play+rx both engines PASS; circuit 236/0; flow 219/1 (first5 WebKit, below). Inbox: 0 new.
+**Learned:** three `--art` drives at once time out `page.goto` at 30 s (t1/states4 at 375x548): run them one after another. A drive's
+box-match against a mockup fails on a deliberate move: change `docs/crescendo/mockups/table.css` the same way, in the same commit.
+
+**P19b (sonnet · medium), one thread:** (1) **Auto-play on an exact payment** (REVIEW-5 #5): when a pitch makes the payment whole
+(`L({t:"payConfirm"}) == null` in `ui/model.js` ~:288, the primary "Play <card>"), send `payConfirm` after a short beat (one
+`setTimeout` in `ui/table.js`'s pay tap, ~:345 `if(a.t === "payConfirm") RT.tipSeen()`), cancelled by any other tap. Over-payment
+and a hand ability's pay keep the confirm. Guard: `tools/ui-flow-drive.js` first5 (FIRST5_TAPS, ~:813) passes on BOTH engines
+(it failed WebKit at 8 > 7: pick, Play, pitch, pitch, confirm); T3/T3b (`tools/ui-drive.js` ~:400–470) still see their paying
+states (drive them with an under-payment); `test/ui-table.test.js` a drill for the rule. (2) REVIEW-4 #3 (the name plate at the
+right edge: `.peek` clamp, `ui/table.js` `plate`) re-measure; #8 the mat page's bottom row (`ui/mat.css .mat-page`). Ship v8.43.
+**THEN** P5g4 (8.5.20–, 69 GAP: `awk '/^\*\*GAP/,0' CR-COVERAGE.md | grep -E "^\| 8\.5\.([2-9][0-9])"`, opus · medium), P5g5 (8.6, 38);
+then the PILOT pass (opus high, an A/B per loser seat, SPX gates) — or P18 the moment the user picks a T12 drawing.
+**W1 bar still NOT MET:** CR ch. 8 107 GAP (P5g4–5) · 23 PILOT verdicts (`grep "— PILOT" MATCHUPS.md`) · the user's iPhone checklist
+(`docs/IPHONE-CHECKLIST.md` on main, incl. the T12 pick for J43/J45). CEO default (user may overrule): W1 slips into W2's first days
+as polish; multiplayer (D1) waits for the bar or the user's word.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 122 — CEO session_013xG9x9hpCPhNwAyiusw7Cx, 2026-12-15, at v8.41)
 
 **MODEL: opus · EFFORT: medium · NOW: P19 — THE MELEE LOOK-BACK (the user's new step, 2026-12-15): look again at the interface and the controls against the Melee bar, tie up the loose ends, improve the look.**
