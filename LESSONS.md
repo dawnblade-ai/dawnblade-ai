@@ -15047,3 +15047,18 @@ arsenal first) 445 -> 437. The second moved its mechanism hard (loads 51 -> 83 o
 (arsenal plays per turn 0.97 both ways): the feature follows from winning, not the other way round. Rule for S2: before
 writing a policy, probe that the mechanism MOVES THE FEATURE (a 5-foe, 30-game census, `observe` in `selfplay.play`); only then
 A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `xargs -P4`. The code is on commit bdb6e27.
+
+## PILOT-3 (2026-12-17, at v8.52): a starved turn after a survival block is not a misplay — Viserai, Between Worlds
+- **Probe** (the seat's hand at each starved end of turn + its blocks since its last turn; Briar/Dash/Arakni, 3 seeds, both
+  seatings, both turn orders): 13 starved turns, mostly a ONE-card hand (Runic Disposition, Otherworldly Sins, Murmuring
+  Gloomblade: cost 1-2, pitch 1) after a block of 2-3 cards, several at 1-5 life. Lethal under-blocks (seat 0): Briar's
+  Lightning Surge pumped 7 -> 10 into a wall of 9 at 1 life; Arakni's Mark of the Huntsman 2 -> 5 into a wall of 3 at 1-2 life,
+  each holding a legal blocker (Malefic Incantation 2, Vexing Gloomblade 3).
+- **Measured and left:** `SPXLIVEKEEP=viseraibw` (PILOT-2's gate) `tools/matchups.js viseraibw '' 3`: win 26% -> 26%, starved/g
+  0.8 -> 0.7. `SPXREACHMAX` (the reach at the foe's BIGGEST pump, line 0.25, seat-gated): tourney seeds 0-23, 384 games,
+  wins 75 -> 72 (41 -> 39, 34 -> 33). Neither is in the code.
+- **Why it did not move:** `liveWithout` judges ONE removal; Viserai BW's starving blocks are 2-3 cards, each leaving a live
+  hand until the last. And the `starved` counter in `tools/matchups.js` also counts the turn after a block that kept the seat
+  alive, so part of a PILOT verdict built on `starved` is the instrument, not the pilot. **How to apply:** before the next
+  starved-family fix, split the counter (starved after a non-lethal block vs after a lethal one) and judge the multi-card
+  block on the hand it LEAVES.
