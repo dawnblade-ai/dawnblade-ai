@@ -7,7 +7,7 @@ CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSO
 
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 133 — CEO session_013xG9x9PT997tbkoMbjDbDZ, 2026-12-17, at v8.52)
 
-**MODEL: opus · EFFORT: high · NOW: PILOT-3 — Viserai, Between Worlds' pilot (the lowest win rate, 28%; 3 PILOT verdicts: Briar, Dash, Arakni over it). One measured fix, her seat.**
+**MODEL: opus · EFFORT: high · NOW: PILOT-3 — Viserai, Between Worlds' pilot (the lowest win rate, 28%; 3 PILOT verdicts: Briar, Dash, Arakni over it). One measured fix, its seat.**
 
 **STANDING CADENCE (user 2026-12-15/16, CEO default):** one LOOK-BACK thread (sonnet · medium) after every 3 engine/rules threads.
 Count since P19d: PILOT-2 (1) ✅ → **PILOT-3 (2)** → (3) → look-back P19e.
