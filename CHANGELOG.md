@@ -1,3 +1,16 @@
+## v8.52 — PILOT-2: Blaze keeps a turn it can pay for
+
+- **Blaze stops blocking away its fuel (MATCHUPS: four PILOT losses, the starved turn the error counted most).** Blaze's Wizard
+  spells defend for 3 and its generic attacks (Wounded Bull, Fyendal's Fighting Spirit, cost 3, pitch 1) for 2, so "best
+  defence first" spent the blue that pays and kept two attacks that cannot pay for each other; P13b's SPXSTARVE moved only the
+  tie. Now, short of a lethal hit, a card whose absence still leaves a hand that pays blocks first, and when every block would
+  leave a dead hand the hit is taken and the turn kept (`engine/sparring.js` `nextBlocker`, gate `SPXLIVEKEEP`, a `seatGate`
+  on `["blaze"]`). The call says so: "Take this hit. Any block now leaves a hand that cannot pay for a card on your turn."
+- **Measured, Blaze's seat, `none` vs `blaze`:** tourney seeds 0-23, 384 games, wins 138 -> 142 (74 -> 80, 64 -> 62);
+  `tools/matchups.js blaze '' 3`: win 39% -> 46%, damage a turn 1.7 -> 1.9, starved a game 1.8 -> 1.2, lethal under-blocks
+  6 -> 6. Two variants measured and left (reorder alone 139; take the hit only with life to spare 141). Drill:
+  `test/livekeep.test.js` (sabotaged three ways).
+
 ## v8.51 — P19d: the look-back (REVIEW-7); the priority band moves off the attack card
 
 - **The band no longer sits on the attack (REVIEW-7 #1).** At v8.50 the red "<Seat>'s priority" band crossed the centre of the

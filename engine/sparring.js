@@ -220,12 +220,19 @@ const PITCH3_SEATS = ["dash"];
    seeds 0-23, 384 games, `none` vs `lyath`: wins 84 -> 85 (seeds 0-11 44 -> 48, 12-23 40 -> 37: noise), over-blocks over the
    16 foes, 2 seeds 26 -> 21; 0 refusals, violations, stalls. Ships on the measured seat; the other seats are unmeasured. */
 const WALLLIVE_SEATS = ["lyath"];
+/* SPXLIVEKEEP (v8.52, PILOT-2): a hand blocker that leaves a hand which still pays for something blocks BEFORE a higher-defence
+   card that would leave a dead hand, and when every block would leave a dead hand the hit is taken (non-lethal hits only).
+   MEASURED on Blaze's own seat, `none` vs `blaze`: tourney seeds 0-23, 384 games, wins 138 -> 142 (0-11: 74 -> 80, 12-23:
+   64 -> 62: noise); `tools/matchups.js blaze '' 3` (96 games): win 39% -> 46%, damage a turn 1.7 -> 1.9, starved turns a
+   game 1.8 -> 1.2, lethal under-blocks 6 -> 6; 0 refusals, violations, stalls. Variants measured and left: the reorder alone
+   139, the take-the-hit only with life to spare (hp after the hit >= twice the leak) 141. The other seats are unmeasured. */
+const LIVEKEEP_SEATS = ["blaze"];
 const TAKE2_SEATS = ["iyslander", "bravo", "enigma", "kayo", "dorinthea", "blaze", "viserai"];
 const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate("SPXPAY"), idleOn = subGate("SPXIDLE"),
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -666,10 +673,21 @@ function nextBlocker(g, seat, o){
      instead (Bravo 48 of 147, Iyslander 49 of 102). Only the tie moves: a higher defence still blocks first. */
   const free = J.handFree(sd), keepsLive = starveOn(g, seat)
     ? new Map(free.map(c => [c.uid, liveWithout(free, c.uid, o) ? 0 : 1])) : null;
+  /* THE LIVE HAND OUTRANKS A POINT OF DEFENCE (PILOT-2, SPXLIVEKEEP). P13b moved only the tie, and Blaze's ties are rare:
+     its Wizard spells defend for 3, its generic attacks (Wounded Bull, Fyendal's Fighting Spirit: cost 3, pitch 1) for 2,
+     so the block spent the blue fuel and kept two attacks that cannot pay for each other (the starved turn). Short of a
+     lethal hit, a card whose absence still leaves a hand that pays for something blocks before one that would not. */
+  const liveFirst = !!keepsLive && !lethal && liveKeepOn(g, seat);
   const card = free
     .filter(c => num(c, "def") > 0)
-    .sort((a, b) => num(b, "def") - num(a, "def") || (keepsLive ? keepsLive.get(a.uid) - keepsLive.get(b.uid) : 0) || num(a, "power") - num(b, "power") || byUid(a, b))
+    .sort((a, b) => (liveFirst ? keepsLive.get(a.uid) - keepsLive.get(b.uid) : 0) || num(b, "def") - num(a, "def") || (keepsLive ? keepsLive.get(a.uid) - keepsLive.get(b.uid) : 0) || num(a, "power") - num(b, "power") || byUid(a, b))
     .find(c => legal(g, {t: "defend", uid: c.uid}, seat));
+  /* ...AND A NEXT TURN OUTRANKS A NON-LETHAL BLOCK: when the hand pays for something now and every card it could block
+     with would leave one that does not, the hit is taken and the turn kept. */
+  if(card && liveFirst && keepsLive.get(card.uid) === 1 && liveWithout(free, null, o)){
+    if(NOTE) NOTE.liveKeep = true;
+    return null;
+  }
   /* THE WALL KNOWS ITS OWN DEFENCE REACTION (SPXRXPLAN, v7.48, M10's over-block finding). Enigma declared a hand card
      against 6 and then cast Unmovable (7), which stopped the link by itself: two cards where one did. When the best hand
      card would leave a leak anyway and a defence reaction the seat can pay for covers the whole leak alone
@@ -2327,6 +2345,7 @@ const CALL_WHY = {
   blockGear: "Block with armour first. Equipment wears down instead of leaving your hand.",
   blockLethal: "Block with everything. This hit would kill you.",
   wallRxPlan: "Keep your hand. The defence reaction you hold stops this hit by itself.",
+  wallLiveKeep: "Take this hit. Any block now leaves a hand that cannot pay for a card on your turn.",
   blockReach: "Block it all. You are low enough that one pump from their hand makes this hit lethal.",
   blockHand: "Block with your best defender. This hit is too big to take.",
   blockTight: "Block it. Even a small hit adds up for this hero, so it takes 2 at most.",   /* SPXTAKE2, v8.18 */
@@ -2517,6 +2536,8 @@ function explainNow(g, seat, o){
   if((key === "endTurn" || key === "endTurnKeep" || key === "grantWait") && n.grantHold) key = "grantHold";
   /* AND WHEN THE HAND STAYS HOME FOR A DEFENCE REACTION THAT STOPS THE HIT ALONE (SPXRXPLAN) */
   if(!a || a.t === "pass"){ if(n.rxPlan) key = "wallRxPlan"; }
+  /* AND WHEN THE HAND STAYS HOME TO KEEP A NEXT TURN THAT PAYS FOR SOMETHING (SPXLIVEKEEP) */
+  if(!a || a.t === "pass"){ if(n.liveKeep) key = "wallLiveKeep"; }
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 
