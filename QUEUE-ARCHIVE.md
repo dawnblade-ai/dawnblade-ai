@@ -1,5 +1,38 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (POLISH FIRST, HANDOFF 131 — CEO session_013xG9x9SrmsxUCNnE8EAfna, 2026-12-16, at v8.50)
+
+**MODEL: sonnet · EFFORT: medium · NOW: P19d — the look-back (3 threads since P19c: P5g5, PILOT-1, P18). UI/docs only; any fix it finds that needs engine code waits for PILOT-2.**
+
+**STANDING CADENCE (user 2026-12-15/16, CEO default):** one LOOK-BACK thread (sonnet · medium) after every 3 engine/rules threads.
+Count since P19c: P5g5 (1) ✅ → PILOT-1 (2) ✅ → P18 (3) ✅ → **P19d (look-back)** → PILOT-2 Blaze (1) …
+
+**THE USER (2026-12-16):** wants no option sheets: decide, mark "CEO default", list under "Decided for you" in `docs/TESTER-JOB-AID.md`
+(main). EVERY thread that ships something only a real phone can check ADDS ONE PLAIN LINE to its "Try these" table (do this / right
+when / version). When the user asks for the job aid, send that file (SendUserFile). Line 7 (the chain rail + band) is new at v8.50.
+
+**DONE (handoff 131): P18, v8.50 LIVE.** T12 A + B built on play.html (UI only). `ui/model.js` (after `walled`, ~:236) builds `crail`
+(the combat chain's `chainCards` by `by`, then stack layers not already a link, numbered; the newest `isNew`; "N resolves first" with a
+stack, else "N links"; shown from 2 entries; `brk` when nobody holds / close step) and `band` (`up` when `ctx.holder !== me`; `brk` brass).
+`ui/table.js` Stage renders `.crail` (a column: the row of links, the note under it, so a GO AGAIN tag on the attack is clear) / `.cbrk` /
+`.pband`; `ui/table.css` tail block (T12). Compact: rail left, links only; band a 14 px chevron strip. Drill: `test/ui-table.test.js`
+"T12" (AI game, every state; sabotaged: an inverted band fails). Drive: a scratch box drive (rail/band vs pill, ask, tray, hub, hit,
+stack, go-again, on-hit) at 393x852 + 375x548, Chromium + WebKit, 2 games each: 0 overlaps; `ui-drive.js --only play` + `states4` PASS.
+NOT SEEN in a drive: the band pointing UP (pace=0 skips the AI's holds; the drill covers it) and the brass break (the close step is
+settled before the page draws: the brass band likely never shows — P19d may judge whether a short "Chain closes" beat is worth adding).
+
+**P19d plan (sonnet · medium):** follow REVIEW-6's recipe (`docs/crescendo/REVIEW-6.md` :1–10): drive `tools/ui-drive.js --shots <dir>
+--art` (run `--only t1`, `states4`, `play`, `playrx` SEPARATELY in the background; the full drive is >10 min), `tools/ui-flow-drive.js`,
+`tools/ui-circuit-drive.js` at 375x548 · 393x852, Chromium + WebKit, real art. LOOK at the new chain rail + band in `playrx` shots with
+art (does the band hide the attack's power or the HIT FOR number? if so, CEO default: drop its opacity or move it to the seam under the
+wall). Write `docs/crescendo/REVIEW-7.md` (ranked items, each with its box measure), fix the top items that stand alone (UI only), each
+guarded in a drive. THEN PILOT-2 = Blaze (opus · high).
+**Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all` (every seat with conditional-defence gear or hand cards).
+**Drive tip (UI threads):** the full `ui-drive.js` takes >10 min here; run `--only t1`, `states4`, `play` separately, in the background.
+**W1 bar still NOT MET:** CR ch. 8 ✅ (v8.48) · 23 PILOT verdicts (Lyath's 5 answered, v8.49; `grep "— PILOT" MATCHUPS.md`) · the user's iPhone lines
+(`docs/TESTER-JOB-AID.md` on main; T12 built v8.50). CEO default (user may overrule): W1 slips into W2's first days
+as polish; multiplayer (D1) waits for the bar or the user's word.
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 129 — CEO session_013xG9x9WjCK38YLoUSYCiL7, 2026-12-16, at v8.48)
 
 **MODEL: opus · EFFORT: high · NOW: PILOT-1 — Lyath Goldmane's pilot (5 of the 23 PILOT verdicts are Lyath losing). Plan is below.**
