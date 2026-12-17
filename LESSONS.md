@@ -15062,3 +15062,16 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
   alive, so part of a PILOT verdict built on `starved` is the instrument, not the pilot. **How to apply:** before the next
   starved-family fix, split the counter (starved after a non-lethal block vs after a lethal one) and judge the multi-card
   block on the hand it LEAVES.
+
+## PILOT-4 (2026-12-17, at v8.52): the honest starved counter — 22 PILOT verdicts were 19
+- **The split** (`tools/matchups.js`): at each link's close, a block is a SURVIVAL block (`savedBy`) when the hand blockers' summed
+  live value was all that stood between the link and death (`power - (wall - blockVal) >= hp`). The seat's next starved end of turn
+  lands in `starvedSafe` (shown in the hero table and the cell line, never in `errRate`); the flag clears at its own end of turn.
+  Drill: `test/matchups.test.js` (Viserai BW vs Dash, seed 7919, first 0: the old counter's one starved turn is now safe; sabotaged:
+  no split fails it).
+- **Measured** (`node tools/matchups.js '' '' 3 --write`, 816 games, 0/0/0): PILOT 22 -> 19 (DECK 58, VARIANCE 5). Fell away: Azalea
+  over Blaze, Dash over Viserai BW, Dorinthea over Lyath, Lyath over Blaze. New: Prism over Bravo (the winner's own starved turns
+  were survival blocks, so its error rate fell, not Bravo's rose).
+- **What survives is real:** the true starved turn leads the 19: Bravo 12/13/8 starved in its three cells, Iyslander 10, Dash 8, Lyath 7,
+  Viserai BW 9; over-blocks lead Viserai (12) and Arakni (12). **How to apply:** PILOT-5 starts from Bravo's starved hands (probe as
+  PILOT-3's recipe), and judges a multi-card block on the hand it LEAVES, not one removal at a time (`liveWithout`).

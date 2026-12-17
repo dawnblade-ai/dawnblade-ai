@@ -31,7 +31,9 @@
      to have lived. HIT HOLDING: any hit taken while an undeclared hand card could have blocked it whole — a count, not
      an error by itself (FaB keeps cards to attack with), so it is reported, never scored.
    - PITCH-STARVED TURN: the turn player ends its turn holding an ACTION point and a non-blue action card, and
-     `judge.moves` offers it no play at all (it cannot pay).
+     `judge.moves` offers it no play at all (it cannot pay). STARVED-SAFE (PILOT-4) when, since its own last end of
+     turn, it blocked a link with hand cards that would have KILLED it without them (`savedBy`): the empty turn was the
+     price of living, not a misplay — shown, never scored. Only `starved` counts in `errRate`.
    - REACTIONS: attack reactions, defense reactions and instants PLAYED (a `play` of that card); STRANDED = held in hand
      or arsenal when the game ended.
    - CARD FATES: every card that entered a seat's hand: played, pitched, blocked with, other (discarded, banished, …),
@@ -47,10 +49,10 @@ const {W, J} = S;
 function freshSeat(){
   return {games: 0, wins: 0, draws: 0, first: {g: 0, w: 0}, second: {g: 0, w: 0}, turns: 0,
           dmg: {combat: 0, arcane: 0, other: 0}, rx: {ar: 0, dr: 0, inst: 0}, stranded: 0,
-          over: 0, wasted: 0, underLethal: 0, hitHolding: 0, starved: 0, cards: {}};
+          over: 0, wasted: 0, underLethal: 0, hitHolding: 0, starved: 0, starvedSafe: 0, cards: {}};
 }
 function addSeat(a, b){
-  ["games", "wins", "draws", "turns", "stranded", "over", "wasted", "underLethal", "hitHolding", "starved"].forEach(k => a[k] += b[k]);
+  ["games", "wins", "draws", "turns", "stranded", "over", "wasted", "underLethal", "hitHolding", "starved", "starvedSafe"].forEach(k => a[k] += b[k]);
   ["first", "second"].forEach(k => { a[k].g += b[k].g; a[k].w += b[k].w; });
   Object.keys(a.dmg).forEach(k => a.dmg[k] += b.dmg[k]);
   Object.keys(a.rx).forEach(k => a.rx[k] += b.rx[k]);
@@ -62,6 +64,9 @@ function addSeat(a, b){
 }
 /* the errors a pilot made, per game: a lethal under-block is the costliest single misplay there is */
 const errRate = s => s.games ? (s.over + 3 * s.underLethal + s.starved + s.stranded * 0.5) / s.games : 0;
+/* a SURVIVAL block: the hand blockers (their summed live value `blockVal`) were all that stood between the link and
+   the defender's death — without them the hit would have taken `hp` or more */
+const savedBy = (power, wall, blockVal, hp) => blockVal > 0 && power > 0 && power - (wall - blockVal) >= hp;
 const dmgOf = s => s.dmg.combat + s.dmg.arcane + s.dmg.other;
 const dmgPerTurn = s => s.turns ? dmgOf(s) / s.turns : 0;
 
@@ -99,7 +104,7 @@ function observeGame(k0, k1, seed, first, sharp, onUnder){
      its own reaction-step decision (a defense reaction from hand or arsenal), for the link in flight. A card counts as
      spare only if `judge.legal` would have taken it THERE — a defense reaction is not a defend-step card, Dominate
      caps the wall, and a reaction nobody can pay for is not spare. */
-  let atDef = null, atRx = [null, null], playing = [null, null];
+  let atDef = null, atRx = [null, null], playing = [null, null], saved = [false, false];
   const linkId = g => g.pend && g.pend.card ? g.pend.card.uid : null;
   const observe = (b, a, act, seat) => {
     if(b.pend && b.pend.card){
@@ -121,6 +126,7 @@ function observeGame(k0, k1, seed, first, sharp, onUnder){
       if(ln && ln.power > 0){
         const bh = (sd.blockH || []).filter(u => (sd.hand || []).some(c => c && c.uid === u));
         const val = u => J.defValueNow(b, def, u) || 0;
+        if(savedBy(ln.power, ln.wall, bh.reduce((x, u) => x + val(u), 0), sd.hp || 0)) saved[def] = true;
         if(bh.some(u => ln.wall - val(u) >= ln.power)){ st[def].over++; st[def].wasted += ln.wall - ln.power; }
         if(ln.n > 0){
           const dS = atDef && linkId(atDef) === id ? atDef : null, rS = atRx[def] && linkId(atRx[def]) === id ? atRx[def] : null;
@@ -148,7 +154,8 @@ function observeGame(k0, k1, seed, first, sharp, onUnder){
     if(act.t === "endTurn" && seat === b.turnPlayer){
       const sd = b.sides[seat];
       const wants = (sd.hand || []).some(c => c && c.pitch !== 3 && /\baction\b/i.test(c.tt || "") && !isRx(c));
-      if((sd.ap || 0) > 0 && wants && !J.moves(b, seat).some(m => m.t === "play")) st[seat].starved++;
+      if((sd.ap || 0) > 0 && wants && !J.moves(b, seat).some(m => m.t === "play")) st[seat][saved[seat] ? "starvedSafe" : "starved"]++;
+      saved[seat] = false;
     }
     /* reactions played */
     if(act.t === "play"){
@@ -231,10 +238,10 @@ function report(res, meta){
   L.push("");
   L.push("## Heroes");
   L.push("");
-  L.push("| hero | win | first | second | dmg/turn | combat/arcane/other % | over-blocks/g | lethal under-blocks | hits holding/g | starved/g | reactions/g | stranded/g |");
-  L.push("|---|---|---|---|---|---|---|---|---|---|---|---|");
+  L.push("| hero | win | first | second | dmg/turn | combat/arcane/other % | over-blocks/g | lethal under-blocks | hits holding/g | starved/g | starved after a survival block/g | reactions/g | stranded/g |");
+  L.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
   heroes.forEach(k => { const s = totals[k];
-    L.push(`| ${name(k)} | ${pct(s.wins, s.games)} | ${pct(s.first.w, s.first.g)} | ${pct(s.second.w, s.second.g)} | ${dmgPerTurn(s).toFixed(1)} | ${mix(s)} | ${per(s.over, s.games)} | ${s.underLethal} | ${per(s.hitHolding, s.games)} | ${per(s.starved, s.games)} | ${per(s.rx.ar + s.rx.dr + s.rx.inst, s.games)} | ${per(s.stranded, s.games)} |`); });
+    L.push(`| ${name(k)} | ${pct(s.wins, s.games)} | ${pct(s.first.w, s.first.g)} | ${pct(s.second.w, s.second.g)} | ${dmgPerTurn(s).toFixed(1)} | ${mix(s)} | ${per(s.over, s.games)} | ${s.underLethal} | ${per(s.hitHolding, s.games)} | ${per(s.starved, s.games)} | ${per(s.starvedSafe, s.games)} | ${per(s.rx.ar + s.rx.dr + s.rx.inst, s.games)} | ${per(s.stranded, s.games)} |`); });
   L.push("");
   L.push("## The grid (row hero's win rate against the column hero)");
   L.push("");
@@ -259,7 +266,7 @@ function report(res, meta){
     const v = verdict(x.l, x.w); tally[v.k]++;
     L.push(`- **${name(x.wk)} over ${name(x.lk)} ${pct(x.w.wins, x.w.games)}** (first ${pct(x.w.first.w, x.w.first.g)}, second ${pct(x.w.second.w, x.w.second.g)}) — ${v.k}: ${v.why}. ` +
       `Damage a turn ${dmgPerTurn(x.w).toFixed(1)} (${mix(x.w)}) vs ${dmgPerTurn(x.l).toFixed(1)} (${mix(x.l)}); ` +
-      `loser over-blocks ${x.l.over}, lethal under-blocks ${x.l.underLethal}, starved ${x.l.starved}, reactions ${x.l.rx.ar + x.l.rx.dr + x.l.rx.inst} played / ${x.l.stranded} stranded.`);
+      `loser over-blocks ${x.l.over}, lethal under-blocks ${x.l.underLethal}, starved ${x.l.starved} (+${x.l.starvedSafe} after a survival block, unscored), reactions ${x.l.rx.ar + x.l.rx.dr + x.l.rx.inst} played / ${x.l.stranded} stranded.`);
   });
   if(!lop.length) L.push("- none at this sample size.");
   L.push("");
@@ -276,7 +283,7 @@ function report(res, meta){
   return L.join("\n");
 }
 
-module.exports = {freshSeat, addSeat, errRate, dmgPerTurn, verdict, unplayed, observeGame, runGrid, report};
+module.exports = {freshSeat, addSeat, errRate, savedBy, dmgPerTurn, verdict, unplayed, observeGame, runGrid, report};
 if(require.main !== module) return;
 
 const argv = process.argv.slice(2), flags = new Set(argv.filter(x => x.startsWith("--")));

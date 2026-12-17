@@ -45,3 +45,18 @@ test("matchups: unplayed ranks non-blue cards by their idle share", () => {
              C: {drawn: 10, played: 0, pitched: 10, blocked: 0, other: 0, held: 0, blue: true}};
   assert.deepStrictEqual(M.unplayed(s).map(c => c.nm), ["B", "A"]);
 });
+
+/* PILOT-4: a starved turn after a block that kept the seat alive is the price of living, not a misplay. Viserai,
+   Between Worlds vs Dash (seed 7919, Viserai first) blocks a would-be-lethal link with hand cards, then ends its next
+   turn unable to pay: the old counter scored that as `starved`. Sabotaged: dropping the split (always "starved") fails
+   the game drill; scoring `starvedSafe` in `errRate` fails the rate drill. */
+test("matchups: a survival block's empty turn lands in starvedSafe, never in the error rate", () => {
+  assert.strictEqual(M.savedBy(7, 6, 3, 4), true, "7 into 6 is 1; without the 3 it is 4 — lethal at 4 life");
+  assert.strictEqual(M.savedBy(7, 6, 3, 5), false, "4 does not kill at 5 life");
+  assert.strictEqual(M.savedBy(7, 6, 0, 1), false, "no hand blockers, no survival block");
+  const o = M.observeGame("viseraibw", "dash", 7919, 0), v = o.st[0];
+  assert.strictEqual(v.starved + v.starvedSafe, 1, "the old counter's one starved turn is still counted once");
+  assert.strictEqual(v.starvedSafe, 1, "and it follows a survival block");
+  const a = Object.assign(M.freshSeat(), {games: 1, starvedSafe: 3});
+  assert.strictEqual(M.errRate(a), 0, "starvedSafe is shown, never scored");
+});
