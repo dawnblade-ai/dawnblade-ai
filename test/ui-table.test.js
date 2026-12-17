@@ -551,3 +551,14 @@ test("T12: the chain rail counts the chain and the stack; the band points at the
   assert.ok(rails >= 5 && stacked >= 1, "too few rails seen (" + rails + ", " + stacked + " with a stack)");
   assert.ok(bands.up > 0 && bands.down > 0, "the band never pointed both ways: " + JSON.stringify(bands));
 });
+
+/* REVIEW-7 #1 (P19d): the priority band sits BEHIND the chain card, the wall and the links (z-index 0, drawn before them in the stage), so it
+   never covers the attack's rules text or the HIT FOR number; a band above the cards (z-index > 0) is the defect. */
+test("T12: the priority band is drawn behind the stage's cards", () => {
+  const css = require("fs").readFileSync(path.join(__dirname, "..", "ui", "table.css"), "utf8");
+  const rule = css.match(/^\.pband\{[^}]*\}/m);
+  assert.ok(rule, "no .pband rule");
+  assert.match(rule[0], /z-index:0[;}]/, ".pband must stay behind the cards: " + rule[0].slice(0, 120));
+  const js = require("fs").readFileSync(path.join(__dirname, "..", "ui", "table.js"), "utf8");
+  assert.ok(js.indexOf('data-b="pband"') < js.indexOf('data-b="attack"'), "the band must be drawn before the attack card");
+});

@@ -1,3 +1,11 @@
+## v8.51 — P19d: the look-back (REVIEW-7); the priority band moves off the attack card
+
+- **The band no longer sits on the attack (REVIEW-7 #1).** At v8.50 the red "<Seat>'s priority" band crossed the centre of the
+  stage and covered the attacking card's rules text and the line of the HIT FOR / DEALT number. It now rides just above the card
+  (`top: --atk-top - 56px`) and is drawn behind the cards (`z-index:0`). UI only (`ui/table.css`); drill: `test/ui-table.test.js`
+  "the priority band is drawn behind the stage's cards" (sabotaged: z-index 4 fails). The 375x548 chevron strip is unchanged.
+- `docs/crescendo/REVIEW-7.md`; job aid line 7 reworded (v8.51).
+
 ## v8.50 — P18: the chain rail and the priority band (T12 A + B, J43/J45)
 
 - **The chain, counted (J45).** While two or more cards stand on the chain, numbered links run along the top of the centre:

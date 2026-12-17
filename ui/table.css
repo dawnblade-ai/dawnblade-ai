@@ -428,7 +428,7 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .crail .nx{white-space:nowrap;font:var(--t-label);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1);line-height:10px}
 .crail.brk .ln{background:none;border-top:3px dashed var(--go);height:0;width:14px}
 .cbrk{position:absolute;right:var(--gut);top:40px;z-index:5;padding:3px 8px;border-radius:9px;background:rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px var(--go);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--go-hi);white-space:nowrap;pointer-events:none}
-.pband{position:absolute;left:0;right:0;top:calc(50% - 15px);height:30px;z-index:4;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;
+.pband{position:absolute;left:0;right:0;top:calc(var(--atk-top) - 56px);height:30px;z-index:0;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;
   background:linear-gradient(90deg,rgba(229,73,58,0),rgba(229,73,58,.85) 18%,rgba(229,73,58,.85) 82%,rgba(229,73,58,0))}
 .pband .ch{width:22px;height:22px;color:#fff;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:t12pt 1.1s ease-in-out infinite}
 .pband.up .ch{transform:rotate(180deg);animation-name:t12up}
