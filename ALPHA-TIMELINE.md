@@ -231,6 +231,50 @@ while that player must act. Players' main complaint is "roping": using the whole
 - Open for the user: the allowance numbers; whether timeouts refill (Arena: three clean turns earn one); sudden death when both clocks are
   under 30 s (back burner since 2026-12-03).
 
+## PART 6 — THE RESET WEEK (the prep for next week: CEO session_013xG9xBbnMmc3u9sUxYc2bW, 2026-12-18, the last sprint of WEEK 1, at v8.52)
+
+> "create a preparation file for the next week so when we hit the limit we can get back to the grind after the reset" (user,
+> 2026-12-18, opening a max-effort sprint thread: "swarm", "do it on a tiny scale to zoom in and continue to observe the product and
+> make marginal improvements")
+
+**This PART is that file.** One plan, one handoff (CLAUDE.md: never a new root handoff file), and the relay prompt already reads the
+newest PART, so after the reset nothing new is needed: **open a fresh thread on the MODEL · EFFORT that QUEUE.md's first line names,
+paste the fence of `PROMPT-CEO-RELAY.md`, done.**
+
+**IF A THREAD WAS CUT BY THE LIMIT, mid-step:** its work lives only where it was pushed. (1) `git fetch origin`, then look at the
+session branch the handoff's IN FLIGHT line names: `git log --oneline origin/main..origin/<that branch>`. (2) Commits there that main
+lacks: gate them in a clean worktree (CLAUDE.md "Validation") and ship them as the step, or the half that stands alone. (3) Nothing
+there: redo the step from the handoff. **From now on (CEO default):** a relay thread pushes to its own session branch at every green
+milestone (`git push -u origin <session-branch>`), so a limit cut loses at most one milestone; a long thread writes an IN FLIGHT line
+into QUEUE.md's handoff before its long work.
+
+**WHERE WEEK 1 ENDED (measure, never trust these words):** live `grep APP_VER index.html` · the W1 exit bar (PART 5): CR ch. 1–8
+closed (`CR-COVERAGE.md`) ✅ · the witness, 0 contradictions (`WITNESS.md`) ✅ · MATCHUPS 0 refusals/violations/stalls ✅ · OPEN: the
+PILOT verdicts (`grep -c "— PILOT" MATCHUPS.md`: 19 at v8.52) and the user's iPhone pass (`docs/TESTER-JOB-AID.md` on main).
+
+**THE RESET WEEK RUN ORDER** (CEO default, user may overrule): W1's last bar items, a look-back after every 3 engine threads, then
+WEEK 2 exactly as PART 5 orders it. The 19 PILOT verdicts fall into four families (MATCHUPS.md at v8.52, the honest counter of PILOT-4):
+
+| # | step | model · effort |
+|---|---|---|
+| R1 | **PILOT-5, Bravo's starved turns** (Enigma 12, Prism 13, Briar 8). QUEUE.md holds the probe recipe and the file:line pointers | opus · high |
+| R2 | **PILOT-6, the over-blocks** (Viserai 12 vs Dorinthea, Arakni 12 vs Fai, Lyath 6 vs Kayo): blocking more than the hit needs | opus · high |
+| R3 | **PILOT-7, Iyslander's starved turns** (Kayo 10, Azalea 5); Dash's (Kayo 8) in the same thread if the family is the same | opus · high |
+| R4 | **P19f, the look-back** (`docs/crescendo/REVIEW-8.md`'s recipe: the first-minute camera, both sizes, one drive at a time) | sonnet · medium |
+| R5 | **PILOT-8, the lethal under-blocks** (Briar's cells: Viserai BW 4, Blaze 3, Arakni 3, Azalea 2; Dorinthea over Viserai 3) | opus · high |
+| R6 | **PILOT-9, whatever a fresh `node tools/matchups.js '' '' 4 --write` still calls PILOT** (Lyath's cells lead at v8.52) | opus · high |
+| R7 | **The leftover scenes** (QUEUE.md "Leftovers": the P8–P12 judge items, the P12 witness tap) | opus · medium |
+| R8 | **P19g, the look-back** | sonnet · medium |
+| R9 | **P17b, the W1 bar re-measured** (each bar row's own command; the verdict, honest, in QUEUE.md) | sonnet · medium |
+| → | **WEEK 2** (PART 5: D1 the time design, D2 the modes, B1…B11) once the bar is met **or the user says "go multiplayer"**. Until then the polish loop goes on: the worst PILOT family left, a look-back every 3 | per PART 5 |
+
+**ONLY THE USER CAN (no code, no option sheets):**
+- **The iPhone pass:** ask any thread "send me the tester job aid", try its lines on the live site in Safari (about 15 minutes), and tap
+  JUDGE!! on anything that looks wrong. It is the one bar item that needs hands.
+- **Multiplayer's start:** say "go multiplayer" whenever you want it. D1 will then put three rope numbers to you (time per decision,
+  whether timeouts refill, sudden death) with a CEO default for each that you can simply accept.
+- **Nothing else.** Every other pick is a CEO default, listed under "Decided for you" in the job aid.
+
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
 before board brute force · over-block / withhold-reaction / hold-blues-vs-arcane / cut to 40 · ranked draft order as M15 ·

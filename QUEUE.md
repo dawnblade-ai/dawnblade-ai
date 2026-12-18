@@ -9,6 +9,10 @@ CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSO
 
 **MODEL: sonnet · EFFORT: medium · NOW: P19e — the look-back (3 threads since P19d: PILOT-2, PILOT-3, PILOT-4). UI/docs only; a fix that needs engine code waits for PILOT-5.**
 
+**IN FLIGHT (2026-12-18):** the user's last sprint of W1 (CEO session_013xG9xBbnMmc3u9sUxYc2bW, opus, max effort, a swarm) is doing P19e on
+branch `claude/loving-thompson-gvy97o`. **The plan for next week is ALPHA-TIMELINE.md PART 6 (the reset week).** If this line is still
+here, that thread was cut by the limit: follow PART 6's "IF A THREAD WAS CUT", then redo or ship P19e.
+
 **STANDING CADENCE (user 2026-12-15/16, CEO default):** one LOOK-BACK thread (sonnet · medium) after every 3 engine/rules threads.
 Count since P19d: PILOT-2 (1) ✅ → PILOT-3 (2) ✅ → PILOT-4 (3) ✅ → **P19e (look-back)** → PILOT-5 (1) …
 
