@@ -40,7 +40,7 @@ was never pushed); P19e is redone here. **NEW, EVERY RELAY (user 2026-12-18):** 
    `docs/crescendo/REVIEW-8.md` (ranked, each with its box measure); fix the top items that stand alone; job-aid lines for phone-only checks.
 7. Ship (APP_VER 8.53, CHANGELOG, server deploy, livecheck). Report ends with the Gemini block: LENS = NEWBIE, try the Rules sheet
    (title → Menu → Rules), a quick tap then a hold on a play button, the reorder arrows, the first Tutorial turn.
-**THEN R1 = PILOT-5 (opus · high, an AI policy A/B):** Bravo's starved turns. Probe first (PILOT-3's recipe in LESSONS.md: an
+**THEN S1 (sonnet · medium): the repo diet + `tools/weight.js`** (PART 7 SLIM TRACK; R0 and S1 share a model, so a thread that ships R0 early takes S1). **AFTER S1, R1 = PILOT-5 (opus · high, an AI policy A/B):** Bravo's starved turns. Probe first (PILOT-3's recipe in LESSONS.md: an
 `observe` over `S.play(g, 4000, {observe})`, both seatings, record hand + blocks at each `starved` end of turn — `tools/matchups.js`
 ~:155 splits it). Likely family: a multi-card block that leaves a dead hand — `engine/sparring.js` `liveWithout` (:1532) judges ONE
 removal; the SPXLIVEKEEP pick is at :668-690. Fix = judge the block on the hand it LEAVES, seat-gated as `seatGate` (:235); A/B per CLAUDE.md.
@@ -56,7 +56,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (P19e, max-effort swarm: cut, nothing pushed) → **R0 P19e** → R1 PILOT-5 → R2 PILOT-6 → R3 PILOT-7 → R4 P19f (critic) → R5 PILOT-8 → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → R9 scenes → R10 P17b → R11 tutorial gaps.
+RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (P19e, max-effort swarm: cut, nothing pushed) → **R0 P19e** → S1 repo diet + weight tool → R1 PILOT-5 → R2 PILOT-6 → R3 PILOT-7 → S2 cache (service worker) → R4 P19f (critic) → R5 PILOT-8 → S3 load on demand → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial.
 
