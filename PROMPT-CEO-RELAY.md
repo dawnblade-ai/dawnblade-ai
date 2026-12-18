@@ -1,6 +1,6 @@
 # The CEO relay prompt: paste everything inside the fence into a fresh thread
 
-Written at handoff 65 (CEO review, 2026-12-11). At handoff 66 the goal line became plan-neutral (the prompt follows whichever PART of
+Written at handoff 65 (CEO review, 2026-12-11). Handoff 136 (2026-12-18): rule 9 ends with the Gemini block (user's ask). At handoff 66 the goal line became plan-neutral (the prompt follows whichever PART of
 ALPHA-TIMELINE.md is newest), and the credit rules were added (MODEL line, the ~120-call cap, single-call waits, a Sonnet judge). Rule 2 now treats the inbox as the
 user's voice for the week (2026-12-12: the torch was handed over; the user talks only through reports). The same
 text every time: what changes lives in `QUEUE.md`. Start each thread on the MODEL and EFFORT the handoff's first line names. A CEO may
@@ -44,5 +44,6 @@ or makes the game better for the people who play it.
 9. PING: once the handoff is pushed, load PushNotification (ToolSearch `select:PushNotification`) and send one line:
    "Dawnblade vX.YY live: <what changed, for a player>. Handoff N ready (<model> · <effort>): paste the relay prompt."
    Then end with a short report in plain words: what shipped, the gate numbers, what is next, and any decision
-   for me as the last paragraph.
+   for me; then, LAST, one fenced block for my Gemini tester: PROMPT-GEMINI.md's STANDING part + its ROUND part
+   filled in (the lens PART 7 names for this step, the live version, what changed for a player, 2-4 things to try).
 ```

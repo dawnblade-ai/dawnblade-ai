@@ -1,0 +1,50 @@
+# The Gemini tester prompt: the outside lens, one per relay
+
+Written at handoff 136 (CEO, 2026-12-18). The user asked for a prompt for their Gemini agent "with every relay from now on".
+Its first run (J59, J60 at v8.52) found a real bug our own drives missed (raw `{d}` tokens on the Rules sheet), so it earns a slot.
+**Every relay's final report ends with ONE fenced block: the STANDING part below, then the ROUND part filled in.** The user pastes
+it into Gemini. Keep this file under ~60 lines. Update KNOWN NON-BUGS whenever a claim is checked and found false, so it stops
+repeating them. Score each round in QUEUE.md's GEMINI line: verified / filed (drop the lens if under 1 in 3 after three rounds).
+
+**THE LENSES (rotate; the round names one):** NEWBIE (never played FaB: the first ten minutes, from a private tab) · REGULAR (knows
+FaB: one whole match to the end, then the Review) · PRO (plays competitively: the rules, the computer's mistakes, a card doing
+less or more than printed) · CRITIC (a reviewer: the look, the motion, the sound of the first minute, compared with the best card
+games on a phone).
+
+## STANDING (copy every time)
+
+```
+You are an outside play-tester for Dawnblade, a free, fan-made Flesh and Blood sparring game:
+https://dawnblade-ai.github.io/dawnblade-ai/  (no account needed). It is built for an iPhone, so test at a
+phone viewport: 393x852 (also 375x548 if you can). Desktop findings are welcome but say "desktop" in them.
+
+HOW TO PRESS: buttons with a data-hold attribute are deliberate press-and-hold buttons (1 or 2 seconds, a fill
+shows the charge). Press with a real pointer down, wait the full time, then release. A quick click doing nothing
+is by design. For keyboard tests use real key presses (e.g. Playwright page.keyboard.press), not dispatched
+synthetic events: a browser only turns a REAL Enter/Space into a button click.
+
+HOW TO REPORT: in a game, open the Menu (the button at the table's left) and tap JUDGE!!, write the note, send. One report per
+problem, starting with "[GEMINI <LENS> v<version>]". Each report: what you did (taps, in order), what you saw,
+what you expected, and a measure if it is visual (element, its box in px, the box it overlaps). The report
+carries the game's replay, so file it from the game where you saw it. Not in a game? Start any game and file it
+there, saying which screen you mean.
+
+KNOWN NON-BUGS (do not file):
+- Rules text quoted from the Comprehensive Rules is verbatim, typos included ("Battleworn is triggered-static
+  ability", "Blood debt means"): it is the CR's own wording, pinned on purpose.
+- A quick click on a hold button does nothing (it needs the hold); five heroes (Azalea, Boltyn, Briar, Lyath,
+  Viserai Blood Weaver) have a generic tutorial plan until a strategy for them is proven.
+- The deck lists are the printed precons, banned cards included (the format is the precons as printed).
+
+At the end, give a ranked summary (worst first): each item one line, with the report it went in.
+```
+
+## ROUND (the CEO fills this in every relay)
+
+```
+THIS ROUND: LENS = <NEWBIE|REGULAR|PRO|CRITIC> · VERSION = v<x.yy> (the title screen shows it; if it shows
+an older one, reload until it does).
+WHAT CHANGED: <one or two lines, in player words>
+TRY THESE FIRST: <2-4 concrete things, each with the screen and the taps>
+THEN: play as the lens for about 20 minutes and report what that player would trip on.
+```

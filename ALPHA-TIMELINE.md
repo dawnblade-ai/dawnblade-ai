@@ -275,6 +275,63 @@ WEEK 2 exactly as PART 5 orders it. The 19 PILOT verdicts fall into four familie
   whether timeouts refill, sudden death) with a CEO default for each that you can simply accept.
 - **Nothing else.** Every other pick is a CEO default, listed under "Decided for you" in the job aid.
 
+## PART 7 — THE LENS WEEK (WEEK 2's first half: CEO session_013xG9xBXNCnRvtXNKVWufEF, 2026-12-18, at v8.52)
+
+> "Clean up the mess from our final sprint and then make a plan to learn from the results if possible. … the goal was to continue
+> to find ways to observe the final product from different lenses such as newbie, regular, pro, critic and fine tune the overall end
+> product and make it even more visually stunning. … write a prompt for the Gemini agent with every relay from now on if you think
+> it's useful." (user, 2026-12-18)
+
+**WHAT THE FINAL SPRINT LEFT (measured 2026-12-18):** nothing. The max-effort swarm (P19e, branch `claude/loving-thompson-gvy97o`)
+never pushed: the branch does not exist on origin, main is still `b58ecb8` (PILOT-4), live v8.52. Its only trace is PART 6 and the
+IN FLIGHT line (now cleared). **LESSON (CEO default, user may overrule):** no more swarms or max-effort sprints; one thread, one step,
+push to the session branch at every green milestone (PART 6's rule). A swarm spends a week's budget in one sitting and a cut loses
+all of it. The useful result of the night came from outside: the user's Gemini agent (J59, J60).
+
+**WHAT GEMINI FOUND (J59, J60, desktop Chrome 1280x937, Briar tutorial; checked against the code):**
+- REAL: the Rules sheet prints raw `{d}` `{r}` `{h}` `{p}` (20 rows of `data/crkw.js`): `ui/flow.js:446` prints `r.t` bare, the hero
+  sheet (`ui/hero.js:146`) wraps it in `DawnUIPanels.Glyphs`. Our drives never asserted on that text. → R0.
+- REAL, small: the reorder chevrons sit off-centre in their 44 px circles (`ui/table.css:227`); the primary button's focus ring is the
+  browser's 1 px default on a cream pill; a quick tap on a hold button gives no word that it wants a hold (newbie lens; the user
+  saw Gemini stuck on "the 2 second button" too). → R0.
+- NOT OURS: "Battleworn is triggered-static ability", "Blood debt means" are the CR's own words (pinned verbatim).
+- UNCONFIRMED: Enter/Space on a hold button "did nothing". `ui/channel.js:76` fires a keyboard click (detail 0); the agent likely sent
+  synthetic keys. R0 settles it with a real `page.keyboard.press("Enter")` in a drive.
+- DESKTOP (real, lower priority; the game is phone-first but the alpha is public): the hand row sits left in a 1280 px window with
+  92x128 cards; no hover zoom; hand cards not keyboard-reachable; duplicate ALPHA badges on the title; the Settings gear reads as a
+  sun; copy says "tap"/"phone" on desktop. → R6 (P20).
+- KNOWN GAP, not a bug: five heroes' tutorials fall back to the generic plan (`ui/tips.js:256-258`) until a policy is proven. → R11.
+
+**THE LEARNING LOOP (CEO default, user may overrule).** Four lenses, each with two observers: our drive (measures boxes) and Gemini
+(plays like a person). Every look-back thread takes the next lens; every relay's final report hands the user a filled-in Gemini prompt
+(`PROMPT-GEMINI.md`) for the lens that fits what just shipped. The inbox closes the loop: each `[GEMINI …]` report is verified against
+the code before it is fixed; a false one goes into PROMPT-GEMINI.md's KNOWN NON-BUGS so it is never filed twice. QUEUE.md keeps one
+GEMINI line: rounds, reports, verified. Three rounds under 1 in 3 verified → the lens is dropped. The lenses:
+NEWBIE (the first ten minutes) · REGULAR (one whole match + the Review) · PRO (rules, the AI's mistakes, card power) · CRITIC (the look).
+A PILOT release gets the PRO lens; a look-back gets its own lens; a scenes/rules release gets PRO.
+
+**THE RUN ORDER (replaces PART 6's table; same steps, R0 and R6 added, R11 named):**
+
+| # | step | lens (us · Gemini) | model · effort |
+|---|---|---|---|
+| R0 | **P19e, the NEWBIE look-back + Gemini's verified fixes** (QUEUE.md holds every pointer). A release (v8.53) | newbie · newbie | sonnet · medium |
+| R1 | **PILOT-5, Bravo's starved turns** (probe recipe + pointers in QUEUE.md's THEN) | — · pro | opus · high |
+| R2 | **PILOT-6, the over-blocks** (Viserai 12 vs Dorinthea, Arakni 12 vs Fai, Lyath 6 vs Kayo) | — · pro | opus · high |
+| R3 | **PILOT-7, Iyslander's starved turns** (Kayo 10, Azalea 5); Dash's (Kayo 8) if the same family | — · pro | opus · high |
+| R4 | **P19f, the CRITIC look-back**: the first minute, both sizes, "visually stunning" — motion, light, card art, the duel | critic · critic | sonnet · medium |
+| R5 | **PILOT-8, the lethal under-blocks** (Briar's cells; Dorinthea over Viserai 3) | — · pro | opus · high |
+| R6 | **P20, the desktop table**: hand row centred and sized on wide screens, a hover zoom, hand cards keyboard-reachable, one ALPHA badge, a gear that reads as settings, "tap" words only on touch | critic · regular (desktop) | sonnet · medium |
+| R7 | **PILOT-9, whatever a fresh `node tools/matchups.js '' '' 4 --write` still calls PILOT** | — · pro | opus · high |
+| R8 | **P19g, the REGULAR look-back**: one whole match per seat size, the Review, the rematch | regular · regular | sonnet · medium |
+| R9 | **The leftover scenes** (QUEUE.md "Leftovers": P8–P12 judge items, the P12 witness tap) | — · pro | opus · medium |
+| R10 | **P17b, the W1 bar re-measured** (each bar row's own command; the verdict, honest, in QUEUE.md) | — · newbie (a fresh private tab) | sonnet · medium |
+| R11 | **The five tutorial gaps** (Azalea, Boltyn, Briar, Lyath, Viserai BW): one hero per thread, a policy A/B until one clears the bar, then its plan lines | — · newbie on that hero | opus · high |
+| → | **WEEK 2 proper** (PART 5: D1 the time design, D2 the modes, B1…B11) once the bar is met **or the user says "go multiplayer"** | per PART 5 | per PART 5 |
+
+The cadence holds: a look-back after every 3 engine threads (R0 · R1–R3 · R4 · R5, R7 · R8 …; R6 is UI, it does not count).
+**ONLY THE USER CAN:** the iPhone pass (ask for the tester job aid) · paste each relay's Gemini block into Gemini (optional, ~20 min) ·
+"go multiplayer". Nothing else; every pick above is a CEO default.
+
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
 before board brute force · over-block / withhold-reaction / hold-blues-vs-arcane / cut to 40 · ranked draft order as M15 ·
@@ -285,7 +342,7 @@ opening flow · campaign = every matchup x turn order, you choose order · hero 
 threatened damage red · sideboard guide notes · 1 s preview hold · thumb-first menus · ALPHA phase, public, branding ·
 mirrors on the Field · pre-match record · random unbeaten match button · Smash-style select · the Road retires into THE FIELD.
 
-**Later rulings:** 2026-12-16 (user, again with the relay prompt): "add in an extra step where we really look back at the interface and the controls and compare it to Melee again, and try to tie everything up and keep improving the overall look of everything." (the same ask as 2026-12-15, so it is a STANDING CADENCE: one look-back thread after every 3 engine/rules threads; P19b shipped v8.43; P19c follows P5g4–5: CEO default, user may overrule). 2026-12-16 (user, with P19's relay prompt): "That sounds good the initial visual impact of the game on the player is extremely important as is the overall responsiveness and intuitive nature of the flow. Tap in to the true spirit of flesh and blood and bring the action to life! Appreciate u" (P19 shipped the duel behind the table; P19b, one tap less per paid play, is next: CEO default, user may overrule). 2026-12-15 (user, CEO relay prompt): "add in an extra step where we really look back at the interface and the controls and compare it to Melee again, and try to tie everything up and keep improving the overall look of everything. And now that we've learned a little more" (WEEK 1's P19, the Melee look-back, scheduled as the next step, ahead of P5g4: CEO default, user may overrule). 2026-12-14 (user, a rules ruling): "Topsy turvy I think both players should be affected" (Topsy Turvy's flip covers both decks; tools/approx.js `topsy-turvy-flips-every-deck`, stated at v8.28). 2026-12-12 (user): no ranked or multiplayer launch yet; polish single player first (testing, the CR, the AI vs
+**Later rulings:** 2026-12-18 (user, opening the week): "Clean up the mess from our final sprint and then make a plan to learn from the results if possible." · "the goal was to continue to find ways to observe the final product from different lenses such as newbie, regular, pro, critic and fine tune the overall end product and make it even more visually stunning." · "write a prompt for the Gemini agent with every relay from now on if you think it's useful." (PART 7: the lens rotation, PROMPT-GEMINI.md, every relay's report ends with a Gemini block: CEO default, user may overrule). 2026-12-16 (user, again with the relay prompt): "add in an extra step where we really look back at the interface and the controls and compare it to Melee again, and try to tie everything up and keep improving the overall look of everything." (the same ask as 2026-12-15, so it is a STANDING CADENCE: one look-back thread after every 3 engine/rules threads; P19b shipped v8.43; P19c follows P5g4–5: CEO default, user may overrule). 2026-12-16 (user, with P19's relay prompt): "That sounds good the initial visual impact of the game on the player is extremely important as is the overall responsiveness and intuitive nature of the flow. Tap in to the true spirit of flesh and blood and bring the action to life! Appreciate u" (P19 shipped the duel behind the table; P19b, one tap less per paid play, is next: CEO default, user may overrule). 2026-12-15 (user, CEO relay prompt): "add in an extra step where we really look back at the interface and the controls and compare it to Melee again, and try to tie everything up and keep improving the overall look of everything. And now that we've learned a little more" (WEEK 1's P19, the Melee look-back, scheduled as the next step, ahead of P5g4: CEO default, user may overrule). 2026-12-14 (user, a rules ruling): "Topsy turvy I think both players should be affected" (Topsy Turvy's flip covers both decks; tools/approx.js `topsy-turvy-flips-every-deck`, stated at v8.28). 2026-12-12 (user): no ranked or multiplayer launch yet; polish single player first (testing, the CR, the AI vs
 2026-12-16 (user, in chat with the relay prompt): "I don't understand the iPhone checklist or the choice you want me to make see if you
 can make an executive decision or request new permissions to finish the checklist. Otherwise, keep a running 'tester job aid' that I will
 request before my next testing session." → CEO (handoff 130): T12 = A + B (CEO default); the checklist became `docs/TESTER-JOB-AID.md`

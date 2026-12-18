@@ -5,44 +5,48 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (POLISH FIRST, HANDOFF 135 — CEO session_013xG9xBg8o8pLAv9CK3sUQv, 2026-12-17, at v8.52)
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 136 — CEO session_013xG9xBXNCnRvtXNKVWufEF, 2026-12-18, at v8.52)
 
-**MODEL: sonnet · EFFORT: medium · NOW: P19e — the look-back (3 threads since P19d: PILOT-2, PILOT-3, PILOT-4). UI/docs only; a fix that needs engine code waits for PILOT-5.**
+**MODEL: sonnet · EFFORT: medium · NOW: R0 = P19e, the NEWBIE look-back + Gemini's verified UI fixes (UI only; a release, v8.53).**
 
-**IN FLIGHT (2026-12-18):** the user's last sprint of W1 (CEO session_013xG9xBbnMmc3u9sUxYc2bW, opus, max effort, a swarm) is doing P19e on
-branch `claude/loving-thompson-gvy97o`. **The plan for next week is ALPHA-TIMELINE.md PART 6 (the reset week).** If this line is still
-here, that thread was cut by the limit: follow PART 6's "IF A THREAD WAS CUT", then redo or ship P19e.
+**THE PLAN is ALPHA-TIMELINE.md PART 7** (the lens week: R0–R11, the learning loop). The final sprint of W1 left nothing (its branch
+was never pushed); P19e is redone here. **NEW, EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block —
+`PROMPT-GEMINI.md`'s STANDING part + its ROUND part filled in (lens per PART 7's table, the live version, what changed for a player,
+2–4 things to try). Verify every `[GEMINI …]` report against the code before acting; a false claim goes into its KNOWN NON-BUGS.
+**GEMINI:** round 1 (v8.52, desktop, J59+J60): 2 reports, 1 bug verified (the Rules sheet), 3 small real items, 1 unconfirmed, 2 not ours.
 
-**STANDING CADENCE (user 2026-12-15/16, CEO default):** one LOOK-BACK thread (sonnet · medium) after every 3 engine/rules threads.
-Count since P19d: PILOT-2 (1) ✅ → PILOT-3 (2) ✅ → PILOT-4 (3) ✅ → **P19e (look-back)** → PILOT-5 (1) …
+**THE USER (2026-12-16):** no option sheets: decide, mark "CEO default", list under "Decided for you" in `docs/TESTER-JOB-AID.md`
+(main). EVERY thread that ships something only a real phone can check ADDS ONE PLAIN LINE to its "Try these" table.
+**STANDING CADENCE:** one look-back after every 3 engine threads. Count since P19d: PILOT-2, -3, -4 (3) → **R0 (look-back)** → R1 …
+**PUSH AT EVERY GREEN MILESTONE** to your session branch (PART 6): a limit cut must lose one milestone, never the step.
 
-**THE USER (2026-12-16):** wants no option sheets: decide, mark "CEO default", list under "Decided for you" in `docs/TESTER-JOB-AID.md`
-(main). EVERY thread that ships something only a real phone can check ADDS ONE PLAIN LINE to its "Try these" table (do this / right
-when / version). When the user asks for the job aid, send that file (SendUserFile). Line 7 (chain rail + band) was reworded at v8.51.
-
-**DONE (handoff 135): PILOT-4, NO RELEASE (live stays v8.52).** Tool + docs on main: `tools/matchups.js` splits `starved` into `starved`
-(scored) and `starvedSafe` (a starved end of turn after a SURVIVAL block, `savedBy`: the hand blockers were all that kept the seat
-alive; shown, never in `errRate`); drill in `test/matchups.test.js` (sabotaged: no split fails). MATCHUPS.md regenerated (816 games,
-0/0/0): PILOT 22 -> 19, DECK 58, VARIANCE 5. Fell away: Azalea>Blaze, Dash>Viserai BW, Dorinthea>Lyath, Lyath>Blaze; new: Prism>Bravo.
-LESSONS.md tail "PILOT-4". The surviving 19 are real: the TRUE starved turn leads (Bravo 12/13/8 in its cells, Iyslander 10, Viserai BW 9,
-Dash 8, Lyath 7); over-blocks lead Viserai (12) and Arakni (12).
-
-**P19e plan (sonnet · medium):** follow REVIEW-7's recipe (`docs/crescendo/REVIEW-7.md` :1–10): drive `tools/ui-drive.js --shots <dir>
---art` (`--only t1`, `states4`, `play`, `playrx` SEPARATELY, ONE AT A TIME in the background — five at once timed out page loads),
-`tools/ui-flow-drive.js`, at 375x548 · 393x852, Chromium (WebKit too if time: no engine code changed since v8.51, so optional). Nothing
-UI shipped since REVIEW-7, so the look is at the WHOLE game's first minute (title -> Tutorial -> select -> first turn): the initial visual
-impact (user 2026-12-16: "the initial visual impact of the game on the player is extremely important"). Write `docs/crescendo/REVIEW-8.md`
-(ranked items, each with its box measure), fix the top items that stand alone (UI only, a release), each guarded in a drive; add a
-job-aid line for anything only a phone can judge.
-**THEN PILOT-5 (opus · high, an AI policy A/B):** Bravo's starved turns. Probe first (PILOT-3's recipe in LESSONS.md: an `observe` over
-`S.play(g, 4000, {observe})`, both seatings, record the hand + blocks at each `starved` end of turn — `tools/matchups.js` ~:155 now splits
-it). Likely family: a multi-card block that leaves a dead hand — `engine/sparring.js` `liveWithout` (:1532) judges ONE removal; the
-SPXLIVEKEEP pick is at :668-690. Fix = judge the block on the hand it LEAVES (all declared blockers removed), seat-gated as `seatGate`
-(:235); A/B per CLAUDE.md (tourney 3 seeds each seat, then matchups).
-**Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all`. **Drive tip (UI threads):** one drive at a time; `--only t1`, `states4`, `play`.
-**W1 bar still NOT MET:** CR ch. 8 ✅ · 19 PILOT verdicts at v8.52, honest counter (`grep "— PILOT" MATCHUPS.md`; Lyath 4, Bravo 3, Arakni 3, Blaze 2, Viserai BW 2, Iyslander 2, Azalea, Dash, Viserai 1 each) · the user's iPhone lines
-(`docs/TESTER-JOB-AID.md` on main; line 7 now v8.51). CEO default (user may overrule): W1 slips into W2's first days as polish;
-multiplayer (D1) waits for the bar or the user's word.
+**R0 plan (sonnet · medium), in this order; each fix guarded in a drive (box measures, not screenshots):**
+1. **The Rules sheet's raw tokens (J59, verified):** `ui/flow.js:446` prints `${r.t}` bare. Wrap it like `ui/hero.js:146`:
+   `<${root.DawnUIPanels.Glyphs} s=${r.t}/>` (guard: plain text if `DawnUIPanels` is absent). Drive: open the Rules sheet, assert no
+   `{` in `[data-b="rules-list"]`'s text and a glyph per `{d}` row (20 rows of `data/crkw.js` carry tokens: `grep -c '{[pdrh]}' data/crkw.js`).
+2. **A quick tap on a hold button says "Hold" (newbie lens; J59 §3):** `ui/channel.js` `click` (:73) ignores a pointer click on a
+   charged button. On a pointer click that did not fire, flash a short hint on the button (a class + CSS, e.g. the label briefly reads
+   "Hold"), and give the button `aria-label`/`title` "Hold to <label>". Keep the J42 swallow (:36–42) intact: a lift after a fire
+   must still be eaten (its drill must stay green).
+3. **Enter/Space on a hold button (J60, unconfirmed):** in a drive, focus `[data-b="primary"]` and `page.keyboard.press("Enter")`;
+   assert the action fired. If it fires, add the answer to PROMPT-GEMINI.md KNOWN NON-BUGS; if not, fix `click` (:76).
+4. **The reorder chevrons (J60 §4):** `ui/table.css:227` `.ordb` centres `‹ ›` by line-height in the display font. Centre the glyph
+   box (`display:grid;place-items:center;padding:0;line-height:1`, or the sprite's chevron); drive: the glyph's box centre within 2 px
+   of the button's.
+5. **The primary's focus ring (J60 §2):** a `:focus-visible` outline that reads on the cream pill (grep the CSS for `focus-visible` first).
+6. **The newbie look-back:** REVIEW-7's recipe (`docs/crescendo/REVIEW-7.md` :1–10), `tools/ui-drive.js --shots <dir> --art`
+   (`--only t1`, `states4`, `play`, `playrx`, ONE AT A TIME in the background), `tools/ui-flow-drive.js`, 375x548 · 393x852, Chromium.
+   The lens: a player who has never played FaB, from a private tab — title → Tutorial → first card lands. Write
+   `docs/crescendo/REVIEW-8.md` (ranked, each with its box measure); fix the top items that stand alone; job-aid lines for phone-only checks.
+7. Ship (APP_VER 8.53, CHANGELOG, server deploy, livecheck). Report ends with the Gemini block: LENS = NEWBIE, try the Rules sheet
+   (title → Menu → Rules), a quick tap then a hold on a play button, the reorder arrows, the first Tutorial turn.
+**THEN R1 = PILOT-5 (opus · high, an AI policy A/B):** Bravo's starved turns. Probe first (PILOT-3's recipe in LESSONS.md: an
+`observe` over `S.play(g, 4000, {observe})`, both seatings, record hand + blocks at each `starved` end of turn — `tools/matchups.js`
+~:155 splits it). Likely family: a multi-card block that leaves a dead hand — `engine/sparring.js` `liveWithout` (:1532) judges ONE
+removal; the SPXLIVEKEEP pick is at :668-690. Fix = judge the block on the hand it LEAVES, seat-gated as `seatGate` (:235); A/B per CLAUDE.md.
+**Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all`.
+**W1 bar still NOT MET:** CR ch. 8 ✅ · 19 PILOT verdicts at v8.52 (`grep -c "— PILOT" MATCHUPS.md`) · the user's iPhone lines
+(`docs/TESTER-JOB-AID.md` on main). CEO default: the polish loop runs until the bar is met or the user says "go multiplayer".
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -52,16 +56,17 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P13e ✅ (v8.32; P13 closed) → T4a ✅ (v8.33) → T4b ✅ (v8.34) → T5a ✅ (v8.35) → T5b ✅ (v8.36; T5 closed) → P15 ✅ (v8.37: the Tutorial leads) → P16a ✅ (v8.38: the table sweep, 5/5) → P16b ✅ (mock) → P17 ✅ (bar measured, not met) → P5g1 ✅ (v8.39: ch. 8.0–8.2 closed; DR vs ally fixed) → P5g2 ✅ (v8.40: ch. 8.3–8.4 closed; a swing at a missing target refused) → P5g3 ✅ (v8.41: 8.5.1–8.5.19 closed) → P19 ✅ (v8.42: the duel; REVIEW-5) → P19b ✅ (v8.43: one tap less) → P5g4 ✅ (v8.44: 8.5.20–31) → P5g4b ✅ (v8.45: 8.5.34–58; clash fix) → P5g4c ✅ (v8.46: 8.5.25–52; retrieve fix) → P19c ✅ (v8.47: REVIEW-6; lone chain card centred) → P5g5 ✅ (v8.48: CR ch. 8 closed) → PILOT-1 ✅ (v8.49: Lyath's live wall) → P18 ✅ (v8.50: chain rail + priority band) → P19d ✅ (v8.51: REVIEW-7; band off the attack) → PILOT-2 ✅ (v8.52: Blaze keeps a turn it can pay for) → PILOT-3 ✅ (no release: two fixes measured and left; MATCHUPS v8.52) → PILOT-4 ✅ (no release: the honest starved counter, PILOT 22 -> 19) → **P19e look-back** → PILOT-5 Bravo's starved turns …
+RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (P19e, max-effort swarm: cut, nothing pushed) → **R0 P19e** → R1 PILOT-5 → R2 PILOT-6 → R3 PILOT-7 → R4 P19f (critic) → R5 PILOT-8 → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → R9 scenes → R10 P17b → R11 tutorial gaps.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
-Dummy is gone from play.html; every hero gets a tutorial; the torch is handed over for the week.
+Dummy is gone from play.html; every hero gets a tutorial.
 
 **IDEAS (one line each; never built unscheduled):** position links (a game as a < 1 KB link) · Daily Lethal (puzzles mined from self-play)
 · Arena Hours · a Daily leaderboard · a "Why?" tap on a feed line that shows the CR quote behind it · the witness as a CI gate · a prevention
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two. · the Review's price as a coaching drill: replay the costliest choice and let the player try again.
+· desktop: a hover zoom on hand cards and keyboard play (Gemini J59; R6) · the Gemini lens as a scheduled nightly once its hit rate holds.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 135: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
-answers it; mark `fixed` once the user has seen it), J43+J45 (built v8.50, P18; mark `fixed` once the tester has seen job-aid line 7), J8 J11 J21.
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 136: none new; J59 J60 = Gemini round 1, `seen`, in R0). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+answers it; mark `fixed` once the user has seen it), J43+J45 (built v8.50, P18; mark `fixed` once the tester has seen job-aid line 7), J8 J11 J21, J59 J60 (mark `fixed` when R0 ships).
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v8.52** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.52. USER RULINGS: `docs/ALPHA.md` §1.
 
