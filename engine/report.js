@@ -126,6 +126,7 @@ function build(g, ctx){
     kind: REPORT_KINDS.includes(ctx.kind) ? ctx.kind : null,
     page: ctx.page || null,
     client: ctx.client || null,
+    screen: ctx.screen || null,   /* the screen the report was filed from ({name, w, h, band, dpr}): a pre-game report has this and no board */
     at: new Date().toISOString(),
     source: ctx.source || "trainer",
     appVer: ctx.appVer, dataVer: ctx.dataVer,
