@@ -1,3 +1,19 @@
+## v8.56 — S2: the cache (a service worker): a return visit downloads only what changed, and the game plays offline
+
+- **`sw.js` (new, repo root, no build):** on install it reads play.html and caches every `<script src>` / `<link href>` it names
+  (no hand list: a new tag is cached by construction), plus the exact-version CDN files (htm, Google Fonts), in `dawnblade-<APP_VER>`.
+  A page load is served from that cache; same-origin misses and font files are kept as they arrive; the Supabase referee, POSTs and
+  card images (opaque; the browser's own cache keeps them) are never touched. A new APP_VER is a new worker: it fills its own cache from
+  the network (`cache: "reload"`, past Pages' max-age), takes over (`skipWaiting` + `clients.claim`) and drops every older cache. The
+  open page keeps the version it started with; the next visit runs the new one (CEO default: no reload banner).
+- **One copy of the version:** `sw.js`'s `VER` is stamped from index.html's APP_VER by `tools/ui-data.js` (`--check` fails a stale stamp).
+- **Registered by `ui/boot.js` on https only** (never `file://`, so every drive is untouched; a local http server only with `?sw=1`), with an
+  explicit `update()` each load (Chromium skips some navigation checks). The classic index.html never registers it.
+- **Drills:** `test/sw.test.js` (every play.html script precached in order, the version key, the cacheable hosts, https-only).
+  **Drive:** `tools/sw-drive.js` (Chromium, 393x852): a second load asks the server for `sw.js` only and the CDNs for nothing; a new VER
+  drops the old cache (75 entries); offline, the page mounts. 3/3 passes; sabotaged (no cache hit): fails.
+  WIRE_V 63, DATA_VER sage-v19.
+
 ## v8.55 — R1 PILOT-5: Bravo's starved turns probed; the reaction-step wall reads live defence (Gemini round 3, pro lens, verified)
 
 - **The AI's reaction-step wall reads each blocker's live defence where SPXWALLLIVE is on (Lyath).** `wallNow` called `wallOf(sd)`

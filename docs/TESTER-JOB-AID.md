@@ -19,11 +19,16 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 6 | Play **Dorinthea** against **Lyath** (Lyath is the computer). Swing Dawnblade, your sword, at her early on. | Lyath blocks with just enough armour to stop the hit, not every piece she has plus a card from her hand. | v8.49 |
 | 7 | Play any game and attack, or answer the computer's attack with a card. Watch the middle of the screen. | Numbered dots along the top show each card on the chain (gold = yours, purple = theirs, the newest ringed red; "2 resolves first" says which goes first). A red band just above the attacking card points DOWN at you when it's your move and UP at them when it's theirs. Neither covers the card's text, your hand or the step label. | v8.51 |
 | 8 | Start the **Tutorial** (title screen). Tap a card, then **tap the big button once, quickly**, then **press and hold** it. | The quick tap makes the button say **Hold** for a moment; holding plays the card. The first tip names the gold diamond and says "tap it, then hold the big button". | v8.53 |
+| 9 | Open the game once on Wi-Fi and play a turn. Close Safari fully. Turn on **Airplane Mode** and open the game again. | The title screen and a game against the computer still work with no signal (card pictures may be blank). Turn Airplane Mode off afterwards. **New versions now arrive one visit late:** after a "vX.YY live" ping, open the game, close it, open it again. Stuck on an old version? Settings > Safari > Advanced > Website Data, remove dawnblade-ai.github.io. | v8.56 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **How a new version reaches your phone (S2, v8.56)** — the game is now cached on the phone, so it opens instantly and works
+  offline. The price: a release shows up on the visit AFTER the one where you first open it (the open game is never swapped
+  mid-match). CEO default, you may overrule (the other choice was a "new version — reload?" banner).
 
 - **The chain picker (J43/J45)** — the CEO picked **A + B** (2026-12-16): a numbered rail across the top of the centre that shows
   how long the chain is and which card resolves first (J45), plus a red arrow band that points at whoever holds priority (J43).
