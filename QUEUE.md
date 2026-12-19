@@ -5,39 +5,28 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 137 — CEO session_013xG9xCsjavAr57qgX58cJj, 2026-12-18, at v8.53)
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 138 — CEO session_013xG9x9KK6e8RqMxyy6BNta, 2026-12-19, at v8.53)
 
-**MODEL: sonnet · EFFORT: medium · NOW: S1 = the repo diet + `tools/weight.js` (docs and tools only: NO APP_VER, no page release).**
+**MODEL: opus · EFFORT: high · NOW: R1 = PILOT-5, Bravo's starved turns (an AI policy A/B; a release only if it wins).**
 
-**THE PLAN is ALPHA-TIMELINE.md PART 7** (R0 ✅ v8.53; its S1 row is this step). **EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced
-Gemini block (`PROMPT-GEMINI.md` STANDING + ROUND). S1 changes nothing a player sees, so its round re-checks v8.53 with the **REGULAR** lens
-(one whole match, then the Review; try the Rules sheet, a quick tap then a hold, the reorder arrows). Verify every `[GEMINI …]` report against the code.
-**GEMINI score:** round 1 (v8.52): 2 reports, 4 real (Rules sheet, quick-tap hint, chevrons, focus ring), 1 false (Enter/Space already acts: now in KNOWN NON-BUGS), 2 not ours.
-**R0 shipped (v8.53):** the five Gemini fixes + `docs/crescendo/REVIEW-8.md` (newbie lens). Its open items are for the next look-back (R4): #4 "Next: arsenal"
-forecast jargon under END TURN · #5 the Review can rank a turn where YOU = the Coach's call · #6 hand-card text ~8 px at rest.
+**S1 ✅ (main e3429e3, no release):** `tools/weight.js` (`--json`, `--page`) + `test/weight.test.js` (play.html: 72 files, 5,260,034 raw / 1,425,989 gz; budget = +5%, files <= 76).
+Repo 36 MB -> 22 MB: deleted `docs/crescendo/mockups/shots`, `docs/ux/*.jpg`, `demo.js`, `sim/`, `experiments/`, `data/demo-cards.js`, `data/ingest-fab-cube.js`, the IPHONE-CHECKLIST stub. Gate: 5479 tests, fail 0, skipped 5.
+Kept on purpose: `mockups/*.html` (the drives compare against them), ALPHA-ANNOUNCE (the user's drafts), OUTBREAK-PROBE (ROADMAP-NEWDECKS cites it).
+**EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block (`PROMPT-GEMINI.md`). R1 changes no screen, so its round is the **PRO** lens
+(the computer's mistakes: Bravo as the foe, does it keep a hand that can still pay?). Verify every `[GEMINI …]` report against the code.
+**GEMINI score:** round 1 (v8.52): 4 real, 1 false, 2 not ours. Round 2 (v8.53, S1): ask the user to paste the reports.
 
-**S1 plan (in this order):**
-1. `tools/weight.js`: read `play.html`'s local `<script src>` / `<link href>` (and `ui/*.css` it pulls), print per file and total: raw bytes and `zlib.gzipSync`
-   bytes; `--json`. Measure first (v8.52: 70 files, ~5.25 MB raw, ~1.42 MB gz). Drill `test/weight.test.js`: totals within a pinned budget (the measured
-   number + 5%; a failing message says "raise it on purpose, in the commit that grows it"). It must run from a clean worktree.
-2. Delete the dead, each name grepped across code, tests, tools, CLAUDE.md, play.html, index.html BEFORE deleting (`git grep -n <name>`): `docs/crescendo/mockups/shots/*.jpg`
-   (~9 MB), `experiments/`, `sim/`, `demo.js`, root docs nothing links, old `docs/` plans the ALPHA spec supersedes. **DO NOT delete `docs/crescendo/mockups/*.html`:
-   `tools/ui-drive.js` (`MOCKDIR`) and `tools/ui-flow-drive.js` compare the live page against them.** After deleting, run `npm test` (fail 0, skipped EXACTLY 5) and
-   `npm run quick`; a test that reads a deleted file is changed only if the file is truly dead (say so in the commit).
-3. Docs: CLAUDE.md gets ONE line for `tools/weight.js` (keep it under ~16 KB: `wc -c CLAUDE.md`); CHANGELOG gets a "no release" note at the top only if you want one;
-   ALPHA-TIMELINE PART 7: tick S1. Ship to main as docs/tools (`git push origin <sha>:main`; no server deploy, no APP_VER).
-4. Handoff 138: NOW = **R1 PILOT-5** (opus · high), text below.
-**Carried from R0 (small, any thread):** `tools/ui-drive.js --only states` fails at 393x852 ON v8.52 ITSELF (`locator.count: Target page ... closed` in the
-"their turn" pass-through loop, ~:497); 375x548 / 393x660 / 430x932 pass. Find why (likely a page timeout in the 300-iteration loop) and fix the drive.
-
-**THEN R1 = PILOT-5 (opus · high, an AI policy A/B):** Bravo's starved turns. Probe first (PILOT-3's recipe in LESSONS.md: an
-`observe` over `S.play(g, 4000, {observe})`, both seatings, record hand + blocks at each `starved` end of turn — `tools/matchups.js`
-~:155 splits it). Likely family: a multi-card block that leaves a dead hand — `engine/sparring.js` `liveWithout` (:1532) judges ONE
-removal; the SPXLIVEKEEP pick is at :668-690. Fix = judge the block on the hand it LEAVES, seat-gated as `seatGate` (:235); A/B per CLAUDE.md.
+**R1 plan:** probe first (PILOT-3's recipe in LESSONS.md: an `observe` over `S.play(g, 4000, {observe})`, both seatings, record hand + blocks at each `starved`
+end of turn; `tools/matchups.js` ~:155 splits it). Likely family: a multi-card block that leaves a dead hand. `engine/sparring.js` `liveWithout` (:1532) judges ONE
+removal; the SPXLIVEKEEP pick is at :668-690, `seatGate` :202, the gate list :235. Fix = judge the block on the hand it LEAVES, seat-gated as `seatGate`; A/B per CLAUDE.md
+(`SPX<GATE>=none` vs `=$h`, 3 seeds, 6-12 if unresolved, then the ladder: 0 refusals/violations/stalls). Starved counts to beat: Enigma 12, Prism 13, Briar 8.
 **Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all`.
+**Carried from R0 (small, any thread, needs the page deps):** `tools/ui-drive.js --only states` fails at 393x852 ON v8.52 ITSELF (`locator.count: Target page ... closed`
+in the "their turn" pass-through loop, ~:497, 300 iterations); 375x548 / 393x660 / 430x932 pass. Likely a page timeout: cap the loop by time, not count.
+**R0's open items for R4 (critic look-back):** #4 "Next: arsenal" jargon under END TURN · #5 the Review can rank a turn where YOU = the Coach's call · #6 hand-card text ~8 px at rest.
 **W1 bar still NOT MET:** CR ch. 8 ✅ · 19 PILOT verdicts at v8.53 (`grep -c "— PILOT" MATCHUPS.md`) · the user's iPhone lines
 (`docs/TESTER-JOB-AID.md` on main; line 8 is new in v8.53). CEO default: the polish loop runs until the bar is met or the user says "go multiplayer".
-**STANDING CADENCE:** one look-back after every 3 engine threads. Count since R0: none yet (S1 is not an engine thread) → R1, R2, R3 → R4 (critic look-back).
+**STANDING CADENCE:** one look-back after every 3 engine threads. Count since R0: none yet (S1 was not an engine thread) → R1, R2, R3 → R4 (critic look-back).
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -47,7 +36,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (cut, nothing pushed) → R0 P19e ✅ (v8.53) → **S1 repo diet + weight tool** → R1 PILOT-5 → R2 PILOT-6 → R3 PILOT-7 → S2 cache (service worker) → R4 P19f (critic) → R5 PILOT-8 → S3 load on demand → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
+RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (cut, nothing pushed) → R0 P19e ✅ (v8.53) → S1 ✅ (e3429e3) → **R1 PILOT-5** → R2 PILOT-6 → R3 PILOT-7 → S2 cache (service worker) → R4 P19f (critic) → R5 PILOT-8 → S3 load on demand → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial.
 
@@ -56,7 +45,7 @@ Dummy is gone from play.html; every hero gets a tutorial.
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two. · the Review's price as a coaching drill: replay the costliest choice and let the player try again.
 · desktop: a hover zoom on hand cards and keyboard play (Gemini J59; R6) · the Gemini lens as a scheduled nightly once its hit rate holds.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 137: none new; J59 J60 `fixed` in v8.53). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 138: none new; J59 J60 `fixed` in v8.53). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43+J45 (built v8.50, P18; mark `fixed` once the tester has seen job-aid line 7), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
 **State:** live = **v8.53** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.53. USER RULINGS: `docs/ALPHA.md` §1.

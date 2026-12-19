@@ -1,5 +1,36 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 137 — CEO session_013xG9xCsjavAr57qgX58cJj, 2026-12-18, at v8.53)
+
+**MODEL: sonnet · EFFORT: medium · NOW: S1 = the repo diet + `tools/weight.js` (docs and tools only: NO APP_VER, no page release).**
+
+**THE PLAN is ALPHA-TIMELINE.md PART 7** (R0 ✅ v8.53; its S1 row is this step). **EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced
+Gemini block (`PROMPT-GEMINI.md` STANDING + ROUND). S1 changes nothing a player sees, so its round re-checks v8.53 with the **REGULAR** lens
+(one whole match, then the Review; try the Rules sheet, a quick tap then a hold, the reorder arrows). Verify every `[GEMINI …]` report against the code.
+**GEMINI score:** round 1 (v8.52): 2 reports, 4 real (Rules sheet, quick-tap hint, chevrons, focus ring), 1 false (Enter/Space already acts: now in KNOWN NON-BUGS), 2 not ours.
+**R0 shipped (v8.53):** the five Gemini fixes + `docs/crescendo/REVIEW-8.md` (newbie lens). Its open items are for the next look-back (R4): #4 "Next: arsenal"
+forecast jargon under END TURN · #5 the Review can rank a turn where YOU = the Coach's call · #6 hand-card text ~8 px at rest.
+
+**S1 plan (in this order):**
+1. `tools/weight.js`: read `play.html`'s local `<script src>` / `<link href>` (and `ui/*.css` it pulls), print per file and total: raw bytes and `zlib.gzipSync`
+   bytes; `--json`. Measure first (v8.52: 70 files, ~5.25 MB raw, ~1.42 MB gz). Drill `test/weight.test.js`: totals within a pinned budget (the measured
+   number + 5%; a failing message says "raise it on purpose, in the commit that grows it"). It must run from a clean worktree.
+2. Delete the dead, each name grepped across code, tests, tools, CLAUDE.md, play.html, index.html BEFORE deleting (`git grep -n <name>`): `docs/crescendo/mockups/shots/*.jpg`
+   (~9 MB), `experiments/`, `sim/`, `demo.js`, root docs nothing links, old `docs/` plans the ALPHA spec supersedes. **DO NOT delete `docs/crescendo/mockups/*.html`:
+   `tools/ui-drive.js` (`MOCKDIR`) and `tools/ui-flow-drive.js` compare the live page against them.** After deleting, run `npm test` (fail 0, skipped EXACTLY 5) and
+   `npm run quick`; a test that reads a deleted file is changed only if the file is truly dead (say so in the commit).
+3. Docs: CLAUDE.md gets ONE line for `tools/weight.js` (keep it under ~16 KB: `wc -c CLAUDE.md`); CHANGELOG gets a "no release" note at the top only if you want one;
+   ALPHA-TIMELINE PART 7: tick S1. Ship to main as docs/tools (`git push origin <sha>:main`; no server deploy, no APP_VER).
+4. Handoff 138: NOW = **R1 PILOT-5** (opus · high), text below.
+**Carried from R0 (small, any thread):** `tools/ui-drive.js --only states` fails at 393x852 ON v8.52 ITSELF (`locator.count: Target page ... closed` in the
+"their turn" pass-through loop, ~:497); 375x548 / 393x660 / 430x932 pass. Find why (likely a page timeout in the 300-iteration loop) and fix the drive.
+
+**THEN R1 = PILOT-5 (opus · high, an AI policy A/B):** Bravo's starved turns. Probe first (PILOT-3's recipe in LESSONS.md: an
+`observe` over `S.play(g, 4000, {observe})`, both seatings, record hand + blocks at each `starved` end of turn — `tools/matchups.js`
+~:155 splits it). Likely family: a multi-card block that leaves a dead hand — `engine/sparring.js` `liveWithout` (:1532) judges ONE
+removal; the SPXLIVEKEEP pick is at :668-690. Fix = judge the block on the hand it LEAVES, seat-gated as `seatGate` (:235); A/B per CLAUDE.md.
+**Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all`.
+
 ## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 136 — CEO session_013xG9xBXNCnRvtXNKVWufEF, 2026-12-18, at v8.52)
 
 **MODEL: sonnet · EFFORT: medium · NOW: R0 = P19e, the NEWBIE look-back + Gemini's verified UI fixes (UI only; a release, v8.53).**
