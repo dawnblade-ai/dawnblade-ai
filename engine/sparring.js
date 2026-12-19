@@ -232,7 +232,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -612,8 +612,13 @@ function nextBlocker(g, seat, o){
   const live = on ? J.linkNow(g) : null;
   const incoming = Math.max((g.pend && g.pend.total) || 0, live ? live.power : 0);
   const wall = wallOf(sd, g, seat);
+  /* WHAT THE HIT CARRIES (R5 PILOT-8, SPXHITDMG): a hit that lands also pays its on-hit damage (`judge.hitDmgNow`: Vexing
+     Gloomblade's 2 arcane, Boom Grenade's 4), so a leak plus that damage at the seat's life is lethal and the wall meets it
+     whole. Only a hit that lands carries it: a wall that stops the link stops the rider too. */
+  const rides = on && hitDmgOn(g, seat) ? J.hitDmgNow(g) : 0;
+  const land = x => x > 0 ? x + rides : x;
   /* the reach counts only where it turns the hit lethal: above that line a seat keeps its cards exactly as before */
-  const threat = on && incoming - wall + foeReach(g, seat) >= sd.hp ? foeReach(g, seat) : 0;
+  const threat = on && land(incoming - wall + foeReach(g, seat)) >= sd.hp ? foeReach(g, seat) : 0;
   /* Nothing left to stop. Blocking past the swing throws cards away, and
      stopping here is also what makes the policy terminate: every call
      either adds defence or returns null. */
@@ -638,7 +643,7 @@ function nextBlocker(g, seat, o){
      hit would kill it, where nothing in hand is worth more than being
      alive and it blocks with everything it has. */
   const leak = incoming - wall;
-  const lethal = leak + threat >= sd.hp;
+  const lethal = land(leak + threat) >= sd.hp;
   /* A CARD THE NEXT TURN CANNOT SPEND IS FREE TO BLOCK WITH (QUEUE v4 H21).
      `takeUpTo` keeps a card for the hit that is worth it, and that is right
      while the card has a use. A turn spends the play and the cards pitched to
@@ -725,7 +730,7 @@ function nextBlocker(g, seat, o){
     }
   }
   if(card && !lethal && leak <= o.takeUpTo && num(card, "def") < leak) return null;   /* the best spare card leaves a leak */
-  return card ? tag(lethal ? (leak >= sd.hp ? "blockLethal" : "blockReach") : leak <= o.takeUpTo ? "blockSpare" : leak <= DEFAULTS.takeUpTo ? "blockTight" : "blockHand", {t: "defend", uid: card.uid}) : null;
+  return card ? tag(lethal ? (land(leak) >= sd.hp ? "blockLethal" : "blockReach") : leak <= o.takeUpTo ? "blockSpare" : leak <= DEFAULTS.takeUpTo ? "blockTight" : "blockHand", {t: "defend", uid: card.uid}) : null;
 }
 
 /* ---- the action phase -------------------------------------------------

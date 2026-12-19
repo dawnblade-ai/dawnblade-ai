@@ -4000,6 +4000,31 @@ function hitNow(g){
   return {from, more: !!p.runeOnHit || !from.length};
 }
 
+/* THE DAMAGE THE HIT CARRIES PAST ITS OWN (R5 PILOT-8, SPXHITDMG): what a hit on the defending hero deals on top of the combat
+   damage, read the way the damage step pays it. The link's own unconditional "when this hits" damage (`pend.onHit` /
+   `onHitHero`: `["arcane", n]`, `["dmg", n]`, `["loseLife", n]`: Vexing Gloomblade's 2 arcane, Searing Shot's life), the attacker's
+   waiting "the next time an attack you control hits" grants (`hitNext`: Burn Up // Shock's 4) and its hit watchers (`fxParse(..).hitWatch`,
+   the scan `strike` runs over the ATTACKER's gear and board: Boom Grenade's 4), each matched to the attack by its own qualifier.
+   Conditional riders (`condOnHit`) are not counted: they may not pay. An upper bound (a barrier may soak arcane), so the wall
+   errs toward living. The census (Steady, 1088 games, v8.58): 10 of 66 lethal under-blocks died to this, the wall having read
+   only power. Reads `pend` and the attacker's board, both public, so a seat's view answers it. 0 with no open link. */
+function hitDmgNow(g){
+  const p = g && g.pend;
+  if(!p || !p.card || p.dealt != null) return 0;
+  const sum = ops => (ops || []).reduce((t, o) => t + (Array.isArray(o) && (o[0] === "arcane" || o[0] === "dmg" || o[0] === "loseLife") && typeof o[1] === "number" && o[1] > 0 ? o[1] : 0), 0);
+  let n = sum(p.onHit) + sum(p.onHitHero);
+  const a = at(g, P.attackingPlayer(g));
+  if(a){
+    for(const e of a.hitNext || []) if(e) n += sum(e.ops);
+    for(const w of [...(a.gear || []), ...((a.board || []).map(b => b && b.card))]){
+      if(!w || w.destroyed || !PR.abilitiesLive(w)) continue;
+      let hw = null; try { hw = PR.fxParse(w).hitWatch; } catch(e){ hw = null; }
+      if(hw && PR.qualMatches(hw.q, p.card, {})) n += sum(hw.ops);
+    }
+  }
+  return n;
+}
+
 /* WHAT ONE CARD WOULD DEFEND FOR AGAINST THE OPEN LINK (v7.38, tester J24) — the number the board badges on a blocker
    before and after it is declared. `strike`'s own reading (`E.defendValue` with the link's weapon-ness, the attacking
    card and the hand-defender count, the piece's worn defence as its base), asked for a card that may not be declared
@@ -6684,7 +6709,7 @@ function moves(g, seat){
 }
 
 return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

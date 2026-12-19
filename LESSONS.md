@@ -15118,3 +15118,20 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
   is worth it. Do not re-open the block tie for starvation without a NEW signal (a starved turn the seat could have avoided
   at no life cost). The "starved" counter in MATCHUPS.md should read as a DECK fact, not a PILOT misplay (its errRate weight
   is the next thing to question, tools/matchups.js :74, if the PILOT verdicts are re-cut).
+
+## PILOT-8 (2026-12-19, at v8.58 -> v8.59): the lethal under-blocks are two families; the wall now counts what the hit carries
+- THE CENSUS (`tools/matchups.js`'s `observeGame(.., onUnder)` over every pairing, Steady, 2 seeds, 1088 games): 66 lethal under-blocks.
+  Split by the link's power at the defend step vs at the close: 56 PUMP-AFTER (the power rose after the wall: Dorinthea's Dawnblade +3 or
+  +6, Bravo's Sledge +4, Arakni's Marks +3, Briar's Snatch/Second Strike +3) and 10 SAW-THE-POWER (the power never moved; the hit dealt
+  MORE than power - wall on its own transition).
+- THE 10 were all damage the hit carries: the link's `onHitHero` (Vexing Gloomblade `["arcane",2,"any"]`, Searing Shot `["loseLife",1]`),
+  the attacker's hit watcher (Boom Grenade, effects.js `strike`'s `hitWatch` scan; its qualifier is a MECHANOLOGIST attack action), and the
+  attacker's `hitNext` grant (Burn Up // Shock's meld half, "the next time an attack you control hits a hero this turn, deal 4 arcane").
+  FIX: `judge.hitDmgNow` + SPXHITDMG in `nextBlocker` (`land(x)`: the rider counts only when the hit lands). Census 10 -> 0; A/B +8 wins
+  over 17 seats, none down (CHANGELOG v8.59). `condOnHit` is NOT counted (it may not pay).
+- GEMINI'S TWO REPROS are both PUMP-AFTER, and both are Lyath/Kayo DEFENDING (Gemini named the seats backwards): Dorinthea's Dawnblade
+  vs Lyath under Sharp (8 of 12 Sharp under-blocks in kayo/dorinthea x bravo/lyath, 5 seeds, were Dawnblade); Bravo's pumps vs Kayo.
+  One Sharp case walled short at a lethal power that never moved (lyath v dorinthea seed 15839 T16: pd 7, wall 5, hp 2, Tension in the
+  Air spare): the SEARCH's wall, not `nextBlocker` (Steady has no such case). Next thread's lead.
+- A PROBE TRAP: a census row's `k` is the DEFENDER and `foe` the attacker, and the game's seat order is the grid's (`k0` from the A list);
+  `first` = seed - 7919*s (7919 is odd, so `seed % 2` is wrong). Probe both orders.

@@ -1,3 +1,13 @@
+## v8.59 — R5 PILOT-8: the wall counts what the hit carries (SPXHITDMG)
+
+- **AI (R5, Gemini r4 #5 / J65 #2):** a census of every lethal under-block (Steady, every pairing, 2 seeds, 1088 games) found 66 deaths
+  in two families. 10 died to damage the hit carries past its power: Vexing Gloomblade's 2 arcane on hit, Searing Shot's lost life,
+  Boom Grenade's 4, Burn Up // Shock's waiting 4. The wall read only power, so a 3-point hit at 4 life looked safe. New judge reader
+  `hitDmgNow` (the link's unconditional on-hit damage and life loss, the attacker's `hitNext` grants and hit watchers; public), and
+  `nextBlocker` counts it when the hit lands (gate SPXHITDMG). Census: that family 10 -> 0 (66 -> 56). A/B (each hero's own seat,
+  12 seeds, 192 games a seat, `SPXHITDMG=none` vs the hero): +8 wins over the 17 seats, none down; 0 refusals, violations, stalls.
+  The other 56 are pumps after the wall (Dawnblade +3/+6, Sledge +4): R5's next half. Drill: `test/hitdmg.test.js` (sabotaged).
+
 ## v8.58 — DBR: a hero at 0 life is out at once (CR 4.5.3a, 1.10.2)
 
 - **Fix (Gemini r4/r5, verified: fai v arakni seeds 4 and 8, fai v viserai seed 10):** a conditional "when this attacks" payload (Art of the
