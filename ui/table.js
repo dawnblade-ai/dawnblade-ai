@@ -516,6 +516,9 @@ function Live(p){
   RT.live.ui = ui; RT.live.paused = !!p.paused; RT.live.sheeted = !!(on.prompt || m.sheet || m.pitchStep);
   /* THE TABLE COMES BACK BY ITSELF when the game asks this seat something (pay, defend, the arsenal step, a prompt, an options sheet) and a mat page is
      showing with no card or pile open: on the OPENING edge only, never every frame */
+  /* ESCAPE closes what is open over the table (Inspect, a pile; J74): the hero sheet takes its own Escape first, in the capture phase */
+  const lid = !!(ui.insp || ui.pile);
+  useEffect(() => { if(!lid) return; const k = e => { if(e.key === "Escape"){ e.preventDefault(); on.close(); } }; root.addEventListener("keydown", k); return () => root.removeEventListener("keydown", k); }, [lid]);
   const asks = asksMe(m);
   useEffect(() => {
     const was = RT.asked; RT.asked = asks;

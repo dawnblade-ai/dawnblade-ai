@@ -176,6 +176,7 @@ function ReviewSheet(p){
     run.done.then(function(r){ set({n: r.moments, of: r.moments, res: r, err: null}); }, function(e){ set({n: 0, of: 0, res: null, err: String(e && e.message || e)}); });
     return run.cancel;
   }, []);
+  useEffect(function(){ var k = function(e){ if(e.key === "Escape"){ e.preventDefault(); p.onClose(); } }; root.addEventListener("keydown", k); return function(){ root.removeEventListener("keydown", k); }; }, []);   /* J74 */
   var foe = p.foe || "They";
   var turns = s.res ? pickTurns(s.res.diffs, 3) : [];
   var body;

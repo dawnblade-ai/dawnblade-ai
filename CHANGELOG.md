@@ -1,3 +1,9 @@
+## v8.63 — R8, the regular look-back: Gemini's desktop findings (J73–J76)
+
+- **Escape closes what is open (J74):** Inspect (opened by the `i` key or a click), a pile, and the Review sheet (`ui/table.js`, `ui/review.js`); the hero sheet keeps its own Escape.
+- **The mouse's words (J75, J76):** `TAP A CARD` reads `CLICK A CARD`, and "The first you tap is the first you draw" reads "click". J73 is NOT a bug: "tap them" is the card's own rule (a hero is tapped, CR), so `them` left the instruction list to be safe and stays verbatim.
+- Drive: `tools/ui-desktop-drive.js` asserts both (sabotaged: the uppercase assert failed before the fix).
+
 ## v8.62 — Special ops: the playtest loop (Gemini J69)
 
 - **JUDGE!! never hangs (J69 #2, R8 item 1):** a send is aborted at 15 s (`AbortController` in `engine/servertable.js`'s transport;

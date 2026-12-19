@@ -71,15 +71,15 @@ function start(){
 /* THE MOUSE'S WORDS (R6, J59 "mobile-only copy on desktop"): a device with a real mouse (hover + fine pointer, asked once, never the width) reads
    "Click", not "Tap". One pass over the page's own text and its aria-label / title, re-run as the page redraws, so every screen and the
    engine's prompt hints follow without a second copy of any line. The Rules rows quote the Comprehensive Rules, so they are left verbatim. */
-var TAPWORD = /\b([Tt])ap(?= (?:a|an|the|it|to|what|any|one|your|them|on|here)\b)/g;   /* the instruction only: the feed's "taps to pay" / "tapped" are the game's own (CR 4.4.3d) */
-function clickWord(s){ return s.replace(TAPWORD, function(m, c){ return c === "T" ? "Click" : "click"; }); }
+var TAPWORD = /\b([Tt]ap|TAP)(?= (?:a|an|the|it|to|what|any|one|your|on|here|is)\b)/gi;   /* the instruction only: the feed's "taps to pay" / "tapped" are the game's own (CR 4.4.3d) */
+function clickWord(s){ return s.replace(TAPWORD, function(m){ return m === "TAP" ? "CLICK" : m.charAt(0) === "T" ? "Click" : "click"; }); }
 function pointerWords(root, doc){
   var fine = false;
   try { fine = !!(root.matchMedia && root.matchMedia("(hover: hover) and (pointer: fine)").matches); } catch(e){}
   if(!fine || !root.MutationObserver || !doc.body) return;
   var skip = function(n){ var e = n.nodeType === 1 ? n : n.parentNode; return !e || !e.closest || !!e.closest(".rl, script, style, [data-verbatim]"); };
-  var fixText = function(n){ var s = n.data; if(s.indexOf("ap") < 0 || !/\b[Tt]ap/.test(s) || skip(n)) return; var t = clickWord(s); if(t !== s) n.data = t; };
-  var fixAttrs = function(e){ ["aria-label", "title"].forEach(function(a){ var s = e.getAttribute && e.getAttribute(a); if(s && /\b[Tt]ap/.test(s) && !skip(e)){ var t = clickWord(s); if(t !== s) e.setAttribute(a, t); } }); };
+  var fixText = function(n){ var s = n.data; if(!/\btap/i.test(s) || skip(n)) return; var t = clickWord(s); if(t !== s) n.data = t; };
+  var fixAttrs = function(e){ ["aria-label", "title"].forEach(function(a){ var s = e.getAttribute && e.getAttribute(a); if(s && /\btap/i.test(s) && !skip(e)){ var t = clickWord(s); if(t !== s) e.setAttribute(a, t); } }); };
   var walk = function(n){
     if(n.nodeType === 3) return fixText(n);
     if(n.nodeType !== 1) return;

@@ -65,6 +65,13 @@ const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)
     const prim = await page.evaluate(() => { const p = document.querySelector("[data-b=primary]"); return p ? p.innerText.replace(/\s+/g, " ").trim() : ""; });
     ok(/^PLAY /i.test(prim) && prim.toLowerCase().indexOf(String(f1).toLowerCase()) >= 0, "desktop: Enter selects the focused card (primary: " + prim + ")");
     ok((await rects(page, ".hzoom")).length === 0, "desktop: selecting clears the zoom");
+    /* J74: Escape closes Inspect opened with the i key; J75/J76: the uppercase and the hint words follow the mouse */
+    await page.evaluate(() => { const e = document.querySelector(".handrow .cd.hand"); if(e) e.focus(); });
+    await page.keyboard.press("i"); await page.waitForTimeout(300);
+    const insOpen = await page.evaluate(() => !!document.querySelector("[data-b=inspect-card]"));
+    await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+    ok(insOpen && await page.evaluate(() => !document.querySelector("[data-b=inspect-card]")), "desktop: Escape closes Inspect (opened " + insOpen + ")");
+    ok(await page.evaluate(() => { const d = document.createElement("div"); d.textContent = "TAP A CARD"; document.body.appendChild(d); return new Promise(r => setTimeout(() => { const t = d.textContent; d.remove(); r(t === "CLICK A CARD"); }, 200)); }), "desktop: uppercase TAP A CARD reads CLICK A CARD");
     ok(!errors.length, "desktop: no page errors" + (errors.length ? " " + errors.join(" | ").slice(0, 200) : ""));
     await page.context().close();
 
