@@ -314,7 +314,7 @@ A PILOT release gets the PRO lens; a look-back gets its own lens; a scenes/rules
 
 | # | step | lens (us · Gemini) | model · effort |
 |---|---|---|---|
-| R0 | **P19e, the NEWBIE look-back + Gemini's verified fixes** (QUEUE.md holds every pointer). A release (v8.53) | newbie · newbie | sonnet · medium |
+| R0 ✅ | **P19e, the NEWBIE look-back + Gemini's verified fixes** (shipped v8.53, 2026-12-18; `docs/crescendo/REVIEW-8.md`). A release | newbie · newbie | sonnet · medium |
 | R1 | **PILOT-5, Bravo's starved turns** (probe recipe + pointers in QUEUE.md's THEN) | — · pro | opus · high |
 | R2 | **PILOT-6, the over-blocks** (Viserai 12 vs Dorinthea, Arakni 12 vs Fai, Lyath 6 vs Kayo) | — · pro | opus · high |
 | R3 | **PILOT-7, Iyslander's starved turns** (Kayo 10, Azalea 5); Dash's (Kayo 8) if the same family | — · pro | opus · high |

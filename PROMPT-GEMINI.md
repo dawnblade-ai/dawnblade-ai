@@ -32,7 +32,8 @@ there, saying which screen you mean.
 KNOWN NON-BUGS (do not file):
 - Rules text quoted from the Comprehensive Rules is verbatim, typos included ("Battleworn is triggered-static
   ability", "Blood debt means"): it is the CR's own wording, pinned on purpose.
-- A quick click on a hold button does nothing (it needs the hold); five heroes (Azalea, Boltyn, Briar, Lyath,
+- A quick click on a hold button does not fire it (it needs the hold; since v8.53 the button flashes "Hold"). A REAL Enter or Space on a focused
+  hold button DOES act at once (checked in a drive, v8.53). Five heroes (Azalea, Boltyn, Briar, Lyath,
   Viserai Blood Weaver) have a generic tutorial plan until a strategy for them is proven.
 - The deck lists are the printed precons, banned cards included (the format is the precons as printed).
 

@@ -1,5 +1,49 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 136 — CEO session_013xG9xBXNCnRvtXNKVWufEF, 2026-12-18, at v8.52)
+
+**MODEL: sonnet · EFFORT: medium · NOW: R0 = P19e, the NEWBIE look-back + Gemini's verified UI fixes (UI only; a release, v8.53).**
+
+**THE PLAN is ALPHA-TIMELINE.md PART 7** (the lens week: R0–R11, the learning loop). The final sprint of W1 left nothing (its branch
+was never pushed); P19e is redone here. **NEW, EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block —
+`PROMPT-GEMINI.md`'s STANDING part + its ROUND part filled in (lens per PART 7's table, the live version, what changed for a player,
+2–4 things to try). Verify every `[GEMINI …]` report against the code before acting; a false claim goes into its KNOWN NON-BUGS.
+**GEMINI:** round 1 (v8.52, desktop, J59+J60): 2 reports, 1 bug verified (the Rules sheet), 3 small real items, 1 unconfirmed, 2 not ours.
+
+**THE USER (2026-12-16):** no option sheets: decide, mark "CEO default", list under "Decided for you" in `docs/TESTER-JOB-AID.md`
+(main). EVERY thread that ships something only a real phone can check ADDS ONE PLAIN LINE to its "Try these" table.
+**STANDING CADENCE:** one look-back after every 3 engine threads. Count since P19d: PILOT-2, -3, -4 (3) → **R0 (look-back)** → R1 …
+**PUSH AT EVERY GREEN MILESTONE** to your session branch (PART 6): a limit cut must lose one milestone, never the step.
+
+**R0 plan (sonnet · medium), in this order; each fix guarded in a drive (box measures, not screenshots):**
+1. **The Rules sheet's raw tokens (J59, verified):** `ui/flow.js:446` prints `${r.t}` bare. Wrap it like `ui/hero.js:146`:
+   `<${root.DawnUIPanels.Glyphs} s=${r.t}/>` (guard: plain text if `DawnUIPanels` is absent). Drive: open the Rules sheet, assert no
+   `{` in `[data-b="rules-list"]`'s text and a glyph per `{d}` row (20 rows of `data/crkw.js` carry tokens: `grep -c '{[pdrh]}' data/crkw.js`).
+2. **A quick tap on a hold button says "Hold" (newbie lens; J59 §3):** `ui/channel.js` `click` (:73) ignores a pointer click on a
+   charged button. On a pointer click that did not fire, flash a short hint on the button (a class + CSS, e.g. the label briefly reads
+   "Hold"), and give the button `aria-label`/`title` "Hold to <label>". Keep the J42 swallow (:36–42) intact: a lift after a fire
+   must still be eaten (its drill must stay green).
+3. **Enter/Space on a hold button (J60, unconfirmed):** in a drive, focus `[data-b="primary"]` and `page.keyboard.press("Enter")`;
+   assert the action fired. If it fires, add the answer to PROMPT-GEMINI.md KNOWN NON-BUGS; if not, fix `click` (:76).
+4. **The reorder chevrons (J60 §4):** `ui/table.css:227` `.ordb` centres `‹ ›` by line-height in the display font. Centre the glyph
+   box (`display:grid;place-items:center;padding:0;line-height:1`, or the sprite's chevron); drive: the glyph's box centre within 2 px
+   of the button's.
+5. **The primary's focus ring (J60 §2):** a `:focus-visible` outline that reads on the cream pill (grep the CSS for `focus-visible` first).
+6. **The newbie look-back:** REVIEW-7's recipe (`docs/crescendo/REVIEW-7.md` :1–10), `tools/ui-drive.js --shots <dir> --art`
+   (`--only t1`, `states4`, `play`, `playrx`, ONE AT A TIME in the background), `tools/ui-flow-drive.js`, 375x548 · 393x852, Chromium.
+   The lens: a player who has never played FaB, from a private tab — title → Tutorial → first card lands. Write
+   `docs/crescendo/REVIEW-8.md` (ranked, each with its box measure); fix the top items that stand alone; job-aid lines for phone-only checks.
+7. Ship (APP_VER 8.53, CHANGELOG, server deploy, livecheck). Report ends with the Gemini block: LENS = NEWBIE, try the Rules sheet
+   (title → Menu → Rules), a quick tap then a hold on a play button, the reorder arrows, the first Tutorial turn.
+**THEN S1 (sonnet · medium): the repo diet + `tools/weight.js`** (PART 7 SLIM TRACK; R0 and S1 share a model, so a thread that ships R0 early takes S1). **AFTER S1, R1 = PILOT-5 (opus · high, an AI policy A/B):** Bravo's starved turns. Probe first (PILOT-3's recipe in LESSONS.md: an
+`observe` over `S.play(g, 4000, {observe})`, both seatings, record hand + blocks at each `starved` end of turn — `tools/matchups.js`
+~:155 splits it). Likely family: a multi-card block that leaves a dead hand — `engine/sparring.js` `liveWithout` (:1532) judges ONE
+removal; the SPXLIVEKEEP pick is at :668-690. Fix = judge the block on the hand it LEAVES, seat-gated as `seatGate` (:235); A/B per CLAUDE.md.
+**Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all`.
+**W1 bar still NOT MET:** CR ch. 8 ✅ · 19 PILOT verdicts at v8.52 (`grep -c "— PILOT" MATCHUPS.md`) · the user's iPhone lines
+(`docs/TESTER-JOB-AID.md` on main). CEO default: the polish loop runs until the bar is met or the user says "go multiplayer".
+
+
 ## HANDOFF — START HERE (POLISH FIRST, HANDOFF 135 — CEO session_013xG9xBg8o8pLAv9CK3sUQv, 2026-12-17, at v8.52)
 
 **MODEL: sonnet · EFFORT: medium · NOW: P19e — the look-back (3 threads since P19d: PILOT-2, PILOT-3, PILOT-4). UI/docs only; a fix that needs engine code waits for PILOT-5.**
