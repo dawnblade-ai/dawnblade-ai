@@ -15088,3 +15088,18 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
   turns cost wins twice. Bravo's next lever is not the block tie; look at Gemini #2 (four gear pieces on turn 1, `ironAt` 4) instead.
 - **Shipped (v8.55, Gemini round 3 #4, verified):** `wallNow` passed no state to `wallOf`, so SPXWALLLIVE was off at the reaction
   step. Lyath's seat, tourney seeds 0-23: 85 -> 87. Gemini #5 (flat `LETHAL_REACH`) is the measured v7.48 design, not a bug.
+
+## PILOT-6 (2026-12-19, at v8.55): the turn-1 iron dump is not a misplay; armour first is worth wins
+- **Instrument (shipped, tools only):** `tools/matchups.js` now counts GEAR blocks (OVER-BLOCK read hand cards only, so Gemini
+  round 3 #2's iron dump was invisible): `gearWorn` (pieces the block wears, via `game.gearBlockApply`), `gearWornSafe` (worn on
+  a hit the hand wall alone survived), `gearOver` / `gearOverWorn` (a declared piece could have stayed home). Shown, never scored.
+  Bravo vs all, 3 seeds: 4.0 pieces worn a game, 3.8 of them on survivable hits; gear over-blocks 0.5/g. Gemini's count is real.
+- **Measured and left (each seat's tourney, 12 seeds = 384 games):** hold iron on a non-lethal hit until it reaches N (an
+  experiment in a snapshot, never in the code): Bravo 126 -> 120 (N 6) / 126 (8) / 124 (never); **Kayo 147 -> 141 / 116 / 112.**
+  `SPXIRONFIT` (the smallest piece that closes the rest, non-wearing first): a no-op game for game on Bravo, Viserai, Arakni,
+  Lyath (biggest-first already spends the 2 before the rest is 1). `SPXIRONLAST` (a hand card that blocks anyway goes first,
+  the iron fits what it leaves): seeds 0-11 Bravo 126 -> 127, Viserai 87 -> 89, Arakni 61 -> 61, Lyath 48 -> 45; seeds 12-23 all 17
+  seats +6 in sum (Bravo 120 -> 124, Kayo 137 -> 141, Iyslander 98 -> 94), gear over-blocks 0.5 -> 0.3/g: noise. None is in the code.
+- **How to apply:** life spent on turn 1 is life all the same; armour first keeps the HAND, which is the next attack. An
+  "over-block with iron" counter is a curiosity, not a misplay signal, for single-use (guardwell/temper-1) sets. Do not re-open
+  `ironAt` without a new reason; a gear lead worth chasing would be a piece that does NOT wear being held back (none seen).

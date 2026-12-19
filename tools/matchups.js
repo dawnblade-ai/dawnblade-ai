@@ -28,7 +28,12 @@
      (wall - its value >= power > 0). WASTED = wall - power on those links.
      UNDER-BLOCK (lethal): the hit killed (the life it really took, on that transition) and the defender's undeclared cards that
      `judge.legal` would have taken (a hand card at its defend step, a defense reaction at its reaction step) defend for enough
-     to have lived. HIT HOLDING: any hit taken while an undeclared hand card could have blocked it whole — a count, not
+     to have lived. GEAR (PILOT-6, Gemini round 3's #2: OVER-BLOCK reads HAND cards only, so an iron dump was invisible):
+     `gearBlocks` = equipment pieces declared; `gearWorn` = those the block wears (`game.gearBlockApply` lowers their
+     defence: blade break, battleworn, temper, guardwell); `gearWornSafe` = worn pieces on a link the hand alone would
+     have survived (power - the hand wall < life); `gearOver` = links where a declared PIECE could have stayed home and
+     the wall still stops it, `gearOverWorn` = those where that spare piece wears. Shown, never scored (yet).
+     HIT HOLDING: any hit taken while an undeclared hand card could have blocked it whole — a count, not
      an error by itself (FaB keeps cards to attack with), so it is reported, never scored.
    - PITCH-STARVED TURN: the turn player ends its turn holding an ACTION point and a non-blue action card, and
      `judge.moves` offers it no play at all (it cannot pay). STARVED-SAFE (PILOT-4) when, since its own last end of
@@ -42,6 +47,7 @@
 const S = require("./selfplay.js");
 const P = require("../engine/priority.js");
 const PR = require("../engine/parser.js");
+const GM = require("../engine/game.js");
 const {W, J} = S;
 
 /* ---------- pure pieces (a drill may hand them synthetic numbers) ---------- */
@@ -49,10 +55,12 @@ const {W, J} = S;
 function freshSeat(){
   return {games: 0, wins: 0, draws: 0, first: {g: 0, w: 0}, second: {g: 0, w: 0}, turns: 0,
           dmg: {combat: 0, arcane: 0, other: 0}, rx: {ar: 0, dr: 0, inst: 0}, stranded: 0,
-          over: 0, wasted: 0, underLethal: 0, hitHolding: 0, starved: 0, starvedSafe: 0, cards: {}};
+          over: 0, wasted: 0, underLethal: 0, hitHolding: 0, starved: 0, starvedSafe: 0,
+          gearBlocks: 0, gearWorn: 0, gearWornSafe: 0, gearOver: 0, gearOverWorn: 0, cards: {}};
 }
 function addSeat(a, b){
-  ["games", "wins", "draws", "turns", "stranded", "over", "wasted", "underLethal", "hitHolding", "starved", "starvedSafe"].forEach(k => a[k] += b[k]);
+  ["games", "wins", "draws", "turns", "stranded", "over", "wasted", "underLethal", "hitHolding", "starved", "starvedSafe",
+   "gearBlocks", "gearWorn", "gearWornSafe", "gearOver", "gearOverWorn"].forEach(k => a[k] += b[k] || 0);
   ["first", "second"].forEach(k => { a[k].g += b[k].g; a[k].w += b[k].w; });
   Object.keys(a.dmg).forEach(k => a.dmg[k] += b.dmg[k]);
   Object.keys(a.rx).forEach(k => a.rx[k] += b.rx[k]);
@@ -128,6 +136,16 @@ function observeGame(k0, k1, seed, first, sharp, onUnder){
         const val = u => J.defValueNow(b, def, u) || 0;
         if(savedBy(ln.power, ln.wall, bh.reduce((x, u) => x + val(u), 0), sd.hp || 0)) saved[def] = true;
         if(bh.some(u => ln.wall - val(u) >= ln.power)){ st[def].over++; st[def].wasted += ln.wall - ln.power; }
+        const bg = (sd.blockG || []).map(u => (sd.gear || []).find(c => c && c.uid === u)).filter(Boolean);
+        if(bg.length){
+          const worn = c => GM.gearDef(GM.gearBlockApply(c, 0)) < GM.gearDef(c);
+          const handWall = bh.reduce((x, u) => x + val(u), 0);
+          const nWorn = bg.filter(worn).length;
+          st[def].gearBlocks += bg.length; st[def].gearWorn += nWorn;
+          if(ln.power - handWall < (sd.hp || 0)) st[def].gearWornSafe += nWorn;
+          const spareG = bg.filter(c => ln.wall - val(c.uid) >= ln.power);
+          if(spareG.length){ st[def].gearOver++; if(spareG.some(worn)) st[def].gearOverWorn++; }
+        }
         if(ln.n > 0){
           const dS = atDef && linkId(atDef) === id ? atDef : null, rS = atRx[def] && linkId(atRx[def]) === id ? atRx[def] : null;
           const held = [...(sd.hand || []), ...(sd.arsenal ? [sd.arsenal] : [])].filter(c => c && bh.indexOf(c.uid) < 0 && c.def > 0);
@@ -238,10 +256,10 @@ function report(res, meta){
   L.push("");
   L.push("## Heroes");
   L.push("");
-  L.push("| hero | win | first | second | dmg/turn | combat/arcane/other % | over-blocks/g | lethal under-blocks | hits holding/g | starved/g | starved after a survival block/g | reactions/g | stranded/g |");
-  L.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+  L.push("| hero | win | first | second | dmg/turn | combat/arcane/other % | over-blocks/g | lethal under-blocks | hits holding/g | starved/g | starved after a survival block/g | reactions/g | stranded/g | gear worn/g (on a survivable hit) | gear over-blocks/g (spare piece worn) |");
+  L.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
   heroes.forEach(k => { const s = totals[k];
-    L.push(`| ${name(k)} | ${pct(s.wins, s.games)} | ${pct(s.first.w, s.first.g)} | ${pct(s.second.w, s.second.g)} | ${dmgPerTurn(s).toFixed(1)} | ${mix(s)} | ${per(s.over, s.games)} | ${s.underLethal} | ${per(s.hitHolding, s.games)} | ${per(s.starved, s.games)} | ${per(s.starvedSafe, s.games)} | ${per(s.rx.ar + s.rx.dr + s.rx.inst, s.games)} | ${per(s.stranded, s.games)} |`); });
+    L.push(`| ${name(k)} | ${pct(s.wins, s.games)} | ${pct(s.first.w, s.first.g)} | ${pct(s.second.w, s.second.g)} | ${dmgPerTurn(s).toFixed(1)} | ${mix(s)} | ${per(s.over, s.games)} | ${s.underLethal} | ${per(s.hitHolding, s.games)} | ${per(s.starved, s.games)} | ${per(s.starvedSafe, s.games)} | ${per(s.rx.ar + s.rx.dr + s.rx.inst, s.games)} | ${per(s.stranded, s.games)} | ${per(s.gearWorn, s.games)} (${per(s.gearWornSafe, s.games)}) | ${per(s.gearOver, s.games)} (${per(s.gearOverWorn, s.games)}) |`); });
   L.push("");
   L.push("## The grid (row hero's win rate against the column hero)");
   L.push("");
