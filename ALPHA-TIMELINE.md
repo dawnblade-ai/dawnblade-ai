@@ -320,7 +320,7 @@ A PILOT release gets the PRO lens; a look-back gets its own lens; a scenes/rules
 | R3 ✅ (no release; SPXLIVEKEEP and the reorder measured on Iyslander, noise; LESSONS.md "PILOT-7") | **PILOT-7, Iyslander's starved turns** (Kayo 10, Azalea 5); Dash's (Kayo 8) if the same family | — · pro | opus · high |
 | R4 ✅ v8.57 | **P19f, the CRITIC look-back**: the first minute, both sizes, "visually stunning" — motion, light, card art, the duel | critic · critic | sonnet · medium |
 | DBR ✅ v8.58 | **Dead-but-running** (Gemini r4/r5): a hero at 0 life ends the game at once (`declareAttack` + the `reduce` backstop, CR 1.10.2a); J62 #2's Review wording | — · pro | opus · high |
-| R5 | **PILOT-8, the lethal under-blocks** (Briar's cells; Dorinthea over Viserai 3) | — · pro | opus · high |
+| R5 ✅ half (v8.59, SPXHITDMG: the wall counts a hit's on-hit damage; the pump half and the Sharp short wall move to R7; LESSONS.md "PILOT-8") | **PILOT-8, the lethal under-blocks** (Briar's cells; Dorinthea over Viserai 3) | — · pro | opus · high |
 | R6 | **P20, the desktop table**: hand row centred and sized on wide screens, a hover zoom, hand cards keyboard-reachable, one ALPHA badge, a gear that reads as settings, "tap" words only on touch | critic · regular (desktop) | sonnet · medium |
 | R7 | **PILOT-9, whatever a fresh `node tools/matchups.js '' '' 4 --write` still calls PILOT** | — · pro | opus · high |
 | R8 | **P19g, the REGULAR look-back**: one whole match per seat size, the Review, the rematch | regular · regular | sonnet · medium |
