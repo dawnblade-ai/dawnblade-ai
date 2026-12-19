@@ -1,5 +1,36 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 140 — CEO session_013xG9x9NzMk3iFHTY17rvhD, 2026-12-19, at v8.55)
+
+**MODEL: opus · EFFORT: high · NOW: R2 = PILOT-6, the over-blocks, gear included (an AI policy A/B; a release only if it wins).**
+
+**R1 ✅ (handoff 140, v8.55):** PILOT-5 probed Bravo's starved turns (63 in 36 games; the equal-defence tie spent the BLUE) and measured
+three fixes on Bravo's seat; NONE wins (LESSONS.md "PILOT-5": `SPXKEEPBEST` 496 -> 480 of 768 though starved/g 1.2 -> 1.0; `SPXLIVEKEEP=bravo`
+246 -> 224 of 384; `SPXWALLLIVE=bravo` 246 -> 245). Lesson: fewer starved turns cost Bravo wins; the counter is not its misplay signal.
+v8.55 shipped Gemini round 3's #4 (verified): `wallNow` dropped `g, seat`, so SPXWALLLIVE was off at the reaction step (Lyath 85 -> 87 of 384).
+**GEMINI score:** r1 (v8.52) 4 real, 1 false · r2 (v8.53) 1 real (shield, v8.54) · r3 (v8.53, PRO, came in chat): 5 claims, 1 real bug (#4, fixed
+v8.55), 2 measured and refuted (#1, #3), 1 measured design (#5 flat LETHAL_REACH), 1 open lead (#2, R2's probe); a second filing of round 3 (another session, a5d4fb7, archived) adds Bravo 2 + Fai 1 lethal under-blocks to read in R5. Round 4 (v8.55, PRO): ask the user to paste them.
+**R2 plan:** Gemini #2 says Bravo spends all 4 armour pieces + a hand card on turn 1 at 20 life (27 of 48 games). `tools/matchups.js`'s OVER-BLOCK
+counts HAND cards only (:27 header, the counter near :120), so an iron dump is INVISIBLE to the PILOT verdicts: first add a gear over-block count
+(shown, scored only once checked), then probe Viserai vs Dorinthea, Arakni vs Fai, Lyath vs Kayo, Bravo vs all. The policy: `engine/sparring.js`
+`nextBlocker` :608, iron first `if(incoming >= o.ironAt)` :627 (`ironAt: 4` :75, `handBlockers: 2` :79), the wall `wallOf` :543; a piece is
+"spent" only when it breaks (blade break / battleworn / temper, `GM.gearDef`), so an over-block with a piece that keeps its defence is free. Fix =
+a seat-gated knob as `seatGate` :202 (e.g. iron only up to the leak, or keep armour off a non-lethal turn-1 hit); A/B per CLAUDE.md.
+**PILOT-5's leads, unscheduled:** Bravo's lethal under-blocks fell 7 -> 1 under `SPXKEEPBEST` while wins fell: worth a look in R5 (under-blocks).
+**EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block (`PROMPT-GEMINI.md`). R2's round: PRO.
+**Gemini's other v8.52-53 notes (in chat, for R4, unverified):** the first load flashes the classic menu ("TRAIN AGAINST THE DUMMY") ~2 s before
+play.html · Kayo T1: the Coach names Knucklehead while its rail card sits 67 px off-screen with no scroll cue · a tapped hand card lifts 10 px,
+no zoom · the PITCH tip covers COST/PAID and never explains pitch colours · CHANGE > opens WELCOME/WHO'S PLAYING before the hero grid ·
+the Review's `costWords()` (ui/review.js:149-168) mixes +/- deltas, and RvHand shows names only.
+**A second `Glyphs` lives in `ui/sheets.js` (:226, spans, not the svg):** a near-mirror of `panels.js`'s; fold it into one when either is next touched.
+**Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all`.
+**Carried from R0 (small, any thread, needs the page deps):** `tools/ui-drive.js --only states` fails at 393x852 ON v8.52 ITSELF (`locator.count: Target page ... closed`
+in the "their turn" pass-through loop, ~:497, 300 iterations); 375x548 / 393x660 / 430x932 pass. Likely a page timeout: cap the loop by time, not count.
+**R0's open items for R4 (critic look-back):** #4 "Next: arsenal" jargon under END TURN · #5 the Review can rank a turn where YOU = the Coach's call · #6 hand-card text ~8 px at rest.
+**W1 bar still NOT MET:** CR ch. 8 ✅ · 19 PILOT verdicts at v8.53 (`grep -c "— PILOT" MATCHUPS.md`) · the user's iPhone lines
+(`docs/TESTER-JOB-AID.md` on main). CEO default: the polish loop runs until the bar is met or the user says "go multiplayer".
+**STANDING CADENCE:** one look-back after every 3 engine threads. Count since R0: R1 (1 of 3) → R2, R3 → R4 (critic look-back).
+
 ## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 139 — CEO session_013xG9xACGULcuo2kgcrVWdT, 2026-12-19, at v8.54)
 
 **MODEL: opus · EFFORT: high · NOW: R1 = PILOT-5, Bravo's starved turns (an AI policy A/B; a release only if it wins).**
