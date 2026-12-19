@@ -66,7 +66,8 @@ const SCREENS = [
   /* the player WINS: seat 0 plays the coach's move every step against the Steady foe (?search=0) until a seed lets it win */
   { id: "F7 KO win", mock: "flow-7-result.html?v=ko", app: "?hero=iyslander&foe=viserai&first=0&pace=0&search=0", root: ".f7", coachwin: true, settle: 400,
     sel: S(".veil", ".word", ".word b", ".word span", ".word i", ".tapon", ".tapfull"), skip: { ".blade": "" } },
-  { id: "F7 result pad", mock: "circuit-5-result.html?v=plain", app: TABLE, root: ".f7", steps: ["menu", "concede", "continue"], settle: 700, sel: S(".paper.res", ".paper .ph h3", ".gg", ".cap", ".acts2 .btn") }
+  { id: "F7 result pad", mock: "circuit-5-result.html?v=plain", app: TABLE, root: ".f7", steps: ["menu", "concede", "continue"], settle: 700, sel: S(".paper.res", ".paper .ph h3", ".gg", ".cap", ".acts2 .btn"),
+    skip: { ".acts2 .btn": "v8.65 adds \"Review the game\" after every Single player match (the mockup predates it; the journey guards it)" } }
 ];
 
 /* ---------- the browsers: tools/ui-drive.js's own launch and openPage (one setup for every CRESCENDO drive) ---------- */

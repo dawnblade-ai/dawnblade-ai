@@ -39,7 +39,7 @@ function pageLoader(pool){
   assert.ok(!/<[A-Z][A-Za-z]*[\s/>]/.test(span), "JSX inside the loader span");
   const ctx = {
     HEROES: W.HEROES, DECKS: W.DECKS, DUMMY_GEAR: W.DUMMY_GEAR, DUMMY_DECK: W.DUMMY_DECK,
-    parseDeck: G.parseDeck, norm: P.norm, toNum: C.toNum,
+    parseDeck: G.parseDeck, norm: P.norm, toNum: C.toNum, plainText: C.plainText,
     window: {DAWN_POOL: pool},
   };
   vm.createContext(ctx);
