@@ -5,24 +5,14 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 142 — CEO session_013xG9xBAYa4dpDXTLmLRSmD, 2026-12-19, at v8.55)
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 143 — CEO session_013xG9x8eRGeBm9xf6C6MVt1, 2026-12-19, at v8.56)
 
-**MODEL: opus · EFFORT: medium · NOW: S2 = the cache: a service worker (`sw.js`) so a return visit downloads only what changed and plays offline (a release).**
+**MODEL: sonnet · EFFORT: medium · NOW: R4 = P19f, the CRITIC look-back: the first minute of play.html at both sizes (393x852, 375x548), "visually stunning" — motion, light, card art, the duel. Ship the top 1-3 fixes (a release) or file them.**
 
-**R3 ✅ (handoff 142, no release; 081f42f on main, docs only):** Iyslander's starved hands are always the generic cost-3 reds (Wounded
-Bull, Fyendal's Fighting Spirit, Look Tuff, defence 2) kept while the block spends the defence-3 Wizard spells: PILOT-2's Blaze family.
-`SPXLIVEKEEP` on her seat 197 -> 193 of 384 (it fires: starved 36 -> 29, wins fall); the reorder alone 199: noise. Nothing in the code.
-Dash vs Kayo: a lone red after a 3-card block, a different family, left. LESSONS.md "PILOT-7": with Bravo, two decks say starved
-turns are a DECK fact; the `starved` weight in `errRate` (tools/matchups.js :74) is worth questioning when PILOT verdicts are re-cut.
-**S2 plan (ALPHA-TIMELINE.md S2 row):** new `sw.js` at the repo root (served as authored, no build): cache-first for same-origin files
-and the exact-version CDN tags (play.html :75 `htm@3.1.1`; fonts at :15-17), cache name keyed by APP_VER (`ui/data.js` :11, generated
-by `tools/ui-data.js`; read the version in sw.js from a query string on registration, e.g. `sw.js?v=8.56`, so APP_VER stays one copy).
-Register from play.html only when `location.protocol === "https:"` (never `file://`, never the classic `index.html`). On activate, drop
-every other cache. play.html loads 59 `<script src>` tags (`grep -c '<script src' play.html`): precache from that list, not a hand list
-(a drill: every play.html script is in the precache, as `test/ui-sync.test.js` guards order). Drills: a new `test/sw.test.js`; drive:
-a second load of play.html over http(s) fetches nothing from the network (Playwright `page.on("request")`; `tools/ui-drive.js` has
-`launch`/`openPage`). Check `tools/weight.js` / `test/weight.test.js` still pass. Risk: a stale cache bricks the phone; the version key
-plus `skipWaiting`/`clients.claim` is the guard; say in the job aid how to force a reload.
+**S2 ✅ (v8.56, handoff 143):** `sw.js` (root) precaches every `<script src>`/`<link href>` play.html names (parsed at install, no hand list) in `dawnblade-<APP_VER>`; `VER` is STAMPED by `tools/ui-data.js` (`--check` guards it); `ui/boot.js` `register()` on https only (local http with `?sw=1`) + `reg.update()` each load. Drills `test/sw.test.js`; drive `NODE_PATH=/opt/node22/lib/node_modules node tools/sw-drive.js` (second load: sw.js only, 0 CDN; new VER drops the old cache; offline mounts). CEO default: a release reaches a phone ONE VISIT LATE (no reload banner); job aid line 9 says so. Every ui drive runs on `file://`, so none is touched. **Watch for:** a tester stuck on an old version (job aid: remove website data).
+**R4 plan (sonnet, no engine code):** recipe = `docs/crescendo/REVIEW-8.md` (:11 ranked items, :33 harness items): the first-minute camera, one drive at a time (`tools/ui-drive.js --only <section>`, `tools/ui-flow-drive.js`); read element boxes, not screenshots. Candidates, best first: (a) the user's LAYOUT idea (IDEAS line, iPhone screenshot at v8.55): measure how much of the foe's rail/chain the announcer banner + Coach's call cover at 393x852 — a fix is a release; (b) R0's #4 "Next: arsenal" jargon, #6 hand-card text ~8 px; (c) Gemini v8.52-53 notes below (the classic-menu flash at first load: index.html :34 redirect runs after the `<head>` paints?). Ship 1-3 that stand alone; write the rest as R8 items.
+
+**R3 ✅ (handoff 142, no release; 081f42f):** Iyslander's starved hands = the generic cost-3 reds kept while blocking with defence-3 spells; SPXLIVEKEEP noise (LESSONS.md "PILOT-7").
 **R5's reading list (under-blocks + the hand over-blocks R2 moved there):** Viserai 12 vs Dorinthea, Arakni 12 vs Fai, Lyath 6 vs Kayo
 (`tools/matchups.js viserai dorinthea 6`, read `over`/`wasted`); a5d4fb7's round-3 filing; PILOT-5's `SPXKEEPBEST` cut Bravo's 7 -> 1 while wins fell.
 **GEMINI score:** r1 (v8.52) 4 real, 1 false · r2 (v8.53) 1 real (shield, v8.54) · r3 (v8.53, PRO): 5 claims, 1 bug fixed (v8.55),
@@ -30,7 +20,8 @@ plus `skipWaiting`/`clients.claim` is the guard; say in the job aid how to force
 **GEMINI r4 FILED (user pasted, 2026-12-19; PRO, 260 games, built on 936e00f / sage-v19, labelled v8.55; UNVERIFIED, check each against the code first):**
 verified fix: Dorinthea vs Lyath wastedRx=0 (R1's wallNow holds). (1) **DEAD-BUT-RUNNING (CR 4.5.3), the one that may be a real bug:** fai vs arakni seed=4 Steady T19 (seed=8 T21 at -1 HP): Brand with Cinderclaw drops Arakni 2 -> 0, `over` stays null, the next link (Art of the Dragon: Fire) opens and the defeated seat is asked to declare blockers until `over` sets at reaction->damage. Probe: `judge` damage step, where `over` is set vs when the next link opens; a drill for 0 HP mid-chain. Goes to R5 or its own small thread (rules = opus).
 (2) wasted defense reactions vs Dawnblade: arakni s2 Steady/Sharp T1 (wall 6 live, Den of the Spider +3), arakni s4 T13 (wall 5, Frailty Trap +3), briar s1 T1 (wall 6, Sigil of Suffering +4), briar s4 T3 (wall 9, Sigil +4). Same family as R1's wallNow (Arakni/Briar reactions not yet covered?). (3) T1 over-block vs Dawnblade: dorinthea vs bravo s1 (4 gear = wall 7, still blocked Edge of Their Seats -> 10); Viserai too (the HAND over-blocks R2 moved to R5). (4) Bravo T1-T2 armour on 14/62 hits <= 4 power at 20 HP: R2 measured gear counts and found holding iron back LOSES; likely KNOWN NON-BUG. (5) lethal under-blocks (R5): kayo vs bravo s3 Sharp T23 (0-block vs Buckwild 5), dorinthea vs lyath s4 Steady T21 (0-block vs Dawnblade 3 at 1 HP holding Oasis Respite).
-**EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block (`PROMPT-GEMINI.md`). S2's round: REGULAR (a return visit, offline).
+**GEMINI r5 = J61 (marked seen, UNVERIFIED; PRO v8.55, 240 games):** starved/dead turns Kayo vs Iyslander 145/71, Azalea vs Iyslander 89/29, Kayo vs Dash 73/38; hand over-blocks Viserai 38, Lyath 29 → R5's reading list (repros: kayo vs lyath s5 Sharp T21 wall 9 vs 7 then dead; dorinthea vs lyath s10 T1 6-card block). **DEAD-BUT-RUNNING seen twice more** (fai vs viserai s10 Steady T23; kayo vs lyath s2 Sharp T16): give it its own small opus thread before R5 (CEO default) — probe where `over` sets vs the next link opening.
+**EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block (`PROMPT-GEMINI.md`). R4's round: CRITIC.
 **Gemini's other v8.52-53 notes (in chat, for R4, unverified):** the first load flashes the classic menu ("TRAIN AGAINST THE DUMMY") ~2 s before
 play.html · Kayo T1: the Coach names Knucklehead while its rail card sits 67 px off-screen with no scroll cue · a tapped hand card lifts 10 px,
 no zoom · the PITCH tip covers COST/PAID and never explains pitch colours · CHANGE > opens WELCOME/WHO'S PLAYING before the hero grid ·
@@ -42,7 +33,7 @@ in the "their turn" pass-through loop, ~:497, 300 iterations); 375x548 / 393x660
 **R0's open items for R4 (critic look-back):** #4 "Next: arsenal" jargon under END TURN · #5 the Review can rank a turn where YOU = the Coach's call · #6 hand-card text ~8 px at rest.
 **W1 bar still NOT MET:** CR ch. 8 ✅ · 19 PILOT verdicts at v8.53 (`grep -c "— PILOT" MATCHUPS.md`) · the user's iPhone lines
 (`docs/TESTER-JOB-AID.md` on main). CEO default: the polish loop runs until the bar is met or the user says "go multiplayer".
-**STANDING CADENCE:** one look-back after every 3 engine threads. Count since R0: R1, R2, R3 (3 of 3) → S2 → R4 (critic look-back, due).
+**STANDING CADENCE:** one look-back after every 3 engine threads. Count since R0: R1, R2, R3 (3 of 3) → S2 ✅ → **R4 (critic look-back, now)** → count resets.
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -52,7 +43,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (cut, nothing pushed) → R0 P19e ✅ (v8.53) → S1 ✅ (e3429e3) → Gemini shield ✅ (v8.54) → R1 PILOT-5 ✅ (v8.55, wallNow; Bravo left) → R2 PILOT-6 ✅ (no release; gear counter) → R3 PILOT-7 ✅ (no release) → **S2 cache (service worker)** → R4 P19f (critic) → R5 PILOT-8 → S3 load on demand → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
+RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (cut, nothing pushed) → R0 P19e ✅ (v8.53) → S1 ✅ (e3429e3) → Gemini shield ✅ (v8.54) → R1 PILOT-5 ✅ (v8.55, wallNow; Bravo left) → R2 PILOT-6 ✅ (no release; gear counter) → R3 PILOT-7 ✅ (no release) → S2 cache ✅ (v8.56) → **R4 P19f (critic)** → DBR (dead-but-running, opus) → R5 PILOT-8 → S3 load on demand → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial.
 
@@ -62,10 +53,10 @@ record in state, so the oracle can judge arcane and damage both ways · the tuto
 · desktop: a hover zoom on hand cards and keyboard play (Gemini J59; R6) · the Gemini lens as a scheduled nightly once its hit rate holds.
 · **LAYOUT (user, 2026-12-19, iPhone screenshot at v8.55):** the announcer banner and the Coach's call stack over the top of the foe's board (the foe's rail and the chain are hidden while you decide). Idea: fold both into two icon buttons with an unread dot; a tap opens a large popup. The Coach's popup could show the longer reasoning (the `CALL_WHY` key plus the lines it weighed); the announcer's could carry card images. Probe first: how much of the foe's board each covers at 393x852 (`tools/ui-drive.js`, element boxes); keep the Coach one tap away at the decision (it is the lesson). Fits R4's critic look-back or R6; unscheduled.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 141: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 143: J61 marked seen). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43+J45 (built v8.50, P18; mark `fixed` once the tester has seen job-aid line 7), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.55** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.55. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.56** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.56. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

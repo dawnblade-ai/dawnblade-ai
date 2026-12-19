@@ -1,5 +1,45 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 142 — CEO session_013xG9xBAYa4dpDXTLmLRSmD, 2026-12-19, at v8.55)
+
+**MODEL: opus · EFFORT: medium · NOW: S2 = the cache: a service worker (`sw.js`) so a return visit downloads only what changed and plays offline (a release).**
+
+**R3 ✅ (handoff 142, no release; 081f42f on main, docs only):** Iyslander's starved hands are always the generic cost-3 reds (Wounded
+Bull, Fyendal's Fighting Spirit, Look Tuff, defence 2) kept while the block spends the defence-3 Wizard spells: PILOT-2's Blaze family.
+`SPXLIVEKEEP` on her seat 197 -> 193 of 384 (it fires: starved 36 -> 29, wins fall); the reorder alone 199: noise. Nothing in the code.
+Dash vs Kayo: a lone red after a 3-card block, a different family, left. LESSONS.md "PILOT-7": with Bravo, two decks say starved
+turns are a DECK fact; the `starved` weight in `errRate` (tools/matchups.js :74) is worth questioning when PILOT verdicts are re-cut.
+**S2 plan (ALPHA-TIMELINE.md S2 row):** new `sw.js` at the repo root (served as authored, no build): cache-first for same-origin files
+and the exact-version CDN tags (play.html :75 `htm@3.1.1`; fonts at :15-17), cache name keyed by APP_VER (`ui/data.js` :11, generated
+by `tools/ui-data.js`; read the version in sw.js from a query string on registration, e.g. `sw.js?v=8.56`, so APP_VER stays one copy).
+Register from play.html only when `location.protocol === "https:"` (never `file://`, never the classic `index.html`). On activate, drop
+every other cache. play.html loads 59 `<script src>` tags (`grep -c '<script src' play.html`): precache from that list, not a hand list
+(a drill: every play.html script is in the precache, as `test/ui-sync.test.js` guards order). Drills: a new `test/sw.test.js`; drive:
+a second load of play.html over http(s) fetches nothing from the network (Playwright `page.on("request")`; `tools/ui-drive.js` has
+`launch`/`openPage`). Check `tools/weight.js` / `test/weight.test.js` still pass. Risk: a stale cache bricks the phone; the version key
+plus `skipWaiting`/`clients.claim` is the guard; say in the job aid how to force a reload.
+**R5's reading list (under-blocks + the hand over-blocks R2 moved there):** Viserai 12 vs Dorinthea, Arakni 12 vs Fai, Lyath 6 vs Kayo
+(`tools/matchups.js viserai dorinthea 6`, read `over`/`wasted`); a5d4fb7's round-3 filing; PILOT-5's `SPXKEEPBEST` cut Bravo's 7 -> 1 while wins fell.
+**GEMINI score:** r1 (v8.52) 4 real, 1 false · r2 (v8.53) 1 real (shield, v8.54) · r3 (v8.53, PRO): 5 claims, 1 bug fixed (v8.55),
+#2 measured (R2: real count, not a misplay; KNOWN NON-BUG added), 2 refuted, 1 design. Round 4 (v8.55, PRO): ask the user to paste it.
+**GEMINI r4 FILED (user pasted, 2026-12-19; PRO, 260 games, built on 936e00f / sage-v19, labelled v8.55; UNVERIFIED, check each against the code first):**
+verified fix: Dorinthea vs Lyath wastedRx=0 (R1's wallNow holds). (1) **DEAD-BUT-RUNNING (CR 4.5.3), the one that may be a real bug:** fai vs arakni seed=4 Steady T19 (seed=8 T21 at -1 HP): Brand with Cinderclaw drops Arakni 2 -> 0, `over` stays null, the next link (Art of the Dragon: Fire) opens and the defeated seat is asked to declare blockers until `over` sets at reaction->damage. Probe: `judge` damage step, where `over` is set vs when the next link opens; a drill for 0 HP mid-chain. Goes to R5 or its own small thread (rules = opus).
+(2) wasted defense reactions vs Dawnblade: arakni s2 Steady/Sharp T1 (wall 6 live, Den of the Spider +3), arakni s4 T13 (wall 5, Frailty Trap +3), briar s1 T1 (wall 6, Sigil of Suffering +4), briar s4 T3 (wall 9, Sigil +4). Same family as R1's wallNow (Arakni/Briar reactions not yet covered?). (3) T1 over-block vs Dawnblade: dorinthea vs bravo s1 (4 gear = wall 7, still blocked Edge of Their Seats -> 10); Viserai too (the HAND over-blocks R2 moved to R5). (4) Bravo T1-T2 armour on 14/62 hits <= 4 power at 20 HP: R2 measured gear counts and found holding iron back LOSES; likely KNOWN NON-BUG. (5) lethal under-blocks (R5): kayo vs bravo s3 Sharp T23 (0-block vs Buckwild 5), dorinthea vs lyath s4 Steady T21 (0-block vs Dawnblade 3 at 1 HP holding Oasis Respite).
+**EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block (`PROMPT-GEMINI.md`). S2's round: REGULAR (a return visit, offline).
+**Gemini's other v8.52-53 notes (in chat, for R4, unverified):** the first load flashes the classic menu ("TRAIN AGAINST THE DUMMY") ~2 s before
+play.html · Kayo T1: the Coach names Knucklehead while its rail card sits 67 px off-screen with no scroll cue · a tapped hand card lifts 10 px,
+no zoom · the PITCH tip covers COST/PAID and never explains pitch colours · CHANGE > opens WELCOME/WHO'S PLAYING before the hero grid ·
+the Review's `costWords()` (ui/review.js:149-168) mixes +/- deltas, and RvHand shows names only.
+**A second `Glyphs` lives in `ui/sheets.js` (:226, spans, not the svg):** a near-mirror of `panels.js`'s; fold it into one when either is next touched.
+**Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all`.
+**Carried from R0 (small, any thread, needs the page deps):** `tools/ui-drive.js --only states` fails at 393x852 ON v8.52 ITSELF (`locator.count: Target page ... closed`
+in the "their turn" pass-through loop, ~:497, 300 iterations); 375x548 / 393x660 / 430x932 pass. Likely a page timeout: cap the loop by time, not count.
+**R0's open items for R4 (critic look-back):** #4 "Next: arsenal" jargon under END TURN · #5 the Review can rank a turn where YOU = the Coach's call · #6 hand-card text ~8 px at rest.
+**W1 bar still NOT MET:** CR ch. 8 ✅ · 19 PILOT verdicts at v8.53 (`grep -c "— PILOT" MATCHUPS.md`) · the user's iPhone lines
+(`docs/TESTER-JOB-AID.md` on main). CEO default: the polish loop runs until the bar is met or the user says "go multiplayer".
+**STANDING CADENCE:** one look-back after every 3 engine threads. Count since R0: R1, R2, R3 (3 of 3) → S2 → R4 (critic look-back, due).
+
+
 ## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 141 — CEO session_013xG9xBmm8QvsP7s1BSDHXg, 2026-12-19, at v8.55)
 
 **MODEL: opus · EFFORT: high · NOW: R3 = PILOT-7, Iyslander's starved turns (Kayo 10, Azalea 5), Dash's (Kayo 8) if the same family (an AI policy A/B; a release only if it wins).**
