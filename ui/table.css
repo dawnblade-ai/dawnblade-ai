@@ -227,6 +227,7 @@ html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:
 .ord{position:absolute;left:0;bottom:34px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
 .ord.l{transform:none}
 .ordb{min-width:44px;height:44px;border:0;border-radius:22px;background:var(--mat-2);color:var(--ink-0);font:800 24px/1 var(--f-display);display:grid;place-items:center;padding:0;box-shadow:var(--e2),inset 0 0 0 1.5px var(--rail);touch-action:manipulation}
+.ordb .chv{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}   /* a drawn chevron: centred in its circle at any font (R8b) */
 .ordb:disabled{opacity:.35}
 
 @media (min-width:414px){.centre .hit .n{font-size:34px;line-height:40px}}

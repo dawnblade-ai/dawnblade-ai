@@ -344,7 +344,8 @@ function App(){
   /* THE OPENING (Alpha M7b): a raw first visit passes WHO once (name + player id) on its way to Single or Multiplayer */
   const gate = (screen, patch) => s.who && !s.who.welcomed ? go("who", {after: {screen, patch: patch || null}}) : go(screen, patch);
   const Sel = root.DawnUISelect, Id = root.DawnUIIdentity;
-  const single = step => gate("sel", {selStep: step || "hero"});
+  /* J80 (CEO default, user may overrule): a first Single player goes straight to the heroes; WHO waits for Multiplayer and the title chip */
+  const single = step => go("sel", {selStep: step || "hero"});
   /* THE CAMPAIGN MATCH: the player chose both heroes and the order (no coin, ALPHA §4) */
   const fight = pk => sit({hero: pk.me, foe: pk.foe, kind: "ai", urlFirst: pk.first ? 0 : 1, ctx: {kind: "camp", first: !!pk.first, from: pk.from === "c7" || pk.from === "c6" ? pk.from : null}, selFirst: !!pk.first, peek: null, fixedFoe: null});
   const fail = why => nav({screen: "fail", why});

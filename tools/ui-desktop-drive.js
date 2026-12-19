@@ -18,6 +18,9 @@ const Q = "?hero=briar&foe=briar&seed=7&first=0&pace=0";
 let bad = 0;
 const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if(!c) bad++; };
 
+
+/* R8b: the first-time tip's box, from a stand-in carrying the tip's real selector chain (the live tip needs the primer first) */
+const tipBox = page => page.evaluate(() => { const st = document.createElement("div"); st.className = "stage fl ov"; st.style.cssText = "position:fixed;inset:0;z-index:99999;pointer-events:none"; st.innerHTML = '<div class="tut-tip"><h3>T</h3><p>x</p></div>'; document.body.appendChild(st); const r = st.firstChild.getBoundingClientRect(); const o = { x: r.x, w: r.width, vw: innerWidth }; st.remove(); return o; });
 async function game(b, vp){
   const errors = [];
   const { page } = await D.openPage(pw, b, "chromium", vp, "file://" + D.PLAY + Q, errors);
@@ -48,6 +51,14 @@ const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)
     ok(!!z && z.w > c1.w * 1.6, "desktop: hovering floats a copy at " + (z ? Math.round(z.w) : "none") + " px (card " + Math.round(c1.w) + ")");
     ok(!!z && z.y + z.h <= c1.y && z.y >= 0 && z.x >= 0 && z.x + z.w <= 1280, "desktop: the zoom sits above the card, inside the window");
     ok(await page.evaluate(() => !document.querySelector(".hzoom[data-uid], .hzoom [data-uid], .hzoom[data-b]")), "desktop: the zoom copy carries no data-uid / data-b");
+    const tb = await tipBox(page);
+    ok(tb.w <= 440 && Math.abs(tb.x + tb.w / 2 - tb.vw / 2) <= 2, "desktop: the first-time tip is a centred card, not a full-width bar (" + Math.round(tb.w) + " px wide)");
+    /* R8b: the reorder chevrons are drawn, centred in their 44 px circles */
+    const rd = (await rects(page, ".handrow .cd.hand.ready"))[0];
+    if(rd) await page.mouse.click(rd.x + rd.w / 2, rd.y + rd.h / 2);
+    await page.waitForTimeout(500);
+    const chv = await page.evaluate(() => [...document.querySelectorAll(".ordb")].map(e => { const b = e.getBoundingClientRect(), g = e.querySelector(".chv path"), r = g && g.getBoundingClientRect(); return r ? { dx: Math.abs((r.x + r.width / 2) - (b.x + b.width / 2)), dy: Math.abs((r.y + r.height / 2) - (b.y + b.height / 2)), h: r.height, w: b.width } : null; }));
+    ok(chv.length === 2 && chv.every(c => c && c.dx <= 2 && c.dy <= 2 && c.h >= 14 && c.w === 44), "desktop: the reorder chevrons are drawn and centred in their 44 px circles " + JSON.stringify(chv));
     await page.mouse.move(640, 250);
     await page.waitForTimeout(200);
     ok((await rects(page, ".hzoom")).length === 0, "desktop: leaving the card removes the zoom");
@@ -108,6 +119,8 @@ const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)
     await page.mouse.move(cards[1].x + 30, cards[1].y + 30);
     await page.waitForTimeout(250);
     ok((await rects(page, ".hzoom")).length === 0, "phone: a hover makes no zoom");
+    const pt = await tipBox(page);
+    ok(Math.abs(pt.x - 10) <= 1 && Math.abs(pt.w - (pt.vw - 20)) <= 1, "phone: the first-time tip keeps its 10 px gutters (" + Math.round(pt.w) + " wide)");
     ok(!errors.length, "phone: no page errors");
     await page.context().close();
     const t = await D.openPage(pw, b, "chromium", [393, 852], "file://" + D.PLAY + "?title=1", []);

@@ -166,7 +166,7 @@ function Stage(p){
     ${m.hit && m.hit.kind === "cost" ? html`<div class="hit" data-b="hit"><div class="lab">Cost</div>
       <div class="cost-coins">${Array.from({length: m.hit.need}, (_, i) => i < m.hit.have ? html`<span class="coin">1</span>` : html`<span class="coin off"></span>`)}</div>
       <div class=${"paid" + (m.hit.have < m.hit.need ? " short" : "")}>Paid ${Math.min(m.hit.have, m.hit.need)}/${m.hit.need}</div>
-      ${m.hit.tip ? html`<div class="tip" data-b="pay-tip">Tap a card in your hand to pitch it</div>` : null}</div>` : null}
+      ${m.hit.tip ? html`<div class="tip" data-b="pay-tip">Tap a card in your hand to pitch it. The 1, 2 or 3 in its top-left corner is what it pays.</div>` : null}</div>` : null}
     ${m.hit && m.hit.kind === "hit" ? html`<div class="hit" data-b="hit"><div class="lab" style=${m.hit.n === 0 ? "visibility:hidden" : undefined}>${m.hit.dealt ? "Dealt" : "Hit for"}</div>${m.hit.n === 0 ? html`<div class="n zero nohit">No hit</div>` : html`<div class="n">${m.hit.n}</div>`}
       ${m.hit.eq ? html`<div class="eq" data-b="eq"><span class="p">${m.hit.eq.p}</span>−<span class="d">${m.hit.eq.d}</span></div>` : null}</div>` : null}
   </section>`;
@@ -186,7 +186,7 @@ function Table(p){
      "cards should be able to be reordered on the opponent's turn" — there a tap selects nothing, it explains why it can't be played, so the
      arrows ride on that explanation; a move keeps the plate on the card it moved) */
   const ord = (i, keep, l) => i < m.hand.length && m.hand.length > 1 ? html`<span class=${"ord" + (l ? " l" : "")}>
-      <button class="ordb" data-tap data-b="ord-left" aria-label="Move it left" disabled=${i === 0} onClick=${() => on.order(i, -1, keep)}>‹</button><button class="ordb" data-tap data-b="ord-right" aria-label="Move it right" disabled=${i === m.hand.length - 1} onClick=${() => on.order(i, 1, keep)}>›</button></span>` : null;
+      <button class="ordb" data-tap data-b="ord-left" aria-label="Move it left" disabled=${i === 0} onClick=${() => on.order(i, -1, keep)}><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12L15 19.5"/></svg></button><button class="ordb" data-tap data-b="ord-right" aria-label="Move it right" disabled=${i === m.hand.length - 1} onClick=${() => on.order(i, 1, keep)}><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5L16.5 12L9 19.5"/></svg></button></span>` : null;
   /* THE TARGET CHOOSER (J19): one chip per attack-target, over the top of the tray, in the thumb's reach; the chosen one is lit */
   const tg = m.targets, tgOn = tg && tg.find(t => t.on), rt = m.routes;
   /* THE ROUTE CHOOSER (M6 J19 row): a card whose play and hand ability are both legal says which, in the same place and shape (above the targets) */

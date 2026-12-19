@@ -243,7 +243,7 @@ function Title(p){
           <path d="M49 8H356L386 11L356 14H49Z" fill="url(#bl)"/><path d="M52 11H352" stroke="#0A0E10" stroke-opacity=".28" stroke-width=".9"/><path d="M49 8H356L386 11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".7"/>
           <path d="M386 4.5L387.6 9.4L392.5 11L387.6 12.6L386 17.5L384.4 12.6L379.5 11L384.4 9.4Z" fill="#F2C66E"/></svg>
         <div class="wm w2">Blade</div><span class="stamp" data-b="stamp" aria-hidden="true">Alpha</span></div>
-      <p class="tag">Spar the Silver Age precons. Your hero, your deck.</p>
+      <p class="tag">Flesh and Blood practice. Ready-made decks, your hero.</p>
       <div class="band">
         <button class="artband hero" aria-label="Change your hero" data-tap data-b="band" onClick=${p.onHero} style=${"top:0;bottom:0;background-size:132% auto;background-position:50% 23%;" + bg(catalog.art(key))}></button>
         <div class="shade"></div><div class="who"><span class="lab" style="color:var(--ink-1)">Your hero</span><b>${h ? firstName(h.n) : ""}</b></div>

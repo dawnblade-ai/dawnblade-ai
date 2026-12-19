@@ -1,3 +1,11 @@
+## v8.64 — R8b, the regular look-back, part two: Gemini's newbie round (J78–J81) and the desktop leftovers
+
+- **A first Single player goes straight to the heroes (J80; CEO default, user may overrule):** the WHO screen no longer sits between a brand-new player and their first hero. Multiplayer and the title's WHO chip still open it.
+- **The tips say where to look (J78, J79, R0 #6):** the pay hint adds "The 1, 2 or 3 in its top-left corner is what it pays." The pitch tip names that corner number; the first tip ends "To read a card, hold it."
+- **Title line (J81):** "Flesh and Blood practice. Ready-made decks, your hero." in place of "Spar the Silver Age precons" (the format words live on the Rules sheet). JUDGE!! keeps its name.
+- **Desktop (R6 leftovers):** the reorder arrows are drawn chevrons centred in their 44 px circles; the first-time tip is a 440 px card on a wide window (the phone keeps its gutters); the Welcome card says "this device".
+- Drives: `tools/ui-desktop-drive.js` asserts the chevrons' centring and both tip widths; `tools/ui-flow-drive.js` now asserts a raw first visit reaches the select.
+
 ## v8.63 — R8, the regular look-back: Gemini's desktop findings (J73–J76)
 
 - **Escape closes what is open (J74):** Inspect (opened by the `i` key or a click), a pile, and the Review sheet (`ui/table.js`, `ui/review.js`); the hero sheet keeps its own Escape.

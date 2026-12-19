@@ -49,7 +49,7 @@ function Who(p){
     <div class="hdr"><h1><span class="sub">${p.first ? "Welcome" : "You"}</span>Who's playing?</h1></div>
     <div class="body">
       <div class="idcard" data-b="who-id"><span class="lab">Your player ID</span><b class="mono">${Id.fmtId(rec.id)}</b>
-        <p>Made just for you on this phone, from a secret key that never leaves it. Share the ID; keep a backup of the key.</p></div>
+        <p>Made just for you on this device, from a secret key that never leaves it. Share the ID; keep a backup of the key.</p></div>
       <label class="lab" for="who-name">Your name</label>
       <input id="who-name" class="ta" data-b="who-name" maxlength="48" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Any name, up to 24 characters"
         value=${draft} onInput=${function(e){ setDraft(e.target.value); }} onKeyDown=${function(e){ if(e.key === "Enter") done(); }}/>

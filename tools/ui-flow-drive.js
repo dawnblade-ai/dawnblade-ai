@@ -885,9 +885,9 @@ async function journey(pw, browser, engine, vp, o){
     if(gl.some(g => !g.ok)) bad.push("a defence shield on the rules sheet breaks out of its line");
     if(gl.some(g => !/rgba\(0, 0, 0, 0\)|transparent/.test(g.bg))) bad.push("a defence shield on the rules sheet is painted as a square");
     await tapB(page, "rules-close");
-    /* THE OPENING (Alpha M7b): a raw first visit passes WHO once on its way to the select; the select's FIGHT seats the chosen order */
-    await tapB(page, "play"); await need('[data-b="who"]', "SINGLE PLAYER on a raw first visit asks who is playing");
-    await page.fill('[data-b="who-name"]', "Journey Tester"); await tapB(page, "who-go"); await need('[data-b="select"]', "WHO continues to the select");
+    /* THE OPENING (J80): a raw first visit goes straight to the select (WHO waits for Multiplayer); the select's FIGHT seats the chosen order */
+    await tapB(page, "play"); await need('[data-b="select"]', "SINGLE PLAYER on a raw first visit goes straight to the heroes (J80)");
+    if(await has('[data-b="who"]')) bad.push("SINGLE PLAYER on a raw first visit still asks who is playing (J80)");
     await tapB(page, "sel-iyslander"); await tapB(page, "sel-viserai"); await tapB(page, "sel-first");
     await tapB(page, "sel-fight"); await need(".f4", "FIGHT goes to the sit-down"); await settle(page, 2600); await sh("2-sitdown");
     if(await has('[data-b="pick-first"]')){ await tapB(page, "pick-first"); steps.push("the coin was won: the call is made"); }
