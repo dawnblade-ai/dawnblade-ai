@@ -5,16 +5,17 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 138 — CEO session_013xG9x9KK6e8RqMxyy6BNta, 2026-12-19, at v8.53)
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 139 — CEO session_013xG9xACGULcuo2kgcrVWdT, 2026-12-19, at v8.54)
 
 **MODEL: opus · EFFORT: high · NOW: R1 = PILOT-5, Bravo's starved turns (an AI policy A/B; a release only if it wins).**
 
-**S1 ✅ (main e3429e3, no release):** `tools/weight.js` (`--json`, `--page`) + `test/weight.test.js` (play.html: 72 files, 5,260,034 raw / 1,425,989 gz; budget = +5%, files <= 76).
-Repo 36 MB -> 22 MB: deleted `docs/crescendo/mockups/shots`, `docs/ux/*.jpg`, `demo.js`, `sim/`, `experiments/`, `data/demo-cards.js`, `data/ingest-fab-cube.js`, the IPHONE-CHECKLIST stub. Gate: 5479 tests, fail 0, skipped 5.
-Kept on purpose: `mockups/*.html` (the drives compare against them), ALPHA-ANNOUNCE (the user's drafts), OUTBREAK-PROBE (ROADMAP-NEWDECKS cites it).
+**v8.54 ✅ (handoff 139, Gemini round 2 verified, an unscheduled small fix):** the Rules sheet's `{d}` shield was a pale square on its own line
+(`.stage svg{display:block}` in shell.css outranked `.gl-d`; sheets.css painted the span glyph's square behind the svg). One rule in `ui/table.css`
+(`.stage svg.gl-d`); guard in `tools/ui-flow-drive.js` journey (sabotaged: fails at all 3 viewports). S1 (e3429e3) shipped the weight budget + repo diet.
+**A second `Glyphs` lives in `ui/sheets.js` (:226, spans, not the svg):** a near-mirror of `panels.js`'s; fold it into one when either is next touched.
 **EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block (`PROMPT-GEMINI.md`). R1 changes no screen, so its round is the **PRO** lens
 (the computer's mistakes: Bravo as the foe, does it keep a hand that can still pay?). Verify every `[GEMINI …]` report against the code.
-**GEMINI score:** round 1 (v8.52): 4 real, 1 false, 2 not ours. Round 2 (v8.53, S1): ask the user to paste the reports.
+**GEMINI score:** round 1 (v8.52): 4 real, 1 false, 2 not ours. Round 2 (v8.53): 1 real (the shield, fixed v8.54), 0 false (it came in chat, not JUDGE!!). Round 3 (v8.54, PRO): ask the user to paste them.
 
 **R1 plan:** probe first (PILOT-3's recipe in LESSONS.md: an `observe` over `S.play(g, 4000, {observe})`, both seatings, record hand + blocks at each `starved`
 end of turn; `tools/matchups.js` ~:155 splits it). Likely family: a multi-card block that leaves a dead hand. `engine/sparring.js` `liveWithout` (:1532) judges ONE
@@ -36,7 +37,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (cut, nothing pushed) → R0 P19e ✅ (v8.53) → S1 ✅ (e3429e3) → **R1 PILOT-5** → R2 PILOT-6 → R3 PILOT-7 → S2 cache (service worker) → R4 P19f (critic) → R5 PILOT-8 → S3 load on demand → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
+RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (cut, nothing pushed) → R0 P19e ✅ (v8.53) → S1 ✅ (e3429e3) → Gemini shield ✅ (v8.54) → **R1 PILOT-5** → R2 PILOT-6 → R3 PILOT-7 → S2 cache (service worker) → R4 P19f (critic) → R5 PILOT-8 → S3 load on demand → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial.
 
@@ -45,10 +46,10 @@ Dummy is gone from play.html; every hero gets a tutorial.
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two. · the Review's price as a coaching drill: replay the costliest choice and let the player try again.
 · desktop: a hover zoom on hand cards and keyboard play (Gemini J59; R6) · the Gemini lens as a scheduled nightly once its hit rate holds.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 138: none new; J59 J60 `fixed` in v8.53). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 139: none new; J59 J60 `fixed` in v8.53). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43+J45 (built v8.50, P18; mark `fixed` once the tester has seen job-aid line 7), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.53** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.53. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.54** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.54. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
