@@ -7262,14 +7262,15 @@ function makeEffects(ctx){
        "put". `from === "arsenal"` is the turn — Bravo's ability, which is
        the pool's only one — and a put-only trigger sits it out. */
     const turning = from === "arsenal";
+    const rode = [];   /* the card's own face-up riders stamped below — the witness hears them as they land (R9) */
     for(const op of (pfx.arsenalUp||[])){
       if(turning && !pfx.arsenalUpTurn){
         n = L(n, `${put.name} was TURNED face up, not put — its trigger reads "put".`);
         break;
       }
-      if(op[0] === "self"){ up._arsPow = (up._arsPow||0) + op[1];
+      if(op[0] === "self"){ up._arsPow = (up._arsPow||0) + op[1]; rode.push(op);
         n = L(n, `${put.name} goes face up — +${op[1]} power this turn.`); }
-      else if(op[0] === "ga"){ up._arsGA = true;
+      else if(op[0] === "ga"){ up._arsGA = true; rode.push(op);
         n = L(n, `${put.name} goes face up — it will go again this turn.`); }
       else n = runOps(n, [op], put.name);
     }
@@ -7277,7 +7278,11 @@ function makeEffects(ctx){
       if(op[0] === "self"){ up._arsPow = (up._arsPow||0) + op[1];
         n = L(n, `${srcName}: ${put.name} also gains +${op[1]} power this turn.`); }
     }
+    /* THE WITNESS HEARS THE RIDERS (R9, P12): a stamp is not a `runOps` op, so the tap brackets the one write that
+       lands them all ("pre" for each, then "post" in reverse, so each post closes its own pre). Listens only. */
+    if(tap) for(const op of rode) tap(put.name, op, "pre", n);
     actMut(n).arsenal = up;
+    if(tap) for(const op of rode.slice().reverse()) tap(put.name, op, "post", n);
     if(!(pfx.arsenalUp||[]).length && !(stamp||[]).length)
       n = L(n, `${put.name} set face up in arsenal.`);
     /* FACE-UP FROM THE **DECK** (v3.79) — Back Alley Breakline's own
@@ -8728,7 +8733,12 @@ function makeEffects(ctx){
           hint: "It defends for that much less for the rest of this combat chain."}];
       }
     }
+    /* THE WITNESS HEARS THE PUMP (R9, P12): the reaction's "+N{p}" is not a `runOps` op (the layer carries it to the
+       link, judge.js), so the tap is called here, around the push, as the op the clause parses to. Listens only. */
+    const _rxOp = ["self", pump];
+    if(tap && pump) tap(c.name, _rxOp, "pre", n);
     n.stack = [...(n.stack || []), {k: "rx", label: `${c.name} — +${pump}`, pump}];
+    if(tap && pump) tap(c.name, _rxOp, "post", n);
     return {game: n, pump, why: null};
   };
 

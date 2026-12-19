@@ -170,6 +170,12 @@ function pickTurns(diffs, n){
 /* WHAT THE CALL CAME OUT AHEAD BY, in words, from the search's own terms (a = the call minus b = the player's move), or null
    when the call was not ahead. Each term says what it measured: damage dealt and taken, cards held against the opponent's,
    the board; over the search's own horizon (this turn; at a block, through the player's next turn). */
+/* THE LEAD SENTENCE, COUNTED IN GRAMMAR (J104: it read "You made 1 choices; 1 of them were not the Coach's call"). */
+function leadWords(moments, apart){
+  var made = "You made " + moments + (moments === 1 ? " choice" : " choices");
+  if(!apart) return made + ", and " + (moments === 1 ? "it was" : "every one was") + " the Coach's call.";
+  return made + "; " + (moments === 1 ? "it was" : apart + " of them " + (apart === 1 ? "was" : "were")) + " not the Coach's call.";
+}
 function costWords(c){
   if(!c || !(c.gap > 0)) return null;
   var when = c.at === "block" ? "by the end of your next turn" : "by the end of the turn";
@@ -206,8 +212,8 @@ function ReviewSheet(p){
   var body;
   if(s.err) body = html`<p class="rv-p" data-b="review-err">The review could not read this game: ${s.err}</p>`;
   else if(!s.res) body = html`<p class="rv-p" data-b="review-busy">Reading your game${s.of ? ": choice " + Math.min(s.n + 1, s.of) + " of " + s.of : ""}…</p>`;
-  else if(!turns.length) body = html`<p class="rv-p" data-b="review-none">You made ${s.res.moments} choices, and every one was the Coach's call.</p>`;
-  else body = html`<p class="rv-p" data-b="review-lead">You made ${s.res.moments} choices; ${s.res.diffs.length} of them were not the Coach's call. ${turns.length === 1 ? "The turn" : "The " + turns.length + " turns"} ${turns.some(function(t){ return t.cost > 0; }) ? "where your choices cost the most" : "where you parted most often"}:</p>
+  else if(!turns.length) body = html`<p class="rv-p" data-b="review-none">${leadWords(s.res.moments, 0)}</p>`;
+  else body = html`<p class="rv-p" data-b="review-lead">${leadWords(s.res.moments, s.res.diffs.length)} ${turns.length === 1 ? "The turn" : "The " + turns.length + " turns"} ${turns.some(function(t){ return t.cost > 0; }) ? "where your choices cost the most" : "where you parted most often"}:</p>
     ${turns.map(function(t){
       var d = t.top, cw = costWords(d.cost);
       return html`<div class="rv-turn" data-b="review-turn" data-turn=${t.turn}>
@@ -223,5 +229,5 @@ function ReviewSheet(p){
     <div class="mb" data-b="review-body">${body}</div></div>`;
 }
 
-return {moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, Sheet: ReviewSheet, SEAT: SEAT};
+return {moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, leadWords: leadWords, Sheet: ReviewSheet, SEAT: SEAT};
 });

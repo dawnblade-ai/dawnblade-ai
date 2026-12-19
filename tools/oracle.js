@@ -24,7 +24,8 @@ function snap(g){
       deck: len(sd.deck), grave: len(sd.grave), banish: len(sd.banish), runes: P.runeCount(sd), lifeLock: !!sd.lifeLock,
       tokens: [].concat(sd.board || [], sd.gear || []).filter(b => b && (b.kind === "token" || (b.card && b.card.token) || b.token)).length,
       boardN: len(sd.board) + len(sd.gear), amp: sd.amp || 0, buffNext: sd.buffNext || 0, buffQ: len(sd.buffQ),
-      gaNext: !!sd.gaNext, gaNextQ: len(sd.gaNextQ)}))};
+      gaNext: !!sd.gaNext, gaNextQ: len(sd.gaNextQ),
+      arsGA: !!(sd.arsenal && sd.arsenal._arsGA)}))};
 }
 
 const num = v => typeof v === "number" && isFinite(v);
@@ -60,7 +61,9 @@ const CHECKS = {
     if(b.sides[i].tokens > a.sides[i].tokens || b.sides[i].boardN > a.sides[i].boardN) return null;
     return `token ${op[1]}: no token appeared for seat ${i}`;
   },
-  ga(op, a, b){ return b.ga ? null : "ga: no go-again grant recorded"; },
+  /* a face-up arsenal rider's go again is a stamp on the card, not the turn's grant (R9: the witness hears that route) */
+  ga(op, a, b){ const i = a.actor;
+    return b.ga || (b.sides[i].arsGA && !a.sides[i].arsGA) ? null : "ga: no go-again grant recorded"; },
   gaNext(op, a, b){
     const i = a.actor;
     if(op[1]) return b.sides[i].gaNextQ > a.sides[i].gaNextQ ? null : "gaNext (qualified): no grant queued";

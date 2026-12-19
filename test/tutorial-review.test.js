@@ -220,3 +220,23 @@ test("J93 (v8.67): a concede is never a choice the Review prices; the moves befo
   assert.ok(ms.every(m => m.you.t !== "concede"), "the concede is not one of the player's choices");
   assert.strictEqual(ms[ms.length - 1].i < rec.actions.length - 1, true);
 });
+
+/* J104 (Gemini, v8.67): "You made 1 choices; 1 of them were not the Coach's call." Counted in grammar now.
+   Sabotaged: `moments === 1 ? " choice"` turned to `" choices"` fails the first line. */
+test("J104: the Review's lead line counts in grammar", () => {
+  assert.equal(RV.leadWords(1, 1), "You made 1 choice; it was not the Coach's call.");
+  assert.equal(RV.leadWords(1, 0), "You made 1 choice, and it was the Coach's call.");
+  assert.equal(RV.leadWords(5, 1), "You made 5 choices; 1 of them was not the Coach's call.");
+  assert.equal(RV.leadWords(5, 3), "You made 5 choices; 3 of them were not the Coach's call.");
+  assert.equal(RV.leadWords(4, 0), "You made 4 choices, and every one was the Coach's call.");
+});
+
+/* J103 (Gemini, v8.67): `laBoard` told the player the card they play "stays on your board" — said of Bare Fangs, an
+   attack. The board term is the LINE's board after the turn, so the words say that and never claim the card stays. */
+test("J103: the board reason never claims the played card stays on the board", () => {
+  const SP = require("../engine/sparring.js");
+  const w = (SP.CALL_WHY || {}).laBoard;
+  assert.ok(w, "laBoard has words");
+  assert.doesNotMatch(w, /stays on your board/);
+  assert.match(w, /board stronger/);
+});

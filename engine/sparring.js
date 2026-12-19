@@ -2436,7 +2436,7 @@ const CALL_WHY = {
   endTurnKeep: "End your turn. What you could still play is worth more held back than spent now.",
   endTurnIdle: "End your turn. What you could still play or use would land nothing right now, so it stays where it is.",
   laHit: "Start with this. Play each opening out to the end of your turn and this one lands the most damage once they block.",
-  laBoard: "Play this now. It stays on your board and keeps working after this turn, which is worth more than holding the card.",
+  laBoard: "Play this now. This line leaves your board stronger once the turn is over, and that is worth more than holding the card.",   /* J103: never claims the played card itself stays */
   laSafe: "Start with this. Played out to the end of your turn, it costs you the least life of any opening.",
   laKeep: "Start with this. Played out to the end of your turn, it keeps more cards in hand for their swing back.",
   laHold: "Stop here and keep the rest. Played out, every card you could still play costs you more than it earns.",
