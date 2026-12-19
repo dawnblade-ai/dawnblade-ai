@@ -9,8 +9,8 @@
    (skipWaiting + clients.claim) and drops every older cache. The page that was open keeps the files it started
    with (one version, never a mix); the NEXT visit runs the new one.
 
-   WHAT IT KEEPS. Install reads play.html itself and caches every <script src> and <link href> it names — no hand
-   list, so a new script tag is cached by construction (test/sw.test.js). Requests:
+   WHAT IT KEEPS. Install reads play.html itself and caches every <script src> and <link href> it names (the rel="dawn-later" files ui/lazy.js loads on
+   demand and the AI worker included, and the font files the Google Fonts CSS names) — no hand list, so a new script tag is cached by construction (test/sw.test.js). Requests:
      a page (navigation)        cached play.html (the query string ignored); the network only when nothing is cached
      same-origin GET            cache first; a miss goes to the network and is kept in this version's cache
      the exact-version CDNs     cache first, kept (jsdelivr, unpkg, Google Fonts): their URLs never change content
@@ -20,7 +20,7 @@
    Advanced > Website Data, remove the site.
    ============================================================ */
 "use strict";
-const VER = "8.59"; /* STAMPED by tools/ui-data.js from APP_VER — do not edit by hand */
+const VER = "8.60"; /* STAMPED by tools/ui-data.js from APP_VER — do not edit by hand */
 const PREFIX = "dawnblade-";
 const CACHE = PREFIX + VER;
 const CDN_HOSTS = ["cdn.jsdelivr.net", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -46,10 +46,19 @@ function cdnFetch(href){
     .catch(() => null).then(r => { clearTimeout(t); return r; });
 }
 
+/* the font files a Google Fonts stylesheet names (url(https://fonts.gstatic.com/...)), without duplicates. Pure (test/sw.test.js).
+   The page asks for them only after the CSS arrives, before this worker controls it: without this an offline second visit has no fonts. */
+function fontsOf(css){
+  const out = [], re = /url\((["']?)(https:\/\/fonts\.gstatic\.com\/[^"')\s]+)\1\)/g;
+  let m;
+  while((m = re.exec(css))) if(out.indexOf(m[2]) < 0) out.push(m[2]);
+  return out;
+}
+
 const cacheable = (url, origin) => url.origin === origin || CDN_HOSTS.indexOf(url.hostname) >= 0;
 
 if(typeof module === "object" && module.exports){
-  module.exports = { VER, CACHE, CDN_HOSTS, assetsOf, cacheable };
+  module.exports = { VER, CACHE, CDN_HOSTS, assetsOf, fontsOf, cacheable };
 } else {
   self.addEventListener("install", e => {
     e.waitUntil((async () => {
@@ -69,6 +78,10 @@ if(typeof module === "object" && module.exports){
         const res = same ? await fetch(url.href, {cache: "reload"})
                          : await cdnFetch(url.href);
         if(!res || !res.ok){ if(same) throw new Error("sw: " + url.href + " " + (res && res.status)); return; }
+        if(url.hostname === "fonts.googleapis.com"){
+          const css = await res.clone().text();
+          await Promise.all(fontsOf(css).map(async f => { const r = await cdnFetch(f); if(r && r.ok) await cache.put(f, r); }));
+        }
         await cache.put(url.href, res);
       }));
       await self.skipWaiting();

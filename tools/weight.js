@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* tools/weight.js - what play.html costs a first-time visitor: every local <script src> / <link href> it loads
    (plus local @import / url() files its CSS pulls), raw bytes and gzip bytes, per file and in total.
+   S3: <link rel="dawn-later"> files (ui/lazy.js loads them when asked) are listed apart as ON DEMAND.
    Usage: node tools/weight.js [--json] [--page play.html]   (CDN and data: URLs are not ours and are skipped). */
 "use strict";
 var fs = require("fs"), path = require("path"), zlib = require("zlib");
@@ -12,6 +13,7 @@ function localRefs(html) {
     var u = m[1];
     if (/^(?:[a-z]+:)?\/\//i.test(u) || /^data:/i.test(u)) continue;
     if (/\brel="(?:preconnect|dns-prefetch)"/.test(m[0])) continue;
+    if (/\brel="dawn-later"/.test(m[0])) continue;   /* S3: loaded on demand (ui/lazy.js), not by a first visit */
     out.push(u);
   }
   return out;
@@ -39,7 +41,14 @@ function measure(page) {
     if (/\.css$/.test(f)) queue = queue.concat(cssRefs(buf.toString("utf8"), path.posix.dirname(f)));
   }
   var sum = function (k) { return files.reduce(function (a, x) { return a + x[k]; }, 0); };
-  return { page: page, files: files, count: files.length, raw: sum("raw"), gz: sum("gz") };
+  /* S3: what waits for the player to ask (<link rel="dawn-later">): counted apart, never in the first visit */
+  var later = [], lre = /<link rel="dawn-later"[^>]*?\bhref="([^"#?]+)"/g, lm;
+  while ((lm = lre.exec(html))) {
+    var lb = fs.existsSync(path.join(ROOT, lm[1])) ? fs.readFileSync(path.join(ROOT, lm[1])) : null;
+    later.push({ file: lm[1], raw: lb ? lb.length : 0, gz: lb ? zlib.gzipSync(lb).length : 0, missing: !lb });
+  }
+  var lsum = function (k) { return later.reduce(function (a, x) { return a + x[k]; }, 0); };
+  return { page: page, files: files, count: files.length, raw: sum("raw"), gz: sum("gz"), later: { files: later, raw: lsum("raw"), gz: lsum("gz") } };
 }
 module.exports = { measure: measure };
 if (require.main === module) {
@@ -51,5 +60,6 @@ if (require.main === module) {
       console.log(String(x.raw).padStart(9), String(x.gz).padStart(9), x.file + (x.missing ? "  MISSING" : ""));
     });
     console.log(String(r.raw).padStart(9), String(r.gz).padStart(9), "TOTAL (" + r.count + " files, " + r.page + ")");
+    console.log(String(r.later.raw).padStart(9), String(r.later.gz).padStart(9), "ON DEMAND (" + r.later.files.length + " files, not in the first visit)");
   }
 }

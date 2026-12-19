@@ -1,10 +1,11 @@
 /* THE WEIGHT BUDGET (v8.53, S1): what play.html costs a first visit, pinned. Measured at v8.53 (72 files):
-   5,260,034 raw / 1,425,989 gzip. The budget is the measurement + 5%. */
+   5,260,034 raw / 1,425,989 gzip. Re-pinned at S3 (v8.60, 68 files): 5,119,990 raw / 1,380,233 gzip, the multiplayer modules
+   moved to load on demand. The budget is the measurement + 5%. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { measure } = require("../tools/weight.js");
 
-const BUDGET = { raw: 5523000, gz: 1497000, files: 76 };
+const BUDGET = { raw: 5376000, gz: 1450000, files: 72 };
 const HOW = " - raise it on purpose, in the commit that grows it (tools/weight.js shows the heaviest files)";
 
 test("play.html loads only files that exist", () => {
@@ -19,6 +20,14 @@ test("play.html's raw weight stays within budget", () => {
 test("play.html's gzip weight stays within budget", () => {
   const r = measure("play.html");
   assert.ok(r.gz <= BUDGET.gz, "gzip " + r.gz + " > " + BUDGET.gz + HOW);
+});
+test("S3: the multiplayer modules wait for a networked table, and are not in the first visit", () => {
+  const r = measure("play.html"), first = r.files.map(f => f.file), later = r.later.files.map(f => f.file);
+  ["engine/net.js", "engine/lobby.js", "engine/room.js", "engine/referee.js", "engine/hub.js"].forEach(f => {
+    assert.ok(later.includes(f), f + " is not on demand");
+    assert.ok(!first.includes(f), f + " is in the first visit");
+  });
+  assert.deepEqual(r.later.files.filter(f => f.missing).map(f => f.file), []);
 });
 test("play.html's file count stays within budget", () => {
   const r = measure("play.html");

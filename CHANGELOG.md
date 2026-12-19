@@ -1,3 +1,16 @@
+## v8.60 — S3: load on demand
+
+- **Weight (S3, ALPHA-TIMELINE PART 7):** the multiplayer modules (engine/referee.js, net.js, lobby.js, room.js, hub.js) are no
+  longer script tags on play.html. They wait as `<link rel="dawn-later" data-group="net">` and the new `ui/lazy.js` loads them,
+  in order, when a player opens a two-phone room or an online table (`openNetworked().start()`, app.js `openRoom`); the doors
+  light before the load (`modes()` reads `DawnUILazy.can`). First visit: 5,265,913 -> 5,119,990 raw, 1,428,202 -> 1,380,233 gzip,
+  72 -> 68 files (`node tools/weight.js`, which lists ON DEMAND apart; `test/weight.test.js` re-pinned at +5%). servertable.js and
+  the Circuit stay eager (the title reads them): S3b.
+- **Slow links (Gemini J65 #3, J63):** play.html shows "Shuffling up the decks…" while its scripts arrive (it was a blank screen
+  for ~23 s on slow 3G); app.js removes it at mount. `sw.js` now precaches the dawn-later files and the AI worker
+  (`ui/worker/ai.js`), and the font files the Google Fonts CSS names (`fontsOf`), so a second visit works offline with fonts.
+- Drills: `test/ui-lazy.test.js` (order, once, retry, the doors, start waits; sabotaged), `test/sw.test.js`, `test/ui-sync.test.js`.
+
 ## v8.59 — R5 PILOT-8: the wall counts what the hit carries (SPXHITDMG)
 
 - **AI (R5, Gemini r4 #5 / J65 #2):** a census of every lethal under-block (Steady, every pairing, 2 seeds, 1088 games) found 66 deaths

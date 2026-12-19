@@ -26,6 +26,19 @@ test("a preconnect is not a file; every local file the precache names exists", (
   assert.deepEqual(local.filter(s => !fs.existsSync(path.join(ROOT, s))), []);
 });
 
+test("S3: the files play.html loads on demand (rel=dawn-later: the multiplayer modules, the AI worker) are precached too", () => {
+  const later = [...html.matchAll(/<link rel="dawn-later" data-group="[a-z]+" href="([^"]+)"/g)].map(m => m[1]);
+  assert.ok(later.includes("engine/net.js") && later.includes("ui/worker/ai.js"), "the scan found the later files");
+  const pre = sw.assetsOf(html);
+  for(const s of later) assert.ok(pre.includes(s), s + " is not precached");
+});
+
+test("the font files a Google Fonts stylesheet names are read for the precache", () => {
+  const css = "@font-face{src:url(https://fonts.gstatic.com/s/caveat/v18/a.woff2) format('woff2')}\n@font-face{src:url('https://fonts.gstatic.com/s/x/b.woff2')}" +
+    "@font-face{src:url(https://fonts.gstatic.com/s/caveat/v18/a.woff2)}@font-face{src:url(https://evil.example/c.woff2)}";
+  assert.deepEqual(sw.fontsOf(css), ["https://fonts.gstatic.com/s/caveat/v18/a.woff2", "https://fonts.gstatic.com/s/x/b.woff2"]);
+});
+
 test("the cache is keyed by APP_VER (stamped from index.html)", () => {
   const ver = /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"))[1];
   assert.equal(sw.VER, ver);

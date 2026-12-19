@@ -14,8 +14,19 @@ const uiFiles = () => fs.readdirSync(path.join(ROOT, "ui")).filter(f => /\.js$/.
 /* comments and string literals removed, so prose cannot pass or fail a scan */
 const code = s => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:\\])\/\/[^\n]*/g, "$1").replace(/`(?:\\.|[^`\\])*`/g, "``").replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, '""');
 
-test("play.html loads index.html's data and engine scripts, same order", () => {
-  assert.deepStrictEqual(srcList(read("play.html")), srcList(read("index.html")));
+/* S3 (v8.60): the multiplayer modules wait as <link rel="dawn-later"> (ui/lazy.js loads them when a networked table opens) */
+const laterList = h => [...h.matchAll(/<link rel="dawn-later" data-group="net" href="((?:engine|data)\/[a-z0-9]*\.js)"/g)].map(m => m[1]);
+test("play.html loads index.html's data and engine scripts, same order (the on-demand ones apart, in index.html's order)", () => {
+  const idx = srcList(read("index.html")), later = laterList(read("play.html"));
+  assert.ok(later.length >= 5, "the scan found the on-demand group");
+  assert.deepStrictEqual(srcList(read("play.html")), idx.filter(f => !later.includes(f)));
+  assert.deepStrictEqual(later, idx.filter(f => later.includes(f)), "the on-demand group keeps index.html's order");
+});
+
+test("S3: no play.html module that runs before a networked table opens names the on-demand group at load", () => {
+  /* the eager scripts must not read DawnLobby / DawnNet / DawnRoom / DawnReferee / DawnHub at their top level (a factory argument) */
+  const eager = srcList(read("play.html")).filter(f => /^engine\//.test(f));
+  eager.forEach(f => assert.ok(!/factory\([^)]*root\.Dawn(Lobby|Net|Room|Referee|Hub)\b/.test(read(f)), f + " takes an on-demand module as a factory argument"));
 });
 
 test("play.html has no Babel and no module scripts, and the contract's viewport meta", () => {

@@ -40,7 +40,13 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
 </defs></svg>
-<div id="app"></div>
+<div id="app"><p class="boot-wait" style="margin:0;padding:120px 24px 0;text-align:center;font:500 15px/1.4 system-ui,sans-serif;color:#8a9aa3">Shuffling up the decks…</p></div>
+<link rel="dawn-later" data-group="net" href="engine/referee.js">
+<link rel="dawn-later" data-group="net" href="engine/net.js">
+<link rel="dawn-later" data-group="net" href="engine/lobby.js">
+<link rel="dawn-later" data-group="net" href="engine/room.js">
+<link rel="dawn-later" data-group="net" href="engine/hub.js">
+<link rel="dawn-later" data-group="worker" href="ui/worker/ai.js">
 <script src="data/pool.js"></script>
 <script src="data/crkw.js"></script>
 <script src="data/boards.js"></script>
@@ -62,15 +68,10 @@
 <script src="engine/wire.js"></script>
 <script src="engine/view.js"></script>
 <script src="engine/sha256.js"></script>
-<script src="engine/referee.js"></script>
-<script src="engine/net.js"></script>
 <script src="engine/judge.js"></script>
 <script src="engine/sparring.js"></script>
 <script src="engine/local.js"></script>
 <script src="engine/announce.js"></script>
-<script src="engine/lobby.js"></script>
-<script src="engine/room.js"></script>
-<script src="engine/hub.js"></script>
 <script src="engine/servertable.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.umd.js"></script>
 <script src="ui/card.js"></script>
@@ -88,6 +89,7 @@
 <script src="ui/table.js"></script>
 <script src="ui/tips.js"></script>
 <script src="ui/review.js"></script>
+<script src="ui/lazy.js"></script>
 <script src="ui/session.js"></script>
 <script src="ui/pad.js"></script>
 <script src="ui/flow.js"></script>

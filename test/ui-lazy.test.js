@@ -1,0 +1,63 @@
+/* S3 (v8.60): ui/lazy.js loads play.html's on-demand group (<link rel="dawn-later">) once, in page order, and can try again after
+   a failure; ui/session.js's modes() lights the two-phone and server doors before the group is loaded. */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const Lazy = require("../ui/lazy.js");
+const S = require("../ui/session.js");
+const html = fs.readFileSync(path.join(__dirname, "..", "play.html"), "utf8");
+
+/* a fake document: the page's dawn-later links, scripts that "load" on the next tick (or fail when `bad` names them) */
+function fakeDoc(bad){
+  const links = [...html.matchAll(/<link rel="dawn-later" data-group="([a-z]+)" href="([^"]+)">/g)].map(m => ({group: m[1], href: m[2], getAttribute: () => m[2]}));
+  const scripts = [], ran = [];
+  return {ran, scripts,
+    querySelectorAll(q){
+      if(q === "script[src]") return scripts.filter(s => s.parentNode).map(s => ({getAttribute: () => s.src}));
+      const g = /data-group="([a-z]+)"/.exec(q)[1];
+      return links.filter(l => l.group === g);
+    },
+    createElement: () => ({}),
+    head: {appendChild(s){ s.parentNode = this; scripts.push(s); setImmediate(() => { if(bad && bad.has(s.src)){ s.onerror(); } else { ran.push(s.src); s.onload(); } }); },
+           removeChild(s){ s.parentNode = null; }}
+  };
+}
+
+test("load appends the group's scripts once, in play.html's order, with async off", async () => {
+  const doc = fakeDoc();
+  await Promise.all([Lazy.load("net", {document: doc}), Lazy.load("net", {document: doc})]);
+  assert.deepEqual(doc.ran, ["engine/referee.js", "engine/net.js", "engine/lobby.js", "engine/room.js", "engine/hub.js"]);
+  assert.ok(doc.scripts.every(s => s.async === false));
+});
+
+test("a failed load rejects, and the next ask tries again (without re-adding what already loaded)", async () => {
+  const L2 = (delete require.cache[require.resolve("../ui/lazy.js")], require("../ui/lazy.js"));
+  const doc = fakeDoc(new Set(["engine/lobby.js"]));
+  await assert.rejects(L2.load("net", {document: doc}), /engine\/lobby\.js/);
+  const doc2 = fakeDoc();
+  await L2.load("net", {document: doc2});
+  assert.deepEqual(doc2.ran.length, 5);
+});
+
+test("a page without the group refuses in words, and can() says so", async () => {
+  const doc = {querySelectorAll: () => []};
+  assert.equal(Lazy.can("net", {document: doc}), false);
+  await assert.rejects(Lazy.load("nothing", {document: doc}), /cannot load/);
+});
+
+test("modes(): the room door lights from the on-demand group before it is loaded, and stays dark without it", () => {
+  const base = {DawnLocal: {}, DawnSparring: {}};
+  assert.equal(S.modes(base).room, false);
+  assert.equal(S.modes({...base, DawnUILazy: Lazy, document: fakeDoc()}).room, true);
+  assert.equal(S.modes({...base, DawnLobby: {}, DawnNet: {}, DawnRoom: {}}).room, true);
+});
+
+test("openNetworked waits for the group: start() asks ui/lazy.js before it touches the lobby", async () => {
+  let asked = 0;
+  const env = {DawnUILazy: {load: () => { asked++; return Promise.reject(Object.assign(new Error("offline"), {why: "unavailable"})); }},
+    HEROES: [], DECKS: {}, DawnGame: {parseDeck: () => []}};
+  const n = S.openNetworked({how: "room-host", code: "ABCD", hero: "kayo"}, env);
+  await assert.rejects(n.start(), /offline/);
+  assert.equal(asked, 1);
+});

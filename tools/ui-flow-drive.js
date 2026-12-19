@@ -354,7 +354,7 @@ const SRV_SHIM = () => {
 async function serverWorld(page, engine, opt){
   const { makeWorld } = require("../test/helpers/servertransport.js"), F = require("../test/helpers/serverfakes.js"), PHx = require("../test/helpers/serverphone.js"), T = require("../test/helpers/judgetable.js");
   const { dealLikeThePage, matchCatalog } = require("../test/helpers/pagedeal.js"), ST = require("../engine/servertable.js");
-  const build = await page.evaluate(() => DawnLobby.buildId(window.APP_VER, window.DATA_VER));
+  const build = await page.evaluate(() => (window.DawnLobby ? Promise.resolve() : DawnUILazy.load("net")).then(() => DawnLobby.buildId(window.APP_VER, window.DATA_VER)));
   /* a lean world deals as the live function does (askPitch on both seats: the record replay must land on the page's own board) and replays every record */
   const lean = !!(opt && opt.lean);
   const wd = makeWorld({ seedKey: "ui-ranked-" + engine, build, deal: lean ? (spec => dealLikeThePage(spec, 0, { askPitch: [true, true] })) : dealLikeThePage });

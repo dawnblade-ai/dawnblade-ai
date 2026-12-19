@@ -257,7 +257,7 @@ const THROWS = ["rock", "paper", "scissors"];
        rand?, now?, build?, throwPick?(round) -> "rock"|"paper"|"scissors", chooser?: "first"|"second", onStatus?} */
 function openNetworked(o, env){
   env = env || root;
-  const L = env.DawnLobby, N = env.DawnNet;
+  let L = env.DawnLobby, N = env.DawnNet;
   const server = /^server/.test(o.how);
   /* M13 S5c, A LEAN RANKED TABLE ("lean-join", app.js's ranked finder): the seat is held at the SERVER (engine/servertable.js `open({lean})`), the game
      is a lean ROOM between the two phones (PeerJS at the table's own id, `DawnRoom.leanIdFor`; seat 0 hosts). The server keeps what a room cannot:
@@ -266,7 +266,16 @@ function openNetworked(o, env){
   const leanRk = o.how === "lean-join";
   let host = o.how === "room-host", srv = null, pinning = false, verifying = false, verified = false, recT = null;
   const DIAL_TRIES = o.dialTries || 12, DIAL_MS = o.dialMs || 2500;
-  const build = o.build || L.buildId(env.APP_VER, env.DATA_VER);
+  let build = o.build || (L ? L.buildId(env.APP_VER, env.DATA_VER) : null);
+  /* S3: on play.html the lobby, the net and the room load when a networked table opens (ui/lazy.js), so `start` waits for them first */
+  async function ready(){
+    if(!L || !N || !env.DawnRoom){
+      if(!env.DawnUILazy) throw Object.assign(new Error("this page cannot open a networked table"), {why: "unavailable"});
+      await env.DawnUILazy.load("net", env);
+      L = env.DawnLobby; N = env.DawnNet;
+    }
+    if(build == null) build = L.buildId(env.APP_VER, env.DATA_VER);
+  }
   const heroes = Object.fromEntries(env.HEROES.map(h => [h.k, h]));
   const decks = Object.fromEntries(env.HEROES.filter(h => env.DECKS[h.k]).map(h => [h.k, env.DawnGame.parseDeck(env.DECKS[h.k])]));
   const subs = new Set(), steps = new Set(), phs = new Set(), evs = new Set(), events = [];
@@ -640,6 +649,7 @@ function openNetworked(o, env){
     session: () => sess,
     /* open the channel and begin; resolves with the surface (rejects with the channel's own error: .why) */
     async start(){
+      await ready();
       env.DawnCards.setCDN(env.CDN);
       db = openDb(env);
       const common = {onStatus: onSt, ...(o.transport ? {transport: o.transport} : {}), ...(o.keep ? {keep: o.keep} : {}), ...(o.tune ? {tune: o.tune} : {}),
@@ -675,12 +685,14 @@ function openNetworked(o, env){
 function modes(env){
   env = env || root;
   const has = n => !!env[n];
+  /* S3: the multiplayer modules may be waiting on the page (ui/lazy.js): a mode they serve lights now, and loads when opened */
+  const net = (has("DawnLobby") && has("DawnNet")) || !!(env.DawnUILazy && env.DawnUILazy.can("net", env));
   return {
     local: has("DawnLocal") && has("DawnSparring"),
     /* the ?server= door, read the way index.html does: this phone's remembered choice beats the shipped switch */
-    server: has("DawnServerTable") && has("DawnLobby") && has("DawnNet") && !!env.SERVER_TABLE &&
+    server: has("DawnServerTable") && net && !!env.SERVER_TABLE &&
             env.DawnServerTable.doorOpen(env.DawnServerTable.doorChoice(pageStore(env), env.location && env.location.search), env.SERVER_TABLE.on),
-    room: has("DawnRoom") && has("DawnLobby") && has("DawnNet")
+    room: (has("DawnRoom") || !!(env.DawnUILazy && env.DawnUILazy.can("net", env))) && net
   };
 }
 

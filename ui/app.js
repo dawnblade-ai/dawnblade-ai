@@ -399,6 +399,11 @@ function App(){
   }, [stage, s.screen, dealt]);
 
   const openRoom = (hero, how, code0) => {
+    /* S3: the room's modules load when a player opens one (ui/lazy.js); then the same door again */
+    if(!root.DawnRoom && root.DawnUILazy){
+      root.DawnUILazy.load("net", root).then(() => openRoom(hero, how, code0), e => nav({screen: "f9", kind: "phones", v: "fail", netErr: e}));
+      return;
+    }
     try {
       const code = code0 || root.DawnRoom.makeCode();   /* the host claims a fresh four-letter table */
       const net = S.openNetworked({how, hero, code, manual: MANUAL, ...peerSeam(),
@@ -568,6 +573,9 @@ function whoNow(){ try { return root.DawnUIIdentity ? root.DawnUIIdentity.ensure
 function mount(el){
   const P = root.htmPreact, html = P.html;
   sound();
+  /* play.html's loading line (shown while the scripts arrive on a slow link) goes before the app takes the box */
+  const wait = el && el.querySelector ? el.querySelector(".boot-wait") : null;
+  if(wait && wait.parentNode) wait.parentNode.removeChild(wait);
   try { P.render(html`<${App}/>`, el); }
   catch(e){ P.render(html`<${Failed} why=${String(e && e.message || e)}/>`, el); }
   return current;
