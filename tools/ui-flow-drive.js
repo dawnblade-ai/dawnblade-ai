@@ -1121,6 +1121,7 @@ const THUMB = [
   { id: "F9 fail", app: "?screen=f9&v=fail", prim: ['[data-b="again"]', '[data-b="play-ai"]'] },
   { id: "F9 quiet", app: "?screen=f9&v=quiet", prim: ['[data-b="leave"]'] },
   { id: "F8 report", app: TABLE, steps: ["menu", "report"], back: false, prim: ['[data-b="report-send"]', '[data-b="report-cancel"]'] },
+  { id: "F8 title report", app: "?screen=f1", tap: ["gear", "row-report"], back: false, prim: ['[data-b="report-send"]', '[data-b="report-cancel"]'] },   /* JUDGE!! before a game (the title's Settings): the screen goes, no board */
   { id: "F8 log", app: TABLE, steps: ["menu"], tap: ["row-log"], prim: ['[data-b="log-close"]'] },
   { id: "F8 concede", app: TABLE, steps: ["menu", "ask-concede"], back: false, prim: ['[data-b="keep"]', '[data-b="concede"]'] },
 ];

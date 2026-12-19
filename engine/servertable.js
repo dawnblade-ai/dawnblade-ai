@@ -106,7 +106,9 @@ const WHY_OF = {"no-table": "no-table", full: "full", auth: "auth", wire: "wire"
 
 /* a transport failure: the network, a function that is not there, a paused
    project, a page that is not the referee. Never carries the request. */
-const transportErr = e => Object.assign(new Error("server unreachable"), {transport: true, why: "unavailable", status: e && e.status});
+/* `status`: the HTTP status when the server answered one; `timeout`: the request was abandoned at its deadline; `detail`: the plain words for a screen
+   that must say WHAT failed (JUDGE!! shows it; nothing else needs it) */
+const transportErr = e => Object.assign(new Error("server unreachable"), {transport: true, why: "unavailable", status: e && e.status, timeout: !!(e && e.timeout), detail: e && e.detail});
 
 function scrubber(){
   const secrets = [];
@@ -125,9 +127,9 @@ function rankedWire(T, ranked){
 /* ---- one call -----------------------------------------------------------
    Resolves with the answer, or rejects with a transport error: the referee
    always answers {ok:boolean}, so anything else is not it. */
-async function call(T, env){
+async function call(T, env, opts){
   let r;
-  try { r = await T.post(env); } catch(e){ throw transportErr(e); }
+  try { r = await T.post(env, opts); } catch(e){ throw transportErr(e); }
   if(!r || typeof r !== "object" || typeof r.ok !== "boolean") throw transportErr();
   return r;
 }
@@ -910,12 +912,15 @@ function loadSupabase(o){
    page shows the player. Throws {why}: unavailable (no server, the network, a function of an older release) | too-big (the report is over
    the server's cap: the page offers the file instead) | busy (the inbox is capped for the hour or full) | bad-request. No sign-in: a report
    is not a player's. Nothing is cached or retried here; the page decides what to offer next. */
+const REPORT_TIMEOUT_MS = 15000;
 async function sendReport(o){
   o = o || {};
   const T = o.transport;
   if(!T || typeof T.post !== "function") throw fail("unavailable", "no server");
   if(!o.report || typeof o.report !== "object") throw fail("bad-request", "no report");
-  const r = await call(T, {op: "report", report: o.report});
+  /* a deadline (JUDGE!!, 2026-12-19): a send that never answers must end in words, not sit on SENDING forever. The transport aborts the
+     request at `timeoutMs`; a transport without that support is simply not aborted (the page's own timer still frees the screen). */
+  const r = await call(T, {op: "report", report: o.report}, {timeoutMs: o.timeoutMs > 0 ? o.timeoutMs : REPORT_TIMEOUT_MS});
   if(r.ok){
     if(typeof r.ref !== "string" || !/^J[0-9]{1,12}$/.test(r.ref)) throw fail("unavailable", "an answer that is not a reference");
     return {ref: r.ref};
@@ -949,15 +954,25 @@ function supabaseTransport(config){
   const getClient = () => client ? Promise.resolve(client) : loadSupabase(config).then(lib => (client = lib.createClient(base, config.key,
     {auth: {persistSession: false, autoRefreshToken: false}, realtime: {params: {eventsPerSecond: 20}}})));
   return {
-    async post(env){
+    async post(env, opts){
       if(!doFetch || !base) throw transportErr();
+      /* opts.timeoutMs: abandon the request at that deadline (AbortController); none = wait as the browser does */
+      const ms = opts && opts.timeoutMs > 0 ? opts.timeoutMs : 0;
+      const ac = ms && typeof AbortController === "function" ? new AbortController() : null;
+      let timer = 0, timedOut = false;
+      if(ac) timer = setTimeout(() => { timedOut = true; ac.abort(); }, ms);
       let resp;
       try {
         resp = await doFetch(base + "/functions/v1/" + fnName, {method: "POST", headers: {"content-type": "application/json", apikey: config.key},
-          body: JSON.stringify(env)});
-      } catch(_){ throw transportErr(); }
-      if(!resp || !resp.ok) throw transportErr({status: resp && resp.status});
-      let body; try { body = await resp.json(); } catch(_){ throw transportErr(); }
+          body: JSON.stringify(env), signal: ac ? ac.signal : undefined});
+      } catch(err){
+        throw transportErr(timedOut ? {timeout: true, detail: "no answer in " + Math.round(ms / 1000) + " s"}
+          : {detail: String(err && err.message || err).slice(0, 80)});
+      } finally { if(timer && !resp) clearTimeout(timer); }
+      if(!resp || !resp.ok){ if(timer) clearTimeout(timer); throw transportErr({status: resp && resp.status, detail: resp ? "HTTP " + resp.status : undefined}); }
+      /* the deadline still runs while the body is read (an abort rejects resp.json() too) */
+      let body; try { body = await resp.json(); } catch(_){ throw transportErr(timedOut ? {timeout: true, detail: "no answer in " + Math.round(ms / 1000) + " s"} : {detail: "an answer that is not JSON"}); }
+      finally { if(timer) clearTimeout(timer); }
       return body;
     },
     subscribe(topic, onPayload, onState){

@@ -1,0 +1,74 @@
+# THE LIVE PLAYTEST — real mobile Chromium against a DEPLOYED build, on demand.
+#
+# `drills` (ci.yml) proves the code in a checkout. This proves what a phone actually gets: the live version, a Slow 3G cold load,
+# the lazy multiplayer modules, the service worker + offline + fonts, a real pointer hold and real keyboard presses, a full offline
+# game, and a 375x548 layout pass. tools/playtest-smoke.js says what each check is and writes the markdown summary shown on the run
+# page ($GITHUB_STEP_SUMMARY). It never touches ci.yml, never deploys, and never joins a real table or queue (the server and PeerJS
+# hosts are blocked inside the lazy-load check).
+#
+# RUN IT:  gh workflow run playtest.yml            (all defaults)
+#          gh workflow run playtest.yml -f lens=PRO -f seeds=5 -f target_url=https://dawnblade-ai.github.io/dawnblade-ai/
+#          or Actions > playtest > Run workflow.
+name: playtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Where play.html lives (the folder URL)'
+        default: 'https://dawnblade-ai.github.io/dawnblade-ai/'
+      lens:
+        description: 'The tester lens this run stands for (NEWBIE / REGULAR / PRO / CRITIC): printed in the summary'
+        default: 'REGULAR'
+      seeds:
+        description: 'How many offline games to play to the end (1-10)'
+        default: '3'
+
+permissions:
+  contents: read
+
+jobs:
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # inputs travel as environment variables, never spliced into a shell line
+      TARGET_URL: ${{ inputs.target_url }}
+      LENS: ${{ inputs.lens }}
+      SEEDS: ${{ inputs.seeds }}
+      PW_VERSION: '1.63.0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Playwright lives OUTSIDE the repo (which keeps zero dependencies), in a scratch dir, like the Babel check in ci.yml.
+      - name: Playwright (scratch dir, pinned)
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" "playwright@$PW_VERSION"
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+          echo "PW_BIN=$RUNNER_TEMP/pw/node_modules/.bin/playwright" >> "$GITHUB_ENV"
+
+      - name: cache the Chromium binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-1.63.0
+
+      # a cache hit skips the download; the system libraries (--with-deps) are not in the cache, so this always runs
+      - name: Chromium
+        run: '"$PW_BIN" install --with-deps chromium'
+
+      - name: the playtest
+        run: node tools/playtest-smoke.js --url "$TARGET_URL" --lens "$LENS" --seeds "$SEEDS" --out playtest-out
+
+      # always, 7 days: the screenshots of a pass are how a person sees what the phone saw
+      - name: screenshots, summary and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playtest-${{ github.run_id }}
+          path: playtest-out/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -50,12 +50,17 @@ function Menu(p){
   var KIND_LABEL = {rules: "Rules", ai: "The AI", screen: "Screen", other: "Other"};
   var reportOf = function(){
     var s = p.session, R = root.DawnReport, w = root;
-    if(!s || !R) return null;
-    var ctx = {note: text, kind: kind, page: "play", source: "crescendo", mySeat: s.seat, appVer: root.APP_VER, dataVer: root.DATA_VER, hero: s.heroKeys && s.heroKeys[0],
-      client: Object.assign({ua: (w.navigator && w.navigator.userAgent || "").slice(0, 200), dpr: w.devicePixelRatio || 1}, w.DawnUIBoot && w.DawnUIBoot.viewport ? w.DawnUIBoot.viewport() : null),
-      replay: typeof s.replay === "function" ? s.replay() : null, hash: root.DawnWire && root.DawnWire.hash ? root.DawnWire.hash(s.state()) : null,
-      events: typeof s.events === "function" ? s.events().map(function(e){ return {t: e.t, reason: e.reason}; }) : []};
-    return {R: R, rep: R.build(s.state(), ctx), state: s.state(), hero: ctx.hero};
+    if(!R || (table && !s)) return null;
+    /* PRE-GAME (the title's Settings): no session, so no replay and no board; the SCREEN the player is on goes instead (a layout or load bug
+       needs the phone's box and the page, not a game). At a table the screen rides along too. */
+    var vp = w.DawnUIBoot && w.DawnUIBoot.viewport ? w.DawnUIBoot.viewport() : null;
+    var client = Object.assign({ua: (w.navigator && w.navigator.userAgent || "").slice(0, 200), dpr: w.devicePixelRatio || 1}, vp);
+    var ctx = {note: text, kind: kind, page: "play", source: "crescendo", mySeat: s ? s.seat : null, appVer: root.APP_VER, dataVer: root.DATA_VER, hero: s && s.heroKeys && s.heroKeys[0],
+      client: client, screen: {name: s ? "table" : (p.screen || "title"), w: vp && vp.w, h: vp && vp.h, band: vp && vp.band, dpr: client.dpr, sw: w.screen && w.screen.width, sh: w.screen && w.screen.height},
+      replay: s && typeof s.replay === "function" ? s.replay() : null, hash: s && root.DawnWire && root.DawnWire.hash ? root.DawnWire.hash(s.state()) : null,
+      events: s && typeof s.events === "function" ? s.events().map(function(e){ return {t: e.t, reason: e.reason}; }) : []};
+    var st = s ? s.state() : null;
+    return {R: R, rep: R.build(st, ctx), state: st, hero: ctx.hero};
   };
   var saveFile = function(){
     var b = reportOf();
@@ -69,6 +74,10 @@ function Menu(p){
   var SEND_WHY = {busy: "The judge\u2019s inbox is full right now. Save the file instead, or try again later.",
     "too-big": "This game is too long to send. Save the file instead.",
     unavailable: "The judge could not be reached. Check your connection, or save the file instead."};
+  /* WHAT FAILED, in words (J-send, 2026-12-19): the plain reason, then the transport's own detail (an HTTP status, "no answer in 15 s") so a
+     tester can say it back; a send never sits on SENDING past REPORT_MS (the request is aborted there; the timer is the second guard) */
+  var why = function(e){ var d = e && e.detail ? " (" + e.detail + ")" : ""; return (SEND_WHY[e && e.why] || SEND_WHY.unavailable) + d; };
+  var REPORT_MS = 15000;
   var send = function(){
     if(sending === "sending") return;
     var b = reportOf(), ST = root.DawnServerTable;
@@ -76,9 +85,11 @@ function Menu(p){
     if(!ST || !ST.sendReport){ setSending("failed"); setMsg(SEND_WHY.unavailable); return; }
     setSending("sending"); setMsg("Sending\u2026");
     var rep = b.R.fit ? b.R.fit(b.rep, 190 * 1024) : b.rep;
-    ST.sendReport({transport: ST.defaultTransport(root.SERVER_TABLE), report: rep}).then(function(r){
+    var settled = false, guard = root.setTimeout(function(){ if(settled) return; settled = true; setSending("failed"); setMsg(why({why: "unavailable", detail: "no answer in " + Math.round(REPORT_MS / 1000) + " s"})); }, REPORT_MS + 2000);
+    ST.sendReport({transport: ST.defaultTransport(root.SERVER_TABLE), report: rep, timeoutMs: REPORT_MS}).then(function(r){
+      if(settled) return; settled = true; root.clearTimeout(guard);
       setRef(r.ref); setSending("sent"); setMsg("Sent \u00b7 reference " + r.ref);
-    }, function(e){ setSending("failed"); setMsg(SEND_WHY[e && e.why] || SEND_WHY.unavailable); });
+    }, function(e){ if(settled) return; settled = true; root.clearTimeout(guard); setSending("failed"); setMsg(why(e)); });
   };
   var another = function(){ setText(""); setKind(null); setRef(""); setSending("idle"); setMsg(""); };
   /* THE JUDGE NOTICED (v7.26): what the engine itself flagged this game — the AI's refused plays, a stall, a broken-state invariant
@@ -90,6 +101,7 @@ function Menu(p){
     try { if(root.DawnInvariants && root.DawnInvariants.errors) n += root.DawnInvariants.errors(s.state()).length; } catch(_){}
     return n;
   })();
+  var judgeRow = html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : table ? null : html`<small>Something wrong on this screen? Tell the judge</small>`}</span><${Ico} n="next"/></button>`;
   var head = function(t, extra){ return html`<div class="mh"><h2>${t}</h2>${extra || null}</div>`; };
   var close = html`<button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button>`;
   return html`<div class="scr f8" data-b="menu"><div class="frame">
@@ -104,17 +116,17 @@ function Menu(p){
           ${ranked ? null : html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){ setView("log"); }}><${Ico} n="log"/><span class="t">Game log<small>Practice tables only</small></span><${Ico} n="next" /></button>`}
           ${p.daily || ranked ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coachShown}/></button>`}
           ${tipRows()}
-          <button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : null}</span><${Ico} n="next"/></button>
+          ${judgeRow}
           <button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>` : null}
-        ${table ? null : tipRows()}
+        ${table ? null : html`${tipRows()}${judgeRow}`}
         <div class="about" data-b="about"><${F().Alpha} b="alpha-menu"/><p>${F().NOTICE}</p></div>
       </div></div>` : null}
     ${view === "report" ? html`<div class="sheet mn" data-b="report-sheet">
       <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span></div>
-      <div class="rp"><p>${sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : "Tell the judge what looked wrong. The whole board and the game so far go with your note."}</p>
+      <div class="rp"><p>${sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : (table ? "Tell the judge what looked wrong. The whole board and the game so far go with your note." : "Tell the judge what looked wrong. This screen and your phone\u2019s size go with your note.")}</p>
         <div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules", "ai", "screen", "other"].map(function(k){ return html`<button class=${kind === k ? "on" : ""} role="radio" aria-checked=${kind === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"kind-" + k} onClick=${function(){ setKind(kind === k ? null : k); }}>${KIND_LABEL[k]}</button>`; })}</div>
         <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending === "sent" || sending === "sending"} placeholder="What looked wrong?" value=${text} onInput=${function(e){ setText(e.target.value); }} onFocus=${function(e){ var t = e.target; root.setTimeout(function(){ t.scrollIntoView({block: "nearest"}); }, 350); }}></textarea>
-        <div class="meta"><span class=${"lab" + (sending === "sent" ? " ok" : sending === "failed" ? " bad" : "")} data-b="report-msg" role="status">${msg || "The board is attached"}</span></div></div>
+        <div class="meta"><span class=${"lab" + (sending === "sent" ? " ok" : sending === "failed" ? " bad" : "")} data-b="report-msg" role="status">${msg || (table ? "The board is attached" : "The screen is attached")}</span></div></div>
       ${sending === "sent" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-another" onClick=${another}>Another</button><button class="btn" style="flex:1" data-tap data-b="report-done" onClick=${p.onClose}>Back to the game</button></div>`
         : sending === "failed" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
         : html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-cancel" onClick=${function(){ setView("menu"); }}>Cancel</button><button class=${"btn" + (sending === "sending" ? " dis" : "")} style="flex:1" disabled=${sending === "sending"} data-tap data-b="report-send" onClick=${send}>${sending === "sending" ? "Sending\u2026" : "Send to the judge"}</button></div>`}</div>` : null}
