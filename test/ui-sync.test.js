@@ -31,6 +31,9 @@ test("play.html has no Babel and no module scripts, and the contract's viewport 
 test("index.html redirects ?ui=crescendo before React and Babel load", () => {
   const h = read("index.html"), at = h.indexOf("ui=crescendo");
   assert.ok(at > 0 && at < h.indexOf("react.production.min.js") && at < h.indexOf("babel.min.js"));
+  /* v8.57 (R4, Gemini v8.52-53: the classic menu showed ~2 s): a script waits for every stylesheet above it, so the redirect stands
+     before the render-blocking Google Fonts sheet, the preconnects and every other fetch */
+  assert.ok(at < h.indexOf("fonts.googleapis.com") && at < h.indexOf("<style>") && at < h.indexOf("<link"), "the redirect is the first thing the head fetches");
 });
 
 /* v7.27 (the user's Q17): play.html IS the default. A plain visit (no query) leaves index.html for play.html, and nothing on play.html

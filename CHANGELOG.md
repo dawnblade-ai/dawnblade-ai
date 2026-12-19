@@ -1,3 +1,12 @@
+## v8.57 — R4 (the critic look-back): the first visit reaches the game before the fonts
+
+- **Fix (Gemini v8.52-53, "the first load flashes the classic menu ~2 s"):** index.html's redirect to play.html sat BELOW the Google Fonts
+  stylesheet, and a script waits for every stylesheet above it, so on a slow line the classic page (or a blank) showed until the fonts
+  returned. The redirect now stands first in the head. Guard: `test/ui-sync.test.js` (the redirect precedes the fonts link, `<style>` and every `<link>`).
+- **Measured, not changed (393x852, element boxes):** the announcer's slab covers 60 px (31%) of the foe's half (y 60-120 of 56-250) for about
+  a second, and the turn banner (48 px) sweeps y 176-224 in about a second; the Coach's call card exists only in the tutorial. Both are brief, so the
+  fold-into-icons idea stays an IDEA. "Next: arsenal" is kept: the user asked for that word (J54).
+
 ## v8.56 — S2: the cache (a service worker): a return visit downloads only what changed, and the game plays offline
 
 - **`sw.js` (new, repo root, no build):** on install it reads play.html and caches every `<script src>` / `<link href>` it names

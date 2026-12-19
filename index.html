@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<!-- THE REDIRECT STANDS FIRST (v8.57): a script waits for every stylesheet above it, and the Google Fonts sheet below is render-blocking, so a phone on a slow line saw the classic menu or a blank page until the fonts came back; here it fires before anything is fetched. -->
+<script>/* CRESCENDO is the default (v7.27, the user's Q17): a plain visit or ?ui=crescendo goes to play.html before React and Babel load; the classic board answers only a query (?ui=classic, the drives' ?title=0) */if(!location.search||/[?&]ui=crescendo(&|$)/.test(location.search))location.replace("play.html"+location.search+location.hash);</script>
 <title>DAWNBLADE — Silver Age Training Hall</title>
 <!-- ADD TO HOME SCREEN (decision C, CEO 2026-11-02): a proper name and an
      original, self-hosted icon (icons/, from icons/icon.svg by tools/icon.js),
@@ -31,7 +33,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&family=Caveat:wght@600;700&display=swap" rel="stylesheet"/>
-<script>/* CRESCENDO is the default (v7.27, the user's Q17): a plain visit or ?ui=crescendo goes to play.html before React and Babel load; the classic board answers only a query (?ui=classic, the drives' ?title=0) */if(!location.search||/[?&]ui=crescendo(&|$)/.test(location.search))location.replace("play.html"+location.search+location.hash);</script>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
@@ -1613,7 +1614,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "8.56"; /* v8.56 - A service worker caches the game, so a return visit downloads only what changed and it plays offline. */
+window.APP_VER = "8.57"; /* v8.57 - The first visit goes to the game before the fonts are fetched, so a slow line no longer shows the classic menu first. */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the
