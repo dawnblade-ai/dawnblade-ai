@@ -15103,3 +15103,18 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
 - **How to apply:** life spent on turn 1 is life all the same; armour first keeps the HAND, which is the next attack. An
   "over-block with iron" counter is a curiosity, not a misplay signal, for single-use (guardwell/temper-1) sets. Do not re-open
   `ironAt` without a new reason; a gear lead worth chasing would be a piece that does NOT wear being held back (none seen).
+
+## PILOT-7 (2026-12-19, at v8.55): Iyslander's starved turns are the deck's price too; Dash's are a different family
+- **Probe** (`observe` over `S.play`, Iyslander vs Kayo/Azalea, 3 seeds, both orders, both seats, 24 games): 36 starved ends of
+  turn, every one after a 1-3 card block; the starved hand is ALWAYS the generic cost-3 reds (Wounded Bull, Fyendal's Fighting
+  Spirit, Look Tuff: pitch 1, defence 2), often two that cannot pay for each other, while the block spent the Wizard spells
+  (defence 3: Aether Icevein, Ice Eternal, Polar Cap, Brain Freeze). PILOT-2's Blaze family exactly.
+- **Measured and left (Iyslander's seat, tourney seeds 0-23, 384 games; foes on shipped knobs):** `SPXLIVEKEEP=blaze,iyslander`
+  197 -> 193 (0-11 99 -> 96, 12-23 98 -> 97); the probe shows it fires (starved 36 -> 29) while wins fall (8 -> 6 of 24). The
+  reorder alone (no hit taken; a snapshot edit, never in the code) 197 -> 199 (98, 101): noise. 0 refusals, violations, stalls.
+- **Dash vs Kayo** (same probe, 8 games, 0 wins): 22 starved ends, 16 after a THREE-card block; the hand left is one red
+  (Rev Up, Hyper Driver, Throttle). Not a dead pair: a lone card after walling Kayo. Not probed further.
+- **How to apply:** two decks (Bravo, Iyslander) now say the same: a starved turn bought by keeping the hand's best defence
+  is worth it. Do not re-open the block tie for starvation without a NEW signal (a starved turn the seat could have avoided
+  at no life cost). The "starved" counter in MATCHUPS.md should read as a DECK fact, not a PILOT misplay (its errRate weight
+  is the next thing to question, tools/matchups.js :74, if the PILOT verdicts are re-cut).
