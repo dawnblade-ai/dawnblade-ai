@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+/* tools/weight.js - what play.html costs a first-time visitor: every local <script src> / <link href> it loads
+   (plus local @import / url() files its CSS pulls), raw bytes and gzip bytes, per file and in total.
+   Usage: node tools/weight.js [--json] [--page play.html]   (CDN and data: URLs are not ours and are skipped). */
+"use strict";
+var fs = require("fs"), path = require("path"), zlib = require("zlib");
+var ROOT = path.resolve(__dirname, "..");
+
+function localRefs(html) {
+  var out = [], re = /<(?:script|link)\b[^>]*?\b(?:src|href)="([^"#?]+)[^"]*"[^>]*>/g, m;
+  while ((m = re.exec(html))) {
+    var u = m[1];
+    if (/^(?:[a-z]+:)?\/\//i.test(u) || /^data:/i.test(u)) continue;
+    if (/\brel="(?:preconnect|dns-prefetch)"/.test(m[0])) continue;
+    out.push(u);
+  }
+  return out;
+}
+function cssRefs(css, dir) {
+  css = css.replace(/url\(\s*(["'])data:[\s\S]*?\1\s*\)/g, "");   /* inline SVGs hold url(%23id) fragments */
+  var out = [], re = /(?:@import\s+(?:url\()?|url\()\s*["']?([^"')\s]+)["']?/g, m;
+  while ((m = re.exec(css))) {
+    var u = m[1];
+    if (/^(?:[a-z]+:)?\/\//i.test(u) || /^data:/i.test(u) || u[0] === "#" || /^%23/.test(u)) continue;
+    out.push(path.posix.normalize(path.posix.join(dir, u.split(/[?#]/)[0])));
+  }
+  return out;
+}
+function measure(page) {
+  var html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  var seen = {}, files = [], queue = localRefs(html);
+  while (queue.length) {
+    var f = queue.shift();
+    if (seen[f]) continue; seen[f] = 1;
+    var p = path.join(ROOT, f);
+    if (!fs.existsSync(p)) { files.push({ file: f, raw: 0, gz: 0, missing: true }); continue; }
+    var buf = fs.readFileSync(p);
+    files.push({ file: f, raw: buf.length, gz: zlib.gzipSync(buf).length });
+    if (/\.css$/.test(f)) queue = queue.concat(cssRefs(buf.toString("utf8"), path.posix.dirname(f)));
+  }
+  var sum = function (k) { return files.reduce(function (a, x) { return a + x[k]; }, 0); };
+  return { page: page, files: files, count: files.length, raw: sum("raw"), gz: sum("gz") };
+}
+module.exports = { measure: measure };
+if (require.main === module) {
+  var args = process.argv.slice(2), pi = args.indexOf("--page");
+  var r = measure(pi >= 0 ? args[pi + 1] : "play.html");
+  if (args.indexOf("--json") >= 0) console.log(JSON.stringify(r, null, 1));
+  else {
+    r.files.slice().sort(function (a, b) { return b.raw - a.raw; }).forEach(function (x) {
+      console.log(String(x.raw).padStart(9), String(x.gz).padStart(9), x.file + (x.missing ? "  MISSING" : ""));
+    });
+    console.log(String(r.raw).padStart(9), String(r.gz).padStart(9), "TOTAL (" + r.count + " files, " + r.page + ")");
+  }
+}

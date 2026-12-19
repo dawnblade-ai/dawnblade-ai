@@ -20,7 +20,7 @@ step, keep the CEO's context lean, use teams of Sonnet workers (one for design, 
 | `MAT.md` (CEO, 2026-11-29, rev 2) → `SCREENS-MAT.md` + `mockups/mat-*.html` (team A) | the user's swipe system as the WC stream shows a table: YOUR board is the left page, THEIRS the right, the table (unchanged) in the middle; each board in the classic FaB layout turned toward its owner, cards lying sideways; hero card and piles inspectable | CEO → team A |
 | `mockups/style-tile.html`, `mockups/motion-lab.html` | the language and the motion, live | design team |
 | `mockups/stage.js` | the phone contract in miniature: one `--vh` from visualViewport, `data-band`, a phone frame on desktop (`?w=375&h=548`) | CEO |
-| `mockups/shots/*.jpg` | 393×660 shots of every mockup (2x) | design team |
+| `mockups/shots/*.jpg` | (deleted in the S1 repo diet; regenerate with `tools/ui-drive.js` if a shot is wanted) | - |
 
 **On the phone:** `https://dawnblade-ai.github.io/dawnblade-ai/docs/crescendo/mockups/` (the gallery) and
 `…/docs/crescendo/probe.html` (shows the phone's REAL viewport, safe areas, fonts, fps, tap latency — ask the user

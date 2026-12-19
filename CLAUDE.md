@@ -165,6 +165,6 @@ path passes its drills. Both resolve card text through `effects.js`.
 
 ## Tools and conventions
 
-`tools/approx.js` (approximation ledger) · `tools/ledger.js` · `npm run gaps|sweep|crindex|cup|eight` ·
+`tools/weight.js` (what a first visit to play.html downloads; `test/weight.test.js` pins the budget) · `tools/approx.js` (approximation ledger) · `tools/ledger.js` · `npm run gaps|sweep|crindex|cup|eight` ·
 `tools/selfplay.js` (self-play driver) · `tools/chaos.js`. Scripted multi-edits: record misses and continue, report them;
 assert each anchor is unique before writing.

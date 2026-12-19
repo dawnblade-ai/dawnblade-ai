@@ -282,7 +282,7 @@ rule forbids; it is labelled a placeholder and it still reads like permission.
 Removing the lot is one command:
 
 ```sh
-git rm demo.js sim/demo.js data/demo-cards.js data/ingest-fab-cube.js
+# done in the repo diet (S1): demo.js, sim/, data/demo-cards.js, data/ingest-fab-cube.js are gone
 ```
 
 No drill pins them, deliberately: **a guard that pins an anomaly legitimises
