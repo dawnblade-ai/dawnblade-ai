@@ -1,5 +1,33 @@
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 139 — CEO session_013xG9xACGULcuo2kgcrVWdT, 2026-12-19, at v8.54)
+
+**MODEL: opus · EFFORT: high · NOW: R1 = PILOT-5, Bravo's starved turns (an AI policy A/B; a release only if it wins).**
+
+**v8.54 ✅ (handoff 139, Gemini round 2 verified, an unscheduled small fix):** the Rules sheet's `{d}` shield was a pale square on its own line
+(`.stage svg{display:block}` in shell.css outranked `.gl-d`; sheets.css painted the span glyph's square behind the svg). One rule in `ui/table.css`
+(`.stage svg.gl-d`); guard in `tools/ui-flow-drive.js` journey (sabotaged: fails at all 3 viewports). S1 (e3429e3) shipped the weight budget + repo diet.
+**A second `Glyphs` lives in `ui/sheets.js` (:226, spans, not the svg):** a near-mirror of `panels.js`'s; fold it into one when either is next touched.
+**EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block (`PROMPT-GEMINI.md`). R1 changes no screen, so its round is the **PRO** lens
+(the computer's mistakes: Bravo as the foe, does it keep a hand that can still pay?). Verify every `[GEMINI …]` report against the code.
+**GEMINI score:** round 1 (v8.52): 4 real, 1 false, 2 not ours. Round 2 (v8.53): 1 real (the shield, fixed v8.54), 0 false (it came in chat, not JUDGE!!). Round 3 (v8.54, PRO, filed 2026-12-19 from chat): Check 1 PASS (the shield, 14x14 inline, 393x852 and 375x548). Then 4 AI findings from `tools/matchups.js bravo kayo,dorinthea,lyath,blaze,fai 3`
+(30 games, 0 refusals/stalls), checked against HEAD 214a591 and filed as R1 INPUT, none yet probed: **(1) REAL by reading:** `wallNow(sd)` (sparring.js :558) calls `wallOf(sd)` with no `g, seat` (call sites :825 :839 :844), so the live wall (`wallOf`'s `defValueNow`) is never used at the reaction step;
+only Lyath is gated (`WALLLIVE_SEATS`), so Lyath is where it bites (Gemini: 95x; Bravo 28x, Dorinthea 19x would need the gate widened) = the carried `SPXWALLLIVE=all` A/B, now with a one-line fix to ride along (`wallNow(sd, g, seat)`). **(2) PLAUSIBLE:** lethal under-blocks, Bravo 2 and Fai 1 deaths holding legal blockers;
+`matchups.js` already counts them ("lethal under-blocks"; Blaze 6 -> 6 in the LIVEKEEP note), so read the 3 deaths first. **(3) DESIGN, not a bug until measured:** `ironAt: 4` (:75) is the trainer-era number the difficulty was built around; burning 3 iron pieces at 20 HP vs a 4-damage hit is a tempo question, A/B `ironAt` per seat only if R1's probe points at it.
+**(4) KNOWN:** `LIVEKEEP_SEATS` is ["blaze"] on purpose ("the other seats are unmeasured"); Bravo 1.3 starved turns/g + 0.6 over-blocks/g, Pummel idle 66% (18% stuck), Zealous Belting idle 53% (10% stuck) = R1's own target and baseline.
+
+**R1 plan:** probe first (PILOT-3's recipe in LESSONS.md: an `observe` over `S.play(g, 4000, {observe})`, both seatings, record hand + blocks at each `starved`
+end of turn; `tools/matchups.js` ~:155 splits it). Likely family: a multi-card block that leaves a dead hand. `engine/sparring.js` `liveWithout` (:1532) judges ONE
+removal; the SPXLIVEKEEP pick is at :668-690, `seatGate` :202, the gate list :235. Fix = judge the block on the hand it LEAVES, seat-gated as `seatGate`; A/B per CLAUDE.md
+(`SPX<GATE>=none` vs `=$h`, 3 seeds, 6-12 if unresolved, then the ladder: 0 refusals/violations/stalls). Starved counts to beat: Enigma 12, Prism 13, Briar 8.
+**Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all`.
+**Carried from R0 (small, any thread, needs the page deps):** `tools/ui-drive.js --only states` fails at 393x852 ON v8.52 ITSELF (`locator.count: Target page ... closed`
+in the "their turn" pass-through loop, ~:497, 300 iterations); 375x548 / 393x660 / 430x932 pass. Likely a page timeout: cap the loop by time, not count.
+**R0's open items for R4 (critic look-back):** #4 "Next: arsenal" jargon under END TURN · #5 the Review can rank a turn where YOU = the Coach's call · #6 hand-card text ~8 px at rest.
+**W1 bar still NOT MET:** CR ch. 8 ✅ · 19 PILOT verdicts at v8.53 (`grep -c "— PILOT" MATCHUPS.md`) · the user's iPhone lines
+(`docs/TESTER-JOB-AID.md` on main; line 8 is new in v8.53). CEO default: the polish loop runs until the bar is met or the user says "go multiplayer".
+**STANDING CADENCE:** one look-back after every 3 engine threads. Count since R0: none yet (S1 was not an engine thread) → R1, R2, R3 → R4 (critic look-back).
+
 ## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 137 — CEO session_013xG9xCsjavAr57qgX58cJj, 2026-12-18, at v8.53)
 
 **MODEL: sonnet · EFFORT: medium · NOW: S1 = the repo diet + `tools/weight.js` (docs and tools only: NO APP_VER, no page release).**

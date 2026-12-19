@@ -36,6 +36,8 @@ KNOWN NON-BUGS (do not file):
   hold button DOES act at once (checked in a drive, v8.53). Five heroes (Azalea, Boltyn, Briar, Lyath,
   Viserai Blood Weaver) have a generic tutorial plan until a strategy for them is proven.
 - The deck lists are the printed precons, banned cards included (the format is the precons as printed).
+- A hero missing from an AI knob's seat list (`*_SEATS` in engine/sparring.js) is a MEASURED choice, not an omission: each
+  list names the seats where that knob won an A/B. Report what the computer DOES at the table, not which lists a seat is on.
 
 At the end, give a ranked summary (worst first): each item one line, with the report it went in.
 ```

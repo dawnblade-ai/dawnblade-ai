@@ -5,33 +5,36 @@ answered NEEDS-A-RULING notes are in `QUEUE-ARCHIVE.md` on this branch (grep it,
 CHANGELOG.md (v6.30 on; older in `docs/archive/CHANGELOG-to-v6.29.md`) and LESSONS.md on main.
 **THE RELAY:** every thread starts from `PROMPT-CEO-RELAY.md` (this branch): one step → ship → the next handoff → ping the user.
 
-## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 139 — CEO session_013xG9xACGULcuo2kgcrVWdT, 2026-12-19, at v8.54)
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 140 — CEO session_013xG9x9NzMk3iFHTY17rvhD, 2026-12-19, at v8.55)
 
-**MODEL: opus · EFFORT: high · NOW: R1 = PILOT-5, Bravo's starved turns (an AI policy A/B; a release only if it wins).**
+**MODEL: opus · EFFORT: high · NOW: R2 = PILOT-6, the over-blocks, gear included (an AI policy A/B; a release only if it wins).**
 
-**v8.54 ✅ (handoff 139, Gemini round 2 verified, an unscheduled small fix):** the Rules sheet's `{d}` shield was a pale square on its own line
-(`.stage svg{display:block}` in shell.css outranked `.gl-d`; sheets.css painted the span glyph's square behind the svg). One rule in `ui/table.css`
-(`.stage svg.gl-d`); guard in `tools/ui-flow-drive.js` journey (sabotaged: fails at all 3 viewports). S1 (e3429e3) shipped the weight budget + repo diet.
+**R1 ✅ (handoff 140, v8.55):** PILOT-5 probed Bravo's starved turns (63 in 36 games; the equal-defence tie spent the BLUE) and measured
+three fixes on Bravo's seat; NONE wins (LESSONS.md "PILOT-5": `SPXKEEPBEST` 496 -> 480 of 768 though starved/g 1.2 -> 1.0; `SPXLIVEKEEP=bravo`
+246 -> 224 of 384; `SPXWALLLIVE=bravo` 246 -> 245). Lesson: fewer starved turns cost Bravo wins; the counter is not its misplay signal.
+v8.55 shipped Gemini round 3's #4 (verified): `wallNow` dropped `g, seat`, so SPXWALLLIVE was off at the reaction step (Lyath 85 -> 87 of 384).
+**GEMINI score:** r1 (v8.52) 4 real, 1 false · r2 (v8.53) 1 real (shield, v8.54) · r3 (v8.53, PRO, came in chat): 5 claims, 1 real bug (#4, fixed
+v8.55), 2 measured and refuted (#1, #3), 1 measured design (#5 flat LETHAL_REACH), 1 open lead (#2, R2's probe); a second filing of round 3 (another session, a5d4fb7, archived) adds Bravo 2 + Fai 1 lethal under-blocks to read in R5. Round 4 (v8.55, PRO): ask the user to paste them.
+**R2 plan:** Gemini #2 says Bravo spends all 4 armour pieces + a hand card on turn 1 at 20 life (27 of 48 games). `tools/matchups.js`'s OVER-BLOCK
+counts HAND cards only (:27 header, the counter near :120), so an iron dump is INVISIBLE to the PILOT verdicts: first add a gear over-block count
+(shown, scored only once checked), then probe Viserai vs Dorinthea, Arakni vs Fai, Lyath vs Kayo, Bravo vs all. The policy: `engine/sparring.js`
+`nextBlocker` :608, iron first `if(incoming >= o.ironAt)` :627 (`ironAt: 4` :75, `handBlockers: 2` :79), the wall `wallOf` :543; a piece is
+"spent" only when it breaks (blade break / battleworn / temper, `GM.gearDef`), so an over-block with a piece that keeps its defence is free. Fix =
+a seat-gated knob as `seatGate` :202 (e.g. iron only up to the leak, or keep armour off a non-lethal turn-1 hit); A/B per CLAUDE.md.
+**PILOT-5's leads, unscheduled:** Bravo's lethal under-blocks fell 7 -> 1 under `SPXKEEPBEST` while wins fell: worth a look in R5 (under-blocks).
+**EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block (`PROMPT-GEMINI.md`). R2's round: PRO.
+**Gemini's other v8.52-53 notes (in chat, for R4, unverified):** the first load flashes the classic menu ("TRAIN AGAINST THE DUMMY") ~2 s before
+play.html · Kayo T1: the Coach names Knucklehead while its rail card sits 67 px off-screen with no scroll cue · a tapped hand card lifts 10 px,
+no zoom · the PITCH tip covers COST/PAID and never explains pitch colours · CHANGE > opens WELCOME/WHO'S PLAYING before the hero grid ·
+the Review's `costWords()` (ui/review.js:149-168) mixes +/- deltas, and RvHand shows names only.
 **A second `Glyphs` lives in `ui/sheets.js` (:226, spans, not the svg):** a near-mirror of `panels.js`'s; fold it into one when either is next touched.
-**EVERY RELAY (user 2026-12-18):** the final report ends with ONE fenced Gemini block (`PROMPT-GEMINI.md`). R1 changes no screen, so its round is the **PRO** lens
-(the computer's mistakes: Bravo as the foe, does it keep a hand that can still pay?). Verify every `[GEMINI …]` report against the code.
-**GEMINI score:** round 1 (v8.52): 4 real, 1 false, 2 not ours. Round 2 (v8.53): 1 real (the shield, fixed v8.54), 0 false (it came in chat, not JUDGE!!). Round 3 (v8.54, PRO, filed 2026-12-19 from chat): Check 1 PASS (the shield, 14x14 inline, 393x852 and 375x548). Then 4 AI findings from `tools/matchups.js bravo kayo,dorinthea,lyath,blaze,fai 3`
-(30 games, 0 refusals/stalls), checked against HEAD 214a591 and filed as R1 INPUT, none yet probed: **(1) REAL by reading:** `wallNow(sd)` (sparring.js :558) calls `wallOf(sd)` with no `g, seat` (call sites :825 :839 :844), so the live wall (`wallOf`'s `defValueNow`) is never used at the reaction step;
-only Lyath is gated (`WALLLIVE_SEATS`), so Lyath is where it bites (Gemini: 95x; Bravo 28x, Dorinthea 19x would need the gate widened) = the carried `SPXWALLLIVE=all` A/B, now with a one-line fix to ride along (`wallNow(sd, g, seat)`). **(2) PLAUSIBLE:** lethal under-blocks, Bravo 2 and Fai 1 deaths holding legal blockers;
-`matchups.js` already counts them ("lethal under-blocks"; Blaze 6 -> 6 in the LIVEKEEP note), so read the 3 deaths first. **(3) DESIGN, not a bug until measured:** `ironAt: 4` (:75) is the trainer-era number the difficulty was built around; burning 3 iron pieces at 20 HP vs a 4-damage hit is a tempo question, A/B `ironAt` per seat only if R1's probe points at it.
-**(4) KNOWN:** `LIVEKEEP_SEATS` is ["blaze"] on purpose ("the other seats are unmeasured"); Bravo 1.3 starved turns/g + 0.6 over-blocks/g, Pummel idle 66% (18% stuck), Zealous Belting idle 53% (10% stuck) = R1's own target and baseline.
-
-**R1 plan:** probe first (PILOT-3's recipe in LESSONS.md: an `observe` over `S.play(g, 4000, {observe})`, both seatings, record hand + blocks at each `starved`
-end of turn; `tools/matchups.js` ~:155 splits it). Likely family: a multi-card block that leaves a dead hand. `engine/sparring.js` `liveWithout` (:1532) judges ONE
-removal; the SPXLIVEKEEP pick is at :668-690, `seatGate` :202, the gate list :235. Fix = judge the block on the hand it LEAVES, seat-gated as `seatGate`; A/B per CLAUDE.md
-(`SPX<GATE>=none` vs `=$h`, 3 seeds, 6-12 if unresolved, then the ladder: 0 refusals/violations/stalls). Starved counts to beat: Enigma 12, Prism 13, Briar 8.
 **Carried from PILOT-1 (unscheduled):** an A/B of `SPXWALLLIVE=all`.
 **Carried from R0 (small, any thread, needs the page deps):** `tools/ui-drive.js --only states` fails at 393x852 ON v8.52 ITSELF (`locator.count: Target page ... closed`
 in the "their turn" pass-through loop, ~:497, 300 iterations); 375x548 / 393x660 / 430x932 pass. Likely a page timeout: cap the loop by time, not count.
 **R0's open items for R4 (critic look-back):** #4 "Next: arsenal" jargon under END TURN · #5 the Review can rank a turn where YOU = the Coach's call · #6 hand-card text ~8 px at rest.
 **W1 bar still NOT MET:** CR ch. 8 ✅ · 19 PILOT verdicts at v8.53 (`grep -c "— PILOT" MATCHUPS.md`) · the user's iPhone lines
-(`docs/TESTER-JOB-AID.md` on main; line 8 is new in v8.53). CEO default: the polish loop runs until the bar is met or the user says "go multiplayer".
-**STANDING CADENCE:** one look-back after every 3 engine threads. Count since R0: none yet (S1 was not an engine thread) → R1, R2, R3 → R4 (critic look-back).
+(`docs/TESTER-JOB-AID.md` on main). CEO default: the polish loop runs until the bar is met or the user says "go multiplayer".
+**STANDING CADENCE:** one look-back after every 3 engine threads. Count since R0: R1 (1 of 3) → R2, R3 → R4 (critic look-back).
 
 **Leftovers (small scenes, any thread):** P12 witness: tap the attack-reaction pump (effects.js ~:6450 `attackRx`, `rx.pump`; one `if(tap) tap(card.name, ["self", rx.pump], "pre", n)` line, engine-side so opus; check `tools/oracle.js` reads a "self" op without a false contradiction) and the arsenal face-up riders (`_arsGA`). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -41,7 +44,7 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (cut, nothing pushed) → R0 P19e ✅ (v8.53) → S1 ✅ (e3429e3) → Gemini shield ✅ (v8.54) → **R1 PILOT-5** → R2 PILOT-6 → R3 PILOT-7 → S2 cache (service worker) → R4 P19f (critic) → R5 PILOT-8 → S3 load on demand → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
+RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (cut, nothing pushed) → R0 P19e ✅ (v8.53) → S1 ✅ (e3429e3) → Gemini shield ✅ (v8.54) → R1 PILOT-5 ✅ (v8.55, wallNow; Bravo left) → **R2 PILOT-6** → R3 PILOT-7 → S2 cache (service worker) → R4 P19f (critic) → R5 PILOT-8 → S3 load on demand → R6 P20 desktop → R7 PILOT-9 → R8 P19g (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial.
 
@@ -50,10 +53,10 @@ Dummy is gone from play.html; every hero gets a tutorial.
 record in state, so the oracle can judge arcane and damage both ways · the tutorial's first tip names the mirror: "it knows your deck as well as you do" · a card-text census for every `hasKw` fire site (J58's class: a card that NAMES a keyword read as HAVING it). · `tools/s2probe.js` as a CI-free nightly: every hero × every knob, a table of movers · a per-hero knob table (each hero's best maxPitch/takeUpTo), the way round 2b found two. · the Review's price as a coaching drill: replay the costliest choice and let the player try again.
 · desktop: a hover zoom on hand cards and keyboard play (Gemini J59; R6) · the Gemini lens as a scheduled nightly once its hit rate holds.
 
-**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 139: none new; J59 J60 `fixed` in v8.53). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
+**FIRST, EVERY SESSION:** `node tools/reports.js --status new` (at handoff 140: none new). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43+J45 (built v8.50, P18; mark `fixed` once the tester has seen job-aid line 7), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = **v8.54** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.54. USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = **v8.55** on main. WIRE_V 63, DATA_VER sage-v19, LOBBY_V 5. Server v8.55. USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).
