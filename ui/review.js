@@ -62,7 +62,8 @@ function choicesOf(rec, env){
   var out = [];
   for(var i = 0; i < rec.actions.length; i++){
     var x = rec.actions[i];
-    if(x.s === SEAT && !J.pendingOf(g) && J.waitingOn(g) === SEAT){
+    /* J93: a concede ends the game; it is a choice to stop, never a move the Coach prices against its call */
+    if(x.s === SEAT && x.a && x.a.t !== "concede" && !J.pendingOf(g) && J.waitingOn(g) === SEAT){
       var m = J.moves(g, SEAT) || [];
       if(m.length > 1) out.push({i: i, turn: g.turn | 0, mine: g.turnPlayer === SEAT, state: g, you: x.a});
     }

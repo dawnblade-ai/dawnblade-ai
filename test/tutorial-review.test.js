@@ -208,3 +208,15 @@ test("J89 (v8.66): a pass while the player may block reads \"Don't block\"; a pa
   assert.equal(RV.passWords(env, elsewhere.state, {t: "pass"}, "Pass"), "Pass");
   assert.equal(RV.passWords(env, blockAt.state, {t: "defend", uid: 1}, "Block with X"), "Block with X");
 });
+
+test("J93 (v8.67): a concede is never a choice the Review prices; the moves before it still are", () => {
+  /* the steady game cut at its 40th own move, then the player concedes there */
+  const cut = [];
+  let mine = 0;
+  for(const x of steady.actions){ if(x.s === 0 && ++mine > 40) break; cut.push(x); }
+  const rec = {...steady, actions: cut.concat([{s: 0, a: {t: "concede"}}])};
+  const ms = RV.moments(rec, env);
+  assert.ok(ms.length > 0, "the moves before the concede are still choices");
+  assert.ok(ms.every(m => m.you.t !== "concede"), "the concede is not one of the player's choices");
+  assert.strictEqual(ms[ms.length - 1].i < rec.actions.length - 1, true);
+});
