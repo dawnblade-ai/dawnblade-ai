@@ -17,7 +17,7 @@
 /* §3's table. `cr`: the rules it rests on (verbatim from data/cr.js); `line`: what the player reads */
 var TIPS = [
   {key: "ap", title: "Action points", cr: ["4.3.2", "1.13.2"],
-    line: "Each of your turns starts with one action point. An attack or an action spends it."},
+    line: "Each of your turns starts with one action point (the gold diamond above your hand). An attack or an action spends it. To play a card: tap it, then hold the big button."},
   {key: "pitch", title: "Paying: pitch a card", cr: ["1.14.3", "4.4.3c"],
     line: "Pay by pitching: a card's pitch value is the resources it makes. It goes to your pitch zone, and under your deck at the end of the turn."},
   {key: "goagain", title: "Go again", cr: ["7.6.2", "1.13.2a"],

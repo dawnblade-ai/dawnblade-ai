@@ -1,3 +1,16 @@
+## v8.53 — R0: the newbie look-back and Gemini's verified UI fixes
+
+- **A quick tap on a hold button now says "Hold" (J59, Gemini round 1; the newbie lens).** A tap that does not fire flashes "Hold" on
+  the button for a moment, and every hold button is named "Hold to <its label>" (title and aria-label). The J42 lift-swallow is untouched.
+- **The first tip teaches the gesture (REVIEW-8 #1).** "Each of your turns starts with one action point (the gold diamond above your
+  hand)... To play a card: tap it, then hold the big button." Nothing in the Tutorial said how to play a card before.
+- **The Rules sheet draws its glyphs (J59, verified).** `{d}` `{r}` `{p}` in a keyword's printed text were raw braces; now the same
+  glyphs the hero sheet uses (20 rows carry them).
+- **Reorder arrows centred (J60 §4); a brass focus ring on every channel button, the cream primary included (J60 §2).** Enter and
+  Space on the focused primary act at once (J60 §3: it already did; now a drive proves it).
+- Guards: `tools/ui-drive.js` channel + states drives, `tools/ui-flow-drive.js` journey, `test/tutorial-tips.test.js` (each
+  sabotaged and seen to fail). UI only: no engine, parser, AI or server-logic change; WIRE_V 63, DATA_VER sage-v19.
+
 ## v8.52 — PILOT-2: Blaze keeps a turn it can pay for
 
 - **Blaze stops blocking away its fuel (MATCHUPS: four PILOT losses, the starved turn the error counted most).** Blaze's Wizard

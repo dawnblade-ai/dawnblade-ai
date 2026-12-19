@@ -18,6 +18,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 5 | Open the site in a **private tab** (so it forgets you) and play until your first card lands. | It took under about 10 taps and you never had to guess what to do. | v8.37 |
 | 6 | Play **Dorinthea** against **Lyath** (Lyath is the computer). Swing Dawnblade, your sword, at her early on. | Lyath blocks with just enough armour to stop the hit, not every piece she has plus a card from her hand. | v8.49 |
 | 7 | Play any game and attack, or answer the computer's attack with a card. Watch the middle of the screen. | Numbered dots along the top show each card on the chain (gold = yours, purple = theirs, the newest ringed red; "2 resolves first" says which goes first). A red band just above the attacking card points DOWN at you when it's your move and UP at them when it's theirs. Neither covers the card's text, your hand or the step label. | v8.51 |
+| 8 | Start the **Tutorial** (title screen). Tap a card, then **tap the big button once, quickly**, then **press and hold** it. | The quick tap makes the button say **Hold** for a moment; holding plays the card. The first tip names the gold diamond and says "tap it, then hold the big button". | v8.53 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.

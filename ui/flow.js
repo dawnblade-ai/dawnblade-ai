@@ -443,7 +443,7 @@ function Rules(p){
       <div class="mh"><h2>The rules</h2><span class="chip br">Keywords</span><button class="ib dk" aria-label="Close" data-tap data-b="rules-close" onClick=${p.onClose}><${Ico} n="x"/></button></div>
       <div class="mb rl-list" data-b="rules-list">
         <p class="rl-intro">The keywords you will meet, as the Comprehensive Rules write them.</p>
-        ${rows.map(function(r){ return html`<div class="rl"><b>${r.n}</b><i>CR ${r.r}</i><p>${r.t}</p></div>`; })}
+        ${rows.map(function(r){ return html`<div class="rl"><b>${r.n}</b><i>CR ${r.r}</i><p>${root.DawnUIPanels && root.DawnUIPanels.Glyphs ? html`<${root.DawnUIPanels.Glyphs} s=${r.t}/>` : String(r.t == null ? "" : r.t).replace(/\{([a-z])\}/gi, "$1")}</p></div>`; })}
         ${rows.length ? null : html`<p class="rl-intro">The rules are not loaded.</p>`}
       </div></div></div></div>`;
 }

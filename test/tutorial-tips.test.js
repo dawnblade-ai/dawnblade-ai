@@ -15,6 +15,12 @@ for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBu
 const env = {...W, ...E, DAWN_POOL: require("../data/pool.js")};
 const mem = () => { const m = {}; return {get: k => k in m ? m[k] : null, set: (k, v) => { m[k] = String(v); }}; };
 
+/* R0 (REVIEW-8 #1): the newbie's first tip teaches the one gesture the game needs — tap a card, then HOLD the big button (J59) — and names the diamond */
+test("the first tip says how to play a card: tap it, then hold the button; and points at the gold diamond", () => {
+  const ap = TP.TIPS.find(t => t.key === "ap");
+  assert.ok(/tap it, then hold the big button/i.test(ap.line) && /gold diamond/i.test(ap.line), "the ap tip teaches the gesture: " + ap.line);
+});
+
 test("every tip's rule is the pinned CR's own text, and a tip with an unpinned rule does not ship", () => {
   const byN = {}; CR.rows.forEach(r => { byN[r.r] = r; });
   assert.ok(TP.TIPS.length >= 9);

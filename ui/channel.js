@@ -14,7 +14,7 @@
 })(typeof self !== "undefined" ? self : this, function(root){
 
 const P = root.htmPreact || {};
-const html = P.html, useRef = P.useRef, useEffect = P.useEffect;
+const html = P.html, useRef = P.useRef, useEffect = P.useEffect, useState = P.useState;
 
 /* the charge a hold needs, in ms, after the page's scale (a drive's 0 makes every channel a tap) */
 function scaled(ms){
@@ -53,6 +53,9 @@ if(root.document && root.document.addEventListener){
 function ChannelButton(p){
   const r = useRef({t: 0, id: null, el: null, fired: 0});
   const R = r.current;
+  /* J59: a quick tap on a hold button answers "Hold" for a moment, so a first-time player learns the gesture (the tap still does nothing) */
+  const [hint, setHint] = useState(false);
+  useEffect(() => () => { if(R.ht) root.clearTimeout(R.ht); }, []);
   const stop = () => { if(R.t){ root.clearTimeout(R.t); R.t = 0; } R.id = null; if(R.el){ R.el.classList.remove("charging"); R.el.style.removeProperty("--ch-ms"); } };
   useEffect(() => stop, [p.armKey]);
   useEffect(() => stop, []);
@@ -74,10 +77,14 @@ function ChannelButton(p){
     if(!ms) return p.onFire();
     /* a keyboard activation has no pointer behind it (detail 0): it is deliberate, it fires */
     if(e.detail === 0 && Date.now() - R.fired > 400) return p.onFire();
+    /* a pointer click that did not fire (a tap, not a hold): say how */
+    if(e.detail > 0 && Date.now() - R.fired > 800){ setHint(true); if(R.ht) root.clearTimeout(R.ht); R.ht = root.setTimeout(() => { R.ht = 0; setHint(false); }, 1100); }
   };
-  return html`<button class=${p.cls + (ms ? " chan" : "")} data-tap data-b=${p.b} data-hold=${ms || undefined} disabled=${p.disabled} aria-disabled=${p.ariaDisabled}
+  const word = typeof p.label === "string" ? p.label : "";
+  const say = ms && word ? "Hold to " + word : undefined;
+  return html`<button class=${p.cls + (ms ? " chan" : "")} data-tap data-b=${p.b} data-hold=${ms || undefined} title=${say} aria-label=${say} disabled=${p.disabled} aria-disabled=${p.ariaDisabled}
     onPointerDown=${down} onPointerUp=${up} onPointerCancel=${up} onPointerLeave=${up} onClick=${click} onContextMenu=${e => e.preventDefault()}>
-    <i class="chfill" aria-hidden="true"></i><span class=${"chlab" + (p.sub ? " two" : "")}>${p.label}${p.sub ? html`<small class="chsub">${p.sub}</small>` : null}</span></button>`;
+    <i class="chfill" aria-hidden="true"></i><span class=${"chlab" + (p.sub && !hint ? " two" : "")}>${hint ? "Hold" : p.label}${p.sub && !hint ? html`<small class="chsub">${p.sub}</small>` : null}</span></button>`;
 }
 
 return {ChannelButton, scaled, cue};

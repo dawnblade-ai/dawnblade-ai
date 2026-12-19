@@ -515,6 +515,11 @@ async function runStates(pw, browser, engine, vp, opts){
         if(o0.length > 1){
           const b0 = await P.locator('[data-b="ord-right"]').count() ? await P.locator('[data-b="ord-right"]').boundingBox() : null;
           ask(b0 && b0.width >= 44 && b0.height >= 44, "J36: no reorder arrow on the refusal plate (" + JSON.stringify(b0) + ")");
+          /* J60 §4: the ‹ › glyph's own box sits at the button's centre, within 2 px both ways */
+          for(const id of ["ord-left", "ord-right"]){
+            const m = await P.evaluate(id => { const b = document.querySelector('[data-b="' + id + '"]'); if(!b) return null; const r = document.createRange(); r.selectNodeContents(b);
+              const g = r.getBoundingClientRect(), k = b.getBoundingClientRect(); return { dx: (g.left + g.width / 2) - (k.left + k.width / 2), dy: (g.top + g.height / 2) - (k.top + k.height / 2) }; }, id);
+            ask(m && Math.abs(m.dx) <= 2 && Math.abs(m.dy) <= 2, "J60: the " + id + " glyph is off-centre " + JSON.stringify(m)); }
           if(b0){ await P.locator('[data-b="ord-right"]').click(); await P.waitForTimeout(120);
             const o1 = await order(), want = o0.slice(); want[0] = o0[1]; want[1] = o0[0];
             ask(JSON.stringify(o1) === JSON.stringify(want), `J36: the right arrow made ${JSON.stringify(o1)}, want ${JSON.stringify(want)}`);
@@ -1057,7 +1062,10 @@ async function runChannel(pw, browser, engine, vp, opts){
     const pr = P.locator('.hub [data-b="primary"]');
     const hold = async ms => { const b = await pr.boundingBox(); await P.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await P.mouse.down();
       await P.waitForTimeout(Math.min(ms, 250)); const mid = await pr.evaluate(e => ({ charging: e.classList.contains("charging"), w: (e.querySelector(".chfill") || {}).getBoundingClientRect ? e.querySelector(".chfill").getBoundingClientRect().width : 0 }));
-      await P.waitForTimeout(Math.max(0, ms - 250)); await P.mouse.up(); await P.waitForTimeout(150); return mid; };
+      await P.waitForTimeout(Math.max(0, ms - 250)); await P.mouse.up(); await P.waitForTimeout(150);
+      /* J59: a press that did not fire answers "Hold" for a moment (read it here, then let it clear so later reads see the real label) */
+      mid.after = (await pr.innerText()).trim(); mid.aria = await pr.getAttribute("aria-label");
+      if(ms < 1000) await P.waitForTimeout(1100); return mid; };
     const turn0 = await P.evaluate(() => DawnUIApp.session().state().turn);
     ask(/^end turn$/i.test(await primaryText(P)), "CH: the primary should read End turn (" + await primaryText(P) + ")");
     ask(+(await pr.getAttribute("data-hold")) === 1000 && await P.locator('.hub [data-b="primary"].careful').count() === 1, "CH: End turn with plays left should ask 1000 ms (J45), purple (" + await pr.getAttribute("data-hold") + ")");
@@ -1067,6 +1075,9 @@ async function runChannel(pw, browser, engine, vp, opts){
     ask(+(await pr.getAttribute("data-hold")) === 1000, "CH: a selected play should ask 1000 ms (" + await pr.getAttribute("data-hold") + ")");
     let mid = await hold(400);
     ask(mid.charging, "CH: a held play button does not show its charge (.charging)");
+    ask(/^hold$/i.test(mid.after), "CH: a quick press on a hold button should say Hold (" + mid.after + ") (J59)");
+    ask(/^hold to /i.test(mid.aria || ""), "CH: a hold button should be named 'Hold to <label>' (" + mid.aria + ") (J59)");
+    ask(/^hold to /i.test(await pr.getAttribute("title") || ""), "CH: a hold button should carry the same words as its title (J59)");
     ask(!(await P.evaluate(() => { const s = DawnUIApp.session().state(); return !!(s.pending || s.pend || (s.stack || []).length); })), "CH: a 0.4 s press fired a 1 s play");
     /* J42 (v7.79): the lift after a fire makes a click; it must reach nothing (it opened the menu under a closed pay sheet) */
     await P.evaluate(() => { window.__lift = 0; document.addEventListener("click", () => { window.__lift++; }); });
@@ -1089,6 +1100,24 @@ async function runChannel(pw, browser, engine, vp, opts){
       ask(await P.evaluate(t => { const s = DawnUIApp.session().state(); return s.turn !== t || s.phase !== "action"; }, turn0), "CH: a 1.25 s hold did not end the turn");
       res.notes.push("CH play 1 s · end turn 1 s (J45)");
     } else res.diffs.push("CH: the play left no End turn to hold (" + await primaryText(P) + ")");
+    /* J60: a REAL Enter / Space on the focused primary acts at once (a keyboard press is deliberate) — a new game each, nothing held;
+       and the focus ring reads: a brass outline outside the pill (J60 §2) */
+    await a.context.close(); a = null;
+    for(const key of ["Enter", "Space"]){
+      a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${MATCH.hero}&foe=${MATCH.foe}&seed=${MATCH.seed}&pace=0&channel=1` + UNASKED, errors, opts.art);
+      const K = a.page; await K.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); await settle(K);
+      await K.locator(".handrow .cd.hand.ready").first().click(); await K.waitForTimeout(120);
+      const snap = () => K.evaluate(() => { const s = DawnUIApp.session().state(); return JSON.stringify([s.turn, s.phase, s.sides[0].hand.length, !!s.pending, (s.stack || []).length]); });
+      const before = await snap();
+      await K.locator('.hub [data-b="primary"]').focus(); await K.keyboard.press(key); await K.waitForTimeout(250);
+      ask(await snap() !== before, "CH: a real " + key + " on the focused primary did nothing (J60)");
+      if(key === "Enter"){
+        const ring = await K.evaluate(() => { const e = document.querySelector('.hub [data-b="primary"]'); if(!e) return null; const c = getComputedStyle(e); return { style: c.outlineStyle, w: parseFloat(c.outlineWidth), off: parseFloat(c.outlineOffset), vis: e.matches(":focus-visible") }; });
+        ask(!ring || !ring.vis || (ring.style === "solid" && ring.w >= 2 && ring.off >= 2), "CH: the primary's focus ring is missing or hugs the pill " + JSON.stringify(ring) + " (J60)");
+      }
+      await a.context.close(); a = null;
+    }
+    res.notes.push("J59 Hold hint · J60 Enter/Space/ring");
   } catch(e){ res.bad.push("drive error: " + String(e && e.message || e).split("\n")[0]); }
   if(a) await a.context.close();
   errors.forEach(e => res.bad.push(e));

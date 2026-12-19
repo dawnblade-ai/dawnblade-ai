@@ -869,6 +869,11 @@ async function journey(pw, browser, engine, vp, o){
     await tapB(page, "gear"); await need('[data-b="menu-sheet"]', "the gear opens the menu"); await tapB(page, "menu-close");
     await tapB(page, "rules"); await need('[data-b="rules-list"]', "Learn the rules opens the CR's keywords");
     if(!(await page.evaluate(() => document.querySelectorAll(".rl").length > 10))) bad.push("the rules sheet lists too few keywords");
+    /* J59: a printed {d} / {r} / {p} is a glyph on the Rules sheet, never raw braces */
+    const rl = await page.evaluate(() => { const L = document.querySelector('[data-b="rules-list"]'), rows = (window.DAWN_CRKW && window.DAWN_CRKW.rows) || [], want = rows.filter(r => /\{d\}/.test(r.t)).length;
+      return { braces: /[{}]/.test(L.innerText), d: [...L.querySelectorAll(".rl")].filter(e => e.querySelector(".gl-d")).length, want }; });
+    if(rl.braces) bad.push("the rules sheet prints raw {tokens} (J59)");
+    if(rl.want && rl.d < rl.want) bad.push("the rules sheet draws " + rl.d + " defence glyphs, want " + rl.want + " (J59)");
     await tapB(page, "rules-close");
     /* THE OPENING (Alpha M7b): a raw first visit passes WHO once on its way to the select; the select's FIGHT seats the chosen order */
     await tapB(page, "play"); await need('[data-b="who"]', "SINGLE PLAYER on a raw first visit asks who is playing");

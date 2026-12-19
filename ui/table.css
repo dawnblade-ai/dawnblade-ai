@@ -224,7 +224,7 @@ html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:
 /* REORDER (ALPHA §5): two arrows over the selected hand card's name, 44 px targets; the plate itself lets touches through */
 .ord{position:absolute;left:0;bottom:34px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
 .ord.l{transform:none}
-.ordb{min-width:44px;height:44px;border:0;border-radius:22px;background:var(--mat-2);color:var(--ink-0);font:800 24px/44px var(--f-display);box-shadow:var(--e2),inset 0 0 0 1.5px var(--rail);touch-action:manipulation}
+.ordb{min-width:44px;height:44px;border:0;border-radius:22px;background:var(--mat-2);color:var(--ink-0);font:800 24px/1 var(--f-display);display:grid;place-items:center;padding:0;box-shadow:var(--e2),inset 0 0 0 1.5px var(--rail);touch-action:manipulation}
 .ordb:disabled{opacity:.35}
 
 @media (min-width:414px){.centre .hit .n{font-size:34px;line-height:40px}}
@@ -406,6 +406,8 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .btn .chsub{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 11px/13px var(--f-mono);letter-spacing:.02em;text-transform:none;opacity:.78;margin-top:1px}
 .btn.charging .chfill,.sh-btn.charging .chfill{animation:chfill var(--ch-ms,1000ms) linear forwards}
 .btn.fired .chfill,.sh-btn.fired .chfill{transform:scaleX(1);opacity:.4;animation:chdone .26s ease-out forwards}
+/* J60: a keyboard's focus reads on every button the channel draws (the cream primary too): a brass ring OUTSIDE the pill, never inside it */
+.btn:focus-visible,.sh-btn:focus-visible,.ordb:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @keyframes chfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes chdone{from{opacity:.45}to{opacity:0}}
 /* a card being held for its preview (1 s): a ring gathers after the first 150 ms, so a tap never flashes it */
