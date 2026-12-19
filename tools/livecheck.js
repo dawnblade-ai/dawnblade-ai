@@ -2,7 +2,7 @@
 /* ============================================================
    tools/livecheck.js — THE CEO'S POST-DEPLOY CHECK (v6.28). Run it after a push of `main`, or any time.
 
-     node tools/livecheck.js [--url <page>] [--actions 20] [--throttle 1] [--json]
+     node tools/livecheck.js [--url <page>] [--actions 20] [--throttle 1] [--json] [--load-only]
 
    Nothing is served locally: the LIVE page, its scripts and its CDNs, the live function, the real Realtime socket.
    (a) fetches the live page: its APP_VER and DATA_VER, and every <script src> it names must answer 200;
@@ -57,7 +57,9 @@ const fetchT = (u, o) => fetch(u, { ...(o || {}), signal: AbortSignal.timeout(30
 /* ---------------- (a) the live page and every script it names ---------------- */
 async function pageAndScripts(){
   const res = await fetchT(PAGE_URL + (PAGE_URL.includes("?") ? "&" : "?") + "livecheck=" + Date.now());
-  const html = await res.text();
+  let html = await res.text();
+  /* S6: a page that names no APP_VER (play.html, or tools/site.js's folder served by itself) keeps it in ui/data.js: read that too */
+  if(res.status === 200 && !/window\.APP_VER\s*=/.test(html)){ try { const d = await fetchT(new URL("ui/data.js", PAGE_URL).href); if(d.status === 200) html += "\n" + await d.text(); } catch(_){} }
   if(!row(res.status === 200 && html.length > 1000, "live page answers 200", PAGE_URL + " " + res.status + ", " + html.length + " bytes")) return null;
   const app = (html.match(/window\.APP_VER\s*=\s*"([^"]+)"/) || [])[1], data = (html.match(/window\.DATA_VER\s*=\s*"([^"]+)"/) || [])[1];
   const cfgSrc = (html.match(/window\.SERVER_TABLE\s*=\s*(\{[^}]*\});/) || [])[1];
@@ -418,7 +420,8 @@ if(require.main === module) (async () => {
   console.log("livecheck " + PAGE_URL + "  (" + new Date().toISOString() + ")");
   const p = await pageAndScripts().catch(e => { row(false, "live page fetch", String(e && e.message || e)); return null; });
   const cfg = await health(p).catch(e => { row(false, "function health", String(e && e.message || e)); return null; });
-  if(p) await twoPhones({ ...p, cfg: p.cfg }, cfg).catch(e => row(false, "two-phone check", String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")));
+  if(process.argv.includes("--load-only")) console.log("      (--load-only: the two-phone drive is skipped; it plays the classic board, which tools/site.js does not ship)");
+  else if(p) await twoPhones({ ...p, cfg: p.cfg }, cfg).catch(e => row(false, "two-phone check", String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")));
   else row(false, "two-phone check", "skipped: no live page");
   console.log((R.st.failed ? "FAILED: " + R.st.failed + " check(s)" : "ALL PASS") + "  in " + Math.round((Date.now() - t0) / 1000) + " s");
   if(JSON_OUT) console.log("JSON " + JSON.stringify(out));
