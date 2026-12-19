@@ -1266,6 +1266,9 @@ async function sideboardFor(pw, browser, engine, vp){
     if(cut.first !== 1 || !cut.b || !Object.keys(cut.b.cuts || {}).length) bad.push("the deal did not wear going 2nd's board: " + JSON.stringify(cut));
     await drive(page, ["menu", "concede", "continue"]); await need('[data-b="result-pad"]', "the result pad");
     const nb = await q(() => { const e = document.querySelector('[data-b="note"]'); if(!e) return null; const r = e.getBoundingClientRect(); return [r.width, r.height, r.top >= 0 && r.right <= innerWidth]; });
+    /* J85 (v8.68): the note button sits in the pad's own button row, never on the paper (the foe's portrait) */
+    const nbOn = await q(() => { const e = document.querySelector('[data-b="note"]'), p = document.querySelector(".f7 .paper"); if(!e || !p) return null; const a = e.getBoundingClientRect(), b = p.getBoundingClientRect(); return { inRow: !!e.closest(".acts2"), overPaper: a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top }; });
+    if(!nbOn || !nbOn.inRow || nbOn.overPaper) bad.push("the result pad's note button is not in the button row, or sits on the paper: " + JSON.stringify(nbOn));
     if(!nb || nb[0] < 44 || nb[1] < 44 || !nb[2]) bad.push("the result pad's note button is missing, small or off screen: " + JSON.stringify(nb));
     else {
       await tapB(page, "note"); await need('[data-b="note-sheet"]', "the note sheet opens");

@@ -433,7 +433,7 @@ html[data-band=compact] .stage.fl .pr .foot{padding-top:6px;padding-bottom:10px}
 .stage.fl .f1 .mark .blade{position:absolute;left:0;right:0;top:calc(var(--wm)*.86 + 2px);height:22px;filter:drop-shadow(0 0 7px rgba(242,198,110,.7))}
 .stage.fl .f1 .mark .w2{top:calc(var(--wm)*.86 + 26px)}
 .stage.fl .f1 .shade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to top,rgba(10,14,16,.92),transparent)}
-.stage.fl .f1 .tag{flex:none;padding:0 var(--gut);font:var(--t-body);color:var(--ink-1);height:22px}
+.stage.fl .f1 .tag{flex:none;padding:0 var(--gut);font:var(--t-body);font-size:min(15px,3.4vw);color:var(--ink-1);min-height:22px}   /* J92 (v8.68): one line at 375-430 px; on a narrower box a second line pushes the hero band down instead of spilling onto it */
 .stage.fl .f1 .band{position:relative;flex:1;min-height:96px;margin:4px 0 10px}
 .stage.fl .f1 .cta{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 0 0}
 .stage.fl .f1 .cta .btn{width:248px;height:56px;font-size:26px}
@@ -507,7 +507,7 @@ html[data-band=compact] .stage.fl .f1 .tag{display:none}
 .stage.fl .f4 .gnote .lab{display:block;color:var(--brass)}
 .stage.fl .f4 .gnote p{margin:2px 0 0;font:400 13px/16px var(--f-text);color:var(--ink-0);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 /* M8: the result pad's note button (top right, off the thumb row: it is not a way out) and its sheet, above the pad's buttons */
-.stage.fl .f7 .gnb{position:absolute;right:var(--gut);top:12px;z-index:var(--z-sheet)}
+.stage.fl .f7 .acts2 .row .gnb{align-self:center}   /* J85 (v8.68): a third control in the pad's own row; it used to sit ON the foe's portrait */
 .stage.fl .f7 .scrim.gns{top:0;z-index:calc(var(--z-menu) - 1)}
 .stage.fl .f7 .sheet.gns{z-index:var(--z-menu)}
 .stage.fl .gns .mb{padding:0 16px}
@@ -587,5 +587,5 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
   .stage.fl.ov .tut-primer, .stage.fl.ov .tut-start, .stage.fl.ov .tut-rail { left: max(10px, calc(50% - 240px)); right: max(10px, calc(50% - 240px)) }
   .stage.fl .f7 .paper { left: max(10px, calc(50% - 240px)); right: max(10px, calc(50% - 240px)) }
   .stage.fl .f7 .acts2 { left: max(0px, calc(50% - 250px)); right: max(0px, calc(50% - 250px)) }
-  .stage.fl .f7 .gnb { right: max(var(--gut), calc(50% - 240px + var(--gut))) }
+  .stage.fl .f7 .sheet.rvs { left: max(0px, calc(50% - 240px)); right: max(0px, calc(50% - 240px)) }   /* J94 (v8.68): the Review is the same 480 px column as the pad */
 }

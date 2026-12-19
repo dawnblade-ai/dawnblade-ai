@@ -57,7 +57,7 @@ const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)
     ok(tb.w <= 440 && Math.abs(tb.x + tb.w / 2 - tb.vw / 2) <= 2, "desktop: the first-time tip is a centred card, not a full-width bar (" + Math.round(tb.w) + " px wide)");
     for(const [n, cls, html, sel] of [["tutorial primer", "stage fl ov", '<div class="tut-primer"><h2>H</h2></div>', ".tut-primer"], ["tutorial start button", "stage fl ov", '<button class="tut-start btn">Go</button>', ".tut-start"],
         ["tutorial rail", "stage fl ov", '<div class="tut-rail"><button class="tut-log">x</button></div>', ".tut-rail"],
-        ["result paper", "stage fl", '<div class="scr f7"><div class="frame"><div class="paper"></div></div></div>', ".paper"], ["result buttons", "stage fl", '<div class="scr f7"><div class="frame"><div class="acts2"><button class="btn">x</button></div></div></div>', ".acts2"]]){
+        ["result paper", "stage fl", '<div class="scr f7"><div class="frame"><div class="paper"></div></div></div>', ".paper"], ["result buttons", "stage fl", '<div class="scr f7"><div class="frame"><div class="acts2"><button class="btn">x</button></div></div></div>', ".acts2"], ["review sheet", "stage fl", '<div class="scr f7"><div class="frame"><div class="sheet rvs"></div></div></div>', ".sheet.rvs"]]){
       const cb = await colBox(page, cls, html, sel);
       ok(cb.w <= 520 && Math.abs(cb.x + cb.w / 2 - cb.vw / 2) <= 2, "desktop: the " + n + " is a centred phone-width column (" + Math.round(cb.w) + " px wide)");
     }
