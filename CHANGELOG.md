@@ -1,3 +1,16 @@
+## v8.55 — R1 PILOT-5: Bravo's starved turns probed; the reaction-step wall reads live defence (Gemini round 3, pro lens, verified)
+
+- **The AI's reaction-step wall reads each blocker's live defence where SPXWALLLIVE is on (Lyath).** `wallNow` called `wallOf(sd)`
+  without the state, so the live wall PILOT-1 built for the defend step was off at the reaction step: Lyath undercounted her Blade
+  Beckoner pieces against a weapon attack when deciding on a defence reaction. Measured (Lyath's seat, tourney seeds 0-23, 384
+  games): wins 85 -> 87; 0 refusals, violations, stalls. Other seats unchanged (the gate is off for them). Drill: `test/linknow.test.js`
+  (sabotaged: fails).
+- **PILOT-5 (Bravo's starved turns), measured and left, no Bravo change:** probe (Enigma/Prism/Briar, 3 seeds, both seats and orders):
+  63 starved ends of turn in 36 games, 30 after a 2+ card block; the equal-defence tie spent the BLUE (lower power). A/B on Bravo's seat
+  (tourney seeds 0-47, 768 games; matchups 6 seeds): `SPXKEEPBEST` (keep the best affordable play) 496 -> 480 wins, starved/g 1.2 -> 1.0,
+  lethal under-blocks 7 -> 1; `SPXLIVEKEEP=bravo` 246 -> 224 of 384; `SPXWALLLIVE=bravo` 246 -> 245. None ships (LESSONS.md "PILOT-5").
+  WIRE_V 63, DATA_VER sage-v19.
+
 ## v8.54 — the Rules sheet's shield sits in its line (Gemini round 2, newbie lens, verified)
 
 - **The defence shield on the Rules sheet is inline and clear.** Battleworn, Temper, Guardwell and Fragment drew `{d}` as a pale-blue

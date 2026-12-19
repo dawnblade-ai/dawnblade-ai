@@ -554,8 +554,12 @@ function wallOf(sd, g, seat){
 
 /* THE WALL AT THE REACTION STEP: declared blockers plus the printed defence of
    every defence reaction already played this link, which is exactly what the
-   damage step will total (`judge.strike` adds `blockRx` to the wall). */
-const wallNow = sd => wallOf(sd) + (sd.blockRx || []).reduce((t, l) => t + ((l && l.def) || 0), 0);
+   damage step will total (`judge.strike` adds `blockRx` to the wall). With the state (PILOT-5, Gemini round 3's find) the
+   declared blockers count at their live defence where SPXWALLLIVE is on, as at the defend step: the bare `wallOf(sd)` read
+   the printed figure here, so Lyath's reaction step undercounted her Blade Beckoner pieces against a weapon attack.
+   MEASURED (Lyath's own seat, tourney seeds 0-23, 384 games, without vs with): wins 85 -> 87 (48 -> 48, 37 -> 39); 0 refusals,
+   violations, stalls. The other seats read the printed figure as before. */
+const wallNow = (sd, g, seat) => wallOf(sd, g, seat) + (sd.blockRx || []).reduce((t, l) => t + ((l && l.def) || 0), 0);
 
 /* THE FOE'S REACH (SPXLETHAL, v7.48, M10's finding): what an attacker still holding a card can add to a link after
    the wall is declared — an attack reaction, a hero's pump. `tools/matchups.js` counted the rule pilot dying to a
@@ -822,7 +826,7 @@ function reaction(g, seat){
      (noise); the seats with no defence reaction unchanged to the game. Sample's lethal under-blocks 34 -> 25. */
   const incoming = Math.max((g.pend && g.pend.total) || 0,
     defending && rxLiveOn(g, seat) ? ((J.linkNow(g) || {}).power || 0) : 0);
-  if(pick && defending && wallNow(sd) >= incoming)
+  if(pick && defending && wallNow(sd, g, seat) >= incoming)
     return tag("rxHold", {t: "pass"});
   /* THE ONE THAT STOPS THE WHOLE LEAK, IF ONE DOES (trainer QA census). Cheapest first cast
      Big Blue Sky (+2) into a leak of 3, then paid a card for Unmovable (+7) to stop the last
@@ -836,12 +840,12 @@ function reaction(g, seat){
      still get through: first when the ability alone stops the leak (cheaper than a card),
      else after the cards, for whatever leak they leave. `judge.defActGainNow` answers how
      much it adds; `legal` answers whether it can be paid. */
-  const booLeak = defending && booOn(g, seat) ? incoming - wallNow(sd) : 0;
+  const booLeak = defending && booOn(g, seat) ? incoming - wallNow(sd, g, seat) : 0;
   const booGain = booLeak > 0 ? J.defActGainNow(g, seat, "hpow") : 0;
   const boo = booGain > 0 && legal(g, {t: "activate", from: "hero", uid: "hpow"}, seat) ? {t: "activate", from: "hero", uid: "hpow"} : null;
   if(boo && (!pick || booGain >= booLeak)) return tag("rxBoo", boo);
   if(pick && defending && fitOn(g, seat)){
-    const leak = incoming - wallNow(sd);
+    const leak = incoming - wallNow(sd, g, seat);
     const cov = drCutOn(g, seat) ? new Map(J.drCoverNow(g, seat).map(x => [x.uid, drCover(g, seat, x)])) : null;
     const covOf = x => cov && cov.has(x.c.uid) ? cov.get(x.c.uid) : num(x.c, "def");
     const fit = legalRx.filter(x => covOf(x) >= leak)

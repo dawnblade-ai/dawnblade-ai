@@ -116,6 +116,22 @@ test(gate("J24: Blade Beckoner is worth +1{d} against a weapon attack — on the
   assert.equal(ln.wall, worn + 1, "and the wall");
 });
 
+/* PILOT-5 (Gemini round 3): the policy's REACTION-STEP wall (`wallNow`) reads the live defence on an SPXWALLLIVE seat, as the
+   defend step's `wallOf` does; called bare it read the printed figure and the seat cast a defence reaction it did not need. */
+test(gate("the policy's reaction-step wall counts Blade Beckoner's +1{d} on a live-wall seat (Lyath), printed elsewhere"), () => {
+  const maps = H.db();
+  P.fxReset();
+  const S = require("../engine/sparring.js");
+  const helm = ent(maps, "Blade Beckoner Helm", 0, 70), worn = G.gearDef(helm);
+  const g = H.state({name: "Atk", hand: []}, {name: "Def", hp: HP, gear: [helm]}, {turn: 3, actor: 1, turnPlayer: 0});
+  const at = k => ({...g, phase: "action", step: "reaction", pend: {card: {name: "A Sword", power: 3, ty: ["Weapon"]}, total: 3, from: "weapon"},
+    sides: g.sides.map((sd, i) => i === 1 ? {...sd, heroKey: k, blockG: [70], blockRx: []} : sd)});
+  const lyath = at("lyath"), kayo = at("kayo");
+  assert.equal(S.wallNow(lyath.sides[1], lyath, 1), worn + 1, "Lyath's reaction-step wall: the helm's live value");
+  assert.equal(S.wallNow(kayo.sides[1], kayo, 1), worn, "a seat off the gate: the printed figure, as before");
+  assert.equal(S.wallNow(lyath.sides[1]), worn, "and the stateless call (the board's fallback) reads the printed figure");
+});
+
 /* M6's J24 row, found this thread: the stage's attack card stamped its PRINTED power beside the forecast. The table model carries
    `chain.pow` = `linkNow.power`, and ui/card.js stamps it at place "chain". */
 test(gate("the stage's attack stamp is the damage step's power (V of the Vanguard: 5, not its printed 3)"), () => {

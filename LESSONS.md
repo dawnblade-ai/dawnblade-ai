@@ -15075,3 +15075,16 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
 - **What survives is real:** the true starved turn leads the 19: Bravo 12/13/8 starved in its three cells, Iyslander 10, Dash 8, Lyath 7,
   Viserai BW 9; over-blocks lead Viserai (12) and Arakni (12). **How to apply:** PILOT-5 starts from Bravo's starved hands (probe as
   PILOT-3's recipe), and judges a multi-card block on the hand it LEAVES, not one removal at a time (`liveWithout`).
+
+## PILOT-5 (2026-12-19, at v8.54 -> v8.55): Bravo's starved turns are the deck's price, not a tie the policy can break
+- **Probe** (`observe` over `S.play`, Bravo vs Enigma/Prism/Briar, 3 seeds, both seats and orders, 36 games): 63 starved ends of
+  turn; 30 followed a 2+ card block, 15 a one-card block, 18 no block; gear in 1. The seen family: of two 3-defence blockers the
+  tie (`num(a,"power") - num(b,"power")`) spent the BLUE (pitch 3, low power), leaving cost-3/4 reds with pitch-1 fuel.
+- **Measured and left (Bravo's seat; tourney seeds 0-47, 768 games; `tools/matchups.js bravo '' 6`):** `SPXKEEPBEST` (equal walls:
+  give up the card whose absence keeps the strongest affordable play, `bestWithout`) wins 496 -> 480 (126/125, 120/117, 123/123,
+  127/115), matchups 56% -> 56%, starved/g 1.2 -> 1.0, lethal under-blocks 7 -> 1. `SPXLIVEKEEP=blaze,bravo` (PILOT-2's gate; Gemini
+  round 3 #3) 246 -> 224 of 384 (starved/g 1.3 -> 0.7: it takes hits to keep fuel and loses the race). `SPXWALLLIVE=lyath,bravo`
+  (Gemini #1) 246 -> 245. None is in the code. **How to apply:** the starved counter is not a Bravo misplay signal: fewer starved
+  turns cost wins twice. Bravo's next lever is not the block tie; look at Gemini #2 (four gear pieces on turn 1, `ironAt` 4) instead.
+- **Shipped (v8.55, Gemini round 3 #4, verified):** `wallNow` passed no state to `wallOf`, so SPXWALLLIVE was off at the reaction
+  step. Lyath's seat, tourney seeds 0-23: 85 -> 87. Gemini #5 (flat `LETHAL_REACH`) is the measured v7.48 design, not a bug.
