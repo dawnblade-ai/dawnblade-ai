@@ -15135,3 +15135,25 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
   Air spare): the SEARCH's wall, not `nextBlocker` (Steady has no such case). Next thread's lead.
 - A PROBE TRAP: a census row's `k` is the DEFENDER and `foe` the attacker, and the game's seat order is the grid's (`k0` from the A list);
   `first` = seed - 7919*s (7919 is odd, so `seed % 2` is wrong). Probe both orders.
+
+## PILOT-9 (2026-12-19, at v8.61, no release): the Sharp short wall is a gamble that pays; the two-pump reach almost never fires
+- THE CASE (handoff 148): game dorinthea-vs-lyath seed 15839 first=1 (`observeGame("dorinthea","lyath",15839,1,true,..)`; the
+  defender is seat 1) T16. Lyath at 2 life walled 4 against Dawnblade's 7, Tension in the Air spare. `laBlockSearch` scored the
+  candidates [all four] v 2, [stop at 4] v 4: in its rollout the seat's own Drag Down (-3) took the 7 to 4 and the wall took 0.
+  The real foe pumped +3 first (10), Drag Down brought it back to 7, Lyath's hero power made the wall 5, the hit killed. The search
+  plays ONE masked deal (`LA.dets` = 1, `SPXLA_K`), and that deal held no pump.
+- TRIED, NOT SHIPPED (SPXLA=all, the hero's seat gated, 3 seeds, 48 games a seat, 816 a side):
+  (a) THE LETHAL FLOOR (SPXBLOCKFLOOR): where the rules' own wall survives the hit + `foeReach` + `hitDmgNow`, the search picks only
+  among sets that do too. Fixes the case; wins 414 -> 400 (9 seats down, 3 up, none up more than 1; Lyath -3, Prism -3).
+  (b) the same floor WITHOUT the reach (the power now + the rider): 414 -> 408 (6 down, 1 up). Every way of forbidding the short
+  wall costs the plans where the seat's own defence reaction (Drag Down) saves the cards: those win more than the deaths lose.
+  0 refusals, violations, stalls in every arm.
+- TRIED, NOT SHIPPED (Steady, SPXREACH2, 12 seeds, 3264 games a side): `foeReach` = TWICE the median pump when P(the foe holds 2+
+  pumps) >= 0.5 (binomial on `foePumpOdds`'s share and held). 1639 -> 1637: it fires in almost no game (a hand of 2-4 cards rarely
+  reads as two pumps). With SPXREACH's 2 (-20), PILOT-8's max pump (0) and this, the pump family has had four cuts; the deaths
+  left are long shots.
+- GEMINI J66/J67's Steady wall=0 deaths (briar v fai / viserai, s=1/3/4): measured at v8.58, BEFORE PILOT-8. Rush of Power's text
+  ("When this hits a hero, deal 1 arcane damage to them") parses as `onHitHero: [["arcane",1]]`, which `judge.hitDmgNow` sums, and
+  at v8.61 no Briar lethal under-block appears in any of those seeds, both orders. Closed by v8.59.
+- NEXT LEAD IF THIS IS EVER REOPENED: not a floor but a wider look. `SPXLA_K=2` (two masked deals at a block point only) prices
+  the gamble instead of banning it; it doubles the block search's cost (phone bound: p95 < 150 ms), so measure `LA.stats` first.
