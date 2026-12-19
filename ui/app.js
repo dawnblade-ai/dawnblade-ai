@@ -317,7 +317,7 @@ function TableScreen(p){
           onShare: t => { try { root.navigator.clipboard.writeText(t); } catch(e){} },
           onNext: ctx && ctx.kind === "camp" ? pk => exit({screen: "f4", mode: "hero", hero: pk.me, foe: pk.foe, kind: "ai", ctx: {kind: "camp", first: !!pk.first, from: ctx && ctx.from || null}, selFirst: !!pk.first, urlFirst: pk.first ? 0 : 1, fixedFoe: null, pre: null, seed: newSeed(), choice: null}) : null,
           onRematch: rematch, onLeave: () => exit({screen: "f1"})}}) : null}
-        review=${tut && s.replay ? {rec: s.replay(), foe: names[1]} : null}
+        review=${(tut || kind === "local") && s.replay ? {rec: s.replay(), foe: names[1]} : null}
         guide=${kind === "local" && s.heroKeys && root.DawnUISession ? {foe: root.DawnUILoadout ? root.DawnUILoadout.foeName(s.heroKeys[1]) : s.heroKeys[1], text: root.DawnUISession.guideNote(root, s.heroKeys[0], s.heroKeys[1]), onSave: t => root.DawnUISession.setGuide(root, s.heroKeys[0], s.heroKeys[1], t)} : null}
         onRematch=${rematch} onNew=${() => exit({screen: "f3", mode: "foe", ctx: null, fixedFoe: null})} onLeave=${() => exit({screen: "f1"})}/>` : null}
     </div></div>`;

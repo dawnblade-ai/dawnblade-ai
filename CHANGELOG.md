@@ -1,3 +1,12 @@
+## v8.65 — R8c, the whole-match look-back (a regular, phone and desktop)
+
+Drove one whole match per size (393x852 and 1280x800: title, Single player, hero, the table to the last life, the result, the Review, the rematch): zero page errors, zero refusals. Three finds, all UI only:
+
+- **The Review follows every Single player match:** it was the tutorial's alone, so a regular never saw "the training sim's crown". The result pad now offers "Review the game" after any match against the computer (`ui/app.js`).
+- **Desktop (J82, J83):** the tutorial's primer, start button and rail and the result pad's paper, buttons and plate keep one phone-width column, centred, instead of a 1260 px bar.
+- **The chain rail's words** ("Chain", "2 links") were 9 px, under the phone's 11 px floor; now 11 px.
+- Guards: `tools/ui-desktop-drive.js` (columns and the rail's size), `tools/ui-flow-drive.js` journey (the Review on the pad); both fail without the fixes.
+
 ## v8.64 — R8b, the regular look-back, part two: Gemini's newbie round (J78–J81) and the desktop leftovers
 
 - **A first Single player goes straight to the heroes (J80; CEO default, user may overrule):** the WHO screen no longer sits between a brand-new player and their first hero. Multiplayer and the title's WHO chip still open it.

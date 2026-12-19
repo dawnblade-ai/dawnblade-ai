@@ -580,3 +580,12 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 
 /* ONE ALPHA BADGE on a wide screen (R6, J59 "duplicate ALPHA badges"): the corner badge carries the version, the stamp is the phone's flourish */
 @media (min-width: 900px) { .stage.fl .f1 .mark .stamp { display: none } }
+
+/* R8c (v8.65; J82, J83): on a wide window the tutorial's cards and the result pad keep one phone-width column, centred (the pad's own
+   gutters grow from the window's middle, so no transform fights the paper's tilt) */
+@media (min-width: 700px) {
+  .stage.fl.ov .tut-primer, .stage.fl.ov .tut-start, .stage.fl.ov .tut-rail { left: max(10px, calc(50% - 240px)); right: max(10px, calc(50% - 240px)) }
+  .stage.fl .f7 .paper { left: max(10px, calc(50% - 240px)); right: max(10px, calc(50% - 240px)) }
+  .stage.fl .f7 .acts2 { left: max(0px, calc(50% - 250px)); right: max(0px, calc(50% - 250px)) }
+  .stage.fl .f7 .gnb { right: max(var(--gut), calc(50% - 240px + var(--gut))) }
+}

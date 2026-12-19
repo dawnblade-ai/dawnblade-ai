@@ -910,7 +910,8 @@ async function journey(pw, browser, engine, vp, o){
     if(!rs.line) bad.push("the result pad: no summary line");
     if(!rs.saved) bad.push('the result pad: no "Saved to your record" chip');
     if(rs.prim.join() !== "rematch") bad.push("the result pad: the one primary should be REMATCH, found [" + rs.prim + "]");
-    steps.push("the result pad: both columns end on a total, saved chip, one primary");
+    if(!await page.evaluate(() => !!document.querySelector('[data-b="result-pad"] [data-b="review"]'))) bad.push("the result pad: a Single player game offers no Review (R8c: the Review is not the tutorial's alone)");
+    steps.push("the result pad: both columns end on a total, saved chip, one primary, the Review");
     await tapB(page, "leave"); await need(".f1", "LEAVE returns to the title");
     /* ALPHA §7 (Alpha M9, v7.45): ONE badge — the title's and the menu's read "ALPHA v<APP_VER>" and draw the same size; the notice is on both */
     const badge = sel => page.evaluate(q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect();

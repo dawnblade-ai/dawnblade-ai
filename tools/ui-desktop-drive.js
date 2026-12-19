@@ -21,6 +21,8 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if(!c) bad++; }
 
 /* R8b: the first-time tip's box, from a stand-in carrying the tip's real selector chain (the live tip needs the primer first) */
 const tipBox = page => page.evaluate(() => { const st = document.createElement("div"); st.className = "stage fl ov"; st.style.cssText = "position:fixed;inset:0;z-index:99999;pointer-events:none"; st.innerHTML = '<div class="tut-tip"><h3>T</h3><p>x</p></div>'; document.body.appendChild(st); const r = st.firstChild.getBoundingClientRect(); const o = { x: r.x, w: r.width, vw: innerWidth }; st.remove(); return o; });
+/* R8c (J82, J83): a stand-in for any overlay/pad block, by the selector chain it really answers; returns its box and the viewport's width */
+const colBox = (page, stageCls, inner, sel) => page.evaluate(([c, h, q]) => { const st = document.createElement("div"); st.className = c; st.style.cssText = "position:fixed;inset:0;z-index:99999;pointer-events:none"; st.innerHTML = h; document.body.appendChild(st); const e = st.querySelector(q); const r = e.getBoundingClientRect(); const o = { x: r.x, w: r.width, vw: innerWidth }; st.remove(); return o; }, [stageCls, inner, sel]);
 async function game(b, vp){
   const errors = [];
   const { page } = await D.openPage(pw, b, "chromium", vp, "file://" + D.PLAY + Q, errors);
@@ -53,6 +55,14 @@ const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)
     ok(await page.evaluate(() => !document.querySelector(".hzoom[data-uid], .hzoom [data-uid], .hzoom[data-b]")), "desktop: the zoom copy carries no data-uid / data-b");
     const tb = await tipBox(page);
     ok(tb.w <= 440 && Math.abs(tb.x + tb.w / 2 - tb.vw / 2) <= 2, "desktop: the first-time tip is a centred card, not a full-width bar (" + Math.round(tb.w) + " px wide)");
+    for(const [n, cls, html, sel] of [["tutorial primer", "stage fl ov", '<div class="tut-primer"><h2>H</h2></div>', ".tut-primer"], ["tutorial start button", "stage fl ov", '<button class="tut-start btn">Go</button>', ".tut-start"],
+        ["tutorial rail", "stage fl ov", '<div class="tut-rail"><button class="tut-log">x</button></div>', ".tut-rail"],
+        ["result paper", "stage fl", '<div class="scr f7"><div class="frame"><div class="paper"></div></div></div>', ".paper"], ["result buttons", "stage fl", '<div class="scr f7"><div class="frame"><div class="acts2"><button class="btn">x</button></div></div></div>', ".acts2"]]){
+      const cb = await colBox(page, cls, html, sel);
+      ok(cb.w <= 520 && Math.abs(cb.x + cb.w / 2 - cb.vw / 2) <= 2, "desktop: the " + n + " is a centred phone-width column (" + Math.round(cb.w) + " px wide)");
+    }
+    /* R8c: the chain rail's labels are 11 px (the phone's floor), on the phone's rules too */
+    ok(await page.evaluate(() => { const st = document.createElement("div"); st.className = "stage fl"; st.style.cssText = "position:fixed;inset:0;pointer-events:none"; st.innerHTML = '<div class="centre"><div class="crail"><div class="row"><span class="tit">Chain</span><span class="nx">2 links</span></div></div></div>'; document.body.appendChild(st); const f = [".tit", ".nx"].map(q => parseFloat(getComputedStyle(st.querySelector(q)).fontSize)); st.remove(); return f.every(x => x >= 11); }), "the chain rail's labels are at least 11 px");
     /* R8b: the reorder chevrons are drawn, centred in their 44 px circles */
     const rd = (await rects(page, ".handrow .cd.hand.ready"))[0];
     if(rd) await page.mouse.click(rd.x + rd.w / 2, rd.y + rd.h / 2);

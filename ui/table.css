@@ -424,13 +424,13 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .crail .row{display:flex;align-items:center;height:18px}
 .crail.l{right:auto;left:var(--gut);align-items:flex-start}
 .crail.ga .tit{display:none}   /* a long chain under a GO AGAIN tag: the title gives way so the links clear the tag */
-.crail .tit{font:var(--t-label);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-right:6px}
+.crail .tit{font:var(--t-label);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-right:6px}
 .crail .cnt{font:800 11px/1 var(--f-display);color:var(--ink-1);margin-right:5px}
 .crail .lk{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 var(--f-display);font-style:normal;color:#0A0E10;background:var(--brass);box-shadow:0 0 0 2px rgba(0,0,0,.5);flex:none}
 .crail .lk.opp{background:var(--opp)}
 .crail .lk.new{box-shadow:0 0 0 2px var(--go),0 0 10px rgba(229,73,58,.7)}
 .crail .ln{height:3px;width:12px;background:linear-gradient(90deg,var(--brass-lo),var(--brass));flex:none}
-.crail .nx{white-space:nowrap;font:var(--t-label);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1);line-height:10px}
+.crail .nx{white-space:nowrap;font:var(--t-label);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1);line-height:13px}
 .crail.brk .ln{background:none;border-top:3px dashed var(--go);height:0;width:14px}
 .cbrk{position:absolute;right:var(--gut);top:40px;z-index:5;padding:3px 8px;border-radius:9px;background:rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px var(--go);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--go-hi);white-space:nowrap;pointer-events:none}
 .pband{position:absolute;left:0;right:0;top:calc(var(--atk-top) - 56px);height:30px;z-index:0;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;
