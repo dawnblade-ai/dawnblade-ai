@@ -64,9 +64,25 @@ function start(){
   root.addEventListener("blur", release);
 
   if(root.DawnUIApp && root.DawnUIApp.mount) root.DawnUIApp.mount(doc.getElementById("app"));
+  register(root.location, root.navigator);
+}
+
+/* THE CACHE (S2, sw.js): registered on https only, never on file:// (the drives and a saved copy), and on a local
+   http server only with ?sw=1 (the cache's own drive). A refusal is harmless: the page simply loads from the network. */
+function swWanted(loc){
+  if(!loc) return false;
+  if(loc.protocol === "https:") return true;
+  return loc.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(loc.hostname) && /[?&]sw=1(&|$)/.test(loc.search);
+}
+function register(loc, nav){
+  if(!swWanted(loc) || !nav || !nav.serviceWorker) return false;
+  /* update(): ask for sw.js now, not when the browser next decides to (Chromium skips some visits): a release reaches
+     a phone on the visit after it ships. sw.js is ~5 KB, the one request a cached visit makes. */
+  nav.serviceWorker.register("sw.js").then(reg => reg.update()).catch(() => {});
+  return true;
 }
 
 if(typeof document !== "undefined" && root.document && !(typeof module === "object" && module.exports)) start();
 
-return {bandOf, start, viewport};
+return {bandOf, start, viewport, swWanted};
 });

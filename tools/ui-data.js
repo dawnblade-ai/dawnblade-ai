@@ -32,16 +32,29 @@ function build(){
   return HEADER + src.slice(start, end).replace(/\s+$/, "") + "\n";
 }
 
-module.exports = { build, OUT };
+/* sw.js's VER is APP_VER's second copy, stamped here the same way (the cache is keyed by it: a release must move it) */
+const SW = path.join(ROOT, "sw.js");
+const SW_RE = /const VER = "[^"]*";/;
+function stampSw(data){
+  const m = /window\.APP_VER = "([^"]+)"/.exec(data);
+  if(!m) throw new Error("ui-data: APP_VER was not found in the data script");
+  const src = fs.readFileSync(SW, "utf8");
+  if(!SW_RE.test(src)) throw new Error("ui-data: sw.js has no `const VER = \"...\";` line");
+  return src.replace(SW_RE, 'const VER = "' + m[1] + '";');
+}
+
+module.exports = { build, OUT, stampSw, SW };
 
 if(require.main === module){
   const want = build();
   if(process.argv.includes("--check")){
     const have = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : null;
     if(have !== want){ console.error("ui/data.js is " + (have == null ? "missing" : "stale") + " — run: node tools/ui-data.js"); process.exit(1); }
-    console.log("ui/data.js is current (" + want.length + " bytes)");
+    if(stampSw(want) !== fs.readFileSync(SW, "utf8")){ console.error("sw.js's VER is stale — run: node tools/ui-data.js"); process.exit(1); }
+    console.log("ui/data.js is current (" + want.length + " bytes); sw.js's VER matches");
   } else {
     fs.writeFileSync(OUT, want);
-    console.log("wrote ui/data.js (" + want.length + " bytes)");
+    fs.writeFileSync(SW, stampSw(want));
+    console.log("wrote ui/data.js (" + want.length + " bytes) and stamped sw.js");
   }
 }
