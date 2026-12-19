@@ -40,6 +40,8 @@ KNOWN NON-BUGS (do not file):
   list names the seats where that knob won an A/B. Report what the computer DOES at the table, not which lists a seat is on.
 - The computer raises its armour first against any hit of 4 or more, even at full life on turn 1. Measured (v8.55): holding
   armour back on a hit it would survive loses games (life spent early is the same life; the armour keeps its hand for attacking).
+- The computer blocks with its best defenders even when that leaves cards it cannot pay for next turn (Iyslander, Bravo:
+  two cost-3 reds left in hand). Measured (v8.55): keeping fuel instead of defence loses games for both decks.
 
 At the end, give a ranked summary (worst first): each item one line, with the report it went in.
 ```
