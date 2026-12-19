@@ -5,6 +5,10 @@
 
      NODE_PATH=<dir with playwright> node tools/playtest-smoke.js [--url https://dawnblade-ai.github.io/dawnblade-ai/]
          [--lens REGULAR] [--seeds 3] [--out playtest-out] [--only version,cold,lazy,sw,hold,game,compact]
+         [--wait 8.62]   first poll <url>sw.js until it serves that VER (a fresh deploy: GitHub Pages takes a minute or three), <= 15 min
+         [--report never|failures|always]   file the verdict into the JUDGE!! inbox (tools/judge-send.js, source "playtester"):
+                         the workflow's push run uses `always`, so the next relay's first command (`node tools/reports.js --status new`)
+                         reads the live phone's verdict on the release it just shipped. By hand the default is `never`.
 
    WHAT IT CHECKS (393x852, touch, mobile emulation; "compact" at 375x548)
      version  window.APP_VER = the Title's badge = sw.js's VER = the open Cache Storage name `dawnblade-<ver>`
@@ -25,6 +29,10 @@
    ============================================================================================================ */
 "use strict";
 const fs = require("fs"), path = require("path");
+if(require.main === module && process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY){
+  const r = require("child_process").spawnSync(process.execPath, process.argv.slice(1), {stdio: "inherit", env: Object.assign({}, process.env, {NODE_USE_ENV_PROXY: "1", NODE_NO_WARNINGS: "1"})});
+  process.exit(r.status == null ? 1 : r.status);
+}
 
 /* ---------------- pure helpers (test/playtest-smoke.test.js) ---------------- */
 const NET = ["referee", "net", "lobby", "room", "hub"];
@@ -35,6 +43,19 @@ function missingFrom(urls){
   const need = ["ui/worker/ai.js"].concat(NET.map(n => "engine/" + n + ".js")), out = need.filter(f => !urls.some(u => u.indexOf("/" + f) >= 0));
   if(!urls.some(u => u.indexOf("https://fonts.gstatic.com/") === 0)) out.push("fonts.gstatic.com webfonts");
   return out;
+}
+/* the inbox note: one line of verdict, then each section with its failed rows (a pass names only its section); <= 2000 chars (the server's cap) */
+function noteOf(results, meta){
+  const bad = results.filter(r => !r.pass);
+  const L = ["[PLAYTEST " + meta.lens + " v" + (meta.ver || "?") + "] " + (bad.length ? bad.length + " of " + results.length + " sections FAILED" : "all " + results.length + " sections passed")
+    + " · " + (meta.trigger || "by hand") + (meta.run ? " · " + meta.run : "")];
+  if(meta.waited) L.push(meta.waited);
+  for(const r of results){
+    L.push((r.pass ? "PASS " : "FAIL ") + r.id + (r.error ? ": " + r.error : ""));
+    for(const [k, v, ok] of r.rows) if(ok === false) L.push("  x " + k + ": " + v);
+  }
+  const t = L.join("\n");
+  return t.length > 2000 ? t.slice(0, 1990) + "\n[cut]" : t;
 }
 const esc = s => String(s).replace(/\|/g, "\\|").replace(/\n/g, " ");
 function render(results, meta){
@@ -51,12 +72,14 @@ function render(results, meta){
 
 /* ---------------- the run ---------------- */
 function args(argv){
-  const o = {url: process.env.PLAYTEST_URL || "https://dawnblade-ai.github.io/dawnblade-ai/", lens: process.env.PLAYTEST_LENS || "REGULAR", seeds: process.env.PLAYTEST_SEEDS || "3", out: "playtest-out", only: null};
+  const o = {url: process.env.PLAYTEST_URL || "https://dawnblade-ai.github.io/dawnblade-ai/", lens: process.env.PLAYTEST_LENS || "REGULAR", seeds: process.env.PLAYTEST_SEEDS || "3", out: "playtest-out", only: null, wait: "", report: process.env.PLAYTEST_REPORT || "never"};
   for(let i = 0; i < argv.length; i += 2){ const k = argv[i].replace(/^--/, ""); if(!(k in o) || argv[i + 1] == null) throw new Error("unknown or empty option " + argv[i]); o[k] = argv[i + 1]; }
   if(!/^https?:\/\//.test(o.url)) throw new Error("--url must start with http:// or https://");
   o.url = o.url.replace(/\/?(play\.html.*)?$/, "/");
   o.seeds = Math.max(1, Math.min(10, parseInt(o.seeds, 10) || 3));
   o.only = o.only ? new Set(o.only.split(",")) : null;
+  if(!["never", "failures", "always"].includes(o.report)) throw new Error("--report is never, failures or always");
+  if(o.wait && !/^[0-9]+\.[0-9]+$/.test(o.wait)) throw new Error("--wait takes a version like 8.62");
   return o;
 }
 const PHONE = {viewport: {width: 393, height: 852}, deviceScaleFactor: 1, hasTouch: true, isMobile: true};
@@ -67,12 +90,26 @@ const IMG = /\.(png|jpe?g|webp|gif|avif|svg|ico)(\?|$)/i;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TABLE = "play.html?hero=kayo&foe=iyslander&first=0&pace=0&search=0&pitch=0&seed=";
 
+/* a fresh deploy: poll sw.js (its VER is stamped from APP_VER) past the Pages CDN with a query string -> the words for the summary */
+async function waitFor(url, want, maxMs){
+  const t0 = Date.now(); let seen = null;
+  while(Date.now() - t0 < maxMs){
+    try { const r = await fetch(url + "sw.js?t=" + Date.now(), {cache: "no-store", signal: AbortSignal.timeout(20000)}); seen = verOfSw(await r.text()) || seen; } catch(_){}
+    if(seen === want) return "Pages served v" + want + " after " + Math.round((Date.now() - t0) / 1000) + " s";
+    await sleep(20000);
+  }
+  return "Pages still served v" + (seen || "?") + " after " + Math.round(maxMs / 60000) + " min (wanted v" + want + ")";
+}
+
 async function main(){
   const o = args(process.argv.slice(2));
+  let waited = null;
+  if(o.wait){ waited = await waitFor(o.url, o.wait, 15 * 60000); console.log(waited); }
   let chromium; try { chromium = require("playwright").chromium; } catch(e){ console.error("playwright does not resolve (set NODE_PATH): " + e.message); process.exit(1); }
   fs.mkdirSync(o.out, {recursive: true});
   const browser = await chromium.launch();
-  const meta = {url: o.url, lens: o.lens, seeds: o.seeds, chromium: browser.version(), at: new Date().toISOString().replace(/\.\d+Z$/, "Z")};
+  const meta = {url: o.url, lens: o.lens, seeds: o.seeds, chromium: browser.version(), at: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+    waited, trigger: process.env.PLAYTEST_TRIGGER || null, run: process.env.PLAYTEST_RUN_URL || null};
   const play = o.url + "play.html", results = [];
   const secure = /^https:/.test(o.url);
   let ver = null;
@@ -275,9 +312,19 @@ async function main(){
   fs.writeFileSync(path.join(o.out, "summary.md"), md); fs.writeFileSync(path.join(o.out, "results.json"), JSON.stringify({meta, results}, null, 1));
   if(process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
   const bad = results.filter(r => !r.pass);
+  /* THE INBOX (Gemini's ask, J69): the verdict goes where every relay looks first. A failed send is logged, never a failed playtest. */
+  if(o.report === "always" || o.report === "failures" && bad.length){
+    meta.ver = ver || o.wait || null;
+    try {
+      const J = require("./judge-send.js");
+      const r = await J.send(J.buildReport({note: noteOf(results, meta), category: bad.length ? "screen" : "other", lens: o.lens, version: meta.ver, screen: JSON.stringify({name: "playtest", w: 393, h: 852})}));
+      console.log("filed in the JUDGE!! inbox as " + r.ref);
+      if(process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "\nFiled in the JUDGE!! inbox as **" + r.ref + "** (source playtester).\n");
+    } catch(e){ console.log("could not file the verdict in the inbox: " + (e && e.message || e)); }
+  }
   console.log("\n" + (bad.length ? bad.length + " of " + results.length + " sections FAILED: " + bad.map(r => r.id).join(", ") : "all " + results.length + " sections passed") + " — " + path.join(o.out, "summary.md"));
   process.exit(bad.length ? 1 : 0);
 }
 
 if(require.main === module) main().catch(e => { console.error("playtest-smoke crashed: " + (e && e.stack || e)); process.exit(1); });
-module.exports = { verOfSw, missingFrom, render, args };
+module.exports = { verOfSw, missingFrom, render, args, noteOf };

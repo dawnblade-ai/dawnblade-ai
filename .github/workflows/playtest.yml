@@ -6,12 +6,20 @@
 # page ($GITHUB_STEP_SUMMARY). It never touches ci.yml, never deploys, and never joins a real table or queue (the server and PeerJS
 # hosts are blocked inside the lazy-load check).
 #
-# RUN IT:  gh workflow run playtest.yml            (all defaults)
+# IT RUNS BY ITSELF on every release: a push to main that changes index.html (APP_VER lives there). It waits for GitHub Pages to serve
+# that version, plays it, and files the verdict in the JUDGE!! inbox (source "playtester"), so the next relay's first command
+# (`node tools/reports.js --status new`) reads the live phone's verdict on the release it just shipped. A docs-only push does not run it.
+#
+# RUN IT BY HAND: on the iPhone GitHub app or github.com: Actions > playtest > Run workflow.
+#          gh workflow run playtest.yml            (all defaults)
 #          gh workflow run playtest.yml -f lens=PRO -f seeds=5 -f target_url=https://dawnblade-ai.github.io/dawnblade-ai/
 #          or Actions > playtest > Run workflow.
 name: playtest
 
 on:
+  push:
+    branches: [main]
+    paths: [index.html]
   workflow_dispatch:
     inputs:
       target_url:
@@ -23,19 +31,30 @@ on:
       seeds:
         description: 'How many offline games to play to the end (1-10)'
         default: '3'
+      report:
+        description: 'File the verdict in the JUDGE!! inbox: always / failures / never'
+        default: 'always'
 
 permissions:
   contents: read
+
+# a newer release supersedes a run still waiting on the last one
+concurrency:
+  group: playtest
+  cancel-in-progress: true
 
 jobs:
   playtest:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # inputs travel as environment variables, never spliced into a shell line
-      TARGET_URL: ${{ inputs.target_url }}
-      LENS: ${{ inputs.lens }}
-      SEEDS: ${{ inputs.seeds }}
+      # inputs travel as environment variables, never spliced into a shell line (a push run has no inputs: the defaults below)
+      TARGET_URL: ${{ inputs.target_url || 'https://dawnblade-ai.github.io/dawnblade-ai/' }}
+      LENS: ${{ inputs.lens || 'REGULAR' }}
+      SEEDS: ${{ inputs.seeds || '3' }}
+      PLAYTEST_REPORT: ${{ inputs.report || 'always' }}
+      PLAYTEST_TRIGGER: ${{ github.event_name }}
+      PLAYTEST_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       PW_VERSION: '1.63.0'
     steps:
       - uses: actions/checkout@v4
@@ -60,8 +79,12 @@ jobs:
       - name: Chromium
         run: '"$PW_BIN" install --with-deps chromium'
 
+      # a push run waits for Pages to serve this checkout's APP_VER first (a hand run plays whatever is live)
       - name: the playtest
-        run: node tools/playtest-smoke.js --url "$TARGET_URL" --lens "$LENS" --seeds "$SEEDS" --out playtest-out
+        run: |
+          WAIT=""
+          if [ "$PLAYTEST_TRIGGER" = "push" ]; then WAIT=$(grep -oP 'window\.APP_VER = "\K[^"]+' index.html); fi
+          node tools/playtest-smoke.js --url "$TARGET_URL" --lens "$LENS" --seeds "$SEEDS" --out playtest-out --wait "$WAIT"
 
       # always, 7 days: the screenshots of a pass are how a person sees what the phone saw
       - name: screenshots, summary and results

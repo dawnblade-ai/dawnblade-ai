@@ -30,3 +30,16 @@ test("options: a bad one is refused, seeds are bounded, the page name is dropped
   const o = P.args(["--url", "https://a.b/c/play.html?x=1", "--seeds", "99"]);
   assert.strictEqual(o.url, "https://a.b/c/"); assert.strictEqual(o.seeds, 10);
 });
+
+test("the inbox note: a verdict line, the failed rows, the server's 2000-char cap; --report and --wait are checked", () => {
+  const res = [{ id: "version", pass: true, rows: [["APP_VER", "8.62", true]] }, { id: "game", pass: false, rows: [["seed 1", "pageerror: x", false], ["seed 2", "ok", true]], error: null }];
+  const n = P.noteOf(res, { lens: "REGULAR", ver: "8.62", trigger: "push", run: "https://r/1", waited: "Pages served v8.62 after 40 s" });
+  assert.match(n, /^\[PLAYTEST REGULAR v8\.62\] 1 of 2 sections FAILED · push · https:\/\/r\/1\n/);
+  assert.match(n, /FAIL game\n  x seed 1: pageerror: x/); assert.doesNotMatch(n, /seed 2/); assert.match(n, /PASS version/); assert.match(n, /after 40 s/);
+  assert.match(P.noteOf(res.slice(0, 1), { lens: "PRO" }), /^\[PLAYTEST PRO v\?\] all 1 sections passed · by hand$/m);
+  const long = [{ id: "x", pass: false, rows: Array.from({ length: 200 }, (_, i) => ["row " + i, "y".repeat(20), false]) }];
+  assert.ok(P.noteOf(long, { lens: "L" }).length <= 2000);
+  assert.strictEqual(P.args([]).report, process.env.PLAYTEST_REPORT || "never");
+  assert.throws(() => P.args(["--report", "sometimes"])); assert.throws(() => P.args(["--wait", "latest"]));
+  assert.strictEqual(P.args(["--wait", "8.62", "--report", "always"]).wait, "8.62");
+});

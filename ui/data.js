@@ -8,7 +8,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "8.61"; /* v8.61 - On a computer the hand is centred and larger, a hovered or focused card shows a big copy, cards play from the keyboard, and "tap" reads "click". */
+window.APP_VER = "8.62"; /* v8.62 - JUDGE!! never sits on Sending (15 s, then the reason), opens from the title's Settings, and every release is play-tested on a phone by a workflow that files its verdict in the inbox. */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

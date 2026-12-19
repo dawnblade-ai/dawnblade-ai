@@ -10,6 +10,8 @@
      node tools/reports.js                       the newest 20 reports that are not closed (new + seen)
      node tools/reports.js --all [--limit N]     every status
      node tools/reports.js --status new          one status: new | seen | fixed | wontfix | dup
+     node tools/reports.js --source playtester   one source (crescendo = a player at play.html, playtester = tools/judge-send.js or
+                                                 an outside tester's script; --not-source playtester hides them); combines with the above
      node tools/reports.js show <id|J123>        the summary, the note, invariants, events, the feed's tail; writes the
                                                  whole report to <scratch or cwd>/report-J123.json (--out DIR)
      node tools/reports.js replay <id|J123>      deals the game again from the report's recipe, applies every recorded
@@ -76,13 +78,16 @@ const arg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 ? proce
 const pad = (s, n) => String(s == null ? "" : s).padEnd(n).slice(0, n);
 function line(r){
   return pad("J" + r.id, 7) + " " + pad(String(r.at).slice(0, 16).replace("T", " "), 16) + " " + pad(r.status, 7) + " " + pad(r.kind || "-", 6) + " " + pad("v" + (r.app_ver || "?"), 6) + " "
-    + pad(r.source || "", 9) + " " + pad(r.hero || "", 10) + " t" + pad(r.turn == null ? "?" : r.turn, 3) + " " + (r.inv ? "inv" + r.inv + " " : "") + JSON.stringify((r.note || "").slice(0, 90));
+    + pad(r.source || "", 10) + " " + pad(r.hero || "", 10) + " t" + pad(r.turn == null ? "?" : r.turn, 3) + " " + (r.inv ? "inv" + r.inv + " " : "") + JSON.stringify((r.note || "").slice(0, 90));
 }
 async function list(){
   const lim = Math.max(1, Math.min(500, +arg("--limit", 20) || 20));
   const st = arg("--status", null);
   if(st && !STATUSES.includes(st)) throw new Error("--status is one of " + STATUSES.join(" "));
-  const where = process.argv.includes("--all") ? "" : st ? "where status = " + lit(st) : "where status in ('new', 'seen')";
+  const src = arg("--source", null), notSrc = arg("--not-source", null);
+  const conds = [process.argv.includes("--all") ? null : st ? "status = " + lit(st) : "status in ('new', 'seen')",
+    src ? "source = " + lit(src) : null, notSrc ? "source is distinct from " + lit(notSrc) : null].filter(Boolean);
+  const where = conds.length ? "where " + conds.join(" and ") : "";
   const rows = await sql("select id, at, status, kind, app_ver, source, hero, turn, inv, note from public.reports " + where + " order by id desc limit " + lim);
   const counts = await sql("select status, count(*)::int as n from public.reports group by status order by status");
   console.log("inbox: " + (counts.length ? counts.map(c => c.status + " " + c.n).join(" · ") : "empty"));
@@ -101,6 +106,7 @@ async function show(id){
   console.log(line(r));
   console.log("data " + r.data_ver + " · page " + (b.page || "?") + " · seat " + b.mySeat + " · heroes " + JSON.stringify(b.heroes || []) + (r.triage ? " · triage: " + r.triage : ""));
   if(b.client) console.log("client " + b.client.w + "x" + b.client.h + " @" + b.client.dpr + " · " + b.client.ua);
+  if(b.screen || b.lens) console.log((b.lens ? "lens " + b.lens + " · " : "") + (b.screen ? "screen " + JSON.stringify(b.screen) : ""));
   console.log("note: " + (r.note || "(none)"));
   console.log("invariants now: " + JSON.stringify(b.invariantsNow || []) + (b.invariantsError ? " · error: " + b.invariantsError : ""));
   if((b.events || []).length) console.log("events: " + JSON.stringify(b.events));
@@ -127,7 +133,7 @@ async function mark(id, status, words){
 }
 
 if(require.main === module){
-  const [cmd, a1, a2, ...rest] = process.argv.slice(2).filter((x, i, all) => !x.startsWith("--") && !(i > 0 && all[i - 1].startsWith("--") && ["--limit", "--status", "--out", "--file"].includes(all[i - 1])));
+  const [cmd, a1, a2, ...rest] = process.argv.slice(2).filter((x, i, all) => !x.startsWith("--") && !(i > 0 && all[i - 1].startsWith("--") && ["--limit", "--status", "--out", "--file", "--source", "--not-source"].includes(all[i - 1])));
   const run = !cmd ? list() : cmd === "show" ? show(idOf(a1)) : cmd === "replay" ? doReplay(arg("--file") ? 0 : idOf(a1)) : cmd === "mark" ? mark(idOf(a1), a2, rest.join(" ")) : Promise.reject(new Error("commands: (none) | show <id> | replay <id> | mark <id> <status> [words]"));
   run.catch(e => { console.error(String(e.message || e)); process.exit(1); });
 }

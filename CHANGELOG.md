@@ -1,3 +1,18 @@
+## v8.62 — Special ops: the playtest loop (Gemini J69)
+
+- **JUDGE!! never hangs (J69 #2, R8 item 1):** a send is aborted at 15 s (`AbortController` in `engine/servertable.js`'s transport;
+  a page timer is the second guard) and the sheet says why, with the transport's own detail: "(HTTP 502)", "(no answer in 15 s)".
+- **JUDGE!! before a game:** the title's Settings sheet has a JUDGE!! row; a pre-game report carries `replay: null` and the new
+  `screen` field (`engine/report.js`: name, box, band, dpr) so a load or layout bug is filed where it is seen. Its done button reads "Done".
+- **The live playtest (`.github/workflows/playtest.yml`, `tools/playtest-smoke.js`):** real mobile Chromium at 393x852 + a 375x548
+  layout pass against the DEPLOYED site: version, Slow 3G cold load, the lazy net modules, the service worker offline + fonts, real
+  holds and keys, offline games to the end. It runs BY ITSELF on every push to main that changes index.html (it waits for Pages to
+  serve the new APP_VER, `--wait`) and files its verdict in the JUDGE!! inbox (`--report always`, source `playtester`); by hand from
+  Actions > playtest > Run workflow. Built from Gemini's spec (J69): Gemini's own sandbox cannot run a browser (J70).
+- **`tools/judge-send.js`:** files a report from a script (the endpoint and schema in its header), prints the `Jxx` reference.
+  `tools/reports.js --source playtester` / `--not-source playtester` keep automated reports apart from players'; `show` prints lens + screen.
+- Drills: `test/judge-send.test.js`, `test/playtest-smoke.test.js` (the inbox note and its 2000-char cap, sabotaged).
+
 ## v8.61 — R6: the desktop table
 
 - **A table that fits a computer (Gemini J59, ALPHA-TIMELINE PART 7 R6):** on a wide, tall window (>= 900 x 760) the hand grows (cards
