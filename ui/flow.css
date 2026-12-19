@@ -575,3 +575,6 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 .tut-coach .k{display:block;font:700 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
 .tut-coach b{display:block;margin-top:4px;font:700 15px/19px var(--f-text);color:var(--ink-0)}
 .tut-coach p{margin:2px 0 0;font:var(--t-small);color:var(--ink-1)}
+
+/* ONE ALPHA BADGE on a wide screen (R6, J59 "duplicate ALPHA badges"): the corner badge carries the version, the stamp is the phone's flourish */
+@media (min-width: 900px) { .stage.fl .f1 .mark .stamp { display: none } }

@@ -148,7 +148,10 @@ function artFile(url){
 }
 
 async function openPage(pw, browser, engine, vp, url, errors, art, init){
-  const ctxOpts = engine === "webkit"
+  /* a third viewport entry "desktop" = a mouse and a fine pointer (matchMedia hover:hover), the R6 drives */
+  const ctxOpts = vp[2] === "desktop"
+    ? { viewport: { width: vp[0], height: vp[1] }, deviceScaleFactor: 1 }
+    : engine === "webkit"
     ? { ...pw.devices["iPhone 15"], viewport: { width: vp[0], height: vp[1] }, screen: { width: vp[0], height: vp[1] } }
     : { viewport: { width: vp[0], height: vp[1] }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
   const context = await browser.newContext(ctxOpts);

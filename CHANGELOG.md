@@ -1,3 +1,18 @@
+## v8.61 — R6: the desktop table
+
+- **A table that fits a computer (Gemini J59, ALPHA-TIMELINE PART 7 R6):** on a wide, tall window (>= 900 x 760) the hand grows (cards
+  92 -> 118 px, the tray 156 -> 200) and the row CENTRES (auto margins on its ends, so a row that overflows still scrolls from its left
+  edge). A phone, a landscape phone and a small window keep the phone's boxes (`tools/ui-desktop-drive.js`, phone half).
+- **Hover zoom + keyboard (pointer-gated: hover + fine, never the width):** a hovered or Tab-focused hand/rail card floats a larger copy
+  above it (no `data-uid`, so the director never sees it); hand and rail cards take Tab focus, Enter / Space plays or selects as a tap
+  does, `i` inspects as a hold does; a brass ring shows the focus. A phone's markup gains no attribute (`ui/table.js` `deskHand`).
+- **Words:** "Tap" reads "Click" on a device with a real mouse, everywhere it is drawn (one observer in `ui/boot.js`, including the
+  engine's prompt hints and aria-labels); the Rules rows stay verbatim, and so do the game's own "taps to pay" / "tapped" (only the instruction, "Tap a card", changes).
+- **One ALPHA badge** on the desktop title (the stamp is the phone's flourish); **the settings gear is a cog** with a "Settings" title
+  (it was eight rays round a circle, read as a sun/theme toggle).
+- Tool: `tools/ui-desktop-drive.js` (sabotaged: the centring rule and the Enter handler each fail it); `openPage`'s viewport takes a
+  third entry `"desktop"` (a mouse, a fine pointer).
+
 ## v8.60 — S3: load on demand
 
 - **Weight (S3, ALPHA-TIMELINE PART 7):** the multiplayer modules (engine/referee.js, net.js, lobby.js, room.js, hub.js) are no

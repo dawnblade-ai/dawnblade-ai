@@ -246,3 +246,13 @@
     --t-life: 800 26px/26px var(--f-display);
   }
 }
+
+/* ---- THE DESKTOP TABLE (R6, J59): a wide, tall window. The hand grows (the phone's 80-92 px cards sat in a corner of a 1280 px row)
+   and the row centres (table.css). Gated on width AND height, so no phone, landscape phone or small window is touched. ---- */
+@media (min-width: 900px) and (min-height: 760px) {
+  :root {
+    --cw-hand: 118px; --ch-hand: 165px;
+    --h-hand: 200px;
+    --stamp: 26px;
+  }
+}

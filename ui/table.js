@@ -67,6 +67,45 @@ function press(tap, hold){
   };
 }
 
+/* THE DESKTOP HAND (R6, J59): a real mouse hovers and a keyboard Tabs; a phone does neither, so both are asked of the POINTER
+   (hover + fine), never the width, and a phone's markup does not change by one attribute. A hand or rail card then (1) takes Tab focus and
+   Enter / Space does what a tap does, "i" what a hold does (the inspect), and (2) shows a larger copy beside the row while hovered or
+   focused. The copy is DOM-only, outside the stage, with no data-uid / data-b (the director resolves [data-uid] by querySelector). */
+const fineMouse = () => { try { return !!(root.matchMedia && root.matchMedia("(hover: hover) and (pointer: fine)").matches); } catch(e){ return false; } };
+let zoom = null;
+function zoomOff(){ if(zoom){ clearInterval(zoom.t); if(zoom.el.parentNode) zoom.el.parentNode.removeChild(zoom.el); zoom = null; } }
+function zoomOn(src){
+  zoomOff();
+  const doc = root.document;
+  if(!src || !doc || !doc.body) return;
+  const c = src.cloneNode(true), r = src.getBoundingClientRect();
+  [c].concat([].slice.call(c.querySelectorAll("[data-uid],[data-b],[data-tap],[tabindex]"))).forEach(e => { ["data-uid", "data-b", "data-tap", "tabindex", "role", "aria-label"].forEach(a => e.removeAttribute(a)); });
+  c.setAttribute("aria-hidden", "true");
+  c.className = c.className.replace(/\b(ready|refused|pressed|holding|sel|blk)\b/g, "").trim() + " hzoom";
+  doc.body.appendChild(c);   /* its size is CSS's (--w on .hzoom: a share of the visible height); the box is read back, never a viewport size */
+  const w = c.offsetWidth, h = c.offsetHeight, vw = doc.documentElement.clientWidth;
+  c.style.left = Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+  c.style.top = Math.max(8, r.top - h - 14) + "px";
+  zoom = {el: c, t: setInterval(() => { if(!src.isConnected) zoomOff(); }, 250)};
+}
+function deskHand(tap, hold){
+  const p = press(tap, hold);
+  if(!fineMouse()) return p;
+  const down = p.onPointerDown, leave = p.onPointerLeave;
+  return Object.assign(p, {
+    tabIndex: 0, role: "button",
+    onPointerDown: e => { zoomOff(); down(e); },
+    onPointerEnter: e => { if(e.pointerType === "mouse") zoomOn(e.currentTarget); },
+    onPointerLeave: e => { zoomOff(); leave(e); },
+    onFocus: e => { if(e.currentTarget.matches && e.currentTarget.matches(":focus-visible")) zoomOn(e.currentTarget); },
+    onBlur: zoomOff,
+    onKeyDown: e => {
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); zoomOff(); if(tap) tap(); }
+      else if((e.key === "i" || e.key === "I") && hold){ e.preventDefault(); zoomOff(); hold(); }
+    }
+  });
+}
+
 function Bout(p){
   const [a, b] = p.m.bout, medal = p.m.medal;
   const side = (s, cls) => html`
@@ -365,7 +404,7 @@ function Live(p){
   const on = {
     /* the scroll offset only places the name-plate: it is kept in a ref, and re-renders only while a plate or a refusal chip needs it */
     scroll: e => { const x = e.currentTarget.scrollLeft; if(Math.abs(RT.sl - x) < 1) return; RT.sl = x; if(m.selUid != null || ui.ref) bump(); },
-    hand: (card, i) => press(() => {
+    hand: (card, i) => deskHand(() => {
       if(m.pay) return submit({t: "paySel", uid: card.uid}, {k: "hand", i});
       if(m.arsStep){ const a = {t: "arsenal", uid: card.uid}; const why = L(a);
         return why ? refuse(why, {k: "hand", i}) : setUi(u => ({...u, sel: u.sel && u.sel.uid === card.uid ? null : {uid: card.uid, from: "hand"}, ref: null})); }
@@ -378,7 +417,7 @@ function Live(p){
     }, () => open(card, m.defending ? "In your hand" : "In your hand")),
     /* an extra on the rail (the arsenal, a weapon, an equipment ability, the hero's ability, a graveyard or banished card): in the
        defend step a piece's tap declares it (or takes it back); otherwise the tap selects the route and the primary names it */
-    rail: (x, i) => press(() => {
+    rail: (x, i) => deskHand(() => {
       if(m.defending) return x.a.t === "defend" ? submit(x.a, {k: "hand", i}) : refuse(L(x.a) || "Not now", {k: "hand", i});
       if(m.selUid === x.card.uid) return setUi(u => ({...u, sel: null, ref: null}));
       const why = L(withTarget(x.a, x.card));

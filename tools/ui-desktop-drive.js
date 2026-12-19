@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+/* ============================================================
+   THE DESKTOP DRIVE (R6, v8.61; Gemini J59) — play.html with a real mouse and keyboard at 1280x800, and the phone at 393x852 held to
+   "it did not move". Element boxes, never screenshots. Chromium only (a mouse and a fine pointer: the third viewport entry "desktop"
+   of tools/ui-drive.js's openPage).
+     DESKTOP  the hand row is centred (the cards' midpoint within 2 px of the window's) and the cards are >= 100 px wide;
+              hovering a card floats a larger copy ABOVE it (wider, inside the window, no data-uid, never over the hub), leaving removes it;
+              every hand card takes Tab focus; Tab + Enter selects it (the primary names the play); Escape-free: focus shows the zoom;
+              the title wears ONE Alpha badge and no "Tap" word reads on any screen it shows; the gear is a cog (not the sun's rays).
+     PHONE    393x852 touch: no hand card has a tabindex, hovering makes no zoom, the hand row's box is the phone's (card 92 wide,
+              the row's left edge on the gutter), the title still wears its stamp.
+   RUN  PAGE_DEPS=... NODE_PATH=/opt/node22/lib/node_modules node tools/ui-desktop-drive.js      EXIT 0 = all PASS
+   ============================================================ */
+const pw = require("playwright");
+const D = require("./ui-drive.js");
+
+const Q = "?hero=briar&foe=briar&seed=7&first=0&pace=0";
+let bad = 0;
+const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if(!c) bad++; };
+
+async function game(b, vp){
+  const errors = [];
+  const { page } = await D.openPage(pw, b, "chromium", vp, "file://" + D.PLAY + Q, errors);
+  await page.waitForFunction(() => window.DawnUIApp && window.DawnUIApp.session && window.DawnUIApp.session(), null, { timeout: 20000 });
+  await page.waitForTimeout(1200);
+  await D.settle(page);
+  return { page, errors };
+}
+const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)].map(e => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, ti: e.tabIndex }; }), sel);
+
+(async () => {
+  const b = await D.launch(pw, "chromium");
+
+  /* ---------------- DESKTOP ---------------- */
+  {
+    const { page, errors } = await game(b, [1280, 800, "desktop"]);
+    const cards = await rects(page, ".handrow .cd");
+    const mid = (cards[0].x + cards[cards.length - 1].x + cards[cards.length - 1].w) / 2;
+    ok(cards.length >= 5, "desktop: the hand and rail drew " + cards.length + " cards");
+    ok(Math.abs(mid - 640) <= 2, "desktop: the hand row is centred (midpoint " + mid.toFixed(1) + " of 640)");
+    ok(cards.every(c => c.w >= 100), "desktop: every card is >= 100 px wide (" + Math.round(cards[0].w) + ")");
+    ok(cards.every(c => c.ti === 0), "desktop: every hand card takes Tab focus");
+
+    const c1 = cards[1];
+    await page.mouse.move(c1.x + c1.w / 2, c1.y + c1.h / 2);
+    await page.waitForTimeout(250);
+    const z = (await rects(page, ".hzoom"))[0];
+    ok(!!z && z.w > c1.w * 1.6, "desktop: hovering floats a copy at " + (z ? Math.round(z.w) : "none") + " px (card " + Math.round(c1.w) + ")");
+    ok(!!z && z.y + z.h <= c1.y && z.y >= 0 && z.x >= 0 && z.x + z.w <= 1280, "desktop: the zoom sits above the card, inside the window");
+    ok(await page.evaluate(() => !document.querySelector(".hzoom[data-uid], .hzoom [data-uid], .hzoom[data-b]")), "desktop: the zoom copy carries no data-uid / data-b");
+    await page.mouse.move(640, 250);
+    await page.waitForTimeout(200);
+    ok((await rects(page, ".hzoom")).length === 0, "desktop: leaving the card removes the zoom");
+
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(150);
+    ok(await page.evaluate(() => { const a = document.activeElement; return !!a && a.classList.contains("cd"); }), "desktop: Tab lands on a hand card");
+    ok((await rects(page, ".hzoom")).length === 1, "desktop: keyboard focus shows the zoom too");
+    /* a playable card (one the table lit as ready) takes the real Enter key */
+    const f1 = await page.evaluate(() => { const e = document.querySelector(".handrow .cd.hand.ready"); if(!e) return null; e.focus(); return e.getAttribute("aria-label"); });
+    ok(!!f1, "desktop: a ready card takes focus (" + f1 + ")");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+    await D.settle(page);
+    const prim = await page.evaluate(() => { const p = document.querySelector("[data-b=primary]"); return p ? p.innerText.replace(/\s+/g, " ").trim() : ""; });
+    ok(/^PLAY /i.test(prim) && prim.toLowerCase().indexOf(String(f1).toLowerCase()) >= 0, "desktop: Enter selects the focused card (primary: " + prim + ")");
+    ok((await rects(page, ".hzoom")).length === 0, "desktop: selecting clears the zoom");
+    ok(!errors.length, "desktop: no page errors" + (errors.length ? " " + errors.join(" | ").slice(0, 200) : ""));
+    await page.context().close();
+
+    const t = await D.openPage(pw, b, "chromium", [1280, 800, "desktop"], "file://" + D.PLAY + "?title=1", []);
+    await t.page.waitForTimeout(2500);
+    const T = await t.page.evaluate(() => ({ badges: document.querySelectorAll(".alpha").length,
+      stamp: (() => { const s = document.querySelector(".stamp"); return s ? getComputedStyle(s).display : "none"; })(),
+      taps: (document.body.innerText.match(/\b[Tt]ap\b/g) || []).length,
+      gearRays: (() => { const g = document.querySelector("#fl-i-gear"); return g ? g.querySelectorAll("path").length + ":" + (g.querySelector("path").getAttribute("d") || "").length : "none"; })() }));
+    ok(T.badges === 1 && T.stamp === "none", "desktop: ONE Alpha badge on the title (" + T.badges + " badge, stamp " + T.stamp + ")");
+    ok(T.taps === 0, "desktop: no \"Tap\" word on the title");
+    const g = T.gearRays.split(":");
+    ok(g[0] === "1" && +g[1] > 150, "desktop: the gear is a toothed cog path, not eight rays (" + T.gearRays + ")");
+    /* the words are rewritten wherever they are drawn: an element made after load, and an attribute */
+    const W = await t.page.evaluate(async () => {
+      const d = document.createElement("div"); d.textContent = "Tap a card to read it"; d.setAttribute("aria-label", "Tap to change"); document.body.appendChild(d);
+      const k = document.createElement("div"); k.className = "rl"; k.textContent = "Tap a permanent"; document.body.appendChild(k);
+      const f = document.createElement("div"); f.textContent = "Lyath Goldmane taps to pay \u2014 tapped until their own untap step"; document.body.appendChild(f);
+      await new Promise(r => setTimeout(r, 120));
+      return [d.textContent, d.getAttribute("aria-label"), k.textContent, f.textContent];
+    });
+    ok(W[0] === "Click a card to read it" && W[1] === "Click to change", "desktop: later text and aria-labels read \"Click\" (" + W[0] + " / " + W[1] + ")");
+    ok(W[2] === "Tap a permanent", "desktop: the Rules rows stay verbatim");
+    ok(W[3] === "Lyath Goldmane taps to pay \u2014 tapped until their own untap step", "desktop: the game's own \"taps\" / \"tapped\" stay (" + W[3] + ")");
+    await t.page.context().close();
+  }
+
+  /* ---------------- PHONE ---------------- */
+  {
+    const { page, errors } = await game(b, [393, 852]);
+    const cards = await rects(page, ".handrow .cd");
+    ok(cards.every(c => c.ti === -1), "phone: no hand card is in the tab order");
+    ok(Math.round(cards[0].w) === 80 && Math.round(cards[0].x) === 10, "phone: the hand is the phone's (card " + Math.round(cards[0].w) + " wide at x " + Math.round(cards[0].x) + ")");
+    await page.mouse.move(cards[1].x + 30, cards[1].y + 30);
+    await page.waitForTimeout(250);
+    ok((await rects(page, ".hzoom")).length === 0, "phone: a hover makes no zoom");
+    ok(!errors.length, "phone: no page errors");
+    await page.context().close();
+    const t = await D.openPage(pw, b, "chromium", [393, 852], "file://" + D.PLAY + "?title=1", []);
+    await t.page.waitForTimeout(2500);
+    const s = await t.page.evaluate(() => { const e = document.querySelector(".stamp"); return e ? getComputedStyle(e).display : "none"; });
+    ok(s !== "none", "phone: the title keeps its stamp (" + s + ")");
+    await t.page.context().close();
+  }
+
+  await b.close();
+  console.log(bad ? "FAILED " + bad : "ALL PASS");
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
