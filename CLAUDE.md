@@ -25,7 +25,8 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
   origin/findings/queue:QUEUE.md`); the chapter plan is `ALPHA-TIMELINE.md` beside it — cut every handoff from it.
   Old handoffs: `QUEUE-ARCHIVE.md` there (grep it). Never start a new root handoff file.
 - **THE JUDGE'S INBOX:** tester reports live in the database. Each session: `node tools/reports.js --status new`;
-  `show <id> --out <scratch>` · `replay <id>` · `mark <id> <status> [words]` (its header is the manual).
+  `show <id> --out <scratch>` · `replay <id>` · `mark <id> <status> [words]` (its header is the manual). Every release push runs
+  `.github/workflows/playtest.yml` (a real phone browser on the live site), which files its verdict as `source playtester`: read it, mark it.
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server).
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
