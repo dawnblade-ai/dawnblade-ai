@@ -1,3 +1,12 @@
+## v8.54 — the Rules sheet's shield sits in its line (Gemini round 2, newbie lens, verified)
+
+- **The defence shield on the Rules sheet is inline and clear.** Battleworn, Temper, Guardwell and Fragment drew `{d}` as a pale-blue
+  square on a line of its own: shell.css's `.stage svg{display:block}` outranked the glyph's `inline-block`, and sheets.css's span
+  glyph painted a square behind the svg. One rule in `ui/table.css` (`.stage svg.gl-d`) fixes both; the hero sheet's glyph (same
+  `Glyphs`) gets it too. Measured at 393x852: the shield starts where the text before it ends, on the same line, Chromium and WebKit.
+- Guard: `tools/ui-flow-drive.js` journey (inline + no painted square; sabotaged and seen to fail at all three viewports). UI only:
+  no engine, parser, AI or server-logic change; WIRE_V 63, DATA_VER sage-v19.
+
 ## v8.53 — R0: the newbie look-back and Gemini's verified UI fixes
 
 - **A quick tap on a hold button now says "Hold" (J59, Gemini round 1; the newbie lens).** A tap that does not fire flashes "Hold" on

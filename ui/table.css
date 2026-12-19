@@ -209,6 +209,8 @@ html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:
 .gl-r{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#EEF3F6,#9AA8B1 70%);box-shadow:0 0 0 1px #55646D;vertical-align:-1px}
 .gl-p{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pitch-red-hi);vertical-align:-1px}
 .gl-d{display:inline-block;width:13px;height:13px;color:var(--prevent);vertical-align:-2px}
+/* the drawn shield (panels.js Glyphs) sits in the line: `.stage svg`/`.stage.fl svg` make svgs blocks, and sheets.css paints the span glyph a square */
+.stage svg.gl-d,.stage.fl svg.gl-d{display:inline-block;background:none;border-radius:0;color:var(--prevent);fill:currentColor}
 .sheet.opts{max-height:calc(var(--vh) - var(--h-hub) - 40px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .optl{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .opt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:8px 14px;border-radius:22px;background:var(--mat-0);box-shadow:inset 0 0 0 1.5px var(--rail);font:var(--t-body);color:var(--ink-0);text-align:left}

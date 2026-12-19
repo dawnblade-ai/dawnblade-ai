@@ -874,6 +874,16 @@ async function journey(pw, browser, engine, vp, o){
       return { braces: /[{}]/.test(L.innerText), d: [...L.querySelectorAll(".rl")].filter(e => e.querySelector(".gl-d")).length, want }; });
     if(rl.braces) bad.push("the rules sheet prints raw {tokens} (J59)");
     if(rl.want && rl.d < rl.want) bad.push("the rules sheet draws " + rl.d + " defence glyphs, want " + rl.want + " (J59)");
+    /* Gemini, v8.53: the shield sits IN the line after the text before it (shell.css's `.stage svg{display:block}` broke it onto its own
+       line), with no painted square behind it */
+    const gl = await page.evaluate(() => [...document.querySelectorAll('[data-b="rules-list"] svg.gl-d')].map(s => {
+      const cs = getComputedStyle(s), b = s.getBoundingClientRect(), t = s.previousSibling;
+      if(!t || t.nodeType !== 3 || !t.length) return { ok: cs.display !== "block", bg: cs.backgroundColor };
+      const r = document.createRange(); r.setStart(t, t.length - 1); r.setEnd(t, t.length); const c = r.getBoundingClientRect();
+      return { ok: cs.display !== "block" && Math.abs(b.left - c.right) < 3 && Math.abs((b.top + b.bottom) / 2 - (c.top + c.bottom) / 2) < 6, bg: cs.backgroundColor };
+    }));
+    if(gl.some(g => !g.ok)) bad.push("a defence shield on the rules sheet breaks out of its line");
+    if(gl.some(g => !/rgba\(0, 0, 0, 0\)|transparent/.test(g.bg))) bad.push("a defence shield on the rules sheet is painted as a square");
     await tapB(page, "rules-close");
     /* THE OPENING (Alpha M7b): a raw first visit passes WHO once on its way to the select; the select's FIGHT seats the chosen order */
     await tapB(page, "play"); await need('[data-b="who"]', "SINGLE PLAYER on a raw first visit asks who is playing");
