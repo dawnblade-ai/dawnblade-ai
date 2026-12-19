@@ -149,7 +149,8 @@ function pickTurns(diffs, n){
 function costWords(c){
   if(!c || !(c.gap > 0)) return null;
   var when = c.at === "block" ? "by the end of your next turn" : "by the end of the turn";
-  if(c.over) return "By the Coach's reckoning, its call wins the game from here, " + when + ".";
+  if(c.over === "win") return "By the Coach's reckoning, its call wins the game from here, " + when + ".";
+  if(c.over) return "By the Coach's reckoning, your move loses the game from here and its call does not, " + when + ".";
   /* averaged over the deals the price was taken on: whole numbers, "about", and a term that rounds to nothing is not said */
   var d = c.d || {}, parts = [], n = function(x){ return Math.round(Math.abs(x || 0)); };
   if(n(d.dealt)) parts.push(n(d.dealt) + (d.dealt > 0 ? " more" : " less") + " damage dealt");

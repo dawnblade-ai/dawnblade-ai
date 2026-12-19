@@ -4639,6 +4639,15 @@ function reduceBody(g, a, seat){
   }
   /* THE END PHASE WAS HOLDING FOR THAT SHEET (v5.71) — see `doEndTurn`. */
   if(n.endHold != null && !n.prompt && !n.over) n = resumeEnd(n);
+  /* THE GAME-STATE ACTION AT EVERY PRIORITY STATE (DBR, v8.58): the paths that deal damage each ask `winCheck`, and
+     one that forgot (`declareAttack`, above) let a dead hero keep playing. So the one funnel every action leaves by
+     asks too, whenever the state it commits hands someone priority. Not while a sheet is open: that is a resolution
+     still running, not a new priority state.
+     CR 1.10.2 (verbatim): "When the game transitions to a new priority state, the following game state actions are
+        performed first:"
+     CR 1.10.2a (verbatim): "First, if one or more heroes have died, their player loses the game (or the game ends in
+        a draw)." */
+  if(!n.over && n.priority != null && !n.prompt) n = winCheck(n);
   return {state: stalemateCheck(clearKnown(n, g)), error: null};
 }
 
@@ -6239,6 +6248,14 @@ function declareAttack(g, card, seat, fromZone, target, declared){
      `settle` first, so the sheet opens on a canonical state; while it is
      live `legal` freezes both seats except its answer, and `applyAnswer`
      drains the rest of the queue behind it. */
+  /* DEAD-BUT-RUNNING (DBR, v8.58): a conditional "when this attacks" payload (Art of the Dragon: Fire's "if it is
+     Draconic, deal 2 damage to any target") is run by `execute`'s condition loop, which leaves the life check to its
+     caller, and this caller never asked: a hero at 0 was asked to block the very link that killed it (Gemini r4/r5;
+     fai v arakni seed 4, T19). The game ends HERE, before the attack step gives anyone priority.
+     CR 4.5.3a (verbatim, rules.fabtcg.com): "A player loses the game if their hero's life total is reduced to zero or
+        they do not control a hero." */
+  n = winCheck(n);
+  if(n.over) return n;
   return openPrompt(settle(n));
 }
 

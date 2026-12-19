@@ -2196,7 +2196,10 @@ function costOf(g, seat, a, b){
         return r.done ? laEval(r.n, seat, root, blk ? LA.bMu : null) : null; };
       const ea = score(a), eb = score(b);
       if(!ea || !eb) return null;
-      if(ea.over || eb.over) over = true;
+      /* J62 #2: WHOSE game ends. `a` is the call, `b` the player's move; a block that only SURVIVES (the player's line
+         loses, the call's does not) is not a call that "wins the game" (the Review's words read `over`) */
+      if(ea.over && ea.v > 0) over = "win";
+      else if(eb.over && eb.v < 0 && over !== "win") over = "survive";
       F.forEach(f => sum[f] += (ea[f] || 0) - (eb[f] || 0));
     }
     const d = ["dealt", "taken", "cards", "board"].reduce((m, f) => (m[f] = sum[f] / nd, m), {});

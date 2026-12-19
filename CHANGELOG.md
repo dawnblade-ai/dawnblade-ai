@@ -1,3 +1,16 @@
+## v8.58 — DBR: a hero at 0 life is out at once (CR 4.5.3a, 1.10.2)
+
+- **Fix (Gemini r4/r5, verified: fai v arakni seeds 4 and 8, fai v viserai seed 10):** a conditional "when this attacks" payload (Art of the
+  Dragon: Fire's "if it is Draconic, deal 2 damage to any target") runs in `execute`'s condition loop, which leaves the life check to its
+  caller, and `judge.declareAttack` never asked: the dead hero was asked to declare blockers for the link that killed it, and the game
+  ended only at that link's damage. `declareAttack` now asks `winCheck` before the attack step opens, and `judge.reduce` (the funnel every
+  action leaves by) runs CR 1.10.2a's game-state action on every committed priority state, so a path that forgets cannot do it again.
+  Guard: `test/dbr.test.js` (the site, and the funnel on a bare pass; each sabotaged). A 272-game sweep (every pairing, seed 1): 0 states
+  with a hero at 0 life in a running game.
+- **Fix (J62 #2):** the Review said "its call wins the game from here" whenever either line ended the game, including a block that only
+  SURVIVES (your move loses, the Coach's does not). `sparring.costOf` now says whose game ends (`over: "win" | "survive"`), and the Review
+  words the second as "your move loses the game from here and its call does not".
+
 ## v8.57 — R4 (the critic look-back): the first visit reaches the game before the fonts
 
 - **Fix (Gemini v8.52-53, "the first load flashes the classic menu ~2 s"):** index.html's redirect to play.html sat BELOW the Google Fonts
