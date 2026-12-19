@@ -1,3 +1,9 @@
+## v8.66 — S4, the pool diet (and four inbox fixes)
+
+- **The card pool is a third lighter:** `data/pool.js`, the biggest file a first visit downloads, keeps only the fields the page or a drill reads (`tools/pin-pool.js` `KEEP`): 1.54 MB -> 0.97 MB raw, 136 KB -> 82 KB gzip; a first visit to play.html 5.13 MB -> 4.62 MB raw, 1.386 MB -> 1.331 MB gzip (`node tools/weight.js`; `test/weight.test.js` re-pinned). Gone: other formats' legality flags, upstream's ids and reverse references, and the duplicate plain text, which is the functional text less its `**` marks on all 851 records: `engine/cards.js` `plainText` derives it (index.html's loader asks the same function), and `slimRecord` refuses a re-pin where that stops being true. The card SET is unchanged (30 records are kept by type, not by a list; ~3.5%, mostly tokens the engine can mint). `node tools/pin-pool.js --slim` slims the pinned pool with no fetch. DATA_VER sage-v20.
+- **J90 (yours):** a popped Runechant's arcane prompt showed a blank card with the name: the token has left play, so the sheet found no card. A token that asks after it left now takes its face from the pool by name (`ui/table.js`). Checked by replaying J90 into the page: before, a blank face; after, the Runechant art.
+- **The Review (Gemini J86, J87, J89):** a gear's ability said two ways (`gp52` vs `52`) and two copies of one card in the hand (same colour) no longer count as different choices; a pass while you may block reads "Don't block", not "Pass" (`ui/review.js` `sameIn`, `passWords`; drills in `test/tutorial-review.test.js`, both fail when sabotaged). J88 was already fixed by v8.65.
+
 ## v8.65 — R8c, the whole-match look-back (a regular, phone and desktop)
 
 Drove one whole match per size (393x852 and 1280x800: title, Single player, hero, the table to the last life, the result, the Review, the rematch): zero page errors, zero refusals. Three finds, all UI only:

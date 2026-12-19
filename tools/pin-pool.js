@@ -32,15 +32,24 @@
    WHAT IT KEEPS: every record whose name the pool can reach — all 15
    decks' heroes, cards and gear, both halves of a DFC, the dummy's pile
    and gear, the two cards effects mint at runtime, and every token named
-   in any of their text. Records are kept WHOLE except `printings`, which
-   is slimmed to the fields `mapDbCard` actually reads. That slimming is
-   not taken on trust: `test/pool.test.js` asserts the pinned records and
-   the live ones map to byte-identical cards.
+   in any of their text. `printings` is slimmed to the fields `mapDbCard`
+   actually reads. That slimming is not taken on trust: `test/drift.test.js`
+   asserts the pinned records and the live ones map to byte-identical cards.
+
+   THE POOL DIET (S4, v8.66): a record keeps only `KEEP`, the fields the page
+   reads (`mapDbCard`) plus the few a Node reader asks of the raw record
+   (the drills' text and traits, tools/silver-age.js, tools/cr-census.js).
+   Gone: every other format's legality flags, upstream's ids, its reverse
+   references, and `functional_text_plain`, which on every record is
+   `functional_text` with its `**` marks and blank lines taken out, so
+   `mapDbCard` derives it. That is CHECKED, not trusted: `slimRecord` refuses
+   a record whose plain text the derivation does not give back exactly.
 
      node tools/pin-pool.js            # rewrite data/pool.js
      node tools/pin-pool.js --check    # exit 1 if it would change
      node tools/pin-pool.js --only "Line Crossers"   # take one card's live record, keep the rest
      node tools/pin-pool.js --add-staged  # a staged hero opened: add its staged records, keep the rest
+     node tools/pin-pool.js --slim     # put the pinned records through `slimRecord` (no fetch); --check exits 1 if not slim
    ============================================================ */
 const fs = require("fs");
 const path = require("path");
@@ -116,6 +125,25 @@ const slimPrinting = pr => {
   if(pr.set_id) o.set_id = pr.set_id;
   return o;
 };
+
+/* THE FIELDS A RECORD KEEPS (S4). The first line is what `mapDbCard` reads (engine/cards.js, mirrored in index.html's
+   `useCardDB`); the rest are read off the raw record by Node only: `functional_text` (the source `tx` is derived from, and
+   the drills' card text), `traits` and `referenced_cards` (build.js's Agents of Chaos, its drills), `arcane` and `color`
+   (tools/matchups.js, tools/contrast.js), `silver_age_banned[_start]` (tools/silver-age.js), and the two keyword lists
+   tools/cr-census.js counts. A field a reader needs that is not here is a drill failure, never a silent blank. */
+const KEEP = ["name", "pitch", "cost", "power", "defense", "health", "intelligence", "type_text", "types",
+  "played_horizontally", "card_keywords", "granted_keywords", "functional_text", "printings",
+  "traits", "referenced_cards", "arcane", "color", "silver_age_banned", "silver_age_banned_start",
+  "ability_and_effect_keywords", "interacts_with_keywords"];
+/* the plain text `mapDbCard` derives from `functional_text` (the same two replacements, engine/cards.js) */
+const plainOf = t => require("../engine/cards.js").plainText({functional_text: t});
+function slimRecord(c){
+  if(c.functional_text_plain != null && plainOf(c.functional_text) !== c.functional_text_plain)
+    throw new Error("\"" + c.name + "\": its plain text is not its functional text less the ** marks; keep `functional_text_plain` for it before slimming");
+  const o = {};
+  for(const k of KEEP) if(k in c) o[k] = k === "printings" ? (c.printings || []).map(slimPrinting) : c[k];
+  return o;
+}
 
 /* ---- A STAGED HERO OPENS (v6.46) ----------------------------------------
    RULING (user, 2026-11-15): a new precon joins the pool when the engine reads
@@ -202,7 +230,7 @@ function build(db, W, staged){
   keep.sort((a, b) => (a.name === b.name)
     ? (a.pitch || 0) - (b.pitch || 0) || String(a.unique_id||"").localeCompare(String(b.unique_id||""))
     : a.name.localeCompare(b.name));
-  return keep.map(c => ({...c, printings: (c.printings || []).map(slimPrinting)}));
+  return keep.map(slimRecord);
 }
 
 /* THE FILE'S SHAPE. The wrapper is fixed text; the array between its
@@ -227,7 +255,7 @@ function addStaged(W){
   const pinned = fs.existsSync(OUT) ? require(OUT) : [];
   const need = neededNames(W);
   const {took} = withStaged(pinned, need, readStaged());
-  const fresh = took.map(c => ({...c, printings: (c.printings || []).map(slimPrinting)}));
+  const fresh = took.map(slimRecord);
   const pool = pinned.concat(fresh);
   pool.sort((a, b) => (a.name === b.name)
     ? (a.pitch || 0) - (b.pitch || 0) || String(a.unique_id||"").localeCompare(String(b.unique_id||""))
@@ -236,6 +264,16 @@ function addStaged(W){
 }
 
 function main(){
+  if(process.argv.includes("--slim")){
+    const pinned = require(OUT), text = serialize(pinned.map(slimRecord));
+    if(process.argv.includes("--check")){
+      if(fs.readFileSync(OUT, "utf8") === text){ console.log("data/pool.js is slim (" + pinned.length + " records)."); return; }
+      console.error("data/pool.js carries fields `KEEP` does not name: node tools/pin-pool.js --slim"); process.exit(1);
+    }
+    fs.writeFileSync(OUT, text);
+    console.log("Slimmed " + pinned.length + " records to " + (text.length / 1048576).toFixed(2) + " MB.");
+    return;
+  }
   if(process.argv.includes("--add-staged")){
     const {pool, took} = addStaged(loadData());
     const text = serialize(pool);
@@ -291,4 +329,4 @@ function main(){
 }
 
 if(require.main === module) main();
-module.exports = {build, neededNames, tokenNames, slimPrinting, serialize, facesRaw, withStaged, addStaged, OUT, CACHE};
+module.exports = {build, neededNames, tokenNames, slimPrinting, slimRecord, plainOf, KEEP, serialize, facesRaw, withStaged, addStaged, OUT, CACHE};

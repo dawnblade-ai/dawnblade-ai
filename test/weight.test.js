@@ -1,11 +1,12 @@
 /* THE WEIGHT BUDGET (v8.53, S1): what play.html costs a first visit, pinned. Measured at v8.53 (72 files):
    5,260,034 raw / 1,425,989 gzip. Re-pinned at S3 (v8.60, 68 files): 5,119,990 raw / 1,380,233 gzip, the multiplayer modules
-   moved to load on demand. The budget is the measurement + 5%. */
+   moved to load on demand. Re-pinned at S4 (v8.66, 68 files): 4,615,372 raw / 1,331,444 gzip, the pool diet (data/pool.js
+   1.54 MB -> 0.97 MB raw, 136 KB -> 82 KB gzip). The budget is the measurement + 5%. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { measure } = require("../tools/weight.js");
 
-const BUDGET = { raw: 5376000, gz: 1450000, files: 72 };
+const BUDGET = { raw: 4846000, gz: 1398000, files: 72 };
 const HOW = " - raise it on purpose, in the commit that grows it (tools/weight.js shows the heaviest files)";
 
 test("play.html loads only files that exist", () => {

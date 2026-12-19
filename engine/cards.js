@@ -139,6 +139,12 @@ function resolveHero(db, e){
 }
 
 /* --- mirrors of useCardDB's load loop (see header note) --- */
+/* A RECORD'S RULES TEXT, PLAIN (S4, v8.66): upstream's `functional_text_plain` where a record carries it, else its
+   `functional_text` less the ** marks and blank lines. The pinned pool keeps `functional_text` alone; on every record it
+   was pinned with, the two agree exactly (tools/pin-pool.js `slimRecord` refuses a record where they do not). */
+function plainText(c){
+  return (c && c.functional_text_plain) || String((c && c.functional_text) || "").split("**").join("").replace(/\n\n+/g, "\n");
+}
 function mapDbCard(c){
   const prints = {}, bySet = {};
   (c.printings||[]).forEach(pr=>{
@@ -243,7 +249,9 @@ function mapDbCard(c){
     cx:(String(c.cost||"").match(/x/gi)||[]).length||undefined,
     ty:(c.types||[]).slice(),
     kw:(c.card_keywords||[]), gkw:(c.granted_keywords||[]),
-    tx:c.functional_text_plain||c.functional_text||"", pr:prints, prs:bySet
+    /* S4 (v8.66): the pinned pool carries `functional_text` alone; the plain text is it less the ** marks and blank lines
+       (tools/pin-pool.js `slimRecord` refuses a record where that does not give back upstream's own plain text) */
+    tx:plainText(c), pr:prints, prs:bySet
   };
 }
 function buildMaps(cards){
@@ -352,6 +360,6 @@ function fatCard(s, db){
   return out;
 }
 
-return {setCDN, cdnImg, toNum, resolveEntry, resolveHero, mapDbCard, buildMaps,
+return {setCDN, cdnImg, toNum, resolveEntry, resolveHero, mapDbCard, plainText, buildMaps,
         SA_SETS, pickPrinting, deckKeywords, crKeyword, slimCard, fatCard};
 });

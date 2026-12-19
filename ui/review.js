@@ -31,6 +31,28 @@ function moveKey(a){
   return JSON.stringify(o);
 }
 function sameMove(a, b){ return moveKey(a) === moveKey(b); }
+/* the same move as the board reads it (J86, J87, v8.66): a gear's ability said two ways (the page's "gp"+uid, the AI's bare uid) is one
+   move, and two copies of one card in the hand or arsenal (same name, same colour) are one choice: the Review never ranks them apart */
+function idKey(g, a){
+  var o = {};
+  Object.keys(a).forEach(function(k){ o[k] = a[k]; });
+  if(o.t === "activate" && /^gp\d+$/.test(String(o.uid))) o.uid = +String(o.uid).slice(2);
+  else if(o.uid != null && o.t !== "activate"){
+    var sd = (g && g.sides && g.sides[SEAT]) || {}, u = o.uid;
+    var inHand = (sd.hand || []).filter(function(x){ return x && x.uid === u; })[0], inArs = sd.arsenal && sd.arsenal.uid === u ? sd.arsenal : null, c = inHand || inArs;
+    if(c) o.uid = (inHand ? "hand|" : "arsenal|") + c.name + "|" + (c.pitch | 0);
+  }
+  return moveKey(o);
+}
+function sameIn(g, a, b){ return sameMove(a, b) || (!!a && !!b && a.t === b.t && idKey(g, a) === idKey(g, b)); }
+/* J89 (v8.66): a pass while the seat may block is "Don't block" (the Coach's own words for it), never a bare "Pass" */
+function passWords(env, g, a, line){
+  if(!a || a.t !== "pass" || (line && line !== "Pass")) return line;
+  var blocking = (env.DawnJudge.moves(g, SEAT) || []).some(function(m){ return m && m.t === "defend"; });
+  if(!blocking) return line;
+  var S = env.DawnSparring, sd = g.sides[SEAT];
+  return S && S.wallOf && sd && S.wallOf(sd) > 0 ? "Don't block any more" : "Don't block";
+}
 
 /* the record dealt again, and every choice the player made in it: {i, turn, mine (their own turn), state, you} */
 function choicesOf(rec, env){
@@ -62,7 +84,7 @@ function pageAsk(env){
 }
 /* the call, priced against the player's move (the same reader the worker asks; null where the search has no price) */
 function withCost(env, g, call, you){
-  if(call && call.cost === undefined && call.action && you && !sameMove(call.action, you) && env.DawnSparring.costOf)
+  if(call && call.cost === undefined && call.action && you && !sameIn(g, call.action, you) && env.DawnSparring.costOf)
     call.cost = env.DawnSparring.costOf(g, SEAT, call.action, you);
   return call;
 }
@@ -102,9 +124,10 @@ function reviewScan(rec, env, o){
       if(k >= ms.length){ asker.stop(); return ok({moments: ms.length, diffs: diffs}); }
       var m = ms[k++];
       Promise.resolve(asker.ask(m.state, m.you)).then(function(call){
-        if(call && call.action && !sameMove(call.action, m.you)){
+        if(call && call.action && !sameIn(m.state, call.action, m.you)){
           withCost(env, m.state, call, m.you);
-          var you = env.DawnSparring.moveLine(m.state, SEAT, m.you) || "Pass", coach = call.line || env.DawnSparring.moveLine(m.state, SEAT, call.action);
+          var you = passWords(env, m.state, m.you, env.DawnSparring.moveLine(m.state, SEAT, m.you) || "Pass"),
+            coach = passWords(env, m.state, call.action, call.line || env.DawnSparring.moveLine(m.state, SEAT, call.action));
           /* two copies of one card, said alike: name the colour, so the two lines never read the same */
           if(you === coach){ you += colourOf(m.state, m.you); coach += colourOf(m.state, call.action); }
           diffs.push({i: m.i, turn: m.turn, mine: m.mine, acts: {you: m.you, coach: call.action}, you: you,
@@ -199,5 +222,5 @@ function ReviewSheet(p){
     <div class="mb" data-b="review-body">${body}</div></div>`;
 }
 
-return {moveKey: moveKey, same: sameMove, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, Sheet: ReviewSheet, SEAT: SEAT};
+return {moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, Sheet: ReviewSheet, SEAT: SEAT};
 });

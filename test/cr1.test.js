@@ -111,7 +111,7 @@ test("every deck is a legal card-pool: its cards' supertypes are a subset of the
     const hero = byName(d.hero.name);
     assert.ok(hero.types.includes("Hero"), h.k + ": the hero is not a hero-card");
     const hs = new Set(hero.types.filter(t => SUPERS.has(t)));
-    const ess = (hero.functional_text_plain || "").match(/Essence of ([A-Za-z, ]+)/);
+    const ess = require("../engine/cards.js").plainText(hero).match(/Essence of ([A-Za-z, ]+)/);
     if(ess) ess[1].split(/,\s*|\s+and\s+/).forEach(w => hs.add(w.trim()));
     for(const [zone, list] of [["deck", d.deck], ["gear", d.gear]]) for(const e of list){
       const c = byName(e.name, e.p);
@@ -146,7 +146,7 @@ test("a card is an object; owner and controller are its seat; a token belongs to
   /* every pool card with a subtype CR 1.3.3 names is a permanent to the engine */
   const PERM = crText("1.3.3").match(/following subtypes: ([^.]*)\./)[1].split(/, (?:and )?/);
   /* a token no pool card names (Ash) never enters a game: `attack-forms-the-pool-lacks` */
-  const made = c => !c.types.includes("Token") || POOL.some(o => o !== c && new RegExp("\\b" + c.name + "\\b").test(o.functional_text_plain || ""));
+  const made = c => !c.types.includes("Token") || POOL.some(o => o !== c && new RegExp("\\b" + c.name + "\\b").test(require("../engine/cards.js").plainText(o)));
   const missed = POOL.filter(c => (c.types || []).some(t => PERM.includes(t)) && !c.types.includes("Equipment") && made(c)
     && !T.isPermanent({tt: c.type_text, ty: c.types})).map(c => c.name);
   assert.deepEqual([...new Set(missed)], [], "a pool card CR 1.3.3 makes a permanent is not one");

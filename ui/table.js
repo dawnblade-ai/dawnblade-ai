@@ -502,7 +502,13 @@ function Live(p){
     const nm = SH.named(v, me); for(const c of nm.values()) if(c.name === name) return c;
     const pool = [].concat(v.sides[1 - me].grave || [], v.sides[1 - me].banish || [], (v.sides[1 - me].board || []).map(b => b && (b.card || b)), v.sides[1 - me].gear || [],
       (v.stack || []).map(e => e && e.card), v.pend ? [v.pend.card] : [], v.featured ? [v.featured.card] : []);
-    return pool.find(c => c && c.name === name && !c.hidden) || null;
+    const seen = pool.find(c => c && c.name === name && !c.hidden);
+    if(seen) return seen;
+    /* J90 (v8.66): a TOKEN that asks after it left (a popped Runechant's arcane) is in no zone (a token leaving the arena ceases to
+       exist): its face comes from the pinned pool by name. Tokens only: a token has one printing, so the art cannot be the wrong colour */
+    const F = root.DawnUIFlow, C = root.DawnCards, db = F && F.catalog && F.catalog.db ? F.catalog.db() : null;
+    const rec = db && C ? C.resolveEntry(db, {name, p: 0, code: null, q: 1}) : null;
+    return rec && rec.resolved && (rec.ty || []).includes("Token") ? rec : null;
   };
   /* J44 (v7.79): this seat's hand as the turn first showed it; a uid that joined it since was drawn (or returned) this turn, and a
      sheet's tile says DRAWN — "draw, then put one back" shows which card just came in */

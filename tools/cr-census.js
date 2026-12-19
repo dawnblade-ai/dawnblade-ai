@@ -47,7 +47,7 @@ const OUT = path.join(ROOT, "CR-COVERAGE.md");
 const FORMS = {
   "9.1": {why: "a double-faced card (Transcend)", has: c => /\btranscend\b/i.test(corpusOf(c))},
   "9.2": {why: "a split-card (a name with \" // \")", has: c => / \/\/ /.test(c.name || "")},
-  "9.3": {why: "the marked condition", has: c => /\bmark(ed)?\b/i.test(c.functional_text_plain || "")},
+  "9.3": {why: "the marked condition", has: c => /\bmark(ed)?\b/i.test(require("../engine/cards.js").plainText(c))},
 };
 /* the rule numbers the tutorial's TIPS table cites (docs/TUTORIAL.md §3), quoted verbatim below */
 const TIPS = {
@@ -57,7 +57,7 @@ const TIPS = {
 };
 
 function corpusOf(c){
-  return [c.name, c.type_text, c.functional_text_plain].concat(c.types || [], c.traits || [], c.card_keywords || [],
+  return [c.name, c.type_text, require("../engine/cards.js").plainText(c)].concat(c.types || [], c.traits || [], c.card_keywords || [],
     c.ability_and_effect_keywords || [], c.granted_keywords || [], c.interacts_with_keywords || []).join(" \n ");
 }
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

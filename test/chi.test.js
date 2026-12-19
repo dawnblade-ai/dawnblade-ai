@@ -59,7 +59,7 @@ const {loadData} = require(path.join(ROOT, "test", "helpers", "extract.js"));
 const pool = require(path.join(ROOT, "data", "pool.js"));
 const rec = r => ({name: r.name, pitch: r.pitch === "" || r.pitch == null ? 0 : +r.pitch,
                    tt: r.type_text, ty: r.types || [], kw: r.card_keywords || [],
-                   tx: r.functional_text_plain || r.functional_text || ""});
+                   tx: require("../engine/cards.js").plainText(r)});
 
 const W = loadData();
 function enigma(seed){
@@ -321,7 +321,7 @@ test("the trainer asks the identical pair", () => {
 /* ---- 6. THE POOL CENSUS, BOTH DIRECTIONS ---------------------------- */
 
 test("the pool's Chi census — pinned both ways", () => {
-  const printsC = pool.filter(r => /\{c\}/.test(r.functional_text_plain || r.functional_text || ""))
+  const printsC = pool.filter(r => /\{c\}/.test(require("../engine/cards.js").plainText(r)))
                       .map(r => r.name);
   assert.deepEqual([...new Set(printsC)], ["Enigma"],
     "exactly one record prices anything in Chi. A second is a deliberate edit");
@@ -332,7 +332,7 @@ test("the pool's Chi census — pinned both ways", () => {
   /* THE SOURCE IS REACHABLE, which is what makes the whole loop live
      rather than latent: five of her own cards print `transcend`, and the
      op has flipped a card to Inner Chi since it was written. */
-  const trans = pool.filter(r => /\btranscend\b/i.test(r.functional_text_plain || r.functional_text || ""))
+  const trans = pool.filter(r => /\btranscend\b/i.test(require("../engine/cards.js").plainText(r)))
                     .filter(r => /instant/i.test(r.type_text || "")).map(r => r.name);
   assert.equal(new Set(trans).size, 5, "five Legendary Mystic instants transcend");
   assert.deepEqual(P.classifyClause("transcend"), {status: "run", ops: [["transcend"]]});

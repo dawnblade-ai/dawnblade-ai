@@ -501,10 +501,10 @@ probe("chi-floating-is-a-bound", () => {
   /* THE PREMISE THE RECORD RESTS ON, MEASURED RATHER THAN ASSERTED IN
      PROSE (v3.41): one claimant, and it is Once per Turn. */
   const pool = require("../data/pool.js");
-  const prints = pool.filter(r => /\{c\}/.test(r.functional_text_plain || r.functional_text || ""));
+  const prints = pool.filter(r => /\{c\}/.test(require("../engine/cards.js").plainText(r)));
   assert.deepEqual([...new Set(prints.map(r => r.name))], ["Enigma"],
     "a second {c} cost makes the bound reachable — close the record or bank the count");
-  assert.ok(/Once per Turn Instant - \{c\}\{c\}\{c\}/.test(prints[0].functional_text_plain || ""),
+  assert.ok(/Once per Turn Instant - \{c\}\{c\}\{c\}/.test(require("../engine/cards.js").plainText(prints[0])),
     "…and the once-per-turn limit is what stops a second payment inside one turn");
 
   /* THE DEVIATION, DRIVEN. Spend the Chi, then raise the pool with an

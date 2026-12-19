@@ -296,7 +296,7 @@ function pool(){
         /* prefer the plain variant, same as mapDbCard does for the pool —
            functional_text carries **bold** markers that would render raw */
         name: t, tt: rec.type_text || "",
-        tx: (rec.functional_text_plain || rec.functional_text || "").replace(/\*\*?/g, ""),
+        tx: require("../engine/cards.js").plainText(rec).replace(/\*\*?/g, ""),
         pw: rec.power, def: rec.defense,
         img: ((rec.printings||[]).find(p=>p.image_url)||{}).image_url || null
       };

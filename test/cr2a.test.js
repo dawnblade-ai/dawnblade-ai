@@ -40,7 +40,7 @@ test("a card's properties are its database record: the true text, printed values
   const atk = real.find(c => /^\d+$/.test(String(c.cost)) && +c.cost > 0 && /^\d+$/.test(String(c.power)) && /^\d+$/.test(String(c.defense)));
   const a = C.mapDbCard(atk);
   assert.deepEqual([a.c, a.pw, a.d, a.p], [+atk.cost, +atk.power, +atk.defense, +atk.pitch], atk.name + "'s printed numbers moved");
-  assert.equal(a.tx, atk.functional_text_plain || atk.functional_text || "", "the rules text is not the record's");
+  assert.equal(a.tx, require("../engine/cards.js").plainText(atk), "the rules text is not the record's");
   const ice = real.find(c => c.name === "Ice Eternal");
   assert.equal(ice.cost, "XX", "Ice Eternal's printed cost moved");
   assert.equal(C.mapDbCard(ice).cx, 2, "XX is not two undefined values");
@@ -77,7 +77,7 @@ test("cost: a discount is applied while the card is played and never changes its
 test("an activated ability carries a cost and a type: its {r} symbols are its cost, and Prism's soul is her own (CR 2.0.1a, 2.2.3, 2.2.5, 2.7.3, 2.7.3b)", {skip}, () => {
   H.db();
   const prism = real.find(c => c.name === "Prism, Advent of Thrones");
-  const line = (prism.functional_text_plain || "").split("\n").find(l => /Prism's soul/.test(l));
+  const line = require("../engine/cards.js").plainText(prism).split("\n").find(l => /Prism's soul/.test(l));
   assert.ok(line, "Prism's soul line moved");
   const pw = P.parseHeroPower(line, true);
   assert.equal(pw.cost, 2, "{r}{r} is not a cost of 2");
@@ -144,7 +144,7 @@ test("a Specialization card sits only in the deck of the hero whose moniker it n
     const moniker = d.hero.name.split(",")[0].trim().split(/\s+/);
     for(const e of [...d.deck, ...d.gear]){
       const c = real.find(x => x.name === e.name);
-      const m = c && (c.functional_text_plain || "").match(/(?:^|\n)(?:Legendary )?([A-Z][a-z]+) Specialization/);
+      const m = c && require("../engine/cards.js").plainText(c).match(/(?:^|\n)(?:Legendary )?([A-Z][a-z]+) Specialization/);
       if(!m) continue;
       seen++;
       assert.ok(moniker.includes(m[1]), h.k + ": " + c.name + " names " + m[1] + ", not " + d.hero.name);

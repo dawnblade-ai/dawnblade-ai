@@ -187,3 +187,24 @@ test("a whole game's differences each carry the search's price where the search 
   for(const d of priced) assert.ok(typeof d.cost.gap === "number" && isFinite(d.cost.gap) && (d.cost.at === "own" || d.cost.at === "block"));
   for(const d of r.diffs) assert.notStrictEqual(d.you, d.coach, "the two moves never read the same");
 });
+
+test("J86, J87 (v8.66): a gear's ability said two ways, and two copies of one card in the hand, are one choice; other cards stay apart", () => {
+  const card = (uid, name, pitch) => ({uid, name, pitch});
+  const g = {sides: [{hand: [card(22, "Stroke of Foresight", 1), card(32, "Stroke of Foresight", 1), card(40, "Stroke of Foresight", 3)], arsenal: card(50, "Stroke of Foresight", 1)}, {}]};
+  assert.ok(RV.sameIn(g, {t: "activate", uid: "gp52"}, {t: "activate", uid: 52}), "the page's gp52 and the AI's 52 are one activation");
+  assert.ok(!RV.sameIn(g, {t: "activate", uid: "gp52"}, {t: "activate", uid: 53}));
+  assert.ok(RV.sameIn(g, {t: "defend", uid: 32}, {t: "defend", uid: 22}), "two red copies in the hand: one block");
+  assert.ok(!RV.sameIn(g, {t: "defend", uid: 32}, {t: "defend", uid: 40}), "a red and a blue copy stay apart");
+  assert.ok(!RV.sameIn(g, {t: "play", uid: 22}, {t: "play", uid: 50, from: "arsenal"}), "the hand and the arsenal stay apart");
+  assert.ok(!RV.sameIn(g, {t: "defend", uid: 22}, {t: "pass"}));
+});
+
+test("J89 (v8.66): a pass while the player may block reads \"Don't block\"; a pass anywhere else stays \"Pass\"", () => {
+  const ms = RV.moments(steady, env);
+  const blockAt = ms.find(m => (J.moves(m.state, 0) || []).some(a => a.t === "defend"));
+  const elsewhere = ms.find(m => m.mine && !(J.moves(m.state, 0) || []).some(a => a.t === "defend"));
+  assert.ok(blockAt && elsewhere, "the record holds both kinds of moment");
+  assert.match(RV.passWords(env, blockAt.state, {t: "pass"}, "Pass"), /^Don't block/);
+  assert.equal(RV.passWords(env, elsewhere.state, {t: "pass"}, "Pass"), "Pass");
+  assert.equal(RV.passWords(env, blockAt.state, {t: "defend", uid: 1}, "Block with X"), "Block with X");
+});

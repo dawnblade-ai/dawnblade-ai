@@ -103,12 +103,14 @@ test("every token the staged text names is a record the engine can find", () => 
 test("a card the pool already holds reads the same staged as pinned", () => {
   /* TWO FILES MUST NOT DISAGREE ABOUT ONE CARD. Printings may differ (the
      staged record carries the new set's print); nothing the engine reads may. */
-  const pool = new Map(readPool().filter(c => c && c.unique_id).map(c => [c.unique_id, c]));
+  /* keyed by name and pitch (S4: the pinned pool keeps no upstream id; no two pool records share a name and pitch) */
+  const key = r => r.name + "|" + (r.pitch || "");
+  const pool = new Map(readPool().filter(c => c && c.name).map(c => [key(c), c]));
   const strip = r => { const m = {...C.mapDbCard(r)}; delete m.pr; delete m.prs; delete m.img;
-    return JSON.stringify(m) + "\n" + (r.functional_text || ""); };   /* the mapped card AND the raw printed text */
+    return JSON.stringify(m) + "\n" + (r.functional_text || ""); };   /* the mapped card AND the raw printed text (the staged twin keeps upstream's plain text, the pinned one derives it: equal is the check) */
   let shared = 0; const bad = [];
   for(const r of staged()){
-    const p = pool.get(r.unique_id);
+    const p = pool.get(key(r));
     if(!p) continue;
     shared++;
     if(strip(r) !== strip(p)) bad.push(r.name + "|" + (r.pitch || 0));
@@ -116,8 +118,8 @@ test("a card the pool already holds reads the same staged as pinned", () => {
   assert.ok(shared >= 10, "no staged card is shared with the pool — the comparison compared nothing");
   assert.deepEqual(bad, [], "staged and pinned disagree about a card");
   /* the control: the comparison sees a changed text */
-  const r0 = staged().find(r => pool.has(r.unique_id));
-  assert.notEqual(strip({...r0, functional_text: (r0.functional_text || "") + " Draw a card.", functional_text_plain: (r0.functional_text_plain || "") + " Draw a card."}), strip(pool.get(r0.unique_id)));
+  const r0 = staged().find(r => pool.has(key(r)));
+  assert.notEqual(strip({...r0, functional_text: (r0.functional_text || "") + " Draw a card.", functional_text_plain: (r0.functional_text_plain || "") + " Draw a card."}), strip(pool.get(key(r0))));
 });
 
 test("the phone does not load the staged cards, and the file says where it came from", () => {

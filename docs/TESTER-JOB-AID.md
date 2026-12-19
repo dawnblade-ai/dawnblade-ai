@@ -23,6 +23,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 10 | Open the game on a **weak signal** (one bar, or Settings > Developer > Network Link Conditioner if you have it). Then from the title open **Two phones** (or Online) and back out. | While it loads you see **"Shuffling up the decks…"**, never a long blank dark screen. The two-phone room still opens (its parts now download only when you tap it; the first time may take a second). | v8.60 |
 | 11 | On the **title screen** tap the **cog** (Settings), then **JUDGE!! Report a problem**. Type "test, please ignore" and send. | It says "Sent · reference J…" within a few seconds, or, with no signal, says why it failed within 15 seconds. It never sits on "Sending…". The button underneath says **Done**. | v8.62 |
 | 12 | Open the game in a **private tab** (a brand-new visit). Tap **Single player**. | You land straight on the hero grid, with no "Who's playing?" screen first. Then, in a game, hold a card in your hand: it opens big so you can read it. | v8.64 |
+| 13 | Play **Azalea** against **Viserai** (the computer). When his Runechants pop and the game asks you about the arcane damage, look at the card in the prompt. | It shows the Runechant's picture, not just the word "Runechant" on a blank card. | v8.66 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.

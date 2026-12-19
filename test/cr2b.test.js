@@ -55,10 +55,10 @@ test("pitch and power are the printed numbers, none where none is printed and 0 
   const rabble = one("Murderous Rabble");
   assert.equal(String(rabble.power), "0", "fixture: Murderous Rabble prints 0{p}");
   assert.equal(C.mapDbCard(rabble).pw, 0, "a printed 0 is not a power of 0");
-  assert.equal(C.mapDbCard(rabble).tx, rabble.functional_text_plain, "the rules text is not the record's");
-  assert.equal(rabble.functional_text_plain.split("\n").length, 2, "fixture: Murderous Rabble prints two abilities, a line each");
+  assert.equal(C.mapDbCard(rabble).tx, C.plainText(rabble), "the rules text is not the record's");
+  assert.equal(C.plainText(rabble).split("\n").length, 2, "fixture: Murderous Rabble prints two abilities, a line each");
   assert.ok(!POOL.some(c => "flavor_text" in c), "a pinned record carries flavor text");
-  assert.deepEqual(POOL.filter(c => /\(/.test(c.functional_text_plain || "")).map(c => c.name), [],
+  assert.deepEqual(POOL.filter(c => /\(/.test(require("../engine/cards.js").plainText(c))).map(c => c.name), [],
     "a pinned record's rules text carries reminder text");
 });
 
