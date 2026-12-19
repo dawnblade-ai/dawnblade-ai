@@ -26,8 +26,15 @@ synthetic events: a browser only turns a REAL Enter/Space into a button click.
 HOW TO REPORT: in a game, open the Menu (the button at the table's left) and tap JUDGE!!, write the note, send. One report per
 problem, starting with "[GEMINI <LENS> v<version>]". Each report: what you did (taps, in order), what you saw,
 what you expected, and a measure if it is visual (element, its box in px, the box it overlaps). The report
-carries the game's replay, so file it from the game where you saw it. Not in a game? Start any game and file it
-there, saying which screen you mean.
+carries the game's replay, so file it from the game where you saw it. Not in a game? The title's cog (Settings) has
+JUDGE!! too (v8.62+): it sends the screen and the phone's size instead of a game.
+TESTING FROM A SCRIPT (no browser)? File straight into the same inbox: `node tools/judge-send.js --source gemini --lens <LENS>
+--version <x.yy> --category rules|ai|screen|other --note "..." [--replay <file>] [--screen '<json>']` (the endpoint and the
+schema are in its header; it prints the Jxx reference). Use --source gemini, so your reports stay apart from players'.
+A REAL PHONE BROWSER ALREADY RAN: every release, the `playtest` workflow plays the live site in mobile Chromium (version,
+Slow 3G load, offline, fonts, holds, keys, whole games, 375x548 layout) and files its verdict in the inbox. Its runs are public:
+https://github.com/dawnblade-ai/dawnblade-ai/actions/workflows/playtest.yml . Do not re-measure what it measured; spend the
+round on what a script cannot judge: the lens.
 
 KNOWN NON-BUGS (do not file):
 - Rules text quoted from the Comprehensive Rules is verbatim, typos included ("Battleworn is triggered-static
@@ -38,6 +45,7 @@ KNOWN NON-BUGS (do not file):
 - The deck lists are the printed precons, banned cards included (the format is the precons as printed).
 - A hero missing from an AI knob's seat list (`*_SEATS` in engine/sparring.js) is a MEASURED choice, not an omission: each
   list names the seats where that knob won an A/B. Report what the computer DOES at the table, not which lists a seat is on.
+- Inbox reports whose source is "playtester" are the playtest workflow's own (tools/playtest-smoke.js), not a player's.
 - The Coach's call card (and its Menu toggle) shows only in the tutorial; a normal match has no Coach on screen, by design.
 - The computer raises its armour first against any hit of 4 or more, even at full life on turn 1. Measured (v8.55): holding
   armour back on a hit it would survive loses games (life spent early is the same life; the armour keeps its hand for attacking).
