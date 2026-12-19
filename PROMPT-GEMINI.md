@@ -38,6 +38,7 @@ KNOWN NON-BUGS (do not file):
 - The deck lists are the printed precons, banned cards included (the format is the precons as printed).
 - A hero missing from an AI knob's seat list (`*_SEATS` in engine/sparring.js) is a MEASURED choice, not an omission: each
   list names the seats where that knob won an A/B. Report what the computer DOES at the table, not which lists a seat is on.
+- The Coach's call card (and its Menu toggle) shows only in the tutorial; a normal match has no Coach on screen, by design.
 - The computer raises its armour first against any hit of 4 or more, even at full life on turn 1. Measured (v8.55): holding
   armour back on a hit it would survive loses games (life spent early is the same life; the armour keeps its hand for attacking).
 - The computer blocks with its best defenders even when that leaves cards it cannot pay for next turn (Iyslander, Bravo:
