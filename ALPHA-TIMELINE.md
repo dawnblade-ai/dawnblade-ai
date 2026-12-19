@@ -322,7 +322,7 @@ A PILOT release gets the PRO lens; a look-back gets its own lens; a scenes/rules
 | DBR ✅ v8.58 | **Dead-but-running** (Gemini r4/r5): a hero at 0 life ends the game at once (`declareAttack` + the `reduce` backstop, CR 1.10.2a); J62 #2's Review wording | — · pro | opus · high |
 | R5 ✅ half (v8.59, SPXHITDMG: the wall counts a hit's on-hit damage; the pump half and the Sharp short wall move to R7; LESSONS.md "PILOT-8") | **PILOT-8, the lethal under-blocks** (Briar's cells; Dorinthea over Viserai 3) | — · pro | opus · high |
 | R6 ✅ v8.61 | **P20, the desktop table**: hand row centred and sized on wide screens, a hover zoom, hand cards keyboard-reachable, one ALPHA badge, a gear that reads as settings, "tap" words only on touch | critic · regular (desktop) | sonnet · medium |
-| R7 | **PILOT-9, whatever a fresh `node tools/matchups.js '' '' 4 --write` still calls PILOT** | — · pro | opus · high |
+| R7 ✅ (no release; the Sharp lethal floor 414 -> 400 and the two-pump reach 1639 -> 1637 measured, LESSONS.md "PILOT-9") | **PILOT-9, whatever a fresh `node tools/matchups.js '' '' 4 --write` still calls PILOT** | — · pro | opus · high |
 | R8 | **P19g, the REGULAR look-back**: one whole match per seat size, the Review, the rematch | regular · regular | sonnet · medium |
 | R9 | **The leftover scenes** (QUEUE.md "Leftovers": P8–P12 judge items, the P12 witness tap) | — · pro | opus · medium |
 | R10 | **P17b, the W1 bar re-measured** (each bar row's own command; the verdict, honest, in QUEUE.md) | — · newbie (a fresh private tab) | sonnet · medium |
