@@ -1,3 +1,13 @@
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 143 — CEO session_013xG9x8eRGeBm9xf6C6MVt1, 2026-12-19, at v8.56)
+
+**MODEL: sonnet · EFFORT: medium · NOW: R4 = P19f, the CRITIC look-back: the first minute of play.html at both sizes (393x852, 375x548), "visually stunning" — motion, light, card art, the duel. Ship the top 1-3 fixes (a release) or file them.**
+
+**S2 ✅ (v8.56, handoff 143):** `sw.js` (root) precaches every `<script src>`/`<link href>` play.html names (parsed at install, no hand list) in `dawnblade-<APP_VER>`; `VER` is STAMPED by `tools/ui-data.js` (`--check` guards it); `ui/boot.js` `register()` on https only (local http with `?sw=1`) + `reg.update()` each load. Drills `test/sw.test.js`; drive `NODE_PATH=/opt/node22/lib/node_modules node tools/sw-drive.js` (second load: sw.js only, 0 CDN; new VER drops the old cache; offline mounts). CEO default: a release reaches a phone ONE VISIT LATE (no reload banner); job aid line 9 says so. Every ui drive runs on `file://`, so none is touched. **Watch for:** a tester stuck on an old version (job aid: remove website data).
+**R4 plan (sonnet, no engine code):** recipe = `docs/crescendo/REVIEW-8.md` (:11 ranked items, :33 harness items): the first-minute camera, one drive at a time (`tools/ui-drive.js --only <section>`, `tools/ui-flow-drive.js`); read element boxes, not screenshots. Candidates, best first: (a) the user's LAYOUT idea (IDEAS line, iPhone screenshot at v8.55): measure how much of the foe's rail/chain the announcer banner + Coach's call cover at 393x852 — a fix is a release; (b) R0's #4 "Next: arsenal" jargon, #6 hand-card text ~8 px; (c) Gemini v8.52-53 notes below (the classic-menu flash at first load: index.html :34 redirect runs after the `<head>` paints?). Ship 1-3 that stand alone; write the rest as R8 items.
+
+
+---
+
 # QUEUE ARCHIVE — superseded handoffs and the v1–v4 item lists (moved out of QUEUE.md on 2026-11-19, word for word). grep it, don't read it.
 
 ## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 142 — CEO session_013xG9xBAYa4dpDXTLmLRSmD, 2026-12-19, at v8.55)

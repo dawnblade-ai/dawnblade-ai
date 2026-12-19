@@ -318,7 +318,7 @@ A PILOT release gets the PRO lens; a look-back gets its own lens; a scenes/rules
 | R1 ✅ | **PILOT-5, Bravo's starved turns** (handoff 140: three fixes measured on Bravo's seat, none wins; v8.55 shipped Gemini r3's `wallNow` fix, Lyath 85 -> 87 of 384) | — · pro | opus · high |
 | R2 ✅ (no release; the gear counter, LESSONS.md "PILOT-6"; the hand over-blocks move to R5) | **PILOT-6, the over-blocks, gear included** (Viserai 12 vs Dorinthea, Arakni 12 vs Fai, Lyath 6 vs Kayo; Gemini r3 #2: Bravo's turn-1 iron dump, invisible to the hand-only counter) | — · pro | opus · high |
 | R3 ✅ (no release; SPXLIVEKEEP and the reorder measured on Iyslander, noise; LESSONS.md "PILOT-7") | **PILOT-7, Iyslander's starved turns** (Kayo 10, Azalea 5); Dash's (Kayo 8) if the same family | — · pro | opus · high |
-| R4 | **P19f, the CRITIC look-back**: the first minute, both sizes, "visually stunning" — motion, light, card art, the duel | critic · critic | sonnet · medium |
+| R4 ✅ v8.57 | **P19f, the CRITIC look-back**: the first minute, both sizes, "visually stunning" — motion, light, card art, the duel | critic · critic | sonnet · medium |
 | R5 | **PILOT-8, the lethal under-blocks** (Briar's cells; Dorinthea over Viserai 3) | — · pro | opus · high |
 | R6 | **P20, the desktop table**: hand row centred and sized on wide screens, a hover zoom, hand cards keyboard-reachable, one ALPHA badge, a gear that reads as settings, "tap" words only on touch | critic · regular (desktop) | sonnet · medium |
 | R7 | **PILOT-9, whatever a fresh `node tools/matchups.js '' '' 4 --write` still calls PILOT** | — · pro | opus · high |
