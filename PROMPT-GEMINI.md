@@ -40,8 +40,8 @@ KNOWN NON-BUGS (do not file):
 - Rules text quoted from the Comprehensive Rules is verbatim, typos included ("Battleworn is triggered-static
   ability", "Blood debt means"): it is the CR's own wording, pinned on purpose.
 - A quick click on a hold button does not fire it (it needs the hold; since v8.53 the button flashes "Hold"). A REAL Enter or Space on a focused
-  hold button DOES act at once (checked in a drive, v8.53). Five heroes (Azalea, Boltyn, Briar, Lyath,
-  Viserai Blood Weaver) have a generic tutorial plan until a strategy for them is proven.
+  hold button DOES act at once (checked in a drive, v8.53). Two heroes (Azalea, Briar) have a generic
+  tutorial plan until a strategy for them is proven (v8.72: Boltyn, Lyath and Viserai Between Worlds got theirs).
 - The deck lists are the printed precons, banned cards included (the format is the precons as printed).
 - A hero missing from an AI knob's seat list (`*_SEATS` in engine/sparring.js) is a MEASURED choice, not an omission: each
   list names the seats where that knob won an A/B. Report what the computer DOES at the table, not which lists a seat is on.
