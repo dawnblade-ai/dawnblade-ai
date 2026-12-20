@@ -51,6 +51,8 @@ KNOWN NON-BUGS (do not file):
   weaker; the plan's second line and the Coach's words now name that exception.
 - In Azalea's tutorial the Coach sometimes spends Blossom of Spring on turn 1. Measured (v8.83, 768 games): keeping it is no
   stronger; the Coach's words now say it works only once and what spending it buys.
+- In Bravo's tutorial the Coach sometimes ends turn 1 holding Thunder Quake. Measured (v8.86, 384 games): swinging is no
+  stronger; the Coach's words now name the held swing and why ("Hold Thunder Quake and end your turn…").
 - The computer raises its armour first against any hit of 4 or more, even at full life on turn 1. Measured (v8.55): holding
   armour back on a hit it would survive loses games (life spent early is the same life; the armour keeps its hand for attacking).
 - The computer blocks with its best defenders even when that leaves cards it cannot pay for next turn (Iyslander, Bravo:
