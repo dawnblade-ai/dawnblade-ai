@@ -569,7 +569,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
    with the seen marks cleared, "Tips off" on the first tip silences the rest */
 const TUT_LOOP = async (mode) => {
   const s = window.DawnUIApp.session(), tick = () => new Promise(r => setTimeout(r, 0)), seen = [], after = [], boxes = [];
-  let off = false, idle = 0, strays = 0;
+  let off = false, idle = 0, strays = 0, paid = false;
   const look = async () => {
     for(let k = 0; k < 4; k++){
       await tick();
@@ -583,7 +583,9 @@ const TUT_LOOP = async (mode) => {
     }
   };
   for(let i = 0; i < 4000; i++){
-    const st = s.state(); if(st.over) return {over: st.over, seen, after, boxes};
+    const st = s.state(); if(st.over) return {over: st.over, seen, after, boxes, paid};
+    /* R15: did a payment of mine ever open? Briar's precon costs 0 throughout (every card, Scorpio), so her game never pays */
+    if(st.pending && st.pending.seat === 0 && st.pending.kind === "pay") paid = true;
     await look();
     let a = s.suggest();
     /* "stray" (T5a): every sixth real choice of yours is another legal move, so the review has turns to show */
@@ -592,10 +594,10 @@ const TUT_LOOP = async (mode) => {
       const alt = (J.moves(st, 0) || []).filter(m => m && m.t !== "concede" && JSON.stringify(m) !== JSON.stringify(a) && J.legal(st, m, 0) == null);
       if(alt.length) a = alt[0];
     }
-    if(!a){ if(++idle > 300) return {stuck: "no action", seen, after, boxes}; await new Promise(r => setTimeout(r, 100)); continue; }
-    idle = 0; const why = s.submit(a); if(why) return {stuck: "refused: " + why, seen, after, boxes};
+    if(!a){ if(++idle > 300) return {stuck: "no action", seen, after, boxes, paid}; await new Promise(r => setTimeout(r, 100)); continue; }
+    idle = 0; const why = s.submit(a); if(why) return {stuck: "refused: " + why, seen, after, boxes, paid};
   }
-  return {stuck: "cap", seen, after, boxes};
+  return {stuck: "cap", seen, after, boxes, paid};
 };
 async function tutorialJourney(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [], HERO = process.env.TUT_HERO || "viserai";   /* TUT_HERO=<key>: the primer of another hero (T4a) */
@@ -677,7 +679,9 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     const r = await page.evaluate(TUT_LOOP, "stray");
     if(!r.over) bad.push("the mirror game did not end: " + JSON.stringify(r).slice(0, 200));
     steps.push("tips: " + r.seen.join(" "));
-    ["pitch", "defend", "arsenal"].forEach(k => { if(!r.seen.includes(k)) bad.push("the " + k + " tip never showed"); });
+    /* the pitch tip is owed only to a game that paid (R15: a hero whose every card costs 0 never opens a payment) */
+    ["pitch", "defend", "arsenal"].forEach(k => { if(!r.seen.includes(k) && (k !== "pitch" || r.paid)) bad.push("the " + k + " tip never showed"); });
+    if(r.paid === false) steps.push("no payment opened (the deck costs 0): no pitch tip owed");
     if(new Set(r.seen).size !== r.seen.length) bad.push("a tip showed twice: " + r.seen.join(" "));
     tipBoxes(r);
     await need('[data-b="word"]', "the game ends in a result frame");

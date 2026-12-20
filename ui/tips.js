@@ -201,6 +201,12 @@ var PLANS = {
     /* SPXPITCH3 (sparring.js, PITCH3_SEATS, R11b v8.72): Boltyn's seat, seeds 0-47, 768 games: 140 -> 155 (+7, +3, +5, 0 by block) */
     "Pitch up to three cards to pay for one play: a big attack paid in full now beats two small ones."],
     mn: "Pay in full, hit hard."},
+  briar: {plan: [
+    /* the go-again non-attack before the attack (sparring.js offenceBase, "keepsAP", v5.38; ships on every seat), MEASURED on
+       briar's own seat by ablation (R15, v8.78: the policy off for Briar only, a scratch patch, LESSONS.md "R15"): seeds 0-23,
+       384 games, 87 -> 302 (50 -> 153, 37 -> 149 by block of 192). Census: Embodiment of Lightning made 120 times, used 119. */
+    "Play your non-attack cards that go again before your attack: they keep your action point, and your second one in a turn makes Embodiment of Lightning, which gives the attack go again."],
+    mn: "Go-again cards first, then swing."},
   bravo: {plan: [
     /* SPXSTARVE (CHANGELOG v8.30): Bravo's seat, 12 seeds, 192 games: 107 -> 131, up on all 12 seeds */
     "Between two cards that block equally well, block with the one you'd miss least next turn: a hand that still pays is your next hit.",
@@ -272,8 +278,7 @@ var PLANS = {
        (+13, +14, +10, +15 by block) */
     "When an attack lets you banish a card from your hand for its bonus, banish one you can still play from the banished zone: you keep the card and get the bonus."],
     mn: "Banish what still plays."}
-  /* no validated policy yet (honest gaps): briar (R11a, v8.71: all 53 gates, seeds 0-11; best SPXPITCH3
-     +4, +4, +3, -4 over seeds 0-47, i.e. 613 -> 620 of 768; LESSONS.md "R11a") */
+  /* no validated policy yet (honest gaps): none since R15 (v8.78; Briar's line above came by ablation, LESSONS.md "R15") */
 };
 /* the primer's plan for a hero key: {plan: [lines], mn} or null (the gap) */
 function plan(hero){ var p = PLANS[hero]; return p ? {plan: p.plan.slice(), mn: p.mn} : null; }

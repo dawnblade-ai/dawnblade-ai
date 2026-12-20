@@ -15206,3 +15206,16 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
   noise, so a borderline gate needs 8 blocks, not 4.
 - **Briar** stays the last gap (R11a: no gate clears, her seat wins ~152 of 192). Next lead for Azalea if reopened: the block
   that spends her last arrow while her arsenal is empty (the wall picks def 3 arrows over def 2 pumps).
+
+## R15 (2026-12-20, at v8.77 -> v8.78): Briar's plan came from an ablation, not a new knob
+- **Census first** (a scratch probe over `selfplay.play`'s `observe`, Briar vs every foe, seeds 0-1, both orders, 64 games, 545
+  of her turns): Embodiment of Lightning made 120 times, used by an attack 119 times; 241 attacks came after exactly one
+  non-attack, but only 9 of them with a second non-attack legal (`judge.moves`): the hand, not the policy. Earth made 293 times.
+  Her precon costs 0 throughout (every card, Scorpio): 0 payments opened in 118 plays, so the tutorial's pitch tip can never fire.
+- **The ablation** (scratch worktree only; the exact patch, in `offenceBase`): `if(first && !(process.env.ABL &&
+  g.sides[seat].heroKey === "briar" && !viaWeapon)) return tag(... "keepsAP", ...)`, then `[ABL=1] TOURNEY_S0=0|12 node
+  tools/tourney.js briar '' 12`. Briar's wins: 153 -> 50 (seeds 0-11), 149 -> 37 (12-23): 302 -> 87 of 384, 0 refusals/violations/stalls.
+- **THE LESSON (R11b's, again, stronger):** a strong seat's plan is a policy it ALREADY plays; switching a gate ON cannot find it,
+  switching the shipped policy OFF can. CEO call on the bar (handoff 165 asked): the bar stays "+5 of 192 or more", measured as
+  on-minus-off for the hero's seat; a loss-scaled bar was not needed. An ungated policy is measured by a scratch patch (above);
+  give it a real `subGate` only when a thread needs to re-measure it often.
