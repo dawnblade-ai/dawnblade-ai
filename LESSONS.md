@@ -15157,3 +15157,15 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
   at v8.61 no Briar lethal under-block appears in any of those seeds, both orders. Closed by v8.59.
 - NEXT LEAD IF THIS IS EVER REOPENED: not a floor but a wider look. `SPXLA_K=2` (two masked deals at a block point only) prices
   the gamble instead of banning it; it doubles the block search's cost (phone bound: p95 < 150 ms), so measure `LA.stats` first.
+
+## R11a (2026-12-20, at v8.70 -> v8.71): Briar's tutorial plan — no policy clears the bar
+- THE SCREEN: every `subGate`/`seatGate` in engine/sparring.js (53), `SPX<GATE>=none` vs `=briar`, `node tools/tourney.js briar '' 12`
+  (seeds 0-11, 192 games an arm, Steady). Shipped baseline 152 of 192. Movers: SPXRXLIVE 148 -> 152, SPXPITCH3 151 -> 155, SPXRXPLAN
+  153 -> 156, SPXLIVEKEEP +2, SPXDRLIVE +2; SPXWALLLIVE 152 -> 146, SPXTAKE2 -2, SPXPOLARITY -2; the other 44 tie to the game.
+- THE SECOND SAMPLE (`TOURNEY_S0=12`): RXLIVE 150 -> 149, RXPLAN 151 -> 150, PITCH3 149 -> 153. PITCH3 again at seeds 24-35 152 -> 155
+  and 36-47 161 -> 157: 613 -> 620 of 768 pooled, one block down. Noise, so Briar stays off `PITCH3_SEATS` and gets no PLANS entry.
+- WHY THE BAR IS HARD HERE: Briar's seat already wins ~79% of the field; +5 of 192 is an eighth of her 40 losses. A "+N of the
+  losses" bar would be the honest scale for a strong seat (an IDEA, not a ruling). The next policy for her has to be a NEW reader
+  (a Briar-specific decision the AI does not make yet: Embodiment/fusion timing, the arcane race), not one of the 53 gates.
+- A/B TRAP: a `subGate` set to `briar` turns the fix OFF for the foe too (only the named seat has it), so the "on" arm's absolute count
+  can sit far from the shipped baseline (SPXPUT 162/162: Prism without her figment). Compare the two arms, never an arm to the baseline.

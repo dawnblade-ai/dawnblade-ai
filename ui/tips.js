@@ -254,7 +254,8 @@ var PLANS = {
     "Judge a hit by its power after their reactions, not the number it was played at: meet the real number."],
     mn: "Read the real number, take the small ones."}
   /* no validated policy yet (honest gaps): azalea (SPXARSKEEP, SPXLOADFIRST: noise, STRATEGY.md S2 round 1),
-     boltyn (best: the held reaction, 7.3 -> 7.8 of 28), briar (best: SPXRXLIVE, 160 -> 163 of 192),
+     boltyn (best: the held reaction, 7.3 -> 7.8 of 28), briar (R11a, v8.71: all 53 gates, seeds 0-11; best SPXPITCH3
+     +4, +4, +3, -4 over seeds 0-47, i.e. 613 -> 620 of 768; LESSONS.md "R11a"),
      lyath (best: SPXDRREST, 45 -> 45, a tie), viseraibw (best: SPXCONDGA, 114 -> 112, none above the bar) */
 };
 /* the primer's plan for a hero key: {plan: [lines], mn} or null (the gap) */

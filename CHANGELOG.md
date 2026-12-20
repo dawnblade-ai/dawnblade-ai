@@ -1,3 +1,8 @@
+## v8.71 — R11a, Briar's tutorial plan measured (and J108)
+
+- **Briar's plan (R11a):** every one of the AI's 53 policy switches A/B'd on Briar's own seat (`SPX<GATE>=none` vs `=briar`, `tools/tourney.js briar '' 12`, 192 games an arm). None clears the tutorial bar (+5 of 192). The leads: SPXRXLIVE +4 then -1 (seeds 12-23), SPXRXPLAN +3 then -1, SPXPITCH3 +4, +4, +3, -4 over four blocks (613 -> 620 of 768: noise; Briar stays off `PITCH3_SEATS`). Briar's tutorial keeps the honest generic line; verdict in LESSONS.md "R11a". Her seat already wins 152 of 192, so a +5 bar leaves little room.
+- **J108 (Gemini):** Scar Tissue's feed said its rider rode on the dagger AND "on-hit clauses need an attack — skipped." The second line now speaks only for a card with no attack to carry its rider (`engine/effects.js` `_rxRode`; drill in `test/reactions.test.js`, sabotaged).
+
 ## v8.70 — R10, the W1 bar re-measured (and J107)
 
 - **The bar, row by row (honest):** witness 0 contradictions in 578 games, 0 deck entries unused ✅ · the rulebook census: 1203 numbered rules, 0 GAP ✅ · MATCHUPS regenerated at v8.70: 816 games, 0 refusals, 0 violations, 0 stalls ✅, PILOT verdicts 19 -> 16 (each measured in PILOT-1 to PILOT-9; not "answered" by a fix) ❌ · first five minutes green on Chromium and WebKit ✅ · inbox: J106 (the known pump under-block family) open ❌ · the iPhone lines wait for the user ⏳. Verdict: NOT MET.
