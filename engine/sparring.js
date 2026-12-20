@@ -2549,8 +2549,8 @@ const CALL_WHY = {
   laHold: "Stop here and keep the rest. Played out, every card you could still play costs you more than it earns.",
   /* R23 (J158, Gemini PRO v8.84): the rules would swing SWING; the search holds and keeps a card for no less damage.
      A/B'd (SPXKEEPSWING, Bravo's seat, every seat searching, seeds 0-23: 238 -> 238 of 384), so the hold stays. */
-  laHoldPlay: "Hold PLAY and end your turn. Played out, this turn lands only about DMG more damage. Holding keeps KEPT ready for their turn and your next.",
-  laHoldPlayEven: "Hold PLAY and end your turn. Played out, this turn lands no more damage. Holding keeps KEPT ready for their turn and your next.",
+  laHoldPlay: "Hold PLAY and end your turn. Playing it adds only about DMG more damage; holding keeps KEPT ready for their turn.",
+  laHoldPlayEven: "Hold PLAY and end your turn. Playing it adds no extra damage over ending now; holding keeps KEPT ready for their turn.",
   laHoldSwing: "Hold SWING and end your turn. Swung now, it costs you more cards than it costs them to block, and your hand is worth more as blocks on their turn.",
   laBlock: "Block with this. Play each wall out through their turn and yours, and this one leaves you best off.",
   laTake: "Take the rest of this hit. Played out through their turn and yours, the cards you keep are worth more than the life they would save.",

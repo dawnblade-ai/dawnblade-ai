@@ -307,7 +307,7 @@ function TipCard(p){
   if(!t) return null;
   return html`<div class="tut-tip" data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
     <div class="k">First time</div><h3>${t.title}</h3><p data-b="tip-line">${t.line}</p>
-    ${open ? t.rules.map(function(r){ return html`<div class="rule" data-b="tip-rule">${r.card ? r.n : "CR " + r.n}: ${r.t}</div>`; }) : null}
+    ${open ? html`<div class="rules" data-b="tip-rules">${t.rules.map(function(r){ return html`<div class="rule" data-b="tip-rule">${r.card ? r.n : "CR " + r.n}: ${r.t}</div>`; })}</div>` : null}
     <div class="row">
       <button class="ln" data-tap data-b="tip-rule-open" onClick=${function(e){ e.stopPropagation(); setOpen(!open); }}>${open ? "Hide rule" : "Rule"}</button>
       <button class="ln" data-tap data-b="tip-off" onClick=${function(e){ e.stopPropagation(); p.onOff(); }}>Tips off</button>

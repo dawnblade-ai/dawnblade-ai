@@ -850,6 +850,17 @@ async function runStates4(pw, browser, engine, vp, opts){
       if(how !== "ok") res.diffs.push("R1: no reaction card ready at a reaction step (" + how + ")");
       else {
         await P.waitForTimeout(200);
+        /* R26 (J157; a real iPhone at 393x852, Turn 12, a defended attack): the pill sat under the bottom-left of the red YOUR PRIORITY band, over its left chevron. The band rides --atk-top (the centre's height less the chain's), so its row slides over the pill's row (5-23 px) on a taller centre: measure as drawn, then with the worst case forced (--atk-top 60 px puts the band at 4-34 px). Pill and the band's chevrons and words must never share a box. */
+        const hit = (x, y) => x && y && x.left < y.right && x.right > y.left && x.top < y.bottom && x.bottom > y.top;
+        const pbox = () => P.evaluate(() => { const q = e => { if(!e) return null; const r = e.getBoundingClientRect(); return {top: r.top, bottom: r.bottom, left: r.left, right: r.right}; }; const d = document; return {pill: q(d.querySelector('[data-b="pill"]') || d.querySelector('[data-b="ask"]')), ink: [...d.querySelectorAll('[data-b="pband"] .ch, [data-b="pband"] b')].map(q)}; });
+        for(const forced of [false, true]){
+          if(forced) await P.evaluate(() => document.querySelector(".centre").style.setProperty("--atk-top", "60px"));
+          const g = await pbox();
+          if(!g.pill || !g.ink.length) res.bad.push("R1: no pill or no priority band at the reaction step " + JSON.stringify(g));
+          else if(g.ink.some(i => hit(g.pill, i))) res.bad.push("R1: the pill runs under the priority band's chevron or words (J157" + (forced ? ", band forced to 60 px" : "") + ") " + JSON.stringify(g));
+          else res.notes.push(`R1 pill clear of the band${forced ? " (forced)" : ""}`);
+          if(forced) await P.evaluate(() => document.querySelector(".centre").style.removeProperty("--atk-top"));
+        }
         const card0 = P.locator(".handrow .cd.ready").first(), name = await card0.getAttribute("aria-label");
         await card0.click(); await P.waitForTimeout(80);
         ask(/^play /i.test(await primaryText(P)), "R1: tapping a ready reaction did not name the play (" + await primaryText(P) + ")");

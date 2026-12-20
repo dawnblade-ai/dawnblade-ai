@@ -250,13 +250,13 @@ test("R24 — holding the rules' non-attack play names it, the damage it gives u
   assert.equal(e.line, "End your turn");
   assert.equal(SP.moveLine(g, 0, SP.act(g, 0, {search: false})), "Activate Death Dealer");
   assert.equal(e.key, "laHoldPlay");
-  assert.match(e.why, /^Hold off on Death Dealer and end your turn\. Played out, this turn lands only about 2 more damage\./);
+  assert.match(e.why, /^Hold off on Death Dealer and end your turn\. Playing it adds only about 2 more damage;/);
   assert.match(e.why, /keeps a card in your hand and your equipment/);
   assert.doesNotMatch(e.why, /PLAY|DMG|KEPT/);
   const b = S.match("azalea", "bravo", 6, 0), eb = SP.explain(b, 0, {search: true});
   assert.equal(SP.moveLine(b, 0, SP.act(b, 0, {search: false})), "Play Scout the Periphery");
   assert.equal(eb.key, "laHoldPlayEven");
-  assert.match(eb.why, /^Hold Scout the Periphery and end your turn\. Played out, this turn lands no more damage\./);
+  assert.match(eb.why, /^Hold Scout the Periphery and end your turn\. Playing it adds no extra damage over ending now;/);
   const k = S.match("azalea", "kayo", 10, 0), ek = SP.explain(k, 0, {search: true});
   assert.notEqual(ek.key, "laHoldSwing", "Death Dealer's load is not a swing");
   const dd = (k.sides[0].gear || []).find(x => x && x.name === "Death Dealer");

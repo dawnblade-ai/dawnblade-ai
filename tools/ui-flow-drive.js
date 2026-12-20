@@ -569,7 +569,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
    read and dismissed (pitch, defend and arsenal at least; none twice) -> the result, and no game on the Field -> REMATCH: no primer, and
    with the seen marks cleared, "Tips off" on the first tip silences the rest */
 const TUT_LOOP = async (mode) => {
-  const s = window.DawnUIApp.session(), tick = () => new Promise(r => setTimeout(r, 0)), seen = [], after = [], boxes = [];
+  const s = window.DawnUIApp.session(), tick = () => new Promise(r => setTimeout(r, 0)), seen = [], after = [], boxes = [], ruleBoxes = [];
   let off = false, idle = 0, strays = 0, paid = false;
   const look = async () => {
     for(let k = 0; k < 4; k++){
@@ -579,12 +579,20 @@ const TUT_LOOP = async (mode) => {
       if(off){ after.push(key); }
       const rl = document.querySelector('[data-b="tut-rail"]'), rb = rl && getComputedStyle(rl).visibility !== "hidden" ? rl.getBoundingClientRect().bottom : null;   /* a rail that stepped aside for the tip (R15) is not under it */
       const bt = document.querySelector('[data-b="bout"]'); seen.push(key); boxes.push({key, top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: innerHeight, W: innerWidth, rail: rb, bout: bt ? bt.getBoundingClientRect().bottom : null});   /* R22 (J148): the bout header's foot */
+      /* R26 (J164; 375x548): "Rule" opens the CR quotes inside the tip: the card grows, and its heading and FIRST TIME label must stay in the tip's visible box (scrollTop 0), on every tip, each tap-open then closed again */
+      if(mode === "stray"){
+        const ro = t.querySelector('[data-b="tip-rule-open"]');
+        if(ro){ ro.click(); await tick(); await tick();
+          const tb = t.getBoundingClientRect(), hb = t.querySelector("h3").getBoundingClientRect(), kb = t.querySelector(".k").getBoundingClientRect(), rb2 = t.querySelector(".row").getBoundingClientRect();
+          ruleBoxes.push({key, st: t.scrollTop + (t.querySelector('[data-b="tip-rules"]') ? t.querySelector('[data-b="tip-rules"]').scrollTop : 0), rules: !!t.querySelector('[data-b="tip-rules"]'), tTop: tb.top, tBottom: tb.bottom, kTop: kb.top, hTop: hb.top, hBottom: hb.bottom, rowBottom: rb2.bottom, H: innerHeight});
+          t.querySelector('[data-b="tip-rule-open"]').click(); await tick(); }
+      }
       if(mode === "off" && !off){ off = true; document.querySelector('[data-b="tip-off"]').click(); }
       else document.querySelector('[data-b="tip-got"]').click();
     }
   };
   for(let i = 0; i < 4000; i++){
-    const st = s.state(); if(st.over) return {over: st.over, seen, after, boxes, paid};
+    const st = s.state(); if(st.over) return {over: st.over, seen, after, boxes, ruleBoxes, paid};
     /* R15: did a payment of mine ever open? Briar's precon costs 0 throughout (every card, Scorpio), so her game never pays */
     if(st.pending && st.pending.seat === 0 && st.pending.kind === "pay") paid = true;
     await look();
@@ -711,6 +719,8 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     if(r.paid === false) steps.push("no payment opened (the deck costs 0): no pitch tip owed");
     if(new Set(r.seen).size !== r.seen.length) bad.push("a tip showed twice: " + r.seen.join(" "));
     tipBoxes(r);
+    (r.ruleBoxes || []).forEach(b => { if(b.st > 0 || b.hTop < b.tTop || b.kTop < b.tTop || b.tTop < 0 || b.rowBottom > b.tBottom + 1) bad.push("the " + b.key + " tip, opened with Rule, hides its FIRST TIME label or heading (J164) " + JSON.stringify(b)); });
+    if(!(r.ruleBoxes || []).length) bad.push("no tip was opened with Rule (J164)");
     await need('[data-b="word"]', "the game ends in a result frame");
     const field = await page.evaluate(h => ({ games: JSON.stringify(window.DawnUICircuitView.store()).includes(window.__first.pick.seed), tut: localStorage.getItem("dawnui.tut." + h) }), HERO);
     if(field.games) bad.push("the tutorial was recorded on the Field"); else steps.push("the Field has no game");

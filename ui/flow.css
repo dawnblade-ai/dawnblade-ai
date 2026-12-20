@@ -547,6 +547,10 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 .tut-tip .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px}
 .tut-tip .ln{font:600 14px/44px var(--f-text);color:var(--ink-2);padding:0 6px;min-width:44px;background:none;border:0}
 .tut-tip .got{height:44px;padding:0 18px;border-radius:10px;background:var(--mat-2);color:var(--ink-1);border:0;font:800 16px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em}
+/* R26 (J164; 375x548): Rule's CR quotes made the card taller than the room above its anchor, so it grew off the TOP of the screen and hid its FIRST TIME label and heading. The card is capped to the room under the bout header and is a column: label, heading and buttons stay put, the quotes scroll inside (from the top) */
+.stage.fl.ov .tut-tip{display:flex;flex-direction:column;max-height:calc(100% - max(300px,46%) - 44px)}
+.tut-tip>*{flex:none}
+.tut-tip .rules{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .tut-tip .rule{margin-top:8px;padding:8px 10px;border-left:3px solid var(--brass-lo);background:rgba(0,0,0,.2);font:var(--t-small);color:var(--ink-1)}
 /* T5a: the tutorial's review (ui/review.js): a button over the result's actions, and its sheet over the paper */
 .stage.fl .f7 .acts2>.btn.rvb{margin-bottom:12px}
