@@ -175,12 +175,14 @@ test("every reason is keyed from a site in the policy, and the census names what
      (test/ampfirst.test.js and test/freepick.test.js drive the first, test/pumpshort.test.js the second). v8.52's
      SPXLIVEKEEP (Blaze takes a non-lethal hit to keep a hand that pays) re-routes it: `wallLiveKeep` is reached, and
      `soak` is out of reach (test/arcane.test.js and test/sparring.test.js drive the soak answer). v8.55's reaction-step
-     live wall (`wallNow` with the state, Lyath) re-routes it: `lookOwn` is out of reach (test/misplays.test.js drives it). */
+     live wall (`wallNow` with the state, Lyath) re-routes it: `lookOwn` is out of reach (test/misplays.test.js drives it).
+     v8.72 (R11b) puts Boltyn on SPXPITCH3 (he pitches up to 3 for one play) and re-routes it: `chargeColour` and
+     `chargeMore` are reached again. */
   const seen = census().keys;
   for(const k of Object.keys(seen)) assert.ok(SP.CALL_WHY[k], "reached key " + k + " has no reason");
   assert.deepEqual(keys.filter(k => !seen[k]).sort(),
     ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "bancost", "bancostNo", "boardcost", "boostNo",
-     "chargeColour", "chargeDone", "chargeMore", "chargeNone", "gateFirst", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "lookOwn", "oppIce",
+     "chargeDone", "chargeNone", "gateFirst", "laBlock", "laBoard", "laHit", "laHold", "laKeep", "laSafe", "laTake", "lookOwn", "oppIce",
      "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "rxShort", "soak", "traverseBack", "traverseStay", "usurp"]);
 });
 
