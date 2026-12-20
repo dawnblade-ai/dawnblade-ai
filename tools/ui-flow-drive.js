@@ -599,6 +599,25 @@ const TUT_LOOP = async (mode) => {
   }
   return {stuck: "cap", seen, after, boxes, paid};
 };
+/* J141: Single Player -> pick a hero -> Fight -> Back: the Title's hero (the last one) and the Tutorial's seat are the hero just picked, not the old one */
+async function singleHeroJourney(pw, browser, engine, vp, o){
+  const errors = [], bad = [], steps = [], PICK = "briar";
+  const a = await openPage(pw, browser, engine, vp, PLAY + "?pace=0", errors, false, () => { try { localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: "kayo", foe: "viserai" })); } catch(e){} }), page = a.page;
+  const last = () => page.evaluate(() => { try { return (JSON.parse(localStorage.getItem("dawnblade.crescendo.last") || "null") || {}).hero; } catch(e){ return "?"; } });
+  try {
+    await settle(page, 300);
+    await tapB(page, "play"); await tapB(page, "sel-" + PICK); await tapB(page, "sel-fight");
+    await page.waitForSelector('[data-b="sitdown"]', { timeout: 9000, state: "attached" });
+    const atSit = await last(); if(atSit !== PICK) bad.push("Single Player's pick is not the Title's hero at the sit-down: " + atSit); else steps.push("the pick is the Title's hero");
+    await tapB(page, "back"); await tapB(page, "back");
+    await tapB(page, "train"); await page.waitForSelector('[data-b="sitdown"]', { timeout: 9000, state: "attached" });
+    const keys = await page.evaluate(() => [...document.querySelectorAll(".f4 .nameo")].map(e => e.textContent));
+    if(keys.length < 1 || !keys.every(t => /your mirror.*briar/i.test(t))) bad.push("the Tutorial after Back is not the picked hero's mirror: " + JSON.stringify(keys)); else steps.push("the Tutorial seats " + PICK);
+  } catch(e){ bad.push("single hero: " + e.message.split("\n")[0]); }
+  errors.forEach(e => bad.push(e));
+  await a.context.close();
+  return { bad, steps };
+}
 async function tutorialJourney(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [], HERO = process.env.TUT_HERO || "viserai";   /* TUT_HERO=<key>: the primer of another hero (T4a) */
   const a = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors), page = a.page;
@@ -1375,7 +1394,7 @@ async function main(){
         r.bad.slice(0, 12).forEach(b => console.log("        " + b));
       }
       if(!only || only === "modes"){
-        for(const [name, fn] of [["tutorial", tutorialJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
+        for(const [name, fn] of [["tutorial", tutorialJourney], ["single hero", singleHeroJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
           const vp = name === "tutorial" ? (process.env.FLOW_VP ? process.env.FLOW_VP.split("x").map(Number) : [393, 852]) : [393, 660], r = await fn(pw, browser, engine, vp, o);
           if(r.bad.length) failed = true;
           console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} ${vp[0]}x${vp[1]}  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);

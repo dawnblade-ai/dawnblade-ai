@@ -340,7 +340,9 @@ function App(){
   /* F4: a fresh seed, a fresh coin */
   /* P15: a Tutorial's first game seats you first (no roll to call): your first move comes at once, not after the mirror's whole turn;
      its rematch rolls as any local table does (CEO default, the user may overrule) */
-  const sit = patch => nav({screen: "f4", mode: "hero", seed: newSeed(), choice: null, pre: null, net: null, netErr: null, urlFirst: patch && patch.ctx && patch.ctx.kind === "tutorial" ? 0 : null, ...(patch || {})});
+  /* J141 (+J118 2): a hero seated by ANY door (the F3 grid, Single Player's Fight, a campaign pick) is the Title's hero too: Back from the sit-down used to leave "YOUR HERO" on the old one and the Tutorial seated it */
+  const rememberHero = k => { try { if(k && cat.byKey(k)){ const SS = root.DawnUISession; SS.writeLast({...(SS.readLast() || {}), hero: k}); } } catch(e){} };
+  const sit = patch => { rememberHero(patch && patch.hero); return nav({screen: "f4", mode: "hero", seed: newSeed(), choice: null, pre: null, net: null, netErr: null, urlFirst: patch && patch.ctx && patch.ctx.kind === "tutorial" ? 0 : null, ...(patch || {})}); };
   /* THE OPENING (Alpha M7b): a raw first visit passes WHO once (name + player id) on its way to Single or Multiplayer */
   const gate = (screen, patch) => s.who && !s.who.welcomed ? go("who", {after: {screen, patch: patch || null}}) : go(screen, patch);
   const Sel = root.DawnUISelect, Id = root.DawnUIIdentity;
@@ -448,8 +450,6 @@ function App(){
     if(s.kind === "online") return startOnline(k);
     /* the Tutorial (T1): the hero against its own mirror; any other way draws a foe that is not you */
     const tut = s.kind === "tutorial" || (s.ctx && s.ctx.kind === "tutorial");
-    /* J118 (2): a hero picked here is the Title's hero too (Back from the sit-down used to leave "YOUR HERO" on the old one, and TUTORIAL started that hero) */
-    try { const SS = root.DawnUISession; SS.writeLast({...(SS.readLast() || {}), hero: k}); } catch(e){}
     sit({hero: k, foe: tut ? k : s.foe === k || !cat.byKey(s.foe) ? cat.draw(k) : s.foe, peek: null, ...(tut ? {ctx: tutCtx(k)} : {})});
   };
 

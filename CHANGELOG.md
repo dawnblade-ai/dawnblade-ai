@@ -1,3 +1,9 @@
+## v8.81 — R18, the look-back (J141)
+
+- **J141 (Gemini REGULAR v8.78), reproduced then fixed:** Single Player -> pick Briar -> Fight -> Back -> Title -> Tutorial seated KAYO (the old Title hero). Only the F3 grid's `picked` wrote the Title's hero (J118 2); Single Player's `fight` did not. `ui/app.js` `sit` now records the hero for EVERY seating door (`rememberHero`), and `picked`'s own copy is gone. Drive: `tools/ui-flow-drive.js --only modes --mode "single hero"` (sabotaged: fails without the fix, at the sit-down and at the Tutorial).
+- **J139 and J142 re-measured on v8.80** (local files byte-identical to the live ones): both pass (Briar tutorial at 375x548: the first tip y 48-248 with the Coach's call hidden; Azalea tutorial at 393x852 with tips off: Death Dealer's ring at x 196-276, the tray scrolled itself to 176 px). Marked `fixed`.
+- **Measured, no AI edit** (J137, J140): see handoff 169's R19 lead.
+
 ## v8.80 — R17, the Coach's board words (J135, J134)
 
 - **J135 measured:** Azalea vs Bravo, seed 13, turn 1: the Coach (and Sharp) call Bull's Eye Bracers over Death Dealer with "your board stronger" while the line burns the Bracers. The search's terms (`laSearch`): every attacking line, the rule policy's included, ends the turn with the same three pieces gone (Blossom of Spring, Bolt'n Boots, the Bracers), so the gear weight (`LA.gW`) decides nothing here and stays 1 (no A/B owed). The Bracers line wins on the Lace debuffs it leaves on Bravo (two Bloodrot Pox and an Inertia: +3 board) against the Death Dealer line's one more damage.
