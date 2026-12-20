@@ -26,6 +26,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 13 | Play **Azalea** against **Viserai** (the computer). When his Runechants pop and the game asks you about the arcane damage, look at the card in the prompt. | It shows the Runechant's picture, not just the word "Runechant" on a blank card. | v8.66 |
 | 14 | (v8.72) Start the **Tutorial** with **Lyath** (or Boltyn, or Viserai Between Worlds). Read the plan on the first screen. Later, hold any card with a power bonus in its text. | The first screen shows a one-line plan and a short motto (not "watch what the Coach picks"). Card text says "power" and "life" in words, never {p} or a yellow dot. |
 | 15 | (v8.74) Start the **Tutorial** with any hero and wait for your move. | A gold ring pulses on the one card the Coach's call names (in your hand, or in the arsenal/equipment row), and it reads clearly on your phone without covering the card's name. If the Coach names no card (like "end turn"), no ring shows. | v8.74 |
+| 16 | (v8.76) Start the **Tutorial** as **Azalea** and play a few turns, following the Coach. | When your arsenal is empty and you hold an arrow, the Coach tells you to use **Death Dealer** (the bow), not **Bull's Eye Bracers**. When it names an equipment card like Blossom of Spring, the gold ring is on that card in the row under your hand. | v8.76 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.
