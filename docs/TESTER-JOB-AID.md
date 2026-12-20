@@ -27,11 +27,14 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 14 | (v8.72) Start the **Tutorial** with **Lyath** (or Boltyn, or Viserai Between Worlds). Read the plan on the first screen. Later, hold any card with a power bonus in its text. | The first screen shows a one-line plan and a short motto (not "watch what the Coach picks"). Card text says "power" and "life" in words, never {p} or a yellow dot. |
 | 15 | (v8.74) Start the **Tutorial** with any hero and wait for your move. | A gold ring pulses on the one card the Coach's call names (in your hand, or in the arsenal/equipment row), and it reads clearly on your phone without covering the card's name. If the Coach names no card (like "end turn"), no ring shows. | v8.74 |
 | 16 | (v8.76) Start the **Tutorial** as **Azalea** and play a few turns, following the Coach. | When your arsenal is empty and you hold an arrow, the Coach tells you to use **Death Dealer** (the bow), not **Bull's Eye Bracers**. When it names an equipment card like Blossom of Spring, the gold ring is on that card in the row under your hand. | v8.76 |
+| 17 | (v8.77, your J131) Open the **Menu** (top left at a table, or Settings on the title) and turn **Quick pay** off. Play a card and pitch exactly what it costs. | The card does NOT play by itself: you can swap the pitched card, and it plays only when you press Play. Turn Quick pay back on any time for the old one-tap way. The setting stays on this phone. | v8.77 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **Quick pay starts ON (J131, 2026-12-20)** — a new player keeps the one-tap payment; you turned it off once and it stays off on your phone. CEO default, you may overrule (the other choice: off for everyone).
 
 - **How a new version reaches your phone (S2, v8.56)** — the game is now cached on the phone, so it opens instantly and works
   offline. The price: a release shows up on the visit AFTER the one where you first open it (the open game is never swapped
