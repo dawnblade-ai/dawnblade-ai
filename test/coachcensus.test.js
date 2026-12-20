@@ -22,7 +22,7 @@ test("coachcensus: Briar, two seeds — 8 states, rows of the shape the handoff 
     assert.ok(r.n >= 1);
     assert.notEqual(r.rules, r.move, "a differing row names a different rules move");
   }
-  assert.ok(c.top.some(r => /Arcanic Shockwave/.test(r.move) && r.key === "laOverAP"));
+  assert.ok(c.top.some(r => /Arcanic Shockwave/.test(r.move) && /^laOverAP(Held)?$/.test(r.key)));
   const ls = C.lines(c);
   assert.match(ls[0], /^briar: 8 states, \d+ differ \(\d+ on a generic key\)$/);
   assert.ok(ls.length <= 4, "the header and at most 3 rows");
@@ -30,5 +30,5 @@ test("coachcensus: Briar, two seeds — 8 states, rows of the shape the handoff 
 
 test("coachcensus: GENERIC names the search's own keys, not the worded exceptions", () => {
   ["laHit", "laKeep", "laSafe", "laBoard", "laBoardFoe"].forEach(k => assert.ok(C.GENERIC.test(k), k));
-  ["laOverAP", "laSpendRes", "endTurn", "attack"].forEach(k => assert.ok(!C.GENERIC.test(k), k));
+  ["laOverAP", "laOverAPHeld", "laOverAPRes", "laSpendRes", "endTurn", "attack"].forEach(k => assert.ok(!C.GENERIC.test(k), k));
 });

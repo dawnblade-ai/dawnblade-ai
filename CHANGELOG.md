@@ -1,3 +1,10 @@
+## v8.86 — R23, the Coach's go-again and hold words (J154, J155, J158)
+
+- **J155** (Gemini REGULAR v8.83, replayed: Azalea/Briar T1-3, 20 of 60 calls): "Do this before <go-again card>" named a card the Coach's own line holds or pitches. The search now keeps each line's end state (first deal), and the call says "Do this instead of leading with <card>" when the card is never played (`laOverAPHeld`).
+- **J154** (Gemini REGULAR v8.83): spending a one-use resource piece (Blossom of Spring) ahead of the go-again card lost "it works only once". Both are said now (`laOverAPRes`, `laOverAPResHeld`).
+- **J158** (Gemini PRO v8.84; R21's census row): Bravo's T1 Coach ends the turn in 14 of 60 states where the rules swing Thunder Quake. A/B'd: new seat gate SPXKEEPSWING (`KEEPSWING_SEATS = []`), `SPXLA=all tools/tourney.js bravo '' 12`, seeds 0-23: 238 off / 238 on of 384 (113/125 by half both ways). The hold stays; the call names it: "Hold Thunder Quake and end your turn. Swung now, it costs you more cards than it costs them to block…" (`laHoldSwing`).
+- Drills in `test/sharpboard.test.js` (J154, J155, J158, each sabotaged red). No move changed: the search picks what it picked; only its words.
+
 ## v8.85 — R22, the look-back: three small layouts on a short phone (J145, J148, J150)
 
 - **At 375x548** (the smallest phone the drives use): **J145** the hero preview's right label reads "Tap a card" (it cut "to read it" mid-word); **J148** the first-time tip's top sits 6+ px under the bout header (its padding and heading margin give back 12 px at `max-height:600px`); **J150** the Coach's call puts its "Coach's call" label inline with the line, so the rail ends above the phase pill (Briar and Prism both).

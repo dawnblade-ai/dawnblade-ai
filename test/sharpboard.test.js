@@ -164,7 +164,7 @@ test("J151 — the go-again exception names the card held back and what the orde
   const S = require("../tools/selfplay.js");
   const g = S.match("briar", "briar", 0, 0);
   const e = SP.explain(g, 0, {search: true});
-  assert.equal(e.key, "laOverAP");
+  assert.equal(e.key, "laOverAPHeld", "R23 (J155): the line keeps Weave Lightning home, so 'instead of'");
   const held = (g.sides[0].hand || []).map(c => c.name);
   const named = held.filter(n => e.why.indexOf(n) >= 0);
   assert.equal(named.length, 1, "names one card of the hand: " + e.why);
@@ -186,4 +186,55 @@ test("J138 — spending a one-use resource piece says it works once, and what it
   assert.match(e.why, /lands more damage/);
   assert.doesNotMatch(e.why, /GAIN|this line/i);
   assert.equal(SP.act(g, 0, {search: false}).uid === e.action.uid, false, "the rules alone keep the piece");
+});
+
+/* J155 (Gemini REGULAR v8.83; replayed R23 on Azalea/Briar T1-3: 20 of 60 `laOverAP` calls): the go-again card the rules
+   would lead with is held or pitched in the search's own line, never played, so "do this before <card>" was untrue. The
+   call reads where the card went by the end of the search's line (`laGoneTo`, the first deal) and says "instead of
+   leading with". Live state: Azalea vs Azalea, seed 6, turn 1 (Death Dealer; Scout the Periphery stays home). */
+test("J155 — a go-again card the line never plays is 'instead of', not 'before'", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("azalea", "azalea", 6, 0);
+  const e = SP.explain(g, 0, {search: true});
+  assert.equal(e.line, "Activate Death Dealer");
+  assert.equal(e.key, "laOverAPHeld");
+  assert.match(e.why, /instead of leading with Scout the Periphery/);
+  assert.doesNotMatch(e.why, /before|GOCARD|GAIN/);
+  /* and a line that does play it keeps "before" (Briar vs Briar, seed 5: Path of Same Ends, then Sizzle) */
+  const b = S.match("briar", "briar", 5, 0), eb = SP.explain(b, 0, {search: true});
+  assert.equal(eb.key, "laOverAP");
+  assert.match(eb.why, /^Do this before Sizzle\./);
+});
+
+/* J154 (Gemini REGULAR v8.83): the search's own move spends a one-use resource piece ahead of the rules' go-again card;
+   the go-again branch won and "it works only once" was lost. Both are said now. Live state: Azalea vs Bravo, seed 2, T1. */
+test("J154 — a one-use piece spent ahead of the go-again card says both", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("azalea", "bravo", 2, 0);
+  const e = SP.explain(g, 0, {search: true});
+  assert.equal(e.line, "Activate Blossom of Spring");
+  assert.equal(e.key, "laOverAPRes");
+  assert.match(e.why, /works only once/);
+  assert.match(e.why, /before Scout the Periphery/);
+  assert.match(e.why, /lands more damage/);
+  assert.doesNotMatch(e.why, /GOCARD|GAIN|this line/);
+});
+
+/* J158 (Gemini PRO v8.84; R21's census row): on Bravo's T1 the Coach says "end your turn" in 14 of 60 states where the rules
+   swing Thunder Quake, and the words were the generic `laHold`, which a newbie reads as "skip your attack". The held line
+   deals no less and keeps a card (`b.d`: dealt 0, cards +1). A/B'd (SPXKEEPSWING, 384 games: 238 -> 238), so the hold
+   stays and the call names the swing (`laHoldSwing`). Live state: Bravo vs Bravo, seed 3, turn 1. A non-attack the rules
+   would play keeps the generic words (Azalea vs Viserai, seed 6: Read the Glide Path). */
+test("J158 — holding the rules' swing names it and what holding buys", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("bravo", "bravo", 3, 0);
+  const e = SP.explain(g, 0, {search: true});
+  assert.equal(e.line, "End your turn");
+  assert.equal(SP.moveLine(g, 0, SP.act(g, 0, {search: false})), "Play Thunder Quake");
+  assert.equal(e.key, "laHoldSwing");
+  assert.match(e.why, /^Hold Thunder Quake and end your turn\./);
+  assert.match(e.why, /blocks on their turn/);
+  assert.doesNotMatch(e.why, /SWING/);
+  const a = S.match("azalea", "viserai", 6, 0), ea = SP.explain(a, 0, {search: true});
+  assert.equal(ea.key, "laHold", "the rules' Read the Glide Path is not a swing");
 });
