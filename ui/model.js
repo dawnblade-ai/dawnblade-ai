@@ -170,7 +170,9 @@ function model(v, ctx){
   const bout = (sd, seatIdx) => {
     const frac = sd.maxHp > 0 ? Math.max(0, Math.min(1, sd.hp / sd.maxHp)) : 0;
     /* J34 (tester 2026-12-05): who HOLDS PRIORITY (the seat the table waits on, `ctx.holder`) glows at its life bar */
-    return {life: sd.hp, frac, low: frac <= 0.25, turn: v.turnPlayer === seatIdx, prio: ctx.holder === seatIdx && !v.over, art: ctx.art[seatIdx], name: ctx.name(seatIdx)};
+    return {life: sd.hp, frac, low: frac <= 0.25, turn: v.turnPlayer === seatIdx, prio: ctx.holder === seatIdx && !v.over, art: ctx.art[seatIdx], name: ctx.name(seatIdx),
+      /* J160 (tester v8.83): the hero's marked status (`sides.marked`) is public and was never drawn */
+      marked: !!sd.marked};
   };
 
   /* the centre's half: the marks (action points, resources), their hand as backs, and THE ARENA (the permanents). Equipment, the

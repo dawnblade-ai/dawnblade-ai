@@ -810,6 +810,23 @@ async function runStates4(pw, browser, engine, vp, opts){
     await a.page.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); return a.page; };
   try {
     {
+      /* J160 (tester v8.83): a marked hero (`sides.marked`) wears a Marked badge by its name, inside the bout, clear of the
+         life numeral. Arakni marks the foe on turn 1 (Mark of the Huntsman). */
+      const P = await open(`?hero=arakni&foe=kayo&seed=2&first=0&pace=0`);
+      let how = "";
+      for(let k = 0; k < 40; k++){ how = await P.evaluate(advanceTo(`(st, v) => !!v.sides[1].marked`)); if(!/^waiting/.test(how)) break; await P.waitForTimeout(250); }
+      if(how !== "ok") res.diffs.push("J160: the foe was never marked (" + how + ")");
+      else {
+        await P.waitForTimeout(300);
+        const bx = await P.evaluate(() => { const r = q => { const e = document.querySelector(q); if(!e) return null; const b = e.getBoundingClientRect(); return {l: b.left, r: b.right, t: b.top, b: b.bottom}; };
+          return {mk: r('[data-b="mark-opp"]'), mine: r('[data-b="mark-you"]'), bout: r('[data-b="bout"]'), life: r('[data-b="bout-opp"] [data-b="life"]'), vw: innerWidth}; });
+        ask(!!bx.mk, "J160: no Marked badge by the marked foe");
+        ask(!bx.mine, "J160: a Marked badge by the unmarked seat");
+        if(bx.mk){ ask(bx.mk.t >= bx.bout.t && bx.mk.b <= bx.bout.b && bx.mk.l >= 0 && bx.mk.r <= bx.vw, "J160: the Marked badge leaves the bout " + JSON.stringify(bx.mk));
+          ask(bx.mk.r <= bx.life.l || bx.mk.l >= bx.life.r || bx.mk.b <= bx.life.t, "J160: the Marked badge covers the life numeral " + JSON.stringify([bx.mk, bx.life])); }
+      }
+    }
+    {
       const P = await open(`?hero=kayo&foe=dorinthea&seed=2&first=0&pace=0`);
       const how = await P.evaluate(advanceTo(`(st, v, J) => !!v.pend && v.stack.length > 0 && !!(v.stack[v.stack.length - 1] || {}).card && v.stack[v.stack.length - 1].seat === 1 && J.waitingOn(st) === 0`));
       if(how !== "ok") res.diffs.push("R2: their reaction on the stack was not reached (" + how + ")");

@@ -256,12 +256,17 @@ const KEEPRES_SEATS = [];
    SHIPPED (R23, v8.86, `SPXLA=all tools/tourney.js bravo '' 12`, seeds 0-23, 384 games): off 113 + 125 = 238, on 113 + 125
    = 238 (per seed +-1). The hold is no weaker; the call names it (`laHoldSwing`). */
 const KEEPSWING_SEATS = [];
+/* SPXKEEPPLAY (R24): SPXKEEPSWING widened to any play: the search does not overrule ANY rule-policy move with "end your
+   turn" (Azalea's T1 hold: 8 of 80 states, over Read the Glide Path, Scout the Periphery, and Death Dealer, her primer's
+   own load; the held line deals 1-2 less, keeps a card and loads the arsenal at the end phase: `b.d` {dealt -1..-2,
+   cards +1, board +1..+2}). A/B in CHANGELOG v8.87. */
+const KEEPPLAY_SEATS = [];
 const TAKE2_SEATS = ["iyslander", "bravo", "enigma", "kayo", "dorinthea", "blaze", "viserai"];
 const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate("SPXPAY"), idleOn = subGate("SPXIDLE"),
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS), keepPieceOn = seatGate("SPXKEEPPIECE", KEEPPIECE_SEATS), laGearOn = seatGate("SPXLAGEAR", LAGEAR_SEATS), keepApOn = seatGate("SPXKEEPAP", KEEPAP_SEATS), keepResOn = seatGate("SPXKEEPRES", KEEPRES_SEATS), keepSwingOn = seatGate("SPXKEEPSWING", KEEPSWING_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS), keepPieceOn = seatGate("SPXKEEPPIECE", KEEPPIECE_SEATS), laGearOn = seatGate("SPXLAGEAR", LAGEAR_SEATS), keepApOn = seatGate("SPXKEEPAP", KEEPAP_SEATS), keepResOn = seatGate("SPXKEEPRES", KEEPRES_SEATS), keepSwingOn = seatGate("SPXKEEPSWING", KEEPSWING_SEATS), keepPlayOn = seatGate("SPXKEEPPLAY", KEEPPLAY_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -2349,6 +2354,8 @@ function actSharp(g, seat, o){
      && !(a0.t === "activate" && a0.from == null && J.abPieceForRes(g, seat, a0.uid))) return a0;
   /* SPXKEEPSWING: the rules' swing is not held back on the search's word alone (see KEEPSWING_SEATS). */
   if(keepSwingOn(g, seat) && b.a.t === "endTurn" && laSwings(g, seat, a0)) return a0;
+  /* SPXKEEPPLAY: no rule-policy move at all is held back on the search's word alone (see KEEPPLAY_SEATS). */
+  if(keepPlayOn(g, seat) && b.a.t === "endTurn" && a0.t !== "endTurn") return a0;
   if(NOTE){ NOTE.la = b; NOTE.a0 = a0; }
   return tag(laWhy(b), b.a);
 }
@@ -2530,6 +2537,8 @@ const CALL_WHY = {
   laHold: "Stop here and keep the rest. Played out, every card you could still play costs you more than it earns.",
   /* R23 (J158, Gemini PRO v8.84): the rules would swing SWING; the search holds and keeps a card for no less damage.
      A/B'd (SPXKEEPSWING, Bravo's seat, every seat searching, seeds 0-23: 238 -> 238 of 384), so the hold stays. */
+  laHoldPlay: "Hold PLAY and end your turn. Played out, this turn lands only about DMG more damage. Holding keeps KEPT ready for their turn and your next.",
+  laHoldPlayEven: "Hold PLAY and end your turn. Played out, this turn lands no more damage. Holding keeps KEPT ready for their turn and your next.",
   laHoldSwing: "Hold SWING and end your turn. Swung now, it costs you more cards than it costs them to block, and your hand is worth more as blocks on their turn.",
   laBlock: "Block with this. Play each wall out through their turn and yours, and this one leaves you best off.",
   laTake: "Take the rest of this hit. Played out through their turn and yours, the cards you keep are worth more than the life they would save.",
@@ -2629,7 +2638,7 @@ function explain(g, seat, o){
 /* IS THIS MOVE AN ATTACK? A card played with power now, or a weapon swing (judge readers only). */
 function laSwings(g, seat, a){
   if(!a) return false;
-  if(a.t === "activate") return a.from == null && J.abIsWeapon(g, seat, a.uid);
+  if(a.t === "activate") return a.from == null && J.abAttacks(g, seat, a.uid);
   if(a.t !== "play") return false;
   const e = J.effPowerNow(g, seat, a.uid, a.from);
   return !!(e && e.power > 0);
@@ -2680,11 +2689,21 @@ function explainNow(g, seat, o){
   if(key === "laHold" && n.la && n.la.d && n.la.d.cards > 0 && (n.la.d.dealt || 0) >= 0 && laSwings(g, seat, n.a0)){
     const sc = cardIn(g.sides[seat], n.a0.uid);
     fill = {SWING: sc ? nm(sc) : "your attack"}; key = "laHoldSwing"; }
+  /* AND WHEN THE HELD HAND IS ANY OTHER RULES' PLAY (R24): Azalea's T1 holds Read the Glide Path, Scout the Periphery or
+     Death Dealer (her primer's load) in 8 of 80 states; the held line deals 1-2 less and keeps a card and her equipment
+     (`b.d` {dealt -1..-2, cards +1, spent -2..-3}). A/B'd (SPXKEEPPLAY, 384 games: 194 -> 192), so the hold stays and the
+     call names the play, the damage it gives up and what holding keeps. */
+  else if(key === "laHold" && n.la && n.la.d && n.a0 && n.a0.t !== "endTurn"){
+    const d = n.la.d, card = d.cards >= 0.5, gear = (d.spent || 0) <= -0.5, dmg = Math.round(-(d.dealt || 0));
+    const pc = cardIn(g.sides[seat], n.a0.uid);
+    if((card || gear) && pc){
+      fill = {PLAY: (n.a0.t === "activate" ? "off on " : "") + nm(pc), DMG: String(dmg), KEPT: card && gear ? "a card in your hand and your equipment" : card ? "a card in your hand" : "your equipment"};
+      key = dmg >= 1 ? "laHoldPlay" : "laHoldPlayEven"; } }
   /* AND WHEN THE HAND STAYS HOME FOR A DEFENCE REACTION THAT STOPS THE HIT ALONE (SPXRXPLAN) */
   if(!a || a.t === "pass"){ if(n.rxPlan) key = "wallRxPlan"; }
   /* AND WHEN THE HAND STAYS HOME TO KEEP A NEXT TURN THAT PAYS FOR SOMETHING (SPXLIVEKEEP) */
   if(!a || a.t === "pass"){ if(n.liveKeep) key = "wallLiveKeep"; }
-  if(fill) return {action: a, key, why: CALL_WHY[key].replace(/GOCARD|GAIN|SWING/g, w => fill[w]), line: lineOf(g, seat, a)};
+  if(fill) return {action: a, key, why: CALL_WHY[key].replace(/GOCARD|GAIN|SWING|PLAY|DMG|KEPT/g, w => fill[w]), line: lineOf(g, seat, a)};
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 

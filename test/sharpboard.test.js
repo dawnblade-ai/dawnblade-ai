@@ -236,5 +236,30 @@ test("J158 — holding the rules' swing names it and what holding buys", () => {
   assert.match(e.why, /blocks on their turn/);
   assert.doesNotMatch(e.why, /SWING/);
   const a = S.match("azalea", "viserai", 6, 0), ea = SP.explain(a, 0, {search: true});
-  assert.equal(ea.key, "laHold", "the rules' Read the Glide Path is not a swing");
+  assert.notEqual(ea.key, "laHoldSwing", "the rules' Scout the Periphery is not a swing");
+});
+
+/* R24 (the census's Azalea T1 row): the Coach says "end your turn" in 8 of 80 states where the rules play Read the Glide
+   Path, Scout the Periphery or Death Dealer (her primer's load), and the words were the generic `laHold`. The held line
+   deals 1-2 less and keeps a card and her equipment (`b.d`). A/B'd (SPXKEEPPLAY, 384 games: 194 -> 192), so the hold
+   stays and the call names the play, the damage given up and what holding keeps. Death Dealer's activation loads the
+   arsenal and attacks with nothing (`judge.abAttacks`), so it is never called a swing. */
+test("R24 — holding the rules' non-attack play names it, the damage it gives up and what holding keeps", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("azalea", "viserai", 14, 0), e = SP.explain(g, 0, {search: true});
+  assert.equal(e.line, "End your turn");
+  assert.equal(SP.moveLine(g, 0, SP.act(g, 0, {search: false})), "Activate Death Dealer");
+  assert.equal(e.key, "laHoldPlay");
+  assert.match(e.why, /^Hold off on Death Dealer and end your turn\. Played out, this turn lands only about 2 more damage\./);
+  assert.match(e.why, /keeps a card in your hand and your equipment/);
+  assert.doesNotMatch(e.why, /PLAY|DMG|KEPT/);
+  const b = S.match("azalea", "bravo", 6, 0), eb = SP.explain(b, 0, {search: true});
+  assert.equal(SP.moveLine(b, 0, SP.act(b, 0, {search: false})), "Play Scout the Periphery");
+  assert.equal(eb.key, "laHoldPlayEven");
+  assert.match(eb.why, /^Hold Scout the Periphery and end your turn\. Played out, this turn lands no more damage\./);
+  const k = S.match("azalea", "kayo", 10, 0), ek = SP.explain(k, 0, {search: true});
+  assert.notEqual(ek.key, "laHoldSwing", "Death Dealer's load is not a swing");
+  const dd = (k.sides[0].gear || []).find(x => x && x.name === "Death Dealer");
+  const J = require("../engine/judge.js");
+  assert.ok(dd && !J.abAttacks(k, 0, dd.uid) && J.abIsWeapon(k, 0, dd.uid));
 });

@@ -32,7 +32,7 @@
    too (it would be testing a different React than the phone runs).
 
    DEPS (outside the repo, which keeps ZERO dependencies)
-     npm install --prefix "$PAGE_DEPS" --save-exact react@18.2.0 \
+     npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 react@18.2.0 \
        react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0 \
        @fontsource/big-shoulders-display @fontsource/spline-sans \
        @fontsource/spline-sans-mono @fontsource/caveat

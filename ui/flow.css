@@ -611,7 +611,11 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
   .stage.fl.ov .tut-tip{padding:10px 14px 6px}
   .tut-tip h3{margin:2px 0 4px}
   .tut-tip .row{margin-top:6px}
-  .stage.fl.ov .tut-rail .tut-coach{padding:6px 10px}
+  .stage.fl.ov .tut-rail .tut-coach{padding:4px 10px}
+  /* J162 (Gemini CRITIC v8.85): a 3-line call ended flush on the pill (0 px) and a 4th line ran 17 px over it: the rail starts
+     2 px higher, the card gives back 4 px, and the reason stops at 3 lines (an ellipsis), so it always clears the pill by 6 px */
+  .stage.fl.ov .tut-rail{top:calc(var(--h-bout) + 4px)}
+  .tut-coach p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
   .tut-coach .k{display:inline;margin-right:6px}
   .tut-coach b{display:inline;margin-top:0}
 }

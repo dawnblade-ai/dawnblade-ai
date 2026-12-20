@@ -664,7 +664,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
       return { pill: bx('[data-b="pill"]'), rail: bx('[data-b="tut-rail"]'), tray: bx('[data-b="tray"]'), hub: bx('[data-b="hub"]'), you: bx('[data-b="you-half"]'), line: (document.querySelector('[data-b="coach-line"]') || {}).textContent, why: (document.querySelector('[data-b="coach-why"]') || {}).textContent, W: innerWidth }; });
     if(!rail.line || !rail.why) bad.push("the coach's call lacks its line or its why " + JSON.stringify(rail)); else steps.push('coach: "' + rail.line + '" (' + rail.why.slice(0, 40) + "…)");
     [["the hand", rail.tray], ["the hub", rail.hub], ["your half", rail.you]].forEach(([n, b]) => { if(b && rail.rail && rail.rail.bottom > b.top) bad.push("the coach's rail runs over " + n + " " + JSON.stringify(rail)); });
-    if(rail.pill && rail.rail && rail.rail.bottom > rail.pill.top) bad.push("the coach's rail covers the phase pill (J150) " + JSON.stringify({rail: rail.rail, pill: rail.pill}));
+    if(rail.pill && rail.rail && rail.rail.bottom + 4 > rail.pill.top) bad.push("the coach's rail is within 4 px of the phase pill (J150, J162) " + JSON.stringify({rail: rail.rail, pill: rail.pill}));
     if(rail.rail && (rail.rail.left < 0 || rail.rail.right > rail.W)) bad.push("the coach's rail leaves the screen " + JSON.stringify(rail.rail));
     /* R12 (J117): the Coach POINTS: the ringed element is the card the call names (none when the call names no card) */
     const pt = await page.evaluate(() => { const s = window.DawnUIApp.session(), c = window.DawnSparring.explain(s.state(), s.seat, {search: true}), u = c && c.action && c.action.uid != null ? String(c.action.uid) : null;
