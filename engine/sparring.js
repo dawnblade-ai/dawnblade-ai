@@ -2102,7 +2102,10 @@ function laWhy(b){
     /* J147 (Gemini CRITIC v8.80): a debuff line that also spends MORE of your equipment than the rule policy's line
        says so (`d.spent`, this line's gear lost minus the rule line's; J135's lines burn the same pieces: 0). */
     if((b.d.made || 0) > 0 && b.d.made >= board) return (b.d.spent || 0) > 0 ? "laBoardFoeSpend" : "laBoardFoe";
-    if((b.spent || 0) > 0) return "laBoardSpend";
+    /* R21 (coachcensus, Prism T1): of 40 "spends some of your equipment" calls, 35 spent no MORE than the rule
+       policy's own opening. The cost is named as this card's only when it is (`d.spent` > 0); otherwise the words say
+       both openings spend it (`laBoardEven`). */
+    if((b.spent || 0) > 0) return (b.d.spent || 0) > 0 ? "laBoardSpend" : "laBoardEven";
   }
   return terms[0][0];
 }
@@ -2495,6 +2498,7 @@ const CALL_WHY = {
   laBoard: "Play this now. Played out, this leaves your board stronger once the turn is over, and that is worth more than holding the card.",
   laBoardFoe: "Play this now. Played out, this leaves more of your debuffs on their hero once the turn is over, and that is worth more than holding the card.",   /* R17: the gain is the foe's tokens, not your board */
   laBoardFoeSpend: "Play this now. Played out, this spends some of your equipment, but the debuffs it leaves on their hero are worth more once the turn is over.",   /* J147: debuffs bought with gear */
+  laBoardEven: "Play this now. The other way to start spends at least as much of your equipment, and played out, this one leaves more on the board by the end of the turn.",   /* R21: gear spent either way */
   laBoardSpend: "Play this now. Played out, this spends some of your equipment, but what it puts on the board is worth more by the end of the turn.",   /* R17: your gear left the arena in the line */   /* J103: never claims the played card itself stays */
   laSafe: "Start with this. Played out to the end of your turn, it costs you the least life of any opening.",
   /* R19 J140: the primer's exception. J151 (Gemini NEWBIE v8.82): name the go-again card held back and what this order
@@ -2603,7 +2607,9 @@ function explain(g, seat, o){
 }
 /* WHAT THE SEARCH'S ORDER BUYS, by its own reason (J151): the second half of `laOverAP`'s sentence. */
 const OVERAP_GAIN = {laHit: "lands more damage", laKeep: "keeps more cards in your hand", laSafe: "costs you less life",
-  laBoard: "leaves you a stronger board", laBoardFoe: "leaves more of your debuffs on their hero"};
+  laBoard: "leaves you a stronger board", laBoardEven: "leaves more on the board", laBoardFoe: "leaves more of your debuffs on their hero",
+  laBoardSpend: "spends more of your equipment but leaves more on the board",
+  laBoardFoeSpend: "spends more of your equipment but leaves more of your debuffs on their hero"};   /* R21: no "comes out ahead" */
 function explainNow(g, seat, o){
   NOTE = {tags: []};
   let a = null, n = null;
@@ -2627,7 +2633,7 @@ function explainNow(g, seat, o){
   let fill = null;
   if(apTag){ const ac = apTag[1] && cardIn(g.sides[seat], apTag[1].uid);
     fill = {GOCARD: ac ? nm(ac) : "your go-again card", GAIN: OVERAP_GAIN[key] || "comes out ahead"}; key = "laOverAP"; }
-  else if(key && OVERAP_GAIN[key] && a && a.t === "activate" && a.from == null && J.abPieceForRes(g, seat, a.uid)){
+  else if(key && OVERAP_GAIN[key] && !/Spend$/.test(key) && a && a.t === "activate" && a.from == null && J.abPieceForRes(g, seat, a.uid)){
     fill = {GAIN: OVERAP_GAIN[key]}; key = "laSpendRes"; }
   /* AND WHEN THE HAND STAYS HOME FOR A DEFENCE REACTION THAT STOPS THE HIT ALONE (SPXRXPLAN) */
   if(!a || a.t === "pass"){ if(n.rxPlan) key = "wallRxPlan"; }

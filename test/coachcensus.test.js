@@ -1,0 +1,34 @@
+/* test/coachcensus.test.js — THE COACH-VS-RULES CENSUS IS A TOOL (R21).
+
+   `tools/coachcensus.js` counts, on a hero's first turn, the states where the Coach (the search) calls a different
+   move than the rule policy, and names the top rows "search move | key". Briar at two seeds: 8 states (4 foes x 2),
+   and every row has the shape the next thread reads (a move line, a key, a count, the rules' own move). Seed 0 vs
+   Briar is a measured disagreement (Arcanic Shockwave ahead of Weave Lightning, `laOverAP`), so a census that
+   finds nothing is broken, not clean. */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const C = require("../tools/coachcensus.js");
+
+test("coachcensus: Briar, two seeds — 8 states, rows of the shape the handoff reads", () => {
+  const c = C.census("briar", 2);
+  assert.equal(c.hero, "briar");
+  assert.equal(c.states, 8, "foes = the hero + bravo/kayo/viserai, x 2 seeds");
+  assert.ok(c.differ >= 1, "the measured Briar disagreement is found");
+  assert.ok(c.differ <= c.states && c.generic <= c.differ);
+  assert.equal(c.top.reduce((s, r) => s + r.n, 0), c.differ, "every differing state lands in one row");
+  for(const r of c.top){
+    assert.match(r.move, /^(Play|Activate|Swing|Use|Attack with|Block with|Put|Leave) |^\(no action\)$/);
+    assert.equal(typeof r.key, "string");
+    assert.ok(r.n >= 1);
+    assert.notEqual(r.rules, r.move, "a differing row names a different rules move");
+  }
+  assert.ok(c.top.some(r => /Arcanic Shockwave/.test(r.move) && r.key === "laOverAP"));
+  const ls = C.lines(c);
+  assert.match(ls[0], /^briar: 8 states, \d+ differ \(\d+ on a generic key\)$/);
+  assert.ok(ls.length <= 4, "the header and at most 3 rows");
+});
+
+test("coachcensus: GENERIC names the search's own keys, not the worded exceptions", () => {
+  ["laHit", "laKeep", "laSafe", "laBoard", "laBoardFoe"].forEach(k => assert.ok(C.GENERIC.test(k), k));
+  ["laOverAP", "laSpendRes", "endTurn", "attack"].forEach(k => assert.ok(!C.GENERIC.test(k), k));
+});

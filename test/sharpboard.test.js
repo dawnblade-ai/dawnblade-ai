@@ -138,6 +138,25 @@ test("J147 — debuffs bought with equipment the rule line keeps name the equipm
   assert.equal(SP.laWhy(b(0)), "laBoardFoe", "the same pieces gone as the rule line: debuffs only (J135)");
 });
 
+/* R21 (tools/coachcensus.js, Prism T1): "this spends some of your equipment" fired 40 times on Prism's first turn, and in
+   35 the rule policy's own opening spent as much or more, so the cost read as this card's when it was not. `laBoardSpend`
+   now needs `d.spent` > 0 (more than the rule line), else `laBoardEven`; the go-again exception gets a clause for each. */
+test("R21 — equipment spent either way is not named as this card's cost", () => {
+  const b = (spent) => ({a: {t: "play", uid: "x"}, d: {dealt: 0, taken: 0, cards: 0, board: 1, made: 0, spent}, spent: 1});
+  assert.equal(SP.laWhy(b(1)), "laBoardSpend", "one more piece gone than the rule line: this card's cost");
+  assert.equal(SP.laWhy(b(0)), "laBoardEven", "the same pieces gone: both openings spend it");
+  assert.equal(SP.laWhy(b(-1)), "laBoardEven", "fewer pieces gone: never 'this spends'");
+  assert.match(SP.CALL_WHY.laBoardEven, /other way to start spends at least as much/);
+  const S = require("../tools/selfplay.js");
+  const g = S.match("prism", "prism", 5, 0);
+  const e = S.SP.explain(g, 0, {search: true});
+  assert.equal(S.SP.moveLine(g, 0, e.action), "Play Passing Mirage");
+  assert.equal(e.key, "laBoardEven", "live: Passing Mirage's line spends no more than Herald of Protection's");
+  const g3 = S.match("prism", "prism", 3, 0), e3 = S.SP.explain(g3, 0, {search: true});
+  assert.equal(e3.key, "laOverAP");
+  assert.doesNotMatch(e3.why, /comes out ahead/, "the go-again exception names what the order buys");
+});
+
 /* J151 (Gemini NEWBIE v8.82): `laOverAP` said "this line" and "your go-again card" without naming either. It now names
    the go-again card the rule policy would have played, and what the search's order buys (its own reason). Live state:
    Briar's T1 vs Briar, seed 0 (the search keeps Weave Lightning back for a line that keeps more cards). */
