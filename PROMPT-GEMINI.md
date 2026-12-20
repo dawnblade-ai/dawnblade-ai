@@ -47,6 +47,8 @@ KNOWN NON-BUGS (do not file):
   list names the seats where that knob won an A/B. Report what the computer DOES at the table, not which lists a seat is on.
 - Inbox reports whose source is "playtester" are the playtest workflow's own (tools/playtest-smoke.js), not a player's.
 - The Coach's call card (and its Menu toggle) shows only in the tutorial; a normal match has no Coach on screen, by design.
+- In Briar's tutorial the Coach sometimes swings before her go-again cards, against the plan's first line. Measured (v8.82): no
+  weaker; the plan's second line and the Coach's words now name that exception.
 - The computer raises its armour first against any hit of 4 or more, even at full life on turn 1. Measured (v8.55): holding
   armour back on a hit it would survive loses games (life spent early is the same life; the armour keeps its hand for attacking).
 - The computer blocks with its best defenders even when that leaves cards it cannot pay for next turn (Iyslander, Bravo:
