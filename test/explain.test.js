@@ -182,7 +182,7 @@ test("every reason is keyed from a site in the policy, and the census names what
   for(const k of Object.keys(seen)) assert.ok(SP.CALL_WHY[k], "reached key " + k + " has no reason");
   assert.deepEqual(keys.filter(k => !seen[k]).sort(),
     ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "bancost", "bancostNo", "boardcost", "boostNo",
-     "chargeDone", "chargeNone", "gateFirst", "laBlock", "laBoard", "laBoardFoe", "laBoardFoeSpend", "laBoardSpend", "laHit", "laHold", "laKeep", "laOverAP", "laSafe", "laTake", "lookOwn", "oppIce",
+     "chargeDone", "chargeNone", "gateFirst", "laBlock", "laBoard", "laBoardFoe", "laBoardFoeSpend", "laBoardSpend", "laHit", "laHold", "laKeep", "laOverAP", "laSafe", "laSpendRes", "laTake", "lookOwn", "oppIce",
      "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "rxShort", "soak", "traverseBack", "traverseStay", "usurp"]);
 });
 

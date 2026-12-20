@@ -33,6 +33,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 20 | (v8.80) Start the **Tutorial** as **Azalea** and watch the Coach's words on your first turn. | If the Coach tells you to use **Bull's Eye Bracers**, its reason talks about leaving your debuffs on their hero (or about spending equipment), never "leaves your board stronger". | v8.80 |
 | 21 | (v8.81) From the title tap **Single player**, pick **Briar**, tap **Fight**, then tap **Back** twice to the title and tap **Tutorial**. | The Tutorial seats **Briar** against Briar (not the hero you had before). | v8.81 |
 | 22 | (v8.82) Start the **Tutorial** as **Briar** and read the plan, then play a few first turns, following the Coach. | The plan has a second line: "Now and then the Coach swings first instead…". When the Coach tells you to play an attack while you hold a go-again card, its reason starts "Play this first, ahead of your go-again card." The plan box still fits on your screen. |
+| 23 | (v8.83) Start the **Tutorial** as **Azalea** (or Briar) and follow the Coach on a few first turns. | If the Coach says to use **Blossom of Spring**, its reason says it "works only once". When it plays something ahead of a go-again card, its reason names that card ("Do this before Take Aim…"), never "this line". | v8.83 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.

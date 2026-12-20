@@ -137,3 +137,34 @@ test("J147 — debuffs bought with equipment the rule line keeps name the equipm
   assert.match(SP.CALL_WHY.laBoardFoeSpend, /debuffs/);
   assert.equal(SP.laWhy(b(0)), "laBoardFoe", "the same pieces gone as the rule line: debuffs only (J135)");
 });
+
+/* J151 (Gemini NEWBIE v8.82): `laOverAP` said "this line" and "your go-again card" without naming either. It now names
+   the go-again card the rule policy would have played, and what the search's order buys (its own reason). Live state:
+   Briar's T1 vs Briar, seed 0 (the search keeps Weave Lightning back for a line that keeps more cards). */
+test("J151 — the go-again exception names the card held back and what the order buys", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("briar", "briar", 0, 0);
+  const e = SP.explain(g, 0, {search: true});
+  assert.equal(e.key, "laOverAP");
+  const held = (g.sides[0].hand || []).map(c => c.name);
+  const named = held.filter(n => e.why.indexOf(n) >= 0);
+  assert.equal(named.length, 1, "names one card of the hand: " + e.why);
+  assert.notEqual(e.line, "Play " + named[0], "and it is not the card the call plays");
+  assert.doesNotMatch(e.why, /this line|GOCARD|GAIN|your go-again card/);
+  assert.match(e.why, /keeps more cards in your hand/);
+});
+
+/* R20 (J138, Gemini PRO v8.77): Azalea's Coach spends Blossom of Spring ("Destroy this: Gain {r}") on turn 1 where the rules
+   keep it. A/B'd (SPXKEEPRES, 768 games, every seat searching: 402 kept -> 398 spent), so the call stays; the words say the
+   piece works once and what spending it now buys (`laSpendRes`). Live state: Azalea vs Bravo, seed 14, turn 1. */
+test("J138 — spending a one-use resource piece says it works once, and what it buys", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("azalea", "bravo", 14, 0);
+  const e = SP.explain(g, 0, {search: true});
+  assert.equal(e.line, "Activate Blossom of Spring");
+  assert.equal(e.key, "laSpendRes");
+  assert.match(e.why, /works only once/);
+  assert.match(e.why, /lands more damage/);
+  assert.doesNotMatch(e.why, /GAIN|this line/i);
+  assert.equal(SP.act(g, 0, {search: false}).uid === e.action.uid, false, "the rules alone keep the piece");
+});
