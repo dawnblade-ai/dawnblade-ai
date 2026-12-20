@@ -229,6 +229,7 @@ test("J104: the Review's lead line counts in grammar", () => {
   assert.equal(RV.leadWords(5, 1), "You made 5 choices; 1 of them was not the Coach's call.");
   assert.equal(RV.leadWords(5, 3), "You made 5 choices; 3 of them were not the Coach's call.");
   assert.equal(RV.leadWords(4, 0), "You made 4 choices, and every one was the Coach's call.");
+  assert.equal(RV.leadWords(0, 0), "No choices were made in this game.");   /* J107 */
 });
 
 /* J103 (Gemini, v8.67): `laBoard` told the player the card they play "stays on your board" — said of Bare Fangs, an

@@ -1,3 +1,8 @@
+## v8.70 — R10, the W1 bar re-measured (and J107)
+
+- **The bar, row by row (honest):** witness 0 contradictions in 578 games, 0 deck entries unused ✅ · the rulebook census: 1203 numbered rules, 0 GAP ✅ · MATCHUPS regenerated at v8.70: 816 games, 0 refusals, 0 violations, 0 stalls ✅, PILOT verdicts 19 -> 16 (each measured in PILOT-1 to PILOT-9; not "answered" by a fix) ❌ · first five minutes green on Chromium and WebKit ✅ · inbox: J106 (the known pump under-block family) open ❌ · the iPhone lines wait for the user ⏳. Verdict: NOT MET.
+- **J107 (Gemini):** a concede on turn 1 left the Review saying "You made 0 choices, and every one was the Coach's call." It now says "No choices were made in this game." (`ui/review.js` `leadWords`; drill in `test/tutorial-review.test.js`, sabotaged red).
+
 ## v8.69 — R9, the witness hears the pumps (and J103, J104)
 
 - **P12's leftover tap:** two printed effects land outside `runOps`, so `tools/witness.js` never heard them and WITNESS.md read them NEVER FIRED: an attack reaction's "+N{p}" (`attackRx` pushes the layer that carries it; now tapped there as `["self", N]`) and a face-up arsenal rider's go again or +N{p} (`faceUpArsenal`'s stamp; tapped around the write). The tap only listens: play is unchanged. `tools/oracle.js`'s `ga` check accepts the arsenal stamp, so the new route raises no false contradiction. Drill: `test/witnesstap.test.js` (Nip at the Heels, a refused reaction, Swift Shot, Dry Powder Shot), sabotaged red three ways. WITNESS.md regenerated.

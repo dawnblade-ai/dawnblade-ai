@@ -172,6 +172,7 @@ function pickTurns(diffs, n){
    the board; over the search's own horizon (this turn; at a block, through the player's next turn). */
 /* THE LEAD SENTENCE, COUNTED IN GRAMMAR (J104: it read "You made 1 choices; 1 of them were not the Coach's call"). */
 function leadWords(moments, apart){
+  if(!moments) return "No choices were made in this game.";   /* J107: a T1 concede has nothing to review */
   var made = "You made " + moments + (moments === 1 ? " choice" : " choices");
   if(!apart) return made + ", and " + (moments === 1 ? "it was" : "every one was") + " the Coach's call.";
   return made + "; " + (moments === 1 ? "it was" : apart + " of them " + (apart === 1 ? "was" : "were")) + " not the Coach's call.";
