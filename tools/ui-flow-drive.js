@@ -645,7 +645,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     /* R12 (J117): the Coach POINTS: the ringed element is the card the call names (none when the call names no card) */
     const pt = await page.evaluate(() => { const s = window.DawnUIApp.session(), c = window.DawnSparring.explain(s.state(), s.seat, {search: true}), u = c && c.action && c.action.uid != null ? String(c.action.uid) : null;
       const rs = [...document.querySelectorAll(".cd.coachpt")]; return {uid: u, ringed: rs.map(e => e.getAttribute("data-uid")), box: rs[0] ? (r => ({w: Math.round(r.width), h: Math.round(r.height)}))(rs[0].getBoundingClientRect()) : null}; });
-    if(pt.uid == null ? pt.ringed.length : (pt.ringed.length !== 1 || pt.ringed[0] !== pt.uid)) bad.push("the Coach's ring is not on the card the call names " + JSON.stringify(pt));
+    if(pt.uid == null ? pt.ringed.length : (pt.ringed.length !== 1 || (pt.ringed[0] !== pt.uid && pt.ringed[0] !== "gp" + pt.uid))) bad.push("the Coach's ring is not on the card the call names " + JSON.stringify(pt));
     else steps.push("coach ring: " + (pt.uid == null ? "no card named, no ring" : "on " + pt.uid + " " + JSON.stringify(pt.box)));
     /* the log strip opens the menu's log; the coach toggle there is this game's last word (the stored setting untouched); the tips rows sit beside it */
     await page.evaluate(async () => { const s = window.DawnUIApp.session();

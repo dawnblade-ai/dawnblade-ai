@@ -520,6 +520,8 @@ function Live(p){
   m.prompted = !!on.prompt;
   /* THE COACH POINTS (R12, J117): the uid the Coach's call names rings its card (hand, rail or your board); the app passes it only in a tutorial with the rail and the Coach on */
   m.point = p.point != null ? String(p.point) : null;
+  /* an equipment ability the call names by the piece's bare uid (the judge reads both) rides the rail as its ability tile, "gp" + uid (R14) */
+  if(m.point && !(m.hand || []).some(x => String(x.card.uid) === m.point) && (m.xtra || []).some(x => x.from === "ability" && String(x.card.uid) === "gp" + m.point)) m.point = "gp" + m.point;
   /* what owns the touch: a sheet over the table (a prompt, an options sheet), read by the pager's gestures; the app's overlays say so through `paused` */
   RT.live.ui = ui; RT.live.paused = !!p.paused; RT.live.sheeted = !!(on.prompt || m.sheet || m.pitchStep);
   /* THE TABLE COMES BACK BY ITSELF when the game asks this seat something (pay, defend, the arsenal step, a prompt, an options sheet) and a mat page is

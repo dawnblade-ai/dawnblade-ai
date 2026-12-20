@@ -74,3 +74,30 @@ test("A DEBUFF IS THE MAKER'S — a token minted under their control carries mad
   const bare = {...end, sides: end.sides.map((sd, i) => i ? {...sd, board: sd.board.map(b => { const {madeBy, ...r} = b; return r; })} : sd)};
   assert.equal(SP.laEval(bare, 0, root).board - SP.laEval(root, 0, root).board, -1, "unstamped it scored against the maker");
 });
+
+/* SPXLAGEAR (v8.76, R14, J121): a piece of equipment that left the arena in the line is a board point lost (at `LA.gW`), on
+   the measured seats (Azalea). Without it the Coach told Azalea to destroy Bull's Eye Bracers (free, +1{p}) ahead of Death
+   Dealer (a pitch, a draw, and it stays) — the move her primer says not to make. */
+const gearPair = hero => {
+  const piece = {uid: "g1", name: "Test Bracers", tt: "Ranger Equipment - Arms", ty: ["Ranger", "Equipment", "Arms"]};
+  const r0 = H.state({hand: [{uid: "h1", name: "A"}]}, {hand: [{uid: "f1", name: "C"}]}, {});
+  const root = {...r0, sides: r0.sides.map((sd, i) => i ? sd : {...sd, heroKey: hero, gear: [piece]})};
+  const end = {...root, sides: root.sides.map((sd, i) => i ? sd : {...sd, gear: []})};
+  return {root, end};
+};
+test("SPXLAGEAR — Azalea's line that destroys a piece of her equipment scores it as a board point lost", () => {
+  const {root, end} = gearPair("azalea");
+  assert.equal(SP.laEval(end, 0, root).board - SP.laEval(root, 0, root).board, -SP.LA.gW, "a piece gone: -gW");
+  assert.equal(SP.laEval(end, 1, root).board - SP.laEval(root, 1, root).board, 0, "the foe's search is not on the gate");
+});
+test("SABOTAGE — an unmeasured seat, and SPXLAGEAR=none, still price no equipment", () => {
+  const {root, end} = gearPair("kayo");
+  assert.equal(SP.laEval(end, 0, root).board, 0, "Kayo's seat is not on the gate");
+  const code = `const SP=require(${JSON.stringify(require.resolve("../engine/sparring.js"))});const H=require(${JSON.stringify(require.resolve("./helpers/judged.js"))});
+    const r0=H.state({hand:[{uid:"h1",name:"A"}]},{hand:[{uid:"f1",name:"C"}]},{});
+    const root={...r0,sides:r0.sides.map((sd,i)=>i?sd:{...sd,heroKey:"azalea",gear:[{uid:"g1",name:"T",tt:"Ranger Equipment - Arms",ty:["Ranger","Equipment","Arms"]}]})};
+    const end={...root,sides:root.sides.map((sd,i)=>i?sd:{...sd,gear:[]})};
+    console.log(JSON.stringify(SP.laEval(end,0,root).board));`;
+  const r = spawnSync(process.execPath, ["-e", code], {env: {...process.env, SPXLAGEAR: "none"}, encoding: "utf8"});
+  assert.equal(+r.stdout.trim().split("\n").pop(), 0, "with the gate off the piece is free again");
+});
