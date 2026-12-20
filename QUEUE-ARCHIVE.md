@@ -8971,3 +8971,5 @@ line ("watch the chain: the numbered dots and the red arrow"). THEN the look-bac
 **GEMINI score:** r13 (NEWBIE on Briar, v8.71): J115 real (fixed v8.73), J116 half (priority fixed; hero-mechanic tips an IDEA), J117 real (R12), J118 half (CLICK = desktop pointer, as J114; the hero-pick sync real). 3 of 4 real or half: keep the lens. Round 14: REGULAR on Azalea.
 **CHANGELOG note:** CHANGELOG.md on main holds v8.73 at the top.
 **HOSTING NOTES (for the user, one line):** `node tools/site.js --out dist`, upload `dist/` to any static host (https for the service worker). CEO default: no CI job publishes `dist/` yet (user may overrule).
+
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 165 — CEO session_013xG9x8WtqKJwuvnoDUBXhB, 2026-12-20, at v8.77) (header line archived at handoff 166; its NOW was R15 = Briar, done v8.78)
