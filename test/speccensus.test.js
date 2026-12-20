@@ -141,6 +141,11 @@ const ANSWER_READS = ["amount", "awaken", "banStamp", "by", "cards", "cost", "de
 const drive = () => {
   if(legs) return;
   const E = T.ENTRANTS;
+  /* AND THE 46th (v8.73, R11c): `ctrStamp` LEFT A THIRD TIME. Azalea's seat now loads with Death Dealer before the
+     Bracers (SPXKEEPPIECE), so the ring's games moved off the counter sheet that reached it. Searched over every pairing
+     and both chairs: Dash v Enigma (seed "ctr-3-8") with Enigma's chair first reaches it, and neither seat is Azalea's.
+     ADDED, for v4.58's reason; every other field it brings is pinned. */
+  { const r = T.leg(E[3], E[8], "ctr-3-8", 1); legs++; if(r && r.threw) threw++; }
   for(let i = 0; i < E.length; i++)
     for(const j of [(i + 1) % E.length, (i + 4) % E.length]){
       if(i === j) continue;
@@ -296,7 +301,8 @@ const fnBody = name => {
 test("the driven census is alive — the legs really ran", () => {
   drive();
   /* 42 -> 44 AT v6.47: a seventeenth entrant (Prism) makes the ring 34 legs. */
-  assert.equal(legs, 45, "the leg count moved; the pinned field set is taken at 45 "
+  /* 45 -> 46 AT v8.73: the named ctrStamp leg (R11c). */
+  assert.equal(legs, 46, "the leg count moved; the pinned field set is taken at 46 "
     + "(34 in the ring, plus the named legs that keep `keepTop`, `ctrStamp`, "
     + "`shuffleAfter`, crank's `avail`/`spendCtr`, `charge` and `freezeSide` in it — see `drive`)");
   assert.equal(threw, 0,

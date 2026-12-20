@@ -15187,3 +15187,22 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
   banished zone. The old gap note (SPXCONDGA 114 -> 112) was measured before the screen tool and on a different baseline.
 - THE LESSON: the gates that ship on every seat (subGates) already help some heroes far above the bar; a gap was often a policy
   that ships but was never MEASURED on that seat. Screen every hero before writing a new reader. Remaining gaps: Azalea, Briar.
+
+## R11c (2026-12-20, at v8.72 -> v8.73): Azalea's new reader — the one-shot loader went before the repeatable one
+- **Census first, no code** (a probe over `selfplay.play`'s `observe`, Azalea vs every foe, seeds 0-2, both orders, 96 games):
+  arrows are played only from the arsenal (CR 8.2.6a, `parser.playZoneWhy`), and she began 472 of 764 turns with an EMPTY
+  arsenal (her hand is spent by the end of her turn: 298 of 499 turns end with 0 cards). In ~200 turns that began empty WITH an
+  arrow in hand and Death Dealer legal, the first action was Bull's Eye Bracers 76 times ("Use your equipment's ability.
+  Nothing better is left to do."): the spare-action fallback walks the gear in uid order. The Bracers destroy themselves; Death
+  Dealer ("{r}: ... put an arrow from your hand face-up into your arsenal. If you do, draw a card. Go again") stays and draws,
+  and once the Bracers fill the arsenal it has nothing to load. Other leads seen, not built: 596 arrows blocked in 64 games
+  (def 3 vs 2 for her non-arrows, so the wall prefers them), and 155 empty-arsenal turns with no arrow in hand at all.
+- **The reader:** `judge.abSpendsPiece(g, seat, uid)` (powCard `sd` or `_selfBanish`). **The gate:** SPXKEEPPIECE, a seatGate
+  on `["azalea"]`: in the fallback, a piece that stays sorts before one that spends itself. Mechanism: Bracers-first 76 -> 1.
+- **Measured** (`tools/seatscreen.js azalea 12 4 SPXKEEPPIECE`, `TOURNEY_S0` 0..84 step 12, from a worktree snapshot):
+  seeds 0-47 415 -> 427 (-2, -1, +6, +9), seeds 48-95 394 -> 421 (-3, +21, +1, +8): **809 -> 848 of 1536, +4.9 a block of
+  192**, 6 of 8 blocks up. At the bar, not above it. CEO call: shipped with a PLANS line, because the play is right on its
+  face (a free card, and a one-shot kept for the turn that needs a second load); the first 24 seeds alone would have read as
+  noise, so a borderline gate needs 8 blocks, not 4.
+- **Briar** stays the last gap (R11a: no gate clears, her seat wins ~152 of 192). Next lead for Azalea if reopened: the block
+  that spends her last arrow while her arsenal is empty (the wall picks def 3 arrows over def 2 pumps).

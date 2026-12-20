@@ -74,7 +74,9 @@ test("beatsFor never names a card the viewer may not know, on any step, from eit
     ds.forEach(d => cardsOf(d).forEach(c => { assert.ok(!hid.has(String(c.uid)), `${G0.key} T${st.next.turn}: seat ${viewer} is shown "${c.name}" (${d.kind}), hidden from it`); known.add(String(c.name).toUpperCase()); }));
     for(const d of ds){
       for(const s of strings(d)){
-        for(const n of hiddenNames) if(!known.has(n) && s.includes(n) && n.length > 4) assert.fail(`${G0.key}: a slab says "${s}", naming hidden "${n}" to seat ${viewer}`);
+        /* whole words (v8.73): a hidden "INFECT" is not named by "PLAYS INFECTING SHOT", a different card shown legally */
+        const word = n => new RegExp("(^|[^A-Z0-9'])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^A-Z0-9'])").test(s);
+        for(const n of hiddenNames) if(!known.has(n) && word(n) && n.length > 4) assert.fail(`${G0.key}: a slab says "${s}", naming hidden "${n}" to seat ${viewer}`);
       }
       if(d.kind === "arsenal" && d.seat !== viewer){ seen.arsenalOpp++; assert.equal(d.card, null, "the other seat's arsenal card was shown"); assert.equal(d.own, false); }
       if(d.kind === "note" && d.back){ assert.equal(d.card, null); assert.equal(d.slab.line, "A CARD, FACE DOWN"); }
