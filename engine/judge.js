@@ -2565,6 +2565,12 @@ const abSpendsPiece = (g, seat, uid) => {
   const pc = piece && piece.powCard;
   return !!(pc && (pc.sd || pc._selfBanish));
 };
+/* IS THIS GEAR PIECE A WEAPON ON ITS CARD? (J127) The structured type array answers; for `sparring.js`, which reads no card text,
+   so the Coach can say "weapon" for Death Dealer's bow (printed power-less, `isWeapon` false) and "equipment" for armour. */
+const abIsWeapon = (g, seat, uid) => {
+  const piece = (at(g, seat).gear || []).find(x => x && x.uid === uid);
+  return !!(piece && (piece.ty || []).indexOf("Weapon") >= 0);
+};
 /* DOES THIS EQUIPMENT ABILITY SPEND THE PIECE FOR RESOURCES ALONE? (QUEUE v4
    H11) Its cost destroys or banishes the piece, and every op it pays out is a
    resource gain. For `sparring.js`, which reads no card text. */
@@ -6717,7 +6723,7 @@ function moves(g, seat){
 }
 
 return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, abIsWeapon, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

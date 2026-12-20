@@ -1,7 +1,7 @@
 ## v8.79 — R16, the Gemini copy and UI sweep (J126–J130)
 
 - **J126:** the Coach's ringed card scrolls into view (`ui/table.js`, sideways only, once per call): Azalea's Death Dealer sat at x 372-452 of 393. Drive: `tools/ui-flow-drive.js` tutorial journey asserts the ring is on screen (sabotaged: fails without the scroll). `FLOW_VP=393x852` picks the drive's viewport.
-- **J127:** a power-less weapon that stays (Death Dealer) gets `CALL_WHY.weaponAbility`: "Use your weapon's ability. The weapon stays in play…", not "equipment … nothing better is left" (copy + one key, `engine/sparring.js`).
+- **J127:** a power-less weapon that stays (Death Dealer) gets `CALL_WHY.weaponAbility`: "Use your weapon's ability. The weapon stays in play…", not "equipment … nothing better is left" (copy + one key, `engine/sparring.js`; `judge.abIsWeapon` is the reader, since the AI reads no card text; drill `test/ampfirst.test.js`, sabotaged).
 - **J128:** the hero preview at 375x548: everything under the banner rises 110 px so the deck strip clears SIT DOWN; the two deck labels get a gap and a dot (`ui/flow.css`).
 - **J129:** Prism's primer glosses Herald and figment in plain words (`ui/tips.js`). **J130:** "defense reaction" in the primers (the cards print defense).
 - **R15's note:** at 375x548 a first-time tip (48-248 px) sat over the Coach's rail (to 190 px) and the texts stacked; the rail now steps aside while a tip shows on a short phone (`ui/flow.css`), Got it brings it back. The tutorial drive now passes at 375x548.

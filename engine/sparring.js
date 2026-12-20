@@ -1431,8 +1431,8 @@ function offenceBase(g, seat, o){
       return !v || v.takers.some(t => affordsBoth(sd, v.cost, t, o)); })
     .find(x => legal(g, {t: "activate", uid: x.uid}, seat));
   /* A power-less WEAPON (Death Dealer's bow) that stays after its ability is a weapon on its card:
-     the Coach says "weapon" and "stays", not "equipment ... nothing better" (J127; `ty` is the structured type). */
-  const wpnStays = !!w && (w.ty || []).indexOf("Weapon") >= 0 && !J.abSpendsPiece(g, seat, w.uid);
+     the Coach says "weapon" and "stays", not "equipment ... nothing better" (J127; `judge.abIsWeapon` reads the type). */
+  const wpnStays = !!w && J.abIsWeapon(g, seat, w.uid) && !J.abSpendsPiece(g, seat, w.uid);
   if(w) return tag(w.power != null ? "weapon" : J.abAmpTakers(g, seat, w.uid) ? "gearAmp" : wpnStays ? "weaponAbility" : "gearAbility", {t: "activate", uid: w.uid});
 
   /* THE HERO'S OWN ABILITY, last, and for the same reason it was missing:
