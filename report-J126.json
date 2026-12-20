@@ -1,0 +1,13 @@
+{
+  "_v": 3,
+  "at": "2026-12-20T05:50:37.336Z",
+  "kind": "screen",
+  "lens": "CRITIC",
+  "note": "[GEMINI CRITIC v8.75] Azalea T1 Coach-pointed card off-screen (393x852, commit 2f47990): Steps: Title -> TUTORIAL -> Change your hero -> Azalea -> SIT DOWN AS AZALEA -> SHUFFLE UP -> START -> dismiss Action Points tip. Saw: Coach rail says 'Activate Death Dealer', but Death Dealer sits off the right edge of the horizontal tray (.ab-t at x=382, right=442, y=756, w=60, h=12 inside a 393px viewport — only 11px peeks in, and its v8.74 coachpt pulsing ring is clipped off-screen). Expected: when the Coach points at a tray/equipment/weapon card, auto-scroll it into view (or keep it visible) so the player sees the card and pulsing ring without guessing to scroll sideways.",
+  "page": "play",
+  "_what": "Dawnblade playtest report (tools/judge-send.js)",
+  "appVer": "8.75",
+  "replay": null,
+  "screen": null,
+  "source": "gemini"
+}

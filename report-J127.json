@@ -1,0 +1,13 @@
+{
+  "_v": 3,
+  "at": "2026-12-20T05:50:39.072Z",
+  "kind": "other",
+  "lens": "CRITIC",
+  "note": "[GEMINI CRITIC v8.75] Azalea T1 Coach rationale calls Weapon 'equipment' and sounds robotic (393x852, commit 2f47990): Steps: Title -> TUTORIAL -> Change your hero -> Azalea -> SIT DOWN AS AZALEA -> SHUFFLE UP -> START. Saw: Coach's Call reads 'Activate Death Dealer — Use your equipment's ability. Nothing better is left to do.' Death Dealer's card badge says WEAPON, not equipment, and saying 'Nothing better is left to do' on Turn 1 contradicts the primer's heroic plan ('load your arrow with Death Dealer, which draws you a card and stays'). Expected: say 'weapon' when activating a weapon, and use a loader-specific rationale when empty arsenal + arrows in hand (e.g. 'Load an arrow from hand and draw a card; Death Dealer stays in play').",
+  "page": "play",
+  "_what": "Dawnblade playtest report (tools/judge-send.js)",
+  "appVer": "8.75",
+  "replay": null,
+  "screen": null,
+  "source": "gemini"
+}

@@ -31,7 +31,7 @@ const { pathToFileURL } = require("url");
 const ROOT = path.join(__dirname, "..");
 const PLAY = pathToFileURL(path.join(ROOT, "play.html")).href;
 const MOCK = n => { const [f, q] = n.split("?"); return pathToFileURL(path.join(ROOT, "docs/crescendo/mockups", f)).href + (q ? "?" + q : ""); };
-const VIEWPORTS = [[375, 548], [393, 660], [430, 932]];
+const VIEWPORTS = process.env.FLOW_VP ? [process.env.FLOW_VP.split("x").map(Number)] : [[375, 548], [393, 660], [430, 932]];   /* FLOW_VP=393x852: one viewport of your own (J126) */
 const TOL = 1.5;
 const TABLE = "?hero=iyslander&foe=viserai&seed=1&first=0&pace=0";
 
@@ -576,7 +576,7 @@ const TUT_LOOP = async (mode) => {
       const t = document.querySelector('[data-b="tip"]'); if(!t) return;
       const key = t.getAttribute("data-tip"), r = t.getBoundingClientRect();
       if(off){ after.push(key); }
-      const rl = document.querySelector('[data-b="tut-rail"]'), rb = rl ? rl.getBoundingClientRect().bottom : null;
+      const rl = document.querySelector('[data-b="tut-rail"]'), rb = rl && getComputedStyle(rl).visibility !== "hidden" ? rl.getBoundingClientRect().bottom : null;   /* a rail that stepped aside for the tip (R15) is not under it */
       seen.push(key); boxes.push({key, top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: innerHeight, W: innerWidth, rail: rb});
       if(mode === "off" && !off){ off = true; document.querySelector('[data-b="tip-off"]').click(); }
       else document.querySelector('[data-b="tip-got"]').click();
@@ -649,9 +649,14 @@ async function tutorialJourney(pw, browser, engine, vp, o){
       const rs = [...document.querySelectorAll(".cd.coachpt")]; return {uid: u, ringed: rs.map(e => e.getAttribute("data-uid")), box: rs[0] ? (r => ({w: Math.round(r.width), h: Math.round(r.height)}))(rs[0].getBoundingClientRect()) : null}; });
     if(pt.uid == null ? pt.ringed.length : (pt.ringed.length !== 1 || (pt.ringed[0] !== pt.uid && pt.ringed[0] !== "gp" + pt.uid))) bad.push("the Coach's ring is not on the card the call names " + JSON.stringify(pt));
     else steps.push("coach ring: " + (pt.uid == null ? "no card named, no ring" : "on " + pt.uid + " " + JSON.stringify(pt.box)));
+    /* J126: a ringed card past the tray's edge scrolls into view (the smooth scroll is over inside a second) */
+    if(pt.uid != null){ await settle(page, 900);
+      const seen = await page.evaluate(() => { const e = document.querySelector(".cd.coachpt"); if(!e) return null; const r = e.getBoundingClientRect(); return {left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), W: innerWidth, H: innerHeight}; });
+      if(!seen || seen.left < 0 || seen.right > seen.W + 0.5 || seen.top < 0 || seen.bottom > seen.H + 0.5) bad.push("the Coach's ring is off the screen " + JSON.stringify(seen)); else steps.push("the ringed card is on screen " + JSON.stringify(seen)); }
     /* the log strip opens the menu's log; the coach toggle there is this game's last word (the stored setting untouched); the tips rows sit beside it */
     await page.evaluate(async () => { const s = window.DawnUIApp.session();
-      for(let i = 0; i < 60 && !document.querySelector('[data-b="log-strip"]'); i++){ if(s.holder() === 0 && !s.state().over){ const a = s.suggest(); if(a) s.submit(a); } await new Promise(r => setTimeout(r, 50)); } });
+      for(let i = 0; i < 60 && !document.querySelector('[data-b="log-strip"]'); i++){ const got = document.querySelector('[data-b="tip-got"]'); if(got && innerHeight < 600) got.click();   /* R15: a short phone's tip hides the rail until Got it */
+        if(s.holder() === 0 && !s.state().over){ const a = s.suggest(); if(a) s.submit(a); } await new Promise(r => setTimeout(r, 50)); } });
     const coach0 = await page.evaluate(() => localStorage.getItem("dawnui.coach"));
     await tapB(page, "log-strip").catch(() => bad.push("the log strip never showed"));
     await settle(page, 200);
@@ -1371,7 +1376,7 @@ async function main(){
       }
       if(!only || only === "modes"){
         for(const [name, fn] of [["tutorial", tutorialJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
-          const vp = name === "tutorial" ? [393, 852] : [393, 660], r = await fn(pw, browser, engine, vp, o);
+          const vp = name === "tutorial" ? (process.env.FLOW_VP ? process.env.FLOW_VP.split("x").map(Number) : [393, 852]) : [393, 660], r = await fn(pw, browser, engine, vp, o);
           if(r.bad.length) failed = true;
           console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} ${vp[0]}x${vp[1]}  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);
           r.bad.slice(0, 12).forEach(b => console.log("        " + b));

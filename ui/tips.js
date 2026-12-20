@@ -186,14 +186,14 @@ var PLANS = {
   arakni: {plan: [
     /* SPXDAGGER (sparring.js, "A SWING THAT KEEPS THE ACTION POINT"): Arakni's seat, 12 seeds, 192 games: 58 -> 87 wins */
     "Swing Mark of the Huntsman before the attack in your hand: its go again hands the action point back, so you get both.",
-    /* the held defence reaction (sparring.js, QUEUE v4 H22): Arakni's seat, 24 seeds paired, wins of 28: 8.0 -> 10.1 */
-    "When your blocks already stop the hit, keep your defence reaction for a link that gets through."],
+    /* the held defense reaction (sparring.js, QUEUE v4 H22): Arakni's seat, 24 seeds paired, wins of 28: 8.0 -> 10.1 */
+    "When your blocks already stop the hit, keep your defense reaction for a link that gets through."],
     mn: "Mark first, hand after."},
   blaze: {plan: [
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Blaze's seat, seeds 0-23, 384 games: 117 -> 135 wins */
     "A hit of 2 or less isn't worth a card: take the damage, keep the card, and block anything bigger.",
     /* SPXRXPLAN (sparring.js, "THE WALL KNOWS ITS OWN DEFENCE REACTION"): Blaze's seat, 12 seeds, 192 games: 70 -> 77 */
-    "If one defence reaction you can pay for stops the whole hit by itself, play only that and keep your hand.",
+    "If one defense reaction you can pay for stops the whole hit by itself, play only that and keep your hand.",
     /* SPXSTARVE (CHANGELOG v8.30): Blaze's seat, 12 seeds, 192 games: 70 -> 75 */
     "Between two cards that block equally well, block with the one you'd miss least next turn."],
     mn: "Small hits are cheap. Empty hands are not."},
@@ -213,7 +213,7 @@ var PLANS = {
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Bravo's seat, seeds 0-23, 384 games: 190 -> 215 */
     "A hit of 2 or less isn't worth a card: take the damage, keep the card, and block anything bigger.",
     /* SPXRXPLAN (sparring.js): Bravo's seat, 12 seeds, 192 games: 83 -> 96 */
-    "If one defence reaction you can pay for stops the whole hit by itself, play only that and keep your hand."],
+    "If one defense reaction you can pay for stops the whole hit by itself, play only that and keep your hand."],
     mn: "Block with what you can spare."},
   dash: {plan: [
     /* SPXPITCH3 (sparring.js, PITCH3_SEATS): Dash's seat, seeds 0-23, 384 games: 187 -> 232; STRATEGY.md S2 round 2,
@@ -223,8 +223,8 @@ var PLANS = {
   dorinthea: {plan: [
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Dorinthea's seat, seeds 0-23, 384 games: 217 -> 237 */
     "A hit of 2 or less isn't worth a card: take the damage, keep the card, and block anything bigger.",
-    /* the held defence reaction (sparring.js, QUEUE v4 H22): Dorinthea's seat, 24 seeds paired, wins of 28: 10.7 -> 11.8 */
-    "When your blocks already stop the hit, keep your defence reaction for a link that gets through."],
+    /* the held defense reaction (sparring.js, QUEUE v4 H22): Dorinthea's seat, 24 seeds paired, wins of 28: 10.7 -> 11.8 */
+    "When your blocks already stop the hit, keep your defense reaction for a link that gets through."],
     mn: "Take the small ones. Save the reaction."},
   enigma: {plan: [
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Enigma's seat, seeds 0-23, 384 games: 211 -> 235 */
@@ -232,7 +232,7 @@ var PLANS = {
     /* SPXRXLIVE (sparring.js, "THE REACTION STEP READS THE LIVE POWER"): Enigma's seat, 12 seeds, 192 games: 102 -> 112 */
     "Size up a hit by its power after their reactions, not the number it started at, and block that real number.",
     /* SPXRXPLAN (sparring.js): Enigma's seat, 12 seeds, 192 games: 97 -> 102 */
-    "If one defence reaction you can pay for stops the whole hit by itself, play only that and keep your hand."],
+    "If one defense reaction you can pay for stops the whole hit by itself, play only that and keep your hand."],
     mn: "Read the real number, then answer it."},
   fai: {plan: [
     /* SPXCONDGA (CHANGELOG, "a card's own gated go again counts when its gate holds now"): Fai's own seat + other chair, 24 seeds, 768 games: 431 -> 464 */
@@ -250,7 +250,7 @@ var PLANS = {
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Iyslander's seat, seeds 0-23, 384 games: 163 -> 197 */
     "A hit of 2 or less isn't worth a card: take the damage, keep the card, and block anything bigger.",
     /* SPXRXPLAN (sparring.js, "THE WALL KNOWS ITS OWN DEFENCE REACTION"): Iyslander's seat, 12 seeds, 192 games: 68 -> 82 */
-    "If one defence reaction you can pay for stops the whole hit by itself, play only that and keep your hand.",
+    "If one defense reaction you can pay for stops the whole hit by itself, play only that and keep your hand.",
     /* SPXSTARVE (CHANGELOG v8.30): Iyslander's seat, 12 seeds, 192 games: 86 -> 94 */
     "Between two cards that block equally well, block with the one you'd miss least next turn."],
     mn: "Take the small ones, keep a hand that pays."},
@@ -265,7 +265,7 @@ var PLANS = {
     mn: "Count what it hits for now."},
   prism: {plan: [
     /* SPXPUT (CHANGELOG v6.54, "Prism takes her figment"): Prism's own seat, 12 seeds each chair, 384 games: 170 -> 307 */
-    "When a Herald lets you search for a figment, take it: Prism wakes it into Suraya, an ally with Ward."],
+    "When a Herald attack lets you search your deck for a figment (a special instant card), take it: Prism wakes it into Suraya, an ally with Ward, so damage aimed at her is cut down."],
     mn: "Take the figment."},
   viserai: {plan: [
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Viserai's seat, seeds 0-23, 384 games: 166 -> 182 */

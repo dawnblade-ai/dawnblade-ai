@@ -1430,7 +1430,10 @@ function offenceBase(g, seat, o){
     .filter(x => { const v = J.abAmpTakers(g, seat, x.uid);
       return !v || v.takers.some(t => affordsBoth(sd, v.cost, t, o)); })
     .find(x => legal(g, {t: "activate", uid: x.uid}, seat));
-  if(w) return tag(w.power != null ? "weapon" : J.abAmpTakers(g, seat, w.uid) ? "gearAmp" : "gearAbility", {t: "activate", uid: w.uid});
+  /* A power-less WEAPON (Death Dealer's bow) that stays after its ability is a weapon on its card:
+     the Coach says "weapon" and "stays", not "equipment ... nothing better" (J127; `ty` is the structured type). */
+  const wpnStays = !!w && (w.ty || []).indexOf("Weapon") >= 0 && !J.abSpendsPiece(g, seat, w.uid);
+  if(w) return tag(w.power != null ? "weapon" : J.abAmpTakers(g, seat, w.uid) ? "gearAmp" : wpnStays ? "weaponAbility" : "gearAbility", {t: "activate", uid: w.uid});
 
   /* THE HERO'S OWN ABILITY, last, and for the same reason it was missing:
      nothing proposed one in 210 games. It goes after the attacks because
@@ -2420,6 +2423,7 @@ const CALL_WHY = {
   pieceRes: "Spend the piece for its resource first. It pays for this play, so the card you would pitch stays in hand.",
   resUnlockWeapon: "Spend the piece for its resource. It pays for a swing of your weapon.",
   gearAbility: "Use your equipment's ability. Nothing better is left to do.",
+  weaponAbility: "Use your weapon's ability. The weapon stays in play, and no other play is worth the action point.",
   gearAmp: "Use your equipment's ability. You can pay for an arcane card to take its extra damage.",
   heroAbility: "Use your hero's ability. Nothing better is left for the action point.",
   flipFirst: "Turn your arsenal card face-up first. Your hero's bonus applies to it, so the attack you make with it hits harder.",

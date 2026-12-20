@@ -304,6 +304,10 @@ function Live(p){
      changed (not on every render), once, after it was laid out */
   const handSig = state.sides[me].hand.map(c => c.uid).join(",");
   useEffect(() => { const st0 = root.document.querySelector(".stage"); if(st0 && root.DawnUILayout) root.DawnUILayout.remember(st0, RT.rects); }, [handSig]);
+  /* THE COACH'S RING MUST BE SEEN (J126): a ringed card that sits past the tray's edge (Death Dealer, 393x852) scrolls into view,
+     sideways only, once per call (the key is the point and the hand) so a player who scrolls away is not dragged back. */
+  const pointKey = p.point != null ? String(p.point) + "|" + handSig : "";
+  useEffect(() => { if(!pointKey) return; const t = setTimeout(() => { const el = root.document.querySelector(".cd.coachpt"); if(el && el.scrollIntoView) el.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); }, 120); return () => clearTimeout(t); }, [pointKey]);
   useEffect(() => { if(!ui.ref) return; const t = setTimeout(() => setUi(u => u.ref === ui.ref ? {...u, ref: null} : u), 2400); return () => clearTimeout(t); }, [ui.ref]);
   const game = root.DawnGame;
   const L = a => J.legal(state, a, me);

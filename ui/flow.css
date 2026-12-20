@@ -589,3 +589,19 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
   .stage.fl .f7 .acts2 { left: max(0px, calc(50% - 250px)); right: max(0px, calc(50% - 250px)) }
   .stage.fl .f7 .sheet.rvs { left: max(0px, calc(50% - 240px)); right: max(0px, calc(50% - 240px)) }   /* J94 (v8.68): the Review is the same 480 px column as the pad */
 }
+/* THE HERO PREVIEW ON A SHORT PHONE (J128, 375x548): the deck strip ran under SIT DOWN and the two deck labels touched.
+   Everything below the banner rises 110 px (the sheet is 456 px tall there), and the labels get a gap, a dot and an ellipsis. */
+.stage.fl .f3 .pk .dk-l{gap:10px}
+.stage.fl .f3 .pk .dk-l .lab:first-child{flex:none}
+.stage.fl .f3 .pk .dk-l .lab:last-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}
+.stage.fl .f3 .pk .dk-l .lab:last-child::before{content:"\00b7\00a0"}
+@media (max-height:600px){
+  .stage.fl .f3 .pk .ban{height:120px}
+  .stage.fl .f3 .pk .bl{top:130px}
+  .stage.fl .f3 .pk .stats{top:188px}
+  .stage.fl .f3 .pk .dk-l{top:236px}
+  .stage.fl .f3 .pk .dstrip{top:256px}
+}
+/* A FIRST-TIME TIP ON A SHORT PHONE (R15 note, 375x548): the tip's box (48-248 px) ran under the Coach's rail (to 190 px) and the two
+   texts stacked. Only 58 px lie between the rail and the hand, so while a tip shows the rail steps aside; Got it brings the Coach back. */
+@media (max-height:600px){ .stage.fl.ov:has(.tut-tip) .tut-rail{visibility:hidden} }

@@ -77,3 +77,10 @@ test("Light the Way charges the yellow", {skip}, () => {
   assert.equal(SP.act(g, 0).uid, "yel");
   assert.equal(SP.explain(g, 0).key, "chargeColour");
 });
+
+/* J127: a power-less weapon that stays (Death Dealer) is a WEAPON in the Coach's words, not "equipment ... nothing better" */
+test("the Coach calls a power-less weapon a weapon (J127)", () => {
+  assert.ok(SP.CALL_WHY.weaponAbility, "weaponAbility has its own line");
+  assert.match(SP.CALL_WHY.weaponAbility, /weapon/i);
+  assert.doesNotMatch(SP.CALL_WHY.weaponAbility, /equipment|nothing better/i);
+});

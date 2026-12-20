@@ -1,0 +1,13 @@
+{
+  "_v": 3,
+  "at": "2026-12-20T05:50:39.566Z",
+  "kind": "screen",
+  "lens": "CRITIC",
+  "note": "[GEMINI CRITIC v8.75] Hero picker preview clips deck strip & missing separator at 375x548 (commit 2f47990): Steps: Title -> TUTORIAL -> Change your hero -> Bravo (375x548). Saw: header reads 'THE DECK, AS PRINTED TAP A CARD TO READ IT' with no punctuation/separator between 'PRINTED' and 'TAP'; header bottom is y=452 and sticky 'SIT DOWN AS BRAVO' button starts at y=477 (x=62, y=477, w=305, h=48), leaving only 25px so the deck card thumbnails are clipped behind the button. Also .sheet.pk has scrollH=470 > clientH=456 with overflow-y: hidden. Expected: add a separator ('·' or newline) and make the preview body compact or scrollable above the sticky footer so the deck strip is readable at 375x548.",
+  "page": "play",
+  "_what": "Dawnblade playtest report (tools/judge-send.js)",
+  "appVer": "8.75",
+  "replay": null,
+  "screen": null,
+  "source": "gemini"
+}

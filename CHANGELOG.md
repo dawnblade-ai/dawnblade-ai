@@ -1,3 +1,11 @@
+## v8.79 — R16, the Gemini copy and UI sweep (J126–J130)
+
+- **J126:** the Coach's ringed card scrolls into view (`ui/table.js`, sideways only, once per call): Azalea's Death Dealer sat at x 372-452 of 393. Drive: `tools/ui-flow-drive.js` tutorial journey asserts the ring is on screen (sabotaged: fails without the scroll). `FLOW_VP=393x852` picks the drive's viewport.
+- **J127:** a power-less weapon that stays (Death Dealer) gets `CALL_WHY.weaponAbility`: "Use your weapon's ability. The weapon stays in play…", not "equipment … nothing better is left" (copy + one key, `engine/sparring.js`).
+- **J128:** the hero preview at 375x548: everything under the banner rises 110 px so the deck strip clears SIT DOWN; the two deck labels get a gap and a dot (`ui/flow.css`).
+- **J129:** Prism's primer glosses Herald and figment in plain words (`ui/tips.js`). **J130:** "defense reaction" in the primers (the cards print defense).
+- **R15's note:** at 375x548 a first-time tip (48-248 px) sat over the Coach's rail (to 190 px) and the texts stacked; the rail now steps aside while a tip shows on a short phone (`ui/flow.css`), Got it brings it back. The tutorial drive now passes at 375x548.
+
 ## v8.78 — R15, Briar's tutorial plan (the last gap)
 
 - **Briar's plan, measured by ablation:** Briar was the last hero whose Tutorial primer showed the honest gap (R11a: none of the 53 gates cleared the bar on a seat that wins ~152 of 192). A census of her own seat (Briar vs every foe, seeds 0-1, both orders, 64 games) showed her Embodiment play is already right: Lightning made on 120 of 545 turns and used on 119; only 9 attacks were played with a second non-attack still legal. That habit comes from a policy that ships on every seat (go-again non-attacks before the attack, `keepsAP`, v5.38) and had never been measured on hers. Taking it away from Briar alone (a scratch patch, not shipped): **302 -> 87 of 384** (153 -> 50 and 149 -> 37 by block of 192; 0 refusals, violations, stalls). Her primer now says: *Play your non-attack cards that go again before your attack: they keep your action point, and your second one in a turn makes Embodiment of Lightning, which gives the attack go again.* Motto: *Go-again cards first, then swing.* Every hero now has a measured plan. Copy only (`PLANS`, `ui/tips.js`).
