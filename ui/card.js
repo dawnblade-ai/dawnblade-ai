@@ -98,7 +98,8 @@ function abilityDom(doc, c){
   const sun = el("span", "ab-sun"); sun.innerHTML = SUN; win.appendChild(sun); box.appendChild(win);
   const pl = el("span", "ab-pl"), k = el("span", "ab-k"); k.appendChild(el("span", "ab-kk", a.kicker + " ")); k.appendChild(doc.createTextNode("ability")); pl.appendChild(k);
   pl.appendChild(el("span", "ab-t", a.title)); box.appendChild(pl);
-  if(a.text) pl.appendChild(el("span", "ab-x", a.text.replace(/\{r\}/g, "\u25cf").replace(/\{p\}/g, "\u25c6").replace(/\{d\}/g, "\u25c7")));
+  if(a.text){ const A = root.DawnAnnounce, tx = A && A.symWords ? A.symWords(a.text, "rd") : a.text;   /* J111: {p} is power, said in words */
+    pl.appendChild(el("span", "ab-x", tx.replace(/\{r\}/g, "\u25cf").replace(/\{d\}/g, "\u25c7"))); }
   return box;
 }
 

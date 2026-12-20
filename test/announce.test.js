@@ -335,3 +335,18 @@ test("J55c: the silence census — few public changes go unsaid in self-play", {
   assert.ok(r.quiet * 20 < r.changed, "under one public change in twenty is silent (" + r.quiet + " of " + r.changed + "; v8.04 was ~1 in 5)");
   assert.ok(!r.silent.some(x => x.k === "chain closed"), "the chain never closes in silence");
 });
+
+test("J112 (Gemini NEWBIE, v8.70): no card symbol reaches a banner or the log — {p} is said as power, {h} as life, {r} counted", () => {
+  const card = {uid: "pu1", name: "Pulping", pitch: 1};
+  const base = {turn: 2, turnPlayer: 0, sides: [{name: "Kayo", hp: 20, grave: [card]}, {name: "Kayo", hp: 20}], feed: ["Kayo plays Pulping."]};
+  const next = {...base, feed: [...base.feed, "Pulping: discarded Clash of Might (7{p}) at random.",
+    "Kayo's hero ability: the first card with 6 or more {p} Kayo has discarded this turn gets +1{p}.", "Sigil: lose 1{h}, pay {r}{r}."]};
+  const ls = A.say({seat: 0, action: {t: "pass"}, prev: base, next}, 0);
+  assert.ok(ls.length >= 2, "the lines are said");
+  for(const l of ls) assert.ok(!/\{[a-z]\}/i.test(l.head + " " + l.sub), "a raw symbol: " + l.head + " — " + l.sub);
+  const all = ls.map(l => l.sub).join(" | ");
+  assert.match(all, /7 power/); assert.match(all, /6 or more power/); assert.match(all, /\+1 power/); assert.match(all, /lose 1 life, pay 2 resource/);
+  assert.strictEqual(A.symWords("pay N {r} to prevent"), "pay N resource to prevent");
+  assert.strictEqual(A.symWords("a -1{h} counter, {t}: draw", "rd"), "a -1 life counter, tap: draw");
+  assert.strictEqual(A.symWords("{r}{r} and 3{d}", "rd"), "{r}{r} and 3{d}", "a symbol the caller draws is left alone");
+});

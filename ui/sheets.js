@@ -223,10 +223,11 @@ var HOLD_MS = 1000;
 var P = root.htmPreact || {};
 var html = P.html, useState = P.useState, useEffect = P.useEffect, useRef = P.useRef;
 
+/* J111: {p} power, {h} life ... in words (`DawnAnnounce.symWords`); only {r} and {d} are drawn */
 function Glyphs(p){
-  var parts = String(p.s == null ? "" : p.s).split(/\{([a-z])\}/i);
+  var A = root.DawnAnnounce, s = String(p.s == null ? "" : p.s), parts = (A && A.symWords ? A.symWords(s, "rd") : s).split(/\{([a-z])\}/i);
   return parts.map(function(t, i){
-    return i % 2 === 0 ? t : t === "r" ? html`<span class="gl-r" aria-label="resource"></span>` : t === "p" ? html`<span class="gl-p" aria-label="pitch"></span>`
+    return i % 2 === 0 ? t : t === "r" ? html`<span class="gl-r" aria-label="resource"></span>`
       : t === "d" ? html`<span class="gl-d" aria-label="defense"></span>` : t.toUpperCase();
   });
 }

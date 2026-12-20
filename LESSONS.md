@@ -15169,3 +15169,21 @@ A/B for wins. 48 seeds per arm costs ~2 minutes with `TOURNEY_S0` chunks under `
   (a Briar-specific decision the AI does not make yet: Embodiment/fusion timing, the arcane race), not one of the 53 gates.
 - A/B TRAP: a `subGate` set to `briar` turns the fix OFF for the foe too (only the named seat has it), so the "on" arm's absolute count
   can sit far from the shipped baseline (SPXPUT 162/162: Prism without her figment). Compare the two arms, never an arm to the baseline.
+
+## R11b (2026-12-20, at v8.71 -> v8.72): the seat screen on the other four tutorial gaps — Boltyn and Lyath clear the bar
+- THE METHOD (R11a's): `node tools/seatscreen.js <hero> 12 4` from a worktree snapshot at v8.71 (53 gates, `SPX<GATE>=none` vs
+  `=<hero>`, seeds 0-11, 192 games an arm); a gate at +5 gets `TOURNEY_S0=12`; both halves up, then seeds 24-47 in two more blocks.
+- BOLTYN (seat wins ~13%: 24-35 of 192): SPXPITCH3 26 -> 33 (+7); the rest -2..+2. Second sample 40 -> 43, then 34 -> 39, 40 -> 40:
+  140 -> 155 of 768, never down. SHIPPED: Boltyn joins `PITCH3_SEATS` (a seatGate: the pitch-up-to-3 knob, Dash's since v8.18) and
+  gets PLANS "Pitch up to three cards to pay for one play". The weak seat had room the strong one (Briar, 152/192) did not.
+- LYATH (seat ~45/192): SPXEFFPOW 37 -> 46 (+9), SPXRXPUMP +6, SPXWALLLIVE +5 (already on Lyath's seat), SPXBOO +4; SPXTAKE2
+  47 -> 32 (-15: Lyath stays off TAKE2_SEATS, as v8.18 found). Second sample: EFFPOW 28 -> 36, RXPUMP -3, WALLLIVE -1. EFFPOW again
+  at 24-35 36 -> 48 and 36-47 35 -> 41: 136 -> 171 of 768, every block up. SHIPPED: a PLANS line only (EFFPOW is a subGate,
+  already on every seat): "Rank your attacks by the power they have right now". RXPUMP and WALLLIVE: one block each, noise.
+- AZALEA (seat ~97/192): SPXPITCH3 98 -> 103 (+5), SPXLETHAL +3, SPXTAKE2 102 -> 91 (-11); second sample PITCH3 106 -> 100. Noise:
+  Azalea stays a gap (with Briar). Her next plan needs a NEW reader (an arrow-and-arsenal decision none of the 53 gates makes).
+- VISERAI BW (seat ~42/192): SPXRIDER 29 -> 42 (+13); the rest -5..+3. Then 21 -> 35, 29 -> 39, 31 -> 46: 110 -> 162 of 768, every
+  block up. SHIPPED: a PLANS line only (SPXRIDER, a subGate, ships on every seat): banish the card that still plays from the
+  banished zone. The old gap note (SPXCONDGA 114 -> 112) was measured before the screen tool and on a different baseline.
+- THE LESSON: the gates that ship on every seat (subGates) already help some heroes far above the bar; a gap was often a policy
+  that ships but was never MEASURED on that seat. Screen every hero before writing a new reader. Remaining gaps: Azalea, Briar.

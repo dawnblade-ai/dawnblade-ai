@@ -182,14 +182,20 @@ function costWords(c){
   var when = c.at === "block" ? "by the end of your next turn" : "by the end of the turn";
   if(c.over === "win") return "By the Coach's reckoning, its call wins the game from here, " + when + ".";
   if(c.over) return "By the Coach's reckoning, your move loses the game from here and its call does not, " + when + ".";
-  /* averaged over the deals the price was taken on: whole numbers, "about", and a term that rounds to nothing is not said */
-  var d = c.d || {}, parts = [], n = function(x){ return Math.round(Math.abs(x || 0)); };
-  if(n(d.dealt)) parts.push(n(d.dealt) + (d.dealt > 0 ? " more" : " less") + " damage dealt");
-  if(n(d.taken)) parts.push(n(d.taken) + (d.taken > 0 ? " more" : " less") + " damage taken");
-  if(n(d.cards)) parts.push(n(d.cards) + (n(d.cards) === 1 ? " card " : " cards ") + (d.cards > 0 ? "ahead" : "behind"));
-  if(n(d.board)) parts.push(d.board > 0 ? "a stronger board" : "a weaker board");
-  if(!parts.length) return null;
-  return "By the Coach's reckoning, its call comes out ahead " + when + ": about " + parts.join(", ") + ".";
+  /* averaged over the deals the price was taken on: whole numbers, "about" before a number only, and a term that rounds to nothing
+     is not said. J113 (Gemini NEWBIE, v8.70: "about a stronger board", gains and costs in one list): what the call GAINS first,
+     then what it gives up for them ("at the price of"). Signs: dealt, cards and board are good when positive; taken when negative. */
+  var d = c.d || {}, good = [], bad = [], n = function(x){ return Math.round(Math.abs(x || 0)); };
+  var put = function(ok, w){ (ok ? good : bad).push(w); };
+  if(n(d.dealt)) put(d.dealt > 0, "about " + n(d.dealt) + (d.dealt > 0 ? " more" : " less") + " damage dealt");
+  if(n(d.taken)) put(d.taken < 0, "about " + n(d.taken) + (d.taken > 0 ? " more" : " less") + " damage taken");
+  if(n(d.cards)) put(d.cards > 0, "about " + n(d.cards) + (n(d.cards) === 1 ? " card " : " cards ") + (d.cards > 0 ? "ahead" : "behind"));
+  if(n(d.board)) put(d.board > 0, d.board > 0 ? "a stronger board" : "a weaker board");
+  if(!good.length && !bad.length) return null;
+  var list = function(xs){ return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; };
+  var head = "By the Coach's reckoning, its call comes out ahead " + when;
+  if(!good.length) return head + ", even with " + list(bad) + ".";
+  return head + ": " + list(good) + (bad.length ? ", at the price of " + list(bad) : "") + ".";
 }
 
 /* ---- the sheet (Preact + htm, as every ui file): opened from the result's Review button ---- */

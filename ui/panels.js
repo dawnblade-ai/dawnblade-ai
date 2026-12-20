@@ -18,16 +18,17 @@
 const P = root.htmPreact || {};
 const html = P.html;
 
-/* {r} {p} {d} ... in printed text: drawn glyphs for resource, pitch and defence, the letter for the rest */
+/* {r} {d} in printed text: drawn glyphs for resource and defence; every other symbol in WORDS, the announcer's own (`DawnAnnounce.symWords`).
+   J111 (Gemini NEWBIE, v8.70): {p} is POWER (CR 1.12.4), never the pitch dot it was drawn as; {h} is life, never the letter H. */
+const glyphWords = (s, keep) => root.DawnAnnounce && root.DawnAnnounce.symWords ? root.DawnAnnounce.symWords(s, keep) : String(s == null ? "" : s);
 function Glyphs(p){
-  const parts = String(p.s == null ? "" : p.s).split(/\{([a-z])\}/i);
+  const parts = glyphWords(p.s, "rd").split(/\{([a-z])\}/i);
   return parts.map((t, i) => i % 2 === 0 ? t
     : t === "r" ? html`<span class="gl-r" aria-label="resource"></span>`
-    : t === "p" ? html`<span class="gl-p" aria-label="pitch"></span>`
     : t === "d" ? html`<svg class="gl-d" viewBox="0 0 24 24" aria-label="defense"><use href="#i-shield"/></svg>`
     : t.toUpperCase());
 }
-const plain = s => String(s == null ? "" : s).replace(/\{r\}/g, "resource").replace(/\{p\}/g, "pitch").replace(/\{d\}/g, "defense").replace(/\{([a-z])\}/gi, "$1");
+const plain = s => glyphWords(s).replace(/\{([a-z])\}/gi, "$1");
 
 /* the card as printed: paragraphs from the pool's own text, "Go again" with its glyph */
 function Inspect(p){

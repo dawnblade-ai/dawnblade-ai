@@ -57,6 +57,20 @@ const nameOf = c => c ? String(c.name || c.n || "") : "";
 /* "Blossom of Spring — ability" is the ability's own record; the pad and the headline say the card */
 const plain = s => String(s || "").replace(/\s+[—-]\s+ability$/i, "");
 const uidKey = c => c && c.uid != null ? String(c.uid) : null;
+/* THE CARD SYMBOLS IN WORDS (J112, Gemini NEWBIE v8.70: "6 or more {p}" in the banner and the log). CR 1.12.4: {r} resource,
+   {p} power, {d} defense, {h} life, {i} intellect, {c} chi; {t} tap and {u} untap; {x} is the X of a cost. `keep` names symbols a
+   caller draws itself (the sheets draw {r} and {d}), left as they are. A run of {r} is counted ("{r}{r}" -> "2 resource"). */
+const SYM = {p: "power", d: "defense", h: "life", i: "intellect", c: "chi", t: "tap", u: "untap", x: "X"};
+function symWords(s, keep){
+  let t = String(s == null ? "" : s);
+  const k = String(keep || "");
+  if(k.indexOf("r") < 0){
+    /* an X cost first ("{x}{x}{r}" -> "2X + 1 resource"), then a counted run, or a run after its own count ("pay N {r}") */
+    t = t.replace(/((?:\{x\})+)((?:\{r\})*)/gi, (m, xs, rs) => (xs.length > 3 ? xs.length / 3 : "") + "X" + (rs ? " + " + rs.length / 3 : "") + " resource");
+    t = t.replace(/(\b(?:\d+|N) ?)?((?:\{r\})+)/g, (m, cnt, run) => (cnt ? cnt.trim() : run.length / 3) + " resource");
+  }
+  return t.replace(/(\d)?\{([a-z])\}/gi, (m, dg, ch) => { const w = SYM[ch.toLowerCase()]; return !w || k.indexOf(ch.toLowerCase()) >= 0 ? m : (dg ? dg + " " : "") + w; });
+}
 const sideOf = (g, i) => (g && g.sides && g.sides[i]) || {};
 
 /* Every card a state holds, by uid: both seats' zones, the board's entries,
@@ -356,6 +370,8 @@ function say(step, viewer){
     out.push({k: "turn", seat: next.turnPlayer, head: "TURN " + (next.turn | 0), sub: "", card: null, n: next.turn | 0});
   if(next.over && !prev.over)
     out.push({k: "over", seat: next.over.winner, head: "GAME", sub: next.over.how || "", card: null});
+  /* what is said is said in words: no card symbol reaches a banner or the log (J112) */
+  out.forEach(l => { if(typeof l.head === "string") l.head = symWords(l.head); if(typeof l.sub === "string") l.sub = symWords(l.sub); });
   return out;
 }
 
@@ -390,5 +406,5 @@ function marks(step){
 /* the words a voice says for a line (Web Speech, optional): the headline and its small words */
 const spoken = l => !l ? "" : [l.head, l.sub].filter(Boolean).join(", ").replace(/\bHIT\b/, "hit").toLowerCase();
 
-return {say, marks, spoken, cardAt, playedBy, quietLine, effectVoice, eventVoice, EVENTS, QUIET};
+return {say, symWords, marks, spoken, cardAt, playedBy, quietLine, effectVoice, eventVoice, EVENTS, QUIET};
 });

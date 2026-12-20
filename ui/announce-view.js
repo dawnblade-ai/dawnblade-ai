@@ -123,9 +123,8 @@ function beatsFor(step, viewer, view){
       /* WHAT A CARD'S TEXT DID (v7.34, ALPHA M2): the card glimpsed (where the viewer may see it) and its clauses on a
          slab that wraps — announce.js's words, said for BOTH seats, because the point is to check the right thing happened */
       var body = String(l.sub || "").replace(new RegExp("^" + String(l.head).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " — "), "");
-      /* the engine's cost glyphs, said as words on the slab ("3 or less base {p}" -> "3 or less base power") */
-      body = body.replace(/(\d)\{p\}/g, "$1 power").replace(/\{p\}/g, "power").replace(/(\d)\{d\}/g, "$1 defense").replace(/\{d\}/g, "defense")
-                 .replace(/(?:\{r\})+/g, function(m){ return (m.length / 3) + " resource"; }).replace(/(\d)\{c\}/g, "$1 chi").replace(/\{c\}/g, "chi");
+      /* the engine's cost glyphs, said as words on the slab ("3 or less base {p}" -> "3 or less base power"): `say` already does it (J112) */
+      if(A.symWords) body = A.symWords(body);
       /* J46 (tester 2026-12-11): an effect that LOOKS at or reveals a card (the judge's `revealed`, set by this step) glimpses THAT card,
          where this viewer may see it (`_to`: a private look is the looker's alone), and holds it longer (`look`); the slab still names the source */
       var rv = next && next.revealed, pv = prev && prev.revealed;

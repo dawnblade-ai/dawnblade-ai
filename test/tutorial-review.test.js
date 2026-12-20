@@ -159,7 +159,12 @@ test("the turns ranked by what they cost: one costly choice outranks three near 
   assert.ok(/^By the Coach's reckoning, its call comes out ahead by the end of your next turn: about \d/.test(w), w);
   assert.ok(!/uid|undefined|null|NaN|\{/.test(w), w);
   assert.strictEqual(RV.costWords({gap: 3, d: {dealt: -1.2, taken: 0.4, cards: 2, board: 0}, at: "own"}),
-    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 1 less damage dealt, 2 cards ahead.", "each term said, a term under a half left out");
+    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 2 cards ahead, at the price of about 1 less damage dealt.", "each term said, gains first, a term under a half left out");
+  /* J113 (Gemini NEWBIE, v8.70): "about" before a number only; the board is said plainly */
+  assert.strictEqual(RV.costWords({gap: 5, d: {dealt: -4, taken: -9, cards: -1, board: -2}, at: "own"}),
+    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 9 less damage taken, at the price of about 4 less damage dealt, about 1 card behind and a weaker board.");
+  assert.strictEqual(RV.costWords({gap: 2, d: {dealt: 4, board: 1}, at: "own"}),
+    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 4 more damage dealt and a stronger board.");
   assert.strictEqual(RV.costWords({gap: 1000, d: {}, at: "block", over: "win"}), "By the Coach's reckoning, its call wins the game from here, by the end of your next turn.");
   /* J62 #2: a block that only survives (the player's move loses) is not a call that wins */
   assert.strictEqual(RV.costWords({gap: 1000, d: {}, at: "block", over: "survive"}), "By the Coach's reckoning, your move loses the game from here and its call does not, by the end of your next turn.");

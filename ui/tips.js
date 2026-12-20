@@ -192,6 +192,10 @@ var PLANS = {
     /* SPXSTARVE (CHANGELOG v8.30): Blaze's seat, 12 seeds, 192 games: 70 -> 75 */
     "Between two blockers that defend alike, give up the one your next turn can do without."],
     mn: "Small hits are cheap. Empty hands are not."},
+  boltyn: {plan: [
+    /* SPXPITCH3 (sparring.js, PITCH3_SEATS, R11b v8.72): Boltyn's seat, seeds 0-47, 768 games: 140 -> 155 (+7, +3, +5, 0 by block) */
+    "Pitch up to three cards to pay for one play: a big attack paid in full now beats two small ones."],
+    mn: "Pay in full, hit hard."},
   bravo: {plan: [
     /* SPXSTARVE (CHANGELOG v8.30): Bravo's seat, 12 seeds, 192 games: 107 -> 131, up on all 12 seeds */
     "Between two blockers that defend alike, give up the one your next turn can do without: a hand that still pays is your next hit.",
@@ -243,6 +247,11 @@ var PLANS = {
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Kayo's seat, seeds 0-23, 384 games: 272 -> 293; STRATEGY.md S2 round 2, 768 games: 579 -> 613 */
     "Take a hit of 2 or less and keep the card; block anything bigger."],
     mn: "Small hits are cheap."},
+  lyath: {plan: [
+    /* SPXEFFPOW (sparring.js, "A HAND ATTACK IS RANKED ON THE POWER IT HAS NOW", R11b v8.72): Lyath's seat, seeds 0-47, 768 games:
+       136 -> 171 (+9, +8, +12, +6 by block) */
+    "Rank your attacks by the power they have right now: a bonus whose condition you already meet counts, the printed number is only where it starts."],
+    mn: "Count what it hits for now."},
   prism: {plan: [
     /* SPXPUT (CHANGELOG v6.54, "Prism takes her figment"): Prism's own seat, 12 seeds each chair, 384 games: 170 -> 307 */
     "When a Herald lets you search for a figment, take it: Prism wakes it into Suraya, an ally with Ward."],
@@ -252,11 +261,15 @@ var PLANS = {
     "Take a hit of 2 or less and keep the card; block anything bigger.",
     /* SPXRXLIVE (sparring.js, "THE REACTION STEP READS THE LIVE POWER"): Viserai's seat, 12 seeds, 192 games: 85 -> 90 */
     "Judge a hit by its power after their reactions, not the number it was played at: meet the real number."],
-    mn: "Read the real number, take the small ones."}
-  /* no validated policy yet (honest gaps): azalea (SPXARSKEEP, SPXLOADFIRST: noise, STRATEGY.md S2 round 1),
-     boltyn (best: the held reaction, 7.3 -> 7.8 of 28), briar (R11a, v8.71: all 53 gates, seeds 0-11; best SPXPITCH3
-     +4, +4, +3, -4 over seeds 0-47, i.e. 613 -> 620 of 768; LESSONS.md "R11a"),
-     lyath (best: SPXDRREST, 45 -> 45, a tie), viseraibw (best: SPXCONDGA, 114 -> 112, none above the bar) */
+    mn: "Read the real number, take the small ones."},
+  viseraibw: {plan: [
+    /* SPXRIDER (sparring.js, "A BANISH THAT KEEPS THE CARD", R11b v8.72): Viserai BW's seat (viseraibw), seeds 0-47, 768 games: 110 -> 162
+       (+13, +14, +10, +15 by block) */
+    "When an attack lets you banish a card from your hand for its bonus, banish one you can still play from the banished zone: you keep the card and get the bonus."],
+    mn: "Banish what still plays."}
+  /* no validated policy yet (honest gaps): azalea (R11b, v8.72: all 53 gates, seeds 0-11; best SPXPITCH3 98 -> 103, then
+     106 -> 100 at seeds 12-23: noise; LESSONS.md "R11b"), briar (R11a, v8.71: all 53 gates, seeds 0-11; best SPXPITCH3
+     +4, +4, +3, -4 over seeds 0-47, i.e. 613 -> 620 of 768; LESSONS.md "R11a") */
 };
 /* the primer's plan for a hero key: {plan: [lines], mn} or null (the gap) */
 function plan(hero){ var p = PLANS[hero]; return p ? {plan: p.plan.slice(), mn: p.mn} : null; }

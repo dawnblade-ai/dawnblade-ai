@@ -215,7 +215,9 @@ const seatGate = (k, seats) => {
    her attacks want it all at once. SPXTAKE2 (take a hit of 2 or less, block above it): Iyslander 163 -> 197, Bravo
    190 -> 215, Enigma 211 -> 235, Kayo 272 -> 293, Dorinthea 217 -> 237, Blaze 117 -> 135, Viserai 166 -> 182. Seats
    left out on seeds 0-11: Lyath -17, Azalea -11, Dash -8 (the rest within 5). */
-const PITCH3_SEATS = ["dash"];
+/* R11b (v8.72): Boltyn's seat, `SPXPITCH3=none` vs `=boltyn`, seeds 0-47 in four blocks of 192: 26 -> 33, 40 -> 43, 34 -> 39,
+   40 -> 40 (140 -> 155 of 768, never down; tools/seatscreen.js, LESSONS.md "R11b"). */
+const PITCH3_SEATS = ["dash", "boltyn"];
 /* SPXWALLLIVE (v8.49, PILOT-1): the policy's wall at each blocker's live defence (`wallOf`). MEASURED on Lyath's own seat,
    seeds 0-23, 384 games, `none` vs `lyath`: wins 84 -> 85 (seeds 0-11 44 -> 48, 12-23 40 -> 37: noise), over-blocks over the
    16 foes, 2 seeds 26 -> 21; 0 refusals, violations, stalls. Ships on the measured seat; the other seats are unmeasured. */
