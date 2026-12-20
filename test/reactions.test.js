@@ -335,3 +335,22 @@ test("the fairness sweep would catch the doubling — MODAL-SUMMED exists", () =
      — "prints 4 / 4 across its modes and the card grants 8". */
   assert.match(src, /fx\.modes/, "and RESTRICTION-DROPPED must know modes carry their own qualifier");
 });
+
+/* ---- J108 (v8.71): THE RIDER RODE, SO NOTHING WAS SKIPPED ------------
+   Gemini (PRO, v8.69): Scar Tissue's feed said its rider attached AND
+   "on-hit clauses need an attack — skipped", on one play. The second line
+   is for a card with no attack to carry its rider; this one had one. */
+test("an attack reaction whose rider attached does not also say it was skipped", {skip}, () => {
+  H.db();
+  const cards = require("../tools/audit.json").cards;
+  const dg = Object.keys(cards).map(k => cards[k])
+    .find(c => /dagger/i.test(c.tt || "") && /weapon/i.test(c.tt || ""));
+  const dagger = {...H.card(dg.name, 0), uid: "w1"};
+  const st = {...H.card("Scar Tissue", 1), uid: "h1"};
+  const g = {...H.state({hand: [st], res: 9}, {}, {turn: 3, actor: 0}),
+             pend: {card: dagger, by: 0, total: dagger.power || 1, ga: false, ops: [], onHit: []},
+             stack: []};
+  const out = H.drain(H.execute(g, st, "hand", 0, {}));
+  assert.deepEqual(out.pend.onHit, [["mark", 1]], "the rider is on the link");
+  assert.ok(!out.log.some(l => /need an attack/.test(l)), "and no line says it was skipped");
+});

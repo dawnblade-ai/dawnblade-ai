@@ -6563,6 +6563,9 @@ function makeEffects(ctx){
          window, exactly as `_instant` is. And there is no `fx.self` test:
          these grant `mark` and go again rather than a pump, and requiring
          a pump is what makes the branch above an attack-reaction CARD's. */
+      /* J108 (v8.71): a reaction `attackRx` resolved has already handed its on-hit rider to the link (or said why
+         not), so the "skipped" line below is for a card with no attack to carry it. */
+      let _rxRode = false;
       if(card._attackRx){
         if(!(n.pend && n.pend.by === actorOf(n)))
           n = L(n, `${card.name}: no attack of yours to react to.`);
@@ -6610,7 +6613,7 @@ function makeEffects(ctx){
                symmetry rather than pretending the route is covered. */
             defenders: (opts && opts.defenders) || []});
           if(rx.why) n = L(n, rx.why);
-          else { n = rx.game; if(rx.pump) n = L(n, `${card.name} on the stack (+${rx.pump}).`); }
+          else { n = rx.game; _rxRode = true; if(rx.pump) n = L(n, `${card.name} on the stack (+${rx.pump}).`); }
         }
       }
       /* A PLAYED ATTACK REACTION GOES TO `attackRx`, PUMP OR NO PUMP
@@ -6651,7 +6654,7 @@ function makeEffects(ctx){
                symmetry rather than pretending the route is covered. */
             defenders: (opts && opts.defenders) || []});
         if(rx.why) n = L(n, rx.why);
-        else { n = rx.game; n = L(n, `${card.name} on the stack (+${rx.pump}).`); }
+        else { n = rx.game; _rxRode = true; n = L(n, `${card.name} on the stack (+${rx.pump}).`); }
       }
       /* A TARGETED PUMP LANDS ON ITS TARGET (v5.03) — never on "your next
          attack", which is a different printed rule (`buffNext`, its own op).
@@ -6679,7 +6682,7 @@ function makeEffects(ctx){
           n = payLeave(n, ent.card, actorOf(n));
         }
       }
-      if(fx.onHit.length) n = L(n, `${card.name}: on-hit clauses need an attack — skipped.`);
+      if(fx.onHit.length && !_rxRode) n = L(n, `${card.name}: on-hit clauses need an attack — skipped.`);
       /* CR 9.1.5: "A transcend-card is a double-faced card that has a front-face and a back-face". CR 9.1.5a:
          "If a transcend-card is outside the game, its front-face is active." CR 9.1.5b: "its front-face is
          active until it transcends and makes its back-face active. Its back-face remains active even if it
