@@ -126,3 +126,14 @@ test("R17 — the score's word-only terms: a debuff left on the foe is `made`, a
   assert.equal(SP.laEval(end, 0, root).spent, 1, "a piece gone is spent, on any seat (words only)");
   assert.equal(SP.laEval(end, 0, root).board, 0, "and the score is unchanged off the gate");
 });
+
+/* J147 (Gemini CRITIC v8.80): a line won on debuffs left on the foe that ALSO spends more equipment than the rule policy's
+   line said only "debuffs" (`laWhy` checked `made` before `spent`). `d.spent` is now the line's gear lost minus the rule
+   line's, so J135 (every line burns the same pieces) keeps laBoardFoe, and a line that burns one more piece says so. */
+test("J147 — debuffs bought with equipment the rule line keeps name the equipment", () => {
+  const b = (spent) => ({a: {t: "activate", uid: "x"}, d: {dealt: 0, taken: 0, cards: 0, board: 1, made: 1, spent}, spent: 1});
+  assert.equal(SP.laWhy(b(1)), "laBoardFoeSpend", "one more piece gone than the rule line: the words say so");
+  assert.match(SP.CALL_WHY.laBoardFoeSpend, /spends some of your equipment/);
+  assert.match(SP.CALL_WHY.laBoardFoeSpend, /debuffs/);
+  assert.equal(SP.laWhy(b(0)), "laBoardFoe", "the same pieces gone as the rule line: debuffs only (J135)");
+});

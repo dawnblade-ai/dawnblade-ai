@@ -205,7 +205,11 @@ var PLANS = {
     /* the go-again non-attack before the attack (sparring.js offenceBase, "keepsAP", v5.38; ships on every seat), MEASURED on
        briar's own seat by ablation (R15, v8.78: the policy off for Briar only, a scratch patch, LESSONS.md "R15"): seeds 0-23,
        384 games, 87 -> 302 (50 -> 153, 37 -> 149 by block of 192). Census: Embodiment of Lightning made 120 times, used 119. */
-    "Play your non-attack cards that go again before your attack: they keep your action point, and your second one in a turn makes Embodiment of Lightning, which gives the attack go again."],
+    "Play your non-attack cards that go again before your attack: they keep your action point, and your second one in a turn makes Embodiment of Lightning, which gives the attack go again.",
+    /* R19 (J140, v8.82): the Coach (the search) swings first in 26 of Briar's 80 measured T1 hands; measured no weaker
+       (SPXKEEPAP, sparring.js: briar's seat, 384 games, every seat searching, 333 -> 331), so the primer names the exception
+       and the call says it (`laOverAP`). */
+    "Now and then the Coach swings first instead: it plays each opening out to the end of your turn, and some turns the go-again card is worth more later."],
     mn: "Go-again cards first, then swing."},
   bravo: {plan: [
     /* SPXSTARVE (CHANGELOG v8.30): Bravo's seat, 12 seeds, 192 games: 107 -> 131, up on all 12 seeds */

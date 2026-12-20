@@ -240,12 +240,18 @@ const KEEPPIECE_SEATS = ["azalea"];
    Bracers: load an arrow, +1{p}) outscored one that stays and costs a pitch (Death Dealer: load and draw) on this turn's
    damage, and the Coach told Azalea to burn the Bracers her primer says to save. Measured: CHANGELOG v8.76. */
 const LAGEAR_SEATS = ["azalea"];
+/* SPXKEEPAP (R19, J140): the search does not overrule the rule policy's own "keepsAP" play (a go-again non-attack played
+   before the attack, the primer's "go-again cards first"). MEASURED, NOT SHIPPED (R19, v8.82, `tools/tourney.js briar '' 12`, seeds
+   0-23, 384 games): with Briar's seat alone searching she wins 373 (off) / 372 (on), a ceiling; with every seat searching
+   (SPXLA=all) 333 (off) / 331 (on), 173/160 -> 171/160 by half. The search's own T1 line is no weaker than the primer's, so the
+   call keeps it and names the exception (`laOverAP`). */
+const KEEPAP_SEATS = [];
 const TAKE2_SEATS = ["iyslander", "bravo", "enigma", "kayo", "dorinthea", "blaze", "viserai"];
 const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate("SPXPAY"), idleOn = subGate("SPXIDLE"),
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS), keepPieceOn = seatGate("SPXKEEPPIECE", KEEPPIECE_SEATS), laGearOn = seatGate("SPXLAGEAR", LAGEAR_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS), keepPieceOn = seatGate("SPXKEEPPIECE", KEEPPIECE_SEATS), laGearOn = seatGate("SPXLAGEAR", LAGEAR_SEATS), keepApOn = seatGate("SPXKEEPAP", KEEPAP_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -2070,7 +2076,7 @@ function laSearch(g, seat, a0){
       dn++;
     }
     if(dn > LA.dets && !(tot[bi].v > tot[0].v + LA.margin * dn)){ LA.stats.unverified = (LA.stats.unverified || 0) + 1; return null; }
-    best = {a: cands[bi], d: ["dealt", "taken", "cards", "board", "made"].reduce((m, f) => (m[f] = (tot[bi][f] - tot[0][f]) / dn, m), {}), spent: tot[bi].spent / dn};
+    best = {a: cands[bi], d: ["dealt", "taken", "cards", "board", "made", "spent"].reduce((m, f) => (m[f] = (tot[bi][f] - tot[0][f]) / dn, m), {}), spent: tot[bi].spent / dn};
     return best;
   } finally {
     IN_SEARCH = false; NOTE = keep;
@@ -2088,7 +2094,9 @@ function laWhy(b){
   /* R17 (J135, Gemini): "your board stronger" was said of a line that burns Bull's Eye Bracers, won on the Lace
      debuffs it left on the foe. The board words name what moved: debuffs on the foe, or a board bought with gear. */
   if(terms[0][0] === "laBoard"){
-    if((b.d.made || 0) > 0 && b.d.made >= board) return "laBoardFoe";
+    /* J147 (Gemini CRITIC v8.80): a debuff line that also spends MORE of your equipment than the rule policy's line
+       says so (`d.spent`, this line's gear lost minus the rule line's; J135's lines burn the same pieces: 0). */
+    if((b.d.made || 0) > 0 && b.d.made >= board) return (b.d.spent || 0) > 0 ? "laBoardFoeSpend" : "laBoardFoe";
     if((b.spent || 0) > 0) return "laBoardSpend";
   }
   return terms[0][0];
@@ -2302,7 +2310,12 @@ function pitchedOnLine(g, seat, piece){
 }
 function act(g, seat, o){ return cloakFirst(g, seat, actSharp(g, seat, o)); }
 function actSharp(g, seat, o){
+  const outer = NOTE, probe = !IN_SEARCH && g && !g.over && keepApOn(g, seat);
+  if(probe) NOTE = {tags: []};
   const a0 = actBase(g, seat, o);
+  let a0Key = null;
+  if(probe){ const t = NOTE.tags.find(x => x[1] === a0); a0Key = t ? t[0] : null;
+    if(outer) outer.tags.push(...NOTE.tags); NOTE = outer; }
   if(IN_SEARCH || !g || g.over || !laGated(g, seat, o)) return a0;
   if(LA.blocks && laBlockPoint(g, seat)){
     const b = laBlockSearch(g, seat, o);
@@ -2312,6 +2325,7 @@ function actSharp(g, seat, o){
     return legal(g, b.a, seat) ? tag(b.why, b.a) : a0;
   }
   if(!a0 || !laPoint(g, seat)) return a0;
+  if(a0Key === "keepsAP") return a0;
   const b = laSearch(g, seat, a0);
   if(!b || !legal(g, b.a, seat)) return a0;
   return tag(laWhy(b), b.a);
@@ -2472,8 +2486,10 @@ const CALL_WHY = {
   laHit: "Start with this. Play each opening out to the end of your turn and this one lands the most damage once they block.",
   laBoard: "Play this now. This line leaves your board stronger once the turn is over, and that is worth more than holding the card.",
   laBoardFoe: "Play this now. This line leaves more of your debuffs on their hero once the turn is over, and that is worth more than holding the card.",   /* R17: the gain is the foe's tokens, not your board */
+  laBoardFoeSpend: "Play this now. This line spends some of your equipment, but the debuffs it leaves on their hero are worth more once the turn is over.",   /* J147: debuffs bought with gear */
   laBoardSpend: "Play this now. This line spends some of your equipment, but what it puts on the board is worth more by the end of the turn.",   /* R17: your gear left the arena in the line */   /* J103: never claims the played card itself stays */
   laSafe: "Start with this. Played out to the end of your turn, it costs you the least life of any opening.",
+  laOverAP: "Play this first, ahead of your go-again card. Go-again cards usually come first, but played out to the end of your turn, this line comes out ahead.",   /* R19 J140: the primer's exception */
   laKeep: "Start with this. Played out to the end of your turn, it keeps more cards in hand for their swing back.",
   laHold: "Stop here and keep the rest. Played out, every card you could still play costs you more than it earns.",
   laBlock: "Block with this. Play each wall out through their turn and yours, and this one leaves you best off.",
@@ -2587,6 +2603,10 @@ function explainNow(g, seat, o){
   if((key === "endTurn" || key === "endTurnKeep") && n.idle) key = "endTurnIdle";
   /* AND WHEN A GRANT WAS HELD FOR WANT OF A SWING IT CAN PAY FOR (H-DAGGER residue). */
   if((key === "endTurn" || key === "endTurnKeep" || key === "grantWait") && n.grantHold) key = "grantHold";
+  /* AND WHEN THE SEARCH PLAYS SOMETHING AHEAD OF THE RULES' GO-AGAIN CARD (R19, J140): the primer says "go-again cards
+     first", so the call names its exception rather than leave the reader two voices. MEASURED (R19): keeping the rules'
+     go-again play under the search (SPXKEEPAP) changes nothing on Briar's seat (333 -> 331 of 384, every seat searching). */
+  if(key && /^la(Hit|Keep|Safe|Board)/.test(key) && n.tags.some(t => t[0] === "keepsAP" && t[1] !== a)) key = "laOverAP";
   /* AND WHEN THE HAND STAYS HOME FOR A DEFENCE REACTION THAT STOPS THE HIT ALONE (SPXRXPLAN) */
   if(!a || a.t === "pass"){ if(n.rxPlan) key = "wallRxPlan"; }
   /* AND WHEN THE HAND STAYS HOME TO KEEP A NEXT TURN THAT PAYS FOR SOMETHING (SPXLIVEKEEP) */
@@ -2594,5 +2614,5 @@ function explainNow(g, seat, o){
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 
-return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, boardVal, explain, moveLine: lineOf, costOf, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
+return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, laWhy, boardVal, explain, moveLine: lineOf, costOf, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
 });

@@ -1,3 +1,9 @@
+## v8.82 — R19, Briar's Coach vs her primer (J140, J147)
+
+- **J140 A/B (no move shipped):** new seat gate **SPXKEEPAP** (`KEEPAP_SEATS = []`, ships on no seat): the search does not overrule the rule policy's own `keepsAP` play (a go-again non-attack before the attack). Census (Briar T1, foes briar/bravo/kayo/viserai x seeds 0-19, 80 states): search equals the rules in 46 off / 72 on. A/B (`tools/tourney.js briar '' 12`, seeds 0-23, 384 games): Briar's seat alone searching 373 off / 372 on (a ceiling); every seat searching (`SPXLA=all`) **333 off / 331 on** (173/160 -> 171/160 by half). The bar was +5: the search's own line is no weaker, so it stays. 0 refusals, violations, stalls in all 1536 games.
+- **The words:** when the search plays something ahead of the rules' go-again card, the call says so (`CALL_WHY.laOverAP`: "Play this first, ahead of your go-again card. Go-again cards usually come first, but…"), 26 of the 80 states. Briar's primer gets a second line naming the exception (`ui/tips.js`).
+- **J147 (Gemini CRITIC v8.80):** a line won on debuffs left on the foe that also burns more equipment than the rules' line now says so (`laBoardFoeSpend`); `d.spent` is the line's gear lost minus the rules' line's (J135, where every line burns the same pieces, keeps `laBoardFoe`). Drill: `test/sharpboard.test.js` (sabotaged red).
+
 ## v8.81 — R18, the look-back (J141)
 
 - **J141 (Gemini REGULAR v8.78), reproduced then fixed:** Single Player -> pick Briar -> Fight -> Back -> Title -> Tutorial seated KAYO (the old Title hero). Only the F3 grid's `picked` wrote the Title's hero (J118 2); Single Player's `fight` did not. `ui/app.js` `sit` now records the hero for EVERY seating door (`rememberHero`), and `picked`'s own copy is gone. Drive: `tools/ui-flow-drive.js --only modes --mode "single hero"` (sabotaged: fails without the fix, at the sit-down and at the Tutorial).
