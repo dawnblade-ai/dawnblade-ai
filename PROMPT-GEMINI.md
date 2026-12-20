@@ -53,6 +53,8 @@ KNOWN NON-BUGS (do not file):
   stronger; the Coach's words now say it works only once and what spending it buys.
 - In Bravo's tutorial the Coach sometimes ends turn 1 holding Thunder Quake. Measured (v8.86, 384 games): swinging is no
   stronger; the Coach's words now name the held swing and why ("Hold Thunder Quake and end your turn…").
+- In Bravo's tutorial the Coach sometimes swings Sledge of Anvilheim instead of playing Thunder Quake (or another card): its line
+  lands as much damage and keeps that card (v8.88); the words name the card kept and where ("in your arsenal").
 - In Azalea's tutorial the Coach sometimes ends turn 1 instead of playing Read the Glide Path, Scout the Periphery or Death
   Dealer. Measured (v8.87, 384 games): playing is no stronger; the words name the card, the damage given up and what is kept.
 - The computer raises its armour first against any hit of 4 or more, even at full life on turn 1. Measured (v8.55): holding
