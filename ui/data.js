@@ -8,7 +8,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "8.73"; /* v8.73 - Azalea gets a measured tutorial plan (her AI loads arrows with Death Dealer before spending Bull's Eye Bracers), and the Coach names the half of a split card it plays. */
+window.APP_VER = "8.74"; /* v8.74 - in the tutorial the Coach's call rings the card it names, so a newcomer need not hold every card to find it. */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

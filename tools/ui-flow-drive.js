@@ -609,6 +609,9 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     if(await page.evaluate(() => /dummy/i.test(document.body.textContent))) bad.push("F2 still names the Dummy");
     await tapB(page, "mode-tutorial"); await need(`[data-b="tile-${HERO}"]`, "the Tutorial asks for your hero");
     await tapB(page, "tile-" + HERO); await tapB(page, "sit"); await need('[data-b="sitdown"]', "F4 seats the mirror");
+    /* J118 (2): the hero picked at the grid is the Title's hero before any game starts (Back from the sit-down used to leave the old one) */
+    const lastH = await page.evaluate(() => { try { return (JSON.parse(localStorage.getItem("dawnblade.crescendo.last") || "null") || {}).hero; } catch(e){ return "?"; } });
+    if(lastH !== HERO) bad.push("the picked hero is not the Title's hero at the sit-down: " + lastH); else steps.push("the pick is the Title's hero");
     if(await page.evaluate(() => !!document.querySelector(".f4 .half.dummy"))) bad.push("F4 draws the iron dummy");
     const lab = await page.evaluate(() => document.querySelector(".f4 .nameo .lab").textContent);
     if(!/your mirror/i.test(lab)) bad.push('F4 names the foe "' + lab + '"'); else steps.push("F4: " + lab);
@@ -639,6 +642,11 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     if(!rail.line || !rail.why) bad.push("the coach's call lacks its line or its why " + JSON.stringify(rail)); else steps.push('coach: "' + rail.line + '" (' + rail.why.slice(0, 40) + "…)");
     [["the hand", rail.tray], ["the hub", rail.hub], ["your half", rail.you]].forEach(([n, b]) => { if(b && rail.rail && rail.rail.bottom > b.top) bad.push("the coach's rail runs over " + n + " " + JSON.stringify(rail)); });
     if(rail.rail && (rail.rail.left < 0 || rail.rail.right > rail.W)) bad.push("the coach's rail leaves the screen " + JSON.stringify(rail.rail));
+    /* R12 (J117): the Coach POINTS: the ringed element is the card the call names (none when the call names no card) */
+    const pt = await page.evaluate(() => { const s = window.DawnUIApp.session(), c = window.DawnSparring.explain(s.state(), s.seat, {search: true}), u = c && c.action && c.action.uid != null ? String(c.action.uid) : null;
+      const rs = [...document.querySelectorAll(".cd.coachpt")]; return {uid: u, ringed: rs.map(e => e.getAttribute("data-uid")), box: rs[0] ? (r => ({w: Math.round(r.width), h: Math.round(r.height)}))(rs[0].getBoundingClientRect()) : null}; });
+    if(pt.uid == null ? pt.ringed.length : (pt.ringed.length !== 1 || pt.ringed[0] !== pt.uid)) bad.push("the Coach's ring is not on the card the call names " + JSON.stringify(pt));
+    else steps.push("coach ring: " + (pt.uid == null ? "no card named, no ring" : "on " + pt.uid + " " + JSON.stringify(pt.box)));
     /* the log strip opens the menu's log; the coach toggle there is this game's last word (the stored setting untouched); the tips rows sit beside it */
     await page.evaluate(async () => { const s = window.DawnUIApp.session();
       for(let i = 0; i < 60 && !document.querySelector('[data-b="log-strip"]'); i++){ if(s.holder() === 0 && !s.state().over){ const a = s.suggest(); if(a) s.submit(a); } await new Promise(r => setTimeout(r, 50)); } });

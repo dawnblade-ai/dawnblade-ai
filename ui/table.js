@@ -131,7 +131,7 @@ function Arena(p){
   const {h, who, on} = p, F = K.Face;
   return html`<div class="arena" data-b=${who + "-arena"}>
     ${h.perms.map((x, i) => html`<div class="arenahit" key=${x.uid} data-tap data-b=${who + "-perm-" + i}>
-      <${F} card=${x.card} cls=${"mat" + (x.ready ? " ready" : "") + (x.sel ? " sel" : "") + (x.spent ? " spent" : "")} place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${who + "-perm-card-" + i} on=${on.perm(who, x)}>
+      <${F} card=${x.card} cls=${"mat" + (x.ready ? " ready" : "") + (x.sel ? " sel" : "") + (x.spent ? " spent" : "") + (p.point != null && who === "you" && String(x.card.uid) === p.point ? " coachpt" : "")} place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${who + "-perm-card-" + i} on=${on.perm(who, x)}>
         ${x.n > 1 ? html`<span class="badge xn">×${x.n}</span>` : null}
         ${x.life != null ? html`<span class="badge alife" aria-label=${x.life + " life"}>${x.life}</span>` : null}<//></div>`)}
     <div class="anchor zones" data-anchor=${who + "-zones"} aria-hidden="true"></div>
@@ -213,14 +213,14 @@ function Table(p){
       </section>
       <${Stage} m=${m} on=${on}/>
       <section class="half you" data-b="you-half">
-        <${Arena} h=${m.you} who="you" on=${on}/>
+        <${Arena} h=${m.you} who="you" on=${on} point=${m.point}/>
         <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" on=${on}/></div>
       </section>
       <section class="tray" data-b="tray"><div class="handrow" data-b="handrow" onScroll=${on.scroll}>
-        ${m.hand.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hand " + x.state + (at === i ? " refused" : "")} place="hand" tap b=${"hand-" + i} w=${W_HAND[0]} h=${W_HAND[1]} live=${x.live} on=${on.hand(x.card, i)}>
+        ${m.hand.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hand " + x.state + (at === i ? " refused" : "") + (m.point === String(x.card.uid) ? " coachpt" : "")} place="hand" tap b=${"hand-" + i} w=${W_HAND[0]} h=${W_HAND[1]} live=${x.live} on=${on.hand(x.card, i)}>
           ${x.state === "blk" && x.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>` : null}
           ${x.state === "pitched" ? html`<span class="badge pt">Pitched</span>` : null}<//>`)}
-        ${(m.xtra || []).map((x, k) => { const i = m.hand.length + k; return html`<${F} key=${x.key} card=${x.card} cls=${"hand xr " + x.state + (k === 0 ? " first" : "") + (at === i ? " refused" : "")} place="hand" tap b=${"rail-" + k} w=${W_HAND[0]} h=${W_HAND[1]} def=${x.def} live=${x.live} on=${on.rail(x, i)}>
+        ${(m.xtra || []).map((x, k) => { const i = m.hand.length + k; return html`<${F} key=${x.key} card=${x.card} cls=${"hand xr " + x.state + (k === 0 ? " first" : "") + (at === i ? " refused" : "") + (m.point === String(x.card.uid) ? " coachpt" : "")} place="hand" tap b=${"rail-" + k} w=${W_HAND[0]} h=${W_HAND[1]} def=${x.def} live=${x.live} on=${on.rail(x, i)}>
           <span class="ztag">${x.tag}</span>
           ${x.state === "blk" && x.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>` : null}<//>`; })}
       </div></section>
@@ -518,6 +518,8 @@ function Live(p){
   on.prompt = pr ? {p: pr, key: [pr.src, pr.tag, pr.title].join("|"), view: {seat: me, names: s.names.map(firstName), cardOf: cardNamed, fresh, freshCards}} : null;
   on.answer = a => submit(a);
   m.prompted = !!on.prompt;
+  /* THE COACH POINTS (R12, J117): the uid the Coach's call names rings its card (hand, rail or your board); the app passes it only in a tutorial with the rail and the Coach on */
+  m.point = p.point != null ? String(p.point) : null;
   /* what owns the touch: a sheet over the table (a prompt, an options sheet), read by the pager's gestures; the app's overlays say so through `paused` */
   RT.live.ui = ui; RT.live.paused = !!p.paused; RT.live.sheeted = !!(on.prompt || m.sheet || m.pitchStep);
   /* THE TABLE COMES BACK BY ITSELF when the game asks this seat something (pay, defend, the arsenal step, a prompt, an options sheet) and a mat page is

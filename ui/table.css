@@ -458,3 +458,7 @@ html[data-band="compact"] .pband .ch{width:14px;height:14px}
 .cd.hzoom { --w: clamp(190px, calc(var(--vh) * .3), 250px); position: fixed; z-index: 70; pointer-events: none; transform: none; border-radius: calc(var(--w) * .05); box-shadow: 0 18px 44px rgba(0,0,0,.7), 0 0 0 2px var(--brass-hi); animation: hzIn 120ms var(--m-ease-out, ease-out) 1 }
 @keyframes hzIn { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) { .cd.hzoom { animation: none } }
+/* THE COACH POINTS (R12, J117): a ring on the card the Coach's call names (a tutorial only) */
+.cd.coachpt{box-shadow:var(--e2),0 0 0 3px var(--brass),0 0 14px 2px var(--brass);animation:coachpt 1.6s ease-in-out infinite}
+@keyframes coachpt{50%{box-shadow:var(--e2),0 0 0 3px var(--brass),0 0 4px 0 var(--brass)}}
+@media (prefers-reduced-motion:reduce){.cd.coachpt{animation:none}}

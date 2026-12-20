@@ -290,7 +290,7 @@ function TableScreen(p){
     s.askRematch().then(x => { if(x && x.state === "ready") go(); }, () => setAsking(false));
   };
   return html`<div class="tablewrap" style="display:contents">
-    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone || (tut && primer))}/>
+    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} point=${call && call.action && call.action.uid != null ? call.action.uid : null} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone || (tut && primer))}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
       ${tut && primer ? html`<${TP.Primer} name=${(K.catalog.byKey(tutHero) || {}).n || names[0]} cls=${(K.catalog.byKey(tutHero) || {}).cls || ""} plan=${(TP.plan(tutHero) || {}).plan} mn=${(TP.plan(tutHero) || {}).mn} onStart=${() => { setPrimer(false); s.start(); }}/>` : null}
       ${railOn && (tail.length || (call && call.line)) ? html`<div class="tut-rail" data-b="tut-rail">
@@ -448,6 +448,8 @@ function App(){
     if(s.kind === "online") return startOnline(k);
     /* the Tutorial (T1): the hero against its own mirror; any other way draws a foe that is not you */
     const tut = s.kind === "tutorial" || (s.ctx && s.ctx.kind === "tutorial");
+    /* J118 (2): a hero picked here is the Title's hero too (Back from the sit-down used to leave "YOUR HERO" on the old one, and TUTORIAL started that hero) */
+    try { const SS = root.DawnUISession; SS.writeLast({...(SS.readLast() || {}), hero: k}); } catch(e){}
     sit({hero: k, foe: tut ? k : s.foe === k || !cat.byKey(s.foe) ? cat.draw(k) : s.foe, peek: null, ...(tut ? {ctx: tutCtx(k)} : {})});
   };
 

@@ -801,5 +801,5 @@ function openLocal(opts, env){
   return surface;
 }
 
-return {openLocal, openNetworked, SAVE_KEY, readSave, writeSave, clearSave, modes, coinCall, pageStore, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
+return {openLocal, openNetworked, SAVE_KEY, readSave, writeSave, clearSave, readLast, writeLast, modes, coinCall, pageStore, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
 });
