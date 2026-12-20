@@ -101,6 +101,7 @@ async function waitFor(url, want, maxMs){
   return "Pages still served v" + (seen || "?") + " after " + Math.round(maxMs / 60000) + " min (wanted v" + want + ")";
 }
 
+const SECTION_MS = +(process.env.PLAYTEST_SECTION_MS || 240000);
 async function main(){
   const o = args(process.argv.slice(2));
   let waited = null;
@@ -122,8 +123,13 @@ async function main(){
     const ctxs = [];
     /* a context is made here so a failure can screenshot its page and every one is closed */
     const mk = async (opts, extra) => { const c = await browser.newContext(Object.assign({}, opts, extra)); ctxs.push(c); const p = await c.newPage(); pages.push(p); return {c, p}; };
-    try { await fn({row, mk, shot}); }
+    /* THE WATCHDOG (v8.88): v8.87's run hung 28 min in "sw" until the job's 30 min timeout killed it, and no verdict was
+       filed. Every section takes under a minute on a good day, so a section that runs past SECTION_MS is a FAIL row. */
+    let dog = null;
+    const hung = new Promise((_, rej) => { dog = setTimeout(() => rej(new Error("hung: no answer after " + Math.round(SECTION_MS / 1000) + " s")), SECTION_MS); });
+    try { await Promise.race([fn({row, mk, shot}), hung]); }
     catch(e){ r.pass = false; r.error = String(e && e.message || e).split("\n")[0]; for(const [i, p] of pages.entries()) await shot(p, id + "-fail-" + i); }
+    clearTimeout(dog);
     for(const c of ctxs) await c.close().catch(() => {});
     r.ms = Date.now() - t0; results.push(r);
     console.log((r.pass ? "PASS " : "FAIL ") + id + " (" + r.ms + " ms)" + (r.error ? " — " + r.error : "") + r.rows.filter(x => x[2] === false).map(x => "\n   ✗ " + x[0] + ": " + x[1]).join(""));
@@ -145,7 +151,7 @@ async function main(){
     ver = v.app;
     row("window.APP_VER", v.app, !!v.app); row("Title badge", "v" + v.badge, v.badge === v.app); row("sw.js VER", sw, sw === v.app);
     if(secure){
-      const names = await p.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
+      const names = await p.evaluate(async () => { await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error("the service worker never became ready (60 s)")), 60000))]); return caches.keys(); });
       row("Cache Storage", names.join(", "), names.indexOf("dawnblade-" + v.app) >= 0);
     } else row("Cache Storage", "skipped: not https, the page registers no worker", null);
     try { const repo = /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")); if(repo) row("this checkout's APP_VER", repo[1] + (repo[1] === v.app ? "" : " — the target is not this checkout's build"), null); } catch(_){}
@@ -206,7 +212,7 @@ async function main(){
     const {c, p} = await mk(PHONE), w = watch(p);
     await p.goto(play, {waitUntil: "load", timeout: 90000}); await title(p);
     ver = ver || await p.evaluate(() => window.APP_VER);
-    const urls = await p.evaluate(async v => { await navigator.serviceWorker.ready; return (await (await caches.open("dawnblade-" + v)).keys()).map(r => r.url); }, ver);
+    const urls = await p.evaluate(async v => { await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error("the service worker never became ready (60 s)")), 60000))]); return (await (await caches.open("dawnblade-" + v)).keys()).map(r => r.url); }, ver);
     const miss = missingFrom(urls), fonts = urls.filter(u => u.indexOf("https://fonts.gstatic.com/") === 0).length;
     row("dawnblade-" + ver + " holds the AI worker, the five net modules, the webfonts", miss.length ? "missing: " + miss.join(", ") : urls.length + " files (" + fonts + " webfonts)", miss.length === 0);
     if(!await p.evaluate(() => !!navigator.serviceWorker.controller)){ await p.reload({waitUntil: "load"}); await title(p); }
@@ -266,7 +272,7 @@ async function main(){
   await section("game", "Offline games to the end (DAWN_CHANNEL 0)", async ({row, mk, shot}) => {
     for(let seed = 1; seed <= o.seeds; seed++){
       const {c, p} = await mk(PHONE), w = watch(p);
-      if(secure){ await p.goto(play, {waitUntil: "load", timeout: 90000}); await title(p); await p.evaluate(async () => { await navigator.serviceWorker.ready; }); }
+      if(secure){ await p.goto(play, {waitUntil: "load", timeout: 90000}); await title(p); await p.evaluate(async () => { await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error("the service worker never became ready (60 s)")), 60000))]); }); }
       await c.setOffline(true);
       await p.goto(o.url + TABLE + seed, {waitUntil: "load", timeout: 45000});
       await p.waitForSelector('.stage[data-state] .bout', {timeout: 45000});
