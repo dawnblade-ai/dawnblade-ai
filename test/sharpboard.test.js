@@ -151,7 +151,7 @@ test("R21 — equipment spent either way is not named as this card's cost", () =
   const g = S.match("prism", "prism", 5, 0);
   const e = S.SP.explain(g, 0, {search: true});
   assert.equal(S.SP.moveLine(g, 0, e.action), "Play Passing Mirage");
-  assert.equal(e.key, "laBoardEven", "live: Passing Mirage's line spends no more than Herald of Protection's");
+  assert.equal(e.key, "laBoardEvenNamed", "live: Passing Mirage's line spends no more than Herald of Protection's (J159: and names what it leaves)");
   const g3 = S.match("prism", "prism", 3, 0), e3 = S.SP.explain(g3, 0, {search: true});
   assert.equal(e3.key, "laOverAP");
   assert.doesNotMatch(e3.why, /comes out ahead/, "the go-again exception names what the order buys");
@@ -262,4 +262,44 @@ test("R24 — holding the rules' non-attack play names it, the damage it gives u
   const dd = (k.sides[0].gear || []).find(x => x && x.name === "Death Dealer");
   const J = require("../engine/judge.js");
   assert.ok(dd && !J.abAttacks(k, 0, dd.uid) && J.abIsWeapon(k, 0, dd.uid));
+});
+
+/* R25 (the census's Bravo T1 row): the Coach swings Sledge of Anvilheim where the rules play Thunder Quake (10 of 60
+   states), and its line keeps the rules' card for no less damage (`b.d`: dealt 0, cards +1). The words were the generic
+   `laKeep`; Bravo's primer is all blocks, so no A/B: the call names the card kept, where it is kept and the damage.
+   A line that still plays the rules' card later says "before" it (`laKeepFirst`). */
+test("R25 — swinging instead of the rules' card names the card kept, its zone and the damage", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("bravo", "bravo", 1, 0), e = SP.explain(g, 0, {search: true});
+  assert.equal(e.line, "Swing Sledge of Anvilheim");
+  assert.equal(SP.moveLine(g, 0, SP.act(g, 0, {search: false})), "Play Thunder Quake");
+  assert.equal(e.key, "laKeepOver");
+  assert.match(e.why, /^Do this instead of playing Thunder Quake\..* lands as much damage and keeps Thunder Quake in your hand/);
+  assert.doesNotMatch(e.why, /PLAY|HOW|ZONE/);
+  /* a line that gives up damage says so, and a card the line arsenals is not called "in your hand" (Kayo, seed 3) */
+  const k = S.match("kayo", "kayo", 3, 0), ek = SP.explain(k, 0, {search: true});
+  assert.equal(ek.key, "laKeepOver");
+  assert.match(ek.why, /lands about 2 less damage but keeps Pulping in your arsenal/);
+  /* the rules' card played later in the line: "before" (Bravo, seed 15) */
+  const f = S.match("bravo", "bravo", 15, 0), ef = SP.explain(f, 0, {search: true});
+  assert.equal(ef.key, "laKeepFirst");
+  assert.match(ef.why, /^Do this before Cartilage Crush\./);
+});
+
+/* J159 (Gemini PRO v8.84): Prism's T1 board calls said only "leaves more on the board". The search keeps the rules' line
+   end (`b.end0`), and the call names what its own line has in play that the other has not. J165 (Gemini CRITIC v8.86):
+   `laOverAP` over a spending board line read "but ... but"; one "but" now. */
+test("J159 J165 — a board call names what it leaves in play; the go-again exception has one 'but'", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("prism", "prism", 5, 0), e = SP.explain(g, 0, {search: true});
+  assert.equal(e.line, "Play Passing Mirage");
+  assert.equal(e.key, "laBoardEvenNamed");
+  assert.match(e.why, /ends the turn with Passing Mirage in play, which the other way does not\./);
+  assert.doesNotMatch(e.why, /Suraya|BOARD/, "Suraya is in play at the end of both lines");
+  const h = S.match("prism", "prism", 12, 0), eh = SP.explain(h, 0, {search: true});
+  assert.equal(eh.line, "Activate Halo of Illumination");
+  assert.match(eh.why, /with Suraya, Archangel of Endless Hope in play/);
+  const o = S.match("prism", "prism", 3, 0), eo = SP.explain(o, 0, {search: true});
+  assert.equal(eo.key, "laOverAP");
+  assert.equal((eo.why.match(/\bbut\b/g) || []).length, 1, eo.why);
 });

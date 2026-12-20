@@ -2094,7 +2094,7 @@ function laSearch(g, seat, a0){
     }
     if(dn > LA.dets && !(tot[bi].v > tot[0].v + LA.margin * dn)){ LA.stats.unverified = (LA.stats.unverified || 0) + 1; return null; }
     best = {a: cands[bi], d: ["dealt", "taken", "cards", "board", "made", "spent"].reduce((m, f) => (m[f] = (tot[bi][f] - tot[0][f]) / dn, m), {}), spent: tot[bi].spent / dn,
-            end: ends[bi]};
+            end: ends[bi], end0: ends[0]};
     return best;
   } finally {
     IN_SEARCH = false; NOTE = keep;
@@ -2516,6 +2516,12 @@ const CALL_WHY = {
   laBoard: "Play this now. Played out, this leaves your board stronger once the turn is over, and that is worth more than holding the card.",
   laBoardFoe: "Play this now. Played out, this leaves more of your debuffs on their hero once the turn is over, and that is worth more than holding the card.",   /* R17: the gain is the foe's tokens, not your board */
   laBoardFoeSpend: "Play this now. Played out, this spends some of your equipment, but the debuffs it leaves on their hero are worth more once the turn is over.",   /* J147: debuffs bought with gear */
+  /* J159 (Gemini PRO v8.84; R25): Prism's T1 board calls were generic ("leaves more on the board"). The search keeps the
+     rules' line end too (`b.end0`), so the call names what its line leaves in play that the other does not (BOARD:
+     Suraya, Archangel of Endless Hope off Halo of Illumination; Passing Mirage; Pierce Reality). */
+  laBoardNamed: "Play this now. Played out, this ends the turn with BOARD in play, which the other way does not, and that is worth more than holding the card.",
+  laBoardEvenNamed: "Play this now. The other way to start spends at least as much of your equipment, and played out, this one ends the turn with BOARD in play, which the other way does not.",
+  laBoardSpendNamed: "Play this now. Played out, this spends some of your equipment, but it ends the turn with BOARD in play, which the other way does not.",
   laBoardEven: "Play this now. The other way to start spends at least as much of your equipment, and played out, this one leaves more on the board by the end of the turn.",   /* R21: gear spent either way */
   laBoardSpend: "Play this now. Played out, this spends some of your equipment, but what it puts on the board is worth more by the end of the turn.",   /* R17: your gear left the arena in the line */   /* J103: never claims the played card itself stays */
   laSafe: "Start with this. Played out to the end of your turn, it costs you the least life of any opening.",
@@ -2534,6 +2540,12 @@ const CALL_WHY = {
   laOverAPRes: "Spend it now, before GOCARD. It works only once, and go-again cards usually come first, but this order GAIN by the end of your turn.",
   laOverAPResHeld: "Spend it now instead of leading with GOCARD. It works only once, and go-again cards usually come first, but this way GAIN by the end of your turn.",
   laKeep: "Start with this. Played out to the end of your turn, it keeps more cards in hand for their swing back.",
+  /* R25 (the census's Bravo T1 row, 13 of 60 states): the search swings Sledge of Anvilheim (or plays another card) where
+     the rules play Thunder Quake, Debilitate, Chokeslam or Cartilage Crush, and its line keeps that card in hand
+     (`b.d`: dealt 0..+1, cards +1). The primer says nothing about offence, so the call names the card kept (PLAY) and the
+     damage (HOW); a line that still plays the rules' card later says "before" it (`laKeepFirst`). */
+  laKeepOver: "Do this instead of playing PLAY. Played out to the end of your turn, it lands HOW keeps PLAY in your ZONE for their turn and your next.",
+  laKeepFirst: "Do this before PLAY. Played out to the end of your turn, this order keeps more cards in your hand for their swing back.",
   laHold: "Stop here and keep the rest. Played out, every card you could still play costs you more than it earns.",
   /* R23 (J158, Gemini PRO v8.84): the rules would swing SWING; the search holds and keeps a card for no less damage.
      A/B'd (SPXKEEPSWING, Bravo's seat, every seat searching, seeds 0-23: 238 -> 238 of 384), so the hold stays. */
@@ -2654,8 +2666,9 @@ function laGoneTo(b, seat, uid){
 /* WHAT THE SEARCH'S ORDER BUYS, by its own reason (J151): the second half of `laOverAP`'s sentence. */
 const OVERAP_GAIN = {laHit: "lands more damage", laKeep: "keeps more cards in your hand", laSafe: "costs you less life",
   laBoard: "leaves you a stronger board", laBoardEven: "leaves more on the board", laBoardFoe: "leaves more of your debuffs on their hero",
-  laBoardSpend: "spends more of your equipment but leaves more on the board",
-  laBoardFoeSpend: "spends more of your equipment but leaves more of your debuffs on their hero"};   /* R21: no "comes out ahead" */
+  /* J165 (Gemini CRITIC v8.86): the templates already say "but this order GAIN"; a second "but" here doubled it. */
+  laBoardSpend: "spends more of your equipment to leave more on the board",
+  laBoardFoeSpend: "spends more of your equipment to leave more of your debuffs on their hero"};   /* R21: no "comes out ahead" */
 function explainNow(g, seat, o){
   NOTE = {tags: []};
   let a = null, n = null;
@@ -2699,11 +2712,30 @@ function explainNow(g, seat, o){
     if((card || gear) && pc){
       fill = {PLAY: (n.a0.t === "activate" ? "off on " : "") + nm(pc), DMG: String(dmg), KEPT: card && gear ? "a card in your hand and your equipment" : card ? "a card in your hand" : "your equipment"};
       key = dmg >= 1 ? "laHoldPlay" : "laHoldPlayEven"; } }
+  /* AND WHEN THE SEARCH KEEPS A CARD BY PLAYING SOMETHING ELSE FIRST (R25): Bravo's T1 swings Sledge of Anvilheim where
+     the rules play Thunder Quake in 10 of 60 states; the line keeps the rules' card in hand for no less damage. */
+  if(key === "laKeep" && n.la && n.la.d && n.a0 && n.a0.t === "play" && a && a.uid !== n.a0.uid){
+    const pc = cardIn(g.sides[seat], n.a0.uid), gone = laGoneTo(n.la, seat, n.a0.uid), dl = n.la.d.dealt || 0;
+    if(pc && gone === "held"){
+      const sd = n.la.end && n.la.end.sides && n.la.end.sides[seat];
+      const inArs = sd && [].concat(sd.arsenal || []).some(c => c && c.uid === n.a0.uid);
+      fill = {PLAY: nm(pc), ZONE: inArs ? "arsenal" : "hand",
+              HOW: dl >= 0.5 ? "more damage and" : dl > -0.5 ? "as much damage and" : "about " + Math.round(-dl) + " less damage but"};
+      key = "laKeepOver"; }
+    else if(pc && gone === "played"){ fill = {PLAY: nm(pc)}; key = "laKeepFirst"; } }
+  /* AND WHEN THE BOARD IT LEAVES CAN BE NAMED (J159): what the search's line has in play at the end of the turn that the
+     rules' line has not, on the first deal (names, each counted). */
+  if(!fill && /^laBoard(|Even|Spend)$/.test(key || "") && n.la && n.la.end && n.la.end0){
+    const names = e => ((e.sides && e.sides[seat] && e.sides[seat].board) || []).map(b => b && b.card && b.card.name).filter(Boolean);
+    const left = names(n.la.end0), extra = [];
+    for(const x of names(n.la.end)){ const i = left.indexOf(x); if(i >= 0) left.splice(i, 1); else if(extra.indexOf(x) < 0) extra.push(x); }
+    if(extra.length){ fill = {BOARD: extra.length === 1 ? extra[0] : extra.length === 2 ? extra.join(" and ") : extra[0] + ", " + extra[1] + " and more"};
+      key = key === "laBoard" ? "laBoardNamed" : key === "laBoardEven" ? "laBoardEvenNamed" : "laBoardSpendNamed"; } }
   /* AND WHEN THE HAND STAYS HOME FOR A DEFENCE REACTION THAT STOPS THE HIT ALONE (SPXRXPLAN) */
   if(!a || a.t === "pass"){ if(n.rxPlan) key = "wallRxPlan"; }
   /* AND WHEN THE HAND STAYS HOME TO KEEP A NEXT TURN THAT PAYS FOR SOMETHING (SPXLIVEKEEP) */
   if(!a || a.t === "pass"){ if(n.liveKeep) key = "wallLiveKeep"; }
-  if(fill) return {action: a, key, why: CALL_WHY[key].replace(/GOCARD|GAIN|SWING|PLAY|DMG|KEPT/g, w => fill[w]), line: lineOf(g, seat, a)};
+  if(fill) return {action: a, key, why: CALL_WHY[key].replace(/GOCARD|GAIN|SWING|PLAY|DMG|KEPT|HOW|ZONE|BOARD/g, w => fill[w]), line: lineOf(g, seat, a)};
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 

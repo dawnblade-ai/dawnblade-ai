@@ -1,0 +1,13 @@
+{
+  "_v": 3,
+  "at": "2026-12-20T18:48:44.984Z",
+  "kind": "ai",
+  "lens": "PRO",
+  "note": "[GEMINI PRO v8.84] Prism T1 Coach (coachcensus.js 80 states, commit 7fa1c54): v8.84 R21's laBoardEven correctly stops blaming Halo of Illumination as this card's cost (35/40 Prism T1 calls spend Halo in both lines; 0 actual mismatches), and opening Passing Mirage or Pierce Reality into Halo -> Suraya is competitively sound. However, Prism remains the most generic hero in coachcensus (48/80 T1 states on generic keys: 9x Play Passing Mirage | laBoardEven, 9x Play Pierce Reality | laBoardEven). Expected: When an Illusionist aura beats a Herald on T1, explain what the aura actually adds (persistent Spectra board threat / Suraya Ward line) rather than only generic 'leaves more on the board'.",
+  "page": "play",
+  "_what": "Dawnblade playtest report (tools/judge-send.js)",
+  "appVer": "8.84",
+  "replay": null,
+  "screen": null,
+  "source": "gemini"
+}

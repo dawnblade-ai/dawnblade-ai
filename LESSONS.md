@@ -15267,3 +15267,10 @@ J145/J148/J150 (Gemini and the 375x548 drive) were each a few pixels, and each s
 - **`/GAIN/i` matches "go-again".** Placeholder drills match case-sensitively.
 - **J158 A/B:** SPXKEEPSWING (the search may not answer the rules' swing with "end your turn"; `laSwings` = a hand card with power now, or a weapon) took Bravo's T1 holds 14 -> 0, and Bravo's ladder 238 -> 238 of 384 (both halves identical in total, per seed +-1). The held line keeps one card for no less damage (`b.d` {dealt 0, cards +1}): Thunder Quake costs 6, so the swing spends the hand into a block. Words, not a move (`laHoldSwing`). Bravo's primer already has three lines; the call carries it.
 - **Census after:** Azalea's T1 `laHold` rows now sit on Read the Glide Path (a non-attack: generic words kept, 8x), not Death Dealer. R24's lead.
+
+## R25 — the Coach names the card it keeps and the board it leaves (v8.88, 2026-12-20): Bravo T1, J159, J165
+- **Probe first, then decide A/B vs words.** R24's probe shape (a temporary `console.error` of `n.la.d` after `const hit` in `explainNow`) showed Bravo's laKeep rows: the search swings Sledge (cost: pitch only) where the rules play Thunder Quake, for `b.d` {dealt 0, cards +1}. Bravo's primer (`ui/tips.js`) is all blocks, so no primer conflict -> no A/B, words only. Ask the primer before paying 8 min of tourney.
+- **`laGoneTo` "held" lumps hand and arsenal.** 28 of the new `laKeepOver` calls end with the card in the ARSENAL; "keeps X in your hand" would have been false in most. Read the zone off `b.end` when the words name one.
+- **The rules' line end is worth keeping (`b.end0`).** A board call can name what its line has in play that the other has not (a multiset diff of board names): Suraya appears in BOTH lines in some Prism states, so naming the search's whole board would have lied.
+- **`test/explain.test.js` scans for literal key strings**: build a key by concatenation (`key + "Named"`) and the drill says it has no site. Write each key out.
+- **Census, all heroes, generic calls:** 319 -> 181. Next most generic: Blaze 32, Dash 26, Dorinthea 23, Gravy 21 (`node tools/coachcensus.js all 20`).
