@@ -318,7 +318,7 @@ function Heroes(p){
         <p class="bl">${info.hero.blurb || ""}</p>
         <div class="stats">${info.life != null ? html`<span class="chip"><${Ico} n="heart" style="width:14px;height:14px;color:var(--damage)"/>Life ${info.life}</span>` : null}
           <span class="chip"><${Ico} n="deck" style="width:14px;height:14px"/>${info.total} cards</span></div>
-        <div class="dk-l"><span class="lab">The deck, as printed</span><span class="lab">Tap a card to read it</span></div>
+        <div class="dk-l"><span class="lab">The deck, as printed</span><span class="lab">Tap a card</span></div>
         <div class="dstrip sc" style="overflow-x:auto;overflow-y:hidden;touch-action:pan-x">
           ${info.groups.map(function(g){
             return html`<button class=${"dc cd t56 " + (PITCH[g.pitch] || "")} data-tap aria-label=${g.name} onClick=${function(){ setCard(g.card); }}>${g.card && g.card.img ? html`<img alt=${g.name} src=${g.card.img}/>` : html`<span style="font:var(--t-label);padding:3px">${g.name}</span>`}<span class="strip"></span><span class="x">×${g.n}</span></button>`;

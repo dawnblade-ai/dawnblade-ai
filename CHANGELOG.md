@@ -1,3 +1,9 @@
+## v8.85 — R22, the look-back: three small layouts on a short phone (J145, J148, J150)
+
+- **At 375x548** (the smallest phone the drives use): **J145** the hero preview's right label reads "Tap a card" (it cut "to read it" mid-word); **J148** the first-time tip's top sits 6+ px under the bout header (its padding and heading margin give back 12 px at `max-height:600px`); **J150** the Coach's call puts its "Coach's call" label inline with the line, so the rail ends above the phase pill (Briar and Prism both).
+- Guards in `tools/ui-flow-drive.js` (each red before the fix, green after): the deck labels are not clipped (PHONE), `tip.top >= bout.bottom + 6` (tipBoxes), `rail.bottom <= pill.top` (the tutorial's T3b block). UI and words only: no engine, parser, AI or server change.
+- **Gemini round 22 read** (J153-J155, REGULAR on v8.83): J153's OVERAP_GAIN gap was already closed at v8.84; J154 (`laOverAP` shadows `laSpendRes` on a one-use piece) and J155 (`laOverAP` names a go-again card the search never plays that turn) are real by code and go to R23 as words fixes.
+
 ## v8.84 — R21, the Coach-vs-rules census becomes a tool; Prism's equipment words
 
 - **`tools/coachcensus.js [hero|all] [seeds=20]`** (R18-R20 each wrote it by hand): on each hero's first turn (foes = the hero + bravo/kayo/viserai), the rule policy's move vs the Coach's (the search); per hero the states, how many differ, how many on a generic key (`laHit`/`laKeep`/`laSafe`/`laBoard*`), and the top 3 "move | key" rows. Drill `test/coachcensus.test.js` (sabotaged red).

@@ -605,3 +605,13 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 /* A FIRST-TIME TIP ON A SHORT PHONE (R15 note, 375x548): the tip's box (48-248 px) ran under the Coach's rail (to 190 px) and the two
    texts stacked. Only 58 px lie between the rail and the hand, so while a tip shows the rail steps aside; Got it brings the Coach back. */
 @media (max-height:600px){ .stage.fl.ov:has(.tut-tip) .tut-rail{visibility:hidden} }
+/* R22 (J148, J150; 375x548): the first-time tip clears the bout header by 6 px (its padding and heading margin give back 12 px), and the Coach's call
+   sits tighter so its rail ends above the phase pill (142 px): the "Coach's call" label runs inline with the line instead of above it. */
+@media (max-height:600px){
+  .stage.fl.ov .tut-tip{padding:10px 14px 6px}
+  .tut-tip h3{margin:2px 0 4px}
+  .tut-tip .row{margin-top:6px}
+  .stage.fl.ov .tut-rail .tut-coach{padding:6px 10px}
+  .tut-coach .k{display:inline;margin-right:6px}
+  .tut-coach b{display:inline;margin-top:0}
+}
