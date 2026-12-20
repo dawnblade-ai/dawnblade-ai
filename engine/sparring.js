@@ -1977,18 +1977,22 @@ const gearLost = (s0, s1) => { const now = new Set((s1.gear || []).map(c => c &&
    wherever it sits. Without this, every debuff Azalea landed scored against her (the board
    term counted it as the victim's permanent) — measured: her Sharp 23.67 -> 22.75. */
 const permVal = b => GM.isAlly(b) ? Math.max(1, num(b.card, "power") + num(b.card, "def") / 2) : 1;
+/* what `self` put on the OTHER seat's board (its debuffs there) */
+const madeVal = (other, self) => other ? (other.board || []).reduce((t, b) => (b && b.card && b.madeBy != null && b.madeBy === self) ? t + permVal(b) : t, 0) : 0;
 function boardVal(sd, other, self){
   const mine = (sd.board || []).reduce((t, b) => (!b || !b.card || (b.madeBy != null && b.madeBy !== self && self != null)) ? t : t + permVal(b), 0);
-  const made = other ? (other.board || []).reduce((t, b) => (b && b.card && b.madeBy != null && b.madeBy === self) ? t + permVal(b) : t, 0) : 0;
-  return mine + made;
+  return mine + madeVal(other, self);
 }
 function laEval(n, seat, root, mu){
   const me = n.sides[seat], op = n.sides[1 - seat], m0 = root.sides[seat], o0 = root.sides[1 - seat];
-  if(n.over) return {v: n.over.winner === seat ? 1000 : n.over.winner == null ? 0 : -1000, dealt: 0, taken: 0, cards: 0, board: 0, over: true};
+  if(n.over) return {v: n.over.winner === seat ? 1000 : n.over.winner == null ? 0 : -1000, dealt: 0, taken: 0, cards: 0, board: 0, made: 0, spent: 0, over: true};
   const dealt = (o0.hp - op.hp), taken = (m0.hp - me.hp), cards = held(me) - held(op);
   const board = (boardOn(root, seat) ? (boardVal(me, op, seat) - boardVal(m0, o0, seat)) - (boardVal(op, me, 1 - seat) - boardVal(o0, m0, 1 - seat)) : 0)
     + (laGearOn(root, seat) ? LA.gW * (gearLost(o0, op) - gearLost(m0, me)) : 0);
-  return {v: dealt - taken + (mu != null ? mu : LA.mu) * cards + LA.bW * board, dealt, taken, cards, board};
+  /* FOR THE WORDS ONLY (R17, J135), never the score: `made` = the board points that are debuffs this seat left on the
+     foe, net of the foe's on it; `spent` = this seat's own equipment that left the arena in the line. */
+  const made = (madeVal(op, seat) - madeVal(o0, seat)) - (madeVal(me, 1 - seat) - madeVal(m0, 1 - seat));
+  return {v: dealt - taken + (mu != null ? mu : LA.mu) * cards + LA.bW * board, dealt, taken, cards, board, made, spent: gearLost(m0, me)};
 }
 function laRollout(n, seat, root, spent, until, skip, cap){
   const stop = root.turn + (LA.horizon === "own" ? 1 : 2);
@@ -2026,7 +2030,7 @@ function laSearch(g, seat, a0){
     cands = laCands(g, seat, a0);
     if(cands.length < 2) return null;
     LA.stats.searched++;
-    const tot = cands.map(() => ({v: 0, dealt: 0, taken: 0, cards: 0, board: 0})), luck = cands.map(() => false);
+    const tot = cands.map(() => ({v: 0, dealt: 0, taken: 0, cards: 0, board: 0, made: 0, spent: 0})), luck = cands.map(() => false);
     for(let k = 0; k < LA.dets; k++){
       const root = laMask(g, seat, k);
       for(let i = 0; i < cands.length; i++){
@@ -2036,7 +2040,7 @@ function laSearch(g, seat, a0){
         if(!r.done){ LA.stats.over++; return null; }   /* over budget: the rule policy's move stands */
         if(laLucky(root, r.n, seat)) luck[i] = true;
         const e = laEval(r.n, seat, root);
-        ["v", "dealt", "taken", "cards", "board"].forEach(f => tot[i][f] += e[f]);
+        ["v", "dealt", "taken", "cards", "board", "made", "spent"].forEach(f => tot[i][f] += e[f]);
       }
     }
     let bi = 0;
@@ -2061,12 +2065,12 @@ function laSearch(g, seat, a0){
         const r = laRollout(out.state, seat, root, spent, null, null, LA.budgetOwn); spent += r.steps + 1;
         if(!r.done){ LA.stats.over++; return null; }
         const e = laEval(r.n, seat, root);
-        ["v", "dealt", "taken", "cards", "board"].forEach(f => tot[i][f] += e[f]);
+        ["v", "dealt", "taken", "cards", "board", "made", "spent"].forEach(f => tot[i][f] += e[f]);
       }
       dn++;
     }
     if(dn > LA.dets && !(tot[bi].v > tot[0].v + LA.margin * dn)){ LA.stats.unverified = (LA.stats.unverified || 0) + 1; return null; }
-    best = {a: cands[bi], d: ["dealt", "taken", "cards", "board"].reduce((m, f) => (m[f] = (tot[bi][f] - tot[0][f]) / dn, m), {})};
+    best = {a: cands[bi], d: ["dealt", "taken", "cards", "board", "made"].reduce((m, f) => (m[f] = (tot[bi][f] - tot[0][f]) / dn, m), {}), spent: tot[bi].spent / dn};
     return best;
   } finally {
     IN_SEARCH = false; NOTE = keep;
@@ -2081,6 +2085,12 @@ function laWhy(b){
   const {dealt, taken, cards, board} = b.d;
   if(b.a.t === "endTurn") return "laHold";
   const terms = [["laHit", dealt], ["laSafe", -taken], ["laKeep", LA.mu * cards], ["laBoard", LA.bW * (board || 0)]].sort((x, y) => y[1] - x[1]);
+  /* R17 (J135, Gemini): "your board stronger" was said of a line that burns Bull's Eye Bracers, won on the Lace
+     debuffs it left on the foe. The board words name what moved: debuffs on the foe, or a board bought with gear. */
+  if(terms[0][0] === "laBoard"){
+    if((b.d.made || 0) > 0 && b.d.made >= board) return "laBoardFoe";
+    if((b.spent || 0) > 0) return "laBoardSpend";
+  }
   return terms[0][0];
 }
 /* ---- THE WALL, SEARCHED (phase c) ---------------------------------------
@@ -2460,7 +2470,9 @@ const CALL_WHY = {
   endTurnKeep: "End your turn. What you could still play is worth more held back than spent now.",
   endTurnIdle: "End your turn. What you could still play or use would land nothing right now, so it stays where it is.",
   laHit: "Start with this. Play each opening out to the end of your turn and this one lands the most damage once they block.",
-  laBoard: "Play this now. This line leaves your board stronger once the turn is over, and that is worth more than holding the card.",   /* J103: never claims the played card itself stays */
+  laBoard: "Play this now. This line leaves your board stronger once the turn is over, and that is worth more than holding the card.",
+  laBoardFoe: "Play this now. This line leaves more of your debuffs on their hero once the turn is over, and that is worth more than holding the card.",   /* R17: the gain is the foe's tokens, not your board */
+  laBoardSpend: "Play this now. This line spends some of your equipment, but what it puts on the board is worth more by the end of the turn.",   /* R17: your gear left the arena in the line */   /* J103: never claims the played card itself stays */
   laSafe: "Start with this. Played out to the end of your turn, it costs you the least life of any opening.",
   laKeep: "Start with this. Played out to the end of your turn, it keeps more cards in hand for their swing back.",
   laHold: "Stop here and keep the rest. Played out, every card you could still play costs you more than it earns.",

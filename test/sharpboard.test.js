@@ -101,3 +101,28 @@ test("SABOTAGE — an unmeasured seat, and SPXLAGEAR=none, still price no equipm
   const r = spawnSync(process.execPath, ["-e", code], {env: {...process.env, SPXLAGEAR: "none"}, encoding: "utf8"});
   assert.equal(+r.stdout.trim().split("\n").pop(), 0, "with the gate off the piece is free again");
 });
+
+/* R17 (J135, Gemini PRO v8.76): Azalea vs Bravo, seed 13, turn 1. The Coach called Bull's Eye Bracers with "This line leaves
+   your board stronger" while the line burns the Bracers. Measured (`laSearch`'s terms): every attacking line, the rule
+   policy's included, ends the turn with the same three pieces gone (Blossom of Spring, Bolt'n Boots, the Bracers), so the
+   gear weight decides nothing here; the Bracers line wins on the Lace debuffs it leaves on Bravo (two Bloodrot Pox and an
+   Inertia, +3). The words now name that: debuffs on their hero, never "your board". */
+test("R17 J135 — a board won on debuffs left on the foe never says 'your board'", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("azalea", "bravo", 13, 0);
+  const e = S.SP.explain(g, 0, {search: true});
+  assert.equal(e.action && e.action.t, "activate", "the call is the Bracers' ability");
+  assert.equal(e.key, "laBoardFoe", "the reason names the debuffs on the foe");
+  assert.doesNotMatch(e.why, /your board/);
+  assert.match(e.why, /debuffs on their hero/);
+});
+test("R17 — the score's word-only terms: a debuff left on the foe is `made`, a piece of mine gone is `spent`", () => {
+  H.db();
+  const g = H.state({name: "Azalea"}, {name: "Kayo"}, {actor: 0, turnPlayer: 0, turn: 3});
+  const n = H.runOps(g, [["token", "bloodrot pox", 1, "foe"]], "Lace with Bloodrot");
+  assert.equal(SP.laEval(n, 0, g).made, 1, "Azalea's debuff on Kayo is made");
+  assert.equal(SP.laEval(n, 1, g).made, -1, "and the victim's own made is minus it");
+  const {root, end} = gearPair("kayo");
+  assert.equal(SP.laEval(end, 0, root).spent, 1, "a piece gone is spent, on any seat (words only)");
+  assert.equal(SP.laEval(end, 0, root).board, 0, "and the score is unchanged off the gate");
+});

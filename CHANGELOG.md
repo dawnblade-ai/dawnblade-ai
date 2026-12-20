@@ -1,3 +1,8 @@
+## v8.80 — R17, the Coach's board words (J135, J134)
+
+- **J135 measured:** Azalea vs Bravo, seed 13, turn 1: the Coach (and Sharp) call Bull's Eye Bracers over Death Dealer with "your board stronger" while the line burns the Bracers. The search's terms (`laSearch`): every attacking line, the rule policy's included, ends the turn with the same three pieces gone (Blossom of Spring, Bolt'n Boots, the Bracers), so the gear weight (`LA.gW`) decides nothing here and stays 1 (no A/B owed). The Bracers line wins on the Lace debuffs it leaves on Bravo (two Bloodrot Pox and an Inertia: +3 board) against the Death Dealer line's one more damage.
+- **The words:** `laEval` now carries two word-only terms (never scored): `made` (debuffs left on the foe, net) and `spent` (my equipment gone in the line). When the board term tops the call, the Coach says `laBoardFoe` ("leaves more of your debuffs on their hero") if the debuffs carry it, `laBoardSpend` ("spends some of your equipment, but what it puts on the board is worth more") if my gear fell, and "your board stronger" only otherwise. No move changes. Drills: `test/sharpboard.test.js` (the live J135 state, sabotaged: fails without the branch; the two terms).
+
 ## v8.79 — R16, the Gemini copy and UI sweep (J126–J130)
 
 - **J126:** the Coach's ringed card scrolls into view (`ui/table.js`, sideways only, once per call): Azalea's Death Dealer sat at x 372-452 of 393. Drive: `tools/ui-flow-drive.js` tutorial journey asserts the ring is on screen (sabotaged: fails without the scroll). `FLOW_VP=393x852` picks the drive's viewport.
