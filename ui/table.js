@@ -326,6 +326,8 @@ function Live(p){
   };
   const ctx = {
     seat: me, holder: J.waitingOn(state), legal: L, ui, tip: RT.tipOn,
+    /* QUICK PAY (J131): the Menu's switch; stored "0" keeps the payment's confirm button instead of playing the card on its own */
+    quickPay: (() => { const F = root.DawnUIFlow; try { return !(F && F.store(F.K_PAY) === "0"); } catch(e){ return true; } })(),
     defending: root.DawnPriority.canDeclareDefenders(state, me),
     game: {slotOf: game.slotOf, gearDef: game.gearDef}, paySum: J.paySum, art: [s.heroArt(0), s.heroArt(1)],
     /* HIT FOR is the DAMAGE STEP's own figure for the link in flight (v7.38, J30 + J24): `judge.linkNow` runs `linkPumps`

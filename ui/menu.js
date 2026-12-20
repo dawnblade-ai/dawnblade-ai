@@ -23,6 +23,9 @@ function Menu(p){
   var aud = root.DawnUIAudio, snd = useState(aud ? !aud.muted() : true), sound = snd[0], setSound = snd[1];
   var sp = useState(store(F().K_SPEED) || "standard"), speed = sp[0], setSpeed = sp[1];
   var co = useState(store(F().K_COACH) !== "0"), coach = co[0], setCoach = co[1];
+  var qp = useState(store(F().K_PAY) !== "0"), quick = qp[0], setQuick = qp[1];
+  /* QUICK PAY (J131, user 2026-12-20): off = an exact pitch waits for the Play button instead of playing the card on its own */
+  var toggleQuick = function(){ var on = !quick; store(F().K_PAY, on ? "1" : "0"); setQuick(on); };
   var note = useState(""), text = note[0], setText = note[1];
   var said = useState(""), msg = said[0], setMsg = said[1];
   var table = p.variant !== "title";
@@ -112,6 +115,7 @@ function Menu(p){
         <button class="mrow" data-tap data-b="row-sound" onClick=${toggleSound}><${Ico} n="sound"/><span class="t">Sound</span><${Switch} on=${sound}/></button>
         <div class="mrow sp"><div class="lh"><${Ico} n="speed"/><span class="t">Speed<small>Both players, the same speed</small></span></div>
           <div class="seg">${["standard", "quick", "instant"].map(function(v){ return html`<button class=${speed === v ? "on" : ""} data-tap data-b=${"speed-" + v} onClick=${function(){ pickSpeed(v); }}>${v[0].toUpperCase() + v.slice(1)}</button>`; })}</div></div>
+        <button class="mrow" data-tap data-b="row-quickpay" onClick=${toggleQuick}><${Ico} n="check"/><span class="t">Quick pay<small>${quick ? "Plays the card once your pitch covers it exactly" : "You press Play after you pitch"}</small></span><${Switch} on=${quick}/></button>
         ${table ? html`
           ${ranked ? null : html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){ setView("log"); }}><${Ico} n="log"/><span class="t">Game log<small>Practice tables only</small></span><${Ico} n="next" /></button>`}
           ${p.daily || ranked ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coachShown}/></button>`}

@@ -78,6 +78,25 @@ test("ONE TAP LESS: an exact pitch asks the table to play the card; no pitch, an
   assert.ok(sawExact && sawOver, "the seeds offered an exact and an over-payment: " + sawExact + "/" + sawOver);
 });
 
+test("QUICK PAY OFF (J131): with the Menu's switch off, an exact pitch keeps the Play button and never plays on its own", () => {
+  let saw = 0;
+  for(let seed = 1; seed <= 12 && !saw; seed++){
+    const st0 = deal("iyslander", "viserai", String(seed)), hand = modelOf(st0).hand.map(h => h.card), c = hand.find(x => x.cost >= 1 && x.cost <= 3 && J.legal(st0, { t: "play", uid: x.uid, from: "hand" }, 0) == null);
+    if(!c) continue;
+    const st = step(st0, { t: "play", uid: c.uid, from: "hand" });
+    const x = hand.find(h => h.uid !== c.uid && h.pitch === c.cost && J.legal(st, { t: "paySel", uid: h.uid }, 0) == null);
+    if(!x) continue;
+    const paid = step(st, { t: "paySel", uid: x.uid }), me = 0;
+    const off = T.model(env.DawnView.view(paid, me), { seat: me, holder: J.waitingOn(paid), legal: a => J.legal(paid, a, me), ui: {}, quickPay: false,
+      defending: false, game: { slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef }, paySum: J.paySum, art: [null, null], name: i => i === me ? "You" : "Foe", hitOf: () => null, wallOf: () => 0 });
+    assert.strictEqual(modelOf(paid).payAuto, true, "on by default");
+    assert.strictEqual(off.payAuto, false, "off: no payment on its own");
+    assert.ok(off.primary && off.primary.act && off.primary.act.t === "payConfirm", "off: the Play button confirms");
+    saw++;
+  }
+  assert.ok(saw, "a seed offered an exact payment");
+});
+
 test("the opponent's turn: the primary waits and nothing is ready; their hand is a count of backs, never faces", () => {
   let st = deal("iyslander", "viserai", "2");
   st = step(st, { t: "endTurn" });
