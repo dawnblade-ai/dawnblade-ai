@@ -229,12 +229,18 @@ const WALLLIVE_SEATS = ["lyath"];
    game 1.8 -> 1.2, lethal under-blocks 6 -> 6; 0 refusals, violations, stalls. Variants measured and left: the reorder alone
    139, the take-the-hit only with life to spare (hp after the hit >= twice the leak) 141. The other seats are unmeasured. */
 const LIVEKEEP_SEATS = ["blaze"];
+/* SPXKEEPPIECE (v8.73, R11c): in the spare-action fallback, a piece whose ability keeps it (Death Dealer) goes before one
+   whose cost spends it (Bull's Eye Bracers), `judge.abSpendsPiece`. Azalea's census (3 seeds, 96 games): of ~200 turns that
+   began with an empty arsenal and an arrow in hand, 76 opened on the Bracers, which loads the arrow and leaves Death Dealer
+   (load AND draw) nothing to load; with the gate, 1. MEASURED (tools/seatscreen.js azalea 12 4 SPXKEEPPIECE, TOURNEY_S0 0..84):
+   seeds 0-95, 1536 games, 809 -> 848 (-2, -1, +6, +9, -3, +21, +1, +8 by block of 192). The other seats are unmeasured. */
+const KEEPPIECE_SEATS = ["azalea"];
 const TAKE2_SEATS = ["iyslander", "bravo", "enigma", "kayo", "dorinthea", "blaze", "viserai"];
 const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate("SPXPAY"), idleOn = subGate("SPXIDLE"),
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS), keepPieceOn = seatGate("SPXKEEPPIECE", KEEPPIECE_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -1406,6 +1412,8 @@ function offenceBase(g, seat, o){
      ladder noise, and kept because "[Hero]'s call" shows this branch to the
      player. `judge.abPieceForRes` answers. */
   const w = (sd.gear || []).slice().sort(byUid)
+    /* A PIECE THAT STAYS GOES BEFORE ONE THAT SPENDS ITSELF (SPXKEEPPIECE, see KEEPPIECE_SEATS). */
+    .sort((x, y) => keepPieceOn(g, seat) ? (J.abSpendsPiece(g, seat, x.uid) ? 1 : 0) - (J.abSpendsPiece(g, seat, y.uid) ? 1 : 0) : 0)
     .filter(x => !J.abPieceForRes(g, seat, x.uid))
     /* AN ABILITY THAT WOULD LAND NOTHING IS NOT A SPARE ACTION (QA-B H-3, H-4).
        Uphold Tradition was turned up and paid for with no ward aura to take its
@@ -2490,7 +2498,12 @@ function lineOf(g, seat, a){
     case "boost": return a.yes ? "Boost it" : "Don't boost";
     case "fuse": return a.uid != null ? "Reveal " + nm(c) + " to fuse it" : "Don't fuse";
     case "charge": return a.uid != null ? "Charge " + nm(c) + " into your soul" : "Don't charge";
-    case "split": return "Play the " + (a.half === 1 ? "second" : a.half === 0 ? "first" : "both") + " half";
+    case "split": {   /* J115: name the half, from the printed "A // B" name */
+      const pc = (J.pendingOf(g) || {}).card, halves = String((pc && pc.name) || "").split(" // ");
+      if(a.half === "both") return "Meld both halves" + (pc ? " of " + pc.name : "");
+      const h = halves[a.half === 1 ? 1 : 0];
+      return h && halves.length === 2 ? "Play " + h : "Play the " + (a.half === 1 ? "second" : "first") + " half";
+    }
     case "addPay": return a.yes ? "Pay the extra cost" : "Don't pay the extra cost";
     case "xval": return "Make X " + a.x;
     case "discost": return "Discard " + nm(c) + " for the cost";

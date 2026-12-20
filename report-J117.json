@@ -1,0 +1,13 @@
+{
+  "_v": 3,
+  "at": "2026-12-20T02:41:42.302Z",
+  "kind": "screen",
+  "lens": "NEWBIE",
+  "note": "[GEMINI NEWBIE v8.71] Hand card readability & Coach highlight (393x852, commit ffe9d652): Taps: Title -> TUTORIAL -> Briar -> SIT DOWN AS BRIAR -> SHUFFLE UP -> START. Saw: Coach's call says 'Play Arcanic Shockwave', but all ready hand cards (80x112px) share the identical .cd.hand.ready.red style with no outline/badge marking the recommended card; card titles at 80x112px are illegible and partially covered by the top-left pitch badge (1). Expected: highlight/outline the card named by Coach's call so a newcomer doesn't have to hold every card to find it.",
+  "page": "play",
+  "_what": "Dawnblade playtest report (tools/judge-send.js)",
+  "appVer": "8.71",
+  "replay": null,
+  "screen": null,
+  "source": "gemini"
+}

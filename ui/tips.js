@@ -29,7 +29,7 @@ var TIPS = [
   {key: "reaction", title: "Reactions", cr: ["8.1.2a", "8.1.3a"],
     line: "A reaction is played during combat, after blocks. Attack reactions on your attack, defense reactions on theirs."},
   {key: "instant", title: "Instants", cr: ["8.1.6a"],
-    line: "An instant costs no action point. You can play it whenever you have priority."},
+    line: "An instant costs no action point. You can play it on either turn, whenever the game is waiting on you."},
   {key: "arsenal", title: "Your arsenal", cr: ["4.4.3b", "3.3.4"],
     line: "Put one card face down in your arsenal. You can play it later, even on their turn."},
   {key: "intellect", title: "Drawing back up", cr: ["4.4.3f"],
@@ -178,6 +178,11 @@ var PRIMER_GAP = "Your deck and theirs are the same list. Watch what the Coach p
    precon lists print no plan of their own). Each line names its evidence beside it; the numbers are the engine/sparring.js
    comment or CHANGELOG entry that ships the policy. T4b fills the other eight heroes. */
 var PLANS = {
+  azalea: {plan: [
+    /* SPXKEEPPIECE (sparring.js, KEEPPIECE_SEATS, R11c v8.73): Azalea's seat, seeds 0-95, 1536 games: 809 -> 848
+       (-2, -1, +6, +9, -3, +21, +1, +8 by block of 192) */
+    "With an empty arsenal, load your arrow with Death Dealer, which draws you a card and stays, and save Bull's Eye Bracers, which are gone after one use."],
+    mn: "Load with the bow, save the bracers."},
   arakni: {plan: [
     /* SPXDAGGER (sparring.js, "A SWING THAT KEEPS THE ACTION POINT"): Arakni's seat, 12 seeds, 192 games: 58 -> 87 wins */
     "Swing Mark of the Huntsman before the attack in your hand: its go again hands the action point back, so you get both.",
@@ -267,8 +272,7 @@ var PLANS = {
        (+13, +14, +10, +15 by block) */
     "When an attack lets you banish a card from your hand for its bonus, banish one you can still play from the banished zone: you keep the card and get the bonus."],
     mn: "Banish what still plays."}
-  /* no validated policy yet (honest gaps): azalea (R11b, v8.72: all 53 gates, seeds 0-11; best SPXPITCH3 98 -> 103, then
-     106 -> 100 at seeds 12-23: noise; LESSONS.md "R11b"), briar (R11a, v8.71: all 53 gates, seeds 0-11; best SPXPITCH3
+  /* no validated policy yet (honest gaps): briar (R11a, v8.71: all 53 gates, seeds 0-11; best SPXPITCH3
      +4, +4, +3, -4 over seeds 0-47, i.e. 613 -> 620 of 768; LESSONS.md "R11a") */
 };
 /* the primer's plan for a hero key: {plan: [lines], mn} or null (the gap) */

@@ -1,0 +1,13 @@
+{
+  "_v": 3,
+  "at": "2026-12-20T02:41:41.721Z",
+  "kind": "other",
+  "lens": "NEWBIE",
+  "note": "[GEMINI NEWBIE v8.71] Briar tutorial tips & jargon (393x852, commit ffe9d652): Checked ui/tips.js and live T1-T2 tips after Title -> TUTORIAL -> Briar. Saw: ui/tips.js has 14 First-Time tips (Action points, Pitch, Go again, Blocking, Equipment, Reactions, Instants, Arsenal, Drawing back up, Hero ability, Dominate, Overpower, Piercing, Phantasm) but zero tips explaining Briar's core mechanics (Embodiment, arcane damage, fusion). Also the Instants tip says 'whenever you have priority' without defining 'priority'. Expected: add brief plain-language tips when Embodiment, arcane, or fusion first appear, and replace 'priority' in Instants with plain wording (e.g. 'whenever it's your turn to act').",
+  "page": "play",
+  "_what": "Dawnblade playtest report (tools/judge-send.js)",
+  "appVer": "8.71",
+  "replay": null,
+  "screen": null,
+  "source": "gemini"
+}

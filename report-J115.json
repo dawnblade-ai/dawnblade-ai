@@ -1,0 +1,13 @@
+{
+  "_v": 3,
+  "at": "2026-12-20T02:41:39.859Z",
+  "kind": "screen",
+  "lens": "NEWBIE",
+  "note": "[GEMINI NEWBIE v8.71] Briar tutorial (393x852, commit ffe9d652): Taps: Title -> TUTORIAL -> Change your hero -> Briar -> SIT DOWN AS BRIAR -> SHUFFLE UP -> START -> play Burn Up // Shock (run 1) or Arcane Seeds // Life (run 2). Saw: Coach's call says 'Play the second half' / 'Play the first half' with reason 'Play the half you can play right now.' without naming the half (e.g. Shock / Arcane Seeds), and engine/sparring.js:2491 would read 'Play the both half' if melding. Run 1 also called Burn Up // Shock to 'pump this attack' during reactions. Expected: name the actual half title (e.g. 'Play Shock' / 'Play Arcane Seeds') and fix 'the both half' grammar.",
+  "page": "play",
+  "_what": "Dawnblade playtest report (tools/judge-send.js)",
+  "appVer": "8.71",
+  "replay": null,
+  "screen": null,
+  "source": "gemini"
+}

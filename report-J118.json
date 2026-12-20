@@ -1,0 +1,13 @@
+{
+  "_v": 3,
+  "at": "2026-12-20T02:41:42.787Z",
+  "kind": "screen",
+  "lens": "NEWBIE",
+  "note": "[GEMINI NEWBIE v8.71] Mobile 'CLICK' copy outside J114 & SP->Tutorial hero state (393x852, commit ffe9d652): Taps: Title -> SINGLE PLAYER -> Briar -> Back -> TUTORIAL -> Change your hero. Saw: (1) Tutorial mirror screen reads 'CLICK TO CHANGE >' and Hero Picker reads 'CLICK A CARD TO READ IT' on a 393x852 phone viewport (distinct from J114's ACTION POINTS tip). (2) Picking Briar in Single Player and tapping Back leaves Title as 'YOUR HERO: KAYO', so tapping TUTORIAL still starts Kayo vs Kayo. Expected: use 'TAP' wording on touch screens and either clarify that Tutorial picks its own hero or sync the hero pick.",
+  "page": "play",
+  "_what": "Dawnblade playtest report (tools/judge-send.js)",
+  "appVer": "8.71",
+  "replay": null,
+  "screen": null,
+  "source": "gemini"
+}
