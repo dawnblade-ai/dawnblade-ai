@@ -249,7 +249,8 @@ const KEEPAP_SEATS = [];
 /* SPXKEEPRES (R20, J138): the search does not overrule the rule policy to spend a piece of equipment whose cost destroys it
    for resources alone (`judge.abPieceForRes`: Blossom of Spring's "Destroy this: Gain {r}") when the rule policy's own
    move spends no such piece. Census (Azalea T1, foes azalea/bravo/kayo/viserai x seeds 0-19, 80 states): the search
-   activates it in 15, the rules in 0 (gW 2 still 14). A/B in CHANGELOG v8.83. */
+   activates it in 15, the rules in 0 (gW 2 still 14). A/B in CHANGELOG v8.83. Arakni (R29, `tools/abpair.js arakni
+   SPXKEEPRES 12`, every seat searching, seeds 0-23): off 76 + 76 = 152, on 72 + 79 = 151 of 384: noise, stays off. */
 const KEEPRES_SEATS = [];
 /* SPXKEEPSWING (R23, J158): the search does not overrule the rule policy's attack with "end your turn" (Bravo's T1 hold
    on Thunder Quake, 14 of 60 states; the held line keeps one card, deals no less: `b.d` {dealt 0, cards +1}). MEASURED, NOT

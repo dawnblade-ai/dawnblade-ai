@@ -1,3 +1,8 @@
+## v8.92 — R29, the A/B pair: one command for a seat-gate test; Arakni's Blossom of Spring measured
+
+- **`tools/abpair.js <hero> <GATE> [seeds=12]`** (IDEAS since R20): four `SPXLA=all tools/tourney.js` children in parallel (two halves x the gate off/on, `$TOURNEY_S0` the base), prints each half, the totals and a VERDICT against +5 of 384 with neither half negative (LESSONS.md "R20": one half alone is UNRESOLVED). Drill `test/abpair.test.js` over canned `WINS:` text (sabotaged red); never a real run in `npm test`.
+- **Arakni T2 "Activate Blossom of Spring | laSpendRes"** (13 of 80, the census's top gear burn; the rules swing Mark of the Huntsman): `node tools/abpair.js arakni SPXKEEPRES 12`: off 76 + 76 = 152, on 72 + 79 = 151 of 384. No win: the gate stays off, the Coach's words (`laSpendRes`, "works only once") stand. Engine change is a comment only.
+
 ## v8.91 — R28, the Coach's census reads turns 2 and 3; debuff calls name the debuffs
 
 - **`tools/coachcensus.js --turn N`** (IDEAS since R23): the hero's own Nth turn (game turn 2N-1; the counter counts both seats), reached by both seats playing the rule policy through `judge.reduce`, at the opening of the action phase. N=1 is byte-for-byte today's output. Drill `test/coachcensus.test.js` (sabotaged red). At T2/T3 the generic calls are already few (worst: Azalea 14 of 80 at T2, 11 at T3; most rows carry named keys since R20-R27).
