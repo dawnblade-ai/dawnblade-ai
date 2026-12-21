@@ -49,8 +49,9 @@ KNOWN NON-BUGS (do not file):
 - The Coach's call card (and its Menu toggle) shows only in the tutorial; a normal match has no Coach on screen, by design.
 - In Briar's tutorial the Coach sometimes swings before her go-again cards, against the plan's first line. Measured (v8.82): no
   weaker; the plan's second line and the Coach's words now name that exception.
-- In Azalea's tutorial the Coach sometimes spends Blossom of Spring on turn 1. Measured (v8.83, 768 games): keeping it is no
-  stronger; the Coach's words now say it works only once and what spending it buys.
+- In Azalea's tutorial the Coach sometimes spends Blossom of Spring on turn 1 (Arakni's on turn 2, over Mark of the Huntsman).
+  Measured (Azalea v8.83, 768 games; Arakni v8.92, 384): keeping it is no stronger; the Coach's words say it works only once
+  and what spending it buys.
 - In Bravo's tutorial the Coach sometimes ends turn 1 holding Thunder Quake. Measured (v8.86, 384 games): swinging is no
   stronger; the Coach's words now name the held swing and why ("Hold Thunder Quake and end your turn…").
 - In Bravo's tutorial the Coach sometimes swings Sledge of Anvilheim instead of playing Thunder Quake (or another card): its line
