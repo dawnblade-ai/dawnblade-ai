@@ -60,6 +60,9 @@ KNOWN NON-BUGS (do not file):
   Dealer. Measured (v8.87, 384 games): playing is no stronger; the words name the card, the damage given up and what is kept.
 - In Blaze's tutorial the Coach often opens turn 1 with Turn to Mindfire or Cindering Foresight instead of swinging Wounded Bull:
   arcane damage cannot be blocked, and the words say which card it starts ahead of and about how much more damage it lands (v8.90).
+  Since v8.94 a number is named only when it holds on three deals of the hidden cards; otherwise the words say "can land more
+  damage ... rests on the cards they hold" (Dash too). A number that is still off by the hidden cards is not a bug; a number
+  off on a board with nothing hidden that matters IS one.
 - The computer raises its armour first against any hit of 4 or more, even at full life on turn 1. Measured (v8.55): holding
   armour back on a hit it would survive loses games (life spent early is the same life; the armour keeps its hand for attacking).
 - The computer blocks with its best defenders even when that leaves cards it cannot pay for next turn (Iyslander, Bravo:
