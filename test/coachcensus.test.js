@@ -32,3 +32,19 @@ test("coachcensus: GENERIC names the search's own keys, not the worded exception
   ["laHit", "laKeep", "laSafe", "laBoard", "laBoardFoe"].forEach(k => assert.ok(C.GENERIC.test(k), k));
   ["laOverAP", "laOverAPHeld", "laOverAPRes", "laSpendRes", "endTurn", "attack"].forEach(k => assert.ok(!C.GENERIC.test(k), k));
 });
+
+test("coachcensus --turn 2 (R28): the hero's own SECOND turn, reached by both seats' rule policy", () => {
+  const C2 = require("../tools/coachcensus.js");
+  const {match} = require("../tools/selfplay.js");
+  const g = C2.reach(match("briar", "bravo", 0, 0), 2);
+  assert.ok(g, "a 2-turn game reaches the hero's second turn");
+  assert.equal(g.turn, 3, "the turn counter counts both seats: the hero's 2nd turn is game turn 3");
+  assert.equal(g.turnPlayer, 0);
+  assert.equal(g.phase, "action");
+  assert.equal(g.priority, 0);
+  assert.equal(C2.reach(match("briar", "bravo", 0, 0), 1).turn, 1, "N=1 is the dealt state");
+  const c = C2.census("briar", 2, 2);
+  assert.equal(c.turn, 2);
+  assert.equal(c.states + c.ended, 8, "every game is either measured on turn 2 or counted as ended");
+  assert.match(C2.lines(c)[0], /^briar T2: \d+ states, \d+ differ \(\d+ on a generic key\)/);
+});

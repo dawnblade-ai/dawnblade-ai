@@ -2521,6 +2521,10 @@ const CALL_WHY = {
   laBoard: "Play this now. By the end of the turn it leaves your board stronger, and that is worth more than holding the card.",
   laBoardFoe: "Play this now. By the end of the turn it leaves more of your debuffs on their hero, and that is worth more than holding the card.",   /* R17: the gain is the foe's tokens, not your board */
   laBoardFoeSpend: "Play this now. It spends some of your equipment, but the debuffs it leaves on their hero are worth more by the end of the turn.",   /* J147: debuffs bought with gear */
+  /* R28 (coachcensus --turn 2, Azalea): the debuffs, named (DEBUFF = what is on their hero at the end of this line that the
+     rules' line does not leave there; the same count-per-name diff as laBoardNamed's BOARD). */
+  laBoardFoeNamed: "Play this now. It ends the turn with DEBUFF on their hero, which the other way does not; that beats holding the card.",
+  laBoardFoeSpendNamed: "Play this now. It spends some equipment, but ends the turn with DEBUFF on their hero, which the other way does not.",
   /* J159 (Gemini PRO v8.84; R25): Prism's T1 board calls were generic ("leaves more on the board"). The search keeps the
      rules' line end too (`b.end0`), so the call names what its line leaves in play that the other does not (BOARD:
      Suraya, Archangel of Endless Hope off Halo of Illumination; Passing Mirage; Pierce Reality). */
@@ -2743,11 +2747,20 @@ function explainNow(g, seat, o){
     for(const x of names(n.la.end)){ const i = left.indexOf(x); if(i >= 0) left.splice(i, 1); else if(extra.indexOf(x) < 0) extra.push(x); }
     if(extra.length){ fill = {BOARD: extra.length === 1 ? extra[0] : extra.length === 2 ? extra.join(" and ") : extra[0] + ", " + extra[1] + " and more"};
       key = key === "laBoard" ? "laBoardNamed" : key === "laBoardEven" ? "laBoardEvenNamed" : "laBoardSpendNamed"; } }
+  /* AND WHEN THE DEBUFFS IT LEAVES CAN BE NAMED (R28): the foe's board entries this seat made (`madeBy`), the search's
+     line against the rules' line, on the first deal. */
+  if(!fill && /^laBoardFoe(|Spend)$/.test(key || "") && n.la && n.la.end && n.la.end0){
+    const foe = 1 - seat, names = e => ((e.sides && e.sides[foe] && e.sides[foe].board) || [])
+      .filter(b => b && b.card && b.madeBy === seat).map(b => b.card.name).filter(Boolean);
+    const left = names(n.la.end0), extra = [];
+    for(const x of names(n.la.end)){ const i = left.indexOf(x); if(i >= 0) left.splice(i, 1); else if(extra.indexOf(x) < 0) extra.push(x); }
+    if(extra.length){ fill = {DEBUFF: extra.length === 1 ? extra[0] : extra.length === 2 ? extra.join(" and ") : extra[0] + ", " + extra[1] + " and more"};
+      key = key === "laBoardFoe" ? "laBoardFoeNamed" : "laBoardFoeSpendNamed"; } }
   /* AND WHEN THE HAND STAYS HOME FOR A DEFENCE REACTION THAT STOPS THE HIT ALONE (SPXRXPLAN) */
   if(!a || a.t === "pass"){ if(n.rxPlan) key = "wallRxPlan"; }
   /* AND WHEN THE HAND STAYS HOME TO KEEP A NEXT TURN THAT PAYS FOR SOMETHING (SPXLIVEKEEP) */
   if(!a || a.t === "pass"){ if(n.liveKeep) key = "wallLiveKeep"; }
-  if(fill) return {action: a, key, why: CALL_WHY[key].replace(/GOCARD|GAIN|SWING|PLAY|DMG|KEPT|HOW|ZONE|BOARD/g, w => fill[w]), line: lineOf(g, seat, a)};
+  if(fill) return {action: a, key, why: CALL_WHY[key].replace(/GOCARD|GAIN|SWING|PLAY|DMG|KEPT|HOW|ZONE|BOARD|DEBUFF/g, w => fill[w]), line: lineOf(g, seat, a)};
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 

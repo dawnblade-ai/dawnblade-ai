@@ -112,9 +112,9 @@ test("R17 J135 — a board won on debuffs left on the foe never says 'your board
   const g = S.match("azalea", "bravo", 13, 0);
   const e = S.SP.explain(g, 0, {search: true});
   assert.equal(e.action && e.action.t, "activate", "the call is the Bracers' ability");
-  assert.equal(e.key, "laBoardFoe", "the reason names the debuffs on the foe");
+  assert.equal(e.key, "laBoardFoeNamed", "the reason names the debuffs on the foe (R28: by name)");
   assert.doesNotMatch(e.why, /your board/);
-  assert.match(e.why, /debuffs on their hero/);
+  assert.match(e.why, /with Bloodrot Pox and Inertia on their hero/);
 });
 test("R17 — the score's word-only terms: a debuff left on the foe is `made`, a piece of mine gone is `spent`", () => {
   H.db();
@@ -322,4 +322,24 @@ test("J159 J165 — a board call names what it leaves in play; the go-again exce
   const o = S.match("prism", "prism", 3, 0), eo = SP.explain(o, 0, {search: true});
   assert.equal(eo.key, "laOverAP");
   assert.equal((eo.why.match(/\bbut\b/g) || []).length, 1, eo.why);
+});
+
+/* R28 (`tools/coachcensus.js azalea 20 --turn 2`, the worst generic row on the hero's second turn): Azalea plays Lace
+   with Bloodrot where the rules activate Death Dealer, and the Coach said only "leaves more of your debuffs on their
+   hero". The call names the debuffs its line leaves that the rules' line does not (the foe's board, `madeBy` = this seat). */
+test("R28 — a debuff call names the debuffs it leaves on their hero, in 160 characters", () => {
+  const S = require("../tools/selfplay.js"), C = require("../tools/coachcensus.js");
+  const g = C.reach(S.match("azalea", "bravo", 7, 0), 2), e = SP.explain(g, 0, {search: true});
+  assert.equal(g.turn, 3);
+  assert.equal(e.line, "Play Lace with Bloodrot");
+  assert.equal(SP.moveLine(g, 0, SP.act(g, 0, {search: false})), "Activate Death Dealer");
+  assert.equal(e.key, "laBoardFoeNamed");
+  assert.match(e.why, /^Play this now\. It ends the turn with Bloodrot Pox on their hero, which the other way does not/);
+  const s = S.match("azalea", "bravo", 9, 0), es = SP.explain(C.reach(s, 2), 0, {search: true});
+  assert.equal(es.key, "laBoardFoeSpendNamed");
+  assert.match(es.why, /spends some equipment, but ends the turn with Bloodrot Pox and Frailty on their hero/);
+  for(const k of ["laBoardFoeNamed", "laBoardFoeSpendNamed"]){
+    const w = SP.CALL_WHY[k].replace(/DEBUFF/g, "Bloodrot Pox, Frostbite and more");
+    assert.ok(w.length <= 160, k + " is " + w.length);
+  }
 });
