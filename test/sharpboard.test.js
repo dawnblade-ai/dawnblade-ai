@@ -146,7 +146,7 @@ test("R21 — equipment spent either way is not named as this card's cost", () =
   assert.equal(SP.laWhy(b(1)), "laBoardSpend", "one more piece gone than the rule line: this card's cost");
   assert.equal(SP.laWhy(b(0)), "laBoardEven", "the same pieces gone: both openings spend it");
   assert.equal(SP.laWhy(b(-1)), "laBoardEven", "fewer pieces gone: never 'this spends'");
-  assert.match(SP.CALL_WHY.laBoardEven, /other way to start spends at least as much/);
+  assert.match(SP.CALL_WHY.laBoardEven, /spends no more of your equipment than the other way/);
   const S = require("../tools/selfplay.js");
   const g = S.match("prism", "prism", 5, 0);
   const e = S.SP.explain(g, 0, {search: true});
@@ -274,16 +274,36 @@ test("R25 — swinging instead of the rules' card names the card kept, its zone 
   assert.equal(e.line, "Swing Sledge of Anvilheim");
   assert.equal(SP.moveLine(g, 0, SP.act(g, 0, {search: false})), "Play Thunder Quake");
   assert.equal(e.key, "laKeepOver");
-  assert.match(e.why, /^Do this instead of playing Thunder Quake\..* lands as much damage and keeps Thunder Quake in your hand/);
+  assert.match(e.why, /^Do this instead of playing Thunder Quake: it lands as much damage and keeps that card in your hand/);
   assert.doesNotMatch(e.why, /PLAY|HOW|ZONE/);
   /* a line that gives up damage says so, and a card the line arsenals is not called "in your hand" (Kayo, seed 3) */
   const k = S.match("kayo", "kayo", 3, 0), ek = SP.explain(k, 0, {search: true});
   assert.equal(ek.key, "laKeepOver");
-  assert.match(ek.why, /lands about 2 less damage but keeps Pulping in your arsenal/);
+  assert.match(ek.why, /lands about 2 less damage but keeps that card in your arsenal/);
   /* the rules' card played later in the line: "before" (Bravo, seed 15) */
   const f = S.match("bravo", "bravo", 15, 0), ef = SP.explain(f, 0, {search: true});
   assert.equal(ef.key, "laKeepFirst");
   assert.match(ef.why, /^Do this before Cartilage Crush\./);
+});
+
+/* R27 (the census's worst generic row, Blaze T1: 32 of 80 calls on `laHit`): the Coach opens with arcane where the
+   rules swing Wounded Bull, and said only "lands the most damage". The call names the rules' opening and the margin
+   (`b.d.dealt`). J170 J171 J172 (Gemini NEWBIE v8.88): no la* line says "played out", and the named-board and
+   kept-card lines fit 160 characters with their longest names. */
+test("R27 J170 J171 J172 — a damage call names the rules' opening and the margin; the la* words are plain and short", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("blaze", "blaze", 9, 0), e = SP.explain(g, 0, {search: true});
+  assert.equal(e.line, "Play Turn to Mindfire");
+  assert.equal(SP.moveLine(g, 0, SP.act(g, 0, {search: false})), "Play Wounded Bull");
+  assert.equal(e.key, "laHitOver");
+  assert.match(e.why, /^Start with this rather than Wounded Bull\. By the end of your turn this way lands about [1-9] more damage/);
+  assert.doesNotMatch(e.why, /PLAY|DMG/);
+  for(const [k, s] of Object.entries(SP.CALL_WHY)) if(/^la/.test(k)) assert.doesNotMatch(s, /played out/i, k);
+  const long = {BOARD: "Suraya, Archangel of Endless Hope", PLAY: "Fyendal's Fighting Spirit", ZONE: "arsenal", HOW: "about 2 less damage but", DMG: "6"};
+  for(const k of ["laBoardNamed", "laBoardEvenNamed", "laBoardSpendNamed", "laKeepOver", "laHitOver"]){
+    const s = SP.CALL_WHY[k].replace(/BOARD|PLAY|ZONE|HOW|DMG/g, w => long[w]);
+    assert.ok(s.length <= 160, k + " is " + s.length + ": " + s);
+  }
 });
 
 /* J159 (Gemini PRO v8.84): Prism's T1 board calls said only "leaves more on the board". The search keeps the rules' line
@@ -294,7 +314,7 @@ test("J159 J165 — a board call names what it leaves in play; the go-again exce
   const g = S.match("prism", "prism", 5, 0), e = SP.explain(g, 0, {search: true});
   assert.equal(e.line, "Play Passing Mirage");
   assert.equal(e.key, "laBoardEvenNamed");
-  assert.match(e.why, /ends the turn with Passing Mirage in play, which the other way does not\./);
+  assert.match(e.why, /ends the turn with Passing Mirage in play, which the other way does not, and spends no more of your equipment\./);
   assert.doesNotMatch(e.why, /Suraya|BOARD/, "Suraya is in play at the end of both lines");
   const h = S.match("prism", "prism", 12, 0), eh = SP.explain(h, 0, {search: true});
   assert.equal(eh.line, "Activate Halo of Illumination");

@@ -2512,19 +2512,26 @@ const CALL_WHY = {
   endTurn: "End your turn. Nothing worth doing is left.",
   endTurnKeep: "End your turn. What you could still play is worth more held back than spent now.",
   endTurnIdle: "End your turn. What you could still play or use would land nothing right now, so it stays where it is.",
-  laHit: "Start with this. Play each opening out to the end of your turn and this one lands the most damage once they block.",
-  laBoard: "Play this now. Played out, this leaves your board stronger once the turn is over, and that is worth more than holding the card.",
-  laBoardFoe: "Play this now. Played out, this leaves more of your debuffs on their hero once the turn is over, and that is worth more than holding the card.",   /* R17: the gain is the foe's tokens, not your board */
-  laBoardFoeSpend: "Play this now. Played out, this spends some of your equipment, but the debuffs it leaves on their hero are worth more once the turn is over.",   /* J147: debuffs bought with gear */
+  laHit: "Start with this. Of every way to open, it lands the most damage by the end of your turn, after their blocks.",
+  /* R27 (the census's worst generic row: Blaze T1, 32 of 80 calls on laHit): the search opens with arcane (Turn to Mindfire,
+     Cindering Foresight) where the rules swing Wounded Bull or Fyendal's Fighting Spirit, and its line lands 1-6 more
+     (`b.d.dealt`). The call names the rules' opening (PLAY; "rather than" holds whether the line plays it later or not)
+     and the margin (DMG). Blaze's primer is all defence, so nothing here breaks it: words, not an A/B. */
+  laHitOver: "Start with this rather than PLAY. By the end of your turn this way lands about DMG more damage, after their blocks.",
+  laBoard: "Play this now. By the end of the turn it leaves your board stronger, and that is worth more than holding the card.",
+  laBoardFoe: "Play this now. By the end of the turn it leaves more of your debuffs on their hero, and that is worth more than holding the card.",   /* R17: the gain is the foe's tokens, not your board */
+  laBoardFoeSpend: "Play this now. It spends some of your equipment, but the debuffs it leaves on their hero are worth more by the end of the turn.",   /* J147: debuffs bought with gear */
   /* J159 (Gemini PRO v8.84; R25): Prism's T1 board calls were generic ("leaves more on the board"). The search keeps the
      rules' line end too (`b.end0`), so the call names what its line leaves in play that the other does not (BOARD:
      Suraya, Archangel of Endless Hope off Halo of Illumination; Passing Mirage; Pierce Reality). */
-  laBoardNamed: "Play this now. Played out, this ends the turn with BOARD in play, which the other way does not, and that is worth more than holding the card.",
-  laBoardEvenNamed: "Play this now. The other way to start spends at least as much of your equipment, and played out, this one ends the turn with BOARD in play, which the other way does not.",
-  laBoardSpendNamed: "Play this now. Played out, this spends some of your equipment, but it ends the turn with BOARD in play, which the other way does not.",
-  laBoardEven: "Play this now. The other way to start spends at least as much of your equipment, and played out, this one leaves more on the board by the end of the turn.",   /* R21: gear spent either way */
-  laBoardSpend: "Play this now. Played out, this spends some of your equipment, but what it puts on the board is worth more by the end of the turn.",   /* R17: your gear left the arena in the line */   /* J103: never claims the played card itself stays */
-  laSafe: "Start with this. Played out to the end of your turn, it costs you the least life of any opening.",
+  laBoardNamed: "Play this now. It ends the turn with BOARD in play, which the other way does not, and that is worth more than holding the card.",
+  /* J171 (Gemini NEWBIE v8.88): 197 characters with Suraya, 4 lines at 375x548. What BOARD does is card text, which the
+     AI never reads, so the line stays a name, shorter. */
+  laBoardEvenNamed: "Play this now. It ends the turn with BOARD in play, which the other way does not, and spends no more of your equipment.",
+  laBoardSpendNamed: "Play this now. It spends some of your equipment, but ends the turn with BOARD in play, which the other way does not.",
+  laBoardEven: "Play this now. It leaves more on the board by the end of the turn, and spends no more of your equipment than the other way.",   /* R21: gear spent either way */
+  laBoardSpend: "Play this now. It spends some of your equipment, but what it puts on the board is worth more by the end of the turn.",   /* R17: your gear left the arena in the line */   /* J103: never claims the played card itself stays */
+  laSafe: "Start with this. Of every way to open, it costs you the least life by the end of your turn.",
   /* R19 J140: the primer's exception. J151 (Gemini NEWBIE v8.82): name the go-again card held back and what this order
      buys (GOCARD, GAIN: `explainNow` fills them from the search's own reason), never "this line". */
   /* R20 (J138, Gemini PRO v8.77): the search spends a piece whose cost destroys it for a resource alone (Blossom of Spring)
@@ -2539,21 +2546,22 @@ const CALL_WHY = {
      go-again words won and "it works only once" was lost. Both are said. */
   laOverAPRes: "Spend it now, before GOCARD. It works only once, and go-again cards usually come first, but this order GAIN by the end of your turn.",
   laOverAPResHeld: "Spend it now instead of leading with GOCARD. It works only once, and go-again cards usually come first, but this way GAIN by the end of your turn.",
-  laKeep: "Start with this. Played out to the end of your turn, it keeps more cards in hand for their swing back.",
+  laKeep: "Start with this. By the end of your turn it keeps more cards in hand for their swing back.",
   /* R25 (the census's Bravo T1 row, 13 of 60 states): the search swings Sledge of Anvilheim (or plays another card) where
      the rules play Thunder Quake, Debilitate, Chokeslam or Cartilage Crush, and its line keeps that card in hand
      (`b.d`: dealt 0..+1, cards +1). The primer says nothing about offence, so the call names the card kept (PLAY) and the
      damage (HOW); a line that still plays the rules' card later says "before" it (`laKeepFirst`). */
-  laKeepOver: "Do this instead of playing PLAY. Played out to the end of your turn, it lands HOW keeps PLAY in your ZONE for their turn and your next.",
-  laKeepFirst: "Do this before PLAY. Played out to the end of your turn, this order keeps more cards in your hand for their swing back.",
-  laHold: "Stop here and keep the rest. Played out, every card you could still play costs you more than it earns.",
+  /* J170 (Gemini NEWBIE v8.88): 171 characters, 4 lines at 375x548; J172: "played out" is our idiom, not the game's. */
+  laKeepOver: "Do this instead of playing PLAY: it lands HOW keeps that card in your ZONE for their turn and your next.",
+  laKeepFirst: "Do this before PLAY. By the end of your turn this order keeps more cards in your hand for their swing back.",
+  laHold: "Stop here and keep the rest. Every card you could still play costs you more than it earns.",
   /* R23 (J158, Gemini PRO v8.84): the rules would swing SWING; the search holds and keeps a card for no less damage.
      A/B'd (SPXKEEPSWING, Bravo's seat, every seat searching, seeds 0-23: 238 -> 238 of 384), so the hold stays. */
   laHoldPlay: "Hold PLAY and end your turn. Playing it adds only about DMG more damage; holding keeps KEPT ready for their turn.",
   laHoldPlayEven: "Hold PLAY and end your turn. Playing it adds no extra damage over ending now; holding keeps KEPT ready for their turn.",
   laHoldSwing: "Hold SWING and end your turn. Swung now, it costs you more cards than it costs them to block, and your hand is worth more as blocks on their turn.",
-  laBlock: "Block with this. Play each wall out through their turn and yours, and this one leaves you best off.",
-  laTake: "Take the rest of this hit. Played out through their turn and yours, the cards you keep are worth more than the life they would save.",
+  laBlock: "Block with this. Of every way to block, it leaves you best off over their turn and yours.",
+  laTake: "Take the rest of this hit. Over their turn and yours, the cards you keep are worth more than the life they would save.",
   pass: "Nothing you hold is worth playing right now."
 };
 const BY_TYPE = {addPay: "addPayNo"};
@@ -2723,6 +2731,10 @@ function explainNow(g, seat, o){
               HOW: dl >= 0.5 ? "more damage and" : dl > -0.5 ? "as much damage and" : "about " + Math.round(-dl) + " less damage but"};
       key = "laKeepOver"; }
     else if(pc && gone === "played"){ fill = {PLAY: nm(pc)}; key = "laKeepFirst"; } }
+  /* AND WHEN THE DAMAGE IS MORE THAN THE RULES' OPENING (R27, Blaze T1): name the rules' card and the margin. */
+  if(!fill && key === "laHit" && n.la && n.la.d && n.a0 && n.a0.t !== "endTurn" && a && a.uid !== n.a0.uid && (n.la.d.dealt || 0) >= 0.5){
+    const pc = cardIn(g.sides[seat], n.a0.uid);
+    if(pc){ fill = {PLAY: nm(pc), DMG: String(Math.max(1, Math.round(n.la.d.dealt)))}; key = "laHitOver"; } }
   /* AND WHEN THE BOARD IT LEAVES CAN BE NAMED (J159): what the search's line has in play at the end of the turn that the
      rules' line has not, on the first deal (names, each counted). */
   if(!fill && /^laBoard(|Even|Spend)$/.test(key || "") && n.la && n.la.end && n.la.end0){
