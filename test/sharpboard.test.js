@@ -300,10 +300,35 @@ test("R27 J170 J171 J172 — a damage call names the rules' opening and the marg
   assert.doesNotMatch(e.why, /PLAY|DMG/);
   for(const [k, s] of Object.entries(SP.CALL_WHY)) if(/^la/.test(k)) assert.doesNotMatch(s, /played out/i, k);
   const long = {BOARD: "Suraya, Archangel of Endless Hope", PLAY: "Fyendal's Fighting Spirit", ZONE: "arsenal", HOW: "about 2 less damage but", DMG: "6"};
-  for(const k of ["laBoardNamed", "laBoardEvenNamed", "laBoardSpendNamed", "laKeepOver", "laHitOver"]){
+  for(const k of ["laBoardNamed", "laBoardEvenNamed", "laBoardSpendNamed", "laKeepOver", "laHitOver", "laHitMore"]){
     const s = SP.CALL_WHY[k].replace(/BOARD|PLAY|ZONE|HOW|DMG/g, w => long[w]);
     assert.ok(s.length <= 160, k + " is " + s.length + ": " + s);
   }
+});
+
+/* R31 (J177, Gemini PRO v8.90): "about N more damage" was ONE masked deal. Dash vs Bravo, seed 4: the call said "about 7
+   more", and on the real state the line lands no more than the rules' Zero to Sixty. A number is named only when the
+   margin holds on `LA.hitDeals` more deals; here it does not, so the call names the rules' card and no number. The
+   sabotage (no extra deals) brings the overclaim back. Blaze seed 9 still names its number (it holds on every deal). */
+test("R31 J177 — a damage margin is named only when it holds on more than one deal", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("dash", "bravo", 4, 0), e = SP.explain(g, 0, {search: true});
+  const a0 = SP.act(g, 0, {search: false});
+  assert.equal(SP.moveLine(g, 0, a0), "Play Zero to Sixty");
+  assert.equal(e.key, "laHitMore");
+  assert.match(e.why, /^Start with this rather than Zero to Sixty\. This way can land more damage .* rests on the cards they hold\.$/);
+  assert.doesNotMatch(e.why, /\d/);
+  assert.deepEqual(SP.laHitMargins(g, 0, a0, e.action, 1, 0, g), [0], "on the real state the line lands no more");
+  const more = SP.laHitMargins(g, 0, a0, e.action, SP.LA.hitDeals, SP.LA.dets);
+  assert.ok(more && more.some(x => x < 0.5), "some extra deal breaks the margin: " + more);
+  const keep = SP.LA.hitDeals;
+  try { SP.LA.hitDeals = 0;
+    const s = SP.explain(S.match("dash", "bravo", 4, 0), 0, {search: true});
+    assert.equal(s.key, "laHitOver", "with no extra deals the one-deal margin is named (the overclaim)");
+    assert.match(s.why, /about 7 more damage/);
+  } finally { SP.LA.hitDeals = keep; }
+  const b = SP.explain(S.match("blaze", "blaze", 9, 0), 0, {search: true});
+  assert.equal(b.key, "laHitOver");
 });
 
 /* J159 (Gemini PRO v8.84): Prism's T1 board calls said only "leaves more on the board". The search keeps the rules' line

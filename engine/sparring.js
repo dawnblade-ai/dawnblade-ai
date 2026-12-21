@@ -1916,6 +1916,7 @@ const LA = {
   bH: envOf("SPXLA_BH") || "own",           /* block rollouts: "next" to this seat's next decision; "own" through its next turn */
   blockN: envOf("SPXLA_BN") !== "" ? +envOf("SPXLA_BN") : 4,      /* block sets kept besides the rules' and taking it */
   bW: envOf("SPXLA_BW") !== "" ? +envOf("SPXLA_BW") : 1,     /* SPXLABOARD: life-points per board point */
+  hitDeals: envOf("SPXLA_HD") !== "" ? +envOf("SPXLA_HD") : 2,   /* R31: extra deals a named damage margin must hold on (words only) */
   gW: envOf("SPXLA_GW") !== "" ? +envOf("SPXLA_GW") : 1,     /* SPXLAGEAR: board points per piece of equipment lost */
   stepCap: 400,       /* per rollout */
   budget: envOf("SPXLA_B") !== "" ? +envOf("SPXLA_B") : 300,  /* engine steps per BLOCK decision, all rollouts together; over it, A0 stands */
@@ -2103,6 +2104,28 @@ function laSearch(g, seat, a0){
     if(cands.length >= 2){ const b = Math.floor(spent / 10) * 10; LA.stats.hist[b] = (LA.stats.hist[b] || 0) + 1; }
     if(best) LA.stats.overruled++;
   }
+}
+/* THE DAMAGE MARGIN ON MORE DEALS (R31, J177): line `a` minus line `a0`, damage dealt by the end of the turn, on masked
+   deals k0..k0+deals-1 (never the deals the search already scored). Words only (`explain`), never a move. -> [margin per
+   deal] or null (an illegal line or a rollout over budget). `root` (tools and drills only) replays on a given state, e.g.
+   the real one, to measure the words against the truth. */
+function laHitMargins(g, seat, a0, a, deals, k0, root){
+  const out = [], keep = IN_SEARCH; IN_SEARCH = true;
+  try {
+    for(let k = 0; k < deals; k++){
+      const r0 = root || laMask(g, seat, (k0 || 0) + k), d = [];
+      for(const c of [a0, a]){
+        const s1 = J.reduce(r0, c, seat);
+        if(s1.error) return null;
+        const r = laRollout(s1.state, seat, r0, 0, null, null, LA.budgetOwn);
+        if(!r.done) return null;
+        d.push(laEval(r.n, seat, r0).dealt);
+      }
+      out.push(d[1] - d[0]);
+      if(root) break;
+    }
+  } finally { IN_SEARCH = keep; }
+  return out;
 }
 /* WHY THE SEARCH OVERRULED THE RULES, in the coach's voice: the term of the
    score that moved most between its line and the rule policy's. */
@@ -2519,6 +2542,7 @@ const CALL_WHY = {
      (`b.d.dealt`). The call names the rules' opening (PLAY; "rather than" holds whether the line plays it later or not)
      and the margin (DMG). Blaze's primer is all defence, so nothing here breaks it: words, not an A/B. */
   laHitOver: "Start with this rather than PLAY. By the end of your turn this way lands about DMG more damage, after their blocks.",
+  laHitMore: "Start with this rather than PLAY. This way can land more damage by the end of your turn, but that rests on the cards they hold.",
   laBoard: "Play this now. By the end of the turn it leaves your board stronger, and that is worth more than holding the card.",
   laBoardFoe: "Play this now. By the end of the turn it leaves more of your debuffs on their hero, and that is worth more than holding the card.",   /* R17: the gain is the foe's tokens, not your board */
   laBoardFoeSpend: "Play this now. It spends some of your equipment, but the debuffs it leaves on their hero are worth more by the end of the turn.",   /* J147: debuffs bought with gear */
@@ -2736,10 +2760,17 @@ function explainNow(g, seat, o){
               HOW: dl >= 0.5 ? "more damage and" : dl > -0.5 ? "as much damage and" : "about " + Math.round(-dl) + " less damage but"};
       key = "laKeepOver"; }
     else if(pc && gone === "played"){ fill = {PLAY: nm(pc)}; key = "laKeepFirst"; } }
-  /* AND WHEN THE DAMAGE IS MORE THAN THE RULES' OPENING (R27, Blaze T1): name the rules' card and the margin. */
+  /* AND WHEN THE DAMAGE IS MORE THAN THE RULES' OPENING (R27, Blaze T1): name the rules' card and the margin. R31 (J177,
+     Gemini PRO v8.90): the margin was ONE masked deal; replayed on the real state, Dash's T1 number was exact 14 of 39 and
+     no gain at all 5 of 39. A number is named only when the margin holds on `LA.hitDeals` more deals (the smallest one,
+     rounded); otherwise the call says "more damage" and that it rests on what they hold (`laHitMore`). Words only: the
+     move is the search's, unchanged. */
   if(!fill && key === "laHit" && n.la && n.la.d && n.a0 && n.a0.t !== "endTurn" && a && a.uid !== n.a0.uid && (n.la.d.dealt || 0) >= 0.5){
     const pc = cardIn(g.sides[seat], n.a0.uid);
-    if(pc){ fill = {PLAY: nm(pc), DMG: String(Math.max(1, Math.round(n.la.d.dealt)))}; key = "laHitOver"; } }
+    if(pc){
+      const more = laHitMargins(g, seat, n.a0, a, LA.hitDeals, LA.dets), all = more && [n.la.d.dealt].concat(more);
+      if(all && all.every(x => x >= 0.5)){ fill = {PLAY: nm(pc), DMG: String(Math.max(1, Math.round(Math.min.apply(null, all))))}; key = "laHitOver"; }
+      else { fill = {PLAY: nm(pc)}; key = "laHitMore"; } } }
   /* AND WHEN THE BOARD IT LEAVES CAN BE NAMED (J159): what the search's line has in play at the end of the turn that the
      rules' line has not, on the first deal (names, each counted). */
   if(!fill && /^laBoard(|Even|Spend)$/.test(key || "") && n.la && n.la.end && n.la.end0){
@@ -2765,5 +2796,5 @@ function explainNow(g, seat, o){
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 
-return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, laWhy, boardVal, explain, moveLine: lineOf, costOf, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
+return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, laWhy, laHitMargins, boardVal, explain, moveLine: lineOf, costOf, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};
 });

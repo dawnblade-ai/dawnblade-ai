@@ -15293,3 +15293,7 @@ J145/J148/J150 (Gemini and the 375x548 drive) were each a few pixels, and each s
 ## R30 — the look-back (v8.93, 2026-12-21): the clipped Coach reason opens on tap; the Rule-open tip clears the bar
 
 Chromium's `scrollHeight` under `-webkit-line-clamp` equals `clientHeight`: a "is it clipped" test must lift the clamp (inline style) and measure, then restore. A label that adds a line to a card in the rail costs height the pill does not have (first try ran the rail 7 px over it): lay it over the last line. A flat number in a max-height (44) drifts from the token (`--h-bout` 52): use the token. J174 refuted by the existing states4 drill; J175 was real (the Rule-open case was measured for the heading, never for the bar).
+
+## R31 — engine 1 (v8.94, 2026-12-21): a damage number the Coach names must hold on more than one deal
+
+The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (measured), but a NUMBER read off it is one deal's luck. Before naming a margin in words, replay both lines on a few more deals (`laHitMargins`, deals the search did not score) and name the smallest; if any deal breaks it, say the gain rests on what they hold. Measure words against the truth with `laHitMargins(g, seat, a0, a, 1, 0, g)` (root = the real state; tools and drills only, never the Coach). Dash T1 overclaims 12 of 22 -> 0 of 14.
