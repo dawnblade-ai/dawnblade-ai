@@ -15274,3 +15274,8 @@ J145/J148/J150 (Gemini and the 375x548 drive) were each a few pixels, and each s
 - **The rules' line end is worth keeping (`b.end0`).** A board call can name what its line has in play that the other has not (a multiset diff of board names): Suraya appears in BOTH lines in some Prism states, so naming the search's whole board would have lied.
 - **`test/explain.test.js` scans for literal key strings**: build a key by concatenation (`key + "Named"`) and the drill says it has no site. Write each key out.
 - **Census, all heroes, generic calls:** 319 -> 181. Next most generic: Blaze 32, Dash 26, Dorinthea 23, Gravy 21 (`node tools/coachcensus.js all 20`).
+
+## R27 — the Coach names the opening it beats (v8.90, 2026-12-21): Blaze T1, J170, J171, J172
+- **One sentence shape covered four heroes' rows.** Blaze's 32 generic `laHit` calls (arcane openings over Wounded Bull) had the same cure as Dash's, Dorinthea's and Boltyn's: name the rules' opening (`n.a0`) and the margin (`b.d.dealt`). "Start with this rather than X" is true whether or not the line plays X later, so no `laGoneTo` branch (and no wrong "before" when X is gear that stays in play). Census, all heroes, generic calls: 181 -> 35.
+- **Fit-test the words with the LONGEST fills, in a drill.** `laKeepOver` named the card twice; with Fyendal's Fighting Spirit it was 174 characters (4 lines at 375x548). The drill fills each named key with the pool's longest names and asserts <= 160; the second name is now "that card".
+- **J172's line:** "played out" is our idiom, gone from every la* reason. Game vocabulary (arsenal, go again, pitch, action point) stays: it is printed on the cards (CEO default).
