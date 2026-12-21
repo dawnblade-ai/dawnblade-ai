@@ -57,6 +57,8 @@ KNOWN NON-BUGS (do not file):
   lands as much damage and keeps that card (v8.88); the words name the card kept and where ("in your arsenal").
 - In Azalea's tutorial the Coach sometimes ends turn 1 instead of playing Read the Glide Path, Scout the Periphery or Death
   Dealer. Measured (v8.87, 384 games): playing is no stronger; the words name the card, the damage given up and what is kept.
+- In Blaze's tutorial the Coach often opens turn 1 with Turn to Mindfire or Cindering Foresight instead of swinging Wounded Bull:
+  arcane damage cannot be blocked, and the words say which card it starts ahead of and about how much more damage it lands (v8.90).
 - The computer raises its armour first against any hit of 4 or more, even at full life on turn 1. Measured (v8.55): holding
   armour back on a hit it would survive loses games (life spent early is the same life; the armour keeps its hand for attacking).
 - The computer blocks with its best defenders even when that leaves cards it cannot pay for next turn (Iyslander, Bravo:
