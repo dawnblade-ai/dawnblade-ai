@@ -378,3 +378,4 @@ draft, ranked 4- and 8-player tournaments, casual public lobbies with every mode
 of the single-player version. Also 2026-12-12 (user): the Dummy leaves the game; every hero gets a TUTORIAL (a mirror match with extra text, the log,
 the coach, and heuristics and mnemonics from the best strategies found); keep perfecting the AI in every matchup, explore deeper strategies and
 win conditions, and prepare new players for ranked. The torch is handed over for the week; testing goes through the inbox. PART 5's tutorial track.
+2026-12-21 (user, a real Enigma game via the inbox, J182, v8.91): "Should manifest muscle get +1 from the aura creation or only tokens count? Please double check. Also id like to turn off the auto pitch feature" — planned R31/R32 (QUEUE.md HANDOFF 181): a rules check against the pinned card text, and a per-device "ask before paying" switch in the Menu (CEO default: default on as today, user may overrule).
