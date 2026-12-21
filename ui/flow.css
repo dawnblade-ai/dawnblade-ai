@@ -548,7 +548,7 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 .tut-tip .ln{font:600 14px/44px var(--f-text);color:var(--ink-2);padding:0 6px;min-width:44px;background:none;border:0}
 .tut-tip .got{height:44px;padding:0 18px;border-radius:10px;background:var(--mat-2);color:var(--ink-1);border:0;font:800 16px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em}
 /* R26 (J164; 375x548): Rule's CR quotes made the card taller than the room above its anchor, so it grew off the TOP of the screen and hid its FIRST TIME label and heading. The card is capped to the room under the bout header and is a column: label, heading and buttons stay put, the quotes scroll inside (from the top) */
-.stage.fl.ov .tut-tip{display:flex;flex-direction:column;max-height:calc(100% - max(300px,46%) - 44px)}
+.stage.fl.ov .tut-tip{display:flex;flex-direction:column;max-height:calc(100% - max(300px,46%) - var(--h-bout) - 6px)}   /* R30 (J175): the tip's top clears the bout header by 6 px with Rule open too (it was a flat 44) */
 .tut-tip>*{flex:none}
 .tut-tip .rules{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .tut-tip .rule{margin-top:8px;padding:8px 10px;border-left:3px solid var(--brass-lo);background:rgba(0,0,0,.2);font:var(--t-small);color:var(--ink-1)}
@@ -620,6 +620,15 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
      2 px higher, the card gives back 4 px, and the reason stops at 3 lines (an ellipsis), so it always clears the pill by 6 px */
   .stage.fl.ov .tut-rail{top:calc(var(--h-bout) + 4px)}
   .tut-coach p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+  /* R30: a tap opens the whole reason; the card then scrolls inside the room above the phase pill (142 px) rather than running over it */
+  .tut-coach[data-more]{cursor:pointer}
+  .tut-coach[data-open] p{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
+  .stage.fl.ov .tut-rail .tut-coach[data-open]{max-height:calc(138px - var(--h-bout) - 4px);overflow-y:auto}
+  .stage.fl.ov .tut-rail:has(.tut-coach[data-open]) .tut-log{display:none}   /* the log strip steps aside while the reason is open: that is the room it needs */
+  /* the label sits over the end of the last line (an ellipsis lies there anyway), so it adds no height: the rail still clears the pill */
+  .tut-coach[data-more]{position:relative}
+  .tut-coach .more{position:absolute;right:8px;bottom:4px;padding-left:14px;background:linear-gradient(90deg,transparent,rgba(10,14,16,.96) 12px);font:700 11px/16px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+  .tut-coach[data-open] p{padding-bottom:14px}
   .tut-coach .k{display:inline;margin-right:6px}
   .tut-coach b{display:inline;margin-top:0}
 }

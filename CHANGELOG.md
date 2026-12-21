@@ -1,3 +1,9 @@
+## v8.93 — R30, the look-back: the Coach's clipped reason opens on tap; the Rule-open tip clears the bar
+
+- **J167 / J170 / J178 (the 3-line clamp, three Gemini rounds):** on a short phone (max-height 600) the reason still stops at three lines, but a tap on the Coach's call opens ALL of it and a second tap folds it; a brass "more" label shows only while text is really clipped (it lies over the last line, so it adds no height and the rail still clears the pill). Open, the log strip steps aside and the card scrolls inside the room above the pill. New `CoachCall` in `ui/app.js`; CSS under `ui/flow.css`'s R22 block. Drive: `tools/ui-flow-drive.js` tutorial at `FLOW_VP=375x548` feeds J178's worst reason (201 chars) through the explain reader, asserts clipped, tap opens (`clientHeight >= natural`), rail + 4 px above the pill, tap folds (RED first: no label). Chromium caps `scrollHeight` under a line clamp, so natural height is measured with the clamp lifted.
+- **J175 REAL:** the Rule-open tip's top sat at 44 px, 8 px into the 52 px bout header (its max-height subtracted a flat 44). Now `var(--h-bout) + 6px`; the drive asserts it on every tip opened with Rule (RED first, 5 tips).
+- **J174 REFUTED:** `tools/ui-drive.js --only states4` ("pill clear of the band", also forced) passes on all four phones in both engines.
+
 ## v8.92 — R29, the A/B pair: one command for a seat-gate test; Arakni's Blossom of Spring measured
 
 - **`tools/abpair.js <hero> <GATE> [seeds=12]`** (IDEAS since R20): four `SPXLA=all tools/tourney.js` children in parallel (two halves x the gate off/on, `$TOURNEY_S0` the base), prints each half, the totals and a VERDICT against +5 of 384 with neither half negative (LESSONS.md "R20": one half alone is UNRESOLVED). Drill `test/abpair.test.js` over canned `WINS:` text (sabotaged red); never a real run in `npm test`.

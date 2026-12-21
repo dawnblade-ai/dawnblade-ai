@@ -20,7 +20,7 @@
    Advanced > Website Data, remove the site.
    ============================================================ */
 "use strict";
-const VER = "8.92"; /* STAMPED by tools/ui-data.js from APP_VER — do not edit by hand */
+const VER = "8.93"; /* STAMPED by tools/ui-data.js from APP_VER — do not edit by hand */
 const PREFIX = "dawnblade-";
 const CACHE = PREFIX + VER;
 const CDN_HOSTS = ["cdn.jsdelivr.net", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];

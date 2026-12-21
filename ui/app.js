@@ -174,6 +174,18 @@ function holdFlow(r, f){
   return { sync, off: () => r.removeEventListener("popstate", pop) };
 }
 
+/* R30 (J167, J170, J178): on a short phone the Coach's reason stops at 3 lines; a tap opens all of it (the rail scrolls past the pill's edge), a second tap folds it.
+   "more" shows only while the reason is really clipped. The open state belongs to one call: a new call starts folded. */
+function CoachCall(p){
+  const P = root.htmPreact, html = P.html, useState = P.useState, useEffect = P.useEffect, useRef = P.useRef;
+  const call = p.call, op = useState(false), open = op[0], setOpen = op[1], cl = useState(false), clip = cl[0], setClip = cl[1], ref = useRef(null);
+  useEffect(() => { setOpen(false); }, [call.line, call.why]);
+  useEffect(() => { const e = ref.current && ref.current.querySelector('[data-b="coach-why"]'); let c = false; if(e && !open){ const h = e.clientHeight; e.style.webkitLineClamp = "unset"; e.style.lineClamp = "unset"; e.style.display = "block"; c = e.scrollHeight > h + 1; e.style.webkitLineClamp = e.style.lineClamp = e.style.display = ""; }
+    setClip(c); });
+  const can = open || clip;
+  return html`<div class="tut-coach" ref=${ref} data-b="coach-call" role="status" data-open=${open ? "1" : null} data-more=${can ? "1" : null} onClick=${can ? () => setOpen(!open) : null}><span class="k">Coach's call</span><b data-b="coach-line">${call.line}</b>${call.why ? html`<p data-b="coach-why">${call.why}</p>` : null}${can ? html`<span class="more" data-b="coach-more">${open ? "less" : "more"}</span>` : null}</div>`;
+}
+
 /* ---- the table and what lies over it ---- */
 function TableScreen(p){
   const P = root.htmPreact, html = P.html, useState = P.useState, useEffect = P.useEffect, useRef = P.useRef;
@@ -295,7 +307,7 @@ function TableScreen(p){
       ${tut && primer ? html`<${TP.Primer} name=${(K.catalog.byKey(tutHero) || {}).n || names[0]} cls=${(K.catalog.byKey(tutHero) || {}).cls || ""} plan=${(TP.plan(tutHero) || {}).plan} mn=${(TP.plan(tutHero) || {}).mn} onStart=${() => { setPrimer(false); s.start(); }}/>` : null}
       ${railOn && (tail.length || (call && call.line)) ? html`<div class="tut-rail" data-b="tut-rail">
         ${tail.length ? html`<button class="tut-log" data-tap data-b="log-strip" aria-label="Open the game log" onClick=${() => setOver({menu: "log", pad: false})}>${tail.map(l => html`<span class="ll"><b>${l.head}</b> ${l.sub}</span>`)}</button>` : null}
-        ${call && call.line ? html`<div class="tut-coach" data-b="coach-call" role="status"><span class="k">Coach's call</span><b data-b="coach-line">${call.line}</b>${call.why ? html`<p data-b="coach-why">${call.why}</p>` : null}</div>` : null}
+        ${call && call.line ? html`<${CoachCall} call=${call}/>` : null}
       </div>` : null}
       ${tut && !primer && tipK && !live.over && !over.menu && !over.pad ? html`<${TP.TipCard} key=${tipK} k=${tipK} hero=${s.heroCard ? s.heroCard(me) : null} onDone=${() => { tq.current.done(); setTipK(tq.current.head()); }} onOff=${() => { tq.current.off(); setTipK(null); }}/>` : null}
       ${over.menu && !live.over ? html`<${K.Menu} session=${s} director=${dir()} daily=${!!(ctx && ctx.kind === "daily")} log=${log.current} view=${over.menu === "log" ? "log" : null}

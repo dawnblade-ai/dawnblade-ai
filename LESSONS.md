@@ -15289,3 +15289,7 @@ J145/J148/J150 (Gemini and the 375x548 drive) were each a few pixels, and each s
 ## R29 — the A/B pair (v8.92, 2026-12-21): one command for a seat-gate test; Arakni's Blossom of Spring is noise
 - **`tools/abpair.js <hero> <GATE> [seeds]`** runs R20/R24's four arms (two halves x `<GATE>=none` / `<GATE>=<hero>`, `SPXLA=all`) as parallel children and prints a VERDICT (WIN / UNRESOLVED / NO WIN / INCOMPLETE). On this 4-core sandbox 12 seeds a half took ~9 min wall. `TOURNEY_S0=24` runs the next sample. Run it from a worktree snapshot.
 - **SPXKEEPRES on Arakni** (T2 census: 13 of 80 burn Blossom of Spring where the rules swing Mark of the Huntsman): 152 -> 151 of 384, halves -4 / +3. Second hero measured flat after Azalea (R20, 768 games): the resource Blossom buys is spent on damage that turn; the search is not mis-pricing the piece. Don't A/B this gate again on a third hero without a new reason.
+
+## R30 — the look-back (v8.93, 2026-12-21): the clipped Coach reason opens on tap; the Rule-open tip clears the bar
+
+Chromium's `scrollHeight` under `-webkit-line-clamp` equals `clientHeight`: a "is it clipped" test must lift the clamp (inline style) and measure, then restore. A label that adds a line to a card in the rail costs height the pill does not have (first try ran the rail 7 px over it): lay it over the last line. A flat number in a max-height (44) drifts from the token (`--h-bout` 52): use the token. J174 refuted by the existing states4 drill; J175 was real (the Rule-open case was measured for the heading, never for the bar).
