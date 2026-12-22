@@ -113,5 +113,8 @@ test("a notice closes by a tap or a swipe, that one alone; a small slip is neith
   tap("FOUR", 24, 40); assert.deepEqual(r.up(), ["THREE"], "a quick flick"); assert.equal(r.y(r.by("THREE")), 0, "the next one takes the top place");
   r.say("REST"); const f = r.by("REST"); f.fire("pointerdown", {}); r.c.to(9000); assert.deepEqual(r.up(), ["THREE", "REST"], "a resting finger keeps them all");
   f.fire("pointerup", {}); assert.deepEqual(r.up(), ["THREE", "REST"], "and lifting it is not a tap"); r.c.to(4100); assert.deepEqual(r.up(), []);
+  for(const away of [() => r.p.clear(), () => { for(const n of ["A", "B", "C", "D"]) r.say(n); }]){   /* taken from under the finger: by an undo, by a fifth notice */
+    r.say("UNDER"); r.by("UNDER").fire("pointerdown", {}); r.c.to(400); away(); r.say("AFTER"); r.c.to(4100); assert.deepEqual(r.up(), [], "the clocks run again");
+  }
   const pin = r.p.push({label: "YOU", line: "PINNED", seat: 0}, true); tap("PINNED"); assert.deepEqual(r.up(), [], "even while its card still shows"); pin.release(); assert.deepEqual(r.up(), []);
 });

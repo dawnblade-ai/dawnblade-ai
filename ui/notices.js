@@ -125,7 +125,7 @@ function create(o){
   function hold(on){ if(held === !!on) return; held = !!on; el.classList.toggle("held", held); live.forEach(held ? halt : run); }
   function drop(x, now_){
     var i = live.indexOf(x); if(i < 0) return;
-    live.splice(i, 1); clrT(x.t);
+    live.splice(i, 1); clrT(x.t); if(x.lift) x.lift();   /* it may leave from under a resting finger (a fifth notice, an undo): the clocks must not stay stopped */
     var rm = function(){ if(x.el.parentNode) x.el.parentNode.removeChild(x.el); };
     if(now_) rm(); else { x.el.className += " out"; x.el.removeAttribute("data-b"); setT(rm, 180); }
     place();
@@ -135,6 +135,7 @@ function create(o){
   function finger(x){
     var e = x.el, at = null, rest = 0, kept = false; if(!e.addEventListener) return;
     var end = function(){ clrT(rest); rest = 0; if(kept){ kept = false; hold(false); } at = null; e.classList.remove("drag"); };
+    x.lift = end;
     e.addEventListener("pointerdown", function(v){ if(at || (v.pointerType === "mouse" && v.button)) return; at = {x: v.clientX, y: v.clientY, id: v.pointerId, t: now(), dx: 0};
       try { e.setPointerCapture(v.pointerId); } catch(_){}
       rest = setT(function(){ if(at && !at.dx){ kept = true; hold(true); } }, REST); });
