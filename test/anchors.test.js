@@ -46,7 +46,7 @@ const report = () => _rep || (_rep = JSON.parse(execFileSync(process.execPath,
 
 test("the coverage scan is alive in both directions", {skip}, () => {
   const r = report();
-  assert.equal(r.records, 851, "the drive leg did not parse the pinned pool");   /* 797 -> 824 AT v6.46; -> 851 AT v6.47 (Prism) */
+  assert.equal(r.records, 852, "the drive leg did not parse the pinned pool");   /* 797 -> 824 AT v6.46; -> 851 AT v6.47 (Prism); -> 852 AT v9.01 (Marked) */
   assert.ok(r.powCards > 100, "only " + r.powCards + " powCards built — the builders are not reached");
   assert.ok(r.sites > 120, "only " + r.sites + " return sites found — the site scan is aimed wrong");
   /* A PAINTING THAT COVERS EVERYTHING REPORTS 0, and 0 reads as clean. */

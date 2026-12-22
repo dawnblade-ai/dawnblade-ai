@@ -2584,9 +2584,12 @@ probe("pool-deck-complete", () => {
     const ty = (c.ty || []).join(" ") + " " + (c.tt || "");
     if(/\bDemi-Hero\b|\bHero\b/i.test(ty)) return "hero";
     if(/\bToken\b/i.test(ty))                return "token";
+    /* v9.01 (J200): a record with NO printed type is a reminder card for a condition (CR 9.3.1, "Marked"): no list can hold it, and the
+       engine keeps the condition itself (`sides.marked`). Pinned by NAME below, so a deck card that lost its types cannot hide here. */
+    if(!ty.trim())                           return "condition";
     return "deck";
   };
-  const none = {deck:[], hero:[], token:[]};
+  const none = {deck:[], hero:[], token:[], condition:[]};
   let seen = 0;
   for(const c of pool()){
     seen++;
@@ -2600,6 +2603,7 @@ probe("pool-deck-complete", () => {
   assert.deepEqual(none.deck.sort(), want.slice().sort(),
     "a DECK card reads NOTHING again. This set was emptied at v4.44 and a card " +
     "arriving in it is a regression — check whether a reader stopped matching");
+  assert.deepEqual(none.condition, ["Marked"], "a record with no printed type, and not the Marked card");
   /* 9 -> 5 AT v4.09, AND FOUR OF THE FOUR THAT LEFT ARE AGENTS OF CHAOS.
      Five printed `Attack Reaction - Discard an Assassin card: …`, a cost
      `parseHeroPower` declined by design — so the transformation swapped

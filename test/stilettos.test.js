@@ -464,8 +464,10 @@ test(gate("exactly ONE pool record moves, and every sibling is unchanged"), () =
      RE-PINNED AGAIN AT v6.47, after reading the diff: Prism, Advent of Thrones OPENED. Every card record
      parses `full` (787 -> 813, Suraya's back face among them); the one `part` is her HERO record
      (24 -> 25), whose lines `build.heroAbilities` reads (`soulNamedTrig`, the awaken HPOW;
-     test/figment.test.js), not `fxParse`. */
-  assert.deepEqual(tiers, {full: 813, none: 13, part: 25});
+     test/figment.test.js), not `fxParse`.
+     RE-PINNED AGAIN AT v9.01, after reading the diff: the "Marked" card joined the pool to be DRAWN beside a marked hero (J200);
+     its one line is the condition's reminder (CR 9.3.1), which the engine keeps on the side, so `none` 13 -> 14. */
+  assert.deepEqual(tiers, {full: 813, none: 14, part: 25});
   assert.deepEqual([...carriers.allyDiesOrPhantasm], ["Silent Stilettos"]);
   /* PINNED BOTH SIDES (v4.17) — pinning the new trigger alone cannot see
      a record LEAVING one of the others, which is what merging two
