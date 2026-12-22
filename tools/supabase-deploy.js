@@ -28,6 +28,9 @@ const FNDIR = path.join(ROOT, "server", "supabase", "dist", "supabase", "functio
 
 const argv = process.argv.slice(2);
 const DRY = argv.includes("--dry-run");
+/* a flag it does not know never deploys (2026-12-22: `--help` sent the working tree to the live server) */
+const odd = argv.filter(x => x !== "--dry-run" && x !== "--no-stamp");
+if(odd.length){ console.error("unknown: " + odd.join(" ") + "\nusage: node tools/supabase-deploy.js [--dry-run | --no-stamp]   (no flag = a real deploy)"); process.exit(2); }
 
 const node = args => execFileSync(process.execPath, [BUNDLE].concat(args), {stdio: "inherit"});
 node([]);   /* cut dist/ from this tree */
