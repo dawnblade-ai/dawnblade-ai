@@ -16,7 +16,8 @@ or makes the game better for the people who play it.
    (`git show origin/findings/queue:QUEUE.md`) and only what it says to read. CLAUDE.md is already loaded; it wins.
 2. INBOX: `node tools/reports.js --status new`. It is also how I talk to you. A real bug in shipped play comes
    before the step: fix it now if it is small, otherwise make it the next step. A ruling or a wish in a report is my
-   newest word: record it in ALPHA-TIMELINE.md (quoted, dated) and plan it in. `mark` every report you have read.
+   newest word: grep CHANGELOG.md for it first (it may have shipped), then record it in ALPHA-TIMELINE.md (quoted, dated)
+   and plan it in. `mark` every report you have read; a `fixed` one names its version.
 3. THE STEP: do the handoff's NOW step and nothing else. If it is bigger than one thread, ship the part that stands
    alone (or nothing) and split the rest in the handoff. Take the handoff's THEN only if NOW shipped early (under
    ~60 tool calls) and THEN names the same MODEL and EFFORT.
@@ -30,7 +31,8 @@ or makes the game better for the people who play it.
      what you learned into the handoff, and pass the rest on. A fresh thread is cheaper than a long one.
 5. SHIP per CLAUDE.md "Release" and "Validation". This prompt is my standing permission, for this thread, to push
    the release commit to `main` (the deploy), deploy the server function, and push the handoff to `findings/queue`.
-   Develop on this session's own branch. Never weaken a test to get green; a red gate means no release.
+   Develop on this session's own branch. Never weaken a test to get green; a red gate means no release. A layout fix
+   also asserts what shares its box: nothing that was readable may shrink under 48 px (J175 became J187).
 6. HANDOFF: rewrite QUEUE.md's top section as the next handoff (the file stays under ~80 lines; the old top section
    goes to QUEUE-ARCHIVE.md word for word). Its first line: `MODEL: opus|sonnet · EFFORT: medium|high · NOW: <one
    step for one thread>`, taken from the plan's model table. Sonnet only for a step that changes no engine, parser,
@@ -40,10 +42,13 @@ or makes the game better for the people who play it.
    overrule", and list it at the end. Ask only for what needs my hands or my word: a real phone, a write to live
    data the repo says to ask about, a ruling the repo calls mine.
 8. IDEAS: a better way to make this a ground-breaking FaB experience goes on the handoff's IDEAS line, one line
-   each. Never build anything the handoff did not schedule.
+   each. Never build anything the handoff did not schedule. After three releases in a row on one surface (the Coach's
+   words, say), the next step takes another one.
 9. PING: once the handoff is pushed, load PushNotification (ToolSearch `select:PushNotification`) and send one line:
    "Dawnblade vX.YY live: <what changed, for a player>. Handoff N ready (<model> · <effort>): paste the relay prompt."
-   Then end with a short report in plain words: what shipped, the gate numbers, what is next, and any decision
-   for me; then, LAST, one fenced block for my Gemini tester: PROMPT-GEMINI.md's STANDING part + its ROUND part
-   filled in (the lens PART 7 names for this step, the live version, what changed for a player, 2-4 things to try).
+   Then end with a short report in plain words. FIRST, an answer to every report of mine that is still open or was
+   closed since the last relay: what I asked, and where to tap to see it. Then what shipped, the gate numbers, what is
+   next, and any decision for me. LAST, one fenced block for my Gemini tester: the ROUND NOTE at the foot of
+   docs/PLAYTEST.md (main), filled in. Both Jxx lists come from the inbox; a rare state gets a seed, marked `link` or
+   `sweep`; every second look-back is a REGRESSION round. New KNOWN NON-BUGS go into that file with the release.
 ```
