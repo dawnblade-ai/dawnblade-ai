@@ -1310,8 +1310,8 @@ async function runChannel(pw, browser, engine, vp, opts){
     await P.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); await settle(P);
     const pr = P.locator('.hub [data-b="primary"]');
     const hold = async ms => { const b = await pr.boundingBox(); await P.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await P.mouse.down();
-      await P.waitForTimeout(Math.min(ms, 250)); /* on a drawn frame: WebKit runs the fill off the main thread, and the page's own clock stands still until a frame asks for it */
-      const mid = await pr.evaluate(e => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok({ charging: e.classList.contains("charging"), w: (e.querySelector(".chfill") || {}).getBoundingClientRect ? e.querySelector(".chfill").getBoundingClientRect().width : 0 })))));
+      await P.waitForTimeout(Math.min(ms, 250)); /* WebKit runs the fill off the main thread, and its width reads 0 until a frame is drawn (seconds, on a busy machine): a running `chfill` animation is the fill */
+      const mid = await pr.evaluate(e => { const f = e.querySelector(".chfill"), run = !!f && f.getAnimations().some(x => x.animationName === "chfill" && x.playState === "running"); return { charging: e.classList.contains("charging"), w: f ? Math.max(f.getBoundingClientRect().width, run ? 1 : 0) : 0 }; });
       await P.waitForTimeout(Math.max(0, ms - 250)); await P.mouse.up(); await P.waitForTimeout(150);
       /* J59: a press that did not fire answers "Hold" for a moment (read it here, then let it clear so later reads see the real label) */
       mid.after = (await pr.innerText()).trim(); mid.aria = await pr.getAttribute("aria-label");
@@ -1642,7 +1642,10 @@ async function runMat(pw, browser, engine, vp, opts){
           const g = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > 0.05).map(e => e.getBoundingClientRect()).filter(r => r.right > 0 && r.left < innerWidth);
           if(!g.length) return false;   /* the slab opens first; the glimpse card follows it into the layer */
           return { page: "you", glimpse: true, slab: sl.textContent.trim().length > 3 }; }, null, { timeout: 12000, polling: 50 }).then(h => h.jsonValue(), () => null);
-        await P3.locator('[data-b="por-you"]').click(); got = await seen;
+        /* the announcer is held, as a resting finger holds it, until the page has turned */
+        await P3.evaluate(() => DawnUIApp.director().hold(true)); await P3.locator('[data-b="por-you"]').click();
+        for(let k = 0; k < 100 && await pageOf(P3) !== "you"; k++) await P3.waitForTimeout(50);
+        await P3.evaluate(() => DawnUIApp.director().hold(false)); got = await seen;
         ask(await pageOf(P3) === "you", "announce: could not take the mat page");
       }
       if(!got) res.bad.push("announce: no slab played over a mat page in three deals");
