@@ -123,8 +123,17 @@ function Bout(p){
   </header>`;
 }
 
-/* THE ARENA (user, 2026-11-29): the side's permanents — tokens, auras, allies, items — at mat size, one card per kind with a count, an
-   ally with its life. Yours glow when the judge lets one act (an ally's or an aura's attack, an ability); a tap selects it, a hold
+/* HOW MANY CARDS THE ARENA ROW HOLDS at full width, no overlap and no shrink (J190): the row's own box, card width and gap; two rows
+   where the band wraps. null before there is a box to read. */
+function arenaFit(el){
+  if(!el || !el.clientWidth) return null;
+  const cs = root.getComputedStyle(el), px = v => parseFloat(v) || 0;
+  const w = el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight), cw = px(cs.getPropertyValue("--cw-mat")), gap = px(cs.columnGap);
+  return cw > 0 ? (cs.flexWrap === "nowrap" ? 1 : 2) * Math.floor((w + gap) / (cw + gap)) : null;
+}
+
+/* THE ARENA (user, 2026-11-29): the side's permanents — tokens, auras, allies, items — at mat size, a card each while they fit (J190) and
+   one per kind with a count past that, an ally with its life. Yours glow when the judge lets one act (an ally's or an aura's attack, an ability); a tap selects it, a hold
    opens it. The invisible zone anchor at the row's end is where a card flies to or from the side's piles (they live on the mat
    pages): the deck, the pitch, the graveyard, the arsenal. */
 function Arena(p){
@@ -315,6 +324,12 @@ function Live(p){
      Not under a tutorial tip: the mark is kept for the next one, so the line is never spent unseen. */
   const sayQuickPay = () => { const F = root.DawnUIFlow; if(!F || !F.store || F.store(F.K_PAY_SAID) === "1" || root.document.querySelector('[data-b="tip"]')) return;
     F.store(F.K_PAY_SAID, "1"); setUi(u => ({...u, note: "Quick pay played it for you. Turn it off in the Menu."})); };
+  /* the row's width and height change with the phone (a turn, a band): watched, and the model is rebuilt when the fit moves (J190) */
+  useEffect(() => { const el = root.document.querySelector('[data-b="you-arena"]'); if(!el) return;
+    const read = () => { const f = arenaFit(el); if(f !== null && f !== RT.fit){ RT.fit = f; bump(); } };
+    read();
+    if(!root.ResizeObserver) return;
+    const ro = new root.ResizeObserver(read); ro.observe(el); return () => ro.disconnect(); }, [s]);
   const game = root.DawnGame;
   const L = a => J.legal(state, a, me);
   /* an ATTACK says its target: a card from the hand, the arsenal or a pile, a weapon's swing, an ally's or an aura's attack (a weapon's
@@ -335,7 +350,7 @@ function Live(p){
       return {spec: J.targetSpec(t), kind, name: firstName(kind === "hero" ? s.names[1 - me] : t.name), life: t._life != null ? t._life : null, open: kind === "hero", ...(arc ? {arc: true} : {})}; });
   };
   const ctx = {
-    seat: me, holder: J.waitingOn(state), legal: L, ui, tip: RT.tipOn,
+    seat: me, holder: J.waitingOn(state), legal: L, ui, tip: RT.tipOn, fit: RT.fit,
     /* QUICK PAY (J131): the Menu's switch; stored "0" keeps the payment's confirm button instead of playing the card on its own */
     quickPay: (() => { const F = root.DawnUIFlow; try { return !(F && F.store(F.K_PAY) === "0"); } catch(e){ return true; } })(),
     defending: root.DawnPriority.canDeclareDefenders(state, me),
@@ -366,7 +381,7 @@ function Live(p){
   };
   /* THE VIEW AND THE MODEL ARE A FUNCTION OF (state, what the player has selected / opened / been refused, the hand's scroll):
      computed once per such change, not once per render (a hit's hold release, a scroll tick or a refusal timeout re-render without them) */
-  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat, ui.tgt, ui.order, ui.route];
+  const key = [state, ui.sel, ui.insp, ui.ref, ui.menu, RT.sl, root.DawnUIMat, ui.tgt, ui.order, ui.route, RT.fit];
   if(!RT.memo || RT.memo.key.some((x, i) => x !== key[i])){
     const v0 = root.DawnView.view(state, me), m0 = model(v0, {...ctx, ui: {...ui, sl: RT.sl}});
     /* what this seat was asked that the table cannot draw yet, or a holder with no drawable button: plain options */

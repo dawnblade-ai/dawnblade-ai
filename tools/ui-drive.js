@@ -28,7 +28,7 @@
              the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|quickpay|states|play|playrx|mat|targets|channel]
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|arena|quickpay|states|play|playrx|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -553,6 +553,48 @@ const advanceTo = pred => `(function(env, s){
   }
   return "not reached";
 })(window, window.DawnUIApp.session())`;
+
+/* THE ARENA'S FIT (R33, J190): identical tokens stand one card each while the row holds them at full width, and group only past that;
+   nothing shrinks, overlaps or moves the stage; a resized screen is measured again. The tokens are put on both boards by hand. */
+async function runArena(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  try {
+    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?hero=enigma&foe=enigma&seed=1&first=0&pace=0" + UNASKED, errors, opts.art);
+    const P = a.page; await P.waitForSelector(".stage .bout", { timeout: 15000 }); await P.waitForTimeout(400);
+    const measure = () => P.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+      return { cw: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cw-mat")), W: innerWidth,
+        boxes: ["stage", "you-arena", "tray"].map(b => R(document.querySelector('[data-b="' + b + '"]'))),
+        hits: ["you", "opp"].map(s => [...document.querySelectorAll('[data-b="' + s + '-arena"] .arenahit')].map(h => ({ box: R(h), card: R(h.querySelector(".cd")), n: (h.querySelector(".xn") || {}).textContent || "" }))) }; });
+    /* a tap on a hand card is what rebuilds the model over the edited state */
+    const fill = async n => { await P.evaluate(n => { DawnUIApp.session().state().sides.forEach((sd, i) => { sd.board = Array.from({ length: n }, (_, k) => ({ uid: "zz" + i + "-" + k,
+        card: { name: "Spectral Shield", uid: "zz" + i + "-" + k, tt: "Illusionist Token - Aura", ty: ["Token", "Aura"] } })); }); }, n);
+      await P.locator('[data-b="hand-0"]').click({ force: true }); await P.waitForTimeout(300); };
+    const base = await measure();
+    let fit = 0, full = null, over = null;
+    for(let n = 1; n <= 20 && !over; n++){ await fill(n); const m = await measure(); if(m.hits[0].length === n){ full = m; fit = n; } else over = m; }
+    ask(fit >= 4 && !!over, "arena: no threshold (fit " + fit + ")");
+    if(full && over){
+      full.hits.forEach(hs => hs.forEach((h, k) => {
+        ask(h.box[2] >= full.cw - 1 && h.card[2] >= full.cw - 1, "arena: card " + k + " shrank " + h.box);
+        ask(h.box[0] >= 0 && h.box[0] + h.box[2] <= full.W, "arena: card " + k + " is off the screen " + h.box);
+        ask(!hs.slice(0, k).some(o => o.box[0] < h.box[0] + h.box[2] - 1 && h.box[0] < o.box[0] + o.box[2] - 1 && o.box[1] < h.box[1] + h.box[3] - 1 && h.box[1] < o.box[1] + o.box[3] - 1), "arena: card " + k + " overlaps another"); }));
+      ask(over.hits.every(h => h.length === 1 && h[0].n === "\u00d7" + (fit + 1)), "arena: one past the row does not group " + JSON.stringify(over.hits));
+      ask(JSON.stringify(base.boxes) === JSON.stringify(full.boxes), "arena: a full row moved the stage, arena or tray " + JSON.stringify([base.boxes, full.boxes]));
+      /* the screen changes with no tap (a turned phone): measured again. Short phones widen a grouped row apart; the tall one, whose
+         framed stage barely grows, narrows a full row into a group */
+      const tall = vp[1] >= 800, n = tall ? fit : fit + 1, want = tall ? 1 : n;
+      await fill(n); await P.setViewportSize({ width: tall ? 330 : vp[0] + 120, height: vp[1] }); await P.waitForTimeout(600);
+      const after = await measure();
+      ask(after.hits[0].length === want, "arena: a resized screen keeps " + after.hits[0].length + " cards for " + n + " tokens at " + after.W);
+    }
+    if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `arena-${engine}-${vp[0]}x${vp[1]}.png`) });
+    res.notes.push(fit + " tokens stand apart, " + (fit + 1) + " group");
+    await a.context.close();
+  } catch(e){ res.bad.push("arena drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
 
 /* QUICK PAY SAYS SO ONCE (R32; J131, J182): an exact pitch plays the card by itself, the line shows inside the screen over the card tray, and a second
    payment and a reload show nothing. */
@@ -1811,6 +1853,7 @@ async function main(){
         r.notes.unshift("T1");
         report(r, "t1");
       }
+      if(want("arena")) for(const vp of [[375, 548], [390, 699], [393, 852]]) report(await runArena(pw, browser, engine, vp, o), "arena");
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");
       if(want("states")) for(const vp of VIEWPORTS) report(await runStates(pw, browser, engine, vp, o), "states");
       if(want("states2")) for(const vp of VIEWPORTS) report(await runStates2(pw, browser, engine, vp, o), "states2");

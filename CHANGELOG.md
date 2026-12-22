@@ -1,3 +1,8 @@
+## v8.96 — R33, tokens stand apart until the row is full
+
+- **J190 (user, iPhone, t11 Enigma mirror):** "I think we should wait until the board is full to stack tokens". Every token and aura is now its own card while the row holds them at full width (no overlap, no shrink: measured on the row, 6 on a 375x548 phone, 7 at 390x699, 10 on two rows at 393x852). One past that, identical ones stack into one card x N as before. A turned or resized screen is measured again. CEO default, user may overrule: "full" = more cards than fit side by side.
+- Drill: `test/ui-table.test.js` (both sides of the threshold) and `tools/ui-drive.js --only arena` (both engines, three phones: nothing shrinks, overlaps or moves; red with the re-measure removed). UI only: no engine, parser, AI or server code.
+
 ## v8.95 — R32, close the loops: the Rule on a short phone, Quick pay says so, two Spectral Shields told apart
 
 - **J187 (Gemini, real):** at 375x548 a tutorial tip's open **Rule** showed 2 px of 116. On a short screen the tip's own line now steps aside while Rule is open (`.tut-tip.ruled`, ui/flow.css). The tutorial drive asserts `clientHeight >= min(48, scrollHeight)` on every tip (red on the old CSS: 23-44 px).

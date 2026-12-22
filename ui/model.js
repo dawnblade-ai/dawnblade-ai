@@ -26,18 +26,21 @@ function pillOf(v){
 }
 
 /* THE ARENA (user, 2026-11-29: "tokens and allies DO show up on the center screen"): the permanents a side holds (auras, tokens,
-   allies, items), one card per kind with a count. An ALLY stands alone (it has its own life and can be attacked); identical tokens
-   and auras group by name and by spent/ready, so three Runechants are one card x3. `uid` is the first of the group (the tap's). */
-function permsOf(sd){
-  const by = new Map();
+   allies, items). Every copy is its own card while the row has room (J190, user 2026-12-22: "wait until the board is full to stack
+   tokens"); only past `fit` (the cards that sit side by side at full width, ui/table.js measures it) do identical tokens and auras
+   group by name and by spent/ready, so three Runechants are one card x3. An ALLY always stands alone (it has its own life and can be
+   attacked). `uid` is the first of the group (the tap's). With no `fit` (not measured yet) they group. */
+function permsOf(sd, fit){
+  const by = new Map(), each = [];
   (sd.board || []).forEach(b => { const c = b && (b.card || b); if(!c || !c.name) return;
     const ally = b.kind === "ally" || b.life != null, k = ally ? "ally:" + b.uid : c.name + (b.spent ? "|spent" : "");
     /* an ally's CURRENT life is the engine's reader (game.allyLife: damage taken this turn, else the printed life) */
     const G = root.DawnGame, life = ally ? (G && G.allyLife ? G.allyLife(b) : b.life) : null;
     const u = b.uid != null ? b.uid : c.uid;
+    each.push({card: c, n: 1, uid: u, uids: [u], life: life != null ? life : null, spent: !!b.spent, ally});
     if(by.has(k)){ const x = by.get(k); x.n++; x.uids.push(u); }
     else by.set(k, {card: c, n: 1, uid: u, uids: [u], life: life != null ? life : null, spent: !!b.spent, ally}); });
-  return [...by.values()];
+  return fit != null && each.length <= fit ? each : [...by.values()];
 }
 
 /* J45 (user, 2026-12-11: "add descriptions as to what phase will be next"): what a pass leads to once BOTH seats pass in a row, in the
@@ -180,7 +183,7 @@ function model(v, ctx){
      center screen anymore"); the arsenal and every other playable route of yours is on the hand rail. */
   const half = (sd, isYou) => {
     const have = isYou && pay ? (sd.res || 0) + ctx.paySum(sd) : (sd.res || 0);
-    const perms = permsOf(sd).map(x => {
+    const perms = permsOf(sd, ctx.fit).map(x => {
       if(!isYou || !open) return x;
       /* M6 J19 row: a group's tap is the first of its copies the judge lets act (a token made this turn, or one already used, is not) */
       const u = (x.uids || [x.uid]).find(id => !!boardLive(id)), a = (u != null && boardLive(u)) || boardAct(x.uid);

@@ -77,6 +77,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - It sometimes dies to an attack reaction or pump with a spare blocker in hand (J106). Four different fixes were measured, and none
   won more games. File it only with a case where the pump was visible or certain.
 
+**The table**
+- Identical tokens and auras are one card each while the row holds them, and stack into one card "x N" only past that (v8.96).
+
 **The Coach** (the tutorial's advice card)
 - It shows only in the tutorial. The Menu's "Coach's call" switch also appears in a practice match and does nothing there: a known
   bug, planned.

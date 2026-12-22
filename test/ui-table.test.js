@@ -192,6 +192,13 @@ test("the arena: tokens group by name with a count, an ally stands alone with it
   assert.strictEqual(g[0].uid, "t1", "a group's tap is its first uid");
 });
 
+test("J190: every copy is its own card while the row holds them all; one past that and they group", () => {
+  const sd = { board: ["t1", "t2", "t3"].map(uid => ({ uid, card: { name: "Runechant" } })).concat([{ uid: 7, kind: "ally", life: 3, card: { name: "Swabbie" } }]) };
+  const own = T.permsOf(sd, 4);
+  assert.deepStrictEqual(own.map(x => [x.uid, x.n, x.uids]), [["t1", 1, ["t1"]], ["t2", 1, ["t2"]], ["t3", 1, ["t3"]], [7, 1, [7]]]);
+  assert.deepStrictEqual(T.permsOf(sd, 3).map(x => [x.card.name, x.n]), [["Runechant", 3], ["Swabbie", 1]]);
+});
+
 test("the rail's extra playables: the arsenal and the weapon join the hand, each lit exactly when the judge allows its route", () => {
   let st = deal("dash", "viserai", "1");
   /* put a card in the arsenal the engine's own way: end the turn, set one, then play on to our next action phase */
