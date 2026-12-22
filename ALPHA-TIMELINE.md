@@ -385,3 +385,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-22 (user, J190, same game): "I think we should wait until the board is full to stack tokens " — planned as R33 (NOW).
 2026-12-22 (CEO, R32 ✅, v8.95): J187, J131/J182 (Quick pay says so once), J189; the inbox cut from 44 seen rows to 12. Run order now R33 (J190) · R34 (Coach at the table) · R35 (words) · R36 (look-back) in QUEUE.md HANDOFF 184.
 2026-12-22 (CEO, R33 ✅ v8.96, R34 ✅ v8.97): J190 done (tokens apart until the row is full); the Coach comes to the practice match, off until switched on (CEO default, user may overrule). Run order now R35 (words) · R36 (look-back) in QUEUE.md HANDOFF 185.
+2026-12-22 (CEO, R35 ✅ v8.98): plainer words from the Coach and the Review (J184 J180 J183 J185 J122 J123). Next: R36 (look-back, the W1 bar re-measured, the first REGRESSION round) in QUEUE.md HANDOFF 186.

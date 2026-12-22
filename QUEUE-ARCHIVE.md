@@ -1,3 +1,26 @@
+## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 185 — R33 + R34, 2026-12-22, at v8.97)
+
+**MODEL: opus · EFFORT: medium · NOW: R35 = ONE WORDS BATCH (v8.98), then the Coach's words rest. Engine strings, so a server deploy.**
+- **J184** say what spending Blossom of Spring gives: `engine/sparring.js:2569` `laSpendRes`, `:2576-2577` `laOverAPRes(Held)` (GAIN/GOCARD fills ~2734).
+- **J180** an ACTIVATE says "Do this now", not "Play this now": `engine/sparring.js:2547-2551` `laBoardFoe*` (the key is picked at :2141 and :2784).
+- **J183** the Arakni primer's jargon and the ambiguous "Mark" mnemonic: `ui/tips.js:186-191` (the plan lines carry a measured claim: keep it).
+- **J185** the Review also says "you matched the Coach N of M times": `ui/review.js` (the lead line, near :192). **J122** "about 1 card behind": `ui/review.js:192`.
+- **J123** `engine/announce.js:72` `symWords` adds a space only after a digit, so "+N{p}" reads "+Npower".
+- Read each report (`node tools/reports.js show J184 --out <dir>`) and check it against the code first: Gemini's claims are sometimes false.
+
+**THEN (sonnet · medium), one thread each:**
+- **R36 = THE LOOK-BACK + the first REGRESSION round**, and the W1 bar re-measured. Its two red rows cannot go green by more of the same: the PILOT verdicts are 16 at v8.70, each measured in PILOT-1..9; J106's pump family has had four cuts and none won (LESSONS.md "PILOT-9"). CEO proposal, needs the user's word: both rows count as met once MEASURED.
+- Then D1/D2, the multiplayer DESIGN (PART 5; nothing launches), on the user's "go multiplayer".
+
+**v8.96 ✅ (R33, J190):** identical tokens stand as separate cards until the arena row is full (`ui/table.js` `arenaFit`, `ui/model.js` `permsOf(sd, fit)`); drive `tools/ui-drive.js --only arena`.
+**v8.97 ✅ (R34):** the Coach's call works in a practice match, OFF until the Menu switch (CEO default, user may overrule); `&coach=1`; short-phone rail rules now up to 700 px; drive `--only coach`.
+Gate both: 5559 pass / 0 fail / 5 skipped, scenes 179/0, fairness clean, livecheck ALL PASS, server 542. Playtest of v8.96 passed (J192); read v8.97's verdict.
+**INBOX:** open `seen` is 11: J184 J180 J183 J185 J122 J123 (R35) · J182 (Manifest Muscle answered R31/R32; close when the user has seen the Quick pay line) · J166 J106 (carried) · J29 J17 (the user's; MATCHUPS.md answers J29, J17 = hero draft, M15).
+**CADENCE:** engine 1 of 3 = R31 ✅; R35 = 2 of 3; the look-back comes early (R36), with the bar.
+**GEMINI:** rounds 30 (PRO, v8.94), 31 (NEWBIE, v8.95) and 32 (REGULAR, v8.97) are out. Standing rules: `docs/PLAYTEST.md` (main); a relay pastes only its ROUND NOTE. A `link` seed and a `sweep` seed deal DIFFERENT hands.
+**Known, unscheduled:** `tools/ui-circuit-drive.js:184` fails on v8.96 too ("daily-loss buttons": the drive expects no "Review the game" button). With the Coach on in a practice match its card covers the foe's hand count and tokens on your turn (the LAYOUT idea below). A new coach-check in a drive must `settle` before reading the "more" label (preact effects land after a frame).
+**Small leftovers:** Gravy T1 `Play Battalion Barque | laKeep` (check `laGoneTo` for Golden Tipple, engine/sparring.js ~2760) · `tools/hitprobe.js` (HANDOFF 182, archived) · `tools/ui-flow-drive.js` at 393x660 and F3/F8 fail on the untouched base too (mock drift, HANDOFF 177/181, archived) · `tools/ui-drive.js --only states` needs more than 550 s for both engines (run it in the background).
+
 ## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 184 — R32, 2026-12-22, at v8.95)
 
 **MODEL: sonnet · EFFORT: medium · NOW: R33 = J190, the user's newest word: "I think we should wait until the board is full to stack tokens " (Enigma v Enigma, t11, iPhone 390x699). UI only; no engine, parser, AI or server code. Ship v8.96.**
