@@ -36,7 +36,11 @@
 .an-nb:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--opp)}
 .an-n.you .an-nb:before{background:var(--you)}
 .an-n.bad .an-nb:before{background:var(--damage)}
-@keyframes an-in{from{transform:translate3d(-24px,0,0);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
+/* the plate is solid from its first frame and only its words fade in: a see-through plate mixed the new line with the older one leaving from under it */
+@keyframes an-in{from{transform:translate3d(-24px,0,0)}to{transform:none}}
+@keyframes an-words{from{opacity:0}to{opacity:1}}
+.an-n.head .an-nb>:not(.an-t){animation:an-words 140ms linear both}
+.an-n.short .an-nb{background:#0b0e14}
 .an-tx{min-width:0;flex:1}
 .an-tx small,.an-tx b{display:block}
 /* a long name sets itself smaller instead of losing its end (--len: its letters, ui/notices.js; .47 em a letter in the 297 px beside the thumb) */
@@ -59,13 +63,16 @@ html[data-band="compact"] .an-n:not(.fx) .an-tx b{font-size:min(26px,calc(630px/
 .an-n.row .an-nb .an-th{width:28px;height:20px;border-radius:3px}
 .an-n.row .an-tx{display:flex;align-items:baseline;gap:8px;min-width:0}
 .an-n.row .an-tx small{flex:none}
+/* a play's line is its card's name: the label gives way first ("VISERAI · DEFEN… PLAYS REDUCE TO RUNECHANT"); an effect's sentence does */
+.an-n.row:not(.fx) .an-tx small{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .an-n.row .an-tx b,.an-n.row.fx .an-tx b{display:block;min-width:0;font:600 13px/20px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-n.row:not(.fx) .an-tx b{flex:0 0 auto;max-width:calc(100% - 72px)}
 .an-n.row .an-nb em{font-size:16px;line-height:20px}
 .an-n.row .an-t{height:2px}
 .an-n.away,.an-n.out{opacity:0}
 .stage .an-n.an-sample{position:relative;margin:2px 0 6px;border-radius:8px;overflow:hidden}
 .stage .an-sample .an-nb{padding:0 16px 0 14px}
-@media (prefers-reduced-motion:reduce){.an-nb{animation:none}.an-slab.an-n{transition:none}}
+@media (prefers-reduced-motion:reduce){.an-nb,.an-n.head .an-nb>:not(.an-t){animation:none}.an-slab.an-n{transition:none}}
 
 /* AN EFFECT IS A SENTENCE, not a name (v7.34, ALPHA M2): sentence case, up to two lines while it is the newest, one after */
 .an-slab.fx{height:auto;min-height:60px}

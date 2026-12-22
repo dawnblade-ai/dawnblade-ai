@@ -510,8 +510,10 @@ async function runStates(pw, browser, engine, vp, opts){
         tp = await P.evaluate(() => DawnUIApp.session().state().turnPlayer);
       }
       if(tp === 1 && await P.locator(".handrow .cd").count()){
-        await P.locator('[data-b="hand-0"]').click({ timeout: 1500 }).catch(() => {});
-        await P.waitForTimeout(60);
+        let tapErr = ""; await P.locator('[data-b="hand-0"]').click({ timeout: 1500 }).catch(e => { tapErr = e.message.split("\n").slice(0, 5).join(" / "); });
+        /* wait for the chip itself, not for a number of ms: WebKit on a busy machine draws it later than Chromium */
+        await P.locator(".peek .reason").waitFor({ timeout: 1200 }).catch(() => {});
+        if(tapErr) res.notes.push("refusal tap: " + tapErr);
         const why = await P.locator(".peek .reason").innerText().catch(() => "");
         ask(why.trim().length > 3, "refusal: tapping a card on their turn showed no reason");
         ask(await P.locator(".handrow .cd.refused").count() === 1, "refusal: the card has no refused ring");
@@ -623,7 +625,7 @@ async function runArena(pw, browser, engine, vp, opts){
          framed stage barely grows, narrows a full row into a group */
       const tall = vp[1] >= 800, n = tall ? fit : fit + 1, want = tall ? 1 : n;
       await fill(n); await P.setViewportSize({ width: tall ? 330 : vp[0] + 120, height: vp[1] }); await P.waitForTimeout(600);
-      const after = await measure();
+      let after = await measure(); for(let k = 0; k < 10 && after.hits[0].length !== want; k++){ await P.waitForTimeout(200); after = await measure(); }   /* WebKit tells the page of a resize when it can */
       ask(after.hits[0].length === want, "arena: a resized screen keeps " + after.hits[0].length + " cards for " + n + " tokens at " + after.W);
     }
     if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `arena-${engine}-${vp[0]}x${vp[1]}.png`) });
@@ -696,6 +698,10 @@ async function runTune(pw, browser, engine, vp, opts){
           if(live > 4) note("too many", live);
           rs.forEach((r, i) => { rs.slice(i + 1).forEach(q => { if(hit(r, q)) note("two notices overlap", [up.length, r.top, r.bottom, q.top, q.bottom]); });
             if(r.right > innerWidth + 1) note("a notice runs off the side", r.right); if(r.top < bout.bottom - 1) note("a notice over the life row", r.top); });
+          /* in a row the label gives way before the card's name does; the newest notice's plate is solid from its first frame, so an older line never shows through it */
+          document.querySelectorAll(".an-pile .an-n.row:not(.fx) .an-tx").forEach(e => { const b = e.querySelector("b"), s = e.querySelector("small"); o.rows = (o.rows || 0) + 1;
+            if(b.scrollWidth > b.clientWidth + 1 && s.clientWidth > 80) note("a card's name is cut while its label is not", [b.textContent, s.textContent]); });
+          document.querySelectorAll(".an-pile .an-n.short:not(.out) .an-nb").forEach(e => { const c = getComputedStyle(e); if(+c.opacity < 1 || c.backgroundImage !== "none") note("an older line shows through the newest notice", [c.opacity, c.backgroundImage]); });
           /* the big card, once it stands still */
           const big = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > .95 && R(e).width > 150 && !e.getAnimations({ subtree: true }).some(x => x.playState === "running"));
           big.map(R).forEach(c => { rs.forEach(r => { if(hit(c, r)) note("a notice over the big card", [r.bottom, c.top]); }); if(c.bottom > tray.top + 1) note("the big card over the hand", [c.bottom, tray.top]); });
