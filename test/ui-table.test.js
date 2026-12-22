@@ -603,3 +603,21 @@ test("J195: a permanent's counters are on its card, and never hidden in a stack"
   assert.deepStrictEqual(T.permsOf(sd, 6).map(x => x.ctrs.map(q => q.t).join()), ["+2", "+2", "+1", "", "Verse 3", "Suspense 2"], "standing apart, each still wears its own");
   const src = require("fs").readFileSync(require("path").join(__dirname, "../ui/table.js"), "utf8"); assert.match(src, /x\.ctrs\.map\(q =>/, "the arena draws them");
 });
+
+/* J200 (user, v8.99): the real Marked card stands on the marked hero's side. CR 9.3.1: "Marked is a special condition that a hero may have":
+   the card is a picture of the condition, never a permanent, so no board, target or count may see it. */
+test("J200: a marked hero wears the pinned Marked card; it is no permanent and takes one place in the row", () => {
+  const db = env.DawnCards.buildMaps(env.DAWN_POOL.map(env.DawnCards.mapDbCard)), card = env.DawnCards.resolveEntry(db, {name: "Marked", p: 0, code: null, q: 1});
+  assert.ok(card.resolved && card.img, "the pool holds the card and its picture");
+  assert.match(card.tx, /marked until an opponent hits you/i);
+  const st0 = deal("arakni", "enigma", "2"), aura = i => ({uid: "sh" + i, kind: "aura", card: {uid: "sh" + i, name: "Spectral Shield", ty: ["Token", "Aura"]}});
+  const st = {...st0, sides: st0.sides.map((sd, i) => i ? {...sd, marked: true, board: [aura(1), aura(2), aura(3)]} : sd)};
+  const at = (s, fit) => T.model(env.DawnView.view(s, 0), {seat: 0, holder: 0, legal: a => J.legal(s, a, 0), ui: {}, game: {slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef},
+    paySum: J.paySum, art: [null, null], name: i => i ? "Foe" : "You", hitOf: () => null, wallOf: () => 0, markCard: card, fit});
+  const m = at(st, 4);
+  assert.strictEqual(m.opp.mark, card); assert.strictEqual(m.you.mark, null, "the unmarked hero wears none");
+  assert.strictEqual(m.opp.perms.length, 3, "three Shields and the mark fit four places");
+  assert.strictEqual(at(st, 3).opp.perms.length, 1, "three places: the mark takes one, so the Shields stack");
+  assert.ok(!m.opp.perms.some(x => x.card.name === "Marked"), "never a permanent");
+  assert.strictEqual(at(st0, 3).opp.mark, null);
+});

@@ -125,6 +125,14 @@ function Bout(p){
 
 /* HOW MANY CARDS THE ARENA ROW HOLDS at full width, no overlap and no shrink (J190): the row's own box, card width and gap; two rows
    where the band wraps. null before there is a box to read. */
+/* the Marked card out of the pinned pool, looked up once (J200); a page with no pool draws the portrait's pip alone */
+let markRec = null;
+function markedCard(){
+  if(markRec) return markRec;
+  const F = root.DawnUIFlow, C = root.DawnCards, db = F && F.catalog && F.catalog.db ? F.catalog.db() : null;
+  const rec = db && C ? C.resolveEntry(db, {name: "Marked", p: 0, code: null, q: 1}) : null;
+  return rec && rec.resolved ? (markRec = rec) : null;
+}
 function arenaFit(el){
   if(!el || !el.clientWidth) return null;
   const cs = root.getComputedStyle(el), px = v => parseFloat(v) || 0;
@@ -136,9 +144,22 @@ function arenaFit(el){
    one per kind with a count past that, an ally with its life. Yours glow when the judge lets one act (an ally's or an aura's attack, an ability); a tap selects it, a hold
    opens it. The invisible zone anchor at the row's end is where a card flies to or from the side's piles (they live on the mat
    pages): the deck, the pitch, the graveyard, the arsenal. */
+/* THE MARKED CARD (J200, user 2026-12-22: "put it on the marked hero's board"): the pinned pool's own card, first in the row while the hero is
+   marked. It fades in, and fades out when the hit takes it (CR 9.3.3), so the card just gone is kept here for the length of the fade.
+   `muid`, never a uid: it is no game object, and nothing may fly to it, target it or count it. */
+const MARK_OUT = 320;
+function MarkCard(p){
+  const r = useRef({card: null, t: 0}).current, [, tick] = useState(0), F = K.Face, out = !p.card && !!r.card;
+  if(p.card) r.card = p.card;
+  useEffect(() => { if(!out) return; const t = setTimeout(() => { r.card = null; tick(n => n + 1); }, MARK_OUT); return () => clearTimeout(t); }, [out]);
+  const c = p.card || r.card;
+  return c ? html`<div class=${"arenahit markhit" + (out ? " out" : "")} data-tap data-b=${out ? undefined : p.who + "-mark"}>
+    <${F} card=${c} muid=${p.who + "-mark"} cls="mat" place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${p.who + "-mark-card"} on=${p.on.mark(p.who, c)}/></div>` : null;
+}
 function Arena(p){
   const {h, who, on} = p, F = K.Face;
   return html`<div class="arena" data-b=${who + "-arena"}>
+    <${MarkCard} card=${h.mark} who=${who} on=${on}/>
     ${h.perms.map((x, i) => html`<div class="arenahit" key=${x.uid} data-tap data-b=${who + "-perm-" + i}>
       <${F} card=${x.card} cls=${"mat" + (x.ready ? " ready" : "") + (x.sel ? " sel" : "") + (x.spent ? " spent" : "") + (p.point != null && who === "you" && String(x.card.uid) === p.point ? " coachpt" : "")} place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${who + "-perm-card-" + i} on=${on.perm(who, x)}>
         ${x.n > 1 ? html`<span class="badge xn">×${x.n}</span>` : null}
@@ -371,6 +392,7 @@ function Live(p){
     hitOf: vw => { const l = vw.pend && vw.pend.total != null ? J.linkNow(vw) : null; return l ? l.power : null; },
     wallOf: (sd, vw) => { const l = vw && vw.pend ? J.linkNow(vw) : null; return l ? l.wall : root.DawnSparring.wallNow(sd); },
     defOf: uid => J.defValueNow(state, me, uid),
+    markCard: markedCard(),
     live: (uid, from) => J.handNow(state, me, uid, from),   /* a held card's cost + power NOW (M6, J24 row) */
     name: i => i === me ? "You" : firstName(s.names[i]),
     /* the judge's own readers, never card text: what a permanent of mine can do, every move this seat has, the hero's ability */
@@ -395,7 +417,7 @@ function Live(p){
     const asked = SH.sheetOf(v0, {seat: me, legal: L, coach});
     /* THE MAT PAGES (ui/mat.js): both boards modelled from this one view, once per change, so a pan mounts nothing */
     if(root.DawnUIMat && root.DawnUIMat.model){
-      const mctx = who => ({viewer: me, game: {slotOf: game.slotOf, gearDef: game.gearDef}, pow: uid => { const e = J.effPowerNow(state, who, uid, "weapon"); return e ? e.power : null; }, hero: s.heroCard ? s.heroCard(who) : null, name: ctx.name(who),
+      const mctx = who => ({viewer: me, markCard: ctx.markCard, game: {slotOf: game.slotOf, gearDef: game.gearDef}, pow: uid => { const e = J.effPowerNow(state, who, uid, "weapon"); return e ? e.power : null; }, hero: s.heroCard ? s.heroCard(who) : null, name: ctx.name(who),
         brood: (() => { try { return J.agentsNow ? J.agentsNow(state, who) : null; } catch(e){ return null; } })()});
       try { m0.mats = {you: root.DawnUIMat.model(v0, me, mctx(me)), opp: root.DawnUIMat.model(v0, 1 - me, mctx(1 - me))}; } catch(e){ m0.mats = null; }
     }
@@ -479,6 +501,8 @@ function Live(p){
       if(who === "you" && x.a && x.ready){ if(m.selUid === x.uid) return setUi(u => ({...u, sel: null, ref: null})); return setUi(u => ({...u, sel: {uid: x.uid, from: "board"}, ref: null})); }
       open(x.card, who === "you" ? "Your arena" : "Their arena");
     }, () => open(x.card, who === "you" ? "Your arena" : "Their arena")),
+    /* the Marked card reads; it does nothing (J200) */
+    mark: (who, c) => { const go = () => open(c, who === "you" ? "Your hero is marked" : "Their hero is marked"); return press(go, go); },
     /* a sheet closes one layer at a time: the card first (a pile browser stays under it), then the pile or the menu */
     close: () => setUi(u => u.insp ? {...u, insp: null, menu: false} : {...u, pile: null, menu: false}),
     closePile: () => setUi(u => ({...u, pile: null})),

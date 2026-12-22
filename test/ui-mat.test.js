@@ -302,3 +302,12 @@ test("the brood sits where no zone does, turned with the page; the table asks th
   assert.ok(/brood:[^\n]*J\.agentsNow\(state, who\)/.test(read("ui/table.js")), "the table passes the judge's reader");
   assert.ok(!/demi-hero|chaos/i.test(read("ui/mat.js").replace(/\/\*[\s\S]*?\*\//g, "")), "the mat reads no card text");
 });
+
+test("J200: the mat page shows the Marked card beside a marked hero, on a spot no zone or brood uses", () => {
+  const card = {name: "Marked", img: "x"}, st = withSide(deal("arakni", "enigma", "2"), 1, sd => ({...sd, marked: true}));
+  assert.strictEqual(modelOf(st, 1, {markCard: card}).mark.name, "Marked");
+  assert.strictEqual(modelOf(st, 0, {markCard: card}).mark, null);
+  const seen = new Set(Object.values(M.GRID).concat([M.BROOD]).map(g => g.col + "," + g.row));
+  assert.ok(!seen.has(M.MARK.col + "," + M.MARK.row));
+  assert.deepStrictEqual({...M.placeMark("opp")}, M.turn(M.MARK));
+});

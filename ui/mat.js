@@ -43,6 +43,9 @@ const place = (cell, who) => who === "you" ? GRID[cell] : turn(GRID[cell]);
    twelve CR zones, so not in GRID: a spot no zone uses, turned with the page like every cell. */
 const BROOD = Object.freeze({col: 2, row: 3});
 const placeBrood = who => who === "you" ? BROOD : turn(BROOD);
+/* THE MARK (J200): the Marked card beside a marked hero, on the inner side above the brood's spot. A condition (CR 9.3.1), not a zone. */
+const MARK = Object.freeze({col: 2, row: 2});
+const placeMark = who => who === "you" ? MARK : turn(MARK);
 
 const LABEL = {legs: "Legs", chest: "Chest", head: "Head", arms: "Arms", weapon: "Weapon", weapon2: "Weapon 2", arsenal: "Arsenal",
                hero: "Hero", pitch: "Pitch", deck: "Deck", gy: "Graveyard", banish: "Banished"};
@@ -105,6 +108,7 @@ function model(v, owner, ctx){
     counts: {hand: (sd.hand || []).length, int: sd.int != null ? sd.int : 0},
     hero: {card: hc, key: sd.heroKey || null, name: firstName(sd.hero || sd.name), tapped: !!sd.heroTapped, counters: ctrOf(sd, hc && hc.uid), soulN: soul.length,
       agent: nowA ? nowA.name : null},
+    mark: sd.marked && ctx.markCard ? {...ctx.markCard, uid: "mark" + owner} : null,
     brood: br ? {cls: br.cls, cards: agents, now: nowA ? nowA.name : null} : null,
     cells,
     /* newest first; an intimidated card is a back in the banished zone */
@@ -192,6 +196,16 @@ function Brood(p){
   </div>`;
 }
 
+function Mark(p){
+  const {m, on} = p, who = m.who, g = placeMark(who);
+  if(!m.mark) return null;
+  const act = () => on.inspect(m.mark, who === "you" ? "Your hero is marked" : "Their hero is marked");
+  return html`<div class="mz z-mark occ" data-b=${"mat-" + who + "-mark"} data-tap aria-label="Marked"
+      style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (2 * g.row + 1)} ...${tapOf(act, act)}>
+    <${Piece} c=${{card: m.mark}} who=${who} muid=${who + "-mark"}/>
+  </div>`;
+}
+
 /* the soul, tucked under the hero toward the table: public (RULING 2026-11-07), a count, a tap browses it */
 function Soul(p){
   const {m, on} = p, who = m.who, g = place("hero", who), n = m.hero.soulN, top = m.piles.soul[0], F = K.Face, B = K.Back;
@@ -227,10 +241,11 @@ function Mat(p){
       ${CELLS.filter(k => k !== "hero").map(k => html`<${Cell} key=${k} m=${m} k=${k} on=${on}/>`)}
       <${Soul} m=${m} on=${on}/>
       <${Brood} m=${m} on=${on}/>
+      <${Mark} m=${m} on=${on}/>
       <${Hero} m=${m} on=${on}/>
     </div></div>
   </section>`;
 }
 
-return {GRID, CELLS, place, turn, BROOD, placeBrood, LABEL, model, Mat, Cell, Hero, Soul, Brood, Head, PAGES};
+return {GRID, CELLS, place, turn, BROOD, placeBrood, MARK, placeMark, LABEL, model, Mat, Cell, Hero, Soul, Brood, Mark, Head, PAGES};
 });

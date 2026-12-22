@@ -304,6 +304,8 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
     const enabled = await page.evaluate(() => [...document.querySelectorAll('[data-b^="mode-"]')].map(b => b.getAttribute("data-b") + (b.disabled ? "-" : "+")).join(" "));
     if(enabled !== "mode-tutorial+ mode-ai+ mode-circuit+ mode-phones+ mode-online+") bad.push("F2 modes: " + enabled);
     await tapB(page, "mode-phones"); await need('[data-b^="tile-"]', "two phones asks for a hero");
+    /* J202: a real tap (press, then click) on the tile marked LAST opens it: a leaked transform once moved it from under the finger */
+    { const L = page.locator(".f3 .tile.last"); if(await L.count()){ await L.click(); await need('[data-b="sit"]', "the hero you last played can be picked"); await tapB(page, "peek-close"); await need('[data-b="gback"], .gback, [data-b="gfade"]', "back at the grid"); } else bad.push("J202: no tile is marked LAST"); }
     await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="waiting-phone"]', "F9 phone waits for the friend");
     const code = await page.evaluate(() => [...document.querySelectorAll(".f9 .codes b")].map(b => b.textContent).join(""));
     if(!/^[A-Z0-9]{4}$/.test(code)) bad.push("the room code reads " + JSON.stringify(code));

@@ -202,7 +202,10 @@ function model(v, ctx){
      center screen anymore"); the arsenal and every other playable route of yours is on the hand rail. */
   const half = (sd, isYou) => {
     const have = isYou && pay ? (sd.res || 0) + ctx.paySum(sd) : (sd.res || 0);
-    const perms = permsOf(sd, ctx.fit).map(x => {
+    /* J200: a marked hero wears the real Marked card at the head of the row. CR 9.3.1: marked is a CONDITION of the hero, so it is drawn beside
+       the permanents and is never one of them; it takes one card's room, so the row holds one fewer at full size */
+    const mark = sd.marked && ctx.markCard ? ctx.markCard : null;
+    const perms = permsOf(sd, mark && ctx.fit != null ? Math.max(0, ctx.fit - 1) : ctx.fit).map(x => {
       if(!isYou || !open) return x;
       /* M6 J19 row: a group's tap is the first of its copies the judge lets act (a token made this turn, or one already used, is not) */
       const u = (x.uids || [x.uid]).find(id => !!boardLive(id)), a = (u != null && boardLive(u)) || boardAct(x.uid);
@@ -215,7 +218,7 @@ function model(v, ctx){
        the chain closes, but it stands in the wall, so its back is not counted either (four backs showed for a two-card hand). */
     const sp = new Set(sd.blockH || []);
     if(v.pending && v.pending.kind === "pay" && v.pending.seat === (isYou ? me : 1 - me)) [...(sd.paySel || []), v.pending.card && v.pending.card.uid].forEach(u => sp.add(u));
-    return {ap: sd.ap || 0, coins: have, handN: (sd.hand || []).filter(c => !(c && sp.has(c.uid))).length, deckN: (sd.deck || []).length, perms};
+    return {ap: sd.ap || 0, coins: have, handN: (sd.hand || []).filter(c => !(c && sp.has(c.uid))).length, deckN: (sd.deck || []).length, perms, mark};
   };
 
   const handState = c => {

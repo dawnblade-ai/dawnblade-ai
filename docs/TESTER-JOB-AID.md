@@ -52,6 +52,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 39 | (v8.99) Start a game with a deck you have not played lately and watch the first cards appear. | No blank card frames, including tokens. With **All card art** on (use Wi-Fi, about 25 MB) this is true for every deck. | v8.99 |
 | 40 | (v8.99, your J195) Play **Enigma** and use the hero ability to make a **Spectral Shield** with a +1 counter. | The Shield on the table wears a bright **+1** (then +2, …) at its foot, and you can read it without opening the card. | v8.99 |
 | 41 | (v8.99, your J197) Play **Arakni**, mark the other hero, and end your turn. | The table goes dark, Arakni's card turns over into the new Agent and its name slams in. Your portrait is the new Agent until Arakni comes home, which gets the same show. | v8.99 |
+| 42 | (v9.01, your J200) Play **Arakni** and mark the other hero; then play **against** Arakni until you are marked. | The real **Marked** card stands first in the row on the marked hero's side, and on that hero's board page. A tap opens it. It fades away when that hero is hit. | v9.01 |
+| 43 | (v9.01) Open **Multiplayer**, **Two phones**, and tap the hero with the **Last** tag. | The hero opens and **Sit down** is there. (In v9.00 that tap did nothing.) | v9.01 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.

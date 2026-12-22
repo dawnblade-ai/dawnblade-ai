@@ -1042,6 +1042,18 @@ async function runStates4(pw, browser, engine, vp, opts){
         ask(!bx.mine, "J160: a Marked badge by the unmarked seat");
         if(bx.mk){ ask(bx.mk.t >= bx.bout.t && bx.mk.b <= bx.bout.b && bx.mk.l >= 0 && bx.mk.r <= bx.vw, "J160: the Marked badge leaves the bout " + JSON.stringify(bx.mk));
           ask(bx.mk.r <= bx.life.l || bx.mk.l >= bx.life.r || bx.mk.b <= bx.life.t, "J160: the Marked badge covers the life numeral " + JSON.stringify([bx.mk, bx.life])); }
+        /* J200: the real Marked card heads the marked hero's row: whole, drawn at the row's card size, over nothing, no uid; a tap reads it; the mat page has it too */
+        const mc = await P.evaluate(() => { const R = e => { if(!e) return null; const b = e.getBoundingClientRect(); return {l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height}; };
+          const h = document.querySelector('[data-b="opp-mark"]'), cd = h && h.querySelector(".cd"), row = document.querySelector('[data-b="opp-arena"]');
+          return {hit: R(h), cd: R(cd), row: R(row), cw: parseFloat(getComputedStyle(row).getPropertyValue("--cw-mat")), uid: !!(cd && cd.hasAttribute("data-uid")), img: !!(cd && cd.querySelector("img")), op: h ? +getComputedStyle(h).opacity : 0,
+            mine: !!document.querySelector('[data-b="you-mark"]'), mat: !!document.querySelector('[data-b="mat-opp-mark"]'), others: [...row.querySelectorAll('.arenahit:not(.markhit) .cd')].map(R)}; });
+        ask(!!mc.cd, "J200: no Marked card on the marked foe's side"); ask(!mc.mine, "J200: a Marked card on the unmarked side"); ask(mc.mat, "J200: no Marked card on their mat page");
+        if(mc.cd){ ask(Math.abs(mc.cd.w - mc.cw) < 1 && mc.cd.l >= mc.row.l - 1 && mc.cd.r <= mc.row.r + 1 && mc.cd.t >= mc.row.t - 1 && mc.cd.b <= mc.row.b + 1, "J200: the Marked card is not whole in the row " + JSON.stringify([mc.cd, mc.row, mc.cw]));
+          ask(!mc.uid && mc.img, "J200: the Marked card carries a uid or no picture");
+          ask(mc.others.every(o => o.l >= mc.cd.r - 1 || o.r <= mc.cd.l + 1 || o.t >= mc.cd.b - 1 || o.b <= mc.cd.t + 1), "J200: a permanent covers the Marked card");
+          if(process.env.UI_SHOTS) await P.screenshot({path: path.join(process.env.UI_SHOTS, `mark-${engine}-${vp.join("x")}.png`)});
+          await P.locator('[data-b="opp-mark-card"]').click(); 
+          ask(await P.waitForFunction(() => /marked until an opponent hits you/i.test(document.body.innerText.replace(/\s+/g, " ")), null, {timeout: 4000}).then(() => true, () => false), "J200: a tap does not open the Marked card's words"); }
       }
     }
     {
@@ -1841,7 +1853,7 @@ async function runPlay(pw, browser, engine, opts){
         const inside = e => bx(e).top >= C.top - 1 && bx(e).bottom <= C.bottom + 1;
         if(L){ o.plates++; if(!inside(L)) note("the last act leaves the stage"); if(q('[data-b="attack"],[data-b="staged"],[data-b="stack"]').length) note("the last act beside a card in the stage");
           q('.arenahit,[data-b="pill"],[data-b="pband"]').forEach(e => { if(hit(bx(L), bx(e))) note("the last act covers " + e.dataset.b); });
-          q(".last small,.last b,.last .lr").forEach(e => { if(e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3) note("the last act cuts: " + e.textContent); }); }
+          q(".lastact small,.lastact b,.lastact .lr").forEach(e => { if(e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3) note("the last act cuts: " + e.textContent); }); }
         if(cue){ o.cues++; if(!inside(cue)) note("the cue leaves the stage"); q('.centre .hit .n,.centre .hit .eq,.arenahit,.onhit span').forEach(e => { if(hit(bx(cue), bx(e))) note("the cue covers " + (e.dataset.b || e.className || e.tagName)); }); 
           q('.wall:not(.anchor) .cd,[data-b="attack-card"]').forEach(e => { const x = bx(e), k = bx(cue); if(hit(k, x) && Math.min(k.right, x.right) - Math.max(k.left, x.left) > 12) note("the cue's words run under " + e.dataset.b); }); }
         if(tag && pill && hit(bx(tag), bx(pill))) note("GO AGAIN touches the marker");

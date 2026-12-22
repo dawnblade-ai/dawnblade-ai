@@ -82,6 +82,12 @@
 .arenahit{position:relative;flex:0 1 var(--cw-mat);min-width:22px;height:var(--ch-mat);cursor:pointer}
 .arenahit:nth-last-child(2){flex-shrink:0}
 .arenahit .cd{position:absolute;left:0;top:0}
+/* J200: the Marked card, first in the marked hero's row; opacity only, in as the mark lands, out as the hit takes it */
+.markhit{animation:markIn 260ms linear both}
+.markhit.out{animation:markOut 300ms linear both;pointer-events:none}
+@keyframes markIn{from{opacity:0}to{opacity:1}}
+@keyframes markOut{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.markhit{animation:none}.markhit.out{display:none}}
 .arena .anchor.zones{position:absolute;right:var(--gut);top:0;width:var(--cw-mat);height:var(--ch-mat);pointer-events:none;visibility:hidden}
 /* an ally's life: a red-backed number at the top-right corner */
 /* J48 (v7.88): NOT `.life` — the bout's life numeral owns that class (position, font, width) and won the cascade, so the badge fell onto the coins */
@@ -466,28 +472,28 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .half.lit::before{opacity:1}
 @media (prefers-reduced-motion:reduce){.half::before{transition:none}}
 /* THE LAST ACT (ui/lastact.js): the table's centre between plays */
-.last{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(292px,calc(100% - var(--gut)*2));height:84px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 14px 0 8px;border-radius:10px;--c:var(--you);
+.lastact{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(292px,calc(100% - var(--gut)*2));height:84px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 14px 0 8px;border-radius:10px;--c:var(--you);
   background:rgba(8,12,15,.72);box-shadow:inset 3px 0 0 var(--c),inset 0 0 0 1px rgba(255,255,255,.08);animation:lastIn 220ms linear both;cursor:default}
-.last.opp{--c:var(--opp)}
+.lastact.opp{--c:var(--opp)}
 @keyframes lastIn{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.last{animation:none}}
-.last .lp{flex:none;height:72px;width:52px;border-radius:4px;object-fit:cover;margin-left:3px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
-.last .lt{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
-.last small{font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.last b{font:800 19px/20px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-0);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.last b.long{font-size:16px;line-height:17px}
-.last.fx b{font:600 13px/16px var(--f-text);letter-spacing:0;text-transform:none;-webkit-line-clamp:3}
-.last .ln{font:500 12px/14px var(--f-text);color:var(--ink-1);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.lastact{animation:none}}
+.lastact .lp{flex:none;height:72px;width:52px;border-radius:4px;object-fit:cover;margin-left:3px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.lastact .lt{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.lastact small{font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lastact b{font:800 19px/20px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-0);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lastact b.long{font-size:16px;line-height:17px}
+.lastact.fx b{font:600 13px/16px var(--f-text);letter-spacing:0;text-transform:none;-webkit-line-clamp:3}
+.lastact .ln{font:500 12px/14px var(--f-text);color:var(--ink-1);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 /* a sentence under it leaves the name one line: a long name sets itself smaller, never cut (--len: its letters) */
-.last:has(.ln) b{font-size:min(17px,calc(430px/var(--len,1)));line-height:18px;-webkit-line-clamp:1}
-.last .lr{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden}
-.last .lr i{flex:none;height:20px;padding:0 8px;border-radius:10px;font:800 13px/20px var(--f-display);font-style:normal;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;background:var(--prevent);color:var(--ink-inv)}
-.last .lr i.bad{background:var(--damage);color:var(--ink-inv)}
-.last .lr i.good{background:var(--gain);color:var(--ink-inv)}
-html[data-band="compact"] .last{height:74px;top:calc(50% - 1px)}
+.lastact:has(.ln) b{font-size:min(17px,calc(430px/var(--len,1)));line-height:18px;-webkit-line-clamp:1}
+.lastact .lr{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden}
+.lastact .lr i{flex:none;height:20px;padding:0 8px;border-radius:10px;font:800 13px/20px var(--f-display);font-style:normal;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;background:var(--prevent);color:var(--ink-inv)}
+.lastact .lr i.bad{background:var(--damage);color:var(--ink-inv)}
+.lastact .lr i.good{background:var(--gain);color:var(--ink-inv)}
+html[data-band="compact"] .lastact{height:74px;top:calc(50% - 1px)}
 html[data-band="compact"] .pband{padding:0 7px 0 5px;gap:3px;height:20px}
 html[data-band="compact"] .pband b{font-size:12px;letter-spacing:.04em}
-html[data-band="compact"] .last .lp{height:64px;width:46px}
+html[data-band="compact"] .lastact .lp{height:64px;width:46px}
 /* 375x548: the pill rides the right, so the rail takes the left and keeps only its links */
 html[data-band="compact"] .crail{right:auto;left:var(--gut)}
 html[data-band="compact"] .crail .tit,html[data-band="compact"] .crail .nx{display:none}

@@ -205,8 +205,9 @@ test("the pinned pool carries every card a match can deal", () => {
      staged records (both hero faces included), every other record unchanged.
      824 -> 851 AT v6.47: Prism, Advent of Thrones opened; `--add-staged` added her 26 staged
      records and Figment of Hope's back face, Suraya (a flip-card brings its back now), every
-     other record unchanged. */
-  assert.equal(raw.length, 851,
+     other record unchanged.
+     851 -> 852 (J200): the "Marked" card, `--only Marked`; the page draws it beside a marked hero, no list deals it. */
+  assert.equal(raw.length, 852,
     "the pinned pool moved — re-derive CLAUDE.md's sentence with it");
 
   const db = C.buildMaps(raw.map(C.mapDbCard));

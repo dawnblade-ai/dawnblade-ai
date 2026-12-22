@@ -80,6 +80,9 @@ function neededNames(W){
   (W.DUMMY_DECK || []).forEach(([n]) => need.add(norm(n)));
   /* Cards no deck lists and `effects.js` can still mint at runtime. */
   ["Crouching Tiger", "Inner Chi"].forEach(n => need.add(norm(n)));
+  /* THE CARD A CONDITION IS SHOWN BY (J200): CR 9.3.1's marked is a state of the hero, and the "Marked" card (no type, so neither a
+     token nor a deck card) is what a table puts beside the hero to say so. The page draws it; no rule reads it. */
+  need.add(norm("Marked"));
   return need;
 }
 
@@ -303,13 +306,11 @@ function main(){
     const only = new Set(String(process.argv[oi + 1] || "").split(",").map(norm).filter(Boolean));
     if(!only.size){ console.error("--only needs a card name"); process.exit(2); }
     const pinned = fs.existsSync(OUT) ? require(OUT) : [];
-    const keyOf = r => r.unique_id || (r.name + "|" + r.pitch);
-    const old = new Map(pinned.map(r => [keyOf(r), r]));
-    const took = [];
-    pool = pool.map(r => {
-      if(only.has(norm(r.name))){ took.push(r.name + " " + r.pitch); return r; }
-      return old.get(keyOf(r)) || r;
-    });
+    /* The pinned file is the base and the named live records are laid over it (J200): it used to start from the live build, which let every
+       token upstream had printed since the last full re-pin in beside the one card asked for (8 rode along with "Marked"). */
+    const live = pool.filter(r => only.has(norm(r.name))), took = live.map(r => (r.name + " " + r.pitch).trim());
+    pool = pinned.filter(r => !only.has(norm(r.name))).concat(live);
+    pool.sort((a, b) => (a.name === b.name) ? (a.pitch || 0) - (b.pitch || 0) : a.name.localeCompare(b.name));
     if(!took.length){ console.error("--only matched no record: " + [...only].join(", ")); process.exit(2); }
     console.log("Scoped re-pin: took the live record for " + took.join(", ") + "; every other record kept as pinned.");
   }

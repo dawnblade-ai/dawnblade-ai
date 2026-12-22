@@ -350,6 +350,10 @@ test("J112 (Gemini NEWBIE, v8.70): no card symbol reaches a banner or the log â€
   assert.strictEqual(A.symWords("it gets +N{p}, -X{d}"), "it gets +N power, -X defense", "J123: Piercing read \"+Npower\"");
   assert.strictEqual(A.symWords("a -1{h} counter, {t}: draw", "rd"), "a -1 life counter, tap: draw");
   assert.strictEqual(A.symWords("{r}{r} and 3{d}", "rd"), "{r}{r} and 3{d}", "a symbol the caller draws is left alone");
+  assert.strictEqual(A.symWords("Once per Turn Instant - {c}{c}{c}: Create", "rd"), "Once per Turn Instant - 3 chi: Create", "J201: Enigma's cost read chichichi");
+  for(const [ch, w] of [["p", "power"], ["d", "defense"], ["h", "life"], ["i", "intellect"], ["c", "chi"]]) assert.strictEqual(A.symWords(`{${ch}}{${ch}}`), "2 " + w);
+  assert.strictEqual(A.symWords("{x}{x}{r}"), "2X + 1 resource");
+  assert.strictEqual(A.symWords("{d}{d}", "d"), "{d}{d}", "a run the caller draws is left alone");
 });
 
 /* v8.99: a card whose name has a colon made its own play line read as an effect of a card called "Fai plays Art of the Dragon" */

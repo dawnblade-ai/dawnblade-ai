@@ -1,3 +1,10 @@
+## v9.01 — the Marked card on the table, and a Multiplayer pick that did nothing
+
+- **J200 (user):** a marked hero wears the real **Marked** card, first in the row on that hero's side of the table and beside the hero on the mat page. It fades in with the mark and fades out with the hit that ends it. Tap it to read it. Marked is a condition of the hero (CR 9.3.1), so the card is a picture: nothing can target or count it. The crosshair on the portrait stays.
+- **J202 (the live playtest, on v9.00):** in Multiplayer, **the hero you last played could not be picked**: a press moved the picture from under your finger. v9.00's new plate and the hero grid shared a class name. Fixed, and a drill (`test/ui-cssnames.test.js`) now fails when one screen's layout rule names another screen's class.
+- **J201 (Gemini):** Enigma's hero sheet says "3 chi", not "chichichi"; a run of any symbol is counted.
+- `data/pool.js` holds one more record, "Marked" (852). `tools/pin-pool.js --only` keeps its word: it let 8 other new upstream records in beside the one asked for, and no longer does.
+
 ## v9.00 — V2, the table at rest
 
 - **The last play stays in the middle of the table** until the next one: who, the card, and what came of it ("DORINTHEA · SWINGS FOR 3 / DAWNBLADE / YOU −3", "BLOCKED", or what its text did). It used to be dark and empty once the notice had gone. Tap it to read the card. It leaves the moment a card is played.
