@@ -23,6 +23,17 @@ Server-side rules for ranked are in `SERVER-LEAN.md`.
 Also 2026-12-12 (user): multiplayer is NOT gated or hidden; the user is the only tester of the single-player version. The plan that carries
 these out is `ALPHA-TIMELINE.md` PART 5 (branch `findings/queue`); training the AI is the validation (`tools/witness.js`, `WITNESS.md`).
 
+## The newest ruling: THE VISUAL CHAPTER (user, 2026-12-22) — it orders the work from v8.99 on
+
+> "Don't overthink the ai 'smartness' - steer all our efforts in the visual department. I believe the card functionality and ai competence
+> is in the green. The final stage is to continue to improve the visuals. Maximize and minimize and optimize. Add in any settings that the
+> player can use to fine tune their experience such as hold time and notification time." (user, 2026-12-22)
+
+> "The action needs to be clearly narrated and easy to follow, when multiple things happen they need to stack down the screen and pile up,
+> each with their own timer of how long to disappear." (user, 2026-12-22)
+
+The plan is `ALPHA-TIMELINE.md` PART 8 (branch `findings/queue`). CEO reading: work on the computer's play or on cards now waits for a player's report.
+
 ## 0. What matters most this cycle (the user's own ranking)
 
 1. **The announcements: the biggest QoL item.** They let the user check that the right thing happened. Every card effect

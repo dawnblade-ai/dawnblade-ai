@@ -31,6 +31,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
   short ROUND NOTE (fixed and open Jxx from the inbox, seeds marked `link` or `sweep`, a shrink check after any layout fix).
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server).
+- **THE VISUAL CHAPTER (user, 2026-12-22):** all effort goes to visuals, narration, settings, speed; AI and card work only on a player's report (`docs/ALPHA.md`).
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
   plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
   answers only `?ui=classic`. Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
@@ -102,7 +103,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   not failures). Win counts are noisy (median ~3, up to ~10): a balance claim needs several seeds on both sides.
 - Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean). Trainer changes: `node tools/trainchaos.js`.
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
-  --only <section>`, `tools/ui-flow-drive.js`, `tools/ui-circuit-drive.js`, `tools/ui-chaos.js` (play.html; Chromium +
+  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-flow-drive.js`, `tools/ui-circuit-drive.js`, `tools/ui-chaos.js` (play.html; Chromium +
   WebKit at `/opt/pw-webkit`); `tools/page.js` (classic; `?title=0` skips the title). Deps: see QUEUE.md's handoff.
 
 ## Engine map (`engine/`)

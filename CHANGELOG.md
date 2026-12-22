@@ -1,3 +1,15 @@
+## v8.99 — V1, announcements that pile up, settings to tune the table, art ready early
+
+- **Announcements stack (user, 2026-12-22).** The newest is on top at full size; older ones shrink and move down, up to 4 at once, **each with its own bar that empties** as its time runs out (4 s). A notice never blocks a tap. While a big card shows, a finger held on the table stops every clock. Your own plays are told too.
+- **Clearer words.** A notice speaks to you: "You look at the top card of your deck", not "Gravy Bones looks at the top card of Gravy Bones's deck". A weapon or an ally attacks "WITH TITAN'S FIST" instead of being "played" again. "A CARD" is now ACTION, AURA, ITEM or ALLY. The same thing twice is one line, x2.
+- **The bug:** a hero ability or piece of equipment with a cost was announced twice, once when chosen and once when paid. Now once, as it is paid (`engine/announce.js`).
+- **Fine-tune (Menu, or the title's Settings):** notice time, how many at once, big-card time, hold to act (from a tap to 1.5 s), hold to read a card, auto pitch, auto pass, all card art, and a reset. The defaults are today's timings. Auto pass works only against the computer, and never ends your turn.
+- **Card pictures load before the match needs them:** both decks, equipment, heroes, tokens and the Agents of Chaos. "All card art" keeps the whole format's 556 pictures on the phone (about 25 MB, off by default).
+- **Over-pitch:** the rule was right (CR 1.14.3b: a card may be pitched only while it helps pay). The page now shows it: a card that is no use is dim, and the button says "Take one back".
+- **The turn structure,** read again against the CR: 51 whole games watched step by step (`test/turnwatch.test.js`), no wrong phase or priority. One known simplification is in the ledger (`action-phase-triggers-no-window`).
+- Three or more blockers no longer run under HIT FOR, and COST no longer covers PAYING on a short phone.
+- Drills: `ui-notices`, `ui-tune`, `ui-art`, `turnwatch`, two in `ui-announce`, one in `announce`; `tools/ui-drive.js --only tune`; `UI_VP=393x852` runs one screen size alone.
+
 ## v8.98 — R35, plainer words from the Coach and the Review
 
 - **J184:** spending Blossom of Spring says what it gives ("Spend it now for 1 resource toward this turn's costs"), read from the engine's payout, not a card name.

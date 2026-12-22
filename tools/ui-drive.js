@@ -52,7 +52,10 @@ const PLAY = path.join(ROOT, "play.html");
 const UNASKED = "&pitch=0";
 const MOCKDIR = path.join(ROOT, "docs", "crescendo", "mockups");
 const MOCKUP = path.join(MOCKDIR, "table-1-rest.html");
-const VIEWPORTS = [[375, 548], [393, 660], [430, 932], [393, 852]];
+const ALL_VP = [[375, 548], [393, 660], [430, 932], [393, 852]];
+/* UI_VP=393x852 runs one of the four alone, so a long section can be split over several processes (a full run is still all four) */
+const VIEWPORTS = process.env.UI_VP ? ALL_VP.filter(v => v.join("x") === process.env.UI_VP) : ALL_VP;
+if(!VIEWPORTS.length) throw new Error("UI_VP must be one of " + ALL_VP.map(v => v.join("x")).join(" "));
 const TOL = 2;                                   /* px, the brief's box tolerance */
 const MATCH = { hero: "iyslander", foe: "viserai", seed: "2", pace: 0 };   /* mockup 1's cast; the seed is what --find-seed picks (the first deal whose turn-3 table shows every zone the mockup does) */
 

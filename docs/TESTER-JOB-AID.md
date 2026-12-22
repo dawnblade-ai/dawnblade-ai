@@ -46,11 +46,17 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 33 | (v8.95) On your phone, pay a card with an **exact** pitch (a 3 card for a cost of 3). Then, as **Enigma** with two **Spectral Shields**, attack with one and use **Uphold Tradition**. | The first card that plays itself shows one line, "Quick pay played it for you. Turn it off in the Menu." (only once). In the picker, the attacking Shield says **On the chain**. | v8.95 |
 | 34 | (v8.96, your J190) Play **Enigma** (any mode) and make several **Spectral Shields**. | Each Shield stands as its own card; they stack into one card **x N** only once the row is full. Nothing gets smaller. |
 | 35 | (v8.97) Play **Single player** (not the Tutorial), open the **Menu**, turn **Coach's call** on. | The Coach's card appears on your turn, above the phase pill, and stays on in your next match. Turn it off and it goes. |
+| 36 | (v8.99, your ask) Play any game with sound on. Watch the top of the board while the computer takes a busy turn (try **Viserai** as the foe). | Each thing that happens gets its own line. New ones land on top, older ones shrink and move down, and each has a thin bar that empties before it goes. You can read them all without rushing, and they never block a tap. While a big card is showing, hold a finger on the table: everything waits until you let go. | v8.99 |
+| 37 | (v8.99, your ask) Open the **Menu**, then **Fine-tune**. Try a shorter **hold to act**, a shorter **hold to read**, and a longer **notice time**. Go back and play. | The sample notice on that page shows your choice at once. In the game, buttons and card previews open after the time you picked. **Reset** puts everything back. | v8.99 |
+| 38 | (v8.99) In **Fine-tune** turn on **Auto pitch** and **Auto pass**, then play a few turns. | Tapping a card with a cost picks the pitch for you, and nothing is spent until you play it. Moments where you have no play go by on their own. Your turn never ends by itself. | v8.99 |
+| 39 | (v8.99) Start a game with a deck you have not played lately and watch the first cards appear. | No blank card frames, including tokens. With **All card art** on (use Wi-Fi, about 25 MB) this is true for every deck. | v8.99 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **The new timings (v8.99)** — a notice stays 4 seconds, 4 show at once, buttons still need a 1 second hold, and a card still opens after 1 second. Auto pitch, auto pass and "All card art" start OFF. Auto pass never ends your turn and never works against a person (passing instantly would tell them you hold nothing). CEO default, you may overrule; each is one tap in **Fine-tune**.
 
 - **The Coach in practice matches starts OFF (v8.97)** — turn it on once in the Menu and it stays on. CEO default, you may overrule (the other choice: on until you turn it off).
 

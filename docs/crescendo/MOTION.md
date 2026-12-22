@@ -1,5 +1,9 @@
 # MOTION — how Dawnblade moves, sounds and feels (CRESCENDO)
 
+> **v8.99 — THE PILE (RULING, user, 2026-12-22).** A notice's life is no longer the beat's: the big card holds and flies on the director's
+> clock, its words stay on the notice's own (4 / 3 / 2 s by Speed, or the player's choice in Fine-tune), shown by a bar that empties
+> (`transform: scaleX`, never width). An older notice steps down in `--m-std`; with reduced motion it moves without a slide, and the bar still empties.
+
 > **v7.28 — THE LINGER (user, 2026-11-29: "make each announcement linger for about a second").** At Standard speed every
 > slab (an opponent play, a reaction, NO BLOCK, a face-down arsenal) and the turn banner REST at least 1000 ms (`ui/director.js`
 > `LINGER`): the reaction slab 900 → 1000, the turn banner 900 total → 342 in + 1000 rest + 270 out; the accelerated queue
