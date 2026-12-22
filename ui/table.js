@@ -36,10 +36,10 @@ const asksMe = m => !!(m.pay || m.defending || m.arsStep || m.pitchStep || m.pro
 
 const W_HAND = [80, 112], W_MAT = [44, 61];
 const RAIL_WHERE = {arsenal: "Your arsenal, face down to them", gear: "Your equipment", ability: "Your equipment's ability", hero: "Your hero's ability", grave: "In your graveyard", banish: "Banished"};
-const HOLD_MS = 1000;   /* Alpha M4 (ALPHA §1, user): a card preview is a 1 s hold; the card wears `.holding` while it charges */
+const holdMs = () => root.DawnUITune ? root.DawnUITune.get("read") : 1000;   /* Alpha M4 (ALPHA §1, user): a card preview is a 1 s hold (or the player's own, ui/tune.js); the card wears `.holding` while it charges */
 
 /* TAP vs HOLD (PHONE rule 9, SCREENS-TABLE 2): a press paints at once (boot.js); the tap commits on pointer-up, a hold of
-   HOLD_MS opens the card instead, a drag past 8 px (a scroll) is neither */
+   `holdMs()` opens the card instead, a drag past 8 px (a scroll) is neither */
 /* J56: a tap commits on pointer-up, so the browser's own click for that same touch lands a moment later on whatever the tap just drew
    under the finger: a sheet's veil (which closed the soul browser as it opened) or a card in it. Each committed tap eats the one click
    that follows it at that spot, inside GHOST_MS; any other click, or a later one, goes through */
@@ -58,7 +58,7 @@ function press(tap, hold){
   const end = e => { const s = of(e); if(s){ clearTimeout(s.t); s.live = false; unlit(s); } };
   return {
     onPointerDown: e => { const s = {x: e.clientX, y: e.clientY, live: true, held: false, t: null, el: hold ? e.currentTarget : null};
-      if(hold){ s.t = setTimeout(() => { unlit(s); if(s.live){ s.held = true; hold(); } }, HOLD_MS); s.el.classList.add("holding"); }
+      if(hold){ s.t = setTimeout(() => { unlit(s); if(s.live){ s.held = true; hold(); } }, holdMs()); s.el.classList.add("holding"); }
       e.currentTarget.__press = s; },
     onPointerMove: e => { const s = of(e); if(s && s.live && (Math.abs(e.clientX - s.x) > 8 || Math.abs(e.clientY - s.y) > 8)){ clearTimeout(s.t); s.live = false; unlit(s); } },
     onPointerUp: e => { const s = of(e); if(!s) return; clearTimeout(s.t); unlit(s); const go = s.live && !s.held; e.currentTarget.__press = null; if(go && tap){ ghost = {at: Date.now(), x: e.clientX, y: e.clientY}; tap(); } },
@@ -162,7 +162,7 @@ function Stage(p){
   const m = p.m, F = K.Face;
   return html`<section class="centre" data-b="stage">
     <div class="atk anchor" data-anchor="chain" aria-hidden="true"><div class="cd chain" style="transform:none"></div></div>
-    <div class="wall anchor" data-anchor="wall" aria-hidden="true"><div class="cd block" style="transform:none"></div></div>
+    <div class="wall anchor long" data-anchor="wall" aria-hidden="true"><div class="cd block" style="transform:none"></div></div>
     ${m.stage.ask ? html`<div class="ask" data-b="ask">${m.stage.ask}</div>` : html`<div class=${"pill" + (m.stage.hot ? " hot" : "")} data-b="pill">${m.stage.pill}</div>`}
     ${m.links.length ? html`<div class="links" data-b="links">${m.links.map((c, i) => html`<${F} key=${c.uid || i} card=${c} cls="link" place="none" b=${"link-" + i} style=${i ? "margin-left:-22px" : undefined} on=${p.on.inspect(c, "An earlier link on the chain")}/>`)}</div>` : null}
     ${m.rail ? html`<div class="stackrail" data-b="stack"><span class="lab">Stack</span><${F} card=${m.rail.card} cls="block" place="none" tap b="stack-card" on=${p.on.inspect(m.rail.card, "On the stack · played by " + m.rail.who)}/><div class="who">${m.rail.who}<br/>${m.rail.kind}</div></div>` : null}
@@ -171,7 +171,7 @@ function Stage(p){
     ${m.band ? html`<div class=${"pband" + (m.band.up ? " up" : "") + (m.band.brk ? " brk" : "")} data-b="pband" aria-hidden="true">${m.band.brk ? null : html`<svg class="ch" viewBox="0 0 24 24"><path d="M5 8l7 7 7-7"/></svg>`}<b>${m.band.word}</b>${m.band.brk ? null : html`<svg class="ch" viewBox="0 0 24 24"><path d="M5 8l7 7 7-7"/></svg>`}</div>` : null}
     ${m.staged ? html`<div class="atk" data-b="staged"><${F} card=${m.staged.card} cls="chain staged" place="chain" tap b="staged-card" on=${p.on.inspect(m.staged.card, "Being played")}><span class="costring">${m.staged.need}</span><//></div>` : null}
     ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "") + (m.chain.lone ? " lone" : "")} data-b="attack"><${F} card=${m.chain.card} pow=${m.chain.pow} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/>${m.chain.ga ? html`<span class="gatag" data-b="goagain">Go again</span>` : null}${m.chain.onHit ? html`<button class="onhit" data-tap data-b="onhit" aria-label="What happens if this hits" onClick=${p.on.onHit}><span>On hit${m.chain.onHit.n > 1 ? " ×" + m.chain.onHit.n : ""}</span></button>` : null}</div>` : null}
-    ${m.wall.length ? html`<div class="wall" data-b="wall">${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls=${"block blk" + (m.wallAct && m.wallAct[c.uid] ? " " + m.wallAct[c.uid] : "")} place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.wall(c)}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
+    ${m.wall.length ? html`<div class=${"wall" + (m.wall.length > 2 ? " long" : "")} data-b="wall" style=${"--wn:" + m.wall.length}>${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls=${"block blk" + (m.wallAct && m.wallAct[c.uid] ? " " + m.wallAct[c.uid] : "")} place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.wall(c)}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
     ${m.hit && m.hit.kind === "cost" ? html`<div class="hit" data-b="hit"><div class="lab">Cost</div>
       <div class="cost-coins">${Array.from({length: m.hit.need}, (_, i) => i < m.hit.have ? html`<span class="coin">1</span>` : html`<span class="coin off"></span>`)}</div>
       <div class=${"paid" + (m.hit.have < m.hit.need ? " short" : "")}>Paid ${Math.min(m.hit.have, m.hit.need)}/${m.hit.need}</div>
@@ -354,6 +354,7 @@ function Live(p){
     /* QUICK PAY (J131): the Menu's switch; stored "0" keeps the payment's confirm button instead of playing the card on its own */
     quickPay: (() => { const F = root.DawnUIFlow; try { return !(F && F.store(F.K_PAY) === "0"); } catch(e){ return true; } })(),
     defending: root.DawnPriority.canDeclareDefenders(state, me),
+    excess: uid => MD.excessNow(state, me, uid),
     game: {slotOf: game.slotOf, gearDef: game.gearDef}, paySum: J.paySum, art: [s.heroArt(0), s.heroArt(1)],
     /* HIT FOR is the DAMAGE STEP's own figure for the link in flight (v7.38, J30 + J24): `judge.linkNow` runs `linkPumps`
        (reaction pumps, standing grants like V of the Vanguard's, stealth at a marked hero, piercing, the late conditions)
@@ -512,7 +513,7 @@ function Live(p){
   const release = d => { const q = RT.holds[d.side]; const i = q.findIndex(h => h.d === d); if(i >= 0){ q.splice(i, 1); bump(); } };
   const dom = root.document;
   on.anc = RT.dir && root.DawnUIAnnounce && RT.layout ? {
-    director: RT.dir, viewer: me, view: {names: s.names.map(firstName)}, layout: RT.layout, api: RT.api, size: {w: 393, h: 660},
+    director: RT.dir, viewer: me, view: {names: s.names.map(firstName)}, layout: RT.layout, api: RT.api, size: {w: 393, h: 660}, tune: root.DawnUITune,
     onHide: (uid, hide) => { const st0 = dom.querySelector(".stage"), e = st0 && st0.querySelector('[data-uid="' + uid + '"]'); if(e) e.style.visibility = hide ? "hidden" : ""; },
     onContact: d => { if(d.kind === "hit" || d.kind === "ko") release(d); },
     onLand: d => {
@@ -545,6 +546,8 @@ function Live(p){
   on.prompt = pr ? {p: pr, key: [pr.src, pr.tag, pr.title].join("|"), view: {seat: me, names: s.names.map(firstName), cardOf: cardNamed, fresh, freshCards}} : null;
   on.answer = a => submit(a);
   m.prompted = !!on.prompt;
+  /* AUTO PITCH and AUTO PASS (ui/tune.js, both off until switched on): the table waits for its own story before it passes for you */
+  if(root.DawnUITune) root.DawnUITune.useAuto({m, state, seat: me, solo: !s.networked, read: () => s.state(), submit: a => s.submit(a), busy: () => !!(RT.dir && RT.dir.depth && RT.dir.depth() > 0)});
   /* THE COACH POINTS (R12, J117): the uid the Coach's call names rings its card (hand, rail or your board); the app passes it only in a tutorial with the rail and the Coach on */
   m.point = p.point != null ? String(p.point) : null;
   /* an equipment ability the call names by the piece's bare uid (the judge reads both) rides the rail as its ability tile, "gp" + uid (R14) */

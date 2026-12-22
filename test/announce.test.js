@@ -351,3 +351,12 @@ test("J112 (Gemini NEWBIE, v8.70): no card symbol reaches a banner or the log �
   assert.strictEqual(A.symWords("a -1{h} counter, {t}: draw", "rd"), "a -1 life counter, tap: draw");
   assert.strictEqual(A.symWords("{r}{r} and 3{d}", "rd"), "{r}{r} and 3{d}", "a symbol the caller draws is left alone");
 });
+
+/* v8.99: a card whose name has a colon made its own play line read as an effect of a card called "Fai plays Art of the Dragon" */
+test("announce · a played card with a colon in its name is not a source speaking", () => {
+  const side = n => ({name: n, hp: 20, hand: [], deck: [], grave: [], banish: [], soul: [], board: [], gear: [], pitch: []});
+  const prev = {sides: [side("Fai"), side("Bravo")], feed: [], turn: 1, turnPlayer: 0, chain: [], stack: []};
+  const effects = line => A.say({seat: 0, action: {t: "pass"}, prev, next: {...prev, feed: [line]}}, 0).filter(l => l.k === "effect");
+  for(const line of ["Fai plays Art of the Dragon: Fire — 5 power on the chain.", "pitched Second Tenet of Chi: Wind for 3.", "Fai declares Art of Desire: Mind."]) assert.deepEqual(effects(line), [], line);
+  assert.equal(effects("Fai's hero ability: Fai draws a card.").length, 1, "a real source still speaks");
+});

@@ -23,13 +23,14 @@
   else root.DawnUIApp = factory(root);
 })(typeof self !== "undefined" ? self : this, function(root){
 
-let current = null, director = null, audioOn = false, curPager = null;
+let current = null, director = null, audioOn = false, curPager = null, warmed = null;
 
 function dir(){
   if(director) return director;
   const D = root.DawnUIDirector;
   if(!D) return null;
   director = D.create({root: root.document, speed: root.DawnUIFlow.store(root.DawnUIFlow.K_SPEED) || "standard"});
+  if(root.DawnUITune) root.DawnUITune.apply(director);
   return director;
 }
 function sound(){
@@ -402,6 +403,8 @@ function App(){
   if(!flowH.current) flowH.current = {held: false, skip: 0, screen: () => "f1", h: null};
   flowH.current.screen = () => s.screen;
   useEffect(() => { const f = flowH.current; f.h = holdFlow(root, f); return () => f.h.off(); }, []);
+  /* "All card art" (Menu > Fine-tune, off by default): a few seconds in, when the first screen has drawn */
+  useEffect(() => { const T = root.DawnUITune, t = T && T.get("allArt") ? root.setTimeout(T.stockArt, 3000) : 0; return () => root.clearTimeout(t); }, []);
   useEffect(() => { if(flowH.current.h) flowH.current.h.sync(); });
   useEffect(() => { if(s.screen === "f9" && s.join && !s.net && !s.netErr){ nav({join: null}); openRoom(s.hero, "room-guest", s.join); } }, []);
   const stage = s.net || s.netErr ? K.netStage(s.net, s.netErr) : null;
@@ -492,6 +495,8 @@ function App(){
         onBack=${() => go(s.mode === "foe" || s.fixedFoe ? (s.mode === "foe" ? "f4" : "f2") : "f2")} onPick=${picked}/>`; break;
     case "f4": {
       let seating, shuffle, choose = () => {}, foeKey = s.foe;
+      /* both heroes are known here, seconds before the deal: their art starts now (ui/art.js; asked once, a repeat costs a lookup) */
+      if(!s.net && s.hero && s.foe && warmed !== s.hero + "|" + s.foe){ warmed = s.hero + "|" + s.foe; S.warmMatch(root, s.hero, s.foe); }
       if(s.net){
         const lob = s.net.lobby && s.net.lobby(), fk = lob && lob.heroes && lob.heroes[1 - s.net.seat];
         foeKey = fk && cat.byKey(fk) ? fk : cat.list()[0].k;

@@ -2,8 +2,9 @@
    CRESCENDO — ui/announce-view.js  ·  DawnUIAnnounce: the announcement slab and the glimpse
    SCREENS-TABLE.md T5 (the opponent's play) and T8 (the hit) · MOTION.md §3, §4 · engine/announce.js
 
-   Every play is said, bold, ONE AT A TIME; every card played or pitched is glimpsed large, once, then lands where it
-   lives. `engine/announce.js` says WHAT (and never names what the viewer may not see); this file turns those lines
+   Every play is said, bold, on THE PILE (ui/notices.js, v8.99): its words go up as its beat begins and stay on their own clock,
+   so what just happened is still readable while the next thing happens. Cards still move ONE AT A TIME: every card played or
+   pitched is glimpsed large, once, then lands where it lives. `engine/announce.js` says WHAT (and never names what the viewer may not see); this file turns those lines
    into director beats and adds NO fact of its own.
 
      beatsFor(step, viewer, view)   PURE. {seat, action, prev, next} (local.js's onStep) -> an ordered list of
@@ -19,6 +20,7 @@
      {kind:"block", own, seat, cards}                                            blockers move up
      {kind:"arsenal", own, seat, card}                                           a card set (card null = face down)
      {kind:"note", seat, slab}                                                   a slab with no card (NO BLOCK)
+     {kind:"tell", seat, slab}                                                   words alone (a hit turned away: NO DAMAGE)
      {kind:"effect", seat, own, card, slab, look, src}                                what a card's text did (slab.fx: it wraps; look: the card it looked at)
      {kind:"hit", side, dmg, from, to, attacker, source}                         damage dealt (side = the victim)
      {kind:"ko", side, winner, dmg, from, to}                                    the lethal hit / the game ends
@@ -29,9 +31,10 @@
 (function(root, factory){
   var A = (typeof module === "object" && module.exports) ? require("../engine/announce.js") : root.DawnAnnounce;
   var V = (typeof module === "object" && module.exports) ? require("../engine/view.js") : root.DawnView;
-  if(typeof module === "object" && module.exports) module.exports = factory(root, A, V);
-  else root.DawnUIAnnounce = factory(root, A, V);
-})(typeof self !== "undefined" ? self : this, function(root, A, V){
+  var N = (typeof module === "object" && module.exports) ? require("./notices.js") : root.DawnUINotices;
+  if(typeof module === "object" && module.exports) module.exports = factory(root, A, V, N);
+  else root.DawnUIAnnounce = factory(root, A, V, N);
+})(typeof self !== "undefined" ? self : this, function(root, A, V, N){
 
 var upper = function(s){ return String(s == null ? "" : s).toUpperCase(); };
 var REACTION_SUBS = {"attack reaction": 1, "defense reaction": 1, "instant": 1};
@@ -48,6 +51,9 @@ function resultOf(over, viewer, names){
   }
   return {kind: "fell", line: "YOU FALL", sub: how === "concession" ? "You conceded" : how === "forfeit" ? "You left the table" : nm(o.winner) + " wins on life"};
 }
+
+/* what a card that is no attack, reaction or instant is, in one word */
+function kindOf(c){ var t = String((c && c.tt) || ""), m = /\b(aura|item|ally|equipment)\b/i.exec(t.split(/[-–—]/).slice(1).join(" ")); return m ? upper(m[1]) : c ? "ACTION" : "A CARD"; }
 
 /* the name a slab speaks for a seat: the viewer's own seat is "YOU" */
 function seatName(seat, viewer, view){
@@ -71,6 +77,7 @@ function beatsFor(step, viewer, view){
   view = view || {};
   var lines = A.say(step, viewer), prev = step.prev, next = step.next, out = [];
   var nm = function(seat){ return seatName(seat, viewer, view); };
+  var hero = function(i){ var n = String((next.sides[i] || {}).name || ""); return {full: n, short: n.split(",")[0]}; };
   var maxHp = function(i){ var s = next.sides[i] || {}; return (view.maxLife && view.maxLife[i]) || s.maxHp || s.hp || 20; };
   var lifeLines = lines.filter(function(l){ return l.k === "life"; });
   var used = new Set();
@@ -83,21 +90,24 @@ function beatsFor(step, viewer, view){
       if(l.again){ out.push({kind: "again", seat: l.seat, n: l.n, line: l}); return; }
       var reaction = !!REACTION_SUBS[l.sub];
       var swings = /^swinging/.test(l.sub || "") || l.sub === "swing";
-      var verb = l.k === "hero" ? "USES" : l.k === "ability" ? "ACTIVATES" : "PLAYS";
-      var small = l.k === "attack" && l.n != null ? (swings ? "SWINGS FOR " : "ATTACKS FOR ") + l.n + (l.ga ? " · GO AGAIN" : "")
-        : l.sub ? upper(l.sub) : verb;
+      /* your own plays are said too (v8.99), to you: "YOU · ATTACK FOR 4", "PLAY SNATCH" */
+      var s_ = own ? "" : "S", verb = (l.k === "hero" ? "USE" : l.k === "ability" ? "ACTIVATE" : "PLAY") + s_;
+      var small = l.k === "attack" && l.n != null ? (swings ? "SWING" : "ATTACK") + s_ + " FOR " + l.n + (l.ga ? " · GO AGAIN" : "")
+        : l.sub && l.sub !== "activates" ? upper(l.sub) : l.k === "ability" ? "ABILITY" : l.k === "hero" ? "HERO ABILITY" : kindOf(l.card);
       var extras = (l.pitched || []).map(function(c){ return {card: c, name: c.name, pitch: c.pitch | 0}; });
       if(own && extras.length) out.push({kind: "pitch", own: true, seat: l.seat, cards: extras.map(function(e){ return e.card; }), line: l});
       out.push({kind: "play", own: own, seat: l.seat, line: l, card: l.card, extras: own ? [] : extras, attack: l.k === "attack",
                 reaction: reaction, dest: "chain", back: !l.card,
-                slab: {label: nm(l.seat) + " · " + small, line: verb + " " + upper(l.head), seat: l.seat}});
+                /* a permanent is not played again to attack: "SWINGS FOR 3 · WITH TITAN'S FIST" (l.used, v8.99) */
+                slab: {label: nm(l.seat) + " · " + small, line: (l.used && l.k === "attack" ? "WITH" : verb) + " " + upper(String(l.head).replace(/ — (?:hero power|ability)$/i, "")), seat: l.seat}});
       if(l.k === "attack" && l.ga) out.push({kind: "goagain", seat: l.seat, line: l});
     }
     else if(l.k === "block"){
       var cards = l.cards || (l.card ? [l.card] : []);
       if(!own) out.push({kind: "note", seat: l.seat, line: l, cards: cards, extras: cards.slice(1).map(function(c){ return {card: c, name: c.name, pitch: 0}; }), card: cards[0] || null,
                          slab: {label: nm(l.seat) + " · BLOCKING" + (cards.length > 1 ? " · WITH " + cards.length : ""), line: cards.map(function(c){ return upper(c.name); }).join(" + "), seat: l.seat}});
-      out.push({kind: "block", own: own, seat: l.seat, cards: cards, line: l});
+      out.push({kind: "block", own: own, seat: l.seat, cards: cards, line: l, card: cards[0] || null,
+                slab: own ? {label: "YOU · BLOCK" + (cards.length > 1 ? " · WITH " + cards.length : ""), line: cards.map(function(c){ return upper(c.name); }).join(" + "), seat: l.seat} : undefined});
     }
     else if(l.k === "noblock"){
       out.push({kind: "note", seat: l.seat, line: l, card: null, slab: {label: nm(l.seat), line: "NO BLOCK", seat: l.seat}});
@@ -118,6 +128,7 @@ function beatsFor(step, viewer, view){
     }
     else if(l.k === "blocked"){
       if(l.head === "PREVENTED") out.push({kind: "prevent", side: l.seat, line: l});
+      else out.push({kind: "tell", seat: l.seat, line: l, src: prev.pend && prev.pend.card, slab: {label: nm(l.seat) + " · NO DAMAGE", line: upper(l.sub) + " BLOCKED", seat: l.seat}});
     }
     else if(l.k === "effect"){
       /* WHAT A CARD'S TEXT DID (v7.34, ALPHA M2): the card glimpsed (where the viewer may see it) and its clauses on a
@@ -133,7 +144,8 @@ function beatsFor(step, viewer, view){
          so a reader can check what the label names (P13d: a hidden twin of the source in the deck is not what it names) */
       out.push({kind: "effect", seat: l.seat, own: own, line: l, card: look ? rv : (l.card || null), look: look || undefined,
                 src: look && l.card ? l.card : undefined, stays: !onChain(next, look ? rv : l.card),
-                slab: {label: nm(l.seat) + " · " + upper(l.head), line: body, seat: l.seat, fx: true}});
+                /* said to the reader ("your deck"), a hero's own line by its ability; "is marked" is the hero's state, no ability of its own */
+                slab: {label: nm(l.seat) + (/^is marked\b/.test(body) ? "" : " · " + N.headFor(l.head, hero(l.seat))), line: N.toReader(body, hero(viewer), hero(1 - viewer)), seat: l.seat, fx: true}});
     }
     else if(l.k === "turn"){
       out.push({kind: "turn", seat: l.seat, line: l, slab: {label: "", line: l.seat === viewer ? "YOUR TURN" : nm(l.seat) + "'S TURN", seat: l.seat}});
@@ -204,6 +216,9 @@ function createAnnouncer(o){
   var layout = o.layout || defaultLayout(size);
   var cards = [];                      /* clones this controller made and has not removed */
   var disposed = false;
+  var tune = o.tune || null;
+  var pile = N && q("pile") ? N.create({el: q("pile"), document: doc, viewer: viewer, setTimer: o.setTimer, clearTimer: o.clearTimer, now: o.now,
+    ms: function(){ return tune ? tune.get("notice") : 4000; }, max: function(){ return tune ? tune.get("pile") : 4; }}) : null;
 
   function q(name){ return layer && layer.querySelector ? layer.querySelector(".an-" + name) : null; }
   function elOf(name, seat){ var e = layout.el && layout.el(name, seat); return e || null; }
@@ -233,12 +248,25 @@ function createAnnouncer(o){
   function drop(c){ if(c && c.el && c.el.parentNode) c.el.parentNode.removeChild(c.el); var i = cards.indexOf(c && c.el); if(i >= 0) cards.splice(i, 1); }
   function hide(card, on){ if(o.onHide && card && card.uid != null) o.onHide(card.uid, on); }
   function land(d){ if(o.onLand) o.onLand(d); }
-  function setSlab(d){
-    var s = d.slab, slab = q("slab"); if(!s || !slab) return;
-    var sm = slab.querySelector("small"), b = slab.querySelector("b");
-    if(sm) sm.textContent = s.label || ""; if(b) b.textContent = s.line || "";
-    slab.classList.toggle("you", s.seat === viewer); slab.classList.toggle("opp", s.seat !== viewer);
-    slab.classList.toggle("fx", !!s.fx);
+  /* THE WORDS GO UP AS THE BEAT BEGINS (a hit's as it lands), and the big card finds its place under what is still up there: asked at that
+     moment, because how many notices are left is only known then. A notice is let go when its beat is over. */
+  function tell(d, b){
+    var n = pile ? N.noticeOf(d, function(seat){ return seatName(seat, viewer, view); }) : null; if(!n) return;
+    var hook = d.kind === "hit" || d.kind === "lifegain" ? "contact" : "begin", was = b[hook], over = b.commit, h = null, big = !!(b.pose && b.pose.glimpse) && !(d.own && d.reaction);
+    b[hook] = function(x){
+      h = pile.push(n, big);
+      if(big && layout.room){
+        var fit = N.roomFor(Object.assign(layout.room(), {n: pile.count(), max: tune ? tune.get("pile") : 4})), ex = layout.extras;
+        pile.over(fit.rows);
+        layout.under = fit.rows ? fit : null; layout.extras = (b.extras || []).length;
+        var g = poseOf(layout.rect("glimpse"));
+        if(b.pose.back === b.pose.glimpse) b.pose.back = g;
+        b.pose.glimpse = g; (b.extras || []).forEach(function(e, i){ e.glimpse = poseOf(layout.rect("small", i)); });
+        layout.under = null; layout.extras = ex;
+      }
+      if(was) was.call(b, x);
+    };
+    b.commit = function(x){ if(big) pile.over(null); if(h) h.release(); if(over) over.call(b, x); };
   }
   function live(on){ var sc = q("scrim"); if(sc) sc.classList.toggle("live", !!on); }
 
@@ -258,24 +286,24 @@ function createAnnouncer(o){
           return [b];
         }
         var cc = clone(d.card, {faceDown: !d.card}), xs = (d.extras || []).map(function(x, i){ return {c: clone(x.card, {pitch: x.pitch}), x: x, i: i}; });
-        var els = {slab: q("slab"), card: cc && cc.el, back: d.card ? cc && cc.back : null, scrim: q("scrim")};
+        var els = {card: cc && cc.el, back: d.card ? cc && cc.back : null, scrim: q("scrim")};
         xs.forEach(function(e){ els["x" + e.i] = e.c && e.c.el; });
         var an = {kind: "announce", reaction: !!d.reaction, side: "left", reveal: !!d.card, els: els,
           extras: xs.map(function(e){ var r = R("small", e.i); return {from: poseOf(R("oppHand")), glimpse: poseOf(r), to: poseOf(R("pile", seat))}; }),
           pose: {back: poseOf(R("oppHand", seat), 1), glimpse: gl, dest: dest},
-          begin: function(){ setSlab(d); live(true); if(cc) cc.el.style.opacity = "1"; xs.forEach(function(e){ if(e.c) e.c.el.style.opacity = "1"; }); },
+          begin: function(){ live(true); if(cc) cc.el.style.opacity = "1"; xs.forEach(function(e){ if(e.c) e.c.el.style.opacity = "1"; }); },
           commit: function(){ live(false); drop(cc); xs.forEach(function(e){ drop(e.c); }); land(d); }};
         var ra = readyOf([cc].concat(xs.map(function(e){ return e.c; }))); if(ra) an.ready = ra;
         return [an];
       }
       case "note": {
         var first = d.card ? clone(d.card) : null, xs2 = (d.extras || []).map(function(x, i){ return {c: clone(x.card, {pitch: x.pitch}), i: i}; });
-        var els2 = {slab: q("slab"), card: first && first.el, back: first && first.back, scrim: q("scrim")};
+        var els2 = {card: first && first.el, back: first && first.back, scrim: q("scrim")};
         if(first) first.back.style.opacity = "0";
         xs2.forEach(function(e){ els2["x" + e.i] = e.c && e.c.el; });
         var nb = {kind: "announce", side: "left", reveal: !!d.card, els: els2, extras: xs2.map(function(e){ return {from: poseOf(R("oppHand")), glimpse: poseOf(R("small", e.i)), to: poseOf(R("wall", seat, e.i + 1))}; }),
           pose: {back: poseOf(R("oppHand", seat)), glimpse: poseOf(R("glimpse")), dest: poseOf(R("wall", seat, 0))},
-          begin: function(){ setSlab(d); live(true); if(first) first.el.style.opacity = "1"; xs2.forEach(function(e){ if(e.c) e.c.el.style.opacity = "1"; }); },
+          begin: function(){ live(true); if(first) first.el.style.opacity = "1"; xs2.forEach(function(e){ if(e.c) e.c.el.style.opacity = "1"; }); },
           commit: function(){ live(false); drop(first); xs2.forEach(function(e){ drop(e.c); }); }};
         var rn = readyOf([first].concat(xs2.map(function(e){ return e.c; }))); if(rn) nb.ready = rn;
         return [nb];
@@ -283,9 +311,9 @@ function createAnnouncer(o){
       case "effect": {
         var fc = d.card ? clone(d.card) : null;
         if(fc) fc.back.style.opacity = "0";
-        var eb = {kind: "announce", side: "left", reveal: !!d.card, look: !!d.look, fadeOut: !!d.stays, els: {slab: q("slab"), card: fc && fc.el, back: fc && fc.back, scrim: q("scrim")}, extras: [],
-          pose: {back: poseOf(R("glimpse")), glimpse: poseOf(R("glimpse")), dest: poseOf(R("chain"), .6)},
-          begin: function(){ setSlab(d); live(true); if(fc) fc.el.style.opacity = "1"; },
+        var eg = poseOf(R("glimpse")), eb = {kind: "announce", side: "left", reveal: !!d.card, look: !!d.look, fadeOut: !!d.stays, els: {card: fc && fc.el, back: fc && fc.back, scrim: q("scrim")}, extras: [],
+          pose: {back: eg, glimpse: eg, dest: poseOf(R("chain"), .6)},
+          begin: function(){ live(true); if(fc) fc.el.style.opacity = "1"; },
           commit: function(){ live(false); drop(fc); }};
         var re = readyOf([fc]); if(re) eb.ready = re;
         return [eb];
@@ -318,13 +346,15 @@ function createAnnouncer(o){
                 loser: elOf("loser", victim), dim: q("dim"), sweep: q("sweep"), result: q("result")},
           pose: {home: home, hit: hit, away: hit, loser: d.kind === "ko" && d.winner != null ? poseOf(R("loser", victim)) : undefined},
           contact: function(bb){ if(pop) pop.textContent = "-" + bb.dmg; if(o.onContact) o.onContact(d, bb); },
-          begin: function(){ if(atk) atk.el.style.opacity = "1"; if(d.kind === "ko"){ var r = q("result"); if(r){ var res = resultOf({winner: d.winner, how: d.how}, viewer, view.names), w = r.querySelector("span"), sub = r.querySelector("small"); if(w) w.textContent = res.line; if(sub) sub.textContent = res.sub; } } },
+          begin: function(){ if(atk) atk.el.style.opacity = "1"; if(d.kind === "ko"){ if(pile) pile.clear(); var r = q("result"); if(r){ var res = resultOf({winner: d.winner, how: d.how}, viewer, view.names), w = r.querySelector("span"), sub = r.querySelector("small"); if(w) w.textContent = res.line; if(sub) sub.textContent = res.sub; } } },
           commit: function(){ drop(atk); land(d); }};
         return [b2];
       }
       case "lifegain":
         return [{kind: "lifegain", n: d.n, from: d.from, to: d.to, els: {fill: elOf("fill", d.side), ghost: elOf("ghost", d.side), pop: elOf("pop", d.side)},
           contact: function(bb){ var p = elOf("pop", d.side); if(p) p.textContent = "+" + bb.n; }, commit: function(){ land(d); }}];
+      case "tell":
+        return [{kind: "tell", els: {}, commit: function(){ land(d); }}];
       case "prevent":
         return [{kind: "prevent", els: {flash: elOf("flash", d.side), word: elOf("word", d.side)}, commit: function(){ land(d); }}];
       case "goagain":
@@ -349,6 +379,7 @@ function createAnnouncer(o){
     var made = [];
     (descs || []).forEach(function(d){
       var bs = toBeats(d);
+      if(bs.length) tell(d, bs[0]);
       bs.forEach(function(b){ var r = director.enqueue(b); if(r) made.push(r); });
       if(!bs.length && o.onLand) o.onLand(d);
     });
@@ -358,7 +389,10 @@ function createAnnouncer(o){
     hear: function(step){ return play(beatsFor(step, viewer, view)); },
     play: play,
     setViewer: function(v){ viewer = v; },
-    dispose: function(){ disposed = true; cards.slice().forEach(function(c){ if(c.parentNode) c.parentNode.removeChild(c); }); cards = []; }
+    pile: pile,
+    /* a finger resting on the table keeps the card AND the words: every notice's clock stops with the beat's */
+    hold: function(on){ director.hold(on); if(pile) pile.hold(on); },
+    dispose: function(){ disposed = true; if(pile) pile.dispose(); cards.slice().forEach(function(c){ if(c.parentNode) c.parentNode.removeChild(c); }); cards = []; }
   };
 }
 
@@ -369,27 +403,28 @@ var P = root.htmPreact || {};
 var html = P.html, useEffect = P.useEffect, useRef = P.useRef;
 
 function Announcer(props){
-  var layer = useRef(null);
+  var layer = useRef(null), mine = useRef(null);
   useEffect(function(){
     var ctl = createAnnouncer({director: props.director, viewer: props.viewer, view: props.view, layer: layer.current, layout: props.layout,
-      onHide: props.onHide, onLand: props.onLand, onContact: props.onContact, size: props.size});
+      onHide: props.onHide, onLand: props.onLand, onContact: props.onContact, size: props.size, tune: props.tune});
+    mine.current = ctl;
     if(props.api) props.api.current = ctl;
     if(props.onReady) props.onReady(ctl);
     return function(){ ctl.dispose(); if(props.api && props.api.current === ctl) props.api.current = null; };
   }, [props.director, props.viewer]);
   /* tap = skip, press-and-hold (150 ms) = keep it up until release (MOTION 4.3); only the scrim takes taps, and only while a beat shows */
   var holdT = useRef(null), kept = useRef(false), at = useRef(null), swiped = useRef(false);
-  var d = props.director;
+  var d = props.director, keep = function(on){ if(mine.current) mine.current.hold(on); else d.hold(on); };
   var down = function(e){ kept.current = false; swiped.current = false; at.current = {x: e.clientX, y: e.clientY};
-    holdT.current = setTimeout(function(){ kept.current = true; d.hold(true); }, 150); };
+    holdT.current = setTimeout(function(){ kept.current = true; keep(true); }, 150); };
   /* a drag is not a tap: past 6 px (under the pager's 10 px lock, so the scrim lets go first) the press is neither a skip nor a hold, and the pager (ui/table.js) takes the finger (REVIEW-3 #3) */
   var move = function(e){ var s = at.current; if(!s || swiped.current) return;
-    if(Math.abs(e.clientX - s.x) > 6 || Math.abs(e.clientY - s.y) > 6){ swiped.current = true; clearTimeout(holdT.current); if(kept.current){ d.hold(false); kept.current = false; } } };
-  var up = function(){ clearTimeout(holdT.current); if(swiped.current){ swiped.current = false; return; } if(kept.current){ d.hold(false); kept.current = false; } else d.skip(); };
-  var cancel = function(){ clearTimeout(holdT.current); swiped.current = false; if(kept.current){ d.hold(false); kept.current = false; } };
+    if(Math.abs(e.clientX - s.x) > 6 || Math.abs(e.clientY - s.y) > 6){ swiped.current = true; clearTimeout(holdT.current); if(kept.current){ keep(false); kept.current = false; } } };
+  var up = function(){ clearTimeout(holdT.current); if(swiped.current){ swiped.current = false; return; } if(kept.current){ keep(false); kept.current = false; } else d.skip(); };
+  var cancel = function(){ clearTimeout(holdT.current); swiped.current = false; if(kept.current){ keep(false); kept.current = false; } };
   return html`<div class="an-layer" data-b="announcer" ref=${layer}>
     <div class="an-scrim" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${cancel}></div>
-    <div class="an-slab" data-b="slab"><small></small><b></b></div>
+    <div class="an-pile" data-b="pile" role="log" aria-live="polite"></div>
     <div class="an-slab an-banner" data-b="banner"><b></b></div>
     <div class="an-dim"></div><div class="an-sweep"></div>
     <div class="an-result" data-b="result"><b>DAWNBREAK</b><span></span><small></small></div>

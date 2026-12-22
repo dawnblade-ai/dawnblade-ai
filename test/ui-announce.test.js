@@ -55,7 +55,7 @@ const GAMES = [["kayo", "dorinthea", "ann1", 0], ["viserai", "iyslander", "ann2"
 let _games = null;
 const games = () => _games || (_games = GAMES.map(x => ({key: x.slice(0, 2).join("/"), ...play(...x)})));
 
-const KINDS = new Set(["play", "pitch", "block", "arsenal", "note", "effect", "hit", "ko", "lifegain", "prevent", "goagain", "turn", "draw", "again"]);
+const KINDS = new Set(["play", "pitch", "block", "arsenal", "note", "effect", "tell", "hit", "ko", "lifegain", "prevent", "goagain", "turn", "draw", "again"]);
 /* every card a descriptor names */
 const cardsOf = d => [d.card, d.src, ...(d.cards || []), ...(d.extras || []).map(e => e.card), d.attacker].filter(Boolean);
 const strings = d => [d.slab && d.slab.label, d.slab && d.slab.line, d.source].filter(Boolean);
@@ -125,15 +125,18 @@ test("the story is the engine's: damage is the life that moved, in both seats' t
 });
 
 test("a play is the card that landed; an attack says the engine's number; pitch rides with the play", {skip}, () => {
-  let attacks = 0, ownPitch = 0, oppExtras = 0;
+  let attacks = 0, ownPitch = 0, oppExtras = 0, used = 0;
   for(const G0 of games()) for(const st of G0.steps) for(const viewer of [0, 1]){
     const ds = AV.beatsFor(st, viewer, {names: G0.names}), lines = A.say(st, viewer);
     ds.forEach((d, i) => {
       if(d.kind !== "play") return;
       assert.equal(d.own, d.seat === viewer);
-      assert.ok(d.slab.line.startsWith("PLAYS ") || d.slab.line.startsWith("USES ") || d.slab.line.startsWith("ACTIVATES "), d.slab.line);
+      /* said to you in the second person, of them in the third (v8.99: your own plays are on the pile too) */
+      assert.ok((d.own ? /^(PLAY|USE|ACTIVATE|WITH) / : /^(PLAYS|USES|ACTIVATES|WITH) /).test(d.slab.line), d.slab.line);
+      if(/^WITH /.test(d.slab.line)){ used++; assert.match(d.slab.label, /ATTACK|SWING/); assert.ok(d.line.used, "only a permanent already in the arena is used"); }
+      else assert.ok(!(d.line.k === "attack" && d.line.used), "a weapon or an ally is not played again to attack: " + d.slab.line);
       assert.ok(d.slab.label.startsWith(d.own ? "YOU" : String(G0.names[d.seat]).toUpperCase()) , d.slab.label);
-      if(d.card) assert.ok(d.slab.line.endsWith(String(d.card.name).toUpperCase().replace(/\s+[—-]\s+ABILITY$/, "")), "the slab names the card it glimpses");
+      if(d.card) assert.ok(d.slab.line.endsWith(String(d.card.name).toUpperCase().replace(/\s+[—-]\s+(?:ABILITY|HERO POWER)$/, "")), "the slab names the card it glimpses");
       if(d.line.k === "attack" && d.line.n != null){ attacks++; assert.ok(d.slab.label.includes("FOR " + d.line.n), d.slab.label); }
       if(d.own && d.line.pitched.length){ ownPitch++; const p = ds[i - 1]; assert.ok(p && p.kind === "pitch" && p.own && p.cards.length === d.line.pitched.length, "your pitch flies first"); assert.deepEqual(d.extras, []); }
       if(!d.own && d.line.pitched.length){ oppExtras++; assert.equal(d.extras.length, d.line.pitched.length, "their pitch rides beside the card"); d.extras.forEach(e => assert.equal(e.pitch, e.card.pitch | 0)); }
@@ -141,27 +144,12 @@ test("a play is the card that landed; an attack says the engine's number; pitch 
     /* nothing the story says was not said: every play descriptor comes from a line */
     assert.ok(ds.filter(d => d.kind === "play").length <= lines.filter(l => ["attack", "play", "ability", "hero"].includes(l.k)).length);
   }
-  assert.ok(attacks > 20 && ownPitch > 5 && oppExtras > 5, `coverage ${attacks}/${ownPitch}/${oppExtras}`);
+  assert.ok(attacks > 20 && ownPitch > 5 && oppExtras > 5 && used > 5, `coverage ${attacks}/${ownPitch}/${oppExtras}/${used}`);
 });
 
 /* ---- the controller, through the REAL director, on a manual clock and a toy DOM ---- */
-function fakeDom(){
-  const mk = (cls) => { const e = {className: cls || "", style: {}, children: [], parentNode: null, textContent: "", classes: new Set((cls || "").split(" ").filter(Boolean)),
-    classList: {toggle: (c, on) => { on ? e.classes.add(c) : e.classes.delete(c); }},
-    appendChild(c){ c.parentNode = e; e.children.push(c); return c; }, removeChild(c){ e.children = e.children.filter(x => x !== c); c.parentNode = null; },
-    querySelector(sel){ return e._q && e._q[sel] || null; }, set src(v){}, set alt(v){}, set decoding(v){} }; return e; };
-  const layer = mk("an-layer"), slab = mk("an-slab"), scrim = mk("an-scrim"), dim = mk("an-dim"), sweep = mk("an-sweep"), result = mk("an-result"), banner = mk("an-banner");
-  slab._q = {small: mk(), b: mk()}; banner._q = {b: mk()}; result._q = {span: mk()};
-  layer._q = {".an-slab": slab, ".an-scrim": scrim, ".an-dim": dim, ".an-sweep": sweep, ".an-result": result, ".an-banner": banner};
-  layer.appendChild = (c) => { c.parentNode = layer; layer.children.push(c); return c; };
-  return {layer, doc: {createElement: (t) => mk(t === "img" ? "img" : "")}, slab, scrim};
-}
-function clockRig(){
-  let t = 0, id = 0, timers = [];
-  const clock = {now: () => t, setTimer(fn, ms){ const h = ++id; timers.push({h, at: t + Math.max(0, ms), fn, n: h}); return h; }, clearTimer(h){ timers = timers.filter(x => x.h !== h); },
-    run(){ for(let n = 0; n < 200000; n++){ timers.sort((a, b) => a.at - b.at || a.n - b.n); const x = timers.shift(); if(!x) return true; t = x.at; x.fn(); } return false; }, pending: () => timers.length};
-  return clock;
-}
+const TOY = require("./helpers/toydom.js");
+const fakeDom = TOY.layer, clockRig = TOY.clock;
 
 test("a whole game through the announcer and the real director: one announcement at a time, valid beats, ends idle", {skip}, () => {
   const G0 = games()[0], clock = clockRig(), errors = [], ev = [];
@@ -171,6 +159,7 @@ test("a whole game through the announcer and the real director: one announcement
     onError: e => errors.push(e.message), onEvent: e => ev.push({type: e.type, kind: e.beat && e.beat.kind, at: clock.now()})});
   const dom = fakeDom(), hidden = new Set(), landed = [];
   const ctl = AV.createAnnouncer({director, viewer: 0, view: {names: G0.names}, layer: dom.layer, document: dom.doc, size: {w: 393, h: 402},
+    setTimer: clock.setTimer, clearTimer: clock.clearTimer, now: clock.now,
     onHide: (uid, on) => on ? hidden.add(uid) : hidden.delete(uid), onLand: d => landed.push(d.kind)});
   let told = 0;
   for(const st of G0.steps) told += ctl.hear(st).length;
@@ -188,10 +177,11 @@ test("a whole game through the announcer and the real director: one announcement
   assert.equal(dom.scrim.classes.has("live"), false, "the scrim stops taking taps when the beats are over");
   assert.ok(landed.length > 100, "the board was told where things landed");
   assert.ok(director.depth() === 0);
+  assert.equal(dom.pile.children.length, 0, "every notice ran out (v8.99: the pile outlives its beats, never the queue)");
   ctl.dispose();
 });
 
-test("the opponent's announcement is a left slab with the card's face revealed; your own play never shows a slab", {skip}, () => {
+test("their play is held up large with its words on the pile; your own play is said there too, and holds nothing up (v8.99)", {skip}, () => {
   let opp = null, own = null;
   for(const G0 of games()) for(const st of G0.steps){
     for(const d of AV.beatsFor(st, 0, {names: G0.names})){ if(d.kind === "play" && !d.own && d.card && !opp) opp = d; if(d.kind === "play" && d.own && !own) own = d; }
@@ -199,16 +189,49 @@ test("the opponent's announcement is a left slab with the card's face revealed; 
   assert.ok(opp && own);
   const clock = clockRig(), calls = [];
   const dir = {enqueue: b => { calls.push(b); return b; }};
-  const dom = fakeDom();
-  const ctl = AV.createAnnouncer({director: dir, viewer: 0, view: {names: ["A", "B"]}, layer: dom.layer, document: dom.doc, size: {w: 393, h: 402}});
+  const dom = fakeDom(), said = () => dom.pile.children.map(e => TOY.text(e).slice(0, 2).join(" / "));
+  const ctl = AV.createAnnouncer({director: dir, viewer: 0, view: {names: ["A", "B"]}, layer: dom.layer, document: dom.doc, size: {w: 393, h: 402}, setTimer: clock.setTimer, clearTimer: clock.clearTimer, now: clock.now});
   ctl.play([opp]); ctl.play([own]);
   assert.equal(calls[0].kind, "announce"); assert.equal(calls[0].side, "left"); assert.equal(calls[0].reveal, true);
-  assert.ok(calls[0].els.slab && calls[0].els.card && calls[0].els.back && calls[0].els.scrim);
-  assert.ok(["play", "reaction"].includes(calls[1].kind)); assert.equal(calls[1].els.slab, undefined, "your own play has no slab (MOTION 3.3)");
-  assert.equal(calls[1].reveal, false);
+  assert.ok(calls[0].els.card && calls[0].els.back && calls[0].els.scrim);
+  assert.deepEqual(said(), [], "the words go up when the beat begins, not when it is queued");
+  calls[0].begin(); assert.deepEqual(said(), [opp.slab.label + " / " + opp.slab.line]);
+  calls[1].begin(); assert.equal(said().length, 2, "both stand at once"); assert.equal(said()[1], own.slab.label + " / " + own.slab.line); assert.match(own.slab.line, /^(PLAY|USE|ACTIVATE) /);
+  assert.ok(["play", "reaction"].includes(calls[1].kind)); assert.equal(calls[1].reveal, false);
   /* an unseen card is a back: no face reveal is asked for */
   ctl.play([{kind: "note", seat: 1, card: null, back: true, slab: {label: "B · ARSENAL", line: "A CARD, FACE DOWN", seat: 1}}]);
   assert.equal(calls[2].reveal, false); assert.equal(calls[2].els.card, null);
+});
+
+/* v8.99: "Gravy Bones looks at the top card of Gravy Bones's deck" was told to Gravy Bones; "PLAYS PRISM — HERO POWER" followed "USES PRISM" */
+test("a notice speaks to its reader: no hero is told about itself by name, no engine name, no rule number, nothing said twice", {skip}, () => {
+  let mine = 0, theirs = 0, hero = 0;
+  for(const G0 of games()) for(const st of G0.steps) for(const viewer of [0, 1]){
+    const full = st.next.sides.map(s => s.name), short = full.map(n => n.split(",")[0]);
+    for(const d of AV.beatsFor(st, viewer, {names: short})) if(d.slab){
+      const t = d.slab.label + " / " + d.slab.line;
+      assert.ok(!/HERO POWER|\(CR |undefined|null/i.test(t), t);
+      if(d.kind !== "effect") continue;
+      assert.ok(!d.slab.line.includes(full[viewer]) && !new RegExp("\\b" + short[viewer] + "(?:'s)? [a-z]").test(d.slab.line), `${G0.key}: told about yourself by name: ${t}`);
+      if(/\byou(r)?\b/i.test(d.slab.line)) d.seat === viewer ? mine++ : theirs++;
+      if(/HERO ABILITY/.test(d.slab.label)) hero++;
+      const parts = d.slab.line.split(" · "); assert.equal(new Set(parts).size, parts.length, "said twice: " + t);
+    }
+  }
+  assert.ok(mine > 10 && theirs > 3 && hero > 10, `coverage ${mine}/${theirs}/${hero}`);
+});
+
+test("one act is told once: while its cost is open nothing is said, and it is said as it is paid", {skip}, () => {
+  const seen = {};
+  for(const [h, f, seed] of [["prism", "bravo", "act1"], ["lyath", "enigma", "act2"], ["azalea", "gravy", "act3"], ["dorinthea", "kayo", "act4"]]){
+    for(const st of play(h, f, seed, 0).steps){
+      const said = A.say(st, 0).filter(l => ["play", "ability", "hero", "attack"].includes(l.k) && !l.again && l.seat === st.seat), a = st.action, np = st.next.pending, pp = st.prev.pending;
+      if((a.t === "play" || a.t === "activate") && np && np !== pp && np.seat === st.seat && np.from !== "prompt") assert.deepEqual(said.map(l => l.head), [], "said before it is paid for: " + JSON.stringify(a));
+      if(a.t === "payConfirm" && pp && pp.card && !np && pp.from !== "prompt"){ assert.equal(said.length, 1, `${pp.card.name} from ${pp.from}: said ${said.length} times`);
+        const arena = ["weapon", "ally", "aura", "board", "hero"].includes(pp.from); assert.equal(said[0].k === "play", !arena && said[0].k !== "attack", `${pp.card.name} from ${pp.from} told as ${said[0].k}`); seen[pp.from] = (seen[pp.from] || 0) + 1; }
+    }
+  }
+  assert.ok(seen.hero > 2 && seen.weapon > 2 && seen.hand > 10, "too few of each: " + JSON.stringify(seen));
 });
 
 /* ---------- the result, told to the viewer (review 2026-11-28 #4) ---------- */

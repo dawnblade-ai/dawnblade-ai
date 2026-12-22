@@ -28,7 +28,7 @@
              the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|arena|coach|quickpay|states|play|playrx|mat|targets|channel]
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|arena|coach|quickpay|tune|states|play|playrx|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -462,7 +462,9 @@ async function runStates(pw, browser, engine, vp, opts){
       ask(/^pitch \d+ more$/i.test(pt), "T3b: the primary is not 'Pitch N more' (" + pt + ")");
       ask(await P.locator('.hub [data-b="primary"]').isDisabled(), "T3b: the primary is enabled while short");
       await cmp("T3b", "table-3b-pay-short.html", { skip: { ...FRESH, coins: "this pitch pays " + pi.pitch + " of " + c.cost + " (the mockup's 2 of 3)" },
-        part: {}, only: ["staged", "hit", "pill", "primary", "hub-left", "hub-right", "bout", "world", "stage", "tray", "handrow"] });
+        /* compact: with the hint the cost column hangs under PAYING (v8.99); the mockup has no hint, so only its place across is compared there */
+        part: vp[1] < 600 ? { hit: "xw" } : {}, only: ["staged", "hit", "pill", "primary", "hub-left", "hub-right", "bout", "world", "stage", "tray", "handrow"] });
+      ask(await P.evaluate(() => { const a = document.querySelector('[data-b="pill"]'), r = a && a.getBoundingClientRect(); return !r || [...document.querySelectorAll('.centre .hit > *')].every(e => { const b = e.getBoundingClientRect(); return b.top >= r.bottom - .5 || b.bottom <= r.top + .5 || b.left >= r.right || b.right <= r.left; }); }), "T3b: the cost column is drawn over PAYING");
       await P.locator('[data-b="hub-left"]').click(); await P.waitForTimeout(150);   /* cancel */
       ask((await P.locator('.stage[data-state]').getAttribute("data-state")) !== "t3", "T3b: the cross did not cancel the play");
     } else res.diffs.push("T3b: no costed card with a pitch too small to pay it in this deal");
@@ -663,6 +665,82 @@ async function runQuickPay(pw, browser, engine, vp, opts){
     res.notes.push("played itself, said once" + (second.how === "ok" ? ", quiet on the next" : " (no second exact pitch: " + second.how + ")") + ", quiet after a reload");
     await a.context.close();
   } catch(e){ res.bad.push("quick pay drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
+/* THE PILE AND THE FINE-TUNE SETTINGS ON THE REAL TABLE (v8.99, user 2026-12-22: notices "stack down the screen and pile up, each with their
+   own timer"; hold time, notification time, preview time, auto pitch). A paced game plays itself for both seats while every moment is judged. */
+async function runTune(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  let a;
+  const open = async (q, set) => { if(a) await a.context.close(); a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + q + UNASKED, errors, opts.art);
+    await a.page.waitForSelector(".stage .bout", { timeout: 15000 });
+    await a.page.evaluate(o => { Object.keys(o).forEach(k => k === "channel" ? (window.DAWN_CHANNEL = o[k]) : localStorage.setItem(k, o[k])); DawnUITune.apply(); }, set || {}); return a.page; };
+  try {
+    /* 1. a game told: notices stack, never over one another, the big card or the hand; no more than asked for; a long wall never under HIT FOR */
+    {
+      const P = await open("?hero=enigma&foe=kayo&seed=5&pitch=0", { "dawnui.notice": "6000", "dawnui.pile": "4" });
+      await P.evaluate(() => {
+        const o = window.__tune = { most: 0, wall: 0, bad: {}, left: 0, frames: 0 }, note = (k, v) => { if(!o.bad[k]) o.bad[k] = v; };
+        const R = e => e.getBoundingClientRect(), hit = (x, y) => Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1.5 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1.5;
+        setInterval(() => { try { const s = DawnUIApp.session(), st = s.state(); if(st.over) return; const x = DawnSparring.act(st, 0, {}); if(x) s.submit(x); } catch(e){} }, 900);
+        setInterval(() => {
+          o.frames++;
+          const still = e => !e.getAnimations().some(x => x.transitionProperty), up = [...document.querySelectorAll(".an-pile .an-n")].filter(e => !/ (out|away)\b/.test(e.className) && still(e)), rs = up.map(R), tray = R(document.querySelector('[data-b="tray"]')), bout = R(document.querySelector(".bout"));
+          const live = document.querySelectorAll(".an-pile .an-n:not(.out)").length; o.most = Math.max(o.most, live);
+          if(live > 4) note("too many", live);
+          rs.forEach((r, i) => { rs.slice(i + 1).forEach(q => { if(hit(r, q)) note("two notices overlap", [up.length, r.top, r.bottom, q.top, q.bottom]); });
+            if(r.right > innerWidth + 1) note("a notice runs off the side", r.right); if(r.top < bout.bottom - 1) note("a notice over the life row", r.top); });
+          /* the big card, once it stands still */
+          const big = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > .95 && R(e).width > 150 && !e.getAnimations({ subtree: true }).some(x => x.playState === "running"));
+          big.map(R).forEach(c => { rs.forEach(r => { if(hit(c, r)) note("a notice over the big card", [r.bottom, c.top]); }); if(c.bottom > tray.top + 1) note("the big card over the hand", [c.bottom, tray.top]); });
+          const wall = [...document.querySelectorAll('[data-b="wall"] .cd')], h = document.querySelector('[data-b="hit"]'); o.wall = Math.max(o.wall, wall.length);
+          if(h && wall.length) wall.forEach(w => { if(!w.getAnimations().length && R(w).right > R(h).left + 3) note("a blocker under HIT FOR", [wall.length, R(w).right, R(h).left]); });
+          const bar = document.querySelector('[data-b="slab"] .an-t'); if(bar && bar.getAnimations()[0]) o.left = Math.max(o.left, bar.getAnimations()[0].effect.getTiming().duration);
+        }, 60);
+      });
+      await P.waitForTimeout(22000);
+      if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `tune-${engine}-${vp[0]}x${vp[1]}.png`) });
+      const o = await P.evaluate(() => window.__tune);
+      Object.keys(o.bad).forEach(k => res.bad.push("PILE: " + k + " " + JSON.stringify(o.bad[k])));
+      ask(o.most >= 2, "PILE: never two notices at once in 22 s of a paced game"); ask(o.left === 6000, "PILE: the bar runs " + o.left + " ms, not the 6 s asked for");
+      res.notes.push(`${o.most} at once · longest wall ${o.wall} · ${o.frames} looks`);
+    }
+    /* 2. auto pitch picks what pays and leaves the button to you */
+    {
+      const P = await open("?hero=bravo&foe=fai&seed=7&first=0&pace=0", { "dawnui.autopitch": "1", "dawnui.quickpay": "0" });
+      const got = await P.evaluate(async () => { const s = DawnUIApp.session(), st = s.state(), c = st.sides[0].hand.find(c => (c.cost | 0) > 0 && s.legal({ t: "play", uid: c.uid, from: "hand", target: "hero" }) == null); if(!c) return "no costed card";
+        s.submit({ t: "play", uid: c.uid, from: "hand", target: "hero" }); await new Promise(r => setTimeout(r, 500));
+        const q = s.state(); return { need: q.pending && q.pending.need, sel: (q.sides[0].paySel || []).length, ok: s.legal({ t: "payConfirm" }), primary: document.querySelector('.hub [data-b="primary"]').textContent }; });
+      ask(got.sel > 0 && got.ok == null && /^Play /.test(got.primary || ""), "AUTO PITCH: " + JSON.stringify(got));
+    }
+    /* 3. auto pass: with nothing to answer, a turn of theirs goes by with no tap from you */
+    for(const on of ["1", "0"]){
+      const P = await open("?hero=bravo&foe=fai&seed=7&first=0&pace=0", { "dawnui.autopass": on, "dawnui.speed": "instant" });
+      const how = await P.evaluate(advanceTo("(st, v) => st.priority === 0 && DawnJudge.moves(st, 0).length === 0 && !st.prompt && !st.pending"));
+      if(how !== "ok"){ res.diffs.push("AUTO PASS: no empty window in this deal (" + how + ")"); break; }
+      const n0 = await P.evaluate(() => (window.__n = DawnUIApp.session().state().log.length, JSON.stringify([DawnUIApp.session().state().step, DawnUIApp.session().state().priority, window.__n])));
+      await P.waitForTimeout(3000);
+      const n1 = await P.evaluate(() => JSON.stringify([DawnUIApp.session().state().step, DawnUIApp.session().state().priority, DawnUIApp.session().state().log.length]));
+      ask((n0 !== n1) === (on === "1"), "AUTO PASS " + (on === "1" ? "on: the empty window was not passed " : "off: it passed for you ") + n0 + " -> " + n1);
+    }
+    /* 4. the button's hold and the card preview's, in the player's own time */
+    for(const [act, read, held, fires, opens] of [["300", "200", 420, true, true], [null, null, 420, false, false]]){
+      const P = await open("?hero=bravo&foe=fai&seed=7&first=0&pace=0", { channel: 1, ...(act ? { "dawnui.holdact": act, "dawnui.holdread": read } : {}) });
+      const press = async (sel, ms) => { const b = await P.locator(sel).first().boundingBox(); await P.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await P.mouse.down(); await P.waitForTimeout(ms); await P.mouse.up(); await P.waitForTimeout(120); };
+      await press(".handrow .cd[data-uid]", held);
+      const seen = await P.locator(".inspect").count() === 1; ask(seen === opens, `HOLD TO READ ${read || "1000"}: a ${held} ms press ${seen ? "opened" : "did not open"} the card`);
+      if(seen){ await P.mouse.click(8, vp[1] * .4); await P.waitForTimeout(200); }
+      const t0 = await P.evaluate(() => JSON.stringify([DawnUIApp.session().state().turn, DawnUIApp.session().state().phase, DawnUIApp.session().state().priority]));
+      await press('.hub [data-b="primary"]', held); await P.waitForTimeout(200);
+      const t1 = await P.evaluate(() => JSON.stringify([DawnUIApp.session().state().turn, DawnUIApp.session().state().phase, DawnUIApp.session().state().priority]));
+      ask((t0 !== t1) === fires, `HOLD TO ACT ${act || "1000"}: a ${held} ms press ${t0 !== t1 ? "acted" : "did not act"} (${t0} -> ${t1})`);
+    }
+    res.notes.push("auto pitch · auto pass on/off · holds");
+    await a.context.close();
+  } catch(e){ res.bad.push("tune drive error: " + String(e && e.message || e).split("\n")[0]); }
   errors.forEach(e => res.bad.push(e));
   return res;
 }
@@ -1889,6 +1967,7 @@ async function main(){
       if(want("arena")) for(const vp of [[375, 548], [390, 699], [393, 852]]) report(await runArena(pw, browser, engine, vp, o), "arena");
       if(want("coach")) for(const vp of [[375, 548], [375, 667], [393, 852]]) report(await runPracticeCoach(pw, browser, engine, vp, o), "coach");
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");
+      if(want("tune")) for(const vp of [[375, 548], [393, 852]]) report(await runTune(pw, browser, engine, vp, o), "tune");
       if(want("states")) for(const vp of VIEWPORTS) report(await runStates(pw, browser, engine, vp, o), "states");
       if(want("states2")) for(const vp of VIEWPORTS) report(await runStates2(pw, browser, engine, vp, o), "states2");
       if(want("states4")) for(const vp of VIEWPORTS) report(await runStates4(pw, browser, engine, vp, o), "states4");

@@ -38,6 +38,9 @@ function create(stage, me, remembered){
     const pw = L.extras > 0 ? 8 + (tok("--cw-glimpse-pitch") || 92) : 0;
     /* below the slab, and never lower than the tray's top edge allows: at compact the glimpse must clear the hand (SCREENS-TABLE 14) */
     const tray = box(q(".tray")), y0 = (bout ? bout.y + bout.h : 56) + slab + 10;
+    /* THE PILE (ui/notices.js): with older notices still up the card steps down under them, giving up a little of its size where the
+       screen is short (`L.under` is the fit the announcer asked for, `L.room` what it is asked with) */
+    if(L.under){ const k = L.under.k; return {x: (W() - w * k - pw) / 2, y: L.under.y, w: w * k, h: h * k}; }
     return {x: (W() - w - pw) / 2, y: tray ? Math.min(y0, tray.y - h - 2) : y0, w, h};
   };
   /* THE PAGER (docs/crescendo/MAT.md): the table's boxes live on the table page. While a mat page is settled over it they are
@@ -66,7 +69,9 @@ function create(stage, me, remembered){
       case "chain": return box(q('[data-anchor="chain"] .cd')) || fallback;
       /* where a pitched card lands: the first step of the fan out of the deck (one step toward the marker row; at the tall band, to the deck's right: ui/table.css DEV-6) */
       case "pile": case "grave": case "arsenal": return zones(a);
-      case "wall": { const w = box(q('[data-anchor="wall"] .cd')) || fallback, ov = W() >= 414 ? 30 : 26; return {...w, x: w.x + (b || 0) * (w.w - ov)}; }
+      case "wall": { const w = box(q('[data-anchor="wall"] .cd')) || fallback, all = box(q('[data-anchor="wall"]')), ov = W() >= 414 ? 30 : 26, n = b || 0;
+        /* the wall closes up when it is long (ui/table.css `--wn`): the n-th blocker lands where it will stand with n beside it */
+        const step = n && all && all.w > w.w ? Math.min(w.w - ov, (all.w - w.w) / n) : w.w - ov; return {...w, x: w.x + n * step}; }
       case "bout": return box(q(`.side.${who(a)}`)) || fallback;
       case "loser": return box(q(`.side.${who(a)} .por`)) || fallback;
       default: return glimpse();
@@ -87,7 +92,9 @@ function create(stage, me, remembered){
       default: return null;
     }
   };
-  const L = {rect, el, band, extras: 0};
+  const room = () => { const bout = box(q(".bout")), tray = box(q(".tray"));
+    return {top: (bout ? bout.y + bout.h : 56) + 4, head: band() === "s" ? 48 : 60, card: tok("--ch-glimpse") || 324, floor: tray ? tray.y - 2 : 1e4}; };
+  const L = {rect, el, band, extras: 0, under: null, room};
   return L;
 }
 

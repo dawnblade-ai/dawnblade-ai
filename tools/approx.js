@@ -1069,6 +1069,16 @@ const APPROX = {
       "can happen in it is a start-of-turn trigger. This is correct rather than a "+
       "shortcut, and it becomes a real pause the day a card needs one."},
 
+"action-phase-triggers-no-window": {
+  status:"stated", cr:"CR 4.3.3", board:"both", since:"v4.02", swept:"v8.99",
+  claim:"What triggers \"at the beginning of your action phase\" (Seismic Surge, the Sigils, Zen State, Soul "+
+        "Shackle) resolves at once. By the rules it is a layer on the stack when the turn-player gains priority, "+
+        "so either seat could answer it first.",
+  why:"Found by the turn watcher's sweep (test/turnwatch.test.js, 51 games, 954 turns: nothing else in the "+
+      "turn's frame differs; a \"start of your turn\" trigger like Vigor's rightly has no window, CR 4.2.1). "+
+      "The pool's nine are upkeep clauses: a permanent destroys itself or its owner banishes a card, and no "+
+      "card in the pool answers a triggered layer. The day one can, this is work."},
+
 "trainer-fatigue-loss": {
   status:"closed", cr:"CR 4.5.3", board:"trainer", since:"v2.45", swept:"v4.26",
   claim:"index.html used to end the game when seat 0's deck ran out — 'fatigued'. "+

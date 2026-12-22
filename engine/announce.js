@@ -27,6 +27,7 @@
      sub      the small words: "attacking for 4", "instant", "a card, face down"
      card     the card to glimpse (always public to `viewer`), or null
      cards    for a block: every card declared in this action
+     used     an attack or ability of something already in the arena (a weapon, an ally, an aura, a piece, the hero): used, not played
      pitched  the cards this seat pitched in this action (public: CR 3.14.1)
      n        the number the line is about (power, damage, life)
      ga       the attack has go again
@@ -101,12 +102,16 @@ const fresh = (before, after) => {
    pitch together, as a player says it); a cancelled one is never announced. */
 const SETTLES = new Set(["payConfirm", "boost", "addPay", "xval", "split", "fuse", "charge",
                          "discost", "soulcost", "boardcost", "usurp", "bancost", "abtarget"]);
+/* a permanent USED, not a card played: a weapon's swing, an ally's or an aura's attack, a piece's or a hero's ability */
+const IN_ARENA = new Set(["weapon", "ally", "aura", "board", "hero"]);
 function playedBy(prev, a, seat, next){
   const np = next.pending, pp = prev.pending;
   const still = c => np && np.card && c && String(np.card.uid) === String(c.uid);
   if(a.t === "play" || a.t === "activate"){
     const src = String(a.uid || "");
     let card = null, how = a.t;
+    /* v8.99: an ability with a cost (a hero's, a piece's) is said once, as it is paid for, like any card; it was said here and again there */
+    if(a.t === "activate" && np && np !== pp && np.seat === seat && np.from !== "prompt") return null;
     if(a.t === "activate" && src === "hpow") how = "hero";
     else if(a.t === "activate" && /^gp/.test(src)) card = cardAt(prev, src.slice(2));
     if(!card && how !== "hero") card = cardAt(prev, a.uid);
@@ -116,11 +121,11 @@ function playedBy(prev, a, seat, next){
     }
     if(card && still(card)) return null;          /* waiting on its cost */
     if(pp && np && pp === np) return null;
-    return {card, how, from: a.from || null};
+    return {card, how: how === "play" && IN_ARENA.has(a.from) ? "activate" : how, from: a.from || null};
   }
   /* a soak's price paid (`from: "prompt"`, v7.33) settles no play: the barrier is not a card being played */
   if(SETTLES.has(a.t) && pp && pp.card && pp.from !== "prompt" && !(np && np.card && String(np.card.uid) === String(pp.card.uid)))
-    return {card: pp.card, how: pp.kind === "activate" ? "activate" : "play", from: pp.from || null};
+    return {card: pp.card, how: / — hero power$/i.test(String(pp.card.name || "")) ? "hero" : pp.kind === "activate" || IN_ARENA.has(pp.from) ? "activate" : "play", from: pp.from || null};
   return null;
 }
 
@@ -159,7 +164,8 @@ const atkWords = p => (swings(p.card) ? "swinging for " : "attacking for ") + (p
    already paid, the go again the attack beat already says). Each pattern below names one such shape; the census in
    test/announce.test.js holds every effect-voice shape self-play reaches either SAID or matched here. */
 const QUIET = [
-  /^condition not met\b/i,                       /* a gate that did not open: nothing happened */
+  /^condition not met\b/i, / — condition not met\b/i,      /* a gate that did not open: nothing happened */
+  /^\d+ lingering effects?(?:\(s\))? expires? with the turn\.?$/i,   /* the turn's own housekeeping (v8.99) */
   /^go again — action point kept\.?$/i,          /* the attack beat's GO AGAIN already says it */
   /^static — /i, /^additional cost — /i, /^drawback — /i,   /* rules notes, not events */
   /^an activated ability — /i, /^a hero ability lets /i, /^a standing permission\b/i,
@@ -182,6 +188,8 @@ const effectVoice = t => {
   const src = m[1];
   if(/[.!?]/.test(src)) return null;
   if(/ — /.test(src) && !/ — (?:ability|hero power)$/i.test(src)) return null;
+  /* a card whose NAME has a colon ("Fai plays Art of the Dragon: Fire", "pitched Second Tenet of Chi: Wind") is a sentence, not a source (v8.99) */
+  if(/^pitched | (?:plays|declares|pitches) /i.test(src)) return null;
   return m;
 };
 /* THE EVENT VOICE (Alpha M6, the J11/J21 row): a public fact the engine narrates in a sentence of its own rather than in the
@@ -298,18 +306,18 @@ function say(step, viewer){
 
   const pl = playedBy(prev, a, seat, next);
   if(pl){
-    const lands = atk && atk.by === seat && pl.card && String(atk.card.uid) === String(pl.card.uid);
+    const lands = atk && atk.by === seat && pl.card && String(atk.card.uid) === String(pl.card.uid), used = pl.how === "activate";
     if(lands){
       out.push({k: "attack", seat, head: nameOf(atk.card), card: seen(atk.card) ? atk.card : null,
-                sub: atkWords(atk), n: atk.total | 0, ga: !!atk.ga, pitched: pitched[seat]});
+                sub: atkWords(atk), n: atk.total | 0, ga: !!atk.ga, pitched: pitched[seat], used});
       atkSaid = true;
     } else if(pl.card && seen(pl.card)){
       /* AN ATTACK THAT WAITS ON THE STACK (a weapon's swing, a card with an extra cost while the other seat may
          answer): its glimpse now, with what was pitched; its power when it lands on the chain (`again` below) */
-      const waits = (pl.how !== "hero") && (T.isAttack(pl.card) || (pl.how === "activate" && swings(pl.card)));
+      const waits = (pl.how !== "hero") && (T.isAttack(pl.card) || (used && (swings(pl.card) || pl.from === "ally" || pl.from === "aura")));
       out.push({k: waits ? "attack" : pl.how === "hero" ? "hero" : pl.how === "activate" ? "ability" : "play", seat,
                 head: plain(nameOf(pl.card)), card: pl.card, pitched: pitched[seat],
-                sub: waits ? (swings(pl.card) ? "swing" : "attack") : kindWords(pl.card, pl.how)});
+                sub: waits ? (swings(pl.card) ? "swing" : "attack") : kindWords(pl.card, pl.how), used});
     } else if(pl.how === "hero" && !pl.card){
       /* J55c: A HERO ABILITY THAT RESOLVED AT ONCE (Fai's, at instant speed) leaves no layer on the stack to name — the hero
          speaks it, with no card to glimpse */

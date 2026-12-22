@@ -1,0 +1,101 @@
+/* ============================================================
+   ui-notices.test.js — THE PILE (ui/notices.js, v8.99)
+
+   User, 2026-12-22: "The action needs to be clearly narrated and easy to follow, when multiple things happen they need to stack down
+   the screen and pile up, each with their own timer of how long to disappear." The properties: the newest on top and in one place, the
+   older below in order; every notice lives exactly its time, measured by its own bar; a finger stops every clock; a notice never leaves
+   before its own beat; and the big card always has the room it is given.
+   ============================================================ */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const N = require("../ui/notices.js");
+const T = require("./helpers/toydom.js");
+
+function rig(ms, max){
+  const c = T.clock(), el = T.mk("an-pile"), o = {ms: ms || 4000, max: max || 4};
+  const p = N.create({el, document: T.doc, viewer: 0, ms: () => o.ms, max: () => o.max, setTimer: c.setTimer, clearTimer: c.clearTimer, now: c.now});
+  const up = () => el.children.filter(e => !e.classes.has("out")).map(e => T.text(e)[1]);          /* what is up, oldest first in the DOM */
+  const y = e => +/,(\d+)px,/.exec(e.style.transform)[1];
+  return {c, el, o, p, up, y, by: name => el.children.find(e => T.text(e)[1] === name), say: (line, extra) => p.push({label: "YOU", line, seat: 0, ...extra})};
+}
+
+test("they stack down the screen: the newest at the top and large, the older ones under it in order", () => {
+  const r = rig(); r.say("ONE"); r.c.to(300); r.say("TWO"); r.c.to(300); r.say("THREE");
+  const ys = ["THREE", "TWO", "ONE"].map(n => r.y(r.by(n)));
+  assert.equal(ys[0], 0, "the newest stands in the one place"); assert.ok(ys[0] < ys[1] && ys[1] < ys[2], "older is lower: " + ys);
+  assert.ok(ys[1] >= N.SHORT && ys[2] - ys[1] >= 24, "no two overlap (a row is 24 px): " + ys);
+  assert.ok(r.by("THREE").classes.has("head") && r.by("TWO").classes.has("row") && r.by("ONE").classes.has("row"));
+  assert.equal(r.el.children.filter(e => e.attrs["data-b"] === "slab").length, 1, "one newest");
+});
+
+test("each has its own timer: it leaves when ITS time is up, and its bar runs exactly that long", () => {
+  const r = rig(4000); r.say("ONE"); r.c.to(1500); r.say("TWO");
+  for(const n of ["ONE", "TWO"]) assert.equal(T.all(r.by(n)).find(e => e.classes.has("an-t")).style.animationDuration, "4000ms");
+  r.c.to(2499); assert.deepEqual(r.up(), ["ONE", "TWO"], "not a moment early");
+  r.c.to(1); assert.deepEqual(r.up(), ["TWO"]);
+  r.c.to(1499); assert.deepEqual(r.up(), ["TWO"]); r.c.to(1); assert.deepEqual(r.up(), []);
+  r.c.run(); assert.equal(r.el.children.length, 0, "and it is taken off the page"); assert.equal(r.p.count(), 0);
+});
+
+test("a finger on the table stops every clock, and each goes on with what it had left", () => {
+  const r = rig(4000); r.say("ONE"); r.c.to(1000); r.say("TWO"); r.c.to(1000);
+  r.p.hold(true); assert.ok(r.el.classes.has("held"), "the bars stop too (ui/announce.css .an-pile.held)");
+  r.c.to(60000); assert.deepEqual(r.up(), ["ONE", "TWO"]);
+  r.p.hold(false); r.c.to(1999); assert.deepEqual(r.up(), ["ONE", "TWO"]); r.c.to(1); assert.deepEqual(r.up(), ["TWO"]); r.c.to(1000); assert.deepEqual(r.up(), []);
+  /* one that arrives under a resting finger waits for it too */
+  r.p.hold(true); r.say("THREE"); r.c.to(9000); assert.deepEqual(r.up(), ["THREE"]); r.p.hold(false); r.c.to(4000); assert.deepEqual(r.up(), []);
+});
+
+test("no more than the player asked for, the oldest first to go; a notice never leaves before its own beat", () => {
+  const r = rig(4000, 2); r.say("ONE"); r.say("TWO"); r.say("THREE");
+  assert.deepEqual(r.up(), ["TWO", "THREE"]);
+  const s = rig(1000), h = s.p.push({label: "FOE", line: "BIG", seat: 1}, true);
+  s.c.to(3000); assert.deepEqual(s.up(), ["BIG"], "the card is still up: so are its words");
+  h.release(); assert.deepEqual(s.up(), []);
+  const t = rig(1000), k = t.p.push({label: "FOE", line: "BIG", seat: 1}, true); t.c.to(200); k.release(); assert.deepEqual(t.up(), ["BIG"], "let go early, it keeps its time"); t.c.to(800); assert.deepEqual(t.up(), []);
+  s.p.dispose(); assert.equal(s.c.pending() <= 1, true);
+});
+
+test("the end of the game clears the pile at once; a pile thrown away takes nothing more", () => {
+  const r = rig(); r.say("ONE"); r.say("TWO"); r.p.clear(); assert.equal(r.el.children.length, 0);
+  r.p.dispose(); r.say("THREE"); assert.equal(r.el.children.length, 0);
+});
+
+test("roomFor: alone the card stands where it always did; with company it steps down, and never past the hand or under four fifths", () => {
+  const tall = {top: 60, head: 60, card: 324, floor: 470}, small = {top: 56, head: 48, card: 230, floor: 370};
+  assert.deepEqual(N.roomFor({...tall, n: 1, max: 4}), {rows: 0, head: 60, y: 126, k: 1});
+  for(const at of [tall, small, {...tall, floor: 420}, {...small, floor: 300}]) for(let n = 1; n <= 5; n++) for(const max of [1, 2, 3, 4, 5]){
+    const f = N.roomFor({...at, n, max});
+    assert.ok(f.rows <= Math.min(n, max) - 1); assert.ok(f.k <= 1 && f.k >= N.SHRINK, "k " + f.k);
+    assert.ok(f.y + at.card * f.k <= at.floor + 1e-6, "clear of the hand");
+    if(f.rows) assert.ok(f.y >= at.top + N.SHORT + f.rows * N.ROW, "clear of the lines above it");
+  }
+});
+
+test("what the pile says: yours and theirs, a hit with its number, nothing the board already shows", () => {
+  const name = s => s ? "BRAVO" : "YOU";
+  assert.deepEqual(N.noticeOf({kind: "hit", side: 0, dmg: 3, source: "Snatch"}, name), {label: "YOU · TAKE 3", line: "SNATCH", seat: 1, n: "−3", bad: true, card: null});
+  assert.equal(N.noticeOf({kind: "hit", side: 1, dmg: 4, source: ""}, name).label, "BRAVO · TAKES 4");
+  assert.equal(N.noticeOf({kind: "lifegain", side: 1, n: 2, line: {sub: "Sigil"}}, name).label, "BRAVO · GAINS 2");
+  assert.equal(N.noticeOf({kind: "play", slab: {label: "A", line: "B", seat: 1}, card: {name: "x"}}, name).line, "B");
+  for(const d of [null, {kind: "draw"}, {kind: "pitch"}, {kind: "turn", slab: {line: "YOUR TURN"}}]) assert.equal(N.noticeOf(d, name), null);
+});
+
+test("toReader: names become you, a verb follows its person, a token's own text and a rule's number stay in the log", () => {
+  const me = {full: "Gravy Bones", short: "Gravy Bones"}, foe = {full: "Prism, Advent of Thrones", short: "Prism"};
+  for(const [a, b] of [
+    ["Gravy Bones looks at the top card of Gravy Bones's deck.", "You look at the top card of your deck"],
+    ["Gravy Bones discards Swabbie — 1 left in hand.", "You discard Swabbie — 1 left in hand"],
+    ["3 arcane damage lands on Gravy Bones.", "3 arcane damage lands on you"],
+    ["Gravy Bones is not marked — nothing more", "You are not marked — nothing more"],
+    ["the next time Gravy Bones would be dealt damage this turn, 3 of it is prevented.", "The next time you would be dealt damage this turn, 3 of it is prevented"],
+    ["Gold created on Gravy Bones's board — Action - 2 resource, destroy this: Draw a card.", "Gold created on your board"],
+    ["Prism, Advent of Thrones's deck is shuffled.", "Prism's deck is shuffled"],
+    ["is destroyed", "Destroyed"], ["is not red — nothing more", "Is not red — nothing more"], ["it untaps in the untap step (CR 4.4.3d).", "It untaps in the untap step"],
+    ["draws a card · draws a card · is marked", "Draws a card ×2 · Marked"]]) assert.equal(N.toReader(a, me, foe), b);
+  for(const [v, w] of [["goes", "go"], ["has", "have"], ["passes", "pass"], ["clashes", "clash"], ["loses", "lose"], ["taps", "tap"], ["carries", "carry"], ["would", "would"], ["across", "across"]])
+    assert.equal(N.toReader("Gravy Bones " + v + " it", me, foe), "You " + w + " it");
+  const m = {full: "Fai", short: "Fai"}; assert.equal(N.toReader("Fai discards a card.", m, m), "Fai discards a card", "a mirror match keeps the names: nobody could tell who is who");
+  assert.equal(N.headFor("Prism — hero power", foe), "HERO ABILITY"); assert.equal(N.headFor("Prism's hero ability", foe), "HERO ABILITY"); assert.equal(N.headFor("Prism", foe), "HERO ABILITY");
+  assert.equal(N.headFor("Blossom of Spring", foe), "BLOSSOM OF SPRING"); assert.equal(N.headFor("Enigma Chimera", {full: "Enigma", short: "Enigma"}), "ENIGMA CHIMERA");
+});

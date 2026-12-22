@@ -18,6 +18,14 @@ const PRS = root.DawnParser || (typeof require === "function" ? require("../engi
 const firstName = n => String(n || "").split(",")[0];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
+/* OVER-PITCH: would the payment open now be MORE than the cost needs with this card added (uid null: as it stands)? The judge's own reader
+   (`parser.pitchExcessWhy`, CR 1.14.3b): the last card may overshoot, a card nobody needed may not be there */
+function excessNow(state, seat, uid){
+  const pd = state && state.pending, sd = state && state.sides[seat]; if(!pd || pd.kind !== "pay" || !PRS.pitchExcessWhy) return false;
+  const sel = [...(sd.paySel || []), ...(uid == null ? [] : [uid])].map(u => sd.hand.find(c => c.uid === u)).filter(Boolean);
+  return !!PRS.pitchExcessWhy(sd, sel, pd.need, PRS.abChiCost(pd.card));
+}
+
 /* the phase / step marker */
 function pillOf(v){
   if(v.over) return "Game over";
@@ -200,7 +208,8 @@ function model(v, ctx){
   };
 
   const handState = c => {
-    if(pay) return paySel.has(c.uid) ? "pitched" : L({t: "paySel", uid: c.uid}) == null ? "ready" : "dim";
+    /* CR 1.14.2d: cards are pitched one at a time "until they have enough": one more than the cost needs is dim (the tap still answers, so a swap works) */
+    if(pay) return paySel.has(c.uid) ? "pitched" : L({t: "paySel", uid: c.uid}) == null && !(ctx.excess && ctx.excess(c.uid)) ? "ready" : "dim";
     if(asked || pitchStep || !mine && !defending) return "idle";
     if(arsStep) return selArs && selArs.uid === c.uid ? "sel" : L({t: "arsenal", uid: c.uid}) == null ? "ready" : "dim";
     if(defending) return blockH.has(c.uid) ? "blk" : L({t: "defend", uid: c.uid}) == null ? "ready" : "dim";
@@ -315,6 +324,7 @@ function model(v, ctx){
   else if(asked) primary = {label: "Your call", disabled: true};
   else if(pay){
     primary = L({t: "payConfirm"}) == null ? {label: (pay.from === "prompt" ? "Pay for " : "Play ") + pay.card.name, act: {t: "payConfirm"}}
+      : ctx.excess && ctx.excess(null) ? {label: "Take one back", sub: "More than it costs", disabled: true}
       : {label: "Pitch " + Math.max(1, pay.need - have) + " more", disabled: true};
   } else if(pitchStep) primary = {label: "Done", pitchDone: true};   /* the order is the sheet's (local until sent) */
   else if(arsStep) primary = selArs ? {label: "Set in arsenal", act: {t: "arsenal", uid: selArs.uid}} : {label: "No arsenal", act: {t: "arsenal", uid: null}};
@@ -370,5 +380,5 @@ function model(v, ctx){
   };
 }
 
-return {model, pillOf, permsOf, firstName, cap, seenCard};
+return {model, excessNow, pillOf, permsOf, firstName, cap, seenCard};
 });

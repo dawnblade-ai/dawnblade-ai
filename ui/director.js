@@ -126,6 +126,9 @@ function makeCtx(o) {
       if (kind === "result") return RESULT_HOLD;
       if (c.skipping) return 0;
       var k = o.accel ? .5 : 1;
+      /* the player's own card time (ui/tune.js `big`) stands in for the speed's announce hold; the linger floor never holds it longer than asked */
+      if (o.linger != null && (kind === "announce" || kind === "reaction" || kind === "look"))
+        return rnd(Math.max(Math.min(LINGER, o.linger), o.linger * (kind === "look" ? 1.6 : kind === "reaction" ? .6 : 1) * k));
       if (kind === "own") return rnd(o.sp.hold(T, "own") * k);
       var fl = o.sp.floor || 0;
       if (kind === "announce") return rnd(Math.max(fl, o.sp.hold(T, "announce") * k));
@@ -579,6 +582,9 @@ KINDS.ko = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase,
   },
   function (b, c) { return holdPhase("result", c.hold("result"), RESULT_LOCK); }] };
 
+/* a thing said with nothing to fly (NO DAMAGE, blocked): its notice goes up in its turn (`begin`) and the next waits a short breath */
+KINDS.tell = { lane: "q", hooks: ["commit"], phases: [function (b, c) { return holdPhase("tell", c.skipping ? 0 : c.d(260)); }] };
+
 /* the result sheet rises from the bottom after the KO (§3.18) */
 KINDS.sheet = { lane: "q", hooks: ["commit"], phases: [function (b, c) {
   return ph("rise", [it("sheet", 0, c.d(c.T.emph), [{ transform: "translate3d(0,100%,0)" }, { transform: "translate3d(0,0,0)" }], c.E.out, { keep: true })], []);
@@ -607,7 +613,7 @@ function plan(beat, o) {
   var def = KINDS[beat.kind];
   if (!def) throw new Error("unknown beat kind: " + beat.kind);
   var tk = o.tokens || { T: FALLBACK, E: FALLBACK_EASE };
-  var c = makeCtx({ T: tk.T, E: tk.E, rm: o.rm, sp: speedOf(o.speed), accel: o.accel, skipping: o.skipping, cap: o.cap, el: o.el, measure: o.measure });
+  var c = makeCtx({ T: tk.T, E: tk.E, rm: o.rm, sp: speedOf(o.speed), linger: o.linger, accel: o.accel, skipping: o.skipping, cap: o.cap, el: o.el, measure: o.measure });
   return def.phases.map(function (f) { return f(beat, c); });
 }
 function total(phases) { return rnd(phases.reduce(function (n, p) { return n + p.len; }, 0)); }
@@ -668,7 +674,7 @@ function create(opts) {
   var vibrate = opts.vibrate === undefined ? (G.navigator && G.navigator.vibrate ? function (p) { try { G.navigator.vibrate(p); } catch (e) { /* unsupported */ } } : null) : opts.vibrate;
   var rmOpt = opts.reduceMotion, rmSet = null;
   if (rmOpt === undefined) { try { rmOpt = G.matchMedia ? function () { return G.matchMedia("(prefers-reduced-motion: reduce)").matches; } : false; } catch (e) { rmOpt = false; } }
-  var sp = speedOf(opts.speed), spArg = opts.speed;
+  var sp = speedOf(opts.speed), spArg = opts.speed, linger = opts.linger == null ? null : +opts.linger;
 
   var queue = [], cur = null, runs = [], kickTimer = null, accel = false, flushing = false, disposed = false, idleWaiters = [], seq = 0, willLive = 0;
 
@@ -745,7 +751,7 @@ function create(opts) {
   }
 
   function ctxFor(run) {
-    return makeCtx({ T: T, E: E, rm: rm(), sp: sp, accel: run.accel, skipping: run.skipping, cap: run.def.skipCap || T.fast,
+    return makeCtx({ T: T, E: E, rm: rm(), sp: sp, linger: linger, accel: run.accel, skipping: run.skipping, cap: run.def.skipCap || T.fast,
       el: function (role) { return resolveRole(role, run.beat); }, measure: measure });
   }
 
@@ -902,6 +908,8 @@ function create(opts) {
       return new Promise(function (res) { idleWaiters.push(res); });
     },
     speed: function (x) { if (x !== undefined) { sp = speedOf(x); spArg = x; } return spArg === undefined ? "standard" : spArg; },
+    /* linger: how long a played card is held up, in ms, over the speed's own number; null gives the speed its say back (ui/tune.js) */
+    linger: function (ms) { if (ms !== undefined) linger = ms == null ? null : +ms; return linger; },
     reduce: function (v) { rmSet = v == null ? null : !!v; return rm(); },
     /* reduced: read whether motion is reduced now, changing nothing (reduce() with no argument clears the switch) */
     reduced: function () { return rm(); },

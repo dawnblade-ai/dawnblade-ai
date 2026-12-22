@@ -122,21 +122,21 @@ function heroCardOf(env, db, heroes, decks, k){
 
 /* both seats from the spec, the way index.html deals a local table: the AI seat wears the self-play default loadout; the player
    wears `pick.board` (the sideboard they saved, ui/loadout.js) made legal for this deck by `build.boardFor`, else the default */
-/* BOTH DECKS' ART, FETCHED AT THE DEAL (v7.34, ALPHA M2 — "cards sometimes haven't loaded" when a beat glimpses them): every
-   distinct image of both builds is requested once, off the frame path (the decks are public precon lists, so this tells
-   the network nothing the table does not). Held on `env` so the requests are not collected mid-flight. No DOM: a page
-   with no Image (node drills) skips it. */
-function preloadArt(env, builds){
-  try {
-    if(!env || typeof env.Image !== "function") return 0;
-    const seen = new Set(), keep = env.__dawnArt = [];
-    for(const b of builds || []) for(const c of [...((b && b.deck) || []), ...((b && b.gear) || []), ...(b && b.startItem ? [b.startItem.card] : [])]){
-      const u = c && c.img; if(!u || seen.has(u)) continue; seen.add(u);
-      const im = new env.Image(); im.decoding = "async"; im.src = u; keep.push(im);
-    }
-    return seen.size;
-  } catch(e){ return 0; }
+/* THE MATCH'S ART (v7.34 at the deal; v8.99 ui/art.js: tokens and heroes too, asked for as soon as both heroes are known). The decks are public
+   precon lists, so this tells the network nothing the table does not. A page with no Image (node drills) skips it. */
+function preloadArt(env, db, builds, keys){ return env && env.DawnUIArt ? env.DawnUIArt.warm(env, db, builds.concat((keys || []).map(k => listOf(env, db, k))), null) : 0; }
+/* a hero's whole printed list as cards (deck, every piece of gear, the hero), before any deal */
+function listOf(env, db, k){
+  const h = (env.HEROES || []).find(x => x.k === k), d = h && env.DECKS[k] ? env.DawnGame.parseDeck(env.DECKS[k]) : null; if(!d) return null;
+  const sa = (h.code || "").slice(0, 3) || null, R = e => env.DawnCards.resolveEntry(db, e, sa);
+  return {deck: Object.keys(d).filter(z => z !== "gear" && Array.isArray(d[z])).flatMap(z => d[z].map(R)), gear: d.gear.map(R).concat([R(d.hero)])};
 }
+let artDb = null;
+const dbForArt = env => { if(!artDb){ env.DawnCards.setCDN(env.CDN); artDb = openDb(env); } return artDb; };
+/* the seating screen calls this the moment both heroes are known (ui/app.js) */
+function warmMatch(env, hero, foe){ try { const A = env.DawnUIArt, db = A && dbForArt(env); return A ? A.warm(env, db, [listOf(env, db, hero), listOf(env, db, foe)], null) : 0; } catch(e){ return 0; } }
+/* every picture of every deck (Menu > Fine-tune), as addresses */
+function allArt(env){ try { const A = env.DawnUIArt, db = dbForArt(env); return A.urlsOf(db, env.HEROES.map(h => listOf(env, db, h.k)), null); } catch(e){ return []; } }
 
 function deal(pick, env){
   env = env || root;
@@ -151,7 +151,7 @@ function deal(pick, env){
              env.DawnBuild.defaultBoard(heroes[pick.foe], decks[pick.foe], db)],
     first: pick.first, seed: pick.seed
   }, {db, heroes, decks});
-  preloadArt(env, m.builds);
+  preloadArt(env, db, m.builds, m.heroKeys);
   /* the person (seat 0) is asked its pitch order at the end phase's (c); the AI seat never is (CR 4.4.3c, `judge.newMatch`) */
   const state = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed,
     askPitch: pick.askPitch ? [true, false] : null});
@@ -473,7 +473,7 @@ function openNetworked(o, env){
       /* both seats are people: each is asked its pitch order at the end phase's (c) (CR 4.4.3c) */
       if(host) g = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, askPitch: [true, true]});
     } catch(e){ return fault("Could not deal the match: " + (e.message || e)); }
-    preloadArt(env, m.builds);
+    preloadArt(env, db, m.builds, m.heroKeys);
     const catalog = env.DawnWire.makeCatalog(m.builds.flatMap(b => [...(b.deck || []), ...(b.gear || []), ...(b.startItem ? [b.startItem.card] : [])]));
     const names = m.names, heroKeys = m.heroKeys;
     sess = N.createSession({
@@ -538,7 +538,7 @@ function openNetworked(o, env){
       m = env.DawnBuild.buildMatch(spec0, {db, heroes, decks});
       g = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, askPitch: [true, true]});
     } catch(e){ return fault("Could not deal the match: " + (e.message || e)); }
-    preloadArt(env, m.builds);
+    preloadArt(env, db, m.builds, m.heroKeys);
     const C = env.DawnCards, V = env.DawnView;
     const catalog = env.DawnWire.makeCatalog(m.builds.flatMap(b => [...(b.deck || []), ...(b.gear || []), ...(b.startItem ? [b.startItem.card] : [])]));
     /* revealed cards cross slim (a name and its instance fields) and are filled from this phone's card data */
@@ -801,5 +801,5 @@ function openLocal(opts, env){
   return surface;
 }
 
-return {openLocal, openNetworked, SAVE_KEY, readSave, writeSave, clearSave, readLast, writeLast, modes, coinCall, pageStore, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
+return {warmMatch, allArt, listOf, openLocal, openNetworked, SAVE_KEY, readSave, writeSave, clearSave, readLast, writeLast, modes, coinCall, pageStore, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
 });

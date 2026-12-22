@@ -59,7 +59,8 @@ function ChannelButton(p){
   const stop = () => { if(R.t){ root.clearTimeout(R.t); R.t = 0; } R.id = null; if(R.el){ R.el.classList.remove("charging"); R.el.style.removeProperty("--ch-ms"); } };
   useEffect(() => stop, [p.armKey]);
   useEffect(() => stop, []);
-  const ms = scaled(p.ms || 0);
+  /* the player's own weight (ui/tune.js `act`; 0 = a tap); `fixed` keeps the printed one: Concede, the shuffle */
+  const T = root.DawnUITune, ms = scaled(T && !p.fixed ? T.actMs(p.ms || 0) : p.ms || 0);
   const down = e => {
     if(p.disabled || !ms || (e.button != null && e.button > 0)) return;
     stop();
