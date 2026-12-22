@@ -81,8 +81,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - Identical tokens and auras are one card each while the row holds them, and stack into one card "x N" only past that (v8.96).
 
 **The Coach** (the tutorial's advice card)
-- It shows only in the tutorial. The Menu's "Coach's call" switch also appears in a practice match and does nothing there: a known
-  bug, planned.
+- It is on in the tutorial. In a practice match it is off until the Menu's "Coach's call" switch is turned on (v8.97). It never shows
+  at the Daily, a friendly or a ranked table.
+- While it shows, its card covers the foe's hand count and tokens: known, a layout idea on the list.
 - Briar: it sometimes swings before her go-again cards. No weaker (v8.82); the plan's second line names the exception.
 - Azalea (turn 1) and Arakni (turn 2): it sometimes spends Blossom of Spring early. Keeping it is no stronger (v8.83, v8.92).
 - Azalea: it sometimes ends turn 1 instead of playing Read the Glide Path, Scout the Periphery or Death Dealer. Playing is no

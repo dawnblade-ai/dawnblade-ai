@@ -452,7 +452,7 @@ async function serverJourney(pw, browser, engine, vp, o, kind){
     const mn = await page.evaluate(() => ({ chip: (document.querySelector('[data-b="manners"]') || {}).textContent, log: !!document.querySelector('[data-b="row-log"]'), coach: !!document.querySelector('[data-b="row-coach"]'), sound: !!document.querySelector('[data-b="row-sound"]'), report: !!document.querySelector('[data-b="row-report"]') }));
     want(mn.chip === (ranked ? "Ranked table" : "Friendly table"), `the manners chip reads "${mn.chip}"`);
     if(ranked) want(!mn.log && !mn.coach && mn.sound && mn.report, "a ranked menu has no Game log and no Coach's call (sound and the judge are there): " + JSON.stringify(mn));
-    else want(mn.log && mn.sound, "a friendly menu keeps its rows");
+    else want(mn.log && mn.sound && !mn.coach, "a friendly menu keeps its rows and offers no Coach's call: " + JSON.stringify(mn));
     const sheet = await box('[data-b="menu-sheet"]');
     want(sheet && sheet[0] >= 0 && sheet[0] + sheet[2] <= vp[0] + 0.5 && sheet[1] >= 0 && sheet[1] + sheet[3] <= vp[1] + 0.5, "the menu sheet is inside the screen " + JSON.stringify(sheet && sheet.map(Math.round)));
     want(await page.evaluate(() => { const s = window.DawnUIApp.session(); return s.networked && s.server && s.suggest() === null; }), "a friendly or ranked seat has no coach behind the scenes (F8: suggest() answers nothing there)");
@@ -683,6 +683,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
       const m = () => page.evaluate(() => { const w = document.querySelector('[data-b="coach-why"]'), c = document.querySelector('[data-b="coach-call"]'), pill = document.querySelector('[data-b="pill"]'), rail = document.querySelector('[data-b="tut-rail"]');
         if(w && !c.getAttribute("data-open")){ var h0 = w.clientHeight; w.style.webkitLineClamp = "unset"; w.style.display = "block"; var nat = w.scrollHeight; w.style.webkitLineClamp = w.style.display = ""; }   /* Chromium caps scrollHeight under a line clamp: measure with it lifted */
         return w ? {sh: c.getAttribute("data-open") ? w.scrollHeight : nat, ch: w.clientHeight, open: c.getAttribute("data-open"), more: !!document.querySelector('[data-b="coach-more"]'), railBottom: rail.getBoundingClientRect().bottom, pillTop: pill ? pill.getBoundingClientRect().top : null, cardScroll: c.scrollHeight > c.clientHeight + 1} : null; });
+      await settle(page, 400);   /* R34: the "more" label comes with the render after the clip is measured; WebKit was read before it */
       const a = await m();
       if(!a) bad.push("R30: no coach reason to measure");
       else if(!(a.sh > a.ch) || !a.more) bad.push("R30: the long reason is not clipped with a more label " + JSON.stringify(a));
@@ -708,7 +709,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
       if(!seen || seen.left < 0 || seen.right > seen.W + 0.5 || seen.top < 0 || seen.bottom > seen.H + 0.5) bad.push("the Coach's ring is off the screen " + JSON.stringify(seen)); else steps.push("the ringed card is on screen " + JSON.stringify(seen)); }
     /* the log strip opens the menu's log; the coach toggle there is this game's last word (the stored setting untouched); the tips rows sit beside it */
     await page.evaluate(async () => { const s = window.DawnUIApp.session();
-      for(let i = 0; i < 60 && !document.querySelector('[data-b="log-strip"]'); i++){ const got = document.querySelector('[data-b="tip-got"]'); if(got && innerHeight < 600) got.click();   /* R15: a short phone's tip hides the rail until Got it */
+      for(let i = 0; i < 60 && !document.querySelector('[data-b="log-strip"]'); i++){ const got = document.querySelector('[data-b="tip-got"]'); if(got && innerHeight <= 700) got.click();   /* R15, R34: a short phone's tip hides the rail until Got it */
         if(s.holder() === 0 && !s.state().over){ const a = s.suggest(); if(a) s.submit(a); } await new Promise(r => setTimeout(r, 50)); } });
     const coach0 = await page.evaluate(() => localStorage.getItem("dawnui.coach"));
     await tapB(page, "log-strip").catch(() => bad.push("the log strip never showed"));

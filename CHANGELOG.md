@@ -1,3 +1,11 @@
+## v8.97 — R34, the Coach comes to the table
+
+- **The bug:** the Menu's "Coach's call" switch showed ON in a practice match and did nothing. It now works there (practice and Circuit campaign matches). **Off** until you switch it on; the choice is remembered; `&coach=1` on a link turns it on for that game. CEO default, user may overrule (today's unset value used to read as on).
+- Still absent at the Daily, friendly and ranked tables; the friendly menu no longer shows the dead switch. The tutorial is unchanged (Coach on, its own switch), and only the tutorial has the log strip.
+- **Short phones up to 700 px tall** (was 600): the Coach's card uses the compact form and steps aside while a first-time tip shows. At 375x667 it ran 30 px under the tip.
+- The "no MORE label" failure at 375x548 on WebKit was the drive reading before the re-render, not the game: the drive now waits.
+- Drills: `tools/ui-drive.js --only coach` (three phones, both engines), the flow drive's friendly-menu check. UI only: no engine, parser, AI or server code.
+
 ## v8.96 — R33, tokens stand apart until the row is full
 
 - **J190 (user, iPhone, t11 Enigma mirror):** "I think we should wait until the board is full to stack tokens". Every token and aura is now its own card while the row holds them at full width (no overlap, no shrink: measured on the row, 6 on a 375x548 phone, 7 at 390x699, 10 on two rows at 393x852). One past that, identical ones stack into one card x N as before. A turned or resized screen is measured again. CEO default, user may overrule: "full" = more cards than fit side by side.

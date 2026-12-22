@@ -22,7 +22,6 @@ function Menu(p){
   var st = useState(p.view || "menu"), view = st[0], setView = st[1];
   var aud = root.DawnUIAudio, snd = useState(aud ? !aud.muted() : true), sound = snd[0], setSound = snd[1];
   var sp = useState(store(F().K_SPEED) || "standard"), speed = sp[0], setSpeed = sp[1];
-  var co = useState(store(F().K_COACH) !== "0"), coach = co[0], setCoach = co[1];
   var qp = useState(store(F().K_PAY) !== "0"), quick = qp[0], setQuick = qp[1];
   /* QUICK PAY (J131, user 2026-12-20): off = an exact pitch waits for the Play button instead of playing the card on its own */
   var toggleQuick = function(){ var on = !quick; store(F().K_PAY, on ? "1" : "0"); setQuick(on); };
@@ -34,9 +33,8 @@ function Menu(p){
   var manners = ranked ? "Ranked table" : net ? "Friendly table" : "Practice table";
   var toggleSound = function(){ var on = !sound; if(aud){ aud.setMuted(!on); if(on){ aud.unlock(); aud.cue("tap"); } } setSound(on); };
   var pickSpeed = function(v){ store(F().K_SPEED, v); setSpeed(v); if(p.director) p.director.speed(v); };
-  /* a tutorial hands its own coach (§4: on for its game, the store untouched): the toggle is that game's last word */
-  var toggleCoach = function(){ if(p.coach){ p.coach.set(!p.coach.on); return; } var on = !coach; store(F().K_COACH, on ? "1" : "0"); setCoach(on); };
-  var coachShown = p.coach ? !!p.coach.on : coach;
+  /* the table hands the coach only where one may sit (ui/app.js `coachable`: a tutorial or a practice match), with the game's own switch */
+  var coachShown = !!(p.coach && p.coach.on), toggleCoach = function(){ p.coach.set(!p.coach.on); };
   /* TUTORIAL TIPS (docs/TUTORIAL.md §6): the stored switch (`dawnui.tips`), and "Show tips again" clears every seen mark */
   var TP = root.DawnUITips, tp = useState(TP ? TP.tipsOn() : true), tipsOn = tp[0], setTipsOnS = tp[1], ag = useState(false), again = ag[0], setAgain = ag[1];
   var toggleTips = function(){ var on = !tipsOn; TP.setTipsOn(on); setTipsOnS(on); if(!on && p.tips) p.tips.off(); };
@@ -118,7 +116,7 @@ function Menu(p){
         <button class="mrow" data-tap data-b="row-quickpay" onClick=${toggleQuick}><${Ico} n="check"/><span class="t">Quick pay<small>${quick ? "Plays the card once your pitch covers it exactly" : "You press Play after you pitch"}</small></span><${Switch} on=${quick}/></button>
         ${table ? html`
           ${ranked ? null : html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){ setView("log"); }}><${Ico} n="log"/><span class="t">Game log<small>Practice tables only</small></span><${Ico} n="next" /></button>`}
-          ${p.daily || ranked ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coachShown}/></button>`}
+          ${!p.coach ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coachShown}/></button>`}
           ${tipRows()}
           ${judgeRow}
           <button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>` : null}

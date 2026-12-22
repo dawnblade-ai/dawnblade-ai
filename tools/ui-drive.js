@@ -28,7 +28,7 @@
              the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|arena|quickpay|states|play|playrx|mat|targets|channel]
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|arena|coach|quickpay|states|play|playrx|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -553,6 +553,39 @@ const advanceTo = pred => `(function(env, s){
   }
   return "not reached";
 })(window, window.DawnUIApp.session())`;
+
+/* THE COACH IN A PRACTICE MATCH (R34): off until the Menu's switch is turned on, remembered across a reload, `&coach=1` turns it on for that game;
+   the card ends above the phase pill and clear of the hand. No log strip (the tutorial's). */
+async function runPracticeCoach(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  const url = pathToFileURL(PLAY).href + "?hero=dorinthea&foe=briar&seed=1&first=0&pace=0" + UNASKED;
+  try {
+    const a = await openPage(pw, browser, engine, vp, url, errors, opts.art);
+    const P = a.page, has = q => P.evaluate(s => !!document.querySelector(s), q);
+    const click = async q => { await P.evaluate(s => document.querySelector(s).click(), q); await P.waitForTimeout(400); };
+    await P.waitForSelector(".stage .bout", { timeout: 15000 }); await P.waitForTimeout(600);
+    ask(!await has('[data-b="tut-rail"]'), "coach: shows before it is switched on");
+    await click('[data-b="hub-left"]');
+    ask(await has('[data-b="row-coach"] .sw:not(.on)'), "coach: the Menu's switch is missing or reads on");
+    await click('[data-b="row-coach"]'); ask(await has('[data-b="row-coach"] .sw.on'), "coach: the switch did not turn on");
+    await click('[data-b="menu-close"]'); await P.waitForSelector('[data-b="coach-line"]', { timeout: 8000 }).catch(() => ask(false, "coach: no call after switching on"));
+    const b = await P.evaluate(() => { const r = q => { const e = document.querySelector(q); if(!e) return null; const x = e.getBoundingClientRect(); return { t: Math.round(x.top), b: Math.round(x.bottom), l: x.left, r: x.right }; };
+      return { rail: r('[data-b="tut-rail"]'), pill: r('[data-b="pill"]'), tray: r('[data-b="tray"]'), W: innerWidth }; });
+    ask(!!b.rail && !!b.pill && b.rail.b + 4 <= b.pill.t && b.rail.b <= b.tray.t && b.rail.l >= 0 && b.rail.r <= b.W, "coach: the card runs into the pill, the hand or off the screen " + JSON.stringify(b));
+    ask(!await has('[data-b="log-strip"]'), "coach: a practice match drew the tutorial's log strip");
+    if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `coach-${engine}-${vp[0]}x${vp[1]}.png`) });
+    await P.reload(); await P.waitForSelector(".stage .bout", { timeout: 15000 });
+    await P.waitForSelector('[data-b="coach-line"]', { timeout: 8000 }).catch(() => ask(false, "coach: the switch is forgotten after a reload"));
+    await P.evaluate(() => localStorage.clear());
+    await P.goto(url + "&coach=1"); await P.waitForSelector(".stage .bout", { timeout: 15000 });
+    await P.waitForSelector('[data-b="coach-line"]', { timeout: 8000 }).catch(() => ask(false, "coach: &coach=1 does not show it"));
+    res.notes.push("off until switched on, kept, &coach=1 works; card ends " + (b.pill && b.rail ? b.pill.t - b.rail.b : "?") + " px above the pill");
+    await a.context.close();
+  } catch(e){ res.bad.push("coach drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
 
 /* THE ARENA'S FIT (R33, J190): identical tokens stand one card each while the row holds them at full width, and group only past that;
    nothing shrinks, overlaps or moves the stage; a resized screen is measured again. The tokens are put on both boards by hand. */
@@ -1854,6 +1887,7 @@ async function main(){
         report(r, "t1");
       }
       if(want("arena")) for(const vp of [[375, 548], [390, 699], [393, 852]]) report(await runArena(pw, browser, engine, vp, o), "arena");
+      if(want("coach")) for(const vp of [[375, 548], [375, 667], [393, 852]]) report(await runPracticeCoach(pw, browser, engine, vp, o), "coach");
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");
       if(want("states")) for(const vp of VIEWPORTS) report(await runStates(pw, browser, engine, vp, o), "states");
       if(want("states2")) for(const vp of VIEWPORTS) report(await runStates2(pw, browser, engine, vp, o), "states2");

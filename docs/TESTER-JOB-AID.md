@@ -45,11 +45,14 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 32 | (v8.93) On the **smallest phone** (iPhone SE size), start the Tutorial with the Coach on and wait for a long Coach reason (it stops at three lines). | A small brass **MORE** shows at its end. Tap the card: the whole reason opens (the log strip steps aside); tap again and it folds. It never runs over the phase pill. A short reason shows no MORE and does nothing on tap. Also: the **Rule** button on a first-time tip keeps the tip clear of the top bar. |
 | 33 | (v8.95) On your phone, pay a card with an **exact** pitch (a 3 card for a cost of 3). Then, as **Enigma** with two **Spectral Shields**, attack with one and use **Uphold Tradition**. | The first card that plays itself shows one line, "Quick pay played it for you. Turn it off in the Menu." (only once). In the picker, the attacking Shield says **On the chain**. | v8.95 |
 | 34 | (v8.96, your J190) Play **Enigma** (any mode) and make several **Spectral Shields**. | Each Shield stands as its own card; they stack into one card **x N** only once the row is full. Nothing gets smaller. |
+| 35 | (v8.97) Play **Single player** (not the Tutorial), open the **Menu**, turn **Coach's call** on. | The Coach's card appears on your turn, above the phase pill, and stays on in your next match. Turn it off and it goes. |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **The Coach in practice matches starts OFF (v8.97)** — turn it on once in the Menu and it stays on. CEO default, you may overrule (the other choice: on until you turn it off).
 
 - **Quick pay starts ON (J131, 2026-12-20)** — a new player keeps the one-tap payment; you turned it off once and it stays off on your phone. CEO default, you may overrule (the other choice: off for everyone).
 

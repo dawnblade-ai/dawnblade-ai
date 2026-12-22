@@ -209,8 +209,12 @@ function TableScreen(p){
   const pr = useState(() => tut && !(s && s.resumed) && !TP.tutored(tutHero)), primer = pr[0], setPrimer = pr[1];
   const tq = useRef(null), tmem = useRef({}), tk = useState(null), tipK = tk[0], setTipK = tk[1];
   if(tut && !tq.current) tq.current = TP.queue({off: ctx.tips === false, hero: s.heroCard ? s.heroCard(s.seat === 1 ? 1 : 0) : null});
-  /* §4: the Coach's call is ON in a tutorial whatever the stored setting; the menu's toggle is this game's last word (the store is untouched) */
-  const cs = useState(true), coachOn = cs[0], setCoachOn = cs[1];
+  /* §4: the Coach's call is ON in a tutorial whatever the stored setting; the menu's toggle is this game's last word (the store is untouched).
+     R34: it comes to a PRACTICE match too, off until switched on (the Menu's switch is remembered; `&coach=1` on a link turns it on for that
+     game). Never at the Daily, a friendly or a ranked table. */
+  const coachable = !!(s && !s.networked && !(ctx && ctx.kind === "daily"));
+  const cs = useState(() => tut || K.store(K.K_COACH) === "1" || !!(p.query && p.query.coach === "1")), coachOn = cs[0], setCoach = cs[1];
+  const setCoachOn = on => { setCoach(on); if(!tut) K.store(K.K_COACH, on ? "1" : "0"); };
   const tipsNow = () => { if(!tut || !tq.current) return; try { tq.current.feed(TP.detect(s.state(), me, tmem.current)); } catch(e){} setTipK(tq.current.head()); };
   const timer = useRef(null);
   const pager = useRef({}).current, hist = useRef({sentinel: false, mat: false, skip: 0, over: false}).current;
@@ -270,12 +274,12 @@ function TableScreen(p){
   const openPad = () => { if(!live.over) setOver({menu: false, pad: true}); };
   const concede = () => { conceded.current = true; shut(); s.submit({t: "concede"}); };
   /* THE TUTORIAL'S RAIL (T3b, docs/TUTORIAL.md §4–§5), over the foe's half, never over the hand, the ask or the hub: the log's last lines
-     (a tap opens the menu's log) and, while the move is yours, the coach's call with its WHY (`DawnSparring.explain`: `act`'s own answer,
+     (a tap opens the menu's log; the tutorial only) and, while the move is yours, the coach's call with its WHY (`DawnSparring.explain`: `act`'s own answer,
      memoized on the state; the AI reads no hidden card) */
-  const railOn = tut && !primer && !live.over && !over.menu && !over.pad;
+  const railOn = coachable && !primer && !live.over && !over.menu && !over.pad;
   let call = null;
   if(railOn && coachOn && root.DawnSparring && s.holder() === me){ try { call = root.DawnSparring.explain(s.state(), me, {search: true}); } catch(e){ call = null; } }
-  const tail = railOn ? log.current.slice(-2) : [];
+  const tail = railOn && tut ? log.current.slice(-2) : [];
   const exit = to => { p.onExit(to); };
   /* HONEST LINK STATES. Over a server table: its own link failing (the table keeps the seat and sends what waits the moment it answers), or the
      seat/table gone for good. At a room: the guest's phone can dial the same code again (the host's phone is the table; if it is gone, the
@@ -311,7 +315,7 @@ function TableScreen(p){
       </div>` : null}
       ${tut && !primer && tipK && !live.over && !over.menu && !over.pad ? html`<${TP.TipCard} key=${tipK} k=${tipK} hero=${s.heroCard ? s.heroCard(me) : null} onDone=${() => { tq.current.done(); setTipK(tq.current.head()); }} onOff=${() => { tq.current.off(); setTipK(null); }}/>` : null}
       ${over.menu && !live.over ? html`<${K.Menu} session=${s} director=${dir()} daily=${!!(ctx && ctx.kind === "daily")} log=${log.current} view=${over.menu === "log" ? "log" : null}
-        coach=${tut ? {on: coachOn, set: setCoachOn} : null} tips=${tut ? {off: () => { tq.current.off(); setTipK(null); }} : null} onClose=${shut} onConcede=${concede}/>` : null}
+        coach=${coachable ? {on: coachOn, set: setCoachOn} : null} tips=${tut ? {off: () => { tq.current.off(); setTipK(null); }} : null} onClose=${shut} onConcede=${concede}/>` : null}
       ${over.pad && !live.over ? html`<${Pad.PadSheet} pad=${pad.current} names=${names} first=${first} turn=${turn} onClose=${shut}/>` : null}
       ${live.think && !live.over && !over.menu && !over.pad ? html`<${K.Thinking} name=${names[1]}/>` : null}
       ${linkGone ? html`<${K.Waiting} v="quiet" busy=${false} title="The table closed" text="The table or this phone's seat at it is gone. Nothing more can be played here." leaveLabel="Back to the title" onLeave=${() => exit({screen: "f1"})}/>`
