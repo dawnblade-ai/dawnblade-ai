@@ -27,6 +27,8 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 - **THE JUDGE'S INBOX:** tester reports live in the database. Each session: `node tools/reports.js --status new`;
   `show <id> --out <scratch>` · `replay <id>` · `mark <id> <status> [words]` (its header is the manual). Every release push runs
   `.github/workflows/playtest.yml` (a real phone browser on the live site), which files its verdict as `source playtester`: read it, mark it.
+- **THE OUTSIDE TESTER (Gemini):** its standing rules and KNOWN NON-BUGS live in `docs/PLAYTEST.md`; each relay sends only that file's
+  short ROUND NOTE (fixed and open Jxx from the inbox, seeds marked `link` or `sweep`, a shrink check after any layout fix).
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server).
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
