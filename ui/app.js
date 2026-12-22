@@ -483,7 +483,7 @@ function App(){
     }
     case "who": body = html`<${Sel.Who} rec=${s.who} first=${!s.who.welcomed} onSave=${n => nav({who: Id.setName(null, n)})}
         onContinue=${() => { const w = Id.welcome(null), a = s.after; nav({who: w, after: null}); if(a) go(a.screen, a.patch || undefined); else go("f1"); }}
-        onBack=${() => go("f1", {after: null})} onExport=${() => Sel.download(Id.exportText(s.who, root.DawnUICircuitView ? root.DawnUICircuitView.store() : null), "dawnblade-" + s.who.id + ".json")}
+        onBack=${() => go("f1", {after: null})} onExport=${() => Sel.backup(s.who)}
         onImport=${r => { const w = Id.restore(null, r, root.DawnCircuit); if(root.DawnUICircuitView) root.DawnUICircuitView.reload(); nav({who: w}); return w; }}/>`; break;
     case "sel": body = html`<${Sel.Select} key=${"sel" + (s.selStep || "")} hero=${s.hero} foe=${s.foe} step=${s.selStep} first=${s.selFirst !== false}
         onBack=${() => go("f1")} onFight=${fight} onField=${() => go("c7")}/>`; break;
@@ -582,13 +582,13 @@ function App(){
         catch(e){ S.clearSave(root); fail("Your saved game could not be picked up again: " + String(e && e.message || e) + ". It has been cleared."); }
       }} : null;
       body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && rejoin(back)} onCircuit=${() => go("c6")} onTrain=${() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, ctx: tutCtx(titleHero())})} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
-        onGear=${() => nav({menu: true})}/>`; }
+        onGear=${() => nav({menu: true})} onFull=${() => nav({menu: "full"})}/>`; }
   }
   if(s.screen === "table") return body;
   return html`<div class="stage fl" data-screen=${s.screen}><${K.Sprite}/>${body}
     ${s.rules ? html`<${K.Rules} onClose=${() => nav({rules: false})}/>` : null}
     ${s.nameAsk ? html`<${K.NameAsk} initial=${s.who && s.who.name} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}
-    ${s.menu ? html`<${K.Menu} variant="title" director=${D} onClose=${() => nav({menu: false})}/>` : null}</div>`;
+    ${s.menu ? html`<${K.Menu} variant="title" view=${s.menu === "full" ? "full" : null} director=${D} onClose=${() => nav({menu: false})}/>` : null}</div>`;
 }
 
 /* this phone's player (ui/identity.js): made on the raw first visit; null where the module is missing (a drive's stripped page) */

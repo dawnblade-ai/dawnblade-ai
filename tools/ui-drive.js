@@ -28,7 +28,11 @@
              the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|arena|coach|quickpay|tune|states|play|playrx|mat|targets|channel]
+   FULL      (--only full) THE WHOLE SCREEN (ui/fullscreen.js). Chromium: the title's button and the menu's row at a table go in and out
+             for real, a reload is taken back by the first tap, leaving is remembered, and a table that gains the browser's bars (393x660 to
+             393x852 mid-game) still fills the screen with nothing off it. WebKit (an iPhone): the three steps instead, every line inside
+             the sheet, the backup written, and none of it once the page was opened from its icon.
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|arena|coach|quickpay|tune|full|states|play|playrx|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -768,6 +772,57 @@ async function runTune(pw, browser, engine, vp, opts){
     res.notes.push("auto pitch · auto pass on/off · holds");
     await a.context.close();
   } catch(e){ res.bad.push("tune drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
+async function runFull(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] }, ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  const url = pathToFileURL(PLAY).href, T = b => `[data-b="${b}"]`;
+  let a;
+  const open = async (q, init) => { if(a) await a.context.close(); a = await openPage(pw, browser, engine, vp, url + q, errors, opts.art, init); await a.page.waitForSelector(q ? ".stage .bout" : T("title"), { timeout: 15000 }); await a.page.waitForTimeout(400); return a.page; };
+  /* every control on the title's top bar or in the open sheet: 44 px, on the screen, and no two over each other */
+  const boxes = (P, sel) => P.evaluate(sel => { const out = [], R = [...document.querySelectorAll(sel)].map(e => [e.dataset.b || e.className, e.getBoundingClientRect()]);
+    R.forEach(([n, r], i) => { if(r.width < 44 || r.height < 44) out.push(n + " is " + r.width + "x" + r.height); if(r.left < 0 || r.right > innerWidth + .5 || r.top < 0) out.push(n + " is off the screen");
+      R.slice(i + 1).forEach(([m, q]) => { if(Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) out.push(n + " over " + m); }); }); return R.length ? out : ["nothing at " + sel]; }, sel);
+  const is = (P, on) => P.waitForFunction(on => !!document.fullscreenElement === on && DawnUIFull.state() === (on ? "on" : "off"), on, { timeout: 4000 }).then(() => true, () => false);
+  const kept = P => P.evaluate(() => localStorage.getItem("dawnui.full"));
+  const shot = async (P, n) => { if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `full-${n}-${engine}-${vp.join("x")}.png`) }); };
+  try {
+    let P = await open(""); (await boxes(P, ".f1 .top button")).forEach(x => res.bad.push("TITLE: " + x));
+    if(engine === "chromium"){
+      await P.click(T("full")); ask(await is(P, true), "TITLE: a tap did not fill the screen"); ask(await kept(P) === "1", "the choice was not kept"); await shot(P, "title");
+      ask(await P.getAttribute(T("full"), "aria-label") === "Leave full screen", "TITLE: the button does not say it leaves");
+      await P.reload(); await P.waitForSelector(T("title")); await P.waitForTimeout(400);
+      ask(await kept(P) === "1", "a reload forgot the choice"); ask(await P.evaluate(() => DawnUIFull.state()) === "off", "a reload is still full: this drive proves nothing");
+      await P.click(T("gear")); ask(await is(P, true), "the first tap after a reload did not take it back");
+      await P.waitForSelector(T("row-full")); ask(await P.getAttribute(T("row-full"), "aria-pressed") === "true", "SETTINGS: the row does not read on");
+      await P.evaluate(() => document.exitFullscreen()); ask(await is(P, false), "it did not leave"); await P.waitForTimeout(100);
+      ask(await kept(P) === "0" && await P.getAttribute(T("row-full"), "aria-pressed") === "false", "leaving by the browser's own way was not heard");
+      await P.click(T("menu-close")); await P.waitForTimeout(200); ask(await is(P, false), "a later tap dragged the player back in");
+      P = await open("?hero=bravo&foe=fai&seed=7&first=0&pace=0" + UNASKED); await P.click(T("hub-left")); await P.waitForSelector(T("row-full"));
+      (await boxes(P, ".mn .mrow:not(.sp)")).forEach(x => res.bad.push("MENU: " + x)); await shot(P, "menu");
+      await P.click(T("row-full")); ask(await is(P, true), "MENU: the row did not fill the screen"); await P.click(T("menu-close")); await P.waitForTimeout(200);
+      await (await a.context.newCDPSession(P)).send("Emulation.setDeviceMetricsOverride", { width: vp[0], height: vp[1] + 192, deviceScaleFactor: 2, mobile: true }); await P.waitForTimeout(500);   /* what the browser's bars give back (a window that is really full refuses setViewportSize) */
+      const g = await P.evaluate(() => { const st = document.querySelector(".stage").getBoundingClientRect(), hub = document.querySelector('.hub [data-b="primary"]').getBoundingClientRect(), all = [...document.querySelectorAll('.stage .bout, .stage .hub, .stage [data-b="tray"]')].map(e => e.getBoundingClientRect());
+        return { gap: Math.abs(st.height - innerHeight) + Math.abs(st.top), low: innerHeight - hub.bottom, off: all.filter(r => r.top < -1 || r.bottom > innerHeight + 1).length, scroll: document.documentElement.scrollHeight - innerHeight }; });
+      ask(g.gap < 1 && g.off === 0 && g.scroll <= 0 && g.low >= 0 && g.low < 80, "TABLE: grown to full screen, the board does not fill it " + JSON.stringify(g)); await shot(P, "table");
+      res.notes.push("in, out, kept, taken back by a tap; the grown table fills " + (vp[1] + 192));
+    } else {
+      await P.tap(T("full")); await P.waitForSelector(T("full-sheet")); await P.waitForTimeout(400); await shot(P, "steps");
+      (await boxes(P, ".fsg button")).forEach(x => res.bad.push("STEPS: " + x));
+      const cut = await P.evaluate(() => [...document.querySelectorAll(".fsg b, .fsg small, .fsg p, .fsg h2, .fsg h3")].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline").map(e => e.textContent)); ask(!cut.length, "STEPS: cut " + cut);
+      ask(await P.locator(".fsg li").count() === 3, "STEPS: not three steps");
+      const reach = await P.evaluate(() => { const m = document.querySelector(".fsg .mb"); m.scrollTop = 9999; const r = m.lastElementChild.getBoundingClientRect(); return innerHeight - r.bottom; }); ask(reach >= 0, "STEPS: the last line cannot be reached (" + reach + ")");
+      const [dl] = await Promise.all([P.waitForEvent("download", { timeout: 6000 }).catch(() => null), P.tap(T("full-backup"))]);
+      const back = dl ? await P.evaluate(t => { const r = DawnUIIdentity.importText(t); return r.ok && r.rec.id === DawnUIIdentity.load().id; }, fs.readFileSync(await dl.path(), "utf8")) : null; ask(back === true, "STEPS: the backup is not this player's (" + back + ")");
+      await P.tap(T("menu-close")); await P.waitForTimeout(200); await P.tap(T("gear")); await P.waitForSelector(T("row-full")); await P.tap(T("row-full")); await P.waitForSelector(T("full-sheet")); await P.tap(T("menu-close")); await P.waitForTimeout(200); ask(await P.locator(T("full-sheet")).count() === 0, "STEPS: it did not close");
+      P = await open("", () => Object.defineProperty(navigator, "standalone", { get: () => true })); ask(await P.locator(T("full")).count() === 0, "APP: opened from its icon, the title still offers full screen");
+      await P.tap(T("gear")); await P.waitForSelector(T("menu-sheet")); ask(await P.locator(T("row-full")).count() === 0, "APP: the menu still offers full screen");
+      res.notes.push("three steps, the backup, and nothing to offer from the icon");
+    }
+    await a.context.close();
+  } catch(e){ res.bad.push("full drive error: " + String(e && e.message || e).split("\n")[0]); }
   errors.forEach(e => res.bad.push(e));
   return res;
 }
@@ -2040,6 +2095,7 @@ async function main(){
       if(want("coach")) for(const vp of [[375, 548], [375, 667], [393, 852]]) report(await runPracticeCoach(pw, browser, engine, vp, o), "coach");
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");
       if(want("tune")) for(const vp of [[375, 548], [393, 852]]) report(await runTune(pw, browser, engine, vp, o), "tune");
+      if(want("full")) for(const vp of [[375, 548], [393, 660], [430, 932]]) report(await runFull(pw, browser, engine, vp, o), "full");
       if(want("states")) for(const vp of VIEWPORTS) report(await runStates(pw, browser, engine, vp, o), "states");
       if(want("states2")) for(const vp of VIEWPORTS) report(await runStates2(pw, browser, engine, vp, o), "states2");
       if(want("states4")) for(const vp of VIEWPORTS) report(await runStates4(pw, browser, engine, vp, o), "states4");

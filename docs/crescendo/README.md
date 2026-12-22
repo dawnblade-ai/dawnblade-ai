@@ -60,6 +60,7 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 | `ui/lastact.js` | THE TABLE AT REST (v9.00): the last act stays in the empty centre (who, what, what came of it) until the next one; `fold` is pure over the notices, so it says nothing a notice did not. Beside it, `m.cue` (ui/model.js) is the ONE plate that says whose move it is, and that half of the table is lit |
 | `ui/tune.js` | FINE-TUNE (v8.99), the Menu/Settings page: notice time, how many at once, big-card time, the hold to act, the hold to read, auto pitch, auto pass (only against the computer, never the end of your turn), all card art. One place knows each key, its choices and its default |
 | `ui/art.js` | every picture of the match (both decks, gear, heroes, back faces, the tokens and Agents their text can make) fetched and decoded before the first turn, 6 at a time; `stock` = the whole format, for "All card art" |
+| `ui/fullscreen.js` · `app.webmanifest` | THE WHOLE SCREEN: the title's corner button and the Menu's row. Android and desktop get a real switch (the Fullscreen API, kept, taken back by the first tap of the next visit); an iPhone or iPad gets the three Home Screen steps and a backup, because Safari has no such switch for a page. `state()` says which. Drive: `ui-drive.js --only full`, and the install in `sw-drive.js` |
 | `ui/menu.js` | F8 the menu (JUDGE!!, concede, the game log) + the ranked name sheet; split from flow.js at v7.40, re-exported by it |
 
 **Drives** (deps: `PAGE_DEPS=<scratch>/pagedeps NODE_PATH=/opt/node-tools/node_modules`, see each header; WebKit at
@@ -75,7 +76,8 @@ Q3 A bone-white primary button (replaces purple/green) — default yes. Q4 Sound
 until turned on — default on at 0.5. Q5 The result word: "DAWNBREAK" with a blade-of-light sweep — default yes.
 Q6 Vendor the 13 KB Preact+htm file and self-host fonts (works offline/file://; amends CLAUDE.md's CDN rule) —
 default no (CDN pinned). Q7 Allow the two Playwright download hosts for WebKit drives — asked at the next start.
-Q8 (standing) Add to Home Screen stays decision C.
+Q8 Add to Home Screen: decision C (no standalone mode) holds for the classic `index.html` only. play.html opens without browser bars from its
+icon; the icon keeps its own saves, so the steps (`ui/fullscreen.js`) offer the backup first (user, 2026-12-22).
 Q9 Mat cards 44×61 (8 equal columns per half: weapon, 4 gear, graveyard, deck, arsenal — the design system's 56×78
 cannot fit 8 zones), or drop weapon/equipment as full-lane cards — default 44×61. Q10 Inspect a hand card by a
 400 ms hold (not a tappable name-plate) — default the hold.

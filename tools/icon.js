@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* ============================================================
    THE HOME-SCREEN ICON — icons/icon.svg rasterized to the PNGs the page
-   names in its <head> (apple-touch-icon 180x180, favicon 32x32) — and the
+   names in its <head> (apple-touch-icon 180x180, favicon 32x32) and
+   app.webmanifest names (192, 512, maskable 512) — and the
    LINK PREVIEW (v6.57): icons/share.png, 1200x630, the card a messenger
    shows under a shared link (og:image). The same blade and sun beside the
    name and one line of what the game is. Its fonts are the page's own,
@@ -20,14 +21,16 @@ const path = require("path");
 const { chromium } = require("playwright");
 
 const DIR = path.join(__dirname, "..", "icons");
-const OUT = [["apple-touch-icon.png", 180], ["favicon-32.png", 32]];
+/* the last three are app.webmanifest's: Android's icon and splash; `mask` shrinks the art into the circle a launcher may cut (its safe
+   zone is the middle 80%) on the same ground */
+const OUT = [["apple-touch-icon.png", 180], ["favicon-32.png", 32], ["icon-192.png", 192], ["icon-512.png", 512], ["icon-mask-512.png", 512, .84]];
 
 (async () => {
   const svg = fs.readFileSync(path.join(DIR, "icon.svg"), "utf8");
   const browser = await chromium.launch();
-  for(const [name, size] of OUT){
+  for(const [name, size, mask] of OUT){
     const page = await browser.newPage({ viewport: { width: size, height: size } });
-    await page.setContent(`<html><body style="margin:0">${svg.replace(/width="180" height="180"/, `width="${size}" height="${size}"`)}</body></html>`);
+    await page.setContent(`<html><body style="margin:0;background:#14100E">${mask ? `<style>svg{transform:scale(${mask})}</style>` : ""}${svg.replace(/width="180" height="180"/, `width="${size}" height="${size}"`)}</body></html>`);
     await page.screenshot({ path: path.join(DIR, name), clip: { x: 0, y: 0, width: size, height: size } });
     await page.close();
     console.log(`icons/${name} ${size}x${size}`);

@@ -129,6 +129,11 @@ function download(text, name){
     return true;
   } catch(e){ return false; }
 }
+/* the player's one backup file: the id's key and the campaign record (the Who screen; the full-screen steps, ui/fullscreen.js) */
+function backup(who){
+  var rec = who || I().ensure(null);
+  return download(I().exportText(rec, CV() ? CV().store() : null), "dawnblade-" + rec.id + ".json");
+}
 
-return {Who: Who, Select: Select, campSeating: campSeating, download: download};
+return {Who: Who, Select: Select, campSeating: campSeating, download: download, backup: backup};
 });

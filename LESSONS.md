@@ -15321,3 +15321,13 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
   right, because `left:50%; top:50%` on a `position:relative` box cancels the translate, and only the press (`:active{transform:scale}`) moved it. No drive tapped that tile. `test/ui-cssnames.test.js` holds the property; the phones drive now taps the tile marked LAST.
 - **A shot of the resting screen cannot show a press bug.** Playwright's "click" resolved with no error while the click landed on the parent: assert what the tap opened, and log `pointerdown`/`click` targets when it opened nothing.
 - **`pin-pool.js --only` starts from the PINNED file** and lays the named live records over it; it used to start from the live build, so a new upstream token rode along. Read `git diff data/pool.js` after any pin.
+
+## Full screen (2026-12-22): two roads, and why
+
+- **An iPhone has no Fullscreen API for a page, and an iPad's is no use to a card game.** MDN browser-compat-data (`Element.requestFullscreen`, safari_ios, read 2026-12-22): "Only available on iPad, not on iPhone" and "Shows an overlay
+  button which can not be disabled. Swiping down exits fullscreen mode, making it unsuitable for some use cases like games." So Apple touch devices get the Home Screen steps even where the API answers (`ui/fullscreen.js` `state`).
+- **A Home Screen app on iOS keeps its own storage.** Nothing carries over by itself: the backup file (ui/identity.js) is the bridge, so the steps offer it before the player leaves the browser.
+- **`<link rel="manifest">` on file:// is a WebKit console error** ("Origin null is not allowed"), which fails every WebKit drive. play.html names the manifest as `rel="dawn-later"` (so sw.js and tools/site.js carry it) and the script attaches it on http(s) only.
+- **`display: standalone` with `display_override: ["fullscreen", ...]`:** iOS reads the first, Android Chrome the second.
+- **A reload leaves full screen, and so does the player.** Only the second may forget the choice: `pagehide` and a hidden page are not the player leaving.
+- **A window that is really full refuses `setViewportSize`** (Chromium); resize it with CDP `Emulation.setDeviceMetricsOverride`.

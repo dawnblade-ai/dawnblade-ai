@@ -5,9 +5,10 @@
    an ORIGINAL glyph (icons/icon.svg, rasterized by tools/icon.js), self-
    hosted, referenced RELATIVELY so the page still runs from file://, and
    present in the repo so the pushed commit carries it. Standalone mode
-   (`apple-mobile-web-app-capable`) is deliberately absent: iOS keeps a
+   (`apple-mobile-web-app-capable`) is deliberately absent HERE: iOS keeps a
    standalone app's storage apart from Safari's, and saved games must stay
-   shared. The <head> tags ARE the observable here. */
+   shared. (play.html, the page a visit gets, has it and offers a backup to
+   carry over: ui-fullscreen.test.js.) The <head> tags ARE the observable. */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert");

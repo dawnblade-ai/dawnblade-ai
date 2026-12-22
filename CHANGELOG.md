@@ -1,3 +1,10 @@
+## Next — full screen
+
+- **The user asked for it: the game can fill the screen.** A new corner button on the title, and a row in the Menu.
+- **Android and computers:** one tap hides the browser's bars, one tap brings them back. The choice is kept: the first tap of your next visit takes it back, and leaving any way (Escape, Android's back) turns it off. A phone is held upright while it is on.
+- **iPhone and iPad:** Safari gives a page no usable full screen, so the button opens three steps to play from a Home Screen icon, where there are no bars at all. That icon keeps its own saves, so the steps offer your backup first (name, ID and Circuit record), to restore there.
+- **Android can install it:** `app.webmanifest` with its own icons. Chrome's install bar no longer has a chance to cover the table; the offer is a row in the Menu instead.
+
 ## v9.01 — the Marked card on the table, and a Multiplayer pick that did nothing
 
 - **J200 (user):** a marked hero wears the real **Marked** card, first in the row on that hero's side of the table and beside the hero on the mat page. It fades in with the mark and fades out with the hit that ends it. Tap it to read it. Marked is a condition of the hero (CR 9.3.1), so the card is a picture: nothing can target or count it. The crosshair on the portrait stays.

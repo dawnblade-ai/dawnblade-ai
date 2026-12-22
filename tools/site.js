@@ -4,7 +4,7 @@
    Usage: node tools/site.js --out <dir> [--json]      (the folder is created; it must be empty or new)
    WHAT GOES IN (one list, from tools/weight.js's reader, so a new <script>/<link> is carried by construction):
      play.html + every file a first visit loads (scripts, styles, icons, the CSS's own url()s)
-     + the rel="dawn-later" files ui/lazy.js loads on demand (multiplayer modules, the AI worker)
+     + the rel="dawn-later" files ui/lazy.js loads on demand (multiplayer modules, the AI worker) and app.webmanifest with the icons it names
      + sw.js (ui/boot.js registers it; it is not a tag) + .nojekyll
      + a generated index.html: a 1 KB redirect to play.html, query and hash kept. (The repo's index.html is the CLASSIC
        board, 790 KB, a regression harness the site does not ship.)
@@ -31,7 +31,9 @@ function plan() {
   function add(file, from) { if (!seen[file]) { seen[file] = 1; out.push({ file: file, from: from === undefined ? file : from }); } }
   add(PAGE);
   m.files.forEach(function (f) { add(f.file); });
-  m.later.files.forEach(function (f) { add(f.file); });
+  m.later.files.forEach(function (f) { add(f.file);
+    /* the install manifest names its own icons (play.html does not) */
+    if (/\.webmanifest$/.test(f.file)) JSON.parse(fs.readFileSync(path.join(ROOT, f.file), "utf8")).icons.forEach(function (i) { add(i.src); }); });
   EXTRA.forEach(function (f) { add(f); });
   add("index.html", null);
   return out;

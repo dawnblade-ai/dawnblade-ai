@@ -67,6 +67,8 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - "If you've **created** a card this turn" (Enigma's Manifest Muscle and Fluid Motion): creating a token counts, because a
   token-card is a card (CR 1.3.2). Playing an aura from hand does not: it was played, not created. Checked at v8.94: Manifest
   Muscle swings for 5, for 6 after Spectral Manifestations makes a Spectral Shield, for 5 after Waxing Specter is played.
+- On an iPhone or iPad the title's **full screen** button opens three Home Screen steps instead of filling the screen: Safari gives a
+  page no usable switch there. In a game opened from its Home Screen icon the button is gone on purpose. Android and computers get a switch.
 - Inbox reports whose source is `playtester` are the workflow's own, not a player's.
 - Briar's deck costs 0 throughout, so her tutorial never shows the "Paying" tip.
 
