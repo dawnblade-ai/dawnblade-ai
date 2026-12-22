@@ -142,7 +142,8 @@ function Arena(p){
     ${h.perms.map((x, i) => html`<div class="arenahit" key=${x.uid} data-tap data-b=${who + "-perm-" + i}>
       <${F} card=${x.card} cls=${"mat" + (x.ready ? " ready" : "") + (x.sel ? " sel" : "") + (x.spent ? " spent" : "") + (p.point != null && who === "you" && String(x.card.uid) === p.point ? " coachpt" : "")} place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${who + "-perm-card-" + i} on=${on.perm(who, x)}>
         ${x.n > 1 ? html`<span class="badge xn">×${x.n}</span>` : null}
-        ${x.life != null ? html`<span class="badge alife" aria-label=${x.life + " life"}>${x.life}</span>` : null}<//></div>`)}
+        ${x.life != null ? html`<span class="badge alife" aria-label=${x.life + " life"}>${x.life}</span>` : null}
+        ${(x.ctrs || []).length ? html`<span class="pctrs" data-b=${who + "-ctrs-" + i}>${x.ctrs.map(q => html`<span key=${q.k} class=${"pctr" + (q.k === "pow" ? " pow" : "")} aria-label=${q.k === "pow" ? q.n + " +1 power counter" + (q.n > 1 ? "s" : "") : q.t}>${q.t}</span>`)}</span>` : null}<//></div>`)}
     <div class="anchor zones" data-anchor=${who + "-zones"} aria-hidden="true"></div>
   </div>`;
 }
@@ -349,13 +350,16 @@ function Live(p){
     return T2.map(t => { const kind = t._target.kind;
       return {spec: J.targetSpec(t), kind, name: firstName(kind === "hero" ? s.names[1 - me] : t.name), life: t._life != null ? t._life : null, open: kind === "hero", ...(arc ? {arc: true} : {})}; });
   };
+  /* a hero's card AS IT IS NOW (J197): the Agent of Chaos Arakni has become, by the resolver's own pick; else the card it sat down with */
+  const faceNamed = (n, i) => { const h = s.heroCard ? s.heroCard(i) : null; if(h && h.name === n) return h; const a = J.agentsNow ? J.agentsNow(state, i) : null; return (a && a.agents.find(c => c.name === n)) || null; };
+  const heroNow = i => { const f = MD.formOf(state, i); return (f && faceNamed(f.n, i)) || (s.heroCard ? s.heroCard(i) : null); };
   const ctx = {
     seat: me, holder: J.waitingOn(state), legal: L, ui, tip: RT.tipOn, fit: RT.fit,
     /* QUICK PAY (J131): the Menu's switch; stored "0" keeps the payment's confirm button instead of playing the card on its own */
     quickPay: (() => { const F = root.DawnUIFlow; try { return !(F && F.store(F.K_PAY) === "0"); } catch(e){ return true; } })(),
     defending: root.DawnPriority.canDeclareDefenders(state, me),
     excess: uid => MD.excessNow(state, me, uid),
-    game: {slotOf: game.slotOf, gearDef: game.gearDef}, paySum: J.paySum, art: [s.heroArt(0), s.heroArt(1)],
+    game: {slotOf: game.slotOf, gearDef: game.gearDef}, paySum: J.paySum, art: [0, 1].map(i => { const c = MD.formOf(state, i) && heroNow(i); return (c && c.img) || s.heroArt(i); }),
     /* HIT FOR is the DAMAGE STEP's own figure for the link in flight (v7.38, J30 + J24): `judge.linkNow` runs `linkPumps`
        (reaction pumps, standing grants like V of the Vanguard's, stealth at a marked hero, piercing, the late conditions)
        and `wallTally` (each declared defender's `defendValue` vs THIS attack, defence reactions on `blockRx`) on a copy of
@@ -375,9 +379,9 @@ function Live(p){
     targets: targetsFor,
     heroPow: (() => { try {
       /* each seat's hero card is its ability's art wherever the ability is drawn (ui/card.js, the ability face) */
-      [0, 1].forEach(i => { const hp = J.bOf(state, i).HPOW, hc = hp && s.heroCard ? s.heroCard(i) : null;
+      [0, 1].forEach(i => { const hp = J.bOf(state, i).HPOW, hc = hp ? heroNow(i) : null;
         if(hp && hc && K.setAbilityArt) K.setAbilityArt(hp.name, hc.img || hc.dbImg); });
-      const hp = J.bOf(state, me).HPOW; if(!hp) return null; const hc = s.heroCard ? s.heroCard(me) : null;
+      const hp = J.bOf(state, me).HPOW; if(!hp) return null; const hc = heroNow(me);
       return {...hp, uid: "hpow", img: hp.img || (hc && hc.img) || null, dbImg: hp.dbImg || (hc && hc.dbImg) || null}; } catch(e){ return null; } })()
   };
   /* THE VIEW AND THE MODEL ARE A FUNCTION OF (state, what the player has selected / opened / been refused, the hand's scroll):
@@ -513,6 +517,7 @@ function Live(p){
   const release = d => { const q = RT.holds[d.side]; const i = q.findIndex(h => h.d === d); if(i >= 0){ q.splice(i, 1); bump(); } };
   const dom = root.document;
   on.anc = RT.dir && root.DawnUIAnnounce && RT.layout ? {
+    face: faceNamed,
     director: RT.dir, viewer: me, view: {names: s.names.map(firstName)}, layout: RT.layout, api: RT.api, size: {w: 393, h: 660}, tune: root.DawnUITune,
     onHide: (uid, hide) => { const st0 = dom.querySelector(".stage"), e = st0 && st0.querySelector('[data-uid="' + uid + '"]'); if(e) e.style.visibility = hide ? "hidden" : ""; },
     onContact: d => { if(d.kind === "hit" || d.kind === "ko") release(d); },

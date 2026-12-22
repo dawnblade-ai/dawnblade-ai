@@ -1,6 +1,9 @@
 ## v8.99 — V1, announcements that pile up, settings to tune the table, art ready early
 
-- **Announcements stack (user, 2026-12-22).** The newest is on top at full size; older ones shrink and move down, up to 4 at once, **each with its own bar that empties** as its time runs out (4 s). A notice never blocks a tap. While a big card shows, a finger held on the table stops every clock. Your own plays are told too.
+- **Announcements stack (user, 2026-12-22).** The newest is on top at full size; older ones shrink and move down, up to 4 at once, **each with its own bar that empties** as its time runs out (4 s). Your own plays are told too.
+- **Close a notice (J196, user):** tap it (the × says so) or swipe it either way; only that one goes. Rest a finger on one and every clock waits.
+- **Counters on the table (J195, user):** a Spectral Shield with two +1 counters now wears a bright **+2**; verse, steam and suspense counts show too. They were only on the side pages. Two of a kind with different counters no longer share one stacked card.
+- **Arakni changes form (J197, user):** the table goes dark, the old card turns over into the new one and its name slams in, both when Arakni becomes an Agent of Chaos and when Arakni comes home. The portrait at the top is now the form Arakni is in.
 - **Clearer words.** A notice speaks to you: "You look at the top card of your deck", not "Gravy Bones looks at the top card of Gravy Bones's deck". A weapon or an ally attacks "WITH TITAN'S FIST" instead of being "played" again. "A CARD" is now ACTION, AURA, ITEM or ALLY. The same thing twice is one line, x2.
 - **The bug:** a hero ability or piece of equipment with a cost was announced twice, once when chosen and once when paid. Now once, as it is paid (`engine/announce.js`).
 - **Fine-tune (Menu, or the title's Settings):** notice time, how many at once, big-card time, hold to act (from a tap to 1.5 s), hold to read a card, auto pitch, auto pass, all card art, and a reset. The defaults are today's timings. Auto pass works only against the computer, and never ends your turn.

@@ -2,7 +2,11 @@
 
 > **v8.99 — THE PILE (RULING, user, 2026-12-22).** A notice's life is no longer the beat's: the big card holds and flies on the director's
 > clock, its words stay on the notice's own (4 / 3 / 2 s by Speed, or the player's choice in Fine-tune), shown by a bar that empties
-> (`transform: scaleX`, never width). An older notice steps down in `--m-std`; with reduced motion it moves without a slide, and the bar still empties.
+> (`transform: scaleX`, never width). An older notice steps down in 220 ms; with reduced motion it moves without a slide, and the bar still empties.
+>
+> **The change of form (`KINDS.form`, J197):** dim to .84 and the old card up (`--m-emph`), 260 ms at rest, the card turns about its own middle
+> (190 ms closing, 300 ms opening with an overshoot), a sweep of light as it turns, the name slams in 120 ms later, the `look` hold, all out in
+> `--m-std`. A tap skips it. Reduced motion: the new card and its name fade in.
 
 > **v7.28 — THE LINGER (user, 2026-11-29: "make each announcement linger for about a second").** At Standard speed every
 > slab (an opponent play, a reaction, NO BLOCK, a face-down arsenal) and the turn banner REST at least 1000 ms (`ui/director.js`

@@ -64,10 +64,12 @@ test("the end of the game clears the pile at once; a pile thrown away takes noth
 test("roomFor: alone the card stands where it always did; with company it steps down, and never past the hand or under four fifths", () => {
   const tall = {top: 60, head: 60, card: 324, floor: 470}, small = {top: 56, head: 48, card: 230, floor: 370};
   assert.deepEqual(N.roomFor({...tall, n: 1, max: 4}), {rows: 0, head: 60, y: 126, k: 1});
-  for(const at of [tall, small, {...tall, floor: 420}, {...small, floor: 300}]) for(let n = 1; n <= 5; n++) for(const max of [1, 2, 3, 4, 5]){
+  assert.deepEqual(N.roomFor({...tall, head: 86, n: 1, max: 4}), {rows: 0, head: 86, y: 152, k: 318 / 324}, "a sentence of three lines moves the card down, and gives up the 6 px that would reach the hand");
+  for(const at of [tall, small, {...tall, floor: 420}, {...small, floor: 300}, {...tall, head: 86}, {...small, head: 86}, {...tall, head: 86, floor: 440}]) for(let n = 1; n <= 5; n++) for(const max of [1, 2, 3, 4, 5]){
     const f = N.roomFor({...at, n, max});
     assert.ok(f.rows <= Math.min(n, max) - 1); assert.ok(f.k <= 1 && f.k >= N.SHRINK, "k " + f.k);
     assert.ok(f.y + at.card * f.k <= at.floor + 1e-6, "clear of the hand");
+    if(!f.rows && at.floor - at.card * N.SHRINK >= at.top + at.head + 6) assert.ok(f.y >= at.top + at.head, "clear of the newest");
     if(f.rows) assert.ok(f.y >= at.top + N.SHORT + f.rows * N.ROW, "clear of the lines above it");
   }
 });
@@ -98,4 +100,18 @@ test("toReader: names become you, a verb follows its person, a token's own text 
   const m = {full: "Fai", short: "Fai"}; assert.equal(N.toReader("Fai discards a card.", m, m), "Fai discards a card", "a mirror match keeps the names: nobody could tell who is who");
   assert.equal(N.headFor("Prism — hero power", foe), "HERO ABILITY"); assert.equal(N.headFor("Prism's hero ability", foe), "HERO ABILITY"); assert.equal(N.headFor("Prism", foe), "HERO ABILITY");
   assert.equal(N.headFor("Blossom of Spring", foe), "BLOSSOM OF SPRING"); assert.equal(N.headFor("Enigma Chimera", {full: "Enigma", short: "Enigma"}), "ENIGMA CHIMERA");
+});
+
+/* J196 (user, 2026-12-22): "give us a little x or make it so we can close notices with swipes" */
+test("a notice closes by a tap or a swipe, that one alone; a small slip is neither, a resting finger stops the clocks", () => {
+  const r = rig(4000), tap = (n, dx, ms, dy) => { const e = r.by(n); e.fire("pointerdown", {clientX: 100, clientY: 10}); r.c.to(ms || 80); if(dx) e.fire("pointermove", {clientX: 100 + dx, clientY: 10}); e.fire("pointerup", {clientX: 100 + (dx || 0), clientY: 10 + (dy || 0)}); return e; };
+  r.say("ONE"); r.say("TWO"); r.say("THREE"); r.say("FOUR");
+  for(const n of ["ONE", "FOUR"]) assert.ok(T.all(r.by(n)).some(e => e.classes.has("an-x") && e.textContent === "\u00d7"), "each carries its x");
+  tap("TWO"); assert.deepEqual(r.up(), ["ONE", "THREE", "FOUR"], "a tap");
+  tap("ONE", -60); assert.deepEqual(r.up(), ["THREE", "FOUR"], "a swipe left");
+  const e = tap("FOUR", 20, 600); assert.deepEqual(r.up(), ["THREE", "FOUR"], "a slow slip of 20 px goes back"); assert.equal(e.style.translate, ""); assert.equal(e.style.opacity, "");
+  tap("FOUR", 24, 40); assert.deepEqual(r.up(), ["THREE"], "a quick flick"); assert.equal(r.y(r.by("THREE")), 0, "the next one takes the top place");
+  r.say("REST"); const f = r.by("REST"); f.fire("pointerdown", {}); r.c.to(9000); assert.deepEqual(r.up(), ["THREE", "REST"], "a resting finger keeps them all");
+  f.fire("pointerup", {}); assert.deepEqual(r.up(), ["THREE", "REST"], "and lifting it is not a tap"); r.c.to(4100); assert.deepEqual(r.up(), []);
+  const pin = r.p.push({label: "YOU", line: "PINNED", seat: 0}, true); tap("PINNED"); assert.deepEqual(r.up(), [], "even while its card still shows"); pin.release(); assert.deepEqual(r.up(), []);
 });

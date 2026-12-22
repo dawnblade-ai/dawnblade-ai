@@ -43,9 +43,9 @@
 .an-n.short .an-nb{background:#0b0e14}
 .an-tx{min-width:0;flex:1}
 .an-tx small,.an-tx b{display:block}
-/* a long name sets itself smaller instead of losing its end (--len: its letters, ui/notices.js; .47 em a letter in the 297 px beside the thumb) */
-.an-n:not(.fx) .an-tx b{font-size:min(30px,calc(630px/var(--len,1)))}
-html[data-band="compact"] .an-n:not(.fx) .an-tx b{font-size:min(26px,calc(630px/var(--len,1)))}
+/* a long name sets itself smaller instead of losing its end (--len: its letters, ui/notices.js; .47 em a letter in the 275 px between the thumb and the ×) */
+.an-n:not(.fx):not(.row) .an-tx b{font-size:min(30px,calc(585px/var(--len,1)))}
+html[data-band="compact"] .an-n:not(.fx):not(.row) .an-tx b{font-size:min(26px,calc(585px/var(--len,1)))}
 .an-nb em{flex:none;font:800 24px/28px var(--f-display);font-style:normal;color:var(--gain)}
 .an-n.bad .an-nb em{color:var(--damage)}
 /* the card, small: its art window only (every frame prints it in the upper middle) */
@@ -57,7 +57,7 @@ html[data-band="compact"] .an-n:not(.fx) .an-tx b{font-size:min(26px,calc(630px/
 @keyframes an-drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .an-pile.held .an-t{animation-play-state:paused}
 .an-n.short{height:48px}
-.an-n.short:not(.fx) .an-tx b,html[data-band="compact"] .an-n.short:not(.fx) .an-tx b{font-size:min(24px,calc(630px/var(--len,1)));line-height:26px}
+.an-n.short:not(.fx) .an-tx b,html[data-band="compact"] .an-n.short:not(.fx) .an-tx b{font-size:min(24px,calc(585px/var(--len,1)));line-height:26px}
 .an-slab.an-n.row{height:24px;right:auto;max-width:calc(100% - 6px)}
 .an-n.row .an-nb{gap:8px;padding:0 12px 0 10px;border-radius:0 6px 6px 0;background:rgba(11,14,20,.93);animation:none}
 .an-n.row .an-nb .an-th{width:28px;height:20px;border-radius:3px}
@@ -72,6 +72,17 @@ html[data-band="compact"] .an-n:not(.fx) .an-tx b{font-size:min(26px,calc(630px/
 .an-n.away,.an-n.out{opacity:0}
 .stage .an-n.an-sample{position:relative;margin:2px 0 6px;border-radius:8px;overflow:hidden}
 .stage .an-sample .an-nb{padding:0 16px 0 14px}
+/* closed by hand (J196): the whole notice takes the finger; its × says it can be closed. `translate` is the finger's, `transform` stays the pile's place */
+.an-pile .an-n{pointer-events:auto;touch-action:none;cursor:pointer}
+.an-pile .an-n.out,.an-pile .an-n.away{pointer-events:none}
+.an-slab.an-n.drag{transition:transform 220ms var(--m-ease-out,ease-out)}
+.an-slab.an-n.out{transition:translate 180ms ease-out,opacity 160ms linear}
+.an-x{flex:none;font:600 22px/24px var(--f-text);color:var(--ink-1);width:16px;text-align:center}
+.an-n.row .an-x,.an-sample .an-x{display:none}
+/* A HERO BECOMES ANOTHER CARD (J197): the name that slams in under the new card (the director's `form` beat) */
+.an-form{position:absolute;left:0;right:0;top:60%;text-align:center;opacity:0;z-index:2}
+.an-form small{display:block;font:var(--t-label);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-1)}
+.an-form b{display:block;font:900 clamp(34px,11vw,48px)/1.05 var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--brass-hi);text-shadow:0 3px 0 #000}
 @media (prefers-reduced-motion:reduce){.an-nb,.an-n.head .an-nb>:not(.an-t){animation:none}.an-slab.an-n{transition:none}}
 
 /* AN EFFECT IS A SENTENCE, not a name (v7.34, ALPHA M2): sentence case, up to two lines while it is the newest, one after */

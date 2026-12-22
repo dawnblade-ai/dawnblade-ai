@@ -588,3 +588,13 @@ test("T12: the priority band is drawn behind the stage's cards", () => {
   const js = require("fs").readFileSync(path.join(__dirname, "..", "ui", "table.js"), "utf8");
   assert.ok(js.indexOf('data-b="pband"') < js.indexOf('data-b="attack"'), "the band must be drawn before the attack card");
 });
+
+/* J195 (user, 2026-12-22, a real Enigma mirror): "We need visuals for +1 counters on auras". Every counter the engine keeps on a permanent
+   is on that permanent's card at the table, and two of a kind with different counters never share one card. */
+test("J195: a permanent's counters are on its card, and never hidden in a stack", () => {
+  const sd = {counters: {a: {pow: 2}, b: {pow: 2}, c: {pow: 1}, v: {verse: 3}, z: {pow: 0}}, board: ["a", "b", "c", "z"].map(u => ({uid: u, card: {name: "Spectral Shield"}})).concat([{uid: "v", card: {name: "Malefic Incantation"}}, {uid: "s", susp: 2, card: {name: "Edge of Their Seats"}}])};
+  assert.deepStrictEqual(T.permsOf(sd, null).map(x => [x.card.name, x.n, x.ctrs.map(q => q.t).join()]),
+    [["Spectral Shield", 2, "+2"], ["Spectral Shield", 1, "+1"], ["Spectral Shield", 1, ""], ["Malefic Incantation", 1, "Verse 3"], ["Edge of Their Seats", 1, "Suspense 2"]]);
+  assert.deepStrictEqual(T.permsOf(sd, 6).map(x => x.ctrs.map(q => q.t).join()), ["+2", "+2", "+1", "", "Verse 3", "Suspense 2"], "standing apart, each still wears its own");
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../ui/table.js"), "utf8"); assert.match(src, /x\.ctrs\.map\(q =>/, "the arena draws them");
+});

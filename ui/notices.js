@@ -76,12 +76,19 @@ function headFor(head, hero){
    up to SHRINK of its size; when even that is not enough, fewer lines show over the card (they come back when it lands). */
 var SHORT = 48, ROW = 26, GAP = 6, SHRINK = .84;
 function roomFor(o){
-  var rows = Math.min(o.n, o.max) - 1, solo = {rows: 0, head: o.head, y: Math.min(o.top + o.head + GAP, o.floor - o.card), k: 1};
+  var rows = Math.min(o.n, o.max) - 1, y0 = o.top + o.head + GAP, k0 = Math.max(SHRINK, Math.min(1, (o.floor - y0) / o.card)), solo = {rows: 0, head: o.head, y: Math.min(y0, o.floor - o.card * k0), k: k0};
   for(; rows > 0; rows--){
     var y = o.top + SHORT + rows * ROW + GAP, k = Math.min(1, (o.floor - y) / o.card);
     if(k >= SHRINK) return {rows: rows, head: SHORT, y: y, k: k};
   }
   return solo;
+}
+
+/* what a finger that has lifted meant: `dx` 0 = it never slid. A slide of a third of an inch, or a quick flick, closes; so does a plain tap */
+var REST = 260, SLIP = 7, CLOSE = 44;
+function gesture(dx, dy, ms, kept){
+  if(!dx) return kept || Math.abs(dy) > 14 ? null : "close";
+  return Math.abs(dx) >= CLOSE || (Math.abs(dx) >= 18 && Math.abs(dx) / Math.max(1, ms) > .35) ? "close" : null;
 }
 
 function create(o){
@@ -99,6 +106,8 @@ function create(o){
     var s = doc.createElement("small"); s.textContent = n.label; t.appendChild(s);
     var w = doc.createElement("b"); w.textContent = n.line; e.style.setProperty("--len", String(Math.max(1, n.line.length + (n.n ? 4 : 0)))); t.appendChild(w);
     if(n.n){ var f = doc.createElement("em"); f.textContent = n.n; b.appendChild(f); }
+    var xx = doc.createElement("span"); xx.className = "an-x"; xx.setAttribute("aria-hidden", "true"); xx.textContent = "\u00d7"; b.appendChild(xx);
+    e.setAttribute("title", "Tap or swipe to close");
     var bar = doc.createElement("i"); bar.className = "an-t"; bar.style.animationDuration = ms + "ms"; b.appendChild(bar);
     return e;
   }
@@ -113,12 +122,28 @@ function create(o){
     });
     if(o.onChange) o.onChange(live.length);
   }
+  function hold(on){ if(held === !!on) return; held = !!on; el.classList.toggle("held", held); live.forEach(held ? halt : run); }
   function drop(x, now_){
     var i = live.indexOf(x); if(i < 0) return;
     live.splice(i, 1); clrT(x.t);
     var rm = function(){ if(x.el.parentNode) x.el.parentNode.removeChild(x.el); };
     if(now_) rm(); else { x.el.className += " out"; x.el.removeAttribute("data-b"); setT(rm, 180); }
     place();
+  }
+  /* CLOSED BY HAND (J196, user, 2026-12-22: "give us a little x or make it so we can close notices with swipes"): a tap anywhere on a notice (its × says so)
+     or a swipe either way sends that one off; a finger resting on it stops every clock until it lifts. The pager never hears these: the pile is not in it */
+  function finger(x){
+    var e = x.el, at = null, rest = 0, kept = false; if(!e.addEventListener) return;
+    var end = function(){ clrT(rest); rest = 0; if(kept){ kept = false; hold(false); } at = null; e.classList.remove("drag"); };
+    e.addEventListener("pointerdown", function(v){ if(at || (v.pointerType === "mouse" && v.button)) return; at = {x: v.clientX, y: v.clientY, id: v.pointerId, t: now(), dx: 0};
+      try { e.setPointerCapture(v.pointerId); } catch(_){}
+      rest = setT(function(){ if(at && !at.dx){ kept = true; hold(true); } }, REST); });
+    e.addEventListener("pointermove", function(v){ if(!at || v.pointerId !== at.id) return; var dx = v.clientX - at.x; if(!at.dx && Math.abs(dx) < SLIP) return;
+      at.dx = dx || 1; e.classList.add("drag"); e.style.translate = Math.round(dx) + "px 0"; e.style.opacity = String(Math.max(.25, 1 - Math.abs(dx) / 260)); });
+    e.addEventListener("pointerup", function(v){ if(!at || v.pointerId !== at.id) return; var g = gesture(at.dx, v.clientY - at.y, now() - at.t, kept); end();
+      if(g === "close"){ if(e.style.translate){ e.style.translate = (parseInt(e.style.translate, 10) < 0 ? "-110%" : "110%") + " 0"; } e.style.opacity = "0"; drop(x); }
+      else { e.style.translate = ""; e.style.opacity = ""; } });
+    e.addEventListener("pointercancel", function(){ end(); e.style.translate = ""; e.style.opacity = ""; });
   }
   function due(x){ x.t = 0; x.left = 0; if(x.pinned) return; drop(x); }
   function run(x){ if(!x.t && x.left > 0){ x.since = now(); x.t = setT(function(){ due(x); }, x.left); } }
@@ -129,15 +154,18 @@ function create(o){
       if(gone || !el || !n) return {release: function(){}};
       var ms = Math.max(400, o.ms() | 0), x = {el: node(n, ms), left: ms, t: 0, since: 0, pinned: !!pinned};
       live.unshift(x); el.appendChild(x.el);
+      finger(x);
       while(live.length > o.max()) drop(live[live.length - 1]);
       place(); if(!held) run(x);
       return {release: function(){ x.pinned = false; if(!x.t && x.left <= 0) drop(x); }};
     },
     /* a finger resting on the table keeps every notice (and its bar) where it is */
-    hold: function(on){ if(held === !!on) return; held = !!on; el.classList.toggle("held", held); live.forEach(held ? halt : run); },
+    hold: hold,
     over: function(rows){ if(overRows === rows) return; overRows = rows; place(); },
     clear: function(){ live.slice().forEach(function(x){ drop(x, true); }); },
     count: function(){ return live.length; },
+    /* the newest notice's own height as it stands: an effect's sentence may run to three lines */
+    tall: function(){ return live.length ? live[0].el.offsetHeight || 0 : 0; },
     dispose: function(){ gone = true; live.slice().forEach(function(x){ clrT(x.t); if(x.el.parentNode) x.el.parentNode.removeChild(x.el); }); live = []; }
   };
 }
@@ -150,5 +178,5 @@ function Sample(p){
     <i class="an-t" style=${"animation-duration:" + p.ms + "ms"}></i></div></div>`;
 }
 
-return {noticeOf: noticeOf, toReader: toReader, headFor: headFor, roomFor: roomFor, create: create, Sample: Sample, SHORT: SHORT, ROW: ROW, GAP: GAP, SHRINK: SHRINK};
+return {noticeOf: noticeOf, gesture: gesture, toReader: toReader, headFor: headFor, roomFor: roomFor, create: create, Sample: Sample, SHORT: SHORT, ROW: ROW, GAP: GAP, SHRINK: SHRINK};
 });

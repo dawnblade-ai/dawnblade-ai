@@ -585,6 +585,36 @@ KINDS.ko = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase,
 /* a thing said with nothing to fly (NO DAMAGE, blocked): its notice goes up in its turn (`begin`) and the next waits a short breath */
 KINDS.tell = { lane: "q", hooks: ["commit"], phases: [function (b, c) { return holdPhase("tell", c.skipping ? 0 : c.d(260)); }] };
 
+/* A HERO BECOMES ANOTHER CARD (J197, user, 2026-12-22: "a dramatic announcement whenever arakni changes forms"; CR 8.5.25): the table goes dark,
+   the old card stands, turns over in the light and is the new one; the new name slams in under it. Its own long hold; a tap skips it. */
+var FORM_DIM = .84, FORM_W = 236;
+KINDS.form = { lane: "q", hooks: ["commit"], phases: [
+  function (b, c) {
+    var T = c.T, E = c.E, g = (b.pose || {}).glimpse, items = [], keep = { keep: true };
+    /* turned about the card's own middle (the card's origin is its corner) */
+    var turn = function (p, x) { return tf(p) + " translateX(" + FORM_W / 2 + "px) scaleX(" + x + ") translateX(" + (-FORM_W / 2) + "px)"; };
+    if (c.rm) {
+      var fd = c.fade();
+      items.push(it("dim", 0, fd, fadeKf(0, FORM_DIM), "linear", keep), it("now", 0, fd, [{ transform: tf(g), opacity: 0 }, { transform: tf(g), opacity: 1 }], "linear", keep), it("title", 0, fd, fadeKf(0, 1), "linear", keep));
+      return ph("turn", items, [cue(0, "turn")]);
+    }
+    var a = c.d(T.emph), w = c.d(260), h1 = c.d(190), h2 = c.d(300), t1 = a + w, t2 = t1 + h1;
+    items.push(it("dim", 0, a, fadeKf(0, FORM_DIM), E.out, keep));
+    items.push(it("was", 0, a, [{ transform: tf(scaled(g, .82)), opacity: 0 }, { transform: tf(g), opacity: 1 }], E.out, keep));
+    items.push(it("was", t1, h1, [{ transform: turn(g, 1), opacity: 1 }, { transform: turn(scaled(g, 1.05), .02), opacity: 1 }], E["in"], keep));
+    items.push(it("was", t2, 0, [{ opacity: 0 }, { opacity: 0 }], "linear", keep));
+    items.push(it("now", t2, h2, [{ transform: turn(scaled(g, 1.05), .02), opacity: 1 }, { transform: turn(scaled(g, 1.08), 1), opacity: 1, offset: .6 }, { transform: turn(g, 1), opacity: 1 }], E.out, keep));
+    items.push(it("sweep", t2 - c.d(60), c.d(520), [{ transform: "scaleX(0)", opacity: 1 }, { transform: "scaleX(1)", opacity: 1, offset: .5 }, { transform: "scaleX(1)", opacity: 0 }], E.out));
+    items.push(it("title", t2 + c.d(120), c.d(T.slam + 60), [{ transform: "scale(1.5)", opacity: 0 }, { transform: "scale(.97)", opacity: 1, offset: .6 }, { transform: "scale(1)", opacity: 1 }], E.slam, keep));
+    return ph("turn", items, [cue(0, "turn"), cue(t2, "thud"), cue(t2 + c.d(120), "slap")]);
+  },
+  function (b, c) { return holdPhase("hold", c.hold("look")); },
+  function (b, c) {
+    var f = c.rm ? c.fade() : c.d(c.T.std), g = (b.pose || {}).glimpse;
+    return ph("leave", [it("dim", 0, f, fadeKf(FORM_DIM, 0), "linear", { keep: true }), it("title", 0, f, fadeKf(1, 0), "linear", { keep: true }),
+      it("now", 0, f, [{ transform: tf(g), opacity: 1 }, { transform: tf(c.rm ? g : scaled(g, .9)), opacity: 0 }], "linear")], []);
+  }] };
+
 /* the result sheet rises from the bottom after the KO (§3.18) */
 KINDS.sheet = { lane: "q", hooks: ["commit"], phases: [function (b, c) {
   return ph("rise", [it("sheet", 0, c.d(c.T.emph), [{ transform: "translate3d(0,100%,0)" }, { transform: "translate3d(0,0,0)" }], c.E.out, { keep: true })], []);

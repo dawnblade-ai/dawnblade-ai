@@ -8,7 +8,8 @@ function mk(cls){
     classList: {toggle(c, on){ const s = e.classes; (on === undefined ? !s.has(c) : on) ? s.add(c) : s.delete(c); e._cls = [...s].join(" "); }, add(c){ this.toggle(c, true); }, remove(c){ this.toggle(c, false); }},
     setAttribute(k, v){ e.attrs[k] = String(v); }, removeAttribute(k){ delete e.attrs[k]; }, getAttribute(k){ return k in e.attrs ? e.attrs[k] : null; },
     appendChild(c){ c.parentNode = e; e.children.push(c); return c; }, removeChild(c){ e.children = e.children.filter(x => x !== c); c.parentNode = null; return c; },
-    querySelector(sel){ return e._q[sel] || null; }};
+    querySelector(sel){ return e._q[sel] || null; },
+    _on: {}, addEventListener(k, f){ (e._on[k] = e._on[k] || []).push(f); }, fire(k, v){ (e._on[k] || []).forEach(f => f({pointerId: 1, pointerType: "touch", clientX: 0, clientY: 0, ...v})); }};
   e._cls = cls || ""; return e;
 }
 const all = e => [e, ...e.children.flatMap(all)];
@@ -18,8 +19,8 @@ const doc = {createElement: t => { const e = mk(""); e.tag = t; return e; }};
 /* the announcer's layer, as ui/announce-view.js's component draws it */
 function layer(){
   const l = mk("an-layer"), parts = {};
-  for(const n of ["scrim", "pile", "banner", "dim", "sweep", "result"]) l._q[".an-" + n] = parts[n] = mk("an-" + n);
-  parts.banner._q = {b: mk()}; parts.result._q = {span: mk(), small: mk()};
+  for(const n of ["scrim", "pile", "banner", "dim", "sweep", "form", "result"]) l._q[".an-" + n] = parts[n] = mk("an-" + n);
+  parts.banner._q = {b: mk()}; parts.result._q = {span: mk(), small: mk()}; parts.form._q = {b: mk(), small: mk()};
   return {layer: l, doc, ...parts};
 }
 function clock(){

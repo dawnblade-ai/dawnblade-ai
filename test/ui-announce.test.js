@@ -221,6 +221,28 @@ test("a notice speaks to its reader: no hero is told about itself by name, no en
   assert.ok(mine > 10 && theirs > 3 && hero > 10, `coverage ${mine}/${theirs}/${hero}`);
 });
 
+/* J197 (user, 2026-12-22): "We still need a dramatic announcement whenever arakni changes forms" */
+test("a hero that becomes another card gets one beat of its own, both ways, and the table is lit again after it", {skip}, () => {
+  let away = 0, home = 0; J.setDb(DB());   /* the Agents come out of the judge's own database, as the page registers it */
+  for(const [h, f, seed] of [["arakni", "bravo", "f1"], ["arakni", "kayo", "f2"], ["enigma", "arakni", "f3"]]) for(const st of play(h, f, seed, 0).steps){
+    const was = st.prev.builds.map(b => b.heroRec.n), now = st.next.builds.map(b => b.heroRec.n);
+    for(const viewer of [0, 1]){
+      const ds = AV.beatsFor(st, viewer, {names: ["You", "Foe"]}), fm = ds.filter(d => d.kind === "form"), want = [0, 1].filter(i => was[i] !== now[i]);
+      assert.deepEqual(fm.map(d => [d.seat, d.was, d.now]), want.map(i => [i, was[i], now[i]]));
+      if(want.length) assert.ok(!ds.some(d => d.kind === "effect" && /web shifts|back to the brood/i.test(d.slab.line)), "and is not told a second time as a line");
+      if(want.length) assert.deepEqual(AV.beatsFor({...st, next: {...st.next, feed: st.prev.feed}}, viewer, {names: ["You", "Foe"]}).filter(d => d.kind === "form").map(d => d.now), want.map(i => now[i]), "told even where the log is silent");
+      for(const d of fm){ assert.match(d.slab.line, d.own ? /^BECOME ARAKNI, / : /^BECOMES ARAKNI, /); if(viewer === 0) /Web of Deceit/.test(d.now) ? home++ : away++; }
+    }
+  }
+  assert.ok(away > 2 && home > 0, `coverage ${away}/${home}`);
+  const D = require("../ui/director.js"), g = {x: 30, y: 90, s: 1};
+  for(const m of [{}, {rm: true}, {speed: "quick"}]){
+    const items = D.plan({kind: "form", pose: {glimpse: g}}, m).flatMap(p => p.items);
+    for(const role of ["dim", "title"]){ const last = items.filter(i => i.role === role).pop(); assert.equal(last.kf[last.kf.length - 1].opacity, 0, role + " is left on"); assert.ok(last.keep, role + ": its end must be written, or the start's stays"); }
+    if(!m.rm) assert.ok(items.filter(i => i.role === "was").length >= 2, "the old card is seen, then turns");
+  }
+});
+
 test("one act is told once: while its cost is open nothing is said, and it is said as it is paid", {skip}, () => {
   const seen = {};
   for(const [h, f, seed] of [["prism", "bravo", "act1"], ["lyath", "enigma", "act2"], ["azalea", "gravy", "act3"], ["dorinthea", "kayo", "act4"]]){

@@ -78,6 +78,13 @@ function beatsFor(step, viewer, view){
   var lines = A.say(step, viewer), prev = step.prev, next = step.next, out = [];
   var nm = function(seat){ return seatName(seat, viewer, view); };
   var hero = function(i){ var n = String((next.sides[i] || {}).name || ""); return {full: n, short: n.split(",")[0]}; };
+  /* A HERO THAT BECAME ANOTHER CARD in this step (Arakni and the Agents of Chaos): a beat of its own, once, in place of the line that says so */
+  var nowIs = function(s, i){ var b = ((s && s.builds) || [])[i]; return b && b.heroRec ? b.heroRec.n : null; };
+  var forms = [0, 1].map(function(i){ var a = nowIs(prev, i), b = nowIs(next, i); return a && b && a !== b ? {was: a, now: b} : null; });
+  var form = function(i, l){
+    var f = forms[i]; if(!f) return; forms[i] = null;
+    out.push({kind: "form", seat: i, own: i === viewer, line: l, was: f.was, now: f.now, slab: {label: nm(i) + " · NEW FORM", line: upper((i === viewer ? "become " : "becomes ") + f.now), seat: i}});
+  };
   var maxHp = function(i){ var s = next.sides[i] || {}; return (view.maxLife && view.maxLife[i]) || s.maxHp || s.hp || 20; };
   var lifeLines = lines.filter(function(l){ return l.k === "life"; });
   var used = new Set();
@@ -130,6 +137,7 @@ function beatsFor(step, viewer, view){
       if(l.head === "PREVENTED") out.push({kind: "prevent", side: l.seat, line: l});
       else out.push({kind: "tell", seat: l.seat, line: l, src: prev.pend && prev.pend.card, slab: {label: nm(l.seat) + " · NO DAMAGE", line: upper(l.sub) + " BLOCKED", seat: l.seat}});
     }
+    else if(l.k === "effect" && forms[l.seat] && /\bthe web shifts\b|\bback to the brood\b/i.test(l.sub || "")) form(l.seat, l);
     else if(l.k === "effect"){
       /* WHAT A CARD'S TEXT DID (v7.34, ALPHA M2): the card glimpsed (where the viewer may see it) and its clauses on a
          slab that wraps — announce.js's words, said for BOTH seats, because the point is to check the right thing happened */
@@ -151,6 +159,7 @@ function beatsFor(step, viewer, view){
       out.push({kind: "turn", seat: l.seat, line: l, slab: {label: "", line: l.seat === viewer ? "YOUR TURN" : nm(l.seat) + "'S TURN", seat: l.seat}});
     }
   });
+  [0, 1].forEach(function(i){ form(i, null); });
   /* life changes not claimed by a hit line: a loss with no attacker (an effect), or a gain */
   lifeLines.forEach(function(m){
     if(used.has(m)) return;
@@ -255,10 +264,11 @@ function createAnnouncer(o){
     var hook = d.kind === "hit" || d.kind === "lifegain" ? "contact" : "begin", was = b[hook], over = b.commit, h = null, big = !!(b.pose && b.pose.glimpse) && !(d.own && d.reaction);
     b[hook] = function(x){
       h = pile.push(n, big);
-      if(big && layout.room){
-        var fit = N.roomFor(Object.assign(layout.room(), {n: pile.count(), max: tune ? tune.get("pile") : 4})), ex = layout.extras;
+      if(big && layout.room && d.kind !== "form"){   /* a change of form takes the whole table: the pile waits in the dark behind it */
+        var rm = Object.assign(layout.room(), {n: pile.count(), max: tune ? tune.get("pile") : 4}), fit = N.roomFor(rm), ex = layout.extras;
         pile.over(fit.rows);
-        layout.under = fit.rows ? fit : null; layout.extras = (b.extras || []).length;
+        if(!fit.rows && pile.tall() > rm.head) fit = N.roomFor(Object.assign(rm, {n: 1, head: pile.tall(), solo: true}));
+        layout.under = fit.rows || rm.solo ? fit : null; layout.extras = (b.extras || []).length;
         var g = poseOf(layout.rect("glimpse"));
         if(b.pose.back === b.pose.glimpse) b.pose.back = g;
         b.pose.glimpse = g; (b.extras || []).forEach(function(e, i){ e.glimpse = poseOf(layout.rect("small", i)); });
@@ -317,6 +327,17 @@ function createAnnouncer(o){
           commit: function(){ live(false); drop(fc); }};
         var re = readyOf([fc]); if(re) eb.ready = re;
         return [eb];
+      }
+      case "form": {
+        var fw = o.face && o.face(d.was, d.seat), fn = o.face && o.face(d.now, d.seat), was = clone(fw || {name: d.was}), nw = clone(fn || {name: d.now}), fg = poseOf(R("glimpse")), tl = q("form"), sw = q("sweep"), swTop = null;
+        var fb = {kind: "form", els: {dim: q("dim"), sweep: sw, title: tl, was: was && was.el, now: nw && nw.el}, pose: {glimpse: fg},
+          begin: function(){ var fg = fb.pose.glimpse; live(true);
+            if(tl){ var tb = tl.querySelector("b"), ts = tl.querySelector("small"), p = String(d.now).split(", "); if(ts) ts.textContent = seatName(d.seat, viewer, view) + (d.own ? " BECOME" : " BECOMES"); if(tb) tb.textContent = p[p.length - 1];
+              tl.style.top = Math.round(fg.y + CARD_H * fg.s + 10) + "px"; }
+            if(sw){ swTop = sw.style.top; sw.style.top = Math.round(fg.y + CARD_H * fg.s / 2) + "px"; } },
+          commit: function(){ live(false); if(sw) sw.style.top = swTop || ""; drop(was); drop(nw); }};
+        var rf = readyOf([was, nw]); if(rf) fb.ready = rf;
+        return [fb];
       }
       case "pitch": {
         var cs = (d.cards || []).map(function(c, i){ return {card: c, c: clone(c), i: i}; }), els3 = {};
@@ -403,10 +424,10 @@ var P = root.htmPreact || {};
 var html = P.html, useEffect = P.useEffect, useRef = P.useRef;
 
 function Announcer(props){
-  var layer = useRef(null), mine = useRef(null);
+  var layer = useRef(null), mine = useRef(null), faces = useRef(null); faces.current = props.face || null;   /* the newest render's: it reads the newest state */
   useEffect(function(){
     var ctl = createAnnouncer({director: props.director, viewer: props.viewer, view: props.view, layer: layer.current, layout: props.layout,
-      onHide: props.onHide, onLand: props.onLand, onContact: props.onContact, size: props.size, tune: props.tune});
+      onHide: props.onHide, onLand: props.onLand, onContact: props.onContact, size: props.size, tune: props.tune, face: function(n, i){ return faces.current ? faces.current(n, i) : null; }});
     mine.current = ctl;
     if(props.api) props.api.current = ctl;
     if(props.onReady) props.onReady(ctl);
@@ -427,6 +448,7 @@ function Announcer(props){
     <div class="an-pile" data-b="pile" role="log" aria-live="polite"></div>
     <div class="an-slab an-banner" data-b="banner"><b></b></div>
     <div class="an-dim"></div><div class="an-sweep"></div>
+    <div class="an-form" data-b="form"><small></small><b></b></div>
     <div class="an-result" data-b="result"><b>DAWNBREAK</b><span></span><small></small></div>
   </div>`;
 }

@@ -38,16 +38,27 @@ function pillOf(v){
    tokens"); only past `fit` (the cards that sit side by side at full width, ui/table.js measures it) do identical tokens and auras
    group by name and by spent/ready, so three Runechants are one card x3. An ALLY always stands alone (it has its own life and can be
    attacked). `uid` is the first of the group (the tap's). With no `fit` (not measured yet) they group. */
+/* THE COUNTERS ON A PERMANENT (J195, user, 2026-12-22: "We need visuals for +1 counters on auras"): [{k, n, t}], the engine's own bag for
+   the card (`sd.counters[uid]`, plus a suspense count kept on the board entry); `t` is what the chip says: "+2" for power, else "Verse 2" */
+function countersOf(sd, uid, b){
+  const bag = Object.assign({}, uid != null && sd && sd.counters ? sd.counters[uid] : null); if(b && b.susp > 0) bag.suspense = b.susp;
+  return Object.keys(bag).filter(k => +bag[k] > 0).sort().map(k => ({k, n: +bag[k], t: k === "pow" ? "+" + bag[k] : cap(k) + " " + bag[k]}));
+}
+/* WHO A HERO IS NOW (J197): Arakni as an Agent of Chaos is another card, with another ability (CR 8.5.25). The record, or null at home */
+function formOf(state, i){ const b = ((state && state.builds) || [])[i]; return b && b._brood && b.heroRec ? b.heroRec : null; }
+
 function permsOf(sd, fit){
   const by = new Map(), each = [];
   (sd.board || []).forEach(b => { const c = b && (b.card || b); if(!c || !c.name) return;
-    const ally = b.kind === "ally" || b.life != null, k = ally ? "ally:" + b.uid : c.name + (b.spent ? "|spent" : "");
+    const ctrs = countersOf(sd, b.uid != null ? b.uid : c.uid, b);
+    /* two of a kind with different counters are not alike: they never share one card */
+    const ally = b.kind === "ally" || b.life != null, k = ally ? "ally:" + b.uid : c.name + (b.spent ? "|spent" : "") + ctrs.map(x => "|" + x.t).join("");
     /* an ally's CURRENT life is the engine's reader (game.allyLife: damage taken this turn, else the printed life) */
     const G = root.DawnGame, life = ally ? (G && G.allyLife ? G.allyLife(b) : b.life) : null;
     const u = b.uid != null ? b.uid : c.uid;
-    each.push({card: c, n: 1, uid: u, uids: [u], life: life != null ? life : null, spent: !!b.spent, ally});
+    each.push({card: c, n: 1, uid: u, uids: [u], life: life != null ? life : null, spent: !!b.spent, ally, ctrs});
     if(by.has(k)){ const x = by.get(k); x.n++; x.uids.push(u); }
-    else by.set(k, {card: c, n: 1, uid: u, uids: [u], life: life != null ? life : null, spent: !!b.spent, ally}); });
+    else by.set(k, {card: c, n: 1, uid: u, uids: [u], life: life != null ? life : null, spent: !!b.spent, ally, ctrs}); });
   return fit != null && each.length <= fit ? each : [...by.values()];
 }
 
@@ -380,5 +391,5 @@ function model(v, ctx){
   };
 }
 
-return {model, excessNow, pillOf, permsOf, firstName, cap, seenCard};
+return {model, excessNow, pillOf, permsOf, countersOf, formOf, firstName, cap, seenCard};
 });

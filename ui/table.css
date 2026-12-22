@@ -89,6 +89,10 @@
 /* J48 (v7.88): NOT `.life` — the bout's life numeral owns that class (position, font, width) and won the cascade, so the badge fell onto the coins */
 .badge.alife{right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;background:var(--damage);color:var(--ink-0)}
 .half.opp .badge.xn{bottom:auto;top:-9px}
+/* the counters on a permanent (J195): over its foot, so the art and the name stay clear; a +1 power counter is the bright one */
+.pctrs{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);display:flex;gap:2px;z-index:3;white-space:nowrap;pointer-events:none}
+.pctr{height:16px;padding:0 5px;border-radius:8px;background:var(--mat-1);color:var(--ink-0);box-shadow:0 0 0 1px var(--rail);font:800 12px/16px var(--f-display);letter-spacing:.02em}
+.pctr.pow{height:20px;border-radius:10px;padding:0 6px;background:var(--brass);color:var(--ink-inv);font-size:15px;line-height:20px;box-shadow:0 1px 3px rgba(0,0,0,.6)}
 .mk{position:absolute;left:var(--gut);top:0;bottom:0;display:flex;align-items:center;gap:8px}
 .ap{display:flex;gap:3px;align-items:center}
 .ap svg{width:var(--ap);height:var(--ap)}

@@ -54,7 +54,7 @@ const firstName = n => String(n || "").split(",")[0];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* a counter map entry {aim: 1, rust: 2} -> [["Aim", 1], ["Rust", 2]] (only what is above zero) */
 const ctrOf = (sd, uid) => { const o = uid != null && sd.counters ? sd.counters[uid] : null;
-  return o ? Object.keys(o).sort().filter(k => +o[k] > 0).map(k => [cap(k), +o[k]]) : []; };
+  return o ? Object.keys(o).sort().filter(k => +o[k] > 0).map(k => k === "pow" ? ["+" + o[k], ""] : [cap(k), +o[k]]) : []; };
 /* a card face-down in the banished zone (CR 8.5.10 intimidate): a back, never a name */
 const backOf = (owner, tag, i) => ({hidden: true, back: true, uid: "mat" + owner + tag + i, name: "Face-down card"});
 
