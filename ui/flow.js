@@ -32,6 +32,7 @@ function store(k, v){
 var K_SPEED = "dawnui.speed", K_COACH = "dawnui.coach", K_WAY = "dawnui.lastway";
 /* QUICK PAY (J131, user 2026-12-20): "0" turns off the table's own payConfirm after an exact pitch (ui/table.js `autoKey`); on unless stored off */
 var K_PAY = "dawnui.quickpay";
+var K_PAY_SAID = "dawnui.quickpay.said";   /* R32: the one line that says it played a card for you, once per device (ui/table.js) */
 function readLast(){
   try { var o = JSON.parse(store(root.DawnUISession ? root.DawnUISession.LAST_KEY : "dawnblade.crescendo.last") || "null"); return o && typeof o === "object" ? o : null; } catch(e){ return null; }
 }
@@ -486,5 +487,5 @@ function Waiting(p){
 }
 
 return {Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
-        catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, K_SPEED: K_SPEED, K_COACH: K_COACH, K_WAY: K_WAY, K_PAY: K_PAY};
+        catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, K_SPEED: K_SPEED, K_COACH: K_COACH, K_WAY: K_WAY, K_PAY: K_PAY, K_PAY_SAID: K_PAY_SAID};
 });

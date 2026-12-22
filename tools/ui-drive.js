@@ -28,7 +28,7 @@
              the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|states|play|playrx|mat|targets|channel]
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|quickpay|states|play|playrx|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
@@ -553,6 +553,44 @@ const advanceTo = pred => `(function(env, s){
   }
   return "not reached";
 })(window, window.DawnUIApp.session())`;
+
+/* QUICK PAY SAYS SO ONCE (R32; J131, J182): an exact pitch plays the card by itself, the line shows inside the screen over the card tray, and a second
+   payment and a reload show nothing. */
+async function runQuickPay(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  let a;
+  try {
+    a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=iyslander&foe=viserai&seed=1&first=0&pace=0` + UNASKED, errors, opts.art);
+    const P = a.page; await P.waitForSelector(".stage .bout", { timeout: 15000 });
+    const EXACT = `(st, v) => { const p = st.pending; return !!p && p.seat === 0 && p.kind === "pay" && p.from !== "handAbility" && p.from !== "prompt" && p.need > 0 && (!st.sides[0].paySel || !st.sides[0].paySel.length) && !(st.sides[0].res || 0) && st.sides[0].hand.some(c => c.uid !== p.card.uid && c.pitch === p.need); }`;
+    const once = async () => {
+      const how = await P.evaluate(advanceTo(EXACT));
+      if(how !== "ok") return { how };
+      const uid = await P.evaluate(() => { const st = DawnUIApp.session().state(), p = st.pending; return st.sides[0].hand.find(c => c.uid !== p.card.uid && c.pitch === p.need).uid; });
+      await P.evaluate(u => DawnUIApp.session().submit({t: "paySel", uid: u}), uid);
+      await P.waitForFunction(() => { const q = DawnUIApp.session().state().pending; return !q || q.kind !== "pay"; }, null, { timeout: 4000 }).catch(() => null);
+      await P.waitForTimeout(250);
+      return P.evaluate(() => { const n = document.querySelector('[data-b="quickpay-note"]'), h = document.querySelector('[data-b="tray"]'), r = n && n.getBoundingClientRect();
+        return { how: "ok", paid: (q => !q || q.kind !== "pay")(DawnUIApp.session().state().pending), note: n ? n.textContent : null, box: r && { l: r.left, r: r.right, t: r.top, b: r.bottom, h: r.height }, trayTop: h && h.getBoundingClientRect().top, W: innerWidth }; });
+    };
+    const first = await once();
+    ask(first.how === "ok" && first.paid, "QP: the exact pitch did not play the card " + JSON.stringify(first));
+    ask(/^Quick pay played it for you\. Turn it off in the Menu\.$/.test(first.note || ""), "QP: no line after the first card played itself (" + first.note + ")");
+    if(first.box) ask(first.box.l >= 0 && first.box.r <= first.W && first.box.t >= 0 && first.box.b <= first.trayTop + 1 && first.box.h >= 30, "QP: the line is off the screen or over your cards " + JSON.stringify(first));
+    if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `quickpay-${engine}-${vp[0]}x${vp[1]}.png`) });
+    await P.waitForSelector('[data-b="quickpay-note"]', { state: "detached", timeout: 9000 }).catch(() => ask(false, "QP: the line never clears"));
+    const second = await once();
+    if(second.how === "ok") ask(second.paid && second.note == null, "QP: the second payment shows the line again " + JSON.stringify(second));
+    await P.reload(); await P.waitForSelector(".stage .bout", { timeout: 15000 });
+    const third = await once();
+    ask(third.how === "ok" && third.note == null, "QP: after a reload the line shows again (once per device) " + JSON.stringify(third));
+    res.notes.push("played itself, said once" + (second.how === "ok" ? ", quiet on the next" : " (no second exact pitch: " + second.how + ")") + ", quiet after a reload");
+    await a.context.close();
+  } catch(e){ res.bad.push("quick pay drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
 
 async function runStates2(pw, browser, engine, vp, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
@@ -1773,6 +1811,7 @@ async function main(){
         r.notes.unshift("T1");
         report(r, "t1");
       }
+      if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");
       if(want("states")) for(const vp of VIEWPORTS) report(await runStates(pw, browser, engine, vp, o), "states");
       if(want("states2")) for(const vp of VIEWPORTS) report(await runStates2(pw, browser, engine, vp, o), "states2");
       if(want("states4")) for(const vp of VIEWPORTS) report(await runStates4(pw, browser, engine, vp, o), "states4");

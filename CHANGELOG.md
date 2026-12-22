@@ -1,3 +1,10 @@
+## v8.95 — R32, close the loops: the Rule on a short phone, Quick pay says so, two Spectral Shields told apart
+
+- **J187 (Gemini, real):** at 375x548 a tutorial tip's open **Rule** showed 2 px of 116. On a short screen the tip's own line now steps aside while Rule is open (`.tut-tip.ruled`, ui/flow.css). The tutorial drive asserts `clientHeight >= min(48, scrollHeight)` on every tip (red on the old CSS: 23-44 px).
+- **J131 / J182 (2):** the first time Quick pay plays a card by itself, one line says so and names the Menu (once per device, never under a tutorial tip). `tools/ui-drive.js --only quickpay`, four phone sizes (sabotaged red).
+- **J189 (user, iPhone):** Uphold Tradition's picker showed two identical Spectral Shields. The one that is the attack in flight now reads **On the chain** (ui/sheets.js, any picker). Drill in `test/ui-prompts.test.js`.
+- **Inbox:** 33 stale `seen` rows marked against this file. UI only: no engine, parser, AI or server code.
+
 ## v8.94 — R31, engine 1: the Coach's "about N more damage" holds on more than one deal
 
 - **J177 (Gemini PRO v8.90, real):** `laHitOver`'s margin was ONE masked deal (`SP.LA.dets = 1`). Measured on the real state (scratch probe over `match(hero, foe, seed, 0)`, foes = self/bravo/kayo/viserai, seeds 0-19, the line's damage minus the rules' line's via the new `SP.laHitMargins(..., root)`): Dash named 22 numbers, 7 exact, 12 too high, 4 with no gain at all (Dash vs Bravo seed 4 said "about 7 more": real 0). Now the margin must hold (>= 0.5) on `LA.hitDeals` = 2 more masked deals (`SPXLA_HD`), and the number is the smallest; otherwise the new `laHitMore` names the rules' card and no number: "This way can land more damage by the end of your turn, but that rests on the cards they hold." After: Dash 14 named, 11 exact, 0 too high, 0 with no gain (the 4 sit in the 8 `laHitMore` calls); Blaze unchanged (28 named, 24 exact, 2 the hidden cards still fool).

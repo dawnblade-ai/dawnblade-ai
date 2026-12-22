@@ -305,7 +305,7 @@ function Primer(p){
 function TipCard(p){
   var P = root.htmPreact || {}, html = P.html, st = P.useState(false), open = st[0], setOpen = st[1], t = tip(p.k, {hero: p.hero});
   if(!t) return null;
-  return html`<div class="tut-tip" data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
+  return html`<div class=${"tut-tip" + (open ? " ruled" : "")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
     <div class="k">First time</div><h3>${t.title}</h3><p data-b="tip-line">${t.line}</p>
     ${open ? html`<div class="rules" data-b="tip-rules">${t.rules.map(function(r){ return html`<div class="rule" data-b="tip-rule">${r.card ? r.n : "CR " + r.n}: ${r.t}</div>`; })}</div>` : null}
     <div class="row">

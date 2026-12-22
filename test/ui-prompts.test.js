@@ -179,6 +179,14 @@ test("J44 (v7.79): a hand card drawn this turn wears DRAWN on a pick; a hidden c
   assert.equal(S.model({...mo, title: "Choose one", hint: "", options: [{label: "Gain 1 life"}]}, {seat: 0, freshCards: fc}).drawn, undefined, "a mode not about the hand shows none");
 });
 
+test("J189 (v8.95): of two copies of a token, the one that is the attack in flight is tagged ON THE CHAIN, and only that one", () => {
+  const cs = [card("Spectral Shield", "tok2"), card("Spectral Shield", "tok3")];
+  const p = PM.buildPrompt(g0, {tag: "pick", side: 0, src: "Src", cards: cs, min: 1, max: 1});
+  const tags = v => S.model(p, v).items.map(it => it.sub || "");
+  assert.deepStrictEqual(tags({seat: 0, pend: {card: {uid: "tok3"}}}), ["", "ON THE CHAIN"]);
+  assert.deepStrictEqual(tags({seat: 0, pend: null}), ["", ""], "no attack, no tag");
+});
+
 test("shapes: pay, soak, modal, pick, opt and alloc read as the F5 spec says", () => {
   const v = variants(), M = (k, ui) => S.model(v[k], {seat: 0}, ui);
   /* pay: PAY n is dark when the seat cannot reach it, DON'T PAY never is; both choose then confirm */

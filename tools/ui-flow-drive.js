@@ -584,7 +584,7 @@ const TUT_LOOP = async (mode) => {
         const ro = t.querySelector('[data-b="tip-rule-open"]');
         if(ro){ ro.click(); await tick(); await tick();
           const tb = t.getBoundingClientRect(), hb = t.querySelector("h3").getBoundingClientRect(), kb = t.querySelector(".k").getBoundingClientRect(), rb2 = t.querySelector(".row").getBoundingClientRect();
-          ruleBoxes.push({key, bout: bt ? bt.getBoundingClientRect().bottom : null, st: t.scrollTop + (t.querySelector('[data-b="tip-rules"]') ? t.querySelector('[data-b="tip-rules"]').scrollTop : 0), rules: !!t.querySelector('[data-b="tip-rules"]'), tTop: tb.top, tBottom: tb.bottom, kTop: kb.top, hTop: hb.top, hBottom: hb.bottom, rowBottom: rb2.bottom, H: innerHeight});
+          ruleBoxes.push({key, bout: bt ? bt.getBoundingClientRect().bottom : null, st: t.scrollTop + (t.querySelector('[data-b="tip-rules"]') ? t.querySelector('[data-b="tip-rules"]').scrollTop : 0), rules: !!t.querySelector('[data-b="tip-rules"]'), rh: (t.querySelector('[data-b="tip-rules"]') || {}).clientHeight || 0, rs: (t.querySelector('[data-b="tip-rules"]') || {}).scrollHeight || 0, tTop: tb.top, tBottom: tb.bottom, kTop: kb.top, hTop: hb.top, hBottom: hb.bottom, rowBottom: rb2.bottom, H: innerHeight});
           t.querySelector('[data-b="tip-rule-open"]').click(); await tick(); }
       }
       if(mode === "off" && !off){ off = true; document.querySelector('[data-b="tip-off"]').click(); }
@@ -744,6 +744,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     tipBoxes(r);
     (r.ruleBoxes || []).forEach(b => { if(b.st > 0 || b.hTop < b.tTop || b.kTop < b.tTop || b.tTop < 0 || b.rowBottom > b.tBottom + 1) bad.push("the " + b.key + " tip, opened with Rule, hides its FIRST TIME label or heading (J164) " + JSON.stringify(b)); });
     (r.ruleBoxes || []).forEach(b => { if(b.bout != null && b.tTop < b.bout + 6) bad.push("the " + b.key + " tip, opened with Rule, is not 6 px clear of the bout header (J175) " + JSON.stringify({tTop: b.tTop, bout: b.bout})); });
+    (r.ruleBoxes || []).forEach(b => { if(b.rules && b.rh < Math.min(48, b.rs)) bad.push("the " + b.key + " tip, opened with Rule, shows " + b.rh + " px of its " + b.rs + " px of rules (J187)"); });
     if(!(r.ruleBoxes || []).length) bad.push("no tip was opened with Rule (J164)");
     await need('[data-b="word"]', "the game ends in a result frame");
     const field = await page.evaluate(h => ({ games: JSON.stringify(window.DawnUICircuitView.store()).includes(window.__first.pick.seed), tut: localStorage.getItem("dawnui.tut." + h) }), HERO);

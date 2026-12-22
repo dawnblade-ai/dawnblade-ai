@@ -207,6 +207,9 @@ function model(p, view, ui){
   if(m.secondary && (m.secondary.actions || []).some(function(a){ return a.t === "promptConfirm"; })) m.secondary.hold = HOLD_MS;
   /* J44 (v7.79): a hand card drawn this turn wears DRAWN, so a "draw, then put one back" shows which card just came in.
      `view.fresh` is the table's own set of this seat's uids that entered the hand since its turn began (ui/table.js). */
+  /* J189 (user, 2026-12-22): two Spectral Shields look the same in a picker, so the card that IS the attack in flight says so */
+  var link = view.pend && view.pend.card && view.pend.card.uid;
+  if(link != null) m.items.forEach(function(it){ var c = it.card; if(!it.sub && c && c.uid != null && !c.hidden && String(c.uid) === String(link)){ it.sub = "ON THE CHAIN"; it.chain = true; } });
   if(view.fresh && view.fresh.size) m.items.forEach(function(it){ var c = it.card; if(c && c.uid != null && !c.hidden && view.fresh.has(String(c.uid))) it.fresh = true; });
   /* a mode that speaks of your hand ("top or bottom", then a card from your hand) shows the cards drawn this turn above its modes */
   if(m.layout === "modes" && !m.waiting && (view.freshCards || []).length &&
@@ -247,7 +250,7 @@ function CardTile(p){
     ${it.num ? html`<span class="sh-num">${it.num}</span>` : null}
     ${it.fresh ? html`<span class="sh-fresh" data-b=${"fresh-" + it.i}>DRAWN</span>` : null}
     <span class="sh-nm">${it.name}</span>
-    ${it.sub ? html`<span class="sh-sub">${it.sub}</span>` : null}
+    ${it.sub ? html`<span class=${"sh-sub" + (it.chain ? " chain" : "")}>${it.sub}</span>` : null}
     ${it.selected ? html`<span class="sh-tick" aria-hidden="true">✓</span>` : null}
   </button>`;
 }

@@ -227,6 +227,8 @@ html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:
 .cd.refused{box-shadow:var(--e2),0 0 0 2px var(--refused)}
 .peek .reason{position:absolute;left:0;bottom:0;transform:translateX(-50%)}
 .peek.l .reason{transform:none}
+/* R32 (J131/J182): Quick pay's one line. It wraps (the refusal chip never does), sits above the card tray and takes no tap */
+.qpnote{position:absolute;left:50%;bottom:calc(var(--h-hub) + var(--h-hand) + 10px);transform:translateX(-50%);z-index:78;pointer-events:none;width:max-content;max-width:min(360px,calc(100% - 24px));padding:8px 12px;border-radius:10px;border:1px solid var(--brass-lo);background:var(--mat-3);color:var(--ink-0);font:600 14px/19px var(--f-text);text-align:center;box-shadow:var(--e2)}
 /* REORDER (ALPHA §5): two arrows over the selected hand card's name, 44 px targets; the plate itself lets touches through */
 .ord{position:absolute;left:0;bottom:34px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
 .ord.l{transform:none}

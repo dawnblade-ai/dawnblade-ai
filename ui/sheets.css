@@ -39,6 +39,7 @@
 .sh-tile:active{transform:scale(.96)}
 .sh-nm{display:block;margin-top:4px;font:var(--t-label);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-1);white-space:normal}
 .sh-sub{display:block;font:var(--t-label);color:var(--ink-2)}
+.sh-sub.chain{color:var(--brass-hi);font-weight:800}
 .sh-tick{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--ink-0);color:var(--ink-inv);font:800 14px/22px var(--f-display);text-align:center}
 .sh-cardtx{flex:none;margin:8px 0 0;padding:8px 10px;max-height:96px;overflow-y:auto;border-radius:8px;background:rgba(255,255,255,.06);font:var(--t-small);color:var(--ink-1)}
 .sh-cardtx p{margin:0 0 4px}.sh-cardtx p:last-child{margin:0}

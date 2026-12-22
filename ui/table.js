@@ -240,6 +240,7 @@ function Table(p){
     ${selI >= 0 && !m.ref ? plate(selI, html`${ord(selI, false, m.plateL)}<span class=${"name" + (m.plateL ? " l" : "")}>${railAll[selI].card.name}</span>`, m.plateL) : null}
     ${m.ref ? (at != null ? plate(at, html`${ord(at, true, false)}<span class="reason">${m.ref.text}</span>`)
       : html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`) : null}
+    ${m.note && !m.ref ? html`<div class="qpnote" data-b="quickpay-note" role="status">${m.note}</div>` : null}
     ${m.pile && SH.Pile ? (m.pile.pitch
       ? html`<${SH.Pile} pitch=${true} title=${m.pile.title} cards=${m.pitchZone} order=${m.pitchCan ? on.pitchMove : null} onDone=${m.pile.step ? on.pitchDone : null} onInspect=${on.pileInspect} onClose=${m.pile.step ? null : on.closePile}/>`
       : html`<${SH.Pile} title=${m.pile.title} cards=${m.pile.cards} note=${m.pile.note} mark=${m.pile.mark} onInspect=${on.pileInspect} onClose=${on.closePile}/>`) : null}
@@ -309,6 +310,11 @@ function Live(p){
   const pointKey = p.point != null ? String(p.point) + "|" + handSig : "";
   useEffect(() => { if(!pointKey) return; const t = setTimeout(() => { const el = root.document.querySelector(".cd.coachpt"); if(el && el.scrollIntoView) el.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); }, 120); return () => clearTimeout(t); }, [pointKey]);
   useEffect(() => { if(!ui.ref) return; const t = setTimeout(() => setUi(u => u.ref === ui.ref ? {...u, ref: null} : u), 2400); return () => clearTimeout(t); }, [ui.ref]);
+  useEffect(() => { if(!ui.note) return; const t = setTimeout(() => setUi(u => ({...u, note: null})), 6000); return () => clearTimeout(t); }, [ui.note]);
+  /* QUICK PAY IS FOUND (J131, J182: asked twice after it shipped): the first time the table plays a card by itself it says so, once per device.
+     Not under a tutorial tip: the mark is kept for the next one, so the line is never spent unseen. */
+  const sayQuickPay = () => { const F = root.DawnUIFlow; if(!F || !F.store || F.store(F.K_PAY_SAID) === "1" || root.document.querySelector('[data-b="tip"]')) return;
+    F.store(F.K_PAY_SAID, "1"); setUi(u => ({...u, note: "Quick pay played it for you. Turn it off in the Menu."})); };
   const game = root.DawnGame;
   const L = a => J.legal(state, a, me);
   /* an ATTACK says its target: a card from the hand, the arsenal or a pile, a weapon's swing, an ally's or an aura's attack (a weapon's
@@ -378,7 +384,7 @@ function Live(p){
   }
   const v = RT.memo.v;
   /* the pre-hit hold is laid over a copy (the memoized model is shared) */
-  const m = {...RT.memo.m, bout: RT.memo.m.bout.map(b => b), page: pgNow, pile: ui.pile};
+  const m = {...RT.memo.m, bout: RT.memo.m.bout.map(b => b), page: pgNow, pile: ui.pile, note: ui.note};
   /* YOUR PITCH ORDER, AT THE END OF THE TURN ONLY (judge `pitchFor`, CR 4.4.3c): the sheet opens itself at (c) and keeps the order being
      built (`ui.porder`) until Done sends it; any other time your pitch pile is only a look */
   if(m.pitchStep){ const z = v.sides[me].pitch || [], by = new Map(z.map(c => [String(c.uid), c]));
@@ -396,7 +402,7 @@ function Live(p){
     if(why) refuse(why, at); else { if(a.t === "payConfirm") RT.tipSeen(); setUi(u => ({...u, sel: null, ref: null})); } return !why; };
   /* ONE TAP LESS (REVIEW-5 #5): an exact payment plays the card after a short beat; any other tap changes the state and cancels it */
   const autoKey = m.payAuto && v.pending ? "pay:" + v.pending.card.uid + ":" + (v.sides[me].paySel || []).join(",") : null;
-  useEffect(() => { if(!autoKey) return; const t = setTimeout(() => { if(RT.memo.m && RT.memo.m.payAuto) submit({t: "payConfirm"}); }, 450); return () => clearTimeout(t); }, [autoKey]);
+  useEffect(() => { if(!autoKey) return; const t = setTimeout(() => { if(RT.memo.m && RT.memo.m.payAuto && submit({t: "payConfirm"})) sayQuickPay(); }, 450); return () => clearTimeout(t); }, [autoKey]);
   const open = (card, where) => setUi(u => ({...u, insp: {card, where}, sel: null, ref: null}));
   if(p.pager) p.pager.inspect = open;
   /* an attack that can go at more than one target needs the target said (CR 1.4.5): the one the chooser holds (the model's primary
