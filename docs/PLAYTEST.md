@@ -78,7 +78,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   won more games. File it only with a case where the pump was visible or certain.
 
 **The table**
-- Announcements pile up: the newest on top at full size, up to 4 older ones smaller below, each with a bar that empties (4 s). A
+- Announcements pile up: the newest on top at full size, up to 3 older ones smaller below, each with a bar that empties (4 s). A
   tap or a swipe closes one; a finger resting on one stops every clock. Times and count are the player's, in Menu > Fine-tune (v8.99).
 - Auto pitch and auto pass are off until switched on there. Auto pass never ends your turn and does nothing against a person.
 - An over-pitch is refused only when a pitched card was not needed in ANY order: red then blue for a cost of 3 is legal (CR 1.14.3b).
