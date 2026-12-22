@@ -552,7 +552,7 @@ test("J45: the pass button's Next line is what the judge does when both seats pa
    brass when nobody holds. Asked of the engine at every state of an AI-played game. */
 test("T12: the chain rail counts the chain and the stack; the band points at the holder", () => {
   const SPA = env.DawnSparring;
-  let st = deal("gravy", "bravo", "7"), rails = 0, stacked = 0, bands = {up: 0, down: 0};
+  let st = deal("gravy", "bravo", "7"), rails = 0, stacked = 0, rests = 0, bands = {up: 0, down: 0};
   for(let i = 0; i < 900 && !st.over && st.turn <= 6; i++){
     const h = J.waitingOn(st), m = modelOf(st), v = env.DawnView.view(st, 0);
     const ids = new Set((v.chainCards || []).map(e => (e.card || e).uid));
@@ -572,9 +572,14 @@ test("T12: the chain rail counts the chain and the stack; the band points at the
       if(h == null) assert.ok(m.band.brk);
       else { assert.strictEqual(!!m.band.up, h !== 0, "the band points at the holder"); bands[m.band.up ? "up" : "down"]++; }
     }
+    /* V2: ONE CUE at every state: the band while a chain stands, the same plate at rest; the lit half is the holder's */
+    if(m.pay) assert.strictEqual(m.cue, null); else if(m.band) assert.strictEqual(m.cue, m.band);
+    else if(h != null){ rests++; assert.ok(m.cue && m.cue.rest); assert.strictEqual(m.cue.up, h !== 0); assert.match(m.cue.word, h === 0 ? /^Your move$/ : /'s move$/); }
+    assert.strictEqual(m.lit, h);
     const a = SPA.act(st, h); st = step(st, a, h);
   }
   assert.ok(rails >= 5 && stacked >= 1, "too few rails seen (" + rails + ", " + stacked + " with a stack)");
+  assert.ok(rests > 20, "too few states at rest: " + rests);
   assert.ok(bands.up > 0 && bands.down > 0, "the band never pointed both ways: " + JSON.stringify(bands));
 });
 

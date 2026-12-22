@@ -263,6 +263,7 @@ function createAnnouncer(o){
     var n = pile ? N.noticeOf(d, function(seat){ return seatName(seat, viewer, view); }) : null; if(!n) return;
     var hook = d.kind === "hit" || d.kind === "lifegain" ? "contact" : "begin", was = b[hook], over = b.commit, h = null, big = !!(b.pose && b.pose.glimpse) && !(d.own && d.reaction);
     b[hook] = function(x){
+      if(o.onTold) o.onTold(d, n, function(seat){ return seatName(seat, viewer, view); });   /* the last act (ui/lastact.js) hears each notice as it goes up */
       h = pile.push(n, big);
       if(big && layout.room && d.kind !== "form"){   /* a change of form takes the whole table: the pile waits in the dark behind it */
         var rm = Object.assign(layout.room(), {n: pile.count(), short: pile.short(), max: tune ? tune.get("pile") : 4}), fit = N.roomFor(rm), ex = layout.extras;
@@ -427,7 +428,7 @@ function Announcer(props){
   var layer = useRef(null), mine = useRef(null), faces = useRef(null); faces.current = props.face || null;   /* the newest render's: it reads the newest state */
   useEffect(function(){
     var ctl = createAnnouncer({director: props.director, viewer: props.viewer, view: props.view, layer: layer.current, layout: props.layout,
-      onHide: props.onHide, onLand: props.onLand, onContact: props.onContact, size: props.size, tune: props.tune, face: function(n, i){ return faces.current ? faces.current(n, i) : null; }});
+      onHide: props.onHide, onLand: props.onLand, onContact: props.onContact, onTold: props.onTold, size: props.size, tune: props.tune, face: function(n, i){ return faces.current ? faces.current(n, i) : null; }});
     mine.current = ctl;
     if(props.api) props.api.current = ctl;
     if(props.onReady) props.onReady(ctl);

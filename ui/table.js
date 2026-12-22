@@ -160,16 +160,17 @@ function Marks(p){
 
 /* the stage: the card being paid for, or the link on the chain with its wall, the stack rail, earlier links; what it costs / hits for */
 function Stage(p){
-  const m = p.m, F = K.Face;
+  const m = p.m, F = K.Face, LA = root.DawnUILastAct;
   return html`<section class="centre" data-b="stage">
     <div class="atk anchor" data-anchor="chain" aria-hidden="true"><div class="cd chain" style="transform:none"></div></div>
     <div class="wall anchor long" data-anchor="wall" aria-hidden="true"><div class="cd block" style="transform:none"></div></div>
-    ${m.stage.ask ? html`<div class="ask" data-b="ask">${m.stage.ask}</div>` : html`<div class=${"pill" + (m.stage.hot ? " hot" : "")} data-b="pill">${m.stage.pill}</div>`}
+    ${m.stage.ask ? html`<div class="ask" data-b="ask">${m.stage.ask}</div>` : html`<div class=${"pill" + (m.stage.hot ? " hot" : "")} data-b="pill">${/ step$/.test(m.stage.pill) ? html`${m.stage.pill.slice(0, -5)}<span class="stp">\u00a0step</span>` : m.stage.pill}</div>`}
     ${m.links.length ? html`<div class="links" data-b="links">${m.links.map((c, i) => html`<${F} key=${c.uid || i} card=${c} cls="link" place="none" b=${"link-" + i} style=${i ? "margin-left:-22px" : undefined} on=${p.on.inspect(c, "An earlier link on the chain")}/>`)}</div>` : null}
     ${m.rail ? html`<div class="stackrail" data-b="stack"><span class="lab">Stack</span><${F} card=${m.rail.card} cls="block" place="none" tap b="stack-card" on=${p.on.inspect(m.rail.card, "On the stack · played by " + m.rail.who)}/><div class="who">${m.rail.who}<br/>${m.rail.kind}</div></div>` : null}
     ${m.crail ? html`<div class=${"crail" + (m.stage.ask ? " l" : "") + (m.crail.brk ? " brk" : "") + (m.chain && m.chain.ga && m.crail.items.length >= 4 ? " ga" : "")} data-b="crail" role="img" aria-label=${m.crail.brk || ("Chain of " + m.crail.items.length + (m.crail.note ? ", " + m.crail.note : ""))}><span class="row"><span class="tit">Chain</span>${m.crail.more ? html`<span class="cnt">×${m.crail.items.length}</span>` : null}${m.crail.items.slice(-10).map((x, i) => html`${i ? html`<i class="ln"></i>` : null}<i key=${x.n} class=${"lk" + (x.mine ? "" : " opp") + (x.isNew ? " new" : "")} data-b=${"crail-" + x.n} title=${x.name}>${x.n}</i>`)}</span>${m.crail.note ? html`<span class="nx">${m.crail.note}</span>` : null}</div>` : null}
     ${m.crail && m.crail.brk ? html`<div class="cbrk" data-b="crail-brk">${m.crail.brk}</div>` : null}
-    ${m.band ? html`<div class=${"pband" + (m.band.up ? " up" : "") + (m.band.brk ? " brk" : "")} data-b="pband" aria-hidden="true">${m.band.brk ? null : html`<svg class="ch" viewBox="0 0 24 24"><path d="M5 8l7 7 7-7"/></svg>`}<b>${m.band.word}</b>${m.band.brk ? null : html`<svg class="ch" viewBox="0 0 24 24"><path d="M5 8l7 7 7-7"/></svg>`}</div>` : null}
+    ${m.cue ? html`<div class=${"pband" + (m.cue.up ? " up" : "") + (m.cue.brk ? " brk" : "")} data-b="pband" key=${"cue" + (m.cue.brk ? "x" : m.cue.up ? "o" : "y")} role="status">${m.cue.brk ? null : html`<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 7 7-7"/></svg>`}<b>${m.cue.word}</b></div>` : null}
+    ${m.last && LA && !m.chain && !m.staged && !m.rail && !m.over ? html`<${LA.Plate} act=${m.last} me=${m.seat} on=${p.on.last}/>` : null}
     ${m.staged ? html`<div class="atk" data-b="staged"><${F} card=${m.staged.card} cls="chain staged" place="chain" tap b="staged-card" on=${p.on.inspect(m.staged.card, "Being played")}><span class="costring">${m.staged.need}</span><//></div>` : null}
     ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "") + (m.chain.lone ? " lone" : "")} data-b="attack"><${F} card=${m.chain.card} pow=${m.chain.pow} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/>${m.chain.ga ? html`<span class="gatag" data-b="goagain">Go again</span>` : null}${m.chain.onHit ? html`<button class="onhit" data-tap data-b="onhit" aria-label="What happens if this hits" onClick=${p.on.onHit}><span>On hit${m.chain.onHit.n > 1 ? " ×" + m.chain.onHit.n : ""}</span></button>` : null}</div>` : null}
     ${m.wall.length ? html`<div class=${"wall" + (m.wall.length > 2 ? " long" : "")} data-b="wall" style=${"--wn:" + m.wall.length}>${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls=${"block blk" + (m.wallAct && m.wallAct[c.uid] ? " " + m.wallAct[c.uid] : "")} place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.wall(c)}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
@@ -217,12 +218,12 @@ function Table(p){
      way the F4 sit-down shows them; the one whose turn it is burns brighter (opacity only). Public faces only: nothing hidden is hinted. */
   const duel = html`<div class="duel" aria-hidden="true" data-b="duel">${[1, 0].map(i => { const s = m.bout[i]; return s.art ? html`<i key=${i} class=${"d " + (i ? "o" : "y") + (s.turn ? " turn" : "")} data-b=${"duel-" + (i ? "opp" : "you")} style=${"background-image:url(" + s.art + ")"}></i>` : null; })}</div>`;
   const tablePage = html`<main class="world" data-b="world">${duel}
-      <section class="half opp" data-b="opp-half">
+      <section class=${"half opp" + (m.lit === 1 - m.seat ? " lit" : "")} data-b="opp-half">
         <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" on=${on}/><div class="hf" data-b="their-hand">${Array.from({length: m.opp.handN}, () => html`<${B} cls="hb"/>`)}</div></div>
         <${Arena} h=${m.opp} who="opp" on=${on}/>
       </section>
       <${Stage} m=${m} on=${on}/>
-      <section class="half you" data-b="you-half">
+      <section class=${"half you" + (m.lit === m.seat ? " lit" : "")} data-b="you-half">
         <${Arena} h=${m.you} who="you" on=${on} point=${m.point}/>
         <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" on=${on}/></div>
       </section>
@@ -275,7 +276,7 @@ function Live(p){
   const bump = (st2 => () => st2[1](n => n + 1))(useState(0));
   const ref = useRef(null);
   if(!ref.current){
-    const r = ref.current = {sl: 0, memo: null, medalKey: null, medalTimer: null, restMedal: null, holds: [[], []], rects: new Map(), api: {current: null}, buffer: [], hear: null, dir: null, layout: null, sub: null};
+    const r = ref.current = {sl: 0, memo: null, medalKey: null, medalTimer: null, restMedal: null, holds: [[], []], rects: new Map(), last: {act: null, atk: null}, api: {current: null}, buffer: [], hear: null, dir: null, layout: null, sub: null};
     /* ONE director for the whole app when the router has made one (its speed setting then reaches the table's beats) */
     /* the paying hint ("Tap a card in your hand to pitch it") shows for a player's first three games (a per-viewer convenience: no storage, no hint is fine) */
     const tipKey = "dawn.tip.pay", tipN = () => { try { return +root.localStorage.getItem(tipKey) || 0; } catch(e){ return 0; } };
@@ -404,7 +405,7 @@ function Live(p){
   }
   const v = RT.memo.v;
   /* the pre-hit hold is laid over a copy (the memoized model is shared) */
-  const m = {...RT.memo.m, bout: RT.memo.m.bout.map(b => b), page: pgNow, pile: ui.pile, note: ui.note};
+  const m = {...RT.memo.m, bout: RT.memo.m.bout.map(b => b), page: pgNow, pile: ui.pile, note: ui.note, last: RT.last.act};
   /* YOUR PITCH ORDER, AT THE END OF THE TURN ONLY (judge `pitchFor`, CR 4.4.3c): the sheet opens itself at (c) and keeps the order being
      built (`ui.porder`) until Done sends it; any other time your pitch pile is only a look */
   if(m.pitchStep){ const z = v.sides[me].pitch || [], by = new Map(z.map(c => [String(c.uid), c]));
@@ -457,6 +458,8 @@ function Live(p){
       setUi(u => ({...u, sel: {uid: x.card.uid, from: x.from}, ref: null}));
     }, () => open(x.card, x.from === "arsenal" && x.card && x.card._faceUp ? "Your arsenal, face up" : RAIL_WHERE[x.from] || "Yours")),   /* J49 */
     inspect: (card, where) => press(() => open(card, where), null),
+    /* the last act's card, opened by a tap or a hold (a card nobody may name has none) */
+    last: card => card && card.name ? press(() => open(card, "The last play"), () => open(card, "The last play")) : null,
     /* J37: the ON HIT chip opens the cards that put a "when this hits" clause on the link (a pile sheet, each card opens on a tap); a
        clause no seen card accounts for is said in words */
     onHit: e => { if(e && e.stopPropagation) e.stopPropagation(); const oh = m.chain && m.chain.onHit; if(!oh) return;
@@ -520,6 +523,7 @@ function Live(p){
     face: faceNamed,
     director: RT.dir, viewer: me, view: {names: s.names.map(firstName)}, layout: RT.layout, api: RT.api, size: {w: 393, h: 660}, tune: root.DawnUITune,
     onHide: (uid, hide) => { const st0 = dom.querySelector(".stage"), e = st0 && st0.querySelector('[data-uid="' + uid + '"]'); if(e) e.style.visibility = hide ? "hidden" : ""; },
+    onTold: (d, n, name) => { const LA = root.DawnUILastAct, x = LA ? LA.fold(RT.last, d, n, name) : RT.last; if(x !== RT.last){ RT.last = x; bump(); } },
     onContact: d => { if(d.kind === "hit" || d.kind === "ko") release(d); },
     onLand: d => {
       if(d.kind === "lifegain" || d.kind === "hit" || d.kind === "ko") release(d);

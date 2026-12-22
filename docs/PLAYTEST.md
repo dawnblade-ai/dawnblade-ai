@@ -97,6 +97,8 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - Blaze: it often opens with Turn to Mindfire or Cindering Foresight, because arcane damage cannot be blocked (v8.90).
 - A damage number is named only when it holds on three deals of the hidden cards; otherwise the words say "can land more damage"
   (v8.94). A number that is off because of hidden cards is not a bug. A number that is off when nothing hidden matters is one.
+- The card in the middle of an empty table is the LAST play, already over (v9.00). It is not on the chain and it leaves when a card is played.
+- The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
 ## THE ROUND NOTE (CEO threads fill this in; nothing else is pasted)
 

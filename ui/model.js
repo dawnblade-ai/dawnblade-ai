@@ -291,7 +291,7 @@ function model(v, ctx){
         note: shut ? null : top ? top + " resolves first" : n + " links",
         brk: shut ? "Chain closes: " + items.map((x, i) => i + 1).reverse().join(", ").replace(/, (\d+)$/, ", then $1") : null};
     }
-    band = shut ? {brk: true, word: "Chain closing"} : {up: ctx.holder !== me, word: ctx.holder === me ? "Your priority" : foe + "'s priority"};
+    band = shut ? {brk: true, word: "Chain closing"} : {up: ctx.holder !== me, word: ctx.holder === me ? "Your priority" : "Their priority"};
   }
   /* YOUR BLOCKER'S ABILITY, FROM THE WALL (tester J6: Rally the Coast Guard's "Discard a card: This gets +3{d}" had no tap once its
      block was declared): a wall card `handAct` can activate lights; a tap selects it, the primary names it */
@@ -370,6 +370,9 @@ function model(v, ctx){
   /* J34: the primary breathes while the move is yours (your priority, an enabled primary) — the table's `.prio` */
   primary.prio = mine && !primary.disabled && !v.over;
 
+  /* WHOSE MOVE (V2): one cue in one place at every moment of the game: the chain's priority band while a chain or a stack stands, else the
+     same plate at rest, with their name (on a chain a long name ran under the card); and the half that can act is lit. None while a payment is open (the stage says it) or the game is over. */
+  const cue = v.over || pay ? null : band || (ctx.holder == null ? null : {rest: true, up: ctx.holder !== me, word: ctx.holder === me ? "Your move" : foe + "'s move"});
   const stage = defending ? {ask: "Any blocks?"} : pitchStep ? {ask: "Pitch order?"} : arsStep ? {ask: "Arsenal?"} : {pill: pay ? "Paying" : pillOf(v), hot: !!pay || v.step === "reaction"};
 
   return {
@@ -381,7 +384,7 @@ function model(v, ctx){
     bout: [bout(you, me), bout(opp, 1 - me)].map((x, i) => { const d = chain && hit && hit.kind === "hit" && !hit.dealt && hit.n > 0 && (chain.mine ? 1 : 0) === i,
       max = (i ? opp : you).maxHp || 1; return d ? {...x, threat: {at: Math.max(0, x.life - hit.n) / max, w: Math.min(hit.n, x.life) / max}} : x; }),
     medal: {n: v.turn, mine: v.turnPlayer === me},
-    stage, primary, staged, chain, hit, wall, wallAct, mineWall, rail, links, crail, band, targets, routes,
+    stage, primary, staged, chain, hit, wall, wallAct, mineWall, rail, links, crail, band, cue, lit: v.over ? null : ctx.holder, targets, routes,
     menu: !!ui.menu,
     opp: half(opp, false), you: half(you, true), hand, xtra,
     selUid: sel ? sel.uid : selArs ? selArs.uid : null,

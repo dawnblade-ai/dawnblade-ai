@@ -1,3 +1,10 @@
+## v9.00 — V2, the table at rest
+
+- **The last play stays in the middle of the table** until the next one: who, the card, and what came of it ("DORINTHEA · SWINGS FOR 3 / DAWNBLADE / YOU −3", "BLOCKED", or what its text did). It used to be dark and empty once the notice had gone. Tap it to read the card. It leaves the moment a card is played.
+- **One cue says whose move it is,** always in the same place (the lower right of the centre), in that player's colour: YOUR MOVE or KAYO'S MOVE, and YOUR or THEIR PRIORITY on a chain. It replaces the red band, which notices could cover and which had no words on a short phone.
+- **The half that can act is lit** from the centre line; the other stays dark. The rings on the life bar and the button no longer flash: only the cue moves.
+- GO AGAIN no longer touches the step marker: beside it the marker says ATTACK, not ATTACK STEP.
+
 ## v8.99 — V1, announcements that pile up, settings to tune the table, art ready early
 
 - **Announcements stack (user, 2026-12-22).** The newest is on top at full size; older ones shrink and move down, up to 4 at once, **each with its own bar that empties** as its time runs out (4 s). Your own plays are told too.

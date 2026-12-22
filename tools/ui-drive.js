@@ -1832,6 +1832,20 @@ async function runPlay(pw, browser, engine, opts){
         if(!(Math.max(...d.op) > Math.min(...d.op) + 0.05) || Math.max(...d.op) > 0.3) res.bad.push(`play: the duel's opacities ${d.op.join("/")} (lit > dim, lit <= .3)`);
         if(d.pe.some(x => x !== "none") || d.hitDuel) res.bad.push("play: the duel takes a tap");
       } }
+    /* V2 THE TABLE AT REST: watched for the whole game. The last act stands only in an empty stage, inside it, off every permanent, the marker and
+       the cue, with no word cut; the cue is off the figures and the permanents; GO AGAIN is off the marker */
+    await P.evaluate(() => { const o = window.__rest = { bad: {}, plates: 0, cues: 0 }, q = x => [...document.querySelectorAll(x)], bx = e => e.getBoundingClientRect();
+      const hit = (a, b) => b.width && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1, note = k => { o.bad[k] = (o.bad[k] || 0) + 1; };
+      setInterval(() => { const st = DawnUIApp.session().state(), c0 = q('[data-b="stage"]')[0]; if(!c0) return;
+        const C = bx(c0), L = q('[data-b="last"]')[0], cue = q('[data-b="pband"]')[0], tag = q('[data-b="goagain"]')[0], pill = q('[data-b="pill"]')[0];
+        const inside = e => bx(e).top >= C.top - 1 && bx(e).bottom <= C.bottom + 1;
+        if(L){ o.plates++; if(!inside(L)) note("the last act leaves the stage"); if(q('[data-b="attack"],[data-b="staged"],[data-b="stack"]').length) note("the last act beside a card in the stage");
+          q('.arenahit,[data-b="pill"],[data-b="pband"]').forEach(e => { if(hit(bx(L), bx(e))) note("the last act covers " + e.dataset.b); });
+          q(".last small,.last b,.last .lr").forEach(e => { if(e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3) note("the last act cuts: " + e.textContent); }); }
+        if(cue){ o.cues++; if(!inside(cue)) note("the cue leaves the stage"); q('.centre .hit .n,.centre .hit .eq,.arenahit,.onhit span').forEach(e => { if(hit(bx(cue), bx(e))) note("the cue covers " + (e.dataset.b || e.className || e.tagName)); }); 
+          q('.wall:not(.anchor) .cd,[data-b="attack-card"]').forEach(e => { const x = bx(e), k = bx(cue); if(hit(k, x) && Math.min(k.right, x.right) - Math.max(k.left, x.left) > 12) note("the cue's words run under " + e.dataset.b); }); }
+        if(tag && pill && hit(bx(tag), bx(pill))) note("GO AGAIN touches the marker");
+      }, 120); });
     const ownTurns = [], lives = [], did = { defended: 0, arsenal: 0, reaction: 0, sheets: 0, pitch: 0 }; let medalTurn = 0, medalAt = 0; const medalBad = new Set(); const trace = []; let refusals = 0, taps = 0, lastTurn = 0, idle = 0, same = 0, lastSeq = -1, started = Date.now();
     const snap = () => P.evaluate(() => { const s = DawnUIApp.session(), st = s.state(); return { turn: st.turn, step: st.step, phase: st.phase, over: !!st.over, hp: [st.sides[0].hp, st.sides[1].hp], busy: s.local.busy(), tp: st.turnPlayer, seq: s.local.seq() }; });
     const click = async loc => { try { await loc.click({ timeout: 1500 }); taps++; return true; } catch(e){ return false; } };
@@ -1933,6 +1947,9 @@ async function runPlay(pw, browser, engine, opts){
          with the Steady policy a few remain at a turn's start (the first draw's clones, a new hand's layout). An open item for the CEO. */
       if(mx > 34) res.notes.push(`(${over} frame(s) over 34 ms are reported, not gated)`);
     }
+    { const rest = await P.evaluate(() => window.__rest);
+      Object.keys(rest.bad).forEach(k => res.bad.push(`rest: ${k} (${rest.bad[k]} looks)`));
+      if(!rest.cues) res.bad.push("rest: no cue was ever shown"); if(!rest.plates) res.notes.push("rest: no last act was seen"); else res.notes.push(`rest: ${rest.plates} plates, ${rest.cues} cues`); }
     const events = await P.evaluate(() => DawnUIApp.session().events());
     const bad = events.filter(e => e.t === "policy-refused" || e.t === "stalled");
     bad.forEach(e => res.bad.push("play: session event " + JSON.stringify(e)));

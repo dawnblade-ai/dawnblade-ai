@@ -68,6 +68,10 @@ that game is best (it carries the game's replay); a line number in chat works to
   offline. The price: a release shows up on the visit AFTER the one where you first open it (the open game is never swapped
   mid-match). CEO default, you may overrule (the other choice was a "new version — reload?" banner).
 
+- **The red "your priority" band is now a small plate (V2, v9.00)** — it sits at the lower right of the centre, green for you and purple
+  for them, and that half of the table lights up. The red band was hidden by notices and had no words on a short phone. CEO default, you
+  may overrule (the other choice: the red band back over the chain).
+
 - **The chain picker (J43/J45)** — the CEO picked **A + B** (2026-12-16): a numbered rail across the top of the centre that shows
   how long the chain is and which card resolves first (J45), plus a red arrow band that points at whoever holds priority (J43).
   Built in v8.50 (line 7 above). Want to see the options anyway? https://dawnblade-ai.github.io/dawnblade-ai/docs/crescendo/mockups/table-12-chain.html
