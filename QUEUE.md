@@ -1,20 +1,20 @@
-## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 186 — R35, 2026-12-22, at v8.98)
+## HANDOFF — START HERE (THE VISUAL CHAPTER, HANDOFF 187 — V1, 2026-12-22, at v8.99)
 
-**MODEL: sonnet · EFFORT: medium · NOW: R36 = THE LOOK-BACK, the W1 bar re-measured, and the first REGRESSION round. Measuring and small UI fixes only: no engine, parser, AI or server code.**
-- **The bar:** ALPHA-TIMELINE.md "W1 EXIT BAR" (~:192, and the R10 row ~:328 for the last verdict, v8.70). Run each row's own command, write met / not met with the number. Rows that cannot go green by more of the same: the PILOT verdicts (16 at v8.70, each measured in PILOT-1..9) and J106's pump family (four cuts, none won; LESSONS.md "PILOT-9"). CEO proposal, needs the user's word: both count as met once MEASURED. The iPhone lines need the user's hands (docs/TESTER-JOB-AID.md).
-- **The look-back, R31 to R35 (v8.94 to v8.98):** five releases; open each changed screen at 375x548, 390x699 and 393x852 and check nothing shrank or collides.
-- **One probe, a possible real bug:** `TUT_HERO=arakni FLOW_VP=375x548 node tools/ui-flow-drive.js --chromium-only --only modes --mode tutorial` fails about half its runs, "the pitch tip never showed" (`tools/ui-flow-drive.js:742`): 4 of 8 on v8.97, 4 of 8 on v8.98 (two of those 8 also said "the arsenal tip never showed"; not seen in v8.97's 8). Never at 393x852 (2 runs), WebKit passed its one run. Find out whether the drive outruns the tip or a short phone really never teaches paying. If it is the page and lives in `ui/`, fix it here.
-- **REGRESSION round** for Gemini: this handoff's relay asks for round 33 as REGRESSION on v8.98; score it here.
+**MODEL: opus · EFFORT: medium · NOW: V2 = THE TABLE AT REST (ALPHA-TIMELINE.md PART 8, the plan and the test every visual step passes). UI only: no engine, parser, AI or server code.**
+- **The problem, from shots at 375x548 and 393x852:** between plays the middle of the table is dark and empty; nothing says what the last play did once its notice has gone; the GO AGAIN plate touches the step pill on the chain (`.pill` ui/table.css:109, `data-b="pill"` in ui/table.js).
+- **Build:** the last act stays small in the centre until the next one (who, what, result: the words are already in `N.noticeOf`, ui/notices.js; the card in the bout); the arena that can act is lit, the other dimmed; one "your move" cue, not three. Nothing may cover a permanent, and it must leave when a chain opens.
+- **Room is tight:** each ui/*.js stays under 60 KB (ui/director.js and ui/table.js are at ~58 KB: put new code in its own file, as ui/notices.js); the visit budget is `node tools/weight.js`.
+- **Look with:** `tools/ui-drive.js --only states|tune`, `UI_VP=375x548`; open the SHOTS. Run `panfps` alone: beside four other drives it reads 33 ms p95 instead of 16.8. WebKit drives: at most three at once (`mat` takes 3 to 6 minutes a size; background).
 
-**THEN:** D1/D2, the multiplayer DESIGN (PART 5; nothing launches), only on the user's "go multiplayer" (opus · high). With no word: the worst row the bar re-measure finds.
+**THEN:** V3 = the hit (opus · medium), PART 8's order. A report from the user goes first. D1/D2 multiplayer design only on "go multiplayer".
 
-**v8.98 ✅ (R35):** J184 J180 J183 J185 J122 J123, words only (`forAction`, `resWords` in engine/sparring.js; `costOf`'s `d.made`/`d.spent` feed `ui/review.js` `costWords`). J185's "big and small mistakes look different" was NOT built (an idea, below).
-Gate: 5561 pass / 0 fail / 5 skipped, scenes 179/0, fairness clean, livecheck ALL PASS, server 544. Read v8.98's playtest verdict in the inbox.
-**INBOX:** open `seen` is 5: J182 (answered R31/R32; close when the user has seen the Quick pay line) · J166 J106 (carried) · J29 J17 (the user's; MATCHUPS.md answers J29, J17 = hero draft, M15).
-**CADENCE:** R31 and R35 = engine 2 of 3; the look-back comes early (R36), with the bar. The Coach's words rest now.
-**GEMINI:** rounds 30 (PRO, v8.94), 31 (NEWBIE, v8.95), 32 (REGULAR, v8.97) and 33 (REGRESSION, v8.98) are out. Standing rules: `docs/PLAYTEST.md` (main); a relay pastes only its ROUND NOTE. A `link` seed and a `sweep` seed deal DIFFERENT hands.
-**Known, unscheduled:** `tools/ui-circuit-drive.js:184` fails on v8.96 too ("daily-loss buttons": the drive expects no "Review the game" button). With the Coach on in a practice match its card covers the foe's hand count and tokens on your turn (the LAYOUT idea below). A new coach-check in a drive must `settle` before reading the "more" label (preact effects land after a frame).
-**Small leftovers:** Gravy T1 `Play Battalion Barque | laKeep` (check `laGoneTo` for Golden Tipple, engine/sparring.js ~2760) · `tools/hitprobe.js` (HANDOFF 182, archived) · `tools/ui-flow-drive.js` at 393x660 and F3/F8 fail on the untouched base too (mock drift, HANDOFF 177/181, archived) · `tools/ui-drive.js --only states` needs more than 550 s for both engines (run it in the background).
+**v8.99 ✅ (V1):** announcements pile up, each with its own bar; tap or swipe closes one (J196); Fine-tune (ui/tune.js); both decks' art before the match (ui/art.js); counters on table cards (J195); Arakni's change of form (J197); over-pitch shown on the page (the rule was right, CR 1.14.3b); an ability with a cost told once.
+Gate: 5589 pass / 0 fail / 5 skipped, scenes 179/0, fairness clean, livecheck ALL PASS, server 546. Page drives on Chromium and WebKit pass at the four sizes, but for the known two below. Census: 17 heroes in the real page at 390x699 and 375x548, clean (`probes/census.js`).
+**INBOX:** open `seen` is 5: J182 (answered; close when the user has seen the Quick pay line) · J166 J106 (carried; J106's pump family is closed by the user's "in the green") · J29 J17 (the user's; MATCHUPS.md answers J29, J17 = hero draft, M15).
+**CARRIED FROM R36 (never run; do it as V6 or any small thread):** the look-back over v8.94 to v8.98 at 375x548, 390x699, 393x852 · score Gemini's round 33 (REGRESSION on v8.98) and round 34 (v8.99) from the inbox · the pitch-tip probe: `TUT_HERO=arakni FLOW_VP=375x548 node tools/ui-flow-drive.js --chromium-only --only modes --mode tutorial` fails about half its runs, "the pitch tip never showed" (`tools/ui-flow-drive.js:742`); does the drive outrun the tip, or does a short phone never teach paying?
+**CADENCE:** V1 done; one step a thread; every third release is a look-back by shots.
+**GEMINI:** rounds 30 to 33 are out; round 34 (v8.99) goes with this relay. Standing rules: `docs/PLAYTEST.md` (main); a relay pastes only its ROUND NOTE. A `link` seed and a `sweep` seed deal DIFFERENT hands.
+**Known, unscheduled:** `tools/ui-circuit-drive.js:184` ("daily-loss buttons": the drive expects no "Review the game" button) fails on v8.96 too · `tools/ui-flow-drive.js` at 393x660 and F3/F8 fail on the untouched base (mock drift, HANDOFF 177/181, archived) · with the Coach on, its card covers the foe's hand count and tokens on your turn (V5) · a new coach-check in a drive must `settle` before reading the "more" label · `tools/hitprobe.js` (HANDOFF 182, archived) · Gravy T1 `Play Battalion Barque | laKeep` (engine/sparring.js ~2760; the AI is closed unless a player reports it).
 
 **Leftovers (small scenes, any thread):** P12 witness ✅ v8.69 (next: P12c, an attack's own conditional pump, see the v8.69 line). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;
 Booze!'s boo on leaving and its start-of-turn destroy; Stand Strong's Confidence token doing its job.
@@ -24,7 +24,6 @@ hit, Drop the Anchor's tap, Release the Tension's no-arsenal-reactions, Widowmak
 P9 judge: Mage Master Boots' go again on the NEXT non-attack action; Path of Same Ends' instant with the arcane soaked; Carrion Crown
 refused with no ally in hand. P8 judge: Condemn to Slaughter's aura trade, Sigil of Silphidae, Malefic Incantation at 0 verse, Pick Up
 the Point / Up Sticks and Run retrieving a dagger.
-RUN ORDER: … P19d ✅ (v8.51) → PILOT-2 ✅ (v8.52) → PILOT-3 ✅ (no release) → PILOT-4 ✅ (no release; PILOT 22 -> 19) → W1's last sprint (cut, nothing pushed) → R0 P19e ✅ (v8.53) → S1 ✅ (e3429e3) → Gemini shield ✅ (v8.54) → R1 PILOT-5 ✅ (v8.55, wallNow; Bravo left) → R2 PILOT-6 ✅ (no release; gear counter) → R3 PILOT-7 ✅ (no release) → S2 cache ✅ (v8.56) → R4 P19f ✅ (v8.57) → DBR ✅ (v8.58) → R5 PILOT-8 ✅ half (v8.59, on-hit) → S3 ✅ (v8.60) → R6 ✅ (v8.61) → R7 PILOT-9 ✅ (no release) → **R8 P19g** (regular) → S4 pool diet → S5 database census + sweep → S6 hosting-ready → R9 scenes → R10 P17b → R11 tutorial gaps.
 **The standing rulings (user, 2026-12-12; `docs/ALPHA.md`, PART 5):** no ranked or multiplayer launch yet; polish single player; the
 Dummy is gone from play.html; every hero gets a tutorial.
 
@@ -37,7 +36,7 @@ record in state, so the oracle can judge arcane and damage both ways · the tuto
 **FIRST, EVERY SESSION:** `node tools/reports.js --status new` (older notes, from handoff 150: J71 wontfix, the playtest wiring check; J69's three asks all shipped v8.62: mark J69 `fixed` once the user has seen it). Open `seen`: J17 (draft = M15), J29 (MATCHUPS.md
 answers it; mark `fixed` once the user has seen it), J43+J45 (built v8.50, P18; mark `fixed` once the tester has seen job-aid line 7), J8 J11 J21.
 J8, J33–J39, J53, J54, J55, J57, J58 are `fixed` and waiting for the tester. Not yet tried on a real iPhone: the iOS keyboard fix, the Field's two-way scroll, the sideboard guide.
-**State:** live = `git show origin/main:index.html | grep -m1 'APP_VER ='`. WIRE_V 63, DATA_VER sage-v20, LOBBY_V 5. Server v8.98 (version 544). USER RULINGS: `docs/ALPHA.md` §1.
+**State:** live = `git show origin/main:index.html | grep -m1 'APP_VER ='`. WIRE_V 63, DATA_VER sage-v20, LOBBY_V 5. Server v8.99 (version 546). USER RULINGS: `docs/ALPHA.md` §1.
 
 **TOOLBOX.** **Ship:** `git push origin <sha>:main`; `node tools/supabase-deploy.js --dry-run`, then for real; commit DEPLOYED.json;
 `node tools/supabase-bundle.js --check`; `node tools/livecheck.js`, which fails until Pages serves the new APP_VER (poll the page first).

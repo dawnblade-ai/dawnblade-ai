@@ -358,6 +358,38 @@ they do not count toward the look-back cadence. Gemini's lens on a slim release:
 **Branch cleanup (2026-12-18):** 198 old `claude/*` branches are fully contained in main and safe to delete (6 more hold unmerged, weeks-old
 work: kept). This session's push of the deletion was refused; the user can allow it, or delete them at github.com → Branches.
 
+## PART 8 — THE VISUAL CHAPTER (CEO planning session, 2026-12-22, session_013xG9xCbDuMZaT6VUNDy7jp, from v8.99)
+
+> "Don't overthink the ai 'smartness' - steer all our efforts in the visual department. I believe the card functionality and ai competence is in
+> the green. The final stage is to continue to improve the visuals. Maximize and minimize and optimize. Add in any settings that the player can
+> use to fine tune their experience such as hold time and notification time." (user, 2026-12-22)
+> "The action needs to be clearly narrated and easy to follow, when multiple things happen they need to stack down the screen and pile up, each
+> with their own timer of how long to disappear." (user, 2026-12-22)
+
+**WHAT CHANGES (CEO reading, user may overrule):** the W1 bar's PILOT rows and the J106 pump family are CLOSED (the user's "in the green"); AI,
+card and parser work starts only from a player's report. The three words order every step: **MAXIMIZE** = the moment that matters is bigger and
+clearer; **MINIMIZE** = what does not matter now steps back; **OPTIMIZE** = no wait, no dropped frame, no needless tap.
+
+**THE TEST EVERY VISUAL STEP PASSES (cheap, in this order):** a person new to FaB can say what just happened from ONE screenshot · nothing readable
+shrinks and no tap target goes under 44 px · frames hold (`panfps` p95 ≤ 16.8 ms, run ALONE: with four drives beside it, it reads 33 ms) · the first
+visit stays inside `test/weight.test.js` · it works with reduced motion and with Fine-tune at both ends · the look is judged from SHOTS a person opens
+(one sheet: 375x548, 393x852, both engines), not from a drill alone (V1's form change passed its drill with the table left dark).
+
+| # | step | word | what the player sees | model · effort |
+|---|---|---|---|---|
+| V1 ✅ v8.99 | The pile, Fine-tune, art ready early; J195 J196 J197 | all three | notices stack, each with its bar; tap or swipe closes one; ten settings; counters on cards; Arakni turns over into the new form | — |
+| **V2** | **The table at rest.** The middle of the table is dark and empty between plays, and GO AGAIN touches the step pill on the chain. Give the rest state a purpose: the last thing that happened stays small in the centre until the next (who, what, result), the two arenas light up as they matter, one clear "your move" cue. Fix the pill collision, and the red priority band ("BRIAR'S PRIORITY"), which a third notice line covers by half at 390x699 | maximize + minimize | you always know whose move it is and what the last play did | opus · medium |
+| V3 | **The hit.** A hit, a full block, a prevented hit and a lethal hit must each LOOK different at a glance: size by damage, the life number travels, a blocked attack breaks on the wall. Reuse the director's beats (`KINDS.hit`), no new assets | maximize | damage you can feel; a block that looks like a block | opus · medium |
+| V4 | **Every state change has a look** (J197's class): a census of what the engine can change that the table shows only as words or not at all (counters ✅, forms ✅; then marks, frozen or tapped permanents, intimidated cards face down, auras about to leave, gear used up), then the missing ones, commonest first | maximize | nothing changes silently | opus · medium |
+| V5 | **The crowded table.** The LAYOUT idea (user, 2026-12-19): with the Coach on, its card and the newest notice cover the foe's board. Measure how much, then fold them into two icons with an unread dot, or move the Coach's card next to your hand | minimize | the foe's board is visible while you decide | opus · medium |
+| V6 | **The match-up look-back.** Screenshot census: every hero once on each side, six fixed moments each (opening, a payment, a wall of blocks, a hit, a busy board, the result; `probes/census.js` on this branch does the first five and flags cut words, dead pictures and broken rules: all 17 heroes were clean at 390x699 and 375x548 on v8.99), read as contact sheets; fix the worst five | all three | no hero looks worse than another | sonnet · medium |
+| V7 | **Speed.** First card on screen, tap to first response, and frame times on a slowed phone (4x) at the busiest boards; cut the worst (known: the first swipe of a match stalls 45 ms in Chromium, about 117 ms in WebKit, while the side pages are built). Pros: a two-tap turn where the rules allow it (auto pitch + hold "tap" today); ask what else slows them | optimize | faster first game, no stutter late in a long one | opus · medium |
+| V8 | **Outside the match.** Title, hero select, Review and result with the same care: one contact sheet, one critic pass, one release | maximize | the first ten seconds look like the game does | sonnet · medium |
+
+**CADENCE:** one step a thread, V2 first. A report from the user goes before the step. Every third release is a look-back at the last three (shots,
+three sizes) and asks Gemini for a REGRESSION round. After V4, ask the user which of V5 to V8 they want first: it is their eye the chapter serves.
+**OPEN TO THE USER (defaults taken):** notices stay 4 s, 4 at once · auto pitch, auto pass and "All card art" (about 25 MB) are off until chosen.
+
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
 before board brute force · over-block / withhold-reaction / hold-blues-vs-arcane / cut to 40 · ranked draft order as M15 ·
@@ -386,3 +418,5 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-22 (CEO, R32 ✅, v8.95): J187, J131/J182 (Quick pay says so once), J189; the inbox cut from 44 seen rows to 12. Run order now R33 (J190) · R34 (Coach at the table) · R35 (words) · R36 (look-back) in QUEUE.md HANDOFF 184.
 2026-12-22 (CEO, R33 ✅ v8.96, R34 ✅ v8.97): J190 done (tokens apart until the row is full); the Coach comes to the practice match, off until switched on (CEO default, user may overrule). Run order now R35 (words) · R36 (look-back) in QUEUE.md HANDOFF 185.
 2026-12-22 (CEO, R35 ✅ v8.98): plainer words from the Coach and the Review (J184 J180 J183 J185 J122 J123). Next: R36 (look-back, the W1 bar re-measured, the first REGRESSION round) in QUEUE.md HANDOFF 186.
+2026-12-22 (user, opening this thread): the visual chapter, quoted at the top of PART 8. Also: "I wish we could make some kind of preload of all the card images so there is no delay" (v8.99: both decks before the match, all art as a switch) and "you can only over pitch if you can under pitch first" (checked: CR 1.14.3b, a card may be pitched only while it helps pay; the engine had it right, the page now shows it).
+2026-12-22 (user, real games via the inbox, v8.94): J195 "We need visuals for +1 counters on auras" · J196 "give us a little x or make it so we can close notices with swipes" · J197 "We still need a dramatic announcement whenever arakni changes forms" — all three built in v8.99.
