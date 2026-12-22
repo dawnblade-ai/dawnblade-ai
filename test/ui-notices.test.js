@@ -74,6 +74,13 @@ test("roomFor: alone the card stands where it always did; with company it steps 
   }
 });
 
+test("the newest sentence is never cut: a long one gets a third line, and the lines and the card under it move down by it", () => {
+  const long = "Your next Runeblade attack action card this turn will carry go again · Your next attack — if it hits, 3 Runechants are forged", r = rig();
+  r.say("OLD"); r.say(long, {fx: true}); const e = r.by(long); assert.ok(e.classes.has("long") && e.classes.has("short"));
+  assert.equal(r.p.short(), N.LONG); assert.ok(r.y(r.by("OLD")) >= N.LONG, "the older line is clear of it"); r.say("NEW"); assert.equal(r.p.short(), N.SHORT);
+  const at = {top: 60, head: 60, card: 324, floor: 520, n: 2, max: 4}; assert.equal(N.roomFor({...at, short: N.LONG}).y - N.roomFor(at).y, N.LONG - N.SHORT);
+});
+
 test("what the pile says: yours and theirs, a hit with its number, nothing the board already shows", () => {
   const name = s => s ? "BRAVO" : "YOU";
   assert.deepEqual(N.noticeOf({kind: "hit", side: 0, dmg: 3, source: "Snatch"}, name), {label: "YOU · TAKE 3", line: "SNATCH", seat: 1, n: "−3", bad: true, card: null});
@@ -97,7 +104,11 @@ test("toReader: names become you, a verb follows its person, a token's own text 
     ["draws a card · draws a card · is marked", "Draws a card ×2 · Marked"]]) assert.equal(N.toReader(a, me, foe), b);
   for(const [v, w] of [["goes", "go"], ["has", "have"], ["passes", "pass"], ["clashes", "clash"], ["loses", "lose"], ["taps", "tap"], ["carries", "carry"], ["would", "would"], ["across", "across"]])
     assert.equal(N.toReader("Gravy Bones " + v + " it", me, foe), "You " + w + " it");
-  const m = {full: "Fai", short: "Fai"}; assert.equal(N.toReader("Fai discards a card.", m, m), "Fai discards a card", "a mirror match keeps the names: nobody could tell who is who");
+  const en = {full: "Enigma, Ledger of Ancestry", short: "Enigma"};
+  assert.equal(N.toReader("Enigma looks at the top card of Enigma's deck", me, en), "Enigma looks at the top card of their deck", "the foe's name once");
+  assert.equal(N.toReader("Might created on Enigma's board", me, en), "Might created on Enigma's board", "named where it was not said yet");
+  const m = {full: "Fai", short: "Fai"}; assert.equal(N.toReader("Fai looks at Fai's deck", m, m), "Fai looks at Fai's deck");
+  assert.equal(N.toReader("Fai discards a card.", m, m), "Fai discards a card", "a mirror match keeps the names: nobody could tell who is who");
   assert.equal(N.headFor("Prism — hero power", foe), "HERO ABILITY"); assert.equal(N.headFor("Prism's hero ability", foe), "HERO ABILITY"); assert.equal(N.headFor("Prism", foe), "HERO ABILITY");
   assert.equal(N.headFor("Blossom of Spring", foe), "BLOSSOM OF SPRING"); assert.equal(N.headFor("Enigma Chimera", {full: "Enigma", short: "Enigma"}), "ENIGMA CHIMERA");
 });

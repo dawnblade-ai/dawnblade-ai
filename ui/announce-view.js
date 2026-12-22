@@ -265,7 +265,7 @@ function createAnnouncer(o){
     b[hook] = function(x){
       h = pile.push(n, big);
       if(big && layout.room && d.kind !== "form"){   /* a change of form takes the whole table: the pile waits in the dark behind it */
-        var rm = Object.assign(layout.room(), {n: pile.count(), max: tune ? tune.get("pile") : 4}), fit = N.roomFor(rm), ex = layout.extras;
+        var rm = Object.assign(layout.room(), {n: pile.count(), short: pile.short(), max: tune ? tune.get("pile") : 4}), fit = N.roomFor(rm), ex = layout.extras;
         pile.over(fit.rows);
         if(!fit.rows && pile.tall() > rm.head) fit = N.roomFor(Object.assign(rm, {n: 1, head: pile.tall(), solo: true}));
         layout.under = fit.rows || rm.solo ? fit : null; layout.extras = (b.extras || []).length;

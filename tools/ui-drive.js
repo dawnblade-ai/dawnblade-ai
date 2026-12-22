@@ -510,9 +510,16 @@ async function runStates(pw, browser, engine, vp, opts){
         tp = await P.evaluate(() => DawnUIApp.session().state().turnPlayer);
       }
       if(tp === 1 && await P.locator(".handrow .cd").count()){
-        let tapErr = ""; await P.locator('[data-b="hand-0"]').click({ timeout: 1500 }).catch(e => { tapErr = e.message.split("\n").slice(0, 5).join(" / "); });
+        /* a sheet that asks you something on their turn lies over the hand, and rightly takes the tap: answer it (as the coach would) and tap then. At pace 0
+           the computer gets there first on a slow browser (WebKit failed here on v8.98 too) */
+        const clear = () => P.evaluate(() => { const S = DawnUIApp.session(), st = S.state(); if(!document.querySelector('.sh-wrap')) return st.turnPlayer === 1 || st.over ? "ok" : "mine"; const a = DawnSparring.act(st, 0, {}); if(a) S.submit(a); return ""; });
+        for(let k = 0; k < 60 && await clear() === ""; k++) await P.waitForTimeout(100);
+        /* a finger at the card's own place, if the card is what lies there (no wait for "stable" frames: a software WebKit can go seconds without one) */
+        let tapErr = ""; { const at = await P.evaluate(() => { const e = document.querySelector('[data-b="hand-0"]'), r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, t = document.elementFromPoint(x, y);
+          return e.contains(t) ? { x, y } : { over: t && (t.getAttribute("data-b") || t.className) }; });
+          if(at.over !== undefined) tapErr = "the card is under " + at.over; else { await P.mouse.move(at.x, at.y); await P.mouse.down(); await P.waitForTimeout(40); await P.mouse.up(); } }
         /* wait for the chip itself, not for a number of ms: WebKit on a busy machine draws it later than Chromium */
-        await P.locator(".peek .reason").waitFor({ timeout: 1200 }).catch(() => {});
+        for(let k = 0; k < 40 && !(await P.evaluate(() => !!document.querySelector(".peek .reason"))); k++) await P.waitForTimeout(60);
         if(tapErr) res.notes.push("refusal tap: " + tapErr);
         const why = await P.locator(".peek .reason").innerText().catch(() => "");
         ask(why.trim().length > 3, "refusal: tapping a card on their turn showed no reason");
@@ -702,6 +709,7 @@ async function runTune(pw, browser, engine, vp, opts){
           document.querySelectorAll(".an-pile .an-n.row:not(.fx) .an-tx").forEach(e => { const b = e.querySelector("b"), s = e.querySelector("small"); o.rows = (o.rows || 0) + 1;
             if(b.scrollWidth > b.clientWidth + 1 && s.clientWidth > 80) note("a card's name is cut while its label is not", [b.textContent, s.textContent]); });
           document.querySelectorAll(".an-pile .an-n.short:not(.out) .an-nb").forEach(e => { const c = getComputedStyle(e); if(+c.opacity < 1 || c.backgroundImage !== "none") note("an older line shows through the newest notice", [c.opacity, c.backgroundImage]); });
+          document.querySelectorAll(".an-pile .an-n.head:not(.out) .an-tx b").forEach(e => { if(e.scrollHeight > e.clientHeight + 3 || e.scrollWidth > e.clientWidth + 1) note("the newest notice is cut", [e.textContent, e.scrollHeight, e.clientHeight]); });
           /* the big card, once it stands still */
           const big = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > .95 && R(e).width > 150 && !e.getAnimations({ subtree: true }).some(x => x.playState === "running"));
           big.map(R).forEach(c => { rs.forEach(r => { if(hit(c, r)) note("a notice over the big card", [r.bottom, c.top]); }); if(c.bottom > tray.top + 1) note("the big card over the hand", [c.bottom, tray.top]); });
@@ -1302,7 +1310,8 @@ async function runChannel(pw, browser, engine, vp, opts){
     await P.waitForSelector(".stage[data-state] .bout", { timeout: 15000 }); await settle(P);
     const pr = P.locator('.hub [data-b="primary"]');
     const hold = async ms => { const b = await pr.boundingBox(); await P.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await P.mouse.down();
-      await P.waitForTimeout(Math.min(ms, 250)); const mid = await pr.evaluate(e => ({ charging: e.classList.contains("charging"), w: (e.querySelector(".chfill") || {}).getBoundingClientRect ? e.querySelector(".chfill").getBoundingClientRect().width : 0 }));
+      await P.waitForTimeout(Math.min(ms, 250)); /* on a drawn frame: WebKit runs the fill off the main thread, and the page's own clock stands still until a frame asks for it */
+      const mid = await pr.evaluate(e => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok({ charging: e.classList.contains("charging"), w: (e.querySelector(".chfill") || {}).getBoundingClientRect ? e.querySelector(".chfill").getBoundingClientRect().width : 0 })))));
       await P.waitForTimeout(Math.max(0, ms - 250)); await P.mouse.up(); await P.waitForTimeout(150);
       /* J59: a press that did not fire answers "Hold" for a moment (read it here, then let it clear so later reads see the real label) */
       mid.after = (await pr.innerText()).trim(); mid.aria = await pr.getAttribute("aria-label");
@@ -1389,19 +1398,25 @@ const calm = async P => {
    events in the page, `dt` ms apart, through the pager's own handlers; the slow drags above stay on the real mouse. */
 async function flick(P, x, y, dx, o){
   o = o || {};
+  /* a flick is a FAST finger: when the machine held this one up (under 0.6 px/ms over the whole slide, the pager asks for 0.4 at the end) it was a slow drag,
+     which rightly snaps back; it is made again, never counted for or against the page */
+  for(let n = 0; n < 6; n++){
   if(!o.scrim) await calm(P);
-  await P.evaluate(([x, y, dx, steps, dt]) => new Promise(res => {
-    const el = document.elementFromPoint(x, y);
+  const from = await pageOf(P), took = await P.evaluate(([x, y, dx, steps, dt]) => new Promise(res => {
+    const el = document.elementFromPoint(x, y), t0 = performance.now();
     const ev = (t, cx, b) => new PointerEvent(t, { bubbles: true, cancelable: true, composed: true, pointerId: 77, pointerType: "touch", isPrimary: true,
       button: t === "pointermove" ? -1 : 0, buttons: b, clientX: cx, clientY: y });
     el.dispatchEvent(ev("pointerdown", x, 1));
     let k = 0;
     const tick = () => {
       k++; el.dispatchEvent(ev("pointermove", x + dx * k / steps, 1));
-      if(k < steps) setTimeout(tick, dt); else setTimeout(() => { el.dispatchEvent(ev("pointerup", x + dx, 0)); res(); }, 2);
+      if(k < steps) setTimeout(tick, dt); else setTimeout(() => { el.dispatchEvent(ev("pointerup", x + dx, 0)); res(performance.now() - t0); }, 2);
     };
     setTimeout(tick, dt);
   }), [x, y, dx, o.steps || 3, o.dt || 8]);
+  if(o.dt > 20 || Math.abs(dx) / Math.max(1, took) >= 0.6) return;   /* a caller that asked for a slow slide gets one */
+  await P.waitForTimeout(400); if(await pageOf(P) !== from) return;
+  }
 }
 async function drag(P, x, y, dx, dy, o){
   o = o || {};
@@ -1561,7 +1576,7 @@ async function runMat(pw, browser, engine, vp, opts){
       ask(await P.locator('[data-b="pad"]').count() === 1, "the rest of the bout no longer opens the pad");
       await P.keyboard.press("ArrowRight"); await P.waitForTimeout(150);
       ask(await pageOf(P) === "table", "a key turned the page under the open pad");
-      await P.locator('[data-b="pad-close"]').click({ timeout: 2000 }).catch(() => {}); await P.waitForTimeout(250);
+      await P.locator('[data-b="pad-close"]').click({ timeout: 10000 }).catch(e => res.bad.push("the pad's x could not be tapped in 10 s: " + e.message.split("\n")[0])); await P.waitForTimeout(250);
       ask(await P.locator('[data-b="pad"]').count() === 0, "the pad did not close");
       await P.keyboard.press("ArrowRight"); await land("opp", "key right");
       await P.keyboard.press("ArrowRight"); await land("opp", "key right at the end clamps");
@@ -1616,15 +1631,21 @@ async function runMat(pw, browser, engine, vp, opts){
 
     /* ---- the announcer's slab and glimpse still play over a mat page, at their usual time (BRIEF 4); nothing flies to an offscreen box ---- */
     {
-      const q = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=iyslander&foe=viserai&seed=1&first=1` + UNASKED, errors, opts.art);
-      const P3 = q.page; await P3.waitForSelector(".stage .bout", { timeout: 15000 });
-      await P3.locator('[data-b="por-you"]').click(); await settledPg(P3);
-      ask(await pageOf(P3) === "you", "announce: could not take the mat page");
-      const got = await P3.waitForFunction(() => { const sl = document.querySelector(".an-slab"), sc = document.querySelector(".an-scrim.live"); if(!sl || !sc || +getComputedStyle(sl).opacity < 0.99) return false;
-        const g = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > 0.05).map(e => e.getBoundingClientRect()).filter(r => r.right > 0 && r.left < innerWidth);
-        if(!g.length) return false;   /* the slab opens first; the glimpse card follows it into the layer */
-        return { page: DawnUIApp.pager().g.page, glimpse: true, slab: sl.textContent.trim().length > 3 }; }, null, { timeout: 25000, polling: 50 }).then(h => h.jsonValue(), () => null);
-      if(!got) res.bad.push("announce: no slab played over a mat page within 25 s");
+      /* the foe's first play can be told before a slow browser has turned the page, and nothing more comes until you answer: watch from before the tap, and deal again (three times) */
+      let q, P3, got = null;
+      for(let n = 0; n < 3 && !got; n++){
+        if(q) await q.page.close();
+        q = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=iyslander&foe=viserai&seed=1&first=1` + UNASKED, errors, opts.art);
+        P3 = q.page; await P3.waitForSelector(".stage .bout", { timeout: 15000 });
+        const seen = P3.waitForFunction(() => { const sl = document.querySelector(".an-slab"), sc = document.querySelector(".an-scrim.live"); if(!sl || !sc || +getComputedStyle(sl).opacity < 0.99) return false;
+          if(DawnUIApp.pager().g.page !== "you") return false;
+          const g = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > 0.05).map(e => e.getBoundingClientRect()).filter(r => r.right > 0 && r.left < innerWidth);
+          if(!g.length) return false;   /* the slab opens first; the glimpse card follows it into the layer */
+          return { page: "you", glimpse: true, slab: sl.textContent.trim().length > 3 }; }, null, { timeout: 12000, polling: 50 }).then(h => h.jsonValue(), () => null);
+        await P3.locator('[data-b="por-you"]').click(); got = await seen;
+        ask(await pageOf(P3) === "you", "announce: could not take the mat page");
+      }
+      if(!got) res.bad.push("announce: no slab played over a mat page in three deals");
       else { ask(got.slab, "announce: the slab over a mat page says nothing"); ask(got.glimpse, "announce: no glimpse card on screen over a mat page");
         res.notes.push("announce over the " + got.page + " page: slab" + (got.glimpse ? " + glimpse" : ""));
         /* REVIEW-3 #3: a DRAG that starts on the live scrim is a page turn, not a skip (a press that does not move is the skip: SCREENS-TABLE T5) */

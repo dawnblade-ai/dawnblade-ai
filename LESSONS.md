@@ -15310,6 +15310,10 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **A counter the engine keeps must be ON the card (J195).** The mat pages drew them, the table did not; stacking then hid the difference between a +1 and a +3 Shield. `ui/model.js` `countersOf` is the one reader, and its words are part of the stacking key.
 - **What a finger holds can leave from under it.** A resting finger stops every notice's clock and lifting it starts them again; a fifth notice or an undo takes the
   element away, its `pointerup` never comes, and every later notice would have stayed for good. The removal itself lets go (`x.lift`, ui/notices.js).
+- **Four WebKit "failures" that were the drive's (all on v8.98 too).** (1) An animation WebKit runs off the main thread reads as standing still until a frame is drawn: ask for two
+  `requestAnimationFrame`s before measuring it. (2) A synthetic flick the machine held up is a slow drag, which rightly snaps back: time it, and make it again. (3) At pace 0 the computer can open a
+  question sheet over the hand before a slow browser taps: answer it first. (4) An announcement can be over before the page has turned: watch from before the tap. And print the WHOLE call log of a
+  timed-out click: the reason ("... intercepts pointer events") is below the fifth line.
 - **A drive waits for the thing, not for a number of ms.** `states` (the refusal chip, 60 ms) and `arena` (a resize, 600 ms) failed on WebKit on the untouched v8.98 too: the page was right, the look was early. Both now poll with a deadline; the assertions are the same.
 - **A see-through plate mixes two lines while one slides out from under the other.** Fade the words, never the plate (`ui/announce.css` `an-words`).
 - **A long drive is split by screen size:** `UI_VP=393x852 node tools/ui-drive.js --only states`; four processes finish in 90 s where one needed more than 280 s.

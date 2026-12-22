@@ -4,13 +4,14 @@
 - **Close a notice (J196, user):** tap it (the × says so) or swipe it either way; only that one goes. Rest a finger on one and every clock waits.
 - **Counters on the table (J195, user):** a Spectral Shield with two +1 counters now wears a bright **+2**; verse, steam and suspense counts show too. They were only on the side pages. Two of a kind with different counters no longer share one stacked card.
 - **Arakni changes form (J197, user):** the table goes dark, the old card turns over into the new one and its name slams in, both when Arakni becomes an Agent of Chaos and when Arakni comes home. The portrait at the top is now the form Arakni is in.
-- **Clearer words.** A notice speaks to you: "You look at the top card of your deck", not "Gravy Bones looks at the top card of Gravy Bones's deck". A weapon or an ally attacks "WITH TITAN'S FIST" instead of being "played" again. "A CARD" is now ACTION, AURA, ITEM or ALLY. The same thing twice is one line, x2.
+- **Clearer words.** A notice speaks to you: "You look at the top card of your deck", not "Gravy Bones looks at the top card of Gravy Bones's deck". The other hero's name is said once: "Enigma looks at the top card of their deck". The newest notice is never cut short: a long one gets a third line. A weapon or an ally attacks "WITH TITAN'S FIST" instead of being "played" again. "A CARD" is now ACTION, AURA, ITEM or ALLY. The same thing twice is one line, x2.
 - **The bug:** a hero ability or piece of equipment with a cost was announced twice, once when chosen and once when paid. Now once, as it is paid (`engine/announce.js`).
 - **Fine-tune (Menu, or the title's Settings):** notice time, how many at once, big-card time, hold to act (from a tap to 1.5 s), hold to read a card, auto pitch, auto pass, all card art, and a reset. The defaults are today's timings. Auto pass works only against the computer, and never ends your turn.
 - **Card pictures load before the match needs them:** both decks, equipment, heroes, tokens and the Agents of Chaos. "All card art" keeps the whole format's 556 pictures on the phone (about 25 MB, off by default).
 - **Over-pitch:** the rule was right (CR 1.14.3b: a card may be pitched only while it helps pay). The page now shows it: a card that is no use is dim, and the button says "Take one back".
 - **The turn structure,** read again against the CR: 51 whole games watched step by step (`test/turnwatch.test.js`), no wrong phase or priority. One known simplification is in the ledger (`action-phase-triggers-no-window`).
 - Three or more blockers no longer run under HIT FOR, and COST no longer covers PAYING on a short phone.
+- Match-ups watched in the real page: all 17 heroes at 390x699 and 375x548, real pace: no page errors, no broken rules, no missing pictures.
 - Drills: `ui-notices`, `ui-tune`, `ui-art`, `turnwatch`, two in `ui-announce`, one in `announce`; `tools/ui-drive.js --only tune`; `UI_VP=393x852` runs one screen size alone.
 
 ## v8.98 — R35, plainer words from the Coach and the Review

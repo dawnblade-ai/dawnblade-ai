@@ -43,9 +43,9 @@
 .an-n.short .an-nb{background:#0b0e14}
 .an-tx{min-width:0;flex:1}
 .an-tx small,.an-tx b{display:block}
-/* a long name sets itself smaller instead of losing its end (--len: its letters, ui/notices.js; .47 em a letter in the 275 px between the thumb and the ×) */
-.an-n:not(.fx):not(.row) .an-tx b{font-size:min(30px,calc(585px/var(--len,1)))}
-html[data-band="compact"] .an-n:not(.fx):not(.row) .an-tx b{font-size:min(26px,calc(585px/var(--len,1)))}
+/* a long name sets itself smaller instead of losing its end (--len: its letters, ui/notices.js; .47 em a letter in the 265 px between the thumb and the ×) */
+.an-n:not(.fx):not(.row) .an-tx b{font-size:min(30px,calc(560px/var(--len,1)))}
+html[data-band="compact"] .an-n:not(.fx):not(.row) .an-tx b{font-size:min(26px,calc(560px/var(--len,1)))}
 .an-nb em{flex:none;font:800 24px/28px var(--f-display);font-style:normal;color:var(--gain)}
 .an-n.bad .an-nb em{color:var(--damage)}
 /* the card, small: its art window only (every frame prints it in the upper middle) */
@@ -57,7 +57,7 @@ html[data-band="compact"] .an-n:not(.fx):not(.row) .an-tx b{font-size:min(26px,c
 @keyframes an-drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .an-pile.held .an-t{animation-play-state:paused}
 .an-n.short{height:48px}
-.an-n.short:not(.fx) .an-tx b,html[data-band="compact"] .an-n.short:not(.fx) .an-tx b{font-size:min(24px,calc(585px/var(--len,1)));line-height:26px}
+.an-n.short:not(.fx) .an-tx b,html[data-band="compact"] .an-n.short:not(.fx) .an-tx b{font-size:min(24px,calc(560px/var(--len,1)));line-height:26px}
 .an-slab.an-n.row{height:24px;right:auto;max-width:calc(100% - 6px)}
 .an-n.row .an-nb{gap:8px;padding:0 12px 0 10px;border-radius:0 6px 6px 0;background:rgba(11,14,20,.93);animation:none}
 .an-n.row .an-nb .an-th{width:28px;height:20px;border-radius:3px}
@@ -93,3 +93,6 @@ html[data-band="compact"] .an-n:not(.fx):not(.row) .an-tx b{font-size:min(26px,c
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .an-n.fx.head .an-nb{min-height:inherit;padding-top:6px;padding-bottom:8px}
 .an-n.fx.short .an-tx b{font-size:14px;line-height:16px;-webkit-line-clamp:2}
+.an-n.fx.long.head .an-tx b{-webkit-line-clamp:4}
+.an-n.fx.long.short{min-height:64px;height:64px}
+.an-n.fx.long.short .an-tx b{-webkit-line-clamp:3}

@@ -55,10 +55,13 @@ function toReader(text, me, foe){
       .replace(new RegExp("\\b(?:" + names(me) + ") ([a-z]+)\\b", "g"), function(_, v){ return "you " + youForm(v); })
       .replace(new RegExp("\\b(?:" + names(me) + ")\\b(?! \\/\\/)", "g"), "you");
   }
+  /* "Enigma looks at the top card of Enigma's deck": the second time it is "their" (never in a mirror, where it could be yours) */
+  var f = foe && foe.short && !mirror ? quoted(foe.short) : "", own = f ? new RegExp("^(" + f + " [a-z].*?)\\b" + f + "'s\\b") : null;
   var out = [], n = [];
   t.split(" · ").forEach(function(c){
     c = c.trim().replace(/^hero power — /i, "").replace(/^is (?=(?:destroyed|marked|set|put|returned|banished|prevented)\b)/, "").replace(/([^.])\.$/, "$1");
     if(!c) return; c = c.charAt(0).toUpperCase() + c.slice(1);
+    if(own) c = c.replace(own, "$1their");
     var i = out.indexOf(c); if(i >= 0) n[i]++; else { out.push(c); n.push(1); }
   });
   return out.map(function(c, i){ return n[i] > 1 ? c + " ×" + n[i] : c; }).join(" · ");
@@ -74,12 +77,13 @@ function headFor(head, hero){
    `n` notices, `max` how many the player lets show, `head` the newest one's height, `row` an older line's step.
    Alone, a notice costs the card nothing (the slab's own place). With company the head goes to its short form and the card steps down, giving
    up to SHRINK of its size; when even that is not enough, fewer lines show over the card (they come back when it lands). */
-var SHORT = 48, ROW = 26, GAP = 6, SHRINK = .84;
+/* LONG: the short head of a sentence of three lines (over CHARS letters): the newest one is never cut */
+var SHORT = 48, LONG = 64, CHARS = 80, ROW = 26, GAP = 6, SHRINK = .84;
 function roomFor(o){
-  var rows = Math.min(o.n, o.max) - 1, y0 = o.top + o.head + GAP, k0 = Math.max(SHRINK, Math.min(1, (o.floor - y0) / o.card)), solo = {rows: 0, head: o.head, y: Math.min(y0, o.floor - o.card * k0), k: k0};
+  var rows = Math.min(o.n, o.max) - 1, sh = o.short || SHORT, y0 = o.top + o.head + GAP, k0 = Math.max(SHRINK, Math.min(1, (o.floor - y0) / o.card)), solo = {rows: 0, head: o.head, y: Math.min(y0, o.floor - o.card * k0), k: k0};
   for(; rows > 0; rows--){
-    var y = o.top + SHORT + rows * ROW + GAP, k = Math.min(1, (o.floor - y) / o.card);
-    if(k >= SHRINK) return {rows: rows, head: SHORT, y: y, k: k};
+    var y = o.top + sh + rows * ROW + GAP, k = Math.min(1, (o.floor - y) / o.card);
+    if(k >= SHRINK) return {rows: rows, head: sh, y: y, k: k};
   }
   return solo;
 }
@@ -99,7 +103,7 @@ function create(o){
   var live = [], held = false, overRows = null, gone = false;
 
   function node(n, ms){
-    var e = doc.createElement("div"); e.className = "an-n an-slab " + (n.seat === viewer ? "you" : "opp") + (n.fx ? " fx" : "") + (n.bad ? " bad" : "");
+    var e = doc.createElement("div"); e.className = "an-n an-slab " + (n.seat === viewer ? "you" : "opp") + (n.fx ? " fx" : "") + (isLong(n) ? " long" : "") + (n.bad ? " bad" : "");
     var b = doc.createElement("div"); b.className = "an-nb"; e.appendChild(b);
     if(n.card && n.card.img){ var im = doc.createElement("img"); im.className = "an-th"; im.alt = ""; im.decoding = "async"; im.src = n.card.img; b.appendChild(im); }
     var t = doc.createElement("div"); t.className = "an-tx"; b.appendChild(t);
@@ -111,6 +115,7 @@ function create(o){
     var bar = doc.createElement("i"); bar.className = "an-t"; bar.style.animationDuration = ms + "ms"; b.appendChild(bar);
     return e;
   }
+  var isLong = function(n){ return !!n.fx && n.line.length > CHARS; }, shortOf = function(){ return live.length && live[0].long ? LONG : SHORT; };
   /* places: the newest first. Only transform and opacity move (ui/announce.css transitions them) */
   function place(){
     var max = o.max(), rows = overRows == null ? max - 1 : overRows, short = live.length > 1 && (overRows == null || overRows > 0);
@@ -118,7 +123,7 @@ function create(o){
       var e = x.el, show = i <= rows;
       e.className = e.className.replace(/ (head|row|short|away)\b/g, "") + (i ? " row" : " head") + (!i && short ? " short" : "") + (show ? "" : " away");
       if(i) e.removeAttribute("data-b"); else e.setAttribute("data-b", "slab");
-      e.style.transform = "translate3d(0," + (i ? SHORT + (i - 1) * ROW + 2 : 0) + "px,0)";
+      e.style.transform = "translate3d(0," + (i ? shortOf() + (i - 1) * ROW + 2 : 0) + "px,0)";
     });
     if(o.onChange) o.onChange(live.length);
   }
@@ -153,7 +158,7 @@ function create(o){
     /* `pinned`: a notice never leaves before the beat that brought it (a long card hold, a short notice time); `release` lets it go */
     push: function(n, pinned){
       if(gone || !el || !n) return {release: function(){}};
-      var ms = Math.max(400, o.ms() | 0), x = {el: node(n, ms), left: ms, t: 0, since: 0, pinned: !!pinned};
+      var ms = Math.max(400, o.ms() | 0), x = {el: node(n, ms), long: isLong(n), left: ms, t: 0, since: 0, pinned: !!pinned};
       live.unshift(x); el.appendChild(x.el);
       finger(x);
       while(live.length > o.max()) drop(live[live.length - 1]);
@@ -166,6 +171,7 @@ function create(o){
     clear: function(){ live.slice().forEach(function(x){ drop(x, true); }); },
     count: function(){ return live.length; },
     /* the newest notice's own height as it stands: an effect's sentence may run to three lines */
+    short: shortOf,
     tall: function(){ return live.length ? live[0].el.offsetHeight || 0 : 0; },
     dispose: function(){ gone = true; live.slice().forEach(function(x){ clrT(x.t); if(x.el.parentNode) x.el.parentNode.removeChild(x.el); }); live = []; }
   };
@@ -179,5 +185,5 @@ function Sample(p){
     <i class="an-t" style=${"animation-duration:" + p.ms + "ms"}></i></div></div>`;
 }
 
-return {noticeOf: noticeOf, gesture: gesture, toReader: toReader, headFor: headFor, roomFor: roomFor, create: create, Sample: Sample, SHORT: SHORT, ROW: ROW, GAP: GAP, SHRINK: SHRINK};
+return {noticeOf: noticeOf, gesture: gesture, toReader: toReader, headFor: headFor, roomFor: roomFor, create: create, Sample: Sample, SHORT: SHORT, LONG: LONG, ROW: ROW, GAP: GAP, SHRINK: SHRINK};
 });
