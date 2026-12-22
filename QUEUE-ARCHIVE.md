@@ -1,3 +1,20 @@
+## HANDOFF — START HERE (THE VISUAL CHAPTER, HANDOFF 187 — V1, 2026-12-22, at v8.99)
+
+**MODEL: opus · EFFORT: medium · NOW: V2 = THE TABLE AT REST (ALPHA-TIMELINE.md PART 8, the plan and the test every visual step passes). UI only: no engine, parser, AI or server code.**
+- **The problem, from shots at 375x548 and 393x852:** between plays the middle of the table is dark and empty; nothing says what the last play did once its notice has gone; the GO AGAIN plate touches the step pill on the chain (`.pill` ui/table.css:109, `data-b="pill"` in ui/table.js).
+- **Build:** the last act stays small in the centre until the next one (who, what, result: the words are already in `N.noticeOf`, ui/notices.js; the card in the bout); the arena that can act is lit, the other dimmed; one "your move" cue, not three. Nothing may cover a permanent, and it must leave when a chain opens.
+- **Room is tight:** each ui/*.js stays under 60 KB (ui/director.js and ui/table.js are at ~58 KB: put new code in its own file, as ui/notices.js); the visit budget is `node tools/weight.js`.
+- **Look with:** `tools/ui-drive.js --only states|tune`, `UI_VP=375x548`; open the SHOTS. Run `panfps` alone: beside four other drives it reads 33 ms p95 instead of 16.8. WebKit drives: at most three at once (`mat` takes 3 to 6 minutes a size; background).
+
+**THEN:** V3 = the hit (opus · medium), PART 8's order. A report from the user goes first. D1/D2 multiplayer design only on "go multiplayer".
+
+**v8.99 ✅ (V1):** announcements pile up, each with its own bar; tap or swipe closes one (J196); Fine-tune (ui/tune.js); both decks' art before the match (ui/art.js); counters on table cards (J195); Arakni's change of form (J197); over-pitch shown on the page (the rule was right, CR 1.14.3b); an ability with a cost told once.
+Gate: 5589 pass / 0 fail / 5 skipped, scenes 179/0, fairness clean, livecheck ALL PASS, server 546. Page drives on Chromium and WebKit pass at the four sizes, but for the known two below. Census: 17 heroes in the real page at 390x699 and 375x548, clean (`probes/census.js`).
+**INBOX:** open `seen` is 5: J182 (answered; close when the user has seen the Quick pay line) · J166 J106 (carried; J106's pump family is closed by the user's "in the green") · J29 J17 (the user's; MATCHUPS.md answers J29, J17 = hero draft, M15).
+**CARRIED FROM R36 (never run; do it as V6 or any small thread):** the look-back over v8.94 to v8.98 at 375x548, 390x699, 393x852 · score Gemini's round 33 (REGRESSION on v8.98) and round 34 (v8.99) from the inbox · the pitch-tip probe: `TUT_HERO=arakni FLOW_VP=375x548 node tools/ui-flow-drive.js --chromium-only --only modes --mode tutorial` fails about half its runs, "the pitch tip never showed" (`tools/ui-flow-drive.js:742`); does the drive outrun the tip, or does a short phone never teach paying?
+**CADENCE:** V1 done; one step a thread; every third release is a look-back by shots.
+**GEMINI:** rounds 30 to 33 are out; round 34 (v8.99) goes with this relay. Standing rules: `docs/PLAYTEST.md` (main); a relay pastes only its ROUND NOTE. A `link` seed and a `sweep` seed deal DIFFERENT hands.
+
 ## HANDOFF — START HERE (THE LENS WEEK, HANDOFF 186 — R35, 2026-12-22, at v8.98)
 
 **MODEL: sonnet · EFFORT: medium · NOW: R36 = THE LOOK-BACK, the W1 bar re-measured, and the first REGRESSION round. Measuring and small UI fixes only: no engine, parser, AI or server code.**
