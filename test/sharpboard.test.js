@@ -182,7 +182,7 @@ test("J138 — spending a one-use resource piece says it works once, and what it
   const e = SP.explain(g, 0, {search: true});
   assert.equal(e.line, "Activate Blossom of Spring");
   assert.equal(e.key, "laSpendRes");
-  assert.match(e.why, /works only once/);
+  assert.match(e.why, /^Spend it now for 1 resource toward this turn's costs\. It works only once/);   /* J184: what it gives */
   assert.match(e.why, /lands more damage/);
   assert.doesNotMatch(e.why, /GAIN|this line/i);
   assert.equal(SP.act(g, 0, {search: false}).uid === e.action.uid, false, "the rules alone keep the piece");
@@ -214,7 +214,7 @@ test("J154 — a one-use piece spent ahead of the go-again card says both", () =
   const e = SP.explain(g, 0, {search: true});
   assert.equal(e.line, "Activate Blossom of Spring");
   assert.equal(e.key, "laOverAPRes");
-  assert.match(e.why, /works only once/);
+  assert.match(e.why, /^Spend it now for 1 resource, before Scout the Periphery\. It works only once/);   /* J184 */
   assert.match(e.why, /before Scout the Periphery/);
   assert.match(e.why, /lands more damage/);
   assert.doesNotMatch(e.why, /GOCARD|GAIN|this line/);
@@ -367,4 +367,27 @@ test("R28 — a debuff call names the debuffs it leaves on their hero, in 160 ch
     const w = SP.CALL_WHY[k].replace(/DEBUFF/g, "Bloodrot Pox, Frostbite and more");
     assert.ok(w.length <= 160, k + " is " + w.length);
   }
+});
+
+/* J180 (Gemini CRITIC v8.91): Azalea activating Bull's Eye Bracers was told "Play this now ... that beats holding the card".
+   Worn equipment is not a card you play or hold. A card played keeps its words (R28 above). Live state: Azalea vs Bravo,
+   seed 13, turn 1. Sabotaged: `forAction` returning `why` unchanged fails both. */
+test("J180 — an activation is told to do it, never to play a card", () => {
+  const S = require("../tools/selfplay.js");
+  const e = SP.explain(S.match("azalea", "bravo", 13, 0), 0, {search: true});
+  assert.equal(e.line, "Activate Bull's Eye Bracers");
+  assert.match(e.why, /^Do this now\./);
+  assert.doesNotMatch(e.why, /Play this|holding the card/);
+  assert.match(e.why, /beats holding back/);
+});
+
+/* J122: the Review's price names what the board term was made of. Azalea vs Kayo, seed 4, turn 1: Death Dealer against
+   Bull's Eye Bracers keeps equipment and leaves fewer debuffs; the parts never exceed what `board` counted. */
+test("J122 — a choice's price splits the board into debuffs and equipment", () => {
+  const S = require("../tools/selfplay.js");
+  const g = S.match("azalea", "kayo", 4, 0), by = n => S.J.moves(g, 0).find(m => SP.moveLine(g, 0, m) === n);
+  const c = SP.costOf(g, 0, by("Activate Death Dealer"), by("Activate Bull's Eye Bracers"));
+  assert.ok(c.d.spent < 0, "the call spends less equipment " + JSON.stringify(c.d));
+  assert.ok(c.d.made < 0, "and leaves fewer debuffs " + JSON.stringify(c.d));
+  assert.equal(c.d.board, c.d.made - c.d.spent, "together they are the whole board term here");
 });

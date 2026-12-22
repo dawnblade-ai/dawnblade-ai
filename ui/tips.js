@@ -185,10 +185,10 @@ var PLANS = {
     mn: "Load with the bow, save the bracers."},
   arakni: {plan: [
     /* SPXDAGGER (sparring.js, "A SWING THAT KEEPS THE ACTION POINT"): Arakni's seat, 12 seeds, 192 games: 58 -> 87 wins */
-    "Swing Mark of the Huntsman before the attack in your hand: its go again hands the action point back, so you get both.",
+    "Attack with your dagger, Mark of the Huntsman, before the attack in your hand. It has go again, which gives your action point back, so you get both attacks.",
     /* the held defense reaction (sparring.js, QUEUE v4 H22): Arakni's seat, 24 seeds paired, wins of 28: 8.0 -> 10.1 */
-    "When your blocks already stop the hit, keep your defense reaction for a link that gets through."],
-    mn: "Mark first, hand after."},
+    "When your blocks already stop the hit, keep your defense reaction for a later attack that gets through."],
+    mn: "Dagger first, hand after."},
   blaze: {plan: [
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Blaze's seat, seeds 0-23, 384 games: 117 -> 135 wins */
     "A hit of 2 or less isn't worth a card: take the damage, keep the card, and block anything bigger.",
@@ -228,7 +228,7 @@ var PLANS = {
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Dorinthea's seat, seeds 0-23, 384 games: 217 -> 237 */
     "A hit of 2 or less isn't worth a card: take the damage, keep the card, and block anything bigger.",
     /* the held defense reaction (sparring.js, QUEUE v4 H22): Dorinthea's seat, 24 seeds paired, wins of 28: 10.7 -> 11.8 */
-    "When your blocks already stop the hit, keep your defense reaction for a link that gets through."],
+    "When your blocks already stop the hit, keep your defense reaction for a later attack that gets through."],
     mn: "Take the small ones. Save the reaction."},
   enigma: {plan: [
     /* SPXTAKE2 (sparring.js, TAKE2_SEATS): Enigma's seat, seeds 0-23, 384 games: 211 -> 235 */

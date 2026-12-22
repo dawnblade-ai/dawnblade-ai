@@ -159,12 +159,18 @@ test("the turns ranked by what they cost: one costly choice outranks three near 
   assert.ok(/^By the Coach's reckoning, its call comes out ahead by the end of your next turn: about \d/.test(w), w);
   assert.ok(!/uid|undefined|null|NaN|\{/.test(w), w);
   assert.strictEqual(RV.costWords({gap: 3, d: {dealt: -1.2, taken: 0.4, cards: 2, board: 0}, at: "own"}),
-    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 2 cards ahead, at the price of about 1 less damage dealt.", "each term said, gains first, a term under a half left out");
+    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 2 cards up on your opponent, at the price of about 1 less damage dealt.", "each term said, gains first, a term under a half left out");
   /* J113 (Gemini NEWBIE, v8.70): "about" before a number only; the board is said plainly */
   assert.strictEqual(RV.costWords({gap: 5, d: {dealt: -4, taken: -9, cards: -1, board: -2}, at: "own"}),
-    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 9 less damage taken, at the price of about 4 less damage dealt, about 1 card behind and a weaker board.");
+    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 9 less damage taken, at the price of about 4 less damage dealt, about 1 card down on your opponent and a weaker board.");
   assert.strictEqual(RV.costWords({gap: 2, d: {dealt: 4, board: 1}, at: "own"}),
     "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 4 more damage dealt and a stronger board.");
+  /* J122 (Gemini REGULAR, v8.73): Azalea vs Kayo, seed 4: "a stronger board" was a line that burned Bracers for debuffs.
+     Sabotaged: `rest` read as `d.board` says "a stronger board" again. */
+  assert.strictEqual(RV.costWords({gap: 2, d: {dealt: 2, cards: -1, board: 1, made: 2, spent: 1}, at: "own"}),
+    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 2 more damage dealt and more debuffs on your opponent, at the price of about 1 card down on your opponent and about 1 more piece of your equipment spent.");
+  assert.strictEqual(RV.costWords({gap: 2, d: {dealt: 0, cards: 0, board: 2, made: 0, spent: -2}, at: "own"}),
+    "By the Coach's reckoning, its call comes out ahead by the end of the turn: about 2 more pieces of your equipment kept.");
   assert.strictEqual(RV.costWords({gap: 1000, d: {}, at: "block", over: "win"}), "By the Coach's reckoning, its call wins the game from here, by the end of your next turn.");
   /* J62 #2: a block that only survives (the player's move loses) is not a call that wins */
   assert.strictEqual(RV.costWords({gap: 1000, d: {}, at: "block", over: "survive"}), "By the Coach's reckoning, your move loses the game from here and its call does not, by the end of your next turn.");
@@ -231,8 +237,9 @@ test("J93 (v8.67): a concede is never a choice the Review prices; the moves befo
 test("J104: the Review's lead line counts in grammar", () => {
   assert.equal(RV.leadWords(1, 1), "You made 1 choice; it was not the Coach's call.");
   assert.equal(RV.leadWords(1, 0), "You made 1 choice, and it was the Coach's call.");
-  assert.equal(RV.leadWords(5, 1), "You made 5 choices; 1 of them was not the Coach's call.");
-  assert.equal(RV.leadWords(5, 3), "You made 5 choices; 3 of them were not the Coach's call.");
+  assert.equal(RV.leadWords(5, 1), "You matched the Coach on 4 of your 5 choices.");
+  assert.equal(RV.leadWords(5, 3), "You matched the Coach on 2 of your 5 choices.");   /* J185: what went right leads */
+  assert.equal(RV.leadWords(5, 5), "You made 5 choices; none of them matched the Coach's call.");
   assert.equal(RV.leadWords(4, 0), "You made 4 choices, and every one was the Coach's call.");
   assert.equal(RV.leadWords(0, 0), "No choices were made in this game.");   /* J107 */
 });

@@ -1,3 +1,13 @@
+## v8.98 — R35, plainer words from the Coach and the Review
+
+- **J184:** spending Blossom of Spring says what it gives ("Spend it now for 1 resource toward this turn's costs"), read from the engine's payout, not a card name.
+- **J180:** activating worn equipment says "Do this now ... beats holding back", never "Play this now ... holding the card". A card you play keeps its words.
+- **J183:** Arakni's primer names the dagger, says "attack" and "later attack" for "swing" and "link" (Dorinthea's line too), and the mnemonic is "Dagger first, hand after."
+- **J185:** the Review leads with what went right: "You matched the Coach on 47 of your 62 choices."
+- **J122:** the Review's price says "1 card down on your opponent", and names debuffs and equipment kept or spent instead of calling them all "a stronger board".
+- **J123:** "+N{p}" reads "+N power" (Piercing on the rules sheet).
+- Words only: no move the computer or the Coach picks has changed.
+
 ## v8.97 — R34, the Coach comes to the table
 
 - **The bug:** the Menu's "Coach's call" switch showed ON in a practice match and did nothing. It now works there (practice and Circuit campaign matches). **Off** until you switch it on; the choice is remembered; `&coach=1` on a link turns it on for that game. CEO default, user may overrule (today's unset value used to read as on).

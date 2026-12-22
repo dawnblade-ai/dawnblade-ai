@@ -347,6 +347,7 @@ test("J112 (Gemini NEWBIE, v8.70): no card symbol reaches a banner or the log â€
   const all = ls.map(l => l.sub).join(" | ");
   assert.match(all, /7 power/); assert.match(all, /6 or more power/); assert.match(all, /\+1 power/); assert.match(all, /lose 1 life, pay 2 resource/);
   assert.strictEqual(A.symWords("pay N {r} to prevent"), "pay N resource to prevent");
+  assert.strictEqual(A.symWords("it gets +N{p}, -X{d}"), "it gets +N power, -X defense", "J123: Piercing read \"+Npower\"");
   assert.strictEqual(A.symWords("a -1{h} counter, {t}: draw", "rd"), "a -1 life counter, tap: draw");
   assert.strictEqual(A.symWords("{r}{r} and 3{d}", "rd"), "{r}{r} and 3{d}", "a symbol the caller draws is left alone");
 });

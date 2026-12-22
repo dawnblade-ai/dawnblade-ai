@@ -2275,7 +2275,7 @@ function costOf(g, seat, a, b){
   if(!blk && !laPoint(g, seat)) return null;
   const keep = NOTE, was = IN_SEARCH; NOTE = null; IN_SEARCH = true;
   try {
-    const cap = blk ? Math.max(LA.budget, LA.budgetOwn) : LA.budgetOwn, F = ["v", "dealt", "taken", "cards", "board"];
+    const cap = blk ? Math.max(LA.budget, LA.budgetOwn) : LA.budgetOwn, F = ["v", "dealt", "taken", "cards", "board", "made", "spent"];
     const sum = {}, nd = Math.max(1, LA.priceK);
     F.forEach(f => sum[f] = 0);
     let over = false;
@@ -2294,6 +2294,10 @@ function costOf(g, seat, a, b){
       F.forEach(f => sum[f] += (ea[f] || 0) - (eb[f] || 0));
     }
     const d = ["dealt", "taken", "cards", "board"].reduce((m, f) => (m[f] = sum[f] / nd, m), {});
+    /* J122: the two parts of `board` the Review can name, as far as `board` counts them (`laEval`): `made` debuffs left on
+       the foe, `spent` pieces of this seat's equipment gone (each takes `LA.gW` off `board`). Words only, never the gap. */
+    d.made = boardOn(g, seat) ? sum.made / nd : 0;
+    d.spent = laGearOn(g, seat) && LA.gW ? sum.spent / nd : 0;
     return {gap: sum.v / nd, d, at: blk ? "block" : "own", over, deals: nd};
   } finally { IN_SEARCH = was; NOTE = keep; }
 }
@@ -2566,15 +2570,16 @@ const CALL_WHY = {
   /* R20 (J138, Gemini PRO v8.77): the search spends a piece whose cost destroys it for a resource alone (Blossom of Spring)
      where the rules would keep it. MEASURED no weaker (SPXKEEPRES, 768 games, every seat searching: 402 kept -> 398 spent),
      so the call stays and says the piece is one use and what spending it now buys (GAIN, as `laOverAP`). */
-  laSpendRes: "Spend it now. It works only once, but spending it this turn GAIN by the end of your turn.",
+  /* R35 (J184, Gemini NEWBIE v8.92): the words say what the piece GIVES (RES, `judge.abPieceResGain`), not only that it is one use. */
+  laSpendRes: "Spend it now for RES toward this turn's costs. It works only once, but this way GAIN by the end of your turn.",
   laOverAP: "Do this before GOCARD. Go-again cards usually come first, but this order GAIN by the end of your turn.",
   /* J155 (Gemini REGULAR v8.83; replayed R23, Azalea/Briar T1-3: 20 of 60 calls): the go-again card the rules would lead
      with is held or pitched in the search's line, never played, so "before" it is untrue: "instead of leading with". */
   laOverAPHeld: "Do this instead of leading with GOCARD. Go-again cards usually come first, but this way GAIN by the end of your turn.",
   /* J154 (Gemini REGULAR v8.83): the search's own move spends a one-use resource piece ahead of the go-again card; the
      go-again words won and "it works only once" was lost. Both are said. */
-  laOverAPRes: "Spend it now, before GOCARD. It works only once, and go-again cards usually come first, but this order GAIN by the end of your turn.",
-  laOverAPResHeld: "Spend it now instead of leading with GOCARD. It works only once, and go-again cards usually come first, but this way GAIN by the end of your turn.",
+  laOverAPRes: "Spend it now for RES, before GOCARD. It works only once and go-again cards usually go first, but this order GAIN by turn's end.",
+  laOverAPResHeld: "Spend it now for RES instead of leading with GOCARD. It works only once and go-again cards usually go first, but this way GAIN by turn's end.",
   laKeep: "Start with this. By the end of your turn it keeps more cards in hand for their swing back.",
   /* R25 (the census's Bravo T1 row, 13 of 60 states): the search swings Sledge of Anvilheim (or plays another card) where
      the rules play Thunder Quake, Debilitate, Chokeslam or Cartilage Crush, and its line keeps that card in hand
@@ -2706,6 +2711,15 @@ const OVERAP_GAIN = {laHit: "lands more damage", laKeep: "keeps more cards in yo
   /* J165 (Gemini CRITIC v8.86): the templates already say "but this order GAIN"; a second "but" here doubled it. */
   laBoardSpend: "spends more of your equipment to leave more on the board",
   laBoardFoeSpend: "spends more of your equipment to leave more of your debuffs on their hero"};   /* R21: no "comes out ahead" */
+/* WHAT A ONE-USE RESOURCE PIECE PAYS OUT, in words (J184); no number when the payout is not a plain one. */
+function resWords(g, seat, uid){ const n = J.abPieceResGain(g, seat, uid); return n > 0 ? n + (n === 1 ? " resource" : " resources") : "resources"; }
+/* A WORN PIECE IS NOT A CARD YOU PLAY OR HOLD (J180, Gemini CRITIC v8.91: Azalea activating Bull's Eye Bracers was told
+   "Play this now ... that beats holding the card"). The board reasons are worded for a card; for any other action they say
+   "Do this now" and "holding back". */
+function forAction(why, a){
+  if(!why || !a || a.t === "play") return why;
+  return why.replace(/^Play this now\./, "Do this now.").replace("holding the card", "holding back");
+}
 function explainNow(g, seat, o){
   NOTE = {tags: []};
   let a = null, n = null;
@@ -2730,10 +2744,10 @@ function explainNow(g, seat, o){
   if(apTag){ const ac = apTag[1] && cardIn(g.sides[seat], apTag[1].uid);
     const res = a && a.t === "activate" && a.from == null && J.abPieceForRes(g, seat, a.uid);
     const held = ac && /^(held|pitched)$/.test(laGoneTo(n.la, seat, apTag[1].uid) || "");
-    fill = {GOCARD: ac ? nm(ac) : "your go-again card", GAIN: OVERAP_GAIN[key] || "comes out ahead"};
+    fill = {GOCARD: ac ? nm(ac) : "your go-again card", GAIN: OVERAP_GAIN[key] || "comes out ahead", RES: res ? resWords(g, seat, a.uid) : ""};
     key = res ? (held ? "laOverAPResHeld" : "laOverAPRes") : (held ? "laOverAPHeld" : "laOverAP"); }
   else if(key && OVERAP_GAIN[key] && !/Spend$/.test(key) && a && a.t === "activate" && a.from == null && J.abPieceForRes(g, seat, a.uid)){
-    fill = {GAIN: OVERAP_GAIN[key]}; key = "laSpendRes"; }
+    fill = {GAIN: OVERAP_GAIN[key], RES: resWords(g, seat, a.uid)}; key = "laSpendRes"; }
   /* AND WHEN THE HELD HAND IS THE RULES' SWING (R23, J158): Bravo's T1 holds Thunder Quake in 14 of 60 states; the held
      line deals no less and keeps a card (`b.d.cards` > 0), so the call names the swing and what holding buys. */
   if(key === "laHold" && n.la && n.la.d && n.la.d.cards > 0 && (n.la.d.dealt || 0) >= 0 && laSwings(g, seat, n.a0)){
@@ -2792,8 +2806,8 @@ function explainNow(g, seat, o){
   if(!a || a.t === "pass"){ if(n.rxPlan) key = "wallRxPlan"; }
   /* AND WHEN THE HAND STAYS HOME TO KEEP A NEXT TURN THAT PAYS FOR SOMETHING (SPXLIVEKEEP) */
   if(!a || a.t === "pass"){ if(n.liveKeep) key = "wallLiveKeep"; }
-  if(fill) return {action: a, key, why: CALL_WHY[key].replace(/GOCARD|GAIN|SWING|PLAY|DMG|KEPT|HOW|ZONE|BOARD|DEBUFF/g, w => fill[w]), line: lineOf(g, seat, a)};
-  return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : CALL_WHY[key]) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
+  if(fill) return {action: a, key, why: forAction(CALL_WHY[key], a).replace(/GOCARD|GAIN|SWING|PLAY|DMG|KEPT|HOW|ZONE|BOARD|DEBUFF|RES/g, w => fill[w]), line: lineOf(g, seat, a)};
+  return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : forAction(CALL_WHY[key], a)) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }
 
 return {DEFAULTS, seatCfg, act, actBase, LA, laMask, laCands, laEval, laWhy, laHitMargins, boardVal, explain, moveLine: lineOf, costOf, CALL_WHY, run, pitchPick, nextBlocker, offence, wallOf, wallNow, affordableWithin};

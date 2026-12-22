@@ -173,9 +173,11 @@ function pickTurns(diffs, n){
 /* THE LEAD SENTENCE, COUNTED IN GRAMMAR (J104: it read "You made 1 choices; 1 of them were not the Coach's call"). */
 function leadWords(moments, apart){
   if(!moments) return "No choices were made in this game.";   /* J107: a T1 concede has nothing to review */
-  var made = "You made " + moments + (moments === 1 ? " choice" : " choices");
+  /* J185 (Gemini NEWBIE v8.92): the count of what went right leads, not the count of what did not. */
+  var made = "You made " + moments + (moments === 1 ? " choice" : " choices"), hit = moments - apart;
   if(!apart) return made + ", and " + (moments === 1 ? "it was" : "every one was") + " the Coach's call.";
-  return made + "; " + (moments === 1 ? "it was" : apart + " of them " + (apart === 1 ? "was" : "were")) + " not the Coach's call.";
+  if(moments === 1) return made + "; it was not the Coach's call.";
+  return hit > 0 ? "You matched the Coach on " + hit + " of your " + moments + " choices." : made + "; none of them matched the Coach's call.";
 }
 function costWords(c){
   if(!c || !(c.gap > 0)) return null;
@@ -189,8 +191,13 @@ function costWords(c){
   var put = function(ok, w){ (ok ? good : bad).push(w); };
   if(n(d.dealt)) put(d.dealt > 0, "about " + n(d.dealt) + (d.dealt > 0 ? " more" : " less") + " damage dealt");
   if(n(d.taken)) put(d.taken < 0, "about " + n(d.taken) + (d.taken > 0 ? " more" : " less") + " damage taken");
-  if(n(d.cards)) put(d.cards > 0, "about " + n(d.cards) + (n(d.cards) === 1 ? " card " : " cards ") + (d.cards > 0 ? "ahead" : "behind"));
-  if(n(d.board)) put(d.board > 0, d.board > 0 ? "a stronger board" : "a weaker board");
+  if(n(d.cards)) put(d.cards > 0, "about " + n(d.cards) + (n(d.cards) === 1 ? " card " : " cards ") + (d.cards > 0 ? "up" : "down") + " on your opponent");
+  /* J122 (Gemini REGULAR v8.73): "a stronger board" was said of a line that destroyed Bull's Eye Bracers, won on debuffs.
+     The debuffs and the equipment are named, and only what is left of the term is called the board. */
+  var rest = (d.board || 0) - (d.made || 0) + (d.spent || 0);
+  if(n(d.made)) put(d.made > 0, (d.made > 0 ? "more" : "fewer") + " debuffs on your opponent");
+  if(n(d.spent)) put(d.spent < 0, "about " + n(d.spent) + (n(d.spent) === 1 ? " more piece" : " more pieces") + " of your equipment " + (d.spent < 0 ? "kept" : "spent"));
+  if(n(rest)) put(rest > 0, rest > 0 ? "a stronger board" : "a weaker board");
   if(!good.length && !bad.length) return null;
   var list = function(xs){ return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; };
   var head = "By the Coach's reckoning, its call comes out ahead " + when;

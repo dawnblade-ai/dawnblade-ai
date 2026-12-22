@@ -69,7 +69,7 @@ function symWords(s, keep){
     t = t.replace(/((?:\{x\})+)((?:\{r\})*)/gi, (m, xs, rs) => (xs.length > 3 ? xs.length / 3 : "") + "X" + (rs ? " + " + rs.length / 3 : "") + " resource");
     t = t.replace(/(\b(?:\d+|N) ?)?((?:\{r\})+)/g, (m, cnt, run) => (cnt ? cnt.trim() : run.length / 3) + " resource");
   }
-  return t.replace(/(\d)?\{([a-z])\}/gi, (m, dg, ch) => { const w = SYM[ch.toLowerCase()]; return !w || k.indexOf(ch.toLowerCase()) >= 0 ? m : (dg ? dg + " " : "") + w; });
+  return t.replace(/(\d|\b[NX])?\{([a-z])\}/gi, (m, dg, ch) => { const w = SYM[ch.toLowerCase()]; return !w || k.indexOf(ch.toLowerCase()) >= 0 ? m : (dg ? dg + " " : "") + w; });
 }
 const sideOf = (g, i) => (g && g.sides && g.sides[i]) || {};
 
