@@ -635,8 +635,12 @@ async function runHand(pw, browser, engine, vp, opts){
         if(nx && c.tb && nx.tb) ask(!hits(c.tb, nx.tb), w + "its type runs into " + nx.is); }); };
     const m0 = await read(); judge(m0, "your turn"); ask(m0.cards.length >= 4 && m0.cards.some(c => c.xr), "hand: no hand or no extra playable to judge");
     ["Attack React", "Defense React", "Action", "Weapon"].forEach(t => ask(m0.cards.some(c => c.type === t), "hand: nothing on this rail says " + t + " (the deal changed?)"));
+    /* the words are the card: a finger on the name, or on the type, is a finger on the card */
+    const miss = await P.evaluate(() => [...document.querySelectorAll(".handrow .cd.hand")].flatMap(c => [".hname", ".htype,.ztag"].map(s => { const r = c.querySelector(s).getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height - 4;
+      if(x < 2 || x > innerWidth - 2) return null; const t = document.elementFromPoint(x, y); return t && t.closest(".cd.hand") === c ? null : c.getAttribute("aria-label") + " " + s; }).filter(Boolean)));
+    ask(!miss.length, "hand: a tap on the words misses the card: " + miss.join(" | "));
     /* a selected card: its name is on the plate, whole, on the screen, clear of the card; its own words step aside */
-    const rd = P.locator(".handrow .cd.hand.ready").first(), who = await rd.getAttribute("aria-label"); await rd.tap(); await P.waitForTimeout(350);
+    const rd = P.locator(".handrow .cd.hand.ready").first(), who = await rd.getAttribute("aria-label"); await rd.locator(".hname").tap(); await P.waitForTimeout(350);
     const pl = await P.evaluate(() => { const e = document.querySelector('[data-b="peek"] .name'), c = document.querySelector(".handrow .cd.sel"), r = e && e.getBoundingClientRect(), k = c && c.getBoundingClientRect();
       return e && c ? { t: e.textContent, l: r.left, r: r.right, b: r.bottom, card: k.top, W: innerWidth, own: getComputedStyle(c.querySelector(".hname")).visibility, fam: getComputedStyle(e).fontFamily } : null; });
     ask(!!pl && pl.t === who && pl.l >= 0 && pl.r <= pl.W && pl.b <= pl.card + 1 && pl.own === "hidden" && /Noto Serif/.test(pl.fam), "hand: the selected card's plate " + JSON.stringify(pl));

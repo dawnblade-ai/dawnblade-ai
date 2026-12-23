@@ -1,3 +1,12 @@
+## Next — the hand says its names
+
+- **The cards in your hand are readable (user, over a mockup).** Each card's name stands above it in a crisp white serif with a dark outline and shadow, and its type sits on its bottom edge: Attack, Action, Attack React, Defense React, Instant, Block. A card on the row that is not in your hand says where it is instead: Arsenal, Weapon, Equipment, Hero.
+- **What you can play is lit all the way round,** not by a thin bar under it, and a card you cannot play yet is no longer so dark.
+- **Tap a card** and its whole name moves to a plate above the row, in the same serif.
+- From the same mockup: the small line on the big button ("Next: Damage step") is in a plainer, larger letter, and the two corner buttons wear a thin brass rim.
+- The big card that shows what was just played never covers its banner: on a short phone it is a little smaller.
+- `tools/ui-drive.js --only hand` holds it: in both browsers at four sizes, every card's words are inside the row, clear of each other and of the numbers, and all 377 names the decks print are tried in the real box.
+
 ## v9.02 — full screen
 
 - **The user asked for it: the game can fill the screen.** A new corner button on the title, and a row in the Menu.

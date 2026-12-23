@@ -55,11 +55,16 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 42 | (v9.01, your J200) Play **Arakni** and mark the other hero; then play **against** Arakni until you are marked. | The real **Marked** card stands first in the row on the marked hero's side, and on that hero's board page. A tap opens it. It fades away when that hero is hit. | v9.01 |
 | 43 | (v9.01) Open **Multiplayer**, **Two phones**, and tap the hero with the **Last** tag. | The hero opens and **Sit down** is there. (In v9.00 that tap did nothing.) | v9.01 |
 | 44 | (v9.02, full screen, your ask) On the title tap the new **corner button** beside the cog. On your iPhone it opens three steps: tap **Save a backup**, then follow them. Open **Dawnblade from its new icon** and, on the title, tap your name, then **Restore a backup**. | The game fills the phone with no address bar and no browser buttons (the clock and battery stay). Your name and Circuit record are there after the restore. The corner button is gone, because there is nothing left to do. | v9.02 |
+| 45 | (your card-name idea, next release) Play any game and look at your hand without tapping anything. | You can read every card's **name** (above it) and **type** (under it) at arm's length. Cards you can play have a green frame. Swiping the hand sideways still feels smooth. Tap a card: its whole name shows on a plate above it. | next release |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **The card-name mockup: what was taken and what was not (2026-12-23)** — Taken: the serif names and types, the lit frame on a playable card, the plainer "Next:" line, the brass rims.
+  Changed: the frame is **green, not gold**, because gold on a card already means "the Coach points here" or "you pitched this". Left out: the **red priority band** (v9.00 replaced it, notices covered it),
+  the **gold turn medal** (its colour tells you whose turn it is), and the **MARKED badge** (v9.01 put the real Marked card on the table). CEO default, you may overrule any of these.
 
 - **Full screen on an iPhone means the Home Screen icon** — Apple gives web pages no full-screen switch on an iPhone, and the iPad's own one closes when you swipe down, which is
   how you play cards. So both get the three steps. Android and computers get a real one-tap switch. CEO default, you may overrule (the other choice: hide the button on Apple phones).

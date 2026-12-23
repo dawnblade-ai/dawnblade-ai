@@ -15331,3 +15331,17 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **`display: standalone` with `display_override: ["fullscreen", ...]`:** iOS reads the first, Android Chrome the second.
 - **A reload leaves full screen, and so does the player.** Only the second may forget the choice: `pagehide` and a hidden page are not the player leaving.
 - **A window that is really full refuses `setViewportSize`** (Chromium); resize it with CDP `Emulation.setDeviceMetricsOverride`.
+
+## The hand's words (2026-12-23): a mockup's look, and what it cost
+
+- **The ask was a font; the fix was room.** At 80 px a printed name is 3 px tall, so no font on the card helps. The words need their own height (`--hn` 24 + `--hfoot` 8), and the hand row took 13 to 20 px from the centre.
+  Whatever stands between two bars has to be re-measured when one of them grows: the glimpse then rode 4 px (393x660) and 14 px (375x548) up over the banner. No drill saw it, a screenshot did; `ui/layout.js` now fits it and T5 asserts it.
+- **Pick a serif by x-height per pixel of WIDTH, not by its name.** Measured over all 377 printed names in an 86 px box: Merriweather 11 px and Noto Serif 87.5 % at 12 px both read well, but Google's file is 49 KB against 15 KB. One cut, one weight, asked for by name (`wdth,wght@87.5,700`).
+- **The outline is eight hard `text-shadow`s, not `-webkit-text-stroke`:** an older Chrome ignores `paint-order` on HTML text and paints the stroke OVER the letters.
+- **A scroller clips.** Nothing in the hand row can stand above it, so a lifted card's name moves to the plate outside the row instead of being cut.
+- **The offline font must be the live font.** `@fontsource/noto-serif` has no condensed cut; `@fontsource-variable/noto-serif` does (one file for every width). `tools/page.js` maps the family to it, or every width a drive measures is wrong.
+- **A Range's box is the font's, not the ink's:** a capital starts about 0.3 em below it. Measure that, or a name that is fine reads as cut.
+- **`states2` T7 already failed on the released v9.02** (the pill changed in v9.00)**:** the pill joins "Reaction" and "step" with a no-break space and drops "step" beside a GO AGAIN tag. Run the drive's every section after a stage change, not only the one you touched.
+- **Words drawn outside a card's box are still the card.** With `pointer-events:none` a tap or a hold on the new name fell through to nothing (0 of 32); a person taps the words. The drive now taps the name itself.
+- **OPEN, seen twice and not explained:** `tools/ui-chaos.js --engine chromium --hero azalea --foe bravo --seed 11 --pause 0` reported "a 400 ms hold on rail-0 did not open the panel" at step 100, both times with other browsers busy on the machine.
+  46 more runs of it were clean, and holding every rail card in 50 positions of two Azalea games opened 335 of 335, here and on v9.02. If it comes back, log `pointerleave` and `pointercancel` on the held card: `press` (ui/table.js) drops a hold on either.

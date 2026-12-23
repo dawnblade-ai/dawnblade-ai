@@ -54,13 +54,13 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 .cd.hand .st.pow,.cd.hand .st.def{bottom:calc(15px - var(--hfoot))}   /* clear of the type along the card's bottom edge */
 /* THE HAND'S WORDS (ui/card.js `handWords`): the name above the card, the type on its bottom edge. A serif with a dark outline (eight hard
    shadows, not -webkit-text-stroke: an older Chrome paints a stroke OVER the letters) and a drop shadow, so it reads on any mat. Two lines
-   at most; the row clips above --hn, so a SELECTED card's name moves to the plate over the row (.peek) and its own steps aside. */
+   at most; both are part of the card (a tap or a hold on the words is one on the card). The row clips above --hn, so a SELECTED card's name moves to the plate over the row (.peek) and its own steps aside. */
 .hname,.htype,.name{font-family:var(--f-card);font-weight:700;font-stretch:87.5%;color:var(--ink-0);
   text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,.7px .7px #000,-.7px .7px #000,.7px -.7px #000,-.7px -.7px #000,0 2px 4px #000}
 .hname{position:absolute;z-index:3;left:50%;bottom:calc(100% - 1px);width:calc(100% + 10px);transform:translateX(-50%);padding:2px 1px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
-  font-size:var(--hn-size);line-height:calc(var(--hn)/2);text-align:center;text-wrap:balance;pointer-events:none}
+  font-size:var(--hn-size);line-height:calc(var(--hn)/2);text-align:center;text-wrap:balance}
 .hname.f1{letter-spacing:-.04em} .hname.f2{letter-spacing:-.05em} .hname.f3{letter-spacing:-.07em}
-.htype{position:absolute;z-index:4;left:50%;bottom:calc(1px - var(--hfoot));transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+.htype{position:absolute;z-index:4;left:50%;bottom:calc(1px - var(--hfoot));transform:translateX(-50%);white-space:nowrap;
   font-size:11px;line-height:13px;padding:0 5px 1px;border-radius:5px;background:var(--mat-0);box-shadow:0 0 0 1px var(--rail),0 1px 2px rgba(0,0,0,.7)}
 @media (max-width:379px){.htype{letter-spacing:-.02em;padding:0 2px 1px}}   /* "Defense React" on a 70 px card, 8 px from the next */
 .dim .hname,.dim .htype{color:var(--ink-1)}

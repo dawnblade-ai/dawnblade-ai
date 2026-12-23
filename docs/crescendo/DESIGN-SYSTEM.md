@@ -80,8 +80,8 @@ bottom/left, them top/right) + the name; damage = red + a minus sign; refused = 
 ### 3.2 Seat identity
 You are **jade**, they are **orchid**; both are cool, both are away from the pitch triad (red, yellow, blue) so a
 pitch chip is never confused with a seat. Seat colour appears ONLY on: bout bar + portrait ring, the turn
-medallion ring and pointer, the announcer's bar, a "ready" underline in your hand, your AP/arsenal count dot. Never
-on cards.
+medallion ring and pointer, the announcer's bar, the lit frame of a "ready" card in your hand, your AP/arsenal count dot. Never
+anywhere else on a card.
 
 ### 3.3 State colours at a glance
 Damage rose-red · prevention silver · go again brass · gain mint · refused pink-rose · pitch red/yellow/blue ·
@@ -148,8 +148,11 @@ the printed positions (cost TL, pitch TR, power BL, defence BR), larger and high
 honest and recognisable (the player knows the art), while the numbers the game turns on are readable in one glance at
 arm's length; stamps only restate values the engine already reads from the card (never invented).
 
-The card NAME is not readable at hand size (80 px); it appears as a bone name-plate above the card when selected
-(`.name`, Mono 11 caps) — selecting is the "peek".
+The printed NAME and type line are not readable at hand size (80 px), so the card says both again in real type (user, 2026-12-23,
+over a mockup): the **name above it** and the **type along its bottom edge** ("Attack React", "Action"; an arsenal card, weapon or
+equipment says its zone there, in brass). Noto Serif 700, the 87.5 % cut (`--f-card`, the hand's words ONLY), bone with a black outline and
+a drop shadow, 12 px (11 at 375, 13 at 414+, 15 on a desktop), two lines at most (`nameFit` tightens the long ones). Selecting moves the
+name to the plate above the row (`.name`, 14 px, one line, whole). Drawn by `ui/card.js` `Words`, held by `ui-drive.js --only hand`.
 
 ### 6.1 Sizes (w×h, ratio 0.716; h = round(w/0.716))
 
@@ -188,8 +191,8 @@ Stamps show only values the card has; a missing one is simply not drawn. Text BS
 
 | state | look |
 |---|---|
-| **playable** | at rest raised 4px with a 3px **jade underline** (8% inset, `--you`, soft glow). |
-| **unplayable** | stays down, `filter: brightness(.58) saturate(.7)` — still readable. No underline. |
+| **playable** | at rest raised 3px (1 at compact), the whole **frame lit jade** (2px `--you`, soft glow), steady. Jade, not the mockup's gold: gold on a card means "the coach points here" or "pitched for the cost". On the mat it is still the 3px underline. |
+| **unplayable** | stays down, `filter: brightness(.78) saturate(.8)` in the hand (.58 elsewhere): its name, numbers and art still read. No frame. |
 | **selected** | lift 12px, scale 1.04, `--e3`, 2px bone ring, name-plate above. Never more than one. |
 | **refused** | 2px `--refused` ring + a pink reason chip above ("NEEDS 2 MORE", Mono 11 caps) with a 4px tail; reason is by name (POLISH §1). Shake/timing: motion director (hook class `.is-refused`). |
 | **exhausted** | rotated 90°, otherwise unchanged. |
@@ -279,9 +282,9 @@ except the hand row (horizontal). `100dvh` for height; no `100vh`.
 | safe top (`env`) | 0 | 0 | 0 | 59 | 59 |
 | **bout** | 56 | 52 | 60 | 56 | 60 |
 | **their half** | 100 | 84 | 112 | 108 | 120 |
-| **stage (centre)** | **202** | **150** | **236** | **277** | **311** |
+| **stage (centre)** | **186** | **137** | **216** | **261** | **291** |
 | **your half** | 100 | 84 | 112 | 108 | 120 |
-| **hand row** | 134 | 116 | 148 | 142 | 156 |
+| **hand row** | 150 | 129 | 168 | 158 | 176 |
 | **hub** | 68 | 62 | 72 | 68 | 72 |
 | safe bottom (`env`) | 0 | 0 | 0 | 34 | 34 |
 | total | 660 | 548 | 740 | 852 | 932 |
@@ -293,13 +296,13 @@ The hub's bottom padding is `env(safe-area-inset-bottom)`; the bout's top paddin
 - **Their half (100):** left, gear/weapon at 56×78 (face-up, tapped weapon rotates); right, their hand as a 14-px-step
   fan of 28×39 backs, then arsenal (56×78 back, count dot only when yours) and deck (56×78 back, count pill). Empty
   zones are bare mat (no dashed slots). Their AP/resources mirror yours, shown only when non-zero.
-- **Stage (202):** bare mat when idle. The chain: attack 112×156 centred; blockers 64×89 overlapped −14/−26 on its right, a
+- **Stage (186):** bare mat when idle. The chain: attack 112×156 centred; blockers 64×89 overlapped −14/−26 on its right, a
   bit offset up/down so each is visible; earlier links 40×56 stacked left at 18 px steps. The "hit for N" figure right
   (BSD 900 44, `--damage`). The announcer slab (60 tall) sits at the stage's top edge z 60; the glimpse scrim and card
-  (232×324, e4) centre over the stage and may cover the halves, never the bout or hub.
+  (232×324, e4; 226×316 under 668 px tall, 178×248 at 375×548: it stands between the banner and the hand row) centre over the stage and may cover the halves, never the bout or hub.
 - **Your half (100):** mirror of theirs; right of it, AP gems (20) over resource coins (22), then your arsenal and deck.
-- **Hand row (134):** a flat, native-scrolling row, scroll-snap start with `scroll-padding-left:var(--gut)`; card
-  80×112 at the bottom of the band; 22 px above for the ready lift (4), selected lift (12) and name-plate; **4 cards +
+- **Hand row (150):** a flat, native-scrolling row, scroll-snap start with `scroll-padding-left:var(--gut)`; from the top 5 px of
+  lift, the name (`--hn`, two lines, 24), the card 80×112, and 8 px (`--hfoot`) its type hangs into; **4 cards +
   25 px of the 5th visible** (affordance to scroll).
 - **Hub (68):** `[menu 44] [PRIMARY 52 × flex] [pad 44]`, 10 gutter; everything in the thumb third (y ≥ 440).
 
