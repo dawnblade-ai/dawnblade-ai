@@ -1,3 +1,28 @@
+## HANDOFF — START HERE (THE VISUAL CHAPTER, HANDOFF 190 — V3 the hit, 2026-12-23, at v9.05)
+
+**MODEL: opus · EFFORT: medium · NOW: V3, THE HIT, one release. UI only: no rule, AI or wire change.**
+- **LAUNCHING:** the user, 2026-12-23, asked whether to launch v9.05: "Yes launch you never need my permission." A release that has passed the full gate ships without asking; say in the report that it went live.
+- **Already read:** Gemini's FINISH report. Nothing from it is left to triage; see v9.05 below.
+- **Then the round:** Gemini's round 38 (its note is at the foot of the last relay): `node tools/reports.js --status new`, and check every finding on the live version BEFORE believing it.
+
+- **V3, the hit (ALPHA-TIMELINE.md PART 8, the plan and its test):** a hit, a full block, a prevented hit and a lethal hit must each LOOK different at a glance: size by damage, the life number travels, a blocked attack breaks on the wall. ui/director.js: `contactHit` :392, `KINDS.hit` :408, `KINDS.prevent` :428, `KINDS.ko` :560, `KINDS.tell` :586 (a full block is only a `tell` today: a pause, nothing drawn). Reuse those beats, no new assets. director.js and table.js are near the 60 KB cap: new code goes in its own file.
+- **Look with:** `tools/ui-drive.js --only t1|states|play`, shots at 375x548, 390x699, 393x852, reduced motion too; `panfps` alone.
+- After V3: the LOOK-BACK, then V4. A report from the user goes first. D1/D2 multiplayer design only on "go multiplayer".
+
+**v9.05 ✅ LIVE (Gemini's 17-hero plan, checked line by line; CHANGELOG.md, LESSONS.md "Gemini's 17-hero plan, checked"):**
+- **True:** Arcane Barrier pieces were priced one by one, so three were refused though one blue pays all, and the Coach said "Take it" (`soakPolicy`, engine/effects.js; gate `SPXSOAK`). J203, J204, J166. `data/boards.js` was stale.
+- **False:** "the sideboard cannot hold a board per foe and order" (it could; only `gear` was missing) · "Boltyn's Halo is activated 0 times" (16 of 30 games here, Steady, v Blaze) · J201 fixed in v9.03 (it was v9.01) · J182 fixed (still `seen`) · its untested picks for Arakni and Dash v Iyslander and Gravy v Viserai LOSE games.
+- **Shipped as data:** 26 equipment boards, 8 heroes v Blaze and Iyslander, 48 paired games per order per pilot, kept only if ahead under Steady AND Sharp and z >= 2.5 (`tools/boards.js --from-matchups`). Dropped: prism (3), fai v viserai, fai v briar, dorinthea v bravo and v viserai, viseraibw v enigma. The field cuts for azalea, fai, briar held on 384 fresh pairings; azalea's Sharp gain is +2, close to nothing.
+- **Gate at 54c87739, livecheck all pass, live playtest 8 of 8 (J210):** 5626 pass / 0 fail / 5 skipped, scenes 179/0, fairness exit 0, 816 games and 289 chaos games with 0 refusals, violations, stalls. Drives in both engines at 375x548 and 393x852: states, states2, states3, hand, feel, sideboard; play and playrx.
+- **LEARNED:** a drive run beside the suite and the tournament (load 13 on 4 cores) times out on taps; `play` needs about 4 minutes a game and a cut-off reads as "browser has been closed", not as a finding; run drives alone, one `--only` name at a time (a comma list matches nothing and prints nothing).
+- **Not checked:** "the computer over-blocks with 40-card lists" (Gemini: Dorinthea about 22 blocks a game v Fai). The AI is closed unless a player reports it.
+- **Next ideas from it:** the computer opponent never sideboards (a Blaze player meets no arcane gear) · a player sees a recommended board only by opening the Sideboard: one line on the versus screen could say one exists.
+
+**v9.02 to v9.04 ✅ (the user's own idea thread, "vibe"; CHANGELOG.md has each):** v9.02 full screen, and three Home Screen steps on iPhone · v9.03 the readable hand (outlined serif name above, type below) · v9.04 the feel (`ui/feel.css`, `docs/crescendo/MOTION.md` 3.19; drive: `--only feel`, `--only full`, `--only hand`).
+Gate at v9.04: 5620 pass / 0 fail / 5 skipped, scenes and fairness exit 0, server 556. Chaos on the final feel code: 3 games clean, 0 refused taps.
+**ONLY THE USER'S IPHONE CAN SAY (job aid rows 44 to 46):** does the menu's blur show and stay smooth (the Linux WebKit draws no blur); does the title's 18 s drift warm the phone. Either comes out alone.
+**LEARNED:** a check that measures a moving sheet must wait for it to land (`landed` in `runFull`), never a fixed pause. · Before blaming the newest effect, measure the release before it. · OPEN in LESSONS.md: the azalea hold finding, seen twice, never again in 46 runs.
+
 ## HANDOFF — START HERE (THE VISUAL CHAPTER, HANDOFF 189 — J200 + J202, 2026-12-22, at v9.01)
 
 **MODEL: opus · EFFORT: medium · NOW: two small true reports, then V3 = THE HIT, one release. UI only: no rule, AI or wire change.**
