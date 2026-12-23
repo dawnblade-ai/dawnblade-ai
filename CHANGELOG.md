@@ -1,4 +1,4 @@
-## Next — full screen
+## v9.02 — full screen
 
 - **The user asked for it: the game can fill the screen.** A new corner button on the title, and a row in the Menu.
 - **Android and computers:** one tap hides the browser's bars, one tap brings them back. The choice is kept: the first tap of your next visit takes it back, and leaving any way (Escape, Android's back) turns it off. A phone is held upright while it is on.
