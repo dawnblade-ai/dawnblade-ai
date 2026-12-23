@@ -61,6 +61,15 @@ test("the end of the game clears the pile at once; a pile thrown away takes noth
   r.p.dispose(); r.say("THREE"); assert.equal(r.el.children.length, 0);
 });
 
+test("a finger on its way to the tall notice still lands on one: the slim line answers where the tall one stood, for a moment", () => {
+  const r = rig(9000); r.say("ONE"); Object.assign(r.by("ONE"), {offsetWidth: 375, offsetHeight: 60}); r.p.rest(true);
+  const e = r.by("ONE"); assert.ok(e.classes.has("back") && e.classes.has("reach")); assert.deepEqual([e.style["--was-w"], e.style["--was-h"]], ["375px", "60px"]);
+  r.c.to(600); assert.ok(e.classes.has("reach")); r.c.to(100); assert.ok(!e.classes.has("reach"), "then the board under it is free again"); assert.ok(e.classes.has("back"));
+  /* a newer line that arrives already slim stands where the tall one was: the press is its */
+  const s = rig(9000); s.say("ONE"); Object.assign(s.by("ONE"), {offsetWidth: 375, offsetHeight: 60}); s.p.rest(true); s.c.to(700); s.say("TWO"); assert.ok(!s.by("TWO").classes.has("reach"), "nothing tall stood there");
+  assert.match(require("node:fs").readFileSync(require("node:path").join(__dirname, "../ui/announce.css"), "utf8"), /\.an-n\.row\.reach:after\{[^}]*width:var\(--was-w\);height:var\(--was-h\)/);
+});
+
 test("the story is told and the move is yours: the notices step back to lines that end above the centre, each still on its own clock", () => {
   const r = rig(4000); let avail = 80; const p = N.create({el: r.el, document: T.doc, viewer: 0, ms: () => 4000, max: () => 4, avail: () => avail, setTimer: r.c.setTimer, clearTimer: r.c.clearTimer, now: r.c.now});
   const say = (line, x) => p.push({label: "YOU · ACTION", line, seat: 0, ...x}), away = n => r.by(n).classes.has("away");

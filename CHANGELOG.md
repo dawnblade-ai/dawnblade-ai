@@ -7,6 +7,7 @@ You can see your opponent's board while you decide. With the Coach on, its card 
 - **The notices step back.** Once the move is yours they shrink to single lines along the top edge, each still on its own timer, and none comes down over the question. A long sentence keeps its room.
 - **In the tutorial** the two log lines over the opponent's board are gone; the Coach's card has a **Log** button.
 - **Still open:** a new notice lies over the backs of the opponent's hand until its time is up (4 seconds as set). The hand count needs a place no notice reaches.
+- **A notice that has just stepped back still closes where you aimed.** A swipe at it could slip through to the table and turn the page instead.
 - A tap that opened the Coach's reason could shut again by itself on a busy phone. Fixed.
 - `ui/coach.js`; `tools/ui-drive.js --only coach` and `test/ui-coach.test.js` hold it.
 

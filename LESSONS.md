@@ -15399,3 +15399,9 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **A place is a fact about the moment, not about the band.** The middle is empty exactly when a move is asked for the first time; your half is empty when you have nothing in play. `placeOf` asks what is free and answers with a place; one fixed corner would have covered something at every size.
 - **Do not clear a flag in an effect.** The open reason was a boolean that an effect set back to false for a new call. On a loaded WebKit that effect ran after the tap that opened it, and shut it. What is open is now the call's own key: a new call is closed because it is another call.
 - **"No beat is playing" flickers between two beats.** The director is idle for a moment between a play and its effect. 160 ms of quiet is what makes "the story is told" true once a decision instead of three times.
+
+- **A thing that shrinks by itself must keep its old reach for a moment.** The tall notice (48 to 60 px) steps back to a 24 px line the instant the move is yours,
+  which is just when a finger goes to close it: about 1 swipe in 10 in WebKit fell through to the table and turned the page. The slim line now answers where the tall one
+  stood for 700 ms (`reach`, ui/notices.js; `.reach:after`, ui/announce.css). Found by the WebKit half of `ui-drive --only tune`, which had been left out of the last gate: run it.
+- **The same drive also lied once.** On a loaded machine its press arrived 1160 ms after its look. It measures its own lateness now and aims again. And a page that seems stuck
+  half-turned there is WebKit holding an animation at time 0 for a second (`currentTime` 0, `running`), not the pager.

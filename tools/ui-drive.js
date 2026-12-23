@@ -1022,17 +1022,27 @@ async function runTune(pw, browser, engine, vp, opts){
       if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `tune-${engine}-${vp[0]}x${vp[1]}.png`) });
       /* J196: a real finger closes a notice (tap, swipe) and the page does not turn under it; J195: a counter chip sits inside its own card */
       const pageX = () => P.evaluate(() => Math.round(document.querySelector('[data-b="stage"]').getBoundingClientRect().x)), home = await pageX();
-      const newest = async () => { for(let k = 0; k < 200; k++){ const b = await P.evaluate(() => { const e = document.querySelector(".an-pile .an-n.head:not(.out)"); if(!e || e.getAnimations({ subtree: true }).some(x => x.animationName === "an-in" && x.playState === "running")) return null; const r = e.getBoundingClientRect(); e.dataset.mine = "1"; return { x: r.x, y: r.y, w: r.width, h: r.height }; }); if(b) return b; await P.waitForTimeout(50); } return null; };
+      const newest = async () => { for(let k = 0; k < 200; k++){ const b = await P.evaluate(() => { const e = document.querySelector(".an-pile .an-n.head:not(.out)"); if(!e || e.getAnimations({ subtree: true }).some(x => x.animationName === "an-in" && x.playState === "running")) return null; const r = e.getBoundingClientRect(); e.dataset.mine = "1"; window.__look = performance.now(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }); if(b) return b; await P.waitForTimeout(50); } return null; };
       const gone = () => P.evaluate(() => { const e = document.querySelector(".an-pile .an-n[data-mine]"); const r = !e || e.classList.contains("out"); if(e) delete e.dataset.mine; return r; });
-      for(const how of ["tap", "swipe"]){ const b = await newest(); if(!b){ ask(false, "J196: no notice came to " + how); break; }
+      /* a loaded machine can deliver the press a second after the look, when the notice has rightly gone or stepped back (measured: 1160 ms): that press aimed at nothing.
+         It is sent home and aimed again; one that came in time is held to the rule */
+      await P.evaluate(() => addEventListener("pointerdown", () => { window.__late = performance.now() - window.__look; }, true));
+      let aims = 0; const todo = ["tap", "swipe"]; while(todo.length){ const how = todo[0]; const b = await newest(); if(!b){ ask(false, "J196: no notice came to " + how); break; }
         ask(b.h >= 44, "J196: the newest notice is " + b.h + " px high, under a finger's 44"); const x = b.x + b.w * .6, y = b.y + b.h / 2;
         await P.mouse.move(x, y); await P.mouse.down(); if(how === "swipe") await P.mouse.move(x - 90, y, { steps: 5 }); await P.mouse.up(); await P.waitForTimeout(30);
-        ask(await gone(), "J196: a " + how + " did not close the notice"); await P.waitForTimeout(250); ask(await pageX() === home, "J196: the page turned under a " + how); }
+        const shut = await gone(), late = await P.evaluate(() => window.__late); await P.waitForTimeout(250);
+        if(late > 600 && aims < 6 && (!shut || await pageX() !== home)){ aims++; for(let k = 0; k < 5 && await pageX() !== home; k++){ await P.keyboard.press(await pageX() < home ? "ArrowLeft" : "ArrowRight"); await P.waitForTimeout(700); } continue; }
+        ask(shut, "J196: a " + how + " did not close the notice"); ask(await pageX() === home, "J196: the page turned under a " + how + " that came " + Math.round(late) + " ms after the look"); todo.shift(); }
       const chips = await P.evaluate(() => [...document.querySelectorAll(".pctr")].map(e => { const r = e.getBoundingClientRect(), c = e.closest(".arenahit").getBoundingClientRect(); return { t: e.textContent, over: Math.max(c.left - r.left, r.right - c.right, r.bottom - c.bottom), h: r.height }; }));
       chips.forEach(c => ask(c.over <= 4 && c.h >= 13, "J195: the counter chip " + JSON.stringify(c) + " leaves its card")); res.notes.push("closed by tap and swipe" + (chips.length ? " · counters " + chips.map(c => c.t).join(" ") : ""));
       const o = await P.evaluate(() => window.__tune);
       Object.keys(o.bad).forEach(k => res.bad.push("PILE: " + k + " " + JSON.stringify(o.bad[k])));
       ask(o.most >= 2, "PILE: never two notices at once in 22 s of a paced game"); ask(o.left === 6000, "PILE: the bar runs " + o.left + " ms, not the 6 s asked for");
+      /* V5: the tall notice steps back to a slim line as the move becomes yours; a finger already on its way still lands on it, and only for a moment */
+      const reach = await P.evaluate(async () => { const el = document.createElement("div"); el.className = "an-pile"; document.querySelector(".an-pile").after(el);
+        const p = DawnUINotices.create({ el, document, viewer: 0, ms: () => 9000, max: () => 4 }), wait = ms => new Promise(f => setTimeout(f, ms)); p.push({ label: "YOU \u00b7 ATTACK", line: "PLAY ENIGMA CHIMERA", seat: 0 }); await wait(400);
+        const n = el.lastChild, r = n.getBoundingClientRect(), at = () => n.contains(document.elementFromPoint(r.x + r.width * .8, r.bottom - 6)); const a = [at()]; p.rest(true); await wait(60); a.push(at(), n.getBoundingClientRect().height < 30); await wait(1200); a.push(at()); p.dispose(); el.remove(); return a.join(); });
+      ask(reach === "true,true,true,false", "V5: a press where the tall notice stood falls through to the table (tall, stepped back, slim, later): " + reach);
       res.notes.push(`${o.most} at once · longest wall ${o.wall} · ${o.frames} looks`);
     }
     /* 2. auto pitch picks what pays and leaves the button to you */

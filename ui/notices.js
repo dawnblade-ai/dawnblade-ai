@@ -92,7 +92,7 @@ function roomFor(o){
 /* THE STORY IS TOLD AND THE MOVE IS YOURS (V5, the crowded table): the notices stood over the foe's permanents while you decided. They step back
    to single lines, over the foe's marker row; each keeps its own time. A sentence too long for one line keeps its room: the newest is never
    cut. No line comes down over the centre (`avail`: from the pile's top to the centre's): one that would waits out its time unseen. */
-var LINE = 300, WHOLE = 120;   /* LINE: a row's words in px on the narrowest phone, a label's letter 7.6 and a sentence's 6.6 · WHOLE: the letters a short head's three lines hold for certain */
+var LINE = 300, WHOLE = 120, REACH = 700;   /* LINE: a row's words in px on the narrowest phone, a label's letter 7.6 and a sentence's 6.6 · WHOLE: the letters a short head's three lines hold for certain */
 var wide = function(n){ return !!n.fx && String(n.label).length * 7.6 + String(n.line).length * 6.6 > LINE; };
 function restRows(avail, head){ return Math.max(head ? 0 : 1, Math.floor((avail - (head || 0)) / ROW)); }
 
@@ -108,7 +108,7 @@ function create(o){
   var el = o.el, doc = o.document, viewer = o.viewer;
   var setT = o.setTimer || function(f, ms){ return G.setTimeout(f, ms); }, clrT = o.clearTimer || function(h){ G.clearTimeout(h); };
   var now = o.now || function(){ return Date.now(); };
-  var live = [], held = false, overRows = null, gone = false, resting = false, avail = 1e4;
+  var live = [], held = false, overRows = null, gone = false, resting = false, avail = 1e4, top = null;
 
   function node(n, ms){
     var e = doc.createElement("div"); e.className = "an-n an-slab " + (n.seat === viewer ? "you" : "opp") + (n.fx ? " fx" : "") + (isLong(n) ? " long" : "") + (n.bad ? " bad" : "");
@@ -130,15 +130,19 @@ function create(o){
     /* one that stepped back stays back: its words are not said large twice */
     if(resting && overRows == null){ if(live[0] && !live[0].wide) live[0].small = true;
       rows = Math.min(rows, live[0] && live[0].small ? restRows(avail) - 1 : restRows(avail, shortOf())); }
-    var back = !!(live[0] && live[0].small);
+    var back = !!(live[0] && live[0].small), had = back && top && / head\b/.test(top.className) ? [top.offsetWidth | 0, top.offsetHeight | 0] : null;
     live.forEach(function(x, i){
       var e = x.el, show = i <= rows, line = i > 0 || back;
       e.className = e.className.replace(/ (head|row|short|away|back)\b/g, "") + (line ? " row" : " head") + (!i && back ? " back" : "") + (!line && short ? " short" : "") + (show ? "" : " away");
       if(i) e.removeAttribute("data-b"); else e.setAttribute("data-b", "slab");
       e.style.transform = "translate3d(0," + (back ? i * ROW : i ? shortOf() + (i - 1) * ROW + 2 : 0) + "px,0)";
     });
+    top = live[0] ? live[0].el : null; if(had && had[1]) reach(top, had);
     if(o.onChange) o.onChange(live.length);
   }
+  /* a finger already on its way to the tall notice still lands on one: for REACH ms the slim line answers where the tall one stood. Without it the
+     press fell through to the table, and a swipe meant for the notice turned the page */
+  function reach(e, box){ e.style.setProperty("--was-w", box[0] + "px"); e.style.setProperty("--was-h", box[1] + "px"); e.classList.add("reach"); setT(function(){ e.classList.remove("reach"); }, REACH); }
   function hold(on){ if(held === !!on) return; held = !!on; el.classList.toggle("held", held); live.forEach(held ? halt : run); }
   function drop(x, now_){
     var i = live.indexOf(x); if(i < 0) return;

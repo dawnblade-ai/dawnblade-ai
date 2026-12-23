@@ -84,6 +84,7 @@ html[data-band="compact"] .an-n:not(.fx):not(.row) .an-tx b{font-size:min(26px,c
 
 /* the story is told and the move is yours (V5): the newest one steps back to a line too; its words come up, the plate does not slide in again */
 .an-n.row.back .an-nb>:not(.an-t){animation:an-words 140ms linear both}
+.an-n.row.reach:after{content:"";position:absolute;left:0;top:0;width:var(--was-w);height:var(--was-h)}   /* where the tall notice stood (notices.js reach) */
 
 /* THE COACH BESIDE YOUR HAND (V5, ui/coach.js). It never stands over the foe's board. at-centre: the empty middle of the table, under the last act ·
    at-hand: a free row of your own half · at-line: one line in your marker row, after the action points and the coins; a tap opens it upward ·
