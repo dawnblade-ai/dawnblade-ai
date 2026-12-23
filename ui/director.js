@@ -711,9 +711,9 @@ function create(opts) {
     emit("beatstart", beat);
     warm(beat);
     safe(beat.begin, beat, beat);
-    var go = function () { if (run.go) { run.go = null; clrT(run.readyTimer); next(run); } };
+    var veil = beat.ready && beat.ready.veil, go = function () { if (run.go) { run.go = null; clrT(run.readyTimer); if (veil) veil(false); next(run); } };
     if (beat.ready && typeof beat.ready.then === "function") {   /* art decode: a flight never starts on an undecoded image */
-      run.go = go;
+      run.go = go; if (veil) veil(true);   /* nothing has a place on the table before its first keyframe */
       run.readyTimer = setT(go, READY_CAP);
       beat.ready.then(go, go);
     } else next(run);

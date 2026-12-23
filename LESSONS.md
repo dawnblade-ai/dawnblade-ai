@@ -15403,6 +15403,9 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **A thing that shrinks by itself must keep its old reach for a moment.** The tall notice (48 to 60 px) steps back to a 24 px line the instant the move is yours,
   which is just when a finger goes to close it: about 1 swipe in 10 in WebKit fell through to the table and turned the page. The slim line now answers where the tall one
   stood for 700 ms (`reach`, ui/notices.js; `.reach:after`, ui/announce.css). Found by the WebKit half of `ui-drive --only tune`, which had been left out of the last gate: run it.
+- **A clone has no place before its first keyframe.** Every beat with art waits for the decode (at most 600 ms) after `begin` has made its cards opaque, and `.an-card` stands at 0,0:
+  with art 400 ms late, a whole card stood in the top left corner in 118 of 1424 frames of a game (v9.07); 0 now (`ready.veil`, ui/announce-view.js, called by ui/director.js `startRun`).
+  One odd line in one drive run ("a notice over the big card [104,0]", passing in every other run) was this: read the numbers in a flake before you rerun it. `probes/corner.js`.
 - **The same drive also lied once.** On a loaded machine its press arrived 1160 ms after its look. It measures its own lateness now and aims again. And a page that seems stuck
   half-turned there is WebKit holding an animation at time 0 for a second (`currentTime` 0, `running`), not the pager. Measured alone (`probes/slide.js`): a 220 ms
   page turn settles in 1.0 s there, 1.7 s at worst, on v9.07 and v9.08 alike, so the UI chaos waits 6 s before it says stuck (it said so at 1.5 s: four false findings).

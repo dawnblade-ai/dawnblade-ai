@@ -269,7 +269,11 @@ function createAnnouncer(o){
   function readyOf(list){
     var ps = [];
     (list || []).forEach(function(c){ var im = c && c.el && c.el._img; if(im && im.decode) ps.push(im.decode().catch(function(){})); });
-    return ps.length ? Promise.all(ps) : null;
+    if(!ps.length) return null;
+    var all = Promise.all(ps);
+    /* a clone has no place until its flight gives it one: while the director waits it is out of sight, or it stands whole in the top left corner (v9.08) */
+    all.veil = function(on){ list.forEach(function(c){ if(c && c.el) c.el.style.visibility = on ? "hidden" : ""; }); };
+    return all;
   }
   function drop(c){ if(c && c.el && c.el.parentNode) c.el.parentNode.removeChild(c.el); var i = cards.indexOf(c && c.el); if(i >= 0) cards.splice(i, 1); }
   function hide(card, on){ if(o.onHide && card && card.uid != null) o.onHide(card.uid, on); }

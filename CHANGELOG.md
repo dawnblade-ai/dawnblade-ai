@@ -6,6 +6,7 @@ You can see your opponent's board while you decide. With the Coach on, its card 
 - **The Coach waits for the story.** It speaks when the last picture has landed, not in the middle of it. A pass says what it lets happen: "Mauvrion Skies resolves next."
 - **The notices step back.** Once the move is yours they shrink to single lines along the top edge, each still on its own timer, and none comes down over the question. A long sentence keeps its room.
 - **In the tutorial** the two log lines over the opponent's board are gone; the Coach's card has a **Log** button.
+- **No more card in the corner.** When a card's picture was slow to load, the card stood whole in the top left corner for up to 0.6 seconds before it flew. It waits out of sight now.
 - **Still open:** a new notice lies over the backs of the opponent's hand until its time is up (4 seconds as set). The hand count needs a place no notice reaches.
 - **A notice that has just stepped back still closes where you aimed.** A swipe at it could slip through to the table and turn the page instead.
 - A tap that opened the Coach's reason could shut again by itself on a busy phone. Fixed.

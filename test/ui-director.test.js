@@ -484,6 +484,14 @@ test("FLIP: measures first and last once, animates the delta to rest", () => {
   assert.strictEqual(D.flipDelta(null, { x: 0, y: 0, w: 1, h: 1 }), null);
 });
 
+test("a flight that waits for its art waits out of sight: a card has no place on the table before its first keyframe", async () => {
+  const seen = []; const mk = p => Object.assign(p, {veil: on => seen.push(on)});
+  const r = rig(); let res; const ready = mk(new Promise(x => { res = x; })); r.d.enqueue(sample("play", { ready })); r.clock.advance(1);
+  assert.deepEqual(seen, [true], "hidden while it waits"); res(); await ready; await null; assert.deepEqual(seen, [true, false], "shown as it flies");
+  seen.length = 0; const r2 = rig(); r2.d.enqueue(sample("play", { ready: mk(new Promise(() => {})) })); r2.clock.advance(599); assert.deepEqual(seen, [true]); r2.clock.advance(1); assert.deepEqual(seen, [true, false], "the cap shows it too");
+  seen.length = 0; const r3 = rig(); r3.d.enqueue(sample("play", { ready: mk(new Promise(() => {})) })); r3.clock.advance(1); r3.d.skip(); assert.deepEqual(seen, [true, false], "so does a tap that skips");
+});
+
 test("a ready promise holds a flight until the art is decoded (but never past 600 ms)", async () => {
   const r = rig(); let res; const ready = new Promise(x => { res = x; });
   r.d.enqueue(sample("play", { ready }));
