@@ -15343,8 +15343,8 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **A Range's box is the font's, not the ink's:** a capital starts about 0.3 em below it. Measure that, or a name that is fine reads as cut.
 - **`states2` T7 already failed on the released v9.02** (the pill changed in v9.00)**:** the pill joins "Reaction" and "step" with a no-break space and drops "step" beside a GO AGAIN tag. Run the drive's every section after a stage change, not only the one you touched.
 - **Words drawn outside a card's box are still the card.** With `pointer-events:none` a tap or a hold on the new name fell through to nothing (0 of 32); a person taps the words. The drive now taps the name itself.
-- **OPEN, seen twice and not explained:** `tools/ui-chaos.js --engine chromium --hero azalea --foe bravo --seed 11 --pause 0` reported "a 400 ms hold on rail-0 did not open the panel" at step 100, both times with other browsers busy on the machine.
-  46 more runs of it were clean, and holding every rail card in 50 positions of two Azalea games opened 335 of 335, here and on v9.02. If it comes back, log `pointerleave` and `pointercancel` on the held card: `press` (ui/table.js) drops a hold on either.
+- **EXPLAINED at v9.06 (it was "seen twice"):** `tools/ui-chaos.js` reported "a 400 ms hold on rail-0 did not open the panel" whenever other browsers were busy. The hold always opened: a hold has been 1 s since Alpha M4, the drill gave up 1.97 s after the finger went down,
+  and on a loaded machine the panel was painted at 2.3 s. It replayed on v9.05 and v9.06 alike, which is how it was caught. It waits 6 s now.
 
 ## The feel (2026-12-23, `ui/feel.css`)
 
@@ -15382,4 +15382,4 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **Do not freeze a beat by waiting two frames.** The Linux WebKit takes up to 250 ms to paint something for the first time, and by then the number had flown. Slow the clock from the contact hook, then set every animation's `currentTime`.
 - **Order beats time:** one MutationObserver on the pictures and the life totals says which came first, whatever the machine is doing. Two frames after a picture is not "after it".
 - **An ease-out over a whole clock ends a fade early.** Opacity keyframes with their own offsets want `linear`, or the last quarter of the beat is spent invisible.
-
+- **A drill that fails only beside other work is waiting too short a time for a real thing.** Two did here (the hold above, and `--only feel` counting 5 knocks for 6 drops of life because it read its log 600 ms after the last one). Log the times first, then wait for the event itself, and keep the assertion.

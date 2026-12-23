@@ -811,7 +811,10 @@ async function runFeel(pw, browser, engine, vp, opts){
       const look = () => [0, 1].forEach(i => { const v = life(i); if(v < was[i]) drops.push(v); was[i] = v; });   /* as the screen tells it: the numeral waits for the hit to land */
       while(performance.now() - t0 < 20000 && drops.length < 5){ const st = s.state(); if(st.over) break; if(J.waitingOn(st) !== 0){ await wait(20); continue; }
         const act = DawnSparring.act(st, 0, {search: false}); if(!act || s.submit(act)) break; n++; const u = performance.now(); do { await wait(15); look(); } while(D.depth() > 0 && performance.now() - u < 5000); }
-      for(let k = 0; k < 40; k++){ await wait(15); look(); } return { n, drops, an: window.__an }; });
+      for(let k = 0; k < 40; k++){ await wait(15); look(); }
+      /* a knock is logged when it is PAINTED, and a frame of this WebKit takes 400 to 600 ms: give the last one 4 s to come, then ask for all of them */
+      const bumps = () => window.__an.filter(x => x.n === "feel-bump" && /lnum/.test(x.c)).length; for(let k = 0; k < 200 && bumps() < drops.length; k++){ await wait(20); look(); }
+      return { n, drops, an: window.__an }; });
     const pulses = seen.an.filter(x => x.n === "feel-pulse"), keys = pulses.map(x => x.card + " turn " + x.turn), twice = keys.filter((x, i) => keys.indexOf(x) !== i), knocks = seen.an.filter(x => x.n === "feel-bump" && /lnum/.test(x.c));
     ask(pulses.length >= 3, "feel: only " + pulses.length + " cards pulsed in " + seen.n + " moves"); ask(!twice.length, "feel: a card pulsed twice in one turn: " + twice.join(" | "));
     ask(seen.drops.length >= 2 && knocks.length === seen.drops.length, "feel: life dropped " + seen.drops.length + " times and knocked " + knocks.length); ask(knocks.every(x => seen.drops.includes(+x.t)), "feel: a knock on " + knocks.map(x => x.t).join() + ", the drops were " + seen.drops.join());
