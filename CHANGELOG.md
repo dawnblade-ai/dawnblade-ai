@@ -1,3 +1,14 @@
+## v9.05 — Gemini's plan, measured
+
+Gemini's report on the finished single player game, every claim checked against the code before anything was built on it.
+
+- **Arcane gear works as printed again, and the Coach says so.** A card pitched for Arcane Barrier is weighed by every barrier it pays for. The price used to be asked of each piece alone, so three pieces were refused one by one though a single blue pays for all
+  three, and a player wearing them was told "Take it". Bravo in his arcane gear against Blaze: 67 wins in 100 before, 99 now. Games between the usual boards do not change (272 of 272 pairings play out the same).
+- **The sideboard names equipment, per opponent and turn order.** 26 boards for eight heroes against Blaze and Iyslander, each with its measured wins, with and without. A board is listed only where it won under both of the computer's playing strengths and past chance.
+- **Your own card on the stack** says "played by you" (J203). **A card that made something** says what: "Creates 3 Runechants", where it said "Resolves" (J204). **The Marked card** says why it matters, not only when it ends (J166).
+- `tools/board-ab.js --gear` and `--matchup`, `tools/boards.js --matchups`: measure a plan before it is printed. `SPX<GATE>=all` now means on for every gate.
+- Known and not done: the computer always wears its usual board.
+
 ## v9.04 — the feel
 
 Small touches the user asked for. All of them are transform and opacity, none makes you wait, and a phone set to reduce motion shows none of them.

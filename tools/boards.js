@@ -13,6 +13,7 @@
      node tools/boards.js --from <log>...                              # write from board-ab.js logs already run
      node tools/boards.js --matchups [heroes] [--seeds 48] [--jobs 4] [--s0 200]   # MATCHUPS below, one foe each; --log <file> keeps the lines
      node tools/boards.js --from-matchups <log>...                     # write from those lines already run
+     (--same-cards with any of these: keep the earlier results across a DATA_VER that changed no card text or number)
      node tools/boards.js --check                                      # the file's DATA_VER is the page's; every cut resolves
    Rerun after every re-pin (DATA_VER moves) and after any pilot change that moves the grids.
    ============================================================ */
@@ -132,6 +133,8 @@ function pick(rows){
   });
   return best;
 }
+/* earlier results stand on the same DATA_VER, or across one that moved no card (--same-cards: compare the two pools first) */
+const carries = P => P.dataVer === dataVer() || argv.includes("--same-cards");
 function write(best, rows, matchups){
   const boards = {}, tried = {};
   /* a run of --matchups replaces every matchup slot and leaves the field boards; a field run leaves the matchup slots */
@@ -140,15 +143,15 @@ function write(best, rows, matchups){
   Object.keys(tried).forEach(k => tried[k] = tried[k].size);
   /* earlier runs on the same DATA_VER keep their count (added to this run's; --fresh starts over) */
   if(!argv.includes("--fresh") && fs.existsSync(OUT)) try { delete require.cache[OUT]; const P = require(OUT);
-    if(P.dataVer === dataVer()) Object.keys(P.tried || {}).forEach(k => tried[k] = (tried[k] || 0) + P.tried[k]); } catch(e) {}
+    if(carries(P)) Object.keys(P.tried || {}).forEach(k => tried[k] = (tried[k] || 0) + P.tried[k]); } catch(e) {}
   /* a hero this run did not measure keeps its earlier board on the same DATA_VER (--fresh starts over) */
   const seen = new Set((rows || []).map(r => r.hero));
   if(!argv.includes("--fresh") && fs.existsSync(OUT)) try { delete require.cache[OUT]; const P = require(OUT);
-    if(P.dataVer === dataVer()) Object.keys(P.boards || {}).forEach(k => { if(!seen.has(k)) boards[k] = P.boards[k]; }); } catch(e) {}
+    if(carries(P)) Object.keys(P.boards || {}).forEach(k => { if(!seen.has(k)) boards[k] = P.boards[k]; }); } catch(e) {}
   Object.keys(best).sort().forEach(k => { const c = best[k], s = r => [r.delta, r.n, r.won, r.lost];
     boards[k] = {field: {cut: c.cut, steady: s(c.steady), sharp: s(c.sharp)}}; });
   const vs = matchups || {};
-  if(!matchups && was.dataVer === dataVer()) Object.keys(was.boards).forEach(k => Object.keys(was.boards[k]).forEach(t => { if(t !== "field") (vs[k] = vs[k] || {})[t] = was.boards[k][t]; }));
+  if(!matchups && carries(was)) Object.keys(was.boards).forEach(k => Object.keys(was.boards[k]).forEach(t => { if(t !== "field") (vs[k] = vs[k] || {})[t] = was.boards[k][t]; }));
   Object.keys(boards).forEach(k => { boards[k] = boards[k].field ? {field: boards[k].field} : {}; });
   Object.keys(vs).sort().forEach(k => { boards[k] = {...(boards[k] || {})}; Object.keys(vs[k]).sort().forEach(t => boards[k][t] = vs[k][t]); });
   Object.keys(boards).forEach(k => { if(!Object.keys(boards[k]).length) delete boards[k]; });
