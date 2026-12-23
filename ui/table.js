@@ -20,6 +20,7 @@ const P = root.htmPreact || {};
 const html = P.html, useState = P.useState, useEffect = P.useEffect, useRef = P.useRef;
 const K = root.DawnUICard || {};
 const SH = root.DawnUIPanels || {};
+const {Arena, arenaFit, markedCard, held} = root.DawnUIArena || (typeof require === "function" ? require("./arena.js") : {});   /* the permanents' row and its waiting slots (ui/arena.js, v9.07) */
 const CHAN = root.DawnUIChannel || {};   /* THE CHANNEL BUTTON (ui/channel.js, Alpha M4); absent, the primary is a plain button */
 /* THE PAGER (ui/pager.js, DawnUIPager): the three pages' order and the gesture runtime, re-exported below */
 /* THE PURE HALF (ui/model.js, DawnUIModel, v7.39): view + legal -> plain data; re-exported below */
@@ -123,52 +124,6 @@ function Bout(p){
   </header>`;
 }
 
-/* HOW MANY CARDS THE ARENA ROW HOLDS at full width, no overlap and no shrink (J190): the row's own box, card width and gap; two rows
-   where the band wraps. null before there is a box to read. */
-/* the Marked card out of the pinned pool, looked up once (J200); a page with no pool draws the portrait's pip alone */
-let markRec = null;
-function markedCard(){
-  if(markRec) return markRec;
-  const F = root.DawnUIFlow, C = root.DawnCards, db = F && F.catalog && F.catalog.db ? F.catalog.db() : null;
-  const rec = db && C ? C.resolveEntry(db, {name: "Marked", p: 0, code: null, q: 1}) : null;
-  return rec && rec.resolved ? (markRec = rec) : null;
-}
-function arenaFit(el){
-  if(!el || !el.clientWidth) return null;
-  const cs = root.getComputedStyle(el), px = v => parseFloat(v) || 0;
-  const w = el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight), cw = px(cs.getPropertyValue("--cw-mat")), gap = px(cs.columnGap);
-  return cw > 0 ? (cs.flexWrap === "nowrap" ? 1 : 2) * Math.floor((w + gap) / (cw + gap)) : null;
-}
-
-/* THE ARENA (user, 2026-11-29): the side's permanents — tokens, auras, allies, items — at mat size, a card each while they fit (J190) and
-   one per kind with a count past that, an ally with its life. Yours glow when the judge lets one act (an ally's or an aura's attack, an ability); a tap selects it, a hold
-   opens it. The invisible zone anchor at the row's end is where a card flies to or from the side's piles (they live on the mat
-   pages): the deck, the pitch, the graveyard, the arsenal. */
-/* THE MARKED CARD (J200, user 2026-12-22: "put it on the marked hero's board"): the pinned pool's own card, first in the row while the hero is
-   marked. It fades in, and fades out when the hit takes it (CR 9.3.3), so the card just gone is kept here for the length of the fade.
-   `muid`, never a uid: it is no game object, and nothing may fly to it, target it or count it. */
-const MARK_OUT = 320;
-function MarkCard(p){
-  const r = useRef({card: null, t: 0}).current, [, tick] = useState(0), F = K.Face, out = !p.card && !!r.card;
-  if(p.card) r.card = p.card;
-  useEffect(() => { if(!out) return; const t = setTimeout(() => { r.card = null; tick(n => n + 1); }, MARK_OUT); return () => clearTimeout(t); }, [out]);
-  const c = p.card || r.card;
-  return c ? html`<div class=${"arenahit markhit" + (out ? " out" : "")} data-tap data-b=${out ? undefined : p.who + "-mark"}>
-    <${F} card=${c} muid=${p.who + "-mark"} cls="mat" place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${p.who + "-mark-card"} on=${p.on.mark(p.who, c)}/></div>` : null;
-}
-function Arena(p){
-  const {h, who, on} = p, F = K.Face;
-  return html`<div class="arena" data-b=${who + "-arena"}>
-    <${MarkCard} card=${h.mark} who=${who} on=${on}/>
-    ${h.perms.map((x, i) => html`<div class="arenahit" key=${x.uid} data-tap data-b=${who + "-perm-" + i}>
-      <${F} card=${x.card} cls=${"mat" + (x.ready ? " ready" : "") + (x.sel ? " sel" : "") + (x.spent ? " spent" : "") + (p.point != null && who === "you" && String(x.card.uid) === p.point ? " coachpt" : "")} place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${who + "-perm-card-" + i} on=${on.perm(who, x)}>
-        ${x.n > 1 ? html`<span class="badge xn">×${x.n}</span>` : null}
-        ${x.life != null ? html`<span class="badge alife" aria-label=${x.life + " life"}>${x.life}</span>` : null}
-        ${(x.ctrs || []).length ? html`<span class="pctrs" data-b=${who + "-ctrs-" + i}>${x.ctrs.map(q => html`<span key=${q.k} class=${"pctr" + (q.k === "pow" ? " pow" : "")} aria-label=${q.k === "pow" ? q.n + " +1 power counter" + (q.n > 1 ? "s" : "") : q.t}>${q.t}</span>`)}</span>` : null}<//></div>`)}
-    <div class="anchor zones" data-anchor=${who + "-zones"} aria-hidden="true"></div>
-  </div>`;
-}
-
 /* AP gems then resource coins, only when non-zero (SCREENS-TABLE 1 DEV-1); permanents sit at the right of the row */
 function Marks(p){
   const h = p.h, t = K.useTick(h.coins);
@@ -241,11 +196,11 @@ function Table(p){
   const tablePage = html`<main class="world" data-b="world">${duel}
       <section class=${"half opp" + (m.lit === 1 - m.seat ? " lit" : "")} data-b="opp-half">
         <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" on=${on}/><div class="hf" data-b="their-hand">${Array.from({length: m.opp.handN}, () => html`<${B} cls="hb"/>`)}</div></div>
-        <${Arena} h=${m.opp} who="opp" on=${on}/>
+        <${Arena} h=${m.opp} who="opp" on=${on} held=${on.held} fit=${on.fit}/>
       </section>
       <${Stage} m=${m} on=${on}/>
       <section class=${"half you" + (m.lit === m.seat ? " lit" : "")} data-b="you-half">
-        <${Arena} h=${m.you} who="you" on=${on} point=${m.point}/>
+        <${Arena} h=${m.you} who="you" on=${on} point=${m.point} held=${on.held} fit=${on.fit}/>
         <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" on=${on}/></div>
       </section>
       <section class="tray" data-b="tray"><div class="handrow" data-b="handrow" onScroll=${on.scroll}>
@@ -296,7 +251,7 @@ function Live(p){
   const bump = (st2 => () => st2[1](n => n + 1))(useState(0));
   const ref = useRef(null);
   if(!ref.current){
-    const r = ref.current = {sl: 0, memo: null, medalKey: null, medalTimer: null, restMedal: null, holds: [[], []], rects: new Map(), last: {act: null, atk: null}, lit: {on: new Set()}, api: {current: null}, buffer: [], hear: null, dir: null, layout: null, sub: null};
+    const r = ref.current = {sl: 0, memo: null, medalKey: null, medalTimer: null, restMedal: null, holds: [[], []], rects: new Map(), held: held(me), last: {act: null, atk: null}, lit: {on: new Set()}, api: {current: null}, buffer: [], hear: null, dir: null, layout: null, sub: null};
     /* ONE director for the whole app when the router has made one (its speed setting then reaches the table's beats) */
     /* the paying hint ("Tap a card in your hand to pitch it") shows for a player's first three games (a per-viewer convenience: no storage, no hint is fine) */
     const tipKey = "dawn.tip.pay", tipN = () => { try { return +root.localStorage.getItem(tipKey) || 0; } catch(e){ return 0; } };
@@ -321,6 +276,7 @@ function Live(p){
     r.hear = step => {
       const AV = root.DawnUIAnnounce; if(!AV || !r.api.current) return;
       const ds = AV.beatsFor(step, me, {names});
+      if(r.held.hear(ds)) bump();
       ds.forEach(d => { if(d.kind === "hit" || d.kind === "ko" || d.kind === "lifegain") r.holds[d.side].push({from: d.from, d}); });
       ds.forEach(d => { if(r.layout) r.layout.extras = (d.extras || []).length; r.api.current.play([d]); });
       if(r.layout) r.layout.extras = 0;
@@ -546,13 +502,16 @@ function Live(p){
   };
   const release = d => { const q = RT.holds[d.side]; const i = q.findIndex(h => h.d === d); if(i >= 0){ q.splice(i, 1); bump(); } };
   const dom = root.document;
+  on.held = RT.held; on.fit = RT.fit;
   on.anc = RT.dir && root.DawnUIAnnounce && RT.layout ? {
     face: faceNamed,
     director: RT.dir, viewer: me, view: {names: s.names.map(firstName)}, layout: RT.layout, api: RT.api, size: {w: 393, h: 660}, tune: root.DawnUITune,
     onHide: (uid, hide) => { const st0 = dom.querySelector(".stage"), e = st0 && st0.querySelector('[data-uid="' + uid + '"]'); if(e) e.style.visibility = hide ? "hidden" : ""; },
     onTold: (d, n, name) => { const LA = root.DawnUILastAct, x = LA ? LA.fold(RT.last, d, n, name) : RT.last; if(x !== RT.last){ RT.last = x; bump(); } },
-    onContact: d => { if(d.kind === "hit" || d.kind === "ko") release(d); },
+    onContact: d => { if(d.kind !== "change") release(d); },
+    drawn: () => new Promise(f => setTimeout(f, 32)),   /* a slot that waits (ui/arena.js) is on the page by then */
     onLand: d => {
+      if(d.kind === "change"){ RT.held.land(d); bump(); }
       if(d.kind === "lifegain" || d.kind === "hit" || d.kind === "ko") release(d);
       /* a turn beat that lands late (the queue was behind) must not leave the medallion on the PREVIOUS turn's pose: it rests where the
          current state says (yours at 0/360, theirs at 180), whichever beat just ended */

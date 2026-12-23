@@ -78,12 +78,12 @@ function sample(kind, extra) {
     hit: { dmg: 3, side: "M", from: 1, to: .85, pose: { at: P(275, 240), life: P(240, 34), fit: .3, tilt: -24, go: { x: 40, y: -56, s: 1.1, r: 5 } } },
     deflect: { side: "M", wall: [{ uid: 1 }], pose: { at: P(180, 370), shield: P(260, 374), word: P(260, 300), from: P(159, 380), go: { x: 30, y: -2, s: 1.05, r: 4 } } },
     lethal: { dmg: 7, side: "M", from: .35, to: 0, pose: { at: P(196, 240), life: P(240, 34), word: P(196, 330), tilt: -24, go: { x: 14, y: -56, s: 1.1, r: 5 } } },
-    lifegain: { n: 2, from: .5, to: .6 },
+    lifegain: { n: 2, from: .5, to: .6, pose: { at: P(275, 200), life: P(240, 34), fit: .3 } },
     prevent: { pose: { at: P(275, 240), from: P(159, 380), word: P(275, 300), go: { x: 40, y: -56, s: 1.1, r: 5 } } }, goagain: { pose: { card: P(120, 110, .6) } },
     draw: { cards: [{ from: P(350, 300, .27), to: P(18, 330, .27), flip: true }, { from: P(350, 300, .27), to: P(112, 330, .27), flip: true }] },
     arsenal: { pose: { from: P(100, 300, .27), to: P(28, 96, .27) } },
     chainResolve: { links: [{ from: P(164, 96, .27), to: P(300, 200, .27) }, { from: P(164, 120, .27), to: P(300, 200, .27) }] },
-    gearBreak: { pose: { from: P(100, 300, .27), to: P(300, 200, .27) } },
+    change: { parts: [{ go: "gear", broke: true }, { go: "gear" }, { go: "leave", to: "grave", own: true }, { go: "card", from: P(40, -90, .5), to: P(20, 40, .8) }, { go: "arrive", own: true }, { go: "tick", own: false }] },
     turn: {}, start: { pose: { heroA: { from: P(-200, 20), to: P(150, 20) }, heroB: { from: P(500, 300), to: P(150, 300) }, coin: P(176, 200), medal: [0, 180] } },
     ko: { dmg: 7, side: "M", from: .35, to: 0, pose: { home: P(98, 60, .55), hit: P(98, 210, .58), loser: P(150, 300, .5) } },
     sheet: {}, rise: {}, drop: {}, move: { uids: ["a", "b"] }
@@ -125,7 +125,7 @@ test("readTokens reads the page's custom properties and falls back without one",
 const STD = {   /* the totals MOTION.md §3 gives, ms from t=0 */
   select: 120, deselect: 120, refuse: 140, fade: 120,
   play: 1380, reaction: 740, announce: 2560,   /* v7.34 (ALPHA M2, "holds a little longer"): the own glimpse 560 -> 750, the announce hold 1500 -> 1900 */ pitch: 500, block: 510,
-  hit: 210 + 90 + 230 + 210 + 380, lifegain: 720, prevent: 210 + 700, deflect: 210 + 50 + 480 + 140, lethal: 210 + 260 + 640,   /* V3 (v9.06): the number stands, flies, lands */ goagain: 600, turn: 342 + 1200 + 270, gearBreak: 340,   /* the turn banner RESTS 1200 ms (THE LINGER, user 2026-11-29; 1000 -> 1200 at v7.34) */
+  hit: 210 + 90 + 230 + 210 + 380, lifegain: 430 + 230 + 220, change: (55 * 3 + 230) + (40 * 3 + 780), prevent: 210 + 700, deflect: 210 + 50 + 480 + 140, lethal: 210 + 260 + 640,   /* V3 (v9.06): the number stands, flies, lands */ goagain: 600, turn: 342 + 1200 + 270,   /* the turn banner RESTS 1200 ms (THE LINGER, user 2026-11-29; 1000 -> 1200 at v7.34) */
   ko: 210 + 1020 + 1180, sheet: 380, rise: 380, drop: 220, arsenal: 300
 };
 test("every beat kind has its MOTION.md duration (standard speed)", () => {

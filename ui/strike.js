@@ -220,5 +220,5 @@ function beat(d, env){
   return b;
 }
 
-return {kinds: kinds, beat: beat, size: size, tier: tier};
+return {kinds: kinds, beat: beat, size: size, tier: tier, by: by, posed: posed, r1: r1};
 });

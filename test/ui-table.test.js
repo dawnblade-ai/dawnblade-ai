@@ -601,7 +601,7 @@ test("J195: a permanent's counters are on its card, and never hidden in a stack"
   assert.deepStrictEqual(T.permsOf(sd, null).map(x => [x.card.name, x.n, x.ctrs.map(q => q.t).join()]),
     [["Spectral Shield", 2, "+2"], ["Spectral Shield", 1, "+1"], ["Spectral Shield", 1, ""], ["Malefic Incantation", 1, "Verse 3"], ["Edge of Their Seats", 1, "Suspense 2"]]);
   assert.deepStrictEqual(T.permsOf(sd, 6).map(x => x.ctrs.map(q => q.t).join()), ["+2", "+2", "+1", "", "Verse 3", "Suspense 2"], "standing apart, each still wears its own");
-  const src = require("fs").readFileSync(require("path").join(__dirname, "../ui/table.js"), "utf8"); assert.match(src, /x\.ctrs\.map\(q =>/, "the arena draws them");
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../ui/arena.js"), "utf8"); assert.match(src, /x\.ctrs\.map\(q =>/, "the arena draws them");
 });
 
 /* J200 (user, v8.99): the real Marked card stands on the marked hero's side. CR 9.3.1: "Marked is a special condition that a hero may have":

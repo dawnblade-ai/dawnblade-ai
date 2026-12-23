@@ -96,7 +96,7 @@ function model(v, owner, ctx){
   /* their arsenal is ALWAYS a back (SCREENS-MAT.md open question 3: a face-up one too, the user's call); yours shows its face, because
      you know it, marked "Face down" only while it IS (J49: Death Dealer puts an arrow face-up, and the mat said "Face down" over it) */
   const arsUp = !!(sd.arsenal && sd.arsenal._faceUp), arsSeen = !!(sd.arsenal && !sd.arsenal.hidden && mine);
-  if(sd.arsenal) cells.arsenal = {card: arsSeen ? sd.arsenal : null, back: !arsSeen, n: 1, spent: false,
+  if(sd.arsenal) cells.arsenal = {card: arsSeen ? sd.arsenal : null, back: !arsSeen, ice: sd.arsenal._frozenBy != null, n: 1, spent: false,
     face: arsSeen, fan: [], down: mine && !arsUp, up: arsUp};
   /* the brood: judge `agentsNow` (the Agents this hero may become, sorted by name, and the one it IS now); copies carry their own uid */
   const br = ctx.brood && ctx.brood.agents && ctx.brood.agents.length ? ctx.brood : null;
@@ -134,7 +134,7 @@ function Piece(p){
   const fan = c.fan && c.fan.length > 1 ? c.fan : null;
   return html`<div class=${"mc" + (spent ? " spent" : "") + (c.dead ? " dead" : "")}>
     ${fan ? fan.map((f, i) => html`<div class="fp" style=${"--i:" + (fan.length - 1 - i)}><${F} muid=${f.uid} card=${f} cls="mm" place="none"/></div>`)
-      : c.back || !c.card ? html`<${B} muid=${p.muid} cls="mm" label=${p.label || "Face down"}/>`
+      : c.back || !c.card ? html`<${B} muid=${p.muid} cls="mm" ice=${c.ice} label=${p.label || "Face down"}/>`
       : html`<${F} muid=${c.card.uid} card=${c.card} cls="mm" place="none"/>`}
     ${st.length ? html`<div class="vis">${st.map(s => html`<span class=${"st " + s[0] + " p-" + pose[s[0]] + (s[2] ? " " + s[2] : "")}>${s[1]}</span>`)}</div>` : null}
   </div>`;

@@ -433,5 +433,5 @@ function marks(step){
 /* the words a voice says for a line (Web Speech, optional): the headline and its small words */
 const spoken = l => !l ? "" : [l.head, l.sub].filter(Boolean).join(", ").replace(/\bHIT\b/, "hit").toLowerCase();
 
-return {say, symWords, marks, spoken, cardAt, playedBy, quietLine, effectVoice, eventVoice, EVENTS, QUIET};
+return {say, newShared, symWords, marks, spoken, cardAt, playedBy, quietLine, effectVoice, eventVoice, EVENTS, QUIET};
 });

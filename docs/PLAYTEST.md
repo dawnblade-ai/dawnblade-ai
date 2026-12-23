@@ -137,6 +137,10 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   on a shield; a prevented hit is a pale number in a ring; the last blow is gold. The life total changes when the number LANDS on it, about half a second after the
   blow: that is on purpose. The number is the life that was lost, so it can differ from power less defence when an effect prevents some or adds more. Damage from
   an effect (a Runechant) has a number and no slash. An attack of 0 power, or a hit on an ally, draws none of this yet.
+- What changes on the table is drawn when it is TOLD (v9.07): a new permanent's place stays empty for the moment before it drops in, and one that leaves stays put
+  until it breaks, burns or lifts away. So for about a second the row can lag behind the words. A place still empty, or a broken card still there, once the
+  table is quiet IS a bug: report it. An intimidated card shows only its back and no name, on purpose. "Discarded" also covers a card drawn and thrown away in one go.
+- Armour that blocked shows "2 → 1 defense" over a crack. At most 8 pictures show for one moment, however much happened. FROZEN stays on a card until it thaws.
 - The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
 ## THE ROUND NOTE (CEO threads fill this in; nothing else is pasted)

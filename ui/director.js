@@ -41,6 +41,8 @@
 "use strict";
 /* the four outcomes of an attack are planned in their own file (hit, deflect, prevent, lethal), from this one's helpers */
 var STRIKE = root.DawnUIStrike || (typeof require === "function" ? require("./strike.js") : null);
+/* and what a step changed on the board (V4: change, lifegain) in another */
+var CHANGE = root.DawnUIChange || (typeof require === "function" ? require("./change.js") : null);
 
 /* ---------- tokens: CSS custom properties first, this table when the page has none ----------
    FALLBACK must equal docs/crescendo/tokens.css (test/ui-director.test.js proves it). */
@@ -175,12 +177,6 @@ function ph(name, items, cues, o) {
   return p;
 }
 function holdPhase(name, ms, lock) { return { name: name, items: [], cues: [], len: rnd(ms), hold: true, lock: lock || 0 }; }
-function popKf(big, rise, color) {   /* a number pop laid over a number that already changed */
-  return [{ transform: "translate3d(0,8px,0) scale(.4)", opacity: 0, offset: 0 },
-    { transform: "translate3d(0,-6px,0) scale(" + r2(big) + ")", opacity: 1, offset: .28 },
-    { transform: "translate3d(0,-14px,0) scale(1)", opacity: 1, offset: .7 },
-    { transform: "translate3d(0," + (-rise) + "px,0) scale(1)", opacity: 0, offset: 1 }];
-}
 function pulseKf(peak) { return [{ transform: "scale(1)" }, { transform: "scale(" + peak + ")", offset: .4 }, { transform: "scale(1)" }]; }
 function fadeKf(a, b) { return [{ opacity: a }, { opacity: b }]; }
 
@@ -390,16 +386,6 @@ KINDS.block = { lane: "q", hooks: ["commit"], phases: [function (b, c) {
   return ph("block", items, cues);
 }] };
 
-/* §3.9 life gain: no stop, no shake — the fill tweens 220 ms and a pop reads +N. */
-KINDS.lifegain = { lane: "q", hooks: ["contact", "commit"], phases: [function (b, c) {
-  var T = c.T, E = c.E, items = [], n = Math.max(1, b.n || 1);
-  var kf = function () { return [{ transform: "scaleX(" + r2(b.from == null ? 1 : b.from) + ")" }, { transform: "scaleX(" + r2(b.to == null ? 1 : b.to) + ")" }]; };
-  items.push(it("fill", 0, c.d(T.std), kf(), E.inout, { keep: true }));
-  items.push(it("ghost", 0, c.d(T.std), kf(), E.inout, { keep: true }));
-  if (!c.rm) items.push(it("pop", 0, c.f(720), popKf(Math.min(1.05 + .04 * n, 1.4), 28), E.out));
-  return ph("gain", items, [], { hook: "contact" });
-}] };
-
 /* §3.7 go again: the attack nudges up, a chip pops, a ring leaves the pip, the pip refills. 600 ms. */
 KINDS.goagain = { lane: "q", hooks: ["commit"], phases: [function (b, c) {
   var T = c.T, E = c.E, P = b.pose || {}, items = [], sd = c.d(T.std);
@@ -449,20 +435,6 @@ KINDS.chainResolve = { lane: "q", hooks: ["commit"], phases: [function (b, c) {
   (b.slides || []).forEach(function (s) { items.push(it(s.role, last, c.d(T.std), [{ transform: tf(s.from) }, { transform: tf(s.to) }], E.inout)); });
   if (!c.rm) items.push(it("dim", last, c.d(T.fast), [{ opacity: 1 }, { opacity: .6, offset: .5 }, { opacity: 1 }], "linear"));
   return ph("resolve", items, cues);
-}] };
-
-/* §3.15 gear destroyed: a white flash, a soft burst, a copy to the graveyard. Tokens fade without flash or sound. */
-KINDS.gearBreak = { lane: "q", hooks: ["commit"], phases: [function (b, c) {
-  var T = c.T, E = c.E, P = b.pose || {}, items = [], cues = [], sd = c.d(T.std), tok = !!b.token;
-  var burst = [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.08)", opacity: 0 }];
-  if (c.rm) items.push(it("gear", 0, 0, fadeKf(1, 0), "linear", { keep: true }));
-  else {
-    if (!tok) items.push(it("flash", 0, c.f(100), fadeKf(.7, 0), "linear"));
-    items.push(it("gear", tok ? 0 : c.d(100), sd, burst, E.out, { keep: true }));
-    if (P.from && P.to) items.push(it("copy", c.d(120), sd, [{ transform: tf(P.from) }, { transform: tf(P.to) }], E.inout));
-  }
-  if (!tok) cues.push(cue(0, "block", { pitch: .7 }));
-  return ph("break", items, cues);
 }] };
 
 /* §3.16 the turn passing: the medallion tosses and flips, a banner sweeps, the new side lights. 900 ms. */
@@ -602,7 +574,7 @@ KINDS.move = { lane: "q", hooks: ["mutate", "commit"], phases: [function (b, c) 
   return ph("flip", items, []);
 }] };
 
-if (STRIKE) Object.assign(KINDS, STRIKE.kinds({ it: it, ph: ph, cue: cue, fadeKf: fadeKf, shakeSpec: shakeSpec, shakeKeyframes: shakeKeyframes, hitstopFor: hitstopFor, hitCue: hitCue, KO_SHAKE: KO_SHAKE }));
+[STRIKE, CHANGE].forEach(function (M) { if (M) Object.assign(KINDS, M.kinds({ it: it, ph: ph, cue: cue, fadeKf: fadeKf, shakeSpec: shakeSpec, shakeKeyframes: shakeKeyframes, hitstopFor: hitstopFor, hitCue: hitCue, KO_SHAKE: KO_SHAKE })); });
 var KIND_NAMES = Object.keys(KINDS);
 
 /* THE PURE PLANNER: beat -> phases, no DOM and no clock. Drills call this. */

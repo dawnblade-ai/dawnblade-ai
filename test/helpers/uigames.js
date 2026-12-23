@@ -7,7 +7,8 @@ const X = require("./extract");
 
 const CACHE = X.cardDbPath(), skip = !fs.existsSync(CACHE) && "no cached card database", DATA = skip ? null : X.loadData();
 let _db = null;
-const DB = () => _db || (_db = C.buildMaps(X.readCards(CACHE).filter(c => c && c.name).map(C.mapDbCard)));
+/* registered with the judge, as the page does (ui/session.js): without it no card could create a TOKEN, and until v9.07 these games had none */
+const DB = () => { if(!_db){ _db = C.buildMaps(X.readCards(CACHE).filter(c => c && c.name).map(C.mapDbCard)); J.setDb(_db); } return _db; };
 
 function match(k0, k1, seed, first){
   const h0 = DATA.HEROES.find(h => h.k === k0), h1 = DATA.HEROES.find(h => h.k === k1);

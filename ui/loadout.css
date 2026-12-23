@@ -47,5 +47,8 @@
 .stage.fl .lo .lo-note{display:block;width:100%;box-sizing:border-box;min-height:76px;margin:0 0 10px;padding:10px 12px;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-0);font:400 16px/20px var(--f-text);resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .stage.fl .lo .lo-note::placeholder{color:var(--ink-2)}
 .stage.fl .lo .lo-rec{margin:0 0 14px;padding:8px 12px 10px;border-radius:10px;border:1.5px dashed rgba(255,255,255,.18)}
+html[data-band="compact"] .stage.fl .lo .lo-rec{margin-bottom:6px;padding:4px 12px 5px}
+html[data-band="compact"] .stage.fl .lo .lo-rec p{margin-top:2px}
+html[data-band="compact"] .stage.fl .lo .lo-use{margin-top:4px}
 .stage.fl .lo .lo-rec p{margin:4px 0 0;font:400 13px/17px var(--f-text);color:var(--ink-1)}
 .stage.fl .lo .lo-use{margin-top:6px;min-height:44px;padding:0 16px;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;background:transparent;color:var(--ink-0);font:600 13px/16px var(--f-mono);letter-spacing:var(--track-caps);text-transform:uppercase;touch-action:manipulation}

@@ -140,25 +140,27 @@ function abilityDom(doc, c){
   return box;
 }
 
+/* FROZEN (V4): a card an effect froze cannot be played or activated until the thaw (CR 8.5.34); it wears ice and says so, on either seat's table */
+const ICE = html && html`<span class="ice" aria-label="Frozen"><b>Frozen</b></span>`;
 /* a face-up card. `cls` carries the place and state classes (cd hand ready ...); `b` is its box name (tests).
    `muid` (the mat pages and the pile browser, ui/mat.js): a COPY of a card that is drawn elsewhere carries `data-muid`
    and never `data-uid`, because the director resolves `[data-uid=...]` with querySelector and a copy would steal its flights. */
 function Face(p){
   if(isAbility(p.card)) return AbilityFace(p);
-  const c = p.card, st = stamps(c, p.place, p.def, p.pow, p.live), colour = pitchClass(c);
-  return html`<div class=${"cd " + p.cls + (colour ? " " + colour : "")} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
+  const c = p.card, st = stamps(c, p.place, p.def, p.pow, p.live), colour = pitchClass(c), ice = c._frozenBy != null;
+  return html`<div class=${"cd " + p.cls + (ice ? " iced" : "") + (colour ? " " + colour : "")} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
       aria-label=${c.name} data-uid=${p.muid != null ? undefined : c.uid} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>
     ${c.img ? html`<img alt=${c.name} src=${c.img} width=${p.w} height=${p.h} decoding="async" onError=${e => artFailed(e, c)}/>` : null}
     <span class="cname">${c.name}</span>
     ${p.place !== "mat" && p.place !== "perm" && colour ? html`<span class="strip"></span>` : null}
     ${st.map(s => html`<span class=${"st " + s[0] + (s[2] ? " " + s[2] : "")}>${s[1]}</span>`)}
-    ${p.place === "hand" ? html`<${Words} card=${c} tag=${p.tag} fresh=${p.fresh}/>` : null}${p.children}
+    ${p.place === "hand" ? html`<${Words} card=${c} tag=${p.tag} fresh=${p.fresh}/>` : null}${ice ? ICE : null}${p.children}
   </div>`;
 }
 
 /* a face-down card (their hand, a deck, an arsenal): the original card back. `muid` names a copy on a mat page (never a uid). */
 function Back(p){
-  return html`<div class=${"cd back " + (p.cls || "")} data-b=${p.b} data-tap=${p.tap ? "" : undefined} aria-label=${p.label || "Face down"} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>${p.children}</div>`;
+  return html`<div class=${"cd back " + (p.ice ? "iced " : "") + (p.cls || "")} data-b=${p.b} data-tap=${p.tap ? "" : undefined} aria-label=${p.label || "Face down"} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>${p.ice ? ICE : null}${p.children}</div>`;
 }
 
 return {PITCH_CLASS, pitchClass, stamps, kindWord, handWords, nameFit, freshLit, tickOf, useTick, Face, Back, isAbility, abilityOf, setAbilityArt, abilityDom};

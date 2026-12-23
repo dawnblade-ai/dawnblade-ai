@@ -1341,12 +1341,12 @@ async function sideboardFor(pw, browser, engine, vp){
     await q(() => { const rec = {gear: ["Aetherstorm Wellingtons", "Nullrune Gloves", "Nullrune Hood"], cut: [], steady: [10, 40, 48], sharp: [12, 41, 48]}, b = {};
       window.HEROES.forEach(h => { b[h.k + ".1st"] = rec; }); window.DAWN_BOARDS = {v: 1, boards: {iyslander: b}, tried: {}}; });
     await tapB(page, "lo-turn-1"); await tapB(page, "lo-turn-0");
-    const g = await q(() => { const e = document.querySelector('[data-b="lo-rec"]'), u = document.querySelector('[data-b="lo-use"]'); return { txt: e.textContent, use: !!u, over: e.scrollWidth - e.clientWidth, fold: u ? Math.ceil(u.getBoundingClientRect().bottom - document.querySelector('[data-b="lo-body"]').getBoundingClientRect().bottom) : 0 }; });
+    const g = await q(() => { const e = document.querySelector('[data-b="lo-rec"]'), u = document.querySelector('[data-b="lo-use"]'); return { txt: e.textContent, use: !!u, over: e.scrollWidth - e.clientWidth, fold: u ? Math.ceil(e.getBoundingClientRect().bottom - document.querySelector('[data-b="lo-body"]').getBoundingClientRect().bottom) : 0 }; });
     if(process.env.FLOW_SHOTS) await page.screenshot({path: path.join(process.env.FLOW_SHOTS, "lo-gear-" + vp.join("x") + ".png")});
     if(!g.use || !/Wear Aetherstorm Wellingtons, Nullrune Gloves, Nullrune Hood\./.test(g.txt)) bad.push("the matchup board does not name its equipment: " + g.txt);
     if(!/Going 1st, the computer won 81 of 96 games with this, 22 without/.test(g.txt)) bad.push("the matchup board does not quote its own games: " + g.txt);
     if(!/stops up to 5 a hit/.test(g.txt)) bad.push("the barrier the board wears (4 swapped in, 1 on the Cloak) is not summed: " + g.txt);
-    if(g.fold > 0) bad.push("Use it is " + g.fold + "px under the fold when the screen opens");
+    if(g.fold > 0) bad.push("the Recommended board (J211: the whole box, not only its button) is " + g.fold + "px under the fold when the screen opens");
     if(g.over > 0) bad.push("the recommended slot runs " + g.over + "px off its box");
     if(g.use){ await tapB(page, "lo-use"); const w = await q(() => document.querySelector('[data-b="lo-body"]').innerText); await tapB(page, "lo-turn-1"); await tapB(page, "lo-turn-0");
       const on = await q(() => [...document.querySelectorAll('[data-b="lo-body"] .on')].map(e => e.textContent + (e.getAttribute("aria-label") || "")).join("|"));

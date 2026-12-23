@@ -1,3 +1,17 @@
+## v9.07 — nothing changes silently
+
+A card used to be suddenly there, or suddenly not. In 17 test games permanents came and went 385 times with no picture, and 52 of those with no word either. Now everything that changes on the table is shown as it happens.
+
+- **A permanent** drops into its place when its moment comes. One that is destroyed breaks in two where it stood, one that is banished burns away, one that goes back to a hand lifts off.
+- **Your armour** cracks where it blocked and says what is left ("2 → 1 defense"). When it breaks, it falls apart.
+- **A discarded or banished card** is held up beside its owner's piles for a moment, with the word for what became of it. An intimidated card shows only its back.
+- **Life gained** is a green number that flies into the life total, the way a hit's red one does.
+- **A frozen card** wears ice and the word FROZEN for as long as it cannot be played.
+- **A notice says why** when nothing else on the table has: "Might crumbles at the top of the turn", "Gold is destroyed to pay the cost".
+- With reduced motion on, every picture and word still shows, in place.
+- **The sideboard's Recommended box** fits above the fold on the smallest phone (J211).
+- `ui/change.js`, `ui/change.css`, `ui/arena.js`; `tools/ui-drive.js --only change` and `test/ui-change.test.js` hold it.
+
 ## v9.06 — the hit
 
 You can now tell what became of an attack at a glance, from the middle of the table. One rule: the number leaves the card, and what stops it is what happened.

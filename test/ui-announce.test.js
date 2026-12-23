@@ -25,9 +25,9 @@ const V = require("../engine/view.js");
 
 const {skip, DB, match, play, games} = require("./helpers/uigames.js");
 
-const KINDS = new Set(["play", "pitch", "block", "arsenal", "note", "effect", "tell", "hit", "ko", "lifegain", "prevent", "goagain", "turn", "draw", "again"]);
+const KINDS = new Set(["play", "pitch", "block", "arsenal", "note", "effect", "tell", "hit", "ko", "lifegain", "prevent", "goagain", "turn", "draw", "again", "change", "form"]);
 /* every card a descriptor names */
-const cardsOf = d => [d.card, d.src, ...(d.cards || []), ...(d.extras || []).map(e => e.card), d.attacker, ...(d.wall || [])].filter(Boolean);
+const cardsOf = d => [d.card, d.src, ...(d.cards || []), ...(d.extras || []).map(e => e.card), d.attacker, ...(d.wall || []), ...(d.items || []).map(x => x.card)].filter(Boolean);
 const strings = d => [d.slab && d.slab.label, d.slab && d.slab.line, d.source].filter(Boolean);
 
 test("beatsFor never names a card the viewer may not know, on any step, from either seat", {skip}, () => {

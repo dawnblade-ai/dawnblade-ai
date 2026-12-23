@@ -32,6 +32,8 @@
    HIT       (--only hit) FOLLOW THE NUMBER (ui/strike.js): a hit, a full block, a prevented hit and the lethal blow, each stopped where it is read
              and measured (its own picture, on the table, on the right side, sized by the damage, nothing left after), again with motion off,
    HITGAME   (--only hitgame) one whole game: every drop of a life total answers the number before it, and the last blow is seen before the result.
+   CHANGE    (--only change) NOTHING CHANGES SILENTLY (ui/change.js): a game; whenever the table is at rest it shows exactly the permanents in play, every
+             one visible, with no picture, crack or waiting slot left over; and each kind of change was drawn while it ran.
    FULL      (--only full) THE WHOLE SCREEN (ui/fullscreen.js). Chromium: the title's button and the menu's row at a table go in and out
              for real, a reload is taken back by the first tap, leaving is remembered, and a table that gains the browser's bars (393x660 to
              393x852 mid-game) still fills the screen with nothing off it. WebKit (an iPhone): the three steps instead, every line inside
@@ -39,7 +41,7 @@
    HAND      (--only hand) THE HAND'S WORDS (ui/card.js handWords): every card on the rail says its name above it and its type (or zone) on its
              bottom edge, in the loaded serif, 11 px or more, inside the tray and clear of its neighbours and its own numbers; a selected card's
              name is on the plate instead, whole and on the screen; every name every deck prints fits the two lines (NAME_CUT lists the rest).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|hand|hit|hitgame|arena|coach|quickpay|tune|full|states|play|playrx|mat|targets|channel]
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|hand|hit|hitgame|change|arena|coach|quickpay|tune|full|states|play|playrx|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat @fontsource-variable/noto-serif
@@ -758,6 +760,36 @@ async function runHitGame(pw, browser, engine, vp, opts){
     res.notes.push(`${hits.length} hits, ${blocks.length} full blocks, ${log.filter(e => is(e, "sk-ring")).length} prevented, the last blow seen for ${ms} ms`);
     await a.context.close();
   } catch(e){ res.bad.push("hit game drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
+/* NOTHING CHANGES SILENTLY (V4; ui/change.js, ui/arena.js): the row is held to the ENGINE's board every time the table comes to rest, because the
+   price of a card that waits for its moment would be a card in play that nobody can see */
+async function runChange(pw, browser, engine, [hero, foe, seed, vp], opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] }, ask = (ok, msg) => { if(!ok) res.bad.push("change: " + msg); };
+  try {
+    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + `?hero=${hero}&foe=${foe}&seed=${seed}&first=0`, errors, false, FAST), P = a.page;
+    await P.waitForSelector(".stage .bout", { timeout: 30000 });
+    await P.evaluate(() => { const o = window.__ch = { drawn: {}, bad: [], rests: 0, most: 0, gone: 0, wait: 0 }, make = DawnUIChange.beat; let held = null;
+      DawnUIChange.beat = (d, env) => { if(d.items) d.items.forEach(x => o.drawn[x.k] = (o.drawn[x.k] || 0) + 1); else o.drawn[d.kind] = (o.drawn[d.kind] || 0) + 1; return make(d, env); };
+      new MutationObserver(() => { o.gone = Math.max(o.gone, document.querySelectorAll(".arenahit.gone").length); o.wait = Math.max(o.wait, document.querySelectorAll(".arenahit.coming").length);
+        const t = [...document.querySelectorAll(".cg-tag b")].map(e => e.getBoundingClientRect()).filter(r => r.width && r.left > -500); t.forEach(r => { if(r.left < 0 || r.right > innerWidth) o.bad.push("a word runs off the screen: " + Math.round(r.left) + " to " + Math.round(r.right)); }); }).observe(document.querySelector(".stage"), { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+      window.__rest = () => { const s = DawnUIApp.session(), st = s.state(); if(DawnUIApp.director().depth()) return false; const left = document.querySelectorAll(".cg,.cg-tag,.sk,.arenahit.gone,.arenahit.coming").length; if(left && held !== st){ held = st; return false; }
+        o.rests++; if(left) o.bad.push(left + " pieces left at rest on turn " + st.turn);
+        ["you", "opp"].forEach((w, i) => { const want = (st.sides[i].board || []).map(b => String(b.uid)).sort(), cells = [...document.querySelectorAll(`[data-b="${w}-arena"] .arenahit[data-perm]`)], have = cells.flatMap(e => e.getAttribute("data-perm").split(" ")).sort();
+          o.most = Math.max(o.most, want.length); if(want.join() !== have.join()) o.bad.push(`${w} turn ${st.turn}: in play ${want}, in the row ${have}`);
+          cells.forEach(e => { const c = getComputedStyle(e); if(+c.opacity < 1 || c.visibility !== "visible" || !e.querySelector(".cd")) o.bad.push(`${w} turn ${st.turn}: a card in play cannot be seen (${e.className}, opacity ${c.opacity})`); }); });
+        return true; }; });
+    let over = false; for(const t0 = Date.now(); !over && Date.now() - t0 < 50000; ){
+      over = await P.evaluate(() => { const s = DawnUIApp.session(), st = s.state(); if(st.over) return true; if(window.__rest() && DawnJudge.waitingOn(st) === 0){ const m = DawnSparring.act(st, 0, {}); if(m) s.submit(m); } return false; });
+      if(!over) await P.waitForTimeout(12); }
+    const o = await P.evaluate(() => window.__ch); [...new Set(o.bad)].slice(0, 6).forEach(b => ask(false, b));
+    ask(o.rests > 40, "the table came to rest " + o.rests + " times: too few to prove anything"); ask(o.gone > 0 && o.wait > 0, `no slot ever waited (${o.gone} gone, ${o.wait} coming)`);
+    ["arrive", "leave", "wear", "broke"].forEach(k => ask(o.drawn[k] > 0, "the game never drew: " + k));
+    res.notes.push(`${hero} v ${foe}${over ? "" : " (unfinished)"}: ${Object.entries(o.drawn).map(x => x[1] + " " + x[0]).join(", ")}; ${o.rests} rests, ${o.most} in a row at most`);
+    await a.context.close();
+  } catch(e){ res.bad.push("change drive error: " + String(e && e.message || e).split("\n")[0]); }
   errors.forEach(e => res.bad.push(e));
   return res;
 }
@@ -2322,6 +2354,7 @@ async function main(){
       if(want("feel")) for(const vp of VIEWPORTS) report(await runFeel(pw, browser, engine, vp, o), "feel");
       if(want("hit")) for(const vp of HIT_VP) report(await runHit(pw, browser, engine, vp, o), "hit");
       if(want("hitgame")) report(await runHitGame(pw, browser, engine, HIT_VP[HIT_VP.length - 1], o), "hitgame");
+      if(want("change")) (await Promise.all([...HIT_VP.map(vp => ["viserai", "enigma", 3, vp]), ["gravy", "iyslander", 5, HIT_VP[HIT_VP.length - 1]]].map(g => runChange(pw, browser, engine, g, o)))).forEach(r => report(r, "change"));
       if(want("arena")) for(const vp of [[375, 548], [390, 699], [393, 852]]) report(await runArena(pw, browser, engine, vp, o), "arena");
       if(want("coach")) for(const vp of [[375, 548], [375, 667], [393, 852]]) report(await runPracticeCoach(pw, browser, engine, vp, o), "coach");
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");

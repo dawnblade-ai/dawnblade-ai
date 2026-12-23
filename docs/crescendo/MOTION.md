@@ -264,7 +264,7 @@ Damage with no attack behind it (a Runechant, a burn) is the same number with no
 shake, one number that reads the sum at the sum's size.
 **A mat page open over the table:** the number still tells it, over the page; nothing is copied that is not there.
 **Reduced motion:** the number and its slash are shown in place for 700 ms, opacity only; the life total changes at 240.
-**Life gain** (`+1 LIFE`): no hit-stop, no shake; the bar fill `scaleX` tween 220 ms and a green pop `+N`.
+
 
 ### 3.9b The full block (v9.06, kind `deflect`)
 | t | what |
@@ -275,6 +275,10 @@ shake, one number that reads the sum at the sum's size.
 | 530–670 | shield, word and wall fade |
 The blockers have left the table by the damage step (the engine files them), so theirs are copies, where they stood. A defence reaction never stands
 on the wall (it resolves to the graveyard): the shield stands for it.
+
+### 3.9c Life gained (v9.07, kind `lifegain`, `ui/change.js`)
+The hit's own road without the blow: a green `+N` rises on the side that gained (430 ms), flies into the life total (230 ms), and only then does the
+total rise, with the bar (220 ms). No slash, no hit-stop, no shake. 880 ms. Reduced motion: shown in place, opacity only.
 
 ### 3.10 Prevention
 Prevented damage is not a hit (CR 7.5.5): **no hit-stop, no shake, no slash.**
@@ -324,11 +328,8 @@ face down" (the glimpse shows a back; your own arsenal glimpse is skipped — yo
 flies it out of the slot (3.3 from the arsenal position; the face is revealed on lift, opponent included — it is now
 public).
 
-### 3.15 Gear destroyed
-The piece breaks, it does not fall: at t=0 state commits; the gear card flashes white (overlay `opacity .7 → 0`, 100 ms), then
-`scale(1 → 1.08)` while `opacity 1 → 0` over `--m-std` (a soft burst), then a copy goes to the graveyard as a normal flight
-(`--m-std`, from t=120). **S block**, lower in pitch (the recipe's `f` ×0.7). No shake (it is not damage to a hero).
-Tokens ceasing to exist (an aura expiring): the same fade without the white flash, no sound.
+### 3.15 Gear worn or destroyed
+Told by 3.20 since v9.07 (the flash and burst this section described were drawn over a card that was already gone).
 
 ### 3.16 The turn passing — the medallion
 The medallion is a round disc by the middle of the table, showing whose turn it is.
@@ -394,6 +395,24 @@ None of these is a director beat: nothing queues behind them, nothing waits for 
 **The one blur.** 1.3 bans `backdrop-filter` because it is redrawn whenever anything behind it moves. The menu's scrim is the exception,
 on one condition: nothing LOOPS behind it. `.mopen` (ui/app.js) holds every loop a menu can stand over, and the unit test fails on a new
 `infinite` that is not sorted there.
+
+### 3.20 Nothing changes silently (V4, v9.07, kind `change`, `ui/change.js` + `ui/change.css` + `ui/arena.js`)
+One beat for everything a step changed on the board, after whatever caused it and before the turn passes. Never beside a final blow. At most 8 pictures, 55 ms apart, about 1.3 s at the most.
+
+| What happened | What is drawn |
+|---|---|
+| a permanent arrives | its slot stays empty until its moment, then the card drops into it with a brass flash |
+| a permanent leaves | it stays where it stood until its moment, then: breaks in two (destroyed), burns away (banished), lifts off (back to hand or deck) |
+| gear wears down | the piece, where it blocked (or by its own row), cracks, over `2 → 1 defense` |
+| gear is destroyed | it cracks and falls apart, over DESTROYED |
+| discarded, banished, off the deck, into the soul | the card itself, held beside its owner's piles over that word |
+| intimidated, and back | a card BACK over INTIMIDATED / BACK TO HAND: it is never named |
+| a counter or an ally's life moves | the permanent nudges |
+
+- **Words.** A notice goes up only for what no other notice of the step has named, in the feed's own sentence (`whyOf`). It goes up as the picture ends, so it never covers it.
+- **The fail-safe.** A slot that waits shows itself after 6 s in CSS alone, whatever became of its beat. `--only change` holds the row to the engine's board every time the table comes to rest.
+- **Frozen** cards and permanents wear ice and the word for as long as they are frozen (`ui/card.js`). It is a state, not a beat.
+- **Reduced motion:** the same pictures and words in place, opacity only.
 
 ---
 

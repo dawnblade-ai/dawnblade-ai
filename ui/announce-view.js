@@ -26,6 +26,7 @@
      {kind:"ko", side, winner, dmg, from, to}                                    the lethal hit / the game ends
      {kind:"lifegain", side, n, from, to}   {kind:"prevent", side}   {kind:"goagain", seat}
      {kind:"turn", seat}   {kind:"draw", seat, own, n, cards}   {kind:"again", seat, n}  (a power restated: no motion)
+     {kind:"change", seat, items, slab?}                                         what the step did to the board (V4, ui/change.js): one beat for all of it
    `slab` = {label, line, seat}; `from`/`to` are life as a fraction of the hero's starting life (the bar's scaleX).
    ============================================================ */
 (function(root, factory){
@@ -33,9 +34,10 @@
   var V = (typeof module === "object" && module.exports) ? require("../engine/view.js") : root.DawnView;
   var N = (typeof module === "object" && module.exports) ? require("./notices.js") : root.DawnUINotices;
   var S = (typeof module === "object" && module.exports) ? require("./strike.js") : root.DawnUIStrike;
-  if(typeof module === "object" && module.exports) module.exports = factory(root, A, V, N, S);
-  else root.DawnUIAnnounce = factory(root, A, V, N, S);
-})(typeof self !== "undefined" ? self : this, function(root, A, V, N, S){
+  var CH = (typeof module === "object" && module.exports) ? require("./change.js") : root.DawnUIChange;
+  if(typeof module === "object" && module.exports) module.exports = factory(root, A, V, N, S, CH);
+  else root.DawnUIAnnounce = factory(root, A, V, N, S, CH);
+})(typeof self !== "undefined" ? self : this, function(root, A, V, N, S, CH){
 
 var upper = function(s){ return String(s == null ? "" : s).toUpperCase(); };
 var REACTION_SUBS = {"attack reaction": 1, "defense reaction": 1, "instant": 1};
@@ -195,12 +197,17 @@ function beatsFor(step, viewer, view){
       out.push({kind: "draw", seat: i, own: i === viewer, n: dh, cards: names});
     }
   });
+  /* V4: NOTHING CHANGES SILENTLY (ui/change.js): what this step did to the board, in one beat after what caused it. Not under a final blow */
+  if(CH && !out.some(function(b){ return b.kind === "ko"; })){
+    var said = out.map(function(b){ return (b.slab ? b.slab.label + " " + b.slab.line : "") + " " + (b.source || ""); }).join(" ");
+    var ch = CH.tellOf(step, viewer, {said: said, nm: nm, me: hero(viewer), foe: hero(1 - viewer)}); if(ch) out.push(ch);
+  }
   /* the turn passes, then the cards are dealt for it: draw before turn would show a hand that is not yet yours */
   out.sort(function(a, b){ return rank(a) - rank(b); });
   return out;
 }
 /* a stable story order: what was played, what it did, then the board settling (draw, turn) */
-function rank(b){ return {draw: 7, turn: 8, ko: 6}[b.kind] || 0; }
+function rank(b){ return {draw: 7, turn: 8, ko: 6, change: 5}[b.kind] || 0; }
 
 /* ============================================================
    the controller: descriptors -> DOM clones + director beats
@@ -267,7 +274,7 @@ function createAnnouncer(o){
   function drop(c){ if(c && c.el && c.el.parentNode) c.el.parentNode.removeChild(c.el); var i = cards.indexOf(c && c.el); if(i >= 0) cards.splice(i, 1); }
   function hide(card, on){ if(o.onHide && card && card.uid != null) o.onHide(card.uid, on); }
   function land(d){ if(o.onLand) o.onLand(d); }
-  /* THE WORDS GO UP AS THE BEAT BEGINS (a hit's as it lands), and the big card finds its place under what is still up there: asked at that
+  /* THE WORDS GO UP AS THE BEAT BEGINS (a hit's as it lands, a change of the board's when its picture is over), and the big card finds its place under what is still up there: asked at that
      moment, because how many notices are left is only known then. A notice is let go when its beat is over. */
   function tell(d, b){
     var n = pile ? N.noticeOf(d, function(seat){ return seatName(seat, viewer, view); }) : null; if(!n) return;
@@ -287,6 +294,7 @@ function createAnnouncer(o){
       }
       if(was) was.call(b, x);
     };
+    if(d.kind === "change"){ b[hook] = was; b.commit = function(x){ if(over) over.call(b, x); if(o.onTold) o.onTold(d, n); pile.push(n, false).release(); }; return; }   /* the picture first, then why: the words stand where the other hero's row is */
     b.commit = function(x){ if(big) pile.over(null); if(h) h.release(); if(over) over.call(b, x); };
   }
   function live(on){ var sc = q("scrim"); if(sc) sc.classList.toggle("live", !!on); }
@@ -377,9 +385,8 @@ function createAnnouncer(o){
         if(end){ var bg = st.begin; st.begin = function(x){ if(pile) pile.clear(); if(bg) bg.call(st, x); }; }
         return [st];
       }
-      case "lifegain":
-        return [{kind: "lifegain", n: d.n, from: d.from, to: d.to, els: {fill: elOf("fill", d.side), ghost: elOf("ghost", d.side), pop: elOf("pop", d.side)},
-          contact: function(bb){ var p = elOf("pop", d.side); if(p) p.textContent = "+" + bb.n; }, commit: function(){ land(d); }}];
+      case "change": case "lifegain":
+        return [CH.beat(d, {doc: doc, layer: layer, size: size, viewer: viewer, R: R, elOf: elOf, clone: clone, drop: drop, onLife: o.onContact, land: land, drawn: o.drawn})];
       case "goagain":
         return [{kind: "goagain", els: {chip: elOf("chip", d.seat), ring: elOf("ring", d.seat), pip: elOf("apPip", d.seat)}, pose: {}, commit: function(){ land(d); }}];
       case "turn":
@@ -429,7 +436,7 @@ function Announcer(props){
   var layer = useRef(null), mine = useRef(null), faces = useRef(null); faces.current = props.face || null;   /* the newest render's: it reads the newest state */
   useEffect(function(){
     var ctl = createAnnouncer({director: props.director, viewer: props.viewer, view: props.view, layer: layer.current, layout: props.layout,
-      onHide: props.onHide, onLand: props.onLand, onContact: props.onContact, onTold: props.onTold, size: props.size, tune: props.tune, face: function(n, i){ return faces.current ? faces.current(n, i) : null; }});
+      onHide: props.onHide, onLand: props.onLand, onContact: props.onContact, onTold: props.onTold, size: props.size, tune: props.tune, drawn: props.drawn, face: function(n, i){ return faces.current ? faces.current(n, i) : null; }});
     mine.current = ctl;
     if(props.api) props.api.current = ctl;
     if(props.onReady) props.onReady(ctl);
