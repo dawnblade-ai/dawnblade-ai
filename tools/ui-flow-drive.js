@@ -39,7 +39,8 @@ const TABLE = "?hero=iyslander&foe=viserai&seed=1&first=0&pace=0";
 const S = (...a) => a;
 const SCREENS = [
   { id: "F1 title", mock: "flow-1-title.html", app: "?screen=f1", root: ".f1",
-    sel: S(".top .alpha", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".mark .stamp", ".tag", ".band .artband", ".band .who", ".band .whochip", ".band .chip", ".cta .btn", ".cta .btn.sec", ".row3 .link", ".foot") },
+    sel: S(".top .alpha", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".mark .stamp", ".tag", ".band .artband", ".band .who", ".band .whochip", ".band .chip", ".cta .btn", ".cta .btn.sec", ".row3 .link", ".foot"),
+    skip: { ".top .ib": "v9.02 adds the full-screen button beside the gear (the mockup predates it; ui-drive --only full guards it)" } },
   { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2",
     sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link"),
 },
@@ -455,6 +456,7 @@ async function serverJourney(pw, browser, engine, vp, o, kind){
     want(mn.chip === (ranked ? "Ranked table" : "Friendly table"), `the manners chip reads "${mn.chip}"`);
     if(ranked) want(!mn.log && !mn.coach && mn.sound && mn.report, "a ranked menu has no Game log and no Coach's call (sound and the judge are there): " + JSON.stringify(mn));
     else want(mn.log && mn.sound && !mn.coach, "a friendly menu keeps its rows and offers no Coach's call: " + JSON.stringify(mn));
+    await page.waitForFunction(() => !document.getAnimations().some(x => x.animationName === "feel-rise"), null, { timeout: 3000 });   /* the sheet springs up (ui/feel.css): its box is judged where it lands */
     const sheet = await box('[data-b="menu-sheet"]');
     want(sheet && sheet[0] >= 0 && sheet[0] + sheet[2] <= vp[0] + 0.5 && sheet[1] >= 0 && sheet[1] + sheet[3] <= vp[1] + 0.5, "the menu sheet is inside the screen " + JSON.stringify(sheet && sheet.map(Math.round)));
     want(await page.evaluate(() => { const s = window.DawnUIApp.session(); return s.networked && s.server && s.suggest() === null; }), "a friendly or ranked seat has no coach behind the scenes (F8: suggest() answers nothing there)");

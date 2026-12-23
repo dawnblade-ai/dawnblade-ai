@@ -1,0 +1,62 @@
+/* ui/feel.css — THE FEEL (user, 2026-12-23): the small touches that answer a finger or mark an arrival. One file, one gate.
+   THE RULES (docs/crescendo/MOTION.md 1.2, 3.19; test/ui-feel.test.js holds them):
+     only `transform` and `opacity` move; every animation and transition sits inside the one prefers-reduced-motion gate below;
+     nothing waits for any of it: a tap lands during every one of these, and a screen at rest is the same screen without them. */
+
+/* ---- at rest: what each touch is drawn with (the same with motion off) ---- */
+/* the title's ink wash: soft pools of lighter and darker ink, larger than the screen so a drift never shows an edge */
+.stage.fl .f1 .bg::before{content:"";position:absolute;inset:-60px;background:
+  radial-gradient(56% 30% at 20% 20%,rgba(104,136,148,.26),transparent 70%),
+  radial-gradient(60% 28% at 86% 56%,rgba(6,20,26,.62),transparent 72%),
+  radial-gradient(72% 24% at 26% 86%,rgba(104,136,148,.20),transparent 70%)}
+/* the brass hairline under the wordmark */
+.stage.fl .f1 .mark::after{content:"";position:absolute;left:var(--gut);right:var(--gut);bottom:0;height:1px;
+  background:linear-gradient(to right,transparent,var(--brass) 20%,var(--brass-hi) 50%,var(--brass) 80%,transparent)}
+/* the sheen: a muted brass band parked off the left edge of its button, clipped by it */
+.stage.fl .sheen{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.stage.fl .sheen::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;transform:translateX(-140%) skewX(-18deg);background:linear-gradient(to right,transparent,rgba(216,162,62,.5),transparent)}
+.stage.fl :is(.btn.sec,.link)>.sheen::after{background:linear-gradient(to right,transparent,rgba(242,198,110,.24),transparent)}
+:where(.stage.fl .link){position:relative}
+/* the pulse on a card that has just become playable: brass once, over the steady green frame */
+.spark{position:absolute;inset:-2px;z-index:2;border-radius:inherit;opacity:0;pointer-events:none;box-shadow:0 0 0 2px var(--brass-hi),0 0 16px 5px color-mix(in srgb,var(--brass) 80%,transparent)}
+.lnum{display:inline-block}
+
+@keyframes feel-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes feel-draw{from{transform:scaleX(0)}to{transform:none}}
+@keyframes feel-drift{from{transform:translate3d(-22px,14px,0)}to{transform:translate3d(24px,-18px,0) scale(1.05)}}
+@keyframes feel-sheen{from{transform:translateX(-140%) skewX(-18deg)}to{transform:translateX(290%) skewX(-18deg)}}
+@keyframes feel-rise{from{transform:translateY(100%)}to{transform:none}}
+@keyframes feel-in{from{opacity:0}to{opacity:1}}
+@keyframes feel-pulse{0%{opacity:0}28%{opacity:.95}100%{opacity:0}}
+@keyframes feel-bump{0%{transform:none}40%{transform:scale(1.15)}100%{transform:none}}
+
+@media (prefers-reduced-motion:no-preference){
+/* HOME: the wordmark rises, then the hairline draws out from its centre; the wash drifts for as long as the page is up */
+.stage.fl .f1 .mark{animation:feel-up 280ms var(--m-ease-out) backwards}
+.stage.fl .f1 .mark::after{animation:feel-draw 420ms var(--m-ease-out) 260ms backwards}
+.stage.fl .f1 .bg::before{animation:feel-drift 18s ease-in-out infinite alternate}
+/* THE DETENT: the pressed colours still land in the first frame (boot.js); the button settles 3% into the table behind them */
+.stage.fl :is(.btn,.link){transition:transform 100ms var(--m-ease-out)}
+.stage.fl :is(.btn,.link):is(:active,.pressed){transform:scale(.97)}
+/* a button that shrinks under a finger on its very edge would lose the tap: while it is pressed it keeps the ground it stood on */
+.stage.fl :is(.btn,.link).pressed::before{content:"";position:absolute;inset:-8px}
+.stage.fl .pressed>.sheen::after{animation:feel-sheen 420ms var(--m-ease-out) 1}
+/* THE MENU: the sheet springs up, the table behind it dims and softens. A blur is only cheap over a still picture, so whatever loops
+   behind an open menu is held (.mopen, ui/app.js) */
+.stage.fl .f8 .scrim{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.stage.fl .f8.rise .scrim{animation:feel-in 160ms linear backwards}
+.stage.fl .f8.rise .sheet{animation:feel-rise 220ms cubic-bezier(.22,1,.36,1) backwards}
+.stage.fl .f8.rise .mb>*{animation:feel-in 140ms linear backwards;animation-delay:350ms}
+.stage.fl .f8.rise .mb>:nth-child(1){animation-delay:50ms} .stage.fl .f8.rise .mb>:nth-child(2){animation-delay:75ms}
+.stage.fl .f8.rise .mb>:nth-child(3){animation-delay:100ms} .stage.fl .f8.rise .mb>:nth-child(4){animation-delay:125ms}
+.stage.fl .f8.rise .mb>:nth-child(5){animation-delay:150ms} .stage.fl .f8.rise .mb>:nth-child(6){animation-delay:175ms}
+.stage.fl .f8.rise .mb>:nth-child(7){animation-delay:200ms} .stage.fl .f8.rise .mb>:nth-child(8){animation-delay:225ms}
+.stage.fl .f8.rise .mb>:nth-child(9){animation-delay:250ms} .stage.fl .f8.rise .mb>:nth-child(10){animation-delay:275ms}
+.stage.fl .f8.rise .mb>:nth-child(11){animation-delay:300ms} .stage.fl .f8.rise .mb>:nth-child(12){animation-delay:325ms}
+.stage.fl .sw::after{transition:transform 140ms var(--m-ease-out)}
+.stage.fl.mopen .f1 .bg::before,.mopen .bar i.threat,.mopen .cd.coachpt{animation-play-state:paused}
+/* THE TABLE: a newly playable card pulses once; life and resources knock as they drop (chi pays in as resources) */
+.spark{animation:feel-pulse 640ms linear 1}
+.ticked{animation:feel-bump 120ms ease-out 1}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){.stage.fl :is(.btn,.link):hover>.sheen::after{animation:feel-sheen 420ms var(--m-ease-out) 1}}

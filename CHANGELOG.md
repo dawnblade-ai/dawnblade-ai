@@ -1,3 +1,15 @@
+## Next — the feel
+
+Small touches the user asked for. All of them are transform and opacity, none makes you wait, and a phone set to reduce motion shows none of them.
+
+- **Home:** the name rises into place, a thin brass line opens from its centre, and the ink behind the page drifts very slowly.
+- **Buttons** settle a little under your finger, and a muted brass sheen crosses them once. On a computer it crosses as you point.
+- **The menu** springs up from the bottom while the table behind it dims and blurs. Its rows arrive one after another, and its switches glide.
+- **A card that has just become playable** glows brass once, then keeps its green frame. Once a turn for each card, not every time the move comes back to you.
+- **The "whose move" plate** slides in faster and from further out, and your life and resources knock as they drop.
+- A press near a button's edge still counts, though the button shrinks under it.
+- `tools/ui-drive.js --only feel` and `test/ui-feel.test.js` hold it.
+
 ## v9.03 — the hand says its names
 
 - **The cards in your hand are readable (user, over a mockup).** Each card's name stands above it in a crisp white serif with a dark outline and shadow, and its type sits on its bottom edge: Attack, Action, Attack React, Defense React, Instant, Block. A card on the row that is not in your hand says where it is instead: Arsenal, Weapon, Equipment, Hero.

@@ -458,13 +458,13 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
    where the notices pile up (a third line hid half of it), and a short phone had no room for its words. Colour and chevron say whose move it
    is (yours points down at your hand, theirs up), and that half of the table is lit (.half.lit). It slides in once as the move changes hands. */
 .pband{position:absolute;right:var(--gut);bottom:4px;height:22px;z-index:0;display:flex;align-items:center;gap:5px;padding:0 9px 0 6px;border-radius:11px;pointer-events:none;--c:var(--you);
-  background:var(--c);color:var(--ink-inv);box-shadow:0 1px 4px rgba(0,0,0,.6);animation:cueIn 240ms cubic-bezier(.2,.7,.2,1) both}
+  background:var(--c);color:var(--ink-inv);box-shadow:0 1px 4px rgba(0,0,0,.6);animation:cueIn 180ms var(--m-ease-out) both}
 .pband.up{--c:var(--opp)}
 .pband .ch{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .pband.up .ch{transform:rotate(180deg)}
 .pband b{font:900 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .pband.brk{--c:var(--brass);padding-left:9px}
-@keyframes cueIn{from{opacity:0;transform:translate3d(10px,0,0)}to{opacity:1;transform:none}}
+@keyframes cueIn{from{opacity:0;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pband{animation:none}}
 /* the half that can act: its colour rises from the seam (opacity only); the other stays dark */
 .half::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 320ms linear;--c:var(--you);

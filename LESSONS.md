@@ -15345,3 +15345,15 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **Words drawn outside a card's box are still the card.** With `pointer-events:none` a tap or a hold on the new name fell through to nothing (0 of 32); a person taps the words. The drive now taps the name itself.
 - **OPEN, seen twice and not explained:** `tools/ui-chaos.js --engine chromium --hero azalea --foe bravo --seed 11 --pause 0` reported "a 400 ms hold on rail-0 did not open the panel" at step 100, both times with other browsers busy on the machine.
   46 more runs of it were clean, and holding every rail card in 50 positions of two Azalea games opened 335 of 335, here and on v9.02. If it comes back, log `pointerleave` and `pointercancel` on the held card: `press` (ui/table.js) drops a hold on either.
+
+## The feel (2026-12-23, `ui/feel.css`)
+
+- **A button that shrinks under a finger loses the tap at its rim:** the press starts on it, the release lands beside it, and the browser gives the click to the parent. While pressed it wears a wider unseen `::before`. The drive presses 1.5 px from the edge; without the
+  guard the tap is lost.
+- **A backdrop blur costs whenever anything BEHIND it moves,** not only while it moves itself. So the rule is not "no blur" but "nothing loops behind one": the title's drift, the threat on the life bar and the coach's ring are held by `.mopen`, and a new `infinite` fails the unit test until it is sorted.
+- **The Playwright WebKit on Linux draws no backdrop blur at all** (a bare page with one blurred box shows the same), though `getComputedStyle` says it does. A picture from it proves nothing about an iPhone's blur; tester line 46 asks a real one.
+- **"Newly playable" is a memory, not a state.** `.ready` goes off and on several times a turn, as priority passes; an animation hung on the class would flash the hand each time. `freshLit` remembers the turn, and keeps a running pulse on its card through a redraw.
+- **A CSS animation replays only on a new node or a new name,** so the number that dropped gets a new `key`. A rise takes the class off and keeps the node, or the next first sight would knock.
+- **Read the life numeral at the director's pace.** The number waits for the hit to land, so a drive that plays faster than the beats sees no life lost in 100 moves and calls it a bug.
+- **Already failing on the released v9.03, not touched here:** `ui-flow-drive --only boxes` F3 peek at 375x548 and F8 menu (old mockups: the menu has gained rows), and `ui-circuit-drive --only flows` daily-loss (the list predates "Review the game"). Run the same command on the release before calling one of these yours.
+- **A box read while a sheet is still springing up is a few pixels off.** Wait for `feel-rise` to end (`--only modes` does), not for a fixed time.

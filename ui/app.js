@@ -306,7 +306,7 @@ function TableScreen(p){
     s.onRematch(x => { if(x && x.table) go(); });
     s.askRematch().then(x => { if(x && x.state === "ready") go(); }, () => setAsking(false));
   };
-  return html`<div class="tablewrap" style="display:contents">
+  return html`<div class=${"tablewrap" + (over.menu ? " mopen" : "")} style="display:contents">
     <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} point=${call && call.action && call.action.uid != null ? call.action.uid : null} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone || (tut && primer))}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
       ${tut && primer ? html`<${TP.Primer} name=${(K.catalog.byKey(tutHero) || {}).n || names[0]} cls=${(K.catalog.byKey(tutHero) || {}).cls || ""} plan=${(TP.plan(tutHero) || {}).plan} mn=${(TP.plan(tutHero) || {}).mn} onStart=${() => { setPrimer(false); s.start(); }}/>` : null}
@@ -585,7 +585,7 @@ function App(){
         onGear=${() => nav({menu: true})} onFull=${() => nav({menu: "full"})}/>`; }
   }
   if(s.screen === "table") return body;
-  return html`<div class="stage fl" data-screen=${s.screen}><${K.Sprite}/>${body}
+  return html`<div class=${"stage fl" + (s.menu ? " mopen" : "")} data-screen=${s.screen}><${K.Sprite}/>${body}
     ${s.rules ? html`<${K.Rules} onClose=${() => nav({rules: false})}/>` : null}
     ${s.nameAsk ? html`<${K.NameAsk} initial=${s.who && s.who.name} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}
     ${s.menu ? html`<${K.Menu} variant="title" view=${s.menu === "full" ? "full" : null} director=${D} onClose=${() => nav({menu: false})}/>` : null}</div>`;

@@ -107,19 +107,19 @@ function deskHand(tap, hold){
 }
 
 function Bout(p){
-  const [a, b] = p.m.bout, medal = p.m.medal;
-  const side = (s, cls) => html`
+  const [a, b] = p.m.bout, medal = p.m.medal, ta = K.useTick(a.life), tb = K.useTick(b.life);
+  const side = (s, cls, t) => html`
     <div class=${"side " + cls + (s.prio ? " prio" : "")} data-b=${"bout-" + cls}>
       <div class=${"por" + (s.turn ? " turn" : "")} style=${s.art ? "background-image:url(" + s.art + ")" + (cls === "opp" ? ";background-position:50% 14%" : "") : ""}>${p.onPor ? html`<i class="porhit" data-tap role="button" data-b=${"por-" + cls} aria-label=${cls === "you" ? "Your board" : "Their board"} aria-pressed=${p.page === cls} onClick=${p.onPor(cls)}></i>` : null}${s.marked ? html`<span class="mk" data-b=${"mark-" + cls} role="img" aria-label="Marked" title="Marked"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 0v5M8 11v5M0 8h5M11 8h5" stroke="currentColor" stroke-width="1.6"/></svg></span>` : null}</div>
       <div class="col"><div class=${"bar" + (s.low ? " low" : "")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i>${s.threat ? html`<i class="threat" data-b=${"threat-" + cls} style=${(cls === "opp" ? "right:" : "left:") + (s.threat.at * 100).toFixed(1) + "%;width:" + (s.threat.w * 100).toFixed(1) + "%"}></i>` : null}<i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
-      <div class=${"life" + (s.low ? " low" : "")} data-b="life">${s.life}<div class="pop" data-b="pop" style="opacity:0"></div></div>
+      <div class=${"life" + (s.low ? " low" : "")} data-b="life"><span key=${t.k} class=${"lnum" + t.cls}>${s.life}</span><div class="pop" data-b="pop" style="opacity:0"></div></div>
     </div>`;
   return html`<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad" onClick=${p.onPad}>
-    ${side(a, "you")}
+    ${side(a, "you", ta)}
     <div class="medal" data-b="medal" style=${medal.mine ? "" : "transform:rotateY(180deg)"}>
       <div class="mface you"><em></em><b>${medal.n}</b><span>TURN</span></div>
       <div class="mface opp"><em></em><b>${medal.n}</b><span>TURN</span></div></div>
-    ${side(b, "opp")}
+    ${side(b, "opp", tb)}
   </header>`;
 }
 
@@ -171,10 +171,10 @@ function Arena(p){
 
 /* AP gems then resource coins, only when non-zero (SCREENS-TABLE 1 DEV-1); permanents sit at the right of the row */
 function Marks(p){
-  const h = p.h;
+  const h = p.h, t = K.useTick(h.coins);
   return html`${h.ap || h.coins ? html`<div class="mk">
     ${h.ap ? html`<div class="ap" data-b=${p.b} role="img" aria-label=${h.ap + (h.ap > 1 ? " action points" : " action point")}>${Array.from({length: h.ap}, () => html`<svg class="ico"><use href="#i-ap"/></svg>`)}</div>` : null}
-    ${h.coins ? html`<div class="coins" data-b=${p.cb} role="img" aria-label=${h.coins + (h.coins > 1 ? " resources" : " resource")}>${Array.from({length: h.coins}, () => html`<span class="coin">1</span>`)}</div>` : null}
+    ${h.coins ? html`<div key=${"c" + t.k} class=${"coins" + t.cls} data-b=${p.cb} role="img" aria-label=${h.coins + (h.coins > 1 ? " resources" : " resource")}>${Array.from({length: h.coins}, () => html`<span class="coin">1</span>`)}</div>` : null}
   </div>` : null}
 `;
 }
@@ -249,10 +249,10 @@ function Table(p){
         <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" on=${on}/></div>
       </section>
       <section class="tray" data-b="tray"><div class="handrow" data-b="handrow" onScroll=${on.scroll}>
-        ${m.hand.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hand " + x.state + (at === i ? " refused" : "") + (m.point === String(x.card.uid) ? " coachpt" : "")} place="hand" tap b=${"hand-" + i} w=${W_HAND[0]} h=${W_HAND[1]} live=${x.live} on=${on.hand(x.card, i)}>
+        ${m.hand.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hand " + x.state + (at === i ? " refused" : "") + (m.point === String(x.card.uid) ? " coachpt" : "")} place="hand" fresh=${m.fresh.has(x.card.uid)} tap b=${"hand-" + i} w=${W_HAND[0]} h=${W_HAND[1]} live=${x.live} on=${on.hand(x.card, i)}>
           ${x.state === "blk" && x.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>` : null}
           ${x.state === "pitched" ? html`<span class="badge pt">Pitched</span>` : null}<//>`)}
-        ${(m.xtra || []).map((x, k) => { const i = m.hand.length + k; return html`<${F} key=${x.key} card=${x.card} cls=${"hand xr " + x.state + (k === 0 ? " first" : "") + (at === i ? " refused" : "") + (m.point === String(x.card.uid) ? " coachpt" : "")} place="hand" tag=${x.tag} tap b=${"rail-" + k} w=${W_HAND[0]} h=${W_HAND[1]} def=${x.def} live=${x.live} on=${on.rail(x, i)}>
+        ${(m.xtra || []).map((x, k) => { const i = m.hand.length + k; return html`<${F} key=${x.key} card=${x.card} cls=${"hand xr " + x.state + (k === 0 ? " first" : "") + (at === i ? " refused" : "") + (m.point === String(x.card.uid) ? " coachpt" : "")} place="hand" tag=${x.tag} fresh=${m.fresh.has(x.key)} tap b=${"rail-" + k} w=${W_HAND[0]} h=${W_HAND[1]} def=${x.def} live=${x.live} on=${on.rail(x, i)}>
           ${x.state === "blk" && x.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>` : null}<//>`; })}
       </div></section>
     </main>
@@ -296,7 +296,7 @@ function Live(p){
   const bump = (st2 => () => st2[1](n => n + 1))(useState(0));
   const ref = useRef(null);
   if(!ref.current){
-    const r = ref.current = {sl: 0, memo: null, medalKey: null, medalTimer: null, restMedal: null, holds: [[], []], rects: new Map(), last: {act: null, atk: null}, api: {current: null}, buffer: [], hear: null, dir: null, layout: null, sub: null};
+    const r = ref.current = {sl: 0, memo: null, medalKey: null, medalTimer: null, restMedal: null, holds: [[], []], rects: new Map(), last: {act: null, atk: null}, lit: {on: new Set()}, api: {current: null}, buffer: [], hear: null, dir: null, layout: null, sub: null};
     /* ONE director for the whole app when the router has made one (its speed setting then reaches the table's beats) */
     /* the paying hint ("Tap a card in your hand to pitch it") shows for a player's first three games (a per-viewer convenience: no storage, no hint is fine) */
     const tipKey = "dawn.tip.pay", tipN = () => { try { return +root.localStorage.getItem(tipKey) || 0; } catch(e){ return 0; } };
@@ -438,6 +438,10 @@ function Live(p){
     if(RT.medalKey !== mk){ const first = RT.medalKey == null; RT.medalKey = mk; clearTimeout(RT.medalTimer);
       if(!first){ const md = root.document.querySelector('[data-b="medal"]'); if(md) md.removeAttribute("data-rest"); RT.medalTimer = setTimeout(RT.restMedal, 1600); } } }
   [0, 1].forEach(si => { const h = RT.holds[si][0]; if(h){ const idx = si === me ? 0 : 1, max = v.sides[si].maxHp, frac = Math.max(0, Math.min(1, h.from)); m.bout[idx] = {...m.bout[idx], frac, life: Math.round(frac * max), low: frac <= 0.25}; } });
+
+  /* a payment and the arsenal step light cards for another reason: only play and defence count as newly playable */
+  if(!m.pay && !m.arsStep) K.freshLit(RT.lit, m.medal.n + "/" + m.medal.mine, m.hand.concat(m.xtra || []).filter(x => x.state === "ready").map(x => x.key || x.card.uid));
+  m.fresh = RT.lit.on;
 
   const refuse = (text, at) => setUi(u => ({...u, ref: {text, at: at || {k: "stage"}}, sel: null}));
   const submit = (a, at) => { if(RT.dir && RT.dir.skip) RT.dir.skip(); const why = a.suggest ? (() => { const x = s.suggest(); return x ? s.submit(x) : "nothing to suggest"; })() : s.submit(a);

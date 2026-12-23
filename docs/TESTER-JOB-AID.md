@@ -56,12 +56,15 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 43 | (v9.01) Open **Multiplayer**, **Two phones**, and tap the hero with the **Last** tag. | The hero opens and **Sit down** is there. (In v9.00 that tap did nothing.) | v9.01 |
 | 44 | (v9.02, full screen, your ask) On the title tap the new **corner button** beside the cog. On your iPhone it opens three steps: tap **Save a backup**, then follow them. Open **Dawnblade from its new icon** and, on the title, tap your name, then **Restore a backup**. | The game fills the phone with no address bar and no browser buttons (the clock and battery stay). Your name and Circuit record are there after the restore. The corner button is gone, because there is nothing left to do. | v9.02 |
 | 45 | (v9.03, your card-name idea) Play any game and look at your hand without tapping anything. | You can read every card's **name** (above it) and **type** (under it) at arm's length. Cards you can play have a green frame. Swiping the hand sideways still feels smooth. Tap a card: its whole name shows on a plate above it. | v9.03 |
+| 46 | (your small-touches list, next release) On your iPhone: open the game, press and hold a title button for a second, then start a game and open the menu a few times. Concede shows the most of the table behind it (you can still back out). | The name rises and a thin gold line opens under it. The button dips and a soft gold band crosses it. The menu springs up smoothly and the table behind it is **blurred**, not only darker. Nothing stutters, and the phone does not get warm on the title. |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **The small-touches list: how four of them were read (2026-12-23)** — The title had no brass hairline, so one was added under the name. The glow on a newly playable card is **one brass pulse**, then the green frame stays: a gold frame that stays means "the Coach points here".
+  Each card pulses **once a turn**, not every time the move returns to you. Chi has no counter of its own on the table (it pays in as resources), so the resource coins knock as they are spent.
 - **The card-name mockup: what was taken and what was not (2026-12-23)** — Taken: the serif names and types, the lit frame on a playable card, the plainer "Next:" line, the brass rims.
   Changed: the frame is **green, not gold**, because gold on a card already means "the Coach points here" or "you pitched this". Left out: the **red priority band** (v9.00 replaced it, notices covered it),
   the **gold turn medal** (its colour tells you whose turn it is), and the **MARKED badge** (v9.01 put the real Marked card on the table). CEO default, you may overrule any of these.

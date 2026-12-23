@@ -42,7 +42,7 @@ imitated (the card FACES are the public database's art, unaltered, never re-fram
 | **Elevation** | `--e0` flat on mat · `--e1` card at rest (1/2px + 2/4px) · `--e2` lifted: chain, blockers, pressed hub (2/6/12) · `--e3` selected card (4/12/24) · `--e4` glimpse, sheets (8/28/56). A thing may only rise one level per state change. |
 | **Brass** | the only metallic: AP gem, medallion trim, counter rim, focus ring. `#D8A23E` mid, `#F2C66E` lit, `#8A6420` shade. |
 
-Performance note: no `backdrop-filter` anywhere in the table (WebKit cost); scrims are plain rgba. The grain tile
+Performance note: no `backdrop-filter` anywhere in the table (WebKit cost); scrims are plain rgba, but for the menu's (user, 2026-12-23; MOTION 3.19). The grain tile
 is a background-image on ONE element (`.table`), not per zone.
 
 ---

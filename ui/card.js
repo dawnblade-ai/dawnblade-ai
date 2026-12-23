@@ -61,8 +61,22 @@ function nameFit(n){
 function Words(p){
   const w = handWords(p.card, p.tag); if(!w) return null;
   return html`<span class=${"hname" + nameFit(w.name)} aria-hidden="true">${w.name}</span>${w.tag ? html`<span class="ztag">${w.tag}</span>`
-    : w.kind ? html`<span class="htype" aria-hidden="true">${w.kind}</span>` : null}`;
+    : w.kind ? html`<span class="htype" aria-hidden="true">${w.kind}</span>` : null}${p.fresh ? html`<i class="spark"></i>` : null}`;
 }
+
+/* THE FEEL'S TWO QUESTIONS (ui/feel.css draws the answers).
+   freshLit: which cards have JUST become playable? A card pulses the first time it lights in a turn, not again each time the move comes back to
+   you. `m` is the caller's memory; a card stays in `m.on` while it stays lit, so a redraw never cuts a pulse short or starts it twice.
+   useTick: did this number just DROP? A new key replays the knock; a rise, a redraw and the first sight of it do not. */
+function freshLit(m, turn, lit){
+  if(m.turn !== turn){ m.turn = turn; m.seen = new Set(); m.on = new Set(); }
+  const now = new Set(lit);
+  m.on.forEach(k => { if(!now.has(k)) m.on.delete(k); });
+  now.forEach(k => { if(!m.seen.has(k)){ m.seen.add(k); m.on.add(k); } });
+  return m.on;
+}
+function tickOf(r, n){ if(n !== r.n){ r.down = n < r.n; if(r.down) r.k++; r.n = n; } return {k: r.k, cls: r.down ? " ticked" : ""}; }
+function useTick(n){ return tickOf(P.useRef({n, k: 0, down: false}).current, n); }
 
 /* the art failed: try the database image once, then show the real name on the same box */
 function artFailed(e, c){
@@ -109,7 +123,7 @@ function AbilityFace(p){
     <span class="ab-t">${a.title}</span>
     ${a.text ? html`<span class="ab-x">${glyphText(a.text)}</span>` : null}</span>
     ${st.map(s => html`<span class=${"st " + s[0] + (s[2] ? " " + s[2] : "")}>${s[1]}</span>`)}
-    ${p.place === "hand" ? html`<${Words} card=${c} tag=${p.tag}/>` : null}${p.children}
+    ${p.place === "hand" ? html`<${Words} card=${c} tag=${p.tag} fresh=${p.fresh}/>` : null}${p.children}
   </div>`;
 }
 /* the same face as plain DOM, for the announcer's glimpse (ui/announce-view.js builds its cards without Preact) */
@@ -138,7 +152,7 @@ function Face(p){
     <span class="cname">${c.name}</span>
     ${p.place !== "mat" && p.place !== "perm" && colour ? html`<span class="strip"></span>` : null}
     ${st.map(s => html`<span class=${"st " + s[0] + (s[2] ? " " + s[2] : "")}>${s[1]}</span>`)}
-    ${p.place === "hand" ? html`<${Words} card=${c} tag=${p.tag}/>` : null}${p.children}
+    ${p.place === "hand" ? html`<${Words} card=${c} tag=${p.tag} fresh=${p.fresh}/>` : null}${p.children}
   </div>`;
 }
 
@@ -147,5 +161,5 @@ function Back(p){
   return html`<div class=${"cd back " + (p.cls || "")} data-b=${p.b} data-tap=${p.tap ? "" : undefined} aria-label=${p.label || "Face down"} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>${p.children}</div>`;
 }
 
-return {PITCH_CLASS, pitchClass, stamps, kindWord, handWords, nameFit, Face, Back, isAbility, abilityOf, setAbilityArt, abilityDom};
+return {PITCH_CLASS, pitchClass, stamps, kindWord, handWords, nameFit, freshLit, tickOf, useTick, Face, Back, isAbility, abilityOf, setAbilityArt, abilityDom};
 });

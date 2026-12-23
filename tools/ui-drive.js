@@ -28,6 +28,7 @@
              the table page the pager changes no box (T1 holds that, 0.00 px). With the mat built (ui/mat.js) the mat pages are box-matched
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
+   FEEL      (--only feel) THE SMALL TOUCHES (ui/feel.css): the arrival, the detent, the menu, the pulse, the knock; and all of it with motion off
    FULL      (--only full) THE WHOLE SCREEN (ui/fullscreen.js). Chromium: the title's button and the menu's row at a table go in and out
              for real, a reload is taken back by the first tap, leaving is remembered, and a table that gains the browser's bars (393x660 to
              393x852 mid-game) still fills the screen with nothing off it. WebKit (an iPhone): the three steps instead, every line inside
@@ -257,7 +258,7 @@ function judgePhone(m){
   });
   /* NOTHING out-sizes the life numerals, HIT FOR included (BRIEF 2; CEO rulings 2026-11-27 and v7.24, SCREENS-TABLE DEV-7): it is the
      biggest figure but life, a life-red numeral just under it. */
-  const life = m.text.filter(t => /\blife\b/.test(t.cls) && !/\bbadge\b/.test(t.cls)), mx = Math.max(...m.text.map(t => t.px));
+  const life = m.text.filter(t => /\b(life|lnum)\b/.test(t.cls) && !/\bbadge\b/.test(t.cls)), mx = Math.max(...m.text.map(t => t.px));
   if(life.length !== 2) bad.push(`${life.length} life totals on screen`);
   life.forEach(t => { if(t.px < mx - 0.01) bad.push(`life "${t.s}" ${t.px}px is not the largest type (${mx}px)`); });
   m.text.filter(t => t.px < 11).forEach(t => bad.push(`text "${t.s}" is ${t.px}px (< 11)`));
@@ -657,6 +658,69 @@ async function runHand(pw, browser, engine, vp, opts){
     if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `hand-${engine}-${vp[0]}x${vp[1]}.png`) });
     await a.context.close();
   } catch(e){ res.bad.push("hand drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
+/* THE FEEL (user, 2026-12-23; ui/feel.css): the arrival, the detent, the menu, the pulse and the knock on the real page; at rest every box is
+   the one a player with reduced motion sees, no tap is lost to any of it, and nothing runs behind an open menu */
+const FEEL_LOG = () => { window.__an = []; document.addEventListener("animationstart", e => { const c = e.target.closest ? e.target.closest(".cd.hand") : null, s = window.DawnUIApp && DawnUIApp.session && DawnUIApp.session(), st = s && s.state && s.state();
+  window.__an.push({ n: e.animationName, c: String(e.target.className), card: c && (c.getAttribute("data-uid") + "/" + c.getAttribute("data-b").replace(/\d+/, "")), turn: st ? st.turn + "/" + st.turnPlayer : "", t: e.target.textContent.trim() }); }, true); };
+async function runFeel(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); }, U = pathToFileURL(PLAY).href;
+  const names = P => P.evaluate(() => window.__an.map(x => x.n)), loops = (P, sel) => P.evaluate(sel => document.getAnimations().filter(a => a.playState === "running" && a.effect.getComputedTiming().iterations === Infinity && !(a.effect.target.closest && a.effect.target.closest(sel))).map(a => (a.animationName || a.transitionProperty || "waapi") + " on " + a.effect.target.className), sel);
+  const boxes = P => P.evaluate(() => [...document.querySelectorAll('.f1 .wm,.f1 .blade,.f1 .btn,.f1 .link,.f1 .band,.f8 .sheet,.f8 .mb>*,.f8 .sw')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => Math.round(v * 2) / 2).join(); }));
+  try {
+    /* the same screens with motion off: nothing of the feel starts, there is no blur, and these are the boxes to match */
+    const still = await openPage(pw, browser, engine, vp, "about:blank", errors, false, FEEL_LOG); await still.page.emulateMedia({ reducedMotion: "reduce" }); await still.page.goto(U + "?screen=title");
+    const S = still.page; await S.waitForSelector('[data-b="title"]'); await S.evaluate(() => document.fonts.ready); await S.waitForTimeout(300); const homeS = await boxes(S);
+    ask(await S.evaluate(() => { const m = document.querySelector(".f1 .mark"), c = getComputedStyle(m, "::after"); return c.content !== "none" && parseFloat(c.width) > innerWidth * .8 && (c.transform === "none"); }), "feel: with motion off the hairline is not simply there");
+    await S.locator('[data-b="gear"]').click(); await S.waitForTimeout(250); const menuS = await boxes(S);
+    ask(await S.evaluate(() => { const c = getComputedStyle(document.querySelector(".f8 .scrim")); return (c.backdropFilter || c.webkitBackdropFilter || "none") === "none"; }), "feel: with motion off the menu still blurs");
+    { const n = (await names(S)).filter(x => /^feel-/.test(x)); ask(!n.length, "feel: motion is off and these still ran: " + n.join()); } await still.context.close();
+
+    const a = await openPage(pw, browser, engine, vp, U + "?screen=title", errors, opts.art, FEEL_LOG), P = a.page;
+    await P.waitForSelector('[data-b="title"]'); await P.evaluate(() => document.fonts.ready); await P.waitForTimeout(900);
+    { const n = await names(P); ["feel-up", "feel-draw", "feel-drift"].forEach(x => ask(n.filter(y => y === x).length === 1, "feel: the arrival's " + x + " ran " + n.filter(y => y === x).length + " times")); }
+    ask((await boxes(P)).join("|") === homeS.join("|"), "feel: the title at rest is not the still title");
+    { const r = await loops(P, "none"); ask(r.length === 1 && /feel-drift/.test(r[0]), "feel: a title at rest should only drift: " + r.join(" | ")); }
+    /* the menu: a tap lands while the sheet is still rising, at rest it is the still menu, and behind it all is held */
+    await P.locator('[data-b="gear"]').click(); await P.waitForTimeout(60);
+    const mid = await P.evaluate(() => { const b = document.querySelector('[data-b="row-sound"]'), r = b.getBoundingClientRect(), on = !!b.querySelector(".sw.on"), x = r.left + 60, y = r.top + r.height / 2, t = document.elementFromPoint(x, y); return { on, hit: y > innerHeight || !!t && t.closest('[data-b="row-sound"]') === b }; });
+    ask(mid.hit, "feel: a row cannot be hit while the sheet rises"); await P.locator('[data-b="row-sound"]').click(); await P.waitForTimeout(30);
+    ask(await P.evaluate(on => !!document.querySelector('[data-b="row-sound"] .sw.on') !== on, mid.on), "feel: the Sound switch did not answer"); await P.locator('[data-b="row-sound"]').click(); await P.waitForTimeout(700);
+    ask((await boxes(P)).join("|") === menuS.join("|"), "feel: the menu at rest is not the still menu");
+    { const n = await names(P); ask(n.filter(x => x === "feel-rise").length === 1 && n.filter(x => x === "feel-in").length >= 5, "feel: the sheet rose " + n.filter(x => x === "feel-rise").length + " times, rows " + n.filter(x => x === "feel-in").length); }
+    ask(await P.evaluate(() => { const c = getComputedStyle(document.querySelector(".f8 .scrim")); return /blur\(8px\)/.test(c.backdropFilter || c.webkitBackdropFilter); }), "feel: no blur behind the menu");
+    { const r = await loops(P, ".f8"); ask(!r.length, "feel: this loops behind the open menu: " + r.join(" | ")); }
+    await P.locator('[data-b="row-tune"]').click(); await P.waitForTimeout(120); ask((await names(P)).filter(x => x === "feel-rise").length === 1, "feel: a page inside the menu sprang up again");
+    await P.evaluate(() => { const x = document.querySelector('[data-b="menu"] .ib[aria-label="Close"]') || document.querySelector('[data-b="menu"] .scrim'); x.click(); }); await P.waitForTimeout(200);
+    if(await P.locator('[data-b="menu"]').count()) { await P.locator('[data-b="menu-back"],[data-b="tune-back"]').first().click(); await P.waitForTimeout(150); await P.locator('[data-b="menu-close"]').click(); await P.waitForTimeout(150); }
+    { const r = await loops(P, "none"); ask(r.length === 1 && /feel-drift/.test(r[0]), "feel: the drift did not take up again: " + r.join(" | ")); }
+    /* the detent: 3% in, and a finger on the button's very edge still presses it */
+    const btn = P.locator('.f1 .cta .btn').first(), k = await btn.boundingBox(); await P.mouse.move(k.x + 1.5, k.y + k.height / 2); await P.mouse.down(); await P.waitForTimeout(220);
+    const w = (await btn.boundingBox()).width; ask(Math.abs(w / k.width - .97) < .004, "feel: the pressed button is " + (w / k.width).toFixed(3) + " of itself");
+    ask((await names(P)).includes("feel-sheen"), "feel: no sheen crossed the pressed button"); await P.mouse.up(); await P.waitForTimeout(250);
+    ask(await P.locator('[data-b="title"]').count() === 0, "feel: a press on the button's edge was lost"); await a.context.close();
+
+    /* a stretch of play: the pulse, the knock, the cue */
+    const g = await openPage(pw, browser, engine, vp, U + "?hero=iyslander&foe=viserai&seed=1&first=1&pace=0" + UNASKED, errors, false, FEEL_LOG), Q = g.page; await Q.waitForSelector(".stage .bout", { timeout: 15000 }); await Q.waitForTimeout(300);
+    const seen = await Q.evaluate(async () => { const s = DawnUIApp.session(), J = DawnJudge, wait = ms => new Promise(r => setTimeout(r, ms)), life = i => +document.querySelector('[data-b="bout-' + (i ? "opp" : "you") + '"] .life').firstChild.textContent;
+      const drops = [], was = [life(0), life(1)], D = DawnUIApp.director(), t0 = performance.now(); let n = 0; D.speed("instant");
+      const look = () => [0, 1].forEach(i => { const v = life(i); if(v < was[i]) drops.push(v); was[i] = v; });   /* as the screen tells it: the numeral waits for the hit to land */
+      while(performance.now() - t0 < 20000 && drops.length < 5){ const st = s.state(); if(st.over) break; if(J.waitingOn(st) !== 0){ await wait(20); continue; }
+        const act = DawnSparring.act(st, 0, {search: false}); if(!act || s.submit(act)) break; n++; const u = performance.now(); do { await wait(15); look(); } while(D.depth() > 0 && performance.now() - u < 5000); }
+      for(let k = 0; k < 40; k++){ await wait(15); look(); } return { n, drops, an: window.__an }; });
+    const pulses = seen.an.filter(x => x.n === "feel-pulse"), keys = pulses.map(x => x.card + " turn " + x.turn), twice = keys.filter((x, i) => keys.indexOf(x) !== i), knocks = seen.an.filter(x => x.n === "feel-bump" && /lnum/.test(x.c));
+    ask(pulses.length >= 3, "feel: only " + pulses.length + " cards pulsed in " + seen.n + " moves"); ask(!twice.length, "feel: a card pulsed twice in one turn: " + twice.join(" | "));
+    ask(seen.drops.length >= 2 && knocks.length === seen.drops.length, "feel: life dropped " + seen.drops.length + " times and knocked " + knocks.length); ask(knocks.every(x => seen.drops.includes(+x.t)), "feel: a knock on " + knocks.map(x => x.t).join() + ", the drops were " + seen.drops.join());
+    ask(seen.an.some(x => x.n === "cueIn"), "feel: the cue never slid in");
+    /* the numeral at rest is where it always was, and the menu over a table holds what loops there */
+    if(!(await Q.evaluate(() => DawnUIApp.session().state().over))){ await Q.evaluate(() => { const c = document.querySelector(".cd.hand"); if(c) c.classList.add("coachpt"); }); ask((await loops(Q, "none")).some(x => /coachpt/.test(x)), "feel: the coach's ring is not looping (the drill needs one loop)");
+      await Q.locator('[data-b="hub-left"]').click(); await Q.waitForTimeout(700); const r = await loops(Q, ".f8"); ask(!r.length, "feel: this loops behind the menu at a table: " + r.join(" | ")); }
+    res.notes.push(pulses.length + " pulses, " + knocks.length + " knocks in " + seen.n + " moves"); await g.context.close();
+  } catch(e){ res.bad.push("feel drive error: " + String(e && e.message || e).split("\n")[0]); }
   errors.forEach(e => res.bad.push(e));
   return res;
 }
@@ -1089,7 +1153,7 @@ async function runStates3(pw, browser, engine, vp, opts){
       if(how !== "ok") res.diffs.push("T8: no defend step in this deal (" + how + ")");
       else {
         await P.waitForTimeout(200);
-        await P.evaluate(() => { window.__lifeBefore = +document.querySelector('[data-b="bout-you"] .life').firstChild.nodeValue; });
+        await P.evaluate(() => { window.__lifeBefore = +document.querySelector('[data-b="bout-you"] .life').firstChild.textContent; });
         await P.locator('.hub [data-b="primary"]').click();
         for(let k = 0; k < 60; k++){
           if(await P.waitForFunction(() => { const e = document.querySelector('[data-b="bout-you"] .pop'); return e && +getComputedStyle(e).opacity > 0.05; }, null, { timeout: 500, polling: 5 }).then(() => true).catch(() => false)) break;
@@ -1098,7 +1162,7 @@ async function runStates3(pw, browser, engine, vp, opts){
         const popO = await P.evaluate(() => +getComputedStyle(document.querySelector('[data-b="bout-you"] .pop')).opacity);
         if(popO <= 0.05) res.diffs.push("T8: the hit's pop was not caught in this deal");
         else {
-          const t = await P.evaluate(() => ({ pop: document.querySelector('[data-b="bout-you"] .pop').textContent, life: +document.querySelector('[data-b="bout-you"] .life').firstChild.nodeValue, before: window.__lifeBefore }));
+          const t = await P.evaluate(() => ({ pop: document.querySelector('[data-b="bout-you"] .pop').textContent, life: +document.querySelector('[data-b="bout-you"] .life').firstChild.textContent, before: window.__lifeBefore }));
           ask(/^[-−]\d+$/.test(t.pop.trim()), "T8: the pop reads \"" + t.pop + "\"");
           ask(t.life < t.before, `T8: at contact the numeral (${t.life}) has not dropped from ${t.before}`);
           await cmp("T8", "table-8-hit.html", { only: ["pop", "life", "bout", "bout-you", "bout-opp", "medal", "hub", "primary"], part: { pop: "c", life: "xywh" }, skip: { world: "the world's shake offset is a function of time; the director's drill holds its numbers" } });
@@ -2151,6 +2215,7 @@ async function main(){
         report(r, "t1");
       }
       if(want("hand")) for(const vp of VIEWPORTS) report(await runHand(pw, browser, engine, vp, o), "hand");
+      if(want("feel")) for(const vp of VIEWPORTS) report(await runFeel(pw, browser, engine, vp, o), "feel");
       if(want("arena")) for(const vp of [[375, 548], [390, 699], [393, 852]]) report(await runArena(pw, browser, engine, vp, o), "arena");
       if(want("coach")) for(const vp of [[375, 548], [375, 667], [393, 852]]) report(await runPracticeCoach(pw, browser, engine, vp, o), "coach");
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");

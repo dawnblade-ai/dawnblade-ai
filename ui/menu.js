@@ -20,6 +20,7 @@ function Switch(p){ return F().Switch(p); }
    ============================================================ */
 function Menu(p){
   var st = useState(p.view || "menu"), view = st[0], setView = st[1];
+  var came = P.useRef(view); if(came.current !== view) came.current = null;   /* the sheet springs up once, as the menu opens; a page inside it just changes (ui/feel.css) */
   var aud = root.DawnUIAudio, snd = useState(aud ? !aud.muted() : true), sound = snd[0], setSound = snd[1];
   var sp = useState(store(F().K_SPEED) || "standard"), speed = sp[0], setSpeed = sp[1];
   var qp = useState(store(F().K_PAY) !== "0"), quick = qp[0], setQuick = qp[1];
@@ -105,7 +106,7 @@ function Menu(p){
   var judgeRow = html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : table ? null : html`<small>Something wrong on this screen? Tell the judge</small>`}</span><${Ico} n="next"/></button>`;
   var head = function(t, extra){ return html`<div class="mh"><h2>${t}</h2>${extra || null}</div>`; };
   var close = html`<button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button>`;
-  return html`<div class="scr f8" data-b="menu"><div class="frame">
+  return html`<div class=${"scr f8" + (came.current ? " rise" : "")} data-b="menu"><div class="frame">
     <div class="scrim" onClick=${view === "menu" ? p.onClose : null}></div>
     ${view === "menu" ? html`<div class="sheet mn" data-b="menu-sheet">
       <div class="mh"><h2>Menu</h2><span class="chip" data-b="manners">${p.daily ? "Today\u2019s challenge" : table ? manners : "Settings"}</span>${close}</div>

@@ -60,7 +60,7 @@ action the player may take next). Motion is a **presentation of a state that alr
   `animationend`/`finished`), and never to more than ~12 elements at once. Permanent `will-change` on every card in a hand
   eats memory on Safari and causes the blurry-text-after-scale bug. Exception: the persistent layers the choreographies
   always use — the `.world` shake wrapper, the announcement slab, the glimpse layer, the pad — which are few and fixed.
-- No `backdrop-filter` and no `filter: blur()` inside any animated region (the BRIEF already flags `backdrop-filter` cost
+- No `backdrop-filter` (one exception, the menu's scrim: 3.19) and no `filter: blur()` inside any animated region (the BRIEF already flags `backdrop-filter` cost
   on WebKit). The dim behind a glimpse is a flat black `opacity` layer.
 - Images: every card art is `decode()`d (`img.decode()` or `new Image()`) **before** its flight starts; a flight never
   starts on an undecoded image (a decode mid-flight is the classic dropped frame). The announcer's glimpse card is
@@ -355,6 +355,26 @@ Melee's "GAME!" is a freeze, a flash and one word. Ours is original and on-brand
 | after | the pad becomes the result sheet (rises from the bottom, `--m-emph`), the primary button reads "Rematch" |
 Nothing on the KO is hidden info: the final state is public. Reduced motion: cut to the dimmed table + the word, no
 shake/sweep/stop (§1.5).
+
+---
+
+### 3.19 The feel (user, 2026-12-23) — the small touches, in CSS
+`ui/feel.css`, one file behind one `prefers-reduced-motion: no-preference` gate; `test/ui-feel.test.js` and `ui-drive --only feel` hold it.
+None of these is a director beat: nothing queues behind them, nothing waits for them, and a tap lands during every one.
+
+| Touch | What moves | Time |
+|---|---|---|
+| Home arrives | the wordmark rises 6 px and fades in; then the brass hairline draws out from its centre | 280 ms; 420 ms from 260 ms |
+| Home at rest | the ink wash behind the page drifts | 18 s each way, held while a menu is open |
+| A press | the colour lands in the first frame (1.1); the button settles to `scale(.97)`; one muted brass sheen crosses it (on hover with a mouse) | 100 ms; 420 ms |
+| The menu | the sheet springs up `cubic-bezier(.22,1,.36,1)`; the scrim fades in with an 8 px blur; rows fade in one after another; a switch's thumb glides | 220 ms; 160 ms; 25 ms apart; 140 ms |
+| A card becomes playable | one brass pulse over its green frame, the first time it lights in a turn (`card.freshLit`) | 640 ms |
+| The move changes hands | the cue plate slides in from the right | 180 ms |
+| Life or resources drop | the number knocks, `scale(1.15)` (`card.useTick`), as the hit lands | 120 ms |
+
+**The one blur.** 1.3 bans `backdrop-filter` because it is redrawn whenever anything behind it moves. The menu's scrim is the exception,
+on one condition: nothing LOOPS behind it. `.mopen` (ui/app.js) holds every loop a menu can stand over, and the unit test fails on a new
+`infinite` that is not sorted there.
 
 ---
 
