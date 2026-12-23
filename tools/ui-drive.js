@@ -589,7 +589,7 @@ const COACH_LOOP = async () => {
   const HARD = {"the foe's half": '[data-b="opp-half"]', "the hand": ".handrow .cd .st, .handrow .cd img", "the button": '[data-b="primary"]', "the bout": '[data-b="bout"]'};
   const SOFT = {"the phase": '[data-b="pill"]', "the question": '[data-b="ask"]', "whose move": '[data-b="pband"]', "the attack": ".atk:not(.anchor) .cd", "the wall": ".wall:not(.anchor) .cd", "hit for": ".centre .hit > *", "the last act": '[data-b="last"]', "your points": ".half.you .mk"};
   const t0 = Date.now(); let last = "";
-  while(Date.now() - t0 < 16000 && !s.state().over){
+  while((Date.now() - t0 < 16000 || out.n < 16 && Date.now() - t0 < 75000) && !s.state().over){   /* a loaded machine looks slower, it does not look less */
     if(DawnJudge.waitingOn(s.state()) !== 0){ await nap(15); continue; }
     let c = null; for(let i = 0; i < 160 && !c; i++){ await nap(25); if(D.depth() > 0) D.skip();   /* a tap a beat, as an impatient thumb does */ c = document.querySelector('[data-b="coach-call"]'); if(DawnJudge.waitingOn(s.state()) !== 0) break; }
     const st = s.state(); if(st.over || DawnJudge.waitingOn(st) !== 0) continue;
