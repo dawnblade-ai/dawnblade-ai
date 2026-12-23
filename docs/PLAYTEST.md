@@ -20,6 +20,8 @@ re-measure that. Spend the round on what a script cannot judge: the lens.
 - **PRO**: plays competitively. The rules, the computer's mistakes, a card doing less or more than it prints.
 - **CRITIC**: a reviewer. The look, motion and sound of the first minute, against the best card games on a phone.
 - **REGRESSION**: no new ground. Re-check the closed reports the round lists (below).
+- **FINISH**: the whole single player game, from the first open to the last screen, as the person deciding whether strangers may see it.
+  One question: *what still stops this being called finished?* It ends in the FINISH REPORT (below). Multiplayer and ranked are out.
 
 ## Reading a round
 
@@ -37,6 +39,18 @@ re-measure that. Spend the round on what a script cannot judge: the lens.
 
 **REGRESSION rounds** come with every second look-back (about every 8 versions). The round lists the last closed screen and words
 reports. Re-check each one, run the shrink check beside it, and file only what broke.
+
+## The FINISH REPORT
+
+One line for each stop, in this order, each marked **done**, **rough** or **broken**, with the reason in one sentence and the Jxx of
+anything filed. "Done" is a finding too: say it only for a stop you walked through on the live site, and write **not seen** for one you did not.
+
+1. First open (the title, a private tab)   2. The Tutorial, to its end   3. Hero select and the sideboard   4. The opening turns
+5. Attacking: play, pay, react   6. Defending   7. The end of a turn: arsenal, pitch order   8. The computer as an opponent
+9. The Coach's call   10. The win or loss, and the Review   11. The Circuit: today's challenge and the campaign   12. The Menu and
+Fine-tune   13. Leaving mid-game and coming back (Resume)   14. A second visit, offline   15. The look, motion and sound as one thing
+
+Then: **the three things to fix first**, worst first, and one sentence: *would you send this to a friend who plays Flesh and Blood?*
 
 ## Pressing things
 
@@ -101,13 +115,21 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   (v8.94). A number that is off because of hidden cards is not a bug. A number that is off when nothing hidden matters is one.
 - The card in the middle of an empty table is the LAST play, already over (v9.00). It is not on the chain and it leaves when a card is played.
 - The Marked card on a marked hero's side (v9.01) is a picture of a condition, not a permanent: it cannot be attacked or targeted. The small crosshair on the portrait says the same thing.
+- A hand card's name stands above it and its type under it (v9.03). "Cosmo, Scroll of Ancestral Tapestry" ends in "..." there on most phones; tapped, the
+  whole name shows. The type leaves out keywords like Stealth on purpose: they do not fit a small phone.
+- A card you can play keeps a GREEN frame. It glows brass once, the first time it lights in a turn (v9.04). A gold ring that stays means "the Coach points here", or a card you have pitched for the cost.
+- The big card that shows a play is smaller on a short phone, so it never covers its banner (v9.03).
+- The small touches of v9.04 (the title's rise, line and drift, the press and its sheen, the menu's spring and blur, the glow, the knock as life drops) are all off
+  when the device asks for reduced motion: check that setting before reporting one missing. A quick tap opens the next screen before the sheen has crossed.
+- The blur behind the menu needs a graphics chip: Playwright's WebKit on Linux draws none, so judge it in Chromium or on a real phone. The menu covers
+  nearly the whole table on a small phone; Concede (you can back out) shows the most of it.
 - The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
 ## THE ROUND NOTE (CEO threads fill this in; nothing else is pasted)
 
 ```
 Dawnblade play-test. First read the standing rules, fresh: https://raw.githubusercontent.com/dawnblade-ai/dawnblade-ai/main/docs/PLAYTEST.md
-THIS ROUND: lens <NEWBIE|REGULAR|PRO|CRITIC|REGRESSION> · v<x.yy> (reload until the title shows it)
+THIS ROUND: lens <NEWBIE|REGULAR|PRO|CRITIC|REGRESSION|FINISH> · v<x.yy> (reload until the title shows it)
 FIXED, please verify: Jxx (<what, in player words>), Jxx (...)
 STILL OPEN, do not re-file: Jxx, Jxx
 TRY FIRST: 1) <screen, taps, what is right> <link or sweep seed>  2) ...
