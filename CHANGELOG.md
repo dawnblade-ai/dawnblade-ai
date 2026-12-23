@@ -1,4 +1,4 @@
-## Next — the hand says its names
+## v9.03 — the hand says its names
 
 - **The cards in your hand are readable (user, over a mockup).** Each card's name stands above it in a crisp white serif with a dark outline and shadow, and its type sits on its bottom edge: Attack, Action, Attack React, Defense React, Instant, Block. A card on the row that is not in your hand says where it is instead: Arsenal, Weapon, Equipment, Hero.
 - **What you can play is lit all the way round,** not by a thin bar under it, and a card you cannot play yet is no longer so dark.
