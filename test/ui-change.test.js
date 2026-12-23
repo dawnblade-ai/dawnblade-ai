@@ -118,6 +118,12 @@ test("every role a planned beat moves has an element, and only transform and opa
     if(o.rm) its.forEach(it => assert.ok(it.kf.every(k => !k.transform), "reduced motion moved " + it.role));
   }
 });
+test("behind a queue the news hurries: no picture of a change makes a waiting table wait its full length", () => {
+  for(const k of ["arrive", "leave", "wear", "broke", "discard", "tick"]){
+    const x = draw([{k, seat: 0, uid: 1, card: card(1), from: 2, to: k === "leave" ? "grave" : 1, at: -1, zone: "hand", slot: 0}]), len = o => D.plan(x.b, o).reduce((n, p) => n + p.len, 0);
+    assert.ok(len({}) <= 1100, k + " takes " + len({})); assert.ok(len({accel: true}) <= len({}) * .7, `${k}: ${len({accel: true})} of ${len({})}`);
+  }
+});
 test("life gained is green, flies into the life total, and the total rises as it lands and not before", () => {
   const x = draw(null, {d: {kind: "lifegain", side: 1, n: 3, from: .5, to: .65}}); assert.deepEqual(x.words(), ["+3"]); assert.equal(x.cls("gain").length, 2);
   const ps = D.plan(x.b); assert.deepEqual(ps.map(p => p.hook).filter(Boolean), ["contact", "land"]); assert.ok(ps[0].len + ps[1].len >= 600, "long enough to read");

@@ -114,7 +114,7 @@ function kinds(H){
         if(p.go === "gear") items.push(it(i + "c", t, c.d(150), [at(O, 1.35, 0), at(O, 1.18, 1)], c.E.out), it(i + "d", t, c.d(150), [at(O, 1.35, 0), at(O, 1.18, 1)], c.E.out));
         else if(p.go === "card") items.push(it(i + "c", t, c.d(230), [at(p.from, p.from.s, .2), at(O, 1.12, 1)], c.E.out)); });
       return ph("up", items, []); },
-    function(b, c){ var items = [], cues = [], snd = {};
+    function(b, c){ var items = [], cues = [], snd = {}, f = function(ms){ return Math.round(c.f(ms) * (c.accel ? .6 : 1)); };   /* news, not a blow: behind a queue it hurries, as the notices' holds do */
       var sound = function(n, t, g){ if(!snd[n]){ snd[n] = 1; cues.push(cue(t, n, {gain: g})); } };
       (b.parts || []).forEach(function(p, i){ var t = (c.rm || c.skipping ? 0 : 40) * i, R = function(x){ return i + x; };
         if(c.rm){   /* no flight: each stands where it is, in its changed state, and fades */
@@ -124,31 +124,31 @@ function kinds(H){
           else if(p.go === "arrive") items.push(it(R("e"), 0, 200, [{opacity: 0}, {opacity: 1}], "linear"));
           return; }
         if(p.go === "arrive"){
-          sound("slap", t + c.f(150), .5);
-          items.push(it(R("e"), t, c.f(300), [at({x: 0, y: -10}, 1.7, 0), at(O, .94, 1), at(O, 1, 1)].map(function(k, j){ return j === 1 ? Object.assign(k, {offset: .55}) : k; }), "linear"),
-            it(R("f"), t + c.f(150), c.f(340), [{transform: by(0, 0, .9), opacity: 1}, {transform: by(0, 0, 1.45), opacity: 0}], c.E.out));
+          sound("slap", t + f(150), .5);
+          items.push(it(R("e"), t, f(300), [at({x: 0, y: -10}, 1.7, 0), at(O, .94, 1), at(O, 1, 1)].map(function(k, j){ return j === 1 ? Object.assign(k, {offset: .55}) : k; }), "linear"),
+            it(R("f"), t + f(150), f(340), [{transform: by(0, 0, .9), opacity: 1}, {transform: by(0, 0, 1.45), opacity: 0}], c.E.out));
         } else if(p.go === "leave"){
           var far = p.to === "hand" || p.to === "deck", burn = p.to === "banish", up = p.own ? 1 : -1;
           sound(burn ? "prevent" : "block", t, .6);
-          items.push(it(R("f"), t, c.f(380), [{transform: by(0, 0, .8), opacity: 0}, {transform: by(0, 0, 1.05), opacity: 1, offset: .25}, {transform: by(0, 0, 1.5), opacity: 0}], "linear"));
+          items.push(it(R("f"), t, f(380), [{transform: by(0, 0, .8), opacity: 0}, {transform: by(0, 0, 1.05), opacity: 1, offset: .25}, {transform: by(0, 0, 1.5), opacity: 0}], "linear"));
           [["a", -1], ["b", 1]].forEach(function(h){ var s = h[1];
-            items.push(it(R(h[0]), t, c.f(520), far ? [at(O, 1, 1), at({x: 0, y: 70 * up}, .8, 0)] : burn ? [at(O, 1, 1), Object.assign(at({x: 0, y: -4}, 1.08, .9), {offset: .35}), at({x: 0, y: -30}, .86, 0)]
+            items.push(it(R(h[0]), t, f(520), far ? [at(O, 1, 1), at({x: 0, y: 70 * up}, .8, 0)] : burn ? [at(O, 1, 1), Object.assign(at({x: 0, y: -4}, 1.08, .9), {offset: .35}), at({x: 0, y: -30}, .86, 0)]
               : [at(O, 1, 1), Object.assign(at({x: 3 * s, y: 0}, 1.12, 1, 3 * s), {offset: .16}), Object.assign(at({x: 5 * s, y: 1}, 1.1, 1, 5 * s), {offset: .5}), at({x: 17 * s, y: 34}, .94, 0, 24 * s)], far ? c.E["in"] : "linear")); });
-        } else if(p.go === "tick") items.push(it(R("e"), t, c.f(300), [{transform: by(0, 0, 1)}, {transform: by(0, p.own ? -5 : 5, 1.16), offset: .35}, {transform: by(0, 0, 1)}], c.E.out));
+        } else if(p.go === "tick") items.push(it(R("e"), t, f(300), [{transform: by(0, 0, 1)}, {transform: by(0, p.own ? -5 : 5, 1.16), offset: .35}, {transform: by(0, 0, 1)}], c.E.out));
         else if(p.go === "gear"){
-          var len = c.f(p.broke ? 820 : 760); sound("block", t, p.broke ? 1 : .7);
+          var len = f(p.broke ? 820 : 760); sound("block", t, p.broke ? 1 : .7);
           items.push(it(R("t"), t, len, [at({x: 0, y: 8}, .8, 0), Object.assign(at(O, 1, 1), {offset: .16}), Object.assign(at(O, 1, 1), {offset: .84}), at(O, 1, 0)], "linear"));
           if(p.broke) [["c", -1], ["d", 1]].forEach(function(h){ var s = h[1];
             items.push(it(R(h[0]), t, len, [at(O, 1.18, 1), Object.assign(at({x: 2 * s, y: 0}, 1.24, 1, 2 * s), {offset: .1}), Object.assign(at({x: 6 * s, y: 1}, 1.18, 1, 5 * s), {offset: .55}), at({x: 26 * s, y: 52}, 1.06, 0, 30 * s)], "linear")); });
           else ["c", "d"].forEach(function(r){ items.push(it(R(r), t, len, [at(O, 1.18, 1), Object.assign(at({x: 5, y: 0}, 1.24, 1, 3), {offset: .08}), Object.assign(at({x: -3, y: 0}, 1.18, 1, -1.5), {offset: .18}), Object.assign(at(O, 1.18, 1), {offset: .28}), Object.assign(at(O, 1.18, 1), {offset: .84}), at(O, 1.05, 0)], "linear")); });
         } else if(p.go === "card"){
           sound("slap", t, .5);
-          items.push(it(R("c"), t, c.f(780), [at(O, 1.12, 1), Object.assign(at(O, 1.12, 1), {offset: .7}), at(p.to, p.to.s, 0)], "linear"),
-            it(R("t"), t, c.f(600), [at({x: 0, y: 6}, .8, 0), Object.assign(at(O, 1, 1), {offset: .2}), Object.assign(at(O, 1, 1), {offset: .85}), at(O, 1, 0)], "linear"));
+          items.push(it(R("c"), t, f(780), [at(O, 1.12, 1), Object.assign(at(O, 1.12, 1), {offset: .7}), at(p.to, p.to.s, 0)], "linear"),
+            it(R("t"), t, f(600), [at({x: 0, y: 6}, .8, 0), Object.assign(at(O, 1, 1), {offset: .2}), Object.assign(at(O, 1, 1), {offset: .85}), at(O, 1, 0)], "linear"));
         } });
       return ph("change", items, cues, {hook: "contact"}); }]};
 
-  /* 3.9d LIFE GAINED: the hit's road without the blow. The number stands, flies into the life total, and the total rises as it lands */
+  /* 3.9c LIFE GAINED: the hit's road without the blow. The number stands, flies into the life total, and the total rises as it lands */
   K.lifegain = {lane: "q", hooks: ["contact", "land", "commit"], phases: [
     function(b, c){ var P = b.pose || {}, p = P.at || O;
       var keys = c.rm ? [{transform: posed(p, 1), opacity: 0}, {transform: posed(p, 1), opacity: 1, offset: .15}, {transform: posed(p, 1), opacity: 1}] : [{transform: posed({x: p.x, y: p.y + 26}, .5), opacity: 0}, {transform: posed(p, 1.12), opacity: 1, offset: .4}, {transform: posed(p, 1), opacity: 1, offset: .6}, {transform: posed(p, 1), opacity: 1}];

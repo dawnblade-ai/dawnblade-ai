@@ -411,6 +411,7 @@ One beat for everything a step changed on the board, after whatever caused it an
 
 - **Words.** A notice goes up only for what no other notice of the step has named, in the feed's own sentence (`whyOf`). It goes up as the picture ends, so it never covers it.
 - **The fail-safe.** A slot that waits shows itself after 6 s in CSS alone, whatever became of its beat. `--only change` holds the row to the engine's board every time the table comes to rest.
+- **Pace.** About 0.9 s a turn over the five drill games. Behind a queue (`accel`) its own feel times run at .6, unlike a hit's: it is news, not a blow.
 - **Frozen** cards and permanents wear ice and the word for as long as they are frozen (`ui/card.js`). It is a state, not a beat.
 - **Reduced motion:** the same pictures and words in place, opacity only.
 
