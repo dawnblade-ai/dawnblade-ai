@@ -141,6 +141,8 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   until it breaks, burns or lifts away. So for about a second the row can lag behind the words. A place still empty, or a broken card still there, once the
   table is quiet IS a bug: report it. An intimidated card shows only its back and no name, on purpose. "Discarded" also covers a card drawn and thrown away in one go.
 - Armour that blocked shows "2 → 1 defense" over a crack. At most 8 pictures show for one moment, however much happened. FROZEN stays on a card until it thaws.
+- On a short phone the older notices reach the middle of the table, where the pictures of a hit, a block or a change play. Their BOXES overlap on purpose: the
+  picture is drawn OVER the notices for its second, never under them (J213). Judge it from a screenshot, not from box numbers.
 - The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
 ## THE ROUND NOTE (CEO threads fill this in; nothing else is pasted)
