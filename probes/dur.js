@@ -1,0 +1,6 @@
+/* node dur.js: what the change pictures (ui/change.js) add to a turn, over the drill games: ms, at rest and behind a queue */
+const U=require("/home/user/dawnblade-ai/test/helpers/uigames.js"),C=require("/home/user/dawnblade-ai/ui/change.js"),D=require("/home/user/dawnblade-ai/ui/director.js"),AV=require("/home/user/dawnblade-ai/ui/announce-view.js"),TOY=require("/home/user/dawnblade-ai/test/helpers/toydom.js");
+const lay=AV.defaultLayout({w:393,h:700});let turns=0,n=0,ms=0,acc=0;const hist={};
+for(const g of U.games()){turns+=g.end.turn;for(const st of g.steps)for(const d of AV.beatsFor(st,0,{names:g.names}))if(d.kind==="change"){const layer=TOY.mk("l"),env={doc:TOY.doc,layer,size:{w:393,h:700},viewer:0,R:(k,a,b)=>lay.rect(k,a,b),elOf:r=>({r}),onLife(){},land(){},drop(){},clone:c=>{const el=TOY.mk("an-card");layer.appendChild(el);return {el,r:null}}};
+const L=o=>D.plan(C.beat(d,env),o).reduce((t,p)=>t+p.len,0);const l=L({});n++;ms+=l;acc+=L({accel:true});const k=[...new Set(d.items.map(x=>x.k))].sort().join("+");hist[k]=hist[k]||[0,0];hist[k][0]++;hist[k][1]=Math.max(hist[k][1],Math.round(l));}}
+console.log(turns,"turns",n,"beats",Math.round(ms/turns),"ms a turn, accelerated",Math.round(acc/turns));console.log(Object.entries(hist).sort((a,b)=>b[1][0]-a[1][0]).slice(0,14).map(x=>x.join(":")).join("  "));
