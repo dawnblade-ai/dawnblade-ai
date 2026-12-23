@@ -18,3 +18,12 @@ test("seenCard reads the arsenal's one card, and a name nowhere in view stays un
   assert.ok(found && found.name === c.name, "the arsenal card is found by name");
   assert.strictEqual(M.seenCard(v, "No Such Card, Anywhere"), null);
 });
+
+test("J203: a card on the stack is said to be played by the seat that played it", () => {
+  const d = S.deal({hero: "viserai", foe: "enigma", seed: "v3", first: 0}, env), st = d.state, c = st.sides[0].hand[0];
+const J = require("../engine/judge.js");
+  const at = seat => { const g = {...st, stack: [{card: c, seat, window: "action"}]}; return M.model(E.DawnView.view(g, 0), {seat: 0, holder: J.waitingOn(g), legal: a => J.legal(g, a, 0), ui: {}, defending: false, game: E.DawnGame, paySum: J.paySum, art: [null, null],
+    name: i => i ? "Enigma" : "You", link: vw => J.linkNow(vw), hitOf: () => null, wallOf: () => 0, moves: () => J.moves(g, 0)}); };
+  assert.match(at(0).where, /^On the stack · played by you$/);
+  assert.match(at(1).where, /^On the stack · played by Enigma/);
+});

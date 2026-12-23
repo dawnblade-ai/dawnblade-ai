@@ -75,17 +75,21 @@ function cutOne(k, board, ei, env){
 const resetBoard = (k, env) => model(k, null, env || root).board;
 
 /* M12: THE RECOMMENDED BOARD (data/boards.js, generated offline by tools/boards.js — a cut list that beat the printed deck
-   against the field under both AI pilots). Per matchup and turn order where measured (`<foe>.<1st|2nd>`), else the field
-   board. -> {kind: "board", board, cut} | {kind: "printed", tried} (measured: no cut beat the list) | {kind: "none"} */
+   against the field under both AI pilots). Per matchup and turn order where measured (`<foe>.<1st|2nd>`, v9.05: these may also
+   wear other equipment), else the field board. -> {kind: "board", board, cut, gear, won} | {kind: "printed", tried} (measured: no
+   cut beat the list) | {kind: "none"}. won: null for a field board, else {was, now, n}, wins as printed and wins with this board
+   over both pilots' games; barrier: the arcane damage its gear can stop from one hit (0: say nothing about paying). */
 function recommended(k, foe, first, env){
   env = env || root;
   const R = env.DAWN_BOARDS, x = parts(k, env);
   if(!R || !R.boards || !x) return {kind: "none"};
-  const per = R.boards[k] || {}, rec = (foe != null && per[foe + "." + (first === 1 ? "2nd" : "1st")]) || per.field;
+  const per = R.boards[k] || {}, own = foe != null && per[foe + "." + (first === 1 ? "2nd" : "1st")], rec = own || per.field;
   if(rec && Array.isArray(rec.cut)){
-    const def = env.DawnBuild.boardFor(x.h, x.d, x.db, null);
-    const board = env.DawnBuild.boardFor(x.h, x.d, x.db, {gearIdx: def.gearIdx, cuts: env.DawnBuild.namedCuts(x.d, rec.cut)});
-    return {kind: "board", board, cut: rec.cut.map(c => ({name: c[0], q: c[2]}))};
+    const B = env.DawnBuild, gear = rec.gear || [];
+    const board = B.boardFor(x.h, x.d, x.db, {gearIdx: B.namedGear(x.h, x.d, x.db, gear), cuts: B.namedCuts(x.d, rec.cut)});
+    const add = i => rec.steady[i] + rec.sharp[i];
+    return {kind: "board", board, cut: rec.cut.map(c => ({name: c[0], q: c[2]})), gear, won: own ? {was: add(0), now: add(1), n: add(2)} : null,
+      barrier: gear.length ? board.gearIdx.reduce((a, i) => a + (env.DawnParser.arcaneBarrier((x.list.find(g => g.i === i) || {}).c) || 0), 0) : 0};
   }
   return R.tried && R.tried[k] ? {kind: "printed", tried: R.tried[k]} : {kind: "none"};
 }
@@ -94,9 +98,15 @@ function recommended(k, foe, first, env){
 const press = (tap, hold) => { const T = root.DawnUITable; return T && T.press ? T.press(tap, hold) : {onClick: tap}; };
 function Ico(p){ return html`<svg class="ico" style=${p.style || ""}><use href=${"#fl-i-" + p.n}/></svg>`; }
 
-function recSlot(r, use){
+/* r: `recommended`'s answer · foeN, tab: the matchup and turn order it was asked for */
+function recSlot(r, use, foeN, tab){
+  const list = (a, f) => a.map((c, i) => html`${i ? ", " : ""}${f(c)}`);
   const body = r.kind === "board"
-    ? html`<p>Cut ${r.cut.map((c, i) => html`${i ? ", " : ""}<b>${c.name}</b> ×${c.q}`)}. It won more games than the printed deck against every hero.</p>
+    ? html`${r.gear.length ? html`<p>Wear ${list(r.gear, n => html`<b>${n}</b>`)}.</p>` : null}
+        ${r.cut.length ? html`<p>Cut ${list(r.cut, c => html`<b>${c.name}</b> ×${c.q}`)}.</p>` : null}
+        ${r.barrier ? html`<p>Arcane damage goes past blockers. This gear stops up to ${r.barrier} a hit, 1 resource a point: keep a card to pitch.</p>` : null}
+        <p>${r.won ? html`Going ${tab === 1 ? "2nd" : "1st"}, the computer won <b>${r.won.now} of ${r.won.n}</b> games with this, ${r.won.was} without.`
+          : "Over the computer's test games against the other heroes, it won more often than the printed deck."}</p>
         <button class="lo-use" data-tap data-b="lo-use" onClick=${() => use(r.board)}>Use it</button>`
     : r.kind === "printed"
     ? html`<p>The deck as printed. Every cut the AI tested lost more games than it won.</p>`
@@ -138,7 +148,7 @@ function Loadout(p){
       ${two ? html`<div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
       <textarea class="lo-note" data-b="lo-note" rows="3" maxlength=${GUIDE_MAX} placeholder=${"What wins this matchup? A note to yourself for the next game against " + foeN + "."}
         aria-label=${"Your notes on " + foeN} value=${note} onInput=${e => setNote(e.target.value)}></textarea>
-      ${recSlot(recommended(p.hero, p.foe, tab), b => setBoard(b))}` : null}
+      ${recSlot(recommended(p.hero, p.foe, tab), b => setBoard(b), foeN, tab)}` : null}
       <div class="lo-h"><span class="lab">Equipment</span><span class="lab">Tap to wear · hold to read</span></div>
       <div class="lo-gear" data-b="lo-gear">${m.gear.map(g => html`<button class=${"lo-pc" + (g.on ? " on" : "") + (g.dead ? " dead" : "")} data-tap
           data-b=${"lo-gear-" + g.i} aria-label=${g.card ? g.card.name : "?"} aria-pressed=${g.on ? "true" : "false"}

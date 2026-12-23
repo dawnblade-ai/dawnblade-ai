@@ -13025,7 +13025,12 @@ function rxNoTargetWhy(s, c, defenders){
    before, but one that needs a card PITCHED for it is priced as the card. A hit
    on the other seat's turn pitches a whole card for {r} that the end of the turn
    then wipes, so 37 soaks in 24 games gave a card to stop 1 point. Pitched for,
-   it is taken only at lethal or when it stops CARD_SOAK points or more. */
+   it is taken only at lethal or when the card stops CARD_SOAK points or more.
+   THE CARD IS WEIGHED, NOT THE PIECE (v9.05, Gemini's finding): asked of each piece
+   alone, three Arcane Barrier 1s were refused one by one under a hit of 5 that one
+   blue pays them all against, and the Coach told a player wearing them to take it.
+   So: what the pieces stop with n cards pitched (dearest pitch first, the way
+   `pitchPick` pays), and one more card only while it earns its price. */
 const CARD_SOAK = 2;
 /* A SHEET'S REACH FOR ITS OWNER: the sheet's own number, or — under the lean
    rules, where the sheet carries none (prompts.js `ownerReach`) — the owner's
@@ -13035,19 +13040,26 @@ const reachOf = (live, sd) => live.avail != null ? live.avail
 function soakPolicy(live, sd, opt){
   if(!live || !live.options) return [];
   const lethal = ((sd && sd.hp) || 0) - (live.amount || 0) <= 0;
-  const cardPrice = !!(opt && opt.cardPrice), floating = (sd && sd.res) || 0;
-  const sel = [];
-  let spent = 0, soaked = 0;
-  live.options.forEach((o, i) => {
-    if(soaked >= (live.amount || 0)) return;                       /* already covered */
-    if(o.kind === "spellvoid"){ sel.push(i); soaked += o.amount || 0; return; }
-    if(!lethal && (o.cost || 0) > (live.amount || 0) - soaked) return;  /* a bad deal */
-    if(spent + (o.cost || 0) > reachOf(live, sd)) return;          /* cannot reach it */
-    if(cardPrice && !lethal && spent + (o.cost || 0) > floating
-       && Math.min(o.amount || 0, (live.amount || 0) - soaked) < CARD_SOAK) return;  /* a card for a point */
-    sel.push(i); spent += o.cost || 0; soaked += o.amount || 0;
+  const within = reach => {
+    const sel = [];
+    let spent = 0, soaked = 0;
+    live.options.forEach((o, i) => {
+      if(soaked >= (live.amount || 0)) return;                       /* already covered */
+      if(o.kind === "spellvoid"){ sel.push(i); soaked += o.amount || 0; return; }
+      if(!lethal && (o.cost || 0) > (live.amount || 0) - soaked) return;  /* a bad deal */
+      if(spent + (o.cost || 0) > reach) return;                      /* cannot reach it */
+      sel.push(i); spent += o.cost || 0; soaked += o.amount || 0;
+    });
+    return {sel, stops: Math.min(soaked, live.amount || 0)};
+  };
+  const all = reachOf(live, sd);
+  if(lethal || !(opt && opt.cardPrice)) return within(all).sel;
+  let paid = (sd && sd.res) || 0, best = within(Math.min(all, paid)), at = 0;
+  ((sd && sd.hand) || []).map(c => (c && c.pitch) || 0).filter(p => p > 0).sort((a, b) => b - a).forEach((p, k) => {
+    const more = within(Math.min(all, paid += p));
+    if(more.stops - best.stops >= CARD_SOAK * (k + 1 - at)){ best = more; at = k + 1; }
   });
-  return sel;
+  return best.sel;
 }
 
 /* ---- WOULD THIS SEAT PAY TO AVOID WHAT THE CARD PRINTS? (v2.75) ------

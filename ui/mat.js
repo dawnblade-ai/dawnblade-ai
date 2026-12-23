@@ -199,7 +199,7 @@ function Brood(p){
 function Mark(p){
   const {m, on} = p, who = m.who, g = placeMark(who);
   if(!m.mark) return null;
-  const act = () => on.inspect(m.mark, who === "you" ? "Your hero is marked" : "Their hero is marked");
+  const act = () => on.inspect(m.mark, root.DawnUIModel.markLine(who === "you"));
   return html`<div class="mz z-mark occ" data-b=${"mat-" + who + "-mark"} data-tap aria-label="Marked"
       style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (2 * g.row + 1)} ...${tapOf(act, act)}>
     <${Piece} c=${{card: m.mark}} who=${who} muid=${who + "-mark"}/>

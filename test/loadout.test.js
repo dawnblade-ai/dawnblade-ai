@@ -10,7 +10,7 @@ const fs = require("fs");
 const W = require("./helpers/extract").loadData();
 const ROOT = path.join(__dirname, "..");
 const env = { ...W, DAWN_POOL: require("../data/pool.js") };
-Object.entries({ DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnView: "view", DawnPriority: "priority", DawnEffects: "effects", DawnLocal: "local", DawnRNG: "rng" })
+Object.entries({ DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnView: "view", DawnPriority: "priority", DawnEffects: "effects", DawnParser: "parser", DawnLocal: "local", DawnRNG: "rng" })
   .forEach(([k, f]) => { env[k] = require(path.join(ROOT, "engine", f + ".js")); });
 const S = require("../ui/session.js"), R = require("../tools/reports.js");
 const LO = require("../ui/loadout.js");
@@ -173,7 +173,7 @@ test("M8: the Daily no longer forces the default board (app.js passes no loadout
    legal and wearable; a hero measured with no winner reads "printed"; an unmeasured hero reads "none". Synthetic records, so the
    drill holds whatever the generated file says today. */
 test("recommended: a measured cut becomes a legal board; per-order beats field; tried-only is the printed deck; else none", () => {
-  const R = {v: 1, boards: {gravy: {field: {cut: [["Limpit, Hop-a-long", null, 2]]}, "kayo.2nd": {cut: [["Barnacle", null, 1]]}}}, tried: {prism: 2}};
+  const R = {v: 1, boards: {gravy: {field: {cut: [["Limpit, Hop-a-long", null, 2]]}, "kayo.2nd": {cut: [["Barnacle", null, 1]], gear: [], steady: [1, 2, 4], sharp: [2, 3, 4]}}}, tried: {prism: 2}};
   const e2 = {...env, DAWN_BOARDS: R}, x = of("gravy");
   const r = LO.recommended("gravy", "bravo", 0, e2);
   assert.strictEqual(r.kind, "board");
@@ -183,7 +183,23 @@ test("recommended: a measured cut becomes a legal board; per-order beats field; 
   const r2 = LO.recommended("gravy", "kayo", 1, e2);
   assert.strictEqual(x.d.deck[+Object.keys(r2.board.cuts)[0]].name, "Barnacle");
   assert.strictEqual(LO.recommended("gravy", "kayo", 0, e2).cut[0].name, "Limpit, Hop-a-long");
+  assert.deepStrictEqual([r.won, r.gear, r.barrier], [null, [], 0], "a field board quotes no matchup's games and says nothing of paying");
   assert.deepStrictEqual(LO.recommended("prism", "kayo", 0, e2), {kind: "printed", tried: 2});
   assert.deepStrictEqual(LO.recommended("kayo", "prism", 0, e2), {kind: "none"});
   assert.deepStrictEqual(LO.recommended("gravy", "kayo", 0, env), {kind: "none"});
+});
+
+/* v9.05: a matchup's board may wear other equipment. The pieces go on by name over the default board, the record's own games are
+   what the slot quotes, and the arcane barrier it wears is summed off the printed keyword. */
+test("recommended: a matchup board wears its gear by name, over the default board, and quotes its own games", () => {
+  const rec = {gear: ["Nullrune Gloves", "Nullrune Hood", "Nullrune Robe"], cut: [], steady: [10, 20, 48], sharp: [11, 22, 48]};
+  const e2 = {...env, DAWN_BOARDS: {v: 1, boards: {kayo: {"blaze.1st": rec}}, tried: {kayo: 3}}}, x = of("kayo");
+  const r = LO.recommended("kayo", "blaze", 0, e2), name = i => x.list.find(g => g.i === i).c.name, def = B.boardFor(x.h, x.d, DB, null);
+  assert.strictEqual(legal(x, r.board), null);
+  assert.deepStrictEqual(rec.gear.filter(n => !r.board.gearIdx.map(name).includes(n)), [], "every named piece is worn");
+  assert.strictEqual(r.board.gearIdx.length, def.gearIdx.length, "piece for piece: nothing is left empty");
+  assert.deepStrictEqual(r.board.gearIdx.map(name).filter(n => /Claw/.test(n)), def.gearIdx.map(name).filter(n => /Claw/.test(n)), "the weapons stay");
+  assert.deepStrictEqual([r.won, r.barrier, cutN(r.board)], [{was: 21, now: 42, n: 96}, 3, 0]);
+  assert.strictEqual(LO.recommended("kayo", "blaze", 1, e2).kind, "printed", "the other turn order was not measured ahead: it falls back");
+  assert.strictEqual(LO.recommended("kayo", "bravo", 0, e2).kind, "printed");
 });

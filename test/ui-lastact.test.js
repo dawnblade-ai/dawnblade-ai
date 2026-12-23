@@ -46,3 +46,10 @@ test("a card this viewer may not name brings no picture", () => {
   const s = say(null, play(1, "A card", {card: null, back: true}));
   assert.equal(s.act.card, null);
 });
+test("J204: a card that left nothing to name keeps its plate without the empty word; what came of it is said when known", () => {
+  const eff = (head, line) => ({kind: "effect", seat: 0, line: {head}, slab: {label: "YOU · " + head.toUpperCase(), line, seat: 0, fx: true}});
+  let s = say(null, play(0, "Read the Runes", {attack: false}));
+  s = say(s, eff("Read the Runes", "Resolves")); assert.equal(s.act.line, "Read the Runes"); assert.equal(s.act.note, "");
+  s = say(s, eff("Read the Runes", "Creates 3 Runechants")); assert.equal(s.act.note, "Creates 3 Runechants");
+  assert.equal(say(s, eff("Read the Runes", "Resolves")).act.note, "Creates 3 Runechants", "and it does not wipe what was said");
+});

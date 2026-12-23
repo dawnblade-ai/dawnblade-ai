@@ -191,7 +191,7 @@ const subGate = k => {
   const v = (typeof process !== "undefined" && process.env && process.env[k]) || "";
   return (g, seat) => {
     if(!fixOn(g, seat)) return false;
-    if(!v) return true;
+    if(!v || v === "all") return true;   /* "all" as `seatGate` reads it: it used to name no hero and turn the fix OFF */
     if(v === "none") return false;
     const sd = g && g.sides && g.sides[seat];
     return !!(sd && v.split(",").indexOf(sd.heroKey) >= 0);
@@ -1695,7 +1695,7 @@ function actBase(g, seat, o){
     const ans = J.autoAnswer(g, g.prompt.tag === "soak" && soakOn(g, seat) ? {cardPrice: true} : null), pt = g.prompt.tag;
     const k = !ans ? null
       : pt === "opt" ? "optKeep"
-      : pt === "soak" ? (soakOn(g, seat) && JSON.stringify(ans) !== JSON.stringify(J.autoAnswer(g)) ? "soakCard" : "soak")
+      : pt === "soak" ? (soakOn(g, seat) && !(g.prompt.sel || []).length && JSON.stringify(ans) !== JSON.stringify(J.autoAnswer(g)) ? "soakCard" : "soak")
       : pt === "pay" ? ((ans.choice || g.prompt.choice) === "decline" ? (g.prompt.destroyUid != null ? "payNoPiece" : "payNo") : "payYes")
       : pt === "modal" || pt === "target" ? "firstOption"
       : pt === "alloc" ? "allocAll"

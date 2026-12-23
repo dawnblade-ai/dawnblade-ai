@@ -70,6 +70,11 @@ older build may already be fixed.
 - **From a script:** `node tools/judge-send.js --source gemini --lens <LENS> --version <x.yy> --category rules|ai|screen|other
   --note "..." [--replay <file>] [--screen '<json>']`. It prints the Jxx reference. Always `--source gemini`.
 
+**A plan or a set of numbers** (a sideboard plan, a balance claim): mark each line *measured* or *guess*, as the v9.03 plan did; that is
+what made it usable. Give the seeds, both turn orders, and both playing strengths (Steady and Sharp): a result under one of them alone does not
+ship. Before calling something missing, open the function it would live in and say what it already does. The version a report was fixed in
+comes from the inbox (`node tools/reports.js show Jxx`), never from memory.
+
 End the round with one ranked list, worst first, one line each, with its Jxx. Put the FIXED answers above it.
 
 ## KNOWN NON-BUGS (do not file)
@@ -92,6 +97,11 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   loses games for both decks (v8.55).
 - It sometimes dies to an attack reaction or pump with a spare blocker in hand (J106). Four different fixes were measured, and none
   won more games. File it only with a case where the pump was visible or certain.
+
+- Mask of the Swarming Claw's Spellvoid X is 0 on the other player's turn: it prints "the number of chain links **you** control".
+- Arcane gear is not better in every arcane matchup: measured, it cost Arakni 8 games of 40 and Dash 11 of 40 against Iyslander, and Gravy 7
+  of 40 against Viserai (v9.05). The sideboard screen recommends a board only for a matchup and a turn order where it won, under both of the
+  computer's playing strengths; no recommendation there is not a gap. The computer itself always wears its usual board.
 
 **The table**
 - Announcements pile up: the newest on top at full size, up to 3 older ones smaller below, each with a bar that empties (4 s). A

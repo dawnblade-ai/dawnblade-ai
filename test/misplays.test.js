@@ -147,6 +147,31 @@ test("a soak that needs a card pitched is priced as the card: 1 point is not wor
   assert.deepEqual(J.autoAnswer(g), {t: "promptSel", i: 0});
 });
 
+/* v9.05 (Gemini's finding on the 17-hero plan): the price is asked of the CARD PITCHED, by everything it pays for. Asked of each
+   piece alone, three Arcane Barrier 1s were refused one by one while a single blue pays them all, so a hero wearing the arcane
+   gear its precon prints took the damage, and the Coach told the player to. */
+test("a pitched card is weighed by every barrier it pays for, and a second card only by what IT adds", () => {
+  const E = require("../engine/effects.js"), J = require("../engine/judge.js"), SP = require("../engine/sparring.js");
+  const bar = (n, i) => ({uid: "b" + i, name: "Barrier " + i, kind: "barrier", amount: n, cost: n}), ones = k => Array.from({length: k}, (_, i) => bar(1, i));
+  const hand = (...p) => p.map((x, i) => ({uid: "h" + i, pitch: x}));
+  const live = (amount, opts) => ({amount, options: opts, avail: 99}), sd = (p, res, hp) => ({res: res || 0, hp: hp || 20, hand: hand(...p)});
+  const pick = (l, s) => E.soakPolicy(l, s, {cardPrice: true});
+  assert.deepEqual(pick(live(5, ones(3)), sd([3])), [0, 1, 2], "one blue, three points: taken whole");
+  assert.deepEqual(pick(live(2, ones(3)), sd([3])), [0, 1], "and never past the damage");
+  assert.deepEqual(pick(live(5, ones(4)), sd([3, 3])), [0, 1, 2], "a second blue for the fourth point alone is a card for a point");
+  assert.deepEqual(pick(live(5, ones(4)), sd([2, 2])), [0, 1, 2, 3], "two yellows, two points each: both");
+  assert.deepEqual(pick(live(5, ones(3)), sd([1, 1, 1])), [], "a red pays for one point: not worth a card, however many are worn");
+  assert.deepEqual(pick(live(5, ones(4)), sd([3], 1)), [0, 1, 2, 3], "what floats pays first, then the blue buys three more");
+  assert.deepEqual(pick(live(5, ones(3)), sd([1], 1)), [0], "floating pays its one; the red after it does not");
+  assert.deepEqual(pick(live(5, [bar(2, 0)]), sd([1, 1])), [], "two reds for two points is a card a point");
+  assert.deepEqual(pick(live(5, ones(3)), sd([1, 1, 1], 0, 4)), [0, 1, 2], "at lethal nothing held is worth more");
+  /* through the one answer body, the way the seat and the Coach ask it: three ticks, then confirm */
+  let g = {sides: [{...sd([3]), heroKey: "kayo"}, sd([])], prompt: {tag: "soak", side: 0, ...live(5, ones(3)), sel: []}}; const said = [];
+  for(let i = 0; i < 4; i++){ const x = SP.explain(g, 0), a = x.action || x; said.push([a.t, a.i, x.key || x.why]); if(a.t === "promptSel") g = {...g, prompt: {...g.prompt, sel: [...g.prompt.sel, a.i]}}; }
+  assert.deepEqual(said.map(x => x.slice(0, 2)), [["promptSel", 0], ["promptSel", 1], ["promptSel", 2], ["promptConfirm", undefined]]);
+  assert.ok(!said.some(x => /Take it/.test(String(x[2])) || x[2] === "soakCard"), "the Coach does not say to take it: " + JSON.stringify(said));
+});
+
 test("Scout the Periphery's look goes where it adds information: their deck, unless their top is already known", {skip}, () => {
   H.db();
   const mk = (nm, p, uid) => Object.assign({}, H.card(nm, p), {uid});

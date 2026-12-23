@@ -4,9 +4,12 @@
    played twice on the SAME seeds: once on the default board, once on a candidate cut list. A cut ships into `data/boards.js`
    only when it wins here, under Steady AND Sharp, by a margin several seed blocks hold (QUEUE.md's A/B recipe).
 
-     node tools/board-ab.js <hero> '<cut json>' [seeds] [--sharp] [--foes a,b] [--s0 N] [--part off|on]
+     node tools/board-ab.js <hero> '<cut json>' [seeds] [--sharp] [--foes a,b] [--s0 N] [--part off|on] [--gear '["Piece", ...]']
        cut json: [["Card name", pitch, copies], ...]   (engine/build.js `namedCuts`; the 40-card floor still holds)
      e.g. node tools/board-ab.js gravy '[["Limpit, Hop-a-long",1,2]]' 12
+       gear: pieces worn over the default board by name (engine/build.js `namedGear`)
+     With --matchup and ONE foe it prints one MATCHUP json line instead: each turn order's wins off and on, and the paired games
+     won and lost by the board. That is what tools/boards.js --matchups reads.
 
    Prints one line per variant: wins / games, and the per-seed-block wins, so the spread is in front of the reader.
    ============================================================ */
@@ -24,21 +27,24 @@ const d = G.parseDeck(W.DECKS[hero]);
 const cuts = B.namedCuts(d, cut);
 const named = Object.keys(cuts).reduce((a, i) => a + cuts[i], 0);
 if(named !== cut.reduce((a, x) => a + (+x[2] || 0), 0)) { console.error("a cut names a card this list does not hold: " + JSON.stringify(cut) + " -> " + JSON.stringify(cuts)); process.exit(2); }
-const board = {gearIdx: B.defaultBoard(h, d, S.DB).gearIdx, cuts};
+const gear = JSON.parse(flag("--gear") || "[]"), gearIdx = B.namedGear(h, d, S.DB, gear);
+if(gear.some(n => !gearIdx.some(i => d.gear[i].name === n))) { console.error("a piece this hero cannot wear with the rest: " + JSON.stringify(gear) + " -> " + gearIdx.map(i => d.gear[i].name).join(", ")); process.exit(2); }
+const board = {gearIdx, cuts};
 const foes = flag("--foes") ? flag("--foes").split(",") : W.HEROES.map(x => x.k).filter(k => k !== hero);
 const opts = sharp ? {act: (n, st) => S.SP.act(n, st, {search: true})} : undefined;
 
 function run(b){
-  let w = 0, n = 0; const blocks = [], ord = [0, 0];
+  let w = 0, n = 0; const blocks = [], ord = [0, 0], games = [[], []];
   for(let s = s0; s < s0 + seeds; s++){
     let bw = 0;
     for(const f of foes) for(const first of [0, 1]){
       const r = play(match(hero, f, `${hero}-${f}-${s}-${first}`, first, [b, null]), 4000, opts);
-      n++; if(r.game.over && r.game.over.winner === 0){ w++; bw++; ord[first]++; }
+      const won = !!(r.game.over && r.game.over.winner === 0); games[first].push(won);
+      n++; if(won){ w++; bw++; ord[first]++; }
     }
     blocks.push(bw);
   }
-  return {w, n, blocks, ord};
+  return {w, n, blocks, ord, games};
 }
 /* --part off|on (tools/boards.js --screen): play ONE side only and print a PART line, so a screen plays the default board once
    and each candidate once, in parallel jobs, and diffs them itself. */
@@ -49,6 +55,12 @@ if(part){
   process.exit(0);
 }
 const off = run(null), on = run(board);
+if(flags.includes("--matchup")){
+  if(foes.length !== 1) { console.error("--matchup takes one foe"); process.exit(2); }
+  console.log("MATCHUP " + JSON.stringify({hero, foe: foes[0], pilot: sharp ? "sharp" : "steady", s0, seeds, gear, cut,
+    ord: [0, 1].map(t => ({n: on.games[t].length, off: off.ord[t], on: on.ord[t], up: on.games[t].filter((x, i) => x && !off.games[t][i]).length, dn: on.games[t].filter((x, i) => !x && off.games[t][i]).length}))}));
+  process.exit(0);
+}
 const line = (lab, r) => `${lab.padEnd(4)} ${String(r.w).padStart(4)} / ${r.n}  (${(100 * r.w / r.n).toFixed(1)}%)  per seed: ${r.blocks.join(" ")}`;
 console.log(`${hero} ${sharp ? "Sharp" : "Steady"} seeds ${s0}-${s0 + seeds - 1} cut ${JSON.stringify(cut)}`);
 console.log(line("off", off));

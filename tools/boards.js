@@ -11,6 +11,8 @@
      node tools/boards.js --measure [heroes] [--seeds 12] [--jobs 4]   # ~5 min a candidate Steady, ~15 Sharp, on one core
      node tools/boards.js --screen <hero> [--seeds 4] [--jobs 4]       # one copy of each entry cut, Steady: LEADS for CANDIDATES
      node tools/boards.js --from <log>...                              # write from board-ab.js logs already run
+     node tools/boards.js --matchups [heroes] [--seeds 48] [--jobs 4] [--s0 200]   # MATCHUPS below, one foe each; --log <file> keeps the lines
+     node tools/boards.js --from-matchups <log>...                     # write from those lines already run
      node tools/boards.js --check                                      # the file's DATA_VER is the page's; every cut resolves
    Rerun after every re-pin (DATA_VER moves) and after any pilot change that moves the grids.
    ============================================================ */
@@ -51,6 +53,48 @@ const CANDIDATES = {
           [["Figment of Hope", null, 4], ["Lay Low", null, 2]]],
 };
 
+/* ONE FOE AT A TIME (v9.05, from Gemini's 17-hero plan). [hero, foe, gear worn over the default, cut]. The four arcane decks
+   against every arcane barrier in a deck's own bench: what the screen (20 seeds, seeds 100-119) showed ahead. What it showed
+   level or behind is not here, and some was well behind: arcane gear cost Arakni 8 of 40 and Dash 11 of 40 against Iyslander,
+   Gravy 7 of 40 against Viserai. `keep` below decides, on seeds the screen never saw. */
+const NULL3 = ["Nullrune Gloves", "Nullrune Hood", "Nullrune Robe"], BRAVO4 = ["Enclosed Firemind", "Nullrune Boots", "Nullrune Gloves", "Nullrune Robe"],
+  LYATH3 = ["Arcane Lantern", "Nullrune Hood", "Nullrune Robe"], ENIGMA3 = ["Nullrune Hood", "Nullrune Robe", "Silent Stilettos"], GRAVY2 = ["Nullrune Robe", "Scuttle Toes"];
+const MATCHUPS = [
+  ["bravo", "blaze", BRAVO4], ["bravo", "iyslander", BRAVO4],
+  ["kayo", "blaze", NULL3], ["kayo", "iyslander", NULL3],
+  ["dorinthea", "blaze", NULL3], ["dorinthea", "iyslander", NULL3], ["dorinthea", "viserai", NULL3],
+  ["lyath", "blaze", LYATH3], ["lyath", "iyslander", LYATH3],
+  ["enigma", "blaze", ENIGMA3], ["enigma", "iyslander", ENIGMA3],
+  ["gravy", "blaze", GRAVY2], ["gravy", "iyslander", GRAVY2],
+  ["iyslander", "blaze", ["Aetherstorm Wellingtons", "Nullrune Gloves", "Nullrune Hood"]], ["blaze", "iyslander", ["Aetherstorm Wellingtons"]],
+  ["prism", "blaze", ["Silent Stilettos"]], ["prism", "iyslander", ["Silent Stilettos"]], ["prism", "viserai", ["Silent Stilettos"]],
+  ["fai", "viserai", ["Mask of the Swarming Claw", "Double Cross Strap"]],
+  /* the plan's leads that are not arcane */
+  ["viseraibw", "enigma", ["Galaxxi Black"]],
+  ["fai", "briar", [], [["Arcane Polarity", 1, 1], ["Wax On", 1, 1], ["Energy Potion", 3, 1], ["Brand with Cinderclaw", 3, 2], ["Fire that Burns Within", null, 2]]],
+  ["dorinthea", "bravo", [], [["Oasis Respite", 1, 2], ["Energy Potion", 3, 1], ["Springboard Somersault", 2, 2], ["Put in Context", 3, 2]]],
+];
+/* A MATCHUP BOARD SHIPS PER TURN ORDER: ahead under Steady AND under Sharp, and of the games the board changed (won with it and
+   lost without, or the reverse) the wins lead by SIGMA standard deviations over both pilots. A paired sign test: with some 40
+   orders asked, 2.5 lets a chance winner through about one run in four. */
+const SIGMA = 2.5;
+function keep(rows){
+  const by = {}, out = {};
+  rows.forEach(r => { const k = [r.hero, r.foe, JSON.stringify(r.gear), JSON.stringify(r.cut)].join("|"), c = by[k] = by[k] || {hero: r.hero, foe: r.foe, gear: r.gear, cut: r.cut, ord: [{}, {}]};
+    r.ord.forEach((o, t) => { const p = c.ord[t][r.pilot] = c.ord[t][r.pilot] || {n: 0, off: 0, on: 0, up: 0, dn: 0}; Object.keys(p).forEach(f => p[f] += o[f]); }); });
+  Object.values(by).forEach(c => c.ord.forEach((o, t) => {
+    if(!o.steady || !o.sharp || o.steady.on <= o.steady.off || o.sharp.on <= o.sharp.off) return;
+    const up = o.steady.up + o.sharp.up, dn = o.steady.dn + o.sharp.dn, z = (up - dn) / Math.sqrt(Math.max(1, up + dn));
+    if(z < SIGMA) return;
+    const slot = c.foe + "." + (t === 1 ? "2nd" : "1st"), was = (out[c.hero] = out[c.hero] || {})[slot];
+    if(was && was.z >= z) return;
+    const s = p => [p.off, p.on, p.n];
+    out[c.hero][slot] = {gear: c.gear, cut: c.cut, steady: s(o.steady), sharp: s(o.sharp), z: Math.round(z * 10) / 10};
+  }));
+  return out;
+}
+const parseMatchups = txt => txt.split("\n").filter(l => l.startsWith("MATCHUP ")).map(l => JSON.parse(l.slice(8)));
+
 function dataVer(){
   const m = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/window\.DATA_VER = "([^"]+)"/);
   return m ? m[1] : null;
@@ -88,8 +132,10 @@ function pick(rows){
   });
   return best;
 }
-function write(best, rows){
+function write(best, rows, matchups){
   const boards = {}, tried = {};
+  /* a run of --matchups replaces every matchup slot and leaves the field boards; a field run leaves the matchup slots */
+  const was = fs.existsSync(OUT) ? (delete require.cache[OUT], require(OUT)) : {boards: {}};
   (rows || []).forEach(r => { (tried[r.hero] = tried[r.hero] || new Set()).add(JSON.stringify(r.cut)); });
   Object.keys(tried).forEach(k => tried[k] = tried[k].size);
   /* earlier runs on the same DATA_VER keep their count (added to this run's; --fresh starts over) */
@@ -101,9 +147,16 @@ function write(best, rows){
     if(P.dataVer === dataVer()) Object.keys(P.boards || {}).forEach(k => { if(!seen.has(k)) boards[k] = P.boards[k]; }); } catch(e) {}
   Object.keys(best).sort().forEach(k => { const c = best[k], s = r => [r.delta, r.n, r.won, r.lost];
     boards[k] = {field: {cut: c.cut, steady: s(c.steady), sharp: s(c.sharp)}}; });
+  const vs = matchups || {};
+  if(!matchups && was.dataVer === dataVer()) Object.keys(was.boards).forEach(k => Object.keys(was.boards[k]).forEach(t => { if(t !== "field") (vs[k] = vs[k] || {})[t] = was.boards[k][t]; }));
+  Object.keys(boards).forEach(k => { boards[k] = boards[k].field ? {field: boards[k].field} : {}; });
+  Object.keys(vs).sort().forEach(k => { boards[k] = {...(boards[k] || {})}; Object.keys(vs[k]).sort().forEach(t => boards[k][t] = vs[k][t]); });
+  Object.keys(boards).forEach(k => { if(!Object.keys(boards[k]).length) delete boards[k]; });
   const body = `/* THE RECOMMENDED BOARDS (M12) — GENERATED by tools/boards.js; never edit by hand, rerun it.
    boards.<hero>.field: the cut that beat the default board against the whole field under BOTH pilots (tools/board-ab.js).
    cut: [name, pitch, copies] (engine/build.js namedCuts). steady / sharp: [wins gained, games, seed blocks won, lost].
+   boards.<hero>["<foe>.1st" | "<foe>.2nd"]: a board for one opponent and one turn order. gear: pieces worn over the default ones
+   (engine/build.js namedGear). steady / sharp there: [wins with the default board, wins with this one, games each].
    tried.<hero>: how many cut lists were measured for that hero; tried with no board = the printed list beat every one.
    A hero in neither: not measured yet. */
 (function(root, rec){
@@ -147,6 +200,21 @@ if(argv.includes("--from")){
     }
   };
   next();
+} else if(argv.includes("--from-matchups")){
+  write({}, [], keep(argv.slice(argv.indexOf("--from-matchups") + 1).filter(a => !a.startsWith("--")).flatMap(f => parseMatchups(fs.readFileSync(f, "utf8")))));
+} else if(argv.includes("--matchups")){
+  const arg = argv[argv.indexOf("--matchups") + 1] || "", only = /^[a-z,]+$/.test(arg) ? arg.split(",") : null, jobs = +(opt("--jobs") || 4), log = opt("--log");
+  const seeds = +(opt("--seeds") || 48), s0 = +(opt("--s0") || 200), CH = 12, runs = [];
+  /* in chunks of 12 seeds, so the jobs end together */
+  ["--sharp", ""].forEach(p => MATCHUPS.filter(m => !only || only.includes(m[0])).forEach(m => { for(let s = 0; s < seeds; s += CH)
+    runs.push([m[0], JSON.stringify(m[3] || []), String(Math.min(CH, seeds - s)), "--foes", m[1], "--gear", JSON.stringify(m[2] || []), "--s0", String(s0 + s), "--matchup"].concat(p ? [p] : [])); }));
+  let i = 0, live = 0, txt = "";
+  const next = () => { while(live < jobs && i < runs.length){ const a = runs[i++]; live++;
+    const ch = cp.spawn(process.execPath, [path.join(__dirname, "board-ab.js")].concat(a), {stdio: ["ignore", "pipe", "inherit"]}); let o = "";
+    ch.stdout.on("data", x => o += x);
+    ch.on("close", code => { if(code) { console.error("FAILED " + a.join(" ")); process.exitCode = 1; } txt += o; if(log) fs.appendFileSync(log, o); live--;
+      if(i < runs.length) next(); else if(!live && !process.exitCode && !only) write({}, [], keep(parseMatchups(txt))); }); } };
+  next();
 } else if(argv.includes("--screen")){
   /* THE ONE-COPY SCREEN (handoff 24): every list entry with a copy to spare (the 40-card floor holds), one copy cut, Steady at
      few seeds. The default board plays ONCE; each cut plays only its own side (board-ab.js --part). A screen line is a LEAD,
@@ -181,4 +249,4 @@ if(argv.includes("--from")){
   next();
 } else console.log("usage: --measure [heroes] | --screen <hero> [--seeds 4] [--jobs 4] | --from <log>... | --check");
 
-module.exports = {parseLog, pick};
+module.exports = {parseLog, pick, keep, parseMatchups, MATCHUPS};

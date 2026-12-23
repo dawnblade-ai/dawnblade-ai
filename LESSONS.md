@@ -15359,3 +15359,14 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **A box read while a sheet is still springing up is a few pixels off.** Wait for `feel-rise` to end (`--only modes` does), not for a fixed time.
 - **Is the menu slow, or is the browser?** The Linux WebKit takes one 100 to 250 ms frame to paint a sheet for the first time, on v9.03 as with the feel, with the blur, the drift and the wash on or off. Measured from the tap: on screen at rest after 227 ms (v9.03) and 331 ms (the 220 ms spring),
   medians of 5, table, 393x660. Compare with the release before blaming the newest effect.
+
+## Gemini's 17-hero plan, checked (2026-12-23, v9.05)
+
+- **A price asked of each piece is not the price of the card.** `soakPolicy`'s card price (QA-A H-4) refused an Arcane Barrier 1 as "a card for a point", piece by piece, so three of them under a hit of 5 were refused three times though one blue
+  pays them all. Nobody saw it because no default board wears two barriers: the 272 pairings of default boards play out identically before and after. It lived where the drills never looked, on a SIDEBOARDED board, and it spoke through the Coach:
+  Bravo in his four pieces against Blaze was told "Take it" on 17 of 21 arcane hits (6 games); now 2 of 29, both a red or a 1-point hit.
+- **So test the boards a player can build, not only the one we deal.** `tools/board-ab.js --gear` wears pieces by name; `tools/boards.js --matchups` measures a plan one foe and one turn order at a time.
+- **An outsider's plan is worth reading twice: for what it measured, and for what it assumed.** The line it blamed was the right line and its "simulated" rows were the right size. Its untested "rule" rows were not safe: at 20 seeds the arcane gear it
+  proposed cost Arakni 8 games of 40 and Dash 11 of 40 against Iyslander, and Gravy 7 of 40 against Viserai. The API it asked for (a board per foe and order) already existed in `ui/loadout.js` `recommended`; only the gear was missing.
+- **`SPX<GATE>=all` used to turn a `subGate` OFF** (it looked for a hero called "all"), while a `seatGate` read it as every seat. Both read it as on now. An old A/B that ran a sub gate with `all` measured "none".
+- **A result with no source was said as "resolves"** (J204): the engine writes "+3 Runechants", "Drew 1", "Amp 1" as bare sentences. `announce.js` `OUTCOMES` names those shapes. Before adding one, census the bare lines beside non-attack cards in self-play.

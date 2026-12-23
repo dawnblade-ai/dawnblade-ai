@@ -36,6 +36,8 @@ function fold(s, d, n, name){
     return Object.assign({}, a, {out: out});
   };
   var src, a;
+  /* "resolves" is what the announcer says of a card that left nothing to name: on the plate it is an empty word (J204) */
+  var note = /^resolves\.?$/i.test(n.line || "") ? "" : n.line;
   switch(d.kind){
     case "play":
       /* "go again" was news while the link stood; at rest the action point it left is on the table */
@@ -43,10 +45,10 @@ function fold(s, d, n, name){
       return {act: a, atk: d.attack ? a : s.atk};
     case "effect":
       src = (d.line && d.line.head) || ""; a = find(src);
-      if(a) return put(a, Object.assign({}, a, {note: n.line}));
+      if(a) return put(a, note ? Object.assign({}, a, {note: note}) : a);
       /* told like a play: who, the card that did it, what it did (its name beside the seat's was cut); a line with no source stays a sentence */
       var at = n.label.indexOf(" · ");
-      return put(null, fresh(at < 0 ? {src: src, fx: true} : {src: src, label: n.label.slice(0, at), line: n.label.slice(at + 3), note: n.line}));
+      return put(null, fresh(at < 0 ? {src: src, fx: true} : {src: src, label: n.label.slice(0, at), line: n.label.slice(at + 3), note: note}));
     case "form": return put(null, fresh({}));
     case "hit": case "lifegain": {
       var gain = d.kind === "lifegain", r = {seat: d.side, who: who(d.side), n: gain ? d.n : -d.dmg};

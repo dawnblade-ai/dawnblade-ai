@@ -1149,6 +1149,18 @@ function namedCuts(d, cut){
   return out;
 }
 
+/* GEAR BY NAME (v9.05): the pieces a recommended board wears in place of the default ones, as `gearIdx`. Each name goes on over
+   the default board through `applyPick`, so it evicts what the slot rules say it does. A name the list does not hold is dropped. */
+function namedGear(h, d, db, names){
+  const list = gearSlots(d.gear.map(e => resolveEntry(db, e, (h.code || "").slice(0, 3) || null)));
+  let sel = defaultPicks(list);
+  (Array.isArray(names) ? names : []).forEach(n => {
+    const x = list.find(y => y.c && y.c.name === n && sel.indexOf(y.i) < 0);
+    if(x) sel = applyPick(list, sel, x.i);
+  });
+  return sel;
+}
+
 /* ---- BOTH SEATS, FROM A SPEC AND A SEED (Phase 2) ---------------------
 
    The lobby agrees on four small values — two hero keys, two loadouts, a
@@ -1352,6 +1364,6 @@ const PASSIVE_TYPE = {
 return {ARMOR_Z, HAND_Z, gearSlots, applyPick, defaultPicks, equipPiece, boardPow,
   buildSide, buildSideDefault,
   halveCard,
-        buildSeed, buildMatch, buildVanilla, defaultBoard, boardFor, namedCuts, DECK_FLOOR, heroAbilityLine, heroAbilities, facesOf, flipBackOf, isBackImg,
+        buildSeed, buildMatch, buildVanilla, defaultBoard, boardFor, namedCuts, namedGear, DECK_FLOOR, heroAbilityLine, heroAbilities, facesOf, flipBackOf, isBackImg,
         agentsOf, PASSIVES, PASSIVE_TYPE};
 });

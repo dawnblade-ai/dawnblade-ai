@@ -505,7 +505,7 @@ function Live(p){
       open(x.card, who === "you" ? "Your arena" : "Their arena");
     }, () => open(x.card, who === "you" ? "Your arena" : "Their arena")),
     /* the Marked card reads; it does nothing (J200) */
-    mark: (who, c) => { const go = () => open(c, who === "you" ? "Your hero is marked" : "Their hero is marked"); return press(go, go); },
+    mark: (who, c) => { const go = () => open(c, MD.markLine(who === "you")); return press(go, go); },
     /* a sheet closes one layer at a time: the card first (a pile browser stays under it), then the pile or the menu */
     close: () => setUi(u => u.insp ? {...u, insp: null, menu: false} : {...u, pile: null, menu: false}),
     closePile: () => setUi(u => ({...u, pile: null})),

@@ -311,6 +311,16 @@ test("J55c: a non-attack layer that resolves with no effect line is said resolvi
   }
   const bare = A.say({seat: 1, action: {t: "pass"}, prev, next: {...next, feed: []}}, 0).filter(l => l.k === "effect");
   assert.deepEqual(bare.map(l => l.sub), ["resolves"], "with nothing left behind, it still resolves aloud");
+  /* J204: a result the engine writes with no source is what the card did */
+  const of = feed => A.say({seat: 1, action: {t: "pass"}, prev, next: {...next, feed}}, 0).filter(l => l.k === "effect").map(l => l.sub);
+  assert.deepEqual(of(["+3 Runechants — 6 on the board."]), ["creates 3 Runechants"]);
+  assert.deepEqual(of(["Drew 1."]), ["draws 1 card"]); assert.deepEqual(of(["Drew 2.", "Next attack +4."]), ["draws 2 cards · Next attack +4."]);
+  assert.deepEqual(of(["Amp 1 — next arcane +1."]), ["Amp 1 — next arcane +1"]);
+  assert.deepEqual(of(["Blaze takes a deep breath."]), ["resolves"], "a sentence that is no result is not dressed up as one");
+  /* …and the same when it resolved as it was played, with no window for the other seat */
+  const now = feed => A.say({seat: 0, action: {t: "play", uid: "s1", from: "hand"}, prev: {...prev, stack: [], sides: [{name: "Dorinthea", hp: 20, hand: [c]}, prev.sides[1]]}, next: {...next, feed}}, 0).filter(l => l.k === "effect").map(l => [l.head, l.sub, l.seat]);
+  assert.deepEqual(now(["Dorinthea plays Sharpen Steel.", "+3 Runechants — 3 on the board."]), [["Sharpen Steel", "creates 3 Runechants", 0]]);
+  assert.deepEqual(now(["Dorinthea plays Sharpen Steel."]), [], "nothing came of it: the play was just announced");
   const voiced = A.say({seat: 1, action: {t: "pass"}, prev, next: {...next, feed: ["Sharpen Steel: 1 card drawn."]}}, 0).filter(l => l.k === "effect");
   assert.equal(voiced.length, 1, "a layer its own effect line already names is not said twice");
 });

@@ -288,6 +288,16 @@ function resolvedLayer(prev, next){
   const gone = (prev.stack || []).filter(l => l && l.card && l.card.uid != null && !keep.has(String(l.card.uid)));
   return gone.length === 1 && !T.isAttack(gone[0].card) ? gone[0] : null;
 }
+/* WHAT CAME OF IT, SAID WITH NO SOURCE (J204, v9.05): the engine writes some results as a bare sentence ("+3 Runechants — 3 on the
+   board."), so a card whose whole text is one of them was said only as "resolves". Each shape below is one the self-play feeds
+   write beside a non-attack card that did nothing else the effect voice names. -> what to say, or null */
+const OUTCOMES = [
+  [/^Next .+[+.]/, m => m.input],
+  [/^\+(\d+) (.+?) — \d+ on the board\.?$/, m => "creates " + m[1] + " " + m[2]],
+  [/^Drew (\d+)\.?$/, m => "draws " + m[1] + (m[1] === "1" ? " card" : " cards")],
+  [/^(Amp \d+ — next arcane \+\d+)\.?$/, m => m[1]]
+];
+const outcomeOf = t => { for(const [re, say] of OUTCOMES){ const m = re.exec(t); if(m) return say(m); } return null; };
 /* the step's new shared feed lines, as text (a line tagged for one seat only is heard only by it) */
 function newShared(prev, next, viewer){
   const pf = prev.feed || [], nf = next.feed || [], to = next.feedTo || {}, out = [];
@@ -355,12 +365,19 @@ function say(step, viewer){
   /* J55c (v8.05): A LAYER RESOLVED WITH NOTHING IN THE EFFECT VOICE — the one non-attack card that left the stack in this action
      (CR 5.3.1: "if the stack is not empty and all players pass in succession, the top layer of the stack resolves") is said resolving, with the grant it left behind ("Next attack +4"), the engine's
      own sentence; it rode a silent pass before */
+  const outcomes = () => newShared(prev, next, viewer).map(outcomeOf).filter(Boolean);
   const gone = resolvedLayer(prev, next);
   if(gone && seen(gone.card) && !fx.some(l => l.head === plain(nameOf(gone.card))) && !(atk && String(atk.card.uid) === String(gone.card.uid))){
-    const grants = newShared(prev, next, viewer).filter(t => /^Next .+[+.]/.test(t));
+    const did = outcomes();
     out.push({k: "effect", seat: gone.seat != null ? gone.seat : seat, head: plain(nameOf(gone.card)), card: gone.card,
-              sub: grants.length ? grants.join(" · ") : "resolves", lines: grants.length ? grants : ["resolves"]});
+              sub: did.length ? did.join(" · ") : "resolves", lines: did.length ? did : ["resolves"]});
   }
+  /* …AND THE SAME FOR A CARD THAT RESOLVED AS IT WAS PLAYED, when nobody could answer it: no layer was ever seen, so what came
+     of it was said by no one. Only with something to say: the play itself was just announced */
+  const at1 = gone ? null : out.find(l => l.k === "play" && l.card && !fx.some(f => f.head === l.head)
+    && !(next.stack || []).some(l2 => l2 && l2.card && String(l2.card.uid) === String(l.card.uid)));
+  const did1 = at1 ? outcomes() : [];
+  if(did1.length) out.push({k: "effect", seat: at1.seat, head: at1.head, card: at1.card, sub: did1.join(" · "), lines: did1});
   /* A LINK RESOLVED: hit, or turned away */
   const pc = prev.chain || [], nc = next.chain || [];
   if(nc.length > pc.length){

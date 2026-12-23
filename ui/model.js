@@ -273,7 +273,8 @@ function model(v, ctx){
     if(stackTop && stackE.k !== "rx") rail = {card: stackTop, who: firstName(v.sides[stackE.seat != null ? stackE.seat : 1 - me].name), kind: cap(String(stackE.window || "instant"))};
     if(!rail) links = (v.chainCards || []).slice(0, -1).map(e => (e && e.card) || e).filter(c => c && c.name).slice(-4);
   } else if(stackTop){
-    chain = {card: stackTop, mine: false, lone: true};
+    /* J203: whose card it is (`own`); `mine` stays the attacker's side, and nothing attacks here */
+    chain = {card: stackTop, mine: false, lone: true, own: (stackE.seat != null ? stackE.seat : 1 - me) === me};
   }
   const walled = new Set(wall.map(c => c.uid));
   /* T12 A + B (J45 + J43; the user asked the CEO to pick, 2026-12-16: CEO default A + B). A — THE CHAIN RAIL: the combat chain's
@@ -391,11 +392,15 @@ function model(v, ctx){
     menu: !!ui.menu,
     opp: half(opp, false), you: half(you, true), hand, xtra,
     selUid: sel ? sel.uid : selArs ? selArs.uid : null,
-    where: chain ? "On the chain · played by " + (chain.mine ? "you" : foe) : "",
+    where: !chain ? "" : (chain.lone ? "On the stack" : "On the chain") + " · played by " + ((chain.lone ? chain.own : chain.mine) ? "you" : foe),
     plateL: selI0(sel, selArs, hand) === 0 && !(ui.sl > 8),
     insp: ui.insp || null, ref: ui.ref || null, sl: ui.sl || 0
   };
 }
 
-return {model, excessNow, pillOf, permsOf, countersOf, formOf, firstName, cap, seenCard};
+/* J166 (v9.05): why the Marked card matters, on its own sheet: its printed text says only when it ends. The bonuses are the cards' own
+   ("attacking a marked hero", CR 9.3) */
+const markLine = you => you ? "Your hero is marked: some of their cards do more against you until one hits" : "Their hero is marked: some cards do more against them until you hit";
+
+return {model, markLine, excessNow, pillOf, permsOf, countersOf, formOf, firstName, cap, seenCard};
 });
