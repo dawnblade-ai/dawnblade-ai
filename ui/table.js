@@ -21,6 +21,7 @@ const html = P.html, useState = P.useState, useEffect = P.useEffect, useRef = P.
 const K = root.DawnUICard || {};
 const SH = root.DawnUIPanels || {};
 const {Arena, arenaFit, markedCard, held} = root.DawnUIArena || (typeof require === "function" ? require("./arena.js") : {});   /* the permanents' row and its waiting slots (ui/arena.js, v9.07) */
+const CO = root.DawnUICoach || {};      /* the Coach beside your hand, and "the story is told" (ui/coach.js, V5) */
 const CHAN = root.DawnUIChannel || {};   /* THE CHANNEL BUTTON (ui/channel.js, Alpha M4); absent, the primary is a plain button */
 /* THE PAGER (ui/pager.js, DawnUIPager): the three pages' order and the gesture runtime, re-exported below */
 /* THE PURE HALF (ui/model.js, DawnUIModel, v7.39): view + legal -> plain data; re-exported below */
@@ -135,6 +136,7 @@ function Marks(p){
 }
 
 /* the stage: the card being paid for, or the link on the chain with its wall, the stack rail, earlier links; what it costs / hits for */
+const coachCard = m => html`<${CO.Call} call=${m.coach} at=${m.coachAt} log=${m.coachLog} pips=${(m.you.ap || 0) + (m.you.coins || 0)}/>`;
 function Stage(p){
   const m = p.m, F = K.Face, LA = root.DawnUILastAct;
   return html`<section class="centre" data-b="stage">
@@ -147,6 +149,7 @@ function Stage(p){
     ${m.crail && m.crail.brk ? html`<div class="cbrk" data-b="crail-brk">${m.crail.brk}</div>` : null}
     ${m.cue ? html`<div class=${"pband" + (m.cue.up ? " up" : "") + (m.cue.brk ? " brk" : "")} data-b="pband" key=${"cue" + (m.cue.brk ? "x" : m.cue.up ? "o" : "y")} role="status">${m.cue.brk ? null : html`<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 7 7-7"/></svg>`}<b>${m.cue.word}</b></div>` : null}
     ${m.last && LA && !m.chain && !m.staged && !m.rail && !m.over ? html`<${LA.Plate} act=${m.last} me=${m.seat} on=${p.on.last}/>` : null}
+    ${m.coachAt === "centre" ? coachCard(m) : null}
     ${m.staged ? html`<div class="atk" data-b="staged"><${F} card=${m.staged.card} cls="chain staged" place="chain" tap b="staged-card" on=${p.on.inspect(m.staged.card, "Being played")}><span class="costring">${m.staged.need}</span><//></div>` : null}
     ${m.chain ? html`<div class=${"atk" + (m.chain.mine ? " mine" : "") + (m.chain.lone ? " lone" : "")} data-b="attack"><${F} card=${m.chain.card} pow=${m.chain.pow} cls="chain" place="chain" tap b="attack-card" on=${p.on.inspect(m.chain.card, m.where)}/>${m.chain.ga ? html`<span class="gatag" data-b="goagain">Go again</span>` : null}${m.chain.onHit ? html`<button class="onhit" data-tap data-b="onhit" aria-label="What happens if this hits" onClick=${p.on.onHit}><span>On hit${m.chain.onHit.n > 1 ? " ×" + m.chain.onHit.n : ""}</span></button>` : null}</div>` : null}
     ${m.wall.length ? html`<div class=${"wall" + (m.wall.length > 2 ? " long" : "")} data-b="wall" style=${"--wn:" + m.wall.length}>${m.wall.map((c, i) => html`<${F} key=${c.uid} card=${c} cls=${"block blk" + (m.wallAct && m.wallAct[c.uid] ? " " + m.wallAct[c.uid] : "")} place="block" tap b=${i ? "blocker-" + i : "blocker"} on=${p.on.wall(c)}>${c.def != null ? html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${c.def}</span>` : null}<//>`)}</div>` : null}
@@ -202,6 +205,7 @@ function Table(p){
       <section class=${"half you" + (m.lit === m.seat ? " lit" : "")} data-b="you-half">
         <${Arena} h=${m.you} who="you" on=${on} point=${m.point} held=${on.held} fit=${on.fit}/>
         <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" on=${on}/></div>
+        ${m.coachAt === "hand" || m.coachAt === "line" ? coachCard(m) : null}
       </section>
       <section class="tray" data-b="tray"><div class="handrow" data-b="handrow" onScroll=${on.scroll}>
         ${m.hand.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hand " + x.state + (at === i ? " refused" : "") + (m.point === String(x.card.uid) ? " coachpt" : "")} place="hand" fresh=${m.fresh.has(x.card.uid)} tap b=${"hand-" + i} w=${W_HAND[0]} h=${W_HAND[1]} live=${x.live} on=${on.hand(x.card, i)}>
@@ -233,8 +237,8 @@ function Table(p){
     ${m.insp ? html`<${SH.Inspect} card=${m.insp.card} where=${m.insp.where} onClose=${on.close}/>` : null}
     ${m.menu ? html`<${SH.Menu} onClose=${on.close} onNew=${on.newGame}/>` : null}
     ${on.anc && root.DawnUIAnnounce ? html`<${root.DawnUIAnnounce.Announcer} ...${on.anc}/>` : null}
-    ${on.prompt && root.DawnUISheets ? html`<${root.DawnUISheets.Sheet} key=${on.prompt.key} prompt=${on.prompt.p} view=${on.prompt.view} onAnswer=${on.answer} director=${on.anc && on.anc.director}/>` : null}
-    ${m.sheet ? html`<${SH.Options} sheet=${m.sheet} onAct=${on.act}/>` : null}
+    ${on.prompt && root.DawnUISheets ? html`<${root.DawnUISheets.Sheet} key=${on.prompt.key} prompt=${on.prompt.p} view=${on.prompt.view} onAnswer=${on.answer} director=${on.anc && on.anc.director} coach=${m.coachAt === "sheet" ? coachCard(m) : null}/>` : null}
+    ${m.sheet ? html`<${SH.Options} sheet=${m.sheet} onAct=${on.act} coach=${m.coachAt === "sheet" ? coachCard(m) : null}/>` : null}
   </div>`;
 }
 
@@ -277,17 +281,20 @@ function Live(p){
       const AV = root.DawnUIAnnounce; if(!AV || !r.api.current) return;
       const ds = AV.beatsFor(step, me, {names});
       if(r.held.hear(ds)) bump();
+      if(ds.length && r.rest) r.rest.heard();
       ds.forEach(d => { if(d.kind === "hit" || d.kind === "ko" || d.kind === "lifegain") r.holds[d.side].push({from: d.from, d}); });
       ds.forEach(d => { if(r.layout) r.layout.extras = (d.extras || []).length; r.api.current.play([d]); });
       if(r.layout) r.layout.extras = 0;
     };
     /* subscribed at once, so a step heard before the announcer has mounted waits instead of being lost */
     r.sub = s.onStep(step => { if(r.api.current) r.hear(step); else r.buffer.push(step); });
+    /* THE STORY IS TOLD (V5, ui/coach.js): the Coach speaks and the notices step back only when no beat is playing */
+    if(CO.restOf && r.dir && r.dir.idle) r.rest = CO.restOf({idle: r.dir.idle, depth: r.dir.depth, onChange: () => bump()});
     /* THE LINGER: a local AI's next move waits while the director still has beats to play (ui/session.js holdWhile) */
     if(s.holdWhile) s.holdWhile(() => !!(r.dir && r.dir.depth && r.dir.depth() > 0));
   }
   const RT = ref.current;
-  useEffect(() => { RT.restMedal(); const b = RT.buffer.splice(0); b.forEach(RT.hear); return () => { if(RT.sub) RT.sub(); RT.sub = null; if(s.holdWhile) s.holdWhile(null); if(RT.pager) RT.pager.dispose(); if(p.pager) p.pager.go = null; if(RT.own && RT.dir && RT.dir.dispose) RT.dir.dispose(); }; }, [s]);
+  useEffect(() => { RT.restMedal(); const b = RT.buffer.splice(0); b.forEach(RT.hear); return () => { if(RT.sub) RT.sub(); RT.sub = null; if(RT.rest) RT.rest.dispose(); if(s.holdWhile) s.holdWhile(null); if(RT.pager) RT.pager.dispose(); if(p.pager) p.pager.go = null; if(RT.own && RT.dir && RT.dir.dispose) RT.dir.dispose(); }; }, [s]);
   /* where the hand cards are, remembered for a flight from a card that has already left the row: read only when the hand
      changed (not on every render), once, after it was laid out */
   const handSig = state.sides[me].hand.map(c => c.uid).join(",");
@@ -541,6 +548,13 @@ function Live(p){
   on.prompt = pr ? {p: pr, key: [pr.src, pr.tag, pr.title].join("|"), view: {seat: me, names: s.names.map(firstName), cardOf: cardNamed, fresh, freshCards}} : null;
   on.answer = a => submit(a);
   m.prompted = !!on.prompt;
+  /* THE CROWDED TABLE (V5): once the story is told and the move is yours, the notices step back to single lines and the Coach speaks, in room nothing else uses */
+  const told = !RT.rest || RT.rest.now(), n0 = m.you.perms.length + (m.you.mark ? 1 : 0), band = root.document.documentElement.getAttribute("data-band"), tall = band === "tall";
+  m.coach = told && !m.over && p.coach && CO.wordsOf ? CO.wordsOf(p.coach.call, m.primary.sub) : null; m.coachLog = p.coach && p.coach.log;
+  m.coachAt = m.coach ? CO.placeOf({sheet: !!(on.prompt || m.sheet), near: m.selUid != null || !!ui.ref || !!m.targets || !!m.routes || !!ui.note || m.pitchStep,
+    busy: !!(m.chain || m.staged || m.rail || m.links.length || m.wall.length), roomy: tall && n0 <= (RT.fit || 0) / 2, perms: n0, tip: band === "compact" && !!(m.hit && m.hit.tip)}) : null;
+  const back = told && ctx.holder === me && !m.over;
+  useEffect(() => { const q = RT.api.current && RT.api.current.pile; if(q && q.rest) q.rest(back); });
   /* AUTO PITCH and AUTO PASS (ui/tune.js, both off until switched on): the table waits for its own story before it passes for you */
   if(root.DawnUITune) root.DawnUITune.useAuto({m, state, seat: me, solo: !s.networked, read: () => s.state(), submit: a => s.submit(a), busy: () => !!(RT.dir && RT.dir.depth && RT.dir.depth() > 0)});
   /* THE COACH POINTS (R12, J117): the uid the Coach's call names rings its card (hand, rail or your board); the app passes it only in a tutorial with the rail and the Coach on */

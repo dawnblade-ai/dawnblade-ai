@@ -417,6 +417,11 @@ One beat for everything a step changed on the board, after whatever caused it an
 
 ---
 
+### 3.21 The story is told (V5, v9.08, `ui/coach.js` `restOf`)
+The table is AT REST when the director has been idle for 160 ms, and stops being so at the first beat heard. At rest, with the move yours: the
+notices step back to 24 px lines (the newest one's words fade up in 140 ms, its plate does not slide in again) and the Coach's card fades in
+(160 ms). Neither ever moves while a picture plays. Reduced motion: both simply appear.
+
 ## 4. Pace and fairness
 
 ### 4.1 The queue (strict)

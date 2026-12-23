@@ -303,7 +303,7 @@ function Body(p){
   return html`<div class=${"sh-grid n" + Math.min(m.items.length, 6)}>${m.items.map(function(it){ return html`<${CardTile} it=${it} onTap=${tap}/>`; })}</div>`;
 }
 
-/* the sheet. props: prompt (the built prompt), view ({seat, names, cardOf}), onAnswer(action), director (optional: the
+/* the sheet. props: prompt (the built prompt), view ({seat, names, cardOf}), onAnswer(action), coach (optional: the Coach's card, ui/coach.js), director (optional: the
    sheet rises and drops through it), ui/setUi are internal. */
 function Sheet(props){
   var p = props.prompt || props.spec, view = props.view || {};
@@ -341,6 +341,7 @@ function Sheet(props){
         <div class="sh-abtx"><div class="sh-by"><span>ABOUT</span><i class="sh-who">${m.about.name}</i></div>${abTx.map(function(l){ return html`<p><${Glyphs} s=${l.replace(/\*\*/g, "")}/></p>`; })}</div></div>` : null}
       ${m.waiting ? null : html`<div class="sh-body" data-b="body"><${Body} m=${m} tap=${tap} go=${go}/></div>`}
       ${m.waiting ? null : html`<div class="sh-foot" data-b="foot">
+        ${props.coach || null}
         ${m.reason ? html`<div class="sh-reason" data-b="reason">${m.reason}</div>` : null}
         <div class="sh-btns">
           ${m.secondary ? html`<${Btn} b=${m.secondary} cls="sec" name="secondary" onGo=${go}/>` : null}

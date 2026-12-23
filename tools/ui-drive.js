@@ -581,8 +581,48 @@ const advanceTo = pred => `(function(env, s){
   return "not reached";
 })(window, window.DawnUIApp.session())`;
 
+/* one game with the Coach on, a call at a time. Nothing a decision reads may lie under the card, at rest; opened (it may stand over your own row then), it stays off the foe's board, the hand and the button */
+const COACH_LOOP = async () => {
+  const s = DawnUIApp.session(), D = DawnUIApp.director(), bad = new Set(), at = {centre: 0, hand: 0, line: 0, sheet: 0}, nap = ms => new Promise(r => setTimeout(r, ms)), out = {n: 0, opened: 0, turns: 0};
+  const box = e => { const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom}; }, on = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
+  const seen = q => [...document.querySelectorAll(q)].filter(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.visibility !== "hidden" && +c.opacity > .1 && r.width > 1 && r.height > 1; });
+  const HARD = {"the foe's half": '[data-b="opp-half"]', "the hand": ".handrow .cd .st, .handrow .cd img", "the button": '[data-b="primary"]', "the bout": '[data-b="bout"]'};
+  const SOFT = {"the phase": '[data-b="pill"]', "the question": '[data-b="ask"]', "whose move": '[data-b="pband"]', "the attack": ".atk:not(.anchor) .cd", "the wall": ".wall:not(.anchor) .cd", "hit for": ".centre .hit > *", "the last act": '[data-b="last"]', "your points": ".half.you .mk"};
+  const t0 = Date.now(); let last = "";
+  while(Date.now() - t0 < 16000 && !s.state().over){
+    if(DawnJudge.waitingOn(s.state()) !== 0){ await nap(15); continue; }
+    let c = null; for(let i = 0; i < 160 && !c; i++){ await nap(25); if(D.depth() > 0) D.skip();   /* a tap a beat, as an impatient thumb does */ c = document.querySelector('[data-b="coach-call"]'); if(DawnJudge.waitingOn(s.state()) !== 0) break; }
+    const st = s.state(); if(st.over || DawnJudge.waitingOn(st) !== 0) continue;
+    if(!c) bad.add("no call at a decision (" + st.phase + " " + st.step + ")");
+    else { await nap(60); c = document.querySelector('[data-b="coach-call"]'); }
+    if(c && c.isConnected){
+      const p = c.getAttribute("data-at"), r = box(c), w = p + " at turn " + st.turn + " " + (st.step || st.phase) + " "; at[p]++; out.n++; out.turns = st.turn;
+      const hits = (map, r2, how) => Object.keys(map).forEach(k => seen(map[k]).forEach(e => { if(on(r2, box(e))) bad.add(how + p + " lies on " + k + " " + JSON.stringify([r2, box(e), st.step || st.phase, e.className])); }));
+      if(p === "sheet"){ const sh = box(c.closest('[data-b="sheet"]')); if(r.t < sh.t || r.b > sh.b) bad.add(w + "is not inside the question"); const bd = document.querySelector('[data-b="sheet"] [data-b="body"]'); if(bd && bd.clientHeight < Math.min(48, bd.scrollHeight)) bad.add(w + "leaves the answers " + bd.clientHeight + " px"); }
+      else { hits(HARD, r, ""); hits(SOFT, r, ""); if(p !== "line") seen('[data-b="you-arena"] .arenahit').forEach(e => { if(on(r, box(e))) bad.add(w + "lies on your permanents " + JSON.stringify([r, box(e), e.className])); }); else if(seen('[data-b="you-arena"] .arenahit').some(e => r.t < box(e).b - 24)) bad.add(w + "hides more than the foot of your permanents"); }
+      if(r.l < 0 || r.r > innerWidth || r.b - r.t < 33) bad.add(w + "is off the screen or thin " + JSON.stringify(r));
+      const b = c.querySelector('[data-b="coach-line"]'); if(b.scrollHeight > b.clientHeight + 2 && getComputedStyle(b).display !== "inline") bad.add(w + "cuts its call: " + b.textContent);
+      if(c.getAttribute("data-more") && last !== p + b.textContent && out.opened < 12){ last = p + b.textContent; c.click(); const til = async f => { for(let i = 0; i < 80 && !f(); i++) await nap(25); }, isOpen = () => !!document.querySelector('[data-b="coach-call"][data-open]'); await til(isOpen); const o = document.querySelector('[data-b="coach-call"]'), y = o && o.querySelector('[data-b="coach-why"]');
+        if(!o || !o.getAttribute("data-open") || !y || y.scrollHeight > y.clientHeight + 1) bad.add(w + "a tap did not open the whole reason " + JSON.stringify([!!o, o && o.getAttribute("data-open"), o && o.getAttribute("data-at"), y && y.scrollHeight, y && y.clientHeight, y && y.textContent, D.depth()])); else { out.opened++; if(p !== "sheet") hits(HARD, box(o), "opened, "); o.click(); await til(() => !isOpen()); if(isOpen()) bad.add(w + "a second tap did not fold it"); } }
+    }
+    const a = DawnSparring.act(s.state(), 0, {}); if(!a) break; const why = s.submit(a); if(why){ bad.add("refused " + why); break; } await nap(10);
+  }
+  return {...out, at, bad: [...bad].slice(0, 8)};
+};
+
+const coachPlayed = (g, vp, ask, res) => { g.bad.forEach(x => ask(false, "coach: " + x)); ask(g.at.centre + g.at.hand > 0 && g.n >= 12, "coach: too few calls were looked at " + JSON.stringify(g));
+  if(vp[1] < 600) ask(g.opened > 0, "coach: no reason was opened from the one line, the question or a cut one"); res.notes.push(g.n + " calls over " + g.turns + " turns: " + JSON.stringify(g.at) + ", " + g.opened + " opened"); };
+/* the same look at a crowded table: heroes with permanents and questions */
+async function runCoachGame(pw, browser, engine, vp, pair, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] }, ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  try { const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?" + pair + "&pace=0&coach=1" + UNASKED, errors, opts.art); await a.page.waitForSelector('[data-b="coach-line"]', { timeout: 15000 });
+    coachPlayed(await a.page.evaluate(COACH_LOOP), vp, ask, res); await a.context.close(); } catch(e){ res.bad.push("coach game error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e)); return res;
+}
+
 /* THE COACH IN A PRACTICE MATCH (R34): off until the Menu's switch is turned on, remembered across a reload, `&coach=1` turns it on for that game;
-   the card ends above the phase pill and clear of the hand. No log strip (the tutorial's). */
+   the card stands beside your hand and never over the foe's board (V5, ui/coach.js). No way to the log (the tutorial's). Then a game is played with it on: at
+   every decision its box is held against everything a decision reads. */
 async function runPracticeCoach(pw, browser, engine, vp, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
   const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
@@ -592,14 +632,14 @@ async function runPracticeCoach(pw, browser, engine, vp, opts){
     const P = a.page, has = q => P.evaluate(s => !!document.querySelector(s), q);
     const click = async q => { await P.evaluate(s => document.querySelector(s).click(), q); await P.waitForTimeout(400); };
     await P.waitForSelector(".stage .bout", { timeout: 15000 }); await P.waitForTimeout(600);
-    ask(!await has('[data-b="tut-rail"]'), "coach: shows before it is switched on");
+    ask(!await has('[data-b="coach-call"]'), "coach: shows before it is switched on");
     await click('[data-b="hub-left"]');
     ask(await has('[data-b="row-coach"] .sw:not(.on)'), "coach: the Menu's switch is missing or reads on");
     await click('[data-b="row-coach"]'); ask(await has('[data-b="row-coach"] .sw.on'), "coach: the switch did not turn on");
     await click('[data-b="menu-close"]'); await P.waitForSelector('[data-b="coach-line"]', { timeout: 8000 }).catch(() => ask(false, "coach: no call after switching on"));
     const b = await P.evaluate(() => { const r = q => { const e = document.querySelector(q); if(!e) return null; const x = e.getBoundingClientRect(); return { t: Math.round(x.top), b: Math.round(x.bottom), l: x.left, r: x.right }; };
-      return { rail: r('[data-b="tut-rail"]'), pill: r('[data-b="pill"]'), tray: r('[data-b="tray"]'), W: innerWidth }; });
-    ask(!!b.rail && !!b.pill && b.rail.b + 4 <= b.pill.t && b.rail.b <= b.tray.t && b.rail.l >= 0 && b.rail.r <= b.W, "coach: the card runs into the pill, the hand or off the screen " + JSON.stringify(b));
+      return { rail: r('[data-b="coach-call"]'), foe: r('[data-b="opp-half"]'), pill: r('[data-b="pill"]'), tray: r('[data-b="tray"]'), W: innerWidth }; });
+    ask(!!b.rail && !!b.pill && b.rail.t >= b.pill.b && b.rail.t >= b.foe.b && b.rail.b <= b.tray.t && b.rail.l >= 0 && b.rail.r <= b.W, "coach: the card runs into the pill, the foe's half, the hand or off the screen " + JSON.stringify(b));
     ask(!await has('[data-b="log-strip"]'), "coach: a practice match drew the tutorial's log strip");
     if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `coach-${engine}-${vp[0]}x${vp[1]}.png`) });
     await P.reload(); await P.waitForSelector(".stage .bout", { timeout: 15000 });
@@ -607,7 +647,8 @@ async function runPracticeCoach(pw, browser, engine, vp, opts){
     await P.evaluate(() => localStorage.clear());
     await P.goto(url + "&coach=1"); await P.waitForSelector(".stage .bout", { timeout: 15000 });
     await P.waitForSelector('[data-b="coach-line"]', { timeout: 8000 }).catch(() => ask(false, "coach: &coach=1 does not show it"));
-    res.notes.push("off until switched on, kept, &coach=1 works; card ends " + (b.pill && b.rail ? b.pill.t - b.rail.b : "?") + " px above the pill");
+    res.notes.push("off until switched on, kept, &coach=1 works; card starts " + (b.pill && b.rail ? b.rail.t - b.pill.b : "?") + " px under the pill");
+    coachPlayed(await P.evaluate(COACH_LOOP), vp, ask, res);
     await a.context.close();
   } catch(e){ res.bad.push("coach drive error: " + String(e && e.message || e).split("\n")[0]); }
   errors.forEach(e => res.bad.push(e));
@@ -2356,7 +2397,7 @@ async function main(){
       if(want("hitgame")) report(await runHitGame(pw, browser, engine, HIT_VP[HIT_VP.length - 1], o), "hitgame");
       if(want("change")) (await Promise.all([...HIT_VP.map(vp => ["viserai", "enigma", 3, vp]), ["gravy", "iyslander", 5, HIT_VP[HIT_VP.length - 1]]].map(g => runChange(pw, browser, engine, g, o)))).forEach(r => report(r, "change"));
       if(want("arena")) for(const vp of [[375, 548], [390, 699], [393, 852]]) report(await runArena(pw, browser, engine, vp, o), "arena");
-      if(want("coach")) for(const vp of [[375, 548], [375, 667], [393, 852]]) report(await runPracticeCoach(pw, browser, engine, vp, o), "coach");
+      if(want("coach")) (await Promise.all([[375, 548], [375, 667], [393, 852]].map(vp => runPracticeCoach(pw, browser, engine, vp, o)))).concat(await Promise.all([[[375, 548], "hero=viserai&foe=enigma&seed=c3&first=0"], [[390, 699], "hero=viserai&foe=prism&seed=c4&first=0"], [[393, 852], "hero=gravy&foe=viserai&seed=c8&first=0"], [[1280, 800], "hero=enigma&foe=briar&seed=c5&first=0"]].map(([vp, q]) => runCoachGame(pw, browser, engine, vp, q, o)))).forEach(r => report(r, "coach"));
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");
       if(want("tune")) for(const vp of [[375, 548], [393, 852]]) report(await runTune(pw, browser, engine, vp, o), "tune");
       if(want("full")) for(const vp of [[375, 548], [393, 660], [430, 932]]) report(await runFull(pw, browser, engine, vp, o), "full");

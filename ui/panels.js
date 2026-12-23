@@ -190,6 +190,7 @@ function Options(p){
       <h2>${s.title}</h2>
       ${s.src ? html`<div class="ty">${s.src}</div>` : null}
       ${s.hint ? html`<div class="tx"><p>${s.hint}</p></div>` : null}
+      ${p.coach || null}
       <div class="optl">${s.items.map(it => html`<button class=${"opt" + (it.on ? " on" : "") + (it.coach ? " coach" : "") + (it.primary ? " go" : "")} data-tap
         disabled=${!!it.why} title=${it.why || ""} onClick=${() => p.onAct(it.act)}>${it.label}${it.why ? html`<small>${it.why}</small>` : null}</button>`)}</div>
     </div>

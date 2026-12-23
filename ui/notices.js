@@ -9,7 +9,8 @@
 
      noticeOf(d)      PURE: a descriptor of ui/announce-view.js -> {label, line, seat, fx, n, card} or null. It adds no fact of its own.
      roomFor(o)       PURE: how many older lines show over a big card, and the room that leaves the card.
-     create(o)        the pile: push(notice) -> {release}, hold(on), clear(), count(), over(rows | null), dispose()
+     restRows(o)      PURE: how many lines the pile keeps up once the story is told, so that it ends above the centre
+     create(o)        the pile: push(notice) -> {release}, hold(on), rest(on), clear(), count(), over(rows | null), dispose()
      Sample(props)    one notice on its own clock, for the Fine-tune page
    Styles: ui/announce.css (.an-pile, .an-n). The bar is a CSS animation of the notice's own length; the clock that removes it is here.
    ============================================================ */
@@ -88,6 +89,13 @@ function roomFor(o){
   return solo;
 }
 
+/* THE STORY IS TOLD AND THE MOVE IS YOURS (V5, the crowded table): the notices stood over the foe's permanents while you decided. They step back
+   to single lines, over the foe's marker row; each keeps its own time. A sentence too long for one line keeps its room: the newest is never
+   cut. No line comes down over the centre (`avail`: from the pile's top to the centre's): one that would waits out its time unseen. */
+var LINE = 300, WHOLE = 120;   /* LINE: a row's words in px on the narrowest phone, a label's letter 7.6 and a sentence's 6.6 · WHOLE: the letters a short head's three lines hold for certain */
+var wide = function(n){ return !!n.fx && String(n.label).length * 7.6 + String(n.line).length * 6.6 > LINE; };
+function restRows(avail, head){ return Math.max(head ? 0 : 1, Math.floor((avail - (head || 0)) / ROW)); }
+
 /* what a finger that has lifted meant: `dx` 0 = it never slid. A slide of a third of an inch, or a quick flick, closes; so does a plain tap */
 var REST = 260, SLIP = 7, CLOSE = 44;
 function gesture(dx, dy, ms, kept){
@@ -100,7 +108,7 @@ function create(o){
   var el = o.el, doc = o.document, viewer = o.viewer;
   var setT = o.setTimer || function(f, ms){ return G.setTimeout(f, ms); }, clrT = o.clearTimer || function(h){ G.clearTimeout(h); };
   var now = o.now || function(){ return Date.now(); };
-  var live = [], held = false, overRows = null, gone = false;
+  var live = [], held = false, overRows = null, gone = false, resting = false, avail = 1e4;
 
   function node(n, ms){
     var e = doc.createElement("div"); e.className = "an-n an-slab " + (n.seat === viewer ? "you" : "opp") + (n.fx ? " fx" : "") + (isLong(n) ? " long" : "") + (n.bad ? " bad" : "");
@@ -118,12 +126,16 @@ function create(o){
   var isLong = function(n){ return !!n.fx && n.line.length > CHARS; }, shortOf = function(){ return live.length && live[0].long ? LONG : SHORT; };
   /* places: the newest first. Only transform and opacity move (ui/announce.css transitions them) */
   function place(){
-    var max = o.max(), rows = overRows == null ? max - 1 : overRows, short = live.length > 1 && (overRows == null || overRows > 0);
+    var max = o.max(), rows = overRows == null ? max - 1 : overRows, short = live.length > 1 && (overRows == null || overRows > 0) || resting && !!live[0] && String(live[0].words).length <= WHOLE;
+    /* one that stepped back stays back: its words are not said large twice */
+    if(resting && overRows == null){ if(live[0] && !live[0].wide) live[0].small = true;
+      rows = Math.min(rows, live[0] && live[0].small ? restRows(avail) - 1 : restRows(avail, shortOf())); }
+    var back = !!(live[0] && live[0].small);
     live.forEach(function(x, i){
-      var e = x.el, show = i <= rows;
-      e.className = e.className.replace(/ (head|row|short|away)\b/g, "") + (i ? " row" : " head") + (!i && short ? " short" : "") + (show ? "" : " away");
+      var e = x.el, show = i <= rows, line = i > 0 || back;
+      e.className = e.className.replace(/ (head|row|short|away|back)\b/g, "") + (line ? " row" : " head") + (!i && back ? " back" : "") + (!line && short ? " short" : "") + (show ? "" : " away");
       if(i) e.removeAttribute("data-b"); else e.setAttribute("data-b", "slab");
-      e.style.transform = "translate3d(0," + (i ? shortOf() + (i - 1) * ROW + 2 : 0) + "px,0)";
+      e.style.transform = "translate3d(0," + (back ? i * ROW : i ? shortOf() + (i - 1) * ROW + 2 : 0) + "px,0)";
     });
     if(o.onChange) o.onChange(live.length);
   }
@@ -158,7 +170,7 @@ function create(o){
     /* `pinned`: a notice never leaves before the beat that brought it (a long card hold, a short notice time); `release` lets it go */
     push: function(n, pinned){
       if(gone || !el || !n) return {release: function(){}};
-      var ms = Math.max(400, o.ms() | 0), x = {el: node(n, ms), long: isLong(n), left: ms, t: 0, since: 0, pinned: !!pinned};
+      var ms = Math.max(400, o.ms() | 0), x = {el: node(n, ms), long: isLong(n), wide: wide(n), words: n.line, small: false, left: ms, t: 0, since: 0, pinned: !!pinned};
       live.unshift(x); el.appendChild(x.el);
       finger(x);
       while(live.length > o.max()) drop(live[live.length - 1]);
@@ -167,6 +179,8 @@ function create(o){
     },
     /* a finger resting on the table keeps every notice (and its bar) where it is */
     hold: hold,
+    /* on: no beat is playing and this seat is asked (ui/table.js) */
+    rest: function(on){ on = !!on; if(resting === on) return; resting = on; if(on) avail = o.avail ? o.avail() : 1e4; place(); },
     over: function(rows){ if(overRows === rows) return; overRows = rows; place(); },
     clear: function(){ live.slice().forEach(function(x){ drop(x, true); }); },
     count: function(){ return live.length; },
@@ -185,5 +199,5 @@ function Sample(p){
     <i class="an-t" style=${"animation-duration:" + p.ms + "ms"}></i></div></div>`;
 }
 
-return {noticeOf: noticeOf, gesture: gesture, toReader: toReader, headFor: headFor, roomFor: roomFor, create: create, Sample: Sample, SHORT: SHORT, LONG: LONG, ROW: ROW, GAP: GAP, SHRINK: SHRINK};
+return {noticeOf: noticeOf, gesture: gesture, toReader: toReader, headFor: headFor, roomFor: roomFor, restRows: restRows, create: create, Sample: Sample, SHORT: SHORT, LONG: LONG, ROW: ROW, GAP: GAP, SHRINK: SHRINK};
 });

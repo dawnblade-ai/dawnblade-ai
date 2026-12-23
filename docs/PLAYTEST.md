@@ -104,6 +104,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   computer's playing strengths; no recommendation there is not a gap. The computer itself always wears its usual board.
 
 **The table**
+- Once the move is yours and no picture is playing, every notice shrinks to a single line (v9.08); a long sentence keeps its room.
 - Announcements pile up: the newest on top at full size, up to 3 older ones smaller below, each with a bar that empties (4 s). A
   tap or a swipe closes one; a finger resting on one stops every clock. Times and count are the player's, in Menu > Fine-tune (v8.99).
 - Auto pitch and auto pass are off until switched on there. Auto pass never ends your turn and does nothing against a person.
@@ -113,7 +114,10 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 **The Coach** (the tutorial's advice card)
 - It is on in the tutorial. In a practice match it is off until the Menu's "Coach's call" switch is turned on (v8.97). It never shows
   at the Daily, a friendly or a ranked table.
-- While it shows, its card covers the foe's hand count and tokens: known, a layout idea on the list.
+- Its card stands beside your hand (v9.08): in the empty middle on your move, in your own half when a card is in the middle, or as ONE LINE when both are full
+  (a tap opens the reason, upward over your own row until you tap again). Inside a question it stands over the buttons. It never covers the foe's half.
+- It is silent while pictures play, while a tutorial tip shows, and while a card of yours is selected (the name plate stands there).
+- In the tutorial its Log button opens the game log.
 - Briar: it sometimes swings before her go-again cards. No weaker (v8.82); the plan's second line names the exception.
 - Azalea (turn 1) and Arakni (turn 2): it sometimes spends Blossom of Spring early. Keeping it is no stronger (v8.83, v8.92).
 - Azalea: it sometimes ends turn 1 instead of playing Read the Glide Path, Scout the Periphery or Death Dealer. Playing is no

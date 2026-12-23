@@ -72,13 +72,13 @@ A tip whose CR quote is not pinned yet does not ship (honest gaps): T3 shows onl
 ## 4. The Coach's call, on (with its WHY)
 
 The tutorial turns the coach on for its own games, whatever the stored setting (`K_COACH`, `ui/flow.js`, read by `ui/menu.js`'s
-coach toggle): `ctx.kind === "tutorial"` → on, and the call shows its `CALL_WHY` line beside the suggestion. The menu's toggle still
+coach toggle): `ctx.kind === "tutorial"` → on, and the call shows its `CALL_WHY` line beside the suggestion. The card stands beside your hand, never over the foe's board, and is silent while a tip shows (v9.08, `ui/coach.js`). The menu's toggle still
 works inside the game (the player's last word wins for that game), and the stored setting is untouched for other games.
 
 ## 5. The game log, open
 
-The log starts open (the feed panel the menu opens today), folded to its last lines, so the announcer's words stay readable after the
-slab is gone. It closes like any sheet. Nothing else about the feed changes: shared lines name the seat (`sv`/`sp`).
+The Coach's card has a **Log** button (v9.08): one tap opens the game log. The two folded lines that used to lie over the foe's board said what
+the notices and the last act already say, and hid the board they were about (V5). It closes like any sheet. Nothing else about the feed changes: shared lines name the seat (`sv`/`sp`).
 
 ## 6. Tips off
 

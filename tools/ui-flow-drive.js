@@ -581,7 +581,7 @@ const TUT_LOOP = async (mode) => {
       const t = document.querySelector('[data-b="tip"]'); if(!t) return;
       const key = t.getAttribute("data-tip"), r = t.getBoundingClientRect();
       if(off){ after.push(key); }
-      const rl = document.querySelector('[data-b="tut-rail"]'), rb = rl && getComputedStyle(rl).visibility !== "hidden" ? rl.getBoundingClientRect().bottom : null;   /* a rail that stepped aside for the tip (R15) is not under it */
+      const rb = !!document.querySelector('[data-b="coach-call"]');   /* V5: one voice at a time: the Coach is silent while a tip shows */
       const bt = document.querySelector('[data-b="bout"]'); seen.push(key); boxes.push({key, top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: innerHeight, W: innerWidth, rail: rb, bout: bt ? bt.getBoundingClientRect().bottom : null});   /* R22 (J148): the bout header's foot */
       /* R26 (J164; 375x548): "Rule" opens the CR quotes inside the tip: the card grows, and its heading and FIRST TIME label must stay in the tip's visible box (scrollTop 0), on every tip, each tap-open then closed again */
       if(mode === "stray"){
@@ -637,7 +637,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   const pickIfAsked = async () => { if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); await settle(page, 400); } };
   const tipBoxes = r => r.boxes.forEach(b => { if(b.top < 0 || b.bottom > b.H || b.left < 0 || b.right > b.W) bad.push("the " + b.key + " tip leaves the screen " + JSON.stringify(b));
-    if(b.rail != null && b.rail > b.top) bad.push("the " + b.key + " tip runs under the coach's rail " + JSON.stringify(b));
+    if(b.rail) bad.push("the Coach speaks under the " + b.key + " tip " + JSON.stringify(b));
     if(b.bout != null && b.top < b.bout + 6) bad.push("the " + b.key + " tip is not 6 px clear of the bout header (J148) " + JSON.stringify(b)); });
   try {
     await settle(page, 300);
@@ -673,20 +673,21 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     await tapB(page, "primer-start");
     if(await page.evaluate(() => !!document.querySelector('[data-b="primer"]'))) bad.push("Start did not close the primer");
     await page.evaluate(() => { window.__first = window.DawnUIApp.session(); });
-    /* T3b, §4–§5: the coach's call with its WHY while the move is yours, the log's last lines; both over the foe's half, clear of the hand and the hub */
+    /* T3b, §4–§5: the coach's call with its WHY while the move is yours, beside your hand (V5, ui/coach.js): never over the foe's board, the hand or the hub; its Log button is the way to the log */
+    await page.evaluate(async () => { for(let i = 0; i < 100 && !document.querySelector('[data-b="coach-call"]'); i++){ const got = document.querySelector('[data-b="tip-got"]'); if(got) got.click(); await new Promise(r => setTimeout(r, 50)); } });
     await need('[data-b="coach-call"]', "the coach's call shows on your move");
     const rail = await page.evaluate(() => { const bx = q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect(); return {top: r.top, bottom: r.bottom, left: r.left, right: r.right}; };
-      return { pill: bx('[data-b="pill"]'), rail: bx('[data-b="tut-rail"]'), tray: bx('[data-b="tray"]'), hub: bx('[data-b="hub"]'), you: bx('[data-b="you-half"]'), line: (document.querySelector('[data-b="coach-line"]') || {}).textContent, why: (document.querySelector('[data-b="coach-why"]') || {}).textContent, W: innerWidth }; });
+      return { pill: bx('[data-b="pill"]'), rail: bx('[data-b="coach-call"]'), foe: bx('[data-b="opp-half"]'), tray: bx('[data-b="tray"]'), hub: bx('[data-b="hub"]'), you: bx('[data-b="you-half"]'), line: (document.querySelector('[data-b="coach-line"]') || {}).textContent, why: (document.querySelector('[data-b="coach-why"]') || {}).textContent, W: innerWidth }; });
     if(!rail.line || !rail.why) bad.push("the coach's call lacks its line or its why " + JSON.stringify(rail)); else steps.push('coach: "' + rail.line + '" (' + rail.why.slice(0, 40) + "…)");
-    [["the hand", rail.tray], ["the hub", rail.hub], ["your half", rail.you]].forEach(([n, b]) => { if(b && rail.rail && rail.rail.bottom > b.top) bad.push("the coach's rail runs over " + n + " " + JSON.stringify(rail)); });
-    if(rail.pill && rail.rail && rail.rail.bottom + 4 > rail.pill.top) bad.push("the coach's rail is within 4 px of the phase pill (J150, J162) " + JSON.stringify({rail: rail.rail, pill: rail.pill}));
+    [["the hand", rail.tray], ["the hub", rail.hub]].forEach(([n, b]) => { if(b && rail.rail && rail.rail.bottom > b.top) bad.push("the coach's card runs over " + n + " " + JSON.stringify(rail)); });
+    if(rail.rail && (rail.rail.top < rail.foe.bottom || rail.pill && rail.rail.top < rail.pill.bottom + 1)) bad.push("the coach's card lies on the foe's half or the phase pill " + JSON.stringify(rail));
     if(rail.rail && (rail.rail.left < 0 || rail.rail.right > rail.W)) bad.push("the coach's rail leaves the screen " + JSON.stringify(rail.rail));
-    /* R30 (J167, J170, J178): a short phone clips the reason at 3 lines; a tap opens all of it, the rail still ends above the pill, a second tap folds it.
+    /* R30 (J167, J170, J178): a short phone clips the reason at 3 lines; a tap opens all of it, still clear of the pill and the hand, a second tap folds it.
        J178's worst reason (laOverAPResHeld, 201 chars) is put in through the explain reader, then the table is made to draw again (menu in and out). */
     if(await page.evaluate(() => innerHeight < 600)){
-      const m = () => page.evaluate(() => { const w = document.querySelector('[data-b="coach-why"]'), c = document.querySelector('[data-b="coach-call"]'), pill = document.querySelector('[data-b="pill"]'), rail = document.querySelector('[data-b="tut-rail"]');
+      const m = () => page.evaluate(() => { const w = document.querySelector('[data-b="coach-why"]'), c = document.querySelector('[data-b="coach-call"]'), pill = document.querySelector('[data-b="pill"]'), tray = document.querySelector('[data-b="tray"]');
         if(w && !c.getAttribute("data-open")){ var h0 = w.clientHeight; w.style.webkitLineClamp = "unset"; w.style.display = "block"; var nat = w.scrollHeight; w.style.webkitLineClamp = w.style.display = ""; }   /* Chromium caps scrollHeight under a line clamp: measure with it lifted */
-        return w ? {sh: c.getAttribute("data-open") ? w.scrollHeight : nat, ch: w.clientHeight, open: c.getAttribute("data-open"), more: !!document.querySelector('[data-b="coach-more"]'), railBottom: rail.getBoundingClientRect().bottom, pillTop: pill ? pill.getBoundingClientRect().top : null, cardScroll: c.scrollHeight > c.clientHeight + 1} : null; });
+        return w ? {sh: c.getAttribute("data-open") ? w.scrollHeight : nat, ch: w.clientHeight, open: c.getAttribute("data-open"), more: !!document.querySelector('[data-b="coach-more"]'), top: c.getBoundingClientRect().top, bottom: c.getBoundingClientRect().bottom, pill: pill ? pill.getBoundingClientRect().bottom : null, tray: tray.getBoundingClientRect().top, cardScroll: c.scrollHeight > c.clientHeight + 1} : null; });
       await settle(page, 400);   /* R34: the "more" label comes with the render after the clip is measured; WebKit was read before it */
       const a = await m();
       if(!a) bad.push("R30: no coach reason to measure");
@@ -695,8 +696,8 @@ async function tutorialJourney(pw, browser, engine, vp, o){
         await page.evaluate(() => document.querySelector('[data-b="coach-call"]').click()); await settle(page, 200);
         const b = await m();
         if(!b || b.open !== "1" || b.ch < b.sh) bad.push("R30: a tap did not open the whole reason " + JSON.stringify(b));
-        else if(b.pillTop != null && b.railBottom + 4 > b.pillTop) bad.push("R30: the open rail runs within 4 px of the pill " + JSON.stringify(b));
-        else steps.push("R30: the clipped reason opens on tap " + JSON.stringify({clipped: a.sh + ">" + a.ch, open: b.ch, gap: b.pillTop != null ? Math.round(b.pillTop - b.railBottom) : null}));
+        else if(b.pill != null && b.top < b.pill || b.bottom > b.tray) bad.push("R30: the open card runs into the pill or the hand " + JSON.stringify(b));
+        else steps.push("R30: the clipped reason opens on tap " + JSON.stringify({clipped: a.sh + ">" + a.ch, open: b.ch, gap: b.pill != null ? Math.round(b.top - b.pill) : null}));
         await page.evaluate(() => document.querySelector('[data-b="coach-call"]').click()); await settle(page, 200);
         const c = await m(); if(!c || c.open) bad.push("R30: a second tap did not fold the reason " + JSON.stringify(c));
       }
@@ -711,9 +712,9 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     if(pt.uid != null){ await settle(page, 900);
       const seen = await page.evaluate(() => { const e = document.querySelector(".cd.coachpt"); if(!e) return null; const r = e.getBoundingClientRect(); return {left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), W: innerWidth, H: innerHeight}; });
       if(!seen || seen.left < 0 || seen.right > seen.W + 0.5 || seen.top < 0 || seen.bottom > seen.H + 0.5) bad.push("the Coach's ring is off the screen " + JSON.stringify(seen)); else steps.push("the ringed card is on screen " + JSON.stringify(seen)); }
-    /* the log strip opens the menu's log; the coach toggle there is this game's last word (the stored setting untouched); the tips rows sit beside it */
+    /* the Coach's Log button opens the menu's log; the coach toggle there is this game's last word (the stored setting untouched); the tips rows sit beside it */
     await page.evaluate(async () => { const s = window.DawnUIApp.session();
-      for(let i = 0; i < 60 && !document.querySelector('[data-b="log-strip"]'); i++){ const got = document.querySelector('[data-b="tip-got"]'); if(got && innerHeight <= 700) got.click();   /* R15, R34: a short phone's tip hides the rail until Got it */
+      for(let i = 0; i < 60 && !document.querySelector('[data-b="log-strip"]'); i++){ const got = document.querySelector('[data-b="tip-got"]'); if(got) got.click();   /* the Coach is silent under a tip until Got it */
         if(s.holder() === 0 && !s.state().over){ const a = s.suggest(); if(a) s.submit(a); } await new Promise(r => setTimeout(r, 50)); } });
     const coach0 = await page.evaluate(() => localStorage.getItem("dawnui.coach"));
     await tapB(page, "log-strip").catch(() => bad.push("the log strip never showed"));
@@ -735,7 +736,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
       await page.evaluate(async () => { const s = window.DawnUIApp.session(); for(let i = 0; i < 100 && s.holder() !== 0 && !s.state().over; i++) await new Promise(r => setTimeout(r, 50)); });
       if(await page.evaluate(() => !!document.querySelector('[data-b="coach-call"]'))) bad.push("Coach's call off in the menu still shows the call");
       if(await page.evaluate(() => localStorage.getItem("dawnui.coach")) !== coach0) bad.push("the tutorial's coach toggle wrote the stored setting");
-      await tapB(page, "log-strip"); await settle(page, 150); await tapB(page, "menu-back"); await tapB(page, "row-coach"); await tapB(page, "menu-close"); await settle(page, 200);
+      await tapB(page, "hub-left"); await settle(page, 150); await tapB(page, "row-coach"); await tapB(page, "menu-close"); await settle(page, 200);
       if(!await page.evaluate(() => !!document.querySelector('[data-b="coach-call"]') || window.DawnUIApp.session().holder() !== 0)) bad.push("Coach's call back on does not show the call");
       else steps.push("the menu's coach toggle holds for this game only");
     }

@@ -95,8 +95,8 @@ function create(stage, me, remembered){
       default: return null;
     }
   };
-  const room = () => { const bout = box(q(".bout")), tray = box(q(".tray"));
-    return {top: (bout ? bout.y + bout.h : 56) + 4, head: band() === "s" ? 48 : 60, card: tok("--ch-glimpse") || 324, floor: tray ? tray.y - 2 : 1e4}; };
+  const room = () => { const bout = box(q(".bout")), tray = box(q(".tray")), mid = box(q(".centre"));
+    return {top: (bout ? bout.y + bout.h : 56) + 4, head: band() === "s" ? 48 : 60, card: tok("--ch-glimpse") || 324, floor: tray ? tray.y - 2 : 1e4, centre: mid ? mid.y : 0}; };
   const L = {rect, el, band, extras: 0, under: null, room};
   return L;
 }

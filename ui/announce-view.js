@@ -244,7 +244,7 @@ function createAnnouncer(o){
   var disposed = false;
   var tune = o.tune || null;
   var pile = N && q("pile") ? N.create({el: q("pile"), document: doc, viewer: viewer, setTimer: o.setTimer, clearTimer: o.clearTimer, now: o.now,
-    ms: function(){ return tune ? tune.get("notice") : 4000; }, max: function(){ return tune ? tune.get("pile") : 4; }}) : null;
+    ms: function(){ return tune ? tune.get("notice") : 4000; }, max: function(){ return tune ? tune.get("pile") : 4; }, avail: function(){ var r = layout && layout.room && layout.room(); return r && r.centre ? r.centre - r.top : 1e4; }}) : null;
 
   function q(name){ return layer && layer.querySelector ? layer.querySelector(".an-" + name) : null; }
   function elOf(name, seat){ var e = layout.el && layout.el(name, seat); return e || null; }

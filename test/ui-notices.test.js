@@ -61,6 +61,22 @@ test("the end of the game clears the pile at once; a pile thrown away takes noth
   r.p.dispose(); r.say("THREE"); assert.equal(r.el.children.length, 0);
 });
 
+test("the story is told and the move is yours: the notices step back to lines that end above the centre, each still on its own clock", () => {
+  const r = rig(4000); let avail = 80; const p = N.create({el: r.el, document: T.doc, viewer: 0, ms: () => 4000, max: () => 4, avail: () => avail, setTimer: r.c.setTimer, clearTimer: r.c.clearTimer, now: r.c.now});
+  const say = (line, x) => p.push({label: "YOU · ACTION", line, seat: 0, ...x}), away = n => r.by(n).classes.has("away");
+  say("ONE"); r.c.to(100); say("TWO"); r.c.to(100); say("THREE"); r.c.to(100); say("FOUR"); assert.ok(r.by("FOUR").classes.has("head"));
+  p.rest(true);
+  ["FOUR", "THREE", "TWO"].forEach((n, i) => { assert.ok(r.by(n).classes.has("row") && !r.by(n).classes.has("head"), n); assert.equal(r.y(r.by(n)), i * N.ROW); assert.ok(r.y(r.by(n)) + 24 <= avail, n + " ends above the centre"); assert.ok(!away(n)); });
+  assert.ok(away("ONE"), "a fourth line would lie on the question"); assert.equal(r.by("FOUR").attrs["data-b"], "slab", "still the newest");
+  r.c.to(3700); assert.deepEqual(r.up(), ["TWO", "THREE", "FOUR"], "its time ran on while it was out of sight");
+  /* the next beat: a new one is large again, the one that stepped back is not said large twice */
+  p.rest(false); assert.ok(r.by("FOUR").classes.has("row")); say("FIVE"); assert.ok(r.by("FIVE").classes.has("head") && r.y(r.by("FOUR")) >= N.SHORT);
+  /* a sentence too long for a line keeps its room, whole, and the lines under it still end above the centre */
+  const long = "Your next Runeblade attack action card this turn will carry go again"; say(long, {fx: true}); p.rest(true);
+  assert.ok(r.by(long).classes.has("head") && r.by(long).classes.has("short")); r.up().filter(n => n !== long && !away(n)).forEach(n => assert.ok(r.y(r.by(n)) + 24 <= avail + 2, n));
+  p.rest(false); const vast = "x".repeat(140); say(vast, {fx: true}); p.clear(); say(vast, {fx: true}); p.rest(true); assert.ok(!r.by(vast).classes.has("short"), "a very long one is never cut");
+});
+
 test("roomFor: alone the card stands where it always did; with company it steps down, and never past the hand or under four fifths", () => {
   const tall = {top: 60, head: 60, card: 324, floor: 470}, small = {top: 56, head: 48, card: 230, floor: 370};
   assert.deepEqual(N.roomFor({...tall, n: 1, max: 4}), {rows: 0, head: 60, y: 126, k: 1});

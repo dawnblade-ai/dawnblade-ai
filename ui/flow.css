@@ -591,22 +591,13 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 .stage.fl .rvs .rv-hand i{font:600 13px/18px var(--f-text);font-style:normal;padding:2px 8px;border-radius:8px;background:var(--mat-3);color:var(--ink-1);border-left:3px solid var(--ink-2)}
 .stage.fl .rvs .rv-hand i[data-p="1"]{border-left-color:var(--pitch-red-hi)}.stage.fl .rvs .rv-hand i[data-p="2"]{border-left-color:var(--pitch-yellow-hi)}.stage.fl .rvs .rv-hand i[data-p="3"]{border-left-color:var(--pitch-blue-hi)}
 .stage.fl .rvs .rv-hand em{font:var(--t-small);color:var(--ink-2)}
-/* T3b: the tutorial's rail over the foe's half (docs/TUTORIAL.md §4–§5): the log's last lines (a tap opens the log) and the coach's call */
-.stage.fl.ov .tut-rail{position:absolute;left:10px;right:10px;top:calc(var(--h-bout) + 6px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.tut-rail .tut-log{pointer-events:auto;display:block;width:100%;min-height:44px;text-align:left;padding:6px 10px;border:0;border-radius:12px;background:rgba(10,14,16,.78);color:var(--ink-1);font:var(--t-small)}
-.tut-rail .tut-log .ll{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tut-rail .tut-coach{pointer-events:auto;padding:8px 10px;border-radius:12px;background:rgba(10,14,16,.86);border-left:3px solid var(--brass)}
-.tut-coach .k{display:block;font:700 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
-.tut-coach b{display:block;margin-top:4px;font:700 15px/19px var(--f-text);color:var(--ink-0)}
-.tut-coach p{margin:2px 0 0;font:var(--t-small);color:var(--ink-1)}
-
 /* ONE ALPHA BADGE on a wide screen (R6, J59 "duplicate ALPHA badges"): the corner badge carries the version, the stamp is the phone's flourish */
 @media (min-width: 900px) { .stage.fl .f1 .mark .stamp { display: none } }
 
 /* R8c (v8.65; J82, J83): on a wide window the tutorial's cards and the result pad keep one phone-width column, centred (the pad's own
    gutters grow from the window's middle, so no transform fights the paper's tilt) */
 @media (min-width: 700px) {
-  .stage.fl.ov .tut-primer, .stage.fl.ov .tut-start, .stage.fl.ov .tut-rail { left: max(10px, calc(50% - 240px)); right: max(10px, calc(50% - 240px)) }
+  .stage.fl.ov .tut-primer, .stage.fl.ov .tut-start { left: max(10px, calc(50% - 240px)); right: max(10px, calc(50% - 240px)) }
   .stage.fl .f7 .paper { left: max(10px, calc(50% - 240px)); right: max(10px, calc(50% - 240px)) }
   .stage.fl .f7 .acts2 { left: max(0px, calc(50% - 250px)); right: max(0px, calc(50% - 250px)) }
   .stage.fl .f7 .sheet.rvs { left: max(0px, calc(50% - 240px)); right: max(0px, calc(50% - 240px)) }   /* J94 (v8.68): the Review is the same 480 px column as the pad */
@@ -624,29 +615,9 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
   .stage.fl .f3 .pk .dk-l{top:236px}
   .stage.fl .f3 .pk .dstrip{top:256px}
 }
-/* A FIRST-TIME TIP ON A SHORT PHONE (R15 note, 375x548; R34: 375x667 too): the tip's box (48-248 px) ran under the Coach's rail (to 190 px) and the two
-   texts stacked. Only 58 px lie between the rail and the hand, so while a tip shows the rail steps aside; Got it brings the Coach back. */
-@media (max-height:700px){ .stage.fl.ov:has(.tut-tip) .tut-rail{visibility:hidden} }
-/* R22 (J148, J150; 375x548): the first-time tip clears the bout header by 6 px (its padding and heading margin give back 12 px), and the Coach's call
-   sits tighter so its rail ends above the phase pill (142 px): the "Coach's call" label runs inline with the line instead of above it. */
+/* R22 (J148; 375x548): the first-time tip clears the bout header by 6 px (its padding and heading margin give back 12 px) */
 @media (max-height:700px){
   .stage.fl.ov .tut-tip{padding:10px 14px 6px}
   .tut-tip h3{margin:2px 0 4px}
   .tut-tip .row{margin-top:6px}
-  .stage.fl.ov .tut-rail .tut-coach{padding:4px 10px}
-  /* J162 (Gemini CRITIC v8.85): a 3-line call ended flush on the pill (0 px) and a 4th line ran 17 px over it: the rail starts
-     2 px higher, the card gives back 4 px, and the reason stops at 3 lines (an ellipsis), so it always clears the pill by 6 px */
-  .stage.fl.ov .tut-rail{top:calc(var(--h-bout) + 4px)}
-  .tut-coach p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
-  /* R30: a tap opens the whole reason; the card then scrolls inside the room above the phase pill (142 px) rather than running over it */
-  .tut-coach[data-more]{cursor:pointer}
-  .tut-coach[data-open] p{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
-  .stage.fl.ov .tut-rail .tut-coach[data-open]{max-height:calc(138px - var(--h-bout) - 4px);overflow-y:auto}
-  .stage.fl.ov .tut-rail:has(.tut-coach[data-open]) .tut-log{display:none}   /* the log strip steps aside while the reason is open: that is the room it needs */
-  /* the label sits over the end of the last line (an ellipsis lies there anyway), so it adds no height: the rail still clears the pill */
-  .tut-coach[data-more]{position:relative}
-  .tut-coach .more{position:absolute;right:8px;bottom:4px;padding-left:14px;background:linear-gradient(90deg,transparent,rgba(10,14,16,.96) 12px);font:700 11px/16px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
-  .tut-coach[data-open] p{padding-bottom:14px}
-  .tut-coach .k{display:inline;margin-right:6px}
-  .tut-coach b{display:inline;margin-top:0}
 }

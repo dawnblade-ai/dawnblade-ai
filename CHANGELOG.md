@@ -1,3 +1,14 @@
+## v9.08 — the crowded table
+
+You can see your opponent's board while you decide. With the Coach on, its card used to cover their permanents and their hand for the whole of your turn, often with a notice printed underneath it so that neither could be read.
+
+- **The Coach stands beside your hand.** It takes only room nothing else is using: the empty middle of the table on your move, your own free row when a card is in the middle, one line when both are full (tap it for the reason). When a card asks you a question, the Coach is inside the question instead of over its heading.
+- **The Coach waits for the story.** It speaks when the last picture has landed, not in the middle of it. A pass says what it lets happen: "Mauvrion Skies resolves next."
+- **The notices step back.** Once the move is yours they shrink to single lines along the top edge, each still on its own timer, and none comes down over the question. A long sentence keeps its room.
+- **In the tutorial** the two log lines over the opponent's board are gone; the Coach's card has a **Log** button.
+- A tap that opened the Coach's reason could shut again by itself on a busy phone. Fixed.
+- `ui/coach.js`; `tools/ui-drive.js --only coach` and `test/ui-coach.test.js` hold it.
+
 ## v9.07 — nothing changes silently
 
 A card used to be suddenly there, or suddenly not. In 17 test games permanents came and went 385 times with no picture, and 52 of those with no word either. Now everything that changes on the table is shown as it happens.
