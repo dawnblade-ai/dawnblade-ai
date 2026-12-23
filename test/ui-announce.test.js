@@ -16,48 +16,18 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
 
 const AV = require("../ui/announce-view.js");
 const D = require("../ui/director.js");
 const A = require("../engine/announce.js");
-const L = require("../engine/local.js");
 const J = require("../engine/judge.js");
-const SP = require("../engine/sparring.js");
 const V = require("../engine/view.js");
-const B = require("../engine/build.js");
-const C = require("../engine/cards.js");
-const G = require("../engine/game.js");
-const RNG = require("../engine/rng.js");
 
-const CACHE = require("./helpers/extract").cardDbPath();
-const skip = !fs.existsSync(CACHE) && "no cached card database";
-const DATA = skip ? null : require("./helpers/extract.js").loadData();
-let _db = null;
-const DB = () => _db || (_db = C.buildMaps(require("./helpers/extract").readCards(CACHE).filter(c => c && c.name).map(C.mapDbCard)));
-
-function match(k0, k1, seed, first){
-  const h0 = DATA.HEROES.find(h => h.k === k0), h1 = DATA.HEROES.find(h => h.k === k1);
-  const ctr = {n: 0};
-  let rng = RNG.make(seed);
-  const b0 = B.buildSideDefault(h0, G.parseDeck(DATA.DECKS[h0.k]), DB(), rng, ctr); rng = b0.rng;
-  const b1 = B.buildSideDefault(h1, G.parseDeck(DATA.DECKS[h1.k]), DB(), rng, ctr); rng = b1.rng;
-  return J.newMatch({builds: [b0.b, b1.b], names: [h0.n, h1.n], heroKeys: [h0.k, h1.k], rng, first: first || 0, tokSeq: ctr.n});
-}
-function play(k0, k1, seed, first){
-  const steps = [], g0 = match(k0, k1, seed, first);
-  const s = L.createLocal({seat: 0, state: g0, reduce: J.reduce, legal: J.legal, policy: (st, i) => SP.act(st, i), onStep: e => steps.push(e)});
-  s.start();
-  for(let i = 0; i < 4000 && !s.state().over; i++){ const a = SP.act(s.state(), 0); if(!a) break; if(s.submit(a)) break; }
-  return {g0, end: s.state(), steps, names: [g0.sides[0].name, g0.sides[1].name]};
-}
-const GAMES = [["kayo", "dorinthea", "ann1", 0], ["viserai", "iyslander", "ann2", 1], ["enigma", "briar", "ann3", 0], ["arakni", "azalea", "ann4", 1], ["fai", "dash", "ann5", 0]];
-let _games = null;
-const games = () => _games || (_games = GAMES.map(x => ({key: x.slice(0, 2).join("/"), ...play(...x)})));
+const {skip, DB, match, play, games} = require("./helpers/uigames.js");
 
 const KINDS = new Set(["play", "pitch", "block", "arsenal", "note", "effect", "tell", "hit", "ko", "lifegain", "prevent", "goagain", "turn", "draw", "again"]);
 /* every card a descriptor names */
-const cardsOf = d => [d.card, d.src, ...(d.cards || []), ...(d.extras || []).map(e => e.card), d.attacker].filter(Boolean);
+const cardsOf = d => [d.card, d.src, ...(d.cards || []), ...(d.extras || []).map(e => e.card), d.attacker, ...(d.wall || [])].filter(Boolean);
 const strings = d => [d.slab && d.slab.label, d.slab && d.slab.line, d.source].filter(Boolean);
 
 test("beatsFor never names a card the viewer may not know, on any step, from either seat", {skip}, () => {

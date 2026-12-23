@@ -1,3 +1,14 @@
+## v9.06 — the hit
+
+You can now tell what became of an attack at a glance, from the middle of the table. One rule: the number leaves the card, and what stops it is what happened.
+
+- **A hit** slams its number onto the side of whoever was hit, with a slash through it. The bigger the damage, the bigger the number and the harder the table shakes. The number then flies into the life total, which drops as it lands. When it is you, the edge of the screen goes red.
+- **A full block** breaks the attack's number in two on a shield that shows how much the wall stopped. The attack is thrown back and your blockers stand. It used to show nothing.
+- **A prevented hit** is caught in a ring of light and fades.
+- **The last blow of a game** fills the table in gold, everything stops for a moment, and then the result comes up. Until now the result screen covered it before it could play: nobody had ever seen it.
+- With reduced motion on, each of the four shows its picture in place and nothing moves.
+- `ui/strike.js` and `ui/strike.css`; `tools/ui-drive.js --only hit` and `--only hitgame`, and `test/ui-strike.test.js` hold it.
+
 ## v9.05 — Gemini's plan, measured
 
 Gemini's report on the finished single player game, every claim checked against the code before anything was built on it.

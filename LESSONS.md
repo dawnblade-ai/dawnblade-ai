@@ -15370,3 +15370,16 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
   proposed cost Arakni 8 games of 40 and Dash 11 of 40 against Iyslander, and Gravy 7 of 40 against Viserai. The API it asked for (a board per foe and order) already existed in `ui/loadout.js` `recommended`; only the gear was missing.
 - **`SPX<GATE>=all` used to turn a `subGate` OFF** (it looked for a hero called "all"), while a `seatGate` read it as every seat. Both read it as on now. An old A/B that ran a sub gate with `all` measured "none".
 - **A result with no source was said as "resolves"** (J204): the engine writes "+3 Runechants", "Drew 1", "Amp 1" as bare sentences. `announce.js` `OUTCOMES` names those shapes. Before adding one, census the bare lines beside non-attack cards in self-play.
+
+## The hit (2026-12-23, `ui/strike.js`, v9.06)
+
+- **The last blow of every game had been queued, and cleared, since the result screen was built.** It opens with `d.tapThrough()`, which lands everything still waiting with no motion, and the blow was in that queue. No drill saw it, because each asked "does the KO beat play?"
+  (the page's own does) and none asked "was the blow on the screen?". `--only hitgame` now counts the milliseconds the lethal number stands in the open.
+- **Three beats the motion spec described had never happened:** the attack's lunge (no `attacker` was ever passed), PREVENTED's word (its element was never found), and anything at all for a full block. A role the director cannot resolve is skipped in silence, which is
+  right for a page mid-change and hides a beat with nothing in it. When you write a beat, look at a still of it.
+- **By the damage step the wall is gone:** the engine files the blockers in the same step that deals the damage, so a drawing of them has to be read off `prev` (`blockH`, `blockG`) and copied. A defence reaction is only a `blockRx` label even in `prev`: four full blocks in the five drill games have no card on the wall, so the shield stands alone.
+- **A drill that fast-forwards cannot watch a moment.** At 50 times speed the blow had played before the result screen cleared the queue, so the planted bug passed. The drive now runs fast until the game is over and at real speed from there.
+- **Do not freeze a beat by waiting two frames.** The Linux WebKit takes up to 250 ms to paint something for the first time, and by then the number had flown. Slow the clock from the contact hook, then set every animation's `currentTime`.
+- **Order beats time:** one MutationObserver on the pictures and the life totals says which came first, whatever the machine is doing. Two frames after a picture is not "after it".
+- **An ease-out over a whole clock ends a fade early.** Opacity keyframes with their own offsets want `linear`, or the last quarter of the beat is spent invisible.
+

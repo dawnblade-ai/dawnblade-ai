@@ -396,9 +396,12 @@ function Result(p){
       /* the game is over and its state is true: whatever the table's announcements still have queued lands now (no motion),
          so the KO is never told behind a long queue (an unpaced AI finishes a game in one tick) */
       var cancelled = false;
-      d.tapThrough();
-      d.idle().then(function(){ if(!cancelled) d.enqueue({kind: "ko", side: loser, dmg: 0, from: 0, to: 0, els: {dim: dim.current, sweep: blade.current, result: word.current}}); });
-      t = setTimeout(function(){ setReady(true); }, 400 + 260 + 1020 + 600);
+      /* all but the lethal blow (V3, ui/strike.js): that one is played, and the dawn follows it */
+      d.tapThrough("lethal");
+      var blow = d.running() === "lethal" || !!(d.next && d.next() === "lethal"), after = 400 + 260 + 1020 + 600;
+      d.idle().then(function(){ if(cancelled) return; clearTimeout(t); t = setTimeout(function(){ setReady(true); }, after - (blow ? 260 : 0));
+        d.enqueue({kind: "ko", side: loser, dmg: 0, after: blow, from: 0, to: 0, els: {dim: dim.current, sweep: blade.current, result: word.current}}); });
+      t = setTimeout(function(){ setReady(true); }, after + 2400);   /* a table that never comes to rest still lets you leave */
       return function(){ cancelled = true; clearTimeout(t); };
     } else t = setTimeout(function(){ setReady(true); }, 600);
     return function(){ clearTimeout(t); };

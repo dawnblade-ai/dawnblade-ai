@@ -133,6 +133,10 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   when the device asks for reduced motion: check that setting before reporting one missing. A quick tap opens the next screen before the sheen has crossed.
 - The blur behind the menu needs a graphics chip: Playwright's WebKit on Linux draws none, so judge it in Chromium or on a real phone. The menu covers
   nearly the whole table on a small phone; Concede (you can back out) shows the most of it.
+- What became of an attack is drawn in the middle of the table (v9.06): a hit is a red number with a slash on the side that was hit; a full block is the number broken
+  on a shield; a prevented hit is a pale number in a ring; the last blow is gold. The life total changes when the number LANDS on it, about half a second after the
+  blow: that is on purpose. The number is the life that was lost, so it can differ from power less defence when an effect prevents some or adds more. Damage from
+  an effect (a Runechant) has a number and no slash. An attack of 0 power, or a hit on an ally, draws none of this yet.
 - The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
 ## THE ROUND NOTE (CEO threads fill this in; nothing else is pasted)

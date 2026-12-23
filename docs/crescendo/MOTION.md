@@ -83,8 +83,8 @@ action the player may take next). Motion is a **presentation of a state that alr
 When `matchMedia("(prefers-reduced-motion: reduce)")` matches (and in an in-game "Reduce motion" switch, which the OS
 setting seeds):
 - **Every flight, slam, shake, pop, sweep and flip becomes a cut**: the end state appears in one frame.
-- **Hit-stop is dropped; shake is off.** Damage is shown by the number swap, the bar `scaleX` set (no ghost), and a 120 ms
-  `opacity` flash on the bar (opacity-only, no movement).
+- **Hit-stop is dropped; shake is off.** What became of an attack is shown by the same pictures as with motion (3.9 to 3.10, 3.18a), each fading in
+  and out where it stands, then the number swap, the bar `scaleX` set (no ghost), and a 120 ms `opacity` flash on the bar.
 - The **announcement is kept** (it is information, not decoration): the slab appears with an opacity fade of
   `--m-fast`, holds the same 1.5 s (tap to skip), no slide, no thud-scale. The glimpse card appears at its glimpse spot with
   the same fade; leaves with the same fade.
@@ -242,37 +242,49 @@ already true at t=0, the pop is flavour).
 | 290–… | total defence badge updates on the chain (text swap at t=0; pop at 290) |
 The opponent's blockers: announced as in 3.5 (BLOCKING · with 2; the glimpse shows them side by side) then move up as above.
 
-### 3.9 Damage — the hit (Melee's moment)
-Contact is the instant the engine says damage is dealt. **t=0 is contact.** (Lab: `hit1`, `hit3`, `hit7`.)
+### 3.9 Damage — the hit: FOLLOW THE NUMBER (V3, v9.06, `ui/strike.js`)
+**One rule tells what became of any attack: the number leaves the card, and what stops it is what happened.** A person new to the game
+should be able to say which of the four it was from ONE still: a red number and a slash (hit), a broken number on a shield (blocked, 3.9b),
+a pale number in a ring (prevented, 3.10), a gold number crossed by two slashes (lethal, 3.18a). Only the first and the last shake the table.
+
+**t=0 is contact.** The attack is the card standing on the chain itself, not a copy.
 
 | t (ms) | what |
 |---|---|
-| −210…−90 | wind-up: the attack's card on the chain draws back 8 px (120 ms `--m-fast`) |
-| −90…0 | lunge toward the victim's bar: 90 ms `--m-ease-in` (it accelerates into the hit; ease-IN is what gives impact) |
-| **0** | **CONTACT.** In this one frame: life number text = new total · the `fill` bar jumps to the new `scaleX` (no tween) · a white `flash` layer on the bar peaks (`opacity .9 → 0` over 140 ms) · the hit sound **S hit1/hit3/hit7** · the damage pop element is created. |
-| 0 → HS | **HIT-STOP**: the world holds its pose. HS = `--m-hitstop-light` (1–2), `-mid` (3–6), `-heavy` (7+), `-ko` (lethal). Nothing moves; the flash still fades (it is the only thing allowed to move). |
-| HS | the **shake** begins on `.world`: duration `min(160+28·dmg, 420)`, amplitude `min(2.5+1.5·dmg, 13)` px decaying; 7+ adds ±1.1° |
-| HS | ‖ the **number pop**: `-N` scales .4 → (1.1+0.06·dmg, max 1.7) → 1 while rising 40 px and fading out over 720 ms |
-| HS | ‖ the attacker card fades/slides away, `--m-std` `--m-ease-out` |
-| HS + `--m-ghost-delay` | the **ghost** segment (a lighter second bar behind the fill, at the OLD width) begins to drain to the new `scaleX`, `--m-ghost-drain` `--m-ease-inout`. Until then it holds, so the eye reads exactly how much was lost. |
-| HS + 800 | all done; the world is at rest |
-Totals from contact to rest: the hit-stop + max(shake, ghost drain 800 ms): about 0.85 s (1 dmg), 0.9 s (3), 0.95 s (7),
-plus the 210 ms wind-up/lunge before contact.
-**Why hit-stop works:** the numbers have already updated; the stop is purely a held frame that lets the brain register
-"that landed", then the shake releases the energy. It never delays the next *legal action* (§4.4).
-**Multiple hits in the same moment** (e.g. a two-damage-step resolution): each plays in order, but a hit that starts
-within 150 ms of the previous one joins it: one hit-stop for the sum (still capped), one shake, one pop that reads the sum
-(`-9`), the ghost drains once to the final total.
+| −210…−90 | the attack draws back 12 px, away from its victim (`--m-fast`) |
+| −90…0 | it goes: 90 ms `--m-ease-in`, a third of the way to where the blow lands, leaning into it |
+| **0** | **CONTACT.** `−N` slams in (2.1 → .93 → 1 in 130 ms) on the VICTIM'S side of the table, in the open ground between the notices and the chain · a slash is laid through it (7+: two, crossed) · a burst opens behind it · **S hit1/hit3/hit7** · blockers it went through are knocked aside · if YOU are the victim the edge of the page goes red. |
+| 0 → HS | **HIT-STOP** (`--m-hitstop-light/-mid/-heavy`): the number stands, the rest holds |
+| HS | the **shake** on `.world`: `min(160+28·dmg, 420)` ms, `min(2.5+1.5·dmg, 13)` px decaying; 7+ adds ±1.1°. The attack goes home |
+| HS + 230 | the number **flies into the life total**, 210 ms `--m-ease-in`, shrinking to the numeral's height |
+| **HS + 440** | **LAND** (hook `land`). Only now does the life total change: the numeral, the bar's `fill`, a white `flash` (140 ms), and the `ghost` drains from the old width (`--m-ghost-drain`). Until then the old total stands, so the eye can do the sum. |
+Size: `min(64 + 9·dmg, 148)` px, times `.72…1` for a table shorter than 700 px (`size` in ui/strike.js). Total 1.08 s (1), 1.12 s (3), 1.18 s (7+).
+Damage with no attack behind it (a Runechant, a burn) is the same number with no slash, and the card on the chain stands still.
+**Multiple hits in the same moment:** a hit that starts within 150 ms of the previous one joins it: one hit-stop for the sum (still capped), one
+shake, one number that reads the sum at the sum's size.
+**A mat page open over the table:** the number still tells it, over the page; nothing is copied that is not there.
+**Reduced motion:** the number and its slash are shown in place for 700 ms, opacity only; the life total changes at 240.
 **Life gain** (`+1 LIFE`): no hit-stop, no shake; the bar fill `scaleX` tween 220 ms and a green pop `+N`.
 
-### 3.10 Prevention
-Prevented damage is not a hit (CR 7.5.5): **no hit-stop, no shake, no number pop.**
+### 3.9b The full block (v9.06, kind `deflect`)
 | t | what |
 |---|---|
-| 0 | state commits; a pale-blue ring flash on the bar (`opacity .5 → 0`, 220 ms) · **S block** |
+| −210…0 | a steel **shield** stands up in front of the wall, wearing what the wall stops; the attack's own power leaves the card in red and runs at it |
+| **0** | **CONTACT:** the number breaks in two on the shield · a pale burst · **S block** · a light hit-stop, NO shake (nothing was hit) |
+| 50–530 | the halves fall away · **BLOCKED** · the attack is thrown back past its place and returns · the blockers brace and do not give way |
+| 530–670 | shield, word and wall fade |
+The blockers have left the table by the damage step (the engine files them), so theirs are copies, where they stood. A defence reaction never stands
+on the wall (it resolves to the graveyard): the shield stands for it.
+
+### 3.10 Prevention
+Prevented damage is not a hit (CR 7.5.5): **no hit-stop, no shake, no slash.**
+| t | what |
+|---|---|
+| −210…0 | the number leaves the attack, as in 3.9 |
+| 0 | a pale-blue **ring** opens round it, the number goes pale · a pale flash on the life bar (`.5 → 0`, 220 ms) · **S block** |
 | 120 | **S prevent** (a soft shimmering fifth) |
-| 0–700 | **PREVENTED** word rises 20 px and fades (scale .7 → 1.05 → 1), `--m-std`-based |
-So prevention is silent-ish and gentle, visibly the *opposite* of a hit.
+| 0–700 | the number shrinks away inside the ring; **PREVENTED** beneath it |
+So prevention is gentle, visibly the *opposite* of a hit.
 
 ### 3.11 A reaction (attack reaction / defence reaction / instant)
 A reaction is a play that interrupts a resolving chain, so it must look *different* from a main-phase play: it never gets
@@ -339,6 +351,13 @@ player (and, at your turn, your hand is tappable immediately).
 | 2300–3000 | both hands are dealt, 3.13 slowed to 130 ms/card. Input is enabled from t=0 for anything legal (nothing is) |
 Opening is ≈ 3 s the first time; **skip-all** (tap) fast-forwards the whole sequence in 300 ms. The "expert speed" setting
 (§4.4) shortens it to ≈ 1.2 s. No decks being shuffled on screen (mulligan/shuffle is a text beat, no motion).
+
+### 3.18a The lethal blow (v9.06, kind `lethal`)
+The table's own last beat, before the dawn: 3.9's strike; at contact the number fills the table in gold, crossed by two slashes the width of the page,
+**total stillness** for `--m-hitstop-ko` (260 ms), then the greatest shake, the life total at 0, and the word **LETHAL** (640 ms). The page's edge is
+red if you fell, gold if you won. Then the result page plays 3.18 with `after: true`: no second blow, no second shake, no second hit sound.
+The result page clears whatever the table still has queued with `tapThrough("lethal")`: everything lands at once EXCEPT this beat. Without the
+argument the blow is cleared too, which is what every game did before v9.06.
 
 ### 3.18 The KO / result — the climax ("DAWNBREAK")
 Melee's "GAME!" is a freeze, a flash and one word. Ours is original and on-brand: the lethal hit, a held breath, then dawn.

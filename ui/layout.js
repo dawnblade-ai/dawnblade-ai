@@ -4,7 +4,7 @@
    `el(name, seat)` the DOM element a beat animates. It is MEASUREMENT for choreography only: nothing here feeds back into a
    size or a position of the table (PHONE rule 3). Reads are made when a beat is BUILT, never inside one.
 
-   Places: glimpse small hand oppHand deck(seat) chain pile(seat) grave(seat) arsenal(seat) wall(seat,i) bout(seat) loser(seat).
+   Places: glimpse small hand oppHand deck(seat) chain pile(seat) grave(seat) arsenal(seat) wall(seat,i) bout(seat) life(seat) loser(seat).
    deck / pile / grave / arsenal are the side's ZONE ANCHOR at the end of its arena row (v7.28: the piles live on the mat pages).
    The table renders three invisible anchors so the chain slot, the wall and the hand always have a box to read:
    [data-anchor=chain], [data-anchor=wall] (docs/crescendo/SCREENS-TABLE.md 0, 14). A hand card that has already left the row
@@ -50,7 +50,7 @@ function create(stage, me, remembered){
      clips it), so a beat still runs, on time, and its end pose applies. The bout, the glimpse and the pile of small cards are
      not on a page: they are real at any page. */
   const OFF = {x: -2000, y: -2000, w: 64, h: 90};
-  const PAGE_FREE = {glimpse: 1, small: 1, bout: 1, loser: 1};
+  const PAGE_FREE = {glimpse: 1, small: 1, bout: 1, life: 1, loser: 1};
   const zones = seat => box(q(`[data-anchor="${who(seat)}-zones"]`)) || box(q(`.side.${who(seat)} .por`)) || fallback;
   const rect = (place, a, b) => {
     if(L.offscreen && !PAGE_FREE[place] && L.offscreen()) return OFF;
@@ -75,6 +75,7 @@ function create(stage, me, remembered){
         /* the wall closes up when it is long (ui/table.css `--wn`): the n-th blocker lands where it will stand with n beside it */
         const step = n && all && all.w > w.w ? Math.min(w.w - ov, (all.w - w.w) / n) : w.w - ov; return {...w, x: w.x + n * step}; }
       case "bout": return box(q(`.side.${who(a)}`)) || fallback;
+      case "life": return box(q(`.side.${who(a)} .life`)) || fallback;
       case "loser": return box(q(`.side.${who(a)} .por`)) || fallback;
       default: return glimpse();
     }

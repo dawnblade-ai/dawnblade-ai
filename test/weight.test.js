@@ -6,7 +6,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { measure } = require("../tools/weight.js");
 
-const BUDGET = { raw: 4846000, gz: 1398000, files: 74 };   /* 73: ui/fullscreen.js, the full-screen switch and steps; 74: ui/feel.css, the small touches (5 KB) */
+const BUDGET = { raw: 4846000, gz: 1398000, files: 76 };   /* 73: ui/fullscreen.js, the full-screen switch and steps; 74: ui/feel.css, the small touches (5 KB); 75, 76: ui/strike.js + ui/strike.css, the four outcomes of an attack (V3, 8 KB gzip) */
 const HOW = " - raise it on purpose, in the commit that grows it (tools/weight.js shows the heaviest files)";
 
 test("play.html loads only files that exist", () => {

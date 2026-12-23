@@ -1,4 +1,4 @@
-/* ui/announce.css — the announcement layer (T5), THE PILE of notices (ui/notices.js) and the KO word (T8/F7). Cards move by director beats;
+/* ui/announce.css — the announcement layer (T5) and THE PILE of notices (ui/notices.js). Cards move by director beats;
    the pile alone moves itself (transform and opacity only), because a notice outlives the beat that brought it. */
 .an-layer{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:70;overflow:hidden}
 .an-scrim{position:absolute;left:0;right:0;top:var(--an-top,56px);bottom:var(--an-bot,202px);background:rgba(5,8,10,.66);opacity:0;pointer-events:none;touch-action:pan-y}
@@ -18,9 +18,6 @@
 .an-chip.p1{background:var(--pitch-red);color:#fff}.an-chip.p2{background:var(--pitch-yellow)}.an-chip.p3{background:var(--pitch-blue);color:#fff}
 .an-dim{position:absolute;left:0;right:0;top:0;bottom:0;background:#000;opacity:0}
 .an-sweep{position:absolute;left:0;right:0;top:50%;height:3px;background:linear-gradient(90deg,transparent,#fff7d6 30%,#fff7d6 70%,transparent);opacity:0;transform:scaleX(0)}
-.an-result{position:absolute;left:0;right:0;top:34%;text-align:center;opacity:0}
-.an-result b{display:block;font:900 min(112px,28.5vw)/1 var(--f-display);letter-spacing:.04em;color:var(--brass-hi);text-shadow:0 3px 0 #000}
-.an-result span{display:block;margin-top:8px;font:800 28px/32px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-0)}
 /* an ability in the glimpse: the card object's ability face at the glimpse's own size (ui/card.js abilityDom) */
 .an-card .cd.ab{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
 /* the glimpse is 236 px wide, so the face's 13.5cqw name would be 31.9 px: over life's 30 px in the compact band (BRIEF 2, J19 drive) */

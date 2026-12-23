@@ -20,9 +20,9 @@
      {kind:"block", own, seat, cards}                                            blockers move up
      {kind:"arsenal", own, seat, card}                                           a card set (card null = face down)
      {kind:"note", seat, slab}                                                   a slab with no card (NO BLOCK)
-     {kind:"tell", seat, slab}                                                   words alone (a hit turned away: NO DAMAGE)
+     {kind:"tell", seat, slab, attacker, wall, power, stopped}                   a hit turned away: NO DAMAGE (`wall`: the cards that defended)
      {kind:"effect", seat, own, card, slab, look, src}                                what a card's text did (slab.fx: it wraps; look: the card it looked at)
-     {kind:"hit", side, dmg, from, to, attacker, source}                         damage dealt (side = the victim)
+     {kind:"hit", side, dmg, from, to, attacker, wall, source}                   damage dealt (side = the victim); no `attacker` = an effect's
      {kind:"ko", side, winner, dmg, from, to}                                    the lethal hit / the game ends
      {kind:"lifegain", side, n, from, to}   {kind:"prevent", side}   {kind:"goagain", seat}
      {kind:"turn", seat}   {kind:"draw", seat, own, n, cards}   {kind:"again", seat, n}  (a power restated: no motion)
@@ -32,9 +32,10 @@
   var A = (typeof module === "object" && module.exports) ? require("../engine/announce.js") : root.DawnAnnounce;
   var V = (typeof module === "object" && module.exports) ? require("../engine/view.js") : root.DawnView;
   var N = (typeof module === "object" && module.exports) ? require("./notices.js") : root.DawnUINotices;
-  if(typeof module === "object" && module.exports) module.exports = factory(root, A, V, N);
-  else root.DawnUIAnnounce = factory(root, A, V, N);
-})(typeof self !== "undefined" ? self : this, function(root, A, V, N){
+  var S = (typeof module === "object" && module.exports) ? require("./strike.js") : root.DawnUIStrike;
+  if(typeof module === "object" && module.exports) module.exports = factory(root, A, V, N, S);
+  else root.DawnUIAnnounce = factory(root, A, V, N, S);
+})(typeof self !== "undefined" ? self : this, function(root, A, V, N, S){
 
 var upper = function(s){ return String(s == null ? "" : s).toUpperCase(); };
 var REACTION_SUBS = {"attack reaction": 1, "defense reaction": 1, "instant": 1};
@@ -88,6 +89,13 @@ function beatsFor(step, viewer, view){
   var maxHp = function(i){ var s = next.sides[i] || {}; return (view.maxLife && view.maxLife[i]) || s.maxHp || s.hp || 20; };
   var lifeLines = lines.filter(function(l){ return l.k === "life"; });
   var used = new Set();
+  /* THE BLOW (V3, ui/strike.js): the attack that landed or was stopped, the cards that defended (they have left the table by `next`, so they are
+     read off `prev`; a card this viewer may not see is left out), the power it struck with and what the wall took. `past`: what got through the wall */
+  var blow = function(def, past){
+    var a = prev.pend && prev.pend.card, now = next.pend || {}, sd = prev.sides[def] || {}, hid = V.hiddenUids(prev, viewer), has = function(ids, c){ return !!c && (ids || []).indexOf(c.uid) >= 0 && !hid.has(String(c.uid)); };
+    var pw = now.power != null ? now.power | 0 : 0, w = now.wall | 0;
+    return {attacker: a || null, wall: (sd.hand || []).filter(function(c){ return has(sd.blockH, c); }).concat((sd.gear || []).filter(function(c){ return has(sd.blockG, c); })), power: past ? Math.max(0, pw - w) : pw, stopped: w};
+  };
   var over = next.over && !(prev.over) ? next.over : null;
   var loser = over && over.winner != null ? 1 - over.winner : null;   /* a draw (winner null) has no loser: both fell, or nothing could finish; its ko beat (side 1 by convention, so both seats are told the same story) pulls no portrait down */
 
@@ -131,11 +139,11 @@ function beatsFor(step, viewer, view){
     }
     else if(l.k === "hit"){
       var victim = 1 - l.seat, mk = lifeLines.filter(function(x){ return x.seat === victim && x.n < 0 && !used.has(x); })[0];
-      if(mk){ used.add(mk); var hp = mk.total; out.push(lethalOr(victim, -mk.n, (hp - mk.n) / maxHp(victim), hp / maxHp(victim), hp <= 0, l.sub)); }
+      if(mk){ used.add(mk); var hp = mk.total; out.push(Object.assign(lethalOr(victim, -mk.n, (hp - mk.n) / maxHp(victim), hp / maxHp(victim), hp <= 0, l.sub), blow(victim))); }
     }
     else if(l.k === "blocked"){
-      if(l.head === "PREVENTED") out.push({kind: "prevent", side: l.seat, line: l});
-      else out.push({kind: "tell", seat: l.seat, line: l, src: prev.pend && prev.pend.card, slab: {label: nm(l.seat) + " · NO DAMAGE", line: upper(l.sub) + " BLOCKED", seat: l.seat}});
+      if(l.head === "PREVENTED") out.push(Object.assign({kind: "prevent", side: l.seat, line: l}, blow(l.seat, true)));
+      else out.push(Object.assign({kind: "tell", seat: l.seat, line: l, src: prev.pend && prev.pend.card}, blow(l.seat), {slab: {label: nm(l.seat) + " · NO DAMAGE", line: upper(l.sub) + " BLOCKED", seat: l.seat}}));
     }
     else if(l.k === "effect" && forms[l.seat] && /\bthe web shifts\b|\bback to the brood\b/i.test(l.sub || "")) form(l.seat, l);
     else if(l.k === "effect"){
@@ -212,6 +220,8 @@ function defaultLayout(size){
     pile: function(seat){ return {x: W - 80, y: seat === 0 ? H * .66 : H * .08, w: 64, h: 90}; },
     grave: function(seat){ return {x: 16, y: seat === 0 ? H * .66 : H * .08, w: 64, h: 90}; },
     arsenal: function(seat){ return {x: W - 150, y: seat === 0 ? H * .66 : H * .08, w: 64, h: 90}; },
+    bout: function(seat){ return {x: seat === 0 ? 0 : W / 2, y: 0, w: W / 2, h: 48}; },
+    life: function(seat){ return {x: seat === 0 ? W / 2 - 70 : W / 2 + 36, y: 8, w: 34, h: 34}; },
     wall: function(seat, i){ return {x: W / 2 - 70 + (i || 0) * 76, y: seat === 0 ? H * .55 : H * .22, w: 64, h: 90}; },
     small: function(i){ return {x: W * .69, y: Math.max(8, (H - gh) / 2 - 10) + i * 16, w: 92, h: 128}; }
   };
@@ -359,26 +369,17 @@ function createAnnouncer(o){
         return [{kind: "arsenal", els: {card: ac && ac.el}, pose: {from: poseOf(d.own && d.card ? R("hand", d.card) : R("oppHand", seat)), to: poseOf(R("arsenal", seat))},
           begin: function(){ hide(d.card, true); if(ac) ac.el.style.opacity = "1"; }, commit: function(){ drop(ac); hide(d.card, false); land(d); }}];
       }
-      case "hit": case "ko": {
-        var atk = d.attacker ? clone(d.attacker) : null, victim = d.side;
-        var home = poseOf(R("chain"), .8), hit = poseOf(R("bout", victim), .9);
-        var pop = elOf("pop", victim);
-        var b2 = {kind: d.kind, side: victim, dmg: d.dmg, from: d.from, to: d.to, lunge: !!atk,
-          els: {attacker: atk && atk.el, world: elOf("world"), flash: elOf("flash", victim), pop: pop, ghost: elOf("ghost", victim),
-                loser: elOf("loser", victim), dim: q("dim"), sweep: q("sweep"), result: q("result")},
-          pose: {home: home, hit: hit, away: hit, loser: d.kind === "ko" && d.winner != null ? poseOf(R("loser", victim)) : undefined},
-          contact: function(bb){ if(pop) pop.textContent = "-" + bb.dmg; if(o.onContact) o.onContact(d, bb); },
-          begin: function(){ if(atk) atk.el.style.opacity = "1"; if(d.kind === "ko"){ if(pile) pile.clear(); var r = q("result"); if(r){ var res = resultOf({winner: d.winner, how: d.how}, viewer, view.names), w = r.querySelector("span"), sub = r.querySelector("small"); if(w) w.textContent = res.line; if(sub) sub.textContent = res.sub; } } },
-          commit: function(){ drop(atk); land(d); }};
-        return [b2];
+      /* what became of the blow (V3, ui/strike.js). Without damage (a concession, a clock) or without a defence there is no blow to show: words alone */
+      case "hit": case "ko": case "prevent": case "tell": {
+        var end = d.kind === "ko", st = (end ? !(d.dmg > 0) : d.kind === "tell" && !(d.stopped > 0 && d.power > 0)) ? {kind: "tell", els: {}, commit: function(){ land(d); }}
+          : S.beat(d, {doc: doc, layer: layer, size: size, viewer: viewer, R: R, elOf: elOf, clone: clone, drop: drop, onLife: o.onContact, land: land});
+        /* the end of the game is told alone: the notices leave as it falls. The word (DAWNBREAK) and the dimmed table are the page's (ui/flow.js) */
+        if(end){ var bg = st.begin; st.begin = function(x){ if(pile) pile.clear(); if(bg) bg.call(st, x); }; }
+        return [st];
       }
       case "lifegain":
         return [{kind: "lifegain", n: d.n, from: d.from, to: d.to, els: {fill: elOf("fill", d.side), ghost: elOf("ghost", d.side), pop: elOf("pop", d.side)},
           contact: function(bb){ var p = elOf("pop", d.side); if(p) p.textContent = "+" + bb.n; }, commit: function(){ land(d); }}];
-      case "tell":
-        return [{kind: "tell", els: {}, commit: function(){ land(d); }}];
-      case "prevent":
-        return [{kind: "prevent", els: {flash: elOf("flash", d.side), word: elOf("word", d.side)}, commit: function(){ land(d); }}];
       case "goagain":
         return [{kind: "goagain", els: {chip: elOf("chip", d.seat), ring: elOf("ring", d.seat), pip: elOf("apPip", d.seat)}, pose: {}, commit: function(){ land(d); }}];
       case "turn":
@@ -450,7 +451,6 @@ function Announcer(props){
     <div class="an-slab an-banner" data-b="banner"><b></b></div>
     <div class="an-dim"></div><div class="an-sweep"></div>
     <div class="an-form" data-b="form"><small></small><b></b></div>
-    <div class="an-result" data-b="result"><b>DAWNBREAK</b><span></span><small></small></div>
   </div>`;
 }
 

@@ -75,9 +75,11 @@ function sample(kind, extra) {
     announce: { pose: { back: P(90, -250, .7), glimpse: P(90, 96, .9), dest: P(164, 96, .27) } },
     pitch: { cards: [{ from: P(100, 300, .27), pile: P(300, 96, .27) }] },
     block: { blockers: [{ from: P(100, 300, .27), to: P(100, 200, .27) }] },
-    hit: { dmg: 3, side: "M", from: 1, to: .85, pose: { home: P(98, 60, .55), hit: P(98, 210, .58), away: P(98, 226, .55) } },
+    hit: { dmg: 3, side: "M", from: 1, to: .85, pose: { at: P(275, 240), life: P(240, 34), fit: .3, tilt: -24, go: { x: 40, y: -56, s: 1.1, r: 5 } } },
+    deflect: { side: "M", wall: [{ uid: 1 }], pose: { at: P(180, 370), shield: P(260, 374), word: P(260, 300), from: P(159, 380), go: { x: 30, y: -2, s: 1.05, r: 4 } } },
+    lethal: { dmg: 7, side: "M", from: .35, to: 0, pose: { at: P(196, 240), life: P(240, 34), word: P(196, 330), tilt: -24, go: { x: 14, y: -56, s: 1.1, r: 5 } } },
     lifegain: { n: 2, from: .5, to: .6 },
-    prevent: {}, goagain: { pose: { card: P(120, 110, .6) } },
+    prevent: { pose: { at: P(275, 240), from: P(159, 380), word: P(275, 300), go: { x: 40, y: -56, s: 1.1, r: 5 } } }, goagain: { pose: { card: P(120, 110, .6) } },
     draw: { cards: [{ from: P(350, 300, .27), to: P(18, 330, .27), flip: true }, { from: P(350, 300, .27), to: P(112, 330, .27), flip: true }] },
     arsenal: { pose: { from: P(100, 300, .27), to: P(28, 96, .27) } },
     chainResolve: { links: [{ from: P(164, 96, .27), to: P(300, 200, .27) }, { from: P(164, 120, .27), to: P(300, 200, .27) }] },
@@ -123,7 +125,7 @@ test("readTokens reads the page's custom properties and falls back without one",
 const STD = {   /* the totals MOTION.md §3 gives, ms from t=0 */
   select: 120, deselect: 120, refuse: 140, fade: 120,
   play: 1380, reaction: 740, announce: 2560,   /* v7.34 (ALPHA M2, "holds a little longer"): the own glimpse 560 -> 750, the announce hold 1500 -> 1900 */ pitch: 500, block: 510,
-  hit: 210 + 90 + 800, lifegain: 720, prevent: 700, goagain: 600, turn: 342 + 1200 + 270, gearBreak: 340,   /* the turn banner RESTS 1200 ms (THE LINGER, user 2026-11-29; 1000 -> 1200 at v7.34) */
+  hit: 210 + 90 + 230 + 210 + 380, lifegain: 720, prevent: 210 + 700, deflect: 210 + 50 + 480 + 140, lethal: 210 + 260 + 640,   /* V3 (v9.06): the number stands, flies, lands */ goagain: 600, turn: 342 + 1200 + 270, gearBreak: 340,   /* the turn banner RESTS 1200 ms (THE LINGER, user 2026-11-29; 1000 -> 1200 at v7.34) */
   ko: 210 + 1020 + 1180, sheet: 380, rise: 380, drop: 220, arsenal: 300
 };
 test("every beat kind has its MOTION.md duration (standard speed)", () => {
@@ -131,9 +133,9 @@ test("every beat kind has its MOTION.md duration (standard speed)", () => {
     assert.strictEqual(D.total(D.plan(sample(k))), STD[k], k);
   }
   /* derived ones: hit-stop tiers, draw, start, chain */
-  assert.strictEqual(D.total(D.plan(sample("hit", { dmg: 1 }))), 210 + 50 + 800, "hit 1-2");
-  assert.strictEqual(D.total(D.plan(sample("hit", { dmg: 4 }))), 210 + 90 + 800, "hit 3-6");
-  assert.strictEqual(D.total(D.plan(sample("hit", { dmg: 12 }))), 210 + 150 + 800, "hit 7+");
+  assert.strictEqual(D.total(D.plan(sample("hit", { dmg: 1 }))), 210 + 50 + 230 + 210 + 380, "hit 1-2");
+  assert.strictEqual(D.total(D.plan(sample("hit", { dmg: 4 }))), 210 + 90 + 230 + 210 + 380, "hit 3-6");
+  assert.strictEqual(D.total(D.plan(sample("hit", { dmg: 12 }))), 210 + 150 + 230 + 210 + 380, "hit 7+");
   assert.strictEqual(D.total(D.plan(sample("draw"))), 90 + 300, "two dealt cards, the second flips 160+140 after its start");
   assert.strictEqual(D.total(D.plan(sample("start"))), 2300, "game start");
   assert.strictEqual(D.total(D.plan(sample("reaction"))), 220 + 300 + 220);
@@ -170,11 +172,13 @@ test("hit-stop, shake and pop follow MOTION.md's formulae", () => {
   const skKo = D.plan(sample("ko"), { skipping: true });
   assert.strictEqual(skKo[1].items.find(i => i.role === "world").at, 0);
   assert.strictEqual(skKo[2].len, 1180, "the result hold stays: the game is over and the word must be read");
-  /* the hit: contact hook first in its phase, the bar ghost holds the old width for --m-ghost-delay */
+  /* the hit: contact is the blow; the bar holds the old width until the number lands on the life total, then drains */
   const ph = D.plan(sample("hit", { dmg: 3 }));
   assert.strictEqual(ph[1].hook, "contact");
-  const ghost = ph[1].items.find(i => i.role === "ghost");
-  assert.strictEqual(ghost.at, 90 + 420); assert.strictEqual(ghost.dur, 380);
+  assert.ok(!ph[1].items.concat(ph[2].items).some(i => i.role === "ghost" || i.role === "flash"), "the bar waits for the number");
+  assert.strictEqual(ph[3].hook, "land");
+  const ghost = ph[3].items.find(i => i.role === "ghost");
+  assert.strictEqual(ghost.at, 0); assert.strictEqual(ghost.dur, 380);
   assert.strictEqual(ph[1].items.find(i => i.role === "world").at, 90, "the shake starts after the stop");
   assert.strictEqual(ph[1].cues[0].name, "hit3"); assert.strictEqual(ph[1].cues[0].at, 0);
 });
@@ -248,6 +252,38 @@ test("hits in the same moment are one hit (summed damage, one stop)", () => {
   const r2 = rig();
   const a = r2.d.enqueue(sample("hit", { side: "M" })), b = r2.d.enqueue(sample("hit", { side: "O" }));
   assert.notStrictEqual(a, b);
+});
+
+/* V3 (v9.06): the page clears the table for the result, and the lethal blow used to be cleared with everything else: no game's last hit was ever seen */
+test("tapThrough(keep): everything lands at once except the beat that is kept, which plays", () => {
+  for (const busy of [false, true]) {
+    const r = rig(), order = [], S = (k, id) => sample(k, { begin: () => order.push(id + ">"), commit: () => order.push(id + ".") });
+    if (busy) { r.d.enqueue(S("announce", "x")); r.clock.advance(1000); }
+    ["pitch", "announce", "block"].forEach(k => r.d.enqueue(S(k, k[0]))); r.d.enqueue(S("lethal", "L"));
+    r.d.tapThrough("lethal");
+    if (busy) r.clock.advance(120 + 40);   /* the running one folds up first */
+    assert.strictEqual(r.d.running() || r.d.next(), "lethal", "busy " + busy);
+   
+    r.clock.advance(60);
+    assert.deepStrictEqual(order, (busy ? ["x>", "x."] : []).concat(["p>", "p.", "a>", "a.", "b>", "b.", "L>"]), "in order, and the blow has only begun");
+    r.clock.advance(D.total(D.plan(sample("lethal"))));
+    assert.strictEqual(order[order.length - 1], "L."); assert.strictEqual(r.d.depth(), 0);
+  }
+  /* a blow already in flight is left to land */
+  const q = rig(); let done = 0;
+  q.d.enqueue(sample("lethal", { commit: () => done++ })); q.clock.advance(400);
+  q.d.tapThrough("lethal"); q.clock.advance(200); assert.strictEqual(done, 0, "not folded up"); q.clock.advance(700); assert.strictEqual(done, 1);
+  /* and without one, nothing is kept */
+  const z = rig(); z.d.enqueue(sample("pitch")); z.d.enqueue(sample("lethal", { commit: () => done++ })); z.d.tapThrough(); z.clock.advance(400);
+  assert.strictEqual(done, 2); assert.strictEqual(z.d.depth(), 0);
+});
+
+test("ko `after` a blow that was seen: the dawn, with no second blow", () => {
+  const p = D.plan(sample("ko", { after: true })), items = p.flatMap(x => x.items), cues = p.flatMap(x => x.cues);
+  assert.ok(!items.some(i => i.role === "world"), "no second shake"); assert.ok(items.some(i => i.role === "result") && items.some(i => i.role === "sweep"));
+  assert.ok(!cues.some(c => JSON.stringify(c).includes("hit7")), "no second hit sound"); assert.ok(cues.some(c => /"ko"/.test(JSON.stringify(c))), "the dawn is still heard");
+  assert.ok(D.plan(sample("ko"))[1].items.some(i => i.role === "world"), "alone, it is the blow as well");
+  assert.strictEqual(D.total(D.plan(sample("ko"))) - D.total(p), 260, "it is shorter by the hit-stop");
 });
 
 test("skip never cuts mid-flight: what is left plays in --m-fast, then the queue advances 40 ms later", () => {
@@ -381,11 +417,14 @@ test("reduced motion: flights are cuts, the announcement is kept, hit-stop and s
   const p = rmPlan("play");
   assert.ok(p.every(ph => ph.items.every(i => i.dur === 0 && i.at === 0)));
   assert.strictEqual(p[1].len, 750);
-  /* a hit: number swap (the hook), a 120 ms opacity flash, nothing else moves */
+  /* a hit: the number and its slash are shown where they stand (opacity only, 700 ms), then the life total and a 120 ms flash; nothing moves */
   const h = rmPlan("hit");
-  assert.deepStrictEqual(h.map(x => x.items.map(i => i.role)), [[], ["flash"]]);
-  assert.strictEqual(h[1].items[0].dur, 120); assert.strictEqual(h[1].hook, "contact");
-  assert.strictEqual(D.total(h), 120);
+  assert.deepStrictEqual(h.map(x => x.items.map(i => i.role)), [[], ["num", "slash"], [], ["flash"]]);
+  assert.strictEqual(h[3].items[0].dur, 120); assert.strictEqual(h[1].hook, "contact"); assert.strictEqual(h[3].hook, "land");
+  assert.strictEqual(D.total(h), 700);
+  /* no outcome of an attack moves anything: every picture keeps one place for as long as it is up */
+  for (const k of ["hit", "deflect", "prevent", "lethal"]) for (const q of rmPlan(k)) for (const i of q.items)
+    assert.strictEqual(new Set(i.kf.map(f => f.transform)).size, 1, k + ": " + i.role + " moves with motion off");
   /* the KO: dimmed table and the word as cuts, no shake, no sweep, no stop; the hold still locks 600 */
   const k = rmPlan("ko");
   assert.ok(!k[1].items.some(i => i.role === "world" || i.role === "sweep"));
@@ -393,14 +432,13 @@ test("reduced motion: flights are cuts, the announcement is kept, hit-stop and s
   assert.strictEqual(k[2].lock, 600);
   /* prevention keeps its word, as an opacity-only fade of the same length */
   const pv = rmPlan("prevent");
-  assert.strictEqual(pv[0].items.find(i => i.role === "word").dur, 700);
-  assert.ok(pv[0].items.find(i => i.role === "word").kf.every(f => !("transform" in f)));
+  assert.strictEqual(pv[1].items.find(i => i.role === "word").dur, 700);
   /* sound is independent of reduced motion */
   assert.ok(a[0].cues.some(c => c.name === "thud")); assert.ok(h[1].cues.some(c => c.name === "hit3"));
   /* the scheduler honours the flag, live */
   const r = rig({ reduceMotion: () => true }); r.d.enqueue(sample("announce")); r.clock.advance(2140);
   assert.strictEqual(r.d.depth(), 0);
-  const r2 = rig(); r2.d.reduce(true); r2.d.enqueue(sample("hit")); r2.clock.advance(120); assert.strictEqual(r2.d.depth(), 0);
+  const r2 = rig(); r2.d.reduce(true); r2.d.enqueue(sample("hit")); r2.clock.advance(700); assert.strictEqual(r2.d.depth(), 0);
   /* a beat that is all cuts finishes inside its own start: the queue must still move on (it once stuck on the finished run) */
   const r3 = rig(); r3.d.reduce(true);
   const seen3 = []; ["arsenal", "pitch", "play"].forEach(k => r3.d.enqueue(sample(k, { commit() { seen3.push(k); } })));
@@ -607,7 +645,7 @@ test("audio: master volume defaults to 0.5; mute and volume persist and storage 
 });
 
 test("the ui files are classic scripts with their own namespaces and fit the size cap", () => {
-  for (const [f, ns] of [["director.js", "DawnUIDirector"], ["audio.js", "DawnUIAudio"]]) {
+  for (const [f, ns] of [["director.js", "DawnUIDirector"], ["strike.js", "DawnUIStrike"], ["audio.js", "DawnUIAudio"]]) {
     const src = fs.readFileSync(path.join(__dirname, "..", "ui", f), "utf8");
     assert.ok(src.length <= 60 * 1024, f + " <= 60 KB");
     assert.ok(src.includes("root." + ns + " ="), f + " exports window." + ns);

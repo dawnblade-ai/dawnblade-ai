@@ -35,10 +35,12 @@
      a hit is a 120 ms opacity flash.
    ============================================================ */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.DawnUIDirector = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(root);
+  else root.DawnUIDirector = factory(root);
+})(typeof self !== "undefined" ? self : this, function (root) {
 "use strict";
+/* the four outcomes of an attack are planned in their own file (hit, deflect, prevent, lethal), from this one's helpers */
+var STRIKE = root.DawnUIStrike || (typeof require === "function" ? require("./strike.js") : null);
 
 /* ---------- tokens: CSS custom properties first, this table when the page has none ----------
    FALLBACK must equal docs/crescendo/tokens.css (test/ui-director.test.js proves it). */
@@ -388,32 +390,6 @@ KINDS.block = { lane: "q", hooks: ["commit"], phases: [function (b, c) {
   return ph("block", items, cues);
 }] };
 
-/* §3.9 the hit. 210 ms strike, then contact (t=0): hit-stop, shake, pop, ghost. */
-function contactHit(b, c) {
-  var T = c.T, E = c.E, dmg = Math.max(1, b.dmg || 1), items = [], cues = [cue(0, hitCue(dmg))];
-  if (c.rm) {
-    items.push(it("flash", 0, c.fade(), fadeKf(.9, 0), "linear"));
-    return ph("contact", items, cues, { hook: "contact" });
-  }
-  var hs = c.hs(hitstopFor(T, dmg)), sh = shakeSpec(dmg), shd = c.f(sh.dur);
-  items.push(it("flash", 0, c.f(140), fadeKf(.9, 0), E.out));
-  items.push(it("world", hs, shd, shakeKeyframes(sh), "linear"));
-  items.push(it("pop", hs, c.f(720), popKf(Math.min(1.1 + .06 * dmg, 1.7), 34), E.out));
-  var P = b.pose || {};
-  if (P.hit) items.push(it("attacker", hs, c.d(T.std), [{ transform: tf(P.hit), opacity: 1 }, { transform: tf(P.away || P.hit), opacity: 0 }], E.out));
-  if (b.from != null && b.to != null)
-    items.push(it("ghost", hs + (c.skipping ? 0 : c.d(T.ghostDelay)), c.d(T.ghostDrain), [{ transform: "scaleX(" + r2(b.from) + ")" }, { transform: "scaleX(" + r2(b.to) + ")" }], E.inout, { keep: true }));
-  return ph("contact", items, cues, { hook: "contact" });
-}
-KINDS.hit = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase, contactHit],
-  merge: function (a, b) {   /* hits in the same moment are one hit: one stop, one shake, one pop (§3.9) */
-    if (a.side !== b.side) return false;
-    a.dmg = (a.dmg || 0) + (b.dmg || 0);
-    if (b.to != null) a.to = b.to;
-    if (a.from == null && b.from != null) a.from = b.from;
-    return true;
-  } };
-
 /* §3.9 life gain: no stop, no shake — the fill tweens 220 ms and a pop reads +N. */
 KINDS.lifegain = { lane: "q", hooks: ["contact", "commit"], phases: [function (b, c) {
   var T = c.T, E = c.E, items = [], n = Math.max(1, b.n || 1);
@@ -422,16 +398,6 @@ KINDS.lifegain = { lane: "q", hooks: ["contact", "commit"], phases: [function (b
   items.push(it("ghost", 0, c.d(T.std), kf(), E.inout, { keep: true }));
   if (!c.rm) items.push(it("pop", 0, c.f(720), popKf(Math.min(1.05 + .04 * n, 1.4), 28), E.out));
   return ph("gain", items, [], { hook: "contact" });
-}] };
-
-/* §3.10 prevention: no stop, no shake, no number — a pale ring and a word. 700 ms. */
-KINDS.prevent = { lane: "q", hooks: ["contact", "commit"], phases: [function (b, c) {
-  var items = [], E = c.E;
-  items.push(it("flash", 0, c.rm ? c.fade() : c.f(c.T.std), fadeKf(.5, 0), E.out));
-  items.push(it("word", 0, 700, c.rm ? [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1, offset: .75 }, { opacity: 0 }] :
-    [{ transform: "translate3d(0,10px,0) scale(.7)", opacity: 0 }, { transform: "translate3d(0,0,0) scale(1.05)", opacity: 1, offset: .3 },
-     { transform: "translate3d(0,-8px,0) scale(1)", opacity: 1, offset: .75 }, { transform: "translate3d(0,-20px,0) scale(1)", opacity: 0 }], E.out));
-  return ph("prevent", items, [cue(0, "block"), cue(120, "prevent")], { hook: "contact" });
 }] };
 
 /* §3.7 go again: the attack nudges up, a chip pops, a ring leaves the pip, the pip refills. 600 ms. */
@@ -556,10 +522,11 @@ KINDS.start = { lane: "q", hooks: ["commit"], skipCap: 300, phases: [
    (review 2026-11-28 #4; it was .72, which hid the position the game was lost or won on) */
 var KO_DIM = .58;
 
-/* §3.18 the KO: lethal hit-stop (total stillness), then dawn. 1020 ms after contact + the result hold. */
+/* §3.18 the KO: lethal hit-stop (total stillness), then dawn. 1020 ms after contact + the result hold. `after`: the blow has already been seen
+   (the table's `lethal` beat, ui/strike.js), so the dawn comes with no second blow: no stop, no shake, no hit sound. */
 KINDS.ko = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase,
   function (b, c) {
-    var T = c.T, E = c.E, P = b.pose || {}, items = [], cues = [cue(0, "hit7", { gain: 1 })];
+    var T = c.T, E = c.E, P = b.pose || {}, items = [], cues = b.after ? [] : [cue(0, "hit7", { gain: 1 })];
     if (c.rm) {
       items.push(it("flash", 0, c.fade(), fadeKf(.9, 0), "linear"));
       items.push(it("dim", 0, 0, fadeKf(0, KO_DIM), "linear", { keep: true }));
@@ -568,9 +535,9 @@ KINDS.ko = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase,
       cues.push(cue(120, "ko"));
       return ph("contact", items, cues, { hook: "contact" });
     }
-    var hs = c.hs(T.hitstopKo);
+    var hs = b.after ? 0 : c.hs(T.hitstopKo);
     items.push(it("flash", 0, c.f(140), fadeKf(.9, 0), E.out));
-    items.push(it("world", hs, c.f(KO_SHAKE.dur), shakeKeyframes(KO_SHAKE), "linear"));
+    if (!b.after) items.push(it("world", hs, c.f(KO_SHAKE.dur), shakeKeyframes(KO_SHAKE), "linear"));
     if (b.from != null && b.to != null)
       items.push(it("ghost", hs, c.d(T.ghostDrain), [{ transform: "scaleX(" + r2(b.from) + ")" }, { transform: "scaleX(" + r2(b.to) + ")" }], E.inout, { keep: true }));
     if (P.loser) items.push(it("loser", hs, c.d(520), [{ transform: tf(P.loser), opacity: 1 }, { transform: tf({ x: P.loser.x, y: P.loser.y + 90, s: P.loser.s, r: 6 }), opacity: 0 }], E["in"], { keep: true }));
@@ -582,7 +549,7 @@ KINDS.ko = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase,
   },
   function (b, c) { return holdPhase("result", c.hold("result"), RESULT_LOCK); }] };
 
-/* a thing said with nothing to fly (NO DAMAGE, blocked): its notice goes up in its turn (`begin`) and the next waits a short breath */
+/* a thing said with nothing to fly (an attack of 0 that nothing had to stop): its notice goes up in its turn (`begin`) and the next waits a short breath */
 KINDS.tell = { lane: "q", hooks: ["commit"], phases: [function (b, c) { return holdPhase("tell", c.skipping ? 0 : c.d(260)); }] };
 
 /* A HERO BECOMES ANOTHER CARD (J197, user, 2026-12-22: "a dramatic announcement whenever arakni changes forms"; CR 8.5.25): the table goes dark,
@@ -635,6 +602,7 @@ KINDS.move = { lane: "q", hooks: ["mutate", "commit"], phases: [function (b, c) 
   return ph("flip", items, []);
 }] };
 
+if (STRIKE) Object.assign(KINDS, STRIKE.kinds({ it: it, ph: ph, cue: cue, fadeKf: fadeKf, shakeSpec: shakeSpec, shakeKeyframes: shakeKeyframes, hitstopFor: hitstopFor, hitCue: hitCue, KO_SHAKE: KO_SHAKE }));
 var KIND_NAMES = Object.keys(KINDS);
 
 /* THE PURE PLANNER: beat -> phases, no DOM and no clock. Drills call this. */
@@ -706,7 +674,7 @@ function create(opts) {
   if (rmOpt === undefined) { try { rmOpt = G.matchMedia ? function () { return G.matchMedia("(prefers-reduced-motion: reduce)").matches; } : false; } catch (e) { rmOpt = false; } }
   var sp = speedOf(opts.speed), spArg = opts.speed, linger = opts.linger == null ? null : +opts.linger;
 
-  var queue = [], cur = null, runs = [], kickTimer = null, accel = false, flushing = false, disposed = false, idleWaiters = [], seq = 0, willLive = 0;
+  var queue = [], cur = null, runs = [], kickTimer = null, accel = false, flushing = false, spare = null, disposed = false, idleWaiters = [], seq = 0, willLive = 0;
 
   function rm() { return rmSet != null ? rmSet : !!(typeof rmOpt === "function" ? rmOpt() : rmOpt); }
   function audio() { return opts.audio || G.DawnUIAudio || null; }
@@ -751,9 +719,9 @@ function create(opts) {
   function startNext() {
     if (cur || disposed) return;
     if (flushing) {
-      while (queue.length) instant(queue.shift());
+      while (queue.length && !(spare && queue[0].kind === spare)) instant(queue.shift());
       flushing = false; accel = false;
-      checkIdle(); return;
+      if (!queue.length) { checkIdle(); return; }
     }
     var b = queue.shift();
     if (!b) { checkIdle(); return; }
@@ -793,8 +761,8 @@ function create(opts) {
     if (ph_.hook) {
       safe(run.beat[ph_.hook], run.beat, run.beat);
       if (ph_.hook === "contact" && vibrate && !c.rm) {
-        var dmg = run.beat.dmg || (run.beat.kind === "ko" ? 7 : 1);
-        if (run.beat.kind !== "prevent" && run.beat.kind !== "lifegain") vibrate(dmg >= 7 ? [40] : dmg >= 3 ? [20] : [10]);
+        var dmg = run.beat.dmg || (run.beat.kind === "ko" || run.beat.kind === "lethal" ? 7 : 1);
+        if (run.beat.kind !== "prevent" && run.beat.kind !== "lifegain" && !run.beat.after) vibrate(dmg >= 7 ? [40] : dmg >= 3 ? [20] : [10]);
       }
     }
     ph_.items.forEach(function (item) {
@@ -917,11 +885,12 @@ function create(opts) {
     },
     /* skip: what is left of the current beat plays out in --m-fast and the queue advances 40 ms later */
     skip: function () { return skipRun(cur); },
-    /* tapThrough: the current beat is skipped; everything queued lands its state (begin/contact/commit) in order with no motion */
-    tapThrough: function () {
-      var did = false;
+    /* tapThrough: the current beat is skipped; everything queued lands its state (begin/contact/commit) in order with no motion.
+       `keep`: a kind that is still played (the lethal blow, when the page clears the table for the result); what is queued before it lands first */
+    tapThrough: function (keep) {
+      var did = false; spare = keep || null;
       runs.slice().forEach(function (r) { if (r.lane === "now") { dropAnims(r); finish(r); did = true; } });
-      if (cur) { skipRun(cur); did = true; }
+      if (cur && !(spare && cur.beat.kind === spare)) { skipRun(cur); did = true; }
       if (queue.length) { flushing = true; did = true; if (!cur) { if (kickTimer != null) { clrT(kickTimer); kickTimer = null; } startNext(); } }
       return did;
     },
@@ -947,6 +916,7 @@ function create(opts) {
     warm: function (beat) { warm(beat); },
     depth: function () { return queue.length + (cur ? 1 : 0); },
     running: function () { return cur ? cur.beat.kind : null; },
+    next: function () { return queue.length ? queue[0].kind : null; },
     tokens: function () { return { T: T, E: E }; },
     dispose: function () {
       disposed = true;

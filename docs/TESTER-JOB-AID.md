@@ -58,11 +58,15 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 45 | (v9.03, your card-name idea) Play any game and look at your hand without tapping anything. | You can read every card's **name** (above it) and **type** (under it) at arm's length. Cards you can play have a green frame. Swiping the hand sideways still feels smooth. Tap a card: its whole name shows on a plate above it. | v9.03 |
 | 46 | (v9.04, your small-touches list) On your iPhone: open the game, press and hold a title button for a second, then start a game and open the menu a few times. Concede shows the most of the table behind it (you can still back out). | The name rises and a thin gold line opens under it. The button dips and a soft gold band crosses it. The menu springs up smoothly and the table behind it is **blurred**, not only darker. Nothing stutters, and the phone does not get warm on the title. |
 | 47 | (v9.05, Gem's sideboard plan) Pick **Bravo** against **Blaze** and open his **Sideboard**. Tap **Use it** in the Recommended board, play a few turns, and tap the Coach when Blaze hits you with arcane damage. | The box names four pieces to wear and the wins with and without. In the game the Coach tells you to **pay** to stop the arcane damage when you hold a blue card, not to take it. | v9.05 |
+| 48 | (v9.06, the hit) Play one whole game against the computer and watch the middle of the table when attacks land. Better still, hand the phone to someone who has never played and ask them what just happened. | A **hit**: a red number with a slash, on the side that was hit, and it flies into the life total. A **full block**: the number breaks on a **shield**. **Prevented**: a pale ring. The **last hit** of the game fills the table in gold (red edge if you lost) before the result. Bigger hits look bigger. | v9.06 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **The hit (v9.06): the life total waits for the number (2026-12-23)** — it drops when the flying number lands, about half a second after the blow, so you can see the old total, the damage and the new total
+  in turn. A hit takes a little over a second (it was about the same before). Tap to skip still works. CEO default, you may overrule (the other choice: the total drops at once and the number flies after).
 
 - **Gem's sideboard plan: what was taken (2026-12-23)** — The game recommends **26 boards**, all equipment, only against Blaze and Iyslander, and only where the computer won more with them at both playing strengths. Left out: Gem's other picks.
   Some lost games when measured (Arakni and Dash in arcane gear against Iyslander), the rest were too close to call. The computer opponent does **not** sideboard yet. CEO default, you may overrule.

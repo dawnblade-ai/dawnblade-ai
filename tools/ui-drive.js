@@ -29,6 +29,9 @@
              to docs/crescendo/mockups/mat-1-*.html / mat-2-*.html by data-b name (skipped with a LOUD note while those files are absent).
              --only mat also runs the 4x-CPU pan frame budget (Chromium).
    FEEL      (--only feel) THE SMALL TOUCHES (ui/feel.css): the arrival, the detent, the menu, the pulse, the knock; and all of it with motion off
+   HIT       (--only hit) FOLLOW THE NUMBER (ui/strike.js): a hit, a full block, a prevented hit and the lethal blow, each stopped where it is read
+             and measured (its own picture, on the table, on the right side, sized by the damage, nothing left after), again with motion off,
+   HITGAME   (--only hitgame) one whole game: every drop of a life total answers the number before it, and the last blow is seen before the result.
    FULL      (--only full) THE WHOLE SCREEN (ui/fullscreen.js). Chromium: the title's button and the menu's row at a table go in and out
              for real, a reload is taken back by the first tap, leaving is remembered, and a table that gains the browser's bars (393x660 to
              393x852 mid-game) still fills the screen with nothing off it. WebKit (an iPhone): the three steps instead, every line inside
@@ -36,7 +39,7 @@
    HAND      (--only hand) THE HAND'S WORDS (ui/card.js handWords): every card on the rail says its name above it and its type (or zone) on its
              bottom edge, in the loaded serif, 11 px or more, inside the tray and clear of its neighbours and its own numbers; a selected card's
              name is on the plate instead, whole and on the screen; every name every deck prints fits the two lines (NAME_CUT lists the rest).
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|hand|arena|coach|quickpay|tune|full|states|play|playrx|mat|targets|channel]
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|hand|hit|hitgame|arena|coach|quickpay|tune|full|states|play|playrx|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                  @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat @fontsource-variable/noto-serif
@@ -658,6 +661,103 @@ async function runHand(pw, browser, engine, vp, opts){
     if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `hand-${engine}-${vp[0]}x${vp[1]}.png`) });
     await a.context.close();
   } catch(e){ res.bad.push("hand drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
+/* THE HIT (V3, ui/strike.js): FOLLOW THE NUMBER. One live table with a blocked attack on the chain; each of the four outcomes is told to it and stopped at the
+   moment it is read, and what stands there is measured: on the table, clear of the life totals and the tray, on the right side, each unlike the
+   others, and nothing left after. Then one whole game of the real page, fast: the life total drops when the number lands and never before, and
+   the last blow is seen before the result covers it (it never was before v9.06: the result page cleared the table's queue with the blow in it) */
+const FAST = `(()=>{window.__K=.02;const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st(f,(ms||0)*window.__K,...a);const an=Element.prototype.animate;Element.prototype.animate=function(k,o){const q=window.__K;if(o&&typeof o==="object")o={...o,duration:o.duration*q,delay:(o.delay||0)*q};return an.call(this,k,o);};})()`;
+const HIT_VP = process.env.UI_VP ? VIEWPORTS : [[375, 548], [393, 852]];
+const HIT_CASES = ["hit1", "hit4", "hit9", "mine", "effect", "deflect", "prevent", "win", "fall"];
+async function runHit(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] }, ask = (ok, msg) => { if(!ok) res.bad.push("hit: " + msg); };
+  try {
+    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?hero=kayo&foe=dorinthea&seed=7&first=0", errors, true, FAST), P = a.page;
+    await P.waitForSelector(".stage .bout", { timeout: 30000 });
+    const step = () => P.evaluate(() => { const s = DawnUIApp.session(), st = s.state(), d = DawnUIApp.director(), n = i => (st.sides[i].blockH || []).length + (st.sides[i].blockG || []).length;
+      if(st.over) return "over"; if(d.depth()) return ""; if(st.pend && n(0) + n(1) && document.querySelector(".wall:not(.anchor) .cd")) return "wall";
+      if(DawnJudge.waitingOn(st) === 0){ const m = DawnSparring.act(st, 0, {}); if(m) s.submit(m); } return ""; });
+    let at = ""; for(const t0 = Date.now(); !at && Date.now() - t0 < 25000; ){ at = await step(); if(!at) await P.waitForTimeout(40); }
+    if(at !== "wall") throw new Error("no attack was ever blocked in the seeded game");
+    await P.waitForTimeout(400);
+    for(const still of [false, true]){
+    if(still) await P.emulateMedia({ reducedMotion: "reduce" });
+    const seen = {}, bad0 = res.bad.length;
+    for(const c of HIT_CASES) seen[c] = await P.evaluate(async c => {
+      const st = DawnUIApp.session().state(), d = DawnUIApp.director(), L = document.querySelector(".an-layer"), def = (st.sides[0].blockH || []).length + (st.sides[0].blockG || []).length ? 0 : 1, sd = st.sides[def];
+      const wall = sd.hand.filter(x => (sd.blockH || []).includes(x.uid)).concat(sd.gear.filter(x => (sd.blockG || []).includes(x.uid)));
+      const base = { attacker: st.pend.card, wall, power: 7, stopped: 3, source: st.pend.card.name, line: { sub: st.pend.card.name } }, side = 1;
+      const what = { hit1: { kind: "hit", side, dmg: 1 }, hit4: { kind: "hit", side, dmg: 4 }, hit9: { kind: "hit", side, dmg: 9 }, mine: { kind: "hit", side: 0, dmg: 5 }, effect: { kind: "hit", side, dmg: 2, attacker: null, wall: null },
+        deflect: { kind: "tell", seat: def, stopped: 8, slab: { label: "NO DAMAGE", line: "BLOCKED", seat: def } }, prevent: { kind: "prevent", side, power: 4 }, win: { kind: "ko", side: 1, winner: 0, dmg: 6 }, fall: { kind: "ko", side: 0, winner: 1, dmg: 6 } }[c];
+      window.__K = .3; document.querySelectorAll(".wall:not(.anchor) .cd").forEach(e => { e.style.visibility = "hidden"; });
+      let done = 0, began = 0; const life = [], q = d.enqueue; d.enqueue = b => { const g = b.contact; b.contact = function(x){ began = 1; window.__K = 12; if(g) return g.call(b, x); }; return q.call(d, b); };
+      const ly = DawnUILayout.create(() => document.querySelector(".stage"), 0, new Map());
+      DawnUIAnnounce.createAnnouncer({ director: d, viewer: 0, view: { names: ["Kayo", "Dorinthea"] }, layer: L, layout: ly, size: { w: L.clientWidth, h: L.clientHeight }, onLand(){ done = 1; }, onContact(x, b){ life.push(b.dmg); } })
+        .play([{ from: .8, to: .4, ...base, ...what }]);
+      d.enqueue = q;
+      const raf = () => new Promise(f => requestAnimationFrame(f)); for(let i = 0; i < 240 && !began && !done; i++) await raf(); await raf();
+      /* stopped where it is read: from the blow on, time runs twelve times slower (a first paint in this WebKit can take 250 ms), and every picture is set to 200 ms after it */
+      const an = document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest(".an-layer,.world,.stage")); an.forEach(x => { x.pause(); x.currentTime = (c === "win" || c === "fall" ? 200 : 240) * 12; }); await raf();
+      const box = e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, o: +getComputedStyle(e).opacity, t: e.textContent }; }, of = s => [...L.querySelectorAll(s)].map(box);
+      const out = { num: of(".sk-num"), slash: of(".sk-slash"), shield: of(".sk-shield"), ring: of(".sk-ring"), word: of(".sk-word"), edge: of(".sk-edge"), wall: of(".sk-wall"), lifeBefore: life.length,
+        moves: an.filter(x => /\bsk\b/.test(x.effect.target.className)).filter(x => new Set(x.effect.getKeyframes().map(k => k.transform)).size > 1).length,
+        bout: box(document.querySelector(".stage .bout")), world: box(document.querySelector(".world")), layer: box(L), atk: box(document.querySelector('[data-b="attack"]')), lives: [...document.querySelectorAll(".side .life")].map(box) };
+      window.__K = .3; an.forEach(x => x.play()); d.skip(); for(const t0 = performance.now(); !done && performance.now() - t0 < 10000; ) await raf(); await raf();   /* a skip that comes late waits the slowed beat out */
+      out.life = life; out.left = L.querySelectorAll(".sk,.sk-wall").length; window.__K = .02; return out;
+    }, c).catch(e => ({ err: String(e.message).split("\n")[0] }));
+    for(const c of HIT_CASES){ const s = seen[c]; if(s.err){ ask(false, c + ": " + s.err); continue; }
+      const mid = b => b.x + b.w / 2, half = s.layer.x + s.layer.w / 2, tray = s.world.y + s.world.h, mine = c === "mine" || c === "fall", n = s.num[0], on = b => b.x >= s.layer.x - 1 && b.x + b.w <= s.layer.x + s.layer.w + 1 && b.y + b.h <= tray + 1;
+      ask([s.slash.length, s.shield.length, s.ring.length, s.word.map(w => w.t).join()].join("/") === { effect: "0/0/0/", deflect: "0/1/0/Blocked", prevent: "0/0/1/Prevented", win: "2/0/0/Lethal", fall: "2/0/0/Lethal" }[c] || (/^hit|mine/.test(c) && s.slash.length === 2 && !s.shield.length && !s.ring.length && !s.word.length), c + " does not draw its own picture");
+      ask(s.left === 0, c + " left " + s.left + " pieces on the table");
+      ask(!!n && n.h >= 40 && on(n), c + ": the number is off the table: " + JSON.stringify(n)); if(!n) continue;
+      if(c !== "deflect") ask(n.y >= s.bout.y + s.bout.h - 1 - (c === "win" || c === "fall" ? n.h * .2 : 0), c + ": the number stands on the life totals");
+      if(/^hit|effect|prevent/.test(c)) ask(mid(n) > half, c + ": their wound is on your side"); if(c === "mine") ask(mid(n) < half, "your wound is on their side");
+      s.word.forEach(w => ask(on(w) && w.h >= 18, c + ": the word is off the table: " + JSON.stringify(w)));
+      if(c === "deflect"){ const b = s.shield[0]; ask(on(b) && b.o > .9 && b.t === "8", "the shield is off the table or says " + b.t); ask(mid(b) > mid(s.atk), "the shield is behind the attack"); ask(s.num.length === 2 && s.num.every(x => x.t === "7"), "the broken number is not the attack's"); ask(s.wall.length > 0 && s.wall.every(on), "the blockers are not standing"); }
+      ask((s.edge.length === 1) === (mine || c === "win"), c + ": the edge of the page says the wrong thing");
+      const hits = /deflect|prevent/.test(c) ? 0 : 1; ask(s.life.length === hits, `${c}: the life total was let go ${s.life.length} times`); if(!still) ask(s.lifeBefore === 0, c + ": the life total moved before the number reached it");
+      if(still) ask(s.moves === 0, c + ": " + s.moves + " picture(s) move with motion off");
+    }
+    if(still) res.bad = res.bad.map((b, i) => i >= bad0 ? b + " (motion off)" : b);
+    if(res.bad.length === bad0){ const h = k => seen[k].num[0].h; ask(h("hit1") < h("hit4") && h("hit4") < h("hit9") && h("hit9") < h("win"), "size does not follow the damage: " + ["hit1", "hit4", "hit9", "win"].map(h)); res.notes.push(still ? "motion off: nothing moves" : "numbers " + ["hit1", "hit4", "hit9", "win"].map(k => Math.round(h(k))).join(" < ") + " px"); }
+    }
+    await a.context.close();
+  } catch(e){ res.bad.push("hit drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+async function runHitGame(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] }, ask = (ok, msg) => { if(!ok) res.bad.push("hit game: " + msg); };
+  try {
+    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?hero=kayo&foe=dorinthea&seed=7&first=0", errors, true, FAST), P = a.page;
+    await P.waitForSelector(".stage .bout", { timeout: 30000 });
+    /* one observer for the pictures and the life totals, so what came first is known without a clock; and the last blow runs at its real speed */
+    await P.evaluate(() => { const L = document.querySelector(".an-layer"), log = window.__sk = [], lives = () => [...document.querySelectorAll(".side .life")].map(e => parseInt(e.textContent, 10)).join(); let was = lives(), open = null, k = .02, end = false;
+      Object.defineProperty(window, "__K", { get(){ try { end = end || !!DawnUIApp.session().state().over; } catch(e){} return end ? 1 : k; }, set(v){ k = v; } });
+      const mo = new MutationObserver(ms => { for(const m of ms){ if(m.target !== L){ const n = lives(); if(n !== was){ log.push({ life: n, was }); was = n; } continue; }
+        for(const e of m.addedNodes) if(e.classList && e.classList.contains("sk")){ if(!open) log.push(open = { cls: [], t: [] }); open.cls.push(e.className); open.t.push(e.textContent); }
+        if(open && !L.querySelector(".sk")) open = null; } }); mo.observe(L, { childList: true }); mo.observe(document.querySelector(".stage .bout"), { childList: true, characterData: true, subtree: true });
+      window.__seen = 0; let t = performance.now(); (function f(){ const n = performance.now(), e = L.querySelector(".sk-num.dawn"), w = document.querySelector('[data-b="word"]'); if(e && +getComputedStyle(e).opacity > .9 && !(w && +getComputedStyle(w).opacity > .05)) window.__seen += n - t; t = n; requestAnimationFrame(f); })(); });
+    let over = false; for(const t0 = Date.now(); !over && Date.now() - t0 < 60000; ){
+      over = await P.evaluate(() => { const s = DawnUIApp.session(), st = s.state(); if(st.over) return !!document.querySelector('[data-b="word"]') && !DawnUIApp.director().depth(); if(!DawnUIApp.director().depth() && DawnJudge.waitingOn(st) === 0){ const m = DawnSparring.act(st, 0, {}); if(m) s.submit(m); } return false; });
+      if(!over) await P.waitForTimeout(15); }
+    ask(over, "the game never reached its result");
+    const { log, ms } = await P.evaluate(() => ({ log: window.__sk, ms: Math.round(window.__seen) })), is = (e, c) => !!e.cls && e.cls.some(x => x.split(" ").includes(c)), n = e => parseInt(e.t.find(x => /\u2212/.test(x)).slice(1), 10);
+    const hits = log.filter(e => is(e, "sk-num") && e.t.some(x => /\u2212/.test(x))), blocks = log.filter(e => is(e, "sk-shield")), last = hits.filter(e => is(e, "dawn"));
+    ask(hits.length >= 4 && blocks.length >= 1, `the seeded game should hit and be blocked: ${hits.length} hits, ${blocks.length} full blocks`);
+    /* every drop of a life total answers the picture before it, by exactly its number; a full block or a prevented hit is answered by none */
+    let drops = 0; log.forEach((e, i) => { if(!e.life) return; const x = e.was.split(",").map(Number), y = e.life.split(",").map(Number), d = Math.max(x[0] - y[0], x[1] - y[1]); if(d <= 0) return; drops++;
+      const pic = log.slice(0, i).reverse().find(q => q.cls); ask(!!pic && hits.includes(pic) && n(pic) === d, `a life total went down ${d} (${e.was} to ${e.life}) under the picture ${pic ? pic.t.join(" ") : "of nothing"}`); });
+    ask(drops === hits.length, `${hits.length} hits were drawn and ${drops} drops of life were seen`);
+    ask(last.length === 1 && hits[hits.length - 1] === last[0], `the lethal blow was drawn ${last.length} times`);
+    ask(ms >= 400, `the lethal blow stood in the open for ${ms} ms before the result covered it`);
+    ask(await P.evaluate(() => document.querySelectorAll(".an-layer .sk").length) === 0, "pieces left under the result");
+    res.notes.push(`${hits.length} hits, ${blocks.length} full blocks, ${log.filter(e => is(e, "sk-ring")).length} prevented, the last blow seen for ${ms} ms`);
+    await a.context.close();
+  } catch(e){ res.bad.push("hit game drive error: " + String(e && e.message || e).split("\n")[0]); }
   errors.forEach(e => res.bad.push(e));
   return res;
 }
@@ -2217,6 +2317,8 @@ async function main(){
       }
       if(want("hand")) for(const vp of VIEWPORTS) report(await runHand(pw, browser, engine, vp, o), "hand");
       if(want("feel")) for(const vp of VIEWPORTS) report(await runFeel(pw, browser, engine, vp, o), "feel");
+      if(want("hit")) for(const vp of HIT_VP) report(await runHit(pw, browser, engine, vp, o), "hit");
+      if(want("hitgame")) report(await runHitGame(pw, browser, engine, HIT_VP[HIT_VP.length - 1], o), "hitgame");
       if(want("arena")) for(const vp of [[375, 548], [390, 699], [393, 852]]) report(await runArena(pw, browser, engine, vp, o), "arena");
       if(want("coach")) for(const vp of [[375, 548], [375, 667], [393, 852]]) report(await runPracticeCoach(pw, browser, engine, vp, o), "coach");
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");
