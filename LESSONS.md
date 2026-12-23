@@ -15357,3 +15357,5 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **Read the life numeral at the director's pace.** The number waits for the hit to land, so a drive that plays faster than the beats sees no life lost in 100 moves and calls it a bug.
 - **Already failing on the released v9.03, not touched here:** `ui-flow-drive --only boxes` F3 peek at 375x548 and F8 menu (old mockups: the menu has gained rows), and `ui-circuit-drive --only flows` daily-loss (the list predates "Review the game"). Run the same command on the release before calling one of these yours.
 - **A box read while a sheet is still springing up is a few pixels off.** Wait for `feel-rise` to end (`--only modes` does), not for a fixed time.
+- **Is the menu slow, or is the browser?** The Linux WebKit takes one 100 to 250 ms frame to paint a sheet for the first time, on v9.03 as with the feel, with the blur, the drift and the wash on or off. Measured from the tap: on screen at rest after 227 ms (v9.03) and 331 ms (the 220 ms spring),
+  medians of 5, table, 393x660. Compare with the release before blaming the newest effect.

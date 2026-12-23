@@ -905,6 +905,7 @@ async function runFull(pw, browser, engine, vp, opts){
   const boxes = (P, sel) => P.evaluate(sel => { const out = [], R = [...document.querySelectorAll(sel)].map(e => [e.dataset.b || e.className, e.getBoundingClientRect()]);
     R.forEach(([n, r], i) => { if(r.width < 44 || r.height < 44) out.push(n + " is " + r.width + "x" + r.height); if(r.left < 0 || r.right > innerWidth + .5 || r.top < 0) out.push(n + " is off the screen");
       R.slice(i + 1).forEach(([m, q]) => { if(Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) out.push(n + " over " + m); }); }); return R.length ? out : ["nothing at " + sel]; }, sel);
+  const landed = P => P.waitForFunction(() => !document.getAnimations().some(x => x.animationName === "feel-rise"), null, { timeout: 5000 });   /* a sheet springs up (ui/feel.css): judged where it lands, however late its first frame is */
   const is = (P, on) => P.waitForFunction(on => !!document.fullscreenElement === on && DawnUIFull.state() === (on ? "on" : "off"), on, { timeout: 4000 }).then(() => true, () => false);
   const kept = P => P.evaluate(() => localStorage.getItem("dawnui.full"));
   const shot = async (P, n) => { if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `full-${n}-${engine}-${vp.join("x")}.png`) }); };
@@ -921,7 +922,7 @@ async function runFull(pw, browser, engine, vp, opts){
       ask(await kept(P) === "0" && await P.getAttribute(T("row-full"), "aria-pressed") === "false", "leaving by the browser's own way was not heard");
       await P.click(T("menu-close")); await P.waitForTimeout(200); ask(await is(P, false), "a later tap dragged the player back in");
       P = await open("?hero=bravo&foe=fai&seed=7&first=0&pace=0" + UNASKED); await P.click(T("hub-left")); await P.waitForSelector(T("row-full"));
-      (await boxes(P, ".mn .mrow:not(.sp)")).forEach(x => res.bad.push("MENU: " + x)); await shot(P, "menu");
+      await landed(P); (await boxes(P, ".mn .mrow:not(.sp)")).forEach(x => res.bad.push("MENU: " + x)); await shot(P, "menu");
       await P.click(T("row-full")); ask(await is(P, true), "MENU: the row did not fill the screen"); await P.click(T("menu-close")); await P.waitForTimeout(200);
       await (await a.context.newCDPSession(P)).send("Emulation.setDeviceMetricsOverride", { width: vp[0], height: vp[1] + 192, deviceScaleFactor: 2, mobile: true }); await P.waitForTimeout(500);   /* what the browser's bars give back (a window that is really full refuses setViewportSize) */
       const g = await P.evaluate(() => { const st = document.querySelector(".stage").getBoundingClientRect(), hub = document.querySelector('.hub [data-b="primary"]').getBoundingClientRect(), all = [...document.querySelectorAll('.stage .bout, .stage .hub, .stage [data-b="tray"]')].map(e => e.getBoundingClientRect());
@@ -929,7 +930,7 @@ async function runFull(pw, browser, engine, vp, opts){
       ask(g.gap < 1 && g.off === 0 && g.scroll <= 0 && g.low >= 0 && g.low < 80, "TABLE: grown to full screen, the board does not fill it " + JSON.stringify(g)); await shot(P, "table");
       res.notes.push("in, out, kept, taken back by a tap; the grown table fills " + (vp[1] + 192));
     } else {
-      await P.tap(T("full")); await P.waitForSelector(T("full-sheet")); await P.waitForTimeout(400); await shot(P, "steps");
+      await P.tap(T("full")); await P.waitForSelector(T("full-sheet")); await landed(P); await P.waitForTimeout(400); await shot(P, "steps");
       (await boxes(P, ".fsg button")).forEach(x => res.bad.push("STEPS: " + x));
       const cut = await P.evaluate(() => [...document.querySelectorAll(".fsg b, .fsg small, .fsg p, .fsg h2, .fsg h3")].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline").map(e => e.textContent)); ask(!cut.length, "STEPS: cut " + cut);
       ask(await P.locator(".fsg li").count() === 3, "STEPS: not three steps");
