@@ -47,11 +47,15 @@ function cdnFetch(href){
 }
 
 /* the font files a Google Fonts stylesheet names (url(https://fonts.gstatic.com/...)), without duplicates. Pure (test/sw.test.js).
-   The page asks for them only after the CSS arrives, before this worker controls it: without this an offline second visit has no fonts. */
+   The page asks for them only after the CSS arrives, before this worker controls it: without this an offline second visit has no fonts.
+   Google names every alphabet it holds (Greek, Cyrillic, Vietnamese ...) as a face of its own with a unicode-range, and a page downloads only
+   the ones it draws. The game is in English, so only a face that holds the basic letters is kept, or one that says no range. */
 function fontsOf(css){
-  const out = [], re = /url\((["']?)(https:\/\/fonts\.gstatic\.com\/[^"')\s]+)\1\)/g;
-  let m;
-  while((m = re.exec(css))) if(out.indexOf(m[2]) < 0) out.push(m[2]);
+  const out = [];
+  String(css).split("@font-face").slice(1).forEach(face => {
+    const range = /unicode-range:([^;}]*)/i.exec(face), m = /url\((["']?)(https:\/\/fonts\.gstatic\.com\/[^"')\s]+)\1\)/.exec(face);
+    if(m && (!range || /U\+0000-00FF/i.test(range[1])) && out.indexOf(m[2]) < 0) out.push(m[2]);
+  });
   return out;
 }
 

@@ -5,6 +5,7 @@
 - **Tap a card** and its whole name moves to a plate above the row, in the same serif.
 - From the same mockup: the small line on the big button ("Next: Damage step") is in a plainer, larger letter, and the two corner buttons wear a thin brass rim.
 - The big card that shows what was just played never covers its banner: on a short phone it is a little smaller.
+- **A lighter first visit:** the offline copy keeps only the Latin letters of each font. It was also storing Greek, Cyrillic and Vietnamese, which the game never draws.
 - `tools/ui-drive.js --only hand` holds it: in both browsers at four sizes, every card's words are inside the row, clear of each other and of the numbers, and all 377 names the decks print are tried in the real box.
 
 ## v9.02 — full screen

@@ -38,6 +38,11 @@ test("the font files a Google Fonts stylesheet names are read for the precache",
     "@font-face{src:url(https://fonts.gstatic.com/s/caveat/v18/a.woff2)}@font-face{src:url(https://evil.example/c.woff2)}";
   assert.deepEqual(sw.fontsOf(css), ["https://fonts.gstatic.com/s/caveat/v18/a.woff2", "https://fonts.gstatic.com/s/x/b.woff2"]);
 });
+test("only the alphabet the game is written in is kept for offline play", () => {
+  const face = (f, r) => "/* x */\n@font-face {\n  font-family: 'Noto Serif';\n  src: url(https://fonts.gstatic.com/s/notoserif/v33/" + f + ".woff2) format('woff2');\n  unicode-range: " + r + ";\n}\n";
+  const css = face("cyr", "U+0301, U+0400-045F, U+0490-0491") + face("ext", "U+0100-02BA, U+1E00-1E9F") + face("lat", "U+0000-00FF, U+0131, U+2000-206F");
+  assert.deepEqual(sw.fontsOf(css), ["https://fonts.gstatic.com/s/notoserif/v33/lat.woff2"]);
+});
 
 test("the cache is keyed by APP_VER (stamped from index.html)", () => {
   const ver = /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"))[1];
