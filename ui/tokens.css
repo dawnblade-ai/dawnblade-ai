@@ -69,6 +69,7 @@
   --f-text:    'Spline Sans', -apple-system, 'Helvetica Neue', sans-serif;
   --f-mono:    'Spline Sans Mono', ui-monospace, 'SF Mono', monospace;
   --f-hand:    'Caveat', 'Bradley Hand', cursive;   /* the pad ONLY */
+  --f-card:    'Noto Serif', Georgia, 'Times New Roman', serif;   /* the hand's names and types ONLY (the 87.5% cut: set font-stretch beside it) */
 
   --t-life:    800 34px/34px var(--f-display);   /* bout numerals, tabular */
   --t-announce:800 30px/32px var(--f-display);   /* uppercase, +0.02em      */
@@ -134,9 +135,10 @@
   /* ==== LAYOUT BANDS (px) — 393 x 660 visible Safari ==== */
   --h-bout: 56px;
   --h-half: 100px;     /* each player half (their side, your side) */
-  --h-hand: 134px;     /* hand row (card + 6 top lift room + 16)   */
+  --h-hand: 150px;     /* hand row: 5 lift + the name (--hn) + 1 + the card + 8 for its type */
+  --hn: 24px;  --hn-size: 12px;  --hfoot: 8px;   /* two lines of a card's name above it; the type's room under it */
   --h-hub:  68px;      /* the hub (primary button lane)            */
-  /* centre = 100dvh - safe-t - bout - half*2 - hand - hub - safe-b  = 202 at 393x660 */
+  /* centre = 100dvh - safe-t - bout - half*2 - hand - hub - safe-b  = 186 at 393x660 */
 
   /* ==== THE CARD OBJECT: width x height at every place it appears (w/h = 0.716) ==== */
   --cw-hand: 80px;     --ch-hand: 112px;
@@ -183,7 +185,8 @@
 @media (max-width: 379px) {
   :root {
     --gut: 8px;
-    --h-bout: 52px; --h-half: 84px; --h-hand: 116px; --h-hub: 62px;   /* centre = 150 */
+    --h-bout: 52px; --h-half: 84px; --h-hand: 135px; --h-hub: 62px;
+    --hn: 23px;  --hn-size: 11px;
     --cw-hand: 70px;  --ch-hand: 98px;
     --cw-mat: 48px;   --ch-mat: 67px;
     --cw-chain: 92px; --ch-chain: 128px;
@@ -205,7 +208,8 @@
 @media (min-width: 414px) {
   :root {
     --gut: 12px;
-    --h-bout: 60px; --h-half: 112px; --h-hand: 148px; --h-hub: 72px;  /* centre = 236 at 740 */
+    --h-bout: 60px; --h-half: 112px; --h-hand: 168px; --h-hub: 72px;  /* centre = 216 at 740 */
+    --hn: 26px;  --hn-size: 13px;
     --cw-hand: 92px;  --ch-hand: 128px;
     --cw-mat: 64px;   --ch-mat: 89px;
     --cw-chain: 130px; --ch-chain: 182px;
@@ -222,17 +226,24 @@
   }
 }
 
+/* ---- SHORT (the compact band, under 600 design px: 375x548 in Safari): the hand's names are worth more than 5 px of the chain card ---- */
+@media (min-width: 340px) and (max-width: 379px) and (max-height: 572px) {
+  :root { --h-hand: 129px; --hn: 22px; --hfoot: 7px; --cw-chain: 88px; --ch-chain: 123px;   /* centre = 137 */
+    --cw-glimpse: 178px; --ch-glimpse: 248px; }   /* the glimpse stands between the banner and the taller hand row */
+}
+@media (min-width: 380px) and (max-width: 413px) and (max-height: 667px) { :root { --cw-glimpse: 226px; --ch-glimpse: 316px; } }
+
 /* ---- Standalone / tall: height >= 760 css px. The MIDDLE grows; halves and hand gain 8 px. ---- */
 @media (min-height: 760px) {
   :root {
     --h-half: calc(var(--h-half-base, 100px) + 8px);
-    --h-hand: calc(var(--h-hand-base, 134px) + 8px);
+    --h-hand: calc(var(--h-hand-base, 150px) + 8px);
     --cw-chain: 128px; --ch-chain: 179px;   /* 393 wide, stage >= 260 px */
   }
 }
-@media (min-height: 760px) and (max-width: 379px) { :root { --h-half-base: 84px;  --h-hand-base: 116px; } }
-@media (min-height: 760px) and (min-width: 380px) and (max-width: 413px) { :root { --h-half-base: 100px; --h-hand-base: 134px; } }
-@media (min-height: 760px) and (min-width: 414px) { :root { --h-half-base: 112px; --h-hand-base: 148px; --cw-chain: 150px; --ch-chain: 209px; } }
+@media (min-height: 760px) and (max-width: 379px) { :root { --h-half-base: 84px;  --h-hand-base: 135px; } }
+@media (min-height: 760px) and (min-width: 380px) and (max-width: 413px) { :root { --h-half-base: 100px; --h-hand-base: 150px; } }
+@media (min-height: 760px) and (min-width: 414px) { :root { --h-half-base: 112px; --h-hand-base: 168px; --cw-chain: 150px; --ch-chain: 209px; } }
 
 /* ---- THE UNIT (README "CEO decisions" 2; FRAMEWORK.md 4.3): 1u = one design px at 393 x 620. ui/boot.js sets --vh;
    the table sheet itself follows the design team's per-band px tokens above, which the box match holds to. ---- */
@@ -252,7 +263,7 @@
 @media (min-width: 900px) and (min-height: 760px) {
   :root {
     --cw-hand: 118px; --ch-hand: 165px;
-    --h-hand: 200px;
+    --h-hand: 214px; --hn: 32px; --hn-size: 15px;
     --stamp: 26px;
   }
 }

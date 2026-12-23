@@ -41,7 +41,9 @@ function create(stage, me, remembered){
     /* THE PILE (ui/notices.js): with older notices still up the card steps down under them, giving up a little of its size where the
        screen is short (`L.under` is the fit the announcer asked for, `L.room` what it is asked with) */
     if(L.under){ const k = L.under.k; return {x: (W() - w * k - pw) / 2, y: L.under.y, w: w * k, h: h * k}; }
-    return {x: (W() - w - pw) / 2, y: tray ? Math.min(y0, tray.y - h - 2) : y0, w, h};
+    /* and never up over the banner (it ends 6 px above y0): where the two leave less than a card, the card gives up the size */
+    const y = tray ? Math.max(y0 - 5, Math.min(y0, tray.y - h - 2)) : y0, k = tray ? Math.min(1, (tray.y - 2 - y) / h) : 1;
+    return {x: (W() - w * k - pw) / 2, y, w: w * k, h: h * k};
   };
   /* THE PAGER (docs/crescendo/MAT.md): the table's boxes live on the table page. While a mat page is settled over it they are
      offscreen, and nothing flies to or from an offscreen box: such a place answers a card-sized box far off the layer (the layer

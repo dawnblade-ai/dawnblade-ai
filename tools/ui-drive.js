@@ -32,10 +32,13 @@
              for real, a reload is taken back by the first tap, leaving is remembered, and a table that gains the browser's bars (393x660 to
              393x852 mid-game) still fills the screen with nothing off it. WebKit (an iPhone): the three steps instead, every line inside
              the sheet, the backup written, and none of it once the page was opened from its icon.
-   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|arena|coach|quickpay|tune|full|states|play|playrx|mat|targets|channel]
+   HAND      (--only hand) THE HAND'S WORDS (ui/card.js handWords): every card on the rail says its name above it and its type (or zone) on its
+             bottom edge, in the loaded serif, 11 px or more, inside the tray and clear of its neighbours and its own numbers; a selected card's
+             name is on the plate instead, whole and on the screen; every name every deck prints fits the two lines (NAME_CUT lists the rest).
+   RUN       node tools/ui-drive.js [--chromium-only] [--verbose] [--find-seed [max]] [--shots <dir>] [--art] [--only t1|hand|arena|coach|quickpay|tune|full|states|play|playrx|mat|targets|channel]
    DEPS      outside the repo, which keeps ZERO dependencies. PAGE_DEPS names the directory (see tools/page.js):
                npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
-                 @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
+                 @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat @fontsource-variable/noto-serif
              tools/page.js's router answers the CDN, the fonts and the art; play.html asks nothing else of the network.
              `playwright` must resolve (NODE_PATH). PW_CHROMIUM names a Chromium binary.
    WEBKIT    require('playwright').webkit with the binary at the pw_run.sh under /opt/pw-webkit/webkit-<build>/ (PW_WEBKIT overrides).
@@ -605,6 +608,55 @@ async function runPracticeCoach(pw, browser, engine, vp, opts){
   return res;
 }
 
+/* THE HAND'S WORDS (user, 2026-12-23: "a crisp serif font with a dark outline and a shadow ... the readability of the cards in hand") */
+const NAME_CUT = ["Cosmo, Scroll of Ancestral Tapestry"];   /* 35 letters: ends in "..." above the card on a phone, whole on the plate */
+async function runHand(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
+  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
+  const W = require("../test/helpers/extract").loadData(), G = require("../engine/game.js"), names = new Set();
+  Object.keys(W.DECKS).forEach(k => { const d = G.parseDeck(W.DECKS[k]); d.deck.concat(d.gear).forEach(e => names.add(e.name)); });
+  try {
+    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?hero=arakni&foe=enigma&seed=v3&first=0&pace=0" + UNASKED, errors, opts.art);
+    const P = a.page; await P.waitForSelector(".cd.hand .hname", { timeout: 15000 }); await P.evaluate(() => document.fonts.ready); await P.waitForTimeout(400);
+    ask(await P.evaluate(() => document.fonts.check("700 12px 'Noto Serif'") && [...document.fonts].some(f => /Noto Serif/.test(f.family) && f.status === "loaded")), "hand: the serif did not load");
+    const read = () => P.evaluate(() => { const box = r => ({ l: r.left, t: r.top, r: r.right, b: r.bottom }), words = e => { const g = document.createRange(); g.selectNodeContents(e); const r = box(g.getBoundingClientRect()); r.t += .3 * parseFloat(getComputedStyle(e).fontSize); return r; };   /* the ink: a capital starts 0.3 em under the font's own box */
+      return { tray: box(document.querySelector('[data-b="tray"]').getBoundingClientRect()), cards: [...document.querySelectorAll(".handrow .cd.hand")].map(c => { const n = c.querySelector(".hname"), t = c.querySelector(".htype,.ztag"), cs = n && getComputedStyle(n);
+        return { is: c.getAttribute("aria-label"), xr: c.classList.contains("xr"), state: c.className, card: box(c.getBoundingClientRect()), name: n && n.textContent, nb: n && words(n), lines: n && Math.round((n.scrollHeight - 2 * parseFloat(cs.paddingTop)) / parseFloat(cs.lineHeight)),
+          px: n && parseFloat(cs.fontSize), fam: n && cs.fontFamily, vis: n && cs.visibility, shade: n && cs.textShadow.split("rgb").length - 1, type: t && t.textContent, tb: t && box(t.getBoundingClientRect()), tpx: t && parseFloat(getComputedStyle(t).fontSize),
+          st: [...c.querySelectorAll(".st")].map(x => box(x.getBoundingClientRect())) }; }) }; });
+    const hits = (p, q) => Math.min(p.r, q.r) - Math.max(p.l, q.l) > 0.5 && Math.min(p.b, q.b) - Math.max(p.t, q.t) > 0.5;
+    const judge = (m, when) => { m.cards.forEach((c, i) => { const w = "hand (" + when + "): " + c.is + ": ";
+        ask(!!c.name && (c.name === c.is || c.is.startsWith(c.name)), w + "says the name \"" + c.name + "\"");
+        ask(c.px >= 11 && /Noto Serif/.test(c.fam) && c.shade >= 9, w + "is not the outlined serif at 11 px or more (" + c.px + " px, " + c.shade + " shadows, " + c.fam + ")");
+        ask(!!c.type && c.tpx >= 11, w + "says no type or zone (" + c.type + ")");
+        if(c.vis !== "hidden" && c.name && !NAME_CUT.includes(c.name)) ask(c.nb.t >= m.tray.t - 0.5 && c.nb.b <= c.card.t + 4, w + "its name is cut by the tray or lies on the card " + JSON.stringify([c.nb, m.tray.t, c.card.t]));
+        if(c.tb) ask(c.tb.b <= m.tray.b + 0.5 && !c.st.some(s => hits(s, c.tb)), w + "its type is cut off or covers a number " + JSON.stringify([c.tb, m.tray.b]));
+        const nx = m.cards[i + 1]; if(nx && c.nb && nx.nb && c.vis !== "hidden" && nx.vis !== "hidden") ask(!hits(c.nb, nx.nb), w + "its name runs into " + nx.is);
+        if(nx && c.tb && nx.tb) ask(!hits(c.tb, nx.tb), w + "its type runs into " + nx.is); }); };
+    const m0 = await read(); judge(m0, "your turn"); ask(m0.cards.length >= 4 && m0.cards.some(c => c.xr), "hand: no hand or no extra playable to judge");
+    ["Attack React", "Defense React", "Action", "Weapon"].forEach(t => ask(m0.cards.some(c => c.type === t), "hand: nothing on this rail says " + t + " (the deal changed?)"));
+    /* a selected card: its name is on the plate, whole, on the screen, clear of the card; its own words step aside */
+    const rd = P.locator(".handrow .cd.hand.ready").first(), who = await rd.getAttribute("aria-label"); await rd.tap(); await P.waitForTimeout(350);
+    const pl = await P.evaluate(() => { const e = document.querySelector('[data-b="peek"] .name'), c = document.querySelector(".handrow .cd.sel"), r = e && e.getBoundingClientRect(), k = c && c.getBoundingClientRect();
+      return e && c ? { t: e.textContent, l: r.left, r: r.right, b: r.bottom, card: k.top, W: innerWidth, own: getComputedStyle(c.querySelector(".hname")).visibility, fam: getComputedStyle(e).fontFamily } : null; });
+    ask(!!pl && pl.t === who && pl.l >= 0 && pl.r <= pl.W && pl.b <= pl.card + 1 && pl.own === "hidden" && /Noto Serif/.test(pl.fam), "hand: the selected card's plate " + JSON.stringify(pl));
+    judge(await read(), "selected"); await rd.or(P.locator(".handrow .cd.sel")).first().tap(); await P.waitForTimeout(250);
+    /* defending: every blocker is lit by its frame, and still reads */
+    const how = await P.evaluate(advanceTo("(st, v) => (st.chain || []).length > 0 && st.step === 'defend' && st.turnPlayer === 1 && !st.prompt && !st.pending && st.sides[0].hand.length >= 3"));
+    if(how !== "ok") res.diffs.push("hand: no defend step in this deal (" + how + ")"); else { await P.waitForTimeout(500); const m1 = await read(); judge(m1, "defending"); ask(m1.cards.some(c => /\bready\b/.test(c.state)), "hand: no blocker is lit"); }
+    /* every name every deck prints, in the real box */
+    const long = await P.evaluate(names => { const e = document.querySelector(".cd.hand:not(.sel) .hname"), was = [e.className, e.textContent], cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight), out = [];
+      names.forEach(n => { e.className = "hname" + DawnUICard.nameFit(n); e.textContent = n; if(Math.round((e.scrollHeight - 2 * parseFloat(cs.paddingTop)) / lh) > 2 || e.scrollWidth > e.clientWidth + 0.5) out.push(n); });
+      e.className = was[0]; e.textContent = was[1]; return out; }, [...names]);
+    ask(names.size > 300 && long.every(n => NAME_CUT.includes(n)), "hand: names that do not fit two lines: " + long.filter(n => !NAME_CUT.includes(n)).join(" | "));
+    res.notes.push(m0.cards.length + " cards say their name and type; " + (names.size - long.length) + " of " + names.size + " printed names fit two lines" + (long.length ? " (cut: " + long.join(", ") + ")" : ""));
+    if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `hand-${engine}-${vp[0]}x${vp[1]}.png`) });
+    await a.context.close();
+  } catch(e){ res.bad.push("hand drive error: " + String(e && e.message || e).split("\n")[0]); }
+  errors.forEach(e => res.bad.push(e));
+  return res;
+}
+
 /* THE ARENA'S FIT (R33, J190): identical tokens stand one card each while the row holds them at full width, and group only past that;
    nothing shrinks, overlaps or moves the stage; a resized screen is measured again. The tokens are put on both boards by hand. */
 async function runArena(pw, browser, engine, vp, opts){
@@ -907,7 +959,8 @@ async function runStates2(pw, browser, engine, vp, opts){
       if(how !== "ok") res.diffs.push("T7: not reached in this deal (" + how + ")");
       else {
         await P.waitForTimeout(150);
-        ask(/reaction step/i.test(await P.locator('[data-b="pill"]').innerText()), "T7: the pill does not say Reaction step");
+        { const t = (await P.locator('[data-b="pill"]').innerText()).trim(), ga = await P.locator(".centre .gatag").count() > 0;   /* beside a GO AGAIN tag the pill is one word (table.css .stp); the space is a no-break one */
+          ask(ga ? /^reaction$/i.test(t) : /^reaction\s+step$/i.test(t), "T7: the pill does not say Reaction step (" + t + (ga ? ", beside GO AGAIN" : "") + ")"); }
         ask(await P.locator(".wall .cd").count() >= 1, "T7: their blocker is not in the wall");
         /* v7.28: declared EQUIPMENT stands in the wall too (it has no lane on the centre any more): one card per declared blocker */
         const nWall = await P.evaluate(() => { const v = DawnView.view(DawnUIApp.session().state(), 0), sd = v.sides[1]; return (sd.blockH || []).length + (sd.blockG || []).length; });
@@ -1017,6 +1070,8 @@ async function runStates3(pw, browser, engine, vp, opts){
         ask(!overlap.shown || !overlap.overlaps, "T5: the \"is thinking\" chip is drawn across the glimpse");
         const clear = await P.evaluate(() => { const t = document.querySelector(".tray").getBoundingClientRect().top, g = [...document.querySelectorAll(".an-card")].filter(c => +getComputedStyle(c).opacity > 0.9).map(c => c.getBoundingClientRect().bottom); return Math.max(...g) <= t + 0.5; });
         ask(clear, "T5: the glimpse runs down over the hand tray");
+        const over = await P.evaluate(() => { const s = document.querySelector(".an-slab").getBoundingClientRect().bottom, g = [...document.querySelectorAll(".an-card")].filter(c => +getComputedStyle(c).opacity > 0.9).map(c => c.getBoundingClientRect().top); return g.length ? s - Math.min(...g) : 0; });
+        ask(over <= 0.5, "T5: the glimpse rides " + over.toFixed(1) + " px up over the banner");
         res.notes.push(overlap.chip ? (overlap.shown ? "chip shown (clear)" : "chip hidden while it holds") : "no chip in this deal");
         await cmp("T5", "table-5-announce.html", { only: ["slab", "scrim", "glimpse", "glimpse-pitch", "hub", "primary", "bout", "handrow", "tray"],
           part: vp[0] < 380 ? { glimpse: "xwh", "glimpse-pitch": "xw" } : { glimpse: "xywh", "glimpse-pitch": "xyw" } }, true);   /* compact: the glimpse is raised to clear the tray (SCREENS-TABLE 14), so y is not the mockup's 122 */
@@ -2091,6 +2146,7 @@ async function main(){
         r.notes.unshift("T1");
         report(r, "t1");
       }
+      if(want("hand")) for(const vp of VIEWPORTS) report(await runHand(pw, browser, engine, vp, o), "hand");
       if(want("arena")) for(const vp of [[375, 548], [390, 699], [393, 852]]) report(await runArena(pw, browser, engine, vp, o), "arena");
       if(want("coach")) for(const vp of [[375, 548], [375, 667], [393, 852]]) report(await runPracticeCoach(pw, browser, engine, vp, o), "coach");
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");

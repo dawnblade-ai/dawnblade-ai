@@ -35,7 +35,7 @@
      npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 react@18.2.0 \
        react-dom@18.2.0 @babel/standalone@7.23.5 peerjs@1.5.4 @supabase/supabase-js@2.115.0 \
        @fontsource/big-shoulders-display @fontsource/spline-sans \
-       @fontsource/spline-sans-mono @fontsource/caveat
+       @fontsource/spline-sans-mono @fontsource/caveat @fontsource-variable/noto-serif
    The fonts are optional for loading, NOT for the width rows: without them the CSS is empty and the
    page falls back to system fonts, so the jump-row and action-bar rows can FAIL for the sandbox's
    reason (the run now warns and tags those FAILs). The
@@ -93,6 +93,8 @@ const FONT_FAMILIES = {   // Google family -> [npm package, file slug]
   "Spline Sans":           ["@fontsource/spline-sans", "spline-sans"],
   "Spline Sans Mono":      ["@fontsource/spline-sans-mono", "spline-sans-mono"],
   "Caveat":                ["@fontsource/caveat", "caveat"],   /* Table Talk's pad (v7.18) */
+  /* the hand's names: play.html asks Google for the 87.5% wide cut, which only the VARIABLE package holds (one file, every width and weight) */
+  "Noto Serif":            ["@fontsource-variable/noto-serif", "noto-serif", "noto-serif-latin-wdth-normal.woff2"],
 };
 const CDN_PKG = { "react": "react", "react-dom": "react-dom", "babel-standalone": "@babel/standalone" };
 
@@ -121,6 +123,7 @@ function makeAnswer(deps){
       const [name, spec] = fam.split(":"), meta = FONT_FAMILIES[name];
       const weights = ((spec || "").match(/wght@([\d;]+)/) || [, "400"])[1].split(";");
       if(!meta || !fs.existsSync(nm(meta[0], "package.json"))) continue;
+      if(meta[2]){ out.push(`@font-face{font-family:'${name}';font-style:normal;font-weight:100 900;font-stretch:62.5% 100%;font-display:swap;src:url(https://fonts.gstatic.com/s/${meta[2]}) format('woff2');}`); continue; }
       for(const w of weights)
         out.push(`@font-face{font-family:'${name}';font-style:normal;font-weight:${w};font-display:swap;` +
           `src:url(https://fonts.gstatic.com/s/${meta[1]}-latin-${w}-normal.woff2) format('woff2');}`);

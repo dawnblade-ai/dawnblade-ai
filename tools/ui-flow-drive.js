@@ -20,7 +20,7 @@
    RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|first5|modes|dead|thumb|select|sideboard|press] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
-               @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat
+               @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat @fontsource-variable/noto-serif
            `playwright` must resolve (NODE_PATH). WebKit: the pw_run.sh under /opt/pw-webkit/webkit-<build>/ (PW_WEBKIT overrides);
            absent, the run says so LOUDLY and FAILS (a drill that did not run on WebKit is not a pass).
    ============================================================ */

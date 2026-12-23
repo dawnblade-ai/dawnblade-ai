@@ -156,7 +156,7 @@
 
 /* =============================== THE HAND =============================== */
 .tray{height:var(--h-hand);flex:none;background:var(--tray-bg);position:relative;z-index:var(--z-tray);box-shadow:0 -10px 24px rgba(0,0,0,.45)}
-.handrow{display:flex;gap:var(--gap-card);padding:0 var(--gut) 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:100%;align-items:flex-end;scroll-snap-type:x proximity;scroll-padding-left:var(--gut);touch-action:pan-x}
+.handrow{display:flex;gap:var(--gap-card);padding:0 var(--gut) var(--hfoot);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:100%;align-items:flex-end;scroll-snap-type:x proximity;scroll-padding-left:var(--gut);touch-action:pan-x}
 .handrow::-webkit-scrollbar{display:none}
 .handrow .cd{scroll-snap-align:start}
 .hub{height:var(--h-hub);flex:none;background:var(--tray);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 var(--gut);position:relative;z-index:var(--z-hub)}
@@ -211,7 +211,7 @@ html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:
 .cd.hb .cname,.cd.link .cname{display:none}
 .cd.noimg>img{display:none}
 /* a card under a finger: raised a little, the frame it is pressed (transform only) */
-.cd.hand.pressed{transform:translateY(-9px) scale(1.03)}
+.cd.hand.pressed{transform:translateY(-5px) scale(1.03)}
 .cd.mat.pressed{transform:scale(.96)}
 /* extra gear stacked onto the legs column: a brass hexagon with the count (DESIGN-SYSTEM 6.4) */
 .badge.xn{left:50%;bottom:-9px;transform:translateX(-50%);min-width:20px;height:20px;padding:0 4px;border-radius:0;background:var(--brass);color:var(--ink-inv);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
@@ -323,7 +323,7 @@ html[data-band="compact"] .centre .hit .tip{margin-top:5px;font-size:11px;line-h
 html[data-band="compact"] .centre .hit:has(.tip){top:26px;height:auto;justify-content:flex-start}   /* with the hint the column is taller than the card: it hangs under PAYING, never up into it */
 /* the payable hand cards: their jade underline swells once as a payment opens (opacity + scale only; the lift is the card's own transform) */
 @media (prefers-reduced-motion:no-preference){.stage[data-state="t3"] .cd.hand.ready::before{animation:payPulse 900ms var(--m-ease-out) 1}}
-@keyframes payPulse{0%{opacity:.2;transform:scaleX(.4)}45%{opacity:1;transform:scaleX(1.12)}100%{opacity:1;transform:scaleX(1)}}
+@keyframes payPulse{0%{opacity:.2}45%{opacity:1}70%{opacity:.55}100%{opacity:1}}
 
 /* the dock's two round buttons are 48 px (the tap floor is 44; review 2026-11-28 #24 measured the look at ~40): the menu and the pad */
 .hub .btn.sec.sq{width:48px;height:48px;min-width:48px}
@@ -351,13 +351,14 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .stage:not([data-page="table"]) .options .sheet{bottom:10px !important}
 
 /* =============================== v7.28 (user, 2026-11-29): the rail's extra playables, the pitched mark, the green pass =============================== */
-/* an extra on the hand rail (arsenal, weapon, equipment, hero, graveyard, banished) wears its zone on a brass tag across its top;
+/* an extra on the hand rail (arsenal, weapon, equipment, hero, graveyard, banished) wears its zone on a brass tag along its bottom edge (where a hand card wears its type);
    the first extra keeps a wider gap from the hand so the two groups read apart (a margin, so the row's step stays the same) */
-.cd.hand.xr .ztag{position:absolute;left:50%;top:1px;transform:translate(-50%,-50%);z-index:6;white-space:nowrap;padding:2px 7px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);font-size:11px;line-height:13px;letter-spacing:var(--track-caps);text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+.cd.hand.xr .ztag{position:absolute;left:50%;bottom:calc(1px - var(--hfoot));transform:translateX(-50%);z-index:6;white-space:nowrap;padding:0 7px 1px;border-radius:7px;background:var(--brass);color:var(--ink-inv);font:700 11px/13px var(--f-card);font-stretch:87.5%;box-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
 .cd.hand.xr.dim .ztag,.cd.hand.xr.idle .ztag{background:var(--mat-3);color:var(--ink-1)}
 .handrow .cd.hand.xr.first{margin-left:10px}
 /* a card pitched for the cost stays where it was, sunk and marked: tap it again to take it back */
-.cd.hand.pitched{transform:translateY(10px);box-shadow:var(--e1),0 0 0 2px var(--brass)}
+.cd.hand.pitched .htype{display:none}
+.cd.hand.pitched{transform:translateY(5px);box-shadow:var(--e1),0 0 0 2px var(--brass)}
 .cd.hand.pitched>img{filter:brightness(.6)}
 .badge.pt{left:50%;top:38%;transform:translateX(-50%);background:var(--brass);color:var(--ink-inv);font:var(--t-label);font-size:11px;letter-spacing:var(--track-caps);text-transform:uppercase}
 /* the green pass: End turn, Pass, No block, No arsenal when the judge lists nothing else this seat can do */
@@ -426,7 +427,7 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .btn .chlab,.sh-btn .chlab{position:relative;overflow:hidden;text-overflow:ellipsis}
 /* J45: the primary's second line, what a pass leads to ("Next: Defend step"), small and quiet under the verb */
 .btn .chlab.two{display:flex;flex-direction:column;align-items:center;max-width:100%}
-.btn .chsub{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 11px/13px var(--f-mono);letter-spacing:.02em;text-transform:none;opacity:.78;margin-top:1px}
+.btn .chsub{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 12px/14px var(--f-text);letter-spacing:.01em;text-transform:none;opacity:.88;margin-top:0}
 .btn.charging .chfill,.sh-btn.charging .chfill{animation:chfill var(--ch-ms,1000ms) linear forwards}
 .btn.fired .chfill,.sh-btn.fired .chfill{transform:scaleX(1);opacity:.4;animation:chdone .26s ease-out forwards}
 /* J60: a keyboard's focus reads on every button the channel draws (the cream primary too): a brass ring OUTSIDE the pill, never inside it */

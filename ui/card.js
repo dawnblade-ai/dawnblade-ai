@@ -14,6 +14,7 @@
 
 const P = root.htmPreact || {};
 const html = P.html;
+const TY = root.DawnTypes || (typeof require === "function" ? require("../engine/types.js") : null);   /* what a card IS */
 
 /* pitch 1/2/3 -> the strip and chip colour; 0 / none -> no colour */
 const PITCH_CLASS = {1: "red", 2: "yellow", 3: "blue"};
@@ -39,6 +40,28 @@ function stamps(c, place, def, pow, live){
   const d = def != null ? def : c.def;
   if(has(d)) out.push(["def", d]);
   return out;
+}
+
+/* THE HAND'S WORDS (user, 2026-12-23, over a mockup: "a crisp serif font with a dark outline and a shadow"). The printed name and type
+   line are 3 px tall on an 80 px card, so a hand card says both again in real type: its NAME above it, its TYPE along its bottom edge
+   (when it can be played is a question of type). A card on the rail that is not in the hand wears its ZONE there instead (`tag`).
+   The type is `types.js`'s answer, shortened to fit the card; a card it cannot place says nothing. */
+const KINDS = [["isDR", "Defense React"], ["isAR", "Attack React"], ["isBlock", "Block"], ["isInstant", "Instant"], ["isAttack", "Attack"], ["isAction", "Action"]];
+function kindWord(c){ if(!TY || !c || c.hidden) return ""; const k = KINDS.find(x => TY[x[0]](c)); return k ? k[1] : ""; }
+function handWords(c, tag){
+  if(!c || c.hidden) return null;
+  return {name: isAbility(c) ? abilityOf(c).title : String(c.name || ""), kind: tag ? "" : kindWord(c), tag: tag || ""};
+}
+/* two lines is the room: a name whose best split still leaves a long line ("Blade Beckoner / Boots") is set a little tighter */
+function nameFit(n){
+  const w = String(n || "").split(" "); let best = w.join(" ").length;
+  for(let i = 1; i < w.length; i++) best = Math.min(best, Math.max(w.slice(0, i).join(" ").length, w.slice(i).join(" ").length));
+  return best >= 15 ? " f3" : best >= 14 ? " f2" : best >= 13 ? " f1" : "";
+}
+function Words(p){
+  const w = handWords(p.card, p.tag); if(!w) return null;
+  return html`<span class=${"hname" + nameFit(w.name)} aria-hidden="true">${w.name}</span>${w.tag ? html`<span class="ztag">${w.tag}</span>`
+    : w.kind ? html`<span class="htype" aria-hidden="true">${w.kind}</span>` : null}`;
 }
 
 /* the art failed: try the database image once, then show the real name on the same box */
@@ -86,7 +109,7 @@ function AbilityFace(p){
     <span class="ab-t">${a.title}</span>
     ${a.text ? html`<span class="ab-x">${glyphText(a.text)}</span>` : null}</span>
     ${st.map(s => html`<span class=${"st " + s[0] + (s[2] ? " " + s[2] : "")}>${s[1]}</span>`)}
-    ${p.children}
+    ${p.place === "hand" ? html`<${Words} card=${c} tag=${p.tag}/>` : null}${p.children}
   </div>`;
 }
 /* the same face as plain DOM, for the announcer's glimpse (ui/announce-view.js builds its cards without Preact) */
@@ -115,7 +138,7 @@ function Face(p){
     <span class="cname">${c.name}</span>
     ${p.place !== "mat" && p.place !== "perm" && colour ? html`<span class="strip"></span>` : null}
     ${st.map(s => html`<span class=${"st " + s[0] + (s[2] ? " " + s[2] : "")}>${s[1]}</span>`)}
-    ${p.children}
+    ${p.place === "hand" ? html`<${Words} card=${c} tag=${p.tag}/>` : null}${p.children}
   </div>`;
 }
 
@@ -124,5 +147,5 @@ function Back(p){
   return html`<div class=${"cd back " + (p.cls || "")} data-b=${p.b} data-tap=${p.tap ? "" : undefined} aria-label=${p.label || "Face down"} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>${p.children}</div>`;
 }
 
-return {PITCH_CLASS, pitchClass, stamps, Face, Back, isAbility, abilityOf, setAbilityArt, abilityDom};
+return {PITCH_CLASS, pitchClass, stamps, kindWord, handWords, nameFit, Face, Back, isAbility, abilityOf, setAbilityArt, abilityDom};
 });
