@@ -15404,4 +15404,5 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
   which is just when a finger goes to close it: about 1 swipe in 10 in WebKit fell through to the table and turned the page. The slim line now answers where the tall one
   stood for 700 ms (`reach`, ui/notices.js; `.reach:after`, ui/announce.css). Found by the WebKit half of `ui-drive --only tune`, which had been left out of the last gate: run it.
 - **The same drive also lied once.** On a loaded machine its press arrived 1160 ms after its look. It measures its own lateness now and aims again. And a page that seems stuck
-  half-turned there is WebKit holding an animation at time 0 for a second (`currentTime` 0, `running`), not the pager.
+  half-turned there is WebKit holding an animation at time 0 for a second (`currentTime` 0, `running`), not the pager. Measured alone (`probes/slide.js`): a 220 ms
+  page turn settles in 1.0 s there, 1.7 s at worst, on v9.07 and v9.08 alike, so the UI chaos waits 6 s before it says stuck (it said so at 1.5 s: four false findings).

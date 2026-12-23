@@ -198,7 +198,8 @@ async function oneGame(D, pw, browser, engine, game, o, log){
           const who = r() < 0.5 ? "you" : "opp";
           await page.locator('[data-b="por-' + who + '"]').click({ timeout: 1500, force: true }).catch(() => {}); portraits++;
         } else { await page.keyboard.press(r() < 0.5 ? "ArrowLeft" : "ArrowRight"); keys++; }
-        for(let w = 0; w < 30 && (await page.evaluate(() => { const g = window.DawnUIApp.pager().g; return g.moving || !!g.ptr; })); w++) await page.waitForTimeout(50);
+        /* a 220 ms slide settles in about 1 s in the container's WebKit, 1.7 s at worst, on v9.07 and v9.08 alike (probes/slide.js, alone): 6 s is stuck */
+        for(let w = 0; w < 120 && (await page.evaluate(() => { const g = window.DawnUIApp.pager().g; return g.moving || !!g.ptr; })); w++) await page.waitForTimeout(50);
         const bad = await page.evaluate(PINV); if(bad.length){ finds.push(...bad.map(b => b + ` (step ${steps})`)); break; }
         continue;
       }
