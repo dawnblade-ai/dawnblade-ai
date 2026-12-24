@@ -12,7 +12,7 @@ test("the safe areas are read in one place, and the stage is the only box that k
   const st = rule(read("ui/shell.css"), ".stage");
   for(const [side, v] of [["top", "t"], ["right", "r"], ["bottom", "b"], ["left", "l"]]) assert.match(st, new RegExp("(^|;)" + side + ":var\\(--safe-" + v + "\\)"));
   assert.doesNotMatch(st, /padding|overflow/, "a padded stage puts every layer in it back under the clock; a clipping one cuts what must reach the glass");
-  const app = rule(read("ui/shell.css"), "#app"); assert.match(app, /position:fixed/); assert.match(app, /overflow:hidden/); assert.match(app, /background:var\(--mat-bg\)/); assert.match(app, /height:var\(--gh\)/);
+  const app = rule(read("ui/shell.css"), "#app"); assert.match(app, /position:fixed/); assert.match(app, /overflow:hidden;overflow:clip/, "a box that only hides can still be scrolled: a tap on a rising sheet shifted the whole screen for good"); assert.match(app, /background:var\(--mat-bg\)/); assert.match(app, /height:var\(--gh\)/);
   assert.match(read("ui/boot.js"), /setProperty\("--gh"/); assert.doesNotMatch(read("ui/boot.js"), /setProperty\("--vh"/);
 });
 

@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   -webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* opened from its Home Screen icon (play.html sets data-icon): should iOS keep its strip under the page, it wears the mat's colour */
 html[data-icon]{background:var(--mat-1)}
-#app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--gh);overflow:hidden;background:var(--mat-bg)}
+#app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--gh);overflow:hidden;overflow:clip;background:var(--mat-bg)}   /* clip, not only hidden: a hidden box can still be SCROLLED by a focus or a tap, and a sheet on its way up moved the whole screen 74 px for good */
 .stage{position:absolute;top:var(--safe-t);right:var(--safe-r);bottom:var(--safe-b);left:var(--safe-l);isolation:isolate}
 html[data-framed]{background:#0b0d10}
 html[data-framed] #app{top:0;height:auto;bottom:0;background:none}

@@ -3,7 +3,7 @@
    tools/ui-safe-drive.js — FROM THE HOME SCREEN ICON (v9.14): the page runs under the clock and the home bar, and nothing you read or
    press may stand there. The user's screenshot of v9.03: the title's badge under 11:35, the gear under the battery.
    Chromium is given an iPhone's real safe areas (UI_SAFE, tools/ui-drive.js openPage), and on every screen:
-     GLASS    #app is the whole screen; the stage is exactly the safe rectangle inside it
+     GLASS    #app is the whole screen and cannot be scrolled; the stage is exactly the safe rectangle inside it
      CLEAR    every control and every word that can be seen is inside the safe rectangle (what a scroller has scrolled away is not seen)
      REACHED  a dim goes to the glass's edges, and a sheet that stands on the stage's floor paints on below it
      PLATE    the selected card's name stands above its card (it was drawn 34 px low, on the card: the hub had moved, the plate had not)
@@ -29,6 +29,7 @@ const READ = ([T, B]) => {
   const tag = e => (e.getAttribute("data-b") || (typeof e.className === "string" && e.className) || e.tagName) + (e.textContent && e.textContent.trim() ? ' "' + e.textContent.trim().slice(0, 24) + '"' : "");
   const near = (a, b) => Math.abs(a - b) < .6, app = bx(document.getElementById("app"));
   if(!near(app.t, 0) || !near(app.b, H) || !near(app.l, 0) || !near(app.r, W)) bad.push("GLASS: #app is " + JSON.stringify(app));
+  { const g = document.querySelector("#app"); g.scrollTop = 40; g.scrollLeft = 40; if(g.scrollTop || g.scrollLeft){ bad.push("GLASS: the whole screen can be scrolled (" + g.scrollLeft + ", " + g.scrollTop + ")"); g.scrollTop = g.scrollLeft = 0; } }
   document.querySelectorAll(".stage").forEach(s => { const r = bx(s); if(!near(r.t, T) || !near(r.b, H - B) || !near(r.l, 0) || !near(r.r, W)) bad.push("GLASS: the stage is " + JSON.stringify(r)); });
   /* what is left of a box after every ancestor that clips has cut it */
   const seen = (e, r) => { let v = { ...r }; for(let p = e.parentElement; p && p !== document.body; p = p.parentElement){ const c = getComputedStyle(p); if(c.overflowX !== "visible" || c.overflowY !== "visible"){ const q = bx(p); v = { l: Math.max(v.l, q.l), t: Math.max(v.t, q.t), r: Math.min(v.r, q.r), b: Math.min(v.b, q.b) }; } } return v; };
