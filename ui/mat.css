@@ -1,7 +1,7 @@
 /* ==========================================================================
    CRESCENDO mat pages — the stream's mat: three columns by seven rows, every card lying on its side facing its owner.
-   docs/crescendo/SCREENS-MAT.md is the argument; ui/mat.css is a copy of this file (deviations marked [DEV-n] in both).
-   [DEV-1, ui/mat.css only] every rule is scoped under .mat-page (the board) or .pilelayer (the pile browser): the table's
+   docs/crescendo/SCREENS-MAT.md is the argument; the mockups import THIS sheet (docs/crescendo/mockups/mat.css), so there is one copy.
+   Every rule is scoped under .mat-page (the board) or .pilelayer (the pile browser): the table's
    menu sheet is `.sheet.mn` with a `.mh` header and a `.mb` body (ui/flow.css), and unscoped, this file's nowrap and 44 px
    header reached the menu, the report and the concede sheets (v7.25's flow drive, F8). test/ui-sync.test.js holds it.
    Loaded AFTER tokens.css and the table sheet (it reuses the card object .cd, the bout, .sheet, .veil).
