@@ -1045,7 +1045,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 *drills:* test/invariants.test.js:160, test/invariants.test.js:164, test/judge.test.js:1267, test/priority.test.js:347
 
 **CR 7.7.1** — engine/actions.js:196, engine/announce.js:393, engine/invariants.js:374, engine/invariants.js:379, engine/judge.js:1124, engine/judge.js:3721, engine/priority.js:25, engine/priority.js:97, engine/priority.js:307, engine/priority.js:487  
-*drills:* test/actions.test.js:170, test/announce.test.js:295, test/priority.test.js:173, test/priority.test.js:349, test/priority.test.js:364
+*drills:* test/actions.test.js:170, test/announce.test.js:319, test/priority.test.js:173, test/priority.test.js:349, test/priority.test.js:364
 
 **CR 7.3.4** — engine/judge.js:3848, engine/judge.js:6123, engine/judge.js:6321, engine/priority.js:45, engine/priority.js:114, engine/sparring.js:570  
 *drills:* test/judge.test.js:566, test/judge.test.js:607, test/judge.test.js:1211, test/priority.test.js:117, test/priority.test.js:148, test/priority.test.js:161, test/priority.test.js:216, test/priority.test.js:251
@@ -1150,7 +1150,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 *drills:* test/approx.test.js:321, test/cr8d.test.js:10, test/cr8d.test.js:27, test/cr8d.test.js:45, test/crindex.test.js:215
 
 **CR 9.3.1** — engine/effects.js:3476, index.html:2525  
-*drills:* test/approx.test.js:2587, test/cr5.test.js:118, test/stilettos.test.js:469, test/ui-table.test.js:607
+*drills:* test/approx.test.js:2587, test/cr5.test.js:118, test/stilettos.test.js:469, test/ui-table.test.js:627
 
 **CR 1.10.2** — engine/judge.js:4375, engine/judge.js:4692  
 *drills:* test/cr1c.test.js:99, test/dbr.test.js:7, test/dbr.test.js:49
@@ -1171,7 +1171,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 *drills:* test/crindex.test.js:120, test/heldprice.test.js:14
 
 **CR 5.1.2** — engine/announce.js:7, engine/judge.js:5839  
-*drills:* test/announce.test.js:157, test/announce.test.js:162, test/crindex.test.js:124
+*drills:* test/announce.test.js:181, test/announce.test.js:186, test/crindex.test.js:124
 
 **CR 5.1.6** — engine/judge.js:5901  
 *drills:* test/crindex.test.js:120, test/heldprice.test.js:13
@@ -1327,7 +1327,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 *drills:* test/arsenalsrc.test.js:7, test/crindex.test.js:96
 
 **CR 3.14.1** — engine/announce.js:31  
-*drills:* test/announce.test.js:160, test/announce.test.js:177, test/crindex.test.js:124
+*drills:* test/announce.test.js:184, test/announce.test.js:201, test/crindex.test.js:124
 
 **CR 3.6.2** — engine/invariants.js:432, engine/priority.js:270  
 *drills:* test/cr3b.test.js:162
@@ -1336,7 +1336,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 *drills:* test/cr4.test.js:127, test/cr4.test.js:134
 
 **CR 5.1.1** — engine/announce.js:7  
-*drills:* test/announce.test.js:157, test/announce.test.js:162, test/crindex.test.js:124
+*drills:* test/announce.test.js:181, test/announce.test.js:186, test/crindex.test.js:124
 
 **CR 5.3.4b** — engine/effects.js:2876  
 *drills:* test/abdecl.test.js:17
@@ -1519,7 +1519,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 *drills:* test/cr4.test.js:127, test/cr4.test.js:131
 
 **CR 5.3.1** — engine/announce.js:366  
-*drills:* test/announce.test.js:304, test/crindex.test.js:134
+*drills:* test/announce.test.js:328, test/crindex.test.js:134
 
 **CR 5.3.6b** — engine/judge.js:6093  
 *drills:* test/cr5.test.js:48, test/cr5.test.js:50
