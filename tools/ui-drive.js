@@ -1100,7 +1100,8 @@ async function runFull(pw, browser, engine, vp, opts){
     R.forEach(([n, r], i) => { if(r.width < 44 || r.height < 44) out.push(n + " is " + r.width + "x" + r.height); if(r.left < 0 || r.right > innerWidth + .5 || r.top < 0) out.push(n + " is off the screen");
       R.slice(i + 1).forEach(([m, q]) => { if(Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) out.push(n + " over " + m); }); }); return R.length ? out : ["nothing at " + sel]; }, sel);
   const landed = P => P.waitForFunction(() => !document.getAnimations().some(x => x.animationName === "feel-rise"), null, { timeout: 5000 });   /* a sheet springs up (ui/feel.css): judged where it lands, however late its first frame is */
-  const is = (P, on) => P.waitForFunction(on => !!document.fullscreenElement === on && DawnUIFull.state() === (on ? "on" : "off"), on, { timeout: 4000 }).then(() => true, () => false);
+  const is = (P, on) => P.waitForFunction(on => !!document.fullscreenElement === on && DawnUIFull.state() === (on ? "on" : "off"), on, { timeout: 4000 }).then(() => P.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => r(true), 50))))), () => false);
+  /* ^ the document says full screen a frame BEFORE `fullscreenchange` reaches the page (about 1 run in 4 looked in between, v9.10): two frames on, the page has heard */
   const kept = P => P.evaluate(() => localStorage.getItem("dawnui.full"));
   const shot = async (P, n) => { if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `full-${n}-${engine}-${vp.join("x")}.png`) }); };
   try {
