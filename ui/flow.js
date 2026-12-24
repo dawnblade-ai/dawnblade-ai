@@ -385,22 +385,8 @@ function NameAsk(p){ return html`<${root.DawnUIMenu.NameAsk} ...${p}/>`; }
    ============================================================ */
 function Result(p){ return html`<${root.DawnUIResult.Result} ...${p}/>`; }
 
-/* ============================================================
-   Learn the rules: the keywords you will meet, as the Comprehensive Rules write them (data/crkw.js, pinned verbatim by
-   tools/pin-crkw.js). Nothing of ours but the heading: each row is the CR number, the keyword and its defining sentence.
-   ============================================================ */
-function Rules(p){
-  var rows = (root.DAWN_CRKW && root.DAWN_CRKW.rows) || [];
-  useEffect(function(){ var k = function(e){ if(e.key === "Escape"){ e.preventDefault(); p.onClose(); } }; root.addEventListener("keydown", k); return function(){ root.removeEventListener("keydown", k); }; }, []);
-  return html`<div class="scr f8" data-b="rules"><div class="frame"><div class="scrim" onClick=${p.onClose}></div>
-    <div class="sheet mn" data-b="rules-sheet">
-      <div class="mh"><h2>The rules</h2><span class="chip br">Keywords</span><button class="ib dk" aria-label="Close" data-tap data-b="rules-close" onClick=${p.onClose}><${Ico} n="x"/></button></div>
-      <div class="mb rl-list" data-b="rules-list">
-        <p class="rl-intro">The keywords you will meet, as the Comprehensive Rules write them.</p>
-        ${rows.map(function(r){ return html`<div class="rl"><b>${r.n}</b><i>CR ${r.r}</i><p>${root.DawnUIPanels && root.DawnUIPanels.Glyphs ? html`<${root.DawnUIPanels.Glyphs} s=${r.t}/>` : String(r.t == null ? "" : r.t).replace(/\{([a-z])\}/gi, "$1")}</p></div>`; })}
-        ${rows.length ? null : html`<p class="rl-intro">The rules are not loaded.</p>`}
-      </div></div></div></div>`;
-}
+/* Learn the rules lives in ui/learn.js (DawnUILearn, v9.18), re-exported the same way */
+function Rules(p){ return html`<${root.DawnUILearn.Rules} ...${p}/>`; }
 
 /* ============================================================
    F9 Waiting. `ai` = the quiet chip on the table; the rest are full screens (two phones and the server are not at this

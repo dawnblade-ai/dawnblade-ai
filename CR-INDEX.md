@@ -1044,7 +1044,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 7.7** — engine/effects.js:11943, engine/invariants.js:293, engine/invariants.js:406, engine/invariants.js:418, engine/invariants.js:439, engine/invariants.js:457, engine/invariants.js:473, engine/judge.js:4289, engine/priority.js:66, engine/priority.js:306  
 *drills:* test/invariants.test.js:160, test/invariants.test.js:164, test/judge.test.js:1267, test/priority.test.js:347
 
-**CR 7.7.1** — engine/actions.js:196, engine/announce.js:404, engine/invariants.js:374, engine/invariants.js:379, engine/judge.js:1124, engine/judge.js:3721, engine/priority.js:25, engine/priority.js:97, engine/priority.js:307, engine/priority.js:487  
+**CR 7.7.1** — engine/actions.js:196, engine/announce.js:405, engine/invariants.js:374, engine/invariants.js:379, engine/judge.js:1124, engine/judge.js:3721, engine/priority.js:25, engine/priority.js:97, engine/priority.js:307, engine/priority.js:487  
 *drills:* test/actions.test.js:170, test/announce.test.js:342, test/priority.test.js:173, test/priority.test.js:349, test/priority.test.js:364
 
 **CR 7.3.4** — engine/judge.js:3848, engine/judge.js:6123, engine/judge.js:6321, engine/priority.js:45, engine/priority.js:114, engine/sparring.js:570  

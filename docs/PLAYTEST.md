@@ -79,6 +79,10 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+**The tutorial's tips**
+- A tip about a choice does not come up when the choice was already made before the notices ended; it waits for the next such moment. The foe standing still under an open tip, menu or life pad is the design (tables played alone only).
+- On a screen 600 px high or less, a tip still covers part of the attack. There is no room for both.
+
 **The sound**
 - A hit rings a note from the second link of a chain on; the first link, a blocked attack and an effect's damage do not. That is the design (docs/crescendo/MOTION.md 6.4). Buttons in the menus make no sound.
 - Conceding ends without a tune.

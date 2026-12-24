@@ -358,6 +358,26 @@ test("the human pace: the AI's tick waits while the table is busy announcing, th
   s.dispose();
 });
 
+/* W3: AND FOR A PERSON WHO IS READING (waitWhile): a tip, the menu or the notepad over a table alone holds the AI with NO cap (the announcer's
+   hold gives up after 6 s). The clock is moved on by hand. Sabotage: count `held` against BUSY_CAP and the AI moves at the second look. */
+test("the human pace: the AI waits for as long as something is being read, past the announcer's cap, then acts", async () => {
+  const s = S.openLocal({query: {hero: H[0], foe: H[1], seed: "linger1", search: "0"}, first: 1}, env), real = Date.now;
+  let reading = true, steps = 0, on = 0;
+  s.onStep(() => steps++);
+  s.waitWhile(() => reading);
+  Date.now = () => real() + on;
+  try {
+    s.start();
+    await new Promise(r => setTimeout(r, 900));
+    on = 60000;
+    await new Promise(r => setTimeout(r, 400));
+    assert.strictEqual(steps, 0, "a minute on, the AI still waits for the reader");
+    reading = false;
+    await new Promise(r => setTimeout(r, 400));
+    assert.ok(steps >= 1, "read: the AI moved");
+  } finally { Date.now = real; s.dispose(); }
+});
+
 /* V7: Menu > Speed reaches the foe's own pace (it was a flat 2 s before every play at every speed); read at each tick */
 test("the foe's pace follows the player's Speed; Standard is unchanged", () => {
   let v = null; const at = (s, a) => { v = s; return S.paceNow({localStorage: {getItem: k => k === "dawnui.speed" ? v : null}})(null, a); };

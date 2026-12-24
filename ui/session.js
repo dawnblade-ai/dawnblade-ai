@@ -737,13 +737,16 @@ function openLocal(opts, env){
      pace the AI's next tick also waits until the table's beats have played out (`busy`, set by the table: the director's queue), up
      to BUSY_CAP ms a tick, so its plays never pile up into an accelerated queue that halves every hold. Never a rule: only WHEN. */
   let busy = null;
+  /* …AND FOR A PERSON WHO IS READING (W3): while `held` says a first-time tip, the menu or the notepad is open over a table with nobody else at
+     it, the AI's next move waits for as long as that takes, with no cap: nothing is played behind what covers the board. */
+  let held = null;
   const timers = brain ? {later: (fn, ms) => brain.later(fn, ms), cancel: h => brain.cancel(h)} : {later: (fn, ms) => setTimeout(fn, ms), cancel: h => clearTimeout(h)};
   const gated = pick.pace < 0 ? {
     later(fn, ms){
       const h = {in: null, w: null, dead: false};
       h.in = timers.later(() => {
-        h.in = null; const t0 = Date.now();
-        const check = () => { h.w = null; if(h.dead) return; if(busy && Date.now() - t0 < BUSY_CAP && busy()){ h.w = setTimeout(check, BUSY_POLL); return; } fn(); };
+        h.in = null; let t0 = Date.now();
+        const check = () => { h.w = null; if(h.dead) return; if(held && held()){ t0 = Date.now(); h.w = setTimeout(check, BUSY_POLL); return; } if(busy && Date.now() - t0 < BUSY_CAP && busy()){ h.w = setTimeout(check, BUSY_POLL); return; } fn(); };
         check();
       }, ms);
       return h;
@@ -798,6 +801,7 @@ function openLocal(opts, env){
     },
     /* the table hands its "still announcing" predicate here (null clears it); only the human pace reads it */
     holdWhile: fn => { busy = typeof fn === "function" ? fn : null; },
+    waitWhile: fn => { held = typeof fn === "function" ? fn : null; },
     start: () => { if(brain) brain.request(local.state(), 1 - seat); local.start(); },
     dispose: () => { if(brain) brain.dispose(); local.dispose(); },
     local

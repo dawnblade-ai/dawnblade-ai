@@ -228,7 +228,15 @@ function TableScreen(p){
   const coachable = !!(s && !s.networked && !(ctx && ctx.kind === "daily"));
   const cs = useState(() => tut || K.store(K.K_COACH) === "1" || !!(p.query && p.query.coach === "1")), coachOn = cs[0], setCoach = cs[1];
   const setCoachOn = on => { setCoach(on); if(!tut) K.store(K.K_COACH, on ? "1" : "0"); };
-  const tipsNow = () => { if(!tut || !tq.current) return; try { tq.current.feed(TP.detect(s.state(), me, tmem.current)); } catch(e){} setTipK(tq.current.head()); };
+  /* a tip comes up when the table has finished saying what just happened, never over a notice still on screen; the foe waits from the moment it is
+     queued until it is read (s.waitWhile below). A drill's table (pace 0) shows it at once. */
+  const tt = useRef(null), covered = useRef(false);
+  const showTip = now => {
+    clearTimeout(tt.current); const h = tq.current.head(), d = dir();
+    if(h && s.pick && s.pick.pace < 0 && (now !== true || (d && d.depth && d.depth() > 0))){ tt.current = setTimeout(() => showTip(true), 120); return; }
+    setTipK(x => !h || x === h || !(s.pick && s.pick.pace < 0) ? h : tq.current.fresh(TP.detect(s.state(), me, {})));
+  };
+  const tipsNow = () => { if(!tut || !tq.current) return; try { tq.current.feed(TP.detect(s.state(), me, tmem.current)); } catch(e){} showTip(); };
   const timer = useRef(null);
   const pager = useRef({}).current, hist = useRef({sentinel: false, mat: false, skip: 0, over: false}).current;
   /* THE SHEETS ARE TOLD FROM THIS PHONE'S SIDE (v7.24): a networked table can seat this phone as seat 1, and the pad, the result and
@@ -271,13 +279,14 @@ function TableScreen(p){
     const look = () => { setDropped(K.netStage(s) === "drop"); setLink(s.link ? s.link() : null); };
     const poll = s.networked ? setInterval(look, 500) : null;
     if(tut) TP.loadCR(bump);
+    if(s.waitWhile) s.waitWhile(() => covered.current || !!(tut && tq.current && tq.current.head()));
     if(!s.networked && !primer) s.start();
     const unhold = holdHistory(root, hist, pager);
-    return () => { unhold(); off1(); off2(); if(off3) off3(); if(poll) clearInterval(poll); clearTimeout(timer.current); if(cancelRec.current) cancelRec.current(); s.dispose(); if(current === s){ current = null; curPager = null; } };
+    return () => { unhold(); off1(); off2(); if(off3) off3(); if(poll) clearInterval(poll); clearTimeout(timer.current); clearTimeout(tt.current); if(s.waitWhile) s.waitWhile(null); if(cancelRec.current) cancelRec.current(); s.dispose(); if(current === s){ current = null; curPager = null; } };
   }, []);
   if(!s) return html`<${Failed} why=${String(made.err && made.err.message || made.err)}/>`;
 
-  hist.over = !!live.over;
+  hist.over = !!live.over; covered.current = !!(over.menu || over.pad);
   const heroName = k => K.catalog.byKey(k) ? K.firstName(K.catalog.byKey(k).n) : null;
   const names = ["You", heroName(s.heroKeys[1]) || s.names[1] || "They"];
   const first = rel(s.state().firstPlayer != null ? s.state().firstPlayer : s.pick && s.pick.first != null ? s.pick.first : 0);   /* the engine's field (makeGame), from this phone's side */
@@ -320,11 +329,11 @@ function TableScreen(p){
     <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} point=${call && call.action && call.action.uid != null ? call.action.uid : null} coach=${call && !tipK ? {call, log: tut ? () => setOver({menu: "log", pad: false}) : null} : null} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone || (tut && primer))}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
       ${tut && primer ? html`<${TP.Primer} name=${(K.catalog.byKey(tutHero) || {}).n || names[0]} cls=${(K.catalog.byKey(tutHero) || {}).cls || ""} plan=${(TP.plan(tutHero) || {}).plan} mn=${(TP.plan(tutHero) || {}).mn} onStart=${() => { setPrimer(false); s.start(); }}/>` : null}
-      ${tut && !primer && tipK && !live.over && !over.menu && !over.pad ? html`<${TP.TipCard} key=${tipK} k=${tipK} hero=${s.heroCard ? s.heroCard(me) : null} onDone=${() => { tq.current.done(); setTipK(tq.current.head()); }} onOff=${() => { tq.current.off(); setTipK(null); }}/>` : null}
+      ${tut && !primer && tipK && !live.over && !over.menu && !over.pad ? html`<${TP.TipCard} key=${tipK} k=${tipK} hero=${s.heroCard ? s.heroCard(me) : null} hand=${s.state().sides[me].hand} onDone=${() => { tq.current.done(); showTip(true); }} onOff=${() => { tq.current.off(); setTipK(null); }}/>` : null}
       ${over.menu && !live.over ? html`<${K.Menu} session=${s} director=${dir()} daily=${!!(ctx && ctx.kind === "daily")} log=${log.current} view=${over.menu === "log" ? "log" : null}
         coach=${coachable ? {on: coachOn, set: setCoachOn} : null} tips=${tut ? {off: () => { tq.current.off(); setTipK(null); }} : null} onClose=${shut} onConcede=${concede}/>` : null}
       ${over.pad && !live.over ? html`<${Pad.PadSheet} pad=${pad.current} names=${names} first=${first} turn=${turn} onClose=${shut}/>` : null}
-      ${live.think && !live.over && !over.menu && !over.pad ? html`<${K.Thinking} name=${names[1]}/>` : null}
+      ${live.think && !tipK && !live.over && !over.menu && !over.pad ? html`<${K.Thinking} name=${names[1]}/>` : null}
       ${linkGone ? html`<${K.Waiting} v="quiet" busy=${false} title="The table closed" text="The table or this phone's seat at it is gone. Nothing more can be played here." leaveLabel="Back to the title" onLeave=${() => exit({screen: "f1"})}/>`
         : linkBad ? html`<${K.Waiting} v="quiet" title="Your connection dropped" busyLabel="Reconnecting" text="The table is holding your seat. What you do now waits on this phone and goes through the moment the table answers. If it does not come back, leave for now: your table is offered again from the title." leaveLabel="Leave for now" onLeave=${() => exit({screen: "f1"})}/>`
         : dropped && !live.over ? (canRe
@@ -382,6 +391,7 @@ function App(){
   /* the hero the title shows (the last one played, else the first): the TUTORIAL seats it against its own mirror in one tap, F4 can still change it */
   /* T3: a tutorial rides a ctx to the table, as the campaign and the daily do (docs/TUTORIAL.md §1); local only, never on the wire */
   const tutCtx = k => ({kind: "tutorial", hero: k, tips: root.DawnUITips ? root.DawnUITips.tipsOn() : true});
+  const tutorial = () => later(() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, rules: false, ctx: tutCtx(titleHero())}));
   const titleHero = () => { const h = (K.readLast() || {}).hero; return h && cat.byKey(h) ? h : cat.list()[0].k; };
   /* THE CIRCUIT's doors (ui/circuit-play.js, circuit-view.js): every one starts a real game through the same F3 / F4 / session path */
   const CCx = root.DawnCircuit, heroKeys = () => K.catalog.list().map(h => h.k);
@@ -595,12 +605,12 @@ function App(){
           nav({screen: "table", session: sess, query: null, ctx: saved.ctx || null, hero: saved.rec.hero, foe: saved.rec.foe, game: s.game + 1}); }
         catch(e){ S.clearSave(root); fail("Your saved game could not be picked up again: " + String(e && e.message || e) + ". It has been cleared."); }
       })} : null;
-      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => rejoin(back))} onCircuit=${() => go("c6")} onTrain=${() => later(() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, ctx: tutCtx(titleHero())}))} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
+      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => rejoin(back))} onCircuit=${() => go("c6")} onTrain=${tutorial} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
         onGear=${() => nav({menu: true})} onFull=${() => nav({menu: "full"})}/>`; }
   }
   if(s.screen === "table" && !waits) return body;
   return html`<div class=${"stage fl" + (s.menu ? " mopen" : "")} data-screen=${s.screen}><${K.Sprite}/>${body}
-    ${s.rules && !waits ? html`<${K.Rules} onClose=${() => nav({rules: false})}/>` : null}
+    ${s.rules && !waits ? html`<${K.Rules} onTutorial=${tutorial} onClose=${() => nav({rules: false})}/>` : null}
     ${s.nameAsk ? html`<${K.NameAsk} initial=${s.who && s.who.name} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}
     ${s.menu && !waits ? html`<${K.Menu} variant="title" view=${s.menu === "full" ? "full" : null} director=${D} onClose=${() => nav({menu: false})}/>` : null}</div>`;
 }

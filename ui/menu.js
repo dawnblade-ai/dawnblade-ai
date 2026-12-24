@@ -127,12 +127,14 @@ function Menu(p){
         ${table ? html`
           ${ranked ? null : html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){ setView("log"); }}><${Ico} n="log"/><span class="t">Game log<small>Practice tables only</small></span><${Ico} n="next" /></button>`}
           ${!p.coach ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coachShown}/></button>`}
+          ${root.DawnUILearn ? html`<button class="mrow" data-tap data-b="row-rules" onClick=${function(){ setView("rules"); }}><${Ico} n="book"/><span class="t">How to play<small>A turn, the signs, every keyword</small></span><${Ico} n="next"/></button>` : null}
           ${tipRows()}
           ${judgeRow}
           <button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>` : null}
         ${table ? null : html`${tipRows()}${judgeRow}`}
         <div class="about" data-b="about"><${F().Alpha} b="alpha-menu"/><p>${F().NOTICE}</p></div>
       </div></div>` : null}
+    ${view === "rules" ? html`<${root.DawnUILearn.Rules} bare=${true} onClose=${function(){ setView("menu"); }}/>` : null}
     ${view === "tune" ? html`<${root.DawnUITune.Page} director=${p.director} onBack=${function(){ setView("menu"); }} onClose=${p.onClose}/>` : null}
     ${view === "full" ? html`<${root.DawnUIFull.Steps} table=${table} net=${net} backup=${function(){ var S = root.DawnUISelect; return !!(S && root.DawnUIBackup) && S.backup() !== false; }} onClose=${p.onClose}/>` : null}
     ${view === "report" ? html`<div class="sheet mn" data-b="report-sheet">

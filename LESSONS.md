@@ -15503,3 +15503,17 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **"Never the same twice" is not a random number.** Chance repeats itself, and a drill on it flakes. The golden ratio's fractional steps put neighbours at least 38% of the range apart, always, and replay the same.
 - **The wander must be smaller than the meaning.** A hit that wandered 3% could have undone a link's 4% climb. A drill holds the one under the other.
 - **A sabotage that changes one of two things proves nothing about it.** "No two touches alike" still passed with the pitch frozen, because the gain differed. Assert each on its own.
+
+## The first five minutes (2026-12-24, v9.18, W3; `ui/learn.js`, `ui/tips.js`, `ui/session.js` `waitWhile`)
+
+- **Film the first game before designing for it.** The plan said "a tip stops the foe's clock" and "a key for the symbols". A camera on a first tutorial game showed two things nobody
+  had reported: the Blocking tip lay over the attack to be judged, and it popped up while the notices were still telling what the attack was.
+- **A fix that waits makes a new way to be late.** Once tips waited for the notices, a quick player could answer first, and "Blocking" came up over a block already made. So a tip about
+  a choice is asked again at the moment it is drawn (`queue.fresh`) and goes back unseen when the moment is gone. The drive that plays one block at once, before the notices end, is what
+  found it; a drive that politely waits never would.
+- **`canDeclareDefenders` is about the STEP, not about whose move it is.** After your blocks the defend step stays open while the attacker holds priority. At pace 0 no reader ever sees
+  that state for long; at a person's pace the tip came up over "Waiting for Kayo". A detector of "your moment" asks `waitingOn` as well.
+- **The announcer's hold has a cap (6 s) and the reader's has none.** `holdWhile` protects against a beat queue that never drains, so it must give up. `waitWhile` waits on a person, who
+  is allowed to put the phone down. They are two predicates on purpose.
+- **A plain word is a claim about a rule.** The 50-odd glosses are ours, not the public text, so three checks hold them: every keyword the pool prints has one, each stands above the rule's
+  own sentence on screen, and a number in one must be a number in the rule (`test/ui-learn.test.js`).

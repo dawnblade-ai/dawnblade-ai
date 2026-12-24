@@ -737,13 +737,16 @@ const brain=pick.pace !==0?makeBrain(env,pick,()=> local&&local.state()):null;
 
 
 let busy=null;
+
+
+let held=null;
 const timers=brain?{later:(fn,ms)=> brain.later(fn,ms),cancel:h=> brain.cancel(h)}:{later:(fn,ms)=> setTimeout(fn,ms),cancel:h=> clearTimeout(h)};
 const gated=pick.pace < 0?{
 later(fn,ms){
 const h={in:null,w:null,dead:false};
 h.in=timers.later(()=>{
-h.in=null;const t0=Date.now();
-const check=()=>{h.w=null;if(h.dead)return;if(busy&&Date.now()- t0 < BUSY_CAP&&busy()){h.w=setTimeout(check,BUSY_POLL);return;}fn();};
+h.in=null;let t0=Date.now();
+const check=()=>{h.w=null;if(h.dead)return;if(held&&held()){t0=Date.now();h.w=setTimeout(check,BUSY_POLL);return;}if(busy&&Date.now()- t0 < BUSY_CAP&&busy()){h.w=setTimeout(check,BUSY_POLL);return;}fn();};
 check();
 },ms);
 return h;
@@ -798,6 +801,7 @@ return next;
 },
 
 holdWhile:fn=>{busy=typeof fn==="function"?fn:null;},
+waitWhile:fn=>{held=typeof fn==="function"?fn:null;},
 start:()=>{if(brain)brain.request(local.state(),1 - seat);local.start();},
 dispose:()=>{if(brain)brain.dispose();local.dispose();},
 local

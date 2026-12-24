@@ -16,6 +16,9 @@ else root.DawnUITips=factory(root);
 
 
 var TIPS=[
+
+{key:"card",title:"Reading a card",cr:["2.8.2","2.2.2","2.9.2","2.3.2"],
+line:"Most cards can pay, attack or block. Which one you use it for is the game."},
 {key:"ap",title:"Action points",cr:["4.3.2","1.13.2"],
 line:"Each of your turns starts with one action point (the gold diamond above your hand). An attack or an action spends it. To play a card: tap it, then hold the big button. To read a card, hold it."},
 {key:"pitch",title:"Paying: pitch a card",cr:["1.14.3","4.4.3c"],
@@ -87,6 +90,16 @@ if(fn)loading.push(fn);
 }
 
 
+var CORNERS=[
+{k:"pitch",cls:"pitch",at:"Top left",t:"Pitch",s:"Pitched, it pays this much."},
+{k:"cost",cls:"cost",at:"Top right",t:"Cost",s:"What you pay to play it."},
+{k:"power",cls:"pow",at:"Bottom left",t:"Power",s:"The damage it deals."},
+{k:"def",cls:"def",at:"Bottom right",t:"Defense",s:"The damage it blocks."}
+];
+function teaches(c){return !!c&&!c.hidden&&CORNERS.every(function(x){var v=c[x.k];return v !=null&&v !==""&&!isNaN(+v);})&&+c.pitch > 0&&+c.power > 0&&+c.def > 0;}
+function sample(cards){var ok=(cards||[]).filter(teaches);return ok.filter(function(c){return +c.cost > 0;})[0]||ok[0]||null;}
+
+
 
 
 
@@ -101,13 +114,15 @@ var mv=holder===seat?J.moves(g,seat):[];
 var cardOf=function(uid){var z=[sd.hand||[],sd.arsenal?[sd.arsenal]:[]];for(var i=0;i < z.length;i++){var c=z[i].find(function(x){return x&&x.uid===uid;});if(c)return c;}return null;};
 var plays=mv.filter(function(a){return a.t==="play";}).map(function(a){return cardOf(a.uid);}).filter(Boolean);
 
+if(sample(sd.hand))out.push("card");
+
 if(mine&&g.phase==="action"&&(sd.ap|0)===1&&!pend&&T&&plays.some(function(c){return T.isAction(c);}))out.push("ap");
 
 if(pend&&pend.kind==="pay")out.push("pitch");
 
 if(mine&&g.step==="resolution"&&g.attacker===seat&&J.linkGoesAgain&&J.linkGoesAgain(g))out.push("goagain");
 
-if(PRI&&PRI.canDeclareDefenders&&PRI.canDeclareDefenders(g,seat)){
+if(holder===seat&&PRI&&PRI.canDeclareDefenders&&PRI.canDeclareDefenders(g,seat)){
 out.push("defend");
 var gear={};(sd.gear||[]).forEach(function(c){if(c)gear[c.uid]=1;});
 if(mv.some(function(a){return a.t==="defend"&&gear[a.uid];}))out.push("equip");
@@ -144,6 +159,7 @@ function seenBefore(key,st){return store(st).get(K_TIP(key))==="1";}
 function tutored(hero,st){return store(st).get(K_TUT(hero))==="1";}
 function markTutored(hero,st){store(st).set(K_TUT(hero),"1");}
 
+var CHOICE={ap:1,pitch:1,defend:1,equip:1,reaction:1,instant:1,arsenal:1};KWS.forEach(function(k){CHOICE["kw." + k]=1;});
 
 function queue(opts){
 opts=opts||{};
@@ -156,6 +172,9 @@ if(!ok){if(!crTable())return;ok={};shipping({hero:opts.hero}).forEach(function(k
 (keys||[]).forEach(function(k){if(ok[k]&&!shown[k]&&!seenBefore(k,st)){shown[k]=1;q.push(k);}});
 },
 head:function(){return off?null:q[0]||null;},
+
+
+fresh:function(now){while(q.length&&CHOICE[q[0]]&&(now||[]).indexOf(q[0])< 0)delete shown[q.shift()];return off?null:q[0]||null;},
 done:function(){var k=q.shift();if(k)seen.push(k);return k||null;},
 off:function(){off=true;q=[];},
 isOff:function(){return off;},
@@ -305,8 +324,9 @@ return html`<div class="tut-veil" data-b="tut-veil"></div>
 function TipCard(p){
 var P=root.htmPreact||{},html=P.html,st=P.useState(false),open=st[0],setOpen=st[1],t=tip(p.k,{hero:p.hero});
 if(!t)return null;
-return html`<div class=${"tut-tip" +(open?" ruled":"")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
-    <div class="k">First time</div><h3>${t.title}</h3><p data-b="tip-line">${t.line}</p>
+var L=root.DawnUILearn,card=p.k==="card"&&L?sample(p.hand):null;
+return html`<div class=${"tut-tip" +(open?" ruled":"")+(card?" wide":"")+(p.k==="equip"?" high":"")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
+    <div class="k">First time</div><h3>${t.title}</h3>${card?html`<${L.Corners} card=${card}/>`:null}<p data-b="tip-line">${t.line}</p>
     ${open?html`<div class="rules" data-b="tip-rules">${t.rules.map(function(r){return html`<div class="rule" data-b="tip-rule">${r.card?r.n:"CR " + r.n}: ${r.t}</div>`;})}</div>`:null}
     <div class="row">
       <button class="ln" data-tap data-b="tip-rule-open" onClick=${function(e){e.stopPropagation();setOpen(!open);}}>${open?"Hide rule":"Rule"}</button>
@@ -315,7 +335,7 @@ return html`<div class=${"tut-tip" +(open?" ruled":"")} data-b="tip" data-tip=${
     </div></div>`;
 }
 
-return{Primer:Primer,TipCard:TipCard,TIPS:TIPS,quote:quote,quotes:quotes,shipping:shipping,KWS:KWS,loadCR:loadCR,detect:detect,queue:queue,tip:tip,
+return{CORNERS:CORNERS,teaches:teaches,sample:sample,Primer:Primer,TipCard:TipCard,TIPS:TIPS,quote:quote,quotes:quotes,shipping:shipping,KWS:KWS,loadCR:loadCR,detect:detect,queue:queue,tip:tip,
 tipsOn:tipsOn,setTipsOn:setTipsOn,resetSeen:resetSeen,tutored:tutored,markTutored:markTutored,K_TIPS:K_TIPS,
 PRIMER_LEAD:PRIMER_LEAD,PRIMER_GAP:PRIMER_GAP,PLANS:PLANS,plan:plan};
 });

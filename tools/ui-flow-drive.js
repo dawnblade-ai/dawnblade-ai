@@ -920,11 +920,16 @@ async function journey(pw, browser, engine, vp, o){
     await settle(page, 300);
     await need(".f1", "the title opens"); await sh("1-title");
     await tapB(page, "gear"); await need('[data-b="menu-sheet"]', "the gear opens the menu"); await tapB(page, "menu-close");
-    await tapB(page, "rules"); await need('[data-b="rules-list"]', "Learn the rules opens the CR's keywords");
+    await tapB(page, "rules"); await need('[data-b="rules-list"]', "Learn the rules opens");
+    /* W3 (J111, J114): it opens on How to play (a card's corners, the turn, the signs), and the 130 rules' rows are its second page */
+    const how = await page.evaluate(() => ({ corners: document.querySelectorAll('[data-b="corners"] li').length, turn: document.querySelectorAll(".rl-turn li").length, signs: document.querySelectorAll('[data-b="signs"] li').length, rows: document.querySelectorAll(".rl").length }));
+    if(how.corners !== 4 || how.turn < 8 || how.signs < 6 || how.rows) bad.push("the rules sheet does not open on How to play " + JSON.stringify(how)); else steps.push("on How to play: a card's four corners, " + how.turn + " steps, " + how.signs + " signs");
+    await sh("1b-rules"); await tapB(page, "rules-words"); await settle(page, 150);
     if(!(await page.evaluate(() => document.querySelectorAll(".rl").length > 10))) bad.push("the rules sheet lists too few keywords");
     /* J59: a printed {d} / {r} / {p} is a glyph on the Rules sheet, never raw braces */
     const rl = await page.evaluate(() => { const L = document.querySelector('[data-b="rules-list"]'), rows = (window.DAWN_CRKW && window.DAWN_CRKW.rows) || [], want = rows.filter(r => /\{d\}/.test(r.t)).length;
       return { braces: /[{}]/.test(L.innerText), d: [...L.querySelectorAll(".rl")].filter(e => e.querySelector(".gl-d")).length, want }; });
+    if(!(await page.evaluate(() => { const r = document.querySelector(".rl"); return !!(r && r.querySelector(".say") && r.querySelector(".cr")); }))) bad.push("the first keyword has no plain word over its rule (W3)");
     if(rl.braces) bad.push("the rules sheet prints raw {tokens} (J59)");
     if(rl.want && rl.d < rl.want) bad.push("the rules sheet draws " + rl.d + " defence glyphs, want " + rl.want + " (J59)");
     /* Gemini, v8.53: the shield sits IN the line after the text before it (shell.css's `.stage svg{display:block}` broke it onto its own

@@ -16,6 +16,9 @@
 
 /* §3's table. `cr`: the rules it rests on (verbatim from data/cr.js); `line`: what the player reads */
 var TIPS = [
+  /* W3 (J111 "add a simple onboarding"): the one tip with a picture. A card out of your own hand, and what each of its four corners says (ui/learn.js Corners) */
+  {key: "card", title: "Reading a card", cr: ["2.8.2", "2.2.2", "2.9.2", "2.3.2"],
+    line: "Most cards can pay, attack or block. Which one you use it for is the game."},
   {key: "ap", title: "Action points", cr: ["4.3.2", "1.13.2"],
     line: "Each of your turns starts with one action point (the gold diamond above your hand). An attack or an action spends it. To play a card: tap it, then hold the big button. To read a card, hold it."},
   {key: "pitch", title: "Paying: pitch a card", cr: ["1.14.3", "4.4.3c"],
@@ -86,6 +89,16 @@ function loadCR(fn){
   if(fn) loading.push(fn);
 }
 
+/* ---- a card that can teach its four corners: an attack with a pitch, a cost, a power and a defense. One that costs something goes first ---- */
+var CORNERS = [
+  {k: "pitch", cls: "pitch", at: "Top left", t: "Pitch", s: "Pitched, it pays this much."},
+  {k: "cost", cls: "cost", at: "Top right", t: "Cost", s: "What you pay to play it."},
+  {k: "power", cls: "pow", at: "Bottom left", t: "Power", s: "The damage it deals."},
+  {k: "def", cls: "def", at: "Bottom right", t: "Defense", s: "The damage it blocks."}
+];
+function teaches(c){ return !!c && !c.hidden && CORNERS.every(function(x){ var v = c[x.k]; return v != null && v !== "" && !isNaN(+v); }) && +c.pitch > 0 && +c.power > 0 && +c.def > 0; }
+function sample(cards){ var ok = (cards || []).filter(teaches); return ok.filter(function(c){ return +c.cost > 0; })[0] || ok[0] || null; }
+
 /* ---- the detector ----
    `detect(g, seat, mem)`: the keys whose moment is NOW for `seat`, in the table's order. `mem` is the detector's own memory between
    pushes ({turn, tp}); pass the same object every time. Reads the judge (moves, waitingOn), priority (canDeclareDefenders) and
@@ -100,14 +113,16 @@ function detect(g, seat, mem, env){
   var mv = holder === seat ? J.moves(g, seat) : [];
   var cardOf = function(uid){ var z = [sd.hand || [], sd.arsenal ? [sd.arsenal] : []]; for(var i = 0; i < z.length; i++){ var c = z[i].find(function(x){ return x && x.uid === uid; }); if(c) return c; } return null; };
   var plays = mv.filter(function(a){ return a.t === "play"; }).map(function(a){ return cardOf(a.uid); }).filter(Boolean);
+  /* card: a card in my hand with a number in all four corners (the first thing a game shows) */
+  if(sample(sd.hand)) out.push("card");
   /* ap: my action phase, my one action point, an action card I may play */
   if(mine && g.phase === "action" && (sd.ap | 0) === 1 && !pend && T && plays.some(function(c){ return T.isAction(c); })) out.push("ap");
   /* pitch: a payment of mine is open */
   if(pend && pend.kind === "pay") out.push("pitch");
   /* go again: my attack's link resolves with go again (the judge's own reader, CR 7.6.2) */
   if(mine && g.step === "resolution" && g.attacker === seat && J.linkGoesAgain && J.linkGoesAgain(g)) out.push("goagain");
-  /* defend / equip: a defend step that waits on me */
-  if(PRI && PRI.canDeclareDefenders && PRI.canDeclareDefenders(g, seat)){
+  /* defend / equip: a defend step that waits on ME (it is still the defend step while the attacker looks at the blocks you just made; W3) */
+  if(holder === seat && PRI && PRI.canDeclareDefenders && PRI.canDeclareDefenders(g, seat)){
     out.push("defend");
     var gear = {}; (sd.gear || []).forEach(function(c){ if(c) gear[c.uid] = 1; });
     if(mv.some(function(a){ return a.t === "defend" && gear[a.uid]; })) out.push("equip");
@@ -144,6 +159,7 @@ function seenBefore(key, st){ return store(st).get(K_TIP(key)) === "1"; }
 function tutored(hero, st){ return store(st).get(K_TUT(hero)) === "1"; }
 function markTutored(hero, st){ store(st).set(K_TUT(hero), "1"); }
 
+var CHOICE = {ap: 1, pitch: 1, defend: 1, equip: 1, reaction: 1, instant: 1, arsenal: 1}; KWS.forEach(function(k){ CHOICE["kw." + k] = 1; });
 /* a game's tip queue: `feed(keys)` adds what fired (unshown, unseen, shipping), `head()` is the tip on screen, `done()` dismisses it */
 function queue(opts){
   opts = opts || {};
@@ -156,6 +172,9 @@ function queue(opts){
       (keys || []).forEach(function(k){ if(ok[k] && !shown[k] && !seenBefore(k, st)){ shown[k] = 1; q.push(k); } });
     },
     head: function(){ return off ? null : q[0] || null; },
+    /* W3: the table shows a tip only once its notices are done, and by then a quick player may have answered: "Blocking" over a block already made.
+       A tip about a choice (CHOICE) whose moment is gone is put back unseen, for the next such moment. `now`: the keys that fire at this instant */
+    fresh: function(now){ while(q.length && CHOICE[q[0]] && (now || []).indexOf(q[0]) < 0) delete shown[q.shift()]; return off ? null : q[0] || null; },
     done: function(){ var k = q.shift(); if(k) seen.push(k); return k || null; },
     off: function(){ off = true; q = []; },
     isOff: function(){ return off; },
@@ -305,8 +324,9 @@ function Primer(p){
 function TipCard(p){
   var P = root.htmPreact || {}, html = P.html, st = P.useState(false), open = st[0], setOpen = st[1], t = tip(p.k, {hero: p.hero});
   if(!t) return null;
-  return html`<div class=${"tut-tip" + (open ? " ruled" : "")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
-    <div class="k">First time</div><h3>${t.title}</h3><p data-b="tip-line">${t.line}</p>
+  var L = root.DawnUILearn, card = p.k === "card" && L ? sample(p.hand) : null;
+  return html`<div class=${"tut-tip" + (open ? " ruled" : "") + (card ? " wide" : "") + (p.k === "equip" ? " high" : "")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
+    <div class="k">First time</div><h3>${t.title}</h3>${card ? html`<${L.Corners} card=${card}/>` : null}<p data-b="tip-line">${t.line}</p>
     ${open ? html`<div class="rules" data-b="tip-rules">${t.rules.map(function(r){ return html`<div class="rule" data-b="tip-rule">${r.card ? r.n : "CR " + r.n}: ${r.t}</div>`; })}</div>` : null}
     <div class="row">
       <button class="ln" data-tap data-b="tip-rule-open" onClick=${function(e){ e.stopPropagation(); setOpen(!open); }}>${open ? "Hide rule" : "Rule"}</button>
@@ -315,7 +335,7 @@ function TipCard(p){
     </div></div>`;
 }
 
-return {Primer: Primer, TipCard: TipCard, TIPS: TIPS, quote: quote, quotes: quotes, shipping: shipping, KWS: KWS, loadCR: loadCR, detect: detect, queue: queue, tip: tip,
+return {CORNERS: CORNERS, teaches: teaches, sample: sample, Primer: Primer, TipCard: TipCard, TIPS: TIPS, quote: quote, quotes: quotes, shipping: shipping, KWS: KWS, loadCR: loadCR, detect: detect, queue: queue, tip: tip,
         tipsOn: tipsOn, setTipsOn: setTipsOn, resetSeen: resetSeen, tutored: tutored, markTutored: markTutored, K_TIPS: K_TIPS,
         PRIMER_LEAD: PRIMER_LEAD, PRIMER_GAP: PRIMER_GAP, PLANS: PLANS, plan: plan};
 });

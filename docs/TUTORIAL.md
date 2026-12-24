@@ -44,7 +44,7 @@ First line of every primer (the IDEAS line): **"It knows your deck as well as yo
 
 A **tip** is a small card that rises over the world, above the hand and any ask (never over the bout, the hand, the ask or the hub), the moment the mechanic first comes
 up FOR YOU in this game. It names the thing, says it in one or two plain lines, and carries the CR line it rests on (tap "Rule"
-to open the quote). It never blocks: the game waits for nothing; a tap anywhere on it (or **Got it**) dismisses it, and the next
+to open the quote). It never blocks YOU: every control works under it. The foe waits while one is queued or open (v9.18, `waitWhile`), and a tip comes up when the table's notices are done, or not at all if the choice it is about was already made; a tap anywhere on it (or **Got it**) dismisses it, and the next
 tip, if two arrive at once, waits for the next resting moment. At most one tip on screen; at most one per mechanic per game.
 
 **The TIPS table** (T3 builds it as data, `ui/tips.js`, one row per key; P3 pins every CR quote VERBATIM from the pinned CR, this
@@ -53,6 +53,7 @@ never card text, exactly as the AI does (CLAUDE.md "The AI").
 
 | key | when it fires (the detector) | CR (P3 pins the quote) | the player's line (feed-voice rules) |
 |---|---|---|---|
+| `card` | (v9.18) your hand holds an attack with a pitch, a cost, a power and a defense: the game's first tip, with that card's picture and its four corners (`ui/learn.js` Corners) | CR 2.8.2 · 2.2.2 · 2.9.2 · 2.3.2 | "Most cards can pay, attack or block. Which one you use it for is the game." |
 | `pitch` | the first time a payment is open for you (the table's `t3` pay state; a `paySel` move is legal) | CR 3.14.1 (the pitch zone); P3 finds the resource rule | "Pay by pitching: a card's pitch value is the resources it makes. It goes to your pitch zone, and under your deck at the end of the turn." |
 | `ap` | your first action phase with 1 action point and an action card legal (`moves` has a `play` of an action) | P3 finds the action-point rule | "Each of your turns starts with one action point (the gold diamond above your hand). An attack or an action spends it. To play a card: tap it, then hold the big button." |
 | `goagain` | the first time a link or card of yours resolves with go again (the view's chain: you gained an action point, CR 5.3.5) | CR 5.3.5 · CR 7.6.2 | "Go again: you gain an action point back. Chain another attack or action." |

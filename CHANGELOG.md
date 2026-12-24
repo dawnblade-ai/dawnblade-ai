@@ -1,3 +1,13 @@
+## v9.18 — the first five minutes
+
+From the outside tester's notes J111 and J114 on how a new player starts. No rule, card or decision of the computer changed. v9.17 below goes out with it.
+
+- **The tutorial starts with a card.** The first tip shows one from your own hand and says what its four corners are: pitch, cost, power and defense, each beside the mark the table uses for it.
+- **The other side waits while you read.** While a tip, the menu or the life pad is open at a table you play alone, your opponent makes no move. They used to play on behind it.
+- **A tip no longer covers what it is about.** Blocking came up over the attack you had to judge. Tips now stand on your side of the table, wait until the table has finished saying what just happened, and stay away if you have already made the choice. On a very short phone there is not room for both, and part of the attack is still behind the tip.
+- **"Learn the rules" teaches the game.** It opened on 130 definitions from the rulebook. It now opens on How to play: the goal, a card, a turn in eight steps, and what each sign on the table means. Keywords is the second page: every one our decks print, in plain words, with the rulebook's own sentence under it. The rest follow.
+- **How to play is in the menu during a game**, at every table.
+
 ## v9.17 — the sound of a match
 
 From the reviewer's note J97 on how the game sounds. No rule, card or decision of the computer changed, and there is still nothing to download: every sound is made on the phone.

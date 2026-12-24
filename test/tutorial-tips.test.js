@@ -21,6 +21,23 @@ test("the first tip says how to play a card: tap it, then hold the button; and p
   assert.ok(/tap it, then hold the big button/i.test(ap.line) && /gold diamond/i.test(ap.line), "the ap tip teaches the gesture: " + ap.line);
 });
 
+/* W3 (J111, J114): the game's first tip says what a card's four corners are, on a card out of the player's own hand */
+test("the first tip of all is the card's four corners, and it asks for a card that has all four", () => {
+  assert.strictEqual(TP.TIPS[0].key, "card");
+  assert.deepStrictEqual(TP.CORNERS.map(c => c.t + ": " + c.at), ["Pitch: Top left", "Cost: Top right", "Power: Bottom left", "Defense: Bottom right"]);
+  TP.CORNERS.forEach((c, i) => assert.ok(TP.quote(TP.TIPS[0].cr[i]).includes(c.at.toLowerCase()) && TP.quote(TP.TIPS[0].cr[i]).startsWith("The printed " + c.t.toLowerCase()), "CR " + TP.TIPS[0].cr[i] + " puts " + c.t + " there"));
+  const all = {uid: 1, name: "All four", pitch: 1, cost: 0, power: 4, def: 3}, dear = {...all, uid: 2, cost: 2};
+  assert.strictEqual(TP.sample([all, dear]), dear, "one that costs something teaches the cost");
+  assert.strictEqual(TP.sample([all]), all, "a cost of 0 is still a number");
+  [{...all, def: null}, {...all, power: ""}, {...all, hidden: true}, {...all, pitch: undefined}, {...all, power: undefined}].forEach(c => assert.strictEqual(TP.sample([c, null]), null, JSON.stringify(c)));
+  const s = S.openLocal({query: {hero: "kayo", foe: "kayo", seed: "corners", pace: "0", search: "0"}, first: 0}, env);
+  s.start();
+  const fired = TP.detect(s.state(), 0, {}, env);
+  assert.strictEqual(fired[0], "card", "it comes before the action point: " + fired);
+  assert.ok(!TP.detect({...s.state(), sides: [{...s.state().sides[0], hand: []}, s.state().sides[1]]}, 0, {}, env).includes("card"), "no card, no tip");
+  s.dispose();
+});
+
 test("every tip's rule is the pinned CR's own text, and a tip with an unpinned rule does not ship", () => {
   const byN = {}; CR.rows.forEach(r => { byN[r.r] = r; });
   assert.ok(TP.TIPS.length >= 9);
@@ -59,6 +76,33 @@ test("a mirror game fires pitch, defend and arsenal at their moments, each tip o
   assert.ok(r.fired.pitch > 1 && r.fired.defend > 1, "the moments recur …");
   assert.strictEqual(new Set(r.order).size, r.order.length, "… but each tip shows once");
   assert.ok(r.order.indexOf("ap") < r.order.indexOf("defend") || r.order.indexOf("pitch") < r.order.indexOf("defend"), "your first turn's tips come before the foe's first attack");
+});
+
+/* W3: blocks made, the step is still the defend step while the attacker holds priority: the tip came up then, over "Waiting for Kayo" */
+test("the blocking tip asks for a defend step that is yours to answer", () => {
+  const s = S.openLocal({query: {hero: "kayo", foe: "kayo", seed: "q1", pace: "0", search: "0"}, first: 1}, env);
+  let asked = 0;
+  s.subscribe(x => { const g = s.state(); if(!x || !g || g.over || !E.DawnPriority.canDeclareDefenders(g, 0) || s.holder() !== 0) return; asked++;
+    assert.ok(TP.detect(g, 0, {}, env).includes("defend"));
+    const k = TP.detect(g, 0, {}, {...env, DawnJudge: {...E.DawnJudge, waitingOn: () => 1}});
+    assert.ok(!k.includes("defend") && !k.includes("equip"), "their move still: " + k); });
+  s.start();
+  for(let n = 0; !s.state().over && n < 40 && s.holder() === 0; n++) s.submit(s.suggest());
+  s.dispose(); assert.ok(asked, "a defend step was put to seat 0");
+});
+
+/* W3: tips wait for the notices now, so a quick player can answer first; "Blocking" then came up over a block already made */
+test("a tip about a choice already made is put back for the next one; one about what happened still shows", () => {
+  const q = TP.queue({store: mem()});
+  q.feed(["defend", "goagain", "equip"]);
+  assert.strictEqual(q.fresh(["defend", "equip"]), "defend", "still yours to answer: it shows");
+  assert.strictEqual(q.fresh([]), "goagain", "answered: Blocking steps aside, and Go again tells what just happened");
+  q.done();
+  assert.strictEqual(q.fresh([]), null, "the equipment tip's moment is gone too");
+  q.feed(["defend"]);
+  assert.strictEqual(q.fresh(["defend"]), "defend", "the next defend step brings it back");
+  q.done(); q.feed(["defend"]);
+  assert.strictEqual(q.head(), null, "read once, it is done");
 });
 
 /* T3b: the keyword rows (§3's last row) ask the judge's `linkKwsNow`, never card text; the hero row quotes the hero card's printed text */
