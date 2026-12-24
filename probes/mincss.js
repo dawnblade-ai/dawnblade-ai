@@ -1,0 +1,5 @@
+// the browser's own reading of every sheet: rule text identical
+const {chromium}=require("playwright"),fs=require("fs"),R="/home/user/dawnblade-ai/",S=require(R+"tools/strip.js");
+(async()=>{const b=await chromium.launch(),p=await b.newPage();let n=0,bad=0;
+for(const f of S.list().filter(f=>/css$/.test(f))){const [x,y,c]=await p.evaluate(([a,b])=>{const r=t=>{const s=new CSSStyleSheet();s.replaceSync(t);return [...s.cssRules].map(q=>q.cssText)};const u=r(a),v=r(b);return [JSON.stringify(u),JSON.stringify(v),u.length]},[fs.readFileSync(R+f,"utf8"),fs.readFileSync(R+"min/"+f,"utf8")]);n+=c;if(x!==y){const X=JSON.parse(x),Y=JSON.parse(y),q=t=>t.replace(/\s+/g," ").replace(/ ?([,;{}()]) ?/g,"$1");X.forEach((v,i)=>{if(q(v)!==q(Y[i])){bad++;{const a=q(v),b=q(Y[i]);let k=0;while(a[k]===b[k])k++;console.log(f,a.slice(k-60,k+80),"\n=>",b.slice(k-60,k+80))}}else if(v!==Y[i]&&!global.one){global.one=1;console.log("spaces only, e.g.",v.slice(0,240),"\n=>",Y[i].slice(0,240))}})}}
+console.log(n,"rules, bad",bad);await b.close()})()
