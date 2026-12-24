@@ -80,7 +80,7 @@ function beatsFor(step, viewer, view){
   view = view || {};
   var lines = A.say(step, viewer), prev = step.prev, next = step.next, out = [];
   var nm = function(seat){ return seatName(seat, viewer, view); };
-  var hero = function(i){ var n = String((next.sides[i] || {}).name || ""); return {full: n, short: n.split(",")[0]}; };
+  var hero = function(i){ var n = String((next.sides[i] || {}).name || ""); return {full: n, short: n.split(/[ ,]/)[0]}; };
   /* A HERO THAT BECAME ANOTHER CARD in this step (Arakni and the Agents of Chaos): a beat of its own, once, in place of the line that says so */
   var nowIs = function(s, i){ var b = ((s && s.builds) || [])[i]; return b && b.heroRec ? b.heroRec.n : null; };
   var forms = [0, 1].map(function(i){ var a = nowIs(prev, i), b = nowIs(next, i); return a && b && a !== b ? {was: a, now: b} : null; });

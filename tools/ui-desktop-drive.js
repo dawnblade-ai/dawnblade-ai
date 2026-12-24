@@ -8,7 +8,7 @@
               every hand card takes Tab focus; Tab + Enter selects it (the primary names the play); Escape-free: focus shows the zoom;
               the title wears ONE Alpha badge and no "Tap" word reads on any screen it shows; the gear is a cog (not the sun's rays).
      PHONE    393x852 touch: no hand card has a tabindex, hovering makes no zoom, the hand row's box is the phone's (card 92 wide,
-              the row's left edge on the gutter), the title still wears its stamp.
+              the row's left edge on the gutter), the title wears the ONE Alpha badge too (v9.15: the stamp stood on the E of BLADE).
    RUN  PAGE_DEPS=... NODE_PATH=/opt/node22/lib/node_modules node tools/ui-desktop-drive.js      EXIT 0 = all PASS
    ============================================================ */
 const pw = require("playwright");
@@ -135,8 +135,8 @@ const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)
     await page.context().close();
     const t = await D.openPage(pw, b, "chromium", [393, 852], "file://" + D.PLAY + "?title=1", []);
     await t.page.waitForTimeout(2500);
-    const s = await t.page.evaluate(() => { const e = document.querySelector(".stamp"); return e ? getComputedStyle(e).display : "none"; });
-    ok(s !== "none", "phone: the title keeps its stamp (" + s + ")");
+    const s = await t.page.evaluate(() => [document.querySelectorAll(".f1 .alpha").length, document.querySelectorAll(".stamp").length]);
+    ok(s[0] === 1 && s[1] === 0, "phone: ONE Alpha badge on the title (" + s + ")");
     await t.page.context().close();
   }
 

@@ -26,7 +26,7 @@ const CHAN = root.DawnUIChannel || {};   /* THE CHANNEL BUTTON (ui/channel.js, A
 /* THE PAGER (ui/pager.js, DawnUIPager): the three pages' order and the gesture runtime, re-exported below */
 /* THE PURE HALF (ui/model.js, DawnUIModel, v7.39): view + legal -> plain data; re-exported below */
 const MD = root.DawnUIModel || (typeof require === "function" ? require("./model.js") : {});
-const {model, pillOf, permsOf, firstName, cap} = MD;
+const {model, pillOf, permsOf, firstName, heroName, cap} = MD;
 const PGR = root.DawnUIPager || (typeof require === "function" ? require("./pager.js") : {});
 const {PAGES, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager} = PGR;
 
@@ -274,7 +274,7 @@ function Live(p){
     if(p.pager){ p.pager.go = (id, how) => r.pager.go(id, how || "pop"); p.pager.g = r.pager.g; }
     /* flights resolve only inside the table page: while a mat page shows (settled), a table box is "offscreen" and nothing flies to it */
     if(r.layout) r.layout.offscreen = () => r.pager.g.page !== HOME && !r.pager.g.moving;
-    const names = s.names.map(firstName);
+    const names = s.names.map(heroName);
     /* the medallion at rest: the pose and the face the state says (yours at 0/360, theirs at 180), whichever beat just ended */
     r.restMedal = () => { const md = root.document.querySelector('[data-b="medal"]'); if(!md || md.getAnimations().length) return;
       md.style.transform = r.medalMine ? "" : "rotateY(180deg)"; md.setAttribute("data-rest", r.medalMine ? "you" : "opp"); };
@@ -333,7 +333,7 @@ function Live(p){
     const T2 = arc ? T.filter(t => t._target.kind === "hero" || t._target.kind === "ally") : T;
     if(T2.length < 2) return null;
     return T2.map(t => { const kind = t._target.kind;
-      return {spec: J.targetSpec(t), kind, name: firstName(kind === "hero" ? s.names[1 - me] : t.name), life: t._life != null ? t._life : null, open: kind === "hero", ...(arc ? {arc: true} : {})}; });
+      return {spec: J.targetSpec(t), kind, name: kind === "hero" ? heroName(s.names[1 - me]) : firstName(t.name), life: t._life != null ? t._life : null, open: kind === "hero", ...(arc ? {arc: true} : {})}; });
   };
   /* a hero's card AS IT IS NOW (J197): the Agent of Chaos Arakni has become, by the resolver's own pick; else the card it sat down with */
   const faceNamed = (n, i) => { const h = s.heroCard ? s.heroCard(i) : null; if(h && h.name === n) return h; const a = J.agentsNow ? J.agentsNow(state, i) : null; return (a && a.agents.find(c => c.name === n)) || null; };
@@ -357,7 +357,7 @@ function Live(p){
     defOf: uid => J.defValueNow(state, me, uid),
     markCard: markedCard(),
     live: (uid, from) => J.handNow(state, me, uid, from),   /* a held card's cost + power NOW (M6, J24 row) */
-    name: i => i === me ? "You" : firstName(s.names[i]),
+    name: i => i === me ? "You" : heroName(s.names[i]),
     /* the judge's own readers, never card text: what a permanent of mine can do, every move this seat has, the hero's ability */
     board: uid => J.boardAttackOf(state, me, uid) ? {attack: true, ability: !!J.boardAbilityOf(state, me, "bp" + uid)}   /* J47: an ally with a second, non-attack ability */
       : J.boardAbilityOf(state, me, uid) ? {attack: false} : null,
@@ -513,7 +513,7 @@ function Live(p){
   on.held = RT.held; on.fit = RT.fit;
   on.anc = RT.dir && root.DawnUIAnnounce && RT.layout ? {
     face: faceNamed,
-    director: RT.dir, viewer: me, view: {names: s.names.map(firstName)}, layout: RT.layout, api: RT.api, size: {w: 393, h: 660}, tune: root.DawnUITune,
+    director: RT.dir, viewer: me, view: {names: s.names.map(heroName)}, layout: RT.layout, api: RT.api, size: {w: 393, h: 660}, tune: root.DawnUITune,
     onHide: (uid, hide) => { const st0 = dom.querySelector(".stage"), e = st0 && st0.querySelector('[data-uid="' + uid + '"]'); if(e) e.style.visibility = hide ? "hidden" : ""; },
     onTold: (d, n, name) => { const LA = root.DawnUILastAct, x = LA ? LA.fold(RT.last, d, n, name) : RT.last; if(x !== RT.last){ RT.last = x; bump(); } },
     onContact: d => { if(d.kind !== "change") release(d); },
@@ -546,7 +546,7 @@ function Live(p){
   { const hu = (v.sides[me].hand || []).map(c => String(c.uid));
     if(RT.turnHand == null || RT.turnHand.turn !== v.turn) RT.turnHand = {turn: v.turn, uids: new Set(hu)}; }
   const freshCards = (v.sides[me].hand || []).filter(c => !RT.turnHand.uids.has(String(c.uid))), fresh = new Set(freshCards.map(c => String(c.uid)));
-  on.prompt = pr ? {p: pr, key: [pr.src, pr.tag, pr.title].join("|"), view: {seat: me, names: s.names.map(firstName), cardOf: cardNamed, fresh, freshCards}} : null;
+  on.prompt = pr ? {p: pr, key: [pr.src, pr.tag, pr.title].join("|"), view: {seat: me, names: s.names.map(heroName), cardOf: cardNamed, fresh, freshCards}} : null;
   on.answer = a => submit(a);
   m.prompted = !!on.prompt;
   /* THE CROWDED TABLE (V5): once the story is told and the move is yours, the notices step back to single lines and the Coach speaks, in room nothing else uses */

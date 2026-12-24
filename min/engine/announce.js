@@ -178,7 +178,15 @@ const QUIET=[
 /\bbanished from the soul — the cost is paid\.?$/i,
 /— the cost is paid\.?$/i,
 /^no card named .* in the database\b/i, /\bnot in the card database\b/i,
-/^whether its damage lands waits on\b/i
+/^whether its damage lands waits on\b/i,
+
+
+/^(?:play|defender) restriction — checked\b/i, /^a play gate — /i, /^it applies to the\b/i, /^that waits on\b/i,
+/^declared when the card is played\b/i, /^offered as this enters the arena\b/i, /^live — if it would be put into a graveyard\b/i,
+/— pitch, or cancel\.?$/i,
+/^[^:]{2,40}: condition not met\b/i,
+/^[^:]{2,40}: go again — action point kept\.?$/i,
+/^[^:—]{2,40} resolves for \d+ damage\b/i
 ];
 const quietLine=t=> QUIET.some(r=> r.test(t));
 
@@ -191,7 +199,7 @@ const src=m[1];
 if(/[.!?]/.test(src))return null;
 if(/ — /.test(src)&&!/ — (?:ability|hero power)$/i.test(src))return null;
 
-if(/^pitched | (?:plays|declares|pitches) /i.test(src))return null;
+if(/^pitched | (?:plays|declares|pitches|will discard) /i.test(src))return null;
 return m;
 };
 
@@ -213,7 +221,8 @@ const EVENTS=[
 [/^(.+?) enters play \((\w+)\)(?: with (\d+ suspense counters?))?/,m=> "enters play (" + m[2]+ ")" +(m[3]?" with " + m[3]:"")],
 [/^(.+?) enters with (\d+ [\w ]*?counters?)\.?$/,m=> "enters with " + m[2]],
 [/^(.+?) loses its (\d+ \S+ counters?) — /,m=> "loses its " + m[2]],
-[/^(.+?) burns bright — (.+?)\.?$/,m=> "burns bright — " + m[2]]
+[/^(.+?) burns bright — (.+?)\.?$/,m=> "burns bright — " + m[2]],
+[/^(.+?) has crush — it (gains .+?)\.?$/,m=> m[2]]
 ];
 const eventVoice=t=>{for(const[re,say]of EVENTS){const m=re.exec(String(t||""));if(m)return[m[1].trim(),say(m)];}return null;};
 const textOf=f=> typeof f==="string"?f:(f&&(f.t||f.text))||"";
@@ -249,7 +258,7 @@ function heroSeat(g,src){
 for(let i=0;i < 2;i++){
 const nm=String(sideOf(g,i).name||""),first=nm.split(/[ ,]/)[0];
 if(!nm)continue;
-if(src===nm||src.indexOf(nm + " ")===0||src.indexOf(nm + "'s")===0||(first&&(src.indexOf(first + "'s ")===0||src.indexOf(first + " — ")===0)))return i;
+if(src===nm||src===first||src.indexOf(nm + " ")===0||src.indexOf(nm + "'s")===0||(first&&(src.indexOf(first + "'s ")===0||src.indexOf(first + " — ")===0)))return i;
 }
 return null;
 }
@@ -294,6 +303,7 @@ return gone.length===1&&!T.isAttack(gone[0].card)?gone[0]:null;
 const OUTCOMES=[
 [/^Next .+[+.]/,m=> m.input],
 [/^\+(\d+) (.+?) — \d+ on the board\.?$/,m=> "creates " + m[1]+ " " + m[2]],
+[/^.+? chooses a card to discard for /,()=> "chooses a card to discard"],
 [/^Drew (\d+)\.?$/,m=> "draws " + m[1]+(m[1]==="1"?" card":" cards")],
 [/^(Amp \d+ — next arcane \+\d+)\.?$/,m=> m[1]]
 ];
@@ -369,7 +379,8 @@ const outcomes=()=> newShared(prev,next,viewer).map(outcomeOf).filter(Boolean);
 const gone=resolvedLayer(prev,next);
 if(gone&&seen(gone.card)&&!fx.some(l=> l.head===plain(nameOf(gone.card)))&&!(atk&&String(atk.card.uid)===String(gone.card.uid))){
 const did=outcomes();
-out.push({k:"effect",seat:gone.seat !=null?gone.seat:seat,head:plain(nameOf(gone.card)),card:gone.card,
+
+if(did.length||!fx.length)out.push({k:"effect",seat:gone.seat !=null?gone.seat:seat,head:plain(nameOf(gone.card)),card:gone.card,
 sub:did.length?did.join(" · "):"resolves",lines:did.length?did:["resolves"]});
 }
 

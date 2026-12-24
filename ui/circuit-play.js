@@ -132,7 +132,7 @@ function beatsOf(events, g, s){
     else if(e.t === "half"){ out.push({k: e.t, ic: "road", t: Pt.hname(e.me) + " vs " + Pt.hname(e.foe) + ": green", d: (e.first ? "Going first" : "Going second") + " · " + camp.green + " of " + camp.total + " on the field"}); }
     else if(e.t === "rank"){
       m = CC().mastery(s, e.hero, h); t = Pt.hname(e.hero) + " is now " + Pt.cap1(m.name.toLowerCase());
-      d = m.beat + " of " + m.n + " foes beaten with " + Pt.first(e.hero) + (m.next ? " · " + Math.max(0, (m.rank < 3 ? m.need.proven : m.next.need) - m.beat) + " more for " + (m.next.rank >= 5 ? "the Dawnblade" : Pt.cap1(m.next.name.toLowerCase())) : "");
+      d = m.beat + " of " + m.n + " Sharp foes beaten with " + Pt.first(e.hero) + (m.next ? " · " + Math.max(0, (m.rank < 3 ? m.need.proven : m.next.need) - m.beat) + " more for " + (m.next.rank >= 5 ? "the Dawnblade" : Pt.cap1(m.next.name.toLowerCase())) : "");
       out.push({k: e.t, ic: "seal", t: t, d: d});
     }
     else if(e.t === "daily"){

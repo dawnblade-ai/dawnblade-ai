@@ -45,27 +45,53 @@ function youForm(v){
   if(ODD[v]) return ODD[v]; if(NOT_VERBS[v] || !/[^s]s$/.test(v)) return v;
   return /ies$/.test(v) ? v.slice(0, -3) + "y" : /(?:sh|ch|x|ss|zz)es$/.test(v) ? v.slice(0, -2) : v.slice(0, -1);
 }
+/* THE JUDGE'S WORDS, SAID TO A PLAYER (v9.15): the feed keeps the engine's exact sentence; a notice is read in two seconds. Each row is one shape
+   the engine writes, the same fact in the words of the table */
+var PLAINLY = [
+  [/^that bonus REPLACES the printed (\S+) — .*$/, "This bonus counts in place of the $1"],
+  [/^the condition holds — ([a-z]+) (\d+) REPLACES the printed value$/, "$2 $1 now, not the printed amount"],
+  [/^a restriction on this chain link — the defending hero cannot play those defense reactions$/, "Some defense reactions can't be played here"],
+  [/^defen[cs]e restriction — the opponent may not raise equipment against this$/, "Equipment can't defend this"],
+  [/^that grant's go again needed this to be fused$/, "No go again: it was not fused"],
+  [/^only \d+ of (\d+) floating, and pitching the hand can't raise the rest — it lands on (.+)$/, function(_, k, w){ return "The " + k + " can't be paid — it lands on " + w; }],
+  [/ carries its rider — it pays out if it connects$/, " gains an extra effect if it hits"],
+  [/ — which for .+? costs? them nothing they were using$/, ""],
+  [/ — untaps in their own untap step$/, ""],
+  [/^go again on an instant — /, "go again — "],
+  [/^(go again — an action point gained), because .*$/, "$1"],
+  [/^it happened this way — go again$/, "go again"],
+  [/ — \+0 power$/, " — no bonus"],
+  [/^(.+? loses? \d+ life) — life loss, not damage, so nothing prevents it$/, "$1 — it can't be prevented"],
+  [/ is banished out of (.+?) — not the graveyard, so nothing fetches it back$/, " is banished from $1"],
+  [/^(\d+ of that damage is prevented) — the other .*$/, "$1"],
+  [/^(intimidate — a card is pulled at random from .+? and banished face-down) \((\d+) left\); it comes back at the end phase$/, "$1 until the end phase ($2 left)"],
+  [/\bdefence\b/g, "defense"]
+];
+function plainly(c){ PLAINLY.forEach(function(r){ var i = c.charAt(0).toLowerCase() + c.slice(1), o = i.replace(r[0], r[1]); if(o !== i) c = o; }); return c; }
 var quoted = function(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
 function toReader(text, me, foe){
-  var t = String(text || "").replace(/\s*\(CR [^)]*\)/g, "").replace(/( created on .+?'s board) — [^·]+/g, "$1");
+  var t = String(text || "").replace(/\s*\(CR [^)]*\)/g, "").replace(/( created on .+?'s board) — [^·]+?(?= ·|$)/g, "$1");
   var mirror = me && foe && me.short === foe.short;
-  var names = function(x){ return [x.full, x.short].filter(function(n, i, a){ return n && a.indexOf(n) === i; }).map(quoted).join("|"); };
+  var names = function(x){ return [x.full, x.short].filter(function(n, i, a){ return n && a.indexOf(n) === i; }).map(quoted).join("|") + ")(?!, [A-Z]"; };   /* "Viserai, Usurper" is a card's name, not a word to you */
   if(foe && foe.full && !mirror) t = t.replace(new RegExp("\\b" + quoted(foe.full), "g"), foe.short);
   if(me && me.full && !mirror){
     t = t.replace(new RegExp("\\b(?:" + names(me) + ")'s\\b", "g"), "your")
-      .replace(new RegExp("\\b(?:" + names(me) + ") ([a-z]+)\\b", "g"), function(_, v){ return "you " + youForm(v); })
-      .replace(new RegExp("\\b(?:" + names(me) + ")\\b(?! \\/\\/)", "g"), "you");
+      .replace(new RegExp("\\b(?:" + names(me) + ") (?!again\\b)([a-z]+)\\b", "g"), function(_, v){ return "you " + youForm(v); })
+      .replace(new RegExp("\\b(?:" + names(me) + ")\\b(?! \\/\\/| again)", "g"), "you");
   }
   /* "Enigma looks at the top card of Enigma's deck": the second time it is "their" (never in a mirror, where it could be yours) */
   var f = foe && foe.short && !mirror ? quoted(foe.short) : "", own = f ? new RegExp("^(" + f + " [a-z].*?)\\b" + f + "'s\\b") : null;
   var out = [], n = [];
   t.split(" · ").forEach(function(c){
-    c = c.trim().replace(/^hero power — /i, "").replace(/^is (?=(?:destroyed|marked|set|put|returned|banished|prevented)\b)/, "").replace(/([^.])\.$/, "$1");
+    c = plainly(c.trim().replace(/^hero power — /i, "").replace(/^is (?=(?:destroyed|discarded|marked|set|put|returned|banished|prevented)\b)/, "").replace(/([^.])\.$/, "$1"));
     if(!c) return; c = c.charAt(0).toUpperCase() + c.slice(1);
     if(own) c = c.replace(own, "$1their");
     var i = out.indexOf(c); if(i >= 0) n[i]++; else { out.push(c); n.push(1); }
   });
-  return out.map(function(c, i){ return n[i] > 1 ? c + " ×" + n[i] : c; }).join(" · ");
+  /* "Your arsenal is empty — nothing to turn · Your arsenal is empty": the second says nothing the first did not */
+  var more = out.filter(function(c, i){ return !out.some(function(d, j){ return j !== i && d.indexOf(c + " — ") === 0; }) || (n[i] = 0); });
+  /* beside another event, "destroyed" is the card's own end: "Agility created on your board · Destroyed" read as the token's */
+  return more.map(function(c){ var k = n[out.indexOf(c)]; if(c === "Destroyed" && more.length > 1) c = "This card is destroyed"; return k > 1 ? c + " ×" + k : c; }).join(" · ");
 }
 /* who or what an effect line speaks for, beside its seat's name: a hero's own line is its ability, not its name twice */
 function headFor(head, hero){
@@ -130,6 +156,9 @@ function create(o){
     /* one that stepped back stays back: its words are not said large twice */
     if(resting && overRows == null){ if(live[0] && !live[0].wide) live[0].small = true;
       rows = Math.min(rows, live[0] && live[0].small ? restRows(avail) - 1 : restRows(avail, shortOf())); }
+    /* a small phone's centre starts 84 px under the pile: a third line stood on the step marker and on "Any blocks?" (v9.15). Told or at rest, no
+       line comes down over the centre; one that would waits out its time unseen. (Over a big card roomFor has already counted.) */
+    else if(overRows == null && rows > 0) rows = Math.max(0, Math.min(rows, Math.floor((avail - shortOf() - 2) / ROW)));
     var back = !!(live[0] && live[0].small), had = back && top && / head\b/.test(top.className) ? [top.offsetWidth | 0, top.offsetHeight | 0] : null;
     live.forEach(function(x, i){
       var e = x.el, show = i <= rows, line = i > 0 || back;
@@ -175,6 +204,7 @@ function create(o){
     push: function(n, pinned){
       if(gone || !el || !n) return {release: function(){}};
       var ms = Math.max(400, o.ms() | 0), x = {el: node(n, ms), long: isLong(n), wide: wide(n), words: n.line, small: false, left: ms, t: 0, since: 0, pinned: !!pinned};
+      if(!resting && o.avail) avail = o.avail();
       live.unshift(x); el.appendChild(x.el);
       finger(x);
       while(live.length > o.max()) drop(live[live.length - 1]);

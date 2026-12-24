@@ -184,7 +184,8 @@ async function oneGame(D, pw, browser, engine, game, o, log){
         continue;
       }
       /* THE PAGER: a swipe, a portrait, a key (never while the game is over: the result pad owns the screen) */
-      if(!o.coach && o.swipe > 0 && r() < o.swipe){
+      /* …nor while the menu or the report is up: the table is covered, and a random drag that began and ended on "Send" sent a report (v9.15) */
+      if(!o.coach && o.swipe > 0 && r() < o.swipe && !cands.some(c => /^(menu-|report-)/.test(c.b))){
         const before = await page.evaluate(PAGE), box = await page.evaluate(PAGER_BOX), W = box.w, k = r();
         if(k < 0.5){          /* a swipe from a random point under the bout */
           const x = box.x + W * (0.15 + 0.7 * r()), y = box.y + 20 + (box.h - 40) * r(), dx = (r() < 0.5 ? -1 : 1) * W * (0.08 + 0.85 * r()), dy = (r() - 0.5) * 60, n = 4 + Math.floor(r() * 8);

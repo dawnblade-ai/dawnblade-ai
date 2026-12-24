@@ -15479,3 +15479,12 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **A box's own shadow is only as tall as the box.** `box-shadow: 0 -59px` on the 56 px bout left a 3 px light line under the clock: a floor under a tall sheet may be a shadow, a strip over a short bar is a pseudo-element.
 - **A media query on height reads the glass, not the stage.** `min-height:800px` gave the hero preview two rows of cards where the stage was 759: size such a thing from `--vh`.
 - **`overflow:hidden` still scrolls** when a focus, a `scrollIntoView` or a tap on something off its edge asks for it. Once `#app` was the only box that clips, a tap on a menu row while the sheet was still rising moved the whole screen (10, 74) px and left it there. `overflow:clip` cannot be scrolled; `hidden` stays before it for iOS 15. Found by `ui-drive --only feel`, which compares the menu at rest with the menu of a player without motion; held by `tools/ui-safe-drive.js` (GLASS) and `test/ui-glass.test.js`.
+
+## What the notices say (2026-12-24, v9.15, `ui/notices.js`, `engine/announce.js`)
+
+- **Read the words, not the code that makes them.** Four releases polished how a notice looks. A list of every sentence it says (`node tools/silence.js --said`, 64 self-play games, about 430 shapes) took ten minutes to read and showed fourteen faults no screenshot had: rule notes told as events, engine words, a lost space, a name turned into "you, Black Widow".
+- **A headless game needs `J.setDb(DB)`.** Without it no token is made and no hero turns over, silently: the census had 357 shapes instead of 432, and "Inner Chi not found in the database" looked like a finding. `tools/silence.js` never did it.
+- **The feed keeps the judge's sentence; the pile keeps the fact.** Reword in `PLAINLY`, never in the engine: the log is where the exact wording is read. A number that matters must survive the rewording (a drill holds "+1" against the rule that drops "+0").
+- **A quiet line can uncover an emptier one.** Dropping "that waits on which card is discarded" left "Resolves" in its place. After quieting a line, run the census again.
+- **A percentage max-width inside a box that shrinks to its content cuts text that has room beside it.** A row's label takes px.
+- **A late board shows what an early one cannot.** Play to turn 9 with `pace=0`, reload to the title and Resume at the real pace: twenty seconds to a crowded table.

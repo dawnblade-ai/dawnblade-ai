@@ -258,6 +258,29 @@ test("J11 + J21: a trigger's arcane and a reveal are SAID, with the card", {skip
     ["Vexing Malice", "Strongest Survive"], "and its own seat hears it");
 });
 
+test("v9.15: a rule being looked at is not an event; a hero named by its first word speaks for its own seat; no empty \"resolves\" beside a real line", () => {
+  ["play restriction — checked before the card can be played", "defender restriction — checked when it is declared as a blocker", "a play gate — a marked hero cannot play this",
+   "it applies to the attack action cards that defend against this", "that waits on which card is discarded", "declared when the card is played — one half, the other, or both",
+   "Wind costs 3 and Enigma holds 0 — pitch, or cancel", "Wind: condition not met (Enigma has not transcended this turn)", "Strike First: go again — action point kept",
+   "Strike First resolves for 0 damage — 3 power. Wall of 3 — Snatch 3 — stops 3"].forEach(t => assert.ok(A.quietLine(t), t));
+  /* and what DID happen is still said */
+  ["Agility created on Boltyn's board", "2 arcane damage.", "is destroyed", "Embrace Ursur is red — it pays out", "the arsenal is full — nothing is put", "pumped above base — go again!",
+   "Mind strikes from stealth at a marked hero — +1{p}, and go again if it lands"].forEach(t => assert.ok(!A.quietLine(t), t));
+  const sides = [{name: "Viserai, Between Worlds", hp: 20}, {name: "Lyath Goldmane, Vile Savant", hp: 20}], prev = {turn: 3, turnPlayer: 0, sides, feed: []};
+  const say = (next, action) => A.say({seat: 0, action: action || {t: "pass"}, prev, next: {...prev, ...next}}, 0).filter(l => l.k === "effect");
+  assert.deepEqual(say({feed: ["Lyath: Might created on Lyath Goldmane, Vile Savant's board — text"]}).map(l => l.seat), [1], "Lyath's own ability was said as yours");
+  /* a sentence whose card name has a colon in it is a sentence, not a source */
+  assert.deepEqual(say({feed: ["Viserai, Between Worlds will discard Art of Desire: Body to pay for a thing"]}), []);
+  /* Bravo's hero power leaves the stack: the card it set face up speaks, and what it gained; the power itself has nothing to add */
+  const pow = {uid: "hp", name: "Bravo — hero power"}, fl = {uid: "f1", name: "Fault Line"};
+  const p2 = {turn: 3, turnPlayer: 0, stack: [{card: pow, seat: 0}], sides: [{name: "Bravo, Flattering Showman", hp: 20}, sides[1]], feed: []};
+  const n2 = {...p2, stack: [], sides: [{...p2.sides[0], arsenal: {...fl, _faceUp: true}}, sides[1]], feed: ["Fault Line set face up in arsenal.", "Fault Line has crush — it gains +2{p} and dominate this turn."]};
+  const got = A.say({seat: 0, action: {t: "pass"}, prev: p2, next: n2}, 0).filter(l => l.k === "effect");
+  assert.deepEqual(got.map(l => l.head), ["Fault Line"]); assert.match(got[0].sub, /gains \+2.* and dominate this turn/);
+  const bare = A.say({seat: 0, action: {t: "pass"}, prev: p2, next: {...p2, stack: []}}, 0).filter(l => l.k === "effect");
+  assert.deepEqual(bare.map(l => l.sub), ["resolves"], "with nothing else said, the layer is still heard leaving");
+});
+
 test("an effect with no card to ask is said by the seat its source names, never merely by whoever acted (M2)", () => {
   const prev = {turn: 3, turnPlayer: 1, sides: [{name: "Azalea", hp: 20}, {name: "Viserai, Between Worlds", hp: 20}], feed: []};
   const next = {...prev, feed: ["Viserai's hero ability: Vexing Gloomblade banished off the top of the deck.", "Boost: Zipper Hit banished — go again!"]};

@@ -246,7 +246,7 @@ function Title(p){
           <circle cx="12" cy="11" r="4.5" fill="#D8A23E"/><rect x="14" y="9" width="30" height="4" rx="1.5" fill="#8A6420"/><rect x="42" y="2.5" width="7" height="17" rx="2.5" fill="#F2C66E"/>
           <path d="M49 8H356L386 11L356 14H49Z" fill="url(#bl)"/><path d="M52 11H352" stroke="#0A0E10" stroke-opacity=".28" stroke-width=".9"/><path d="M49 8H356L386 11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".7"/>
           <path d="M386 4.5L387.6 9.4L392.5 11L387.6 12.6L386 17.5L384.4 12.6L379.5 11L384.4 9.4Z" fill="#F2C66E"/></svg>
-        <div class="wm w2">Blade</div><span class="stamp" data-b="stamp" aria-hidden="true">Alpha</span></div>
+        <div class="wm w2">Blade</div></div>
       <p class="tag">Flesh and Blood practice. Ready-made decks, your hero.</p>
       <div class="band">
         <button class="artband hero" aria-label="Change your hero" data-tap data-b="band" onClick=${p.onHero} style=${"top:0;bottom:0;background-size:132% auto;background-position:50% 23%;" + bg(catalog.art(key))}></button>
@@ -283,7 +283,7 @@ function Ways(p){
           ${r.enabled ? html`<${Ico} n="next"/>` : null}</button>`;
       })}
     </div>
-    <div class="foot"><${Thumb} onBack=${p.onBack}><button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Ico} n="book" style="width:20px;height:20px;margin-right:8px"/>New here? Learn the rules in two minutes</button></${Thumb}></div>
+    <div class="foot"><${Thumb} onBack=${p.onBack}><button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Ico} n="book" style="width:20px;height:20px;margin-right:8px"/>Learn the rules in two minutes</button></${Thumb}></div>
   </div></div>`;
 }
 

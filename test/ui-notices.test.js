@@ -86,6 +86,16 @@ test("the story is told and the move is yours: the notices step back to lines th
   p.rest(false); const vast = "x".repeat(140); say(vast, {fx: true}); p.clear(); say(vast, {fx: true}); p.rest(true); assert.ok(!r.by(vast).classes.has("short"), "a very long one is never cut");
 });
 
+test("while the story is told no line comes down over the centre either (375x548: a third notice stood on the step marker and on ANY BLOCKS?)", () => {
+  for(const [avail, shown] of [[84, 1], [80, 1], [200, 3]]){
+    const r = rig(4000), p = N.create({el: r.el, document: T.doc, viewer: 0, ms: () => 4000, max: () => 4, avail: () => avail, setTimer: r.c.setTimer, clearTimer: r.c.clearTimer, now: r.c.now});
+    ["ONE", "TWO", "THREE", "FOUR"].forEach(l => p.push({label: "YOU · BLOCK", line: l, seat: 0}));
+    const up = ["THREE", "TWO", "ONE"].filter(n => !r.by(n).classes.has("away")); assert.equal(up.length, shown, avail + " px");
+    up.forEach(n => assert.ok(r.y(r.by(n)) + 24 <= avail, n + " ends above the centre"));
+    p.over(2); assert.equal(["THREE", "TWO", "ONE"].filter(n => !r.by(n).classes.has("away")).length, 2, "over a big card roomFor has counted"); p.dispose();
+  }
+});
+
 test("roomFor: alone the card stands where it always did; with company it steps down, and never past the hand or under four fifths", () => {
   const tall = {top: 60, head: 60, card: 324, floor: 470}, small = {top: 56, head: 48, card: 230, floor: 370};
   assert.deepEqual(N.roomFor({...tall, n: 1, max: 4}), {rows: 0, head: 60, y: 126, k: 1});
@@ -139,6 +149,30 @@ test("toReader: names become you, a verb follows its person, a token's own text 
 });
 
 /* J196 (user, 2026-12-22): "give us a little x or make it so we can close notices with swipes" */
+test("a notice says what happened in a player's words (v9.15; every shape below is one the engine writes: node tools/silence.js --said)", () => {
+  const me = {full: "Arakni, Web of Deceit", short: "Arakni"}, foe = {full: "Lyath Goldmane, Vile Savant", short: "Lyath"}, say = t => N.toReader(t, me, foe);
+  for(const [a, b] of [
+    /* two events of one card: the token is not what was destroyed, and the space between them is kept */
+    ["Agility created on Arakni, Web of Deceit's board — At the start of your turn, destroy this. · is destroyed", "Agility created on your board · This card is destroyed"],
+    ["is destroyed", "Destroyed"], ["is discarded", "Discarded"],
+    ["Bloodrot Pox created on Lyath Goldmane, Vile Savant's board — text · Frailty created on Lyath Goldmane, Vile Savant's board — text", "Bloodrot Pox created on Lyath's board · Frailty created on Lyath's board"],
+    /* a form's name is a card, not "you" */
+    ["the web shifts — now Arakni, Black Widow, a random Agent of Chaos", "The web shifts — now Arakni, Black Widow, a random Agent of Chaos"],
+    ["bites — Arakni, Tarantula — hero power cost 1 more", "Bites — Arakni, Tarantula — hero power cost 1 more"], ["back to the brood — Arakni again", "Back to the brood — Arakni again"],
+    ["that bonus REPLACES the printed +4 — it doesn't stack with it", "This bonus counts in place of the +4"],
+    ["the condition holds — life 4 REPLACES the printed value", "4 life now, not the printed amount"],
+    ["Mark of the Huntsman carries its rider — it pays out if it connects", "Mark of the Huntsman gains an extra effect if it hits"],
+    ["0 equipment defending — +0 power", "0 equipment defending — no bonus"],
+    ["Arakni, Web of Deceit loses 1 life — life loss, not damage, so nothing prevents it", "You lose 1 life — it can't be prevented"],
+    ["only 0 of 3 floating, and pitching the hand can't raise the rest — it lands on Arakni, Web of Deceit", "The 3 can't be paid — it lands on you"],
+    ["Lyath Goldmane, Vile Savant taps — which for Lyath Goldmane, Vile Savant costs them nothing they were using", "Lyath taps"],
+    ["go again on an instant — an action point gained", "Go again — an action point gained"],
+    ["defence restriction — the opponent may not raise equipment against this", "Equipment can't defend this"],
+    ["Arakni, Web of Deceit's arsenal is empty — nothing to turn · Arakni, Web of Deceit's arsenal is empty", "Your arsenal is empty — nothing to turn"],
+    /* a number that matters stays, and a sentence no row names is left alone */
+    ["1 boost on this chain — +1 power", "1 boost on this chain — +1 power"], ["+10 power to the attack → 12", "+10 power to the attack → 12"]]) assert.equal(say(a), b);
+});
+
 test("a notice closes by a tap or a swipe, that one alone; a small slip is neither, a resting finger stops the clocks", () => {
   const r = rig(4000), tap = (n, dx, ms, dy) => { const e = r.by(n); e.fire("pointerdown", {clientX: 100, clientY: 10}); r.c.to(ms || 80); if(dx) e.fire("pointermove", {clientX: 100 + dx, clientY: 10}); e.fire("pointerup", {clientX: 100 + (dx || 0), clientY: 10 + (dy || 0)}); return e; };
   r.say("ONE"); r.say("TWO"); r.say("THREE"); r.say("FOUR");

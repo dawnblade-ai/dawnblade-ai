@@ -67,6 +67,7 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
   text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,.7px .7px #000,-.7px .7px #000,.7px -.7px #000,-.7px -.7px #000,0 2px 4px #000}
 .hname{position:absolute;z-index:3;left:50%;bottom:calc(100% - 1px);width:calc(100% + 10px);transform:translateX(-50%);padding:2px 1px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   font-size:var(--hn-size);line-height:calc(var(--hn)/2);text-align:center;text-wrap:balance}
+.hname.f0{padding-left:11px;padding-right:11px}   /* narrow enough that it breaks (ui/card.js nameFit) */
 .hname.f1{letter-spacing:-.04em} .hname.f2{letter-spacing:-.05em} .hname.f3{letter-spacing:-.07em}
 .htype{position:absolute;z-index:4;left:50%;bottom:calc(1px - var(--hfoot));transform:translateX(-50%);white-space:nowrap;
   font-size:11px;line-height:13px;padding:0 5px 1px;border-radius:5px;background:var(--mat-0);box-shadow:0 0 0 1px var(--rail),0 1px 2px rgba(0,0,0,.7)}

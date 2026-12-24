@@ -39,7 +39,7 @@ const TABLE = "?hero=iyslander&foe=viserai&seed=1&first=0&pace=0";
 const S = (...a) => a;
 const SCREENS = [
   { id: "F1 title", mock: "flow-1-title.html", app: "?screen=f1", root: ".f1",
-    sel: S(".top .alpha", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".mark .stamp", ".tag", ".band .artband", ".band .who", ".band .whochip", ".band .chip", ".cta .btn", ".cta .btn.sec", ".row3 .link", ".foot"),
+    sel: S(".top .alpha", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".tag", ".band .artband", ".band .who", ".band .whochip", ".band .chip", ".cta .btn", ".cta .btn.sec", ".row3 .link", ".foot"),
     skip: { ".top .ib": "v9.02 adds the full-screen button beside the gear (the mockup predates it; ui-drive --only full guards it)" } },
   { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2",
     sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link"),
@@ -831,6 +831,8 @@ async function first5Journey(pw, browser, engine, vp, o){
       if(await has('[data-b="primer-start"]')) { await tap("primer-start", "primer: Start"); continue; }
       if(!await has('[data-b="bout"]')) { await page.waitForTimeout(200); continue; }
       if(await has('[data-b="tip-got"]')) { tips++; await tap("tip-got", "tip: Got it"); continue; }
+      /* a move already tapped may land a moment later (an ability that waits on the stack): then it WAS the first move, and the next pick is a second one */
+      if(sig){ first = await page.evaluate(sig => { const g = window.DawnUIApp.session().state(); return window.DawnJudge.pendingOf(g) == null && sig !== JSON.stringify(g.sides[0]) + (g.chain || []).length ? {turn: g.turn} : null; }, sig); if(first) break; }
       /* the table: the coach's move, tapped as a player would (the card, then the primary; a pitch is a tap on the card) */
       const w = await page.evaluate(() => { const s = window.DawnUIApp.session(), g = s.state(), J = window.DawnJudge, a = s.suggest();
         if(s.holder() !== 0 || !a) return {wait: true};

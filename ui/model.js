@@ -16,6 +16,8 @@ const PRS = root.DawnParser || (typeof require === "function" ? require("../engi
 /* ---------- the pure half ---------- */
 
 const firstName = n => String(n || "").split(",")[0];
+/* a HERO's one name on the table: its first word, as the title, the bout and the sit-down say it ("Lyath", "Gravy"); firstName is a card's ("Cutty Shark") */
+const heroName = n => String(n || "").split(/[ ,]/)[0];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* OVER-PITCH: would the payment open now be MORE than the cost needs with this card added (uid null: as it stands)? The judge's own reader
@@ -119,7 +121,7 @@ function model(v, ctx){
   const defending = !!ctx.defending && !asked && !pay;
   const blockH = new Set(you.blockH || []), blockG = new Set(you.blockG || []);
   const paySel = new Set(you.paySel || []);
-  const foe = firstName(opp.name);
+  const foe = heroName(opp.name);
 
   const own = (z, uid) => (z || []).find(c => c && c.uid === uid);
   /* J24 (Alpha M5): what a blocker of MINE is worth against THIS attack (`judge.defValueNow`: worn defence, "+1{d} vs a weapon
@@ -271,7 +273,7 @@ function model(v, ctx){
     if(defSd){ const bh = new Set(defSd.blockH || []), bg = new Set(defSd.blockG || []);
       wall = (defSd.hand || []).filter(c => bh.has(c.uid) && !c.hidden).map(c => ({...c, def: wallDef(c)}))
         .concat((defSd.gear || []).filter(g => bg.has(g.uid) && !g.hidden).map(g => ({...g, def: ln && ln.vals[g.uid] != null ? ln.vals[g.uid] : ctx.game.gearDef(g)}))); }
-    if(stackTop && stackE.k !== "rx") rail = {card: stackTop, who: firstName(v.sides[stackE.seat != null ? stackE.seat : 1 - me].name), kind: cap(String(stackE.window || "instant"))};
+    if(stackTop && stackE.k !== "rx") rail = {card: stackTop, who: heroName(v.sides[stackE.seat != null ? stackE.seat : 1 - me].name), kind: cap(String(stackE.window || "instant"))};
     if(!rail) links = (v.chainCards || []).slice(0, -1).map(e => (e && e.card) || e).filter(c => c && c.name).slice(-4);
   } else if(stackTop){
     /* J203: whose card it is (`own`); `mine` stays the attacker's side, and nothing attacks here */
@@ -404,5 +406,5 @@ function model(v, ctx){
    ("attacking a marked hero", CR 9.3) */
 const markLine = you => you ? "Your hero is marked: some of their cards do more against you until one hits" : "Their hero is marked: some cards do more against them until you hit";
 
-return {model, markLine, excessNow, pillOf, permsOf, countersOf, formOf, firstName, cap, seenCard};
+return {model, markLine, excessNow, pillOf, permsOf, countersOf, formOf, firstName, heroName, cap, seenCard};
 });

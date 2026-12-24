@@ -59,7 +59,7 @@ html[data-band="compact"] .an-n:not(.fx):not(.row) .an-tx b{font-size:min(26px,c
 .an-n.row .an-nb{gap:8px;padding:0 12px 0 10px;border-radius:0 6px 6px 0;background:rgba(11,14,20,.93);animation:none}
 .an-n.row .an-nb .an-th{width:28px;height:20px;border-radius:3px}
 .an-n.row .an-tx{display:flex;align-items:baseline;gap:8px;min-width:0}
-.an-n.row .an-tx small{flex:none}
+.an-n.row .an-tx small{flex:none;max-width:186px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .an-n.row:not(.fx) .an-tx small{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .an-n.row .an-tx b,.an-n.row.fx .an-tx b{display:block;min-width:0;font:600 13px/20px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

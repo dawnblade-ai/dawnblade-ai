@@ -20,6 +20,9 @@
 
    USE   node tools/silence.js [games=24] [top=10]
          SIL_JSON=1 node tools/silence.js     the tables as JSON (for a drill)
+         node tools/silence.js --said [games=17] [part] [of]     THE OTHER SIDE (v9.15): every sentence the notice pile DOES say
+                    (ui/announce-view.js -> ui/notices.js toReader), by shape, one example each, both readers. Read it line by line after a card or a
+                    feed line changes: a rule note, a lost space or an engine word shows here at once. `part of` = a share, to run four side by side
    ============================================================ */
 "use strict";
 const A = require("../engine/announce.js");
@@ -35,6 +38,7 @@ const X = require("../test/helpers/extract.js");
 
 const DATA = X.loadData();
 const DB = C.buildMaps(X.readPool().filter(c => c && c.name).map(C.mapDbCard));
+J.setDb(DB);   /* as the page does: without it no token is made and no hero turns over */
 
 function match(k0, k1, seed){
   const h0 = DATA.HEROES.find(h => h.k === k0), h1 = DATA.HEROES.find(h => h.k === k1);
@@ -139,6 +143,23 @@ function census(games){
   return {games, steps, changed, quiet, bundles: top(bundles, "b:"), silent: top(silent, "s:"), unsaid: top(unsaid, "u:")};
 }
 
+/* every sentence the pile says: [{n, eg}] by shape */
+function said(games, part, of){
+  const AV = require("../ui/announce-view.js"), N = require("../ui/notices.js"), out = new Map();
+  const heroes = DATA.HEROES.filter(h => h.k && DATA.DECKS[h.k] && !/dummy/i.test(h.k + " " + (h.n || ""))).map(h => h.k), H = heroes.length;
+  for(let g = part | 0; g < games; g += of || 1){
+    const a = heroes[g % H], b = heroes[(g * 7 + 3 + Math.floor(g / H)) % H]; if(a === b) continue;
+    play(a, b, 1000 + g, st => [0, 1].forEach(v => AV.beatsFor(st, v).forEach(d => {
+      const n = N.noticeOf(d, s => s === v ? "YOU" : String(st.next.sides[s].name).split(/[ ,]/)[0].toUpperCase()); if(!n || !n.fx) return;
+      const k = shape(n.line, st.next), o = out.get(k); if(o) o.n++; else out.set(k, {n: 1, eg: n.label + " | " + n.line}); })));
+  }
+  return [...out.values()].sort((a, b) => b.n - a.n);
+}
+
+if(require.main === module && process.argv[2] === "--said"){
+  said(+process.argv[3] || 17, +process.argv[4] || 0, +process.argv[5] || 1).forEach(o => console.log(String(o.n).padStart(5) + "  " + o.eg));
+  process.exit(0);
+}
 if(require.main === module){
   const games = +process.argv[2] || 24, n = +process.argv[3] || 10;
   const r = census(games);
@@ -151,4 +172,4 @@ if(require.main === module){
   console.log(`\nUNSAID FEED LINES (shared, not voiced), by shape — top ${n}:`);
   r.unsaid.slice(0, n).forEach(x => console.log(`  ${String(x.n).padStart(6)}  ${x.k}\n          e.g. ${x.eg}`));
 }
-module.exports = {census, publicChanges, shape};
+module.exports = {census, publicChanges, shape, said};

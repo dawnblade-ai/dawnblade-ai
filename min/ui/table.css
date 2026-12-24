@@ -326,6 +326,7 @@ html[data-band="compact"] .centre .hit .n{font-size:28px;line-height:36px}
 .centre .ask{font-size:24px;line-height:25px;top:0}
 @media (min-width:414px){.centre .ask{font-size:26px;line-height:27px}}
 
+.centre .hit:has(.tip){width:108px}
 .centre .hit .tip{margin-top:8px;font:var(--t-small);font-size:12px;line-height:14px;color:var(--ink-1);text-align:center;text-wrap:balance}
 html[data-band="compact"] .centre .hit .tip{margin-top:5px;font-size:11px;line-height:13px}
 html[data-band="compact"] .centre .hit:has(.tip){top:26px;height:auto;justify-content:flex-start}

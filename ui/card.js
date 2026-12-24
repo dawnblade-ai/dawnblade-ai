@@ -56,6 +56,8 @@ function handWords(c, tag){
 function nameFit(n){
   const w = String(n || "").split(" "); let best = w.join(" ").length;
   for(let i = 1; i < w.length; i++) best = Math.min(best, Math.max(w.slice(0, i).join(" ").length, w.slice(i).join(" ").length));
+  /* one line that would fill the slot ("Clash of Agility" beside "Smash Instinct", J224) read as one sentence with its neighbour: it is set in two */
+  const all = w.join(" ").length; if(w.length > 1 && all >= 12 && all <= 17 && best <= 10) return " f0";
   return best >= 15 ? " f3" : best >= 14 ? " f2" : best >= 13 ? " f1" : "";
 }
 function Words(p){

@@ -178,7 +178,15 @@ const QUIET = [
   /\bbanished from the soul — the cost is paid\.?$/i,
   /— the cost is paid\.?$/i,
   /^no card named .* in the database\b/i, /\bnot in the card database\b/i,
-  /^whether its damage lands waits on\b/i
+  /^whether its damage lands waits on\b/i,
+  /* v9.15, the look-back (tools/silence.js --said, 64 games read line by line): WHEN a rule is looked at, not something that happened. Each
+     stood on the table as a notice of its own, some with the card raised over the board */
+  /^(?:play|defender) restriction — checked\b/i, /^a play gate — /i, /^it applies to the\b/i, /^that waits on\b/i,
+  /^declared when the card is played\b/i, /^offered as this enters the arena\b/i, /^live — if it would be put into a graveyard\b/i,
+  /— pitch, or cancel\.?$/i,                     /* the payment itself is on the table, asking */
+  /^[^:]{2,40}: condition not met\b/i,           /* the same gate, of one half of a card ("Wind: condition not met") */
+  /^[^:]{2,40}: go again — action point kept\.?$/i,
+  /^[^:—]{2,40} resolves for \d+ damage\b/i      /* the hit or the block says it, with its number */
 ];
 const quietLine = t => QUIET.some(r => r.test(t));
 /* THE EFFECT VOICE, AND ONLY IT: "<source>: <what it did>", the source a NAME — no sentence punctuation in it, and a dash only
@@ -191,7 +199,7 @@ const effectVoice = t => {
   if(/[.!?]/.test(src)) return null;
   if(/ — /.test(src) && !/ — (?:ability|hero power)$/i.test(src)) return null;
   /* a card whose NAME has a colon ("Fai plays Art of the Dragon: Fire", "pitched Second Tenet of Chi: Wind") is a sentence, not a source (v8.99) */
-  if(/^pitched | (?:plays|declares|pitches) /i.test(src)) return null;
+  if(/^pitched | (?:plays|declares|pitches|will discard) /i.test(src)) return null;
   return m;
 };
 /* THE EVENT VOICE (Alpha M6, the J11/J21 row): a public fact the engine narrates in a sentence of its own rather than in the
@@ -213,7 +221,8 @@ const EVENTS = [
   [/^(.+?) enters play \((\w+)\)(?: with (\d+ suspense counters?))?/, m => "enters play (" + m[2] + ")" + (m[3] ? " with " + m[3] : "")],
   [/^(.+?) enters with (\d+ [\w ]*?counters?)\.?$/, m => "enters with " + m[2]],
   [/^(.+?) loses its (\d+ \S+ counters?) — /, m => "loses its " + m[2]],
-  [/^(.+?) burns bright — (.+?)\.?$/, m => "burns bright — " + m[2]]
+  [/^(.+?) burns bright — (.+?)\.?$/, m => "burns bright — " + m[2]],
+  [/^(.+?) has crush — it (gains .+?)\.?$/, m => m[2]]   /* Bravo's hero power, the half that matters */
 ];
 const eventVoice = t => { for(const [re, say] of EVENTS){ const m = re.exec(String(t || "")); if(m) return [m[1].trim(), say(m)]; } return null; };
 const textOf = f => typeof f === "string" ? f : (f && (f.t || f.text)) || "";
@@ -249,7 +258,7 @@ function heroSeat(g, src){
   for(let i = 0; i < 2; i++){
     const nm = String(sideOf(g, i).name || ""), first = nm.split(/[ ,]/)[0];
     if(!nm) continue;
-    if(src === nm || src.indexOf(nm + " ") === 0 || src.indexOf(nm + "'s") === 0 || (first && (src.indexOf(first + "'s ") === 0 || src.indexOf(first + " — ") === 0))) return i;
+    if(src === nm || src === first || src.indexOf(nm + " ") === 0 || src.indexOf(nm + "'s") === 0 || (first && (src.indexOf(first + "'s ") === 0 || src.indexOf(first + " — ") === 0))) return i;
   }
   return null;
 }
@@ -294,6 +303,7 @@ function resolvedLayer(prev, next){
 const OUTCOMES = [
   [/^Next .+[+.]/, m => m.input],
   [/^\+(\d+) (.+?) — \d+ on the board\.?$/, m => "creates " + m[1] + " " + m[2]],
+  [/^.+? chooses a card to discard for /, () => "chooses a card to discard"],
   [/^Drew (\d+)\.?$/, m => "draws " + m[1] + (m[1] === "1" ? " card" : " cards")],
   [/^(Amp \d+ — next arcane \+\d+)\.?$/, m => m[1]]
 ];
@@ -369,7 +379,8 @@ function say(step, viewer){
   const gone = resolvedLayer(prev, next);
   if(gone && seen(gone.card) && !fx.some(l => l.head === plain(nameOf(gone.card))) && !(atk && String(atk.card.uid) === String(gone.card.uid))){
     const did = outcomes();
-    out.push({k: "effect", seat: gone.seat != null ? gone.seat : seat, head: plain(nameOf(gone.card)), card: gone.card,
+    /* "resolves" only when the step said nothing else: beside "Fault Line is set face up in the arsenal", Bravo's own "resolves" was a second notice with nothing in it (v9.15) */
+    if(did.length || !fx.length) out.push({k: "effect", seat: gone.seat != null ? gone.seat : seat, head: plain(nameOf(gone.card)), card: gone.card,
               sub: did.length ? did.join(" · ") : "resolves", lines: did.length ? did : ["resolves"]});
   }
   /* …AND THE SAME FOR A CARD THAT RESOLVED AS IT WAS PLAYED, when nobody could answer it: no layer was ever seen, so what came

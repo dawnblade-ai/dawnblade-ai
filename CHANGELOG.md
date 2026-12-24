@@ -1,3 +1,17 @@
+## v9.15 — the look-back: what the notices say
+
+Every third release looks back over the ones before it: whole games on three phone sizes, photographed early and late, and every sentence the notices said in 64 of the computer's own games, read one by one. No rule, card or decision of the computer changed.
+
+- **A notice says what happened, and nothing else.** Notes about when a rule is looked at ("Play restriction, checked before the card can be played", "It applies to the attack action cards that defend against this") used to pop up as news, some with the card raised over the table. They stay in the log.
+- **In a player's words.** "Carries its rider, it pays out if it connects" is now "gains an extra effect if it hits"; "REPLACES the printed +4" is "counts in place of the +4"; a bonus of +0 is "no bonus".
+- **"Agility created on your board · Destroyed" was about the boots, not the token.** It now says "This card is destroyed", and the lost space between two events is back.
+- **Lyath's ability is Lyath's.** The Might she makes from a booing crowd was announced as yours. Bravo's hero power now says what it gave the card, instead of "Resolves".
+- **One name each.** Lyath and Gravy are called that everywhere on the table; the button used to say "Lyath Goldmane" under a bar that said "Lyath". An Agent of Chaos keeps its name ("Arakni, Black Widow", not "you, Black Widow").
+- **Small phones:** the pitch hint no longer runs out of the middle, a third notice no longer covers "Any blocks?", and a long card name gives way before the sentence beside it does.
+- **Two short names over neighbouring cards no longer read as one** ("Clash of Agility Smash Instinct", J224): each stands on two lines.
+- **The title says ALPHA once.** The second stamp stood on the E of BLADE.
+- For whoever works on this next: `node tools/silence.js --said 17` prints every sentence the notices say, with an example; `ui/notices.js` `PLAINLY` is where one is reworded, `engine/announce.js` `QUIET` where one is dropped.
+
 ## v9.14 — from the Home Screen icon
 
 Asked for by the user, 2026-12-24, with a screenshot of the title: "Can you fix the way this is aligned all the way to the top in full screen mode on iPhone when added to the Home Screen". No rule, card or decision of the computer changed, and in a browser tab nothing moved.

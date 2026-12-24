@@ -326,6 +326,7 @@ html[data-band="compact"] .centre .hit .n{font-size:28px;line-height:36px}   /* 
 .centre .ask{font-size:24px;line-height:25px;top:0}
 @media (min-width:414px){.centre .ask{font-size:26px;line-height:27px}}
 /* the paying hint: where the first-timer learns the HAND is where to pay (review 2026-11-28 #23) */
+.centre .hit:has(.tip){width:108px}   /* the hint's own width: at the number's 70 to 82 px it stood six lines tall, out of the lane on a small phone (v9.15) */
 .centre .hit .tip{margin-top:8px;font:var(--t-small);font-size:12px;line-height:14px;color:var(--ink-1);text-align:center;text-wrap:balance}
 html[data-band="compact"] .centre .hit .tip{margin-top:5px;font-size:11px;line-height:13px}
 html[data-band="compact"] .centre .hit:has(.tip){top:26px;height:auto;justify-content:flex-start}   /* with the hint the column is taller than the card: it hangs under PAYING, never up into it */
