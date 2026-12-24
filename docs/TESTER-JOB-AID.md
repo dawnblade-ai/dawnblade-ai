@@ -63,12 +63,15 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 50 | (v9.08) Turn the **Coach's call** on in the Menu and play a few turns against **Enigma** or **Viserai**. | You can see their auras and hand the whole time you are deciding. The Coach's card is near your thumb; when it is a single line, a tap opens the reason and a second tap folds it. The lines at the top get smaller when it is your move. | v9.08 |
 | 51 | (v9.09) Play a match against **Viserai** or **Iyslander**. Look at the small card with a number at the foot of their picture, top right. | You can read it at a glance, and it goes down as they play. When Runechants or a spell hurt you, the notice names that card, not the attack that came after. | v9.09 |
 | 52 | (v9.10 and v9.11, speed) Open the game in a **private tab on mobile data**, away from Wi-Fi. Then play a game with **Speed** set to **Quick** (Menu), and swipe between the three pages a few times. | The title is there quickly, before the rest has loaded; if you tap a hero very fast you may see "Shuffling up the decks…" for a moment, then the table. The computer answers sooner on Quick than on Standard, and you can still follow what it did. Tell us if a swipe or a button ever sticks on your phone: we could only measure that on a computer. Since v9.11 the whole first download is about 0.6 MB (it was 1.4). | v9.11 |
+| 53 | (v9.12, the end of a game) Finish two games, one you win and one you lose (the Menu's **Concede** counts). Then tap through to the paper and open **Review the game**. | You know who won **before you read a word**: your hero and a rising sun, or their hero in cold light. The paper shows both life totals as two lines, with a red ring on the biggest hit, and nothing covers anything. In the Review you see the cards and can tap one to read it. | v9.12 |
 
 **If everything above looks right:** just tell the next thread "job aid all good". If one line fails: a JUDGE!! report from
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **The end of a game (v9.12): one word, three lights (2026-12-24)** — DAWNBREAK stays the word whether you win or lose, as you once decided. What changes is behind it: your hero and the sun, the hero that beat you and no sun, or both for a draw.
+  On a loss the word is **steel**, not red. In the Review the size of a choice is said in words (Close call, Some swing, Big swing, Turning point), never as a number, because the number means nothing to a player. CEO default, you may overrule.
 - **The hit (v9.06): the life total waits for the number (2026-12-23)** — it drops when the flying number lands, about half a second after the blow, so you can see the old total, the damage and the new total
   in turn. A hit takes a little over a second (it was about the same before). Tap to skip still works. CEO default, you may overrule (the other choice: the total drops at once and the number flies after).
 

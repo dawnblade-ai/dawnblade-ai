@@ -76,7 +76,18 @@ function choicesOf(rec, env){
 
 /* what a moment shows: both hands by name (the game is over) */
 function bothHands(g){
-  return [0, 1].map(function(s){ return ((g.sides[s] || {}).hand || []).map(function(c){ return {name: c.name, pitch: c.pitch | 0}; }); });
+  return [0, 1].map(function(s){ return ((g.sides[s] || {}).hand || []).map(function(c){ return faceOf(c); }); });
+}
+function faceOf(c){ return {name: c.name, pitch: c.pitch | 0, img: c.img || null}; }
+/* the card a move is made with, wherever it stands on the player's side (hand, arsenal, gear, the board, a pile), or null: a pass, a choice */
+function cardOf(g, a){
+  if(!g || !a || a.uid == null) return null;
+  var u = String(a.uid).replace(/^gp(?=\d+$)/, ""), sd = (g.sides && g.sides[SEAT]) || {}, hit = null;
+  Object.keys(sd).forEach(function(k){
+    if(hit) return;
+    [].concat(sd[k] || []).some(function(x){ var c = x && x.card && x.card.name ? x.card : x; if(!c || typeof c !== "object" || !c.name || String(c.uid) !== u && String(x.uid) !== u) return false; hit = faceOf(c); return true; });
+  });
+  return hit;
 }
 
 /* the asker: the worker if one starts, else the page (with a yield, so a frame can paint between two searches) */
@@ -132,7 +143,7 @@ function reviewScan(rec, env, o){
           /* two copies of one card, said alike: name the colour, so the two lines never read the same */
           if(you === coach){ you += colourOf(m.state, m.you); coach += colourOf(m.state, call.action); }
           diffs.push({i: m.i, turn: m.turn, mine: m.mine, acts: {you: m.you, coach: call.action}, you: you,
-            coach: coach, why: call.why || null, cost: call.cost || null, hands: bothHands(m.state)});
+            coach: coach, why: call.why || null, cost: call.cost || null, hands: bothHands(m.state), faces: {you: cardOf(m.state, m.you), coach: cardOf(m.state, call.action)}});
         }
         next();
       }, function(e){ asker.stop(); bad(e); });
@@ -179,11 +190,29 @@ function leadWords(moments, apart){
   if(moments === 1) return made + "; it was not the Coach's call.";
   return hit > 0 ? "You matched the Coach on " + hit + " of your " + moments + " choices." : made + "; none of them matched the Coach's call.";
 }
+/* J185 (v9.12): HOW MUCH A CHOICE WEIGHED, so a big one and a small one never look the same. `gap` is the call's lead in the search's own
+   score, which counts about a point for a life; measured over eight games of a careless player: half the priced choices are under 1.5, one in
+   ten is 3 or more. A game won or lost on the choice is its own size. -> {w: 1..4, word} */
+function sizeOf(c){
+  var g = c && c.gap > 0 ? c.gap : 0;
+  return g && c.over ? {w: 4, word: "Turning point"} : g >= 3 ? {w: 3, word: "Big swing"} : g >= 1.5 ? {w: 2, word: "Some swing"} : {w: 1, word: "Close call"};
+}
+function iconOf(a, line){ return /block/i.test(line || "") ? "shield" : a && a.t === "pass" ? "next" : "dots"; }
 function costWords(c){
+  var b = costBits(c);
+  if(!b) return null;
+  var when = b.when.charAt(0).toLowerCase() + b.when.slice(1);
+  if(b.over) return "By the Coach's reckoning, " + (c.over === "win" ? "its call wins the game from here" : "your move loses the game from here and its call does not") + ", " + when + ".";
+  var list = function(xs){ return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; };
+  var head = "By the Coach's reckoning, its call comes out ahead " + when;
+  if(!b.good.length) return head + ", even with " + list(b.bad) + ".";
+  return head + ": " + list(b.good) + (b.bad.length ? ", at the price of " + list(b.bad) : "") + ".";
+}
+/* the same in parts: {when, over: words|null, good: [words], bad: [words]}, or null when the call was not ahead or its lead is too small to say */
+function costBits(c){
   if(!c || !(c.gap > 0)) return null;
-  var when = c.at === "block" ? "by the end of your next turn" : "by the end of the turn";
-  if(c.over === "win") return "By the Coach's reckoning, its call wins the game from here, " + when + ".";
-  if(c.over) return "By the Coach's reckoning, your move loses the game from here and its call does not, " + when + ".";
+  var when = c.at === "block" ? "By the end of your next turn" : "By the end of the turn";
+  if(c.over) return {when: when, over: c.over === "win" ? "Wins the game from here." : "Keeps you in the game. Your move loses it from here.", good: [], bad: []};
   /* averaged over the deals the price was taken on: whole numbers, "about" before a number only, and a term that rounds to nothing
      is not said. J113 (Gemini NEWBIE, v8.70: "about a stronger board", gains and costs in one list): what the call GAINS first,
      then what it gives up for them ("at the price of"). Signs: dealt, cards and board are good when positive; taken when negative. */
@@ -198,22 +227,35 @@ function costWords(c){
   if(n(d.made)) put(d.made > 0, (d.made > 0 ? "more" : "fewer") + " debuffs on your opponent");
   if(n(d.spent)) put(d.spent < 0, "about " + n(d.spent) + (n(d.spent) === 1 ? " more piece" : " more pieces") + " of your equipment " + (d.spent < 0 ? "kept" : "spent"));
   if(n(rest)) put(rest > 0, rest > 0 ? "a stronger board" : "a weaker board");
-  if(!good.length && !bad.length) return null;
-  var list = function(xs){ return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; };
-  var head = "By the Coach's reckoning, its call comes out ahead " + when;
-  if(!good.length) return head + ", even with " + list(bad) + ".";
-  return head + ": " + list(good) + (bad.length ? ", at the price of " + list(bad) : "") + ".";
+  return good.length || bad.length ? {when: when, over: null, good: good, bad: bad} : null;
 }
 
 /* ---- the sheet (Preact + htm, as every ui file): opened from the result's Review button ---- */
+/* a card as the table draws it (its face, its pitch strip), and a tap reads it; a move with no card is an empty slot with its own mark */
+var STRIP = ["", "red", "yellow", "blue"];
+function RvCard(p){
+  var html = root.htmPreact.html, c = p.c, Ico = root.DawnUIFlow && root.DawnUIFlow.Ico;
+  if(!c) return html`<span class="cd none" aria-hidden="true">${Ico ? html`<${Ico} n=${p.icon || "next"}/>` : null}</span>`;
+  return html`<button class=${"cd " + (STRIP[c.pitch | 0] || "") + (c.img ? "" : " word")} data-tap data-b="review-card" aria-label=${"Read " + c.name + colourWord(c)} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} decoding="async"/>` : c.name}<span class="strip"></span></button>`;
+}
+function colourWord(c){ return COLOURS[c.pitch | 0] ? ", " + COLOURS[c.pitch | 0] : ""; }
 function RvHand(p){
   var html = root.htmPreact.html;
   return html`<div class="rv-hand" data-b=${"review-hand-" + p.who}><span class="k">${p.label}</span>${p.cards.length
-    ? p.cards.map(function(c){ return html`<i data-p=${c.pitch}>${c.name}</i>`; }) : html`<em>no cards</em>`}</div>`;
+    ? html`<div class="rv-fan">${p.cards.map(function(c){ return html`<${RvCard} c=${c} onRead=${p.onRead}/>`; })}</div>` : html`<em>No cards</em>`}</div>`;
+}
+/* what the call came out ahead by, as the sheet shows it: over what stretch, what it gains, what it gives up for that (costWords is the same in one sentence) */
+function RvCost(p){
+  var html = root.htmPreact.html, b = costBits(p.cost), say = costWords(p.cost);
+  if(!b || !say) return null;
+  var chip = function(cls){ return function(w){ return html`<span class=${cls}>${w}</span>`; }; };
+  return html`<div class="rv-cost" data-b="review-cost" role="group" aria-label=${say}><span class="t">${b.when}${b.over ? "" : b.good.length ? " it gains" : " it comes out ahead, even with"}:</span>${b.over ? html`<p>${b.over}</p>`
+    : html`<div class="bits">${b.good.map(chip("good"))}${b.good.length && b.bad.length ? html`<em>at the price of</em>` : null}${b.bad.map(chip("bad"))}</div>`}</div>`;
 }
 function ReviewSheet(p){
   var P = root.htmPreact, html = P.html, useState = P.useState, useEffect = P.useEffect;
   var st = useState({n: 0, of: 0, res: null, err: null}), s = st[0], set = st[1];
+  var rd = useState(null), read = rd[0], setRead = rd[1];   /* a card being read, over the sheet */
   var Ico = root.DawnUIFlow && root.DawnUIFlow.Ico;
   useEffect(function(){
     var run = reviewScan(p.rec, p.env || root, {onProgress: function(n, of){ set(function(x){ return {n: n, of: of, res: x.res, err: x.err}; }); }});
@@ -227,21 +269,25 @@ function ReviewSheet(p){
   if(s.err) body = html`<p class="rv-p" data-b="review-err">The review could not read this game: ${s.err}</p>`;
   else if(!s.res) body = html`<p class="rv-p" data-b="review-busy">Reading your game${s.of ? ": choice " + Math.min(s.n + 1, s.of) + " of " + s.of : ""}…</p>`;
   else if(!turns.length) body = html`<p class="rv-p" data-b="review-none">${leadWords(s.res.moments, 0)}</p>`;
-  else body = html`<p class="rv-p" data-b="review-lead">${leadWords(s.res.moments, s.res.diffs.length)} ${turns.length === 1 ? "The turn" : "The " + turns.length + " turns"} ${turns.some(function(t){ return t.cost > 0; }) ? "where your choices cost the most" : "where you parted most often"}:</p>
+  else body = html`<div class="rv-score" data-b="review-score"><b>${s.res.moments - s.res.diffs.length}<small>/ ${s.res.moments}</small></b><span>${s.res.moments === 1 ? "choice matched" : "choices matched"} the Coach's call</span></div>
+    <p class="rv-p" data-b="review-lead">${turns.length === 1 ? "The turn" : "The " + turns.length + " turns"} ${turns.some(function(t){ return t.cost > 0; }) ? "where your choices cost the most" : "where you parted most often"}:</p>
     ${turns.map(function(t){
-      var d = t.top, cw = costWords(d.cost);
-      return html`<div class="rv-turn" data-b="review-turn" data-turn=${t.turn}>
-        <h3>Turn ${t.turn} <small>${t.mine ? "your turn" : foe + "'s turn"}${t.count > 1 ? " · " + t.count + " choices apart" : ""}</small></h3>
-        <div class="rv-line you" data-b="review-you"><span class="k">You</span><b>${d.you}</b></div>
-        <div class="rv-line coach" data-b="review-coach"><span class="k">Coach's call</span><b>${d.coach}</b>${d.why ? html`<p>${d.why}</p>` : null}${cw ? html`<p class="rv-cost" data-b="review-cost">${cw}</p>` : null}</div>
-        <${RvHand} who="you" label="Your hand" cards=${d.hands[0]}/>
-        <${RvHand} who="foe" label=${foe + "'s hand"} cards=${d.hands[1]}/>
+      var d = t.top, z = sizeOf(d.cost), f = d.faces || {};
+      return html`<div class=${"rv-turn w" + z.w} data-b="review-turn" data-turn=${t.turn} data-size=${z.w}>
+        <div class="rv-h"><h3>Turn ${t.turn} <small>${t.mine ? "Your turn" : foe + "'s turn"}${t.count > 1 ? " · " + t.count + " choices apart" : ""}</small></h3><span class="rv-size" data-b="review-size">${z.word}</span></div>
+        <div class="rv-two">
+          <div class="rv-line you" data-b="review-you"><span class="k">You</span><${RvCard} c=${f.you} icon=${iconOf(d.acts.you, d.you)} onRead=${setRead}/><b>${d.you}</b></div>
+          <div class="rv-line coach" data-b="review-coach"><span class="k">Coach's call</span><${RvCard} c=${f.coach} icon=${iconOf(d.acts.coach, d.coach)} onRead=${setRead}/><b>${d.coach}</b></div></div>
+        ${d.why ? html`<p class="rv-why">${d.why}</p>` : null}<${RvCost} cost=${d.cost}/>
+        <${RvHand} who="you" label="Your hand" cards=${d.hands[0]} onRead=${setRead}/>
+        <${RvHand} who="foe" label=${foe + "'s hand"} cards=${d.hands[1]} onRead=${setRead}/>
       </div>`;
     })}`;
   return html`<div class="scrim rvs" onClick=${p.onClose}></div><div class="sheet mn rvs" data-b="review-sheet" role="dialog" aria-label="Review">
     <div class="mh"><h2>Review</h2><span class="chip br">Coach's call</span><button class="ib dk" aria-label="Close" data-tap data-b="review-close" onClick=${p.onClose}>${Ico ? html`<${Ico} n="x"/>` : "×"}</button></div>
-    <div class="mb" data-b="review-body">${body}</div></div>`;
+    <div class="mb" data-b="review-body">${body}</div></div>
+    ${read ? html`<div class="rvs-read" data-tap data-b="review-read" role="dialog" aria-label=${read.name} onClick=${function(){ setRead(null); }}><span class=${"cd" + (read.img ? "" : " word")}>${read.img ? html`<img alt=${read.name} src=${read.img}/>` : read.name}</span><span class="lab">Tap to close</span></div>` : null}`;
 }
 
-return {moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, leadWords: leadWords, Sheet: ReviewSheet, SEAT: SEAT};
+return {moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, costBits: costBits, sizeOf: sizeOf, cardOf: cardOf, leadWords: leadWords, Sheet: ReviewSheet, SEAT: SEAT};
 });

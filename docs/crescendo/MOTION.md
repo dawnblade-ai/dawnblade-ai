@@ -370,7 +370,8 @@ Melee's "GAME!" is a freeze, a flash and one word. Ours is original and on-brand
 | 260 | max shake (amp 12 px, ±1.1°, 420 ms) ‖ ghost drains over `--m-ghost-drain` ‖ the loser's hero card begins to fall: `translateY +90 px`, `rotate 6°`, `opacity 1 → 0`, 520 ms `--m-ease-in` |
 | 260–760 | the world dims: a black overlay `opacity 0 → .72`, `--m-emph`+120 `--m-ease-out` · **S ko** (a low boom, then a rising bright triad) |
 | 480–1000 | **THE BLADE OF DAWN**: a thin line of light crosses the screen at the middle, `scaleX 0 → 1` from centre over 320 ms, then fades (opacity) 200 ms |
-| 700–1020 | **DAWNBREAK** (or the match's own word) slams in: `scale 1.6 → 0.96 → 1`, `--m-slam`+60 `--m-ease-slam`, gold, huge condensed type, with the winner's name beneath ("FAI WINS"). One rule: the word is always the same word, for either winner, for both seats. |
+| 700–1020 | **DAWNBREAK** (or the match's own word) slams in: `scale 1.6 → 0.96 → 1`, `--m-slam`+60 `--m-ease-slam`, gold, huge condensed type, with the winner's name beneath ("FAI WINS"). One rule: the word is always the same word, for either winner, for both seats. Since v9.12 the LIGHT tells them apart: gold and a rising sun, cold steel, dull brass. |
+| 380–1020 | **THE SKY** (v9.12, role `sky`): the picture behind the word fades in over 640 ms: your hero when you win, theirs when you fall, both along the seam in a draw (`ui/result.js` `skyFaces`) |
 | 1020–2200 | HOLD (the result is not skippable for the first 600 ms of this hold, then tap = proceed) |
 | after | the pad becomes the result sheet (rises from the bottom, `--m-emph`), the primary button reads "Rematch" |
 Nothing on the KO is hidden info: the final state is public. Reduced motion: cut to the dimmed table + the word, no

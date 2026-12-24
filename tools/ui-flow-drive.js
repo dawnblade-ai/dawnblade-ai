@@ -47,7 +47,7 @@ const SCREENS = [
   { id: "F3 heroes", mock: "flow-3-hero.html", app: "?screen=f3", root: ".f3", sel: S(".tb .ib", ".hdr h1", ".grid", ".tile") },
   { id: "F3 peek", mock: "flow-3-hero.html?v=peek", app: "?screen=f3&peek=iyslander", root: ".f3",
     sel: S(".scrim", ".sheet.pk", ".ban", ".sitbar .ib", ".ban .bn", ".bl", ".stats", ".dk-l", ".dstrip", ".sitbar .btn"),
-    skip: { ".stats": "the HAND chip is omitted (the hero's intellect is not in the pinned card record): one chip fewer, the row's box is the same" } },
+    skip: { ".dstrip": "v9.12: the deck's cards stand at 84 px (two rows on a tall phone), where the mockup drew one row of thumbnails", ".stats": "the HAND chip is omitted (the hero's intellect is not in the pinned card record): one chip fewer, the row's box is the same" } },
   { id: "F4 sit down", mock: "flow-4-sitdown.html", app: "?screen=f4&hero=iyslander&foe=viserai&first=0", root: ".f4", settle: 2800,
     sel: S(".hit", ".ib", ".nameo", ".swap", ".coin", ".slab", ".namey", ".hub .btn") },
   { id: "F4 sideboard", mock: "flow-10-sideboard.html", app: "?screen=f4&hero=iyslander&foe=viserai&first=0", root: ".lo", steps: ["deck"],
@@ -61,14 +61,8 @@ const SCREENS = [
   { id: "F8 menu", mock: "flow-8-menu.html", app: TABLE, root: ".f8", steps: ["menu"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".mh .ib", ".mb .mrow", ".about .alpha", ".about p") },
   { id: "F8 report", mock: "flow-8-menu.html?v=report", app: TABLE, root: ".f8", steps: ["menu", "report"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".rp p", ".foot .btn") },
   { id: "F8 concede", mock: "flow-8-menu.html?v=concede", app: TABLE, root: ".f8", steps: ["menu", "ask-concede"], sel: S(".sheet.mn", ".mh h2", ".cf p", ".foot .btn") },
-  { id: "F6 pad", mock: "flow-6-pad.html", app: TABLE, root: ".f6", steps: ["pad"], sel: S(".scrim", ".paper", ".ph h3", ".ph p", ".ib.pen", ".cols", ".pnote") },
-  { id: "F7 KO frame", mock: "flow-7-result.html?v=lose", app: TABLE, root: ".f7", steps: ["menu", "concede"], settle: 800, sel: S(".veil", ".word", ".word b", ".word span", ".tapon", ".tapfull"),
-    skip: { ".word": "the KO word's slam (scale) has settled", ".blade": "" } },
-  /* the player WINS: seat 0 plays the coach's move every step against the Steady foe (?search=0) until a seed lets it win */
-  { id: "F7 KO win", mock: "flow-7-result.html?v=ko", app: "?hero=iyslander&foe=viserai&first=0&pace=0&search=0", root: ".f7", coachwin: true, settle: 400,
-    sel: S(".veil", ".word", ".word b", ".word span", ".word i", ".tapon", ".tapfull"), skip: { ".blade": "" } },
-  { id: "F7 result pad", mock: "circuit-5-result.html?v=plain", app: TABLE, root: ".f7", steps: ["menu", "concede", "continue"], settle: 700, sel: S(".paper.res", ".paper .ph h3", ".gg", ".cap", ".acts2 .btn"),
-    skip: { ".acts2 .btn": "v8.65 adds \"Review the game\" after every Single player match (the mockup predates it; the journey guards it)" } }
+  { id: "F6 pad", mock: "flow-6-pad.html", app: TABLE, root: ".f6", steps: ["pad"], sel: S(".scrim", ".paper", ".ph h3", ".ph p", ".ib.pen", ".cols", ".pnote") }
+  /* F7 (the KO and the result sheet) left this table in v9.12: ui/result.js shares the sheet's height out, so tools/ui-result-drive.js asserts it by what must never happen */
 ];
 
 /* ---------- the browsers: tools/ui-drive.js's own launch and openPage (one setup for every CRESCENDO drive) ---------- */
@@ -147,17 +141,7 @@ async function boxesFor(pw, browser, engine, vp, S_, o){
   await mock.context.close();
   const a = await openPage(pw, browser, engine, vp, PLAY + S_.app, errors);
   try {
-    if(S_.coachwin){
-      const won = await coachWin(a.page, S_.app, bad, diffs);
-      if(!won) throw new Error("no seed let the coach win");
-      /* the blade of dawn crosses (MOTION 3.18): its opacity is seen above 0 while the beat plays */
-      const blade = await a.page.evaluate(() => new Promise(res => { let max = 0, n = 0; const t = setInterval(() => { const b = document.querySelector('[data-b="blade"]'); if(b){ max = Math.max(max, +getComputedStyle(b).opacity || 0); if(b.getAnimations && b.getAnimations().length) max = Math.max(max, .5); } if(++n > 60){ clearInterval(t); res(max); } }, 40); }));
-      if(!(blade > 0)) bad.push("the blade of dawn never showed (opacity " + blade + ")");
-      await a.page.waitForSelector('[data-b="continue"]', { timeout: 6000 });
-      const words = await a.page.evaluate(() => ({ b: [...document.querySelectorAll('[data-b="word"] b')].map(e => e.textContent.trim().toUpperCase()), span: (document.querySelector('[data-b="word"] span') || {}).textContent }));
-      if(words.b.join("|") !== "DAWN|BREAK") bad.push("the KO word is " + words.b.join("|") + ", not DAWN|BREAK (Q11)");
-      if(!/^you win$/i.test(words.span || "")) bad.push('the win slab says "' + words.span + '"');
-    } else { await settle(a.page, 200); await drive(a.page, S_.steps); }
+    await settle(a.page, 200); await drive(a.page, S_.steps);
     await settle(a.page, S_.settle || 700);
   } catch(e){ bad.push("could not reach the screen: " + e.message.split("\n")[0]); }
   const L = await a.page.evaluate(MEASURE, { root: S_.root, sel });
@@ -183,24 +167,6 @@ async function boxesFor(pw, browser, engine, vp, S_, o){
   return { bad, diffs, worst, worstName, n };
 }
 
-
-/* the coach plays seat 0 to the end, in the page, against the Steady foe; the first seed that WINS is kept (the page stays on it) */
-const COACH_LOOP = async () => { const s = window.DawnUIApp.session(); let idle = 0; for(let i = 0; i < 4000; i++){ const st = s.state(); if(st.over) return st.over; const a = s.suggest();
-  if(!a){ if(++idle > 300) return { stuck: "no action" }; await new Promise(r => setTimeout(r, 100)); continue; }   /* a paced table: the other seat has the move */
-  idle = 0; const why = s.submit(a); if(why) return { stuck: "refused: " + why }; } return { stuck: "cap" }; };
-async function coachWin(page, app, bad, diffs, seeds){
-  const tried = [];
-  for(const seed of seeds || [1, 2, 3, 4, 5, 6, 7, 8]){
-    await page.goto(PLAY + app + "&seed=" + seed);
-    await page.waitForSelector('[data-b="bout"]', { timeout: 15000 });
-    await page.waitForFunction(() => window.DawnUIApp && window.DawnUIApp.session(), null, { timeout: 8000 });
-    const over = await page.evaluate(COACH_LOOP);
-    tried.push(seed + (over.winner === 0 ? " WON" : over.stuck ? " (" + over.stuck + ")" : " lost/drew"));
-    if(over.winner === 0){ diffs.push("F7 KO win: the coach won on seed " + seed + "; tried " + tried.join(", ")); return true; }
-  }
-  bad.push("the coach did not win on any seed: " + tried.join(", "));
-  return false;
-}
 
 /* DEAD TAPS: every enabled control on the flow screens must DO something (the app's markup or the address changes) */
 const FLOW_URLS = ["?screen=f1", "?screen=f2", "?screen=f3", "?screen=f3&peek=iyslander", "?screen=f4", "?screen=f9&v=server", "?screen=f9&v=fail"];
@@ -771,7 +737,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
       const rv = await page.evaluate(() => { const q = s => [...document.querySelectorAll(s)], sh = document.querySelector('[data-b="review-sheet"]').getBoundingClientRect();
         return {err: (document.querySelector('[data-b="review-err"]') || {}).textContent || null, none: !!document.querySelector('[data-b="review-none"]'),
           turns: q('[data-b="review-turn"]').map(t => ({you: (t.querySelector('[data-b="review-you"] b') || {}).textContent, coach: (t.querySelector('[data-b="review-coach"] b') || {}).textContent,
-            hands: t.querySelectorAll('[data-b^="review-hand-"]').length, cards: t.querySelectorAll('[data-b="review-hand-you"] i').length,
+            hands: t.querySelectorAll('[data-b^="review-hand-"]').length, cards: t.querySelectorAll('[data-b="review-hand-you"] .cd').length,
             cost: (t.querySelector('[data-b="review-cost"]') || {}).textContent || null, wide: t.scrollWidth > t.clientWidth + 1})),
           sheet: {top: sh.top, bottom: sh.bottom, left: sh.left, right: sh.right}, H: innerHeight, W: innerWidth}; });
       if(rv.err) bad.push("the review failed: " + rv.err);

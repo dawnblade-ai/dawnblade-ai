@@ -64,6 +64,26 @@ return{seat:i,name:names&&names[i]||"",cur:t,rows:rows};
 function finals(pad){return[0,1].map(function(i){var s=pad.seats[i];return s.length?s[s.length - 1].total:pad.start[i];});}
 
 
+
+
+function lifeLine(pad,turn){
+var end=Math.max(1,turn|0,pad.turn|0),top=Math.max(1,pad.start[0],pad.start[1]),big=biggestHit(pad),hit=null;
+[0,1].forEach(function(i){pad.seats[i].forEach(function(e){if(e.total > top)top=e.total;});});
+var seats=[0,1].map(function(i){
+var es=pad.seats[i],y=function(v){return 1 - Math.max(0,v) / top;},was=pad.start[i],pts=[{x:0,y:y(was)}];
+es.forEach(function(e,j){
+var same=es.filter(function(o){return o.turn===e.turn;}),x=(Math.max(1,e.turn)- 1 +(same.indexOf(e)+ 1) / (same.length + 1)) / end;
+pts.push({x:x,y:y(was)},{x:x,y:y(e.total)});
+if(big&&!hit&&big.seat===i&&e.turn===big.turn&&-e.delta===big.amount&&(e.source||"")===big.source)hit={seat:i,x:x,y:(y(was)+ y(e.total)) / 2};
+was=e.total;
+});
+pts.push({x:1,y:y(was)});
+return pts;
+});
+return{top:top,turns:end,seats:seats,hit:hit};
+}
+
+
 function biggestHit(pad){
 var best=null;
 [0,1].forEach(function(i){
@@ -109,20 +129,30 @@ return html`<svg class="ring" viewBox="0 0 70 62" style=${p&&p.small?"left:-17px
 }
 
 
+function LifeLine(p){
+var L=lifeLine(p.pad,p.turn),path=function(pts){return pts.map(function(q,i){return(i?"L":"M")+(q.x * 1000).toFixed(1)+ " " +(q.y * 100).toFixed(1);}).join("");};
+var f=finals(p.pad),say="Life over the game: you " + p.pad.start[0]+ " to " + f[0]+ ", " +(p.names[1]||"them")+ " " + p.pad.start[1]+ " to " + f[1]+ ", in " + L.turns +(L.turns===1?" turn":" turns");
+return html`<div class="lline" data-b="life-line" role="img" aria-label=${say}><i class="ax">${L.top}</i><i class="ax z">0</i>
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M0 100H1000"/><path class="them" d=${path(L.seats[1])}/><path class="you" d=${path(L.seats[0])}/></svg>
+    ${L.hit?html`<i class="big" style=${"left:" + Math.min(97,L.hit.x * 100).toFixed(1)+ "%;top:" +(L.hit.y * 100).toFixed(1)+ "%"}></i>`:null}</div>`;
+}
+
+
 function Paper(p){
 var cols=columns(p.pad,p.names),ref=useRef(null);
 
 useEffect(function(){var e=ref.current;if(e)e.scrollTop=p.result?0:e.scrollHeight;},[p.pad,p.result]);
 var heading=(p.names[0]||"You")+ " vs " +(p.names[1]||"Them");
-var sub=p.result?(p.winner===0?"You won":(p.names[1]||"They")+ " won")+ " · turn " + p.turn
+var sub=p.result?(p.winner===0?"You won":p.winner==null?"A draw":(p.names[1]||"They")+ " won")+ " · turn " + p.turn
 :(p.first===0?"You went first":(p.names[1]||"They")+ " went first")+ " · turn " + p.turn;
 return html`<div class=${"paper" +(p.result?" res":"")} data-b="paper" style=${p.style||""}>
     <i class="tape a"></i><i class="tape b"></i>
     <div class="ph"><h3>${heading}</h3><p>${sub}</p></div>
     ${p.onClose?html`<button class="ib pen" aria-label="Close" data-tap data-b="pad-close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>`:null}
+    ${p.result?html`<${LifeLine} pad=${p.pad} names=${p.names} turn=${p.turn}/>`:null}
     <div class="cols" ref=${ref} data-b="cols">
       ${cols.map(function(c){
-return html`<div data-b=${"col-" + c.seat}><h4>${c.seat===0?"You":c.name}${p.result?html`<span class="fin" data-b=${"fin-" + c.seat}>${c.cur}${p.winner===c.seat?html`<${Ring} small=${true}/>`:null}</span>`:null}</h4>
+return html`<div data-b=${"col-" + c.seat}><h4 class=${p.result?"k" + c.seat:""}>${c.seat===0?"You":c.name}${p.result?html`<span class="fin" data-b=${"fin-" + c.seat}>${c.cur}${p.winner===c.seat?html`<${Ring} small=${true}/>`:null}</span>`:null}</h4>
           ${c.rows.map(function(r){
 return r.k==="a"
 ?html`<div class="r a"><em>T${r.turn}</em>${r.src}<b>${r.text}</b></div>`
@@ -132,7 +162,7 @@ return r.k==="a"
     </div>
     ${p.result?html`<div class="sum" data-b="res-sum"><p class="sl" data-b="res-line">${coachLine(p.pad,p.names)}</p>
       ${p.chips&&p.chips.length?html`<div class="pchips" data-b="res-chips">${p.chips.map(function(c){return html`<span class=${"pc " + c.k} data-b=${"chip-" + c.k}>${c.k==="saved"?html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`:null}${c.t}</span>`;})}</div>`:null}</div>`:null}
-    ${p.result?html`<span class="gg" style="top:26px;right:14px">GG</span>`:html`<p class="pnote">Life totals and where they came from. Nothing else.</p>`}
+    ${p.result?html`<span class="gg">GG</span>`:html`<p class="pnote">Life totals and where they came from. Nothing else.</p>`}
   </div>`;
 }
 
@@ -144,5 +174,5 @@ return html`<div class="scr f6" data-b="pad"><div class="frame">
   </div></div>`;
 }
 
-return{empty:empty,record:record,columns:columns,finals:finals,biggestHit:biggestHit,coachLine:coachLine,chips:chips,signed:signed,lineText:lineText,Paper:Paper,PadSheet:PadSheet};
+return{empty:empty,record:record,columns:columns,finals:finals,lifeLine:lifeLine,biggestHit:biggestHit,coachLine:coachLine,chips:chips,signed:signed,lineText:lineText,Paper:Paper,PadSheet:PadSheet};
 });

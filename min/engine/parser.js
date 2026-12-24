@@ -917,7 +917,7 @@ return R([["buffNext",0,full,_r]]);
 }
 
 if(/^when this is discarded at random, put it on the bottom of (?:its owner'?s?|your) deck$/.test(c))
-return NOOP("discard redirect — honoured by the discard path, not on resolution");
+return NOOP("it applies whenever this is discarded");
 if(/^when you win a clash revealing this, deal \d+ damage to the other hero$/.test(c))
 return NOOP("reveal payoff — fires if this is the card revealed on a winning clash");
 
@@ -2141,7 +2141,7 @@ if(/^\/\/$/.test(c))return NOOP("the cut between a split card's two halves");
 
 
 
-if(/^choose \d+;?$/.test(c))return NOOP("modal heading — the modes are the clauses below it");
+if(/^choose \d+;?$/.test(c))return NOOP("a choice of the modes printed below");
 
 
 
@@ -2547,7 +2547,7 @@ return R([["selfPayOr",rCost(m[2]),[["dmgSelf",+m[1]]]]]);
 
 
 if(/^attack action cards you'?(?:ve| have) played from arsenal and your weapon attacks get -1\{p\}$/.test(c))
-return NOOP("frailty's debuff — read off the board when an attack is declared (frailtyCount)");
+return NOOP("frailty's debuff — it applies as an attack is declared (frailtyCount)");
 
 if(m=c.match(/^(?:this|it) gets -(\d+)\s*\{p\}$/))return R([["atkMinus",+m[1]]]);
 
@@ -2609,7 +2609,7 @@ if(m=c.match(/^cards cost \{r\} more to play this turn$/))return R([["costTax",1
 
 
 
-if(/^dominate$/.test(c))return NOOP("a defence restriction — the wall reads it when this attacks");
+if(/^dominate$/.test(c))return NOOP("a defence restriction — it applies when this attacks");
 if(/^intimidate$/.test(c))return NOOP("it fires when this attacks — a card is banished from their hand for the turn");
 
 
@@ -3975,7 +3975,7 @@ title:"Put a card into your soul"}]]);
 
 
 if(m=c.match(/^your first attack each turn gets \+(\d+)\s*\{p\}$/))
-return R([["noop","static — read off the arena at the turn's first attack"]],{firstAtk:+m[1]});
+return R([["noop","it applies to the turn's first attack"]],{firstAtk:+m[1]});
 
 
 
@@ -3990,7 +3990,7 @@ return R([["noop","static — read off the arena at the turn's first attack"]],{
 if(m=c.match(/^your first (.+?) attack each turn loses and can't gain (phantasm)$/)){
 const q=attackQual(m[1],"");
 if(q===false)return null;
-return R([["noop","static — read off the arena when the turn's first such attack is declared"]],{firstLoseKw:{q,kw:m[2]}});
+return R([["noop","it applies to the first such attack each turn"]],{firstLoseKw:{q,kw:m[2]}});
 }
 if(m=c.match(/^the next (.+?) attack (action cards?) you play this turn loses and can't gain (phantasm)$/)){
 const q=attackQual(m[1],m[2]+ " you play this turn");
@@ -4007,7 +4007,7 @@ return R([["buffNext",0,q,{loseKw:m[3]}]]);
 
 
 if(m=c.match(/^attack action cards get -(\d+)\s*\{p\} while defending this$/))
-return R([["noop","static — the defending attack action cards' power, read when defenders are declared"]],{defAtkPow:-m[1]});
+return R([["noop","it applies to the attack action cards that defend against this"]],{defAtkPow:-m[1]});
 if(m=c.match(/^until end of turn, attack action cards your opponents control get -(\d+)\s*\{p\} while attacking and defending$/))
 return R([["foeAtkBuff",-m[1],{aac:true},"turn"]]);
 
@@ -4016,7 +4016,7 @@ return R([["foeAtkBuff",-m[1],{aac:true},"turn"]]);
 if(m=c.match(/^the first (.+?) attack (action cards?) you play each turn gets \+(\d+)\s*\{p\}$/)){
 const q=attackQual(m[1],m[2]+ " you play");
 if(q===false)return null;
-return R([["noop","static — read off the arena when the turn's first such card is played"]],{firstPlayBuff:{q,n:+m[3]}});
+return R([["noop","it applies to the first such card played each turn"]],{firstPlayBuff:{q,n:+m[3]}});
 }
 
 
@@ -4029,7 +4029,7 @@ if(/^intimidate target hero$/.test(c))return R([["intimidate"]]);
 if(m=c.match(/^create a ([a-z][a-z' -]*?) in your banished zone$/))
 return R([["mkBanish",m[1].trim()]]);
 if(/^you may play it this turn$/.test(c))
-return NOOP("playable this turn — the flag is set when the card is created");
+return NOOP("it may be played from the banished zone this turn");
 if(m=c.match(/^the next ([a-z][a-z' -]*?) you play this turn gets \+(\d+)\s*\{p\}$/))
 
 

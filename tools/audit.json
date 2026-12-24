@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-05T18:02:02.195Z",
- "appVer": "7.41",
- "dataVer": "sage-v19",
- "dbCount": 851,
+ "generated": "2026-12-24T15:52:34.774Z",
+ "appVer": "9.12",
+ "dataVer": "sage-v20",
+ "dbCount": 852,
  "poolUnique": 455,
  "tiers": {
   "full": 455,
@@ -1914,7 +1914,7 @@
    "symbols": [],
    "mentions": [],
    "tier": "full",
-   "playable": true,
+   "playable": false,
    "clauses": [
     {
      "t": "When this defends, look at the top card of your deck.",

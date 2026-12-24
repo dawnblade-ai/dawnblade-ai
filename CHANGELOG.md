@@ -1,3 +1,16 @@
+## v9.12 — the end of a game
+
+The screens outside the match were photographed on three phone sizes and read as a stranger would: two seconds on the title, five on the result. The title, the sit-down and the hero sheet already look like the table. The end of a game did not. No rule, card or decision of the computer changed.
+
+- **You can tell who won before you read it.** DAWNBREAK is still the word. Behind it now stands your hero with the sun coming up when you win, the hero that beat you and no sun when you fall, and both of them when it is a draw. The word is gold, steel or dull brass to match.
+- **The game as a line.** The life pad opens with both life totals drawn from the first turn to the last, and a red ring on the biggest hit.
+- **Nothing covers anything.** On a short phone the result's plate used to sit on the paper; now the paper takes whatever height the rest leaves.
+- **The Review shows the cards.** Your play and the Coach's are side by side as cards, both hands are cards, and a tap reads any of them. Each turn says how much the choice weighed: Close call, Some swing, Big swing or Turning point. (J185)
+- **Choosing a hero is choosing a face.** The tiles are filled by the art, and the hero sheet shows the deck's cards large enough to recognise.
+- **Three faults found on the way.** A draw was written up as "Viserai won" on the pad. The result kept the half light of the screen before it. The icons on "What this game did" were empty rings.
+- **The feed speaks plainly in nine more places.** Pouncing Paws, for one, said how the program knows a rule; it says the rule now. (J220)
+- For whoever works on this next: `ui/result.js` and `ui/result.css` are new, `tools/ui-result-drive.js` plays every ending at five sizes on both engines, `test/ui-result.test.js` holds the rest.
+
 ## v9.11 — the light download
 
 More than half of what a phone downloaded was this project's own notes to itself. They are gone from the download and nowhere else. No rule, card, screen or decision changed.

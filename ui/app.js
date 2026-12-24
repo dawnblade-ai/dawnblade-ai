@@ -325,7 +325,7 @@ function TableScreen(p){
               text=${reco.note ? "Could not reconnect: " + reco.note + " Try again, or leave the table." : "This phone lost its link to " + names[1] + "'s phone. Reconnect to pick the game up where it stands, if their phone is still at the table."}
               onRetry=${reconnect} retrying=${reco.busy} retryLabel=${reco.note ? "Try again" : "Reconnect"} onLeave=${() => exit({screen: "f1"})}/>`
           : html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${() => exit({screen: "f1"})}/>`) : null}
-      ${live.over ? html`<${K.Result} key="result" director=${dir()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} how=${live.over.how} conceded=${conceded.current} saved=${rec}
+      ${live.over ? html`<${K.Result} key="result" director=${dir()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} heroes=${s.heroKeys ? [s.heroKeys[me], s.heroKeys[1 - me]] : null} how=${live.over.how} conceded=${conceded.current} saved=${rec}
         rematchLabel=${kind === "none" ? "New table" : asking ? "Asking " + names[1] + "…" : "Rematch"} rematchBusy=${!!asking}
         extra=${rec && CP ? CP.resultKit({...rec, hooks: {
           onLadder: () => exit({screen: "c4", from: "f1", ctx: null}), onCircuit: () => exit({screen: "c6", ctx: null}),

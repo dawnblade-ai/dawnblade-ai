@@ -381,65 +381,9 @@ function Menu(p){ return html`<${root.DawnUIMenu.Menu} ...${p}/>`; }
 function NameAsk(p){ return html`<${root.DawnUIMenu.NameAsk} ...${p}/>`; }
 
 /* ============================================================
-   F7 The result: the KO frame (the word DAWN / BREAK, split by the blade), then the result pad
+   F7 The result lives in ui/result.js (DawnUIResult, split out at v9.12, V8); re-exported here, as Menu is, so callers are unchanged.
    ============================================================ */
-function Result(p){
-  var st = useState(p.conceded ? "frame" : "ko"), phase = st[0], setPhase = st[1];
-  var ready = useState(false), tapReady = ready[0], setReady = ready[1];
-  var ns = useState(null), note = ns[0], setNote = ns[1];   /* the sideboard guide's note sheet (M8): null = closed */
-  var rs = useState(false), rv = rs[0], setRv = rs[1];   /* T5a: the tutorial's review sheet (ui/review.js) */
-  /* V7: no game has been played on a first visit, so the review's file comes when it is asked for (ui/lazy.js, group "review") */
-  var hasRv = p.review && (root.DawnUIReview || root.DawnUILazy && root.DawnUILazy.can("review"));
-  var openRv = function(){ if(root.DawnUIReview) return setRv(true); root.DawnUILazy.load("review", root).then(function(){ setRv(true); }, function(){ setRv("fail"); }); };
-  var veil = useRef(null), word = useRef(null), blade = useRef(null), dim = useRef(null);
-  var me = p.winner === 0, loser = p.winner === 0 ? 1 : 0;
-  useEffect(function(){
-    var d = p.director, t = null;
-    if(phase === "ko" && d){
-      /* the game is over and its state is true: whatever the table's announcements still have queued lands now (no motion),
-         so the KO is never told behind a long queue (an unpaced AI finishes a game in one tick) */
-      var cancelled = false;
-      /* all but the lethal blow (V3, ui/strike.js): that one is played, and the dawn follows it */
-      d.tapThrough("lethal");
-      var blow = d.running() === "lethal" || !!(d.next && d.next() === "lethal"), after = 400 + 260 + 1020 + 600;
-      d.idle().then(function(){ if(cancelled) return; clearTimeout(t); t = setTimeout(function(){ setReady(true); }, after - (blow ? 260 : 0));
-        d.enqueue({kind: "ko", side: loser, dmg: 0, after: blow, from: 0, to: 0, els: {dim: dim.current, sweep: blade.current, result: word.current}}); });
-      t = setTimeout(function(){ setReady(true); }, after + 2400);   /* a table that never comes to rest still lets you leave */
-      return function(){ cancelled = true; clearTimeout(t); };
-    } else t = setTimeout(function(){ setReady(true); }, 600);
-    return function(){ clearTimeout(t); };
-  }, [phase]);
-  /* the line under DAWNBREAK, told to YOU (REVIEW-2 #4): the announcer's one reading of the engine's {winner, how}. app.js hands this
-     sheet viewer-relative seats (0 is always you), so a seat-1 phone is told its own result. */
-  var res = root.DawnUIAnnounce ? root.DawnUIAnnounce.resultOf({winner: p.winner, how: p.how}, 0, p.names)
-    : {kind: me ? "win" : "fell", line: me ? "You win" : "You fall", sub: ""};
-  if(phase === "pad"){
-    var ex = p.extra || null, ac = (ex && ex.acts) || {}, A = ac.a || {label: "New opponent", onClick: p.onNew}, B = ac.b || {label: "Leave", onClick: p.onLeave, dng: true};
-    var C = ac.c || {label: p.rematchLabel || "Rematch", onClick: p.onRematch, busy: p.rematchBusy};
-    /* what the sheet says is read, never invented: the Circuit's own tallies for the chips, the pad's own lines for the rest.
-       The Circuit's plain line ("Saved to your record on this phone.") is now a chip on the paper; its slot is the "one more" nudge; the pad's one fact (the biggest hit) is the paper's own line. */
-    var chips = PAD().chips(p.saved, root.DawnUICircuit || null);
-    return html`<div class=${"scr f7" + (ex ? " " + ex.cls : "")} data-b="result-pad"><div class="frame">
-      <div class="veil res" aria-hidden="true"></div>
-      <${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} chips=${chips} style=${ex ? "" : "top:66px;height:470px"}/>
-      ${ex && ex.plate}${ex && ex.cap ? html`<div class="cap" data-b="cap">${p.winner === 0 ? "One more?" : "Run it back?"}</div>` : null}
-      <div class="acts2">${hasRv ? html`<button class="btn sec rvb" data-tap data-b="review" onClick=${openRv}>${rv === "fail" ? "No connection. Try again" : "Review the game"}</button>` : null}<div class="row"><button class="btn sec" data-tap data-b="new" onClick=${A.onClick}>${A.label}</button><button class=${"btn sec" + (B.dng ? " dng" : "")} data-tap data-b="leave" onClick=${B.onClick}>${B.label}</button>${p.guide ? html`<button class="ib dk gnb" aria-label=${"Write a note on " + p.guide.foe} data-tap data-b="note" onClick=${function(){ setNote(p.guide.text || ""); }}><${Ico} n="book"/></button>` : null}</div>
-        <button class=${"btn" + (C.busy ? " dis" : "")} disabled=${!!C.busy} data-tap=${C.busy ? undefined : ""} data-b="rematch" onClick=${C.onClick}>${C.label}</button></div>
-      ${p.guide && note != null ? html`<div class="scrim gns" onClick=${function(){ setNote(null); }}></div><div class="sheet mn gns" data-b="note-sheet">
-        <div class="mh"><h2>Your note</h2><span class="chip br">vs ${p.guide.foe}</span><button class="ib dk" aria-label="Close" data-tap data-b="note-close" onClick=${function(){ setNote(null); }}><${Ico} n="x"/></button></div>
-        <div class="mb"><p class="gn-p">What you learned, for the next game against ${p.guide.foe}. It shows before that game and on your sideboard.</p>
-          <textarea class="gn-ta" data-b="note-text" rows="4" maxlength="600" aria-label=${"Your notes on " + p.guide.foe} value=${note} onInput=${function(e){ setNote(e.target.value); }}></textarea></div>
-        <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="note-cancel" onClick=${function(){ setNote(null); }}>Cancel</button><button class="btn" style="flex:1" data-tap data-b="note-save" onClick=${function(){ p.guide.onSave(note); setNote(null); }}>Save the note</button></div></div>` : null}
-      ${p.review && rv === true && root.DawnUIReview ? html`<${root.DawnUIReview.Sheet} rec=${p.review.rec} foe=${p.review.foe} onClose=${function(){ setRv(false); }}/>` : null}</div></div>`;
-  }
-  return html`<div class="scr f7" data-b="result-ko"><div class="frame">
-    <div class="hubcover" aria-hidden="true"></div>
-    ${phase === "ko" ? html`<div class="veil" ref=${dim} style="background:#000;opacity:0"></div>` : html`<div class="veil" ref=${veil}></div>`}
-    <div class=${"word " + res.kind} ref=${word} data-b="word" style=${phase === "ko" && p.director ? "opacity:0" : ""}><b>Dawn</b><b>break</b><span>${res.line}</span><small>${res.sub}</small><i class=${me ? "" : "o"}></i></div>
-    <div class="blade" ref=${blade} data-b="blade" style=${phase === "ko" ? "opacity:0" : ""}></div>
-    ${tapReady ? html`<span class="tapon">Tap to continue</span><button class="tapfull" aria-label="Continue" data-tap data-b="continue" onClick=${function(){ setPhase("pad"); }}></button>` : null}
-  </div></div>`;
-}
+function Result(p){ return html`<${root.DawnUIResult.Result} ...${p}/>`; }
 
 /* ============================================================
    Learn the rules: the keywords you will meet, as the Comprehensive Rules write them (data/crkw.js, pinned verbatim by

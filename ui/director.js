@@ -502,6 +502,7 @@ KINDS.ko = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase,
     if (c.rm) {
       items.push(it("flash", 0, c.fade(), fadeKf(.9, 0), "linear"));
       items.push(it("dim", 0, 0, fadeKf(0, KO_DIM), "linear", { keep: true }));
+      items.push(it("sky", 0, 0, fadeKf(0, 1), "linear", { keep: true }));
       items.push(it("result", 0, 0, fadeKf(0, 1), "linear", { keep: true }));
       if (P.loser) items.push(it("loser", 0, 0, [{ transform: tf(moved(P.loser, 0, 90)), opacity: 0 }, { transform: tf(moved(P.loser, 0, 90)), opacity: 0 }], "linear", { keep: true }));
       cues.push(cue(120, "ko"));
@@ -514,6 +515,7 @@ KINDS.ko = { lane: "q", hooks: ["contact", "commit"], phases: [strikePhase,
       items.push(it("ghost", hs, c.d(T.ghostDrain), [{ transform: "scaleX(" + r2(b.from) + ")" }, { transform: "scaleX(" + r2(b.to) + ")" }], E.inout, { keep: true }));
     if (P.loser) items.push(it("loser", hs, c.d(520), [{ transform: tf(P.loser), opacity: 1 }, { transform: tf({ x: P.loser.x, y: P.loser.y + 90, s: P.loser.s, r: 6 }), opacity: 0 }], E["in"], { keep: true }));
     items.push(it("dim", hs, c.d(T.emph + 120), fadeKf(0, KO_DIM), E.out, { keep: true }));
+    items.push(it("sky", hs + c.d(120), c.d(640), fadeKf(0, 1), E.out, { keep: true }));   /* whose face, and whether the sun is up (ui/result.js) */
     cues.push(cue(hs, "ko"));
     items.push(it("sweep", hs + c.d(220), c.d(520), [{ transform: "scaleX(0)", opacity: 1 }, { transform: "scaleX(1)", opacity: 1, offset: .6 }, { transform: "scaleX(1)", opacity: 0 }], E.out));
     items.push(it("result", hs + c.d(440), c.d(T.slam + 60), [{ transform: "scale(1.6)", opacity: 0 }, { transform: "scale(.96)", opacity: 1, offset: .6 }, { transform: "scale(1)", opacity: 1 }], E.slam, { keep: true }));

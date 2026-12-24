@@ -29,6 +29,9 @@ const DEV_VOICE = [
      resolveInertia, frailtyCount). A lowerCamelCase word is an identifier. */
   [/\b[a-z]+[A-Z][A-Za-z]*\b/,   "a camelCase identifier"],
   [/\bthe engine\b/i,         "the engine named"],
+  /* J220 (Gemini, v9.10): "Playable this turn — the flag is set when the card is created" stood on a notice, and seven more spoke of
+     how the rule is looked up ("read off the arena", "the wall reads it", "honoured by the discard path"). How the code knows is not news. */
+  [/\bflags?\b|\bread off\b|\bwall reads\b|\b(?:discard|code|this) path\b|\bmodal\b|\bclauses?\b/i, "how the code knows it"],
   [/\byour?\b/i,              "the second person"]
 ];
 

@@ -67,12 +67,13 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 | `ui/change.js` · `change.css` | NOTHING CHANGES SILENTLY (V4, v9.07): the board before a step against the board after it, one picture per difference (`changes` is pure, `tellOf` adds the words, `beat` draws); also life gained and the ice on frozen cards; MOTION.md 3.20; `tools/ui-drive.js --only change` |
 | `ui/arena.js` | the row of permanents (split from table.js at v9.07) and `held`: the slots that wait for their beat and the cards that keep their place until theirs |
 | `ui/feel.css` | THE FEEL (user, 2026-12-23): the small touches (home's arrival and drift, the press detent and sheen, the menu's spring and blur, the pulse on a newly playable card, the knock as life drops), one file behind one reduced-motion gate; rules and times in `MOTION.md` 3.19 |
+| `ui/result.js` · `result.css` | THE END OF A GAME (V8, v9.12): the KO frame with its sky (`skyFaces`: who stands behind the word), the result sheet (one column that shares the height out) and the Review's look; split from flow.js, re-exported by it. The paper and its life line (`lifeLine`, pure) are `ui/pad.js` |
 | `ui/menu.js` | F8 the menu (JUDGE!!, concede, the game log) + the ranked name sheet; split from flow.js at v7.40, re-exported by it |
 
 **Drives** (deps: `PAGE_DEPS=<scratch>/pagedeps NODE_PATH=/opt/node-tools/node_modules`, see each header; WebKit at
 `/opt/pw-webkit`, installed by the environment's setup script): `tools/ui-drive.js` (table box-match vs the mockups,
 both engines × 4 viewports, play drives, 4x-CPU frames; `--art --shots DIR`), `tools/ui-flow-drive.js`,
-`tools/ui-circuit-drive.js` (C1–C9 and the daily/road flows, both engines), `tools/ui-chaos.js` (random taps through whole games, every hero; `--coach 1` makes the player win), `tools/ui-early-drive.js` (every way in while the engine is still arriving, `--engine chromium|webkit`). Drills: `test/ui-*.test.js`.
+`tools/ui-result-drive.js` (every ending at five sizes, both engines; `--vp WxH`), `tools/ui-circuit-drive.js` (C1–C9 and the daily/road flows, both engines), `tools/ui-chaos.js` (random taps through whole games, every hero; `--coach 1` makes the player win), `tools/ui-early-drive.js` (every way in while the engine is still arriving, `--engine chromium|webkit`). Drills: `test/ui-*.test.js`.
 The design review with real art (20 items, most fixed) was a scratch file; its open items are in QUEUE.md's OPEN ITEMS.
 
 ## Questions for the user — answered or defaults standing (the open set is also in QUEUE.md)

@@ -15,7 +15,7 @@ test("a standing-fact noop prints nothing; an honest gap still prints (FEED-2)",
   const g = H.state({}, {});
   const quiet = H.runOps(g, [["noop", "printed keyword — applied by the rules when the card is used"]], "Zipper Hit");
   assert.deepEqual(feedOf(quiet), []);
-  const loud = H.runOps(g, [["noop", "playable this turn — the flag is set when the card is created"]], "Zipper Hit");
+  const loud = H.runOps(g, [["noop", "it may be played from the banished zone this turn"]], "Zipper Hit");
   assert.equal(feedOf(loud).length, 1, "control: a noop that is a real gap still speaks");
   assert.ok(!/engine/i.test(feedOf(loud).join()));
 });

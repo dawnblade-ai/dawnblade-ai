@@ -11,7 +11,7 @@
    FLOWS   the real thing, by taps: the daily (C6 -> C8 -> F4 fixed -> table -> concede -> F7 + plate -> the store holds the official loss, the
            Circuit's C8 shows it), THE FIELD (C7 -> a half -> F4 "You chose" -> table), a Dummy game recorded as "plain", erase, and the
            result plate's ranked / beats variants mounted through the real F7 Result component with a model (the plate's own pure kit).
-   RUN     node tools/ui-circuit-drive.js [--chromium-only] [--verbose] [--only boxes|flows|plate] [--screen C1] [--shots DIR] [--art]
+   RUN     node tools/ui-circuit-drive.js [--chromium-only] [--verbose] [--only boxes|flows] [--screen C1] [--shots DIR] [--art]
    DEPS    as tools/ui-flow-drive.js (PAGE_DEPS, NODE_PATH, /opt/pw-webkit).
    ============================================================ */
 const path = require("path");
@@ -245,60 +245,6 @@ async function fieldFlow(pw, browser, engine, vp){
   return { bad, steps };
 }
 
-/* THE PLATE: F7's real Result component mounted with a model, every variant of C5, boxes against circuit-5 */
-const PLATES = [
-  { v: "ranked-win", model: () => ({ kind: "ranked", events: [], ranked: { state: "ok", from: 1236, to: 1248, stand: "ok", you: { listed: true, rank: 12, games: 20, toGo: 0 }, floor: 3, was: 14 } }), sel: S(".plate", ".plate .old", ".plate .new", ".plate .mv", ".plate .stand") },
-  { v: "ranked-loss", model: () => ({ kind: "ranked", events: [], ranked: { state: "ok", from: 1248, to: 1233, stand: "ok", you: { listed: true, rank: 13, games: 20, toGo: 0 }, floor: 3, was: 12 } }), sel: S(".plate", ".plate .new", ".plate .mv") },
-  { v: "ranked-new", model: () => ({ kind: "ranked", events: [], ranked: { state: "ok", from: 1200, to: 1216, stand: "ok", you: { listed: false, rank: null, games: 2, toGo: 1 }, floor: 3 } }), sel: S(".plate", ".plate .new", ".plate .mv") },
-  { v: "ranked-wait", model: () => ({ kind: "ranked", events: [], ranked: { state: "wait" } }), sel: S(".plate", ".plate .skel") },
-  { v: "plain", model: () => ({ kind: "ai", events: [] }), sel: S(".cap") }
-];
-async function plates(pw, browser, engine, vp, diffsSeen){
-  const out = [];
-  for (const pl of PLATES) {
-    const errors = [], bad = [];
-    const mk0 = await D.openPage(pw, browser, engine, vp, MOCK("circuit-5-result.html?v=" + pl.v) + "&noframe", errors, false, null);
-    await settle(mk0.page, 400);
-    const sel = S(".paper.res", ".gg", ".acts2 .btn", ...pl.sel);
-    const M = await mk0.page.evaluate(MEASURE, { root: ".c5", sel });
-    await mk0.context.close();
-    const a = await openApp(pw, browser, engine, vp, "?screen=f1", {}, errors);
-    let L = null;
-    try {
-      await settle(a.page, 300);
-      L = await a.page.evaluate(async ({ pm, sel }) => {
-        const K = window.DawnUIFlow, P = window.htmPreact, CP = window.DawnUICircuitPlay, Pad = window.DawnUIPad, html = P.html;
-        const m = Object.assign({ game: { id: "x", kind: "ai", me: "iyslander", foe: "viserai" }, store: window.DawnCircuit.empty(), hooks: {} }, pm);
-        const kit = CP.resultKit(m);
-        const host = document.createElement("div"); host.className = "stage fl"; host.style.cssText = "position:fixed;inset:0;z-index:999";
-        document.body.appendChild(host);
-        P.render(html`<${K.Sprite}/><${K.Result} director=${null} conceded=${true} pad=${Pad.empty([20, 20])} names=${["You", "Viserai"]} first=${0} turn=${9} winner=${0} extra=${kit} onNew=${() => {}} onLeave=${() => {}} onRematch=${() => {}}/>`, host);
-        const until = async (q, ms) => { for (let t = 0; t < ms; t += 50) { const e = host.querySelector(q); if (e) return e; await new Promise(r => setTimeout(r, 50)); } return null; };
-        const b = await until('[data-b="continue"]', 6000); if (b) b.click();
-        await until(".paper.res", 3000);
-        await new Promise(r => setTimeout(r, 400));
-        const R = host.querySelector(".f7"); R.classList.add("c5");
-        const out = {};
-        const sels = sel;
-        sels.forEach(s => { out[s] = [...R.querySelectorAll(s)].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); });
-        return { boxes: out };
-      }, { pm: pl.model(), sel });
-    } catch (e) { bad.push("could not mount: " + e.message.split("\n")[0]); }
-    const ph = await a.page.evaluate(PHONE, ".f7").catch(() => []);
-    await a.context.close();
-    let worst = 0, n = 0;
-    if (L) for (const s of sel) {
-      const m = M.boxes[s], l = L.boxes[s];
-      if (!m || !l) { bad.push(s + " missing"); continue; }
-      if (m.length !== l.length) { bad.push(`${s}: ${l.length} in the app, ${m.length} in the mockup`); continue; }
-      m.forEach((mb, i) => { n++; const d = Math.max(...mb.map((v, k) => Math.abs(v - l[i][k]))); worst = Math.max(worst, d); if (d > TOL) bad.push(`${s}[${i}] off by ${d.toFixed(1)}px  app [${l[i].map(v => v.toFixed(1))}] mock [${mb.map(v => v.toFixed(1))}]`); });
-    }
-    ph.forEach(p => bad.push("phone: " + p)); errors.forEach(e => bad.push(e));
-    out.push({ v: pl.v, bad, n, worst });
-  }
-  return out;
-}
-
 async function main(){
   const argv = process.argv.slice(2);
   let pw;
@@ -320,13 +266,6 @@ async function main(){
           const r = await runBoxes(pw, browser, engine, vp, sc, diffsSeen);
           if (r.bad.length) failed = true;
           console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${sc.id.padEnd(15)} ${vp[0]}x${vp[1]}  ${r.n} boxes, worst ${r.worst.toFixed(1)}px${r.wn ? " (" + r.wn + ")" : ""}`);
-          r.bad.slice(0, verbose ? 999 : 5).forEach(b => console.log("        " + b));
-        }
-      }
-      if (!only || only === "plate") for (const vp of VIEWPORTS) {
-        for (const r of await plates(pw, browser, engine, vp, diffsSeen)) {
-          if (r.bad.length) failed = true;
-          console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${("C5 " + r.v).padEnd(15)} ${vp[0]}x${vp[1]}  ${r.n} boxes, worst ${r.worst.toFixed(1)}px`);
           r.bad.slice(0, verbose ? 999 : 5).forEach(b => console.log("        " + b));
         }
       }

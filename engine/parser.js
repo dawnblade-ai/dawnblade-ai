@@ -917,7 +917,7 @@ function classifyClause(raw){
   }
 
   if(/^when this is discarded at random, put it on the bottom of (?:its owner'?s?|your) deck$/.test(c))
-    return NOOP("discard redirect — honoured by the discard path, not on resolution");
+    return NOOP("it applies whenever this is discarded");
   if(/^when you win a clash revealing this, deal \d+ damage to the other hero$/.test(c))
     return NOOP("reveal payoff — fires if this is the card revealed on a winning clash");
   /* THREE `noop`s STOOD HERE AND ALL THREE ARE GONE (v4.23) — the two
@@ -2141,7 +2141,7 @@ function classifyClause(raw){
      on its own. Filed before the modes existed it would have been the
      no-op blind spot: a line counted as accounted for with the card's
      whole choice unbuilt. */
-  if(/^choose \d+;?$/.test(c)) return NOOP("modal heading — the modes are the clauses below it");
+  if(/^choose \d+;?$/.test(c)) return NOOP("a choice of the modes printed below");
   /* SUSPENSE — same shape as stealth/mark: a bare qualifier tag on certain
      Guardian auras ("Aura of Suspense") that another card (Full of
      Bravado) checks for generically via cond "suspenseAura" below. Does
@@ -2547,7 +2547,7 @@ function classifyClause(raw){
      the rule is real and it is applied by a NAMED reader (`frailtyCount`,
      inside `execute`'s bonus), not on resolution. */
   if(/^attack action cards you'?(?:ve| have) played from arsenal and your weapon attacks get -1\{p\}$/.test(c))
-    return NOOP("frailty's debuff — read off the board when an attack is declared (frailtyCount)");
+    return NOOP("frailty's debuff — it applies as an attack is declared (frailtyCount)");
   /* "it gets -N{p}" while defending — the incoming swing is shaved */
   if(m=c.match(/^(?:this|it) gets -(\d+)\s*\{p\}$/)) return R([["atkMinus",+m[1]]]);
   /* "it gets -N{p} unless you pay {cost}" (Look Tuff) — this REDUCES ITS
@@ -2609,7 +2609,7 @@ function classifyClause(raw){
      is being taught the game. A version number and the name of a training
      prop retired at v2.71 served neither. Say what happens at the table.
      `test/noopvoice.test.js` is the standing census. */
-  if(/^dominate$/.test(c)) return NOOP("a defence restriction — the wall reads it when this attacks");
+  if(/^dominate$/.test(c)) return NOOP("a defence restriction — it applies when this attacks");
   if(/^intimidate$/.test(c)) return NOOP("it fires when this attacks — a card is banished from their hand for the turn");
   /* "…UNLESS THEY REVEAL A CARD FROM THEIR HAND WITH {p} GREATER THAN THE
      DAMAGE DEALT" — the defender's escape hatch, and it did not exist.
@@ -3975,7 +3975,7 @@ function classifyClause(raw){
      shape, v4.60): `fx.firstAtk` is read off the board at every attack's
      declaration, and applies while the attack is the turn's first. */
   if(m=c.match(/^your first attack each turn gets \+(\d+)\s*\{p\}$/))
-    return R([["noop", "static — read off the arena at the turn's first attack"]], {firstAtk: +m[1]});
+    return R([["noop", "it applies to the turn's first attack"]], {firstAtk: +m[1]});
   /* ---- "LOSES AND CAN'T GAIN PHANTASM" (v6.47, Prism reader 5b) ------------------------
      Passing Mirage: "Your first Illusionist attack each turn loses and can't gain phantasm."
      A STATIC on an aura (`firstAtk`'s shape): `fx.firstLoseKw` = {q, kw}, read off the
@@ -3990,7 +3990,7 @@ function classifyClause(raw){
   if(m=c.match(/^your first (.+?) attack each turn loses and can't gain (phantasm)$/)){
     const q = attackQual(m[1], "");
     if(q === false) return null;
-    return R([["noop", "static — read off the arena when the turn's first such attack is declared"]], {firstLoseKw: {q, kw: m[2]}});
+    return R([["noop", "it applies to the first such attack each turn"]], {firstLoseKw: {q, kw: m[2]}});
   }
   if(m=c.match(/^the next (.+?) attack (action cards?) you play this turn loses and can't gain (phantasm)$/)){
     const q = attackQual(m[1], m[2] + " you play this turn");
@@ -4007,7 +4007,7 @@ function classifyClause(raw){
      attack action card, def: true}): `linkPumps` applies it while attacking (every standing
      grant is read there) and the pop site while defending. */
   if(m=c.match(/^attack action cards get -(\d+)\s*\{p\} while defending this$/))
-    return R([["noop", "static — the defending attack action cards' power, read when defenders are declared"]], {defAtkPow: -m[1]});
+    return R([["noop", "it applies to the attack action cards that defend against this"]], {defAtkPow: -m[1]});
   if(m=c.match(/^until end of turn, attack action cards your opponents control get -(\d+)\s*\{p\} while attacking and defending$/))
     return R([["foeAtkBuff", -m[1], {aac: true}, "turn"]]);
   /* "THE FIRST <qual> ATTACK ACTION CARD YOU PLAY EACH TURN GETS +N{p}" (v6.47, Pierce
@@ -4016,7 +4016,7 @@ function classifyClause(raw){
   if(m=c.match(/^the first (.+?) attack (action cards?) you play each turn gets \+(\d+)\s*\{p\}$/)){
     const q = attackQual(m[1], m[2] + " you play");
     if(q === false) return null;
-    return R([["noop", "static — read off the arena when the turn's first such card is played"]], {firstPlayBuff: {q, n: +m[3]}});
+    return R([["noop", "it applies to the first such card played each turn"]], {firstPlayBuff: {q, n: +m[3]}});
   }
   /* "INTIMIDATE TARGET HERO" IS AN OP (S-2, QA-A). It was a NOOP whose text
      described the trainer dummy ("live — the dummy loses a card…") and
@@ -4029,7 +4029,7 @@ function classifyClause(raw){
   if(m=c.match(/^create a ([a-z][a-z' -]*?) in your banished zone$/))
     return R([["mkBanish", m[1].trim()]]);
   if(/^you may play it this turn$/.test(c))
-    return NOOP("playable this turn — the flag is set when the card is created");
+    return NOOP("it may be played from the banished zone this turn");
   if(m=c.match(/^the next ([a-z][a-z' -]*?) you play this turn gets \+(\d+)\s*\{p\}$/))
     /* THE NAME KEEPS ITS PRINTED CAPITALISATION (v5.33): the feed line read
        "the next crouching tiger" off the lowercased clause (QUEUE v3 S4). The

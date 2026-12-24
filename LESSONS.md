@@ -15448,3 +15448,13 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **In CSS a comment is not a space.** `.a`, a comment, `.b` is one element; the first cut made it two. No sheet of ours writes that; the drill for the reader found it. In JS a comment that holds a line break IS a line break (`return` then such a comment ends the statement).
 - **The one hard question is what a `/` starts**, and it is answered from the token before it; straight after a `}` it is refused, not guessed. acorn's tokens and tree, line numbers included, are equal for all 81 files; `--prove` asks Babel in CI, because a reader that checks itself agrees with itself.
 - **A copy that finds its neighbours by a relative path has moved.** The AI worker's `../../data/pool.js` is not in `min/`; the page's fallback to the main thread would have hidden it for good (slower, never wrong). `test/ui-ai-worker.test.js` runs the copy from its own address.
+
+## The end of a game (2026-12-24, v9.12, `ui/result.js`)
+
+- **Ask the picture a stranger's question, with a clock on it.** "Two seconds on the title, five on the result: is this the same game as the table?" found the one screen that failed (black, one gold word, whoever won) in a set where every screen passed its own box drill.
+- **A mockup's boxes hold a mockup.** The F7 and C5 comparisons were green while the plate lay on the paper on a short phone, because the mockup did too. A sheet with parts that come and go is asserted by what must NEVER happen (overlap, off the screen, dimmed, a wrong face) at every size, in every ending: `tools/ui-result-drive.js`.
+- **`keep: true` outlives the screen.** The director's kept animation stays on its DOM node; Preact gave that node to the next screen, which then stood in the KO's half light and no style said why. Two screens that share a parent and a root tag need a `key` each.
+- **"The other one won" is not the opposite of "I won".** The pad wrote a draw as the foe's win. Any reader of `winner` has three answers: 0, 1 and null.
+- **A borrowed component brings its own icons.** The plate used `<use href="#...">` from a sprite that only the Circuit's own page mounts: empty rings at the table, perfect in the Circuit's drive. The drive now resolves every `use`.
+- **A number the player cannot check is not information.** The Coach's price runs from 0.1 to 500. Over eight games the priced choices had a median near 1 and the top ones 2 to 6: that is four words, and "over" is the fourth, whatever its number.
+- **An idiom shape for the voice drill meets card names.** `\bpath\b` flagged Path of Same Ends and Read the Glide Path. A shape that reads player text needs the words around it.

@@ -183,10 +183,10 @@ function resultKit(m){
   var Pt = PT(), g = m.game, ev = m.events || [], h = m.hooks || {}, s = m.store, nx = CC().pickUnbeaten(s, root.HEROES || []);
   var kit = {cls: "cx c5", plate: null, cap: null, acts: {}};
   var daily = ev.filter(function(e){ return e.t === "daily"; })[0], camp = !!g && CC().campaignGame(g);
-  if(m.kind === "ranked"){ kit.plate = html`<${RankedPlate} ranked=${m.ranked} onLadder=${h.onLadder}/>`; return kit; }
+  if(m.kind === "ranked"){ kit.plate = html`<${Pt.Sprite}/><${RankedPlate} ranked=${m.ranked} onLadder=${h.onLadder}/>`; return kit; }
   var beats = beatsOf(ev, g || {}, s);
   if(beats.length){
-    kit.plate = html`<${Beats} beats=${beats} label=${daily ? "Today’s challenge · your official try" : "What this game did"}/>`;
+    kit.plate = html`<${Pt.Sprite}/><${Beats} beats=${beats} label=${daily ? "Today’s challenge · your official try" : "What this game did"}/>`;
   } else kit.cap = "Saved to your record on this phone.";
   if(daily && g){
     var rec = s.marks.days[g.day];
@@ -194,7 +194,7 @@ function resultKit(m){
       c: daily.r === "w" ? {label: "Back to the Circuit", onClick: h.onCircuit} : {label: "Practice this deal", onClick: h.onPractice}};
   } else if(camp && nx && h.onNext){
     /* a campaign match (the caller passes onNext only for one): the third button starts the next unbeaten half (THE FIELD, M7c) */
-    kit.acts = {a: {label: "Rematch", onClick: h.onRematch}, b: {label: "Leave", onClick: h.onLeave, dng: true}, c: {label: "Next unbeaten", onClick: function(){ h.onNext(nx); }}};
+    kit.acts = {a: {label: "Rematch", onClick: h.onRematch}, b: {label: "Leave", onClick: h.onLeave}, c: {label: "Next unbeaten", onClick: function(){ h.onNext(nx); }}};
   }
   return kit;
 }

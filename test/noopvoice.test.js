@@ -71,12 +71,12 @@ function poolNoopReasons(){
 }
 
 test("the scan is ALIVE — a control string is flagged by every shape", () => {
-  assert.deepEqual(faults("live — v4.24; see parser.crankCost() in engine/parser.js `here` via fxParse, off fx.noDrx by the weapon reader for you"),
+  assert.deepEqual(faults("live — v4.24; see parser.crankCost() in engine/parser.js `here` via fxParse, off fx.noDrx by the weapon reader for you; the flag is set"),
     ["a version number", "a filename", "a function call", "a backtick", "an engine identifier",
-     "a parse field", "the word \"reader\"", "a camelCase identifier", "the second person"],
-    "all nine shapes fire, so a zero below means the reasons are clean " +
+     "a parse field", "the word \"reader\"", "a camelCase identifier", "how the code knows it", "the second person"],
+    "all ten shapes fire, so a zero below means the reasons are clean " +
     "rather than that the scan stopped matching");
-  assert.deepEqual(faults("a defence restriction — the wall reads it when this attacks"), [],
+  assert.deepEqual(faults("a defence restriction — it applies when this attacks"), [],
     "and ordinary game text is not flagged");
 });
 
@@ -143,6 +143,6 @@ test("a noop that only describes a standing fact stays out of the feed (QA v5.85
     assert.ok(P.noopIsQuiet(say(t)), t + " describes a standing fact: " + say(t));
   /* sabotage: an honest gap is NOT quiet, or the filter would hide unbuilt clauses */
   assert.ok(!P.noopIsQuiet("live — see the Inertia token; the wipe resolves in its controller's end phase"));
-  assert.ok(!P.noopIsQuiet("playable this turn — the flag is set when the card is created"));
+  assert.ok(!P.noopIsQuiet("it may be played from the banished zone this turn"));
   assert.deepEqual(faults("printed keyword — carried by the engine's keyword system"), ["the engine named"], "the shape is alive");
 });
