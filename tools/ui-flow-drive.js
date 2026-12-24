@@ -574,7 +574,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
    with the seen marks cleared, "Tips off" on the first tip silences the rest */
 const TUT_LOOP = async (mode) => {
   const s = window.DawnUIApp.session(), tick = () => new Promise(r => setTimeout(r, 0)), seen = [], after = [], boxes = [], ruleBoxes = [];
-  let off = false, idle = 0, strays = 0, paid = false;
+  let off = false, idle = 0, strays = 0, paid = false, arsAsked = false;
   const look = async () => {
     for(let k = 0; k < 4; k++){
       await tick();
@@ -596,9 +596,11 @@ const TUT_LOOP = async (mode) => {
     }
   };
   for(let i = 0; i < 4000; i++){
-    const st = s.state(); if(st.over) return {over: st.over, seen, after, boxes, ruleBoxes, paid};
+    const st = s.state(); if(st.over) return {over: st.over, seen, after, boxes, ruleBoxes, paid, arsAsked};
     /* R15: did a payment of mine ever open? Briar's precon costs 0 throughout (every card, Scorpio), so her game never pays */
     if(st.pending && st.pending.seat === 0 && st.pending.kind === "pay") paid = true;
+    /* v9.09: was the arsenal step ever put to me with a card in hand? In 16 of 240 Arakni mirrors it never is: the hand is empty at every end phase */
+    if(st.phase === "end" && st.arsenalFor === 0 && (st.sides[0].hand || []).length) arsAsked = true;
     await look();
     let a = s.suggest();
     /* "stray" (T5a): every sixth real choice of yours is another legal move, so the review has turns to show */
@@ -744,7 +746,8 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     if(!r.over) bad.push("the mirror game did not end: " + JSON.stringify(r).slice(0, 200));
     steps.push("tips: " + r.seen.join(" "));
     /* the pitch tip is owed only to a game that paid (R15: a hero whose every card costs 0 never opens a payment) */
-    ["pitch", "defend", "arsenal"].forEach(k => { if(!r.seen.includes(k) && (k !== "pitch" || r.paid)) bad.push("the " + k + " tip never showed"); });
+    ["pitch", "defend", "arsenal"].forEach(k => { if(!r.seen.includes(k) && (k !== "pitch" || r.paid) && (k !== "arsenal" || r.arsAsked)) bad.push("the " + k + " tip never showed"); });
+    if(r.arsAsked === false) steps.push("no arsenal step with a card in hand: no arsenal tip owed");
     if(r.paid === false) steps.push("no payment opened (the deck costs 0): no pitch tip owed");
     if(new Set(r.seen).size !== r.seen.length) bad.push("a tip showed twice: " + r.seen.join(" "));
     tipBoxes(r);
