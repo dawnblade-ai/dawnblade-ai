@@ -195,7 +195,7 @@ return hit > 0?"You matched the Coach on " + hit + " of your " + moments + " cho
 
 function sizeOf(c){
 var g=c&&c.gap > 0?c.gap:0;
-return g&&c.over?{w:4,word:"Turning point"}:g >=3?{w:3,word:"Big swing"}:g >=1.5?{w:2,word:"Some swing"}:{w:1,word:"Close call"};
+return g&&c.over?{w:4,word:"Turning point"}:g >=3?{w:3,word:"Big swing"}:g >=1.5?{w:2,word:"Some swing"}:{w:1,word:c?"Close call":null};
 }
 function iconOf(a,line){return /block/i.test(line||"")?"shield":a&&a.t==="pass"?"next":"dots";}
 function costWords(c){
@@ -274,7 +274,7 @@ else body=html`<div class="rv-score" data-b="review-score"><b>${s.res.moments - 
     ${turns.map(function(t){
 var d=t.top,z=sizeOf(d.cost),f=d.faces||{};
 return html`<div class=${"rv-turn w" + z.w} data-b="review-turn" data-turn=${t.turn} data-size=${z.w}>
-        <div class="rv-h"><h3>Turn ${t.turn} <small>${t.mine?"Your turn":foe + "'s turn"}${t.count > 1?" · " + t.count + " choices apart":""}</small></h3><span class="rv-size" data-b="review-size">${z.word}</span></div>
+        <div class="rv-h"><h3>Turn ${t.turn} <small>${t.mine?"Your turn":foe + "'s turn"}${t.count > 1?" · " + t.count + " choices apart":""}</small></h3>${z.word?html`<span class="rv-size" data-b="review-size">${z.word}</span>`:null}</div>
         <div class="rv-two">
           <div class="rv-line you" data-b="review-you"><span class="k">You</span><${RvCard} c=${f.you} icon=${iconOf(d.acts.you,d.you)} onRead=${setRead}/><b>${d.you}</b></div>
           <div class="rv-line coach" data-b="review-coach"><span class="k">Coach's call</span><${RvCard} c=${f.coach} icon=${iconOf(d.acts.coach,d.coach)} onRead=${setRead}/><b>${d.coach}</b></div></div>

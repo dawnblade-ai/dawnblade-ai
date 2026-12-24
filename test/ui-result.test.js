@@ -41,6 +41,7 @@ test("a draw is not a win for the other side: the paper's own words", () => {
 test("how big a turn was: said by the lead, and only a decided game is a turning point (J185)", () => {
   const w = c => RV.sizeOf(c).w;
   assert.deepEqual([null, {gap: 0}, {gap: .4}, {gap: 1.49}, {gap: 1.5}, {gap: 2.9}, {gap: 3}, {gap: 60}, {gap: 501, over: "win"}, {gap: 501, over: "lose"}].map(w), [1, 1, 1, 1, 2, 2, 3, 3, 4, 4]);
+  assert.equal(RV.sizeOf(null).word, null, "a choice the Coach never priced is not called close"); assert.equal(RV.sizeOf({gap: 0}).word, "Close call");
   assert.equal(new Set([.1, 2, 4].map(g => RV.sizeOf({gap: g}).word)).size, 3); for(const g of [.1, 2, 4]) assert.doesNotMatch(RV.sizeOf({gap: g}).word, /\d/, "words, never the coach's number");
 });
 test("the price in parts and the price in a sentence are one reading", () => {
