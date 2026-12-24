@@ -111,6 +111,13 @@ function rejoinWords(why, code){
   if(why === "auth") return {title: "That seat is not yours now", text: "Table " + code + " no longer knows this phone's seat.", dim: true};
   return {title: "The server did not answer", text: "Your seat at table " + code + " is kept. Check your connection, then try again.", dim: true, again: true};
 }
+/* a restored backup's settings, worn at once: what the page read when it opened and holds since (the rest is read where it is used) */
+function wear(){
+  const A = root.DawnUIAudio, get = k => root.DawnUIFlow.store(k), v = parseFloat(get("dawnui.audio.volume"));
+  if(A){ A.setMuted(get("dawnui.audio.muted") === "1"); if(isFinite(v)) A.setVolume(v); }
+  if(director) director.speed(get(root.DawnUIFlow.K_SPEED) || "standard");
+  if(root.DawnUITune) root.DawnUITune.apply(director);
+}
 /* the last FRIENDLY | RANKED choice, per device */
 const RANKED_KEY = "crescendo.ranked";
 const readRanked = () => { try { return root.DawnUISession.pageStore(root).get(RANKED_KEY, false) === true; } catch(e){ return false; } };
@@ -491,7 +498,7 @@ function App(){
     case "who": body = html`<${Sel.Who} rec=${s.who} first=${!s.who.welcomed} onSave=${n => nav({who: Id.setName(null, n)})}
         onContinue=${() => { const w = Id.welcome(null), a = s.after; nav({who: w, after: null}); if(a) go(a.screen, a.patch || undefined); else go("f1"); }}
         onBack=${() => go("f1", {after: null})} onExport=${() => Sel.backup(s.who)}
-        onImport=${r => { const w = Id.restore(null, r, root.DawnCircuit); if(root.DawnUICircuitView) root.DawnUICircuitView.reload(); nav({who: w}); return w; }}/>`; break;
+        onImport=${r => { const w = root.DawnUIBackup.restore(null, r, root.DawnCircuit); if(root.DawnUICircuitView) root.DawnUICircuitView.reload(); wear(); nav({who: w, ranked: readRanked()}); return w; }}/>`; break;
     case "sel": body = html`<${Sel.Select} key=${"sel" + (s.selStep || "")} hero=${s.hero} foe=${s.foe} step=${s.selStep} first=${s.selFirst !== false}
         onBack=${() => go("f1")} onFight=${fight} onField=${() => go("c7")}/>`; break;
     case "f2": body = html`<${K.Ways} multi=${!!s.multi} modes=${modes} onCircuit=${() => go("c6")} onBack=${() => go("f1")} onRules=${() => nav({rules: true})}

@@ -10,11 +10,9 @@
      NAME         any text up to 24 characters (NAME_MAX), changed as often as the player likes; `cleanName` strips control and invisible
                   characters, folds runs of white space, trims and cuts at 24 code points. No policing of duplicates or words (the ruling).
                   The only guard is injection: a name is rendered as TEXT only (Preact escapes it; never innerHTML or a URL).
-     BACKUP       `exportText(rec, circuit)` -> one JSON file: the identity AND the campaign record (ui/circuit.js's store) — a lost
-                  record is a lost campaign. `importText(text)` reads one back, or says why not; `restore(...)` applies it.
+     BACKUP       ui/backup.js (DawnUIBackup): the one file that carries this identity and all a player builds alone.
    API: KEY · NAME_MAX · cleanName(s) · publicId(secret) · fmtId(id) · load(storage) -> rec|null · ensure(storage) -> rec (made if missing) ·
-        save(rec, storage) · setName(storage, name) -> rec · welcome(storage) -> rec (the opening was seen) · exportText(rec, circuit?) ·
-        importText(text) -> {ok:true, rec, circuit|null} | {ok:false, why} · restore(storage, parsed, Circuit?) -> rec
+        save(rec, storage) · setName(storage, name) -> rec · welcome(storage) -> rec (the opening was seen) · cleanRec(raw) -> rec|null
    storage = a Storage (localStorage) or () => Storage; every read/write is in try/catch (private mode answers from memory).
    ============================================================ */
 (function(root, factory){
@@ -23,7 +21,7 @@
   root.DawnUIIdentity = api;
 })(typeof self !== "undefined" ? self : this, function(root){
 
-var KEY = "dawnblade.id", V = 1, NAME_MAX = 24, KIND = "dawnblade-backup";
+var KEY = "dawnblade.id", V = 1, NAME_MAX = 24;
 var CROCK = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 var SECRET_RE = /^[0-9a-f]{32}$/;
 var memory = null;   /* storage refused (private mode): this visit's identity lives here */
@@ -77,35 +75,6 @@ function ensure(storage){
 function renameTo(storage, name){ var r = ensure(storage); r.name = cleanName(name); save(r, storage); return r; }
 function welcome(storage){ var r = ensure(storage); r.welcomed = true; save(r, storage); return r; }
 
-function exportText(rec, circuit){
-  return JSON.stringify({kind: KIND, v: V, secret: rec.secret, name: cleanName(rec.name), created: rec.created, circuit: circuit || null});
-}
-function importText(text){
-  var o;
-  try { o = JSON.parse(String(text)); } catch(e){ return {ok: false, why: "That file is not a Dawnblade backup."}; }
-  if(!o || o.kind !== KIND) return {ok: false, why: "That file is not a Dawnblade backup."};
-  if(o.v !== V) return {ok: false, why: "That backup was made by a newer Dawnblade. Update the page and try again."};
-  var rec = cleanRec({v: V, secret: o.secret, name: o.name, created: o.created, welcomed: true});
-  if(!rec) return {ok: false, why: "That backup is damaged: its player id cannot be read."};
-  return {ok: true, rec: rec, circuit: o.circuit && typeof o.circuit === "object" ? o.circuit : null};
-}
-/* apply a read backup: the identity is replaced; the campaign record is MERGED (a game already here is kept once; an empty record
-   takes the backup whole, marks and folded cells included). Circuit = ui/circuit.js's API (DawnCircuit). */
-function restoreFrom(storage, parsed, Circuit){
-  save(parsed.rec, storage);
-  var C = Circuit || root.DawnCircuit;
-  if(parsed.circuit && C){
-    var here = C.load(storage), back = C.cleanStore(parsed.circuit);
-    if(back){
-      var out;
-      if(!here.games.length) out = back;
-      else { out = here; back.games.forEach(function(g){ var r = C.record(out, g); if(r) out = r.store; }); }
-      C.save(out, storage);
-    }
-  }
-  return load(storage);
-}
-
 return {KEY: KEY, NAME_MAX: NAME_MAX, cleanName: cleanName, publicId: publicId, fmtId: fmtId, load: load, save: save, ensure: ensure,
-  setName: renameTo, welcome: welcome, exportText: exportText, importText: importText, restore: restoreFrom};
+  setName: renameTo, welcome: welcome, cleanRec: cleanRec};
 });

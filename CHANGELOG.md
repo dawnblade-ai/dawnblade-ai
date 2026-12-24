@@ -1,3 +1,17 @@
+## v9.16 — the whole save
+
+Asked for by the user, 2026-12-24: "single player progress included in save state". The backup used to hold your player ID and your record, and nothing else. No rule, card or decision of the computer changed. v9.15 below goes out with it.
+
+- **Save a backup now holds all you play alone:** your record, your sideboards (each hero's, and each matchup's going first and second), your matchup notes, the tutorials and tips you have finished, your settings, and the game you are in the middle of.
+- **Restore it on another phone, or in the Home Screen icon,** and the title offers Resume: the same game, at the same move. Settings are worn at once.
+- **It says what it carried:** "Backup saved, with your record, 3 sideboards, a matchup note, your settings and your game in progress."
+- **Nothing here is lost to a restore.** Records are merged, each game once. A game in progress on this phone stays. Two notes on the same matchup are joined. For a sideboard or a setting, the file's is used. A game you finished after making the backup does not come back.
+- **What stays behind:** your seat at an online table, your sign-in to the ladder, and this phone's own full-screen switch.
+- An older backup file still restores.
+- A record of more than 2,000 games restored onto a phone that already had one kept only the newest 2,000; the older ones' counts now come along.
+- **Escape steps back out of the Menu**, from Fine-tune to the menu and from the menu to the game; it closes the rules too (J228).
+- For whoever works on this next: `ui/backup.js` `KEEPS` lists every stored key that travels, and `test/identity.test.js` fails when the page starts writing one that is not named there.
+
 ## v9.15 — the look-back: what the notices say
 
 Every third release looks back over the ones before it: whole games on three phone sizes, photographed early and late, and every sentence the notices said in 64 of the computer's own games, read one by one. No rule, card or decision of the computer changed.

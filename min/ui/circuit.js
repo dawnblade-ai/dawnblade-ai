@@ -396,5 +396,5 @@ return{store:s,events:events};
 return{KEY:KEY,CACHE_KEY:CACHE_KEY,FOLD:FOLD,RANKS:RANKS,empty:empty,load:load,save:save,record:record,
 cellKey:cellKey,campaignGame:campaignGame,cells:cells,field:field,matchRecord:matchRecord,campaign:campaign,pickUnbeaten:pickUnbeaten,
 dailyDeal:dailyDeal,dayOf:dayOf,prevDay:prevDay,tallies:tallies,mastery:mastery,road:road,streak:streak,
-bests:bests,curRun:curRun,legacyRead:legacyRead,cleanGame:cleanGame,cleanStore:cleanStore};
+bests:bests,curRun:curRun,runOf:runOf,legacyRead:legacyRead,cleanGame:cleanGame,cleanStore:cleanStore};
 });

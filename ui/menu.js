@@ -104,6 +104,11 @@ function Menu(p){
     return n;
   })();
   var judgeRow = html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : table ? null : html`<small>Something wrong on this screen? Tell the judge</small>`}</span><${Ico} n="next"/></button>`;
+  /* ESCAPE (J228) steps back the way the page's own Back does: a page inside the menu to the menu, the menu to the game. It hears the key first, so nothing under it moves */
+  P.useEffect(function(){
+    var k = function(e){ if(e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); if(view === "menu" || view === "full" || sending === "sent") p.onClose(); else setView("menu"); };
+    root.addEventListener("keydown", k, true); return function(){ root.removeEventListener("keydown", k, true); };
+  }, [view, sending]);
   var head = function(t, extra){ return html`<div class="mh"><h2>${t}</h2>${extra || null}</div>`; };
   var close = html`<button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button>`;
   return html`<div class=${"scr f8" + (came.current ? " rise" : "")} data-b="menu"><div class="frame">
@@ -127,7 +132,7 @@ function Menu(p){
         <div class="about" data-b="about"><${F().Alpha} b="alpha-menu"/><p>${F().NOTICE}</p></div>
       </div></div>` : null}
     ${view === "tune" ? html`<${root.DawnUITune.Page} director=${p.director} onBack=${function(){ setView("menu"); }} onClose=${p.onClose}/>` : null}
-    ${view === "full" ? html`<${root.DawnUIFull.Steps} table=${table} backup=${function(){ var S = root.DawnUISelect; return !!(S && S.backup()); }} onClose=${p.onClose}/>` : null}
+    ${view === "full" ? html`<${root.DawnUIFull.Steps} table=${table} net=${net} backup=${function(){ var S = root.DawnUISelect; return !!(S && root.DawnUIBackup) && S.backup() !== false; }} onClose=${p.onClose}/>` : null}
     ${view === "report" ? html`<div class="sheet mn" data-b="report-sheet">
       <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span></div>
       <div class="rp"><p>${sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : (table ? "Tell the judge what looked wrong. The whole board and the game so far go with your note." : "Tell the judge what looked wrong. This screen and your phone\u2019s size go with your note.")}</p>

@@ -106,7 +106,8 @@ nothing happens. You play in a rhythm instead of tapping fast.
   buttons, **Single player** (the select) and **Multiplayer** (Ways filtered to two phones + online); "Ways to play" keeps
   every way (the Dummy, the Daily). A raw first visit passes WHO once on its way to either. WHO = the public ID, the name, and
   the backup: ONE file holding the secret key AND the campaign record (a lost record is a lost campaign); a restore MERGES the
-  record into the phone's. The secret is local until M14 (ranked keeps the server's anonymous sign-in + recovery code). The
+  record into the phone's. **Since v9.16 (user, 2026-12-24) the file also holds the sideboards, matchup notes, finished tutorials,
+  settings and the game in progress** (`ui/backup.js` `KEEPS`; never a server seat or sign-in). The secret is local until M14 (ranked keeps the server's anonymous sign-in + recovery code). The
   ranked name sheet is prefilled from the local name but still takes the SERVER's 3–16 rule: the database bounds the name
   (002_players.sql CHECK 3–16, 003_names.sql unique fold) — moving it to 24 and dropping uniqueness is M14's migration.
   The SELECT: a vs bar (you | foe; tap a side to re-pick it), 5 columns × the pool's rows sized to the height left (no

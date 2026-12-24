@@ -29,6 +29,27 @@ const moves = (page, n) => page.evaluate(async n => { const s = window.DawnUIApp
       const before = await snap(page);
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("dawnblade.crescendo.save") || "null"));
       if(!saved || saved.rec.actions.length !== before.n) no(engine + ": the save does not hold every step (" + (saved && saved.rec.actions.length) + " vs " + before.n + ")");
+      /* THE WHOLE SAVE (v9.16): the backup made here, brought back on a phone that has nothing, carries the game, the sideboard, the note
+         and the settings; the title then offers the same game */
+      await page.evaluate(() => { const L = localStorage; L.setItem("dawnblade.loadout.kayo", JSON.stringify({gearIdx: [0], cuts: {}})); L.setItem("dawnblade.guide.kayo.dash", JSON.stringify("Block the boosts"));
+        L.setItem("dawnui.speed", "quick"); L.setItem("dawnui.audio.muted", "1"); L.setItem("dawnblade.srv.ZZZZ", JSON.stringify({seat: 0, key: "never", at: 1})); });
+      const B = b => '[data-b="' + b + '"]', said = () => page.waitForSelector(B("who-msg"), {timeout: 6000}).then(e => e.textContent());
+      await page.goto(url("screen=who"));
+      const id = await page.evaluate(() => localStorage.getItem("dawnblade.id"));
+      const [dl] = await Promise.all([page.waitForEvent("download", {timeout: 8000}), page.click(B("who-export"))]);
+      const file = await dl.path(), out = await said();
+      if(!/your settings and your game in progress/.test(out) || !/a sideboard, a matchup note/.test(out)) no(engine + ": the save says \"" + out + "\"");
+      if(/srv\.|never/.test(require("fs").readFileSync(file, "utf8"))) no(engine + ": a server seat is in the backup");
+      await page.evaluate(() => localStorage.clear());
+      await page.goto(url("screen=f1&pace=0")); await page.waitForSelector(B("play"), {timeout: 20000});
+      if(await page.$(B("resume"))) no(engine + ": a bare phone offers Resume");
+      await page.goto(url("screen=who")); await page.waitForSelector(B("who-file"), {state: "attached"});
+      await page.setInputFiles(B("who-file"), file);
+      const back = await said();
+      if(!/^Restored/.test(back) || !/your game in progress/.test(back)) no(engine + ": the restore says \"" + back + "\"");
+      const got = await page.evaluate(() => ({id: localStorage.getItem("dawnblade.id"), note: localStorage.getItem("dawnblade.guide.kayo.dash"), speed: localStorage.getItem("dawnui.speed"), board: localStorage.getItem("dawnblade.loadout.kayo"),
+        muted: window.DawnUIAudio.muted(), srv: localStorage.getItem("dawnblade.srv.ZZZZ")}));
+      if(JSON.parse(got.id).secret !== JSON.parse(id).secret || got.note !== '"Block the boosts"' || got.speed !== "quick" || !got.board || !got.muted || got.srv) no(engine + ": what came back is " + JSON.stringify({...got, id: undefined}));
       await page.goto(url("screen=f1&pace=0"));
       const btn = await page.waitForSelector('[data-b="resume"]', {timeout: 20000}).catch(() => null);
       if(!btn){ no(engine + ": the title offers no Resume"); continue; }
@@ -50,7 +71,7 @@ const moves = (page, n) => page.evaluate(async n => { const s = window.DawnUIApp
       await page.waitForSelector('[data-b="play"]', {timeout: 20000});
       if(await page.$('[data-b="resume"]')) no(engine + ": the title still offers Resume after the game ended");
       for(const e of errors) no(engine + ": " + e);
-      console.log(engine + ": " + before.n + " steps saved, resumed at the same hash, played out to the end");
+      console.log(engine + ": " + before.n + " steps saved, carried by a backup to a bare phone, resumed at the same hash, played out to the end");
     } finally { await browser.close(); }
   }
   console.log(bad ? "AUTOSAVE DRIVE: " + bad + " failure(s)" : "AUTOSAVE DRIVE: ALL PASS");

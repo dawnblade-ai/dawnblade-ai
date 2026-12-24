@@ -132,7 +132,7 @@ return html`<div class="sheet mn fsg" data-b="full-sheet">
         ${row(2,"addto","Tap Add to Home Screen","Scroll down. Keep Open as Web App on")}
         ${row(3,null,"Open Dawnblade from its icon","No address bar, no browser buttons")}</ol>
       <div class="keep"><h3>Bring your record</h3>
-        <p>The icon keeps its own saves, apart from this browser.${p.table?" This game stays here, so finish it first.":""} Save a backup now. Then open the icon, tap your name on the title and choose Restore a backup.</p>
+        <p>The icon keeps its own saves, apart from this browser.${p.table&&p.net?" This table stays here, so finish it first.":""} Save a backup now: it carries your record, your sideboards, your settings${p.table&&!p.net?" and this game":" and a game in progress"}. Then open the icon, tap your name on the title and choose Restore a backup.</p>
         <button class="btn sec" data-tap data-b="full-backup" onClick=${function(){setSaved(p.backup()?"ok":"no");}}>Save a backup</button>
         ${saved?html`<span class="lab" role="status" data-b="full-saved">${saved==="ok"?"It is in your downloads":"Could not save it here"}</span>`:null}</div>
       <p class="sm">No Add to Home Screen in the list? Open this page in Safari and try again.</p>

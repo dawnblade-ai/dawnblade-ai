@@ -8,7 +8,7 @@
 .stage.fl .who .body{flex:1;min-height:0;overflow-y:auto;padding:4px var(--gut) 12px;display:flex;flex-direction:column;gap:10px}
 .stage.fl .who .idcard{border-radius:16px;background:#10181b;box-shadow:inset 0 0 0 1px var(--rail);padding:12px 14px}
 .stage.fl .who .idcard b{display:block;font:600 30px/36px var(--f-mono);letter-spacing:.12em;color:var(--brass-hi);margin:4px 0 6px}
-.stage.fl .who .idcard p, .stage.fl .who .msg{font:var(--t-small);color:var(--ink-1)}
+.stage.fl .who .idcard p, .stage.fl .who .msg, .stage.fl .who .bknote{font:var(--t-small);color:var(--ink-1)}
 .stage.fl .who .ta{display:block;width:100%;height:52px;border-radius:14px;background:#10181b;box-shadow:inset 0 0 0 1.5px var(--rail);padding:0 14px;
   font:500 18px/22px var(--f-text);color:var(--ink-0);border:0;outline:0;user-select:text;-webkit-user-select:text}
 .stage.fl .who .ta:focus{box-shadow:inset 0 0 0 2px var(--focus)}

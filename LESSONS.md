@@ -15488,3 +15488,10 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **A quiet line can uncover an emptier one.** Dropping "that waits on which card is discarded" left "Resolves" in its place. After quieting a line, run the census again.
 - **A percentage max-width inside a box that shrinks to its content cuts text that has room beside it.** A row's label takes px.
 - **A late board shows what an early one cannot.** Play to turn 9 with `pace=0`, reload to the title and Resume at the real pace: twenty seconds to a crowded table.
+
+## The whole save (2026-12-24, v9.16, `ui/backup.js`)
+
+- **A backup is an allow-list, checked both ways.** The page's stored keys share two prefixes with a server seat and a sign-in, so "everything under dawnblade." would have put a seat's secret in a file people send each other. `KEEPS` names what travels; the same list judges what a file may write.
+- **A save feature rots one key at a time.** The first backup (M7b) held all there was to hold that day; sideboards, notes, tutorials, Fine-tune and the autosave came after it and nobody asked the file. A drill now reads every storage key out of `ui/*.js` and fails on one that is neither carried nor named as staying.
+- **"The file wins" is a rule per kind, not one rule.** Settings: yes. A note someone typed: join. A count of what was seen: never backwards. A game in progress here: never replaced. A game the record shows finished since: not brought back, or a lost game could be taken again.
+- **Merge onto the fuller record.** Recording a backup's games one by one onto a phone with a single game dropped the folded counts (over 2,000 games) and copied the store 2,000 times. The bigger store is the base; the smaller is recorded onto it; nothing older than the base's oldest kept game is, because it may already be in the counts.

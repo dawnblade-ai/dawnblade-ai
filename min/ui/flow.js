@@ -391,6 +391,7 @@ function Result(p){return html`<${root.DawnUIResult.Result} ...${p}/>`;}
 
 function Rules(p){
 var rows=(root.DAWN_CRKW&&root.DAWN_CRKW.rows)||[];
+useEffect(function(){var k=function(e){if(e.key==="Escape"){e.preventDefault();p.onClose();}};root.addEventListener("keydown",k);return function(){root.removeEventListener("keydown",k);};},[]);
 return html`<div class="scr f8" data-b="rules"><div class="frame"><div class="scrim" onClick=${p.onClose}></div>
     <div class="sheet mn" data-b="rules-sheet">
       <div class="mh"><h2>The rules</h2><span class="chip br">Keywords</span><button class="ib dk" aria-label="Close" data-tap data-b="rules-close" onClick=${p.onClose}><${Ico} n="x"/></button></div>
