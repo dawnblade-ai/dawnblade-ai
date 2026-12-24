@@ -1,6 +1,6 @@
 /* ui/announce.css — the announcement layer (T5) and THE PILE of notices (ui/notices.js). Cards move by director beats;
    the pile alone moves itself (transform and opacity only), because a notice outlives the beat that brought it. */
-.an-layer{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:70;overflow:hidden}
+.an-layer{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:70}
 .an-scrim{position:absolute;left:0;right:0;top:var(--an-top,56px);bottom:var(--an-bot,202px);background:rgba(5,8,10,.66);opacity:0;pointer-events:none;touch-action:pan-y}
 .an-scrim.live{pointer-events:auto}
 .an-slab{position:absolute;left:0;right:0;top:calc(var(--an-top,56px) + 4px);height:60px;display:flex;flex-direction:column;justify-content:center;padding:0 16px 0 20px;
@@ -16,7 +16,7 @@
 .an-cardback{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:12px;background:repeating-linear-gradient(45deg,var(--mat-2) 0 18px,var(--mat-1) 18px 36px);box-shadow:inset 0 0 0 8px var(--rail)}
 .an-chip{position:absolute;left:12px;bottom:12px;padding:6px 14px;border-radius:99px;font:800 30px/34px var(--f-display);letter-spacing:.04em;background:var(--ink-0);color:var(--ink-inv)}
 .an-chip.p1{background:var(--pitch-red);color:#fff}.an-chip.p2{background:var(--pitch-yellow)}.an-chip.p3{background:var(--pitch-blue);color:#fff}
-.an-dim{position:absolute;left:0;right:0;top:0;bottom:0;background:#000;opacity:0}
+.an-dim{position:absolute;inset:var(--out);background:#000;opacity:0}
 .an-sweep{position:absolute;left:0;right:0;top:50%;height:3px;background:linear-gradient(90deg,transparent,#fff7d6 30%,#fff7d6 70%,transparent);opacity:0;transform:scaleX(0)}
 /* an ability in the glimpse: the card object's ability face at the glimpse's own size (ui/card.js abilityDom) */
 .an-card .cd.ab{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}

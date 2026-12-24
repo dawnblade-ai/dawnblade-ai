@@ -3,7 +3,7 @@
    Nothing transitions. The tallest type is --t-title: life stays the largest type on every screen that shows a life total. */
 .hs-layer{display:contents}
 .herosheet{position:absolute;inset:0;z-index:95;pointer-events:none;color:var(--ink-0)}
-.herosheet .hs-veil{position:absolute;left:0;right:0;top:var(--h-bout);bottom:0;background:rgba(5,8,10,.82);pointer-events:auto}
+.herosheet .hs-veil{position:absolute;left:var(--out-l);right:var(--out-r);top:var(--h-bout);bottom:var(--out-b);background:rgba(5,8,10,.82);pointer-events:auto}
 .herosheet .hs-sheet{position:absolute;left:var(--gut,10px);right:var(--gut,10px);top:calc(var(--h-bout) + 8px);bottom:8px;display:flex;flex-direction:column;
   background:var(--mat-3);border-radius:var(--r-sheet);box-shadow:var(--e4),inset 0 1px 0 rgba(255,255,255,.08);padding:10px 12px 0;overflow:hidden;pointer-events:auto}
 .herosheet .hs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:44px}

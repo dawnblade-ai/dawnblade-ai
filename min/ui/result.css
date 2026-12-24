@@ -5,7 +5,7 @@
 .stage.fl .f7{--mid:52%}
 html[data-band=tall] .stage.fl .f7{--mid:55%}
 
-.stage.fl .f7 .sky{position:absolute;left:0;right:0;top:var(--h-bout);bottom:0;z-index:71;overflow:hidden;pointer-events:none;background:#05080a}
+.stage.fl .f7 .sky{position:absolute;left:0;right:0;top:var(--h-bout);bottom:0;z-index:71;overflow:hidden;pointer-events:none;background:#05080a;box-shadow:0 var(--safe-b) 0 #05080a}
 .stage.fl .f7 .sky>i{position:absolute;display:block}
 .stage.fl .f7 .sky .face{left:0;right:0;top:0;height:min(70%,94vw);background-repeat:no-repeat;background-size:165% auto;background-position:50% -32vw;
 
@@ -153,6 +153,6 @@ html[data-band=compact] .stage.fl .f7 .rescol .plate.beats .beat+.beat{display:n
 .stage.fl .rvs .rv-hand .rv-fan{display:flex;flex-wrap:wrap;gap:7px}
 .stage.fl .rvs .rv-hand em{font:var(--t-small);font-style:normal;color:var(--ink-2)}
 
-.stage.fl .rvs-read{position:absolute;inset:0;z-index:calc(var(--z-menu) + 2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:rgba(4,6,8,.86);pointer-events:auto}
+.stage.fl .rvs-read{position:absolute;inset:var(--out);z-index:calc(var(--z-menu) + 2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:rgba(4,6,8,.86);pointer-events:auto}
 .stage.fl .rvs-read .cd{--w:min(300px,calc((var(--vh) - 90px)/1.3966));border-radius:14px;box-shadow:var(--e4)}
 .stage.fl .rvs-read .lab{color:var(--ink-1)}

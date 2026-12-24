@@ -17,7 +17,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&family=Caveat:wght@600;700&family=Noto+Serif:wdth,wght@87.5,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<style>body{margin:0;background:#0A0E10}</style>
+<!-- FROM THE HOME SCREEN ICON (v9.14): iOS opens a page that runs under the clock one status bar SHORT, and leaves a black strip that tall
+     at the bottom, where nothing it is given is drawn. A root as tall as the whole screen (100vh) makes it grow within a second
+     (measured on iPhones: github.com/LivingSparks10/ios-pwa-status-bar-gap; WebKit 301108). Only there (navigator.standalone is iOS's own
+     word for it): in a browser tab 100vh is taller than what the toolbars leave. -->
+<script>if(navigator.standalone===true)document.documentElement.setAttribute("data-icon","")</script>
+<style>body{margin:0;background:#0A0E10}html[data-icon],html[data-icon] body{height:100vh}</style>
 </head>
 <body>
 <!-- CRESCENDO, the release UI (docs/crescendo/README.md). No Babel, no modules: classic scripts, in order.

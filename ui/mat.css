@@ -20,7 +20,7 @@
 
 /* ---- the cloth: the hero's playmat, lying on the table and facing its owner ---- */
 .mat-page .cloth{--edge:5px;--gr:8px;--gc:10px;
-  --mh:calc(100cqh - var(--edge) - max(var(--edge),var(--safe-b)));--mw:min(calc(100cqw - 2 * var(--edge)),calc(var(--mh) * .8));
+  --mh:calc(100cqh - 2 * var(--edge));--mw:min(calc(100cqw - 2 * var(--edge)),calc(var(--mh) * .8));
   --cw:min(calc((var(--mh) - 44px - 8 * var(--gr)) / 7),calc((var(--mw) - 4 * var(--gc)) / 4.1898));--L:calc(var(--cw) * 1.3966);
   position:absolute;top:var(--edge);left:calc((100cqw - var(--mw)) / 2);width:var(--mw);height:var(--mh);display:flex;flex-direction:column;
   border-radius:14px;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.6)}
@@ -113,7 +113,7 @@ html[data-band="compact"] .mat-page .cloth{--edge:3px;--gr:7px}
 .mat-page .mz.pressed .mc{transform:scale(.97)}
 
 /* ---- the pile browser (ui/panels.js Pile): a sheet of UPRIGHT cards, newest first, scrolling inside the sheet ---- */
-.pilelayer .pveil{position:absolute;left:0;right:0;top:var(--h-bout);bottom:0;background:rgba(5,8,10,.82);z-index:80}
+.pilelayer .pveil{position:absolute;left:var(--out-l);right:var(--out-r);top:var(--h-bout);bottom:var(--out-b);background:rgba(5,8,10,.82);z-index:80}
 .pilelayer .sheet.pile{top:calc(var(--h-bout) + 8px);bottom:auto;max-height:calc(var(--vh) - var(--h-bout) - 20px);display:flex;flex-direction:column;padding:14px 12px 12px;overflow:hidden}
 .pilelayer .pile .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:44px;margin:-6px 0 4px}
 .pilelayer .pile .ph h2{margin:0;font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
@@ -125,8 +125,8 @@ html[data-band="compact"] .mat-page .cloth{--edge:3px;--gr:7px}
 .pilelayer .pile .mkb{position:absolute;z-index:3;left:50%;top:-6px;transform:translateX(-50%);height:18px;padding:0 6px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;pointer-events:none}
 .pilelayer .pile .cd{--w:100%;width:100%;height:100%;border-radius:4px;box-shadow:var(--e1),inset 0 0 0 1px var(--card-edge)}
 .pilelayer .pile .cd[data-tap]{cursor:pointer}
-.pilelayer .sheet.pile.ft{max-height:calc(var(--vh) - var(--h-bout) - var(--safe-b) - 92px)}
-.pilelayer .pfoot{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--safe-b) + 12px);z-index:82}
+.pilelayer .sheet.pile.ft{max-height:calc(var(--vh) - var(--h-bout) - 92px)}
+.pilelayer .pfoot{position:absolute;left:var(--gut);right:var(--gut);bottom:12px;z-index:82}
 .pilelayer .pfoot .pclose{width:100%;height:52px;padding:0 20px}
 .pilelayer .pile .empty{font:var(--t-small);color:var(--ink-2);padding:18px 4px;text-align:center}
 .pilelayer{display:contents}

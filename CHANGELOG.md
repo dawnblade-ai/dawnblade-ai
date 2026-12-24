@@ -1,3 +1,14 @@
+## v9.14 — from the Home Screen icon
+
+Asked for by the user, 2026-12-24, with a screenshot of the title: "Can you fix the way this is aligned all the way to the top in full screen mode on iPhone when added to the Home Screen". No rule, card or decision of the computer changed, and in a browser tab nothing moved.
+
+- **Nothing stands under the clock or the home bar.** The title's badge was under the time and its gear under the battery, and every screen before a game did the same at both ends: headings under the clock, Back and Fight on the home bar. All of them now start below the clock and end above the bar.
+- **The picture still fills the glass.** Behind the clock runs whatever the screen is made of: the hero's art when you sit down, the night sky of the title, the shade behind a menu.
+- **No black strip at the bottom.** iOS opens a page like this one status bar too short and leaves the rest of the screen black. The page now asks for the whole screen, and iOS gives it within a second of opening.
+- **On the table, a selected card's name is back above its card.** From the icon it was drawn on the card itself.
+- **The hero preview's two rows of cards fit above "Sit down"** on every phone, and the menu over the title dims the whole title.
+- For whoever works on this next: the stage IS the safe area now (`ui/shell.css`, THE GLASS AND THE STAGE), so nothing inside it adds one; `tools/ui-safe-drive.js` holds 30 screens to it on five iPhones, and `UI_SAFE=47,34` gives any Chromium drive a phone's real insets.
+
 ## v9.13 — the playmat
 
 Asked for by the user, 2026-12-24: "Let's spice up the boards (hero/armor/equipment) ... Use the faded hero art for the playmat, make sure it is orientated in the correct way as it would be irl." Swipe from the table to your board or theirs. No rule, card or decision of the computer changed.

@@ -62,4 +62,4 @@ background:linear-gradient(to right,transparent,var(--brass) 20%,var(--brass-hi)
 @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){.stage.fl :is(.btn,.link):hover>.sheen::after{animation:feel-sheen 420ms var(--m-ease-out) 1}}
 
 .stage.fl .dealing p{padding:120px 24px 0;text-align:center;font-size:15px;color:var(--ink-1)}
-.stage.fl .dealing .foot{position:absolute;left:var(--gut);right:var(--gut);bottom:max(14px,env(safe-area-inset-bottom))}
+.stage.fl .dealing .foot{position:absolute;left:var(--gut);right:var(--gut);bottom:14px}

@@ -9,6 +9,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIBoot=factory(root);
@@ -34,7 +35,7 @@ const vv=root.visualViewport;
 const w=framed?+(q.get("w")||393):(vv?vv.width:root.innerWidth);
 const h=framed?+(q.get("h")||660):(vv?vv.height:root.innerHeight);
 seen={w,h,band:bandOf(w,h)};
-r.style.setProperty("--vh",h + "px");
+r.style.setProperty("--gh",h + "px");
 
 
 r.style.setProperty("--vt",(!framed&&vv?Math.max(0,vv.offsetTop||0):0)+ "px");
@@ -47,8 +48,12 @@ if(!framed){
 const on=()=>{if(!raf)raf=root.requestAnimationFrame(set);};
 (root.visualViewport||root).addEventListener("resize",on);
 if(root.visualViewport)root.visualViewport.addEventListener("scroll",on);
+root.addEventListener("resize",on);
 root.addEventListener("orientationchange",on);
 root.addEventListener("pageshow",on);
+
+
+if(root.navigator&&root.navigator.standalone===true)[500,1200,2500].forEach(ms=> root.setTimeout(on,ms));
 }
 
 

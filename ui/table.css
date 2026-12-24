@@ -18,6 +18,7 @@
 @media (prefers-reduced-motion:reduce){.duel .d,.mat-page .cart{transition:none}}
 /* =============================== THE BOUT =============================== */
 .bout{height:var(--h-bout);flex:none;position:relative;display:flex;align-items:center;justify-content:center;padding:0 var(--gut);z-index:var(--z-bout);background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,0))}
+.bout::before{content:"";position:absolute;left:var(--out-l);right:var(--out-r);bottom:100%;height:var(--safe-t);background:rgba(0,0,0,.55);pointer-events:none}   /* its shade runs on under the clock (a shadow of its own box is too short: the island's strip is taller than the bout) */
 .side{display:flex;align-items:center;position:relative}
 .side.opp{flex-direction:row-reverse}
 .por{width:var(--bout-portrait);height:var(--bout-portrait);border-radius:50%;flex:none;position:relative;z-index:2;background-size:310%;background-position:50% 18%;box-shadow:0 0 0 2px var(--c),0 0 0 3.5px var(--mat-0),var(--e2);opacity:.78;--c:var(--you)}
@@ -166,7 +167,7 @@
 .handrow{display:flex;gap:var(--gap-card);padding:0 var(--gut) var(--hfoot);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:100%;align-items:flex-end;scroll-snap-type:x proximity;scroll-padding-left:var(--gut);touch-action:pan-x}
 .handrow::-webkit-scrollbar{display:none}
 .handrow .cd{scroll-snap-align:start}
-.hub{height:var(--h-hub);flex:none;background:var(--tray);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 var(--gut);position:relative;z-index:var(--z-hub)}
+.hub{height:var(--h-hub);flex:none;background:var(--tray);box-shadow:0 var(--safe-b) 0 var(--tray);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 var(--gut);position:relative;z-index:var(--z-hub)}
 
 /* =============================== ANNOUNCER + GLIMPSE =============================== */
 .scrim{position:absolute;left:0;right:0;top:var(--h-bout);bottom:calc(var(--h-hand) + var(--h-hub));background:rgba(5,8,10,.66);z-index:var(--z-scrim)}
@@ -354,8 +355,8 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 /* the bout's portraits are the tap ways to the boards: a 44 x 56 box over each (the bout is shorter at the compact band: it fills it) */
 .por .porhit{position:absolute;left:50%;top:50%;width:44px;height:min(56px,var(--h-bout));transform:translate(-50%,-50%);z-index:3;cursor:pointer}
 /* overlays must look right on a mat page, where no hub lies under them: they run to the bottom edge */
-.stage:not([data-page="table"]) .an-scrim{bottom:0}   /* the scrim itself, never --an-bot on the stage: a variable changed there restyles all 770 elements at the end of every swipe (V7) */
-.stage:not([data-page="table"]) .veil{bottom:0}
+.stage:not([data-page="table"]) .an-scrim{bottom:var(--out-b)}   /* the scrim itself, never --an-bot on the stage: a variable changed there restyles all 770 elements at the end of every swipe (V7) */
+.stage:not([data-page="table"]) .veil{bottom:var(--out-b)}
 .stage:not([data-page="table"]) .insp-wrap{bottom:10px}
 .stage:not([data-page="table"]) .options .sheet{bottom:10px !important}
 

@@ -230,8 +230,8 @@ viewport; (2) **fluid** `clamp()` everywhere.
    Safari's toolbars never collapse mid-game (the user can still collapse them, the stage follows through
    `visualViewport`). No component reads `innerHeight` or `getBoundingClientRect` to size itself; measurement is
    for tests only (this removes the `--lochrome/--peekbot` class of bug).
-4. **Safe areas:** the stage pads itself once with `padding: env(safe-area-inset-top) env(safe-area-inset-right)
-   env(safe-area-inset-bottom) env(safe-area-inset-left)`; no inner component uses `env()` itself.
+4. **Safe areas:** superseded in v9.14: the stage IS the safe area, inside `#app` (PHONE.md rule 6), and `boot.js` sets `--gh` (the
+   glass); `--vh`, the stage's height, is derived from it in `ui/shell.css`.
 
 Pixel snapping: sizes that become sub-pixel at a given `--u` are rounded with `round(…, 0.5px)` where supported
 (Safari 15.4+ for `round()`; others fall through to the unrounded value) for borders/hairlines; hairlines are

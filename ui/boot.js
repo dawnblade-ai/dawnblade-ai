@@ -1,8 +1,9 @@
 /* ============================================================
    ui/boot.js — DawnUIBoot: the phone contract's ONE place (docs/crescendo/PHONE.md rules 2, 3, 8, 9; FRAMEWORK.md 4.3).
    It owns:
-     --vh        the visible height in px, from visualViewport (innerHeight where there is none), set in one
-                 rAF-throttled listener. Nothing else in ui/ reads a viewport size.
+     --gh        the glass: the visible height in px, from visualViewport (innerHeight where there is none), set in one
+                 rAF-throttled listener. Nothing else in ui/ reads a viewport size. --vh, the stage's height, is the glass less the
+                 safe areas (ui/shell.css).
      data-band   compact | regular | tall on <html> (DESIGN-SYSTEM / SCREENS-TABLE 14): what the design changes per height.
      --vw        only with ?w=&h= (a desktop frame for looking at a phone-sized page); a phone never gets it.
      press state a `pressed` class on pointerdown for every [data-tap] / .btn, cleared on release: iOS :active is
@@ -34,7 +35,7 @@ function start(){
     const w = framed ? +(q.get("w") || 393) : (vv ? vv.width : root.innerWidth);
     const h = framed ? +(q.get("h") || 660) : (vv ? vv.height : root.innerHeight);
     seen = {w, h, band: bandOf(w, h)};
-    r.style.setProperty("--vh", h + "px");
+    r.style.setProperty("--gh", h + "px");
     /* THE iOS KEYBOARD (J12's second half): it shrinks the visual viewport AND pans it down (offsetTop), so a stage pinned to the
        layout viewport's top had its bottom sheet (the JUDGE!! box) under the keyboard or above the screen; the stage follows it */
     r.style.setProperty("--vt", (!framed && vv ? Math.max(0, vv.offsetTop || 0) : 0) + "px");
@@ -47,8 +48,12 @@ function start(){
     const on = () => { if(!raf) raf = root.requestAnimationFrame(set); };
     (root.visualViewport || root).addEventListener("resize", on);
     if(root.visualViewport) root.visualViewport.addEventListener("scroll", on);
+    root.addEventListener("resize", on);
     root.addEventListener("orientationchange", on);
     root.addEventListener("pageshow", on);
+    /* FROM THE HOME SCREEN ICON iOS opens the page one status bar short and grows it within a second (play.html's head says why): it
+       says so with a resize; three later looks cost nothing and hold if one is lost */
+    if(root.navigator && root.navigator.standalone === true) [500, 1200, 2500].forEach(ms => root.setTimeout(on, ms));
   }
 
   /* PRESS: a class within the frame of the touch; the action itself fires on pointerup elsewhere */

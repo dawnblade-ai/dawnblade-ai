@@ -80,7 +80,7 @@
 .stage.fl .empty .sunm{width:140px;height:64px;position:relative;margin-bottom:6px}
 .stage.fl .empty .sunm i{position:absolute;left:30px;top:6px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFE7A8,#F2C66E 45%,#D8A23E 80%);box-shadow:0 0 36px rgba(242,198,110,.4);-webkit-mask-image:linear-gradient(to bottom,#000 0 58px,transparent 58px);mask-image:linear-gradient(to bottom,#000 0 58px,transparent 58px)}
 .stage.fl .empty .sunm b{position:absolute;left:0;right:0;top:58px;height:3px;border-radius:2px;background:linear-gradient(to right,transparent,var(--brass-hi) 30%,var(--brass-hi) 70%,transparent)}
-.stage.fl .scrimf{position:absolute;inset:0;background:rgba(4,6,8,.66);z-index:var(--z-scrim)}
+.stage.fl .scrimf{position:absolute;inset:var(--out);background:rgba(4,6,8,.66);z-index:var(--z-scrim)}
 .stage.fl .sheet.cs{z-index:var(--z-sheet)}
 .stage.fl .cx .note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--mat-2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .stage.fl .cx .note svg{margin-top:1px;color:var(--ink-1)}
@@ -230,7 +230,7 @@ html[data-band=compact] .stage.fl .f2 .modes{top:76px;bottom:56px;gap:6px}
 .stage.fl .f3 .ban .mp2{position:absolute;left:16px;bottom:44px;display:flex;align-items:center;gap:8px;z-index:3}
 .stage.fl .c6 .pill.l{color:var(--damage);box-shadow:inset 0 0 0 1px currentColor}
 .stage.fl .c6 .pill.d{color:var(--ink-1);box-shadow:inset 0 0 0 1px currentColor}
-.stage.fl .cx .hub{height:auto;background:none;padding:0;justify-content:flex-start;align-items:stretch}
+.stage.fl .cx .hub{height:auto;background:none;box-shadow:none;padding:0;justify-content:flex-start;align-items:stretch}
 .stage.fl .c6 .pill{position:static;left:auto;top:auto}
 .stage.fl .c8 .rl{border-top:0}
 .stage.fl .c8 .rl b{font:inherit;font-weight:600;letter-spacing:inherit;text-transform:none;margin:0;color:var(--ink-0)}

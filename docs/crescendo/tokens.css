@@ -126,11 +126,14 @@
   --z-mat: 0; --z-cards: 10; --z-chain: 20; --z-tray: 30; --z-hub: 40; --z-bout: 50;
   --z-announce: 60; --z-scrim: 70; --z-glimpse: 75; --z-sheet: 80; --z-menu: 90; --z-toast: 100;
 
-  /* ---- Safe areas (0 in Safari-with-toolbars; real in standalone) ---- */
+  /* ---- Safe areas (0 in Safari-with-toolbars; real in standalone). The one place env() is read ---- */
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
+  /* the way back out: from the stage's edge to the glass's, for what paints under the clock and the home bar (ui/shell.css THE GLASS AND THE STAGE) */
+  --out-t: calc(-1 * var(--safe-t));  --out-r: calc(-1 * var(--safe-r));  --out-b: calc(-1 * var(--safe-b));  --out-l: calc(-1 * var(--safe-l));
+  --out: var(--out-t) var(--out-r) var(--out-b) var(--out-l);
 
   /* ==== LAYOUT BANDS (px) — 393 x 660 visible Safari ==== */
   --h-bout: 56px;

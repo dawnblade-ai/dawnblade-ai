@@ -132,6 +132,9 @@ linear-gradient(to bottom,#0C1012,var(--tray));
 --safe-l: env(safe-area-inset-left,0px);
 --safe-r: env(safe-area-inset-right,0px);
 
+--out-t: calc(-1 * var(--safe-t));--out-r: calc(-1 * var(--safe-r));--out-b: calc(-1 * var(--safe-b));--out-l: calc(-1 * var(--safe-l));
+--out: var(--out-t) var(--out-r) var(--out-b) var(--out-l);
+
 
 --h-bout: 56px;
 --h-half: 100px;

@@ -172,6 +172,12 @@ async function openPage(pw, browser, engine, vp, url, errors, art, init){
     : { viewport: { width: vp[0], height: vp[1] }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
   const context = await browser.newContext(ctxOpts);
   const page = await context.newPage();
+  /* UI_SAFE=<top>,<bottom>[,<left>,<right>]: the phone's safe areas, as env() gives them to a page opened from its Home Screen icon
+     (Chromium only: WebKit has no switch for them). tools/ui-safe-drive.js holds every screen to them */
+  if(engine === "chromium" && process.env.UI_SAFE){
+    const [top, bottom, left, right] = process.env.UI_SAFE.split(",").map(Number).concat(0, 0), cdp = await context.newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, bottom, left, right, topMax: top, bottomMax: bottom, leftMax: left, rightMax: right } });
+  }
   const answer = makeAnswer(depsDir());
   const seen = new Set();
   const fail = m => { if(!seen.has(m)){ seen.add(m); errors.push(m); } };

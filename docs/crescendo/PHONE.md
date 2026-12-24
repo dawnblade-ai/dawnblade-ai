@@ -48,13 +48,12 @@ Calibrate to the user's device with `docs/crescendo/probe.html`.
 
 ## Safe areas
 
-6. **The stage pads the safe area once**, from `env(safe-area-inset-*)` (with the test shim's `--sat/--sab`
-   fallbacks); inner components never touch `env()`. Fixed/sticky layers are children of the stage, not of
-   `body`. *Why:* the classic sheet repeats `env()` in 14 places with different arithmetic
-   (`index.html:65, 70, 382, 637, 681, 1058, 1109, 1143, 1204, 1321, 1477`). *Check:* static — `env(` appears only in
-   `shell.css`'s stage rule; drive — standalone matrix: every interactive box inside
-   `[inset-left, W-inset-right] × [inset-top, H-inset-bottom]`, the primary button's bottom ≥ 8 px above the
-   home-indicator inset.
+6. **The stage IS the safe area** (v9.14; it used to pad itself, and an absolute layer in a padded box ignores the padding, so every
+   screen before the game stood under the clock). `#app` is the glass: the whole visible screen, painted, the only box that clips.
+   `.stage` is placed inside it at `--safe-t/-r/-b/-l`, so a layer at `top:0` is already clear. Inner components never touch `env()`
+   (read once, in `tokens.css`) and never add a safe area; what must reach the glass (a dim, art, a sheet's floor) uses `--out`.
+   Fixed/sticky layers are children of the stage, not of `body`. *Check:* static — `test/ui-glass.test.js`; drive —
+   `tools/ui-safe-drive.js`, real insets on five iPhones: every control and word inside the safe rectangle, every dim at the glass.
 
 ## Touch
 
