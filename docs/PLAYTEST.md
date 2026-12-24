@@ -79,6 +79,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+**The code, if you read it**
+- `min/` holds what the page loads: generated copies of `ui/` and `engine/` without comments (v9.11). Read and quote the sources; the line numbers are the same.
+
 **The game**
 - Rules text quoted from the Comprehensive Rules is verbatim, typos included ("Battleworn is triggered-static ability").
 - The deck lists are the printed precons, banned cards included: that is the format.
