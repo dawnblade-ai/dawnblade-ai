@@ -166,6 +166,9 @@ async function oneGame(D, pw, browser, engine, game, o, log){
       const hc = !o.coach && r() < o.hold ? cands.filter(holdable) : [];
       if(hc.length){
         const c = hc[Math.floor(r() * hc.length)];
+        /* the finger here is a synthetic one; the browser's real mouse still rests where the last swipe ended, and a card that slides under or from under
+           it gets a trusted pointerleave, which rightly ends a press (`live: false`). A phone has no second pointer: park it */
+        await page.mouse.move(1, 1);
         /* the table may redraw between the list and the finger (their move, on a loaded machine): then nothing was pressed, and nothing can open */
         if(!(await page.evaluate(HOLD_DOWN, [c.i, c.b]))){ missed++; continue; }
         holds++; await page.waitForTimeout(470);
