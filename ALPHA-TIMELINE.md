@@ -399,8 +399,8 @@ IDEAS list and the tester's reports, not from new invention; each is one release
 | # | step | what the player gets | from | model · effort |
 |---|---|---|---|---|
 | W1 ✅ v9.15 | **The look-back** over v9.08 to v9.14 and its leftovers (QUEUE.md HANDOFF 198). Needs no choice | six releases that do not undo each other | cadence | opus · high |
-| W2 | **The sound of a match**: a defeat that does not sound like a win, a chain whose hits rise link by link, a tap that never sounds twice the same | you can hear how the game goes | J97 | opus · medium |
-| W3 | **The first five minutes**: a tutorial tip stops the foe's clock, points once at a card's four corners; a key for the symbols | nobody loses the thread in the first turn | J111 J114 | opus · high |
+| W2 ✅ v9.17 | **The sound of a match**: a defeat that does not sound like a win, a chain whose hits rise link by link, a tap that never sounds twice the same | you can hear how the game goes | J97 | opus · medium |
+| W3 ✅ v9.18 | **The first five minutes**: a tutorial tip stops the foe's clock, points once at a card's four corners; a key for the symbols | nobody loses the thread in the first turn | J111 J114 | opus · high |
 | W4 | **Try it again**: from the Review, sit back down at the choice that cost the most and play it the other way | a loss teaches something in one tap | the ideas list | opus · high |
 | W5 | **The wide window**: title, menus and result laid out for a computer and a tablet, not a phone in the middle | it looks made for the screen it is on | R6, the tablet idea | opus · medium |
 | W6 | **The finish round**: Gemini's FINISH REPORT, the last fixes, and the user's word on showing strangers | a date | PART 1 | opus · high |
@@ -449,3 +449,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 
 2026-12-24 (user, while v9.15 was being checked): "Feature request - single player progress included in save state" — built the same day as v9.16: the backup file carries everything a player builds alone, the game in progress included.
 2026-12-24 (CEO, W1 ✅ v9.15): the look-back. No release had undone another; the notices' words were the fault, and every one was read. CEO defaults, the user may overrule: the title says ALPHA once; a hero has one short name on the table; on restore the file's settings and sideboards win and a game in progress here stays. Next: W2 (sound). Asked of the user: does PART 9's order stand, and should the save follow the player by itself through the server?
+2026-12-24 (CEO, W2 ✅ v9.17 and W3 ✅ v9.18, one thread): a chain climbs and a loss sounds like one; the tutorial opens on a card's four corners, the foe waits while anything is being read, and the rules sheet teaches before it defines. CEO defaults, the user may overrule: the foe also waits under the menu and the life pad at a table played alone; tips stand on your side of the table. Next: W4 (try it again).
