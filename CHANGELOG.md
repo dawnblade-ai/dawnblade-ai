@@ -1,3 +1,16 @@
+## v9.09 — the match-up look-back
+
+Every hero was played once on each side and photographed at the same moments on three phone sizes, about 300 pictures, to find who looks worse than the others. These were the worst, and they are fixed.
+
+- **Damage names the card that dealt it.** Two Runechants used to be announced as "Scar for a Scar −2" (the attack that came after them), and some arcane damage said only "Damage · An effect". Now it is the Runechant, Ice Bolt or Boom Grenade that did it, on the notice, on the last play in the middle and on the life pad. Two at once are both named.
+- **Their hand is a number.** A small card at the foot of your opponent's portrait says how many cards they hold. Notices used to lie over their card backs more than half the time you were deciding; nothing ever lies there.
+- **The result can be read.** The cards left in your hand no longer show through "Iyslander wins on life".
+- **Armour words stay.** "2 → 1 DEFENSE" and "DESTROYED" are readable for about two thirds of a second even when a lot happens at once (it was a third), and the turn is no longer for it. (J216)
+- **Broken gear stands in your own half**, off the YOUR MOVE sign. (J215)
+- **Buttons say the whole name.** "PLAY MAGE MASTER BOOT…" is now "USE MAGE MASTER BOOTS"; a longer name takes two lines.
+- **Questions in words.** Paying a cost with a card used to ask things like "Boardcost · Gold", and a charge offered "Charge · none" beside a plain "Charge" that also meant no. Each question now says what it wants, with one clear way to decline.
+- **Small things:** "Viserai is thinking" is one line in the button, not a pill over the old words · Lyath and Gravy get one word beside their life, not two tiny lines · on a tall phone the opponent's name is no longer printed faintly behind their hand · "Flat Trackers’ ability" · the paying tip is half as long.
+
 ## v9.08 — the crowded table
 
 You can see your opponent's board while you decide. With the Coach on, its card used to cover their permanents and their hand for the whole of your turn, often with a notice printed underneath it so that neither could be read.

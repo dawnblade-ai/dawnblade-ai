@@ -10,6 +10,7 @@ const assert = require("node:assert/strict");
 const C = require("../ui/change.js"), D = require("../ui/director.js"), AV = require("../ui/announce-view.js"), AR = require("../ui/arena.js");
 const V = require("../engine/view.js"), G = require("../engine/game.js"), TOY = require("./helpers/toydom.js");
 const {skip, games} = require("./helpers/uigames.js");
+const fs = require("fs"), path = require("path");
 
 const uids = l => new Set((l || []).filter(c => c && c.uid != null).map(c => String(c.uid)));
 const minus = (a, b) => [...a].filter(x => !b.has(x)).sort();
@@ -99,13 +100,30 @@ test("each change has its picture: gear cracks where it blocked and says its def
   /* two pieces of gear side by side: neither word lies on the other */
   const two = draw([{k: "broke", seat: 1, uid: 5, card: card(5), from: 1, to: 0, at: 0}, {k: "wear", seat: 1, uid: 6, card: card(6), from: 1, to: 0, at: 1}]).cls("cg-tag").map(e => parseFloat(e.style.top)); assert.ok(Math.abs(two[0] - two[1]) >= 20, "the words are " + two);
 });
+test("J216: the word is read after its picture has gone: it holds to the end of the beat, stays a moment more, and never piles up", async () => {
+  const wear = () => draw([{k: "wear", seat: 0, uid: 5, card: card(5), from: 2, to: 1, at: 0}]), a = wear();
+  /* readable = fully there, from the end of its rise to the end of the beat, plus the part of STAY before it fades (ui/change.css `tagStay`: 60%) */
+  for(const [k, o] of [["wear", {}], ["wear", {accel: true}], ["broke", {accel: true}], ["discard", {accel: true}]]){
+    const x = draw([{k, seat: 0, uid: 5, card: card(5), from: 2, to: 1, at: -1, zone: "hand"}]), ph = D.plan(x.b, o).pop(), t = ph.items.find(i => i.role === "0t"), up = t.kf.find(f => f.opacity === 1);
+    assert.equal(t.kf[t.kf.length - 1].opacity, 1, "it does not fade inside the beat"); const read = ph.len - t.at - up.offset * t.dur + 460 * .6; assert.ok(read >= 640, `${k} ${JSON.stringify(o)}: readable for ${Math.round(read)} ms`); }
+  const css = fs.readFileSync(path.join(__dirname, "..", "ui", "change.css"), "utf8"); assert.ok(/\.cg-tag\.stay\{animation:tagStay 460ms/.test(css) && /@keyframes tagStay\{0%,60%\{opacity:1\}/.test(css));
+  a.b.contact(); a.b.commit(); assert.deepEqual(a.layer.children.length, 0, "tapped away at once: nothing stays");
+  const b = wear(); b.b.contact(); await new Promise(r => setTimeout(r, 230)); b.b.commit();
+  assert.deepEqual(b.words(), ["2 \u2192 1 defense"], "the word stays, the pictures go"); assert.equal(b.cls("cg-crack").length, 0); assert.ok(b.cls("stay").length === 1);
+  const c = wear(); c.b.contact(); assert.equal(b.layer.children.length, 0, "the next change sweeps the last one's word");
+  await new Promise(r => setTimeout(r, 230)); c.b.commit(); assert.equal(c.layer.children.length, 1); await new Promise(r => setTimeout(r, 500)); assert.equal(c.layer.children.length, 0, "and it goes by itself");
+});
+test("J215: a picture beside YOUR piles stands inside your own half, below the seam where the cue says whose move it is", () => {
+  const z = AV.defaultLayout({w: 393, h: 700}).rect("grave", 0);
+  for(const k of ["broke", "wear", "discard", "banish"]){ const x = draw([{k, seat: 0, uid: 5, card: card(5), from: 1, to: 0, at: -1, zone: "hand"}]), e = TOY.all(x.layer).find(y => y.classes.has("an-card")); assert.ok(parseFloat(e.style.top) >= z.y, `${k}: ${e.style.top} above ${z.y}`); }
+});
 test("a permanent is found in its row by its uid, a stack by any of its copies; a beat never draws more than its share and leaves nothing behind", () => {
   const x = draw([{k: "arrive", seat: 0, uid: "tok7", card: card(7)}, {k: "leave", seat: 0, uid: 3, card: card(3), to: "banish", slot: 0}, {k: "tick", seat: 0, uid: 4, card: card(4), hurt: 0}]);
   const els = Object.values(x.b.els).filter(e => typeof e === "string");
   assert.ok(els.includes('.arenahit[data-perm~="tok7"]') && els.includes('[data-gone="3"] .half-a') && els.includes('[data-gone="3"] .half-b') && els.includes('.arenahit[data-perm~="4"]'), els.join("  "));
   assert.equal(x.b.parts.find(p => p.go === "leave").to, "banish");
   const many = draw(Array.from({length: 14}, (_, i) => ({k: i % 2 ? "discard" : "wear", seat: i % 3 ? 1 : 0, uid: i, card: card(i), from: 2, to: 1, at: -1, zone: "hand"})));
-  assert.ok(many.b.parts.length <= C.MAX, many.b.parts.length + " at once"); many.b.commit(); assert.equal(many.layer.children.length, 0, "pieces left on the table"); assert.equal(many.landed.length, 1);
+  assert.ok(many.b.parts.length <= C.MAX, many.b.parts.length + " at once"); many.b.commit(); assert.equal(many.layer.children.length, 0, "pieces left on the table (a beat that never played leaves no word)"); assert.equal(many.landed.length, 1);
   /* a board page over the table: the beat still runs and ends */
   const off = draw([{k: "wear", seat: 0, uid: 1, card: card(1), from: 1, to: 0, at: 0}, {k: "discard", seat: 0, uid: 2, card: card(2), zone: "hand"}], {off: true}); D.plan(off.b); off.b.commit(); assert.equal(off.layer.children.length, 0);
 });

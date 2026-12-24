@@ -9,7 +9,8 @@
 /* THE DUEL (P19): the heroes' art behind the play, fading into the seam; the turn player's half is lit (opacity only, BRIEF 1) */
 .duel{position:absolute;left:0;right:0;top:0;bottom:var(--h-hand);z-index:-1;pointer-events:none;overflow:hidden}
 .duel .d{position:absolute;left:-14%;right:-14%;height:60%;background-size:cover;background-repeat:no-repeat;opacity:.08;transition:opacity 420ms cubic-bezier(.2,.7,.2,1)}
-.duel .d.o{top:0;background-position:50% 16%;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent);mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent)}
+.duel .d.o{top:0;background-position:50% 27%;   /* under the card's own title bar: at 16% a tall phone printed the hero's name behind their hand (V6) */
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent);mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent)}
 .duel .d.y{bottom:0;background-position:50% 24%;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent);mask-image:linear-gradient(to top,rgba(0,0,0,.35),#000 34%,rgba(0,0,0,.55) 68%,transparent)}
 .duel .d.turn{opacity:.2}
 @media (prefers-reduced-motion:reduce){.duel .d{transition:none}}
@@ -52,6 +53,10 @@
 .side.opp .life{margin-left:0;margin-right:2px}
 .life.low{color:var(--damage)}
 .bar.low{box-shadow:inset 0 1px 3px rgba(0,0,0,.9),0 0 0 1px var(--damage),0 0 10px rgba(255,79,109,.5)}
+/* V6: how many cards THEY hold, on a small card at their portrait's outer foot. The backs in their marker row lie under the notices in half of
+   the looks while you decide (and are 13 px wide on a short phone); nothing ever lies over the bout. A tap goes through to the portrait */
+.hn{position:absolute;z-index:3;right:-8px;bottom:-5px;width:17px;height:22px;border-radius:3px;pointer-events:none;display:grid;place-items:center;background:linear-gradient(160deg,#26364F,#0B1019);box-shadow:0 0 0 1.5px var(--brass),0 1px 3px rgba(0,0,0,.8)}
+.hn b{font:800 15px/22px var(--f-display);color:var(--ink-0);font-variant-numeric:tabular-nums}
 .pop{position:absolute;z-index:9;left:50%;top:40px;transform:translateX(-50%) scale(1.34);transform-origin:50% 0;font:800 26px/26px var(--f-display);color:var(--damage);text-shadow:0 2px 0 #000,0 0 12px rgba(255,79,109,.8);white-space:nowrap;pointer-events:none}
 .medal{width:var(--bout-medal-w);height:var(--bout-medal-h);flex:none;margin:0 2px;position:relative;transform-style:preserve-3d}
 /* TWO FACES (MOTION 3.16): yours (jade) and theirs (orchid); the director flips the medallion about Y and it rests at 0/360 (yours) or 180 (theirs),
@@ -270,6 +275,8 @@ html[data-band="compact"] .stage .sh-sheet{padding-bottom:10px}
 
 /* while an announcement holds (the scrim is live) nothing may sit above it: the "is thinking" chip (the flow's overlay) steps aside */
 html:has(.an-scrim.live) [data-b="thinking"]{visibility:hidden}
+/* V6: the chip speaks IN the hub's button, in place of its words. It was a second pill inside the first, with "WAITING FOR VISERAI" showing through */
+html:not(:has(.an-scrim.live)):has(.think) .hub .btn.primary.dis .chlab{visibility:hidden}
 
 /* inspect: the card takes whatever height the sheet leaves, below the bout (never dimmed), above the hub; the sheet is as tall as its text */
 .insp-wrap{position:absolute;left:0;right:0;top:var(--h-bout);bottom:calc(var(--h-hub) + 10px);z-index:81;display:flex;flex-direction:column;gap:8px;padding-top:6px;pointer-events:none}

@@ -137,14 +137,14 @@ function kinds(H){
         } else if(p.go === "tick") items.push(it(R("e"), t, f(300), [{transform: by(0, 0, 1)}, {transform: by(0, p.own ? -5 : 5, 1.16), offset: .35}, {transform: by(0, 0, 1)}], c.E.out));
         else if(p.go === "gear"){
           var len = f(p.broke ? 820 : 760); sound("block", t, p.broke ? 1 : .7);
-          items.push(it(R("t"), t, len, [at({x: 0, y: 8}, .8, 0), Object.assign(at(O, 1, 1), {offset: .16}), Object.assign(at(O, 1, 1), {offset: .84}), at(O, 1, 0)], "linear"));
+          items.push(it(R("t"), t, len, [at({x: 0, y: 8}, .8, 0), Object.assign(at(O, 1, 1), {offset: .16}), at(O, 1, 1)], "linear"));   /* the word stays: STAY, below */
           if(p.broke) [["c", -1], ["d", 1]].forEach(function(h){ var s = h[1];
             items.push(it(R(h[0]), t, len, [at(O, 1.18, 1), Object.assign(at({x: 2 * s, y: 0}, 1.24, 1, 2 * s), {offset: .1}), Object.assign(at({x: 6 * s, y: 1}, 1.18, 1, 5 * s), {offset: .55}), at({x: 26 * s, y: 52}, 1.06, 0, 30 * s)], "linear")); });
           else ["c", "d"].forEach(function(r){ items.push(it(R(r), t, len, [at(O, 1.18, 1), Object.assign(at({x: 5, y: 0}, 1.24, 1, 3), {offset: .08}), Object.assign(at({x: -3, y: 0}, 1.18, 1, -1.5), {offset: .18}), Object.assign(at(O, 1.18, 1), {offset: .28}), Object.assign(at(O, 1.18, 1), {offset: .84}), at(O, 1.05, 0)], "linear")); });
         } else if(p.go === "card"){
           sound("slap", t, .5);
           items.push(it(R("c"), t, f(780), [at(O, 1.12, 1), Object.assign(at(O, 1.12, 1), {offset: .7}), at(p.to, p.to.s, 0)], "linear"),
-            it(R("t"), t, f(600), [at({x: 0, y: 6}, .8, 0), Object.assign(at(O, 1, 1), {offset: .2}), Object.assign(at(O, 1, 1), {offset: .85}), at(O, 1, 0)], "linear"));
+            it(R("t"), t, f(600), [at({x: 0, y: 6}, .8, 0), Object.assign(at(O, 1, 1), {offset: .2}), at(O, 1, 1)], "linear"));
         } });
       return ph("change", items, cues, {hook: "contact"}); }]};
 
@@ -163,6 +163,11 @@ function kinds(H){
 /* ============================================================
    the pictures of one step. env as in ui/strike.js, plus `own(seat)`
    ============================================================ */
+/* J216: a word is read after its picture has gone. Behind a queue the picture is 0.5 s and the word was readable for 0.3 of it; now the word stays
+   where it stood, over whatever comes next, for STAY ms (CSS: ui/change.css `.stay`) and the queue does not wait for it. A beat the player tapped away
+   (under SEEN ms) leaves nothing, and the next change sweeps the last one's words */
+var STAY = 460, SEEN = 200, late = [];
+var sweep = function(){ late.splice(0).forEach(drop); }, drop = function(e){ if(e.parentNode) e.parentNode.removeChild(e); };
 var MAX = 8;   /* past this many the rest change without a picture: a table is not a firework */
 var RANK = {broke: 0, wear: 1, leave: 2, discard: 3, banish: 4, mill: 4, soul: 4, away: 5, back: 5, arrive: 6, tick: 7};
 function beat(d, env){
@@ -190,7 +195,7 @@ function change(d, env){
     else {
       var z = R("grave", x.seat), n = lane[x.seat] = (lane[x.seat] || 0) + 1, gear = x.k === "wear" || x.k === "broke";
       /* gear stands where it blocked; anything else beside its owner's piles, one step further in for each card before it */
-      var r = gear && x.at >= 0 ? R("wall", x.seat, x.at) : {x: z.x - (n - 1) * (z.w + 20) - 14, y: z.y + (own ? -1 : 1) * (z.h * .42), w: z.w, h: z.h};
+      var r = gear && x.at >= 0 ? R("wall", x.seat, x.at) : {x: z.x - (n - 1) * (z.w + 20) - 14, y: z.y + z.h * (own ? .1 : .42), w: z.w, h: z.h};   /* J215: yours inside your own half. Raised over the seam it lay on the cue ("YOUR MOVE") */
       if(n > 1 && z.x > -1000 && r.x < 8 && !(gear && x.at >= 0)) return;
       if(gear){
         p = {go: "gear", broke: x.k === "broke"};
@@ -205,8 +210,12 @@ function change(d, env){
     }
     if(p) parts.push(p);
   });
-  var out = {kind: "change", els: els, parts: parts, contact: function(){ cracks.forEach(function(k){ k.style.opacity = "1"; }); },
-    commit: function(){ made.forEach(function(e){ if(e.parentNode) e.parentNode.removeChild(e); }); clones.forEach(env.drop); env.land(d); }};
+  var t0 = 0, out = {kind: "change", els: els, parts: parts, contact: function(){ t0 = Date.now(); sweep(); cracks.forEach(function(k){ k.style.opacity = "1"; }); },
+    commit: function(){
+      if(!t0 || Date.now() - t0 < SEEN) made.forEach(drop);
+      else if(made.length){ made.forEach(function(e){ e.className += " stay"; late.push(e); });
+        var go = setTimeout(function(){ made.forEach(function(e){ var i = late.indexOf(e); if(i >= 0) late.splice(i, 1); drop(e); }); }, STAY); if(go && go.unref) go.unref(); }
+      clones.forEach(env.drop); env.land(d); }};
   /* the slots that wait are drawn by the page a moment after the step is heard: the beat waits for that one frame */
   if(env.drawn) out.ready = env.drawn();
   return out;

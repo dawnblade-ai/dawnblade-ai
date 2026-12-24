@@ -147,6 +147,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - Armour that blocked shows "2 → 1 defense" over a crack. At most 8 pictures show for one moment, however much happened. FROZEN stays on a card until it thaws.
 - On a short phone the older notices reach the middle of the table, where the pictures of a hit, a block or a change play. Their BOXES overlap on purpose: the
   picture is drawn OVER the notices for its second, never under them (J213). Judge it from a screenshot, not from box numbers.
+- The small card with a number at the foot of the opponent's portrait (v9.09) is how many cards they hold. A card they have declared as a blocker or are paying with is already out of that count.
+- "ANY BLOCKS?" stays up beside THEIR PRIORITY on purpose: each blocker you declare hands them priority, and until they pass you may still add one or take one back.
+- An armour word ("2 → 1 defense") stays a moment after its picture has gone (v9.09), over the next thing if one follows at once.
 - The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
 ## THE ROUND NOTE (CEO threads fill this in; nothing else is pasted)

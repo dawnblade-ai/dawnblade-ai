@@ -531,7 +531,7 @@ test("J45: the pass button's Next line is what the judge does when both seats pa
         let s2 = n.state;
         if(J.waitingOn(s2) === 1 && J.legal(s2, {t: "pass"}, 1) == null && (s2.stack || []).length === (st.stack || []).length && s2.step === st.step && s2.turn === st.turn)
           s2 = J.reduce(s2, {t: "pass"}, 1).state;
-        const what = sub.replace(/^Next: /, ""), was = (st.stack || []).length, now = (s2.stack || []).length;
+        const what = p.next, was = (st.stack || []).length, now = (s2.stack || []).length;
         if(/ resolves$/.test(what)) assert.ok(now < was, sub + ": the stack did not resolve (" + was + " -> " + now + ")");
         else if(/ block(s)?$/.test(what)) assert.strictEqual(s2.step, "defend", sub);
         else if(/^(Reaction|Damage|Resolution) step$/.test(what)) assert.strictEqual(s2.step, what.split(" ")[0].toLowerCase(), sub);
@@ -545,6 +545,26 @@ test("J45: the pass button's Next line is what the judge does when both seats pa
   }
   assert.ok(checked >= 20, "too few passes checked (" + checked + ")");
   ["resolves", "Reaction step", "Damage step", "Resolution step", "the chain closes", "end"].forEach(k => assert.ok(seen.has(k), "never saw a Next line of kind " + k + " (" + [...seen] + ")"));
+});
+
+/* V6 (the match-up look-back): "PLAY MAGE MASTER BOOT…", "Next: Blossom of Spring — ability re…", "Flat Trackers’s ability", and "Boardcost · Gold". Over
+   whole games: no button line is longer than its box holds, and no question is asked in the engine's own names */
+test("V6: what the buttons say fits and is said in words, over whole games", () => {
+  const SPA = env.DawnSparring, PN = env.DawnUIPanels || require("../ui/panels.js"), NAMES = /cost\b.*·|abtarget|addpay|discost|undefined|null|· none/i; let subs = 0, abil = 0;
+  for(const [a, b, s] of [["boltyn", "iyslander", "k2"], ["dorinthea", "gravy", "k6"]]){ let st = deal(a, b, s);
+    for(let i = 0; i < 700 && !st.over && st.turn <= 5; i++){ const h = J.waitingOn(st), m = modelOf(st), p = m.primary;
+      if(p.sub && p.next){ subs++; assert.ok(p.sub.length <= 38, p.sub); assert.ok(!/ — (ability|hero power)|s’s /.test(p.sub), p.sub); if(/ability/.test(p.sub)) abil++; }
+      assert.ok(!/ — (ability|hero power)/i.test(p.label), p.label); if(p.label.length > 20) assert.match(p.cls, /fit15/, p.label);
+      st = step(st, SPA.act(st, h), h); } }
+  assert.ok(subs > 40 && abil > 2, subs + " lines, " + abil + " of an ability");
+  /* every question the options sheet can put, each with a hand card, and the one way to say no */
+  const c = {uid: 5, name: "Big Blue Sky"}, v = k => ({sides: [{hand: [c], gear: [], board: [], grave: [], banish: [], soul: []}, {}], pending: {kind: k, seat: 0, card: {uid: 9, name: "Burn Up // Shock"}}});
+  const no = {charge: "Don’t charge", fuse: "Don’t fuse", bancost: "Don’t pay it"};
+  for(const k of ["boost", "addPay", "charge", "fuse", "bancost", "discost", "soulcost", "boardcost", "usurp", "abtarget", "split"]){
+    const s = PN.sheetOf(v(k), {seat: 0, legal: x => x.uid === null && !no[k] ? "no" : null, coach: false}), ls = s.items.map(x => x.label);
+    assert.ok(s.hint && ls.length >= 1 && ls.every(l => !NAMES.test(l) && !l.toLowerCase().startsWith(k + " ·")), k + ": " + ls); assert.equal(new Set(ls).size, ls.length, k + " says the same thing twice: " + ls);
+    if(no[k]) assert.deepEqual(ls.filter(l => /^Don’t/.test(l)), [no[k]], k + ": " + ls); }
+  assert.deepEqual(PN.sheetOf(v("split"), {seat: 0, legal: () => null, coach: false}).items.map(x => x.label), ["Play Burn Up", "Play Shock", "Both halves"]);
 });
 
 /* T12 A + B (J45 + J43, CEO default 2026-12-16): the chain rail numbers what is ON the chain — the combat chain's links, then the stack's

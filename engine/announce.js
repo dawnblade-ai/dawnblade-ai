@@ -402,6 +402,24 @@ function say(step, viewer){
   return out;
 }
 
+/* WHO DEALT IT, in the feed's own words (V6): "Runechant: 1 arcane damage", "Boom Grenade: 4 damage", "Overblast resolves for 3 damage". A layer
+   that left the stack in the same step is not evidence: an attack becoming the active link took the blame for the Runechants its play set off
+   ("SCAR FOR A SCAR −2"), and arcane damage paid for in the same action had no name at all. -> the name, two joined by +, null where the
+   lines do not account for the loss, undefined where no line speaks of damage. Both seats read the same public lines. */
+const DEALT = /^(.+): (\d+) (?:[a-z]+ )?damage\b/, LANDED = /^(.+?) resolves for (\d+) damage\b/;
+function dealtBy(prev, next, seat, n, dead){
+  const got = new Map(); let sum = 0;
+  for(const t of newShared(prev, next, seat)){
+    const m = DEALT.exec(t) || LANDED.exec(t); if(!m || !(m[2] | 0)) continue;
+    const k = plain(m[1]); got.set(k, (got.get(k) || 0) + (m[2] | 0)); sum += m[2] | 0;
+  }
+  if(!got.size) return undefined;
+  const o = 1 - seat, foe = (sideOf(prev, o).hp | 0) - (sideOf(next, o).hp | 0);
+  if(foe > 0 && !(sum === n && got.size === 1)) return null;   /* both heroes lost life: the lines do not say whose is whose */
+  if(got.size === 1) return [...got.keys()][0];
+  return sum === n || dead ? [...got.keys()].slice(0, 2).join(" + ") : null;
+}
+
 /* WHAT GOES ON THE PAD (TRP 5.8): each change to a hero's life, the total it
    leaves, and the source when the engine says it — the link that dealt it, or
    the one layer that resolved in this action. Nothing else is ever written. */
@@ -417,11 +435,13 @@ function marks(step){
     const before = sideOf(prev, i).hp, after = sideOf(next, i).hp;
     if(before == null || after == null || before === after) continue;
     const delta = after - before;
+    const dealt = delta < 0 ? dealtBy(prev, next, i, -delta, after <= 0) : undefined;
     let source = null;
-    if(delta < 0 && link && link.by !== i && (link.dmg | 0) === -delta) source = plain(link.n);
+    if(dealt) source = dealt;
+    else if(delta < 0 && link && link.by !== i && (link.dmg | 0) === -delta) source = plain(link.n);
     else if(delta < 0 && next.pend && next.pend.by !== i && next.pend.dealt != null && !(prev.pend && prev.pend.dealt != null)
             && (next.pend.dealt | 0) === -delta) source = plain(next.pend.name || nameOf(next.pend.card));
-    else if(gone.length === 1) source = plain(nameOf(gone[0].card));
+    else if(dealt === undefined && gone.length === 1) source = plain(nameOf(gone[0].card));
     else if(delta > 0 && a && (a.t === "defend" || a.t === "play") && seat === i){
       const c = cardAt(next, a.uid); if(c) source = plain(nameOf(c));
     }

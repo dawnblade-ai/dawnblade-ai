@@ -21,7 +21,7 @@ test("the Coach takes only room nothing else is using", () => {
 test("a pass beside a card on the stack says that card resolves; every other call is said as the policy says it", () => {
   const pass = {action: {t: "pass"}, line: "Pass", why: S.CALL_WHY.pass};
   assert.equal(C.wordsOf(pass, "Next: Mauvrion Skies resolves").why, "Mauvrion Skies resolves next. " + S.CALL_WHY.pass);
-  assert.equal(C.wordsOf(pass, "Next: Blossom of Spring — ability resolves").why, "Blossom of Spring’s ability resolves next. " + S.CALL_WHY.pass);
+  assert.equal(C.wordsOf(pass, "Blossom of Spring’s ability resolves").why, "Blossom of Spring’s ability resolves next. " + S.CALL_WHY.pass);
   assert.equal(C.wordsOf(pass, "Next: the stack resolves").why, "The stack resolves next. " + S.CALL_WHY.pass);
   assert.equal(C.wordsOf(pass, "Next: Reaction step").why, S.CALL_WHY.pass); assert.equal(C.wordsOf(pass).why, S.CALL_WHY.pass);
   const play = {action: {t: "play", uid: 3}, line: "Play Snatch", why: "It hits."};

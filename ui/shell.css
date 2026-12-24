@@ -125,5 +125,8 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 .btn.ref{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 #8f8671,0 0 0 2px var(--refused),0 8px 16px rgba(0,0,0,.5)}
 .btn svg{width:20px;height:20px}
 .btn.fit17{font-size:17px;letter-spacing:.05em}
+/* a long name takes two lines, never an ellipsis: which card you are about to play is the one word that must not be cut (V6) */
+.btn.fit15{font-size:16px;line-height:17px;letter-spacing:.05em}
+.btn.fit15 .chlab{white-space:normal;text-wrap:balance;text-align:center}
 .btn.sec.cancel{width:auto;padding:0 16px;gap:6px}
 

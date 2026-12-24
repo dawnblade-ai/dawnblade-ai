@@ -28,9 +28,9 @@ function placeOf(o){
 
 function wordsOf(c, sub){
   if(!c || !c.line) return null;
-  var why = c.why || "", m = /^Next: (.+ resolves)$/.exec(sub || "");
+  var why = c.why || "", m = /^(?:Next: )?(.+ resolves)$/.exec(sub || "");
   /* "Nothing you hold is worth playing" beside your own card on the stack read as a verdict on that card */
-  if(c.action && c.action.t === "pass" && m) { var x = m[1].replace(/ — (?:ability|hero power) resolves$/, "’s ability resolves"); why = x.charAt(0).toUpperCase() + x.slice(1) + " next." + (why ? " " + why : ""); }
+  if(c.action && c.action.t === "pass" && m) { var x = m[1]; why = x.charAt(0).toUpperCase() + x.slice(1) + " next." + (why ? " " + why : ""); }
   return {line: c.line, why: why};
 }
 

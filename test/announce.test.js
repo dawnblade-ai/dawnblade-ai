@@ -121,6 +121,30 @@ test("the pad is exact: each mark is a life change, and a game's marks end where
   }
 });
 
+/* V6, the match-up look-back: "SCAR FOR A SCAR −2" was two Runechants, and Blaze's arcane damage was "DAMAGE · An effect". The source is read off the
+   feed's own damage lines; a layer that left the stack in the same step is no evidence of who dealt it */
+test("every loss of life is named by the line that dealt it, in every game", {skip}, () => {
+  let n = 0, arcane = 0;
+  for(const G0 of require("./helpers/uigames.js").games()) for(const st of G0.steps) for(const m of A.marks(st)){
+    if(m.delta >= 0) continue; n++;
+    assert.ok(m.source, `${G0.key}: ${m.delta} and nobody named`);
+    const said = A.newShared(st.prev, st.next, 0).filter(t => /\b\d+ (?:[a-z]+ )?damage\b/.test(t)); if(!said.length) continue;
+    m.source.split(" + ").forEach(s => assert.ok(said.some(t => t.startsWith(s)), `${G0.key}: "${s}" is blamed for ${said.join(" / ")}`));
+    if(said.some(t => /^Runechant: /.test(t)) && !said.some(t => / resolves for [1-9]/.test(t))){ arcane++; assert.equal(m.source, "Runechant"); }
+  }
+  assert.ok(n > 50 && arcane >= 5, `${n} losses, ${arcane} by Runechants: too few to prove anything`);
+});
+test("two sources in one step are both named; lines that do not account for the loss name nobody", () => {
+  const st = (hp, feed, foe) => ({action: {t: "pass"}, seat: 0, prev: {sides: [{hp: 20}, {hp: 20}], feed: [], chain: [], stack: [{card: {uid: 9, name: "Scar for a Scar"}}]}, next: {sides: [{hp}, {hp: foe == null ? 20 : foe}], feed, chain: [], stack: []}});
+  const src = (...a) => A.marks(st(...a)).find(m => m.seat === 0).source, L = t => ({t});
+  const probe = A.newShared(st(18, [L("Runechant: 2 arcane damage.")]).prev, st(18, [L("Runechant: 2 arcane damage.")]).next, 0); assert.equal(probe.length, 1, "the drill's feed is not the engine's shape");
+  assert.equal(src(18, [L("Runechant: 1 arcane damage."), L("Runechant: 1 arcane damage.")]), "Runechant");
+  assert.equal(src(13, [L("Overblast resolves for 3 damage — 5 power."), L("Boom Grenade: 4 damage.")]), "Overblast + Boom Grenade");
+  assert.equal(src(19, [L("Overblast resolves for 3 damage — 5 power."), L("Boom Grenade: 4 damage.")]), null);
+  assert.equal(src(18, [L("Runechant: 1 arcane damage."), L("Mark of the Huntsman: 1 damage.")], 19), null, "both heroes bled: the lines do not say whose is whose");
+  assert.equal(src(19, []), "Scar for a Scar", "no line of damage: the one layer that resolved, as before");
+});
+
 test("a pass never announces a play, and the defender's empty pass says NO BLOCK", {skip}, () => {
   let noblocks = 0;
   for(const G0 of games()) for(const st of G0.steps){

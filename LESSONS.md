@@ -15409,3 +15409,15 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **The same drive also lied once.** On a loaded machine its press arrived 1160 ms after its look. It measures its own lateness now and aims again. And a page that seems stuck
   half-turned there is WebKit holding an animation at time 0 for a second (`currentTime` 0, `running`), not the pager. Measured alone (`probes/slide.js`): a 220 ms
   page turn settles in 1.0 s there, 1.7 s at worst, on v9.07 and v9.08 alike, so the UI chaos waits 6 s before it says stuck (it said so at 1.5 s: four false findings).
+
+## The match-up look-back (2026-12-24, v9.09)
+
+- **A layer that left the stack is not evidence of who dealt the damage.** `announce.marks` named the one layer that had gone, so an attack becoming the active link was blamed for the Runechants its own play set off ("SCAR FOR A SCAR −2"), 14 of 68 losses in the
+  five drill games were wrong and 13 had no name. The feed says it in so many words ("Runechant: 1 arcane damage"); `dealtBy` reads those lines first, and where they do not add up it names nobody. The old drill asked only that A source be named, never that it be the right one: a source is
+  now held to the line that dealt it. 34 games, every hero on each side: 448 losses, none unnamed.
+- **A default case is where internal names get out.** `panels.labelOf` made a label from the action's own name, so every cost added since v4.85 (discost, soulcost, boardcost, bancost, abtarget, usurp) asked its question in the engine's word. The noop and feed voice drills read the feed and
+  the noops, not a button. A drill now walks every kind the options sheet can draw.
+- **Two ways to say no are one too many.** `candidates` offered `{uid: null}` and `{yes: false}`; the judge takes both as a decline, and the second was labelled plain "Charge".
+- **Ask what a state means before you fix its words.** "ANY BLOCKS?" beside "THEIR PRIORITY" looked stale in 12 of 17 pictures; it is true: each declared blocker hands them priority, they hand it back, and another blocker is legal all the while. The fix was written and taken out again.
+- **`:has(.think)` hid the button's words while the chip itself was hidden** (a card held up hides it): an empty button for a second. When one thing stands in for another, both rules need the same condition.
+- **A class with no rule.** `lenClass` had given long labels `fit15` since the table was built and no stylesheet had ever heard of it, so the longest names were set in the biggest type. Grep a class the code hands out for the rule that receives it.

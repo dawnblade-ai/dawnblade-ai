@@ -139,9 +139,20 @@ function labelOf(a, nm, pend){
     case "endTurn": return "End turn";
     case "payCancel": return cancelWord(pend);
     case "payConfirm": return "Confirm the payment";
-    case "boost": case "addPay": return a.yes ? "Yes" : "No";
+    case "boost": return a.yes ? "Boost it" : "Don’t boost";
+    case "addPay": return a.yes ? "Pay the extra cost" : "Don’t pay it";
+    /* V6: these eight fell to the default and were read out as the engine's own names ("Boardcost · Gold"), and a "no" was offered twice, once as plain
+       "Charge" */
+    case "charge": return a.uid == null ? (pend && (pend.picked || []).length ? "Done charging" : "Don’t charge") : "Charge " + n;
+    case "fuse": return a.uid == null ? "Don’t fuse" : "Reveal " + n;
+    case "bancost": return a.uid == null ? "Don’t pay it" : "Banish " + n;
+    case "discost": return "Discard " + n;
+    case "soulcost": return "Banish " + n;
+    case "boardcost": case "usurp": return "Destroy " + n;
+    case "abtarget": return "Aim at " + n;
     case "xval": return a.yes === false ? "No" : "X = " + a.x;
-    case "split": return a.half === "both" ? "Both halves" : "Half " + (+a.half + 1);
+    case "split": { const hs = String(pend && pend.card && pend.card.name || "").split(" // ");   /* J115: a half is called by its name */
+      return a.half === "both" ? "Both halves" : hs.length === 2 ? "Play " + hs[+a.half] : "Half " + (+a.half + 1); }
     default: return (a.t.replace(/([A-Z])/g, " $1").toLowerCase().replace(/^./, s => s.toUpperCase())) + (n ? " · " + n : a.uid === null ? " · none" : "");
   }
 }
@@ -155,20 +166,25 @@ function candidates(kind, v, me){
     case "split": return [0, 1, "both"].map(h => ({t: "split", half: h}));
     default: { const t = {discost: "discost", soulcost: "soulcost", boardcost: "boardcost", abtarget: "abtarget", usurp: "usurp",
                           bancost: "bancost", fuse: "fuse", charge: "charge"}[kind];
-      return t ? [...uids.map(uid => ({t, uid})), {t, uid: null}, {t, yes: false}] : []; }
+      return t ? [...uids.map(uid => ({t, uid})), {t, uid: null}] : []; }
   }
 }
+
+/* the question, in one line: what the card wants and what it costs you */
+const ASKS = {boost: "Banish the top card of your deck. If it is a Mechanologist card, this goes again.", addPay: "It does more if you pay its extra cost.", charge: "Charge a card from your hand: it goes into your hero’s soul.",
+  fuse: "Reveal a card from your hand to fuse it. You keep the card.", bancost: "It does more if you banish a card from your graveyard.", discost: "Choose the card you discard to pay for it.", soulcost: "Choose the soul card you banish to pay for it.",
+  boardcost: "Choose what you destroy to pay for it.", usurp: "Choose the Runechant you destroy.", abtarget: "Choose what it aims at.", xval: "Choose the number for X.", split: "Choose which half you play."};
 
 /* the descriptor: {title, hint, items: [{label, sub, on, act}]} or null when nothing is asked of this seat that the table cannot draw.
    ctx: {seat, legal(a), moves[], holder} */
 function sheetOf(v, ctx){
   const me = ctx.seat, nm = named(v, me), L = ctx.legal;
-  const item = (act, label, extra) => { const why = act.suggest ? null : L(act); return {label: label || labelOf(act, nm), act, why, on: false, ...(extra || {})}; };
+  const item = (act, label, extra) => { const why = act.suggest ? null : L(act); return {label: label || labelOf(act, nm, v.pending), act, why, on: false, ...(extra || {})}; };
   const coach = {label: "Let the coach choose", act: {suggest: true}, why: null, coach: true};
   const pend = v.pending && v.pending.seat === me ? v.pending : null;
   if(pend && pend.kind !== "pay"){
     const items = candidates(pend.kind, v, me).map(a => item(a)).filter(x => !x.why);
-    return {title: "Your call", src: pend.card && pend.card.name, hint: "", items: ctx.coach === false ? items : items.concat([coach])};   /* no coach at a networked table (F8) */
+    return {title: "Your call", src: pend.card && pend.card.name, hint: ASKS[pend.kind] || "", items: ctx.coach === false ? items : items.concat([coach])};   /* no coach at a networked table (F8) */
   }
   return null;
 }

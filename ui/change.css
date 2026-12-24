@@ -18,6 +18,8 @@
 .cg-crack{position:absolute;inset:0;z-index:4;opacity:0;background:#fff;clip-path:polygon(56% 0,61% 0,48% 24%,66% 46%,40% 70%,54% 100%,48% 100%,33% 70%,58% 46%,41% 24%);filter:drop-shadow(0 0 2px #000)}
 .cg-tag{position:absolute;z-index:5;opacity:0;text-align:center;color:#fff;pointer-events:none}
 .cg-tag b{display:inline-block;padding:0 7px;border-radius:5px;font:800 14px/20px var(--f-display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;background:rgba(10,14,16,.92);box-shadow:inset 0 0 0 1px currentColor}
+.cg-tag.stay{animation:tagStay 460ms linear forwards}
+@keyframes tagStay{0%,60%{opacity:1}100%{opacity:0}}
 .cg-tag.bad{color:#FFB3C0}.cg-tag.def{color:#CFE6F5}.cg-tag.banish,.cg-tag.away{color:#DCC4FF}.cg-tag.soul{color:var(--brass-hi)}
 /* life gained: the hit's number, in the colour of growing things */
 .sk-num.gain{color:#8CF0A8;text-shadow:3px 0 0 var(--o),-3px 0 0 var(--o),0 3px 0 var(--o),0 -3px 0 var(--o),2px 2px 0 var(--o),-2px -2px 0 var(--o),0 0 26px rgba(80,230,130,.8)}

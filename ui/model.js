@@ -68,7 +68,7 @@ function permsOf(sd, fit){
 function nextOf(v, me, foe, defending){
   if(v.over) return "";
   const st = v.stack || [];
-  if(st.length){ const c = (st[st.length - 1] || {}).card; return c && c.name ? c.name + " resolves" : "the stack resolves"; }
+  if(st.length){ const c = (st[st.length - 1] || {}).card; return c && c.name ? (ABIL.test(c.name) ? own(c.name.replace(ABIL, "")) + " ability" : c.name) + " resolves" : "the stack resolves"; }
   if(defending) return "Reaction step";
   const nx = {attack: (v.turnPlayer === me ? foe + " blocks" : "you block"), defend: "Reaction step", reaction: "Damage step",
     damage: "Resolution step", resolution: "the chain closes"}[v.step];
@@ -84,7 +84,8 @@ function nextOf(v, me, foe, defending){
   return "";
 }
 
-const lenClass = s => s.length > 30 ? " fit15" : s.length > 17 ? " fit17" : "";
+const lenClass = s => s.length > 20 ? " fit15" : s.length > 17 ? " fit17" : "";   /* fit15 is two lines (V6: "PLAY MAGE MASTER BOOT…") */
+const ABIL = / — (?:ability|hero power)$/, own = s => String(s) + (/s$/i.test(s) ? "’" : "’s");   /* "Flat Trackers’ ability" */
 
 const selI0 = (sel, selArs, hand) => { const u = selArs ? selArs.uid : sel && sel.from === "hand" ? sel.uid : null; return u == null ? -1 : hand.findIndex(x => x.card.uid === u); };
 
@@ -192,7 +193,7 @@ function model(v, ctx){
   const bout = (sd, seatIdx) => {
     const frac = sd.maxHp > 0 ? Math.max(0, Math.min(1, sd.hp / sd.maxHp)) : 0;
     /* J34 (tester 2026-12-05): who HOLDS PRIORITY (the seat the table waits on, `ctx.holder`) glows at its life bar */
-    return {life: sd.hp, frac, low: frac <= 0.25, turn: v.turnPlayer === seatIdx, prio: ctx.holder === seatIdx && !v.over, art: ctx.art[seatIdx], name: ctx.name(seatIdx),
+    return {life: sd.hp, frac, low: frac <= 0.25, turn: v.turnPlayer === seatIdx, prio: ctx.holder === seatIdx && !v.over, art: ctx.art[seatIdx], name: String(ctx.name(seatIdx)).split(" ")[0],   /* the bar holds one word: "Lyath Goldmane" broke it into two small lines */
       /* J160 (tester v8.83): the hero's marked status (`sides.marked`) is public and was never drawn */
       marked: !!sd.marked};
   };
@@ -338,7 +339,7 @@ function model(v, ctx){
   else if(ui.insp || ui.menu) primary = {label: "Close", close: true};
   else if(asked) primary = {label: "Your call", disabled: true};
   else if(pay){
-    primary = L({t: "payConfirm"}) == null ? {label: (pay.from === "prompt" ? "Pay for " : "Play ") + pay.card.name, act: {t: "payConfirm"}}
+    primary = L({t: "payConfirm"}) == null ? {label: (pay.from === "prompt" ? "Pay for " : ABIL.test(pay.card.name) ? "Use " : "Play ") + pay.card.name.replace(ABIL, ""), act: {t: "payConfirm"}}
       : ctx.excess && ctx.excess(null) ? {label: "Take one back", sub: "More than it costs", disabled: true}
       : {label: "Pitch " + Math.max(1, pay.need - have) + " more", disabled: true};
   } else if(pitchStep) primary = {label: "Done", pitchDone: true};   /* the order is the sheet's (local until sent) */
@@ -368,7 +369,8 @@ function model(v, ctx){
     else primary.hold = 1000;
   }
   /* J45: a pass-like primary (not the end phase's arsenal/pitch asks) says what comes next */
-  if(passLike && !arsStep && (primary.act.t === "pass" || primary.act.t === "endTurn")) primary.sub = "Next: " + nextOf(v, me, foe, defending);
+  if(passLike && !arsStep && (primary.act.t === "pass" || primary.act.t === "endTurn")) { primary.next = nextOf(v, me, foe, defending);
+    primary.sub = "Next: " + (primary.next.length > 32 ? primary.next.replace(/ resolves$/, "") : primary.next); }   /* a long name gives up its verb, not its end */
   if(primary.sub === "Next: ") delete primary.sub;
   primary.cls = lenClass(primary.label) + (primary.go ? " go" : primary.careful ? " careful" : "");
   /* J34: the primary breathes while the move is yours (your priority, an enabled primary) — the table's `.prio` */

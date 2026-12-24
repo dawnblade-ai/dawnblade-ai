@@ -109,11 +109,12 @@ function deskHand(tap, hold){
 }
 
 function Bout(p){
-  const [a, b] = p.m.bout, medal = p.m.medal, ta = K.useTick(a.life), tb = K.useTick(b.life);
+  const [a, b] = p.m.bout, medal = p.m.medal, ta = K.useTick(a.life), tb = K.useTick(b.life), hn = p.m.opp.handN, th = K.useTick(hn);
   const side = (s, cls, t) => html`
     <div class=${"side " + cls + (s.prio ? " prio" : "")} data-b=${"bout-" + cls}>
       <div class=${"por" + (s.turn ? " turn" : "")} style=${s.art ? "background-image:url(" + s.art + ")" + (cls === "opp" ? ";background-position:50% 14%" : "") : ""}>${p.onPor ? html`<i class="porhit" data-tap role="button" data-b=${"por-" + cls} aria-label=${cls === "you" ? "Your board" : "Their board"} aria-pressed=${p.page === cls} onClick=${p.onPor(cls)}></i>` : null}${s.marked ? html`<span class="mk" data-b=${"mark-" + cls} role="img" aria-label="Marked" title="Marked"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 0v5M8 11v5M0 8h5M11 8h5" stroke="currentColor" stroke-width="1.6"/></svg></span>` : null}</div>
       <div class="col"><div class=${"bar" + (s.low ? " low" : "")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i>${s.threat ? html`<i class="threat" data-b=${"threat-" + cls} style=${(cls === "opp" ? "right:" : "left:") + (s.threat.at * 100).toFixed(1) + "%;width:" + (s.threat.w * 100).toFixed(1) + "%"}></i>` : null}<i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
+      ${cls === "opp" ? html`<div class="hn" data-b="opp-hn" role="img" aria-label=${"Their hand: " + hn + (hn === 1 ? " card" : " cards")} title="Cards in their hand"><b key=${th.k} class=${th.cls.trim()}>${hn}</b></div>` : null}
       <div class=${"life" + (s.low ? " low" : "")} data-b="life"><span key=${t.k} class=${"lnum" + t.cls}>${s.life}</span><div class="pop" data-b="pop" style="opacity:0"></div></div>
     </div>`;
   return html`<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad" onClick=${p.onPad}>
@@ -156,7 +157,7 @@ function Stage(p){
     ${m.hit && m.hit.kind === "cost" ? html`<div class="hit" data-b="hit"><div class="lab">Cost</div>
       <div class="cost-coins">${Array.from({length: m.hit.need}, (_, i) => i < m.hit.have ? html`<span class="coin">1</span>` : html`<span class="coin off"></span>`)}</div>
       <div class=${"paid" + (m.hit.have < m.hit.need ? " short" : "")}>Paid ${Math.min(m.hit.have, m.hit.need)}/${m.hit.need}</div>
-      ${m.hit.tip ? html`<div class="tip" data-b="pay-tip">Tap a card in your hand to pitch it. The 1, 2 or 3 in its top-left corner is what it pays.</div>` : null}</div>` : null}
+      ${m.hit.tip ? html`<div class="tip" data-b="pay-tip">Tap a hand card to pitch it. It pays its top-left number.</div>` : null}</div>` : null}
     ${m.hit && m.hit.kind === "hit" ? html`<div class="hit" data-b="hit"><div class="lab" style=${m.hit.n === 0 ? "visibility:hidden" : undefined}>${m.hit.dealt ? "Dealt" : "Hit for"}</div>${m.hit.n === 0 ? html`<div class="n zero nohit">No hit</div>` : html`<div class="n">${m.hit.n}</div>`}
       ${m.hit.eq ? html`<div class="eq" data-b="eq"><span class="p">${m.hit.eq.p}</span>−<span class="d">${m.hit.eq.d}</span></div>` : null}</div>` : null}
   </section>`;
@@ -550,7 +551,7 @@ function Live(p){
   m.prompted = !!on.prompt;
   /* THE CROWDED TABLE (V5): once the story is told and the move is yours, the notices step back to single lines and the Coach speaks, in room nothing else uses */
   const told = !RT.rest || RT.rest.now(), n0 = m.you.perms.length + (m.you.mark ? 1 : 0), band = root.document.documentElement.getAttribute("data-band"), tall = band === "tall";
-  m.coach = told && !m.over && p.coach && CO.wordsOf ? CO.wordsOf(p.coach.call, m.primary.sub) : null; m.coachLog = p.coach && p.coach.log;
+  m.coach = told && !m.over && p.coach && CO.wordsOf ? CO.wordsOf(p.coach.call, m.primary.next || m.primary.sub) : null; m.coachLog = p.coach && p.coach.log;
   m.coachAt = m.coach ? CO.placeOf({sheet: !!(on.prompt || m.sheet), near: m.selUid != null || !!ui.ref || !!m.targets || !!m.routes || !!ui.note || m.pitchStep,
     busy: !!(m.chain || m.staged || m.rail || m.links.length || m.wall.length), roomy: tall && n0 <= (RT.fit || 0) / 2, perms: n0, tip: band === "compact" && !!(m.hit && m.hit.tip)}) : null;
   const back = told && ctx.holder === me && !m.over;

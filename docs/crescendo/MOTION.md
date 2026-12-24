@@ -410,6 +410,8 @@ One beat for everything a step changed on the board, after whatever caused it an
 | a counter or an ally's life moves | the permanent nudges |
 
 - **Words.** A notice goes up only for what no other notice of the step has named, in the feed's own sentence (`whyOf`). It goes up as the picture ends, so it never covers it.
+- **The word outlives the picture (v9.09, J216).** It holds to the end of the beat and stands 460 ms more over whatever comes next (`STAY`, `.cg-tag.stay`); the queue does not wait for it, the next change sweeps it, and a beat tapped away leaves none.
+- **Where it stands (J215).** Beside your own piles a picture stands inside your half, below the seam; raised over it, it lay on the cue that says whose move it is.
 - **The fail-safe.** A slot that waits shows itself after 6 s in CSS alone, whatever became of its beat. `--only change` holds the row to the engine's board every time the table comes to rest.
 - **Pace.** About 0.9 s a turn over the five drill games. Behind a queue (`accel`) its own feel times run at .6, unlike a hit's: it is news, not a blow.
 - **Frozen** cards and permanents wear ice and the word for as long as they are frozen (`ui/card.js`). It is a state, not a beat.

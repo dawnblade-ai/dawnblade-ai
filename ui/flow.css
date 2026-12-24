@@ -304,6 +304,8 @@ html[data-band=compact] .stage.fl .f4 .coin.die svg{width:72px;height:72px}
 .stage.fl .f7 .boutlit{position:absolute;left:0;right:0;top:0;height:var(--h-bout);z-index:var(--z-scrim);pointer-events:none}
 .stage.fl .f7 .blade{position:absolute;left:0;right:0;top:calc(38% + 2px);height:3px;z-index:73;background:linear-gradient(to right,transparent,#FFF6DA 14%,#fff 50%,#FFF6DA 86%,transparent);box-shadow:0 0 18px 4px rgba(242,198,110,.75),0 0 60px 14px rgba(242,198,110,.3)}
 .stage.fl .f7 .word{position:absolute;left:0;right:0;top:calc(38% - 94px);text-align:center;z-index:72}
+.stage.fl .f7 .word::before{content:"";position:absolute;z-index:-1;left:-50%;right:-50%;top:-60px;height:1100px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(5,8,10,0),rgba(5,8,10,.5) 60px,rgba(5,8,10,.5) 200px,rgba(5,8,10,.95) 300px)}   /* V6: the verdict is read, not the hand behind it (their names ran through "wins on life") */
 .stage.fl .f7 .word b{display:block;font:900 min(112px,28.5vw)/.84 var(--f-display);letter-spacing:.015em;text-transform:uppercase;
   background:linear-gradient(to bottom,#FFF0C4 0 22%,var(--brass-hi) 22% 55%,var(--brass) 55% 78%,var(--brass-lo));-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 4px 0 rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(242,198,110,.5))}
@@ -411,7 +413,7 @@ html[data-band=compact] .stage.fl .f9 .disc{top:-4px}
 .stage.fl .seat .lab{color:var(--ink-1)}
 .stage.fl .thread{width:36px;height:2px;background:repeating-linear-gradient(to right,var(--ink-2) 0 4px,transparent 4px 9px);margin-top:-22px;opacity:.7}
 .stage.fl .think{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + (var(--h-hub) - 32px) / 2);transform:translateX(-50%);z-index:var(--z-announce);height:32px;padding:0 14px;border-radius:16px;display:flex;align-items:center;gap:6px;white-space:nowrap;
-  background:rgba(8,11,13,.82);box-shadow:0 0 0 1.5px rgba(183,148,255,.55),var(--e2);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-0)}
+  font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-0)}
 .stage.fl .panel{position:absolute;left:var(--gut);right:var(--gut);bottom:14px;z-index:var(--z-sheet);border-radius:16px;background:var(--mat-3);box-shadow:var(--e4),0 1px 0 rgba(255,255,255,.08) inset;padding:20px 18px 14px}
 .stage.fl .panel h2{font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
 .stage.fl .panel p{font:var(--t-body);color:var(--ink-1);margin-top:8px}
