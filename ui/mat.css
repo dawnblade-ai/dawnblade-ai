@@ -6,20 +6,42 @@
    header reached the menu, the report and the concede sheets (v7.25's flow drive, F8). test/ui-sync.test.js holds it.
    Loaded AFTER tokens.css and the table sheet (it reuses the card object .cd, the bout, .sheet, .veil).
 
-   THE BOXES. A page is the area under the bout: Wp x Hp (393 x 604 at 393x660). A header HH = 44 (the page dots are 44-pt
-   taps), then the grid: 7 rows of cards lying on their sides (a cell is L wide x cw tall, L = 1.3966 cw), three columns.
-     cw  = min( (Hp - HH - 12 - gaps) / 7 ,  (Wp - 2 gut - 2 x 16) / (3 x 1.3966) )     gaps = 48 (32 at the compact band)
-     the free height becomes the row gaps in the ratio 1 : 2 (inside a group : between groups), capped at 82 px in all,
-     the grid then centres vertically; the free width becomes the two column gaps (space-between).
+   THE BOXES (v9.13). A page is the area under the bout. On it lies the CLOTH, the playmat: mw x mh, an edge of table showing all round
+   (never wider than 0.8 of its height: a real mat is 24 by 14 inches, and in a wide window it stays a mat). A header HH = 44 (the page
+   dots are 44-pt taps), then the grid: 7 rows of cards lying on their sides (a cell is L wide x cw tall, L = 1.3966 cw), three columns.
+     cw  = min( (mh - HH - 8 gr) / 7 ,  (mw - 4 gc) / (3 x 1.3966) )     gr, gc = the least gap down and across
+     THE SPACING RULE: whatever is left over is shared evenly (space-evenly), so down the mat every gap is the same and so is the margin
+     at each end; across it the same. Held at every phone size by tools/ui-mat-drive.js.
    Container units (cqw / cqh) read the page itself, so a mat is exact wherever the pager puts it. The custom properties are
    declared on .mb, a CHILD of the container (a container's own cq units resolve against its parent).
    ========================================================================== */
-.mat-page{container-type:size;position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
-  --c:var(--you);--sd:1;padding-bottom:max(14px,env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(to right,rgba(255,255,255,.018),transparent 38%)}
-.mat-page.opp{--c:var(--opp);--sd:-1;background:linear-gradient(to left,rgba(255,255,255,.018),transparent 38%)}
-/* the stitched seam on the edge that faces the table (yours: the right edge; theirs: the left) */
-.mat-page.you::after,.mat-page.opp::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(255,255,255,.07);pointer-events:none}
-.mat-page.you::after{right:0}.mat-page.opp::after{left:0}
+.mat-page{container-type:size;position:relative;width:100%;height:100%;overflow:hidden;--c:var(--you);--sd:1;--turn:90deg}
+.mat-page.opp{--c:var(--opp);--sd:-1;--turn:-90deg}
+
+/* ---- the cloth: the hero's playmat, lying on the table and facing its owner ---- */
+.mat-page .cloth{--edge:5px;--gr:8px;--gc:10px;
+  --mh:calc(100cqh - var(--edge) - max(var(--edge),var(--safe-b)));--mw:min(calc(100cqw - 2 * var(--edge)),calc(var(--mh) * .8));
+  --cw:min(calc((var(--mh) - 44px - 8 * var(--gr)) / 7),calc((var(--mw) - 4 * var(--gc)) / 4.1898));--L:calc(var(--cw) * 1.3966);
+  position:absolute;top:var(--edge);left:calc((100cqw - var(--mw)) / 2);width:var(--mw);height:var(--mh);display:flex;flex-direction:column;
+  border-radius:14px;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.6)}
+html[data-band="compact"] .mat-page .cloth{--edge:3px;--gr:7px}
+.mat-page .under{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--mat-0);pointer-events:none}
+/* the art: a landscape picture mh long and mw high, as it was printed, then turned with the cards. --bw is the card's width on the cloth:
+   the least that lets the card's art window (.84 of its width, .13 to .6 of its height) cover the mat; the face sits .175 down from the
+   mat's far edge, in the strip between Head and Graveyard, as near to that as the window allows */
+.mat-page .cart{--bw:max(calc(var(--mh) * 1.19),calc(var(--mw) * 1.8));--bh:calc(var(--bw) * 1.3974);
+  position:absolute;left:50%;top:50%;width:var(--mh);height:var(--mw);transform:translate(-50%,-50%) rotate(var(--turn));
+  background-repeat:no-repeat;background-size:var(--bw) var(--bh);
+  background-position:50% calc(-1 * clamp(var(--bh) * .13,var(--bh) * var(--face) - var(--mw) * .175,var(--bh) * .6 - var(--mw)));
+  opacity:.48}   /* brighter on its owner's turn; the change is eased beside the duel's, ui/table.css */
+.mat-page.turn .cart{opacity:.62}
+/* the light: strongest on the far edge, where the face is; the header's strip and the owner's edge go dark, so the words and the empty zones read */
+.mat-page .shade{--far:to left;position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,12,14,.84) 44px,transparent 120px),
+  linear-gradient(to top,rgba(8,12,14,.7),transparent 96px),linear-gradient(var(--far),transparent 34%,rgba(8,12,14,.66) 100%)}
+.mat-page.opp .shade{--far:to right}
+/* the stitched hem */
+.mat-page .hem{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 46%,transparent)}
+.mat-page .hem::after{content:"";position:absolute;inset:4px;border-radius:10px;border:1px dashed rgba(255,255,255,.16)}
 
 /* ---- the header: one line, 44 high ---- */
 .mat-page .mh{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--gut);position:relative;z-index:2}
@@ -29,33 +51,25 @@
 .mat-page .mn b{font-weight:600;color:var(--ink-0)}
 .mat-page .dots{display:flex;flex:none;margin-right:calc(var(--gut) * -1)}
 .mat-page .dot{width:44px;height:44px;display:grid;place-items:center;position:relative}
-.mat-page .dot i{display:block;width:8px;height:8px;border-radius:50%;background:var(--rail);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mat-page .dot i{display:block;width:8px;height:8px;border-radius:50%;background:var(--ink-2)}
 .mat-page .dot.on i{width:10px;height:10px;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 70%,transparent)}
 .mat-page .dot.d-table i{border-radius:2px}
 .mat-page .dot.pressed i{transform:scale(1.4)}
 
-/* ---- the body and the grid ---- */
-.mat-page .mb{flex:1;min-height:0;display:grid;align-items:center;
-  --gt:48px;--gap:16px;
-  --cw:min(calc((100cqh - 44px - 12px - var(--gt)) / 7), calc((100cqw - 2 * var(--gut) - 2 * var(--gap)) / 4.1898));
-  --L:calc(var(--cw) * 1.3966)}
-html[data-band="compact"] .mat-page .mb{--gt:32px}
-.mat-page .mg{display:grid;justify-content:space-between;padding:0 var(--gut);
-  height:min(calc(100cqh - 44px - 12px), calc(7 * var(--cw) + 82px));
-  grid-template-columns:repeat(3,var(--L));
-  grid-template-rows:var(--cw) minmax(0,1fr) var(--cw) minmax(0,2fr) var(--cw) minmax(0,1fr) var(--cw) minmax(0,1fr) var(--cw) minmax(0,2fr) var(--cw) minmax(0,1fr) var(--cw)}
+/* ---- the body and the grid: the free room is shared evenly, edges and all ---- */
+.mat-page .mb{flex:1;min-height:0;position:relative}
+.mat-page .mg{height:100%;display:grid;grid-template-columns:repeat(3,var(--L));grid-template-rows:repeat(7,var(--cw));place-content:space-evenly}
 
 /* ---- a zone: the brass hairline outline of the printed mat, a card inside it ---- */
 .mat-page .mz{position:relative;min-width:0;width:var(--L);height:var(--cw)}
-.mat-page .mz::before{content:"";position:absolute;inset:-3px;border-radius:7px;border:1px solid rgba(216,162,62,.42);pointer-events:none}
-.mat-page .mz.occ::before{border-color:rgba(216,162,62,.26)}
-.mat-page .zl{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--brass);opacity:.72;white-space:nowrap}
+.mat-page .mz::before{content:"";position:absolute;inset:-2px;border-radius:6px;border:1px solid rgba(216,162,62,.5);background:rgba(8,12,14,.5);pointer-events:none}
+.mat-page .mz.occ::before{border-color:rgba(216,162,62,.3);background:none}
+.mat-page .zl{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--brass-hi);opacity:.86;white-space:nowrap}
 .mat-page .zl.hn{font:var(--t-title);font-size:18px;line-height:20px;letter-spacing:.04em;color:var(--ink-1);opacity:.9}
 .mat-page .zl.hn small{font:var(--t-label);letter-spacing:var(--track-caps);color:var(--brass);opacity:.8}
 /* the visible card: L wide x cw tall; the card itself (portrait, cw wide) is turned 90 degrees about its centre */
 .mat-page .mc{position:absolute;inset:0}
-.mat-page .mc .cd{--w:var(--cw);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);border-radius:calc(var(--cw)*.05);box-shadow:var(--e1),inset 0 0 0 1px var(--card-edge)}
-.mat-page.opp .mc .cd{transform:translate(-50%,-50%) rotate(-90deg)}
+.mat-page .mc .cd{--w:var(--cw);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--turn));border-radius:calc(var(--cw)*.05);box-shadow:var(--e2),inset 0 0 0 1px var(--card-edge)}
 .mat-page .mc .cd .cname{font-size:11px}
 /* a spent card (a used weapon, a tapped hero) turns out of line to read upright, scaled to fit its zone (Q27): 0.716 x cw wide, cw tall */
 .mat-page .mc.spent .cd,.mat-page.opp .mc.spent .cd{transform:translate(-50%,-50%) scale(.716)}
@@ -78,10 +92,13 @@ html[data-band="compact"] .mat-page .mb{--gt:32px}
 .mat-page .vis .st.def{clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);padding-bottom:3px}
 .mat-page .cnt{position:absolute;z-index:7;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--mat-0);color:var(--ink-0);font:var(--t-stamp);display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--rail),0 1px 3px #000}
 .mat-page.you .cnt{right:-4px;bottom:-4px}.mat-page.opp .cnt{left:-4px;top:-4px}
+.mat-page.opp .cnt.xn{top:auto;bottom:-4px}
 .mat-page .cnt.xn{border-radius:0;background:var(--brass);color:var(--ink-inv);box-shadow:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);padding:0 7px}
-.mat-page .fd{position:absolute;z-index:7;right:6px;bottom:-3px;height:18px;padding:0 6px;border-radius:9px;background:var(--you);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px #000}
-.mat-page .ctrs{position:absolute;z-index:7;left:3px;top:-9px;display:flex;gap:3px}
-.mat-page.opp .ctrs{left:auto;right:3px;top:auto;bottom:-9px}
+/* the tags stand clear of every number: "Face down" and "Agents" just outside their card, on the side where no zone is; counters in a column at the
+   edge that faces the table, where a card lying on its side prints nothing */
+.mat-page .fd{position:absolute;z-index:7;left:50%;top:-18px;transform:translateX(-50%);height:18px;padding:0 6px;border-radius:9px;background:var(--you);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px #000}
+.mat-page .ctrs{position:absolute;z-index:7;right:-4px;top:-4px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.mat-page.opp .ctrs{right:auto;left:-4px;align-items:flex-start}
 .mat-page .ctr{height:18px;padding:0 6px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px #000}
 
 /* the soul, tucked under the hero toward the table (the hero paints over it) */
@@ -89,10 +106,9 @@ html[data-band="compact"] .mat-page .mb{--gt:32px}
 .mat-page .z-soul::before{display:none}
 .mat-page .z-hero{z-index:1}
 /* the brood (J55): Arakni's Agents beside her, a stack and a count; the one she is now, ringed */
-.mat-page .z-brood .zl.bl{position:absolute;inset:auto;opacity:1;z-index:7;left:50%;transform:translateX(-50%);top:-9px;height:18px;padding:0 6px;border-radius:9px;background:var(--mat-0);color:var(--ink-1);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 0 0 1px var(--rail)}
-.mat-page.opp .z-brood .zl.bl{top:auto;bottom:-9px}
+.mat-page .z-brood .zl.bl{position:absolute;inset:auto;opacity:1;z-index:7;left:0;bottom:-18px;height:18px;padding:0 6px;border-radius:9px;background:var(--mat-0);color:var(--ink-1);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 0 0 1px var(--rail)}
+.mat-page.opp .z-brood .zl.bl{left:auto;right:0;bottom:auto;top:-18px}
 .mat-page .z-brood.now .mc.ring .cd{box-shadow:var(--e2),0 0 0 2px var(--brass),inset 0 0 0 1px var(--card-edge)}
-.mat-page .mz.z-weapon,.mat-page .mz.z-weapon2,.mat-page .mz.z-hero,.mat-page .mz.z-arsenal{}
 .mat-page .mz[data-tap]{cursor:pointer}
 .mat-page .mz.pressed .mc{transform:scale(.97)}
 

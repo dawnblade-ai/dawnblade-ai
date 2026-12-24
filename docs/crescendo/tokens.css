@@ -196,7 +196,7 @@
     --cw-glimpse: 190px; --ch-glimpse: 265px;   /* SCREENS-TABLE 14 (CEO ruling 2026-11-27): it must clear the tray */
     --cw-glimpse-pitch: 80px; --ch-glimpse-pitch: 112px;
     --stamp: 18px;
-    --bout-portrait: 32px; --bout-bar-w: 90px; --bout-bar-h: 12px;
+    --bout-portrait: 32px; --bout-bar-w: calc(90px - max(0px, (375px - 100vw) / 2)); --bout-bar-h: 12px;   /* under 375 (the 360 px Androids) the bars give the width, never the numbers (v9.13) */
     --bout-life-w: 36px; --bout-medal-w: 42px; --bout-medal-h: 46px;
     --btn-h: 48px; --btn-min-w: 156px;
     --t-life: 800 30px/30px var(--f-display);
@@ -219,7 +219,7 @@
     --cw-glimpse: 262px; --ch-glimpse: 366px;
     --cw-glimpse-pitch: 104px; --ch-glimpse-pitch: 145px;
     --stamp: 22px;
-    --bout-portrait: 40px; --bout-bar-w: 98px; --bout-bar-h: 16px;
+    --bout-portrait: 40px; --bout-bar-w: calc(98px - max(0px, (430px - 100vw) / 2)); --bout-bar-h: 16px;   /* 414 to 429: the same */
     --bout-life-w: 42px; --bout-medal-w: 50px; --bout-medal-h: 54px;
     --btn-h: 54px; --btn-min-w: 192px;
     --t-life: 800 38px/38px var(--f-display);

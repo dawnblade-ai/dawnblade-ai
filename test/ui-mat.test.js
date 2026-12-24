@@ -226,6 +226,27 @@ test("every box name a mat draws is mat-<who>-*, so the drives and the director'
   assert.match(src, /"mat-" \+ m\.who/);
 });
 
+/* THE PLAYMAT (user, 2026-12-24): the hero's faded art under the board, turned to face its owner, the face in the open strip. The boxes at every
+   phone size are tools/ui-mat-drive.js's; here: whose picture, which way it is turned, and that no hero is left without his place on it. */
+test("the playmat: each board wears its own hero's art, the large printing over the small one, turned with the cards", () => {
+  const heroes = env.HEROES.map(h => h.k);
+  assert.deepStrictEqual(heroes.filter(k => !(M.FACE[k] > .13 && M.FACE[k] < .4)), [], "a hero of the format whose face was never placed (ui/mat.js FACE: measure it on the card)");
+  assert.deepStrictEqual(Object.keys(M.FACE).filter(k => !heroes.includes(k)), [], "a face for a hero who is not in the format");
+  const st = deal("boltyn", "viserai", "4"), art = "https://x/media/cards/normal/SBL001.webp";
+  const m = modelOf(st, 0, { art });
+  assert.deepStrictEqual(m.cloth, { art, big: "https://x/media/cards/large/SBL001.webp", face: M.FACE.boltyn });
+  assert.strictEqual(modelOf(st, 0, { art, home: false }).cloth.face, M.clothOf("nobody", art).face, "another face of the hero (an Agent) is laid at the usual height");
+  assert.strictEqual(modelOf(st, 0, {}).cloth, null, "no picture, no cloth");
+  assert.strictEqual(M.clothOf("kayo", "data:x").big, "data:x", "a picture from elsewhere is itself");
+  assert.deepStrictEqual([0, 1].map(i => modelOf(st, i, { art }).turn), [0, 1].map(i => st.turnPlayer === i), "the mat of whoever's turn it is burns brighter");
+  const css = read("ui/mat.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.mat-page\{[^}]*--turn:90deg/); assert.match(css, /\.mat-page\.opp\{[^}]*--turn:-90deg/);
+  assert.match(css, /\.mat-page \.cart\{[^}]*rotate\(var\(--turn\)\)/, "the art turns by the seat's own quarter turn");
+  assert.match(css, /\.mat-page \.mc \.cd\{[^}]*rotate\(var\(--turn\)\)/, "and so does every card on it: one number for both");
+  assert.match(css, /\.mat-page \.mg\{[^}]*place-content:space-evenly/, "the free room is shared evenly, edges included");
+  assert.match(read("ui/table.js"), /art: ctx\.art\[who\]/, "the table hands each board its own seat's picture");
+});
+
 test("a rendered mat has no data-uid and every cell in its grid place (where preact-render-to-string resolves)", t => {
   let h, htm, render;
   try { ({ h } = require("preact")); htm = require("htm"); render = require("preact-render-to-string"); render = render.render || render; } catch(e){ return; }   /* the repo keeps zero deps: asserted on the source above */
@@ -240,8 +261,8 @@ test("a rendered mat has no data-uid and every cell in its grid place (where pre
     assert.ok(!/data-uid/.test(out), "a data-uid in the rendered mat");
     assert.ok(/data-muid/.test(out));
     cellsOf(m).concat(["hero"]).forEach(k => {
-      const g = RM.place(k, m.who), re = new RegExp('data-b="mat-' + m.who + "-" + k + '"[^>]*grid-column:' + (g.col + 1) + ";grid-row:" + (2 * g.row + 1));
-      assert.ok(re.test(out), `${m.who} ${k} is not at column ${g.col + 1}, row ${2 * g.row + 1}`);
+      const g = RM.place(k, m.who), re = new RegExp('data-b="mat-' + m.who + "-" + k + '"[^>]*grid-column:' + (g.col + 1) + ";grid-row:" + (g.row + 1) + '"');
+      assert.ok(re.test(out), `${m.who} ${k} is not at column ${g.col + 1}, row ${g.row + 1}`);
     });
   });
   delete global.self;

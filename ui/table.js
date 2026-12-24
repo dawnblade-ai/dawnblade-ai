@@ -380,7 +380,7 @@ function Live(p){
     const asked = SH.sheetOf(v0, {seat: me, legal: L, coach});
     /* THE MAT PAGES (ui/mat.js): both boards modelled from this one view, once per change, so a pan mounts nothing */
     if(root.DawnUIMat && root.DawnUIMat.model){
-      const mctx = who => ({viewer: me, markCard: ctx.markCard, game: {slotOf: game.slotOf, gearDef: game.gearDef}, pow: uid => { const e = J.effPowerNow(state, who, uid, "weapon"); return e ? e.power : null; }, hero: s.heroCard ? s.heroCard(who) : null, name: ctx.name(who),
+      const mctx = who => ({viewer: me, markCard: ctx.markCard, game: {slotOf: game.slotOf, gearDef: game.gearDef}, pow: uid => { const e = J.effPowerNow(state, who, uid, "weapon"); return e ? e.power : null; }, hero: s.heroCard ? s.heroCard(who) : null, art: ctx.art[who], home: !MD.formOf(state, who), name: ctx.name(who),
         brood: (() => { try { return J.agentsNow ? J.agentsNow(state, who) : null; } catch(e){ return null; } })()});
       try { m0.mats = {you: root.DawnUIMat.model(v0, me, mctx(me)), opp: root.DawnUIMat.model(v0, 1 - me, mctx(1 - me))}; } catch(e){ m0.mats = null; }
     }

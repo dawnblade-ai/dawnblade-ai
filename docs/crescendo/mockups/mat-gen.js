@@ -54,7 +54,7 @@ function stock(st, seat, zone, n, pick) {
   const sides = st.sides.slice(); sides[seat] = sd; return { ...st, sides };
 }
 const heroCard = (d, i) => ({ uid: "hero" + i, name: first(d.names[i]), img: d.art[i], ty: ["Hero"], tx: "", pitch: 0, cost: null, power: null, def: null, kw: [], gkw: [] });
-const mdl = (st, d, seat, owner) => M.model(env.DawnView.view(st, seat), owner, { viewer: seat, game: GAME, hero: heroCard(d, owner), name: first(d.names[owner]) });
+const mdl = (st, d, seat, owner) => M.model(env.DawnView.view(st, seat), owner, { viewer: seat, game: GAME, hero: heroCard(d, owner), art: d.art[owner], name: first(d.names[owner]) });
 const render = (m, page) => renderToString(h(M.Mat, { m, on: {}, page }));
 
 /* ---------- the page furniture (the bout, the table page) copied from the table mockups so a mat is judged beside them ---------- */
