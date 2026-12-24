@@ -556,7 +556,7 @@ async function runStates(pw, browser, engine, vp, opts){
             const m = await P.evaluate(id => { const b = document.querySelector('[data-b="' + id + '"]'); if(!b) return null; const r = document.createRange(); r.selectNodeContents(b);
               const g = r.getBoundingClientRect(), k = b.getBoundingClientRect(); return { dx: (g.left + g.width / 2) - (k.left + k.width / 2), dy: (g.top + g.height / 2) - (k.top + k.height / 2) }; }, id);
             ask(m && Math.abs(m.dx) <= 2 && Math.abs(m.dy) <= 2, "J60: the " + id + " glyph is off-centre " + JSON.stringify(m)); }
-          if(b0){ await P.locator('[data-b="ord-right"]').click(); await P.waitForTimeout(120);
+          if(b0){ await P.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2); await P.mouse.down(); await P.waitForTimeout(40); await P.mouse.up(); await P.waitForTimeout(120);   /* at its place, as the card above: no wait for "stable" */
             const o1 = await order(), want = o0.slice(); want[0] = o0[1]; want[1] = o0[0];
             ask(JSON.stringify(o1) === JSON.stringify(want), `J36: the right arrow made ${JSON.stringify(o1)}, want ${JSON.stringify(want)}`);
             ask(await P.locator(".peek .reason").count() === 1 && await P.locator('[data-b="ord-left"]').count() === 1, "J36: a move dropped the refusal plate");
