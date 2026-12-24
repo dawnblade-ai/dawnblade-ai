@@ -385,11 +385,27 @@ visit stays inside `test/weight.test.js` · it works with reduced motion and wit
 | V5 ✅ v9.08 | **The crowded table.** The LAYOUT idea (user, 2026-12-19): with the Coach on, its card and the newest notice cover the foe's board. Measure how much, then fold them into two icons with an unread dot, or move the Coach's card next to your hand | minimize | the foe's board is visible while you decide | opus · medium |
 | V6 ✅ v9.09 | **The match-up look-back.** Screenshot census: every hero once on each side, six fixed moments each (opening, a payment, a wall of blocks, a hit, a busy board, the result; `probes/census.js` on this branch does the first five and flags cut words, dead pictures and broken rules: all 17 heroes were clean at 390x699 and 375x548 on v8.99), read as contact sheets; fix the worst five | all three | no hero looks worse than another | — |
 | V7 ✅ v9.10 | **Speed.** First card on screen, tap to first response, and frame times on a slowed phone (4x) at the busiest boards; cut the worst (known: the first swipe of a match stalls 45 ms in Chromium, about 117 ms in WebKit, while the side pages are built). Pros: a two-tap turn where the rules allow it (auto pitch + hold "tap" today); ask what else slows them | optimize | faster first game, no stutter late in a long one | opus · medium |
-| V8 | **Outside the match.** Title, hero select, Review and result with the same care: one contact sheet, one critic pass, one release | maximize | the first ten seconds look like the game does | sonnet · medium |
+| V8 ✅ v9.12 | **Outside the match.** Title, hero select, Review and result with the same care: one contact sheet, one critic pass, one release | maximize | the first ten seconds look like the game does | sonnet · medium |
 
 **CADENCE:** one step a thread, V2 first. A report from the user goes before the step. Every third release is a look-back at the last three (shots,
 three sizes) and asks Gemini for a REGRESSION round. After V4, ask the user which of V5 to V8 they want first: it is their eye the chapter serves.
 **OPEN TO THE USER (defaults taken):** notices stay 4 s, 4 at once · auto pitch, auto pass and "All card art" (about 25 MB) are off until chosen.
+
+## PART 9 — THE STRANGER'S FIRST HOUR (a PROPOSAL, CEO, 2026-12-24, at v9.12; the user has not chosen)
+
+The visual chapter made the match clear to someone who watches it. This one asks whether someone who has never met it stays. The five steps come from the
+IDEAS list and the tester's reports, not from new invention; each is one release, UI only.
+
+| # | step | what the player gets | from | model · effort |
+|---|---|---|---|---|
+| W1 | **The look-back** over v9.08 to v9.12 and its leftovers (QUEUE.md HANDOFF 197). Needs no choice | five releases that do not undo each other | cadence | opus · high |
+| W2 | **The sound of a match**: a defeat that does not sound like a win, a chain whose hits rise link by link, a tap that never sounds twice the same | you can hear how the game goes | J97 | opus · medium |
+| W3 | **The first five minutes**: a tutorial tip stops the foe's clock, points once at a card's four corners; a key for the symbols | nobody loses the thread in the first turn | J111 J114 | opus · high |
+| W4 | **Try it again**: from the Review, sit back down at the choice that cost the most and play it the other way | a loss teaches something in one tap | the ideas list | opus · high |
+| W5 | **The wide window**: title, menus and result laid out for a computer and a tablet, not a phone in the middle | it looks made for the screen it is on | R6, the tablet idea | opus · medium |
+| W6 | **The finish round**: Gemini's FINISH REPORT, the last fixes, and the user's word on showing strangers | a date | PART 1 | opus · high |
+
+**Instead, on the user's word:** "go multiplayer" opens D1/D2 (PART 5, WEEK 2: design first, nothing launches).
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
@@ -427,3 +443,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-24 (CEO, V5 ✅ v9.08): the Coach stands beside your hand in one of four places, not behind an icon: the call is the lesson and is read without a tap; the notices step back to lines once the move is yours. Next by the table: V6 at opus high (it carries the look-back, J215, J216 and the foe's hand count), then V7, V8; the user may reorder.
 2026-12-24 (CEO, V6 ✅ v9.09): about 300 shots of 17 heroes read as sheets; the worst were not looks but words: damage named the wrong card, questions asked in the engine's words. J215 J216 fixed, the foe's hand is a number, the R36 rows closed. Next by the table: V7 speed, at opus high while the budget has room, then V8; the user may reorder.
 2026-12-24 (CEO, V7 ✅ v9.10): the title comes before the engine (4G 1.7 → 0.9 s), a first visit downloads the game once (2.8 → 1.4 MB), the first swipe does not stall (Chromium only: WebKit never did), and the Speed setting reaches the computer's thinking time. The user is asked about comment-free copies (1.4 → 0.6 MB), which bends "no build step"; default no. Next: V8 at opus high, then the look-back over v9.08 to v9.11 and a new chapter.
+2026-12-24 (CEO, V8 ✅ v9.12): the result wears the face and the light of whoever won, the pad opens with the game as a line, the Review shows cards and how much a choice weighed. The visual plan is done. Next: the look-back, then PART 9, which is a proposal: the user picks or reorders.
