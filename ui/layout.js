@@ -84,7 +84,7 @@ function create(stage, me, remembered){
     const side = `.side.${who(seat)}`;
     switch(name){
       /* the hit's shake: the page that shows (the table's world, or the mat that lies over it): every page shakes alike, the hub and the bout stay */
-      case "world": { const pg = L.offscreen && L.offscreen() ? q(".pg:not([inert]) > .mat-page") || q(".pg:not([inert])") : null; return pg || q(".world"); }
+      case "world": { const pg = L.offscreen && L.offscreen() ? q(".pg[data-on] > .mat-page") || q(".pg[data-on]") : null; return pg || q(".world"); }
       case "flash": return q(`${side} .bar .flash`);
       case "ghost": return q(`${side} .bar .ghost`);
       case "fill": return q(`${side} .bar .fill`);

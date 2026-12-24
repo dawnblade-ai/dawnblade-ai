@@ -147,13 +147,22 @@ test("makePager: a finger that lands on a settling track freezes it where it is,
   assert.strictEqual(r.tr.anims.length, 2);
 });
 
-/* V7: `inert` restyles everything inside the page it lands on, so it is written when the track RESTS, never as the slide begins */
-test("makePager: only the page that shows is live, and that is settled after the slide, not during it", () => {
+/* V7: `inert` restyles everything inside the page it lands on, so the page left behind is sealed when the track RESTS. The page that arrives is open
+   from the first frame: the table comes home by itself when a decision opens, and a press on the hand mid-slide must find the hand (tools/ui-chaos.js, v9.10) */
+test("makePager: the page that arrives is live at once, the page left behind is sealed after the slide, not during it", () => {
   const r = rig({animate: true}), kids = r.tr.children, live = () => kids.filter(e => !e.hasAttribute("inert")).map(e => e.id).join(), read = () => kids.filter(e => e.a["aria-hidden"] !== "true").map(e => e.id).join();
   assert.strictEqual(live(), "table"); assert.strictEqual(read(), "table");
-  r.key("ArrowLeft"); assert.strictEqual(live(), "table", "nothing is restyled while the track moves");
+  r.key("ArrowLeft"); assert.strictEqual(live(), "you,table", "the table is not sealed while the track moves; your board is open already");
+  assert.strictEqual(kids.filter(e => e.hasAttribute("data-on")).map(e => e.id).join(), "you", "one page is the chosen one, from the start");
   r.tr.anims[0].onfinish(); assert.strictEqual(live(), "you"); assert.strictEqual(read(), "you");
   r.key("ArrowRight"); r.key("ArrowRight"); r.tr.anims[r.tr.anims.length - 1].onfinish(); assert.strictEqual(live(), "opp");
+});
+test("makePager: a finger that stops a slide on its last pixel still settles it, so no page stays sealed", () => {
+  const r = rig({animate: true}), kids = r.tr.children, live = () => kids.filter(e => !e.hasAttribute("inert")).map(e => e.id).join();
+  r.key("ArrowLeft"); r.tr.anims[0].onfinish(); assert.strictEqual(live(), "you");
+  r.key("ArrowRight"); r.tr.mid = 0;                    /* home is reached, the browser has not said so yet */
+  r.L.pointerdown(r.ev("pointerdown", 200, 300)); r.tr.mid = null; r.L.pointerup(r.ev("pointerup", 200, 300));
+  assert.strictEqual(live(), "table"); assert.strictEqual(r.pg.g.moving, false); assert.strictEqual(r.pg.g.anim, null);
 });
 /* V7: a grid measures its items at one size and lays them out at another; a mat page is a size container, so as grid items both hidden
    boards were laid out from nothing on every layout of the page */
@@ -282,7 +291,7 @@ test("layout: while a mat page shows, a table box answers off the layer (no flig
 test("layout: the shake moves the page that shows (the mat over the table), the world otherwise", () => {
   const marks = {world: {n: "world"}, mat: {n: "mat"}};
   const stage = {getBoundingClientRect: () => ({left: 0, top: 0, width: W, height: 660}), clientWidth: W,
-    querySelector: sel => sel === ".world" ? marks.world : sel === ".pg:not([inert]) > .mat-page" ? marks.mat : null};
+    querySelector: sel => sel === ".world" ? marks.world : sel === ".pg[data-on] > .mat-page" ? marks.mat : null};
   const L = Layout.create(() => stage, 0, new Map());
   assert.strictEqual(L.el("world"), marks.world);
   L.offscreen = () => true;

@@ -52,8 +52,11 @@ function makePager(o){
   const pose = x => { if(g.tr) g.tr.style.transform = x ? T(x) : ""; };
   const nowX = () => { try { const t = R.getComputedStyle(g.tr).transform; return !t || t === "none" ? 0 : new R.DOMMatrix(t).m41; } catch(e){ return restX(g.i, W()); } };
   const tokenMs = () => { try { const v = parseFloat(R.getComputedStyle(doc.documentElement).getPropertyValue("--m-std")); if(v > 0) g.ms = v; } catch(e){} };
-  /* only the page that shows answers a finger, a key or a reader. Set when the track RESTS, never as the page is chosen (V7): `inert` restyles
-     everything inside the page it lands on, and that stall fell on the first frames of the slide. A tap on a moving track grabs the track. */
+  /* only the page that shows answers a finger, a key or a reader. The page left behind is sealed when the track RESTS (V7): `inert` restyles
+     everything inside the page it lands on, and that stall fell on the first frames of the slide. The page that ARRIVES opens as it is chosen:
+     the table comes home by itself when a decision opens, and a press on the hand in that quarter second must find the hand. */
+  const open = () => { [].forEach.call((g.tr && g.tr.children) || [], (e, i) => { if(i !== g.i){ e.removeAttribute("data-on"); return; }
+    e.setAttribute("data-on", ""); if(e.hasAttribute("inert")){ e.removeAttribute("inert"); e.removeAttribute("aria-hidden"); } }); };   /* data-on: the page chosen, from the first frame of the slide (ui/layout.js "world") */
   const seal = () => { [].forEach.call((g.tr && g.tr.children) || [], (e, i) => { const off = i !== g.i;
     if(e.hasAttribute("inert") !== off){ if(off) e.setAttribute("inert", ""); else e.removeAttribute("inert"); }
     if(off) e.setAttribute("aria-hidden", "true"); else e.removeAttribute("aria-hidden"); }); };
@@ -63,7 +66,7 @@ function makePager(o){
   function go(id, how){
     const i = PAGES.indexOf(id); if(i < 0) return;
     const w = W(), from = g.tr ? nowX() : 0, to = restX(i, w), changed = g.page !== id;
-    stop(); g.i = i; g.page = id; g.moving = true;
+    stop(); g.i = i; g.page = id; g.moving = true; open();
     if(changed) o.onPage(id, how || "go");
     if(!g.tr || Math.abs(from - to) < .5){ pose(to); done(); return; }
     g.tr.style.willChange = "transform";
@@ -82,9 +85,9 @@ function makePager(o){
   /* ---- the finger ---- */
   const down = e => {
     if(o.off() || (e.pointerType === "mouse" && e.button !== 0) || (e.target.closest && e.target.closest(".handrow"))) return;
-    let x0 = restX(g.i, W());
+    let x0 = restX(g.i, W()); const held = !!g.anim;   /* a slide that was stopped is always settled by the lift, even one stopped on its last pixel: only `done` seals */
     if(g.anim){ x0 = nowX(); stop(); pose(x0); g.moving = false; }
-    g.ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, x0, froze: x0 !== restX(g.i, W()), s: [[e.timeStamp, e.clientX]]};
+    g.ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, x0, froze: held || x0 !== restX(g.i, W()), s: [[e.timeStamp, e.clientX]]};
   };
   const move = e => {
     const p = g.ptr; if(!p || e.pointerId !== p.id) return;
@@ -147,7 +150,7 @@ function makePager(o){
     if(!el) return;
     g.tr.style.setProperty("--pg-n", String(PAGES.length)); g.tr.style.setProperty("--pg-home", String(HOME_I));
     ON.forEach(a => el.addEventListener(a[0], a[1], a[2])); WIN.forEach(a => R.addEventListener(a[0], a[1], a[2]));
-    pose(restX(g.i, W())); seal();
+    pose(restX(g.i, W())); open(); seal();
   }
   R.addEventListener("keydown", key); R.addEventListener("resize", resize);
   return {g, go, step, ref, dispose(){ stop(); ref(null); R.removeEventListener("keydown", key); R.removeEventListener("resize", resize); R.clearTimeout(g.wt); },

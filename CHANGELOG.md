@@ -4,7 +4,7 @@ Measured on a browser slowed to a quarter of its speed, before and after, the mi
 
 - **The title comes first.** The whole game used to arrive before the first word did. On 4G the title is up in 0.9 seconds (it was 1.7), on 3G in 4.7 (8.5), on a very slow line in 18 (33). The engine follows behind it. Tap a hero before it is here and "Shuffling up the decks…" waits for you, with a Back button, then deals.
 - **A first visit downloads the game once.** Storing it for offline play used to fetch every file a second time: 2.8 MB, now 1.4 MB.
-- **The first swipe does not stall.** Turning the page or pressing the big button made the browser lay out both boards from nothing. The worst frame of a swipe went from 67-117 thousandths of a second to 17, and of End turn from 267 to 33 (Chromium; Safari's engine never had this one, so an iPhone may feel no difference in the swipe).
+- **The first swipe does not stall.** Turning the page or pressing the big button made the browser lay out both boards from nothing. The worst frame of a swipe went from 50-117 thousandths of a second to 17, of the table coming back by itself from 55 to 20, and of End turn from 267 to 33 (Chromium; Safari's engine never had this one, so an iPhone may feel no difference in the swipe).
 - **The Speed setting reaches the computer.** Quick and Instant shortened the pictures but not its thinking time. At Instant four turns take 18 seconds instead of 37, at Quick three take 22 instead of 29. Standard is as it was, and every picture still finishes before the next move.
 - **The Review loads when you open it,** and says so if there is no connection.
 - `tools/ui-early-drive.js` and `test/ui-early.test.js` hold the early title; `node tools/weight.js` now says what comes before it.

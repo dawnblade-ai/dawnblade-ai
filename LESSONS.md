@@ -15429,6 +15429,10 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
   equal to the pixel (`ui-drive --only mat`, 0.00 px). WebKit never had it (about 1 ms per layout before and after): do not claim an iPhone gain from a Chromium trace.
 - **A custom property or `inert` set on the stage is a restyle of everything under it.** `--an-bot` changed on the stage as a page turned, and `inert` was put on the pages by the render that starts the slide. A value one element reads belongs on that element;
   `inert` is sealed by the pager when the track is at rest.
+- **Sealing late is only safe if resting always happens.** The first cut opened AND sealed at rest. A finger that stopped a slide on its last pixel cancelled the animation and nothing called `done`, so the table stayed `inert` for good: a dead hand, and a
+  swipe on it turned the page. All the drives passed; `tools/ui-chaos.js` found it in 1 game of 18, and a replay of the same seed found it 1 time in 2. Now the page that arrives opens at the first frame (`data-on`), only the one left behind waits, and a
+  stopped slide always settles. A chaos finding that does not repeat is a race, not noise: read the code it points at.
+- **A drill that measures boxes must ask whether the box can be seen.** `tune` failed about 1 run in 6 on "a notice over the big card" for a card held at `visibility: hidden` until its picture decoded.
 - **`defer` is the whole of "title first".** Deferred scripts keep page order and run after the parse, so the fourteen files the title reads stay eager and 60 others wait. What breaks is any file that captures a later global at load (`engine/cards.js` took
   `root.DawnParser` once and for all). The screens that need the engine ask `whole()`, which must name one global from the END of each family: a dead file leaves its neighbours alive.
 - **`cache: "reload"` in a service worker's install downloads the visit twice.** The page has just fetched all of it. `no-cache` asks the server about each file and gets a 304. (Playwright's `context.route` switches the HTTP cache off: count such bytes through a
