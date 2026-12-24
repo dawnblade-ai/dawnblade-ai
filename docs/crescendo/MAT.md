@@ -18,6 +18,14 @@ semifinal, Fang vs Dorinthea, the overhead camera with the scoreboard banner on 
 > The chain and the hand and the tokens and everything else are visible in the middle of the board unchanged. Base
 > the spacing and orientation of the cards like the live stream view."
 
+Third (2026-12-24, v9.13):
+> "Let's spice up the boards (hero/armor/equipment) I love the way the hero art looks on the main screen. For the two other screens let's
+> pull that out and review the layout at every phone size and make sure the cards are perfectly spaced. Use the faded hero art for the
+> 'playmat' make sure it is orientated in the correct way as it would be irl"
+
+So each board now lies on a CLOTH: the hero's art, turned with the cards (a real mat faces the person sitting at it), and the grid shares its
+free room evenly. The boxes are in `SCREENS-MAT.md` 1 and 1b; `tools/ui-mat-drive.js` holds them at every size.
+
 **Read together:** "swipe left" shows YOUR board (first message) and shows the LEFT side (second), so **your board is
 the left side of the table and theirs is the right**, which is also where the bout already puts you (left) and them
 (right). The middle page is today's table, **unchanged**: chain, hand, tokens and permanents, AP and coins, the hub.

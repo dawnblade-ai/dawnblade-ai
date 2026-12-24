@@ -1,3 +1,14 @@
+## v9.13 — the playmat
+
+Asked for by the user, 2026-12-24: "Let's spice up the boards (hero/armor/equipment) ... Use the faded hero art for the playmat, make sure it is orientated in the correct way as it would be irl." Swipe from the table to your board or theirs. No rule, card or decision of the computer changed.
+
+- **Each board lies on its hero's own playmat.** The hero's art covers the whole board, faded, with a stitched edge in the seat's colour. It turns the way the cards on it lie: yours faces you at the left of the screen, theirs faces them at the right, as two mats do across a real table. It burns a little brighter on its owner's turn, like the art behind the table.
+- **You see the hero, not the back of the cards.** A board's middle row covers the middle of any picture, so each of the 17 faces is placed in the open strip between Head and Graveyard.
+- **Every gap is the same.** Down the mat all six gaps between cards are one size, and so are the margins at both ends; across it the same. Before, cards nearly touched in some rows and stood apart in others, and a tall phone left empty bands above and below. No card is smaller by more than a pixel.
+- **Nothing sits on a number.** Counters no longer cover a weapon's power, and "Face down" and "Agents" stand beside their card instead of on it.
+- **The top bar fits a 360-pixel phone.** On the most common Android width the portraits and the opponent's hand count ran off both edges of the screen, on every page of a match. The life bars give up the width now.
+- For whoever works on this next: `tools/ui-mat-drive.js` holds all of it at 29 screen sizes on both engines, with every zone full; `ui/mat.js` `FACE` needs one line for each new hero, and a test says so.
+
 ## v9.12 — the end of a game
 
 The screens outside the match were photographed on three phone sizes and read as a stranger would: two seconds on the title, five on the result. The title, the sit-down and the hero sheet already look like the table. The end of a game did not. No rule, card or decision of the computer changed.

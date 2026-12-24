@@ -94,6 +94,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - On a slow line the title comes before the game itself (v9.10): "Shuffling up the decks…" with a Back button after a tap is the wait for it,
   not a hang. It is a report only if it stays when the network is idle.
 - With Speed at Quick or Instant the computer also thinks for less time (v9.10). Standard keeps the old pace.
+- The hero art on the two boards lies on its side on purpose (v9.13): it is a playmat, and it faces the player who sits there, like the cards on it. Yours has its feet
+  at the left edge of the screen, theirs at the right. It is faded, soft at the edges, and a little brighter on that player's turn.
+- On a short phone the gaps across a board are wider than the gaps down it. What is even is every gap on the same axis, and the margins with them.
 - The end of a game always says DAWNBREAK, won or lost: the picture and the colour tell them apart (v9.12). On a loss the face behind the word is the hero that beat you.
 - On the result's life line two changes in one turn stand side by side, and on a short phone the written list of changes is left out (the line and the biggest hit stay). The pad in the game keeps the whole list.
 - The Review's "Close call" to "Turning point" is the Coach's reckoning in words. It is not a rules judgement, and "Close call" means the two plays were nearly equal.

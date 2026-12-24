@@ -15458,3 +15458,12 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **A borrowed component brings its own icons.** The plate used `<use href="#...">` from a sprite that only the Circuit's own page mounts: empty rings at the table, perfect in the Circuit's drive. The drive now resolves every `use`.
 - **A number the player cannot check is not information.** The Coach's price runs from 0.1 to 500. Over eight games the priced choices had a median near 1 and the top ones 2 to 6: that is four words, and "over" is the fourth, whatever its number.
 - **An idiom shape for the voice drill meets card names.** `\bpath\b` flagged Path of Same Ends and Read the Glide Path. A shape that reads player text needs the words around it.
+
+## The playmat (2026-12-24, v9.13, `ui/mat.css` `.cloth`, `tools/ui-mat-drive.js`)
+
+- **Turn the picture by the same number that turns the cards.** One custom property (`--turn`) for both, so the mat and the cards on it cannot disagree about where their owner sits. "As it would be irl" is a fact about seats, not about screens.
+- **Ask what the layout covers before you crop.** The first cut centred each face, and the middle row of zones lay on it. The one long strip nothing covers is the far edge between Head and Graveyard; a measured height per hero (`FACE`) puts the face there. The drive computes where all 17 land at every size, so a new hero without a line fails a test instead of losing his face.
+- **"Perfectly spaced" is a rule you can state:** on each axis every gap is one number and the end margins are that number too. `space-evenly` says it in one word; the ratios it replaced (1 to 2, capped, then centred) needed a paragraph and gave touching frames on a short phone and dead bands on a tall one.
+- **Four viewports are not "every phone".** 360 px wide, the most common Android width, had never been driven: the bout ran off both edges on every page. Widths BETWEEN the design bands are where fixed pixels break; the drive walks 29 sizes on one page by resizing it.
+- **A crowded board finds what a tidy one hides.** Every zone full, two counters, the Marked card and the Agents at once showed three labels standing on numbers, all older than this release. Stage the worst board first.
+- **A mockup sheet that copies the shipped one is a second copy.** `mockups/mat.css` imports `ui/mat.css` now.

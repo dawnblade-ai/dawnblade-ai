@@ -1,32 +1,41 @@
 # SCREENS-MAT — the mat pages, box for box (CRESCENDO, team A, 2026-11-29)
 
-Binds with `MAT.md` (the plan, rev 2), `DESIGN-SYSTEM.md`, `tokens.css`, `SCREENS-TABLE.md`. Mockups: `mockups/mat-1..6*.html`, one sheet `mockups/mat.css` (`ui/mat.css` is a byte copy of it up to its "mockup furniture" line). Shots: `mockups/shots/mat-*.jpg` (2x). **The mockups are the real `DawnUIMat.Mat` rendered to static HTML from real deals of the pinned pool** (`mockups/mat-gen.js`, needs `preact`, `preact-render-to-string`, `htm` on `NODE_PATH`), so a mockup and the live page cannot drift; the live component was box-matched against them anyway (below).
+Binds with `MAT.md` (the plan, rev 2), `DESIGN-SYSTEM.md`, `tokens.css`, `SCREENS-TABLE.md`. Mockups: `mockups/mat-1..6*.html`, one sheet `mockups/mat.css`, which imports the shipped `ui/mat.css` (v9.13). Shots: `mockups/shots/mat-*.jpg` (2x). **The mockups are the real `DawnUIMat.Mat` rendered to static HTML from real deals of the pinned pool** (`mockups/mat-gen.js`, needs `preact`, `preact-render-to-string`, `htm` on `NODE_PATH`), so a mockup and the live page cannot drift; the live component was box-matched against them anyway (below).
 
 ## 0. What the stream shows, in words (not copied)
 
 The overhead camera: two players at the left and right edges of a landscape frame, each half of the printed mat a tall column (aspect about 0.59, an iPhone's visible Safari area). Every card lies on its side facing its owner; the two halves are point-symmetric. Zones are thin gold hairline outlines, empty ones stay empty outlines. Three columns, roomy gaps across, tighter down. The scoreboard banner runs across the top. We keep exactly that: sideways cards, 3 x 7, brass hairlines, point symmetry, the bout as the banner.
 
-## 1. The page and its boxes
+## 1. The page and its boxes (v9.13)
 
-A page is everything under the bout: W x (vh - bout). Header 44, then the grid. Container units (`cqw`/`cqh`) read the page itself, so it is exact wherever the pager puts it.
+A page is everything under the bout: W x (vh - bout). On it lies the CLOTH, the playmat, `edge` in from every side (and above the home bar); on the cloth a header of 44, then the grid. Container units (`cqw`/`cqh`) read the page itself, so it is exact wherever the pager puts it.
 
 ```
-cw  = min( (Hp - 44 - 12 - G) / 7 ,  (Wp - 2 gut - 2 x 16) / 4.1898 )     G = 48 (32 at the compact band); 4.1898 = 3 x 1.3966
+edge = 5 (3 at the compact band)      gr = 8 (7 compact), gc = 10: the least gap down, across
+mh  = page height - edge - max(edge, safe area)          mw = min( page width - 2 edge , 0.8 mh )     (a wide window keeps the shape of a mat)
+cw  = min( (mh - 44 - 8 gr) / 7 , (mw - 4 gc) / 4.1898 )                                               4.1898 = 3 x 1.3966
 L   = 1.3966 cw        a cell is L wide x cw tall (the card lying down)
-rows   cw g1 cw g2 cw g1 cw g1 cw g2 cw g1 cw      the free height splits g1 : g2 = 1 : 2, total capped at 82; the grid then centres
-cols   3 x L, space-between, gut each side          the free width is the two column gaps
+rows, cols   space-evenly: the free room is shared equally, so on each axis every gap is one number and the margin at each end is that number too
 ```
 
-Measured (Chromium; WebKit identical to 0.5 px; x, y, w, h; y is page-relative to the stage top):
+Measured by `node tools/ui-mat-drive.js` (it prints card, gap down and gap across for 29 sizes; Chromium and WebKit agree). A few:
 
-| size | page | header | cell L x cw | col x (outer, mid, inner) | col gap | row y (r1..r7) | row gaps |
-|---|---|---|---|---|---|---|---|
-| 375x548 | 0,52,375,496 | 0,52,375,44 | 81.4 x 58.3 | 8, 146.8, 285.6 | 57.4 | 102 164.3 230.6 292.9 355.1 421.4 483.7 | 4 8 4 4 8 4 |
-| 393x660 | 0,56,393,604 | 0,56,393,44 | 99.8 x 71.4 | 10, 146.6, 283.3 | 36.8 | 106 183.4 266.9 344.3 421.7 505.1 582.6 | 6 12 6 6 12 6 |
-| 430x932 | 0,60,430,872 | 0,60,430,44 | 124.7 x 89.3 | 12, 152.7, 293.3 | 16 | 164.6 264.1 373.9 473.4 572.9 682.7 782.2 | 10.2 20.5 |
-| 393x852 | 0,56,393,796 | 0,56,393,44 | 113.7 x 81.4 | 10, 139.7, 269.3 | 16 | 150.1 241.8 343.7 435.3 526.9 628.8 720.5 | 10.3 20.5 |
+| size | cell L x cw | gap down | gap across |
+|---|---|---|---|
+| 320x568 | 79.4 x 56.8 | 8 | 17.9 |
+| 360x740 | 103.3 x 74 | 14.5 | 10 |
+| 375x548 | 77.8 x 55.7 | 7 | 33.9 |
+| 393x660 | 97 x 69.4 | 8 | 23 |
+| 393x852 | 114.3 x 81.9 | 21.1 | 10 |
+| 440x956 | 130 x 93.1 | 23.8 | 10 |
 
-At the tall bands the grid is centred (50 and 60 px free above and below). The card itself is cw x 1.3966 cw, turned 90 degrees about the cell's centre; a spent card is 0.716 x scale, upright, cw tall (fits the cell exactly).
+The card itself is cw x 1.3966 cw, turned 90 degrees about the cell's centre; a spent card is 0.716 x scale, upright, cw tall (fits the cell exactly).
+
+## 1b. The cloth (`.under`: the art `.cart`, the light `.shade`, the stitched `.hem`)
+
+- **The picture** is the one the bout wears (`ctx.art`), in the large printing (546 px across) laid over the small one that is already here. It is a landscape element, mh long and mw high, drawn upright and then turned by `--turn`: 90 degrees on yours, -90 on theirs, the same custom property that turns the cards.
+- **The crop** is the card's art window (.84 of its width, .13 to .6 of its height), large enough to cover the mat. **The face** (`FACE`, a share of the card's height, one line per hero) is laid .175 down from the mat's far edge: the middle of the open strip between Head and Graveyard, the one long part of the mat no zone covers.
+- **Faded:** opacity .48, .62 on its owner's turn. The shade darkens the header's strip, the foot and the owner's edge; an empty zone is a dark pane with a brass outline.
 
 **Header** (44 high, the dots are 44-pt taps, which is why it is 44 and not MAT.md's 26): left, the board's name (`--t-title` 20/22, uppercase, seat colour jade/orchid, ellipsis past 200) over `HAND n  INT n` (`--t-label` 11, `--ink-2`, numerals `--ink-0`); right, three 44 x 44 dots `you | table | opp` (8 px `--rail` disc; the table's is a rounded square; the current one 10 px in the seat colour with a glow). Names: `mat-<who>-header|title|counts|dots|dot-you|dot-table|dot-opp`.
 
@@ -34,14 +43,14 @@ At the tall bands the grid is centred (50 and 60 px free above and below). The c
 
 Grid (yours; theirs is `col 2-c, row 6-r`, computed): r1 LEGS CHEST HEAD · r2 . ARMS . · r3 . WEAPON . · r4 ARSENAL HERO . · r5 . WEAPON 2 . · r6 . PITCH . · r7 BANISHED DECK GRAVEYARD (outer .. inner). Every cell is `data-b="mat-<who>-<cell>"` (legs chest head arms weapon weapon2 hero arsenal pitch deck gy banish) plus `mat-<who>-soul`; the root is `mat-you|mat-opp`.
 
-- **Zone outline:** `inset -3px`, 1 px, `rgba(216,162,62,.42)` (brass; .26 when occupied), radius 7. Empty zones show only it and a centred upright label (`--t-label`, brass at .72): HEAD, PITCH...; the hero zone with no card shows the hero's name (`--t-title` 18) over HERO.
+- **Zone outline:** `inset -2px`, 1 px, `rgba(216,162,62,.5)` (brass; .3 when occupied), radius 6, over a dark pane when empty (v9.13). Empty zones show only it and a centred upright label (`--t-label`, brass at .72): HEAD, PITCH...; the hero zone with no card shows the hero's name (`--t-title` 18) over HERO.
 - **Card:** the pool's art, `--e1`, edge ring; `decoding="async"`; a card with no art is its real name on its own colour (table.css rule).
 - **Stamps** (power / defence, 18 px, 13 px type, upright, in the cell, never in the turned card) sit at the corners the card prints them in: yours power top-left, defence bottom-left; theirs power bottom-right, defence top-right; a spent card at its upright corners. Gear and weapons only.
 - **Counts** (`--t-stamp` 14, 22 high chip, `--mat-0` with a rail ring): graveyard, deck, banished, pitch (when > 1); yours at the cell's bottom-right, theirs top-left. A stacked extra piece is a brass hex `x2`.
 - **Pitch:** this turn's pitched cards, the newest on top, the older two fanned 9 px each toward the table (yours right, theirs left; into the free cell beside, never over another zone).
 - **Deck / graveyard / banished / soul:** a second card edge peeks 3 px under the first. Deck = a back + count, never opens. Banished shows the top real banished card; intimidated cards (CR 8.5.10) count there as backs (`n` includes them).
-- **Arsenal:** theirs is always a back, even a face-up one (safe, weaker than printed; open question 3). Yours shows its face with a jade pill "FACE DOWN" at the bottom-right edge (11 px mono).
-- **Hero:** the real card (`ctx.hero`), a 2 px seat-colour ring; counters as brass pills above (yours) or below (theirs) it. With no card, outline + name. Tapped = the spent pose.
+- **Arsenal:** theirs is always a back, even a face-up one (safe, weaker than printed; open question 3). Yours shows its face with a jade pill "FACE DOWN" standing just above it (11 px mono; v9.13, it used to cover the card's numbers).
+- **Hero:** the real card (`ctx.hero`), a 2 px seat-colour ring; counters as brass pills in a column at the edge that faces the table (v9.13), where a sideways card prints no number. With no card, outline + name. Tapped = the spent pose.
 - **Soul:** public (RULING 2026-11-07); a card tucked under the hero toward the table (shifted 0.58 L, the hero paints over it), its newest card, a count chip; a tap browses it. Shown only when the soul is not empty.
 - **Spent** (Q27): a used weapon or a tapped hero turns upright (0 degrees), scale 0.716, in its zone. One cue for both seats.
 - **Taps:** a face-up card inspects (tap or hold); graveyard, banished, pitch, soul open the pile browser; deck, their arsenal and empty zones are not taps. The cell box is the tap target (>= 71 x 58 everywhere).
