@@ -105,10 +105,12 @@ function Menu(p){
   })();
   var judgeRow = html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : table ? null : html`<small>Something wrong on this screen? Tell the judge</small>`}</span><${Ico} n="next"/></button>`;
   /* ESCAPE (J228) steps back the way the page's own Back does: a page inside the menu to the menu, the menu to the game. It hears the key first, so nothing under it moves */
+  var esc = P.useRef(null);   /* re-set on every draw: a key right behind a tap must not act on the page before */
+  esc.current = function(){ if(view === "menu" || view === "full" || sending === "sent") p.onClose(); else setView("menu"); };
   P.useEffect(function(){
-    var k = function(e){ if(e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); if(view === "menu" || view === "full" || sending === "sent") p.onClose(); else setView("menu"); };
+    var k = function(e){ if(e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); esc.current(); };
     root.addEventListener("keydown", k, true); return function(){ root.removeEventListener("keydown", k, true); };
-  }, [view, sending]);
+  }, []);
   var head = function(t, extra){ return html`<div class="mh"><h2>${t}</h2>${extra || null}</div>`; };
   var close = html`<button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button>`;
   return html`<div class=${"scr f8" + (came.current ? " rise" : "")} data-b="menu"><div class="frame">

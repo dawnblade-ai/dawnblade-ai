@@ -237,6 +237,8 @@ html[data-band="compact"] .centre:has(.atk) .pill{top:3px;left:auto;right:var(--
 html[data-band="compact"] .ask{font-size:18px;line-height:20px}
 html[data-band="compact"] .hit .n{font-size:38px;line-height:34px}
 html[data-band="compact"] .hit{width:70px}
+/* the first-time pitch hint has the column's own width, and hangs under PAYING on a small phone (v9.15, ui/table.css) */
+.hit:has(.tip){width:108px} html[data-band="compact"] .hit:has(.tip){width:108px;top:26px;height:auto;justify-content:flex-start}
 html[data-band="compact"] .slab{height:48px;padding-top:5px}
 html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:2px}
 

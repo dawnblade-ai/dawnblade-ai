@@ -93,7 +93,7 @@ const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)
     await page.keyboard.press("Escape"); await page.waitForTimeout(300);
     ok(insOpen && await page.evaluate(() => !document.querySelector("[data-b=inspect-card]")), "desktop: Escape closes Inspect (opened " + insOpen + ")");
     /* J228: Escape steps back out of the Menu the way Back does: Fine-tune to the menu, the menu to the game */
-    const seen = b => page.evaluate(b => !!document.querySelector("[data-b=" + b + "]"), b), esc = async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(250); };
+    const seen = b => page.evaluate(b => !!document.querySelector("[data-b=" + b + "]"), b), esc = async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(400); };
     await page.evaluate(() => document.querySelector("[data-b=hub-left]").click()); await page.waitForSelector("[data-b=menu-sheet]", {timeout: 4000});
     await page.evaluate(() => document.querySelector("[data-b=row-tune]").click()); await page.waitForSelector("[data-b=tune-sheet]", {timeout: 4000});
     await esc(); const inMenu = await seen("menu-sheet") && !(await seen("tune-sheet")); await esc();
