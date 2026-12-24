@@ -8,7 +8,7 @@ const path = require("path");
 const vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(ROOT, "play.html"), "utf8");
-const tags = [...html.matchAll(/<script src="((?:ui|engine|data)\/[^"]+)"( defer)?><\/script>/g)].map(m => ({file: m[1], defer: !!m[2]}));
+const tags = [...html.matchAll(/<script src="(?:min\/)?((?:ui|engine|data)\/[^"]+)"( defer)?><\/script>/g)].map(m => ({file: m[1], defer: !!m[2]}));
 const eager = tags.filter(t => !t.defer).map(t => t.file);
 
 /* htm + Preact, just enough: a component named in a template is run with the props written beside it */
@@ -70,7 +70,7 @@ test("a screen the engine draws waits for it, in the loading line's words", () =
   assert.ok(/Shuffling up the decks…/.test(html) && /Shuffling up the decks…/.test(fs.readFileSync(path.join(ROOT, "ui/app.js"), "utf8")));
 });
 test("no stylesheet stands before the loading line, and the fonts hold nothing back", () => {
-  const line = html.indexOf('class="boot-wait"'), sheets = [...html.matchAll(/<link rel="stylesheet" href="ui\/[a-z]+\.css">/g)];
+  const line = html.indexOf('class="boot-wait"'), sheets = [...html.matchAll(/<link rel="stylesheet" href="min\/ui\/[a-z]+\.css">/g)];
   assert.ok(sheets.length >= 14);
   sheets.forEach(m => assert.ok(m.index > line && m.index < html.indexOf("<script src="), m[0]));
   assert.match(html, /<link href="https:\/\/fonts\.googleapis\.com[^>]*media="print" onload="this\.media='all'">/);

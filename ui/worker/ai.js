@@ -12,7 +12,8 @@
                                                        priced against the player's move `you` (DawnSparring.costOf; T5b)
    Messages out:  {t:"ready"} · {t:"act", id, action} · {t:"explain", id, call: {action, key, why, line, cost}} · {t:"error", id?, error}
    ============================================================ */
-/* the engine, in play.html's order (a subset; paths are relative to this file) */
+/* the engine, in play.html's order (a subset; paths are relative to this file). The page runs the light copy, min/ui/worker/ai.js
+   (tools/strip.js): the engine beside it is light too, but data/ is served as it is and has no copy there, so it is one folder further up. */
 var ENGINE = [
   "../../data/pool.js",
   "../../engine/rng.js", "../../engine/parser.js", "../../engine/game.js", "../../engine/types.js", "../../engine/rps.js",
@@ -23,7 +24,8 @@ var ENGINE = [
   var loaded = false;
   function load(cdn){
     if(loaded) return;
-    importScripts.apply(root, ENGINE);
+    var light = /\/min\/ui\/worker\//.test(String(root.location && root.location.pathname));
+    importScripts.apply(root, ENGINE.map(function(f){ return light && f.indexOf("../../data/") === 0 ? "../" + f : f; }));
     if(cdn) root.DawnCards.setCDN(cdn);
     var db = root.DawnCards.buildMaps(root.DAWN_POOL.filter(function(c){ return c && c.name; }).map(root.DawnCards.mapDbCard));
     root.DawnJudge.setDb(db);

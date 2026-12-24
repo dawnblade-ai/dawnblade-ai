@@ -20,6 +20,10 @@ const html = () => fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
    so they are repointed here rather than left to rot. */
 const effects = () => fs.readFileSync(path.join(ROOT, "engine", "effects.js"), "utf8");
 
+/* play.html, its tags naming the SOURCES. The page loads the light copies (min/ui/x.js, tools/strip.js); a drill about which files it
+   loads, in what order, is about ui/x.js. That each copy is its source is test/strip.test.js's business. */
+const playHtml = () => fs.readFileSync(path.join(ROOT, "play.html"), "utf8").replace(/((?:src|href)=")min\//g, "$1");
+
 /* The plain data <script> (window.CDN ... DECKS ... TROPHIES), evaluated
    with a bare window stub so tests can read the real deck lists. */
 function loadData(){
@@ -74,4 +78,4 @@ function readCards(p){
 }
 const readPool = () => readCards(POOL);
 
-module.exports = { ROOT, html, effects, loadData, cardDbPath, hasLiveDb, liveDbPath, readCards, readPool, poolJson, POOL, LIVE };
+module.exports = { ROOT, html, playHtml, effects, loadData, cardDbPath, hasLiveDb, liveDbPath, readCards, readPool, poolJson, POOL, LIVE };

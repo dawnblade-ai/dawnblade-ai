@@ -1,0 +1,809 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function(root,factory){
+if(typeof module==="object"&&module.exports)module.exports=factory(root);
+else root.DawnUISession=factory(root);
+})(typeof self !=="undefined"?self:this,function(root){
+
+const LAST_KEY="dawnblade.crescendo.last";
+
+
+
+const BUSY_CAP=6000,BUSY_POLL=80;
+const aiPace=(prev,a)=> !a?500:a.t==="pass"?110:a.t==="defend"?900:2000;
+
+
+const PACE_AT={quick:.6,instant:.15};
+const paceNow=env=>{let v=null;try{v=env.localStorage.getItem("dawnui.speed");}catch(e){}const x=PACE_AT[v]||1;return(prev,a)=> Math.round(aiPace(prev,a)* x);};
+
+
+function pageStore(env){
+return{
+get(k,f){try{const v=env.localStorage.getItem("dawnblade." + k);return v==null?f:JSON.parse(v);}catch(e){return f;}},
+set(k,v){try{env.localStorage.setItem("dawnblade." + k,JSON.stringify(v));}catch(e){}}
+};
+}
+
+
+function coinCall(seed,env,choice){
+env=env||root;
+const winner=env.DawnRNG.int(env.DawnRNG.make(env.DawnRNG.seedFrom(String(seed==null?0:seed)+ ":rps")),2).v;
+if(winner===1)return{winner,first:1,needsChoice:false};
+const first=choice?env.DawnRPS.rpsSeat(0,choice):null;
+return{winner,first,needsChoice:first==null};
+}
+
+function parseQuery(search){
+const q={};
+try{new URLSearchParams(search||"").forEach((v,k)=>{q[k]=v;});}catch(e){}
+return q;
+}
+
+
+function readLast(){
+try{const o=JSON.parse(root.localStorage.getItem(LAST_KEY)||"null");return o&&typeof o==="object"?o:null;}
+catch(e){return null;}
+}
+function writeLast(o){
+try{root.localStorage.setItem(LAST_KEY,JSON.stringify(o));return true;}catch(e){return false;}
+}
+
+
+
+
+
+
+const SAVE_KEY="dawnblade.crescendo.save",SAVE_V=1;
+function readSave(env){
+env=env||root;
+try{
+const o=JSON.parse(env.localStorage.getItem(SAVE_KEY)||"null");
+return o&&o.v===SAVE_V&&o.rec&&o.rec.hero&&o.rec.foe&&o.rec.seed !=null&&Array.isArray(o.rec.actions)&&o.rec.actions.length?o:null;
+}catch(e){return null;}
+}
+function writeSave(env,o){try{(env||root).localStorage.setItem(SAVE_KEY,JSON.stringify(o));return true;}catch(e){return false;}}
+function clearSave(env){try{(env||root).localStorage.removeItem(SAVE_KEY);return true;}catch(e){return false;}}
+
+
+function choose(q,heroes,last){
+const has=k=> heroes.some(h=> h.k===k);
+const hasFoe=has;
+const dflt=[heroes[0].k,(heroes[1]||heroes[0]).k];
+const pick=(want,fallback)=> has(want)?want:fallback;
+const hero=pick(q.hero,pick(last&&last.hero,dflt[0]));
+const foe=hasFoe(q.foe)?q.foe:hasFoe(last&&last.foe)?last.foe:dflt[1];
+const seed=q.seed !=null&&q.seed !==""?String(q.seed):String(Math.floor(Math.random()* 1e9));
+const first=q.first==="1"?1:0;
+const pace=q.pace !=null&&q.pace !==""&&!isNaN(+q.pace)?Math.max(0,+q.pace):-1;
+
+return{hero,foe,seed,first,pace,search:q.search !=="0",askPitch:q.pitch !=="0"};
+}
+
+
+function openDb(env){
+const pool=env.DAWN_POOL;
+if(!Array.isArray(pool))throw new Error("the card pool did not load");
+const db=env.DawnCards.buildMaps(pool.filter(c=> c&&c.name).map(env.DawnCards.mapDbCard));
+env.DawnJudge.setDb(db);
+return db;
+}
+
+
+function heroCardOf(env,db,heroes,decks,k){
+const h=k&&heroes[k],d=k&&decks[k];
+return h&&d&&db?env.DawnCards.resolveEntry(db,d.hero,(h.code||"").slice(0,3)||null)||null:null;
+}
+
+
+
+
+
+function preloadArt(env,db,builds,keys){return env&&env.DawnUIArt?env.DawnUIArt.warm(env,db,builds.concat((keys||[]).map(k=> listOf(env,db,k))),null):0;}
+
+function listOf(env,db,k){
+const h=(env.HEROES||[]).find(x=> x.k===k),d=h&&env.DECKS[k]?env.DawnGame.parseDeck(env.DECKS[k]):null;if(!d)return null;
+const sa=(h.code||"").slice(0,3)||null,R=e=> env.DawnCards.resolveEntry(db,e,sa);
+return{deck:Object.keys(d).filter(z=> z !=="gear"&&Array.isArray(d[z])).flatMap(z=> d[z].map(R)),gear:d.gear.map(R).concat([R(d.hero)])};
+}
+let artDb=null;
+const dbForArt=env=>{if(!artDb){env.DawnCards.setCDN(env.CDN);artDb=openDb(env);}return artDb;};
+
+function warmMatch(env,hero,foe){try{const A=env.DawnUIArt,db=A&&dbForArt(env);return A?A.warm(env,db,[listOf(env,db,hero),listOf(env,db,foe)],null):0;}catch(e){return 0;}}
+
+function allArt(env){try{const A=env.DawnUIArt,db=dbForArt(env);return A.urlsOf(db,env.HEROES.map(h=> listOf(env,db,h.k)),null);}catch(e){return[];}}
+
+function deal(pick,env){
+env=env||root;
+env.DawnCards.setCDN(env.CDN);
+const db=openDb(env);
+const heroes=Object.fromEntries(env.HEROES.map(h=>[h.k,h]));
+const decks=Object.fromEntries(env.HEROES.filter(h=> env.DECKS[h.k]).map(h=>[h.k,env.DawnGame.parseDeck(env.DECKS[h.k])]));
+const board=pick.board?env.DawnBuild.boardFor(heroes[pick.hero],decks[pick.hero],db,pick.board):null;
+const m=env.DawnBuild.buildMatch({
+heroes:[pick.hero,pick.foe],
+boards:[board||env.DawnBuild.defaultBoard(heroes[pick.hero],decks[pick.hero],db),
+env.DawnBuild.defaultBoard(heroes[pick.foe],decks[pick.foe],db)],
+first:pick.first,seed:pick.seed
+},{db,heroes,decks});
+preloadArt(env,db,m.builds,m.heroKeys);
+
+const state=env.DawnJudge.newMatch({builds:m.builds,names:m.names,heroKeys:m.heroKeys,first:m.first,seed:m.seed,
+askPitch:pick.askPitch?[true,false]:null});
+
+const card=[pick.hero,pick.foe].map(k=> heroCardOf(env,db,heroes,decks,k));
+const art=card.map(r=> r&&r.img?r.img:null);
+return{state,names:m.names,heroKeys:m.heroKeys,art,card,board};
+}
+
+
+
+const LOADOUT_KEY=k=> "loadout." + k;
+
+
+const MATCH_KEY=(k,foe,first)=> "board." + k + "." + foe + "." +(first===1?"2nd":"1st");
+const okBoard=b=> b&&typeof b==="object"&&Array.isArray(b.gearIdx)?b:null;
+function savedBoard(env,k,foe,first){
+const st=pageStore(env);
+const m=foe !=null&&(first===0||first===1)?okBoard(st.get(MATCH_KEY(k,foe,first),null)):null;
+return m||okBoard(st.get(LOADOUT_KEY(k),null));
+}
+
+
+const GUIDE_KEY=(k,foe)=> "guide." + k + "." + foe;
+const GUIDE_MAX=600;
+function guideNote(env,k,foe){const v=pageStore(env).get(GUIDE_KEY(k,foe),"");return typeof v==="string"?v:"";}
+function setGuide(env,k,foe,text){pageStore(env).set(GUIDE_KEY(k,foe),String(text||"").slice(0,GUIDE_MAX));}
+
+
+
+
+
+
+
+const WAIT_MS=5000;
+function makeBrain(env,pick,getState){
+const W=env.Worker;
+if(!pick.search||typeof W !=="function")return null;
+let w=null;
+try{w=new W(env.DawnUILazy?env.DawnUILazy.worker(env):"ui/worker/ai.js");}catch(e){return null;}
+let broken=false,id=0,flight=null,queued=null,cur=null;
+const waiters=new Set();
+const fail=()=>{broken=true;flight=queued=cur=null;try{w.terminate();}catch(e){}[...waiters].forEach(x=> x.go());};
+const post=j=>{flight=j;w.postMessage({t:"act",id:j.id,state:j.state,seat:j.seat,search:true});};
+w.onmessage=ev=>{
+const m=ev.data||{};
+if(m.t==="ready")return;
+if(m.t==="error"&&m.id==null){fail();return;}
+if(!flight||m.id !==flight.id)return;
+const j=flight;flight=null;
+if(m.t==="act"){j.done=true;j.action=m.action;}else j.failed=true;
+if(queued){const q=queued;queued=null;try{post(q);}catch(e){fail();}}
+[...waiters].forEach(x=>{if(x.j===j)x.go();});
+};
+w.onerror=fail;w.onmessageerror=fail;
+try{w.postMessage({t:"init",cdn:env.CDN});}catch(e){fail();return null;}
+return{
+
+request(st,seat){
+if(broken||!st||st.over)return;
+if(cur&&cur.state===st&&cur.seat===seat)return;
+const j=cur={id:++id,state:st,seat,done:false,failed:false,action:null};
+try{if(flight)queued=j;else post(j);}catch(e){fail();}
+},
+
+policy(st,seat,think){
+if(cur&&cur.state===st&&cur.seat===seat&&cur.done)return cur.action;
+return think(st,seat);
+},
+later(fn,ms){
+const h={t:null,x:null};
+h.t=setTimeout(()=>{
+h.t=null;
+const st=getState(),j=cur;
+if(broken||!j||j.state !==st||j.done||j.failed){fn();return;}
+const x=h.x={j,to:null,go:()=>{if(h.x===x){h.x=null;clearTimeout(x.to);waiters.delete(x);fn();}}};
+x.to=setTimeout(x.go,WAIT_MS);waiters.add(x);
+},ms);
+return h;
+},
+cancel(h){if(!h)return;clearTimeout(h.t);if(h.x){clearTimeout(h.x.to);waiters.delete(h.x);h.x=null;}},
+dispose(){broken=true;waiters.forEach(x=> clearTimeout(x.to));waiters.clear();try{w.terminate();}catch(e){}}
+};
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const FRAME={JUDGE:"judge",LOBBY:"lobby",NET:"net"};
+const THROWS=["rock","paper","scissors"];
+
+
+
+function openNetworked(o,env){
+env=env||root;
+let L=env.DawnLobby,N=env.DawnNet;
+const server= /^server/.test(o.how);
+
+
+
+
+const leanRk=o.how==="lean-join";
+let host=o.how==="room-host",srv=null,pinning=false,verifying=false,verified=false,recT=null;
+const DIAL_TRIES=o.dialTries||12,DIAL_MS=o.dialMs||2500;
+let build=o.build||(L?L.buildId(env.APP_VER,env.DATA_VER):null);
+
+async function ready(){
+if(!L||!N||!env.DawnRoom){
+if(!env.DawnUILazy)throw Object.assign(new Error("this page cannot open a networked table"),{why:"unavailable"});
+await env.DawnUILazy.load("net",env);
+L=env.DawnLobby;N=env.DawnNet;
+}
+if(build==null)build=L.buildId(env.APP_VER,env.DATA_VER);
+}
+const heroes=Object.fromEntries(env.HEROES.map(h=>[h.k,h]));
+const decks=Object.fromEntries(env.HEROES.filter(h=> env.DECKS[h.k]).map(h=>[h.k,env.DawnGame.parseDeck(env.DECKS[h.k])]));
+const subs=new Set(),steps=new Set(),phs=new Set(),evs=new Set(),events=[];
+let ch=null,seat=host?0:o.how==="room-guest"?1:null,lob=null,spec=null,sess=null,db=null;
+const heroMemo={};
+
+
+
+const lean=!server;
+let deckSeed=null,revealed=false;
+
+
+
+
+let audit=null,auditT=null,deckShown=false,unpackFn=null;
+const REVEAL_MS=o.revealMs||90000;
+
+
+const CLAIM_GRACE_MS=o.claimGraceMs||20000;
+let clmT=null;
+let phase="connecting",seedH=null,openK=null,boardK=null,sentSeed=false,reclaimed=o.how==="server-reclaim",lastState=null,dead=false;
+const rand=o.rand;
+const queue=[];
+
+
+let linkSt=null;const lks=new Set();
+const onSt=x=>{linkSt=x;linkWatch(x);lks.forEach(fn=>{try{fn(x);}catch(e){}});if(o.onStatus)o.onStatus(x);};
+
+const manual=o.manual||{},awaits=new Set(),rmFns=[];
+let waiting=null;
+const holdFor=x=>{if(waiting===x)return;waiting=x;awaits.forEach(fn=> fn(x));};
+const done=()=>{if(waiting !=null){waiting=null;awaits.forEach(fn=> fn(null));}};
+const setPhase=p=>{if(phase===p)return;phase=p;phs.forEach(fn=> fn(p));};
+const emit=e=>{events.push(e);evs.forEach(fn=> fn(e));};
+const fault=why=>{emit({t:"fault",reason:why});setPhase("fault");};
+
+const say=m=>{
+const r=L.reduce(lob,m);
+if(r.error&&!r.error.dup)emit({t:"refused",reason:r.error.why});
+if(!r.error)lob=r.state;
+try{ch.send({ch:FRAME.LOBBY,m});}catch(e){emit({t:"refused",reason:String(e&&e.message||e)});}
+step();
+};
+const hear=m=>{
+const r=L.reduce(lob,m);
+if(r.error&&!r.error.dup)emit({t:"refused",reason:r.error.why});
+if(!r.error)lob=r.state;
+step();
+};
+
+function step(){
+if(dead||!lob||seat==null)return;
+const st=L.stepOf(lob),me=seat;
+if(st==="fault"){fault(lob.fault);return;}
+if(sess){endgame();return;}
+if(phase==="connecting")setPhase("lobby");
+if(reclaimed&&st !=="ready")return;
+if(st==="hero"&&lob.heroes[me]==null)return say(L.hero(me,o.hero));
+if(st==="throw"){
+if(lob.seals[me]==null){
+if(manual.throw){holdFor("throw");return;}
+const pick=o.throwPick?o.throwPick(lob.round):THROWS[Math.floor((rand?rand():Math.random())* 3)% 3];
+const k=L.throwSeal(me,lob.round,pick,rand);openK=k.open;return say(k.seal);
+}
+if(openK&&openK.round===lob.round&&L.canOpen(lob,me)){const k=openK;openK=null;return say(k);}
+}
+if(st==="seat"&&lob.winner===me&&lob.first==null){
+if(manual.seat){holdFor("seat");return;}
+return say(L.seating(me,o.chooser||"first"));
+}
+if(st==="board"&&lob.boards[me]==null){
+
+
+if(lob.boardCs[me]==null){
+const b=env.DawnBuild.boardFor(heroes[o.hero],decks[o.hero],db,savedBoard(env,o.hero));
+const k=L.sideboard(me,b.gearIdx,b.cuts||{},rand);boardK=k.open;return say(k.seal);
+}
+if(boardK&&L.canOpenBoard(lob,me)){const k=boardK;boardK=null;return say(k);}
+}
+
+
+if(lob.lean&&lob.boards[me]!=null&&lob.deckCs[me]==null&&deckSeed==null){
+const k=L.deckCommitMsg(rand,me,lob.boards[me]);
+if(srv)return pinCommit(k);
+deckSeed=k.deckSeed;return say(k.msg);
+}
+
+if(srv&&lob.lean&&lob.deckCs[0]!=null&&lob.deckCs[1]!=null&&!verified)return verifyPins();
+
+if(lob.seedC&&!sentSeed&&(server?lob.seedGs&&lob.seedGs[me]==null:!host&&lob.seedG==null)
+&&!(lob.lean&&(lob.deckCs[0]==null||lob.deckCs[1]==null))){sentSeed=true;return say(L.seedAnswer(rand,me));}
+
+if(lob.lean&&host&&lob.seedG !=null&&lob.seedH==null&&!revealed){revealed=true;return say(L.seedReveal(seedH,me));}
+if(st==="ready")begin();
+}
+
+
+function pinCommit(k){
+if(pinning||dead)return;
+pinning=true;
+srv.commit(k.msg.c,seat===0?lob.seedC:undefined).then(r=>{
+if(dead)return;
+if(!r.ok)return fault("The server would not take this seat's deck commitment (" + r.refused + ") — leave and look for another game.");
+deckSeed=k.deckSeed;say(k.msg);
+},e=>{if(!dead)fault("Could not reach the server to commit this seat's deck — leave and look for another game.");});
+}
+
+function verifyPins(){
+if(verifying||verified||dead)return;
+const same=c=> !!c&&c.seedC===lob.seedC&&c.deckCs[0]===lob.deckCs[0]&&c.deckCs[1]===lob.deckCs[1];
+
+if(same(srv.lean().commits)){verified=true;return step();}
+verifying=true;
+srv.commit(lob.deckCs[seat],seat===0?lob.seedC:undefined).then(r=>{
+verifying=false;
+if(dead)return;
+if(r.ok&&same(srv.lean().commits)){verified=true;return step();}
+fault("The other phone showed this table a deck the server never saw — this ranked game cannot be played. Leave and look for another.");
+},e=>{verifying=false;if(!dead)fault("Could not reach the server to check the other player's deck — leave and look for another game.");});
+}
+
+
+function postRecord(rec,tries){
+if(dead||!srv)return;
+srv.submit(rec).then(r=>{
+if(dead)return;
+if(r.ok&&r.waiting){
+const left=Number.isFinite(r.wait)?Math.max(0,r.wait):120000,soon=[2000,4000,8000][tries];
+recT=setTimeout(()=>{recT=null;postRecord(rec,tries + 1);},soon !=null&&soon < left?soon:left + 500);
+return emit({t:"record",state:"waiting"});
+}
+emit(r.ok?{t:"record",state:r.disputed?"disputed":"settled"}:{t:"record",state:"refused",why:r.refused});
+},e=>{if(!dead)emit({t:"record",state:"failed",why:(e&&e.why)||"unavailable"});});
+}
+
+
+function linkWatch(x){
+if(!srv||!srv.claim||!lob||!lob.lean||!sess||audit||dead)return;
+if(x==="connected"){if(clmT){clearTimeout(clmT);clmT=null;}return;}
+const st=sess.state();
+if((x==="closed"||x==="error")&&!clmT&&!(st&&st.over))clmT=setTimeout(()=>{clmT=null;if(linkSt !=="connected")postClaim();},CLAIM_GRACE_MS);
+}
+
+
+function postClaim(){
+if(dead||!srv||!srv.claim||!sess)return;
+const st=sess.state();
+if(linkSt==="connected"&&!(st&&st.over))return;
+let half=null;
+try{half=L.leanRecord(lob,sess.log(),{half:seat,deckSeed,match:(ch&&ch.code)||null,over:st&&st.over,turns:st&&st.turn});}catch(e){half=null;}
+if(!half)return;
+srv.claim(half,st&&Number.isInteger(st.turn)?st.turn:0).then(r=>{
+if(dead)return;
+if(r.ok&&r.waiting){
+if(clmT)clearTimeout(clmT);
+clmT=setTimeout(()=>{clmT=null;postClaim();},Math.max(0,Number.isFinite(r.wait)?r.wait:120000)+ 500);
+return emit({t:"record",state:"waiting",claim:true,wait:r.wait});
+}
+emit(r.ok?{t:"record",state:r.disputed?"disputed":"settled",claim:true}:{t:"record",state:"refused",why:r.refused,claim:true});
+},e=>{if(!dead)emit({t:"record",state:"failed",why:(e&&e.why)||"unavailable",claim:true});});
+}
+
+const roomOpts=extra=>({...(srv?{code:srv.code,id:env.DawnRoom.leanIdFor(srv.code)}:{code:o.code}),...(o.Peer?{Peer:o.Peer}:{}),...extra});
+
+let pendRoom=null;
+const keepPending=h=>{pendRoom=h;if(dead){try{h.close();}catch(_){}}};
+async function openLeanRoom(){
+let c=null;
+for(let i=0;!c;i++){
+let linked=false;
+try{c=await env.DawnRoom.open(roomOpts({host,onHandle:keepPending,onStatus:x=>{if(x==="connected")linked=true;if(linked||(x !=="closed"&&x !=="error"))onSt(x);}}));}
+catch(e){
+try{if(e&&e.handle)e.handle.close();}catch(_){}
+if(dead)return;
+if(!host&&e&&e.type==="peer-unavailable"&&i + 1 < DIAL_TRIES){await new Promise(r=> setTimeout(r,DIAL_MS));if(dead)return;continue;}
+return fault((e&&e.message)||"Could not reach the other phone.");
+}
+}
+if(dead){try{c.close();}catch(_){}return;}
+ch=c;ch.listen(onFrame);
+lob=L.newLobby({code:srv.code,judge:false,lean:true});
+if(host){say(L.hello(0,build,true));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
+else say(L.hello(1,build,true));
+}
+
+function begin(){
+if(lob.lean)return beginLean();
+const spec0=host?L.matchSpec(lob,seedH):L.matchSpec(lob);
+if(!spec0)return fault("The seed did not open its commitment — leave and open a new table.");
+spec=spec0;
+let m,g=null;
+try{
+
+m=env.DawnBuild.buildMatch(host?spec0:{...spec0,seed:"blind|" + spec0.seedC},{db,heroes,decks});
+
+if(host)g=env.DawnJudge.newMatch({builds:m.builds,names:m.names,heroKeys:m.heroKeys,first:m.first,seed:m.seed,askPitch:[true,true]});
+}catch(e){return fault("Could not deal the match: " +(e.message||e));}
+preloadArt(env,db,m.builds,m.heroKeys);
+const catalog=env.DawnWire.makeCatalog(m.builds.flatMap(b=>[...(b.deck||[]),...(b.gear||[]),...(b.startItem?[b.startItem.card]:[])]));
+const names=m.names,heroKeys=m.heroKeys;
+sess=N.createSession({
+seat,host,referee:true,check:env.DawnInvariants.errors,reduce:env.DawnJudge.reduce,legal:env.DawnJudge.legal,seal:env.DawnJudge.seal,
+catalog,build,state:host?g:null,
+send:f=> ch&&ch.send({ch:FRAME.NET,m:f}),
+onState:(st,info)=>{
+if(info&&info.action&&lastState)steps.forEach(fn=> fn({seat:info.seat,action:info.action,prev:lastState,next:st}));
+lastState=st;
+if(st&&st.over)setPhase("ended");else if(phase==="lobby")setPhase("playing");
+subs.forEach(fn=> fn(st));
+},
+onEvent:e=> emit(e)
+});
+surface.names=names;surface.heroKeys=heroKeys;
+if(ch.setHave)ch.setHave(()=> sess.seq());
+queue.splice(0).forEach(f=> sess.receive(f));
+if(!host)sess.join();
+lastState=sess.state();
+setPhase("playing");
+subs.forEach(fn=> fn(sess.state()));
+}
+
+
+
+function endgame(){
+if(dead||!lob||!lob.lean||!sess||audit)return;
+const st=sess.state();
+if(!st||!st.over)return;
+if(!deckShown&&deckSeed !=null){deckShown=true;return say(L.deckReveal(seat,deckSeed));}
+if(lob.deckRs&&lob.deckRs[0]!=null&&lob.deckRs[1]!=null){if(auditT){clearTimeout(auditT);auditT=null;}return decide(runAudit());}
+if(!auditT)auditT=setTimeout(()=>{auditT=null;
+if(!audit&&!dead){decide({ok:false,forfeit:1 - seat,why:"the other phone never opened its deck"});postClaim();}},REVEAL_MS);
+}
+
+function decide(r){
+let record=null;
+try{const st=sess.state();record=r.forfeit==null?L.leanRecord(lob,sess.log(),{match:(ch&&ch.code)||null,over:st&&st.over,turns:st&&st.turn}):null;}catch(e){record=null;}
+audit=record?{...r,record}:r;emit({t:"audit",...audit});
+if(srv&&record)postRecord(record,0);
+}
+function runAudit(){
+try{
+const sp=L.matchSpec(lob,{deckSeeds:lob.deckRs});
+if(!sp)return{ok:false,at:0,seat:null,why:"the opened decks do not rebuild this match"};
+const m=env.DawnBuild.buildMatch(sp,{db,heroes,decks});
+const g=env.DawnJudge.newMatch({builds:m.builds,names:m.names,heroKeys:m.heroKeys,first:m.first,seed:m.seed,askPitch:[true,true]});
+const V=env.DawnView;
+const r=N.auditLean({truth:{...g,lean:true},log:sess.log(),reduce:env.DawnJudge.reduce,common:V.common,leanCopy:V.leanCopy,
+hash:env.DawnWire.hash,level:V.level,unpack:unpackFn,mine:{seat,state:sess.state()}});
+if(r.ok)return{ok:true,steps:r.steps};
+return{ok:false,at:r.at,seat:r.seat,why:r.why};
+}catch(e){return{ok:false,at:0,seat:null,why:"the audit could not run: " +(e.message||e)};}
+}
+
+function beginLean(){
+const spec0=L.matchSpec(lob,{seat,deckSeed});
+if(!spec0)return fault("This phone's deck did not open its own commitment — leave and open a new table.");
+spec=spec0;
+let m,g;
+try{
+m=env.DawnBuild.buildMatch(spec0,{db,heroes,decks});
+g=env.DawnJudge.newMatch({builds:m.builds,names:m.names,heroKeys:m.heroKeys,first:m.first,seed:m.seed,askPitch:[true,true]});
+}catch(e){return fault("Could not deal the match: " +(e.message||e));}
+preloadArt(env,db,m.builds,m.heroKeys);
+const C=env.DawnCards,V=env.DawnView;
+const catalog=env.DawnWire.makeCatalog(m.builds.flatMap(b=>[...(b.deck||[]),...(b.gear||[]),...(b.startItem?[b.startItem.card]:[])]));
+
+const pack=a=> a&&a.rv?{...a,rv:a.rv.map(r=>({...r,card:C.slimCard(r.card,db)}))}:a;
+const unpack=a=> a&&a.rv?{...a,rv:a.rv.map(r=>({...r,card:C.fatCard(r.card,db)}))}:a;
+unpackFn=unpack;
+sess=N.createSession({
+seat,host,lean:true,reduce:env.DawnJudge.reduce,legal:env.DawnJudge.legal,seal:env.DawnJudge.seal,
+stamp:env.DawnJudge.ownReveals,common:V.common,pack,unpack,catalog,build,state:V.leanCopy(g,seat),
+send:f=> ch&&ch.send({ch:FRAME.NET,m:f}),
+onState:(st,info)=>{
+if(info&&info.action&&lastState)steps.forEach(fn=> fn({seat:info.seat,action:info.action,prev:lastState,next:st}));
+lastState=st;
+if(st&&st.over)setPhase("ended");else if(phase==="lobby")setPhase("playing");
+subs.forEach(fn=> fn(st));
+
+if(st&&st.over)Promise.resolve().then(endgame);
+},
+onEvent:e=> emit(e)
+});
+surface.names=m.names;surface.heroKeys=m.heroKeys;
+if(ch.setHave)ch.setHave(()=> sess.seq());
+queue.splice(0).forEach(f=> sess.receive(f));
+if(!host)sess.join();
+lastState=sess.state();
+setPhase("playing");
+subs.forEach(fn=> fn(sess.state()));
+}
+
+function onFrame(f){
+if(!f||typeof f !=="object"||dead)return;
+if(f.ch===FRAME.JUDGE){
+if(f.seat !=null&&seat==null){seat=f.seat;surface.seat=seat;lob=L.newLobby({code:f.code||(ch&&ch.code),judge:true});say(L.hello(seat,build));}
+return;
+}
+if(f.ch===FRAME.LOBBY){if(lob)hear(f.m);return;}
+if(f.ch===FRAME.NET){if(sess)sess.receive(f.m);else queue.push(f.m);}
+}
+
+const surface={
+seat:seat==null?0:seat,pick:{hero:o.hero,how:o.how},names:[null,null],heroKeys:[o.hero,null],networked:true,server,
+phase:()=> phase,onPhase:fn=>{phs.add(fn);return()=> phs.delete(fn);},
+lobby:()=> lob,code:()=> srv?srv.code:ch&&ch.code,
+
+audit:()=> audit,
+
+channel:()=> srv?{...(ch||{}),code:srv.code,rank:srv.rank,lean:srv.lean}:ch,
+
+link:()=>{try{if(server&&ch&&ch.status)return ch.status();}catch(e){}return linkSt;},
+linkWhy:()=>{try{return ch&&ch.closedWhy?ch.closedWhy():null;}catch(e){return null;}},
+onLink:fn=>{lks.add(fn);return()=> lks.delete(fn);},
+
+forget:()=>{try{if(ch&&ch.forget)ch.forget();}catch(e){}},
+
+
+
+canRejoin:()=> !server&&!host&&!!sess&&!dead,
+async rejoin(){
+if(server||host||!sess||dead)throw Object.assign(new Error("nothing to rejoin"),{why:"none"});
+try{ch&&ch.close();}catch(e){}
+const nc=await env.DawnRoom.open(roomOpts({host:false,onStatus:onSt}));
+if(dead){try{nc.close();}catch(e){}throw Object.assign(new Error("left the table"),{why:"left"});}
+ch=nc;nc.listen(onFrame);
+if(nc.setHave)nc.setHave(()=> sess.seq());
+linkSt="connected";
+sess.join();
+return surface;
+},
+state:()=> sess?sess.state():null,
+
+view:()=> sess&&(lob&&lob.lean&&env.DawnView?env.DawnView.reView(sess.state(),seat):sess.state()),
+legal:a=> sess?env.DawnJudge.legal(sess.state(),a,seat):"the game has not begun",
+holder:()=> sess?env.DawnJudge.waitingOn(sess.state()):null,
+submit:a=> sess?sess.submit(a):"the game has not begun",
+subscribe:fn=>{subs.add(fn);return()=> subs.delete(fn);},
+onStep:fn=>{steps.add(fn);return()=> steps.delete(fn);},
+
+ranked:()=>{try{const c=srv||ch;return !!(c&&c.rank&&c.rank().ranked);}catch(e){return false;}},
+suggest:()=> null,
+events:()=> events.slice(),onEvent:fn=>{evs.add(fn);return()=> evs.delete(fn);},
+heroArt:i=> null,
+
+heroCard:i=>{const st=sess&&sess.state(),k=st&&st.sides&&st.sides[i]?st.sides[i].heroKey:null;
+if(!k)return null;if(!(k in heroMemo))heroMemo[k]=heroCardOf(env,db,heroes,decks,k);return heroMemo[k];},
+awaiting:()=> waiting,onAwait:fn=>{awaits.add(fn);return()=> awaits.delete(fn);},
+throwNow(pick){
+if(waiting !=="throw")return "not waiting on a throw";
+if(THROWS.indexOf(pick)< 0)return "a throw is rock, paper or scissors";
+done();const k=L.throwSeal(seat,lob.round,pick,rand);openK=k.open;say(k.seal);return null;
+},
+callSeating(choice){
+if(waiting !=="seat")return "not waiting on the seating call";
+if(choice !=="first"&&choice !=="second")return "first or second";
+done();say(L.seating(seat,choice));return null;
+},
+coin:()=> lob?{winner:lob.winner==null?null:lob.winner,first:lob.first==null?null:lob.first,throws:lob.throws?lob.throws.slice():[]}:null,
+
+rematch:()=> ch&&ch.rematch?ch.rematch():null,
+onRematch(fn){if(ch&&ch.onRematch)return ch.onRematch(fn);rmFns.push(fn);return()=>{const i=rmFns.indexOf(fn);if(i >=0)rmFns.splice(i,1);};},
+askRematch(cancel){return ch&&ch.askRematch?ch.askRematch(cancel):Promise.reject(Object.assign(new Error("no rematch here"),{why:"no-rematch"}));},
+async again(){
+const r=surface.rematch();
+if(!server||!r||!r.table)throw Object.assign(new Error("no rematch table"),{why:"no-rematch"});
+surface.dispose();
+return openNetworked({...o,how:"server-join",code:r.table},env).start();
+},
+status:()=> sess?sess.status():phase,
+session:()=> sess,
+
+async start(){
+await ready();
+env.DawnCards.setCDN(env.CDN);
+db=openDb(env);
+const common={onStatus:onSt,...(o.transport?{transport:o.transport}:{}),...(o.keep?{keep:o.keep}:{}),...(o.tune?{tune:o.tune}:{}),
+...(o.sleep?{sleep:o.sleep}:{}),...(o.rand?{rand:()=> 0.5}:{}),...(o.now?{now:o.now}:{}),have:()=> sess?sess.seq():undefined,code:o.code};
+if(leanRk){
+
+srv=await env.DawnServerTable.sitAt({...common,...(o.identity?{identity:o.identity}:{}),...(o.role?{role:o.role}:{}),lean:true});
+seat=srv.seat;surface.seat=seat;host=seat===0;
+openLeanRoom();
+}else if(server){
+const ST=env.DawnServerTable,f=o.how==="server-create"?ST.startTable:o.how==="server-reclaim"?ST.reclaim:ST.sitAt;
+
+
+ch=await f({...common,...(o.identity?{identity:o.identity}:{}),...(o.role?{role:o.role}:{})});
+rmFns.splice(0).forEach(fn=> ch.onRematch&&ch.onRematch(fn));
+ch.listen(onFrame);
+}else{
+ch=await env.DawnRoom.open({code:o.code,host,...(o.Peer?{Peer:o.Peer}:{}),onHandle:keepPending,onStatus:onSt});
+if(dead){try{ch.close();}catch(_){}return surface;}
+ch.listen(onFrame);
+lob=L.newLobby({code:ch.code,judge:false,lean});
+if(host){say(L.hello(0,build,lean));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
+else say(L.hello(1,build,lean));
+}
+return surface;
+},
+dispose(){dead=true;if(auditT){clearTimeout(auditT);auditT=null;}if(clmT){clearTimeout(clmT);clmT=null;}if(recT){clearTimeout(recT);recT=null;}try{ch&&ch.close();}catch(e){}try{if(pendRoom&&pendRoom !==ch)pendRoom.close();}catch(e){}setPhase("closed");}
+};
+return surface;
+}
+
+
+function modes(env){
+env=env||root;
+const has=n=> !!env[n];
+
+const net=(has("DawnLobby")&&has("DawnNet"))||!!(env.DawnUILazy&&env.DawnUILazy.can("net",env));
+return{
+local:has("DawnLocal")&&has("DawnSparring"),
+
+server:has("DawnServerTable")&&net&&!!env.SERVER_TABLE&&
+env.DawnServerTable.doorOpen(env.DawnServerTable.doorChoice(pageStore(env),env.location&&env.location.search),env.SERVER_TABLE.on),
+room:(has("DawnRoom")||!!(env.DawnUILazy&&env.DawnUILazy.can("net",env)))&&net
+};
+}
+
+
+function openLocal(opts,env){
+env=env||root;
+const q0=opts&&opts.query?opts.query:parseQuery(env.location&&env.location.search);
+
+const res=opts&&opts.resume&&opts.resume.hero?opts.resume:null;
+const pick=choose(res?{...q0,hero:res.hero,foe:res.foe,seed:String(res.seed),first:res.first===1?"1":"0"}:q0,env.HEROES,readLast());
+if(res&&(pick.hero !==res.hero||pick.foe !==res.foe))throw new Error("the saved game's heroes are not on this page");
+if(res)pick.askPitch=res.askPitch===true;
+else if(opts&&(opts.first===0||opts.first===1))pick.first=opts.first;
+
+
+pick.board=res?res.board||null:q0.loadout==="default"?null:savedBoard(env,pick.hero,pick.foe,pick.first);
+const dealt=deal(pick,env);
+writeLast({hero:pick.hero,foe:pick.foe});
+const subs=new Set(),steps=new Set(),evs=new Set(),events=[];
+
+const actions=[];
+if(res){
+let g=dealt.state;
+for(let i=0;i < res.actions.length;i++){
+const x=res.actions[i],out=env.DawnJudge.reduce(g,x.a,x.s);
+if(out.error)throw new Error("the saved game could not be replayed (move " +(i + 1)+ ": " + out.error + ")");
+g=out.state;actions.push({s:x.s,a:x.a});
+}
+if(g.over)throw new Error("the saved game is already over");
+dealt.state=g;
+}
+const think=(st,i)=> env.DawnSparring.act(st,i,{search:pick.search});
+let local=null;
+const seat=0;
+
+const brain=pick.pace !==0?makeBrain(env,pick,()=> local&&local.state()):null;
+
+
+
+let busy=null;
+const timers=brain?{later:(fn,ms)=> brain.later(fn,ms),cancel:h=> brain.cancel(h)}:{later:(fn,ms)=> setTimeout(fn,ms),cancel:h=> clearTimeout(h)};
+const gated=pick.pace < 0?{
+later(fn,ms){
+const h={in:null,w:null,dead:false};
+h.in=timers.later(()=>{
+h.in=null;const t0=Date.now();
+const check=()=>{h.w=null;if(h.dead)return;if(busy&&Date.now()- t0 < BUSY_CAP&&busy()){h.w=setTimeout(check,BUSY_POLL);return;}fn();};
+check();
+},ms);
+return h;
+},
+cancel(h){if(!h)return;h.dead=true;if(h.in !=null)timers.cancel(h.in);if(h.w !=null)clearTimeout(h.w);}
+}:brain?timers:null;
+local=env.DawnLocal.createLocal({
+seat,
+state:dealt.state,
+reduce:env.DawnJudge.reduce,
+legal:env.DawnJudge.legal,
+policy:brain?(st,i)=> brain.policy(st,i,think):think,
+...(gated?{later:gated.later,cancel:gated.cancel}:{}),
+...(pick.pace < 0?{pace:(prev,a)=> paceNow(env)(prev,a)}:pick.pace > 0?{pace:pick.pace}:{}),
+onStep:e=>{actions.push({s:e.seat,a:e.action});if(brain)brain.request(e.next,1 - seat);steps.forEach(fn=> fn(e));},
+onEvent:e=>{events.push(e);evs.forEach(fn=> fn(e));},
+onState:st=> subs.forEach(fn=> fn(st))
+});
+const surface={
+seat,pick,
+names:dealt.names,heroKeys:dealt.heroKeys,
+state:()=> local.state(),
+view:()=> env.DawnView.view(local.state(),seat),
+legal:a=> env.DawnJudge.legal(local.state(),a,seat),
+holder:()=> env.DawnJudge.waitingOn(local.state()),
+submit:a=> local.submit(a),
+subscribe:fn=>{subs.add(fn);return()=> subs.delete(fn);},
+onStep:fn=>{steps.add(fn);return()=> steps.delete(fn);},
+
+suggest:()=> env.DawnSparring.act(local.state(),seat,{search:true}),
+
+events:()=> events.slice(),
+
+replay:()=>({hero:pick.hero,foe:pick.foe,seed:pick.seed,first:pick.first,askPitch:!!pick.askPitch,board:dealt.board||null,actions:actions.map(x=>({s:x.s,a:x.a}))}),
+onEvent:fn=>{evs.add(fn);return()=> evs.delete(fn);},
+
+resumed:!!res,
+save:ctx=>{const g=local.state();if(!g||g.over)return clearSave(env);return writeSave(env,{v:SAVE_V,at:Date.now(),ver:env.APP_VER||null,ctx:ctx||null,rec:surface.replay()});},
+heroArt:i=> dealt.art[i],
+heroCard:i=> dealt.card[i]||null,
+
+rematch(o2){
+o2=o2||{};
+const seed=o2.seed !=null?String(o2.seed):String(Math.floor(Math.random()* 1e9));
+const call=coinCall(seed,env,o2.choice||"first");
+const base=opts&&opts.query?opts.query:parseQuery(env.location&&env.location.search);
+const first=o2.first===0||o2.first===1?o2.first:call.first;
+surface.dispose();
+const next=openLocal({query:{...base,hero:pick.hero,foe:pick.foe,seed,...(q0.loadout?{loadout:q0.loadout}:{})},first},env);
+next.seating=call;
+return next;
+},
+
+holdWhile:fn=>{busy=typeof fn==="function"?fn:null;},
+start:()=>{if(brain)brain.request(local.state(),1 - seat);local.start();},
+dispose:()=>{if(brain)brain.dispose();local.dispose();},
+local
+};
+return surface;
+}
+
+return{warmMatch,allArt,listOf,openLocal,openNetworked,SAVE_KEY,readSave,writeSave,clearSave,readLast,writeLast,modes,coinCall,pageStore,makeBrain,choose,parseQuery,deal,aiPace,paceNow,LAST_KEY,LOADOUT_KEY,MATCH_KEY,savedBoard,GUIDE_KEY,GUIDE_MAX,guideNote,setGuide,preloadArt};
+});

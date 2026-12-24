@@ -195,7 +195,7 @@ function makeBrain(env, pick, getState){
   const W = env.Worker;
   if(!pick.search || typeof W !== "function") return null;
   let w = null;
-  try { w = new W(env.AI_WORKER_URL || "ui/worker/ai.js"); } catch(e){ return null; }
+  try { w = new W(env.DawnUILazy ? env.DawnUILazy.worker(env) : "ui/worker/ai.js"); } catch(e){ return null; }
   let broken = false, id = 0, flight = null, queued = null, cur = null;
   const waiters = new Set();
   const fail = () => { broken = true; flight = queued = cur = null; try { w.terminate(); } catch(e){} [...waiters].forEach(x => x.go()); };

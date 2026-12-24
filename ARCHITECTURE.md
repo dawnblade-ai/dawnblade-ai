@@ -71,7 +71,11 @@ does something new, the fix is always a parser rule.
 
 ## The one hard constraint
 
-**No build step. Ever.** No bundler, no ES modules on the page, no framework
+**No bundler, no framework, no dependencies.** `min/` is the one thing a tool writes for the page: copies of `ui/` and `engine/` without their comments (more than
+half the download), made by `node tools/strip.js` and committed, line for line with the sources. Edit the sources, never `min/`;
+`test/strip.test.js` fails a stale copy.
+
+No bundler, no ES modules on the page, no framework
 CLI, no `package.json` build script. `index.html` plus plain UMD scripts in
 `engine/`, loaded with ordinary `<script src>` tags; React and Babel come from a
 CDN. GitHub Pages serves the repository root as-is and the whole thing runs from

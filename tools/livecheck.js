@@ -71,6 +71,11 @@ async function pageAndScripts(){
   await Promise.all(Array.from({ length: 6 }, async () => { while(i < srcs.length){ const u = srcs[i++]; try { const r = await fetchT(u); await r.arrayBuffer(); if(r.status !== 200) bad.push(u + " -> " + r.status); } catch(e){ bad.push(u + " -> " + (e.cause && e.cause.code || e.message)); } } }));
   row(srcs.length > 0 && !bad.length, "every <script src> answers 200", srcs.length + " scripts" + (bad.length ? "; BAD: " + bad.join(", ") : ""));
   out.scripts = srcs.length;
+  /* v9.11: the page a player gets, and every file it names (min/, the light copies) */
+  const playUrl = new URL("play.html", PAGE_URL).href, ph = playUrl === PAGE_URL ? html : await fetchT(playUrl + "?livecheck=" + Date.now()).then(r => r.text()).catch(() => "");
+  const named = require("./strip.js").list(ph).map(f => "min/" + f), gone = [];
+  await Promise.all(named.map(async f => { try { const r = await fetchT(new URL(f, playUrl).href + "?livecheck=" + Date.now()), t = await r.text(); if(r.status !== 200) gone.push(f + " -> " + r.status); else if(f === "min/ui/data.js" && !t.includes('APP_VER="' + app + '"') && !t.includes('APP_VER = "' + app + '"')) gone.push(f + " is not v" + app); } catch(e){ gone.push(f + " -> " + e.message); } }));
+  row(named.length > 60 && !gone.length, "every light copy play.html names answers 200, and carries this version", named.length + " files" + (gone.length ? "; BAD: " + gone.join(", ") : ""));
   return { app, data, cfg };
 }
 

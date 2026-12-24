@@ -1,0 +1,175 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function(root,factory){
+if(typeof module==="object"&&module.exports)module.exports=factory(root);
+else root.DawnUILoadout=factory(root);
+})(typeof self !=="undefined"?self:this,function(root){
+
+const P=root.htmPreact||{};
+const html=P.html,useState=P.useState;
+const SLOT={head:"Head",chest:"Chest",arms:"Arms",legs:"Legs","1h":"One hand","2h":"Two hands",off:"Off-hand",qvr:"Quiver",misc:"Gear"};
+const ORDER=["2h","1h","off","qvr","head","chest","arms","legs","misc"];
+const PITCH={1:"red",2:"yellow",3:"blue"};
+const firstName=n=> String(n||"").split(/[ ,]/)[0];
+const GUIDE_MAX=600;
+function foeName(k){if(k==="dummy")return "the Dummy";const h=(root.HEROES||[]).find(x=> x.k===k);return h?firstName(h.n):String(k);}
+
+
+let _db=null;
+function dbOf(env){
+if(env.DawnUIFlow&&env.DawnUIFlow.catalog&&env.DawnUIFlow.catalog.db)return env.DawnUIFlow.catalog.db();
+if(_db)return _db;
+const C=env.DawnCards;C.setCDN(env.CDN);
+return(_db=C.buildMaps((env.DAWN_POOL||[]).filter(c=> c&&c.name).map(C.mapDbCard)));
+}
+function parts(k,env){
+const h=(env.HEROES||[]).find(x=> x.k===k);
+if(!h||!env.DECKS||!env.DECKS[k])return null;
+const d=env.DawnGame.parseDeck(env.DECKS[k]),db=dbOf(env),saSet=(h.code||"").slice(0,3)||null;
+return{h,d,db,saSet,list:env.DawnBuild.gearSlots(d.gear.map(e=> env.DawnCards.resolveEntry(db,e,saSet)))};
+}
+
+
+function model(k,board,env){
+env=env||root;
+const x=parts(k,env);if(!x)return null;
+const B=env.DawnBuild,b=B.boardFor(x.h,x.d,x.db,board),on=new Set(b.gearIdx);
+const def=B.boardFor(x.h,x.d,x.db,null);
+const has2H=b.gearIdx.some(i=> x.list[i]&&x.list[i].s.z==="2h");
+const gear=x.list.map(g=>({i:g.i,card:g.c,z:g.s.z,lab:SLOT[g.s.z]||"Gear",on:on.has(g.i),dead:g.s.z==="qvr"&&!on.has(g.i)&&!has2H}))
+.sort((p,q)=> ORDER.indexOf(p.z)- ORDER.indexOf(q.z)||p.i - q.i);
+const deck=x.d.deck.map((e,ei)=>{const c=env.DawnCards.resolveEntry(x.db,e,x.saSet);
+return{ei,card:c,name:e.name,pitch:(c&&c.pitch)||e.p||0,q:e.q,cut:b.cuts[ei]||0};})
+.sort((p,q)=>(p.pitch||9)-(q.pitch||9)||(p.name < q.name?-1:p.name > q.name?1:p.ei - q.ei));
+const total=x.d.deck.reduce((a,e)=> a + e.q,0),cutN=Object.keys(b.cuts).reduce((a,i)=> a + b.cuts[i],0);
+const same=(p,q)=> JSON.stringify(p.gearIdx.slice().sort())===JSON.stringify(q.gearIdx.slice().sort())&&JSON.stringify(p.cuts)===JSON.stringify(q.cuts);
+return{hero:x.h,board:b,gear,deck,total,size:total - cutN,floor:B.DECK_FLOOR,worn:b.gearIdx.length,isDefault:same(b,def)};
+}
+
+function toggleGear(k,board,i,env){
+env=env||root;
+const x=parts(k,env),b=env.DawnBuild.boardFor(x.h,x.d,x.db,board);
+return env.DawnBuild.boardFor(x.h,x.d,x.db,{gearIdx:env.DawnBuild.applyPick(x.list,b.gearIdx,i),cuts:b.cuts});
+}
+
+function cutOne(k,board,ei,env){
+env=env||root;
+const m=model(k,board,env),row=m.deck.find(r=> r.ei===ei),cuts={...m.board.cuts};
+if(!row)return m.board;
+if(row.cut < row.q&&m.size > m.floor)cuts[ei]=row.cut + 1;else delete cuts[ei];
+return{gearIdx:m.board.gearIdx.slice(),cuts};
+}
+const resetBoard=(k,env)=> model(k,null,env||root).board;
+
+
+
+
+
+
+function recommended(k,foe,first,env){
+env=env||root;
+const R=env.DAWN_BOARDS,x=parts(k,env);
+if(!R||!R.boards||!x)return{kind:"none"};
+const per=R.boards[k]||{},own=foe !=null&&per[foe + "." +(first===1?"2nd":"1st")],rec=own||per.field;
+if(rec&&Array.isArray(rec.cut)){
+const B=env.DawnBuild,gear=rec.gear||[];
+const board=B.boardFor(x.h,x.d,x.db,{gearIdx:B.namedGear(x.h,x.d,x.db,gear),cuts:B.namedCuts(x.d,rec.cut)});
+const add=i=> rec.steady[i]+ rec.sharp[i];
+return{kind:"board",board,cut:rec.cut.map(c=>({name:c[0],q:c[2]})),gear,won:own?{was:add(0),now:add(1),n:add(2)}:null,
+barrier:gear.length?board.gearIdx.reduce((a,i)=> a +(env.DawnParser.arcaneBarrier((x.list.find(g=> g.i===i)||{}).c)||0),0):0};
+}
+return R.tried&&R.tried[k]?{kind:"printed",tried:R.tried[k]}:{kind:"none"};
+}
+
+
+const press=(tap,hold)=>{const T=root.DawnUITable;return T&&T.press?T.press(tap,hold):{onClick:tap};};
+function Ico(p){return html`<svg class="ico" style=${p.style||""}><use href=${"#fl-i-" + p.n}/></svg>`;}
+
+
+function recSlot(r,use,foeN,tab){
+const list=(a,f)=> a.map((c,i)=> html`${i?", ":""}${f(c)}`);
+const body=r.kind==="board"
+?html`${r.gear.length?html`<p>Wear ${list(r.gear,n=> html`<b>${n}</b>`)}.</p>`:null}
+        ${r.cut.length?html`<p>Cut ${list(r.cut,c=> html`<b>${c.name}</b> ×${c.q}`)}.</p>`:null}
+        ${r.barrier?html`<p>Arcane damage goes past blockers. This gear stops up to ${r.barrier} a hit, 1 resource a point: keep a card to pitch.</p>`:null}
+        <p>${r.won?html`Going ${tab===1?"2nd":"1st"}, the computer won <b>${r.won.now} of ${r.won.n}</b> games with this, ${r.won.was} without.`
+:"Over the computer's test games against the other heroes, it won more often than the printed deck."}</p>
+        <button class="lo-use" data-tap data-b="lo-use" onClick=${()=> use(r.board)}>Use it</button>`
+:r.kind==="printed"
+?html`<p>The deck as printed. Every cut the AI tested lost more games than it won.</p>`
+:html`<p>Not built yet for this hero. The AI's boards arrive hero by hero.</p>`;
+return html`<div class="lo-rec" data-b="lo-rec"><span class="lab">Recommended board</span>${body}</div>`;
+}
+
+
+
+
+
+
+function Loadout(p){
+const two=p.foe !=null,init=two?(p.boards||[null,null]):[p.board||null,null];
+const sb=useState(()=>({0:init[0]||null,1:init[1]||null})),boards=sb[0],setBoards=sb[1];
+const st=useState(()=> p.first===1&&two?1:0),tab=st[0],setTab=st[1];
+const sd=useState(()=>({})),dirty=sd[0],setDirty=sd[1];
+const sn=useState(()=> p.note||""),note=sn[0],setNote=sn[1];
+const rd=useState(null),card=rd[0],setCard=rd[1];
+const board=boards[tab];
+const setBoard=b=>{setBoards({...boards,[tab]:b});setDirty({...dirty,[tab]:true});};
+const m=model(p.hero,board);
+if(!m)return html`<div class="scr lo" data-b="loadout"><div class="frame"><p class="lo-none">This hero's deck is not on this page.</p></div></div>`;
+const left=m.size - m.floor,foeN=two?foeName(p.foe):null;
+const done=()=>{const out={note};
+if(two){out.boards={};[0,1].forEach(t=>{if(dirty[t])out.boards[t]=t===tab?m.board:model(p.hero,boards[t]).board;});}
+else out.board=m.board;
+p.onDone(out);};
+return html`<div class=${"scr lo" +(two?" two":"")} data-b="loadout"><div class="frame">
+    <div class="hdr"><h1><span class="sub">${firstName(m.hero.n)}${two?" vs " + foeN:" · before you sit down"}</span>Sideboard</h1></div>
+    ${two?html`<div class="lo-turn" role="tablist" data-b="lo-turn">${[0,1].map(t=> html`<button role="tab" class=${"lo-t" +(tab===t?" on":"")} data-tap data-b=${"lo-turn-" + t}
+        aria-selected=${tab===t?"true":"false"} onClick=${()=> setTab(t)}>${t===0?"Going 1st":"Going 2nd"}${p.first===t?html`<i class="lo-now">this game</i>`:null}</button>`)}</div>`:null}
+    <div class="lo-sum" data-b="lo-sum">
+      <span class=${"chip" +(left===0?" at":"")} data-b="lo-size"><${Ico} n="deck" style="width:14px;height:14px"/>Deck ${m.size}</span>
+      <span class="chip" data-b="lo-worn">Wearing ${m.worn}</span>
+      <button class="lo-reset" data-tap data-b="lo-reset" disabled=${m.isDefault} onClick=${()=> setBoard(resetBoard(p.hero))}>Reset</button>
+    </div>
+    <div class="lo-body sc" data-b="lo-body">
+      ${two?html`<div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
+      <textarea class="lo-note" data-b="lo-note" rows="3" maxlength=${GUIDE_MAX} placeholder=${"What wins this matchup? A note to yourself for the next game against " + foeN + "."}
+        aria-label=${"Your notes on " + foeN} value=${note} onInput=${e=> setNote(e.target.value)}></textarea>
+      ${recSlot(recommended(p.hero,p.foe,tab),b=> setBoard(b),foeN,tab)}`:null}
+      <div class="lo-h"><span class="lab">Equipment</span><span class="lab">Tap to wear · hold to read</span></div>
+      <div class="lo-gear" data-b="lo-gear">${m.gear.map(g=> html`<button class=${"lo-pc" +(g.on?" on":"")+(g.dead?" dead":"")} data-tap
+          data-b=${"lo-gear-" + g.i} aria-label=${g.card?g.card.name:"?"} aria-pressed=${g.on?"true":"false"}
+          ...${press(()=> g.dead?setCard(g.card):setBoard(toggleGear(p.hero,board,g.i)),()=> setCard(g.card))}>
+        ${g.card&&g.card.img?html`<img alt="" src=${g.card.img} draggable="false"/>`:html`<span class="lo-nm">${g.card?g.card.name:"?"}</span>`}
+        <span class="lo-slot">${g.lab}</span>${g.on?html`<span class="lo-ck" aria-hidden="true">✓</span>`:null}</button>`)}</div>
+      <div class="lo-h"><span class="lab">Deck · ${m.total} printed</span><span class="lab">${left > 0?"Tap to cut · " + left + " can go":"At the 40-card floor"}</span></div>
+      <div class="lo-deck" data-b="lo-deck">${m.deck.map(r=> html`<div class=${"lo-row" +(r.cut?" cut":"")+(r.cut >=r.q?" out":"")} data-b=${"lo-row-" + r.ei}>
+          <button class="lo-rb" data-tap data-b=${"lo-cut-" + r.ei} aria-label=${"Cut a copy of " + r.name}
+            ...${press(()=> setBoard(cutOne(p.hero,board,r.ei)),()=> setCard(r.card))}>
+            <i class=${"lo-p " +(PITCH[r.pitch]||"")}></i><span class="lo-n">${r.name}</span>
+            <span class="lo-q">${r.cut?html`<s>×${r.q}</s> ×${r.q - r.cut}`:"×" + r.q}</span></button>
+          <button class="lo-i" data-tap aria-label=${"Read " + r.name} data-b=${"lo-read-" + r.ei} onClick=${()=> setCard(r.card)}>ⓘ</button></div>`)}</div>
+      <i class="lo-pad"></i>
+    </div>
+    <div class="lo-bar"><button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button><button class="btn" data-tap data-b="lo-done" onClick=${done}>Done</button></div>
+    ${card?html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=${()=> setCard(null)}></div>
+      <div class="reader" data-b="reader-card" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);width:250px;z-index:91" onClick=${()=> setCard(null)}>
+        ${card.img?html`<img alt=${card.name} src=${card.img} style="width:250px;border-radius:12px;box-shadow:var(--e4)"/>`:html`<div class="lo-txt"><b>${card.name}</b><p>${card.tx||""}</p></div>`}</div>`:null}
+  </div></div>`;
+}
+
+return{model,toggleGear,cutOne,resetBoard,recommended,Loadout,SLOT,foeName};
+});

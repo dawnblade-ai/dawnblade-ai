@@ -15438,4 +15438,13 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **`cache: "reload"` in a service worker's install downloads the visit twice.** The page has just fetched all of it. `no-cache` asks the server about each file and gets a 304. (Playwright's `context.route` switches the HTTP cache off: count such bytes through a
   proxy, never with a route in place.)
 - **A setting that skips one of two clocks is half a setting.** Speed scaled the pictures and never the foe's flat pause, so at Instant most of a game was waiting for nobody. Same seed, same final position at every speed: the pace is not in the game.
-- **Still heavy: the comments.** They are 56% of a first visit (1412 KB gzip, about 620 without them). Serving comment-free twins would be a build step; the user's call.
+- **Still heavy: the comments.** They are 56% of a first visit (1412 KB gzip, about 620 without them). Serving comment-free twins would be a build step; the user's call. (Taken at v9.11: "The light download", below.)
+
+## The light download (2026-12-24, v9.11)
+
+- **Pages could not be pointed at a built site from here** (the Pages API is refused by the session's proxy), so the light copies are committed. `min/` beside the sources, named by play.html's own tags, needs no setting, no redirect and no second address:
+  the service worker, `file://`, the home-screen icon and every old link are untouched. The page's tags ARE the list; there is no other.
+- **Keep every line on its line.** Dropping the blank lines too would save next to nothing after gzip, and a phone's error would name a line nobody can open. Renaming variables would save another 40 KB of 1400 and make every report unreadable: not taken.
+- **In CSS a comment is not a space.** `.a`, a comment, `.b` is one element; the first cut made it two. No sheet of ours writes that; the drill for the reader found it. In JS a comment that holds a line break IS a line break (`return` then such a comment ends the statement).
+- **The one hard question is what a `/` starts**, and it is answered from the token before it; straight after a `}` it is refused, not guessed. acorn's tokens and tree, line numbers included, are equal for all 81 files; `--prove` asks Babel in CI, because a reader that checks itself agrees with itself.
+- **A copy that finds its neighbours by a relative path has moved.** The AI worker's `../../data/pool.js` is not in `min/`; the page's fallback to the main thread would have hidden it for good (slower, never wrong). `test/ui-ai-worker.test.js` runs the copy from its own address.

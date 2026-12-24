@@ -10,7 +10,7 @@
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), pw = require("playwright");
 const { launch } = require("./ui-drive.js"), { makeAnswer, depsDir } = require("./page");
-const ROOT = path.join(__dirname, ".."), HELD = "/engine/parser.js";
+const ROOT = path.join(__dirname, ".."), HELD = "/min/engine/parser.js";
 const TYPES = {".js": "text/javascript", ".css": "text/css", ".html": "text/html", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json"};
 let gate = Promise.resolve(), dead = false;
 const srv = http.createServer(async (q, r) => {

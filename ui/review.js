@@ -92,7 +92,7 @@ function withCost(env, g, call, you){
 function rvWorkerAsk(env){
   var W = env.Worker, w = null, id = 0, wait = {}, broken = false, page = pageAsk(env);
   if(typeof W !== "function") return {ask: page, stop: function(){}};
-  try { w = new W(env.AI_WORKER_URL || "ui/worker/ai.js"); } catch(e){ return {ask: page, stop: function(){}}; }
+  try { w = new W(env.DawnUILazy ? env.DawnUILazy.worker(env) : "ui/worker/ai.js"); } catch(e){ return {ask: page, stop: function(){}}; }
   var fail = function(){ broken = true; Object.keys(wait).forEach(function(k){ var f = wait[k]; delete wait[k]; f(null); }); try { w.terminate(); } catch(e){} };
   w.onmessage = function(ev){ var m = ev.data || {}; if(m.t === "error" && m.id == null) return fail(); var f = wait[m.id]; if(!f) return; delete wait[m.id]; f(m.t === "explain" ? m.call : null); };
   w.onerror = fail;

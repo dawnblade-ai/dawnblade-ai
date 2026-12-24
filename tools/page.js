@@ -58,6 +58,8 @@ const zlib = require("zlib");
 const { pathToFileURL } = require("url");
 
 const ROOT = path.join(__dirname, "..");
+/* play.html loads min/ (tools/strip.js): a drive always plays the sources as they stand now */
+{ const was = require("./strip.js").write().stale; if(was.length) console.error("min/ was stale; rewrote " + was.length + " (commit them)"); }
 const INDEX = path.join(ROOT, "index.html");
 const DEFAULT_DEPS = "/tmp/claude-0/-home-user-dawnblade-ai/0e392574-df59-5e28-9290-d593d0b10def/scratchpad/pagedeps";
 const depsDir = () => process.env.PAGE_DEPS || DEFAULT_DEPS;

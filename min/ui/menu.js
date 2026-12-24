@@ -1,0 +1,184 @@
+
+
+
+
+
+
+(function(root,factory){
+if(typeof module==="object"&&module.exports)module.exports=factory(root);
+else root.DawnUIMenu=factory(root);
+})(typeof self !=="undefined"?self:this,function(root){
+
+var P=root.htmPreact||{};
+var html=P.html,useState=P.useState;
+var F=function(){return root.DawnUIFlow||{};};
+function store(k,v){return F().store(k,v);}
+function Ico(p){return F().Ico(p);}
+function Switch(p){return F().Switch(p);}
+
+
+
+function Menu(p){
+var st=useState(p.view||"menu"),view=st[0],setView=st[1];
+var came=P.useRef(view);if(came.current !==view)came.current=null;
+var aud=root.DawnUIAudio,snd=useState(aud?!aud.muted():true),sound=snd[0],setSound=snd[1];
+var sp=useState(store(F().K_SPEED)||"standard"),speed=sp[0],setSpeed=sp[1];
+var qp=useState(store(F().K_PAY)!=="0"),quick=qp[0],setQuick=qp[1];
+
+var toggleQuick=function(){var on=!quick;store(F().K_PAY,on?"1":"0");setQuick(on);};
+var note=useState(""),text=note[0],setText=note[1];
+var said=useState(""),msg=said[0],setMsg=said[1];
+var table=p.variant !=="title";
+
+var net=!!(p.session&&p.session.networked),ranked=!!(net&&p.session.ranked&&p.session.ranked());
+var manners=ranked?"Ranked table":net?"Friendly table":"Practice table";
+var toggleSound=function(){var on=!sound;if(aud){aud.setMuted(!on);if(on){aud.unlock();aud.cue("tap");}}setSound(on);};
+var pickSpeed=function(v){store(F().K_SPEED,v);setSpeed(v);if(p.director)p.director.speed(v);};
+
+var coachShown=!!(p.coach&&p.coach.on),toggleCoach=function(){p.coach.set(!p.coach.on);};
+
+var TP=root.DawnUITips,tp=useState(TP?TP.tipsOn():true),tipsOn=tp[0],setTipsOnS=tp[1],ag=useState(false),again=ag[0],setAgain=ag[1];
+var toggleTips=function(){var on=!tipsOn;TP.setTipsOn(on);setTipsOnS(on);if(!on&&p.tips)p.tips.off();};
+var showAgain=function(){TP.resetSeen();setAgain(true);};
+
+var tipRows=function(){return TP&&(table?!!p.tips:true)?html`<button class="mrow" data-tap data-b="row-tips" onClick=${toggleTips}><${Ico} n="book"/><span class="t">Tutorial tips<small>A short note the first time something happens</small></span><${Switch} on=${tipsOn}/></button>
+        <button class="mrow" data-tap data-b="row-tips-again" onClick=${showAgain}><${Ico} n="book"/><span class="t">Show tips again<small data-b="tips-again-note">${again?"Every tip shows again in your next tutorial":"Tips you have seen stay quiet"}</small></span></button>`:null;};
+
+
+
+var kd=useState(null),kind=kd[0],setKind=kd[1];
+var sg=useState("idle"),sending=sg[0],setSending=sg[1];
+var rf=useState(""),ref=rf[0],setRef=rf[1];
+var KIND_LABEL={rules:"Rules",ai:"The AI",screen:"Screen",other:"Other"};
+var reportOf=function(){
+var s=p.session,R=root.DawnReport,w=root;
+if(!R||(table&&!s))return null;
+
+
+var vp=w.DawnUIBoot&&w.DawnUIBoot.viewport?w.DawnUIBoot.viewport():null;
+var client=Object.assign({ua:(w.navigator&&w.navigator.userAgent||"").slice(0,200),dpr:w.devicePixelRatio||1},vp);
+var ctx={note:text,kind:kind,page:"play",source:"crescendo",mySeat:s?s.seat:null,appVer:root.APP_VER,dataVer:root.DATA_VER,hero:s&&s.heroKeys&&s.heroKeys[0],
+client:client,screen:{name:s?"table":(p.screen||"title"),w:vp&&vp.w,h:vp&&vp.h,band:vp&&vp.band,dpr:client.dpr,sw:w.screen&&w.screen.width,sh:w.screen&&w.screen.height},
+replay:s&&typeof s.replay==="function"?s.replay():null,hash:s&&root.DawnWire&&root.DawnWire.hash?root.DawnWire.hash(s.state()):null,
+events:s&&typeof s.events==="function"?s.events().map(function(e){return{t:e.t,reason:e.reason};}):[]};
+var st=s?s.state():null;
+return{R:R,rep:R.build(st,ctx),state:st,hero:ctx.hero};
+};
+var saveFile=function(){
+var b=reportOf();
+if(!b){setMsg("The judge could not be reached.");return;}
+try{
+var blob=new Blob([JSON.stringify(b.rep,null,2)],{type:"application/json"}),a=root.document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download=b.R.filename(b.state,{hero:b.hero});a.click();
+setMsg("Saved to your downloads. Send the file to the judge.");
+}catch(e){setMsg("Could not save the report here.");}
+};
+var SEND_WHY={busy:"The judge\u2019s inbox is full right now. Save the file instead, or try again later.",
+"too-big":"This game is too long to send. Save the file instead.",
+unavailable:"The judge could not be reached. Check your connection, or save the file instead."};
+
+
+var why=function(e){var d=e&&e.detail?" (" + e.detail + ")":"";return(SEND_WHY[e&&e.why]||SEND_WHY.unavailable)+ d;};
+var REPORT_MS=15000;
+var send=function(){
+if(sending==="sending")return;
+var b=reportOf(),ST=root.DawnServerTable;
+if(!b){setSending("failed");setMsg("The judge could not be reached.");return;}
+if(!ST||!ST.sendReport){setSending("failed");setMsg(SEND_WHY.unavailable);return;}
+setSending("sending");setMsg("Sending\u2026");
+var rep=b.R.fit?b.R.fit(b.rep,190 * 1024):b.rep;
+var settled=false,guard=root.setTimeout(function(){if(settled)return;settled=true;setSending("failed");setMsg(why({why:"unavailable",detail:"no answer in " + Math.round(REPORT_MS / 1000)+ " s"}));},REPORT_MS + 2000);
+ST.sendReport({transport:ST.defaultTransport(root.SERVER_TABLE),report:rep,timeoutMs:REPORT_MS}).then(function(r){
+if(settled)return;settled=true;root.clearTimeout(guard);
+setRef(r.ref);setSending("sent");setMsg("Sent \u00b7 reference " + r.ref);
+},function(e){if(settled)return;settled=true;root.clearTimeout(guard);setSending("failed");setMsg(why(e));});
+};
+var another=function(){setText("");setKind(null);setRef("");setSending("idle");setMsg("");};
+
+
+var noticed=(function(){
+var s=p.session,n=0;
+if(!s||!table)return 0;
+try{if(typeof s.events==="function")n +=s.events().filter(function(e){return e&&(e.t==="policy-refused"||e.t==="stalled");}).length;}catch(_){}
+try{if(root.DawnInvariants&&root.DawnInvariants.errors)n +=root.DawnInvariants.errors(s.state()).length;}catch(_){}
+return n;
+})();
+var judgeRow=html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){setView("report");}}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed?html`<small data-b="judge-noticed">The judge noticed ${noticed===1?"a problem":noticed + " problems"} \u2014 send it</small>`:table?null:html`<small>Something wrong on this screen? Tell the judge</small>`}</span><${Ico} n="next"/></button>`;
+var head=function(t,extra){return html`<div class="mh"><h2>${t}</h2>${extra||null}</div>`;};
+var close=html`<button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button>`;
+return html`<div class=${"scr f8" +(came.current?" rise":"")} data-b="menu"><div class="frame">
+    <div class="scrim" onClick=${view==="menu"?p.onClose:null}></div>
+    ${view==="menu"?html`<div class="sheet mn" data-b="menu-sheet">
+      <div class="mh"><h2>Menu</h2><span class="chip" data-b="manners">${p.daily?"Today\u2019s challenge":table?manners:"Settings"}</span>${close}</div>
+      <div class="mb">
+        <button class="mrow" data-tap data-b="row-sound" onClick=${toggleSound}><${Ico} n="sound"/><span class="t">Sound</span><${Switch} on=${sound}/></button>
+        ${root.DawnUIFull?html`<${root.DawnUIFull.Rows} onSteps=${function(){setView("full");}}/>`:null}
+        <div class="mrow sp"><div class="lh"><${Ico} n="speed"/><span class="t">Speed<small>Both players, the same speed</small></span></div>
+          <div class="seg">${["standard","quick","instant"].map(function(v){return html`<button class=${speed===v?"on":""} data-tap data-b=${"speed-" + v} onClick=${function(){pickSpeed(v);}}>${v[0].toUpperCase()+ v.slice(1)}</button>`;})}</div></div>
+        <button class="mrow" data-tap data-b="row-quickpay" onClick=${toggleQuick}><${Ico} n="check"/><span class="t">Quick pay<small>${quick?"Plays the card once your pitch covers it exactly":"You press Play after you pitch"}</small></span><${Switch} on=${quick}/></button>
+        ${root.DawnUITune?html`<button class="mrow" data-tap data-b="row-tune" onClick=${function(){setView("tune");}}><${Ico} n="gear"/><span class="t">Fine-tune<small>Notices, hold times, auto pitch, auto pass</small></span><${Ico} n="next"/></button>`:null}
+        ${table?html`
+          ${ranked?null:html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){setView("log");}}><${Ico} n="log"/><span class="t">Game log<small>Practice tables only</small></span><${Ico} n="next" /></button>`}
+          ${!p.coach?null:html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coachShown}/></button>`}
+          ${tipRows()}
+          ${judgeRow}
+          <button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){setView("concede");}}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>`:null}
+        ${table?null:html`${tipRows()}${judgeRow}`}
+        <div class="about" data-b="about"><${F().Alpha} b="alpha-menu"/><p>${F().NOTICE}</p></div>
+      </div></div>`:null}
+    ${view==="tune"?html`<${root.DawnUITune.Page} director=${p.director} onBack=${function(){setView("menu");}} onClose=${p.onClose}/>`:null}
+    ${view==="full"?html`<${root.DawnUIFull.Steps} table=${table} backup=${function(){var S=root.DawnUISelect;return !!(S&&S.backup());}} onClose=${p.onClose}/>`:null}
+    ${view==="report"?html`<div class="sheet mn" data-b="report-sheet">
+      <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span></div>
+      <div class="rp"><p>${sending==="sent"?"The judge has your report. If you write to us about it, give this reference.":(table?"Tell the judge what looked wrong. The whole board and the game so far go with your note.":"Tell the judge what looked wrong. This screen and your phone\u2019s size go with your note.")}</p>
+        <div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules","ai","screen","other"].map(function(k){return html`<button class=${kind===k?"on":""} role="radio" aria-checked=${kind===k?"true":"false"} disabled=${sending==="sent"||sending==="sending"} data-tap data-b=${"kind-" + k} onClick=${function(){setKind(kind===k?null:k);}}>${KIND_LABEL[k]}</button>`;})}</div>
+        <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending==="sent"||sending==="sending"} placeholder="What looked wrong?" value=${text} onInput=${function(e){setText(e.target.value);}} onFocus=${function(e){var t=e.target;root.setTimeout(function(){t.scrollIntoView({block:"nearest"});},350);}}></textarea>
+        <div class="meta"><span class=${"lab" +(sending==="sent"?" ok":sending==="failed"?" bad":"")} data-b="report-msg" role="status">${msg||(table?"The board is attached":"The screen is attached")}</span></div></div>
+      ${sending==="sent"?html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-another" onClick=${another}>Another</button><button class="btn" style="flex:1" data-tap data-b="report-done" onClick=${p.onClose}>${table?"Back to the game":"Done"}</button></div>`
+:sending==="failed"?html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){setView("menu");}}><${Ico} n="back"/></button><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
+:html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-cancel" onClick=${function(){setView("menu");}}>Cancel</button><button class=${"btn" +(sending==="sending"?" dis":"")} style="flex:1" disabled=${sending==="sending"} data-tap data-b="report-send" onClick=${send}>${sending==="sending"?"Sending\u2026":"Send to the judge"}</button></div>`}</div>`:null}
+    ${view==="concede"?html`<div class="sheet mn" data-b="concede-sheet">
+      <div class="mh"><h2>Concede this game?</h2></div>
+      <div class="cf"><p>${p.daily?html`Your opponent wins. <b>This counts as today\u2019s official try.</b>`:"Your opponent wins and you leave the table. At a ranked table this counts as a loss."}</p></div>
+      <div class="foot" style="display:flex;flex-direction:column;gap:12px;padding:18px 10px 14px"><button class="btn" data-tap data-b="keep" onClick=${function(){setView("menu");}}>Keep playing</button>
+        <${root.DawnUIChannel.ChannelButton} cls="btn sec dng w100" b="concede" label="Concede" fixed=${true} ms=${1000} armKey="c" onFire=${p.onConcede}/></div></div>`:null}
+    ${view==="log"?html`<div class="sheet mn" data-b="log-sheet">
+      <div class="mh"><h2>Game log</h2></div>
+      <div class="rp" style="max-height:340px;overflow-y:auto;touch-action:pan-y">${(p.log||[]).slice().reverse().map(function(l){return html`<p style="margin:0 0 6px;font:var(--t-small)"><b>${l.head}</b> ${l.sub}</p>`;})}${(p.log||[]).length?null:html`<p>Nothing has happened yet.</p>`}</div>
+      <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){setView("menu");}}><${Ico} n="back"/></button><button class="btn sec" style="flex:1" data-tap data-b="log-close" onClick=${p.onClose}>Back to the game</button></div></div>`:null}
+  </div></div>`;
+}
+
+
+
+var NAME_WHY={short:"A name needs at least 3 characters.",long:"A name can be at most 16 characters.",chars:"Use letters, numbers and single spaces \u2014 no symbols or emoji.",
+space:"No space at the start or the end, and one space at most between words.",reserved:"That name is set aside \u2014 pick another.",type:"Type a name first."};
+function nameWords(e){
+if(!e)return "The name could not be saved just now. Try again.";
+if(e.why==="name")return NAME_WHY[e.reason]||NAME_WHY.chars;
+if(e.why==="name-taken")return "Another player already has that name \u2014 pick another.";
+if(e.why==="identity")return "The server did not accept this phone\u2019s sign-in just now. Try again in a moment.";
+return "The server is not answering right now. Check your connection and try again.";
+}
+function NameAsk(p){
+var d=useState(p.initial||""),draft=d[0],setDraft=d[1],er=useState(""),err=er[0],setErr=er[1],bz=useState(false),busy=bz[0],setBusy=bz[1];
+var save=function(){
+if(busy)return;
+var t=draft.trim().replace(/ +/g," ");
+if(!t){setErr(NAME_WHY.type);return;}
+setErr("");setBusy(true);
+p.onSave(t).then(null,function(e){setBusy(false);setErr(nameWords(e));});
+};
+return html`<div class="scr f8" data-b="name-ask"><div class="frame">
+    <div class="scrim" onClick=${p.onCancel}></div>
+    <div class="sheet mn" data-b="name-sheet">
+      <div class="mh"><h2>Player name</h2><span class="chip br">Ranked</span></div>
+      <div class="rp"><p>A ranked table needs a name for both players. It stands on the ladder, and everyone starts at 1200. The ladder still takes 3 to 16 letters and numbers (your name elsewhere can be anything up to 24).</p>
+        <input class="ta" data-b="name-input" style="height:52px;font-size:16px" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Choose a player name" value=${draft} onInput=${function(e){setDraft(e.target.value);}}/>
+        <div class="meta"><span class="lab" data-b="name-msg" style=${err?"color:var(--refused)":""}>${err||"3 to 16 letters and numbers"}</span></div></div>
+      <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="name-cancel" onClick=${p.onCancel}>Not now</button><button class=${"btn" +(busy?" dis":"")} style="flex:1" disabled=${busy} data-tap data-b="name-save" onClick=${save}>Save and find a match</button></div>
+    </div></div></div>`;
+}
+
+return{Menu:Menu,NameAsk:NameAsk,nameWords:nameWords};
+});

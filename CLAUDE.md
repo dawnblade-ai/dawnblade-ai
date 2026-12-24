@@ -41,9 +41,11 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
   see), `DESKTOP-TASKS.md`. Plans: `ROADMAP-*.md`, `SUPABASE.md`, `GEMMY.md`. `docs/TABLE-TALK.md` only when asked.
   `docs/archive/` = frozen history (code comments citing HANDOFF.md, WEEK.md, … mean that folder).
 
-## The one hard constraint — no build step, ever
+## The one hard constraint — no bundler, and one build step
 
-No bundler, no ES modules, no framework CLI, no `package.json` build. Pages serves the repo as authored, it is played
+**`min/` is GENERATED** (`node tools/strip.js`; RULING, user, 2026-12-24): play.html loads comment-free copies of `ui/` and
+`engine/`, line for line. Edit the sources, rerun the tool, commit both (`test/strip.test.js`); a new tag names `min/…`.
+No bundler, no ES modules, no framework CLI, no dependency. Pages serves the repo, it is played
 on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>` tags at exact versions.
 
 - Engine modules are plain UMD scripts (`engine/*.js`) loaded by `<script src>`; `parser.js` first. play.html loads
@@ -79,7 +81,7 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
 - `APP_VER` +0.01 per release, its comment ONE sentence; summary at the top of `CHANGELOG.md`.
 - Validate (below), then **`git push origin <sha>:main` is the deploy** (one worker pushes main at a time). Then
   `node tools/livecheck.js` (exit 1 on any failure), and verify every loaded script + `.nojekyll` is in the commit:
-  `for f in $(git show origin/main:index.html | grep -oE '<script src="(engine|data)/[a-z0-9]*\.js"' | sed 's/.*src="//;s/"//' | sort -u) .nojekyll; do git cat-file -e origin/main:$f || echo MISSING $f; done`
+  `for f in $(git show origin/main:play.html | grep -oE 'min/[a-z/-]+\.(js|css)') $(git show origin/main:index.html | grep -oE '<script src="(engine|data)/[a-z0-9]*\.js"' | sed 's/.*src="//;s/"//' | sort -u) .nojekyll; do git cat-file -e origin/main:$f || echo MISSING $f; done`
 - **The server function must match the page** after any `APP_VER`/`DATA_VER`/engine/data change: `node
   tools/supabase-deploy.js --dry-run`, then for real; commit `DEPLOYED.json`; `node tools/supabase-bundle.js --check`.
   The access token is never in the repo or chat (the proxy injects it).

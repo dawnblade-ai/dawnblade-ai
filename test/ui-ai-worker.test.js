@@ -15,17 +15,19 @@ const S = require("../tools/selfplay.js");
 const Session = require("../ui/session.js");
 
 /* the worker, as a Worker would run it */
-function makeWorker(){
+/* `dir`: "" runs the sources; "min/" runs the light copies a phone gets (tools/strip.js), from their own address */
+function makeWorker(dir){
+  dir = dir || "";
   const out = [];
-  const sb = {console, setTimeout, clearTimeout, performance: {now: () => performance.now()}, structuredClone};
+  const sb = {location: {pathname: "/dawnblade-ai/" + dir + "ui/worker/ai.js"}, console, setTimeout, clearTimeout, performance: {now: () => performance.now()}, structuredClone};
   sb.self = sb; sb.globalThis = sb;
   sb.postMessage = m => out.push(m);
   sb.importScripts = (...files) => files.forEach(f => {
-    const rel = path.posix.normalize("ui/worker/" + f);
+    const rel = path.posix.normalize(dir + "ui/worker/" + f);
     vm.runInContext(read(rel), ctx, {filename: rel});
   });
   const ctx = vm.createContext(sb);
-  vm.runInContext(read("ui/worker/ai.js"), ctx, {filename: "ui/worker/ai.js"});
+  vm.runInContext(read(dir + "ui/worker/ai.js"), ctx, {filename: dir + "ui/worker/ai.js"});
   const send = m => { out.length = 0; sb.onmessage({data: m}); return out.slice(); };
   return {send, ctx, out};
 }
@@ -43,8 +45,8 @@ function samples(){
   return got;
 }
 
-test("the worker's answer equals DawnSparring.act's, byte for byte, on real self-play states (search ON)", () => {
-  const wk = makeWorker();
+for(const dir of ["", "min/"]) test("the worker's answer equals DawnSparring.act's, byte for byte, on real self-play states (search ON)" + (dir && ", and so does the light copy's, the one a phone runs"), () => {
+  const wk = makeWorker(dir);
   const ready = wk.send({t: "init", cdn: CDN});
   assert.strictEqual(ready.length, 1, JSON.stringify(ready));
   assert.strictEqual(ready[0].t, "ready", JSON.stringify(ready));
@@ -103,7 +105,7 @@ test("a state survives structured clone: nothing in it is a function or a cycle"
 });
 
 test("the worker's engine list is play.html's, a subset, in the same order, and every file exists", () => {
-  const html = [...read("play.html").matchAll(/<script src="((?:engine|data)\/[a-z0-9]*\.js)"/g)].map(m => m[1]);
+  const html = [...require("./helpers/extract").playHtml().matchAll(/<script src="((?:engine|data)\/[a-z0-9]*\.js)"/g)].map(m => m[1]);
   const w = [...read("ui/worker/ai.js").match(/var ENGINE = \[([\s\S]*?)\];/)[1].matchAll(/"(?:\.\.\/)+([^"]+)"/g)].map(m => m[1]);
   assert.ok(w.length > 10, "the worker's list was not read");
   let at = -1;

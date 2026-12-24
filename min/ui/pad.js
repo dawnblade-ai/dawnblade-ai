@@ -1,0 +1,148 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function(root,factory){
+var A=(typeof module==="object"&&module.exports)?require("../engine/announce.js"):root.DawnAnnounce;
+if(typeof module==="object"&&module.exports)module.exports=factory(root,A);
+else root.DawnUIPad=factory(root,A);
+})(typeof self !=="undefined"?self:this,function(root,A){
+
+var MINUS="−",PLUS="+";
+
+
+function empty(start){return{start:[start[0],start[1]],seats:[[],[]],turn:1};}
+
+
+
+
+function record(pad,step,me){
+var ms=A.marks(step);
+var turn=step&&step.next?(step.next.turn|0):pad.turn;
+if(!ms.length)return turn===pad.turn?pad:Object.assign({},pad,{turn:turn});
+var seats=[pad.seats[0].slice(),pad.seats[1].slice()];
+ms.forEach(function(m){seats[me===1?1 - m.seat:m.seat].push({turn:turn,delta:m.delta,total:m.total,source:m.source||""});});
+return{start:pad.start,seats:seats,turn:turn};
+}
+
+
+function signed(n){return n < 0?MINUS + Math.abs(n):PLUS + n;}
+
+
+
+function columns(pad,names){
+return[0,1].map(function(i){
+var rows=[],t=pad.start[i];
+rows.push({k:"t",v:t});
+pad.seats[i].forEach(function(e){
+rows.push({k:"a",turn:e.turn,src:e.source,delta:e.delta,text:signed(e.delta)});
+rows.push({k:"t",v:e.total});
+t=e.total;
+});
+var last=rows.length - 1;
+rows.forEach(function(r,j){if(r.k==="t")r.cls=j===last?"cur":"x";});
+return{seat:i,name:names&&names[i]||"",cur:t,rows:rows};
+});
+}
+
+
+
+function finals(pad){return[0,1].map(function(i){var s=pad.seats[i];return s.length?s[s.length - 1].total:pad.start[i];});}
+
+
+function biggestHit(pad){
+var best=null;
+[0,1].forEach(function(i){
+pad.seats[i].forEach(function(e){
+if(e.delta < 0&&(!best||-e.delta > best.amount||(-e.delta===best.amount&&e.turn < best.turn)))best={seat:i,turn:e.turn,amount:-e.delta,source:e.source||""};
+});
+});
+return best;
+}
+
+
+function coachLine(pad,names){
+var b=biggestHit(pad);
+if(!b)return "Nobody lost any life.";
+return "Biggest hit: " + b.amount + " on " +(b.seat===0?"you":names[1]||"them")+ ", T" + b.turn +(b.source?" (" + b.source + ")":"")+ ".";
+}
+
+
+
+function chips(m,C){
+if(!m||m.kind==="none")return[];
+if(m.kind==="ranked")return m.ranked&&m.ranked.state==="ok"?[{k:"saved",t:"Saved to your record"}]:[];
+var out=[{k:"saved",t:"Saved to your record"}],st=m.store;
+if(!st||!C||!st.games)return out;
+try{
+var t=C.tallies(st).total;
+if(t.w + t.l + t.d > 0)out.push({k:"rec",t:t.w + "–" + t.l +(t.d?"–" + t.d:"")+ " on this phone"});
+var r=C.curRun(st.games);
+if(r&&r.kind==="w"&&r.n >=2)out.push({k:"run",t:r.n + " wins in a row"});
+}catch(e){}
+return out;
+}
+
+
+function lineText(r){return "T" + r.turn +(r.src?" " + r.src:"")+ " " + r.text;}
+
+
+var P=root.htmPreact||{};
+var html=P.html,useRef=P.useRef,useEffect=P.useEffect;
+
+function Ring(p){
+return html`<svg class="ring" viewBox="0 0 70 62" style=${p&&p.small?"left:-17px;top:-9px;width:52px;height:45px":"left:-26px;top:-12px;width:74px;height:64px"}><path d="M14 44C3 26 20 6 40 6c20 0 31 20 18 38-9 12-32 13-42-2" fill="none" stroke="#B3261E" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+}
+
+
+function Paper(p){
+var cols=columns(p.pad,p.names),ref=useRef(null);
+
+useEffect(function(){var e=ref.current;if(e)e.scrollTop=p.result?0:e.scrollHeight;},[p.pad,p.result]);
+var heading=(p.names[0]||"You")+ " vs " +(p.names[1]||"Them");
+var sub=p.result?(p.winner===0?"You won":(p.names[1]||"They")+ " won")+ " · turn " + p.turn
+:(p.first===0?"You went first":(p.names[1]||"They")+ " went first")+ " · turn " + p.turn;
+return html`<div class=${"paper" +(p.result?" res":"")} data-b="paper" style=${p.style||""}>
+    <i class="tape a"></i><i class="tape b"></i>
+    <div class="ph"><h3>${heading}</h3><p>${sub}</p></div>
+    ${p.onClose?html`<button class="ib pen" aria-label="Close" data-tap data-b="pad-close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>`:null}
+    <div class="cols" ref=${ref} data-b="cols">
+      ${cols.map(function(c){
+return html`<div data-b=${"col-" + c.seat}><h4>${c.seat===0?"You":c.name}${p.result?html`<span class="fin" data-b=${"fin-" + c.seat}>${c.cur}${p.winner===c.seat?html`<${Ring} small=${true}/>`:null}</span>`:null}</h4>
+          ${c.rows.map(function(r){
+return r.k==="a"
+?html`<div class="r a"><em>T${r.turn}</em>${r.src}<b>${r.text}</b></div>`
+:html`<div class=${"r t " + r.cls} >${r.v}</div>`;
+})}</div>`;
+})}
+    </div>
+    ${p.result?html`<div class="sum" data-b="res-sum"><p class="sl" data-b="res-line">${coachLine(p.pad,p.names)}</p>
+      ${p.chips&&p.chips.length?html`<div class="pchips" data-b="res-chips">${p.chips.map(function(c){return html`<span class=${"pc " + c.k} data-b=${"chip-" + c.k}>${c.k==="saved"?html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`:null}${c.t}</span>`;})}</div>`:null}</div>`:null}
+    ${p.result?html`<span class="gg" style="top:26px;right:14px">GG</span>`:html`<p class="pnote">Life totals and where they came from. Nothing else.</p>`}
+  </div>`;
+}
+
+
+function PadSheet(p){
+return html`<div class="scr f6" data-b="pad"><div class="frame">
+    <div class="scrim" data-b="scrim" onClick=${p.onClose}></div>
+    <${Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} onClose=${p.onClose} style="top:68px;bottom:14px"/>
+  </div></div>`;
+}
+
+return{empty:empty,record:record,columns:columns,finals:finals,biggestHit:biggestHit,coachLine:coachLine,chips:chips,signed:signed,lineText:lineText,Paper:Paper,PadSheet:PadSheet};
+});

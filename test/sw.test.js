@@ -28,7 +28,7 @@ test("a preconnect is not a file; every local file the precache names exists", (
 
 test("S3: the files play.html loads on demand (rel=dawn-later: the multiplayer modules, the AI worker) are precached too", () => {
   const later = [...html.matchAll(/<link rel="dawn-later" data-group="[a-z]+" href="([^"]+)"/g)].map(m => m[1]);
-  assert.ok(later.includes("engine/net.js") && later.includes("ui/worker/ai.js"), "the scan found the later files");
+  assert.ok(later.includes("min/engine/net.js") && later.includes("min/ui/worker/ai.js"), "the scan found the later files");
   const pre = sw.assetsOf(html);
   for(const s of later) assert.ok(pre.includes(s), s + " is not precached");
 });

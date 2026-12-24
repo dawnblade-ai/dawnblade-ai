@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, "..");
 const env = { ...W, DAWN_POOL: require("../data/pool.js"), DAWN_CRKW: require("../data/crkw.js") };
 Object.entries({ DawnParser: "parser", DawnCards: "cards", DawnGame: "game" }).forEach(([k, f]) => { env[k] = require(path.join(ROOT, "engine", f + ".js")); });
 const H = require("../ui/hero.js");
-const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+const read = f => f === "play.html" ? require("./helpers/extract").playHtml() : fs.readFileSync(path.join(ROOT, f), "utf8");
 const keys = (env.HEROES || []).map(h => h.k);
 const M = k => H.model(k, env);
 

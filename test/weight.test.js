@@ -6,7 +6,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { measure } = require("../tools/weight.js");
 
-const BUDGET = { raw: 4830000, gz: 1411000, files: 79, title: 200000 };   /* v9.10 (V7): the review waits for its button (-6 KB gzip); `title`: what a first visit must hold before the title answers a tap (195 KB of the 1408), so a tag that belongs behind it cannot slip in front; v9.09: +1.2 KB gzip, plain words for the eight cost questions and who dealt the damage; 80: ui/coach.js, the Coach beside your hand (V5, 2 KB gzip); 77, 78, 79: ui/change.js + ui/change.css, nothing changes silently (V4, 9 KB gzip), and ui/arena.js, split out of ui/table.js;  73: ui/fullscreen.js, the full-screen switch and steps; 74: ui/feel.css, the small touches (5 KB); 75, 76: ui/strike.js + ui/strike.css, the four outcomes of an attack (V3, 8 KB gzip) */
+const BUDGET = { raw: 2560000, gz: 566000, files: 79, title: 134000 };   /* v9.11: the light copies (min/, tools/strip.js) took our own comments out of the download: 1408 -> 563 KB gzip, 195 -> 132 before the title. v9.10 (V7): the review waits for its button (-6 KB gzip); `title`: what a first visit must hold before the title answers a tap (195 KB of the 1408), so a tag that belongs behind it cannot slip in front; v9.09: +1.2 KB gzip, plain words for the eight cost questions and who dealt the damage; 80: ui/coach.js, the Coach beside your hand (V5, 2 KB gzip); 77, 78, 79: ui/change.js + ui/change.css, nothing changes silently (V4, 9 KB gzip), and ui/arena.js, split out of ui/table.js;  73: ui/fullscreen.js, the full-screen switch and steps; 74: ui/feel.css, the small touches (5 KB); 75, 76: ui/strike.js + ui/strike.css, the four outcomes of an attack (V3, 8 KB gzip) */
 const HOW = " - raise it on purpose, in the commit that grows it (tools/weight.js shows the heaviest files)";
 
 test("play.html loads only files that exist", () => {
@@ -25,11 +25,11 @@ test("play.html's gzip weight stays within budget", () => {
 test("what a first visit waits for before the title stays within budget (V7)", () => {
   const r = measure("play.html");
   assert.ok(r.title.gz <= BUDGET.title, "gzip " + r.title.gz + " > " + BUDGET.title + ": give the new tag `defer` unless the title reads it");
-  assert.ok(r.title.files.some(f => f.file === "ui/app.js") && !r.title.files.some(f => f.file === "engine/effects.js"), "the scan tells the two apart");
+  assert.ok(r.title.files.some(f => f.file === "min/ui/app.js") && !r.title.files.some(f => f.file === "min/engine/effects.js"), "the scan tells the two apart");
 });
 test("S3: the multiplayer modules wait for a networked table, and are not in the first visit", () => {
   const r = measure("play.html"), first = r.files.map(f => f.file), later = r.later.files.map(f => f.file);
-  ["engine/net.js", "engine/lobby.js", "engine/room.js", "engine/referee.js", "engine/hub.js"].forEach(f => {
+  ["min/engine/net.js", "min/engine/lobby.js", "min/engine/room.js", "min/engine/referee.js", "min/engine/hub.js"].forEach(f => {
     assert.ok(later.includes(f), f + " is not on demand");
     assert.ok(!first.includes(f), f + " is in the first visit");
   });

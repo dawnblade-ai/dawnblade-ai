@@ -8,7 +8,7 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
-const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+const read = f => f === "play.html" ? require("./helpers/extract").playHtml() : fs.readFileSync(path.join(ROOT, f), "utf8");
 const srcList = h => [...h.matchAll(/<script src="((?:engine|data)\/[a-z0-9]*\.js)"/g)].map(m => m[1]);
 const uiFiles = () => fs.readdirSync(path.join(ROOT, "ui")).filter(f => /\.js$/.test(f) && f !== "data.js");
 /* comments and string literals removed, so prose cannot pass or fail a scan */

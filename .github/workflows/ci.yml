@@ -75,6 +75,9 @@ jobs:
             if(!i) { console.log("no text/babel blocks found — the scan is aimed wrong"); process.exit(1); }
             console.log(i+" blocks, "+bad+" with errors");
             process.exit(bad?1:0);'
+          # v9.11: the page loads min/, comment-free copies (tools/strip.js). test/strip.test.js holds them current; here Babel, a
+          # reader of its own, must print the same program for every source and its copy.
+          node tools/strip.js --prove /tmp/babel
 
   deploy:
     # THE HALF A SESSION CANNOT CHECK. The sandbox these releases are built

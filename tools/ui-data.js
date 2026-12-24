@@ -8,7 +8,7 @@
 
    The slice is test/helpers/extract.js `loadData`'s: from the first `window.CDN` to that script's `</script>`.
 
-     node tools/ui-data.js           write ui/data.js
+     node tools/ui-data.js           write ui/data.js (and min/, tools/strip.js: every version bump moves both)
      node tools/ui-data.js --check   exit 1 if ui/data.js is stale (test/ui-sync.test.js runs this)
    ============================================================ */
 "use strict";
@@ -55,6 +55,7 @@ if(require.main === module){
   } else {
     fs.writeFileSync(OUT, want);
     fs.writeFileSync(SW, stampSw(want));
-    console.log("wrote ui/data.js (" + want.length + " bytes) and stamped sw.js");
+    const light = require("./strip.js").write();   /* v9.11: the page loads min/, the comment-free copies */
+    console.log("wrote ui/data.js (" + want.length + " bytes), stamped sw.js, and wrote " + light.stale.length + " light copies in min/");
   }
 }

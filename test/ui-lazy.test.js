@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const Lazy = require("../ui/lazy.js");
 const S = require("../ui/session.js");
-const html = fs.readFileSync(path.join(__dirname, "..", "play.html"), "utf8");
+const html = require("./helpers/extract").playHtml();
 
 /* a fake document: the page's dawn-later links, scripts that "load" on the next tick (or fail when `bad` names them) */
 function fakeDoc(bad){

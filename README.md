@@ -91,10 +91,13 @@ The card text is the public Flesh and Blood card database's, pinned in
 does something new, the parser learns to read it. The page loads the pinned pool
 and downloads no card database.
 
-## No build step. Ever.
+## No bundler, and one small build step
 
-`index.html` plus plain UMD scripts in `engine/`. No bundler, no modules, no
-build script, no CLI. React and Babel come from a CDN. GitHub Pages serves the
+Plain UMD scripts in `engine/` and `ui/`. No bundler, no modules, no dependencies, no CLI.
+`min/` is the one thing a tool writes for the page: copies of `ui/` and `engine/` without their comments (more than
+half the download), made by `node tools/strip.js` and committed, line for line with the sources. Edit the sources, never `min/`;
+`test/strip.test.js` fails a stale copy.
+React and Babel come from a CDN. GitHub Pages serves the
 repository root as-is, and the whole thing runs from `file://` too.
 
 ```

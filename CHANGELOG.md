@@ -1,3 +1,12 @@
+## v9.11 — the light download
+
+More than half of what a phone downloaded was this project's own notes to itself. They are gone from the download and nowhere else. No rule, card, screen or decision changed.
+
+- **A first visit is 0.56 MB, it was 1.41.** What must arrive before the title is 132 KB, it was 195.
+- **How it is done.** `min/` holds a copy of every script and stylesheet the page loads, without comments and spare spaces, and with nothing renamed: every line of code is still on its line, so an error on a phone still names the line in the source. `node tools/strip.js` writes it; the sources stay as they were.
+- **How it is known to be the same game.** A parser reads each source and its copy and finds the same program in all 80 files; the browser finds the same 1,857 style rules; the computer opponent, run from the copies, gives the same answers as from the sources; and every drive plays the copies. `test/strip.test.js` fails a stale copy, and CI asks Babel for a second opinion.
+- **After an update**, the game is fetched once more in the background as usual, at the new size.
+
 ## v9.10 — speed
 
 Measured on a browser slowed to a quarter of its speed, before and after, the middle of five runs each. No rule, card or decision of the computer changed.

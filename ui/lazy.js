@@ -7,6 +7,7 @@
      can(group, env)               the page names that group (so a mode it serves may light before it is loaded)
      (group "review": the post-game review, asked for from the result page; V7)
      listOf(group, doc)            the group's files, in page order
+     worker(env)                   where the AI worker's file stands: the page's own tag says (group "worker")
    ============================================================ */
 (function(root, factory){
   if(typeof module === "object" && module.exports) module.exports = factory(root);
@@ -39,5 +40,6 @@ function load(group, env){
   pending[group] = p.catch(function(e){ delete pending[group]; throw e; });
   return pending[group];
 }
-return {load: load, can: can, listOf: listOf};
+function worker(env){ return env.AI_WORKER_URL || listOf("worker", env.document)[0] || "ui/worker/ai.js"; }
+return {load: load, can: can, listOf: listOf, worker: worker};
 });

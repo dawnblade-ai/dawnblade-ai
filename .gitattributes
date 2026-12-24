@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# min/ is written by tools/strip.js from ui/ and engine/: never read it in a diff, never merge it by hand (rerun the tool)
+min/** linguist-generated=true -diff

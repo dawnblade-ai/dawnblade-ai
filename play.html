@@ -21,12 +21,14 @@
 </head>
 <body>
 <!-- CRESCENDO, the release UI (docs/crescendo/README.md). No Babel, no modules: classic scripts, in order.
-     The data and engine scripts below are the SAME list, in the SAME order, as index.html's (test/ui-sync.test.js
+     The data and engine scripts below are the SAME list (light copies, min/), in the SAME order, as index.html's (test/ui-sync.test.js
      holds it); ui/data.js is index.html's data script, generated (tools/ui-data.js).
      THE TITLE FIRST (V7): a tag without `defer` is what the title and the hero select need, and it runs as it arrives, so the
      title is drawn and answers a tap while the engine is still on its way. Everything else is `defer`: it runs after this page is
      parsed, in this same order, before DOMContentLoaded, which is when ui/app.js opens every other screen. A new tag is `defer`
-     unless the title reads it; test/ui-early.test.js loads the eager ones alone and fails if one of them needs more. -->
+     unless the title reads it; test/ui-early.test.js loads the eager ones alone and fails if one of them needs more.
+     min/ (v9.11): the same files without their comments, a third of the bytes. Edit ui/ and engine/, then `node tools/strip.js`;
+     a tag that names min/ui/x.js is what puts ui/x.js there. data/ is served as it is. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-ap" viewBox="0 0 24 24"><path d="M12 2.5 21 12l-9 9.5L3 12z" fill="#D8A23E"/><path d="M12 2.5 21 12H3z" fill="#F2C66E"/><path d="M12 2.5 21 12l-9 9.5L3 12z" fill="none" stroke="#0A0E10" stroke-opacity=".55" stroke-width="1.2"/><path d="M12 6 17.5 12 12 18 6.5 12z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-4.9M19 12a7 7 0 0 1-12 4.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.6 3.4v4.8h-4.8M5.4 20.6v-4.8h4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -39,90 +41,90 @@
 <div id="app"><p class="boot-wait" style="margin:0;padding:120px 24px 0;text-align:center;font:500 15px/1.4 system-ui,sans-serif;color:#8a9aa3">Shuffling up the decks…</p></div>
 <!-- the sheets stand BELOW the loading line, so it is drawn as soon as this file is here (V7: in the head they held a blank screen for all 14);
      a sheet still holds back every script and every element after it, so nothing is ever drawn unstyled -->
-<link rel="stylesheet" href="ui/tokens.css">
-<link rel="stylesheet" href="ui/shell.css">
-<link rel="stylesheet" href="ui/table.css">
-<link rel="stylesheet" href="ui/mat.css">
-<link rel="stylesheet" href="ui/flow.css">
-<link rel="stylesheet" href="ui/loadout.css">
-<link rel="stylesheet" href="ui/sheets.css">
-<link rel="stylesheet" href="ui/hero.css">
-<link rel="stylesheet" href="ui/announce.css">
-<link rel="stylesheet" href="ui/strike.css">
-<link rel="stylesheet" href="ui/change.css">
-<link rel="stylesheet" href="ui/circuit.css">
-<link rel="stylesheet" href="ui/select.css">
-<link rel="stylesheet" href="ui/feel.css">
-<link rel="dawn-later" data-group="net" href="engine/referee.js">
-<link rel="dawn-later" data-group="net" href="engine/net.js">
-<link rel="dawn-later" data-group="net" href="engine/lobby.js">
-<link rel="dawn-later" data-group="net" href="engine/room.js">
-<link rel="dawn-later" data-group="net" href="engine/hub.js">
-<link rel="dawn-later" data-group="worker" href="ui/worker/ai.js">
-<link rel="dawn-later" data-group="review" href="ui/review.js">
+<link rel="stylesheet" href="min/ui/tokens.css">
+<link rel="stylesheet" href="min/ui/shell.css">
+<link rel="stylesheet" href="min/ui/table.css">
+<link rel="stylesheet" href="min/ui/mat.css">
+<link rel="stylesheet" href="min/ui/flow.css">
+<link rel="stylesheet" href="min/ui/loadout.css">
+<link rel="stylesheet" href="min/ui/sheets.css">
+<link rel="stylesheet" href="min/ui/hero.css">
+<link rel="stylesheet" href="min/ui/announce.css">
+<link rel="stylesheet" href="min/ui/strike.css">
+<link rel="stylesheet" href="min/ui/change.css">
+<link rel="stylesheet" href="min/ui/circuit.css">
+<link rel="stylesheet" href="min/ui/select.css">
+<link rel="stylesheet" href="min/ui/feel.css">
+<link rel="dawn-later" data-group="net" href="min/engine/referee.js">
+<link rel="dawn-later" data-group="net" href="min/engine/net.js">
+<link rel="dawn-later" data-group="net" href="min/engine/lobby.js">
+<link rel="dawn-later" data-group="net" href="min/engine/room.js">
+<link rel="dawn-later" data-group="net" href="min/engine/hub.js">
+<link rel="dawn-later" data-group="worker" href="min/ui/worker/ai.js">
+<link rel="dawn-later" data-group="review" href="min/ui/review.js">
 <link rel="dawn-later" data-group="app" href="app.webmanifest">
 <script src="data/pool.js" defer></script>
 <script src="data/crkw.js" defer></script>
 <script src="data/boards.js" defer></script>
-<script src="ui/data.js"></script>
-<script src="engine/rng.js" defer></script>
-<script src="engine/parser.js" defer></script>
-<script src="engine/game.js" defer></script>
-<script src="engine/types.js" defer></script>
-<script src="engine/rps.js" defer></script>
-<script src="engine/sides.js" defer></script>
-<script src="engine/priority.js" defer></script>
-<script src="engine/prompts.js" defer></script>
-<script src="engine/invariants.js" defer></script>
-<script src="engine/cards.js"></script>
-<script src="engine/advisor.js" defer></script>
-<script src="engine/build.js" defer></script>
-<script src="engine/effects.js" defer></script>
-<script src="engine/report.js" defer></script>
-<script src="engine/wire.js" defer></script>
-<script src="engine/view.js" defer></script>
-<script src="engine/sha256.js"></script>
-<script src="engine/judge.js" defer></script>
-<script src="engine/sparring.js" defer></script>
-<script src="engine/local.js" defer></script>
-<script src="engine/announce.js" defer></script>
-<script src="engine/servertable.js" defer></script>
+<script src="min/ui/data.js"></script>
+<script src="min/engine/rng.js" defer></script>
+<script src="min/engine/parser.js" defer></script>
+<script src="min/engine/game.js" defer></script>
+<script src="min/engine/types.js" defer></script>
+<script src="min/engine/rps.js" defer></script>
+<script src="min/engine/sides.js" defer></script>
+<script src="min/engine/priority.js" defer></script>
+<script src="min/engine/prompts.js" defer></script>
+<script src="min/engine/invariants.js" defer></script>
+<script src="min/engine/cards.js"></script>
+<script src="min/engine/advisor.js" defer></script>
+<script src="min/engine/build.js" defer></script>
+<script src="min/engine/effects.js" defer></script>
+<script src="min/engine/report.js" defer></script>
+<script src="min/engine/wire.js" defer></script>
+<script src="min/engine/view.js" defer></script>
+<script src="min/engine/sha256.js"></script>
+<script src="min/engine/judge.js" defer></script>
+<script src="min/engine/sparring.js" defer></script>
+<script src="min/engine/local.js" defer></script>
+<script src="min/engine/announce.js" defer></script>
+<script src="min/engine/servertable.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.umd.js"></script>
-<script src="ui/card.js" defer></script>
-<script src="ui/panels.js" defer></script>
-<script src="ui/hero.js" defer></script>
-<script src="ui/audio.js"></script>
-<script src="ui/art.js" defer></script>
-<script src="ui/tune.js" defer></script>
-<script src="ui/notices.js" defer></script>
-<script src="ui/lastact.js" defer></script>
-<script src="ui/coach.js" defer></script>
-<script src="ui/strike.js" defer></script>
-<script src="ui/change.js" defer></script>
-<script src="ui/director.js" defer></script>
-<script src="ui/sheets.js" defer></script>
-<script src="ui/announce-view.js" defer></script>
-<script src="ui/layout.js" defer></script>
-<script src="ui/mat.js" defer></script>
-<script src="ui/pager.js" defer></script>
-<script src="ui/channel.js" defer></script>
-<script src="ui/model.js" defer></script>
-<script src="ui/arena.js" defer></script>
-<script src="ui/table.js" defer></script>
-<script src="ui/tips.js" defer></script>
-<script src="ui/lazy.js"></script>
-<script src="ui/session.js"></script>
-<script src="ui/pad.js" defer></script>
-<script src="ui/flow.js"></script>
-<script src="ui/fullscreen.js"></script>
-<script src="ui/menu.js" defer></script>
-<script src="ui/loadout.js" defer></script>
-<script src="ui/circuit.js"></script>
-<script src="ui/circuit-view.js"></script>
-<script src="ui/circuit-play.js" defer></script>
-<script src="ui/identity.js"></script>
-<script src="ui/select.js"></script>
-<script src="ui/app.js"></script>
-<script src="ui/boot.js"></script>
+<script src="min/ui/card.js" defer></script>
+<script src="min/ui/panels.js" defer></script>
+<script src="min/ui/hero.js" defer></script>
+<script src="min/ui/audio.js"></script>
+<script src="min/ui/art.js" defer></script>
+<script src="min/ui/tune.js" defer></script>
+<script src="min/ui/notices.js" defer></script>
+<script src="min/ui/lastact.js" defer></script>
+<script src="min/ui/coach.js" defer></script>
+<script src="min/ui/strike.js" defer></script>
+<script src="min/ui/change.js" defer></script>
+<script src="min/ui/director.js" defer></script>
+<script src="min/ui/sheets.js" defer></script>
+<script src="min/ui/announce-view.js" defer></script>
+<script src="min/ui/layout.js" defer></script>
+<script src="min/ui/mat.js" defer></script>
+<script src="min/ui/pager.js" defer></script>
+<script src="min/ui/channel.js" defer></script>
+<script src="min/ui/model.js" defer></script>
+<script src="min/ui/arena.js" defer></script>
+<script src="min/ui/table.js" defer></script>
+<script src="min/ui/tips.js" defer></script>
+<script src="min/ui/lazy.js"></script>
+<script src="min/ui/session.js"></script>
+<script src="min/ui/pad.js" defer></script>
+<script src="min/ui/flow.js"></script>
+<script src="min/ui/fullscreen.js"></script>
+<script src="min/ui/menu.js" defer></script>
+<script src="min/ui/loadout.js" defer></script>
+<script src="min/ui/circuit.js"></script>
+<script src="min/ui/circuit-view.js"></script>
+<script src="min/ui/circuit-play.js" defer></script>
+<script src="min/ui/identity.js"></script>
+<script src="min/ui/select.js"></script>
+<script src="min/ui/app.js"></script>
+<script src="min/ui/boot.js"></script>
 </body>
 </html>
