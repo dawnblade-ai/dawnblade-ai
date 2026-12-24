@@ -45,7 +45,7 @@ test("a name with a long line on two lines is set tighter, a short one is not", 
   assert.equal(K.nameFit("Infect"), ""); assert.equal(K.nameFit("Mark of the Huntsman"), "");
   assert.equal(K.nameFit("Mask of the Swarming Claw"), " f1"); assert.equal(K.nameFit("Blade Beckoner Boots"), " f2"); assert.equal(K.nameFit("Hope Merchant's Hood"), " f3");
   /* J224: "Clash of Agility" beside "Smash Instinct" on one line each read as one sentence: a line that fills the slot is set in two */
-  ["Clash of Agility", "Smash Instinct", "Carrion Crown"].forEach(n => assert.equal(K.nameFit(n), " f0", n)); ["Gravy Bones", "Snatch", "Compass of Sunken Depths"].forEach(n => assert.notEqual(K.nameFit(n), " f0", n));
+  ["Clash of Agility", "Smash Instinct", "Carrion Crown"].forEach(n => assert.equal(K.nameFit(n), " f0", n)); ["Gravy Bones", "Snatch", "Compass of Sunken Depths", "Agile Engagement", "Vexing Gloomblade", "Dry Powder Shot"].forEach(n => assert.notEqual(K.nameFit(n), " f0", n));
   const css = fs.readFileSync(path.join(ROOT, "ui/shell.css"), "utf8"); assert.match(css, /\.hname\.f0\{padding-left:11px;padding-right:11px\}/);
   ["f1", "f2", "f3"].forEach(k => assert.match(css, new RegExp("\\.hname\\." + k + "\\{letter-spacing:-"), k + " has no rule"));
 });
