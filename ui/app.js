@@ -23,6 +23,16 @@
   else root.DawnUIApp = factory(root);
 })(typeof self !== "undefined" ? self : this, function(root){
 
+/* THE TITLE FIRST (V7): this file runs while the engine is still arriving (play.html's `defer` tags). The title, the hero select and WHO
+   need none of it; every other screen waits for `arrived`, which the page itself says (DOMContentLoaded: every deferred script
+   has run). A page that is already parsed (a drive, a drill, no document) has everything. */
+const EARLY = /^(f1|sel|who|fail)$/;
+let arrived = !(root.document && root.document.readyState === "loading");
+const onArrive = [];
+if(!arrived) root.document.addEventListener("DOMContentLoaded", () => { arrived = true; onArrive.splice(0).forEach(f => f()); });
+/* the ends of the load chain: a file that never came takes the files that read it with it */
+const whole = () => !!(root.DAWN_POOL && root.DawnJudge && root.DawnSparring && root.DawnLocal && root.DawnUITable && root.DawnUIAnnounce && root.DawnUIMenu);
+
 let current = null, director = null, audioOn = false, curPager = null, warmed = null;
 
 function dir(){
@@ -37,6 +47,13 @@ function sound(){
   if(audioOn || !root.DawnUIAudio) return;
   audioOn = true;
   try { root.DawnUIAudio.init(); } catch(e){}
+}
+
+/* a screen the engine draws, asked for before the engine is here */
+function Dealing(p){
+  const html = root.htmPreact.html, K = root.DawnUIFlow;
+  return html`<div class="scr dealing" data-b="dealing"><div class="frame"><p role="status">Shuffling up the decks…</p>
+    ${p.onBack ? html`<div class="foot"><${K.Thumb} onBack=${p.onBack}/></div>` : null}</div></div>`;
 }
 
 function Failed(p){
@@ -328,6 +345,11 @@ function App(){
   const st = useState(() => ({...fromQuery(root.location && root.location.search), ranked: readRanked(), who: whoNow()})), s = st[0], setS = st[1];
   const tk = useState(0), bump = () => tk[1](n => n + 1);
   const nav = patch => setS(x => ({...x, ...patch}));
+  /* late: the engine is not here yet. `later(f)` runs f now, or the moment it is; Back on the waiting screen drops it */
+  const lt = useState(!arrived), late = lt[0], setLate = lt[1];
+  useEffect(() => { if(!late) return; const here = () => setLate(false); if(arrived) here(); else onArrive.push(here); }, []);
+  const later = f => late ? nav({hold: f}) : f();
+  useEffect(() => { if(!late && s.hold){ const f = s.hold; nav({hold: null}); f(); } }, [late, s.hold]);
   /* a plain move clears what the daily and a campaign match fixed; the Circuit's own screens remember where they were opened from */
   /* THE FIELD remembers its own door (M8 small item): entered from the select or the Circuit, its Back returns there even after a
      game sat from it (F4's Back then arrives from "f4") */
@@ -386,9 +408,9 @@ function App(){
   flowH.current.screen = () => s.screen;
   useEffect(() => { const f = flowH.current; f.h = holdFlow(root, f); return () => f.h.off(); }, []);
   /* "All card art" (Menu > Fine-tune, off by default): a few seconds in, when the first screen has drawn */
-  useEffect(() => { const T = root.DawnUITune, t = T && T.get("allArt") ? root.setTimeout(T.stockArt, 3000) : 0; return () => root.clearTimeout(t); }, []);
+  useEffect(() => { const T = root.DawnUITune, t = T && T.get("allArt") ? root.setTimeout(T.stockArt, 3000) : 0; return () => root.clearTimeout(t); }, [late]);
   useEffect(() => { if(flowH.current.h) flowH.current.h.sync(); });
-  useEffect(() => { if(s.screen === "f9" && s.join && !s.net && !s.netErr){ nav({join: null}); openRoom(s.hero, "room-guest", s.join); } }, []);
+  useEffect(() => { if(!late && s.screen === "f9" && s.join && !s.net && !s.netErr){ nav({join: null}); openRoom(s.hero, "room-guest", s.join); } }, [late]);
   const stage = s.net || s.netErr ? K.netStage(s.net, s.netErr) : null;
   /* a reclaimed seat is "playing" before the table's snapshot lands: the TABLE needs the game itself (state), so it waits for it */
   const dealt = !!(s.net && s.net.state && s.net.state());
@@ -455,7 +477,10 @@ function App(){
   };
 
   let body;
-  switch(s.screen){
+  const waits = late && (s.hold || s.menu || s.rules || !EARLY.test(s.screen));
+  if(waits) body = html`<${Dealing} onBack=${s.screen === "table" ? null : () => s.hold || s.menu || s.rules ? nav({hold: null, menu: false, rules: false}) : go("f1")}/>`;
+  else if(!late && !whole() && !EARLY.test(s.screen)) body = html`<${Failed} why="Part of the game did not arrive. Check your connection, then try again."/>`;
+  else switch(s.screen){
     case "table": body = html`<${TableScreen} key=${s.game} query=${s.query} session=${s.session}
       ctx=${s.ctx} onExit=${to => nav({session: null, query: null, menu: false, net: null, ctx: null, fixedFoe: null, ...to})}/>`; break;
     case "fail": body = html`<div class="scr"><div class="frame"><div class="failbox"><b>The table could not be dealt.</b><p>${s.why}</p><button class="btn" data-tap data-b="back" onClick=${() => go("f1")}>Back to the title</button></div></div></div>`; break;
@@ -558,19 +583,19 @@ function App(){
     default: { const back = modes.server && !s.net ? savedSeat(root) : null;
       /* J57: a saved single-player game is offered back (a seat at a server table, the rarer and older promise, wins the slot) */
       const saved = back ? null : S.readSave(root);
-      const resume = saved ? {hero: saved.rec.hero, foe: saved.rec.foe, go: () => {
+      const resume = saved ? {hero: saved.rec.hero, foe: saved.rec.foe, go: () => later(() => {
         try { const sess = S.openLocal({query: s.pace != null ? {pace: s.pace} : {}, resume: saved.rec}, root);
           nav({screen: "table", session: sess, query: null, ctx: saved.ctx || null, hero: saved.rec.hero, foe: saved.rec.foe, game: s.game + 1}); }
         catch(e){ S.clearSave(root); fail("Your saved game could not be picked up again: " + String(e && e.message || e) + ". It has been cleared."); }
-      }} : null;
-      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && rejoin(back)} onCircuit=${() => go("c6")} onTrain=${() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, ctx: tutCtx(titleHero())})} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
+      })} : null;
+      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => rejoin(back))} onCircuit=${() => go("c6")} onTrain=${() => later(() => sit({hero: titleHero(), foe: titleHero(), kind: "tutorial", peek: null, fixedFoe: null, ctx: tutCtx(titleHero())}))} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})}
         onGear=${() => nav({menu: true})} onFull=${() => nav({menu: "full"})}/>`; }
   }
-  if(s.screen === "table") return body;
+  if(s.screen === "table" && !waits) return body;
   return html`<div class=${"stage fl" + (s.menu ? " mopen" : "")} data-screen=${s.screen}><${K.Sprite}/>${body}
-    ${s.rules ? html`<${K.Rules} onClose=${() => nav({rules: false})}/>` : null}
+    ${s.rules && !waits ? html`<${K.Rules} onClose=${() => nav({rules: false})}/>` : null}
     ${s.nameAsk ? html`<${K.NameAsk} initial=${s.who && s.who.name} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}
-    ${s.menu ? html`<${K.Menu} variant="title" view=${s.menu === "full" ? "full" : null} director=${D} onClose=${() => nav({menu: false})}/>` : null}</div>`;
+    ${s.menu && !waits ? html`<${K.Menu} variant="title" view=${s.menu === "full" ? "full" : null} director=${D} onClose=${() => nav({menu: false})}/>` : null}</div>`;
 }
 
 /* this phone's player (ui/identity.js): made on the raw first visit; null where the module is missing (a drive's stripped page) */

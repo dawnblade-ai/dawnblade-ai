@@ -5,6 +5,7 @@
    rel, sw.js still precaches every href (offline keeps working), and tools/weight.js counts them apart from the first visit.
      load(group, env) -> Promise   appends the group's scripts (async=false keeps their order) once; a failure can be tried again
      can(group, env)               the page names that group (so a mode it serves may light before it is loaded)
+     (group "review": the post-game review, asked for from the result page; V7)
      listOf(group, doc)            the group's files, in page order
    ============================================================ */
 (function(root, factory){

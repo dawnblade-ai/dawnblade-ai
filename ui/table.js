@@ -193,7 +193,7 @@ function Table(p){
   const MV = root.DawnUIMat;
   const matPage = who => MV && MV.Mat && m.mats && m.mats[who] ? html`<${MV.Mat} m=${m.mats[who]} on=${on.mat} page=${m.page}/>`
     : html`<section class=${"mat-page " + who} data-b=${"mat-" + who}><div class="mat-ph">${who === "you" ? "Your board" : "Their board"}</div></section>`;
-  const slot = (id, inner) => html`<section class=${"pg pg-" + id} data-b=${"page-" + id} key=${id} inert=${m.page !== id} aria-hidden=${m.page !== id ? "true" : undefined}>${inner}</section>`;
+  const slot = (id, inner) => html`<section class=${"pg pg-" + id} data-b=${"page-" + id} key=${id}>${inner}</section>`;
   /* THE DUEL (P19, the Melee look-back): the two heroes face each other behind the play, theirs above the seam and yours below, the
      way the F4 sit-down shows them; the one whose turn it is burns brighter (opacity only). Public faces only: nothing hidden is hinted. */
   const duel = html`<div class="duel" aria-hidden="true" data-b="duel">${[1, 0].map(i => { const s = m.bout[i]; return s.art ? html`<i key=${i} class=${"d " + (i ? "o" : "y") + (s.turn ? " turn" : "")} data-b=${"duel-" + (i ? "opp" : "you")} style=${"background-image:url(" + s.art + ")"}></i>` : null; })}</div>`;

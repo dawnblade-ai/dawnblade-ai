@@ -15421,3 +15421,17 @@ The search scores ONE masked deal (`LA.dets = 1`): its MOVE is fine on that (mea
 - **Ask what a state means before you fix its words.** "ANY BLOCKS?" beside "THEIR PRIORITY" looked stale in 12 of 17 pictures; it is true: each declared blocker hands them priority, they hand it back, and another blocker is legal all the while. The fix was written and taken out again.
 - **`:has(.think)` hid the button's words while the chip itself was hidden** (a card held up hides it): an empty button for a second. When one thing stands in for another, both rules need the same condition.
 - **A class with no rule.** `lenClass` had given long labels `fit15` since the table was built and no stylesheet had ever heard of it, so the longest names were set in the biggest type. Grep a class the code hands out for the rule that receives it.
+
+## Speed (2026-12-24, v9.10)
+
+- **A grid whose children are size containers lays them all out twice.** `.track` was a grid of three `.pg`, and each mat page is `container-type: size` with everything inside in cq units. A grid item is measured at one size and laid out at another, so every
+  layout of the track, however small its cause, restyled both boards: 30 ms at 4x per change, paid by the first frame of a swipe and by every press of the main button. As a flex row of `1 1 0` the pages have one size and the same change costs nothing. Boxes are
+  equal to the pixel (`ui-drive --only mat`, 0.00 px). WebKit never had it (about 1 ms per layout before and after): do not claim an iPhone gain from a Chromium trace.
+- **A custom property or `inert` set on the stage is a restyle of everything under it.** `--an-bot` changed on the stage as a page turned, and `inert` was put on the pages by the render that starts the slide. A value one element reads belongs on that element;
+  `inert` is sealed by the pager when the track is at rest.
+- **`defer` is the whole of "title first".** Deferred scripts keep page order and run after the parse, so the fourteen files the title reads stay eager and 60 others wait. What breaks is any file that captures a later global at load (`engine/cards.js` took
+  `root.DawnParser` once and for all). The screens that need the engine ask `whole()`, which must name one global from the END of each family: a dead file leaves its neighbours alive.
+- **`cache: "reload"` in a service worker's install downloads the visit twice.** The page has just fetched all of it. `no-cache` asks the server about each file and gets a 304. (Playwright's `context.route` switches the HTTP cache off: count such bytes through a
+  proxy, never with a route in place.)
+- **A setting that skips one of two clocks is half a setting.** Speed scaled the pictures and never the foe's flat pause, so at Instant most of a game was waiting for nobody. Same seed, same final position at every speed: the pace is not in the game.
+- **Still heavy: the comments.** They are 56% of a first visit (1412 KB gzip, about 620 without them). Serving comment-free twins would be a build step; the user's call.

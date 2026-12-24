@@ -10,7 +10,7 @@
    ============================================================ */
 (function(root, factory){
   if(typeof module==="object" && module.exports) module.exports = factory(require("./parser.js"));
-  else root.DawnCards = factory(root.DawnParser);
+  else root.DawnCards = factory(root.DawnParser || {norm: s => root.DawnParser.norm(s)});   /* play.html runs this file before the parser: its title wants only a picture's address (V7) */
 })(typeof self!=="undefined" ? self : this, function(P){
 
 const {norm} = P;

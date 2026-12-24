@@ -71,3 +71,11 @@ test("boot registers the worker on https only (file:// never; local http only wi
 test("the classic board never registers the worker", () => {
   assert.ok(!/serviceWorker|sw\.js/.test(fs.readFileSync(path.join(ROOT, "index.html"), "utf8")));
 });
+
+test("V7: an install asks the server about every file but never downloads one it already holds, and it waits for the page", () => {
+  const src = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.equal((src.match(/cache: "no-cache"/g) || []).length, 2, "the page and its files are revalidated (a 304 has no body)");
+  assert.ok(!/cache: "(reload|force-cache|default)"/.test(src), "reload downloads the game twice on a first visit; default can keep old bytes");
+  const b = fs.readFileSync(path.join(ROOT, "ui/boot.js"), "utf8");
+  assert.match(b, /addEventListener\("load", \(\) => register\(/);
+});

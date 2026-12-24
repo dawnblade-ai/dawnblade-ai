@@ -41,6 +41,10 @@ const LAST_KEY = "dawnblade.crescendo.last";
    (the slab and the glimpse, ~1.7 s) plus the next think. A function of the action's kind only, never of a clock or a search. */
 const BUSY_CAP = 6000, BUSY_POLL = 80;   /* the AI waits for the table's beats at most 6 s a tick, looking every 80 ms */
 const aiPace = (prev, a) => !a ? 500 : a.t === "pass" ? 110 : a.t === "defend" ? 900 : 2000;
+/* THE PLAYER'S OWN SPEED REACHES THE FOE'S PACE (V7): Menu > Speed shortened the beats, but the foe still took its flat 2 s before every play.
+   The think is scaled, read at each tick so a change in the menu counts at once; the beats themselves are still waited out (`busy`). */
+const PACE_AT = {quick: .6, instant: .15};
+const paceNow = env => { let v = null; try { v = env.localStorage.getItem("dawnui.speed"); } catch(e){} const x = PACE_AT[v] || 1; return (prev, a) => Math.round(aiPace(prev, a) * x); };
 
 /* the page's own storage seam (index.html `store`): the same "dawnblade." keys, so the ?server= door's remembered choice is shared */
 function pageStore(env){
@@ -753,7 +757,7 @@ function openLocal(opts, env){
     legal: env.DawnJudge.legal,
     policy: brain ? (st, i) => brain.policy(st, i, think) : think,
     ...(gated ? {later: gated.later, cancel: gated.cancel} : {}),
-    ...(pick.pace < 0 ? {pace: aiPace} : pick.pace > 0 ? {pace: pick.pace} : {}),
+    ...(pick.pace < 0 ? {pace: (prev, a) => paceNow(env)(prev, a)} : pick.pace > 0 ? {pace: pick.pace} : {}),
     onStep: e => { actions.push({s: e.seat, a: e.action}); if(brain) brain.request(e.next, 1 - seat); steps.forEach(fn => fn(e)); },
     onEvent: e => { events.push(e); evs.forEach(fn => fn(e)); },
     onState: st => subs.forEach(fn => fn(st))
@@ -801,5 +805,5 @@ function openLocal(opts, env){
   return surface;
 }
 
-return {warmMatch, allArt, listOf, openLocal, openNetworked, SAVE_KEY, readSave, writeSave, clearSave, readLast, writeLast, modes, coinCall, pageStore, makeBrain, choose, parseQuery, deal, aiPace, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
+return {warmMatch, allArt, listOf, openLocal, openNetworked, SAVE_KEY, readSave, writeSave, clearSave, readLast, writeLast, modes, coinCall, pageStore, makeBrain, choose, parseQuery, deal, aiPace, paceNow, LAST_KEY, LOADOUT_KEY, MATCH_KEY, savedBoard, GUIDE_KEY, GUIDE_MAX, guideNote, setGuide, preloadArt};
 });

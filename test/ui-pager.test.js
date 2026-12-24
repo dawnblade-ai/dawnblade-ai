@@ -55,6 +55,7 @@ test("release commits past 30 % of the width, or past 0.4 px/ms; else it snaps b
 /* ---- the pager's runtime on a fake DOM ---- */
 function rig(opts){
   const L = {}, tr = {style: {transform: "", willChange: "", setProperty(k, v){ this[k] = v; }}, mid: null, anims: []}, pages = [], clock = {t: 1000};
+  tr.children = ["you", "table", "opp"].map(id => { const a = {}; return {id, a, hasAttribute: k => k in a, setAttribute: (k, v) => { a[k] = v; }, removeAttribute: k => { delete a[k]; }}; });
   if(opts && opts.animate) tr.animate = () => { const a = {cancelled: false, cancel(){ a.cancelled = true; }}; tr.anims.push(a); return a; };
   const el = {clientWidth: W, firstElementChild: tr, addEventListener: (n, f) => { L[n] = f; }, removeEventListener: n => { delete L[n]; }, setPointerCapture(){}, releasePointerCapture(){}};
   const R = {document: {documentElement: {}}, getComputedStyle: () => ({getPropertyValue: () => "220ms", transform: tr.mid != null ? "matrix(1,0,0,1," + tr.mid + ",0)" : tr.style.transform ? "matrix(1,0,0,1," + /\(([-\d.]+)px/.exec(tr.style.transform)[1] + ",0)" : "none"}),
@@ -144,6 +145,23 @@ test("makePager: a finger that lands on a settling track freezes it where it is,
   r.tr.mid = null; r.L.pointerup(r.ev("pointerup", 200, 300));
   assert.strictEqual(r.pg.g.page, "you"); assert.strictEqual(r.tr.style.transform, "translate3d(" + W + "px,0,0)", "a tap on a settling track does not strand it");
   assert.strictEqual(r.tr.anims.length, 2);
+});
+
+/* V7: `inert` restyles everything inside the page it lands on, so it is written when the track RESTS, never as the slide begins */
+test("makePager: only the page that shows is live, and that is settled after the slide, not during it", () => {
+  const r = rig({animate: true}), kids = r.tr.children, live = () => kids.filter(e => !e.hasAttribute("inert")).map(e => e.id).join(), read = () => kids.filter(e => e.a["aria-hidden"] !== "true").map(e => e.id).join();
+  assert.strictEqual(live(), "table"); assert.strictEqual(read(), "table");
+  r.key("ArrowLeft"); assert.strictEqual(live(), "table", "nothing is restyled while the track moves");
+  r.tr.anims[0].onfinish(); assert.strictEqual(live(), "you"); assert.strictEqual(read(), "you");
+  r.key("ArrowRight"); r.key("ArrowRight"); r.tr.anims[r.tr.anims.length - 1].onfinish(); assert.strictEqual(live(), "opp");
+});
+/* V7: a grid measures its items at one size and lays them out at another; a mat page is a size container, so as grid items both hidden
+   boards were laid out from nothing on every layout of the page */
+test("the track is a flex row, never a grid", () => {
+  const css = require("fs").readFileSync(require("path").join(__dirname, "../ui/table.css"), "utf8"), rule = css.match(/^\.track\{[^}]*\}/m)[0];
+  assert.match(rule, /display:flex/); assert.ok(!/grid/.test(rule));
+  assert.match(css, /^\.pg\{flex:1 1 0;/m);
+  assert.ok(!/^\.stage[^{]*\{--an-bot:0/m.test(css), "a variable on the stage restyles every element under it at each page turn");
 });
 
 test("makePager: a pan hears its end on the window (a lift over a sheet that opened), and a mouse that moves with no button down ends it", () => {

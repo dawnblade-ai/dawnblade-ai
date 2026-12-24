@@ -357,3 +357,13 @@ test("the human pace: the AI's tick waits while the table is busy announcing, th
   assert.ok(steps >= 1, "the announcer idle, the AI moved");
   s.dispose();
 });
+
+/* V7: Menu > Speed reaches the foe's own pace (it was a flat 2 s before every play at every speed); read at each tick */
+test("the foe's pace follows the player's Speed; Standard is unchanged", () => {
+  let v = null; const at = (s, a) => { v = s; return S.paceNow({localStorage: {getItem: k => k === "dawnui.speed" ? v : null}})(null, a); };
+  const play = {t: "play"}, wall = {t: "defend"}, pass = {t: "pass"};
+  [null, "standard", "nonsense"].forEach(s => assert.deepStrictEqual([at(s, play), at(s, wall), at(s, pass), at(s, null)], [2000, 900, 110, 500]));
+  assert.deepStrictEqual([at("quick", play), at("quick", wall)], [1200, 540]);
+  assert.deepStrictEqual([at("instant", play), at("instant", wall)], [300, 135]);
+  assert.strictEqual(S.paceNow({})(null, play), 2000, "blocked storage is Standard");
+});

@@ -65,7 +65,9 @@ function start(){
 
   pointerWords(root, doc);
   if(root.DawnUIApp && root.DawnUIApp.mount) root.DawnUIApp.mount(doc.getElementById("app"));
-  register(root.location, root.navigator);
+  /* the cache waits until the page has everything it asked for: started beside the first load, it would take half of a slow line (V7) */
+  if(doc.readyState === "complete") register(root.location, root.navigator);
+  else root.addEventListener("load", () => register(root.location, root.navigator), {once: true});
 }
 
 /* THE MOUSE'S WORDS (R6, J59 "mobile-only copy on desktop"): a device with a real mouse (hover + fine pointer, asked once, never the width) reads

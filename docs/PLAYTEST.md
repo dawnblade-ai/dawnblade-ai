@@ -88,6 +88,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   Muscle swings for 5, for 6 after Spectral Manifestations makes a Spectral Shield, for 5 after Waxing Specter is played.
 - On an iPhone or iPad the title's **full screen** button opens three Home Screen steps instead of filling the screen: Safari gives a
   page no usable switch there. In a game opened from its Home Screen icon the button is gone on purpose. Android and computers get a switch.
+- On a slow line the title comes before the game itself (v9.10): "Shuffling up the decks…" with a Back button after a tap is the wait for it,
+  not a hang. It is a report only if it stays when the network is idle.
+- With Speed at Quick or Instant the computer also thinks for less time (v9.10). Standard keeps the old pace.
 - Inbox reports whose source is `playtester` are the workflow's own, not a player's.
 - Briar's deck costs 0 throughout, so her tutorial never shows the "Paying" tip.
 

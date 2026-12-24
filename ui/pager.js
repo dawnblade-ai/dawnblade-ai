@@ -52,7 +52,12 @@ function makePager(o){
   const pose = x => { if(g.tr) g.tr.style.transform = x ? T(x) : ""; };
   const nowX = () => { try { const t = R.getComputedStyle(g.tr).transform; return !t || t === "none" ? 0 : new R.DOMMatrix(t).m41; } catch(e){ return restX(g.i, W()); } };
   const tokenMs = () => { try { const v = parseFloat(R.getComputedStyle(doc.documentElement).getPropertyValue("--m-std")); if(v > 0) g.ms = v; } catch(e){} };
-  const done = () => { g.moving = false; if(g.tr) g.tr.style.willChange = ""; if(o.onSettle) o.onSettle(g.page); };
+  /* only the page that shows answers a finger, a key or a reader. Set when the track RESTS, never as the page is chosen (V7): `inert` restyles
+     everything inside the page it lands on, and that stall fell on the first frames of the slide. A tap on a moving track grabs the track. */
+  const seal = () => { [].forEach.call((g.tr && g.tr.children) || [], (e, i) => { const off = i !== g.i;
+    if(e.hasAttribute("inert") !== off){ if(off) e.setAttribute("inert", ""); else e.removeAttribute("inert"); }
+    if(off) e.setAttribute("aria-hidden", "true"); else e.removeAttribute("aria-hidden"); }); };
+  const done = () => { g.moving = false; if(g.tr) g.tr.style.willChange = ""; seal(); if(o.onSettle) o.onSettle(g.page); };
   const stop = () => { const a = g.anim; g.anim = null; if(a){ try { a.cancel(); } catch(e){} } };
   /* choose a page: slide the track there (--m-std; under reduced motion a 120 ms crossfade) */
   function go(id, how){
@@ -142,7 +147,7 @@ function makePager(o){
     if(!el) return;
     g.tr.style.setProperty("--pg-n", String(PAGES.length)); g.tr.style.setProperty("--pg-home", String(HOME_I));
     ON.forEach(a => el.addEventListener(a[0], a[1], a[2])); WIN.forEach(a => R.addEventListener(a[0], a[1], a[2]));
-    pose(restX(g.i, W()));
+    pose(restX(g.i, W())); seal();
   }
   R.addEventListener("keydown", key); R.addEventListener("resize", resize);
   return {g, go, step, ref, dispose(){ stop(); ref(null); R.removeEventListener("keydown", key); R.removeEventListener("resize", resize); R.clearTimeout(g.wt); },

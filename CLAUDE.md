@@ -48,6 +48,7 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
 
 - Engine modules are plain UMD scripts (`engine/*.js`) loaded by `<script src>`; `parser.js` first. play.html loads
   `ui/*.js` the same way (`test/ui-sync.test.js` guards its order; split a full file by re-exporting, as `ui/model.js`).
+  A new tag is `defer` unless the TITLE reads it (v9.10; `test/ui-early.test.js`, `tools/ui-early-drive.js`).
 - `index.html` (classic): one `<style>` · a data `<script>` (`APP_VER`, `DATA_VER`, `HEROES`, `DECKS`, CDN paths) ·
   engine tags + a plain-JS **bridge** (`var` globals) · `script0` + `script1a/1b/1c` (`text/babel`; the mount stays
   LAST; each block ≤ 450,000 chars, `test/html-balance.test.js`). Babel blocks compile as *scripts*: top-level `const`

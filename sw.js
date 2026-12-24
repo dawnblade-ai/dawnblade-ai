@@ -20,7 +20,7 @@
    Advanced > Website Data, remove the site.
    ============================================================ */
 "use strict";
-const VER = "9.09"; /* STAMPED by tools/ui-data.js from APP_VER — do not edit by hand */
+const VER = "9.10"; /* STAMPED by tools/ui-data.js from APP_VER — do not edit by hand */
 const PREFIX = "dawnblade-";
 const CACHE = PREFIX + VER;
 const CDN_HOSTS = ["cdn.jsdelivr.net", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -67,8 +67,10 @@ if(typeof module === "object" && module.exports){
   self.addEventListener("install", e => {
     e.waitUntil((async () => {
       const cache = await caches.open(CACHE);
-      /* cache: "reload" skips the HTTP cache (Pages serves max-age=600): a new version must never be filled with old bytes */
-      const page = await fetch("play.html", {cache: "reload"});
+      /* cache: "no-cache" ASKS THE SERVER about every file (Pages serves max-age=600, and a new version must never be filled with old
+         bytes), but a file this phone already holds comes back as a 304 with no body. It was "reload", which downloaded the whole game a
+         second time on a first visit, and every unchanged file again at every release (V7). */
+      const page = await fetch("play.html", {cache: "no-cache"});
       if(!page.ok) throw new Error("sw: play.html " + page.status);
       const html = await page.clone().text();
       await cache.put("play.html", page);
@@ -79,7 +81,7 @@ if(typeof module === "object" && module.exports){
         const same = url.origin === self.location.origin;
         /* a same-origin file must arrive (else this version does not install and the old one stays); a CDN that
            refuses (a network that blocks Google Fonts) is skipped: the page asks for it again, live */
-        const res = same ? await fetch(url.href, {cache: "reload"})
+        const res = same ? await fetch(url.href, {cache: "no-cache"})
                          : await cdnFetch(url.href);
         if(!res || !res.ok){ if(same) throw new Error("sw: " + url.href + " " + (res && res.status)); return; }
         if(url.hostname === "fonts.googleapis.com"){

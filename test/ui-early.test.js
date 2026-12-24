@@ -1,0 +1,77 @@
+/* THE TITLE FIRST (V7, v9.10): play.html's tags without `defer` are what the title, the hero select and WHO need; the engine and the table
+   are `defer`, and ui/app.js holds every other screen until they have run. This drill runs the eager files ALONE, in page order, against a
+   page that is still loading. tools/ui-early-drive.js does it in a browser. */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const ROOT = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(ROOT, "play.html"), "utf8");
+const tags = [...html.matchAll(/<script src="((?:ui|engine|data)\/[^"]+)"( defer)?><\/script>/g)].map(m => ({file: m[1], defer: !!m[2]}));
+const eager = tags.filter(t => !t.defer).map(t => t.file);
+
+/* htm + Preact, just enough: a component named in a template is run with the props written beside it */
+function preact(ran){
+  const h = (strs, ...vals) => {
+    const out = [];
+    for(let i = 0; i < vals.length; i++){
+      if(typeof vals[i] !== "function" || !/<$/.test(strs[i])){ out.push(vals[i]); continue; }
+      const f = vals[i], props = {};
+      let j = i + 1;
+      for(; j < vals.length && !strs[j].includes(">"); j++){ const m = /([\w-]+)=$/.exec(strs[j]); if(m) props[m[1]] = vals[j]; else if(/\.\.\.$/.test(strs[j])) Object.assign(props, vals[j]); }
+      ran.push(f.name); out.push(f(props)); i = j - 1;
+    }
+    return out;
+  };
+  const useState = v => [typeof v === "function" ? v() : v, () => {}];
+  return {html: h, h, render: () => {}, options: {}, useState, useEffect(){}, useLayoutEffect(){}, useRef: v => ({current: v}), useMemo: f => f(), useCallback: f => f};
+}
+function page(search, files){
+  const ran = [], box = {console, URLSearchParams, URL, setTimeout, clearTimeout, setInterval, clearInterval};
+  const el = {style: {setProperty(){}}, setAttribute(){}, removeAttribute(){}, querySelector: () => null, querySelectorAll: () => [], addEventListener(){}, classList: {add(){}, remove(){}}};
+  Object.assign(box, {document: {readyState: "loading", documentElement: el, body: el, getElementById: () => el, querySelector: () => null, querySelectorAll: () => [], addEventListener(){}, createElement: () => el},
+    location: {search, protocol: "file:", hostname: "", pathname: "/play.html"}, navigator: {}, history: {state: null, pushState(){}, replaceState(){}}, innerWidth: 393, innerHeight: 852,
+    addEventListener(){}, removeEventListener(){}, matchMedia: () => ({matches: false, addEventListener(){}}), requestAnimationFrame(){}, localStorage: {length: 0, key: () => null, getItem: () => null, setItem(){}, removeItem(){}}});
+  const P = box.htmPreact = preact(ran);
+  P.render = tree => tree;
+  box.self = box.window = box;
+  vm.createContext(box);
+  for(const f of files) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), box, {filename: f});
+  return {box, ran};
+}
+const open = search => { const r = page(search, eager); let why = null;
+  /* mount() turns a throw into the "could not be dealt" page, so the thrown error is caught where it is told */
+  const P = r.box.htmPreact, h = P.html; P.render = () => {}; P.html = (s, ...v) => { v.forEach((x, i) => { if(/why=$/.test(s[i])) why = String(x); }); return h(s, ...v); };
+  r.ran.length = 0; r.box.DawnUIApp.mount(r.box.document.getElementById("app"));
+  return {ran: r.ran.slice(), why}; };
+
+test("the scan found both kinds of tag, and the engine is not in front of the title", () => {
+  assert.ok(tags.length > 60 && eager.length >= 10 && eager.length <= 18, tags.length + " tags, " + eager.length + " eager");
+  ["data/pool.js", "engine/parser.js", "engine/effects.js", "engine/judge.js", "engine/sparring.js", "ui/table.js", "ui/director.js"].forEach(f =>
+    assert.ok(!eager.includes(f), f + " holds the title back: give its tag `defer`"));
+  assert.equal(eager[eager.length - 1], "ui/boot.js", "boot mounts the title after everything the title reads");
+});
+test("the title, the hero select and WHO are drawn from the eager files alone", () => {
+  for(const [q, name] of [["", "Title"], ["?screen=sel", "Select"], ["?screen=who", "Who"]]){
+    const r = open(q);
+    assert.equal(r.why, null, (q || "the title") + " needs a deferred file: " + r.why);
+    assert.ok(r.ran.includes(name), (q || "the title") + " drew " + r.ran.join(", "));
+    assert.ok(!r.ran.includes("Dealing"));
+  }
+});
+test("a screen the engine draws waits for it, in the loading line's words", () => {
+  for(const q of ["?hero=kayo&foe=dorinthea&seed=7", "?screen=f2", "?screen=f3", "?screen=f4", "?screen=c6"]){
+    const r = open(q);
+    assert.equal(r.why, null, q + ": " + r.why);
+    assert.ok(r.ran.includes("Dealing"), q + " drew " + r.ran.join(", "));
+    assert.ok(!r.ran.includes("TableScreen") && !r.ran.includes("SitDown"), q);
+  }
+  assert.ok(/Shuffling up the decks…/.test(html) && /Shuffling up the decks…/.test(fs.readFileSync(path.join(ROOT, "ui/app.js"), "utf8")));
+});
+test("no stylesheet stands before the loading line, and the fonts hold nothing back", () => {
+  const line = html.indexOf('class="boot-wait"'), sheets = [...html.matchAll(/<link rel="stylesheet" href="ui\/[a-z]+\.css">/g)];
+  assert.ok(sheets.length >= 14);
+  sheets.forEach(m => assert.ok(m.index > line && m.index < html.indexOf("<script src="), m[0]));
+  assert.match(html, /<link href="https:\/\/fonts\.googleapis\.com[^>]*media="print" onload="this\.media='all'">/);
+});

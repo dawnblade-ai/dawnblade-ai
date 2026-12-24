@@ -71,7 +71,7 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 **Drives** (deps: `PAGE_DEPS=<scratch>/pagedeps NODE_PATH=/opt/node-tools/node_modules`, see each header; WebKit at
 `/opt/pw-webkit`, installed by the environment's setup script): `tools/ui-drive.js` (table box-match vs the mockups,
 both engines × 4 viewports, play drives, 4x-CPU frames; `--art --shots DIR`), `tools/ui-flow-drive.js`,
-`tools/ui-circuit-drive.js` (C1–C9 and the daily/road flows, both engines), `tools/ui-chaos.js` (random taps through whole games, every hero; `--coach 1` makes the player win). Drills: `test/ui-*.test.js`.
+`tools/ui-circuit-drive.js` (C1–C9 and the daily/road flows, both engines), `tools/ui-chaos.js` (random taps through whole games, every hero; `--coach 1` makes the player win), `tools/ui-early-drive.js` (every way in while the engine is still arriving, `--engine chromium|webkit`). Drills: `test/ui-*.test.js`.
 The design review with real art (20 items, most fixed) was a scratch file; its open items are in QUEUE.md's OPEN ITEMS.
 
 ## Questions for the user — answered or defaults standing (the open set is also in QUEUE.md)
