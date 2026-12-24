@@ -148,7 +148,8 @@ function makeAnswer(deps){
       const f = meta && nm(meta[0], "files", file);
       return f && fs.existsSync(f) ? ok("font/woff2", read(f)) : ok("font/woff2", Buffer.alloc(0));
     }
-    if(type === "image") return ok("image/png", png);
+    /* a picture by its name too: WebKit labels one asked for while the page is closing "ping", not "image" (a reload under the art preloader) */
+    if(type === "image" || /\.(webp|png|jpe?g)$/i.test(u.pathname)) return ok("image/png", png);
     if(type === "font") return ok("font/woff2", Buffer.alloc(0));
     return { status: 404, contentType: "text/plain", body: Buffer.from("offline harness: unrouted"),
              error: `unrouted external request: ${url}` };
