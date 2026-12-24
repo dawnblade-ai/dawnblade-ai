@@ -193,7 +193,7 @@ function leadWords(moments, apart){
 /* J185 (v9.12): HOW MUCH A CHOICE WEIGHED, so a big one and a small one never look the same. `gap` is the call's lead in the search's own
    score, which counts about a point for a life; measured over eight games of a careless player: half the priced choices are under 1.5, one in
    ten is 3 or more. A game won or lost on the choice is its own size. -> {w: 1..4, word} */
-function sizeOf(c){
+function swingOf(c){
   var g = c && c.gap > 0 ? c.gap : 0;
   return g && c.over ? {w: 4, word: "Turning point"} : g >= 3 ? {w: 3, word: "Big swing"} : g >= 1.5 ? {w: 2, word: "Some swing"} : {w: 1, word: c ? "Close call" : null};   /* never priced: nothing is claimed */
 }
@@ -272,7 +272,7 @@ function ReviewSheet(p){
   else body = html`<div class="rv-score" data-b="review-score"><b>${s.res.moments - s.res.diffs.length}<small>/ ${s.res.moments}</small></b><span>${s.res.moments === 1 ? "choice matched" : "choices matched"} the Coach's call</span></div>
     <p class="rv-p" data-b="review-lead">${turns.length === 1 ? "The turn" : "The " + turns.length + " turns"} ${turns.some(function(t){ return t.cost > 0; }) ? "where your choices cost the most" : "where you parted most often"}:</p>
     ${turns.map(function(t){
-      var d = t.top, z = sizeOf(d.cost), f = d.faces || {};
+      var d = t.top, z = swingOf(d.cost), f = d.faces || {};
       return html`<div class=${"rv-turn w" + z.w} data-b="review-turn" data-turn=${t.turn} data-size=${z.w}>
         <div class="rv-h"><h3>Turn ${t.turn} <small>${t.mine ? "Your turn" : foe + "'s turn"}${t.count > 1 ? " · " + t.count + " choices apart" : ""}</small></h3>${z.word ? html`<span class="rv-size" data-b="review-size">${z.word}</span>` : null}</div>
         <div class="rv-two">
@@ -289,5 +289,5 @@ function ReviewSheet(p){
     ${read ? html`<div class="rvs-read" data-tap data-b="review-read" role="dialog" aria-label=${read.name} onClick=${function(){ setRead(null); }}><span class=${"cd" + (read.img ? "" : " word")}>${read.img ? html`<img alt=${read.name} src=${read.img}/>` : read.name}</span><span class="lab">Tap to close</span></div>` : null}`;
 }
 
-return {moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, costBits: costBits, sizeOf: sizeOf, cardOf: cardOf, leadWords: leadWords, Sheet: ReviewSheet, SEAT: SEAT};
+return {moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, costBits: costBits, swingOf: swingOf, cardOf: cardOf, leadWords: leadWords, Sheet: ReviewSheet, SEAT: SEAT};
 });

@@ -21,19 +21,19 @@ font:500 18px/22px var(--f-text);color:var(--ink-0);border:0;outline:0;user-sele
 
 .stage.fl .sel .frame{display:flex;flex-direction:column}
 .stage.fl .sel .vs{flex:none;display:flex;align-items:center;gap:6px;padding:10px var(--gut) 4px;height:76px}
-.stage.fl .sel .vs .side{flex:1;min-width:0;height:62px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:14px;background:#10181b;
+.stage.fl .sel .vs .side{flex:1;min-width:0;height:62px;display:flex;align-items:center;gap:7px;padding:0 7px;border-radius:14px;background:#10181b;
 box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-0);text-align:left}
 .stage.fl .sel .vs .side.foe{justify-content:flex-end;text-align:right}
 .stage.fl .sel .vs .side.me.live{box-shadow:inset 0 0 0 2px var(--you)}
 .stage.fl .sel .vs .side.foe.live{box-shadow:inset 0 0 0 2px var(--opp)}
-.stage.fl .sel .vs .por{flex:none;width:46px;height:46px;border-radius:50%;background-size:260% auto;background-position:50% 18%;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+.stage.fl .sel .vs .por{flex:none;width:44px;height:44px;border-radius:50%;background-size:260% auto;background-position:50% 18%;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
 .stage.fl .sel .vs .nm{min-width:0;display:flex;flex-direction:column}
-.stage.fl .sel .vs .nm b{font:800 20px/22px var(--f-display);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .sel .vs .nm b{font:800 clamp(17px,4.7vw,20px)/22px var(--f-display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fl .sel .vs .v{flex:none;font:800 18px/18px var(--f-display);color:var(--brass-hi);text-transform:uppercase}
 .stage.fl .sel .ask{flex:none;display:flex;justify-content:space-between;padding:6px var(--gut) 6px}
 .stage.fl .sel .ask .cp{color:var(--won)}
 .stage.fl .sel .grid{flex:1;min-height:0;display:grid;gap:6px;padding:0 var(--gut);align-content:center}
-.stage.fl .sel .pt{position:relative;min-width:44px;min-height:44px;border-radius:10px;overflow:hidden;background-size:auto 208%;background-position:50% 21%;
+.stage.fl .sel .pt{position:relative;min-width:44px;min-height:44px;border-radius:10px;overflow:hidden;background-color:#26343a;background-size:auto 208%;background-position:50% 21%;
 box-shadow:var(--e1),inset 0 0 0 1px rgba(255,255,255,.08)}
 .stage.fl .sel .pt:active{transform:scale(.97)}
 .stage.fl .sel .pt::before{content:"";position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(to top,rgba(8,11,13,.96),rgba(8,11,13,.55) 45%,transparent)}
