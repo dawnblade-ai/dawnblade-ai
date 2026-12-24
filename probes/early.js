@@ -1,0 +1,19 @@
+/* the page with its engine held back: what works before it, and every way in after it */
+const pw=require("playwright"),ROOT=process.env.ROOT+"/",mk=require("./h2.js"),fs=require("fs");
+(async()=>{const sv=await mk(ROOT),b=await pw[process.env.ENG||"chromium"].launch({args:process.env.ENG?[]:["--ignore-certificate-errors"],proxy:{server:sv.proxy}});
+const run=async(name,q,act,opt={})=>{const c=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true,ignoreHTTPSErrors:true,serviceWorkers:"block"}),p=await c.newPage(),err=[];p.on("pageerror",e=>err.push(String(e).slice(0,140)));let open;const gate=new Promise(r=>open=r);
+ await p.route(/engine\/parser\.js/,async r=>{await gate;if(opt.dead)return r.abort();r.continue();});if(opt.init)await p.addInitScript(opt.init);
+ await p.goto("https://dawn.test/play.html"+q,{waitUntil:"commit"});let out;try{out=await act(p,open);}catch(e){out="FAIL "+e.message.split("\n")[0];}await p.screenshot({path:process.env.SP+"/early-"+name.replace(/\W+/g,"-")+".png"});console.log(name.padEnd(34),out,err.length?err:"");await c.close();};
+const scr=p=>p.evaluate(()=>(document.querySelector(".stage")||{dataset:{}}).dataset.screen+" / "+(document.querySelector('[data-b="dealing"]')?"dealing":document.querySelector(".bout")?"TABLE":document.querySelector(".failbox")?"failed: "+document.querySelector(".failbox").innerText.replace(/\n/g," "):"screen"));
+const title=p=>p.waitForSelector('[data-b="title"]',{timeout:15000});
+await run("title, engine held","",async p=>{await title(p);return scr(p)+0&&await scr(p);});
+await run("tutorial tapped early","",async(p,open)=>{await title(p);await p.tap('text="Tutorial"');const a=await scr(p);open();await p.waitForSelector('[data-b="shuffle"]',{timeout:15000});return a+" -> "+await scr(p);});
+await run("tapped, then Back","",async(p,open)=>{await title(p);await p.tap('text="Tutorial"');await p.tap('[data-b="back"]');const a=await scr(p);open();await p.waitForTimeout(1500);return a+" -> "+await scr(p);});
+await run("settings early","",async(p,open)=>{await title(p);await p.tap('[data-b="gear"]');const a=await scr(p);open();await p.waitForSelector('.sheet.mn',{timeout:15000});return a+" -> menu open";});
+await run("rules early","",async(p,open)=>{await title(p);await p.tap('[data-b="rules"]');const a=await scr(p);open();await p.waitForSelector('[data-b="rules-sheet"]',{timeout:15000});return a+" -> rules, rows "+await p.evaluate(()=>document.querySelectorAll(".rl").length);});
+await run("circuit early","",async(p,open)=>{await title(p);await p.tap('[data-b="circuit"]');const a=await scr(p);open();await p.waitForTimeout(1500);return a+" -> "+await scr(p);});
+await run("select early, then fight","",async(p,open)=>{await title(p);await p.tap('[data-b="band"]');await p.waitForSelector('[data-b="select"],[data-b^="sel"]',{timeout:8000});const a=await scr(p);const t=await p.evaluate(()=>[...document.querySelectorAll("[data-b]")].map(e=>e.dataset.b).filter(x=>/^sel|tile|pick|p-/.test(x)).slice(0,30).join(","));open();await p.waitForFunction(()=>document.readyState==="complete");return a+" "+t;});
+await run("direct link","?hero=kayo&foe=dorinthea&seed=7&first=0",async(p,open)=>{await p.waitForSelector('[data-b="dealing"]',{timeout:15000});const a=await scr(p);open();await p.waitForSelector(".bout",{timeout:15000});return a+" -> "+await scr(p);});
+await run("parser never comes","",async(p,open)=>{await title(p);open();await p.waitForFunction(()=>document.readyState==="complete");await p.tap('text="Tutorial"');await p.waitForTimeout(400);return scr(p);},{dead:true});
+await run("parser never comes, direct","?hero=kayo&foe=dorinthea&seed=7",async(p,open)=>{open();await p.waitForSelector(".failbox",{timeout:15000});return scr(p);},{dead:true});
+await b.close();sv.close();process.exit(0);})();

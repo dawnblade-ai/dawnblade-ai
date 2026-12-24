@@ -1,0 +1,5 @@
+/* ROOT; the worst frame while the table comes home by itself, five times, 4x CPU */
+const pw=require("playwright"),R=process.env.ROOT+"/",D=require(R+"tools/ui-drive.js"),{pathToFileURL}=require("url");
+(async()=>{const b=await D.launch(pw,"chromium");const {page:p,context:c}=await D.openPage(pw,b,"chromium",[393,852],pathToFileURL(R+"play.html").href+"?hero=viserai&foe=fai&seed=1062&first=0",[],true);await p.waitForSelector(".stage .bout");await p.waitForTimeout(1500);const cdp=await c.newCDPSession(p);await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
+const o=[];for(let i=0;i<7;i++){await p.evaluate(()=>DawnUIApp.pager().go("you","x"));await p.waitForTimeout(700);o.push(await p.evaluate(()=>new Promise(r=>{const a=[];let l=performance.now(),t0=l;DawnUIApp.pager().go("table","x");(function f(){const t=performance.now();a.push(t-l);l=t;t-t0<500?requestAnimationFrame(f):r(Math.max(...a));})();})));await p.waitForTimeout(200);}
+console.log(R.split("/").slice(-2)[0],"home worst frame",o.map(x=>x.toFixed(0)).join(" "));await b.close();})();

@@ -1,0 +1,9 @@
+const pw=require("playwright"),R=(process.env.ROOT)+"/",D=require(R+"tools/ui-drive.js"),{pathToFileURL}=require("url");
+(async()=>{const b=await D.launch(pw,"chromium");const {page:p,context:c}=await D.openPage(pw,b,"chromium",[393,852],pathToFileURL(R+"play.html").href,[],true);
+await p.waitForSelector('[data-screen="f1"] button');await p.waitForTimeout(800);const cdp=await c.newCDPSession(p);await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});await cdp.send("Profiler.enable");await cdp.send("Profiler.setSamplingInterval",{interval:500});
+const prof=async(n,f)=>{await cdp.send("Profiler.start");const t=await p.evaluate(()=>performance.now());await f();const {profile:P}=await cdp.send("Profiler.stop");const by={},N=new Map(P.nodes.map(x=>[x.id,x])),par={};P.nodes.forEach(x=>(x.children||[]).forEach(k=>par[k]=x.id));const tot={};P.samples.forEach((id,i)=>{const dt=P.timeDeltas[i]/1000;let seen=new Set(),q=id;while(q){const x=N.get(q),k=x.callFrame.functionName+" "+x.callFrame.url.split("/").pop()+":"+x.callFrame.lineNumber;if(!seen.has(k)){seen.add(k);tot[k]=(tot[k]||0)+dt;}q=par[q];}});
+ console.log("##",n);Object.entries(tot).filter(([k])=>!/^\((idle|root|program)/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,+process.env.N||28).forEach(([k,v])=>console.log("  ",v.toFixed(0).padStart(5),k));};
+await prof("sit down (first)",async()=>{await p.evaluate(()=>{const e=document.querySelector('[data-b="train"],[data-b="cta-train"]')||[...document.querySelectorAll("button")].find(x=>/tutorial/i.test(x.innerText));e.click();});await p.waitForTimeout(700);});
+console.log(await p.evaluate(()=>document.querySelector(".stage").dataset.screen));
+await prof("shuffle up -> table",async()=>{await p.evaluate(()=>document.querySelector('[data-b="shuffle"]').click());await p.waitForSelector(".stage .bout");await p.waitForTimeout(500);});
+await b.close();})();
