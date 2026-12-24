@@ -55,7 +55,8 @@ const SCREENS = [
   { id: "F9 phone", mock: "flow-9-waiting.html?v=phone", app: "?screen=f9&v=phone", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".h p", ".codes b", ".btns .btn") },
   { id: "F9 server", mock: "flow-9-waiting.html?v=server", app: "?screen=f9&v=server", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".h p", ".btns .btn"),
     skip: { ".h h1": "the stack's width follows its sentence: the mockup says \"The usual wait is about 20 seconds.\", a number only the server may give; with none the page says \"Looking for another player.\"", ".h p": "same sentence" } },
-  { id: "F9 quiet", mock: "flow-9-waiting.html?v=quiet", app: "?screen=f9&v=quiet", root: ".f9", sel: S(".scrim", ".panel", ".panel h2", ".panel p", ".panel .btn") },
+  { id: "F9 quiet", mock: "flow-9-waiting.html?v=quiet", app: "?screen=f9&v=quiet", root: ".f9", sel: S(".scrim", ".panel", ".panel h2", ".panel p", ".panel .btn"),
+    skip: { ".scrim": "the mockup lays it over a table, whose bout stays lit; opened on its own (this address) there is no bout, and it dims the whole glass (v9.14)" } },
   { id: "F9 fail", mock: "flow-9-waiting.html?v=fail", app: "?screen=f9&v=fail", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".btns .btn") },
   /* over the live table: the app is driven to the screen */
   { id: "F8 menu", mock: "flow-8-menu.html", app: TABLE, root: ".f8", steps: ["menu"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".mh .ib", ".mb .mrow", ".about .alpha", ".about p") },
