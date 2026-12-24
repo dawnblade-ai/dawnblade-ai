@@ -1201,6 +1201,9 @@ async function selectFor(pw, browser, engine, vp){
         /* P15: the count says what it counts in plain words, on one line, clear of the ask beside it */
         campBox: (() => { const c = document.querySelector('[data-b="sel-field"]').getBoundingClientRect(), a = document.querySelector('[data-b="sel-ask"]').getBoundingClientRect(); return {right: c.right, left: c.left, h: c.height, askRight: a.right, askH: a.height, W}; })() }; });
     if(g.n !== n) bad.push(`${g.n} portraits for ${n} heroes`);
+    /* J222 (v9.12): every hero's name stands in full beside VS, on either side */
+    const cut = await q(() => { const out = [], names = [...document.querySelectorAll(".sel .pt .tn")].map(e => e.textContent.trim()); for(const e of document.querySelectorAll(".sel .vs .nm b")){ const was = e.textContent; for(const x of names){ e.textContent = x; if(e.scrollWidth > e.clientWidth) out.push(x); } e.textContent = was; } return names.length ? out : ["no names read"]; });
+    if(cut.length) bad.push("cut beside VS: " + [...new Set(cut)].join(", "));
     if(g.small) bad.push(`${g.small} portraits under 44x44`);
     if(g.off) bad.push(`${g.off} portraits outside the grid's band (under the vs bar, the order row or off screen)`);
     if(g.scroll) bad.push("the select scrolls");

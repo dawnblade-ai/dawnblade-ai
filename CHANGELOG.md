@@ -7,6 +7,7 @@ The screens outside the match were photographed on three phone sizes and read as
 - **Nothing covers anything.** On a short phone the result's plate used to sit on the paper; now the paper takes whatever height the rest leaves.
 - **The Review shows the cards.** Your play and the Coach's are side by side as cards, both hands are cards, and a tap reads any of them. Each turn says how much the choice weighed: Close call, Some swing, Big swing or Turning point. (J185)
 - **Choosing a hero is choosing a face.** The tiles are filled by the art, and the hero sheet shows the deck's cards large enough to recognise.
+- **Every name fits.** DORINTHEA was cut to "DORINTH..." beside VS on the choosing screen; all 17 names now stand in full on both sides at every phone size (J222). A tile whose picture is still on its way is slate, not a black hole (J223).
 - **Three faults found on the way.** A draw was written up as "Viserai won" on the pad. The result kept the half light of the screen before it. The icons on "What this game did" were empty rings.
 - **The feed speaks plainly in nine more places.** Pouncing Paws, for one, said how the program knows a rule; it says the rule now. (J220)
 - For whoever works on this next: `ui/result.js` and `ui/result.css` are new, `tools/ui-result-drive.js` plays every ending at five sizes on both engines, `test/ui-result.test.js` holds the rest.
