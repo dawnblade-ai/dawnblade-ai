@@ -1018,8 +1018,8 @@ async function runTune(pw, browser, engine, vp, opts){
             if(b.scrollWidth > b.clientWidth + 1 && s.clientWidth > 80) note("a card's name is cut while its label is not", [b.textContent, s.textContent]); });
           document.querySelectorAll(".an-pile .an-n.short:not(.out) .an-nb").forEach(e => { const c = getComputedStyle(e); if(+c.opacity < 1 || c.backgroundImage !== "none") note("an older line shows through the newest notice", [c.opacity, c.backgroundImage]); });
           document.querySelectorAll(".an-pile .an-n.head:not(.out) .an-tx b").forEach(e => { if(e.scrollHeight > e.clientHeight + 3 || e.scrollWidth > e.clientWidth + 1) note("the newest notice is cut", [e.textContent, e.scrollHeight, e.clientHeight]); });
-          /* the big card, once it stands still */
-          const big = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > .95 && R(e).width > 150 && !e.getAnimations({ subtree: true }).some(x => x.playState === "running"));
+          /* the big card, once it stands still. One that waits out of sight for its picture (announce-view `veil`) lies over nothing: 1 run in 6 looked in that moment, on v9.09 too */
+          const big = [...document.querySelectorAll(".an-card")].filter(e => +getComputedStyle(e).opacity > .95 && getComputedStyle(e).visibility !== "hidden" && R(e).width > 150 && !e.getAnimations({ subtree: true }).some(x => x.playState === "running"));
           big.map(R).forEach(c => { rs.forEach(r => { if(hit(c, r)) note("a notice over the big card", [r.bottom, c.top]); }); if(c.bottom > tray.top + 1) note("the big card over the hand", [c.bottom, tray.top]); });
           const wall = [...document.querySelectorAll('[data-b="wall"] .cd')], h = document.querySelector('[data-b="hit"]'); o.wall = Math.max(o.wall, wall.length);
           if(h && wall.length) wall.forEach(w => { if(!w.getAnimations().length && R(w).right > R(h).left + 3) note("a blocker under HIT FOR", [wall.length, R(w).right, R(h).left]); });
