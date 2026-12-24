@@ -151,7 +151,7 @@ async function oneGame(D, pw, browser, engine, game, o, log){
   const url = pathToFileURL(D.PLAY).href + urlOf(game, "") + (o.coach ? "&search=0" : "");
   const a = await D.openPage(pw, browser, engine, [393, 660], url, errors);
   const page = a.page, finds = [];
-  let steps = 0, since = 0, lastN = -1, over = null, coach = 0, taps = 0, coachBad = 0, holds = 0, opened = 0, swipes = 0, portraits = 0, keys = 0, returns = 0;
+  let steps = 0, since = 0, lastN = -1, over = null, coach = 0, taps = 0, coachBad = 0, holds = 0, missed = 0, opened = 0, swipes = 0, portraits = 0, keys = 0, returns = 0;
   try {
     await page.waitForSelector('[data-b="bout"]', { timeout: 40000 });
     await page.waitForFunction(() => window.DawnUIApp && window.DawnUIApp.session(), null, { timeout: 8000 });
@@ -166,14 +166,19 @@ async function oneGame(D, pw, browser, engine, game, o, log){
       const hc = !o.coach && r() < o.hold ? cands.filter(holdable) : [];
       if(hc.length){
         const c = hc[Math.floor(r() * hc.length)];
-        holds++;
-        await page.evaluate(HOLD_DOWN, [c.i, c.b]); await page.waitForTimeout(470);
+        /* the finger here is a synthetic one; the browser's real mouse still rests where the last swipe ended, and a card that slides under or from under
+           it gets a trusted pointerleave, which rightly ends a press (`live: false`). A phone has no second pointer: park it */
+        await page.mouse.move(1, 1);
+        /* the table may redraw between the list and the finger (their move, on a loaded machine): then nothing was pressed, and nothing can open */
+        if(!(await page.evaluate(HOLD_DOWN, [c.i, c.b]))){ missed++; continue; }
+        holds++; await page.waitForTimeout(470);
         let open = await page.evaluate(INSPECT);
         /* the hold is a TIMER (1 s, or the player's own: ui/tune.js `read`) and then a paint: on a loaded machine the panel came 2.3 s after the finger (v9.06).
            The finding is "never opens", not "opens late" */
         if(!open && mustInspect(c)) open = await page.waitForFunction(INSPECT, null, { timeout: 6000 }).then(() => true, () => false);
+        const held = open ? "" : await page.evaluate(() => { const h = window.__held, s = h && h.e.__press; return JSON.stringify({ inPage: !!h && h.e.isConnected, b: h && h.e.getAttribute("data-b"), cls: h && h.e.className, press: s ? { live: s.live, held: s.held } : null, lit: document.hasFocus(), stage: document.querySelector(".stage").getAttribute("data-state"), page: document.querySelector(".stage").getAttribute("data-page") }); });
         await page.evaluate(HOLD_UP); await page.waitForTimeout(60);
-        if(mustInspect(c) && !open) finds.push(`INSPECT: a hold on ${c.b} did not open the panel in 6 s (step ${steps})`);
+        if(mustInspect(c) && !open) finds.push(`INSPECT: a hold on ${c.b} did not open the panel in 6 s (step ${steps}): ` + held);
         if(open){ opened++; await page.evaluate(CLOSE_INSPECT); await page.waitForTimeout(80); if(await page.evaluate(INSPECT)) finds.push(`INSPECT: the panel opened from ${c.b} did not close (step ${steps})`); }
         if(finds.length) break;
         continue;
