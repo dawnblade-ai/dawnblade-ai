@@ -398,7 +398,7 @@ IDEAS list and the tester's reports, not from new invention; each is one release
 
 | # | step | what the player gets | from | model · effort |
 |---|---|---|---|---|
-| W1 | **The look-back** over v9.08 to v9.13 and its leftovers (QUEUE.md HANDOFF 198). Needs no choice | six releases that do not undo each other | cadence | opus · high |
+| W1 ✅ v9.15 | **The look-back** over v9.08 to v9.14 and its leftovers (QUEUE.md HANDOFF 198). Needs no choice | six releases that do not undo each other | cadence | opus · high |
 | W2 | **The sound of a match**: a defeat that does not sound like a win, a chain whose hits rise link by link, a tap that never sounds twice the same | you can hear how the game goes | J97 | opus · medium |
 | W3 | **The first five minutes**: a tutorial tip stops the foe's clock, points once at a card's four corners; a key for the symbols | nobody loses the thread in the first turn | J111 J114 | opus · high |
 | W4 | **Try it again**: from the Review, sit back down at the choice that cost the most and play it the other way | a loss teaches something in one tap | the ideas list | opus · high |
@@ -446,3 +446,6 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-24 (CEO, V8 ✅ v9.12): the result wears the face and the light of whoever won, the pad opens with the game as a line, the Review shows cards and how much a choice weighed. The visual plan is done. Next: the look-back, then PART 9, which is a proposal: the user picks or reorders.
 
 2026-12-24 (CEO, the user's ask, v9.13): the two board pages lie on the hero's own playmat, turned to its owner, every gap even at 29 phone sizes. Next: the look-back (W1), then the user picks from PART 9.
+
+2026-12-24 (user, while v9.15 was being checked): "Feature request - single player progress included in save state" — built the same day as v9.16: the backup file carries everything a player builds alone, the game in progress included.
+2026-12-24 (CEO, W1 ✅ v9.15): the look-back. No release had undone another; the notices' words were the fault, and every one was read. CEO defaults, the user may overrule: the title says ALPHA once; a hero has one short name on the table; on restore the file's settings and sideboards win and a game in progress here stays. Next: W2 (sound). Asked of the user: does PART 9's order stand, and should the save follow the player by itself through the server?

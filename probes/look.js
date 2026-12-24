@@ -1,17 +1,27 @@
+/* node look.js <hero> <foe> <w> <h> <seed> <first> <coach 0|1> [secs]: one game at a real pace, shots of each kind of moment, at phone size with an iPhone's safe areas if UI_SAFE */
 const R=process.env.ROOT||"/home/user/dawnblade-ai/";const pw=require("playwright");const D=require(R+"tools/ui-drive.js");const {pathToFileURL}=require("url");const fs=require("fs");
-/* node look.js w h eng secs tag query */
-const [,,w,h,eng="chromium",secs="40",tag="base",q="hero=viserai&foe=briar&seed=c2&first=0&coach=1"]=process.argv;const out=process.env.SP+"/look";fs.mkdirSync(out,{recursive:true});
-(async()=>{const b=await D.launch(pw,eng),errs=[];const {page:p}=await D.openPage(pw,b,eng,[+w,+h],pathToFileURL(R+"play.html").href+"?"+q,errs,true);
-await p.waitForSelector(".stage .bout",{timeout:30000});await p.waitForTimeout(800);
-await p.evaluate(()=>{const s=DawnUIApp.session();const o=window.__m={};const vis=e=>{if(!e)return false;const c=getComputedStyle(e);const r=e.getBoundingClientRect();return c.visibility!=="hidden"&&+c.opacity>.3&&r.width>2&&r.height>2;};
- const T={youRow:'[data-b="you-arena"] .arenahit',cue:'[data-b="pband"]',mk:'.half.you .mk',foeRow:'.stage [data-b="opp-arena"], .stage .arena.opp',foeHand:'.stage .hf',pill:'[data-b="pill"]',chain:'[data-anchor="chain"] .cd',ask:'[data-b="ask"]',last:'[data-b="last"]',foeBout:'.side.opp',wall:'[data-b="wall"]'};window.__T=T;
- const cover=(r,cs)=>{let hit=0,n=0;for(let y=r.top+2;y<r.bottom-1;y+=4)for(let x=r.left+2;x<r.right-1;x+=6){n++;if(cs.some(c=>x>=c.left&&x<=c.right&&y>=c.top&&y<=c.bottom))hit++;}return n?hit/n:0;};
- setInterval(()=>{const st=s.state();if(st.over)return;const mine=DawnJudge.waitingOn(st)===0&&!(DawnUIApp.director()&&DawnUIApp.director().depth());
-  const not=[...document.querySelectorAll(".an-pile .an-n:not(.out):not(.away)")].filter(vis);const rail=[...document.querySelectorAll(".tut-rail>*,.coach,.ccall")].filter(vis);const nr=not.map(e=>e.getBoundingClientRect()),rr=rail.map(e=>e.getBoundingClientRect());
-  const key=(mine?"decide":"watch");const k=o[key]||(o[key]={n:0,notes:{},rail:0});k.n++;k.notes[not.length]=(k.notes[not.length]||0)+1;if(rail.length)k.rail++;
-  for(const t in T){const es=[...document.querySelectorAll(T[t])].filter(vis);if(!es.length)continue;const x=k[t]||(k[t]={n:0,byN:0,byR:0,any:0});x.n++;const f=c=>Math.max(...es.map(e=>cover(e.getBoundingClientRect(),c)));const a=f(nr),z=f(rr);x.byN+=a;x.byR+=z;if(Math.max(a,z)>.25)x.any++;}
- },120);
- setInterval(()=>{const st=s.state();if(st.over||DawnJudge.waitingOn(st)!==0||(DawnUIApp.director()&&DawnUIApp.director().depth()))return;window.__w=(window.__w||0)+1;if(window.__w<6)return;window.__w=0;const a=DawnSparring.act(st,0,{});if(a)s.submit(a);},250);});
-let i=0,t0=Date.now(),last="";while(Date.now()-t0<secs*1000){const k=await p.evaluate(()=>{const n=document.querySelectorAll(".an-pile .an-n:not(.out):not(.away)").length,r=document.querySelectorAll(".tut-rail .tut-coach,.coach").length;const d=DawnUIApp.director().depth();return n+"-"+r+"-"+(d?1:0);});if(k!==last&&i<24&&(k[0]>"1"||k[2]==="1")){last=k;await p.screenshot({path:`${out}/${tag}-${w}-${String(i++).padStart(2,"0")}-${k}.png`});}await p.waitForTimeout(100);}
-const m=await p.evaluate(()=>__m);for(const k in m){const x=m[k];console.log(tag,w+"x"+h,k,"looks",x.n,"notes",JSON.stringify(x.notes),"rail",(x.rail/x.n).toFixed(2));for(const t in x)if(x[t]&&x[t].byN!=null)console.log("   ",t.padEnd(8),"seen",x[t].n,"notices",(x[t].byN/x[t].n).toFixed(2),"coach",(x[t].byR/x[t].n).toFixed(2),"hidden>25%",(x[t].any/x[t].n).toFixed(2));}
-console.log("errs",errs.slice(0,3));await b.close();})();
+const [,,hero,foe,w,h,seed,first,coach,secs="50"]=process.argv;const out=process.env.OUT;fs.mkdirSync(out,{recursive:true});
+(async()=>{const b=await D.launch(pw,"chromium");const errs=[];const tag=`${w}-${hero}${coach==="1"?"-c":""}`;
+const {page:p}=await D.openPage(pw,b,"chromium",[+w,+h],pathToFileURL(D.PLAY).href+`?hero=${hero}&foe=${foe}&seed=${seed}&first=${first}${coach==="1"?"&coach=1":""}`,errs,true);
+await p.waitForSelector(".stage .bout",{state:"attached",timeout:20000});
+const N=+process.env.TURN||0;if(N){const PL=pathToFileURL(D.PLAY).href;await p.goto(PL+`?hero=${hero}&foe=${foe}&seed=${seed}&first=${first}&pace=0&search=0&loadout=default`);await p.waitForFunction(()=>window.DawnUIApp&&DawnUIApp.session&&DawnUIApp.session()&&DawnUIApp.session().state,null,{timeout:20000});
+const t=await p.evaluate(async N=>{const s=DawnUIApp.session(),t0=Date.now();while(!s.state().over&&s.state().turn<N&&Date.now()-t0<20000){if(DawnJudge.waitingOn(s.state())!==0){await new Promise(r=>setTimeout(r,10));continue;}const a=DawnSparring.act(s.state(),0,{search:false});if(!a||s.submit(a))break;}return s.state().turn;},N);
+await p.evaluate(c=>{if(c)localStorage.setItem("dawnblade.crescendo.coach","1");},coach==="1");
+await p.goto(PL+"?screen=f1"+(coach==="1"?"&coach=1":""));await (await p.waitForSelector('[data-b="resume"]',{state:"attached",timeout:20000})).evaluate(e=>e.click());await p.waitForFunction(()=>window.DawnUIApp&&DawnUIApp.session&&DawnUIApp.session()&&document.querySelector(".stage .bout"),null,{timeout:20000});await p.waitForTimeout(1200);}
+await p.evaluate(()=>{const s=DawnUIApp.session();window.__hold=0;window.__t=setInterval(()=>{if(window.__hold)return;try{const st=s.state();if(st.over)return;const a=DawnSparring.act(st,0,{});if(a)s.submit(a);}catch(e){}},900);});
+const q=async f=>p.evaluate(f).catch(()=>false);const n={},t0=Date.now();
+const shot=async(k,max)=>{n[k]=(n[k]||0)+1;if(n[k]>max)return;await p.screenshot({path:`${out}/${tag}-${k}${n[k]}.png`});};
+let boards=0,last="";
+while(Date.now()-t0<+secs*1000){
+ const s=await q(()=>{const st=DawnUIApp.session().state();const o=e=>+getComputedStyle(e).opacity;return {over:!!st.over,turn:st.turn,mine:st.turnPlayer===0,state:document.querySelector(".stage").dataset.state,wall:document.querySelectorAll('[data-b="wall"] .cd').length,hit:[...document.querySelectorAll(".sk-num")].some(e=>o(e)>.4),pile:document.querySelectorAll(".an-pile .an-n:not(.out):not(.away)").length};});
+ if(!s)break;if(s.over)break;const k=s.hit?"hit":s.wall>=2?"wall":s.state==="t3"?"pay":s.pile>=3?"pile":!s.mine?"foe":"rest";
+ const key=k+s.turn;if(key!==last){last=key;await shot(k,k==="rest"||k==="foe"?4:3);}
+ if(!boards&&s.turn>=(+process.env.TURN||5)&&s.mine&&!s.hit){boards=1;await q(()=>{window.__hold=1;});await p.waitForTimeout(2500);
+  for(const [d,name] of [[1,"mine"],[-1,"back"],[-1,"theirs"],[1,"back"]]){await p.mouse.move(+w/2,+h*.45);await p.evaluate(([d,w,h])=>{const el=document.elementFromPoint(w/2,h*.45);const f=(t,x)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,composed:true,pointerId:7,pointerType:"touch",isPrimary:true,clientX:x,clientY:h*.45}));f("pointerdown",w/2-d*80);return new Promise(r=>{let i=0;const t=setInterval(()=>{i++;f("pointermove",w/2-d*80+d*i*20);if(i>=9){clearInterval(t);f("pointerup",w/2+d*100);r();}},16);});},[d,+w,+h]);await p.waitForTimeout(900);if(name!=="back")await p.screenshot({path:`${out}/${tag}-board-${name}.png`});}
+  await q(()=>{window.__hold=0;});}
+ await p.waitForTimeout(130);}
+/* to the end, fast */
+await p.evaluate(()=>{clearInterval(window.__t);const s=DawnUIApp.session();window.__t=setInterval(()=>{try{const st=s.state();if(st.over)return;const a=DawnSparring.act(st,0,{});if(a)s.submit(a);}catch(e){}},60);});
+let i=0;while(i++<(+process.env.END||0)&&!await q(()=>!!DawnUIApp.session().state().over))await p.waitForTimeout(250);
+if(await q(()=>!!DawnUIApp.session().state().over)){await p.waitForTimeout(1200);await shot("ko",1);await p.waitForTimeout(5000);await shot("end",1);}
+console.log(tag,JSON.stringify(n),errs.slice(0,3).join("|"));await b.close();})();
