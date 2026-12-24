@@ -358,6 +358,9 @@ test("J55c: a non-attack layer that resolves with no effect line is said resolvi
   }
   const bare = A.say({seat: 1, action: {t: "pass"}, prev, next: {...next, feed: []}}, 0).filter(l => l.k === "effect");
   assert.deepEqual(bare.map(l => l.sub), ["resolves"], "with nothing left behind, it still resolves aloud");
+  /* v9.17: but a card that has just ASKED (Ice Bolt and the barrier, Winter's Bite's "pay or discard") has not happened yet: the answer says it. What it did before asking is still said */
+  const asked = feed => A.say({seat: 1, action: {t: "pass"}, prev, next: {...next, feed, prompt: {seat: 1, kind: "x"}}}, 0).filter(l => l.k === "effect").map(l => l.sub);
+  assert.deepEqual(asked([]), []); assert.deepEqual(asked(["Drew 1."]), ["draws 1 card"]);
   /* J204: a result the engine writes with no source is what the card did */
   const of = feed => A.say({seat: 1, action: {t: "pass"}, prev, next: {...next, feed}}, 0).filter(l => l.k === "effect").map(l => l.sub);
   assert.deepEqual(of(["+3 Runechants — 6 on the board."]), ["creates 3 Runechants"]);

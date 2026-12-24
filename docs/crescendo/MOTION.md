@@ -494,9 +494,9 @@ are *read*, not just resolved. The setting scales **both seats equally** — it 
 
 ## 6. Sound — a minimal set, all synthesized
 
-**Principle (POLISH condition 4):** every sound means one thing; a sound you can hear and not identify is deleted. 14 cues.
-No audio files: pure WebAudio, zero bytes of assets, nothing to load on `file://`. Source of truth: `CUE` in
-`mockups/motion-lab.html`.
+**Principle (POLISH condition 4):** every sound means one thing; a sound you can hear and not identify is deleted.
+No audio files: pure WebAudio, zero bytes of assets, nothing to load on `file://`. Source of truth: `CUES` in `ui/audio.js`
+(the lab, `mockups/motion-lab.html`, holds the first version). To hear them all: `node tools/ui-sound-drive.js --wav <dir>` writes each as a file.
 
 ### 6.1 The graph
 `cue → (osc/noise → gain env) → master GainNode (0.5) → DynamicsCompressor (threshold −14 dB, ratio 6) → destination`.
@@ -523,13 +523,26 @@ Times are length in ms; "osc" = OscillatorNode; Hz are start → end of an expon
 | `goagain` | go again | a quick upward chirp | 200 | triangle 440→880, 180 ms, peak .22 + (+60 ms) triangle 660→1320, 200 ms, peak .16 |
 | `turn` | the medallion flips | two warm notes (G4 → D5) | 500 | sine 392 Hz 300 ms; +120 ms sine 587 Hz 400 ms (peaks .3) + triangle 196 Hz 500 ms peak .2 |
 | `draw` | a card is dealt | a swish | 120 | noise → bandpass 2400→5200 Hz Q1.2, 120 ms, peak .18 |
-| `ko` | the KO/result | a low boom, then dawn: a bright rising triad | 2300 | sine 60→30 Hz 1200 ms peak 1.0 + noise lowpass 2000→100 500 ms peak .5; at +700 ms triangle C5 523 / E5 659 / G5 784 / C6 1047 Hz (staggered 50 ms, 1600 ms each, peak .16, attack 50 ms) |
+| `ko` | the end of a game you WON | a low boom, then dawn: a bright rising triad | 2300 | sine 60→30 Hz 1200 ms peak 1.0 + noise lowpass 2000→100 500 ms peak .5; at +700 ms triangle C5 523 / E5 659 / G5 784 / C6 1047 Hz (staggered 50 ms, 1600 ms each, peak .16, attack 50 ms) |
 `coin` (game start) is a bright 1.2 kHz → 800 Hz triangle ring-down, 300 ms, peak .2, plus the `slap` on landing; the
 game-start sequence also reuses `slap` for the heroes landing.
-(That is 14 named cues plus the coin's reuse of `slap` — if a cue has no trigger in §3 it is cut.)
+| `fell` | the end of a game you LOST | the same boom, softer, then the light goes: three notes down a minor chord | 2700 | sine 55→30 Hz 900 ms peak .7 + noise lowpass 900→90 400 ms peak .3; at +500 ms triangle B4 494 → G4 392 → E4 330, 260 ms apart (800, 800, 1600 ms, peak .16, attack 40 ms) + sine E3 165 under the last (peak .16) |
+| `drawn` | a game nobody won | an open fifth held level: no third, so neither glad nor sad | 2300 | sine 60→36 Hz 900 ms peak .7 + noise lowpass 1200→100 400 ms peak .3; at +600 ms triangle D4 294 and A4 440 together, 1700 ms, peak .16, attack 60 ms |
+(That is the named cues plus the coin's reuse of `slap` — if a cue has no trigger in §3 it is cut.)
 
 **Layering rules**: a hit plays exactly one `hit*` (chosen by damage); the `thud` of an announcement never co-fires with its
 `slap` (the slap is at +440 ms); `draw` ducks −6 dB per card after the first; a reaction's `slap` is −3 dB.
+
+### 6.4 The sound of a match (v9.17, J97)
+Three things a player hears, all in `ui/audio.js`; `test/ui-sound.test.js` holds the notes, `tools/ui-sound-drive.js` measures what reaches the speaker.
+- **A chain climbs.** A hit carries its link number (`link`, from ui/announce-view.js: attacks on this chain, an arcane chip is none). Link 1 is the plain
+  blow. From link 2 a note rings over it (triangle 280 ms peak .16 + its octave), one step up a five-note ladder a link, and the blow itself is struck
+  4% higher a link (six links at most). **Bright** (G major: 392 441 490 588 653 784 882) when you are hitting, **dark** (E minor: 330 392 440 494 587
+  659 784) when you are being hit. An attack that is blocked or prevented rings nothing; the next one that lands still rings its own link.
+- **An ending sounds like what it was:** `ko`, `fell` or `drawn`, chosen by ui/result.js `endCue` from the same reading as the word on the screen.
+- **No two touches in a row are the same** (`VARY`): tap, select, slap, draw, block, pitch and the hits wander a little in pitch and gain. The step is the
+  golden ratio, not chance, so two neighbours always differ; the gain only goes down, so nothing is louder than its recipe. The chimes that mean
+  something (turn, go again, prevented, the ends, the coin, the slab's thud) never wander.
 
 ### 6.3 iOS audio-unlock and policy
 - iOS Safari starts an `AudioContext` **suspended** until a *user gesture* resumes it. Create the context lazily and call

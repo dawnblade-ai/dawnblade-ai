@@ -1,3 +1,13 @@
+## v9.17 — the sound of a match
+
+From the reviewer's note J97 on how the game sounds. No rule, card or decision of the computer changed, and there is still nothing to download: every sound is made on the phone.
+
+- **You can hear a chain build.** From the second attack on, each one that lands rings a note over the blow, one step higher than the link before. The notes are bright when you are hitting and dark when you are being hit, so you know whose run it is without looking.
+- **A lost game no longer sounds like a won one.** Winning keeps its rising dawn. Losing is softer, and three notes go down. A draw is two notes held level.
+- **No two touches in a row sound the same.** Tapping, picking up, playing, blocking, drawing and hitting each wander a little in pitch and loudness, and never get louder than they were. The chimes that mean something (your turn, go again, prevented) always sound the same.
+- **"Ice Bolt | Resolves" is gone.** A card that has just asked a question (its damage waits on the arcane barrier, or it says "pay or discard") no longer puts up a notice with nothing in it. The answer says what happened.
+- For whoever works on this next: `node tools/ui-sound-drive.js --wav <dir>` writes every sound as a file to listen to, and measures them in both browsers (docs/crescendo/MOTION.md 6.4).
+
 ## v9.16 — the whole save
 
 Asked for by the user, 2026-12-24: "single player progress included in save state". The backup used to hold your player ID and your record, and nothing else. No rule, card or decision of the computer changed. v9.15 below goes out with it.

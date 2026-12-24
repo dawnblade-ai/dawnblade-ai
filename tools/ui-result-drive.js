@@ -3,7 +3,7 @@
    tools/ui-result-drive.js — THE END OF A GAME, IN THE REAL PAGE (v9.12, V8): ui/result.js, its paper (ui/pad.js) and ui/result.css.
    The real Result component is mounted on play.html with a crafted pad and the real director, in every ending and every plate, and its
    boxes are asserted (never a screenshot):
-     KO       the word, its line and "Tap to continue" on the screen and clear of each other; the right hero stands behind it (yours when you
+     KO       the ending is heard as what it was (a win's dawn, a fall, a draw); the word, its line and "Tap to continue" on the screen and clear of each other; the right hero stands behind it (yours when you
               win, theirs when you fall, both in a draw), the sun is up only for a win, the picture reached full light
      SHEET    paper, plate, line and every button on the screen, none over another, at every size; both column heads, both totals, the life
               line and the facts inside the paper; every button 44 px or more; NOTHING wears the KO's dimming (the page reused its node)
@@ -40,6 +40,8 @@ const MOUNT = async ({ over, long, model, review }) => {
     for(let k = 1; k <= n; k++){ const d = k === n ? t - end : Math.min(t - end - (n - k), k === 5 ? 5 : 1); if(d > 0){ t -= d; pad.seats[i].push({ turn: k * 2 - i, delta: -d, total: t, source: "Runerager Swarm of the Long Name" }); } } }
   const m = model && Object.assign({ game: { id: "x", kind: "ai", me: "fai", foe: "viserai" }, store: window.DawnCircuit.empty(), hooks: {} }, model);
   const host = document.createElement("div"); host.id = "res-host"; host.className = "stage fl"; host.style.zIndex = 999; document.body.appendChild(host);
+  /* what the ear is told (W2, v9.17) */
+  const A = window.DawnUIAudio; if(!A._real){ A._real = A.cue; A.cue = function(n, o){ (window.__heard = window.__heard || []).push(n); return A._real(n, o); }; } window.__heard = [];
   P.render(html`<${K.Sprite}/><${K.Result} director=${window.DawnUIApp.director()} pad=${pad} names=${["You", "Viserai"]} heroes=${["fai", "viserai"]} first=${0} turn=${long ? 17 : 1}
     winner=${over.winner} how=${over.how} saved=${m} extra=${m && CP.resultKit(m)} review=${review ? { rec: {}, foe: "Viserai" } : null} guide=${review ? { foe: "Viserai", text: "", onSave(){} } : null}
     onNew=${() => {}} onLeave=${() => {}} onRematch=${() => {}}/>`, host);
@@ -73,6 +75,7 @@ async function run(engine){
         const want = ov.winner === 0 ? ["fai"] : ov.winner === 1 ? ["viserai"] : ["viserai", "fai"];
         if(k.faces.join() !== want.join() || !k.art) bad.push("behind the word stands [" + k.faces + "], not [" + want + "]");
         const says = ov.winner === 0 ? /^dawn\|break\|you win$/i : ov.winner === 1 ? /^dawn\|break\|you fall$/i : /^dawn\|break\|.*draw/i; if(!says.test(k.said)) bad.push("the KO says \"" + k.said + "\"");
+        const ear = await page.evaluate(() => window.__heard.join()), tune = ov.winner === 0 ? "ko" : ov.winner === 1 ? "fell" : "drawn"; if(ear.split(",").pop() !== tune) bad.push(`it sounds like [${ear}], not ${tune}`);
         if(k.sun !== (ov.winner === 0)) bad.push("the sun is " + (k.sun ? "up" : "down") + " for " + name);
         for(const x of ["top", "word", "small", "tapon"]) if(!k[x] || !inside(k[x], scr, 0) || k[x].light < .99) bad.push("the KO's " + x + " is not on the screen in full light " + JSON.stringify(k[x]));
         if(k.small && k.tapon && k.small.b > k.tapon.t - 8) bad.push("the KO's words reach \"Tap to continue\"");

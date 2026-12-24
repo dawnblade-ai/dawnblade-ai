@@ -610,7 +610,7 @@ function whoNow(){ try { return root.DawnUIIdentity ? root.DawnUIIdentity.ensure
 
 function mount(el){
   const P = root.htmPreact, html = P.html;
-  sound();
+  sound(); if(!arrived) onArrive.push(sound);   /* ui/audio.js comes behind the title (v9.17): nothing sounds before a tap, and it listens from the moment it is here */
   /* play.html's loading line (shown while the scripts arrive on a slow link) goes before the app takes the box */
   const wait = el && el.querySelector ? el.querySelector(".boot-wait") : null;
   if(wait && wait.parentNode) wait.parentNode.removeChild(wait);

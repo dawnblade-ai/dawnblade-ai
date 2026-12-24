@@ -599,8 +599,8 @@ test("audio: nothing plays before a gesture; resume() runs inside it; one contex
   assert.strictEqual(doc.handlers.pointerdown.length, 1);
 });
 
-test("audio: the 14 cues of MOTION.md §6.2 (+ the coin), unknown names and bad args never throw", () => {
-  assert.deepStrictEqual(Object.keys(A.CUES).sort(), ["block", "coin", "draw", "goagain", "hit1", "hit3", "hit7", "ko", "pitch", "prevent", "select", "slap", "tap", "thud", "turn"].sort());
+test("audio: the cues of MOTION.md §6.2, unknown names and bad args never throw", () => {
+  assert.deepStrictEqual(Object.keys(A.CUES).sort(), ["block", "coin", "draw", "drawn", "fell", "goagain", "hit1", "hit3", "hit7", "ko", "pitch", "prevent", "select", "slap", "tap", "thud", "turn"].sort());
   const { Ctx } = fakeAudio(), doc = fakeDoc();
   const a = A.create({ AudioContext: Ctx, storage: store(), window: { document: doc } });
   a.init(); doc.fire("pointerdown");

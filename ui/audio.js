@@ -11,6 +11,8 @@
      touchstart), plus a 1-sample silent buffer. Nothing plays before that.
    - graph: cue bus -> master (0.5) -> DynamicsCompressor (-14 dB, 6:1) -> out.
    - never more than 6 voices: the quietest cue is dropped past that.
+   - THE SOUND OF A MATCH (v9.17, J97; MOTION.md §6.4): a chain climbs link by link (`LADDER`, bright when the blow is yours, dark when it lands
+     on you), the end of a game sounds like how it ended (`ko` / `fell` / `drawn`), and no two touches in a row are the same (`VARY`).
    - best-effort: every entry point is try/catch; it never throws and never
      blocks a beat. The ringer switch is the player's (no <audio> hack).
    - mute and volume live in localStorage (try/catch), per device.
@@ -24,7 +26,7 @@
 
 var VOICE_CAP = 6, KEY_MUTED = "dawnui.audio.muted", KEY_VOL = "dawnui.audio.volume";
 
-/* the 14 cues (+ coin): peak = the loudest component's peak, len = ms, play(h, t) schedules the recipe at time t.
+/* the cues of MOTION.md §6.2: peak = the loudest component's peak, len = ms, play(h, t) schedules the recipe at time t.
    h.osc(type, f0, f1, t, durSec, peak, attackSec)  h.noise(t, durSec, peak, filterType, f0, f1, q) */
 var CUES = {
   tap:     { peak: .16, len: 30,   play: function (h, t) { h.osc("sine", 1800, 1200, t, .03, .16); } },
@@ -45,8 +47,32 @@ var CUES = {
   ko:      { peak: 1,   len: 2300, play: function (h, t) {
     h.osc("sine", 60, 30, t, 1.2, 1, .01); h.noise(t, .5, .5, "lowpass", 2000, 100, .7);
     [523, 659, 784, 1047].forEach(function (f, i) { h.osc("triangle", f, f, t + .7 + i * .05, 1.6, .16, .05); }); } },
+  /* a lost game: the same boom, softer, and then the light goes: three notes DOWN a minor chord, the last one long, over a low floor */
+  fell:    { peak: .7,  len: 2700, play: function (h, t) {
+    h.osc("sine", 55, 30, t, .9, .7, .01); h.noise(t, .4, .3, "lowpass", 900, 90, .7);
+    [494, 392, 330].forEach(function (f, i) { h.osc("triangle", f, f, t + .5 + i * .26, i === 2 ? 1.6 : .8, .16, .04); });
+    h.osc("sine", 165, 165, t + 1.02, 1.6, .16, .08); } },
+  /* nobody's game: an open fifth held level. No third, so it is neither glad nor sad */
+  drawn:   { peak: .7,  len: 2300, play: function (h, t) {
+    h.osc("sine", 60, 36, t, .9, .7, .01); h.noise(t, .4, .3, "lowpass", 1200, 100, .7);
+    [294, 440].forEach(function (f) { h.osc("triangle", f, f, t + .6, 1.7, .16, .06); }); } },
   coin:    { peak: .2,  len: 300,  play: function (h, t) { h.osc("triangle", 1200, 800, t, .3, .2, .005); } }
 };
+
+/* THE CLIMB. The first attack of a chain is the plain blow. From the second on a note rings over it, one step up its ladder a link, and the blow
+   itself is struck a little higher: a run is heard building. The ladder says whose run it is: G major's five notes when you are the one hitting,
+   E minor's when it is you being hit. The top step is held (a longer chain than eight is a rare thing, and higher would only be shrill). */
+var LADDER = { bright: [392, 441, 490, 588, 653, 784, 882], dark: [330, 392, 440, 494, 587, 659, 784] };
+var RING_PEAK = .16, RING_MS = 300, LINK_LIFT = .04, LIFT_MAX = 6;
+function rung(link, dark) { var n = Math.floor(+link || 0), L = LADDER[dark ? "dark" : "bright"]; return n < 2 ? 0 : L[Math.min(n - 2, L.length - 1)]; }
+function lift(link) { var n = Math.floor(+link || 0); return n < 2 ? 1 : 1 + LINK_LIFT * Math.min(n - 1, LIFT_MAX); }
+/* NEVER THE SAME TWICE. What a finger or a card does over and over: [how far the pitch may wander either way, how much of the gain may go]. The
+   gain only ever goes down, so no touch is louder than its recipe. A hit wanders far less than a link's step up, so a chain always climbs. The
+   chimes that MEAN something (turn, go again, prevented, the ends) keep their tune. Each step is the golden ratio on from the last one: no two in
+   a row are alike, which chance cannot promise, and nothing here is random. */
+var VARY = { tap: [.06, .25], select: [.05, .2], slap: [.06, .2], draw: [.07, .2], block: [.03, .15], pitch: [.015, .2], hit1: [.012, .12], hit3: [.012, .12], hit7: [.012, .08] };
+var GOLD = .6180339887, SILVER = .7548776662;
+function vary(name, n) { var v = VARY[name]; return v ? { pitch: 1 + v[0] * (2 * ((n * GOLD) % 1) - 1), gain: 1 - v[1] * ((n * SILVER) % 1) } : { pitch: 1, gain: 1 }; }
 
 function create(env) {
   env = env || {};
@@ -56,7 +82,7 @@ function create(env) {
   try { store = env.storage !== undefined ? env.storage : (win && win.localStorage) || null; } catch (e) { store = null; }
 
   var ctx = null, master = null, noiseBuf = null, unlocked = false, voices = [], listening = false;
-  var muted = false, volume = .5;
+  var muted = false, volume = .5, heard = {};
   function read(k) { try { return store ? store.getItem(k) : null; } catch (e) { return null; } }
   function write(k, v) { try { if (store) store.setItem(k, v); } catch (e) { /* private window, blocked storage */ } }
   var m0 = read(KEY_MUTED), v0 = parseFloat(read(KEY_VOL));
@@ -136,6 +162,8 @@ function create(env) {
       if (!def || muted || !unlocked || !ctx) return false;
       var gain = o.gain == null ? 1 : +o.gain, pitch = o.pitch == null ? 1 : +o.pitch;
       if (!(gain > 0) || !(pitch > 0)) return false;
+      var nth = heard[name] = (heard[name] || 0) + 1, va = vary(name, nth), note = rung(o.link, o.dark);
+      gain *= va.gain; pitch *= va.pitch * lift(o.link);
       var t = ctx.currentTime + .005 + (o.delayMs || 0) / 1000;
       voices = voices.filter(function (v) { return v.until > t; });
       var peak = def.peak * gain;
@@ -149,8 +177,9 @@ function create(env) {
       var bus = ctx.createGain();
       bus.gain.value = gain;
       bus.connect(master);
-      voices.push({ until: t + def.len / 1000 + .05, peak: peak, bus: bus });
+      voices.push({ until: t + Math.max(def.len, note ? RING_MS : 0) / 1000 + .05, peak: peak, bus: bus });
       def.play(helper(bus, pitch), t);
+      if (note) { var ring = helper(bus, 1); ring.osc("triangle", note, note, t + .015, .28, RING_PEAK, .008); ring.osc("sine", note * 2, note * 2, t + .015, .16, RING_PEAK / 3, .008); }
       return true;
     } catch (e) { return false; }
   }
@@ -170,5 +199,5 @@ function create(env) {
   };
 }
 
-return { create: create, CUES: CUES, VOICE_CAP: VOICE_CAP, shared: create({}) };
+return { create: create, CUES: CUES, VARY: VARY, LADDER: LADDER, rung: rung, lift: lift, vary: vary, VOICE_CAP: VOICE_CAP, shared: create({}) };
 });

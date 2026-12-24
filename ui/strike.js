@@ -60,7 +60,7 @@ function kinds(H){
   K.hit = {lane: "q", hooks: ["contact", "land", "commit"], phases: [
     function(b, c){ return strike(b, c); },
     function(b, c){
-      var P = b.pose || {}, p = P.at || {x: 0, y: 0}, dmg = Math.max(1, b.dmg || 1), items = [], cues = [cue(0, H.hitCue(dmg))], o = {hook: "contact"};
+      var P = b.pose || {}, p = P.at || {x: 0, y: 0}, dmg = Math.max(1, b.dmg || 1), items = [], cues = [cue(0, H.hitCue(dmg), b.link > 1 ? {link: b.link, dark: b.dark} : null)], o = {hook: "contact"};
       if(c.rm){ items.push(it("num", 0, 700, SHOWN(p, 1), "linear")); if(P.go) items.push(it("slash", 0, 700, SHOWN(p, 1).map(function(k){ return Object.assign({}, k, {transform: posed(p, 1, P.tilt)}); }), "linear")); o.len = 240; return ph("contact", items, cues, o); }
       var hs = c.hs(H.hitstopFor(c.T, dmg)), sh = H.shakeSpec(dmg), k = [.5, .75, 1][tier(dmg) - 1];
       items.push(it("num", 0, c.f(130), SLAM(p, 1), "linear"), burst(p, hs + c.f(280), c));
@@ -132,7 +132,7 @@ function kinds(H){
   K.lethal = {lane: "q", hooks: ["contact", "land", "commit"], phases: [
     function(b, c){ return strike(b, c); },
     function(b, c){
-      var P = b.pose || {}, p = P.at || {x: 0, y: 0}, items = [], cues = [cue(0, "hit7", {gain: 1})], o = {hook: "contact"};
+      var P = b.pose || {}, p = P.at || {x: 0, y: 0}, items = [], cues = [cue(0, "hit7", {gain: 1, link: b.link, dark: b.dark})], o = {hook: "contact"};
       if(c.rm){ items.push(it("num", 0, 900, SHOWN(p, 1), "linear"), it("word", 0, 900, SHOWN(P.word || p, 1), "linear"));
         ["slash", "slash2"].forEach(function(r, i){ items.push(it(r, 0, 900, SHOWN(p, 1).map(function(k){ return Object.assign({}, k, {transform: posed(p, 1, i ? -P.tilt : P.tilt)}); }), "linear")); });
         o.len = 240; return ph("contact", items, cues, o); }
@@ -178,7 +178,7 @@ function beat(d, env){
   var tilt = you ? 24 : -24, els = {flash: env.elOf("flash", side), ghost: env.elOf("ghost", side), world: env.elOf("world")}, pose = {at: p, tilt: tilt, from: c0};
   if(d.attacker && on){ els.attacker = ATTACK; pose.go = {x: (p.x - c0.x) * .34, y: (p.y - c0.y) * .4, s: 1.1, r: you ? -5 : 5}; }
   var wall = (d.wall || []).slice(0, MAX_WALL);
-  var b = {kind: kind, side: side, els: els, pose: pose, wall: wall};
+  var b = {kind: kind, side: side, els: els, pose: pose, wall: wall, link: d.link || 0, dark: you};   /* `link`, `dark`: what the blow sounds like (ui/audio.js, the climb) */
 
   if(kind === "deflect"){
     var w0 = mid(R("wall", side, 0)), w1 = mid(R("wall", side, Math.max(0, wall.length - 1))), sh = Math.round(Math.min(chain.h * .92, 146));

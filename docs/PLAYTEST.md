@@ -79,6 +79,10 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+**The sound**
+- A hit rings a note from the second link of a chain on; the first link, a blocked attack and an effect's damage do not. That is the design (docs/crescendo/MOTION.md 6.4). Buttons in the menus make no sound.
+- Conceding ends without a tune.
+
 **The code, if you read it**
 - `min/` holds what the page loads: generated copies of `ui/` and `engine/` without comments (v9.11). Read and quote the sources; the line numbers are the same.
 

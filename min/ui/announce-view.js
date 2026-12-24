@@ -95,8 +95,8 @@ var used=new Set();
 
 var blow=function(def,past){
 var a=prev.pend&&prev.pend.card,now=next.pend||{},sd=prev.sides[def]||{},hid=V.hiddenUids(prev,viewer),has=function(ids,c){return !!c&&(ids||[]).indexOf(c.uid)>=0&&!hid.has(String(c.uid));};
-var pw=now.power !=null?now.power|0:0,w=now.wall|0;
-return{attacker:a||null,wall:(sd.hand||[]).filter(function(c){return has(sd.blockH,c);}).concat((sd.gear||[]).filter(function(c){return has(sd.blockG,c);})),power:past?Math.max(0,pw - w):pw,stopped:w};
+var pw=now.power !=null?now.power|0:0,w=now.wall|0,no=1 +(prev.chain||[]).filter(function(x){return x&&x.kind !=="arc";}).length;
+return{attacker:a||null,wall:(sd.hand||[]).filter(function(c){return has(sd.blockH,c);}).concat((sd.gear||[]).filter(function(c){return has(sd.blockG,c);})),power:past?Math.max(0,pw - w):pw,stopped:w,link:a?no:0};
 };
 var over=next.over&&!(prev.over)?next.over:null;
 var loser=over&&over.winner !=null?1 - over.winner:null;

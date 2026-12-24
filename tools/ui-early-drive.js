@@ -40,6 +40,10 @@ const srv = http.createServer(async (q, r) => {
   }
   const tapThen = (sel, want) => async (p, ask, open) => { await ask("before the engine", "title"); await p.tap(sel); await ask("tapped early", "dealing"); open(); await ask("the engine came", want); };
   await run("tutorial", "", false, tapThen('[data-b="cta"], .cta .btn', "sit"));
+  /* ui/audio.js comes behind the title (v9.17): a player who tapped before it was here is heard from the next tap on, and nothing sounded before */
+  await run("sound", "", false, async (p, ask, open) => { await ask("before the engine", "title"); await p.tap('[data-b="gear"]'); await ask("tapped early", "dealing"); open(); await ask("the engine came", "menu");
+    const was = await p.evaluate(() => window.DawnUIAudio && DawnUIAudio.state()); await p.touchscreen.tap(196, 300); await p.waitForTimeout(100); const is = await p.evaluate(() => DawnUIAudio.unlocked());
+    if(was !== "locked" || !is) bad.push("sound: " + was + " before the first tap after it came, unlocked " + is + " after"); });
   await run("settings", "", false, tapThen('[data-b="gear"]', "menu"));
   await run("rules", "", false, tapThen('[data-b="rules"]', "rules"));
   await run("back", "", false, async (p, ask, open) => { await ask("before the engine", "title"); await p.tap('[data-b="gear"]'); await ask("tapped early", "dealing"); await p.tap('[data-b="back"]'); await ask("Back", "title"); open();

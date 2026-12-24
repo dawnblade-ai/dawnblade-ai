@@ -610,7 +610,7 @@ function whoNow(){try{return root.DawnUIIdentity?root.DawnUIIdentity.ensure(null
 
 function mount(el){
 const P=root.htmPreact,html=P.html;
-sound();
+sound();if(!arrived)onArrive.push(sound);
 
 const wait=el&&el.querySelector?el.querySelector(".boot-wait"):null;
 if(wait&&wait.parentNode)wait.parentNode.removeChild(wait);

@@ -380,7 +380,8 @@ const gone=resolvedLayer(prev,next);
 if(gone&&seen(gone.card)&&!fx.some(l=> l.head===plain(nameOf(gone.card)))&&!(atk&&String(atk.card.uid)===String(gone.card.uid))){
 const did=outcomes();
 
-if(did.length||!fx.length)out.push({k:"effect",seat:gone.seat !=null?gone.seat:seat,head:plain(nameOf(gone.card)),card:gone.card,
+
+if(did.length||!fx.length&&!(next.prompt&&!prev.prompt))out.push({k:"effect",seat:gone.seat !=null?gone.seat:seat,head:plain(nameOf(gone.card)),card:gone.card,
 sub:did.length?did.join(" · "):"resolves",lines:did.length?did:["resolves"]});
 }
 

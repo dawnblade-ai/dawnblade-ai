@@ -15,6 +15,8 @@
 
 
 
+
+
 (function(root,factory){
 var api=factory();
 if(typeof module==="object"&&module.exports)module.exports=api;
@@ -45,8 +47,32 @@ draw:{peak:.18,len:120,play:function(h,t){h.noise(t,.12,.18,"bandpass",2400,5200
 ko:{peak:1,len:2300,play:function(h,t){
 h.osc("sine",60,30,t,1.2,1,.01);h.noise(t,.5,.5,"lowpass",2000,100,.7);
 [523,659,784,1047].forEach(function(f,i){h.osc("triangle",f,f,t + .7 + i * .05,1.6,.16,.05);});}},
+
+fell:{peak:.7,len:2700,play:function(h,t){
+h.osc("sine",55,30,t,.9,.7,.01);h.noise(t,.4,.3,"lowpass",900,90,.7);
+[494,392,330].forEach(function(f,i){h.osc("triangle",f,f,t + .5 + i * .26,i===2?1.6:.8,.16,.04);});
+h.osc("sine",165,165,t + 1.02,1.6,.16,.08);}},
+
+drawn:{peak:.7,len:2300,play:function(h,t){
+h.osc("sine",60,36,t,.9,.7,.01);h.noise(t,.4,.3,"lowpass",1200,100,.7);
+[294,440].forEach(function(f){h.osc("triangle",f,f,t + .6,1.7,.16,.06);});}},
 coin:{peak:.2,len:300,play:function(h,t){h.osc("triangle",1200,800,t,.3,.2,.005);}}
 };
+
+
+
+
+var LADDER={bright:[392,441,490,588,653,784,882],dark:[330,392,440,494,587,659,784]};
+var RING_PEAK=.16,RING_MS=300,LINK_LIFT=.04,LIFT_MAX=6;
+function rung(link,dark){var n=Math.floor(+link||0),L=LADDER[dark?"dark":"bright"];return n < 2?0:L[Math.min(n - 2,L.length - 1)];}
+function lift(link){var n=Math.floor(+link||0);return n < 2?1:1 + LINK_LIFT * Math.min(n - 1,LIFT_MAX);}
+
+
+
+
+var VARY={tap:[.06,.25],select:[.05,.2],slap:[.06,.2],draw:[.07,.2],block:[.03,.15],pitch:[.015,.2],hit1:[.012,.12],hit3:[.012,.12],hit7:[.012,.08]};
+var GOLD=.6180339887,SILVER=.7548776662;
+function vary(name,n){var v=VARY[name];return v?{pitch:1 + v[0]*(2 *((n * GOLD)% 1)- 1),gain:1 - v[1]*((n * SILVER)% 1)}:{pitch:1,gain:1};}
 
 function create(env){
 env=env||{};
@@ -56,7 +82,7 @@ var store=null;
 try{store=env.storage !==undefined?env.storage:(win&&win.localStorage)||null;}catch(e){store=null;}
 
 var ctx=null,master=null,noiseBuf=null,unlocked=false,voices=[],listening=false;
-var muted=false,volume=.5;
+var muted=false,volume=.5,heard={};
 function read(k){try{return store?store.getItem(k):null;}catch(e){return null;}}
 function write(k,v){try{if(store)store.setItem(k,v);}catch(e){}}
 var m0=read(KEY_MUTED),v0=parseFloat(read(KEY_VOL));
@@ -136,6 +162,8 @@ var def=CUES[name];
 if(!def||muted||!unlocked||!ctx)return false;
 var gain=o.gain==null?1:+o.gain,pitch=o.pitch==null?1:+o.pitch;
 if(!(gain > 0)||!(pitch > 0))return false;
+var nth=heard[name]=(heard[name]||0)+ 1,va=vary(name,nth),note=rung(o.link,o.dark);
+gain *=va.gain;pitch *=va.pitch * lift(o.link);
 var t=ctx.currentTime + .005 +(o.delayMs||0) / 1000;
 voices=voices.filter(function(v){return v.until > t;});
 var peak=def.peak * gain;
@@ -149,8 +177,9 @@ try{gone.bus.gain.setTargetAtTime(0,t,.005);}catch(e){}
 var bus=ctx.createGain();
 bus.gain.value=gain;
 bus.connect(master);
-voices.push({until:t + def.len / 1000 + .05,peak:peak,bus:bus});
+voices.push({until:t + Math.max(def.len,note?RING_MS:0) / 1000 + .05,peak:peak,bus:bus});
 def.play(helper(bus,pitch),t);
+if(note){var ring=helper(bus,1);ring.osc("triangle",note,note,t + .015,.28,RING_PEAK,.008);ring.osc("sine",note * 2,note * 2,t + .015,.16,RING_PEAK / 3,.008);}
 return true;
 }catch(e){return false;}
 }
@@ -170,5 +199,5 @@ create:create
 };
 }
 
-return{create:create,CUES:CUES,VOICE_CAP:VOICE_CAP,shared:create({})};
+return{create:create,CUES:CUES,VARY:VARY,LADDER:LADDER,rung:rung,lift:lift,vary:vary,VOICE_CAP:VOICE_CAP,shared:create({})};
 });

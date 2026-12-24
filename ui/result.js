@@ -23,6 +23,8 @@ function skyFaces(kind, heroes){
   var h = heroes || [], me = h[0], them = h[1];
   return (kind === "win" ? [["me", me]] : kind === "draw" ? [["foe", them], ["me", me]] : [["foe", them]]).filter(function(x){ return !!x[1]; });
 }
+/* how it ended, for the ear (ui/audio.js): the rising dawn is the winner's alone */
+function endCue(kind){ return kind === "win" ? "ko" : kind === "draw" ? "drawn" : "fell"; }
 function Sky(p){
   var C = F().catalog, fs = skyFaces(p.kind, p.heroes);
   return html`<div class=${"sky " + p.kind} ref=${p.innerRef} data-b="sky" aria-hidden="true" style=${p.hidden ? "opacity:0" : ""}>
@@ -53,7 +55,7 @@ function Result(p){
       d.tapThrough("lethal");
       var blow = d.running() === "lethal" || !!(d.next && d.next() === "lethal"), after = 400 + 260 + 1020 + 600;
       d.idle().then(function(){ if(cancelled) return; clearTimeout(t); t = setTimeout(function(){ setReady(true); }, after - (blow ? 260 : 0));
-        d.enqueue({kind: "ko", side: loser, dmg: 0, after: blow, from: 0, to: 0, els: {dim: dim.current, sky: sky.current, sweep: blade.current, result: word.current}}); });
+        d.enqueue({kind: "ko", side: loser, dmg: 0, after: blow, end: endCue(res.kind), from: 0, to: 0, els: {dim: dim.current, sky: sky.current, sweep: blade.current, result: word.current}}); });
       t = setTimeout(function(){ setReady(true); }, after + 2400);   /* a table that never comes to rest still lets you leave */
       return function(){ cancelled = true; clearTimeout(t); };
     } else t = setTimeout(function(){ setReady(true); }, 600);
@@ -93,5 +95,5 @@ function Result(p){
   </div></div>`;
 }
 
-return {Result: Result, skyFaces: skyFaces};
+return {Result: Result, skyFaces: skyFaces, endCue: endCue};
 });

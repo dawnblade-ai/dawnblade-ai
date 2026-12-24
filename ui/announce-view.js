@@ -22,7 +22,7 @@
      {kind:"note", seat, slab}                                                   a slab with no card (NO BLOCK)
      {kind:"tell", seat, slab, attacker, wall, power, stopped}                   a hit turned away: NO DAMAGE (`wall`: the cards that defended)
      {kind:"effect", seat, own, card, slab, look, src}                                what a card's text did (slab.fx: it wraps; look: the card it looked at)
-     {kind:"hit", side, dmg, from, to, attacker, wall, source}                   damage dealt (side = the victim); no `attacker` = an effect's
+     {kind:"hit", side, dmg, from, to, attacker, wall, link, source}             damage dealt (side = the victim); no `attacker` = an effect's
      {kind:"ko", side, winner, dmg, from, to}                                    the lethal hit / the game ends
      {kind:"lifegain", side, n, from, to}   {kind:"prevent", side}   {kind:"goagain", seat}
      {kind:"turn", seat}   {kind:"draw", seat, own, n, cards}   {kind:"again", seat, n}  (a power restated: no motion)
@@ -95,8 +95,8 @@ function beatsFor(step, viewer, view){
      read off `prev`; a card this viewer may not see is left out), the power it struck with and what the wall took. `past`: what got through the wall */
   var blow = function(def, past){
     var a = prev.pend && prev.pend.card, now = next.pend || {}, sd = prev.sides[def] || {}, hid = V.hiddenUids(prev, viewer), has = function(ids, c){ return !!c && (ids || []).indexOf(c.uid) >= 0 && !hid.has(String(c.uid)); };
-    var pw = now.power != null ? now.power | 0 : 0, w = now.wall | 0;
-    return {attacker: a || null, wall: (sd.hand || []).filter(function(c){ return has(sd.blockH, c); }).concat((sd.gear || []).filter(function(c){ return has(sd.blockG, c); })), power: past ? Math.max(0, pw - w) : pw, stopped: w};
+    var pw = now.power != null ? now.power | 0 : 0, w = now.wall | 0, no = 1 + (prev.chain || []).filter(function(x){ return x && x.kind !== "arc"; }).length;   /* which link of its chain this is (an arcane chip is none) */
+    return {attacker: a || null, wall: (sd.hand || []).filter(function(c){ return has(sd.blockH, c); }).concat((sd.gear || []).filter(function(c){ return has(sd.blockG, c); })), power: past ? Math.max(0, pw - w) : pw, stopped: w, link: a ? no : 0};
   };
   var over = next.over && !(prev.over) ? next.over : null;
   var loser = over && over.winner != null ? 1 - over.winner : null;   /* a draw (winner null) has no loser: both fell, or nothing could finish; its ko beat (side 1 by convention, so both seats are told the same story) pulls no portrait down */
