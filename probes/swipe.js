@@ -1,0 +1,10 @@
+const R=(process.env.ROOT||"/home/user/dawnblade-ai")+"/",pw=require("playwright"),D=require(R+"tools/ui-drive.js"),{pathToFileURL}=require("url");
+const [,,w,h,seed]=process.argv;
+(async()=>{const b=await D.launch(pw,"webkit"),errs=[];const {page:p}=await D.openPage(pw,b,"webkit",[+w,+h],pathToFileURL(R+"play.html").href+"?hero=enigma&foe=kayo&pitch=0&seed="+seed,errs,true);
+await p.waitForSelector(".stage .bout");await p.evaluate(()=>{localStorage.setItem("dawnui.notice","6000");DawnUITune.apply();setInterval(()=>{try{const s=DawnUIApp.session(),st=s.state();if(st.over)return;const x=DawnSparring.act(st,0,{});if(x)s.submit(x);}catch(e){}},900);
+window.__d=[];for(const t of ["pointerdown","pointerup","pointercancel"])addEventListener(t,v=>__d.push(t.slice(7)+":"+(v.target.className||v.target.tagName)+"@"+Math.round(v.clientY)),true);});
+const X=()=>p.evaluate(()=>Math.round(document.querySelector('[data-b="stage"]').getBoundingClientRect().x));
+let n=0,bad=0,miss=0;const t0=Date.now();while(Date.now()-t0<75000){const r=await p.evaluate(()=>{const e=document.querySelector(".an-pile .an-n.head:not(.out)");if(!e||e.getAnimations({subtree:true}).some(x=>x.animationName==="an-in"&&x.playState==="running"))return null;const r=e.getBoundingClientRect();window.__e=e;__d.length=0;return{x:r.x,y:r.y,w:r.width,h:r.height,c:e.className,t:e.textContent};});
+if(!r){await p.waitForTimeout(40);continue;}const x=r.x+r.w*.6,y=r.y+r.h/2;await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x-90,y,{steps:5});await p.mouse.up();await p.waitForTimeout(280);n++;const now=await X();const a=await p.evaluate(()=>({c:__e.className,on:__e.isConnected,d:__d.slice()}));
+if(!/ out/.test(a.c))miss++;if(now!==0){bad++;console.log("TURNED",now,JSON.stringify(r),JSON.stringify(a));await p.evaluate(()=>0);const back=now<0?90:-90;await p.mouse.move(180,h*.45);await p.mouse.down();await p.mouse.move(180+back,h*.45,{steps:5});await p.mouse.up();await p.waitForTimeout(500);if(await X()!==0){console.log("not home, stop");break;}}}
+console.log(w,seed,"swipes",n,"turned",bad,"not closed",miss,errs.slice(0,2));await b.close();})();

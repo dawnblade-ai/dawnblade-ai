@@ -1,0 +1,7 @@
+/* node corner.js [ms] : with art that takes <ms> to decode, how often does a card stand whole in the top left corner? (ROOT = the tree) */
+const R=process.env.ROOT+"/",pw=require("playwright"),D=require(R+"tools/ui-drive.js"),{pathToFileURL}=require("url");const ms=+process.argv[2]||0;
+(async()=>{const b=await D.launch(pw,"chromium"),errs=[];const {page:p}=await D.openPage(pw,b,"chromium",[375,548],pathToFileURL(R+"play.html").href+"?hero=enigma&foe=kayo&seed=5&pitch=0",errs,true);await p.waitForSelector(".stage .bout");
+await p.evaluate(ms=>{const d=HTMLImageElement.prototype.decode;if(ms)HTMLImageElement.prototype.decode=function(){return Promise.all([d.call(this),new Promise(f=>setTimeout(f,ms))]);};
+const o=window.__c={frames:0,corner:0,cards:0};setInterval(()=>{try{const s=DawnUIApp.session(),st=s.state();if(st.over)return;const x=DawnSparring.act(st,0,{});if(x)s.submit(x);}catch(e){}},900);
+const f=()=>{o.frames++;const up=[...document.querySelectorAll(".an-card")].filter(e=>{const c=getComputedStyle(e);return +c.opacity>.5&&c.visibility!=="hidden";});if(up.length)o.cards++;if(up.some(e=>{const r=e.getBoundingClientRect(),h=e.parentElement.getBoundingClientRect();return Math.abs(r.left-h.left)<1&&Math.abs(r.top-h.top)<1;}))o.corner++;requestAnimationFrame(f);};f();},ms);
+await p.waitForTimeout(24000);console.log(R.split("/").slice(-2)[0],"decode +"+ms,JSON.stringify(await p.evaluate(()=>__c)),errs.slice(0,2));await b.close();})();

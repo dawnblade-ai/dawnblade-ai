@@ -1,3 +1,28 @@
+## HANDOFF — START HERE (THE VISUAL CHAPTER, HANDOFF 192 — V5, the crowded table, 2026-12-23, at v9.07)
+
+**MODEL: opus · EFFORT: high · NOW: V5, THE CROWDED TABLE, one release, unless the user has named another of V5 to V8 (they were asked in relay 191's report). UI only: no rule, AI or wire change.**
+- **Why high:** the user, 2026-12-23: "our budget has a little more room than usual so don't be afraid to push the limits for now." Back to medium when they say so.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission." A release that has passed the full gate ships without asking; say in the report that it went live.
+- **First, the inbox:** the rest of Gemini's round 39 may have arrived (J213 was its first). Check every finding on the page BEFORE believing it: J213 measured two overlapping boxes and called it "covered"; the picture is drawn on top.
+- **1. MEASURE before drawing anything.** With 1 to 4 notices up, and with the Coach's card on, how much of these is hidden at 375x548, 390x699, 393x852: the foe's row of permanents, the foe's hand count and tokens, the attack card's top, the question under the notices ("ANY BLOCKS?"). Seen already at 375x548: a third notice row covers the word ANY; the rows cover the top of the attack card (J213's true half); the last-act plate says the newest notice's words a second time. `probes/census.js` for the shots, `document.elementsFromPoint` for the numbers.
+- **2. Then choose** (PART 8's two ideas, or a better one): fold notices and Coach into two icon buttons with an unread dot, or put the Coach's card beside your hand and let old notices leave the foe's row at once. The Coach stays one tap away at the decision: it is the lesson. A mockup sheet first (`docs/crescendo/mockups/`), then ONE version; CEO default, the user may overrule.
+- **Where it lives:** the pile `ui/notices.js` and `ui/announce.css:28` (`.an-pile`), rows `:58`; the Coach's card `ui/flow.css:594` to `:650` (`.tut-rail`, `.tut-coach`); the last-act plate `RT.last` ui/table.js:385; who may see the Coach ui/table.js:371. Limits: 60 KB a file (flow.js 56.9, table.js 56.3, director.js 55.5): new code goes in its own file. Weight: `node tools/weight.js` (budget in test/weight.test.js).
+- **Layout rule:** anything moved or shrunk also asserts what shares its box (nothing readable under 48 px), and the round note gets a SHRINK CHECK line.
+- **Look with** (this branch's `probes/`; all need `SP`, `PAGE_DEPS`, `NODE_PATH`; **run `warm.js` FIRST in a fresh container**, a cold picture cache makes page loads time out): `stage.js`, `film.js`, `change.js` (each kind of board change), `perf.js` and `perfgame.js` (frames, ALONE), `drain.js` (how long the queue takes), `dur.js` (what the change pictures add to a turn). The change drive: `tools/ui-drive.js --only change`.
+- After V5: V6, then V7, V8, unless the user reorders. Next look-back at v9.10. A report from the user goes before any step. D1/D2 multiplayer design only on "go multiplayer".
+
+**v9.07 ✅ LIVE (V4, nothing changes silently; CHANGELOG.md, LESSONS.md "Nothing changes silently", docs/crescendo/MOTION.md 3.15, 3.9c, 3.20):** `ui/change.js` compares the board before a step with the board after it and gives each difference one picture, with a word only where no other notice names it. Permanents drop in, break in two, burn or lift off; armour cracks and counts down; discarded, banished and intimidated cards are held up; life gained flies in green; frozen cards wear ice.
+- **Gate at 0844438** (live is 53c93ac, the same plus DEPLOYED.json)**:** 5650 pass / 0 fail / 5 skipped, scenes 179/0, fairness exit 0, 816 games and chaos with 0 refusals, violations, stalls. Drives in Chromium at 375x548 and 393x852 (t1, states, states2, states3, states4, hand, feel, hit, hitgame, arena, change), WebKit (states, states2, states3, hand, feel, hit, hitgame, change), play, playrx, mat, coach, journey, every mode, sideboard; the UI chaos for all 17 heroes. Frames p95 17.1 ms during a change, 17.0 at rest. Livecheck all pass. Live playtest 8 of 8 (J214).
+- **Running the drives:** `play` takes 9 minutes and `ui-chaos.js` alone 15: run chaos one hero a process (`--hero X --games 1`, three at once; about 9 minutes for all 17). One dead browser fails every later game in its process. A game of 2000 random taps can end just past the cap (Enigma v Gravy, 2046): replay with `--taps 6000` before calling it stuck.
+- **The look-back over v9.03 to v9.06: clean.** 17 heroes at 393x852, 375x548, 390x699, no cut words, dead pictures or broken rules; no release harmed another. J211 fixed.
+- **Not drawn yet, on purpose:** marked and tapped as moments (both have a standing look), an aura one turn from leaving, an attack of 0 power, a hit on an ally.
+- **CEO defaults:** a permanent appears when it is TOLD, not before (the row can lag the words by a second); at most 8 pictures a moment; the ice stays until the thaw.
+- **LEARNED:** the drill games had never made a token (`J.setDb`). A card drawn and discarded in one step looks like a mill to a comparison of two boards: ask the feed. A new beat costs time every turn: `dur.js` (0.86 s a turn, 0.53 when behind).
+
+**v9.02 to v9.05 ✅:** v9.02 full screen · v9.03 the readable hand · v9.04 the feel · v9.05 Gemini's 17-hero plan, checked (arcane barriers priced by the card; 26 equipment boards). Details: CHANGELOG.md and HANDOFF 190 in QUEUE-ARCHIVE.md.
+
+---
+
 ## HANDOFF — START HERE (THE VISUAL CHAPTER, HANDOFF 191 — the look-back, then V4, 2026-12-23, at v9.06)
 
 **MODEL: opus · EFFORT: high · NOW: THE LOOK-BACK over v9.03 to v9.06 (short), then V4, "nothing changes silently", as one release. UI only: no rule, AI or wire change.**

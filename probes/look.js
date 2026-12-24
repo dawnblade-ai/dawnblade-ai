@@ -1,0 +1,17 @@
+const R=process.env.ROOT||"/home/user/dawnblade-ai/";const pw=require("playwright");const D=require(R+"tools/ui-drive.js");const {pathToFileURL}=require("url");const fs=require("fs");
+/* node look.js w h eng secs tag query */
+const [,,w,h,eng="chromium",secs="40",tag="base",q="hero=viserai&foe=briar&seed=c2&first=0&coach=1"]=process.argv;const out=process.env.SP+"/look";fs.mkdirSync(out,{recursive:true});
+(async()=>{const b=await D.launch(pw,eng),errs=[];const {page:p}=await D.openPage(pw,b,eng,[+w,+h],pathToFileURL(R+"play.html").href+"?"+q,errs,true);
+await p.waitForSelector(".stage .bout",{timeout:30000});await p.waitForTimeout(800);
+await p.evaluate(()=>{const s=DawnUIApp.session();const o=window.__m={};const vis=e=>{if(!e)return false;const c=getComputedStyle(e);const r=e.getBoundingClientRect();return c.visibility!=="hidden"&&+c.opacity>.3&&r.width>2&&r.height>2;};
+ const T={youRow:'[data-b="you-arena"] .arenahit',cue:'[data-b="pband"]',mk:'.half.you .mk',foeRow:'.stage [data-b="opp-arena"], .stage .arena.opp',foeHand:'.stage .hf',pill:'[data-b="pill"]',chain:'[data-anchor="chain"] .cd',ask:'[data-b="ask"]',last:'[data-b="last"]',foeBout:'.side.opp',wall:'[data-b="wall"]'};window.__T=T;
+ const cover=(r,cs)=>{let hit=0,n=0;for(let y=r.top+2;y<r.bottom-1;y+=4)for(let x=r.left+2;x<r.right-1;x+=6){n++;if(cs.some(c=>x>=c.left&&x<=c.right&&y>=c.top&&y<=c.bottom))hit++;}return n?hit/n:0;};
+ setInterval(()=>{const st=s.state();if(st.over)return;const mine=DawnJudge.waitingOn(st)===0&&!(DawnUIApp.director()&&DawnUIApp.director().depth());
+  const not=[...document.querySelectorAll(".an-pile .an-n:not(.out):not(.away)")].filter(vis);const rail=[...document.querySelectorAll(".tut-rail>*,.coach,.ccall")].filter(vis);const nr=not.map(e=>e.getBoundingClientRect()),rr=rail.map(e=>e.getBoundingClientRect());
+  const key=(mine?"decide":"watch");const k=o[key]||(o[key]={n:0,notes:{},rail:0});k.n++;k.notes[not.length]=(k.notes[not.length]||0)+1;if(rail.length)k.rail++;
+  for(const t in T){const es=[...document.querySelectorAll(T[t])].filter(vis);if(!es.length)continue;const x=k[t]||(k[t]={n:0,byN:0,byR:0,any:0});x.n++;const f=c=>Math.max(...es.map(e=>cover(e.getBoundingClientRect(),c)));const a=f(nr),z=f(rr);x.byN+=a;x.byR+=z;if(Math.max(a,z)>.25)x.any++;}
+ },120);
+ setInterval(()=>{const st=s.state();if(st.over||DawnJudge.waitingOn(st)!==0||(DawnUIApp.director()&&DawnUIApp.director().depth()))return;window.__w=(window.__w||0)+1;if(window.__w<6)return;window.__w=0;const a=DawnSparring.act(st,0,{});if(a)s.submit(a);},250);});
+let i=0,t0=Date.now(),last="";while(Date.now()-t0<secs*1000){const k=await p.evaluate(()=>{const n=document.querySelectorAll(".an-pile .an-n:not(.out):not(.away)").length,r=document.querySelectorAll(".tut-rail .tut-coach,.coach").length;const d=DawnUIApp.director().depth();return n+"-"+r+"-"+(d?1:0);});if(k!==last&&i<24&&(k[0]>"1"||k[2]==="1")){last=k;await p.screenshot({path:`${out}/${tag}-${w}-${String(i++).padStart(2,"0")}-${k}.png`});}await p.waitForTimeout(100);}
+const m=await p.evaluate(()=>__m);for(const k in m){const x=m[k];console.log(tag,w+"x"+h,k,"looks",x.n,"notes",JSON.stringify(x.notes),"rail",(x.rail/x.n).toFixed(2));for(const t in x)if(x[t]&&x[t].byN!=null)console.log("   ",t.padEnd(8),"seen",x[t].n,"notices",(x[t].byN/x[t].n).toFixed(2),"coach",(x[t].byR/x[t].n).toFixed(2),"hidden>25%",(x[t].any/x[t].n).toFixed(2));}
+console.log("errs",errs.slice(0,3));await b.close();})();

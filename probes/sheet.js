@@ -1,0 +1,3 @@
+/* node sheet.js out.png colwidth files... */
+const pw=require("playwright"),fs=require("fs");const [,,out,W,...f]=process.argv;(async()=>{const b=await pw.chromium.launch();const n=Math.min(f.length,+(process.env.COLS||5));const p=await(await b.newContext({viewport:{width:n*(+W+6)+12,height:500}})).newPage();
+await p.setContent(`<body style="margin:6px;background:#444;color:#fff;font:11px sans-serif;display:flex;flex-wrap:wrap;gap:6px">${f.map(x=>`<div><img style="width:${W}px;display:block" src="data:image/png;base64,${fs.readFileSync(x).toString("base64")}">${x.split("/").pop()}</div>`).join("")}</body>`);await p.waitForTimeout(200);await p.screenshot({path:out,fullPage:true});await b.close();})();
