@@ -1,0 +1,3 @@
+/* node contact.js OUT.png height files... */
+const fs=require('fs');const {chromium}=require('playwright');(async()=>{const [o,h,...f]=process.argv.slice(2);const b=await chromium.launch();const p=await b.newPage({viewport:{width:1900,height:600}});
+await p.setContent('<body style="margin:0;background:#555;display:flex;flex-wrap:wrap;gap:8px;padding:8px;width:1880px">'+f.map(x=>`<div style="color:#fff;font:13px sans-serif"><img style="height:${h}px;display:block" src="data:image/png;base64,${fs.readFileSync(x).toString('base64')}">${x.split('/').pop().replace('.png','')}</div>`).join(''));await p.waitForTimeout(300);await p.screenshot({path:o,fullPage:true});await b.close();})();

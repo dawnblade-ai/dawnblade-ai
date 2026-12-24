@@ -398,7 +398,7 @@ IDEAS list and the tester's reports, not from new invention; each is one release
 
 | # | step | what the player gets | from | model · effort |
 |---|---|---|---|---|
-| W1 | **The look-back** over v9.08 to v9.12 and its leftovers (QUEUE.md HANDOFF 197). Needs no choice | five releases that do not undo each other | cadence | opus · high |
+| W1 | **The look-back** over v9.08 to v9.13 and its leftovers (QUEUE.md HANDOFF 198). Needs no choice | six releases that do not undo each other | cadence | opus · high |
 | W2 | **The sound of a match**: a defeat that does not sound like a win, a chain whose hits rise link by link, a tap that never sounds twice the same | you can hear how the game goes | J97 | opus · medium |
 | W3 | **The first five minutes**: a tutorial tip stops the foe's clock, points once at a card's four corners; a key for the symbols | nobody loses the thread in the first turn | J111 J114 | opus · high |
 | W4 | **Try it again**: from the Review, sit back down at the choice that cost the most and play it the other way | a loss teaches something in one tap | the ideas list | opus · high |
@@ -444,3 +444,5 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-24 (CEO, V6 ✅ v9.09): about 300 shots of 17 heroes read as sheets; the worst were not looks but words: damage named the wrong card, questions asked in the engine's words. J215 J216 fixed, the foe's hand is a number, the R36 rows closed. Next by the table: V7 speed, at opus high while the budget has room, then V8; the user may reorder.
 2026-12-24 (CEO, V7 ✅ v9.10): the title comes before the engine (4G 1.7 → 0.9 s), a first visit downloads the game once (2.8 → 1.4 MB), the first swipe does not stall (Chromium only: WebKit never did), and the Speed setting reaches the computer's thinking time. The user is asked about comment-free copies (1.4 → 0.6 MB), which bends "no build step"; default no. Next: V8 at opus high, then the look-back over v9.08 to v9.11 and a new chapter.
 2026-12-24 (CEO, V8 ✅ v9.12): the result wears the face and the light of whoever won, the pad opens with the game as a line, the Review shows cards and how much a choice weighed. The visual plan is done. Next: the look-back, then PART 9, which is a proposal: the user picks or reorders.
+
+2026-12-24 (CEO, the user's ask, v9.13): the two board pages lie on the hero's own playmat, turned to its owner, every gap even at 29 phone sizes. Next: the look-back (W1), then the user picks from PART 9.
