@@ -1,30 +1,21 @@
-## HANDOFF — START HERE (HANDOFF 204 — multiplayer, the design, 2026-12-25, at v9.22)
+## HANDOFF — START HERE (HANDOFF 205 — the look-back before multiplayer is built, 2026-12-25, at v9.22)
 
-**MODEL: opus · EFFORT: high · NOW: MULTIPLAYER, DESIGNED: write `docs/MULTIPLAYER.md` (D1 the time design, D2 the modes; `ALPHA-TIMELINE.md` PART 5, WEEK 2) with phone-size mocks. Design only: no engine change, nothing launches.**
-- **The user's word (2026-12-25):** "Front door then multiplayer don't spend any time on puzzles for now!" The front door shipped as v9.22. **Do not schedule puzzles** ("Daily Lethal", S2 in PART 4) until they bring it back.
-- **Why opus high:** the next five or six releases are cut from this file, and a wrong rule about time or cheating is paid for in every one of them.
-- **START FROM the branch head of `claude/busy-cray-k4vdw2`:** live main plus the DEPLOYED.json stamp for v9.22, which goes to main with your next release.
-- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission." That covers a release that passed the full gate. It does NOT open multiplayer to the public: the 2026-12-12 ruling (no ranked or multiplayer launch yet) stands until they say so.
-- **1. First, the inbox:** `node tools/reports.js --status new`. New since v9.22: a note that starts `[UNCLEAR` is a stranger answering "Was anything unclear?" Those outrank this step if one stops someone from playing.
-- **2. Read, in this order:** `docs/ALPHA.md` lines 10-24 and section 2 (the rulings) · `ALPHA-TIMELINE.md` PART 3 (M15 to M17), PART 5 WEEK 2 and "THE TIME PROPOSAL" · `SERVER-LEAN.md` whole · `ROADMAP-MULTIPLAYER.md` only for history.
-- **3. D1, the time design.** Start from the proposal and decide its open numbers as CEO defaults, each marked "the user may overrule": the allowance per decision, whether timeouts refill, sudden death. Then answer these three, which the proposal does not:
-  - **Who says the time ran out?** A lean table has NO clock on the server (`server/referee.js` claim: the refereed table's `row.clock` is not kept for `row.lean`). Times in the log are each phone's own word. Say what the record must carry, what two honest phones do when they disagree, and what a dispute replay can prove.
-  - **A split in the middle of a game cannot be judged today** ("Without per-move signatures", end of SERVER-LEAN.md). A rope makes such splits common, so decide whether per-move signatures come first.
-  - **An iPhone sleeps a page in the background:** a timer that only ticks on screen is wrong in both directions. State the rule for a call that comes in mid-game.
-- **4. D2, the modes.** Seasons, the hero draft, 4 and 8 player tournaments (no-shows, byes), casual lobbies. For each: what the player sees first, server calls per game (a constant; a lean game is 8 today), what is stored, and **what it feels like with ONE person online**. That last one decides the order: a small crowd must never meet an empty room.
-- **5. Mocks** in `docs/crescendo/mockups/` at 393x852 and 375x548: the burning rope on a real table, the lobby list (empty and with three tables), the draft board. Show them to the user as pictures in the report. Look at them by eye.
-- **6. End with** the build order (B1 on), each with model and effort, and a short list of questions for the user that has a default beside each, so silence does not stop the loop.
-- **After this step:** the look-back over v9.19 to v9.22 (due now, sonnet or opus medium), then B1, the rope in the engine.
-- **Open question to the user (do not build unasked):** a save that follows the player by itself through the server instead of a file. It belongs beside identity in D2: give a recommendation there.
-- **Running the drives:** three lanes were fine on this machine (4 cores, 15 GB); all of ui-drive took about ten minutes that way at `UI_VP=393x852`.
+**MODEL: opus · EFFORT: medium · NOW: THE LOOK-BACK over v9.19 to v9.22 (step LB of `docs/MULTIPLAYER.md` section 6), shipped as v9.23: settle what is unsettled, make the waiting screen tell the truth, and let a friend tap a link.**
+- **Why opus medium:** nothing here is hard, but it touches `ui/session.js` and the lobby. Not sonnet.
+- **START FROM the branch head of `claude/amazing-fermat-78x97y`:** live main, plus the DEPLOYED.json stamp for v9.22 and the multiplayer design. Both go to main with v9.23.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission." That covers a release that passed the full gate. It does NOT open multiplayer to the public (ruling, 2026-12-12), and the user, 2026-12-25: no puzzles for now.
+- **1. First, the inbox:** `node tools/reports.js --status new`. Nothing was new at this handoff. `[UNCLEAR` is a stranger's note; Gemini's round 52 (NEWBIE, v9.22) had filed nothing yet. The user may also have answered the five questions (section 7 of the design).
+- **2. "Play the AI while you wait" stops waiting.** `ui/app.js` `onPlayAI` (~:636) calls `dropNet()`. Small and honest now: say what it does. The real cure (the search goes on, a bell, "Sit down?") is B6, so do not build it here.
+- **3. "Share the code" sends four letters.** The page already takes `?screen=f9&join=CODE` (`ui/app.js` ~:465): share that link, on `play.html`, and check it in a drive from a phone with no storage (a first visit must reach the table, not lose the code to the tutorial).
+- **4. `tune` in WebKit, "the page turned under a swipe" on a notice** (`tools/ui-drive.js:1049`, `ui/notices.js:182`): settle whether it is the drive or the page. WebKit was not run for the ui-drive and flow sections of v9.22: run them.
+- **5. The look-back itself:** did v9.19 (try again), v9.20 (wide window), v9.21 (plain words) or v9.22 (front door) undo one another? One cold visit to the end of a second game at 375x548, 393x852 and 1366x650, read by eye.
+- **After this step: B1, the clock in the engine, at opus · high** (section 6, "B1 in detail"). Then B2, which opens by reproducing the fault below on two pages.
+- **Known and live, B2's:** a friends' game cannot come back once the HOST's phone has slept (`ui/session.js` ~:602 `canRejoin` is the guest's only; `engine/room.js` never takes the id back; a reload loses `deckSeed`). Read in the code, not tried on two phones.
 
-**v9.22 ✅ LIVE, the front door (CHANGELOG.md; LESSONS.md "The front door"):**
-- A link card with its own picture, a first-visit title that says what this is, a "What is this?" page with Share, a missing-page page, a notice when the game cannot start, "Was anything unclear? Tell us" after the first three games. `README.md` and `docs/ALPHA-ANNOUNCE.md` rewritten. **The announcement is NOT posted: posting is the user's.**
-- J238 J239 J240 fixed.
-- **Gate:** suite 5750 pass / 0 fail / 5 skipped, scenes 179/0, fairness and chaos clean, 272 self-play games 0 refusals / violations / stalls. Page drives: every section of flow and ui-drive in Chromium; front and circuit in both engines; WebKit was not run for the ui-drive and flow sections.
-- **Three reds were the drives' own, fixed:** circuit looked for the plain line where a first result now asks its question; two WebKit reads came before the session was named; `states2` had been red since v9.21 (the step marker's one word against the mockup's two), although HANDOFF 203 said every section passed.
-- **Still unsettled:** `tune` in WebKit, "the page turned under a swipe" on a notice (tools/ui-drive.js:1049, `ui/notices.js:182`). Settle it before the next change to notices; the look-back is the place.
-- **Live:** 5bbd181 on main, livecheck all pass, server stamped v9.22. Live playtest 8 of 8 (J241). The CI drills were still running when this was written.
+**The design ✅ (2026-12-25, no release, nothing on main yet):** `docs/MULTIPLAYER.md` and three mocks (`docs/crescendo/mockups/mp-1-rope.html?v=you|foe|last|away`, `mp-2-tables.html?v=three|empty`, `mp-3-draft.html`), checked for overflow and 44 px taps in Chromium at both phone sizes and looked at by eye. `npm run quick` 5462 pass / 0 fail / 5 skipped. HANDOFF 204 is in QUEUE-ARCHIVE.md.
+**The five questions put to the user, each with its default:** silence loses after 2 minutes beyond the rope and candles (their older ruling: 7:30) · a sealed save on the server (default: NOT built until a yes) · cup games 15 minutes · table night Saturday 7 in the evening · rope 75/45/30 s with two candles of 45. Silence means the default.
+**v9.22 ✅ LIVE:** the front door: a link card, a first visit that says what this is, "Was anything unclear?"; details: HANDOFF 204 in QUEUE-ARCHIVE.md. The announcement is NOT posted: posting is the user's.
+- **Running the drives:** three lanes are fine (4 cores, 15 GB); all of ui-drive took about ten minutes that way at `UI_VP=393x852`.
 **v9.21 ✅:** the finish round: every question in plain words (`test/plainwords.test.js`); details: HANDOFF 203 in QUEUE-ARCHIVE.md.
 **v9.20 ✅:** the wide window (`ui/wide.css`), a hero's counters on the table (J233), the look-back over v9.16 to v9.19; details: HANDOFF 202 in QUEUE-ARCHIVE.md.
 **v9.19 ✅:** try it again (`ui/again.js`): a second try from the Review, kept nowhere; details: HANDOFF 201 in QUEUE-ARCHIVE.md.
@@ -40,8 +31,8 @@
 **v9.07 ✅:** nothing changes silently (`ui/change.js`); details: HANDOFF 192 in QUEUE-ARCHIVE.md.
 **v9.02 to v9.05 ✅:** v9.02 full screen · v9.03 the readable hand · v9.04 the feel · v9.05 Gemini's 17-hero plan, checked (arcane barriers priced by the card; 26 equipment boards). Details: CHANGELOG.md and HANDOFF 190 in QUEUE-ARCHIVE.md.
 **ONLY THE USER'S IPHONE CAN SAY (job aid rows 45 to 61):** do the sounds please (row 57); does the first tutorial game teach (row 58); does the menu's blur show and stay smooth; does the title's 18 s drift warm the phone; does the hit read at a glance to someone who has never played.
-**INBOX:** open `seen`: J182 (close when the user has seen the Quick pay line) · J106 (carried) · J29 J17 (the user's; J17 = the hero draft, D2 answers it).
-**GEMINI:** round 52 (NEWBIE, v9.22, starting at the link) goes out with this relay's report. Round 51 (v9.21) filed J239 and J240, round 50 (v9.20) filed J238: all real, fixed in v9.22. Older rounds: HANDOFF 203 in QUEUE-ARCHIVE.md. Standing rules: `docs/PLAYTEST.md` (main); a relay pastes only its ROUND NOTE. A `link` seed and a `sweep` seed deal DIFFERENT hands.
+**INBOX:** open `seen`: J182 (close when the user has seen the Quick pay line) · J106 (carried) · J29 J17 (the user's; J17 = the hero draft: designed, B7 and B8 build it).
+**GEMINI:** round 52 (NEWBIE, v9.22) had filed nothing when this was written; the same note went out again, since the live version has not moved. Round 51 filed J239 and J240, round 50 J238: all fixed in v9.22. Older rounds: HANDOFF 203 in QUEUE-ARCHIVE.md. Standing rules: `docs/PLAYTEST.md` (main); a relay pastes only its ROUND NOTE. A `link` seed and a `sweep` seed deal DIFFERENT hands.
 **Known, unscheduled:** a new coach-check in a drive must `settle` before reading the "more" label · `tools/hitprobe.js` (HANDOFF 182, archived) · Gravy T1 `Play Battalion Barque | laKeep` (engine/sparring.js ~2760; the AI is closed unless a player reports it).
 
 **Leftovers (small scenes, any thread):** P12 witness ✅ v8.69 (next: P12c, an attack's own conditional pump, see the v8.69 line). P11: Prime the Crowd's +4 on the next attack and its cheer/boo; Sadistic Scowl's intimidate;

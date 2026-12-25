@@ -1,3 +1,31 @@
+## HANDOFF — START HERE (HANDOFF 204 — multiplayer, the design, 2026-12-25, at v9.22)
+
+**MODEL: opus · EFFORT: high · NOW: MULTIPLAYER, DESIGNED: write `docs/MULTIPLAYER.md` (D1 the time design, D2 the modes; `ALPHA-TIMELINE.md` PART 5, WEEK 2) with phone-size mocks. Design only: no engine change, nothing launches.**
+- **The user's word (2026-12-25):** "Front door then multiplayer don't spend any time on puzzles for now!" The front door shipped as v9.22. **Do not schedule puzzles** ("Daily Lethal", S2 in PART 4) until they bring it back.
+- **Why opus high:** the next five or six releases are cut from this file, and a wrong rule about time or cheating is paid for in every one of them.
+- **START FROM the branch head of `claude/busy-cray-k4vdw2`:** live main plus the DEPLOYED.json stamp for v9.22, which goes to main with your next release.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission." That covers a release that passed the full gate. It does NOT open multiplayer to the public: the 2026-12-12 ruling (no ranked or multiplayer launch yet) stands until they say so.
+- **1. First, the inbox:** `node tools/reports.js --status new`. New since v9.22: a note that starts `[UNCLEAR` is a stranger answering "Was anything unclear?" Those outrank this step if one stops someone from playing.
+- **2. Read, in this order:** `docs/ALPHA.md` lines 10-24 and section 2 (the rulings) · `ALPHA-TIMELINE.md` PART 3 (M15 to M17), PART 5 WEEK 2 and "THE TIME PROPOSAL" · `SERVER-LEAN.md` whole · `ROADMAP-MULTIPLAYER.md` only for history.
+- **3. D1, the time design.** Start from the proposal and decide its open numbers as CEO defaults, each marked "the user may overrule": the allowance per decision, whether timeouts refill, sudden death. Then answer these three, which the proposal does not:
+  - **Who says the time ran out?** A lean table has NO clock on the server (`server/referee.js` claim: the refereed table's `row.clock` is not kept for `row.lean`). Times in the log are each phone's own word. Say what the record must carry, what two honest phones do when they disagree, and what a dispute replay can prove.
+  - **A split in the middle of a game cannot be judged today** ("Without per-move signatures", end of SERVER-LEAN.md). A rope makes such splits common, so decide whether per-move signatures come first.
+  - **An iPhone sleeps a page in the background:** a timer that only ticks on screen is wrong in both directions. State the rule for a call that comes in mid-game.
+- **4. D2, the modes.** Seasons, the hero draft, 4 and 8 player tournaments (no-shows, byes), casual lobbies. For each: what the player sees first, server calls per game (a constant; a lean game is 8 today), what is stored, and **what it feels like with ONE person online**. That last one decides the order: a small crowd must never meet an empty room.
+- **5. Mocks** in `docs/crescendo/mockups/` at 393x852 and 375x548: the burning rope on a real table, the lobby list (empty and with three tables), the draft board. Show them to the user as pictures in the report. Look at them by eye.
+- **6. End with** the build order (B1 on), each with model and effort, and a short list of questions for the user that has a default beside each, so silence does not stop the loop.
+- **After this step:** the look-back over v9.19 to v9.22 (due now, sonnet or opus medium), then B1, the rope in the engine.
+- **Open question to the user (do not build unasked):** a save that follows the player by itself through the server instead of a file. It belongs beside identity in D2: give a recommendation there.
+- **Running the drives:** three lanes were fine on this machine (4 cores, 15 GB); all of ui-drive took about ten minutes that way at `UI_VP=393x852`.
+
+**v9.22 ✅ LIVE, the front door (CHANGELOG.md; LESSONS.md "The front door"):**
+- A link card with its own picture, a first-visit title that says what this is, a "What is this?" page with Share, a missing-page page, a notice when the game cannot start, "Was anything unclear? Tell us" after the first three games. `README.md` and `docs/ALPHA-ANNOUNCE.md` rewritten. **The announcement is NOT posted: posting is the user's.**
+- J238 J239 J240 fixed.
+- **Gate:** suite 5750 pass / 0 fail / 5 skipped, scenes 179/0, fairness and chaos clean, 272 self-play games 0 refusals / violations / stalls. Page drives: every section of flow and ui-drive in Chromium; front and circuit in both engines; WebKit was not run for the ui-drive and flow sections.
+- **Three reds were the drives' own, fixed:** circuit looked for the plain line where a first result now asks its question; two WebKit reads came before the session was named; `states2` had been red since v9.21 (the step marker's one word against the mockup's two), although HANDOFF 203 said every section passed.
+- **Still unsettled:** `tune` in WebKit, "the page turned under a swipe" on a notice (tools/ui-drive.js:1049, `ui/notices.js:182`). Settle it before the next change to notices; the look-back is the place.
+- **Live:** 5bbd181 on main, livecheck all pass, server stamped v9.22. Live playtest 8 of 8 (J241). The CI drills were still running when this was written.
+
 ## HANDOFF — START HERE (HANDOFF 203 — the first hour, walked, 2026-12-25, at v9.21)
 
 **MODEL: opus · EFFORT: high · NOW: THE FIRST HOUR, WALKED: be the stranger from a cold visit to the end of a second game, on four sizes, and fix what you meet. UI and words only. If the user has named a chapter (question in 2), that comes first.**
