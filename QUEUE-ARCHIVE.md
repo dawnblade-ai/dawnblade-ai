@@ -1,3 +1,17 @@
+## HANDOFF — START HERE (HANDOFF 205 — the look-back before multiplayer is built, 2026-12-25, at v9.22)
+
+**MODEL: opus · EFFORT: medium · NOW: THE LOOK-BACK over v9.19 to v9.22 (step LB of `docs/MULTIPLAYER.md` section 6), shipped as v9.23: settle what is unsettled, make the waiting screen tell the truth, and let a friend tap a link.**
+- **Why opus medium:** nothing here is hard, but it touches `ui/session.js` and the lobby. Not sonnet.
+- **START FROM the branch head of `claude/amazing-fermat-78x97y`:** live main, plus the DEPLOYED.json stamp for v9.22 and the multiplayer design. Both go to main with v9.23.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission." That covers a release that passed the full gate. It does NOT open multiplayer to the public (ruling, 2026-12-12), and the user, 2026-12-25: no puzzles for now.
+- **1. First, the inbox:** `node tools/reports.js --status new`. Nothing was new at this handoff. `[UNCLEAR` is a stranger's note; Gemini's round 52 (NEWBIE, v9.22) had filed nothing yet. The user may also have answered the five questions (section 7 of the design).
+- **2. "Play the AI while you wait" stops waiting.** `ui/app.js` `onPlayAI` (~:636) calls `dropNet()`. Small and honest now: say what it does. The real cure (the search goes on, a bell, "Sit down?") is B6, so do not build it here.
+- **3. "Share the code" sends four letters.** The page already takes `?screen=f9&join=CODE` (`ui/app.js` ~:465): share that link, on `play.html`, and check it in a drive from a phone with no storage (a first visit must reach the table, not lose the code to the tutorial).
+- **4. `tune` in WebKit, "the page turned under a swipe" on a notice** (`tools/ui-drive.js:1049`, `ui/notices.js:182`): settle whether it is the drive or the page. WebKit was not run for the ui-drive and flow sections of v9.22: run them.
+- **5. The look-back itself:** did v9.19 (try again), v9.20 (wide window), v9.21 (plain words) or v9.22 (front door) undo one another? One cold visit to the end of a second game at 375x548, 393x852 and 1366x650, read by eye.
+- **After this step: B1, the clock in the engine, at opus · high** (section 6, "B1 in detail"). Then B2, which opens by reproducing the fault below on two pages.
+- **Known and live, B2's:** a friends' game cannot come back once the HOST's phone has slept (`ui/session.js` ~:602 `canRejoin` is the guest's only; `engine/room.js` never takes the id back; a reload loses `deckSeed`). Read in the code, not tried on two phones.
+
 ## HANDOFF — START HERE (HANDOFF 204 — multiplayer, the design, 2026-12-25, at v9.22)
 
 **MODEL: opus · EFFORT: high · NOW: MULTIPLAYER, DESIGNED: write `docs/MULTIPLAYER.md` (D1 the time design, D2 the modes; `ALPHA-TIMELINE.md` PART 5, WEEK 2) with phone-size mocks. Design only: no engine change, nothing launches.**
