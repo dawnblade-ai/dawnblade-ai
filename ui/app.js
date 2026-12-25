@@ -104,7 +104,7 @@ function savedSeat(r){
     return ST.savedSeats(r.DawnUISession.pageStore(r), names, Date.now(), SEAT_MAX_AGE)[0] || null;
   } catch(e){ return null; }
 }
-let rejoinGen = 0, linkGone = false;
+let rejoinGen = 0;
 /* what the rejoin screen says for each way the table can refuse, in plain words; `again` only where trying again can help */
 function rejoinWords(why, code){
   if(why === "no-table") return {title: "That table is gone", text: "Table " + code + " closed while you were away. It is not coming back.", dim: true};
@@ -464,10 +464,6 @@ function App(){
   useEffect(() => { const T = root.DawnUITune, t = T && T.get("allArt") ? root.setTimeout(T.stockArt, 3000) : 0; return () => root.clearTimeout(t); }, [late]);
   useEffect(() => { if(flowH.current.h) flowH.current.h.sync(); });
   useEffect(() => { if(!late && s.screen === "f9" && s.join && !s.net && !s.netErr){ nav({join: null}); openRoom(s.hero, "room-guest", s.join); } }, [late]);
-  /* the friend's link is spent once both are seated, or turned down: a reload then opens the title, not a table that is gone */
-  const spent = () => { if(!linkGone){ linkGone = true; root.addEventListener("popstate", spent); }   /* the entries under this one carry the address too: stepping back onto one wipes it there */
-    try { const l = root.location, q = new URLSearchParams(l.search); if(!q.has("join")) return; q.delete("join"); const r = q.toString();
-    root.history.replaceState(root.history.state, "", l.pathname + (r ? "?" + r : "") + l.hash); } catch(e){} };
   const stage = s.net || s.netErr ? K.netStage(s.net, s.netErr) : null;
   /* a reclaimed seat is "playing" before the table's snapshot lands: the TABLE needs the game itself (state), so it waits for it */
   const dealt = !!(s.net && s.net.state && s.net.state());
@@ -477,7 +473,7 @@ function App(){
       if(stage === "end" && s.net) s.net.forget();   /* it finished while this phone was away: nothing to come back to */
       return;
     }
-    if(s.guest && (stage === "sit" || stage === "play")) spent();
+    if(s.guest && (stage === "sit" || stage === "play")) K.spendLink(root);
     if(s.screen === "f9" && stage === "sit") nav({screen: "f4", mode: "hero"});
     if(s.screen === "f9" && stage === "play") nav({screen: "f4", mode: "hero"});
   }, [stage, s.screen, dealt]);
@@ -562,7 +558,7 @@ function App(){
     case "f3": body = html`<${K.Heroes} key=${s.mode + (s.peek || "") + (s.fixedFoe || "")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode === "foe" ? s.foe : s.hero} peek=${s.peek}
         online=${s.kind === "online" && s.mode !== "foe" && !s.fixedFoe} ranked=${!!s.ranked} onRanked=${chooseRanked}
         join=${s.kind === "phones" && s.mode !== "foe" ? s.join : null}
-        onBack=${() => s.join ? (spent(), go("f1", {join: null, kind: "ai"})) : go(s.mode === "foe" || s.fixedFoe ? (s.mode === "foe" ? "f4" : "f2") : "f2")} onPick=${picked}/>`; break;
+        onBack=${() => s.join ? (K.spendLink(root), go("f1", {join: null, kind: "ai"})) : go(s.mode === "foe" || s.fixedFoe ? (s.mode === "foe" ? "f4" : "f2") : "f2")} onPick=${picked}/>`; break;
     case "f4": {
       let seating, shuffle, choose = () => {}, foeKey = s.foe;
       /* both heroes are known here, seconds before the deal: their art starts now (ui/art.js; asked once, a repeat costs a lookup) */

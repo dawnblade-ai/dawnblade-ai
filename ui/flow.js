@@ -410,6 +410,14 @@ function share(env, url, text){
   try { return nav.share({title: "Dawnblade", text: text, url: url}).then(function(){ return "shared"; }, function(e){ return e && e.name === "AbortError" ? "closed" : copy(); }); }
   catch(e){ return copy(); }
 }
+/* the friend's link is spent once both are seated, or turned down: a reload then opens the title, not a table that is gone. The entries under this
+   one carry the address too: stepping back onto one wipes it there */
+var spending = false;
+function spendLink(env){
+  if(!spending){ spending = true; env.addEventListener("popstate", function(){ spendLink(env); }); }
+  try { var l = env.location, q = new URLSearchParams(l.search); if(!q.has("join")) return; q.delete("join"); var r = q.toString();
+    env.history.replaceState(env.history.state, "", l.pathname + (r ? "?" + r : "") + l.hash); } catch(e){}
+}
 var STAY = "Keep this page open until they arrive.";
 function Dots(){ return html`<span class="dots"><i></i><i></i><i></i></span>`; }
 function Thinking(p){ return html`<div class="scr f9 think-wrap" style="pointer-events:none" data-b="thinking"><div class="think" data-b="think">${p.name} is thinking<${Dots}/></div></div>`; }
@@ -449,6 +457,6 @@ function Waiting(p){
   return html`<div class="scr f9" data-b="waiting">${v === "quiet" && !solo ? body : solo ? html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}` : html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return {share: share, tableLink: tableLink, Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Thumb: Thumb, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
+return {share: share, tableLink: tableLink, spendLink: spendLink, Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Thumb: Thumb, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
         catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, K_SPEED: K_SPEED, K_COACH: K_COACH, K_WAY: K_WAY, K_PAY: K_PAY, K_PAY_SAID: K_PAY_SAID};
 });

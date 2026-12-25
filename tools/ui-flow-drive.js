@@ -1458,7 +1458,7 @@ async function main(){
         const e2 = [], pg = await openPage(pw, browser, engine, [393, 660], PLAY + "?screen=f9&v=server", e2); await settle(pg.page, 300);
         const t = await pg.page.evaluate(() => (document.querySelector(".f9 .h p") || {}).textContent);
         await pg.context.close();
-        const okp = t === "Looking for another player." && !e2.length;
+        const okp = t === "Looking for another player. Playing the AI ends the search." && !e2.length;
         if(!okp) failed = true;
         console.log(`${okp ? "PASS" : "FAIL"}  ${engine.padEnd(8)} ${"F9 honesty".padEnd(14)} 393x660  the server wait says "${t}"${e2.length ? " " + e2[0] : ""}`);
       }
