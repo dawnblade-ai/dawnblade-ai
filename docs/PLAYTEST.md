@@ -81,7 +81,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 **The first visit (v9.22)**
 - A first visit's title differs on purpose: two lines that say what this is, "What is this?" where the Circuit's link goes later, and "Have a save?" where the player ID goes later. Test it from a private tab.
-- A friend's link is `play.html?join=CODE` (v9.23). A link to a table nobody has open ends on "Could not reach the other phone": that is right, the host's page must be open. Two-phone games do not yet survive a phone that sleeps in the middle of a game (known, being built).
+- A friend's link is `play.html?join=CODE#k=<a long key>` (v9.26): send it whole. "Joining your friend" may stand for up to 20 seconds: the direct way is tried first, then the server's channel. A link to a table nobody has open ends on "Could not reach the other phone" after about 8 seconds: that is right, the host's page must be open.
 - "Was anything unclear?" shows after the first three finished games on a device, then never again, or never again once a note was sent. A note from there starts `[UNCLEAR`.
 
 **The tutorial's tips**

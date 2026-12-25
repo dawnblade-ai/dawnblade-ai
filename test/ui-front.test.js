@@ -69,6 +69,9 @@ test("a friend's link names this copy of the page and the table, or the public p
   assert.equal(F.tableLink(at("https://x.example/d/play.html?hero=fai#a"), "K7QM"), "https://x.example/d/play.html?join=K7QM");
   assert.equal(F.tableLink(at("file:///home/me/play.html"), "K7QM"), "https://dawnblade-ai.github.io/dawnblade-ai/play.html?join=K7QM");
   assert.equal(F.tableLink(null, "K7QM"), "https://dawnblade-ai.github.io/dawnblade-ai/play.html?join=K7QM");
+  /* the second pipe's key rides after the #, which no server is sent, and leaves the address with the invitation */
+  const k = "0123456789abcdef".repeat(2), u = F.tableLink(at("https://x.example/d/play.html"), "K7QM", k); assert.equal(u, "https://x.example/d/play.html?join=K7QM#k=" + k);
+  const e = {...at(u), addEventListener(){}, history: {state: 1, replaceState: (s, t, x) => { e.now = x; }}}; F.spendLink(e); assert.equal(e.now, "/d/play.html");
 });
 test("the first three finished games ask what was unclear; once told, never again; a phone that keeps nothing is not nagged", () => {
   const mem = () => { const m = {}; return {m, localStorage: {getItem: k => k in m ? m[k] : null, setItem: (k, v) => { m[k] = String(v); }}}; };

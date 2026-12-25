@@ -138,6 +138,7 @@ grep -o '<script src="engine/[a-z]*\.js"' index.html | sed 's/.*src="//;s/"//' |
 | `wire.js` | the game as one JSON object, and the fingerprint that proves two phones agree |
 | `net.js` | the session: handshake, sequencing, desync detection, resync, reconnect. Names no transport |
 | `room.js` | the only file that knows a network exists. PeerJS over WebRTC, loaded lazily |
+| `pipe.js` | the second way to a friend's phone: a PeerJS-shaped line over the server's broadcast channel, sealed end to end (play.html only) |
 | `report.js` | **JUDGE!!** — the whole board written down, from either board |
 
 **Not rules**

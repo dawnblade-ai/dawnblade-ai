@@ -629,6 +629,17 @@ test("PERF: the page turns the fallback poll on, and it is stopped when the tabl
   assert.ok(/if\(fb\) try \{ timers\.clearInterval\(fb\)/.test(SRC));
 });
 
+test("a friends' second pipe: its own socket on the public broadcast channel, silent while the channel is down, and all of it let go", async () => {
+  const seen = [], states = [], got = []; let cb = null, hear = null;
+  const lib = {createClient: (u, k, o) => { seen.push(["client", u, k, o.auth.persistSession]); return {channel: (t, c) => { seen.push(["channel", t, c.config]); const ch = {on: (a, f, fn) => { seen.push([a, f.event]); hear = fn; return ch; }, subscribe: fn => { cb = fn; return ch; }, send: m => { seen.push(["send", m]); return Promise.reject(new Error("x")); }}; return ch; },
+    removeAllChannels: () => { seen.push(["left"]); return Promise.resolve(); }, realtime: {disconnect: () => seen.push(["cut"])}}; }};
+  const c = ST.supabaseTransport({url: "https://p.example/", key: "k", lib}).channel("friend:x", m => got.push(m), s => states.push(s)); await new Promise(r => setImmediate(r));
+  assert.deepEqual(seen, [["client", "https://p.example", "k", false], ["channel", "friend:x", {broadcast: {self: false}}], ["broadcast", "frame"]]);
+  c.send({a: 1}); assert.equal(seen.length, 3, "nothing is said before it has joined"); cb("SUBSCRIBED"); c.send({a: 1}); assert.deepEqual(seen[3], ["send", {type: "broadcast", event: "frame", payload: {a: 1}}]);
+  hear({payload: {b: 2}}); cb("CHANNEL_ERROR"); c.send({a: 2}); assert.equal(seen.length, 4); assert.deepEqual([states, got], [["joined", "lost"], [{b: 2}]]);
+  c.close(); assert.deepEqual(seen.slice(4), [["left"], ["cut"]]); hear({payload: 1}); assert.equal(got.length, 1);
+});
+
 test("PERF: the page-shaped config, through supabaseTransport with NO `lib:` shortcut, asks for the script at the CDN constant, never the project address", async () => {
   /* exactly what index.html builds: {...window.SERVER_TABLE, on: true}, read from the page's own data script */
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");

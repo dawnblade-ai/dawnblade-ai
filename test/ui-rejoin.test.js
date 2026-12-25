@@ -5,7 +5,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const S = require("../ui/session.js");
-const APP = require("../ui/app.js");
+const APP = require("../ui/app.js"), FR = require("../ui/friend.js");
 const {loadData} = require("./helpers/extract.js");
 const T = require("./helpers/judgetable.js");
 const {makeWorld} = require("./helpers/servertransport.js");
@@ -32,25 +32,25 @@ const seatRec = (seat, at, extra) => JSON.stringify({seat, key: "k".repeat(20) +
 
 test("savedSeat(): the newest fresh seat in this phone's store, nothing else", () => {
   const r = fakeRoot();
-  assert.strictEqual(APP.savedSeat(r), null, "an empty store offers nothing");
+  assert.strictEqual(FR.savedSeat(r), null, "an empty store offers nothing");
   const now = Date.now();
   r.m.set("dawnblade.srv.OLDOLD", seatRec(0, now - 4 * 24 * 3600 * 1000));       /* four days: past the window */
   r.m.set("dawnblade.srv.NOKEY2", JSON.stringify({seat: 1, at: now}));            /* no key: not a seat */
   r.m.set("dawnblade.srv.NOSEAT", JSON.stringify({key: "abc", at: now}));         /* no seat: not a seat */
   r.m.set("dawnblade.crescendo.last", JSON.stringify({hero: "iyslander"}));        /* not a table at all */
-  assert.strictEqual(APP.savedSeat(r), null, "an old, keyless, seatless or unrelated record is never offered");
+  assert.strictEqual(FR.savedSeat(r), null, "an old, keyless, seatless or unrelated record is never offered");
   r.m.set("dawnblade.srv.AAAAAA", seatRec(1, now - 5000));
   r.m.set("dawnblade.srv.BBBBBB", seatRec(0, now - 1000, {role: "creator"}));
-  const s = APP.savedSeat(r);
+  const s = FR.savedSeat(r);
   assert.strictEqual(s.code, "BBBBBB"); assert.strictEqual(s.role, "creator", "the newest wins, with the role the seat was opened as");
   r.m.delete("dawnblade.srv.BBBBBB");
-  assert.strictEqual(APP.savedSeat(r).code, "AAAAAA");
-  assert.strictEqual(APP.savedSeat({}), null, "a page with no storage or engine never throws");
-  assert.strictEqual(APP.savedSeat({localStorage: {get length(){ throw new Error("blocked"); }}, DawnServerTable: E.DawnServerTable}), null, "blocked storage never throws");
+  assert.strictEqual(FR.savedSeat(r).code, "AAAAAA");
+  assert.strictEqual(FR.savedSeat({}), null, "a page with no storage or engine never throws");
+  assert.strictEqual(FR.savedSeat({localStorage: {get length(){ throw new Error("blocked"); }}, DawnServerTable: E.DawnServerTable}), null, "blocked storage never throws");
 });
 
 test("rejoinWords(): each refusal says what happened; only a silent server offers Try again", () => {
-  const w = x => APP.rejoinWords(x, "K7QM2X");
+  const w = x => FR.rejoinWords(x, "K7QM2X");
   for(const why of ["no-table", "auth", "taken"]){ assert.ok(!w(why).again, why + " is final: no retry"); assert.ok(w(why).title.length > 4 && !/error|fail/i.test(w(why).title + w(why).text)); }
   for(const why of ["unavailable", "wire", undefined]) assert.ok(w(why).again, String(why) + " can be tried again");
   assert.match(w("no-table").text, /K7QM2X/, "the words name the table");
@@ -88,11 +88,11 @@ test("a reload at a server table: the stored seat is offered, server-reclaim sea
   const world = makeWorld({seedKey: "ui-rejoin", build: BUILD, deal: spec => dealLikeThePage(spec)});
   const {root, keep, mk, A, B} = await seated(world);
   assert.ok(await drive(world, [A, B], 12) >= 6);
-  const offered = APP.savedSeat(root);
+  const offered = FR.savedSeat(root);
   assert.ok(offered && offered.code === A.code() && offered.role === "creator", "the open table is offered from the store: " + JSON.stringify(offered));
   const seatBefore = A.seat, hpBefore = A.view().sides.map(x => x.hp), seqBefore = A.session().seq();
   A.dispose();                                                            /* the page goes away: the key stays */
-  assert.ok(APP.savedSeat(root), "leaving a live game keeps the seat on the phone");
+  assert.ok(FR.savedSeat(root), "leaving a live game keeps the seat on the phone");
   const A2 = mk("A", H[0], "server-reclaim", offered.code, "rock", keep);
   assert.strictEqual(A2.link(), null, "before the channel opens the link says nothing");
   await A2.start();
@@ -107,11 +107,11 @@ test("a reload at a server table: the stored seat is offered, server-reclaim sea
   assert.deepStrictEqual(world.errors, []);
   assert.deepStrictEqual(A2.events().concat(B.events()).filter(e => e.t === "refused" || e.t === "fault"), []);
   /* the game ends: the seat is forgotten, so the title stops offering it */
-  assert.ok(APP.savedSeat(root));
+  assert.ok(FR.savedSeat(root));
   B.submit({t: "concede"}); await settle(world, [A2, B]);
   assert.ok(A2.state().over, "the game ended");
   A2.forget();
-  assert.strictEqual(APP.savedSeat(root), null, "a finished game's seat is not offered again");
+  assert.strictEqual(FR.savedSeat(root), null, "a finished game's seat is not offered again");
   A2.dispose(); B.dispose();
 });
 
@@ -121,15 +121,15 @@ test("a reclaim the table refuses says why, and a seat the referee no longer kno
   const open = (code, k) => S.openNetworked({how: "server-reclaim", code, hero: H[0], build: BUILD, transport: world.transport("A"), keep: k, sleep: FAST.sleep, tune: FAST.tune, rand: T.seeded("x")}, env).start().then(() => "opened", e => e.why);
   assert.strictEqual(await open("ZZZZ22", keep), "auth", "no seat on this phone: nothing to claim");
   root.m.set("dawnblade.srv.ZZZZ22", seatRec(0, Date.now()));
-  assert.ok(APP.savedSeat(root), "a stored seat is offered...");
+  assert.ok(FR.savedSeat(root), "a stored seat is offered...");
   assert.strictEqual(await open("ZZZZ22", keep), "no-table", "...the referee has no such table");
-  assert.strictEqual(APP.savedSeat(root), null, "...and the dead record is gone");
+  assert.strictEqual(FR.savedSeat(root), null, "...and the dead record is gone");
   /* a real table, a key that is not the chair's */
   const {root: r2, keep: k2, mk, A, B} = await seated(world);
   const code = A.code(); A.dispose();
   const rec = JSON.parse(r2.m.get("dawnblade.srv." + code)); rec.key = "wrongkey" + "x".repeat(12); r2.m.set("dawnblade.srv." + code, JSON.stringify(rec));
   assert.strictEqual(await open(code, k2), "auth", "a stranger's key is seated nowhere");
-  assert.strictEqual(APP.savedSeat(r2), null, "and a key the table refused is deleted");
+  assert.strictEqual(FR.savedSeat(r2), null, "and a key the table refused is deleted");
   B.dispose();
 });
 
@@ -157,14 +157,13 @@ test("a server table's link is told honestly: reconnecting while the server is s
 
 /* ---- two phones (B2, v9.25): the line calls back by itself, and either page picks the game up from its own phone ---- */
 const {fakePeerLib} = require("./helpers/fakepeer.js");
-const FR = require("../ui/friend.js");
 const LINE = {beat: 40, quiet: 400, wake: 60, dial: 10, cap: 40, hello: 400};
 /* a phone: its own storage and its own page (a reload is a new surface over the same storage) */
-function phone(Peer, how, hero, pick, code){
+function phone(Peer, how, hero, pick, code, more, key){
   const m = new Map(), ls = {getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); }};
-  const P = {m, env: {...env, DawnUIFriend: FR, localStorage: ls, sessionStorage: ls, addEventListener: (t, f) => { if(t === "storage") (P.on = P.on || []).push(f); }, removeEventListener(){}}, slot: () => FR.read(P.env),
+  const P = {m, env: {...env, DawnUIFriend: FR, localStorage: ls, sessionStorage: ls, addEventListener: (t, f) => { if(t === "storage") (P.on = P.on || []).push(f); }, removeEventListener(){}, ...(more || {})}, slot: () => FR.read(P.env),
     open(resume){ const r = resume ? P.slot() : null; if(resume) assert.ok(r, "the game is kept on this phone");
-      P.s = S.openNetworked({how, code, hero, build: BUILD, Peer, tune: LINE, rand: T.seeded("rj|" + how), throwPick: () => pick, ...(r ? {resume: r} : {})}, P.env); return P.s.start(); }};
+      P.s = S.openNetworked({how, code, hero, build: BUILD, Peer, tune: LINE, rand: T.seeded("rj|" + how), throwPick: () => pick, line: FR.pipe(P.env, r ? null : key || null), ...(r ? {resume: r} : {})}, P.env); return P.s.start(); }};
   return P;
 }
 const until = async (f, m) => { for(let i = 0; i < 600; i++){ if(f()) return; await wait(5); } assert.fail(m); };
@@ -172,8 +171,8 @@ const level = (A, B) => { const a = A.s.session(), b = B.s.session(); return a.s
 const play2 = async (A, B, n) => { let acts = 0; for(let i = 0; i < n; i++){ await until(() => level(A, B), "the two phones agree"); let moved = false;
     for(const x of [A.s, B.s]){ const st = x.state(); if(!st || st.over) continue; const a = SP.act(st, x.seat, {search: false}); if(!a) continue; assert.strictEqual(x.submit(a), null); moved = true; acts++; break; } if(!moved) break; }
   await until(() => level(A, B), "the two phones agree"); assert.strictEqual(A.s.session().hash(), B.s.session().hash()); return acts; };
-async function friends(code){
-  const Peer = fakePeerLib(), A = phone(Peer, "room-host", H[0], "rock", code), B = phone(Peer, "room-guest", H[1], "scissors", code);
+async function friends(code, Lib, more, key){
+  const Peer = Lib || fakePeerLib(), A = phone(Peer, "room-host", H[0], "rock", code, more, key), B = phone(Peer, "room-guest", H[1], "scissors", code, more, key);
   await Promise.all([A.open(), B.open()]); await until(() => A.s.phase() === "playing" && B.s.phase() === "playing", "both play");
   return {Peer, A, B, end: () => { A.s.dispose(); B.s.dispose(); }};
 }
@@ -191,6 +190,28 @@ test("two phones: a dropped line comes back by itself, and the step that was out
     assert.ok(await play2(A, B, 10) >= 3);
     assert.deepStrictEqual(A.s.events().concat(B.s.events()).filter(e => /refused|fault|desync|diverged/.test(e.t)), []);
   } finally { end(); }
+});
+
+/* B2b (v9.26): two networks that cannot reach each other. PeerJS is out of reach here altogether; the same game over the server's broadcast channel */
+test("two phones over the second pipe: the lobby's first word is heard, the game plays, a killed page comes back, and nothing can be read", async () => {
+  const PI = require("../engine/pipe.js"), bus = require("./helpers/fakebus.js").fakeBus(), Dead = function(){ const h = {}; this.on = (e, f) => { (h[e] = h[e] || []).push(f); return this; }; this.destroy = () => {}; setTimeout(() => (h.error || []).forEach(f => f({type: "network"})), 0); };
+  const fast = {batch: 2, ack: 10, again: 60, hi: 25, nobody: 200, join: 1000, tick: 200, doubt: 60}, more = {SERVER_TABLE: {on: true}, __dawnServerTransport: {channel: bus.channel}, DawnPipe: {...PI, lib: o => PI.lib({...o, tune: fast})}};
+  const {A, B, end} = await friends("RJPQ", Dead, more, PI.newKey());
+  try {
+    assert.deepStrictEqual([A.s.channel().via(), B.s.channel().via()], ["pipe", "pipe"]); assert.ok(await play2(A, B, 12) >= 6);
+    for(const x of [A, B]){ const seq = A.s.session().seq(); x.s.dispose(); await x.open(true); await until(() => level(A, B), "the line finds the other phone"); assert.strictEqual(A.s.session().seq(), seq); assert.ok(await play2(A, B, 5) >= 2); }
+    assert.deepStrictEqual(A.s.events().concat(B.s.events()).filter(e => /refused|fault|desync|diverged/.test(e.t)), []);
+    assert.ok(!A.m.get(FR.KEY).includes("pipe") && bus.log.length > 30 && !/deckSeed|"action"|lobby/.test(bus.log.map(e => e.s).join("")));
+    B.s.submit({t: "concede"}); await until(() => A.s.audit() && B.s.audit(), "audited"); assert.ok(A.s.audit().ok && B.s.audit().ok);
+  } finally { end(); }
+});
+
+test("FR.pipe and the link's key: only where a page can seal and the server's door is there", () => {
+  const PI = require("../engine/pipe.js"), k = PI.newKey(), ch = () => {}, full = {DawnPipe: PI, DawnServerTable: E.DawnServerTable, SERVER_TABLE: {on: true, url: "https://x.example", key: "k"}};
+  assert.strictEqual(typeof FR.pipe(full, k).pipe(k), "function"); assert.strictEqual(FR.pipe(full, k).key, k); assert.strictEqual(FR.pipe(full).key, null);
+  for(const o of [{...full, DawnPipe: null}, {...full, DawnPipe: {...PI, canSeal: () => false}}, {...full, SERVER_TABLE: {on: false}}, {...full, SERVER_TABLE: null}, {...full, __dawnServerTransport: {post: ch}}]) assert.deepStrictEqual(FR.pipe(o, k), {});
+  let on = null, n = 0; const d = {hidden: true, addEventListener: (t, f) => { on = f; }, removeEventListener: (t, f) => { if(f === on) on = null; }}, off = FR.onShow({document: d}, () => n++); on(); assert.strictEqual(n, 0, "going away is not coming back"); d.hidden = false; on(); assert.strictEqual(n, 1); off(); assert.strictEqual(on, null); FR.onShow({}, () => {})();
+  assert.strictEqual(FR.linkKey("#k=" + k), k); for(const h of ["", null, "#k=" + k + "0", "#k=XYZ", "#a"]) assert.strictEqual(FR.linkKey(h), null);
 });
 
 test("two phones: the page itself is gone (the host's, the friend's, both), and the kept game goes on where it stood", async () => {

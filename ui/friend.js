@@ -8,6 +8,7 @@
                  `own` names the page that is playing it: a second tab that takes the game up makes the first one let go
      the mark    sessionStorage: this very tab was at the table. A page the phone threw away and loaded again goes straight back
      table       a table opened, joined or picked up again (ui/app.js's doors)
+     pipe        the second way to the other phone (engine/pipe.js), and the key a friend's link carries for it
      Gone        the panel over a table whose friend is away: both phones are calling, nothing is asked of anybody
    Every read and write is guarded: a phone that keeps nothing plays on, and only cannot come back.
    ============================================================ */
@@ -52,6 +53,19 @@ function refused(why, code){
   if(why === "old-save") return {title: "That game cannot be picked up", text: "Dawnblade was updated while you were away and this game no longer plays the same. Start a new table together.", dim: true};
   return {title: "No connection", text: "Your game at table " + code + " is kept on this phone. Check your connection, then try again.", dim: true, again: true};
 }
+/* THE SECOND PIPE (v9.26, engine/pipe.js): what engine/room.js needs to carry a friends' game over the server's broadcast channel when the direct link will
+   not form. `key` is the secret in the friend's link, after the #; a kept game needs none (its own lobby makes one). {} where this page cannot */
+function pipe(env, key){
+  var P = env.DawnPipe, ST = env.DawnServerTable, tr = P && P.canSeal() && ST && env.SERVER_TABLE ? ST.defaultTransport(env.SERVER_TABLE, env) : null;
+  return tr && tr.channel ? {key: key || null, pipe: function(secret){ return P.lib({secret: secret, channel: tr.channel}); }} : {};
+}
+/* the page is in front again -> the way to stop asking */
+function onShow(env, fn){
+  var d = env.document, w = function(){ if(!d.hidden) fn(); };
+  if(!d || !d.addEventListener) return function(){};
+  d.addEventListener("visibilitychange", w); return function(){ d.removeEventListener("visibilitychange", w); };
+}
+function linkKey(hash){ var m = /^#k=([0-9a-f]{32})$/.exec(hash || ""); return m ? m[1] : null; }
 /* a new table (`how`: room-host | room-guest) or the kept game (`slot`), once the two-phone modules are here (ui/lazy.js). a: {nav, bump, peer, manual} */
 function table(a, hero, how, code0, slot){
   var S = root.DawnUISession, there = slot ? {screen: "f9", kind: "rejoin", v: "rejoin", rj: {code: slot.code, friend: slot}} : {screen: "f9", kind: "phones", v: "phone"};
@@ -60,15 +74,35 @@ function table(a, hero, how, code0, slot){
   if(!root.DawnRoom && root.DawnUILazy) return root.DawnUILazy.load("net", root).then(function(){ table(a, hero, how, code0, slot); }, fail);
   try {
     var code = slot ? slot.code : code0 || root.DawnRoom.makeCode();   /* the host claims a fresh four-letter table */
-    var net = S.openNetworked(Object.assign({how: how, hero: hero, code: code, manual: a.manual, resume: slot || null,
+    var P = root.DawnPipe, key = slot ? null : code0 ? a.key : P && P.canSeal() ? P.newKey() : null, line = pipe(root, key);
+    var net = S.openNetworked(Object.assign({how: how, hero: hero, code: code, manual: a.manual, resume: slot || null, line: line,
       onStatus: function(st){ if(st === "closed" || st === "error"){ net.dropped = true; a.bump(); } }}, a.peer), root);
     net.start().then(function(){ if(!slot) return a.bump(); if(a.still()) a.nav({net: net}); else net.dispose(); }, function(e){ if(!slot) a.nav({netErr: e || new Error("the table could not open")}); else if(a.still()) fail(e); });
-    if(!slot) a.nav(Object.assign({}, there, {net: net, netErr: null, hero: hero, roomCode: code, guest: how === "room-guest", join: null}));
+    if(!slot) a.nav(Object.assign({}, there, {net: net, netErr: null, hero: hero, roomCode: code, key: line.pipe ? key : null, guest: how === "room-guest", join: null}));
   } catch(e){ fail(e); }
 }
 function Gone(p){
   var w = words(p.name || "your friend", p.why), html = root.htmPreact.html;
   return html`<${root.DawnUIFlow.Waiting} v="quiet" title=${w.title} text=${w.text} busy=${w.busy} busyLabel="Calling" leaveLabel=${w.gone ? "Back to the title" : "Leave for now"} onLeave=${function(){ if(w.gone) clear(root); else mark(root, null); p.onLeave(); }}/>`;
 }
-return {KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, refused: refused, table: table, Gone: Gone};
+/* ---- BACK TO YOUR TABLE: the seat this phone may claim back ----
+   The newest "srv.<CODE>" key in the page's store that is under three days old (the classic page's window), or null. A key is deleted when its
+   game ends (`forget`), when the referee says the seat or table is gone (engine/servertable.js), and when the player gives it up. Never throws. */
+const SEAT_MAX_AGE = 3 * 24 * 3600 * 1000;
+function savedSeat(r){
+  try {
+    const ST = r.DawnServerTable, ls = r.localStorage, names = [];
+    if(!ST || !ST.savedSeats || !ls) return null;
+    for(let i = 0; i < ls.length; i++){ const k = ls.key(i); if(/^dawnblade\.srv\.[A-Z0-9]+$/.test(k || "")) names.push(k.slice("dawnblade.".length)); }
+    return ST.savedSeats(r.DawnUISession.pageStore(r), names, Date.now(), SEAT_MAX_AGE)[0] || null;
+  } catch(e){ return null; }
+}
+/* what the rejoin screen says for each way the table can refuse, in plain words; `again` only where trying again can help */
+function rejoinWords(why, code){
+  if(why === "no-table") return {title: "That table is gone", text: "Table " + code + " closed while you were away. It is not coming back.", dim: true};
+  if(why === "taken") return {title: "Your seat was taken", text: "Another phone has claimed your seat at table " + code + ".", dim: true};
+  if(why === "auth") return {title: "That seat is not yours now", text: "Table " + code + " no longer knows this phone's seat.", dim: true};
+  return {title: "The server did not answer", text: "Your seat at table " + code + " is kept. Check your connection, then try again.", dim: true, again: true};
+}
+return {savedSeat: savedSeat, rejoinWords: rejoinWords, pipe: pipe, onShow: onShow, linkKey: linkKey, KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, refused: refused, table: table, Gone: Gone};
 });

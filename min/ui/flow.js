@@ -354,7 +354,7 @@ var role=function(i){return String(i.type)+ " · life " +(i.life==null?"":i.life
 var foeName=firstName(them.hero.n);
 var cx=p.ctx||null,fixFoe=!!(cx&&(cx.kind==="daily"||cx.kind==="road"||cx.kind==="tutorial")),fixHero=!!(cx&&cx.kind==="daily"),label=cx&&CP()?CP().sitLabel(cx,p.foe):null;
 var coinArt=sg.first===0?catalog.art(p.hero):(sg.first===1?catalog.art(p.foe):null);
-return html`<div class="scr f4" data-b="sitdown">
+return html`<div class=${"scr f4" +(sg.choices?" asks":"")} data-b="sitdown">
     <div class="bg"><div class="half o hero" style=${pic(catalog.art(p.foe))+ bg(catalog.art(p.foe))}></div><div class="half y hero" style=${pic(catalog.art(p.hero))+ bg(catalog.art(p.hero))}></div><div class="tint o"></div><div class="tint y"></div>
       <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="54" x2="100" y2="46" stroke="#F2C66E" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>
     <div class="frame">
@@ -366,7 +366,7 @@ return html`<div class="scr f4" data-b="sitdown">
       ${p.net||fixFoe?null:html`<span class="swap" style="right:var(--gut);top:calc(46% - 56px)"><span class="tp">Tap to </span>swap ›</span>`}
       ${sg.coin?(sg.die
 ?html`<div class="coin die" ref=${coin} data-b="coin" aria-label="The roll"><${Die} won=${!!sg.won} director=${p.director}/></div>`
-:html`<div class="coin" ref=${coin} data-b="coin"><div class="face hero" style=${bg(coinArt)}>${coinArt?"":"?"}</div></div>`):null}
+:html`<div class="coin" ref=${coin} data-b="coin"><div class=${"face hero" +(coinArt?"":" toss")} style=${bg(coinArt)}>${coinArt?"":"?"}</div></div>`):null}
       <div class="slab" ref=${win} data-b="slab"><span class="lab">${sg.label||"Ready"}</span><b>${sg.text}</b></div>
       ${sg.choices?html`<div class="seatpick" data-b="seatpick">${sg.choices.map(function(c){return html`<button class="btn sec" data-tap data-b=${"pick-" + c.id} onClick=${function(){p.onChoose(c.id);}}>${c.label}</button>`;})}</div>`:null}
       <div class="namey" style="pointer-events:none"><span class="lab">You</span><b>${firstName(me.hero.n)}</b><i class="bar3"></i><span class="lab">${role(me)}</span></div>
@@ -398,7 +398,8 @@ function Rules(p){return html`<${root.DawnUILearn.Rules} ...${p}/>`;}
 
 
 
-function tableLink(env,code){var l=env&&env.location,base=l&& /^https?:$/.test(l.protocol)?l.origin + l.pathname:"https://dawnblade-ai.github.io/dawnblade-ai/play.html";return base + "?join=" + encodeURIComponent(code);}
+
+function tableLink(env,code,key){var l=env&&env.location,base=l&& /^https?:$/.test(l.protocol)?l.origin + l.pathname:"https://dawnblade-ai.github.io/dawnblade-ai/play.html";return base + "?join=" + encodeURIComponent(code)+(key?"#k=" + key:"");}
 
 function share(env,url,text){
 var nav=(env&&env.navigator)||{},copy=function(){
@@ -416,7 +417,7 @@ var spending=false;
 function spendLink(env){
 if(!spending){spending=true;env.addEventListener("popstate",function(){spendLink(env);});}
 try{var l=env.location,q=new URLSearchParams(l.search);if(!q.has("join"))return;q.delete("join");var r=q.toString();
-env.history.replaceState(env.history.state,"",l.pathname +(r?"?" + r:"")+ l.hash);}catch(e){}
+env.history.replaceState(env.history.state,"",l.pathname +(r?"?" + r:"")+ l.hash.replace(/^#k=.*$/,""));}catch(e){}
 }
 var STAY="Keep this page open until they arrive.";
 function Dots(){return html`<span class="dots"><i></i><i></i><i></i></span>`;}
@@ -432,12 +433,12 @@ var seats=function(l){return html`<div class="seats" style="margin-top:12px"><${
 var body=null;
 
 var solo=v==="quiet"&&!!p.onBack;
-var send=function(){var u=tableLink(root,code);share(root,u,"Sit down at my Dawnblade table.").then(function(r){setSaid(r==="closed"?"":r==="shared"?"Sent. ":r==="copied"?"Link copied. Paste it to your friend. ":u + " ");});};
+var send=function(){var u=tableLink(root,code,p.linkKey);share(root,u,"Sit down at my Dawnblade table.").then(function(r){setSaid(r==="closed"?"":r==="shared"?"Sent. ":r==="copied"?"Link copied. Paste it to your friend. ":u);});};
 
 if(v==="phone"&&p.guest)body=html`<div class="wr" data-b="waiting-guest"><div class="stack">${sun()}<div class="h"><h1>Joining your friend</h1><p>If this takes a while, ask them to open their Dawnblade page.</p></div>
       <div class="codes">${code.split("").map(function(c){return html`<b>${c}</b>`;})}</div>${seats("Joining")}</div>
       <div class="btns">${tb(null)}</div></div>`;
-else if(v==="phone")body=html`<div class="wr" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>Waiting for your friend</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${said||"Send them the link. It opens this table. "}${STAY}</p></div>
+else if(v==="phone")body=html`<div class="wr" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>Waiting for your friend</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said)?html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>`:said||"Send them the link. It opens this table. "}${STAY}</p></div>
       <div class="codes">${code.split("").map(function(c){return html`<b>${c}</b>`;})}</div>${seats("Waiting")}</div>
       <div class="btns">${tb(html`<button class="btn" data-tap data-b="share" onClick=${send}><${Ico} n="share" style="width:22px;height:22px"/>Send the link</button>`)}</div></div>`;
 else if(v==="server")body=html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked?"Finding you a ranked table":"Finding you a table"}</h1><p>${p.typical?"The usual wait is about " + p.typical + " seconds.":"Looking for another player."} Playing the AI ends the search.</p></div>${seats("Looking")}</div>

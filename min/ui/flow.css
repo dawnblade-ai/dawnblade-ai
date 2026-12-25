@@ -480,7 +480,16 @@ html[data-band=compact] .stage.fl .f1.fresh .who .lab{display:none}
 
 
 .stage.fl .f4 .seatpick{position:absolute;left:var(--gut);top:calc(50% + 120px);display:flex;gap:8px;z-index:6}
-.stage.fl .f4 .seatpick .btn{min-width:104px}
+.stage.fl .f4 .seatpick{pointer-events:none}.stage.fl .f4 .seatpick .btn{min-width:104px;pointer-events:auto}
+
+.stage.fl .f4 .coin .face.toss{display:grid;place-items:center;background:#1A1408;color:var(--brass-hi);font:900 30px/1 var(--f-display)}
+
+@media (max-height:719px) and (max-width:699px){
+.stage.fl .f4.asks .coin{top:calc(50% - 58px)}
+html .stage.fl .f4.asks .slab{top:calc(50% - 8px)}
+.stage.fl .f4.asks .seatpick{top:calc(50% + 62px)}
+.stage.fl .f4.asks .gnote{max-width:calc(50% - 64px)}
+}
 
 
 .stage.fl .f4 .coin.die{display:grid;place-items:center;background:none;box-shadow:0 6px 16px rgba(0,0,0,.55)}

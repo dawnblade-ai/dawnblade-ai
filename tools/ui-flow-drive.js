@@ -258,6 +258,8 @@ const INIT_PHONES = () => {
     setTimeout(() => self.fire("open", this.id), 0);
   }
   window.__dawnPeer = Peer;
+  /* and no server behind it: the host's second pipe (engine/pipe.js) would open a real socket. tools/ui-link-drive.js --pipe drives that one */
+  if(!window.__dawnServerTransport) window.__dawnServerTransport = { post: () => Promise.reject(Object.assign(new Error("off"), { why: "unavailable" })), subscribe: () => () => {} };
 };
 const openPhonePage = (pw, browser, engine, vp, url, errors) => D.openPage(pw, browser, engine, vp, url, errors, ART, INIT_PHONES);
 

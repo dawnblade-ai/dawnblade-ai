@@ -21,13 +21,14 @@ test("play.html loads index.html's data and engine scripts, same order (the on-d
   assert.ok(later.length >= 5, "the scan found the on-demand group");
   /* engine/clock.js is play.html's alone: the classic page has no clock (test/wire.test.js HEADLESS) */
   assert.deepStrictEqual(srcList(read("play.html")).filter(f => f !== "engine/clock.js"), idx.filter(f => !later.includes(f)));
-  assert.deepStrictEqual(later, idx.filter(f => later.includes(f)), "the on-demand group keeps index.html's order");
+  /* engine/pipe.js too: the second way to a friend's phone belongs to play.html's table */
+  assert.deepStrictEqual(later.filter(f => f !== "engine/pipe.js"), idx.filter(f => later.includes(f)), "the on-demand group keeps index.html's order");
 });
 
 test("S3: no play.html module that runs before a networked table opens names the on-demand group at load", () => {
   /* the eager scripts must not read DawnLobby / DawnNet / DawnRoom / DawnReferee / DawnHub at their top level (a factory argument) */
   const eager = srcList(read("play.html")).filter(f => /^engine\//.test(f));
-  eager.forEach(f => assert.ok(!/factory\([^)]*root\.Dawn(Lobby|Net|Room|Referee|Hub)\b/.test(read(f)), f + " takes an on-demand module as a factory argument"));
+  eager.forEach(f => assert.ok(!/factory\([^)]*root\.Dawn(Lobby|Net|Room|Referee|Hub|Pipe)\b/.test(read(f)), f + " takes an on-demand module as a factory argument"));
 });
 
 test("play.html has no Babel and no module scripts, and the contract's viewport meta", () => {

@@ -15608,3 +15608,13 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
   `setWebLifecycleState` does not freeze a page with a live data channel) found it, the fake wire had not. Ask at once.
 - **PeerJS:** `destroy()` after a refusal comes AFTER its `error` event, so ask `destroyed` later, behind `disconnected`. The rendezvous sends no OPEN to an id it still knows by the same `token`: do not wait for one. A new page needs the old `token`, else its own id is "taken" for up to 90 s.
 - **`onState` runs before the session logs the move.** A save hung on it is one move short, and one hung on the ending writes the slot back after it was cleared.
+
+## v9.26: the second pipe (2026-12-25, `engine/pipe.js`, `test/pipe.test.js`, `tools/ui-link-drive.js --pipe`)
+
+- **Give the second transport the first one's shape.** `pipe.js` answers a constructor with PeerJS's own events, so redial, proof and heartbeat stayed one copy in `room.js`. Everything new in that file is only WHICH door, never what happens behind it.
+- **A host's line counts from the friend's first word, not from `open`.** A direct line can open at the moment its caller gives it up; the host would sit down across from nobody. That moved the first word ahead of the session's listener, and `ui/session.js` made its lobby AFTER listening: the hello fell on the floor and the host waited for ever. Make the state first, listen last.
+- **The fake wire passed and the page did not, twice.** (1) the lost hello above; (2) a host's page killed without a goodbye took 24 to 32 s to be missed, because the drive's bridge drops what a dying page says. A phone does that too, so a returning host now says "up", and the friend's line ASKS (a replayed "up" costs one question).
+- **Moving a line needs one side to look away.** At the deal the guest dials the new channel while the old one still carries the game. The host lets the old line go first, and its goodbye overtook the new line's answer: for a moment that is not a lost line (`leaving` in `room.js`).
+- **A public channel's name must be a secret too**, and four letters are not one. The key rides behind the link's #, and anything that prints an address (a report, a log line, a screenshot) prints the key.
+- **supabase-js's `channel.send` before the channel has joined falls back to a web request**, one per message and in any order. Say nothing until SUBSCRIBED; the numbering sends it again.
+- **`:compact` is not "a short window".** Safari's 390x664 is not in the compact band, and its throw buttons were 4 px from the hero's name. The rule is a height (`max-height: 719px`).

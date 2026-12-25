@@ -463,7 +463,7 @@ if(ch&&ch.hold)ch.hold(L.lineKeys(lob,seat));
 if(!env.addEventListener)return;
 const on=(t,k,fn)=>{t.addEventListener(k,fn);offs.push(()=> t.removeEventListener(k,fn));},wake=()=> ch&&ch.wake&&ch.wake();
 on(env,"pagehide",()=> ch&&ch.bye&&ch.bye());on(env,"pageshow",wake);on(env,"online",wake);
-if(env.document&&env.document.addEventListener)on(env.document,"visibilitychange",()=>{if(!env.document.hidden)wake();});
+if(F)offs.push(F.onShow(env,wake));
 if(F)on(env,"storage",e=>{if(e.key !==F.KEY||!e.newValue||dead)return;const x=F.read(env);if(x&&x.code===o.code&&x.own !==own){stuck="elsewhere";try{ch.close();}catch(_){}}});
 }
 
@@ -488,10 +488,11 @@ return fault((e&&e.message)||"Could not reach the other phone.");
 }
 }
 if(dead){try{c.close();}catch(_){}return;}
-ch=c;ch.listen(onFrame);
+ch=c;
 lob=L.newLobby({code:srv.code,judge:false,lean:true});
 if(host){say(L.hello(0,build,true));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
 else say(L.hello(1,build,true));
+ch.listen(onFrame);
 }
 
 function begin(){
@@ -711,17 +712,18 @@ if(r.wire !==env.DawnWire.WIRE_V)throw Object.assign(new Error("the kept game is
 seat=r.seat;surface.seat=seat;host=seat===0;lob=r.lob;deckSeed=r.deckSeed;awayAt=Date.now();
 beginLean(r.net);
 if(phase==="fault")throw Object.assign(new Error(faultWhy),{why:"old-save"});
-ch=await env.DawnRoom.open(roomOpts({host,token,keep:L.lineKeys(lob,seat),onHandle:keepPending,onStatus:onSt,...(o.tune?{tune:o.tune}:{})}));
+ch=await env.DawnRoom.open(roomOpts({host,token,keep:L.lineKeys(lob,seat),onHandle:keepPending,onStatus:onSt,...(o.line||{}),...(o.tune?{tune:o.tune}:{})}));
 if(dead){try{ch.close();}catch(_){}return surface;}
 ch.listen(onFrame);
 }else{
 token=L.newToken();
-ch=await env.DawnRoom.open({code:o.code,host,...(host?{token}:{}),...(o.tune?{tune:o.tune}:{}),...(o.Peer?{Peer:o.Peer}:{}),onHandle:keepPending,onStatus:onSt});
+if(host&&o.line&&F)offs.push(F.onShow(env,()=>{if(!ch&&pendRoom&&pendRoom.wake)pendRoom.wake();}));
+ch=await env.DawnRoom.open({code:o.code,host,...(o.line||{}),...(host?{token}:{}),...(o.tune?{tune:o.tune}:{}),...(o.Peer?{Peer:o.Peer}:{}),onHandle:keepPending,onStatus:onSt});
 if(dead){try{ch.close();}catch(_){}return surface;}
-ch.listen(onFrame);
 lob=L.newLobby({code:ch.code,judge:false,lean});
 if(host){say(L.hello(0,build,lean));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
 else say(L.hello(1,build,lean));
+ch.listen(onFrame);
 }
 return surface;
 },

@@ -11,6 +11,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIFriend=factory(root);
@@ -53,6 +54,19 @@ if(why==="old-save")return{title:"That game cannot be picked up",text:"Dawnblade
 return{title:"No connection",text:"Your game at table " + code + " is kept on this phone. Check your connection, then try again.",dim:true,again:true};
 }
 
+
+function pipe(env,key){
+var P=env.DawnPipe,ST=env.DawnServerTable,tr=P&&P.canSeal()&&ST&&env.SERVER_TABLE?ST.defaultTransport(env.SERVER_TABLE,env):null;
+return tr&&tr.channel?{key:key||null,pipe:function(secret){return P.lib({secret:secret,channel:tr.channel});}}:{};
+}
+
+function onShow(env,fn){
+var d=env.document,w=function(){if(!d.hidden)fn();};
+if(!d||!d.addEventListener)return function(){};
+d.addEventListener("visibilitychange",w);return function(){d.removeEventListener("visibilitychange",w);};
+}
+function linkKey(hash){var m= /^#k=([0-9a-f]{32})$/.exec(hash||"");return m?m[1]:null;}
+
 function table(a,hero,how,code0,slot){
 var S=root.DawnUISession,there=slot?{screen:"f9",kind:"rejoin",v:"rejoin",rj:{code:slot.code,friend:slot}}:{screen:"f9",kind:"phones",v:"phone"};
 var fail=function(e){e=e||new Error("the table could not open");if(e.why==="old-save")clear(root);a.nav(Object.assign({},there,slot?{}:{v:"fail"},{netErr:e}));};
@@ -60,15 +74,35 @@ if(slot){mark(root,null);root.DawnUIFlow.spendLink(root);a.nav(Object.assign({},
 if(!root.DawnRoom&&root.DawnUILazy)return root.DawnUILazy.load("net",root).then(function(){table(a,hero,how,code0,slot);},fail);
 try{
 var code=slot?slot.code:code0||root.DawnRoom.makeCode();
-var net=S.openNetworked(Object.assign({how:how,hero:hero,code:code,manual:a.manual,resume:slot||null,
+var P=root.DawnPipe,key=slot?null:code0?a.key:P&&P.canSeal()?P.newKey():null,line=pipe(root,key);
+var net=S.openNetworked(Object.assign({how:how,hero:hero,code:code,manual:a.manual,resume:slot||null,line:line,
 onStatus:function(st){if(st==="closed"||st==="error"){net.dropped=true;a.bump();}}},a.peer),root);
 net.start().then(function(){if(!slot)return a.bump();if(a.still())a.nav({net:net});else net.dispose();},function(e){if(!slot)a.nav({netErr:e||new Error("the table could not open")});else if(a.still())fail(e);});
-if(!slot)a.nav(Object.assign({},there,{net:net,netErr:null,hero:hero,roomCode:code,guest:how==="room-guest",join:null}));
+if(!slot)a.nav(Object.assign({},there,{net:net,netErr:null,hero:hero,roomCode:code,key:line.pipe?key:null,guest:how==="room-guest",join:null}));
 }catch(e){fail(e);}
 }
 function Gone(p){
 var w=words(p.name||"your friend",p.why),html=root.htmPreact.html;
 return html`<${root.DawnUIFlow.Waiting} v="quiet" title=${w.title} text=${w.text} busy=${w.busy} busyLabel="Calling" leaveLabel=${w.gone?"Back to the title":"Leave for now"} onLeave=${function(){if(w.gone)clear(root);else mark(root,null);p.onLeave();}}/>`;
 }
-return{KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,refused:refused,table:table,Gone:Gone};
+
+
+
+const SEAT_MAX_AGE=3 * 24 * 3600 * 1000;
+function savedSeat(r){
+try{
+const ST=r.DawnServerTable,ls=r.localStorage,names=[];
+if(!ST||!ST.savedSeats||!ls)return null;
+for(let i=0;i < ls.length;i++){const k=ls.key(i);if(/^dawnblade\.srv\.[A-Z0-9]+$/.test(k||""))names.push(k.slice("dawnblade.".length));}
+return ST.savedSeats(r.DawnUISession.pageStore(r),names,Date.now(),SEAT_MAX_AGE)[0]||null;
+}catch(e){return null;}
+}
+
+function rejoinWords(why,code){
+if(why==="no-table")return{title:"That table is gone",text:"Table " + code + " closed while you were away. It is not coming back.",dim:true};
+if(why==="taken")return{title:"Your seat was taken",text:"Another phone has claimed your seat at table " + code + ".",dim:true};
+if(why==="auth")return{title:"That seat is not yours now",text:"Table " + code + " no longer knows this phone's seat.",dim:true};
+return{title:"The server did not answer",text:"Your seat at table " + code + " is kept. Check your connection, then try again.",dim:true,again:true};
+}
+return{savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,refused:refused,table:table,Gone:Gone};
 });

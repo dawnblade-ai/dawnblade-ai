@@ -131,7 +131,18 @@ return libPromise;
 
 
 
-const BEAT_MS=4000,QUIET_MS=13000,WAKE_MS=3000,DIAL_MS=1000,DIAL_CAP=4000,HELLO_MS=8000;
+
+
+
+
+
+
+
+
+
+
+
+const BEAT_MS=4000,QUIET_MS=13000,WAKE_MS=3000,DIAL_MS=1000,DIAL_CAP=4000,HELLO_MS=8000,FIRST_MS=8000,PIPE_MS=20000;
 
 
 
@@ -156,11 +167,22 @@ const onClose=o.onClose||(()=>{});
 
 if(!o.id&&!isValid(code))return Promise.reject(new Error("ROOM-CODE: a table code is " + CODE_LEN + " characters"));
 
-const T={beat:BEAT_MS,quiet:QUIET_MS,wake:WAKE_MS,dial:DIAL_MS,cap:DIAL_CAP,hello:HELLO_MS,...(o.tune||{})};
+const T={beat:BEAT_MS,quiet:QUIET_MS,wake:WAKE_MS,dial:DIAL_MS,cap:DIAL_CAP,hello:HELLO_MS,first:FIRST_MS,pipe:PIPE_MS,...(o.tune||{})};
 let keep=o.keep||null,Lib=null,beatT=null,dialT=null,helloT=null,heard=0,asked=0,beats=false,gap=T.dial,calling=null;
 const peerOpts=o.token||o.peerOpts?{...(o.peerOpts||{}),...(o.token?{token:o.token}:{})}:undefined;
 let peer=null,conn=null,status="loading",closed=false,claimed=false,again=null,wait=RECLAIM_MS;
 const set=(s,detail)=>{status=s;onStatus(s,detail);};
+
+const pipeFor=secret=> o.pipe&&secret?o.pipe(secret):null,shared=k=>[k.mine,k.theirs].sort().join("|");
+let P2=pipeFor(keep?shared(keep):o.key),doors=[],viaPipe=false,ways=0,greet=null,watch=null,leaving=null;
+const shutDoors=but=>{doors=doors.filter(d=>{if(but&&d===but)return true;d.destroy();return false;});};
+const left=()=>{const p=leaving;leaving=null;if(p)p.destroy();};
+
+const openDoor=()=>{
+if(closed||!host||!P2||doors.some(d=> d.key===P2))return null;
+const d=new P2(pid);d.key=P2;doors.push(d);
+d.on("connection",c=>{if(keep)caller(c);else if(greet)greet(c);else c.close();});d.on("error",()=>{});if(watch)watch(d);return d;
+};
 
 
 
@@ -186,16 +208,21 @@ let sink=o.onMessage||null;
 let backlog=[];
 const deliver=m=>{if(sink)sink(m);else backlog.push(m);};
 
+const hear=(c,d)=>{if(c !==conn)return;let m;try{m=typeof d==="string"?JSON.parse(d):d;}catch(_){return;}
+if(m&&m.line)return lineWord(m.line);heard=Date.now();asked=0;deliver(m);};
 const attach=c=>{
-conn=c;
-c.on("data",d=>{if(c !==conn)return;let m;try{m=typeof d==="string"?JSON.parse(d):d;}catch(_){return;}
-if(m&&m.line)return lineWord(m.line);heard=Date.now();asked=0;deliver(m);});
-c.on("close",()=>{if(closed||c !==conn)return;if(keep)return lost();set("closed","the other phone left the table");onClose();});
+conn=c;viaPipe=!!c.pipe;
+if(host)shutDoors(c.pipe?c.peer:null);
+c.on("data",d=> hear(c,d));
+c.on("close",()=>{if(closed||c !==conn)return;
+if(leaving){conn=null;return;}
+if(keep)return lost();set("closed","the other phone left the table");onClose();});
 c.on("error",e=>{if(c !==conn)return;if(keep)return lost();set("error",String((e&&e.message)||e));});
 };
 
 
 const drop=c=>{if(c)try{c.close();}catch(_){}};
+const goodbye=()=>{if(conn&&conn.leave)conn.leave();else word("bye");};
 const word=w=>{if(conn&&conn.open)try{conn.send({line:w});}catch(_){}};
 function lineWord(w){
 if(w==="bye"){if(keep)lost();return;}
@@ -204,7 +231,7 @@ if(w==="?"){beats=true;word("!");}else if(w==="!")beats=true;
 }
 
 function lost(){
-const c=conn;conn=null;beats=false;asked=0;drop(c);
+const c=conn;conn=null;beats=false;asked=0;drop(c);shutDoors();left();
 if(closed)return;
 if(status !=="reconnecting")set("reconnecting");
 if(host)hostUp();else redial(0);
@@ -212,8 +239,9 @@ if(host)hostUp();else redial(0);
 
 function adopt(c){
 if(closed)return drop(c);
-const was=conn;attach(c);if(was&&was !==c)drop(was);
-clearTimeout(dialT);clearTimeout(helloT);dialT=helloT=null;calling=null;gap=T.dial;wait=RECLAIM_MS;heard=Date.now();asked=0;beats=true;
+const was=conn;attach(c);if(was&&was !==c)drop(was);left();
+clearTimeout(dialT);clearTimeout(helloT);dialT=helloT=null;calling=null;gap=T.dial;ways=0;wait=RECLAIM_MS;heard=Date.now();asked=0;beats=true;
+if(host&&c.pipe)openDoor();
 set("connected");
 }
 function beat(){
@@ -221,28 +249,33 @@ if(closed)return;
 const now=Date.now();if(now - beat.at > T.beat * 2)return wake();
 beat.at=now;
 if(!(conn&&conn.open)){if(status==="connected")lost();return;}
-if(asked?now - asked > T.wake:beats&&now - heard > T.quiet)return lost();
-word("?");
+if(asked?now - asked > T.wake:!conn.pipe&&beats&&now - heard > T.quiet)return lost();
+if(!conn.pipe)word("?");
 }
 function wake(){
+
+if(!closed&&!keep&&host&&P2&&!(conn&&conn.open)&&!doors.some(d=> d.busy())){shutDoors();openDoor();}
 if(closed||!keep)return;
 const long=Date.now()- beat.at > T.quiet;
 beat.at=Date.now();gap=T.dial;
 if(conn&&conn.open){if(!asked){asked=beats?Date.now():0;word("?");if(asked)setTimeout(()=>{if(asked&&Date.now()- asked >=T.wake&&!closed)lost();},T.wake + 20);}return;}
 if(status==="connected")return lost();
 
-if(host){wait=RECLAIM_MS;if(long&&peer&&!peer.destroyed&&!peer.disconnected&&peer.disconnect)try{peer.disconnect();}catch(_){}hostUp();}else if(!calling)redial(0);
+if(host){if(long)shutDoors();wait=RECLAIM_MS;if(long&&peer&&!peer.destroyed&&!peer.disconnected&&peer.disconnect)try{peer.disconnect();}catch(_){}hostUp();}else if(!calling)redial(0);
 }
 
-function redial(ms){
+function redial(ms,move){
 if(closed||host)return;
 clearTimeout(dialT);dialT=setTimeout(()=>{
-if(closed||(conn&&conn.open))return;
-try{if(peer)peer.destroy();}catch(_){}
-const p=peer=new Lib(undefined,o.peerOpts||undefined);let done=false;
+if(closed||(conn&&conn.open&&!move))return;
+if(move)leaving=peer;else try{if(peer)peer.destroy();}catch(_){}
+const two=!!P2&&(viaPipe||!Lib),p=peer=two?new P2():new Lib(undefined,o.peerOpts||undefined);let done=false;
 calling=p;
-const fail=()=>{if(done||closed)return;done=true;if(p !==peer)return;clearTimeout(helloT);calling=null;const w=gap;gap=Math.min(gap * 2,T.cap);redial(w);};
-clearTimeout(helloT);helloT=setTimeout(fail,T.hello);
+const fail=()=>{if(done||closed)return;done=true;if(p !==peer)return;clearTimeout(helloT);calling=null;
+if(move){p.destroy();if(!(conn&&conn.open))return lost();peer=leaving;leaving=null;return;}
+if(P2&&Lib){viaPipe=!two;if(++ways % 2)return redial(0);}
+const w=gap;gap=Math.min(gap * 2,T.cap);redial(w);};
+clearTimeout(helloT);helloT=setTimeout(fail,two?T.pipe:T.hello);
 p.on("error",fail);
 p.on("open",()=>{
 if(done||closed||p !==peer)return;
@@ -264,6 +297,7 @@ c.on("close",()=> end(no));c.on("error",()=> end(no));
 
 function hostUp(){
 if(closed||!host)return;
+openDoor();if(!Lib)return;
 if(peer&&!peer.destroyed){if(peer.disconnected)reclaim();return;}
 clearTimeout(again);again=setTimeout(()=>{if(!closed)claim();},peer?wait:0);
 }
@@ -280,17 +314,20 @@ prove(c,()=>{clearTimeout(late);adopt(c);},()=> clearTimeout(late));
 }
 function hold(k){
 if(closed)return;
-keep=k;beat.at=Date.now();clearInterval(beatT);beatT=setInterval(beat,T.beat);if(beatT.unref)beatT.unref();
+keep=k;P2=pipeFor(shared(k));if(host&&!(conn&&!conn.pipe))openDoor();
+if(!host&&P2&&conn&&conn.open&&conn.pipe)redial(0,true);
+beat.at=Date.now();clearInterval(beatT);beatT=setInterval(beat,T.beat);if(beatT.unref)beatT.unref();
 if(status==="closed"||status==="error")lost();else{heard=beat.at;word("?");}
 }
 
 set("loading");
-return loadLib(o).then(Peer=> new Promise((resolve,reject)=>{
+
+return loadLib(o).catch(e=>{if(P2)return null;throw e;}).then(Peer=> new Promise((resolve,reject)=>{
 Lib=Peer;
 if(!keep)set("connecting");
 
 
-if(!keep)peer=host?new Peer(pid,peerOpts):new Peer(undefined,o.peerOpts||undefined);
+if(!keep&&Lib&&(host||!P2))peer=host?new Peer(pid,peerOpts):new Peer(undefined,o.peerOpts||undefined);
 
 const handle={
 code,
@@ -316,13 +353,14 @@ setTimeout(()=>{if(!done){done=true;sink=prev;res(null);}},ms||2500);
 });
 },
 close(){
-if(keep&&!closed)word("bye");
-closed=true;clearTimeout(again);clearTimeout(dialT);clearTimeout(helloT);clearInterval(beatT);
+if(keep&&!closed)goodbye();
+closed=true;shutDoors();left();clearTimeout(again);clearTimeout(dialT);clearTimeout(helloT);clearInterval(beatT);
 try{if(conn)conn.close();}catch(_){}
 try{if(peer)peer.destroy();}catch(_){}
 set("closed","you left the table");
 },
-hold,wake,bye:()=>{if(keep)word("bye");},
+hold,wake,bye:()=>{if(keep)goodbye();},
+via:()=> conn&&conn.open?(conn.pipe?"pipe":"direct"):null,
 status:()=> status,
 peer:()=> peer
 };
@@ -333,12 +371,8 @@ if(o.onHandle){try{o.onHandle(handle);}catch(_){}}
 
 if(keep){set("reconnecting");hold(keep);if(host)hostUp();else redial(0);return resolve(handle);}
 
-const first=peer;
-peer.on("disconnected",()=>{if(peer===first)reclaim();});
-peer.on("error",e=>{
+const refuse=e=>{
 const t=(e&&e.type)||"";
-if(peer !==first)return;
-if(outlives(t))return;
 
 
 
@@ -348,10 +382,49 @@ t==="unavailable-id"?"That table is already taken — try another code."
 :t==="peer-unavailable"?"Nobody is sitting at table " + code + " yet."
 :t==="browser-incompatible"?"This browser cannot open a table (no WebRTC)."
 :t==="network"||t==="server-error"?"Cannot reach the matchmaking relay — check the connection."
-:String((e&&e.message)||e);
+:String((e&&e.message)||e||"Could not reach the other phone.");
 set("error",msg);
 reject(Object.assign(new Error(msg),{type:t,handle}));
+};
+const seated=c=>{attach(c);set("connected");resolve(handle);};
+
+if(P2&&!host){
+
+const said=[],turns=[Lib&&[Lib,T.first],[P2,T.pipe],Lib&&[Lib,T.pipe]].filter(Boolean);
+const next=e=>{
+if(e)said.push(e);if(closed)return;
+const nobody=said.filter(x=> x.type==="peer-unavailable");
+if(!turns.length||nobody.length > 1)return refuse(nobody[0]||said[0]);
+const[L,ms]=turns.shift(),p=peer=L===P2?new L():new L(undefined,o.peerOpts||undefined);
+let done=false;const fail=x=>{if(done)return;done=true;clearTimeout(t);try{p.destroy();}catch(_){}next(x&&x.type?x:{type:"timeout",message:"Could not reach the other phone."});};
+const t=setTimeout(fail,ms);
+p.on("error",fail);
+p.on("open",()=>{
+if(done||closed)return;
+const c=p.connect(pid,{reliable:true,serialization:"json"});if(!c)return fail();
+c.on("open",()=>{if(done||closed)return drop(c);done=true;clearTimeout(t);seated(c);});
+c.on("error",fail);c.on("close",fail);
 });
+};
+set("dialling",code);return next();
+}
+if(P2){
+
+greet=c=>{let told=false;c.on("data",d=>{if(told)return;told=true;if(closed||keep||(conn&&conn.open))return drop(c);seated(c);hear(c,d);});};
+let bad=Lib?null:{type:"network"},shut=false;const both=()=>{if(bad&&shut&&!conn&&!closed)refuse(bad);};
+watch=d=>{d.on("open",()=>{shut=false;if(!closed&&!conn&&status !=="waiting")set("waiting",code);});d.on("error",()=>{shut=true;both();});};
+openDoor();
+if(!Lib)return;
+
+const first=peer;peer.on("disconnected",()=>{if(peer===first)reclaim();});
+peer.on("error",e=>{if(peer !==first||outlives((e&&e.type)||"")||conn)return;if(e&&e.type==="unavailable-id"){shutDoors();return refuse(e);}bad=e||{};both();});
+peer.on("open",()=>{const back=claimed;claimed=true;wait=RECLAIM_MS;if(!conn&&!(back&&status==="waiting"))set("waiting",code);if(!back)peer.on("connection",c=> keep?caller(c):greet(c));});
+return;
+}
+
+const first=peer;
+peer.on("disconnected",()=>{if(peer===first)reclaim();});
+peer.on("error",e=>{if(peer !==first||outlives((e&&e.type)||""))return;refuse(e);});
 
 peer.on("open",()=>{
 const back=claimed;claimed=true;wait=RECLAIM_MS;

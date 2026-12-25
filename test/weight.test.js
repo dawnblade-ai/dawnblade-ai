@@ -30,7 +30,7 @@ test("what a first visit waits for before the title stays within budget (V7)", (
 });
 test("S3: the multiplayer modules wait for a networked table, and are not in the first visit", () => {
   const r = measure("play.html"), first = r.files.map(f => f.file), later = r.later.files.map(f => f.file);
-  ["min/engine/net.js", "min/engine/lobby.js", "min/engine/room.js", "min/engine/referee.js", "min/engine/hub.js"].forEach(f => {
+  ["min/engine/net.js", "min/engine/lobby.js", "min/engine/room.js", "min/engine/pipe.js", "min/engine/referee.js", "min/engine/hub.js"].forEach(f => {
     assert.ok(later.includes(f), f + " is not on demand");
     assert.ok(!first.includes(f), f + " is in the first visit");
   });

@@ -1,3 +1,13 @@
+## v9.26 — two networks that cannot reach each other
+
+For two phones at one table. No rule, card or decision of the computer changed.
+
+- **A game with a friend now works where it used to hang.** Some networks (a phone company's, an office's) never let two phones talk directly. After eight seconds without a direct link the same game goes over our server's channel instead. Nobody has to press anything.
+- **A game can change roads.** Leave the wifi in the middle of a game and it goes on over whichever way works.
+- **Only the two phones can read it.** Every word on that channel is sealed with a key that travels in your link and is never sent to a server. Send the whole link: a link cut short after the four letters has the direct way only.
+- **The throw stands clear.** On a short phone Rock, Paper and Scissors covered your hero's name. The coin now shows its question mark in the middle.
+- **A bare link stands on its own line** on a phone that can neither share nor copy it.
+
 ## v9.25 — a game survives a phone call
 
 For two phones at one table. No rule, card or decision of the computer changed.

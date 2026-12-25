@@ -27,7 +27,7 @@ function fakeDoc(bad){
 test("load appends the group's scripts once, in play.html's order, with async off", async () => {
   const doc = fakeDoc();
   await Promise.all([Lazy.load("net", {document: doc}), Lazy.load("net", {document: doc})]);
-  assert.deepEqual(doc.ran, ["engine/referee.js", "engine/net.js", "engine/lobby.js", "engine/room.js", "engine/hub.js"]);
+  assert.deepEqual(doc.ran, ["engine/referee.js", "engine/net.js", "engine/lobby.js", "engine/pipe.js", "engine/room.js", "engine/hub.js"]);
   assert.ok(doc.scripts.every(s => s.async === false));
 });
 
@@ -37,7 +37,7 @@ test("a failed load rejects, and the next ask tries again (without re-adding wha
   await assert.rejects(L2.load("net", {document: doc}), /engine\/lobby\.js/);
   const doc2 = fakeDoc();
   await L2.load("net", {document: doc2});
-  assert.deepEqual(doc2.ran.length, 5);
+  assert.deepEqual(doc2.ran.length, 6);
 });
 
 test("the review's group brings its style sheet as a sheet and its scripts as scripts (W4)", async () => {

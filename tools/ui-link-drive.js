@@ -9,16 +9,20 @@
      a phone call (B2, v9.25) six moves in, the host's page is loaded again: it goes straight back to the table and the friend's panel leaves by itself;
                   the friend's page is closed for good and Dawnblade opened anew: "Back to your table"; the friend's link tapped again: the same
                   game, and the older window lets go; the host's page is frozen until its friend gives it up, then woken. After each, both copies agree and the game plays on
+     --pipe       (B2b, v9.26) the whole of the above with the direct line REFUSED (relay-only ICE and no relay: two networks that cannot reach each other):
+                  the game opens over the second pipe (engine/pipe.js) across a stand-in for the server's broadcast channel, and nothing it carries can
+                  be read. Without the flag the direct line carries it and not one message crosses the channel. WebKit here has no WebRTC, so it always
+                  goes over the pipe. --live: over the REAL service instead (one short game; counts its messages)
      turned down  Back from the hero grid is the title, and the link is spent
      nobody home  a link to a table that is not there says whose page to open, and Try again asks for the same table as the friend, not as a host
    DEPS    PAGE_DEPS as every ui drive, plus the rendezvous: npm install --prefix "$PAGE_DEPS" --save-exact peer@1.0.2
-     NODE_PATH=/opt/node22/lib/node_modules PAGE_DEPS=<deps> node tools/ui-link-drive.js [--engine chromium|webkit] [--shots <dir>] [--vp 393x852]     exit 1 on any failure */
+     NODE_PATH=/opt/node22/lib/node_modules PAGE_DEPS=<deps> node tools/ui-link-drive.js [--engine chromium|webkit] [--pipe] [--live] [--shots <dir>] [--vp 393x852]     exit 1 on any failure */
 "use strict";
 const pw = require("playwright"), D = require("./ui-drive.js"), fs = require("fs"), path = require("path"), http = require("http"), { depsDir } = require("./page.js");
-const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, engine = arg("--engine") || "chromium", shots = arg("--shots");
+const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, engine = arg("--engine") || "chromium", shots = arg("--shots"), LIVE = process.argv.includes("--live"), PIPE = LIVE || process.argv.includes("--pipe");
 const ROOT = path.join(__dirname, ".."), dep = n => path.join(depsDir(), "node_modules", n), PEERJS = fs.readFileSync(path.join(dep("peerjs"), "dist/peerjs.min.js"), "utf8");
-const VPS = [[375, 548], [393, 852], [1366, 650, "desktop"]].filter(v => !arg("--vp") || arg("--vp") === v[0] + "x" + v[1]), bad = []; let good = 0;
-let RTC = true;   /* can this engine open a data channel to itself? The WebKit build in the sandbox cannot (its ICE never gathers), so there the two phones never meet */
+const VPS = [[375, 548], [390, 664], [393, 852], [1366, 650, "desktop"]].filter(v => !arg("--vp") || arg("--vp") === v[0] + "x" + v[1]), bad = []; let good = 0;
+let RTC = true;   /* can this engine open a data channel to itself? The WebKit build in the sandbox cannot (its ICE never gathers), so there they meet over the pipe */
 const CAN = async () => { try { const a = new RTCPeerConnection(), b = new RTCPeerConnection(); a.onicecandidate = e => e.candidate && b.addIceCandidate(e.candidate); b.onicecandidate = e => e.candidate && a.addIceCandidate(e.candidate);
   const c = a.createDataChannel("x"), up = new Promise(r => { c.onopen = () => r(true); setTimeout(() => r(false), 4000); }); await a.setLocalDescription(await a.createOffer()); await b.setRemoteDescription(a.localDescription);
   await b.setLocalDescription(await b.createAnswer()); await a.setRemoteDescription(b.localDescription); return await up; } catch(e){ return false; } };
@@ -35,21 +39,37 @@ const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: 
 const site = () => new Promise(res => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": TYPES[f.split(".").pop()] || "application/octet-stream" }); r.end(fs.readFileSync(f)); }).listen(0, "127.0.0.1", () => res(s)); });
 
-async function phone(browser, vp, url, port, errors, clip){
-  const init = `window.__shared=[];${PEERJS}
+/* the server's broadcast channel, in this process: what a page says reaches every other page in the same room; `log` is what the service sees */
+function bus(){
+  const rooms = new Map(), B = { log: [], n: 0 };
+  B.join = ctx => ctx.exposeBinding("__bus", ({ page }, what, topic, id, s) => {
+    if(!rooms.has(topic)) rooms.set(topic, new Map()); const r = rooms.get(topic);
+    if(what === "in"){ r.set(id, page); return; } if(what === "out"){ r.delete(id); return; }
+    B.n++; B.log.push(topic + s); r.forEach((p, k) => { if(k === id) return; if(p.isClosed()) return r.delete(k); p.evaluate(([t, i, x]) => window.__busHear && window.__busHear(i, x), [topic, k, s]).catch(() => {}); });
+  });
+  return B;
+}
+const BUS = `(()=>{const on=new Map();window.__busHear=(i,s)=>{const f=on.get(i);if(f)f(JSON.parse(s));};
+  const no=()=>Promise.reject(Object.assign(new Error("off"),{why:"unavailable"}));
+  window.__dawnServerTransport={post:no,subscribe:()=>()=>{},channel:(t,f,st)=>{const i=Math.random().toString(36).slice(2);on.set(i,f);window.__bus("in",t,i).then(()=>on.has(i)&&st("joined"));
+    return {send:p=>{window.__said=(window.__said||0)+1;window.__bus("say",t,i,JSON.stringify(p));},close:()=>{on.delete(i);window.__bus("out",t,i);}};}};})();`;
+/* two networks that cannot reach each other: only a relay would do, and there is none */
+const DEAF = `(()=>{const R=window.RTCPeerConnection;if(!R)return;window.RTCPeerConnection=function(c,x){return new R({...(c||{}),iceServers:[],iceTransportPolicy:"relay"},x);};window.RTCPeerConnection.prototype=R.prototype;})();`;
+async function phone(browser, vp, url, port, errors, clip, B){
+  const init = `window.__shared=[];${PIPE ? DEAF : ""}${LIVE ? "" : BUS}${PEERJS}
     window.__dawnPeer=class extends window.peerjs.Peer{constructor(id,o){super(id,{...(o||{}),host:"127.0.0.1",port:${port},path:"/",secure:false,config:{iceServers:[]}});}};
-    ${clip ? "Object.defineProperty(navigator,'share',{configurable:true,value:undefined});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:t=>{window.__shared.push({url:t});return Promise.resolve();}}});"
+    ${clip === "none" ? "for(const k of ['share','clipboard'])Object.defineProperty(navigator,k,{configurable:true,value:undefined});" : clip ? "Object.defineProperty(navigator,'share',{configurable:true,value:undefined});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:t=>{window.__shared.push({url:t});return Promise.resolve();}}});"
       : "Object.defineProperty(navigator,'share',{configurable:true,value:x=>{window.__shared.push(x);return Promise.resolve();}});"}`;
-  const a = await D.openPage(pw, browser, engine, vp, "about:blank", errors, false, init);
+  const a = await D.openPage(pw, browser, engine, vp, "about:blank", errors, false, init); await B.join(a.context);
   await a.context.route(u => u.hostname === "127.0.0.1", r => r.continue());   /* our own two servers, past the drive's offline answers */
   await a.page.addInitScript(() => { window.DAWN_CHANNEL = 0; }); a.page.setDefaultTimeout(15000);
   a.init = init; await a.page.goto(url); return a;
 }
 /* A PHONE CALL: each page dies in turn, and the game goes on */
-const peek = X => X.page.evaluate(() => { const s = window.DawnUIApp.session(), n = s && s.session && s.session(); return n ? { seq: n.seq(), hash: n.hash(), up: s.link() === "connected" && n.status() === "ready" && !n.pending(), hold: s.holder(), seat: s.seat, hand: s.view().sides[s.seat].hand.map(c => c.name).join() } : null; });
+const peek = X => X.page.evaluate(() => { const s = window.DawnUIApp.session(), n = s && s.session && s.session(); return n ? { seq: n.seq(), hash: n.hash(), up: s.link() === "connected" && n.status() === "ready" && !n.pending(), hold: s.holder(), seat: s.seat, hand: s.view().sides[s.seat].hand.map(c => c.name).join(), via: s.channel() && s.channel().via() } : null; });
 async function level(A, B, ms){ let a, b; for(const end = Date.now() + (ms || 20000); Date.now() < end;){ [a, b] = await Promise.all([peek(A), peek(B)]); if(a && b && a.up && b.up && a.seq === b.seq) return a.hash === b.hash ? a : null; await A.page.waitForTimeout(150); } throw new Error("the phones never agreed: " + JSON.stringify([a, b])); }
 async function moves(A, B, n){ for(let i = 0; i < n; i++){ const at = await level(A, B), X = at.hold === 0 ? A : B; await X.page.evaluate(() => { const s = window.DawnUIApp.session(); s.submit(window.DawnSparring.act(s.state(), s.seat, { search: false })); }); await X.page.waitForTimeout(60); } return level(A, B); }
-async function calls(A, B, ok, R, base, link){
+async function calls(A, B, ok, R, base, link, WAY){
   const was = await moves(A, B, 6);
   const gone = X => X.page.waitForFunction(() => !document.querySelector('[data-b="waiting-link"]') && document.querySelector('[data-b="bout"]'), null, { timeout: 30000 });
   await A.page.reload(); let now = await level(A, B);
@@ -57,7 +77,7 @@ async function calls(A, B, ok, R, base, link){
   ok(await A.page.evaluate(() => document.querySelector(".stage") && !document.querySelector('[data-b="title"]')), "straight back to the table"); await A.shot("host-back");
   now = await moves(A, B, 4); ok(now.seq > was.seq, "and it plays on");
   /* the friend's phone closes the page; the host is told, and nothing is asked of it */
-  await B.page.close(); await A.see("waiting-link", 30000); await A.page.waitForTimeout(400);
+  await B.page.close(); await A.see("waiting-link", PIPE ? 45000 : 30000); await A.page.waitForTimeout(400);
   ok(/Waiting for/i.test(await A.text('[data-b="waiting-link"] h2')) && !(await A.page.locator(b_("reconnect")).count()), "the host reads who it waits for, with nothing to press but leave"); await A.shot("gone");
   const over = await A.page.evaluate(() => [...document.querySelectorAll('[data-b="waiting-link"] h2,[data-b="waiting-link"] p,[data-b="waiting-link"] button')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || e.scrollWidth > e.clientWidth + 1; }).length); ok(!over, "the panel fits");
   const kept = await peek(A), again = async u => { const p = await B.ctx.newPage(); await p.addInitScript(B.init); await p.addInitScript(() => { window.DAWN_CHANNEL = 0; }); p.setDefaultTimeout(15000); await p.goto(u); return p; };
@@ -68,15 +88,18 @@ async function calls(A, B, ok, R, base, link){
   const old = B.page; B.page = await again(link); now = await level(A, B); await gone(B); ok((await peek(B)).seat === 1 && !/join=/.test(B.page.url()), "the same link leads back to the same game", B.page.url());
   await old.waitForFunction(() => /another window/.test((document.querySelector('[data-b="waiting-link"] h2') || {}).textContent || "")); ok(true, "the older window says so"); await old.close();
   now = await moves(A, B, 4); ok(!!now, "and it plays on once more");
+  ok((await peek(A)).via === WAY && (await peek(B)).via === WAY, "still over the same way: " + WAY);
+  if(engine !== "chromium") return;
   /* the hosting phone sleeps: its page is frozen where it stands, the rendezvous forgets it, and then somebody picks it up again */
   const cdp = await A.ctx.newCDPSession(A.page); await cdp.send("Debugger.enable"); await cdp.send("Debugger.pause");   /* every timer and message of the page stops; its half of the line still looks open */ await R.down(); await R.up();
-  await B.see("waiting-link", 25000); ok(true, "a phone that sleeps is noticed without a word from it");
+  await B.see("waiting-link", PIPE ? 45000 : 25000); ok(true, "a phone that sleeps is noticed without a word from it");
   await cdp.send("Debugger.resume"); await cdp.send("Debugger.disable"); await level(A, B); await Promise.all([gone(A), gone(B)]); const end = await moves(A, B, 4); ok(end.seq > now.seq, "and it wakes into the same game");
 }
 async function run(browser, vp, web, R){
   const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };
+  const Bus = bus(), WAY = PIPE || !RTC ? "pipe" : "direct";
   const base = "http://127.0.0.1:" + web.address().port + "/play.html", port = await R.up(), open = [];
-  const go = async (u, clip) => { const a = await phone(browser, vp, u, port, errors, clip); open.push(a); const me = { ctx: a.context, init: a.init, page: a.page, tap: async x => { await me.page.locator(b_(x)).first().click(); await me.page.waitForTimeout(250); }, see: (x, ms) => me.page.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), text: q => me.page.locator(q).first().innerText(),
+  const go = async (u, clip) => { const a = await phone(browser, vp, u, port, errors, clip, Bus); open.push(a); const me = { ctx: a.context, init: a.init, page: a.page, tap: async x => { await me.page.locator(b_(x)).first().click(); await me.page.waitForTimeout(250); }, see: (x, ms) => me.page.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), text: q => me.page.locator(q).first().innerText(),
       shot: async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await me.page.screenshot({ path: path.join(shots, `link-${k}-${engine}-${vp[0]}.png`) }); } },
       fits: m => me.page.evaluate(() => [...document.querySelectorAll(".f9 h1,.f9 .h p,.f9 .codes b,.f9 button,.f3 h1,.f3 .hdr .sub")].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || r.top < -.5 || r.bottom > innerHeight + .5 || (e.tagName === "BUTTON" && r.height < 43.5) || e.scrollWidth > e.clientWidth + 1)).map(([e]) => e.textContent.slice(0, 40)).concat(
         (() => { const p = document.querySelector(".f9 .h p"), t = document.querySelector(".f9 .btns"); return p && t && p.getBoundingClientRect().bottom > t.getBoundingClientRect().top ? ["the words lie under the button"] : []; })())).then(o => ok(!o.length, m, o.join("; "))) }; return me; };
@@ -88,7 +111,7 @@ async function run(browser, vp, web, R){
     await A.fits("the host's wait fits"); await A.shot("host");
     await A.page.waitForFunction(() => window.DawnRoom); await A.page.waitForTimeout(600);
     await A.tap("share"); const link = await A.page.evaluate(() => (window.__shared[0] || {}).url);
-    ok(link === base + "?join=" + code, "the link is this page with the table in it", link);
+    ok(link.replace(/#k=[0-9a-f]{32}$/, "") === base + "?join=" + code && /#k=/.test(link), "the link is this page with the table in it", link);
     ok(/^(Sent|Link copied)/.test(await A.text(b_("share-said"))), "sending it is answered", await A.text(b_("share-said"))); await A.fits("the answer fits");
 
     /* the host is in Messages; the rendezvous lets go, and comes back */
@@ -100,14 +123,19 @@ async function run(browser, vp, web, R){
     ok(await B.page.evaluate(() => !localStorage.getItem("dawnblade.crescendo.last")), "the friend's phone is empty");
     ok((await B.text(".f3 .hdr .sub")).toUpperCase().includes("TABLE " + code), "the grid says who waits", await B.text(".f3 .hdr .sub")); await B.fits("the grid's words fit"); await B.shot("friend-grid");
     await B.tap("tile-viserai"); await B.tap("sit");
-    if(!RTC){ await B.see("waiting-guest"); ok(/Joining your friend/i.test(await B.text(".f9 h1")), "the friend's own wait"); await B.fits("the friend's wait fits"); await B.shot("friend-wait"); }
-    else { await Promise.all([A, B].map(X => X.see("pick-rock", 30000))); ok(true, "both phones are at the table");
-    ok(!/join=/.test(B.page.url()), "the link is spent", B.page.url());
+    if(WAY === "pipe"){ await B.see("waiting-guest"); ok(/Joining your friend/i.test(await B.text(".f9 h1")), "the friend's own wait"); await B.fits("the friend's wait fits"); await B.shot("friend-wait"); }
+    { const t0 = Date.now(); await Promise.all([A, B].map(X => X.see("pick-rock", 45000))); for(const X of [A, B]){ const hit = await X.page.evaluate(() => { const r = q => [...document.querySelectorAll(q)].map(e => [q, e.getBoundingClientRect()]), a = r('.f4 .seatpick .btn').concat(r('.f4 .coin'), r('.f4 .slab')), o = r('.f4 .namey>*').concat(r('.f4 .nameo>*'), r('.f4 .swap'), r('.f4 .hub'));
+      const f = document.querySelector('.f4 .face'), x = document.createRange(); x.selectNodeContents(f); const t = x.getBoundingClientRect(), c = document.querySelector('.f4 .coin').getBoundingClientRect();
+      return a.flatMap(([m, p], i) => o.concat(a.slice(i + 1)).filter(([, q]) => p.left < q.right - .5 && q.left < p.right - .5 && p.top < q.bottom - .5 && q.top < p.bottom - .5).map(([n]) => m + " on " + n)).concat(Math.abs(t.left + t.right - c.left - c.right) > 4 || Math.abs(t.top + t.bottom - c.top - c.bottom) > 8 ? ["the ? is off the coin's middle"] : []); }); ok(!hit.length, "the throw's buttons, coin and names stand clear of each other", hit.join("; ")); }
+    await B.shot("throw"); if(WAY === "pipe") console.log("      " + n + ": the friend waited " + ((Date.now() - t0) / 1000).toFixed(1) + " s for the pipe"); ok(true, "both phones are at the table");
+    ok(!/join=|#k=/.test(B.page.url()), "the link is spent, and its key", B.page.url());
     await A.tap("pick-rock"); await B.tap("pick-scissors"); await A.tap("pick-first");
     for(const X of [A, B]){ await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }
     const st = await Promise.all([A, B].map(X => X.page.evaluate(() => { const s = window.DawnUIApp.session(); return [s.seat, s.phase()]; })));
     ok(JSON.stringify(st) === '[[0,"playing"],[1,"playing"]]', "both play, a seat each", JSON.stringify(st)); await B.shot("friend-table");
-    await calls(A, B, ok, R, base, link); }
+    await calls(A, B, ok, R, base, link, WAY);
+    if(!LIVE){ const said = Bus.log.join("\n"); if(WAY === "direct") ok(Bus.log.every(x => /"k":"(up|hi)"/.test(x)), "nothing of the game crossed the server's channel", Bus.n + " messages");
+      else { ok(Bus.n > 20 && !/deckSeed|"t":|iyslander|viserai/.test(said) && !said.includes(link.slice(-32)), "what crossed can not be read"); console.log("      " + n + ": " + Bus.n + " messages, " + Math.round(said.length / 1024) + " KB, " + (await peek(A)).seq + " moves"); } } }
 
     const C = await go(base + "?join=" + code); await C.see("heroes"); await C.page.locator('.f3 [aria-label="Back"]').first().click(); await C.see("title");
     await C.page.waitForTimeout(300);
@@ -116,6 +144,9 @@ async function run(browser, vp, web, R){
     ok(/friend's table is not open/.test(await E.text(".f9 .h p")), "nobody home is said plainly", await E.text(".f9 .h p")); await E.fits("nobody home fits"); await E.shot("nobody");
     await E.tap("again"); await E.see("waiting-fail", 30000); ok(!(await E.page.locator(b_("waiting-phone")).count()), "Try again asks as the friend"); 
     await E.page.locator('.f9 [aria-label="Back"]').first().click(); await E.see("heroes"); ok(/ZZZZ/.test(await E.text(".f3 .hdr .sub")), "Back keeps the invitation");
+    /* a phone that can neither share nor copy: the address stands on a line of its own, whole, and nothing runs into it (J248) */
+    const N = await go(base + "?screen=f2&pace=0", "none"); await N.tap("mode-phones"); await N.tap("tile-fai"); await N.tap("sit"); await N.see("waiting-phone"); await N.page.waitForFunction(() => window.DawnRoom); await N.page.waitForTimeout(400); await N.tap("share");
+    ok(/^http\S+\?join=[A-Z0-9]{4}#k=[0-9a-f]{32}$/.test((await N.text(b_("share-url"))).trim()) && /Keep this page open/.test(await N.text(b_("share-said"))), "the bare address stands alone", await N.text(b_("share-said"))); await N.fits("and fits"); await N.shot("bare");
     const X = await go(base + "?join=nothing-here"); await X.see("title"); ok(true, "a broken link opens the title");
   } catch(e){ bad.push(n + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) if(!a.page.isClosed()) bad.push("   phone " + i + ": " + await a.page.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / ")).catch(() => "?")); }
   /* the browser itself logs a line for a socket the drive cut and for a table that is not there; the page's own errors still count */
@@ -123,10 +154,11 @@ async function run(browser, vp, web, R){
   for(const a of open) await a.context.close(); await R.down();
 }
 (async () => {
-  const browser = await D.launch(pw, engine), web = await site();
+  /* --live: the page's own supabase-js and a real socket, through this machine's proxy where it has one */
+  const via = LIVE && process.env.HTTPS_PROXY, browser = via && engine === "chromium" ? await pw.chromium.launch({ proxy: { server: via, bypass: "127.0.0.1,localhost" } }) : await D.launch(pw, engine), web = await site();
   { const c = await browser.newContext(), p = await c.newPage(); await p.goto("http://127.0.0.1:" + web.address().port + "/404.html"); RTC = await p.evaluate(CAN); await c.close();
-    if(!RTC) console.log("######## " + engine + " HERE HAS NO WEBRTC: the friend's screens are checked, the two phones meeting is NOT ########"); }
+    if(!RTC) console.log("      " + engine + " here has no WebRTC: the two phones meet over the second pipe"); }
   await Promise.all(VPS.map(vp => run(browser, vp, web, relay())));   /* side by side, a rendezvous each */
   await browser.close(); web.close();
-  bad.forEach(b => console.log("FAIL  " + b)); console.log((bad.length ? "FAIL" : "PASS") + "  " + engine + " link  " + good + " checks" + (bad.length ? ", " + bad.length + " failed" : "")); process.exit(bad.length ? 1 : 0);
+  bad.forEach(b => console.log("FAIL  " + b)); console.log((bad.length ? "FAIL" : "PASS") + "  " + engine + " link" + (LIVE ? " (the real channel)" : PIPE ? " (no direct line)" : "") + "  " + good + " checks" + (bad.length ? ", " + bad.length + " failed" : "")); process.exit(bad.length ? 1 : 0);
 })();

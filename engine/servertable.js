@@ -986,6 +986,24 @@ function supabaseTransport(config){
     };
     attempt();
     return () => { dead = true; if(retry) clearTimeout(retry); try { if(ch && client) client.removeChannel(ch); } catch(_){} };
+    },
+    /* A FRIENDS' GAME'S SECOND PIPE (v9.26, engine/pipe.js): the same broadcast, both ways and with no server in it. onState says "joined" | "lost"
+       (the library joins again by itself). A socket of its own each time: a phone that slept holds a dead one, and leaving one line never touches another.
+       Nothing is said while the channel is down: the library would send it as a web request instead, one by one and out of order. */
+    channel(topic, onPayload, onState){
+      let own = null, ch = null, up = false, dead = false, retry = null;
+      const attempt = () => { loadSupabase(config).then(lib => {
+        if(dead) return;
+        own = lib.createClient(base, config.key, {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "dawnblade-pipe"}});
+        ch = own.channel(topic, {config: {broadcast: {self: false}}});
+        ch.on("broadcast", {event: "frame"}, msg => { if(!dead) onPayload(msg && msg.payload); })
+          .subscribe(s => { if(dead) return; up = s === "SUBSCRIBED"; if(up) onState("joined"); else if(s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED") onState("lost"); });
+      }).catch(() => { if(!dead){ onState("lost"); retry = setTimeout(attempt, 5000); } }); };
+      attempt();
+      return {
+        send(payload){ if(up && !dead && ch) try { const p = ch.send({type: "broadcast", event: "frame", payload}); if(p && p.catch) p.catch(() => {}); } catch(_){} },
+        close(){ dead = true; clearTimeout(retry); try { if(own){ Promise.resolve(own.removeAllChannels()).catch(() => {}); if(own.realtime) own.realtime.disconnect(); } } catch(_){} }
+      };
     }
   };
 }

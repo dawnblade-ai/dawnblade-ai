@@ -33,7 +33,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
   `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). Not launched.
 - **THE VISUAL CHAPTER (user, 2026-12-22):** all effort goes to visuals, narration, settings, speed; AI and card work only on a player's report (`docs/ALPHA.md`).
 - **THE FRONT DOOR (v9.22):** both pages carry the same link card (`tools/icon.js` draws it; new picture = new `?v=`); a first visit and `ui/about.js` say what this is; `[UNCLEAR` in the inbox is a stranger's note (`test/ui-front.test.js`, `tools/ui-front-drive.js`).
-- **A FRIENDS' GAME COMES BACK (v9.25):** `ui/friend.js` keeps it (its slot holds `deckSeed`: never in a backup or a report), `room.js` `hold` redials, `net.js` HELLO `have` catches up; `docs/MULTIPLAYER.md` "B2 as built".
+- **A FRIENDS' GAME COMES BACK (v9.25):** `ui/friend.js` keeps it (its slot holds `deckSeed`: never in a backup or a report), `room.js` `hold` redials, `net.js` HELLO `have` catches up; no direct link = `engine/pipe.js`, the same frames sealed over the server's broadcast channel (the key is the link's `#k=`: never log, store or report it); `docs/MULTIPLAYER.md` "B2 as built", "B2b as built".
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
   plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
   answers only a query of its own (`?ui=classic`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
@@ -108,7 +108,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   not failures). Win counts are noisy (median ~3, up to ~10): a balance claim needs several seeds on both sides.
 - Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean). Trainer changes: `node tools/trainchaos.js`.
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
-  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-flow-drive.js`, `tools/ui-circuit-drive.js`, `tools/ui-result-drive.js`, `tools/ui-mat-drive.js` (29 phone sizes), `tools/ui-safe-drive.js` (the Home Screen icon's insets), `tools/ui-link-drive.js` (a friend's link, two real phones), `tools/ui-chaos.js` (play.html; Chromium +
+  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-flow-drive.js`, `tools/ui-circuit-drive.js`, `tools/ui-result-drive.js`, `tools/ui-mat-drive.js` (29 phone sizes), `tools/ui-safe-drive.js` (the Home Screen icon's insets), `tools/ui-link-drive.js` (a friend's link, two real phones; `--pipe` = no direct line), `tools/ui-chaos.js` (play.html; Chromium +
   WebKit at `/opt/pw-webkit`); `tools/page.js` (classic; `?title=0` skips the title). Deps: see QUEUE.md's handoff.
 
 ## Engine map (`engine/`)
@@ -124,7 +124,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 | `sparring.js` · `advisor.js` | the AI (`act`, `explain`) · the trainer's Coach's call (`advise`) |
 | `clock.js` | the rules of time, pure: a DECISION owns the rope; `playEntry`/`foldLog` a log with its seconds, `judge.defaultFor`, LAST LIGHT (docs/MULTIPLAYER.md) |
 | `invariants.js` · `report.js` | state judge (`check`, on every change) · JUDGE!! reports |
-| `local.js` `lobby.js` `room.js` `net.js` `wire.js` `hub.js` | alone / two phones (PeerJS) / sync / serialization / judge's third device |
+| `local.js` `lobby.js` `room.js` `pipe.js` `net.js` `wire.js` `hub.js` | alone / two phones (PeerJS, or the sealed second pipe) / sync / serialization / judge's third device |
 | `announce.js` · `cards.js` · `actions.js` | the announcer (`say`, `marks`, never naming the unseen) · card resolver · headless reference reducer |
 
 **Two boards.** The TABLE (`judge.js`, CR-exact, a person or the AI per seat) is what play.html plays. The TRAINER
