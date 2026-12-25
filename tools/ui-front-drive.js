@@ -65,7 +65,7 @@ async function size(browser, vp){
 
     /* a first game, to its end */
     await page.evaluate(() => localStorage.removeItem("dawnui.asked"));
-    const over = async () => { await page.evaluate(() => window.DawnUIApp.session().submit({ t: "concede" })); for(let i = 0; i < 80 && !(await page.$(b_("result-pad"))); i++){ await page.evaluate(() => { const c = document.querySelector('[data-b="continue"]'); if(c) c.click(); }); await page.waitForTimeout(120); } await see("result-pad"); await page.waitForTimeout(500); };
+    const over = async () => { await page.waitForFunction(() => !!window.DawnUIApp.session(), null, { timeout: 9000 }); await page.evaluate(() => window.DawnUIApp.session().submit({ t: "concede" })); for(let i = 0; i < 80 && !(await page.$(b_("result-pad"))); i++){ await page.evaluate(() => { const c = document.querySelector('[data-b="continue"]'); if(c) c.click(); }); await page.waitForTimeout(120); } await see("result-pad"); await page.waitForTimeout(500); };
     await page.goto(URL0 + "?hero=kayo&foe=kayo&seed=7&first=0&pace=0&search=0"); await page.waitForSelector(".bout"); await over();
     await look([b_("ask"), b_("review"), b_("new"), b_("leave"), b_("rematch")], "the result asks what was unclear, over nothing");
     const pap = await page.evaluate(() => { const r = document.querySelector(".pwrap").getBoundingClientRect(); return Math.round(r.height); });

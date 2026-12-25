@@ -1240,7 +1240,8 @@ async function runStates2(pw, browser, engine, vp, opts){
           want: Math.max(0, v.pend.total + DawnEffects.rxPumpTotal(v) - (DawnSparring.wallOf(v.sides[1]) + (v.sides[1].blockRx || []).reduce((t, l) => t + ((l && l.def) || 0), 0))) }; });
         ask(eq.shown === eq.want, `T7: HIT FOR ${eq.shown} != ${eq.want}`);
         /* the wall's WIDTH follows how many blockers stand in it (the mockup's one card; this deal's equipment joins it since v7.28): its x, y and height are compared */
-        await cmp("T7", "table-7-reaction.html", { part: { wall: "xyh" }, only: [...BASE, "pill", "attack", "wall", "blocker", "hit", "eq", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
+        /* the pill's WIDTH is its word's: "Reaction" beside a card since v9.21, "Reaction step" in the mockup (the word is asked above) */
+        await cmp("T7", "table-7-reaction.html", { part: { wall: "xyh", pill: "xyh" }, only: [...BASE, "pill", "attack", "wall", "blocker", "hit", "eq", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
           skip: { stack: "no opponent instant is on the stack in this deal's reaction step (the rail renders when one is)", "stack-card": "same" } });
       }
     }

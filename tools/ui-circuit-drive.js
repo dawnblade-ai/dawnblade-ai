@@ -224,8 +224,11 @@ async function fieldFlow(pw, browser, engine, vp){
     const seat = await page.evaluate(() => (document.querySelector('[data-b="slab"]') || {}).textContent || "");
     if (!/You chose/.test(seat) || !/Enigma goes first/.test(seat)) bad.push(`F4 seating "${seat}"`);
     await tapB(page, "shuffle"); await need('[data-b="bout"]', "F4 -> table");
+    await page.waitForFunction(() => !!window.DawnUIApp.session(), null, { timeout: 9000 });   /* the board paints a moment before the session is named (an effect) */
     const t = await page.evaluate(() => { const s = window.DawnUIApp.session(); return [s.heroKeys[0], s.heroKeys[1]]; });
     if (t[0] !== "kayo" || t[1] !== "enigma") bad.push("the field table is " + t.join(" vs "));
+    /* v9.22: a device's first three results ask "Was anything unclear?" in the plain line's place (tools/ui-front-drive.js holds that); this one has answered */
+    await page.evaluate(() => localStorage.setItem("dawnui.asked", "told"));
     await tapB(page, "hub-left"); await need('[data-b="row-concede"]', "menu"); await page.evaluate(() => document.querySelector('[data-b="row-concede"]').click());
     await page.waitForTimeout(150); await tapB(page, "concede"); await need('[data-b="continue"]', "concede -> KO", 12000); await tapB(page, "continue"); await need('[data-b="cap"]', "a loss: nothing earned, the plain line");
     const rec = await STORE(page);
