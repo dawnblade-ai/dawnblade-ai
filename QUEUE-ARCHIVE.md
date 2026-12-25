@@ -1,3 +1,22 @@
+## HANDOFF — START HERE (HANDOFF 206 — the clock in the engine, 2026-12-25, at v9.23)
+
+**MODEL: opus · EFFORT: high · NOW: B1, THE CLOCK IN THE ENGINE (`docs/MULTIPLAYER.md` sections 2.1 to 2.5, 2.9 and "B1 in detail" in section 6): `engine/clock.js`, a default for every kind of step, LAST LIGHT, thinking time kept on this phone. No network, nothing on the table yet.**
+- **Why opus high:** a default that does not move the game on, or an allowance that leaks a hand, is paid for in every later step (B2 to B12).
+- **START FROM the branch head of `claude/keen-fermi-dy8kzm`:** live main plus the DEPLOYED.json stamp for v9.23, which goes to main with your next release. If a permission check refuses the launch command, the user can allow it in that thread: make it your last call.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission." That covers a release that passed the full gate. It does NOT open multiplayer to the public (ruling, 2026-12-12). The user, 2026-12-25: no puzzles for now.
+- **1. First, the inbox:** `node tools/reports.js --status new`. The user may have answered the five questions (section 7 of the design); silence means the defaults.
+- **2. `engine/clock.js`, pure:** `allow(publicState)`, `step(clock, entry)`, `burn(clock)`, all numbers in one table (rope 75/45/30, 2 s free, two candles of 45, 15 minutes, LAST LIGHT under 30 s). A drill holds `allow` equal from both seats' views.
+- **3. `judge.defaultFor(g, seat)`:** one ORDINARY action, looped until the game waits on somebody else or on a new step. Read first: `judge.js:834` `autoAnswer` (it already answers some prompts), `:1112` `pendingOf`, `:6705` `moves`, and the kinds `test/speccensus.test.js` reaches.
+- **4. `{t: "timeout"}`** beside `concede` (`judge.js:331`, `:1175`, `:4624`), ending `how: "clock"`. A new `how` must be known to `result_record`'s CHECK (migrations 006, 007), `recEnd` in `server/referee.js`, the result screen and the receipts: grep `"concession"` for every place. LAST LIGHT is one new top-level key, so `WIRE_V` bumps and `invariants.js` and `view.js` must know it.
+- **5. The proof:** every hero with a seat that never answers ends by the third default, 0 refusals, 0 violations, and the fold is equal on both logs.
+- **If it is too big for one thread:** ship 2, 3 and 5 with nothing calling them; 4 and LAST LIGHT next.
+- **Then B2** (opus · high). `tools/ui-link-drive.js` is its bench: two contexts, the real PeerJS, a rendezvous it can take away. It passes on Chromium; WebKit in the container has no WebRTC, so only a real iPhone can say.
+- **Known and live, B2's:** a friends' game cannot come back once the HOST's phone has slept in the middle of it (`ui/session.js` `canRejoin` is the guest's only; a reload loses `deckSeed`). Since v9.23 the host's rendezvous id does come back (`engine/room.js` `reclaim`).
+
+**v9.23 ✅ LIVE (LB):** a friend's link opens the hero grid and seats them, on an empty phone too; the host's table survives leaving the page to send it; the search says what ends it; a swipe on a fading notice no longer turns the page (it was the page, in both engines, not the drive). Cold visits to the end of a second game at three sizes, read by eye: v9.19 to v9.22 undid nothing of each other. Livecheck passed; the server function matches. Gate on 3e1b183: 5757 tests, 5752 pass, 0 fail, 5 skipped; scenes and fairness clean; the link, front, flow and tune drives pass.
+- **Two reds, not hidden:** the flow drive's `rejoin` in Chromium failed twice under full load (`back-table` never appeared) and passed alone, in the whole modes section run beside two others, and in WebKit; the drive itself names a Chromium file:// storage loss there, which is the likely cause and not proved. `tools/twophone.js` (the classic board) ends in `PromptSheet` reading null, on v9.22 too: an old crash of the classic page, unscheduled.
+- **`ui/app.js` is 60.9 KB of its 61.4:** B5 and B6 must split it before they add to it.
+
 ## HANDOFF — START HERE (HANDOFF 205 — the look-back before multiplayer is built, 2026-12-25, at v9.22)
 
 **MODEL: opus · EFFORT: medium · NOW: THE LOOK-BACK over v9.19 to v9.22 (step LB of `docs/MULTIPLAYER.md` section 6), shipped as v9.23: settle what is unsettled, make the waiting screen tell the truth, and let a friend tap a link.**
