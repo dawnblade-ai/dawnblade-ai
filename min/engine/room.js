@@ -213,13 +213,13 @@ if(host)hostUp();else redial(0);
 function adopt(c){
 if(closed)return drop(c);
 const was=conn;attach(c);if(was&&was !==c)drop(was);
-clearTimeout(dialT);clearTimeout(helloT);dialT=helloT=null;calling=null;gap=T.dial;heard=Date.now();asked=0;beats=true;
+clearTimeout(dialT);clearTimeout(helloT);dialT=helloT=null;calling=null;gap=T.dial;wait=RECLAIM_MS;heard=Date.now();asked=0;beats=true;
 set("connected");
 }
 function beat(){
 if(closed)return;
-const now=Date.now(),slept=now - beat.at > T.beat * 2;beat.at=now;
-if(slept)return wake();
+const now=Date.now();if(now - beat.at > T.beat * 2)return wake();
+beat.at=now;
 if(!(conn&&conn.open)){if(status==="connected")lost();return;}
 if(asked?now - asked > T.wake:beats&&now - heard > T.quiet)return lost();
 word("?");
