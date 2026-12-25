@@ -3943,7 +3943,7 @@ function classifyClause(raw){
     return R([["pickPrompt", {zone:"hand", to:"banish",
       filter: Object.assign({}, filter, {arcGe: 1}),
       min:0, max:1, ctrSpend:"energy", playThisTurn:true,
-      title:"Banish a card — it costs its own arcane in energy"}]]);
+      title:"Banish a card? You pay energy equal to its arcane damage"}]]);
   }
   /* ---- "PUT A CARD FROM YOUR HAND INTO YOUR SOUL" (v4.01) ----------
      HALO OF ILLUMINATION — "Instant - {r}, destroy this: Put a card from

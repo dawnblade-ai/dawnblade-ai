@@ -423,6 +423,14 @@ html[data-band=compact] .stage.fl{--wm:92px}
 html[data-band=regular] .stage.fl{--wm:112px}
 html[data-band=tall] .stage.fl{--wm:132px}
 html[data-band=compact] .stage.fl .f1 .tag{display:none}
+/* THE FRONT DOOR (v9.22): a first visit is told what this is at every size; on a short phone the name gives up the room */
+.stage.fl .f1.fresh .tag{display:block;font-size:min(16px,3.9vw);line-height:21px}
+.stage.fl .f1.fresh .tag :is(b,span){display:block}
+.stage.fl .f1.fresh .tag b{font-weight:600;color:var(--ink-0)}
+html[data-band=compact] .stage.fl .f1.fresh{--wm:68px}
+html[data-band=compact] .stage.fl .f1.fresh .tag{display:block}
+html[data-band=compact] .stage.fl .f1.fresh .who .lab{display:none}
+@media (max-width:340px){.stage.fl .f1.fresh{--wm:70px}}
 
 /* ---- the router's own rules (ui/app.js) ---- */
 .stage.fl .scr{position:absolute;left:0;right:0;top:0;bottom:0}

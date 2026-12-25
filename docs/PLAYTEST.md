@@ -15,7 +15,7 @@ holds, keys, whole games, 375x548 title, menus and table) and files its verdict 
 re-measure that. Spend the round on what a script cannot judge: the lens.
 
 **Lenses** (the round names one):
-- **NEWBIE**: never played FaB. The first ten minutes, from a private tab.
+- **NEWBIE**: never played FaB. The first ten minutes, from a private tab, starting at the link itself: what its preview says, then the title.
 - **REGULAR**: knows FaB. One whole match to the end, then the Review.
 - **PRO**: plays competitively. The rules, the computer's mistakes, a card doing less or more than it prints.
 - **CRITIC**: a reviewer. The look, motion and sound of the first minute, against the best card games on a phone.
@@ -78,6 +78,10 @@ comes from the inbox (`node tools/reports.js show Jxx`), never from memory.
 End the round with one ranked list, worst first, one line each, with its Jxx. Put the FIXED answers above it.
 
 ## KNOWN NON-BUGS (do not file)
+
+**The first visit (v9.22)**
+- A first visit's title differs on purpose: two lines that say what this is, "What is this?" where the Circuit's link goes later, and "Have a save?" where the player ID goes later. Test it from a private tab.
+- "Was anything unclear?" shows after the first three finished games on a device, then never again, or never again once a note was sent. A note from there starts `[UNCLEAR`.
 
 **The tutorial's tips**
 - A tip about a choice does not come up when the choice was already made before the notices ended; it waits for the next such moment. The foe standing still under an open tip, menu or life pad is the design (tables played alone only).

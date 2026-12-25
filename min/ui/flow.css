@@ -424,6 +424,14 @@ html[data-band=regular] .stage.fl{--wm:112px}
 html[data-band=tall] .stage.fl{--wm:132px}
 html[data-band=compact] .stage.fl .f1 .tag{display:none}
 
+.stage.fl .f1.fresh .tag{display:block;font-size:min(16px,3.9vw);line-height:21px}
+.stage.fl .f1.fresh .tag :is(b,span){display:block}
+.stage.fl .f1.fresh .tag b{font-weight:600;color:var(--ink-0)}
+html[data-band=compact] .stage.fl .f1.fresh{--wm:68px}
+html[data-band=compact] .stage.fl .f1.fresh .tag{display:block}
+html[data-band=compact] .stage.fl .f1.fresh .who .lab{display:none}
+@media (max-width:340px){.stage.fl .f1.fresh{--wm:70px}}
+
 
 .stage.fl .scr{position:absolute;left:0;right:0;top:0;bottom:0}
 

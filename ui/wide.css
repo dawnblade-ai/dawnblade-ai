@@ -35,6 +35,8 @@
   .stage.fl .f1 .sunglow{left:calc(var(--col) + var(--wm)*1.72 - 146px);top:calc(50% - var(--wm)*1.45 - 146px)}
   .stage.fl .f1 .tag{padding:14px 0 0 var(--col);font-size:18px;display:block}
   html[data-band] .stage.fl .f1 .tag{display:block}
+  .stage.fl .f1.fresh .tag{font-size:19px;line-height:26px}
+  html[data-band] .stage.fl .f1.fresh{--wm:clamp(112px,calc(var(--vh)*.2),176px)}
   .stage.fl .f1 .band{position:static;flex:none;min-height:0;height:0;margin:0}
   .stage.fl .f1 .band .artband{left:max(38%,calc(var(--col) + 330px));right:var(--out-r);top:var(--out-t)!important;bottom:var(--out-b)!important;background-image:var(--big),var(--art)!important;background-size:auto 230%!important;background-position:50% 21.5%!important;
     -webkit-mask-image:linear-gradient(to right,transparent,#000 34%);mask-image:linear-gradient(to right,transparent,#000 34%);z-index:0}
@@ -82,6 +84,7 @@
   html[data-band] .stage.fl .f4 :is(.nameo,.namey) b{font-size:clamp(56px,7vw,92px);line-height:.92}
   .stage.fl .f4 .swap{top:24px!important;bottom:auto!important;right:max(40px,5vw)!important}
   .stage.fl .f4 .swap.low{right:auto!important;left:max(40px,5vw)}
+  .stage.fl .f4 [data-b="sit-label"]{left:50%!important;right:auto!important;top:28px!important;transform:translateX(-50%);padding:9px 16px;border-radius:18px;background:rgba(10,14,16,.74);white-space:nowrap}   /* J238: on the seam, clear of both corners' buttons */
   html[data-band] .stage.fl .f4 .coin{width:112px;height:112px;margin:-56px 0 0 -56px;top:44%}
   html[data-band] .stage.fl .f4 .coin .face{width:72px;height:72px}
   html[data-band] .stage.fl .f4 .slab{left:50%;width:360px;margin-left:-180px;top:calc(44% + 76px);text-align:center;padding:9px 0 0;background:linear-gradient(to right,transparent,rgba(0,0,0,.82) 24% 76%,transparent)}

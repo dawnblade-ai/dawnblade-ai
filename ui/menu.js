@@ -19,7 +19,7 @@ function Switch(p){ return F().Switch(p); }
    F8 Menu (+ JUDGE!!, concede, the game log). `variant:"title"` shows only Sound, Speed and the tutorial tips.
    ============================================================ */
 function Menu(p){
-  var st = useState(p.view || "menu"), view = st[0], setView = st[1];
+  var st = useState(p.view || "menu"), view = st[0], setView = st[1], ask = view === "ask", home = p.view === "ask";
   var came = P.useRef(view); if(came.current !== view) came.current = null;   /* the sheet springs up once, as the menu opens; a page inside it just changes (ui/feel.css) */
   var aud = root.DawnUIAudio, snd = useState(aud ? !aud.muted() : true), sound = snd[0], setSound = snd[1];
   var sp = useState(store(F().K_SPEED) || "standard"), speed = sp[0], setSpeed = sp[1];
@@ -50,6 +50,10 @@ function Menu(p){
   var sg = useState("idle"), sending = sg[0], setSending = sg[1];   /* idle | sending | sent | failed */
   var rf = useState(""), ref = rf[0], setRef = rf[1];
   var KIND_LABEL = {rules: "Rules", ai: "The AI", screen: "Screen", other: "Other"};
+  /* WHAT WAS UNCLEAR (the front door, v9.22): the same sheet and the same inbox, asked of someone who has just arrived. What they tap goes in front of
+     their words (the inbox's own four kinds are for faults), so a tap alone is already an answer; nothing is sent until there is one */
+  var ab = useState(null), topic = ab[0], setTopic = ab[1];
+  var asked = function(){ return ask ? "[UNCLEAR" + (topic ? " \u00b7 " + topic : "") + "] " + text : text; }, blank = ask && !topic && !text.trim();
   var reportOf = function(){
     var s = p.session, R = root.DawnReport, w = root;
     if(!R || (table && !s)) return null;
@@ -57,7 +61,7 @@ function Menu(p){
        needs the phone's box and the page, not a game). At a table the screen rides along too. */
     var vp = w.DawnUIBoot && w.DawnUIBoot.viewport ? w.DawnUIBoot.viewport() : null;
     var client = Object.assign({ua: (w.navigator && w.navigator.userAgent || "").slice(0, 200), dpr: w.devicePixelRatio || 1}, vp);
-    var ctx = {note: text, kind: kind, page: "play", source: "crescendo", mySeat: s ? s.seat : null, appVer: root.APP_VER, dataVer: root.DATA_VER, hero: s && s.heroKeys && s.heroKeys[0],
+    var ctx = {note: asked(), kind: ask ? "other" : kind, page: "play", source: "crescendo", mySeat: s ? s.seat : null, appVer: root.APP_VER, dataVer: root.DATA_VER, hero: s && s.heroKeys && s.heroKeys[0],
       client: client, screen: {name: s ? "table" : (p.screen || "title"), w: vp && vp.w, h: vp && vp.h, band: vp && vp.band, dpr: client.dpr, sw: w.screen && w.screen.width, sh: w.screen && w.screen.height},
       replay: s && typeof s.replay === "function" ? s.replay() : null, hash: s && root.DawnWire && root.DawnWire.hash ? root.DawnWire.hash(s.state()) : null,
       events: s && typeof s.events === "function" ? s.events().map(function(e){ return {t: e.t, reason: e.reason}; }) : []};
@@ -81,7 +85,7 @@ function Menu(p){
   var why = function(e){ var d = e && e.detail ? " (" + e.detail + ")" : ""; return (SEND_WHY[e && e.why] || SEND_WHY.unavailable) + d; };
   var REPORT_MS = 15000;
   var send = function(){
-    if(sending === "sending") return;
+    if(sending === "sending" || blank) return;
     var b = reportOf(), ST = root.DawnServerTable;
     if(!b){ setSending("failed"); setMsg("The judge could not be reached."); return; }
     if(!ST || !ST.sendReport){ setSending("failed"); setMsg(SEND_WHY.unavailable); return; }
@@ -90,10 +94,10 @@ function Menu(p){
     var settled = false, guard = root.setTimeout(function(){ if(settled) return; settled = true; setSending("failed"); setMsg(why({why: "unavailable", detail: "no answer in " + Math.round(REPORT_MS / 1000) + " s"})); }, REPORT_MS + 2000);
     ST.sendReport({transport: ST.defaultTransport(root.SERVER_TABLE), report: rep, timeoutMs: REPORT_MS}).then(function(r){
       if(settled) return; settled = true; root.clearTimeout(guard);
-      setRef(r.ref); setSending("sent"); setMsg("Sent \u00b7 reference " + r.ref);
+      setRef(r.ref); setSending("sent"); if(ask && p.onTold) p.onTold(); setMsg("Sent \u00b7 reference " + r.ref);
     }, function(e){ if(settled) return; settled = true; root.clearTimeout(guard); setSending("failed"); setMsg(why(e)); });
   };
-  var another = function(){ setText(""); setKind(null); setRef(""); setSending("idle"); setMsg(""); };
+  var another = function(){ setText(""); setKind(null); setTopic(null); setRef(""); setSending("idle"); setMsg(""); };
   /* THE JUDGE NOTICED (v7.26): what the engine itself flagged this game — the AI's refused plays, a stall, a broken-state invariant
      now — is counted on the JUDGE!! row, so a tester knows a report would carry it (the report always does: events and invariantsNow) */
   var noticed = (function(){
@@ -106,7 +110,7 @@ function Menu(p){
   var judgeRow = html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : table ? null : html`<small>Something wrong on this screen? Tell the judge</small>`}</span><${Ico} n="next"/></button>`;
   /* ESCAPE (J228) steps back the way the page's own Back does: a page inside the menu to the menu, the menu to the game. It hears the key first, so nothing under it moves */
   var esc = P.useRef(null);   /* re-set on every draw: a key right behind a tap must not act on the page before */
-  esc.current = function(){ if(view === "menu" || view === "full" || sending === "sent") p.onClose(); else setView("menu"); };
+  esc.current = function(){ if(view === "menu" || view === "full" || home || sending === "sent") p.onClose(); else setView("menu"); };
   P.useEffect(function(){
     var k = function(e){ if(e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); esc.current(); };
     root.addEventListener("keydown", k, true); return function(){ root.removeEventListener("keydown", k, true); };
@@ -131,21 +135,21 @@ function Menu(p){
           ${tipRows()}
           ${judgeRow}
           ${p.again ? html`<button class="mrow" data-tap data-b="row-again" onClick=${p.again.back}><${Ico} n="back"/><span class="t">Back to the review<small>A second try is not kept in your record</small></span></button>` : html`<button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>`}` : null}
-        ${table ? null : html`${tipRows()}${judgeRow}`}
+        ${table ? null : html`${tipRows()}${judgeRow}${p.onAbout ? html`<button class="mrow" data-tap data-b="row-about" onClick=${p.onAbout}><${Ico} n="heart"/><span class="t">About Dawnblade<small>What it is, and a link for a friend</small></span><${Ico} n="next"/></button>` : null}`}
         <div class="about" data-b="about"><${F().Alpha} b="alpha-menu"/><p>${F().NOTICE}</p></div>
       </div></div>` : null}
     ${view === "rules" ? html`<${root.DawnUILearn.Rules} bare=${true} onClose=${function(){ setView("menu"); }}/>` : null}
     ${view === "tune" ? html`<${root.DawnUITune.Page} director=${p.director} onBack=${function(){ setView("menu"); }} onClose=${p.onClose}/>` : null}
     ${view === "full" ? html`<${root.DawnUIFull.Steps} table=${table} net=${net} backup=${function(){ var S = root.DawnUISelect; return !!(S && root.DawnUIBackup) && S.backup() !== false; }} onClose=${p.onClose}/>` : null}
-    ${view === "report" ? html`<div class="sheet mn" data-b="report-sheet">
-      <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span></div>
-      <div class="rp"><p>${sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : (table ? "Tell the judge what looked wrong. The whole board and the game so far go with your note." : "Tell the judge what looked wrong. This screen and its size go with your note.")}</p>
-        <div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules", "ai", "screen", "other"].map(function(k){ return html`<button class=${kind === k ? "on" : ""} role="radio" aria-checked=${kind === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"kind-" + k} onClick=${function(){ setKind(kind === k ? null : k); }}>${KIND_LABEL[k]}</button>`; })}</div>
-        <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending === "sent" || sending === "sending"} placeholder="What looked wrong?" value=${text} onInput=${function(e){ setText(e.target.value); }} onFocus=${function(e){ var t = e.target; root.setTimeout(function(){ t.scrollIntoView({block: "nearest"}); }, 350); }}></textarea>
-        <div class="meta"><span class=${"lab" + (sending === "sent" ? " ok" : sending === "failed" ? " bad" : "")} data-b="report-msg" role="status">${msg || (table ? "The board is attached" : "The screen is attached")}</span></div></div>
-      ${sending === "sent" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-another" onClick=${another}>Another</button><button class="btn" style="flex:1" data-tap data-b="report-done" onClick=${p.onClose}>${table ? "Back to the game" : "Done"}</button></div>`
-        : sending === "failed" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
-        : html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-cancel" onClick=${function(){ setView("menu"); }}>Cancel</button><button class=${"btn" + (sending === "sending" ? " dis" : "")} style="flex:1" disabled=${sending === "sending"} data-tap data-b="report-send" onClick=${send}>${sending === "sending" ? "Sending\u2026" : "Send to the judge"}</button></div>`}</div>` : null}
+    ${view === "report" || ask ? html`<div class="sheet mn" data-b="report-sheet">
+      <div class="mh"><h2>${ask ? "What was unclear?" : "Report a problem"}</h2>${ask ? null : html`<span class="chip br">JUDGE!!</span>`}</div>
+      <div class="rp"><p>${ask ? (sending === "sent" ? "Thank you. Every one of these is read." : table ? "Tell us in your own words, or just tap one. The game you played goes with it, so we can see what you saw. No name is attached." : "Tell us in your own words, or just tap one. No name is attached.") : sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : (table ? "Tell the judge what looked wrong. The whole board and the game so far go with your note." : "Tell the judge what looked wrong. This screen and its size go with your note.")}</p>
+        ${ask ? html`<div class="seg kd tp" role="radiogroup" aria-label="What was unclear">${["What to do", "A card", "A word", "A button"].map(function(k){ return html`<button class=${topic === k ? "on" : ""} role="radio" aria-checked=${topic === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"topic-" + k.split(" ").pop()} onClick=${function(){ setTopic(topic === k ? null : k); }}>${k}</button>`; })}</div>` : html`<div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules", "ai", "screen", "other"].map(function(k){ return html`<button class=${kind === k ? "on" : ""} role="radio" aria-checked=${kind === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"kind-" + k} onClick=${function(){ setKind(kind === k ? null : k); }}>${KIND_LABEL[k]}</button>`; })}</div>`}
+        <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending === "sent" || sending === "sending"} placeholder=${ask ? "I did not understand\u2026" : "What looked wrong?"} value=${text} onInput=${function(e){ setText(e.target.value); }} onFocus=${function(e){ var t = e.target; root.setTimeout(function(){ t.scrollIntoView({block: "nearest"}); }, 350); }}></textarea>
+        <div class="meta"><span class=${"lab" + (sending === "sent" ? " ok" : sending === "failed" ? " bad" : "")} data-b="report-msg" role="status">${msg || (ask ? "" : table ? "The board is attached" : "The screen is attached")}</span></div></div>
+      ${sending === "sent" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-another" onClick=${another}>Another</button><button class="btn" style="flex:1" data-tap data-b="report-done" onClick=${p.onClose}>${table && !ask ? "Back to the game" : "Done"}</button></div>`
+        : sending === "failed" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ if(home) p.onClose(); else setView("menu"); }}><${Ico} n="back"/></button><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
+        : html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-cancel" onClick=${function(){ if(home) p.onClose(); else setView("menu"); }}>Cancel</button><button class=${"btn" + (sending === "sending" || blank ? " dis" : "")} style="flex:1" disabled=${sending === "sending" || blank} data-tap data-b="report-send" onClick=${send}>${sending === "sending" ? "Sending\u2026" : ask ? "Send" : "Send to the judge"}</button></div>`}</div>` : null}
     ${view === "concede" ? html`<div class="sheet mn" data-b="concede-sheet">
       <div class="mh"><h2>Concede this game?</h2></div>
       <div class="cf"><p>${p.daily ? html`Your opponent wins. <b>This counts as today\u2019s official try.</b>` : "Your opponent wins and you leave the table. At a ranked table this counts as a loss."}</p></div>

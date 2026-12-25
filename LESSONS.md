@@ -15563,3 +15563,17 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **One Escape, and the browser's order decides.** The sheets with an Escape of their own call `preventDefault`; the app's listener looks a tick later, so it never presses twice. "Nearest" is the reader, a scrim, then
   the LAST Back in the page (a sheet lies after the screen it covers).
 - **A hit area can grow without moving anything:** `::after` with negative insets, over its neighbours by `z-index`, measured with `elementFromPoint` down the line (`tools/ui-flow-drive.js --only select`).
+
+## The front door (2026-12-25, v9.22; `ui/about.js`, `test/ui-front.test.js`, `tools/ui-front-drive.js`)
+
+- **People share the address bar, not the address.** The card tags stood on `index.html` for a year; that page redirects, so the link a player copies is `play.html`, which had none. Ask what is in the bar after the first
+  second, and put the card there too. One drill holds the two pages' tags equal.
+- **A page that switches on "is there a query" is broken by the first app that adds one.** Facebook, Reddit and mail tools append `?fbclid=`, `?utm_source=`. `index.html` read any query as "the classic board, please", so
+  a stranger from Facebook got the old game. Name the queries you answer; everything else is a plain visit.
+- **A preview picture is cut to a square by half the messengers and dropped by some over about 300 KB.** The name and the line stand inside the middle 630 px, JPEG at 93 KB (the PNG was 670), and its address carries `?v=`,
+  because messengers keep a picture by its address.
+- **The loading line is also the failure notice.** The app removes it as it starts, so a last inline script that still finds it knows the app never came. It was proved by accident the same hour: a duplicate `const` in
+  `ui/app.js` stopped the page, and the page said so. That script is written in old JavaScript on purpose: it must be read by the browser that could not read the rest.
+- **Ask a stranger where they already are, in the place of a line that says nothing.** "Was anything unclear? Tell us" took the slot of "Run it back?" on the result, so it cost no pixel; a tap alone is a full answer.
+- **A 44 px hit area does not need 44 px of layout:** negative margins give the row back (`.cap.ask`).
+- **WebKit in this container starts a blurred sheet's slide about 0.4 s late** (`getAnimations()` says running at time 0). The menu does it too: it is the software painter, not the page. Look again until clean, with a limit.

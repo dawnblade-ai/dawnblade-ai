@@ -50,6 +50,8 @@ filter:drop-shadow(0 4px 0 rgba(0,0,0,.72)) drop-shadow(0 2px 14px rgba(0,0,0,.5
 .stage.fl .f7 .rescol .plate{position:relative;left:auto;right:auto;flex:none;margin:0 var(--gut);width:auto;min-height:118px;padding:10px 14px}
 .stage.fl .f7 .rescol .plate.beats{min-height:0}
 .stage.fl .f7 .rescol .cap{flex:none;text-align:center;font:var(--t-small);color:var(--ink-1)}
+.stage.fl .f7 .rescol .cap.ask{height:44px;margin:-8px auto;padding:0 18px;color:var(--ink-1)}
+.stage.fl .f7 .rescol .cap.ask b{color:var(--brass-hi);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .stage.fl .f7 .acts2{position:relative;z-index:1;flex:none;padding:0 var(--gut) 14px}
 .stage.fl .f7 .acts2 .row{display:flex;gap:10px;margin-bottom:12px}
 .stage.fl .f7 .acts2 .row .btn{flex:1;min-width:0;padding:0 10px}

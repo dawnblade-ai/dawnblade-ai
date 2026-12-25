@@ -1,3 +1,15 @@
+## v9.22 — the front door
+
+What a person sees who was sent a link and has never heard of Dawnblade. No rule, card or decision of the computer changed.
+
+- **A shared link shows what it is.** The picture is new, and the page people really copy from their address bar (`play.html`) now has one: before, it showed nothing.
+- **A link opens the game from any app.** Facebook and others add their own mark to a link they pass on, and with it the front page opened the old classic board. It opens the game now.
+- **The first visit says what this is** in two lines, on every screen size (a short phone and a tablet said nothing at all). A new device is asked "Have a save?" where it used to show a made-up player ID.
+- **"What is this?"** on a first visit, and Settings > About Dawnblade after that: what you get, what it costs (nothing), where to start, and a button that sends the link to a friend.
+- **"Was anything unclear? Tell us."** After each of your first three games, in the place of "Run it back?". One tap is enough of an answer, the game you played goes with it, and once you have told us it stops asking.
+- **If the game cannot start, it says so.** A blocked library or a very old browser used to leave "Shuffling up the decks…" on the screen for good. A second source for the library is tried first.
+- **From the tester:** on a computer the "Tutorial" label no longer lies under "Click to change" (J238); Blaze's sheet says "You pay energy equal to its arcane damage" (J239); Viserai's asks "Turn over to Viserai, Between Worlds?" and says what that changes and what it does not (J240).
+
 ## v9.21 — plain words
 
 The last walk through the game before strangers see it. No rule, card or decision of the computer changed.

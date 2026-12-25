@@ -46,11 +46,11 @@ async function wide(b, vp){
   const errors = [], n = vp[0] + "x" + vp[1], two = vp[0] >= 900, { page } = await D.openPage(pw, b, "chromium", vp, "file://" + D.PLAY + "?pace=0", errors, true, null);
   const click = x => page.evaluate(x => document.querySelector(`[data-b="${x}"]`).click(), x), mid = q => Math.abs((q.x + q.r) / 2 - vp[0] / 2);
   await page.waitForSelector('[data-b="play"]'); await page.waitForTimeout(700);
-  let R = await box(page, { gear: '[data-b="gear"]', full: '[data-b="full"]', id: '[data-b="who-chip"]', badge: ".f1 .alpha", tut: '[data-b="lead-tut"]', play: '[data-b="play"]', circuit: '[data-b="circuit"]', multi: '[data-b="multi"]', rules: '[data-b="rules"]', name: ".f1 .band .who b", art: ".f1 .artband", mark: ".f1 .wm" });
-  apart(R, ["gear", "full", "id", "badge", "tut", "play", "circuit", "multi", "rules", "name"], vp, "wide " + n + ": the title's buttons and names stand apart");
+  let R = await box(page, { gear: '[data-b="gear"]', full: '[data-b="full"]', id: '[data-b="who-chip"]', badge: ".f1 .alpha", tut: '[data-b="lead-tut"]', play: '[data-b="play"]', about: '[data-b="about"]', multi: '[data-b="multi"]', rules: '[data-b="rules"]', name: ".f1 .band .who b", art: ".f1 .artband", mark: ".f1 .wm" });
+  apart(R, ["gear", "full", "id", "badge", "tut", "play", "about", "multi", "rules", "name"], vp, "wide " + n + ": the title's buttons and names stand apart");
   if(two) ok(R.name.x > R.tut.r + 40 && R.mark.x < R.tut.r && R.art.r >= vp[0] - 1 && R.art.h >= vp[1] - 1 && R.tut.w < vp[0] / 2, "wide " + n + ": the title is words on the left, the hero on the right, top to bottom");
   /* the buttons a hand must reach are on top of the art */
-  const hit = await page.evaluate(() => ["gear", "full", "lead-tut", "play", "circuit", "multi", "rules"].filter(k => { const e = document.querySelector(`[data-b="${k}"]`), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(t && (e === t || e.contains(t))); }));
+  const hit = await page.evaluate(() => ["gear", "full", "lead-tut", "play", "about", "multi", "rules"].filter(k => { const e = document.querySelector(`[data-b="${k}"]`), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(t && (e === t || e.contains(t))); }));
   ok(!hit.length, "wide " + n + ": every title button takes the click" + (hit.length ? " (covered: " + hit + ")" : ""));
   for(const [k, s, w] of [["gear", '[data-b="menu-sheet"]', 560], ["rules", '[data-b="rules-sheet"]', 720]]){
     await click(k); await page.waitForTimeout(500); const q = (await box(page, { q: s })).q;

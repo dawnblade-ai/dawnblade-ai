@@ -12592,9 +12592,9 @@ function beginEndPhase(game, seat, db){
     n = Object.assign({}, n, {promptQ: [...(n.promptQ || []), {
       tag: "modal", side: i, src: b.heroRec.n,
       options: [{label: "Stay " + b.heroRec.n, ops: []},
-                {label: "Traverse to " + to.n, ops: [["traverse", {from: b.heroRec.n}]]}],
-      title: b.heroRec.n + " — traverse?",
-      hint: "A " + b.endTraverse + " was created or activated this turn. Life, deck and arena stay as they are."}]});
+                {label: "Turn over to " + to.n, ops: [["traverse", {from: b.heroRec.n}]]}],
+      title: "Turn over to " + to.n + "?",
+      hint: "Your hero has two sides (the rules call this traverse). You keep your life, your cards and everything in play; only the hero's own text changes."}]});
     fired.push("traverse");
   }
 

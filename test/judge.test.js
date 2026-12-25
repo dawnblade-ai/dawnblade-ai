@@ -1774,6 +1774,7 @@ test("the second-person debt in the shared semantics does not grow", () => {
     ["PROMPT", " The effect happens if the card you spend has ", 1],
     ["PROMPT", "The card is shown and stays in your hand.", 1],
     ["PROMPT", "You don't have to.", 1],   /* MAY (v9.21): the first words of every sheet that may be refused */
+    ["PROMPT", "Your hero has two sides", 1],   /* v9.22 (J240): the traverse sheet, asked of the hero's own player */
     ["REFUSAL", " targets an attack you control \u2014 none is on the chain", 1],
     ["REFUSAL", " targets an attack you control \u2014 ", 1],
     ["REFUSAL", ": you control nothing it can target", 1],

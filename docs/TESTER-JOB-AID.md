@@ -70,6 +70,9 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 60 | (v9.20, your J233) Play **Blaze** and gain some energy. Then tap her ability. | A chip beside your gold diamond says how much **energy** she has. The sheet says what each card costs and what will be left, and the button says how much it spends. Playing against Blaze, you see hers too. | v9.20 |
 | 61 | (v9.20) If you have a computer or an iPad near you: open the game there and walk from the title to the first turn. | The title is a poster with your hero on the right, the heroes are tall portraits, and the sit-down has you on the left and them on the right. Nothing looks like a stretched phone. | v9.20 |
 | 62 | (v9.21) Play any two games and read every sheet that asks you something. | Each question makes sense without knowing the rulebook, and the buttons say what will happen. When you may say no, it says "You don't have to." Tell me any sentence you had to read twice. | v9.21 |
+| 63 | (v9.22) **Send the link to someone** (or to yourself) in Messages, and in WhatsApp or Discord if you use them. Send it once from the address bar while you are on the title. | A picture shows under the link: DAWNBLADE, a sword, a sun, two hands of cards, and "Play Flesh and Blood against the computer". An old chat may keep the old picture; a new message shows the new one. |  v9.22 |
+| 64 | (v9.22) Open the game in a **private tab**. Read the first screen, tap **What is this?**, then **Send it to a friend**. | You would know what it is without anyone telling you. The phone's own share sheet opens with the link. | v9.22 |
+| 65 | (v9.22) In that same private tab, concede a game and tap **Tell us** under the score sheet. Tap one word and send. | It says thank you, and the question does not come back after the next game. | v9.22 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -77,6 +80,10 @@ That's all. You never need to pick between options or read code: the CEO decides
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **The front door (v9.22, 2026-12-25)** — a first visit shows "What is this?" where the Circuit's link is later, and "Have a save?" where your ID is later. The first three games on a device end with "Was anything unclear?".
+  The picture under a shared link is our own drawing, not the game's card art, because a picture that travels without us should not look like an official one. CEO default, you may overrule.
+- **Who sees it first (2026-12-25)** — my advice is three to five people you know, one at a time, before any group or public post. Ready-made messages are in `docs/ALPHA-ANNOUNCE.md`. Nothing is posted for you.
 
 - **The wide window (v9.20, 2026-12-25)** — on a computer you sit on the left and they on the right, the same way round as in the match. Settings and lists stay a narrow column in the middle, because long lines are hard to read.
   The art is the hero's card painting, enlarged. CEO default, you may overrule (the other choice: the phone's layout, centred, with empty sides).

@@ -236,9 +236,11 @@ function findOpponent(deps, hooks){
 function Title(p){
   var last = readLast(), key = last && catalog.byKey(last.hero) ? last.hero : (catalog.list()[0] || {}).k, h = catalog.byKey(key);
   /* THE FIRST FIVE MINUTES (P15): a player who has never sat at a table (no last choice, nothing to resume or rejoin) is led into the
-     Tutorial; Single player steps down beside it, and Multiplayer takes the Tutorial's link (the same two buttons, the same three links) */
+     Tutorial; Single player steps down beside it, and Multiplayer takes the Tutorial's link (the same two buttons, the same three links).
+     THE FRONT DOOR (v9.22): that player was sent a link, so the line under the name says what this is, the Circuit's link is "What is this?"
+     (ui/about.js), and the chip that would show a made-up ID asks the one thing it is good for on a new device */
   var fresh = !last && !p.resume && !p.back;
-  return html`<div class="scr f1" data-b="title">
+  return html`<div class=${"scr f1" + (fresh ? " fresh" : "")} data-b="title">
     <div class="bg"><div class="sunglow"></div><div class="sun"></div>
       <svg class="rays" viewBox="-210 -210 420 420" aria-hidden="true"><g stroke="#F2C66E" stroke-width="1.2" stroke-linecap="round" opacity=".55"><path d="M0 -96V-196M0 96V196M68 -68L138 -138M-68 -68L-138 -138M68 68L138 138M-68 68L-138 138"/><path d="M37 -89L75 -181M-37 -89L-75 -181M89 -37L181 -75M-89 -37L-181 -75M89 37L181 75M-89 37L-181 75M37 89L75 181M-37 89L-75 181" opacity=".5"/></g><circle r="88" fill="none" stroke="#D8A23E" stroke-opacity=".35" stroke-width="1.2"/></svg></div>
     <div class="frame">
@@ -249,15 +251,15 @@ function Title(p){
           <path d="M49 8H356L386 11L356 14H49Z" fill="url(#bl)"/><path d="M52 11H352" stroke="#0A0E10" stroke-opacity=".28" stroke-width=".9"/><path d="M49 8H356L386 11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".7"/>
           <path d="M386 4.5L387.6 9.4L392.5 11L387.6 12.6L386 17.5L384.4 12.6L379.5 11L384.4 9.4Z" fill="#F2C66E"/></svg>
         <div class="wm w2">Blade</div></div>
-      <p class="tag">Flesh and Blood practice. Ready-made decks, your hero.</p>
+      ${fresh ? html`<p class="tag" data-b="what"><b>Play the card game Flesh and Blood</b><span>against the computer. Free, nothing to install.</span></p>` : html`<p class="tag">Flesh and Blood practice. Ready-made decks, your hero.</p>`}
       <div class="band">
         <button class="artband hero" aria-label="Change your hero" data-tap data-b="band" onClick=${p.onHero} style=${"top:0;bottom:0;background-size:132% auto;background-position:50% 23%;" + pic(catalog.art(key)) + bg(catalog.art(key))}></button>
         <div class="shade"></div><div class="who"><span class="lab" style="color:var(--ink-1)">Your hero</span><b>${h ? firstName(h.n) : ""}</b></div>
-        ${p.who ? html`<button class="whochip" data-tap data-b="who-chip" aria-label="Who's playing: your name, your player ID and your backup" onClick=${p.onWho}><span class="nmx">${p.who.name || "Player"}</span><span class="mono">${root.DawnUIIdentity ? root.DawnUIIdentity.fmtId(p.who.id) : ""}</span></button>` : null}
+        ${p.who ? html`<button class="whochip" data-tap data-b="who-chip" aria-label="Who's playing: your name, your player ID and your backup" onClick=${p.onWho}>${fresh && !p.who.name ? html`<span class="nmx">Have a save?</span>` : html`<span class="nmx">${p.who.name || "Player"}</span><span class="mono">${root.DawnUIIdentity ? root.DawnUIIdentity.fmtId(p.who.id) : ""}</span>`}</button>` : null}
         <span class="chip br" style="position:absolute;right:var(--gut);bottom:8px">Change ›</span>
       </div>
       <div class="cta">${p.resume ? html`<button class="btn" data-tap data-b="resume" aria-label=${"Resume your game: " + firstName((catalog.byKey(p.resume.hero) || {}).n || "") + " against " + firstName((catalog.byKey(p.resume.foe) || {}).n || "")} onClick=${p.resume.go}><${Sheen}/>Resume</button><button class="btn sec back" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>` : fresh ? html`<button class="btn" data-tap data-b="lead-tut" aria-label="Start here: the Tutorial, a mirror match with the coach at your side" onClick=${p.onTrain}><${Sheen}/>Tutorial</button><button class="btn sec back" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>` : html`<button class="btn" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>${p.back ? html`<button class="btn sec back" data-tap data-b="back-table" aria-label=${"Back to your table " + p.back.code} onClick=${p.onBack}><${Sheen}/>Back to your table</button>` : html`<button class="btn sec back" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>`}`}</div>
-      <div class="row3"><button class="link" data-tap data-b="circuit" onClick=${p.onCircuit}><${Sheen}/>The Circuit</button>
+      <div class="row3">${fresh ? html`<button class="link" data-tap data-b="about" onClick=${p.onAbout}><${Sheen}/>What is this?</button>` : html`<button class="link" data-tap data-b="circuit" onClick=${p.onCircuit}><${Sheen}/>The Circuit</button>`}
         ${fresh ? html`<button class="link" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>` : html`<button class="link" data-tap data-b="train" aria-label="A tutorial: a mirror match, the coach on" onClick=${p.onTrain}><${Sheen}/>Tutorial</button>`}<button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Sheen}/>Learn the rules</button></div>
       <div class="foot" data-b="notice"><span class="nfm">Fan-made · non-profit · no ads, ever</span><small><span class="nfc">Fan-made · not</span><span class="nfr">Not</span> affiliated with Legend Story Studios</small></div>
     </div></div>`;

@@ -26,7 +26,7 @@ else root.DawnUIApp=factory(root);
 
 
 
-const EARLY= /^(f1|sel|who|fail)$/;
+const EARLY= /^(f1|sel|who|fail|about)$/;
 let arrived=!(root.document&&root.document.readyState==="loading");
 const onArrive=[];
 if(!arrived)root.document.addEventListener("DOMContentLoaded",()=>{arrived=true;onArrive.splice(0).forEach(f=> f());});
@@ -74,7 +74,7 @@ const urlFirst=q.get("first")==="1"?1:q.get("first")==="0"?0:null;
 const base={screen:"f1",hero,foe,kind:"ai",seed:newSeed(),choice:null,urlFirst,mode:"hero",game:0,v:q.get("v")||"phone",
 peek:q.get("peek")||null,ctx:null,fixedFoe:null,from:null,sheet:q.get("sheet")||null,query:null,menu:false,rules:false,session:null,pre:null,net:null,netErr:null,typical:null,roomCode:null,pace:q.get("pace"),join:q.get("join")||null};
 const sc=q.get("screen");
-if(/^f[1-4]$|^f9$|^c[1-8]$|^sel$|^who$/.test(sc||""))return{...base,screen:sc,...(sc==="sel"?{selStep:q.get("step")||"hero"}:{})};
+if(/^f[1-4]$|^f9$|^c[1-8]$|^sel$|^who$|^about$/.test(sc||""))return{...base,screen:sc,...(sc==="sel"?{selStep:q.get("step")||"hero"}:{})};
 if(base.join)return{...base,screen:"f9",kind:"phones"};
 if(q.has("hero")||q.has("foe")||q.has("seed")||sc==="table")
 return{...base,screen:"table",query:Object.fromEntries(q.entries()),game:1};
@@ -212,7 +212,7 @@ const P=root.htmPreact,html=P.html,useState=P.useState,useEffect=P.useEffect,use
 const K=root.DawnUIFlow,Pad=root.DawnUIPad,A=root.DawnAnnounce;
 const made=useState(()=>{try{return{s:p.session||root.DawnUISession.openLocal({query:p.query})};}catch(e){return{err:e};}})[0];
 const s=made.s;
-const pad=useRef(null),log=useRef([]),conceded=useRef(!!(p.ended&&p.ended.conceded));
+const pad=useRef(null),log=useRef([]),conceded=useRef(!!(p.ended&&p.ended.conceded)),aq=useState(null),unclear=aq[0],setUnclear=aq[1];
 const tick=useState(0),bump=()=> tick[1](n=> n + 1);
 const ov=useState({menu:false,pad:false}),over=ov[0],setOver=ov[1];
 const st=useState({over:p.ended?p.ended.over:null,think:false}),live=st[0],setLive=st[1];
@@ -385,7 +385,8 @@ onNext:ctx&&ctx.kind==="camp"?pk=> exit({screen:"f4",mode:"hero",hero:pk.me,foe:
 onRematch:rematch,onLeave:()=> exit({screen:"f1"})}}):null}
         review=${(tut||kind==="local")&&s.replay&&!ag?{rec:(p.ended&&p.ended.rec)||s.replay(),foe:names[1],...(p.ended?{res:p.ended.res,at:p.ended.at,tries:p.ended.tries}:{}),onTry:(d,res)=> tryAgain(homeOf(res),d)}:null}
         guide=${kind==="local"&&s.heroKeys&&root.DawnUISession?{foe:root.DawnUILoadout?root.DawnUILoadout.foeName(s.heroKeys[1]):s.heroKeys[1],text:root.DawnUISession.guideNote(root,s.heroKeys[0],s.heroKeys[1]),onSave:t=> root.DawnUISession.setGuide(root,s.heroKeys[0],s.heroKeys[1],t)}:null}
-        onRematch=${rematch} onNew=${()=> exit({screen:"f3",mode:"foe",ctx:null,fixedFoe:null})} onLeave=${()=> exit({screen:"f1"})}/>`:null}
+        onRematch=${rematch} onNew=${()=> exit({screen:"f3",mode:"foe",ctx:null,fixedFoe:null})} onLeave=${()=> exit({screen:"f1"})} onAsk=${(tut||kind==="local")&&!ag&&!p.ended?done=> setUnclear(()=> done):null}/>`:null}
+      ${live.over&&unclear?html`<${K.Menu} session=${s} view="ask" director=${dir()} onTold=${()=>{told();unclear();}} onClose=${()=> setUnclear(null)}/>`:null}
     </div></div>`;
 }
 
@@ -539,6 +540,10 @@ case "c1":case "c2":case "c3":case "c4":case "c6":case "c7":case "c8":{
 const CV=root.DawnUICircuitView,CP=root.DawnUICircuitPlay,C={c1:CV.C1,c2:CV.C2,c3:CV.C3,c4:CV.C4,c6:CP.C6,c7:CP.C7,c8:CP.C8}[s.screen];
 body=html`<${C} key=${s.screen} nav=${circ} from=${s.screen==="c7"?s.fieldFrom||s.from:s.from} sheet=${s.sheet} tab=${s.v==="latest"?"latest":null}/>`;break;
 }
+case "about":{const A=root.DawnUIAbout,L=root.DawnUILazy;
+if(!A){if(!s.aboutBad)L.load("about",root).then(bump,()=> nav({aboutBad:true}));
+body=s.aboutBad?html`<div class="scr"><div class="frame"><div class="failbox"><b>This page did not arrive.</b><p>Check your connection, then try again.</p><button class="btn" data-tap data-b="about-retry" onClick=${()=> nav({aboutBad:false})}>Try again</button><button class="btn sec" data-tap data-b="back" aria-label="Back" onClick=${()=> go("f1",{aboutBad:false})}>Back to the title</button></div></div></div>`:html`<${Dealing} onBack=${()=> go("f1")}/>`;break;}
+body=html`<${A.About} onBack=${()=> go("f1")} onTutorial=${tutorial} onPlay=${()=> single("hero")} onAsk=${()=> nav({menu:"ask"})} onRules=${()=> nav({rules:true})}/>`;break;}
 case "who":body=html`<${Sel.Who} rec=${s.who} first=${!s.who.welcomed} onSave=${n=> nav({who:Id.setName(null,n)})}
         onContinue=${()=>{const w=Id.welcome(null),a=s.after;nav({who:w,after:null});if(a)go(a.screen,a.patch||undefined);else go("f1");}}
         onBack=${()=> go("f1",{after:null})} onExport=${()=> Sel.backup(s.who)}
@@ -639,15 +644,18 @@ try{const sess=S.openLocal({query:s.pace !=null?{pace:s.pace}:{},resume:saved.re
 nav({screen:"table",session:sess,query:null,ctx:saved.ctx||null,hero:saved.rec.hero,foe:saved.rec.foe,game:s.game + 1});}
 catch(e){S.clearSave(root);fail("Your saved game could not be picked up again: " + String(e&&e.message||e)+ ". It has been cleared.");}
 })}:null;
-body=html`<${K.Title} back=${back} resume=${resume} onBack=${()=> back&&later(()=> rejoin(back))} onCircuit=${()=> go("c6")} onTrain=${tutorial} who=${s.who} onWho=${()=> go("who")} onPlay=${()=> single("hero")} onMulti=${()=> gate("f2",{multi:true})} onHero=${()=> single("hero")} onRules=${()=> nav({rules:true})}
+body=html`<${K.Title} back=${back} resume=${resume} onBack=${()=> back&&later(()=> rejoin(back))} onCircuit=${()=> go("c6")} onTrain=${tutorial} who=${s.who} onWho=${()=> go("who")} onPlay=${()=> single("hero")} onMulti=${()=> gate("f2",{multi:true})} onHero=${()=> single("hero")} onRules=${()=> nav({rules:true})} onAbout=${()=> go("about")}
         onGear=${()=> nav({menu:true})} onFull=${()=> nav({menu:"full"})}/>`;}
 }
 if(s.screen==="table"&&!waits)return body;
 return html`<div class=${"stage fl" +(s.menu?" mopen":"")} data-screen=${s.screen}><${K.Sprite}/>${body}
     ${s.rules&&!waits?html`<${K.Rules} onTutorial=${tutorial} onClose=${()=> nav({rules:false})}/>`:null}
     ${s.nameAsk?html`<${K.NameAsk} initial=${s.who&&s.who.name} onSave=${saveName} onCancel=${()=> nav({nameAsk:null})}/>`:null}
-    ${s.menu&&!waits?html`<${K.Menu} variant="title" view=${s.menu==="full"?"full":null} director=${D} onClose=${()=> nav({menu:false})}/>`:null}</div>`;
+    ${s.menu&&!waits?html`<${K.Menu} variant="title" view=${typeof s.menu==="string"?s.menu:null} screen=${s.screen==="about"?"about":"title"} director=${D} onAbout=${()=> go("about",{menu:false})} onTold=${told} onClose=${()=> nav({menu:false})}/>`:null}</div>`;
 }
+
+
+const told=()=>{if(root.DawnUIResult)root.DawnUIResult.told(root);};
 
 
 function whoNow(){try{return root.DawnUIIdentity?root.DawnUIIdentity.ensure(null):null;}catch(e){return null;}}

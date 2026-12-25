@@ -33,6 +33,13 @@ return html`<div class=${"sky " + p.kind} ref=${p.innerRef} data-b="sky" aria-hi
 }
 
 
+var K_ASK="dawnui.asked",ASKS=3;
+function askNow(env){
+try{var v=env.localStorage.getItem(K_ASK);if(v==="told"||+v >=ASKS)return false;env.localStorage.setItem(K_ASK,String((+v||0)+ 1));return true;}catch(e){return false;}
+}
+function told(env){try{env.localStorage.setItem(K_ASK,"told");}catch(e){}}
+
+
 
 
 function Result(p){
@@ -44,6 +51,8 @@ var rs=useState(!!(p.back&&root.DawnUIReview)),rv=rs[0],setRv=rs[1];
 
 var hasRv=p.review&&(root.DawnUIReview||root.DawnUILazy&&root.DawnUILazy.can("review"));
 var openRv=function(){if(root.DawnUIReview)return setRv(true);root.DawnUILazy.load("review",root).then(function(){setRv(true);},function(){setRv("fail");});};
+
+var as=useState(function(){return !!p.onAsk&&askNow(root);}),asks=as[0],setAsks=as[1];
 var sky=useRef(null),veil=useRef(null),word=useRef(null),blade=useRef(null),dim=useRef(null);
 var me=p.winner===0,loser=p.winner===0?1:0;
 useEffect(function(){
@@ -76,7 +85,7 @@ var chips=PAD().chips(p.saved,root.DawnUICircuit||null);
 return html`<div class=${"scr f7" +(ex?" " + ex.cls:"")} key="pad" data-b="result-pad"><div class="frame">
       <div class="veil res" aria-hidden="true"></div>
       <div class="rescol" data-b="rescol"><div class="pwrap"><${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} chips=${chips} beside=${p.beside} fork=${p.fork}/></div>
-      ${ex&&ex.plate}${ex&&ex.cap?html`<div class="cap" data-b="cap">${p.winner===0?"One more?":"Run it back?"}</div>`:null}
+      ${ex&&ex.plate}${p.onAsk&&asks?html`<button class="cap ask" data-tap data-b="ask" onClick=${function(){p.onAsk(function(){setAsks(false);});}}>Was anything unclear? <b>Tell us</b></button>`:ex&&ex.cap?html`<div class="cap" data-b="cap">${p.winner===0?"One more?":"Run it back?"}</div>`:null}
       <div class="acts2">${hasRv?html`<button class="btn sec rvb" data-tap data-b="review" onClick=${openRv}>${rv==="fail"?"No connection. Try again":"Review the game"}</button>`:null}<div class="row"><button class="btn sec" data-tap data-b="new" onClick=${A.onClick}>${A.label}</button><button class=${"btn sec" +(B.dng?" dng":"")} data-tap data-b="leave" onClick=${B.onClick}>${B.label}</button>${p.guide?html`<button class="ib dk gnb" aria-label=${"Write a note on " + p.guide.foe} data-tap data-b="note" onClick=${function(){setNote(p.guide.text||"");}}><${Ico} n="book"/></button>`:null}</div>
         <button class=${"btn" +(C.busy?" dis":"")} disabled=${!!C.busy} data-tap=${C.busy?undefined:""} data-b="rematch" onClick=${C.onClick}>${C.label}</button></div></div>
       ${p.guide&&note !=null?html`<div class="scrim gns" onClick=${function(){setNote(null);}}></div><div class="sheet mn gns" data-b="note-sheet">
@@ -96,5 +105,5 @@ return html`<div class=${"scr f7 ko-" + res.kind} key="ko" data-b="result-ko"><d
   </div></div>`;
 }
 
-return{Result:Result,skyFaces:skyFaces,endCue:endCue};
+return{askNow:askNow,told:told,Result:Result,skyFaces:skyFaces,endCue:endCue};
 });

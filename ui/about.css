@@ -1,0 +1,21 @@
+/* ui/about.css — What is this? (ui/about.js). One scrolling column over a thumb bar; loaded with its script. */
+.stage.fl .ab .frame{display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+.stage.fl .ab .abs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:22px var(--gut) 18px}
+.stage.fl .ab h1{font:900 40px/38px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .ab .lead{margin:10px 0 0;font:500 18px/25px var(--f-text);color:var(--ink-1)}
+.stage.fl .ab .lead b{font-weight:600;color:var(--brass-hi)}
+.stage.fl .ab .facts{list-style:none;margin:18px 0 0;padding:0}
+.stage.fl .ab .facts li{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--rail)}
+.stage.fl .ab .facts .ico{flex:none;width:26px;height:26px;margin-top:1px;color:var(--brass-hi)}
+.stage.fl .ab .facts h2{font:800 20px/24px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .ab .facts p{margin-top:3px;font:500 15px/21px var(--f-text);color:var(--ink-1)}
+.stage.fl .ab .doors{margin:8px calc(-1*var(--gut) + 4px) 0;border-top:1px solid var(--rail)}
+.stage.fl .ab .said{margin:0 12px 10px 50px;font:600 15px/21px var(--f-text);color:var(--brass-hi);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.stage.fl .ab .fine{margin-top:14px;padding-top:14px;border-top:1px solid var(--rail)}
+.stage.fl .ab .fine p{margin-top:8px;font:var(--t-small);color:var(--ink-2)}
+.stage.fl .ab .fine .alpha{display:inline-flex}
+.stage.fl .ab .foot{flex:none;padding:10px var(--gut) 14px;border-top:1px solid var(--rail)}
+.stage.fl .ab .foot .btn{flex:1;min-width:0;padding:0 10px}
+@media (min-width:900px) and (min-height:560px){
+  .stage.fl .ab .facts{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
+}
