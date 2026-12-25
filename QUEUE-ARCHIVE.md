@@ -1,3 +1,32 @@
+## HANDOFF — START HERE (THE STRANGER'S FIRST HOUR, HANDOFF 202 — the finish round, 2026-12-25, at v9.20)
+
+**MODEL: opus · EFFORT: high · NOW: W6, THE FINISH ROUND (ALPHA-TIMELINE.md PART 9, its last step), unless the user has named something else first. UI and words only: no rule, AI or wire change.**
+- **Why opus high:** it is the last pass before strangers see the game. Nothing in it is hard to build; all of it is judging a screen by eye and deciding what is good enough. If the inbox is empty and only the list in 2 is left, opus medium does it.
+- **START FROM the branch head of `claude/happy-carson-360rs0`:** live main plus the DEPLOYED.json stamp for v9.20, which goes to main with your release.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission." A release that has passed the full gate ships without asking; say in the report that it went live.
+- **1. First, the inbox:** `node tools/reports.js --status new` (`show <id> --out <scratch>`; the eight report files already in the repo are tracked, never `rm report-J*`). Gemini's round 50 (FINISH, v9.20) is the FINISH REPORT this step is named for; J234 and J235 below came from a PRO round on v9.19. Check every finding on the page BEFORE believing it.
+- **2. The known small things, all seen by eye on v9.20, none urgent:**
+  - **J234 (Gemini, real, checked on v9.20):** Escape closes every sheet but not the Sideboard, and does nothing on the sit-down either. One listener that presses the Back button in sight would do for every screen before the match (`[data-b="back"]`: ui/loadout.js:167, ui/select.js:63 114, ui/flow.js:92 `Thumb`, 372); the sheets that take Escape themselves (ui/menu.js:111, ui/learn.js:106, ui/review.js:277, ui/again.js:103) go first;
+  - **J235 (Gemini, real, checked):** "Matchups won 0 of 578" on the pick takes a tap on 15 px of height at every size (ui/select.js:91, `.ask .cp` ui/select.css:34): a hit area of 44 px, with the portraits under it still taking theirs;
+  - `tools/ui-circuit-drive.js` C6 at 375x548 is 4 px off (`.k1 .pt`: the small band makes the portraits 40 px, ui/circuit.css:277, the mockup says 44): settle it, one side or the other, so the drive is green;
+  - `tools/ui-flow-drive.js` F3 and F8 have failed on old mockups for twenty handoffs: redraw the mockups from the page or drop the two boxes with the reason written down. A drive that is always red hides a real one;
+  - "on this phone" is said on a computer (ui/circuit-play.js:190, ui/circuit-view.js:252 273 290 293 299, ui/pad.js:114): "here" or "on this device";
+  - "Viserai BW" is a name nobody explains (ui/select.js:31, ui/flow.js:311): the pick has room for "Viserai · Between Worlds" on two lines, above all on a wide window;
+  - at 393x852 the ATTACK STEP pill just touches the attacking card; the Quick pay line lies over permanents on small phones (ui/table.js:313);
+  - the middle of the table is empty on a foe turn where nothing happens; the sideboard's small mono labels.
+- **3. The question only the user can answer, for the report, in one line:** is it time to show strangers, and to whom first? PART 9 ends here. The next chapter is theirs to name; "go multiplayer" opens D1/D2 (PART 5, design first, nothing launches). Offer two or three next chapters in plain words, not a table.
+- **Open question to the user (do not build unasked):** a save that follows the player by itself, kept on the server beside the ranked sign-in, instead of a file. The file works on their phone (2026-12-25).
+- **Running the drives:** two lanes at most, and give states, play and flow 20 minutes each. The next look-back is due after v9.22.
+
+**v9.20 ✅ LIVE (CHANGELOG.md; LESSONS.md "The wide window"):**
+- **J233 (user):** a hero's counters are `sd.counters.hero`, not a uid: drawn beside the action points on both sides (ui/table.js `Marks`), on the rail tile and on the board page; the banish that spends them says held, price, left (ui/sheets.js `ctrSpend`).
+- **The look-back:** four releases walked by eye. What was wrong: two tips on one block (`equip` now waits for a later attack), a tip over the attack on a 548 px phone (`short` lines, `.tut-tip.slim`), a line said twice by the Coach, three captions.
+- **W5:** `ui/wide.css` behind the link's own `media`: 700 px columns; 900 x 560 the poster title, the 2 x 9 pick, the face-to-face sit-down; a tablet upright gets taller portraits. `tools/ui-desktop-drive.js` holds it at 1280x800, 1440x900, 1024x768 and 820x1180.
+- **Gate:** suite 5741 tests, 5736 pass / 0 fail / 5 skipped, scenes 179/0, fairness clean. Drives that pass: desktop, again, result, safe, early, sound, hero, mat, learn, and every section of `ui-drive.js` (coach now also at 1366x650 and 1024x768; `play` passes in WebKit again); learn and again in WebKit. `npm run play` and engine chaos were not run: no rule or AI change.
+- **Red once, green alone (load):** `hitgame` in WebKit (the last blow seen 368 ms of 400), flow's `rejoin` at 393x660, one UI-chaos find in 14 games ("the table did not come back": the check gave a slide 800 ms where 6 s is stuck; it now waits like the others). Red and old: circuit C6 at 375x548, flow F3 and F8 (step 2).
+- **Live:** 7d764b9 on main, livecheck all pass, live playtest 8 of 8 (J236), Blaze's energy read on the live page. The CI drills were still running when this was written.
+- **The coach drive found an old one:** in a 650 px laptop window the attack was taller than the middle and the Coach lay on its power; the foot of `ui/wide.css` sizes the table by the height. 720 to 759 px and a phone on its side were not looked at by eye.
+
 ## HANDOFF — START HERE (THE STRANGER'S FIRST HOUR, HANDOFF 201 — the look-back, 2026-12-25, at v9.19)
 
 **MODEL: opus · EFFORT: high · NOW: THE LOOK-BACK over v9.16 to v9.19, then W5, THE WIDE WINDOW, in the same thread if there is room (ALPHA-TIMELINE.md PART 9), unless the user has named something else first. UI only: no rule, AI or wire change.**
