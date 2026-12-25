@@ -116,7 +116,7 @@ function Corner(p){
 function Rows(p){
   var st = useFull();
   return html`${st === "on" || st === "off" ? html`<button class="mrow" data-tap data-b="row-full" aria-pressed=${st === "on" ? "true" : "false"} onClick=${toggle}><${Ico} n="full"/><span class="t">Full screen<small>Hides the browser\u2019s bars</small></span><${F().Switch} on=${st === "on"}/></button>` : null}
-    ${st === "steps" ? html`<button class="mrow" data-tap data-b="row-full" onClick=${p.onSteps}><${Ico} n="full"/><span class="t">Full screen<small>Three steps, once: play from your Home Screen</small></span><${Ico} n="next"/></button>` : null}
+    ${st === "steps" ? html`<button class="mrow" data-tap data-b="row-full" onClick=${p.onSteps}><${Ico} n="full"/><span class="t">Full screen<small>Three steps to a Home Screen icon</small></span><${Ico} n="next"/></button>` : null}
     ${st !== "app" && installable() ? html`<button class="mrow" data-tap data-b="row-install" onClick=${install}><${Ico} n="addto"/><span class="t">Add to Home Screen<small>Its own icon, full screen from the first tap</small></span></button>` : null}`;
 }
 /* the steps. `backup()` writes the player's file (ui/select.js); an app opened from its icon keeps its own storage, so without it a
