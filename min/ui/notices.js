@@ -195,7 +195,8 @@ if(g==="close"){if(e.style.translate){e.style.translate=(parseInt(e.style.transl
 else{e.style.translate="";e.style.opacity="";}});
 e.addEventListener("pointercancel",function(){end();e.style.translate="";e.style.opacity="";});
 }
-function due(x){x.t=0;x.left=0;if(x.pinned)return;drop(x);}
+
+function due(x){x.t=0;x.left=0;if(x.pinned)return;x.el.classList.add("late");drop(x);}
 function run(x){if(!x.t&&x.left > 0){x.since=now();x.t=setT(function(){due(x);},x.left);}}
 function halt(x){if(x.t){clrT(x.t);x.t=0;x.left=Math.max(1,x.left -(now()- x.since));}}
 return{

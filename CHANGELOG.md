@@ -1,3 +1,14 @@
+## v9.23 — a friend taps a link
+
+The look-back over v9.19 to v9.22, before the online modes are built. No rule, card or decision of the computer changed.
+
+- **"Send the link" sends a link.** Playing a friend used to hand them four letters, and no screen of the game took letters. The link opens your table on their phone: they pick a hero and sit down, on a first visit too.
+- **The table is still there when you come back from Messages.** Switching apps to send the link cut your phone off, and the friend found nobody. Your page now takes its table back by itself, under the same code.
+- **The friend has screens of their own.** "Joining your friend" while it connects. If your table is not open they are told whose page to open, and Try again asks for the same table. Two phones on different versions are told so.
+- **The search says what ends it.** "Play the AI while you wait" stopped looking for an opponent. It is now "Play the AI instead", and the line above says that it ends the search.
+- **Swiping away a notice never turns the page.** A swipe that landed on a notice as it faded by itself turned to the next board.
+- **A first visit has no "Last" hero.** Kayo wore that label for people who had never played.
+
 ## v9.22 — the front door
 
 What a person sees who was sent a link and has never heard of Dawnblade. No rule, card or decision of the computer changed.

@@ -69,6 +69,8 @@ const LIB_URL="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
 const ALPHABET="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const CODE_LEN=4;
 
+const RECLAIM_MS=500,RELAY_LOST=["network","server-error","socket-error","socket-closed","disconnected","unavailable-id"];
+
 function makeCode(rnd){
 const r=rnd||(()=> Math.random());
 let out="";
@@ -140,8 +142,20 @@ const onClose=o.onClose||(()=>{});
 
 if(!o.id&&!isValid(code))return Promise.reject(new Error("ROOM-CODE: a table code is " + CODE_LEN + " characters"));
 
-let peer=null,conn=null,status="loading",closed=false;
+let peer=null,conn=null,status="loading",closed=false,claimed=false,again=null,wait=RECLAIM_MS;
 const set=(s,detail)=>{status=s;onStatus(s,detail);};
+
+
+
+
+
+const outlives=t=> claimed&&RELAY_LOST.indexOf(t)>=0&&((host&&peer&&typeof peer.reconnect==="function")||!!(conn&&conn.open));
+const reclaim=()=>{
+if(closed||!host||!claimed||typeof peer.reconnect !=="function")return;
+clearTimeout(again);
+again=setTimeout(()=>{if(!closed)try{peer.reconnect();}catch(_){}},wait);
+wait=Math.min(wait * 2,8000);
+};
 
 
 
@@ -193,7 +207,7 @@ setTimeout(()=>{if(!done){done=true;sink=prev;res(null);}},ms||2500);
 });
 },
 close(){
-closed=true;
+closed=true;clearTimeout(again);
 try{if(conn)conn.close();}catch(_){}
 try{if(peer)peer.destroy();}catch(_){}
 set("closed","you left the table");
@@ -205,8 +219,10 @@ peer:()=> peer
 
 if(o.onHandle){try{o.onHandle(handle);}catch(_){}}
 
+peer.on("disconnected",reclaim);
 peer.on("error",e=>{
 const t=(e&&e.type)||"";
+if(outlives(t))return;
 
 
 
@@ -222,6 +238,8 @@ reject(Object.assign(new Error(msg),{type:t,handle}));
 });
 
 peer.on("open",()=>{
+const back=claimed;claimed=true;wait=RECLAIM_MS;
+if(back){if(!(conn&&conn.open))set("waiting",code);return;}
 if(host){
 set("waiting",code);
 peer.on("connection",c=>{

@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const play = read("play.html"), front = read("index.html"), A = require("../ui/about.js"), R = require("../ui/result.js"), Circuit = require("../tools/selfplay.js");
+const play = read("play.html"), front = read("index.html"), A = require("../ui/about.js"), F = require("../ui/flow.js"), R = require("../ui/result.js"), Circuit = require("../tools/selfplay.js");
 const cards = h => Object.fromEntries([...h.matchAll(/<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)"\/?>/g)].map(m => [m[1], m[2]]));
 
 test("a shared link shows the same card from both pages (the address bar says play.html)", () => {
@@ -58,11 +58,17 @@ test("an address that is not there answers with a way in", () => { const h = rea
 
 test("passing it on: the phone's sheet, else the clipboard, else the address itself; a closed sheet says nothing", async () => {
   const no = n => () => Promise.reject(Object.assign(new Error(n), {name: n})), yes = seen => x => { seen.push(x); return Promise.resolve(); };
-  let s = []; assert.equal(await A.share({navigator: {share: yes(s)}}, "U"), "shared"); assert.equal(s[0].url, "U"); assert.ok(!/U/.test(s[0].text));
-  assert.equal(await A.share({navigator: {share: no("AbortError"), clipboard: {writeText: yes([])}}}, "U"), "closed");
-  s = []; assert.equal(await A.share({navigator: {share: no("NotAllowedError"), clipboard: {writeText: yes(s)}}}, "U"), "copied"); assert.deepEqual(s, ["U"]);
-  assert.equal(await A.share({navigator: {clipboard: {writeText: no("NotAllowedError")}}}, "U"), "shown");
-  assert.equal(await A.share({}, "U"), "shown");
+  let s = []; assert.equal(await F.share({navigator: {share: yes(s)}}, "U", "words"), "shared"); assert.equal(s[0].url, "U", "words"); assert.equal(s[0].text, "words");
+  assert.equal(await F.share({navigator: {share: no("AbortError"), clipboard: {writeText: yes([])}}}, "U", "words"), "closed");
+  s = []; assert.equal(await F.share({navigator: {share: no("NotAllowedError"), clipboard: {writeText: yes(s)}}}, "U", "words"), "copied"); assert.deepEqual(s, ["U"]);
+  assert.equal(await F.share({navigator: {clipboard: {writeText: no("NotAllowedError")}}}, "U", "words"), "shown");
+  assert.equal(await F.share({}, "U", "words"), "shown");
+});
+test("a friend's link names this copy of the page and the table, or the public page from a file", () => {
+  const at = u => ({location: new URL(u)});
+  assert.equal(F.tableLink(at("https://x.example/d/play.html?hero=fai#a"), "K7QM"), "https://x.example/d/play.html?join=K7QM");
+  assert.equal(F.tableLink(at("file:///home/me/play.html"), "K7QM"), "https://dawnblade-ai.github.io/dawnblade-ai/play.html?join=K7QM");
+  assert.equal(F.tableLink(null, "K7QM"), "https://dawnblade-ai.github.io/dawnblade-ai/play.html?join=K7QM");
 });
 test("the first three finished games ask what was unclear; once told, never again; a phone that keeps nothing is not nagged", () => {
   const mem = () => { const m = {}; return {m, localStorage: {getItem: k => k in m ? m[k] : null, setItem: (k, v) => { m[k] = String(v); }}}; };

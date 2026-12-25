@@ -68,6 +68,8 @@ const LIB_URL = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
    friend play, and every character is unambiguous when spoken aloud. */
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const CODE_LEN = 4;
+/* the first wait before a dropped table claims its code again, and the PeerJS errors that mean only "the rendezvous is gone" */
+const RECLAIM_MS = 500, RELAY_LOST = ["network", "server-error", "socket-error", "socket-closed", "disconnected", "unavailable-id"];
 
 function makeCode(rnd){
   const r = rnd || (() => Math.random());
@@ -140,8 +142,20 @@ function open(o){
 
   if(!o.id && !isValid(code)) return Promise.reject(new Error("ROOM-CODE: a table code is " + CODE_LEN + " characters"));
 
-  let peer = null, conn = null, status = "loading", closed = false;
+  let peer = null, conn = null, status = "loading", closed = false, claimed = false, again = null, wait = RECLAIM_MS;
   const set = (s, detail) => { status = s; onStatus(s, detail); };
+
+  /* THE HOST GOES AWAY TO SEND THE LINK (v9.23). An iPhone suspends the page while the player is in Messages, the rendezvous drops its id, and
+     PeerJS says so twice: an `error`, then `disconnected`. That was a dead table: the link in the friend's hand reached nobody. A table claimed
+     once is claimed again, under the same code, for as long as its page lives; and a link already open between two phones does not need the
+     rendezvous at all, so losing it is no news to either of them. */
+  const outlives = t => claimed && RELAY_LOST.indexOf(t) >= 0 && ((host && peer && typeof peer.reconnect === "function") || !!(conn && conn.open));
+  const reclaim = () => {
+    if(closed || !host || !claimed || typeof peer.reconnect !== "function") return;
+    clearTimeout(again);
+    again = setTimeout(() => { if(!closed) try { peer.reconnect(); } catch(_){ /* destroyed, or already back */ } }, wait);
+    wait = Math.min(wait * 2, 8000);
+  };
 
   /* THE SINK IS REPLACEABLE, AND IT BUFFERS UNTIL SOMEBODY LISTENS.
      The channel opens before the caller has a net.js session to feed —
@@ -193,7 +207,7 @@ function open(o){
         });
       },
       close(){
-        closed = true;
+        closed = true; clearTimeout(again);
         try { if(conn) conn.close(); } catch(_){}
         try { if(peer) peer.destroy(); } catch(_){}
         set("closed", "you left the table");
@@ -205,8 +219,10 @@ function open(o){
        closes it, which takes the claimed id back off the rendezvous; the promise alone hands it over only once a foe arrives. */
     if(o.onHandle){ try { o.onHandle(handle); } catch(_){} }
 
+    peer.on("disconnected", reclaim);
     peer.on("error", e => {
       const t = (e && e.type) || "";
+      if(outlives(t)) return;
       /* Translate the rendezvous's vocabulary into the table's. These
          two are not errors in any real sense — they are the answers to
          "is this table free?" and "is anyone sitting here?" — and a
@@ -222,6 +238,8 @@ function open(o){
     });
 
     peer.on("open", () => {
+      const back = claimed; claimed = true; wait = RECLAIM_MS;
+      if(back){ if(!(conn && conn.open)) set("waiting", code); return; }   /* the same table, claimed again: its door is already hung */
       if(host){
         set("waiting", code);
         peer.on("connection", c => {

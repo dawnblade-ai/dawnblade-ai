@@ -314,7 +314,8 @@ function openNetworked(o, env){
   const done = () => { if(waiting != null){ waiting = null; awaits.forEach(fn => fn(null)); } };
   const setPhase = p => { if(phase === p) return; phase = p; phs.forEach(fn => fn(p)); };
   const emit = e => { events.push(e); evs.forEach(fn => fn(e)); };
-  const fault = why => { emit({t: "fault", reason: why}); setPhase("fault"); };
+  let faultWhy = null;
+  const fault = why => { faultWhy = why; emit({t: "fault", reason: why}); setPhase("fault"); };
 
   const say = m => {
     const r = L.reduce(lob, m);
@@ -589,6 +590,7 @@ function openNetworked(o, env){
     /* S4: null until decided (a lean room only): {ok, steps} | {ok: false, at, seat, why} | {ok: false, forfeit, why} */
     audit: () => audit,
     /* a lean ranked table's channel is the room, with the server seat's account beside it (`rank()`: the end screen's numbers; `lean()`) */
+    fault: () => faultWhy,
     channel: () => srv ? {...(ch || {}), code: srv.code, rank: srv.rank, lean: srv.lean} : ch,
     /* this phone's own link: null before there is a channel. A server table answers its live status; a room, the last word its channel said */
     link: () => { try { if(server && ch && ch.status) return ch.status(); } catch(e){} return linkSt; },

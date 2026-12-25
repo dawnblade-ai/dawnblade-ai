@@ -73,6 +73,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 63 | (v9.22) **Send the link to someone** (or to yourself) in Messages, and in WhatsApp or Discord if you use them. Send it once from the address bar while you are on the title. | A picture shows under the link: DAWNBLADE, a sword, a sun, two hands of cards, and "Play Flesh and Blood against the computer". An old chat may keep the old picture; a new message shows the new one. |  v9.22 |
 | 64 | (v9.22) Open the game in a **private tab**. Read the first screen, tap **What is this?**, then **Send it to a friend**. | You would know what it is without anyone telling you. The phone's own share sheet opens with the link. | v9.22 |
 | 65 | (v9.22) In that same private tab, concede a game and tap **Tell us** under the score sheet. Tap one word and send. | It says thank you, and the question does not come back after the next game. | v9.22 |
+| 66 | (v9.23) With a friend, or a second phone: **Multiplayer**, then **Two phones, one table**, pick a hero, **Send the link**, and send it in Messages. Go back to the game and wait. On the other phone, tap the link. | The link opens on "Choose your hero" and says your friend is waiting. After they pick, both phones throw for who goes first, even though you left the page to send it. | v9.23 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 

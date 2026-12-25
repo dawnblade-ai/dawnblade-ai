@@ -21,16 +21,8 @@ function facts(n){
   ];
 }
 function LINK(env){ var m = env && env.document && env.document.querySelector && env.document.querySelector('meta[property="og:url"]'); return (m && m.getAttribute("content")) || HOME; }
-function share(env, url){
-  var nav = (env && env.navigator) || {}, copy = function(){
-    if(!nav.clipboard || !nav.clipboard.writeText) return Promise.resolve("shown");
-    try { return nav.clipboard.writeText(url).then(function(){ return "copied"; }, function(){ return "shown"; }); } catch(e){ return Promise.resolve("shown"); }
-  };
-  if(!nav.share) return copy();
-  /* AbortError = the person closed the sheet: nothing to say. Any other refusal still leaves them a link */
-  try { return nav.share({title: "Dawnblade", text: "Play the card game Flesh and Blood against the computer. Free, in your browser.", url: url}).then(function(){ return "shared"; }, function(e){ return e && e.name === "AbortError" ? "closed" : copy(); }); }
-  catch(e){ return copy(); }
-}
+/* the sheet itself is ui/flow.js's (a friend's table is passed on the same way) */
+function share(env, url){ return root.DawnUIFlow.share(env, url, "Play the card game Flesh and Blood against the computer. Free, in your browser."); }
 var SAID = {shared: "Thank you for passing it on.", copied: "Link copied. Paste it to a friend.", closed: ""};
 function About(p){
   var F = root.DawnUIFlow, st = P.useState(""), said = st[0], setSaid = st[1], link = LINK(root);

@@ -108,7 +108,7 @@ function modeRows(m){
     /* THE TUTORIAL (T1, user 2026-12-12: "scrap the dummy … for every hero have a tutorial mode which is a mirror match"; T3: the primer and first-time tips, ui/tips.js): your hero against itself, the AI across, the coach on */
     {id: "tutorial", enabled: !!m.local, lead: true, title: "Tutorial", text: "A mirror match: your hero against itself, the coach at your side.", tag: "Start here · Coach on"},
     {id: "ai", enabled: !!m.local, title: "Play an AI hero", text: "A real precon, piloted by the computer.", tag: "Practice · Coach in menu"},
-    {id: "phones", enabled: !!m.room, title: "Two phones, one table", text: "Share a four-letter code and play a friend.", tag: "Friendly"},
+    {id: "phones", enabled: !!m.room, title: "Two phones, one table", text: "Send a friend a link and play them.", tag: "Friendly"},
     {id: "online", enabled: !!m.server, title: "Find an opponent", text: "Sit at the server table and climb the ladder.", tag: "Friendly or ranked"}
   ];
 }
@@ -298,11 +298,11 @@ function Heroes(p){
   var st = useState(p.peek || null), peek = st[0], setPeek = st[1];
   var rd = useState(null), card = rd[0], setCard = rd[1];
   var en = useState(false), atEnd = en[0], setEnd = en[1];
-  var heroes = catalog.list(), cur = p.current;
+  var heroes = catalog.list(), cur = p.mode === "foe" || p.fixedFoe || readLast() ? p.current : null;   /* a first visit has no last hero: the page's own default wore the mark */
   var info = peek ? catalog.info(peek) : null;
   var title = p.mode === "foe" ? "Choose your opponent" : "Choose your hero";
   return html`<div class="scr f3" data-b="heroes"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${p.mode === "foe" ? "Across the table" : "Your side of the table"}</span>${title}</h1>${p.fixedFoe && catalog.byKey(p.fixedFoe) ? html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>` : null}</div>
+    <div class="hdr"><h1><span class="sub">${p.mode === "foe" ? "Across the table" : p.join ? "Your friend is waiting at table " + p.join : "Your side of the table"}</span>${title}</h1>${p.fixedFoe && catalog.byKey(p.fixedFoe) ? html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>` : null}</div>
     ${p.online ? html`<div class="fr" data-b="fr"><div class="seg two" role="radiogroup" aria-label="Kind of table">${[["friendly", "Friendly"], ["ranked", "Ranked"]].map(function(x){
         var on = (p.ranked ? "ranked" : "friendly") === x[0];
         return html`<button class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} data-tap data-b=${"seg-" + x[0]} onClick=${function(){ p.onRanked(x[0] === "ranked"); }}>${x[1]}</button>`; })}</div>
@@ -396,11 +396,26 @@ function Rules(p){ return html`<${root.DawnUILearn.Rules} ...${p}/>`; }
    F9 Waiting. `ai` = the quiet chip on the table; the rest are full screens (two phones and the server are not at this
    table yet: they are drawn so the flow is complete and are reached by ?screen=f9&v=... only).
    ============================================================ */
+/* A FRIEND'S LINK (v9.23). The page used to send four bare letters, and no screen here takes letters: only `?join=` opens a friend's table. The link names
+   THIS copy of the page (both phones must run one version), or the public one when the page was opened from a file. */
+function tableLink(env, code){ var l = env && env.location, base = l && /^https?:$/.test(l.protocol) ? l.origin + l.pathname : "https://dawnblade-ai.github.io/dawnblade-ai/play.html"; return base + "?join=" + encodeURIComponent(code); }
+/* -> Promise "shared" | "copied" | "shown" | "closed": the phone's own share sheet, else the clipboard, else the address is shown */
+function share(env, url, text){
+  var nav = (env && env.navigator) || {}, copy = function(){
+    if(!nav.clipboard || !nav.clipboard.writeText) return Promise.resolve("shown");
+    try { return nav.clipboard.writeText(url).then(function(){ return "copied"; }, function(){ return "shown"; }); } catch(e){ return Promise.resolve("shown"); }
+  };
+  if(!nav.share) return copy();
+  /* AbortError = the person closed the sheet: nothing to say. Any other refusal still leaves them a link */
+  try { return nav.share({title: "Dawnblade", text: text, url: url}).then(function(){ return "shared"; }, function(e){ return e && e.name === "AbortError" ? "closed" : copy(); }); }
+  catch(e){ return copy(); }
+}
+var STAY = "Keep this page open until they arrive.";
 function Dots(){ return html`<span class="dots"><i></i><i></i><i></i></span>`; }
 function Thinking(p){ return html`<div class="scr f9 think-wrap" style="pointer-events:none" data-b="thinking"><div class="think" data-b="think">${p.name} is thinking<${Dots}/></div></div>`; }
 function Seat(p){ return html`<div class="seat"><div class=${"c " + (p.hero ? "me hero" : "em")} style=${p.hero ? bg(catalog.art(p.hero)) : ""}>${p.hero ? "" : "?"}</div><span class="lab">${p.label}${p.dots ? html`<${Dots}/>` : null}</span></div>`; }
 function Waiting(p){
-  var v = p.v || "phone", me = p.hero || (catalog.list()[0] || {}).k;
+  var v = p.v || "phone", me = p.hero || (catalog.list()[0] || {}).k, sd = useState(""), said = sd[0], setSaid = sd[1];
   var code = p.code || "K7QM";
   var sun = function(dim){ return html`<div class=${"sunrise" + (dim ? " dim" : "")}><div class="halo"></div><div class="disc"></div><div class="horizon"><i></i></div></div>`; };
   /* Back sits in the bottom row (the thumb bar); where a bottom button already goes back (Stop looking, Back to the title) it is that button */
@@ -409,12 +424,18 @@ function Waiting(p){
   var body = null;
   /* the quiet panel over a live table has the bout above it and no back arrow (the table is the screen); reached on its own (?screen=f9&v=quiet) it has a page and a way back */
   var solo = v === "quiet" && !!p.onBack;
-  if(v === "phone") body = html`<div class="wr" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>Waiting for your friend</h1><p>Tell them this code, or send it from your phone.</p></div>
+  var send = function(){ var u = tableLink(root, code); share(root, u, "Sit down at my Dawnblade table.").then(function(r){ setSaid(r === "closed" ? "" : r === "shared" ? "Sent. " : r === "copied" ? "Link copied. Paste it to your friend. " : u + " "); }); };
+  /* the friend's own side of it: they were sent here, so nothing asks them to send anything */
+  if(v === "phone" && p.guest) body = html`<div class="wr" data-b="waiting-guest"><div class="stack">${sun()}<div class="h"><h1>Joining your friend</h1><p>If this takes a while, ask them to open their Dawnblade page.</p></div>
+      <div class="codes">${code.split("").map(function(c){ return html`<b>${c}</b>`; })}</div>${seats("Joining")}</div>
+      <div class="btns">${tb(null)}</div></div>`;
+  else if(v === "phone") body = html`<div class="wr" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>Waiting for your friend</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${said || "Send them the link. It opens this table. "}${STAY}</p></div>
       <div class="codes">${code.split("").map(function(c){ return html`<b>${c}</b>`; })}</div>${seats("Waiting")}</div>
-      <div class="btns">${tb(html`<button class="btn" data-tap data-b="share" onClick=${function(){ var t = "Join my Dawnblade table: " + code; try { if(root.navigator.share) root.navigator.share({text: t}); else root.navigator.clipboard.writeText(t); } catch(e){} }}><${Ico} n="share" style="width:22px;height:22px"/>Share the code</button>`)}</div></div>`;
-  else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p>${p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."}</p></div>${seats("Looking")}</div>
-      <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI while you wait</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
-  else if(v === "fail") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-fail"><div class="stack">${sun(true)}<div class="h"><h1>${p.peer ? "Could not reach the other phone." : "The server did not answer."}</h1><p>Check your connection, then try again. Nothing is lost, and the AI is always at the table.</p></div></div>
+      <div class="btns">${tb(html`<button class="btn" data-tap data-b="share" onClick=${send}><${Ico} n="share" style="width:22px;height:22px"/>Send the link</button>`)}</div></div>`;
+  else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p>${p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."} Playing the AI ends the search.</p></div>${seats("Looking")}</div>
+      <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI instead</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
+  else if(v === "fail") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-fail"><div class="stack">${sun(true)}<div class="h"><h1>${p.old ? "Two different versions." : p.peer ? "Could not reach the other phone." : "The server did not answer."}</h1><p>${p.old ? "One of you has an older page. Both close Dawnblade and open it again, then send a new link."
+        : p.guest ? "Your friend's table is not open right now. Ask them to open their Dawnblade page, then try again." : "Check your connection, then try again. Nothing is lost, and the AI is always at the table."}</p></div></div>
       <div class="btns"><button class="btn" data-tap data-b="again" onClick=${p.onAgain}>Try again</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI instead</button>`)}</div></div>`;
   else if(v === "quiet") body = html`<div class="frame" data-b=${p.title ? "waiting-link" : "waiting-quiet"}><div class="scrim"></div><div class="panel"><h2>${p.title || "Waiting for " + (p.name || "your friend") + "'s phone"}</h2><p>${p.text || "Their connection dropped. The table keeps your place and carries on the moment they are back."}</p>
       ${p.busy === false ? null : html`<p style="margin-top:12px"><span class="lab" style="color:var(--brass-hi)">${p.busyLabel || "Waiting"}</span><${Dots}/></p>`}
@@ -428,6 +449,6 @@ function Waiting(p){
   return html`<div class="scr f9" data-b="waiting">${v === "quiet" && !solo ? body : solo ? html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}` : html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return {Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Thumb: Thumb, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
+return {share: share, tableLink: tableLink, Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Thumb: Thumb, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
         catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, K_SPEED: K_SPEED, K_COACH: K_COACH, K_WAY: K_WAY, K_PAY: K_PAY, K_PAY_SAID: K_PAY_SAID};
 });

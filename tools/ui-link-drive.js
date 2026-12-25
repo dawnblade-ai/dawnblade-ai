@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+/* tools/ui-link-drive.js — A FRIEND TAPS A LINK (v9.23), on two phones that share nothing: two browser contexts, the REAL PeerJS library and a real
+   rendezvous (the `peer` package, on this machine), so the wire between them is WebRTC and not a stand-in.
+     the host     Two phones, a hero, "Send the link": what leaves the phone is this page's own address with ?join=CODE, and the screen says so
+     Messages     the rendezvous is taken away while the host's page waits (an iPhone does that to a page in the background) and comes back: the
+                  same code is claimed again by itself, and nothing on the host's screen claims a failure
+     the friend   a first visit, an empty phone: the link opens the hero grid (never the title, the tutorial or a name), says who waits, and one
+                  hero later both are throwing for the first turn; both reach the table; the spent link leaves the address bar
+     turned down  Back from the hero grid is the title, and the link is spent
+     nobody home  a link to a table that is not there says whose page to open, and Try again asks for the same table as the friend, not as a host
+   DEPS    PAGE_DEPS as every ui drive, plus the rendezvous: npm install --prefix "$PAGE_DEPS" --save-exact peer@1.0.2
+     NODE_PATH=/opt/node22/lib/node_modules PAGE_DEPS=<deps> node tools/ui-link-drive.js [--engine chromium|webkit] [--shots <dir>]     exit 1 on any failure */
+"use strict";
+const pw = require("playwright"), D = require("./ui-drive.js"), fs = require("fs"), path = require("path"), http = require("http"), { depsDir } = require("./page.js");
+const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, engine = arg("--engine") || "chromium", shots = arg("--shots");
+const ROOT = path.join(__dirname, ".."), dep = n => path.join(depsDir(), "node_modules", n), PEERJS = fs.readFileSync(path.join(dep("peerjs"), "dist/peerjs.min.js"), "utf8");
+const VPS = [[375, 548], [393, 852], [1366, 650, "desktop"]], bad = []; let good = 0;
+let RTC = true;   /* can this engine open a data channel to itself? The WebKit build in the sandbox cannot (its ICE never gathers), so there the two phones never meet */
+const CAN = async () => { try { const a = new RTCPeerConnection(), b = new RTCPeerConnection(); a.onicecandidate = e => e.candidate && b.addIceCandidate(e.candidate); b.onicecandidate = e => e.candidate && a.addIceCandidate(e.candidate);
+  const c = a.createDataChannel("x"), up = new Promise(r => { c.onopen = () => r(true); setTimeout(() => r(false), 4000); }); await a.setLocalDescription(await a.createOffer()); await b.setRemoteDescription(a.localDescription);
+  await b.setLocalDescription(await b.createAnswer()); await a.setRemoteDescription(b.localDescription); return await up; } catch(e){ return false; } };
+const b_ = x => `[data-b="${x}"]`;
+
+/* the rendezvous, which can be taken away and given back on the same port */
+function relay(){
+  const { ExpressPeerServer } = require(dep("peer")), express = require(require.resolve("express", { paths: [dep("peer")] })); let srv = null, port = 0; const socks = new Set();
+  return { up: () => new Promise(res => { const app = express(); srv = http.createServer(app); app.use("/", ExpressPeerServer(srv, { path: "/" })); srv.on("connection", s => { socks.add(s); s.on("close", () => socks.delete(s)); }); srv.listen(port, "127.0.0.1", () => { port = srv.address().port; res(port); }); }),
+    down: () => new Promise(res => { srv.close(() => res()); socks.forEach(s => s.destroy()); }), port: () => port };
+}
+/* the page over http, as a phone gets it: a link's address is the page's own */
+const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", png: "image/png", webp: "image/webp", json: "application/json", webmanifest: "application/json" };
+const site = () => new Promise(res => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
+  r.writeHead(200, { "content-type": TYPES[f.split(".").pop()] || "application/octet-stream" }); r.end(fs.readFileSync(f)); }).listen(0, "127.0.0.1", () => res(s)); });
+
+async function phone(browser, vp, url, port, errors, clip){
+  const init = `window.__shared=[];${PEERJS}
+    window.__dawnPeer=class extends window.peerjs.Peer{constructor(id,o){super(id,{...(o||{}),host:"127.0.0.1",port:${port},path:"/",secure:false,config:{iceServers:[]}});}};
+    ${clip ? "Object.defineProperty(navigator,'share',{configurable:true,value:undefined});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:t=>{window.__shared.push({url:t});return Promise.resolve();}}});"
+      : "Object.defineProperty(navigator,'share',{configurable:true,value:x=>{window.__shared.push(x);return Promise.resolve();}});"}`;
+  const a = await D.openPage(pw, browser, engine, vp, "about:blank", errors, false, init);
+  await a.context.route(u => u.hostname === "127.0.0.1", r => r.continue());   /* our own two servers, past the drive's offline answers */
+  await a.page.addInitScript(() => { window.DAWN_CHANNEL = 0; }); a.page.setDefaultTimeout(15000);
+  await a.page.goto(url); return a;
+}
+async function run(browser, vp, web, R){
+  const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };
+  const base = "http://127.0.0.1:" + web.address().port + "/play.html", port = await R.up(), open = [];
+  const go = async (u, clip) => { const a = await phone(browser, vp, u, port, errors, clip); open.push(a); const p = a.page;
+    return { page: p, tap: async x => { await p.locator(b_(x)).first().click(); await p.waitForTimeout(250); }, see: (x, ms) => p.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), text: q => p.locator(q).first().innerText(),
+      shot: async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await p.screenshot({ path: path.join(shots, `link-${k}-${engine}-${vp[0]}.png`) }); } },
+      fits: m => p.evaluate(() => [...document.querySelectorAll(".f9 h1,.f9 .h p,.f9 .codes b,.f9 button,.f3 h1,.f3 .hdr .sub")].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || r.top < -.5 || r.bottom > innerHeight + .5 || (e.tagName === "BUTTON" && r.height < 43.5) || e.scrollWidth > e.clientWidth + 1)).map(([e]) => e.textContent.slice(0, 40)).concat(
+        (() => { const p = document.querySelector(".f9 .h p"), t = document.querySelector(".f9 .btns"); return p && t && p.getBoundingClientRect().bottom > t.getBoundingClientRect().top ? ["the words lie under the button"] : []; })())).then(o => ok(!o.length, m, o.join("; "))) }; };
+  try {
+    const A = await go(base + "?screen=f2&pace=0", vp[0] !== 393);
+    await A.tap("mode-phones"); await A.tap("tile-iyslander"); await A.tap("sit"); await A.see("waiting-phone");
+    const code = (await A.page.locator(".f9 .codes b").allInnerTexts()).join("");
+    ok(/link/.test(await A.text(b_("share-said"))) && /Keep this page open/.test(await A.text(b_("share-said"))), "the wait says what to send, and to stay");
+    await A.fits("the host's wait fits"); await A.shot("host");
+    await A.page.waitForFunction(() => window.DawnRoom); await A.page.waitForTimeout(600);
+    await A.tap("share"); const link = await A.page.evaluate(() => (window.__shared[0] || {}).url);
+    ok(link === base + "?join=" + code, "the link is this page with the table in it", link);
+    ok(/^(Sent|Link copied)/.test(await A.text(b_("share-said"))), "sending it is answered", await A.text(b_("share-said"))); await A.fits("the answer fits");
+
+    /* the host is in Messages; the rendezvous lets go, and comes back */
+    await R.down(); await A.page.waitForTimeout(900);
+    ok(await A.page.locator(b_("waiting-phone")).count() === 1, "a lost rendezvous is not shown as a dead table"); await R.up(); await A.page.waitForTimeout(3500);
+
+    const B = await go(link); await B.see("heroes");
+    ok(!(await B.page.locator(".f3 .tile.last").count()), "no hero is marked LAST for a person who never played");
+    ok(await B.page.evaluate(() => !localStorage.getItem("dawnblade.crescendo.last")), "the friend's phone is empty");
+    ok((await B.text(".f3 .hdr .sub")).toUpperCase().includes("TABLE " + code), "the grid says who waits", await B.text(".f3 .hdr .sub")); await B.fits("the grid's words fit"); await B.shot("friend-grid");
+    await B.tap("tile-viserai"); await B.tap("sit");
+    if(!RTC){ await B.see("waiting-guest"); ok(/Joining your friend/i.test(await B.text(".f9 h1")), "the friend's own wait"); await B.fits("the friend's wait fits"); await B.shot("friend-wait"); }
+    else { await Promise.all([A, B].map(X => X.see("pick-rock", 30000))); ok(true, "both phones are at the table");
+    ok(!/join=/.test(B.page.url()), "the link is spent", B.page.url());
+    await A.tap("pick-rock"); await B.tap("pick-scissors"); await A.tap("pick-first");
+    for(const X of [A, B]){ await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }
+    const st = await Promise.all([A, B].map(X => X.page.evaluate(() => { const s = window.DawnUIApp.session(); return [s.seat, s.phase()]; })));
+    ok(JSON.stringify(st) === '[[0,"playing"],[1,"playing"]]', "both play, a seat each", JSON.stringify(st)); await B.shot("friend-table"); }
+
+    const C = await go(base + "?join=" + code); await C.see("heroes"); await C.page.locator('.f3 [aria-label="Back"]').first().click(); await C.see("title");
+    await C.page.waitForTimeout(300);
+    ok(!/join=/.test(C.page.url()), "turning it down spends the link", C.page.url());
+    const E = await go(base + "?join=zzzz"); await E.see("heroes"); await E.tap("tile-fai"); await E.tap("sit"); await E.see("waiting-fail", 30000);
+    ok(/friend's table is not open/.test(await E.text(".f9 .h p")), "nobody home is said plainly", await E.text(".f9 .h p")); await E.fits("nobody home fits"); await E.shot("nobody");
+    await E.tap("again"); await E.see("waiting-fail", 30000); ok(!(await E.page.locator(b_("waiting-phone")).count()), "Try again asks as the friend"); 
+    await E.page.locator('.f9 [aria-label="Back"]').first().click(); await E.see("heroes"); ok(/ZZZZ/.test(await E.text(".f3 .hdr .sub")), "Back keeps the invitation");
+    const X = await go(base + "?join=nothing-here"); await X.see("title"); ok(true, "a broken link opens the title");
+  } catch(e){ bad.push(n + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) bad.push("   phone " + i + ": " + await a.page.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / ")).catch(() => "?")); }
+  /* the browser itself logs a line for a socket the drive cut and for a table that is not there; the page's own errors still count */
+  errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e));
+  for(const a of open) await a.context.close(); await R.down();
+}
+(async () => {
+  const browser = await D.launch(pw, engine), web = await site();
+  { const c = await browser.newContext(), p = await c.newPage(); await p.goto("http://127.0.0.1:" + web.address().port + "/404.html"); RTC = await p.evaluate(CAN); await c.close();
+    if(!RTC) console.log("######## " + engine + " HERE HAS NO WEBRTC: the friend's screens are checked, the two phones meeting is NOT ########"); }
+  await Promise.all(VPS.map(vp => run(browser, vp, web, relay())));   /* side by side, a rendezvous each */
+  await browser.close(); web.close();
+  bad.forEach(b => console.log("FAIL  " + b)); console.log((bad.length ? "FAIL" : "PASS") + "  " + engine + " link  " + good + " checks" + (bad.length ? ", " + bad.length + " failed" : "")); process.exit(bad.length ? 1 : 0);
+})();

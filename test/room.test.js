@@ -203,6 +203,37 @@ test("a third phone at the table is turned away, not seated", async () => {
   assert.equal(g1.status(), "connected");
 });
 
+/* THE HOST GOES TO MESSAGES TO SEND THE LINK (v9.23): the phone suspends the page, the rendezvous lets the id go, and PeerJS (1.5.4) says
+   `error` {network}, then `disconnected`; `reconnect()` claims the same id and says `open` again. */
+function dropRelay(peer, Lib){ Lib.registry.delete(peer.id); peer.fire("error", {type: "network", message: "Lost connection to server."}); peer.fire("disconnected", peer.id); }
+function withReconnect(Lib){
+  const made = [];
+  const P = function(id, o){ Lib.call(this, id, o); const me = this; made.push(me); me.tries = 0;
+    me.reconnect = () => { me.tries++; setTimeout(() => { if(P.taken){ P.taken--; me.fire("error", {type: "unavailable-id"}); me.fire("disconnected", me.id); return; } Lib.registry.set(me.id, me); me.fire("open", me.id); }, 0); }; };
+  P.registry = Lib.registry; P.made = made; P.taken = 0;
+  return P;
+}
+const until = async (f, ms) => { for(const end = Date.now() + (ms || 4000); Date.now() < end;){ if(f()) return true; await tick(); } return false; };
+
+test("a waiting table whose rendezvous is lost claims its code again, and the friend's link still opens it", async () => {
+  const Lib = fakePeerLib(), P = withReconnect(Lib), said = []; let handle = null, failed = null;
+  const up = R.open({code: "K7QM", host: true, Peer: P, onHandle: h => { handle = h; }, onStatus: s => said.push(s)}); up.catch(e => { failed = e; });
+  assert.ok(await until(() => said.includes("waiting")));
+  P.taken = 1;   /* the rendezvous still holds the old line the first time it is asked */
+  dropRelay(P.made[0], Lib);
+  await assert.rejects(R.open({code: "K7QM", host: false, Peer: P}), /Nobody is sitting/, "gone for the moment");
+  assert.ok(await until(() => Lib.registry.has(R.peerIdFor("K7QM"))), "claimed again");
+  assert.equal(P.made[0].tries, 2); assert.equal(failed, null); assert.ok(!said.includes("error"), said.join(" "));
+  const guest = await R.open({code: "K7QM", host: false, Peer: P}), host = await up;
+  const got = []; guest.listen(m => got.push(m)); host.send({hi: 1}); await tick();
+  assert.deepEqual(got, [{hi: 1}], "one channel, one hello: the door was not hung twice");
+  /* two phones already talking do not need the rendezvous: losing it is no news */
+  const n = said.length; dropRelay(P.made[0], Lib); await tick();
+  assert.deepEqual(said.slice(n), []); assert.equal(host.status(), "connected");
+  host.close(); const t = P.made[0].tries; await new Promise(r => setTimeout(r, 700));
+  assert.equal(P.made[0].tries, t, "a table closed on purpose stays closed"); assert.ok(handle);
+});
+
 test("closing a table tells the other phone", async () => {
   const Peer = fakePeerLib();
   const hostP = R.open({code: "Q7FK", host: true, Peer});

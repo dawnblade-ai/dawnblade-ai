@@ -72,10 +72,11 @@ function fromQuery(search){
   const foe = has(q.get("foe")) && q.get("foe") !== hero ? q.get("foe") : has(last.foe) && last.foe !== hero ? last.foe : cat.draw(hero);
   const urlFirst = q.get("first") === "1" ? 1 : q.get("first") === "0" ? 0 : null;
   const base = {screen: "f1", hero, foe, kind: "ai", seed: newSeed(), choice: null, urlFirst, mode: "hero", game: 0, v: q.get("v") || "phone",
-    peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, pace: q.get("pace"), join: q.get("join") || null};
+    peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, pace: q.get("pace"), join: String(q.get("join") || "").trim().toUpperCase() || null, guest: false};
   const sc = q.get("screen");
   if(/^f[1-4]$|^f9$|^c[1-8]$|^sel$|^who$|^about$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : {})};
-  if(base.join) return {...base, screen: "f9", kind: "phones"};
+  /* A FRIEND'S LINK (v9.23): the friend picks a hero, then sits down at that table; a first visit too (nothing else is asked, the code is never lost) */
+  if(/^[A-Z0-9]{4}$/.test(base.join || "")) return {...base, screen: "f3", kind: "phones"};
   if(q.has("hero") || q.has("foe") || q.has("seed") || sc === "table")
     return {...base, screen: "table", query: Object.fromEntries(q.entries()), game: 1};
   return base;
@@ -103,7 +104,7 @@ function savedSeat(r){
     return ST.savedSeats(r.DawnUISession.pageStore(r), names, Date.now(), SEAT_MAX_AGE)[0] || null;
   } catch(e){ return null; }
 }
-let rejoinGen = 0;
+let rejoinGen = 0, linkGone = false;
 /* what the rejoin screen says for each way the table can refuse, in plain words; `again` only where trying again can help */
 function rejoinWords(why, code){
   if(why === "no-table") return {title: "That table is gone", text: "Table " + code + " closed while you were away. It is not coming back.", dim: true};
@@ -463,6 +464,10 @@ function App(){
   useEffect(() => { const T = root.DawnUITune, t = T && T.get("allArt") ? root.setTimeout(T.stockArt, 3000) : 0; return () => root.clearTimeout(t); }, [late]);
   useEffect(() => { if(flowH.current.h) flowH.current.h.sync(); });
   useEffect(() => { if(!late && s.screen === "f9" && s.join && !s.net && !s.netErr){ nav({join: null}); openRoom(s.hero, "room-guest", s.join); } }, [late]);
+  /* the friend's link is spent once both are seated, or turned down: a reload then opens the title, not a table that is gone */
+  const spent = () => { if(!linkGone){ linkGone = true; root.addEventListener("popstate", spent); }   /* the entries under this one carry the address too: stepping back onto one wipes it there */
+    try { const l = root.location, q = new URLSearchParams(l.search); if(!q.has("join")) return; q.delete("join"); const r = q.toString();
+    root.history.replaceState(root.history.state, "", l.pathname + (r ? "?" + r : "") + l.hash); } catch(e){} };
   const stage = s.net || s.netErr ? K.netStage(s.net, s.netErr) : null;
   /* a reclaimed seat is "playing" before the table's snapshot lands: the TABLE needs the game itself (state), so it waits for it */
   const dealt = !!(s.net && s.net.state && s.net.state());
@@ -472,6 +477,7 @@ function App(){
       if(stage === "end" && s.net) s.net.forget();   /* it finished while this phone was away: nothing to come back to */
       return;
     }
+    if(s.guest && (stage === "sit" || stage === "play")) spent();
     if(s.screen === "f9" && stage === "sit") nav({screen: "f4", mode: "hero"});
     if(s.screen === "f9" && stage === "play") nav({screen: "f4", mode: "hero"});
   }, [stage, s.screen, dealt]);
@@ -487,7 +493,7 @@ function App(){
       const net = S.openNetworked({how, hero, code, manual: MANUAL, ...peerSeam(),
         onStatus: st => { if(st === "closed" || st === "error"){ net.dropped = true; bump(); } }}, root);
       net.start().then(() => bump(), e => nav({netErr: e || new Error("the table could not open")}));
-      nav({screen: "f9", kind: "phones", v: "phone", net, netErr: null, hero, roomCode: code});
+      nav({screen: "f9", kind: "phones", v: "phone", net, netErr: null, hero, roomCode: code, guest: how === "room-guest", join: null});
     } catch(e){ nav({screen: "f9", kind: "phones", v: "fail", netErr: e}); }
   };
   const openServer = (hero, ranked) => {
@@ -521,7 +527,7 @@ function App(){
   const picked = k => {
     if(s.mode === "foe") return sit({foe: k, kind: "ai", peek: null, ...(s.ctx && s.ctx.kind === "tutorial" ? {ctx: null} : {})});   /* a foe that is not the mirror is no tutorial */
     if(s.fixedFoe) return sit({hero: k, foe: s.fixedFoe, kind: "ai", peek: null});
-    if(s.kind === "phones") return openRoom(k, "room-host");
+    if(s.kind === "phones") return s.join ? openRoom(k, "room-guest", s.join) : openRoom(k, "room-host");
     if(s.kind === "online") return startOnline(k);
     /* the Tutorial (T1): the hero against its own mirror; any other way draws a foe that is not you */
     const tut = s.kind === "tutorial" || (s.ctx && s.ctx.kind === "tutorial");
@@ -555,7 +561,8 @@ function App(){
         onPhones=${() => go("f3", {mode: "hero", kind: "phones"})} onServer=${() => go("f3", {mode: "hero", kind: "online"})}/>`; break;
     case "f3": body = html`<${K.Heroes} key=${s.mode + (s.peek || "") + (s.fixedFoe || "")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode === "foe" ? s.foe : s.hero} peek=${s.peek}
         online=${s.kind === "online" && s.mode !== "foe" && !s.fixedFoe} ranked=${!!s.ranked} onRanked=${chooseRanked}
-        onBack=${() => go(s.mode === "foe" || s.fixedFoe ? (s.mode === "foe" ? "f4" : "f2") : "f2")} onPick=${picked}/>`; break;
+        join=${s.kind === "phones" && s.mode !== "foe" ? s.join : null}
+        onBack=${() => s.join ? (spent(), go("f1", {join: null, kind: "ai"})) : go(s.mode === "foe" || s.fixedFoe ? (s.mode === "foe" ? "f4" : "f2") : "f2")} onPick=${picked}/>`; break;
     case "f4": {
       let seating, shuffle, choose = () => {}, foeKey = s.foe;
       /* both heroes are known here, seconds before the deal: their art starts now (ui/art.js; asked once, a repeat costs a lookup) */
@@ -625,13 +632,13 @@ function App(){
         onBack=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }} onLeave=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }}/>`;
       break;
     } else {
-      const v = stage === "fail" ? "fail" : s.kind === "online" || s.v === "server" ? "server" : s.v === "quiet" || s.v === "fail" ? s.v : "phone";
+      const v = stage === "fail" || (s.guest && s.kind === "phones" && s.net && s.net.dropped) ? "fail" : s.kind === "online" || s.v === "server" ? "server" : s.v === "quiet" || s.v === "fail" ? s.v : "phone";
       const code = s.roomCode ? String(s.roomCode).toUpperCase() : s.join ? String(s.join).toUpperCase() : "K7QM";
       /* a failure on the PHONE LINK, not the server: a friend room has no server, and a lean seat the server already gave a seat number failed reaching the other phone */
       const peer = s.kind === "phones" || (!!s.ranked && leanRanked() && !!s.net && s.net.seat != null);
-      body = html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} typical=${s.typical} ranked=${!!s.ranked} peer=${peer}
-        onBack=${() => { dropNet(); go("f2", {net: null, netErr: null}); }}
-        onAgain=${() => { if(s.kind === "online"){ dropNet(); openServer(s.hero, s.ranked); } else if(s.kind === "phones"){ dropNet(); openRoom(s.hero, "room-host"); } else nav({v: "server", netErr: null}); }}
+      body = html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} typical=${s.typical} ranked=${!!s.ranked} peer=${peer} guest=${!!s.guest && s.kind === "phones"} old=${peer && /different build/.test(String(s.net && s.net.fault && s.net.fault() || ""))}
+        onBack=${() => { dropNet(); s.guest ? go("f3", {mode: "hero", kind: "phones", join: s.roomCode, net: null, netErr: null}) : go("f2", {net: null, netErr: null}); }}
+        onAgain=${() => { if(s.kind === "online"){ dropNet(); openServer(s.hero, s.ranked); } else if(s.kind === "phones"){ dropNet(); s.guest ? openRoom(s.hero, "room-guest", s.roomCode) : openRoom(s.hero, "room-host"); } else nav({v: "server", netErr: null}); }}
         onLeave=${() => { dropNet(); go("f1", {net: null}); }}
         onPlayAI=${() => { dropNet(); sit({foe: cat.draw(s.hero), kind: "ai", net: null}); }}/>`;
       break;

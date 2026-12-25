@@ -72,6 +72,7 @@ html[data-band="compact"] .an-n:not(.fx):not(.row) .an-tx b{font-size:min(26px,c
 
 .an-pile .an-n{pointer-events:auto;touch-action:none;cursor:pointer}
 .an-pile .an-n.out,.an-pile .an-n.away{pointer-events:none}
+.an-pile .an-n.out.late{pointer-events:auto}
 .an-slab.an-n.drag{transition:transform 220ms var(--m-ease-out,ease-out)}
 .an-slab.an-n.out{transition:translate 180ms ease-out,opacity 160ms linear}
 .an-x{flex:none;font:600 22px/24px var(--f-text);color:var(--ink-1);width:16px;text-align:center}

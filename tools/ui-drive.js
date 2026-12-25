@@ -1040,11 +1040,12 @@ async function runTune(pw, browser, engine, vp, opts){
       const gone = () => P.evaluate(() => { const e = document.querySelector(".an-pile .an-n[data-mine]"); const r = !e || e.classList.contains("out"); if(e) delete e.dataset.mine; return r; });
       /* a loaded machine can deliver the press a second after the look, when the notice has rightly gone or stepped back (measured: 1160 ms): that press aimed at nothing.
          It is sent home and aimed again; one that came in time is held to the rule */
-      await P.evaluate(() => addEventListener("pointerdown", () => { window.__late = performance.now() - window.__look; }, true));
+      await P.evaluate(() => addEventListener("pointerdown", () => { window.__late = performance.now() - window.__look; const e = document.querySelector(".an-pile .an-n[data-mine]"); window.__left = !e || e.classList.contains("out"); }, true));
       let aims = 0; const todo = ["tap", "swipe"]; while(todo.length){ const how = todo[0]; const b = await newest(); if(!b){ ask(false, "J196: no notice came to " + how); break; }
         ask(b.h >= 44, "J196: the newest notice is " + b.h + " px high, under a finger's 44"); const x = b.x + b.w * .6, y = b.y + b.h / 2;
         await P.mouse.move(x, y); await P.mouse.down(); if(how === "swipe") await P.mouse.move(x - 90, y, { steps: 5 }); await P.mouse.up(); await P.waitForTimeout(30);
-        const shut = await gone(), late = await P.evaluate(() => window.__late); await P.waitForTimeout(250);
+        const shut = await gone(), late = await P.evaluate(() => window.__left ? 9999 : window.__late);   /* it had gone by itself before the press came: aimed at nothing, whatever the clock says */
+        await P.waitForTimeout(250);
         if(late > 600 && aims < 6 && (!shut || await pageX() !== home)){ aims++; for(let k = 0; k < 5 && await pageX() !== home; k++){ await P.keyboard.press(await pageX() < home ? "ArrowLeft" : "ArrowRight"); await P.waitForTimeout(700); } continue; }
         ask(shut, "J196: a " + how + " did not close the notice"); ask(await pageX() === home, "J196: the page turned under a " + how + " that came " + Math.round(late) + " ms after the look"); todo.shift(); }
       const chips = await P.evaluate(() => [...document.querySelectorAll(".pctr")].map(e => { const r = e.getBoundingClientRect(), c = e.closest(".arenahit").getBoundingClientRect(); return { t: e.textContent, over: Math.max(c.left - r.left, r.right - c.right, r.bottom - c.bottom), h: r.height }; }));
@@ -1056,6 +1057,11 @@ async function runTune(pw, browser, engine, vp, opts){
       const reach = await P.evaluate(async () => { const el = document.createElement("div"); el.className = "an-pile"; document.querySelector(".an-pile").after(el);
         const p = DawnUINotices.create({ el, document, viewer: 0, ms: () => 9000, max: () => 4 }), wait = ms => new Promise(f => setTimeout(f, ms)); p.push({ label: "YOU \u00b7 ATTACK", line: "PLAY ENIGMA CHIMERA", seat: 0 }); await wait(400);
         const n = el.lastChild, r = n.getBoundingClientRect(), at = () => n.contains(document.elementFromPoint(r.x + r.width * .8, r.bottom - 6)); const a = [at()]; p.rest(true); await wait(60); a.push(at(), n.getBoundingClientRect().height < 30); await wait(1200); a.push(at()); p.dispose(); el.remove(); return a.join(); });
+      const fade = await P.evaluate(async () => { const el = document.createElement("div"); el.className = "an-pile"; document.querySelector(".an-pile").after(el); const out = [], wait = ms => new Promise(f => setTimeout(f, ms));
+        const p = DawnUINotices.create({ el, document, viewer: 0, ms: () => 500, max: () => 4 }); p.push({ label: "YOU \u00b7 ATTACK", line: "PLAY ENIGMA CHIMERA", seat: 0 });
+        const n = el.lastChild; await new Promise(f => { const t = setInterval(() => { if(n.classList.contains("out")){ clearInterval(t); f(); } }, 4); }); const r = n.getBoundingClientRect(), at = () => n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        out.push(at()); await wait(400); out.push(at(), !!n.parentNode); p.dispose(); el.remove(); return out.join(); });
+      ask(fade === "true,false,false", "v9.23: a press on a notice that is fading by its own clock falls through, and a swipe there turns the page (fading, gone, left behind): " + fade);
       ask(reach === "true,true,true,false", "V5: a press where the tall notice stood falls through to the table (tall, stepped back, slim, later): " + reach);
       res.notes.push(`${o.most} at once · longest wall ${o.wall} · ${o.frames} looks`);
     }

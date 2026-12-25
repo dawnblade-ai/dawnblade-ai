@@ -314,7 +314,8 @@ const holdFor=x=>{if(waiting===x)return;waiting=x;awaits.forEach(fn=> fn(x));};
 const done=()=>{if(waiting !=null){waiting=null;awaits.forEach(fn=> fn(null));}};
 const setPhase=p=>{if(phase===p)return;phase=p;phs.forEach(fn=> fn(p));};
 const emit=e=>{events.push(e);evs.forEach(fn=> fn(e));};
-const fault=why=>{emit({t:"fault",reason:why});setPhase("fault");};
+let faultWhy=null;
+const fault=why=>{faultWhy=why;emit({t:"fault",reason:why});setPhase("fault");};
 
 const say=m=>{
 const r=L.reduce(lob,m);
@@ -589,6 +590,7 @@ lobby:()=> lob,code:()=> srv?srv.code:ch&&ch.code,
 
 audit:()=> audit,
 
+fault:()=> faultWhy,
 channel:()=> srv?{...(ch||{}),code:srv.code,rank:srv.rank,lean:srv.lean}:ch,
 
 link:()=>{try{if(server&&ch&&ch.status)return ch.status();}catch(e){}return linkSt;},
