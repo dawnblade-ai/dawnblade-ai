@@ -1,3 +1,27 @@
+## HANDOFF — START HERE (THE STRANGER'S FIRST HOUR, HANDOFF 200 — try it again, 2026-12-24, at v9.18)
+
+**MODEL: opus · EFFORT: high · NOW: W4, TRY IT AGAIN (ALPHA-TIMELINE.md PART 9), unless the user has named something else first. UI and session only: no rule, AI or wire change.**
+- **Why opus high:** it puts a player back inside a finished game, so the save slot, the Field's record and the Review all meet; and the screen is read by eye.
+- **START FROM the branch head of `claude/nice-mayer-k25jt0`:** live main plus the DEPLOYED.json stamp for v9.18, which goes to main with your release.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission." A release that has passed the full gate ships without asking; say in the report that it went live.
+- **First, the inbox:** `node tools/reports.js --status new` (`show` writes report-Jxx.json into the folder you stand in: pass `--out <scratch>`; the eight already in the repo are tracked, never `rm report-J*`). Gemini's round 48 (NEWBIE, v9.18) may have arrived. Check every finding on the page BEFORE believing it.
+- **1. W4, try it again.** From the Review, one tap sits the player back down at the choice that cost the most, with the same cards, to play it the other way. The parts exist:
+  - `ui/review.js`: `choicesOf(rec, env)` (58) replays the record; each priced difference is pushed at line 145 as `{i, turn, mine, acts: {you, coach}, …}`, and `i` is the index into `rec.actions`; `pickTurns` (167) picks the three; `ReviewSheet` (255) draws them.
+  - `ui/session.js` ~708: `openLocal({resume: rec})` deals the recipe again and replays `rec.actions`. A record cut to `actions.slice(0, i)` is therefore the seat at that choice. `ui/app.js` ~604 is how Resume uses it.
+  - **Decide (CEO defaults to take unless the user says):** the second try is not a game: it carries `ctx.kind = "again"`, `gameOf` (ui/circuit-play.js 56) returns null for it, and it neither writes nor clears the one save slot (`s.save` / `clearSave` in `ui/app.js` TableScreen). It ends when the player says so, or plays on to the end; the result names both endings ("Then: lost by 6. This time: won with 4"). The Coach's call stays hidden until the choice is made.
+  - The foe replays by its policy from there, so it answers the new choice; the deck order is the same because the seed is.
+  - Drill: cut at every `i` of three real records, the state equals the one the Review drew; the Field and the save slot are the same bytes after; sabotage each.
+- **2. Small and known, take what fits:** the middle is empty on a foe turn where nothing happens · the Ways screen's plain icon wells · the sit-down's soft art · the sideboard's small mono labels · the Quick pay line lies over permanents on small phones · on a phone 600 px high or less a tip still covers most of the attack (87% of its card at 375x548; it was all of it).
+- **3. Then PART 9 in order** (W5 the wide window, W6 the finish round). Still a PROPOSAL the user has not chosen from: go on by default. A report or a wish from the user goes before any step. D1/D2 multiplayer design only on "go multiplayer".
+- **Open question to the user (do not build unasked):** a save that follows the player by itself, kept on the server beside the ranked sign-in, instead of a file.
+- **Running the drives:** two lanes at most, and give play and flow 20 minutes each. **The next look-back is due after v9.19** (every third release; the last was v9.15), and it is a REGRESSION round for Gemini.
+
+**v9.17 + v9.18 ✅ LIVE as one release (CHANGELOG.md; LESSONS.md "The sound of a match" and "The first five minutes"):**
+- **v9.17, W2:** `ui/audio.js` `LADDER` / `rung` / `lift` / `vary`, endings `ko` `drawn` `fell`; held by `test/ui-sound.test.js` and `tools/ui-sound-drive.js` (`--wav <dir>` writes every cue to listen to). audio.js now loads behind the title.
+- **v9.18, W3:** `ui/learn.js` (Corners, the rules sheet's two pages, `GLOSS`: a new keyword in the pool needs a line there or `test/ui-learn.test.js` fails); `session.waitWhile` holds the foe with no cap while a tip, the menu or the life pad is open; `queue.fresh` puts back a tip about a choice already made; a tip stands on your side of the table (`--foot` in ui/flow.css). `tools/ui-learn-drive.js` plays the tutorial at a person's pace, the only drive that does. The menu has "How to play" at every table.
+- **Gate:** suite 5726 tests, 5721 pass / 0 fail / 5 skipped, scenes 179/0, fairness clean, all at afa243b (after it: the regenerated CR-INDEX.md only). `npm run play` and engine chaos were not run: no rule or AI change. Drives: learn (320, 375, 393, 1280 wide in Chromium; 375 and 393 in WebKit), sound, early, result, tutorial at three sizes, first5, journey, dead taps, desktop, safe, hit, hitgame, states, tune, change, coach, autosave, full, quickpay, play, playrx: all pass. Flow boxes: F3 at 375x548 and F8 fail against their old mockups as before; F8 has one more menu row now (How to play). UI chaos was not run.
+- **Live:** 2887387 on main, server version 580, livecheck all pass, live playtest 8 of 8 (J230). CI drills were still running when this was written.
+
 ## HANDOFF — START HERE (THE VISUAL CHAPTER, HANDOFF 199 — the sound of a match, 2026-12-24, at v9.16)
 
 **MODEL: opus · EFFORT: medium · NOW: W2, THE SOUND OF A MATCH (ALPHA-TIMELINE.md PART 9), unless the user has named something else first. UI only: no rule, AI or wire change.**
