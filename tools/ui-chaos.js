@@ -216,7 +216,9 @@ async function oneGame(D, pw, browser, engine, game, o, log){
       await page.waitForTimeout(o.pause);
       /* THE TABLE COMES BACK BY ITSELF: a decision opened under a mat page */
       if(pg0 !== "table" && !ask0 && !insp0 && await page.evaluate(ASKING)){
+        /* the slide home takes as long as any other (above): on a loaded machine 800 ms once called a page still moving a page that stayed (v9.20). 6 s is stuck */
         await page.waitForTimeout(800);
+        for(let w = 0; w < 104 && !(await page.evaluate(INSPECT)) && (await page.evaluate(PAGE)) !== "table"; w++) await page.waitForTimeout(50);
         if(!(await page.evaluate(INSPECT)) && (await page.evaluate(PAGE)) !== "table") finds.push(`PAGER: a decision opened with the ${pg0} page showing and the table did not come back (step ${steps})`);
         else returns++;
       }
