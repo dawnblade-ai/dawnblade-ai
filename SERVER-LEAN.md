@@ -57,6 +57,8 @@ another tab as a helper; we do not engineer around it.
 
 ## Ranked modes the server serves (rulings, user 2026-12-03)
 
+**The design is now `docs/MULTIPLAYER.md` (2026-12-25): the 1v1 draft runs between the phones, the server times only silence.**
+
 **Ranked 1v1 (best of 1, people only).** Flip winner takes draft order OR turn order; the loser gets the other.
 Draft: G ban, P ban, G ban, P ban, G pick, P pick, G pick, P pick, G pick, P pick. Each player may make ONE mirror
 pick (picking a hero the foe already holds). 10 s secret choice of 1 of your 3 (timeout = your most-played of the

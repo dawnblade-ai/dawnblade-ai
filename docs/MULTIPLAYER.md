@@ -1,0 +1,289 @@
+# MULTIPLAYER: the design (D1 time, D2 modes)
+
+**Status: DESIGN, 2026-12-25, at v9.22. Nothing here is built and nothing launches** (RULING, user, 2026-12-12: no ranked or
+multiplayer launch until they say so). It takes over `docs/ALPHA.md` §2 (the clock) and the "Ranked modes" part of `SERVER-LEAN.md`;
+where they differ, this file wins. Every choice marked **CEO** is a default the user may overrule. Section 7 holds the questions.
+Mocks: `docs/crescendo/mockups/mp-1-rope.html` (`?v=you|foe|last|away`), `mp-2-tables.html` (`?v=three|empty`), `mp-3-draft.html`.
+
+## 0. The five things this design rests on
+
+1. **The rope is the line you already have.** The seam that lights the side to act becomes cord and burns toward the left. No new space.
+2. **A long think is allowed.** Two candles sit behind the rope. Nothing is played for you until both are gone.
+3. **The phones keep the time; the server only times silence.** It is asked nothing unless a phone goes quiet, then it runs one clock.
+4. **A game must survive a phone call.** Today it does not (section 3). That is built before any mode.
+5. **One person online must have a good evening.** Waiting never stops play, and every mode can be practised alone.
+
+## 1. What was measured (rerun before trusting; tools named)
+
+17 self-play games, every hero, the Steady pilot, real lean sessions (`test/helpers/leanplay.js`), 2026-12-25:
+
+| per seat, per game | median | 9 in 10 under | most |
+|---|---|---|---|
+| steps (each time the game waits on you) | 214 | 335 | 409 |
+| of those, steps with something to choose | 103 | 201 | 273 |
+| time spent only on HOLDING buttons, at the printed weights | 3.2 min | 5.3 min | 6.3 min |
+
+- **Holds alone would eat a third of a 15 minute clock.** So the clock must never charge them.
+- **15 minutes buys 8.7 s per real choice in a median game, 4.5 s in a long one**, on top of the free 2 s below. Nobody has measured a
+  person: a finished game keeps no thinking time. B1 starts keeping it, on this phone only, so the numbers can be set from real games.
+- **The record** (gzipped): 1063 B median now; 1424 B with thinking times (made-up times, a plausible spread); 1786 B with two keys and
+  the two last signatures; worst seen 2465 B. A signature on every move would be about 34 KB, so that is not done.
+- **Signing** (WebCrypto ECDSA P-256) costs 1.1 ms in WebKit and 0.06 ms in Chromium on this machine. Checking costs the same.
+
+## 2. D1: TIME
+
+### 2.1 The rope (every online mode; a friends' table may switch it off)
+
+- Each step has an **allowance** that depends only on what BOTH players can see (**CEO**):
+
+| the step | allowance |
+|---|---|
+| your own turn, nothing on the chain: what do I do with this hand? | **75 s** |
+| an attack is coming: do I block? | **45 s** |
+| everything else: a reaction, a payment, a question, the arsenal, the pitch order | **30 s** |
+
+- **The first 2 s of every step are free.** They cover the hold, the wire and reading what just happened. In chess this is a delay clock.
+- **The rope burns in the last 15 s**, on the deciding side's seam, with the seconds in the "Your move" pill. Before that nothing shows.
+- **REPLACED: the "short rope when you have only one legal answer".** The other player sees the rope, so a short one would say "this hand
+  holds nothing". The user already ruled that leak out for passes (RULING, 2026-11-15, `judge.moves`). An allowance is a function of public
+  state; a drill holds it equal when read from either seat's view.
+
+### 2.2 Candles, then the default
+
+- **Two candles.** When the rope burns out, a candle lights by itself: **45 more seconds** (**CEO**). A candle comes back after three of
+  your own turns in which none was lit. This is Arena's shape ([Draftsim](https://draftsim.com/mtg-arena-roping/)), and it answers the user's
+  "sometimes there is a lot to consider" (2026-11-15).
+- **No candle left: the game plays the step's default for you.** The third default in one game loses it.
+- **The defaults** (B1; one reader, a drill per kind):
+
+| the game waits on | the default |
+|---|---|
+| priority on their turn, or a reaction | pass |
+| your own turn, nothing on the chain | end the turn |
+| blocks | no more blocks (what is already declared stays) |
+| a card half paid for | take it back, then pass |
+| an optional question | no |
+| a question that must be answered | the first legal answer, in the order the sheet shows it |
+| the arsenal; the pitch order | put nothing in; the order as pitched |
+| "at random" | stays random |
+
+  A default must move the game ON. Taking a payment back leaves you deciding again, so the default runs until the game waits on somebody
+  else or on a new step.
+
+### 2.3 The match clock (ranked and cups)
+
+- **15 minutes each**, counted only while the game waits on you (RULING, user, 2026-12-03). At 0:00 you lose (same ruling).
+- It counts whole seconds past the free 2. A step that burns all the way costs its allowance and candles and no more.
+- **Where it stands** (**CEO**): under each life total, minutes until the last one, then seconds in red. The turn medal is the colon.
+- **Longest possible game:** 2 x 15 min plus the free seconds: 44 min in a median game, 52 in a long one, and Last Light on top. The printed game gives a Blitz
+  round 35 ([tournament rules](https://rules.fabtcg.com/en/trp/appendix/), A.3).
+
+### 2.4 Sudden death: LAST LIGHT (**CEO**)
+
+When BOTH clocks are under 30 s they stop. The current turn is finished, then **each player gets two more turns**, every step 15 s, no
+candles, defaults not counted. **Higher life wins; level is a draw.** In a cup, which needs a winner, play goes on until one life is higher
+(at most four more turns, then the game's shared dice decide). Two turns each, then life, is the printed game's own tiebreak for
+elimination rounds: "Players start a new tiebreaker game with 4 turns total (2 turns per player)"
+([tournament rules 3.4](https://rules.fabtcg.com/en/trp/03-tournament-logistics/)). We finish the same game instead of starting another.
+
+### 2.5 Who says the time ran out?
+
+- **Your own phone does.** It burns its own rope, lights its own candles, plays its own default and, at 0:00, gives the game up. In an
+  honest game nobody else is ever asked.
+- **The log carries it.** A log entry is `[seat, action]`; it becomes `[seat, action, seconds]` when the step cost anything beyond the
+  free 2, and a default is marked as one. `engine/clock.js` (new, pure, no timers) folds the log into both clocks, candles and defaults.
+  Both phones and the replay run that one fold, and it is part of what the phones agree on after every move.
+- **When two honest phones disagree** the difference is the wire. The mover's number stands. The other phone keeps its own measure beside
+  it, and a gap over 5 s is written in its record as `drift`. Drift never decides a game; it marks a game worth looking at.
+- **A phone that lies about its time** cannot be proved a liar: both numbers are one phone's word. What bounds it is the judge's clock,
+  because the waiting phone needs no proof to call.
+
+### 2.6 The judge's clock: the server times SILENCE, nothing else
+
+The waiting phone counts too. Ten seconds after the rope and the candles should be gone with no answer, it **calls the judge**. Nobody taps
+anything. A dropped link is not a reason to call: both phones redial, and the rope goes on burning meanwhile.
+
+- `call`: the server notes its own time. `here`: the called phone answers with a signed move past the point where the game stood. The
+  server checks a signature and a number. No replay.
+- **Each player has 2:00 of the judge's time per game, in total** (**CEO**). A false alarm costs the called phone a second. Out of time:
+  the game is lost, `how: "forfeit"`. Five calls per seat at most.
+- "I am here" alone does not stop it: the answer must move the game. So a phone that is awake but stalling runs out as well.
+- **Cost: no call in an honest game; at most 20 in the worst.** A constant, as `SERVER-LEAN.md` asks.
+- This replaces the 7:30 wait on lean tables (`FORFEIT_MS`, RULING, user, 2026-11-15). That number protected thinking, and thinking now
+  has the rope, the candles and 15 minutes. **It is the user's ruling, so it is question 1.** Until they answer, the build reads one number.
+
+### 2.7 Signatures come first
+
+**Yes: before the rope goes on the wire.** Without them the server cannot judge a game that stopped in the middle (`SERVER-LEAN.md`, "A
+silent foe forfeits"), and a rope makes such stops common.
+
+- Each phone makes a key for this one game. The public half goes to the server in `commit`, beside the deck commitment.
+- After every move each phone signs the **head**: the move's number, the chain so far, whose decision it is, both clocks. The other phone
+  keeps only the NEWEST one. The chain covers everything before it, so one signature proves the whole game up to there.
+- **What a replay can then prove:** the order of every move; who the game waited on; that the clocks add up; which phone held the longer
+  signed game. **What it can never prove:** that a stated time is true, or why a phone went quiet.
+
+| the game stopped in the middle, and | then |
+|---|---|
+| one phone answers the server, the other does not | the silent one loses when its 2:00 is gone |
+| both answer, their games differ in length | the longer one is the game (its last move needs only its mover's signature); the shorter phone catches up and play goes on |
+| both answer but cannot reach each other | play goes on over the second pipe (section 3) |
+| both answer and both refuse to move | the one the game waits on runs out |
+| a signature does not fit | that record is false: its seat loses |
+
+- `commit` also takes both **heroes** (today a record's heroes are its own word).
+
+### 2.8 A call comes in mid-game
+
+An iPhone suspends a page in the background: timers stop and the link dies. So:
+
+- **The clock is wall time, never ticks.** A step's cost is now minus the moment it began, the larger of `Date.now()` and
+  `performance.now()`, so neither a sleeping page nor a changed phone clock hides time.
+- **Going away:** the page says so on its way out if it can. The other player reads "Marisol stepped away", and the rope goes on burning.
+- **Coming back:** the phone first asks what happened (the other phone, else the server), then works out what burned while it slept: rope,
+  candles, at most ONE default. Time beyond that is not charged to the match clock; the judge's clock already counted it.
+- **So a call shorter than your rope, your candles and two minutes costs time, not the game.** From a fresh turn that is close to five
+  minutes (75 s, two candles, 10 s, 2:00).
+
+### 2.9 Practice clock (single player)
+
+Off by default; a switch in Settings. It runs all of the above against the computer. It is how the user feels the numbers before anyone
+else meets them. After the game, the pad says how long you thought and which choice took longest.
+
+## 3. What is missing today, found while designing
+
+1. **A two-phone game does not come back once the hosting phone has slept.** Read in the code, not tried on two real phones:
+   `ui/session.js` `canRejoin` is the guest's only, by a tap; `engine/room.js` never takes the host's rendezvous id back once that link is
+   lost; a reload loses `deckSeed`. A phone call can do it. Live now for friends' tables. B2 opens by reproducing it.
+2. **"Play the AI while you wait" stops waiting.** `ui/app.js` `onPlayAI` drops the seek before it seats the computer.
+3. **"Share the code" sends four letters, not a link**, though the page already understands `?screen=f9&join=CODE`.
+4. **A waiting ranked player calls the server every 20 s** (`SEEK_BEAT`). Small now, but it grows with waiting, not with games.
+
+**The cure for 1 (B2):** the lean game is saved on the phone after every move (its lobby, its own seed, the log) and rebuilt by replay; both
+phones redial by themselves; and when the direct link will not form, a **second pipe** carries the same frames over the server's broadcast
+channel, phone to phone, with no function call. A game is roughly 3,000 to 5,000 messages there (an estimate). The free plan allows 2 million a month, 200
+connections at once and 100 messages a second ([Supabase](https://supabase.com/docs/guides/realtime/limits)).
+
+## 4. D2: THE MODES
+
+**The order is set by one question: what is it like with ONE person online?**
+
+| mode | the player sees first | with one person online | server calls per game | kept on the server |
+|---|---|---|---|---|
+| **Open tables** (casual) | the tables standing now | your table stands while you play the computer | 0 | nothing |
+| **A friend's link** | the friend's name and hero | not affected: you bring the friend | 0 | nothing |
+| **Ranked: the draft duel** | your rating, the season, "Find a match" | the search runs on while you play; a practice draft against the computer | 8, as today, whatever the length | the result, two ratings |
+| **Cups of 4 and 8** | the chairs, filled and empty | casual: the computer takes empty chairs. Ranked: only on a table night | about 12 (4) or 14 (8) per player for the whole cup | the bracket, then its results |
+| **Seasons** | your place and the days left | last season's standings and your own line | 0 extra | one number on each result and rating |
+
+### 4.1 Waiting never stops play (first of all)
+
+Open a table or look for a match, then **play the computer while it stands**. When somebody sits down a bell rings and a sheet asks "Marisol
+is here. Sit down?" for 20 s. Yes: the practice game is saved where it is (the autosave already does this). No, or no answer: they are told
+at once and your table comes off the list.
+
+### 4.2 Open tables
+
+- **A list, not a queue.** Every mode can stand on it. Filters: All, Duels, Drafts, Cups. A row says who, which mode, and what is switched on.
+- **A table is listed while its host is on the page**, by the broadcast channel's presence. No row is stored, no beat is sent, and a phone
+  that goes away takes its table with it, so there are no dead tables.
+- Everything read off that channel is a stranger's word: a fixed shape, known hero and mode keys only, names as text at 24 characters, at
+  most 60 rows, other builds shown as "needs a refresh". The worst a forger gets is a row that does not answer.
+- **Settings:** mode, rope on or off, match clock, sideboards, listed or by link only. Never rated.
+- **Empty is not a dead end** (mock 2): "No open tables right now", one button that opens yours and starts a game, one that sends a friend the
+  link, and the next **table night**: one hour a week when everybody tries to be there. The hour is a line in a file, shown in the phone's own
+  time. A small crowd in one hour is a room; spread over a week it is nobody.
+- When the 200 connections are taken the page says the room is full, and that a friend's link still works.
+
+### 4.3 Ranked: the draft duel
+
+- **Ranked is the draft.** The finder that seats the hero you came with retires when this ships.
+- **Order** (RULINGS, user, 2026-12-03): the flip's winner takes the draft order OR the turn order. Ban, ban, ban, ban, then three picks
+  each, taking turns. One mirror pick each. A secret choice of 1 of your 3 in 10 s; no answer means the one you play most. One minute to
+  sideboard. One game.
+- **Times** (**CEO**): 30 s a ban or pick, the rope in the last 15. Out of time: no ban; or your most played hero still open.
+- **It runs between the two phones**, signed like a game. `SERVER-LEAN.md` had the server relay it so that no phone's clock was trusted; the
+  judge's clock now covers that, and ten calls become none.
+- **Walking out of a draft is a loss from the first ban on** (**CEO**). Before it, nothing has happened and nobody pays.
+- **The board** (mock 3): the select screen's grid. Theirs orchid, yours jade, bans struck through, ten marks for the order. All 17 fit at
+  375x548 with no scroll. Every pick is a hold.
+- **Practice draft:** the same board against the computer, then the game. The computer bans and picks from `MATCHUPS.md`'s table. It is also
+  how the board is tested.
+
+### 4.4 Seasons
+
+- **A calendar quarter** (**CEO**). Shorter and a small crowd never fills it.
+- **Soft reset:** your new rating is halfway between your old one and 1200. Your first game of the season makes the row, so no job runs at
+  midnight. The season is worked out from the date in the database.
+- **Kept:** every past season's final standings, for reading. A top-three finish is a line on your record for good.
+- **One rating** for duels and cups (RULING, user, 2026-12-03). Games played before launch become "Season 0".
+
+### 4.5 Cups of 4 and 8
+
+- **Rulings (user, 2026-12-03):** single elimination, one game a round; the whole group drafts together with no mirror limit; one ban each,
+  may be skipped; first round of picks 2 heroes, last round 1; random order; 30 s a pick; everyone secretly picks 1 of their 3; the whole
+  bracket is revealed at once.
+- **CEO:** all bans are made at the same time and shown together (one wait of 30 s instead of eight).
+- **Ready check:** when the last chair fills, 30 s to say yes. Whoever does not loses the chair; the others keep theirs.
+- **No-show:** two minutes of the judge's clock to sit down for a round, else the other goes through. A game never started moves no rating.
+  One left in the middle is a loss like any other.
+- **Not enough people** after 10 minutes. Casual: the computer takes the empty chairs. Ranked: with 6 or 7 a cup of 8 starts and the
+  missing chairs are byes, drawn at random; with 4 or 5 it becomes a cup of 4, and the fifth is first in line for the next. A bye moves no rating.
+- **Between rounds:** the bracket, live, and a practice game if you want one. Results are pushed to the phones, never polled.
+- **How long:** at 15 minutes each a round is at most about 50 minutes and more likely 20 to 25, so an 8 is an evening. Question 3.
+
+### 4.6 The computer at a casual cup
+
+Its seat runs on its opponent's phone, so that phone could read its hand. Fine for fun, and why no rated game ever has one.
+
+## 5. A save that follows the player (recommendation; do not build before the user says yes)
+
+**Yes, and sooner than the cups.** Safari deletes what a site stored after seven days of use without a visit
+([The Register](https://www.theregister.com/2020/03/26/apple_relax_were_not_totally/)); a Home Screen icon counts its own days. A stranger
+who plays in Safari and comes back after a holiday may find the campaign gone. That is worse than any missing mode.
+
+- One sealed blob per player, at most 64 KB: today's backup file (`ui/backup.js` `KEEPS`), encrypted ON THE PHONE with a key made from the
+  secret id. The server keeps bytes it cannot read.
+- Written after a game, at most once in ten minutes; read when a phone with the same identity starts. Two phones: the file's own merge rule.
+- Off until the player turns it on, asked once, after the first win: "Keep this safe if your phone forgets?"
+- **Needs the user** (question 2): their ruling is that the secret id leaves the phone only with a ranked result. This sends a hash of it,
+  as ranked does, but outside ranked.
+
+## 6. The build order
+
+One release per step, each through the full gate. None opens multiplayer to the public.
+
+| # | step | what is there afterwards | model · effort |
+|---|---|---|---|
+| LB | **The look-back** over v9.19 to v9.22, plus section 3's items 2 and 3 as words and a link | the waiting screen tells the truth; a friend taps a link | opus · medium |
+| B1 | **The clock in the engine:** `engine/clock.js`, the default for every kind of step, LAST LIGHT, thinking time kept on this phone | the rules of time, drilled, with no network | opus · high |
+| B2 | **A game survives a phone call:** saved lean games, both phones redial, the second pipe | friends' tables stop dying | opus · high |
+| B3 | **Signed heads and the clock on the wire** (WIRE_V, LOBBY_V, the record) | a game that stopped in the middle can be judged | opus · high |
+| B4 | **The judge's clock:** `call` and `here`, heroes at `commit`, settling a split | silence has a price; honest games pay nothing | opus · high |
+| B5 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
+| B6 | **Open tables**, and waiting that never stops play | one person online has a good evening | opus · high |
+| LB | look-back over B1 to B6 | | opus · medium |
+| B7 | **The draft:** a pure reducer, then between two phones | | opus · high |
+| B8 | **The draft board** and the practice draft | playable alone | opus · medium |
+| B9 | **Seasons** (a migration), and ranked becomes the draft | | opus · high |
+| B10 | **Cups:** the bracket reducer and the server's half | | opus · high |
+| B11 | **Cups on the page**, the computer in empty chairs | | opus · medium |
+| B12 | **Every mode on two phones**, both engines, then the launch list | ready for the user's word | opus · medium |
+
+B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1. Section 5 goes after B6 on a yes.
+
+**B1 in detail.** (a) `clock.js`: `allow(publicState) -> "turn"|"block"|"other"`, `step(clock, entry) -> clock`, `burn(clock) -> "candle"|
+"default"|"lost"`; all numbers in one table. (b) `judge.defaultFor(g, seat)`: the next ordinary action, so no new move exists to be
+abused; the loop in 2.2 around it. (c) `{t: "timeout"}` ends the game `how: "clock"`; LAST LIGHT is one new top-level key. (d) Drills: a
+default for every `pending` kind and every prompt kind the speccensus legs reach; `allow` equal from both seats' views; every hero played
+with a seat that never answers must end by the third default, 0 refusals and 0 violations; the fold equal on both phones' logs.
+**Mind:** a new `how` must be known to `result_record`'s CHECK (006, 007), `recEnd` in the referee, the result screen and the receipts.
+
+## 7. Questions for the user (each has a default, so silence stops nothing)
+
+1. **How long may a phone be silent before it loses?** Your older ruling is 7:30. Default from here: **2 minutes in total**, after the rope
+   and the candles, so close to five from a fresh turn.
+2. **May a save follow the player through the server, sealed so we cannot read it?** Default: **not built until you say yes.**
+3. **Cups: 15 minutes each, or 10?** Default: **15**, your ruling. With 10, a cup of 8 fits in about an hour and a half.
+4. **When is table night?** Default: **Saturday, 7 in the evening, your time.**
+5. **Rope numbers: 75, 45 and 30 seconds, two candles of 45.** Default: **these**, until your own practice games say otherwise (B5).

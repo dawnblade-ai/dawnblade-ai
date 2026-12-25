@@ -78,6 +78,8 @@ nothing happens. You play in a rhythm instead of tapping fast.
 
 ## 2. The ranked clock — 15:15
 
+**Designed in full, with the rope and sudden death: `docs/MULTIPLAYER.md` section 2 (2026-12-25). It wins where the two differ.**
+
 - In RANKED (1v1 and tournament), each player has **exactly 15 minutes**, counting down only while they **hold priority**.
 - Drawn **between the two health bars**, reading like a fighting game's clock: **`15:15`** = your minutes : theirs.
   It shows whole minutes until the last minute, then seconds.

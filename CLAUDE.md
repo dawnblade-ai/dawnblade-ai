@@ -30,7 +30,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 - **THE OUTSIDE TESTER (Gemini):** its standing rules and KNOWN NON-BUGS live in `docs/PLAYTEST.md`; each relay sends only that file's
   short ROUND NOTE (fixed and open Jxx from the inbox, seeds marked `link` or `sweep`, a shrink check after any layout fix).
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
-  `SERVER-LEAN.md` (the ranked server).
+  `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). Not launched.
 - **THE VISUAL CHAPTER (user, 2026-12-22):** all effort goes to visuals, narration, settings, speed; AI and card work only on a player's report (`docs/ALPHA.md`).
 - **THE FRONT DOOR (v9.22):** both pages carry the same link card (`tools/icon.js` draws it; new picture = new `?v=`); a first visit and `ui/about.js` say what this is; `[UNCLEAR` in the inbox is a stranger's note (`test/ui-front.test.js`, `tools/ui-front-drive.js`).
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a

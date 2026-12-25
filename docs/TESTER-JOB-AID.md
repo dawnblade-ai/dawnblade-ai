@@ -81,6 +81,8 @@ that game is best (it carries the game's replay); a line number in chat works to
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **Multiplayer, on paper (2026-12-25, nothing built yet)** — the line that lights your side burns like a rope in the last 15 seconds. Two candles of 45 seconds stand behind it before the game plays anything for you. Only games between people have it.
+  Ranked becomes the hero draft. While you wait for somebody, you play the computer. The full plan is `docs/MULTIPLAYER.md`; its five questions each have an answer already, so you only speak up if you disagree.
 - **The front door (v9.22, 2026-12-25)** — a first visit shows "What is this?" where the Circuit's link is later, and "Have a save?" where your ID is later. The first three games on a device end with "Was anything unclear?".
   The picture under a shared link is our own drawing, not the game's card art, because a picture that travels without us should not look like an official one. CEO default, you may overrule.
 - **Who sees it first (2026-12-25)** — my advice is three to five people you know, one at a time, before any group or public post. Ready-made messages are in `docs/ALPHA-ANNOUNCE.md`. Nothing is posted for you.
