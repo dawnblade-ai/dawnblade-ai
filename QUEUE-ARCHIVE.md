@@ -1,3 +1,30 @@
+## HANDOFF — START HERE (THE STRANGER'S FIRST HOUR, HANDOFF 201 — the look-back, 2026-12-25, at v9.19)
+
+**MODEL: opus · EFFORT: high · NOW: THE LOOK-BACK over v9.16 to v9.19, then W5, THE WIDE WINDOW, in the same thread if there is room (ALPHA-TIMELINE.md PART 9), unless the user has named something else first. UI only: no rule, AI or wire change.**
+- **Why opus high:** four releases each put something new in the same places (the box beside your hand, the menu, the Review, the result), and only reading the screens by eye shows whether they crowd each other. W5 alone is opus medium.
+- **START FROM the branch head of `claude/eloquent-ptolemy-08uzuz`:** live main plus the DEPLOYED.json stamp for v9.19, which goes to main with your release.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission." A release that has passed the full gate ships without asking; say in the report that it went live.
+- **First, the inbox:** `node tools/reports.js --status new` (`show <id> --out <scratch>`; the eight report files already in the repo are tracked, never `rm report-J*`). Gemini's round 49 (REGRESSION, v9.19) may have arrived. Check every finding on the page BEFORE believing it.
+- **1. The look-back.** Walk one whole evening as a player, at 393x852 and 375x548: title, tutorial with its tips, a practice game with the Coach on, a loss, the Review, a second try, both ways, back, Resume a saved game. Ask of each screen: what is on it twice, what covers what, which word would a stranger not know. Places worth the first look:
+  - the box beside the hand is now used by three things: a tutorial tip, the Coach's call, and "Last time" (ui/coach.js, ui/app.js `asCall`);
+  - the Review sheet carries a price, two hands, a button and sometimes a "Second try" line on each turn (ui/review.js `RvTurn`);
+  - the menu's rows: How to play, Quick pay, Speed, the Coach, the log, and "Back to the review" on a second try.
+- **2. W5, the wide window.** Title, menus and result laid out for a computer and a tablet instead of a phone in the middle. `tools/ui-desktop-drive.js` holds what exists; the second try's sheet already has a >= 700 px rule at the foot of ui/review.css to copy from. Shoot 1024x768, 1280x800 and 1440x900 first and choose the worst three.
+- **3. Small and known, take what fits:** the middle is empty on a foe turn where nothing happens · the sit-down's soft art · the sideboard's small mono labels · the Quick pay line lies over permanents on small phones · on a phone 600 px high or less a tip still covers most of the attack (87% of its card at 375x548).
+- **4. Then W6, the finish round.** PART 9 is still a PROPOSAL the user has not chosen from: go on by default. A report or a wish from the user goes before any step. D1/D2 multiplayer design only on "go multiplayer".
+- **Open question to the user (do not build unasked):** a save that follows the player by itself, kept on the server beside the ranked sign-in, instead of a file.
+- **Running the drives:** two lanes at most, and give play and flow 20 minutes each. The next look-back after this one is due after v9.22.
+
+**v9.19 ✅ LIVE (CHANGELOG.md; LESSONS.md "Try it again"):**
+- **W4, try it again:** `ui/again.js` (on demand, with the Review): the record cut at a choice, dealt again by `openLocal({resume, apart: true})`, which has no save slot; `ctx.kind = "again"` and `gameOf` answers null, so nothing is recorded. "Last time" stands where the Coach would until the choice is made; at the end of the priced turn both tries lie side by side; the result names both endings. The finished game is laid out again on the way back (`ended`). `tools/ui-again-drive.js` plays all of it (`--pace human` for the real clock).
+- **Side gains:** a resumed game's life pad and log now begin at turn 1 (`session.past()`); the Review's CSS is its own on-demand file (`ui/lazy.js` loads .css too); J231 (Gemini round 48): Sharpen's plain word now says all the counters come off, and every other plain word was read against its rule.
+- **Gate (at ce19f9a, the commit that shipped):** suite 5737 tests, 5732 pass / 0 fail / 5 skipped, scenes 179/0, fairness clean. `npm run play` and engine chaos were not run: no rule or AI change. Drives that pass: again (375, 393, 1280 in Chromium, 393 in WebKit, human pace), early, result (40 endings), learn, autosave, desktop, safe, sound, hero, mat, sideboard, journey, first5, states, tune, hit, hitgame, change, coach, full, quickpay, feel, playrx; ten games of UI chaos in Chromium, clean (WebKit chaos not run).
+- **Red, and why it is not this release:** flow boxes F3 at 375x548 and F8 (old mockups, as before) · circuit C6 at 375x548, 4 px, the same on v9.18 · WebKit `play` lost its game on turn 8 where the drive wants ten turns.
+- **Load makes WebKit lie, again:** with the suite running or two lanes that both reach WebKit (load over 8), `states`, `hit`, `tune`, `hero`, `sideboard` and `mat` each failed once and passed alone; v9.18 passed them alone too. Run `ui-drive.js` in ONE lane, after the suite; the whole list then takes about 45 minutes.
+- **Live:** ce19f9a on main, server version 582, livecheck all pass, live playtest 8 of 8 (J232), and a second try played on the live site. The CI drills were still running when this was written.
+
+---
+
 ## HANDOFF — START HERE (THE STRANGER'S FIRST HOUR, HANDOFF 200 — try it again, 2026-12-24, at v9.18)
 
 **MODEL: opus · EFFORT: high · NOW: W4, TRY IT AGAIN (ALPHA-TIMELINE.md PART 9), unless the user has named something else first. UI and session only: no rule, AI or wire change.**
