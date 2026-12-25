@@ -187,7 +187,7 @@ async function wide(b, vp){
   }
 
   /* ---------------- THE WIDE WINDOW (W5, v9.20): the screens around the match, at a laptop, a monitor, a tablet on its side and one held upright ---------------- */
-  await Promise.all([[1280, 800, "desktop"], [1440, 900, "desktop"], [1024, 768], [820, 1180]].map(vp => wide(b, vp)));
+  await Promise.all([[1280, 800, "desktop"], [1440, 900, "desktop"], [1366, 650, "desktop"], [1024, 768], [820, 1180]].map(vp => wide(b, vp)));
 
   await b.close();
   console.log(bad ? "FAILED " + bad : "ALL PASS");

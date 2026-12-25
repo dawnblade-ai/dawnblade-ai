@@ -132,6 +132,11 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - An over-pitch is refused only when a pitched card was not needed in ANY order: red then blue for a cost of 3 is legal (CR 1.14.3b).
 - Identical tokens and auras are one card each while the row holds them, and stack into one card "x N" only past that (v8.96).
 
+- On a screen 600 px high or less a first-time tip is its title and one short line, and a tap on the words opens the rest (v9.20). Taller phones show the whole tip.
+- "Spending equipment" waits for a later attack than "Blocking": one lesson a hit (v9.20).
+- On a computer and a tablet on its side the title, the pick and the sit-down have their own layout, and lists and settings are a narrow column in the middle (v9.20).
+  A tablet held upright keeps the phone's order with taller portraits.
+
 **The Coach** (the tutorial's advice card)
 - It is on in the tutorial. In a practice match it is off until the Menu's "Coach's call" switch is turned on (v8.97). It never shows
   at the Daily, a friendly or a ranked table.

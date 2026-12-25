@@ -15542,6 +15542,9 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **A wide layout is its own sheet with its own door** (`media="(min-width:700px)"` on the link): a phone never applies it, so the phone drives stay the proof that nothing there moved. Two sizes only:
   a column (700 px), and a poster (900 px wide AND 560 high, so never a phone on its side).
 - **"Compact" is about height, and a laptop is short.** `data-band=compact` answers at 1280x800, so a small phone's rules land on a computer. A wide rule that must win says `html[data-band]` before it.
+- **The table's bands were measured on phones, where wide means tall.** 1366x650 took the 430 px phone's sizes: a 182 px attack in a 126 px middle, the Coach on its power. No drive stood there: the coach game ran at
+  1280x800 alone, passed or failed by how far its clock let it get, and had been 3 px off since v9.08. It now also plays 1366x650 and 1024x768. A drive that stops on a timer proves less on a busy machine: lengthen the
+  game once when it goes red, before calling the red new.
 - **Two sheets, one class name.** `.slab` is the table's slab and the sit-down's; the table's `border-left` showed as a violet sliver on every phone for months. A leftover nobody drew is a computed style
   somebody else wrote: ask `getComputedStyle`, not the file you are in.
 - **A tip may be cut, not moved, when there is no room.** W3 left part of the attack under the tip on a 548 px phone because no place was free. Half the words was the answer, with the whole one tap away.

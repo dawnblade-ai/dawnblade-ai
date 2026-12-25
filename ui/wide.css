@@ -1,5 +1,6 @@
 /* ui/wide.css — THE WIDE WINDOW (W5, v9.20): the screens around the match on a computer and a tablet, laid out for the room they have.
-   Everything here is inside a media query and nothing on a phone changes. The table itself has its own rules (ui/table.css, ui/tokens.css).
+   Everything here is inside a media query and nothing on a phone changes. The table has its own rules (ui/table.css, ui/tokens.css); what a SHORT wide window
+   needs of it is at the foot.
      >= 700 px             a sheet is a column in the middle; a page of rows is a column in the middle
      >= 900 px and >= 560  (a computer, a tablet on its side; never a phone on its side) the title is a poster with the words on the left and the
                            hero on the right; the pick is two rows of portraits; the sit-down is face to face, you on the left as in the match
@@ -86,4 +87,23 @@
   .stage.fl .f4 .slab::before{display:none}
   .stage.fl .f4 .seatpick{left:50%;right:auto;transform:translateX(-50%)}
   .stage.fl .f4 .hub{left:50%;right:auto;width:min(100%,640px);margin-left:calc(min(100%,640px)/-2);height:92px;background:none;box-shadow:none}
+}
+/* ---------------- THE TABLE ON A SHORT WIDE WINDOW: a laptop's browser (1366 x 650), a tablet on its side (1024 x 768). The bands of
+   ui/tokens.css were measured on phones, where a wide screen is a tall one; there the attack stood taller than the middle that holds it and
+   the Coach lay on its power ---------------- */
+@media (min-width:700px) and (max-height:719px){
+  :root{--h-bout:56px;--h-half:100px;--h-hand:150px;--h-hub:68px;--hn:24px;--hn-size:12px;
+    --cw-hand:80px;--ch-hand:112px;--cw-mat:56px;--ch-mat:78px;--cw-block:64px;--ch-block:89px;--cw-link:40px;--ch-link:56px;
+    --ch-chain:clamp(96px,calc(var(--vh) - 490px),156px);--cw-chain:calc(var(--ch-chain)*.718)}   /* the middle is --vh - 474 px */
+}
+@media (min-width:900px) and (min-height:760px) and (max-height:799px){
+  :root{--ch-chain:calc(var(--vh) - 591px);--cw-chain:calc(var(--ch-chain)*.718)}   /* the middle is --vh - 586 px */
+}
+/* the last act and the Coach share the middle only where both fit whole */
+@media (min-width:700px) and (max-height:799px){
+  .centre:has(.ccall) .lastact{display:none}
+  .ccall.at-centre{top:26px;bottom:auto}
+}
+@media (min-width:700px) and (min-height:800px){
+  .centre:has(.ccall) .lastact{top:62px}
 }
