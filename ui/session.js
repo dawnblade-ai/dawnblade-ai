@@ -707,6 +707,9 @@ function openLocal(opts, env){
   /* a RESUMED game (J57): the saved recipe is the deal; the URL keeps only the shell's switches (pace, search) */
   const res = opts && opts.resume && opts.resume.hero ? opts.resume : null;
   const pick = choose(res ? {...q0, hero: res.hero, foe: res.foe, seed: String(res.seed), first: res.first === 1 ? "1" : "0"} : q0, env.HEROES, readLast());
+  /* A SEAT APART (W4, ui/again.js): a second try from the Review, or a finished game laid out again behind its own result. Neither is a game in
+     progress: no save slot is written or cleared, and `ended` alone may open a record whose game is over. */
+  const apart = !!(res && opts.apart), past = [];
   if(res && (pick.hero !== res.hero || pick.foe !== res.foe)) throw new Error("the saved game's heroes are not on this page");
   if(res) pick.askPitch = res.askPitch === true;
   else if(opts && (opts.first === 0 || opts.first === 1)) pick.first = opts.first;
@@ -714,7 +717,7 @@ function openLocal(opts, env){
      default (a drive's way; the Daily wears the player's own board since M8, J8's ruling). A resumed game wears the board it was dealt. */
   pick.board = res ? res.board || null : q0.loadout === "default" ? null : savedBoard(env, pick.hero, pick.foe, pick.first);
   const dealt = deal(pick, env);
-  writeLast({hero: pick.hero, foe: pick.foe});
+  if(!apart) writeLast({hero: pick.hero, foe: pick.foe});
   const subs = new Set(), steps = new Set(), evs = new Set(), events = [];
   /* THE REPLAY (v7.26): every accepted action, either seat's, in order — with the deal's recipe it IS the game (JUDGE!! sends it) */
   const actions = [];
@@ -723,9 +726,10 @@ function openLocal(opts, env){
     for(let i = 0; i < res.actions.length; i++){
       const x = res.actions[i], out = env.DawnJudge.reduce(g, x.a, x.s);
       if(out.error) throw new Error("the saved game could not be replayed (move " + (i + 1) + ": " + out.error + ")");
+      past.push({seat: x.s, action: x.a, prev: g, next: out.state});
       g = out.state; actions.push({s: x.s, a: x.a});
     }
-    if(g.over) throw new Error("the saved game is already over");
+    if(g.over && !(apart && opts.ended)) throw new Error("the saved game is already over");
     dealt.state = g;
   }
   const think = (st, i) => env.DawnSparring.act(st, i, {search: pick.search});
@@ -784,7 +788,9 @@ function openLocal(opts, env){
     onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     /* THE AUTOSAVE (J57): the table calls this after each step with its ctx; a finished game clears the slot instead */
     resumed: !!res,
-    save: ctx => { const g = local.state(); if(!g || g.over) return clearSave(env); return writeSave(env, {v: SAVE_V, at: Date.now(), ver: env.APP_VER || null, ctx: ctx || null, rec: surface.replay()}); },
+    /* the steps already played when this seat was opened, handed over once: the notepad and the game log begin where the game did */
+    past: () => past.splice(0),
+    save: apart ? null : ctx => { const g = local.state(); if(!g || g.over) return clearSave(env); return writeSave(env, {v: SAVE_V, at: Date.now(), ver: env.APP_VER || null, ctx: ctx || null, rec: surface.replay()}); },
     heroArt: i => dealt.art[i],
     heroCard: i => dealt.card[i] || null,
     /* REMATCH: the same heroes, a fresh seed, the first turn by the coin and the winner's call (the AI winner always goes first) */

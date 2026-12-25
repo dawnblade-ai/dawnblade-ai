@@ -430,7 +430,7 @@ html[data-band=compact] .stage.fl .f1 .tag{display:none}
 .stage.fl.ov{background:transparent;z-index:100;pointer-events:none}
 .stage.fl.ov .scr,.stage.fl.ov .frame{pointer-events:none}
 .stage.fl.ov :is(.scrim,.sheet,.paper,.btn,.ib,button,a,.veil,.panel,.tapfull){pointer-events:auto}
-.stage.fl .failbox{margin:auto;max-width:300px;text-align:center}
+.stage.fl .failbox{position:absolute;left:0;right:0;top:32%;margin:auto;padding:0 16px;max-width:300px;text-align:center}
 
 .stage.fl .f4 .hit{left:0;right:auto;width:100%;display:block;padding:0;border:0;background:none}
 

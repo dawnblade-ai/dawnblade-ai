@@ -32,6 +32,13 @@ test("a number in a plain word is in the rule", () => {
   assert.match(by.Guardwell, /equal to its \{d\}/); assert.match(by.Temper, /zero \{d\}/); assert.match(by.Retrieve, /pay \{r\}/);
 });
 
+/* J231: Sharpen's plain word said "+1 power until the end of the turn", so a sword with three counters looked safe to sharpen */
+test("a rule that takes ALL of something says all in its plain word", () => {
+  const all = K.rows.filter(r => L.GLOSS[r.n] && /remove all/.test(r.t));
+  assert.ok(all.some(r => r.n === "Sharpen"));
+  all.forEach(r => assert.match(L.GLOSS[r.n], /\ball\b.*come off/, r.n));
+});
+
 test("the plain words speak to a player: no symbols, no jargon of the rules, no identifiers", () => {
   for(const [k, g] of Object.entries(L.GLOSS)){
     assert.ok(!/[{}_—]|[a-z][A-Z]|\b(static|triggered|discrete|proxy|additional cost|arena|resolution)\b/.test(g), k + ": " + g);

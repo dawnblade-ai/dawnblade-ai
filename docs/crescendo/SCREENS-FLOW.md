@@ -58,7 +58,7 @@ Back 10,16,44,44. Header eyebrow + title at 64,18: the eyebrow is a true count (
 | card | copy | tag | goes to |
 |---|---|---|---|
 | Train on the Dummy (brass keyline) | "Learn your deck against an iron-armored dummy." | START HERE · COACH'S CALL ON | F3 |
-| Play an AI hero | "A real precon, piloted by the computer." | PRACTICE · HERO'S CALL ON | F3 |
+| Play an AI hero | "A real precon, piloted by the computer." | PRACTICE · COACH IN THE MENU (v9.19: the Coach has been off until switched on since v8.97) | F3 |
 | Two phones, one table | "Share a four-letter code and play a friend." | FRIENDLY | F3 → F9 phone |
 | Find an opponent | "Sit at the server table and climb the ladder." | FRIENDLY OR RANKED | F3 → F9 server |
 Motion: cards stagger in 40 ms apart (`translateY 12→0` + opacity, `--m-std`); press sinks 2 px.

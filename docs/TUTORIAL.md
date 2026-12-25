@@ -91,6 +91,8 @@ the notices and the last act already say, and hid the board they were about (V5)
 
 ## 7. The review (T5)
 
+(v9.19, W4) Every turn the Review shows has **Try it again**: the player sits back down at that choice (`ui/again.js`); nothing of it is recorded.
+
 After the result screen's line, a **Review** button (the tutorial's only extra on F7). T5 builds it: the game's own record
 (`session.replay()`), the three turns where your play and the Sharp line differed most, said in plain words, with both hands shown
 (the game is over, so nothing is hidden; HIDDEN-HANDS.md's rule is about play).

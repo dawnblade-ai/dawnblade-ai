@@ -15517,3 +15517,18 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
   is allowed to put the phone down. They are two predicates on purpose.
 - **A plain word is a claim about a rule.** The 50-odd glosses are ours, not the public text, so three checks hold them: every keyword the pool prints has one, each stands above the rule's
   own sentence on screen, and a number in one must be a number in the rule (`test/ui-learn.test.js`).
+
+## Try it again (2026-12-24, v9.19, W4; `ui/again.js`, `ui/review.js`, `ui/session.js` `apart`)
+
+- **A record is every seat there ever was.** A game kept as its deal and its actions needs nothing more to be sat down in at any choice: cut the list, replay it. The whole step is one slice; the
+  work was in everything around it that assumed a session is a game (the save slot, the last heroes, the Field, the tutorial's marks, the Coach).
+- **What is not a game must be told so at each door, by name.** `apart` takes the save slot away from the session itself (`save: null`), so no caller can forget; `gameOf` answers null for
+  ctx "again". The drill compares the store's bytes before and after a whole second try, not a flag.
+- **Compare at the moment the price was taken.** The Coach prices a choice to the end of this turn, or at a block through your own next (`costOf`). Laying the two tries side by side at any other
+  moment would show a number nobody promised (`untilOf`).
+- **A payment taken back is not a choice.** Playing a card opens a payment first; `payCancel` puts the choice back, but only while THAT card is being paid for.
+- **Records must come from the table, not from a loop.** Drills that built a game by asking `waitingOn` and `act` in turn could not be replayed against the live foe: a session asks the foe after every
+  action, and the foe may declare its blocks while the attacker still holds priority. Make a record with `openLocal` + `replay()`.
+- **A file that loads later is not there when the table is drawn.** The table held `root.DawnUIAgain` from its last render, before the Review had fetched it: "The table could not be dealt". Read a lazy
+  module at the moment of the tap.
+- **The sheet of an on-demand page can wait too.** `ui/lazy.js` now appends style sheets; the Review's rules left the first visit and paid for the new step.

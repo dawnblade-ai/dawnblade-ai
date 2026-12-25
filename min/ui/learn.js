@@ -77,7 +77,7 @@ var GLOSS={
 "Mark":"That hero is marked until the next time an opponent hits them. Some cards look for it.",
 "Retrieve":"You may pay 1 resource to equip that card.",
 "Steal":"You take control of it.",
-"Sharpen":"+1 power until the end of the turn.",
+"Sharpen":"Put a +1 power counter on it. At the end of the turn, all of its +1 power counters come off.",
 "Traverse":"Turn a double-faced card to its other side.",
 "Fusion":"As you play it, you may show a card of the kind it names from your hand. Doing so fuses it, and the card says what that adds.",
 "Specialization":"Only the hero it names may have it in their deck.",

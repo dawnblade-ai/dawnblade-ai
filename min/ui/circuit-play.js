@@ -57,7 +57,7 @@ function gameOf(s,over,ctx,now){
 var L=root.DawnLocal,st=s.state(),seat=s.seat,o=L&&L.outcomeOf?L.outcomeOf(over,seat):null;
 if(!o||!st)return null;
 
-if(ctx&&ctx.kind==="tutorial")return null;
+if(ctx&&(ctx.kind==="tutorial"||ctx.kind==="again"))return null;
 var hk=s.heroKeys||[],me=hk[seat],foe=hk[1 - seat];
 if(!me||!foe)return null;
 var net=!!s.networked,ranked=false;

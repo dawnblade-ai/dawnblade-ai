@@ -65,10 +65,11 @@ function finals(pad){ return [0, 1].map(function(i){ var s = pad.seats[i]; retur
 
 /* THE LIFE LINE (v9.12, V8): the game as two falling lines, read before a word of the log. x = the turn (a turn's changes share it out in
    order), y = life; a change is a step, because life moves all at once. -> {top, turns, seats: [[{x, y}]], hit: {x, y, seat}|null}, x and y in 0..1
-   (y 0 = the most life anybody had, 1 = none). Every point is a line of the pad. */
-function lifeLine(pad, turn){
-  var end = Math.max(1, turn | 0, pad.turn | 0), top = Math.max(1, pad.start[0], pad.start[1]), big = biggestHit(pad), hit = null;
-  [0, 1].forEach(function(i){ pad.seats[i].forEach(function(e){ if(e.total > top) top = e.total; }); });
+   (y 0 = the most life anybody had, 1 = none). Every point is a line of the pad. `beside` = another pad drawn on the same paper (a second try over
+   the first, W4): both are measured on the longer of the two and the higher life, and each stops at its own last turn. */
+function lifeLine(pad, turn, beside){
+  var last = Math.max(1, turn | 0, pad.turn | 0), end = Math.max(last, beside ? beside.turn | 0 : 0), top = 1, big = biggestHit(pad), hit = null;
+  [pad, beside].forEach(function(q){ if(q) [0, 1].forEach(function(i){ top = Math.max(top, q.start[i]); q.seats[i].forEach(function(e){ if(e.total > top) top = e.total; }); }); });
   var seats = [0, 1].map(function(i){
     var es = pad.seats[i], y = function(v){ return 1 - Math.max(0, v) / top; }, was = pad.start[i], pts = [{x: 0, y: y(was)}];
     es.forEach(function(e, j){
@@ -77,10 +78,10 @@ function lifeLine(pad, turn){
       if(big && !hit && big.seat === i && e.turn === big.turn && -e.delta === big.amount && (e.source || "") === big.source) hit = {seat: i, x: x, y: (y(was) + y(e.total)) / 2};
       was = e.total;
     });
-    pts.push({x: 1, y: y(was)});
+    pts.push({x: last / end, y: y(was)});
     return pts;
   });
-  return {top: top, turns: end, seats: seats, hit: hit};
+  return {top: top, turns: last, seats: seats, hit: hit};
 }
 
 /* the biggest single loss of life on the pad: {seat, turn, amount, source} or null (the first of equals wins: earliest turn) */
@@ -130,10 +131,10 @@ function Ring(p){
 
 /* the life line, drawn on the paper: their line under yours, a red ring at the biggest hit; the two column heads below are its key */
 function LifeLine(p){
-  var L = lifeLine(p.pad, p.turn), path = function(pts){ return pts.map(function(q, i){ return (i ? "L" : "M") + (q.x * 1000).toFixed(1) + " " + (q.y * 100).toFixed(1); }).join(""); };
-  var f = finals(p.pad), say = "Life over the game: you " + p.pad.start[0] + " to " + f[0] + ", " + (p.names[1] || "them") + " " + p.pad.start[1] + " to " + f[1] + ", in " + L.turns + (L.turns === 1 ? " turn" : " turns");
+  var L = lifeLine(p.pad, p.turn, p.beside), G = p.beside ? lifeLine(p.beside, 0, p.pad) : null, fork = G && p.fork ? (p.fork - 1) / Math.max(L.turns, G.turns) : null, path = function(pts){ return pts.map(function(q, i){ return (i ? "L" : "M") + (q.x * 1000).toFixed(1) + " " + (q.y * 100).toFixed(1); }).join(""); };
+  var f = finals(p.pad), say = "Life over the game: you " + p.pad.start[0] + " to " + f[0] + ", " + (p.names[1] || "them") + " " + p.pad.start[1] + " to " + f[1] + ", in " + L.turns + (L.turns === 1 ? " turn" : " turns") + (G ? ". The first try is drawn dashed behind it" : "");
   return html`<div class="lline" data-b="life-line" role="img" aria-label=${say}><i class="ax">${L.top}</i><i class="ax z">0</i>
-    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M0 100H1000"/><path class="them" d=${path(L.seats[1])}/><path class="you" d=${path(L.seats[0])}/></svg>
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M0 100H1000"/>${G ? html`${fork != null ? html`<path class="fork" d=${"M" + (fork * 1000).toFixed(1) + " -6V106"}/>` : null}<path class="them was" d=${path(G.seats[1])}/><path class="you was" d=${path(G.seats[0])}/>` : null}<path class="them" d=${path(L.seats[1])}/><path class="you" d=${path(L.seats[0])}/></svg>
     ${L.hit ? html`<i class="big" style=${"left:" + Math.min(97, L.hit.x * 100).toFixed(1) + "%;top:" + (L.hit.y * 100).toFixed(1) + "%"}></i>` : null}</div>`;
 }
 
@@ -149,7 +150,7 @@ function Paper(p){
     <i class="tape a"></i><i class="tape b"></i>
     <div class="ph"><h3>${heading}</h3><p>${sub}</p></div>
     ${p.onClose ? html`<button class="ib pen" aria-label="Close" data-tap data-b="pad-close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>` : null}
-    ${p.result ? html`<${LifeLine} pad=${p.pad} names=${p.names} turn=${p.turn}/>` : null}
+    ${p.result ? html`<${LifeLine} pad=${p.pad} names=${p.names} turn=${p.turn} beside=${p.beside} fork=${p.fork}/>` : null}
     <div class="cols" ref=${ref} data-b="cols">
       ${cols.map(function(c){
         return html`<div data-b=${"col-" + c.seat}><h4 class=${p.result ? "k" + c.seat : ""}>${c.seat === 0 ? "You" : c.name}${p.result ? html`<span class="fin" data-b=${"fin-" + c.seat}>${c.cur}${p.winner === c.seat ? html`<${Ring} small=${true}/>` : null}</span>` : null}</h4>

@@ -105,7 +105,7 @@ function modeRows(m){
   return [
     /* THE TUTORIAL (T1, user 2026-12-12: "scrap the dummy … for every hero have a tutorial mode which is a mirror match"; T3: the primer and first-time tips, ui/tips.js): your hero against itself, the AI across, the coach on */
     {id: "tutorial", enabled: !!m.local, lead: true, title: "Tutorial", text: "A mirror match: your hero against itself, the coach at your side.", tag: "Start here · Coach on"},
-    {id: "ai", enabled: !!m.local, title: "Play an AI hero", text: "A real precon, piloted by the computer.", tag: "Practice · Hero's call on"},
+    {id: "ai", enabled: !!m.local, title: "Play an AI hero", text: "A real precon, piloted by the computer.", tag: "Practice · Coach in menu"},
     {id: "phones", enabled: !!m.room, title: "Two phones, one table", text: "Share a four-letter code and play a friend.", tag: "Friendly"},
     {id: "online", enabled: !!m.server, title: "Find an opponent", text: "Sit at the server table and climb the ladder.", tag: "Friendly or ranked"}
   ];
@@ -265,18 +265,18 @@ function Title(p){
    F2 Ways to play
    ============================================================ */
 function Ways(p){
-  var key = (readLast() || {}).foe, foe = catalog.byKey(key) || catalog.list()[2];
+  var lst = readLast() || {}, foe = catalog.byKey(lst.foe) || catalog.list()[2], you = catalog.byKey(lst.hero) || catalog.list()[0];
   var rows = modeRows(p.modes).filter(function(r){ return !p.multi || r.id === "phones" || r.id === "online"; }), last = store(K_WAY);
   /* the way you took last time is lit (a first visit lights none: the Tutorial's tag says where to start); taking one remembers it */
   var on = {}; [["tutorial", p.onTutorial], ["ai", p.onAI], ["phones", p.onPhones], ["online", p.onServer], ["circuit", p.onCircuit]].forEach(function(x){ on[x[0]] = function(){ store(K_WAY, x[0]); if(x[1]) x[1](); }; });
-  var icon = {tutorial: "i-coach", phones: "m-phones", online: "m-online", circuit: "m-circuit"};
+  var icon = {phones: "m-phones", online: "m-online", circuit: "m-circuit"};
   var cards = rows.slice(), cp = CP();
   if(cp && root.DawnCircuit && !p.multi) cards.splice(2, 0, Object.assign({enabled: true}, cp.WAYS_CARD));
   return html`<div class=${"scr f2" + (cards.length > rows.length ? " cx" : "")} data-b="ways"><div class="frame">
     <div class="hdr" style="height:76px"><h1><span class="sub">${p.multi ? "Multiplayer · " : ""}${["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][cards.length] || cards.length} way${cards.length === 1 ? "" : "s"} to play</span>How do you want to play?</h1></div>
     <div class="modes">
       ${cards.map(function(r){
-        var pic = r.id === "ai" ? html`<span class="pic art hero" style=${"background-size:300%;background-position:50% 17%;box-shadow:0 0 0 2px var(--opp);" + bg(foe && catalog.art(foe.k))}></span>`
+        var pic = r.id === "ai" || r.id === "tutorial" ? html`<span class="pic art hero" data-hero=${(r.id === "ai" ? foe : you).k} style=${"background-size:300%;background-position:50% 17%;box-shadow:0 0 0 2px var(--" + (r.id === "ai" ? "opp" : "you") + ");" + bg(catalog.art((r.id === "ai" ? foe : you).k))}></span>`   /* the hero you would sit down as, or against */
           : html`<span class="pic"><svg><use href=${"#fl-" + icon[r.id]}/></svg></span>`;
         return html`<button class=${"mode" + (r.id === last && r.enabled ? " lead" : "")} disabled=${!r.enabled} aria-disabled=${r.enabled ? "false" : "true"} style=${r.enabled ? "" : "opacity:.5"} data-tap=${r.enabled ? "" : undefined} data-b=${"mode-" + r.id} onClick=${r.enabled ? on[r.id] : null}>
           ${pic}<span style="flex:1;min-width:0"><h3>${r.title}</h3><p>${r.text}</p><span class="tg"><span class="lab" style=${r.id === last && r.enabled ? "color:var(--brass)" : ""}>${r.enabled ? r.tag : "Not at this table yet"}</span></span></span>

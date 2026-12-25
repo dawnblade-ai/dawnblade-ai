@@ -14,12 +14,12 @@ function fakeDoc(bad){
   const scripts = [], ran = [];
   return {ran, scripts,
     querySelectorAll(q){
-      if(q === "script[src]") return scripts.filter(s => s.parentNode).map(s => ({getAttribute: () => s.src}));
+      if(/^script\[src\]/.test(q)) return scripts.filter(s => s.parentNode).map(s => ({getAttribute: k => s[k]}));
       const g = /data-group="([a-z]+)"/.exec(q)[1];
       return links.filter(l => l.group === g);
     },
-    createElement: () => ({}),
-    head: {appendChild(s){ s.parentNode = this; scripts.push(s); setImmediate(() => { if(bad && bad.has(s.src)){ s.onerror(); } else { ran.push(s.src); s.onload(); } }); },
+    createElement: tag => ({tag}),
+    head: {appendChild(s){ s.parentNode = this; scripts.push(s); setImmediate(() => { const f = s.src || s.href; if(bad && bad.has(f)){ s.onerror(); } else { ran.push(f); s.onload(); } }); },
            removeChild(s){ s.parentNode = null; }}
   };
 }
@@ -38,6 +38,13 @@ test("a failed load rejects, and the next ask tries again (without re-adding wha
   const doc2 = fakeDoc();
   await L2.load("net", {document: doc2});
   assert.deepEqual(doc2.ran.length, 5);
+});
+
+test("the review's group brings its style sheet as a sheet and its scripts as scripts (W4)", async () => {
+  const doc = fakeDoc(); await Lazy.load("review", {document: doc});
+  assert.deepEqual(doc.ran, ["ui/review.css", "ui/review.js", "ui/again.js"]);
+  assert.deepEqual(doc.scripts.map(s => [s.tag, s.rel || null]), [["link", "stylesheet"], ["script", null], ["script", null]]);
+  assert.doesNotMatch(html, /<link rel="stylesheet" href="[^"]*review\.css">/, "and no first visit pays for it");
 });
 
 test("a page without the group refuses in words, and can() says so", async () => {

@@ -107,6 +107,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - On a short phone the gaps across a board are wider than the gaps down it. What is even is every gap on the same axis, and the margins with them.
 - The end of a game always says DAWNBREAK, won or lost: the picture and the colour tell them apart (v9.12). On a loss the face behind the word is the hero that beat you.
 - On the result's life line two changes in one turn stand side by side, and on a short phone the written list of changes is left out (the line and the biggest hit stay). The pad in the game keeps the whole list.
+- A second try from the Review ("Try it again", v9.19) is kept nowhere on purpose: not in the record, the Field or the saved game. A reload in the middle of one goes to the title. The foe answers what you play now, so its moves may differ from the first time.
 - The Review's "Close call" to "Turning point" is the Coach's reckoning in words. It is not a rules judgement, and "Close call" means the two plays were nearly equal.
 - Inbox reports whose source is `playtester` are the workflow's own, not a player's.
 - Briar's deck costs 0 throughout, so her tutorial never shows the "Paying" tip.

@@ -3,9 +3,9 @@
    hub.js) are not <script> tags on play.html: a first visit that only plays the AI never downloads them. play.html names them as
    <link rel="dawn-later" data-group="net" href="..."> in the order index.html loads them; a browser fetches nothing for an unknown
    rel, sw.js still precaches every href (offline keeps working), and tools/weight.js counts them apart from the first visit.
-     load(group, env) -> Promise   appends the group's scripts (async=false keeps their order) once; a failure can be tried again
+     load(group, env) -> Promise   appends the group's scripts (async=false keeps their order) and style sheets once; a failure can be tried again
      can(group, env)               the page names that group (so a mode it serves may light before it is loaded)
-     (group "review": the post-game review, asked for from the result page; V7)
+     (group "review": the post-game review and a second try from it, with their sheet, asked for from the result page; V7, W4)
      listOf(group, doc)            the group's files, in page order
      worker(env)                   where the AI worker's file stands: the page's own tag says (group "worker")
    ============================================================ */
@@ -21,7 +21,7 @@ function listOf(group, doc){
 }
 function can(group, env){ env = env || root; return listOf(group, env.document).length > 0; }
 function has(doc, src){
-  return Array.prototype.some.call(doc.querySelectorAll("script[src]"), function(s){ return s.getAttribute("src") === src; });
+  return Array.prototype.some.call(doc.querySelectorAll('script[src],link[rel="stylesheet"]'), function(s){ return (s.getAttribute("src") || s.getAttribute("href")) === src; });
 }
 function load(group, env){
   env = env || root;
@@ -30,8 +30,8 @@ function load(group, env){
   if(!srcs.length) return Promise.reject(new Error("this page cannot load " + group));
   var p = Promise.all(srcs.filter(function(src){ return !has(doc, src); }).map(function(src){
     return new Promise(function(res, rej){
-      var s = doc.createElement("script");
-      s.src = src; s.async = false;
+      var css = /\.css$/.test(src), s = doc.createElement(css ? "link" : "script");
+      if(css){ s.rel = "stylesheet"; s.href = src; } else { s.src = src; s.async = false; }
       s.onload = function(){ res(); };
       s.onerror = function(){ if(s.parentNode) s.parentNode.removeChild(s); rej(new Error("could not load " + src)); };
       doc.head.appendChild(s);

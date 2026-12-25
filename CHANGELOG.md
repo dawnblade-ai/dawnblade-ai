@@ -1,3 +1,16 @@
+## v9.19 — try it again
+
+A loss can teach something in one tap. No rule, card or decision of the computer changed.
+
+- **Try it again.** Each turn in the Review has a button that sits you back down at that choice: the same cards, the same board, the same deck order, against the same opponent. What you did last time is written beside your hand, and the Coach says nothing until you have chosen.
+- **Both ways, side by side.** When that turn is done, your two choices stand next to each other with the life each one led to. Play on, try once more, or go back to the Review, which opens where you left it and says what came of it.
+- **Played to the end,** the result shows both endings, and the paper draws the first game dashed behind the second, with a mark where they part.
+- **It is not a game.** Nothing about a second try goes into your record, the Field, today's challenge or your saved game.
+- **A game you pick up again keeps its story.** After Resume, the life pad, the game log and the result's line now begin at turn 1. They used to begin where you had left off.
+- **The "ways to play" page** shows your own hero beside Tutorial, and no longer says the Coach is on in a practice match. It waits in the menu until you switch it on.
+- **Sharpen, said right** (J231): the plain word now says that every +1 power counter comes off at the end of the turn, not only the new one.
+- The Review, its style sheet and the second try are only downloaded when a Review is opened.
+
 ## v9.18 — the first five minutes
 
 From the outside tester's notes J111 and J114 on how a new player starts. No rule, card or decision of the computer changed. v9.17 below goes out with it.

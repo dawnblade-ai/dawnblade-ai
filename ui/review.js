@@ -3,7 +3,8 @@
    After a tutorial game, a Review button on the result: the game's own record (`session.replay()`) is dealt again and replayed
    through `judge.reduce`, and at each real choice the player made (their seat holds the move, no cost is being paid, and more
    than one move is legal) the Coach's call is asked: `DawnSparring.explain(state, 0, {search: true})`, Sharp, the same call the
-   tutorial's rail showed. NO NEW RULES, NO JUDGEMENT OF OUR OWN: a choice "differs" when the player's move is not the call's move.
+   tutorial's rail showed. A turn's "Try it again" sits the player back down at that
+   choice (ui/again.js, W4). NO NEW RULES, NO JUDGEMENT OF OUR OWN: a choice "differs" when the player's move is not the call's move.
    T5b: each differing choice is priced by the search's own numbers (`DawnSparring.costOf`: both moves played on the deal the
    call itself saw, the rest by the rules, scored as the search scores), and the review lists the three turns where the player's
    choices cost the most (the count breaks a tie; with no price at all, the count alone), each with its costliest choice, the
@@ -54,11 +55,15 @@ function passWords(env, g, a, line){
   return S && S.wallOf && sd && S.wallOf(sd) > 0 ? "Don't block any more" : "Don't block";
 }
 
+/* the record's deal, before any action (ui/again.js deals the same one) */
+function dealt(rec, env){
+  env = env || root;
+  return env.DawnUISession.deal({hero: rec.hero, foe: rec.foe, seed: String(rec.seed), first: rec.first === 1 ? 1 : 0, askPitch: rec.askPitch === true, board: rec.board || null}, env).state;
+}
 /* the record dealt again, and every choice the player made in it: {i, turn, mine (their own turn), state, you} */
 function choicesOf(rec, env){
   env = env || root;
-  var J = env.DawnJudge, S = env.DawnUISession;
-  var g = S.deal({hero: rec.hero, foe: rec.foe, seed: String(rec.seed), first: rec.first === 1 ? 1 : 0, askPitch: rec.askPitch === true, board: rec.board || null}, env).state;
+  var J = env.DawnJudge, g = dealt(rec, env);
   var out = [];
   for(var i = 0; i < rec.actions.length; i++){
     var x = rec.actions[i];
@@ -239,6 +244,11 @@ function RvCard(p){
   return html`<button class=${"cd " + (STRIP[c.pitch | 0] || "") + (c.img ? "" : " word")} data-tap data-b="review-card" aria-label=${"Read " + c.name + colourWord(c)} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} decoding="async"/>` : c.name}<span class="strip"></span></button>`;
 }
 function colourWord(c){ return COLOURS[c.pitch | 0] ? ", " + COLOURS[c.pitch | 0] : ""; }
+/* a card, read: over the sheet, a tap anywhere puts it away */
+function RvRead(p){
+  var html = root.htmPreact.html, c = p.c;
+  return c ? html`<div class="rvs-read" data-tap data-b="review-read" role="dialog" aria-label=${c.name} onClick=${p.onClose}><span class=${"cd" + (c.img ? "" : " word")}>${c.img ? html`<img alt=${c.name} src=${c.img}/>` : c.name}</span><span class="lab">Tap to close</span></div>` : null;
+}
 function RvHand(p){
   var html = root.htmPreact.html;
   return html`<div class="rv-hand" data-b=${"review-hand-" + p.who}><span class="k">${p.label}</span>${p.cards.length
@@ -254,17 +264,19 @@ function RvCost(p){
 }
 function ReviewSheet(p){
   var P = root.htmPreact, html = P.html, useState = P.useState, useEffect = P.useEffect;
-  var st = useState({n: 0, of: 0, res: null, err: null}), s = st[0], set = st[1];
+  /* back from a second try (W4): the game was read once, the sheet opens where it was left */
+  var st = useState({n: 0, of: 0, res: p.res || null, err: null}), s = st[0], set = st[1], sheet = P.useRef(null);
   var rd = useState(null), read = rd[0], setRead = rd[1];   /* a card being read, over the sheet */
   var Ico = root.DawnUIFlow && root.DawnUIFlow.Ico;
   useEffect(function(){
+    if(p.res){ var at = p.at != null && sheet.current && sheet.current.querySelector('[data-i="' + p.at + '"]'); if(at) at.scrollIntoView({block: "center"}); return; }
     var run = reviewScan(p.rec, p.env || root, {onProgress: function(n, of){ set(function(x){ return {n: n, of: of, res: x.res, err: x.err}; }); }});
     run.done.then(function(r){ set({n: r.moments, of: r.moments, res: r, err: null}); }, function(e){ set({n: 0, of: 0, res: null, err: String(e && e.message || e)}); });
     return run.cancel;
   }, []);
   useEffect(function(){ var k = function(e){ if(e.key === "Escape"){ e.preventDefault(); p.onClose(); } }; root.addEventListener("keydown", k); return function(){ root.removeEventListener("keydown", k); }; }, []);   /* J74 */
   var foe = p.foe || "They";
-  var turns = s.res ? pickTurns(s.res.diffs, 3) : [];
+  var turns = s.res ? pickTurns(s.res.diffs, 3) : [], worst = turns.reduce(function(a, t){ return !a || priceOf(t.top) > priceOf(a.top) ? t : a; }, null);
   var body;
   if(s.err) body = html`<p class="rv-p" data-b="review-err">The review could not read this game: ${s.err}</p>`;
   else if(!s.res) body = html`<p class="rv-p" data-b="review-busy">Reading your game${s.of ? ": choice " + Math.min(s.n + 1, s.of) + " of " + s.of : ""}…</p>`;
@@ -272,22 +284,24 @@ function ReviewSheet(p){
   else body = html`<div class="rv-score" data-b="review-score"><b>${s.res.moments - s.res.diffs.length}<small>/ ${s.res.moments}</small></b><span>${s.res.moments === 1 ? "choice matched" : "choices matched"} the Coach's call</span></div>
     <p class="rv-p" data-b="review-lead">${turns.length === 1 ? "The turn" : "The " + turns.length + " turns"} ${turns.some(function(t){ return t.cost > 0; }) ? "where your choices cost the most" : "where you parted most often"}:</p>
     ${turns.map(function(t){
-      var d = t.top, z = swingOf(d.cost), f = d.faces || {};
-      return html`<div class=${"rv-turn w" + z.w} data-b="review-turn" data-turn=${t.turn} data-size=${z.w}>
+      var d = t.top, z = swingOf(d.cost), f = d.faces || {}, tried = (p.tries || {})[d.i];
+      return html`<div class=${"rv-turn w" + z.w} data-b="review-turn" data-turn=${t.turn} data-i=${d.i} data-size=${z.w}>
         <div class="rv-h"><h3>Turn ${t.turn} <small>${t.mine ? "Your turn" : foe + "'s turn"}${t.count > 1 ? " · " + t.count + " choices apart" : ""}</small></h3>${z.word ? html`<span class="rv-size" data-b="review-size">${z.word}</span>` : null}</div>
         <div class="rv-two">
           <div class="rv-line you" data-b="review-you"><span class="k">You</span><${RvCard} c=${f.you} icon=${iconOf(d.acts.you, d.you)} onRead=${setRead}/><b>${d.you}</b></div>
           <div class="rv-line coach" data-b="review-coach"><span class="k">Coach's call</span><${RvCard} c=${f.coach} icon=${iconOf(d.acts.coach, d.coach)} onRead=${setRead}/><b>${d.coach}</b></div></div>
         ${d.why ? html`<p class="rv-why">${d.why}</p>` : null}<${RvCost} cost=${d.cost}/>
+        ${tried ? html`<p class="rv-tried" data-b="review-tried"><span class="k">Second try</span>${tried}</p>` : null}
+        ${p.onTry ? html`<button class=${"btn rv-try" + (t === worst ? "" : " sec")} data-tap data-b="review-try" aria-label=${"Try turn " + t.turn + " again from this choice"} onClick=${function(){ p.onTry(d, s.res); }}>${tried ? "Try it once more" : "Try it again"}</button>` : null}
         <${RvHand} who="you" label="Your hand" cards=${d.hands[0]} onRead=${setRead}/>
         <${RvHand} who="foe" label=${foe + "'s hand"} cards=${d.hands[1]} onRead=${setRead}/>
       </div>`;
     })}`;
-  return html`<div class="scrim rvs" onClick=${p.onClose}></div><div class="sheet mn rvs" data-b="review-sheet" role="dialog" aria-label="Review">
+  return html`<div class="scrim rvs" onClick=${p.onClose}></div><div class="sheet mn rvs" data-b="review-sheet" role="dialog" aria-label="Review" ref=${sheet}>
     <div class="mh"><h2>Review</h2><span class="chip br">Coach's call</span><button class="ib dk" aria-label="Close" data-tap data-b="review-close" onClick=${p.onClose}>${Ico ? html`<${Ico} n="x"/>` : "×"}</button></div>
     <div class="mb" data-b="review-body">${body}</div></div>
-    ${read ? html`<div class="rvs-read" data-tap data-b="review-read" role="dialog" aria-label=${read.name} onClick=${function(){ setRead(null); }}><span class=${"cd" + (read.img ? "" : " word")}>${read.img ? html`<img alt=${read.name} src=${read.img}/>` : read.name}</span><span class="lab">Tap to close</span></div>` : null}`;
+    <${RvRead} c=${read} onClose=${function(){ setRead(null); }}/>`;
 }
 
-return {moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, costBits: costBits, swingOf: swingOf, cardOf: cardOf, leadWords: leadWords, Sheet: ReviewSheet, SEAT: SEAT};
+return {dealt: dealt, Card: RvCard, Read: RvRead, moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, moments: choicesOf, hands: bothHands, scan: reviewScan, pick: pickTurns, costWords: costWords, costBits: costBits, swingOf: swingOf, cardOf: cardOf, leadWords: leadWords, Sheet: ReviewSheet, SEAT: SEAT};
 });

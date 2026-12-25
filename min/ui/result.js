@@ -36,10 +36,11 @@ return html`<div class=${"sky " + p.kind} ref=${p.innerRef} data-b="sky" aria-hi
 
 
 function Result(p){
-var st=useState(p.conceded?"frame":"ko"),phase=st[0],setPhase=st[1];
+
+var st=useState(p.back?"pad":p.conceded?"frame":"ko"),phase=st[0],setPhase=st[1];
 var ready=useState(false),tapReady=ready[0],setReady=ready[1];
 var ns=useState(null),note=ns[0],setNote=ns[1];
-var rs=useState(false),rv=rs[0],setRv=rs[1];
+var rs=useState(!!(p.back&&root.DawnUIReview)),rv=rs[0],setRv=rs[1];
 
 var hasRv=p.review&&(root.DawnUIReview||root.DawnUILazy&&root.DawnUILazy.can("review"));
 var openRv=function(){if(root.DawnUIReview)return setRv(true);root.DawnUILazy.load("review",root).then(function(){setRv(true);},function(){setRv("fail");});};
@@ -74,7 +75,7 @@ var C=ac.c||{label:p.rematchLabel||"Rematch",onClick:p.onRematch,busy:p.rematchB
 var chips=PAD().chips(p.saved,root.DawnUICircuit||null);
 return html`<div class=${"scr f7" +(ex?" " + ex.cls:"")} key="pad" data-b="result-pad"><div class="frame">
       <div class="veil res" aria-hidden="true"></div>
-      <div class="rescol" data-b="rescol"><div class="pwrap"><${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} chips=${chips}/></div>
+      <div class="rescol" data-b="rescol"><div class="pwrap"><${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} chips=${chips} beside=${p.beside} fork=${p.fork}/></div>
       ${ex&&ex.plate}${ex&&ex.cap?html`<div class="cap" data-b="cap">${p.winner===0?"One more?":"Run it back?"}</div>`:null}
       <div class="acts2">${hasRv?html`<button class="btn sec rvb" data-tap data-b="review" onClick=${openRv}>${rv==="fail"?"No connection. Try again":"Review the game"}</button>`:null}<div class="row"><button class="btn sec" data-tap data-b="new" onClick=${A.onClick}>${A.label}</button><button class=${"btn sec" +(B.dng?" dng":"")} data-tap data-b="leave" onClick=${B.onClick}>${B.label}</button>${p.guide?html`<button class="ib dk gnb" aria-label=${"Write a note on " + p.guide.foe} data-tap data-b="note" onClick=${function(){setNote(p.guide.text||"");}}><${Ico} n="book"/></button>`:null}</div>
         <button class=${"btn" +(C.busy?" dis":"")} disabled=${!!C.busy} data-tap=${C.busy?undefined:""} data-b="rematch" onClick=${C.onClick}>${C.label}</button></div></div>
@@ -83,7 +84,7 @@ return html`<div class=${"scr f7" +(ex?" " + ex.cls:"")} key="pad" data-b="resul
         <div class="mb"><p class="gn-p">What you learned, for the next game against ${p.guide.foe}. It shows before that game and on your sideboard.</p>
           <textarea class="gn-ta" data-b="note-text" rows="4" maxlength="600" aria-label=${"Your notes on " + p.guide.foe} value=${note} onInput=${function(e){setNote(e.target.value);}}></textarea></div>
         <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="note-cancel" onClick=${function(){setNote(null);}}>Cancel</button><button class="btn" style="flex:1" data-tap data-b="note-save" onClick=${function(){p.guide.onSave(note);setNote(null);}}>Save the note</button></div></div>`:null}
-      ${p.review&&rv===true&&root.DawnUIReview?html`<${root.DawnUIReview.Sheet} rec=${p.review.rec} foe=${p.review.foe} onClose=${function(){setRv(false);}}/>`:null}</div></div>`;
+      ${p.review&&rv===true&&root.DawnUIReview?html`<${root.DawnUIReview.Sheet} ...${p.review} onClose=${function(){setRv(false);}}/>`:null}</div></div>`;
 }
 return html`<div class=${"scr f7 ko-" + res.kind} key="ko" data-b="result-ko"><div class="frame">
     <div class="hubcover" aria-hidden="true"></div>

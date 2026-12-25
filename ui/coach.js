@@ -5,7 +5,7 @@
    sheet's own heading. It now stands where the thumb is, takes only room nothing else is using, and speaks once the story is told.
 
      placeOf(o)       PURE: where it stands now, or null. {sheet, near, busy, roomy, perms, tip} -> "sheet" | "hand" | "centre" | "line" | null
-     wordsOf(c, sub)  PURE: the call as it is said here. A pass that lets a card resolve says so first; no fact is added (`sub` is the primary's own line)
+     wordsOf(c, sub)  PURE: the call as it is said here (`k`: another heading than "Coach's call"; ui/again.js). A pass that lets a card resolve says so first; no fact is added (`sub` is the primary's own line)
      restOf(o)        THE STORY IS TOLD: false from the moment a beat is heard until the director has been quiet for HUSH ms
      Call(props)      the card: {call, at, log}. In "line" it is one line and a tap opens the reason; elsewhere the reason shows, clamped, with "more"
    The ring on the card the call names is the table's (`m.point`). Styles: ui/announce.css (.ccall).
@@ -31,7 +31,7 @@ function wordsOf(c, sub){
   var why = c.why || "", m = /^(?:Next: )?(.+ resolves)$/.exec(sub || "");
   /* "Nothing you hold is worth playing" beside your own card on the stack read as a verdict on that card */
   if(c.action && c.action.t === "pass" && m) { var x = m[1]; why = x.charAt(0).toUpperCase() + x.slice(1) + " next." + (why ? " " + why : ""); }
-  return {line: c.line, why: why};
+  return c.k ? {line: c.line, why: why, k: c.k} : {line: c.line, why: why};
 }
 
 var HUSH = 160;
@@ -60,7 +60,7 @@ function Call(p){
   var line = p.at === "line" || p.at === "sheet", can = open || clip || line && !!c.why, flip = function(){ op[1](open ? null : key); };
   var log = p.log && !(line && !open) ? html`<button class="clog" data-tap data-b="log-strip" aria-label="Open the game log" onClick=${function(e){ e.stopPropagation(); p.log(); }}>Log</button>` : null;
   return html`<div class=${"ccall at-" + p.at + (line ? " slim" : "")} ref=${ref} data-b="coach-call" data-at=${p.at} role="status" style=${p.pips ? "--pips:" + p.pips : undefined} data-open=${open ? "1" : null} data-more=${can ? "1" : null} data-tap=${can ? "" : undefined} onClick=${can ? flip : null}>
-    ${log}<span class="k" aria-label="Coach's call">Coach${line && !open ? "" : "'s call"}</span><b data-b="coach-line" class=${c.line.length > 30 ? "long" : ""}>${c.line}</b>
+    ${log}<span class="k" aria-label=${c.k || "Coach's call"}>${c.k || (line && !open ? "Coach" : "Coach's call")}</span><b data-b="coach-line" class=${c.line.length > 30 ? "long" : ""}>${c.line}</b>
     ${c.why ? html`<p data-b="coach-why">${c.why}</p>` : null}${can ? html`<span class="more" data-b="coach-more">${open ? "less" : line ? "why" : "more"}</span>` : null}</div>`;
 }
 

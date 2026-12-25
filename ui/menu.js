@@ -116,7 +116,7 @@ function Menu(p){
   return html`<div class=${"scr f8" + (came.current ? " rise" : "")} data-b="menu"><div class="frame">
     <div class="scrim" onClick=${view === "menu" ? p.onClose : null}></div>
     ${view === "menu" ? html`<div class="sheet mn" data-b="menu-sheet">
-      <div class="mh"><h2>Menu</h2><span class="chip" data-b="manners">${p.daily ? "Today\u2019s challenge" : table ? manners : "Settings"}</span>${close}</div>
+      <div class="mh"><h2>Menu</h2><span class="chip" data-b="manners">${p.daily ? "Today\u2019s challenge" : p.again ? "Second try" : table ? manners : "Settings"}</span>${close}</div>
       <div class="mb">
         <button class="mrow" data-tap data-b="row-sound" onClick=${toggleSound}><${Ico} n="sound"/><span class="t">Sound</span><${Switch} on=${sound}/></button>
         ${root.DawnUIFull ? html`<${root.DawnUIFull.Rows} onSteps=${function(){ setView("full"); }}/>` : null}
@@ -130,7 +130,7 @@ function Menu(p){
           ${root.DawnUILearn ? html`<button class="mrow" data-tap data-b="row-rules" onClick=${function(){ setView("rules"); }}><${Ico} n="book"/><span class="t">How to play<small>A turn, the signs, every keyword</small></span><${Ico} n="next"/></button>` : null}
           ${tipRows()}
           ${judgeRow}
-          <button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>` : null}
+          ${p.again ? html`<button class="mrow" data-tap data-b="row-again" onClick=${p.again.back}><${Ico} n="back"/><span class="t">Back to the review<small>A second try is not kept in your record</small></span></button>` : html`<button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>`}` : null}
         ${table ? null : html`${tipRows()}${judgeRow}`}
         <div class="about" data-b="about"><${F().Alpha} b="alpha-menu"/><p>${F().NOTICE}</p></div>
       </div></div>` : null}

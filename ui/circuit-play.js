@@ -57,7 +57,7 @@ function gameOf(s, over, ctx, now){
   var L = root.DawnLocal, st = s.state(), seat = s.seat, o = L && L.outcomeOf ? L.outcomeOf(over, seat) : null;
   if(!o || !st) return null;
   /* T3: a tutorial is not counted on the Field (no record, streak or best; docs/TUTORIAL.md §1, CEO default, user may overrule) */
-  if(ctx && ctx.kind === "tutorial") return null;
+  if(ctx && (ctx.kind === "tutorial" || ctx.kind === "again")) return null;   /* nor is a second try from the Review (W4, ui/again.js): it is not a game */
   var hk = s.heroKeys || [], me = hk[seat], foe = hk[1 - seat];
   if(!me || !foe) return null;
   var net = !!s.networked, ranked = false;
