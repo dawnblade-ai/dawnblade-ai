@@ -33,10 +33,13 @@ test("a channel that loses, repeats and shuffles: every frame still arrives once
 });
 
 test("frames said in one breath travel together, a quiet line says almost nothing, and a frame is a copy", async () => {
-  const bus = fakeBus(), x = await pair(bus, P.newKey()); await wait(40); let n = bus.n; const m = {deep: {v: 1}};
-  for(let i = 0; i < 20; i++) x.gc.send(m); m.deep.v = 2;
-  assert.ok(await until(() => x.hs.length === 20)); await wait(50); assert.ok(bus.n - n <= 3, "20 frames and their answer: " + (bus.n - n) + " messages"); assert.equal(x.hs[19].deep.v, 1);
-  n = bus.n; const t0 = Date.now(); await wait(T.tick * 8); const ticks = (Date.now() - t0) / T.tick; assert.ok(bus.n > n, "silence is asked about"); assert.ok(bus.n - n <= ticks * 1.5, "one question and one answer in two ticks: " + (bus.n - n) + " in " + ticks); assert.deepEqual(x.closed, []);
+  /* the count is of the frames alone: on this line silence is asked about, and an unanswered frame sent again, far later than a slow machine takes
+     (with the short clocks a loaded runner counted the idle question too: 4 messages, one run in twelve) */
+  const calm = fakeBus(), y = await pair(calm, P.newKey(), {tick: 20000, again: 20000, slow: 20000}); await wait(60); let n = calm.n; const m = {deep: {v: 1}};
+  for(let i = 0; i < 20; i++) y.gc.send(m); m.deep.v = 2;
+  assert.ok(await until(() => y.hs.length === 20)); await until(() => calm.n - n >= 2); await wait(50); assert.equal(calm.n - n, 2, "20 frames and their answer: " + (calm.n - n) + " messages"); assert.equal(y.hs[19].deep.v, 1);
+  y.g.destroy(); y.h.destroy();
+  const bus = fakeBus(), x = await pair(bus, P.newKey()); await wait(40); n = bus.n; const t0 = Date.now(); await wait(T.tick * 8); const ticks = (Date.now() - t0) / T.tick; assert.ok(bus.n > n, "silence is asked about"); assert.ok(bus.n - n <= ticks * 1.5, "one question and one answer in two ticks: " + (bus.n - n) + " in " + ticks); assert.deepEqual(x.closed, []);
   /* a long frame is not cut and does not hold up the others */
   x.hc.send({s: "z".repeat(60000)}); x.hc.send({s: "after"}); assert.ok(await until(() => x.gs.length === 2)); assert.equal(x.gs[0].s.length, 60000);
   x.g.destroy(); x.h.destroy();
