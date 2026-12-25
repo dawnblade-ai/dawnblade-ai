@@ -260,7 +260,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B1 ✅ v9.24 | **The clock in the engine:** `engine/clock.js`, the default for every kind of step, LAST LIGHT, thinking time kept on this phone | the rules of time, drilled, with no network | opus · high |
 | B2 ✅ v9.25 | **A game survives a phone call:** saved lean games, both phones redial | friends' tables stop dying | opus · high |
 | B2b ✅ v9.26 | **The second pipe:** the same frames over the server's broadcast channel when the direct link will not form | two phones on networks that cannot reach each other play too | opus · high |
-| B3 | **Signed heads and the clock on the wire** (WIRE_V, LOBBY_V, the record) | a game that stopped in the middle can be judged | opus · high |
+| B3 ✅ v9.28 | **Signed heads and the clock on the wire** (WIRE_V, LOBBY_V, the record) | a game that stopped in the middle can be judged | opus · high |
 | B4 | **The judge's clock:** `call` and `here`, heroes at `commit`, settling a split | silence has a price; honest games pay nothing | opus · high |
 | B5 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
 | B6 | **Open tables**, and waiting that never stops play | one person online has a good evening | opus · high |
@@ -280,12 +280,11 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 - **Both under 30 s stops both clocks that very second**, inside a step too, so neither falls to 0:00 there. The decision in progress keeps its rope and candles; 15 s begins with the next one.
 - **LAST LIGHT is no action** (a player ahead on life would send it): `playEntry` calls `judge.lastLight` when the seconds say so. A cup game level at the end plays on turn by turn, at most four, then the dice.
 - **A clock ending is `{winner, how: "clock"}`**, with `light: true` when Last Light decided it; level is `winner: null`. `timeout` can only lose the game of the seat that sends it.
-- **For B3:** `net.js auditLean` and the server's replay step actions without seconds, so they cannot light it. Give them `clock.foldLog` before the clock goes on the wire.
 - **Thinking time** (`ui/think.js`): per kind of decision, how many took under 2, 5, 15, 30, 45, 75 s and longer, in the finished game's record (`games[].think`). B5 shows it on the pad and can set the numbers from it.
 
 **B2 as built (v9.25)** (`test/leanreturn*.test.js`, `test/ui-rejoin.test.js`, `test/room.test.js`; the real thing: `tools/ui-link-drive.js`, "a phone call"):
 - **The save** (`ui/friend.js`): one slot, written BEFORE the frame it covers leaves the phone. It holds the lobby, this seat's `deckSeed`, the log, the step still out and its number. No game state: the copy is dealt again and the moves replayed, each against its agreed hash.
-- **Whoever is behind catches up** (`net.js` `createLeanSession`): HELLO says how far the guest is (`have`, `hh`) and gets only what is missing. A RESTORED host may be the one behind (a killed page can lose its last writes); it asks (`need`) and takes those moves from the guest once, before it plays. Until heads are signed (B3) that is the guest's word.
+- **Whoever is behind catches up** (`net.js` `createLeanSession`): HELLO says how far the guest is (`have`, `hh`) and gets only what is missing. A RESTORED host may be the one behind (a killed page can lose its last writes); it asks (`need`) and takes those moves from the guest once, before it plays. Its own among them need its own signature (B3).
 - **The line** (`room.js` `hold`): a heartbeat every 4 s, given up after 13 s of silence, dialled again at 1, 2, then every 4 s. A new line opens only with a secret made from the lobby's two seeds. The host claims its id again with its first `token`.
 - **Not covered:** a phone that dies in the LOBBY (the throw, the sideboard) still loses the table; a finished game whose last move never reached the other phone needs the winner's page still open; ranked lean tables keep their old rejoin (they are B4's).
 
@@ -295,6 +294,17 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 - **Nothing lost, nothing twice:** frames are numbered and answered; what is said in one breath travels as one message. Measured in the drive: about 135 messages for a lobby, 22 moves and three returns (each counts twice at the service: sent and received), 40 to 80 ms each way.
 - **A host that comes back says so** ("up"), so its friend learns of a killed page at once and not from 18 s of silence.
 - **Not covered:** a link without its key, and a page without WebCrypto (plain http), have the direct line only. Ranked lean tables do not use the pipe yet (B4's). The service sees sizes and times.
+
+**B3 as built (v9.28)** (`engine/net.js` `createLeanSession`, `engine/heads.js`, `ui/settle.js`; `test/leanclock.test.js`, `test/heads.test.js`; the real thing: `tools/ui-link-drive.js`, "the time"):
+- **The clock rides the log.** A commit carries `s` (whole seconds beyond the free 2, left out at 0) and `d: 1` for a default. The mover's phone measures by the wall, from the moment it saw the decision open; a page that was killed remembers when that was. Both copies fold `clock.playEntry`, and the hash they agree on after every move covers the clock.
+- **What time does to a game is agreed in the lobby** (`lob.clock` = `{match, rope, cup}`, the host's hello). **All three are off at every table today:** the seconds are counted and agreed, and nothing ends by them until the page can show a rope (B5).
+- **The replay folds the seconds** (`auditLean`, `auditRecord`; `engine/clock.js` is in the server's bundle), so LAST LIGHT and a clock's ending replay. RECORD_V 2: the record holds the clock's options, both keys and entries of `[seat, action, seconds, 1]`. A record of version 1 is refused in words.
+- **Drift** (a gap over 5 s between the two phones' measures) is kept beside the game (`sess.proof().drift`) and rides a HALF record only: two full records must be byte-equal. Moves told again after a dropped link are not measured.
+- **A key per game** (ECDSA P-256; Ed25519 is not in every browser). The public half crosses with the deck commitment (`lob.pks`), goes to the server in `commit` (`pk`, required there), and stands in the record. The private half lives in the friend's slot.
+- **The head** is `{n, c, on, k}`: move number, chain, the seat waited on, and per seat `[match left, used, candles, defaults]`. Each phone signs it after every move (a burst once, at its end), sends `head`, and keeps the other's newest.
+- **B2's trust gap is closed.** A restored host takes back its own moves only as far as its own signature vouches; an unsigned one is cut on both phones and play goes on. A host that "forgets" a move it signed is not followed: the friend's phone stops there.
+- **A page without WebCrypto** plays a friends' game unsigned, on the old trust; a ranked table refuses it.
+- **Not yet enforced, for B4 and B5:** nothing refuses a move played after its rope and candles are gone, or a third default that does not end the game; the ranked table does not yet insist on its own clock options; the server stores the keys but checks no signature (`DawnHeads.verify` and `text` need neither private key; `engine/heads.js` joins the bundle in B4).
 
 **B1 in detail (the plan).** (a) `clock.js`: `allow(publicState) -> "turn"|"block"|"other"`, `step(clock, entry) -> clock`, `burn(clock) -> "candle"|
 "default"|"lost"`; all numbers in one table. (b) `judge.defaultFor(g, seat)`: the next ordinary action, so no new move exists to be

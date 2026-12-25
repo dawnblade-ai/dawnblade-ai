@@ -240,7 +240,7 @@ return channel(o,T,code,res.seat,key,res.n|0,res.frames||[],scrub,keep,{owned:re
 
 const leanOf=r=>{
 const c=r&&r.commits&&typeof r.commits==="object"?r.commits:null,okC=x=> typeof x==="string"&& /^[0-9a-f]{16,128}$/.test(x)?x:null;
-return{commits:c&&Array.isArray(c.deckCs)&&c.deckCs.length===2?{seedC:okC(c.seedC),deckCs:c.deckCs.map(okC)}:null,
+return{commits:c&&Array.isArray(c.deckCs)&&c.deckCs.length===2?{seedC:okC(c.seedC),deckCs:c.deckCs.map(okC),pks:[0,1].map(i=> Array.isArray(c.pks)&&typeof c.pks[i]==="string"&&c.pks[i].length===87?c.pks[i]:null)}:null,
 recorded:Array.isArray(r&&r.recorded)&&r.recorded.length===2?r.recorded.map(x=> x===true):[false,false],
 audit:r&&r.audit&&typeof r.audit==="object"?{checked:r.audit.checked===true,failed:Array.isArray(r.audit.failed)?r.audit.failed.filter(x=> x===0||x===1):[]}:null,
 disputed:!!(r&&r.disputed===true)};
@@ -273,7 +273,7 @@ return r;
 const handle={
 code,seat,lean:true,
 names:()=> names.slice(),
-commit:(deckC,seedC)=> ask({op:"commit",deckC,...(seat===0?{seedC}:{})}),
+commit:(deckC,seedC,pk)=> ask({op:"commit",deckC,pk,...(seat===0?{seedC}:{})}),
 submit:record=> ask({op:"submit",record}),
 
 claim:(record,turns)=> ask({op:"claim",record,...(Number.isInteger(turns)?{turns}:{})}),

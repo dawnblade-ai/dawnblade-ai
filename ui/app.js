@@ -301,7 +301,7 @@ function TableScreen(p){
 
   hist.over = !!live.over; covered.current = !!(over.menu || over.pad);
   const heroName = k => K.catalog.byKey(k) ? K.firstName(K.catalog.byKey(k).n) : null;
-  const names = ["You", heroName(s.heroKeys[1]) || s.names[1] || "They"];
+  const names = ["You", heroName(s.heroKeys[1 - me]) || s.names[1 - me] || "They"];   /* by side: at a friend's table this phone may be seat 1 (J252) */
   const first = rel(s.state().firstPlayer != null ? s.state().firstPlayer : s.pick && s.pick.first != null ? s.pick.first : 0);   /* the engine's field (makeGame), from this phone's side */
   const turn = s.state().turn | 0;
   const firstOf = () => f1.current || (f1.current = AG.firstMark(ag.home.rec, AG.untilOf(ag.d)));

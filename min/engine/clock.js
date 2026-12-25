@@ -129,8 +129,8 @@ return c;
 return open(c,after);
 }
 
-function playEntry(g,c,entry){
-const r=J.reduce(g,entry[1],entry[0]);
+function playEntry(g,c,entry,reduce){
+const r=(reduce||J.reduce)(g,entry[1],entry[0]);
 if(r.error)return{state:g,clock:c,error:r.error};
 const clock=step(c,entry,r.state);
 const state=clock.light&&!r.state.lastLight?J.lastLight(r.state,{cup:clock.cup}):r.state;

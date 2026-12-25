@@ -405,7 +405,9 @@
    action, `timeout`, ends a game `how: "clock"` (docs/MULTIPLAYER.md, B1). A v63 peer refuses the action and plays on past the last turn. */
 /* 64 -> 65: a lean HELLO carries `have` and `hh` (how far this phone's copy is, and its hash there), and a lean host may ask `need`
    (docs/MULTIPLAYER.md, B2). A v64 host would send the whole game again; a v64 guest would not know the question. */
-const WIRE_V = 65;
+/* 65 -> 66: a lean commit is a clock entry (`s` seconds, `d` played by the clock) and its hash covers the clock; `head`, a signature on the
+   game after each move, crosses both ways and rides a restored host's catch-up (docs/MULTIPLAYER.md, B3). A v65 peer parts at the first move. */
+const WIRE_V = 66;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

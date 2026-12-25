@@ -6,16 +6,17 @@ const {J, SP} = require("../../tools/selfplay.js");
 
 /* two phones and a link that can be cut: `wire` holds the frames in the air, delivered one at a time */
 function table(keys, o){
-  const {s: lob, deckSeeds} = P.negotiate(keys), wire = [], slot = [null, null], ss = [null, null], events = [];
+  o = o || {};      /* o.clock, o.pks: leanplay.js; o.heads(lob, seat), o.wall: this seat's signer, both phones' time */
+  const {s: lob, deckSeeds} = P.negotiate(keys, o), wire = [], slot = [null, null], ss = [null, null], events = [];
   let up = true, truth = P.truthOf(lob, deckSeeds), n = 0;
   const start = [0, 1].map(seat => V.leanCopy(P.deal(L.matchSpec(lob, {seat, deckSeed: deckSeeds[seat]})), seat));
-  const boot = (seat, saved) => { ss[seat] = N.createSession({seat, host: seat === 0, lean: true, state: start[seat], reduce: J.reduce, legal: J.legal, seal: J.seal,
+  const boot = (seat, saved) => { ss[seat] = N.createSession({seat, host: seat === 0, lean: true, state: start[seat], clock: lob.clock, wall: Array.isArray(o.wall) ? o.wall[seat] : o.wall, heads: o.heads ? o.heads(lob, seat) : null, reduce: J.reduce, legal: J.legal, seal: J.seal,
     stamp: J.ownReveals, common: V.common, pack: P.slim, unpack: P.fat, send: m => { if(up) wire.push([1 - seat, JSON.stringify(m)]); },
     save: () => { slot[seat] = JSON.stringify(ss[seat].kept()); }, onEvent: e => events.push({who: seat, ...e}), ...(saved ? {restore: saved} : {})}); };
   boot(0); boot(1);
   const pump = k => { while(wire.length && k-- !== 0){ const [to, m] = wire.shift(); ss[to].receive(JSON.parse(m)); } };
   const follow = () => { const log = ss[0].log(); for(; n < log.length; n++){ const r = J.reduce(truth, P.fat(log[n].action), log[n].seat); assert.equal(r.error, null); truth = r.state; } };
-  const T = {lob, deckSeeds, ss, slot, wire, events, truth: () => truth, pump,
+  const T = {lob, deckSeeds, ss, slot, wire, events, truth: () => truth, pump, follow,
     kill(seats, lose){ up = false; wire.length = 0; for(const seat of seats){ const k = slot[seat] ? JSON.parse(slot[seat]) : {log: [], out: null, next: 1};
         if(lose){ const cut = k.log.splice(Math.max(0, k.log.length - lose)); if(cut.length){ k.out = null; const mine = cut.filter(c => c.seat === seat); if(mine.length) k.next = mine[0].id; } }
         boot(seat, k); } },

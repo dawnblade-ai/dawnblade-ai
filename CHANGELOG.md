@@ -1,3 +1,12 @@
+## v9.28 — a game two phones can both answer for
+
+For two phones at one table. No rule, card or decision of the computer changed, and nothing new is on the screen.
+
+- **The right name on the waiting card.** On the phone that had joined a friend's table, "Waiting for ...'s phone" named that player's own hero. The game pad, the result and the rematch button had the same mistake there. Fixed (J252).
+- **Every move now carries the time it took.** Both phones count it the same way, and it is part of what they check after each move. Nothing is timed out: no rope burns yet.
+- **Both phones sign the game after every move,** each with a key made for that one game. A phone that was closed and lost its last moves gets back exactly what it had played, and nobody can add a move for the other player or take one back.
+- **Both phones need the new version.** A friends' game kept from before today cannot be picked up again; start a new table.
+
 ## v9.27 — a restored backup brings your campaign back
 
 - **Restoring a backup lost your campaign.** Your name, sideboards, settings and the game in progress came back; the matchups you had won did not, and the message said they had. Fixed (J250).

@@ -105,9 +105,9 @@
 
 
 (function(root,factory){
-if(typeof module==="object"&&module.exports)module.exports=factory(require("./wire.js"),require("./referee.js"));
-else root.DawnNet=factory(root.DawnWire,root.DawnReferee);
-})(typeof self!=="undefined"?self:this,function(W,R){
+if(typeof module==="object"&&module.exports)module.exports=factory(require("./wire.js"),require("./referee.js"),require("./clock.js"));
+else root.DawnNet=factory(root.DawnWire,root.DawnReferee,root.DawnClock);
+})(typeof self!=="undefined"?self:this,function(W,R,K){
 
 const PROTO=W.PROTO;
 
@@ -127,6 +127,7 @@ PART:"part",
 PROPOSE:"propose",
 NEED:"need",
 ANSWER:"answer",
+HEAD:"head",
 PING:"ping",
 PONG:"pong"
 };
@@ -474,6 +475,20 @@ load(s){state=s;seq=0;journal=[];status=host?"ready":status;}
 
 
 
+
+
+
+
+
+
+
+
+
+const LONGEST=86400,DRIFT=5;
+const secsOf=s=> Number.isInteger(s)&&s > 0?Math.min(s,LONGEST):0;
+const entryOf=c=> c.d?[c.seat,c.action,secsOf(c.s),1]:[c.seat,c.action,secsOf(c.s)];
+
+const agreed=(common,g,clock)=> W.hash({g:common(g),k:clock});
 function createLeanSession(o){
 const seat=o.seat !=null?o.seat:0,host=!!o.host,reduce=o.reduce;
 const legal=o.legal||(()=> null),catalog=o.catalog||null,build=o.build||null;
@@ -482,9 +497,19 @@ const sealer=typeof o.seal==="function"?o.seal:null;
 const stamp=typeof o.stamp==="function"?o.stamp:(()=>[]);
 const commonOf=typeof o.common==="function"?o.common:(st=> st);
 const pack=o.pack||(a=> a),unpack=o.unpack||(a=> a);
-const hashOf=st=> W.hash(commonOf(st));
+const copts=o.clock||{},H=o.heads||null,dealt=st=> st?K.openClock(st,copts):null;
 let start=o.state||null;
-let state=start,seq=0,status=host?"ready":"new";
+let state=start,clock=dealt(start),seq=0,status=host?"ready":"new";
+let hm=null;
+const hashOf=()=>(hm&&hm.g===state&&hm.k===clock?hm:(hm={g:state,k:clock,h:agreed(commonOf,state,clock)})).h,h0=()=> start?agreed(commonOf,start,dealt(start)):null;
+
+const wall=o.wall||null,stamp0=()=> wall?{d:wall(),p:null}:{d:Date.now(),p:now()};
+const since=b=> Math.max(0,(wall?wall():Date.now())- b.d,b.p==null?0:now()- b.p);
+let began=null,fair=true;
+let telling=false;
+const drift=[];
+
+let trail=[{c:""}],theirs=null,signed=0,signing=false;
 let log=[];
 let inflight=null,queued=[],nextId=1;
 let proposal=null;
@@ -498,56 +523,100 @@ if(str.length <=CHUNK)return send(m);
 const id=++partId,n=Math.ceil(str.length / CHUNK);
 for(let i=0;i < n;i++)send({t:MSG.PART,id,i,n,s:str.slice(i * CHUNK,(i + 1)* CHUNK)});};
 const evt=(t,d)=> onEvent({t,seat,seq,...(d||{})});
-const now=()=>(typeof performance !=="undefined"&&performance.now)?performance.now():Date.now();
+function now(){return(typeof performance !=="undefined"&&performance.now)?performance.now():Date.now();}
 const withRv=(a,rv)=>{const b={...a};delete b.rv;return rv&&rv.length?{...b,rv}:b;};
 
 const own=a=>{if(sealer)a=sealer(state,a,seat);const b={...a};delete b.rv;return withRv(b,stamp(state,b,seat));};
 
-function apply(action,bySeat,source,atSeq){
-const r=reduce(state,action,bySeat);
+
+const spentBy=ms=> clock&&clock.now&&clock.now.seat===seat&&began?secsOf(K.seconds(clock,ms)):0;
+const tapped=()=> began?since(began):0;
+
+function advance(c){
+const r=K.playEntry(state,clock,entryOf(c),reduce);
 if(r.error)return r.error;
-state=r.state;seq=atSeq !=null?atSeq:seq + 1;
-onState(state,{seq,action,seat:bySeat,source,hash:hashOf(state)});
+const id=clock.now&&clock.now.id;
+state=r.state;clock=r.clock;seq++;
+if(!began||!clock.now||clock.now.id !==id){began=stamp0();fair=true;}
+if(H)trail[seq]={c:H.chain(trail[seq - 1].c,hashOf()),on:clock.now?clock.now.seat:null,
+k:clock.seats.map(x=>[x.left,x.used,x.candles,x.defaults])};
 return null;
+}
+function rewind(){state=start;clock=dealt(start);seq=0;log=[];trail=[{c:""}];}
+if(start)began=stamp0();
+function apply(c,source){
+if(c.seat !==seat&&fair&&!telling&&source==="remote"&&clock.now&&clock.now.seat===c.seat&&began){
+const saw=secsOf(K.seconds(clock,since(began))),said=secsOf(c.s);
+if(Math.abs(saw - said)> DRIFT&&drift.length < 200)drift.push({seq:seq + 1,said,saw});
+}
+const err=advance(c);
+if(err)return err;
+onState(state,{seq,action:c.action,seat:c.seat,source,hash:hashOf()});
+return null;
+}
+
+function sign(again){
+if(again)signed=0;
+if(!H||signing||!seq||signed===seq||status==="diverged")return;
+const n=seq,c=trail[n].c;signing=true;
+H.sign(H.text({n,...trail[n]})).then(g=>{signing=false;signed=n;
+if(trail[n]&&trail[n].c===c)out({t:MSG.HEAD,n,g});sign();},()=>{signing=false;});
+}
+function hearHead(m){
+if(!H||!(m.n > 0)||m.n > seq||(theirs&&m.n <=theirs.n)||typeof m.g !=="string"||m.g.length > 128)return;
+const hd={n:m.n,...trail[m.n]};
+H.verify(H.text(hd),m.g).then(ok=>{
+if(!ok)return evt("bad-head",{at:m.n});
+if(!theirs||m.n > theirs.n)theirs={...hd,g:m.g};
+});
+}
+
+function chainAt(commits,from,n){
+let c=trail[from]?trail[from].c:null;
+for(const x of commits)if(c !=null&&x.seq > from&&x.seq <=n)c=x.seq===++from?H.chain(c,x.h):null;
+return from===n?c:null;
 }
 
 
 
-function sequence(action,bySeat,id){
-const err=apply(action,bySeat,bySeat===seat?"local":"remote");
+function sequence(action,bySeat,id,s,d){
+const time={...(secsOf(s)?{s:secsOf(s)}:{}),...(d?{d:1}:{})};
+const err=apply({seat:bySeat,action,...time},bySeat===seat?"local":"remote");
 if(err){stats.nacks++;if(bySeat !==seat)out({t:MSG.NACK,id,reason:err});return err;}
-const c={t:MSG.COMMIT,seq,seat:bySeat,action:pack(action),id,h:hashOf(state)};
-log.push(c);stats.commits++;save();out(c);
+const c={t:MSG.COMMIT,seq,seat:bySeat,action:pack(action),id,...time,h:hashOf()};
+log.push(c);stats.commits++;save();out(c);sign();
 return null;
 }
 
 function fromGuest(m){
 const a=unpack(m.action),ra=Array.isArray(a.rv)?a.rv:[];
-sequence(withRv(a,ra.concat(stamp(state,a,m.seat))),m.seat,m.id);
+sequence(withRv(a,ra.concat(stamp(state,a,m.seat))),m.seat,m.id,m.s,m.d);
 }
 function drain(){while(!proposal&&held.length)fromGuest(held.shift());}
 
-function submit(action){
+
+const intent=()=>({t:MSG.INTENT,id:inflight.id,seat,action:pack(inflight.action),...(inflight.s?{s:inflight.s}:{}),...(inflight.d?{d:1}:{})});
+function submit(action,t){
 if(status !=="ready")return "session is " + status;
 const why=legal(state,action,seat);
 if(why){evt("refused",{reason:why,action,local:true});return why;}
+const id=clock.now&&clock.now.id;
+if(host?proposal:inflight){queued.push({action,id,ms:tapped(),d:!!(t&&t.isDefault)});return null;}
+
+const step={id:nextId++,action:own(action),s:spentBy(t&&t.ms !=null?(t.of===id?t.ms:0):tapped()),d:t&&t.isDefault?1:0};
 if(host){
-if(proposal){queued.push(action);return null;}
-proposal={id:nextId++,action:own(action)};stats.proposals++;save();
-out({t:MSG.PROPOSE,id:proposal.id,seq:seq + 1,seat,action:pack(proposal.action)});
+proposal=step;stats.proposals++;save();
+out({t:MSG.PROPOSE,id:step.id,seq:seq + 1,seat,action:pack(step.action)});
 return null;
 }
-if(inflight){queued.push(action);return null;}
-inflight={id:nextId++,action:own(action)};save();
-out({t:MSG.INTENT,id:inflight.id,seat,action:pack(inflight.action)});
+inflight=step;save();
+out(intent());
 return null;
 }
 function pump(){
 if((host?proposal:inflight)||!queued.length||status !=="ready")return;
-const a=queued.shift();
-const why=legal(state,a,seat);
-if(why){evt("refused",{reason:why,action:a,local:true});return pump();}
-submit(a);
+const q=queued.shift();
+if(submit(q.action,{isDefault:q.d,ms:q.ms,of:q.id}))return pump();
 }
 function requestResync(reason,force){
 stats.resyncs++;status="resyncing";
@@ -556,9 +625,9 @@ out({t:MSG.RESYNC,have:force?0:seq,seat,force:!!force});
 }
 
 function take(c){
-const err=apply(unpack(c.action),c.seat,c.seat===seat?"local":"remote",c.seq);
+const err=apply({...c,action:unpack(c.action)},c.seat===seat?"local":"remote");
 if(err)return "reducer disagreed: " + err;
-if(c.h&&c.h !==hashOf(state)){stats.desyncs++;return "state hash mismatch at seq " + c.seq;}
+if(c.h&&c.h !==hashOf()){stats.desyncs++;return "state hash mismatch at seq " + c.seq;}
 log.push(c);stats.commits++;
 if(c.seat===seat)nextId=Math.max(nextId,(c.id|0)+ 1);
 save();
@@ -574,15 +643,17 @@ if(proposal)out({t:MSG.PROPOSE,id:proposal.id,seq:seq + 1,seat,action:pack(propo
 const past=[];
 function restore(k){
 for(const c of k.log||[]){
-const a=unpack(c.action),prev=state,r=reduce(state,a,c.seat);
-if(r.error)throw new Error("move " + c.seq + ": " + r.error);
-state=r.state;seq++;
+const a=unpack(c.action),prev=state,err=advance({...c,action:a});
+if(err)throw new Error("move " + c.seq + ": " + err);
 if(c.seq !==seq)throw new Error("move " + c.seq + " is out of order");
-if(c.h&&c.h !==hashOf(state))throw new Error("move " + c.seq + " no longer comes out the same");
+if(c.h&&c.h !==hashOf())throw new Error("move " + c.seq + " no longer comes out the same");
 log.push(c);past.push({seat:c.seat,action:a,prev,next:state});
 }
-nextId=Math.max(1,k.next|0);
-const x=k.out&&k.out.action?{id:k.out.id,action:unpack(k.out.action)}:null;
+nextId=Math.max(1,k.next|0);fair=false;
+
+if(k.began&&clock.now&&clock.now.id===k.began.id&&k.began.at > 0)began={d:k.began.at,p:null};
+if(H&&k.head&&trail[k.head.n]&&trail[k.head.n].c===k.head.c)theirs=k.head;
+const x=k.out&&k.out.action?{id:k.out.id,action:unpack(k.out.action),s:secsOf(k.out.s),d:k.out.d?1:0}:null;
 if(host)proposal=x;else inflight=x;
 behind=host;status=host?"waiting":"new";
 }
@@ -595,31 +666,31 @@ case MSG.HELLO:{
 if(!host)return;
 const why=vet(m);
 if(why){out({t:MSG.WELCOME,accepted:false,reason:why});evt("refused-peer",{reason:why});return;}
-const have=m.have|0;parts=null;
+const have=m.have|0;parts=null;fair=false;
 if(status==="diverged")return;
 if(behind){
-behind=false;
-if(have > seq){status="waiting";out({t:MSG.NEED,have:seq});evt("behind",{have:seq,theirs:have});return;}
+if(have <=seq)behind=false;
+else{status="waiting";out({t:MSG.NEED,have:seq});evt("behind",{have:seq,theirs:have});return;}
 }
 status="ready";
 
-out({t:MSG.WELCOME,accepted:true,seat:1 - seat,proto:PROTO,wireV:W.WIRE_V,seq,lean:true,h0:start?hashOf(start):null});
+out({t:MSG.WELCOME,accepted:true,seat:1 - seat,proto:PROTO,wireV:W.WIRE_V,seq,lean:true,h0:h0()});
 bring(have,m.hh);
-evt("peer-joined",{});pump();
+evt("peer-joined",{});sign(true);pump();
 return;
 }
 
 case MSG.NEED:{
 if(host)return;
-out({t:MSG.CATCHUP,from:m.have|0,commits:log.slice(m.have|0)});
+out({t:MSG.CATCHUP,from:m.have|0,commits:log.slice(m.have|0),...(theirs?{head:theirs}:{})});
 return;
 }
 case MSG.WELCOME:{
 if(!m.accepted){status=m.parted?"diverged":"refused";evt(m.parted?"diverged":"refused-by-host",{reason:m.reason});return;}
 if(!m.lean){status="refused";evt("refused-by-host",{reason:"the host is not playing the lean protocol"});return;}
-if(m.h0&&start&&m.h0 !==hashOf(start)){status="diverged";evt("start-mismatch",{expected:m.h0,local:hashOf(start)});return;}
+if(m.h0&&start&&m.h0 !==h0()){status="diverged";evt("start-mismatch",{expected:m.h0,local:h0()});return;}
 status=m.seq > 0||seq > 0?"resyncing":"ready";
-evt("joined",{});if(status==="ready")again([]);
+evt("joined",{});if(status==="ready"){sign(true);again([]);}
 return;
 }
 case MSG.INTENT:{
@@ -646,7 +717,7 @@ if(!host||!proposal||proposal.id !==m.id)return;
 const p=proposal;proposal=null;
 const ra=Array.isArray(p.action.rv)?p.action.rv:[];
 const rb=Array.isArray(m.rv)?unpack({rv:m.rv}).rv||[]:[];
-sequence(withRv(p.action,ra.concat(rb)),seat,p.id);
+sequence(withRv(p.action,ra.concat(rb)),seat,p.id,p.s,p.d);
 drain();pump();
 return;
 }
@@ -658,9 +729,10 @@ if(m.seq <=seq)return;
 if(m.seq !==seq + 1){requestResync("sequence gap: at " + seq + ", received " + m.seq);return;}
 const why=take(m);
 if(why){evt("desync",{reason:why,action:m.action});requestResync(why,true);return;}
-pump();
+sign();pump();
 return;
 }
+case MSG.HEAD:hearHead(m);return;
 case MSG.NACK:{
 stats.nacks++;
 if(inflight&&inflight.id===m.id){inflight=null;save();}
@@ -673,36 +745,40 @@ const from=m.force?0:(m.have|0);
 out({t:MSG.CATCHUP,from,commits:log.filter(c=> c.seq > from)});
 evt("catchup-sent",{from,count:seq - from,forced:!!m.force});
 if(proposal)out({t:MSG.PROPOSE,id:proposal.id,seq:seq + 1,seat,action:pack(proposal.action)});
+sign(true);
 return;
 }
 case MSG.CATCHUP:{
 if(host){
 if(status !=="waiting")return;
-for(const c of m.commits||[]){
-if(c.seq <=seq)continue;
-const why=c.seq !==seq + 1?"catch-up gap":take(c);
-if(why){status="diverged";out({t:MSG.WELCOME,accepted:false,parted:true,reason:why});evt("diverged",{at:c.seq,reason:why});return;}
-if(proposal&&c.seat===seat&&c.id===proposal.id)proposal=null;
-}
-save();status="ready";
-out({t:MSG.WELCOME,accepted:true,seat:1 - seat,proto:PROTO,wireV:W.WIRE_V,seq,lean:true,h0:start?hashOf(start):null});
-bring(seq,log.length?log[seq - 1].h:null);
-evt("peer-joined",{});pump();
+status="reading";
+const cs=Array.isArray(m.commits)?m.commits:[],hd=m.head;
+if(!H)return returned(cs,Infinity);
+if(!hd||!(hd.n > seq)||chainAt(cs,seq,hd.n)!==hd.c)return returned(cs,seq);
+H.own(H.text(hd),hd.g).then(ok=>{if(status==="reading")returned(cs,ok?hd.n:seq);});
 return;
 }
+if(status==="diverged")return;
 const replay=(m.from|0)===0&&seq > 0;
-if(replay){state=start;seq=0;log=[];}
+
+if(replay&&theirs&&chainAt(m.commits||[],0,theirs.n)!==theirs.c){
+status="diverged";evt("diverged",{at:theirs.n,reason:"the other phone no longer has a move it had signed"});return;}
+const was={id:clock.now&&clock.now.id,began};
+if(replay)rewind();
+telling=true;
 for(const c of m.commits||[]){
 if(c.seq <=seq)continue;
 const why=c.seq !==seq + 1?"catch-up gap":take(c);
 if(why){
 
+telling=false;
 if(replay||(m.from|0)===0){status="diverged";evt("diverged",{at:c.seq,reason:why});return;}
 requestResync(why,true);return;
 }
 }
-status="ready";
-evt("catchup-applied",{to:seq,replay});
+status="ready";telling=fair=false;
+if(replay&&clock.now&&clock.now.id===was.id)began=was.began;
+evt("catchup-applied",{to:seq,replay});sign(true);
 if(replay){inflight=null;save();pump();}else again(m.commits||[]);
 return;
 }
@@ -726,8 +802,28 @@ return;
 
 function again(got){
 if(inflight&&got.some(c=> c.seat===seat&&c.id===inflight.id)){inflight=null;save();}
-if(inflight)out({t:MSG.INTENT,id:inflight.id,seat,action:pack(inflight.action)});
+if(inflight)out(intent());
 else pump();
+}
+
+
+
+function returned(cs,lim){
+let cut=false;telling=true;
+for(const c of cs){
+if(c.seq <=seq)continue;
+if(c.seat===seat&&c.seq > lim){cut=true;break;}
+const why=c.seq !==seq + 1?"catch-up gap":take(c);
+if(why){status="diverged";out({t:MSG.WELCOME,accepted:false,parted:true,reason:why});evt("diverged",{at:c.seq,reason:why});return;}
+if(proposal&&c.seat===seat&&c.id===proposal.id)proposal=null;
+}
+telling=behind=false;
+if(cut)for(const c of cs)if(c.seat===seat)nextId=Math.max(nextId,(c.id|0)+ 1);
+save();status="ready";fair=false;
+out({t:MSG.WELCOME,accepted:true,seat:1 - seat,proto:PROTO,wireV:W.WIRE_V,seq,lean:true,h0:h0()});
+if(cut){evt("cut-back",{to:seq,theirs:cs[cs.length - 1].seq});out({t:MSG.CATCHUP,from:0,commits:log.slice()});}
+bring(seq,log.length?log[seq - 1].h:null);
+evt("peer-joined",{});sign(true);pump();
 }
 function vet(m){
 if(m.proto !==PROTO)return "protocol mismatch: " + m.proto + " vs " + PROTO;
@@ -740,8 +836,8 @@ if(!m.lean)return "the guest is not playing the lean protocol";
 return null;
 }
 return{
-join(){if(host||status==="diverged")return;status="handshaking";parts=null;
-out({t:MSG.HELLO,proto:PROTO,wireV:W.WIRE_V,seat,build,lean:true,catalog:catalog?W.catalogHash(catalog):null,have:seq,hh:seq?hashOf(state):null});},
+join(){if(host||status==="diverged")return;status="handshaking";parts=null;fair=false;
+out({t:MSG.HELLO,proto:PROTO,wireV:W.WIRE_V,seat,build,lean:true,catalog:catalog?W.catalogHash(catalog):null,have:seq,hh:seq?hashOf():null});},
 submit,receive,
 
 
@@ -749,14 +845,19 @@ tick(){if(status==="ready"||status==="resyncing")out({t:MSG.PING,t0:now()});
 if(host&&proposal)out({t:MSG.PROPOSE,id:proposal.id,seq:seq + 1,seat,action:pack(proposal.action)});},
 resync(){if(!host)requestResync("requested by the app");},
 state:()=> state,seq:()=> seq,seat:()=> seat,isHost:()=> host,status:()=> status,
-hash:()=>(state?hashOf(state):null),log:()=> log.slice(),stats:()=>({...stats}),lean:true,
+hash:()=>(state?hashOf():null),log:()=> log.slice(),stats:()=>({...stats}),lean:true,
+
+clock:()=> clock,ms:tapped,
+
+proof:()=>({head:theirs,drift:drift.slice()}),
 
 pending:()=> !!(host?proposal:inflight)||queued.length > 0,
 
-kept(){const x=host?proposal:inflight;return{log,out:x?{id:x.id,action:pack(x.action)}:null,next:nextId};},
+kept(){const x=host?proposal:inflight;return{log,out:x?{id:x.id,action:pack(x.action),s:x.s,d:x.d}:null,next:nextId,
+began:clock&&clock.now&&began?{id:clock.now.id,at:Math.round((wall?wall():Date.now())- since(began))}:null,head:theirs};},
 past:()=> past.splice(0),
 snapshot(){throw new Error("net: a lean session never snapshots (its copy holds its own hidden cards)");},
-load(st){if(seq)throw new Error("net: a lean session loads only before its first step");state=start=st;}
+load(st){if(seq)throw new Error("net: a lean session loads only before its first step");start=st;rewind();began=stamp0();}
 };
 }
 
@@ -1241,20 +1342,22 @@ return link;
 
 
 
+
 function auditLean(o){
 const unpack=o.unpack||(a=> a),H=o.hash,lc=o.leanCopy,common=o.common;
-const hOf=st=> H(common(lc(st,0)));
-let g=o.truth,steps=0;
+let g=o.truth,steps=0,k=null;
+const hOf=()=> agreed(common,lc(g,0),k);
 if(!g||!g.sides)return{ok:false,at:0,seat:null,why:"no match to replay"};
+k=K.openClock(g,o.clock||{});
 let last=0,chain="";
 for(const c of(o.log||[])){
 if(!c||c.seq !==last + 1)return{ok:false,at:c?c.seq:last + 1,seat:c?c.seat:null,why:"the log skips from " + last + " to " +(c?c.seq:"?")};
 if(g.over)return{ok:false,at:c.seq,seat:c.seat,why:"the log runs past the game's end"};
-const r=o.reduce(g,unpack(c.action),c.seat);
+const r=K.playEntry(g,k,entryOf({...c,action:unpack(c.action)}),o.reduce);
 if(r.error)return{ok:false,at:c.seq,seat:c.seat,why:"the rules refuse it on the whole game: " + r.error};
-g=r.state;steps++;last=c.seq;
-if(o.chain)chain=o.chain.fold(chain,hOf(g));
-else if(c.h&&c.h !==hOf(g))return{ok:false,at:c.seq,seat:c.seat,why:"the whole game parts from what both copies agreed"};
+g=r.state;k=r.clock;steps++;last=c.seq;
+if(o.chain)chain=o.chain.fold(chain,hOf());
+else if(c.h&&c.h !==hOf())return{ok:false,at:c.seq,seat:c.seat,why:"the whole game parts from what both copies agreed"};
 }
 if(o.chain&&chain !==o.chain.want)return{ok:false,at:last,seat:null,why:"the whole game parts from what both copies agreed (the record's chain)"};
 
@@ -1276,21 +1379,24 @@ return{ok:true,steps,truth:g};
 function auditRecord(rec,d){
 const fail=why=>({ok:false,at:0,seat:null,why});
 let spec=null;
+if(rec&&rec.rec !==d.L.RECORD_V)return fail("the record was written by another version of the game");
 try{spec=d.L.recordSpec(rec);}catch(e){spec=null;}
 if(!spec)return fail("the record does not rebuild a match");
 if(d.commits&&(d.commits.seedC !==rec.seedC||!Array.isArray(d.commits.deckCs)||d.commits.deckCs[0]!==rec.deckCs[0]||d.commits.deckCs[1]!==rec.deckCs[1]))
 return fail("the record's commitments are not the ones this match made");
+if(d.commits&&Array.isArray(d.commits.pks)&&JSON.stringify(d.commits.pks)!==JSON.stringify(rec.pks))return fail("the record's keys are not the ones this match was played with");
 if(rec.log.length >(d.maxSteps||20000))return fail("the record's log is longer than any game");
 let g;
 try{g=d.deal(spec);}catch(e){return fail("the record's match could not be dealt: " +(e&&e.message||e));}
 const log=[];
 for(let i=0;i < rec.log.length;i++){
 const x=rec.log[i];
-if(!Array.isArray(x)||!(x[0]===0||x[0]===1)||!x[1]||typeof x[1]!=="object")return{ok:false,at:i + 1,seat:null,why:"the record's log is malformed"};
-log.push({seq:i + 1,seat:x[0],action:x[1]});
+if(!Array.isArray(x)||!(x[0]===0||x[0]===1)||!x[1]||typeof x[1]!=="object"||x.length > 4||
+(x.length > 2&&!(Number.isInteger(x[2])&&x[2]>=(x.length > 3?0:1)&&x[2]<=LONGEST))||(x.length > 3&&x[3]!==1))return{ok:false,at:i + 1,seat:null,why:"the record's log is malformed"};
+log.push({seq:i + 1,seat:x[0],action:x[1],s:x[2],d:x[3]});
 }
 try{
-return auditLean({truth:{...g,lean:true},log,reduce:d.reduce,common:d.common,leanCopy:d.leanCopy,hash:d.hash,
+return auditLean({truth:{...g,lean:true},log,reduce:d.reduce,common:d.common,leanCopy:d.leanCopy,hash:d.hash,clock:spec.clock,
 chain:{fold:d.L.chainStep,want:rec.chain}});
 }catch(e){return fail("the replay could not run: " +(e&&e.message||e));}
 }

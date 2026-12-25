@@ -84,7 +84,13 @@ else root.DawnLobby=factory(root.DawnRPS,root.DawnSHA);
 
 
 
-const LOBBY_V=5;
+
+
+const LOBBY_V=6;
+
+
+const clockOf=c=>({match:!!(c&&c.match),rope:!!(c&&c.rope),cup:!!(c&&c.cup)});
+const PK_RE= /^[A-Za-z0-9_-]{87}$/;
 
 
 const JUDGE=2;
@@ -143,7 +149,9 @@ fault:null,
 lean:!!o.lean||undefined,
 deckCs:o.lean?[null,null]:undefined,
 deckRs:o.lean?[null,null]:undefined,
-seedH:o.lean?null:undefined
+seedH:o.lean?null:undefined,
+clock:o.lean?clockOf(null):undefined,
+pks:o.lean?[null,null]:undefined
 };
 }
 
@@ -204,7 +212,7 @@ case MSG.HELLO:{
 if(s.builds[m.seat]!=null)return no("seat " + m.seat + " has already said hello",true);
 const builds=s.builds.slice();
 builds[m.seat]=m.build==null?null:String(m.build);
-let n={...s,builds};
+let n={...s,builds,...(s.lean&&m.seat===0&&m.clock?{clock:clockOf(m.clock)}:{})};
 
 if(!!m.lean !==!!s.lean)
 n={...n,fault:"the two phones play different table protocols (one is the classic board's room). Open the room on the same page on both phones."};
@@ -361,9 +369,10 @@ if(!s.lean)return no("a deck commitment belongs to a lean lobby");
 if(s.boards[m.seat]==null)return no("too early: a seat commits to its deck after it sideboards");
 if(s.deckCs[m.seat]!=null)return no("seat " + m.seat + " has already committed to its deck",true);
 if(typeof m.c !=="string"||!/^[0-9a-f]{64}$/.test(m.c))return no("a deck commitment is a sha256");
-const deckCs=s.deckCs.slice();
-deckCs[m.seat]=m.c;
-return{state:{...s,deckCs},error:null};
+if(m.pk !=null&&!(typeof m.pk==="string"&&PK_RE.test(m.pk)))return no("a game key is a P-256 point");
+const deckCs=s.deckCs.slice(),pks=s.pks.slice();
+deckCs[m.seat]=m.c;pks[m.seat]=m.pk||null;
+return{state:{...s,deckCs,pks},error:null};
 }
 
 
@@ -462,7 +471,7 @@ seeds[i]=deckSeedOf(given[i],seed);
 }
 return{heroes:s.heroes.slice(),boards:s.boards.map(b=>({gearIdx:b.gearIdx.slice(),cuts:{...b.cuts}})),
 first:s.first,seed,seeds,seedC:s.seedC,seedG:s.seedG,seedH:s.seedH,deckCs:s.deckCs.slice(),
-build:s.builds[0]};
+clock:clockOf(s.clock),build:s.builds[0]};
 }
 
 
@@ -480,7 +489,9 @@ build:s.builds[0]};
 
 
 
-const RECORD_V=1;
+
+
+const RECORD_V=2;
 const chainStep=(chain,h)=> SHA.sha256("dawnblade-chain|" +(chain||"")+ "|" +(h||"")).slice(0,32);
 
 
@@ -494,11 +505,13 @@ for(const c of(log||[])){
 if(!c||c.seq !==seq + 1)return null;
 seq=c.seq;chain=chainStep(chain,c.h);
 const{rv,...a}=c.action||{};
-out.push([c.seat,a]);
+out.push(c.d?[c.seat,a,c.s||0,1]:c.s?[c.seat,a,c.s]:[c.seat,a]);
 }
 return{rec:RECORD_V,match:(o&&o.match)||null,build:s.builds[0],heroes:s.heroes.slice(),
 boards:s.boards.map(b=>({gearIdx:b.gearIdx.slice(),cuts:{...b.cuts}})),first:s.first,
-seedC:s.seedC,seedG:s.seedG,deckCs:s.deckCs.slice(),seedH:s.seedH,deckRs,log:out,chain,
+seedC:s.seedC,seedG:s.seedG,deckCs:s.deckCs.slice(),seedH:s.seedH,deckRs,clock:clockOf(s.clock),pks:s.pks.slice(),log:out,chain,
+
+...(half !==null&&o.proof?{proof:o.proof}:{}),
 
 
 ...(o&&o.over?{end:{winner:o.over.winner,how:o.over.how,turns:Number.isInteger(o.turns)?o.turns:0}}:{})};
@@ -510,10 +523,11 @@ if(!r||r.rec !==RECORD_V||!Array.isArray(r.heroes)||r.heroes.length !==2||!r.her
 if(!Array.isArray(r.boards)||r.boards.length !==2||!Array.isArray(r.deckRs)||r.deckRs.length !==2)return null;
 if(!(r.first===0||r.first===1)||!str(r.seedH)||!str(r.seedG)||!str(r.seedC)||!r.deckRs.every(str)||!Array.isArray(r.log))return null;
 if(!Array.isArray(r.deckCs)||r.deckCs.length !==2||!r.deckCs.every(str)||SHA.seedCommit(r.seedH)!==r.seedC)return null;
+if(!r.clock||JSON.stringify(r.clock)!==JSON.stringify(clockOf(r.clock))||!Array.isArray(r.pks)||r.pks.length !==2||!r.pks.every(k=> k===null||(typeof k==="string"&&PK_RE.test(k))))return null;
 let boards;
 try{boards=r.boards.map(b=> normBoard(b));}catch(e){return null;}
 const s={lean:true,heroes:r.heroes,boards,first:r.first,seedH:r.seedH,seedG:r.seedG,
-seedC:r.seedC,deckCs:r.deckCs.slice(),builds:[r.build||null]};
+seedC:r.seedC,deckCs:r.deckCs.slice(),clock:r.clock,builds:[r.build||null]};
 return leanSpec(s,{deckSeeds:r.deckRs});
 }
 
@@ -528,7 +542,8 @@ return leanSpec(s,{deckSeeds:r.deckRs});
 
 
 
-const hello=(seat,build,lean)=>({t:MSG.HELLO,v:LOBBY_V,seat,build,...(lean?{lean:true}:{})});
+
+const hello=(seat,build,lean,clock)=>({t:MSG.HELLO,v:LOBBY_V,seat,build,...(lean?{lean:true}:{}),...(lean&&clock&&seat===0?{clock:clockOf(clock)}:{})});
 
 
 
@@ -546,7 +561,8 @@ const seedReveal=(seedH,seat)=>({t:MSG.SEEDR,v:LOBBY_V,seat:seat==null?0:seat,h:
 
 
 const deckReveal=(seat,deckSeed)=>({t:MSG.DECKR,v:LOBBY_V,seat,deckSeed});
-function deckCommitMsg(rand,seat,board){const deckSeed=SHA.nonce(rand);return{deckSeed,msg:{t:MSG.DECKC,v:LOBBY_V,seat,c:deckCommit(seat,deckSeed,board)}};}
+
+function deckCommitMsg(rand,seat,board,pk){const deckSeed=SHA.nonce(rand);return{deckSeed,msg:{t:MSG.DECKC,v:LOBBY_V,seat,c:deckCommit(seat,deckSeed,board),...(pk?{pk}:{})}};}
 
 
 const throwValue=(round,seat,pick)=> "throw|" + round + "|" + seat + "|" + pick;
@@ -600,5 +616,5 @@ default:return[];
 return{LOBBY_V,JUDGE,MSG,STEPS,newLobby,stepOf,reduce,matchSpec,
 waitingOn,hello,buildId,hero,throwSeal,throwValue,canOpen,seating,sideboard,canOpenBoard,
 seedCommitMsg,seedAnswer,seedReveal,deckCommitMsg,deckCommit,deckReveal,lineKeys,newToken,deckSeedOf,deckOpens,boardKey,
-RECORD_V,leanRecord,recordSpec,chainStep};
+RECORD_V,leanRecord,recordSpec,chainStep,clockOf,PK_RE};
 });

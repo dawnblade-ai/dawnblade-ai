@@ -57,7 +57,7 @@ function world(server, o){
   const made = go({op: "create", identity: {token: A.tok}, ranked: true, lean: o.casualLean ? undefined : true});
   const id = made.table, keys = [null, null];
   for(const pl of [A, B]){ const a = go({op: "join", table: id, identity: {token: pl.tok}}); keys[a.seat] = (a.frames.find(f => f.ch === "judge" && f.key) || {}).key; }
-  const commit = (seat, c) => go({op: "commit", table: id, seat, key: keys[seat], ...(c || (seat === 0 ? {seedC: g.s.seedC, deckC: g.s.deckCs[0]} : {deckC: g.s.deckCs[1]}))});
+  const commit = (seat, c) => go({op: "commit", table: id, seat, key: keys[seat], ...(c || (seat === 0 ? {seedC: g.s.seedC, deckC: g.s.deckCs[0], pk: g.s.pks[0]} : {deckC: g.s.deckCs[1], pk: g.s.pks[1]}))});
   const record = (seat, rec) => go({op: "submit", table: id, seat, key: keys[seat], record: rec || g.recs[seat]});
   return {server, deps, go, id, keys, commit, record, rat, logs, row: () => store.row(id), tick: ms => { clock += ms; }};
 }
@@ -100,10 +100,19 @@ function liar(server, forge, what){
 function anchored(server){
   const bad = [], w = world(server), g = game();
   /* the seats sent the server commitments the game never used: the records (which carry the game's own) stand on nothing */
-  w.commit(0, {seedC: g.s.seedC, deckC: "ab".repeat(32)}); w.commit(1);
+  w.commit(0, {seedC: g.s.seedC, deckC: "ab".repeat(32), pk: g.s.pks[0]}); w.commit(1);
   w.record(0);
   const r = w.record(1);
   if(!r.ok || r.result || r.disputed !== true || w.rat.results.size) bad.push("records off the stored commitments were not disputed: " + JSON.stringify(r));
+  return bad;
+}
+/* a record signed for by keys this table never held: the heads in it prove nothing */
+function foreignKey(server){
+  const bad = [], w = world(server), g = game();
+  w.commit(0, {seedC: g.s.seedC, deckC: g.s.deckCs[0], pk: "C".repeat(87)}); w.commit(1);
+  w.record(0);
+  const r = w.record(1);
+  if(!r.ok || r.result || r.disputed !== true) bad.push("records under another key were not disputed: " + JSON.stringify(r));
   return bad;
 }
 function lone(server){
@@ -120,10 +129,12 @@ function refusals(server){
   const bad = [], w = world(server), g = game();
   const want = (what, r, word) => { if(r.ok || r.refused !== word) bad.push(what + " answered " + JSON.stringify(r) + ", wanted " + word); };
   want("a record before the commitments", w.record(0), "uncommitted");
-  want("seat 1 naming the seed", w.commit(1, {seedC: g.s.seedC, deckC: g.s.deckCs[1]}), "bad-request");
+  want("seat 1 naming the seed", w.commit(1, {seedC: g.s.seedC, deckC: g.s.deckCs[1], pk: g.s.pks[1]}), "bad-request");
   w.commit(0); w.commit(1);
-  want("a second, different commitment", w.commit(1, {deckC: "cd".repeat(32)}), "committed");
-  want("a wrong key", w.go({op: "commit", table: w.id, seat: 0, key: "x".repeat(32), seedC: g.s.seedC, deckC: g.s.deckCs[0]}), "auth");
+  want("a second, different commitment", w.commit(1, {deckC: "cd".repeat(32), pk: g.s.pks[1]}), "committed");
+  want("a second, different game key", w.commit(1, {deckC: g.s.deckCs[1], pk: g.s.pks[0]}), "committed");
+  want("a commitment without a game key", w.commit(1, {deckC: g.s.deckCs[1]}), "bad-request");
+  want("a wrong key", w.go({op: "commit", table: w.id, seat: 0, key: "x".repeat(32), seedC: g.s.seedC, deckC: g.s.deckCs[0], pk: g.s.pks[0]}), "auth");
   want("an oversized record", w.record(0, {...g.recs[0], pad: "x".repeat(w.server.RECORD_MAX)}), "too-big");
   want("a game frame", w.go({op: "frame", table: w.id, seat: 0, key: w.keys[0], n: 1, frame: {ch: "net", m: {}}}), "lean");
   w.record(0);
@@ -197,7 +208,7 @@ function claimRefusals(server){
 
 const SERVER = loadServer(), WAIT = SERVER.RECORD_WAIT_MS, FORFEIT = 7.5 * 60 * 1000;
 const drills = [["honest", honest], ["spot", spot], ["false end", s => liar(s, r => ({...r, end: {...r.end, winner: 1 - r.end.winner}}), "a false end")],
-  ["cut log", s => liar(s, r => ({...r, log: r.log.slice(0, -1)}), "a cut log")], ["anchored", anchored], ["lone", lone], ["refusals", refusals],
+  ["cut log", s => liar(s, r => ({...r, log: r.log.slice(0, -1)}), "a cut log")], ["anchored", anchored], ["foreign key", foreignKey], ["lone", lone], ["refusals", refusals],
   ["lone half", loneHalf], ["half and full", halfAndFull], ["two halves", twoHalves], ["mid-game half", midGame], ["claim refusals", claimRefusals]];
 for(const [name, f] of drills) test("lean ranked table: " + name, () => assert.deepEqual(probe(() => f(SERVER)), []));
 
@@ -215,6 +226,7 @@ test("lean ranked table: each drill sees its sabotage", () => {
     ["spot", [["const spot = (deps.rand ? deps.rand() : Math.random)() < rate;", "const spot = false;"]], spot],
     ["false end", [["if(rec.end !== undefined && JSON.stringify(recEnd(rec.end)) !== JSON.stringify(end))", "if(false)"]], s => liar(s, r => ({...r, end: {...r.end, winner: 1 - r.end.winner}}), "a false end")],
     ["anchored", [["  if(!recordAnchored(rec, row)) return {ok: false", "  if(false) return {ok: false"], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], anchored],
+    ["anchored (keys)", [["    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) &&\n", ""], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], foreignKey],
     ["lone", [["const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000", "const RECORD_MAX = 32768, RECORD_WAIT_MS = 1e15"]], lone],
     ["refusals", [["if(recs[seat] && recs[seat].text !== text) return no(\"recorded\");", ""]], refusals]];
   for(const [name, edits, f] of sab){ const srv = loadServer(edits); assert.ok(probe(() => f(srv)).length > 0, "sabotage not seen: " + name); }

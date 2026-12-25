@@ -17,7 +17,7 @@ const W = loadData();
 const E = {};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local",
   DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire", DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps"})) E[k] = require("../engine/" + f + ".js");
-const env = {...W, ...E, DAWN_POOL: require("../data/pool.js")};
+const env = {...W, ...E, DAWN_POOL: require("../data/pool.js"), DawnClock: require("../engine/clock.js"), DawnHeads: require("../engine/heads.js"), DawnUISettle: require("../ui/settle.js")};
 const BUILD = "ui-leanranked-drill";
 const H = ["iyslander", "viserai"].filter(k => W.HEROES.some(h => h.k === k));
 const SP = E.DawnSparring;
@@ -70,7 +70,8 @@ test("lean ranked (S5c): two phones commit at the server, play peer to peer, rec
   assert.ok(A.state().over && B.state().over, "the game ended");
   const row = () => x.world.row(code);
   /* the server holds exactly the commitments both lobbies were shown */
-  assert.deepStrictEqual(row().commits, {seedC: A.lobby().seedC, deckCs: A.lobby().deckCs});
+  assert.deepStrictEqual(row().commits, {seedC: A.lobby().seedC, deckCs: A.lobby().deckCs, pks: A.lobby().pks});
+  assert.ok(A.lobby().pks.every(k => /^[\w-]{87}$/.test(k)) && A.lobby().pks[0] !== A.lobby().pks[1], "each phone showed its own key for this game");
   assert.deepStrictEqual(B.lobby().deckCs, A.lobby().deckCs);
   for(let i = 0; i < 500 && !(A.channel().rank().result && B.channel().rank().result); i++) await wait(10);
   const r = row().result;

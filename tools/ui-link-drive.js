@@ -9,6 +9,7 @@
      a phone call (B2, v9.25) six moves in, the host's page is loaded again: it goes straight back to the table and the friend's panel leaves by itself;
                   the friend's page is closed for good and Dawnblade opened anew: "Back to your table"; the friend's link tapped again: the same
                   game, and the older window lets go; the host's page is frozen until its friend gives it up, then woken. After each, both copies agree and the game plays on
+     the time     (B3, v9.28) a move that took five seconds says so on both phones, and each holds the other's signature on the newest move
      --pipe       (B2b, v9.26) the whole of the above with the direct line REFUSED (relay-only ICE and no relay: two networks that cannot reach each other):
                   the game opens over the second pipe (engine/pipe.js) across a stand-in for the server's broadcast channel, and nothing it carries can
                   be read. Without the flag the direct line carries it and not one message crosses the channel. WebKit here has no WebRTC, so it always
@@ -78,7 +79,7 @@ async function calls(A, B, ok, R, base, link, WAY){
   now = await moves(A, B, 4); ok(now.seq > was.seq, "and it plays on");
   /* the friend's phone closes the page; the host is told, and nothing is asked of it */
   await B.page.close(); await A.see("waiting-link", PIPE ? 45000 : 30000); await A.page.waitForTimeout(400);
-  ok(/Waiting for/i.test(await A.text('[data-b="waiting-link"] h2')) && !(await A.page.locator(b_("reconnect")).count()), "the host reads who it waits for, with nothing to press but leave"); await A.shot("gone");
+  ok(/Waiting for Viserai/i.test(await A.text('[data-b="waiting-link"] h2')) && !(await A.page.locator(b_("reconnect")).count()), "the host reads who it waits for, with nothing to press but leave"); await A.shot("gone");
   const over = await A.page.evaluate(() => [...document.querySelectorAll('[data-b="waiting-link"] h2,[data-b="waiting-link"] p,[data-b="waiting-link"] button')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || e.scrollWidth > e.clientWidth + 1; }).length); ok(!over, "the panel fits");
   const kept = await peek(A), again = async u => { const p = await B.ctx.newPage(); await p.addInitScript(B.init); await p.addInitScript(() => { window.DAWN_CHANNEL = 0; }); p.setDefaultTimeout(15000); await p.goto(u); return p; };
   B.page = await again(base); await B.see("back-table"); await B.shot("title-back"); await B.tap("back-table"); now = await level(A, B);
@@ -89,10 +90,15 @@ async function calls(A, B, ok, R, base, link, WAY){
   await old.waitForFunction(() => /another window/.test((document.querySelector('[data-b="waiting-link"] h2') || {}).textContent || "")); ok(true, "the older window says so"); await old.close();
   now = await moves(A, B, 4); ok(!!now, "and it plays on once more");
   ok((await peek(A)).via === WAY && (await peek(B)).via === WAY, "still over the same way: " + WAY);
+  /* B3: the seconds a player takes travel with the move, and each phone holds the other's signature on the newest one, whoever died in between */
+  { const X = now.hold === 0 ? A : B; await X.page.waitForTimeout(5200); const at = (await level(A, B)).seq; now = await moves(A, B, 1);
+    const told = await Promise.all([A, B].map(Y => Y.page.evaluate(async n => { const s = window.DawnUIApp.session().session(), end = Date.now() + 5000; while(Date.now() < end && !(s.proof().head && s.proof().head.n === s.seq())) await new Promise(r => setTimeout(r, 50));
+      const h = s.proof().head, e = s.log()[n]; return { signed: !!h && h.n === s.seq(), s: e.s, used: JSON.stringify(s.clock().seats), drift: s.proof().drift.length }; }, at)));
+    ok(told.every(x => x.signed), "each phone holds the other's signature on the newest move", JSON.stringify(told)); ok(told[0].s >= 3 && told[0].s === told[1].s && told[0].used === told[1].used, "the seconds of a slow move reach both phones", JSON.stringify(told)); }
   if(engine !== "chromium") return;
   /* the hosting phone sleeps: its page is frozen where it stands, the rendezvous forgets it, and then somebody picks it up again */
   const cdp = await A.ctx.newCDPSession(A.page); await cdp.send("Debugger.enable"); await cdp.send("Debugger.pause");   /* every timer and message of the page stops; its half of the line still looks open */ await R.down(); await R.up();
-  await B.see("waiting-link", PIPE ? 45000 : 25000); ok(true, "a phone that sleeps is noticed without a word from it");
+  await B.see("waiting-link", PIPE ? 45000 : 25000); ok(/Waiting for Iyslander/i.test(await B.text('[data-b="waiting-link"] h2')), "a phone that sleeps is noticed without a word from it, by its own hero's name (J252)", await B.text('[data-b="waiting-link"] h2'));
   await cdp.send("Debugger.resume"); await cdp.send("Debugger.disable"); await level(A, B); await Promise.all([gone(A), gone(B)]); const end = await moves(A, B, 4); ok(end.seq > now.seq, "and it wakes into the same game");
 }
 async function run(browser, vp, web, R){

@@ -2,8 +2,8 @@
    ui/friend.js — DawnUIFriend: A GAME WITH A FRIEND SURVIVES A PHONE CALL (B2, v9.25; docs/MULTIPLAYER.md section 3).
    The lean game between two phones is kept on THIS phone after every move, and either phone picks it up from there:
      the slot    one, "dawnblade.crescendo.friend": the table's code, this phone's chair, the lobby both agreed on, this chair's own
-                 `deckSeed` and the moves (net.js `kept()`). No game state: ui/session.js deals the copy again and replays the moves.
-                 IT HOLDS A SECRET (deckSeed: the order of your deck), so it never enters the backup file (ui/backup.js KEEPS does not
+                 `deckSeed` and its key for this game (engine/heads.js), and the moves (net.js `kept()`). No game state: ui/session.js deals the copy again and replays the moves.
+                 IT HOLDS SECRETS (deckSeed: the order of your deck; the key you sign with), so it never enters the backup file (ui/backup.js KEEPS does not
                  name it) and no report carries it. It goes when the game ends, when another friend's game begins, or after three days.
                  `own` names the page that is playing it: a second tab that takes the game up makes the first one let go
      the mark    sessionStorage: this very tab was at the table. A page the phone threw away and loaded again goes straight back
@@ -33,7 +33,7 @@ function keeper(env, head){
     if(top == null) top = JSON.stringify(Object.assign({v: V}, head)).slice(0, -1);
     if(k.log.length < n){ n = 0; text = ""; }
     for(; n < k.log.length; n++) text += (n ? "," : "") + JSON.stringify(k.log[n]);
-    try { (env || root).localStorage.setItem(KEY, top + ',"at":' + Date.now() + ',"net":{"log":[' + text + '],"out":' + JSON.stringify(k.out) + ',"next":' + k.next + "}}"); return true; } catch(e){ return false; }
+    try { (env || root).localStorage.setItem(KEY, top + ',"at":' + Date.now() + ',"net":{"log":[' + text + '],"out":' + JSON.stringify(k.out) + ',"next":' + k.next + ',"began":' + JSON.stringify(k.began || null) + ',"head":' + JSON.stringify(k.head || null) + "}}"); return true; } catch(e){ return false; }
   };
 }
 function mark(env, code){ try { var s = (env || root).sessionStorage; if(code) s.setItem(MARK, code); else s.removeItem(MARK); } catch(e){} }

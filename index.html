@@ -1615,7 +1615,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "9.27"; /* v9.27 - Restoring a backup brings the campaign record back too: on an empty phone everything else came back and the matchups won did not */
+window.APP_VER = "9.28"; /* v9.28 - In a game between two phones each move carries the time it took and both phones sign the game after every move; the waiting card names the right hero on both */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the
@@ -2338,8 +2338,10 @@ window.TROPHIES = [
 <script src="engine/view.js"></script>
 <script src="engine/sha256.js"></script>
 <script src="engine/referee.js"></script>
-<script src="engine/net.js"></script>
 <script src="engine/judge.js"></script>
+<!-- the rules of time: a lean game folds its log's seconds (net.js, and the server's replay of a record) -->
+<script src="engine/clock.js"></script>
+<script src="engine/net.js"></script>
 <!-- SEAT 1 WHEN IT IS NOT A PERSON, and the session that lets a player
      alone reach the merged engine (v2.79). sparring.js came off
      test/wire.test.js's HEADLESS list here: it stayed off the page for as

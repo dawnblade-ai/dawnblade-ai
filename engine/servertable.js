@@ -233,14 +233,14 @@ async function open(o){
    `open({lean: true, ...})` at a lean ranked table (server/referee.js "THE LEAN RANKED TABLE") answers THIS instead of a channel: the seat is held
    (join, as at any ranked table), but the game is played phone to phone (ui/session.js's lean room), so nothing is subscribed and no frame is sent.
    The server keeps three things, and this is how a phone gives them:
-     commit(deckC, seedC?) -> answer   this seat's lobby commitment (seat 0 also the seed's), BEFORE the foe is shown it; write-once
+     commit(deckC, seedC?, pk) -> answer   this seat's lobby commitment (seat 0 also the seed's) and its public key for this game, BEFORE the foe is shown it; write-once
      submit(record)        -> answer   this seat's record once both decks are open (lobby.js `leanRecord`); re-post after `wait` ms when it waits alone
    Each answer is the server's (`{ok, ...}`: a refusal resolves, a transport failure rejects with `.why`); a version race (`conflict`) is asked again.
    `lean()` is the server's public account as last heard: {commits: {seedC, deckCs}, recorded, audit?, disputed?}; `rank()` has the shape a
    ranked channel's has ({ranked, ratings, result}) plus `disputed`, so the end screen reads either. */
 const leanOf = r => {
   const c = r && r.commits && typeof r.commits === "object" ? r.commits : null, okC = x => typeof x === "string" && /^[0-9a-f]{16,128}$/.test(x) ? x : null;
-  return {commits: c && Array.isArray(c.deckCs) && c.deckCs.length === 2 ? {seedC: okC(c.seedC), deckCs: c.deckCs.map(okC)} : null,
+  return {commits: c && Array.isArray(c.deckCs) && c.deckCs.length === 2 ? {seedC: okC(c.seedC), deckCs: c.deckCs.map(okC), pks: [0, 1].map(i => Array.isArray(c.pks) && typeof c.pks[i] === "string" && c.pks[i].length === 87 ? c.pks[i] : null)} : null,
     recorded: Array.isArray(r && r.recorded) && r.recorded.length === 2 ? r.recorded.map(x => x === true) : [false, false],
     audit: r && r.audit && typeof r.audit === "object" ? {checked: r.audit.checked === true, failed: Array.isArray(r.audit.failed) ? r.audit.failed.filter(x => x === 0 || x === 1) : []} : null,
     disputed: !!(r && r.disputed === true)};
@@ -273,7 +273,7 @@ function leanSeat(o, T, code, seat, key, who){
   const handle = {
     code, seat, lean: true,
     names: () => names.slice(),
-    commit: (deckC, seedC) => ask({op: "commit", deckC, ...(seat === 0 ? {seedC} : {})}),
+    commit: (deckC, seedC, pk) => ask({op: "commit", deckC, pk, ...(seat === 0 ? {seedC} : {})}),
     submit: record => ask({op: "submit", record}),
     /* A(3): the other phone went silent — this seat's HALF record (its own deck seed; lobby.js leanRecord {half}) */
     claim: (record, turns) => ask({op: "claim", record, ...(Number.isInteger(turns) ? {turns} : {})}),

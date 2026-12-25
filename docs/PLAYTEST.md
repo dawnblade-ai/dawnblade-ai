@@ -187,6 +187,16 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - An armour word ("2 → 1 defense") stays a moment after its picture has gone (v9.09), over the next thing if one follows at once.
 - The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
+## TWO PHONES AT ONE TABLE: what to compare (v9.28; J253, J254)
+
+- **The repo has the two-phone bench already:** `tools/ui-link-drive.js` runs its own rendezvous on this machine over `window.__dawnPeer` (two empty browser contexts, reloads, closed tabs, a frozen page; `--pipe` for the second
+  road). An in-memory relay of your own is welcome too: say which one a finding came from.
+- **Never compare two phones by their screens.** Read this in each page's console, at rest:
+  `(n => ({move: n.seq(), agree: n.hash(), rest: n.status() === "ready" && !n.pending(), signed: n.proof().head && n.proof().head.n}))(DawnUIApp.session().session())`
+  At the same `move`, `agree` must be the same on both phones; `signed` reaches `move` within a second. Anything else is a real bug: send both answers.
+- **The smoke list:** reload the host · reload the friend · close the friend's tab and come back by "Back to your table" · tap the link again · cut the line for 20 s. After each: the same `move` and `agree`, and play goes on.
+- Seconds are counted but nobody is ever timed out yet (no rope on the screen): not a bug.
+
 ## THE ROUND NOTE (CEO threads fill this in; nothing else is pasted)
 
 ```

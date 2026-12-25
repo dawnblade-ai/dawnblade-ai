@@ -149,5 +149,5 @@ deck seed — it must open the stored commitment; the server never shows a half)
 with the other's seed and the records settle as before. A lone half waits the forfeit limit, then the silent seat forfeits (`how:"forfeit"`).
 **Without per-move signatures a game that stopped in the middle cannot be refereed:** a filled half that replays legally but unfinished
 disputes the game (no rating); a full record that stops early is still a liar. So the worst a quitter can force is a dispute (before v7.94 a
-quitter who never revealed left no result at all). Still open: per-move signatures (would let a mid-game split be judged: the seat the game
+quitter who never revealed left no result at all). (v9.28: both phones now sign the game after every move and `commit` stores their keys; the server does not read them yet, B4 in `docs/MULTIPLAYER.md`.) Still open: per-move signatures (would let a mid-game split be judged: the seat the game
 waits on loses, as on the refereed table); a record's heroes are its own word (bind them at commit); a seat that never commits forfeits nothing.

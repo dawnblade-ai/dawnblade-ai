@@ -100,7 +100,7 @@ test("lean record: both phones write the SAME record, under 1 KB gzipped, and th
   assert.equal(bent.ok, false);
   assert.match(replay({...rec, deckRs: [rec.deckRs[1], rec.deckRs[0]]}).why, /does not rebuild/);
   assert.match(replay({...rec, boards: [{gearIdx: [], cuts: {"0": 1}}, rec.boards[1]]}).why, /does not rebuild/);
-  for(const junk of [null, {}, {...rec, rec: 2}, {...rec, log: [[2, {t: "pass"}]]}, {...rec, log: [["x"]]}, {...rec, heroes: ["kayo"]}])
+  for(const junk of [null, {}, {...rec, rec: 1}, {...rec, clock: null}, {...rec, clock: {...rec.clock, extra: 1}}, {...rec, pks: [null]}, {...rec, pks: ["short", null]}, {...rec, log: [[2, {t: "pass"}]]}, {...rec, log: [["x"]]}, {...rec, heroes: ["kayo"]}])
     assert.equal(replay(junk).ok, false);
 });
 
@@ -119,4 +119,6 @@ test("lean record: a chain the true game cannot reach (one commit's agreed hash 
   const rp = (r, c) => N.auditRecord(r, {L, deal: spec => deal(spec), reduce: J.reduce, common: V.common, leanCopy: V.leanCopy, hash: Wr.hash, commits: c});
   assert.equal(rp(rec, commits).ok, true);
   assert.match(rp(rec, {...commits, deckCs: [commits.deckCs[1], commits.deckCs[0]]}).why, /commitments/);
+  assert.equal(rp(rec, {...commits, pks: s.pks}).ok, true);
+  assert.match(rp(rec, {...commits, pks: [s.pks[1], s.pks[0]]}).why, /keys/);
 });

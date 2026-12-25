@@ -84,7 +84,13 @@
    commits to its OWN deck seed (`deckc`), and the seed's committer REVEALS its
    half (`seedr`) once the answer is in, so both seats know the shared seed
    during play. New messages, a new spec field (`seeds`): the version moves. */
-const LOBBY_V = 5;
+/* 5 -> 6 AT B3 (docs/MULTIPLAYER.md): a lean lobby agrees the game's CLOCK (the host's hello carries `clock`) and each seat shows the
+   public half of its key for this game beside its deck commitment (`pk`; null from a page that cannot sign). */
+const LOBBY_V = 6;
+/* {match: 15 minutes each, rope: the rope and its candles burn, cup: the game must have a winner} (engine/clock.js `openClock`). NOTHING
+   ENDS A GAME YET: the seconds are counted and agreed, and until the page can show a rope (B5) no table turns one on. */
+const clockOf = c => ({match: !!(c && c.match), rope: !!(c && c.rope), cup: !!(c && c.cup)});
+const PK_RE = /^[A-Za-z0-9_-]{87}$/;                 /* a P-256 point, base64url (engine/heads.js) */
 /* The judge's seat in the lobby. It never sits in a game seat: it only says
    hello (its build must match both players') and commits to the seed. */
 const JUDGE = 2;
@@ -143,7 +149,9 @@ function newLobby(o){
     lean: !!o.lean || undefined,
     deckCs: o.lean ? [null, null] : undefined,
     deckRs: o.lean ? [null, null] : undefined,
-    seedH: o.lean ? null : undefined
+    seedH: o.lean ? null : undefined,
+    clock: o.lean ? clockOf(null) : undefined,   /* the host's hello says it (B3) */
+    pks: o.lean ? [null, null] : undefined       /* each seat's public key for this game (B3) */
   };
 }
 
@@ -204,7 +212,7 @@ function reduce(s, m){
       if(s.builds[m.seat] != null) return no("seat " + m.seat + " has already said hello", true);
       const builds = s.builds.slice();
       builds[m.seat] = m.build == null ? null : String(m.build);
-      let n = {...s, builds};
+      let n = {...s, builds, ...(s.lean && m.seat === 0 && m.clock ? {clock: clockOf(m.clock)} : {})};
       /* LEAN (M13 S3c): a lean room and a plain one (the classic board's) share the room codes but not the protocol */
       if(!!m.lean !== !!s.lean)
         n = {...n, fault: "the two phones play different table protocols (one is the classic board's room). Open the room on the same page on both phones."};
@@ -361,9 +369,10 @@ function reduce(s, m){
       if(s.boards[m.seat] == null) return no("too early: a seat commits to its deck after it sideboards");
       if(s.deckCs[m.seat] != null) return no("seat " + m.seat + " has already committed to its deck", true);
       if(typeof m.c !== "string" || !/^[0-9a-f]{64}$/.test(m.c)) return no("a deck commitment is a sha256");
-      const deckCs = s.deckCs.slice();
-      deckCs[m.seat] = m.c;
-      return {state: {...s, deckCs}, error: null};
+      if(m.pk != null && !(typeof m.pk === "string" && PK_RE.test(m.pk))) return no("a game key is a P-256 point");
+      const deckCs = s.deckCs.slice(), pks = s.pks.slice();
+      deckCs[m.seat] = m.c; pks[m.seat] = m.pk || null;
+      return {state: {...s, deckCs, pks}, error: null};
     }
     /* LEAN: the committer opens its half once the answer is in. Refused
        unless it opens the commitment — a wrong reveal is not a duplicate. */
@@ -462,7 +471,7 @@ function leanSpec(s, seedH){
   }
   return {heroes: s.heroes.slice(), boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})),
           first: s.first, seed, seeds, seedC: s.seedC, seedG: s.seedG, seedH: s.seedH, deckCs: s.deckCs.slice(),
-          build: s.builds[0]};
+          clock: clockOf(s.clock), build: s.builds[0]};
 }
 
 /* ---- THE RECORD (M13 S5, SERVER-LEAN.md "What the server does") ------
@@ -472,7 +481,8 @@ function leanSpec(s, seedH){
    openings they would let one record forge a whole consistent game (its
    own board, its own shuffle), so the server checks them against the copy
    it relayed (net.js `auditRecord`'s `commits`) — the heroes,
-   boards and seating, the log as [seat, action] with each revealed card
+   boards and seating, the game's clock and both phones' public keys, the log as clock entries ([seat, action], [seat, action, seconds] or
+   [seat, action, seconds, 1] when the clock played it) with each revealed card
    (`rv`) and session id dropped (the whole game ignores `rv`: it holds the
    cards), and ONE chain over the hashes both lean copies agreed at every
    commit (`chainStep`). Two honest phones send byte-equal records; the
@@ -480,7 +490,8 @@ function leanSpec(s, seedH){
    and must reach the same chain — a FALSE REVEAL breaks it there.
    Measured (v7.85, self-play, 371-624 commits): 565-769 bytes gzipped
    for the log, ~1.1-1.2 KB for the whole record (SERVER-LEAN.md). */
-const RECORD_V = 1;
+/* 1 -> 2 at B3: the seconds, the clock's options and the keys; the chain covers the clock. A record of version 1 is refused in words. */
+const RECORD_V = 2;
 const chainStep = (chain, h) => SHA.sha256("dawnblade-chain|" + (chain || "") + "|" + (h || "")).slice(0, 32);
 /* A(3), v7.94: `o.half` (a seat) asks for that seat's HALF record — its own deck seed (`o.deckSeed` when the lobby has not applied its
    reveal yet), the foe's left as the lobby holds it (null: the foe never opened it, or the link dropped mid-game). The server's `claim`. */
@@ -494,11 +505,13 @@ function leanRecord(s, log, o){
     if(!c || c.seq !== seq + 1) return null;
     seq = c.seq; chain = chainStep(chain, c.h);
     const {rv, ...a} = c.action || {};
-    out.push([c.seat, a]);
+    out.push(c.d ? [c.seat, a, c.s || 0, 1] : c.s ? [c.seat, a, c.s] : [c.seat, a]);
   }
   return {rec: RECORD_V, match: (o && o.match) || null, build: s.builds[0], heroes: s.heroes.slice(),
           boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})), first: s.first,
-          seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs, log: out, chain,
+          seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs, clock: clockOf(s.clock), pks: s.pks.slice(), log: out, chain,
+          /* a half also shows what only this phone holds: the other's newest signed head, and where their two clocks disagreed (net.js `proof`) */
+          ...(half !== null && o.proof ? {proof: o.proof} : {}),
           /* S5b: the game's end as this phone's own copy has it (common knowledge, so two honest phones still write the same bytes); the
              server takes it only when both records are equal and no spot check is drawn, else it replays (server/referee.js opRecord) */
           ...(o && o.over ? {end: {winner: o.over.winner, how: o.over.how, turns: Number.isInteger(o.turns) ? o.turns : 0}} : {})};
@@ -510,10 +523,11 @@ function recordSpec(r){
   if(!Array.isArray(r.boards) || r.boards.length !== 2 || !Array.isArray(r.deckRs) || r.deckRs.length !== 2) return null;
   if(!(r.first === 0 || r.first === 1) || !str(r.seedH) || !str(r.seedG) || !str(r.seedC) || !r.deckRs.every(str) || !Array.isArray(r.log)) return null;
   if(!Array.isArray(r.deckCs) || r.deckCs.length !== 2 || !r.deckCs.every(str) || SHA.seedCommit(r.seedH) !== r.seedC) return null;
+  if(!r.clock || JSON.stringify(r.clock) !== JSON.stringify(clockOf(r.clock)) || !Array.isArray(r.pks) || r.pks.length !== 2 || !r.pks.every(k => k === null || (typeof k === "string" && PK_RE.test(k)))) return null;
   let boards;
   try { boards = r.boards.map(b => normBoard(b)); } catch(e){ return null; }
   const s = {lean: true, heroes: r.heroes, boards, first: r.first, seedH: r.seedH, seedG: r.seedG,
-             seedC: r.seedC, deckCs: r.deckCs.slice(), builds: [r.build || null]};
+             seedC: r.seedC, deckCs: r.deckCs.slice(), clock: r.clock, builds: [r.build || null]};
   return leanSpec(s, {deckSeeds: r.deckRs});
 }
 
@@ -528,7 +542,8 @@ function recordSpec(r){
    exactly as it caught `mySeat` and `tapTwice`'s `act`. The message type
    string stays "board" because that is what it is on the wire. */
 /* `lean`: this seat plays the lean protocol (its lobby is `newLobby({lean: true})`); a mismatch faults the table */
-const hello = (seat, build, lean) => ({t: MSG.HELLO, v: LOBBY_V, seat, build, ...(lean ? {lean: true} : {})});
+/* `clock`: the host's word on this game's time (lean only) */
+const hello = (seat, build, lean, clock) => ({t: MSG.HELLO, v: LOBBY_V, seat, build, ...(lean ? {lean: true} : {}), ...(lean && clock && seat === 0 ? {clock: clockOf(clock)} : {})});
 
 /* WHAT "THE SAME BUILD" MEANS AT A TABLE (v4.69) — the release AND the card
    data, in one spelling both handshakes are handed. `DATA_VER` alone keys the
@@ -546,7 +561,8 @@ const seedReveal = (seedH, seat) => ({t: MSG.SEEDR, v: LOBBY_V, seat: seat == nu
    reveal), send `msg`. `board` is the seat's normalised board as the lobby
    holds it (`s.boards[seat]`). */
 const deckReveal = (seat, deckSeed) => ({t: MSG.DECKR, v: LOBBY_V, seat, deckSeed});
-function deckCommitMsg(rand, seat, board){ const deckSeed = SHA.nonce(rand); return {deckSeed, msg: {t: MSG.DECKC, v: LOBBY_V, seat, c: deckCommit(seat, deckSeed, board)}}; }
+/* `pk`: the public half of this phone's key for the game (engine/heads.js `mint`), or none */
+function deckCommitMsg(rand, seat, board, pk){ const deckSeed = SHA.nonce(rand); return {deckSeed, msg: {t: MSG.DECKC, v: LOBBY_V, seat, c: deckCommit(seat, deckSeed, board), ...(pk ? {pk} : {})}}; }
 /* What a throw seal commits to: the round and seat ride inside, so a seal
    from one round or seat cannot be opened as another's. */
 const throwValue = (round, seat, pick) => "throw|" + round + "|" + seat + "|" + pick;
@@ -600,5 +616,5 @@ function waitingOn(s){
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
         seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, lineKeys, newToken, deckSeedOf, deckOpens, boardKey,
-        RECORD_V, leanRecord, recordSpec, chainStep};
+        RECORD_V, leanRecord, recordSpec, chainStep, clockOf, PK_RE};
 });

@@ -271,7 +271,7 @@ function openNetworked(o, env){
      each seat's lobby commitments, posted BEFORE the foe sees them (`srv.commit`), checked against the foe's before the deal; and each seat's record
      (`srv.submit`) once both decks are open. Its numbers reach the end screen through `channel().rank()`, as a refereed ranked table's do. */
   const leanRk = o.how === "lean-join";
-  let host = o.how === "room-host", srv = null, pinning = false, verifying = false, verified = false, recT = null;
+  let host = o.how === "room-host", srv = null, settle = null;   /* what this seat tells the server: ui/settle.js */
   const DIAL_TRIES = o.dialTries || 12, DIAL_MS = o.dialMs || 2500;
   let build = o.build || (L ? L.buildId(env.APP_VER, env.DATA_VER) : null);
   /* S3: on play.html the lobby, the net and the room load when a networked table opens (ui/lazy.js), so `start` waits for them first */
@@ -292,24 +292,20 @@ function openNetworked(o, env){
      is this seat's private shuffle, committed in the lobby (`deckc`) and kept on this phone until the game's end (S4).
      A server table and a judged room still play the referee (until S4). */
   const lean = !server;
-  let deckSeed = null, revealed = false;
+  let deckSeed = null, revealed = false, key = null;   /* key: this phone's own for this game, to sign its heads with (engine/heads.js) */
   /* S4, THE REVEAL AND THE AUDIT: at the game's end this seat opens its deck seed (lobby `deckr`); once both are open, this
      phone rebuilds the WHOLE game and replays the log (net.js `auditLean`). `audit` is null until it is decided:
      {ok, steps} | {ok: false, at, seat, why} | {ok: false, forfeit: seat, why} (the foe never opened its deck in REVEAL_MS).
      A failed audit is DISPUTED: S5 sends it to the server referee; nothing here overturns the result on the board. */
   let audit = null, auditT = null, deckShown = false, unpackFn = null;
   const REVEAL_MS = o.revealMs || 90000;
-  /* A(3), v7.94: at a lean RANKED table, a phone whose foe went silent (never opened its deck, or the link stayed down mid-game for
-     CLAIM_GRACE_MS) posts its HALF record to the server's `claim`; the server forfeits a seat that stays silent (server/referee.js leanClaim) */
-  const CLAIM_GRACE_MS = o.claimGraceMs || 20000;
-  let clmT = null;
   let phase = "connecting", seedH = null, openK = null, boardK = null, sentSeed = false, reclaimed = o.how === "server-reclaim", lastState = null, dead = false;
   const rand = o.rand;
   const queue = [];   /* net frames that beat the session */
   /* THE LINK, HONESTLY (SCREENS-REJOIN.md): the channel's own status, as the channel last said it. A server table's `status()` is live
      (connecting | waiting | seated | reconnecting | unavailable | closed); a room's is its last onStatus word (connected | closed | error). */
   let linkSt = null; const lks = new Set();
-  const onSt = x => { linkSt = x; linkWatch(x); relink(x); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
+  const onSt = x => { linkSt = x; if(settle) settle.link(x); relink(x); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
   /* THE COIN'S SEAM (header): `manual` pauses the lobby at the person's own throw / seating call */
   const manual = o.manual || {}, awaits = new Set(), rmFns = [];
   let waiting = null;
@@ -367,12 +363,12 @@ function openNetworked(o, env){
     /* LEAN: once its board is open, a seat commits to its own deck (the board rides inside the hash). At a lean RANKED table the server
        takes the commitment first (seat 0's seed commitment with it), and only then does the foe see it */
     if(lob.lean && lob.boards[me] != null && lob.deckCs[me] == null && deckSeed == null){
-      const k = L.deckCommitMsg(rand, me, lob.boards[me]);
-      if(srv) return pinCommit(k);
+      const k = L.deckCommitMsg(rand, me, lob.boards[me], key && key.pk);
+      if(srv) return settle.pin(k, () => { deckSeed = k.deckSeed; say(k.msg); });
       deckSeed = k.deckSeed; return say(k.msg);
     }
     /* LEAN RANKED: both decks are committed — nothing is dealt until the server holds the SAME commitments this lobby was shown */
-    if(srv && lob.lean && lob.deckCs[0] != null && lob.deckCs[1] != null && !verified) return verifyPins();
+    if(srv && lob.lean && lob.deckCs[0] != null && lob.deckCs[1] != null && !settle.verified()) return settle.verify(step);
     /* the guest (a room's) answers the host's commitment; at a server table each player answers the referee's */
     if(lob.seedC && !sentSeed && (server ? lob.seedGs && lob.seedGs[me] == null : !host && lob.seedG == null)
       && !(lob.lean && (lob.deckCs[0] == null || lob.deckCs[1] == null))){ sentSeed = true; return say(L.seedAnswer(rand, me)); }
@@ -381,71 +377,6 @@ function openNetworked(o, env){
     if(st === "ready") begin();
   }
 
-  /* M13 S5c: the server takes this seat's commitment, then the foe is shown it (a refusal or no answer: the table cannot be played) */
-  function pinCommit(k){
-    if(pinning || dead) return;
-    pinning = true;
-    srv.commit(k.msg.c, seat === 0 ? lob.seedC : undefined).then(r => {
-      if(dead) return;
-      if(!r.ok) return fault("The server would not take this seat's deck commitment (" + r.refused + ") — leave and look for another game.");
-      deckSeed = k.deckSeed; say(k.msg);
-    }, e => { if(!dead) fault("Could not reach the server to commit this seat's deck — leave and look for another game."); });
-  }
-  /* the foe's commitments as this lobby holds them must be the ones the SERVER holds (the foe posted its own before it sent them here) */
-  function verifyPins(){
-    if(verifying || verified || dead) return;
-    const same = c => !!c && c.seedC === lob.seedC && c.deckCs[0] === lob.deckCs[0] && c.deckCs[1] === lob.deckCs[1];
-    /* the seat that committed second already holds both in its own commit's answer: no second ask */
-    if(same(srv.lean().commits)){ verified = true; return step(); }
-    verifying = true;
-    srv.commit(lob.deckCs[seat], seat === 0 ? lob.seedC : undefined).then(r => {
-      verifying = false;
-      if(dead) return;
-      if(r.ok && same(srv.lean().commits)){ verified = true; return step(); }
-      fault("The other phone showed this table a deck the server never saw — this ranked game cannot be played. Leave and look for another.");
-    }, e => { verifying = false; if(!dead) fault("Could not reach the server to check the other player's deck — leave and look for another game."); });
-  }
-  /* the record goes to the server once; a seat that records first asks again (the same bytes) until the server has settled the game or the
-     lone-record wait is over — each answer is the server's whole account, so the end screen hears the result either way */
-  function postRecord(rec, tries){
-    if(dead || !srv) return;
-    srv.submit(rec).then(r => {
-      if(dead) return;
-      if(r.ok && r.waiting){
-        const left = Number.isFinite(r.wait) ? Math.max(0, r.wait) : 120000, soon = [2000, 4000, 8000][tries];
-        recT = setTimeout(() => { recT = null; postRecord(rec, tries + 1); }, soon != null && soon < left ? soon : left + 500);
-        return emit({t: "record", state: "waiting"});
-      }
-      emit(r.ok ? {t: "record", state: r.disputed ? "disputed" : "settled"} : {t: "record", state: "refused", why: r.refused});
-    }, e => { if(!dead) emit({t: "record", state: "failed", why: (e && e.why) || "unavailable"}); });
-  }
-  /* A(3): the lean link dropped mid-game — after a grace with no reconnect, claim; a reconnect calls it off (a half already posted stays on file:
-     the game goes on and both records settle it as usual) */
-  function linkWatch(x){
-    if(!srv || !srv.claim || !lob || !lob.lean || !sess || audit || dead) return;
-    if(x === "connected"){ if(clmT){ clearTimeout(clmT); clmT = null; } return; }
-    const st = sess.state();
-    if((x === "closed" || x === "error") && !clmT && !(st && st.over)) clmT = setTimeout(() => { clmT = null; if(linkSt !== "connected") postClaim(); }, CLAIM_GRACE_MS);
-  }
-  /* this seat's HALF record (its own deck seed; the foe's as the lobby holds it), asked again until the server settles — a mid-game claim
-     stops asking once the link is back */
-  function postClaim(){
-    if(dead || !srv || !srv.claim || !sess) return;
-    const st = sess.state();
-    if(linkSt === "connected" && !(st && st.over)) return;
-    let half = null;
-    try { half = L.leanRecord(lob, sess.log(), {half: seat, deckSeed, match: (ch && ch.code) || null, over: st && st.over, turns: st && st.turn}); } catch(e){ half = null; }
-    if(!half) return;
-    srv.claim(half, st && Number.isInteger(st.turn) ? st.turn : 0).then(r => {
-      if(dead) return;
-      if(r.ok && r.waiting){
-        if(clmT) clearTimeout(clmT);
-        clmT = setTimeout(() => { clmT = null; postClaim(); }, Math.max(0, Number.isFinite(r.wait) ? r.wait : 120000) + 500);
-        return emit({t: "record", state: "waiting", claim: true, wait: r.wait});
-      }
-      emit(r.ok ? {t: "record", state: r.disputed ? "disputed" : "settled", claim: true} : {t: "record", state: "refused", why: r.refused, claim: true});
-    }, e => { if(!dead) emit({t: "record", state: "failed", why: (e && e.why) || "unavailable", claim: true}); });
-  }
   /* the lean room's channel: a server-held lean seat dials (or, as seat 0, claims) the table's own rendezvous */
   const roomOpts = extra => ({...(srv ? {code: srv.code, id: env.DawnRoom.leanIdFor(srv.code)} : {code: o.code}), ...(o.Peer ? {Peer: o.Peer} : {}), ...extra});
   /* A(4): a room still waiting for its foe is closed by dispose(), so a seat torn down early does not keep the rendezvous id claimed */
@@ -457,7 +388,7 @@ function openNetworked(o, env){
   const slotNow = () => { if(!keepSlot || !sess || stuck === "elsewhere") return; const st = sess.state(); if(st && st.over) F.clear(env); else keepSlot(sess.kept()); };
   function holdLine(){
     if(!friend) return;
-    if(F) keepSlot = F.keeper(env, {code: o.code, seat, hero: o.hero, wire: env.DawnWire.WIRE_V, token, own, deckSeed, lob: {...lob, deckRs: lob.deckRs ? [null, null] : lob.deckRs}});
+    if(F) keepSlot = F.keeper(env, {code: o.code, seat, hero: o.hero, wire: env.DawnWire.WIRE_V, token, own, deckSeed, key, lob: {...lob, deckRs: lob.deckRs ? [null, null] : lob.deckRs}});
     slotNow();
     if(ch && ch.hold) ch.hold(L.lineKeys(lob, seat));
     if(!env.addEventListener) return;
@@ -540,14 +471,14 @@ function openNetworked(o, env){
     if(!deckShown && deckSeed != null){ deckShown = true; return say(L.deckReveal(seat, deckSeed)); }
     if(lob.deckRs && lob.deckRs[0] != null && lob.deckRs[1] != null){ if(auditT){ clearTimeout(auditT); auditT = null; } return decide(runAudit()); }
     if(!auditT) auditT = setTimeout(() => { auditT = null;
-      if(!audit && !dead){ decide({ok: false, forfeit: 1 - seat, why: "the other phone never opened its deck"}); postClaim(); } }, REVEAL_MS);
+      if(!audit && !dead){ decide({ok: false, forfeit: 1 - seat, why: "the other phone never opened its deck"}); if(settle) settle.claim(); } }, REVEAL_MS);
   }
   /* S5: once both decks are open the RECORD (lobby.js `leanRecord`) rides on the audit — what the phone submits to the server (S5b) */
   function decide(r){
     let record = null;
     try { const st = sess.state(); record = r.forfeit == null ? L.leanRecord(lob, sess.log(), {match: (ch && ch.code) || null, over: st && st.over, turns: st && st.turn}) : null; } catch(e){ record = null; }
     audit = record ? {...r, record} : r; emit({t: "audit", ...audit});
-    if(srv && record) postRecord(record, 0);
+    if(settle && record) settle.record(record);
   }
   function runAudit(){
     try {
@@ -557,7 +488,7 @@ function openNetworked(o, env){
       const g = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, askPitch: [true, true]});
       const V = env.DawnView;
       const r = N.auditLean({truth: {...g, lean: true}, log: sess.log(), reduce: env.DawnJudge.reduce, common: V.common, leanCopy: V.leanCopy,
-        hash: env.DawnWire.hash, level: V.level, unpack: unpackFn, mine: {seat, state: sess.state()}});
+        hash: env.DawnWire.hash, clock: lob.clock, level: V.level, unpack: unpackFn, mine: {seat, state: sess.state()}});
       if(r.ok) return {ok: true, steps: r.steps};
       return {ok: false, at: r.at, seat: r.seat, why: r.why};
     } catch(e){ return {ok: false, at: 0, seat: null, why: "the audit could not run: " + (e.message || e)}; }
@@ -581,7 +512,7 @@ function openNetworked(o, env){
     unpackFn = unpack;
     try { sess = N.createSession({
       seat, host, lean: true, save: slotNow, restore: back || null, reduce: env.DawnJudge.reduce, legal: env.DawnJudge.legal, seal: env.DawnJudge.seal,
-      stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: V.leanCopy(g, seat),
+      stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: V.leanCopy(g, seat), clock: lob.clock, heads: env.DawnHeads ? env.DawnHeads.of(lob, seat, key, env) : null,
       send: f => ch && ch.send({ch: FRAME.NET, m: f}),
       onState: (st, info) => {
         if(info && info.action && lastState) steps.forEach(fn => fn({seat: info.seat, action: info.action, prev: lastState, next: st}));
@@ -691,12 +622,15 @@ function openNetworked(o, env){
       await ready();
       env.DawnCards.setCDN(env.CDN);
       db = openDb(env);
+      if(lean && !o.resume && env.DawnHeads) key = await env.DawnHeads.mint(env);
       const common = {onStatus: onSt, ...(o.transport ? {transport: o.transport} : {}), ...(o.keep ? {keep: o.keep} : {}), ...(o.tune ? {tune: o.tune} : {}),
         ...(o.sleep ? {sleep: o.sleep} : {}), ...(o.rand ? {rand: () => 0.5} : {}), ...(o.now ? {now: o.now} : {}), have: () => sess ? sess.seq() : undefined, code: o.code};
       if(leanRk){
         /* the seat first (a ranked seat: the sign-in), then the room in the background: seat 0 waits there for the foe, seat 1 dials it */
         srv = await env.DawnServerTable.sitAt({...common, ...(o.identity ? {identity: o.identity} : {}), ...(o.role ? {role: o.role} : {}), lean: true});
         seat = srv.seat; surface.seat = seat; host = seat === 0;
+        settle = env.DawnUISettle.line({srv, seat, L, lob: () => lob, sess: () => sess, over: () => !!audit, up: () => linkSt === "connected", match: () => (ch && ch.code) || null,
+          deckSeed: () => deckSeed, fault, emit, graceMs: o.claimGraceMs});
         openLeanRoom();
       } else if(server){
         const ST = env.DawnServerTable, f = o.how === "server-create" ? ST.startTable : o.how === "server-reclaim" ? ST.reclaim : ST.sitAt;
@@ -709,7 +643,7 @@ function openNetworked(o, env){
         /* the kept game first, from this phone alone; then the line, which finds the other phone when it can */
         const r = o.resume;
         if(r.wire !== env.DawnWire.WIRE_V) throw Object.assign(new Error("the kept game is another version's"), {why: "old-save"});
-        seat = r.seat; surface.seat = seat; host = seat === 0; lob = r.lob; deckSeed = r.deckSeed; awayAt = Date.now();
+        seat = r.seat; surface.seat = seat; host = seat === 0; lob = r.lob; deckSeed = r.deckSeed; key = r.key || null; awayAt = Date.now();
         beginLean(r.net);
         if(phase === "fault") throw Object.assign(new Error(faultWhy), {why: "old-save"});
         ch = await env.DawnRoom.open(roomOpts({host, token, keep: L.lineKeys(lob, seat), onHandle: keepPending, onStatus: onSt, ...(o.line || {}), ...(o.tune ? {tune: o.tune} : {})}));
@@ -727,7 +661,7 @@ function openNetworked(o, env){
       }
       return surface;
     },
-    dispose(){ dead = true; offs.splice(0).forEach(f => f()); if(auditT){ clearTimeout(auditT); auditT = null; } if(clmT){ clearTimeout(clmT); clmT = null; } if(recT){ clearTimeout(recT); recT = null; } try { ch && ch.close(); } catch(e){} try { if(pendRoom && pendRoom !== ch) pendRoom.close(); } catch(e){} setPhase("closed"); }
+    dispose(){ dead = true; offs.splice(0).forEach(f => f()); if(auditT){ clearTimeout(auditT); auditT = null; } if(settle) settle.stop(); try { ch && ch.close(); } catch(e){} try { if(pendRoom && pendRoom !== ch) pendRoom.close(); } catch(e){} setPhase("closed"); }
   };
   watched(surface, env);
   return surface;

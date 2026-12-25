@@ -1133,8 +1133,8 @@ function opReport(req, deps){
 /* ---- M13 S5b: THE LEAN RANKED TABLE — the phones play peer to peer; the server keeps the commitments and settles the RECORDS ----------------
    {op:"create", identity, ranked:true, lean:true} makes one (a ranked row that also carries `lean`, `commits`, `records`); seats join as on any
    ranked table (`join`: the seat, its key, its owner, its rating). The game itself never reaches this function: a `frame` is refused `lean`.
-     {op:"commit", table, seat, key, deckC, seedC?}   the seat's OWN lobby commitment (lobby.js `deckCommitMsg`; seat 0, the lean host, also the
-         seed's `seedC`), sent here BEFORE the foe sees it. Write-once: the same value again is answered as it stands, another value is `committed`.
+     {op:"commit", table, seat, key, deckC, pk, seedC?}   the seat's OWN lobby commitment (lobby.js `deckCommitMsg`; seat 0, the lean host, also the
+         seed's `seedC`) and `pk`, the public half of its key for this one game (engine/heads.js: every head it signs is checked with it), sent here BEFORE the foe sees it. Write-once: the same value again is answered as it stands, another value is `committed`.
          The answer carries both seats' commitments so far: a phone checks the foe's lobby message against them, so a seat that shows the server
          one commitment and the foe another is caught before the deal, not after the game.
      {op:"submit", table, seat, key, record}   the seat's RECORD (lobby.js `leanRecord`, with `end`). Capped at RECORD_MAX characters of JSON
@@ -1161,10 +1161,11 @@ function opReport(req, deps){
 const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000, RECORD_SPOT = 0.1;
 const C_RE = /^[0-9a-f]{16,128}$/;
 const commitsOf = row => row.commits && typeof row.commits === "object" && Array.isArray(row.commits.deckCs) ? row.commits : {seedC: null, deckCs: [null, null]};
+const pksOf = row => Array.isArray(commitsOf(row).pks) ? commitsOf(row).pks : [null, null];      /* B3: each phone's public key for this game (engine/heads.js) */
 const recsOf = row => Array.isArray(row.records) ? row.records : [null, null];
 const halvesOf = row => Array.isArray(row.halves) ? row.halves : [null, null];   /* A(3): the claims' half records (`row.claims` is the join's seat tokens) */
 /* public by design: the commitments are what the two phones exchange anyway; whether each seat has recorded; how the check went */
-const leanPub = row => row.lean === true ? {lean: true, commits: {seedC: commitsOf(row).seedC, deckCs: commitsOf(row).deckCs.slice()},
+const leanPub = row => row.lean === true ? {lean: true, commits: {seedC: commitsOf(row).seedC, deckCs: commitsOf(row).deckCs.slice(), pks: pksOf(row).slice()},
   recorded: recsOf(row).map(r => !!r), claimed: halvesOf(row).map(r => !!r), ...(row.audit ? {audit: {checked: row.audit.checked, failed: row.audit.failed.slice()}} : {}), ...(row.disputed ? {disputed: true} : {})} : {};
 function leanSeat(req, got){
   const row = got.row, seat = req.seat;
@@ -1177,10 +1178,11 @@ function opCommit(req, got, deps){
   const {row, seat} = z;
   if(typeof req.deckC !== "string" || !C_RE.test(req.deckC)) return no("bad-request");
   if(seat === 0 ? (typeof req.seedC !== "string" || !C_RE.test(req.seedC)) : req.seedC !== undefined) return no("bad-request");
-  const c = commitsOf(row);
-  if(c.deckCs[seat] === req.deckC && (seat !== 0 || c.seedC === req.seedC)) return {ok: true, version: got.version, ...leanPub(row)};
+  if(typeof req.pk !== "string" || !L.PK_RE.test(req.pk)) return no("bad-request");
+  const c = commitsOf(row), pks = pksOf(row);
+  if(c.deckCs[seat] === req.deckC && pks[seat] === req.pk && (seat !== 0 || c.seedC === req.seedC)) return {ok: true, version: got.version, ...leanPub(row)};
   if(c.deckCs[seat] != null || (seat === 0 && c.seedC != null)) return no("committed");
-  row.commits = {seedC: seat === 0 ? req.seedC : c.seedC, deckCs: c.deckCs.map((x, s) => s === seat ? req.deckC : x)};
+  row.commits = {seedC: seat === 0 ? req.seedC : c.seedC, deckCs: c.deckCs.map((x, s) => s === seat ? req.deckC : x), pks: pks.map((x, s) => s === seat ? req.pk : x)};
   return save(row.id, row, got.version, deps, [[], []], [], leanPub(row));
 }
 /* a record's `end` as a ranked result may hold it (a forfeit never comes in a record) */
@@ -1191,6 +1193,7 @@ function recordAnchored(rec, row){
   const c = commitsOf(row);
   let spec = null; try { spec = L.recordSpec(rec); } catch(_){ spec = null; }
   return !!spec && rec.seedC === c.seedC && Array.isArray(rec.deckCs) && rec.deckCs[0] === c.deckCs[0] && rec.deckCs[1] === c.deckCs[1] &&
+    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) &&
     (row.build == null || rec.build === row.build);
 }
 /* THE DISPUTE REPLAYER: net.js auditRecord against the stored commitments, over the caller's own deal (deps.deal answers {state, catalog}).

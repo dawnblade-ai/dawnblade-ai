@@ -402,7 +402,8 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 62 -> 63 AT v7.91: a `pay` prompt gains `about` (J50) — inside the whole-shipped prompt, so the digest does not move. */
   /* 63 -> 64 AT v9.24: the game gains `lastLight` and `over` a `light` (the clock); game keys are outside the digest, so it does not move. */
   /* 64 -> 65 AT v9.25: a lean HELLO gains `have` and `hh`, and the frame `need` (B2) — frames around the payload, so the digest does not move. */
-  assert.equal(W.WIRE_V, 65,
+  /* 65 -> 66 AT v9.28: a lean commit's `s` and `d`, its hash over the clock too, and the frame `head` (B3) — frames around the payload, the digest holds. */
+  assert.equal(W.WIRE_V, 66,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
   assert.equal(h, 2580763399,
@@ -478,7 +479,7 @@ test("every engine module is loaded by index.html, or declared headless", () => 
      that nothing else provides. Only the script tag went. */
   /* `referee` (HIDDEN HANDS H2) was headless for one increment, until
      net.js's referee mode drove it; it moved to sync.test's MODULES then. */
-  const HEADLESS = ["actions", "clock", "pipe"];   /* `pipe` (B2b): a friends' game on play.html; the classic page has the direct line only */   /* `clock` (B1): play.html loads it, for the count of thinking time; the classic page has no clock */
+  const HEADLESS = ["actions", "pipe", "heads"];   /* `heads` (B3): the signatures of a lean game, which only play.html plays */   /* `pipe` (B2b): a friends' game on play.html; the classic page has the direct line only */
   const dir = path.join(__dirname, "..", "engine");
   const mods = fs.readdirSync(dir).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3));
   const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
