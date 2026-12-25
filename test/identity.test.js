@@ -158,3 +158,26 @@ test("whole save: a heavy player's folded games survive a phone that already has
   let early = C.empty("b"); early.games = Array.from({length: 40}, (_, i) => G(i)); early = C.cleanStore(early);
   assert.strictEqual(tot(B.merge(C, big, early)), C.FOLD + 6);
 });
+
+/* J250 (v9.27): ui/app.js restores with `null` for "this phone". ui/circuit.js reads null as no storage at all, so the campaign was dropped while
+   the rest came back. SABOTAGE: `storage = st(storage)` taken out of restoreFrom -> this drill fails on the record. */
+test("whole save: restored the way the page asks for it (null = this phone), the campaign record comes back too", () => {
+  const files = ["../ui/identity.js", "../ui/circuit.js", "../ui/backup.js"].map(f => require.resolve(f)), was = files.map(f => require.cache[f]);
+  const had = ["self", "localStorage"].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  const put = (k, v) => Object.defineProperty(globalThis, k, {value: v, configurable: true, writable: true});
+  try {
+    files.forEach(f => { delete require.cache[f]; });
+    put("self", globalThis); put("localStorage", mem());
+    const [I2, C2, B2] = files.map(f => require(f));
+    const won = C2.record(C2.empty("d_old"), {id: "s9.k", at: 5e12, kind: "ai", me: "prism", foe: "kayo", level: "sharp", result: "w", how: "life", turns: 5, life: [3, 0], first: 1, seed: "s9", dv: ""}, HEROES).store;
+    const text = B2.exportText(I2.ensure(null), won, {"dawnui.speed": "quick"});
+    put("localStorage", mem());   /* the new icon: an empty phone */
+    B2.restore(null, B2.importText(text), C2);
+    assert.strictEqual(globalThis.localStorage.getItem("dawnui.speed"), "quick");
+    assert.strictEqual(C2.load().games.length, 1, "the campaign record did not come back");
+    assert.strictEqual(C2.campaign(C2.load(), HEROES).green, 1);
+  } finally {
+    files.forEach((f, i) => { delete require.cache[f]; if(was[i]) require.cache[f] = was[i]; });
+    had.forEach(([k, d]) => { if(d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; });
+  }
+});

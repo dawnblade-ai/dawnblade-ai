@@ -110,6 +110,7 @@ function importText(text){
 /* apply a read backup: the identity is replaced; the campaign record is MERGED (`merge`: a game in both is kept once; an empty
    record takes the backup whole, marks and folded cells included); the rest as the header says. Circuit = ui/circuit.js's API (DawnCircuit). */
 function restoreFrom(storage, parsed, Circuit){
+  storage = st(storage);   /* the page says null for "this phone": to ui/circuit.js that is no storage at all, and the record was dropped without a word (J250) */
   I().save(parsed.rec, storage);
   var C = Circuit || root.DawnCircuit;
   if(parsed.circuit && C){

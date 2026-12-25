@@ -1,3 +1,9 @@
+## v9.27 — a restored backup brings your campaign back
+
+- **Restoring a backup lost your campaign.** Your name, sideboards, settings and the game in progress came back; the matchups you had won did not, and the message said they had. Fixed (J250).
+- **Nothing is lost for good:** the record was in the file all along. If a restore left your campaign empty, restore the same file once more.
+- The message after a restore now says what really arrived.
+
 ## v9.26 — two networks that cannot reach each other
 
 For two phones at one table. No rule, card or decision of the computer changed.

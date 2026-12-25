@@ -110,6 +110,7 @@ return{ok:true,rec:rec,circuit:o.circuit&&typeof o.circuit==="object"?o.circuit:
 
 
 function restoreFrom(storage,parsed,Circuit){
+storage=st(storage);
 I().save(parsed.rec,storage);
 var C=Circuit||root.DawnCircuit;
 if(parsed.circuit&&C){

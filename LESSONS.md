@@ -15618,3 +15618,9 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **A public channel's name must be a secret too**, and four letters are not one. The key rides behind the link's #, and anything that prints an address (a report, a log line, a screenshot) prints the key.
 - **supabase-js's `channel.send` before the channel has joined falls back to a web request**, one per message and in any order. Say nothing until SUBSCRIBED; the numbering sends it again.
 - **`:compact` is not "a short window".** Safari's 390x664 is not in the compact band, and its throw buttons were 4 px from the hero's name. The rule is a height (`max-height: 719px`).
+
+## v9.27: a restore that dropped the campaign (J250, 2026-12-25, `ui/backup.js`, `test/identity.test.js`)
+
+- **`null` meant two things.** To `ui/identity.js` and `ui/backup.js` it is "this phone's storage"; to `ui/circuit.js` only `undefined` is, and null is no storage. `restore(null, ...)` saved four things and quietly not the fifth. Every unit drill handed over a fake storage, so none asked the way the page asks: **call a function in a drill with the page's own arguments.**
+- **The drive restored onto the phone it had just backed up**, where the record still stood. A restore is only tested on an empty phone.
+- **A success message must read what is there now**, not what the file promised.

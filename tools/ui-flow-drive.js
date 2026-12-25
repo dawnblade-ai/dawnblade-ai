@@ -1255,8 +1255,12 @@ async function selectFor(pw, browser, engine, vp){
     if(!/"secret":"0123456789abcdef0123456789abcdef"/.test(text) || !/"games":\[/.test(text)) bad.push("the backup file lacks the key or the record");
     await page.fill('[data-b="who-name"]', "Someone Else"); await tapB(page, "who-go");
     await page.goto(PLAY + "?screen=who"); await settle(page, 400);
+    /* J250: onto a phone with no record, as a new Home Screen icon is */
+    await q(() => window.DawnUICircuitView.wipe());
     await page.setInputFiles('[data-b="who-file"]', file); await page.waitForSelector('[data-b="who-msg"]', { timeout: 4000 });
     const back = await q(() => ({ v: document.querySelector('[data-b="who-name"]').value, id: JSON.parse(localStorage.getItem("dawnblade.id")).secret }));
+    const won = await q(() => ({ kept: window.DawnCircuit.load().games.length, live: window.DawnUICircuitView.store().games.length, msg: document.querySelector('[data-b="who-msg"]').textContent }));
+    if(!won.kept || !won.live || !/your record/.test(won.msg)) bad.push("the restored backup lost the campaign record " + JSON.stringify(won));
     if(back.v !== "Drive" || back.id !== "0123456789abcdef0123456789abcdef") bad.push(`restoring the backup gave name "${back.v}"`);
   } catch(e){ bad.push("stopped: " + String(e && e.message || e).split("\n")[0]); }
   errors.forEach(e => bad.push("page error: " + e));
