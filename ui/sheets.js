@@ -22,10 +22,10 @@
      reveal, which both players see.
    ============================================================ */
 (function(root, factory){
-  var PM = (typeof module === "object" && module.exports) ? require("../engine/prompts.js") : root.DawnPrompts;
-  if(typeof module === "object" && module.exports) module.exports = factory(root, PM);
-  else root.DawnUISheets = factory(root, PM);
-})(typeof self !== "undefined" ? self : this, function(root, PM){
+  var node = typeof module === "object" && module.exports, PM = node ? require("../engine/prompts.js") : root.DawnPrompts, PA = node ? require("../engine/parser.js") : root.DawnParser;
+  if(node) module.exports = factory(root, PM, PA);
+  else root.DawnUISheets = factory(root, PM, PA);
+})(typeof self !== "undefined" ? self : this, function(root, PM, PA){
 
 var TAGS = ["opt", "pick", "modal", "pay", "soak", "reveal", "target", "alloc"];
 
@@ -105,6 +105,18 @@ function model(p, view, ui){
       : "PICK " + (min === max ? max : "UP TO " + max) + " · " + sel.length + " CHOSEN";
     m.primary = btn(max > 1 && sel.length ? "CHOOSE " + sel.length : "CHOOSE", [ACT.confirm()], ready);
     if(p.optional) m.secondary = btn("NO THANKS", [ACT.decline(), ACT.confirm()], true);
+    /* J233: a pick PAID IN COUNTERS (Blaze: X energy for a card that deals X arcane) says what you hold, what each card costs and what the
+       button will spend. The price is the engine's own (`parser.arcAmount`, what effects.js takes off when it resolves) */
+    if(p.ctrSpend && m.items.length){
+      var price = function(c){ return PA.arcAmount(c); }, held = p.ctrHeld || 0, k = sel.length ? price((p.cards || [])[sel[0]]) : 0;
+      m.title = "Banish a card with " + p.ctrSpend;
+      m.told = true;   /* the hint is the ability in plain words: the printed text under it would push the price off a small phone */
+      m.hint = "It costs the arcane damage it deals." + (p.playThisTurn ? " You may then play it this turn as an instant." : "");
+      m.items.forEach(function(it){ it.sub = price(it.card) + " " + p.ctrSpend; it.price = true; });
+      m.reason = "YOU HAVE " + held + " " + upper(p.ctrSpend) + (k ? " \u00b7 " + (held - k) + " LEFT AFTER THIS" : "");
+      m.primary.label = k ? "SPEND " + k + " " + upper(p.ctrSpend) : "PICK A CARD";
+      if(!k) m.primary.enabled = false;
+    }
     /* a search of a hidden zone opens even when nothing matches (prompts.js `promptVeiled`): say so, one button */
     if(!m.items.length){ m.reason = "NOTHING MATCHES"; m.primary = btn("CONTINUE", [ACT.confirm()], true); m.secondary = null; }
   }
@@ -250,7 +262,7 @@ function CardTile(p){
     ${it.num ? html`<span class="sh-num">${it.num}</span>` : null}
     ${it.fresh ? html`<span class="sh-fresh" data-b=${"fresh-" + it.i}>DRAWN</span>` : null}
     <span class="sh-nm">${it.name}</span>
-    ${it.sub ? html`<span class=${"sh-sub" + (it.chain ? " chain" : "")}>${it.sub}</span>` : null}
+    ${it.sub ? html`<span class=${"sh-sub" + (it.chain || it.price ? " chain" : "")}>${it.sub}</span>` : null}
     ${it.selected ? html`<span class="sh-tick" aria-hidden="true">✓</span>` : null}
   </button>`;
 }
@@ -336,7 +348,7 @@ function Sheet(props){
           ${m.hint ? html`<p class="sh-hint"><${Glyphs} s=${m.hint}/></p>` : null}
         </div>
       </div>
-      ${srcTx.length && !m.waiting ? html`<div class="sh-cardtx" data-b="source-text">${srcTx.map(function(l){ return html`<p><${Glyphs} s=${l.replace(/\*\*/g, "")}/></p>`; })}</div>` : null}
+      ${srcTx.length && !m.waiting && !m.told ? html`<div class="sh-cardtx" data-b="source-text">${srcTx.map(function(l){ return html`<p><${Glyphs} s=${l.replace(/\*\*/g, "")}/></p>`; })}</div>` : null}
       ${abCard && !m.waiting ? html`<div class="sh-about" data-b="about"><div class="sh-src sh-absrc"><${Thumb} card=${abCard} name=${m.about.name}/></div>
         <div class="sh-abtx"><div class="sh-by"><span>ABOUT</span><i class="sh-who">${m.about.name}</i></div>${abTx.map(function(l){ return html`<p><${Glyphs} s=${l.replace(/\*\*/g, "")}/></p>`; })}</div></div>` : null}
       ${m.waiting ? null : html`<div class="sh-body" data-b="body"><${Body} m=${m} tap=${tap} go=${go}/></div>`}

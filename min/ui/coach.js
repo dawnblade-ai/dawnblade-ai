@@ -31,6 +31,8 @@ if(!c||!c.line)return null;
 var why=c.why||"",m= /^(?:Next: )?(.+ resolves)$/.exec(sub||"");
 
 if(c.action&&c.action.t==="pass"&&m){var x=m[1];why=x.charAt(0).toUpperCase()+ x.slice(1)+ " next." +(why?" " + why:"");}
+
+if(why.toLowerCase().indexOf(c.line.toLowerCase()+ ". ")===0)why=why.slice(c.line.length + 2);
 return c.k?{line:c.line,why:why,k:c.k}:{line:c.line,why:why};
 }
 

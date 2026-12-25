@@ -24,6 +24,9 @@ test("a pass beside a card on the stack says that card resolves; every other cal
   assert.equal(C.wordsOf(pass, "Blossom of Spring’s ability resolves").why, "Blossom of Spring’s ability resolves next. " + S.CALL_WHY.pass);
   assert.equal(C.wordsOf(pass, "Next: the stack resolves").why, "The stack resolves next. " + S.CALL_WHY.pass);
   assert.equal(C.wordsOf(pass, "Next: Reaction step").why, S.CALL_WHY.pass); assert.equal(C.wordsOf(pass).why, S.CALL_WHY.pass);
+  /* v9.20: "End your turn" over "End your turn. Nothing …" said it twice */
+  assert.deepEqual(C.wordsOf({line: "End your turn", why: "End your turn. Nothing worth doing is left."}), {line: "End your turn", why: "Nothing worth doing is left."});
+  assert.equal(C.wordsOf({line: "Don't block", why: "Don't blocking is a word."}).why, "Don't blocking is a word.");
   const play = {action: {t: "play", uid: 3}, line: "Play Snatch", why: "It hits."};
   assert.deepEqual(C.wordsOf(play, "Next: Snatch resolves"), {line: "Play Snatch", why: "It hits."}, "only a pass lets it resolve");
   assert.equal(C.wordsOf({action: {t: "pass"}, line: "Pass", why: null}, "Next: Snatch resolves").why, "Snatch resolves next.");

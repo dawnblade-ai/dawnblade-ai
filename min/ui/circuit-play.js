@@ -194,7 +194,7 @@ kit.acts={a:{label:"Share",onClick:function(){h.onShare&&h.onShare(shareText(g.d
 c:daily.r==="w"?{label:"Back to the Circuit",onClick:h.onCircuit}:{label:"Practice this deal",onClick:h.onPractice}};
 }else if(camp&&nx&&h.onNext){
 
-kit.acts={a:{label:"Rematch",onClick:h.onRematch},b:{label:"Leave",onClick:h.onLeave},c:{label:"Next unbeaten",onClick:function(){h.onNext(nx);}}};
+kit.acts={a:{label:"Rematch",onClick:h.onRematch},b:{label:"Leave",onClick:h.onLeave},c:{label:"Next opponent",onClick:function(){h.onNext(nx);}}};
 }
 return kit;
 }

@@ -7,6 +7,7 @@
               hovering a card floats a larger copy ABOVE it (wider, inside the window, no data-uid, never over the hub), leaving removes it;
               every hand card takes Tab focus; Tab + Enter selects it (the primary names the play); Escape-free: focus shows the zoom;
               the title wears ONE Alpha badge and no "Tap" word reads on any screen it shows; the gear is a cog (not the sun's rays).
+     WIDE     (v9.20, ui/wide.css) title, settings, rules, pick and sit-down at 1280x800, 1440x900, 1024x768 and 820x1180: on the window, apart, laid out for it.
      PHONE    393x852 touch: no hand card has a tabindex, hovering makes no zoom, the hand row's box is the phone's (card 92 wide,
               the row's left edge on the gutter), the title wears the ONE Alpha badge too (v9.15: the stamp stood on the E of BLADE).
    RUN  PAGE_DEPS=... NODE_PATH=/opt/node22/lib/node_modules node tools/ui-desktop-drive.js      EXIT 0 = all PASS
@@ -32,6 +33,45 @@ async function game(b, vp){
   return { page, errors };
 }
 const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)].map(e => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, ti: e.tabIndex }; }), sel);
+
+const box = (page, m) => page.evaluate(m => { const o = {}; for(const k in m){ const e = document.querySelector(m[k]); if(!e) continue; const r = e.getBoundingClientRect(); if(r.width) o[k] = { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; } return o; }, m);
+const meet = (p, q) => Math.min(p.r, q.r) - Math.max(p.x, q.x) > .5 && Math.min(p.b, q.b) - Math.max(p.y, q.y) > .5;
+/* every pair of the named boxes: all there, all inside the window, none on another */
+function apart(R, keys, vp, m){
+  const e = keys.filter(k => !R[k]).map(k => k + " is missing"), k2 = keys.filter(k => R[k]);
+  k2.forEach((k, i) => { const q = R[k]; if(q.x < 0 || q.y < 0 || q.r > vp[0] || q.b > vp[1]) e.push(k + " is off the window"); k2.slice(i + 1).forEach(j => { if(meet(q, R[j])) e.push(k + " meets " + j); }); });
+  ok(!e.length, m + (e.length ? ": " + e.join(", ") : ""));
+}
+async function wide(b, vp){
+  const errors = [], n = vp[0] + "x" + vp[1], two = vp[0] >= 900, { page } = await D.openPage(pw, b, "chromium", vp, "file://" + D.PLAY + "?pace=0", errors, true, null);
+  const click = x => page.evaluate(x => document.querySelector(`[data-b="${x}"]`).click(), x), mid = q => Math.abs((q.x + q.r) / 2 - vp[0] / 2);
+  await page.waitForSelector('[data-b="play"]'); await page.waitForTimeout(700);
+  let R = await box(page, { gear: '[data-b="gear"]', full: '[data-b="full"]', id: '[data-b="who-chip"]', badge: ".f1 .alpha", tut: '[data-b="lead-tut"]', play: '[data-b="play"]', circuit: '[data-b="circuit"]', multi: '[data-b="multi"]', rules: '[data-b="rules"]', name: ".f1 .band .who b", art: ".f1 .artband", mark: ".f1 .wm" });
+  apart(R, ["gear", "full", "id", "badge", "tut", "play", "circuit", "multi", "rules", "name"], vp, "wide " + n + ": the title's buttons and names stand apart");
+  if(two) ok(R.name.x > R.tut.r + 40 && R.mark.x < R.tut.r && R.art.r >= vp[0] - 1 && R.art.h >= vp[1] - 1 && R.tut.w < vp[0] / 2, "wide " + n + ": the title is words on the left, the hero on the right, top to bottom");
+  /* the buttons a hand must reach are on top of the art */
+  const hit = await page.evaluate(() => ["gear", "full", "lead-tut", "play", "circuit", "multi", "rules"].filter(k => { const e = document.querySelector(`[data-b="${k}"]`), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(t && (e === t || e.contains(t))); }));
+  ok(!hit.length, "wide " + n + ": every title button takes the click" + (hit.length ? " (covered: " + hit + ")" : ""));
+  for(const [k, s, w] of [["gear", '[data-b="menu-sheet"]', 560], ["rules", '[data-b="rules-sheet"]', 720]]){
+    await click(k); await page.waitForTimeout(500); const q = (await box(page, { q: s })).q;
+    ok(q && q.w <= w + 1 && q.w >= Math.min(w, vp[0]) - 60 && mid(q) <= 2, "wide " + n + ": the " + k + " sheet is a column in the middle (" + (q && Math.round(q.w)) + " px)");
+    await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+  }
+  await click("play"); await page.waitForTimeout(700);
+  const T = await rects(page, ".sel .pt"), F = await box(page, { fight: '[data-b="sel-fight"]', order: ".sel .order", vs: ".sel .vs" }), rows = new Set(T.map(t => Math.round(t.y))).size;
+  ok(T.length >= 17 && T.every(t => t.x >= 0 && t.x + t.w <= vp[0] && t.y >= F.vs.b - 1 && t.y + t.h <= F.order.y + 1), "wide " + n + ": all " + T.length + " portraits stand between the two heroes and the seats");
+  ok(two ? rows === 2 : rows === Math.ceil(T.length / 5), "wide " + n + ": the portraits are in " + rows + " rows");
+  ok(T.every(t => t.h >= t.w * 1.15), "wide " + n + ": a portrait is taller than it is wide (" + Math.round(T[0].w) + " by " + Math.round(T[0].h) + ")");
+  if(two) ok(F.fight.w <= 640 && F.order.w <= 640, "wide " + n + ": Fight is a button, not a bar (" + Math.round(F.fight.w) + " px)");
+  await click("sel-fight"); await page.waitForSelector('[data-b="shuffle"]'); await page.waitForTimeout(1800);
+  R = await box(page, { me: ".f4 .namey", foe: ".f4 .nameo", mine: ".f4 .half.y", theirs: ".f4 .half.o", coin: ".f4 .coin", slab: ".f4 .slab", swap: ".f4 .swap:not(.low)", change: ".f4 .swap.low", go: '[data-b="shuffle"]' });
+  apart(R, ["me", "foe", "coin", "slab", "swap", "change", "go"], vp, "wide " + n + ": the sit-down's names, coin and buttons stand apart");
+  if(two) ok(R.mine.x <= 0 && R.theirs.r >= vp[0] && R.mine.h >= vp[1] - 1 && R.theirs.h >= vp[1] - 1 && R.me.r < vp[0] / 2 && R.foe.x > vp[0] / 2, "wide " + n + ": you sit on the left and they on the right, top to bottom");
+  else ok(R.mine.y > R.theirs.y && R.mine.w >= vp[0] - 1, "wide " + n + ": held upright the halves stay one over the other");
+  ok(await page.evaluate(() => getComputedStyle(document.querySelector(".f4 .slab")).borderLeftWidth === "0px"), "wide " + n + ": the first-turn strip has no stray violet edge");
+  ok(!errors.length, "wide " + n + ": no page errors" + (errors.length ? " " + errors[0] : ""));
+  await page.context().close();
+}
 
 (async () => {
   const b = await D.launch(pw, "chromium");
@@ -145,6 +185,9 @@ const rects = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)
     ok(s[0] === 1 && s[1] === 0, "phone: ONE Alpha badge on the title (" + s + ")");
     await t.page.context().close();
   }
+
+  /* ---------------- THE WIDE WINDOW (W5, v9.20): the screens around the match, at a laptop, a monitor, a tablet on its side and one held upright ---------------- */
+  await Promise.all([[1280, 800, "desktop"], [1440, 900, "desktop"], [1024, 768], [820, 1180]].map(vp => wide(b, vp)));
 
   await b.close();
   console.log(bad ? "FAILED " + bad : "ALL PASS");

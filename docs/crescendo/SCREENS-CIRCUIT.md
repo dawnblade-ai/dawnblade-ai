@@ -133,7 +133,7 @@ hero x foe (mirrors in, a faint tint) split **1ST | 2ND**, each half a ≥ 44x46
 first win (Sharp AI games: ai, the old road, daily — `DawnCircuit.field`). A tap selects a half (brass ring); the line above the hub
 names it ("KAYO VS VISERAI" / "YOU GO FIRST · 0–1"). Hub: **RANDOM UNBEATEN** (`pickUnbeaten`) + **FIGHT** → F4 "You chose" (ctx
 `camp`, from `c7`: F4's Back returns here). All green: "Campaign cleared · …", Random off. Built over `cells` (`p.cells`): M18 draws a
-ranked Field with the same component. C5's third button on a campaign game is **NEXT UNBEATEN**; its beats are `half` ("KAYO VS
+ranked Field with the same component. C5's third button on a campaign game is **NEXT OPPONENT** (v9.20; it was NEXT UNBEATEN); its beats are `half` ("KAYO VS
 VISERAI: GREEN") and `field` ("CAMPAIGN CLEARED"); the store still keeps `marks.road` and its events, never drawn.
 
 ## C8 Today's challenge  (`circuit-8-daily.html`; `?v=open|won|lost`)

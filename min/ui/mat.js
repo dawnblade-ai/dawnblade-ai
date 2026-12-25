@@ -122,7 +122,7 @@ who:mine?"you":"opp",owner,title:mine?"Your board":firstName(ctx.name||sd.name),
 counts:{hand:(sd.hand||[]).length,int:sd.int !=null?sd.int:0},
 
 cloth:clothOf(sd.heroKey,ctx.art,ctx.home),turn:v.turnPlayer===owner,
-hero:{card:hc,key:sd.heroKey||null,name:firstName(sd.hero||sd.name),tapped:!!sd.heroTapped,counters:ctrOf(sd,hc&&hc.uid),soulN:soul.length,
+hero:{card:hc,key:sd.heroKey||null,name:firstName(sd.hero||sd.name),tapped:!!sd.heroTapped,counters:ctrOf(sd,"hero"),soulN:soul.length,
 agent:nowA?nowA.name:null},
 mark:sd.marked&&ctx.markCard?{...ctx.markCard,uid:"mark" + owner}:null,
 brood:br?{cls:br.cls,cards:agents,now:nowA?nowA.name:null}:null,

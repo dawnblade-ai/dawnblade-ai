@@ -627,7 +627,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     await need('[data-b="primer"]', "the primer opens before the first turn");
     const pr = await page.evaluate(() => { const b = document.querySelector('[data-b="primer-start"]').getBoundingClientRect(), p = document.querySelector('[data-b="primer"]');
       const cs = getComputedStyle(document.querySelector('[data-b="primer-start"]')); return { pos: cs.position, bot: cs.bottom, ovh: document.querySelector('[data-b="overlay"]').getBoundingClientRect().height, text: p.textContent, startTop: b.top, startBottom: b.bottom, H: innerHeight, pBottom: p.getBoundingClientRect().bottom, turn: window.DawnUIApp.session().state().turn, phase: window.DawnUIApp.session().state().phase }; });
-    if(!/as well as you do/.test(pr.text)) bad.push("the primer lacks the mirror's line: " + pr.text.slice(0, 80));
+    if(!/plays this same deck/.test(pr.text)) bad.push("the primer lacks the mirror's line: " + pr.text.slice(0, 80));
     /* T4a: the hero's measured plan (one item a line) and its mnemonic, or the honest gap and no mnemonic slot */
     const pl = await page.evaluate(h => { const P = window.DawnUITips.plan(h), q = s => [...document.querySelectorAll('[data-b="primer"] ' + s)].map(e => e.textContent.trim());
       return {want: P, li: q('[data-b="primer-plan"] li'), gap: q('p[data-b="primer-plan"]'), mn: q('[data-b="primer-mn"]')}; }, HERO);

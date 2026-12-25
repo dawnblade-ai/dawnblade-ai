@@ -321,3 +321,16 @@ test("every answering button holds 1 s; a reveal's GOT IT and the editing contro
   /* and the render goes through the channel: a held button carries data-hold (read off the source, Preact is not in node) */
   assert.match(read("ui/sheets.js"), /b\.hold && CH && CH\.ChannelButton/, "Btn renders a ChannelButton for a held button");
 });
+
+/* J233: in the user's game the banish was opened with 3 energy and the card ticked and unticked twice: the sheet never said the price or the purse */
+test("J233: a pick paid in counters says what you hold, what each card costs, and what the button spends", () => {
+  const P = require("../engine/parser.js"), arc = n => ({uid: "c" + n, name: "J233 Bolt " + n, pitch: 1, tx: "Deal " + n + " arcane damage to target hero.", ty: ["Wizard", "Action"]});
+  assert.deepStrictEqual([2, 3].map(n => P.arcAmount(arc(n))), [2, 3]);
+  const p = {tag: "pick", side: 0, src: "Blaze \u2014 hero power", cards: [arc(2), arc(3)], sel: [], min: 0, max: 1, optional: true, ctrSpend: "energy", ctrHeld: 3, playThisTurn: true, title: "x", hint: "y"};
+  const none = S.model(p, {seat: 0}), two = S.model({...p, sel: [0]}, {seat: 0});
+  assert.deepStrictEqual(none.items.map(i => i.sub), ["2 energy", "3 energy"]);
+  assert.strictEqual(none.reason, "YOU HAVE 3 ENERGY"); assert.strictEqual(none.primary.enabled, false, "nothing picked, nothing to spend");
+  assert.ok(none.secondary.actions.some(a => a.t === "promptConfirm"), "declining still answers it");
+  assert.strictEqual(two.primary.label, "SPEND 2 ENERGY"); assert.ok(two.primary.enabled); assert.match(two.reason, /1 LEFT AFTER THIS/);
+  assert.strictEqual(S.model({...p, ctrSpend: null}, {seat: 0}).items[0].sub, undefined, "an ordinary pick wears no price");
+});

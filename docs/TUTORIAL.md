@@ -38,7 +38,7 @@ A sheet over F4's resting table, after the coin and before the deal is shown (th
 
 One button, **Start** (in the thumb zone, the channel like every confirm). The primer shows once per hero (`dawnui.tut.<hero>`);
 a repeat tutorial opens on the table, the primer one tap away in the menu ("The plan").
-First line of every primer (the IDEAS line): **"It knows your deck as well as you do."**, because the foe is your mirror.
+First line of every primer (the IDEAS line): **"Your opponent plays this same deck, and plays it well."**, because the foe is your mirror (v9.20: "It knows your deck" never said who "it" was).
 
 ## 3. First-time tips (one per mechanic, the first time it happens)
 
@@ -56,12 +56,12 @@ never card text, exactly as the AI does (CLAUDE.md "The AI").
 | `card` | (v9.18) your hand holds an attack with a pitch, a cost, a power and a defense: the game's first tip, with that card's picture and its four corners (`ui/learn.js` Corners) | CR 2.8.2 · 2.2.2 · 2.9.2 · 2.3.2 | "Most cards can pay, attack or block. Which one you use it for is the game." |
 | `pitch` | the first time a payment is open for you (the table's `t3` pay state; a `paySel` move is legal) | CR 3.14.1 (the pitch zone); P3 finds the resource rule | "Pay by pitching: a card's pitch value is the resources it makes. It goes to your pitch zone, and under your deck at the end of the turn." |
 | `ap` | your first action phase with 1 action point and an action card legal (`moves` has a `play` of an action) | P3 finds the action-point rule | "Each of your turns starts with one action point (the gold diamond above your hand). An attack or an action spends it. To play a card: tap it, then hold the big button." |
-| `goagain` | the first time a link or card of yours resolves with go again (the view's chain: you gained an action point, CR 5.3.5) | CR 5.3.5 · CR 7.6.2 | "Go again: you gain an action point back. Chain another attack or action." |
+| `goagain` | the first time a link or card of yours resolves with go again (the view's chain: you gained an action point, CR 5.3.5) | CR 5.3.5 · CR 7.6.2 | "Go again gives you an action point back, so you can attack or act once more." |
 | `defend` | the first defend step that waits on you (`waitingOn` = you, a `defend` move legal) | CR 7.3.2 | "Block with cards from your hand or your equipment. Each blocks its defense value. Or take the hit to keep your cards." |
 | `reaction` | the first reaction step where a reaction of yours is legal (an attack reaction on your turn, a defense reaction on theirs) | CR 8.1.2a · CR 8.1.3a | "A reaction is played during combat, after blocks. Attack reactions on your attack, defense reactions on theirs." |
 | `instant` | the first time an instant is legal for you while you do not hold priority on your own action | CR 8.1.6 | "An instant costs no action point. You can play it whenever you have priority." |
 | `arsenal` | your first end of turn with a card in hand and an empty arsenal (the `arsenal` move) | CR 3.0.4b · CR 4.4.3 (end phase) | "Put one card face down in your arsenal. You can play it later, even on their turn." |
-| `equip` | the first time a piece of your equipment can block or activate (`defend` with gear, or `activate` of gear) | P3 finds the equipment rule | "Your equipment blocks too, and some of it is used up when it does. Hold it for the hit that matters." |
+| `equip` | a defend step of a LATER turn than the first one shown (v9.20: "Blocking" has just named equipment), with gear that can block | CR 8.1.4b | "Equipment does not come back each turn like your hand, and blocking often uses it up. Hold it for the hit that matters." |
 | `hero` | the first time your hero's ability is legal (`activate` of the hero, `t: "hero"`) | the hero's printed text (the pool, verbatim) | "{Hero}'s own ability is ready: {the card's text, quoted}." |
 | `intellect` | your first end phase (you draw up to your hero's intellect) | CR 4.4.3 | "At the end of your turn you draw back up to {N}, your hero's intellect." |
 | `dominate`/keywords | the first time a keyword of the pool shows on a link aimed at you (`linkNow`'s keywords) | the keyword's CR line | one line per keyword, from the CR's own wording (T3 lists the pool's keywords; a keyword without a line is not tipped) |

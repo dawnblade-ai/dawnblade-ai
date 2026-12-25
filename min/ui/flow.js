@@ -90,6 +90,8 @@ function Back(p){return html`<button class=${"ib" +(p.dk?" dk":"")} aria-label="
 
 
 function Thumb(p){return html`<div class=${"tb" +(p.cls?" " + p.cls:"")} data-b="thumb">${p.onBack?html`<${Back} dk=${p.dk} b=${p.b} onClick=${p.onBack}/>`:null}${p.children}</div>`;}
+
+var pic=function(url){return url?"--art:url(" + url + ");--big:url(" + String(url).replace("/media/cards/normal/","/media/cards/large/")+ ");":"";};
 var bg=function(url,extra){return url?"background-image:url(" + url + ")" +(extra?";" + extra:""):"";};
 function Sheen(){return html`<i class="sheen" aria-hidden="true"></i>`;}
 function Switch(p){return html`<i class=${"sw" +(p.on?" on":"")}></i>`;}
@@ -249,7 +251,7 @@ return html`<div class="scr f1" data-b="title">
         <div class="wm w2">Blade</div></div>
       <p class="tag">Flesh and Blood practice. Ready-made decks, your hero.</p>
       <div class="band">
-        <button class="artband hero" aria-label="Change your hero" data-tap data-b="band" onClick=${p.onHero} style=${"top:0;bottom:0;background-size:132% auto;background-position:50% 23%;" + bg(catalog.art(key))}></button>
+        <button class="artband hero" aria-label="Change your hero" data-tap data-b="band" onClick=${p.onHero} style=${"top:0;bottom:0;background-size:132% auto;background-position:50% 23%;" + pic(catalog.art(key))+ bg(catalog.art(key))}></button>
         <div class="shade"></div><div class="who"><span class="lab" style="color:var(--ink-1)">Your hero</span><b>${h?firstName(h.n):""}</b></div>
         ${p.who?html`<button class="whochip" data-tap data-b="who-chip" aria-label="Who's playing: your name, your player ID and your backup" onClick=${p.onWho}><span class="nmx">${p.who.name||"Player"}</span><span class="mono">${root.DawnUIIdentity?root.DawnUIIdentity.fmtId(p.who.id):""}</span></button>`:null}
         <span class="chip br" style="position:absolute;right:var(--gut);bottom:8px">Change ›</span>
@@ -351,7 +353,7 @@ var foeName=firstName(them.hero.n);
 var cx=p.ctx||null,fixFoe=!!(cx&&(cx.kind==="daily"||cx.kind==="road"||cx.kind==="tutorial")),fixHero=!!(cx&&cx.kind==="daily"),label=cx&&CP()?CP().sitLabel(cx,p.foe):null;
 var coinArt=sg.first===0?catalog.art(p.hero):(sg.first===1?catalog.art(p.foe):null);
 return html`<div class="scr f4" data-b="sitdown">
-    <div class="bg"><div class="half o hero" style=${bg(catalog.art(p.foe))}></div><div class="half y hero" style=${bg(catalog.art(p.hero))}></div><div class="tint o"></div><div class="tint y"></div>
+    <div class="bg"><div class="half o hero" style=${pic(catalog.art(p.foe))+ bg(catalog.art(p.foe))}></div><div class="half y hero" style=${pic(catalog.art(p.hero))+ bg(catalog.art(p.hero))}></div><div class="tint o"></div><div class="tint y"></div>
       <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="54" x2="100" y2="46" stroke="#F2C66E" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>
     <div class="frame">
       ${fixFoe?null:html`<button class="hit" aria-label="Change your opponent" data-tap data-b="hit-opp" style="top:52px;height:calc(46% - 52px)" onClick=${p.onFoe}></button>`}

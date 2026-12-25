@@ -1,3 +1,14 @@
+## v9.20 — room to breathe
+
+From your Blaze game (J233), a slow walk through the last four releases, and the screens nobody had laid out for a computer. No rule, card or decision of the computer changed.
+
+- **A hero's counters are on the table** (J233). Blaze's energy stands beside the action points as a chip with its number, on both sides, and again on the hero ability's tile and the board page.
+- **Spending energy says its price.** Blaze's banish sheet now says what you hold, what each card costs, what will be left, and that you may play the card this turn. The button names the amount before you press it.
+- **A computer and a tablet get their own layout.** The title is a poster: the words on the left, your hero on the right, top to bottom. Every hero in the pick is a tall portrait, two rows on a computer and four on a tablet held upright. The sit-down is face to face, you on the left. Settings, the rules and the Circuit are a column in the middle, not a phone page stretched wide.
+- **A short phone gets short tips.** A first-time tip there is its title and one line, and leaves the attack in sight; a tap opens the rest. "Your equipment blocks too" came up on top of "Blocking" and said it twice: it now waits for a later attack and says what blocking costs a piece.
+- **Sharper art at the sit-down**, on phones too, and no more thin violet line beside "You go first".
+- **Small words put right.** The tutorial's first line says who you are playing against; the Coach no longer says "End your turn" twice; the Game log in the menu says what it holds; the Circuit's button says "Next opponent".
+
 ## v9.19 — try it again
 
 A loss can teach something in one tap. No rule, card or decision of the computer changed.

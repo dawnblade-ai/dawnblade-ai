@@ -111,6 +111,10 @@
 .coins{display:flex;gap:3px;align-items:center}
 .coin{width:var(--coin);height:var(--coin);border-radius:50%;background:radial-gradient(circle at 35% 30%,#EEF3F6,#9AA8B1 70%);box-shadow:0 0 0 1.5px #55646D,0 1px 3px #000;display:grid;place-items:center;font:var(--t-stamp);font-size:max(11px,calc(var(--coin)*.6));line-height:1;color:var(--ink-inv)}
 .coin.off{background:none;box-shadow:inset 0 0 0 1.5px var(--rail)}
+/* J233: what the hero holds (Blaze's energy), as large as a coin and said in a word, in the row of the things you spend */
+.hctrs{display:flex;gap:4px}
+.hctr{height:20px;padding:0 8px 0 3px;border-radius:10px;display:flex;align-items:center;gap:5px;background:var(--mat-1);box-shadow:0 0 0 1px var(--brass-lo);font:var(--t-label);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0)}
+.hctr b{min-width:16px;height:16px;padding:0 2px;box-sizing:border-box;border-radius:8px;background:var(--brass);color:var(--ink-inv);font:800 13px/16px var(--f-display);text-align:center;font-variant-numeric:tabular-nums}
 .hf{position:absolute;left:50%;top:0;bottom:0;display:flex;align-items:center;transform:translateX(-50%)}
 .hf .cd{margin-left:calc(var(--hbstep) - var(--hbw))}
 .hf .cd:first-child{margin-left:0}

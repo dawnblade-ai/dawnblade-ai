@@ -41,7 +41,7 @@ function pillOf(v){
    group by name and by spent/ready, so three Runechants are one card x3. An ALLY always stands alone (it has its own life and can be
    attacked). `uid` is the first of the group (the tap's). With no `fit` (not measured yet) they group. */
 /* THE COUNTERS ON A PERMANENT (J195, user, 2026-12-22: "We need visuals for +1 counters on auras"): [{k, n, t}], the engine's own bag for
-   the card (`sd.counters[uid]`, plus a suspense count kept on the board entry); `t` is what the chip says: "+2" for power, else "Verse 2" */
+   the card (`sd.counters[uid]`; the hero's own, Blaze's energy, lie under "hero": J233), plus a suspense count kept on the board entry); `t` is what the chip says: "+2" for power, else "Verse 2" */
 function countersOf(sd, uid, b){
   const bag = Object.assign({}, uid != null && sd && sd.counters ? sd.counters[uid] : null); if(b && b.susp > 0) bag.suspense = b.susp;
   return Object.keys(bag).filter(k => +bag[k] > 0).sort().map(k => ({k, n: +bag[k], t: k === "pow" ? "+" + bag[k] : cap(k) + " " + bag[k]}));
@@ -158,13 +158,13 @@ function model(v, ctx){
       const weapon = isW(g);
       /* J32: the SWING is `parser.isWeapon` (a printed weapon attack), never the type — on the Crucible, Death Dealer and Cosmo a bare uid
          IS the ability (judge's default), so a type-keyed tile showed one ability twice, once called an attack */
-      if(weapon && PRS.isWeapon(g)){ const a = {t: "activate", uid: g.uid}; out.push({card: g, a, from: "gear", key: "gear:" + g.uid, tag: "Weapon", verb: "Attack with ", state: st(a)}); }
+      if(weapon && PRS.isWeapon(g)){ const a = {t: "activate", uid: g.uid}; out.push({card: g, a, from: "gear", key: "gear:" + g.uid, tag: "Weapon", verb: "Attack with ", ctrs: countersOf(you, g.uid), state: st(a)}); }
       if(g.pow && g.powCard){ const a = {t: "activate", uid: "gp" + g.uid};
-        out.push({card: {...g.powCard, img: g.powCard.img || g.img, uid: "gp" + g.uid}, a, from: "ability", key: "ability:" + g.uid, tag: weapon ? "Weapon" : "Equipment", verb: "Activate ", state: st(a)}); }
-      else if(!weapon){ const a = {t: "activate", uid: g.uid}; if(L(a) == null) out.push({card: g, a, from: "gear", key: "gear:" + g.uid, tag: "Equipment", verb: "Activate ", state: st(a)}); }
+        out.push({card: {...g.powCard, img: g.powCard.img || g.img, uid: "gp" + g.uid}, a, from: "ability", key: "ability:" + g.uid, tag: weapon ? "Weapon" : "Equipment", verb: "Activate ", ctrs: countersOf(you, g.uid), state: st(a)}); }
+      else if(!weapon){ const a = {t: "activate", uid: g.uid}; if(L(a) == null) out.push({card: g, a, from: "gear", key: "gear:" + g.uid, tag: "Equipment", verb: "Activate ", ctrs: countersOf(you, g.uid), state: st(a)}); }
     });
     if(ctx.heroPow){ const a = {t: "activate", from: "hero", uid: "hpow"};
-      out.push({card: ctx.heroPow, a, from: "hero", key: "hero", tag: "Hero", verb: "Activate ", state: st(a)}); }
+      out.push({card: ctx.heroPow, a, from: "hero", key: "hero", tag: "Hero", verb: "Activate ", ctrs: countersOf(you, "hero"), state: st(a)}); }
     [["grave", "Graveyard"], ["banish", "Banished"]].forEach(([z, tag]) => (you[z] || []).forEach(c => {
       if(!c || c.hidden) return; const a = {t: "play", uid: c.uid, from: z};
       if(L(a) == null) out.push({card: c, a, from: z, key: z + ":" + c.uid, tag, state: st(a)}); }));
@@ -221,7 +221,8 @@ function model(v, ctx){
        the chain closes, but it stands in the wall, so its back is not counted either (four backs showed for a two-card hand). */
     const sp = new Set(sd.blockH || []);
     if(v.pending && v.pending.kind === "pay" && v.pending.seat === (isYou ? me : 1 - me)) [...(sd.paySel || []), v.pending.card && v.pending.card.uid].forEach(u => sp.add(u));
-    return {ap: sd.ap || 0, coins: have, handN: (sd.hand || []).filter(c => !(c && sp.has(c.uid))).length, deckN: (sd.deck || []).length, perms, mark};
+    /* J233: what the HERO holds (Blaze's energy) stands with the action points and resources: it is a third thing to spend */
+    return {ctrs: countersOf(sd, "hero"), ap: sd.ap || 0, coins: have, handN: (sd.hand || []).filter(c => !(c && sp.has(c.uid))).length, deckN: (sd.deck || []).length, perms, mark};
   };
 
   const handState = c => {

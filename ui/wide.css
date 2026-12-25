@@ -1,0 +1,89 @@
+/* ui/wide.css — THE WIDE WINDOW (W5, v9.20): the screens around the match on a computer and a tablet, laid out for the room they have.
+   Everything here is inside a media query and nothing on a phone changes. The table itself has its own rules (ui/table.css, ui/tokens.css).
+     >= 700 px             a sheet is a column in the middle; a page of rows is a column in the middle
+     >= 900 px and >= 560  (a computer, a tablet on its side; never a phone on its side) the title is a poster with the words on the left and the
+                           hero on the right; the pick is two rows of portraits; the sit-down is face to face, you on the left as in the match
+   `--art` / `--big`: the hero's picture small and large (ui/flow.js `pic`); the large one is asked for only where a rule here names it. */
+@media (min-width:700px){
+  .stage.fl .sheet.mn{left:max(0px,calc(50% - 280px));right:max(0px,calc(50% - 280px))}
+  .stage.fl .sheet.mn[data-b="rules-sheet"]{left:max(0px,calc(50% - 360px));right:max(0px,calc(50% - 360px))}
+  .stage.fl :is(.cx:not(.c7):not(.f7),.who,.f2,.lo)>.frame{max-width:720px;margin:0 auto}
+}
+/* a tablet held upright: the portraits take the height (four rows capped at a phone's 148 px left a band empty above and below) */
+@media (min-width:700px) and (min-height:900px){
+  .stage.fl .sel .grid{gap:8px;grid-template-rows:none!important;grid-auto-rows:minmax(0,212px)}
+}
+/* the daily card: a computer's window is short, so it wore a small phone's figures; its last line has room of its own here */
+@media (min-width:700px){
+  html[data-band=compact] .stage.fl .c6 .k1 .ft{position:static;margin-top:6px}
+}
+@media (min-width:900px) and (min-height:560px){
+  /* ---------------- the title ---------------- */
+  .stage.fl .f1{--wm:clamp(112px,calc(var(--vh)*.2),176px);--col:clamp(36px,6vw,104px);--split:44%}
+  .stage.fl .f1 .top{z-index:3}
+  .stage.fl .f1 .top .ib{right:36px;top:14px}
+  .stage.fl .f1 .top .ib.fsb{right:92px}
+  .stage.fl .f1 .top .alpha{left:var(--col);top:24px}
+  .stage.fl .f1 .mark{margin-top:auto;height:calc(var(--wm)*1.72 + 34px);width:calc(var(--wm)*3.1)}
+  .stage.fl .f1 .mark .wm{left:var(--col)}
+  .stage.fl .f1 .mark .blade{left:calc(var(--col) - 14px);right:auto;width:calc(var(--wm)*2.7)}
+  .stage.fl .f1 .mark::after{display:none}
+  .stage.fl .f1 :is(.sun,.sunglow,.rays){right:auto}
+  .stage.fl .f1 .sun{left:calc(var(--col) + var(--wm)*1.72);top:calc(50% - var(--wm)*1.45);width:128px;height:128px}
+  .stage.fl .f1 .rays{left:calc(var(--col) + var(--wm)*1.72 - 146px);top:calc(50% - var(--wm)*1.45 - 146px)}
+  .stage.fl .f1 .sunglow{left:calc(var(--col) + var(--wm)*1.72 - 146px);top:calc(50% - var(--wm)*1.45 - 146px)}
+  .stage.fl .f1 .tag{padding:14px 0 0 var(--col);font-size:18px;display:block}
+  html[data-band] .stage.fl .f1 .tag{display:block}
+  .stage.fl .f1 .band{position:static;flex:none;min-height:0;height:0;margin:0}
+  .stage.fl .f1 .band .artband{left:max(38%,calc(var(--col) + 330px));right:var(--out-r);top:var(--out-t)!important;bottom:var(--out-b)!important;background-image:var(--big),var(--art)!important;background-size:auto 230%!important;background-position:50% 21.5%!important;
+    -webkit-mask-image:linear-gradient(to right,transparent,#000 34%);mask-image:linear-gradient(to right,transparent,#000 34%);z-index:0}
+  .stage.fl .f1 .band .shade{left:var(--split);height:200px;bottom:var(--out-b);right:var(--out-r);-webkit-mask-image:linear-gradient(to right,transparent,#000 30%);mask-image:linear-gradient(to right,transparent,#000 30%)}
+  .stage.fl .f1 .band .who{left:auto;right:36px;bottom:88px;text-align:right}
+  .stage.fl .f1 .who b{font-size:64px;line-height:60px}
+  .stage.fl .f1 .band .chip{right:36px!important;bottom:44px!important;height:32px;border-radius:16px;padding:0 14px}
+  .stage.fl .f1 .band .whochip{left:auto;right:148px;top:14px}
+  .stage.fl .f1 .cta{align-items:flex-start;padding:26px 0 0 var(--col);width:max-content;gap:12px}
+  .stage.fl .f1 .cta .btn{width:320px;height:64px}
+  .stage.fl .f1 .cta .btn.sec.back{height:50px;border-radius:25px}
+  .stage.fl .f1 .row3{width:max-content;gap:20px;padding:10px 0 0 calc(var(--col) - 10px)}
+  .stage.fl .f1 .row3 .link{flex:none;font-size:16px}
+  .stage.fl .f1 .foot{margin-top:auto;height:auto;text-align:left;padding:0 0 22px var(--col)}
+
+  /* ---------------- pick your hero: every portrait as tall as on a phone, two rows ---------------- */
+  .stage.fl .sel>.frame{max-width:1180px;margin:0 auto}
+  .stage.fl .sel .vs{width:min(100%,760px);margin:0 auto;height:92px;padding-top:18px}
+  .stage.fl .sel .vs .side{padding:0 12px;gap:12px}
+  .stage.fl .sel .vs .nm b{font-size:24px;line-height:26px}
+  .stage.fl .sel .grid{gap:10px;grid-template-columns:repeat(9,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,270px))!important}
+  .stage.fl .sel .pt{background-size:auto 218%;background-position:50% 23%}
+  .stage.fl .sel .pt .tn{font-size:18px;line-height:18px;left:8px;bottom:12px}
+  .stage.fl .sel .pt:hover{box-shadow:var(--e2),inset 0 0 0 1px rgba(255,255,255,.3)}
+  .stage.fl .sel .pt.on.me:hover{box-shadow:0 0 0 3px var(--you),0 0 14px rgba(79,216,164,.5)}
+  .stage.fl .sel .pt.on.foe:hover{box-shadow:0 0 0 3px var(--opp),0 0 14px rgba(183,148,255,.5)}
+  .stage.fl .sel :is(.order,.foot){width:min(100%,640px);margin:0 auto}
+  .stage.fl .sel .foot{padding-bottom:18px}
+
+  /* ---------------- the sit-down: face to face, you on the left as at the table ---------------- */
+  .stage.fl .f4 .half.y{left:var(--out-l);right:44%;top:var(--out-t);bottom:var(--out-b);height:auto;background-size:auto 230%;background-position:50% 21.5%;clip-path:polygon(0 0,100% 0,78.6% 100%,0 100%)}
+  .stage.fl .f4 .half.o{left:44%;right:var(--out-r);top:var(--out-t);bottom:var(--out-b);height:auto;background-size:auto 230%;background-position:50% 21.5%;clip-path:polygon(21.4% 0,100% 0,100% 100%,0 100%)}
+  .stage.fl .f4 .tint{clip-path:none}
+  .stage.fl .f4 .tint.o{background:linear-gradient(to bottom,rgba(8,11,13,.6),transparent 26%)}
+  .stage.fl .f4 .tint.y{background:linear-gradient(to top,rgba(8,11,13,.97) 60px,rgba(8,11,13,.62) 22%,transparent 52%)}
+  .stage.fl .f4 .seam{display:none}
+  .stage.fl .f4 .bg::after{content:"";position:absolute;inset:var(--out);background:var(--brass-hi);clip-path:polygon(calc(56% - 1.5px) 0,calc(56% + 1.5px) 0,calc(44% + 1.5px) 100%,calc(44% - 1.5px) 100%)}
+  .stage.fl .f4 .hit{top:64px!important;height:auto!important;bottom:100px}
+  .stage.fl .f4 .hit[data-b="hit-you"]{right:52%}
+  .stage.fl .f4 .hit[data-b="hit-opp"]{left:52%}
+  html[data-band] .stage.fl .f4 :is(.nameo,.namey){top:auto;bottom:112px}
+  .stage.fl .f4 .namey{left:max(40px,5vw)}
+  .stage.fl .f4 .nameo{right:max(40px,5vw)}
+  html[data-band] .stage.fl .f4 :is(.nameo,.namey) b{font-size:clamp(56px,7vw,92px);line-height:.92}
+  .stage.fl .f4 .swap{top:24px!important;bottom:auto!important;right:max(40px,5vw)!important}
+  .stage.fl .f4 .swap.low{right:auto!important;left:max(40px,5vw)}
+  html[data-band] .stage.fl .f4 .coin{width:112px;height:112px;margin:-56px 0 0 -56px;top:44%}
+  html[data-band] .stage.fl .f4 .coin .face{width:72px;height:72px}
+  html[data-band] .stage.fl .f4 .slab{left:50%;width:360px;margin-left:-180px;top:calc(44% + 76px);text-align:center;padding:9px 0 0;background:linear-gradient(to right,transparent,rgba(0,0,0,.82) 24% 76%,transparent)}
+  .stage.fl .f4 .slab::before{display:none}
+  .stage.fl .f4 .seatpick{left:50%;right:auto;transform:translateX(-50%)}
+  .stage.fl .f4 .hub{left:50%;right:auto;width:min(100%,640px);margin-left:calc(min(100%,640px)/-2);height:92px;background:none;box-shadow:none}
+}

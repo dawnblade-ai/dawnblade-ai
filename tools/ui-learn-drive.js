@@ -30,7 +30,7 @@ async function drive(b, vp){
     await wait(700); await tap(await p.evaluate(() => document.querySelector(".f1 .cta .btn").dataset.b));
     for(let k = 0; k < 50 && !await has("primer-start"); k++){ for(const x of ["who-go", "sel-fight", "pick-first", "shuffle"]) if(await has(x)){ await p.click(`[data-b="${x}"]`, { timeout: 500 }).catch(() => {}); break; } await wait(250); }
     await tap("primer-start");
-    const seen = {}, t0 = Date.now(); let menus = 0, yours = 0, rushed = 0;
+    const seen = {}, t0 = Date.now(); let menus = 0, yours = 0, rushed = 0, more = null;
     while(Date.now() - t0 < 75000 && !(seen.defend && menus)){
       const s = await look(); if(s.over) break;
       if(s.tip){
@@ -49,8 +49,14 @@ async function drive(b, vp){
         if(k === "defend"){
           ok(t.holder === 0, "Blocking comes up when the answer is yours");
           const area = t.atk ? (t.atk.r - t.atk.l) * (t.atk.b - t.atk.t) : 0, hid = t.atk ? over(t.box, t.atk) / area : 1;
-          if(vp[1] > 600) ok(hid < .25, "the attack stays in sight under Blocking: " + Math.round(hid * 100) + "% of its card hidden");
+          ok(vp[1] > 600 ? hid < .25 : hid === 0, "the attack stays in sight under Blocking: " + Math.round(hid * 100) + "% of its card hidden");
         }
+        /* a short phone (v9.20): two short rows, and a tap on the words opens the whole tip */
+        if(vp[1] <= 600 && k !== "card"){
+          ok(await has("tip-more") && t.box.b - t.box.t <= 90, "the " + k + " tip is short: " + Math.round(t.box.b - t.box.t) + " px");
+          if(!more){ more = k; const w = await p.evaluate(() => document.querySelector('[data-b="tip-line"]').textContent.length); await tap("tip-line"); ok((await look()).tip === k && !await has("tip-more") && await p.evaluate(() => document.querySelector('[data-b="tip"] p').textContent.length) > w, "a tap on the " + k + " tip's words opens all of it"); }
+        } else if(vp[1] > 600) ok(!await has("tip-more"), "the " + k + " tip is whole where there is room");
+        if(k === "equip") ok(seen.defend, "what equipment costs waits for a later attack than Blocking");
         if(k === "intellect" && t.holder === 1) await held("a tip", () => tap("tip-got")); else await tap("tip-got");
         continue;
       }

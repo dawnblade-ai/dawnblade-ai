@@ -15532,3 +15532,17 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **A file that loads later is not there when the table is drawn.** The table held `root.DawnUIAgain` from its last render, before the Review had fetched it: "The table could not be dealt". Read a lazy
   module at the moment of the tap.
 - **The sheet of an on-demand page can wait too.** `ui/lazy.js` now appends style sheets; the Review's rules left the first visit and paid for the new step.
+
+## The wide window (2026-12-25, v9.20, W5; `ui/wide.css`, `ui/tips.js` `short`, J233)
+
+- **A counter on a hero has no uid.** `counters.hero` is a word, not a card, so every screen that asked "what is on this uid" was silent about Blaze's energy, and the board page asked with a uid that
+  never matched. A thing the rules count must be drawn from the key the ENGINE writes (`parser`/`effects` put it there), and the drill sets that key.
+- **A cost the player pays out of a purse needs three numbers: held, price, left.** The replay of J233 shows the sheet opened, a card ticked and unticked, and closed. Nothing on it said the price. The printed
+  text did, below the fold of a small phone; the plain sentence replaced it.
+- **A wide layout is its own sheet with its own door** (`media="(min-width:700px)"` on the link): a phone never applies it, so the phone drives stay the proof that nothing there moved. Two sizes only:
+  a column (700 px), and a poster (900 px wide AND 560 high, so never a phone on its side).
+- **"Compact" is about height, and a laptop is short.** `data-band=compact` answers at 1280x800, so a small phone's rules land on a computer. A wide rule that must win says `html[data-band]` before it.
+- **Two sheets, one class name.** `.slab` is the table's slab and the sit-down's; the table's `border-left` showed as a violet sliver on every phone for months. A leftover nobody drew is a computed style
+  somebody else wrote: ask `getComputedStyle`, not the file you are in.
+- **A tip may be cut, not moved, when there is no room.** W3 left part of the attack under the tip on a 548 px phone because no place was free. Half the words was the answer, with the whole one tap away.
+- **A drive that rebuilds `min/` undoes a sabotage made in `min/`.** Break the source.

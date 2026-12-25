@@ -31,6 +31,8 @@ function wordsOf(c, sub){
   var why = c.why || "", m = /^(?:Next: )?(.+ resolves)$/.exec(sub || "");
   /* "Nothing you hold is worth playing" beside your own card on the stack read as a verdict on that card */
   if(c.action && c.action.t === "pass" && m) { var x = m[1]; why = x.charAt(0).toUpperCase() + x.slice(1) + " next." + (why ? " " + why : ""); }
+  /* "End your turn" over "End your turn. Nothing worth doing is left." said it twice (v9.20) */
+  if(why.toLowerCase().indexOf(c.line.toLowerCase() + ". ") === 0) why = why.slice(c.line.length + 2);
   return c.k ? {line: c.line, why: why, k: c.k} : {line: c.line, why: why};
 }
 

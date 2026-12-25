@@ -623,7 +623,7 @@ test("J195: a permanent's counters are on its card, and never hidden in a stack"
   assert.deepStrictEqual(T.permsOf(sd, null).map(x => [x.card.name, x.n, x.ctrs.map(q => q.t).join()]),
     [["Spectral Shield", 2, "+2"], ["Spectral Shield", 1, "+1"], ["Spectral Shield", 1, ""], ["Malefic Incantation", 1, "Verse 3"], ["Edge of Their Seats", 1, "Suspense 2"]]);
   assert.deepStrictEqual(T.permsOf(sd, 6).map(x => x.ctrs.map(q => q.t).join()), ["+2", "+2", "+1", "", "Verse 3", "Suspense 2"], "standing apart, each still wears its own");
-  const src = require("fs").readFileSync(require("path").join(__dirname, "../ui/arena.js"), "utf8"); assert.match(src, /x\.ctrs\.map\(q =>/, "the arena draws them");
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../ui/arena.js"), "utf8"); assert.match(src, /ctrChips\(x\.ctrs, /, "the arena draws them");
 });
 
 /* J200 (user, v8.99): the real Marked card stands on the marked hero's side. CR 9.3.1: "Marked is a special condition that a hero may have":
@@ -642,4 +642,20 @@ test("J200: a marked hero wears the pinned Marked card; it is no permanent and t
   assert.strictEqual(at(st, 3).opp.perms.length, 1, "three places: the mark takes one, so the Shields stack");
   assert.ok(!m.opp.perms.some(x => x.card.name === "Marked"), "never a permanent");
   assert.strictEqual(at(st0, 3).opp.mark, null);
+});
+
+/* J233 (user, 2026-12-25, a real Blaze game): "We need a representation of how many energy counters blaze has on her". The hero's counters lie
+   under `counters.hero`, not under a uid, so no screen drew them: the table's marks, the hero's rail tile, the board page and the banish sheet do */
+test("J233: the hero's counters are said on both sides of the table, on the rail and on the board page", () => {
+  const st0 = deal("blaze", "blaze", "2"), st = {...st0, sides: st0.sides.map((sd, i) => ({...sd, counters: {...sd.counters, hero: {energy: i ? 5 : 3}, [sd.gear[0].uid]: {steam: 1}}}))};
+  const at = s => T.model(env.DawnView.view(s, 0), {seat: 0, holder: 0, legal: a => J.legal(s, a, 0), ui: {}, game: {slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef},
+    paySum: J.paySum, art: [null, null], name: i => i ? "Foe" : "You", hitOf: () => null, wallOf: () => 0, heroPow: s.builds[0].HPOW});
+  const m = at(st), said = x => x.map(q => q.t).join();
+  assert.deepStrictEqual([said(m.you.ctrs), said(m.opp.ctrs)], ["Energy 3", "Energy 5"], "both heroes' energy is public");
+  assert.deepStrictEqual([at(st0).you.ctrs, at(st0).opp.ctrs], [[], []], "none held, none drawn");
+  const hero = m.xtra.find(x => x.from === "hero"); assert.ok(hero, "Blaze's ability is on the rail"); assert.strictEqual(said(hero.ctrs), "Energy 3");
+  const M = require("../ui/mat.js"), mat = o => M.model(env.DawnView.view(st, 0), o, {viewer: 0, game: {slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef}, hero: {name: "Blaze, Firemind", uid: "x"}, name: "Blaze"}).hero.counters;
+  assert.deepStrictEqual([mat(0), mat(1)], [[["Energy", 3]], [["Energy", 5]]], "and on each board page, whatever uid the picture has");
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../ui/table.js"), "utf8");
+  assert.match(src, /ctrChips\(x\.ctrs, "rail-ctrs-"/, "the rail draws them"); assert.strictEqual((src.match(/eb="(you|opp)-hctrs"/g) || []).length, 2, "the marks of both sides draw them"); assert.match(src, /class="hctr" role="img"/);
 });

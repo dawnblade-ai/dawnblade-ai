@@ -69,6 +69,8 @@ function MarkCard(p){
   return c ? html`<div class=${"arenahit markhit" + (out ? " out" : "")} data-tap data-b=${out ? undefined : p.who + "-mark"}>
     <${F} card=${c} muid=${p.who + "-mark"} cls="mat" place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${p.who + "-mark-card"} on=${p.on.mark(p.who, c)}/></div>` : null;
 }
+/* the counters over a card's foot, wherever the card stands: in the row, or on your rail (a weapon's steam, the hero's energy: J233) */
+const ctrChips = (cs, b) => (cs || []).length ? html`<span class="pctrs" data-b=${b}>${cs.map(q => html`<span key=${q.k} class=${"pctr" + (q.k === "pow" ? " pow" : "")} aria-label=${q.k === "pow" ? q.n + " +1 power counter" + (q.n > 1 ? "s" : "") : q.t}>${q.t}</span>`)}</span>` : null;
 function Arena(p){
   const {h, who, on} = p, F = K.Face, H = p.held;
   /* the slots that wait: one not yet here is in the row, unseen until its beat; one already gone keeps its place until its beat */
@@ -82,10 +84,10 @@ function Arena(p){
       <${F} card=${x.card} cls=${"mat" + (x.ready ? " ready" : "") + (x.sel ? " sel" : "") + (x.spent ? " spent" : "") + (p.point != null && who === "you" && String(x.card.uid) === p.point ? " coachpt" : "")} place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${who + "-perm-card-" + i} on=${on.perm(who, x)}>
         ${x.n > 1 ? html`<span class="badge xn">×${x.n}</span>` : null}
         ${x.life != null ? html`<span class="badge alife" aria-label=${x.life + " life"}>${x.life}</span>` : null}
-        ${(x.ctrs || []).length ? html`<span class="pctrs" data-b=${who + "-ctrs-" + i}>${x.ctrs.map(q => html`<span key=${q.k} class=${"pctr" + (q.k === "pow" ? " pow" : "")} aria-label=${q.k === "pow" ? q.n + " +1 power counter" + (q.n > 1 ? "s" : "") : q.t}>${q.t}</span>`)}</span>` : null}<//><i class="pfx"></i></div>`)}
+        ${ctrChips(x.ctrs, who + "-ctrs-" + i)}<//><i class="pfx"></i></div>`)}
     <div class="anchor zones" data-anchor=${who + "-zones"} aria-hidden="true"></div>
   </div>`;
 }
 
-return {Arena, MarkCard, held, arenaFit, markedCard};
+return {Arena, ctrChips, MarkCard, held, arenaFit, markedCard};
 });

@@ -194,7 +194,7 @@ function resultKit(m){
       c: daily.r === "w" ? {label: "Back to the Circuit", onClick: h.onCircuit} : {label: "Practice this deal", onClick: h.onPractice}};
   } else if(camp && nx && h.onNext){
     /* a campaign match (the caller passes onNext only for one): the third button starts the next unbeaten half (THE FIELD, M7c) */
-    kit.acts = {a: {label: "Rematch", onClick: h.onRematch}, b: {label: "Leave", onClick: h.onLeave}, c: {label: "Next unbeaten", onClick: function(){ h.onNext(nx); }}};
+    kit.acts = {a: {label: "Rematch", onClick: h.onRematch}, b: {label: "Leave", onClick: h.onLeave}, c: {label: "Next opponent", onClick: function(){ h.onNext(nx); }}};
   }
   return kit;
 }

@@ -20,7 +20,7 @@ const P=root.htmPreact||{};
 const html=P.html,useState=P.useState,useEffect=P.useEffect,useRef=P.useRef;
 const K=root.DawnUICard||{};
 const SH=root.DawnUIPanels||{};
-const{Arena,arenaFit,markedCard,held}=root.DawnUIArena||(typeof require==="function"?require("./arena.js"):{});
+const{Arena,ctrChips,arenaFit,markedCard,held}=root.DawnUIArena||(typeof require==="function"?require("./arena.js"):{});
 const CO=root.DawnUICoach||{};
 const CHAN=root.DawnUIChannel||{};
 
@@ -128,16 +128,17 @@ return html`<header class="bout" data-b="bout" data-tap role="button" aria-label
 
 
 function Marks(p){
-const h=p.h,t=K.useTick(h.coins);
-return html`${h.ap||h.coins?html`<div class="mk">
+const h=p.h,t=K.useTick(h.coins),cs=h.ctrs||[],e=K.useTick(cs.reduce((a,q)=> a + q.n,0));
+return html`${h.ap||h.coins||cs.length?html`<div class="mk">
     ${h.ap?html`<div class="ap" data-b=${p.b} role="img" aria-label=${h.ap +(h.ap > 1?" action points":" action point")}>${Array.from({length:h.ap},()=> html`<svg class="ico"><use href="#i-ap"/></svg>`)}</div>`:null}
     ${h.coins?html`<div key=${"c" + t.k} class=${"coins" + t.cls} data-b=${p.cb} role="img" aria-label=${h.coins +(h.coins > 1?" resources":" resource")}>${Array.from({length:h.coins},()=> html`<span class="coin">1</span>`)}</div>`:null}
+    ${cs.length?html`<div key=${"e" + e.k} class=${"hctrs" + e.cls} data-b=${p.eb}>${cs.map(q=> html`<span key=${q.k} class="hctr" role="img" aria-label=${q.n + " " + q.k +(q.n > 1?" counters":" counter")} title=${q.n + " " + q.k +(q.n > 1?" counters":" counter")}><b>${q.n}</b>${q.k}</span>`)}</div>`:null}
   </div>`:null}
 `;
 }
 
 
-const coachCard=m=> html`<${CO.Call} call=${m.coach} at=${m.coachAt} log=${m.coachLog} pips=${(m.you.ap||0)+(m.you.coins||0)}/>`;
+const coachCard=m=> html`<${CO.Call} call=${m.coach} at=${m.coachAt} log=${m.coachLog} pips=${(m.you.ap||0)+(m.you.coins||0)+ 3 *(m.you.ctrs||[]).length}/>`;
 function Stage(p){
 const m=p.m,F=K.Face,LA=root.DawnUILastAct;
 return html`<section class="centre" data-b="stage">
@@ -199,13 +200,13 @@ const slot=(id,inner)=> html`<section class=${"pg pg-" + id} data-b=${"page-" + 
 const duel=html`<div class="duel" aria-hidden="true" data-b="duel">${[1,0].map(i=>{const s=m.bout[i];return s.art?html`<i key=${i} class=${"d " +(i?"o":"y")+(s.turn?" turn":"")} data-b=${"duel-" +(i?"opp":"you")} style=${"background-image:url(" + s.art + ")"}></i>`:null;})}</div>`;
 const tablePage=html`<main class="world" data-b="world">${duel}
       <section class=${"half opp" +(m.lit===1 - m.seat?" lit":"")} data-b="opp-half">
-        <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" on=${on}/><div class="hf" data-b="their-hand">${Array.from({length:m.opp.handN},()=> html`<${B} cls="hb"/>`)}</div></div>
+        <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" eb="opp-hctrs" on=${on}/><div class="hf" data-b="their-hand">${Array.from({length:m.opp.handN},()=> html`<${B} cls="hb"/>`)}</div></div>
         <${Arena} h=${m.opp} who="opp" on=${on} held=${on.held} fit=${on.fit}/>
       </section>
       <${Stage} m=${m} on=${on}/>
       <section class=${"half you" +(m.lit===m.seat?" lit":"")} data-b="you-half">
         <${Arena} h=${m.you} who="you" on=${on} point=${m.point} held=${on.held} fit=${on.fit}/>
-        <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" on=${on}/></div>
+        <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" eb="you-hctrs" on=${on}/></div>
         ${m.coachAt==="hand"||m.coachAt==="line"?coachCard(m):null}
       </section>
       <section class="tray" data-b="tray"><div class="handrow" data-b="handrow" onScroll=${on.scroll}>
@@ -213,7 +214,7 @@ const tablePage=html`<main class="world" data-b="world">${duel}
           ${x.state==="blk"&&x.def !=null?html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>`:null}
           ${x.state==="pitched"?html`<span class="badge pt">Pitched</span>`:null}<//>`)}
         ${(m.xtra||[]).map((x,k)=>{const i=m.hand.length + k;return html`<${F} key=${x.key} card=${x.card} cls=${"hand xr " + x.state +(k===0?" first":"")+(at===i?" refused":"")+(m.point===String(x.card.uid)?" coachpt":"")} place="hand" tag=${x.tag} fresh=${m.fresh.has(x.key)} tap b=${"rail-" + k} w=${W_HAND[0]} h=${W_HAND[1]} def=${x.def} live=${x.live} on=${on.rail(x,i)}>
-          ${x.state==="blk"&&x.def !=null?html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>`:null}<//>`;})}
+          ${x.state==="blk"&&x.def !=null?html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>`:null}${ctrChips(x.ctrs,"rail-ctrs-" + k)}<//>`;})}
       </div></section>
     </main>
     <footer class="hub" data-b="hub">
@@ -535,6 +536,8 @@ const pool=[].concat(v.sides[1 - me].grave||[],v.sides[1 - me].banish||[],(v.sid
 (v.stack||[]).map(e=> e&&e.card),v.pend?[v.pend.card]:[],v.featured?[v.featured.card]:[]);
 const seen=pool.find(c=> c&&c.name===name&&!c.hidden);
 if(seen)return seen;
+
+for(const i of[v.prompt?v.prompt.side||0:me,me,1 - me]){const h=heroNow(i);if(h&&(h.name===name||heroName(h.name)===name))return h;}
 
 
 const F=root.DawnUIFlow,C=root.DawnCards,db=F&&F.catalog&&F.catalog.db?F.catalog.db():null;

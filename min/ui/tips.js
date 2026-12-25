@@ -15,40 +15,55 @@ else root.DawnUITips=factory(root);
 })(typeof self !=="undefined"?self:this,function(root){
 
 
+
 var TIPS=[
 
 {key:"card",title:"Reading a card",cr:["2.8.2","2.2.2","2.9.2","2.3.2"],
 line:"Most cards can pay, attack or block. Which one you use it for is the game."},
 {key:"ap",title:"Action points",cr:["4.3.2","1.13.2"],
+short:"You get one each turn: the gold diamond. An attack spends it.",
 line:"Each of your turns starts with one action point (the gold diamond above your hand). An attack or an action spends it. To play a card: tap it, then hold the big button. To read a card, hold it."},
 {key:"pitch",title:"Paying: pitch a card",cr:["1.14.3","4.4.3c"],
+short:"Tap a card in your hand. Its top-left number pays the cost.",
 line:"Pay by pitching: a card's pitch value (the 1, 2 or 3 in its top-left corner) is the resources it makes. It goes to your pitch zone, and under your deck at the end of the turn."},
 {key:"goagain",title:"Go again",cr:["7.6.2","1.13.2a"],
-line:"Go again: you gain an action point back. Chain another attack or action."},
+short:"You get an action point back. Attack or act again.",
+line:"Go again gives you an action point back, so you can attack or act once more."},
 {key:"defend",title:"Blocking",cr:["7.3.2a"],
+short:"Tap cards or equipment to block. Or take the hit.",
 line:"Block with cards from your hand or your equipment. Each blocks its defense value. Or take the hit to keep your cards."},
-{key:"equip",title:"Your equipment blocks too",cr:["8.1.4b"],
-line:"Your equipment blocks too, and some of it is used up when it does. Hold it for the hit that matters."},
+{key:"equip",title:"Spending equipment",cr:["8.1.4b"],
+short:"Blocking often uses it up. Save it for a big hit.",
+line:"Equipment does not come back each turn like your hand, and blocking often uses it up. Hold it for the hit that matters."},
 {key:"reaction",title:"Reactions",cr:["8.1.2a","8.1.3a"],
+short:"Played after blocks: attack ones on yours, defense on theirs.",
 line:"A reaction is played during combat, after blocks. Attack reactions on your attack, defense reactions on theirs."},
 {key:"instant",title:"Instants",cr:["8.1.6a"],
+short:"It costs no action point. Play it on either turn.",
 line:"An instant costs no action point. You can play it on either turn, whenever the game is waiting on you."},
 {key:"arsenal",title:"Your arsenal",cr:["4.4.3b","3.3.4"],
+short:"Save one card face down. You can play it later.",
 line:"Put one card face down in your arsenal. You can play it later, even on their turn."},
 {key:"intellect",title:"Drawing back up",cr:["4.4.3f"],
+short:"Your turn ends: you draw back up to your hero's intellect.",
 line:"At the end of your turn you draw back up to your hero's intellect."},
 
 {key:"hero",title:"Your hero's ability",cr:[],hero:true,
+short:"It is ready. Look in the row with your cards.",
 line:"Your hero's own ability is ready to use. Rule shows its text, as printed."},
 
 
 {key:"kw.dominate",kw:"dominate",title:"Dominate",cr:["8.3.4"],
+short:"Only one card from your hand can block this.",
 line:"This attack has dominate: you can block it with at most one card from your hand."},
 {key:"kw.overpower",kw:"overpower",title:"Overpower",cr:["8.3.22"],
+short:"Only one action card can block this.",
 line:"This attack has overpower: you can block it with at most one action card."},
 {key:"kw.piercing",kw:"piercing",title:"Piercing",cr:["8.3.23"],
+short:"Blocking it with equipment gives it more power.",
 line:"This attack has piercing: if you block it with equipment, it gets more power."},
 {key:"kw.phantasm",kw:"phantasm",title:"Phantasm",cr:["8.3.13"],
+short:"Block it with a big attack card to destroy it.",
 line:"This attack has phantasm: if you block it with a non-Illusionist attack action card with 6 or more power, it is destroyed."}
 ];
 var KWS=TIPS.filter(function(t){return t.kw;}).map(function(t){return t.kw;});
@@ -125,7 +140,9 @@ if(mine&&g.step==="resolution"&&g.attacker===seat&&J.linkGoesAgain&&J.linkGoesAg
 if(holder===seat&&PRI&&PRI.canDeclareDefenders&&PRI.canDeclareDefenders(g,seat)){
 out.push("defend");
 var gear={};(sd.gear||[]).forEach(function(c){if(c)gear[c.uid]=1;});
-if(mv.some(function(a){return a.t==="defend"&&gear[a.uid];}))out.push("equip");
+
+if(mem.def==null)mem.def=g.turn;
+if(mem.def !==g.turn&&mv.some(function(a){return a.t==="defend"&&gear[a.uid];}))out.push("equip");
 }
 
 if(T&&g.step==="reaction"&&plays.some(function(c){return T.isAR(c)||T.isDR(c);}))out.push("reaction");
@@ -185,10 +202,10 @@ shown:function(){return Object.keys(shown);}
 }
 
 
-function tip(key,o){var t=BY[key],q=quotes(key,o);return t&&q?{key:key,title:t.title,line:t.line,rules:q}:null;}
+function tip(key,o){var t=BY[key],q=quotes(key,o);return t&&q?{key:key,title:t.title,line:t.line,short:t.short||null,rules:q}:null;}
 
 
-var PRIMER_LEAD="It knows your deck as well as you do.";
+var PRIMER_LEAD="Your opponent plays this same deck, and plays it well.";
 var PRIMER_GAP="Your deck and theirs are the same list. Watch what the Coach picks and why.";
 
 
@@ -322,10 +339,14 @@ return html`<div class="tut-veil" data-b="tut-veil"></div>
 }
 
 function TipCard(p){
-var P=root.htmPreact||{},html=P.html,st=P.useState(false),open=st[0],setOpen=st[1],t=tip(p.k,{hero:p.hero});
+var P=root.htmPreact||{},html=P.html,st=P.useState(false),open=st[0],setOpen=st[1],fu=P.useState(false),t=tip(p.k,{hero:p.hero});
 if(!t)return null;
 var L=root.DawnUILearn,card=p.k==="card"&&L?sample(p.hand):null;
-return html`<div class=${"tut-tip" +(open?" ruled":"")+(card?" wide":"")+(p.k==="equip"?" high":"")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
+if(t.short&&!fu[0]&&!open&&root.matchMedia&&root.matchMedia("(max-height:600px)").matches)
+return html`<div class="tut-tip slim" data-b="tip" data-tip=${t.key} role="status" data-tap onClick=${function(){fu[1](true);}}>
+      <div class="tx"><h3>${t.title}<span class="more" data-b="tip-more">more</span></h3><p data-b="tip-line">${t.short}</p></div>
+      <button class="got" data-tap data-b="tip-got" onClick=${function(e){e.stopPropagation();p.onDone();}}>Got it</button></div>`;
+return html`<div class=${"tut-tip" +(open?" ruled":"")+(card?" wide":"")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
     <div class="k">First time</div><h3>${t.title}</h3>${card?html`<${L.Corners} card=${card}/>`:null}<p data-b="tip-line">${t.line}</p>
     ${open?html`<div class="rules" data-b="tip-rules">${t.rules.map(function(r){return html`<div class="rule" data-b="tip-rule">${r.card?r.n:"CR " + r.n}: ${r.t}</div>`;})}</div>`:null}
     <div class="row">

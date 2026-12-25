@@ -57,6 +57,28 @@ test("the lines speak to the player and name no identifiers (feed-voice rules)",
   });
 });
 
+/* v9.20: on a 548 px phone a whole tip covered the attack it spoke of; there a tip is its title and one short line, and a tap opens the rest */
+test("every tip but the card's corners has a short line, for a short phone, that says no more than the long one's rule", () => {
+  TP.TIPS.forEach(t => {
+    if(t.key === "card") return assert.ok(!t.short, "the corners are the lesson: they are always drawn whole");
+    assert.ok(t.short && t.short.length <= 62 && /[.]$/.test(t.short), t.key + ": " + t.short + " (" + (t.short || "").length + ")");
+    assert.ok(t.short.length < t.line.length, t.key + " is shorter than the whole");
+    assert.ok(!/[a-z][A-Z]|_|\{|\}|\bseat\b|\buid\b/.test(t.short), t.key);
+    (t.short.match(/\d+/g) || []).forEach(n => assert.ok(t.line.includes(n), t.key + ": " + n));
+  });
+  assert.strictEqual(TP.tip("ap").short, TP.TIPS.find(t => t.key === "ap").short);
+});
+
+test("what equipment costs is told on a later turn's attack than Blocking, never on the same one", () => {
+  const s = S.openLocal({query: {hero: "kayo", foe: "kayo", seed: "equip", pace: "0", search: "0"}, first: 1}, env), m = {}, at = {};
+  s.subscribe(() => { const st = s.state(); TP.detect(st, 0, m, env).forEach(k => { (at[k] = at[k] || []).push(st.turn); }); });
+  s.start();
+  for(let n = 0; !s.state().over && n < 400 && s.holder() === 0 && !at.equip; n++) s.submit(E.DawnJudge.moves(s.state(), 0).find(a => a.t === "pass") || s.suggest());
+  s.dispose();
+  assert.ok(at.defend && at.equip, "both came up: " + JSON.stringify(at));
+  assert.ok(at.equip[0] > at.defend[0], "defend " + at.defend[0] + ", equip " + at.equip[0]);
+});
+
 /* a real mirror game: seat 0 plays the coach's call, the AI plays seat 1; the detector reads the state at every push */
 function play(hero, seed){
   const s = S.openLocal({query: {hero, foe: hero, seed, pace: "0", search: "0"}}, env);

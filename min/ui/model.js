@@ -158,13 +158,13 @@ gear.forEach(g=>{
 const weapon=isW(g);
 
 
-if(weapon&&PRS.isWeapon(g)){const a={t:"activate",uid:g.uid};out.push({card:g,a,from:"gear",key:"gear:" + g.uid,tag:"Weapon",verb:"Attack with ",state:st(a)});}
+if(weapon&&PRS.isWeapon(g)){const a={t:"activate",uid:g.uid};out.push({card:g,a,from:"gear",key:"gear:" + g.uid,tag:"Weapon",verb:"Attack with ",ctrs:countersOf(you,g.uid),state:st(a)});}
 if(g.pow&&g.powCard){const a={t:"activate",uid:"gp" + g.uid};
-out.push({card:{...g.powCard,img:g.powCard.img||g.img,uid:"gp" + g.uid},a,from:"ability",key:"ability:" + g.uid,tag:weapon?"Weapon":"Equipment",verb:"Activate ",state:st(a)});}
-else if(!weapon){const a={t:"activate",uid:g.uid};if(L(a)==null)out.push({card:g,a,from:"gear",key:"gear:" + g.uid,tag:"Equipment",verb:"Activate ",state:st(a)});}
+out.push({card:{...g.powCard,img:g.powCard.img||g.img,uid:"gp" + g.uid},a,from:"ability",key:"ability:" + g.uid,tag:weapon?"Weapon":"Equipment",verb:"Activate ",ctrs:countersOf(you,g.uid),state:st(a)});}
+else if(!weapon){const a={t:"activate",uid:g.uid};if(L(a)==null)out.push({card:g,a,from:"gear",key:"gear:" + g.uid,tag:"Equipment",verb:"Activate ",ctrs:countersOf(you,g.uid),state:st(a)});}
 });
 if(ctx.heroPow){const a={t:"activate",from:"hero",uid:"hpow"};
-out.push({card:ctx.heroPow,a,from:"hero",key:"hero",tag:"Hero",verb:"Activate ",state:st(a)});}
+out.push({card:ctx.heroPow,a,from:"hero",key:"hero",tag:"Hero",verb:"Activate ",ctrs:countersOf(you,"hero"),state:st(a)});}
 [["grave","Graveyard"],["banish","Banished"]].forEach(([z,tag])=>(you[z]||[]).forEach(c=>{
 if(!c||c.hidden)return;const a={t:"play",uid:c.uid,from:z};
 if(L(a)==null)out.push({card:c,a,from:z,key:z + ":" + c.uid,tag,state:st(a)});}));
@@ -221,7 +221,8 @@ return{...x,uid:u !=null?u:x.uid,a:a.a,verb:a.verb,ready:L(a.a)==null,sel:!!sel&
 
 const sp=new Set(sd.blockH||[]);
 if(v.pending&&v.pending.kind==="pay"&&v.pending.seat===(isYou?me:1 - me))[...(sd.paySel||[]),v.pending.card&&v.pending.card.uid].forEach(u=> sp.add(u));
-return{ap:sd.ap||0,coins:have,handN:(sd.hand||[]).filter(c=> !(c&&sp.has(c.uid))).length,deckN:(sd.deck||[]).length,perms,mark};
+
+return{ctrs:countersOf(sd,"hero"),ap:sd.ap||0,coins:have,handN:(sd.hand||[]).filter(c=> !(c&&sp.has(c.uid))).length,deckN:(sd.deck||[]).length,perms,mark};
 };
 
 const handState=c=>{
