@@ -50,7 +50,7 @@ test("DRIVEN: paying pitches on demand and keeps the printed 8", {skip}, () => {
   assert.equal(m.pend.total, 8);
   assert.equal(m.sides[0].hand.length, 0, "the blue was pitched");
   assert.equal(m.sides[0].res, 2, "3 from the pitch, 1 spent");
-  assert.ok((m.feed || []).some(l => /avoids what declining costs/.test(l)),
+  assert.ok((m.feed || []).some(l => /avoids the penalty/.test(l)),
     "an 'unless' paid says it AVOIDED the penalty — not that a rider resolved");
 });
 

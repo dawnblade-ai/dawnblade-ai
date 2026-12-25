@@ -1229,8 +1229,8 @@ async function runStates2(pw, browser, engine, vp, opts){
       if(how !== "ok") res.diffs.push("T7: not reached in this deal (" + how + ")");
       else {
         await P.waitForTimeout(150);
-        { const t = (await P.locator('[data-b="pill"]').innerText()).trim(), ga = await P.locator(".centre .gatag").count() > 0;   /* beside a GO AGAIN tag the pill is one word (table.css .stp); the space is a no-break one */
-          ask(ga ? /^reaction$/i.test(t) : /^reaction\s+step$/i.test(t), "T7: the pill does not say Reaction step (" + t + (ga ? ", beside GO AGAIN" : "") + ")"); }
+        { const t = (await P.locator('[data-b="pill"]').innerText()).trim(), ga = await P.locator(".centre .atk:not(.anchor)").count() > 0;   /* beside a card in the stage the pill is one word (table.css .stp); the space is a no-break one */
+          ask(ga ? /^reaction$/i.test(t) : /^reaction\s+step$/i.test(t), "T7: the pill does not say Reaction step (" + t + (ga ? ", beside a card" : "") + ")"); }
         ask(await P.locator(".wall .cd").count() >= 1, "T7: their blocker is not in the wall");
         /* v7.28: declared EQUIPMENT stands in the wall too (it has no lane on the centre any more): one card per declared blocker */
         const nWall = await P.evaluate(() => { const v = DawnView.view(DawnUIApp.session().state(), 0), sd = v.sides[1]; return (sd.blockH || []).length + (sd.blockG || []).length; });

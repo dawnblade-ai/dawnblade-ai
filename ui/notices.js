@@ -54,7 +54,6 @@ var PLAINLY = [
   [/^defen[cs]e restriction — the opponent may not raise equipment against this$/, "Equipment can't defend this"],
   [/^that grant's go again needed this to be fused$/, "No go again: it was not fused"],
   [/^only \d+ of (\d+) floating, and pitching the hand can't raise the rest — it lands on (.+)$/, function(_, k, w){ return "The " + k + " can't be paid — it lands on " + w; }],
-  [/ carries its rider — it pays out if it connects$/, " gains an extra effect if it hits"],
   [/ — which for .+? costs? them nothing they were using$/, ""],
   [/ — untaps in their own untap step$/, ""],
   [/^go again on an instant — /, "go again — "],

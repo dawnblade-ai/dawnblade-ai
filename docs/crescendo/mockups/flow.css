@@ -447,3 +447,11 @@ html[data-band=compact] .f1 .foot{height:30px}
 html[data-band=compact] .f1 .foot .nfm,html[data-band=compact] .f1 .foot .nfr{display:none}
 html[data-band=compact] .f1 .foot .nfc{display:inline}
 html[data-band=compact] .f1 .foot small{margin-top:0;font-size:12px}
+/* a short phone's preview: the page's own sizes (ui/flow.css, v9.12) */
+@media (max-height:600px){
+  .f3 .pk .ban{height:120px}
+  .f3 .pk .bl{top:130px}
+  .f3 .pk .stats{top:188px}
+  .f3 .pk .dk-l{top:236px}
+  .f3 .pk .dstrip{top:256px}
+}

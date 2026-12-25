@@ -161,7 +161,6 @@ test("a notice says what happened in a player's words (v9.15; every shape below 
     ["bites — Arakni, Tarantula — hero power cost 1 more", "Bites — Arakni, Tarantula — hero power cost 1 more"], ["back to the brood — Arakni again", "Back to the brood — Arakni again"],
     ["that bonus REPLACES the printed +4 — it doesn't stack with it", "This bonus counts in place of the +4"],
     ["the condition holds — life 4 REPLACES the printed value", "4 life now, not the printed amount"],
-    ["Mark of the Huntsman carries its rider — it pays out if it connects", "Mark of the Huntsman gains an extra effect if it hits"],
     ["0 equipment defending — +0 power", "0 equipment defending — no bonus"],
     ["Arakni, Web of Deceit loses 1 life — life loss, not damage, so nothing prevents it", "You lose 1 life — it can't be prevented"],
     ["only 0 of 3 floating, and pitching the hand can't raise the rest — it lands on Arakni, Web of Deceit", "The 3 can't be paid — it lands on you"],

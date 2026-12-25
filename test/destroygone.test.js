@@ -64,7 +64,7 @@ test("buildPrompt lapses the sheet; the line says why; a live piece still asks",
   assert.equal(PM.buildPrompt(gone, spec()), null);
   assert.ok(PM.buildPrompt(live, spec()), "control: the piece is there, so it is a real choice");
   assert.equal(PM.promptLapseLine(gone, spec()),
-    "Mark of the Huntsman is already gone — its price is to destroy it, so there is nothing to pay and the rider does not resolve.");
+    "Mark of the Huntsman is already gone — it can't be destroyed to pay, so its effect does not happen.");
   assert.equal(PM.promptLapseLine(live, spec()), null);
 });
 

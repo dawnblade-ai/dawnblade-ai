@@ -128,8 +128,8 @@ var Pt=PT(),h=root.HEROES||[],camp=CC().campaign(s,h),out=[];
 events.forEach(function(e){
 var m,t,d;
 
-if(e.t==="field"){out.push({k:e.t,ic:"sun",t:"Campaign cleared",d:"Every half of the field is green: " + camp.total + " of " + camp.total + "."});}
-else if(e.t==="half"){out.push({k:e.t,ic:"road",t:Pt.hname(e.me)+ " vs " + Pt.hname(e.foe)+ ": green",d:(e.first?"Going first":"Going second")+ " · " + camp.green + " of " + camp.total + " on the field"});}
+if(e.t==="field"){out.push({k:e.t,ic:"sun",t:"Campaign cleared",d:"Every matchup won, going first and going second: " + camp.total + " of " + camp.total + "."});}
+else if(e.t==="half"){out.push({k:e.t,ic:"road",t:Pt.hname(e.me)+ " vs " + Pt.hname(e.foe)+ ": won",d:(e.first?"Going first":"Going second")+ " · " + camp.green + " of " + camp.total + " on the field"});}
 else if(e.t==="rank"){
 m=CC().mastery(s,e.hero,h);t=Pt.hname(e.hero)+ " is now " + Pt.cap1(m.name.toLowerCase());
 d=m.beat + " of " + m.n + " Sharp foes beaten with " + Pt.first(e.hero)+(m.next?" · " + Math.max(0,(m.rank < 3?m.need.proven:m.next.need)- m.beat)+ " more for " +(m.next.rank >=5?"the Dawnblade":Pt.cap1(m.next.name.toLowerCase())):"");
@@ -146,7 +146,7 @@ out.push({k:e.t,ic:"cal",t:"Won in " + e.turns + " turns",d:bits.join(" · ").re
 }
 else if(e.t==="best"){
 out.push({k:e.t,ic:"sun",t:e.which==="fastWin"?"Fastest win: " + e.value + " turns":"Closest win: " + e.value +(e.value===1?" life left":" life left"),
-d:e.was==null?"A first for this phone":"Was " + e.was +(e.which==="fastWin"?" turns":" life left")});
+d:e.was==null?"Your first one":"Was " + e.was +(e.which==="fastWin"?" turns":" life left")});
 }
 else if(e.t==="pair"){
 m=CC().mastery(s,e.hero,h);
@@ -187,7 +187,7 @@ if(m.kind==="ranked"){kit.plate=html`<${Pt.Sprite}/><${RankedPlate} ranked=${m.r
 var beats=beatsOf(ev,g||{},s);
 if(beats.length){
 kit.plate=html`<${Pt.Sprite}/><${Beats} beats=${beats} label=${daily?"Today’s challenge · your official try":"What this game did"}/>`;
-}else kit.cap="Saved to your record on this phone.";
+}else kit.cap="Saved to your record.";
 if(daily&&g){
 var rec=s.marks.days[g.day];
 kit.acts={a:{label:"Share",onClick:function(){h.onShare&&h.onShare(shareText(g.day,rec));}},
@@ -226,12 +226,12 @@ return html_`<div class="scr cx c6" data-b="c6"><${Pt.Sprite}/><div class="frame
     <div class="vw"><div class="col6">
       <button class="card k1 cx-card lead btnlike" data-tap data-b="daily" onClick=${function(){nav.go("c8");}}>
         <div class="row"><h2 class="ct br">Today’s challenge</h2><span class="sp"></span>${pill}</div>
-        <div class="row" style="margin-top:12px;gap:12px"><span class="vs"><${Pt.Pt} k=${deal.me} s=${52} cls="you" pos="50% 18%"/><${Pt.Pt} k=${deal.foe} s=${52} cls="opp" pos="50% 18%"/></span><span class="sp"><div class="ttl2">${Pt.hname(deal.me)} <span style="color:var(--ink-2)">vs</span> ${Pt.hname(deal.foe)}</div>${strk}</span>${Ic("next",22)}</div>
+        <div class="row" style="margin-top:12px;gap:12px"><span class="vs"><${Pt.Pt} k=${deal.me} s=${52} cls="you" pos="50% 18%"/><${Pt.Pt} k=${deal.foe} s=${52} cls="opp" pos="50% 18%"/></span><span class="sp"><div class=${"ttl2" +((Pt.hname(deal.me)+ Pt.hname(deal.foe)).length > 12?" long":"")}>${Pt.hname(deal.me)} <span style="color:var(--ink-2)">vs</span> ${Pt.hname(deal.foe)}</div>${strk}</span>${Ic("next",22)}</div>
         <div class="mono i1 ft" data-b="resets">${rec?"Next deal in ":"Resets in "}${resetIn()}</div></button>
       <button class="card k2 cx-card btnlike" data-tap data-b="field-door" onClick=${function(){nav.go("c7");}}>
         <div class="row"><h2 class="ct">The field</h2><span class="sp"></span><span class="mono i1">${rowsDone} of ${hs.length} heroes done</span></div>
-        <div style="margin-top:12px"><div class="dots17" role="img" aria-label=${rowsDone + " of " + hs.length + " heroes have every half green"}>${dots}</div></div>
-        <div class="row" style="margin-top:12px;gap:12px"><span class="sp"><div class="mono br">${camp.total&&!camp.open.length?"Campaign cleared":"Your campaign"}</div><div class="ttl3">${camp.green} of ${camp.total} halves green</div></span>${Ic("next",22)}</div></button>
+        <div style="margin-top:12px"><div class="dots17" role="img" aria-label=${rowsDone + " of " + hs.length + " heroes have won every matchup"}>${dots}</div></div>
+        <div class="row" style="margin-top:12px;gap:12px"><span class="sp"><div class="mono br">${camp.total&&!camp.open.length?"Campaign cleared":"Your campaign"}</div><div class="ttl3">${camp.green} of ${camp.total} matchups won</div></span>${Ic("next",22)}</div></button>
       <button class="card k3 cx-card btnlike" data-tap data-b="standing" onClick=${function(){nav.go("c4");}}><div class="row"><h2 class="ct">Your standing</h2><span class="sp"></span><span class="mono i1">${you?you.wins + " won · " + you.losses + " lost":"Not rated yet"}</span></div>${standing}</button>
       <div class="tilerow"><button class="tilel" data-tap data-b="record" onClick=${function(){nav.go("c1");}}>${Ic("pad",22)}<span class="ttl3" style="font-size:17px">Your record</span></button>
         <button class="tilel" data-tap data-b="heroes" onClick=${function(){nav.go("c2");}}>${Ic("heroes",22)}<span class="ttl3" style="font-size:17px">Heroes</span></button></div></div>
@@ -256,7 +256,7 @@ var cell=function(me,foe,first){return f[C.cellKey(me,foe,first)]||{w:0,l:0,d:0}
 var half=function(me,foe,first){
 var c=cell(me,foe,first),g=c.w > 0,n=c.w + c.l + c.d,on=!!sel&&sel.me===me&&sel.foe===foe&&sel.first===first;
 return html`<button class=${"fhalf" +(g?" g":"")+(on?" on":"")+(n?"":" nil")} data-tap data-b=${"half-" + me + "-" + foe + "-" +(first?1:2)} aria-pressed=${on?"true":"false"}
-      aria-label=${Pt.hname(me)+ " against " + Pt.hname(foe)+ ", going " +(first?"first":"second")+ ": " +(n?wl(c):"not played")+(g?", green":"")}
+      aria-label=${Pt.hname(me)+ " against " + Pt.hname(foe)+ ", going " +(first?"first":"second")+ ": " +(n?wl(c):"not played")+(g?", a win":"")}
       onClick=${function(){setSel({me:me,foe:foe,first:first});}}><i>${first?"1st":"2nd"}</i><b>${n?wl(c):"–"}</b></button>`;
 };
 var cols="grid-template-columns:56px repeat(" + N + ",96px)",grid=[html`<div class="fq corner"><span>You ↓</span><span>Foe →</span></div>`];
@@ -269,11 +269,11 @@ keys.forEach(function(foe){grid.push(html`<div class=${"fq fbx" +(me===foe?" mir
 var frac=camp.total?camp.green / camp.total:0,all=camp.total > 0&&!camp.open.length;
 var pick=sel?cell(sel.me,sel.foe,sel.first):null;
 var line=sel?html`<span class="ttl3">${Pt.hname(sel.me)} <span style="color:var(--ink-2)">vs</span> ${Pt.hname(sel.foe)}</span><span class="mono i1">${sel.first?"You go first":"You go second"} · ${pick.w + pick.l + pick.d?wl(pick):"not played yet"}</span>`
-:html`<span class="mono i1">${all?"Every half is green. Replay any of them.":"Tap a half to pick a match"}</span>`;
+:html`<span class="mono i1">${all?"Every matchup is won. Replay any of them.":"Tap 1st or 2nd to pick a match"}</span>`;
 var random=function(){var pk=C.pickUnbeaten(s,hs);if(pk)nav.fight(pk);};
 return html`<div class="scr cx c7" data-b="c7"><${Pt.Sprite}/><div class="frame">
     <${Pt.Hdr} sub="Every matchup, both turn orders" title="The field" onBack=${function(){p.from==="sel"?nav.toSel():nav.go("c6");}}/>
-    <div class="vw"><div class="bar2" data-b="field-bar"><span class="mono i1">${all?"Campaign cleared · ":""}${camp.green} of ${camp.total} green</span><span class="tr"><i style=${"transform:scaleX(" + frac.toFixed(3)+ ")"}></i></span></div>
+    <div class="vw"><div class="bar2" data-b="field-bar"><span class="mono i1">${all?"Campaign cleared · ":""}${camp.green} of ${camp.total} won</span><span class="tr"><i style=${"transform:scaleX(" + frac.toFixed(3)+ ")"}></i></span></div>
       <div class="fsc" ref=${sc} data-b="field"><div class="fld" style=${cols}>${grid}</div></div>
       <div class="fsel" data-b="field-pick">${line}</div>
       <div class="hub"><button class=${"btn sec" +(camp.open.length?"":" dis")} disabled=${!camp.open.length} data-tap=${camp.open.length?"":undefined} data-b="field-random" onClick=${random}>Random unbeaten</button>

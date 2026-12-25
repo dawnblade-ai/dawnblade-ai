@@ -28,6 +28,8 @@ var CC=function(){return root.DawnCircuit;};
 var CV=function(){return root.DawnUICircuitView;};
 function Ico(p){return F().Ico(p);}
 var bg=function(url){return url?"background-image:url(" + url + ")":"";};
+
+var second=function(h){var m= /, (Between Worlds)$/.exec(h.n||"");return m?m[1]:"";};
 function label(h){return h.k==="viseraibw"|| /Between Worlds/.test(h.n)?"Viserai BW":F().firstName(h.n);}
 function wl(c){return c.w + "–" + c.l +(c.d?"–" + c.d:"");}
 
@@ -79,13 +81,14 @@ var tap=function(k){if(s.step==="hero")set({hero:k,step:"foe"});else set({foe:k}
 var cell=function(k,first){var c=field[C?C.cellKey(s.hero,k,first):""];return !!(c&&c.w > 0);};
 var random=function(){var pk=C&&store?C.pickUnbeaten(store,heroes):null;if(pk)p.onFight(pk);};
 var nm=function(k){return label(cat.byKey(k)||{k:k,n:k});};
+var name=function(k){var h=cat.byKey(k)||{k:k,n:k};return second(h)?html`<b class="two">${F().firstName(h.n)}<small>${second(h)}</small></b>`:html`<b>${nm(k)}</b>`;};
 return html`<div class="scr sel" data-b="select" data-step=${s.step}><div class="frame">
     <div class="vs" data-b="vs">
       <button class=${"side me" +(s.step==="hero"?" live":"")} data-tap data-b="vs-me" aria-label=${"Your hero: " + nm(s.hero)+ ". Tap to change"} onClick=${function(){set({step:"hero"});}}>
-        <span class="por hero" style=${bg(cat.art(s.hero))}></span><span class="nm"><span class="lab">You</span><b>${nm(s.hero)}</b></span></button>
+        <span class="por hero" style=${bg(cat.art(s.hero))}></span><span class="nm"><span class="lab">You</span>${name(s.hero)}</span></button>
       <span class="v">vs</span>
       <button class=${"side foe" +(s.step==="foe"?" live":"")} data-tap data-b="vs-foe" aria-label=${"Your opponent: " + nm(s.foe)+ ". Tap to change"} onClick=${function(){set({step:"foe"});}}>
-        <span class="nm"><span class="lab">Foe</span><b>${nm(s.foe)}</b></span><span class="por hero" style=${bg(cat.art(s.foe))}></span></button>
+        <span class="nm"><span class="lab">Foe</span>${name(s.foe)}</span><span class="por hero" style=${bg(cat.art(s.foe))}></span></button>
     </div>
     <div class="ask"><span class="lab" data-b="sel-ask">${s.step==="hero"?"Pick your hero":"Pick your opponent"}</span>
       ${camp?html`<button class="lab cp" data-tap data-b="sel-field" aria-label=${"Matchups won: " + camp.green + " of " + camp.total + ", each pairing going first and going second. Opens the field"} onClick=${p.onField}>Matchups won ${camp.green} of ${camp.total} ›</button>`:null}</div>
@@ -94,13 +97,13 @@ return html`<div class="scr sel" data-b="select" data-step=${s.step}><div class=
 var on=s.step==="hero"?h.k===s.hero:h.k===s.foe,mark=null;
 if(camp&&s.step==="hero"){
 var c=camp.hero[h.k]||{green:0,total:1},pct=Math.round(100 * c.green / Math.max(1,c.total));
-mark=html`<span class=${"bar" +(c.green===c.total?" full":"")} role="img" aria-label=${c.green + " of " + c.total + " halves won"}><i style=${"width:" + pct + "%"}></i></span>`;
+mark=html`<span class=${"bar" +(c.green===c.total?" full":"")} role="img" aria-label=${c.green + " of " + c.total + " matchups won"}><i style=${"width:" + pct + "%"}></i></span>`;
 }else if(camp){
 var a=cell(h.k,true),b=cell(h.k,false);
 mark=html`<span class="halves" role="img" aria-label=${"Going first " +(a?"won":"not won")+ ", going second " +(b?"won":"not won")}><i class=${a?"g":""}></i><i class=${b?"g":""}></i></span>`;
 }
 return html`<button class=${"pt hero" +(on?" on " +(s.step==="hero"?"me":"foe"):"")} data-tap data-b=${"sel-" + h.k} aria-label=${h.n} aria-pressed=${on?"true":"false"}
-          style=${bg(cat.art(h.k))} onClick=${function(){tap(h.k);}}><span class="tn">${label(h)}</span>${mark}</button>`;
+          style=${bg(cat.art(h.k))} onClick=${function(){tap(h.k);}}><span class="tn">${second(h)?html`${F().firstName(h.n)}<small>${second(h)}</small>`:label(h)}</span>${mark}</button>`;
 })}
     </div>
     <div class="order">

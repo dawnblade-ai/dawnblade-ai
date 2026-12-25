@@ -15549,3 +15549,17 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
   somebody else wrote: ask `getComputedStyle`, not the file you are in.
 - **A tip may be cut, not moved, when there is no room.** W3 left part of the attack under the tip on a 548 px phone because no place was free. Half the words was the answer, with the whole one tap away.
 - **A drive that rebuilds `min/` undoes a sabotage made in `min/`.** Break the source.
+
+## Plain words (2026-12-25, v9.21, W6; `test/plainwords.test.js`, `ui/app.js` `holdFlow`)
+
+- **A question is read by the person who knows the least.** The prompt titles grew one card at a time, each written by whoever had just read the rule: "rider", "resolves", "(CR 1.4.5a)", "the card does not say at
+  random". Each was true and none was a question a new player could answer. Read them as ONE list: a census of every prompt raised in a run of chaos games is a page long and shows the voice at once.
+- **"You don't have to." is the most useful line on an optional sheet.** `MAY` in `effects.js` is that line, once, so forty sheets say it the same way.
+- **A price has a verb.** One pay sheet served resources, a destroyed card, a counter and a tapped hero, and drew coins for all four with PAY on the button. The label comes from what the engine will take (`destroyUid`,
+  `tapHero`, `spendCtr`), never from the title.
+- **Test pins on wording are the price of plain words.** Eleven drills matched the old phrases, and `tools/selfplay.js` COUNTED by them (a counter that finds nothing reports 0 and stays green). Grep `tools/` for a phrase, not only `test/`.
+- **A drive that is always red hides a real one.** Flow F3 and F8 were red for twenty handoffs on mockups nobody had redrawn, circuit C6 for four px of a name that wrapped. All three were an hour's work, and the first
+  green run is worth more than the pixels.
+- **One Escape, and the browser's order decides.** The sheets with an Escape of their own call `preventDefault`; the app's listener looks a tick later, so it never presses twice. "Nearest" is the reader, a scrim, then
+  the LAST Back in the page (a sheet lies after the screen it covers).
+- **A hit area can grow without moving anything:** `::after` with negative insets, over its neighbours by `z-index`, measured with `elementFromPoint` down the line (`tools/ui-flow-drive.js --only select`).

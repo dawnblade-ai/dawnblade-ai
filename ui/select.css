@@ -31,7 +31,11 @@
 .stage.fl .sel .vs .nm b{font:800 clamp(17px,4.7vw,20px)/22px var(--f-display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fl .sel .vs .v{flex:none;font:800 18px/18px var(--f-display);color:var(--brass-hi);text-transform:uppercase}
 .stage.fl .sel .ask{flex:none;display:flex;justify-content:space-between;padding:6px var(--gut) 6px}
-.stage.fl .sel .ask .cp{color:var(--won)}
+.stage.fl .sel .ask .cp{color:var(--won);position:relative;z-index:1}
+.stage.fl .sel .ask .cp::after{content:"";position:absolute;inset:-14px -10px -16px}   /* J235: 44 px to tap; the portrait under it gives up its top 10 */
+.stage.fl .sel .tn small,.stage.fl .sel .nm small{display:block;font:700 13px/13px var(--f-display);letter-spacing:.02em;text-transform:none;color:var(--ink-1)}
+.stage.fl .sel .nm b.two{line-height:19px}
+.stage.fl .sel .tn small{white-space:normal}
 .stage.fl .sel .grid{flex:1;min-height:0;display:grid;gap:6px;padding:0 var(--gut);align-content:center}
 .stage.fl .sel .pt{position:relative;min-width:44px;min-height:44px;border-radius:10px;overflow:hidden;background-color:#26343a;background-size:auto 208%;background-position:50% 21%;
   box-shadow:var(--e1),inset 0 0 0 1px rgba(255,255,255,.08)}

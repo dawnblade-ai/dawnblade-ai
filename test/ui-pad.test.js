@@ -165,9 +165,9 @@ test("the chips come from the Circuit's own tallies: Saved always for a recorded
   let st = CIRCUIT.empty("dev");
   const rec = (id, result) => { const r = CIRCUIT.record(st, {id, kind: "ai", me: "iyslander", foe: "viserai", result, how: "life", turns: 6, life: [7, 0], first: 0, level: "sharp"}, [{k: "iyslander"}, {k: "viserai"}]); st = r.store; };
   rec("a", "w");
-  assert.deepEqual(PAD.chips({kind: "ai", store: st}, CIRCUIT).map(c => c.t), ["Saved to your record", "1–0 on this phone"]);
+  assert.deepEqual(PAD.chips({kind: "ai", store: st}, CIRCUIT).map(c => c.t), ["Saved to your record", "1–0 so far"]);
   rec("b", "w"); rec("c", "l"); rec("d", "w"); rec("e", "w");
-  assert.deepEqual(PAD.chips({kind: "ai", store: st}, CIRCUIT).map(c => c.t), ["Saved to your record", "4–1 on this phone", "2 wins in a row"]);
+  assert.deepEqual(PAD.chips({kind: "ai", store: st}, CIRCUIT).map(c => c.t), ["Saved to your record", "4–1 so far", "2 wins in a row"]);
   assert.deepEqual(PAD.chips(null, CIRCUIT), [], "nothing recorded, nothing said");
   assert.deepEqual(PAD.chips({kind: "none"}, CIRCUIT), []);
   assert.deepEqual(PAD.chips({kind: "ranked", ranked: {state: "wait"}, store: st}, CIRCUIT), [], "a ranked game is saved when the server's numbers arrive");

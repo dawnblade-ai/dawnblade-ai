@@ -124,7 +124,7 @@
 
 .pill{position:absolute;left:var(--gut);top:5px;height:18px;display:flex;align-items:center;padding:0 8px;border-radius:9px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-1);white-space:nowrap}
 
-.centre:has(.gatag) .pill .stp{display:none}
+.centre:has(.atk:not(.anchor)) .pill .stp{display:none}
 .pill.hot{color:var(--brass-hi);box-shadow:inset 0 0 0 1px rgba(242,198,110,.45)}
 .centre .ask{position:absolute;left:var(--gut);top:2px;font:800 20px/22px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0);text-shadow:0 2px 0 rgba(0,0,0,.6);white-space:nowrap}
 

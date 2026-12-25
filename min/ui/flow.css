@@ -584,7 +584,6 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 .stage.fl .f3 .pk .dk-l{gap:10px}
 .stage.fl .f3 .pk .dk-l .lab:first-child{flex:none}
 .stage.fl .f3 .pk .dk-l .lab:last-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}
-.stage.fl .f3 .pk .dk-l .lab:last-child::before{content:"\00b7\00a0"}
 
 @media (min-height:690px){.stage.fl .f3 .pk .dstrip{height:140px;gap:10px}.stage.fl .f3 .pk .dstrip .cd{--w:84px}}
 

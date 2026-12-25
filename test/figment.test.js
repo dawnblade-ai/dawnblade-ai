@@ -143,7 +143,7 @@ test("the readers: the passive builds off Prism's line; the search puts a figmen
   assert.equal(b.soulNamedTrig && b.soulNamedTrig.named, "Herald");
   assert.deepEqual(b.soulNamedTrig.ops, [["pickPrompt", {zone: "deck", to: "arena", filter: {ty: "figment"},
     min: 0, max: 1, shuffleAfter: true, title: "Search your deck?",
-    hint: "Optional — choose none to decline. Your deck is shuffled either way."}]]);
+    hint: "You don't have to. Your deck is shuffled either way."}]]);
   const vis = (db.byName["viserai between worlds"] || [])[0];
   assert.equal(BD.heroAbilities(vis, vis.name).soulNamedTrig, null, "a hero who prints no such line has the trigger");
   assert.equal(P.classifyClause("you may search your deck for a figment, put it into your graveyard, then shuffle"), null,

@@ -47,7 +47,7 @@ const SP = require("../tools/selfplay.js");
 const TAPPED = "Bravo — hero power: Bravo, Flattering Showman taps to pay — "
              + "tapped until their own untap step (CR 4.4.3d).";
 const UNTAP  = "(d) Bravo, Flattering Showman untaps.";
-const POWER  = "Kayo tapped to power Turn to Mindfire — the rider resolves.";
+const POWER  = "Kayo tapped for Turn to Mindfire — the effect happens.";
 /* THE THIRD ROUTE (v4.47) — an ARENA permanent's own `{t}`, which was
    charged on NEITHER board until that version. Verbatim from a driven
    game; it is deliberately a DIFFERENT sentence from the hero's, because

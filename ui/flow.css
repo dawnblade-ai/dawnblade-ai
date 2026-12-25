@@ -584,7 +584,6 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 .stage.fl .f3 .pk .dk-l{gap:10px}
 .stage.fl .f3 .pk .dk-l .lab:first-child{flex:none}
 .stage.fl .f3 .pk .dk-l .lab:last-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}
-.stage.fl .f3 .pk .dk-l .lab:last-child::before{content:"\00b7\00a0"}
 /* THE DECK ON A TALLER PHONE (V8): the strip stood 56 px wide over 200 px of nothing; the cards take the room (one row at 84 px, then two) */
 @media (min-height:690px){.stage.fl .f3 .pk .dstrip{height:140px;gap:10px}.stage.fl .f3 .pk .dstrip .cd{--w:84px}}
 /* two rows share the room between the labels (366 px down a sheet that stands 92 down the stage) and SIT DOWN's 88 px: 84 px wide where it is there, less from a Home Screen icon */

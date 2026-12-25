@@ -1,3 +1,15 @@
+## v9.21 — plain words
+
+The last walk through the game before strangers see it. No rule, card or decision of the computer changed.
+
+- **Every question is in plain words.** The sheets that ask you something used to talk like a judge: "pay for the rider", "resolves", a rules number. They now ask what a new player would ask: "Pay 1 for the extra effect?", "Destroy Beaten Trackers?", "What do you attack?". When you may say no, the sheet says "You don't have to."
+- **The buttons say what happens.** A price that is not resources has its own words: Destroy it or Keep it, Tap your hero or No thanks. Coins are drawn only when you pay with them, and the line above the buttons is pink only when it is what stops you.
+- **The name of the asking card fits.** Long names such as Condemn to Slaughter stay on one line beside "Your choice", and a long choice is read as a sentence and answered "Do it".
+- **Escape goes back** (J234). On a computer it closes the sideboard, leaves the sit-down, and steps back through every screen before a match, one step at a time. It never leaves a table.
+- **"Matchups won" is easy to tap** (J235): a thumb's worth of room around the small line on the hero pick.
+- **"Viserai BW" is explained.** The second Viserai now reads "Viserai, Between Worlds" on two lines wherever there is room.
+- **Small things.** The game says "this device" and not "this phone"; the Circuit says "matchups won" and not "halves green"; the opponent pick no longer counts steps; the "Attack" marker keeps clear of the attacking card on a tall phone.
+
 ## v9.20 — room to breathe
 
 From your Blaze game (J233), a slow walk through the last four releases, and the screens nobody had laid out for a computer. No rule, card or decision of the computer changed.

@@ -202,7 +202,7 @@ test("UNFUSED: the rider does not fire, and the feed says why", {skip}, () => {
      whether the feed explains itself or not, and a feed that says "nothing
      matching happened this way" about a card that was simply not fused is
      a riddle in the one place the player learns. */
-  assert.ok(n.feed.some(l => /Ice Eternal was not fused — its rider does not fire/.test(l)));
+  assert.ok(n.feed.some(l => /Ice Eternal was not fused — its extra effect does not happen/.test(l)));
 });
 
 test("cancelling the payment FORGETS X — the next play is asked again", {skip}, () => {

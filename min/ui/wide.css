@@ -55,6 +55,7 @@ html[data-band] .stage.fl .f1 .tag{display:block}
 .stage.fl .sel .vs{width:min(100%,760px);margin:0 auto;height:92px;padding-top:18px}
 .stage.fl .sel .vs .side{padding:0 12px;gap:12px}
 .stage.fl .sel .vs .nm b{font-size:24px;line-height:26px}
+.stage.fl .sel .vs .nm b.two{font-size:20px;line-height:20px}
 .stage.fl .sel .grid{gap:10px;grid-template-columns:repeat(9,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,270px))!important}
 .stage.fl .sel .pt{background-size:auto 218%;background-position:50% 23%}
 .stage.fl .sel .pt .tn{font-size:18px;line-height:18px;left:8px;bottom:12px}

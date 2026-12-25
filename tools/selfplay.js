@@ -198,7 +198,7 @@ function play(g, limit, opts){
            41 of those taps were an EQUIPMENT ability tapping the hero.
 
            THREE ROUTES, ONE EVENT. The activation charges it at `execute`,
-           the `pay` sheet charges it through `payVerb` ("tapped to power"),
+           the `pay` sheet charges it through `payVerb` ("tapped for"),
            and v4.47 added the ARENA permanent's own `{t}` — the same cost
            verb one zone over, and it was charged on neither board until
            that version. All three phrases are the engine's own (v3.81) and
@@ -212,7 +212,7 @@ function play(g, limit, opts){
            route is DRIVEN by `test/arenaability.test.js` instead. The
            counter still spells it, because a counter that cannot see its
            event is the defect this block was rewritten to remove. */
-        if(/to pay — tapped until|tapped to power|taps it to pay/.test(line))
+        if(/to pay — tapped until|tapped for |taps it to pay/.test(line))
           events.push(["tap", line]);
         /* AN ALLY EVENT, NOT THE WORD "ally" (v4.46). This read
            `/ally|allies/i` over the feed and therefore counted, measured
@@ -477,7 +477,7 @@ function play(g, limit, opts){
            narrowed to the accept half would print a 0 that is about the
            POLICY rather than about the route (v4.29). The two phrases are
            `prompts.payVerb`'s own and are pinned against it (v3.81). */
-        if(/ destroyed .+ — the rider resolves\.| rather than destroy it\./.test(line))
+        if(/ destroyed .+ — the effect happens\.| rather than destroy it\./.test(line))
           events.push(["destroycost", line]);
         /* v4.53 — a DEFENDER RAISED. The line is `applyDefMod`'s own, the
            one body both walls' +{d} and -{d} land through, so this counts

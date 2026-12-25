@@ -39,7 +39,7 @@ back:function(){return{t:"promptTakeBack"};},
 move:function(i,d){return{t:"promptMove",i:i,dir:d};}
 };
 
-var plain=function(s){return String(s==null?"":s).replace(/\s+[—-]\s+(ability|hero power)$/i,"");};
+var plain=function(s){return String(s==null?"":s).replace(/\s+[—-]\s+(ability|hero power|crush)$/i,"").replace(/'s hero ability$/i,"");};
 var upper=function(s){return String(s==null?"":s).toUpperCase();};
 var has=function(n){return n !=null&&n !==""&&!isNaN(+n);};
 
@@ -145,7 +145,10 @@ why:o.why?upper(o.why):(o.disabled?"NOT AVAILABLE":""),
 actions:(!o.disabled&&!o.why)?[ACT.choose(i)]:[]};
 });
 if(opts.length===1&&p.optional){
-m.primary=btn(upper(opts[0].label||"DO IT"),[ACT.choose(0),ACT.confirm()],true);
+
+var one=String(opts[0].label||""),long=one.length > 24;
+m.primary=btn(long||!one?"DO IT":upper(one),[ACT.choose(0),ACT.confirm()],true);
+if(long)m.hint=one.charAt(0).toUpperCase()+ one.slice(1).replace(/\.$/,"")+ ". " +(m.hint||"");
 m.items=[];
 }else{
 m.primary=btn("CHOOSE",[ACT.confirm()],ready);
@@ -157,9 +160,13 @@ else if(p.tag==="pay"){
 m.layout="pay";
 var short=Math.max(0,(p.cost||0)-(p.avail||0));
 m.pay={cost:p.cost||0,avail:p.avail||0,short:short,exactPitch:!!p.exactPitch};
-m.primary=btn(p.cost?"PAY " + p.cost:"PAY",[ACT.choose("pay"),ACT.confirm()],short===0);
-m.reason=short?"NEEDS " + short + " MORE":"YOU CAN REACH " +(p.avail||0);
-m.secondary=btn("DON'T PAY",[ACT.choose("decline"),ACT.confirm()],true);
+
+var does=p.cost?null:p.destroyUid !=null?["DESTROY IT","KEEP IT"]:p.spendCtr?["TAKE THE COUNTER","KEEP IT"]:p.tapHero?["TAP YOUR HERO","NO THANKS"]:null;
+m.pay.price=!!p.cost;
+m.primary=btn(does?does[0]:p.cost?"PAY " + p.cost:"PAY",[ACT.choose("pay"),ACT.confirm()],short===0);
+m.reason=!p.cost?"":short?"NEEDS " + short + " MORE":"YOU CAN PAY UP TO " +(p.avail||0);
+m.short=short > 0;
+m.secondary=btn(does?does[1]:"DON'T PAY",[ACT.choose("decline"),ACT.confirm()],true);
 }
 else if(p.tag==="soak"){
 m.layout="soak";
@@ -285,10 +292,11 @@ return html`<span class="sh-dcard" data-b=${"drawn-" + it.i}><${Thumb} card=${it
 return html`<button type="button" class=${"sh-mode" +(it.selected?" on":"")+(it.enabled?"":" off")} data-b=${"mode-" + it.i} aria-pressed=${it.selected?"true":"false"} aria-disabled=${it.enabled?"false":"true"} onClick=${function(){tap(it);}}>
         <span class="sh-radio"></span><span class="sh-modetx"><b><${Glyphs} s=${it.label}/></b>${it.text?html`<small><${Glyphs} s=${it.text}/></small>`:null}${it.why?html`<em class="sh-why">${it.why}</em>`:null}</span></button>`;
 })}</div>`;
+if(m.layout==="pay"&&!m.pay.price)return null;
 if(m.layout==="pay")
 return html`<div class="sh-pay"><div class="sh-coins" aria-label=${"cost " + m.pay.cost}>${Array.from({length:Math.min(m.pay.cost,8)}).map(function(_,i){
 return html`<span class=${"sh-coin" +(i < m.pay.avail?" have":"")}></span>`;
-})}</div><div class="sh-paytx">${m.pay.exactPitch?"Pitch exactly this much.":"Pitched from your hand if you are short."}</div></div>`;
+})}</div><div class="sh-paytx">${m.pay.exactPitch?"Pitches only as many cards as it takes.":"Cards are pitched from your hand if you need them."}</div></div>`;
 if(m.layout==="soak")
 return html`<div class="sh-rows">${m.items.map(function(it){
 return html`<button type="button" class=${"sh-row" +(it.selected?" on":"")+(it.enabled?"":" off")} data-b=${"soak-" + it.i} aria-pressed=${it.selected?"true":"false"} aria-disabled=${it.enabled?"false":"true"} onClick=${function(){tap(it);}}>
@@ -343,8 +351,8 @@ return html`<div class="sh-wrap" data-b="prompt" ref=${wrap}>
       <div class="sh-ask">
         ${srcCard||m.source.name?html`<div class="sh-src" data-b="source"><${Thumb} card=${srcCard} name=${m.source.name}/></div>`:null}
         <div class="sh-asktx">
-          ${m.source.name?html`<div class="sh-by"><span>ASKED BY</span><i class="sh-who">${m.source.name}</i><b class=${"sh-chip" +(m.tag==="reveal"?" look":m.waiting?" wait":"")}>${m.chip}</b></div>`:html`<div class="sh-by"><b class="sh-chip wait">${m.chip}</b></div>`}
-          <h2 class="sh-title">${m.title}</h2>
+          ${m.source.name?html`<div class="sh-by" aria-label=${"Asked by " + m.source.name}><i class="sh-who">${m.source.name}</i><b class=${"sh-chip" +(m.tag==="reveal"?" look":m.waiting?" wait":"")}>${m.chip}</b></div>`:html`<div class="sh-by"><b class="sh-chip wait">${m.chip}</b></div>`}
+          <h2 class="sh-title"><${Glyphs} s=${m.title}/></h2>
           ${m.hint?html`<p class="sh-hint"><${Glyphs} s=${m.hint}/></p>`:null}
         </div>
       </div>
@@ -354,7 +362,7 @@ return html`<div class="sh-wrap" data-b="prompt" ref=${wrap}>
       ${m.waiting?null:html`<div class="sh-body" data-b="body"><${Body} m=${m} tap=${tap} go=${go}/></div>`}
       ${m.waiting?null:html`<div class="sh-foot" data-b="foot">
         ${props.coach||null}
-        ${m.reason?html`<div class="sh-reason" data-b="reason">${m.reason}</div>`:null}
+        ${m.reason?html`<div class=${"sh-reason" +(m.short?" bad":"")} data-b="reason">${m.reason}</div>`:null}
         <div class="sh-btns">
           ${m.secondary?html`<${Btn} b=${m.secondary} cls="sec" name="secondary" onGo=${go}/>`:null}
           <${Btn} b=${m.primary} cls="primary" name="primary" onGo=${go}/>

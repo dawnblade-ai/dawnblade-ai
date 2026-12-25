@@ -300,7 +300,7 @@ var heroes=catalog.list(),cur=p.current;
 var info=peek?catalog.info(peek):null;
 var title=p.mode==="foe"?"Choose your opponent":"Choose your hero";
 return html`<div class="scr f3" data-b="heroes"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${p.mode==="foe"?"Step 3 of 3":"Step 2 of 3"}</span>${title}</h1>${p.fixedFoe&&catalog.byKey(p.fixedFoe)?html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>`:null}</div>
+    <div class="hdr"><h1><span class="sub">${p.mode==="foe"?"Across the table":"Your side of the table"}</span>${title}</h1>${p.fixedFoe&&catalog.byKey(p.fixedFoe)?html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>`:null}</div>
     ${p.online?html`<div class="fr" data-b="fr"><div class="seg two" role="radiogroup" aria-label="Kind of table">${[["friendly","Friendly"],["ranked","Ranked"]].map(function(x){
 var on=(p.ranked?"ranked":"friendly")===x[0];
 return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"false"} data-tap data-b=${"seg-" + x[0]} onClick=${function(){p.onRanked(x[0]==="ranked");}}>${x[1]}</button>`;})}</div>
@@ -308,9 +308,9 @@ return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"f
     <div class=${"grid sc"} style=${(peek?"pointer-events:none;":"")+(p.online?"top:150px":"")} data-b="grid"
         onScroll=${function(e){var g=e.currentTarget,end=g.scrollTop + g.clientHeight >=g.scrollHeight - 6;if(end !==atEnd)setEnd(end);}}>
       ${heroes.map(function(h){
-var label=h.k==="viserai_bw"|| /Between Worlds/.test(h.n)?"Viserai BW":firstName(h.n);
+var second= /, (Between Worlds)$/.exec(h.n||"");
 return html`<button class=${"tile hero" +(h.k===cur?" last":"")} aria-label=${h.n} data-tap data-b=${"tile-" + h.k} style=${bg(catalog.art(h.k))} onClick=${function(){setPeek(h.k);}}>
-          <span class="tn">${label}</span><span class="tc">${h.cls||""}</span>${CP()?CP().tilePips(h.k):null}${h.k===cur?html`<span class="lastdot">Last</span>`:null}</button>`;
+          <span class="tn">${firstName(h.n)}</span><span class="tc">${second?second[1]:h.cls||""}</span>${CP()?CP().tilePips(h.k):null}${h.k===cur?html`<span class="lastdot">Last</span>`:null}</button>`;
 })}<i class="pad"></i>
     </div>
     ${peek?null:html`<div class=${"gfade" +(atEnd?" end":"")} aria-hidden="true" data-b="gfade"><span class="lab">${heroes.length} heroes</span></div>`}

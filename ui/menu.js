@@ -139,7 +139,7 @@ function Menu(p){
     ${view === "full" ? html`<${root.DawnUIFull.Steps} table=${table} net=${net} backup=${function(){ var S = root.DawnUISelect; return !!(S && root.DawnUIBackup) && S.backup() !== false; }} onClose=${p.onClose}/>` : null}
     ${view === "report" ? html`<div class="sheet mn" data-b="report-sheet">
       <div class="mh"><h2>Report a problem</h2><span class="chip br">JUDGE!!</span></div>
-      <div class="rp"><p>${sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : (table ? "Tell the judge what looked wrong. The whole board and the game so far go with your note." : "Tell the judge what looked wrong. This screen and your phone\u2019s size go with your note.")}</p>
+      <div class="rp"><p>${sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : (table ? "Tell the judge what looked wrong. The whole board and the game so far go with your note." : "Tell the judge what looked wrong. This screen and its size go with your note.")}</p>
         <div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules", "ai", "screen", "other"].map(function(k){ return html`<button class=${kind === k ? "on" : ""} role="radio" aria-checked=${kind === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"kind-" + k} onClick=${function(){ setKind(kind === k ? null : k); }}>${KIND_LABEL[k]}</button>`; })}</div>
         <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending === "sent" || sending === "sending"} placeholder="What looked wrong?" value=${text} onInput=${function(e){ setText(e.target.value); }} onFocus=${function(e){ var t = e.target; root.setTimeout(function(){ t.scrollIntoView({block: "nearest"}); }, 350); }}></textarea>
         <div class="meta"><span class=${"lab" + (sending === "sent" ? " ok" : sending === "failed" ? " bad" : "")} data-b="report-msg" role="status">${msg || (table ? "The board is attached" : "The screen is attached")}</span></div></div>
@@ -166,7 +166,7 @@ function nameWords(e){
   if(!e) return "The name could not be saved just now. Try again.";
   if(e.why === "name") return NAME_WHY[e.reason] || NAME_WHY.chars;
   if(e.why === "name-taken") return "Another player already has that name \u2014 pick another.";
-  if(e.why === "identity") return "The server did not accept this phone\u2019s sign-in just now. Try again in a moment.";
+  if(e.why === "identity") return "The server did not accept this device\u2019s sign-in just now. Try again in a moment.";
   return "The server is not answering right now. Check your connection and try again.";
 }
 function NameAsk(p){

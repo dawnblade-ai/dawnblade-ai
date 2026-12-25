@@ -150,7 +150,7 @@ test("driven: a Light card goes to the soul AND draws", {skip}, () => {
     "the chosen card is in the soul");
   assert.deepEqual(g.sides[0].hand.map(c => c.name).sort(), ["Drawn", "Kept Card"],
     "…and the rider drew one back");
-  assert.match(said(g), /is light — the rider fires/i);
+  assert.match(said(g), /is light — the extra effect happens/i);
 });
 
 test("driven: a non-Light card goes to the soul and draws NOTHING", {skip}, () => {
@@ -159,7 +159,7 @@ test("driven: a non-Light card goes to the soul and draws NOTHING", {skip}, () =
     "the put is unconditional — only the DRAW is gated");
   assert.deepEqual(g.sides[0].hand.map(c => c.name), ["Kept Card"], "no card drawn");
   assert.equal(g.sides[0].deck.length, 1, "…and the deck is untouched");
-  assert.match(said(g), /is not light — no rider/i);
+  assert.match(said(g), /is not light — no extra effect/i);
 });
 
 test("driven: an empty hand puts nothing and draws nothing", {skip}, () => {

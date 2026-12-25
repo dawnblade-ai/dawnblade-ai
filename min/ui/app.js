@@ -195,8 +195,15 @@ const d=r.document,b=d&&d.querySelector('.scr [aria-label="Back"]');
 if(b&&!b.disabled)b.click();
 r.setTimeout(sync,0);
 };
-r.addEventListener("popstate",pop);
-return{sync,off:()=> r.removeEventListener("popstate",pop)};
+
+
+const esc=e=>{if(e.key !=="Escape"||e.repeat)return;const d=r.document,on=d.activeElement;
+if(on&& /^(INPUT|TEXTAREA)$/.test(on.tagName))return on.blur();
+r.setTimeout(()=>{if(e.defaultPrevented||f.screen()==="table")return;
+const b=d.querySelector('.scr [data-b="reader"]')||d.querySelector('.scr [data-b="scrim"]')||[...d.querySelectorAll('.scr [aria-label="Back"]')].pop();
+if(b&&!b.disabled)b.click();},0);};
+r.addEventListener("popstate",pop);r.addEventListener("keydown",esc);
+return{sync,off:()=>{r.removeEventListener("popstate",pop);r.removeEventListener("keydown",esc);}};
 }
 
 

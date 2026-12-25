@@ -482,7 +482,7 @@ function makeEffects(ctx){
         tag: "pay", side: seat, src: card.name, cost: 0, avail: 0,
         ops: cr.ops, spendCtr: {uid, kind: cr.kind, n: cr.n},
         title: `Crank ${card.name}?`,
-        hint: `Remove a ${cr.kind} counter for an action point — or keep it, and the ${card.name} survives another turn.`}];
+        hint: `Take a ${cr.kind} counter off it and gain an action point. Keep the counter, and it stays a turn longer.`}];
     return n;
   }
 
@@ -600,7 +600,7 @@ function makeEffects(ctx){
     let n = {...s, promptQ: [...(s.promptQ || []), {
       tag: "pick", side: seat, src, zone: "hand", to: "grave", min: want, max: want,
       title: want === 1 ? "Discard a card" : "Discard " + want + " cards",
-      hint: src + " — the card does not say at random, so which one is the discarder's call.",
+      hint: want === 1 ? "The choice is yours." : "The choice of cards is yours.",
       discard: {by: actorOf(s), self: !!self, rest: rest || [], conds: [], costRider: null}}]};
     n._discDeferred = (n._discDeferred || 0) + 1;
     /* THE LINE DOES NOT OPEN "<src>:" — that form is the payoff's own, and
@@ -1606,8 +1606,8 @@ function makeEffects(ctx){
         n.promptQ = [...(n.promptQ||[]), {
           tag:"pay", side:1-actorOf(n), src:srcName, cost:v,
           ops:[], elseOps: op[2] || [],
-          title:`Pay ${v} or ${srcName.toLowerCase()} bites`,
-          hint:`${srcName}: pay ${v}, or take what it prints. Pitching is on demand.`}];
+          title:`Pay ${v} to stop ${srcName}?`,
+          hint:"Unless it is paid, the effect printed on the card happens."}];
       }
       /* The mirror of `foeDiscard`, for a payload resolving at the asked
          side's own actor. With a real choice the discarder is ASKED (v4.81,
@@ -1717,7 +1717,7 @@ function makeEffects(ctx){
         n = {...n, promptQ: [...(n.promptQ || []), {
           tag: "pick", side: 1 - actorOf(n), src: srcName, zone: "hand", to: "deckTop", min: 1, max: 1,
           title: "Put a card from hand on top of the deck",
-          hint: srcName + " — the card does not say at random, so which one goes back is its owner's call."}]};
+          hint: "The choice is yours. It is the next card drawn."}]};
         n = L(n, `${sv(foe(n), "choose")} a card to put back on top of the deck for ${srcName}.`);
       }
       /* PUT ON TOP (P5g3): on an empty deck it is the top. Driven in test/cr8c.test.js.
@@ -2049,7 +2049,7 @@ function makeEffects(ctx){
         n = {...n, promptQ: [...(n.promptQ || []), {
           tag: "pick", side: 1 - actorOf(n), src: srcName, zone: "hand", to: "banish", min: want, max: want,
           title: want === 1 ? "Banish a card from hand" : "Banish " + want + " cards from hand",
-          hint: srcName + " — the card does not say at random, so which one is the banisher's call."}]};
+          hint: want === 1 ? "The choice is yours." : "The choice of cards is yours."}]};
         n = L(n, `${sv(foe(n), "choose")} ${want === 1 ? "a card" : want + " cards"} to banish for ${srcName}.`);
       }
       /* BANISH (P5g3): into the OWNER's banished zone. Driven in test/cr8c.test.js.
@@ -2777,8 +2777,8 @@ function makeEffects(ctx){
         n.promptQ = [...(n.promptQ||[]), {
           tag:"modal", side:actorOf(n), src:srcName, optional:true,
           options:[{label: spec.label || "Do it", ops: spec.ops}],
-          title: spec.title || `${srcName} — take it?`,
-          hint: spec.hint || "Optional. Decline and nothing resolves."}];
+          title: spec.title || "Use the extra effect?",
+          hint: spec.hint || MAY}];
       }
       /* A MANDATORY CHOICE BETWEEN PRINTED MODES, QUEUED FROM AN EFFECT
          (v4.82) — Stroke of Foresight's "on the top OR bottom of your
@@ -2909,8 +2909,8 @@ function makeEffects(ctx){
         if(!act(n).hand.length){ n = L(n, `${srcName}: ${sp(act(n))} hand is empty — nothing to reload.`); return; }
         n.promptQ = [...(n.promptQ||[]), {tag:"pick", side:actorOf(n), src:srcName,
           zone:"hand", to:"arsenal", min:0, max:1,
-          title:"Reload — put a card face-down into your arsenal?",
-          hint:"Optional — choose none to decline."}];
+          title:"Reload: put a card face down into your arsenal?",
+          hint:MAY}];
       }
       /* RULING: the card flips and BECOMES Inner Chi, returning to hand
          instead of the graveyard. Inner Chi is a real database card. */
@@ -3733,8 +3733,8 @@ function makeEffects(ctx){
           ctrStamp:Object.assign({kind, n:amt, label},
                                  spec.wipeEnd ? {wipeEnd:true} : {},
                                  spec.then    ? {then:spec.then} : {}),
-          title:`Where do the ${label} counters go?`,
-          hint:`${many ? amt + " counters" : "One counter"} — choose which permanent takes ${many ? "them" : "it"}.`}];
+          title:`Which card gets the ${label} ${many ? "counters" : "counter"}?`,
+          hint:many ? `All ${amt} go on the same card.` : "It goes on one card in play."}];
       }
       /* `rot` AND `fra` ARE GONE (v3.09). Both were side counters standing
          in for a printed `Generic Token - Aura`, and each was read in
@@ -3812,8 +3812,8 @@ function makeEffects(ctx){
           const dmg = ((op[2] || []).find(o => o[0] === "dmgSelf") || [])[1];
           n.promptQ = [...(n.promptQ||[]), {tag:"pay", side:actorOf(n), src:srcName, cost:v,
             ops:[], elseOps: op[2] || [], exactPitch: true,
-            title: dmg ? `Pay ${v} or ${srcName} deals ${dmg} damage` : `Pay ${v} or ${srcName} lands`,
-            hint: `${srcName} prints ${dmg ? dmg + " damage to its controller" : "a penalty"} unless they pay ${v}. Pitching is on demand.`}];
+            title: dmg ? `Pay ${v}, or take ${dmg} damage?` : `Pay ${v} to stop ${srcName}?`,
+            hint: dmg ? `${srcName} deals the damage unless ${v} is paid.` : "Unless it is paid, the effect printed on the card happens."}];
         } else {
           n = L(n, `${srcName}: only ${floating} of ${v} floating, and pitching the hand can't raise the rest — it lands on ${act(n).name}.`);
           n = runOps(n, op[2] || [], srcName);
@@ -5614,7 +5614,7 @@ function makeEffects(ctx){
           zone:"hand", to:"arsenal", filter:fx.arsenalPut.filter, min:0, max:1,
           ops:fx.arsenalPut.ops, arsStamp:fx.arsenalPut.stamp, faceUp:true,
           title:"Put an arrow face up in your arsenal?",
-          hint:"Optional — it goes FACE UP, so its arsenal trigger fires."}];
+          hint:MAY + " An effect that needs the arrow face up in the arsenal will work."}];
         return nn;
       }
       return L(nn, fx.arsenalPut.needEmpty
@@ -5765,8 +5765,8 @@ function makeEffects(ctx){
         if(reach < cost){ payPenalty = -penAmt; n = L(n, `${card.name}: the cost can't be paid, even by pitching — it gets -${penAmt}{p}.`); }
         else n.promptQ = [...(n.promptQ||[]), {tag:"pay", side:actorOf(n), src:card.name, cost,
           ops:[], elseOps:[["self", -penAmt]],
-          title:`Pay ${cost} or ${card.name} loses ${penAmt}{p}`,
-          hint:`${card.name} prints -${penAmt}{p} unless its controller pays ${cost}. Pitching is on demand.`}];
+          title:`Pay ${cost}, or lose ${penAmt} power?`,
+          hint:`Unless ${cost} is paid, ${card.name} attacks with ${penAmt} less power.`}];
       }
       /* FRAILTY IS NARROW, AND THE SCOPE IS PRINTED ON THE TOKEN (v3.09):
          "Attack action cards you've played FROM ARSENAL and your WEAPON
@@ -6486,8 +6486,8 @@ function makeEffects(ctx){
         const tapSpec = {
           tag: "pay", side: actorOf(n), src: card.name, cost: 0,
           tapHero: true, ops: fx.tapCost.ops,
-          title: "Tap " + act(n).name + " to power " + card.name + "?",
-          hint: "The cost is the tap itself — your hero stays tapped until your untap step."};
+          title: "Tap " + act(n).name + " for the extra effect?",
+          hint: MAY + " Your hero stays tapped until the end of your turn."};
         /* A HIT WAITING ON A BARRIER SHEET OFFERS THE TAP WHEN IT LANDS (v4.77). */
         const h = (n._dmgWay || 0) === 0 && (n._dmgDeferred || 0) > 0 ? holdWayRider(n, {tapSpec}) : null;
         if(h) n = h;
@@ -6597,7 +6597,7 @@ function makeEffects(ctx){
                rules decision inside a data-driven module. */
             cards: cands.map(x => Object.assign({}, x.card, {_jab: {where: x.where, uid: x.uid}})),
             title: `Which ${jb.sub} strikes?`,
-            hint: `It deals ${jb.amt} to the defending hero, counts as having hit, and is then destroyed.`}];
+            hint: `It deals ${jb.amt} damage to the defending hero, counts as a hit, and is then destroyed.`}];
         }
         else {
           const rx = attackRx(n, card, {handBlockers: (opts && opts.handBlockers) || 0,
@@ -7338,7 +7338,7 @@ function makeEffects(ctx){
           cost:t.pay, ops:t.ops,
           /* J50 (v7.91): the card the question is ABOUT rides the sheet, so its text can be read before answering */
           about:up,
-          title:`${w.name} — pay ${t.pay} to aim ${up.name}?`}];
+          title:`Pay ${t.pay} to aim ${up.name}?`}];
       }
     }
     return n;
@@ -7754,11 +7754,11 @@ function makeEffects(ctx){
       for(const cr of [].concat(p.classRider)){
         const _cw = cr.cls.charAt(0).toUpperCase() + cr.cls.slice(1);
         if(promptFilter({ty: cr.cls})(got)){
-          n = L(n, `${got.name} is ${_cw} — the rider fires.`);
+          n = L(n, `${got.name} is ${_cw} — the extra effect happens.`);
           n = runOps(n, cr.ops, p.src || "");
           if(n._gaGrant && n.pend){ n.pend = {...n.pend, ga: true}; delete n._gaGrant; }
         } else {
-          n = L(n, `${got.name} is not ${_cw} — no rider.`);
+          n = L(n, `${got.name} is not ${_cw} — no extra effect.`);
         }
       }
     }
@@ -8659,9 +8659,9 @@ function makeEffects(ctx){
     const riderOK = !fx.onHitQ || (n.pend && qualMatches(fx.onHitQ, n.pend.card, qo));
     if(rider && rider.length && n.pend && riderOK){
       n.pend = {...n.pend, onHit: [...(n.pend.onHit || []), ...rider], hitSrc: addHitSrc(n.pend.hitSrc, c.name)};
-      n = L(n, `${c.name}: ${n.pend.card.name} carries its rider — it pays out if it connects.`);
+      n = L(n, `${c.name}: ${n.pend.card.name} gains an extra effect if it hits.`);
     } else if(rider && rider.length && n.pend && !riderOK){
-      n = L(n, `${c.name}: ${n.pend.card.name} is not ${P.qualLabel(fx.onHitQ)} — the rider does not attach.`);
+      n = L(n, `${c.name}: ${n.pend.card.name} is not ${P.qualLabel(fx.onHitQ)} — the extra effect does not apply.`);
     }
     /* THE HERO-GATED HALF TOO. `onHitHero` is a separate list because an
        ally is an attack-target and "hits a HERO" is not "hits" (v3.45),
@@ -8669,7 +8669,7 @@ function makeEffects(ctx){
     const riderH = fx.onHitHero && fx.onHitHero.length ? fx.onHitHero : null;
     if(riderH && n.pend && riderOK){
       n.pend = {...n.pend, onHitHero: [...(n.pend.onHitHero || []), ...riderH], hitSrc: addHitSrc(n.pend.hitSrc, c.name)};
-      n = L(n, `${c.name}: ${n.pend.card.name} carries its rider — it pays out if it hits a hero.`);
+      n = L(n, `${c.name}: ${n.pend.card.name} gains an extra effect if it hits a hero.`);
     }
     /* `fx.ga` on an attack reaction is the TARGET's go again unless the
        card PRINTS the keyword for itself (v5.12) — the same discriminator
@@ -11005,6 +11005,8 @@ function defenderByUid(sd, uid){
       || null;
 }
 
+/* the first words of every sheet that may be refused (v9.21): the prompt is addressed to one seat, so "you" is that seat */
+const MAY = "You don't have to.";
 function defBuffOf(ops){
   return (ops || []).filter(o => o && o[0] === "defBuff")
                     .reduce((a, o) => a + (+o[1] || 0), 0);
@@ -11020,13 +11022,13 @@ function payCostSpec(px, card, side){
     tag:"pay", side, src:card.name,
     cost:0, ops:px.ops, taps:false, destroyUid:card.uid,
     title:"Destroy " + card.name + "?",
-    hint:"Optional — decline and the rider does not resolve. Destroyed gear goes to the graveyard."
+    hint:MAY + " Destroy it and its effect happens; it goes to the graveyard."
   }, px.chooseTo ? {
     /* RULING-B (CR 1.8.3b, quoted at `parser`'s payCost reader): the destroy
        is one of the effects, made "if able" — so a piece already gone never
        lapses the offer, and the rest still resolves. */
     destroyEffect: true,
-    hint:"Optional — choosing destroys " + card.name + " if it is still there, and the rest resolves either way."
+    hint:MAY + " Its effect happens, and " + card.name + " is destroyed if it is still in play."
   } : {});
   /* A DESTROY CAN RIDE WITH A RESOURCE COST (v4.52) — Silent Stilettos
      prints "you may pay {r}{r}{r}. If you do, DESTROY THIS and gain 1
@@ -11052,18 +11054,18 @@ function payCostSpec(px, card, side){
     cost:px.cost, ops:px.ops,
     taps:!!px.taps, tapUid:px.taps ? card.uid : undefined,
     destroyUid: alsoDestroys ? card.uid : undefined,
-    title:"Pay " + px.cost + " to power " + card.name + "?",
+    title:"Pay " + px.cost + " for the extra effect?",
     hint: alsoDestroys
       /* THE SHEET NAMES THE WHOLE PRICE. A hint that says only "decline
          and the rider does not resolve" hides half of what accepting
          costs, and in a training sim the sheet is the lesson (v4.24). */
-      ? "Optional — paying also destroys " + card.name + ", which goes to the graveyard."
+      ? MAY + " Paying also destroys " + card.name + "; it goes to the graveyard."
       : px.taps
       /* SEAT-NEUTRAL ON PURPOSE. A hint CAN be second person (a prompt is
          addressed to one side) but it does not have to be, and the debt
          ledger is a budget rather than a licence. */
-      ? "Optional — it taps, so it will not untap until CR 4.4.3d."
-      : "Optional — decline and the rider does not resolve."
+      ? MAY + " Paying also taps " + card.name + " until the end of its owner's turn."
+      : MAY + " Pay, and the effect printed on the card happens."
   };
 }
 
@@ -11084,8 +11086,8 @@ function millCostSpec(mc, card, side){
       {label: "Destroy the top card of your deck", ops: [["deckDestroy", 1]]}
     ],
     costRider: {kw: mc.kw, ops: mc.ops, uid: card.uid, trigger: mc.trigger},
-    title: card.name + " — pay to power it?",
-    hint: "Optional. If the card you spend has " + mc.kw + ", the bonus applies."
+    title: "Spend a card for the extra effect?",
+    hint: MAY + " The effect happens if the card you spend has " + mc.kw + "."
   };
 }
 
@@ -11102,10 +11104,10 @@ function optCostSpec(oc, card, side, leaving){
     zone:oc.zone,
     filter:(oc.filter && oc.filter.notSelf) ? {...oc.filter, notUid:card.uid} : oc.filter,
     min:0, max:1, ops:oc.ops,
-    title:verb + " to power " + card.name + (leaving ? " as it goes?" : "?"),
+    title:verb + (leaving ? " a card as this one leaves?" : " a card for the extra effect?"),
     hint: oc.kind === "reveal"
-      ? "Optional — choose none to decline. The card is shown and stays in your hand."
-      : "Optional — choose none to decline. The rider only resolves if you pay."
+      ? MAY + " The card is shown and stays in your hand."
+      : MAY + " Do it, and the effect printed on the card happens."
   };
   if(oc.kind !== "reveal") spec.to = (oc.kind === "banish" ? "banish" : "grave");
   /* the card shown is KNOWN to both while it stays in the hand (applyAnswer) */
@@ -11874,7 +11876,7 @@ function wayWhy(cond){
 }
 
 function wayMissLine(name, cond){
-  if(cond === "way:fused") return `${name} was not fused — its rider does not fire.`;
+  if(cond === "way:fused") return `${name} was not fused — its extra effect does not happen.`;
   const om = String(cond||"").match(/^way:dealtOver(\d+)$/);
   if(om) return `${name} didn't deal more than ${om[1]} damage — its surge does not fire.`;
   return `${name}: condition not met (${wayWhy(cond)}).`;

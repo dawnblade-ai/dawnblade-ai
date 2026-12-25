@@ -263,7 +263,8 @@ test("real prompts from real games: every one has a model whose items are its ca
     tags.add(p.tag);
     const m = S.model(p, {seat: p.side});
     assert.ok(m, p.tag + " " + p.title);
-    assert.equal(m.title, p.title); assert.equal(m.hint, p.hint);
+    assert.equal(m.title, p.title); if(p.tag === "modal" && p.optional && (p.options || []).length === 1 && String(p.options[0].label).length > 24){ assert.ok(m.hint.endsWith(p.hint)); assert.equal(m.primary.label, "DO IT"); }
+    else assert.equal(m.hint, p.hint);
     assert.ok(m.primary && m.primary.label);
     assert.ok(m.answers.length > 0);
     if(p.tag === "pick" || p.tag === "opt") assert.deepEqual(m.items.map(i => i.name), p.cards.map(c => c.name));

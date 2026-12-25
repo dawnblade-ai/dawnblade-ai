@@ -1210,7 +1210,7 @@ async function selectFor(pw, browser, engine, vp){
         campBox: (() => { const c = document.querySelector('[data-b="sel-field"]').getBoundingClientRect(), a = document.querySelector('[data-b="sel-ask"]').getBoundingClientRect(); return {right: c.right, left: c.left, h: c.height, askRight: a.right, askH: a.height, W}; })() }; });
     if(g.n !== n) bad.push(`${g.n} portraits for ${n} heroes`);
     /* J222 (v9.12): every hero's name stands in full beside VS, on either side */
-    const cut = await q(() => { const out = [], names = [...document.querySelectorAll(".sel .pt .tn")].map(e => e.textContent.trim()); for(const e of document.querySelectorAll(".sel .vs .nm b")){ const was = e.textContent; for(const x of names){ e.textContent = x; if(e.scrollWidth > e.clientWidth) out.push(x); } e.textContent = was; } return names.length ? out : ["no names read"]; });
+    const cut = await q(() => { const out = [], names = [...document.querySelectorAll(".sel .pt .tn")].map(e => e.innerHTML.trim()); for(const e of document.querySelectorAll(".sel .vs .nm b")){ const was = e.innerHTML, cls = e.className; for(const x of names){ e.innerHTML = x; e.className = /<small/.test(x) ? "two" : ""; if(e.scrollWidth > e.clientWidth) out.push(x); const p = e.closest(".side").getBoundingClientRect(), r = e.parentElement.getBoundingClientRect(); if(r.top < p.top || r.bottom > p.bottom) out.push(x + " (taller than its plate)"); } e.innerHTML = was; e.className = cls; } for(const e of document.querySelectorAll(".sel .pt .tn")) if(e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1) out.push(e.textContent + " (on its portrait)"); return names.length ? out : ["no names read"]; });
     if(cut.length) bad.push("cut beside VS: " + [...new Set(cut)].join(", "));
     if(g.small) bad.push(`${g.small} portraits under 44x44`);
     if(g.off) bad.push(`${g.off} portraits outside the grid's band (under the vs bar, the order row or off screen)`);
@@ -1218,6 +1218,9 @@ async function selectFor(pw, browser, engine, vp){
     if(!/^[1-9]/.test(g.bar)) bad.push(`Iyslander's campaign bar shows no won half (${g.bar})`);
     if(!new RegExp("^Matchups won 1 of " + (n * n * 2) + " ›$").test(g.camp.trim())) bad.push(`the campaign count reads "${g.camp}"`);
     if(g.campBox.right > g.campBox.W + 0.5 || g.campBox.left < g.campBox.askRight - 0.5 || g.campBox.h > g.campBox.askH * 1.6 + 4) bad.push("the campaign count wraps, leaves the screen or runs into the ask " + JSON.stringify(g.campBox));
+    /* J235 (v9.21): the count is 15 px of type with a thumb's worth of hit area round it, and the portraits under it keep theirs */
+    const hitH = await q(() => { const r = document.querySelector('[data-b="sel-field"]').getBoundingClientRect(), x = (r.left + r.right) / 2; let n = 0; for(let y = Math.round(r.top) - 40; y < r.bottom + 40; y++){ const e = document.elementFromPoint(x, y); if(e && e.closest('[data-b="sel-field"]')) n++; } return n; });
+    if(hitH < 43) bad.push(`"Matchups won" takes a tap on ${hitH} px of height (want 44)`);
     /* THE FIELD's door (M7c): the count opens the grid, its one green half is Iyslander vs Viserai going first; Back returns to the select */
     await tapB(page, "sel-field"); await page.waitForSelector('[data-b="c7"]', { timeout: 6000 });
     const fg = await q(() => [...document.querySelectorAll(".c7 .fhalf.g")].map(e => e.getAttribute("data-b")));
@@ -1238,7 +1241,7 @@ async function selectFor(pw, browser, engine, vp){
     await page.waitForSelector(".f4", { timeout: 6000 }); await settle(page, 2600);
     const seat = await q(() => document.querySelector('[data-b="slab"]').textContent);
     if(!/You chose/.test(seat) || !/Viserai goes first/.test(seat)) bad.push(`F4 after FIGHT (going second) says "${seat}"`);
-    await tapB(page, "back"); await page.waitForSelector('[data-b="select"]', { timeout: 6000 });
+    await page.keyboard.press("Escape"); await page.waitForSelector('[data-b="select"]', { timeout: 6000 });   /* J234: Escape is the Back in sight */
     if(!(await q(() => document.querySelector('[data-b="sel-second"]').getAttribute("aria-checked") === "true"))) bad.push("Back from F4 forgot the chosen order");
     await tapB(page, "sel-random"); await page.waitForSelector(".f4", { timeout: 6000 }); await settle(page, 2600);
     const rnd = await q(() => document.querySelector('[data-b="slab"]').textContent);
@@ -1281,6 +1284,10 @@ async function sideboardFor(pw, browser, engine, vp){
     await settle(page, 2600);
     if(await q(() => !!document.querySelector('[data-b="sit-note"]'))) bad.push("F4 shows a note before one was written");
     await tapB(page, "gear"); await need('[data-b="loadout"]', "Deck opens the sideboard");
+    /* J234 (v9.21): Escape closes the sideboard and leaves you at the sit-down, one step and not two */
+    await page.keyboard.press("Escape"); await page.waitForTimeout(500);
+    if(!(await q(() => !document.querySelector('[data-b="loadout"]') && !!document.querySelector('[data-b="sitdown"]')))) bad.push("Escape in the sideboard did not land on the sit-down");
+    await tapB(page, "gear"); await need('[data-b="loadout"]', "Deck opens the sideboard after Escape");
     const t = await q(() => [0, 1].map(i => { const e = document.querySelector('[data-b="lo-turn-' + i + '"]'); return e && { on: e.getAttribute("aria-selected"), txt: e.textContent }; }));
     if(!t[1] || t[1].on !== "true" || !/this game/.test(t[1].txt) || t[0].on !== "false") bad.push("the sideboard does not open on this game's order (going 2nd): " + JSON.stringify(t));
     if(!(await q(() => !!document.querySelector('[data-b="lo-rec"]')))) bad.push("no recommended slot");

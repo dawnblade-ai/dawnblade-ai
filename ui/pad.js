@@ -111,7 +111,7 @@ function chips(m, C){
   if(!st || !C || !st.games) return out;
   try {
     var t = C.tallies(st).total;
-    if(t.w + t.l + t.d > 0) out.push({k: "rec", t: t.w + "–" + t.l + (t.d ? "–" + t.d : "") + " on this phone"});
+    if(t.w + t.l + t.d > 0) out.push({k: "rec", t: t.w + "–" + t.l + (t.d ? "–" + t.d : "") + " so far"});
     var r = C.curRun(st.games);
     if(r && r.kind === "w" && r.n >= 2) out.push({k: "run", t: r.n + " wins in a row"});
   } catch(e){}

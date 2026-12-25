@@ -92,7 +92,7 @@ test("two legal targets opens a target prompt", () => {
   assert.ok(live);
   assert.equal(live.tag, "target");
   assert.equal(live.cards.length, 2);
-  assert.match(live.hint, /cannot be blocked|cannot be defended/i);
+  assert.match(live.hint, /can't be blocked/i);
 });
 
 test("the target choice is mandatory — no confirm until one is picked", () => {

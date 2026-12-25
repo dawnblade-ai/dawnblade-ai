@@ -180,7 +180,7 @@ test("v3.93's OWN lines are byte-identical — a destroy that IS the price still
      regression wearing a fix's clothes, and `tools/selfplay.js`'s
      `destroycost` counter matches these exact phrases. */
   const bt = spec({src: "Beaten Trackers", cost: 0, destroyUid: 7});
-  assert.deepEqual(answer(bt, true).msgs,  ["You destroyed Beaten Trackers — the rider resolves."]);
+  assert.deepEqual(answer(bt, true).msgs,  ["You destroyed Beaten Trackers — the effect happens."]);
   assert.deepEqual(answer(bt, false).msgs, ["You kept Beaten Trackers rather than destroy it."]);
 });
 
@@ -212,7 +212,7 @@ test("the SHEET names the destroy too — half a price is not a price (v4.24)", 
   const body = SRC.slice(i, i + 900);
   assert.match(body, /destroyUid: alsoDestroys \? card\.uid : undefined/,
     "it reuses the one description of `this permanent is spent on the accept branch`");
-  assert.match(body, /paying also destroys/, "and the hint says so");
+  assert.match(body, /paying also destroys/i, "and the hint says so");
   assert.ok(px.selfDestroy, "the premise: the card sets the flag");
 });
 

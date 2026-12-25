@@ -3527,7 +3527,7 @@ function classifyClause(raw){
     if(!filter) return null;
     return R([["foePick", {zone:"grave", to:"banish", filter,
       title:"Banish a card from their graveyard",
-      hint:"Their graveyard is public — this removes it from the game."}]]);
+      hint:"It goes to their banished zone."}]]);
   }
   /* RETRIEVE (Memorial Ground): a MANDATORY target pick from the graveyard
      back onto the deck — reads the subject the same way optFilter already
@@ -3632,7 +3632,7 @@ function classifyClause(raw){
       title: xm ? "Return an aura from your graveyard — X is its cost"
          : may ? "Return a card from your graveyard to your hand?"
                : "Return a card from your graveyard to your hand",
-      hint: xm ? "Only what you can pay for is offered." : may ? "Optional — choose none to decline." : undefined},
+      hint: xm ? "Only what you can pay for is offered." : may ? "You don't have to." : undefined},
       xm ? {xOf: "cost"} : {}, tgt ? {tgt: true} : {})]]);
   }
   /* AWAKEN (v6.47, CR 8.5.43: "To awaken a double-faced card, its back-face becomes its
@@ -3672,7 +3672,7 @@ function classifyClause(raw){
     return R([["pickPrompt", Object.assign({zone:"deck", to: arena ? "arena" : "hand", filter},
       arena ? {} : {reveal:true}, {min: may ? 0 : 1, max:1, shuffleAfter:true,
       title: may ? "Search your deck?" : "Search your deck",
-      hint: may ? "Optional — choose none to decline. Your deck is shuffled either way."
+      hint: may ? "You don't have to. Your deck is shuffled either way."
                 : "Your deck is shuffled afterwards."})]]);
   }
   /* "THIS ENTERS THE ARENA WITH A +1{p} COUNTER" (v3.57) — the same

@@ -1763,17 +1763,17 @@ test("the second-person debt in the shared semantics does not grow", () => {
      `pumpTargetWhy`, read at effects.js's play gate and judge.js's legality gates: returned to the actor, never written to the feed). No FEED line (`L(`) carries
      a second person, so the number stays 19 and nothing was left to rewrite. */
   const ALLOW = [
-    ["PROMPT", "Reload \u2014 put a card face-down into your arsenal?", 1],
+    ["PROMPT", "Reload: put a card face down into your arsenal?", 1],
     ["PROMPT", "Charge your soul", 1],
     ["PROMPT", "Put a card from your hand under your hero.", 1],
     ["PROMPT", "It cannot be played or activated until the start of your next turn.", 1],
     ["PROMPT", "Destroy an aura you control", 1],
     ["PROMPT", "Put an arrow face up in your arsenal?", 1],
-    ["PROMPT", "your hero stays tapped until your untap step", 1],
+    ["PROMPT", "Your hero stays tapped until the end of your turn.", 1],
     ["PROMPT", "Destroy the top card of your deck", 1],
-    ["PROMPT", "Optional. If the card you spend has ", 1],
+    ["PROMPT", " The effect happens if the card you spend has ", 1],
     ["PROMPT", "The card is shown and stays in your hand.", 1],
-    ["PROMPT", "The rider only resolves if you pay.", 1],
+    ["PROMPT", "You don't have to.", 1],   /* MAY (v9.21): the first words of every sheet that may be refused */
     ["REFUSAL", " targets an attack you control \u2014 none is on the chain", 1],
     ["REFUSAL", " targets an attack you control \u2014 ", 1],
     ["REFUSAL", ": you control nothing it can target", 1],

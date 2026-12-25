@@ -195,8 +195,15 @@ function holdFlow(r, f){
     if(b && !b.disabled) b.click();
     r.setTimeout(sync, 0);                      /* still on a flow screen (or one with no Back): hold again */
   };
-  r.addEventListener("popstate", pop);
-  return { sync, off: () => r.removeEventListener("popstate", pop) };
+  /* ESCAPE (J234) presses what is in sight, the nearest first: a card being read, a sheet's scrim, then the screen's Back. A sheet with an Escape of its
+     own (the menu, the rules, the Review) has answered by the time this looks; in a text box the first press only leaves the box */
+  const esc = e => { if(e.key !== "Escape" || e.repeat) return; const d = r.document, on = d.activeElement;
+    if(on && /^(INPUT|TEXTAREA)$/.test(on.tagName)) return on.blur();
+    r.setTimeout(() => { if(e.defaultPrevented || f.screen() === "table") return;
+      const b = d.querySelector('.scr [data-b="reader"]') || d.querySelector('.scr [data-b="scrim"]') || [...d.querySelectorAll('.scr [aria-label="Back"]')].pop();
+      if(b && !b.disabled) b.click(); }, 0); };
+  r.addEventListener("popstate", pop); r.addEventListener("keydown", esc);
+  return { sync, off: () => { r.removeEventListener("popstate", pop); r.removeEventListener("keydown", esc); } };
 }
 
 /* ---- the table and what lies over it ---- */

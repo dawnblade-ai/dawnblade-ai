@@ -31,7 +31,7 @@ function Ic(n,px){return html`<svg class="ico" style=${px?"width:" + px + "px;he
 
 var heroes=function(){return root.HEROES||[];};
 var heroOf=function(k){return heroes().filter(function(h){return h.k===k;})[0]||null;};
-var shortOf=function(h){return h?(h.short||String(h.n||"").split(",")[0]):"";};
+var shortOf=function(h){return h?(h.short||String(h.n||"").split(/[ ,]/)[0]):"";};
 var hname=function(k){return k==="dummy"?"The Dummy":(heroOf(k)?shortOf(heroOf(k)):String(k||"").replace(/^./,function(c){return c.toUpperCase();}));};
 var first=function(k){var h=heroOf(k);return h?String(h.n||"").split(/[ ,]/)[0]:hname(k);};
 var art=function(k){var K=KF();return K&&k !=="dummy"?K.catalog.art(k):null;};
@@ -237,7 +237,7 @@ return html`<div class="cx-card" style=${offline?"opacity:.92":""} onClick=${p.o
       ${path?html`<span style="text-align:right"><${Mv} d=${path.move} big=${true}/><div class="mono" style="margin-top:6px">over ${plural(path.n,"game")}</div></span>`:null}</div>
     ${path&&!offline?html`<div style="margin-top:8px"><${Spark} pts=${path.pts} from=${path.from} to=${path.to}/></div><div class="row" style="justify-content:space-between"><span class="mono">${path.from}</span><span class="mono">${path.to}</span></div>`:null}
     ${hook?html`<div class="nxt" data-b="next-up">${hook}</div>`:null}
-    <div class="row" style="margin-top:8px"><span class="t13"><b>${you.wins}</b> won · <b>${you.losses}</b> lost${offline?(you.listed&&you.rank !=null?" · #" + you.rank + " on the ladder then":""):html` · peak <b>${peak}</b> on this phone`}</span>${offline?null:html`<span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="ladder" onClick=${function(e){e.stopPropagation();nav.go("c4");}}>Ladder</button>`}</div></div>`;
+    <div class="row" style="margin-top:8px"><span class="t13"><b>${you.wins}</b> won · <b>${you.losses}</b> lost${offline?(you.listed&&you.rank !=null?" · #" + you.rank + " on the ladder then":""):html` · peak <b>${peak}</b> on this device`}</span>${offline?null:html`<span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="ladder" onClick=${function(e){e.stopPropagation();nav.go("c4");}}>Ladder</button>`}</div></div>`;
 }
 function bestTiles(s,srv,lg){
 var b=CC().bests(s,{rating:srv&&srv.you?srv.you.rating:null,best:lg.best}),st=CC().streak(s,CC().dayOf());
@@ -249,7 +249,7 @@ return[
 {k:"Fastest win",v:b.fastWin?b.fastWin.turns:null,u:"TURNS",p:b.fastWin?hname(b.fastWin.me)+ " vs " + hname(b.fastWin.foe):no},
 {k:"Closest win",v:b.closeWin?b.closeWin.life:null,u:"LIFE LEFT",p:b.closeWin?hname(b.closeWin.me)+ " vs " + hname(b.closeWin.foe):no},
 {k:"Longest winning run",v:b.run > 0?b.run:null,u:"GAMES",p:b.run > 0?"In a row, at any table":no},
-{k:"Peak rating",v:b.peak,u:"",p:b.peak !=null?"Seen on this phone":no},
+{k:"Peak rating",v:b.peak,u:"",p:b.peak !=null?"Seen on this device":no},
 
 b.dummy !=null?{k:"Dummy, fastest clear",v:b.dummy,u:"TURNS",p:dummyHero?hname(dummyHero):""}
 :{k:"Mirror, fastest win",v:mw?mw.turns:null,u:"TURNS",p:mw?hname(mw.me)+ " vs " + hname(mw.foe):no},
@@ -270,12 +270,12 @@ try{root.navigator.clipboard.writeText(t).then(function(){setMsg("Copied");},fun
 var tiles=bestTiles(s,srv,lg);
 var body;
 if(fresh)body=html`<div class="sc" style="top:116px;bottom:76px"><div class="scin">
-      <${Empty} title="Nothing on the board yet" text="Finish a game and it is kept right here on this phone: who you played, who won, how it went. Nothing is counted that you did not play." w=${290}/>
+      <${Empty} title="Nothing on the board yet" text="Finish a game and it is kept right here on this device: who you played, who won, how it went. Nothing is counted that you did not play." w=${290}/>
       <div class="cx-card"><div class="row"><h2 class="ct">Ranked</h2><span class="sp"></span><span class="mono i1">Not rated yet</span></div><p class="t13" style="margin-top:8px">Everyone starts at 1200. Play at a ranked table to be rated.</p></div></div></div>
     <div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toWays}>Play a game</button></div>`;
 else body=html`<div class="sc" style="top:116px;bottom:0"><div class="scin">
-      ${s.flag==="unavailable"||_saveFailed||s.flag==="newer"||s.flag==="corrupt"?html`<div class="note warn" role="status" data-b="nosave">${Ic("off",22)}<div class="t13">${s.flag==="newer"?"A newer version of the game owns this record, so this page will not change it.":s.flag==="corrupt"?"The record kept on this phone could not be read, so it starts empty here.":"This phone is not letting the game save. Your record will not be kept after you close the page."}</div></div>`:null}
-      ${offline?html`<div class="note warn" role="status">${Ic("off",22)}<div><div class="ttl3" style="font-size:16px;line-height:18px">Showing your ranked games as of ${agoLong(Date.now()- srv.at)} ago</div><div class="t13" style="margin-top:3px">The server is not answering right now. Everything else here is kept on this phone and is current.</div><button class="link2" style="margin-top:2px;padding:0" data-tap data-b="retry" onClick=${refresh}>Try again</button></div></div>`:null}
+      ${s.flag==="unavailable"||_saveFailed||s.flag==="newer"||s.flag==="corrupt"?html`<div class="note warn" role="status" data-b="nosave">${Ic("off",22)}<div class="t13">${s.flag==="newer"?"A newer version of the game owns this record, so this page will not change it.":s.flag==="corrupt"?"The record kept on this device could not be read, so it starts empty here.":"This phone is not letting the game save. Your record will not be kept after you close the page."}</div></div>`:null}
+      ${offline?html`<div class="note warn" role="status">${Ic("off",22)}<div><div class="ttl3" style="font-size:16px;line-height:18px">Showing your ranked games as of ${agoLong(Date.now()- srv.at)} ago</div><div class="t13" style="margin-top:3px">The server is not answering right now. Everything else here is kept on this device and is current.</div><button class="link2" style="margin-top:2px;padding:0" data-tap data-b="retry" onClick=${refresh}>Try again</button></div></div>`:null}
       ${rankedCard({srv:srv,nav:nav,offline:offline,peak:tiles[3].v !=null?tiles[3].v:1200,onRefresh:refresh})}
       <div class="cx-card" style="padding:14px 0 4px"><div class="row" style="padding:0 14px 8px"><h2 class="ct">The record</h2><span class="sp"></span><span class="mono i1">${plural(total,"game")}</span></div>
         <div class="row" style="padding:0 14px 10px;gap:18px"><span><span class="nn m">${tl.total.w}</span><div class="mono">won</div></span><span><span class="nn m">${tl.total.l}</span><div class="mono">lost</div></span><span><span class="nn m">${tl.total.d}</span><div class="mono">drawn</div></span></div>
@@ -287,16 +287,16 @@ else body=html`<div class="sc" style="top:116px;bottom:0"><div class="scin">
 return html`<div class="tile2"><span class="mono">${t.k}</span><b>${t.v !=null?t.v:"–"}${t.v !=null&&t.u?html`<small>${t.u}</small>`:null}</b><p>${t.p}</p></div>`;})}</div></div>
       <div><div class="row" style="padding:2px 4px 0"><h2 class="ct">Recent games</h2><span class="sp"></span><button class="link2" data-tap data-b="all-games" onClick=${function(){nav.go("c3");}}>All games ${Ic("next",18)}</button></div>
         <div class="lst">${recent.length?recent.map(function(g){return html`<${Gm} g=${g} mode="recent" now=${now}/>`;}):html`<div class="gm"><span class="sp"><div class="ss">Nothing yet</div></span></div>`}</div></div>
-      <div class="cx-card" style="padding:12px 14px"><div class="t13" style="margin-bottom:8px">Everything above is kept only on this phone. Ranked games are kept by the server.</div>
+      <div class="cx-card" style="padding:12px 14px"><div class="t13" style="margin-bottom:8px">Everything above is kept only on this device. Ranked games are kept by the server.</div>
         <div class="row" style="gap:10px"><button class="btn sec sm sp" style="min-width:0" data-tap data-b="save" onClick=${function(){setMsg("");setSheet("manage");}}>${Ic("copy",20)}Save a copy</button><button class="btn sec sm dng sp" style="min-width:0" data-tap data-b="erase" onClick=${function(){setSheet("erase");}}>${Ic("trash",20)}Erase</button></div></div></div></div>`;
 return html`<div class="scr cx c1" data-b="c1"><${Sprite}/><div class="frame">
-    <${Hdr} sub="Kept on this phone" title="Your record" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${0} onGo=${nav.go}/>
+    <${Hdr} sub="Kept on this device" title="Your record" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${0} onGo=${nav.go}/>
     <div class="vw">${body}
       ${sheet==="manage"?html`<${Sheet} b="manage-sheet" onClose=${function(){setSheet(null);}}><div class="ttl2">Save a copy</div>
-        <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">Copies your whole record as plain text. Paste it into a note to keep it, or to move to another phone later. It holds heroes, results and dates, no names.</p>
+        <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">Copies your whole record as plain text. Paste it into a note to keep it, or to move to another device later. It holds heroes, results and dates, no names.</p>
         <button class="btn" style="width:100%;margin-top:16px" data-tap data-b="copy" onClick=${copy}>${msg||"Copy my record"}</button><button class="btn sec" style="width:100%;margin-top:10px" data-tap data-b="not-now" onClick=${function(){setSheet(null);}}>Not now</button><//>`:null}
       ${sheet==="erase"?html`<${Sheet} b="erase-sheet" onClose=${function(){setSheet(null);}}><div class="ttl2">Erase your record?</div>
-        <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">This clears every game, mastery mark, road clear and daily result kept on this phone. Ranked games and your rating are kept by the server and stay. This cannot be undone.</p>
+        <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">This clears every game, mastery mark, road clear and daily result kept on this device. Ranked games and your rating are kept by the server and stay. This cannot be undone.</p>
         <button class="btn" style="width:100%;margin-top:16px" data-tap data-b="keep" onClick=${function(){setSheet(null);}}>Keep my record</button>
         <button class="btn sec dng" style="width:100%;margin-top:10px" data-tap data-b="erase-all" onClick=${function(){wipe();setSheet(null);}}>Erase everything</button><//>`:null}
     </div></div></div>`;
@@ -456,7 +456,7 @@ return html`<div class="cx-card"><div class="row"><h2 class="ct">Your place</h2>
 var nm=function(h){return hname(h);};
 if(state==="loading")body=html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0"><div class="mono br" style="text-align:center;padding:10px 0 4px" data-b="loading">Reading the ladder<span class="dots"><i></i><i></i><i></i></span></div>
       <div class="lst">${[120,143,166,189,142,165,188,141].map(function(w,i){return html`<div class="lr"><span class="rk" style="color:var(--rail)">${i + 1}</span><span class="sp"><div class="skel" style=${"width:" + w + "px"}></div><div class="skel" style="width:150px;height:10px;margin-top:8px;opacity:.6"></div></span><div class="skel" style="width:56px;height:22px"></div></div>`;})}</div></div></div>`;
-else if(state==="fail")body=html`<div class="sc" style="top:156px;bottom:76px"><div class="scin" style="padding-top:0"><div class="note warn" role="alert" data-b="fail">${Ic("off",22)}<div><div class="ttl3" style="font-size:16px;line-height:18px">The ladder is not answering</div><div class="t13" style="margin-top:3px">Your record is safe on this phone. You can still play.</div></div></div></div></div>
+else if(state==="fail")body=html`<div class="sc" style="top:156px;bottom:76px"><div class="scin" style="padding-top:0"><div class="note warn" role="alert" data-b="fail">${Ic("off",22)}<div><div class="ttl3" style="font-size:16px;line-height:18px">The ladder is not answering</div><div class="t13" style="margin-top:3px">Your record is safe on this device. You can still play.</div></div></div></div></div>
       <div class="hub two"><button class="btn sec" data-tap data-b="retry" onClick=${function(){ladderLoad().then(null,function(){});}}>Try again</button></div><div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toWays}>Play</button></div>`;
 else if(tab==="standings"&&r.ladder.length===0)body=html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0"><${Empty} ic="ladder" title="No one is on the ladder yet" text=${"Be the first: play " + r.floor + " ranked games and your name stands at the top."}/></div></div>
       <div class="hub"><button class="btn" data-tap data-b="find" onClick=${nav.findOpponent}>Find an opponent</button></div>`;

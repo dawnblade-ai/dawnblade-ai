@@ -123,8 +123,8 @@
 @media (min-width:414px){.centre{--ov1:18px;--ov2:30px}}
 /* the step marker / the question the table asks: one line, top-left of the stage */
 .pill{position:absolute;left:var(--gut);top:5px;height:18px;display:flex;align-items:center;padding:0 8px;border-radius:9px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-1);white-space:nowrap}
-/* under a GO AGAIN tag the marker says the step's own word only ("ATTACK"): with "step" it touched the tag (V2) */
-.centre:has(.gatag) .pill .stp{display:none}
+/* under a GO AGAIN tag the marker says the step's own word only ("ATTACK"): with "step" it touched the tag (V2). v9.21: beside any card in the stage (it touched the card's top corner at 393x852) */
+.centre:has(.atk:not(.anchor)) .pill .stp{display:none}
 .pill.hot{color:var(--brass-hi);box-shadow:inset 0 0 0 1px rgba(242,198,110,.45)}
 .centre .ask{position:absolute;left:var(--gut);top:2px;font:800 20px/22px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0);text-shadow:0 2px 0 rgba(0,0,0,.6);white-space:nowrap}
 /* P19 (REVIEW-4 #7): with a card in the stage the question stands right, over the HIT FOR column, clear of the card and its Go again tag */

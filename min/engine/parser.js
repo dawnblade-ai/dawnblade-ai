@@ -3527,7 +3527,7 @@ const filter=pickSubject(cased(RX_FOE_GY,1,m[1]));
 if(!filter)return null;
 return R([["foePick",{zone:"grave",to:"banish",filter,
 title:"Banish a card from their graveyard",
-hint:"Their graveyard is public — this removes it from the game."}]]);
+hint:"It goes to their banished zone."}]]);
 }
 
 
@@ -3632,7 +3632,7 @@ min:may?0:1,max:1,
 title:xm?"Return an aura from your graveyard — X is its cost"
 :may?"Return a card from your graveyard to your hand?"
 :"Return a card from your graveyard to your hand",
-hint:xm?"Only what you can pay for is offered.":may?"Optional — choose none to decline.":undefined},
+hint:xm?"Only what you can pay for is offered.":may?"You don't have to.":undefined},
 xm?{xOf:"cost"}:{},tgt?{tgt:true}:{})]]);
 }
 
@@ -3672,7 +3672,7 @@ const arena=!!m[3];
 return R([["pickPrompt",Object.assign({zone:"deck",to:arena?"arena":"hand",filter},
 arena?{}:{reveal:true},{min:may?0:1,max:1,shuffleAfter:true,
 title:may?"Search your deck?":"Search your deck",
-hint:may?"Optional — choose none to decline. Your deck is shuffled either way."
+hint:may?"You don't have to. Your deck is shuffled either way."
 :"Your deck is shuffled afterwards."})]]);
 }
 

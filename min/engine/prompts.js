@@ -663,7 +663,7 @@ optional:!!spec.optional,
 
 costRider:spec.costRider||null,
 title:spec.title||"Choose one",
-hint:spec.hint||"Pick one mode — the other is not used."};
+hint:spec.hint||"Pick one. The other does not happen."};
 }
 if(spec.tag==="pay"){
 
@@ -755,7 +755,7 @@ defUid:spec.defUid,
 lateGa:!!spec.lateGa,
 choice:null,
 title:spec.title||("Pay " + cost + "?"),
-hint:spec.hint||"You may pay this. If you do, the rider resolves."};
+hint:spec.hint||"You don't have to. Pay, and the effect printed on the card happens."};
 }
 
 
@@ -806,8 +806,7 @@ by:spec.by !=null?spec.by:null,
 
 wayRider:spec.wayRider||null,
 title:spec.title||(amount + " arcane incoming"),
-hint:spec.hint||"Tap what you want to spend. Barriers cost resources and stay; " +
-"spellvoid destroys the piece. Take none and the damage lands in full."};
+hint:spec.hint||"Cards can't block arcane damage. Tap what you want to spend to prevent some of it, or take it all."};
 }
 if(spec.tag==="reveal"){
 const cards=spec.cards||promptZone(game,side,spec.zone||"deck").slice(0,spec.n||1);
@@ -827,9 +826,8 @@ if(spec.tag==="target"){
 const cards=(spec.cards||[]).filter(Boolean);
 if(cards.length < 2)return null;
 return{...base,cards,choice:null,
-title:spec.title||"Declare your attack-target",
-hint:spec.hint||"An ally is a living object, so it is attackable (CR 1.4.5a). " +
-"An attack on an ally cannot be blocked (CR 7.3.2a) — it always connects."};
+title:spec.title||"What do you attack?",
+hint:spec.hint||"Their hero, or an ally with its own life. An attack on an ally can't be blocked."};
 }
 return null;
 }
@@ -1070,7 +1068,7 @@ return !(sd.gear||[]).some(x=> x&&x.uid===spec.destroyUid&&!x.destroyed);
 function promptLapseLine(game,spec){
 if(!promptDestroyGone(game,spec))return null;
 const nm=String(spec.src||"It").replace(/ — ability$/,"");
-return nm + " is already gone — its price is to destroy it, so there is nothing to pay and the rider does not resolve.";
+return nm + " is already gone — it can't be destroyed to pay, so its effect does not happen.";
 }
 
 function promptLapse(game,spec){
@@ -1343,7 +1341,7 @@ if(prompt.spendCtr)
 return took?" took a " + prompt.spendCtr.kind + " counter off " + prompt.src
 :" kept the " + prompt.spendCtr.kind + " counter on " + prompt.src;
 if(prompt.tapHero)
-return took?" tapped to power " + prompt.src
+return took?" tapped for " + prompt.src
 :" declined to tap for " + prompt.src;
 return took?" paid " + prompt.cost +(prompt.taps?" and tapped " + prompt.src:"")
 :" declined to pay " + prompt.cost;
@@ -1593,7 +1591,7 @@ if(prompt.defUid !=null)out.defUid=prompt.defUid;
 
 
 const unless=!(prompt.ops||[]).length&&(prompt.elseOps||[]).length > 0;
-out.msgs.push(who + payVerb(prompt,true)+(unless?" — and avoids what declining costs.":" — the rider resolves."));
+out.msgs.push(who + payVerb(prompt,true)+(unless?" — and avoids the penalty.":" — the effect happens."));
 return out;
 }
 
