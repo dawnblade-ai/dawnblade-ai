@@ -154,9 +154,10 @@ else meets them. After the game, the pad says how long you thought and which cho
 
 1. **A two-phone game does not come back once the hosting phone has slept.** Read in the code, not tried on two real phones:
    `ui/session.js` `canRejoin` is the guest's only, by a tap; `engine/room.js` never takes the host's rendezvous id back once that link is
-   lost; a reload loses `deckSeed`. A phone call can do it. Live now for friends' tables. B2 opens by reproducing it.
-2. **"Play the AI while you wait" stops waiting.** `ui/app.js` `onPlayAI` drops the seek before it seats the computer.
-3. **"Share the code" sends four letters, not a link**, though the page already understands `?screen=f9&join=CODE`.
+   lost; a reload loses `deckSeed`. A phone call can do it. Live now for friends' tables. **Since v9.23** `room.js` claims a host's id again
+   when only the rendezvous is lost (`reclaim`), before the friend arrives and during a game; the dead link between the phones is still B2's. B2 opens by reproducing it.
+2. ✅ words only, v9.23 (the cure is B6). **"Play the AI while you wait" stops waiting.** `ui/app.js` `onPlayAI` drops the seek before it seats the computer.
+3. ✅ v9.23. **"Share the code" sends four letters, not a link**, though the page already understands `?screen=f9&join=CODE`.
 4. **A waiting ranked player calls the server every 20 s** (`SEEK_BEAT`). Small now, but it grows with waiting, not with games.
 
 **The cure for 1 (B2):** the lean game is saved on the phone after every move (its lobby, its own seed, the log) and rebuilt by replay; both
@@ -255,7 +256,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 
 | # | step | what is there afterwards | model · effort |
 |---|---|---|---|
-| LB | **The look-back** over v9.19 to v9.22, plus section 3's items 2 and 3 as words and a link | the waiting screen tells the truth; a friend taps a link | opus · medium |
+| LB ✅ v9.23 | **The look-back** over v9.19 to v9.22, plus section 3's items 2 and 3 as words and a link | the waiting screen tells the truth; a friend taps a link | opus · medium |
 | B1 | **The clock in the engine:** `engine/clock.js`, the default for every kind of step, LAST LIGHT, thinking time kept on this phone | the rules of time, drilled, with no network | opus · high |
 | B2 | **A game survives a phone call:** saved lean games, both phones redial, the second pipe | friends' tables stop dying | opus · high |
 | B3 | **Signed heads and the clock on the wire** (WIRE_V, LOBBY_V, the record) | a game that stopped in the middle can be judged | opus · high |

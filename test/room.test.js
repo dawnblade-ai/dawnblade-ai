@@ -225,8 +225,8 @@ test("a waiting table whose rendezvous is lost claims its code again, and the fr
   assert.ok(await until(() => Lib.registry.has(R.peerIdFor("K7QM"))), "claimed again");
   assert.equal(P.made[0].tries, 2); assert.equal(failed, null); assert.ok(!said.includes("error"), said.join(" "));
   const guest = await R.open({code: "K7QM", host: false, Peer: P}), host = await up;
-  const got = []; guest.listen(m => got.push(m)); host.send({hi: 1}); await tick();
-  assert.deepEqual(got, [{hi: 1}], "one channel, one hello: the door was not hung twice");
+  const got = [], heard = []; guest.listen(m => got.push(m)); host.listen(m => heard.push(m)); host.send({hi: 1}); guest.send({hi: 2}); await tick();
+  assert.deepEqual([got, heard], [[{hi: 1}], [{hi: 2}]], "each frame is heard once: the door was not hung twice");
   /* two phones already talking do not need the rendezvous: losing it is no news */
   const n = said.length; dropRelay(P.made[0], Lib); await tick();
   assert.deepEqual(said.slice(n), []); assert.equal(host.status(), "connected");

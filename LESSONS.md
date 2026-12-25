@@ -15577,3 +15577,15 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **Ask a stranger where they already are, in the place of a line that says nothing.** "Was anything unclear? Tell us" took the slot of "Run it back?" on the result, so it cost no pixel; a tap alone is a full answer.
 - **A 44 px hit area does not need 44 px of layout:** negative margins give the row back (`.cap.ask`).
 - **WebKit in this container starts a blurred sheet's slide about 0.4 s late** (`getAnimations()` says running at time 0). The menu does it too: it is the software painter, not the page. Look again until clean, with a limit.
+
+## v9.23: a friend taps a link (2026-12-25)
+- **A code needs a place to type it.** play.html showed four letters for a year and had no field for them; only `?join=` ever opened a friend's table. Follow an invitation from the RECEIVER's empty phone, not from the sender's.
+- **Sending the link breaks the table it links to.** The host must leave the page to paste it; iOS suspends the page and the rendezvous drops the id. PeerJS 1.5.4 says `error` {network}, then `disconnected`; `peer.reconnect()`
+  claims the same id with the same token, and every failed try ends in another `disconnected`, so one timer behind that event is the whole retry. `open` fires again on success: anything hung in the first `open` must not be hung twice.
+- **Losing the rendezvous is not losing the friend.** With the data channel open, a PeerJS `network` error is no news; it used to mark the table as dropped.
+- **A drive over a fake wire proves the page, not the wire.** `tools/ui-link-drive.js` runs the real PeerJS against `peer` on this machine, two contexts, WebRTC with `iceServers: []`. WebKit in this container has `RTCPeerConnection`
+  but its ICE never gathers, so there the two phones cannot meet; the drive asks the engine first and says so in capitals.
+- **`history.replaceState` cleans one entry.** The entry beneath, made before a pushState, still carries the old query and brings it back on Back: clean on `popstate` too.
+- **"Red under load, green alone" was a real bug.** A notice leaving by its own clock let go of the finger at once while it still showed for 180 ms, so a swipe on it was a swipe on the table and turned the page. Ask the code which press
+  could do the wrong thing, then press exactly there: `getAnimations`/class polling made it fail every time, in both engines, in one minute.
+- **A default is not a memory.** "LAST" sat on the hero the page had chosen for a person who had never played.

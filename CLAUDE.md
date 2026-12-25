@@ -107,7 +107,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   not failures). Win counts are noisy (median ~3, up to ~10): a balance claim needs several seeds on both sides.
 - Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean). Trainer changes: `node tools/trainchaos.js`.
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
-  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-flow-drive.js`, `tools/ui-circuit-drive.js`, `tools/ui-result-drive.js`, `tools/ui-mat-drive.js` (29 phone sizes), `tools/ui-safe-drive.js` (the Home Screen icon's insets), `tools/ui-chaos.js` (play.html; Chromium +
+  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-flow-drive.js`, `tools/ui-circuit-drive.js`, `tools/ui-result-drive.js`, `tools/ui-mat-drive.js` (29 phone sizes), `tools/ui-safe-drive.js` (the Home Screen icon's insets), `tools/ui-link-drive.js` (a friend's link, two real phones), `tools/ui-chaos.js` (play.html; Chromium +
   WebKit at `/opt/pw-webkit`); `tools/page.js` (classic; `?title=0` skips the title). Deps: see QUEUE.md's handoff.
 
 ## Engine map (`engine/`)
