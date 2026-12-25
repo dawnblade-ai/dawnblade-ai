@@ -401,7 +401,9 @@ else root.DawnWire=factory();
 
 
 
-const WIRE_V=63;
+
+
+const WIRE_V=64;
 const PROTO="dawnblade/1";
 
 

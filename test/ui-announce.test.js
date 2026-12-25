@@ -240,6 +240,12 @@ test("resultOf: personal and asymmetric (YOU WIN / YOU FALL), a draw is never so
   assert.ok(![w, f, d1, d2].some(r => /undefined|null|NaN/.test(r.line + r.sub)));
   assert.equal(AV.resultOf({ winner: 1, how: "concession" }, 0, names).sub, "You conceded");
   assert.equal(AV.resultOf({ winner: 0, how: "concession" }, 0, names).sub, "Viserai conceded");
+  /* the clock (v9.24): time run out, or Last Light: never "out of life", never "the simultaneous fall" */
+  assert.equal(AV.resultOf({ winner: 0, how: "clock" }, 0, names).sub, "Viserai ran out of time");
+  assert.equal(AV.resultOf({ winner: 1, how: "clock" }, 0, names).sub, "You ran out of time");
+  assert.equal(AV.resultOf({ winner: 0, how: "clock", light: true }, 0, names).sub, "Higher life at Last Light");
+  assert.equal(AV.resultOf({ winner: 1, how: "clock", light: true }, 0, names).sub, "Viserai had more life at Last Light");
+  assert.deepEqual([AV.resultOf({ winner: null, how: "clock", light: true }, 0, names)].map(r => [r.kind, r.sub])[0], ["draw", "Level on life at Last Light"]);
 });
 
 test("a drawn game (winner null) ends in ONE ko beat for the viewer, never a fall for anybody", () => {

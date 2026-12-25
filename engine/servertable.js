@@ -657,12 +657,12 @@ const setName = (o, name) => me(o, name);
 
 /* ---- THE LADDER (S5.3): who stands where, and the last games — PUBLIC, read with no sign-in --------------------------------------------
    o: {transport, identity?}. `ladder(o)` -> {floor, cap, ladder: [{rank, name, rating, games, wins, losses, draws}], recent: [{names: [a, b], heroes: [a, b],
-   winner: 0 | 1 | null, how: "life" | "concession" | "stalemate" | "forfeit", at}], mine?: [{hero, foeHero, foe | null, result: "won" | "lost" | "drew", how, change, at}] (a named player's own last games, newest first), you: {name | null, rating, games, wins, losses, draws, listed, rank | null, toGo} | null}.
+   winner: 0 | 1 | null, how: "life" | "concession" | "stalemate" | "forfeit" | "clock", at}], mine?: [{hero, foeHero, foe | null, result: "won" | "lost" | "drew", how, change, at}] (a named player's own last games, newest first), you: {name | null, rating, games, wins, losses, draws, listed, rank | null, toGo} | null}.
    `you` is the caller's own line and exists only when `o.identity` yields a token the server knows: pass an identity ONLY for a phone that already has a sign-in
    (looking at the ladder must never sign anyone in; the page asks `known()` first). A token the server refuses is not an error: the list still answers, without `you`.
    One copy: the page and the drills call this and nothing else. Rejects with `.why`: unavailable (no server, a function that does not do this yet, or an answer that is
    not a ladder). Nothing is cached here and nothing is written anywhere. The server decides who is listed (a chosen name, three ranked games); nothing here judges it. */
-const LADDER_HOW = ["life", "concession", "stalemate", "forfeit"];
+const LADDER_HOW = ["life", "concession", "stalemate", "forfeit", "clock"];
 const isInt = v => Number.isInteger(v) && v >= 0;
 async function ladder(o){
   o = o || {};

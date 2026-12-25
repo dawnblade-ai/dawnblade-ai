@@ -662,7 +662,7 @@ const setName=(o,name)=> me(o,name);
 
 
 
-const LADDER_HOW=["life","concession","stalemate","forfeit"];
+const LADDER_HOW=["life","concession","stalemate","forfeit","clock"];
 const isInt=v=> Number.isInteger(v)&&v >=0;
 async function ladder(o){
 o=o||{};

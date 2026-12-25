@@ -15589,3 +15589,12 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **"Red under load, green alone" was a real bug.** A notice leaving by its own clock let go of the finger at once while it still showed for 180 ms, so a swipe on it was a swipe on the table and turned the page. Ask the code which press
   could do the wrong thing, then press exactly there: `getAnimations`/class polling made it fail every time, in both engines, in one minute.
 - **A default is not a memory.** "LAST" sat on the hero the page had chosen for a person who had never played.
+
+## v9.24: the rules of time (2026-12-25, `engine/clock.js`, `test/clock.test.js`)
+- **The rope belongs to the decision, not to the action.** With two free seconds on every logged action, a finger that toggles a card each 1.9 s would never pay for its time. An action that can be taken back (a pitch chosen, a blocker
+  declared, a payment opened) leaves the decision open; `seconds` counts from the decision's start, so rounding down happens once and not once a tap.
+- **A default that takes a payment back must not walk into it again.** `payCancel` from a sheet's payment puts the ANSWERED sheet back, "pay" still chosen: confirming it opens the same payment for ever. So the default changes the answer to no first.
+- **Nobody may light Last Light.** An action that ends a game early on life would be sent by whoever is ahead. The log's own seconds light it, the same on both phones (`judge.lastLight` is called by the fold, and is no action).
+- **Both clocks under 30 s must stop at once, not at the end of the step:** otherwise the player who is thinking falls to 0:00 while the other is under 30 s too, and loses the game that Last Light was made to save.
+- **006 wrote the draw rule as a check with no name.** `015_clock.sql` finds it by what it says (`pg_get_constraintdef`), because a guessed `results_check1` is a guess.
+- **A log that is audited without its seconds knows no Last Light.** `net.js auditLean` replays actions only; B3 must hand it the clock's fold before a clock goes on the wire.

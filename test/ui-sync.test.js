@@ -19,7 +19,8 @@ const laterList = h => [...h.matchAll(/<link rel="dawn-later" data-group="net" h
 test("play.html loads index.html's data and engine scripts, same order (the on-demand ones apart, in index.html's order)", () => {
   const idx = srcList(read("index.html")), later = laterList(read("play.html"));
   assert.ok(later.length >= 5, "the scan found the on-demand group");
-  assert.deepStrictEqual(srcList(read("play.html")), idx.filter(f => !later.includes(f)));
+  /* engine/clock.js is play.html's alone: the classic page has no clock (test/wire.test.js HEADLESS) */
+  assert.deepStrictEqual(srcList(read("play.html")).filter(f => f !== "engine/clock.js"), idx.filter(f => !later.includes(f)));
   assert.deepStrictEqual(later, idx.filter(f => later.includes(f)), "the on-demand group keeps index.html's order");
 });
 

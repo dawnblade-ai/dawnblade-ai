@@ -1460,10 +1460,10 @@ test("CR 4.5.3 — an empty deck is NOT a loss; the draw just takes what is ther
    certainly end in a draw - in the future we may need a sudden death mechanic,
    there is one in place for tournaments already." It is the ruling's, not an
    invented loss: nobody loses, `winner` is null (test/stalemate.test.js). */
-test("the only ways the reducer ends a game are CR 4.5.3's, and the user's draw", {skip}, () => {
+test("the only ways the reducer ends a game are CR 4.5.3's, the user's draw, and the clock", {skip}, () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
   const hows = [...src.matchAll(/how:\s*"([a-z]+)"/g)].map(m => m[1]).sort();
-  assert.deepEqual([...new Set(hows)], ["concession", "life", "stalemate"],
+  assert.deepEqual([...new Set(hows)], ["clock", "concession", "life", "stalemate"],   /* clock: v9.24, the user's 15 minutes and Last Light (test/clock.test.js) */
     "judge.js ends a game some way CR 4.5.3 does not name");
 });
 

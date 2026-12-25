@@ -94,8 +94,8 @@ function makeStub(o){
           stats.records = (stats.records || 0) + 1;
           const a = JSON.parse(body);
           const okArgs = typeof a.p_game === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(a.p_game) && typeof a.p_table === "string" && typeof a.p_p0 === "string" && typeof a.p_p1 === "string"
-            && a.p_p0 && a.p_p1 && a.p_p0 !== a.p_p1 && ["life", "concession", "stalemate", "forfeit"].includes(a.p_how) && (a.p_winner === null || a.p_winner === 0 || a.p_winner === 1)
-            && ((a.p_how === "stalemate") === (a.p_winner === null)) && typeof a.p_h0 === "string" && typeof a.p_h1 === "string" && Number.isInteger(a.p_turns) && a.p_turns >= 0;
+            && a.p_p0 && a.p_p1 && a.p_p0 !== a.p_p1 && ["life", "concession", "stalemate", "forfeit", "clock"].includes(a.p_how) && (a.p_winner === null || a.p_winner === 0 || a.p_winner === 1)
+            && (a.p_how === "clock" || (a.p_how === "stalemate") === (a.p_winner === null)) && typeof a.p_h0 === "string" && typeof a.p_h1 === "string" && Number.isInteger(a.p_turns) && a.p_turns >= 0;
           if(!okArgs){ stats.bad.push("result_record args"); return reply(400, {message: "bad args"}); }
           const ex = results.get(a.p_game);
           if(ex) return reply(200, {recorded: false, ratings: [{from: ex.b0, to: ex.a0}, {from: ex.b1, to: ex.a1}]});

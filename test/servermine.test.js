@@ -126,7 +126,7 @@ test("(3) THE BACKEND'S CONTRACT — more than ten games or a game that contradi
   assert.deepEqual(contractFailures(SERVER_), []);
 });
 test("SABOTAGE (3): a referee that trusts the list is seen", () => {
-  for(const [what, edits] of [["no cap on the list", [["a.mine.length > LADDER_MINE", "false"]]], ["a draw that says won", [["(x.result === \"drew\") !== (x.how === \"stalemate\")", "false"]]], ["no move range", [["!intIn(x.change, -1000, 1000)", "false"]]],
+  for(const [what, edits] of [["no cap on the list", [["a.mine.length > LADDER_MINE", "false"]]], ["a draw that says won", [["!winnerFits(x.result === \"drew\" ? null : 0, x.how)", "false"]]], ["no move range", [["!intIn(x.change, -1000, 1000)", "false"]]],
       ["no result check", [["[\"won\", \"lost\", \"drew\"].indexOf(x.result) < 0", "false"]]]])
     assert.ok(probe(() => contractFailures(loadServer(edits))).length >= 1, "the sabotage must be seen: " + what);
 });

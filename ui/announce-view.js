@@ -48,6 +48,10 @@ var CARD_W = 236, CARD_H = 330;     /* the flying clone is sized once, at glimps
    A draw (winner null: the simultaneous KO of CR 4.5.4a, or a dead position) is never told as somebody's win. Adds no fact: both fields are the engine's. */
 function resultOf(over, viewer, names){
   var o = over || {}, nm = function(i){ return (names && names[i]) || "They"; }, foe = nm(1 - viewer), how = o.how;
+  /* the clock (engine/judge.js): a seat ran out of time, or LAST LIGHT ended it (`over.light`): higher life wins, level is a draw */
+  if(how === "clock") return o.winner == null ? {kind: "draw", line: "DRAW", sub: "Level on life at Last Light"}
+    : o.winner === viewer ? {kind: "win", line: "YOU WIN", sub: o.light ? "Higher life at Last Light" : foe + " ran out of time"}
+    : {kind: "fell", line: "YOU FALL", sub: o.light ? nm(o.winner) + " had more life at Last Light" : "You ran out of time"};
   if(o.winner == null) return {kind: "draw", line: "DRAW", sub: how === "stalemate" ? "A dead position: neither hero can finish" : "Both heroes fall together"};
   if(o.winner === viewer){
     return {kind: "win", line: "YOU WIN", sub: how === "concession" ? foe + " conceded" : how === "forfeit" ? foe + " left the table" : foe + " is out of life"};

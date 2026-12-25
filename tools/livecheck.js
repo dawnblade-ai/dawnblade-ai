@@ -130,7 +130,7 @@ async function ladderOverHttp(cfg, toks, row){
     const okShape = a && a.ok === true && a.floor === 3 && a.cap === 50 && Array.isArray(a.ladder) && Array.isArray(a.recent) && a.ladder.length <= 50 && a.recent.length <= 10
       && a.ladder.every((x, i) => keys(x) === LADDER_ROW && x.rank === i + 1 && x.games >= 3 && typeof x.name === "string" && Number.isInteger(x.rating))
       && a.ladder.every((x, i) => i === 0 || a.ladder[i - 1].rating > x.rating || (a.ladder[i - 1].rating === x.rating && a.ladder[i - 1].games >= x.games))
-      && a.recent.every(x => keys(x) === LADDER_GAME && Array.isArray(x.names) && Array.isArray(x.heroes) && ["life", "concession", "stalemate", "forfeit"].includes(x.how))
+      && a.recent.every(x => keys(x) === LADDER_GAME && Array.isArray(x.names) && Array.isArray(x.heroes) && ["life", "concession", "stalemate", "forfeit", "clock"].includes(x.how))
       && (a.you === undefined || keys(a.you) === LADDER_YOU)
       && (a.mine === undefined || (!!a.you && Array.isArray(a.mine) && a.mine.length <= 10 && a.mine.every(x => keys(x) === LADDER_MINE))) && Object.keys(a).every(k => ["ok", "floor", "cap", "ladder", "recent", "you", "mine"].includes(k));
     row(okShape, "ladder: " + what + " answers a well-formed list (floor 3, cap 50, public fields only, in order)", okShape ? a.ladder.length + " ranked player(s), " + a.recent.length + " recent game(s)" + (a.you ? ", with its own line" : "") : JSON.stringify(a).slice(0, 160));

@@ -238,25 +238,30 @@ test("SABOTAGE (6): eleven results, a draw with a winner, the heroes swapped, ol
     assert.ok(probe(f).length >= 1, "the sabotage must be seen: " + what);
 });
 /* a REAL conceded ranked game, played by two phones through the referee, reaches the ladder's recent list with its true winner, heroes and ending */
-function realGameFailures(server){
+function realGameFailures(server, act, end){
+  act = act || "concede"; end = end || "concession";
   const bad = [], idp = F.memIdentity(), rat = F.withRatings(), lad = F.withLadder(rat, idp);
   const ids = ["P-seat-zero-id", "P-seat-one-id"], names = ["Dawn Smith", "Rival One"], toks = ids.map((id, i) => idp.issue(id, names[i]));
   const mk = makeServerHub({server, seedKey: "ladder", identify: t => idp.identify(t), identities: toks, creator: toks[0], ranked: true, rankDeps: {...rat.deps(), ...lad.deps()}, secrets: ids.concat(toks)});
   let hub; const t = T.makeTable({heroes: ["blaze", "dorinthea"], salt: "ladder", throws: [["rock", "rock"], ["paper", "rock"]], makeHub: opts => (hub = mk(opts))}).open();
   const ps = t.seatPhones();
-  ps[1].sess.submit({t: "concede"}); t.flush();
+  ps[1].sess.submit({t: act}); t.flush();
   const over = t.hub.session().full().over;
-  if(!over || over.how !== "concession" || over.winner !== 0) return ["the game did not end by seat 1's concession"];
+  if(!over || over.how !== end || over.winner !== 0) return ["the game did not end by seat 1's " + end];
   const r = json(server.handleNow({op: "ladder"}, hub.audit.deps).constructor === Object ? server.handleNow({op: "ladder"}, {...hub.audit.deps, ladder: x => lad.ladder(x)}) : null);
   if(!r.ok || r.recent.length !== 1) return ["the conceded game is not in recent results: " + JSON.stringify(r)];
   const x = r.recent[0];
-  if(JSON.stringify([x.names, x.heroes, x.winner, x.how]) !== JSON.stringify([["Dawn Smith", "Rival One"], ["blaze", "dorinthea"], 0, "concession"])) bad.push("the recent result is not the game's: " + JSON.stringify(x));
+  if(JSON.stringify([x.names, x.heroes, x.winner, x.how]) !== JSON.stringify([["Dawn Smith", "Rival One"], ["blaze", "dorinthea"], 0, end])) bad.push("the recent result is not the game's: " + JSON.stringify(x));
   if(!(x.at > 0)) bad.push("the result has no time");
   if(r.ladder.length !== 0) bad.push("one game put somebody on the ladder");
   return bad;
 }
 test("(6) A REAL CONCEDED GAME reaches the recent results with its true winner, heroes and ending, and one game lists nobody", () => {
   assert.deepEqual(realGameFailures(SERVER), []);
+});
+test("(6) A REAL GAME LOST ON THE CLOCK (v9.24) reaches the recent results as `clock`; the referee that does not know the ending is seen", () => {
+  assert.deepEqual(realGameFailures(SERVER, "timeout", "clock"), []);
+  assert.ok(probe(() => realGameFailures(loadServer([['"forfeit", "clock"];', '"forfeit"];']]), "timeout", "clock")).length >= 1);
 });
 test("SABOTAGE (6b): a referee that records the other winner puts the wrong winner in recent results", () => {
   assert.ok(probe(() => realGameFailures(loadServer([["const winner = over.winner === 0 || over.winner === 1 ? over.winner : null;", "const winner = over.winner === 0 || over.winner === 1 ? 1 - over.winner : null;"]]))).length >= 1);
@@ -328,6 +333,7 @@ function contractFailures(server){
   refuse("ranks that are not 1..n", a => { a.ladder[1].rank = 5; }, "internal");
   refuse("a row without a name", a => { a.ladder[0].name = null; }, "internal");
   refuse("more recent results than asked for", a => { a.recent = Array.from({length: 11}, () => ({names: ["A", "B"], heroes: ["k", "d"], winner: 0, how: "life", at: 1})); }, "internal");
+  refuse("a win on life with no winner", a => { a.recent = [{names: ["A", "B"], heroes: ["k", "d"], winner: null, how: "life", at: 1}]; }, "internal");
   refuse("a draw with a winner", a => { a.recent = [{names: ["A", "B"], heroes: ["k", "d"], winner: 0, how: "stalemate", at: 1}]; }, "internal");
   refuse("an unknown way to end", a => { a.recent = [{names: ["A", "B"], heroes: ["k", "d"], winner: 0, how: "timeout", at: 1}]; }, "internal");
   refuse("no lists", a => { delete a.ladder; }, "internal");

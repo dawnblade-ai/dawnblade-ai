@@ -268,6 +268,8 @@ const GAME_KEYS = [
   "still",
   /* THE RECAP'S COUNT (v7.09): {hp, lost, gain, big} per seat index, kept by `judge.recapStep` for the end screen. */
   "recap",
+  /* LAST LIGHT (`judge.lastLight`): {from, ends, cup}, the last turn a game short of time will play. Absent until lit. */
+  "lastLight",
   /* HYPER INFLATION'S TAX (v4.06). "Cards cost {r} more to play this turn"
      names no seat, so it taxes BOTH players and belongs to the game rather
      than to either side. It is read through `parser.costCtx` and cleared in

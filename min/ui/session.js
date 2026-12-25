@@ -35,6 +35,9 @@ if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUISession=factory(root);
 })(typeof self !=="undefined"?self:this,function(root){
 
+
+const watched=(s,env)=>{const w=env.DawnUIThink?env.DawnUIThink.watch(s,env):null;s.thought=()=> w?w.read():null;};
+
 const LAST_KEY="dawnblade.crescendo.last";
 
 
@@ -684,6 +687,7 @@ return surface;
 },
 dispose(){dead=true;if(auditT){clearTimeout(auditT);auditT=null;}if(clmT){clearTimeout(clmT);clmT=null;}if(recT){clearTimeout(recT);recT=null;}try{ch&&ch.close();}catch(e){}try{if(pendRoom&&pendRoom !==ch)pendRoom.close();}catch(e){}setPhase("closed");}
 };
+watched(surface,env);
 return surface;
 }
 
@@ -814,6 +818,7 @@ start:()=>{if(brain)brain.request(local.state(),1 - seat);local.start();},
 dispose:()=>{if(brain)brain.dispose();local.dispose();},
 local
 };
+watched(surface,env);
 return surface;
 }
 

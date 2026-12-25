@@ -40,12 +40,21 @@ root.DawnCircuit=api;
 var KEY="dawnblade.circuit",CACHE_KEY="dawnblade.circuit.cache",FOLD=2000,V=1;
 var RANKS=["UNTRIED","SPARRED","BLOODED","PROVEN","MASTER","DAWNBLADE"];
 var KINDS=["ai","dummy","daily","road","friend","ranked"],AIK=["ai","road","daily"];
-var HOWS=["life","concession","stalemate","forfeit"];
+var HOWS=["life","concession","stalemate","forfeit","clock"];
 
 function isObj(x){return !!x&&typeof x==="object"&&!Array.isArray(x);}
 function cnt(n){return Number.isInteger(n)&&n >=0?n:0;}
 function keyOf(h){return typeof h==="string"?h:h&&h.k;}
 function copy(x){return JSON.parse(JSON.stringify(x));}
+
+
+function think(t){
+var ks=["turn","block","other"],l=isObj(t)&&t.long;
+if(!isObj(t)||!ks.every(function(k){return Array.isArray(t[k])&&t[k].length===7;}))return null;
+var o={s:cnt(t.s),away:cnt(t.away),long:Array.isArray(l)&&ks.indexOf(l[2])>=0?[cnt(l[0]),cnt(l[1]),l[2]]:null};
+ks.forEach(function(k){o[k]=t[k].map(cnt);});
+return o;
+}
 
 function empty(device){
 return{v:V,device:device||"d_" + Math.random().toString(36).slice(2,10),created:Date.now(),games:[],
@@ -78,6 +87,7 @@ level:g.level==="sharp"||g.level==="steady"?g.level:null,result:g.result,how:how
 turns:cnt(g.turns),life:life,first:g.first===1?1:0,seed:typeof g.seed==="string"?g.seed:null,
 day:null,rating:null,dv:typeof g.dv==="string"?g.dv:""};
 if(g.kind==="daily"){out.day=typeof g.day==="string"&& /^\d{4}-\d\d-\d\d$/.test(g.day)?g.day:dayOf(at);out.official=g.official===true;}
+var th=think(g.think);if(th)out.think=th;
 if(g.kind==="ranked"&&isObj(g.rating)&&isFinite(g.rating.from)&&isFinite(g.rating.to))out.rating={from:+g.rating.from,to:+g.rating.to};
 return out;
 }

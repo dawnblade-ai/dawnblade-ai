@@ -329,6 +329,7 @@ const ACTIONS = [
   "arsenal",     /* {uid|slot|null} end-phase step (b); null leaves it empty; `slot` = sealed (S2f) */
   "endTurn",     /*              a PASS carrying the turn-player's intent */
   "concede",
+  "timeout",     /*              this seat's own time is gone: it loses, `how: "clock"` (engine/clock.js; a seat says it only of itself) */
   "pitchOrder",  /* {uids}       the order your pitch zone goes under your deck: end-phase step (c), when asked (`pitchFor`) */
   /* A PROMPT IS ADDRESSED TO A SIDE, and until v2.77 nothing here could
      answer one. That is not a missing screen: several cards defer their
@@ -1135,6 +1136,55 @@ const waitingOn = g => {
   return h === 0 || h === 1 ? h : null;
 };
 
+/* ---- WHAT THE GAME DOES FOR A SEAT WHOSE TIME IS GONE (docs/MULTIPLAYER.md 2.2, step B1) -----------------------------
+   One ORDINARY action, the plainest one there is, for whatever the game waits on `seat` for; null when it waits on somebody
+   else. It is no policy: it reads no card, weighs nothing and uses nothing the seat holds. A price is never paid, an optional
+   question is "no", a question that must be answered takes the first legal answer in the order the sheet shows it, the pitch
+   order is the order pitched, and a turn is simply ended. Asked again on the state it makes, it always comes to an end
+   (engine/clock.js `playDefault`; test/clock.test.js drives it through every hero's games). */
+const PENDING_NO = {
+  pay: () => [{t: "payCancel"}],          abtarget: () => [{t: "payCancel"}],
+  boost: () => [{t: "boost", yes: false}], addPay: () => [{t: "addPay", yes: false}],
+  fuse: () => [{t: "fuse", uid: null}],    charge: () => [{t: "charge", uid: null}],
+  bancost: () => [{t: "bancost", uid: null}],
+  split: () => [0, 1, "both"].map(half => ({t: "split", half})),
+  xval: () => [{t: "xval", x: 0}],
+  discost: p => (p.uids || []).map(uid => ({t: "discost", uid})),
+  soulcost: p => (p.uids || []).map(uid => ({t: "soulcost", uid})),
+  boardcost: p => (p.uids || []).map(uid => ({t: "boardcost", uid})),
+  usurp: p => (p.uids || []).map(uid => ({t: "usurp", uid}))
+};
+function promptNo(p){
+  const sel = p.sel || [], done = {t: "promptConfirm"};
+  if(p.tag === "pay") return p.choice === "decline" ? done : {t: "promptChoose", choice: "decline"};
+  if(p.tag === "modal" || p.tag === "target"){
+    const want = p.tag === "modal" && p.optional ? "decline" : p.choice == null ? 0 : p.choice;
+    return p.choice === want ? done : {t: "promptChoose", choice: want};
+  }
+  /* a barrier chosen and not yet paid for is a payment: taken back like any other */
+  if(p.tag === "soak") return sel.length ? {t: "promptSel", i: sel[0]} : done;
+  if(p.tag === "alloc") return sel.length ? {t: "promptDecline"} : done;
+  if(p.tag === "pick"){
+    const cards = p.cards || [], min = p.min || 0;
+    const want = p.filters ? PM.promptMatchAssign(cards, p.filters) || [] : null;
+    const extra = want ? sel.find(i => want.indexOf(i) < 0) : sel.length > min ? sel[sel.length - 1] : undefined;
+    if(extra !== undefined) return {t: "promptSel", i: extra};
+    const need = want ? want.find(i => sel.indexOf(i) < 0) : sel.length < min ? cards.findIndex((c, i) => sel.indexOf(i) < 0) : undefined;
+    return need !== undefined && need >= 0 ? {t: "promptSel", i: need} : done;
+  }
+  return done;   /* an opt, a reveal: the cards as they lie */
+}
+function defaultFor(g, seat){
+  if(waitingOn(g) !== seat || seat == null) return null;
+  const first = list => list.find(a => legal(g, a, seat) === null) || null;
+  const p = pendingOf(g);
+  if(p) return first((PENDING_NO[p.kind] || (() => []))(p));
+  if(g.prompt) return first([promptNo(g.prompt)]);
+  if(g.phase === "end" && g.arsenalFor === seat) return first([{t: "arsenal", uid: null}]);
+  if(g.phase === "end" && g.pitchFor === seat) return first([{t: "pitchOrder", uids: (at(g, seat).pitch || []).map(c => c.uid)}]);
+  return first([{t: "endTurn"}, {t: "pass"}]);
+}
+
 /* ---- legality ---------------------------------------------------------
    Null when legal, else the reason. Two properties earn it its own
    function: a guest calls it before sending so an illegal tap never
@@ -1172,7 +1222,7 @@ function legalBody(g, a, seat){
   if(g.over) return "the game is over";   /* CR 4.5.1: "A game ends immediately" */
   if(seat !== 0 && seat !== 1) return "no such seat";
   if(ACTIONS.indexOf(a.t) < 0) return "unknown action: " + a.t;
-  if(a.t === "concede") return null;
+  if(a.t === "concede" || a.t === "timeout") return null;
   { const w = revealWhy(g, a); if(w) return w; }
   /* THE PITCH ORDER IS CHOSEN AT THE END PHASE'S STEP (c), AND ONLY THEN (user, 2026-11-30: "the pitch reordering needs to happen at
      the end step and only then - check the rules to verify"; v7.30 let it be rewritten at any moment, which the CR does not give).
@@ -4537,6 +4587,7 @@ function loopSig(g){
       + (!sd.arsenal ? "-" : _faceDownAt("arsenal", sd.arsenal) ? "#" : _loopId(sd.arsenal)) + "|" + (sd.intimidated || []).length + "|" + ctr;
   }).join("||");
 }
+const LIGHT_DRAW = "Last Light ends with both heroes level: a draw.";
 const DRAW_LINE = "Draw \u2014 nothing can change any more, so neither hero can win.";
 /* THE RECAP'S COUNT (v7.09): what the end screen tells about the game, kept from STATE, never from the feed. Life only:
    `hp` is each seat's life at the last look, `lost`/`gain` add up every fall and rise since the first look (a fall past
@@ -4579,11 +4630,41 @@ function stalemateCheck(g){
     return say({...g, still, over: {winner: null, how: "stalemate"}, priority: null}, DRAW_LINE);
   return still === g.still ? g : {...g, still};
 }
+/* ---- LAST LIGHT (docs/MULTIPLAYER.md 2.4; user, 2026-12-03, sudden death; the shape is a CEO default) ----------------
+   Both clocks are nearly out. The turn being played is finished, then each player gets two more, then higher life wins and
+   level is a draw. Two turns each, then life, is the printed game's own tiebreak for elimination rounds (Tournament Rules
+   3.4, "4 turns total (2 turns per player)"). A cup needs a winner: level there, play goes on until a turn ends with one
+   life higher, at most four more, then the game's shared dice.
+   `g.lastLight` = {from, ends, cup}: the turn it was lit on, and the last turn that will be played. NO ACTION LIGHTS IT, so
+   no seat can: engine/clock.js calls this when the log's own seconds say so, and every phone and the replay fold one log. */
+const LIGHT_TURNS = 4;
+function lastLight(g, o){
+  if(!g || g.over || g.lastLight) return g;
+  return say({...g, lastLight: {from: g.turn, ends: g.turn + LIGHT_TURNS, cup: !!(o && o.cup)}},
+    "LAST LIGHT: this turn is finished, then each player has two more. Higher life wins.");
+}
+/* asked once a turn, at its very end (CR 4.4.4), before the next one opens: `g.turn` is already the next turn's number */
+function lightOut(g){
+  const l = g.lastLight;
+  if(!l || g.over || g.turn <= l.ends) return g;
+  const [a, b] = g.sides.map(sd => sd.hp);
+  let n = g, winner = a > b ? 0 : b > a ? 1 : null;
+  if(winner == null && l.cup){
+    if(l.ends < l.from + 2 * LIGHT_TURNS) return say({...g, lastLight: {...l, ends: g.turn}}, "Level on life: one more turn.");
+    const d = RNG.int(g.rng, 2);
+    n = say({...g, rng: d.rng}, "Level on life to the last. The dice decide."); winner = d.v;
+  }
+  return say({...n, over: {winner, how: "clock", light: true}, priority: null},
+    winner == null ? LIGHT_DRAW : GM.sv(at(n, winner), "win") + " at Last Light, " + Math.max(a, b) + " life to " + Math.min(a, b) + ".");
+}
 /* What the result screen says about a finished game, so the table board, the
    trainer and the drills read one copy. `null` for a game somebody won, and for
    any result whose `winner` is not exactly `null` (the trainer's `{win}`). */
 function drawText(over, sides){
   if(!over || over.winner !== null) return null;
+  if(over.how === "clock") return {status: LIGHT_DRAW, title: "A DRAW",
+          names: (sides[0] ? sides[0].name : "") + " and " + (sides[1] ? sides[1].name : ""),
+          note: "Time ran low for both, and Last Light ended with the heroes level on life."};
   return {status: DRAW_LINE, title: "A DRAW",
           names: (sides[0] ? sides[0].name : "") + " and " + (sides[1] ? sides[1].name : ""),
           note: "Nothing has changed for ten turns each, so neither hero can win."};
@@ -4624,6 +4705,11 @@ function reduceBody(g, a, seat){
     case "concede":
       n = {...n, over: {winner: P.other(seat), how: "concession"}, priority: null};
       n = say(n, at(n, seat).name + " concedes.");
+      break;
+    /* a rule of ours, not the printed game's: like a concession, it can only ever cost the seat that sends it */
+    case "timeout":
+      n = {...n, over: {winner: P.other(seat), how: "clock"}, priority: null};
+      n = say(n, GM.sv(at(n, seat), "run") + " out of time.");
       break;
 
     /* the zone in the named order, every card as it was; then (c) asks the next seat or carries on */
@@ -6606,6 +6692,8 @@ function endPhaseAfterPitch(g, seat){
      schedule written into one board's turn boundary is a schedule the
      other board does not have, which is how phantasm came to be inert
      here for three versions. */
+  n = lightOut(n);
+  if(n.over) return n;
   /* THE HEADER FIRST (v5.28, QUEUE item 14 [16]). The start-phase lines
      below printed ABOVE it, so a thaw or a suspense payout read as the
      previous turn's end phase. */
@@ -6731,7 +6819,7 @@ function moves(g, seat){
 
 return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
         playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, abIsWeapon, abAttacks, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
-        actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn,
+        actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn, defaultFor, lastLight,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */
         setDb, effectsFor, withEffects, openPrompt, autoAnswer,

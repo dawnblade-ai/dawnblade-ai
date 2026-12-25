@@ -1615,7 +1615,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "9.23"; /* v9.23 - A friend taps a link: it opens your table on their phone, the table survives you leaving for Messages to send it, and the waiting screens say what is true */
+window.APP_VER = "9.24"; /* v9.24 - The rules of time: the rope, the candles, the plain move played for you and Last Light, built into the engine for the online modes to come; your own table does not change */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the
@@ -8612,10 +8612,10 @@ function Pregame({h, seed, onSeated, onBack}){
    ============================================================ */
 /* THE LADDER (SERVER S5.3): the public standings of ranked server tables, and the last few games. Readable by anyone; it never signs a phone in (the caller's own
    line is asked for only when `who` says this phone already has a sign-in). The rows are plain text: nothing here is tappable because nothing here does anything. */
-const LAD_END = {life:"won", concession:"conceded", forfeit:"forfeit", stalemate:"draw"};
+const LAD_END = {life:"won", concession:"conceded", forfeit:"forfeit", stalemate:"draw", clock:"on the clock"};
 const ladHero = k => { const h = HEROES.find(x=>x.k===k); return h ? heroShort(h) : String(k||"").replace(/^./,c=>c.toUpperCase()); };
 /* A PLAYER'S OWN LINE ABOUT ONE RANKED GAME (V): how it ended, from their side of the table; the rating move with a sign (never colour alone) */
-const myHow = (r, how) => how==="life" ? "on life" : how==="stalemate" ? "a dead position" : how==="concession" ? (r==="won" ? "they conceded" : "you conceded") : (r==="won" ? "they left the table" : "the clock ran out");
+const myHow = (r, how) => how==="life" ? "on life" : how==="stalemate" ? "a dead position" : how==="clock" ? "on the clock" : how==="concession" ? (r==="won" ? "they conceded" : "you conceded") : (r==="won" ? "they left the table" : "the clock ran out");
 const myChange = c => c>0 ? "+"+c : c<0 ? "\u2212"+(-c) : "\u00b10";
 const ladAgo = at => { const m = Math.floor(Math.max(0, Date.now()-at)/60000); if(m<1) return "just now"; if(m<60) return m+" min ago"; const h = Math.floor(m/60); if(h<48) return h+(h===1?" hour ago":" hours ago"); return Math.floor(h/24)+" days ago"; };
 </script>

@@ -1,3 +1,12 @@
+## v9.24 — the rules of time
+
+The clock of the coming online modes, built into the engine and proved there. Nothing on your table changes yet, and no rule, card or decision of the computer changed.
+
+- **Time has rules now.** A rope for every decision, two candles behind it, and only then a plain move made for you: blocks end, an optional question is a no, a half-paid card goes back to your hand. The third one in a game loses it.
+- **Tapping never buys time.** The rope belongs to the decision. Picking a card and putting it back does not start a new one.
+- **Last Light.** When both players are nearly out of time, the turn is finished, each gets two more, and higher life wins.
+- **Your thinking time stays with you.** A finished game now keeps, on this phone only, how long your choices took, so that the numbers can be set from real games. It is sent nowhere.
+
 ## v9.23 — a friend taps a link
 
 The look-back over v9.19 to v9.22, before the online modes are built. No rule, card or decision of the computer changed.

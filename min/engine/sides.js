@@ -269,6 +269,8 @@ const GAME_KEYS=[
 
 "recap",
 
+"lastLight",
+
 
 
 

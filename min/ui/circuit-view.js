@@ -74,6 +74,7 @@ var HOWW={stalemate:"Dead position",forfeit:"They left the table"};
 function howWord(g){
 if(g.how==="concession")return g.result==="w"?"They conceded":"You conceded";
 if(g.how==="forfeit")return g.result==="w"?"They left the table":"The clock ran out";
+if(g.how==="clock")return g.result==="d"?"Level at Last Light":"On the clock";
 return g.how==="stalemate"?HOWW.stalemate:"";
 }
 
@@ -406,7 +407,7 @@ var body;
 if(none)body=html`<div class="sc" style="top:164px;bottom:76px"><div class="scin"><${Empty} ic="pad" title=${emptyText[0]} text=${emptyText[1]}/></div></div><div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toWays}>Play a game</button></div>`;
 else if(f==="ranked")body=html`<div class="sc" style="top:164px;bottom:0"><div class="scin" style="padding-top:0"><div class="note" style="margin-top:2px">${Ic("heroes",22)}<div class="t13">The server keeps your last <b>ten</b> ranked games. Older ones count in your rating but cannot be listed.</div></div>
       <div class="lst">${rr.map(function(r){
-var g=r.g,how=r.src==="srv"?cap1(r.g.how==="life"?"on life":r.g.how==="stalemate"?"a dead position":r.g.how==="concession"?(g.result==="w"?"they conceded":"you conceded"):g.result==="w"?"they left the table":"the clock ran out"):howWord(g)||"On life";
+var g=r.g,how=r.src==="srv"?cap1(r.g.how==="life"?"on life":r.g.how==="stalemate"?"a dead position":r.g.how==="clock"?howWord(g):r.g.how==="concession"?(g.result==="w"?"they conceded":"you conceded"):g.result==="w"?"they left the table":"the clock ran out"):howWord(g)||"On life";
 var d=r.change;
 return html`<button class="gm" data-tap data-b="game" onClick=${function(){setDetail(r.src==="loc"?g.id:null);}}><span class=${"rs " + RES[g.result][0]}>${RES[g.result][1]}</span><span class="sp"><div class="tt">${hname(g.me)}<i>vs</i>${hname(g.foe)}</div><div class="ss">${how}${r.name?" · " + r.name:""} · ${ago(r.at,now)}</div></span><${Mv} d=${d}/></button>`;})}</div></div></div>`;
 else body=html`<div class="sc" onScroll=${more} style="top:164px;bottom:0">${groups.map(function(gr){return html`<div class="dayh">${gr.h}</div><div class="lst flat">${gr.g.map(function(g){return html`<${Gm} g=${g} mode="list" now=${now} onClick=${function(){setDetail(g.id);}}/>`;})}</div>`;})}
@@ -433,7 +434,7 @@ return html`<div class="scr cx c3" data-b="c3"><${Sprite}/><div class="frame">
 
 
 
-var LAD_END={life:"Won on life",concession:"They conceded",forfeit:"They left the table",stalemate:"A dead position"};
+var LAD_END={life:"Won on life",concession:"They conceded",forfeit:"They left the table",stalemate:"A dead position",clock:"On the clock"};
 function C4(p){
 var nav=p.nav,net=useNet(),ui=useState(p.tab||"standings"),tab=ui[0],setTab=ui[1],s=useStore(),inf=useState(!!p.info),info=inf[0],setInfo=inf[1];
 useEffect(function(){ladderLoad().then(null,function(){});},[]);

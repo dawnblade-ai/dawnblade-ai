@@ -374,7 +374,9 @@ function ratingOf(rt){
   if(!rt || typeof rt !== "object" || !intIn(rt.rating, 0, 100000) || !["games", "wins", "losses", "draws"].every(k => intIn(rt[k], 0, 1e9))) throw new Error("rating answered something that is not a rating");
   return {rating: rt.rating, games: rt.games, wins: rt.wins, losses: rt.losses, draws: rt.draws};
 }
-const RANKED_HOW = ["life", "concession", "stalemate", "forfeit"];
+const RANKED_HOW = ["life", "concession", "stalemate", "forfeit", "clock"];
+/* a winner fits how a game ended: a stalemate has none; a clock ending may have either (LAST LIGHT level on life is a draw: judge.js, 015_clock.sql); every other names one */
+const winnerFits = (winner, how) => how === "clock" || (winner === null) === (how === "stalemate");
 /* the record's key: the table code AND the moment the table was made, so a code that is drawn again after the old table was forgotten is a new game */
 const gameId = row => row.id + "-" + (Number.isInteger(row.created) ? row.created : 0);
 /* the result of a finished ranked game as the function knows it, or null (logged) when it is not a result that may be recorded */
@@ -387,12 +389,12 @@ function resultOf(row, hub, deps){
   const spec = lobbyEnd ? {heroes: (hub.lobby() || {}).heroes} : hub.spec();
   if(!spec || (!lobbyEnd && (!sess || !sess.over()))) return bad("the game is not over");
   const g = lobbyEnd ? {turn: 0, over: {winner: 1 - fl, how: "concession"}} : sess.full(), over = g.over;
-  if(!over || RANKED_HOW.indexOf(over.how) < 0) return bad("an ending that is not life, concession, stalemate or forfeit");
+  if(!over || RANKED_HOW.indexOf(over.how) < 0) return bad("an ending that is not life, concession, stalemate, forfeit or clock");
   const winner = over.winner === 0 || over.winner === 1 ? over.winner : null;
   let how = over.how;
   /* a CLAIMED FORFEIT ends the game through the reducer's concession for the absent seat; the record says what it was */
   if(fl !== null){ if(how !== "concession" || winner !== 1 - fl) return bad("a forfeit that is not the absent seat's concession"); how = "forfeit"; }
-  if((winner === null) !== (how === "stalemate")) return bad("a winner that does not fit how the game ended");
+  if(!winnerFits(winner, how)) return bad("a winner that does not fit how the game ended");
   if(typeof owners[0] !== "string" || typeof owners[1] !== "string" || owners[0] === owners[1]) return bad("the two seats do not belong to two different players");
   if(!Array.isArray(spec.heroes) || typeof spec.heroes[0] !== "string" || typeof spec.heroes[1] !== "string") return bad("no heroes");
   const names = namesOf(row);
@@ -544,7 +546,7 @@ function ladderShape(a){
   for(let i = 1; i < ladder.length; i++) if(ladderCmp(ladder[i - 1], ladder[i]) > 0) bad("rows out of order");
   const recent = a.recent.map(x => {
     if(!x || typeof x !== "object" || !Array.isArray(x.names) || x.names.length !== 2 || !x.names.every(n => n === null || ladderStr(n)) || !Array.isArray(x.heroes) || x.heroes.length !== 2 || !x.heroes.every(ladderStr)
-       || !(x.winner === null || x.winner === 0 || x.winner === 1) || RANKED_HOW.indexOf(x.how) < 0 || (x.winner === null) !== (x.how === "stalemate") || !intIn(x.at, 0, 1e15)) bad("a recent result");
+       || !(x.winner === null || x.winner === 0 || x.winner === 1) || RANKED_HOW.indexOf(x.how) < 0 || !winnerFits(x.winner, x.how) || !intIn(x.at, 0, 1e15)) bad("a recent result");
     return {names: x.names.slice(), heroes: x.heroes.slice(), winner: x.winner, how: x.how, at: x.at};
   });
   /* 012: a named caller's own last games, newest first: {hero, foeHero, foe, result, how, change, at}. Absent on a function that does not know 012 yet, and for a nameless caller. */
@@ -553,7 +555,7 @@ function ladderShape(a){
     if(!Array.isArray(a.mine) || a.mine.length > LADDER_MINE) bad("the caller's games");
     mine = a.mine.map(x => {
       if(!x || typeof x !== "object" || !ladderStr(x.hero) || !ladderStr(x.foeHero) || !(x.foe === null || ladderStr(x.foe)) || ["won", "lost", "drew"].indexOf(x.result) < 0 || RANKED_HOW.indexOf(x.how) < 0
-         || (x.result === "drew") !== (x.how === "stalemate") || !intIn(x.change, -1000, 1000) || !intIn(x.at, 0, 1e15)) bad("one of the caller's games");
+         || !winnerFits(x.result === "drew" ? null : 0, x.how) || !intIn(x.change, -1000, 1000) || !intIn(x.at, 0, 1e15)) bad("one of the caller's games");
       return {hero: x.hero, foeHero: x.foeHero, foe: x.foe, result: x.result, how: x.how, change: x.change, at: x.at};
     });
   }
@@ -1182,8 +1184,8 @@ function opCommit(req, got, deps){
   return save(row.id, row, got.version, deps, [[], []], [], leanPub(row));
 }
 /* a record's `end` as a ranked result may hold it (a forfeit never comes in a record) */
-const recEnd = e => e && typeof e === "object" && (e.winner === 0 || e.winner === 1 || e.winner === null) && ["life", "concession", "stalemate"].indexOf(e.how) >= 0 &&
-  (e.winner === null) === (e.how === "stalemate") && intIn(e.turns, 0, 100000) ? {winner: e.winner, how: e.how, turns: e.turns} : null;
+const recEnd = e => e && typeof e === "object" && (e.winner === 0 || e.winner === 1 || e.winner === null) && ["life", "concession", "stalemate", "clock"].indexOf(e.how) >= 0 &&
+  winnerFits(e.winner, e.how) && intIn(e.turns, 0, 100000) ? {winner: e.winner, how: e.how, turns: e.turns} : null;
 /* what the function checks WITHOUT a replay: the record rebuilds a match, its commitments are the stored ones, its build is this table's */
 function recordAnchored(rec, row){
   const c = commitsOf(row);

@@ -35,6 +35,9 @@
   else root.DawnUISession = factory(root);
 })(typeof self !== "undefined" ? self : this, function(root){
 
+/* how long its player thinks, counted on this phone (ui/think.js); the record keeps it when the game is over */
+const watched = (s, env) => { const w = env.DawnUIThink ? env.DawnUIThink.watch(s, env) : null; s.thought = () => w ? w.read() : null; };
+
 const LAST_KEY = "dawnblade.crescendo.last";
 /* THE DUMMY LEFT play.html (T1, user 2026-12-12): every foe here is a hero (a mirror is the tutorial); the classic board (?ui=classic) keeps its vanilla pile as the internal regression harness */
 /* THE AI SEAT AT A HUMAN PACE (MOTION.md 4.2): one action a tick; a pass is quick, anything announced waits out its beat
@@ -684,6 +687,7 @@ function openNetworked(o, env){
     },
     dispose(){ dead = true; if(auditT){ clearTimeout(auditT); auditT = null; } if(clmT){ clearTimeout(clmT); clmT = null; } if(recT){ clearTimeout(recT); recT = null; } try { ch && ch.close(); } catch(e){} try { if(pendRoom && pendRoom !== ch) pendRoom.close(); } catch(e){} setPhase("closed"); }
   };
+  watched(surface, env);
   return surface;
 }
 
@@ -814,6 +818,7 @@ function openLocal(opts, env){
     dispose: () => { if(brain) brain.dispose(); local.dispose(); },
     local
   };
+  watched(surface, env);
   return surface;
 }
 

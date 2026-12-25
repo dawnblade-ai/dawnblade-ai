@@ -121,6 +121,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 | `judge.js` | `reduce(state, action, seat)` / `legal` / `moves` — the CR turn structure; the readers the AI and UI ask |
 | `build.js` · `view.js` | seat → hero (`buildSide`, `buildMatch`) · `view(state, seat)` what a seat may know; `determinize` |
 | `sparring.js` · `advisor.js` | the AI (`act`, `explain`) · the trainer's Coach's call (`advise`) |
+| `clock.js` | the rules of time, pure: a DECISION owns the rope; `playEntry`/`foldLog` a log with its seconds, `judge.defaultFor`, LAST LIGHT (docs/MULTIPLAYER.md) |
 | `invariants.js` · `report.js` | state judge (`check`, on every change) · JUDGE!! reports |
 | `local.js` `lobby.js` `room.js` `net.js` `wire.js` `hub.js` | alone / two phones (PeerJS) / sync / serialization / judge's third device |
 | `announce.js` · `cards.js` · `actions.js` | the announcer (`say`, `marks`, never naming the unseen) · card resolver · headless reference reducer |

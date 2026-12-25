@@ -401,7 +401,9 @@
    the damage the other asked about. */
 /* 62 -> 63 AT v7.91: a `pay` prompt may carry `about` (J50: the card the question is about — Crow's Nest's arrow), shown on the
    sheet. A v62 peer would drop it and ask the question blind. */
-const WIRE_V = 63;
+/* 63 -> 64: the game gains a top-level key, `lastLight` ({from, ends, cup}, absent until lit), `over` may carry `light`, and a new
+   action, `timeout`, ends a game `how: "clock"` (docs/MULTIPLAYER.md, B1). A v63 peer refuses the action and plays on past the last turn. */
+const WIRE_V = 64;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------
