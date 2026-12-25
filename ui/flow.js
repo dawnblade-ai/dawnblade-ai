@@ -174,7 +174,7 @@ function netStage(s, err){
   if(!s) return "wait";
   var ph = s.phase(), st = s.state && s.state();
   /* a room's channel closing is reported by the channel's own status (the app sets `dropped` from openNetworked's onStatus); the referee session's phase does not move */
-  if(s.dropped && st && !st.over) return "drop";
+  if((s.dropped || (s.away && s.away())) && st && !st.over) return "drop";
   if(ph === "fault" || ph === "closed") return st ? (st.over ? "end" : "drop") : "fail";
   if(ph === "connecting") return "wait";
   if(ph === "ended") return "end";

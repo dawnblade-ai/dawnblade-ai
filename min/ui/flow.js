@@ -174,7 +174,7 @@ if(err)return "fail";
 if(!s)return "wait";
 var ph=s.phase(),st=s.state&&s.state();
 
-if(s.dropped&&st&&!st.over)return "drop";
+if((s.dropped||(s.away&&s.away()))&&st&&!st.over)return "drop";
 if(ph==="fault"||ph==="closed")return st?(st.over?"end":"drop"):"fail";
 if(ph==="connecting")return "wait";
 if(ph==="ended")return "end";

@@ -401,7 +401,8 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 61 -> 62 AT v7.80: a side gains `shuf` (the owner-private shuffle stream, M13 S3c; the foe's view holds it hidden) — a NON-card side field: the ledger list moves, so the digest moves. */
   /* 62 -> 63 AT v7.91: a `pay` prompt gains `about` (J50) — inside the whole-shipped prompt, so the digest does not move. */
   /* 63 -> 64 AT v9.24: the game gains `lastLight` and `over` a `light` (the clock); game keys are outside the digest, so it does not move. */
-  assert.equal(W.WIRE_V, 64,
+  /* 64 -> 65 AT v9.25: a lean HELLO gains `have` and `hh`, and the frame `need` (B2) — frames around the payload, so the digest does not move. */
+  assert.equal(W.WIRE_V, 65,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
   assert.equal(h, 2580763399,

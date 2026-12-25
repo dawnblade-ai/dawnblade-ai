@@ -234,6 +234,22 @@ test("a waiting table whose rendezvous is lost claims its code again, and the fr
   assert.equal(P.made[0].tries, t, "a table closed on purpose stays closed"); assert.ok(handle);
 });
 
+/* B2 (v9.25): the kept line. A phone that sleeps says nothing at all: silence itself is heard, from the first moment, and each phone calls back */
+test("a kept line: a phone that falls silent at once is given up and called back; its own bye is quicker; closing it for good stops the calls", async () => {
+  const {fakePeerLib: lib} = require("./helpers/fakepeer.js"), P = lib(), said = {h: [], g: []}, tune = {beat: 30, quiet: 120, wake: 40, dial: 10, cap: 30, hello: 300};
+  const up = R.open({code: "K7QM", host: true, Peer: P, tune, onStatus: x => said.h.push(x)}); await tick();
+  const g = await R.open({code: "K7QM", host: false, Peer: P, tune, onStatus: x => said.g.push(x)}), h = await up;
+  const k = {a: "a".repeat(64), b: "b".repeat(64)}, got = []; h.listen(() => {}); g.listen(m => got.push(m));
+  h.hold({mine: k.a, theirs: k.b}); g.hold({mine: k.b, theirs: k.a}); await tick(); await tick();
+  P.asleep = true;   /* every frame is lost, and neither end is told */
+  assert.ok(await until(() => said.h.includes("reconnecting") && said.g.includes("reconnecting"), 1500), "silence is noticed: " + JSON.stringify(said));
+  P.asleep = false; assert.ok(await until(() => h.status() === "connected" && g.status() === "connected", 3000), "and each finds the other again");
+  h.send({hi: 1}); await tick(); await tick(); assert.deepEqual(got, [{hi: 1}], "a heartbeat is never handed on as a move");
+  const n = said.h.length; g.bye(); assert.ok(await until(() => said.h.slice(n).includes("reconnecting"), 100), "bye is heard at once");
+  assert.ok(await until(() => h.status() === "connected", 3000)); h.close(); g.close(); await new Promise(r => setTimeout(r, 80));
+  assert.equal(P.registry.size, 0, "nothing goes on calling");
+});
+
 test("closing a table tells the other phone", async () => {
   const Peer = fakePeerLib();
   const hostP = R.open({code: "Q7FK", host: true, Peer});

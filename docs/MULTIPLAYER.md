@@ -1,6 +1,6 @@
 # MULTIPLAYER: the design (D1 time, D2 modes)
 
-**Status: DESIGN, 2026-12-25, at v9.22. B1 is built (v9.24, engine only); nothing launches** (RULING, user, 2026-12-12: no ranked or
+**Status: DESIGN, 2026-12-25, at v9.22. B1 is built (v9.24, engine only), B2 but for its second pipe (v9.25); nothing launches** (RULING, user, 2026-12-12: no ranked or
 multiplayer launch until they say so). It takes over `docs/ALPHA.md` §2 (the clock) and the "Ranked modes" part of `SERVER-LEAN.md`;
 where they differ, this file wins. Every choice marked **CEO** is a default the user may overrule. Section 7 holds the questions.
 Mocks: `docs/crescendo/mockups/mp-1-rope.html` (`?v=you|foe|last|away`), `mp-2-tables.html` (`?v=three|empty`), `mp-3-draft.html`.
@@ -152,7 +152,7 @@ else meets them. After the game, the pad says how long you thought and which cho
 
 ## 3. What is missing today, found while designing
 
-1. **A two-phone game does not come back once the hosting phone has slept.** Read in the code, not tried on two real phones:
+1. ✅ v9.25 (B2; the second pipe is still to come). **A two-phone game does not come back once the hosting phone has slept.** Read in the code, not tried on two real phones:
    `ui/session.js` `canRejoin` is the guest's only, by a tap; `engine/room.js` never takes the host's rendezvous id back once that link is
    lost; a reload loses `deckSeed`. A phone call can do it. Live now for friends' tables. **Since v9.23** `room.js` claims a host's id again
    when only the rendezvous is lost (`reclaim`), before the friend arrives and during a game; the dead link between the phones is still B2's. B2 opens by reproducing it.
@@ -258,7 +258,8 @@ One release per step, each through the full gate. None opens multiplayer to the 
 |---|---|---|---|
 | LB ✅ v9.23 | **The look-back** over v9.19 to v9.22, plus section 3's items 2 and 3 as words and a link | the waiting screen tells the truth; a friend taps a link | opus · medium |
 | B1 ✅ v9.24 | **The clock in the engine:** `engine/clock.js`, the default for every kind of step, LAST LIGHT, thinking time kept on this phone | the rules of time, drilled, with no network | opus · high |
-| B2 | **A game survives a phone call:** saved lean games, both phones redial, the second pipe | friends' tables stop dying | opus · high |
+| B2 ✅ v9.25 | **A game survives a phone call:** saved lean games, both phones redial | friends' tables stop dying | opus · high |
+| B2b | **The second pipe:** the same frames over the server's broadcast channel when the direct link will not form | two phones on networks that cannot reach each other play too | opus · high |
 | B3 | **Signed heads and the clock on the wire** (WIRE_V, LOBBY_V, the record) | a game that stopped in the middle can be judged | opus · high |
 | B4 | **The judge's clock:** `call` and `here`, heroes at `commit`, settling a split | silence has a price; honest games pay nothing | opus · high |
 | B5 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
@@ -281,6 +282,12 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 - **A clock ending is `{winner, how: "clock"}`**, with `light: true` when Last Light decided it; level is `winner: null`. `timeout` can only lose the game of the seat that sends it.
 - **For B3:** `net.js auditLean` and the server's replay step actions without seconds, so they cannot light it. Give them `clock.foldLog` before the clock goes on the wire.
 - **Thinking time** (`ui/think.js`): per kind of decision, how many took under 2, 5, 15, 30, 45, 75 s and longer, in the finished game's record (`games[].think`). B5 shows it on the pad and can set the numbers from it.
+
+**B2 as built (v9.25)** (`test/leanreturn*.test.js`, `test/ui-rejoin.test.js`, `test/room.test.js`; the real thing: `tools/ui-link-drive.js`, "a phone call"):
+- **The save** (`ui/friend.js`): one slot, written BEFORE the frame it covers leaves the phone. It holds the lobby, this seat's `deckSeed`, the log, the step still out and its number. No game state: the copy is dealt again and the moves replayed, each against its agreed hash.
+- **Whoever is behind catches up** (`net.js` `createLeanSession`): HELLO says how far the guest is (`have`, `hh`) and gets only what is missing. A RESTORED host may be the one behind (a killed page can lose its last writes); it asks (`need`) and takes those moves from the guest once, before it plays. Until heads are signed (B3) that is the guest's word.
+- **The line** (`room.js` `hold`): a heartbeat every 4 s, given up after 13 s of silence, dialled again at 1, 2, then every 4 s. A new line opens only with a secret made from the lobby's two seeds. The host claims its id again with its first `token`.
+- **Not covered:** a phone that dies in the LOBBY (the throw, the sideboard) still loses the table; a finished game whose last move never reached the other phone needs the winner's page still open; ranked lean tables keep their old rejoin (they are B4's).
 
 **B1 in detail (the plan).** (a) `clock.js`: `allow(publicState) -> "turn"|"block"|"other"`, `step(clock, entry) -> clock`, `burn(clock) -> "candle"|
 "default"|"lost"`; all numbers in one table. (b) `judge.defaultFor(g, seat)`: the next ordinary action, so no new move exists to be

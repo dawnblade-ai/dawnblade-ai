@@ -6,6 +6,9 @@ ended the game for that phone. This is the same feature in play.html's own words
 Drive: `node tools/ui-flow-drive.js --only modes --mode rejoin` (Chromium and WebKit; 393×660 journey, title fit at 375×548 · 393×660 · 430×932 · 393×852).
 Headless drills: `test/ui-rejoin.test.js`. No mockup page: the screens are the F1 title, the F9 waiting layout and the F9 quiet panel, with new words.
 
+**A friend's table since v9.25** (`ui/friend.js`): the same pill on the title and the same F9 screen, over the game this phone kept. The quiet panel says "Waiting for <name>'s phone",
+with "Calling" and one button, "Leave for now"; there is no Reconnect, because both phones call by themselves. A tab that was at the table goes straight back; so does the friend's link.
+
 **Rules that bind the build**
 1. **Never claim what did not happen.** The seat is "back" only when the table answered and the game arrived (the session's `state()` is the game,
    not just `phase() === "playing"`). Until then the screen says it is reaching the table. A refusal says which refusal.

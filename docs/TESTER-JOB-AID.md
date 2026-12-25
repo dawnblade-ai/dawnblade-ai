@@ -74,6 +74,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 64 | (v9.22) Open the game in a **private tab**. Read the first screen, tap **What is this?**, then **Send it to a friend**. | You would know what it is without anyone telling you. The phone's own share sheet opens with the link. | v9.22 |
 | 65 | (v9.22) In that same private tab, concede a game and tap **Tell us** under the score sheet. Tap one word and send. | It says thank you, and the question does not come back after the next game. | v9.22 |
 | 66 | (v9.23) With a friend, or a second phone: **Multiplayer**, then **Two phones, one table**, pick a hero, **Send the link**, and send it in Messages. Go back to the game and wait. On the other phone, tap the link. | The link opens on "Choose your hero" and says your friend is waiting. After they pick, both phones throw for who goes first, even though you left the page to send it. | v9.23 |
+| 67 | (v9.25) In a game with a friend (row 66), play a few cards. Then **lock your phone for a minute** and unlock it. Then do it again on the phone that sent the link, but **close the game completely** and open it again. | Locked: the game goes on by itself, no button. Closed: the title says **Back to your table**, and one tap brings back the same hand. While you are away your friend reads "Waiting for … phone". | v9.25 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 

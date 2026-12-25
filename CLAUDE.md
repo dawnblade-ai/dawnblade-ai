@@ -33,6 +33,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
   `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). Not launched.
 - **THE VISUAL CHAPTER (user, 2026-12-22):** all effort goes to visuals, narration, settings, speed; AI and card work only on a player's report (`docs/ALPHA.md`).
 - **THE FRONT DOOR (v9.22):** both pages carry the same link card (`tools/icon.js` draws it; new picture = new `?v=`); a first visit and `ui/about.js` say what this is; `[UNCLEAR` in the inbox is a stranger's note (`test/ui-front.test.js`, `tools/ui-front-drive.js`).
+- **A FRIENDS' GAME COMES BACK (v9.25):** `ui/friend.js` keeps it (its slot holds `deckSeed`: never in a backup or a report), `room.js` `hold` redials, `net.js` HELLO `have` catches up; `docs/MULTIPLAYER.md` "B2 as built".
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
   plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
   answers only a query of its own (`?ui=classic`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its

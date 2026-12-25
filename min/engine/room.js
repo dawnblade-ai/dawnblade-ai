@@ -130,6 +130,20 @@ return libPromise;
 
 
 
+
+const BEAT_MS=4000,QUIET_MS=13000,WAKE_MS=3000,DIAL_MS=1000,DIAL_CAP=4000,HELLO_MS=8000;
+
+
+
+
+
+
+
+
+
+
+
+
 function open(o){
 o=o||{};
 
@@ -142,6 +156,9 @@ const onClose=o.onClose||(()=>{});
 
 if(!o.id&&!isValid(code))return Promise.reject(new Error("ROOM-CODE: a table code is " + CODE_LEN + " characters"));
 
+const T={beat:BEAT_MS,quiet:QUIET_MS,wake:WAKE_MS,dial:DIAL_MS,cap:DIAL_CAP,hello:HELLO_MS,...(o.tune||{})};
+let keep=o.keep||null,Lib=null,beatT=null,dialT=null,helloT=null,heard=0,asked=0,beats=false,gap=T.dial,calling=null;
+const peerOpts=o.token||o.peerOpts?{...(o.peerOpts||{}),...(o.token?{token:o.token}:{})}:undefined;
 let peer=null,conn=null,status="loading",closed=false,claimed=false,again=null,wait=RECLAIM_MS;
 const set=(s,detail)=>{status=s;onStatus(s,detail);};
 
@@ -149,11 +166,12 @@ const set=(s,detail)=>{status=s;onStatus(s,detail);};
 
 
 
-const outlives=t=> claimed&&RELAY_LOST.indexOf(t)>=0&&((host&&peer&&typeof peer.reconnect==="function")||!!(conn&&conn.open));
+const outlives=t=> !!keep||claimed&&RELAY_LOST.indexOf(t)>=0&&((host&&peer&&typeof peer.reconnect==="function")||!!(conn&&conn.open));
 const reclaim=()=>{
-if(closed||!host||!claimed||typeof peer.reconnect !=="function")return;
+if(closed||!host||!claimed||!peer||typeof peer.reconnect !=="function")return;
 clearTimeout(again);
-again=setTimeout(()=>{if(!closed)try{peer.reconnect();}catch(_){}},wait);
+again=setTimeout(()=>{if(closed)return;if(keep&&peer.destroyed)return claim();
+try{peer.reconnect();}catch(_){}},wait);
 wait=Math.min(wait * 2,8000);
 };
 
@@ -170,18 +188,109 @@ const deliver=m=>{if(sink)sink(m);else backlog.push(m);};
 
 const attach=c=>{
 conn=c;
-c.on("data",d=>{try{deliver(typeof d==="string"?JSON.parse(d):d);}catch(_){}});
-c.on("close",()=>{if(!closed){set("closed","the other phone left the table");onClose();}});
-c.on("error",e=> set("error",String((e&&e.message)||e)));
+c.on("data",d=>{if(c !==conn)return;let m;try{m=typeof d==="string"?JSON.parse(d):d;}catch(_){return;}
+if(m&&m.line)return lineWord(m.line);heard=Date.now();asked=0;deliver(m);});
+c.on("close",()=>{if(closed||c !==conn)return;if(keep)return lost();set("closed","the other phone left the table");onClose();});
+c.on("error",e=>{if(c !==conn)return;if(keep)return lost();set("error",String((e&&e.message)||e));});
 };
+
+
+const drop=c=>{if(c)try{c.close();}catch(_){}};
+const word=w=>{if(conn&&conn.open)try{conn.send({line:w});}catch(_){}};
+function lineWord(w){
+if(w==="bye"){if(keep)lost();return;}
+heard=Date.now();asked=0;
+if(w==="?"){beats=true;word("!");}else if(w==="!")beats=true;
+}
+
+function lost(){
+const c=conn;conn=null;beats=false;asked=0;drop(c);
+if(closed)return;
+if(status !=="reconnecting")set("reconnecting");
+if(host)hostUp();else redial(0);
+}
+
+function adopt(c){
+if(closed)return drop(c);
+const was=conn;attach(c);if(was&&was !==c)drop(was);
+clearTimeout(dialT);clearTimeout(helloT);dialT=helloT=null;calling=null;gap=T.dial;heard=Date.now();asked=0;beats=true;
+set("connected");
+}
+function beat(){
+if(closed)return;
+const now=Date.now(),slept=now - beat.at > T.beat * 2;beat.at=now;
+if(slept)return wake();
+if(!(conn&&conn.open)){if(status==="connected")lost();return;}
+if(asked?now - asked > T.wake:beats&&now - heard > T.quiet)return lost();
+word("?");
+}
+function wake(){
+if(closed||!keep)return;
+const long=Date.now()- beat.at > T.quiet;
+beat.at=Date.now();gap=T.dial;
+if(conn&&conn.open){if(!asked){asked=beats?Date.now():0;word("?");if(asked)setTimeout(()=>{if(asked&&Date.now()- asked >=T.wake&&!closed)lost();},T.wake + 20);}return;}
+if(status==="connected")return lost();
+
+if(host){wait=RECLAIM_MS;if(long&&peer&&!peer.destroyed&&!peer.disconnected&&peer.disconnect)try{peer.disconnect();}catch(_){}hostUp();}else if(!calling)redial(0);
+}
+
+function redial(ms){
+if(closed||host)return;
+clearTimeout(dialT);dialT=setTimeout(()=>{
+if(closed||(conn&&conn.open))return;
+try{if(peer)peer.destroy();}catch(_){}
+const p=peer=new Lib(undefined,o.peerOpts||undefined);let done=false;
+calling=p;
+const fail=()=>{if(done||closed)return;done=true;if(p !==peer)return;clearTimeout(helloT);calling=null;const w=gap;gap=Math.min(gap * 2,T.cap);redial(w);};
+clearTimeout(helloT);helloT=setTimeout(fail,T.hello);
+p.on("error",fail);
+p.on("open",()=>{
+if(done||closed||p !==peer)return;
+const c=p.connect(pid,{reliable:true,serialization:"json"});if(!c)return fail();
+prove(c,()=>{if(done||p !==peer)return drop(c);done=true;adopt(c);},fail);
+});
+},ms);
+}
+
+function prove(c,yes,no){
+let told=false;const end=f=>{if(!told){told=true;f();}};
+if(!host){const say=()=>{try{c.send({line:keep.mine});}catch(_){}};if(c.open)say();else c.on("open",say);}
+c.on("data",d=>{if(told)return;let m;try{m=typeof d==="string"?JSON.parse(d):d;}catch(_){m=null;}
+if(!m||!m.line||m.line !==keep.theirs)return end(()=>{drop(c);no();});
+if(host)try{c.send({line:keep.mine});}catch(_){}
+end(yes);});
+c.on("close",()=> end(no));c.on("error",()=> end(no));
+}
+
+function hostUp(){
+if(closed||!host)return;
+if(peer&&!peer.destroyed){if(peer.disconnected)reclaim();return;}
+clearTimeout(again);again=setTimeout(()=>{if(!closed)claim();},peer?wait:0);
+}
+function claim(){
+const p=peer=new Lib(pid,peerOpts);claimed=true;
+p.on("disconnected",()=>{if(p===peer)reclaim();});
+p.on("error",()=>{});
+p.on("open",()=>{if(p===peer)wait=RECLAIM_MS;});
+p.on("connection",caller);
+}
+function caller(c){
+const late=setTimeout(()=>{if(c !==conn)drop(c);},T.hello);
+prove(c,()=>{clearTimeout(late);adopt(c);},()=> clearTimeout(late));
+}
+function hold(k){
+if(closed)return;
+keep=k;beat.at=Date.now();clearInterval(beatT);beatT=setInterval(beat,T.beat);if(beatT.unref)beatT.unref();
+if(status==="closed"||status==="error")lost();else{heard=beat.at;word("?");}
+}
 
 set("loading");
 return loadLib(o).then(Peer=> new Promise((resolve,reject)=>{
-set("connecting");
+Lib=Peer;
+if(!keep)set("connecting");
 
 
-peer=host?new Peer(pid,o.peerOpts||undefined)
-:new Peer(undefined,o.peerOpts||undefined);
+if(!keep)peer=host?new Peer(pid,peerOpts):new Peer(undefined,o.peerOpts||undefined);
 
 const handle={
 code,
@@ -207,11 +316,13 @@ setTimeout(()=>{if(!done){done=true;sink=prev;res(null);}},ms||2500);
 });
 },
 close(){
-closed=true;clearTimeout(again);
+if(keep&&!closed)word("bye");
+closed=true;clearTimeout(again);clearTimeout(dialT);clearTimeout(helloT);clearInterval(beatT);
 try{if(conn)conn.close();}catch(_){}
 try{if(peer)peer.destroy();}catch(_){}
 set("closed","you left the table");
 },
+hold,wake,bye:()=>{if(keep)word("bye");},
 status:()=> status,
 peer:()=> peer
 };
@@ -219,9 +330,14 @@ peer:()=> peer
 
 if(o.onHandle){try{o.onHandle(handle);}catch(_){}}
 
-peer.on("disconnected",reclaim);
+
+if(keep){set("reconnecting");hold(keep);if(host)hostUp();else redial(0);return resolve(handle);}
+
+const first=peer;
+peer.on("disconnected",()=>{if(peer===first)reclaim();});
 peer.on("error",e=>{
 const t=(e&&e.type)||"";
+if(peer !==first)return;
 if(outlives(t))return;
 
 
@@ -243,6 +359,7 @@ if(back){if(!(conn&&conn.open))set("waiting",code);return;}
 if(host){
 set("waiting",code);
 peer.on("connection",c=>{
+if(keep)return caller(c);
 
 
 

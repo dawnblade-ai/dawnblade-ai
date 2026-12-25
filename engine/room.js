@@ -119,6 +119,20 @@ function loadLib(o){
   return libPromise;
 }
 
+/* ---- the line that calls back (B2, v9.25) ----------------------------
+   A GAME SURVIVES A PHONE CALL. Once a game is dealt the session hands the channel two secrets both phones know and nobody else does,
+   `hold({mine, theirs})`, and from then on the line is KEPT: whoever loses the other calls again by itself until the table is closed.
+     - The guest dials, 1 s apart at first, then 2, then 4, for as long as its page lives. The host keeps the rendezvous id claimed; a
+       host whose page was killed claims it with the `token` it first used, so the rendezvous knows it for the same phone.
+     - ONLY THE OTHER PHONE GETS BACK IN. The code is four letters and was sent in a message, so the first frame on a new line is
+       {line: <secret>}, each way, inside the encrypted channel (never in the dial, which the rendezvous reads). A caller without it is
+       turned away; the right one REPLACES a line that still looks open, because a sleeping phone's end never says it closed.
+     - SILENCE IS MEASURED, NEVER ASSUMED. Each end asks {line: "?"} every BEAT_MS and answers {line: "!"}. No word for QUIET_MS while this
+       page was awake means the line is dead. A page that itself slept (its own timer came late) asks first and gives the other WAKE_MS.
+     - {line: "bye"} on the way out saves the other phone that wait.
+   Status: connected | reconnecting | closed. `wake()` is the page's: it came back to the front, or the network did. */
+const BEAT_MS = 4000, QUIET_MS = 13000, WAKE_MS = 3000, DIAL_MS = 1000, DIAL_CAP = 4000, HELLO_MS = 8000;
+
 /* ---- the table -------------------------------------------------------
    `open` resolves once there is a live channel to the other phone, which
    is the moment net.js can be handed its `send`. Everything before that
@@ -142,6 +156,9 @@ function open(o){
 
   if(!o.id && !isValid(code)) return Promise.reject(new Error("ROOM-CODE: a table code is " + CODE_LEN + " characters"));
 
+  const T = {beat: BEAT_MS, quiet: QUIET_MS, wake: WAKE_MS, dial: DIAL_MS, cap: DIAL_CAP, hello: HELLO_MS, ...(o.tune || {})};
+  let keep = o.keep || null, Lib = null, beatT = null, dialT = null, helloT = null, heard = 0, asked = 0, beats = false, gap = T.dial, calling = null;
+  const peerOpts = o.token || o.peerOpts ? {...(o.peerOpts || {}), ...(o.token ? {token: o.token} : {})} : undefined;
   let peer = null, conn = null, status = "loading", closed = false, claimed = false, again = null, wait = RECLAIM_MS;
   const set = (s, detail) => { status = s; onStatus(s, detail); };
 
@@ -149,11 +166,12 @@ function open(o){
      PeerJS says so twice: an `error`, then `disconnected`. That was a dead table: the link in the friend's hand reached nobody. A table claimed
      once is claimed again, under the same code, for as long as its page lives; and a link already open between two phones does not need the
      rendezvous at all, so losing it is no news to either of them. */
-  const outlives = t => claimed && RELAY_LOST.indexOf(t) >= 0 && ((host && peer && typeof peer.reconnect === "function") || !!(conn && conn.open));
+  const outlives = t => !!keep || claimed && RELAY_LOST.indexOf(t) >= 0 && ((host && peer && typeof peer.reconnect === "function") || !!(conn && conn.open));
   const reclaim = () => {
-    if(closed || !host || !claimed || typeof peer.reconnect !== "function") return;
+    if(closed || !host || !claimed || !peer || typeof peer.reconnect !== "function") return;
     clearTimeout(again);
-    again = setTimeout(() => { if(!closed) try { peer.reconnect(); } catch(_){ /* destroyed, or already back */ } }, wait);
+    again = setTimeout(() => { if(closed) return; if(keep && peer.destroyed) return claim();
+      try { peer.reconnect(); } catch(_){ /* destroyed, or already back */ } }, wait);
     wait = Math.min(wait * 2, 8000);
   };
 
@@ -170,18 +188,109 @@ function open(o){
 
   const attach = c => {
     conn = c;
-    c.on("data", d => { try { deliver(typeof d === "string" ? JSON.parse(d) : d); } catch(_){ /* not ours */ } });
-    c.on("close", () => { if(!closed){ set("closed", "the other phone left the table"); onClose(); } });
-    c.on("error", e => set("error", String((e && e.message) || e)));
+    c.on("data", d => { if(c !== conn) return; let m; try { m = typeof d === "string" ? JSON.parse(d) : d; } catch(_){ return; /* not ours */ }
+      if(m && m.line) return lineWord(m.line); heard = Date.now(); asked = 0; deliver(m); });
+    c.on("close", () => { if(closed || c !== conn) return; if(keep) return lost(); set("closed", "the other phone left the table"); onClose(); });
+    c.on("error", e => { if(c !== conn) return; if(keep) return lost(); set("error", String((e && e.message) || e)); });
   };
+
+  /* ---- the kept line ---- */
+  const drop = c => { if(c) try { c.close(); } catch(_){} };
+  const word = w => { if(conn && conn.open) try { conn.send({line: w}); } catch(_){} };
+  function lineWord(w){
+    if(w === "bye"){ if(keep) lost(); return; }
+    heard = Date.now(); asked = 0;
+    if(w === "?"){ beats = true; word("!"); } else if(w === "!") beats = true;
+  }
+  /* the other phone is gone, for now: the host waits at its door, the guest calls */
+  function lost(){
+    const c = conn; conn = null; beats = false; asked = 0; drop(c);
+    if(closed) return;
+    if(status !== "reconnecting") set("reconnecting");
+    if(host) hostUp(); else redial(0);
+  }
+  /* a line proved to be the other phone's */
+  function adopt(c){
+    if(closed) return drop(c);
+    const was = conn; attach(c); if(was && was !== c) drop(was);
+    clearTimeout(dialT); clearTimeout(helloT); dialT = helloT = null; calling = null; gap = T.dial; heard = Date.now(); asked = 0; beats = true;   /* both have just spoken on it */
+    set("connected");
+  }
+  function beat(){
+    if(closed) return;
+    const now = Date.now(), slept = now - beat.at > T.beat * 2; beat.at = now;
+    if(slept) return wake();
+    if(!(conn && conn.open)){ if(status === "connected") lost(); return; }
+    if(asked ? now - asked > T.wake : beats && now - heard > T.quiet) return lost();
+    word("?");
+  }
+  function wake(){
+    if(closed || !keep) return;
+    const long = Date.now() - beat.at > T.quiet;
+    beat.at = Date.now(); gap = T.dial;
+    if(conn && conn.open){ if(!asked){ asked = beats ? Date.now() : 0; word("?"); if(asked) setTimeout(() => { if(asked && Date.now() - asked >= T.wake && !closed) lost(); }, T.wake + 20); } return; }
+    if(status === "connected") return lost();
+    /* a socket that slept with the page may be dead and not know it: let it go and claim the id afresh */
+    if(host){ wait = RECLAIM_MS; if(long && peer && !peer.destroyed && !peer.disconnected && peer.disconnect) try { peer.disconnect(); } catch(_){} hostUp(); } else if(!calling) redial(0);
+  }
+  /* the guest's call: a new Peer each time (a phone that slept has a dead one) */
+  function redial(ms){
+    if(closed || host) return;
+    clearTimeout(dialT); dialT = setTimeout(() => {
+      if(closed || (conn && conn.open)) return;
+      try { if(peer) peer.destroy(); } catch(_){}
+      const p = peer = new Lib(undefined, o.peerOpts || undefined); let done = false;
+      calling = p;
+      const fail = () => { if(done || closed) return; done = true; if(p !== peer) return; clearTimeout(helloT); calling = null; const w = gap; gap = Math.min(gap * 2, T.cap); redial(w); };
+      clearTimeout(helloT); helloT = setTimeout(fail, T.hello);
+      p.on("error", fail);
+      p.on("open", () => {
+        if(done || closed || p !== peer) return;
+        const c = p.connect(pid, {reliable: true, serialization: "json"}); if(!c) return fail();
+        prove(c, () => { if(done || p !== peer) return drop(c); done = true; adopt(c); }, fail);
+      });
+    }, ms);
+  }
+  /* say our secret, hear theirs: {yes} once, or {no}. The host answers only a caller that already proved itself */
+  function prove(c, yes, no){
+    let told = false; const end = f => { if(!told){ told = true; f(); } };
+    if(!host){ const say = () => { try { c.send({line: keep.mine}); } catch(_){} }; if(c.open) say(); else c.on("open", say); }
+    c.on("data", d => { if(told) return; let m; try { m = typeof d === "string" ? JSON.parse(d) : d; } catch(_){ m = null; }
+      if(!m || !m.line || m.line !== keep.theirs) return end(() => { drop(c); no(); });
+      if(host) try { c.send({line: keep.mine}); } catch(_){}
+      end(yes); });
+    c.on("close", () => end(no)); c.on("error", () => end(no));
+  }
+  /* the host's door: the id claimed, one listener on it */
+  function hostUp(){
+    if(closed || !host) return;
+    if(peer && !peer.destroyed){ if(peer.disconnected) reclaim(); return; }
+    clearTimeout(again); again = setTimeout(() => { if(!closed) claim(); }, peer ? wait : 0);
+  }
+  function claim(){
+    const p = peer = new Lib(pid, peerOpts); claimed = true;   /* the rendezvous says nothing at all to a phone it still knows by its token */
+    p.on("disconnected", () => { if(p === peer) reclaim(); });   /* PeerJS says so after every refusal too */
+    p.on("error", () => {});
+    p.on("open", () => { if(p === peer) wait = RECLAIM_MS; });
+    p.on("connection", caller);
+  }
+  function caller(c){
+    const late = setTimeout(() => { if(c !== conn) drop(c); }, T.hello);
+    prove(c, () => { clearTimeout(late); adopt(c); }, () => clearTimeout(late));
+  }
+  function hold(k){
+    if(closed) return;
+    keep = k; beat.at = Date.now(); clearInterval(beatT); beatT = setInterval(beat, T.beat); if(beatT.unref) beatT.unref();
+    if(status === "closed" || status === "error") lost(); else { heard = beat.at; word("?"); }   /* asked at once: a phone may sleep before the first beat */
+  }
 
   set("loading");
   return loadLib(o).then(Peer => new Promise((resolve, reject) => {
-    set("connecting");
+    Lib = Peer;
+    if(!keep) set("connecting");
     /* The host claims the table's id; the guest takes whatever id the
        rendezvous hands out and dials the host's. */
-    peer = host ? new Peer(pid, o.peerOpts || undefined)
-                : new Peer(undefined, o.peerOpts || undefined);
+    if(!keep) peer = host ? new Peer(pid, peerOpts) : new Peer(undefined, o.peerOpts || undefined);
 
     const handle = {
       code,
@@ -207,11 +316,13 @@ function open(o){
         });
       },
       close(){
-        closed = true; clearTimeout(again);
+        if(keep && !closed) word("bye");
+        closed = true; clearTimeout(again); clearTimeout(dialT); clearTimeout(helloT); clearInterval(beatT);
         try { if(conn) conn.close(); } catch(_){}
         try { if(peer) peer.destroy(); } catch(_){}
         set("closed", "you left the table");
       },
+      hold, wake, bye: () => { if(keep) word("bye"); },
       status: () => status,
       peer: () => peer
     };
@@ -219,9 +330,14 @@ function open(o){
        closes it, which takes the claimed id back off the rendezvous; the promise alone hands it over only once a foe arrives. */
     if(o.onHandle){ try { o.onHandle(handle); } catch(_){} }
 
-    peer.on("disconnected", reclaim);
+    /* A SAVED GAME (`o.keep` from the start): the line is this handle's to find, and nobody waits for it here */
+    if(keep){ set("reconnecting"); hold(keep); if(host) hostUp(); else redial(0); return resolve(handle); }
+
+    const first = peer;
+    peer.on("disconnected", () => { if(peer === first) reclaim(); });
     peer.on("error", e => {
       const t = (e && e.type) || "";
+      if(peer !== first) return;
       if(outlives(t)) return;
       /* Translate the rendezvous's vocabulary into the table's. These
          two are not errors in any real sense — they are the answers to
@@ -243,6 +359,7 @@ function open(o){
       if(host){
         set("waiting", code);
         peer.on("connection", c => {
+          if(keep) return caller(c);
           /* One opponent per table. A third phone dialling in is turned
              away rather than silently becoming a second guest whose
              actions the sequencer would interleave into the match. */

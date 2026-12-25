@@ -6,15 +6,18 @@
                   same code is claimed again by itself, and nothing on the host's screen claims a failure
      the friend   a first visit, an empty phone: the link opens the hero grid (never the title, the tutorial or a name), says who waits, and one
                   hero later both are throwing for the first turn; both reach the table; the spent link leaves the address bar
+     a phone call (B2, v9.25) six moves in, the host's page is loaded again: it goes straight back to the table and the friend's panel leaves by itself;
+                  the friend's page is closed for good and Dawnblade opened anew: "Back to your table"; the friend's link tapped again: the same
+                  game, and the older window lets go; the host's page is frozen until its friend gives it up, then woken. After each, both copies agree and the game plays on
      turned down  Back from the hero grid is the title, and the link is spent
      nobody home  a link to a table that is not there says whose page to open, and Try again asks for the same table as the friend, not as a host
    DEPS    PAGE_DEPS as every ui drive, plus the rendezvous: npm install --prefix "$PAGE_DEPS" --save-exact peer@1.0.2
-     NODE_PATH=/opt/node22/lib/node_modules PAGE_DEPS=<deps> node tools/ui-link-drive.js [--engine chromium|webkit] [--shots <dir>]     exit 1 on any failure */
+     NODE_PATH=/opt/node22/lib/node_modules PAGE_DEPS=<deps> node tools/ui-link-drive.js [--engine chromium|webkit] [--shots <dir>] [--vp 393x852]     exit 1 on any failure */
 "use strict";
 const pw = require("playwright"), D = require("./ui-drive.js"), fs = require("fs"), path = require("path"), http = require("http"), { depsDir } = require("./page.js");
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, engine = arg("--engine") || "chromium", shots = arg("--shots");
 const ROOT = path.join(__dirname, ".."), dep = n => path.join(depsDir(), "node_modules", n), PEERJS = fs.readFileSync(path.join(dep("peerjs"), "dist/peerjs.min.js"), "utf8");
-const VPS = [[375, 548], [393, 852], [1366, 650, "desktop"]], bad = []; let good = 0;
+const VPS = [[375, 548], [393, 852], [1366, 650, "desktop"]].filter(v => !arg("--vp") || arg("--vp") === v[0] + "x" + v[1]), bad = []; let good = 0;
 let RTC = true;   /* can this engine open a data channel to itself? The WebKit build in the sandbox cannot (its ICE never gathers), so there the two phones never meet */
 const CAN = async () => { try { const a = new RTCPeerConnection(), b = new RTCPeerConnection(); a.onicecandidate = e => e.candidate && b.addIceCandidate(e.candidate); b.onicecandidate = e => e.candidate && a.addIceCandidate(e.candidate);
   const c = a.createDataChannel("x"), up = new Promise(r => { c.onopen = () => r(true); setTimeout(() => r(false), 4000); }); await a.setLocalDescription(await a.createOffer()); await b.setRemoteDescription(a.localDescription);
@@ -40,16 +43,43 @@ async function phone(browser, vp, url, port, errors, clip){
   const a = await D.openPage(pw, browser, engine, vp, "about:blank", errors, false, init);
   await a.context.route(u => u.hostname === "127.0.0.1", r => r.continue());   /* our own two servers, past the drive's offline answers */
   await a.page.addInitScript(() => { window.DAWN_CHANNEL = 0; }); a.page.setDefaultTimeout(15000);
-  await a.page.goto(url); return a;
+  a.init = init; await a.page.goto(url); return a;
+}
+/* A PHONE CALL: each page dies in turn, and the game goes on */
+const peek = X => X.page.evaluate(() => { const s = window.DawnUIApp.session(), n = s && s.session && s.session(); return n ? { seq: n.seq(), hash: n.hash(), up: s.link() === "connected" && n.status() === "ready" && !n.pending(), hold: s.holder(), seat: s.seat, hand: s.view().sides[s.seat].hand.map(c => c.name).join() } : null; });
+async function level(A, B, ms){ let a, b; for(const end = Date.now() + (ms || 20000); Date.now() < end;){ [a, b] = await Promise.all([peek(A), peek(B)]); if(a && b && a.up && b.up && a.seq === b.seq) return a.hash === b.hash ? a : null; await A.page.waitForTimeout(150); } throw new Error("the phones never agreed: " + JSON.stringify([a, b])); }
+async function moves(A, B, n){ for(let i = 0; i < n; i++){ const at = await level(A, B), X = at.hold === 0 ? A : B; await X.page.evaluate(() => { const s = window.DawnUIApp.session(); s.submit(window.DawnSparring.act(s.state(), s.seat, { search: false })); }); await X.page.waitForTimeout(60); } return level(A, B); }
+async function calls(A, B, ok, R, base, link){
+  const was = await moves(A, B, 6);
+  const gone = X => X.page.waitForFunction(() => !document.querySelector('[data-b="waiting-link"]') && document.querySelector('[data-b="bout"]'), null, { timeout: 30000 });
+  await A.page.reload(); let now = await level(A, B);
+  ok(now.seq === was.seq && now.hash === was.hash, "the host's page loaded again: the same game, untouched", JSON.stringify([was, now])); await Promise.all([gone(A), gone(B)]);
+  ok(await A.page.evaluate(() => document.querySelector(".stage") && !document.querySelector('[data-b="title"]')), "straight back to the table"); await A.shot("host-back");
+  now = await moves(A, B, 4); ok(now.seq > was.seq, "and it plays on");
+  /* the friend's phone closes the page; the host is told, and nothing is asked of it */
+  await B.page.close(); await A.see("waiting-link", 30000); await A.page.waitForTimeout(400);
+  ok(/Waiting for/i.test(await A.text('[data-b="waiting-link"] h2')) && !(await A.page.locator(b_("reconnect")).count()), "the host reads who it waits for, with nothing to press but leave"); await A.shot("gone");
+  const over = await A.page.evaluate(() => [...document.querySelectorAll('[data-b="waiting-link"] h2,[data-b="waiting-link"] p,[data-b="waiting-link"] button')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || e.scrollWidth > e.clientWidth + 1; }).length); ok(!over, "the panel fits");
+  const kept = await peek(A), again = async u => { const p = await B.ctx.newPage(); await p.addInitScript(B.init); await p.addInitScript(() => { window.DAWN_CHANNEL = 0; }); p.setDefaultTimeout(15000); await p.goto(u); return p; };
+  B.page = await again(base); await B.see("back-table"); await B.shot("title-back"); await B.tap("back-table"); now = await level(A, B);
+  ok(now.hash === kept.hash && (await peek(B)).seat === 1, "Back to your table: the same game, the same chair"); await Promise.all([gone(A), gone(B)]);
+  now = await moves(A, B, 4); ok(now.seq > kept.seq, "and it plays on");
+  /* the link in Messages tapped again, while the first window still stands */
+  const old = B.page; B.page = await again(link); now = await level(A, B); await gone(B); ok((await peek(B)).seat === 1 && !/join=/.test(B.page.url()), "the same link leads back to the same game", B.page.url());
+  await old.waitForFunction(() => /another window/.test((document.querySelector('[data-b="waiting-link"] h2') || {}).textContent || "")); ok(true, "the older window says so"); await old.close();
+  now = await moves(A, B, 4); ok(!!now, "and it plays on once more");
+  /* the hosting phone sleeps: its page is frozen where it stands, the rendezvous forgets it, and then somebody picks it up again */
+  const cdp = await A.ctx.newCDPSession(A.page); await cdp.send("Debugger.enable"); await cdp.send("Debugger.pause");   /* every timer and message of the page stops; its half of the line still looks open */ await R.down(); await R.up();
+  await B.see("waiting-link", 25000); ok(true, "a phone that sleeps is noticed without a word from it");
+  await cdp.send("Debugger.resume"); await cdp.send("Debugger.disable"); await level(A, B); await Promise.all([gone(A), gone(B)]); const end = await moves(A, B, 4); ok(end.seq > now.seq, "and it wakes into the same game");
 }
 async function run(browser, vp, web, R){
   const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };
   const base = "http://127.0.0.1:" + web.address().port + "/play.html", port = await R.up(), open = [];
-  const go = async (u, clip) => { const a = await phone(browser, vp, u, port, errors, clip); open.push(a); const p = a.page;
-    return { page: p, tap: async x => { await p.locator(b_(x)).first().click(); await p.waitForTimeout(250); }, see: (x, ms) => p.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), text: q => p.locator(q).first().innerText(),
-      shot: async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await p.screenshot({ path: path.join(shots, `link-${k}-${engine}-${vp[0]}.png`) }); } },
-      fits: m => p.evaluate(() => [...document.querySelectorAll(".f9 h1,.f9 .h p,.f9 .codes b,.f9 button,.f3 h1,.f3 .hdr .sub")].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || r.top < -.5 || r.bottom > innerHeight + .5 || (e.tagName === "BUTTON" && r.height < 43.5) || e.scrollWidth > e.clientWidth + 1)).map(([e]) => e.textContent.slice(0, 40)).concat(
-        (() => { const p = document.querySelector(".f9 .h p"), t = document.querySelector(".f9 .btns"); return p && t && p.getBoundingClientRect().bottom > t.getBoundingClientRect().top ? ["the words lie under the button"] : []; })())).then(o => ok(!o.length, m, o.join("; "))) }; };
+  const go = async (u, clip) => { const a = await phone(browser, vp, u, port, errors, clip); open.push(a); const me = { ctx: a.context, init: a.init, page: a.page, tap: async x => { await me.page.locator(b_(x)).first().click(); await me.page.waitForTimeout(250); }, see: (x, ms) => me.page.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), text: q => me.page.locator(q).first().innerText(),
+      shot: async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await me.page.screenshot({ path: path.join(shots, `link-${k}-${engine}-${vp[0]}.png`) }); } },
+      fits: m => me.page.evaluate(() => [...document.querySelectorAll(".f9 h1,.f9 .h p,.f9 .codes b,.f9 button,.f3 h1,.f3 .hdr .sub")].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || r.top < -.5 || r.bottom > innerHeight + .5 || (e.tagName === "BUTTON" && r.height < 43.5) || e.scrollWidth > e.clientWidth + 1)).map(([e]) => e.textContent.slice(0, 40)).concat(
+        (() => { const p = document.querySelector(".f9 .h p"), t = document.querySelector(".f9 .btns"); return p && t && p.getBoundingClientRect().bottom > t.getBoundingClientRect().top ? ["the words lie under the button"] : []; })())).then(o => ok(!o.length, m, o.join("; "))) }; return me; };
   try {
     const A = await go(base + "?screen=f2&pace=0", vp[0] !== 393);
     await A.tap("mode-phones"); await A.tap("tile-iyslander"); await A.tap("sit"); await A.see("waiting-phone");
@@ -76,7 +106,8 @@ async function run(browser, vp, web, R){
     await A.tap("pick-rock"); await B.tap("pick-scissors"); await A.tap("pick-first");
     for(const X of [A, B]){ await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }
     const st = await Promise.all([A, B].map(X => X.page.evaluate(() => { const s = window.DawnUIApp.session(); return [s.seat, s.phase()]; })));
-    ok(JSON.stringify(st) === '[[0,"playing"],[1,"playing"]]', "both play, a seat each", JSON.stringify(st)); await B.shot("friend-table"); }
+    ok(JSON.stringify(st) === '[[0,"playing"],[1,"playing"]]', "both play, a seat each", JSON.stringify(st)); await B.shot("friend-table");
+    await calls(A, B, ok, R, base, link); }
 
     const C = await go(base + "?join=" + code); await C.see("heroes"); await C.page.locator('.f3 [aria-label="Back"]').first().click(); await C.see("title");
     await C.page.waitForTimeout(300);
@@ -86,7 +117,7 @@ async function run(browser, vp, web, R){
     await E.tap("again"); await E.see("waiting-fail", 30000); ok(!(await E.page.locator(b_("waiting-phone")).count()), "Try again asks as the friend"); 
     await E.page.locator('.f9 [aria-label="Back"]').first().click(); await E.see("heroes"); ok(/ZZZZ/.test(await E.text(".f3 .hdr .sub")), "Back keeps the invitation");
     const X = await go(base + "?join=nothing-here"); await X.see("title"); ok(true, "a broken link opens the title");
-  } catch(e){ bad.push(n + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) bad.push("   phone " + i + ": " + await a.page.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / ")).catch(() => "?")); }
+  } catch(e){ bad.push(n + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) if(!a.page.isClosed()) bad.push("   phone " + i + ": " + await a.page.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / ")).catch(() => "?")); }
   /* the browser itself logs a line for a socket the drive cut and for a table that is not there; the page's own errors still count */
   errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e));
   for(const a of open) await a.context.close(); await R.down();

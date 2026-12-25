@@ -1,3 +1,13 @@
+## v9.25 — a game survives a phone call
+
+For two phones at one table. No rule, card or decision of the computer changed.
+
+- **A call, a locked screen or a closed page no longer ends a game with a friend.** The game is kept on both phones after every move, and it goes on where it stood: the same hands, the same decks, the same turn.
+- **Nobody has to press anything.** When the link drops, both phones call each other until they meet. Meanwhile the table says whose phone it is waiting for. A move that was on its way is not lost and not played twice.
+- **Three ways back in.** A page the phone threw away returns to the table by itself. After closing the game, the title says "Back to your table". Tapping your friend's link again works too.
+- **Only your friend gets back in.** A stranger who tries the same four letters is turned away from a game that has begun.
+- **"Leave for now" keeps the game** for three days, or until you start another one with a friend.
+
 ## v9.24 — the rules of time
 
 The clock of the coming online modes, built into the engine and proved there. Nothing on your table changes yet, and no rule, card or decision of the computer changed.

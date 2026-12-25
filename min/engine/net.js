@@ -125,6 +125,7 @@ CATCHUP:"catchup",
 REVEAL:"reveal",
 PART:"part",
 PROPOSE:"propose",
+NEED:"need",
 ANSWER:"answer",
 PING:"ping",
 PONG:"pong"
@@ -463,6 +464,16 @@ load(s){state=s;seq=0;journal=[];status=host?"ready":status;}
 
 
 
+
+
+
+
+
+
+
+
+
+
 function createLeanSession(o){
 const seat=o.seat !=null?o.seat:0,host=!!o.host,reduce=o.reduce;
 const legal=o.legal||(()=> null),catalog=o.catalog||null,build=o.build||null;
@@ -479,6 +490,8 @@ let inflight=null,queued=[],nextId=1;
 let proposal=null;
 let held=[];
 let parts=null,partId=0;
+let behind=false;
+const save=()=>{if(o.save)try{o.save();}catch(_){}};
 const stats={sent:0,recv:0,commits:0,desyncs:0,resyncs:0,nacks:0,proposals:0,answered:0,bytesOut:0,rtt:null};
 const out=m=>{const str=JSON.stringify(m);stats.sent++;stats.bytesOut +=str.length;
 if(str.length <=CHUNK)return send(m);
@@ -504,7 +517,7 @@ function sequence(action,bySeat,id){
 const err=apply(action,bySeat,bySeat===seat?"local":"remote");
 if(err){stats.nacks++;if(bySeat !==seat)out({t:MSG.NACK,id,reason:err});return err;}
 const c={t:MSG.COMMIT,seq,seat:bySeat,action:pack(action),id,h:hashOf(state)};
-log.push(c);stats.commits++;out(c);
+log.push(c);stats.commits++;save();out(c);
 return null;
 }
 
@@ -520,12 +533,12 @@ const why=legal(state,action,seat);
 if(why){evt("refused",{reason:why,action,local:true});return why;}
 if(host){
 if(proposal){queued.push(action);return null;}
-proposal={id:nextId++,action:own(action)};stats.proposals++;
+proposal={id:nextId++,action:own(action)};stats.proposals++;save();
 out({t:MSG.PROPOSE,id:proposal.id,seq:seq + 1,seat,action:pack(proposal.action)});
 return null;
 }
 if(inflight){queued.push(action);return null;}
-inflight={id:nextId++,action:own(action)};
+inflight={id:nextId++,action:own(action)};save();
 out({t:MSG.INTENT,id:inflight.id,seat,action:pack(inflight.action)});
 return null;
 }
@@ -547,8 +560,33 @@ const err=apply(unpack(c.action),c.seat,c.seat===seat?"local":"remote",c.seq);
 if(err)return "reducer disagreed: " + err;
 if(c.h&&c.h !==hashOf(state)){stats.desyncs++;return "state hash mismatch at seq " + c.seq;}
 log.push(c);stats.commits++;
+if(c.seat===seat)nextId=Math.max(nextId,(c.id|0)+ 1);
+save();
 return null;
 }
+
+function bring(have,hh){
+const at=have > 0&&have <=seq&&log[have - 1]&&log[have - 1].h===hh?have:0;
+if(seq > 0||have > 0)out({t:MSG.CATCHUP,from:at,commits:log.slice(at)});
+if(proposal)out({t:MSG.PROPOSE,id:proposal.id,seq:seq + 1,seat,action:pack(proposal.action)});
+}
+
+const past=[];
+function restore(k){
+for(const c of k.log||[]){
+const a=unpack(c.action),prev=state,r=reduce(state,a,c.seat);
+if(r.error)throw new Error("move " + c.seq + ": " + r.error);
+state=r.state;seq++;
+if(c.seq !==seq)throw new Error("move " + c.seq + " is out of order");
+if(c.h&&c.h !==hashOf(state))throw new Error("move " + c.seq + " no longer comes out the same");
+log.push(c);past.push({seat:c.seat,action:a,prev,next:state});
+}
+nextId=Math.max(1,k.next|0);
+const x=k.out&&k.out.action?{id:k.out.id,action:unpack(k.out.action)}:null;
+if(host)proposal=x;else inflight=x;
+behind=host;status=host?"waiting":"new";
+}
+if(o.restore)restore(o.restore);
 function receive(m){
 if(!m||typeof m !=="object")return;
 stats.recv++;
@@ -557,24 +595,38 @@ case MSG.HELLO:{
 if(!host)return;
 const why=vet(m);
 if(why){out({t:MSG.WELCOME,accepted:false,reason:why});evt("refused-peer",{reason:why});return;}
+const have=m.have|0;parts=null;
+if(status==="diverged")return;
+if(behind){
+behind=false;
+if(have > seq){status="waiting";out({t:MSG.NEED,have:seq});evt("behind",{have:seq,theirs:have});return;}
+}
+status="ready";
 
 out({t:MSG.WELCOME,accepted:true,seat:1 - seat,proto:PROTO,wireV:W.WIRE_V,seq,lean:true,h0:start?hashOf(start):null});
-if(log.length)out({t:MSG.CATCHUP,from:0,commits:log});
-if(proposal)out({t:MSG.PROPOSE,id:proposal.id,seq:seq + 1,seat,action:pack(proposal.action)});
-evt("peer-joined",{});
+bring(have,m.hh);
+evt("peer-joined",{});pump();
+return;
+}
+
+case MSG.NEED:{
+if(host)return;
+out({t:MSG.CATCHUP,from:m.have|0,commits:log.slice(m.have|0)});
 return;
 }
 case MSG.WELCOME:{
-if(!m.accepted){status="refused";evt("refused-by-host",{reason:m.reason});return;}
+if(!m.accepted){status=m.parted?"diverged":"refused";evt(m.parted?"diverged":"refused-by-host",{reason:m.reason});return;}
 if(!m.lean){status="refused";evt("refused-by-host",{reason:"the host is not playing the lean protocol"});return;}
 if(m.h0&&start&&m.h0 !==hashOf(start)){status="diverged";evt("start-mismatch",{expected:m.h0,local:hashOf(start)});return;}
-status=m.seq > 0?"resyncing":"ready";
-evt("joined",{});pump();
+status=m.seq > 0||seq > 0?"resyncing":"ready";
+evt("joined",{});if(status==="ready")again([]);
 return;
 }
 case MSG.INTENT:{
 if(!host||status !=="ready")return;
 if(m.seat===seat){out({t:MSG.NACK,id:m.id,reason:"seat " + seat + " is the host's"});return;}
+
+if(m.id&&(log.some(c=> c.seat===m.seat&&c.id===m.id)||held.some(x=> x.id===m.id)))return;
 if(proposal){held.push(m);return;}
 fromGuest(m);
 return;
@@ -611,7 +663,7 @@ return;
 }
 case MSG.NACK:{
 stats.nacks++;
-if(inflight&&inflight.id===m.id)inflight=null;
+if(inflight&&inflight.id===m.id){inflight=null;save();}
 evt("nacked",{reason:m.reason});pump();
 return;
 }
@@ -624,7 +676,20 @@ if(proposal)out({t:MSG.PROPOSE,id:proposal.id,seq:seq + 1,seat,action:pack(propo
 return;
 }
 case MSG.CATCHUP:{
-if(host)return;
+if(host){
+if(status !=="waiting")return;
+for(const c of m.commits||[]){
+if(c.seq <=seq)continue;
+const why=c.seq !==seq + 1?"catch-up gap":take(c);
+if(why){status="diverged";out({t:MSG.WELCOME,accepted:false,parted:true,reason:why});evt("diverged",{at:c.seq,reason:why});return;}
+if(proposal&&c.seat===seat&&c.id===proposal.id)proposal=null;
+}
+save();status="ready";
+out({t:MSG.WELCOME,accepted:true,seat:1 - seat,proto:PROTO,wireV:W.WIRE_V,seq,lean:true,h0:start?hashOf(start):null});
+bring(seq,log.length?log[seq - 1].h:null);
+evt("peer-joined",{});pump();
+return;
+}
 const replay=(m.from|0)===0&&seq > 0;
 if(replay){state=start;seq=0;log=[];}
 for(const c of m.commits||[]){
@@ -636,9 +701,9 @@ if(replay||(m.from|0)===0){status="diverged";evt("diverged",{at:c.seq,reason:why
 requestResync(why,true);return;
 }
 }
-status="ready";inflight=null;
+status="ready";
 evt("catchup-applied",{to:seq,replay});
-pump();
+if(replay){inflight=null;save();pump();}else again(m.commits||[]);
 return;
 }
 case MSG.PART:{
@@ -658,6 +723,12 @@ if(!host&&status==="ready"&&m.seq > seq)requestResync("the host is at " + m.seq 
 return;
 }
 }
+
+function again(got){
+if(inflight&&got.some(c=> c.seat===seat&&c.id===inflight.id)){inflight=null;save();}
+if(inflight)out({t:MSG.INTENT,id:inflight.id,seat,action:pack(inflight.action)});
+else pump();
+}
 function vet(m){
 if(m.proto !==PROTO)return "protocol mismatch: " + m.proto + " vs " + PROTO;
 if(m.wireV !==W.WIRE_V)return "wire version mismatch: v" + m.wireV + " vs v" + W.WIRE_V;
@@ -669,8 +740,8 @@ if(!m.lean)return "the guest is not playing the lean protocol";
 return null;
 }
 return{
-join(){if(host)return;status="handshaking";
-out({t:MSG.HELLO,proto:PROTO,wireV:W.WIRE_V,seat,build,lean:true,catalog:catalog?W.catalogHash(catalog):null});},
+join(){if(host||status==="diverged")return;status="handshaking";parts=null;
+out({t:MSG.HELLO,proto:PROTO,wireV:W.WIRE_V,seat,build,lean:true,catalog:catalog?W.catalogHash(catalog):null,have:seq,hh:seq?hashOf(state):null});},
 submit,receive,
 
 
@@ -681,6 +752,9 @@ state:()=> state,seq:()=> seq,seat:()=> seat,isHost:()=> host,status:()=> status
 hash:()=>(state?hashOf(state):null),log:()=> log.slice(),stats:()=>({...stats}),lean:true,
 
 pending:()=> !!(host?proposal:inflight)||queued.length > 0,
+
+kept(){const x=host?proposal:inflight;return{log,out:x?{id:x.id,action:pack(x.action)}:null,next:nextId};},
+past:()=> past.splice(0),
 snapshot(){throw new Error("net: a lean session never snapshots (its copy holds its own hidden cards)");},
 load(st){if(seq)throw new Error("net: a lean session loads only before its first step");state=start=st;}
 };

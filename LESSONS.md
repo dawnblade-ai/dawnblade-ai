@@ -15598,3 +15598,13 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **Both clocks under 30 s must stop at once, not at the end of the step:** otherwise the player who is thinking falls to 0:00 while the other is under 30 s too, and loses the game that Last Light was made to save.
 - **006 wrote the draw rule as a check with no name.** `015_clock.sql` finds it by what it says (`pg_get_constraintdef`), because a guessed `results_check1` is a guess.
 - **A log that is audited without its seconds knows no Last Light.** `net.js auditLean` replays actions only; B3 must hand it the clock's fold before a clock goes on the wire.
+
+## v9.25: a game survives a phone call (2026-12-25, `ui/friend.js`, `engine/room.js` hold, `test/leanreturn.test.js`)
+- **Write before you send.** The host saves a move before its COMMIT leaves, so what the friend has seen, this phone remembers. The reverse order makes a host that is behind its own guest the normal case and not the rare one.
+- **The rare one is real all the same:** `localStorage` reaches the disk a moment later, and a killed page can lose its last writes. A restored host therefore plays nothing until its guest has said how far IT is.
+- **A step in flight needs a number that survives the page.** Without it a repeat is a second move, and a player who has shown a card by proposing it could reload and choose again.
+- **A sleeping phone closes nothing.** Its half of the line still looks open, so "one opponent per table" turned the friend's own new call away. The right caller REPLACES the line; who is right is proved by a secret, not by being first.
+- **A heartbeat that starts at the first beat has a hole in front of it.** A phone that slept inside the first 4 s was never missed, because "silence" was only counted once a beat had been heard. The drive that paused the real page (`Debugger.pause`;
+  `setWebLifecycleState` does not freeze a page with a live data channel) found it, the fake wire had not. Ask at once.
+- **PeerJS:** `destroy()` after a refusal comes AFTER its `error` event, so ask `destroyed` later, behind `disconnected`. The rendezvous sends no OPEN to an id it still knows by the same `token`: do not wait for one. A new page needs the old `token`, else its own id is "taken" for up to 90 s.
+- **`onState` runs before the session logs the move.** A save hung on it is one move short, and one hung on the ending writes the slot back after it was cleared.

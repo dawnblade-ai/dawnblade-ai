@@ -2,9 +2,9 @@
    fails with the rendezvous's own "peer-unavailable", data crosses as JSON on the next tick. Shared by the room drills
    (test/ui-session.test.js, test/ui-leanranked.test.js). */
 function fakePeerLib(){
-  const registry = new Map();
+  const registry = new Map(), conns = [];
   const mkConn = () => { const h = {}; const c = {open: false, closed: false, other: null, on(ev, fn){ (h[ev] = h[ev] || []).push(fn); return c; }, fire(ev, d){ (h[ev] || []).forEach(fn => fn(d)); },
-    send(m){ if(c.open && c.other) setImmediate(() => c.other.fire("data", JSON.parse(JSON.stringify(m)))); },
+    send(m){ if(c.open && c.other && !Peer.asleep) setImmediate(() => c.other.fire("data", JSON.parse(JSON.stringify(m)))); },
     close(){ if(c.closed) return; c.closed = true; c.open = false; c.fire("close"); if(c.other && !c.other.closed) c.other.close(); }}; return c; };
   function Peer(id){
     const self = this, h = {}; this.id = id || "rnd-" + Math.random().toString(36).slice(2);
@@ -12,7 +12,7 @@ function fakePeerLib(){
     this.fire = (ev, d) => (h[ev] || []).forEach(fn => fn(d));
     this.destroy = () => { registry.delete(self.id); };
     this.connect = target => {
-      const host = registry.get(target), mine = mkConn(), theirs = mkConn(); mine.other = theirs; theirs.other = mine;
+      const host = registry.get(target), mine = mkConn(), theirs = mkConn(); mine.other = theirs; theirs.other = mine; conns.push(mine);
       if(!host){ setTimeout(() => self.fire("error", {type: "peer-unavailable"}), 0); return mine; }
       setTimeout(() => { host.fire("connection", theirs); mine.open = theirs.open = true; mine.fire("open"); theirs.fire("open"); }, 0);
       return mine;
@@ -21,6 +21,7 @@ function fakePeerLib(){
     setTimeout(() => self.fire("open", this.id), 0);
   }
   Peer.registry = registry;   /* the ids the rendezvous holds (a drill reads what a torn-down seat left claimed) */
+  Peer.cut = () => conns.splice(0).forEach(c => c.close());   /* every open line dies, as when a phone sleeps too long */
   return Peer;
 }
 module.exports = {fakePeerLib};

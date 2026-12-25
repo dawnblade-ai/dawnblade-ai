@@ -403,7 +403,9 @@
    sheet. A v62 peer would drop it and ask the question blind. */
 /* 63 -> 64: the game gains a top-level key, `lastLight` ({from, ends, cup}, absent until lit), `over` may carry `light`, and a new
    action, `timeout`, ends a game `how: "clock"` (docs/MULTIPLAYER.md, B1). A v63 peer refuses the action and plays on past the last turn. */
-const WIRE_V = 64;
+/* 64 -> 65: a lean HELLO carries `have` and `hh` (how far this phone's copy is, and its hash there), and a lean host may ask `need`
+   (docs/MULTIPLAYER.md, B2). A v64 host would send the whole game again; a v64 guest would not know the question. */
+const WIRE_V = 65;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

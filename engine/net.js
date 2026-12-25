@@ -125,6 +125,7 @@ const MSG = {
   REVEAL:   "reveal",    /* host -> guest: the game is over; the seed and the full log */
   PART:     "part",      /* host -> guest: one piece of a message too big for one frame */
   PROPOSE:  "propose",   /* lean host -> guest: my action; stamp your cards it turns public */
+  NEED:     "need",      /* lean host, restored and behind -> guest: the moves I lost */
   ANSWER:   "answer",    /* lean guest -> host: the cards of mine it turns public (maybe none) */
   PING:     "ping",
   PONG:     "pong"
@@ -461,7 +462,17 @@ function createSession(o){
    from the log (the host keeps all of it: the log is public by construction, and S4 replays it); a guest that
    DIVERGED replays the whole log from its own start state, and if it still parts the session stops ("diverged")
    — there is nothing either phone may send the other that would repair it, and the S4 audit decides the game.
-   o: createSession's, plus {lean: true, stamp(state, action, seat) -> rv[], common(state) -> object,
+   A GAME SURVIVES A PHONE CALL (B2, v9.25). Either page may die at any moment and come back from its own save (`kept()`,
+   written by `o.save` BEFORE the frame it covers leaves the phone, so what the other phone has seen, this one remembers):
+     - HELLO says how far the guest is (`have`) and what that looks like (`hh`). The host sends only what is missing. A guest
+       whose copy does not match the log at that move replays the whole log from its own start, as before.
+     - A RESTORED host may be the one behind (an iPhone can lose the last writes of a page it kills). It takes nothing from its
+       player until a guest has said HELLO; if the guest holds more, the host asks (NEED) and takes those moves from the
+       guest's log, each through its own reducer and against its hash. Only then, and only once: a host in play is never told
+       what happened. (The guest's word for the host's last moves is not proof; signed heads are B3's.)
+     - A step still in flight goes out again under its own number: the host's PROPOSE, the guest's INTENT. The number tells a
+       repeat from a new step, so nothing is played twice and nobody chooses again after showing a card.
+   o: createSession's, plus {lean: true, save(), restore: {log, out, next}, stamp(state, action, seat) -> rv[], common(state) -> object,
       pack(action) / unpack(action) (slim the rv cards for the wire; identity by default)} */
 function createLeanSession(o){
   const seat = o.seat != null ? o.seat : 0, host = !!o.host, reduce = o.reduce;
@@ -479,6 +490,8 @@ function createLeanSession(o){
   let proposal = null;                /* host: its own action, waiting on the guest's ANSWER */
   let held = [];                      /* host: guest intents that arrived while a proposal was out */
   let parts = null, partId = 0;
+  let behind = false;                 /* a restored host: the guest may hold moves this phone lost */
+  const save = () => { if(o.save) try { o.save(); } catch(_){ /* a full or closed store: the game goes on, it only cannot come back */ } };
   const stats = {sent: 0, recv: 0, commits: 0, desyncs: 0, resyncs: 0, nacks: 0, proposals: 0, answered: 0, bytesOut: 0, rtt: null};
   const out = m => { const str = JSON.stringify(m); stats.sent++; stats.bytesOut += str.length;
     if(str.length <= CHUNK) return send(m);
@@ -504,7 +517,7 @@ function createLeanSession(o){
     const err = apply(action, bySeat, bySeat === seat ? "local" : "remote");
     if(err){ stats.nacks++; if(bySeat !== seat) out({t: MSG.NACK, id, reason: err}); return err; }
     const c = {t: MSG.COMMIT, seq, seat: bySeat, action: pack(action), id, h: hashOf(state)};
-    log.push(c); stats.commits++; out(c);
+    log.push(c); stats.commits++; save(); out(c);
     return null;
   }
   /* host: a guest intent gets the host's part, then is sequenced */
@@ -520,12 +533,12 @@ function createLeanSession(o){
     if(why){ evt("refused", {reason: why, action, local: true}); return why; }
     if(host){
       if(proposal){ queued.push(action); return null; }
-      proposal = {id: nextId++, action: own(action)}; stats.proposals++;
+      proposal = {id: nextId++, action: own(action)}; stats.proposals++; save();
       out({t: MSG.PROPOSE, id: proposal.id, seq: seq + 1, seat, action: pack(proposal.action)});
       return null;
     }
     if(inflight){ queued.push(action); return null; }
-    inflight = {id: nextId++, action: own(action)};
+    inflight = {id: nextId++, action: own(action)}; save();
     out({t: MSG.INTENT, id: inflight.id, seat, action: pack(inflight.action)});
     return null;
   }
@@ -547,8 +560,33 @@ function createLeanSession(o){
     if(err) return "reducer disagreed: " + err;
     if(c.h && c.h !== hashOf(state)){ stats.desyncs++; return "state hash mismatch at seq " + c.seq; }
     log.push(c); stats.commits++;
+    if(c.seat === seat) nextId = Math.max(nextId, (c.id | 0) + 1);   /* a number once played is never used again, whatever this page forgot */
+    save();
     return null;
   }
+  /* host: what a guest at `have` still needs (its hash there proves it is on this game), then the step still out */
+  function bring(have, hh){
+    const at = have > 0 && have <= seq && log[have - 1] && log[have - 1].h === hh ? have : 0;
+    if(seq > 0 || have > 0) out({t: MSG.CATCHUP, from: at, commits: log.slice(at)});
+    if(proposal) out({t: MSG.PROPOSE, id: proposal.id, seq: seq + 1, seat, action: pack(proposal.action)});
+  }
+  /* a saved game, replayed from this seat's own start: the reducer and every agreed hash must still say yes */
+  const past = [];
+  function restore(k){
+    for(const c of k.log || []){
+      const a = unpack(c.action), prev = state, r = reduce(state, a, c.seat);
+      if(r.error) throw new Error("move " + c.seq + ": " + r.error);
+      state = r.state; seq++;
+      if(c.seq !== seq) throw new Error("move " + c.seq + " is out of order");
+      if(c.h && c.h !== hashOf(state)) throw new Error("move " + c.seq + " no longer comes out the same");
+      log.push(c); past.push({seat: c.seat, action: a, prev, next: state});
+    }
+    nextId = Math.max(1, k.next | 0);
+    const x = k.out && k.out.action ? {id: k.out.id, action: unpack(k.out.action)} : null;
+    if(host) proposal = x; else inflight = x;
+    behind = host; status = host ? "waiting" : "new";
+  }
+  if(o.restore) restore(o.restore);
   function receive(m){
     if(!m || typeof m !== "object") return;
     stats.recv++;
@@ -557,24 +595,38 @@ function createLeanSession(o){
         if(!host) return;
         const why = vet(m);
         if(why){ out({t: MSG.WELCOME, accepted: false, reason: why}); evt("refused-peer", {reason: why}); return; }
+        const have = m.have | 0; parts = null;
+        if(status === "diverged") return;
+        if(behind){
+          behind = false;
+          if(have > seq){ status = "waiting"; out({t: MSG.NEED, have: seq}); evt("behind", {have: seq, theirs: have}); return; }
+        }
+        status = "ready";
         /* the guest built its own start (the lobby's matchSpec); it must agree with ours before a step */
         out({t: MSG.WELCOME, accepted: true, seat: 1 - seat, proto: PROTO, wireV: W.WIRE_V, seq, lean: true, h0: start ? hashOf(start) : null});
-        if(log.length) out({t: MSG.CATCHUP, from: 0, commits: log});
-        if(proposal) out({t: MSG.PROPOSE, id: proposal.id, seq: seq + 1, seat, action: pack(proposal.action)});
-        evt("peer-joined", {});
+        bring(have, m.hh);
+        evt("peer-joined", {}); pump();
+        return;
+      }
+      /* the restored host is behind: this guest's log is the longer one */
+      case MSG.NEED: {
+        if(host) return;
+        out({t: MSG.CATCHUP, from: m.have | 0, commits: log.slice(m.have | 0)});
         return;
       }
       case MSG.WELCOME: {
-        if(!m.accepted){ status = "refused"; evt("refused-by-host", {reason: m.reason}); return; }
+        if(!m.accepted){ status = m.parted ? "diverged" : "refused"; evt(m.parted ? "diverged" : "refused-by-host", {reason: m.reason}); return; }
         if(!m.lean){ status = "refused"; evt("refused-by-host", {reason: "the host is not playing the lean protocol"}); return; }
         if(m.h0 && start && m.h0 !== hashOf(start)){ status = "diverged"; evt("start-mismatch", {expected: m.h0, local: hashOf(start)}); return; }
-        status = m.seq > 0 ? "resyncing" : "ready";
-        evt("joined", {}); pump();
+        status = m.seq > 0 || seq > 0 ? "resyncing" : "ready";
+        evt("joined", {}); if(status === "ready") again([]);
         return;
       }
       case MSG.INTENT: {
         if(!host || status !== "ready") return;
         if(m.seat === seat){ out({t: MSG.NACK, id: m.id, reason: "seat " + seat + " is the host's"}); return; }
+        /* a repeat after a dropped link: already played, or already waiting its turn */
+        if(m.id && (log.some(c => c.seat === m.seat && c.id === m.id) || held.some(x => x.id === m.id))) return;
         if(proposal){ held.push(m); return; }
         fromGuest(m);
         return;
@@ -611,7 +663,7 @@ function createLeanSession(o){
       }
       case MSG.NACK: {
         stats.nacks++;
-        if(inflight && inflight.id === m.id) inflight = null;
+        if(inflight && inflight.id === m.id){ inflight = null; save(); }
         evt("nacked", {reason: m.reason}); pump();
         return;
       }
@@ -624,7 +676,20 @@ function createLeanSession(o){
         return;
       }
       case MSG.CATCHUP: {
-        if(host) return;
+        if(host){
+          if(status !== "waiting") return;
+          for(const c of m.commits || []){
+            if(c.seq <= seq) continue;
+            const why = c.seq !== seq + 1 ? "catch-up gap" : take(c);
+            if(why){ status = "diverged"; out({t: MSG.WELCOME, accepted: false, parted: true, reason: why}); evt("diverged", {at: c.seq, reason: why}); return; }
+            if(proposal && c.seat === seat && c.id === proposal.id) proposal = null;
+          }
+          save(); status = "ready";
+          out({t: MSG.WELCOME, accepted: true, seat: 1 - seat, proto: PROTO, wireV: W.WIRE_V, seq, lean: true, h0: start ? hashOf(start) : null});
+          bring(seq, log.length ? log[seq - 1].h : null);
+          evt("peer-joined", {}); pump();
+          return;
+        }
         const replay = (m.from | 0) === 0 && seq > 0;
         if(replay){ state = start; seq = 0; log = []; }
         for(const c of m.commits || []){
@@ -636,9 +701,9 @@ function createLeanSession(o){
             requestResync(why, true); return;
           }
         }
-        status = "ready"; inflight = null;
+        status = "ready";
         evt("catchup-applied", {to: seq, replay});
-        pump();
+        if(replay){ inflight = null; save(); pump(); } else again(m.commits || []);
         return;
       }
       case MSG.PART: {
@@ -658,6 +723,12 @@ function createLeanSession(o){
         return;
     }
   }
+  /* guest: back on the host's game. Its own step was played (it is in what came), or it goes out once more under its number */
+  function again(got){
+    if(inflight && got.some(c => c.seat === seat && c.id === inflight.id)){ inflight = null; save(); }
+    if(inflight) out({t: MSG.INTENT, id: inflight.id, seat, action: pack(inflight.action)});
+    else pump();
+  }
   function vet(m){
     if(m.proto !== PROTO) return "protocol mismatch: " + m.proto + " vs " + PROTO;
     if(m.wireV !== W.WIRE_V) return "wire version mismatch: v" + m.wireV + " vs v" + W.WIRE_V;
@@ -669,8 +740,8 @@ function createLeanSession(o){
     return null;
   }
   return {
-    join(){ if(host) return; status = "handshaking";
-      out({t: MSG.HELLO, proto: PROTO, wireV: W.WIRE_V, seat, build, lean: true, catalog: catalog ? W.catalogHash(catalog) : null}); },
+    join(){ if(host || status === "diverged") return; status = "handshaking"; parts = null;
+      out({t: MSG.HELLO, proto: PROTO, wireV: W.WIRE_V, seat, build, lean: true, catalog: catalog ? W.catalogHash(catalog) : null, have: seq, hh: seq ? hashOf(state) : null}); },
     submit, receive,
     /* the heartbeat; the host also re-sends a proposal still unanswered (a lost frame; the guest answers twice
        harmlessly: only the first ANSWER with its id is taken) */
@@ -681,6 +752,9 @@ function createLeanSession(o){
     hash: () => (state ? hashOf(state) : null), log: () => log.slice(), stats: () => ({...stats}), lean: true,
     /* this phone's own step still out (the host's PROPOSE awaiting its ANSWER, a guest's INTENT awaiting its COMMIT) or queued */
     pending: () => !!(host ? proposal : inflight) || queued.length > 0,
+    /* what this phone must remember to come back (o.restore reads it): the moves, its own step still out, the next number */
+    kept(){ const x = host ? proposal : inflight; return {log, out: x ? {id: x.id, action: pack(x.action)} : null, next: nextId}; },
+    past: () => past.splice(0),
     snapshot(){ throw new Error("net: a lean session never snapshots (its copy holds its own hidden cards)"); },
     load(st){ if(seq) throw new Error("net: a lean session loads only before its first step"); state = start = st; }
   };

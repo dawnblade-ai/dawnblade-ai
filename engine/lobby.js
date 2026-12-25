@@ -552,6 +552,10 @@ function deckCommitMsg(rand, seat, board){ const deckSeed = SHA.nonce(rand); ret
 const throwValue = (round, seat, pick) => "throw|" + round + "|" + seat + "|" + pick;
 /* A sealed throw: send `seal` now and keep `open` until both seats have
    sealed (`canOpen`). `rand` is for drills; the page uses crypto. */
+/* B2: what the two phones of a dealt game say to each other on a new line (room.js `hold`): made from the lobby's opened secrets, which only these
+   two have seen, and one for each chair, so neither can be said back by a stranger. `newToken`: a phone's own name at the rendezvous */
+function lineKeys(s, seat){ const k = i => SHA.sha256("dawnblade-line|" + i + "|" + s.seedH + "|" + s.seedG + "|" + s.deckCs.join("|")); return {mine: k(seat), theirs: k(1 - seat)}; }
+const newToken = () => SHA.nonce().slice(0, 24);
 function throwSeal(seat, round, pick, rand){
   const k = SHA.makeCommit(throwValue(round, seat, pick), rand);
   return {seal: {t: MSG.THROW, v: LOBBY_V, seat, round, c: k.c},
@@ -595,6 +599,6 @@ function waitingOn(s){
 
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
-        seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, deckSeedOf, deckOpens, boardKey,
+        seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, lineKeys, newToken, deckSeedOf, deckOpens, boardKey,
         RECORD_V, leanRecord, recordSpec, chainStep};
 });

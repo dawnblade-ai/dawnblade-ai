@@ -552,6 +552,10 @@ function deckCommitMsg(rand,seat,board){const deckSeed=SHA.nonce(rand);return{de
 const throwValue=(round,seat,pick)=> "throw|" + round + "|" + seat + "|" + pick;
 
 
+
+
+function lineKeys(s,seat){const k=i=> SHA.sha256("dawnblade-line|" + i + "|" + s.seedH + "|" + s.seedG + "|" + s.deckCs.join("|"));return{mine:k(seat),theirs:k(1 - seat)};}
+const newToken=()=> SHA.nonce().slice(0,24);
 function throwSeal(seat,round,pick,rand){
 const k=SHA.makeCommit(throwValue(round,seat,pick),rand);
 return{seal:{t:MSG.THROW,v:LOBBY_V,seat,round,c:k.c},
@@ -595,6 +599,6 @@ default:return[];
 
 return{LOBBY_V,JUDGE,MSG,STEPS,newLobby,stepOf,reduce,matchSpec,
 waitingOn,hello,buildId,hero,throwSeal,throwValue,canOpen,seating,sideboard,canOpenBoard,
-seedCommitMsg,seedAnswer,seedReveal,deckCommitMsg,deckCommit,deckReveal,deckSeedOf,deckOpens,boardKey,
+seedCommitMsg,seedAnswer,seedReveal,deckCommitMsg,deckCommit,deckReveal,lineKeys,newToken,deckSeedOf,deckOpens,boardKey,
 RECORD_V,leanRecord,recordSpec,chainStep};
 });
