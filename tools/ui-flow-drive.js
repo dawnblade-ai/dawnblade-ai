@@ -291,7 +291,7 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
     else steps.push("the room plays the lean protocol (both decks committed, the friend's copy ready)");
     if(ending === "drop"){
       await page.evaluate(() => window.__guest.dispose());
-      await need('[data-b="waiting-quiet"]', "the friend leaves: F9 quiet", 12000);
+      await need('[data-b="waiting-link"]', "the friend leaves: F9 quiet", 12000);
       await tapB(page, "leave"); await need(".f1", "Leave returns to the title");
     } else {
       await tapB(page, "hub-left"); await need('[data-b="menu-sheet"]', "the menu opens");
