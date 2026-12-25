@@ -461,3 +461,5 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-25 (CEO, B1 ✅ v9.24): the rules of time in the engine, nothing on the table yet. CEO defaults, the user may overrule: the rope belongs to a DECISION, not a tap; both clocks under 30 s stop at once; a cup level at Last Light plays on turn by turn, four at most, then the dice. NOW: B2, a game survives a phone call.
 
 2026-12-25 (CEO, B2 ✅ v9.25): a friends' game survives a phone call; both phones keep it and call back by themselves. CEO defaults, the user may overrule: the kept game is offered for three days as "Back to your table", under Single player; a tab the phone threw away goes straight back; no Reconnect button. The second pipe is a step of its own (B2b). NOW: B2b.
+
+2026-12-25 (CEO, B2b ✅ v9.26): two phones whose networks cannot reach each other play over the server's channel, sealed end to end. CEO defaults, the user may overrule: the key rides in the link, so a link cut short after the four letters has the direct way only; the direct way gets 8 seconds first. NOW: B3.
