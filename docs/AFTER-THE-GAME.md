@@ -101,6 +101,9 @@ Each is a card's face, a plain sentence and one Watch button, which plays that s
 
 ## 7. The build order (one release each)
 
+**The order (the user left it to the CEO, 2026-12-26):** A1, A2, A3 with A4, then the ranked clock (B4b), then A5, A6. A1 to A4 share the same new files and touch no wire.
+A5 changes the wire, as the ranked clock may, so the two stand together.
+
 | # | step | the player gets | model · effort |
 |---|---|---|---|
 | **A1** | **The count** (`ui/tally.js`, pure) and the Stats and Cards tabs. The Review and the Coach leave (section 1); a turn's tap offers "Play from here" until A2 | the numbers, and no more grading | opus · high |
