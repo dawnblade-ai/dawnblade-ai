@@ -287,7 +287,7 @@ handle.listening=()=> up;
 return()=>{up=false;try{if(off)off();}catch(_){}};
 },
 listening:()=> false,
-submit:record=> ask({op:"submit",record}),
+submit:(record,check)=> ask({op:"submit",record,...(check?{check:true}:{})}),
 
 claim:(record,turns)=> ask({op:"claim",record,...(Number.isInteger(turns)?{turns}:{})}),
 lean:()=> clone(lean),

@@ -33,7 +33,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
   `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). Not launched.
 - **THE VISUAL CHAPTER (user, 2026-12-22):** all effort goes to visuals, narration, settings, speed; AI and card work only on a player's report (`docs/ALPHA.md`).
 - **THE FRONT DOOR (v9.22):** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `ui/about.js` says what this is; `[UNCLEAR` in the inbox is a stranger's note (`test/ui-front.test.js`).
-- **TWO PHONES (v9.25 to v9.31):** `ui/friend.js` keeps a friends' game (its slot holds `deckSeed`: never in a backup or a report), `engine/pipe.js` is the line when no direct one forms (its key, the link's `#k=`: never log, store or report it), each game has a signing key as secret as `deckSeed`, and `engine/court.js` + `ui/settle.js` time a silent phone at a ranked table; `docs/MULTIPLAYER.md` "B2" to "B5 as built".
+- **TWO PHONES (v9.25 to v9.32):** `ui/friend.js` keeps a friends' game (its slot holds `deckSeed`: never in a backup or a report), `engine/pipe.js` is the line when no direct one forms (its key, the link's `#k=`, and each game's signing key: never log, store or report them), `engine/court.js` + `ui/settle.js` time a silent phone, and a RANKED table always plays to the clock (`lobby.RANKED_CLOCK`; `clock.late` refuses, `ui/rope.js` `pair` keeps it); `docs/MULTIPLAYER.md` "as built".
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
   plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
   answers only a query of its own (`?ui=classic`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
@@ -122,7 +122,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 | `judge.js` | `reduce(state, action, seat)` / `legal` / `moves` — the CR turn structure; the readers the AI and UI ask |
 | `build.js` · `view.js` | seat → hero (`buildSide`, `buildMatch`) · `view(state, seat)` what a seat may know; `determinize` |
 | `sparring.js` · `advisor.js` | the AI (`act`, `explain`) · the trainer's Coach's call (`advise`) |
-| `clock.js` | the rules of time, pure (`ui/rope.js` measures and draws, v9.29; against the computer only the player is timed): a DECISION owns the rope; `playEntry`/`foldLog` a log with its seconds, `judge.defaultFor`, LAST LIGHT (docs/MULTIPLAYER.md) |
+| `clock.js` | the rules of time, pure (`ui/rope.js` measures and draws; `late` = what is refused): a DECISION owns the rope; `playEntry`/`foldLog` a log with its seconds, `judge.defaultFor`, LAST LIGHT (docs/MULTIPLAYER.md) |
 | `invariants.js` · `report.js` | state judge (`check`, on every change) · JUDGE!! reports |
 | `local.js` `lobby.js` `room.js` `pipe.js` `net.js` `heads.js` `court.js` `wire.js` `hub.js` | alone / two phones (PeerJS, or the sealed second pipe) / sync / each phone's signature on the game / the judge's clock on a silent phone (server only, v9.31) / serialization / judge's third device |
 | `announce.js` · `cards.js` · `actions.js` | the announcer (`say`, `marks`, never naming the unseen) · card resolver · headless reference reducer |

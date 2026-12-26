@@ -26,6 +26,10 @@
 
 
 
+
+
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIRope=factory(root);
@@ -35,6 +39,15 @@ var EVERY=250;
 var STORY=8000;
 var LATE="Too late: your time ran out first.";
 var OPTS={match:true,rope:true};
+var TOLD=4000;
+var CALLED=3000;
+
+
+var down=null;
+function press(ms){down=ms > 0?{at:Date.now(),ms:ms + 400}:null;return down;}
+
+var held=function(){return down?Math.max(0,Math.min(Date.now()- down.at,down.ms)):0;};
+function within(d,fn){var was=down;down=d;try{return fn();}finally{down=was;}}
 
 
 function on(){var T=root.DawnUITune;return !!(T&&T.get("clock"));}
@@ -93,7 +106,7 @@ return{state:r.state,error:null};
 }
 
 function sample(first){
-var t=now(),gap=t - last;last=t;
+var t=Math.max(last,now()- held()),gap=t - last;last=t;
 if(!mine())return;
 if(begun==null){if(first&&!(o.held&&o.held())&&!(o.busy&&o.busy()&&t - open < STORY))begun=t;else if(o.held&&o.held())open +=gap;}
 else if(o.held&&o.held())cover +=gap;
@@ -168,6 +181,105 @@ return "You thought " + mmss(u)+ "." +(long?" Longest: " + mmss(long.s)+ ", T" +
 }
 
 
+
+function face(K,L,id){
+return{burning:L.burning,n:L.burning?L.left:null,of:L.candle?K.T.CANDLE:L.light?K.T.LIGHT_ROPE:K.T.SHOW,candle:L.candle,candles:L.candles,id:id};
+}
+function pair(o){
+var env=o.env||root,K=env.DawnClock,J=env.DawnJudge,T=K.T,s=o.sess,seat=o.seat,foe=1 - seat;
+var subs=[],ears=[],beat=null,dead=false,drawn=null,drawnKey="",shown=null,began=false,over=false;
+var owed=null,ended=false,seen={candles:T.CANDLES,rope:null},long=null,last=null,calledAt=null;
+var clock=function(){return s.clock();};
+var ms=function(){return Math.max(0,s.ms()- held());};
+var say=function(kind,text){ears.slice().forEach(function(f){f({kind:kind,text:text});});};
+var cue=function(name){var A=env.DawnUIAudio;if(!A||A.muted())return;A.cue(name);try{if(env.navigator&&env.navigator.vibrate)env.navigator.vibrate(name==="candle"?[30,60,30]:30);}catch(e){}};
+var over_=function(){var g=s.state();return !g||!!g.over||over;};
+
+var busy=function(why){return /^session is/.test(why||"");};
+
+
+function out(v){
+var g=s.state(),c=clock(),n=c.now,why,r,more;
+if(v==="lost"){
+why=s.submit({t:"timeout"});
+if(why){if(!busy(why)&&o.fault)o.fault(why);return;}
+if(!ended){ended=true;say("lost",c.match&&c.seats[seat].left - K.seconds(c,ms())<=0?"Your 15 minutes are gone, so the game is lost.":"Your time ran out a third time, so the game is lost.");}
+return;
+}
+if(owed !==n.id){
+try{r=K.playDefault(g,c,K.seconds(c,ms()));}catch(e){r={log:[]};}
+}
+var a=J.defaultFor(g,seat);
+why=a?s.submit(a,{isDefault:true}):"no default";
+if(why){if(!busy(why)&&o.fault)o.fault(why);return;}
+if(owed===n.id)return;
+owed=n.id;more=T.DEFAULTS - c.seats[seat].defaults -(c.light?0:1);
+say("default","Out of time, so the clock " + did(r.log.length?r.log:[[seat,a]],g)+ ". " +(c.light?"":more > 1?"Twice more and the game is lost.":"Once more and the game is lost."));
+}
+function look(){
+if(dead)return;
+var c=clock(),n=c&&c.now;
+if(n&&!over_()){
+if(last&&last.id !==n.id&&last.seat===seat&&last.s&&(!long||last.s > long.s))long=last;
+var L=K.look(c,ms());
+last={id:n.id,seat:n.seat,s:K.seconds(c,ms())+ n.spent,turn:s.state().turn|0,kind:n.kind};
+if(!began){began=true;if(!o.resumed)say("start","This game has a clock: " + T.ROPE.turn + " seconds for a turn, " + T.ROPE.block + " to block, " + T.ROPE.other + " for the rest, and 15 minutes each.");}
+if(n.seat===seat&&!s.pending()){
+if(L.is==="default"||L.is==="lost")out(L.is);
+else if(L.candles < seen.candles){cue("candle");say("candle","Out of rope: a candle gives you " + T.CANDLE + " more seconds. " +(L.candles?"You have one more.":"It is your last."));}
+else if(L.burning&&!L.candle&&seen.rope !==n.id)cue("rope");
+if(L.burning)seen.rope=n.id;
+seen.candles=L.candles;
+if(api.cut&&s.ms()>=TOLD)api.cut();
+}else if(n.seat !==seat)seen.candles=c.seats[seat].candles;
+}
+draw();
+}
+function draw(){if(view()!==shown){shown=drawn;subs.slice().forEach(function(f){f();});}}
+
+function bench(c){
+var t=Date.now(),j=o.judge?o.judge():null,far=o.away?o.away():0,on=j&&j.on !=null&&s.seq()<=j.n&&!(j.on===seat&&s.pending())?j.on:null;
+if(o.parted&&o.parted())return{k:"parted"};
+if(on==null)calledAt=null;else if(calledAt==null)calledAt=t;
+if(on !=null&&(on===seat||t - calledAt >=CALLED))return{k:on===seat?"you":"foe",n:Math.max(0,Math.ceil((j.left +(j.grace||0)-(t - j.at)) / 1000))};
+return far&&t - far > 2500?{k:"away"}:null;
+}
+function view(){
+var c=clock(),end=over_(),n=!end&&c?c.now:null,L=n?K.look(c,n.seat===seat?ms():s.ms()):null,out_=n&&n.seat===seat&&s.pending();
+var base={burning:false,n:null,of:null,candle:false,id:null};
+var mine=n&&n.seat===seat&&!out_?face(K,L,n.id):base,them=n&&n.seat===foe?face(K,L,n.id):base;
+var left=function(i){return c&&c.match?L?L.match[i]:c.seats[i].left:null;};
+var v={mine:mine !==base,burning:mine.burning,n:mine.n,of:mine.of,candle:mine.candle,id:mine.id,candles:mine.candles !=null?mine.candles:c?c.seats[seat].candles:T.CANDLES,left:left(seat),
+them:{mine:them !==base,burning:them.burning,n:them.n==null?null:Math.max(0,them.n),of:them.of,candle:them.candle,id:them.id,candles:them.candles !=null?them.candles:c?c.seats[foe].candles:T.CANDLES,left:left(foe)},
+light:!!(c&&c.light),judge:end?null:bench(c),foe:o.foe?o.foe():"They"};
+var key=JSON.stringify(v);
+if(key !==drawnKey){drawnKey=key;drawn=v;}
+return drawn;
+}
+var set=o.every||function(f,t){return setInterval(f,t);};
+beat=set(look,EVERY);if(beat&&beat.unref)beat.unref();
+if(env.document&&env.document.addEventListener)env.document.addEventListener("visibilitychange",look);
+var api={
+cut:null,
+opts:OPTS,two:true,look:look,view:view,clock:clock,
+submit:function(a){
+var c=clock(),n=c&&c.now,h=held(),why=s.submit(a,n&&n.seat===seat&&h?{ms:ms(),of:n.id}:undefined);
+if(/^out of time/.test(why||"")){look();why=LATE;}
+draw();return why;
+},
+end:function(){over=true;draw();},
+stop:function(){dead=true;if(beat !=null&&!o.every)clearInterval(beat);if(env.document&&env.document.removeEventListener)env.document.removeEventListener("visibilitychange",look);},
+on:function(f){subs.push(f);return function(){subs=subs.filter(function(x){return x !==f;});};},
+onSay:function(f){ears.push(f);return function(){ears=ears.filter(function(x){return x !==f;});};},
+line:function(){
+var c=clock(),u=c&&c.seats[seat].used;if(!u)return null;
+return "You thought " + mmss(u)+ "." +(long&&long.s?" Longest: " + mmss(long.s)+ ", T" + long.turn + " " +(long.kind==="other"?"answer":long.kind)+ ".":"");
+}
+};
+return api;
+}
+
+
 var P=root.htmPreact||{};
 var html=P.html,useState=P.useState,useEffect=P.useEffect;
 function useK(k){
@@ -177,9 +289,9 @@ return worn?k.view():null;
 }
 
 function Cord(p){
-var v=useK(p.k);if(!v||!v.burning)return null;
+var v=useK(p.k);if(v&&p.foe)v=v.them;if(!v||!v.burning)return null;
 var f=Math.max(0,Math.min(1,v.n / v.of));
-return html`<div class=${"rope" +(v.candle?" wax":"")} key=${v.id +(v.candle?"c" + v.candles:"")} data-b="rope" aria-hidden="true" style=${"--gone:" +((1 - f)* 100).toFixed(1)+ "%"}>
+return html`<div class=${"rope" +(p.foe?" opp":"")+(v.candle?" wax":"")} key=${v.id +(v.candle?"c" + v.candles:"")} data-b=${p.foe?"rope-foe":"rope"} aria-hidden="true" style=${"--gone:" +((1 - f)* 100).toFixed(1)+ "%"}>
     <i class="ash"></i><i class="cord"></i><i class="run"><i class="flame"><b></b><b></b></i></i></div>`;
 }
 function Secs(p){
@@ -193,9 +305,9 @@ return p.bare?html`<div class="pband rope-p" data-b="rope-plate" role="timer"><$
 }
 
 function Face(p){
-var v=useK(p.k);if(!v||v.left==null)return null;
+var v=useK(p.k),who=p.foe?"Their":"Your";if(v&&p.foe)v=v.them;if(!v||v.left==null)return null;
 var last=v.left < 60;
-return html`<div class=${"rope-m" +(v.mine?" run":"")+(last?" hot":"")} data-b="rope-clock" role="timer" aria-label=${"Your clock: " +(last?UNIT(v.left,"second"):UNIT(Math.ceil(v.left / 60),"minute"))+ " left"}>${last?mmss(v.left):Math.ceil(v.left / 60)+ "m"}</div>`;
+return html`<div class=${"rope-m" +(v.mine?" run":"")+(last?" hot":"")} data-b=${p.foe?"rope-clock-foe":"rope-clock"} role="timer" aria-label=${who + " clock: " +(last?UNIT(v.left,"second"):UNIT(Math.ceil(v.left / 60),"minute"))+ " left"}>${last?mmss(v.left):Math.ceil(v.left / 60)+ "m"}</div>`;
 }
 
 function Top(p){
@@ -203,5 +315,23 @@ var v=useK(p.k);if(!v||!v.burning)return null;
 return html`<div class="rope-top" data-b="rope-top"><${Cord} k=${p.k}/><div class="rope-p" role="timer"><${Secs} v=${v}/></div></div>`;
 }
 
-return{on:on,set:set,fits:fits,sit:sit,dress:dress,keeper:keeper,did:did,mmss:mmss,LATE:LATE,OPTS:OPTS,STORY:STORY,Cord:Cord,Count:Count,Face:Face,Top:Top};
+
+function Foe(p){
+var v=useK(p.k),t=v&&v.them;if(!t||!t.burning||v.judge)return null;
+return html`<div class="rope-foe" data-b="rope-foe-n" role="timer"><b>${v.foe} decides</b><${Secs} v=${t}/></div>`;
+}
+
+function bench(j,foe){
+if(j.k==="foe")return{k:"The other phone has gone quiet",h:"The judge is timing " + foe,p:"If they are not back in time, you win this game. Nothing you do is needed.",n:j.n};
+if(j.k==="you")return{k:"The judge is timing you",h:"Make a move",p:"Your phone went quiet. When this runs out, the game is lost.",n:j.n};
+if(j.k==="parted")return{k:"The two phones do not agree",h:"The judge is playing it again",p:"The server goes through every move of both games. It takes a moment."};
+return{k:"The line to " + foe + " is down",h:null,p:"Both phones are calling. The clocks run on, and your moves go through the judge."};
+}
+function Bench(p){
+var v=useK(p.k),j=v&&v.judge;if(!j)return null;
+var w=bench(j,v.foe);
+return html`<div class=${"bench " + j.k} data-b="bench" role="status"><span class="k">${w.k}</span>${w.h?html`<h2>${w.h}</h2>`:null}<p>${w.p}</p>${w.n !=null?html`<div class="big" role="timer">${mmss(w.n)}</div>`:null}</div>`;
+}
+
+return{pair:pair,press:press,within:within,pressed:function(){return down;},bench:bench,TOLD:TOLD,Foe:Foe,Bench:Bench,on:on,set:set,fits:fits,sit:sit,dress:dress,keeper:keeper,did:did,mmss:mmss,LATE:LATE,OPTS:OPTS,STORY:STORY,Cord:Cord,Count:Count,Face:Face,Top:Top};
 });

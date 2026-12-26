@@ -487,6 +487,9 @@ function createSession(o){
 const LONGEST = 86400, DRIFT = 5;                 /* seconds: the most one entry may claim; the gap between two phones worth a note */
 const secsOf = s => Number.isInteger(s) && s > 0 ? Math.min(s, LONGEST) : 0;
 const entryOf = c => c.d ? [c.seat, c.action, secsOf(c.s), 1] : [c.seat, c.action, secsOf(c.s)];
+/* one entry onto a game played to a clock: refused when the clock says it could not have been played (clock.js `late`), here and in the replay alike.
+   `whole`: no card is hidden from this copy */
+const timed = (g, k, e, reduce, whole) => { const why = K.late(k, e, g, whole); return why ? {error: "out of time: " + why} : K.playEntry(g, k, e, reduce); };
 /* what both copies agree on after a move: the board both can see, and the clock */
 const agreed = (common, g, clock) => W.hash({g: common(g), k: clock});
 function createLeanSession(o){
@@ -533,7 +536,7 @@ function createLeanSession(o){
   const tapped = () => began ? since(began) : 0;
   /* one entry onto this copy: the board, the clock, the trail. The one place a lean game moves. */
   function advance(c){
-    const r = K.playEntry(state, clock, entryOf(c), reduce);
+    const r = timed(state, clock, entryOf(c), reduce);
     if(r.error) return r.error;
     const id = clock.now && clock.now.id;
     state = r.state; clock = r.clock; seq++;
@@ -595,15 +598,19 @@ function createLeanSession(o){
   function drain(){ while(!proposal && held.length) fromGuest(held.shift()); }
 
   /* `t` {isDefault}: the clock played it, not the player. A step that waits its turn is timed by its tap, not by the wire. */
+  /* "Too late" is said here, before anything leaves this phone: `s` is worked out once and the other phone holds it to the same rule */
   const intent = () => ({t: MSG.INTENT, id: inflight.id, seat, action: pack(inflight.action), ...(inflight.s ? {s: inflight.s} : {}), ...(inflight.d ? {d: 1} : {})});
   function submit(action, t){
     if(status !== "ready") return "session is " + status;
     const why = legal(state, action, seat);
     if(why){ evt("refused", {reason: why, action, local: true}); return why; }
     const id = clock.now && clock.now.id;
-    if(host ? proposal : inflight){ queued.push({action, id, ms: tapped(), d: !!(t && t.isDefault)}); return null; }
-    /* a step that waited while the game moved on to a new decision has cost that one nothing */
-    const step = {id: nextId++, action: own(action), s: spentBy(t && t.ms != null ? (t.of === id ? t.ms : 0) : tapped()), d: t && t.isDefault ? 1 : 0};
+    if(host ? proposal : inflight){ queued.push({action, id, ms: t && t.ms != null && t.of === id ? t.ms : tapped(), d: !!(t && t.isDefault)}); return null; }
+    /* a step that waited while the game moved on to a new decision has cost that one nothing. `t.ms`: a button held to act counts from the press (ui/rope.js) */
+    const s = spentBy(t && t.ms != null ? (t.of === id ? t.ms : 0) : tapped()), d = t && t.isDefault ? 1 : 0;
+    const gone = K.late(clock, d ? [seat, action, s, 1] : [seat, action, s], state);
+    if(gone){ evt("late", {reason: gone, action, isDefault: !!d}); return "out of time: " + gone; }
+    const step = {id: nextId++, action: own(action), s, d};
     if(host){
       proposal = step; stats.proposals++; save();
       out({t: MSG.PROPOSE, id: step.id, seq: seq + 1, seat, action: pack(step.action)});
@@ -1410,7 +1417,7 @@ function auditLean(o){
   for(const c of (o.log || [])){
     if(!c || c.seq !== last + 1) return {ok: false, at: c ? c.seq : last + 1, seat: c ? c.seat : null, why: "the log skips from " + last + " to " + (c ? c.seq : "?")};
     if(g.over) return {ok: false, at: c.seq, seat: c.seat, why: "the log runs past the game's end"};
-    const r = K.playEntry(g, k, entryOf({...c, action: unpack(c.action)}), o.reduce);
+    const r = timed(g, k, entryOf({...c, action: unpack(c.action)}), o.reduce, true);
     if(r.error) return {ok: false, at: c.seq, seat: c.seat, why: "the rules refuse it on the whole game: " + r.error};
     g = r.state; k = r.clock; steps++; last = c.seq;
     if(o.chain){ chain = o.chain.fold(chain, hOf()); trail.push({c: chain, on: k.now ? k.now.seat : null}); }

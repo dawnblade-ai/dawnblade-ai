@@ -90,6 +90,7 @@ const LOBBY_V=6;
 
 
 const clockOf=c=>({match:!!(c&&c.match),rope:!!(c&&c.rope),cup:!!(c&&c.cup)});
+const RANKED_CLOCK=clockOf({match:true,rope:true}),ranksTo=c=> JSON.stringify(clockOf(c))===JSON.stringify(RANKED_CLOCK);
 const PK_RE= /^[A-Za-z0-9_-]{87}$/;
 
 
@@ -616,5 +617,5 @@ default:return[];
 return{LOBBY_V,JUDGE,MSG,STEPS,newLobby,stepOf,reduce,matchSpec,
 waitingOn,hello,buildId,hero,throwSeal,throwValue,canOpen,seating,sideboard,canOpenBoard,
 seedCommitMsg,seedAnswer,seedReveal,deckCommitMsg,deckCommit,deckReveal,lineKeys,newToken,deckSeedOf,deckOpens,boardKey,
-RECORD_V,leanRecord,recordSpec,chainStep,clockOf,PK_RE};
+RECORD_V,leanRecord,recordSpec,chainStep,clockOf,RANKED_CLOCK,ranksTo,PK_RE};
 });

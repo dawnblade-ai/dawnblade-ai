@@ -56,7 +56,9 @@ const R=r.current;
 
 const[hint,setHint]=useState(false);
 useEffect(()=>()=>{if(R.ht)root.clearTimeout(R.ht);},[]);
-const stop=()=>{if(R.t){root.clearTimeout(R.t);R.t=0;}R.id=null;if(R.el){R.el.classList.remove("charging");R.el.style.removeProperty("--ch-ms");}};
+
+const RP=()=> root.DawnUIRope||{press:()=> null,within:(d,f)=> f()};
+const stop=()=>{if(R.p){R.p=null;RP().press(0);}if(R.t){root.clearTimeout(R.t);R.t=0;}R.id=null;if(R.el){R.el.classList.remove("charging");R.el.style.removeProperty("--ch-ms");}};
 useEffect(()=> stop,[p.armKey]);
 useEffect(()=> stop,[]);
 
@@ -68,8 +70,8 @@ R.el=e.currentTarget;R.id=e.pointerId;
 R.el.style.setProperty("--ch-ms",ms + "ms");
 
 void R.el.offsetWidth;R.el.classList.add("charging");
-const fire=p.onFire;
-R.t=root.setTimeout(()=>{R.t=0;const el=R.el;stop();R.fired=Date.now();armSwallow();if(el){el.classList.add("fired");root.setTimeout(()=> el.classList.remove("fired"),260);}cue();fire();},ms);
+const fire=p.onFire;R.p=RP().press(ms);
+R.t=root.setTimeout(()=>{R.t=0;const el=R.el,d=R.p;stop();R.fired=Date.now();armSwallow();if(el){el.classList.add("fired");root.setTimeout(()=> el.classList.remove("fired"),260);}cue();RP().within(d,fire);},ms);
 };
 const up=e=>{if(R.id !=null&&e.pointerId===R.id)stop();};
 const click=e=>{

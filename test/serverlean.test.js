@@ -37,7 +37,7 @@ const probe = f => { try { return f(); } catch(e){ return ["the probe threw: " +
 let GAME = null;
 function game(){
   if(GAME) return GAME;
-  const {lob, deckSeeds, ss, truth} = LP.play(["azalea", "boltyn"]);
+  const {lob, deckSeeds, ss, truth} = LP.play(["azalea", "boltyn"], {clock: L.RANKED_CLOCK});
   assert.ok(truth.over, "the self-play finished");
   let s = lob;
   for(const seat of [0, 1]){ const r = L.reduce(s, L.deckReveal(seat, deckSeeds[seat])); assert.equal(r.error, null); s = r.state; }
@@ -114,6 +114,25 @@ function foreignKey(server){
   w.record(0);
   const r = w.record(1);
   if(!r.ok || r.result || r.disputed !== true) bad.push("records under another key were not disputed: " + JSON.stringify(r));
+  return bad;
+}
+/* B4b: a ranked game is played to the ranked clock: two equal records that say they were not are taken by nobody */
+function clockless(server){
+  const bad = [];
+  for(const [what, clock] of [["no clock at all", L.clockOf(null)], ["ropes without the 15 minutes", L.clockOf({rope: true})]]){
+    const w = world(server), g = game(), lie = r => ({...r, clock}); w.commit(0); w.commit(1); w.record(0, lie(g.recs[0]));
+    const r = w.record(1, lie(g.recs[1])); if(!r.ok || r.result || r.disputed !== true || w.rat.results.size) bad.push("records with " + what + " were taken: " + JSON.stringify(r));
+    const h = world(server); h.commit(0); h.commit(1); const c = claimOf(h, 0, halfOf(0, {clock})); if(c.ok) bad.push("a half with " + what + " was taken: " + JSON.stringify(c));
+  }
+  return bad;
+}
+/* B4b: two equal records with a move in them that the clock forbids: one phone's word that its own replay failed has the server play the whole game again */
+function askedFor(server){
+  const bad = [], g = game(), at = g.recs[0].log.findIndex((e, i) => i > 6 && e[1].t !== "concede"), late = r => { const c = json(r); c.log[at][2] = 5000; return c; };
+  const send = check => { const w = world(server); w.commit(0); w.commit(1); w.record(0, late(g.recs[0])); return [w, w.go({op: "submit", table: w.id, seat: 1, key: w.keys[1], record: late(g.recs[1]), ...(check ? {check: true} : {})})]; };
+  const [w, r] = send(true); if(!r.ok || r.result || r.disputed !== true || w.rat.results.size || !(r.audit && r.audit.checked)) bad.push("a game one phone found wrong was settled: " + JSON.stringify(r));
+  const h = world(server); h.commit(0); h.commit(1); h.record(0); const ok = h.go({op: "submit", table: h.id, seat: 1, key: h.keys[1], record: g.recs[1], check: true});
+  if(!ok.result || ok.result.winner !== winner() || !ok.audit.checked) bad.push("an honest game that was asked for did not stand: " + JSON.stringify(ok));
   return bad;
 }
 /* B4: the heroes are the ones both seats named to the server, never a record's own word */
@@ -221,7 +240,7 @@ function claimRefusals(server){
 
 const SERVER = loadServer(), WAIT = SERVER.RECORD_WAIT_MS, JUDGE = 2 * 60 * 1000 + 165 * 1000;   /* these phones sign nothing: with the foe's signature on the end it is 2:00 (test/leanjudge.test.js `reveal`) */
 const drills = [["honest", honest], ["spot", spot], ["false end", s => liar(s, r => ({...r, end: {...r.end, winner: 1 - r.end.winner}}), "a false end")],
-  ["cut log", s => liar(s, r => ({...r, log: r.log.slice(0, -1)}), "a cut log")], ["anchored", anchored], ["foreign key", foreignKey], ["other heroes", otherHeroes], ["lone", lone], ["refusals", refusals],
+  ["cut log", s => liar(s, r => ({...r, log: r.log.slice(0, -1)}), "a cut log")], ["anchored", anchored], ["foreign key", foreignKey], ["other heroes", otherHeroes], ["no clock", clockless], ["asked for", askedFor], ["lone", lone], ["refusals", refusals],
   ["lone half", loneHalf], ["half and full", halfAndFull], ["two halves", twoHalves], ["mid-game half", midGame], ["claim refusals", claimRefusals]];
 for(const [name, f] of drills) test("lean ranked table: " + name, () => assert.deepEqual(probe(() => f(SERVER)), []));
 
@@ -237,10 +256,13 @@ test("lean ranked table: each drill sees its sabotage", () => {
     ["heroes (record)", [["    JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&\n    (row.build", "    (row.build"]], otherHeroes],
     ["claim refusals (newer)", [["if(cls[seat] && cls[seat].text === text) return", "if(cls[seat]) return"]], claimRefusals],
     ["claim refusals (opens)", [["      L.deckOpens({lean: true, deckCs: commitsOf(row).deckCs, boards: rec.boards}, seat, rec.deckRs[seat]);", "      true;"]], claimRefusals],
-    ["spot", [["const spot = (deps.rand ? deps.rand() : Math.random)() < rate;", "const spot = false;"]], spot],
+    ["spot", [["const spot = (deps.rand ? deps.rand() : Math.random)() < rate || ", "const spot = false || "]], spot],
     ["false end", [["if(rec.end !== undefined && JSON.stringify(recEnd(rec.end)) !== JSON.stringify(end))", "if(false)"]], s => liar(s, r => ({...r, end: {...r.end, winner: 1 - r.end.winner}}), "a false end")],
     ["anchored", [["  if(!recordAnchored(rec, row)) return {ok: false", "  if(false) return {ok: false"], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], anchored],
-    ["anchored (keys)", [["    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) &&\n", ""], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], foreignKey],
+    ["anchored (keys)", [["    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) && ", "    "], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], foreignKey],
+    ["asked for", [[" || recs.some(r => !!r && r.check === true);", ";"]], askedFor],
+    ["no clock (record)", [["JSON.stringify(pksOf(row)) && L.ranksTo(rec.clock) &&", "JSON.stringify(pksOf(row)) &&"]], clockless],
+    ["no clock (half)", [["JSON.stringify(heroesOf(row)) && L.ranksTo(rec.clock) &&", "JSON.stringify(heroesOf(row)) &&"]], clockless],
     ["lone", [["const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000", "const RECORD_MAX = 32768, RECORD_WAIT_MS = 1e15"]], lone],
     ["refusals", [["if(recs[seat] && recs[seat].text !== text) return no(\"recorded\");", ""]], refusals]];
   for(const [name, edits, f] of sab){ const srv = loadServer(edits); assert.ok(probe(() => f(srv)).length > 0, "sabotage not seen: " + name); }

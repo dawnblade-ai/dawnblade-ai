@@ -87,9 +87,10 @@
 /* 5 -> 6 AT B3 (docs/MULTIPLAYER.md): a lean lobby agrees the game's CLOCK (the host's hello carries `clock`) and each seat shows the
    public half of its key for this game beside its deck commitment (`pk`; null from a page that cannot sign). */
 const LOBBY_V = 6;
-/* {match: 15 minutes each, rope: the rope and its candles burn, cup: the game must have a winner} (engine/clock.js `openClock`). NOTHING
-   ENDS A GAME YET: the seconds are counted and agreed, and until the page can show a rope (B5) no table turns one on. */
+/* {match: 15 minutes each, rope: the rope and its candles burn, cup: the game must have a winner} (engine/clock.js `openClock`). A friends' table
+   counts the seconds and ends nothing by them; a ranked one is played to RANKED_CLOCK (B4b): the host says it, the guest and the server take nothing else. */
 const clockOf = c => ({match: !!(c && c.match), rope: !!(c && c.rope), cup: !!(c && c.cup)});
+const RANKED_CLOCK = clockOf({match: true, rope: true}), ranksTo = c => JSON.stringify(clockOf(c)) === JSON.stringify(RANKED_CLOCK);
 const PK_RE = /^[A-Za-z0-9_-]{87}$/;                 /* a P-256 point, base64url (engine/heads.js) */
 /* The judge's seat in the lobby. It never sits in a game seat: it only says
    hello (its build must match both players') and commits to the seed. */
@@ -616,5 +617,5 @@ function waitingOn(s){
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
         seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, lineKeys, newToken, deckSeedOf, deckOpens, boardKey,
-        RECORD_V, leanRecord, recordSpec, chainStep, clockOf, PK_RE};
+        RECORD_V, leanRecord, recordSpec, chainStep, clockOf, RANKED_CLOCK, ranksTo, PK_RE};
 });

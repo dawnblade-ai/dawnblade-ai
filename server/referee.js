@@ -1207,7 +1207,7 @@ function recordAnchored(rec, row){
   const c = commitsOf(row);
   let spec = null; try { spec = L.recordSpec(rec); } catch(_){ spec = null; }
   return !!spec && rec.seedC === c.seedC && Array.isArray(rec.deckCs) && rec.deckCs[0] === c.deckCs[0] && rec.deckCs[1] === c.deckCs[1] &&
-    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) &&
+    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) && L.ranksTo(rec.clock) &&
     JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&
     (row.build == null || rec.build === row.build);
 }
@@ -1233,7 +1233,9 @@ function opRecord(req, got, deps){
   if(!bothIn(row)) return no("uncommitted");
   const recs = recsOf(row).slice(), now = deps.now ? deps.now() : 0;
   if(recs[seat] && recs[seat].text !== text) return no("recorded");
-  if(!recs[seat]) recs[seat] = {text, at: now};
+  /* B4b: a phone that replayed the game and found it wrong says so. Its record is the same as the other's (both phones wrote down what was played), so
+     without this word nine in ten such games would be settled unread */
+  if(!recs[seat]) recs[seat] = {text, at: now, ...(req.check === true ? {check: true} : {})};
   row.records = recs;
   return settleLean(id, row, got, deps, seat, now);
 }
@@ -1242,7 +1244,7 @@ function halfOk(rec, row, seat){
   try {
     return !!rec && typeof rec === "object" && Array.isArray(rec.deckRs) && rec.deckRs.length === 2 && typeof rec.deckRs[seat] === "string" &&
       Array.isArray(rec.boards) && rec.boards.length === 2 && Array.isArray(rec.heroes) && rec.heroes.length === 2 &&
-      JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&
+      JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) && L.ranksTo(rec.clock) &&
       L.deckOpens({lean: true, deckCs: commitsOf(row).deckCs, boards: rec.boards}, seat, rec.deckRs[seat]);
   } catch(_){ return false; }
 }
@@ -1311,7 +1313,7 @@ function settleLean(id, row, got, deps, seat, now){
   if(halfSeat !== undefined){ const t0 = Math.max(cls[halfSeat].at, recs[1 - halfSeat].at); if(now - t0 < RECORD_WAIT_MS) return wait(RECORD_WAIT_MS - (now - t0)); }
   const mine = JSON.parse(texts[seat]);
   const rate = Number.isFinite(deps.recordSpot) ? deps.recordSpot : RECORD_SPOT;
-  const spot = (deps.rand ? deps.rand() : Math.random)() < rate;
+  const spot = (deps.rand ? deps.rand() : Math.random)() < rate || recs.some(r => !!r && r.check === true);
   const tell = cls[0] || cls[1] ? poke(0, 1) : poke();
   if(texts[1 - seat] != null && texts[1 - seat] === texts[seat] && !spot && recordAnchored(mine, row) && recEnd(mine.end)) return leanResult(id, row, got, deps, recEnd(mine.end), now, {checked: false, failed: []}, tell);
   return then(verdict(id, row, texts, deps), v => {

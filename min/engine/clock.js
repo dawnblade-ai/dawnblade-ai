@@ -24,6 +24,8 @@
 
 
 
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(require("./judge.js"),require("./priority.js"),require("./game.js"));
 else root.DawnClock=factory(root.DawnJudge,root.DawnPriority,root.DawnGame);
@@ -153,10 +155,40 @@ function verdict(c){
 const n=c.now;
 if(!n)return null;
 if(c.match&&!c.light&&c.seats[n.seat].left <=0)return "lost";
+if(n.played)return "default";
 if(c.rope&&n.left <=0)return !c.light&&c.seats[n.seat].defaults >=T.DEFAULTS - 1?"lost":"default";
 return n.candle?"candle":null;
 }
 const burn=(c,ms)=> verdict(spend(c,seconds(c,ms)));
+
+
+function most(c){
+const n=c.now;if(!n)return 0;
+const me=c.seats[n.seat],rope=c.rope?n.left +(c.light?0:me.candles * T.CANDLE):Infinity;
+return T.FREE + n.spent + Math.min(rope,c.match&&!c.light&&c.seats[1 - n.seat].left >=T.LIGHT?me.left:Infinity);
+}
+
+
+
+
+
+
+
+
+const eq=(x,y)=> JSON.stringify(x)===JSON.stringify(y);
+function late(c,entry,g,whole){
+const n=c.now,seat=entry[0],a=entry[1]||{};
+if(!n||n.seat !==seat||!(c.rope||c.match)||a.t==="concede"||a.t==="timeout")return null;
+const is=verdict(spend(c,entry[2])),out=is==="default"||is==="lost";
+if(!entry[3])return out?"its time was gone before it was played":null;
+if(is==="lost")return "a third default loses the game";
+if(!out)return "the clock played it before the time was gone";
+if(!g||(!whole&&(g.pending||g.prompt||g.phase !=="action")))return null;
+const want=J.defaultFor(g,seat);
+if(!want)return null;
+const full=whole?J.seal(g,want,seat):want;
+return Object.keys(want).every(k=> eq(want[k],a[k]))&&["cards","pitch"].every(k=> a[k]===undefined||eq(a[k],full[k]))?null:"the clock plays the plainest answer, and this is another";
+}
 function look(c,ms){
 if(!c.now)return null;
 const at=spend(c,seconds(c,ms)),n=at.now;
@@ -181,5 +213,5 @@ log.push(e);g=r.state;c=r.clock;
 return{state:g,clock:c,log,error:c.now&&c.now.id===id&&!g.over?"the default went nowhere":null};
 }
 
-return{T,allow,openClock,step,playEntry,foldLog,seconds,look,burn,playDefault};
+return{T,allow,openClock,step,playEntry,foldLog,seconds,look,burn,most,late,playDefault};
 });

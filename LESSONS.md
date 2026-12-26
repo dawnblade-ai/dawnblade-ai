@@ -15649,3 +15649,12 @@ play the cheater's best game against it with both players' numbers written down;
 side's own claim is believed once and bounded, not ignored; (3) "who owes the next word" is not "whose turn it is" in a protocol where a move takes two;
 (4) a cap that protects the server must slow, never refuse, or the last use of it is a licence; (5) a verdict without the other side's signature is one
 phone's story and must wait as long as an honest sleeper could need.
+
+## v9.32: a clock that two people share (B4b, 2026-12-26, `engine/clock.js` `late`, `ui/rope.js` `pair`)
+
+- **A rule about time needs a refusal, not only a count.** Since B3 both phones agreed on every second, and nothing followed from it: a move 400 s late was a legal, signed, rated move. Agreeing on a number is not enforcing it.
+- **"The clock did it" is a claim like any other.** A default is a free pass for a move that arrives late, so a cheat marks its own choice as the clock's. The rule is that the entry must BE `judge.defaultFor`, and the whole game decides, because a phone cannot check a choice made from a hand it does not see.
+- **Two equal records are not two witnesses when both wrote down the same lie.** The honest phone logs the other's false default faithfully, so the records match and the one-in-ten replay is all that stood there. The phone that found it wrong now says so.
+- **A drill that jumps in time can jump over the thing it asks about** (two candles gone in one look). Say in the drill how often it looks.
+- **A sabotage anchor is a line of code:** adding a clause to the line broke a drill that had nothing to do with it. Anchor on the clause.
+- **The panel that said "Waiting for" covered a game that was still being played.** When a new path (moves through the judge) makes a state playable, look for every screen that still treats it as dead.

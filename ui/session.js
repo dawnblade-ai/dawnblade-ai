@@ -272,6 +272,7 @@ function openNetworked(o, env){
      (`srv.submit`) once both decks are open. Its numbers reach the end screen through `channel().rank()`, as a refereed ranked table's do. */
   const leanRk = o.how === "lean-join";
   let host = o.how === "room-host", srv = null, settle = null;   /* what this seat tells the server: ui/settle.js */
+  let ruled = null, parted = false, away = 0;   /* B4b, a ranked game: the server's own ending of a game still open here; the judge is replaying it; the line has been down since */
   const DIAL_TRIES = o.dialTries || 12, DIAL_MS = o.dialMs || 2500;
   let build = o.build || (L ? L.buildId(env.APP_VER, env.DATA_VER) : null);
   /* S3: on play.html the lobby, the net and the room load when a networked table opens (ui/lazy.js), so `start` waits for them first */
@@ -305,7 +306,7 @@ function openNetworked(o, env){
   /* THE LINK, HONESTLY (SCREENS-REJOIN.md): the channel's own status, as the channel last said it. A server table's `status()` is live
      (connecting | waiting | seated | reconnecting | unavailable | closed); a room's is its last onStatus word (connected | closed | error). */
   let linkSt = null; const lks = new Set();
-  const onSt = x => { linkSt = x; relink(x); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
+  const onSt = x => { linkSt = x; away = x === "connected" ? 0 : away || Date.now(); relink(x); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
   /* THE COIN'S SEAM (header): `manual` pauses the lobby at the person's own throw / seating call */
   const manual = o.manual || {}, awaits = new Set(), rmFns = [];
   let waiting = null;
@@ -313,6 +314,7 @@ function openNetworked(o, env){
   const done = () => { if(waiting != null){ waiting = null; awaits.forEach(fn => fn(null)); } };
   const setPhase = p => { if(phase === p) return; phase = p; phs.forEach(fn => fn(p)); };
   const emit = e => { if(e.t === "refused-by-host" || e.t === "refused-peer") stuck = "old"; else if(e.t === "diverged" || e.t === "start-mismatch") stuck = "parted"; else if((e.t === "joined" || e.t === "peer-joined") && stuck === "old") stuck = null;
+    if(e.t === "judge-parted") parted = true; else if(e.t === "record" && e.claim) Promise.resolve().then(rule);
     events.push(e); evs.forEach(fn => fn(e)); };
   let faultWhy = null;
   const fault = why => { faultWhy = why; emit({t: "fault", reason: why}); setPhase("fault"); };
@@ -337,6 +339,7 @@ function openNetworked(o, env){
     if(st === "fault"){ fault(lob.fault); return; }
     if(sess){ endgame(); return; }
     if(phase === "connecting") setPhase("lobby");
+    if(leanRk && !host && lob.builds[0] != null && !L.ranksTo(lob.clock)) return fault("The other phone wants to play this ranked game without the clock. Leave and look for another.");
     if(reclaimed && st !== "ready") return;   /* a reloaded seat already answered every step; the table replays them */
     if(st === "hero" && lob.heroes[me] == null) return say(L.hero(me, o.hero));
     if(st === "throw"){
@@ -421,9 +424,18 @@ function openNetworked(o, env){
     if(dead){ try { c.close(); } catch(_){} return; }
     ch = c;
     lob = L.newLobby({code: srv.code, judge: false, lean: true});
-    if(host){ say(L.hello(0, build, true)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
+    /* A RANKED GAME IS PLAYED TO THE CLOCK (B4b): the host says so, a guest plays nothing else (`step`), and the server rates nothing else */
+    if(host){ say(L.hello(0, build, true, o.clock || L.RANKED_CLOCK)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
     else say(L.hello(1, build, true));
     ch.listen(onFrame);
+  }
+  /* the server ended the game while the board was still open here (a silence, a replay): the table shows that ending like any other */
+  function rule(){
+    const st = sess && sess.state(); if(ruled || !st || st.over || !srv) return;
+    const k = srv.rank(), r = k.result; if(!r && !k.disputed) return;
+    ruled = r ? {winner: r.winner, how: r.how} : {winner: null, how: "disputed"};
+    if(surface.timer) surface.timer.end();
+    setPhase("ended"); const g = surface.state(); subs.forEach(fn => fn(g));
   }
 
   function begin(){
@@ -478,7 +490,7 @@ function openNetworked(o, env){
     let record = null;
     try { const st = sess.state(); record = r.forfeit == null ? L.leanRecord(lob, sess.log(), {match: (ch && ch.code) || null, over: st && st.over, turns: st && st.turn}) : null; } catch(e){ record = null; }
     audit = record ? {...r, record} : r; emit({t: "audit", ...audit});
-    if(settle && record) settle.record(record);
+    if(settle && record) settle.record(record, 0, !r.ok);
   }
   function runAudit(){
     try {
@@ -512,13 +524,16 @@ function openNetworked(o, env){
     unpackFn = unpack;
     try { sess = N.createSession({
       seat, host, lean: true, save: slotNow, restore: back || null, reduce: env.DawnJudge.reduce, legal: env.DawnJudge.legal, seal: env.DawnJudge.seal,
-      stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: V.leanCopy(g, seat), clock: lob.clock, heads: env.DawnHeads ? env.DawnHeads.of(lob, seat, key, env) : null,
+      wall: o.wall, stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: V.leanCopy(g, seat), clock: lob.clock, heads: env.DawnHeads ? env.DawnHeads.of(lob, seat, key, env) : null,
       send: f => ch && ch.send({ch: FRAME.NET, m: f}),
       onState: (st, info) => {
+        parted = false;
         if(info && info.action && lastState) steps.forEach(fn => fn({seat: info.seat, action: info.action, prev: lastState, next: st}));
         lastState = st;
         if(st && st.over) setPhase("ended"); else if(phase === "lobby") setPhase("playing");
         subs.forEach(fn => fn(st));
+        /* the rope of the decision that has just opened, at once and not at the next beat */
+        if(surface.timer) Promise.resolve().then(surface.timer.look);
         /* after the step returns: the session calls onState BEFORE it logs the commit, and the audit replays the log */
         if(st && st.over) Promise.resolve().then(endgame);
       },
@@ -528,6 +543,8 @@ function openNetworked(o, env){
     if(ch && ch.setHave) ch.setHave(() => sess.seq());
     holdLine();
     if(settle) settle.watch();
+    if(leanRk && env.DawnUIRope && L.ranksTo(lob.clock)) surface.timer = env.DawnUIRope.pair({env, sess, seat, resumed: !!back, every: o.every, judge: () => settle && settle.court(), parted: () => parted, away: () => away,
+      foe: () => surface.foeName || m.names[1 - seat], fault: why => emit({t: "clock-fault", reason: why})});
     queue.splice(0).forEach(f => sess.receive(f));
     if(!host && !back) sess.join();
     lastState = sess.state();
@@ -578,12 +595,13 @@ function openNetworked(o, env){
       sess.join();
       return surface;
     },
-    state: () => sess ? sess.state() : null,
+    state: () => { const st = sess ? sess.state() : null; return ruled && st && !st.over ? {...st, over: ruled} : st; },
     /* the referee session's state IS this seat's view; a lean copy is re-masked (its own side stays whole: its own screen) */
     view: () => sess && (lob && lob.lean && env.DawnView ? env.DawnView.reView(sess.state(), seat) : sess.state()),
     legal: a => sess ? env.DawnJudge.legal(sess.state(), a, seat) : "the game has not begun",
-    holder: () => sess ? env.DawnJudge.waitingOn(sess.state()) : null,
-    submit: a => sess ? sess.submit(a) : "the game has not begun",
+    holder: () => sess && !ruled ? env.DawnJudge.waitingOn(sess.state()) : null,
+    submit: a => !sess ? "the game has not begun" : ruled ? "the game is over" : surface.timer ? surface.timer.submit(a) : sess.submit(a),
+    timer: null,
     subscribe: fn => { subs.add(fn); return () => subs.delete(fn); },
     onStep: fn => { steps.add(fn); return () => steps.delete(fn); },
     /* A FRIENDLY OR RANKED TABLE has no coach (SCREENS-FLOW F8): the AI never answers for a person's seat there */
@@ -662,7 +680,7 @@ function openNetworked(o, env){
       }
       return surface;
     },
-    dispose(){ dead = true; offs.splice(0).forEach(f => f()); if(auditT){ clearTimeout(auditT); auditT = null; } if(settle) settle.stop(); try { ch && ch.close(); } catch(e){} try { if(pendRoom && pendRoom !== ch) pendRoom.close(); } catch(e){} setPhase("closed"); }
+    dispose(){ dead = true; offs.splice(0).forEach(f => f()); if(auditT){ clearTimeout(auditT); auditT = null; } if(settle) settle.stop(); if(surface.timer) surface.timer.stop(); try { ch && ch.close(); } catch(e){} try { if(pendRoom && pendRoom !== ch) pendRoom.close(); } catch(e){} setPhase("closed"); }
   };
   watched(surface, env);
   return surface;

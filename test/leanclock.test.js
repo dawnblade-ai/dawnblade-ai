@@ -34,7 +34,7 @@ test("a step carries the whole seconds beyond the free two, once, however many t
 test("whole games on the clock: both phones, the replay and the record agree, LAST LIGHT and all", () => {
   for(const [ks, slow, light] of [[["kayo", "dash"], 3, false], [["enigma", "azalea"], 45, true]]){
     const c = time(), T = table(ks, {clock: MATCH, wall: c.now});
-    for(let i = 0; i < 4000; i++){ c.go((i * 7) % 5 * slow / 2); if(!T.step()) break;
+    for(let i = 0; i < 4000; i++){ c.go(Math.min((i * 7) % 5 * slow / 2, K.most(T.ss[0].clock()) - T.ss[0].ms() / 1000 - 1)); if(!T.step()) break;
       T.follow(); if(T.ss[0].state().over) break; }
     const over = T.ss[0].state().over; assert.ok(over, ks + " ended"); same(T, ks + "");
     assert.deepEqual(T.ss[0].clock(), T.ss[1].clock());

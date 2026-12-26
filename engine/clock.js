@@ -13,6 +13,8 @@
        look(clock, ms)                  -> what a screen shows now
        burn(clock, ms)                  -> null | "candle" | "default" | "lost"     what the time so far has come to
        playDefault(state, clock, secs)  -> {state, clock, log}      the default, played until the game has moved on
+       late(clock, entry, state?, whole?) -> null | why             may this entry stand? asked before it is played (B4b)
+       most(clock)                      -> the whole seconds the open decision may last, the free ones included
 
    A DECISION, NOT A TAP, OWNS THE ROPE. Choosing a card to pitch, taking it back, adding a blocker, opening a payment
    and cancelling it: none of these moves the game, so none of them brings a fresh rope or fresh free seconds (a finger
@@ -153,10 +155,40 @@ function verdict(c){
   const n = c.now;
   if(!n) return null;
   if(c.match && !c.light && c.seats[n.seat].left <= 0) return "lost";
+  if(n.played) return "default";      /* begun: a default goes on until the game has moved */
   if(c.rope && n.left <= 0) return !c.light && c.seats[n.seat].defaults >= T.DEFAULTS - 1 ? "lost" : "default";
   return n.candle ? "candle" : null;
 }
 const burn = (c, ms) => verdict(spend(c, seconds(c, ms)));
+
+/* what is left of the rope, the candles still there, the free seconds; and never more than the 15 minutes have left */
+function most(c){
+  const n = c.now; if(!n) return 0;
+  const me = c.seats[n.seat], rope = c.rope ? n.left + (c.light ? 0 : me.candles * T.CANDLE) : Infinity;
+  return T.FREE + n.spent + Math.min(rope, c.match && !c.light && c.seats[1 - n.seat].left >= T.LIGHT ? me.left : Infinity);
+}
+
+/* MAY THIS ENTRY STAND (B4b)? A game played to the clock refuses, on both phones and in the server's replay alike:
+     - a move whose own seconds say its time was gone. The number is the mover's word and it stands; what it says is held to it
+     - a default played early, or one that is not the plainest answer there is: "the clock did it" may not cover a real choice
+     - a third default: the third one is the loss of the game (`timeout`), which its own phone sends
+   `g`: the state before the entry. `whole`: it is the whole game, no card hidden, so the default is known to the last card. On a copy
+   that hides the other hand only a decision everybody can read is compared (a turn, a reaction, blocks): elsewhere the two copies may
+   honestly differ on which answer comes first, and only the replay can say. A concession and one's own `timeout` always stand. */
+const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+function late(c, entry, g, whole){
+  const n = c.now, seat = entry[0], a = entry[1] || {};
+  if(!n || n.seat !== seat || !(c.rope || c.match) || a.t === "concede" || a.t === "timeout") return null;
+  const is = verdict(spend(c, entry[2])), out = is === "default" || is === "lost";
+  if(!entry[3]) return out ? "its time was gone before it was played" : null;
+  if(is === "lost") return "a third default loses the game";
+  if(!out) return "the clock played it before the time was gone";
+  if(!g || (!whole && (g.pending || g.prompt || g.phase !== "action"))) return null;
+  const want = J.defaultFor(g, seat);
+  if(!want) return null;
+  const full = whole ? J.seal(g, want, seat) : want;
+  return Object.keys(want).every(k => eq(want[k], a[k])) && ["cards", "pitch"].every(k => a[k] === undefined || eq(a[k], full[k])) ? null : "the clock plays the plainest answer, and this is another";
+}
 function look(c, ms){
   if(!c.now) return null;
   const at = spend(c, seconds(c, ms)), n = at.now;
@@ -181,5 +213,5 @@ function playDefault(g, c, secs){
   return {state: g, clock: c, log, error: c.now && c.now.id === id && !g.over ? "the default went nowhere" : null};
 }
 
-return {T, allow, openClock, step, playEntry, foldLog, seconds, look, burn, playDefault};
+return {T, allow, openClock, step, playEntry, foldLog, seconds, look, burn, most, late, playDefault};
 });

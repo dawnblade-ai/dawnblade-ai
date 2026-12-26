@@ -452,6 +452,49 @@ async function serverJourney(pw, browser, engine, vp, o, kind){
   return { bad, steps, notes };
 }
 
+/* B4b: A RANKED TABLE PLAYS TO THE CLOCK, in the real page. Both phones read one wall clock the drive moves (`__skip`). Nothing burns early; the other player's cord
+   lies on THEIR edge of the seam with who decides beside it, yours on yours; both have their minutes under their life; nothing of it covers a number or a button. Then their
+   phone goes: the table stays on the screen, the judge's words come, and when the time is out the game ends there with the server's word for it. */
+const CLOCK_READ = () => {
+  const q = x => document.querySelector(`[data-b="${x}"]`), box = e => { if(!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
+  const s = window.DawnUIApp.session(), v = s.timer.view();
+  return { W: innerWidth, H: innerHeight, v, holder: s.holder(), mine: box(q("rope")), foe: box(q("rope-foe")), pill: box(q("rope-foe-n")), pillT: (q("rope-foe-n") || {}).textContent, half: box(q("opp-half")), you: box(q("you-half")), my: box(q("rope-clock")), their: box(q("rope-clock-foe")),
+    myT: (q("rope-clock") || {}).textContent, theirT: (q("rope-clock-foe") || {}).textContent, bench: box(q("bench")), benchT: (q("bench") || {}).textContent, wait: !!document.querySelector('[data-b^="waiting-"]'),
+    lives: [...document.querySelectorAll('[data-b="bout"] .lnum, [data-b="bout"] .nm, [data-b="medal"]')].map(box), press: [...document.querySelectorAll('[data-b="hub"] .btn, [data-b="handrow"] .cd')].map(box) };
+};
+async function rankedClock(page, W_, vp, engine, x){
+  const { want, need, o } = x, wd = W_.wd, read = () => page.evaluate(CLOCK_READ), over = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+  const inside = (b, r) => !!b && b.l >= -0.5 && b.t >= -0.5 && b.r <= r.W + 0.5 && b.b <= r.H + 0.5, shot = async n => { if(o.shots) await page.screenshot({ path: path.join(o.shots, `clock-${engine}-${vp.join("x")}-${n}.png`) }); };
+  const skip = async sec => { await page.evaluate(n => { window.__skip = (window.__skip || 0) + n * 1000; }, sec); await page.waitForTimeout(700); };
+  /* the two policies play until `who` has the open decision */
+  const until = who => page.evaluate(async who => { const A = window.DawnUIApp.session(), B = window.__guest, J = window.DawnJudge, nap = () => new Promise(r => setTimeout(r, 5));
+    for(let i = 0; i < 900; i++){ if(A.state().over) return "over"; const a = A.session(), b = B.session();
+      if(a.seq() !== b.seq() || a.pending() || b.pending()){ await nap(); continue; }
+      if(A.holder() === who && A.state().phase === "action" && !A.state().pending && !J.pendingOf(A.state())) return "ok"; const s = A.holder() === 0 ? A : B, why = s.submit(window.DawnSparring.act(s.state(), A.holder(), { search: false })); if(why) return why; await nap(); }
+    return "never"; }, who);
+  await page.waitForFunction(() => document.querySelector('[data-b="rope-clock-foe"]'), null, { timeout: 8000 }).catch(() => {});
+  let r = await read();
+  want(r.myT === "15m" && r.theirT === "15m" && inside(r.my, r) && inside(r.their, r) && !r.mine && !r.foe && !r.bench, "both clocks stand under both lives, and nothing burns yet: " + JSON.stringify([r.myT, r.theirT, r.v]));
+  want(await until(0) === "ok", "the page's own turn is open"); await skip(65); r = await read(); await shot("you");
+  want(!!r.mine && !r.foe && !r.pill && r.v.n <= 13 && r.v.n >= 9 && Math.abs(r.mine.t - r.you.t) < 8, "your rope burns on your side: " + JSON.stringify([r.v.n, r.mine, r.you]));
+  want(await until(1) === "ok", "the other phone's turn is open"); await skip(65); r = await read(); await shot("foe");
+  want(!!r.foe && !r.mine && r.v.them.n <= 13 && Math.abs(r.foe.b - r.half.b) < 8, "their rope burns on theirs: " + JSON.stringify([r.v.them, r.foe, r.half]));
+  want(/^\S.* decides\d+$/i.test(r.pillT || "") && inside(r.pill, r) && ![...r.lives, ...r.press].some(b => over(b, r.pill)), "who decides, and the seconds, clear of every number and button: " + JSON.stringify([r.pillT, r.pill]));
+  /* a life's box has three pixels of air under its digits */
+  want(![...r.lives].some(b => [r.my, r.their].some(m => over(b, { ...m, t: m.t + 3 }))), "the minutes cover no life and no name: " + JSON.stringify([r.my, r.their, r.lives]));
+  const seq = await page.evaluate(() => window.DawnUIApp.session().session().seq()); wd.deps.judge = { TOTAL: 9000 }; { const t0 = wd.deps.now(), r0 = Date.now(); wd.deps.now = () => t0 + Date.now() - r0; }
+  await page.evaluate(() => { window.__guest.dispose(); }); await page.waitForTimeout(3600); r = await read(); await shot("away");
+  want(!r.wait && !!r.bench && /line to .* is down/i.test(r.benchT) && inside(r.bench, r) && !r.press.some(b => over(b, r.bench)) && !r.lives.some(b => over(b, r.bench)), "a dead line leaves the table where it is and says so: " + JSON.stringify([r.benchT, r.bench, r.wait]));
+  const calls = () => wd.posts.filter(p => (p.op || (p.env && p.env.op)) === "call").length; want(calls() === 0, "and calls nobody while their rope burns (" + calls() + ")");
+  await skip(120); await page.waitForFunction(() => /timing/i.test((document.querySelector('[data-b="bench"]') || {}).textContent || ""), null, { timeout: 9000 }).catch(() => {}); r = await read(); await shot("judge");
+  want(/gone quiet.*timing.*you win this game.*\d:\d\d$/i.test(r.benchT || "") && inside(r.bench, r) && !r.press.some(b => over(b, r.bench)), "the judge is timing them, in words: " + JSON.stringify([r.benchT, r.bench]));
+  await need('[data-b="word"]', "the time is out: the table ends the game", 30000); await settle(page, 900); await shot("end");
+  const end = await page.evaluate(() => ({ over: window.DawnUIApp.session().state().over, seq: window.DawnUIApp.session().session().seq(), t: (document.querySelector('[data-b="result"]') || document.body).textContent.replace(/\s+/g, " ").slice(0, 200) }));
+  want(!!end.over && end.over.winner === 0 && end.over.how === "forfeit" && end.seq === seq, "with the server's word for it: " + JSON.stringify(end));
+  await tapB(page, "continue"); await page.waitForFunction(() => { const p = document.querySelector('[data-b="plate"] .new'); return p && /\d/.test(p.textContent); }, null, { timeout: 12000 }).then(() => want(true, "the rating moves"), () => want(false, "the ranked plate never arrived"));
+  await shot("pad");
+}
+
 /* THE DEFAULT LEAN RANKED GAME, IN THE REAL PAGE (A(2)'s offline half, handoff 63). The page's own finder seeks LEAN ranked (no ?lean=0), its seek opens a
    table, a foe in the same page (a second lean-join surface on its own fake-server transport, its own sign-in) is matched to it, and the two phones play over the
    fake PeerJS at the table's rendezvous; the server sees only joins, commitments and records (every record replayed: recordSpot 1). The foe concedes on the
@@ -476,8 +519,10 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     await tapB(page, "mode-online"); await need('[data-b="fr"]', "Find an opponent opens F3");
     await tapB(page, "seg-ranked"); await page.waitForTimeout(150);
     await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
-    if(broken) await page.evaluate(() => { window.__dawnPeer = function(){ const self = this, h = {}; this.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); return self; }; this.destroy = () => {};
+    if(broken === true) await page.evaluate(() => { window.__dawnPeer = function(){ const self = this, h = {}; this.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); return self; }; this.destroy = () => {};
       setTimeout(() => (h.error || []).forEach(fn => fn({ type: "network" })), 0); }; });
+    /* every seat of this page reads one wall clock, which the drive moves */
+    if(broken === "clock") await page.evaluate(() => { const S = window.DawnUISession, open = S.openNetworked; S.openNetworked = (x, env) => open({ ...x, wall: () => performance.now() + (window.__skip || 0) }, env); });
     await tapB(page, "tile-iyslander"); await tapB(page, "sit");
     if(await page.waitForSelector('[data-b="name-sheet"]', { timeout: 4000 }).then(() => true, () => false)){
       await page.evaluate(() => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "Dawn Lean"); i.dispatchEvent(new Event("input", { bubbles: true })); });
@@ -497,7 +542,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     want(other.state !== "matched" || other.table !== aTable, "a refereed ranked seek is not paired with the page's lean table (" + other.state + ")");
     const m = await ST.seek({ transport: wd.transport("B"), identity: { token: async () => tokFoe } }, { ranked: true, lean: true });
     want(m.state === "matched" && m.table === aTable, "a lean ranked seeker is matched with the page's table");
-    if(broken){
+    if(broken === true){
       /* the relay is unreachable (as 0.peerjs.com is from a locked-down network): the server seated the page, the phone link failed — the screen must not blame the server */
       await need('[data-b="waiting-fail"]', "the page's seat cannot reach the relay: the failure screen", 15000);
       const h = await page.evaluate(() => (document.querySelector('[data-b="waiting-fail"] h1') || {}).textContent);
@@ -516,6 +561,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     want(ln.lean && ln.ranked && ln.dealt && ln.seats.join() === "0,1", "the page's table is LEAN and ranked, seat 0, both phones dealt: " + JSON.stringify(ln));
     const ops0 = wd.posts.map(p => p.op || (p.env && p.env.op)).filter(Boolean);
     want(!ops0.includes("frame"), "no action reached the server");
+    if(broken === "clock"){ await rankedClock(page, W_, vp, engine, { want, need, bad, o }); throw new Error("stop"); }
     await page.evaluate(() => window.__guest.submit({ t: "concede" }));
     await need('[data-b="word"]', "the foe concedes: the result frame", 15000); await settle(page, 900);
     await tapB(page, "continue"); await need('[data-b="result-pad"]', "the result pad");
@@ -1445,8 +1491,8 @@ async function main(){
         r.bad.slice(0, 12).forEach(b => console.log("        " + b));
       }
       if(!only || only === "modes"){
-        for(const [name, fn] of [["tutorial", tutorialJourney], ["single hero", singleHeroJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
-          const vp = name === "tutorial" ? (process.env.FLOW_VP ? process.env.FLOW_VP.split("x").map(Number) : [393, 852]) : [393, 660], r = await fn(pw, browser, engine, vp, o);
+        for(const [name, fn] of [["tutorial", tutorialJourney], ["single hero", singleHeroJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["server clock", (...a) => leanJourney(...a, "clock")], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
+          const vp = name === "tutorial" || (name === "server clock" && process.env.FLOW_VP) ? (process.env.FLOW_VP ? process.env.FLOW_VP.split("x").map(Number) : [393, 852]) : [393, 660], r = await fn(pw, browser, engine, vp, o);
           if(r.bad.length) failed = true;
           console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} ${vp[0]}x${vp[1]}  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);
           r.bad.slice(0, 12).forEach(b => console.log("        " + b));

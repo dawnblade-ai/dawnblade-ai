@@ -25,7 +25,7 @@ let KEYS = null;
 async function sit(server, o){
   o = o || {};
   const k = KEYS || (KEYS = [await H.mint(), await H.mint()]);
-  const T = table(o.heroes || ["enigma", "azalea"], {pks: k.map(x => x.pk), heads: (lob, seat) => H.of(lob, seat, k[seat])});
+  const T = table(o.heroes || ["enigma", "azalea"], {clock: o.clock || L.RANKED_CLOCK, pks: k.map(x => x.pk), heads: (lob, seat) => H.of(lob, seat, k[seat])});
   /* a row goes through Postgres's jsonb and back: the keys of every object come home in another order, and no signature or move may care */
   const mem = F.memStore(), store = {...mem, put: (id, row, v) => mem.put(id, jsonb(row), v)}, idp = F.memIdentity(), rat = F.withRatings(), logs = [], pokes = [0, 0];
   let clock = 1700000000000;

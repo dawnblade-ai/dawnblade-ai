@@ -237,7 +237,7 @@ async function open(o){
      call(word) -> answer          THE JUDGE'S CLOCK (engine/court.js): this phone's word on where the game stands (net.js `stand`), or {have} alone to ask
      onPoke(fn) -> off             the server says "look at the table" on this seat's own channel (a call, a claim, a result): no contents, so it is only a reason to
                                    ask. Listened to from the first onPoke on; `listening()` says whether the channel is up
-     submit(record)        -> answer   this seat's record once both decks are open (lobby.js `leanRecord`); re-post after `wait` ms when it waits alone
+     submit(record)        -> answer   this seat's record once both decks are open (lobby.js `leanRecord`), `check` when this phone's own replay of it failed; re-post after `wait` ms when it waits alone
    Each answer is the server's (`{ok, ...}`: a refusal resolves, a transport failure rejects with `.why`); a version race (`conflict`) is asked again.
    `lean()` is the server's public account as last heard: {commits: {seedC, deckCs}, recorded, audit?, disputed?}; `rank()` has the shape a
    ranked channel's has ({ranked, ratings, result}) plus `disputed`, so the end screen reads either. */
@@ -287,7 +287,7 @@ function leanSeat(o, T, code, seat, key, who){
       return () => { up = false; try { if(off) off(); } catch(_){} };
     },
     listening: () => false,
-    submit: record => ask({op: "submit", record}),
+    submit: (record, check) => ask({op: "submit", record, ...(check ? {check: true} : {})}),
     /* A(3): the other phone went silent — this seat's HALF record (its own deck seed; lobby.js leanRecord {half}) */
     claim: (record, turns) => ask({op: "claim", record, ...(Number.isInteger(turns) ? {turns} : {})}),
     lean: () => clone(lean),
