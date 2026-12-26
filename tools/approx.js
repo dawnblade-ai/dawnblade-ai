@@ -389,7 +389,8 @@ const APPROX = {
         "is fixed: the one-event SHIELDS first (\"the next time you would be dealt "+
         "damage\", v5.06), in the order they were made, then the windowed budget POOL, "+
         "then the smallest PERMANENT whose printed ward alone covers what is left, "+
-        "else the largest — and BOARD before GEAR at equal ward. A shield the earlier "+
+        "else the largest — BOARD before GEAR at equal ward, then the one with the "+
+        "fewest counters (J284, v9.38). A shield the earlier "+
         "ones left nothing to prevent keeps waiting for a later hit.",
   why:"Every ward is an independent replacement effect and the CR gives the "+
       "controller the order they apply in, which this project does not model "+
@@ -400,7 +401,8 @@ const APPROX = {
       "also carries a printed defence and an ability, so losing one gives up "+
       "strictly more than losing an aura that carries only its ward. It is NOT "+
       "claimed optimal — a controller may want a Waning Vengeance destroyed for "+
-      "its own leave trigger. It is REACHABLE rather than theoretical: Enigma "+
+      "its own leave trigger, and a PLAYER ASKED FOR THE CHOICE (J284, Prism, "+
+      "2026-12-26). It is REACHABLE rather than theoretical: Enigma "+
       "decks four ward auras and equips a fifth ward on her Arms piece. The "+
       "answer is a prompt (`prompts.js`'s `pick`, addressed to the seat being "+
       "hit), and the machinery for pausing at the damage step already exists — "+

@@ -41,7 +41,7 @@ test("six real games: at most five, in order, each figure the count's own, and n
 /* a count made by hand: turns of hits [by, name, sent, through, blocked, hp] */
 const made = (turns, life, over) => {
   let i = 0; const L = [{i: 0, life: [20, 20]}], hp = [20, 20], ts = turns.map((hits, n) => { const seat = [0, 1].map(() => ({sent: 0, through: 0, blocked: 0, prevented: 0, past: 0, ally: 0}));
-    return {turn: n + 1, who: n % 2, seat, at: null, life: null, hits: hits.map(([by, name, sent, through, past]) => { i += 3; const h = {by, to: 1 - by, name, sent, through, blocked: sent - through, prevented: 0, past: past | 0, ally: 0, attack: true, i, from: i - 2, hp: hp[1 - by], face: {name}};
+    return {turn: n + 1, who: n % 2, seat, at: null, life: null, hits: hits.map(([by, name, sent, through, past]) => { i += 3; const h = {by, to: 1 - by, name, sent, through, blocked: sent - through - (past | 0), prevented: 0, past: past | 0, ally: 0, attack: true, i, from: i - 2, hp: hp[1 - by], face: {name}};
       hp[1 - by] -= through; if(through) L.push({i, life: hp.slice()}); seat[by].sent += sent; seat[by].through += through; seat[by].past += past | 0; return h; })}; });
   return {turns: ts, life: life || hp, line: L, over};
 };
@@ -55,8 +55,8 @@ test("a tie is nobody's highlight, and a small figure is none", () => {
   assert.deepEqual(M.momentsOf(made([[[0, "A", 2, 1]], [[1, "B", 2, 1]]]), "Zed"), [], "a game without one says so");
 });
 test("the last hit, the closest call, and the lead", () => {
-  const c = made([[[1, "Wave", 16, 16]], [[0, "Axe", 9, 9]], [[1, "Bolt", 5, 1]], [[0, "Maul", 11, 11, 4]]]); assert.deepEqual(c.life, [3, 0]);
-  const ms = M.momentsOf(c, "Zed"); assert.deepEqual(by(ms, "The last hit").k, ["The last hit", "The lead changed"]); assert.equal(by(ms, "The last hit").title, "Maul for 15"); assert.match(by(ms, "The last hit").say, /^Zed had 11 life left\./);
+  const c = made([[[1, "Wave", 16, 16]], [[0, "Axe", 9, 9]], [[1, "Bolt", 5, 1]], [[0, "Maul", 15, 11, 4]]]); assert.deepEqual(c.life, [3, 0]);
+  const ms = M.momentsOf(c, "Zed"); assert.deepEqual(by(ms, "The last hit").k, ["The last hit", "The lead changed"]); assert.equal(by(ms, "The last hit").title, "Maul for 15"); assert.match(by(ms, "The last hit").say, /^Zed had 11 life left\./); assert.equal(c.turns[3].hits[0].blocked, 0, "what was past zero is part of what was sent (J283)");
   assert.equal(by(ms, "Closest call").title, "You stayed alive on 3"); assert.equal(by(ms, "Closest call").say, "Bolt came for 5 against 4 life. You blocked 4.");
   assert.equal(by(ms, "Biggest hit").title, "Wave for 16"); assert.equal(by(ms, "Biggest hit").say, "You went from 20 life to 4.");
   const w = M.momentsOf(made([[[1, "Wave", 10, 10]], [[0, "Axe", 4, 4]], [[0, "Maul", 12, 12]], [[1, "Pin", 1, 1]]]), "Zed"); assert.equal(by(w, "The lead changed").title, "You went ahead"); assert.equal(by(w, "The lead changed").say, "Maul made it 10 life to 4. You had been 10 behind."); assert.equal(by(w, "The lead changed").turn, 3); assert.equal(by(w, "The last hit"), undefined, "nobody fell: a game given up has no last hit");

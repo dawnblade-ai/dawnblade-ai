@@ -9618,15 +9618,18 @@ function wardValue(c){
    THE ORDER IS STABLE, because two peers and a replay must destroy the
    same permanent, and it is a TOTAL order — a ranking that leaves ties
    unbroken is a desync waiting for two equal wards (`sparring.js` states
-   the same rule for two equal blockers). Three keys, and the middle one
-   is an argument rather than a tie-break:
+   the same rule for two equal blockers). Four keys, and the middle two
+   are arguments rather than tie-breaks:
 
      1. printed ward ASCENDING — the caller takes the smallest that
         covers what is left, so the cheapest sufficient one goes first
      2. BOARD before GEAR at equal ward — an equipment also carries a
         printed defence and an activated ability, so losing one gives up
         strictly more than losing an aura that carries only its ward
-     3. uid as a string, which is what makes it total */
+     3. FEWEST COUNTERS first (J284, a player, v9.38): a Spectral Shield
+        with three +1{p} counters went to stop 1 damage while an empty
+        one stood beside it. The counters leave with the permanent
+     4. uid as a string, which is what makes it total */
 function wardBearers(sd){
   if(!sd) return [];
   const out = [];
@@ -9641,8 +9644,9 @@ function wardBearers(sd){
     if(w > 0) out.push({where: "gear", uid: gp.uid, card: gp, ward: w, ent: gp});
   }
   const zone = x => x.where === "board" ? 0 : 1;
+  const held = x => Object.values((sd.counters || {})[x.uid] || {}).reduce((n, v) => n + (typeof v === "number" ? v : 0), 0);
   return out.sort((a, b) =>
-    a.ward - b.ward || zone(a) - zone(b)
+    a.ward - b.ward || zone(a) - zone(b) || held(a) - held(b)
     || (String(a.uid) < String(b.uid) ? -1 : String(a.uid) > String(b.uid) ? 1 : 0));
 }
 

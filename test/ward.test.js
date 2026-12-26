@@ -429,6 +429,20 @@ test("the order is TOTAL, and its middle key is an argument", {skip}, () => {
     "two peers holding the same board must destroy the same permanent");
 });
 
+test("J284: at equal ward the one with the fewest counters goes, whichever came first", {skip}, () => {
+  H.db();
+  const shield = H.tok("Spectral Shield"), spec = H.card("Waxing Specter", 1);
+  const go = (board, counters, dmg) => hit(H.state({board, counters, hp: 20}, {}, {turn: 7}), dmg);
+  for(const [rich, plain] of [["a1", "z9"], ["z9", "a1"]]){
+    const n = go([auraEnt(shield, rich), auraEnt(shield, plain)], {[rich]: {pow: 3}}, 1);
+    assert.equal(n._dealt, 0); assert.deepEqual(n.sides[0].board.map(b => b.uid), [rich], "the plain shield stopped it");
+    /* and when none covers the hit alone: of two Ward 3s and 4 damage, the plain one first, then the Ward 1 */
+    const m = go([auraEnt(spec, rich), auraEnt(spec, plain), auraEnt(shield, "s")], {[rich]: {pow: 1}}, 4);
+    assert.equal(m._dealt, 0); assert.deepEqual(m.sides[0].board.map(b => b.uid), [rich]);
+  }
+  const both = go([auraEnt(shield, "a1"), auraEnt(shield, "z9")], {a1: {pow: 3}}, 2); assert.deepEqual([both._dealt, both.sides[0].board.length], [0, 0], "two damage still takes both: ward is not a may");
+});
+
 /* ---- driven ----------------------------------------------------------- */
 
 function hit(g, amount, seat){

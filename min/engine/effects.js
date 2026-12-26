@@ -1237,7 +1237,8 @@ const eligible=new Set(wardBearers(n.sides[seat]||{}).map(x=> String(x.uid)));
 const live=()=> wardBearers(n.sides[seat]||{}).filter(x=> eligible.has(String(x.uid)));
 let bearers=live();
 while(left > 0&&bearers.length){
-const pick=bearers.find(x=> x.ward >=left)||bearers[bearers.length - 1];
+const most=bearers[bearers.length - 1].ward;
+const pick=bearers.find(x=> x.ward >=left)||bearers.find(x=> x.ward===most);
 const off=Math.min(pick.ward,left);
 left -=off;prevented +=off;
 hear({k:"stop",to:seat,src:pick.card.name,n:off});

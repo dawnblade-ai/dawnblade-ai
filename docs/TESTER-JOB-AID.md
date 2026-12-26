@@ -91,6 +91,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 81 | (v9.36) In a game with a friend, close Safari fully in the middle of a turn, open Dawnblade again and tap **Back to your table**. | You are at the same table in the same turn within a few seconds, and no screen says the table is closed. | v9.36 |
 | 82 | (v9.37) Finish a game where you made an attack stronger with another card (a pump, a Might token, a counter). **Look back**, then **Cards**, then **Turn by turn** on that turn. | The card that helped has a gold number and says what it gave. The turn names it in the hit ("+3 Nimblism"). The attack still counts whole. Tell me one that is credited to the wrong card. | v9.37 |
 | 83 | (v9.37) Open the **Circuit**, then **Heroes**, tap a hero you played, **Your numbers**. Pick one opponent, switch **Cards a game** to **Cards a use**. Then start a match and open the sideboard: the same button is there. | You see which of your cards did the work, over all your games, and how many games each number stands on. Your games since v9.35 are already in it. Does it help you choose a sideboard? | v9.37 |
+| 84 | (v9.38, your question J284) Play Prism until you have two Spectral Shields, one with counters, and let 1 damage through. | The shield without counters goes, the other stays. Choosing it yourself is the next step. | v9.38 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 

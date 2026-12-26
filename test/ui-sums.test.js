@@ -31,7 +31,7 @@ test("many games add up, by matchup too, and each number says how many games it 
   [0, 1].forEach(s => { N.TOT.forEach(k => assert.equal(o.seats[s][k], CS.reduce((n, c) => n + c.seats[s][k], 0), k));
     o.cards[s].forEach(r => { const each = CS.map(c => c.seats[s].rows[r.name]).filter(x => x && LOOKS.some(k => x[k])); assert.equal(r.in, each.length, r.name); N.ROW.forEach(k => assert.equal(r[k], each.reduce((n, x) => n + x[k], 0), r.name + " " + k)); assert.equal(r.uses, r.played + r.blocks + r.pitched + r.spent || r.attacks || r.hits); }); });
   const L = N.ranked(o.cards[0], o, "game"), v = L.map(r => { const x = N.value(r, o, "game"); return (x.own || 0) + (x.lent || 0); }); assert.deepEqual(v, v.slice().sort((a, b) => b - a));
-  const sent = o.cards[0].reduce((n, r) => n + r.sent, 0); assert.equal(sent, o.seats[0].sent + o.seats[0].past || sent, "no card's damage is missing");
+  const sent = o.cards[0].reduce((n, r) => n + r.sent, 0); assert.equal(sent, o.seats[0].sent, "no card's damage is missing");
   assert.equal(N.headWords({n: 3, won: 1, lost: 1, drawn: 1}), "3 games: 1 won, 1 lost, 1 drawn."); assert.equal(N.headWords({n: 1, won: 1, lost: 0, drawn: 0}), "1 game: 1 won, 0 lost."); assert.equal(N.headWords({n: 0}), "No games yet.");
 });
 test("a value for each game and for each use, and no number where there is none", () => {

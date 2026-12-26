@@ -1,3 +1,8 @@
+## v9.38 — The right shield
+
+- **Two Spectral Shields and one damage:** the game gave up the one with counters and kept the empty one. Now the ward with the fewest counters goes first. Asked by a player at the table (J284). The rules let you choose which one: that question is the next thing we build.
+- **Highlights** said "Boulder Drop for 12" when the attack was 9: the damage past 0 life was counted twice in the last hit, the biggest turn and the most attacks. Found by Gemini (J283).
+
 ## v9.37 — Who gave the bonus, and your numbers over many games
 
 - **Look back, Cards:** a card that made another card stronger now shows it: a gold +5 beside its value, and "Gave 5 to other cards' damage." The attack that hit still counts all of its power; the gold is told beside it, never twice.

@@ -9627,6 +9627,9 @@ return line?+line.split(/\s+/)[1]:0;
 
 
 
+
+
+
 function wardBearers(sd){
 if(!sd)return[];
 const out=[];
@@ -9641,8 +9644,9 @@ const w=wardValue(gp);
 if(w > 0)out.push({where:"gear",uid:gp.uid,card:gp,ward:w,ent:gp});
 }
 const zone=x=> x.where==="board"?0:1;
+const held=x=> Object.values((sd.counters||{})[x.uid]||{}).reduce((n,v)=> n +(typeof v==="number"?v:0),0);
 return out.sort((a,b)=>
-a.ward - b.ward||zone(a)- zone(b)
+a.ward - b.ward||zone(a)- zone(b)||held(a)- held(b)
 ||(String(a.uid)< String(b.uid)?-1:String(a.uid)> String(b.uid)?1:0));
 }
 

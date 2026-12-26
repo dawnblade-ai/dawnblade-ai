@@ -15676,3 +15676,8 @@ phone's story and must wait as long as an honest sleeper could need.
 - **"None" is not 0, one level up:** a card's gifts over ten games of which four know of gifts are shared over four.
 - **A sentence that was true of the old data can be false of the new:** "Its help shows on other cards" was a fair guess while nobody knew. Once the count knows that a card gave nothing, it is a lie. When a number replaces a guess, reread every sentence that stood in for it.
 - **A listener put back by the one it was taken from is a loop for whoever wraps it.** The drill that leaves one kind of event out must hand back the same wrapper (`linkNow` mutes the ear and restores it).
+
+## v9.38: an approximation is a promise about the usual case (J284, 2026-12-26, `engine/parser.js` `wardBearers`)
+
+- **"The cheapest goes first" was written when no ward could hold anything.** Prism's shields hold counters, and the tie fell to the uid: the one with three counters died for 1 damage. When a card arrives that puts something ON the thing an approximation ranks, the ranking needs the new key. `tools/approx.js` `ward-spend-order` still stands: the choice is the player's (CR 6.5.2), and that is the next build.
+- **A figure defined in one file and added up in another needs its definition beside the sum.** `sent` holds `past`; Highlights added it again (J283), and its hand-made drill had the same mistake in its fixture. A fixture must be able to come out of the real count.

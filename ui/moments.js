@@ -28,16 +28,16 @@ function momentsOf(c, foe){
   var hits = [], seats = [], who = function(s){ return s ? foe : "You"; }, out = [];
   c.turns.forEach(function(t){
     t.hits.forEach(function(h){ hits.push({h: h, t: t}); });
-    [0, 1].forEach(function(s){ var mine = t.hits.filter(function(h){ return h.by === s; }); if(mine.length) seats.push({t: t, s: s, hits: mine, sent: t.seat[s].sent + t.seat[s].past, n: mine.filter(function(h){ return h.attack; }).length}); });
+    [0, 1].forEach(function(s){ var mine = t.hits.filter(function(h){ return h.by === s; }); if(mine.length) seats.push({t: t, s: s, hits: mine, sent: t.seat[s].sent, n: mine.filter(function(h){ return h.attack; }).length}); });
   });
-  var all = function(x){ return x.h.sent + x.h.past; }, stopped = function(x){ return x.h.blocked + x.h.prevented; };
+  var all = function(x){ return x.h.sent; }, stopped = function(x){ return x.h.blocked + x.h.prevented; };
   var hit = function(k, x, title, say){ if(x) out.push({k: [k], title: title(x.h), say: say(x.h), turn: x.t.turn, by: x.h.by, face: x.h.face, h: x.h, span: {from: x.h.from, to: x.h.i}, i: x.h.i}); };
   var turn = function(k, x, title, say){ if(x) out.push({k: [k], title: title(x), say: say(x), turn: x.t.turn, by: x.s, face: x.hits.reduce(function(a, b){ return b.sent > a.sent ? b : a; }).face, span: null, i: x.hits[0].i, seat: x.s}); };
   var how = function(h){ var by = h.to ? foe : "You", n = [h.blocked ? "blocked " + h.blocked : "", h.prevented ? "prevented " + h.prevented : ""].filter(Boolean); return n.length ? by + " " + list(n) + "." : h.to ? "Nothing stopped it." : "You stopped none of it."; };
 
   /* the last hit: the one that took the last life. Not after a concession, nor when a hero's own cards did it */
   var end = hits.filter(function(x){ return c.life[x.h.to] === 0 && (x.h.through || x.h.past); }).pop();
-  hit("The last hit", end, function(h){ return h.name + " for " + (h.sent + h.past); }, function(h){ return who(h.to) + " had " + h.hp + " life left. " + how(h); });
+  hit("The last hit", end, function(h){ return h.name + " for " + h.sent; }, function(h){ return who(h.to) + " had " + h.hp + " life left. " + how(h); });
   /* the last time the lead changed for good, when the winner had been well behind */
   var L = c.line, win = c.life[0] === c.life[1] ? null : c.life[0] > c.life[1] ? 0 : 1, back = 0, at = null;
   if(win != null){
