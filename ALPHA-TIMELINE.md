@@ -415,7 +415,7 @@ order: "You can choose the order on this stuff it is pretty trivial whatever is 
 
 | # | step | what the player gets | model · effort |
 |---|---|---|---|
-| A1 | the count, the Stats and Cards tabs; the Review and the Coach leave everything but the tutorial | the numbers, and no more grading | opus · high |
+| A1 ✅ v9.33 | the count, the Stats and Cards tabs; the Review and the Coach leave everything but the tutorial | the numbers, and no more grading | opus · high |
 | A2 | the replay: the real table fed from the record | watch any game again, play on from any choice | opus · high |
 | A3 + A4 | highlights with Watch; the last 30 games kept (one thread if A3 ships early) | the moments worth seeing, and last week's loss | opus · medium |
 | B4b ✅ | a ranked table plays to the clock: shipped in v9.32, before A1 | per `docs/MULTIPLAYER.md` | opus · high |
@@ -511,3 +511,5 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-26 (CEO, the same planning thread, design only): PART 11, Ranked and Pub. CEO defaults, the user may overrule: Ranked has no options; games with changed life, a head start or open hands go in the history and earn nothing; every rule that is not Standard is shown before you sit down; a friend's link is a Pub table only the link opens; watching a game comes last. B4c takes the place of B4b, which shipped in v9.32.
 
 2026-12-26 (CEO, B4b ✅ v9.32): a ranked table plays to the clock. Both players see both ropes and both 15 minutes; a move after the time is refused by both phones and by the server; when a phone goes quiet a card says the judge is timing it. Not open to the public. CEO defaults, the user may overrule: the clock cannot be switched off at a ranked table; the pictures run on the player's own time, two seconds free, cut short after four.
+
+2026-12-26 (CEO, A1 ✅ v9.33): Look back is live. After a game: five numbers for both players, a chart turn by turn, every card that did something, and "Play from here" on every turn with a choice in it. The Coach speaks in the Tutorial only. CEO defaults, the user may overrule: a bonus counts for the attack it was added to; a card that only helped shows a dash; damage past 0 life is shown apart.
