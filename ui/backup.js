@@ -35,7 +35,7 @@ var KEEPS = [
   {what: "game", re: /^dawnblade\.crescendo\.save$/},
   {what: "done", re: /^(dawnui\.tut\.[a-z0-9]+|dawnui\.tip\.[A-Za-z0-9]+|dawn\.tip\.pay|dawnui\.quickpay\.said)$/},
   {what: "old", re: /^dawnblade\.(aiRecord|best)$/},   /* the classic board's own counts, which the record still adds in */
-  {what: "set", re: /^(dawnblade\.crescendo\.(last|ranked)|dawnui\.(speed|coach|lastway|quickpay|tips|notice|pile|bigcard|holdact|holdread|autopitch|autopass|allart|audio\.(muted|volume)))$/}
+  {what: "set", re: /^(dawnblade\.crescendo\.(last|ranked)|dawnui\.(speed|coach|lastway|quickpay|tips|notice|pile|bigcard|holdact|holdread|autopitch|autopass|allart|clock|audio\.(muted|volume)))$/}
 ];
 function whatOf(k){ for(var i = 0; i < KEEPS.length; i++) if(KEEPS[i].re.test(k)) return KEEPS[i].what; return null; }
 function parsedOr(t, f){ try { return JSON.parse(t); } catch(e){ return f; } }

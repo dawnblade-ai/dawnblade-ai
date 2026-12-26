@@ -79,6 +79,15 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+**The practice clock (v9.29; Menu, "Practice clock", off by default)**
+- It starts with the NEXT game against the computer, never in the game that is open. The Tutorial, today's challenge, a second try and a friend's table have no clock.
+- Only the player is timed, and only the player's minutes are shown (under the life total). The computer never runs out.
+- 75 s for your turn, 45 to block, 30 for the rest, and the first 2 seconds of a decision are free. The cord and the number show for the last 15 s only. A candle (45 s) lights by itself; one comes back after three of your own turns.
+- A decision's time starts when the pictures and notices have finished telling the last move (8 s at most), and stands still while the menu, the notepad or a tip is open. So a stopwatch started at the tap reads longer than the game's count.
+- Time passes on a locked phone or a hidden tab, but the clock plays nothing until you are back, and then one move at most.
+- Closing the page and coming back gives the open decision a full rope again; the minutes already used stay used.
+- While a card is read, a sheet or another page is open, the cord lies under the life bar instead of in the middle.
+
 **The first visit (v9.22)**
 - A first visit's title differs on purpose: two lines that say what this is, "What is this?" where the Circuit's link goes later, and "Have a save?" where the player ID goes later. Test it from a private tab.
 - A friend's link is `play.html?join=CODE#k=<a long key>` (v9.26): send it whole. "Joining your friend" may stand for up to 20 seconds: the direct way is tried first, then the server's channel. A link to a table nobody has open ends on "Could not reach the other phone" after about 8 seconds: that is right, the host's page must be open.
@@ -195,7 +204,13 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   `(n => ({move: n.seq(), agree: n.hash(), rest: n.status() === "ready" && !n.pending(), signed: n.proof().head && n.proof().head.n}))(DawnUIApp.session().session())`
   At the same `move`, `agree` must be the same on both phones; `signed` reaches `move` within a second. Anything else is a real bug: send both answers.
 - **The smoke list:** reload the host · reload the friend · close the friend's tab and come back by "Back to your table" · tap the link again · cut the line for 20 s. After each: the same `move` and `agree`, and play goes on.
-- Seconds are counted but nobody is ever timed out yet (no rope on the screen): not a bug.
+- Seconds are counted but nobody is ever timed out yet at a table of two people (no rope there): not a bug.
+
+## TESTING THE CLOCK WITHOUT WAITING (v9.29)
+
+- In a script: `await page.clock.install()` before the page opens, then `await page.clock.runFor(ms)` moves the game's time (`fastForward` jumps, like a locked phone). `tools/ui-rope-drive.js` shows the whole walk.
+- Switch it on by the menu, or `localStorage["dawnui.clock"] = "1"` before the page opens. In the console, `DawnUIApp.session().timer.view()` is what is drawn, and `.timer.clock()` is the whole state of the clock.
+- **By hand, once, please:** a person's own sense of time under the rope is the one thing no script has.
 
 ## THE ROUND NOTE (CEO threads fill this in; nothing else is pasted)
 
