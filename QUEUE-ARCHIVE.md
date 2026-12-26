@@ -1,3 +1,18 @@
+## HANDOFF — START HERE (HANDOFF 217 — who gave each bonus, 2026-12-26, at v9.36)
+
+**MODEL: opus · EFFORT: high · NOW: A5, WHO GAVE EACH BONUS, then your numbers over many games. Reference: `docs/AFTER-THE-GAME.md` sections 3 and 7b.**
+- **The order stands (CEO, left to the CEO by the user):** A5 → A6 → B6a. RULING (user, 2026-12-26): no coaching beyond the tutorial; after a game the player gets facts and tools, never a verdict.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission", and 2026-12-25: "Launch the new version no permission needed". It covers a release that passed the full gate. It does NOT open multiplayer or ranked to the public (ruling, 2026-12-12). No puzzles for now (2026-12-25).
+- **1. First, the inbox:** `node tools/reports.js --status new`.
+- **2. Who gave it, WITHOUT a wire change (try this first).** Today an attack's row takes all its power and `extra` (`ui/tally.js` :109) says how much was not printed on it. `effects.js` already has two listeners that no live game uses: `EAR` (:202) and the witness's `ctx.tap(srcName, op, "pre"|"post", state)` around every op of `runOps` (:210, called at :3857). Read the link's power (`judge.linkNow`) before and after each op during a replay, and the difference has a name. What the tap does NOT hear: standing bonuses worked out in `linkPumps` (:8952), riders (:7309) and a reaction's pump (:8764); each needs a `hear({k: "give", …})` where the number is made. No state field, so WIRE_V stays at 66.
+- **3. The drill that says it is right:** for every attack of a game of every hero, printed power + every gift = the power that hit the wall. What does not add up is `loose` (it exists for life already) and the page says it cannot name it. If more than a few in a hundred attacks are loose after an honest day, ship the rows that add up and list the rest here.
+- **4. On the page:** Look back's Cards tab: a pump's row says what it gave ("Gave 6 to attacks") beside what an attack sent. The books must still balance: a gift is shown beside, never counted twice.
+- **5. Your numbers over many games:** `ui/shelf.js` keeps every count of the last 30 (`packCount`); older games need a small sum per game in the Circuit's own store. By hero, by matchup, by card; on the hero's page and beside the sideboard. Facts only, both sides, and how many games each number stands on. Old kept counts have no gifts in them: show them without, never as 0.
+- **If it is too big:** 2 to 4 are one release, 5 the next.
+- **Room left** of 61,440 bytes: `ui/session.js` 5.0 KB, `ui/app.js` 1.7 KB, `ui/table.js` 3.6 KB. New code belongs in the group "review" (`ui/lazy.js`), so a first visit downloads nothing more.
+- **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
+- **After it:** A6 (opus · high), a replay as a link, and Look back after a friend's game.
+
 ## HANDOFF — START HERE (HANDOFF 216 — the ranked line comes back, 2026-12-26, at v9.35)
 
 **MODEL: opus · EFFORT: high · NOW: B4c, THE RANKED LINE: a ranked game survives a lost connection and a page the phone threw away. Reference: `docs/MULTIPLAYER.md` "B2", "B2b" and "B4b as built".**
@@ -10076,4 +10091,3 @@ line ("watch the chain: the numbered dots and the red arrow"). THEN the look-bac
 - **B5 may jump the queue** (the rope on the page and a practice clock; opus · medium) if the user says they want to feel it. **`ui/app.js` is 61.2 KB and `ui/session.js` 61.0 of their 61.4:** split before adding.
 
 **v9.25 ✅ LIVE (B2):** a friends' game survives a phone call: `ui/friend.js` (the slot, the doors, the panel), `room.js` `hold` (heartbeat, redial, only the friend gets back in), `net.js` lean HELLO `have`/`hh`, NEED, `kept()`/`restore`; WIRE_V 65. What was built past the plan and what is not covered: "B2 as built" in section 6 of the design. Livecheck ALL PASS; the server function matches; the phone-browser playtest passed (J245, closed). The `drills` workflow on 2ba14a2 had not finished when this was written: look once. Gate on a2c1f92: 5792 tests, 5787 pass, 0 fail, 5 skipped; scenes and fairness clean; 816 self-play games and 289 chaos games with 0 refusals, violations or stalls; the link drive 93 checks (real WebRTC: reload, close, the link again, a frozen page), the flow, circuit, result, front and early drives pass in Chromium (WebKit was not run for the flow drive: its libraries are not in a fresh container).
-
