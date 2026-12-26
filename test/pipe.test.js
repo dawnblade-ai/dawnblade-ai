@@ -10,6 +10,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const until = async (f, ms) => { for(const end = Date.now() + (ms || 3000); Date.now() < end;){ if(f()) return true; await wait(4); } return !!f(); };
 const T = {batch: 3, ack: 15, again: 40, slow: 80, hi: 25, nobody: 150, join: 300, tick: 60, miss: 3, doubt: 40, pend: 400};
 const mk = (bus, secret, tune) => P.lib({secret, channel: bus.channel, tune: {...T, ...(tune || {})}});
+/* for a drill that COUNTS messages: silence is asked about, and an unanswered frame sent again, far later than a loaded machine takes. With the short clocks a
+   slow runner counted the idle question too (one run in twelve; the drills workflow of v9.28) */
+const CALM = {tick: 20000, again: 20000, slow: 20000};
+const still = async bus => { let n; do { n = bus.n; await wait(60); } while(bus.n !== n); return n; };
 async function pair(bus, secret, tune){
   const L = mk(bus, secret, tune), h = new L("host"), g = new L(), out = {h, g, hs: [], gs: [], closed: []};
   h.on("connection", c => { out.hc = c; c.on("data", m => out.hs.push(m)); c.on("close", () => out.closed.push("h")); });
@@ -33,11 +37,9 @@ test("a channel that loses, repeats and shuffles: every frame still arrives once
 });
 
 test("frames said in one breath travel together, a quiet line says almost nothing, and a frame is a copy", async () => {
-  /* the count is of the frames alone: on this line silence is asked about, and an unanswered frame sent again, far later than a slow machine takes
-     (with the short clocks a loaded runner counted the idle question too: 4 messages, one run in twelve) */
-  const calm = fakeBus(), y = await pair(calm, P.newKey(), {tick: 20000, again: 20000, slow: 20000}); await wait(60); let n = calm.n; const m = {deep: {v: 1}};
+  const calm = fakeBus(), y = await pair(calm, P.newKey(), CALM); let n = await still(calm); const m = {deep: {v: 1}};
   for(let i = 0; i < 20; i++) y.gc.send(m); m.deep.v = 2;
-  assert.ok(await until(() => y.hs.length === 20)); await until(() => calm.n - n >= 2); await wait(50); assert.equal(calm.n - n, 2, "20 frames and their answer: " + (calm.n - n) + " messages"); assert.equal(y.hs[19].deep.v, 1);
+  assert.ok(await until(() => y.hs.length === 20)); await until(() => calm.n - n >= 2); assert.equal(await still(calm) - n, 2, "20 frames and their answer: " + (calm.n - n) + " messages"); assert.equal(y.hs[19].deep.v, 1);
   y.g.destroy(); y.h.destroy();
   const bus = fakeBus(), x = await pair(bus, P.newKey()); await wait(40); n = bus.n; const t0 = Date.now(); await wait(T.tick * 8); const ticks = (Date.now() - t0) / T.tick; assert.ok(bus.n > n, "silence is asked about"); assert.ok(bus.n - n <= ticks * 1.5, "one question and one answer in two ticks: " + (bus.n - n) + " in " + ticks); assert.deepEqual(x.closed, []);
   /* a long frame is not cut and does not hold up the others */
@@ -52,11 +54,11 @@ test("the service reads nothing: no word of a frame, no key and no table is in w
 });
 
 test("a stranger who knows the channel's name can say nothing, and a recording opens and moves nothing", async () => {
-  const bus = fakeBus(), key = P.newKey(), topic = P.topicOf(key), x = await pair(bus, key); let doors = 0; x.h.on("connection", () => doors++);
+  const bus = fakeBus(), key = P.newKey(), topic = P.topicOf(key), x = await pair(bus, key, CALM); let doors = 0; x.h.on("connection", () => doors++);
   x.gc.send({n: 1}); await until(() => x.hs.length); const tape = bus.log.map(e => JSON.parse(e.s));
   /* the same words again, junk, and frames sealed with another key under this channel's name */
-  for(const m of tape) bus.say(topic, m); await wait(60); const heard = bus.n; for(const m of [null, 7, {}, ...["a", "b", "c", "d"].map(g => ({v: 1, f: "g", k: "hi", g, i: "!!", x: "%%"})), {v: 1, f: "g", k: "d", g: tape[0].g, i: "AAAA", x: "AAAA"}]) bus.say(topic, m);
-  await wait(40); assert.ok(bus.n - heard <= 1, "junk is not even answered: " + (bus.n - heard)); await wait(40); assert.equal(x.hs.length, 1); assert.deepEqual(x.closed, []); assert.equal(doors, 0);
+  for(const m of tape) bus.say(topic, m); const heard = await still(bus); for(const m of [null, 7, {}, ...["a", "b", "c", "d"].map(g => ({v: 1, f: "g", k: "hi", g, i: "!!", x: "%%"})), {v: 1, f: "g", k: "d", g: tape[0].g, i: "AAAA", x: "AAAA"}]) bus.say(topic, m);
+  assert.equal(await still(bus) - heard, 0, "junk is not even answered"); assert.equal(x.hs.length, 1); assert.deepEqual(x.closed, []); assert.equal(doors, 0);
   const g0 = tape.find(m => m.f === "g").g; x.gc.close(); assert.ok(await until(() => x.closed.length === 2), "leaving is said, not waited out");
   /* the whole conversation once more, now that its line is gone: the call is answered, and then nothing in the tape fits the host's new half */
   for(const m of tape.filter(m => m.f === "g")){ assert.equal(m.g, g0); bus.say(topic, m); await wait(5); }
@@ -135,7 +137,7 @@ test("the friend's page is killed and opened again while the host still thinks t
 });
 
 test("the hosting page is killed without a word and opened again: the friend's line learns it at once, and not from its silence", async () => {
-  const bus = fakeBus(), Peer = deafLib(), long = {tick: 60000}, key = P.newKey(), ln = k => ({key: k, pipe: s => mk(bus, s, long), tune});
+  const bus = fakeBus(), Peer = deafLib(), long = {tick: 60000}, key = P.newKey(), ln = k => ({key: k, pipe: s => mk(bus, s, long), tune: {...tune, beat: 5000, quiet: 60000}});   /* a stalled test is not a page that slept */
   const up = R.open({code: "K7QM", host: true, Peer, ...ln(key)}); await wait(20); const said = [], g = await R.open({code: "K7QM", host: false, Peer, ...ln(key), onStatus: s => said.push(s)}); g.listen(() => {}); g.send({hello: 1}); const h = await up; h.listen(() => {});
   h.hold({mine: K.a, theirs: K.b}); g.hold({mine: K.b, theirs: K.a}); await wait(150); assert.equal(g.via(), "pipe"); assert.ok(!said.includes("reconnecting"), "the move to the deal's own channel is not a dropped line");
   const linkRoom = P.topicOf(key), n = bus.log.length; await wait(60); g.send({x: 1}); await wait(30); assert.ok(bus.log.slice(n).every(e => e.topic !== linkRoom), "nothing more is said under the link's key");
