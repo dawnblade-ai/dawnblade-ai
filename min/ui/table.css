@@ -283,6 +283,8 @@ html[data-band="compact"] .stage .sh-sheet{padding-bottom:10px}
 
 html:has(.an-scrim.live) [data-b="thinking"]{visibility:hidden}
 
+html:has(.an-scrim.live) .centre>.pill,html:has(.an-scrim.live) .qpnote{visibility:hidden}
+
 html:not(:has(.an-scrim.live)):has(.think) .hub .btn.primary.dis .chlab{visibility:hidden}
 
 

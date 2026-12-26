@@ -52,11 +52,12 @@ function resultOf(over, viewer, names){
   if(how === "clock") return o.winner == null ? {kind: "draw", line: "DRAW", sub: "Level on life at Last Light"}
     : o.winner === viewer ? {kind: "win", line: "YOU WIN", sub: o.light ? "Higher life at Last Light" : foe + " ran out of time"}
     : {kind: "fell", line: "YOU FALL", sub: o.light ? nm(o.winner) + " had more life at Last Light" : "You ran out of time"};
+  if(how === "disputed") return {kind: "draw", line: "NO RESULT", sub: "The judge could not settle this one"};
   if(o.winner == null) return {kind: "draw", line: "DRAW", sub: how === "stalemate" ? "A dead position: neither hero can finish" : "Both heroes fall together"};
   if(o.winner === viewer){
     return {kind: "win", line: "YOU WIN", sub: how === "concession" ? foe + " conceded" : how === "forfeit" ? foe + " left the table" : foe + " is out of life"};
   }
-  return {kind: "fell", line: "YOU FALL", sub: how === "concession" ? "You conceded" : how === "forfeit" ? "You left the table" : nm(o.winner) + " wins on life"};
+  return {kind: "fell", line: "YOU FALL", sub: how === "concession" ? "You conceded" : how === "forfeit" ? "Your phone was quiet for too long" : nm(o.winner) + " wins on life"};
 }
 
 /* what a card that is no attack, reaction or instant is, in one word */

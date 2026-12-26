@@ -26,6 +26,8 @@
 
 
 
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIRope=factory(root);
@@ -35,6 +37,13 @@ var EVERY=250;
 var STORY=8000;
 var LATE="Too late: your time ran out first.";
 var OPTS={match:true,rope:true};
+
+
+var down=null;
+function press(ms){down=ms > 0?{at:Date.now(),ms:ms + 400}:null;return down;}
+
+var held=function(){return down?Math.max(0,Math.min(Date.now()- down.at,down.ms)):0;};
+function within(d,fn){var was=down;down=d;try{return fn();}finally{down=was;}}
 
 
 function on(){var T=root.DawnUITune;return !!(T&&T.get("clock"));}
@@ -93,7 +102,7 @@ return{state:r.state,error:null};
 }
 
 function sample(first){
-var t=now(),gap=t - last;last=t;
+var t=Math.max(last,now()- held()),gap=t - last;last=t;
 if(!mine())return;
 if(begun==null){if(first&&!(o.held&&o.held())&&!(o.busy&&o.busy()&&t - open < STORY))begun=t;else if(o.held&&o.held())open +=gap;}
 else if(o.held&&o.held())cover +=gap;
@@ -177,9 +186,9 @@ return worn?k.view():null;
 }
 
 function Cord(p){
-var v=useK(p.k);if(!v||!v.burning)return null;
+var v=useK(p.k);if(v&&p.foe)v=v.them;if(!v||!v.burning)return null;
 var f=Math.max(0,Math.min(1,v.n / v.of));
-return html`<div class=${"rope" +(v.candle?" wax":"")} key=${v.id +(v.candle?"c" + v.candles:"")} data-b="rope" aria-hidden="true" style=${"--gone:" +((1 - f)* 100).toFixed(1)+ "%"}>
+return html`<div class=${"rope" +(p.foe?" opp":"")+(v.candle?" wax":"")} key=${v.id +(v.candle?"c" + v.candles:"")} data-b=${p.foe?"rope-foe":"rope"} aria-hidden="true" style=${"--gone:" +((1 - f)* 100).toFixed(1)+ "%"}>
     <i class="ash"></i><i class="cord"></i><i class="run"><i class="flame"><b></b><b></b></i></i></div>`;
 }
 function Secs(p){
@@ -193,9 +202,9 @@ return p.bare?html`<div class="pband rope-p" data-b="rope-plate" role="timer"><$
 }
 
 function Face(p){
-var v=useK(p.k);if(!v||v.left==null)return null;
+var v=useK(p.k),who=p.foe?"Their":"Your";if(v&&p.foe)v=v.them;if(!v||v.left==null)return null;
 var last=v.left < 60;
-return html`<div class=${"rope-m" +(v.mine?" run":"")+(last?" hot":"")} data-b="rope-clock" role="timer" aria-label=${"Your clock: " +(last?UNIT(v.left,"second"):UNIT(Math.ceil(v.left / 60),"minute"))+ " left"}>${last?mmss(v.left):Math.ceil(v.left / 60)+ "m"}</div>`;
+return html`<div class=${"rope-m" +(v.mine?" run":"")+(last?" hot":"")} data-b=${p.foe?"rope-clock-foe":"rope-clock"} role="timer" aria-label=${who + " clock: " +(last?UNIT(v.left,"second"):UNIT(Math.ceil(v.left / 60),"minute"))+ " left"}>${last?mmss(v.left):Math.ceil(v.left / 60)+ "m"}</div>`;
 }
 
 function Top(p){
@@ -203,5 +212,6 @@ var v=useK(p.k);if(!v||!v.burning)return null;
 return html`<div class="rope-top" data-b="rope-top"><${Cord} k=${p.k}/><div class="rope-p" role="timer"><${Secs} v=${v}/></div></div>`;
 }
 
-return{on:on,set:set,fits:fits,sit:sit,dress:dress,keeper:keeper,did:did,mmss:mmss,LATE:LATE,OPTS:OPTS,STORY:STORY,Cord:Cord,Count:Count,Face:Face,Top:Top};
+
+return{press:press,within:within,pressed:function(){return down;},held:held,useK:useK,Secs:Secs,UNIT:UNIT,EVERY:EVERY,on:on,set:set,fits:fits,sit:sit,dress:dress,keeper:keeper,did:did,mmss:mmss,LATE:LATE,OPTS:OPTS,STORY:STORY,Cord:Cord,Count:Count,Face:Face,Top:Top};
 });

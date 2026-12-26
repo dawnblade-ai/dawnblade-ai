@@ -42,4 +42,19 @@ html[data-band=compact] .centre:has(.rope-p) .tip{visibility:hidden}
 .rope-top .flame::after,.rope-top .flame b{display:none}
 .rope-top .flame::before{left:-9px;top:-9px;width:18px;height:18px}
 .rope-top .rope-p{position:absolute;left:50%;transform:translateX(-50%);top:6px;height:22px;display:flex;align-items:center;gap:5px;padding:0 9px;border-radius:11px;background:var(--you);color:var(--ink-inv);box-shadow:0 1px 4px rgba(0,0,0,.6)}
-@media (prefers-reduced-motion:reduce){.rope,.rope .flame::after{animation:none}}
+
+
+.rope.opp{top:auto;bottom:-3px;--c:var(--opp);--cl:var(--opp-lo)}
+.rope.opp.wax{--c:var(--brass-hi);--cl:var(--brass-lo)}
+.rope-foe{position:absolute;right:10px;bottom:10px;height:22px;padding:0 10px;border-radius:11px;background:var(--opp);color:var(--opp-ink);display:flex;align-items:center;gap:4px;font:800 14px/22px var(--f-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;z-index:7;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.rope-foe b{font-weight:800}
+.rope-foe .rope-n{font-size:15px}
+
+.bench{position:absolute;left:10px;right:10px;top:126px;z-index:40;padding:16px;border-radius:18px;background:var(--mat-3);box-shadow:0 0 0 1px var(--rail),0 20px 40px rgba(0,0,0,.6);text-align:center;pointer-events:none;animation:ropeIn 320ms var(--m-ease-out) both}
+.bench .k{display:block;font:var(--t-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1)}
+.bench h2{font:800 26px/28px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0);margin:6px 0}
+.bench p{font:var(--t-body);color:var(--ink-1);margin:4px 0 0}
+.bench .big{font:800 44px/46px var(--f-display);color:var(--brass-hi);font-variant-numeric:tabular-nums;margin-top:8px}
+.bench.away{padding:10px 14px}
+html[data-band=compact] .bench{top:108px;padding:10px 14px}
+@media (prefers-reduced-motion:reduce){.rope,.rope .flame::after,.bench{animation:none}}

@@ -60,14 +60,14 @@ fault("The other phone showed this table a deck the server never saw — this ra
 }
 
 
-function record(rec,tries){
+function record(rec,tries,check){
 if(dead)return;
 tries=tries||0;
-srv.submit(rec).then(r=>{
+srv.submit(rec,check).then(r=>{
 if(dead)return;
 if(r.ok&&r.waiting){
 const left=Number.isFinite(r.wait)?Math.max(0,r.wait):120000,soon=[2000,4000,8000][tries];
-recT=setTimeout(()=>{recT=null;record(rec,tries + 1);},soon !=null&&soon < left?soon:left + 500);
+recT=setTimeout(()=>{recT=null;record(rec,tries + 1,check);},soon !=null&&soon < left?soon:left + 500);
 return emit({t:"record",state:"waiting"});
 }
 emit(r.ok?{t:"record",state:r.disputed?"disputed":"settled"}:{t:"record",state:"refused",why:r.refused});
@@ -105,9 +105,9 @@ const rest=ms=>{notBefore=Math.max(notBefore,Date.now()+ ms);};
 function finish(r){if(done)return;done=true;halt();emit({t:"record",state:r.disputed?"disputed":"settled",claim:true});}
 function halt(){if(beat){clearInterval(beat);beat=null;}if(offPoke){offPoke();offPoke=null;}if(clmT){clearTimeout(clmT);clmT=null;}}
 
-const allowed=c=> J.limit !=null?J.limit:x.K.T.FREE + c.now.spent + c.now.left +(c.light?0:c.seats[c.now.seat].candles * x.K.T.CANDLE);
+const allowed=c=> J.limit !=null?J.limit:x.K.most(c);
 
-const mineLeft=(c,secs)=> !c||!c.now||c.now.seat !==seat?0:c.rope?Math.max(0,Math.ceil(allowed(c)- secs)):165;
+const mineLeft=(c,secs)=> !c||!c.now||c.now.seat !==seat?0:Math.max(0,Math.ceil(allowed(c)- secs));
 async function ask(word){
 if(dead||done||!srv.call)return;
 if(asking){again=true;return;}

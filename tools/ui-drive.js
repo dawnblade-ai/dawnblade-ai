@@ -1345,6 +1345,10 @@ async function runStates3(pw, browser, engine, vp, opts){
           const hit = g.filter(b => Math.min(b.right, r.right) - Math.max(b.left, r.left) > 1 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 1).length;
           return { chip: true, shown: true, overlaps: hit }; });
         ask(!overlap.shown || !overlap.overlaps, "T5: the \"is thinking\" chip is drawn across the glimpse");
+        /* J264: nor the phase pill ("AT" looked out from behind the card), nor a notice at the foot of the table (over its power and defense) */
+        const peeks = await P.evaluate(() => { const n = document.createElement("div"); n.className = "qpnote"; n.textContent = "note"; document.querySelector(".stage").appendChild(n);
+          const e = [...document.querySelectorAll(".centre>.pill, .qpnote")].filter(x => getComputedStyle(x).visibility !== "hidden").map(x => x.textContent); n.remove(); return e; });
+        ask(!peeks.length, "T5: drawn with the big card: " + peeks.join(", "));
         const clear = await P.evaluate(() => { const t = document.querySelector(".tray").getBoundingClientRect().top, g = [...document.querySelectorAll(".an-card")].filter(c => +getComputedStyle(c).opacity > 0.9).map(c => c.getBoundingClientRect().bottom); return Math.max(...g) <= t + 0.5; });
         ask(clear, "T5: the glimpse runs down over the hand tray");
         const over = await P.evaluate(() => { const s = document.querySelector(".an-slab").getBoundingClientRect().bottom, g = [...document.querySelectorAll(".an-card")].filter(c => +getComputedStyle(c).opacity > 0.9).map(c => c.getBoundingClientRect().top); return g.length ? s - Math.min(...g) : 0; });

@@ -7,7 +7,7 @@
        pin(k, then)    this seat's deck commitment and its public key, BEFORE the foe is shown them (`then`)
        verify(then)    the foe's commitments and key as this lobby holds them must be the ones the SERVER holds
        verified()
-       record(rec)     the record, once both decks are open; asked again until the server has settled the game
+       record(rec, 0, check)  the record, once both decks are open; asked again until the server has settled the game. `check`: this phone's own replay failed, so the server plays it too
        watch()         THE JUDGE'S CLOCK (B4, engine/court.js), from the first move on: see below
        claim()         the other phone never opened its deck: this seat's HALF record; the server forfeits a seat that stays silent
        stop()
@@ -60,14 +60,14 @@ function line(x){
   }
   /* the record goes to the server once; a seat that records first asks again (the same bytes) until the server has settled the game or the
      lone-record wait is over — each answer is the server's whole account, so the end screen hears the result either way */
-  function record(rec, tries){
+  function record(rec, tries, check){
     if(dead) return;
     tries = tries || 0;
-    srv.submit(rec).then(r => {
+    srv.submit(rec, check).then(r => {
       if(dead) return;
       if(r.ok && r.waiting){
         const left = Number.isFinite(r.wait) ? Math.max(0, r.wait) : 120000, soon = [2000, 4000, 8000][tries];
-        recT = setTimeout(() => { recT = null; record(rec, tries + 1); }, soon != null && soon < left ? soon : left + 500);
+        recT = setTimeout(() => { recT = null; record(rec, tries + 1, check); }, soon != null && soon < left ? soon : left + 500);
         return emit({t: "record", state: "waiting"});
       }
       emit(r.ok ? {t: "record", state: r.disputed ? "disputed" : "settled"} : {t: "record", state: "refused", why: r.refused});
@@ -105,9 +105,9 @@ function line(x){
   function finish(r){ if(done) return; done = true; halt(); emit({t: "record", state: r.disputed ? "disputed" : "settled", claim: true}); }
   function halt(){ if(beat){ clearInterval(beat); beat = null; } if(offPoke){ offPoke(); offPoke = null; } if(clmT){ clearTimeout(clmT); clmT = null; } }
   /* the seconds the open decision may last at most: what is left of the rope, the candles still there, the free two */
-  const allowed = c => J.limit != null ? J.limit : x.K.T.FREE + c.now.spent + c.now.left + (c.light ? 0 : c.seats[c.now.seat].candles * x.K.T.CANDLE);
-  /* what this phone still has of its own time. At a table without a rope it has as much as the judge will believe */
-  const mineLeft = (c, secs) => !c || !c.now || c.now.seat !== seat ? 0 : c.rope ? Math.max(0, Math.ceil(allowed(c) - secs)) : 165;
+  const allowed = c => J.limit != null ? J.limit : x.K.most(c);
+  /* what this phone still has of its own time */
+  const mineLeft = (c, secs) => !c || !c.now || c.now.seat !== seat ? 0 : Math.max(0, Math.ceil(allowed(c) - secs));
   async function ask(word){
     if(dead || done || !srv.call) return;
     if(asking){ again = true; return; }

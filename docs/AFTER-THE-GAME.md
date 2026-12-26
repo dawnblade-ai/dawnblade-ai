@@ -101,8 +101,9 @@ Each is a card's face, a plain sentence and one Watch button, which plays that s
 
 ## 7. The build order (one release each)
 
-**The order (the user left it to the CEO, 2026-12-26):** A1, A2, A3 with A4, then the ranked clock (B4b), then A5, A6. A1 to A4 share the same new files and touch no wire.
-A5 changes the wire, as the ranked clock may, so the two stand together.
+**The order (the user left it to the CEO, 2026-12-26):** A1, A2, A3 with A4, then the ranked line (B4c; the ranked clock,
+B4b, shipped the same day in v9.32), then A5, A6, then the Pub (`docs/MULTIPLAYER.md` 4.0, B6a on). A1 to A4 share the same new files and touch no wire.
+A5 changes the wire, as B4c may, so the two stand together.
 
 | # | step | the player gets | model · effort |
 |---|---|---|---|
@@ -114,7 +115,7 @@ A5 changes the wire, as the ranked clock may, so the two stand together.
 | **A6** | **Share a replay** as a link that carries the game itself (about 1 KB, no server), and Look back after a friend's game | show somebody that turn | opus · high |
 
 **For A1:** new files join `ui/lazy.js`'s group "review", so a first visit downloads nothing more. `ui/review.js` (23 KB) goes; `dealt`, `cardOf`, `RvCard`,
-`RvRead` and `passWords` move, because `ui/again.js` uses them. `ui/app.js` has 1.2 KB of room and `ui/table.js` 1.5 KB. `tools/matchups.js` counts the same
+`RvRead` and `passWords` move, because `ui/again.js` uses them. `ui/app.js` has 1 KB of room and `ui/table.js` 1.3 KB (v9.32). `tools/matchups.js` counts the same
 things: it reads `ui/tally.js` afterwards, never a second copy.
 
 **The drill that decides A1:** over self-play games of every hero, for each seat and each turn, `sent = got through + blocked + prevented + past zero`, and the

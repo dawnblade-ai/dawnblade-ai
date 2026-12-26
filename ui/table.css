@@ -282,6 +282,8 @@ html[data-band="compact"] .stage .sh-sheet{padding-bottom:10px}
 
 /* while an announcement holds (the scrim is live) nothing may sit above it: the "is thinking" chip (the flow's overlay) steps aside */
 html:has(.an-scrim.live) [data-b="thinking"]{visibility:hidden}
+/* …and so do the phase pill, whose first two letters looked out from behind the big card (J264), and the notice at the foot of the table, which lay over its power and defense: it has six seconds, the card two */
+html:has(.an-scrim.live) .centre>.pill,html:has(.an-scrim.live) .qpnote{visibility:hidden}
 /* V6: the chip speaks IN the hub's button, in place of its words. It was a second pill inside the first, with "WAITING FOR VISERAI" showing through */
 html:not(:has(.an-scrim.live)):has(.think) .hub .btn.primary.dis .chlab{visibility:hidden}
 

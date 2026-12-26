@@ -198,7 +198,7 @@ async function judgePhase(label, base, stub, log, build){
   for(const i of [0, 1]) await go({op: "me", identity: {token: toks[i]}, name: "Judge " + "AB"[i]});
   require("../test/helpers/leanplay.js").ASK = true;
   const sit = async () => {
-    const T = table(["enigma", "azalea"], {pks: k.map(x => x.pk), heads: (lob, s) => H.of(lob, s, k[s])}), keys = [], at = (await go({op: "create", identity: {token: toks[0]}, ranked: true, lean: true})).table;
+    const T = table(["enigma", "azalea"], {clock: L.RANKED_CLOCK, pks: k.map(x => x.pk), heads: (lob, s) => H.of(lob, s, k[s])}), keys = [], at = (await go({op: "create", identity: {token: toks[0]}, ranked: true, lean: true})).table;
     for(const tok of toks){ const a = await go({op: "join", table: at, identity: {token: tok}}); keys[a.seat] = a.frames.find(f => f.ch === "judge" && f.key).key; }
     for(const seat of [0, 1]) await go({op: "commit", table: at, seat, key: keys[seat], heroes: T.lob.heroes, deckC: T.lob.deckCs[seat], pk: T.lob.pks[seat], ...(seat ? {} : {seedC: T.lob.seedC})});
     for(let i = 0; i < 30; i++){ T.step(); T.pump(-1); await new Promise(r => setTimeout(r, 2)); T.pump(-1); }

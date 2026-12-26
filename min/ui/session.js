@@ -272,6 +272,7 @@ const server= /^server/.test(o.how);
 
 const leanRk=o.how==="lean-join";
 let host=o.how==="room-host",srv=null,settle=null;
+let ruled=null,parted=false,away=0;
 const DIAL_TRIES=o.dialTries||12,DIAL_MS=o.dialMs||2500;
 let build=o.build||(L?L.buildId(env.APP_VER,env.DATA_VER):null);
 
@@ -305,7 +306,7 @@ const queue=[];
 
 
 let linkSt=null;const lks=new Set();
-const onSt=x=>{linkSt=x;relink(x);lks.forEach(fn=>{try{fn(x);}catch(e){}});if(o.onStatus)o.onStatus(x);};
+const onSt=x=>{linkSt=x;away=x==="connected"?0:away||Date.now();relink(x);lks.forEach(fn=>{try{fn(x);}catch(e){}});if(o.onStatus)o.onStatus(x);};
 
 const manual=o.manual||{},awaits=new Set(),rmFns=[];
 let waiting=null;
@@ -313,6 +314,7 @@ const holdFor=x=>{if(waiting===x)return;waiting=x;awaits.forEach(fn=> fn(x));};
 const done=()=>{if(waiting !=null){waiting=null;awaits.forEach(fn=> fn(null));}};
 const setPhase=p=>{if(phase===p)return;phase=p;phs.forEach(fn=> fn(p));};
 const emit=e=>{if(e.t==="refused-by-host"||e.t==="refused-peer")stuck="old";else if(e.t==="diverged"||e.t==="start-mismatch")stuck="parted";else if((e.t==="joined"||e.t==="peer-joined")&&stuck==="old")stuck=null;
+if(e.t==="judge-parted")parted=true;else if(e.t==="record"&&e.claim)Promise.resolve().then(rule);
 events.push(e);evs.forEach(fn=> fn(e));};
 let faultWhy=null;
 const fault=why=>{faultWhy=why;emit({t:"fault",reason:why});setPhase("fault");};
@@ -337,6 +339,7 @@ const st=L.stepOf(lob),me=seat;
 if(st==="fault"){fault(lob.fault);return;}
 if(sess){endgame();return;}
 if(phase==="connecting")setPhase("lobby");
+if(leanRk&&!host&&lob.builds[0]!=null&&!L.ranksTo(lob.clock))return fault("The other phone wants to play this ranked game without the clock. Leave and look for another.");
 if(reclaimed&&st !=="ready")return;
 if(st==="hero"&&lob.heroes[me]==null)return say(L.hero(me,o.hero));
 if(st==="throw"){
@@ -421,9 +424,18 @@ return fault((e&&e.message)||"Could not reach the other phone.");
 if(dead){try{c.close();}catch(_){}return;}
 ch=c;
 lob=L.newLobby({code:srv.code,judge:false,lean:true});
-if(host){say(L.hello(0,build,true));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
+
+if(host){say(L.hello(0,build,true,o.clock||L.RANKED_CLOCK));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
 else say(L.hello(1,build,true));
 ch.listen(onFrame);
+}
+
+function rule(){
+const st=sess&&sess.state();if(ruled||!st||st.over||!srv)return;
+const k=srv.rank(),r=k.result;if(!r&&!k.disputed)return;
+ruled=r?{winner:r.winner,how:r.how}:{winner:null,how:"disputed"};
+if(surface.timer)surface.timer.end();
+setPhase("ended");const g=surface.state();subs.forEach(fn=> fn(g));
 }
 
 function begin(){
@@ -478,7 +490,7 @@ function decide(r){
 let record=null;
 try{const st=sess.state();record=r.forfeit==null?L.leanRecord(lob,sess.log(),{match:(ch&&ch.code)||null,over:st&&st.over,turns:st&&st.turn}):null;}catch(e){record=null;}
 audit=record?{...r,record}:r;emit({t:"audit",...audit});
-if(settle&&record)settle.record(record);
+if(settle&&record)settle.record(record,0,!r.ok);
 }
 function runAudit(){
 try{
@@ -512,13 +524,16 @@ const unpack=a=> a&&a.rv?{...a,rv:a.rv.map(r=>({...r,card:C.fatCard(r.card,db)})
 unpackFn=unpack;
 try{sess=N.createSession({
 seat,host,lean:true,save:slotNow,restore:back||null,reduce:env.DawnJudge.reduce,legal:env.DawnJudge.legal,seal:env.DawnJudge.seal,
-stamp:env.DawnJudge.ownReveals,common:V.common,pack,unpack,catalog,build,state:V.leanCopy(g,seat),clock:lob.clock,heads:env.DawnHeads?env.DawnHeads.of(lob,seat,key,env):null,
+wall:o.wall,stamp:env.DawnJudge.ownReveals,common:V.common,pack,unpack,catalog,build,state:V.leanCopy(g,seat),clock:lob.clock,heads:env.DawnHeads?env.DawnHeads.of(lob,seat,key,env):null,
 send:f=> ch&&ch.send({ch:FRAME.NET,m:f}),
 onState:(st,info)=>{
+parted=false;
 if(info&&info.action&&lastState)steps.forEach(fn=> fn({seat:info.seat,action:info.action,prev:lastState,next:st}));
 lastState=st;
 if(st&&st.over)setPhase("ended");else if(phase==="lobby")setPhase("playing");
 subs.forEach(fn=> fn(st));
+
+if(surface.timer)Promise.resolve().then(surface.timer.look);
 
 if(st&&st.over)Promise.resolve().then(endgame);
 },
@@ -528,6 +543,8 @@ surface.names=m.names;surface.heroKeys=m.heroKeys;
 if(ch&&ch.setHave)ch.setHave(()=> sess.seq());
 holdLine();
 if(settle)settle.watch();
+if(leanRk&&env.DawnUIPair&&L.ranksTo(lob.clock))surface.timer=env.DawnUIPair.pair({env,sess,seat,resumed:!!back,every:o.every,judge:()=> settle&&settle.court(),parted:()=> parted,away:()=> away,
+foe:()=> surface.foeName||m.names[1 - seat],fault:why=> emit({t:"clock-fault",reason:why})});
 queue.splice(0).forEach(f=> sess.receive(f));
 if(!host&&!back)sess.join();
 lastState=sess.state();
@@ -578,12 +595,13 @@ linkSt="connected";
 sess.join();
 return surface;
 },
-state:()=> sess?sess.state():null,
+state:()=>{const st=sess?sess.state():null;return ruled&&st&&!st.over?{...st,over:ruled}:st;},
 
 view:()=> sess&&(lob&&lob.lean&&env.DawnView?env.DawnView.reView(sess.state(),seat):sess.state()),
 legal:a=> sess?env.DawnJudge.legal(sess.state(),a,seat):"the game has not begun",
-holder:()=> sess?env.DawnJudge.waitingOn(sess.state()):null,
-submit:a=> sess?sess.submit(a):"the game has not begun",
+holder:()=> sess&&!ruled?env.DawnJudge.waitingOn(sess.state()):null,
+submit:a=> !sess?"the game has not begun":ruled?"the game is over":surface.timer?surface.timer.submit(a):sess.submit(a),
+timer:null,
 subscribe:fn=>{subs.add(fn);return()=> subs.delete(fn);},
 onStep:fn=>{steps.add(fn);return()=> steps.delete(fn);},
 
@@ -662,7 +680,7 @@ ch.listen(onFrame);
 }
 return surface;
 },
-dispose(){dead=true;offs.splice(0).forEach(f=> f());if(auditT){clearTimeout(auditT);auditT=null;}if(settle)settle.stop();try{ch&&ch.close();}catch(e){}try{if(pendRoom&&pendRoom !==ch)pendRoom.close();}catch(e){}setPhase("closed");}
+dispose(){dead=true;offs.splice(0).forEach(f=> f());if(auditT){clearTimeout(auditT);auditT=null;}if(settle)settle.stop();if(surface.timer)surface.timer.stop();try{ch&&ch.close();}catch(e){}try{if(pendRoom&&pendRoom !==ch)pendRoom.close();}catch(e){}setPhase("closed");}
 };
 watched(surface,env);
 return surface;

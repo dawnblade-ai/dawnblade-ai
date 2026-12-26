@@ -1,5 +1,5 @@
 /* ============================================================
-   CRESCENDO — ui/rope.js  ·  DawnUIRope: THE ROPE ON THE PAGE AND THE PRACTICE CLOCK (docs/MULTIPLAYER.md 2.1 to 2.4 and 2.9, step B5).
+   CRESCENDO — ui/rope.js  ·  DawnUIRope: THE ROPE ON THE PAGE, AND THE PRACTICE CLOCK (docs/MULTIPLAYER.md 2.1 to 2.4 and 2.9, B5).
 
    engine/clock.js knows the rules of time and measures nothing. This file MEASURES (one phone, one player, a game against the computer), plays the
    clock's default when the time is gone, and draws it: the cord on the seam, the seconds, the candles, the minutes under your life.
@@ -23,6 +23,8 @@
        k.view() · on(fn)           what to draw, a new object only when something on it changed
        k.onSay(fn)                 {kind: "start"|"rope"|"candle"|"default"|"lost", text}
        k.line()                    the one line the result sheet says about time, or null
+     (a ranked table between two people, B4b, has the same k from ui/pair.js, which comes with the two-phone modules)
+     press(ms) · within(at, fn)    a button held to act (ui/channel.js): the clock counts to the PRESS, so a hold is never charged, and never lost by (J265)
      did(log, g)                   what a default did, in plain words
      Cord · Count · Face · Top     the drawings (ui/rope.css, asked for when a timed game sits down)
    ============================================================ */
@@ -35,6 +37,13 @@ var EVERY = 250;          /* how often the page looks */
 var STORY = 8000;         /* a decision waits for the table's story this long and no longer */
 var LATE = "Too late: your time ran out first.";
 var OPTS = {match: true, rope: true};
+
+/* ---------------- a finger on a button that is held to act ---------------- */
+var down = null;
+function press(ms){ down = ms > 0 ? {at: Date.now(), ms: ms + 400} : null; return down; }
+/* how long the finger has been down, and never more than the button itself asks for */
+var held = function(){ return down ? Math.max(0, Math.min(Date.now() - down.at, down.ms)) : 0; };
+function within(d, fn){ var was = down; down = d; try { return fn(); } finally { down = was; } }
 
 /* ---------------- the switch ---------------- */
 function on(){ var T = root.DawnUITune; return !!(T && T.get("clock")); }
@@ -93,7 +102,7 @@ function keeper(o){
   }
   /* time goes by: covered time is taken off, whole gaps at a time (a phone locked behind its menu costs nothing) */
   function sample(first){
-    var t = now(), gap = t - last; last = t;
+    var t = Math.max(last, now() - held()), gap = t - last; last = t;
     if(!mine()) return;
     if(begun == null){ if(first && !(o.held && o.held()) && !(o.busy && o.busy() && t - open < STORY)) begun = t; else if(o.held && o.held()) open += gap; }
     else if(o.held && o.held()) cover += gap;
@@ -177,9 +186,9 @@ function useK(k){
 }
 /* the cord: it lies whole when it lights and is gone at 0. The step to the next second is a one second glide (ui/rope.css) */
 function Cord(p){
-  var v = useK(p.k); if(!v || !v.burning) return null;
+  var v = useK(p.k); if(v && p.foe) v = v.them; if(!v || !v.burning) return null;
   var f = Math.max(0, Math.min(1, v.n / v.of));
-  return html`<div class=${"rope" + (v.candle ? " wax" : "")} key=${v.id + (v.candle ? "c" + v.candles : "")} data-b="rope" aria-hidden="true" style=${"--gone:" + ((1 - f) * 100).toFixed(1) + "%"}>
+  return html`<div class=${"rope" + (p.foe ? " opp" : "") + (v.candle ? " wax" : "")} key=${v.id + (v.candle ? "c" + v.candles : "")} data-b=${p.foe ? "rope-foe" : "rope"} aria-hidden="true" style=${"--gone:" + ((1 - f) * 100).toFixed(1) + "%"}>
     <i class="ash"></i><i class="cord"></i><i class="run"><i class="flame"><b></b><b></b></i></i></div>`;
 }
 function Secs(p){
@@ -193,9 +202,9 @@ function Count(p){
 }
 /* the minutes under your life, seconds in the last one */
 function Face(p){
-  var v = useK(p.k); if(!v || v.left == null) return null;
+  var v = useK(p.k), who = p.foe ? "Their" : "Your"; if(v && p.foe) v = v.them; if(!v || v.left == null) return null;   /* alone, the computer has no minutes to show */
   var last = v.left < 60;
-  return html`<div class=${"rope-m" + (v.mine ? " run" : "") + (last ? " hot" : "")} data-b="rope-clock" role="timer" aria-label=${"Your clock: " + (last ? UNIT(v.left, "second") : UNIT(Math.ceil(v.left / 60), "minute")) + " left"}>${last ? mmss(v.left) : Math.ceil(v.left / 60) + "m"}</div>`;
+  return html`<div class=${"rope-m" + (v.mine ? " run" : "") + (last ? " hot" : "")} data-b=${p.foe ? "rope-clock-foe" : "rope-clock"} role="timer" aria-label=${who + " clock: " + (last ? UNIT(v.left, "second") : UNIT(Math.ceil(v.left / 60), "minute")) + " left"}>${last ? mmss(v.left) : Math.ceil(v.left / 60) + "m"}</div>`;
 }
 /* a sheet, a card being read or a side page covers the seam: the cord and its seconds stand under the life bar instead */
 function Top(p){
@@ -203,5 +212,6 @@ function Top(p){
   return html`<div class="rope-top" data-b="rope-top"><${Cord} k=${p.k}/><div class="rope-p" role="timer"><${Secs} v=${v}/></div></div>`;
 }
 
-return {on: on, set: set, fits: fits, sit: sit, dress: dress, keeper: keeper, did: did, mmss: mmss, LATE: LATE, OPTS: OPTS, STORY: STORY, Cord: Cord, Count: Count, Face: Face, Top: Top};
+
+return {press: press, within: within, pressed: function(){ return down; }, held: held, useK: useK, Secs: Secs, UNIT: UNIT, EVERY: EVERY, on: on, set: set, fits: fits, sit: sit, dress: dress, keeper: keeper, did: did, mmss: mmss, LATE: LATE, OPTS: OPTS, STORY: STORY, Cord: Cord, Count: Count, Face: Face, Top: Top};
 });

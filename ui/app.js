@@ -265,7 +265,7 @@ function TableScreen(p){
       if(ag) tr.current.step(step);
       bump();
     });
-    if(s.timer) s.timer.onSay(x => { log.current.push({head: "The clock", sub: x.text}); });
+    if(s.timer){ s.timer.onSay(x => { log.current.push({head: "The clock", sub: x.text}); }); s.timer.cut = () => { const d = dir(); if(d && d.depth() > 0) d.tapThrough(); }; }
     const off2 = s.subscribe(state => {
       clearTimeout(timer.current);
       if(!state) return;
@@ -288,9 +288,10 @@ function TableScreen(p){
       /* a beat of silence while the other seat holds the move: the quiet chip (F9 ai) */
       timer.current = setTimeout(() => { if(!s.state().over && s.holder() === 1 - s.seat) setLive(x => ({...x, think: true})); }, 600);
     });
-    /* a networked table: the other phone going quiet mid-game is F9 "quiet" (the table keeps the place) */
-    const off3 = s.onPhase ? s.onPhase(ph => setDropped(K.netStage(s) === "drop")) : null;
-    const look = () => { setDropped(K.netStage(s) === "drop"); setLink(s.link ? s.link() : null); };
+    /* a networked table: the other phone going quiet mid-game is F9 "quiet" (the table keeps the place). A ranked one plays on: the judge carries it (ui/rope.js `Bench`) */
+    const gone = () => K.netStage(s) === "drop" && !(s.timer && s.timer.two);
+    const off3 = s.onPhase ? s.onPhase(() => setDropped(gone())) : null;
+    const look = () => { setDropped(gone()); setLink(s.link ? s.link() : null); };
     const poll = s.networked ? setInterval(look, 500) : null;
     if(tut) TP.loadCR(bump);
     if(s.waitWhile) s.waitWhile(() => covered.current || telling.current || !!(tut && tq.current && tq.current.head()));

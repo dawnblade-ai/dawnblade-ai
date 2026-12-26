@@ -1,3 +1,15 @@
+## v9.32 — a ranked game has a clock
+
+Ranked between two people is not open yet; this is its clock. For everybody today: the last three lines.
+
+- **Both players are on the clock and both can see it.** Minutes stand under both lives. In the last 15 seconds of a decision the rope burns on the side of the player who decides, with "Viserai decides" and the seconds beside it.
+- **Late is late.** A move after the time is gone is refused by both phones and by the server, and so is a third move played by the clock: that one loses the game. The clock may only ever play the plainest answer, so nobody can hide a choice behind it.
+- **The pictures never eat your time.** Two of their seconds are free, and after four they are cut short so that you can move.
+- **The judge speaks.** If the other phone goes quiet, a card says that the judge is timing it and how long is left. If only the line is cut, the game goes on through the server. When the judge ends the game, your table ends too and says why.
+- **Practice clock: a button you hold counts from the moment your finger goes down.** Holding "End turn" in the last second no longer burns a candle. Found by Gemini (J265).
+- **While the big card of a play is shown,** the phase label no longer looks out from behind it and no notice lies over its power and defense. Found by Gemini (J264).
+- **A new recommended board: Dorinthea with Nullrune Robe against Viserai,** going first or second. Gemini measured it (J263); 128 fresh games per side under both of the computer's strengths say the same.
+
 ## v9.31 — the judge's clock
 
 For ranked games between two people, which are not open yet. Nothing on the screen changed, and no rule, card or decision of the computer.

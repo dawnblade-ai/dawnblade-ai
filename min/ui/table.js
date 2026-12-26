@@ -115,7 +115,7 @@ const side=(s,cls,t)=> html`
       <div class=${"por" +(s.turn?" turn":"")} style=${s.art?"background-image:url(" + s.art + ")" +(cls==="opp"?";background-position:50% 14%":""):""}>${p.onPor?html`<i class="porhit" data-tap role="button" data-b=${"por-" + cls} aria-label=${cls==="you"?"Your board":"Their board"} aria-pressed=${p.page===cls} onClick=${p.onPor(cls)}></i>`:null}${s.marked?html`<span class="mk" data-b=${"mark-" + cls} role="img" aria-label="Marked" title="Marked"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 0v5M8 11v5M0 8h5M11 8h5" stroke="currentColor" stroke-width="1.6"/></svg></span>`:null}</div>
       <div class="col"><div class=${"bar" +(s.low?" low":"")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3)+ ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3)+ ")"}></i>${s.threat?html`<i class="threat" data-b=${"threat-" + cls} style=${(cls==="opp"?"right:":"left:")+(s.threat.at * 100).toFixed(1)+ "%;width:" +(s.threat.w * 100).toFixed(1)+ "%"}></i>`:null}<i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
       ${cls==="opp"?html`<div class="hcnt" data-b="opp-hn" role="img" aria-label=${"Their hand: " + hn +(hn===1?" card":" cards")} title="Cards in their hand"><b key=${th.k} class=${th.cls.trim()}>${hn}</b></div>`:null}
-      <div class=${"life" +(s.low?" low":"")} data-b="life"><span key=${t.k} class=${"lnum" + t.cls}>${s.life}</span><div class="pop" data-b="pop" style="opacity:0"></div>${cls==="you"&&p.m.clk?html`<${root.DawnUIRope.Face} k=${p.m.clk}/>`:null}</div>
+      <div class=${"life" +(s.low?" low":"")} data-b="life"><span key=${t.k} class=${"lnum" + t.cls}>${s.life}</span><div class="pop" data-b="pop" style="opacity:0"></div>${p.m.clk?html`<${root.DawnUIRope.Face} k=${p.m.clk} foe=${cls==="opp"}/>`:null}</div>
     </div>`;
 return html`<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad" onClick=${p.onPad}>
     ${side(a,"you",ta)}
@@ -199,7 +199,7 @@ const slot=(id,inner)=> html`<section class=${"pg pg-" + id} data-b=${"page-" + 
 
 const duel=html`<div class="duel" aria-hidden="true" data-b="duel">${[1,0].map(i=>{const s=m.bout[i];return s.art?html`<i key=${i} class=${"d " +(i?"o":"y")+(s.turn?" turn":"")} data-b=${"duel-" +(i?"opp":"you")} style=${"background-image:url(" + s.art + ")"}></i>`:null;})}</div>`;
 const tablePage=html`<main class="world" data-b="world">${duel}
-      <section class=${"half opp" +(m.lit===1 - m.seat?" lit":"")} data-b="opp-half">
+      <section class=${"half opp" +(m.lit===1 - m.seat?" lit":"")} data-b="opp-half">${m.clk&&m.clk.two?html`<${root.DawnUIRope.Cord} k=${m.clk} foe/><${root.DawnUIPair.Foe} k=${m.clk}/>`:null}
         <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" eb="opp-hctrs" on=${on}/><div class="hf" data-b="their-hand">${Array.from({length:m.opp.handN},()=> html`<${B} cls="hb"/>`)}</div></div>
         <${Arena} h=${m.opp} who="opp" on=${on} held=${on.held} fit=${on.fit}/>
       </section>
@@ -242,6 +242,7 @@ return html`<div class="stage" data-state=${m.insp?"t10":m.pay?"t3":"t1"} data-p
     ${on.prompt&&root.DawnUISheets?html`<${root.DawnUISheets.Sheet} key=${on.prompt.key} prompt=${on.prompt.p} view=${on.prompt.view} onAnswer=${on.answer} director=${on.anc&&on.anc.director} coach=${m.coachAt==="sheet"?coachCard(m):null}/>`:null}
     ${m.sheet?html`<${SH.Options} sheet=${m.sheet} onAct=${on.act} coach=${m.coachAt==="sheet"?coachCard(m):null}/>`:null}
     ${m.clk&&(on.prompt||m.sheet||m.insp||m.pile||m.page !==HOME)?html`<${root.DawnUIRope.Top} k=${m.clk}/>`:null}
+    ${m.clk&&m.clk.two?html`<${root.DawnUIPair.Bench} k=${m.clk}/>`:null}
   </div>`;
 }
 
