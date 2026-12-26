@@ -70,7 +70,7 @@ test("lean ranked (S5c): two phones commit at the server, play peer to peer, rec
   assert.ok(A.state().over && B.state().over, "the game ended");
   const row = () => x.world.row(code);
   /* the server holds exactly the commitments both lobbies were shown */
-  assert.deepStrictEqual(row().commits, {seedC: A.lobby().seedC, deckCs: A.lobby().deckCs, pks: A.lobby().pks});
+  assert.deepStrictEqual(row().commits, {heroes: A.lobby().heroes, seedC: A.lobby().seedC, deckCs: A.lobby().deckCs, pks: A.lobby().pks});
   assert.ok(A.lobby().pks.every(k => /^[\w-]{87}$/.test(k)) && A.lobby().pks[0] !== A.lobby().pks[1], "each phone showed its own key for this game");
   assert.deepStrictEqual(B.lobby().deckCs, A.lobby().deckCs);
   for(let i = 0; i < 500 && !(A.channel().rank().result && B.channel().rank().result); i++) await wait(10);
@@ -94,33 +94,76 @@ test("lean ranked (S5c): two phones commit at the server, play peer to peer, rec
   const ops = x.world.posts.map(p => p.op || (p.env && p.env.op)).filter(Boolean);
   const n = op => ops.filter(o => o === op).length;
   assert.strictEqual(n("frame"), 0, "no action reaches the server");
+  assert.strictEqual(n("call") + n("claim"), 0, "AN HONEST GAME NEVER CALLS THE JUDGE (docs/MULTIPLAYER.md 2.6)");
   assert.ok(n("commit") <= 4 && n("submit") <= 4, "commits " + n("commit") + ", submits " + n("submit"));
   console.log("# lean ranked server calls per game: " + JSON.stringify({join: n("join"), commit: n("commit"), submit: n("submit"), actions: A.session().log().length}));
   A.dispose(); B.dispose();
 });
 
-test("A(3): the foe's phone vanishes mid-game — after the grace this phone claims with its HALF record, and the silent seat forfeits", async () => {
+/* the judge's clock at a drill's speed: the server's own seconds, a rope that is gone after 0.15 s, calls as close together as they come */
+const quick = (x, total) => { x.world.deps.now = () => Date.now(); x.world.deps.judge = {TOTAL: total, GAP: 0, GAP_LATE: 0, CALLS: 1000}; return {extra: {judge: {every: 10, slack: 0, limit: 0.15, step: 60}}}; };
+const both = async (A, B) => { for(let i = 0; i < 400 && !(A.state() && B.state()); i++) await wait(10); };
+const step = p => { const st = p.state(), a = st && !st.over && !p.session().pending() && SP.act(st, p.seat, {search: false}); return a ? p.submit(a) == null : false; };
+const told = (x, A, B, code) => { const row = x.world.row(code); return JSON.stringify({court: row.court && {...row.court, posts: 0}, claims: (row.halves || []).map(c => !!c), a: A.events().slice(-6), b: B.events().slice(-6), errs: x.world.errors.slice(0, 2).map(String)}); };
+
+test("B4: the foe's phone vanishes mid-game — this phone calls the judge by itself, and the silence loses", async () => {
   const x = table({tag: "vanish"});
-  x.world.deps.forfeitMs = 0;   /* this world's clock ticks once per server call: the wait itself is test/serverlean.test.js's (7) */
-  const {A, B, code} = await sitDown(x, {extra: {claimGraceMs: 30}});
-  for(let i = 0; i < 400 && !(A.state() && B.state()); i++) await wait(10);
-  /* a few moves, then bravo's phone is gone (its tab closed: no reveal, no record, no claim) */
-  for(let k = 0; k < 6; k++){
-    for(const p of [A, B]){ const st = p.state(); const a = st && !st.over && SP.act(st, p.seat, {search: false}); if(a) p.submit(a); }
-    await wait(20);
-  }
+  const {A, B, code} = await sitDown(x, quick(x, 400));
+  await both(A, B);
+  for(let k = 0; k < 6; k++){ step(A); step(B); await wait(5); }
   assert.ok(!A.state().over, "the game is still going");
   B.dispose();
-  for(let i = 0; i < 600 && !A.channel().rank().result; i++) await wait(10);
+  /* alpha goes on for as long as the game waits on it: the last of its moves is the one nobody answers */
+  for(let i = 0; i < 600 && !A.channel().rank().result; i++){ step(A); await wait(10); }
   const row = x.world.row(code), r = row.result;
-  assert.ok(r, "the server settled the game: " + JSON.stringify({claims: (row.halves || []).map(c => !!c), ev: A.events().filter(e => e.t === "record"), bev: B.events().filter(e => e.t === "record"), errs: x.world.errors.slice(0, 2).map(String)}));
+  assert.ok(r, "the server settled the game: " + told(x, A, B, code));
   assert.deepStrictEqual([r.winner, r.how], [A.seat, "forfeit"], "the silent seat forfeits");
-  assert.deepStrictEqual((row.halves || []).map(c => !!c), [true, false], "only the seat that stayed posted a half");
-  const half = JSON.parse(row.halves[A.seat].text);
-  assert.strictEqual(half.deckRs[A.seat] != null && half.deckRs[1 - A.seat], null, "the half carries this seat's own deck seed and never the foe's");
+  assert.ok(row.court.calls[A.seat] >= 1); assert.strictEqual(row.halves, undefined, "no record is asked of anybody: a signature and a clock");
   assert.strictEqual(A.channel().rank().result.how, "forfeit", "the end screen reads the forfeit");
-  assert.ok(A.events().some(e => e.t === "record" && e.claim && e.state === "settled"), "the claim was heard to settle");
+  assert.ok(A.events().some(e => e.t === "record" && e.claim && e.state === "settled"), "the page was told");
+  const calls = x.world.posts.filter(p => p.op === "call").length; assert.ok(calls <= 8, calls + " requests");
   A.dispose();
+});
+
+test("B4: the line is cut and stays cut, both phones are awake — the game goes on through the judge, and nobody loses by it", async () => {
+  const x = table({tag: "cut"});
+  const {A, B, code} = await sitDown(x, quick(x, 60000));
+  await both(A, B);
+  for(let k = 0; k < 6; k++){ step(A); step(B); await wait(5); }
+  const seq0 = A.session().seq();
+  /* not a frame crosses any more, either way: neither page is told (a line that dies without a word) */
+  for(const p of [A, B]) p.session().receive = () => {};
+  const t0 = Date.now();
+  while(Date.now() - t0 < 6000 && Math.min(A.session().seq(), B.session().seq()) < seq0 + 12){ step(A); step(B); await wait(10); }
+  assert.ok(Math.min(A.session().seq(), B.session().seq()) >= seq0 + 12, "twelve moves went through the server: " + A.session().seq() + "/" + B.session().seq() + " from " + seq0 + " " + told(x, A, B, code));
+  const n = Math.min(A.session().seq(), B.session().seq()) - 1;
+  assert.strictEqual(A.session().log()[n].h, B.session().log()[n].h, "one game on both phones");
+  const row = x.world.row(code); assert.ok(!row.result && !row.disputed && !row.halves, told(x, A, B, code));
+  assert.deepStrictEqual(A.events().concat(B.events()).filter(e => e.t === "judge-parted" || e.t === "desync"), []);
+  A.dispose(); B.dispose();
+});
+
+test("B4: a page that signs that the game waits on the other phone: both pages send their half by themselves, the server replays, and the liar loses", async () => {
+  const x = table({tag: "parted"}), HD = env.DawnHeads; let lie = false;
+  /* bravo's page signs, with its own true key, that it is alpha's move */
+  env.DawnHeads = {...HD, of: (lob, seat, key, e) => { const h = HD.of(lob, seat, key, e); return seat === 1 && h ? {...h, text: t => h.text(lie ? {...t, on: 0} : t)} : h; }};
+  try {
+    const {A, B, code} = await sitDown(x, quick(x, 3000));
+    await both(A, B);
+    for(let k = 0; k < 6; k++){ step(A); step(B); await wait(5); }
+    const on = () => env.DawnJudge.waitingOn(A.state());
+    for(let i = 0; i < 300 && !(on() === 1 && A.session().seq() === B.session().seq() && !A.session().pending()); i++){ if(on() === 0) step(A); await wait(5); }
+    assert.strictEqual(on(), 1);
+    lie = true; const s = B.session(), real = s.stand;
+    s.stand = async () => { const st = await real(); return {...st, step: null, at: {...st.at, on: 0}}; };
+    for(let i = 0; i < 500 && !A.channel().rank().result; i++) await wait(10);
+    const row = x.world.row(code), r = row.result;
+    assert.ok(r, told(x, A, B, code)); assert.deepStrictEqual([r.winner, r.how, row.audit.failed], [0, "forfeit", [1]]);
+    assert.deepStrictEqual(row.halves.map(h => !!h), [true, true], "both pages answered the judge");
+    for(let i = 0; i < 200 && !B.channel().rank().result; i++) await wait(10);
+    assert.strictEqual(B.channel().rank().result.how, "forfeit", "and both are told");
+    A.dispose(); B.dispose();
+  } finally { env.DawnHeads = HD; }
 });
 
 test("lean ranked (S5c): a phone that shows the server one deck commitment and its foe another is caught before the deal", async () => {

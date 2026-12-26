@@ -658,6 +658,58 @@ function createLeanSession(o){
     behind = host; status = host ? "waiting" : "new";
   }
   if(o.restore) restore(o.restore);
+
+  /* ---- B4: WHAT THE SERVER'S JUDGE IS SHOWN, AND WHAT IT PASSES ON (engine/court.js) ----
+     `stand` is this phone's word on where the game is: its head, signed now, the moves the other phone has not signed for, and its own step
+     when the other phone has not taken it. `hear` takes the other phone's word: the moves missing here, then its step, which this phone FINISHES
+     (its own reveals after the other's, the same bytes the line would have made). So a game whose line is cut goes on through the judge. */
+  const headAt = n => n ? {n, ...trail[n]} : {n: 0, c: "", ...(k => ({on: k.now ? k.now.seat : null, k: k.seats.map(x => [x.left, x.used, x.candles, x.defaults])}))(dealt(start))};
+  const bare = c => ({seq: c.seq, seat: c.seat, action: c.action, id: c.id, ...(c.s ? {s: c.s} : {}), ...(c.d ? {d: 1} : {}), h: c.h});
+  async function stand(){
+    if(!H || !start || status === "diverged") return null;
+    const n = seq, at = headAt(n), known = theirs, x = host ? proposal : inflight, moves = log.slice(known ? known.n : 0).map(bare);
+    const step = x && at.on === seat ? {id: x.id, action: pack(x.action), s: x.s || 0, d: x.d ? 1 : 0} : null;
+    const g = await H.sign(H.text(at)), sg = step ? await H.sign(H.stepText(at, step)) : null;
+    if(seq !== n || (host ? proposal : inflight) !== x) return stand();      /* the game moved while this was being signed */
+    return {at: {...at, g}, known, moves, step: step ? {...step, g: sg} : null};
+  }
+  /* the server has checked the signatures. -> null, or why the two games part */
+  function hear(p){
+    if(status === "diverged") return "this game has parted";
+    const was = seq; telling = true;
+    try {
+      for(const c of p.moves || []){
+        if(c.seq <= seq){ if(log[c.seq - 1].h !== c.h) return "the two games part at move " + c.seq; continue; }
+        if(c.seq !== seq + 1) return "moves are missing before " + c.seq;
+        if(c.seat === seat){       /* this phone's own move: only the step it showed, whatever the other added to it */
+          const x = host ? proposal : inflight, plain = a => { const b = {...a}; delete b.rv; return JSON.stringify(b); };
+          if(!x || x.id !== c.id || plain(pack(x.action)) !== plain(c.action)) return "a move this phone never made";
+        }
+        const why = take({...c, t: MSG.COMMIT});
+        if(why) return why;
+        if(c.seat === seat){ if(host) proposal = null; else inflight = null; save(); }
+      }
+    } finally { telling = false; if(seq !== was) fair = false; }
+    if(p.at.n === seq && (headAt(seq).c !== p.at.c || headAt(seq).on !== p.at.on)) return "the two games part at move " + seq;
+    if(p.at.n > seq) return "moves are missing after " + seq;
+    if(!theirs || p.at.n > theirs.n) theirs = p.at;
+    const x = p.step;
+    if(x && p.at.n === seq && p.at.on === 1 - seat){
+      const a = unpack(x.action), rv = Array.isArray(a.rv) ? a.rv : [];
+      const whole = withRv(a, rv.concat(stamp(state, a, 1 - seat)));
+      if(host){ const err = sequence(whole, 1 - seat, x.id, x.s, x.d); if(err) return "its step is refused: " + err; }
+      else {
+        const time = {...(secsOf(x.s) ? {s: secsOf(x.s)} : {}), ...(x.d ? {d: 1} : {})};
+        fair = false;
+        const err = apply({seat: 1 - seat, action: whole, ...time}, "remote");
+        if(err) return "its step is refused: " + err;
+        log.push({t: MSG.COMMIT, seq, seat: 1 - seat, action: pack(whole), id: x.id, ...time, h: hashOf()}); stats.commits++; save();
+      }
+    }
+    if(host) drain();
+    if(seq !== was){ sign(); pump(); }
+    return null;
+  }
   function receive(m){
     if(!m || typeof m !== "object") return;
     stats.recv++;
@@ -705,6 +757,9 @@ function createLeanSession(o){
       case MSG.PROPOSE: {
         if(host || status !== "ready") return;
         if(m.seq > seq + 1){ requestResync("a proposal from seq " + m.seq + " while at " + seq); return; }
+        /* this phone finished the step itself while the line was down (`hear`): its part again, out of the move it made */
+        if(m.seq === seq && seq && log[seq - 1].id === m.id && log[seq - 1].seat === m.seat)
+          return out({t: MSG.ANSWER, id: m.id, rv: (log[seq - 1].action.rv || []).slice(((m.action || {}).rv || []).length)});
         if(m.seq !== seq + 1) return;
         /* our part of the host's step: only what the step turns public of OUR cards */
         const a = unpack(m.action);
@@ -849,7 +904,7 @@ function createLeanSession(o){
     /* the time as both phones hold it, and how long the open decision has run on this one (clock.js `look`, `burn` take the pair) */
     clock: () => clock, ms: tapped,
     /* what this phone can show a judge of a game that stopped: the other phone's newest signature, and where the two disagreed on the time */
-    proof: () => ({head: theirs, drift: drift.slice()}),
+    proof: () => ({head: theirs, drift: drift.slice()}), stand, hear,
     /* this phone's own step still out (the host's PROPOSE awaiting its ANSWER, a guest's INTENT awaiting its COMMIT) or queued */
     pending: () => !!(host ? proposal : inflight) || queued.length > 0,
     /* what this phone must remember to come back (o.restore reads it): the moves, its own step still out, the next number */
@@ -1350,23 +1405,25 @@ function auditLean(o){
   if(!g || !g.sides) return {ok: false, at: 0, seat: null, why: "no match to replay"};
   k = K.openClock(g, o.clock || {});
   let last = 0, chain = "";
+  /* with a chain, what each move came to: where two phones' games part, and who waited on whom (server/referee.js `verdict`) */
+  const trail = [{c: "", on: k.now ? k.now.seat : null}];
   for(const c of (o.log || [])){
     if(!c || c.seq !== last + 1) return {ok: false, at: c ? c.seq : last + 1, seat: c ? c.seat : null, why: "the log skips from " + last + " to " + (c ? c.seq : "?")};
     if(g.over) return {ok: false, at: c.seq, seat: c.seat, why: "the log runs past the game's end"};
     const r = K.playEntry(g, k, entryOf({...c, action: unpack(c.action)}), o.reduce);
     if(r.error) return {ok: false, at: c.seq, seat: c.seat, why: "the rules refuse it on the whole game: " + r.error};
     g = r.state; k = r.clock; steps++; last = c.seq;
-    if(o.chain) chain = o.chain.fold(chain, hOf());
+    if(o.chain){ chain = o.chain.fold(chain, hOf()); trail.push({c: chain, on: k.now ? k.now.seat : null}); }
     else if(c.h && c.h !== hOf()) return {ok: false, at: c.seq, seat: c.seat, why: "the whole game parts from what both copies agreed"};
   }
   if(o.chain && chain !== o.chain.want) return {ok: false, at: last, seat: null, why: "the whole game parts from what both copies agreed (the record's chain)"};
   /* A(3), v7.94: an honest log of a game that stopped in the middle (every step legal, its chain its own) says so — still not ok */
-  if(!g.over) return {ok: false, unfinished: true, at: last, seat: null, why: "the log stops before the game's end"};
+  if(!g.over) return {ok: false, unfinished: true, at: last, seat: null, why: "the log stops before the game's end", trail};
   if(o.mine){
     const lv = o.level || (x => x), m = o.mine;
     if(H(lv(m.state, 0)) !== H(lv(lc(g, m.seat), 0))) return {ok: false, at: last, seat: null, why: "this phone's own copy parts from the whole game"};
   }
-  return {ok: true, steps, truth: g};
+  return {ok: true, steps, truth: g, trail};
 }
 
 /* THE DISPUTE REPLAYER (M13 S5): auditLean on a RECORD (lobby.js `leanRecord`) — what the server runs when two

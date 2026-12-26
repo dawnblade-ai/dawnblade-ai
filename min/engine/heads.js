@@ -49,16 +49,19 @@ return await S.verify(SIG,k,unb64(g),bytes(text));
 const tagOf=s=> SHA.sha256("dawnblade-heads|" + s.seedC + "|" + s.deckCs.join("|")+ "|" + s.pks.join("|")).slice(0,32);
 const text=(tag,h)=> "dawnblade-head|" + tag + "|" + JSON.stringify([h.n,h.c,h.on,h.k]);
 
+
+const stepText=(tag,h,x)=> "dawnblade-step|" + tag + "|" + JSON.stringify([h.n,h.c,x.id,x.s||0,x.d?1:0,SHA.sha256(JSON.stringify(x.action))]);
+
 function of(lob,seat,key,env){
 if(!key||!lob||!Array.isArray(lob.pks)||!lob.pks[0]||!lob.pks[1]||lob.pks[seat]!==key.pk||!web(env))return null;
 const tag=tagOf(lob);
 let mine=null;
 return{
-chain:L.chainStep,text:h=> text(tag,h),
+chain:L.chainStep,text:h=> text(tag,h),stepText:(h,x)=> stepText(tag,h,x),
 async sign(t){const S=web(env);mine=mine||S.importKey("jwk",key.jwk,ALG,false,["sign"]);return b64(await S.sign(SIG,await mine,bytes(t)));},
 verify:(t,g)=> verify(lob.pks[1 - seat],t,g,env),
 own:(t,g)=> verify(lob.pks[seat],t,g,env)
 };
 }
-return{mint,of,verify,text,tagOf,chainStep:L.chainStep};
+return{mint,of,verify,text,stepText,tagOf,chainStep:L.chainStep};
 });

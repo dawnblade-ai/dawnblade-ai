@@ -1,3 +1,13 @@
+## v9.31 — the judge's clock
+
+For ranked games between two people, which are not open yet. Nothing on the screen changed, and no rule, card or decision of the computer.
+
+- **A phone that goes quiet loses, and not after seven and a half minutes.** When a player's rope, candles and ten more seconds are gone, the other phone calls the judge by itself. The silent player then has two minutes in the whole game to come back and move. Nobody taps anything.
+- **Being called costs an honest player nothing.** If you are only thinking, your phone says how much of your own time is left, and not a second of the two minutes is charged until that is gone. So nobody can win by calling the judge early.
+- **A cut line costs nobody the game.** If two phones cannot reach each other, each move goes through the server and the game carries on.
+- **When two phones tell different stories** the server plays both games again and reads each phone's signatures. A phone that signed something false loses. If both are honest, the game goes on from the last move both can answer for.
+- **Both heroes are now fixed at the server** before the first card is dealt, so a result can never name another hero.
+
 ## v9.30 — the big card steps aside
 
 - **When a card is played it is shown large, and on a phone it stood on top of "Your priority" and "Hit for".** It now stands a little to the left, so you can read the card and the numbers at the same time. Found by Gemini (J256).

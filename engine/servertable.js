@@ -231,17 +231,22 @@ async function open(o){
 
 /* ---- M13 S5c: THE LEAN RANKED SEAT ------------------------------------------------
    `open({lean: true, ...})` at a lean ranked table (server/referee.js "THE LEAN RANKED TABLE") answers THIS instead of a channel: the seat is held
-   (join, as at any ranked table), but the game is played phone to phone (ui/session.js's lean room), so nothing is subscribed and no frame is sent.
-   The server keeps three things, and this is how a phone gives them:
-     commit(deckC, seedC?, pk) -> answer   this seat's lobby commitment (seat 0 also the seed's) and its public key for this game, BEFORE the foe is shown it; write-once
+   (join, as at any ranked table), but the game is played phone to phone (ui/session.js's lean room), so no frame is sent.
+   The server keeps four things, and this is how a phone gives them:
+     commit(deckC, seedC?, pk, heroes) -> answer   this seat's lobby commitment (seat 0 also the seed's), its public key for this game and both hero keys, BEFORE the foe is shown it; write-once
+     call(word) -> answer          THE JUDGE'S CLOCK (engine/court.js): this phone's word on where the game stands (net.js `stand`), or {have} alone to ask
+     onPoke(fn) -> off             the server says "look at the table" on this seat's own channel (a call, a claim, a result): no contents, so it is only a reason to
+                                   ask. Listened to from the first onPoke on; `listening()` says whether the channel is up
      submit(record)        -> answer   this seat's record once both decks are open (lobby.js `leanRecord`); re-post after `wait` ms when it waits alone
    Each answer is the server's (`{ok, ...}`: a refusal resolves, a transport failure rejects with `.why`); a version race (`conflict`) is asked again.
    `lean()` is the server's public account as last heard: {commits: {seedC, deckCs}, recorded, audit?, disputed?}; `rank()` has the shape a
    ranked channel's has ({ranked, ratings, result}) plus `disputed`, so the end screen reads either. */
 const leanOf = r => {
   const c = r && r.commits && typeof r.commits === "object" ? r.commits : null, okC = x => typeof x === "string" && /^[0-9a-f]{16,128}$/.test(x) ? x : null;
-  return {commits: c && Array.isArray(c.deckCs) && c.deckCs.length === 2 ? {seedC: okC(c.seedC), deckCs: c.deckCs.map(okC), pks: [0, 1].map(i => Array.isArray(c.pks) && typeof c.pks[i] === "string" && c.pks[i].length === 87 ? c.pks[i] : null)} : null,
+  return {commits: c && Array.isArray(c.deckCs) && c.deckCs.length === 2 ? {seedC: okC(c.seedC), deckCs: c.deckCs.map(okC), pks: [0, 1].map(i => Array.isArray(c.pks) && typeof c.pks[i] === "string" && c.pks[i].length === 87 ? c.pks[i] : null),
+      heroes: [0, 1].map(i => Array.isArray(c.heroes) && typeof c.heroes[i] === "string" ? c.heroes[i] : null)} : null,
     recorded: Array.isArray(r && r.recorded) && r.recorded.length === 2 ? r.recorded.map(x => x === true) : [false, false],
+    claimed: Array.isArray(r && r.claimed) && r.claimed.length === 2 ? r.claimed.map(x => x === true) : [false, false],
     audit: r && r.audit && typeof r.audit === "object" ? {checked: r.audit.checked === true, failed: Array.isArray(r.audit.failed) ? r.audit.failed.filter(x => x === 0 || x === 1) : []} : null,
     disputed: !!(r && r.disputed === true)};
 };
@@ -273,7 +278,15 @@ function leanSeat(o, T, code, seat, key, who){
   const handle = {
     code, seat, lean: true,
     names: () => names.slice(),
-    commit: (deckC, seedC, pk) => ask({op: "commit", deckC, pk, ...(seat === 0 ? {seedC} : {})}),
+    commit: (deckC, seedC, pk, heroes) => ask({op: "commit", deckC, pk, heroes, ...(seat === 0 ? {seedC} : {})}),
+    call: word => ask({op: "call", ...word}),
+    onPoke(fn){
+      let up = false, off = null;
+      try { off = T.subscribe((o.topic || topicFor)(code, seat, key), p => { if(p && Array.isArray(p.frames) && p.frames.some(f => f && f.ch === "court")) fn(); }, s => { up = s === "joined"; }); } catch(_){ off = null; }
+      handle.listening = () => up;
+      return () => { up = false; try { if(off) off(); } catch(_){} };
+    },
+    listening: () => false,
     submit: record => ask({op: "submit", record}),
     /* A(3): the other phone went silent — this seat's HALF record (its own deck seed; lobby.js leanRecord {half}) */
     claim: (record, turns) => ask({op: "claim", record, ...(Number.isInteger(turns) ? {turns} : {})}),

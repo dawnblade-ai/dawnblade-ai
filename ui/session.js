@@ -305,7 +305,7 @@ function openNetworked(o, env){
   /* THE LINK, HONESTLY (SCREENS-REJOIN.md): the channel's own status, as the channel last said it. A server table's `status()` is live
      (connecting | waiting | seated | reconnecting | unavailable | closed); a room's is its last onStatus word (connected | closed | error). */
   let linkSt = null; const lks = new Set();
-  const onSt = x => { linkSt = x; if(settle) settle.link(x); relink(x); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
+  const onSt = x => { linkSt = x; relink(x); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
   /* THE COIN'S SEAM (header): `manual` pauses the lobby at the person's own throw / seating call */
   const manual = o.manual || {}, awaits = new Set(), rmFns = [];
   let waiting = null;
@@ -527,6 +527,7 @@ function openNetworked(o, env){
     surface.names = m.names; surface.heroKeys = m.heroKeys;
     if(ch && ch.setHave) ch.setHave(() => sess.seq());
     holdLine();
+    if(settle) settle.watch();
     queue.splice(0).forEach(f => sess.receive(f));
     if(!host && !back) sess.join();
     lastState = sess.state();
@@ -629,8 +630,8 @@ function openNetworked(o, env){
         /* the seat first (a ranked seat: the sign-in), then the room in the background: seat 0 waits there for the foe, seat 1 dials it */
         srv = await env.DawnServerTable.sitAt({...common, ...(o.identity ? {identity: o.identity} : {}), ...(o.role ? {role: o.role} : {}), lean: true});
         seat = srv.seat; surface.seat = seat; host = seat === 0;
-        settle = env.DawnUISettle.line({srv, seat, L, lob: () => lob, sess: () => sess, over: () => !!audit, up: () => linkSt === "connected", match: () => (ch && ch.code) || null,
-          deckSeed: () => deckSeed, fault, emit, graceMs: o.claimGraceMs});
+        settle = env.DawnUISettle.line({srv, seat, L, K: env.DawnClock, lob: () => lob, sess: () => sess, up: () => linkSt === "connected", match: () => (ch && ch.code) || null,
+          deckSeed: () => deckSeed, fault, emit, tune: o.judge});
         openLeanRoom();
       } else if(server){
         const ST = env.DawnServerTable, f = o.how === "server-create" ? ST.startTable : o.how === "server-reclaim" ? ST.reclaim : ST.sitAt;

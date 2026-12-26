@@ -189,9 +189,9 @@
      and the other seat's name is never sent to anyone.
    ============================================================ */
 (function(root, factory){
-  if(typeof module==="object" && module.exports) module.exports = factory(require("../engine/hub.js"), require("../engine/wire.js"), require("../engine/judge.js"), require("../engine/invariants.js"), require("../engine/sha256.js"), require("../engine/lobby.js"), require("../engine/net.js"), require("../engine/view.js"));
-  else root.DawnServer = factory(root.DawnHub, root.DawnWire, root.DawnJudge, root.DawnInvariants, root.DawnSHA, root.DawnLobby, root.DawnNet, root.DawnView);
-})(typeof self!=="undefined" ? self : this, function(Hub, W, J, INV, SHA, L, N, V){
+  if(typeof module==="object" && module.exports) module.exports = factory(require("../engine/hub.js"), require("../engine/wire.js"), require("../engine/judge.js"), require("../engine/invariants.js"), require("../engine/sha256.js"), require("../engine/lobby.js"), require("../engine/net.js"), require("../engine/view.js"), require("../engine/heads.js"), require("../engine/court.js"));
+  else root.DawnServer = factory(root.DawnHub, root.DawnWire, root.DawnJudge, root.DawnInvariants, root.DawnSHA, root.DawnLobby, root.DawnNet, root.DawnView, root.DawnHeads, root.DawnCourt);
+})(typeof self!=="undefined" ? self : this, function(Hub, W, J, INV, SHA, L, N, V, HD, Court){
 
 /* the stored row's own version: 1 (S1) -> 2 (S3: `claims`, the join tokens) -> 3 (S4.1: `owners`, `names`, `retired`) -> 4 (S5.1: a RANKED
    table: `ranked`, `ratings`, `result`; written only by a ranked create, so a v6.31 function refuses it as `wire` — a rollback can never
@@ -1133,9 +1133,10 @@ function opReport(req, deps){
 /* ---- M13 S5b: THE LEAN RANKED TABLE — the phones play peer to peer; the server keeps the commitments and settles the RECORDS ----------------
    {op:"create", identity, ranked:true, lean:true} makes one (a ranked row that also carries `lean`, `commits`, `records`); seats join as on any
    ranked table (`join`: the seat, its key, its owner, its rating). The game itself never reaches this function: a `frame` is refused `lean`.
-     {op:"commit", table, seat, key, deckC, pk, seedC?}   the seat's OWN lobby commitment (lobby.js `deckCommitMsg`; seat 0, the lean host, also the
+     {op:"commit", table, seat, key, deckC, pk, heroes, seedC?}   the seat's OWN lobby commitment (lobby.js `deckCommitMsg`; seat 0, the lean host, also the
          seed's `seedC`) and `pk`, the public half of its key for this one game (engine/heads.js: every head it signs is checked with it), sent here BEFORE the foe sees it. Write-once: the same value again is answered as it stands, another value is `committed`.
-         The answer carries both seats' commitments so far: a phone checks the foe's lobby message against them, so a seat that shows the server
+         `heroes` = both hero keys as this lobby has them: the second seat must name the same two (else `heroes`, and nothing is dealt), and every
+         record is held to them. The answer carries both seats' commitments so far: a phone checks the foe's lobby message against them, so a seat that shows the server
          one commitment and the foe another is caught before the deal, not after the game.
      {op:"submit", table, seat, key, record}   the seat's RECORD (lobby.js `leanRecord`, with `end`). Capped at RECORD_MAX characters of JSON
          before anything reads it. Both seats in, byte-equal, anchored to the STORED commitments and not drawn for a spot check -> the result is
@@ -1147,17 +1148,27 @@ function opReport(req, deps){
      {op:"claim", table, seat, key, record, turns?}   A(3), v7.94: THE OTHER PHONE WENT SILENT. `record` is this seat's HALF record (lobby.js
          `leanRecord` with `half`: its log and its OWN deck seed, the foe's still unopened — the foe never revealed, or the link dropped mid-game).
          Its own seed must open its stored commitment. The server never shows a half to anyone. When the other seat has a record or a half of
-         its own, each half is FILLED with the other's seed and the records are settled exactly as above. A lone half waits forfeitLimit (the
-         user's ruling for a player who has gone quiet) from its first ask; asked again past it with the other seat still silent, the silent
-         seat FORFEITS (how:"forfeit"). A half beside a full record waits RECORD_WAIT_MS for its own seat's full record (a link that dropped and
+         its own, each half is FILLED with the other's seed and the two are judged (`verdict` below). A lone half waits the judge's time
+         (engine/court.js T.TOTAL; a rope and two candles more unless the other seat has signed that the game is over) from its first ask, and the other seat is told; asked again past it with the other seat still silent, the
+         silent seat FORFEITS (how:"forfeit"). A half beside a full record waits RECORD_WAIT_MS for its own seat's full record (a link that dropped and
          came back) before it is settled as it stands.
-   WITHOUT PER-MOVE SIGNATURES the server cannot referee a game that stopped in the middle: a record can carry moves the other seat never made.
-   So a filled HALF that replays legally but UNFINISHED is not a failure, and no result is taken beside it: the game is disputed (no rating moves).
-   (A FULL record that stops early is still a liar: both decks are opened only once the game is over.) The worst a quitter can force is a
-   dispute; before v7.94 a seat that never opened its deck left no result at all.
+     {op:"call", table, seat, key}   what the judge's clock says, and what the other phone has shown (a read; `have`: the move this phone is at)
+     {op:"call", table, seat, key, at, known, moves, step?, left?, turn?}   B4: THE JUDGE'S CLOCK. This phone's word on where the game stands
+         (net.js `stand`), its signatures checked here against the stored keys and nothing replayed. engine/court.js is the rule: when the
+         game waits on the other seat its silence is timed from now; a move past that point, or a step the other has not taken, stops one's
+         own clock; 2:00 of silence in the whole game loses it (how:"forfeit"), on the next ask by either seat. The other seat is poked
+         ({ch:"court"}, no contents) on every word shown, and asks. -> {court:{on, n, left, grace}, foe?, parted?, stands?}
+         Refused: uncommitted | bad-request | bad-head (a signature that does not fit) | behind (this seat has signed a later head) |
+         off-ruling (not the game the judge ruled on) | call-early (+ left: ms).
+
+   THE VERDICT ON TWO HALVES (docs/MULTIPLAYER.md 2.7). Both are replayed. One that breaks the rules, or a head its owner signed that is not
+   the game its owner's log makes, is FALSE: its seat loses. Two true ones: the longer is the game, but a move by the SHORTER phone's own seat
+   counts only as far as that phone's signature vouches for it (the half's `proof.head`); where they fork, the seat whose signature vouches
+   for the other's log loses, and with no signature the mover's own log stands. A game that is over there has its result. One that is not
+   goes on: the server keeps where it `stands`, forgets the halves, and the judge's clock runs again from the next call. A seat may ask
+   for this twice a game (`claim-cap`): two replays each is the dearest thing this function does.
    A seat that never commits forfeits nothing (no game was dealt: the refereed lobby's rule, nothing is bound before both heroes are).
-   OPEN: a record's (and a half's) heroes are its own word (a deck commitment binds the deck seed and the board, not the hero: the phones'
-   lobby check covers it); the spot-check rate (RECORD_SPOT) against the edge CPU limit. */
+   OPEN: the spot-check rate (RECORD_SPOT) against the edge CPU limit. */
 const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000, RECORD_SPOT = 0.1;
 const C_RE = /^[0-9a-f]{16,128}$/;
 const commitsOf = row => row.commits && typeof row.commits === "object" && Array.isArray(row.commits.deckCs) ? row.commits : {seedC: null, deckCs: [null, null]};
@@ -1165,7 +1176,8 @@ const pksOf = row => Array.isArray(commitsOf(row).pks) ? commitsOf(row).pks : [n
 const recsOf = row => Array.isArray(row.records) ? row.records : [null, null];
 const halvesOf = row => Array.isArray(row.halves) ? row.halves : [null, null];   /* A(3): the claims' half records (`row.claims` is the join's seat tokens) */
 /* public by design: the commitments are what the two phones exchange anyway; whether each seat has recorded; how the check went */
-const leanPub = row => row.lean === true ? {lean: true, commits: {seedC: commitsOf(row).seedC, deckCs: commitsOf(row).deckCs.slice(), pks: pksOf(row).slice()},
+const heroesOf = row => Array.isArray(commitsOf(row).heroes) ? commitsOf(row).heroes : [null, null];
+const leanPub = row => row.lean === true ? {lean: true, commits: {seedC: commitsOf(row).seedC, deckCs: commitsOf(row).deckCs.slice(), pks: pksOf(row).slice(), heroes: heroesOf(row).slice()},
   recorded: recsOf(row).map(r => !!r), claimed: halvesOf(row).map(r => !!r), ...(row.audit ? {audit: {checked: row.audit.checked, failed: row.audit.failed.slice()}} : {}), ...(row.disputed ? {disputed: true} : {})} : {};
 function leanSeat(req, got){
   const row = got.row, seat = req.seat;
@@ -1179,10 +1191,12 @@ function opCommit(req, got, deps){
   if(typeof req.deckC !== "string" || !C_RE.test(req.deckC)) return no("bad-request");
   if(seat === 0 ? (typeof req.seedC !== "string" || !C_RE.test(req.seedC)) : req.seedC !== undefined) return no("bad-request");
   if(typeof req.pk !== "string" || !L.PK_RE.test(req.pk)) return no("bad-request");
-  const c = commitsOf(row), pks = pksOf(row);
+  if(!Array.isArray(req.heroes) || req.heroes.length !== 2 || !req.heroes.every(h => typeof h === "string" && /^[a-z0-9_-]{1,64}$/i.test(h))) return no("bad-request");
+  const c = commitsOf(row), pks = pksOf(row), same = !c.heroes || JSON.stringify(c.heroes) === JSON.stringify(req.heroes);
+  if(!same) return no("heroes");
   if(c.deckCs[seat] === req.deckC && pks[seat] === req.pk && (seat !== 0 || c.seedC === req.seedC)) return {ok: true, version: got.version, ...leanPub(row)};
   if(c.deckCs[seat] != null || (seat === 0 && c.seedC != null)) return no("committed");
-  row.commits = {seedC: seat === 0 ? req.seedC : c.seedC, deckCs: c.deckCs.map((x, s) => s === seat ? req.deckC : x), pks: pks.map((x, s) => s === seat ? req.pk : x)};
+  row.commits = {heroes: req.heroes.slice(), seedC: seat === 0 ? req.seedC : c.seedC, deckCs: c.deckCs.map((x, s) => s === seat ? req.deckC : x), pks: pks.map((x, s) => s === seat ? req.pk : x)};
   return save(row.id, row, got.version, deps, [[], []], [], leanPub(row));
 }
 /* a record's `end` as a ranked result may hold it (a forfeit never comes in a record) */
@@ -1194,6 +1208,7 @@ function recordAnchored(rec, row){
   let spec = null; try { spec = L.recordSpec(rec); } catch(_){ spec = null; }
   return !!spec && rec.seedC === c.seedC && Array.isArray(rec.deckCs) && rec.deckCs[0] === c.deckCs[0] && rec.deckCs[1] === c.deckCs[1] &&
     JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) &&
+    JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&
     (row.build == null || rec.build === row.build);
 }
 /* THE DISPUTE REPLAYER: net.js auditRecord against the stored commitments, over the caller's own deal (deps.deal answers {state, catalog}).
@@ -1201,13 +1216,13 @@ function recordAnchored(rec, row){
 function replayRecord(rec, row, deps){
   if(!recordAnchored(rec, row)) return {ok: false, why: "the record does not stand on this table's commitments"};
   const r = N.auditRecord(rec, {L, deal: spec => deps.deal(spec).state, reduce: J.reduce, common: V.common, leanCopy: V.leanCopy, hash: W.hash, commits: commitsOf(row)});
-  if(!r.ok) return {ok: false, why: r.why, ...(r.unfinished ? {unfinished: true} : {})};
+  if(!r.ok) return {ok: false, why: r.why, ...(r.unfinished ? {unfinished: true, trail: r.trail} : {})};
   const o = r.truth && r.truth.over;
   const end = recEnd(o && {winner: o.winner, how: o.how, turns: r.truth.turn});
   if(!end) return {ok: false, why: "the replayed game ends in a way a ranked result cannot record"};
   /* a record that names an end the game did not reach is a false record, even when its log is honest */
   if(rec.end !== undefined && JSON.stringify(recEnd(rec.end)) !== JSON.stringify(end)) return {ok: false, why: "the record's end is not where its game ended"};
-  return {ok: true, end};
+  return {ok: true, end, trail: r.trail};
 }
 function opRecord(req, got, deps){
   const z = leanSeat(req, got); if(z.bad) return z.bad;
@@ -1215,8 +1230,7 @@ function opRecord(req, got, deps){
   let text = null; try { text = JSON.stringify(req.record); } catch(_){ text = null; }
   if(typeof text !== "string" || text.length > RECORD_MAX) return no("too-big", {max: RECORD_MAX});
   if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
-  const c = commitsOf(row);
-  if(c.seedC == null || c.deckCs[0] == null || c.deckCs[1] == null) return no("uncommitted");
+  if(!bothIn(row)) return no("uncommitted");
   const recs = recsOf(row).slice(), now = deps.now ? deps.now() : 0;
   if(recs[seat] && recs[seat].text !== text) return no("recorded");
   if(!recs[seat]) recs[seat] = {text, at: now};
@@ -1228,7 +1242,7 @@ function halfOk(rec, row, seat){
   try {
     return !!rec && typeof rec === "object" && Array.isArray(rec.deckRs) && rec.deckRs.length === 2 && typeof rec.deckRs[seat] === "string" &&
       Array.isArray(rec.boards) && rec.boards.length === 2 && Array.isArray(rec.heroes) && rec.heroes.length === 2 &&
-      rec.heroes.every(h => typeof h === "string" && h.length > 0 && h.length <= 64) &&
+      JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&
       L.deckOpens({lean: true, deckCs: commitsOf(row).deckCs, boards: rec.boards}, seat, rec.deckRs[seat]);
   } catch(_){ return false; }
 }
@@ -1238,15 +1252,30 @@ function leanClaim(req, got, deps){
   let text = null; try { text = JSON.stringify(req.record); } catch(_){ text = null; }
   if(typeof text !== "string" || text.length > RECORD_MAX) return no("too-big", {max: RECORD_MAX});
   if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
-  const c = commitsOf(row);
-  if(c.seedC == null || c.deckCs[0] == null || c.deckCs[1] == null) return no("claim-idle");
+  if(!bothIn(row)) return no("claim-idle");
   if(recsOf(row)[seat]) return no("recorded");
   if(!halfOk(req.record, row, seat)) return no("bad-request");
   const cls = halvesOf(row).slice(), now = deps.now ? deps.now() : 0;
+  /* a seat that asks for the verdict in the middle of a game (the other has not): twice, no more */
+  if(!cls[seat] && !cls[1 - seat] && !recsOf(row)[1 - seat] && req.record.end === undefined){
+    const asked = Array.isArray(row.appeals) ? row.appeals.slice() : [0, 0];
+    if(asked[seat] >= APPEALS) return no("claim-cap");
+    asked[seat]++; row.appeals = asked;
+  }
   /* a NEWER half (the link came back, then dropped again) replaces this seat's own, and its wait starts again */
-  if(!cls[seat] || cls[seat].text !== text) cls[seat] = {text, at: now, turns: intIn(req.turns, 0, 100000) ? req.turns : 0};
-  row.halves = cls;
-  return settleLean(id, row, got, deps, seat, now);
+  if(cls[seat] && cls[seat].text === text) return settleLean(id, row, got, deps, seat, now);
+  return then(signedOver(req.record, row, seat), over => {
+    cls[seat] = {text, at: now, turns: intIn(req.turns, 0, 100000) ? req.turns : 0, over};
+    row.halves = cls;
+    return settleLean(id, row, got, deps, seat, now);
+  });
+}
+/* has the OTHER seat itself signed that this half's game is over? Without that a lone half is one phone's story, and the other phone may be asleep through its
+   foe's turn, owing nothing: it is given a whole rope and both candles more before its silence loses */
+function signedOver(rec, row, seat){
+  const h = rec.end !== undefined && rec.proof ? Court.headFrom(rec.proof.head) : null;
+  if(!h || h.on !== null || !Array.isArray(rec.log) || h.n !== rec.log.length || h.c !== rec.chain) return false;
+  return HD.verify(pksOf(row)[1 - seat], HD.text(HD.tagOf({...commitsOf(row), pks: pksOf(row)}), h), h.g);
 }
 /* what the server can replay for each seat: its own full record, else its half FILLED with the other seat's own seed when the server holds it */
 function leanTexts(row){
@@ -1260,15 +1289,21 @@ function leanTexts(row){
     return JSON.stringify(r);
   });
 }
+/* both seats told to look at the table: no contents, so a listener on the channel learns nothing (engine/servertable.js `onPoke`) */
+const POKE = {ch: "court"};
+const poke = (...seats) => [0, 1].map(s => seats.indexOf(s) >= 0 ? [POKE] : []);
+const judgeT = deps => ({...Court.T, ...((deps && deps.judge) || {})});      /* the drills' own numbers */
+const bothIn = row => { const c = commitsOf(row); return c.seedC != null && c.deckCs[0] != null && c.deckCs[1] != null; };
+const APPEALS = 2;
 function settleLean(id, row, got, deps, seat, now){
   const recs = recsOf(row), cls = halvesOf(row), texts = leanTexts(row), mineAt = (recs[seat] || cls[seat]).at;
-  const wait = left => save(id, row, got.version, deps, [[], []], [], {waiting: true, wait: left, ...leanPub(row)});
+  const wait = left => save(id, row, got.version, deps, recs[seat] ? poke() : poke(1 - seat), [], {waiting: true, wait: left, ...leanPub(row)});
   if(texts[1 - seat] == null){
     if(recs[seat]){ if(now - mineAt < RECORD_WAIT_MS) return wait(RECORD_WAIT_MS - (now - mineAt)); }
     else {
-      const left = forfeitLimit(deps) - (now - mineAt);
+      const t = judgeT(deps), left = t.TOTAL + (cls[seat].over ? 0 : t.GRACE) - (now - mineAt);
       if(left > 0) return wait(left);
-      return leanResult(id, row, got, deps, {winner: seat, how: "forfeit", turns: cls[seat].turns | 0}, JSON.parse(cls[seat].text).heroes, now, {checked: false, failed: []});
+      return leanResult(id, row, got, deps, {winner: seat, how: "forfeit", turns: cls[seat].turns | 0}, now, {checked: false, failed: []}, poke(0, 1));
     }
   }
   /* a half beside a full record: its own seat may still send the whole record (a link that dropped and came back) */
@@ -1277,37 +1312,96 @@ function settleLean(id, row, got, deps, seat, now){
   const mine = JSON.parse(texts[seat]);
   const rate = Number.isFinite(deps.recordSpot) ? deps.recordSpot : RECORD_SPOT;
   const spot = (deps.rand ? deps.rand() : Math.random)() < rate;
-  let end = null, failed = [], checked = false, heroesOf = mine.heroes, unfinished = false;
-  if(texts[1 - seat] != null && texts[1 - seat] === texts[seat] && !spot && recordAnchored(mine, row) && recEnd(mine.end)) end = recEnd(mine.end);
-  else {
-    checked = true;
-    const texts1 = [...new Set(texts.filter(t => t != null))];
-    /* a FULL record unfinished is a liar (its phone opened both decks, which only happens once the game is over); only a filled half may stop mid-game */
-    const full = new Set(recs.filter(Boolean).map(r => r.text));
-    const outs = texts1.map(t => { try { const o = replayRecord(JSON.parse(t), row, deps); return o.unfinished && full.has(t) ? {ok: false, why: o.why} : o; } catch(e){ return {ok: false, why: String(e && e.message || e)}; } });
-    unfinished = outs.some(o => o.unfinished);
-    failed = [0, 1].filter(s => texts[s] != null && (o => !o.ok && !o.unfinished)(outs[texts1.indexOf(texts[s])]));
-    const good = outs.filter(o => o.ok).map(o => o.end);
-    end = !unfinished && good.length && good.every(e => e.winner === good[0].winner && e.how === good[0].how) ? good[0] : null;
-    if(end) heroesOf = JSON.parse(texts1[outs.findIndex(o => o.ok)]).heroes;
-    if(failed.length) try { if(deps.log) deps.log(new Error("lean record failed its replay on " + id + ": seat " + failed.join(",") + " — " + outs.filter(o => !o.ok && !o.unfinished).map(o => o.why).join("; "))); } catch(_){}
+  const tell = cls[0] || cls[1] ? poke(0, 1) : poke();
+  if(texts[1 - seat] != null && texts[1 - seat] === texts[seat] && !spot && recordAnchored(mine, row) && recEnd(mine.end)) return leanResult(id, row, got, deps, recEnd(mine.end), now, {checked: false, failed: []}, tell);
+  return then(verdict(id, row, texts, deps), v => {
+    if(!v.stands) return leanResult(id, row, got, deps, v.end || null, now, {checked: true, failed: v.failed}, tell);
+    row.court = Court.standAt(row.court, v.stands); row.halves = [null, null];
+    return save(id, row, got.version, deps, tell, [], {...leanPub(row), ...Court.courtSays(row.court, seat, now, judgeT(deps), 0)});
+  });
+}
+/* THE VERDICT (the header above): -> {end, failed} | {stands: {n, c, on}, failed} | {failed}: no result. Async only when a signature has to say who is right. */
+function verdict(id, row, texts, deps){
+  const recs = recsOf(row), court = Court.courtOf(row.court), rec = texts.map(t => t == null ? null : JSON.parse(t)), outs = [null, null], why = ["", ""];
+  for(const s of [0, 1]) if(texts[s] != null){
+    if(s === 1 && texts[0] === texts[1]){ outs[1] = outs[0]; why[1] = why[0]; }
+    else { let o; try { o = replayRecord(rec[s], row, deps); } catch(e){ o = {ok: false, why: String(e && e.message || e)}; }
+      why[s] = o.why || ""; outs[s] = o.ok || o.unfinished ? o : null; }
   }
-  return leanResult(id, row, got, deps, end, heroesOf, now, {checked, failed, ...(unfinished ? {unfinished: true} : {})});
+  for(const s of [0, 1]) if(outs[s]){
+    /* a FULL record that stops early is a liar (both decks are opened only once the game is over); so is a half that names an end its log never reaches */
+    if(outs[s].unfinished && (recs[s] || rec[s].end !== undefined)){ outs[s] = null; why[s] = "the record stops before the end it names"; continue; }
+    /* …and so is a seat whose own signed head is not the game its own log makes */
+    const p = court.posts[s], x = p && outs[s].trail[p.at.n];
+    if(p && !recs[s] && (!x || x.c !== p.at.c || x.on !== p.at.on)){ outs[s] = null; why[s] = "its own signed head is not in its log"; }
+  }
+  const failed = [0, 1].filter(s => texts[s] != null && !outs[s]), good = [0, 1].filter(s => outs[s]);
+  if(failed.length) try { if(deps.log) deps.log(new Error("lean record failed its replay on " + id + ": seat " + failed.join(",") + " — " + failed.map(s => why[s]).join("; "))); } catch(_){}
+  if(!good.length) return {failed};
+  const T = s => outs[s].trail, len = s => T(s).length - 1;
+  if(good.length === 1) return outs[good[0]].ok ? {end: outs[good[0]].end, failed} : {end: {winner: good[0], how: "forfeit", turns: court.on === null ? 0 : Court.turnsSeen(court)}, failed};
+  /* a full record beside a half that stopped: the seat that stopped had opened its deck, which it does only once the game is over for it */
+  for(const s of [0, 1]) if(recs[s] && outs[s].ok && outs[1 - s].unfinished) return {end: outs[s].end, failed};
+  const m = Math.min(len(0), len(1)), fork = T(0)[m].c !== T(1)[m].c;
+  const long = len(1) > len(0) ? 1 : 0;
+  const upTo = (s, from, vouched) => {      /* seat s's log, as far as the other seat's own moves in it are vouched for */
+    let n = from; while(n < len(s) && (rec[s].log[n][0] === s || n + 1 <= vouched)) n++;
+    return n === len(s) && outs[s].ok ? {end: outs[s].end, failed} : {stands: {n, c: T(s)[n].c, on: T(s)[n].on}, failed};
+  };
+  if(!fork && len(0) === len(1)) return upTo(long, m, m);
+  if(!fork) return then(vouchedTo(row, long, rec[long], T(long), court), v => upTo(long, m, v));
+  let at = 1; while(T(0)[at].c === T(1)[at].c) at++;
+  return then(vouchedTo(row, 0, rec[0], T(0), court), v0 => then(vouchedTo(row, 1, rec[1], T(1), court), v1 => {
+    if(v0 >= at && v1 >= at) return {failed: [0, 1]};
+    if(v0 >= at || v1 >= at){ const w = v0 >= at ? 0 : 1; return outs[w].ok ? {end: outs[w].end, failed: [1 - w]} : {end: {winner: w, how: "forfeit", turns: Court.turnsSeen(court)}, failed: [1 - w]}; }
+    const mover = T(0)[at - 1].on === 1 ? 1 : 0;
+    return upTo(mover, at - 1, 0);
+  }));
+}
+/* how far the OTHER seat's signatures vouch for seat s's log: the newest head of its own, signed with its key, that this log passes through */
+function vouchedTo(row, s, rec, trail, court){
+  const p = court.posts[s], his = court.posts[1 - s], tag = HD.tagOf({...commitsOf(row), pks: pksOf(row)});
+  const hs = [rec.proof && rec.proof.head, p && p.known, his && his.at].map(h => h ? Court.headFrom(h) : null).filter(h => h && trail[h.n] && trail[h.n].c === h.c).sort((a, b) => b.n - a.n);
+  const next = i => i >= hs.length ? 0 : then(HD.verify(pksOf(row)[1 - s], HD.text(tag, hs[i]), hs[i].g), ok => ok ? hs[i].n : next(i + 1));
+  return next(0);
+}
+/* {op:"call"}: the header above and engine/court.js. A signature is checked, a clock is read, nothing is replayed. */
+function opCall(req, got, deps){
+  const z = leanSeat(req, got); if(z.bad) return z.bad;
+  const {row, seat} = z, id = row.id, now = deps.now ? deps.now() : 0, t = judgeT(deps), c = Court.courtOf(row.court), foe = 1 - seat;
+  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  if(!bothIn(row)) return no("uncommitted");
+  const gone = () => leanResult(id, row, got, deps, {winner: 1 - c.on, how: "forfeit", turns: Math.max(Court.turnsSeen(c), intIn(req.turn, 0, 100000) ? req.turn : 0)}, now, {checked: false, failed: []}, poke(0, 1));
+  const say = (cc, extra) => ({...leanPub(row), ...Court.courtSays(cc, seat, now, t, intIn(req.have, 0, 20000) ? req.have : 0), ...(extra || {})});
+  if(req.at === undefined) return Court.ranOut(c, now, t) ? gone() : {ok: true, version: got.version, ...say(c)};
+  const p = Court.wordOf(req);
+  if(!p) return no("bad-request");
+  const tag = HD.tagOf({...commitsOf(row), pks: pksOf(row)}), pks = pksOf(row), step = p.stepped ? JSON.parse(p.text).step : null;
+  const sigs = [[pks[seat], HD.text(tag, p.at), p.at.g], ...(p.known ? [[pks[foe], HD.text(tag, p.known), p.known.g]] : []), ...(step ? [[pks[seat], HD.stepText(tag, p.at, step), step.g]] : [])];
+  return then(Promise.all(sigs.map(x => HD.verify(...x))), oks => {
+    if(!oks.every(x => x === true)) return no("bad-head");
+    /* too late is too late, unless the CALLER itself says the game went on */
+    if(Court.ranOut(c, now, t) && !(c.on === foe && p.at.n > c.n)) return gone();
+    const r = Court.takeWord(c, seat, p, now, t);
+    if(r.refused) return no(r.refused, say(c));
+    row.court = r.court;
+    return save(id, row, got.version, deps, poke(foe), [], say(r.court, r.early ? {early: r.early} : null));
+  });
 }
 /* the settled game: the result recorded once (Elo), or no result (`disputed`) */
-function leanResult(id, row, got, deps, end, heroesOf, now, audit){
+function leanResult(id, row, got, deps, end, now, audit, pushed){
   row.audit = audit;
-  if(!end){ row.disputed = true; return save(id, row, got.version, deps, [[], []], [], {...pub(row, deps), ...leanPub(row)}); }
+  if(!end){ row.disputed = true; return save(id, row, got.version, deps, pushed, [], {...pub(row, deps), ...leanPub(row)}); }
   if(typeof deps.record !== "function") throw new Error("a ranked table without a way to record its result");
   const owners = ownersOf(row);
   if(typeof owners[0] !== "string" || typeof owners[1] !== "string" || owners[0] === owners[1]) return no("internal");
-  const res = {game: gameId(row), table: id, players: owners.slice(), names: namesOf(row).slice(), heroes: heroesOf.slice(), winner: end.winner, how: end.how,
+  const res = {game: gameId(row), table: id, players: owners.slice(), names: namesOf(row).slice(), heroes: heroesOf(row).slice(), winner: end.winner, how: end.how,
     turns: end.turns, build: row.build || null, started: Number.isInteger(row.created) ? row.created : 0, ended: now};
   return then(deps.record(res), rec => {
     if(!rec || !Array.isArray(rec.ratings) || rec.ratings.length !== 2 || !rec.ratings.every(x => x && intIn(x.from, 0, 100000) && intIn(x.to, 0, 100000))) throw new Error("record answered something that is not a result");
     row.result = {winner: end.winner, how: end.how, turns: end.turns, heroes: res.heroes.slice(), change: rec.ratings.map(x => ({from: x.from, to: x.to}))};
     row.over = true;
-    return save(id, row, got.version, deps, [[], []], [], {...pub(row, deps), ...leanPub(row)});
+    return save(id, row, got.version, deps, pushed, [], {...pub(row, deps), ...leanPub(row)});
   });
 }
 
@@ -1323,7 +1417,7 @@ function serve(req, deps){
   if(req.op === "recovery-redeem") return opRedeemCode(req, deps);
   if(req.op === "report") return opReport(req, deps);
   if(typeof req.table !== "string" || !ID_RE.test(req.table)) return no("bad-request");
-  const fn = req.op === "join" ? join : req.op === "frame" ? frame : req.op === "resync" ? resync : req.op === "claim" ? claim : req.op === "rematch" ? rematch : req.op === "commit" ? opCommit : req.op === "submit" ? opRecord : null;
+  const fn = req.op === "join" ? join : req.op === "frame" ? frame : req.op === "resync" ? resync : req.op === "claim" ? claim : req.op === "rematch" ? rematch : req.op === "commit" ? opCommit : req.op === "submit" ? opRecord : req.op === "call" ? opCall : null;
   if(!fn) return no("bad-request");
   return then(deps.store.get(req.table), got => {
     if(!got || !got.row || got.row.closed === true) return no("no-table");       /* a closed table (S4.4) is gone for both seats */
@@ -1349,5 +1443,5 @@ function handleNow(req, deps){
   return v;
 }
 
-return {handle, handleNow, topic, RECORD_MAX, RECORD_WAIT_MS, RECORD_SPOT, REPORT_MAX, REPORT_NOTE, REPORT_KINDS, REMATCH_MS, CH_REMATCH, SEEK_TTL, SEEK_BEAT, OPEN_CAP, FORFEIT_MS, LADDER_FLOOR, LADDER_CAP, LADDER_RECENT, ROW_V, ROW_V_CASUAL, ROW_V_RANKED, ROW_V_RANKED_4, validateName, nameFold, recoveryNormal, recoveryHash, RECOVERY_DAYS, RECOVERY_CHARS, RECOVERY_LEN};
+return {handle, handleNow, topic, JUDGE_MS: Court.T.TOTAL, RECORD_MAX, RECORD_WAIT_MS, RECORD_SPOT, REPORT_MAX, REPORT_NOTE, REPORT_KINDS, REMATCH_MS, CH_REMATCH, SEEK_TTL, SEEK_BEAT, OPEN_CAP, FORFEIT_MS, LADDER_FLOOR, LADDER_CAP, LADDER_RECENT, ROW_V, ROW_V_CASUAL, ROW_V_RANKED, ROW_V_RANKED_4, validateName, nameFold, recoveryNormal, recoveryHash, RECOVERY_DAYS, RECOVERY_CHARS, RECOVERY_LEN};
 });

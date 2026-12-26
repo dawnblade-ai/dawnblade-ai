@@ -45,6 +45,9 @@ const FN = "table";
    the phone's own channel to this function, the bug-report builder */
 const NOT_NEEDED = new Set(["engine/sparring.js", "engine/local.js", "engine/announce.js", "engine/room.js", "engine/pipe.js", "engine/servertable.js", "engine/report.js"]);
 
+/* …and two the classic page does not load: the signatures of a lean game and the judge's clock (B4) */
+const SERVER_ONLY = ["engine/heads.js", "engine/court.js"];
+
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 
@@ -63,7 +66,7 @@ function cut(){
   const all = pageScripts();
   const poolPath = "data/pool.js";
   if(all.indexOf(poolPath) < 0) throw new Error("index.html does not load data/pool.js");
-  const engine = all.filter(f => f.startsWith("engine/") && !NOT_NEEDED.has(f));
+  const engine = all.filter(f => f.startsWith("engine/") && !NOT_NEEDED.has(f)).concat(SERVER_ONLY);
   for(const must of ["engine/hub.js", "engine/judge.js", "engine/build.js", "engine/cards.js", "engine/wire.js", "engine/sha256.js", "engine/invariants.js", "engine/effects.js", "engine/lobby.js"])
     if(engine.indexOf(must) < 0) throw new Error("the page no longer loads " + must);
   const w = {}; new Function("window", dataScript())(w);
@@ -162,4 +165,4 @@ function main(argv){
   return 0;
 }
 if(require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = {cut, pageScripts, dataScript, NOT_NEEDED, FN};
+module.exports = {SERVER_ONLY, cut, pageScripts, dataScript, NOT_NEEDED, FN};

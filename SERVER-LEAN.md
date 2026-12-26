@@ -141,7 +141,11 @@ never commits/records = forfeit (the claim path); heroes in a lone record are it
 `dispose()` before the foe connects; a reload loses `deckSeed`; invocations and replay CPU measured on the real edge.
 
 
-## A silent foe forfeits (v7.94, handoff 63 item A3)
+## A silent foe forfeits (v7.94, handoff 63 item A3; since v9.31 the judge's clock)
+
+**v9.31 (B4):** a phone that goes quiet in the middle is timed by `{op:"call"}` and signed heads, 2:00 a game, with no replay; `claim` is for a deck
+never opened and for two stories that cannot both be true, and a game in the middle now has a verdict instead of a dispute; the heroes are bound at
+`commit`. The reference is `engine/court.js` and `docs/MULTIPLAYER.md` "B4 as built". What follows is how it was before.
 
 `{op:"claim", table, seat, key, record, turns?}` on a lean table takes the seat's HALF record (`lobby.js leanRecord {half}`: its log, its own
 deck seed — it must open the stored commitment; the server never shows a half). The page posts it when the foe never opens its deck

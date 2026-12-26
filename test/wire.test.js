@@ -479,7 +479,7 @@ test("every engine module is loaded by index.html, or declared headless", () => 
      that nothing else provides. Only the script tag went. */
   /* `referee` (HIDDEN HANDS H2) was headless for one increment, until
      net.js's referee mode drove it; it moved to sync.test's MODULES then. */
-  const HEADLESS = ["actions", "pipe", "heads"];   /* `heads` (B3): the signatures of a lean game, which only play.html plays */   /* `pipe` (B2b): a friends' game on play.html; the classic page has the direct line only */
+  const HEADLESS = ["actions", "pipe", "heads", "court"];   /* `court` (B4): the judge's clock, which only the server runs */   /* `heads` (B3): the signatures of a lean game, which only play.html plays */   /* `pipe` (B2b): a friends' game on play.html; the classic page has the direct line only */
   const dir = path.join(__dirname, "..", "engine");
   const mods = fs.readdirSync(dir).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3));
   const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");

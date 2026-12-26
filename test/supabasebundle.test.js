@@ -29,7 +29,7 @@ test("the cut is deterministic and its build line is the page's own DawnLobby.bu
 test("what is loaded: the engine in the page's own order, straight copies; the AI seat, the local table and the page's own channel are left out", () => {
   const m = B.cut(), page = B.pageScripts().filter(f => f.startsWith("engine/"));
   const loaded = m.manifest.loaded;
-  assert.deepEqual(loaded.filter(f => f.startsWith("engine/")), page.filter(f => !B.NOT_NEEDED.has(f)), "page order, minus the unneeded");
+  assert.deepEqual(loaded.filter(f => f.startsWith("engine/")), page.filter(f => !B.NOT_NEEDED.has(f)).concat(["engine/heads.js", "engine/court.js"]), "page order, minus the unneeded, then the two only a lean game's judge needs");
   for(const f of B.NOT_NEEDED) assert.ok(!loaded.includes(f), f + " is not loaded by the function");
   for(const f of loaded.filter(f => f.startsWith("engine/") || f === "server/referee.js"))
     assert.equal(m.out["supabase/functions/table/src/" + f], fs.readFileSync(path.join(ROOT, f), "utf8"), f + " is a straight copy");

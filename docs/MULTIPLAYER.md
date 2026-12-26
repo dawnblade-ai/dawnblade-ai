@@ -261,7 +261,8 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B2 ✅ v9.25 | **A game survives a phone call:** saved lean games, both phones redial | friends' tables stop dying | opus · high |
 | B2b ✅ v9.26 | **The second pipe:** the same frames over the server's broadcast channel when the direct link will not form | two phones on networks that cannot reach each other play too | opus · high |
 | B3 ✅ v9.28 | **Signed heads and the clock on the wire** (WIRE_V, LOBBY_V, the record) | a game that stopped in the middle can be judged | opus · high |
-| B4 | **The judge's clock:** `call` and `here`, heroes at `commit`, settling a split | silence has a price; honest games pay nothing | opus · high |
+| B4 ✅ v9.31 | **The judge's clock:** `call`, heroes at `commit`, settling a split | silence has a price; honest games pay nothing | opus · high |
+| B4b | **A ranked table plays to the clock:** rope and 15 minutes on for two people (B1's rules, B5's drawing, both seats), what the judge says in words, the second pipe and the kept game for ranked | a timed game between two people is whole | opus · high |
 | B5 ✅ v9.29 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
 | B6 | **Open tables**, and waiting that never stops play | one person online has a good evening | opus · high |
 | LB | look-back over B1 to B6 | | opus · medium |
@@ -305,6 +306,18 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 - **B2's trust gap is closed.** A restored host takes back its own moves only as far as its own signature vouches; an unsigned one is cut on both phones and play goes on. A host that "forgets" a move it signed is not followed: the friend's phone stops there.
 - **A page without WebCrypto** plays a friends' game unsigned, on the old trust; a ranked table refuses it.
 - **Not yet enforced, for B4:** nothing refuses a move played after its rope and candles are gone, or a third default that does not end the game; the ranked table does not yet insist on its own clock options; the server stores the keys but checks no signature (`DawnHeads.verify` and `text` need neither private key; `engine/heads.js` joins the bundle in B4).
+
+**B4 as built (v9.31)** (`engine/court.js`, its header is the reference; `server/referee.js` `opCall`, `leanClaim`, `verdict`; `net.js` `stand`, `hear`; `ui/settle.js` `watch`; `test/leanjudge.test.js`, `test/ui-leanranked.test.js`; in Deno: `tools/supabase-rehearse.js`). Where it departs from section 2, **CEO default, user may overrule**:
+- **2:00 of silence in the whole game** is one number, `court.js` `T.TOTAL`. Silence on question 1 meant the default. The refereed table keeps 7:30 (`FORFEIT_MS`).
+- **`call` and `here` are one op.** A phone shows its WORD: its signed head, the other's newest signature, the moves the other has not signed for, and its own next step when the other has not taken it. The server checks signatures and the chain, reads a clock, replays nothing. The other seat is poked on its own channel (no contents) and asks.
+- **A HOLE IN 2.6, CLOSED: "a false alarm costs the called phone a second" was untrue.** "I am here" alone did not stop the clock, so five calls made the moment a player began to think would have eaten their two minutes inside their own rope. A called phone now says how much of its time is left (165 s at most, once per position, 15 minutes a game) and none of that is charged.
+- **A second one: cutting the line won the game.** A lean move needs both phones, so a player whose foe hung up could not move and would have "gone silent". A phone in that spot shows its signed STEP, and then the other owes the answer. `hear` finishes the step with this phone's own reveals, so a game whose line stays cut goes on through the judge (drilled).
+- **Five calls a seat, 40 s apart; after that ten minutes apart,** not refused: a cap would have let a phone stall for ever once it was used up.
+- **Two stories** (a head that does not fit the other's, or a move the page cannot play): both pages send their half record by themselves, and the server replays both. False: loses. Both true: the longer game, but a move by the shorter phone's seat counts only as far as that phone's signature vouches for it. A game still going has a place where it `stands`, and goes on from there. Two such verdicts a seat.
+- **A lone half** waits 2:00 only when the other seat has signed that the game is over, else 2:00 and a whole rope with both candles (4:45): that player may be asleep through the foe's turn, owing nothing.
+- **Requests:** none in an honest game (drilled), beyond one silent look when a single decision runs past 90 s; three for a call that is answered.
+- **At a table without a rope** (every table today) an awake phone always says 165 s, so a thinking player has about 7:40 on one decision, a silent one 2:57 and 2:00.
+- **Not yet, B4b's:** the ranked table insisting on its own clock options; a move played after its rope and candles are gone; a third default that does not end the game; the pipe, the redial and the kept game at a ranked table; words on the screen (`emit({t: "judge"})` says who is timed); the pictures against the clock (B5's question below).
 
 **B5 as built (v9.29)** (`ui/rope.js`, its header is the reference; `ui/rope.css`; `test/rope.test.js`; the real page: `tools/ui-rope-drive.js`). Where it says more than section 2, **CEO default, user may overrule**:
 - **Off until switched on** (Menu, "Practice clock"); it starts with the next game. Practice matches and the Circuit are timed; the Tutorial, a second try and today's challenge never are, and neither is a table with a person (B4).

@@ -15639,3 +15639,13 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **Centred is only right when nothing else is there.** The big card of a play covered the plate's words by 28 px on every phone from 390 up, for about 2 s a play, and no drive asked. A probe that samples a whole game every 60 ms and counts overlaps found it at once: 320 to 363 samples before, 2 to 39 after (cards in flight).
 - **The pair's place was the answer already:** the card stands where it stood when a pitched card lies beside it, so one place serves both.
 - **An outside screen is a list of hypotheses.** Gemini's eight boards came with p values from the seeds that chose them; on 48 fresh seeds per turn order and pilot, two of eight held (Bravo, z 4.3 and 3.1; Kayo, 2.7 and 2.6), one came close (Dorinthea with Nullrune Robe, 2.4 and 2.1) and five were noise. `--from-matchups --add` puts a small run beside the file's slots; without it the run replaces them all.
+
+## v9.31: a clock that only one side can start is a weapon (B4)
+
+The design said a false call "costs the called phone a second" and that "I am here" must not stop the clock. Each sentence is right alone; together they
+let a phone call the judge the moment its foe began to think and burn the foe's two minutes inside the foe's own rope, five calls at 24 s each. And a lean
+move needs both phones (`rv`), so hanging up on a player who is to move made THEM the silent one. Rules that came out of it: (1) before building a penalty,
+play the cheater's best game against it with both players' numbers written down; (2) whoever can start a clock must not gain by starting it early: the called
+side's own claim is believed once and bounded, not ignored; (3) "who owes the next word" is not "whose turn it is" in a protocol where a move takes two;
+(4) a cap that protects the server must slow, never refuse, or the last use of it is a licence; (5) a verdict without the other side's signature is one
+phone's story and must wait as long as an honest sleeper could need.

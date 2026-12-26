@@ -89,6 +89,7 @@ that game is best (it carries the game's replay); a line number in chat works to
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **When a phone goes quiet in a ranked game (v9.31, 2026-12-26; ranked is not open yet)** — you once chose 7:30. It is now two minutes, on top of the player's own time (75 seconds and two candles of 45), because that own time did not exist then. A player who is there and only thinking never pays any of the two minutes. A phone that cuts the line gains nothing. Say so if you want another number: it is one line.
 - **The practice clock (v9.29, 2026-12-26)** — off until you switch it on. The computer is not timed and only your minutes are shown. Your time starts when the table has finished telling what happened, and stands still while the menu, the notepad or a tip is open. Today's challenge has no clock, so everybody plays it on the same terms. The numbers (75, 45, 30 seconds, two candles of 45) wait for what you say in line 71. CEO default, you may overrule.
 - **Multiplayer, on paper (2026-12-25, nothing built yet)** — the line that lights your side burns like a rope in the last 15 seconds. Two candles of 45 seconds stand behind it before the game plays anything for you. Only games between people have it.
   Ranked becomes the hero draft. While you wait for somebody, you play the computer. The full plan is `docs/MULTIPLAYER.md`; its five questions each have an answer already, so you only speak up if you disagree.

@@ -95,6 +95,7 @@ function makeIsolate(o){
   for(const f of pageScripts()) run(fs.readFileSync(path.join(ROOT, f), "utf8"), f);
   run(TABLE_OBJECT, "table-object.js");
   /* the hosted referee (SERVER S1) is not a page script: a plain script after them */
+  for(const f of require("../../tools/supabase-bundle.js").SERVER_ONLY) run(fs.readFileSync(path.join(ROOT, f), "utf8"), f);
   run(fs.readFileSync(path.join(ROOT, SERVER_SCRIPT), "utf8"), SERVER_SCRIPT);
   return {ctx, run, TableObject: sb.TableObject, runtime: sb.__runtime, scripts: pageScripts(),
           server: sb.DawnServer, deal: sb.__deal, serverScripts: [SERVER_SCRIPT]};

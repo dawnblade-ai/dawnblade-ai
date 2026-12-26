@@ -139,6 +139,7 @@ async function rehearse(label, entry, deno, uid0){
     await forfeitPhase(label, base, stub, log, world, build, uid0);
     await identityPhase(label, base, stub, log);
     await ladderPhase(label, base, stub, log);
+    await judgePhase(label, base, stub, log, build);
   } finally { child.kill(); await stub.close(); }
 }
 
@@ -186,6 +187,35 @@ async function rankedPhase(label, base, stub, log, world, build, uid0){
   row([SUB_A, SUB_B, SUB_N, tokA, tokB, tokN, ...players].every(x => all.indexOf(x) < 0), label + ": ranked: no token, provider user id or player id in any answer or broadcast of the ranked game");
   row(stub.stats.bad.length === 0, label + ": ranked: the stub saw no malformed call (rating_get / result_record args)", stub.stats.bad.slice(0, 3).join("; "));
   RA.ch.close(); RB.ch.close();
+}
+
+/* B4: the judge's clock of a LEAN ranked table (server/referee.js opCall, engine/court.js, engine/heads.js): two phones' real signatures, checked by the Deno runtime's own
+   WebCrypto; a word that does not fit refused; a silence aged in the stub's store; the verdict on two halves. The phones are the drills' (test/helpers/leanreturn.js). */
+async function judgePhase(label, base, stub, log, build){
+  const H = require("../engine/heads.js"), L = require("../engine/lobby.js"), {table} = require("../test/helpers/leanreturn.js"), J = require("../engine/judge.js");
+  const go = async b => (await fetch(base + "/functions/v1/table", {method: "POST", headers: {apikey: "sb_publishable_rehearsal", "content-type": "application/json"}, body: JSON.stringify(b)})).json();
+  const toks = ["sub-jd-aaaa-1111", "sub-jd-bbbb-2222"].map(x => stub.issueUser(x)), k = [await H.mint(), await H.mint()], errs = log.length;
+  for(const i of [0, 1]) await go({op: "me", identity: {token: toks[i]}, name: "Judge " + "AB"[i]});
+  require("../test/helpers/leanplay.js").ASK = true;
+  const sit = async () => {
+    const T = table(["enigma", "azalea"], {pks: k.map(x => x.pk), heads: (lob, s) => H.of(lob, s, k[s])}), keys = [], at = (await go({op: "create", identity: {token: toks[0]}, ranked: true, lean: true})).table;
+    for(const tok of toks){ const a = await go({op: "join", table: at, identity: {token: tok}}); keys[a.seat] = a.frames.find(f => f.ch === "judge" && f.key).key; }
+    for(const seat of [0, 1]) await go({op: "commit", table: at, seat, key: keys[seat], heroes: T.lob.heroes, deckC: T.lob.deckCs[seat], pk: T.lob.pks[seat], ...(seat ? {} : {seedC: T.lob.seedC})});
+    for(let i = 0; i < 30; i++){ T.step(); T.pump(-1); await new Promise(r => setTimeout(r, 2)); T.pump(-1); }
+    const foe = J.waitingOn(T.truth()), me = 1 - foe, req = async (seat, x) => go({op: "call", table: at, seat, key: keys[seat], ...JSON.parse(JSON.stringify(await T.ss[seat].stand())), ...x});
+    return {T, keys, at, foe, me, req};
+  };
+  const a = await sit(), st = await a.T.ss[a.me].stand();
+  const bad = await a.req(a.me, {at: {...st.at, on: a.me}, call: true}), called = await a.req(a.me, {call: true});
+  row(bad.refused === "bad-head" && called.ok === true && called.court && called.court.on === a.foe && called.court.left === 120000, label + ": judge: a real signature passes in this runtime, a bent head does not, and the silence is timed", JSON.stringify([bad.refused, called.refused, called.court]));
+  row(stub.broadcasts.some(b => b.topic.startsWith("table:" + a.at) && JSON.stringify(b).indexOf('"court"') >= 0), label + ": judge: the silent phone is told to look");
+  const e = stub.rows.get(a.at), r = JSON.parse(e.json); r.court.at -= 121000; e.json = JSON.stringify(r);
+  const lost = await go({op: "call", table: a.at, seat: a.me, key: a.keys[a.me]});
+  row(lost.ok === true && lost.result && lost.result.how === "forfeit" && lost.result.winner === a.me, label + ": judge: two minutes of silence lose the game, recorded once", JSON.stringify([lost.refused, lost.result]));
+  const b = await sit(), t0 = Date.now(), half = s => { const x = b.T.ss[s]; return go({op: "claim", table: b.at, seat: s, key: b.keys[s], record: {...L.leanRecord({...b.T.lob, builds: [build, build], deckRs: [null, null]}, x.log(), {half: s, deckSeed: b.T.deckSeeds[s], proof: x.proof()})}}); };
+  await half(0); const v = await half(1);
+  row(v.ok === true && !!v.stands && v.stands.n === b.T.ss[0].seq() && v.stands.on === b.foe && !v.result, label + ": judge: two halves are replayed here in " + (Date.now() - t0) + " ms, and a game in the middle has no result", JSON.stringify([v.refused, v.stands, v.disputed, v.audit]));
+  row(log.slice(errs).filter(x => /error/i.test(String(x))).length === 0, label + ": judge: the function logged no error", log.slice(errs, errs + 2).join(" ").slice(0, 200));
 }
 
 /* S5.2: the forfeit clock, close-as-concession and the recovery rule, through the real function. REAL time cannot be waited for (the limit is five

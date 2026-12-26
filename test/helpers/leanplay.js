@@ -36,7 +36,7 @@ function negotiate(keys, o){
   return {s, deckSeeds: [d0.deckSeed, d1.deckSeed]};
 }
 const deal = spec => { const m = B.buildMatch(spec, opts());
-  return J.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed}); };
+  return J.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, ...(module.exports.ASK ? {askPitch: [true, true]} : {})}); };   /* ASK: as a page and the server deal it, the pitch order a question (tools/supabase-rehearse.js) */
 /* the auditor's whole game, as a phone builds it once both seeds are open */
 const truthOf = (lob, deckSeeds) => ({...deal(L.matchSpec(lob, {deckSeeds})), lean: true});
 const audit = (lob, deckSeeds, log, mine) => N.auditLean({truth: truthOf(lob, deckSeeds), log, reduce: J.reduce, common: V.common,
