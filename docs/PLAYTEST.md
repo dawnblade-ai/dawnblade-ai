@@ -88,6 +88,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - Closing the page and coming back gives the open decision a full rope again; the minutes already used stay used.
 - While a card is read, a sheet or another page is open, the cord lies under the life bar instead of in the middle.
 
+**The big card of a play (v9.32)**
+- While it is shown (about two and a half seconds) the phase label and the notice at the foot of the table are hidden on purpose, and both come back with the table.
+
 **The first visit (v9.22)**
 - A first visit's title differs on purpose: two lines that say what this is, "What is this?" where the Circuit's link goes later, and "Have a save?" where the player ID goes later. Test it from a private tab.
 - A friend's link is `play.html?join=CODE#k=<a long key>` (v9.26): send it whole. "Joining your friend" may stand for up to 20 seconds: the direct way is tried first, then the server's channel. A link to a table nobody has open ends on "Could not reach the other phone" after about 8 seconds: that is right, the host's page must be open.

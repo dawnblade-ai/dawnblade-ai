@@ -1234,7 +1234,8 @@ async function runStates2(pw, browser, engine, vp, opts){
       const how = await P.evaluate(advanceTo(`(st, v, J) => st.step === "reaction" && v.pend && v.attacker === 0 && v.sides[1].blockH.length > 0 && J.waitingOn(st) === 0`));
       if(how !== "ok") res.diffs.push("T7: not reached in this deal (" + how + ")");
       else {
-        await P.waitForTimeout(150);
+        /* the turn was played in one breath: the big cards of it are still being shown, and the phase pill waits for them (J264) */
+        await P.waitForFunction(() => { const n = performance.now(); if(document.querySelector(".an-scrim.live")) window.__quiet = n; return n - (window.__quiet = window.__quiet || n) > 700; }, null, { timeout: 25000 }).catch(() => {});
         { const t = (await P.locator('[data-b="pill"]').innerText()).trim(), ga = await P.locator(".centre .atk:not(.anchor)").count() > 0;   /* beside a card in the stage the pill is one word (table.css .stp); the space is a no-break one */
           ask(ga ? /^reaction$/i.test(t) : /^reaction\s+step$/i.test(t), "T7: the pill does not say Reaction step (" + t + (ga ? ", beside a card" : "") + ")"); }
         ask(await P.locator(".wall .cd").count() >= 1, "T7: their blocker is not in the wall");
@@ -1247,7 +1248,7 @@ async function runStates2(pw, browser, engine, vp, opts){
         ask(eq.shown === eq.want, `T7: HIT FOR ${eq.shown} != ${eq.want}`);
         /* the wall's WIDTH follows how many blockers stand in it (the mockup's one card; this deal's equipment joins it since v7.28): its x, y and height are compared */
         /* the pill's WIDTH is its word's: "Reaction" beside a card since v9.21, "Reaction step" in the mockup (the word is asked above) */
-        await cmp("T7", "table-7-reaction.html", { part: { wall: "xyh", pill: "xyh" }, only: [...BASE, "pill", "attack", "wall", "blocker", "hit", "eq", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
+        await cmp("T7", "table-7-reaction.html", { part: { wall: "xyh", pill: vp[0] < 380 ? "yh" : "xyh" }   /* on a short phone it stands at the right, so the shorter word begins later */, only: [...BASE, "pill", "attack", "wall", "blocker", "hit", "eq", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
           skip: { stack: "no opponent instant is on the stack in this deal's reaction step (the rail renders when one is)", "stack-card": "same" } });
       }
     }
