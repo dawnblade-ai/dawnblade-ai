@@ -114,7 +114,7 @@ finder=root.DawnUIFlow.findOpponent({
 
 seek:q=> ST.seek(door,{...q,ranked,...(lean?{lean:true}:{})}),
 
-open:(table,matched)=> S.openNetworked({how:lean?"lean-join":"server-join",code:table,hero,manual:MANUAL,...door,...(lean?peerSeam():{}),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),tune:{pollMs:20000,fallbackMs:2000}},root).start(),
+open:(table,matched)=> S.openNetworked({how:lean?"lean-join":"server-join",code:table,hero,manual:MANUAL,...door,...(lean?peerSeam():{}),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),...(lean?{line:()=> root.DawnUIFriend.pipe(root)}:{}),tune:{pollMs:20000,fallbackMs:2000}},root).start(),
 setTimer:(f,ms)=> setTimeout(f,ms),clearTimer:h=> clearTimeout(h)
 },hooks);
 }
@@ -202,7 +202,6 @@ const st=useState({over:p.ended?p.ended.over:null,think:false}),live=st[0],setLi
 const dr=useState(false),dropped=dr[0],setDropped=dr[1];
 
 const lk=useState(null),link=lk[0],setLink=lk[1];
-const rc=useState({busy:false,note:null}),reco=rc[0],setReco=rc[1];
 const ask=useState(null),asking=ask[0],setAsking=ask[1];
 const rk=useState(p.ended?p.ended.saved:null),rec=rk[0],setRec=rk[1],recorded=useRef(!!p.ended),cancelRec=useRef(null);
 const ctx=p.ctx||null,CP=root.DawnUICircuitPlay;
@@ -283,7 +282,7 @@ tipsNow();
 timer.current=setTimeout(()=>{if(!s.state().over&&s.holder()===1 - s.seat)setLive(x=>({...x,think:true}));},600);
 });
 
-const gone=()=> K.netStage(s)==="drop"&&!(s.timer&&s.timer.two);
+const gone=()=> K.netStage(s)==="drop"&&!(s.timer&&s.timer.two&&!s.stuck());
 const off3=s.onPhase?s.onPhase(()=> setDropped(gone())):null;
 const look=()=>{setDropped(gone());setLink(s.link?s.link():null);};
 const poll=s.networked?setInterval(look,500):null;
@@ -317,16 +316,9 @@ const clockLine=(p.ended&&p.ended.clk)||(live.over&&s.timer?s.timer.line():null)
 const exit=to=>{p.onExit(to);},homeOf=res=>({ctx,rec:(p.ended&&p.ended.rec)||s.replay(),res,over:live.over,conceded:conceded.current,clk:clockLine,saved:rec,steady:!s.pick.search,pad:pad.current,tries:(p.ended&&p.ended.tries)||{}});
 
 
-
 const srvLive=!!(s.networked&&s.server&&!live.over);
 const linkGone=srvLive&&link==="closed";
 const linkBad=srvLive&&!linkGone&&(link==="reconnecting"||link==="unavailable");
-const canRe=!!(s.networked&&!s.server&&s.canRejoin&&s.canRejoin());
-const reconnect=()=>{
-setReco({busy:true,note:null});
-s.rejoin().then(()=>{s.dropped=false;setDropped(false);setReco({busy:false,note:null});},
-e=> setReco({busy:false,note:String((e&&e.message)||e)}));
-};
 
 const kind=K.rematchKind(s);
 const rematch=()=>{
@@ -351,11 +343,7 @@ return html`<div class=${"tablewrap" +(over.menu?" mopen":"")} style="display:co
       ${live.think&&!tipK&&!both&&!live.over&&!over.menu&&!over.pad?html`<${K.Thinking} name=${names[1]}/>`:null}
       ${linkGone?html`<${K.Waiting} v="quiet" busy=${false} title="The table closed" text="The table or this phone's seat at it is gone. Nothing more can be played here." leaveLabel="Back to the title" onLeave=${()=> exit({screen:"f1"})}/>`
 :linkBad?html`<${K.Waiting} v="quiet" title="Your connection dropped" busyLabel="Reconnecting" text="The table is holding your seat. What you do now waits on this phone and goes through the moment the table answers. If it does not come back, leave for now: your table is offered again from the title." leaveLabel="Leave for now" onLeave=${()=> exit({screen:"f1"})}/>`
-:dropped&&!live.over?(canRe
-?html`<${K.Waiting} v="quiet" title="Connection lost" busyLabel=${reco.busy?"Reconnecting":"Waiting"} busy=${reco.busy}
-              text=${reco.note?"Could not reconnect: " + reco.note + " Try again, or leave the table.":"This phone lost its link to " + names[1]+ "'s phone. Reconnect to pick the game up where it stands, if their phone is still at the table."}
-              onRetry=${reconnect} retrying=${reco.busy} retryLabel=${reco.note?"Try again":"Reconnect"} onLeave=${()=> exit({screen:"f1"})}/>`
-:s.kept&&s.kept()?html`<${root.DawnUIFriend.Gone} name=${names[1]} why=${s.stuck()} onLeave=${()=> exit({screen:"f1"})}/>`
+:dropped&&!live.over?(s.kept&&s.kept()?html`<${root.DawnUIFriend.Gone} name=${names[1]} why=${s.stuck()} onLeave=${()=> exit({screen:"f1"})}/>`
 :html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${()=> exit({screen:"f1"})}/>`):null}
       ${live.over?html`<${K.Result} key="result" director=${dir()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} heroes=${s.heroKeys?[s.heroKeys[me],s.heroKeys[1 - me]]:null} how=${live.over.how} conceded=${conceded.current} clock=${clockLine} saved=${rec} back=${!!p.ended} beside=${ag?ag.home.pad:null} fork=${ag?ag.d.turn:null}
         rematchLabel=${kind==="none"?"New table":asking?"Asking " + names[1]+ "…":"Rematch"} rematchBusy=${!!asking}
@@ -453,7 +441,8 @@ const stage=s.net||s.netErr?K.netStage(s.net,s.netErr):null;
 const dealt=!!(s.net&&s.net.state&&s.net.state());
 useEffect(()=>{
 if(s.screen==="f9"&&s.kind==="rejoin"){
-if(stage==="play"&&dealt)nav({screen:"table",session:s.net,game:s.game + 1});
+
+if((stage==="play"||(stage==="drop"&&s.rj&&s.rj.friend))&&dealt)nav({screen:"table",session:s.net,game:s.game + 1});
 if(stage==="end"&&s.net)s.net.forget();
 return;
 }
@@ -463,7 +452,7 @@ if(s.screen==="f9"&&stage==="play")nav({screen:"f4",mode:"hero"});
 },[stage,s.screen,dealt]);
 
 
-const roomKit=()=>{const gen=++rejoinGen;return{nav,bump,key:s.key,peer:peerSeam(),manual:MANUAL,still:()=> gen===rejoinGen};};
+const roomKit=()=>{const gen=++rejoinGen;return{nav,bump,key:s.key,peer:peerSeam(),door:serverDoor,manual:MANUAL,still:()=> gen===rejoinGen};};
 const openRoom=(hero,how,code0)=> FR.table(roomKit(),hero,how,code0);
 const backTo=o=> FR.table(roomKit(),o.hero,o.seat===0?"room-host":"room-guest",o.code,o);
 const openServer=(hero,ranked)=>{
@@ -599,7 +588,7 @@ break;
 case "f9":if(s.kind==="rejoin"){
 const code=(s.rj&&s.rj.code)||"",W={title:"Back to your table",text:"Reaching table " + code + "…"};
 let w=W,again=null;
-if(s.netErr&&s.rj&&s.rj.friend){w=FR.refused(s.netErr.why,code);if(w.again)again=()=> backTo(s.rj.friend);}
+if(s.netErr&&s.rj&&s.rj.friend){w=FR.refused(s.netErr.why,code,!!s.rj.friend.srv);if(w.again)again=()=> backTo(s.rj.friend);}
 else if(s.netErr){w=rejoinWords(s.netErr.why,code);if(w.again)again=()=> rejoin({code,role:s.rj&&s.rj.role});}
 else if(stage==="end")w={title:"That game is over",text:"Table " + code + " finished while you were away. Nothing is waiting for you there.",dim:true};
 else if(stage==="fail"||stage==="drop")w={title:"The table closed",text:"Table " + code + " closed before the game came back.",dim:true};

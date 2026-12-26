@@ -321,7 +321,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B3 ✅ v9.28 | **Signed heads and the clock on the wire** (WIRE_V, LOBBY_V, the record) | a game that stopped in the middle can be judged | opus · high |
 | B4 ✅ v9.31 | **The judge's clock:** `call`, heroes at `commit`, settling a split | silence has a price; honest games pay nothing | opus · high |
 | B4b ✅ v9.32 | **A ranked table plays to the clock:** rope and 15 minutes on for two people (B1's rules, B5's drawing, both seats), what the judge says in words | a timed game between two people is whole | opus · high |
-| B4c | **The ranked line:** the redial, the second pipe and the kept game (B2, B2b) at a ranked table too | a ranked game survives a phone call | opus · high |
+| B4c ✅ v9.36 | **The ranked line:** the redial, the second pipe and the kept game (B2, B2b) at a ranked table too | a ranked game survives a phone call | opus · high |
 | B5 ✅ v9.29 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
 | B6a | **The table's rules:** one rule sheet in the lobby, the clock and the record; life, heroes, sideboards, who starts, rope, match clock (LOBBY_V, RECORD_V, both phones) | a friends' table can play by its own rules | opus · high |
 | B6b | **The two doors, and the Pub:** Create, Join, the list, waiting that never stops play | one person online has a good evening | opus · high |
@@ -390,6 +390,18 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 - **The judge in words** (`Bench`): the line is down (after 2.5 s) · the judge is timing them, with the time (after 3 s, so a mere lag says nothing) · the judge is timing YOU (at once) · the two phones do not agree. It covers no button and stops no finger. No "leave" on it: the Menu's concede is the way out. The old "Waiting for" panel no longer covers a ranked table, because moves go through the judge while the line is cut.
 - **The board ends when the judge ends the game,** also on the phone that came back too late: "Your phone was quiet for too long". A game nobody can settle says NO RESULT.
 - **A phone whose own replay fails says so with its record** (`check`), and the server then always replays. Both phones write down the same log, so without that word nine in ten games with a false default in them would have been settled unread. Such a game is `disputed`: no rating moves and nobody is named, since both signed that log. Naming the seat that broke the clock is open work.
+
+**B4c as built (v9.36)** (`ui/line.js`, the line of both kinds of two-phone table; `ui/settle.js` `lone`; `net.js` `alone`; `test/leanline.test.js`; two real pages: `tools/ui-ranked-drive.js`). **CEO default, user may overrule**:
+- **The line comes back by itself**, direct or over the second pipe, as a friend's does (B2, B2b). Nothing ever covers a ranked table meanwhile: moves go through the judge, and the clock runs.
+- **The key of a ranked pair's second pipe comes from the server**: made with the table, handed only to a seat that joins it, used until the game is dealt; after that the two decks' own seal (`lineKeys`). A friend's comes in the link instead.
+- **The kept game** has a slot of its own (`…friend.ranked`), beside a friend's. It holds the seat's key at the server too, so a page that comes back claims its chair without signing in. Never in a backup. The title offers it before a friend's: its clock is running. It stands until the SERVER has settled the game, so a page that died on the last move still opens its deck.
+- **The chair before the board.** A page that comes back asks the judge first. A game that ended while it was away opens on its result, with the rating's move, and is never dealt as if it went on.
+- **Away costs what it would have cost awake:** the rope and candles of the open decision, at most one default, the minutes. The judge's own 2:00 of silence is what loses a game.
+- **When a page that came back may play with no line:** its phone may have lost its last moves, and playing one of them again differently would be two signed stories. So it waits 25 s, telling the judge where it stands (which pokes the other phone); at once if the judge is timing that very move. A page whose line merely dropped waits 3 s; one with a line that answers and never lets it move, 10 s, and the third time in one move it stops listening to that line. A page told that moves of its own are missing waits for the line however long that is.
+- **With the line down a step is shown to the judge after 3 s**, not 15; the other player's clock still starts at 15.
+- **Two builds at one table** (an update landed between a page's two lives) play on through the judge instead of stopping.
+- **One game, one window:** a second window takes the game, and the first lets go of the server as well.
+- **Known limits:** a page lost before the game is dealt still loses the table. A phone that lost its last writes, with every way to the other phone gone for good, cannot be given its moves back by the judge and loses by silence (neither has been seen).
 
 **B5 as built (v9.29)** (`ui/rope.js`, its header is the reference; `ui/rope.css`; `test/rope.test.js`; the real page: `tools/ui-rope-drive.js`). Where it says more than section 2, **CEO default, user may overrule**:
 - **Off until switched on** (Menu, "Practice clock"); it starts with the next game. Practice matches and the Circuit are timed; the Tutorial, a second try and today's challenge never are, and neither is a table with a person (B4).

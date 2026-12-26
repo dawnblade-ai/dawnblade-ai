@@ -89,7 +89,7 @@ test("the third default is the loss, a match clock at nothing is the loss, and `
 /* ---- a whole ranked game, on the real page session and the real server (test/ui-leanranked.test.js's own table) ---- */
 const S = require("../ui/session.js"), ROPE = require("../ui/rope.js"), PAIR = require("../ui/pair.js"), {loadData} = require("./helpers/extract.js"), G = require("./helpers/judgetable.js"), F = require("./helpers/serverfakes.js");
 const {makeWorld} = require("./helpers/servertransport.js"), {FAST} = require("./helpers/serverphone.js"), {dealLikeThePage} = require("./helpers/pagedeal.js"), {fakePeerLib} = require("./helpers/fakepeer.js");
-const env = {...loadData(), DAWN_POOL: require("../data/pool.js"), DawnUISettle: require("../ui/settle.js"), DawnUIRope: ROPE, DawnUIPair: PAIR};
+const env = {...loadData(), DAWN_POOL: require("../data/pool.js"), DawnUISettle: require("../ui/settle.js"), DawnUILine: require("../ui/line.js"), DawnUIRope: ROPE, DawnUIPair: PAIR};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire",
   DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps", DawnClock: "clock", DawnHeads: "heads"})) env[k] = require("../engine/" + f + ".js");
 const nap = ms => new Promise(r => setTimeout(r, ms));

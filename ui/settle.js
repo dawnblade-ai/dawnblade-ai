@@ -3,13 +3,14 @@
    The game is played phone to phone; the server (server/referee.js "THE LEAN RANKED TABLE") hears five things from each seat, all sent here
    over `srv`, the seat it holds (engine/servertable.js `open({lean})`):
 
-     line({srv, seat, L, K, lob(), sess(), up(), match(), deckSeed(), fault(why), emit(e), tune?}) ->
+     line({srv, seat, L, K, lob(), sess(), up(), back, match(), deckSeed(), fault(why), emit(e), tune?}) ->
        pin(k, then)    this seat's deck commitment and its public key, BEFORE the foe is shown them (`then`)
        verify(then)    the foe's commitments and key as this lobby holds them must be the ones the SERVER holds
        verified()
        record(rec, 0, check)  the record, once both decks are open; asked again until the server has settled the game. `check`: this phone's own replay failed, so the server plays it too
        watch()         THE JUDGE'S CLOCK (B4, engine/court.js), from the first move on: see below
-       claim()         the other phone never opened its deck: this seat's HALF record; the server forfeits a seat that stays silent
+       heard(r)        the judge's answer that a page coming back was given before it had a game to put it to
+     claim()         the other phone never opened its deck: this seat's HALF record; the server forfeits a seat that stays silent
        stop()
 
    WHAT `watch` DOES, and nobody taps anything:
@@ -18,6 +19,9 @@
      the server says the clock runs on THIS phone                                               -> its move at once if it has one, else how much of its time is left
      the server passes on what the other phone has shown                                        -> play it (net.js `hear`), so a cut line stops nobody
      the two games cannot both be right                                                         -> this seat's half record: the server replays both
+     this page came back to its game, or the line will not let it move (B4c, `lone`)            -> its word to the judge, and once the other phone has had its time to say
+                                                                                                   more, it plays on through the judge
+     the line is down (or another build answers it) and this phone has a step out               -> shown after three seconds, not fifteen; the other's clock starts at fifteen
    A dropped line is no reason to call: the rope goes on burning meanwhile. An honest game makes no call at all (drilled). The server says "look" on this
    seat's channel; a phone that may have missed it (its channel is down, or one decision has run long) asks by itself, and so does a page that slept.
    ============================================================ */
@@ -28,7 +32,7 @@
 
 function line(x){
   const {srv, seat, L, fault, emit} = x, foe = 1 - seat;
-  const J = {every: 1000, slack: 10, step: 15000, belt: 90000, blind: 45000, slept: 15000, limit: null, ...(x.tune || {})};
+  const J = {every: 1000, slack: 10, step: 15000, belt: 90000, blind: 45000, slept: 15000, limit: null, soon: 3000, back: 25000, lag: 10000, tell: 5000, ...(x.tune || {})};
   let pinning = false, verifying = false, verified = false, dead = false, recT = null, clmT = null;
   const seedC = () => seat === 0 ? x.lob().seedC : undefined;
 
@@ -101,6 +105,7 @@ function line(x){
 
   /* ---- the judge's clock ---- */
   let done = false, court = null, asking = false, again = false, notBefore = 0, beat = null, offPoke = null, lastBeat = 0, askedAt = 0, stepAt = null, saidLeft = null;
+  let back = !!x.back, idleAt = null, idleUp = false, idles = {n: -1, k: 0}, retold = 0, short = false, shownAt = -1, eager = -1;
   const rest = ms => { notBefore = Math.max(notBefore, Date.now() + ms); };
   function finish(r){ if(done) return; done = true; halt(); emit({t: "record", state: r.disputed ? "disputed" : "settled", claim: true}); }
   function halt(){ if(beat){ clearInterval(beat); beat = null; } if(offPoke){ offPoke(); offPoke = null; } if(clmT){ clearTimeout(clmT); clmT = null; } }
@@ -115,6 +120,7 @@ function line(x){
     try {
       const sess = x.sess(), st = word ? await sess.stand() : null;
       if(dead || done) return;
+      if(st) shownAt = st.at.n;
       const g = sess.state(), r = await srv.call({...(st || {}), ...(st ? word : {}), have: sess.seq(), turn: g && Number.isInteger(g.turn) ? g.turn : 0});
       askedAt = Date.now();
       if(!dead && !done) heard(sess, r);
@@ -131,8 +137,23 @@ function line(x){
     if(claiming){ if(r.claimed && !r.claimed[seat]) claiming = false; else return; }
     const why = r.foe ? sess.hear(r.foe) : null;
     if(why) emit({t: "judge-parted", why});
+    /* the other phone holds moves this page lost: it is never let go to make them again differently, unless the judge has ruled that the game stands here */
+    if(why || r.stands) short = r.stands ? r.stands.n > sess.seq() : true;
     if(!(r.recorded && r.recorded[seat]) && (why || r.parted || (r.claimed && r.claimed[foe]))) return claim(true);
     if(court && court.on === seat) Promise.resolve().then(look);       /* once this answer is put away */
+  }
+  /* A PHONE THAT MAY NOT MOVE. Its session waits for the other phone's word on who is ahead (net.js), and at a ranked table its own clock runs meanwhile. A page that
+     came back tells the judge where it stands (the other phone is poked, and shows what it has beyond that), a second time shortly before the end, and is let go
+     after `back`; at once when the judge is timing this very move, for then nobody holds a later one. With a line that answers and still never lets it be ready: `lag`,
+     and from the third time in one move the line is not listened to. A page told that moves of its own are missing (`short`) waits for the line that brings them. */
+  function lone(sess, now){
+    const st = sess.status(), up = x.up();
+    if(st === "ready"){ idleAt = null; back = short = false; return; }
+    if(st === "diverged" || short) return;
+    if(idleAt == null || up !== idleUp){ idleAt = now; idleUp = up; retold = 0; }
+    const run = now - idleAt, sure = court && court.on === seat && court.n === sess.seq() && !up, wait = sure ? 0 : up ? J.lag : back ? J.back : J.soon;
+    if(run >= wait){ if(idles.n !== sess.seq()) idles = {n: sess.seq(), k: 0}; if(sess.alone(++idles.k >= 3)){ idleAt = null; back = false; } return; }
+    if(back && !up && retold < (run >= wait - J.tell ? 2 : run >= J.soon ? 1 : 0)){ retold++; ask({}); }
   }
   function look(){
     if(dead || done || asking) return;
@@ -141,6 +162,7 @@ function line(x){
     if(claiming){ if((sess.state() || {}).over || sess.seq() === claimed) return; claiming = false; if(clmT){ clearTimeout(clmT); clmT = null; } }      /* the game went on after all */
     lastBeat = now;
     if(slept) return void ask();
+    lone(sess, now); if(asking) return;
     const g = sess.state(), c = sess.clock(), on = c && c.now ? c.now.seat : null, ms = sess.ms(), out = on === seat && sess.pending();
     stepAt = out ? stepAt || now : null;
     if(now < notBefore) return;
@@ -156,12 +178,15 @@ function line(x){
       if(now - court.at >= court.left + court.grace + 500) ask();
       return;
     }
+    if(stepAt && !x.up() && now - stepAt >= J.soon && eager !== sess.seq()){ eager = sess.seq(); return void ask({}); }
     if(on === foe ? ms >= (allowed(c) + J.slack) * 1000 : stepAt && now - stepAt >= J.step) return void ask({call: true});
     const belt = srv.listening && srv.listening() ? J.belt : J.blind;
     if(ms >= belt && now - askedAt >= belt) ask();
   }
-  function watch(){ if(dead || beat || !srv.call) return; offPoke = srv.onPoke ? srv.onPoke(() => ask()) : null; beat = setInterval(look, J.every); if(beat.unref) beat.unref(); }
-  return {pin, verify, verified: () => verified, record, claim, watch, court: () => court,
+  /* the server says "look". With the line down the other phone may be asking what this one has beyond its own: shown once a move */
+  const poked = () => { const s = x.sess(); ask(s && !x.up() && shownAt !== s.seq() ? {} : undefined); };
+  function watch(){ if(dead || beat || !srv.call) return; offPoke = srv.onPoke ? srv.onPoke(poked) : null; beat = setInterval(look, J.every); if(beat.unref) beat.unref(); }
+  return {pin, verify, verified: () => verified, record, claim, watch, court: () => court, heard: r => { const s = x.sess(); if(s && !dead) heard(s, r); },
     stop(){ dead = true; if(recT){ clearTimeout(recT); recT = null; } halt(); }};
 }
 return {line};

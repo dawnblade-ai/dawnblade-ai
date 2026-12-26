@@ -138,7 +138,7 @@ their records; the first asks again until it hears the result. **8 calls a game*
 **The default since v7.92** (`?lean=0` asks a refereed ranked game): 014_seek_lean.sql keys the queue by kind (a `lean` column; the 5-argument
 `seek_step`), so a refereed seeker can no longer take a lean seek the function then refuses. Still open: a seat that
 never commits/records = forfeit (the claim path); heroes in a lone record are its own word; a host's pending PeerJS claim is not released by
-`dispose()` before the foe connects; a reload loses `deckSeed`; invocations and replay CPU measured on the real edge.
+`dispose()` before the foe connects; ~~a reload loses `deckSeed`~~ (v9.36: the game is kept, docs/MULTIPLAYER.md "B4c as built"); invocations and replay CPU measured on the real edge.
 
 
 ## A silent foe forfeits (v7.94, handoff 63 item A3; since v9.31 the judge's clock)

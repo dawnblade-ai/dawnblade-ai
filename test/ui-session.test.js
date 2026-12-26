@@ -15,7 +15,7 @@ const W = loadData();
 const E = {};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local",
   DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire", DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps"})) E[k] = require("../engine/" + f + ".js");
-const env = {...W, ...E, DAWN_POOL: require("../data/pool.js")};
+const env = {...W, ...E, DAWN_POOL: require("../data/pool.js"), DawnUILine: require("../ui/line.js")};
 const BUILD = "ui-session-drill";
 const H = ["iyslander", "viserai"].filter(k => W.HEROES.some(h => h.k === k));
 const SP = E.DawnSparring, J = E.DawnJudge;

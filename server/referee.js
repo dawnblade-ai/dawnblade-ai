@@ -508,7 +508,7 @@ function createAs(req, id, given, deps){
     row.creator = who.player;
     if(ranked){ row.v = ROW_V_RANKED; row.ranked = true; row.ratings = [null, null]; }
     /* M13 S5b: a LEAN ranked table (the phones play peer to peer; this function keeps the commitments and settles the records) */
-    if(ranked && req.lean === true){ row.lean = true; row.commits = {seedC: null, deckCs: [null, null]}; row.records = [null, null]; }
+    if(ranked && req.lean === true){ row.lean = true; row.commits = {seedC: null, deckCs: [null, null]}; row.records = [null, null]; row.line = SHA.nonce(); }
     return then(deps.store.createCapped(id, row, who.player, OPEN_CAP), p => {
       if(p && p.ok) return {ok: true, table: id, version: p.version};
       if(p && p.capped === true) return no("table-cap", {cap: OPEN_CAP, open: (Array.isArray(p.open) ? p.open : []).filter(x => typeof x === "string" && ID_RE.test(x)).slice(0, 10)});
@@ -743,6 +743,10 @@ function opRedeemCode(req, deps){
 }
 
 /* `who`: null (no identity presented: v6.28's body, untouched) or {player, name} */
+/* B4c: THE FIRST KEY OF THE SECOND PIPE (engine/pipe.js). Two friends' phones have one in their link; two strangers have only this function, so the table makes a random
+   key and a join's answer hands it to the seat it seats, and to nobody else: it is in no push, no public reader (`pub`, `leanPub`) and no log. It seals the lobby alone:
+   from the deal on the two phones use a secret of their own (lobby.js `lineKeys`), which this function cannot make. A table opened before v9.36 has none: the direct line only */
+const lineOf = row => row.lean === true && typeof row.line === "string" ? {line: row.line} : {};
 function joinAs(req, got, deps, who){
   const row = got.row, id = row.id;
   if(req.key !== undefined){
@@ -752,7 +756,7 @@ function joinAs(req, got, deps, who){
     if(who && ownersOf(row)[req.seat] != null && ownersOf(row)[req.seat] !== who.player) return no("seat-owned");
     const r = rig(id, row, deps);
     r.seat(req.seat, req.key, true);
-    return {ok: true, version: got.version, seat: req.seat, n: row.nonces[req.seat], ...(who && ownersOf(row)[req.seat] === who.player ? {owned: true} : {}), ...pub(row, deps), frames: r.out[req.seat]};
+    return {ok: true, version: got.version, seat: req.seat, n: row.nonces[req.seat], ...(who && ownersOf(row)[req.seat] === who.player ? {owned: true} : {}), ...pub(row, deps), ...lineOf(row), frames: r.out[req.seat]};
   }
   /* AN UNKEYED JOIN carries a CLAIM TOKEN the phone chose (128+ random bits). The seat and the token are saved
      in ONE write, so a phone that never got the answer asks again with the same token and is handed the SAME
@@ -772,10 +776,10 @@ function joinAs(req, got, deps, who){
       /* the same token, now with an identity: another player's seat is refused; an unowned one is bound to this player */
       const owner = ownersOf(row)[prior];
       if(owner != null && owner !== who.player) return no("seat-owned");
-      if(owner === who.player) return {ok: true, version: got.version, seat: prior, n: row.nonces[prior], owned: true, ...pub(row, deps), frames};
+      if(owner === who.player) return {ok: true, version: got.version, seat: prior, n: row.nonces[prior], owned: true, ...pub(row, deps), ...lineOf(row), frames};
       if(ownersOf(row)[1 - prior] === who.player) return no("seat-owned");     /* never both seats */
       stamp(row); row.owners[prior] = who.player; if(who.name != null) row.names[prior] = who.name; bindRank(row, prior, who);
-      return save(id, row, got.version, deps, [[], []], frames, {seat: prior, n: row.nonces[prior], owned: true, ...pub(row, deps)});
+      return save(id, row, got.version, deps, [[], []], frames, {seat: prior, n: row.nonces[prior], owned: true, ...pub(row, deps), ...lineOf(row)});
     }
   }
   if(who){
@@ -787,7 +791,7 @@ function joinAs(req, got, deps, who){
   row.hub = r.hub.persistTable();          /* the new seat's key is now part of the table */
   if(tok !== undefined){ row.claims = claims.slice(); row.claims[seat] = tok; }
   if(who){ stamp(row); row.owners[seat] = who.player; if(who.name != null) row.names[seat] = who.name; bindRank(row, seat, who); }
-  return save(id, row, got.version, deps, [[], []], f.got, {seat, n: row.nonces[seat], ...(who ? {owned: true, ...pub(row, deps)} : {})});
+  return save(id, row, got.version, deps, [[], []], f.got, {seat, n: row.nonces[seat], ...(who ? {owned: true, ...pub(row, deps), ...lineOf(row)} : {})});
 }
 
 /* S5.1: a ranked table remembers each player's rating as they sat down (the lobby's "1200 vs 1216"); a casual row is never touched */
@@ -810,7 +814,7 @@ function takeOver(row, got, deps, who, seat, tok){
   r.seat(seat, key, true);
   const frames = r.out[seat].map(f => f && f.ch === Hub.CH.JUDGE && f.seat === seat ? {...f, key} : f);
   const notice = [{ch: Hub.CH.JUDGE, taken: true, seat}];
-  return save(id, row, got.version, deps, [[], []], frames, {seat, n: row.nonces[seat], owned: true, ...pub(row, deps)},
+  return save(id, row, got.version, deps, [[], []], frames, {seat, n: row.nonces[seat], owned: true, ...pub(row, deps), ...lineOf(row)},
     ver => [[topic(id, seat, oldKey), {ver, frames: notice, mac: SHA.frameMac(oldKey, id, seat, ver, notice)}]]);
 }
 

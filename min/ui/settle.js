@@ -21,6 +21,10 @@
 
 
 
+
+
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory();
 else root.DawnUISettle=factory();
@@ -28,7 +32,7 @@ else root.DawnUISettle=factory();
 
 function line(x){
 const{srv,seat,L,fault,emit}=x,foe=1 - seat;
-const J={every:1000,slack:10,step:15000,belt:90000,blind:45000,slept:15000,limit:null,...(x.tune||{})};
+const J={every:1000,slack:10,step:15000,belt:90000,blind:45000,slept:15000,limit:null,soon:3000,back:25000,lag:10000,tell:5000,...(x.tune||{})};
 let pinning=false,verifying=false,verified=false,dead=false,recT=null,clmT=null;
 const seedC=()=> seat===0?x.lob().seedC:undefined;
 
@@ -101,6 +105,7 @@ emit({t:"record",state:"refused",why:r.refused,claim:true});
 
 
 let done=false,court=null,asking=false,again=false,notBefore=0,beat=null,offPoke=null,lastBeat=0,askedAt=0,stepAt=null,saidLeft=null;
+let back=!!x.back,idleAt=null,idleUp=false,idles={n:-1,k:0},retold=0,short=false,shownAt=-1,eager=-1;
 const rest=ms=>{notBefore=Math.max(notBefore,Date.now()+ ms);};
 function finish(r){if(done)return;done=true;halt();emit({t:"record",state:r.disputed?"disputed":"settled",claim:true});}
 function halt(){if(beat){clearInterval(beat);beat=null;}if(offPoke){offPoke();offPoke=null;}if(clmT){clearTimeout(clmT);clmT=null;}}
@@ -115,6 +120,7 @@ asking=true;
 try{
 const sess=x.sess(),st=word?await sess.stand():null;
 if(dead||done)return;
+if(st)shownAt=st.at.n;
 const g=sess.state(),r=await srv.call({...(st||{}),...(st?word:{}),have:sess.seq(),turn:g&&Number.isInteger(g.turn)?g.turn:0});
 askedAt=Date.now();
 if(!dead&&!done)heard(sess,r);
@@ -131,8 +137,23 @@ if(court&&court.on !==was)emit({t:"judge",on:court.on,left:court.left,grace:cour
 if(claiming){if(r.claimed&&!r.claimed[seat])claiming=false;else return;}
 const why=r.foe?sess.hear(r.foe):null;
 if(why)emit({t:"judge-parted",why});
+
+if(why||r.stands)short=r.stands?r.stands.n > sess.seq():true;
 if(!(r.recorded&&r.recorded[seat])&&(why||r.parted||(r.claimed&&r.claimed[foe])))return claim(true);
 if(court&&court.on===seat)Promise.resolve().then(look);
+}
+
+
+
+
+function lone(sess,now){
+const st=sess.status(),up=x.up();
+if(st==="ready"){idleAt=null;back=short=false;return;}
+if(st==="diverged"||short)return;
+if(idleAt==null||up !==idleUp){idleAt=now;idleUp=up;retold=0;}
+const run=now - idleAt,sure=court&&court.on===seat&&court.n===sess.seq()&&!up,wait=sure?0:up?J.lag:back?J.back:J.soon;
+if(run >=wait){if(idles.n !==sess.seq())idles={n:sess.seq(),k:0};if(sess.alone(++idles.k >=3)){idleAt=null;back=false;}return;}
+if(back&&!up&&retold <(run >=wait - J.tell?2:run >=J.soon?1:0)){retold++;ask({});}
 }
 function look(){
 if(dead||done||asking)return;
@@ -141,6 +162,7 @@ if(!sess||!sess.stand)return;
 if(claiming){if((sess.state()||{}).over||sess.seq()===claimed)return;claiming=false;if(clmT){clearTimeout(clmT);clmT=null;}}
 lastBeat=now;
 if(slept)return void ask();
+lone(sess,now);if(asking)return;
 const g=sess.state(),c=sess.clock(),on=c&&c.now?c.now.seat:null,ms=sess.ms(),out=on===seat&&sess.pending();
 stepAt=out?stepAt||now:null;
 if(now < notBefore)return;
@@ -156,12 +178,15 @@ if(sess.seq()> court.n)return void ask({});
 if(now - court.at >=court.left + court.grace + 500)ask();
 return;
 }
+if(stepAt&&!x.up()&&now - stepAt >=J.soon&&eager !==sess.seq()){eager=sess.seq();return void ask({});}
 if(on===foe?ms >=(allowed(c)+ J.slack)* 1000:stepAt&&now - stepAt >=J.step)return void ask({call:true});
 const belt=srv.listening&&srv.listening()?J.belt:J.blind;
 if(ms >=belt&&now - askedAt >=belt)ask();
 }
-function watch(){if(dead||beat||!srv.call)return;offPoke=srv.onPoke?srv.onPoke(()=> ask()):null;beat=setInterval(look,J.every);if(beat.unref)beat.unref();}
-return{pin,verify,verified:()=> verified,record,claim,watch,court:()=> court,
+
+const poked=()=>{const s=x.sess();ask(s&&!x.up()&&shownAt !==s.seq()?{}:undefined);};
+function watch(){if(dead||beat||!srv.call)return;offPoke=srv.onPoke?srv.onPoke(poked):null;beat=setInterval(look,J.every);if(beat.unref)beat.unref();}
+return{pin,verify,verified:()=> verified,record,claim,watch,court:()=> court,heard:r=>{const s=x.sess();if(s&&!dead)heard(s,r);},
 stop(){dead=true;if(recT){clearTimeout(recT);recT=null;}halt();}};
 }
 return{line};

@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/* tools/ui-ranked-drive.js — A RANKED GAME ON TWO PHONES THAT SHARE NOTHING, AND EVERYTHING A PHONE DOES TO IT (B4c, v9.36). Two browser contexts, the real PeerJS over
+   a real rendezvous (tools/ui-link-drive.js's own), and the real server module in THIS process with a fake sign-in and ladder: the live server is never touched.
+     the seat      both find each other through the page's own finder, throw, shuffle, and play; the clock stands on both tables
+     a reload      the host's page is loaded again: straight back to the table, the same game, and it plays on
+     closed        the friend's page is closed: nothing covers the host's table; Dawnblade opened anew offers the table back
+     two windows   the game opened in a second window: the first says so and says nothing more to the server
+     no line       every way between the phones is cut: moves go on through the judge, and when the line is back it is one game
+     a page alone  with every way cut, a page that comes back is let play on after its wait
+     the end       a concession: the rating plate on the winner's phone, nothing left to come back to, one result at the server
+     NODE_PATH=/opt/node22/lib/node_modules PAGE_DEPS=<deps, with peer@1.0.2> node tools/ui-ranked-drive.js [--engine chromium|webkit] [--pipe] [--part 1|2] [--shots <dir>] [--vp 393x852]    exit 1 on any failure
+     --part 1 = reload, closed, two windows · 2 = no line, a page alone (run them side by side; over the pipe a silence takes half a minute to be noticed) */
+"use strict";
+const K = require("./ui-link-drive.js"), fs = require("fs"), path = require("path"), { D, pw, engine, PIPE } = K;
+const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, shots = arg("--shots"), b_ = x => `[data-b="${x}"]`, nap = ms => new Promise(r => setTimeout(r, ms));
+const VPS = [[375, 548], [393, 852]].filter(v => !arg("--vp") || arg("--vp") === v[0] + "x" + v[1]), bad = []; let good = 0, RTC = true, PART = arg("--part");
+const SLOT = "dawnblade.crescendo.friend.ranked";
+
+/* the server, once for the pair: `who` is the phone that asks */
+async function world(build){
+  const { makeWorld } = require("../test/helpers/servertransport.js"), F = require("../test/helpers/serverfakes.js"), { dealLikeThePage } = require("../test/helpers/pagedeal.js");
+  const wd = makeWorld({ seedKey: "ui-ranked-drive-" + engine, build, deal: spec => dealLikeThePage(spec, 0, { askPitch: [true, true] }) }), idp = F.memIdentity(), rat = F.withRatings(), sk = F.withSeek(), lad = F.withLadder(rat, idp);
+  wd.deps.recordSpot = 1; wd.deps.now = () => Date.now(); wd.deps.identify = t => idp.identify(t); wd.deps.rename = (p, n, f) => idp.rename(p, n, f); Object.assign(wd.deps, rat.deps(), sk.deps(), lad.deps());
+  const tok = ["Dawn One", "Dawn Two"].map((n, i) => { const t = idp.issue("P-" + i); idp.rename("P-" + i, n, wd.server.nameFold(n)); return t; }), subs = new Map();
+  const join = (ctx, i) => ctx.exposeBinding("__srv", async ({ page }, what, a, b) => {
+    if(what === "post") return JSON.stringify(await wd.transport("p" + i).post(JSON.parse(a)));
+    if(what === "off"){ const u = subs.get(b); if(u) u(); subs.delete(b); return; }
+    const say = (k, p) => { if(!page.isClosed()) page.evaluate(([id, k, p]) => window.__srvHear && window.__srvHear(id, k, p), [b, k, p]).catch(() => {}); };
+    subs.set(b, wd.transport("p" + i).subscribe(a, p => say("m", p), st => say("s", st)));
+  });
+  return { wd, rat, tok, join };
+}
+/* the page's transport: the server's posts and pushes, and the drive's stand-in for its broadcast channel */
+const SRV = tok => `(()=>{const T=window.__dawnServerTransport,on=new Map();window.__srvHear=(i,k,p)=>{const x=on.get(i);if(x)(k==="m"?x.f:x.st||(()=>{}))(p);};
+  T.post=e=>window.__srv("post",JSON.stringify(e)).then(JSON.parse);T.subscribe=(t,f,st)=>{const i=Math.random().toString(36).slice(2);on.set(i,{f,st});window.__srv("on",t,i);return()=>{on.delete(i);window.__srv("off",t,i);};};
+  window.__dawnServerIdentity={token:()=>Promise.resolve(${JSON.stringify(tok)})};window.DAWN_CHANNEL=0;})();`;
+
+async function run(browser, vp, web, R, build){
+  const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };
+  const Bus = K.bus(), W = await world(build), base = "http://127.0.0.1:" + web.address().port + "/play.html", port = await R.up(), WAY = PIPE || !RTC ? "pipe" : "direct", open = []; let step = "start";
+  const phone = async (i, hero) => {
+    const init = `try{if(!localStorage.getItem("dawnblade.crescendo.last"))localStorage.setItem("dawnblade.crescendo.last",JSON.stringify({hero:"${hero}",foe:"kayo"}));}catch(e){}${PIPE ? K.DEAF : ""}${K.BUS}${SRV(W.tok[i])}${K.PEERJS}
+      window.__peers=[];window.__dawnPeer=class extends window.peerjs.Peer{constructor(id,o){super(id,{...(o||{}),host:"127.0.0.1",port:${port},path:"/",secure:false,config:{iceServers:[]}});window.__peers.push(this);}};`;
+    const a = await D.openPage(pw, browser, engine, vp, "about:blank", errors, false, init); await Bus.join(a.context); await W.join(a.context, i);
+    await a.context.route(u => u.hostname === "127.0.0.1", r => r.continue()); open.push(a);
+    const X = { i, ctx: a.context, page: a.page, tap: async x => { await X.page.locator(b_(x)).first().click({ timeout: 15000 }); await X.page.waitForTimeout(200); }, see: (x, ms) => X.page.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), has: x => X.page.evaluate(q => !!document.querySelector(q), b_(x)),
+      slot: () => X.page.evaluate(k => localStorage.getItem(k), SLOT), shot: async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await X.page.waitForTimeout(300); await X.page.screenshot({ path: path.join(shots, `ranked-${k}-${engine}-${vp[0]}.png`) }); } },
+      anew: async () => { const p = await X.ctx.newPage(); await p.addInitScript(init); p.setDefaultTimeout(15000); p.on("pageerror", e => errors.push(String(e))); await p.goto(base + "?pace=0"); return p; } };
+    X.page.setDefaultTimeout(15000); await X.page.goto(base + "?screen=f2&pace=0"); return X;
+  };
+  const level = (A, B, ms) => K.level(A, B, ms), hold = async X => (await K.peek(X)).hold;
+  const go = X => X.page.evaluate(() => { const s = window.DawnUIApp.session(); return s.submit(window.DawnSparring.act(s.state(), s.seat, { search: false }) || { t: "pass" }); });
+  const moves = async (A, B, k) => { for(let i = 0; i < k; i++){ const at = await level(A, B); await go(at.hold === 0 ? A : B); await nap(50); } return level(A, B); };
+  const bare = async (A, B) => { for(const X of [A, B]) ok(!(await X.has("waiting-link")) && await X.has("bout"), step + ": nothing covers phone " + X.i); };
+  try {
+    step = "the seat"; const A = await phone(0, "iyslander"), B = await phone(1, "viserai");
+    for(const [X, hero] of [[A, "iyslander"], [B, "viserai"]]){ await X.tap("mode-online"); await X.see("fr"); await X.tap("seg-ranked"); await X.tap("tile-" + hero); await X.tap("sit"); await nap(700); }
+    await Promise.all([A, B].map(X => X.see("pick-rock", 45000))); const seat0 = await A.page.evaluate(() => { const e = document.querySelector('[data-b="pick-rock"]'); return !!e; }); ok(seat0, "both are at the coin");
+    await A.tap("pick-rock"); await B.tap("pick-scissors"); await A.tap("pick-first");
+    await Promise.all([A, B].map(async X => { await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }));
+    const [H, G] = (await K.peek(A)).seat === 0 ? [A, B] : [B, A], play = k => moves(H, G, k); let was = await play(6), now;
+    ok(was.via === WAY && (await K.peek(G)).via === WAY, "they meet " + (WAY === "pipe" ? "over the pipe" : "directly"), was.via);
+    ok(await H.page.evaluate(() => { const s = window.DawnUIApp.session(); return s.ranked() && !!s.timer && s.timer.two; }), "a ranked table, on its clock"); ok(!!(await H.slot()) && !!(await G.slot()), "each phone keeps the game");
+
+    if(PART !== "2"){
+    step = "a reload"; await H.page.reload(); now = await level(H, G); ok(now.hash === was.hash && now.seq === was.seq, "the same game", JSON.stringify([was, now])); ok(!(await H.has("title")), "straight back to the table");
+    await H.see("bout"); await bare(H, G); await H.shot("reloaded"); now = await play(4); ok(now.seq > was.seq, "it plays on"); ok(await H.page.evaluate(() => { const s = window.DawnUIApp.session(); return s.ranked() && !!s.timer && s.timer.two; }), "still on its clock");
+
+    step = "closed"; was = await K.peek(H); await G.page.close(); await H.page.waitForFunction(() => window.DawnUIApp.session().link() !== "connected", null, { timeout: 45000 }); await nap(2500);
+    ok(!(await H.has("waiting-link")) && await H.has("bout"), "a ranked table is never covered"); await H.shot("friend-gone");
+    G.page = await G.anew(); await G.see("back-table"); await G.shot("title-back"); await G.tap("back-table"); await G.see("bout", 20000); now = await level(H, G); ok(now.hash === was.hash, "Back to your table: the same game"); await bare(H, G); now = await play(4); ok(now.seq > was.seq, "it plays on");
+
+    step = "two windows"; const old = G.page; G.page = await G.anew(); await G.see("back-table"); await G.tap("back-table"); await G.see("bout", 20000); await level(H, G);
+    await old.waitForFunction(() => /another window/.test((document.querySelector('[data-b="waiting-link"] h2') || {}).textContent || "")); ok(true, "the older window says so"); await old.close(); now = await play(4); }
+    if(PART !== "1"){
+
+    step = "no line"; await R.down(); Bus.off = true; for(const X of [H, G]) await X.page.evaluate(() => window.__peers.splice(0).forEach(p => { try { p.destroy(); } catch(e){} }));
+    await H.page.waitForFunction(() => window.DawnUIApp.session().link() !== "connected", null, { timeout: 45000 }); const seqOf = async X => (await K.peek(X)).seq, posts = W.wd.posts.length;
+    for(let i = 0; i < 2; i++){ const s0 = Math.max(await seqOf(H), await seqOf(G)), X = await hold(H) === 0 ? H : G, Y = X === H ? G : H, why = await go(X); ok(why == null, "a move is taken with no line", why);
+      for(let k = 0; k < 200 && await seqOf(Y) <= s0; k++) await nap(150); ok(await seqOf(Y) > s0, "move " + (i + 1) + " reaches the other phone by the judge", JSON.stringify([await K.peek(H), await K.peek(G)]));
+      for(let k = 0; k < 200 && await seqOf(X) <= s0; k++) await nap(150); ok(await seqOf(X) > s0, "and is played on its own"); await bare(H, G); }
+    ok(W.wd.posts.length > posts, "the judge carried them"); await H.shot("no-line");
+
+    step = "a page alone"; await G.page.reload(); await G.see("bout", 30000); const back = Date.now(); ok(!(await G.has("title")), "no line is needed to come back");
+    await G.page.waitForFunction(() => window.DawnUIApp.session().session().status() === "ready", null, { timeout: 60000 }); console.log("      " + n + ": the page alone was let play after " + ((Date.now() - back) / 1000).toFixed(1) + " s"); await bare(H, G);
+    await R.up(); Bus.off = false; now = await level(H, G, 60000); ok(!!now, "the line is back: one game"); now = await play(4); ok(!!now, "it plays on");
+    for(const X of [H, G]){ const e = await X.page.evaluate(() => window.DawnUIApp.session().events().map(e => e.t).filter(t => /^(desync|diverged|start-mismatch|bad-head|judge-parted|clock-fault)$/.test(t))); ok(!e.length, "the games never part", e.join()); } }
+
+    step = "the end"; ok(await G.page.evaluate(() => window.DawnUIApp.session().submit({ t: "concede" })) == null, "the friend concedes"); await H.see("word", 20000); await H.shot("word"); await H.page.waitForTimeout(900); await H.tap("continue"); await H.see("plate", 20000); await H.shot("plate");
+    ok(W.rat.records === 1, "one result at the server", W.rat.records); ok(!(await H.slot()) && !(await G.slot()), "nothing is left to come back to"); H.page = await H.anew(); await H.see("title"); ok(!(await H.has("back-table")), "the title offers nothing");
+    ok(!W.wd.errors.length, "the server is quiet", W.wd.errors.map(String).join(" | ").slice(0, 200)); const fr = W.wd.posts.filter(p => p.op === "frame").length; ok(!fr, "no action went through the referee");
+    const said = Bus.log.join("\n"); ok(!/deckSeed|iyslander|viserai/.test(said), "what crossed the channel can not be read");
+  } catch(e){ bad.push(n + ", " + step + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) for(const p of a.context.pages()) bad.push("   phone " + i + ": " + await p.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1,h2")].map(h => h.textContent).join(" / ") + " | " + JSON.stringify(window.DawnUIApp && window.DawnUIApp.session() && window.DawnUIApp.session().events().slice(-4))).catch(() => "?")); }
+  errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e));
+  for(const a of open) await a.context.close(); await R.down().catch(() => {});
+}
+(async () => {
+  const browser = await D.launch(pw, engine), web = await K.site(), at = "http://127.0.0.1:" + web.address().port;
+  { const c = await browser.newContext(), p = await c.newPage(); await p.goto(at + "/404.html"); RTC = await p.evaluate(K.CAN); await c.close(); }
+  const E = require("../test/helpers/extract.js").loadData(), build = require("../engine/lobby.js").buildId(E.APP_VER, E.DATA_VER);
+  await Promise.all(VPS.map(vp => run(browser, vp, web, K.relay(), build)));
+  await browser.close(); web.close();
+  bad.forEach(b => console.log("FAIL  " + b)); console.log((bad.length ? "FAIL" : "PASS") + "  " + engine + " ranked" + (PIPE ? " (no direct line)" : "") + "  " + good + " checks" + (bad.length ? ", " + bad.length + " failed" : "")); process.exit(bad.length ? 1 : 0);
+})();

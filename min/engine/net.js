@@ -518,7 +518,8 @@ let inflight=null,queued=[],nextId=1;
 let proposal=null;
 let held=[];
 let parts=null,partId=0;
-let behind=false;
+let behind=false,needAt=null;
+let deaf=null;
 const save=()=>{if(o.save)try{o.save();}catch(_){}};
 const stats={sent:0,recv:0,commits:0,desyncs:0,resyncs:0,nacks:0,proposals:0,answered:0,bytesOut:0,rtt:null};
 const out=m=>{const str=JSON.stringify(m);stats.sent++;stats.bytesOut +=str.length;
@@ -681,6 +682,13 @@ if(seq !==n||(host?proposal:inflight)!==x)return stand();
 return{at:{...at,g},known,moves,step:step?{...step,g:sg}:null};
 }
 
+const mine=c=>{const x=host?proposal:inflight,plain=a=>{const b={...a};delete b.rv;return JSON.stringify(b);};
+return !!x&&x.id===c.id&&plain(pack(x.action))===plain(c.action);};
+
+
+
+const alone=shut=>{if(!H||status==="ready"||status==="diverged"||status==="reading")return false;status="ready";if(shut)deaf=seq;evt("alone",{shut:!!shut});pump();return true;};
+
 function hear(p){
 if(status==="diverged")return "this game has parted";
 const was=seq;telling=true;
@@ -688,10 +696,7 @@ try{
 for(const c of p.moves||[]){
 if(c.seq <=seq){if(log[c.seq - 1].h !==c.h)return "the two games part at move " + c.seq;continue;}
 if(c.seq !==seq + 1)return "moves are missing before " + c.seq;
-if(c.seat===seat){
-const x=host?proposal:inflight,plain=a=>{const b={...a};delete b.rv;return JSON.stringify(b);};
-if(!x||x.id !==c.id||plain(pack(x.action))!==plain(c.action))return "a move this phone never made";
-}
+if(c.seat===seat&&!mine(c))return "a move this phone never made";
 const why=take({...c,t:MSG.COMMIT});
 if(why)return why;
 if(c.seat===seat){if(host)proposal=null;else inflight=null;save();}
@@ -718,7 +723,7 @@ if(seq !==was){sign();pump();}
 return null;
 }
 function receive(m){
-if(!m||typeof m !=="object")return;
+if(!m||typeof m !=="object"||deaf===seq)return;
 stats.recv++;
 switch(m.t){
 case MSG.HELLO:{
@@ -727,9 +732,11 @@ const why=vet(m);
 if(why){out({t:MSG.WELCOME,accepted:false,reason:why});evt("refused-peer",{reason:why});return;}
 const have=m.have|0;parts=null;fair=false;
 if(status==="diverged")return;
+
+if(H&&have > seq&&!behind&&needAt !==seq)behind=true;
 if(behind){
 if(have <=seq)behind=false;
-else{status="waiting";out({t:MSG.NEED,have:seq});evt("behind",{have:seq,theirs:have});return;}
+else{needAt=seq;status="waiting";out({t:MSG.NEED,have:seq});evt("behind",{have:seq,theirs:have});return;}
 }
 status="ready";
 
@@ -874,7 +881,7 @@ function returned(cs,lim){
 let cut=false;telling=true;
 for(const c of cs){
 if(c.seq <=seq)continue;
-if(c.seat===seat&&c.seq > lim){cut=true;break;}
+if(c.seat===seat&&c.seq > lim&&!mine(c)){cut=true;break;}
 const why=c.seq !==seq + 1?"catch-up gap":take(c);
 if(why){status="diverged";out({t:MSG.WELCOME,accepted:false,parted:true,reason:why});evt("diverged",{at:c.seq,reason:why});return;}
 if(proposal&&c.seat===seat&&c.id===proposal.id)proposal=null;
@@ -911,7 +918,7 @@ hash:()=>(state?hashOf():null),log:()=> log.slice(),stats:()=>({...stats}),lean:
 
 clock:()=> clock,ms:tapped,
 
-proof:()=>({head:theirs,drift:drift.slice()}),stand,hear,
+proof:()=>({head:theirs,drift:drift.slice()}),stand,hear,alone,
 
 pending:()=> !!(host?proposal:inflight)||queued.length > 0,
 

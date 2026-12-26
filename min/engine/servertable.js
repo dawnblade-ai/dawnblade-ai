@@ -224,10 +224,13 @@ if(!key)for(const f of res.frames||[])if(f&&f.ch===CH_JUDGE&&typeof f.key==="str
 if(!key)throw fail("unavailable","the table dealt no seat key");
 scrub.add(key);
 
-if(o.lean===true)return leanSeat(o,T,code,res.seat,key,{names:res.names,ranked:res.ranked,ratings:res.ratings,result:res.result,...(res.lean===true?leanOf(res):{})});
+
+if(o.lean===true)kset("srv." + code,{seat:res.seat,key});
+if(o.lean===true)return leanSeat(o,T,code,res.seat,key,{line:res.line,names:res.names,ranked:res.ranked,ratings:res.ratings,result:res.result,...(res.lean===true?leanOf(res):{})});
 kset("srv." + code,{seat:res.seat,key,role:mode==="create"?"creator":(rec&&rec.role)||(o.role==="creator"?"creator":"joiner"),at:(o.now||Date.now)()});
 return channel(o,T,code,res.seat,key,res.n|0,res.frames||[],scrub,keep,{owned:res.owned===true,names:res.names,ranked:res.ranked,ratings:res.ratings,result:res.result});
 }
+
 
 
 
@@ -275,8 +278,10 @@ await sleep(Math.min(tune.max,tune.base * Math.pow(2,k))*(0.5 + rand()));
 if(r.ok)read(r);
 return r;
 };
+const lineKey=who&&typeof who.line==="string"&& /^[0-9a-f]{32}$/.test(who.line)?who.line:null;
 const handle={
 code,seat,lean:true,
+line:()=> lineKey,
 names:()=> names.slice(),
 commit:(deckC,seedC,pk,heroes)=> ask({op:"commit",deckC,pk,heroes,...(seat===0?{seedC}:{})}),
 call:word=> ask({op:"call",...word}),

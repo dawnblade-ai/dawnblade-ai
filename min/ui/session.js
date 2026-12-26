@@ -272,8 +272,7 @@ const server= /^server/.test(o.how);
 
 const leanRk=o.how==="lean-join";
 let host=o.how==="room-host",srv=null,settle=null;
-let ruled=null,parted=false,away=0;
-const DIAL_TRIES=o.dialTries||12,DIAL_MS=o.dialMs||2500;
+let ruled=null,parted=false,line=null,told=!o.resume;
 let build=o.build||(L?L.buildId(env.APP_VER,env.DATA_VER):null);
 
 async function ready(){
@@ -306,14 +305,14 @@ const queue=[];
 
 
 let linkSt=null;const lks=new Set();
-const onSt=x=>{linkSt=x;away=x==="connected"?0:away||Date.now();relink(x);lks.forEach(fn=>{try{fn(x);}catch(e){}});if(o.onStatus)o.onStatus(x);};
+const onSt=x=>{linkSt=x;if(line)line.status(x);lks.forEach(fn=>{try{fn(x);}catch(e){}});if(o.onStatus)o.onStatus(x);};
 
 const manual=o.manual||{},awaits=new Set(),rmFns=[];
 let waiting=null;
 const holdFor=x=>{if(waiting===x)return;waiting=x;awaits.forEach(fn=> fn(x));};
 const done=()=>{if(waiting !=null){waiting=null;awaits.forEach(fn=> fn(null));}};
 const setPhase=p=>{if(phase===p)return;phase=p;phs.forEach(fn=> fn(p));};
-const emit=e=>{if(e.t==="refused-by-host"||e.t==="refused-peer")stuck="old";else if(e.t==="diverged"||e.t==="start-mismatch")stuck="parted";else if((e.t==="joined"||e.t==="peer-joined")&&stuck==="old")stuck=null;
+const emit=e=>{if(line)line.heard(e);
 if(e.t==="judge-parted")parted=true;else if(e.t==="record"&&e.claim)Promise.resolve().then(rule);
 events.push(e);evs.forEach(fn=> fn(e));};
 let faultWhy=null;
@@ -381,46 +380,9 @@ if(st==="ready")begin();
 }
 
 
-const roomOpts=extra=>({...(srv?{code:srv.code,id:env.DawnRoom.leanIdFor(srv.code)}:{code:o.code}),...(o.Peer?{Peer:o.Peer}:{}),...extra});
-
-let pendRoom=null;
-
-
-const F=env.DawnUIFriend||null,friend=lean&&!leanRk,own=Math.random().toString(36).slice(2);
-let token=o.resume?o.resume.token:null,awayAt=0,stuck=null,offs=[],keepSlot=null;
-const slotNow=()=>{if(!keepSlot||!sess||stuck==="elsewhere")return;const st=sess.state();if(st&&st.over)F.clear(env);else keepSlot(sess.kept());};
-function holdLine(){
-if(!friend)return;
-if(F)keepSlot=F.keeper(env,{code:o.code,seat,hero:o.hero,wire:env.DawnWire.WIRE_V,token,own,deckSeed,key,lob:{...lob,deckRs:lob.deckRs?[null,null]:lob.deckRs}});
-slotNow();
-if(ch&&ch.hold)ch.hold(L.lineKeys(lob,seat));
-if(!env.addEventListener)return;
-const on=(t,k,fn)=>{t.addEventListener(k,fn);offs.push(()=> t.removeEventListener(k,fn));},wake=()=> ch&&ch.wake&&ch.wake();
-on(env,"pagehide",()=> ch&&ch.bye&&ch.bye());on(env,"pageshow",wake);on(env,"online",wake);
-if(F)offs.push(F.onShow(env,wake));
-if(F)on(env,"storage",e=>{if(e.key !==F.KEY||!e.newValue||dead)return;const x=F.read(env);if(x&&x.code===o.code&&x.own !==own){stuck="elsewhere";try{ch.close();}catch(_){}}});
-}
-
-function relink(x){
-if(!friend||!sess||dead)return;
-if(x !=="connected"){if(!awayAt)awayAt=Date.now();return;}
-awayAt=0;
-if(!host)sess.join();
-if(deckShown)try{ch.send({ch:FRAME.LOBBY,m:L.deckReveal(seat,deckSeed)});}catch(e){}
-}
-const keepPending=h=>{pendRoom=h;if(dead){try{h.close();}catch(_){}}};
-async function openLeanRoom(){
-let c=null;
-for(let i=0;!c;i++){
-let linked=false;
-try{c=await env.DawnRoom.open(roomOpts({host,onHandle:keepPending,onStatus:x=>{if(x==="connected")linked=true;if(linked||(x !=="closed"&&x !=="error"))onSt(x);}}));}
-catch(e){
-try{if(e&&e.handle)e.handle.close();}catch(_){}
-if(dead)return;
-if(!host&&e&&e.type==="peer-unavailable"&&i + 1 < DIAL_TRIES){await new Promise(r=> setTimeout(r,DIAL_MS));if(dead)return;continue;}
-return fault((e&&e.message)||"Could not reach the other phone.");
-}
-}
+async function meetLean(){
+const c=await line.first();
+if(!c)return;
 if(dead){try{c.close();}catch(_){}return;}
 ch=c;
 lob=L.newLobby({code:srv.code,judge:false,lean:true});
@@ -435,8 +397,10 @@ const st=sess&&sess.state();if(ruled||!st||st.over||!srv)return;
 const k=srv.rank(),r=k.result;if(!r&&!k.disputed)return;
 ruled=r?{winner:r.winner,how:r.how}:{winner:null,how:"disputed"};
 if(surface.timer)surface.timer.end();
-setPhase("ended");const g=surface.state();subs.forEach(fn=> fn(g));
+tell();
 }
+
+function tell(){const g=surface.state();if(!told||!g||!g.over)return;setPhase("ended");subs.forEach(fn=> fn(g));}
 
 function begin(){
 if(lob.lean)return beginLean();
@@ -488,7 +452,7 @@ if(!audit&&!dead){decide({ok:false,forfeit:1 - seat,why:"the other phone never o
 
 function decide(r){
 let record=null;
-try{const st=sess.state();record=r.forfeit==null?L.leanRecord(lob,sess.log(),{match:(ch&&ch.code)||null,over:st&&st.over,turns:st&&st.turn}):null;}catch(e){record=null;}
+try{const st=sess.state();record=r.forfeit==null?L.leanRecord(lob,sess.log(),{match:srv?srv.code:(ch&&ch.code)||null,over:st&&st.over,turns:st&&st.turn}):null;}catch(e){record=null;}
 audit=record?{...r,record}:r;emit({t:"audit",...audit});
 if(settle&&record)settle.record(record,0,!r.ok);
 }
@@ -523,7 +487,7 @@ const pack=a=> a&&a.rv?{...a,rv:a.rv.map(r=>({...r,card:C.slimCard(r.card,db)}))
 const unpack=a=> a&&a.rv?{...a,rv:a.rv.map(r=>({...r,card:C.fatCard(r.card,db)}))}:a;
 unpackFn=unpack;
 try{sess=N.createSession({
-seat,host,lean:true,save:slotNow,restore:back||null,reduce:env.DawnJudge.reduce,legal:env.DawnJudge.legal,seal:env.DawnJudge.seal,
+seat,host,lean:true,save:()=> line.save(),restore:back||null,reduce:env.DawnJudge.reduce,legal:env.DawnJudge.legal,seal:env.DawnJudge.seal,
 wall:o.wall,stamp:env.DawnJudge.ownReveals,common:V.common,pack,unpack,catalog,build,state:V.leanCopy(g,seat),clock:lob.clock,heads:env.DawnHeads?env.DawnHeads.of(lob,seat,key,env):null,
 send:f=> ch&&ch.send({ch:FRAME.NET,m:f}),
 onState:(st,info)=>{
@@ -541,9 +505,9 @@ onEvent:e=> emit(e)
 });}catch(e){if(back)throw Object.assign(new Error("the kept game no longer replays: " +(e.message||e)),{why:"old-save"});throw e;}
 surface.names=m.names;surface.heroKeys=m.heroKeys;
 if(ch&&ch.setHave)ch.setHave(()=> sess.seq());
-holdLine();
+line.hold();
 if(settle)settle.watch();
-if(leanRk&&env.DawnUIPair&&L.ranksTo(lob.clock))surface.timer=env.DawnUIPair.pair({env,sess,seat,resumed:!!back,every:o.every,judge:()=> settle&&settle.court(),parted:()=> parted,away:()=> away,
+if(leanRk&&env.DawnUIPair&&L.ranksTo(lob.clock))surface.timer=env.DawnUIPair.pair({env,sess,seat,resumed:!!back,every:o.every,judge:()=> settle&&settle.court(),parted:()=> parted,away:line.away,
 foe:()=> surface.foeName||m.names[1 - seat],fault:why=> emit({t:"clock-fault",reason:why})});
 queue.splice(0).forEach(f=> sess.receive(f));
 if(!host&&!back)sess.join();
@@ -576,25 +540,11 @@ link:()=>{try{if(server&&ch&&ch.status)return ch.status();}catch(e){}return link
 linkWhy:()=>{try{return ch&&ch.closedWhy?ch.closedWhy():null;}catch(e){return null;}},
 onLink:fn=>{lks.add(fn);return()=> lks.delete(fn);},
 
-forget:()=>{try{if(friend&&F&&keepSlot&&stuck !=="elsewhere")F.clear(env);if(ch&&ch.forget)ch.forget();}catch(e){}},
+forget:()=>{try{if(line)line.forget();if(ch&&ch.forget)ch.forget();}catch(e){}},
 
 
-
-canRejoin:()=> !server&&!friend&&!host&&!!sess&&!dead,
-
-kept:()=> friend&&!!sess,stuck:()=> stuck,away:()=> !!(friend&&sess&&(stuck||(awayAt&&Date.now()- awayAt > 1500))),
+kept:()=> lean&&!!sess,stuck:()=> line?line.stuck():null,away:()=> !!line&&line.gone(),
 past:()=> sess&&sess.past?sess.past():[],resumed:!!o.resume,
-async rejoin(){
-if(!surface.canRejoin())throw Object.assign(new Error("nothing to rejoin"),{why:"none"});
-try{ch&&ch.close();}catch(e){}
-const nc=await env.DawnRoom.open(roomOpts({host:false,onStatus:onSt}));
-if(dead){try{nc.close();}catch(e){}throw Object.assign(new Error("left the table"),{why:"left"});}
-ch=nc;nc.listen(onFrame);
-if(nc.setHave)nc.setHave(()=> sess.seq());
-linkSt="connected";
-sess.join();
-return surface;
-},
 state:()=>{const st=sess?sess.state():null;return ruled&&st&&!st.over?{...st,over:ruled}:st;},
 
 view:()=> sess&&(lob&&lob.lean&&env.DawnView?env.DawnView.reView(sess.state(),seat):sess.state()),
@@ -602,7 +552,7 @@ legal:a=> sess?env.DawnJudge.legal(sess.state(),a,seat):"the game has not begun"
 holder:()=> sess&&!ruled?env.DawnJudge.waitingOn(sess.state()):null,
 submit:a=> !sess?"the game has not begun":ruled?"the game is over":surface.timer?surface.timer.submit(a):sess.submit(a),
 timer:null,
-subscribe:fn=>{subs.add(fn);return()=> subs.delete(fn);},
+subscribe:fn=>{subs.add(fn);if(sess&&!told){told=true;Promise.resolve().then(tell);}return()=> subs.delete(fn);},
 onStep:fn=>{steps.add(fn);return()=> steps.delete(fn);},
 
 ranked:()=>{try{const c=srv||ch;return !!(c&&c.rank&&c.rank().ranked);}catch(e){return false;}},
@@ -644,13 +594,29 @@ db=openDb(env);
 if(lean&&!o.resume&&env.DawnHeads)key=await env.DawnHeads.mint(env);
 const common={onStatus:onSt,...(o.transport?{transport:o.transport}:{}),...(o.keep?{keep:o.keep}:{}),...(o.tune?{tune:o.tune}:{}),
 ...(o.sleep?{sleep:o.sleep}:{}),...(o.rand?{rand:()=> 0.5}:{}),...(o.now?{now:o.now}:{}),have:()=> sess?sess.seq():undefined,code:o.code};
+const old=why=> Object.assign(new Error(why),{why:"old-save"}),r=o.resume||null;
+if(lean)line=env.DawnUILine.lineFor({env,o,L,ranked:leanRk,at:()=>({ch,lob,seat,host,sess,dead,deckSeed,key,srv,shown:deckShown}),onLink:onSt,fault,hush:()=>{if(settle)settle.stop();if(surface.timer)surface.timer.stop();}});
+if(r&&r.wire !==env.DawnWire.WIRE_V)throw old("the kept game is another version's");
+let said=null;
 if(leanRk){
 
-srv=await env.DawnServerTable.sitAt({...common,...(o.identity?{identity:o.identity}:{}),...(o.role?{role:o.role}:{}),lean:true});
+if(r)({srv,said}=await line.seat(common));
+else srv=await env.DawnServerTable.sitAt({...common,...(o.identity?{identity:o.identity}:{}),...(o.role?{role:o.role}:{}),keep:line.chairs,lean:true});
+if(dead)return surface;
 seat=srv.seat;surface.seat=seat;host=seat===0;
-settle=env.DawnUISettle.line({srv,seat,L,K:env.DawnClock,lob:()=> lob,sess:()=> sess,up:()=> linkSt==="connected",match:()=>(ch&&ch.code)||null,
+settle=env.DawnUISettle.line({srv,seat,L,K:env.DawnClock,lob:()=> lob,sess:()=> sess,up:line.up,back:!!r,match:()=> srv.code,
 deckSeed:()=> deckSeed,fault,emit,tune:o.judge});
-openLeanRoom();
+}
+if(r){
+
+seat=r.seat;surface.seat=seat;host=seat===0;lob=r.lob;deckSeed=r.deckSeed;key=r.key||null;
+beginLean(r.net);
+if(phase==="fault")throw old(faultWhy);
+if(said)settle.heard(said);
+const c=await line.back();
+if(dead){try{c.close();}catch(_){}return surface;}
+ch=c;ch.listen(onFrame);endgame();
+}else if(leanRk){meetLean();
 }else if(server){
 const ST=env.DawnServerTable,f=o.how==="server-create"?ST.startTable:o.how==="server-reclaim"?ST.reclaim:ST.sitAt;
 
@@ -658,20 +624,8 @@ const ST=env.DawnServerTable,f=o.how==="server-create"?ST.startTable:o.how==="se
 ch=await f({...common,...(o.identity?{identity:o.identity}:{}),...(o.role?{role:o.role}:{})});
 rmFns.splice(0).forEach(fn=> ch.onRematch&&ch.onRematch(fn));
 ch.listen(onFrame);
-}else if(o.resume){
-
-const r=o.resume;
-if(r.wire !==env.DawnWire.WIRE_V)throw Object.assign(new Error("the kept game is another version's"),{why:"old-save"});
-seat=r.seat;surface.seat=seat;host=seat===0;lob=r.lob;deckSeed=r.deckSeed;key=r.key||null;awayAt=Date.now();
-beginLean(r.net);
-if(phase==="fault")throw Object.assign(new Error(faultWhy),{why:"old-save"});
-ch=await env.DawnRoom.open(roomOpts({host,token,keep:L.lineKeys(lob,seat),onHandle:keepPending,onStatus:onSt,...(o.line||{}),...(o.tune?{tune:o.tune}:{})}));
-if(dead){try{ch.close();}catch(_){}return surface;}
-ch.listen(onFrame);
 }else{
-token=L.newToken();
-if(host&&o.line&&F)offs.push(F.onShow(env,()=>{if(!ch&&pendRoom&&pendRoom.wake)pendRoom.wake();}));
-ch=await env.DawnRoom.open({code:o.code,host,...(o.line||{}),...(host?{token}:{}),...(o.tune?{tune:o.tune}:{}),...(o.Peer?{Peer:o.Peer}:{}),onHandle:keepPending,onStatus:onSt});
+ch=await line.room(host);
 if(dead){try{ch.close();}catch(_){}return surface;}
 lob=L.newLobby({code:ch.code,judge:false,lean});
 if(host){say(L.hello(0,build,lean));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
@@ -680,7 +634,7 @@ ch.listen(onFrame);
 }
 return surface;
 },
-dispose(){dead=true;offs.splice(0).forEach(f=> f());if(auditT){clearTimeout(auditT);auditT=null;}if(settle)settle.stop();if(surface.timer)surface.timer.stop();try{ch&&ch.close();}catch(e){}try{if(pendRoom&&pendRoom !==ch)pendRoom.close();}catch(e){}setPhase("closed");}
+dispose(){dead=true;if(line)line.close();if(auditT){clearTimeout(auditT);auditT=null;}if(settle)settle.stop();if(surface.timer)surface.timer.stop();try{ch&&ch.close();}catch(e){}setPhase("closed");}
 };
 watched(surface,env);
 return surface;

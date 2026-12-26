@@ -18,7 +18,7 @@ const T = require("./helpers/judgetable.js");
 const W = loadData(), E = {};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view",
   DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire", DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps"})) E[k] = require("../engine/" + f + ".js");
-const env = {...W, ...E, DAWN_POOL: require("../data/pool.js")};
+const env = {...W, ...E, DAWN_POOL: require("../data/pool.js"), DawnUILine: require("../ui/line.js")};
 
 test("F2 lights each mode exactly when the session says so, in the mockup's order", () => {
   const ids = m => F.modeRows(m).map(r => r.id + (r.enabled ? "+" : "-")).join(" ");

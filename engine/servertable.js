@@ -223,8 +223,10 @@ async function open(o){
   if(!key) for(const f of res.frames || []) if(f && f.ch === CH_JUDGE && typeof f.key === "string") key = f.key;
   if(!key) throw fail("unavailable", "the table dealt no seat key");
   scrub.add(key);
-  /* M13 S5c: a LEAN ranked seat plays peer to peer: no frames, no reclaim yet (the room-reload item), so nothing is kept for a resume */
-  if(o.lean === true) return leanSeat(o, T, code, res.seat, key, {names: res.names, ranked: res.ranked, ratings: res.ratings, result: res.result, ...(res.lean === true ? leanOf(res) : {})});
+  /* a LEAN ranked seat plays peer to peer: no frames. Its key goes to the caller's own `keep`, never the page's store of seats: it is only worth something beside the game itself (ui/line.js keeps
+     the two together, and mode "resume" with `lean` sits down again with it; B4c) */
+  if(o.lean === true) kset("srv." + code, {seat: res.seat, key});
+  if(o.lean === true) return leanSeat(o, T, code, res.seat, key, {line: res.line, names: res.names, ranked: res.ranked, ratings: res.ratings, result: res.result, ...(res.lean === true ? leanOf(res) : {})});
   kset("srv." + code, {seat: res.seat, key, role: mode === "create" ? "creator" : (rec && rec.role) || (o.role === "creator" ? "creator" : "joiner"), at: (o.now || Date.now)()});
   return channel(o, T, code, res.seat, key, res.n | 0, res.frames || [], scrub, keep, {owned: res.owned === true, names: res.names, ranked: res.ranked, ratings: res.ratings, result: res.result});
 }
@@ -238,6 +240,7 @@ async function open(o){
      onPoke(fn) -> off             the server says "look at the table" on this seat's own channel (a call, a claim, a result): no contents, so it is only a reason to
                                    ask. Listened to from the first onPoke on; `listening()` says whether the channel is up
      submit(record)        -> answer   this seat's record once both decks are open (lobby.js `leanRecord`), `check` when this phone's own replay of it failed; re-post after `wait` ms when it waits alone
+     line()                -> the key that seals the two phones' second pipe until the game is dealt (a secret: never logged, stored or reported)
    Each answer is the server's (`{ok, ...}`: a refusal resolves, a transport failure rejects with `.why`); a version race (`conflict`) is asked again.
    `lean()` is the server's public account as last heard: {commits: {seedC, deckCs}, recorded, audit?, disputed?}; `rank()` has the shape a
    ranked channel's has ({ranked, ratings, result}) plus `disputed`, so the end screen reads either. */
@@ -275,8 +278,10 @@ function leanSeat(o, T, code, seat, key, who){
     if(r.ok) read(r);
     return r;
   };
+  const lineKey = who && typeof who.line === "string" && /^[0-9a-f]{32}$/.test(who.line) ? who.line : null;
   const handle = {
     code, seat, lean: true,
+    line: () => lineKey,      /* the first key of the phones' second pipe (engine/pipe.js), or null: the server hands it to the two seats alone */
     names: () => names.slice(),
     commit: (deckC, seedC, pk, heroes) => ask({op: "commit", deckC, pk, heroes, ...(seat === 0 ? {seedC} : {})}),
     call: word => ask({op: "call", ...word}),

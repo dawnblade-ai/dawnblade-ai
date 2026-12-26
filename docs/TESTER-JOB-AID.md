@@ -88,6 +88,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 78 | (v9.34) In the replay tap **Their hand**, then find a turn you were unsure about and tap **Play from here**. | You see every card they held, large enough to know it at a glance and readable with a tap. Then you sit at that moment and play. | v9.34 |
 | 79 | (v9.35) Finish a game, wait a few seconds, close Safari fully. Later open the Circuit, then your record, then **Games**, tap that game and **Look back**. | The gold arrow marks it, and everything is there: numbers, Highlights, Replay. | v9.35 |
 | 80 | (v9.35) In **Highlights** tap the gold button of the moment you remember best. | It plays that moment, not the whole turn before it, and Back is Highlights again. Tell me a moment you missed there, or one that was dull. | v9.35 |
+| 81 | (v9.36) In a game with a friend, close Safari fully in the middle of a turn, open Dawnblade again and tap **Back to your table**. | You are at the same table in the same turn within a few seconds, and no screen says the table is closed. | v9.36 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 

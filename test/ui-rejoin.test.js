@@ -16,7 +16,7 @@ const W = loadData();
 const E = {};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local",
   DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire", DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps"})) E[k] = require("../engine/" + f + ".js");
-const env = {...W, ...E, DAWN_POOL: require("../data/pool.js")};
+const env = {...W, ...E, DAWN_POOL: require("../data/pool.js"), DawnUILine: require("../ui/line.js")};
 const BUILD = "ui-rejoin-drill";
 const H = ["iyslander", "viserai"].filter(k => W.HEROES.some(h => h.k === k));
 const SP = E.DawnSparring;
@@ -181,7 +181,7 @@ test("two phones: a dropped line comes back by itself, and the step that was out
   const {Peer, A, B, end} = await friends("RJAB");
   try {
     assert.ok(await play2(A, B, 12) >= 6);
-    assert.strictEqual(A.s.canRejoin(), false); assert.strictEqual(B.s.canRejoin(), false, "nobody has to press anything");
+    assert.ok(A.s.kept() && B.s.kept(), "nobody has to press anything");
     for(let i = 0; i < 30 && A.s.holder() !== A.s.seat; i++) await play2(A, B, 1);
     const seq = B.s.session().seq(), act = SP.act(A.s.state(), A.s.seat, {search: false});
     Peer.cut(); assert.strictEqual(A.s.link(), "reconnecting"); assert.strictEqual(B.s.link(), "reconnecting"); assert.strictEqual(A.s.away(), false, "a blink is not told");

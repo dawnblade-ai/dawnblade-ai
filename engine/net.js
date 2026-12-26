@@ -518,7 +518,8 @@ function createLeanSession(o){
   let proposal = null;                /* host: its own action, waiting on the guest's ANSWER */
   let held = [];                      /* host: guest intents that arrived while a proposal was out */
   let parts = null, partId = 0;
-  let behind = false;                 /* a restored host: the guest may hold moves this phone lost */
+  let behind = false, needAt = null;  /* a restored host: the guest may hold moves this phone lost (needAt: where it last asked for them) */
+  let deaf = null;                    /* a ranked game: the move at which this phone stopped listening to the line (`alone`) */
   const save = () => { if(o.save) try { o.save(); } catch(_){ /* a full or closed store: the game goes on, it only cannot come back */ } };
   const stats = {sent: 0, recv: 0, commits: 0, desyncs: 0, resyncs: 0, nacks: 0, proposals: 0, answered: 0, bytesOut: 0, rtt: null};
   const out = m => { const str = JSON.stringify(m); stats.sent++; stats.bytesOut += str.length;
@@ -680,6 +681,13 @@ function createLeanSession(o){
     if(seq !== n || (host ? proposal : inflight) !== x) return stand();      /* the game moved while this was being signed */
     return {at: {...at, g}, known, moves, step: step ? {...step, g: sg} : null};
   }
+  /* a move of this phone's own that comes back from the other: only the step it showed, whatever the other added to it */
+  const mine = c => { const x = host ? proposal : inflight, plain = a => { const b = {...a}; delete b.rv; return JSON.stringify(b); };
+    return !!x && x.id === c.id && plain(pack(x.action)) === plain(c.action); };
+  /* A PAGE THAT CAME BACK TO A RANKED GAME AND FOUND NO LINE (B4c). It waits (`status`) because the other phone may hold moves it lost; ui/settle.js `lone` says
+     when that is ruled out, and then this seat plays on through the judge. A line that opens later still asks who is behind. The same for a line that is there and
+     never lets this phone be ready (another build, or a page that means it): `shut` stops listening to it until the game has moved. */
+  const alone = shut => { if(!H || status === "ready" || status === "diverged" || status === "reading") return false; status = "ready"; if(shut) deaf = seq; evt("alone", {shut: !!shut}); pump(); return true; };
   /* the server has checked the signatures. -> null, or why the two games part */
   function hear(p){
     if(status === "diverged") return "this game has parted";
@@ -688,10 +696,7 @@ function createLeanSession(o){
       for(const c of p.moves || []){
         if(c.seq <= seq){ if(log[c.seq - 1].h !== c.h) return "the two games part at move " + c.seq; continue; }
         if(c.seq !== seq + 1) return "moves are missing before " + c.seq;
-        if(c.seat === seat){       /* this phone's own move: only the step it showed, whatever the other added to it */
-          const x = host ? proposal : inflight, plain = a => { const b = {...a}; delete b.rv; return JSON.stringify(b); };
-          if(!x || x.id !== c.id || plain(pack(x.action)) !== plain(c.action)) return "a move this phone never made";
-        }
+        if(c.seat === seat && !mine(c)) return "a move this phone never made";
         const why = take({...c, t: MSG.COMMIT});
         if(why) return why;
         if(c.seat === seat){ if(host) proposal = null; else inflight = null; save(); }
@@ -718,7 +723,7 @@ function createLeanSession(o){
     return null;
   }
   function receive(m){
-    if(!m || typeof m !== "object") return;
+    if(!m || typeof m !== "object" || deaf === seq) return;
     stats.recv++;
     switch(m.t){
       case MSG.HELLO: {
@@ -727,9 +732,11 @@ function createLeanSession(o){
         if(why){ out({t: MSG.WELCOME, accepted: false, reason: why}); evt("refused-peer", {reason: why}); return; }
         const have = m.have | 0; parts = null; fair = false;
         if(status === "diverged") return;
+        /* the line was cut and this guest finished our step through the judge (`hear`): its moves are asked for, not taken back. Once a move, so that nobody holds a host waiting by asking */
+        if(H && have > seq && !behind && needAt !== seq) behind = true;
         if(behind){
           if(have <= seq) behind = false;                 /* else it stays behind until the moves are here, however often the link drops on the way */
-          else { status = "waiting"; out({t: MSG.NEED, have: seq}); evt("behind", {have: seq, theirs: have}); return; }
+          else { needAt = seq; status = "waiting"; out({t: MSG.NEED, have: seq}); evt("behind", {have: seq, theirs: have}); return; }
         }
         status = "ready";
         /* the guest built its own start (the lobby's matchSpec); it must agree with ours before a step */
@@ -874,7 +881,7 @@ function createLeanSession(o){
     let cut = false; telling = true;
     for(const c of cs){
       if(c.seq <= seq) continue;
-      if(c.seat === seat && c.seq > lim){ cut = true; break; }
+      if(c.seat === seat && c.seq > lim && !mine(c)){ cut = true; break; }
       const why = c.seq !== seq + 1 ? "catch-up gap" : take(c);
       if(why){ status = "diverged"; out({t: MSG.WELCOME, accepted: false, parted: true, reason: why}); evt("diverged", {at: c.seq, reason: why}); return; }
       if(proposal && c.seat === seat && c.id === proposal.id) proposal = null;
@@ -911,7 +918,7 @@ function createLeanSession(o){
     /* the time as both phones hold it, and how long the open decision has run on this one (clock.js `look`, `burn` take the pair) */
     clock: () => clock, ms: tapped,
     /* what this phone can show a judge of a game that stopped: the other phone's newest signature, and where the two disagreed on the time */
-    proof: () => ({head: theirs, drift: drift.slice()}), stand, hear,
+    proof: () => ({head: theirs, drift: drift.slice()}), stand, hear, alone,
     /* this phone's own step still out (the host's PROPOSE awaiting its ANSWER, a guest's INTENT awaiting its COMMIT) or queued */
     pending: () => !!(host ? proposal : inflight) || queued.length > 0,
     /* what this phone must remember to come back (o.restore reads it): the moves, its own step still out, the next number */

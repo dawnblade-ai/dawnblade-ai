@@ -46,7 +46,7 @@ function bus(){
   B.join = ctx => ctx.exposeBinding("__bus", ({ page }, what, topic, id, s) => {
     if(!rooms.has(topic)) rooms.set(topic, new Map()); const r = rooms.get(topic);
     if(what === "in"){ r.set(id, page); return; } if(what === "out"){ r.delete(id); return; }
-    B.n++; B.log.push(topic + s); r.forEach((p, k) => { if(k === id) return; if(p.isClosed()) return r.delete(k); p.evaluate(([t, i, x]) => window.__busHear && window.__busHear(i, x), [topic, k, s]).catch(() => {}); });
+    if(B.off) return; B.n++; B.log.push(topic + s); r.forEach((p, k) => { if(k === id) return; if(p.isClosed()) return r.delete(k); p.evaluate(([t, i, x]) => window.__busHear && window.__busHear(i, x), [topic, k, s]).catch(() => {}); });
   });
   return B;
 }
@@ -159,7 +159,9 @@ async function run(browser, vp, web, R){
   errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e));
   for(const a of open) await a.context.close(); await R.down();
 }
-(async () => {
+/* tools/ui-ranked-drive.js drives a ranked pair over the same rendezvous, pages and channel */
+if(require.main !== module) module.exports = { pw, D, engine, PIPE, DEAF, PEERJS, CAN, relay, site, bus, BUS, peek, level };
+else (async () => {
   /* --live: the page's own supabase-js and a real socket, through this machine's proxy where it has one */
   const via = LIVE && process.env.HTTPS_PROXY, browser = via && engine === "chromium" ? await pw.chromium.launch({ proxy: { server: via, bypass: "127.0.0.1,localhost" } }) : await D.launch(pw, engine), web = await site();
   { const c = await browser.newContext(), p = await c.newPage(); await p.goto("http://127.0.0.1:" + web.address().port + "/404.html"); RTC = await p.evaluate(CAN); await c.close();

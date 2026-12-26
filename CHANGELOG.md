@@ -1,3 +1,13 @@
+## v9.36 — A ranked game survives a phone call
+
+Ranked play is **not open yet**. This is the last piece of its foundation.
+
+- **A lost connection mends itself** at a ranked table, as it does at a friend's. Meanwhile nothing covers the board: your moves go through the judge, and both clocks run.
+- **A page your phone threw away comes back.** The title offers **Back to your table**, and you sit in the same chair with the same hand.
+- **If the game ended while you were away,** you see how it ended and what your rating did.
+- **Two networks that cannot reach each other** can now play ranked too, over the same second way as two friends.
+- **For friends:** coming back to a table could say "The table closed" when your friend's phone just took a moment to answer. Now you go straight to the table, and it waits there.
+
 ## v9.35 — Highlights, and games kept
 
 - **Highlights** is a new tab in Look back: at most five moments of the game, from both sides. The last hit, the biggest hit, turn and block, your closest call, the turn the lead changed, the most attacks. Each is picked by the numbers alone, and says them.
