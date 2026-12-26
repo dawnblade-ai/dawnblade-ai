@@ -1,3 +1,31 @@
+## HANDOFF — START HERE (HANDOFF 211 — the judge's clock, 2026-12-26, at v9.30)
+
+**MODEL: opus · EFFORT: high · NOW: B4, THE JUDGE'S CLOCK (`docs/MULTIPLAYER.md` 2.5 to 2.8, the table in 2.7, and "B3 as built" and "B5 as built" in section 6).**
+- **Why high:** it decides who loses a game that stopped, on a server that must stay nearly free. Protocol and a judge.
+- **START FROM `origin/main`** (the DEPLOYED.json stamp for v9.30 is in it).
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission", and 2026-12-25: "Launch the new version no permission needed". It covers a release that passed the full gate. It does NOT open multiplayer or ranked to the public (ruling, 2026-12-12). No puzzles for now (2026-12-25).
+- **1. First, the inbox:** `node tools/reports.js --status new`. A word on job aid rows 71 and 72 (the practice clock's numbers: `engine/clock.js` `T`) or 66 to 70 (two real phones) comes before the step.
+- **2. What it is:** the waiting phone calls the judge by itself ten seconds after the rope and the candles should be gone; the called phone answers with a signed move past that point, or its 2:00 for the whole game runs out and it loses, `how: "forfeit"`. Five calls a seat at most. **An honest game makes no call: count them in a drill.**
+- **3. Where it goes:** `server/referee.js` `claim` (:864) hands a lean table to `leanClaim`; the lean ops' contract is written at :1147 onwards. `ui/settle.js` `claim` (:77) and `link` (:66) are the page's side: today it claims after a dropped line and `GRACE_MS`. `engine/heads.js` `verify(pk, text, g)` (:41) and `text` (:50) need no private key: that file joins the server's bundle (`tools/supabase-bundle.js`).
+- **4. The number:** `FORFEIT_MS` (`server/referee.js:208`, 7:30) is the USER'S ruling. Question 1 asked to replace it at lean tables with 2:00 beyond the rope; silence means the default, so build 2:00 as ONE number and say so under "Decided for you". The refereed table keeps 7:30.
+- **5. Heroes at `commit`:** both, so a lone record's heroes stop being its own word.
+- **6. Not enforced yet (the list in "B3 as built"):** a move after its rope and candles are gone, a third default that does not end the game, the ranked table's own clock options. Friends' and ranked tables run untimed today (`lob.clock` all off).
+- **7. B5 left a question for a timed table of two:** against the computer the time waits for the pictures and stands still behind the menu. Between two people neither can. Choose (2 free seconds, or cut the queue short) and write it down; `ui/rope.js` `keeper` takes `held` and `busy` as functions, so a table with a person hands it none.
+- **8. The proof:** PGlite as in `test/leanranked*.test.js` / `test/serverforfeit.test.js`, every row of 2.7's table a drill, a sabotage each. No migration unless a column is truly missing (tell the user before one runs on live data).
+- **If it is too big:** `call` and `here` with the 2:00 first; heroes at `commit` and settling a split second.
+
+**v9.30 ✅ LIVE (four reports by Gemini, all answered):** J256: the big card of a play covered the "Your priority" plate and "Hit for" on every phone; it stands left of the middle now (`ui/layout.js` `glimpse`). J257: of its eight boards two held on fresh seeds and are recommended (Bravo with Enclosed Firemind, Kayo with Nullrune Hood, against Viserai); Dorinthea with Nullrune Robe came close (z 2.4 and 2.1, the bar is 2.5): 48 more seeds would settle it (`tools/board-ab.js ... --matchup --s0 400`, then `tools/boards.js --from-matchups --add <log>`). J258 and J259: answered in the inbox. Gate: 5838 tests, 5833 pass, 0 fail, 5 skipped; scenes 179, fairness and chaos clean. Server version 602 matches; livecheck, the playtest workflow (J261) and the drills workflow pass.
+
+**Lines cut from the live handoff at 212 (word for word):**
+- **Room left:** `ui/app.js` about 1.2 KB, `ui/table.js` 1.5 KB, `ui/session.js` 3 KB of 61,440 bytes.
+**v9.25 ✅:** a friends' game survives a phone call; details: HANDOFF 208 in QUEUE-ARCHIVE.md.
+**v9.24 ✅:** the rules of time in the engine (B1); details: HANDOFF 207 in QUEUE-ARCHIVE.md.
+**v9.22 ✅ LIVE:** the front door: a link card, a first visit that says what this is, "Was anything unclear?"; details: HANDOFF 204 in QUEUE-ARCHIVE.md. The announcement is NOT posted: posting is the user's.
+**v9.21 ✅:** the finish round: every question in plain words (`test/plainwords.test.js`); details: HANDOFF 203 in QUEUE-ARCHIVE.md.
+**v9.20 ✅:** the wide window (`ui/wide.css`), a hero's counters on the table (J233), the look-back over v9.16 to v9.19; details: HANDOFF 202 in QUEUE-ARCHIVE.md.
+**v9.19 ✅:** try it again (`ui/again.js`): a second try from the Review, kept nowhere; details: HANDOFF 201 in QUEUE-ARCHIVE.md.
+**v9.17 + v9.18 ✅:** the sound of a match (`ui/audio.js`) and the first five minutes (`ui/learn.js`, `session.waitWhile`, tips on your side of the table); details: HANDOFF 200 in QUEUE-ARCHIVE.md.
+
 ## HANDOFF — START HERE (HANDOFF 210 — the rope on the page and the practice clock, 2026-12-25, at v9.28)
 
 **MODEL: opus · EFFORT: high · NOW: B5, THE ROPE ON THE PAGE AND THE PRACTICE CLOCK (`docs/MULTIPLAYER.md` 2.1 to 2.4 and 2.9, "B1 as built" and "B3 as built" in section 6).**
