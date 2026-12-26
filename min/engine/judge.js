@@ -3923,7 +3923,7 @@ const out=withEffects({...g,actor:P.attackingPlayer(g)},
 
 
 if(!out._fizzled)return out;
-if(E.TAP.fn)E.TAP.fn({k:"pop",by:link.by !=null?link.by:P.attackingPlayer(g),to:def,card:link.card,power:(linkNow(g)||{}).power||0,wall:wall.map(c=> c.uid)});
+if(E.EAR.fn)E.EAR.fn({k:"pop",by:link.by !=null?link.by:P.attackingPlayer(g),to:def,card:link.card,power:(linkNow(g)||{}).power||0,wall:wall.map(c=> c.uid)});
 let n={...out};delete n._fizzled;
 
 
@@ -4222,7 +4222,7 @@ total=pv.dealt;
 }
 
 
-if(E.TAP.fn)E.TAP.fn({k:"atk",by:link.by !=null?link.by:atk,to:def,card:link.card,from:link.from||null,power:pre.total||0,
+if(E.EAR.fn)E.EAR.fn({k:"atk",by:link.by !=null?link.by:atk,to:def,card:link.card,from:link.from||null,power:pre.total||0,
 wall:[...spentGear,...spentHand.map(c=> c.uid)].map(u=>({uid:u,n:vals[u]||0})).concat((sd.blockRx||[]).map(l=>({label:l.label||"",n:l.def||0}))),
 blocked:Math.min(wall,pre.total||0),prevented:afterWall - total,dealt:total,ally:!!(link.target&&link.target.kind==="ally"),
 gone:afterWall < Math.max(0,(pre.total||0)- wall)});

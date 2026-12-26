@@ -199,8 +199,8 @@ const CTX_KEYS=["L","act","actMut","actorOf","bAct","bFoe","db","foe","foeMut",
 
 
 
-const TAP={fn:null};
-const hear=e=>{if(TAP.fn)TAP.fn(e);};
+const EAR={fn:null};
+const hear=e=>{if(EAR.fn)EAR.fn(e);};
 
 function makeEffects(ctx){
 const missing=CTX_KEYS.filter(k=> ctx[k]===undefined);
@@ -13149,6 +13149,6 @@ if(hand <=1)return false;
 return true;
 }
 
-return{TAP,traverse,makeEffects,fileWall,temperHold,victimPick,placeStartItem,jabTargets,arsNoOpWhy,DEFENDS_CONDS,defendsCondMet,CTX_KEYS,ACT_IF_KINDS,controlsAuraOf,PLAY_IF_KINDS,playIfOk,chainAtkOf,had6ThisTurn,defBuffOf,defenderByUid,defPerCount,powPer,tieGrantOf,lifeAhead,lifeBehind,CONDONHIT_CONDS,condOnHitKnown,leavePayout,CONDONLEAVE_CONDS,condOnLeaveMet,defendValue,defSelfMet,armNextTurn,restampHalving,returnStolen,pendPumped,attackBase,basePowOf,defLimitWhy,rxNoTargetWhy,pumpTargetWhy,playTargetWhy,ctrPutCands,rxPumpTotal,thawFrost,thawFreeze,resolveInertia,tickSuspense,sweepArena,sweepGear,thisWayMet,heaveOffer,heave,beginEndPhase,closeChainGrants,settleIntellect,
+return{EAR,traverse,makeEffects,fileWall,temperHold,victimPick,placeStartItem,jabTargets,arsNoOpWhy,DEFENDS_CONDS,defendsCondMet,CTX_KEYS,ACT_IF_KINDS,controlsAuraOf,PLAY_IF_KINDS,playIfOk,chainAtkOf,had6ThisTurn,defBuffOf,defenderByUid,defPerCount,powPer,tieGrantOf,lifeAhead,lifeBehind,CONDONHIT_CONDS,condOnHitKnown,leavePayout,CONDONLEAVE_CONDS,condOnLeaveMet,defendValue,defSelfMet,armNextTurn,restampHalving,returnStolen,pendPumped,attackBase,basePowOf,defLimitWhy,rxNoTargetWhy,pumpTargetWhy,playTargetWhy,ctrPutCands,rxPumpTotal,thawFrost,thawFreeze,resolveInertia,tickSuspense,sweepArena,sweepGear,thisWayMet,heaveOffer,heave,beginEndPhase,closeChainGrants,settleIntellect,
 activateIfOk,handAbilityOK,handAbilityWhy,soakPolicy,payPolicy};
 });

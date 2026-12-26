@@ -1,6 +1,6 @@
 # AFTER THE GAME: Look back
 
-**Status: DESIGN, 2026-12-26, at v9.31. Nothing is built.** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
+**Status: A1 is live (v9.33, section 7b "as built"); A2 to A6 are design (2026-12-26).** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
 every figure in it from one real game. **CEO** marks a default the user may overrule. Section 7 is the build order.
 
 **RULING (user, 2026-12-26):** "post game stuff - replay and highlights and a statistics such as value per card, damage per turn, damage left in
@@ -125,7 +125,7 @@ life lost equals the pad's, to the point. Then a sabotage of each term. The game
 
 ## 7b. As built (A1, v9.33)
 
-- **The count listens; it never reads the feed.** `engine/effects.js` has one ear, `TAP.fn`, off in every live game. At each place life moves or is kept from moving the
+- **The count listens; it never reads the feed.** `engine/effects.js` has one ear, `EAR.fn`, off in every live game. At each place life moves or is kept from moving the
   engine says so (`hear({k: "dmg" | "took" | "lose" | "debt" | "gain" | "stop" | "ally" …})`), and `judge.strike` says what an attack was worth against its wall.
   `ui/tally.js` replays the record with the ear open. No state field, no wire change, no feed prose parsed: a word changed in the feed cannot change a number.
 - **`loose` is the count's own alarm:** life that moved with nobody saying so. It is 0 over a game of every hero (`test/tally.test.js`); if it is ever not, the page says that it cannot name some of it.

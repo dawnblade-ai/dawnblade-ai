@@ -192,15 +192,15 @@ const CTX_KEYS = ["L","act","actMut","actorOf","bAct","bFoe","db","foe","foeMut"
 
 /* THE LISTENER (A1, v9.33; docs/AFTER-THE-GAME.md): every place a hero's life moves, or a prevention spends itself, says so in one plain
    record while somebody listens (`ui/tally.js`, dealing a finished game again). It is no part of the game: nothing here reads it, no state
-   carries it, nothing is sent, and with nobody listening (`TAP.fn` null: every live game and every search) it costs one test.
+   carries it, nothing is sent, and with nobody listening (`EAR.fn` null: every live game and every search) it costs one test.
      {k:"atk", by, to, card, from, power, wall:[{uid|label, n}], blocked, prevented, dealt, ally, gone}   an attack's damage step (judge `strike`)
      {k:"pop", by, to, card, power, wall:[uid]}      an attack destroyed by its defenders before it (judge `afterDefenders`)
      {k:"dmg", type, by, to, src, amount, prevented, dealt}   arcane or plain damage from an effect
      {k:"wait"} then {k:"took", n}      arcane damage the hit player was asked about, and what of it landed
      {k:"ally", by, src, dealt} {k:"lose", by, to, src, n} {k:"debt", to, n} {k:"gain", to, src, n}
      {k:"stop", to, src|null, pool, n} {k:"pool", to, src, pool, n}      who prevented, and what filled a pool */
-const TAP = {fn: null};
-const hear = e => { if(TAP.fn) TAP.fn(e); };
+const EAR = {fn: null};
+const hear = e => { if(EAR.fn) EAR.fn(e); };
 
 function makeEffects(ctx){
   const missing = CTX_KEYS.filter(k => ctx[k] === undefined);
@@ -13149,6 +13149,6 @@ function payPolicy(live, sd){
   return true;
 }
 
-return {TAP, traverse, makeEffects, fileWall, temperHold, victimPick,placeStartItem, jabTargets, arsNoOpWhy, DEFENDS_CONDS, defendsCondMet, CTX_KEYS, ACT_IF_KINDS, controlsAuraOf, PLAY_IF_KINDS, playIfOk, chainAtkOf, had6ThisTurn, defBuffOf, defenderByUid, defPerCount, powPer, tieGrantOf, lifeAhead, lifeBehind, CONDONHIT_CONDS, condOnHitKnown, leavePayout, CONDONLEAVE_CONDS, condOnLeaveMet, defendValue, defSelfMet, armNextTurn, restampHalving, returnStolen, pendPumped, attackBase, basePowOf, defLimitWhy, rxNoTargetWhy, pumpTargetWhy, playTargetWhy, ctrPutCands, rxPumpTotal, thawFrost, thawFreeze, resolveInertia, tickSuspense, sweepArena, sweepGear, thisWayMet, heaveOffer, heave, beginEndPhase, closeChainGrants, settleIntellect,
+return {EAR, traverse, makeEffects, fileWall, temperHold, victimPick,placeStartItem, jabTargets, arsNoOpWhy, DEFENDS_CONDS, defendsCondMet, CTX_KEYS, ACT_IF_KINDS, controlsAuraOf, PLAY_IF_KINDS, playIfOk, chainAtkOf, had6ThisTurn, defBuffOf, defenderByUid, defPerCount, powPer, tieGrantOf, lifeAhead, lifeBehind, CONDONHIT_CONDS, condOnHitKnown, leavePayout, CONDONLEAVE_CONDS, condOnLeaveMet, defendValue, defSelfMet, armNextTurn, restampHalving, returnStolen, pendPumped, attackBase, basePowOf, defLimitWhy, rxNoTargetWhy, pumpTargetWhy, playTargetWhy, ctrPutCands, rxPumpTotal, thawFrost, thawFreeze, resolveInertia, tickSuspense, sweepArena, sweepGear, thisWayMet, heaveOffer, heave, beginEndPhase, closeChainGrants, settleIntellect,
         activateIfOk, handAbilityOK, handAbilityWhy, soakPolicy, payPolicy};
 });

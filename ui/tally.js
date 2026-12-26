@@ -1,7 +1,7 @@
 /* ============================================================
    ui/tally.js — DawnUITally: THE COUNT (A1, v9.33; docs/AFTER-THE-GAME.md §2, §3). A finished game's record in, the numbers out.
    PURE: no page, no clock, no storage, and no opinion. Nothing here asks the AI, and no text is read to find a number: the game is dealt again
-   (`DawnUIAgain.dealt`), replayed through `judge.reduce`, and the engine's own listener (`effects.TAP`) says each time damage is dealt, blocked,
+   (`DawnUIAgain.dealt`), replayed through `judge.reduce`, and the engine's own listener (`effects.EAR`) says each time damage is dealt, blocked,
    prevented or life is gained. What this file adds is who gets the credit.
 
    THE BOOKS BALANCE, and the drill holds them to it (test/tally.test.js), for each seat on each turn:
@@ -47,7 +47,7 @@ function faceOf(c){ return {name: plain(c.name), pitch: c.pitch | 0, img: c.img 
 
 function count(rec, env, start){
   env = env || root;
-  var J = env.DawnJudge, TAP = env.DawnEffects.TAP, A = env.DawnAnnounce, AG = env.DawnUIAgain;
+  var J = env.DawnJudge, EAR = env.DawnEffects.EAR, A = env.DawnAnnounce, AG = env.DawnUIAgain;
   var g = start || AG.dealt(rec, env), seats = [freshSeat(), freshSeat()], turns = [], loose = [0, 0], faces = {}, choices = [];
   var pools = [{}, {}], waits = [], floating = [0, 0];
 
@@ -89,14 +89,14 @@ function count(rec, env, start){
     }
   }
 
-  function reduce(q, x){ var evs = []; TAP.fn = function(e){ evs.push(e); }; try { return {out: J.reduce(q, x.a, x.s), evs: evs}; } finally { TAP.fn = null; } }
+  function reduce(q, x){ var evs = []; EAR.fn = function(e){ evs.push(e); }; try { return {out: J.reduce(q, x.a, x.s), evs: evs}; } finally { EAR.fn = null; } }
 
   for(var i = 0; i < rec.actions.length; i++){
     var x = rec.actions[i], prev = g, T = turnOf(prev);
     /* a choice of the player's own: the move is theirs, no cost is being paid, and more than one is legal; "Play from here" sits down at one */
     if(!T.at && AG.isChoice(prev, x, env)) T.at = AG.choiceOf(i, prev, x, env);
     if(x.n) seats[x.s].secs += x.n;
-    var ran = reduce(prev, x); TAP.fn = null;
+    var ran = reduce(prev, x); EAR.fn = null;
     if(ran.out.error) throw new Error("the game could not be replayed (move " + (i + 1) + ")");
     var next = ran.out.state, raw = [prev.sides[0].hp | 0, prev.sides[1].hp | 0], hits = [];
     ran.evs.forEach(function(e){

@@ -15659,7 +15659,7 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A sabotage anchor is a line of code:** adding a clause to the line broke a drill that had nothing to do with it. Anchor on the clause.
 - **The panel that said "Waiting for" covered a game that was still being played.** When a new path (moves through the judge) makes a state playable, look for every screen that still treats it as dead.
 
-## v9.33: count by listening (A1, 2026-12-26, `engine/effects.js` `TAP`, `ui/tally.js`, `test/tally.test.js`)
+## v9.33: count by listening (A1, 2026-12-26, `engine/effects.js` `EAR`, `ui/tally.js`, `test/tally.test.js`)
 
 - **The feed is prose and the state has only totals, so neither can say which card did what.** The count hangs one listener on the places where life moves. It costs a live game one `if`.
 - **Books that must balance are the drill.** Sent = through + blocked + prevented + past + ally, for each seat and turn, and each life lost is the pad's. Then every kind of record is dropped in turn and the books must break: that found that a listener nobody checks is a number nobody can trust.

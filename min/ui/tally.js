@@ -47,7 +47,7 @@ function faceOf(c){return{name:plain(c.name),pitch:c.pitch|0,img:c.img||c.dbImg|
 
 function count(rec,env,start){
 env=env||root;
-var J=env.DawnJudge,TAP=env.DawnEffects.TAP,A=env.DawnAnnounce,AG=env.DawnUIAgain;
+var J=env.DawnJudge,EAR=env.DawnEffects.EAR,A=env.DawnAnnounce,AG=env.DawnUIAgain;
 var g=start||AG.dealt(rec,env),seats=[freshSeat(),freshSeat()],turns=[],loose=[0,0],faces={},choices=[];
 var pools=[{},{}],waits=[],floating=[0,0];
 
@@ -89,14 +89,14 @@ while(left > 0&&L.length){var d=Math.min(left,L[0].n);row(to,L[0].src,p,q).preve
 }
 }
 
-function reduce(q,x){var evs=[];TAP.fn=function(e){evs.push(e);};try{return{out:J.reduce(q,x.a,x.s),evs:evs};}finally{TAP.fn=null;}}
+function reduce(q,x){var evs=[];EAR.fn=function(e){evs.push(e);};try{return{out:J.reduce(q,x.a,x.s),evs:evs};}finally{EAR.fn=null;}}
 
 for(var i=0;i < rec.actions.length;i++){
 var x=rec.actions[i],prev=g,T=turnOf(prev);
 
 if(!T.at&&AG.isChoice(prev,x,env))T.at=AG.choiceOf(i,prev,x,env);
 if(x.n)seats[x.s].secs +=x.n;
-var ran=reduce(prev,x);TAP.fn=null;
+var ran=reduce(prev,x);EAR.fn=null;
 if(ran.out.error)throw new Error("the game could not be replayed (move " +(i + 1)+ ")");
 var next=ran.out.state,raw=[prev.sides[0].hp|0,prev.sides[1].hp|0],hits=[];
 ran.evs.forEach(function(e){

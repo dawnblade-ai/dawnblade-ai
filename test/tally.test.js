@@ -38,17 +38,17 @@ test("the books balance to the point: every hero, both seats, every turn, and ev
   assert.equal(COUNTS.reduce((a, c, i) => a + (GAMES[i].end.over.how === "life" ? 0 : c.waits), 0), 0, "arcane damage was asked about and never answered");
 });
 test("a listener left out is caught: each kind of record the engine sends, dropped, breaks the books", () => {
-  const TAP = env.DawnEffects.TAP, own = Object.getOwnPropertyDescriptor(TAP, "fn");
+  const EAR = env.DawnEffects.EAR, own = Object.getOwnPropertyDescriptor(EAR, "fn");
   for(const k of ["atk", "dmg", "took", "lose", "debt", "gain", "stop"]){
-    let fn = null, cut = 0; Object.defineProperty(TAP, "fn", {configurable: true, get: () => fn && (e => { if(e.k === k){ cut++; return; } fn(e); }), set: v => { fn = v; }});
-    let bad = 0; try { for(let i = 0; i < GAMES.length && !bad; i++) bad = faults(T.count(GAMES[i].rec, env), GAMES[i]).length; } finally { Object.defineProperty(TAP, "fn", own); }
+    let fn = null, cut = 0; Object.defineProperty(EAR, "fn", {configurable: true, get: () => fn && (e => { if(e.k === k){ cut++; return; } fn(e); }), set: v => { fn = v; }});
+    let bad = 0; try { for(let i = 0; i < GAMES.length && !bad; i++) bad = faults(T.count(GAMES[i].rec, env), GAMES[i]).length; } finally { Object.defineProperty(EAR, "fn", own); }
     assert.ok(cut > 0, "no game of these sent a " + k); assert.ok(bad > 0, "the books balance without " + k);
   }
-  assert.equal(TAP.fn, null);
+  assert.equal(EAR.fn, null);
 });
 test("nobody listens to a live game: the listener is off outside the count, even when the count throws", () => {
-  const TAP = env.DawnEffects.TAP; assert.equal(TAP.fn, null);
-  assert.throws(() => T.count({...GAMES[0].rec, actions: GAMES[0].rec.actions.slice(0, 9).concat({s: 0, a: {t: "play", uid: "none"}})}, env), /could not be replayed \(move 10\)/); assert.equal(TAP.fn, null);
+  const EAR = env.DawnEffects.EAR; assert.equal(EAR.fn, null);
+  assert.throws(() => T.count({...GAMES[0].rec, actions: GAMES[0].rec.actions.slice(0, 9).concat({s: 0, a: {t: "play", uid: "none"}})}, env), /could not be replayed \(move 10\)/); assert.equal(EAR.fn, null);
 });
 test("the count changes nothing: the game it dealt again is the game that was played", () => {
   COUNTS.forEach((c, i) => assert.equal(env.DawnWire.hash(c.end), env.DawnWire.hash(GAMES[i].end)));

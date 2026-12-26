@@ -13,7 +13,7 @@
 })(typeof self !== "undefined" ? self : this, function(root){
 
 var P = root.htmPreact || {}, html = P.html;
-var T = function(){ return root.DawnUITally; }, AG = function(){ return root.DawnUIAgain; };
+var TL = function(){ return root.DawnUITally; }, AG = function(){ return root.DawnUIAgain; };
 
 /* ---- words ---- */
 function times(n){ return n === 1 ? "once" : n === 2 ? "twice" : n + " times"; }
@@ -24,13 +24,13 @@ function up(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 
 /* THE FIVE ROWS (docs/AFTER-THE-GAME.md §2, the user's own list): {k, label, small, say(foe), num(seat, other, left)} */
 var STATS = [
-  {k: "through", label: "Damage a turn", small: "what got through", num: function(s){ return one(T().per(s.through, s.turns)); },
+  {k: "through", label: "Damage a turn", small: "what got through", num: function(s){ return one(TL().per(s.through, s.turns)); },
     say: function(foe){ return "The life " + foe + " lost to you, divided by the turns you took. Theirs is the life you lost to them, by their turns."; }},
-  {k: "sent", label: "Sent a turn", small: "all your damage, blocked or not", num: function(s){ return one(T().per(s.sent, s.turns)); },
+  {k: "sent", label: "Sent a turn", small: "all your damage, blocked or not", num: function(s){ return one(TL().per(s.sent, s.turns)); },
     say: function(){ return "Everything that was threatened: the power of each attack as it landed, bonuses included, and damage from effects. Divided by turns taken."; }},
   {k: "blocked", label: "Damage blocked", small: "by cards, equipment and reactions", num: function(s){ return String(s.blocked); },
     say: function(){ return "What the defenders stopped over the whole game. Never more than the attack had: 6 defense against 4 power counts as 4."; }},
-  {k: "worth", label: "Value per card", small: "for each card used", num: function(s){ return one(T().per(T().worth(s), s.used)); },
+  {k: "worth", label: "Value per card", small: "for each card used", num: function(s){ return one(TL().per(TL().worth(s), s.used)); },
     say: function(){ return "Damage sent, damage stopped and life gained, divided by the cards used: played, blocked with, pitched, or spent as a cost. Weapons and equipment use up no card, but what they did counts, because the cards you pitched paid for it."; }},
   {k: "left", label: "Damage left in deck", small: null, num: function(s, l){ return String(l.damage); },
     say: function(foe, l){
@@ -171,7 +171,7 @@ function Sheet(p){
   /* the page is drawn first, then the game is counted (tens of milliseconds on a phone): the tap that opened it is answered at once */
   P.useEffect(function(){
     if(c) return;
-    var t = setTimeout(function(){ try { set({res: T().count(p.rec, env), err: null}); } catch(e){ set({res: null, err: String(e && e.message || e)}); } }, 30);
+    var t = setTimeout(function(){ try { set({res: TL().count(p.rec, env), err: null}); } catch(e){ set({res: null, err: String(e && e.message || e)}); } }, 30);
     return function(){ clearTimeout(t); };
   }, []);
   P.useEffect(function(){
@@ -184,7 +184,7 @@ function Sheet(p){
   }, []);
   var go = function(x){ setTab(x); if(body.current) body.current.scrollTop = 0; };
   var at = c ? turn != null ? turn : back != null ? (c.turns.filter(function(t){ return t.at && t.at.i === back; })[0] || c.turns[c.turns.length - 1]).turn : c.turns[c.turns.length - 1].turn : null;
-  var left = P.useMemo(function(){ return c ? [0, 1].map(function(i){ return T().left(c.end, i, env); }) : null; }, [c]);
+  var left = P.useMemo(function(){ return c ? [0, 1].map(function(i){ return TL().left(c.end, i, env); }) : null; }, [c]);
   var tabs = [["stats", "Stats"], ["cards", "Cards"]];
   return html`<div class="lk" data-b="look" role="dialog" aria-modal="true" aria-label="Look back">
     <div class="lk-top"><h2>Look back</h2><p data-b="look-line">Against ${foe}.${c ? " " + AG().ending({over: c.over, turn: c.turn, life: c.life}, foe).line + "." : ""}</p></div>
