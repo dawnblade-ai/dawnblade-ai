@@ -68,9 +68,9 @@ function choicesOf(rec, env){
   for(var i = 0; i < rec.actions.length; i++){
     var x = rec.actions[i];
     /* J93: a concede ends the game; it is a choice to stop, never a move the Coach prices against its call */
-    if(x.s === SEAT && x.a && x.a.t !== "concede" && !J.pendingOf(g) && J.waitingOn(g) === SEAT){
+    if(x.s === SEAT && x.a && x.a.t !== "concede" && x.a.t !== "timeout" && !J.pendingOf(g) && J.waitingOn(g) === SEAT){
       var m = J.moves(g, SEAT) || [];
-      if(m.length > 1) out.push({i: i, turn: g.turn | 0, mine: g.turnPlayer === SEAT, state: g, you: x.a});
+      if(m.length > 1) out.push({i: i, turn: g.turn | 0, mine: g.turnPlayer === SEAT, state: g, you: x.a, ...(x.d ? {clk: true} : {})});
     }
     var r = J.reduce(g, x.a, x.s);
     if(r.error) throw new Error("the game could not be replayed (move " + (i + 1) + ")");
@@ -147,7 +147,7 @@ function reviewScan(rec, env, o){
             coach = passWords(env, m.state, call.action, call.line || env.DawnSparring.moveLine(m.state, SEAT, call.action));
           /* two copies of one card, said alike: name the colour, so the two lines never read the same */
           if(you === coach){ you += colourOf(m.state, m.you); coach += colourOf(m.state, call.action); }
-          diffs.push({i: m.i, turn: m.turn, mine: m.mine, acts: {you: m.you, coach: call.action}, you: you,
+          diffs.push({i: m.i, turn: m.turn, mine: m.mine, ...(m.clk ? {clk: true} : {}), acts: {you: m.you, coach: call.action}, you: you,
             coach: coach, why: call.why || null, cost: call.cost || null, hands: bothHands(m.state), faces: {you: cardOf(m.state, m.you), coach: cardOf(m.state, call.action)}});
         }
         next();
@@ -288,7 +288,7 @@ function ReviewSheet(p){
       return html`<div class=${"rv-turn w" + z.w} data-b="review-turn" data-turn=${t.turn} data-i=${d.i} data-size=${z.w}>
         <div class="rv-h"><h3>Turn ${t.turn} <small>${t.mine ? "Your turn" : foe + "'s turn"}${t.count > 1 ? " · " + t.count + " choices apart" : ""}</small></h3>${z.word ? html`<span class="rv-size" data-b="review-size">${z.word}</span>` : null}</div>
         <div class="rv-two">
-          <div class="rv-line you" data-b="review-you"><span class="k">You</span><${RvCard} c=${f.you} icon=${iconOf(d.acts.you, d.you)} onRead=${setRead}/><b>${d.you}</b></div>
+          <div class="rv-line you" data-b="review-you"><span class="k">${d.clk ? "The clock, for you" : "You"}</span><${RvCard} c=${f.you} icon=${iconOf(d.acts.you, d.you)} onRead=${setRead}/><b>${d.you}</b></div>
           <div class="rv-line coach" data-b="review-coach"><span class="k">Coach's call</span><${RvCard} c=${f.coach} icon=${iconOf(d.acts.coach, d.coach)} onRead=${setRead}/><b>${d.coach}</b></div></div>
         ${d.why ? html`<p class="rv-why">${d.why}</p>` : null}<${RvCost} cost=${d.cost}/>
         ${tried ? html`<p class="rv-tried" data-b="review-tried"><span class="k">Second try</span>${tried}</p>` : null}

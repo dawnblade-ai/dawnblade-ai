@@ -110,7 +110,7 @@ async function show(id){
   console.log("note: " + (r.note || "(none)"));
   console.log("invariants now: " + JSON.stringify(b.invariantsNow || []) + (b.invariantsError ? " · error: " + b.invariantsError : ""));
   if((b.events || []).length) console.log("events: " + JSON.stringify(b.events));
-  console.log("replay: " + (b.replay ? (Array.isArray(b.replay.actions) ? b.replay.actions.length + " actions from seed " + b.replay.seed : "trimmed") : "none") + (b.trimmed ? " · trimmed " + JSON.stringify(b.trimmed) : ""));
+  console.log("replay: " + (b.replay ? (Array.isArray(b.replay.actions) ? b.replay.actions.length + " actions from seed " + b.replay.seed + (b.replay.clock ? " · practice clock on, " + b.replay.actions.filter(x => x.d).length + " played by it" : "") : "trimmed") : "none") + (b.trimmed ? " · trimmed " + JSON.stringify(b.trimmed) : ""));
   console.log("feed (last 15):");
   for(const f of (b.feed || []).slice(-15)) console.log("  " + (typeof f === "string" ? f : JSON.stringify(f)).slice(0, 160));
   console.log("whole report: " + file);

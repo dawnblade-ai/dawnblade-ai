@@ -26,6 +26,8 @@ function Menu(p){
   var qp = useState(store(F().K_PAY) !== "0"), quick = qp[0], setQuick = qp[1];
   /* QUICK PAY (J131, user 2026-12-20): off = an exact pitch waits for the Play button instead of playing the card on its own */
   var toggleQuick = function(){ var on = !quick; store(F().K_PAY, on ? "1" : "0"); setQuick(on); };
+  /* THE PRACTICE CLOCK (B5, ui/rope.js): read as a game sits down, so the switch is always about the next one */
+  var RP = root.DawnUIRope, pc = useState(!!(RP && RP.on())), timed = pc[0], setTimed = pc[1], toggleClock = function(){ RP.set(!timed); setTimed(!timed); };
   var note = useState(""), text = note[0], setText = note[1];
   var said = useState(""), msg = said[0], setMsg = said[1];
   var table = p.variant !== "title";
@@ -127,6 +129,7 @@ function Menu(p){
         <div class="mrow sp"><div class="lh"><${Ico} n="speed"/><span class="t">Speed<small>Both players, the same speed</small></span></div>
           <div class="seg">${["standard", "quick", "instant"].map(function(v){ return html`<button class=${speed === v ? "on" : ""} data-tap data-b=${"speed-" + v} onClick=${function(){ pickSpeed(v); }}>${v[0].toUpperCase() + v.slice(1)}</button>`; })}</div></div>
         <button class="mrow" data-tap data-b="row-quickpay" onClick=${toggleQuick}><${Ico} n="check"/><span class="t">Quick pay<small>${quick ? "Plays the card once your pitch covers it exactly" : "You press Play after you pitch"}</small></span><${Switch} on=${quick}/></button>
+        ${RP && !net ? html`<button class="mrow" data-tap data-b="row-clock" aria-pressed=${timed ? "true" : "false"} onClick=${toggleClock}><${Ico} n="clock"/><span class="t">Practice clock<small>${table && timed !== !!p.session.timer ? "Starts with your next game" : "A rope burns if you think too long. Against the AI"}</small></span><${Switch} on=${timed}/></button>` : null}
         ${root.DawnUITune ? html`<button class="mrow" data-tap data-b="row-tune" onClick=${function(){ setView("tune"); }}><${Ico} n="gear"/><span class="t">Fine-tune<small>Notices, hold times, auto pitch, auto pass</small></span><${Ico} n="next"/></button>` : null}
         ${table ? html`
           ${ranked ? null : html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){ setView("log"); }}><${Ico} n="log"/><span class="t">Game log<small>Every play so far</small></span><${Ico} n="next" /></button>`}

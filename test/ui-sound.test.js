@@ -30,7 +30,7 @@ function rig(opts){
   return {a, clock, play(name, o){ notes.length = 0; clock.t += 10; const ok = a.cue(name, o), t0 = clock.t; return Object.assign(notes.map(read).map(n => ({...n, at: +(n.at - t0).toFixed(3)})), {ok}); }};
 }
 const loud = ns => Math.max(...ns.map(n => n.peak * n.bus));
-const RECIPE = {tap: .16, select: .18, slap: .5, pitch: .22, thud: .8, hit1: .5, hit3: .7, hit7: .9, block: .4, prevent: .16, goagain: .22, turn: .3, draw: .18, ko: 1, coin: .2, fell: .7, drawn: .7};
+const RECIPE = {tap: .16, select: .18, slap: .5, pitch: .22, thud: .8, hit1: .5, hit3: .7, hit7: .9, block: .4, prevent: .16, goagain: .22, turn: .3, draw: .18, ko: 1, coin: .2, fell: .7, drawn: .7, rope: .2, candle: .24};
 
 test("a chain is heard climbing: from the second link a note rings, each above the last, and it says whose run it is", () => {
   for(const dark of [false, true]) for(const hit of ["hit1", "hit3", "hit7"]){

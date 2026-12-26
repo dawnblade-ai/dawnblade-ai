@@ -15624,3 +15624,12 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **`null` meant two things.** To `ui/identity.js` and `ui/backup.js` it is "this phone's storage"; to `ui/circuit.js` only `undefined` is, and null is no storage. `restore(null, ...)` saved four things and quietly not the fifth. Every unit drill handed over a fake storage, so none asked the way the page asks: **call a function in a drill with the page's own arguments.**
 - **The drive restored onto the phone it had just backed up**, where the record still stood. A restore is only tested on an empty phone.
 - **A success message must read what is there now**, not what the file promised.
+
+## v9.29: the practice clock (B5, 2026-12-26, `ui/rope.js`, `test/rope.test.js`, `tools/ui-rope-drive.js`)
+
+- **A clock needs an answer to "when does a decision begin?"** Not when the engine asks: the page is still telling the last move for up to several seconds. It begins when the story is told, with a cap, because a story that never ends would be a way to stop time.
+- **Ticks are not time.** A locked phone runs no interval. Every look adds the whole gap since the last one to whichever account it belongs to (thinking, or covered), so ten minutes locked behind the menu cost nothing and ten minutes locked at an open decision cost one default.
+- **One default per absence, never three.** While the page is hidden nothing is played; on waking the open decision is judged once, and the next one starts from now.
+- **A drive with a fake clock still has a real one:** CSS animations run on the browser's own time. A plate was "off the screen" three times because it was read while it slid in. Ask `getAnimations()`, do not guess a wait.
+- **A tilted paper's lines have boxes 4 px taller than their words.** Two lines that never touch overlap by their boxes; look at the picture before moving the layout.
+- **A sabotage that passes can mean the drill never reached the case.** The game lost on time ended on a decision with a single answer, which the Review skips anyway; the drill now asks for a last decision with two.

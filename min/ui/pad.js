@@ -151,7 +151,7 @@ return html`<div class=${"paper" +(p.result?" res":"")} data-b="paper" style=${p
     <div class="ph"><h3>${heading}</h3><p>${sub}</p></div>
     ${p.onClose?html`<button class="ib pen" aria-label="Close" data-tap data-b="pad-close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>`:null}
     ${p.result?html`<${LifeLine} pad=${p.pad} names=${p.names} turn=${p.turn} beside=${p.beside} fork=${p.fork}/>`:null}
-    <div class="cols" ref=${ref} data-b="cols">
+    <div class=${"cols" +(p.clock?" tm":"")} ref=${ref} data-b="cols">
       ${cols.map(function(c){
 return html`<div data-b=${"col-" + c.seat}><h4 class=${p.result?"k" + c.seat:""}>${c.seat===0?"You":c.name}${p.result?html`<span class="fin" data-b=${"fin-" + c.seat}>${c.cur}${p.winner===c.seat?html`<${Ring} small=${true}/>`:null}</span>`:null}</h4>
           ${c.rows.map(function(r){
@@ -161,7 +161,7 @@ return r.k==="a"
 })}</div>`;
 })}
     </div>
-    ${p.result?html`<div class="sum" data-b="res-sum"><p class="sl" data-b="res-line">${coachLine(p.pad,p.names)}</p>
+    ${p.result?html`<div class=${"sum" +(p.clock?" tm":"")} data-b="res-sum"><p class="sl" data-b="res-line">${coachLine(p.pad,p.names)}</p>${p.clock?html`<p class="sl clk" data-b="res-clock">${p.clock}</p>`:null}
       ${p.chips&&p.chips.length?html`<div class="pchips" data-b="res-chips">${p.chips.map(function(c){return html`<span class=${"pc " + c.k} data-b=${"chip-" + c.k}>${c.k==="saved"?html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`:null}${c.t}</span>`;})}</div>`:null}</div>`:null}
     ${p.result?html`<span class="gg">GG</span>`:html`<p class="pnote">Life totals and where they came from. Nothing else.</p>`}
   </div>`;

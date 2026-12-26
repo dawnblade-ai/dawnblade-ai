@@ -72,7 +72,7 @@ function ending(m, foe){
   var o = m.over || {}, w = o.winner, life = m.life[0] + " life to " + m.life[1], on = " on turn " + m.turn;
   if(w == null) return {kind: "drew", line: "A draw" + on + ", " + life};
   if(w === SEAT) return {kind: "won", line: "You won" + on + ", " + life};
-  return {kind: "lost", line: (/^conce/.test(o.how || "") ? "You conceded" : foe + " won") + on + ", " + life};
+  return {kind: "lost", line: (/^conce/.test(o.how || "") ? "You conceded" : o.how === "clock" ? "You ran out of time" : foe + " won") + on + ", " + life};
 }
 /* what this try changed against the first one, at the same moment of the game; life only, because life is what both boards print */
 function changed(a, b, foe){

@@ -85,6 +85,9 @@ html[data-band=compact] .stage.fl .f7 .rescol .plate.beats .beat+.beat{display:n
 .stage.fl .paper h4 .fin{position:absolute;right:24px;top:0;font:700 30px/30px var(--f-hand);text-decoration:none;letter-spacing:.01em}
 .stage.fl .paper .sum{position:absolute;left:42px;right:8px;bottom:0;height:70px;padding-top:6px}
 .stage.fl .paper .sum .sl{font:700 19px/26px var(--f-hand);color:var(--pen);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.stage.fl .paper .sum.tm{height:96px}.stage.fl .paper.res .cols.tm{bottom:96px}
+@container (max-height:360px){.stage.fl .paper .sum.tm{height:70px}.stage.fl .paper .sum.tm .sl:not(.clk){display:none}.stage.fl .paper.res .cols.tm{bottom:auto}}
 .stage.fl .paper .pchips{display:flex;gap:6px;margin-top:3px;white-space:nowrap}
 @container (min-height:400px){.stage.fl .paper.res{--gh:132px}}
 

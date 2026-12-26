@@ -683,6 +683,9 @@ room:(has("DawnRoom")||!!(env.DawnUILazy&&env.DawnUILazy.can("net",env)))&&net
 }
 
 
+const entryOf=(s,a,t)=>({s,a,...(t&&t.n?{n:t.n}:{}),...(t&&t.d?{d:1}:{})});
+
+
 function openLocal(opts,env){
 env=env||root;
 const q0=opts&&opts.query?opts.query:parseQuery(env.location&&env.location.search);
@@ -703,29 +706,32 @@ if(!apart)writeLast({hero:pick.hero,foe:pick.foe});
 const subs=new Set(),steps=new Set(),evs=new Set(),events=[];
 
 const actions=[];
+
+
+let timer=null,busy=null,held=null,local=null;
+const time=clock=>{timer=env.DawnUIRope.keeper({env,seat:0,state:dealt.state,clock,resumed:!!res,held:()=> !!(held&&held()),busy:()=> !!(busy&&busy()),
+fault:why=>{const e={t:"clock-fault",reason:String(why)};events.push(e);evs.forEach(fn=> fn(e));}});};
+if(res&&res.clock&&!apart&&env.DawnUIRope)time(res.clock);
 if(res){
 let g=dealt.state;
 for(let i=0;i < res.actions.length;i++){
-const x=res.actions[i],out=env.DawnJudge.reduce(g,x.a,x.s);
+const x=res.actions[i],out=timer?timer.replay(g,x):env.DawnJudge.reduce(g,x.a,x.s);
 if(out.error)throw new Error("the saved game could not be replayed (move " +(i + 1)+ ": " + out.error + ")");
 past.push({seat:x.s,action:x.a,prev:g,next:out.state});
-g=out.state;actions.push({s:x.s,a:x.a});
+g=out.state;actions.push(entryOf(x.s,x.a,x));
 }
 if(g.over&&!(apart&&opts.ended))throw new Error("the saved game is already over");
 dealt.state=g;
 }
 const think=(st,i)=> env.DawnSparring.act(st,i,{search:pick.search});
-let local=null;
 const seat=0;
 
 const brain=pick.pace !==0?makeBrain(env,pick,()=> local&&local.state()):null;
 
 
 
-let busy=null;
 
 
-let held=null;
 const timers=brain?{later:(fn,ms)=> brain.later(fn,ms),cancel:h=> brain.cancel(h)}:{later:(fn,ms)=> setTimeout(fn,ms),cancel:h=> clearTimeout(h)};
 const gated=pick.pace < 0?{
 later(fn,ms){
@@ -742,12 +748,12 @@ cancel(h){if(!h)return;h.dead=true;if(h.in !=null)timers.cancel(h.in);if(h.w !=n
 local=env.DawnLocal.createLocal({
 seat,
 state:dealt.state,
-reduce:env.DawnJudge.reduce,
+reduce:(g,a,who)=> timer?timer.reduce(g,a,who):env.DawnJudge.reduce(g,a,who),
 legal:env.DawnJudge.legal,
 policy:brain?(st,i)=> brain.policy(st,i,think):think,
 ...(gated?{later:gated.later,cancel:gated.cancel}:{}),
 ...(pick.pace < 0?{pace:(prev,a)=> paceNow(env)(prev,a)}:pick.pace > 0?{pace:pick.pace}:{}),
-onStep:e=>{actions.push({s:e.seat,a:e.action});if(brain)brain.request(e.next,1 - seat);steps.forEach(fn=> fn(e));},
+onStep:e=>{actions.push(entryOf(e.seat,e.action,timer&&timer.wrote()));if(brain)brain.request(e.next,1 - seat);steps.forEach(fn=> fn(e));},
 onEvent:e=>{events.push(e);evs.forEach(fn=> fn(e));},
 onState:st=> subs.forEach(fn=> fn(st))
 });
@@ -758,7 +764,9 @@ state:()=> local.state(),
 view:()=> env.DawnView.view(local.state(),seat),
 legal:a=> env.DawnJudge.legal(local.state(),a,seat),
 holder:()=> env.DawnJudge.waitingOn(local.state()),
-submit:a=> local.submit(a),
+submit:a=> timer?timer.submit(a):local.submit(a),
+
+timed:apart?null:clock=>{if(!timer&&!actions.length&&env.DawnUIRope)time(clock);return surface.timer=timer;},timer,
 subscribe:fn=>{subs.add(fn);return()=> subs.delete(fn);},
 onStep:fn=>{steps.add(fn);return()=> steps.delete(fn);},
 
@@ -766,7 +774,7 @@ suggest:()=> env.DawnSparring.act(local.state(),seat,{search:true}),
 
 events:()=> events.slice(),
 
-replay:()=>({hero:pick.hero,foe:pick.foe,seed:pick.seed,first:pick.first,askPitch:!!pick.askPitch,board:dealt.board||null,actions:actions.map(x=>({s:x.s,a:x.a}))}),
+replay:()=>({hero:pick.hero,foe:pick.foe,seed:pick.seed,first:pick.first,askPitch:!!pick.askPitch,board:dealt.board||null,...(timer?{clock:{...timer.opts}}:res&&res.clock?{clock:res.clock}:{}),actions:actions.map(x=> entryOf(x.s,x.a,x))}),
 onEvent:fn=>{evs.add(fn);return()=> evs.delete(fn);},
 
 resumed:!!res,
@@ -790,8 +798,8 @@ return next;
 
 holdWhile:fn=>{busy=typeof fn==="function"?fn:null;},
 waitWhile:fn=>{held=typeof fn==="function"?fn:null;},
-start:()=>{if(brain)brain.request(local.state(),1 - seat);local.start();},
-dispose:()=>{if(brain)brain.dispose();local.dispose();},
+start:()=>{if(brain)brain.request(local.state(),1 - seat);if(timer)timer.start(local);local.start();},
+dispose:()=>{if(timer)timer.stop();if(brain)brain.dispose();local.dispose();},
 local
 };
 watched(surface,env);

@@ -54,7 +54,7 @@ background:linear-gradient(to right,transparent,var(--brass) 20%,var(--brass-hi)
 .stage.fl .f8.rise .mb>:nth-child(9){animation-delay:250ms}.stage.fl .f8.rise .mb>:nth-child(10){animation-delay:275ms}
 .stage.fl .f8.rise .mb>:nth-child(11){animation-delay:300ms}.stage.fl .f8.rise .mb>:nth-child(12){animation-delay:325ms}
 .stage.fl .sw::after{transition:transform 140ms var(--m-ease-out)}
-.stage.fl.mopen .f1 .bg::before,.mopen .bar i.threat,.mopen .cd.coachpt{animation-play-state:paused}
+.stage.fl.mopen .f1 .bg::before,.mopen .bar i.threat,.mopen .cd.coachpt,.mopen .rope .flame::after{animation-play-state:paused}
 
 .spark{animation:feel-pulse 640ms linear 1}
 .ticked{animation:feel-bump 120ms ease-out 1}

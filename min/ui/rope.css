@@ -1,0 +1,45 @@
+
+
+
+
+
+.rope{position:absolute;left:0;right:0;top:-4px;height:6px;z-index:0;pointer-events:none;--c:var(--you);--cl:var(--you-lo);animation:ropeIn 320ms var(--m-ease-out) both}
+.rope.wax{--c:var(--brass-hi);--cl:var(--brass-lo)}
+.rope .cord{position:absolute;inset:0;border-radius:0 3px 3px 0;clip-path:inset(-8px var(--gone) -8px 0);transition:clip-path 1s linear;
+background:repeating-linear-gradient(118deg,var(--c) 0 5px,var(--cl) 5px 7px,color-mix(in srgb,var(--c) 70%,#fff) 7px 9px,var(--cl) 9px 11px);box-shadow:0 1px 2px #000}
+.rope .ash{position:absolute;left:0;right:0;top:2px;height:2px;background:linear-gradient(90deg,#2a2220,#1b1918);opacity:.95}
+.rope .run{position:absolute;inset:0;transform:translate3d(calc(-1*var(--gone)),0,0);transition:transform 1s linear}
+.rope .flame{position:absolute;right:0;top:3px;width:0;height:0}
+.rope .flame::before{content:"";position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.75),rgba(255,120,40,.3) 38%,transparent 68%)}
+.rope .flame::after{content:"";position:absolute;left:-6px;top:-19px;width:12px;height:22px;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;
+background:radial-gradient(ellipse at 50% 78%,#fff 0 18%,#ffe08a 34%,#ff9a3c 62%,rgba(255,80,20,0) 100%);transform-origin:50% 90%;animation:ropeFl .5s ease-in-out infinite alternate}
+.rope .flame b{position:absolute;left:9px;top:-13px;width:3px;height:3px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 5px #ff9a3c}
+.rope .flame b+b{left:-13px;top:-21px;width:2px;height:2px}
+@keyframes ropeIn{from{opacity:0}to{opacity:1}}
+@keyframes ropeFl{from{transform:scale(1,.92) rotate(-3deg)}to{transform:scale(.94,1.1) rotate(4deg)}}
+
+
+.pband:has(.rope-n){z-index:1}
+
+.rope-n{font:800 18px/18px var(--f-display);font-style:normal;margin-left:3px;padding-left:7px;border-left:1.5px solid rgba(10,14,16,.35);font-variant-numeric:tabular-nums}
+.rope-n.hot{color:#8c1020}
+.rope-p .rope-n{margin:0;padding:0;border:0}
+.wicks{display:inline-flex;gap:4px;align-items:flex-end;margin-left:3px;height:16px;padding-bottom:1px}
+.wicks i{position:relative;width:5px;height:10px;border-radius:1px;background:var(--ink-inv)}
+.wicks i.lit::before{content:"";position:absolute;left:.5px;top:-5px;width:4px;height:5px;border-radius:50% 50% 45% 45%;background:#8c1020}
+.wicks i.x{height:3px;opacity:.55}
+.pband.rope-p{padding:0 9px}
+html[data-band=compact] .centre:has(.rope-p) .tip{visibility:hidden}
+
+
+.rope-m{position:absolute;left:50%;top:100%;transform:translate(-50%,-3px);font:600 12px/13px var(--f-mono);color:var(--ink-1);white-space:nowrap;text-shadow:none}
+.rope-m.run{color:var(--ink-0)}
+.rope-m.hot{color:var(--damage)}
+
+
+.rope-top{position:absolute;left:0;right:0;top:var(--h-bout);height:0;z-index:95;pointer-events:none}
+.rope-top .rope{top:-3px}
+.rope-top .flame::after,.rope-top .flame b{display:none}
+.rope-top .flame::before{left:-9px;top:-9px;width:18px;height:18px}
+.rope-top .rope-p{position:absolute;left:50%;transform:translateX(-50%);top:6px;height:22px;display:flex;align-items:center;gap:5px;padding:0 9px;border-radius:11px;background:var(--you);color:var(--ink-inv);box-shadow:0 1px 4px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){.rope,.rope .flame::after{animation:none}}

@@ -193,7 +193,7 @@ return{sync,off:()=>{r.removeEventListener("popstate",pop);r.removeEventListener
 function TableScreen(p){
 const P=root.htmPreact,html=P.html,useState=P.useState,useEffect=P.useEffect,useRef=P.useRef;
 const K=root.DawnUIFlow,Pad=root.DawnUIPad,A=root.DawnAnnounce;
-const made=useState(()=>{try{return{s:p.session||root.DawnUISession.openLocal({query:p.query})};}catch(e){return{err:e};}})[0];
+const made=useState(()=>{try{return{s:root.DawnUIRope.sit(p.session||root.DawnUISession.openLocal({query:p.query}),p.ctx)};}catch(e){return{err:e};}})[0];
 const s=made.s;
 const pad=useRef(null),log=useRef([]),conceded=useRef(!!(p.ended&&p.ended.conceded)),aq=useState(null),unclear=aq[0],setUnclear=aq[1];
 const tick=useState(0),bump=()=> tick[1](n=> n + 1);
@@ -265,6 +265,7 @@ jot(step);
 if(ag)tr.current.step(step);
 bump();
 });
+if(s.timer)s.timer.onSay(x=>{log.current.push({head:"The clock",sub:x.text});});
 const off2=s.subscribe(state=>{
 clearTimeout(timer.current);
 if(!state)return;
@@ -317,7 +318,8 @@ let call=null;
 
 const open=!!(ag&&!tr.current.act&&s.holder()===me);
 if(railOn&&coachOn&&!open&&root.DawnSparring&&s.holder()===me){try{call=root.DawnSparring.explain(s.state(),me,{search:true});}catch(e){call=null;}}
-const exit=to=>{p.onExit(to);},homeOf=res=>({ctx,rec:(p.ended&&p.ended.rec)||s.replay(),res,over:live.over,conceded:conceded.current,saved:rec,pad:pad.current,tries:(p.ended&&p.ended.tries)||{}});
+const clockLine=(p.ended&&p.ended.clk)||(live.over&&s.timer?s.timer.line():null);
+const exit=to=>{p.onExit(to);},homeOf=res=>({ctx,rec:(p.ended&&p.ended.rec)||s.replay(),res,over:live.over,conceded:conceded.current,clk:clockLine,saved:rec,pad:pad.current,tries:(p.ended&&p.ended.tries)||{}});
 
 
 
@@ -360,7 +362,7 @@ return html`<div class=${"tablewrap" +(over.menu?" mopen":"")} style="display:co
               onRetry=${reconnect} retrying=${reco.busy} retryLabel=${reco.note?"Try again":"Reconnect"} onLeave=${()=> exit({screen:"f1"})}/>`
 :s.kept&&s.kept()?html`<${root.DawnUIFriend.Gone} name=${names[1]} why=${s.stuck()} onLeave=${()=> exit({screen:"f1"})}/>`
 :html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${()=> exit({screen:"f1"})}/>`):null}
-      ${live.over?html`<${K.Result} key="result" director=${dir()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} heroes=${s.heroKeys?[s.heroKeys[me],s.heroKeys[1 - me]]:null} how=${live.over.how} conceded=${conceded.current} saved=${rec} back=${!!p.ended} beside=${ag?ag.home.pad:null} fork=${ag?ag.d.turn:null}
+      ${live.over?html`<${K.Result} key="result" director=${dir()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} heroes=${s.heroKeys?[s.heroKeys[me],s.heroKeys[1 - me]]:null} how=${live.over.how} conceded=${conceded.current} clock=${clockLine} saved=${rec} back=${!!p.ended} beside=${ag?ag.home.pad:null} fork=${ag?ag.d.turn:null}
         rematchLabel=${kind==="none"?"New table":asking?"Asking " + names[1]+ "…":"Rematch"} rematchBusy=${!!asking}
         extra=${ag?AG.kit({first:endOf(ag.home.over,ag.home.pad),now:endOf(live.over,pad.current),foe:names[1],onAgain:()=> tryAgain(ag.home,ag.d),onBack:goBack,onLeave:()=> exit({screen:"f1"})}):rec&&CP?CP.resultKit({...rec,hooks:{
 onLadder:()=> exit({screen:"c4",from:"f1",ctx:null}),onCircuit:()=> exit({screen:"c6",ctx:null}),

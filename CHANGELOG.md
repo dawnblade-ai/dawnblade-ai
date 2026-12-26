@@ -1,3 +1,14 @@
+## v9.29 — the practice clock
+
+For anyone who wants to feel what a timed game is like, before two people ever play one. Off until you switch it on. No rule, card or decision of the computer changed.
+
+- **Menu, "Practice clock".** It starts with your next game against the computer: 75 seconds for your turn, 45 to block, 30 for everything else, and 15 minutes in all. The computer is not timed.
+- **You see it only when it matters.** The line between the two sides burns like a rope in the last 15 seconds, with the seconds beside "Your move". Then a candle lights by itself for 45 more. You have two.
+- **When all of it is gone the clock plays the plainest move for you and says what it did.** The third time, the game is lost.
+- **It waits for you to follow.** Your time starts when the table has finished telling what happened, and stands still while the menu, the notepad or a tip is open. Put the phone away and you lose one move at most, not the game.
+- **Afterwards** the score sheet says how long you thought and which decision took longest, and the Review marks what the clock played.
+- The Tutorial, today's challenge, a second try and a game with a friend have no clock.
+
 ## v9.28 — a game two phones can both answer for
 
 For two phones at one table. No rule, card or decision of the computer changed, and nothing new is on the screen.

@@ -12,6 +12,7 @@
      big        how long the big card holds (ui/director.js `linger`); unset, it follows Speed
      act        the hold on Play, Pass, Block and a sheet's answer (ui/channel.js); 0 = a tap. Concede and the shuffle keep theirs
      read       the hold that opens a card (ui/table.js press)
+     clock      the practice clock (ui/rope.js; its switch stands in the Menu itself, not on this page)
      autoPitch  a payment picks its own cards; nothing is spent until you say Play (or Quick pay does)
      autoPass   a window with no play in it passes by itself. Never the end of your turn, never at a table with another person: an
                 instant pass would tell them you hold nothing
@@ -33,7 +34,8 @@ var DEFS = {
   read: {key: "dawnui.holdread", opts: [200, 400, 600, 1000], def: 1000},
   autoPitch: {key: "dawnui.autopitch", opts: null, def: false},
   autoPass: {key: "dawnui.autopass", opts: null, def: false},
-  allArt: {key: "dawnui.allart", opts: null, def: false}
+  allArt: {key: "dawnui.allart", opts: null, def: false},
+  clock: {key: "dawnui.clock", opts: null, def: false}
 };
 function raw(k){ try { return root.localStorage.getItem(k); } catch(e){ return null; } }
 function stow(k, v){ try { if(v == null) root.localStorage.removeItem(k); else root.localStorage.setItem(k, String(v)); } catch(e){} }

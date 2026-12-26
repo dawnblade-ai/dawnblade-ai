@@ -16,6 +16,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUITune=factory(root);
@@ -33,7 +34,8 @@ act:{key:"dawnui.holdact",opts:[0,300,500,1000,1500],def:1000},
 read:{key:"dawnui.holdread",opts:[200,400,600,1000],def:1000},
 autoPitch:{key:"dawnui.autopitch",opts:null,def:false},
 autoPass:{key:"dawnui.autopass",opts:null,def:false},
-allArt:{key:"dawnui.allart",opts:null,def:false}
+allArt:{key:"dawnui.allart",opts:null,def:false},
+clock:{key:"dawnui.clock",opts:null,def:false}
 };
 function raw(k){try{return root.localStorage.getItem(k);}catch(e){return null;}}
 function stow(k,v){try{if(v==null)root.localStorage.removeItem(k);else root.localStorage.setItem(k,String(v));}catch(e){}}

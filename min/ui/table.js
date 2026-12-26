@@ -115,7 +115,7 @@ const side=(s,cls,t)=> html`
       <div class=${"por" +(s.turn?" turn":"")} style=${s.art?"background-image:url(" + s.art + ")" +(cls==="opp"?";background-position:50% 14%":""):""}>${p.onPor?html`<i class="porhit" data-tap role="button" data-b=${"por-" + cls} aria-label=${cls==="you"?"Your board":"Their board"} aria-pressed=${p.page===cls} onClick=${p.onPor(cls)}></i>`:null}${s.marked?html`<span class="mk" data-b=${"mark-" + cls} role="img" aria-label="Marked" title="Marked"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 0v5M8 11v5M0 8h5M11 8h5" stroke="currentColor" stroke-width="1.6"/></svg></span>`:null}</div>
       <div class="col"><div class=${"bar" +(s.low?" low":"")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3)+ ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3)+ ")"}></i>${s.threat?html`<i class="threat" data-b=${"threat-" + cls} style=${(cls==="opp"?"right:":"left:")+(s.threat.at * 100).toFixed(1)+ "%;width:" +(s.threat.w * 100).toFixed(1)+ "%"}></i>`:null}<i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
       ${cls==="opp"?html`<div class="hcnt" data-b="opp-hn" role="img" aria-label=${"Their hand: " + hn +(hn===1?" card":" cards")} title="Cards in their hand"><b key=${th.k} class=${th.cls.trim()}>${hn}</b></div>`:null}
-      <div class=${"life" +(s.low?" low":"")} data-b="life"><span key=${t.k} class=${"lnum" + t.cls}>${s.life}</span><div class="pop" data-b="pop" style="opacity:0"></div></div>
+      <div class=${"life" +(s.low?" low":"")} data-b="life"><span key=${t.k} class=${"lnum" + t.cls}>${s.life}</span><div class="pop" data-b="pop" style="opacity:0"></div>${cls==="you"&&p.m.clk?html`<${root.DawnUIRope.Face} k=${p.m.clk}/>`:null}</div>
     </div>`;
 return html`<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad" onClick=${p.onPad}>
     ${side(a,"you",ta)}
@@ -149,7 +149,7 @@ return html`<section class="centre" data-b="stage">
     ${m.rail?html`<div class="stackrail" data-b="stack"><span class="lab">Stack</span><${F} card=${m.rail.card} cls="block" place="none" tap b="stack-card" on=${p.on.inspect(m.rail.card,"On the stack · played by " + m.rail.who)}/><div class="who">${m.rail.who}<br/>${m.rail.kind}</div></div>`:null}
     ${m.crail?html`<div class=${"crail" +(m.stage.ask?" l":"")+(m.crail.brk?" brk":"")+(m.chain&&m.chain.ga&&m.crail.items.length >=4?" ga":"")} data-b="crail" role="img" aria-label=${m.crail.brk||("Chain of " + m.crail.items.length +(m.crail.note?", " + m.crail.note:""))}><span class="row"><span class="tit">Chain</span>${m.crail.more?html`<span class="cnt">×${m.crail.items.length}</span>`:null}${m.crail.items.slice(-10).map((x,i)=> html`${i?html`<i class="ln"></i>`:null}<i key=${x.n} class=${"lk" +(x.mine?"":" opp")+(x.isNew?" new":"")} data-b=${"crail-" + x.n} title=${x.name}>${x.n}</i>`)}</span>${m.crail.note?html`<span class="nx">${m.crail.note}</span>`:null}</div>`:null}
     ${m.crail&&m.crail.brk?html`<div class="cbrk" data-b="crail-brk">${m.crail.brk}</div>`:null}
-    ${m.cue?html`<div class=${"pband" +(m.cue.up?" up":"")+(m.cue.brk?" brk":"")} data-b="pband" key=${"cue" +(m.cue.brk?"x":m.cue.up?"o":"y")} role="status">${m.cue.brk?null:html`<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 7 7-7"/></svg>`}<b>${m.cue.word}</b></div>`:null}
+    ${m.cue?html`<div class=${"pband" +(m.cue.up?" up":"")+(m.cue.brk?" brk":"")} data-b="pband" key=${"cue" +(m.cue.brk?"x":m.cue.up?"o":"y")} role="status">${m.cue.brk?null:html`<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 7 7-7"/></svg>`}<b>${m.cue.word}</b>${m.clk?html`<${root.DawnUIRope.Count} k=${m.clk}/>`:null}</div>`:m.clk?html`<${root.DawnUIRope.Count} k=${m.clk} bare/>`:null}
     ${m.last&&LA&&!m.chain&&!m.staged&&!m.rail&&!m.over?html`<${LA.Plate} act=${m.last} me=${m.seat} on=${p.on.last}/>`:null}
     ${m.coachAt==="centre"?coachCard(m):null}
     ${m.staged?html`<div class="atk" data-b="staged"><${F} card=${m.staged.card} cls="chain staged" place="chain" tap b="staged-card" on=${p.on.inspect(m.staged.card,"Being played")}><span class="costring">${m.staged.need}</span><//></div>`:null}
@@ -204,7 +204,7 @@ const tablePage=html`<main class="world" data-b="world">${duel}
         <${Arena} h=${m.opp} who="opp" on=${on} held=${on.held} fit=${on.fit}/>
       </section>
       <${Stage} m=${m} on=${on}/>
-      <section class=${"half you" +(m.lit===m.seat?" lit":"")} data-b="you-half">
+      <section class=${"half you" +(m.lit===m.seat?" lit":"")} data-b="you-half">${m.clk?html`<${root.DawnUIRope.Cord} k=${m.clk}/>`:null}
         <${Arena} h=${m.you} who="you" on=${on} point=${m.point} held=${on.held} fit=${on.fit}/>
         <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" eb="you-hctrs" on=${on}/></div>
         ${m.coachAt==="hand"||m.coachAt==="line"?coachCard(m):null}
@@ -241,6 +241,7 @@ return html`<div class="stage" data-state=${m.insp?"t10":m.pay?"t3":"t1"} data-p
     ${on.anc&&root.DawnUIAnnounce?html`<${root.DawnUIAnnounce.Announcer} ...${on.anc}/>`:null}
     ${on.prompt&&root.DawnUISheets?html`<${root.DawnUISheets.Sheet} key=${on.prompt.key} prompt=${on.prompt.p} view=${on.prompt.view} onAnswer=${on.answer} director=${on.anc&&on.anc.director} coach=${m.coachAt==="sheet"?coachCard(m):null}/>`:null}
     ${m.sheet?html`<${SH.Options} sheet=${m.sheet} onAct=${on.act} coach=${m.coachAt==="sheet"?coachCard(m):null}/>`:null}
+    ${m.clk&&(on.prompt||m.sheet||m.insp||m.pile||m.page !==HOME)?html`<${root.DawnUIRope.Top} k=${m.clk}/>`:null}
   </div>`;
 }
 
@@ -306,7 +307,9 @@ useEffect(()=>{const st0=root.document.querySelector(".stage");if(st0&&root.Dawn
 const pointKey=p.point !=null?String(p.point)+ "|" + handSig:"";
 useEffect(()=>{if(!pointKey)return;const t=setTimeout(()=>{const el=root.document.querySelector(".cd.coachpt");if(el&&el.scrollIntoView)el.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});},120);return()=> clearTimeout(t);},[pointKey]);
 useEffect(()=>{if(!ui.ref)return;const t=setTimeout(()=> setUi(u=> u.ref===ui.ref?{...u,ref:null}:u),2400);return()=> clearTimeout(t);},[ui.ref]);
-useEffect(()=>{if(!ui.note)return;const t=setTimeout(()=> setUi(u=>({...u,note:null})),6000);return()=> clearTimeout(t);},[ui.note]);
+useEffect(()=>{if(!ui.note)return;const t=setTimeout(()=> setUi(u=> u.note===ui.note?{...u,note:null}:u),6000);return()=> clearTimeout(t);},[ui.note]);
+
+useEffect(()=> s.timer?s.timer.onSay(x=> setUi(u=>({...u,note:x.text,...(x.kind==="default"?{sel:null,ref:null}:{})}))):undefined,[s]);
 
 
 const sayQuickPay=()=>{const F=root.DawnUIFlow;if(!F||!F.store||F.store(F.K_PAY_SAID)==="1"||root.document.querySelector('[data-b="tip"]'))return;
@@ -391,7 +394,7 @@ RT.memo={key,v:v0,m:m0};
 }
 const v=RT.memo.v;
 
-const m={...RT.memo.m,bout:RT.memo.m.bout.map(b=> b),page:pgNow,pile:ui.pile,note:ui.note,last:RT.last.act};
+const m={...RT.memo.m,bout:RT.memo.m.bout.map(b=> b),page:pgNow,pile:ui.pile,note:ui.note,last:RT.last.act,clk:s.timer||null};
 
 
 if(m.pitchStep){const z=v.sides[me].pitch||[],by=new Map(z.map(c=>[String(c.uid),c]));

@@ -682,6 +682,9 @@ function modes(env){
   };
 }
 
+/* one step as the record keeps it: whose, what, and in a timed game its seconds and whether the clock played it */
+const entryOf = (s, a, t) => ({s, a, ...(t && t.n ? {n: t.n} : {}), ...(t && t.d ? {d: 1} : {})});
+
 /* a LOCAL game: seat 0 is the person, seat 1 the AI hero (Sharp) */
 function openLocal(opts, env){
   env = env || root;
@@ -703,29 +706,32 @@ function openLocal(opts, env){
   const subs = new Set(), steps = new Set(), evs = new Set(), events = [];
   /* THE REPLAY (v7.26): every accepted action, either seat's, in order — with the deal's recipe it IS the game (JUDGE!! sends it) */
   const actions = [];
+  /* THE PRACTICE CLOCK (B5, ui/rope.js): `time` puts a keeper on this seat; the seconds then ride each entry (`n`, and `d` for a default), so a resumed
+     game finds its clock where it stood. A record without them is an untimed game, as every one was before v9.29. */
+  let timer = null, busy = null, held = null, local = null;
+  const time = clock => { timer = env.DawnUIRope.keeper({env, seat: 0, state: dealt.state, clock, resumed: !!res, held: () => !!(held && held()), busy: () => !!(busy && busy()),
+    fault: why => { const e = {t: "clock-fault", reason: String(why)}; events.push(e); evs.forEach(fn => fn(e)); }}); };
+  if(res && res.clock && !apart && env.DawnUIRope) time(res.clock);
   if(res){
     let g = dealt.state;
     for(let i = 0; i < res.actions.length; i++){
-      const x = res.actions[i], out = env.DawnJudge.reduce(g, x.a, x.s);
+      const x = res.actions[i], out = timer ? timer.replay(g, x) : env.DawnJudge.reduce(g, x.a, x.s);
       if(out.error) throw new Error("the saved game could not be replayed (move " + (i + 1) + ": " + out.error + ")");
       past.push({seat: x.s, action: x.a, prev: g, next: out.state});
-      g = out.state; actions.push({s: x.s, a: x.a});
+      g = out.state; actions.push(entryOf(x.s, x.a, x));
     }
     if(g.over && !(apart && opts.ended)) throw new Error("the saved game is already over");
     dealt.state = g;
   }
   const think = (st, i) => env.DawnSparring.act(st, i, {search: pick.search});
-  let local = null;
   const seat = 0;
   /* only a PACED table has a beat to think behind; unpaced (pace=0) the loop runs to the end now, as it always did */
   const brain = pick.pace !== 0 ? makeBrain(env, pick, () => local && local.state()) : null;
   /* THE AI WAITS FOR THE ANNOUNCER (user, 2026-11-29: "linger ... so the players can have a fair chance to follow"). At the human
      pace the AI's next tick also waits until the table's beats have played out (`busy`, set by the table: the director's queue), up
      to BUSY_CAP ms a tick, so its plays never pile up into an accelerated queue that halves every hold. Never a rule: only WHEN. */
-  let busy = null;
   /* …AND FOR A PERSON WHO IS READING (W3): while `held` says a first-time tip, the menu or the notepad is open over a table with nobody else at
      it, the AI's next move waits for as long as that takes, with no cap: nothing is played behind what covers the board. */
-  let held = null;
   const timers = brain ? {later: (fn, ms) => brain.later(fn, ms), cancel: h => brain.cancel(h)} : {later: (fn, ms) => setTimeout(fn, ms), cancel: h => clearTimeout(h)};
   const gated = pick.pace < 0 ? {
     later(fn, ms){
@@ -742,12 +748,12 @@ function openLocal(opts, env){
   local = env.DawnLocal.createLocal({
     seat,
     state: dealt.state,
-    reduce: env.DawnJudge.reduce,
+    reduce: (g, a, who) => timer ? timer.reduce(g, a, who) : env.DawnJudge.reduce(g, a, who),
     legal: env.DawnJudge.legal,
     policy: brain ? (st, i) => brain.policy(st, i, think) : think,
     ...(gated ? {later: gated.later, cancel: gated.cancel} : {}),
     ...(pick.pace < 0 ? {pace: (prev, a) => paceNow(env)(prev, a)} : pick.pace > 0 ? {pace: pick.pace} : {}),
-    onStep: e => { actions.push({s: e.seat, a: e.action}); if(brain) brain.request(e.next, 1 - seat); steps.forEach(fn => fn(e)); },
+    onStep: e => { actions.push(entryOf(e.seat, e.action, timer && timer.wrote())); if(brain) brain.request(e.next, 1 - seat); steps.forEach(fn => fn(e)); },
     onEvent: e => { events.push(e); evs.forEach(fn => fn(e)); },
     onState: st => subs.forEach(fn => fn(st))
   });
@@ -758,7 +764,9 @@ function openLocal(opts, env){
     view: () => env.DawnView.view(local.state(), seat),
     legal: a => env.DawnJudge.legal(local.state(), a, seat),
     holder: () => env.DawnJudge.waitingOn(local.state()),
-    submit: a => local.submit(a),
+    submit: a => timer ? timer.submit(a) : local.submit(a),
+    /* time this game: before `start`, never a seat apart, never a game already under way */
+    timed: apart ? null : clock => { if(!timer && !actions.length && env.DawnUIRope) time(clock); return surface.timer = timer; }, timer,
     subscribe: fn => { subs.add(fn); return () => subs.delete(fn); },
     onStep: fn => { steps.add(fn); return () => steps.delete(fn); },
     /* the coach: the AI policy's answer for this seat in this state (it can answer anything the judge asks) */
@@ -766,7 +774,7 @@ function openLocal(opts, env){
     /* refusals, policy refusals and stalls the local session reported (a drill reads these) */
     events: () => events.slice(),
     /* the deal's recipe and every action since: tools/reports.js replays a JUDGE!! report from this (a copy; the session keeps its own) */
-    replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, askPitch: !!pick.askPitch, board: dealt.board || null, actions: actions.map(x => ({s: x.s, a: x.a}))}),
+    replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, askPitch: !!pick.askPitch, board: dealt.board || null, ...(timer ? {clock: {...timer.opts}} : res && res.clock ? {clock: res.clock} : {}), actions: actions.map(x => entryOf(x.s, x.a, x))}),
     onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     /* THE AUTOSAVE (J57): the table calls this after each step with its ctx; a finished game clears the slot instead */
     resumed: !!res,
@@ -790,8 +798,8 @@ function openLocal(opts, env){
     /* the table hands its "still announcing" predicate here (null clears it); only the human pace reads it */
     holdWhile: fn => { busy = typeof fn === "function" ? fn : null; },
     waitWhile: fn => { held = typeof fn === "function" ? fn : null; },
-    start: () => { if(brain) brain.request(local.state(), 1 - seat); local.start(); },
-    dispose: () => { if(brain) brain.dispose(); local.dispose(); },
+    start: () => { if(brain) brain.request(local.state(), 1 - seat); if(timer) timer.start(local); local.start(); },
+    dispose: () => { if(timer) timer.stop(); if(brain) brain.dispose(); local.dispose(); },
     local
   };
   watched(surface, env);

@@ -262,7 +262,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B2b ✅ v9.26 | **The second pipe:** the same frames over the server's broadcast channel when the direct link will not form | two phones on networks that cannot reach each other play too | opus · high |
 | B3 ✅ v9.28 | **Signed heads and the clock on the wire** (WIRE_V, LOBBY_V, the record) | a game that stopped in the middle can be judged | opus · high |
 | B4 | **The judge's clock:** `call` and `here`, heroes at `commit`, settling a split | silence has a price; honest games pay nothing | opus · high |
-| B5 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
+| B5 ✅ v9.29 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
 | B6 | **Open tables**, and waiting that never stops play | one person online has a good evening | opus · high |
 | LB | look-back over B1 to B6 | | opus · medium |
 | B7 | **The draft:** a pure reducer, then between two phones | | opus · high |
@@ -297,14 +297,23 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 
 **B3 as built (v9.28)** (`engine/net.js` `createLeanSession`, `engine/heads.js`, `ui/settle.js`; `test/leanclock.test.js`, `test/heads.test.js`; the real thing: `tools/ui-link-drive.js`, "the time"):
 - **The clock rides the log.** A commit carries `s` (whole seconds beyond the free 2, left out at 0) and `d: 1` for a default. The mover's phone measures by the wall, from the moment it saw the decision open; a page that was killed remembers when that was. Both copies fold `clock.playEntry`, and the hash they agree on after every move covers the clock.
-- **What time does to a game is agreed in the lobby** (`lob.clock` = `{match, rope, cup}`, the host's hello). **All three are off at every table today:** the seconds are counted and agreed, and nothing ends by them until the page can show a rope (B5).
+- **What time does to a game is agreed in the lobby** (`lob.clock` = `{match, rope, cup}`, the host's hello). **All three are off at every table today:** the seconds are counted and agreed, and nothing ends by them until B4 switches them on. The page can draw them since B5.
 - **The replay folds the seconds** (`auditLean`, `auditRecord`; `engine/clock.js` is in the server's bundle), so LAST LIGHT and a clock's ending replay. RECORD_V 2: the record holds the clock's options, both keys and entries of `[seat, action, seconds, 1]`. A record of version 1 is refused in words.
 - **Drift** (a gap over 5 s between the two phones' measures) is kept beside the game (`sess.proof().drift`) and rides a HALF record only: two full records must be byte-equal. Moves told again after a dropped link are not measured.
 - **A key per game** (ECDSA P-256; Ed25519 is not in every browser). The public half crosses with the deck commitment (`lob.pks`), goes to the server in `commit` (`pk`, required there), and stands in the record. The private half lives in the friend's slot.
 - **The head** is `{n, c, on, k}`: move number, chain, the seat waited on, and per seat `[match left, used, candles, defaults]`. Each phone signs it after every move (a burst once, at its end), sends `head`, and keeps the other's newest.
 - **B2's trust gap is closed.** A restored host takes back its own moves only as far as its own signature vouches; an unsigned one is cut on both phones and play goes on. A host that "forgets" a move it signed is not followed: the friend's phone stops there.
 - **A page without WebCrypto** plays a friends' game unsigned, on the old trust; a ranked table refuses it.
-- **Not yet enforced, for B4 and B5:** nothing refuses a move played after its rope and candles are gone, or a third default that does not end the game; the ranked table does not yet insist on its own clock options; the server stores the keys but checks no signature (`DawnHeads.verify` and `text` need neither private key; `engine/heads.js` joins the bundle in B4).
+- **Not yet enforced, for B4:** nothing refuses a move played after its rope and candles are gone, or a third default that does not end the game; the ranked table does not yet insist on its own clock options; the server stores the keys but checks no signature (`DawnHeads.verify` and `text` need neither private key; `engine/heads.js` joins the bundle in B4).
+
+**B5 as built (v9.29)** (`ui/rope.js`, its header is the reference; `ui/rope.css`; `test/rope.test.js`; the real page: `tools/ui-rope-drive.js`). Where it says more than section 2, **CEO default, user may overrule**:
+- **Off until switched on** (Menu, "Practice clock"); it starts with the next game. Practice matches and the Circuit are timed; the Tutorial, a second try and today's challenge never are, and neither is a table with a person (B4).
+- **Rope and 15 minutes run on the player's decisions only.** The computer writes no seconds, so its clock never moves, LAST LIGHT cannot light here, and a timed record replays through the plain reducer as any other does. Only your minutes are shown; at a table with a person both will be.
+- **A decision's time begins when the table has told what led to it** (the announcer's queue, 8 s at most), and **stands still behind the menu, the pad and a tip.** Neither can hold at a table with a person: there the story runs on the clock's 2 free seconds or the queue is cut short. B4 has to choose.
+- **A phone put away** plays nothing while hidden; on the way back what burned is worked out once, so an absence costs one default at most. **Closing the page** gives a fresh rope for the decision that was open (the minutes already spent stay spent): a way out only the player themselves could mind.
+- **Where it is drawn:** the cord on the seam and the seconds in the "Your move" pill; a payment has no pill, so the seconds stand on a plate in its place; a sheet, a read card or a side page covers the seam, so a cord with the seconds lies under the life bar. Minutes under your life, seconds in the last one.
+- **What it did, it says** ("Out of time, so the clock ended your turn. Twice more and the game is lost."), in the note plate and in the game log. The result sheet's one line: "You thought 3:45. Longest: 2:45, T1 turn." The Review labels a move the clock made "The clock, for you" and never judges it as the player's.
+- **`ui/think.js`'s counts stay unseen** in the finished game's record: enough games there will say whether 75, 45 and 30 are right.
 
 **B1 in detail (the plan).** (a) `clock.js`: `allow(publicState) -> "turn"|"block"|"other"`, `step(clock, entry) -> clock`, `burn(clock) -> "candle"|
 "default"|"lost"`; all numbers in one table. (b) `judge.defaultFor(g, seat)`: the next ordinary action, so no new move exists to be
