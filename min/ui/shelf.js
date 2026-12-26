@@ -41,15 +41,15 @@ return rec;
 
 
 var CELL=["sent","through","blocked","prevented","past","ally"],HIT=CELL.concat(["i","from","hp"]);
-var ROW=["sent","through","extra","blocked","prevented","gained","attacks","hits","played","blocks","pitched","pitch","spent","lost"];
+var ROW=["sent","through","extra","blocked","prevented","gained","attacks","hits","played","blocks","pitched","pitch","spent","lost","gave","took","got"];
 function nums(x,ks){return ks.map(function(k){return x[k]|0;});}
-function named(v,ks,o){ks.forEach(function(k,i){o[k]=v[i];});return o;}
+function named(v,ks,o){ks.forEach(function(k,i){if(i < v.length)o[k]=v[i];});return o;}
 function packCount(c,env){
 var names=[],at={},id=function(name,face){var p=face?face.pitch|0:0;if(at[name]==null){at[name]=names.length;names.push([name,p]);}return at[name];},TL=(env||root).DawnUITally||root.DawnUITally;
 var o={turns:c.turns.map(function(t){return{t:t.turn,w:t.who,s:t.seat.map(function(x){return nums(x,CELL);}),l:t.life,o:t.own,g:t.gained,
-h:t.hits.map(function(h){return[id(h.name,h.face),h.by,(h.attack?1:0)+(h.arcane?2:0)].concat(nums(h,HIT));})};}),
+h:t.hits.map(function(h){return[id(h.name,h.face),h.by,(h.attack?1:0)+(h.arcane?2:0)].concat(nums(h,HIT),h.gifts?[h.gifts.map(function(g){return[id(g.name,c.seats[g.by].rows[g.name].face),g.by,g.n];})]:[]);})};}),
 seats:c.seats.map(function(s){var x=Object.assign({},s);x.rows=Object.keys(s.rows).map(function(k){return[id(k,s.rows[k].face)].concat(nums(s.rows[k],ROW));});return x;}),
-over:c.over,turn:c.turn,life:c.life,loose:c.loose,line:c.line.map(function(p){return[p.i,p.life[0],p.life[1]];}),
+over:c.over,turn:c.turn,life:c.life,loose:c.loose,unnamed:c.unnamed,line:c.line.map(function(p){return[p.i,p.life[0],p.life[1]];}),
 left:c.left||[0,1].map(function(i){return TL.left(c.end,i,env);}),next:nextOf(c).map(function(x){return id(x.name,x);})};
 o.names=names;return o;
 }
@@ -58,10 +58,10 @@ function openCount(o,face){
 var faces=o.names.map(function(n){return face(n[0],n[1]);}),name=function(i){return o.names[i][0];};
 return{turns:o.turns.map(function(t){
 var T={turn:t.t,who:t.w,seat:t.s.map(function(v){return named(v,CELL,{});}),life:t.l,at:null,
-hits:t.h.map(function(v){return named(v.slice(3),HIT,{name:name(v[0]),face:faces[v[0]],by:v[1],to:1 - v[1],attack:!!(v[2]&1),arcane:!!(v[2]&2)});})};
+hits:t.h.map(function(v){var gf=v[3 + HIT.length];return named(v.slice(3,3 + HIT.length),HIT,Object.assign(gf?{gifts:gf.map(function(g){return{name:name(g[0]),by:g[1],n:g[2]};})}:{},{name:name(v[0]),face:faces[v[0]],by:v[1],to:1 - v[1],attack:!!(v[2]&1),arcane:!!(v[2]&2)}));})};
 if(t.o)T.own=t.o;if(t.g)T.gained=t.g;return T;}),
 seats:o.seats.map(function(s){var x=Object.assign({},s);x.rows={};s.rows.forEach(function(v){x.rows[name(v[0])]=named(v.slice(1),ROW,{name:name(v[0]),face:faces[v[0]]});});return x;}),
-over:o.over,turn:o.turn,life:o.life,loose:o.loose,line:o.line.map(function(p){return{i:p[0],life:[p[1],p[2]]};}),left:o.left,next:o.next.map(function(i){return faces[i];})};
+over:o.over,turn:o.turn,life:o.life,loose:o.loose,unnamed:o.unnamed,line:o.line.map(function(p){return{i:p[0],life:[p[1],p[2]]};}),left:o.left,next:o.next.map(function(i){return faces[i];})};
 }
 
 function nextOf(c){return c.next||(c.end.sides[0].deck||[]).slice(0,c.end.sides[0].int||4).map(function(x){return{name:x.name,pitch:x.pitch|0,img:x.img||null};});}
@@ -79,7 +79,8 @@ function drop(id,env){try{box(env).removeItem(KEY + id);}catch(e){}}
 function clear(env){ids(env).forEach(function(id){drop(id,env);});}
 function keep(id,rec,env){
 env=env||root;var s=box(env),TL=env.DawnUITally||root.DawnUITally;if(!s)return false;
-var text=JSON.stringify({v:V,r:packRec(rec),c:packCount(TL.count(rec,env),env)}),all=ids(env).filter(function(x){return x !==String(id);});
+var c=TL.count(rec,env),SM=env.DawnUISums||root.DawnUISums;if(SM)SM.keep(id,rec,c,env);
+var text=JSON.stringify({v:V,r:packRec(rec),c:packCount(c,env)}),all=ids(env).filter(function(x){return x !==String(id);});
 while(all.length >=MOST)drop(all.pop(),env);
 
 for(;;){try{s.setItem(KEY + id,text);return true;}catch(e){if(!all.length)return false;drop(all.pop(),env);}}

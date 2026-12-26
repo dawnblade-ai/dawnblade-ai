@@ -198,9 +198,20 @@ const CTX_KEYS = ["L","act","actMut","actorOf","bAct","bFoe","db","foe","foeMut"
      {k:"dmg", type, by, to, src, amount, prevented, dealt}   arcane or plain damage from an effect
      {k:"wait"} then {k:"took", n}      arcane damage the hit player was asked about, and what of it landed
      {k:"ally", by, src, dealt} {k:"lose", by, to, src, n} {k:"debt", to, n} {k:"gain", to, src, n}
-     {k:"stop", to, src|null, pool, n} {k:"pool", to, src, pool, n}      who prevented, and what filled a pool */
-const EAR = {fn: null};
+     {k:"stop", to, src|null, pool, n} {k:"pool", to, src, pool, n}      who prevented, and what filled a pool
+   WHO GAVE EACH BONUS (A5, v9.37). A bonus waits somewhere between the card that gave it and the attack that spends it, so it is said twice:
+     as it is given:  {k:"next", to, by, src, n} the next attack's  ·  {k:"grant", by, src, e} an entry of `buffQ`/`atkBuff`, by identity
+       {k:"named", to, src} the card a "next <name>" waits for  ·  {k:"mark", uid, src, n} a power stamped on one card  ·  {k:"ctr", uid, src, n}
+       {k:"curse", to, src, kind} a crush rider for their next turn  ·  {k:"pump", by, src, n} onto the open attack  ·  {k:"pierce", src, n}
+       {k:"amp", to, src, n} {k:"amped", by, src, n} arcane, given and spent
+       {k:"paid", src, ops} what one of several permanents that leave together pays: their ops run under one joined name, and `EAR.op`, the op that is
+       running, says which of them an event belongs to
+     as it is spent:  {k:"swing", by, card, base, total, gave} at the declaration, and `gave` on "atk" and "pop" for what the damage step adds.
+       `gave` is a list of {n, and one of: src | own | next | named | e | mark | ctr | curse | pierce | rx | floor}, and base + every n = the power. */
+const EAR = {fn: null, op: null};
 const hear = e => { if(EAR.fn) EAR.fn(e); };
+/* one line of `gave`; no list (nobody listens) or nothing given is no line */
+const gift = (list, n, who) => { if(list && n) list.push(Object.assign({n}, who)); };
 
 function makeEffects(ctx){
   const missing = CTX_KEYS.filter(k => ctx[k] === undefined);
@@ -476,7 +487,7 @@ function makeEffects(ctx){
      today (v3.84: when you build a route, go and count). It is here
      because leaving it out reported Golden Cog `full` with a crank nobody
      could ever pay, which is the no-op blind spot. */
-  function enterWithCounters(s0, card, uid, seat, cs){
+  function enterWithCounters(s0, card, uid, seat, cs, src){
     let n = s0;
     const spec = cs || enterCtrOf(card);
     const sdOf = () => (n.sides || [])[seat] || {};
@@ -486,6 +497,7 @@ function makeEffects(ctx){
       sides[seat] = Object.assign({}, sides[seat], {counters: Object.assign({}, sdOf().counters,
         {[uid]: Object.assign({}, cur, {[spec.kind]: (cur[spec.kind] || 0) + (spec.n || 1)})})});
       n = Object.assign({}, n, {sides});
+      if(spec.kind === "pow") hear({k:"ctr", uid, by:actorOf(n), src:(cs && src) || card.name, n:spec.n || 1});
       n = L(n, `${card.name} enters with ${(spec.n||1) > 1 ? spec.n + " " + spec.label + " counters" : "a " + spec.label + " counter"}.`);
     }
     const cr = P.crankCost(card);
@@ -1716,7 +1728,7 @@ function makeEffects(ctx){
          the start of that side's turn. Without that an effect created on
          their turn would fire immediately, which is a turn early. */
       else if(k==="foeNextTurn"){
-        foeMut(n).nextTurn = [...(foe(n).nextTurn||[]), {kind:v, amt:op[2]||0, ready:false}];
+        foeMut(n).nextTurn = [...(foe(n).nextTurn||[]), {kind:v, amt:op[2]||0, ready:false}]; hear({k:"curse", to:1-actorOf(n), src:srcName, kind:v});
         /* A HALVING IS LIVE THE MOMENT IT IS PUSHED (v4.73) — "UNTIL the
            end of their next turn" includes the rest of this one, so the
            entry schedules only the END. Every other kind waits, armed. */
@@ -2132,7 +2144,7 @@ function makeEffects(ctx){
             damage is damage dealt by an effect that specifically deals arcane damage."
          CR 8.5.3f (verbatim): "An effect that modifies or prevents a specific type of damage, other than generic
             damage, cannot modify or prevent another type of damage." */
-      else if(k==="arcane"){ const total=v+act(n).amp; actMut(n).amp=0;
+      else if(k==="arcane"){ const total=v+act(n).amp; if(act(n).amp) hear({k:"amped", by:actorOf(n), src:srcName, n:act(n).amp}); actMut(n).amp=0;
         /* "ANY TARGET" AIMED AT AN ALLY (J35): the play's declared target (`_arcTgt`, set by `execute` from the caller's CR 1.4.5
            target and spent by the first "any target" clause it meets, so no later trigger inherits it) */
         const tg = op[2] === "any" && n._arcTgt && n._arcTgt.kind === "ally" ? n._arcTgt : null;
@@ -2199,10 +2211,11 @@ function makeEffects(ctx){
           actMut(n).buffQ = [...(act(n).buffQ||[]),
             Object.assign({amt:v, q:op[2]||null, rider:op[3]||null}, op[4] ? {once:true} : {},
                           op[3] && (op[3].noDrx || (op[3].onHit || []).length || (op[3].onHitHero || []).length) && srcName ? {src: srcName} : {})];
+          hear({k:"grant", by:actorOf(n), src:srcName, e:act(n).buffQ[act(n).buffQ.length-1]});
           const who = op[2] ? P.qualLabel(op[2], {colour: false}).replace(/^an? /, "") : "attack";
           const hue = P.qualColour(op[2]);
           n=L(n,`Next ${who}${v ? " +" + v : ""}${hue ? " if it is " + hue : ""}${riderWords(op[3])}.`); }
-        else { actMut(n).buffNext+=v; n=L(n,`Next attack +${v}.`); }
+        else { actMut(n).buffNext+=v; hear({k:"next", to:actorOf(n), by:actorOf(n), src:srcName, n:v}); n=L(n,`Next attack +${v}.`); }
       }
       /* ---- THE DELAYED ON-HIT GRANT (v4.41) --------------------------
          "The next time an attack you control hits a hero this turn, deal
@@ -2268,6 +2281,7 @@ function makeEffects(ctx){
         const iq = op[1] || null;
         if(!iq) return;
         actMut(n).instantNextQ = [...(act(n).instantNextQ||[]), iq];
+        hear({k:"grant", by:actorOf(n), src:srcName, e:iq});
         /* THE FEED IS READ BY BOTH SEATS, so it names one (v2.83). */
         n=L(n,`${act(n).name}: ${theirs(act(n))} next ${P.qualLabel(iq.q).replace(/^an? /,"")} may be played at instant speed`
              + (iq.amp ? ` and deals +${iq.amp} arcane.` : "."));
@@ -2318,7 +2332,7 @@ function makeEffects(ctx){
       /* CR 8.5.47 (verbatim): "Amp is a continuous effect. To amp N, the next time an event the player controls
             would deal arcane damage this turn, instead it deals that much arcane damage plus N." Spent by the next
             `arcane` op (above), swept by the end of turn. Driven in test/cr8e.test.js. */
-      else if(k==="amp"){ actMut(n).amp+=v; n=L(n,`Amp ${v} — next arcane +${v}.`); }
+      else if(k==="amp"){ actMut(n).amp+=v; hear({k:"amp", to:actorOf(n), src:srcName, n:v}); n=L(n,`Amp ${v} — next arcane +${v}.`); }
       else if(k==="ward" && op[2] && op[2].next){
         /* ONE EVENT, NOT A BUDGET (v5.06). "The next time you would be dealt
            damage this turn, prevent N of that damage" is a shield that the
@@ -2388,6 +2402,7 @@ function makeEffects(ctx){
       else if(k==="atkMinus"){
         const hostile = n.pend && n.pend.by != null && n.pend.by !== actorOf(n);
         if(hostile){
+          hear({k:"pump", by:actorOf(n), src:srcName, n:Math.max(0, (n.pend.total||0) - v) - (n.pend.total||0)});
           n.pend = {...n.pend, total: Math.max(0, (n.pend.total||0) - v)};
           n = L(n, `Incoming shaved by ${v} → ${n.pend.total}.`);
         }
@@ -2422,6 +2437,7 @@ function makeEffects(ctx){
         if(n.pend && n.pend.by != null && n.pend.by === actorOf(n)){
           /* A NEGATIVE `self` IS LOOK TUFF'S DECLINED "UNLESS" (v5.24),
              floored at zero like every other power read here. */
+          hear({k:"pump", by:actorOf(n), src:srcName, n:Math.max(0, (n.pend.total||0) + v) - (n.pend.total||0)});
           n.pend = {...n.pend, total: Math.max(0, (n.pend.total||0) + v)};
           n = L(n, `${srcName}: ${v < 0 ? "" : "+"}${v} power to the attack → ${n.pend.total}.`);
         }
@@ -2445,7 +2461,7 @@ function makeEffects(ctx){
          visible (v3.24). */
       else if(k==="piercing"){
         if(n.pend && n.pend.by != null && n.pend.by === actorOf(n)){
-          n.pend = {...n.pend, lateOps: [...(n.pend.lateOps||[]), ["piercing", v]]};
+          n.pend = {...n.pend, lateOps: [...(n.pend.lateOps||[]), ["piercing", v]]}; hear({k:"pierce", src:srcName, n:v});
           n = L(n, `${srcName}: ${n.pend.card.name} has piercing ${v} — +${v} power if an equipment blocks.`);
         }
         else n = L(n, `${srcName}: piercing ${v}, but ${mid(sv(act(n), "have"))} no attack in flight.`);
@@ -2659,7 +2675,7 @@ function makeEffects(ctx){
             _ctr = null;
           }
         }
-        for(const tok of _minted) n = enterWithCounters(n, tok, tok.uid, _tseat, _ctr);
+        for(const tok of _minted) n = enterWithCounters(n, tok, tok.uid, _tseat, _ctr, srcName);
         /* THE "SITS IDLE" NOTE IS GONE (v2.74) and it had to go. It read
            "pays no costs and takes no action phase, so anything that taxes
            those sits idle" — true of the training prop it was written for,
@@ -3196,7 +3212,7 @@ function makeEffects(ctx){
         n = L(n, `${rec.dbName || rec.name} springs into ${sp(act(n))} banished zone — playable this turn (${clean(rec.tx||"").split("\n")[0]}).`);
       }
       else if(k==="namedBuff"){
-        actMut(n).namedBuff = {name:norm(v), amount:op[2]||0};
+        actMut(n).namedBuff = {name:norm(v), amount:op[2]||0}; hear({k:"named", to:actorOf(n), src:srcName});
         n = L(n, `${srcName}: ${sp(act(n))} next ${v} this turn gets +${op[2]||0} power.`);
       }
       /* "EACH OPPONENT DESTROYS AN AURA PERMANENT THEY CONTROL" (v3.18).
@@ -3413,7 +3429,7 @@ function makeEffects(ctx){
            so the attacking hero is `foe`. Their `buffNext` is spent by their next attack's
            declaration (`execute`) and swept with the turn's grants (`beginEndPhase`). */
         if(foe(n).marked){
-          foeMut(n).buffNext = (foe(n).buffNext || 0) + v;
+          foeMut(n).buffNext = (foe(n).buffNext || 0) + v; hear({k:"next", to:1-actorOf(n), by:actorOf(n), src:srcName, n:v});
           n = L(n, `${srcName}: ${foe(n).name} is marked — their next attack this turn gets ${v}{p}.`);
         } else n = L(n, `${srcName}: ${foe(n).name} is not marked — nothing more.`);
       }
@@ -3425,6 +3441,7 @@ function makeEffects(ctx){
            says `def`, to that seat's declared wall where a defender's power is read
            (`afterDefenders`, phantasm). */
         foeMut(n).atkBuff = [...(foe(n).atkBuff || []), {amt: v, q: op[2] || null, until: op[3] || "turn", def: true}];
+        hear({k:"grant", by:actorOf(n), src:srcName, e:foe(n).atkBuff[foe(n).atkBuff.length-1]});
         const who = op[2] ? P.qualLabel(op[2]).replace(/^an? /, "") : "attack";
         n = L(n, `${srcName}: ${sp(foe(n))} ${who}s get ${v}{p} while attacking or defending this turn.`);
       }
@@ -3452,6 +3469,7 @@ function makeEffects(ctx){
         } else {
           actMut(n).atkBuff = [...(act(n).atkBuff||[]),
                                {amt, q: op[2] || null, until: op[3] || "turn"}];
+          hear({k:"grant", by:actorOf(n), src:srcName, e:act(n).atkBuff[act(n).atkBuff.length-1]});
           n = L(n, `${act(n).name}: every ${who} gets +${amt}{p} `
                  + (op[3] === "chain" ? "for the rest of this combat chain." : "this turn."));
         }
@@ -3709,6 +3727,7 @@ function makeEffects(ctx){
           actMut(n).counters = Object.assign({}, act(n).counters,
             {[t.uid]: Object.assign({}, cur, {[kind]: (cur[kind] || 0) + amt})});
           n = L(n, `${t.name} takes ${many ? amt + " " + label + " counters" : "a " + label + " counter"} — now ${(cur[kind]||0) + amt}.`);
+          if(kind === "pow") hear({k:"ctr", uid:t.uid, by:actorOf(n), src:srcName, n:amt});
           n = ctrLanded(n, t, spec, srcName);
           return;
         }
@@ -3852,12 +3871,15 @@ function makeEffects(ctx){
        they have no further influence to the game state." / "Discrete effects are atomic. If two or more discrete
        effects would be generated, they are generated and produce their event one at a time." So each op runs to
        completion on `n` before the next is read: "draw, then discard at random" can discard the drawn card. */
+    const _op0 = EAR.op;
     ops.forEach((op, _oi)=>{
       if(_halt) return;
+      if(EAR.fn) EAR.op = op;
       if(tap) tap(srcName, op, "pre", n);
       _one(op, _oi);
       if(tap) tap(srcName, op, "post", n);
     });
+    EAR.op = _op0;
     return n;
   };
   /* `opts` IS THE CALLER'S HALF OF ONE QUESTION (v2.77): which WINDOW is
@@ -5059,7 +5081,7 @@ function makeEffects(ctx){
        (see the op above). Taken after, the grant would be spent on the
        very card its bonus was printed for and pay nothing. */
     { const _iq = takeInstantNext(n, card, {from});
-      if(_iq && _iq.amp){ actMut(n).amp = act(n).amp + _iq.amp;
+      if(_iq && _iq.amp){ actMut(n).amp = act(n).amp + _iq.amp; hear({k:"amp", to:actorOf(n), e:_iq, n:_iq.amp});
         n = L(n, `${card.name} is what that grant was waiting for — +${_iq.amp} arcane.`); }
       else if(_iq) n = L(n, `${card.name} is what that grant was waiting for.`); }
     /* CHARGE (Boltyn) — "As an additional cost to play this, YOU MAY
@@ -5663,7 +5685,9 @@ function makeEffects(ctx){
          an attack aimed at an ally attacked the ally (CR 1.4.5). */
       if(heroTarget) n = noteAttacked(n, 1 - actorOf(n));
       /* a queued "next <named> card you play gains +N" */
+      const gave = EAR.fn ? [] : null; let _named = 0;   /* who gave this attack its power, for a finished game's count (`EAR`) */
       if(act(n).namedBuff && act(n).namedBuff.name === norm(card.name)){
+        _named = act(n).namedBuff.amount; gift(gave, _named, {named:true});
         n._condSelf = (n._condSelf||0) + act(n).namedBuff.amount;
         n = L(n, `${card.name} was primed — +${act(n).namedBuff.amount} power.`);
         actMut(n).namedBuff = null;
@@ -5861,7 +5885,7 @@ function makeEffects(ctx){
       if((act(n).hist.atk || 0) === 0){
         for(const b of (act(n).board || [])){
           const f = b && b.card ? (P.fxParse(b.card).firstAtk || 0) : 0;
-          if(f > 0){ faBuff += f; n = L(n, `${b.card.name}: the first attack this turn gets +${f}{p}.`); }
+          if(f > 0){ faBuff += f; gift(gave, f, {src:b.card.name}); n = L(n, `${b.card.name}: the first attack this turn gets +${f}{p}.`); }
         }
       }
       /* "THE FIRST <qual> ATTACK ACTION CARD YOU PLAY EACH TURN GETS +N{p}" and "YOUR FIRST
@@ -5882,7 +5906,7 @@ function makeEffects(ctx){
         const bfx = P.fxParse(b.card);
         for(const g of (bfx.firstPlayBuff || []))
           if(P.isCardPlay(from) && _firstOf(g.q, true)){
-            fpBuff += g.n; n = L(n, `${b.card.name}: ${card.name} is the first ${P.qualLabel(g.q).replace(/^an? /, "")} played this turn — +${g.n}{p}.`); }
+            fpBuff += g.n; gift(gave, g.n, {src:b.card.name}); n = L(n, `${b.card.name}: ${card.name} is the first ${P.qualLabel(g.q).replace(/^an? /, "")} played this turn — +${g.n}{p}.`); }
         for(const g of (bfx.firstLoseKw || []))
           if(_firstOf(g.q, false) && _loseKw.indexOf(g.kw) < 0){
             _loseKw.push(g.kw); n = L(n, `${b.card.name}: ${card.name} loses ${g.kw}.`); }
@@ -5940,6 +5964,9 @@ function makeEffects(ctx){
          the number a `pumped` gate compares against cannot disagree. */
       const base = basePowOf(card, from, n) + powCtr;
       let total = base + bonus;
+      gift(gave, (fx.self||0) + (n._condSelf||0) - _named + payPenalty, {own:true}); gift(gave, act(n).buffNext, {next:true}); gift(gave, arsPow + banPow, {mark:card.uid});
+      if(gave && qBuff) act(n).buffQ.filter(b=>qualMatches(b.q, card, qCtx)).forEach(b => gift(gave, b.amt, {e:b}));
+      gift(gave, frailPen, {src:"Frailty"}); gift(gave, powCtr, {ctr:card.uid});
       if(powCtr) n = L(n, `${card.name} carries +${powCtr}{p} in counters — it swings at ${base}.`);
       /* a qualified buff that did NOT match is not spent — it waits for an
          attack it actually applies to */
@@ -6157,14 +6184,14 @@ function makeEffects(ctx){
          gets +2 {p}." A GAIN, not base, so it sits with the declaration's
          other modifiers and under the cap below. */
       if(usurped){
-        total += 2;
+        total += 2; gift(gave, 2, {own:true});
         declNote += ` Usurp — ${sv(act(n), "destroy")} a ${usurped.name} to pay for it, and ${card.name} gets +2 power.`;
         if(usurpOps.some(o => o[0] === "ga")){ ga = true; declNote += ` ${usurped.name} gives it go again.`; }
       }
       {
         const _dbf = P.nextTurnDebuff(act(n), "firstAtkMinus");
         if(_dbf > 0){
-          total = Math.max(0, total - _dbf);
+          gift(gave, Math.max(0, total - _dbf) - total, {curse:"firstAtkMinus"}); total = Math.max(0, total - _dbf);
           let _done = false;
           actMut(n).nextTurn = (act(n).nextTurn || []).map(e => {
             if(_done || !(e && e.ready && !e.spent && e.kind === "firstAtkMinus")) return e;
@@ -6206,7 +6233,7 @@ function makeEffects(ctx){
           for(const x of fire){
             for(const op of x.trig.ops){
               if(op[0] === "ga"){ ga = true; declNote += ` ${x.b.card.name} pops — the attack goes again.`; }
-              else if(op[0] === "pump"){ total += op[1]; declNote += ` ${x.b.card.name} pops for +${op[1]} power.`; }
+              else if(op[0] === "pump"){ total += op[1]; gift(gave, op[1], {src:x.b.card.name}); declNote += ` ${x.b.card.name} pops for +${op[1]} power.`; }
               /* FLURRY — the same mechanic Dorinthea's hero ability is,
                  and it was already built (`weaponRefresh`): lift the
                  weapon's Once-per-Turn allowance and nothing else, so the
@@ -6260,7 +6287,8 @@ function makeEffects(ctx){
          that is not the one being declared. Applied here AND in
          `linkPumps`, so the label on the chain is the number that
          resolves rather than a pumped one the wall quietly reduces. */
-      total = capNoPump(n, card, total);
+      { const _cap = capNoPump(n, card, total); gift(gave, _cap - total, {curse:"noPump"}); total = _cap; }
+      if(gave) hear({k:"swing", by:actorOf(n), card, base:base - powCtr, total, gave});
 
       /* WHO DECLARED IT (v3.63). `pend.by` was written by `judge.declareAttack`
          and by nothing else, so on the TRAINER it was undefined — and every
@@ -6289,6 +6317,7 @@ function makeEffects(ctx){
       /* THE ATTACK (CR 1.4.1, 1.4.1a, 1.4.1b): an object on the chain whose owner and controller are those of the card or
          ability that represents it — `by`, the seat that played or activated it. */
       n.pend = {card, from, by: actorOf(n), defCap: _cap || null, total, ga, _qCtx: qCtx, ...(powCtr ? {ctr0: powCtr} : {}), ops:fx.ops.filter(o=>o[0]!=="reveal"&&o[0]!=="revPitch"&&o[0]!=="revColorPitch"&&o[0]!=="payOrLose"&&o[0]!=="perBoost"&&o[0]!=="perChainHit"&&o[0]!=="perEquipDef"&&o[0]!=="piercing"&&!preRan.has(o)), onHit:[...fx.onHit, ...qRider, ...gaRider, ...smRider], onHitHero:[...(fx.onHitHero||[]), ...qRiderHero, ...gaRiderHero], condOnHit:[...(fx.condOnHit||[]), ...qRiderCond], ...(qNoDrx.length ? {noDrx: qNoDrx} : {}), chargedWay, fused, ...(loseKwOf(_loseKw, _qr).length ? {loseKw: loseKwOf(_loseKw, _qr)} : {}), ...(smCand ? {_sm: smCand} : {}), lateConds:fx.conds.filter(x=>isLateCond(x.cond)), lateOps:[...fx.ops.filter(o=>o[0]==="perEquipDef"||o[0]==="piercing"), ...(_pierce ? [["piercing", _pierce]] : [])], runeOnHit, ...(usurped ? {usurped: true} : {}), ...(hitSrcOf(card, fx, _qr, gaSrc).length ? {hitSrc: hitSrcOf(card, fx, _qr, gaSrc)} : {})};
+      if(gave) (n.pend.lateOps||[]).forEach(o => { if(o[0] === "piercing") hear({k:"pierce", src:card.name, n:o[1]}); });
       n.stack = [{k:"atk", label:`${card.name} — attack ${total}`}];
       /* ---- "WHEN THIS ATTACKS A HERO, …" FIRES AT DECLARATION (v3.46) --
          An attacks-trigger goes on the stack ABOVE the attack that
@@ -7261,7 +7290,7 @@ function makeEffects(ctx){
       return L(n, `${cur.name} ${subj} — no ${what}.`);
     }
     const up = {...cur};
-    if(grant.pow) up._arsPow = (up._arsPow||0) + grant.pow;
+    if(grant.pow){ up._arsPow = (up._arsPow||0) + grant.pow; hear({k:"mark", uid:cur.uid, by:actorOf(n), src:srcName, n:grant.pow}); }
     if(grant.kw.length) up._arsKw = [...(up._arsKw||[]), ...grant.kw];
     actMut(n).arsenal = up;
     return L(n, `${cur.name} ${grant.ifKw ? "has " + grant.ifKw : "is " +
@@ -7296,14 +7325,14 @@ function makeEffects(ctx){
         n = L(n, `${put.name} was TURNED face up, not put — its trigger reads "put".`);
         break;
       }
-      if(op[0] === "self"){ up._arsPow = (up._arsPow||0) + op[1]; rode.push(op);
+      if(op[0] === "self"){ up._arsPow = (up._arsPow||0) + op[1]; hear({k:"mark", uid:put.uid, by:actorOf(n), src:put.name, n:op[1]}); rode.push(op);
         n = L(n, `${put.name} goes face up — +${op[1]} power this turn.`); }
       else if(op[0] === "ga"){ up._arsGA = true; rode.push(op);
         n = L(n, `${put.name} goes face up — it will go again this turn.`); }
       else n = runOps(n, [op], put.name);
     }
     for(const op of (stamp||[])){
-      if(op[0] === "self"){ up._arsPow = (up._arsPow||0) + op[1];
+      if(op[0] === "self"){ up._arsPow = (up._arsPow||0) + op[1]; hear({k:"mark", uid:put.uid, by:actorOf(n), src:srcName, n:op[1]});
         n = L(n, `${srcName}: ${put.name} also gains +${op[1]} power this turn.`); }
     }
     /* THE WITNESS HEARS THE RIDERS (R9, P12): a stamp is not a `runOps` op, so the tap brackets the one write that
@@ -7710,6 +7739,7 @@ function makeEffects(ctx){
       actMut(n).counters = Object.assign({}, act(n).counters,
         {[got.uid]: Object.assign({}, cur, {[st.kind]: (cur[st.kind] || 0) + (st.n || 1)})});
       n = L(n, `${got.name} takes ${(st.n||1) > 1 ? st.n + " " + st.label + " counters" : "a " + st.label + " counter"} — now ${(cur[st.kind]||0) + (st.n||1)}.`);
+      if(st.kind === "pow") hear({k:"ctr", uid:got.uid, by:actorOf(n), src:p.src || "", n:st.n || 1});
       n = ctrLanded(n, got, st, p.src || "");
     }
     /* "IF THAT CARD HAS <KEYWORD>, …" (v3.90). The rider is conditional
@@ -7799,6 +7829,7 @@ function makeEffects(ctx){
       n = awaken(n, actorOf(n), r.picked[0].uid, p.src || "");
     if(p.tag === "pick" && p.banStamp && (r.picked||[]).length){
       const st = p.banStamp, got = r.picked[0];
+      if(st.pow) hear({k:"mark", uid:got.uid, by:actorOf(n), src:p.src || "", n:st.pow, only:true});
       /* `_playTurn` IS THE WHOLE WINDOW — see the note beside `banPow` in
          `execute`. `_asInstant` is written FALSE on purpose: Blaze's
          banish (v3.39) prints a speed grant and these two do not, so the
@@ -7888,6 +7919,7 @@ function makeEffects(ctx){
         actMut(n).counters = Object.assign({}, act(n).counters,
           {[card.uid]: Object.assign({}, cur, {[kind]: (cur[kind] || 0) + got})});
         n = L(n, `${card.name} takes ${got} ${p.ctrStamp.label || kind} counter${got === 1 ? "" : "s"} — now ${(cur[kind]||0) + got}.`);
+        if(kind === "pow") hear({k:"ctr", uid:card.uid, by:actorOf(n), src:p.src || "", n:got});
         n = ctrLanded(n, card, p.ctrStamp, p.src);
       }
     }
@@ -8765,6 +8797,7 @@ function makeEffects(ctx){
        link, judge.js), so the tap is called here, around the push, as the op the clause parses to. Listens only. */
     const _rxOp = ["self", pump];
     if(tap && pump) tap(c.name, _rxOp, "pre", n);
+    if(pump) hear({k:"pump", rx:true, by:actorOf(n), src:c.name, n:pump});
     n.stack = [...(n.stack || []), {k: "rx", label: `${c.name} — +${pump}`, pump}];
     if(tap && pump) tap(c.name, _rxOp, "post", n);
     return {game: n, pump, why: null};
@@ -8976,6 +9009,7 @@ function makeEffects(ctx){
        IT IS NEVER SPENT — every matching attack inside the window gets it
        (v3.30's debuff/restriction split, one grant over), which is why
        nothing is written back to the side. */
+    const gave = (info && info.gave) || null;   /* the caller's list, when a finished game is being counted (`EAR`) */
     const _sq = Object.assign({atk: true}, n.pend._qCtx || {});
     const _sb = (act(n).atkBuff||[]).filter(b => qualMatches(b.q, n.pend.card, _sq));
     const stand = _sb.reduce((a, b) => a + b.amt, 0);
@@ -9004,13 +9038,16 @@ function makeEffects(ctx){
       if(srcCtr) n = L(n, `${n.pend.card.name} carries ${srcCtr > 0 ? "+" : ""}${srcCtr}{p} more in counters since it swung.`);
     }
     /* A STANDING GRANT CAN BE NEGATIVE (v6.47, Herald of Victoria's -1{p}); power floors at 0. */
-    let total = capNoPump(n, n.pend.card, Math.max(0, n.pend.total + pumps + stand + smNow + srcCtr));
+    const _raw = n.pend.total + pumps + stand + smNow + srcCtr;
+    let total = capNoPump(n, n.pend.card, Math.max(0, _raw));
+    if(gave){ _sb.forEach(b => gift(gave, b.amt, {e:b})); gift(gave, smNow, {src:act(n).name}); gift(gave, srcCtr, {ctr:_uid});
+      gift(gave, Math.max(0, _raw) - _raw, {floor:true}); gift(gave, total - Math.max(0, _raw), {curse:"noPump"}); }
     /* RULING (Fender Bender): +1 per separate equipment the opponent defended
        with — only knowable once defenders are declared, so it lands here. */
     for(const op of (n.pend.lateOps||[])){
       const eq = (info && info.equipDefenders) || 0;
       if(op[0]==="perEquipDef"){
-        total += op[1]*eq;
+        total += op[1]*eq; gift(gave, op[1]*eq, {own:true});
         n = L(n, `${n.pend.card.name}: ${eq} equipment defending — +${op[1]*eq} power.`);
       }
       /* PIERCING IS THE FLAT TWIN (v4.20): +N if an equipment is
@@ -9019,7 +9056,7 @@ function makeEffects(ctx){
          equipment", so the count is a yes/no here and multiplying by it
          would be a different card. */
       else if(op[0]==="piercing" && eq > 0){
-        total += op[1];
+        total += op[1]; gift(gave, op[1], {pierce:true});
         n = L(n, `${n.pend.card.name} pierces the iron — +${op[1]} power.`);
       }
       else if(op[0]==="piercing")
@@ -9086,13 +9123,13 @@ function makeEffects(ctx){
        acts (v2.41). */
     const _bd = bAct(n).chargedDefBuff || 0;
     if(_bd && (act(n).hist.charged||0) > 0 && info && info.defAtkAction){
-      total += _bd;
+      total += _bd; gift(gave, _bd, {src:act(n).name});
       n = L(n, `${act(n).name}: charged this turn, and an attack action card defends — ${n.pend.card.name} gets +${_bd} power.`);
     }
     (n.pend.lateConds||[]).forEach(({cond,op})=>{
       const pump = (why) => {
         if(op[0]==="ga"){ n.pend={...n.pend, ga:true}; n = L(n, `${n.pend.card.name}: ${why} — go again!`); }
-        else if(op[0]==="self"){ total += op[1]; n = L(n, `${n.pend.card.name}: ${why} — +${op[1]} power.`); }
+        else if(op[0]==="self"){ total += op[1]; gift(gave, op[1], {own:true}); n = L(n, `${n.pend.card.name}: ${why} — +${op[1]} power.`); }
         else n = runOps(n,[op],n.pend.card.name);
       };
       if(cond==="defLt2any"){
@@ -9637,7 +9674,7 @@ function makeEffects(ctx){
       if(hc && hits === hc.nth){
         const cur = act(n).counters[pc.uid]||{};
         const now = (cur.pow||0) + hc.amt;
-        actMut(n).counters = {...act(n).counters, [pc.uid]:{...cur, pow:now}};
+        actMut(n).counters = {...act(n).counters, [pc.uid]:{...cur, pow:now}}; hear({k:"ctr", uid:pc.uid, by:actorOf(n), src:pc.name, n:hc.amt});
         n = L(n, `${pc.name} connects again — a +${hc.amt}{p} counter is forged onto it (now +${now}{p}, and it keeps them while it keeps hitting).`);
       }
     }
@@ -10456,6 +10493,7 @@ function tickSuspense(game, seat){
     fired.push(b.card.name);
     grave.push(b.card);
     const pay = leavePayout(b.card, sd);
+    if(pay.length) hear({k:"paid", src:b.card.name, ops:pay});
     ops.push(...pay);
     msgs.push(b.card.name + " runs out of suspense and leaves the arena" +
       (pay.length ? " — and it pays out." : "."));
@@ -11405,6 +11443,7 @@ function sweepArena(game, seat, when){
        end phase, so the actor is already the right one. */
     if(G.isAlly(b) && (f.onDeath || []).length) pay.push(...f.onDeath);
     ops.push(...pay);
+    if(pay.length) hear({k:"paid", src:b.card.name, ops:pay});
     if(pay.length && !payers.includes(b.card.name)) payers.push(b.card.name);
     msgs.push(b.card.name + (when === "turn"
       ? " crumbles at the top of the turn."

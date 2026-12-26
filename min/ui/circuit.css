@@ -261,6 +261,8 @@ html[data-band=compact] .stage.fl .f2 .modes{top:76px;bottom:56px;gap:6px}
 .stage.fl .fchips::after{content:"";flex:none;width:28px}
 .stage.fl .gm .ss{font:500 12px/16px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1)}
 .stage.fl .gm .rgt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+
+.stage.fl .c2 .nums-b{width:100%;margin-top:12px;flex-direction:column;gap:1px}.stage.fl .c2 .nums-b small{font:500 12px/15px var(--f-text);letter-spacing:0;text-transform:none;opacity:.8}
 html[data-band="compact"] .stage.fl .c3 .kept-say{display:none}html[data-band="compact"] .stage.fl .c3 [data-b="detail-sheet"]:has([data-b="look-back"]) .btn{margin-top:8px!important}html[data-band="compact"] .stage.fl .c3 [data-b="detail-sheet"]:has([data-b="look-back"]) .rowl{min-height:36px}
 @media (max-width:379px){.stage.fl .c3 .kept-say{display:none}.stage.fl .c3 [data-b="detail-sheet"]:has([data-b="look-back"]) .btn{margin-top:8px!important}.stage.fl .c3 [data-b="detail-sheet"]:has([data-b="look-back"]) .rowl{min-height:36px}}
 .stage.fl .gm .rgt .kept{width:16px;height:16px;color:var(--brass)}

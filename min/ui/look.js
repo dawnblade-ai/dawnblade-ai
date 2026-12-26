@@ -65,15 +65,24 @@ if(r.blocks)out.push("blocked " + times(r.blocks));
 if(r.pitched)out.push("pitched " + times(r.pitched));
 if(r.spent)out.push("spent as a cost " + times(r.spent));
 if(r.lost)out.push("lost to " + thief + " " + times(r.lost));
+if(!out.length&&!total(r)&&(r.gave||r.took))return[r.gave?"Gave " + r.gave + " to other cards' damage.":"",r.took?"Took " + r.took + " off " +(thief==="you"?"your":"their")+ " attacks.":""].join(" ").trim();
 if(!out.length)out.push(r.prevented?"prevented damage":r.blocked?"stopped damage":r.gained?"gained life":"dealt damage");
 var s=up(out.join(", "))+ ".";
-if(r.sent&&r.extra)s +=" " +(r.extra >=r.sent?"All of its damage":r.extra + " of its damage")+ " came from bonuses.";
-else if(!total(r)&&r.played&&!r.attacks)s +=" Its help shows on other cards.";
+
+var got=r.got==null?r.extra:r.got;
+if(r.sent&&got)s +=" " +(got >=r.sent?"All of its damage":got + " of its damage")+ " came from " +(r.got==null?"bonuses.":"other cards.");
+if(r.gave)s +=" Gave " + r.gave + " to other cards' damage.";
+if(r.took)s +=" Took " + r.took + " off " +(thief==="you"?"your":"their")+ " attacks.";
+if(!total(r)&&r.played&&!r.attacks&&!r.gave&&!r.took)s +=r.gave==null?" Its help shows on other cards.":" It added no damage.";
 return s.trim();
 }
 function total(r){return r.sent + r.blocked + r.prevented + r.gained;}
 
+function lent(r){return(r.gave|0)+(r.took|0);}
+
 function valueOf(r){return total(r)||r.attacks||r.blocks?String(total(r)):"–";}
+
+function giftWords(h){return(h.gifts||[]).map(function(g){return(g.n > 0?"+":"−")+ Math.abs(g.n)+ " " + g.name;}).join(", ");}
 
 
 function hitWords(h){
@@ -85,13 +94,18 @@ if(h.through===h.sent)return head + ", all of it through";
 if(h.blocked===h.sent)return head + ", all blocked";
 return head + ": " + parts.join(", ");
 }
+function merged(a,b){
+var out=(a||[]).map(function(g){return Object.assign({},g);});
+b.forEach(function(g){var was=out.filter(function(x){return x.name===g.name&&x.by===g.by&&x.n > 0===g.n > 0;})[0];if(was)was.n +=g.n;else out.push(Object.assign({},g));});
+return out;
+}
 
 function grouped(hits){
 var out=[];
 hits.forEach(function(h){
 var was=out.filter(function(x){return !h.attack&&!x.attack&&x.name===h.name&&x.by===h.by;})[0];
 if(!was){out.push(Object.assign({n:1},h));return;}
-was.n++;["sent","through","blocked","prevented","past","ally"].forEach(function(k){was[k]+=h[k];});
+was.n++;["sent","through","blocked","prevented","past","ally"].forEach(function(k){was[k]+=h[k];});if(h.gifts)was.gifts=merged(was.gifts,h.gifts);
 });
 return out;
 }
@@ -133,7 +147,7 @@ var own=(t.own||[0,0]),gained=(t.gained||[0,0]),notes=[];
 var go=function(d){return function(){p.onTurn(c.turns[i + d].turn);};};
 return html`<div class="lk-turn" data-b="look-turn" data-turn=${t.turn} data-i=${t.at?t.at.i:undefined}>
     <div class="lk-th"><button class="lk-st" data-tap data-b="turn-back" aria-label="The turn before" disabled=${i===0} onClick=${go(-1)}>‹</button><h3 aria-live="polite">Turn ${t.turn}<small>${t.who===0?"Your turn":foe + "'s turn"}</small></h3><button class="lk-st" data-tap data-b="turn-on" aria-label="The next turn" disabled=${i===c.turns.length - 1} onClick=${go(1)}>›</button></div>
-    ${hits.length?html`<ul>${hits.map(function(h){return html`<li class=${h.by?"o":"y"} data-b="look-hit"><${Face} c=${h.face} onRead=${p.onRead}/><div><b>${h.name}${h.n > 1?" ×" + h.n:""}</b><small>${h.by?foe:"You"} · ${hitWords(h)}</small></div></li>`;})}</ul>`:html`<p class="lk-p">Nobody sent any damage.</p>`}
+    ${hits.length?html`<ul>${hits.map(function(h){return html`<li class=${h.by?"o":"y"} data-b="look-hit"><${Face} c=${h.face} onRead=${p.onRead}/><div><b>${h.name}${h.n > 1?" ×" + h.n:""}</b><small>${h.by?foe:"You"} · ${hitWords(h)}</small>${h.gifts?html`<small class="gf" data-b="look-gifts">${giftWords(h)}</small>`:null}</div></li>`;})}</ul>`:html`<p class="lk-p">Nobody sent any damage.</p>`}
     ${notes.length?html`<p class="lk-p" data-b="look-notes">${notes.join(" ")}</p>`:null}
     ${t.life?html`<p class="lk-p" data-b="look-life">${i===c.turns.length - 1?"At the end":"After it"}: you ${t.life[0]} life, ${foe} ${t.life[1]}.</p>`:null}
     ${tried?html`<p class="lk-tried" data-b="look-tried"><span class="k">Second try</span>${tried}</p>`:null}
@@ -157,14 +171,14 @@ return html`<button class="lk-row" data-tap data-b=${"stat-" + r.k} aria-expande
     ${c.loose[0]||c.loose[1]?html`<p class="lk-p" data-b="look-loose">Some life changed in a way this count cannot name.</p>`:null}`;
 }
 function Cards(p){
-var c=p.c,foe=p.foe,s=p.who,rows=Object.keys(c.seats[s].rows).map(function(k){return c.seats[s].rows[k];}).filter(function(r){return total(r)||r.attacks||r.played||r.blocks||r.pitched||r.spent||r.lost;})
-.sort(function(a,b){return total(b)- total(a)||(valueOf(a)==="–")-(valueOf(b)==="–")||a.name.localeCompare(b.name);}),top=Math.max(1,rows.length?total(rows[0]):1);
+var c=p.c,foe=p.foe,s=p.who,rows=Object.keys(c.seats[s].rows).map(function(k){return c.seats[s].rows[k];}).filter(function(r){return total(r)||lent(r)||r.attacks||r.played||r.blocks||r.pitched||r.spent||r.lost;})
+.sort(function(a,b){return total(b)+ lent(b)- total(a)- lent(a)||(valueOf(a)==="–")-(valueOf(b)==="–")||a.name.localeCompare(b.name);}),top=Math.max.apply(null,[1].concat(rows.map(function(r){return total(r)+ lent(r);})));
 var any=function(k){return rows.some(function(r){return r[k];});},bar=function(n,cls){return n?html`<i class=${cls} style=${"width:" + 100 * n / top + "%"}></i>`:null;};
 var seg=function(i,label){return html`<button class=${s===i?"on":""} data-tap data-b=${"cards-" + i} aria-pressed=${s===i} onClick=${function(){p.onWho(i);}}>${label}</button>`;};
 return html`<div class="lk-seg">${seg(0,"Your cards")}${seg(1,foe + "'s cards")}</div>
-    <div class="lk-lg"><span><i class=${s?"o":"y"}></i>Damage sent</span><span><i class="blk"></i>Damage stopped</span>${any("gained")?html`<span><i class="heal"></i>Life gained</span>`:null}<span class="r">Total</span></div>
-    <div data-b="look-cards">${rows.map(function(r){return html`<div class="lk-c" data-b="look-card-row" key=${r.name}><${Face} c=${r.face} onRead=${p.onRead}/><div><b>${r.name}</b><small>${rowWords(r,s?"you":foe)}</small><div class="lk-bar" aria-hidden="true">${bar(r.sent,s?"o":"y")}${bar(r.blocked + r.prevented,"blk")}${bar(r.gained,"heal")}</div></div><span class="val">${valueOf(r)}</span></div>`;})}</div>
-    <p class="lk-p">An attack is counted with every bonus it had when it landed. Which card gave the bonus is not counted yet.</p>`;
+    <div class="lk-lg"><span><i class=${s?"o":"y"}></i>Damage sent</span><span><i class="blk"></i>Damage stopped</span>${any("gained")?html`<span><i class="heal"></i>Life gained</span>`:null}${rows.some(lent)?html`<span><i class="lent"></i>Done through other cards</span>`:null}<span class="r">Total</span></div>
+    <div data-b="look-cards">${rows.map(function(r){return html`<div class="lk-c" data-b="look-card-row" key=${r.name}><${Face} c=${r.face} onRead=${p.onRead}/><div><b>${r.name}</b><small>${rowWords(r,s?"you":foe)}</small><div class="lk-bar" aria-hidden="true">${bar(r.sent,s?"o":"y")}${bar(r.blocked + r.prevented,"blk")}${bar(r.gained,"heal")}${bar(lent(r),"lent")}</div></div><span class="val">${lent(r)&&valueOf(r)==="–"?null:valueOf(r)}${lent(r)?html`<small>+${lent(r)}</small>`:null}</span></div>`;})}</div>
+    <p class="lk-p" data-b="look-note">${c.unnamed?"An attack is counted with every bonus it had when it landed. What a card gave to others, or took off an attack, stands beside its total and is not in it.":"An attack is counted with every bonus it had when it landed. This game was kept before Look back could say which card gave it."}${c.unnamed&&c.unnamed[s]?" " + c.unnamed[s]+ " of the power here came from somewhere this count cannot name.":""}</p>`;
 }
 
 function Sheet(p){
@@ -200,5 +214,5 @@ return html`<div class="lk" data-b="look" role="dialog" aria-modal="true" aria-l
   </div><${AG().Read} c=${read} onClose=${function(){setRead(null);}}/>`;
 }
 
-return{Sheet:Sheet,Face:Face,STATS:STATS,moreRows:moreRows,rowWords:rowWords,valueOf:valueOf,total:total,hitWords:hitWords,grouped:grouped,chartOf:chartOf,BOX:BOX,times:times};
+return{Sheet:Sheet,Face:Face,STATS:STATS,moreRows:moreRows,rowWords:rowWords,giftWords:giftWords,lent:lent,valueOf:valueOf,total:total,hitWords:hitWords,grouped:grouped,chartOf:chartOf,BOX:BOX,times:times};
 });

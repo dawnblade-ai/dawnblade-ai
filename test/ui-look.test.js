@@ -15,6 +15,15 @@ test("what became of a card's copies, in one line; a card that only helped is ne
   assert.equal(w({hits: 4, sent: 4}), "Dealt damage 4 times."); assert.equal(w({lost: 1}, "you"), "Lost to you once."); assert.equal(w({spent: 2, pitched: 1}), "Pitched once, spent as a cost twice.");
   assert.equal(w({prevented: 1}), "Prevented damage."); assert.equal(w({gained: 2}), "Gained life.");
 });
+test("who gave the bonus, in words: from other cards, to other cards, off an attack; an old game knows only that there was one", () => {
+  const w = (o, f) => L.rowWords(row({got: 0, gave: 0, took: 0, ...o}), f || "Dash");
+  assert.equal(w({attacks: 1, sent: 7, extra: 3, got: 3}), "Attacked once. 3 of its damage came from other cards."); assert.equal(w({attacks: 1, sent: 7, extra: 3}), "Attacked once.", "its own text is no gift");
+  assert.equal(w({attacks: 1, sent: 3, extra: 3, got: 3}), "Attacked once. All of its damage came from other cards."); assert.equal(w({played: 2, gave: 5}), "Played twice. Gave 5 to other cards' damage.");
+  assert.equal(w({gave: 4}), "Gave 4 to other cards' damage.", "a token nobody played"); assert.equal(w({took: 2}), "Took 2 off their attacks."); assert.equal(w({took: 2}, "you"), "Took 2 off your attacks.");
+  assert.equal(w({played: 1}), "Played once. It added no damage.", "it gave nothing, and nobody says that it did"); assert.equal(L.valueOf(row({played: 2, gave: 5})), "–", "the gift is never the card's own total"); assert.equal(L.lent({gave: 5, took: 2}), 7); assert.equal(L.lent({}), 0);
+  assert.equal(L.giftWords({gifts: [{name: "Nimblism", by: 0, n: 3}, {name: "Drag Down", by: 1, n: -2}]}), "+3 Nimblism, −2 Drag Down"); assert.equal(L.giftWords({}), "");
+  const r = n => ({...cell({sent: 1, through: 1}), name: "Runechant", by: 0, arcane: true, gifts: [{name: "Amp", by: 0, n}]}), a = r(1), g = L.grouped([a, r(2)]); assert.deepEqual(g[0].gifts, [{name: "Amp", by: 0, n: 3}]); assert.equal(a.gifts[0].n, 1, "the count itself is not touched");
+});
 test("one thing sent, in words: what stopped it and what got through", () => {
   const w = o => L.hitWords({...cell(), attack: true, ...o});
   assert.equal(w({sent: 4, blocked: 3, through: 1}), "Attacked for 4: 3 blocked, 1 got through"); assert.equal(w({sent: 6, blocked: 6}), "Attacked for 6, all blocked"); assert.equal(w({sent: 6, through: 6}), "Attacked for 6, all of it through");

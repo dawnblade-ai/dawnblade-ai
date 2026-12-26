@@ -14,6 +14,9 @@
 .stage.fl .lk .k{font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-1)}
 .stage.fl .lk-p{margin:8px 0 0;font:var(--t-small);color:var(--ink-1)}
 .stage.fl .lk i.y{background:var(--lk-y)}.stage.fl .lk i.o{background:var(--lk-o)}.stage.fl .lk i.blk{background:var(--lk-b)}.stage.fl .lk i.heal{background:var(--lk-h)}.stage.fl .lk i.off{opacity:.5}
+/* what a card did through others: an outline, because the attack that carried it holds the solid bar */
+.stage.fl .lk i.lent{background:none;box-shadow:inset 0 0 0 1.5px var(--brass-hi)}
+.stage.fl .lk .gf{color:var(--brass-hi)}
 .stage.fl .lk-hd,.stage.fl .lk-row{display:grid;grid-template-columns:minmax(0,1fr) 62px 84px;align-items:center;width:100%;text-align:left}
 .stage.fl .lk-hd b{font:600 13px/16px var(--f-text);color:var(--ink-1);display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
 .stage.fl .lk-hd i,.stage.fl .lk-lg i{flex:none;display:inline-block;width:10px;height:10px;border-radius:3px}
@@ -65,6 +68,13 @@
 .stage.fl .lk-c .lk-bar{display:flex;gap:2px;height:8px;margin-top:4px}
 .stage.fl .lk-c .lk-bar i{display:block;border-radius:0 3px 3px 0}
 .stage.fl .lk-c .val{font:800 24px/24px var(--f-display);text-align:right;font-variant-numeric:tabular-nums}
+.stage.fl .lk-c .val small{display:block;font:700 16px/20px var(--f-display);color:var(--brass-hi)}
+/* your numbers over many games (ui/sums.js): whom you met, in a row that slides */
+.stage.fl .lk-foes{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;margin:0 -12px;padding:4px 12px 6px;scrollbar-width:none}
+.stage.fl .lk-foes::-webkit-scrollbar{display:none}
+.stage.fl .lk-foes button{flex:none;height:44px;padding:0 14px;border-radius:22px;background:var(--mat-2);font:600 14px/1 var(--f-text);color:var(--ink-1);white-space:nowrap}
+.stage.fl .lk-foes i{font-style:normal;color:var(--ink-2);margin-left:3px}
+.stage.fl .lk-foes .on{background:var(--mat-3);color:var(--ink-0);box-shadow:inset 0 0 0 1.5px var(--brass)}
 /* HIGHLIGHTS (ui/moments.js): what it was, in one line, and the button that plays it */
 .stage.fl .lk-m{display:grid;grid-template-columns:58px minmax(0,1fr) 48px;gap:12px;align-items:center;margin:8px 0;padding:9px 10px;border-radius:12px;background:rgba(32,43,48,.55);box-shadow:inset 3px 0 0 #2FB585,inset 0 0 0 1px var(--rail)}
 .stage.fl .lk-m.o{box-shadow:inset 3px 0 0 #9B78EA,inset 0 0 0 1px var(--rail)}

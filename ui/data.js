@@ -8,7 +8,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "9.36"; /* v9.36 - A game with a person survives more: a ranked game, still closed to the public, now outlives a lost connection and a closed page, and a friend's table never says it is closed while it is only looking for the other phone */
+window.APP_VER = "9.37"; /* v9.37 - Look back says which card gave each bonus, and a hero's page and the sideboard open your numbers over every game this phone remembers */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

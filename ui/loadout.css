@@ -52,5 +52,6 @@ html[data-band="compact"] .stage.fl .lo .lo-note{min-height:60px}
 html[data-band="compact"] .stage.fl .lo .lo-rec{margin-bottom:6px;padding:4px 12px 5px}
 html[data-band="compact"] .stage.fl .lo .lo-rec p{margin-top:2px}
 html[data-band="compact"] .stage.fl .lo .lo-use{margin-top:4px}
+.stage.fl .lo .lo-nums{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;margin:10px 0 14px}.stage.fl .lo .lo-nums small{font:500 12px/15px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1)}
 .stage.fl .lo .lo-rec p{margin:4px 0 0;font:400 13px/17px var(--f-text);color:var(--ink-1)}
 .stage.fl .lo .lo-use{margin-top:6px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--mat-3);box-shadow:var(--e1),inset 0 0 0 1px rgba(255,255,255,.22);color:var(--ink-0);font:800 16px/18px var(--f-display);letter-spacing:.06em;text-transform:uppercase;touch-action:manipulation}

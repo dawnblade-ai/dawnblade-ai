@@ -3923,7 +3923,8 @@ function afterDefenders(g){
      again with that attack as game state action. Otherwise, if there are no more attacks in the queue, the Close Step
      begins as a game state action." One attack is queued at a time, so a popped attack closes the chain. */
   if(!out._fizzled) return out;
-  if(E.EAR.fn) E.EAR.fn({k: "pop", by: link.by != null ? link.by : P.attackingPlayer(g), to: def, card: link.card, power: (linkNow(g) || {}).power || 0, wall: wall.map(c => c.uid)});
+  if(E.EAR.fn){ const gave = [], power = (linkNow(g, gave) || {}).power || 0;
+    E.EAR.fn({k: "pop", by: link.by != null ? link.by : P.attackingPlayer(g), to: def, card: link.card, power, gave, wall: wall.map(c => c.uid)}); }
   let n = {...out}; delete n._fizzled;
   /* THE WALL CLOSES WITH THE CHAIN (v7.33, J22 + J27): `strike` will not run for a popped attack, and
      `closeChain` only clears the declarations, so the declared hand cards are filed and the declared
@@ -4016,7 +4017,7 @@ function wallTally(sd, link, turn){
    THIS ASKS THE DAMAGE STEP'S OWN PIECES, on a copy: `wallTally` (the body `strike` spends) and `effects.linkPumps`
    with the same defender counts `strike` hands it. Nothing is written back; the feed lines `linkPumps` says are
    dropped with the copy. Pure and deterministic, so the AI may read it too (it reads `pend.total` today, H-item). */
-function linkNow(g){
+function linkNow(g, gave){
   const link = g && g.pend;
   if(!link || !link.card) return null;
   const atk = P.attackingPlayer(g), def = P.defendingPlayer(g), sd = at(g, def);
@@ -4024,12 +4025,14 @@ function linkNow(g){
   const n = {...g, actor: link.by != null ? link.by : atk};
   const t = wallTally(sd, link, g.turn);
   let power = link.total || 0;
+  const ear = E.EAR.fn; E.EAR.fn = null;   /* a reading is not an event: nothing it works out is said to whoever counts the game */
   try {
-    const pre = withEffects(n, (fx, s) => fx.linkPumps(s, {equipDefenders: t.spentGear.length,
+    const pre = withEffects(n, (fx, s) => fx.linkPumps(s, {gave, equipDefenders: t.spentGear.length,
       defenders: t.spentGear.length + t.handBlockers + t.rxDef.all, handBlockers: t.handBlockers + t.rxDef.all,
       defAtkAction: t.spentHand.some(c => PR.isAtkActionCard(c))}));
     if(pre && pre.total != null) power = pre.total;
   } catch(e){ /* a reader never throws into a render: the play's own figure stands */ }
+  finally { E.EAR.fn = ear; }
   return {power, wall: t.wall, vals: t.vals, n: Math.max(0, power - t.wall)};
 }
 
@@ -4173,7 +4176,8 @@ function strike(g){
      equipment that defended"). It is asked for the equipment COUNT rather
      than reading the defenders itself, because how a seat holds its
      declarations is this file's business and not the card's. */
-  const pre = withEffects(n, (fx, s) => fx.linkPumps(s, {equipDefenders: spentGear.length,
+  const gave = E.EAR.fn ? [] : null;
+  const pre = withEffects(n, (fx, s) => fx.linkPumps(s, {gave, equipDefenders: spentGear.length,
     defenders: spentGear.length + handBlockers + rxDef.all,
     /* NON-EQUIPMENT defenders, which is what `defLt2` asks — a played
        defence reaction is one wherever it was played from (v5.21). */
@@ -4222,7 +4226,7 @@ function strike(g){
   }
 
   /* what this attack came to, said once to whoever is counting a finished game (`effects.EAR`); nothing here reads it */
-  if(E.EAR.fn) E.EAR.fn({k: "atk", by: link.by != null ? link.by : atk, to: def, card: link.card, from: link.from || null, power: pre.total || 0,
+  if(E.EAR.fn) E.EAR.fn({k: "atk", by: link.by != null ? link.by : atk, to: def, card: link.card, from: link.from || null, power: pre.total || 0, gave,
     wall: [...spentGear, ...spentHand.map(c => c.uid)].map(u => ({uid: u, n: vals[u] || 0})).concat((sd.blockRx || []).map(l => ({label: l.label || "", n: l.def || 0}))),
     blocked: Math.min(wall, pre.total || 0), prevented: afterWall - total, dealt: total, ally: !!(link.target && link.target.kind === "ally"),
     gone: afterWall < Math.max(0, (pre.total || 0) - wall)});

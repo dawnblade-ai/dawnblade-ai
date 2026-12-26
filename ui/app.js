@@ -174,7 +174,7 @@ function holdFlow(r, f){
     if(sc === "table" || ours(H.state)) return;
     if(!f.held) return;
     f.held = false;
-    const d = r.document, b = d && d.querySelector('.scr [aria-label="Back"]');
+    const d = r.document, b = d && (d.querySelector('.scr [data-b="sums-close"]') || d.querySelector('.scr [aria-label="Back"]'));
     if(b && !b.disabled) b.click();
     r.setTimeout(sync, 0);                      /* still on a flow screen (or one with no Back): hold again */
   };

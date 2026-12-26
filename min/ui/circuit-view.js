@@ -110,9 +110,21 @@ return store();
 
 var SHELF="dawnblade.shelf.";
 function kept(g){try{return !!(root.DawnUILazy&&root.DawnUILazy.can("review")&&root.localStorage.getItem(SHELF + g.id));}catch(e){return false;}}
+
+function numbers(hero,foe){
+var seen={},end=new RegExp("^dawnblade\\.(?:sum|shelf)\\.(.+\\." + hero + "\\." +(foe||"[a-z0-9]+")+ "\\.[a-z0-9]+)$"),n=0;
+try{if(root.DawnUILazy&&root.DawnUILazy.can("review"))Object.keys(root.localStorage).forEach(function(k){var m=end.exec(k);if(m&&!seen[m[1]]){seen[m[1]]=1;n++;}});}catch(e){}
+return n;
+}
+
+function Numbers(p){
+var st=useState(null),at=st[0],set=st[1],n=numbers(p.hero,null),m=p.foe?numbers(p.hero,p.foe):n;if(!n)return null;
+var go=function(){if(at==="wait")return;set("wait");root.DawnUILazy.load("review",root).then(function(){set(null);p.onOpen(m?p.foe||null:null);},function(){set("fail");});};
+return html`<button class=${p.cls||"btn sec"} data-tap data-b="numbers" onClick=${go}>${at==="fail"?"No connection. Try again":"Your numbers"}<small>${p.foe&&!m?"none against " + first(p.foe)+ " yet":m +(m===1?" game":" games")+(p.foe?" against " + first(p.foe):"")}</small></button>`;
+}
 function wipe(){
 try{root.localStorage.removeItem(CC().KEY);root.localStorage.removeItem(CC().CACHE_KEY);
-Object.keys(root.localStorage).filter(function(k){return k.indexOf(SHELF)===0;}).forEach(function(k){root.localStorage.removeItem(k);});}catch(e){}
+Object.keys(root.localStorage).filter(function(k){return k.indexOf(SHELF)===0||k.indexOf("dawnblade.sum.")===0;}).forEach(function(k){root.localStorage.removeItem(k);});}catch(e){}
 _store=null;_net.r=null;_net.state="idle";notify();
 }
 function legacy(){try{return CC().legacyRead();}catch(e){return{ai:{w:0,l:0,d:0},people:{w:0,l:0,d:0},best:{},mine:{}};}}
@@ -330,7 +342,7 @@ var goal=m.rank < 3?m.need.proven:nx.need,more=Math.max(0,goal - m.beat),word=m.
 return html`<b>${m.beat} of ${m.n}</b> foes beaten with ${first(k)} against the Sharp AI. <b>${more} more</b> for ${word}.`;
 }
 function C2(p){
-var nav=p.nav,s=useStore(),ui=useState(p.sheet||null),sel=ui[0],setSel=ui[1],hs=heroes();
+var nav=p.nav,s=useStore(),ui=useState(p.sheet||null),sel=ui[0],setSel=ui[1],hs=heroes(),nu=useState(null),nums=nu[0],setNums=nu[1];
 var rows=heroRows(s),tried=rows.filter(function(r){return r.n > 0;}).length,proven=rows.filter(function(r){return r.m.rank >=3;}).length;
 var row=function(r,plain){
 var h=r.h,none=r.n===0;
@@ -355,6 +367,7 @@ sheet=html`<div class="scrimf full" data-b="scrim" onClick=${function(){setSel(n
           <div class="row" style="gap:10px"><${Pips} n=${m.rank} px=${26} gap=${4}/><span class="ttl2" style="font-size:26px;line-height:26px">${cap1(m.name.toLowerCase())}</span><span class="sp"></span><span class="ttl2" style="font-size:22px">${sh.n?lineOf(sh.ln):"–"}</span></div>
           <div class="thr">${th.map(function(t,i){return html`<span class=${m.rank >=i + 1?"on":""}>${t[0]}<small>${t[1]}</small></span>`;})}</div>
           <p class="t13" style="margin-top:8px;font-size:14px;line-height:19px">${sheetSentence(m,h.k)}</p>
+          <${Numbers} key=${h.k} hero=${h.k} cls="btn sec nums-b" onOpen=${function(){setNums(h.k);}}/>
           <div class="mono" style="margin:14px 0 8px">Your book · a tick means beaten</div>
           <div class="fg">${hs.map(function(x){
 var done=beat.indexOf(x.k)>=0;
@@ -371,7 +384,7 @@ return html`<button class="hrow" data-tap data-b=${"hero-" + h.k} onClick=${func
 :html`<div class="sc" style="top:152px;bottom:0"><div class="lst flat">${rows.map(function(r){return row(r,false);})}</div><div class="dayh" style="height:40px;align-items:center;justify-content:center">${hs.length} heroes · more join as they are built</div></div>
           <div style="position:absolute;left:var(--gut);right:var(--gut);top:114px;height:30px;display:flex;align-items:center" class="row"><span class="mono i1">Played with ${tried} of ${hs.length} · ${proven} proven or better</span></div>`}
       ${sheet}
-    </div></div></div>`;
+    </div>${nums?html`<${root.DawnUISums.Page} hero=${nums} onClose=${function(){setNums(null);}}/>`:null}</div></div>`;
 }
 
 
@@ -487,6 +500,7 @@ return html`<div class="scr cx c4" data-b="c4"><${Sprite}/><div class="frame">
 return{C1:C1,C2:C2,C3:C3,C4:C4,
 store:store,commit:commit,reload:reload,wipe:wipe,legacy:legacy,useStore:useStore,readCache:readCache,ladderLoad:ladderLoad,serverNow:serverNow,serverRoute:serverRoute,net:function(){return _net;},
 ago:ago,ladAgo:ladAgo,agoLong:agoLong,clock:clock,dayHead:dayHead,rowSub:rowSub,ratingPath:ratingPath,heroRows:heroRows,bestTiles:bestTiles,rankedRows:rankedRows,passes:passes,
+numbers:numbers,Numbers:Numbers,
 parts:{html:html,Sprite:Sprite,Ic:Ic,Hdr:Hdr,Seg:Seg,Pips:Pips,Pt:Pt,Mv:Mv,Empty:Empty,Sheet:Sheet,Gm:Gm,hname:hname,first:first,short:shortOf,heroOf:heroOf,art:art,plural:plural,numw:numw,cap1:cap1,lineOf:lineOf,
 WEEKDAY:WEEKDAY,MONTH:MONTH,RECORD_TABS:RECORD_TABS,useStore:useStore,useNet:useNet}};
 });

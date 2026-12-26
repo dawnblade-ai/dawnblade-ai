@@ -1,3 +1,12 @@
+## v9.37 — Who gave the bonus, and your numbers over many games
+
+- **Look back, Cards:** a card that made another card stronger now shows it: a gold +5 beside its value, and "Gave 5 to other cards' damage." The attack that hit still counts all of its power; the gold is told beside it, never twice.
+- **Turn by turn** says who was in a hit: "+3 Nimblism, −2 Drag Down". What a card took off an attack is told the same way.
+- **Your numbers** is a new page: what each of your cards came to, over every game against the computer this phone remembers. Open it from a hero's page in the Circuit, or from the sideboard, already on that matchup.
+- **For each game or for each use,** your cards or theirs, all opponents or one. Every line says how many games it stands on. No grades and no advice: the numbers, and the choice is yours.
+- The last 200 games are remembered this way. The games you kept from v9.35 and v9.36 are in it from the start; those cannot say who gave a bonus, and the page tells you so.
+- Your backup file carries the numbers, and "Erase everything" clears them.
+
 ## v9.36 — A ranked game survives a phone call
 
 Ranked play is **not open yet**. This is the last piece of its foundation.

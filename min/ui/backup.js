@@ -33,6 +33,7 @@ var KEEPS=[
 {what:"board",re: /^dawnblade\.(loadout\.[a-z0-9]+|board\.[a-z0-9]+\.[a-z0-9]+\.(1st|2nd))$/},
 {what:"note",re: /^dawnblade\.guide\.[a-z0-9]+\.[a-z0-9]+$/},
 {what:"shelf",re: /^dawnblade\.shelf\.[A-Za-z0-9_.:-]{1,120}$/},
+{what:"sum",re: /^dawnblade\.sum\.[A-Za-z0-9_.:-]{1,120}$/},
 {what:"game",re: /^dawnblade\.crescendo\.save$/},
 {what:"done",re: /^(dawnui\.tut\.[a-z0-9]+|dawnui\.tip\.[A-Za-z0-9]+|dawn\.tip\.pay|dawnui\.quickpay\.said)$/},
 {what:"old",re: /^dawnblade\.(aiRecord|best)$/},
@@ -75,7 +76,7 @@ Object.keys(map).forEach(function(k){
 try{
 var w=whatOf(k),v=map[k],here=s.getItem(k);
 if(here !=null&&here !==""){
-if(w==="old"||w==="shelf")return;
+if(w==="old"||w==="shelf"||w==="sum")return;
 if(w==="done"){if(!(+v > +here))return;}
 if(w==="game"&&parsedOr(here,null))return;
 if(w==="note")v=joinNotes(here,v);
@@ -92,7 +93,7 @@ Object.keys(map||{}).forEach(function(k){var w=whatOf(k);n[w]=(n[w]||0)+ 1;});
 if((circuit&&circuit.games&&circuit.games.length)||n.old)out.push("your record");
 many(n.board,"a sideboard","sideboards");many(n.note,"a matchup note","matchup notes");
 if(n.set||n.done)out.push("your settings");
-many(n.shelf,"a game to look back on","games to look back on");
+many(n.shelf,"a game to look back on","games to look back on");many(n.sum,"the numbers of a game","games' numbers");
 if(n.game)out.push("your game in progress");
 return out.length > 1?out.slice(0,-1).join(", ")+ " and " + out[out.length - 1]:out[0]||"";
 }

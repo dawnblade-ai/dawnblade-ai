@@ -126,6 +126,7 @@ function Loadout(p){
   const sd = useState(() => ({})), dirty = sd[0], setDirty = sd[1];
   const sn = useState(() => p.note || ""), note = sn[0], setNote = sn[1];
   const rd = useState(null), card = rd[0], setCard = rd[1];
+  const nu = useState(null), nums = nu[0], setNums = nu[1], Nb = (root.DawnUICircuitView || {}).Numbers;   /* your numbers over many games (ui/sums.js) */
   const board = boards[tab];
   const setBoard = b => { setBoards({...boards, [tab]: b}); setDirty({...dirty, [tab]: true}); };
   const m = model(p.hero, board);
@@ -149,6 +150,7 @@ function Loadout(p){
       <div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
       <textarea class="lo-note" data-b="lo-note" rows="3" maxlength=${GUIDE_MAX} placeholder=${"What wins this matchup? A note to yourself for the next game against " + foeN + "."}
         aria-label=${"Your notes on " + foeN} value=${note} onInput=${e => setNote(e.target.value)}></textarea>` : null}
+      ${Nb ? html`<${Nb} hero=${p.hero} foe=${p.foe} cls="lo-use lo-nums" onOpen=${foe => setNums({foe})}/>` : null}
       <div class="lo-h"><span class="lab">Equipment</span><span class="lab">Tap to wear · hold to read</span></div>
       <div class="lo-gear" data-b="lo-gear">${m.gear.map(g => html`<button class=${"lo-pc" + (g.on ? " on" : "") + (g.dead ? " dead" : "")} data-tap
           data-b=${"lo-gear-" + g.i} aria-label=${g.card ? g.card.name : "?"} aria-pressed=${g.on ? "true" : "false"}
@@ -168,6 +170,7 @@ function Loadout(p){
     ${card ? html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=${() => setCard(null)}></div>
       <div class="reader" data-b="reader-card" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);width:250px;z-index:91" onClick=${() => setCard(null)}>
         ${card.img ? html`<img alt=${card.name} src=${card.img} style="width:250px;border-radius:12px;box-shadow:var(--e4)"/>` : html`<div class="lo-txt"><b>${card.name}</b><p>${card.tx || ""}</p></div>`}</div>` : null}
+    ${nums ? html`<${root.DawnUISums.Page} hero=${p.hero} foe=${nums.foe} onClose=${() => setNums(null)}/>` : null}
   </div></div>`;
 }
 
