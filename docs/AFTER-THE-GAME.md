@@ -1,0 +1,126 @@
+# AFTER THE GAME: Look back
+
+**Status: DESIGN, 2026-12-26, at v9.31. Nothing is built.** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
+every figure in it from one real game. **CEO** marks a default the user may overrule. Section 7 is the build order.
+
+**RULING (user, 2026-12-26):** "post game stuff - replay and highlights and a statistics such as value per card, damage per turn, damage left in
+deck, damage blocked etc. I don't love the coaches review, I think we want to back off of the 'coaching' beyond the tutorial and give people the
+tools to figure things out on their own."
+
+## 0. The four rules
+
+1. **Facts, never verdicts.** No grade, no score out of ten, no "you should have". Look back never asks the AI anything.
+2. **Every number opens the game.** Tap a turn, a card or a highlight and the replay starts there. The number says where to look; the player decides
+   what it means.
+3. **Both sides, side by side.** 9 a turn means nothing alone. Beside the opponent's 7 it does.
+4. **Exact or absent.** The totals must agree with the life pad to the point. What cannot be traced to a card says so.
+
+## 1. What goes, what stays
+
+| today | after | where |
+|---|---|---|
+| "Review the game" on the result: the Coach's call against yours, three turns, "You matched the Coach on N of your M choices" | **gone, in every mode.** The button becomes **Look back** | `ui/review.js`, `ui/result.js` |
+| Menu, "Coach's call" in a practice game | gone (the tutorial keeps it) | `ui/app.js:218` `coachable`; `ui/flow.js:110` "Coach in menu" |
+| "Let the coach choose" on a question | only in the tutorial. Nobody can get stuck: the sheet already lists every move the judge allows, as it does at a friend's table | `ui/table.js:383`, `ui/panels.js:183`, `:196` |
+| the title's About line "A coach can say what it would do" | reworded | `ui/about.js:18` |
+| **Try it again** (v9.19) | **stays and grows**: "Play from here", at any choice you made, not three chosen by the Coach. Without the Coach's verdict; both tries still lie side by side | `ui/again.js` |
+| the tutorial's primer, tips and live Coach | stay | |
+| the tutorial's Review | gone too (**CEO**): the live Coach has already spoken, and Look back is the habit worth teaching | `docs/TUTORIAL.md` 7 |
+| your own note on a matchup, the life pad, your thinking time | stay: they are the player's own | |
+| recommended boards on the sideboard | stay (**CEO**): a measured list you may ignore, not a voice in your game | |
+
+The engine keeps `DawnSparring.explain` and `costOf`: the tutorial and the AI's own tests use them.
+
+## 2. Stats
+
+Five rows, you and them (**CEO** the choice and the order; the first five were the user's own list):
+
+| row | exactly what is counted |
+|---|---|
+| **Damage a turn** | life the other hero lost to you, divided by YOUR turns |
+| **Sent a turn** | everything you threatened: each attack's power as it resolved, plus arcane and other direct damage; blocked or not |
+| **Damage blocked** | what your cards, gear and defense reactions stopped: never more than the attack had |
+| **Value per card** | (sent + blocked + life gained) for each card you USED: played, blocked with, pitched or discarded for a cost. A weapon and your gear use no card, but their damage counts: the cards you pitched paid for it |
+| **Damage left in deck** | the printed power, and arcane damage, of the cards still in your deck, with how many cards that is |
+
+A tap on a row opens its sentence. Below them:
+
+- **Turn by turn:** one column a turn in the colour of whoever attacked, solid for what got through, pale for what was blocked. A tap watches that turn.
+- **"One more turn? Your next hand was":** the next cards of your deck. No advice in it, and the first thing anybody wants to know.
+- **More** (folded): cards used and left in hand, pitch spent and wasted, arcane, prevention, life gained, thinking time if the clock was on.
+
+**Cards** is the second tab: every card you used, by total, and what became of its copies. Yours, then theirs.
+
+## 3. What was measured (so nobody promises a number the game cannot give)
+
+56 to 60 self-play games over every hero, three throwaway probes, 2026-12-26:
+
+- **98% of all life lost already has a named card behind it** (`announce.marks`). All of the other 2% that was looked at is Blood debt: a hero's own
+  cost, which must never count as the opponent's damage.
+- **Power minus blocks equals life lost on 92% of attacks.** Every miss that was read had a reason the feed names: arcane damage landing with the hit
+  (Rev Up and a Boom Grenade), a ward, prevention, life loss. So the count must read the feed's lines too, not only the attack.
+- **THE TRAP: 23% of the power sent is a bonus** the attack already had when it landed (1379 of 5918), 2% more is added on the chain. Some is the card's own text (boost), some another card's (a Might token,
+  a Suspense aura). Credited to the attack, it makes every pump look worthless. The TOTAL per card is right either way; the ranking of single cards is not.
+  So until step A5 a pump's row says what it did ("Played twice; its help counts on the attacks"), never 0.
+- **Weapon heroes break "damage left in deck":** Dorinthea ends with 4 power in 20 cards and is not out of damage. Her row adds what the weapon
+  swings for. Wizards need the arcane reading, or theirs is far too low.
+- **Speed:** the count takes about 1 ms and re-dealing a whole game 40 ms (median; 106 at worst) on this machine. No "Reading your game" wait, and no worker.
+- **Size:** a whole game against the search AI is about 1 KB packed (15 games: 0.5 to 1.6), 11 KB plain.
+
+## 4. Highlights
+
+Picked by arithmetic, at most five, in the order they happened, from both sides: a great block by the computer is a highlight too.
+
+| pick | shown when |
+|---|---|
+| **The last hit** | always, unless the game was conceded |
+| **Biggest hit** · **Biggest turn** · **Biggest block** | the largest of each, if it stands clear of the second (else it is no highlight) |
+| **Closest call** | an attack that would have killed you, and did not |
+| **The lead changed** | the last time, if the winner had been behind by 5 or more |
+| **Most attacks** | four or more in one turn |
+
+Each is a card's face, a plain sentence and one Watch button, which plays that stretch of the replay and stops. Two picks on the same hit become one.
+
+## 5. Replay
+
+- **It is the real table**, not a new screen: a session that takes its moves from the record instead of from a player, with the same cards, sounds and announcer.
+  The record is dealt again by `openLocal`'s own path (`apart: true`, as a second try is). Nobody holds the move; nothing can be saved or recorded.
+- **The bar at the bottom** replaces the buttons you play with: turn back, step back, play or pause, step on, turn on. **The life line is the slider.**
+- **Their hand** is one switch, off at first: first see what you knew then, then see what was there (**CEO**).
+- **Play from here** seats you at that choice with the same cards and the same deck order (`ui/again.js` `cut`). It is lit only at a choice of yours.
+- Stepping back is a new deal played forward to that point; 40 ms allows it. Keep the state at the start of each turn, so a phone never re-deals the whole game.
+- On a 375x548 phone the two hands shrink before the middle does (checked in the mock).
+
+## 6. Keeping games, and fairness
+
+- **Today a finished game is thrown away** when you leave its result. Keep the last 30 (**CEO**), about 30 KB, on this phone and in the backup file.
+- **A new version can change how an old game plays out.** On opening, the replay must reach the same winner, life and turn. If not: "Played on an older
+  version: the stats are kept, the replay is not." So each game's stats are saved WITH it, not worked out later.
+- **Against the computer everything is open** once the game is over. **Against a person** (later): what was sent, blocked and lost was public and is shown;
+  their hand, their deck and their next cards are not. HIDDEN-HANDS.md gets that line when A6 is built.
+
+## 7. The build order (one release each)
+
+| # | step | the player gets | model · effort |
+|---|---|---|---|
+| **A1** | **The count** (`ui/tally.js`, pure) and the Stats and Cards tabs. The Review and the Coach leave (section 1); a turn's tap offers "Play from here" until A2 | the numbers, and no more grading | opus · high |
+| **A2** | **The replay** (`ui/replay.js`): the table fed from the record, the bar, the life line as slider, their hand, Play from here | watch any game again | opus · high |
+| **A3** | **Highlights**, and Watch | the five moments worth seeing | opus · medium |
+| **A4** | **Games kept**: the last 30, opened from the Circuit's list of games, their stats saved beside them | last week's loss is still there | opus · medium |
+| **A5** | **Your numbers over many games**: by hero, by matchup, by card, on the hero's page and beside the sideboard. First the engine notes who gave each bonus (a wire change), so a card's worth is right | "which of my cards do the work" | opus · high |
+| **A6** | **Share a replay** as a link that carries the game itself (about 1 KB, no server), and Look back after a friend's game | show somebody that turn | opus · high |
+
+**For A1:** new files join `ui/lazy.js`'s group "review", so a first visit downloads nothing more. `ui/review.js` (23 KB) goes; `dealt`, `cardOf`, `RvCard`,
+`RvRead` and `passWords` move, because `ui/again.js` uses them. `ui/app.js` has 1.2 KB of room and `ui/table.js` 1.5 KB. `tools/matchups.js` counts the same
+things: it reads `ui/tally.js` afterwards, never a second copy.
+
+**The drill that decides A1:** over self-play games of every hero, for each seat and each turn, `sent = got through + blocked + prevented + past zero`, and the
+life lost equals the pad's, to the point. Then a sabotage of each term. The game in the mock is the fixture: Fai against Dash, seed 124.
+
+**Also true in the same release:** `docs/PLAYTEST.md` (the REGULAR lens, stops 9 and 10, the Coach's notes), `docs/TUTORIAL.md` 7, `docs/TESTER-JOB-AID.md`, `CLAUDE.md`.
+
+## 8. Not doing, and why
+
+- **An accuracy score, or a "best move" button.** That is the Coach again with a number on it.
+- **Video files.** A link that replays the real game is a thousand times smaller and can be played from.
+- **Comparing you with other players.** It needs a server and an opt-in, and ranked is not open.
