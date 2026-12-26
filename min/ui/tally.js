@@ -49,7 +49,7 @@ function count(rec,env,start){
 env=env||root;
 var J=env.DawnJudge,EAR=env.DawnEffects.EAR,A=env.DawnAnnounce,AG=env.DawnUIAgain;
 var g=start||AG.dealt(rec,env),seats=[freshSeat(),freshSeat()],turns=[],loose=[0,0],faces={},choices=[];
-var pools=[{},{}],waits=[],floating=[0,0];
+var pools=[{},{}],waits=[],floating=[0,0],raw=[0,0],i=0,begin=0,from={},line=[{i:0,life:[g.sides[0].hp|0,g.sides[1].hp|0]}];
 
 
 g.sides.forEach(function(sd){Object.keys(sd).forEach(function(k){[].concat(sd[k]||[]).forEach(function(x){var c=x&&x.card?x.card:x;if(c&&c.name&&c.uid !=null)know(c);});});});
@@ -73,7 +73,8 @@ var cell=T.seat[by],S=seats[by];
 ["sent","through","blocked","prevented","ally"].forEach(function(k){var n=e[k]|0;if(!n)return;cell[k]+=n;if(k !=="blocked"&&k !=="prevented")S[k]+=n;});
 if(e.arcane)S.arcane +=e.sent|0;
 r.sent +=e.sent|0;r.through +=e.through|0;if(!e.attack)r.hits++;
-var h={by:by,to:to,name:name,sent:e.sent|0,through:e.through|0,blocked:e.blocked|0,prevented:e.prevented|0,past:0,ally:e.ally|0,attack:!!e.attack,arcane:!!e.arcane,cell:cell,row:r};
+var h={by:by,to:to,name:name,sent:e.sent|0,through:e.through|0,blocked:e.blocked|0,prevented:e.prevented|0,past:0,ally:e.ally|0,attack:!!e.attack,arcane:!!e.arcane,cell:cell,row:r,
+i:i,from:from[by + name]!=null?from[by + name]:begin,hp:raw[to]};
 T.hits.push(h);
 return h;
 }
@@ -91,14 +92,16 @@ while(left > 0&&L.length){var d=Math.min(left,L[0].n);row(to,L[0].src,p,q).preve
 
 function reduce(q,x){var evs=[];EAR.fn=function(e){evs.push(e);};try{return{out:J.reduce(q,x.a,x.s),evs:evs};}finally{EAR.fn=null;}}
 
-for(var i=0;i < rec.actions.length;i++){
+for(i=0;i < rec.actions.length;i++){
 var x=rec.actions[i],prev=g,T=turnOf(prev);
+if(!J.pendingOf(prev))begin=i;
 
 if(!T.at&&AG.isChoice(prev,x,env))T.at=AG.choiceOf(i,prev,x,env);
 if(x.n)seats[x.s].secs +=x.n;
 var ran=reduce(prev,x);EAR.fn=null;
 if(ran.out.error)throw new Error("the game could not be replayed (move " +(i + 1)+ ")");
-var next=ran.out.state,raw=[prev.sides[0].hp|0,prev.sides[1].hp|0],hits=[];
+var next=ran.out.state,hits=[],said=A.playedBy(prev,x.a,x.s,next);
+raw=[prev.sides[0].hp|0,prev.sides[1].hp|0];if(said&&said.card)from[x.s + plain(said.card.name)]=begin;
 ran.evs.forEach(function(e){
 var h=null;
 if(e.k==="atk"||e.k==="pop"){
@@ -128,21 +131,21 @@ var by=e.by,src=plain(e.src);
 if(by===e.to){var b=(prev.sides[e.to].board||[]).filter(function(y){return y&&y.card&&plain(y.card.name)===src&&y.madeBy===1 - e.to;})[0];if(b)by=1 - e.to;}
 raw[e.to]-=e.dealt;
 if(by===e.to){seats[by].own +=e.dealt;T.own=T.own||[0,0];T.own[by]+=e.dealt;hits.push({own:by,through:e.dealt});return;}
-h=credit(T,by,e.to,src,{sent:e.amount,through:e.dealt,prevented:e.prevented,arcane:e.type==="arcane"},row(by,src,prev,next));hits.push(h);
+h=credit(T,by,e.to,src,{sent:e.amount,through:e.dealt,prevented:e.prevented,arcane:e.type==="arcane"},row(by,src,prev,next));h.hp +=e.dealt;hits.push(h);
 }
 else if(e.k==="wait")waits.push(e);
 else if(e.k==="took"){
 var w0=waits.findIndex(function(y){return y.to===e.to&&plain(y.src)===plain(e.src);}),wt=w0 >=0?waits.splice(w0,1)[0]:{amount:e.n,left:e.n};
 var soaked=Math.max(0,wt.left - e.n),giver=e.by !=null?e.by:1 - e.to;
 raw[e.to]-=e.n;
-h=credit(T,giver,e.to,plain(e.src),{sent:wt.amount,through:e.n,prevented:wt.amount - e.n,arcane:true},row(giver,e.src,prev,next));hits.push(h);
+h=credit(T,giver,e.to,plain(e.src),{sent:wt.amount,through:e.n,prevented:wt.amount - e.n,arcane:true},row(giver,e.src,prev,next));h.hp +=e.n;hits.push(h);
 
 var pr=prev.prompt||{},on=(pr.sel||[]).map(function(k){return(pr.options||[])[k];}).filter(Boolean);
 seats[e.to].prevented +=soaked;
 on.forEach(function(o){var d=Math.min(soaked,o.amount|0);if(d > 0){row(e.to,o.name,prev,next).prevented +=d;soaked -=d;}});
 }
 else if(e.k==="ally")credit(T,e.by,e.to,plain(e.src),{sent:e.dealt,ally:e.dealt,arcane:true},row(e.by,e.src,prev,next));
-else if(e.k==="lose"){raw[e.to]-=e.n;h=credit(T,e.by,e.to,plain(e.src),{sent:e.n,through:e.n},row(e.by,e.src,prev,next));hits.push(h);}
+else if(e.k==="lose"){raw[e.to]-=e.n;h=credit(T,e.by,e.to,plain(e.src),{sent:e.n,through:e.n},row(e.by,e.src,prev,next));h.hp +=e.n;hits.push(h);}
 else if(e.k==="debt"){raw[e.to]-=e.n;seats[e.to].own +=e.n;T.own=T.own||[0,0];T.own[e.to]+=e.n;hits.push({own:e.to,through:e.n});}
 else if(e.k==="gain"){raw[e.to]+=e.n;seats[e.to].gained +=e.n;row(e.to,e.src,prev,next).gained +=e.n;T.gained=T.gained||[0,0];T.gained[e.to]+=e.n;}
 else if(e.k==="stop")spare(e.to,e,prev,next);
@@ -165,6 +168,8 @@ loose[s]+=hp - raw[s];
 });
 used(prev,next,x,T);
 T.life=[next.sides[0].hp|0,next.sides[1].hp|0];
+if(T.life[0]!==(prev.sides[0].hp|0)||T.life[1]!==(prev.sides[1].hp|0))line.push({i:i,life:T.life});
+if((next.turn|0)!==(prev.turn|0))from={};
 if((next.turn|0)!==(prev.turn|0))seats[prev.turnPlayer|0].floated +=prev.sides[prev.turnPlayer|0].res|0;
 g=next;
 }
@@ -190,7 +195,7 @@ if(line&&line.how==="play"&&line.card&&!held(p.sides[x.s]).has(String(line.card.
 }
 
 turns.forEach(function(t){t.hits.forEach(function(h){delete h.cell;h.face=h.row.face;delete h.row;});});
-return{turns:turns,seats:seats,over:g.over||null,turn:g.turn|0,life:[g.sides[0].hp|0,g.sides[1].hp|0],loose:loose,waits:waits.length,end:g};
+return{turns:turns,seats:seats,over:g.over||null,turn:g.turn|0,life:[g.sides[0].hp|0,g.sides[1].hp|0],loose:loose,line:line,waits:waits.length,end:g};
 }
 
 

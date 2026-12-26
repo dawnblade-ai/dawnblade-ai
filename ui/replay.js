@@ -11,7 +11,8 @@
      reel(rec, env)     the session the table is given: ui/session.js's surface, plus at() last() on() go(k) turnOn() turnBack() choice() onJump(fn).
                         A step ON is told (`onStep`, as in a game); a jump is silent (`onJump`, then the new state).
      eyes(open)         what the table draws: the seat's own view, or with the hands open each side as its owner sees it (nobody's deck order, ever)
-     Screen(props)      {home, turn, stop, director, pace, onExit}: the table with the bar under it. `turn`: play that turn and stop at its end.
+     Screen(props)      {home, turn, span, director, pace, onExit}: the table with the bar under it. `turn`: play that turn and stop at its end; `span` {from, to}
+                        (a highlight, ui/moments.js): only from where it was played to where it landed.
    Loaded with Look back (ui/lazy.js, group "review"), with ui/replay.css.
    ============================================================ */
 (function(root, factory){
@@ -58,6 +59,13 @@ function xOf(t, p){
 /* the first stop of turn index `i` (its opening already done), and the last one before the next turn begins */
 function firstStop(t, i){ var k = t.stops.findIndex(function(p){ return p >= t.turns[i].at; }); return k < 0 ? t.stops.length - 1 : k; }
 function lastStop(t, i){ return i + 1 < t.turns.length ? firstStop(t, i + 1) : t.stops.length - 1; }
+/* the stops a watch runs between: the whole turn `i`, or the stretch of it from where a thing was played to just after it landed */
+function windowOf(t, i, span){
+  var a = firstStop(t, i), b = lastStop(t, i); if(!span || span.from == null) return [a, b];
+  for(var k = a; k < t.stops.length && t.stops[k] <= span.from; k++) a = k;
+  for(b = a; b < t.stops.length - 1 && t.stops[b] <= span.to; ) b++;
+  return [a, b];
+}
 /* the stop nearest to a place on the line */
 function stopNear(t, x){ var best = 0; t.xs.forEach(function(v, k){ if(Math.abs(v - x) < Math.abs(t.xs[best] - x)) best = k; }); return best; }
 /* the state at a position, played from the start of its turn; `steps`: what was played to get there */
@@ -167,8 +175,8 @@ function Screen(p){
   P.useEffect(function(){
     if(!s) return;
     var off = s.subscribe(bump), i = p.turn == null ? -1 : s.tape.turns.findIndex(function(x){ return x.turn === p.turn; });
-    if(p.stop != null) s.go(p.stop); else if(i >= 0){ s.go(firstStop(s.tape, i)); until.current = lastStop(s.tape, i); }
-    if(p.stop == null) setPlaying(true);
+    if(i >= 0){ var w = windowOf(s.tape, i, p.span); s.go(w[0]); until.current = w[1]; }
+    setPlaying(true);
     var calm = s.onJump(function(){ var e = root.document.querySelector('.rpw [data-b="handrow"]'); if(e) e.scrollLeft = 0; });   /* another moment: the hand is read from its first card */
     return function(){ off(); calm(); s.dispose(); };
   }, [s]);
@@ -194,7 +202,7 @@ function Screen(p){
     return function(){ root.document.removeEventListener("visibilitychange", hid); root.removeEventListener("keydown", key, true); };
   }, []);
   var doors = AG.doors(p.onExit, p.pace), names = ["You", s ? root.DawnUIModel.heroName(s.names[1]) : ""];
-  var leave = function(){ doors.back(home, {at: null, turn: s ? s.tape.turns[s.turn()].turn : p.turn}); };
+  var leave = function(){ doors.back(home, p.span ? {at: null, turn: p.turn, tab: "moments"} : {at: null, tab: null, turn: s ? s.tape.turns[s.turn()].turn : p.turn}); };
   if(!s) return html`<div class="stage fl" data-b="replay-wait"><${K.Sprite}/><div class="scr dealing"><div class="frame">${made && made.err
     ? html`<div class="failbox"><b>This game cannot be shown again.</b><p data-b="replay-err">${made.err}. The numbers are still there.</p><button class="btn" data-tap data-b="replay-back" aria-label="Back" onClick=${leave}>Back</button></div>`
     : html`<p role="status">Laying the game out again…</p><div class="foot"><${K.Thumb} onBack=${leave}/></div>`}</div></div></div>`;
@@ -225,5 +233,5 @@ function Screen(p){
     ${pad ? html`<div class="stage fl ov"><${K.Sprite}/><${root.DawnUIPad.PadSheet} pad=${s.pad()} names=${names} first=${g.firstPlayer === 1 ? 1 : 0} turn=${g.turn | 0} onClose=${function(){ setPad(false); }}/></div>` : null}</div>`;
 }
 
-return {tape: tape, reel: reel, eyes: eyes, xOf: xOf, turnAt: turnAt, firstStop: firstStop, lastStop: lastStop, stopNear: stopNear, stateAt: stateAt, lifePath: lifePath, lastAct: lastAct, Screen: Screen, WHY: WHY};
+return {tape: tape, reel: reel, eyes: eyes, xOf: xOf, turnAt: turnAt, firstStop: firstStop, lastStop: lastStop, windowOf: windowOf, stopNear: stopNear, stateAt: stateAt, lifePath: lifePath, lastAct: lastAct, Screen: Screen, WHY: WHY};
 });

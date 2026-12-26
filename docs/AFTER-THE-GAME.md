@@ -1,6 +1,6 @@
 # AFTER THE GAME: Look back
 
-**Status: A1 (v9.33) and A2 (v9.34) are live (section 7b "as built"); A3 to A6 are design (2026-12-26).** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
+**Status: A1 (v9.33), A2 (v9.34), A3 and A4 (v9.35) are live (section 7b "as built"); A5 and A6 are design (2026-12-26).** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
 every figure in it from one real game. **CEO** marks a default the user may overrule. Section 7 is the build order.
 
 **RULING (user, 2026-12-26):** "post game stuff - replay and highlights and a statistics such as value per card, damage per turn, damage left in
@@ -109,8 +109,8 @@ A5 changes the wire, as B4c may, so the two stand together.
 |---|---|---|---|
 | **A1** (shipped, v9.33) | **The count** (`ui/tally.js`, pure) and the Stats and Cards tabs. The Review and the Coach leave (section 1); a turn's tap offers "Play from here" until A2 | the numbers, and no more grading | opus · high |
 | **A2** (shipped, v9.34) | **The replay** (`ui/replay.js`): the table fed from the record, the bar, the life line as slider, their hand, Play from here | watch any game again | opus · high |
-| **A3** | **Highlights**, and Watch | the five moments worth seeing | opus · medium |
-| **A4** | **Games kept**: the last 30, opened from the Circuit's list of games, their stats saved beside them | last week's loss is still there | opus · medium |
+| **A3** (shipped, v9.35) | **Highlights**, and Watch | the five moments worth seeing | opus · medium |
+| **A4** (shipped, v9.35) | **Games kept**: the last 30, opened from the Circuit's list of games, their stats saved beside them | last week's loss is still there | opus · medium |
 | **A5** | **Your numbers over many games**: by hero, by matchup, by card, on the hero's page and beside the sideboard. First the engine notes who gave each bonus (a wire change), so a card's worth is right | "which of my cards do the work" | opus · high |
 | **A6** | **Share a replay** as a link that carries the game itself (about 1 KB, no server), and Look back after a friend's game | show somebody that turn | opus · high |
 
@@ -137,6 +137,12 @@ life lost equals the pad's, to the point. Then a sabotage of each term. The game
 - **A tick may come once more after a pause is asked for** (WebKit draws later): a timer that stops itself clears itself first, then says so.
 - **For A3 (highlights):** the replay opens at a turn (`{turn}`, plays it) or stands at a stop (`{stop}`); `tape.stops`, `firstStop`, `lastStop` find them.
 - **For A3, the numbers:** each turn has `hits` (name, by, sent, through, blocked, prevented, past), `life`, `seat[2]`, and `at`, the player's first choice of it.
+- **Highlights (A3, v9.35)** are `ui/moments.js` `momentsOf(count)`. Each hit of the count now says where it landed (`i`), where it was played (`from`) and the life it was aimed at (`hp`), and
+  `line` holds every change of either life. "Stands clear" is: no other as large. Floors: a hit or block of 4, a turn of 6 with two hits, four attacks, a lead of 5 turned round. Two picks on one moment are one card.
+- **Games kept (A4, v9.35)** are `ui/shelf.js`, one key a game (`dawnblade.shelf.<the Circuit's id>`, about 11 KB, so 30 are about 330 KB; the 30 KB of section 6 was the moves alone).
+  A record packs to about half; the count is kept whole (turns, hits, cards, totals), so an old game keeps its chart, its cards and its highlights, and loses only what needs the rules: the replay and Play from here.
+  A game is kept 2.5 s after it ends (the end is told first): one closed sooner has its line but no replay. A full phone drops the oldest kept games and nothing else.
+- **For A5 (your numbers over many games):** the shelf holds every count of the last 30 (`packCount`), and the Circuit's own store has the game's id. More than 30 needs a small sum per game in that store.
 
 ## 8. Not doing, and why
 

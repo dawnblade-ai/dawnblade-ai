@@ -261,6 +261,9 @@ html[data-band=compact] .stage.fl .f2 .modes{top:76px;bottom:56px;gap:6px}
 .stage.fl .fchips::after{content:"";flex:none;width:28px}
 .stage.fl .gm .ss{font:500 12px/16px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1)}
 .stage.fl .gm .rgt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+html[data-band="compact"] .stage.fl .c3 .kept-say{display:none}html[data-band="compact"] .stage.fl .c3 [data-b="detail-sheet"] .btn{margin-top:8px!important}html[data-band="compact"] .stage.fl .c3 [data-b="detail-sheet"] .rowl{min-height:36px}
+@media (max-width:379px){.stage.fl .c3 .kept-say{display:none}.stage.fl .c3 [data-b="detail-sheet"] .btn{margin-top:8px!important}.stage.fl .c3 [data-b="detail-sheet"] .rowl{min-height:36px}}   /* the sheet of one game, whole on a small phone */
+.stage.fl .gm .rgt .kept{width:16px;height:16px;color:var(--brass)}   /* can be watched again (ui/shelf.js) */
 .stage.fl .gm .rgt .tm{font:600 12px/14px var(--f-mono);letter-spacing:.04em;color:var(--ink-2)}
 /* #14 C3 detail: label and value sit together, 12 px at least */
 .stage.fl .dl{justify-content:flex-start;align-items:center;gap:12px}

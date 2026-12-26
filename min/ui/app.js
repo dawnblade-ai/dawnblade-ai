@@ -246,7 +246,7 @@ const AG=root.DawnUIAgain,ag=ctx&&ctx.kind==="again"&&AG&&p.again?p.again:null,t
 if(ag&&!tr.current)tr.current=AG.track(ag.d);
 const doors=()=> root.DawnUIAgain.doors(exit,p.pace),tryAgain=(home,d)=> doors().again(home,d);
 const goBack=()=>{const h=ag.home,line=AG.triedLine(tr.current,ag.d,s.state(),names[1]);
-doors().back(h,{at:ag.d.i,turn:null,tries:{...h.tries,...(line?{[ag.d.i]:line}:{})}});};
+doors().back(h,{at:ag.d.i,turn:null,tab:null,tries:{...h.tries,...(line?{[ag.d.i]:line}:{})}});};
 useEffect(()=>{
 if(!s)return;
 current=s;curPager=pager;
@@ -365,7 +365,7 @@ onPractice:()=> exit({screen:"f4",mode:"hero",seed:ctx.seed,urlFirst:ctx.first,h
 onShare:t=>{try{root.navigator.clipboard.writeText(t);}catch(e){}},
 onNext:ctx&&ctx.kind==="camp"?pk=> exit({screen:"f4",mode:"hero",hero:pk.me,foe:pk.foe,kind:"ai",ctx:{kind:"camp",first:!!pk.first,from:ctx&&ctx.from||null},selFirst:!!pk.first,urlFirst:pk.first?0:1,fixedFoe:null,pre:null,seed:newSeed(),choice:null}):null,
 onRematch:rematch,onLeave:()=> exit({screen:"f1"})}}):null}
-        look=${(tut||kind==="local")&&s.replay&&!ag?{rec:(p.ended&&p.ended.rec)||s.replay(),foe:names[1],...(p.ended?{res:p.ended.res,at:p.ended.at,turn:p.ended.turn,tries:p.ended.tries}:{}),onTry:(d,res)=> tryAgain(homeOf(res),d),onWatch:(t,res)=> doors().watch(homeOf(res),t)}:null}
+        look=${(tut||kind==="local")&&s.replay&&!ag?{rec:(p.ended&&p.ended.rec)||s.replay(),foe:names[1],...(p.ended?{res:p.ended.res,at:p.ended.at,turn:p.ended.turn,tab:p.ended.tab,tries:p.ended.tries}:{}),onTry:(d,res)=> tryAgain(homeOf(res),d),onWatch:(t,res,span)=> doors().watch(homeOf(res),t,span)}:null}
         guide=${kind==="local"&&s.heroKeys&&root.DawnUISession?{foe:root.DawnUILoadout?root.DawnUILoadout.foeName(s.heroKeys[1]):s.heroKeys[1],text:root.DawnUISession.guideNote(root,s.heroKeys[0],s.heroKeys[1]),onSave:t=> root.DawnUISession.setGuide(root,s.heroKeys[0],s.heroKeys[1],t)}:null}
         onRematch=${rematch} onNew=${()=> exit({screen:"f3",mode:"foe",ctx:null,fixedFoe:null})} onLeave=${()=> exit({screen:"f1"})} onAsk=${(tut||kind==="local")&&!ag&&!p.ended?done=> setUnclear(()=> done):null}/>`:null}
       ${live.over&&unclear?html`<${K.Menu} session=${s} view="ask" director=${dir()} onTold=${()=>{told();unclear();}} onClose=${()=> setUnclear(null)}/>`:null}
@@ -418,6 +418,8 @@ go:id=> go(id),back:()=> go(s.from&& /^(c\d|f\d)$/.test(s.from)&&s.from !=="c4"?
 toTitle:()=> go("f1"),toWays:()=> go("f2"),toCircuit:()=> go("c6"),
 findOpponent:()=> go("f3",{mode:"hero",kind:"online"}),
 sitAs:(hero,foe)=> sit({hero,foe:foe||cat.draw(hero),kind:"ai",ctx:null,fixedFoe:null,peek:null}),
+
+lookBack:g=> root.DawnUILazy.load("review",root).then(()=> nav({screen:"look",game:s.game + 1,look:{shelf:g.id,foe:K.firstName((cat.byKey(g.foe)||{}).n),steady:g.level==="steady"}}),()=> fail("Look back did not arrive. Check your connection, then try again.")),
 replay:g=>{
 const dailyNow=g.kind==="daily"&&g.day===CCx.dayOf();
 sit({hero:g.me,foe:g.foe,seed:g.seed,urlFirst:g.first?0:1,kind:"ai",peek:null,fixedFoe:null,
@@ -513,10 +515,11 @@ else switch(s.screen){
 case "table":body=html`<${TableScreen} key=${s.game} query=${s.query} session=${s.session}
       ctx=${s.ctx} again=${s.again} ended=${s.ended} pace=${s.pace} onExit=${leave}/>`;break;
 case "replay":body=html`<${root.DawnUIReplay.Screen} key=${s.game} ...${s.replay} pace=${s.pace} director=${D} onExit=${leave}/>`;break;
+case "look":body=html`<${root.DawnUIShelf.Page} key=${s.game} look=${s.look} pace=${s.pace} onExit=${leave} onClose=${()=> go("c3",{detail:s.look.shelf,look:null})}/>`;break;
 case "fail":body=html`<div class="scr"><div class="frame"><div class="failbox"><b>The table could not be dealt.</b><p>${s.why}</p><button class="btn" data-tap data-b="back" onClick=${()=> go("f1")}>Back to the title</button></div></div></div>`;break;
 case "c1":case "c2":case "c3":case "c4":case "c6":case "c7":case "c8":{
 const CV=root.DawnUICircuitView,CP=root.DawnUICircuitPlay,C={c1:CV.C1,c2:CV.C2,c3:CV.C3,c4:CV.C4,c6:CP.C6,c7:CP.C7,c8:CP.C8}[s.screen];
-body=html`<${C} key=${s.screen} nav=${circ} from=${s.screen==="c7"?s.fieldFrom||s.from:s.from} sheet=${s.sheet} tab=${s.v==="latest"?"latest":null}/>`;break;
+body=html`<${C} key=${s.screen} nav=${circ} from=${s.screen==="c7"?s.fieldFrom||s.from:s.from} sheet=${s.sheet} detail=${s.detail} tab=${s.v==="latest"?"latest":null}/>`;break;
 }
 case "about":{const A=root.DawnUIAbout,L=root.DawnUILazy;
 if(!A){if(!s.aboutBad)L.load("about",root).then(bump,()=> nav({aboutBad:true}));

@@ -3,7 +3,9 @@
    numbers, both sides, and what each card did. It took the place of the Coach's Review.
    FACTS, NEVER VERDICTS (RULING, user, 2026-12-26: "back off of the 'coaching' beyond the tutorial and give people the tools to figure things out
    on their own"): no grade, no "you should have", and the AI is never asked. Every number is ui/tally.js's; this file only draws and says them.
-     Sheet({rec, foe, onClose, onTry(d, res), onWatch(turn | null, res), res?, at?, turn?, tries?})     the last four: back from a second try or the replay, as it was left
+     Sheet({rec, foe, onClose, onTry(d, res), onWatch(turn | null, res, span?), res?, at?, turn?, tab?, tries?})     the last five: back from a second try or the replay, as it was
+                                                   left. `span` {from, to}: one moment of that turn (ui/moments.js), and the way back is Highlights.
+                                                   `old`: a kept game this version plays out differently (ui/shelf.js): its numbers, no replay
      rowWords(r, foe) · hitWords(h, foe) · grouped(hits) · STATS      the words, held by test/ui-look.test.js
    Loaded when it is asked for, with ui/tally.js, ui/again.js and ui/look.css (ui/lazy.js, group "review").
    ============================================================ */
@@ -141,7 +143,7 @@ function Turn(p){
 }
 function Stats(p){
   var c = p.c, foe = p.foe, left = p.left, op = P.useState(null), open = op[0], setOpen = op[1], mo = P.useState(false), more = mo[0], setMore = mo[1];
-  var next = (c.end.sides[0].deck || []).slice(0, c.end.sides[0].int || 4);
+  var next = c.next || (c.end.sides[0].deck || []).slice(0, c.end.sides[0].int || 4);
   return html`<div class="lk-card lk-tab" data-b="look-stats"><div class="lk-hd" aria-hidden="true"><span></span><b><i class="y"></i>You</b><b><i class="o"></i><u>${foe}</u></b></div>
       ${STATS.map(function(r){ var on = open === r.k, a = r.num(c.seats[0], left[0]), b = r.num(c.seats[1], left[1]);
         var small = r.small || "yours in " + many(left[0].cards, "card") + ", " + foe + "'s in " + left[1].cards;
@@ -167,7 +169,7 @@ function Cards(p){
 
 function Sheet(p){
   var env = p.env || root, st = P.useState({res: p.res || null, err: null}), s = st[0], set = st[1];
-  var tb = P.useState("stats"), tab = tb[0], setTab = tb[1], wh = P.useState(0), who = wh[0], setWho = wh[1], tn = P.useState(p.turn != null ? p.turn : null), turn = tn[0], setTurn = tn[1];
+  var tb = P.useState(p.tab || "stats"), tab = tb[0], setTab = tb[1], wh = P.useState(0), who = wh[0], setWho = wh[1], tn = P.useState(p.turn != null ? p.turn : null), turn = tn[0], setTurn = tn[1];
   var rd = P.useState(null), read = rd[0], setRead = rd[1], body = P.useRef(null), esc = P.useRef(null), foe = p.foe || "They";
   var c = s.res, back = p.res && p.at != null ? p.at : null;
   /* the page is drawn first, then the game is counted (tens of milliseconds on a phone): the tap that opened it is answered at once */
@@ -177,7 +179,7 @@ function Sheet(p){
     return function(){ clearTimeout(t); };
   }, []);
   P.useEffect(function(){
-    var el = (back != null || p.turn != null) && body.current && body.current.querySelector('[data-b="look-turn"]'); if(el) body.current.scrollTop = el.getBoundingClientRect().top - body.current.getBoundingClientRect().top - 8;
+    var el = (back != null || p.turn != null) && body.current && body.current.querySelector(p.tab === "moments" ? '[data-b="look-moment"][data-turn="' + p.turn + '"]' : '[data-b="look-turn"]'); if(el) body.current.scrollTop = el.getBoundingClientRect().top - body.current.getBoundingClientRect().top - 8;
   }, []);
   esc.current = function(){ if(read) setRead(null); else p.onClose(); };
   P.useEffect(function(){
@@ -186,16 +188,17 @@ function Sheet(p){
   }, []);
   var go = function(x){ setTab(x); if(body.current) body.current.scrollTop = 0; };
   var at = c ? turn != null ? turn : back != null ? (c.turns.filter(function(t){ return t.at && t.at.i === back; })[0] || c.turns[c.turns.length - 1]).turn : c.turns[c.turns.length - 1].turn : null;
-  var left = P.useMemo(function(){ return c ? [0, 1].map(function(i){ return TL().left(c.end, i, env); }) : null; }, [c]);
-  var tabs = [["stats", "Stats"], ["cards", "Cards"]].concat(p.onWatch && c ? [["replay", "Replay"]] : []);   /* the third is a door: the replay is the table itself (ui/replay.js) */
+  var left = P.useMemo(function(){ return c ? c.left || [0, 1].map(function(i){ return TL().left(c.end, i, env); }) : null; }, [c]);
+  var tabs = [["stats", "Stats"], ["cards", "Cards"], ["moments", "Highlights"]].concat(p.onWatch && c ? [["replay", "Replay"]] : []);   /* the last is a door: the replay is the table itself (ui/replay.js) */
   return html`<div class="lk" data-b="look" role="dialog" aria-modal="true" aria-label="Look back">
     <div class="lk-top"><h2>Look back</h2><p data-b="look-line">Against ${foe}.${c ? " " + AG().ending({over: c.over, turn: c.turn, life: c.life}, foe).line + "." : ""}</p></div>
-    <div class="lk-bd" data-b="look-body" ref=${body}>${s.err ? html`<p class="lk-p" data-b="look-err">This game could not be counted: ${s.err}.</p>` : !c ? null
+    <div class="lk-bd" data-b="look-body" ref=${body}>${p.old && c ? html`<p class="lk-p" data-b="look-old">Played on an older version of Dawnblade: the numbers are kept, the replay is not.</p>` : null}${s.err ? html`<p class="lk-p" data-b="look-err">This game could not be counted: ${s.err}.</p>` : !c ? null
       : tab === "cards" ? html`<${Cards} c=${c} foe=${foe} who=${who} onWho=${setWho} onRead=${setRead}/>`
+      : tab === "moments" ? html`<${root.DawnUIMoments.List} c=${c} foe=${foe} onWatch=${p.onWatch} onRead=${setRead}/>`
       : html`<${Stats} c=${c} foe=${foe} left=${left} turn=${at} tries=${p.tries} onTurn=${setTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${setRead}/>`}</div>
-    <div class="lk-tabs"><button class="bk" data-tap data-b="look-close" aria-label="Back to the result" onClick=${p.onClose}>‹</button>${tabs.map(function(t){ return html`<button class=${tab === t[0] ? "on" : ""} data-tap data-b=${"look-tab-" + t[0]} aria-pressed=${tab === t[0]} onClick=${function(){ if(t[0] === "replay") p.onWatch(null, c); else go(t[0]); }}>${t[1]}</button>`; })}</div>
+    <div class="lk-tabs"><button class="bk" data-tap data-b="look-close" aria-label=${p.closeLabel || "Back to the result"} onClick=${p.onClose}>‹</button>${tabs.map(function(t){ return html`<button class=${tab === t[0] ? "on" : ""} data-tap data-b=${"look-tab-" + t[0]} aria-pressed=${tab === t[0]} onClick=${function(){ if(t[0] === "replay") p.onWatch(null, c); else go(t[0]); }}>${t[1]}</button>`; })}</div>
   </div><${AG().Read} c=${read} onClose=${function(){ setRead(null); }}/>`;
 }
 
-return {Sheet: Sheet, STATS: STATS, moreRows: moreRows, rowWords: rowWords, valueOf: valueOf, total: total, hitWords: hitWords, grouped: grouped, chartOf: chartOf, BOX: BOX, times: times};
+return {Sheet: Sheet, Face: Face, STATS: STATS, moreRows: moreRows, rowWords: rowWords, valueOf: valueOf, total: total, hitWords: hitWords, grouped: grouped, chartOf: chartOf, BOX: BOX, times: times};
 });

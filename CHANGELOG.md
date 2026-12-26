@@ -1,3 +1,11 @@
+## v9.35 — Highlights, and games kept
+
+- **Highlights** is a new tab in Look back: at most five moments of the game, from both sides. The last hit, the biggest hit, turn and block, your closest call, the turn the lead changed, the most attacks. Each is picked by the numbers alone, and says them.
+- **One tap plays the moment** on the real table: from where the attack was played to where it landed. Back is where you were.
+- **Your last 30 games against the computer are kept on this phone.** In the Circuit, open **Games**: a gold arrow marks each one you can watch again. Tap it, then **Look back**: numbers, highlights, the replay and Play from here, as on the day you played it.
+- **If a new version of Dawnblade would play an old game out differently,** the page says so and shows the numbers as they were kept, without the replay.
+- Your backup file carries the kept games. "Erase everything" clears them too. A game against a friend is not kept yet: their hand is not yours to see.
+
 ## v9.34 — The replay
 
 Watch a finished game again, on the real table.

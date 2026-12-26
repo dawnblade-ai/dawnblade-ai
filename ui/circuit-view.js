@@ -107,8 +107,12 @@ function useStore(){
   useEffect(function(){ _subs.push(bump); return function(){ _subs = _subs.filter(function(f){ return f !== bump; }); }; }, []);
   return store();
 }
+/* a game kept whole on this phone (ui/shelf.js, which comes on demand; its key is read here so the list can say so without it) */
+var SHELF = "dawnblade.shelf.";
+function kept(g){ try { return !!(root.DawnUILazy && root.DawnUILazy.can("review") && root.localStorage.getItem(SHELF + g.id)); } catch(e){ return false; } }
 function wipe(){
-  try { root.localStorage.removeItem(CC().KEY); root.localStorage.removeItem(CC().CACHE_KEY); } catch(e){}
+  try { root.localStorage.removeItem(CC().KEY); root.localStorage.removeItem(CC().CACHE_KEY);
+    Object.keys(root.localStorage).filter(function(k){ return k.indexOf(SHELF) === 0; }).forEach(function(k){ root.localStorage.removeItem(k); }); } catch(e){}
   _store = null; _net.r = null; _net.state = "idle"; notify();
 }
 function legacy(){ try { return CC().legacyRead(); } catch(e){ return {ai: {w: 0, l: 0, d: 0}, people: {w: 0, l: 0, d: 0}, best: {}, mine: {}}; } }
@@ -189,7 +193,7 @@ function Gm(p){
   var g = p.g, r = RES[g.result], tag = g.kind === "daily" ? "Daily" : g.kind === "road" ? "Road" : null;
   var Tag = p.onClick ? "button" : "div";
   var mv = g.kind === "ranked" && g.rating ? html`<${Mv} d=${g.rating.to - g.rating.from}/>` : tag ? html`<span class="tag br">${tag}</span>` : null;
-  var end = p.mode === "list" ? html`<span class="rgt">${mv}<span class="tm">${clock(g.at)}</span></span>` : mv;
+  var end = p.mode === "list" ? html`<span class="rgt">${kept(g) ? html`<svg class="kept" viewBox="0 0 24 24" role="img" aria-label="Can be watched again" data-b="kept"><path d="M8 4.5v15l12-7.5z" fill="currentColor"/></svg>` : null}${mv}<span class="tm">${clock(g.at)}</span></span>` : mv;
   return html`<${Tag} class="gm" data-tap=${p.onClick ? "" : undefined} data-b="game" onClick=${p.onClick}><span class=${"rs " + r[0]}>${r[1]}</span><span class="sp"><div class="tt">${hname(g.me)}<i>vs</i>${hname(g.foe)}</div><div class="ss">${rowSub(g, p.mode, p.now)}</div></span>${end}<//>`;
 }
 function HeroOrder(){ return heroes().map(function(h){ return h.k; }); }
@@ -422,7 +426,8 @@ function C3(p){
     sheet = html`<${Sheet} b="detail-sheet" onClose=${function(){ setDetail(null); }}><div style="padding:0">
       <div class="row"><span class=${"rs " + RES[dg.result][0]}>${RES[dg.result][1]}</span><span style="margin-left:12px"><div class="ttl2">${hname(dg.me)} <span style="color:var(--ink-2)">vs</span> ${hname(dg.foe)}</div><div class="mono" style="margin-top:3px">${kindWord(dg, true)} · ${clock(dg.at)}</div></span></div>
       <div style="margin-top:8px">${rows2.map(function(r){ return html`<div class="rowl" style="padding:0"><span class="dl sp"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></span></div>`; })}</div>
-      ${seeded ? html`<button class="btn" style="width:100%;margin-top:14px" data-tap data-b="replay" onClick=${function(){ nav.replay(dg); }}>Play this deal again</button><p class="hint" style="text-align:center;margin-top:8px">Same decks, same shuffle, same coin. A practice game: it does not change your record.</p>` : null}
+      ${kept(dg) ? html`<button class="btn" style="width:100%;margin-top:14px" data-tap data-b="look-back" onClick=${function(){ nav.lookBack(dg); }}>Look back</button><p class="hint kept-say" style="text-align:center;margin-top:8px">Numbers, highlights, the replay. The last 30 are kept.</p>` : null}
+      ${seeded ? html`<button class=${kept(dg) ? "btn sec" : "btn"} style="width:100%;margin-top:14px" data-tap data-b="replay" onClick=${function(){ nav.replay(dg); }}>Play this deal again</button><p class="hint" style="text-align:center;margin-top:8px">Same decks, same shuffle, same coin. A practice game: it does not change your record.</p>` : null}
       <button class="btn sec" style="width:100%;margin-top:10px" data-tap data-b="close" onClick=${function(){ setDetail(null); }}>Close</button></div><//>`;
   }
   return html`<div class="scr cx c3" data-b="c3"><${Sprite}/><div class="frame">

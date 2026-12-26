@@ -128,8 +128,9 @@ var seat=function(h,rec,ended){return root.DawnUISession.openLocal({query:Object
 var to=function(f){var x;try{x=f();}catch(e){x={screen:"fail",why:String(e&&e.message||e)};}exit(x);};
 return{
 again:function(home,d){to(function(){return{screen:"table",session:seat(home,cut(home.rec,d.i)),ctx:{kind:"again"},again:{home:home,d:d}};});},
-back:function(home,more){to(function(){return{screen:"table",session:seat(home,home.rec,true),ctx:home.ctx,ended:Object.assign({},home,more)};});},
-watch:function(home,turn){exit({screen:"replay",replay:{home:home,turn:turn}});}
+back:function(home,more){if(home.shelf)return exit({screen:"look",look:Object.assign({},home,more)});
+to(function(){return{screen:"table",session:seat(home,home.rec,true),ctx:home.ctx,ended:Object.assign({},home,more)};});},
+watch:function(home,turn,span){exit({screen:"replay",replay:{home:home,turn:turn,span:span}});}
 };
 }
 

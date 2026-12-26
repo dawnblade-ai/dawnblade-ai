@@ -32,7 +32,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). Not launched.
 - **THE VISUAL CHAPTER (user, 2026-12-22):** visuals, narration, settings, speed; AI and card work only on a player's report.
-- **LOOK BACK (v9.33; RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict. `ui/tally.js` counts a record by listening (`effects.EAR`; a new place where life moves must `hear(…)`, `test/tally.test.js`); `ui/replay.js` (v9.34) is the table fed from the record: nobody holds the move, `submit` refuses, nothing is kept: `docs/AFTER-THE-GAME.md`.
+- **LOOK BACK (v9.33; RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict. `ui/tally.js` counts a record by listening (`effects.EAR`; a new place where life moves must `hear(…)`, `test/tally.test.js`); `ui/replay.js` (v9.34) is the table fed from the record: nobody holds the move, nothing is kept of it; `ui/moments.js` picks highlights by arithmetic; `ui/shelf.js` keeps the last 30 games WITH their numbers (v9.35; never a friend's): `docs/AFTER-THE-GAME.md`.
 - **THE FRONT DOOR:** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `[UNCLEAR` in the inbox is a stranger's note.
 - **TWO PHONES** (`docs/MULTIPLAYER.md` "as built"): `ui/friend.js` keeps the game, `engine/pipe.js` is the second line, `engine/court.js` + `ui/settle.js` time a silent phone, a RANKED table always plays to the clock (`ui/pair.js`). **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
@@ -108,7 +108,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   not failures). Win counts are noisy (median ~3, up to ~10): a balance claim needs several seeds on both sides.
 - Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean). Trainer changes: `node tools/trainchaos.js`.
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
-  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-link-drive` (two real phones; `--pipe` = no direct line), `ui-rope-drive` (the practice clock), `ui-look-drive` (Look back), `ui-replay-drive`, `ui-chaos` (Chromium +
+  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-link-drive` (two real phones; `--pipe` = no direct line), `ui-rope-drive` (the practice clock), `ui-{look,replay,shelf}-drive` (Look back), `ui-chaos` (Chromium +
   WebKit at `/opt/pw-webkit`); `tools/page.js` (classic; `?title=0` skips the title). Deps: see QUEUE.md's handoff.
 
 ## Engine map (`engine/`)

@@ -79,6 +79,13 @@ function recordGame(g){
   Vw.commit(r.store);
   return {game: g, events: r.events, store: r.store};
 }
+/* the game itself is kept beside its line (ui/shelf.js; A4), a moment later: the end is told first, and the files it needs come with Look back */
+var SHELVE_MS = 2500;
+function shelve(id, s){
+  var L = root.DawnUILazy, rec = null; try { rec = s.replay && s.replay(); } catch(e){}
+  if(!rec || !L || !L.can("review")) return;
+  setTimeout(function(){ L.load("review", root).then(function(){ root.DawnUIShelf.keep(id, rec, root); }).then(null, function(){}); }, SHELVE_MS);
+}
 /* the table's one call at `over`. Local / friendly games record now. A ranked game waits (up to `wait` ms) for the server's own move of the
    rating and is recorded as a receipt; `update(model)` is called as the plate's facts arrive. -> the first model. */
 function finish(s, over, ctx, o){
@@ -86,7 +93,7 @@ function finish(s, over, ctx, o){
   var g = gameOf(s, over, ctx, o.now), update = o.update || function(){};
   if(!g) return {kind: "none", events: [], store: V().store()};
   if(g.kind !== "ranked"){
-    var rec = recordGame(g);
+    var rec = recordGame(g); if(rec && g.seed) shelve(g.id, s);
     return {kind: g.kind, game: rec ? rec.game : g, events: rec ? rec.events : [], store: rec ? rec.store : V().store(), ranked: null};
   }
   /* ranked: what the cache knew BEFORE this read (for "was #14 when you last looked") */

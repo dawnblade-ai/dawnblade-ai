@@ -80,13 +80,20 @@ Vw.commit(r.store);
 return{game:g,events:r.events,store:r.store};
 }
 
+var SHELVE_MS=2500;
+function shelve(id,s){
+var L=root.DawnUILazy,rec=null;try{rec=s.replay&&s.replay();}catch(e){}
+if(!rec||!L||!L.can("review"))return;
+setTimeout(function(){L.load("review",root).then(function(){root.DawnUIShelf.keep(id,rec,root);}).then(null,function(){});},SHELVE_MS);
+}
+
 
 function finish(s,over,ctx,o){
 o=o||{};
 var g=gameOf(s,over,ctx,o.now),update=o.update||function(){};
 if(!g)return{kind:"none",events:[],store:V().store()};
 if(g.kind !=="ranked"){
-var rec=recordGame(g);
+var rec=recordGame(g);if(rec&&g.seed)shelve(g.id,s);
 return{kind:g.kind,game:rec?rec.game:g,events:rec?rec.events:[],store:rec?rec.store:V().store(),ranked:null};
 }
 

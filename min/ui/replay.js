@@ -14,6 +14,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIReplay=factory(root);
@@ -58,6 +59,13 @@ return t.n?(i +(b > a?(p - a) / (b - a):0)) / t.turns.length:0;
 
 function firstStop(t,i){var k=t.stops.findIndex(function(p){return p >=t.turns[i].at;});return k < 0?t.stops.length - 1:k;}
 function lastStop(t,i){return i + 1 < t.turns.length?firstStop(t,i + 1):t.stops.length - 1;}
+
+function windowOf(t,i,span){
+var a=firstStop(t,i),b=lastStop(t,i);if(!span||span.from==null)return[a,b];
+for(var k=a;k < t.stops.length&&t.stops[k]<=span.from;k++)a=k;
+for(b=a;b < t.stops.length - 1&&t.stops[b]<=span.to;)b++;
+return[a,b];
+}
 
 function stopNear(t,x){var best=0;t.xs.forEach(function(v,k){if(Math.abs(v - x)< Math.abs(t.xs[best]- x))best=k;});return best;}
 
@@ -167,8 +175,8 @@ return function(){alive.current=false;clearTimeout(t);if(d&&d.tapThrough)d.tapTh
 P.useEffect(function(){
 if(!s)return;
 var off=s.subscribe(bump),i=p.turn==null?-1:s.tape.turns.findIndex(function(x){return x.turn===p.turn;});
-if(p.stop !=null)s.go(p.stop);else if(i >=0){s.go(firstStop(s.tape,i));until.current=lastStop(s.tape,i);}
-if(p.stop==null)setPlaying(true);
+if(i >=0){var w=windowOf(s.tape,i,p.span);s.go(w[0]);until.current=w[1];}
+setPlaying(true);
 var calm=s.onJump(function(){var e=root.document.querySelector('.rpw [data-b="handrow"]');if(e)e.scrollLeft=0;});
 return function(){off();calm();s.dispose();};
 },[s]);
@@ -194,7 +202,7 @@ root.document.addEventListener("visibilitychange",hid);root.addEventListener("ke
 return function(){root.document.removeEventListener("visibilitychange",hid);root.removeEventListener("keydown",key,true);};
 },[]);
 var doors=AG.doors(p.onExit,p.pace),names=["You",s?root.DawnUIModel.heroName(s.names[1]):""];
-var leave=function(){doors.back(home,{at:null,turn:s?s.tape.turns[s.turn()].turn:p.turn});};
+var leave=function(){doors.back(home,p.span?{at:null,turn:p.turn,tab:"moments"}:{at:null,tab:null,turn:s?s.tape.turns[s.turn()].turn:p.turn});};
 if(!s)return html`<div class="stage fl" data-b="replay-wait"><${K.Sprite}/><div class="scr dealing"><div class="frame">${made&&made.err
 ?html`<div class="failbox"><b>This game cannot be shown again.</b><p data-b="replay-err">${made.err}. The numbers are still there.</p><button class="btn" data-tap data-b="replay-back" aria-label="Back" onClick=${leave}>Back</button></div>`
 :html`<p role="status">Laying the game out again…</p><div class="foot"><${K.Thumb} onBack=${leave}/></div>`}</div></div></div>`;
@@ -225,5 +233,5 @@ return html`<div class=${"rpw" +(both?" open":"")} data-b="replay" data-at=${s.a
     ${pad?html`<div class="stage fl ov"><${K.Sprite}/><${root.DawnUIPad.PadSheet} pad=${s.pad()} names=${names} first=${g.firstPlayer===1?1:0} turn=${g.turn|0} onClose=${function(){setPad(false);}}/></div>`:null}</div>`;
 }
 
-return{tape:tape,reel:reel,eyes:eyes,xOf:xOf,turnAt:turnAt,firstStop:firstStop,lastStop:lastStop,stopNear:stopNear,stateAt:stateAt,lifePath:lifePath,lastAct:lastAct,Screen:Screen,WHY:WHY};
+return{tape:tape,reel:reel,eyes:eyes,xOf:xOf,turnAt:turnAt,firstStop:firstStop,lastStop:lastStop,windowOf:windowOf,stopNear:stopNear,stateAt:stateAt,lifePath:lifePath,lastAct:lastAct,Screen:Screen,WHY:WHY};
 });

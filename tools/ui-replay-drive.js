@@ -3,6 +3,7 @@
    tools/ui-replay-drive.js — THE REPLAY, IN THE REAL PAGE (A2, v9.34): ui/replay.js over the real table.
    A whole game (made here by the rules) is resumed at the player's last choice and played to its own end, then from Look back:
      1. Watch it opens the replay at that turn, plays it and stops where the turn ends; Back is Look back at that turn
+     1b. a highlight's button plays its own stretch, and Back is Highlights
      2. the Replay tab watches from the first move; Pause holds it; a step on and a step back are the record's own positions (worked out here, in Node):
         both lives, your hand by name, their hand as so many backs
      3. at stops all through the game every control is on the screen, 44 px, uncovered, and the middle holds the card it shows
@@ -18,7 +19,7 @@ const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.arg
 const VPS = (arg("--vp") ? arg("--vp").split(",").map(v => v.split("x").map(Number)) : [[393, 852], [375, 548], [320, 568], [1280, 800]]).map(v => v[0] >= 1000 ? [v[0], v[1], "desktop"] : v);
 const ENG = arg("--engine") || "chromium", SHOTS = arg("--shots"), URL0 = "file://" + path.join(__dirname, "..", "play.html") + "?pace=0";
 globalThis.self = globalThis;
-const S = require("../ui/session.js"), AG = require("../ui/again.js"), RP = require("../ui/replay.js"), PAD = require("../ui/pad.js");
+const S = require("../ui/session.js"), AG = require("../ui/again.js"), RP = require("../ui/replay.js"), PAD = require("../ui/pad.js"), TL = require("../ui/tally.js"), M = require("../ui/moments.js");
 const env = Object.assign(R.pageEnv(), {DawnUISession: S, DawnUIAgain: AG, DawnUIPad: PAD}), J = env.DawnJudge;
 
 function game([hero, foe, seed, first]){
@@ -64,7 +65,7 @@ async function drive(b, vp){
       const e = document.querySelector('[data-b="replay-end"]'); if(e){ const r = box(e); if(r.left < 0 || r.right > W || r.bottom > tray.top + 1) out.push("the ending's words are off, " + Math.round(r.bottom - tray.top)); }
       return [...new Set(out)].slice(0, 6); }, wide || 43.5); ok(!out.length, what + ": it all fits" + (out.length ? " NOT: " + out.join("; ") : "")); };
   try {
-    await need("resume", 20000); await tap("resume"); await need("hub-left", 20000);
+    await need("resume", 20000); await tap("resume"); await need("hub-left", 20000); await p.waitForFunction(() => window.DawnUIApp.session(), null, { timeout: 9000 });
     const w = await p.evaluate(rest => { const s = window.DawnUIApp.session(); for(const x of rest) if(x.s === 0){ const w = s.submit(x.a); if(w) return w; } return s.state().over ? null : "the game goes on"; }, REC.actions.slice(CUT)); ok(!w, "the game ends as it was played" + (w ? ": " + w : ""));
     await need("continue", 45000); await tap("continue"); await need("result-pad"); await tap("look-open"); await need("look-stats", 20000); await shot("0-look");
     const kept = () => p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]))), was = await kept();
@@ -72,6 +73,9 @@ async function drive(b, vp){
     const mid = Math.floor(T.turns.length / 2), turn = T.turns[mid].turn, lookTurn = async () => +await p.getAttribute(q("look-turn"), "data-turn"); while(await lookTurn() > turn) await tap("turn-back");
     await tap("look-watch"); await need("replay"); const end = RP.lastStop(T, mid); await until(end); ok(true, "Watch it plays turn " + turn + " and stops where it ends, stop " + end); await same("the turn watched"); await fit("the turn watched"); await shot("1-turn");
     await tap("replay-back"); await need("look-stats"); await wait(300); ok(await lookTurn() === (T.turns[RP.turnAt(T, T.stops[end])] || {}).turn, "Back is Look back at turn " + await lookTurn());
+    /* 1b: a highlight plays its own stretch, and Back is Highlights at that card */
+    await tap("look-tab-moments"); const ms = M.momentsOf(TL.count(REC, env), "Z"), n = ms.findIndex(m => m.span), m = ms[n], [wa, wb] = RP.windowOf(T, T.turns.findIndex(x => x.turn === m.turn), m.span);
+    await p.evaluate(n => document.querySelectorAll('[data-b="look-moment-watch"]')[n].click(), n); await need("replay"); await until(wb); ok(true, "the highlight of turn " + m.turn + " plays from stop " + wa + " to " + wb); await same("the highlight"); await shot("1-moment"); await tap("replay-back"); await need("look-moments"); ok(true, "Back is Highlights");
     /* 2 */
     await tap("look-tab-replay"); await need("replay"); await p.waitForFunction(() => +document.querySelector('[data-b="replay"]').dataset.at > 1, null, { timeout: 15000 }); await tap("replay-play"); const st = await stand(); ok(!st.playing && st.at > 1, "the tab plays from the first move, and Pause holds it at stop " + st.at); await wait(900); ok((await stand()).at === st.at, "it stays there"); await same("paused");
     const k0 = (await stand()).at; await tap("replay-step-on"); await wait(150); ok((await stand()).at === k0 + 1, "one step on"); await same("a step on"); await tap("replay-step-back"); ok((await stand()).at === k0, "one step back"); await same("a step back");

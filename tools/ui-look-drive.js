@@ -7,6 +7,7 @@
      3. a tap on the chart picks that turn; the two arrows step; each thing sent is a line, and the life after it is the pad's
      4. Cards: yours, then theirs, sorted, no 0 for a card that only helped; a card's face reads it, a tap or Escape puts it away
      5. every control is 44 px or more, on the screen, and nothing is wider than it; the page scrolls, the tabs do not
+     5b. Highlights: the moments ui/moments.js picks, word for word
      6. Play from here seats the player at that turn's first choice, and the way back opens Look back at that turn
    RUN  node tools/ui-look-drive.js [--engine chromium|webkit] [--vp 393x852] [--shots <dir>] [--game bravo,dorinthea,look-1,0] [--verbose]   (exit 1 on a finding)
    ============================================================ */
@@ -16,7 +17,7 @@ const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.arg
 const VPS = (arg("--vp") ? [arg("--vp").split("x").map(Number)] : [[393, 852], [375, 548], [320, 568], [1280, 800]]).map(v => v[0] >= 1000 ? [v[0], v[1], "desktop"] : v);
 const ENG = arg("--engine") || "chromium", SHOTS = arg("--shots"), URL0 = "file://" + path.join(__dirname, "..", "play.html") + "?pace=0";
 globalThis.self = globalThis;
-const S = require("../ui/session.js"), AG = require("../ui/again.js"), T = require("../ui/tally.js"), L = require("../ui/look.js");
+const S = require("../ui/session.js"), AG = require("../ui/again.js"), T = require("../ui/tally.js"), L = require("../ui/look.js"), M = require("../ui/moments.js");
 globalThis.DawnUITally = T; globalThis.DawnUIAgain = AG;
 const env = Object.assign(R.pageEnv(), {DawnUISession: S, DawnUIAgain: AG});
 
@@ -74,6 +75,9 @@ async function drive(b, vp){
       ok(v.every(x => x[1] === "–" || !/shows on other cards/.test(x[2])) && v.every(x => x[2]), "each says what became of it, and none that only helped is a 0"); } await fit("their cards"); await shot("theirs");
     await press(q("look-card-row") + " .lk-face"); ok(await has("look-read"), "a card's face reads it"); await shot("read"); await p.keyboard.press("Escape"); await wait(150); ok(!await has("look-read") && await has("look"), "Escape closes the card, not the page");
     const said = await words(); await tap("look-tab-stats"); ok(!/coach|review|grade|mistake|should|undefined|null|NaN|uid/i.test(said + await words()), "no verdicts and no loose ends in the words");
+    /* 5b: Highlights, each the count's own */
+    await tap("look-tab-moments"); await need("look-moments"); const want = M.momentsOf(C, foe), ms = await p.evaluate(() => [...document.querySelectorAll('[data-b="look-moment"]')].map(e => [e.querySelector(".k").textContent, e.querySelector("b").textContent, e.querySelector("p").textContent].join("|")));
+    ok(ms.length && ms.join("\n") === want.map(m => [m.k.join(" · ") + " · Turn " + m.turn, m.title, m.say].join("|")).join("\n"), "Highlights: " + ms.join("  /  ")); await fit("Highlights"); await shot("moments"); await tap("look-tab-stats");
     /* 6 */
     const t = C.turns.filter(t => t.at)[1] || C.turns.find(t => t.at); while(+await p.getAttribute(q("look-turn"), "data-turn") > t.turn) await tap("turn-back"); await tap("look-try");
     await p.waitForFunction(n => window.DawnUIApp.session() && window.DawnUIApp.session().replay().actions.length === n, t.at.i, { timeout: 9000 }); await wait(400); ok(/^last time/i.test(await text(q("coach-call")) || ""), "Play from here: seated at turn " + t.turn + ", choice " + t.at.i + "; " + await text(q("coach-call")));

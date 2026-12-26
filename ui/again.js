@@ -128,8 +128,9 @@ function doors(exit, pace){
   var to = function(f){ var x; try { x = f(); } catch(e){ x = {screen: "fail", why: String(e && e.message || e)}; } exit(x); };
   return {
     again: function(home, d){ to(function(){ return {screen: "table", session: seat(home, cut(home.rec, d.i)), ctx: {kind: "again"}, again: {home: home, d: d}}; }); },
-    back: function(home, more){ to(function(){ return {screen: "table", session: seat(home, home.rec, true), ctx: home.ctx, ended: Object.assign({}, home, more)}; }); },
-    watch: function(home, turn){ exit({screen: "replay", replay: {home: home, turn: turn}}); }
+    back: function(home, more){ if(home.shelf) return exit({screen: "look", look: Object.assign({}, home, more)});   /* a kept game (ui/shelf.js) */
+      to(function(){ return {screen: "table", session: seat(home, home.rec, true), ctx: home.ctx, ended: Object.assign({}, home, more)}; }); },
+    watch: function(home, turn, span){ exit({screen: "replay", replay: {home: home, turn: turn, span: span}}); }
   };
 }
 

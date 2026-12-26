@@ -86,6 +86,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 76 | (v9.33) On that page pick a turn and tap **Play from here**. Play it another way, then go back. | You sit at that very moment with the same cards. Back on the page, that turn says what came of the second try. | v9.33 |
 | 77 | (v9.34) Finish a game, tap **Look back**, then **Replay**. Let it play a little, pause, then drag your finger along the two life lines at the bottom. | It is your game on the real table. The finger takes you to that moment at once and the page never slides to a board. | v9.34 |
 | 78 | (v9.34) In the replay tap **Their hand**, then find a turn you were unsure about and tap **Play from here**. | You see every card they held, large enough to know it at a glance and readable with a tap. Then you sit at that moment and play. | v9.34 |
+| 79 | (v9.35) Finish a game, wait a few seconds, close Safari fully. Later open the Circuit, then your record, then **Games**, tap that game and **Look back**. | The gold arrow marks it, and everything is there: numbers, Highlights, Replay. | v9.35 |
+| 80 | (v9.35) In **Highlights** tap the gold button of the moment you remember best. | It plays that moment, not the whole turn before it, and Back is Highlights again. Tell me a moment you missed there, or one that was dull. | v9.35 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -94,6 +96,7 @@ that game is best (it carries the game's replay); a line number in chat works to
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **Which moments are highlights, and which games are kept (v9.35, 2026-12-26)** — only what the numbers pick, five at most, from both sides. The last 30 games against the computer stay on your phone and in your backup; tutorials, second tries and friends' games do not.
 - **How the replay behaves (v9.34, 2026-12-26)** — it plays at the game speed you chose in the menu; at standard a turn takes about 20 seconds, so the step and turn buttons are the quick way through. Their hand starts hidden, so you first see what you knew then. Green edges on your cards show what you could have played at that moment: a fact, never advice.
 - **What Look back counts, and for whom (v9.33, 2026-12-26)** — a bonus counts for the attack it was added to, because that is where you saw it; the card that gave it shows a dash and says "Its help shows on other cards." Damage past 0 life is shown apart ("more than was needed"). "Value for each card" is what your cards sent, blocked, prevented and gained, divided by every card you used, pitched ones too.
   The Tutorial lost its Review as well: the Coach has already spoken during the game. In a practice match the Coach's switch is gone from the menu, as you asked: no coaching beyond the Tutorial.
