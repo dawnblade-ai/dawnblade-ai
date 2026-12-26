@@ -94,3 +94,16 @@ test("sabotage: a table that drops the route chooser, a rail tile kind or the ar
   for(const [name, f] of [["routes", noRoutes], ["gear", noGear], ["arena", noArena]])
     assert.ok(drive(f).miss.length > 0, "dropping the " + name + " went unnoticed");
 });
+
+/* v9.33: "Let the coach choose" is the tutorial's alone, so in every other game the plain sheet must hold every answer itself: never empty, and always with
+   the one the computer would give (the cost questions that are no prompt: fuse, boost, charge, X, a target, a discard ...) */
+test("without a Coach nobody is stuck: every plain question's sheet holds the computer's own answer", () => {
+  const R = require("../tools/reports.js"), env = R.pageEnv(); env.DawnUISession = require("../ui/session.js");
+  const SH = require("../ui/panels.js"), VW = require("../engine/view.js"), JD = env.DawnJudge, AI = env.DawnSparring, H = env.HEROES.map(h => h.k), asked = {}, after = (g, a) => { const o = JD.reduce(g, a, 0); return o.error ? null : JSON.stringify(o.state.sides); };
+  H.forEach((hero, k) => { let g = env.DawnUISession.deal({hero, foe: H[(k * 5 + 3) % H.length], seed: "q" + k, first: k % 2, askPitch: true, board: null}, env).state;
+    for(let n = 0; n < 1500 && !g.over; n++){ const s = JD.waitingOn(g), a = AI.act(g, s), p = s === 0 && JD.pendingOf(g);
+      if(p && p.kind !== "pay"){ const sh = SH.sheetOf(VW.view(g, 0), {seat: 0, legal: x => JD.legal(g, x, 0), coach: false}), want = after(g, a); asked[p.kind] = (asked[p.kind] || 0) + 1;
+        assert.ok(want && sh && sh.items.some(i => after(g, i.act) === want), hero + ", " + p.kind + ": the sheet lacks " + JSON.stringify(a)); assert.ok(!sh.items.some(i => i.coach)); }
+      const o = JD.reduce(g, a, s); assert.ok(!o.error, o.error); g = o.state; } });
+  assert.ok(Object.keys(asked).length >= 6, JSON.stringify(asked));
+});

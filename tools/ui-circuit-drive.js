@@ -181,7 +181,7 @@ async function flows(pw, browser, engine, vp){
     if (!rec || rec.games.length !== 1 || rec.games[0].kind !== "daily" || rec.games[0].result !== "l" || rec.games[0].how !== "concession" || !rec.marks.days[day] || rec.games[0].seed !== daily.seed) bad.push("the store did not take the official loss: " + JSON.stringify(rec && rec.games));
     else ok("the store holds ONE game: the daily, lost by concession, official, with the deal's seed");
     const bt = await page.evaluate(() => [...document.querySelectorAll('.acts2 .btn')].map(b => b.textContent.trim()).join("|"));
-    if (!/^Review the game\|Share\|Leave\|Practice this deal$/.test(bt)) bad.push("daily-loss buttons: " + bt);
+    if (!/^Look back\|Share\|Leave\|Practice this deal$/.test(bt)) bad.push("daily-loss buttons: " + bt);
     await tapB(page, "leave"); await need('[data-b="title"]', "LEAVE -> title");
     await page.evaluate(() => { history.replaceState(null, "", "?screen=c6"); });
     await tapB(page, "circuit"); await need('[data-b="c6"]', "title -> The Circuit (C6)");

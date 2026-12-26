@@ -383,7 +383,14 @@ const handOf = page => page.evaluate(() => { const s = DawnUIApp.session(), v = 
   return v.sides[0].hand.map(c => ({ uid: c.uid, name: c.name, cost: c.cost, pitch: c.pitch, power: c.power })); });
 const card = (page, name) => page.locator(`.handrow .cd[aria-label="${name.replace(/"/g, '\\"')}"]`).first();
 /* answer whatever the engine asked, through what is on screen: a real prompt sheet (ui/sheets.js: an item, then its primary, else a
-   secondary) or, for a pending question that is not a prompt, the plain options sheet's coach. True when it tapped something. */
+   secondary) or, for a pending question that is not a prompt, the plain options sheet. True when it tapped something. */
+/* the plain sheet's own button for what the AI would answer (no "Let the coach choose" outside the tutorial since v9.33), else its first */
+async function planOption(P){
+  const n = await P.evaluate(() => { const b = [...document.querySelectorAll(".options .opt")]; if(!b.length) return -1; const c = b.findIndex(x => x.classList.contains("coach")); if(c >= 0) return c;
+    try { const s = DawnUIApp.session(), g = s.state(), J = DawnJudge, a = s.suggest(), end = x => { const o = J.reduce(g, x, 0); return o.error ? null : JSON.stringify(o.state.sides); }, want = a && end(a), sh = DawnUIPanels.sheetOf(DawnView.view(g, 0), {seat: 0, legal: x => J.legal(g, x, 0), coach: false}), i = want && sh ? sh.items.findIndex(x => end(x.act) === want) : -1; if(i >= 0 && i < b.length) return i; } catch(e){}
+    return Math.max(0, b.findIndex(x => !x.disabled)); });
+  return n < 0 ? null : P.locator(".options .opt").nth(n);
+}
 async function answerSheet(P, count){
   const tap = async loc => { try { await loc.first().click({ timeout: 1500 }); return true; } catch(e){ return false; } };
   if(await P.locator(".sh-sheet:not(.waiting)").count()){
@@ -395,8 +402,7 @@ async function answerSheet(P, count){
     if(await sec.count() && await tap(sec)) return true;
     return false;
   }
-  if(await P.locator(".options .opt.coach").count()) return tap(P.locator(".options .opt.coach"));
-  return false;
+  const o = await planOption(P); return o ? tap(o) : false;
 }
 const primaryText = page => page.locator('.hub [data-b="primary"]').evaluate(b => { const c = b.cloneNode(true); c.querySelectorAll(".chsub").forEach(x => x.remove()); return c.innerText || c.textContent; }).then(t => t.replace(/\s+/g, " ").trim());   /* the label alone: J45's "Next: …" line (.chsub) is read on its own */   /* the button upcases its label: compare lower-cased */
 
@@ -523,7 +529,7 @@ async function runStates(pw, browser, engine, vp, opts){
       const gone = await P.evaluate(() => DawnUIApp.session().state().over);
       let tp = await P.evaluate(() => DawnUIApp.session().state().turnPlayer);
       for(let k = 0; k < 300 && tp === 0 && !gone; k++){
-        if(await P.locator(".options .opt.coach").count()) await P.locator(".options .opt.coach").click().catch(() => {});
+        const opt = await planOption(P); if(opt) await opt.click({ timeout: 1500 }).catch(() => {});
         else if(!(await P.locator('.hub [data-b="primary"]').isDisabled().catch(() => true))) await P.locator('.hub [data-b="primary"]').click().catch(() => {});
         await P.waitForTimeout(80);
         tp = await P.evaluate(() => DawnUIApp.session().state().turnPlayer);
@@ -624,7 +630,7 @@ const tutSave = q => { const R = require("./reports.js"), S = require("../ui/ses
 /* a table with a crowd: heroes with permanents and questions, the Coach's card held against everything a decision reads */
 async function runCoachGame(pw, browser, engine, vp, who, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] }, ask = (ok, msg) => { if(!ok) res.bad.push(msg); }, [key, save] = tutSave(who);
-  try { const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?pace=0", errors, opts.art, `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(save)})`); await a.page.waitForSelector('[data-b="resume"]', { timeout: 15000 }); await a.page.evaluate(() => document.querySelector('[data-b="resume"]').click()); await a.page.waitForSelector('[data-b="coach-line"]', { timeout: 20000 });
+  try { const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?pace=0", errors, opts.art, `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(save)})`); await a.page.waitForSelector('[data-b="resume"]', { timeout: 15000 }); await a.page.evaluate(() => document.querySelector('[data-b="resume"]').click()); await a.page.waitForSelector('[data-b="coach-line"]', { timeout: 20000 }); await a.page.waitForFunction(() => !!window.DawnUIApp.session());
     const b = await a.page.evaluate(() => { const r = q => { const e = document.querySelector(q); if(!e) return null; const x = e.getBoundingClientRect(); return { t: Math.round(x.top), b: Math.round(x.bottom), l: x.left, r: x.right }; }; return { rail: r('[data-b="coach-call"]'), foe: r('[data-b="opp-half"]'), pill: r('[data-b="pill"]'), tray: r('[data-b="tray"]'), log: r('[data-b="log-strip"]'), at: document.querySelector('[data-b="coach-call"]').dataset.at, W: innerWidth }; });
     ask(!!b.rail && !!b.pill && (!!b.log || b.at === "line") && b.rail.t >= b.pill.b && b.rail.t >= b.foe.b && b.rail.b <= b.tray.t && b.rail.l >= 0 && b.rail.r <= b.W, "coach: the card runs into the pill, the foe's half, the hand or off the screen, or lacks its way to the log " + JSON.stringify(b));
     if(opts.shots) await a.page.screenshot({ path: path.join(opts.shots, `coach-${engine}-${vp[0]}x${vp[1]}.png`) });
