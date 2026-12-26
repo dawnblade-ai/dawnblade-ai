@@ -125,8 +125,8 @@ test("A WHOLE GAME, host and guest: the guest's view agrees after every commit; 
 const sealedIn = (t, seat) => t.host.log().filter(e => e.seat === seat && e.action && e.action.t === "promptConfirm" && (e.action.pitch || e.action.cards));
 test("THE SEAL ON THE WIRE — both phones seal their own confirms; the game agrees, leaks nothing, ends as the unsealed one", () => {
   /* Prism and Lyath both answer pick and pay sheets (a census over every hero) */
-  /* salt "b" (v7.76): uids renumbered after the shuffle re-dealt the unsalted game, and its guest answered no sheet */
-  const SALT = "b", t = wholeGame({seal: true, k0: "prism", k1: "lyath", salt: SALT}), u = table("prism", "lyath", {salt: SALT});
+  /* salt "b" (v7.76): uids renumbered after the shuffle re-dealt the unsalted game, and its guest answered no sheet; "c" (v9.38): the plain Spectral Shield goes first now (J284), the same thing again */
+  const SALT = "c", t = wholeGame({seal: true, k0: "prism", k1: "lyath", salt: SALT}), u = table("prism", "lyath", {salt: SALT});
   let n = 0; while(n < 3000 && step(u)) n++;
   assert.ok(sealedIn(t, 0).length > 0, "the host's own confirms are sealed");
   assert.ok(sealedIn(t, 1).length > 0, "the guest's confirms leave its phone sealed");

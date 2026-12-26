@@ -15679,5 +15679,5 @@ phone's story and must wait as long as an honest sleeper could need.
 
 ## v9.38: an approximation is a promise about the usual case (J284, 2026-12-26, `engine/parser.js` `wardBearers`)
 
-- **"The cheapest goes first" was written when no ward could hold anything.** Prism's shields hold counters, and the tie fell to the uid: the one with three counters died for 1 damage. When a card arrives that puts something ON the thing an approximation ranks, the ranking needs the new key. `tools/approx.js` `ward-spend-order` still stands: the choice is the player's (CR 6.5.2), and that is the next build.
+- **"The cheapest goes first" was written when no ward could hold anything.** Prism's shields hold counters, and the tie fell to the uid: the one with three counters died for 1 damage. When a card arrives that puts something ON the thing an approximation ranks, the ranking needs the new key. `tools/approx.js` `ward-spend-order` still stands: the choice is the player's by the rules, and that is the next build.
 - **A figure defined in one file and added up in another needs its definition beside the sum.** `sent` holds `past`; Highlights added it again (J283), and its hand-made drill had the same mistake in its fixture. A fixture must be able to come out of the real count.
