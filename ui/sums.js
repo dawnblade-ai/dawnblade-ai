@@ -41,19 +41,19 @@ function sumOf(rec, c){
   return {v: V, h: rec.hero, f: rec.foe, w: w, p: rec.first | 0, t: c.turn, k: known ? 1 : 0,
     s: c.seats.map(function(s){ return [TOT.map(function(k){ return s[k] | 0; }), Object.keys(s.rows).map(function(k){ return s.rows[k]; }).filter(did).map(packRow)]; })};
 }
-function put(id, o, env){
+function putSum(id, o, env){
   var s = box(env), all = ids(env).filter(function(x){ return x !== String(id); }), text = JSON.stringify(o); if(!s) return false;
   while(all.length >= MOST) s.removeItem(KEY + all.shift());
   for(;;){ try { s.setItem(KEY + id, text); return true; } catch(e){ if(!all.length) return false; s.removeItem(KEY + all.shift()); } }
 }
-function keep(id, rec, c, env){ return put(id, sumOf(rec, c), env || root); }
+function keep(id, rec, c, env){ return putSum(id, sumOf(rec, c), env || root); }
 function adopt(env){
   env = env || root; var s = box(env), SH = env.DawnUIShelf || root.DawnUIShelf, n = 0; if(!s || !SH) return 0;
   SH.ids(env).forEach(function(id){
     try {
       if(s.getItem(KEY + id)) return;
       var o = JSON.parse(s.getItem(SH.KEY + id)), c = SH.openCount(o.c, function(name, pitch){ return {name: name, pitch: pitch, img: null}; });
-      if(put(id, sumOf(o.r, c), env)) n++;
+      if(putSum(id, sumOf(o.r, c), env)) n++;
     } catch(e){}   /* one that cannot be read is left out; the shelf says so itself */
   });
   return n;
