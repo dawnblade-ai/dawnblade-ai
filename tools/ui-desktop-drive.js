@@ -134,6 +134,9 @@ async function wide(b, vp){
     ok(insOpen && await page.evaluate(() => !document.querySelector("[data-b=inspect-card]")), "desktop: Escape closes Inspect (opened " + insOpen + ")");
     /* J228: Escape steps back out of the Menu the way Back does: Fine-tune to the menu, the menu to the game */
     const seen = b => page.evaluate(b => !!document.querySelector("[data-b=" + b + "]"), b), esc = async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(400); };
+    /* J276: the table's button is a button, in the middle, with its two neighbours beside it */
+    { const h = await page.evaluate(() => ["hub-left", "primary", "hub-right"].map(b => { const r = document.querySelector("[data-b=" + b + "]").getBoundingClientRect(); return [r.left, r.right]; })), W = await page.evaluate(() => innerWidth);
+      if(W >= 900) ok(h[1][1] - h[1][0] <= 561 && Math.abs(h[1][0] + h[1][1] - W) <= 4 && h[1][0] - h[0][1] <= 12 && h[2][0] - h[1][1] <= 12, "the table's button is in the middle with its neighbours beside it (" + Math.round(h[1][1] - h[1][0]) + " px of " + W + ")"); }
     await page.evaluate(() => document.querySelector("[data-b=hub-left]").click()); await page.waitForSelector("[data-b=menu-sheet]", {timeout: 4000});
     await page.evaluate(() => document.querySelector("[data-b=row-tune]").click()); await page.waitForSelector("[data-b=tune-sheet]", {timeout: 4000});
     await esc(); const inMenu = await seen("menu-sheet") && !(await seen("tune-sheet")); await esc();

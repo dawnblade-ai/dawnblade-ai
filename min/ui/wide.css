@@ -111,3 +111,9 @@ html[data-band] .stage.fl .f4 .slab{left:50%;width:360px;margin-left:-180px;top:
 @media (min-width:700px) and (min-height:800px){
 .centre:has(.ccall) .lastact{top:62px}
 }
+
+@media (min-width:900px){
+.hub{justify-content:center}
+.hub>.btn.primary{max-width:560px}
+.arena{justify-content:center}
+}

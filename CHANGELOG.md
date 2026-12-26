@@ -5,6 +5,7 @@
 - **Your last 30 games against the computer are kept on this phone.** In the Circuit, open **Games**: a gold arrow marks each one you can watch again. Tap it, then **Look back**: numbers, highlights, the replay and Play from here, as on the day you played it.
 - **If a new version of Dawnblade would play an old game out differently,** the page says so and shows the numbers as they were kept, without the replay.
 - Your backup file carries the kept games. "Erase everything" clears them too. A game against a friend is not kept yet: their hand is not yours to see.
+- **On a computer** the End Turn button is a button in the middle of the table, with the menu and the log beside it, and your permanents stand in the middle too (J276).
 
 ## v9.34 — The replay
 

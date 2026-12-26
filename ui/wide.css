@@ -111,3 +111,9 @@
 @media (min-width:700px) and (min-height:800px){
   .centre:has(.ccall) .lastact{top:62px}
 }
+/* the match on a computer (J276, v9.35): the button is a button in the middle with its two neighbours beside it, not the width of the screen; what stands in the arena stands in the middle too */
+@media (min-width:900px){
+  .hub{justify-content:center}
+  .hub>.btn.primary{max-width:560px}
+  .arena{justify-content:center}
+}
