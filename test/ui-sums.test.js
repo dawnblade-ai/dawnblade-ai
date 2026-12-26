@@ -51,6 +51,7 @@ test("a game kept before v9.37 is taken in from its kept numbers, knows no gifts
   const fresh = N.games("bravo", "dash", env)[1], g = N.gather([old, fresh]); assert.deepEqual([g.n, g.known], [2, 1]); assert.match(N.noteWords(g), /Only 1 of these 2 games can say which card gave a bonus\./);
   const only = N.gather([old]); assert.ok(only.cards[0].every(r => r.gave === null && r.took === null && r.got === null), "nobody knows is not 0"); assert.ok(only.cards[0].every(r => N.value(r, only, "game").lent === null)); assert.match(N.noteWords(only), /This game was kept before Dawnblade could say/); assert.doesNotMatch(N.noteWords(N.gather([fresh])), /can say|before/);
   const u = json(CS[0]); u.unnamed = [1, 0]; assert.equal(N.sumOf(RECS[0], u).k, 0, "power nobody named: the game does not claim to know");
+  const half = N.gather([{...fresh, known: false}, fresh]), alone = N.gather([fresh]), sum = o => o.cards[0].reduce((n, r) => n + (r.gave | 0) + (r.got | 0), 0); assert.ok(sum(alone) > 0); assert.equal(sum(half), sum(alone), "and what it half knows is not added");
 });
 test("the shelf writes the sum with the game, and a sum outlives the thirty", () => {
   const env = on(), r = RECS[0]; H.keep(id(r, AT(0)), r, env); assert.deepEqual(N.ids(env), [id(r, AT(0))]); H.clear(env); assert.deepEqual(N.ids(env), [id(r, AT(0))], "clearing the kept games leaves the numbers");

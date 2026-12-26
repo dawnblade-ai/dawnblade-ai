@@ -98,7 +98,7 @@ test("left out, each thing said about a bonus is missed: the books do not add up
   assert.equal(EAR.fn, null); assert.equal(EAR.op, null, "and no op is left standing");
 });
 test("a reading is not an event: asking what the link is worth says nothing to whoever counts", () => {
-  let g = AG.dealt(GAMES[0], env), n = 0, asked = 0;
-  for(const x of GAMES[0].actions){ g = J.reduce(g, x.a, x.s).state; if(!g.pend) continue; asked++; EAR.fn = () => { n++; }; try { J.linkNow(g); } finally { assert.equal(typeof EAR.fn, "function", "and the listener is handed back"); EAR.fn = null; } }
-  assert.ok(asked > 20); assert.equal(n, 0);
+  let n = 0, asked = 0;
+  for(const G of GAMES){ let g = AG.dealt(G, env); for(const x of G.actions){ g = J.reduce(g, x.a, x.s).state; if(!g.pend) continue; asked++; EAR.fn = () => { n++; }; try { J.linkNow(g); } finally { assert.equal(typeof EAR.fn, "function", "and the listener is handed back"); EAR.fn = null; } } }
+  assert.ok(asked > 1000, asked + " readings"); assert.equal(n, 0);
 });
