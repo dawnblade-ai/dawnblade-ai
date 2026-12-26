@@ -116,7 +116,7 @@ function recSlot(r, use, foeN, tab){
 
 /* M8 (ALPHA §6): A BOARD PER MATCHUP AND TURN ORDER. With a foe the screen holds two boards, going 1st and going 2nd (the select's
    three keys), behind a toggle that opens on this game's order; Done hands back the ones the player touched. Above the equipment:
-   THE GUIDE (the player's notes on this matchup, both orders) and the RECOMMENDED slot, left empty until the offline boards (M12).
+   the RECOMMENDED board, then THE GUIDE (the player's notes on this matchup, both orders): on a small phone the board and the equipment show unscrolled (J273).
    p: {hero, foe (null = a table with no matchup yet: one board), first (0 = you go first, 1 = second, null = not called yet),
        boards: [board1st, board2nd] (or board: the one), note, onBack(), onDone({boards: {0?, 1?}, board?, note})} */
 function Loadout(p){
@@ -145,10 +145,10 @@ function Loadout(p){
       <button class="lo-reset" data-tap data-b="lo-reset" disabled=${m.isDefault} onClick=${() => setBoard(resetBoard(p.hero))}>Reset</button>
     </div>
     <div class="lo-body sc" data-b="lo-body">
-      ${two ? html`<div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
+      ${two ? html`${recSlot(recommended(p.hero, p.foe, tab), b => setBoard(b), foeN, tab)}
+      <div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
       <textarea class="lo-note" data-b="lo-note" rows="3" maxlength=${GUIDE_MAX} placeholder=${"What wins this matchup? A note to yourself for the next game against " + foeN + "."}
-        aria-label=${"Your notes on " + foeN} value=${note} onInput=${e => setNote(e.target.value)}></textarea>
-      ${recSlot(recommended(p.hero, p.foe, tab), b => setBoard(b), foeN, tab)}` : null}
+        aria-label=${"Your notes on " + foeN} value=${note} onInput=${e => setNote(e.target.value)}></textarea>` : null}
       <div class="lo-h"><span class="lab">Equipment</span><span class="lab">Tap to wear · hold to read</span></div>
       <div class="lo-gear" data-b="lo-gear">${m.gear.map(g => html`<button class=${"lo-pc" + (g.on ? " on" : "") + (g.dead ? " dead" : "")} data-tap
           data-b=${"lo-gear-" + g.i} aria-label=${g.card ? g.card.name : "?"} aria-pressed=${g.on ? "true" : "false"}

@@ -16,7 +16,7 @@ re-measure that. Spend the round on what a script cannot judge: the lens.
 
 **Lenses** (the round names one):
 - **NEWBIE**: never played FaB. The first ten minutes, from a private tab, starting at the link itself: what its preview says, then the title.
-- **REGULAR**: knows FaB. One whole match to the end, then **Look back** (Stats and Cards).
+- **REGULAR**: knows FaB. One whole match to the end, then **Look back** (Stats, Cards, Replay).
 - **PRO**: plays competitively. The rules, the computer's mistakes, a card doing less or more than it prints.
 - **CRITIC**: a reviewer. The look, motion and sound of the first minute, against the best card games on a phone.
 - **REGRESSION**: no new ground. Re-check the closed reports the round lists (below).
@@ -131,6 +131,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - A second try from Look back ("Play from here") is kept nowhere on purpose: not in the record, the Field or the saved game. A reload in the middle of one goes to the title. The foe answers what you play now, so its moves may differ from the first time.
 - **The Coach speaks in the Tutorial only** (v9.33, the user's ruling): no Coach in a practice match, no `&coach=1`, no grades or "best move" after a game. Look back shows facts. Please do not ask for advice there; a number that is WRONG is a real bug (say the seed, the turn and the count you make).
 - **Look back's rules of counting (v9.33).** "Damage sent" is everything aimed at the other hero, so sent = got through + blocked + prevented + what was past 0 life. A bonus counts for the attack it was added to, and the card that gave it shows a dash: that is not a missing number. Weapons, tokens and gear use up no cards. "Damage left in the deck" is printed power, without bonuses. Life a hero paid or lost to their own Blood Debt is nobody's damage.
+- **The replay (v9.34)** is not a game: cards are read, never played, and nothing of it is kept, on purpose. "Play from here" is dark where the next move was not a choice of yours (their move, a payment, the end). Passes and payments are run through: a step is the next thing worth seeing, not the next click. Their hand starts hidden; shown, it includes their arsenal (the card with the gold edge). A real bug there: a step or the slider showing a life total or a hand that the game did not have.
 - Look back needs the game's own moves, so it is there after games against the computer and tutorials, not yet after a friend's game.
 - "Click" instead of "Tap" follows the pointer, not the size of the window: a page with a mouse says click, a phone says tap (`ui/boot.js`). To see a phone's words in a script, open the page with `hasTouch: true, isMobile: true` (J273).
 - Inbox reports whose source is `playtester` are the workflow's own, not a player's.

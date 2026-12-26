@@ -10,6 +10,7 @@
 
      dealt(rec, env)        the record's deal, before any action (ui/tally.js counts from the same one)
      choices(rec, env)      every choice the player made in it; `choiceOf` is one of them: {i, turn, mine (their own turn), you: words, acts, faces}
+     doors(exit, pace)      the ways between a finished game, a second try and the replay
      cut(rec, i)            the record as it stood when choice `i` was to be made
      untilOf(d)             the turn both tries are read at the end of: this one, or (at the foe's) the player's own next
      markOf(g) · firstMark(rec, until, env)    what stood there: the life of both, or the game over by then
@@ -61,11 +62,12 @@ function passWords(env, g, a, line){
   return S && S.wallOf && sd && S.wallOf(sd) > 0 ? "Don't block any more" : "Don't block";
 }
 
-/* the record's deal, before any action */
-function dealt(rec, env){
+/* the record's deal, before any action: the whole table (names, art, cards), or its state alone */
+function table(rec, env){
   env = env || root;
-  return env.DawnUISession.deal({hero: rec.hero, foe: rec.foe, seed: String(rec.seed), first: rec.first === 1 ? 1 : 0, askPitch: rec.askPitch === true, board: rec.board || null}, env).state;
+  return env.DawnUISession.deal({hero: rec.hero, foe: rec.foe, seed: String(rec.seed), first: rec.first === 1 ? 1 : 0, askPitch: rec.askPitch === true, board: rec.board || null}, env);
 }
+function dealt(rec, env){ return table(rec, env).state; }
 /* the record's move `i`, made from state `g`: a real choice when the move was the player's, no cost was being paid and more than one was legal.
    A concede ends the game (J93): it is a choice to stop, never a place to sit down again. */
 function isChoice(g, x, env){
@@ -117,6 +119,18 @@ function firstMark(rec, until, env){
     }
     return markOf(g);
   } catch(e){ return null; }
+}
+
+/* THE DOORS BETWEEN THEM: a finished game's result, a second try at it, and its replay (ui/replay.js). `exit` is the router's, `pace` the page's own.
+   `home` is the finished game as its result held it (ui/app.js `homeOf`); it is carried whole, so every way back finds it as it was left. */
+function doors(exit, pace){
+  var seat = function(h, rec, ended){ return root.DawnUISession.openLocal({query: Object.assign({}, pace != null ? {pace: pace} : {}, h.steady ? {search: "0"} : {}), resume: rec, apart: true, ended: ended}, root); };
+  var to = function(f){ var x; try { x = f(); } catch(e){ x = {screen: "fail", why: String(e && e.message || e)}; } exit(x); };
+  return {
+    again: function(home, d){ to(function(){ return {screen: "table", session: seat(home, cut(home.rec, d.i)), ctx: {kind: "again"}, again: {home: home, d: d}}; }); },
+    back: function(home, more){ to(function(){ return {screen: "table", session: seat(home, home.rec, true), ctx: home.ctx, ended: Object.assign({}, home, more)}; }); },
+    watch: function(home, turn){ exit({screen: "replay", replay: {home: home, turn: turn}}); }
+  };
 }
 
 /* one second try, watched from its session's own steps */
@@ -215,5 +229,5 @@ function kit(o){
     acts: {a: {label: "Try once more", onClick: o.onAgain}, b: {label: "Leave", onClick: o.onLeave}, c: {label: "Back to the result", onClick: o.onBack}}};
 }
 
-return {SEAT: SEAT, dealt: dealt, isChoice: isChoice, choiceOf: choiceOf, choices: choices, moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, cardOf: cardOf, Card: RvCard, Read: RvRead, cut: cut, untilOf: untilOf, markOf: markOf, firstMark: firstMark, track: track, moveOf: moveOf, ending: ending, changed: changed, triedLine: triedLine, asCall: asCall, Both: Both, kit: kit};
+return {SEAT: SEAT, table: table, dealt: dealt, doors: doors, isChoice: isChoice, choiceOf: choiceOf, choices: choices, moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, cardOf: cardOf, Card: RvCard, Read: RvRead, cut: cut, untilOf: untilOf, markOf: markOf, firstMark: firstMark, track: track, moveOf: moveOf, ending: ending, changed: changed, triedLine: triedLine, asCall: asCall, Both: Both, kit: kit};
 });

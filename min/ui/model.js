@@ -222,7 +222,8 @@ return{...x,uid:u !=null?u:x.uid,a:a.a,verb:a.verb,ready:L(a.a)==null,sel:!!sel&
 const sp=new Set(sd.blockH||[]);
 if(v.pending&&v.pending.kind==="pay"&&v.pending.seat===(isYou?me:1 - me))[...(sd.paySel||[]),v.pending.card&&v.pending.card.uid].forEach(u=> sp.add(u));
 
-return{ctrs:countersOf(sd,"hero"),ap:sd.ap||0,coins:have,handN:(sd.hand||[]).filter(c=> !(c&&sp.has(c.uid))).length,deckN:(sd.deck||[]).length,perms,mark};
+const cards=(sd.hand||[]).filter(c=> !(c&&sp.has(c.uid)));
+return{ctrs:countersOf(sd,"hero"),ap:sd.ap||0,coins:have,cards,handN:cards.length,deckN:(sd.deck||[]).length,perms,mark};
 };
 
 const handState=c=>{

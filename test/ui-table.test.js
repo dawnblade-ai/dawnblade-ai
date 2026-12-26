@@ -657,5 +657,5 @@ test("J233: the hero's counters are said on both sides of the table, on the rail
   const M = require("../ui/mat.js"), mat = o => M.model(env.DawnView.view(st, 0), o, {viewer: 0, game: {slotOf: env.DawnGame.slotOf, gearDef: env.DawnGame.gearDef}, hero: {name: "Blaze, Firemind", uid: "x"}, name: "Blaze"}).hero.counters;
   assert.deepStrictEqual([mat(0), mat(1)], [[["Energy", 3]], [["Energy", 5]]], "and on each board page, whatever uid the picture has");
   const src = require("fs").readFileSync(require("path").join(__dirname, "../ui/table.js"), "utf8");
-  assert.match(src, /ctrChips\(x\.ctrs, "rail-ctrs-"/, "the rail draws them"); assert.strictEqual((src.match(/eb="(you|opp)-hctrs"/g) || []).length, 2, "the marks of both sides draw them"); assert.match(src, /class="hctr" role="img"/);
+  assert.match(src, /ctrChips\(x\.ctrs, "rail-ctrs-"/, "the rail draws them"); assert.strictEqual((src.match(/eb="(you|opp)-hctrs"/g) || []).length, 2, "the marks of both sides draw them"); assert.match(require("fs").readFileSync(require("path").join(__dirname, "../ui/arena.js"), "utf8"), /class="hctr" role="img"/);
 });

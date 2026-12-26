@@ -62,8 +62,9 @@
 .lo.two .lo-body{top:154px}
 .lo .lo-note{display:block;width:100%;box-sizing:border-box;min-height:76px;margin:0 0 10px;padding:10px 12px;border:0;border-radius:10px;background:var(--mat-2);color:var(--ink-0);font:400 16px/20px var(--f-text);resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .lo .lo-note::placeholder{color:var(--ink-2)}
-.lo .lo-rec{margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1.5px dashed rgba(255,255,255,.18)}
+.lo .lo-rec{margin:0 0 14px;padding:8px 12px 10px;border-radius:10px;border:1.5px dashed rgba(255,255,255,.18)}
 .lo .lo-rec p{margin:4px 0 0;font:400 13px/17px var(--f-text);color:var(--ink-1)}
+@media (max-height:599px){.lo .lo-rec{margin-bottom:6px;padding:4px 12px 5px}.lo .lo-rec p{margin-top:2px}.lo .lo-note{min-height:60px}}
 </style>
 </head>
 <body>
@@ -73,9 +74,9 @@
   <div class="lo-turn" role="tablist"><button class="lo-t on" role="tab" aria-selected="true">Going 1st<i class="lo-now">this game</i></button><button class="lo-t" role="tab" aria-selected="false">Going 2nd</button></div>
   <div class="lo-sum"><span class="chip">Deck 42</span><span class="chip">Wearing 4</span><button class="lo-reset">Reset</button></div>
   <div class="lo-body sc">
+    <div class="lo-rec"><span class="lab">Recommended board</span><p>The deck as printed. Every cut the AI tested lost more games than it won.</p></div>
     <div class="lo-h"><span class="lab">Your guide · vs Viserai</span><span class="lab">Both turn orders</span></div>
     <textarea class="lo-note" rows="3" aria-label="Your notes on Viserai">Keep a blue up for his arcane. Race him: he runs out of runechants late.</textarea>
-    <div class="lo-rec"><span class="lab">Recommended board</span><p>Not built yet. The AI's own boards for every matchup and turn order arrive in a later update.</p></div>
     <div class="lo-h"><span class="lab">Equipment</span><span class="lab">Tap to wear · hold to read</span></div>
     <div class="lo-gear"><button class="lo-pc on" aria-label="Two hands"><span class="lo-nm">Two hands piece</span><span class="lo-slot">Two hands</span><span class="lo-ck">✓</span></button><button class="lo-pc on" aria-label="Head"><span class="lo-nm">Head piece</span><span class="lo-slot">Head</span><span class="lo-ck">✓</span></button><button class="lo-pc on" aria-label="Chest"><span class="lo-nm">Chest piece</span><span class="lo-slot">Chest</span><span class="lo-ck">✓</span></button><button class="lo-pc" aria-label="Arms"><span class="lo-nm">Arms piece</span><span class="lo-slot">Arms</span></button><button class="lo-pc on" aria-label="Legs"><span class="lo-nm">Legs piece</span><span class="lo-slot">Legs</span><span class="lo-ck">✓</span></button></div>
     <div class="lo-h"><span class="lab">Deck · 44 printed</span><span class="lab">Tap to cut · 2 can go</span></div>

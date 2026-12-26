@@ -222,7 +222,8 @@ function model(v, ctx){
     const sp = new Set(sd.blockH || []);
     if(v.pending && v.pending.kind === "pay" && v.pending.seat === (isYou ? me : 1 - me)) [...(sd.paySel || []), v.pending.card && v.pending.card.uid].forEach(u => sp.add(u));
     /* J233: what the HERO holds (Blaze's energy) stands with the action points and resources: it is a third thing to spend */
-    return {ctrs: countersOf(sd, "hero"), ap: sd.ap || 0, coins: have, handN: (sd.hand || []).filter(c => !(c && sp.has(c.uid))).length, deckN: (sd.deck || []).length, perms, mark};
+    const cards = (sd.hand || []).filter(c => !(c && sp.has(c.uid)));
+    return {ctrs: countersOf(sd, "hero"), ap: sd.ap || 0, coins: have, cards, handN: cards.length, deckN: (sd.deck || []).length, perms, mark};
   };
 
   const handState = c => {

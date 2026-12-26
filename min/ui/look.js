@@ -135,7 +135,9 @@ return html`<div class="lk-turn" data-b="look-turn" data-turn=${t.turn} data-i=$
     ${notes.length?html`<p class="lk-p" data-b="look-notes">${notes.join(" ")}</p>`:null}
     ${t.life?html`<p class="lk-p" data-b="look-life">${i===c.turns.length - 1?"At the end":"After it"}: you ${t.life[0]} life, ${foe} ${t.life[1]}.</p>`:null}
     ${tried?html`<p class="lk-tried" data-b="look-tried"><span class="k">Second try</span>${tried}</p>`:null}
-    ${p.onTry?t.at?html`<button class="btn sec lk-go" data-tap data-b="look-try" aria-label=${"Play from here: turn " + t.turn} onClick=${function(){p.onTry(t.at,c);}}>Play from here</button>`:html`<p class="lk-p" data-b="look-nochoice">You had no choice to make in this turn.</p>`:null}</div>`;
+    ${p.onTry&&!t.at?html`<p class="lk-p" data-b="look-nochoice">You had no choice to make in this turn.</p>`:null}
+    <div class="lk-two">${p.onWatch?html`<button class="btn sec lk-go" data-tap data-b="look-watch" aria-label=${"Watch turn " + t.turn} onClick=${function(){p.onWatch(t.turn,c);}}>Watch it</button>`:null}
+      ${p.onTry&&t.at?html`<button class="btn sec lk-go" data-tap data-b="look-try" aria-label=${"Play from here: turn " + t.turn} onClick=${function(){p.onTry(t.at,c);}}>Play from here</button>`:null}</div></div>`;
 }
 function Stats(p){
 var c=p.c,foe=p.foe,left=p.left,op=P.useState(null),open=op[0],setOpen=op[1],mo=P.useState(false),more=mo[0],setMore=mo[1];
@@ -148,7 +150,7 @@ return html`<button class="lk-row" data-tap data-b=${"stat-" + r.k} aria-expande
       <button class="lk-more" data-tap data-b="look-more" aria-expanded=${more} onClick=${function(){setMore(!more);}}>${more?"Fewer numbers":"More numbers"}</button></div>
     <div class="lk-card"><span class="k">Turn by turn. Tap one</span><${Chart} c=${c} turn=${p.turn} onTurn=${p.onTurn}/>
       <div class="lk-lg"><span><i class="y"></i>Yours, got through</span><span><i class="y off"></i>stopped</span><span><i class="o"></i>${foe}'s, got through</span><span><i class="o off"></i>stopped</span></div>
-      <${Turn} c=${c} turn=${p.turn} foe=${foe} tries=${p.tries} onTurn=${p.onTurn} onTry=${p.onTry} onRead=${p.onRead}/></div>
+      <${Turn} c=${c} turn=${p.turn} foe=${foe} tries=${p.tries} onTurn=${p.onTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${p.onRead}/></div>
     ${next.length?html`<div class="lk-card" data-b="look-next"><span class="k">One more turn? Your next cards were</span><div class="lk-fan">${next.map(function(x){return html`<${Face} c=${{name:x.name,pitch:x.pitch|0,img:x.img||null}} onRead=${p.onRead}/>`;})}</div></div>`:null}
     ${c.loose[0]||c.loose[1]?html`<p class="lk-p" data-b="look-loose">Some life changed in a way this count cannot name.</p>`:null}`;
 }
@@ -165,7 +167,7 @@ return html`<div class="lk-seg">${seg(0,"Your cards")}${seg(1,foe + "'s cards")}
 
 function Sheet(p){
 var env=p.env||root,st=P.useState({res:p.res||null,err:null}),s=st[0],set=st[1];
-var tb=P.useState("stats"),tab=tb[0],setTab=tb[1],wh=P.useState(0),who=wh[0],setWho=wh[1],tn=P.useState(null),turn=tn[0],setTurn=tn[1];
+var tb=P.useState("stats"),tab=tb[0],setTab=tb[1],wh=P.useState(0),who=wh[0],setWho=wh[1],tn=P.useState(p.turn !=null?p.turn:null),turn=tn[0],setTurn=tn[1];
 var rd=P.useState(null),read=rd[0],setRead=rd[1],body=P.useRef(null),esc=P.useRef(null),foe=p.foe||"They";
 var c=s.res,back=p.res&&p.at !=null?p.at:null;
 
@@ -175,7 +177,7 @@ var t=setTimeout(function(){try{set({res:TL().count(p.rec,env),err:null});}catch
 return function(){clearTimeout(t);};
 },[]);
 P.useEffect(function(){
-var el=back !=null&&body.current&&body.current.querySelector('[data-b="look-turn"]');if(el)body.current.scrollTop=el.getBoundingClientRect().top - body.current.getBoundingClientRect().top - 8;
+var el=(back !=null||p.turn !=null)&&body.current&&body.current.querySelector('[data-b="look-turn"]');if(el)body.current.scrollTop=el.getBoundingClientRect().top - body.current.getBoundingClientRect().top - 8;
 },[]);
 esc.current=function(){if(read)setRead(null);else p.onClose();};
 P.useEffect(function(){
@@ -185,13 +187,13 @@ root.addEventListener("keydown",k,true);return function(){root.removeEventListen
 var go=function(x){setTab(x);if(body.current)body.current.scrollTop=0;};
 var at=c?turn !=null?turn:back !=null?(c.turns.filter(function(t){return t.at&&t.at.i===back;})[0]||c.turns[c.turns.length - 1]).turn:c.turns[c.turns.length - 1].turn:null;
 var left=P.useMemo(function(){return c?[0,1].map(function(i){return TL().left(c.end,i,env);}):null;},[c]);
-var tabs=[["stats","Stats"],["cards","Cards"]];
+var tabs=[["stats","Stats"],["cards","Cards"]].concat(p.onWatch&&c?[["replay","Replay"]]:[]);
 return html`<div class="lk" data-b="look" role="dialog" aria-modal="true" aria-label="Look back">
     <div class="lk-top"><h2>Look back</h2><p data-b="look-line">Against ${foe}.${c?" " + AG().ending({over:c.over,turn:c.turn,life:c.life},foe).line + ".":""}</p></div>
     <div class="lk-bd" data-b="look-body" ref=${body}>${s.err?html`<p class="lk-p" data-b="look-err">This game could not be counted: ${s.err}.</p>`:!c?null
 :tab==="cards"?html`<${Cards} c=${c} foe=${foe} who=${who} onWho=${setWho} onRead=${setRead}/>`
-:html`<${Stats} c=${c} foe=${foe} left=${left} turn=${at} tries=${p.tries} onTurn=${setTurn} onTry=${p.onTry} onRead=${setRead}/>`}</div>
-    <div class="lk-tabs"><button class="bk" data-tap data-b="look-close" aria-label="Back to the result" onClick=${p.onClose}>‹</button>${tabs.map(function(t){return html`<button class=${tab===t[0]?"on":""} data-tap data-b=${"look-tab-" + t[0]} aria-pressed=${tab===t[0]} onClick=${function(){go(t[0]);}}>${t[1]}</button>`;})}</div>
+:html`<${Stats} c=${c} foe=${foe} left=${left} turn=${at} tries=${p.tries} onTurn=${setTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${setRead}/>`}</div>
+    <div class="lk-tabs"><button class="bk" data-tap data-b="look-close" aria-label="Back to the result" onClick=${p.onClose}>‹</button>${tabs.map(function(t){return html`<button class=${tab===t[0]?"on":""} data-tap data-b=${"look-tab-" + t[0]} aria-pressed=${tab===t[0]} onClick=${function(){if(t[0]==="replay")p.onWatch(null,c);else go(t[0]);}}>${t[1]}</button>`;})}</div>
   </div><${AG().Read} c=${read} onClose=${function(){setRead(null);}}/>`;
 }
 

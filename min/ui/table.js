@@ -20,7 +20,7 @@ const P=root.htmPreact||{};
 const html=P.html,useState=P.useState,useEffect=P.useEffect,useRef=P.useRef;
 const K=root.DawnUICard||{};
 const SH=root.DawnUIPanels||{};
-const{Arena,ctrChips,arenaFit,markedCard,held}=root.DawnUIArena||(typeof require==="function"?require("./arena.js"):{});
+const{Arena,Bout,Marks,ctrChips,arenaFit,markedCard,held}=root.DawnUIArena||(typeof require==="function"?require("./arena.js"):{});
 const CO=root.DawnUICoach||{};
 const CHAN=root.DawnUIChannel||{};
 
@@ -108,35 +108,6 @@ else if((e.key==="i"||e.key==="I")&&hold){e.preventDefault();zoomOff();hold();}
 });
 }
 
-function Bout(p){
-const[a,b]=p.m.bout,medal=p.m.medal,ta=K.useTick(a.life),tb=K.useTick(b.life),hn=p.m.opp.handN,th=K.useTick(hn);
-const side=(s,cls,t)=> html`
-    <div class=${"side " + cls +(s.prio?" prio":"")} data-b=${"bout-" + cls}>
-      <div class=${"por" +(s.turn?" turn":"")} style=${s.art?"background-image:url(" + s.art + ")" +(cls==="opp"?";background-position:50% 14%":""):""}>${p.onPor?html`<i class="porhit" data-tap role="button" data-b=${"por-" + cls} aria-label=${cls==="you"?"Your board":"Their board"} aria-pressed=${p.page===cls} onClick=${p.onPor(cls)}></i>`:null}${s.marked?html`<span class="mk" data-b=${"mark-" + cls} role="img" aria-label="Marked" title="Marked"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 0v5M8 11v5M0 8h5M11 8h5" stroke="currentColor" stroke-width="1.6"/></svg></span>`:null}</div>
-      <div class="col"><div class=${"bar" +(s.low?" low":"")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3)+ ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3)+ ")"}></i>${s.threat?html`<i class="threat" data-b=${"threat-" + cls} style=${(cls==="opp"?"right:":"left:")+(s.threat.at * 100).toFixed(1)+ "%;width:" +(s.threat.w * 100).toFixed(1)+ "%"}></i>`:null}<i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
-      ${cls==="opp"?html`<div class="hcnt" data-b="opp-hn" role="img" aria-label=${"Their hand: " + hn +(hn===1?" card":" cards")} title="Cards in their hand"><b key=${th.k} class=${th.cls.trim()}>${hn}</b></div>`:null}
-      <div class=${"life" +(s.low?" low":"")} data-b="life"><span key=${t.k} class=${"lnum" + t.cls}>${s.life}</span><div class="pop" data-b="pop" style="opacity:0"></div>${p.m.clk?html`<${root.DawnUIRope.Face} k=${p.m.clk} foe=${cls==="opp"}/>`:null}</div>
-    </div>`;
-return html`<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad" onClick=${p.onPad}>
-    ${side(a,"you",ta)}
-    <div class="medal" data-b="medal" style=${medal.mine?"":"transform:rotateY(180deg)"}>
-      <div class="mface you"><em></em><b>${medal.n}</b><span>TURN</span></div>
-      <div class="mface opp"><em></em><b>${medal.n}</b><span>TURN</span></div></div>
-    ${side(b,"opp",tb)}
-  </header>`;
-}
-
-
-function Marks(p){
-const h=p.h,t=K.useTick(h.coins),cs=h.ctrs||[],e=K.useTick(cs.reduce((a,q)=> a + q.n,0));
-return html`${h.ap||h.coins||cs.length?html`<div class="mk">
-    ${h.ap?html`<div class="ap" data-b=${p.b} role="img" aria-label=${h.ap +(h.ap > 1?" action points":" action point")}>${Array.from({length:h.ap},()=> html`<svg class="ico"><use href="#i-ap"/></svg>`)}</div>`:null}
-    ${h.coins?html`<div key=${"c" + t.k} class=${"coins" + t.cls} data-b=${p.cb} role="img" aria-label=${h.coins +(h.coins > 1?" resources":" resource")}>${Array.from({length:h.coins},()=> html`<span class="coin">1</span>`)}</div>`:null}
-    ${cs.length?html`<div key=${"e" + e.k} class=${"hctrs" + e.cls} data-b=${p.eb}>${cs.map(q=> html`<span key=${q.k} class="hctr" role="img" aria-label=${q.n + " " + q.k +(q.n > 1?" counters":" counter")} title=${q.n + " " + q.k +(q.n > 1?" counters":" counter")}><b>${q.n}</b>${q.k}</span>`)}</div>`:null}
-  </div>`:null}
-`;
-}
-
 
 const coachCard=m=> html`<${CO.Call} call=${m.coach} at=${m.coachAt} log=${m.coachLog} pips=${(m.you.ap||0)+(m.you.coins||0)+ 3 *(m.you.ctrs||[]).length}/>`;
 function Stage(p){
@@ -200,7 +171,7 @@ const slot=(id,inner)=> html`<section class=${"pg pg-" + id} data-b=${"page-" + 
 const duel=html`<div class="duel" aria-hidden="true" data-b="duel">${[1,0].map(i=>{const s=m.bout[i];return s.art?html`<i key=${i} class=${"d " +(i?"o":"y")+(s.turn?" turn":"")} data-b=${"duel-" +(i?"opp":"you")} style=${"background-image:url(" + s.art + ")"}></i>`:null;})}</div>`;
 const tablePage=html`<main class="world" data-b="world">${duel}
       <section class=${"half opp" +(m.lit===1 - m.seat?" lit":"")} data-b="opp-half">${m.clk&&m.clk.two?html`<${root.DawnUIRope.Cord} k=${m.clk} foe/><${root.DawnUIPair.Foe} k=${m.clk}/>`:null}
-        <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" eb="opp-hctrs" on=${on}/><div class="hf" data-b="their-hand">${Array.from({length:m.opp.handN},()=> html`<${B} cls="hb"/>`)}</div></div>
+        <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" eb="opp-hctrs" on=${on}/><div class=${"hf" +(m.faces?" faces":"")} data-b="their-hand">${m.faces?m.faces.map((x,i)=> html`<${F} key=${x.card.uid} card=${x.card} cls=${"hb" +(x.ars?" ars":"")} place="none" tap b=${"their-" + i} on=${on.foe(x.card,x.ars?"In their arsenal":"In their hand")}/>`):Array.from({length:m.opp.handN},()=> html`<${B} cls="hb"/>`)}</div></div>
         <${Arena} h=${m.opp} who="opp" on=${on} held=${on.held} fit=${on.fit}/>
       </section>
       <${Stage} m=${m} on=${on}/>
@@ -217,12 +188,12 @@ const tablePage=html`<main class="world" data-b="world">${duel}
           ${x.state==="blk"&&x.def !=null?html`<span class="badge sh"><svg><use href="#i-shield"/></svg>${x.def}</span>`:null}${ctrChips(x.ctrs,"rail-ctrs-" + k)}<//>`;})}
       </div></section>
     </main>
-    <footer class="hub" data-b="hub">
+    <footer class="hub" data-b="hub">${on.bar||html`
       ${m.insp||m.menu?html`<span style="width:44px;flex:none"></span>`:html`<button class="btn sec sq" data-tap data-b="hub-left" aria-label=${pay?(m.payCancel||"Cancel the play"):"Menu"} onClick=${pay?on.cancel:on.menu}><svg class="ico"><use href=${pay?"#i-x":"#i-menu"}/></svg></button>`}
       ${CHAN.ChannelButton?html`<${CHAN.ChannelButton} cls=${"btn primary" + primary.cls +(primary.prio?" prio":"")+(primary.disabled?" dis":"")} b="primary" label=${primary.label} sub=${primary.sub} disabled=${primary.disabled}
           ms=${primary.hold||0} armKey=${primary.label + "|" +(primary.hold||0)} onFire=${on.primary}/>`
 :html`<button class=${"btn primary" + primary.cls +(primary.prio?" prio":"")+(primary.disabled?" dis":"")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}${primary.sub?html`<small class="chsub">${primary.sub}</small>`:null}</button>`}
-      ${m.insp||m.menu?html`<span style="width:44px;flex:none"></span>`:html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}
+      ${m.insp||m.menu?html`<span style="width:44px;flex:none"></span>`:html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}`}
     </footer>`;
 const pages={you:slot("you",matPage("you")),table:slot("table",tablePage),opp:slot("opp",matPage("opp"))};
 return html`<div class="stage" data-state=${m.insp?"t10":m.pay?"t3":"t1"} data-page=${m.page}>
@@ -248,7 +219,7 @@ return html`<div class="stage" data-state=${m.insp?"t10":m.pay?"t3":"t1"} data-p
 
 
 function Live(p){
-const s=p.session,J=root.DawnJudge,me=s.seat;
+const s=p.session,J=root.DawnJudge,me=s.seat,W=p.watch;
 const st=useState(s.state()),state=st[0],setState=st[1];
 const us=useState({sel:null,insp:null,ref:null,sl:0,pile:null}),ui=us[0],setUi=us[1];
 const pgs=useState(HOME),pgNow=pgs[0],setPg=pgs[1];
@@ -294,6 +265,8 @@ if(r.layout)r.layout.extras=0;
 r.sub=s.onStep(step=>{if(r.api.current)r.hear(step);else r.buffer.push(step);});
 
 if(CO.restOf&&r.dir&&r.dir.idle)r.rest=CO.restOf({idle:r.dir.idle,depth:r.dir.depth,onChange:()=> bump()});
+
+if(s.onJump)s.onJump(steps=>{if(r.dir)r.dir.tapThrough();const q=r.api.current&&r.api.current.pile;if(q)q.clear();r.holds=[[],[]];r.held=held(me);r.last=W.last(steps,names);});
 
 if(s.holdWhile)s.holdWhile(()=> !!(r.dir&&r.dir.depth&&r.dir.depth()> 0));
 }
@@ -344,9 +317,9 @@ return{spec:J.targetSpec(t),kind,name:kind==="hero"?heroName(s.names[1 - me]):fi
 const faceNamed=(n,i)=>{const h=s.heroCard?s.heroCard(i):null;if(h&&h.name===n)return h;const a=J.agentsNow?J.agentsNow(state,i):null;return(a&&a.agents.find(c=> c.name===n))||null;};
 const heroNow=i=>{const f=MD.formOf(state,i);return(f&&faceNamed(f.n,i))||(s.heroCard?s.heroCard(i):null);};
 const ctx={
-seat:me,holder:J.waitingOn(state),legal:L,ui,tip:RT.tipOn,fit:RT.fit,
+seat:me,holder:J.waitingOn(state),legal:L,ui,tip:RT.tipOn&&!W,fit:RT.fit,
 
-quickPay:(()=>{const F=root.DawnUIFlow;try{return !(F&&F.store(F.K_PAY)==="0");}catch(e){return true;}})(),
+quickPay:!W&&(()=>{const F=root.DawnUIFlow;try{return !(F&&F.store(F.K_PAY)==="0");}catch(e){return true;}})(),
 defending:root.DawnPriority.canDeclareDefenders(state,me),
 excess:uid=> MD.excessNow(state,me,uid),
 game:{slotOf:game.slotOf,gearDef:game.gearDef},paySum:J.paySum,art:[0,1].map(i=>{const c=MD.formOf(state,i)&&heroNow(i);return(c&&c.img)||s.heroArt(i);}),
@@ -377,19 +350,19 @@ return{...hp,uid:"hpow",img:hp.img||(hc&&hc.img)||null,dbImg:hp.dbImg||(hc&&hc.d
 };
 
 
-const key=[state,ui.sel,ui.insp,ui.ref,ui.menu,RT.sl,root.DawnUIMat,ui.tgt,ui.order,ui.route,RT.fit];
+const key=[state,ui.sel,ui.insp,ui.ref,ui.menu,RT.sl,root.DawnUIMat,ui.tgt,ui.order,ui.route,RT.fit,W&&W.open];
 if(!RT.memo||RT.memo.key.some((x,i)=> x !==key[i])){
-const v0=root.DawnView.view(state,me),m0=model(v0,{...ctx,ui:{...ui,sl:RT.sl}});
+const v0=(W||root.DawnView).view(state,me),m0=model(v0,{...ctx,ui:{...ui,sl:RT.sl}});
 
 const coach=!!p.tutor;
-const asked=SH.sheetOf(v0,{seat:me,legal:L,coach});
+const asked=W?null:SH.sheetOf(v0,{seat:me,legal:L,coach});
 
 if(root.DawnUIMat&&root.DawnUIMat.model){
 const mctx=who=>({viewer:me,markCard:ctx.markCard,game:{slotOf:game.slotOf,gearDef:game.gearDef},pow:uid=>{const e=J.effPowerNow(state,who,uid,"weapon");return e?e.power:null;},hero:s.heroCard?s.heroCard(who):null,art:ctx.art[who],home:!MD.formOf(state,who),name:ctx.name(who),
 brood:(()=>{try{return J.agentsNow?J.agentsNow(state,who):null;}catch(e){return null;}})()});
 try{m0.mats={you:root.DawnUIMat.model(v0,me,mctx(me)),opp:root.DawnUIMat.model(v0,1 - me,mctx(1 - me))};}catch(e){m0.mats=null;}
 }
-m0.sheet=asked||(m0.primary.stuck?SH.stuckSheet(v0,{seat:me,legal:L,coach,moves:J.moves(state,me)}):null);
+m0.sheet=asked||(m0.primary.stuck&&!W?SH.stuckSheet(v0,{seat:me,legal:L,coach,moves:J.moves(state,me)}):null);
 if(m0.sheet)m0.primary={...m0.primary,disabled:true};
 RT.memo={key,v:v0,m:m0};
 }
@@ -398,6 +371,7 @@ const v=RT.memo.v;
 const m={...RT.memo.m,bout:RT.memo.m.bout.map(b=> b),page:pgNow,pile:ui.pile,note:ui.note,last:RT.last.act,clk:s.timer||null};
 
 
+if(W)m.pitchStep=false;
 if(m.pitchStep){const z=v.sides[me].pitch||[],by=new Map(z.map(c=>[String(c.uid),c]));
 const ok=ui.porder&&ui.porder.length===z.length&&ui.porder.every(u=> by.has(String(u)));
 m.pile={title:"Your pitch",pitch:true,step:true};m.pitchZone=ok?ui.porder.map(u=> by.get(String(u))):z;m.pitchCan=z.length > 1;}
@@ -513,6 +487,9 @@ return submit(withTarget(sel.a,sel.card),i >=0?{k:"hand",i}:null);
 }
 }
 };
+
+if(W){on.bar=W.bar;W.hands(on,(c,w,then)=>{const f=()=>{then();open(c,w);};return deskHand(f,f);});
+if(W.open)m.faces=m.opp.cards.map(card=>({card})).concat(v.sides[1 - me].arsenal?[{card:v.sides[1 - me].arsenal,ars:true}]:[]).filter(x=> x.card.name&&!x.card.hidden);}
 const release=d=>{const q=RT.holds[d.side];const i=q.findIndex(h=> h.d===d);if(i >=0){q.splice(i,1);bump();}};
 const dom=root.document;
 on.held=RT.held;on.fit=RT.fit;
@@ -532,7 +509,7 @@ if(d.kind==="turn"){setTimeout(RT.restMedal,0);setTimeout(RT.restMedal,80);}
 }
 }:null;
 
-const pr=v.prompt&&((v.prompt.side||0)===me||v.prompt.tag==="reveal")?v.prompt:null;
+const pr=!W&&v.prompt&&((v.prompt.side||0)===me||v.prompt.tag==="reveal")?v.prompt:null;
 
 const cardNamed=name=>{
 const nm=SH.named(v,me);for(const c of nm.values())if(c.name===name)return c;
@@ -564,7 +541,7 @@ busy:!!(m.chain||m.staged||m.rail||m.links.length||m.wall.length),roomy:tall&&n0
 const back=told&&ctx.holder===me&&!m.over;
 useEffect(()=>{const q=RT.api.current&&RT.api.current.pile;if(q&&q.rest)q.rest(back);});
 
-if(root.DawnUITune)root.DawnUITune.useAuto({m,state,seat:me,solo:!s.networked,read:()=> s.state(),submit:a=> s.submit(a),busy:()=> !!(RT.dir&&RT.dir.depth&&RT.dir.depth()> 0)});
+if(root.DawnUITune&&!W)root.DawnUITune.useAuto({m,state,seat:me,solo:!s.networked,read:()=> s.state(),submit:a=> s.submit(a),busy:()=> !!(RT.dir&&RT.dir.depth&&RT.dir.depth()> 0)});
 
 m.point=p.point !=null?String(p.point):null;
 
@@ -576,7 +553,7 @@ RT.live.ui=ui;RT.live.paused=!!p.paused;RT.live.sheeted=!!(on.prompt||m.sheet||m
 
 const lid=!!(ui.insp||ui.pile);
 useEffect(()=>{if(!lid)return;const k=e=>{if(e.key==="Escape"){e.preventDefault();on.close();}};root.addEventListener("keydown",k);return()=> root.removeEventListener("keydown",k);},[lid]);
-const asks=asksMe(m);
+const asks=!W&&asksMe(m);
 useEffect(()=>{
 const was=RT.asked;RT.asked=asks;
 if(asks&&!was){const g=RT.pager.g;if(g.page !==HOME&&!ui.insp&&!ui.pile){RT.pager.abort();RT.pager.go(HOME,"ask");}}

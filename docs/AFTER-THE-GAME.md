@@ -1,6 +1,6 @@
 # AFTER THE GAME: Look back
 
-**Status: A1 is live (v9.33, section 7b "as built"); A2 to A6 are design (2026-12-26).** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
+**Status: A1 (v9.33) and A2 (v9.34) are live (section 7b "as built"); A3 to A6 are design (2026-12-26).** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
 every figure in it from one real game. **CEO** marks a default the user may overrule. Section 7 is the build order.
 
 **RULING (user, 2026-12-26):** "post game stuff - replay and highlights and a statistics such as value per card, damage per turn, damage left in
@@ -108,7 +108,7 @@ A5 changes the wire, as B4c may, so the two stand together.
 | # | step | the player gets | model · effort |
 |---|---|---|---|
 | **A1** (shipped, v9.33) | **The count** (`ui/tally.js`, pure) and the Stats and Cards tabs. The Review and the Coach leave (section 1); a turn's tap offers "Play from here" until A2 | the numbers, and no more grading | opus · high |
-| **A2** | **The replay** (`ui/replay.js`): the table fed from the record, the bar, the life line as slider, their hand, Play from here | watch any game again | opus · high |
+| **A2** (shipped, v9.34) | **The replay** (`ui/replay.js`): the table fed from the record, the bar, the life line as slider, their hand, Play from here | watch any game again | opus · high |
 | **A3** | **Highlights**, and Watch | the five moments worth seeing | opus · medium |
 | **A4** | **Games kept**: the last 30, opened from the Circuit's list of games, their stats saved beside them | last week's loss is still there | opus · medium |
 | **A5** | **Your numbers over many games**: by hero, by matchup, by card, on the hero's page and beside the sideboard. First the engine notes who gave each bonus (a wire change), so a card's worth is right | "which of my cards do the work" | opus · high |
@@ -130,7 +130,13 @@ life lost equals the pad's, to the point. Then a sabotage of each term. The game
   `ui/tally.js` replays the record with the ear open. No state field, no wire change, no feed prose parsed: a word changed in the feed cannot change a number.
 - **`loose` is the count's own alarm:** life that moved with nobody saying so. It is 0 over a game of every hero (`test/tally.test.js`); if it is ever not, the page says that it cannot name some of it.
 - **For A2 (the replay):** `tally.count` keeps no states; `again.choices` keeps one per choice. The replay needs the state at every step: `again.dealt` + `judge.reduce`, as both do.
-- **For A3 (highlights):** each turn has `hits` (name, by, sent, through, blocked, prevented, past), `life`, `seat[2]`, and `at`, the player's first choice of it.
+- **The replay (A2, v9.34)** is `ui/replay.js`. `tape(rec)` lays the game out once: a state per turn, and the STOPS: a place just before something is said, or just before a choice
+  of yours; passes and payments are run through (about 7 stops a turn). `reel(rec)` is the session `DawnUITable.Live` is given with its `watch` prop: a step on is TOLD (`onStep`, as in a game), a jump
+  is silent (`onJump`). No session of `openLocal`'s: there is no policy, no save slot and no record in it to switch off. `eyes(true)` draws the other side as its owner sees it.
+  Watching takes about 3 s a stop at the standard speed, 1.5 at quick, 0.6 at instant.
+- **A tick may come once more after a pause is asked for** (WebKit draws later): a timer that stops itself clears itself first, then says so.
+- **For A3 (highlights):** the replay opens at a turn (`{turn}`, plays it) or stands at a stop (`{stop}`); `tape.stops`, `firstStop`, `lastStop` find them.
+- **For A3, the numbers:** each turn has `hits` (name, by, sent, through, blocked, prevented, past), `life`, `seat[2]`, and `at`, the player's first choice of it.
 
 ## 8. Not doing, and why
 

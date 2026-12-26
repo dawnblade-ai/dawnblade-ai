@@ -84,6 +84,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 74 | (v9.32) Practice clock on. Let the time run down on your own turn and, with about one second left on the last candle, press and hold **End turn** until it acts. | Your press counts if the finger went down in time: the turn ends as yours, and no sentence says the clock played for you. | v9.32 |
 | 75 | (v9.33, your ask) Finish any game against the computer, tap **Look back**, and read the page. Tap two or three of the numbers, tap a few turns in the chart, then open **Cards**. | You know who did what without counting yourself: the numbers feel right for the game you just played, and each one says how it was counted when you tap it. Nothing tells you what you should have done. Tell me any number you do not believe, with the turn. | v9.33 |
 | 76 | (v9.33) On that page pick a turn and tap **Play from here**. Play it another way, then go back. | You sit at that very moment with the same cards. Back on the page, that turn says what came of the second try. | v9.33 |
+| 77 | (v9.34) Finish a game, tap **Look back**, then **Replay**. Let it play a little, pause, then drag your finger along the two life lines at the bottom. | It is your game on the real table. The finger takes you to that moment at once and the page never slides to a board. | v9.34 |
+| 78 | (v9.34) In the replay tap **Their hand**, then find a turn you were unsure about and tap **Play from here**. | You see every card they held, large enough to know it at a glance and readable with a tap. Then you sit at that moment and play. | v9.34 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -92,6 +94,7 @@ that game is best (it carries the game's replay); a line number in chat works to
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **How the replay behaves (v9.34, 2026-12-26)** — it plays at the game speed you chose in the menu; at standard a turn takes about 20 seconds, so the step and turn buttons are the quick way through. Their hand starts hidden, so you first see what you knew then. Green edges on your cards show what you could have played at that moment: a fact, never advice.
 - **What Look back counts, and for whom (v9.33, 2026-12-26)** — a bonus counts for the attack it was added to, because that is where you saw it; the card that gave it shows a dash and says "Its help shows on other cards." Damage past 0 life is shown apart ("more than was needed"). "Value for each card" is what your cards sent, blocked, prevented and gained, divided by every card you used, pitched ones too.
   The Tutorial lost its Review as well: the Coach has already spoken during the game. In a practice match the Coach's switch is gone from the menu, as you asked: no coaching beyond the Tutorial.
 - **The clock at a ranked table (v9.32, 2026-12-26; ranked is not open yet)** — both players always have it and nobody can switch it off: 75 seconds for a turn, 45 to block, 30 for the rest, two candles of 45, and 15 minutes each. You see their rope burn on their side.

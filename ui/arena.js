@@ -57,6 +57,36 @@ function arenaFit(el){
    one per kind with a count past that, an ally with its life. Yours glow when the judge lets one act (an ally's or an aura's attack, an ability); a tap selects it, a hold
    opens it. The invisible zone anchor at the row's end is where a card flies to or from the side's piles (they live on the mat
    pages): the deck, the pitch, the graveyard, the arsenal. */
+/* THE BOUT (both life bars, the medallion) and THE MARKS (action points, resources, what the hero holds): the two strips over the rows, here since v9.34 */
+function Bout(p){
+  const [a, b] = p.m.bout, medal = p.m.medal, ta = K.useTick(a.life), tb = K.useTick(b.life), hn = p.m.opp.handN, th = K.useTick(hn);
+  const side = (s, cls, t) => html`
+    <div class=${"side " + cls + (s.prio ? " prio" : "")} data-b=${"bout-" + cls}>
+      <div class=${"por" + (s.turn ? " turn" : "")} style=${s.art ? "background-image:url(" + s.art + ")" + (cls === "opp" ? ";background-position:50% 14%" : "") : ""}>${p.onPor ? html`<i class="porhit" data-tap role="button" data-b=${"por-" + cls} aria-label=${cls === "you" ? "Your board" : "Their board"} aria-pressed=${p.page === cls} onClick=${p.onPor(cls)}></i>` : null}${s.marked ? html`<span class="mk" data-b=${"mark-" + cls} role="img" aria-label="Marked" title="Marked"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 0v5M8 11v5M0 8h5M11 8h5" stroke="currentColor" stroke-width="1.6"/></svg></span>` : null}</div>
+      <div class="col"><div class=${"bar" + (s.low ? " low" : "")}><i class="ghost" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i><i class="fill" style=${"transform:scaleX(" + s.frac.toFixed(3) + ")"}></i>${s.threat ? html`<i class="threat" data-b=${"threat-" + cls} style=${(cls === "opp" ? "right:" : "left:") + (s.threat.at * 100).toFixed(1) + "%;width:" + (s.threat.w * 100).toFixed(1) + "%"}></i>` : null}<i class="flash" style="opacity:0"></i></div><div class="nm">${s.name}</div></div>
+      ${cls === "opp" ? html`<div class="hcnt" data-b="opp-hn" role="img" aria-label=${"Their hand: " + hn + (hn === 1 ? " card" : " cards")} title="Cards in their hand"><b key=${th.k} class=${th.cls.trim()}>${hn}</b></div>` : null}
+      <div class=${"life" + (s.low ? " low" : "")} data-b="life"><span key=${t.k} class=${"lnum" + t.cls}>${s.life}</span><div class="pop" data-b="pop" style="opacity:0"></div>${p.m.clk ? html`<${root.DawnUIRope.Face} k=${p.m.clk} foe=${cls === "opp"}/>` : null}</div>
+    </div>`;
+  return html`<header class="bout" data-b="bout" data-tap role="button" aria-label="Open the life pad" onClick=${p.onPad}>
+    ${side(a, "you", ta)}
+    <div class="medal" data-b="medal" style=${medal.mine ? "" : "transform:rotateY(180deg)"}>
+      <div class="mface you"><em></em><b>${medal.n}</b><span>TURN</span></div>
+      <div class="mface opp"><em></em><b>${medal.n}</b><span>TURN</span></div></div>
+    ${side(b, "opp", tb)}
+  </header>`;
+}
+
+/* AP gems then resource coins, only when non-zero (SCREENS-TABLE 1 DEV-1); permanents sit at the right of the row */
+function Marks(p){
+  const h = p.h, t = K.useTick(h.coins), cs = h.ctrs || [], e = K.useTick(cs.reduce((a, q) => a + q.n, 0));
+  return html`${h.ap || h.coins || cs.length ? html`<div class="mk">
+    ${h.ap ? html`<div class="ap" data-b=${p.b} role="img" aria-label=${h.ap + (h.ap > 1 ? " action points" : " action point")}>${Array.from({length: h.ap}, () => html`<svg class="ico"><use href="#i-ap"/></svg>`)}</div>` : null}
+    ${h.coins ? html`<div key=${"c" + t.k} class=${"coins" + t.cls} data-b=${p.cb} role="img" aria-label=${h.coins + (h.coins > 1 ? " resources" : " resource")}>${Array.from({length: h.coins}, () => html`<span class="coin">1</span>`)}</div>` : null}
+    ${cs.length ? html`<div key=${"e" + e.k} class=${"hctrs" + e.cls} data-b=${p.eb}>${cs.map(q => html`<span key=${q.k} class="hctr" role="img" aria-label=${q.n + " " + q.k + (q.n > 1 ? " counters" : " counter")} title=${q.n + " " + q.k + (q.n > 1 ? " counters" : " counter")}><b>${q.n}</b>${q.k}</span>`)}</div>` : null}
+  </div>` : null}
+`;
+}
+
 /* THE MARKED CARD (J200, user 2026-12-22: "put it on the marked hero's board"): the pinned pool's own card, first in the row while the hero is
    marked. It fades in, and fades out when the hit takes it (CR 9.3.3), so the card just gone is kept here for the length of the fade.
    `muid`, never a uid: it is no game object, and nothing may fly to it, target it or count it. */
@@ -89,5 +119,5 @@ function Arena(p){
   </div>`;
 }
 
-return {Arena, ctrChips, MarkCard, held, arenaFit, markedCard};
+return {Arena, Bout, Marks, ctrChips, MarkCard, held, arenaFit, markedCard};
 });

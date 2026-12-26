@@ -240,15 +240,13 @@ function TableScreen(p){
     pad.current = Pad.empty([g.sides[me].hp, g.sides[1 - me].hp]);
     was.forEach(x => { pad.current = Pad.record(pad.current, x, me); jot(x); });
   }
-  /* TRY IT AGAIN (W4, ui/again.js): `p.again` = {d: the choice (ui/again.js `choiceOf`), home: the finished game it came from}; `at(rec)` seats a record apart
-     from the save slot, at this table's own pace and policy (the file comes with Look back, after this table was drawn) */
+  /* TRY IT AGAIN (W4, ui/again.js): `p.again` = {d: the choice (ui/again.js `choiceOf`), home: the finished game it came from}; `doors` (the file comes with
+     Look back, after this table was drawn) lead to it, to the replay and back, at this table's own pace and policy */
   const AG = root.DawnUIAgain, ag = ctx && ctx.kind === "again" && AG && p.again ? p.again : null, tr = useRef(null), bo = useState(false), both = bo[0], setBoth = bo[1];
   if(ag && !tr.current) tr.current = AG.track(ag.d);
-  const at = (r, ended) => root.DawnUISession.openLocal({query: {...(p.pace != null ? {pace: p.pace} : {}), ...(s.pick.search ? {} : {search: "0"})}, resume: r, apart: true, ended}, root);
-  const seatAt = to => { try { exit(to()); } catch(e){ exit({screen: "fail", why: String(e && e.message || e)}); } };
-  const tryAgain = (home, d) => seatAt(() => ({screen: "table", session: at(root.DawnUIAgain.cut(home.rec, d.i)), ctx: {kind: "again"}, again: {home, d}}));
-  const goBack = () => seatAt(() => { const h = ag.home, line = AG.triedLine(tr.current, ag.d, s.state(), names[1]);
-    return {screen: "table", session: at(h.rec, true), ctx: h.ctx, ended: {...h, at: ag.d.i, tries: {...h.tries, ...(line ? {[ag.d.i]: line} : {})}}}; });
+  const doors = () => root.DawnUIAgain.doors(exit, p.pace), tryAgain = (home, d) => doors().again(home, d);
+  const goBack = () => { const h = ag.home, line = AG.triedLine(tr.current, ag.d, s.state(), names[1]);
+    doors().back(h, {at: ag.d.i, turn: null, tries: {...h.tries, ...(line ? {[ag.d.i]: line} : {})}}); };
   useEffect(() => {
     if(!s) return;
     current = s; curPager = pager;
@@ -316,7 +314,7 @@ function TableScreen(p){
   const open = !!(ag && !tr.current.act && s.holder() === me);
   if(railOn && tut && coachOn && root.DawnSparring && s.holder() === me){ try { call = root.DawnSparring.explain(s.state(), me, {search: true}); } catch(e){ call = null; } }
   const clockLine = (p.ended && p.ended.clk) || (live.over && s.timer ? s.timer.line() : null);
-  const exit = to => { p.onExit(to); }, homeOf = res => ({ctx, rec: (p.ended && p.ended.rec) || s.replay(), res, over: live.over, conceded: conceded.current, clk: clockLine, saved: rec, pad: pad.current, tries: (p.ended && p.ended.tries) || {}});
+  const exit = to => { p.onExit(to); }, homeOf = res => ({ctx, rec: (p.ended && p.ended.rec) || s.replay(), res, over: live.over, conceded: conceded.current, clk: clockLine, saved: rec, steady: !s.pick.search, pad: pad.current, tries: (p.ended && p.ended.tries) || {}});
   /* HONEST LINK STATES. Over a server table: its own link failing (the table keeps the seat and sends what waits the moment it answers), or the
      seat/table gone for good. At a room: the guest's phone can dial the same code again (the host's phone is the table; if it is gone, the
      dial says so). Nothing here says "back" until the channel did. */
@@ -367,7 +365,7 @@ function TableScreen(p){
           onShare: t => { try { root.navigator.clipboard.writeText(t); } catch(e){} },
           onNext: ctx && ctx.kind === "camp" ? pk => exit({screen: "f4", mode: "hero", hero: pk.me, foe: pk.foe, kind: "ai", ctx: {kind: "camp", first: !!pk.first, from: ctx && ctx.from || null}, selFirst: !!pk.first, urlFirst: pk.first ? 0 : 1, fixedFoe: null, pre: null, seed: newSeed(), choice: null}) : null,
           onRematch: rematch, onLeave: () => exit({screen: "f1"})}}) : null}
-        look=${(tut || kind === "local") && s.replay && !ag ? {rec: (p.ended && p.ended.rec) || s.replay(), foe: names[1], ...(p.ended ? {res: p.ended.res, at: p.ended.at, tries: p.ended.tries} : {}), onTry: (d, res) => tryAgain(homeOf(res), d)} : null}
+        look=${(tut || kind === "local") && s.replay && !ag ? {rec: (p.ended && p.ended.rec) || s.replay(), foe: names[1], ...(p.ended ? {res: p.ended.res, at: p.ended.at, turn: p.ended.turn, tries: p.ended.tries} : {}), onTry: (d, res) => tryAgain(homeOf(res), d), onWatch: (t, res) => doors().watch(homeOf(res), t)} : null}
         guide=${kind === "local" && s.heroKeys && root.DawnUISession ? {foe: root.DawnUILoadout ? root.DawnUILoadout.foeName(s.heroKeys[1]) : s.heroKeys[1], text: root.DawnUISession.guideNote(root, s.heroKeys[0], s.heroKeys[1]), onSave: t => root.DawnUISession.setGuide(root, s.heroKeys[0], s.heroKeys[1], t)} : null}
         onRematch=${rematch} onNew=${() => exit({screen: "f3", mode: "foe", ctx: null, fixedFoe: null})} onLeave=${() => exit({screen: "f1"})} onAsk=${(tut || kind === "local") && !ag && !p.ended ? done => setUnclear(() => done) : null}/>` : null}
       ${live.over && unclear ? html`<${K.Menu} session=${s} view="ask" director=${dir()} onTold=${() => { told(); unclear(); }} onClose=${() => setUnclear(null)}/>` : null}
@@ -504,13 +502,17 @@ function App(){
     sit({hero: k, foe: tut ? k : s.foe === k || !cat.byKey(s.foe) ? cat.draw(k) : s.foe, peek: null, ...(tut ? {ctx: tutCtx(k)} : {})});
   };
 
+  /* a table (or the replay of one) hands over to the next screen: nothing of it stays behind */
+  const leave = to => nav({session: null, query: null, menu: false, net: null, ctx: null, fixedFoe: null, again: null, ended: null, replay: null, game: s.game + 1, ...to});
+
   let body;
   const waits = late && (s.hold || s.menu || s.rules || !EARLY.test(s.screen));
   if(waits) body = html`<${Dealing} onBack=${s.screen === "table" ? null : () => s.hold || s.menu || s.rules ? nav({hold: null, menu: false, rules: false}) : go("f1")}/>`;
   else if(!late && !whole() && !EARLY.test(s.screen)) body = html`<${Failed} why="Part of the game did not arrive. Check your connection, then try again."/>`;
   else switch(s.screen){
     case "table": body = html`<${TableScreen} key=${s.game} query=${s.query} session=${s.session}
-      ctx=${s.ctx} again=${s.again} ended=${s.ended} pace=${s.pace} onExit=${to => nav({session: null, query: null, menu: false, net: null, ctx: null, fixedFoe: null, again: null, ended: null, ...(to.screen === "table" ? {game: s.game + 1} : {}), ...to})}/>`; break;
+      ctx=${s.ctx} again=${s.again} ended=${s.ended} pace=${s.pace} onExit=${leave}/>`; break;
+    case "replay": body = html`<${root.DawnUIReplay.Screen} key=${s.game} ...${s.replay} pace=${s.pace} director=${D} onExit=${leave}/>`; break;
     case "fail": body = html`<div class="scr"><div class="frame"><div class="failbox"><b>The table could not be dealt.</b><p>${s.why}</p><button class="btn" data-tap data-b="back" onClick=${() => go("f1")}>Back to the title</button></div></div></div>`; break;
     case "c1": case "c2": case "c3": case "c4": case "c6": case "c7": case "c8": {
       const CV = root.DawnUICircuitView, CP = root.DawnUICircuitPlay, C = {c1: CV.C1, c2: CV.C2, c3: CV.C3, c4: CV.C4, c6: CP.C6, c7: CP.C7, c8: CP.C8}[s.screen];
@@ -625,7 +627,7 @@ function App(){
       body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => mate ? backTo(mate) : rejoin(back))} onCircuit=${() => go("c6")} onTrain=${tutorial} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})} onAbout=${() => go("about")}
         onGear=${() => nav({menu: true})} onFull=${() => nav({menu: "full"})}/>`; }
   }
-  if(s.screen === "table" && !waits) return body;
+  if(/^(table|replay)$/.test(s.screen) && !waits) return body;
   return html`<div class=${"stage fl" + (s.menu ? " mopen" : "")} data-screen=${s.screen}><${K.Sprite}/>${body}
     ${s.rules && !waits ? html`<${K.Rules} onTutorial=${tutorial} onClose=${() => nav({rules: false})}/>` : null}
     ${s.nameAsk ? html`<${K.NameAsk} initial=${s.who && s.who.name} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}

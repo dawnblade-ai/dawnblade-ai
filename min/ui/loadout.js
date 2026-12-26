@@ -145,10 +145,10 @@ return html`<div class=${"scr lo" +(two?" two":"")} data-b="loadout"><div class=
       <button class="lo-reset" data-tap data-b="lo-reset" disabled=${m.isDefault} onClick=${()=> setBoard(resetBoard(p.hero))}>Reset</button>
     </div>
     <div class="lo-body sc" data-b="lo-body">
-      ${two?html`<div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
+      ${two?html`${recSlot(recommended(p.hero,p.foe,tab),b=> setBoard(b),foeN,tab)}
+      <div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
       <textarea class="lo-note" data-b="lo-note" rows="3" maxlength=${GUIDE_MAX} placeholder=${"What wins this matchup? A note to yourself for the next game against " + foeN + "."}
-        aria-label=${"Your notes on " + foeN} value=${note} onInput=${e=> setNote(e.target.value)}></textarea>
-      ${recSlot(recommended(p.hero,p.foe,tab),b=> setBoard(b),foeN,tab)}`:null}
+        aria-label=${"Your notes on " + foeN} value=${note} onInput=${e=> setNote(e.target.value)}></textarea>`:null}
       <div class="lo-h"><span class="lab">Equipment</span><span class="lab">Tap to wear · hold to read</span></div>
       <div class="lo-gear" data-b="lo-gear">${m.gear.map(g=> html`<button class=${"lo-pc" +(g.on?" on":"")+(g.dead?" dead":"")} data-tap
           data-b=${"lo-gear-" + g.i} aria-label=${g.card?g.card.name:"?"} aria-pressed=${g.on?"true":"false"}

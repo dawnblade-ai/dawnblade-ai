@@ -19,6 +19,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIAgain=factory(root);
@@ -62,10 +63,11 @@ return S&&S.wallOf&&sd&&S.wallOf(sd)> 0?"Don't block any more":"Don't block";
 }
 
 
-function dealt(rec,env){
+function table(rec,env){
 env=env||root;
-return env.DawnUISession.deal({hero:rec.hero,foe:rec.foe,seed:String(rec.seed),first:rec.first===1?1:0,askPitch:rec.askPitch===true,board:rec.board||null},env).state;
+return env.DawnUISession.deal({hero:rec.hero,foe:rec.foe,seed:String(rec.seed),first:rec.first===1?1:0,askPitch:rec.askPitch===true,board:rec.board||null},env);
 }
+function dealt(rec,env){return table(rec,env).state;}
 
 
 function isChoice(g,x,env){
@@ -117,6 +119,18 @@ g=r.state;
 }
 return markOf(g);
 }catch(e){return null;}
+}
+
+
+
+function doors(exit,pace){
+var seat=function(h,rec,ended){return root.DawnUISession.openLocal({query:Object.assign({},pace !=null?{pace:pace}:{},h.steady?{search:"0"}:{}),resume:rec,apart:true,ended:ended},root);};
+var to=function(f){var x;try{x=f();}catch(e){x={screen:"fail",why:String(e&&e.message||e)};}exit(x);};
+return{
+again:function(home,d){to(function(){return{screen:"table",session:seat(home,cut(home.rec,d.i)),ctx:{kind:"again"},again:{home:home,d:d}};});},
+back:function(home,more){to(function(){return{screen:"table",session:seat(home,home.rec,true),ctx:home.ctx,ended:Object.assign({},home,more)};});},
+watch:function(home,turn){exit({screen:"replay",replay:{home:home,turn:turn}});}
+};
 }
 
 
@@ -215,5 +229,5 @@ return{cls:"ag7",cap:null,plate:html`<div class="agp" data-b="plate">${end(o.fir
 acts:{a:{label:"Try once more",onClick:o.onAgain},b:{label:"Leave",onClick:o.onLeave},c:{label:"Back to the result",onClick:o.onBack}}};
 }
 
-return{SEAT:SEAT,dealt:dealt,isChoice:isChoice,choiceOf:choiceOf,choices:choices,moveKey:moveKey,same:sameMove,sameIn:sameIn,passWords:passWords,cardOf:cardOf,Card:RvCard,Read:RvRead,cut:cut,untilOf:untilOf,markOf:markOf,firstMark:firstMark,track:track,moveOf:moveOf,ending:ending,changed:changed,triedLine:triedLine,asCall:asCall,Both:Both,kit:kit};
+return{SEAT:SEAT,table:table,dealt:dealt,doors:doors,isChoice:isChoice,choiceOf:choiceOf,choices:choices,moveKey:moveKey,same:sameMove,sameIn:sameIn,passWords:passWords,cardOf:cardOf,Card:RvCard,Read:RvRead,cut:cut,untilOf:untilOf,markOf:markOf,firstMark:firstMark,track:track,moveOf:moveOf,ending:ending,changed:changed,triedLine:triedLine,asCall:asCall,Both:Both,kit:kit};
 });

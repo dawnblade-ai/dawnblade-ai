@@ -84,7 +84,7 @@ function makePager(o){
   const step = (dir, how) => { const i = Math.max(0, Math.min(PAGES.length - 1, g.i + dir)); if(i !== g.i) go(PAGES[i], how); };
   /* ---- the finger ---- */
   const down = e => {
-    if(o.off() || (e.pointerType === "mouse" && e.button !== 0) || (e.target.closest && e.target.closest(".handrow"))) return;
+    if(o.off() || (e.pointerType === "mouse" && e.button !== 0) || (e.target.closest && e.target.closest(".handrow,.rp-line"))) return;
     let x0 = restX(g.i, W()); const held = !!g.anim;   /* a slide that was stopped is always settled by the lift, even one stopped on its last pixel: only `done` seals */
     if(g.anim){ x0 = nowX(); stop(); pose(x0); g.moving = false; }
     g.ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, x0, froze: held || x0 !== restX(g.i, W()), s: [[e.timeStamp, e.clientX]]};

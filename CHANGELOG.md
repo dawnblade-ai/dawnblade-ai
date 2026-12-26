@@ -1,3 +1,15 @@
+## v9.34 — The replay
+
+Watch a finished game again, on the real table.
+
+- **Replay** is the third tab of Look back, and **Watch it** is on every turn: that turn plays and stops where it ends.
+- **The bar at the bottom:** a turn back, a step back, play or pause, a step on, a turn on. Playing uses your own game speed, with the same cards, sounds and announcer.
+- **The life line is the slider.** It shows both players' life through the whole game: put your finger where it turned, and you are there.
+- **Their hand** is hidden at first, as it was for you. One tap shows every card they held, and what lay in their arsenal.
+- **Play from here** lights up wherever the next move was a choice of yours: the same cards and the same deck, play it another way. The way back is where you left.
+- Tap any card to read it: the replay waits. Nothing in a replay is saved or counted, and nothing can be played by accident.
+- On the Sideboard the recommended board now stands above your own notes, so on a small phone it shows with the whole first row of equipment. Found by Gemini (J273).
+
 ## v9.33 — Look back
 
 The first step of the new page after a game. The Coach no longer grades you.
