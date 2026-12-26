@@ -584,9 +584,6 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 /* R32 (J187; 375x548): on a short screen the tip's own line steps aside while Rule is open, and the quotes take its room (they showed 2 px) */
 @media (max-height:600px){.stage.fl.ov .tut-tip.ruled>p{display:none}}
 .tut-tip .rule{margin-top:8px;padding:8px 10px;border-left:3px solid var(--brass-lo);background:rgba(0,0,0,.2);font:var(--t-small);color:var(--ink-1)}
-/* T5a: the tutorial's review (ui/review.js): a button over the result's actions, and its sheet over the paper */
-.stage.fl .f7 .scrim.rvs{top:var(--out-t);z-index:calc(var(--z-menu) - 1)}
-.stage.fl .f7 .sheet.rvs{z-index:var(--z-menu);max-height:calc(var(--vh) - 40px)}
 .stage.fl .rvs .mb{padding:0 16px 16px}
 /* ONE ALPHA BADGE on a wide screen (R6, J59 "duplicate ALPHA badges"): the corner badge carries the version, the stamp is the phone's flourish */
 

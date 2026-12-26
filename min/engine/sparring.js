@@ -2596,6 +2596,13 @@ laHoldPlayEven:"Hold PLAY and end your turn. Playing it adds no extra damage ove
 laHoldSwing:"Hold SWING and end your turn. Swung now, it costs you more cards than it costs them to block, and your hand is worth more as blocks on their turn.",
 laBlock:"Block with this. Of every way to block, it leaves you best off over their turn and yours.",
 laTake:"Take the rest of this hit. Over their turn and yours, the cards you keep are worth more than the life they would save.",
+
+wallDone:"That is enough. Your blocks already stop this whole hit.",
+wallTake:"Take this hit. A card you block with is one card less for your own turn.",
+wallRest:"Take the rest of this hit. Another card in the way is one card less for your own turn.",
+wallGear:"Take this hit. Armour wears down when it blocks, so keep it for a bigger one.",
+wallNone:"Nothing you have left can block this hit.",
+wallZero:"This attack has no power, so there is nothing to stop.",
 pass:"Nothing you hold is worth playing right now."
 };
 const BY_TYPE={addPay:"addPayNo"};
@@ -2720,6 +2727,16 @@ function forAction(why,a){
 if(!why||!a||a.t==="play")return why;
 return why.replace(/^Play this now\./,"Do this now.").replace("holding the card","holding back");
 }
+
+
+function atWall(g,seat){
+if(g.step !=="defend"||g.turnPlayer===seat||!g.sides[seat])return null;
+const hit=(J.linkNow(g)||{}).power||(g.pend&&g.pend.total)||0,wall=wallNow(g.sides[seat],g,seat);
+if(hit <=0)return "wallZero";
+if(wall >=hit)return "wallDone";
+const may=(J.moves(g,seat)||[]).filter(m=> m&&m.t==="defend"),worn=x=>(g.sides[seat].gear||[]).some(e=> e&&e.uid===x.uid);
+return !may.length?"wallNone":may.every(worn)?"wallGear":wall > 0?"wallRest":"wallTake";
+}
 function explainNow(g,seat,o){
 NOTE={tags:[]};
 let a=null,n=null;
@@ -2806,6 +2823,7 @@ key=key==="laBoardFoe"?"laBoardFoeNamed":"laBoardFoeSpendNamed";}}
 if(!a||a.t==="pass"){if(n.rxPlan)key="wallRxPlan";}
 
 if(!a||a.t==="pass"){if(n.liveKeep)key="wallLiveKeep";}
+if(key==="pass")key=atWall(g,seat)||key;
 if(fill)return{action:a,key,why:forAction(CALL_WHY[key],a).replace(/GOCARD|GAIN|SWING|PLAY|DMG|KEPT|HOW|ZONE|BOARD|DEBUFF|RES/g,w=> fill[w]),line:lineOf(g,seat,a)};
 return{action:a,key,why:key?(CALL_WHY[key]?(key==="chargeColour"||key==="gateColour"?CALL_WHY[key].replace(/COLOUR/g,["","red","yellow","blue"][key==="gateColour"?J.gateColourWanted(g,seat):J.chargePitchWanted(g)]||"matching"):forAction(CALL_WHY[key],a)):null):null,line:key !=="laTake"?lineOf(g,seat,a):(wallOf(g.sides[seat])> 0?"Don't block any more":"Don't block")};
 }

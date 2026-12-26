@@ -381,7 +381,7 @@ const key=[state,ui.sel,ui.insp,ui.ref,ui.menu,RT.sl,root.DawnUIMat,ui.tgt,ui.or
 if(!RT.memo||RT.memo.key.some((x,i)=> x !==key[i])){
 const v0=root.DawnView.view(state,me),m0=model(v0,{...ctx,ui:{...ui,sl:RT.sl}});
 
-const coach=!s.networked;
+const coach=!!p.tutor;
 const asked=SH.sheetOf(v0,{seat:me,legal:L,coach});
 
 if(root.DawnUIMat&&root.DawnUIMat.model){

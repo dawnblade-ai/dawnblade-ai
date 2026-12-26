@@ -107,7 +107,7 @@ A5 changes the wire, as B4c may, so the two stand together.
 
 | # | step | the player gets | model · effort |
 |---|---|---|---|
-| **A1** | **The count** (`ui/tally.js`, pure) and the Stats and Cards tabs. The Review and the Coach leave (section 1); a turn's tap offers "Play from here" until A2 | the numbers, and no more grading | opus · high |
+| **A1** (shipped, v9.33) | **The count** (`ui/tally.js`, pure) and the Stats and Cards tabs. The Review and the Coach leave (section 1); a turn's tap offers "Play from here" until A2 | the numbers, and no more grading | opus · high |
 | **A2** | **The replay** (`ui/replay.js`): the table fed from the record, the bar, the life line as slider, their hand, Play from here | watch any game again | opus · high |
 | **A3** | **Highlights**, and Watch | the five moments worth seeing | opus · medium |
 | **A4** | **Games kept**: the last 30, opened from the Circuit's list of games, their stats saved beside them | last week's loss is still there | opus · medium |
@@ -122,6 +122,15 @@ things: it reads `ui/tally.js` afterwards, never a second copy.
 life lost equals the pad's, to the point. Then a sabotage of each term. The game in the mock is the fixture: Fai against Dash, seed 124.
 
 **Also true in the same release:** `docs/PLAYTEST.md` (the REGULAR lens, stops 9 and 10, the Coach's notes), `docs/TUTORIAL.md` 7, `docs/TESTER-JOB-AID.md`, `CLAUDE.md`.
+
+## 7b. As built (A1, v9.33)
+
+- **The count listens; it never reads the feed.** `engine/effects.js` has one ear, `TAP.fn`, off in every live game. At each place life moves or is kept from moving the
+  engine says so (`hear({k: "dmg" | "took" | "lose" | "debt" | "gain" | "stop" | "ally" …})`), and `judge.strike` says what an attack was worth against its wall.
+  `ui/tally.js` replays the record with the ear open. No state field, no wire change, no feed prose parsed: a word changed in the feed cannot change a number.
+- **`loose` is the count's own alarm:** life that moved with nobody saying so. It is 0 over a game of every hero (`test/tally.test.js`); if it is ever not, the page says that it cannot name some of it.
+- **For A2 (the replay):** `tally.count` keeps no states; `again.choices` keeps one per choice. The replay needs the state at every step: `again.dealt` + `judge.reduce`, as both do.
+- **For A3 (highlights):** each turn has `hits` (name, by, sent, through, blocked, prevented, past), `life`, `seat[2]`, and `at`, the player's first choice of it.
 
 ## 8. Not doing, and why
 

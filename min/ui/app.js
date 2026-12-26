@@ -213,11 +213,7 @@ const pr=useState(()=> tut&&!(s&&s.resumed)&&!TP.tutored(tutHero)),primer=pr[0],
 const tq=useRef(null),tmem=useRef({}),tk=useState(null),tipK=tk[0],setTipK=tk[1];
 if(tut&&!tq.current)tq.current=TP.queue({off:ctx.tips===false,hero:s.heroCard?s.heroCard(s.seat===1?1:0):null});
 
-
-
-const coachable=!!(s&&!s.networked&&!(ctx&&ctx.kind==="daily"));
-const cs=useState(()=> tut||K.store(K.K_COACH)==="1"||!!(p.query&&p.query.coach==="1")),coachOn=cs[0],setCoach=cs[1];
-const setCoachOn=on=>{setCoach(on);if(!tut)K.store(K.K_COACH,on?"1":"0");};
+const cs=useState(tut),coachOn=cs[0],setCoachOn=cs[1];
 
 
 const tt=useRef(null),covered=useRef(false);
@@ -314,11 +310,11 @@ const openPad=()=>{if(!live.over)setOver({menu:false,pad:true});};
 const concede=()=>{conceded.current=true;shut();s.submit({t:"concede"});};
 
 
-const railOn=coachable&&!primer&&!live.over&&!over.menu&&!over.pad;
+const railOn=(tut||ag)&&!primer&&!live.over&&!over.menu&&!over.pad;
 let call=null;
 
 const open=!!(ag&&!tr.current.act&&s.holder()===me);
-if(railOn&&coachOn&&!open&&root.DawnSparring&&s.holder()===me){try{call=root.DawnSparring.explain(s.state(),me,{search:true});}catch(e){call=null;}}
+if(railOn&&tut&&coachOn&&root.DawnSparring&&s.holder()===me){try{call=root.DawnSparring.explain(s.state(),me,{search:true});}catch(e){call=null;}}
 const clockLine=(p.ended&&p.ended.clk)||(live.over&&s.timer?s.timer.line():null);
 const exit=to=>{p.onExit(to);},homeOf=res=>({ctx,rec:(p.ended&&p.ended.rec)||s.replay(),res,over:live.over,conceded:conceded.current,clk:clockLine,saved:rec,pad:pad.current,tries:(p.ended&&p.ended.tries)||{}});
 
@@ -346,12 +342,12 @@ s.onRematch(x=>{if(x&&x.table)go();});
 s.askRematch().then(x=>{if(x&&x.state==="ready")go();},()=> setAsking(false));
 };
 return html`<div class=${"tablewrap" +(over.menu?" mopen":"")} style="display:contents">
-    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} point=${call&&call.action&&call.action.uid !=null?call.action.uid:null} coach=${railOn&&open?{call:AG.asCall(ag.d)}:call&&!tipK?{call,log:tut?()=> setOver({menu:"log",pad:false}):null}:null} pager=${pager} onPage=${(id,how)=> pageHistory(root,hist,id,how)} paused=${!!(over.menu||over.pad||live.over||dropped||linkBad||linkGone||(tut&&primer)||both)}/>
+    <${root.DawnUITable.Live} session=${s} tutor=${tut} director=${dir()} onMenu=${openMenu} onPad=${openPad} point=${call&&call.action&&call.action.uid !=null?call.action.uid:null} coach=${railOn&&open?{call:AG.asCall(ag.d)}:call&&!tipK?{call,log:tut?()=> setOver({menu:"log",pad:false}):null}:null} pager=${pager} onPage=${(id,how)=> pageHistory(root,hist,id,how)} paused=${!!(over.menu||over.pad||live.over||dropped||linkBad||linkGone||(tut&&primer)||both)}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
       ${tut&&primer?html`<${TP.Primer} name=${(K.catalog.byKey(tutHero)||{}).n||names[0]} cls=${(K.catalog.byKey(tutHero)||{}).cls||""} plan=${(TP.plan(tutHero)||{}).plan} mn=${(TP.plan(tutHero)||{}).mn} onStart=${()=>{setPrimer(false);s.start();}}/>`:null}
       ${tut&&!primer&&tipK&&!live.over&&!over.menu&&!over.pad?html`<${TP.TipCard} key=${tipK} k=${tipK} hero=${s.heroCard?s.heroCard(me):null} hand=${s.state().sides[me].hand} onDone=${()=>{tq.current.done();showTip(true);}} onOff=${()=>{tq.current.off();setTipK(null);}}/>`:null}
       ${over.menu&&!live.over?html`<${K.Menu} session=${s} director=${dir()} daily=${!!(ctx&&ctx.kind==="daily")} again=${ag?{back:goBack}:null} log=${log.current} view=${over.menu==="log"?"log":null}
-        coach=${coachable?{on:coachOn,set:setCoachOn}:null} tips=${tut?{off:()=>{tq.current.off();setTipK(null);}}:null} onClose=${shut} onConcede=${concede}/>`:null}
+        coach=${tut?{on:coachOn,set:setCoachOn}:null} tips=${tut?{off:()=>{tq.current.off();setTipK(null);}}:null} onClose=${shut} onConcede=${concede}/>`:null}
       ${over.pad&&!live.over?html`<${Pad.PadSheet} pad=${pad.current} names=${names} first=${first} turn=${turn} onClose=${shut}/>`:null}
       ${both&&!live.over?html`<${AG.Both} d=${ag.d} t=${tr.current} foe=${names[1]} first=${firstOf()} onOn=${()=>{telling.current=false;setBoth(false);}} onAgain=${()=> tryAgain(ag.home,ag.d)} onBack=${goBack}/>`:null}
       ${live.think&&!tipK&&!both&&!live.over&&!over.menu&&!over.pad?html`<${K.Thinking} name=${names[1]}/>`:null}
@@ -371,7 +367,7 @@ onPractice:()=> exit({screen:"f4",mode:"hero",seed:ctx.seed,urlFirst:ctx.first,h
 onShare:t=>{try{root.navigator.clipboard.writeText(t);}catch(e){}},
 onNext:ctx&&ctx.kind==="camp"?pk=> exit({screen:"f4",mode:"hero",hero:pk.me,foe:pk.foe,kind:"ai",ctx:{kind:"camp",first:!!pk.first,from:ctx&&ctx.from||null},selFirst:!!pk.first,urlFirst:pk.first?0:1,fixedFoe:null,pre:null,seed:newSeed(),choice:null}):null,
 onRematch:rematch,onLeave:()=> exit({screen:"f1"})}}):null}
-        review=${(tut||kind==="local")&&s.replay&&!ag?{rec:(p.ended&&p.ended.rec)||s.replay(),foe:names[1],...(p.ended?{res:p.ended.res,at:p.ended.at,tries:p.ended.tries}:{}),onTry:(d,res)=> tryAgain(homeOf(res),d)}:null}
+        look=${(tut||kind==="local")&&s.replay&&!ag?{rec:(p.ended&&p.ended.rec)||s.replay(),foe:names[1],...(p.ended?{res:p.ended.res,at:p.ended.at,tries:p.ended.tries}:{}),onTry:(d,res)=> tryAgain(homeOf(res),d)}:null}
         guide=${kind==="local"&&s.heroKeys&&root.DawnUISession?{foe:root.DawnUILoadout?root.DawnUILoadout.foeName(s.heroKeys[1]):s.heroKeys[1],text:root.DawnUISession.guideNote(root,s.heroKeys[0],s.heroKeys[1]),onSave:t=> root.DawnUISession.setGuide(root,s.heroKeys[0],s.heroKeys[1],t)}:null}
         onRematch=${rematch} onNew=${()=> exit({screen:"f3",mode:"foe",ctx:null,fixedFoe:null})} onLeave=${()=> exit({screen:"f1"})} onAsk=${(tut||kind==="local")&&!ag&&!p.ended?done=> setUnclear(()=> done):null}/>`:null}
       ${live.over&&unclear?html`<${K.Menu} session=${s} view="ask" director=${dir()} onTold=${()=>{told();unclear();}} onClose=${()=> setUnclear(null)}/>`:null}

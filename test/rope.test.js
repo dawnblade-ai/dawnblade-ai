@@ -4,8 +4,8 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const R = require("../tools/reports.js"); globalThis.self = globalThis; globalThis.DawnLocal = require("../engine/local.js");
 globalThis.DawnClock = globalThis.DawnClock || require("../engine/clock.js");
-const S = require("../ui/session.js"), RV = require("../ui/review.js"), ROPE = require("../ui/rope.js");
-const env = Object.assign(R.pageEnv(), {DawnUISession: S, DawnUIReview: RV, DawnUIRope: ROPE, DawnClock: globalThis.DawnClock});
+const S = require("../ui/session.js"), AG = require("../ui/again.js"), ROPE = require("../ui/rope.js");
+const env = Object.assign(R.pageEnv(), {DawnUISession: S, DawnUIAgain: AG, DawnUIRope: ROPE, DawnClock: globalThis.DawnClock});
 const J = env.DawnJudge, SP = env.DawnSparring, K = env.DawnClock, W = env.DawnWire, T = K.T;
 const KEYS = require("../tools/selfplay.js").W.HEROES.map(h => h.k);
 
@@ -56,12 +56,12 @@ test("the record of a timed game is the game: the plain reducer lands on the sam
   const f = K.foldLog(start, rec.actions.map(x => [x.s, x.a, x.n || 0, x.d || 0]), rec.clock);
   assert.equal(f.error, null); assert.deepEqual(f.clock.seats, s.timer.clock().seats);
   s.dispose();
-  /* the Review of a game lost on time: its last entry is the clock's, not a choice the player made */
+  /* Look back at a game lost on time: its last entry is the clock's, not a choice the player made */
   const q = sit(p, "bravo", "kayo", "b5-o2"); let had = 0; for(let n = 0; n < 900 && !q.s.state().over; n++){ had = J.moves(q.s.state(), 0).length; p.go(1); }
   assert.ok(had > 1, "the last decision had one answer: this proves nothing, pick another seed");
   const lost = q.s.replay(), last = lost.actions[lost.actions.length - 1]; q.s.dispose();
   assert.deepEqual([last.s, last.a.t], [0, "timeout"]);
-  const ms = RV.moments(lost, env); assert.ok(ms.length && ms.every(m => m.i < lost.actions.length - 1), "running out of time is read as a choice");
+  const ms = AG.choices(lost, env); assert.ok(ms.length && ms.every(m => m.i < lost.actions.length - 1), "running out of time is read as a choice");
 });
 
 test("a resumed game finds its clock where it stood, and says nothing twice; a record from before the clock opens untimed", t => {

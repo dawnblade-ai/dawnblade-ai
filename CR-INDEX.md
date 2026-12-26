@@ -954,79 +954,79 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.4** — index.html:6402, index.html:6425, index.html:6827  
 *no drill*
 
-**CR 7** — engine/effects.js:6115, index.html:5535  
+**CR 7** — engine/effects.js:6140, index.html:5535  
 *no drill*
 
-**CR 1.4.5** — engine/cards.js:105, engine/effects.js:760, engine/effects.js:1025, engine/effects.js:1340, engine/effects.js:1341, engine/effects.js:1345, engine/effects.js:2116, engine/effects.js:2858, engine/effects.js:4240, engine/effects.js:5228, engine/effects.js:5638, engine/effects.js:5799, engine/effects.js:8431, engine/effects.js:9139, engine/effects.js:9369, engine/game.js:262, engine/game.js:268, engine/judge.js:56, engine/judge.js:851, engine/judge.js:2303, engine/judge.js:3666, engine/judge.js:4210, engine/judge.js:4223, engine/judge.js:4302, engine/judge.js:4977, engine/judge.js:5348, engine/judge.js:5767, engine/judge.js:6324, engine/parser.js:1354, engine/parser.js:2887, engine/parser.js:11281, engine/prompts.js:817, engine/prompts.js:933, engine/prompts.js:1215, engine/prompts.js:1635, engine/sparring.js:166, engine/sparring.js:776, engine/sparring.js:1964, index.html:5386, index.html:6447, index.html:10370, index.html:10418, index.html:10686, index.html:10771  
+**CR 1.4.5** — engine/cards.js:105, engine/effects.js:772, engine/effects.js:1037, engine/effects.js:1359, engine/effects.js:1360, engine/effects.js:1364, engine/effects.js:2136, engine/effects.js:2880, engine/effects.js:4265, engine/effects.js:5253, engine/effects.js:5663, engine/effects.js:5824, engine/effects.js:8456, engine/effects.js:9164, engine/effects.js:9394, engine/game.js:262, engine/game.js:268, engine/judge.js:56, engine/judge.js:851, engine/judge.js:2303, engine/judge.js:3666, engine/judge.js:4211, engine/judge.js:4230, engine/judge.js:4309, engine/judge.js:4984, engine/judge.js:5355, engine/judge.js:5774, engine/judge.js:6331, engine/parser.js:1354, engine/parser.js:2887, engine/parser.js:11281, engine/prompts.js:817, engine/prompts.js:933, engine/prompts.js:1215, engine/prompts.js:1635, engine/sparring.js:166, engine/sparring.js:776, engine/sparring.js:1964, index.html:5386, index.html:6447, index.html:10370, index.html:10418, index.html:10686, index.html:10771  
 *drills:* test/allyseat.test.js:104, test/approx.test.js:2060, test/approx.test.js:2075, test/arakni.test.js:126, test/arakni.test.js:531, test/arakni.test.js:554, test/arakni.test.js:560, test/arcally.test.js:2, test/briar.test.js:206, test/briar.test.js:215, test/conditionals.test.js:22, test/conditionals.test.js:130, test/conditionals.test.js:202, test/cosmo.test.js:15, test/dorinthea.test.js:288, test/herohit.test.js:2, test/herohit.test.js:172, test/hitwatch.test.js:209, test/judge.test.js:487, test/judge.test.js:512, test/latarget.test.js:4, test/promptctl.test.js:252, test/promptctl.test.js:429, test/sparring.test.js:600, test/tabletarget.test.js:2, test/tabletarget.test.js:6, test/tabletarget.test.js:127, test/tabletarget.test.js:184, test/targetreq.test.js:22, test/targetreq.test.js:101, test/targets.test.js:1, test/targets.test.js:5, test/targets.test.js:82, test/targets.test.js:101
 
-**CR 7.5.5** — engine/actions.js:252, engine/effects.js:756, engine/effects.js:960, engine/effects.js:977, engine/effects.js:1048, engine/effects.js:1084, engine/effects.js:1104, engine/effects.js:1325, engine/effects.js:1331, engine/effects.js:6477, engine/effects.js:9135, engine/effects.js:9173, engine/effects.js:9232, engine/effects.js:9264, engine/effects.js:9289, engine/effects.js:9415, engine/effects.js:9591, engine/effects.js:9627, engine/effects.js:9684, engine/effects.js:9933, engine/judge.js:4311, engine/parser.js:1441, engine/parser.js:1671, engine/parser.js:6514, engine/parser.js:9393  
+**CR 7.5.5** — engine/actions.js:252, engine/effects.js:768, engine/effects.js:972, engine/effects.js:989, engine/effects.js:1060, engine/effects.js:1096, engine/effects.js:1116, engine/effects.js:1344, engine/effects.js:1350, engine/effects.js:6502, engine/effects.js:9160, engine/effects.js:9198, engine/effects.js:9257, engine/effects.js:9289, engine/effects.js:9314, engine/effects.js:9440, engine/effects.js:9616, engine/effects.js:9652, engine/effects.js:9709, engine/effects.js:9958, engine/judge.js:4318, engine/parser.js:1441, engine/parser.js:1671, engine/parser.js:6514, engine/parser.js:9393  
 *drills:* test/arakni.test.js:496, test/blaze.test.js:305, test/briar.test.js:154, test/censusfinds.test.js:81, test/charge.test.js:519, test/condgate.test.js:280, test/condgate.test.js:297, test/destroycost.test.js:245, test/dorinthea.test.js:411, test/draconic.test.js:268, test/drawthen.test.js:311, test/foreach.test.js:391, test/foreach.test.js:395, test/hitnext.test.js:193, test/hitwatch.test.js:239, test/hitwatch.test.js:248, test/huntsman.test.js:340, test/jab.test.js:331, test/linkout.test.js:48, test/markwear.test.js:59, test/markwear.test.js:131, test/runechant.test.js:236, test/thisway.test.js:154, test/thisway.test.js:238, test/waiting.test.js:21, test/waiting.test.js:207, test/ward.test.js:21, test/ward.test.js:93, test/ward.test.js:107, test/ward.test.js:164, test/ward.test.js:476, test/ward.test.js:591, test/ward.test.js:734, test/ward.test.js:1022, test/wreckhavoc.test.js:256
 
-**CR 5.3.5** — engine/effects.js:521, engine/effects.js:539, engine/effects.js:551, engine/effects.js:672, engine/effects.js:4939, engine/effects.js:5455, engine/effects.js:5529, engine/effects.js:5718, engine/effects.js:6854, engine/effects.js:6888, engine/effects.js:9707, engine/judge.js:54, engine/judge.js:4283, engine/judge.js:4324, engine/parser.js:2436, engine/parser.js:3271, engine/parser.js:6688, engine/parser.js:7261, engine/parser.js:7746  
+**CR 5.3.5** — engine/effects.js:533, engine/effects.js:551, engine/effects.js:563, engine/effects.js:684, engine/effects.js:4964, engine/effects.js:5480, engine/effects.js:5554, engine/effects.js:5743, engine/effects.js:6879, engine/effects.js:6913, engine/effects.js:9732, engine/judge.js:54, engine/judge.js:4290, engine/judge.js:4331, engine/parser.js:2436, engine/parser.js:3271, engine/parser.js:6688, engine/parser.js:7261, engine/parser.js:7746  
 *drills:* test/arakni.test.js:191, test/arenaability.test.js:92, test/arscycle.test.js:657, test/atktrigger.test.js:289, test/boltyn.test.js:173, test/boltyn.test.js:217, test/charge.test.js:476, test/charge.test.js:511, test/charge.test.js:552, test/choosediscard.test.js:148, test/colourgate.test.js:17, test/colourgate.test.js:131, test/compass.test.js:172, test/cosmo.test.js:340, test/cr8g.test.js:50, test/declsheet.test.js:80, test/destroycost.test.js:33, test/destroycost.test.js:262, test/destroycost.test.js:265, test/flyinghigh.test.js:278, test/flyinghigh.test.js:304, test/flyinghigh.test.js:381, test/gunroute.test.js:166, test/gunroute.test.js:209, test/judge.test.js:861, test/judge.test.js:882, test/keywordgate.test.js:27, test/keywordgate.test.js:233, test/latega.test.js:16, test/orbweaver.test.js:334, test/priority.test.js:977, test/priority.test.js:1022, test/priority.test.js:1034, test/reactions.test.js:77, test/reactions.test.js:96, test/reload.test.js:79, test/rxgaowner.test.js:12, test/rxgaowner.test.js:70, test/rxgaowner.test.js:92, test/split.test.js:219, test/steamline.test.js:147, test/stilettos.test.js:287, test/wpnstatic.test.js:120, test/wreckhavoc.test.js:365
 
-**CR 4.4.3d** — engine/effects.js:4532, engine/effects.js:4551, engine/effects.js:4577, engine/effects.js:4589, engine/effects.js:4610, engine/effects.js:4629, engine/effects.js:4831, engine/effects.js:4849, engine/effects.js:6823, engine/effects.js:7425, engine/effects.js:7674, engine/effects.js:10271, engine/effects.js:10463, engine/judge.js:1768, engine/judge.js:1897, engine/judge.js:2086, engine/judge.js:6741, engine/parser.js:6246, engine/parser.js:6522, engine/parser.js:9470, engine/parser.js:9748, engine/parser.js:11294, engine/prompts.js:716, index.html:5974, index.html:5997, index.html:6102, index.html:6593, index.html:6605, index.html:6614, index.html:7207  
+**CR 4.4.3d** — engine/effects.js:4557, engine/effects.js:4576, engine/effects.js:4602, engine/effects.js:4614, engine/effects.js:4635, engine/effects.js:4654, engine/effects.js:4856, engine/effects.js:4874, engine/effects.js:6848, engine/effects.js:7450, engine/effects.js:7699, engine/effects.js:10296, engine/effects.js:10488, engine/judge.js:1768, engine/judge.js:1897, engine/judge.js:2086, engine/judge.js:6748, engine/parser.js:6246, engine/parser.js:6522, engine/parser.js:9470, engine/parser.js:9748, engine/parser.js:11294, engine/prompts.js:716, index.html:5974, index.html:5997, index.html:6102, index.html:6593, index.html:6605, index.html:6614, index.html:7207  
 *drills:* test/allies.test.js:199, test/arenaability.test.js:175, test/arenaability.test.js:188, test/arenaability.test.js:201, test/bravo.test.js:234, test/dummydefence.test.js:82, test/gravy.test.js:270, test/jackbequick.test.js:122, test/judge.test.js:416, test/judge.test.js:421, test/judge.test.js:434, test/judge.test.js:439, test/judge.test.js:447, test/judge.test.js:473, test/judge.test.js:915, test/mirror.test.js:517, test/parser.test.js:333, test/parser.test.js:1848, test/priority.test.js:732, test/priority.test.js:737, test/priority.test.js:740, test/priority.test.js:750, test/sides.test.js:348, test/slicecensus.test.js:10, test/slicecensus.test.js:276, test/tapcount.test.js:24, test/tapcount.test.js:48, test/tapcount.test.js:57, test/tapped.test.js:68, test/tapped.test.js:319, test/tapped.test.js:329, test/turnwatch.test.js:35, test/ui-notices.test.js:138, test/waiting.test.js:26, test/waiting.test.js:219
 
-**CR 4.4.3e** — engine/actions.js:365, engine/effects.js:3771, engine/effects.js:7114, engine/effects.js:11185, engine/effects.js:12368, engine/effects.js:12375, engine/invariants.js:22, engine/invariants.js:342, engine/judge.js:1801, engine/judge.js:2055, engine/judge.js:2121, engine/judge.js:5063, engine/judge.js:5133, engine/judge.js:6611, engine/parser.js:5529, engine/parser.js:11638, engine/priority.js:381, index.html:5128, index.html:6625, index.html:6873, index.html:7116, index.html:10375  
+**CR 4.4.3e** — engine/actions.js:365, engine/effects.js:3796, engine/effects.js:7139, engine/effects.js:11210, engine/effects.js:12394, engine/effects.js:12401, engine/invariants.js:22, engine/invariants.js:342, engine/judge.js:1801, engine/judge.js:2055, engine/judge.js:2121, engine/judge.js:5070, engine/judge.js:5140, engine/judge.js:6618, engine/parser.js:5529, engine/parser.js:11638, engine/priority.js:381, index.html:5128, index.html:6625, index.html:6873, index.html:7116, index.html:10375  
 *drills:* test/actcost.test.js:18, test/actcost.test.js:145, test/actions.test.js:239, test/approx.test.js:432, test/arenaability.test.js:120, test/asinstant.test.js:15, test/asinstant.test.js:158, test/cosmo.test.js:240, test/defwall.test.js:21, test/defwall.test.js:391, test/defwall.test.js:398, test/hitnext.test.js:280, test/invariants.test.js:125, test/judge.test.js:478, test/keycensus.test.js:24, test/keycensus.test.js:214, test/lyath.test.js:256, test/mirror.test.js:567, test/nextturn.test.js:309, test/nextturn.test.js:324, test/playatspeed.test.js:12, test/playatspeed.test.js:56, test/playatspeed.test.js:189, test/priority.test.js:458, test/priority.test.js:462, test/priority.test.js:716, test/priority.test.js:725, test/priority.test.js:750, test/routeap.test.js:12, test/slicecensus.test.js:83, test/stir.test.js:240, test/turnwatch.test.js:31, test/turnwatch.test.js:32, test/ward.test.js:499
 
-**CR 8.1.6** — engine/advisor.js:211, engine/effects.js:6854, engine/judge.js:55, engine/judge.js:1726, engine/judge.js:1790, engine/judge.js:2041, engine/judge.js:2178, engine/judge.js:2205, engine/judge.js:3415, engine/parser.js:5527, engine/parser.js:9955, engine/parser.js:10883, engine/parser.js:10889, engine/parser.js:10992, engine/parser.js:10995, engine/types.js:366, index.html:5229, index.html:5242, index.html:5413, index.html:5812, index.html:5877, index.html:6728, index.html:7273, index.html:7375  
+**CR 8.1.6** — engine/advisor.js:211, engine/effects.js:6879, engine/judge.js:55, engine/judge.js:1726, engine/judge.js:1790, engine/judge.js:2041, engine/judge.js:2178, engine/judge.js:2205, engine/judge.js:3415, engine/parser.js:5527, engine/parser.js:9955, engine/parser.js:10883, engine/parser.js:10889, engine/parser.js:10992, engine/parser.js:10995, engine/types.js:366, index.html:5229, index.html:5242, index.html:5413, index.html:5812, index.html:5877, index.html:6728, index.html:7273, index.html:7375  
 *drills:* test/abdecl.test.js:277, test/arenaability.test.js:80, test/arenaability.test.js:434, test/arenaability.test.js:441, test/asinstant.test.js:13, test/asinstant.test.js:161, test/asinstant.test.js:227, test/asinstant.test.js:282, test/asinstant.test.js:357, test/blaze.test.js:211, test/blaze.test.js:232, test/fealty.test.js:81, test/gate.test.js:136, test/handability.test.js:82, test/iceeternal.test.js:240, test/judge.test.js:841, test/judge.test.js:854, test/keycensus.test.js:274, test/markfirst.test.js:55, test/mirror.test.js:309, test/mirror.test.js:312, test/mirror.test.js:413, test/parser.test.js:1878, test/parser.test.js:1898, test/parser.test.js:1966, test/playatspeed.test.js:188, test/priority.test.js:581, test/priority.test.js:977, test/priority.test.js:991, test/priority.test.js:1000, test/routeap.test.js:56, test/runechants.test.js:172, test/rxability.test.js:417, test/split.test.js:196, test/split.test.js:383, test/stir.test.js:204
 
-**CR 4.4.3c** — engine/actions.js:362, engine/effects.js:3794, engine/effects.js:10363, engine/effects.js:10598, engine/effects.js:11184, engine/effects.js:12472, engine/judge.js:1036, engine/judge.js:1229, engine/judge.js:4839, engine/judge.js:6561, engine/judge.js:6797, engine/parser.js:1539, engine/parser.js:8798, engine/sides.js:105, engine/sparring.js:1728, engine/view.js:278, engine/wire.js:375, engine/wire.js:377, index.html:6581, index.html:10358, index.html:11627  
+**CR 4.4.3c** — engine/actions.js:362, engine/effects.js:3819, engine/effects.js:10388, engine/effects.js:10623, engine/effects.js:11209, engine/effects.js:12498, engine/judge.js:1036, engine/judge.js:1229, engine/judge.js:4846, engine/judge.js:6568, engine/judge.js:6804, engine/parser.js:1539, engine/parser.js:8798, engine/sides.js:105, engine/sparring.js:1728, engine/view.js:278, engine/wire.js:375, engine/wire.js:377, index.html:6581, index.html:10358, index.html:11627  
 *drills:* test/actions.test.js:237, test/chi.test.js:108, test/counters.test.js:376, test/cr-census.test.js:69, test/judge.test.js:1113, test/known.test.js:104, test/pitchorder.test.js:2, test/pitchorder.test.js:74, test/pitchorder.test.js:119, test/sides.test.js:407, test/turnwatch.test.js:34, test/ui-mat.test.js:168, test/ui-table.test.js:322, test/view.test.js:400
 
-**CR 7.3.2** — engine/actions.js:17, engine/actions.js:140, engine/advisor.js:116, engine/clock.js:123, engine/judge.js:47, engine/judge.js:1125, engine/judge.js:1495, engine/judge.js:3939, engine/judge.js:4143, engine/judge.js:6394, engine/judge.js:6410, engine/lobby.js:31, engine/net.js:43, engine/priority.js:236, engine/priority.js:282, engine/priority.js:438, engine/sparring.js:567, engine/sparring.js:1734, engine/sparring.js:2150, engine/types.js:296, index.html:5042, index.html:6915  
+**CR 7.3.2** — engine/actions.js:17, engine/actions.js:140, engine/advisor.js:116, engine/clock.js:125, engine/judge.js:47, engine/judge.js:1125, engine/judge.js:1495, engine/judge.js:3940, engine/judge.js:4144, engine/judge.js:6401, engine/judge.js:6417, engine/lobby.js:31, engine/net.js:43, engine/priority.js:236, engine/priority.js:282, engine/priority.js:438, engine/sparring.js:567, engine/sparring.js:1734, engine/sparring.js:2150, engine/types.js:296, index.html:5042, index.html:6915  
 *drills:* test/actions.test.js:109, test/advisor.test.js:137, test/defreaction.test.js:135, test/judge.test.js:697, test/lobby.test.js:4, test/net.test.js:196, test/priority.test.js:115, test/priority.test.js:156, test/priority.test.js:605, test/priority.test.js:864, test/serverforfeit.test.js:83
 
-**CR 7.3.2b** — engine/actions.js:149, engine/actions.js:287, engine/effects.js:11501, engine/game.js:39, engine/invariants.js:20, engine/invariants.js:387, engine/invariants.js:401, engine/judge.js:1532, engine/judge.js:1534, engine/judge.js:4146, engine/sparring.js:666, index.html:4493, index.html:6928, index.html:7021, index.html:7026  
+**CR 7.3.2b** — engine/actions.js:149, engine/actions.js:287, engine/effects.js:11526, engine/game.js:39, engine/invariants.js:20, engine/invariants.js:387, engine/invariants.js:401, engine/judge.js:1532, engine/judge.js:1534, engine/judge.js:4147, engine/sparring.js:666, index.html:4493, index.html:6928, index.html:7021, index.html:7026  
 *drills:* test/actions.test.js:122, test/approx.test.js:455, test/approx.test.js:3063, test/defcap.test.js:277, test/defcap.test.js:287, test/defcap.test.js:375, test/defenddoor.test.js:9, test/defenddoor.test.js:71, test/defenderzone.test.js:12, test/invariants.test.js:141, test/invariants.test.js:142, test/judge.test.js:980, test/judge.test.js:993, test/judge.test.js:1044
 
-**CR 4.5.3** — engine/effects.js:7485, engine/judge.js:4441, engine/judge.js:6755, engine/judge.js:6780, engine/sides.js:79, engine/wire.js:125, index.html:6684, index.html:6688  
+**CR 4.5.3** — engine/effects.js:7510, engine/judge.js:4448, engine/judge.js:6762, engine/judge.js:6787, engine/sides.js:79, engine/wire.js:125, index.html:6684, index.html:6688  
 *drills:* test/aiseat.test.js:86, test/approx.test.js:1917, test/approx.test.js:1934, test/arspay.test.js:9, test/judge.test.js:372, test/judge.test.js:1434, test/judge.test.js:1440, test/judge.test.js:1445, test/judge.test.js:1463, test/judge.test.js:1467, test/sides.test.js:381, test/sides.test.js:463, test/sides.test.js:474, test/sides.test.js:480, test/stalemate.test.js:8, test/table.test.js:227, test/tournament.test.js:105
 
-**CR 4.3.4** — engine/judge.js:1609, engine/judge.js:1624, engine/judge.js:3783, engine/judge.js:4763, engine/judge.js:6209, engine/priority.js:122, engine/priority.js:161, engine/priority.js:451, engine/sparring.js:1860, index.html:5317, index.html:6814, index.html:6823, index.html:7859, index.html:11323  
+**CR 4.3.4** — engine/judge.js:1609, engine/judge.js:1624, engine/judge.js:3783, engine/judge.js:4770, engine/judge.js:6216, engine/priority.js:122, engine/priority.js:161, engine/priority.js:451, engine/sparring.js:1860, index.html:5317, index.html:6814, index.html:6823, index.html:7859, index.html:11323  
 *drills:* test/arena.test.js:169, test/judge.test.js:162, test/judge.test.js:176, test/judge.test.js:566, test/judge.test.js:623, test/judge.test.js:628, test/judge.test.js:642, test/judge.test.js:648, test/judge.test.js:660, test/judge.test.js:1148, test/pitchorder.test.js:40, test/priority.test.js:220, test/priority.test.js:285, test/priority.test.js:577, test/priority.test.js:589, test/suspense.test.js:121
 
-**CR 4.4.4** — engine/effects.js:1692, engine/effects.js:4991, engine/effects.js:9599, engine/effects.js:9642, engine/effects.js:11667, engine/effects.js:12579, engine/judge.js:3511, engine/judge.js:4646, engine/judge.js:6625, engine/judge.js:6656, engine/parser.js:9707, engine/parser.js:11181, engine/sides.js:98, engine/sides.js:130  
+**CR 4.4.4** — engine/effects.js:1712, engine/effects.js:5016, engine/effects.js:9624, engine/effects.js:9667, engine/effects.js:11692, engine/effects.js:12605, engine/judge.js:3511, engine/judge.js:4653, engine/judge.js:6632, engine/judge.js:6663, engine/parser.js:9707, engine/parser.js:11181, engine/sides.js:98, engine/sides.js:130  
 *drills:* test/actgate.test.js:94, test/compass.test.js:241, test/cosmo.test.js:326, test/dorinthea.test.js:360, test/judge.test.js:344, test/judge.test.js:404, test/mirror.test.js:276, test/nextturn.test.js:10, test/sides.test.js:318, test/soulbanish.test.js:90, test/turnwatch.test.js:27
 
-**CR 4.4.1** — engine/effects.js:3777, engine/effects.js:11147, engine/invariants.js:368, engine/invariants.js:372, engine/judge.js:1231, engine/judge.js:6419, engine/judge.js:6524, engine/priority.js:168, engine/priority.js:363, engine/priority.js:474, index.html:6404  
+**CR 4.4.1** — engine/effects.js:3802, engine/effects.js:11172, engine/invariants.js:368, engine/invariants.js:372, engine/judge.js:1231, engine/judge.js:6426, engine/judge.js:6531, engine/priority.js:168, engine/priority.js:363, engine/priority.js:474, index.html:6404  
 *drills:* test/approx.test.js:1215, test/approx.test.js:1864, test/endpay.test.js:86, test/invariants.test.js:187, test/priority.test.js:44, test/priority.test.js:537, test/priority.test.js:543, test/priority.test.js:628, test/turnwatch.test.js:23
 
-**CR 8.1.1** — engine/effects.js:6854, engine/effects.js:6891, engine/judge.js:1790, engine/judge.js:2041, engine/judge.js:2205, engine/parser.js:9955, engine/parser.js:10992, engine/parser.js:10993, engine/parser.js:11006, engine/parser.js:11619, engine/types.js:366  
+**CR 8.1.1** — engine/effects.js:6879, engine/effects.js:6916, engine/judge.js:1790, engine/judge.js:2041, engine/judge.js:2205, engine/parser.js:9955, engine/parser.js:10992, engine/parser.js:10993, engine/parser.js:11006, engine/parser.js:11619, engine/types.js:366  
 *drills:* test/arenaability.test.js:433, test/arenaability.test.js:439, test/cosmo.test.js:184, test/dichotomy.test.js:398, test/judge.test.js:859, test/keycensus.test.js:278, test/mirror.test.js:312, test/mirror.test.js:380, test/parser.test.js:1878, test/parser.test.js:1891, test/playatspeed.test.js:70, test/priority.test.js:977, test/priority.test.js:1004, test/priority.test.js:1028, test/priority.test.js:1071, test/rxability.test.js:197, test/split.test.js:196
 
 **CR 7.3.3** — engine/advisor.js:117, engine/judge.js:46, engine/judge.js:1126, engine/net.js:44, engine/priority.js:234, index.html:197, index.html:5415, index.html:10938, index.html:10957  
 *drills:* test/actions.test.js:109, test/arenaability.test.js:416, test/arenaability.test.js:424, test/drx.test.js:332, test/judge.test.js:691, test/mirror.test.js:396, test/net.test.js:196, test/priority.test.js:116, test/priority.test.js:120, test/priority.test.js:154, test/tablerail.test.js:115
 
-**CR 8.1.3a** — engine/advisor.js:225, engine/advisor.js:234, engine/effects.js:12808, engine/judge.js:1545, engine/judge.js:6177, engine/parser.js:8921, engine/parser.js:10883, engine/parser.js:10886, engine/sparring.js:707, engine/types.js:296, index.html:5050, index.html:5834, index.html:6909, index.html:7309, index.html:7370  
+**CR 8.1.3a** — engine/advisor.js:225, engine/advisor.js:234, engine/effects.js:12834, engine/judge.js:1545, engine/judge.js:6184, engine/parser.js:8921, engine/parser.js:10883, engine/parser.js:10886, engine/sparring.js:707, engine/types.js:296, index.html:5050, index.html:5834, index.html:6909, index.html:7309, index.html:7370  
 *drills:* test/defreaction.test.js:152, test/journey.test.js:387, test/journey.test.js:403, test/journey.test.js:411, test/judge.test.js:830, test/judge.test.js:959, test/parser.test.js:1941, test/parser.test.js:1961, test/priority.test.js:1097, test/priority.test.js:1102, test/priority.test.js:1119
 
-**CR 4.2.2** — engine/actions.js:215, engine/effects.js:12711, engine/judge.js:328, engine/judge.js:3797, engine/judge.js:3852, engine/judge.js:5876, engine/judge.js:6211, engine/priority.js:46, engine/priority.js:94, engine/priority.js:128, engine/priority.js:245, engine/priority.js:342, index.html:10672  
+**CR 4.2.2** — engine/actions.js:215, engine/effects.js:12737, engine/judge.js:328, engine/judge.js:3797, engine/judge.js:3852, engine/judge.js:5883, engine/judge.js:6218, engine/priority.js:46, engine/priority.js:94, engine/priority.js:128, engine/priority.js:245, engine/priority.js:342, index.html:10672  
 *drills:* test/judge.test.js:569, test/judge.test.js:604, test/priority.test.js:225, test/priority.test.js:241, test/priority.test.js:256, test/rxlayer.test.js:10, test/rxlayer.test.js:168, test/rxlayer.test.js:177, test/sparring.test.js:731, test/tablestack.test.js:6
 
-**CR 4.3.2** — engine/actions.js:104, engine/actions.js:372, engine/judge.js:1097, engine/judge.js:6736, engine/parser.js:5529, engine/priority.js:367, engine/priority.js:388, engine/sides.js:372, index.html:6769, index.html:6867, index.html:7206  
+**CR 4.3.2** — engine/actions.js:104, engine/actions.js:372, engine/judge.js:1097, engine/judge.js:6743, engine/parser.js:5529, engine/priority.js:367, engine/priority.js:388, engine/sides.js:372, index.html:6769, index.html:6867, index.html:7206  
 *drills:* test/actions.test.js:91, test/actions.test.js:245, test/approx.test.js:2801, test/asinstant.test.js:15, test/judge.test.js:672, test/mirror.test.js:271, test/mirror.test.js:564, test/priority.test.js:34, test/priority.test.js:454, test/priority.test.js:757, test/turnwatch.test.js:30
 
-**CR 7.2** — engine/effects.js:6285, engine/effects.js:11548, engine/judge.js:6369, engine/parser.js:151, engine/parser.js:1211, engine/parser.js:8999, engine/priority.js:276, index.html:5539  
+**CR 7.2** — engine/effects.js:6310, engine/effects.js:11573, engine/judge.js:6376, engine/parser.js:151, engine/parser.js:1211, engine/parser.js:8999, engine/priority.js:276, index.html:5539  
 *drills:* test/costtax.test.js:70, test/decksearch.test.js:178, test/decksearch.test.js:369, test/declsheet.test.js:4, test/declsheet.test.js:72, test/onatk.test.js:2, test/onatk.test.js:19, test/onatk.test.js:241, test/priority.test.js:151, test/runechants.test.js:262, test/spellvoidx.test.js:55
 
-**CR 4.4.3f** — engine/actions.js:367, engine/judge.js:6621, engine/judge.js:6640, index.html:6560, index.html:6641, index.html:6667, index.html:6680, index.html:6860, index.html:7045, index.html:7133  
+**CR 4.4.3f** — engine/actions.js:367, engine/judge.js:6628, engine/judge.js:6647, index.html:6560, index.html:6641, index.html:6667, index.html:6680, index.html:6860, index.html:7045, index.html:7133  
 *drills:* test/actions.test.js:244, test/judge.test.js:334, test/judge.test.js:339, test/judge.test.js:353, test/judge.test.js:365, test/judge.test.js:367, test/judge.test.js:372, test/judge.test.js:1136, test/priority.test.js:725, test/turnwatch.test.js:36, test/turnwatch.test.js:37
 
-**CR 7.3.2a** — engine/game.js:283, engine/game.js:344, engine/judge.js:1507, engine/judge.js:1521, engine/judge.js:4224, engine/parser.js:10971, engine/prompts.js:1644, engine/sparring.js:791, engine/sparring.js:1220, index.html:10689  
+**CR 7.3.2a** — engine/game.js:283, engine/game.js:344, engine/judge.js:1507, engine/judge.js:1521, engine/judge.js:4231, engine/parser.js:10971, engine/prompts.js:1644, engine/sparring.js:791, engine/sparring.js:1220, index.html:10689  
 *drills:* test/judge.test.js:494, test/judge.test.js:524, test/sparring.test.js:612, test/targets.test.js:11, test/targets.test.js:76, test/targets.test.js:77
 
-**CR 4.1.8a** — engine/effects.js:6059, engine/effects.js:8327, engine/effects.js:8399, engine/effects.js:9385, engine/effects.js:9420, engine/effects.js:11154, engine/effects.js:11733, engine/effects.js:12495, engine/judge.js:6498  
+**CR 4.1.8a** — engine/effects.js:6084, engine/effects.js:8352, engine/effects.js:8424, engine/effects.js:9410, engine/effects.js:9445, engine/effects.js:11179, engine/effects.js:11758, engine/effects.js:12521, engine/judge.js:6505  
 *drills:* test/approx.test.js:734, test/approx.test.js:822, test/endphase.test.js:7, test/endphase.test.js:257, test/endphase.test.js:263
 
-**CR 4.2.1** — engine/effects.js:11248, engine/invariants.js:368, engine/invariants.js:372, engine/judge.js:6681, engine/judge.js:6689, engine/priority.js:79, engine/priority.js:168, engine/priority.js:363, engine/sides.js:394, index.html:7211  
+**CR 4.2.1** — engine/effects.js:11273, engine/invariants.js:368, engine/invariants.js:372, engine/judge.js:6688, engine/judge.js:6696, engine/priority.js:79, engine/priority.js:168, engine/priority.js:363, engine/sides.js:394, index.html:7211  
 *drills:* test/approx.test.js:1881, test/approx.test.js:1891, test/approx.test.js:1914, test/invariants.test.js:187, test/priority.test.js:22, test/turnwatch.test.js:23
 
-**CR 4.4.3** — engine/actions.js:356, engine/judge.js:6464, index.html:6405, index.html:6746  
+**CR 4.4.3** — engine/actions.js:356, engine/judge.js:6471, index.html:6405, index.html:6746  
 *drills:* test/actions.test.js:229, test/actor.test.js:102, test/judge.test.js:331, test/mirror.test.js:322, test/priority.test.js:686, test/priority.test.js:697, test/priority.test.js:707, test/priority.test.js:712, test/view.test.js:143
 
 **CR 4.4.3a** — engine/game.js:289, engine/game.js:427, engine/judge.js:56, engine/sparring.js:1222, index.html:6445, index.html:6492, index.html:6840, index.html:10690  
@@ -1035,52 +1035,52 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.4.5a** — engine/cards.js:108, engine/game.js:271, engine/game.js:317, engine/judge.js:1943, engine/judge.js:2306, engine/judge.js:2318  
 *drills:* test/judge.test.js:488, test/judge.test.js:761, test/loader.test.js:34, test/loader.test.js:299, test/tabletarget.test.js:85, test/targets.test.js:7, test/targets.test.js:36, test/types.test.js:358, test/types.test.js:404
 
-**CR 8.1.2a** — engine/advisor.js:126, engine/advisor.js:225, engine/advisor.js:234, engine/effects.js:6548, engine/effects.js:6639, engine/parser.js:10883, engine/parser.js:10884, index.html:5050, index.html:5167, index.html:5832, index.html:7309, index.html:7370  
+**CR 8.1.2a** — engine/advisor.js:126, engine/advisor.js:225, engine/advisor.js:234, engine/effects.js:6573, engine/effects.js:6664, engine/parser.js:10883, engine/parser.js:10884, index.html:5050, index.html:5167, index.html:5832, index.html:7309, index.html:7370  
 *drills:* test/advisor.test.js:150, test/journey.test.js:387, test/judge.test.js:948, test/parser.test.js:1941, test/parser.test.js:1963, test/priority.test.js:1097, test/priority.test.js:1102, test/priority.test.js:1119
 
-**CR 1.8.8** — engine/effects.js:784, engine/judge.js:5464, engine/judge.js:5714, engine/parser.js:5832, engine/parser.js:8717, engine/parser.js:10391, engine/parser.js:11455, engine/parser.js:11465, index.html:5373  
+**CR 1.8.8** — engine/effects.js:796, engine/judge.js:5471, engine/judge.js:5721, engine/parser.js:5832, engine/parser.js:8717, engine/parser.js:10391, engine/parser.js:11455, engine/parser.js:11465, index.html:5373  
 *drills:* test/approx.test.js:3027, test/boardcost.test.js:6, test/crindex.test.js:102, test/fxcensus.test.js:85, test/runechants.test.js:14, test/split.test.js:488, test/split.test.js:493, test/traverse.test.js:186
 
-**CR 7.7** — engine/effects.js:11945, engine/invariants.js:293, engine/invariants.js:406, engine/invariants.js:418, engine/invariants.js:439, engine/invariants.js:457, engine/invariants.js:473, engine/judge.js:4339, engine/priority.js:66, engine/priority.js:306  
+**CR 7.7** — engine/effects.js:11970, engine/invariants.js:293, engine/invariants.js:406, engine/invariants.js:418, engine/invariants.js:439, engine/invariants.js:457, engine/invariants.js:473, engine/judge.js:4346, engine/priority.js:66, engine/priority.js:306  
 *drills:* test/invariants.test.js:160, test/invariants.test.js:164, test/judge.test.js:1267, test/priority.test.js:347
 
 **CR 7.7.1** — engine/actions.js:196, engine/announce.js:405, engine/invariants.js:374, engine/invariants.js:379, engine/judge.js:1125, engine/judge.js:3771, engine/priority.js:25, engine/priority.js:97, engine/priority.js:307, engine/priority.js:487  
 *drills:* test/actions.test.js:170, test/announce.test.js:342, test/priority.test.js:173, test/priority.test.js:349, test/priority.test.js:364
 
-**CR 7.3.4** — engine/judge.js:3898, engine/judge.js:6209, engine/judge.js:6407, engine/priority.js:45, engine/priority.js:114, engine/sparring.js:570  
+**CR 7.3.4** — engine/judge.js:3898, engine/judge.js:6216, engine/judge.js:6414, engine/priority.js:45, engine/priority.js:114, engine/sparring.js:570  
 *drills:* test/judge.test.js:566, test/judge.test.js:607, test/judge.test.js:1211, test/priority.test.js:117, test/priority.test.js:148, test/priority.test.js:161, test/priority.test.js:216, test/priority.test.js:251
 
-**CR 7.3** — engine/effects.js:13004, engine/invariants.js:474, engine/invariants.js:481, engine/judge.js:3818, engine/priority.js:280, engine/priority.js:437  
+**CR 7.3** — engine/effects.js:13030, engine/invariants.js:474, engine/invariants.js:481, engine/judge.js:3818, engine/priority.js:280, engine/priority.js:437  
 *drills:* test/phasebar.test.js:51, test/priority.test.js:600, test/shred.test.js:411
 
-**CR 1.8.3b** — engine/effects.js:11027, engine/effects.js:13107, engine/parser.js:6410, engine/prompts.js:726, engine/prompts.js:1058  
+**CR 1.8.3b** — engine/effects.js:11052, engine/effects.js:13133, engine/parser.js:6410, engine/prompts.js:726, engine/prompts.js:1058  
 *drills:* test/crindex.test.js:85, test/huntsman.test.js:99, test/huntsman.test.js:105, test/jab.test.js:315, test/speccensus.test.js:333
 
-**CR 7.6.4** — engine/judge.js:6209, engine/priority.js:45, engine/priority.js:116, engine/priority.js:350  
+**CR 7.6.4** — engine/judge.js:6216, engine/priority.js:45, engine/priority.js:116, engine/priority.js:350  
 *drills:* test/judge.test.js:566, test/priority.test.js:148, test/priority.test.js:171, test/priority.test.js:188, test/priority.test.js:218, test/priority.test.js:251
 
-**CR 8.5.10** — engine/effects.js:307, engine/parser.js:4024, engine/view.js:15  
+**CR 8.5.10** — engine/effects.js:319, engine/parser.js:4024, engine/view.js:15  
 *drills:* test/crindex.test.js:79, test/intimidateop.test.js:7, test/intimidateop.test.js:42, test/ui-mat.test.js:155, test/view.test.js:96
 
-**CR 3.0.9** — engine/invariants.js:230, engine/invariants.js:258, engine/judge.js:4611, engine/parser.js:11135  
+**CR 3.0.9** — engine/invariants.js:230, engine/invariants.js:258, engine/judge.js:4618, engine/parser.js:11135  
 *drills:* test/arsenalsrc.test.js:4, test/arsenalsrc.test.js:32, test/crindex.test.js:93, test/ctrreset.test.js:4, test/ctrreset.test.js:94
 
 **CR 4.3.3** — engine/priority.js:80, engine/priority.js:362, engine/sides.js:395, index.html:7215  
 *drills:* test/priority.test.js:29, test/priority.test.js:494, test/turnwatch.test.js:29
 
-**CR 5.1.4a** — engine/effects.js:2872, engine/effects.js:12940, engine/effects.js:12944  
+**CR 5.1.4a** — engine/effects.js:2894, engine/effects.js:12966, engine/effects.js:12970  
 *drills:* test/abdecl.test.js:13, test/notarget.test.js:17, test/targetreq.test.js:11
 
-**CR 4.4.3b** — engine/advisor.js:113, engine/judge.js:6417, engine/priority.js:473, engine/sparring.js:1712, index.html:6450, index.html:6842  
+**CR 4.4.3b** — engine/advisor.js:113, engine/judge.js:6424, engine/priority.js:473, engine/sparring.js:1712, index.html:6450, index.html:6842  
 *drills:* test/advisor.test.js:160, test/priority.test.js:536, test/walkinmyshoes.test.js:194
 
-**CR 7.1.2** — engine/judge.js:5875, index.html:10672  
+**CR 7.1.2** — engine/judge.js:5882, index.html:10672  
 *drills:* test/approx.test.js:493, test/crindex.test.js:229, test/tablestack.test.js:4
 
-**CR 8.3.49** — engine/effects.js:4311, engine/judge.js:1426, engine/judge.js:5461, engine/parser.js:1823, engine/parser.js:5840, engine/parser.js:10377  
+**CR 8.3.49** — engine/effects.js:4336, engine/judge.js:1426, engine/judge.js:5468, engine/parser.js:1823, engine/parser.js:5840, engine/parser.js:10377  
 *drills:* test/crindex.test.js:100, test/runechants.test.js:19, test/usurp.test.js:5
 
-**CR 8.5.12b** — engine/effects.js:3134, engine/effects.js:12316, engine/parser.js:2526  
+**CR 8.5.12b** — engine/effects.js:3157, engine/effects.js:12341, engine/parser.js:2526  
 *drills:* test/anchors.test.js:149, test/crindex.test.js:81, test/loselife.test.js:8, test/loselife.test.js:30
 
 **CR 1.0.2** — engine/advisor.js:199, engine/judge.js:1539, engine/parser.js:10967  
@@ -1089,16 +1089,16 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.2** — index.html:6755, index.html:7141, index.html:7211  
 *drills:* test/priority.test.js:11, test/priority.test.js:758, test/priority.test.js:762
 
-**CR 1.4.3d** — engine/effects.js:8969, engine/effects.js:8969, engine/judge.js:6265  
+**CR 1.4.3d** — engine/effects.js:8994, engine/effects.js:8994, engine/judge.js:6272  
 *drills:* test/approx.test.js:486, test/approx.test.js:904, test/cr1.test.js:9, test/cr1.test.js:179
 
 **CR 3.0.4d** — engine/view.js:17, engine/view.js:127  
 *drills:* test/crindex.test.js:91, test/view.test.js:83, test/view.test.js:85
 
-**CR 4.4.2** — engine/effects.js:11712, engine/judge.js:6484, index.html:6458  
+**CR 4.4.2** — engine/effects.js:11737, engine/judge.js:6491, index.html:6458  
 *drills:* test/endphase.test.js:1, test/endphase.test.js:84, test/endphase.test.js:145, test/endphase.test.js:183
 
-**CR 7.3.2d** — engine/effects.js:1548, engine/effects.js:4701, engine/judge.js:208, engine/prompts.js:82, engine/prompts.js:1122  
+**CR 7.3.2d** — engine/effects.js:1568, engine/effects.js:4726, engine/judge.js:208, engine/prompts.js:82, engine/prompts.js:1122  
 *drills:* test/declclose.test.js:11, test/declclose.test.js:138
 
 **CR 7.5** — engine/judge.js:3813, engine/judge.js:3893, engine/priority.js:290  
@@ -1107,58 +1107,58 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 7.6.3a** — engine/actions.js:167, engine/priority.js:31, engine/priority.js:241, engine/priority.js:302, engine/priority.js:485  
 *drills:* test/actions.test.js:135, test/priority.test.js:508, test/priority.test.js:515
 
-**CR 7.7.4** — engine/actions.js:215, engine/judge.js:3797, engine/judge.js:6211, engine/priority.js:46, engine/priority.js:128  
+**CR 7.7.4** — engine/actions.js:215, engine/judge.js:3797, engine/judge.js:6218, engine/priority.js:46, engine/priority.js:128  
 *drills:* test/judge.test.js:569, test/priority.test.js:225
 
-**CR 8.3.11** — engine/effects.js:12313, engine/judge.js:5508, engine/judge.js:6514, engine/parser.js:1830, engine/parser.js:10427  
+**CR 8.3.11** — engine/effects.js:12338, engine/judge.js:5515, engine/judge.js:6521, engine/parser.js:1830, engine/parser.js:10427  
 *drills:* test/blooddebt.test.js:5, test/crindex.test.js:98
 
-**CR 8.5.60a** — engine/build.js:583, engine/effects.js:3062, engine/effects.js:12584, engine/effects.js:12607  
+**CR 8.5.60a** — engine/build.js:583, engine/effects.js:3084, engine/effects.js:12610, engine/effects.js:12633  
 *drills:* test/crindex.test.js:106, test/traverse.test.js:20, test/traverse.test.js:217
 
-**CR 1.15.3** — engine/invariants.js:230, engine/judge.js:4611  
+**CR 1.15.3** — engine/invariants.js:230, engine/judge.js:4618  
 *drills:* test/crindex.test.js:93, test/ctrclock.test.js:349, test/ctrreset.test.js:9, test/ctrreset.test.js:94
 
 **CR 1.3.3** — engine/types.js:386, engine/types.js:387  
 *drills:* test/approx.test.js:1475, test/cr1.test.js:133, test/cr1.test.js:142, test/cr1.test.js:146, test/cr1.test.js:152
 
-**CR 3.0.4b** — engine/effects.js:7994, engine/parser.js:3377, engine/view.js:12  
+**CR 3.0.4b** — engine/effects.js:8019, engine/parser.js:3377, engine/view.js:12  
 *drills:* test/crindex.test.js:90, test/view.test.js:56, test/view.test.js:57
 
-**CR 4.5.3a** — engine/judge.js:4417, engine/judge.js:6387  
+**CR 4.5.3a** — engine/judge.js:4424, engine/judge.js:6394  
 *drills:* test/dbr.test.js:8, test/dbr.test.js:35, test/lifefloor.test.js:10
 
-**CR 5.1.5** — engine/effects.js:12940, engine/effects.js:12946  
+**CR 5.1.5** — engine/effects.js:12966, engine/effects.js:12972  
 *drills:* test/notarget.test.js:17, test/targetreq.test.js:13
 
-**CR 6.2.3d** — engine/effects.js:5816  
+**CR 6.2.3d** — engine/effects.js:5841  
 *drills:* test/arakni.test.js:101, test/arakni.test.js:176, test/crindex.test.js:83, test/markfirst.test.js:62
 
-**CR 6.4.10a** — engine/effects.js:992, engine/effects.js:1015  
+**CR 6.4.10a** — engine/effects.js:1004, engine/effects.js:1027  
 *drills:* test/conditionals.test.js:26, test/conditionals.test.js:178, test/conditionals.test.js:211, test/crindex.test.js:104
 
 **CR 7.0.1** — engine/priority.js:21, engine/priority.js:65  
 *drills:* test/actions.test.js:142, test/actions.test.js:156, test/priority.test.js:143, test/priority.test.js:503
 
-**CR 7.6.3** — engine/effects.js:9952, engine/priority.js:290, engine/priority.js:483  
+**CR 7.6.3** — engine/effects.js:9977, engine/priority.js:290, engine/priority.js:483  
 *drills:* test/effects.test.js:100, test/priority.test.js:507, test/priority.test.js:509
 
 **CR 8.2.16b** — engine/parser.js:599, engine/parser.js:5103, engine/prompts.js:1274, engine/types.js:96  
 *drills:* test/crindex.test.js:111, test/figment.test.js:4, test/figment.test.js:5
 
-**CR 8.5.20** — engine/effects.js:208  
+**CR 8.5.20** — engine/effects.js:220  
 *drills:* test/approx.test.js:321, test/cr8d.test.js:10, test/cr8d.test.js:27, test/cr8d.test.js:45, test/crindex.test.js:215
 
-**CR 9.3.1** — engine/effects.js:3476, index.html:2528  
+**CR 9.3.1** — engine/effects.js:3500, index.html:2528  
 *drills:* test/approx.test.js:2587, test/cr5.test.js:118, test/stilettos.test.js:469, test/ui-table.test.js:629
 
-**CR 1.10.2** — engine/judge.js:4425, engine/judge.js:4778  
+**CR 1.10.2** — engine/judge.js:4432, engine/judge.js:4785  
 *drills:* test/cr1c.test.js:99, test/dbr.test.js:7, test/dbr.test.js:49
 
-**CR 1.10.2a** — engine/judge.js:4427, engine/judge.js:4780  
+**CR 1.10.2a** — engine/judge.js:4434, engine/judge.js:4787  
 *drills:* test/cr1c.test.js:99, test/dbr.test.js:35, test/dbr.test.js:49
 
-**CR 2.5.3e** — engine/judge.js:4414, index.html:4671  
+**CR 2.5.3e** — engine/judge.js:4421, index.html:4671  
 *drills:* test/crindex.test.js:127, test/lifefloor.test.js:4, test/lifefloor.test.js:27
 
 **CR 3.0.4a** — engine/view.js:10  
@@ -1167,19 +1167,19 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 3.0.4c** — engine/view.js:13  
 *drills:* test/crindex.test.js:90, test/view.test.js:94, test/view.test.js:97
 
-**CR 5.1.10** — engine/judge.js:5989  
+**CR 5.1.10** — engine/judge.js:5996  
 *drills:* test/crindex.test.js:120, test/heldprice.test.js:14
 
-**CR 5.1.2** — engine/announce.js:7, engine/judge.js:5925  
+**CR 5.1.2** — engine/announce.js:7, engine/judge.js:5932  
 *drills:* test/announce.test.js:181, test/announce.test.js:186, test/crindex.test.js:124
 
-**CR 5.1.6** — engine/judge.js:5987  
+**CR 5.1.6** — engine/judge.js:5994  
 *drills:* test/crindex.test.js:120, test/heldprice.test.js:13
 
-**CR 6.2.3c** — engine/effects.js:5812, engine/effects.js:8958  
+**CR 6.2.3c** — engine/effects.js:5837, engine/effects.js:8983  
 *drills:* test/arakni.test.js:101, test/crindex.test.js:83
 
-**CR 7.7.7** — engine/judge.js:6289, engine/priority.js:309, engine/priority.js:353  
+**CR 7.7.7** — engine/judge.js:6296, engine/priority.js:309, engine/priority.js:353  
 *drills:* test/priority.test.js:175, test/priority.test.js:177, test/priority.test.js:370
 
 **CR 8.2.16** — engine/types.js:96  
@@ -1191,34 +1191,34 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.3.4b** — engine/judge.js:2265, index.html:5114  
 *drills:* test/crindex.test.js:77, test/defcap.test.js:384
 
-**CR 8.5.19** — engine/effects.js:7546  
+**CR 8.5.19** — engine/effects.js:7571  
 *drills:* test/approx.test.js:320, test/approx.test.js:1703, test/cr8d.test.js:45, test/crindex.test.js:211, test/decksearch.test.js:267
 
-**CR 8.5.25** — engine/effects.js:12510  
+**CR 8.5.25** — engine/effects.js:12536  
 *drills:* test/approx.test.js:324, test/cr8f.test.js:32, test/cr8f.test.js:45, test/crindex.test.js:221
 
-**CR 8.5.34** — engine/effects.js:3014  
+**CR 8.5.34** — engine/effects.js:3036  
 *drills:* test/approx.test.js:322, test/cr8e.test.js:69, test/cr8e.test.js:71, test/crindex.test.js:218
 
-**CR 8.5.43** — engine/effects.js:1444, engine/parser.js:3638, engine/parser.js:5818  
+**CR 8.5.43** — engine/effects.js:1464, engine/parser.js:3638, engine/parser.js:5818  
 *drills:* test/figment.test.js:4, test/figment.test.js:8
 
-**CR 8.5.52** — engine/effects.js:12519  
+**CR 8.5.52** — engine/effects.js:12545  
 *drills:* test/approx.test.js:324, test/cr8f.test.js:32, test/cr8f.test.js:63, test/crindex.test.js:221
 
 **CR 8.5.58** — engine/parser.js:3764  
 *drills:* test/approx.test.js:322, test/cr8e.test.js:159, test/cr8e.test.js:161, test/crindex.test.js:218
 
-**CR 8.5.60** — engine/effects.js:3061, engine/effects.js:12605  
+**CR 8.5.60** — engine/effects.js:3083, engine/effects.js:12631  
 *drills:* test/anchors.test.js:153, test/crindex.test.js:106, test/traverse.test.js:18
 
-**CR 9.1.3** — engine/build.js:587, engine/effects.js:1447  
+**CR 9.1.3** — engine/build.js:587, engine/effects.js:1467  
 *drills:* test/decks.test.js:152, test/figment.test.js:4, test/figment.test.js:10
 
-**CR 9.1.3b** — engine/effects.js:1450, engine/game.js:411, engine/invariants.js:210, engine/parser.js:11155  
+**CR 9.1.3b** — engine/effects.js:1470, engine/game.js:411, engine/invariants.js:210, engine/parser.js:11155  
 *drills:* test/figment.test.js:4, test/figment.test.js:119
 
-**CR 1.12.1a** — engine/effects.js:10231, engine/judge.js:4968  
+**CR 1.12.1a** — engine/effects.js:10256, engine/judge.js:4975  
 *drills:* test/iceeternal.test.js:117, test/lyath.test.js:69, test/walkinmyshoes.test.js:98
 
 **CR 1.14.3b** — engine/parser.js:8878  
@@ -1230,7 +1230,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.1.10** — engine/judge.js:1020  
 *drills:* test/cr4.test.js:35, test/cr4.test.js:47, test/cr4.test.js:49, test/cr4.test.js:51
 
-**CR 4.2.3** — engine/judge.js:6736  
+**CR 4.2.3** — engine/judge.js:6743  
 *drills:* test/cr4.test.js:109, test/cr4.test.js:123, test/turnwatch.test.js:22, test/turnwatch.test.js:28
 
 **CR 4.3** — index.html:6772, index.html:6880, index.html:7217  
@@ -1239,34 +1239,34 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.5.3c** — engine/local.js:216, index.html:10952  
 *drills:* test/airecord.test.js:41
 
-**CR 5.1.7** — engine/judge.js:5988  
+**CR 5.1.7** — engine/judge.js:5995  
 *drills:* test/crindex.test.js:120
 
-**CR 5.2.2b** — engine/effects.js:2871, engine/judge.js:160  
+**CR 5.2.2b** — engine/effects.js:2893, engine/judge.js:160  
 *drills:* test/abdecl.test.js:12
 
 **CR 5.3.4d** — engine/parser.js:9940  
 *drills:* test/approx.test.js:1386, test/cr5.test.js:10, test/cr5.test.js:99
 
-**CR 5.4.2** — engine/effects.js:5807  
+**CR 5.4.2** — engine/effects.js:5832  
 *drills:* test/arakni.test.js:100, test/crindex.test.js:83
 
 **CR 7.1** — engine/priority.js:38, engine/priority.js:245  
 *drills:* test/priority.test.js:298, test/priority.test.js:304
 
-**CR 7.2.2c** — engine/effects.js:4251, engine/judge.js:6280  
+**CR 7.2.2c** — engine/effects.js:4276, engine/judge.js:6287  
 *drills:* test/spectra.test.js:10, test/spectra.test.js:110
 
-**CR 7.2.3b** — engine/effects.js:1000, engine/parser.js:1671  
+**CR 7.2.3b** — engine/effects.js:1012, engine/parser.js:1671  
 *drills:* test/conditionals.test.js:23, test/crindex.test.js:104
 
 **CR 7.4** — engine/priority.js:221, engine/priority.js:290  
 *drills:* test/priority.test.js:164, test/ui-reach.test.js:11
 
-**CR 7.5.2b** — engine/judge.js:4190  
+**CR 7.5.2b** — engine/judge.js:4191  
 *drills:* test/cr7.test.js:8, test/cr7.test.js:120, test/cr7.test.js:122
 
-**CR 7.7.6** — engine/judge.js:4385  
+**CR 7.7.6** — engine/judge.js:4392  
 *drills:* test/declclose.test.js:17, test/declclose.test.js:77, test/declclose.test.js:79
 
 **CR 8.2.6a** — engine/parser.js:10656  
@@ -1278,19 +1278,19 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.3.14** — engine/game.js:313, engine/parser.js:2158  
 *drills:* test/spectra.test.js:4
 
-**CR 8.5.1** — engine/effects.js:2056  
+**CR 8.5.1** — engine/effects.js:2076  
 *drills:* test/approx.test.js:320, test/approx.test.js:1703, test/cr8c.test.js:29, test/crindex.test.js:211
 
-**CR 8.5.10a** — engine/effects.js:311  
+**CR 8.5.10a** — engine/effects.js:323  
 *drills:* test/crindex.test.js:79, test/intimidateop.test.js:9, test/intimidateop.test.js:46
 
-**CR 8.5.31** — engine/effects.js:1602  
+**CR 8.5.31** — engine/effects.js:1622  
 *drills:* test/approx.test.js:321, test/crindex.test.js:215, test/paytoll.test.js:130
 
-**CR 8.5.41b** — engine/effects.js:2478, engine/game.js:128  
+**CR 8.5.41b** — engine/effects.js:2500, engine/game.js:128  
 *drills:* test/cr8f.test.js:12, test/cr8f.test.js:108
 
-**CR 8.5.45b** — engine/effects.js:8102  
+**CR 8.5.45b** — engine/effects.js:8127  
 *drills:* test/clash.test.js:177, test/cr8e.test.js:10, test/cr8e.test.js:50
 
 **CR 1.11.3** — engine/priority.js:176  
@@ -1302,16 +1302,16 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.3.2c** — engine/types.js:69, engine/types.js:72  
 *drills:* test/cr1.test.js:103, test/cr1.test.js:106
 
-**CR 1.8.5** — engine/effects.js:2873  
+**CR 1.8.5** — engine/effects.js:2895  
 *drills:* test/abdecl.test.js:14
 
-**CR 1.8.9** — engine/effects.js:2874  
+**CR 1.8.9** — engine/effects.js:2896  
 *drills:* test/abdecl.test.js:15
 
 **CR 2.14.1a** — engine/types.js:245  
 *drills:* test/cr1.test.js:103, test/cr2b.test.js:79, test/cr2b.test.js:122
 
-**CR 2.5.3c** — engine/effects.js:12622  
+**CR 2.5.3c** — engine/effects.js:12648  
 *drills:* test/approx.test.js:3100, test/traverse.test.js:27
 
 **CR 3.0.1** — engine/invariants.js:43  
@@ -1332,28 +1332,28 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 3.6.2** — engine/invariants.js:432, engine/priority.js:270  
 *drills:* test/cr3b.test.js:162
 
-**CR 4.5.1** — engine/judge.js:1222, engine/judge.js:4421  
+**CR 4.5.1** — engine/judge.js:1222, engine/judge.js:4428  
 *drills:* test/cr4.test.js:127, test/cr4.test.js:134
 
 **CR 5.1.1** — engine/announce.js:7  
 *drills:* test/announce.test.js:181, test/announce.test.js:186, test/crindex.test.js:124
 
-**CR 5.3.4b** — engine/effects.js:2876  
+**CR 5.3.4b** — engine/effects.js:2898  
 *drills:* test/abdecl.test.js:17
 
-**CR 6.2.2d** — engine/effects.js:5823  
+**CR 6.2.2d** — engine/effects.js:5848  
 *drills:* test/arakni.test.js:102, test/crindex.test.js:83
 
-**CR 6.2.3** — engine/effects.js:5811  
+**CR 6.2.3** — engine/effects.js:5836  
 *drills:* test/arakni.test.js:101, test/crindex.test.js:83
 
 **CR 7.4.2c** — engine/parser.js:11591  
 *drills:* test/crindex.test.js:77, test/defcap.test.js:388
 
-**CR 7.5.2** — engine/judge.js:4188  
+**CR 7.5.2** — engine/judge.js:4189  
 *drills:* test/cr7.test.js:86, test/crindex.test.js:251
 
-**CR 7.6** — engine/judge.js:4323, engine/priority.js:300  
+**CR 7.6** — engine/judge.js:4330, engine/priority.js:300  
 *drills:* test/priority.test.js:304
 
 **CR 7.6.2** — engine/priority.js:30, engine/priority.js:301  
@@ -1365,28 +1365,28 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.2.8d** — engine/judge.js:1516, engine/priority.js:228  
 *drills:* test/cr8a.test.js:210
 
-**CR 8.3.14b** — engine/effects.js:1427, engine/judge.js:6116, engine/judge.js:6284  
+**CR 8.3.14b** — engine/effects.js:1447, engine/judge.js:6123, engine/judge.js:6291  
 *drills:* test/approx.test.js:3077
 
-**CR 8.3.1c** — engine/judge.js:1680, engine/judge.js:6276  
+**CR 8.3.1c** — engine/judge.js:1680, engine/judge.js:6283  
 *drills:* test/cr8b.test.js:90
 
 **CR 8.3.4** — engine/parser.js:11587  
 *drills:* test/crindex.test.js:77, test/defcap.test.js:388
 
-**CR 8.5.10b** — engine/effects.js:3147  
+**CR 8.5.10b** — engine/effects.js:3171  
 *drills:* test/crindex.test.js:79, test/intimidateop.test.js:11
 
-**CR 8.5.12a** — engine/effects.js:3132  
+**CR 8.5.12a** — engine/effects.js:3155  
 *drills:* test/crindex.test.js:81, test/loselife.test.js:7
 
 **CR 8.5.41c** — engine/game.js:130  
 *drills:* test/cr8f.test.js:12, test/cr8f.test.js:108
 
-**CR 8.5.51a** — engine/effects.js:2844  
+**CR 8.5.51a** — engine/effects.js:2866  
 *drills:* test/cr8f.test.js:10, test/cr8f.test.js:165
 
-**CR 9.1.2c** — engine/effects.js:12615  
+**CR 9.1.2c** — engine/effects.js:12641  
 *drills:* test/traverse.test.js:26, test/traverse.test.js:159
 
 **CR 1.11.2** — engine/priority.js:174  
@@ -1419,7 +1419,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.15.2** — engine/game.js:599  
 *drills:* test/chi.test.js:211, test/cosmo.test.js:337
 
-**CR 1.2.1** — engine/effects.js:2511, engine/types.js:69  
+**CR 1.2.1** — engine/effects.js:2533, engine/types.js:69  
 *drills:* test/cr1.test.js:133
 
 **CR 1.3** — engine/cards.js:281  
@@ -1428,13 +1428,13 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.3.3a** — engine/game.js:497  
 *drills:* test/cr1.test.js:133, test/cr1.test.js:153
 
-**CR 1.4.3a** — engine/effects.js:8969, engine/judge.js:6264  
+**CR 1.4.3a** — engine/effects.js:8994, engine/judge.js:6271  
 *drills:* test/cr1.test.js:179
 
 **CR 1.7.3a** — engine/parser.js:5055  
 *drills:* test/cr1b.test.js:93, test/handability.test.js:68
 
-**CR 1.8.4** — engine/effects.js:9079  
+**CR 1.8.4** — engine/effects.js:9104  
 *drills:* test/latecond.test.js:103, test/latecond.test.js:115
 
 **CR 2.11.6b** — engine/parser.js:4475  
@@ -1443,7 +1443,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 2.15.6a** — engine/types.js:83  
 *drills:* test/cr2b.test.js:79
 
-**CR 2.5.3f** — engine/judge.js:4417  
+**CR 2.5.3f** — engine/judge.js:4424  
 *drills:* test/crindex.test.js:127, test/lifefloor.test.js:10
 
 **CR 2.5.3g** — engine/game.js:383  
@@ -1452,7 +1452,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 2.7.3** — engine/parser.js:8301  
 *drills:* test/cr2a.test.js:77, test/cr2a.test.js:139
 
-**CR 2.9.2** — engine/cards.js:198, engine/effects.js:8096  
+**CR 2.9.2** — engine/cards.js:198, engine/effects.js:8121  
 *drills:* test/cr2b.test.js:47
 
 **CR 3.0.2** — engine/invariants.js:45  
@@ -1470,7 +1470,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 3.14.2** — engine/invariants.js:446  
 *drills:* test/cr3c.test.js:133
 
-**CR 3.15.4** — engine/judge.js:6019  
+**CR 3.15.4** — engine/judge.js:6026  
 *drills:* test/cr3c.test.js:147
 
 **CR 3.3.1** — engine/invariants.js:56  
@@ -1503,10 +1503,10 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.1.3** — engine/judge.js:1017  
 *drills:* test/cr4.test.js:35, test/cr4.test.js:42
 
-**CR 4.1.4b** — engine/lobby.js:308  
+**CR 4.1.4b** — engine/lobby.js:309  
 *drills:* test/lobby.test.js:313
 
-**CR 4.1.5** — engine/lobby.js:308  
+**CR 4.1.5** — engine/lobby.js:309  
 *drills:* test/lobby.test.js:313
 
 **CR 4.1.6** — engine/judge.js:1018  
@@ -1515,46 +1515,46 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.1.8c** — engine/judge.js:1019  
 *drills:* test/cr4.test.js:59, test/cr4.test.js:73
 
-**CR 4.5.2a** — engine/judge.js:4422  
+**CR 4.5.2a** — engine/judge.js:4429  
 *drills:* test/cr4.test.js:127, test/cr4.test.js:131
 
 **CR 5.3.1** — engine/announce.js:376  
 *drills:* test/announce.test.js:351, test/crindex.test.js:134
 
-**CR 5.3.6b** — engine/judge.js:6179  
+**CR 5.3.6b** — engine/judge.js:6186  
 *drills:* test/cr5.test.js:48, test/cr5.test.js:50
 
-**CR 6.3.3** — engine/effects.js:10220  
+**CR 6.3.3** — engine/effects.js:10245  
 *drills:* test/approx.test.js:1416, test/cr6.test.js:111
 
-**CR 6.4.10h** — engine/effects.js:1078  
+**CR 6.4.10h** — engine/effects.js:1090  
 *drills:* test/approx.test.js:1433
 
-**CR 6.6.6b** — engine/judge.js:6499  
+**CR 6.6.6b** — engine/judge.js:6506  
 *drills:* test/approx.test.js:822
 
-**CR 7.0.5e** — engine/effects.js:9870  
+**CR 7.0.5e** — engine/effects.js:9895  
 *drills:* test/defstatic.test.js:354
 
 **CR 7.2.2d** — engine/judge.js:3921  
 *drills:* test/judge.test.js:1229
 
-**CR 7.3.1** — engine/effects.js:1027  
+**CR 7.3.1** — engine/effects.js:1039  
 *drills:* test/conditionals.test.js:27, test/crindex.test.js:104
 
-**CR 7.4.3** — engine/judge.js:6209  
+**CR 7.4.3** — engine/judge.js:6216  
 *drills:* test/judge.test.js:566
 
-**CR 7.5.4** — engine/judge.js:6209  
+**CR 7.5.4** — engine/judge.js:6216  
 *drills:* test/judge.test.js:566
 
 **CR 7.6.3b** — engine/priority.js:136, engine/priority.js:351  
 *drills:* test/priority.test.js:184
 
-**CR 7.7.2c** — engine/judge.js:4388  
+**CR 7.7.2c** — engine/judge.js:4395  
 *drills:* test/declclose.test.js:5, test/declclose.test.js:81
 
-**CR 7.7.5** — engine/judge.js:4386  
+**CR 7.7.5** — engine/judge.js:4393  
 *drills:* test/declclose.test.js:79
 
 **CR 8.0.5** — engine/parser.js:9839  
@@ -1569,7 +1569,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.3.11a** — engine/parser.js:10429  
 *drills:* test/blooddebt.test.js:80, test/crindex.test.js:98
 
-**CR 8.3.13** — engine/effects.js:8356  
+**CR 8.3.13** — engine/effects.js:8381  
 *drills:* test/crindex.test.js:136, test/iris.test.js:100
 
 **CR 8.3.17** — engine/cards.js:310  
@@ -1578,64 +1578,64 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.3.21** — engine/parser.js:11097  
 *drills:* test/cr8b.test.js:43, test/tokenzone.test.js:44
 
-**CR 8.3.9** — engine/effects.js:8916  
+**CR 8.3.9** — engine/effects.js:8941  
 *drills:* test/cr8b.test.js:99, test/journey.test.js:498
 
-**CR 8.3.9a** — engine/effects.js:8919  
+**CR 8.3.9a** — engine/effects.js:8944  
 *drills:* test/cr8b.test.js:99, test/journey.test.js:498
 
-**CR 8.5.16** — engine/effects.js:3653  
+**CR 8.5.16** — engine/effects.js:3677  
 *drills:* test/crank.test.js:96, test/glisten.test.js:381
 
-**CR 8.5.40** — engine/effects.js:3153  
+**CR 8.5.40** — engine/effects.js:3177  
 *drills:* test/cr8f.test.js:77, test/cr8f.test.js:79
 
-**CR 8.5.41** — engine/effects.js:2470  
+**CR 8.5.41** — engine/effects.js:2492  
 *drills:* test/cr8f.test.js:94, test/cr8f.test.js:98
 
-**CR 8.5.41d** — engine/effects.js:2474  
+**CR 8.5.41d** — engine/effects.js:2496  
 *drills:* test/cr8f.test.js:98, test/cr8f.test.js:126
 
-**CR 8.5.44** — engine/effects.js:3552  
+**CR 8.5.44** — engine/effects.js:3576  
 *drills:* test/cr8e.test.js:87, test/cr8e.test.js:89
 
-**CR 8.5.45** — engine/effects.js:8097  
+**CR 8.5.45** — engine/effects.js:8122  
 *drills:* test/cr8e.test.js:33, test/cr8e.test.js:43
 
-**CR 8.5.45c** — engine/effects.js:8104  
+**CR 8.5.45c** — engine/effects.js:8129  
 *drills:* test/cr8e.test.js:43, test/cr8e.test.js:60
 
-**CR 8.5.47** — engine/effects.js:2297  
+**CR 8.5.47** — engine/effects.js:2318  
 *drills:* test/cr8e.test.js:105, test/cr8e.test.js:107
 
-**CR 8.5.48** — engine/effects.js:6707  
+**CR 8.5.48** — engine/effects.js:6732  
 *drills:* test/cr8f.test.js:179, test/cr8f.test.js:181
 
-**CR 8.5.50** — engine/effects.js:3479  
+**CR 8.5.50** — engine/effects.js:3503  
 *drills:* test/cr8e.test.js:120, test/cr8e.test.js:122
 
-**CR 8.5.51** — engine/effects.js:2842  
+**CR 8.5.51** — engine/effects.js:2864  
 *drills:* test/cr8f.test.js:151, test/cr8f.test.js:156
 
-**CR 8.5.54** — engine/effects.js:2814  
+**CR 8.5.54** — engine/effects.js:2836  
 *drills:* test/cr8e.test.js:132, test/cr8e.test.js:134
 
-**CR 8.5.57** — engine/effects.js:3460  
+**CR 8.5.57** — engine/effects.js:3484  
 *drills:* test/cr8e.test.js:149, test/cr8e.test.js:151
 
-**CR 8.5.7** — engine/effects.js:2092  
+**CR 8.5.7** — engine/effects.js:2112  
 *drills:* test/cr1d.test.js:55, test/cr8c.test.js:104
 
-**CR 8.5.7b** — engine/effects.js:2083  
+**CR 8.5.7b** — engine/effects.js:2103  
 *drills:* test/cr1d.test.js:55, test/cr8c.test.js:104
 
-**CR 8.5.8b** — engine/effects.js:3585  
+**CR 8.5.8b** — engine/effects.js:3609  
 *drills:* test/approx.test.js:1780, test/cr8c.test.js:111
 
-**CR 8.6.3** — engine/effects.js:2499, engine/effects.js:2504  
+**CR 8.6.3** — engine/effects.js:2521, engine/effects.js:2526  
 *drills:* test/cr8g.test.js:29
 
-**CR 9.1.5b** — engine/effects.js:6687  
+**CR 9.1.5b** — engine/effects.js:6712  
 *drills:* test/cr5.test.js:135, test/soulbanish.test.js:124
 
 **CR 1.0.1** — engine/judge.js:1538  
@@ -1677,37 +1677,37 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.1.6** — engine/priority.js:69  
 *drills:* test/cr1.test.js:87
 
-**CR 1.10.1** — engine/judge.js:4689  
+**CR 1.10.1** — engine/judge.js:4696  
 *drills:* test/cr1c.test.js:81
 
-**CR 1.10.3** — engine/judge.js:4691  
+**CR 1.10.3** — engine/judge.js:4698  
 *drills:* test/cr1c.test.js:81
 
-**CR 1.10.3a** — engine/judge.js:4693  
+**CR 1.10.3a** — engine/judge.js:4700  
 *drills:* test/cr1c.test.js:81
 
-**CR 1.10.3b** — engine/judge.js:4694  
+**CR 1.10.3b** — engine/judge.js:4701  
 *drills:* test/cr1c.test.js:81
 
-**CR 1.10.3c** — engine/judge.js:4695  
+**CR 1.10.3c** — engine/judge.js:4702  
 *drills:* test/cr1c.test.js:81
 
 **CR 1.11.1** — engine/priority.js:172  
 *drills:* test/priority.test.js:82
 
-**CR 1.11.5** — engine/judge.js:6025  
+**CR 1.11.5** — engine/judge.js:6032  
 *drills:* test/cr1c.test.js:66
 
-**CR 1.12.1** — engine/effects.js:10230  
+**CR 1.12.1** — engine/effects.js:10255  
 *drills:* test/lyath.test.js:69
 
 **CR 1.12.1b** — engine/judge.js:1380  
 *drills:* test/iceeternal.test.js:131
 
-**CR 1.12.2a** — engine/effects.js:2560  
+**CR 1.12.2a** — engine/effects.js:2582  
 *drills:* test/iceeternal.test.js:165
 
-**CR 1.12.2b** — engine/judge.js:5907  
+**CR 1.12.2b** — engine/judge.js:5914  
 *drills:* test/cr1d.test.js:102
 
 **CR 1.12.3a** — engine/build.js:219  
@@ -1743,22 +1743,22 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.13.2** — engine/sides.js:202  
 *drills:* test/cr1d.test.js:55
 
-**CR 1.13.2a** — engine/effects.js:2071  
+**CR 1.13.2a** — engine/effects.js:2091  
 *drills:* test/cr1d.test.js:55
 
-**CR 1.13.2b** — engine/effects.js:2073  
+**CR 1.13.2b** — engine/effects.js:2093  
 *drills:* test/cr1d.test.js:55
 
 **CR 1.13.3** — engine/sides.js:204  
 *drills:* test/cr1d.test.js:55
 
-**CR 1.13.3a** — engine/effects.js:2076  
+**CR 1.13.3a** — engine/effects.js:2096  
 *drills:* test/cr1d.test.js:55
 
 **CR 1.13.4** — engine/sides.js:206  
 *drills:* test/cr1d.test.js:55
 
-**CR 1.13.4a** — engine/effects.js:2079  
+**CR 1.13.4a** — engine/effects.js:2099  
 *drills:* test/cr1d.test.js:55
 
 **CR 1.13.5a** — engine/parser.js:8847  
@@ -1776,7 +1776,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.14.2b** — engine/judge.js:1300  
 *drills:* test/cr1d.test.js:69
 
-**CR 1.14.3** — engine/judge.js:5303  
+**CR 1.14.3** — engine/judge.js:5310  
 *drills:* test/cr1d.test.js:69
 
 **CR 1.14.3a** — engine/parser.js:8877  
@@ -1788,19 +1788,19 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.14.4b** — engine/judge.js:203  
 *drills:* test/carrion.test.js:142
 
-**CR 1.14.5** — engine/judge.js:4995  
+**CR 1.14.5** — engine/judge.js:5002  
 *drills:* test/cr1d.test.js:95
 
 **CR 1.15.1** — engine/game.js:596  
 *drills:* test/chi.test.js:211
 
-**CR 1.15.2a** — engine/effects.js:5887  
+**CR 1.15.2a** — engine/effects.js:5912  
 *drills:* test/cosmo.test.js:337
 
-**CR 1.2.1a** — engine/effects.js:2511  
+**CR 1.2.1a** — engine/effects.js:2533  
 *drills:* test/cr1.test.js:133
 
-**CR 1.2.1b** — engine/effects.js:2511  
+**CR 1.2.1b** — engine/effects.js:2533  
 *drills:* test/cr1.test.js:133
 
 **CR 1.2.2** — engine/types.js:69  
@@ -1824,19 +1824,19 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.2.2f** — engine/types.js:69  
 *drills:* test/cr1.test.js:133
 
-**CR 1.2.2g** — engine/judge.js:6263  
+**CR 1.2.2g** — engine/judge.js:6270  
 *drills:* test/cr1.test.js:179
 
-**CR 1.2.4** — engine/judge.js:6262  
+**CR 1.2.4** — engine/judge.js:6269  
 *drills:* test/cr1.test.js:179
 
 **CR 1.3.1** — engine/types.js:69  
 *drills:* test/cr1.test.js:133
 
-**CR 1.3.1a** — engine/effects.js:2509  
+**CR 1.3.1a** — engine/effects.js:2531  
 *drills:* test/cr1.test.js:133
 
-**CR 1.3.1b** — engine/effects.js:2510  
+**CR 1.3.1b** — engine/effects.js:2532  
 *drills:* test/cr1.test.js:133
 
 **CR 1.3.2** — engine/types.js:69  
@@ -1854,13 +1854,13 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.3.3b** — engine/types.js:387  
 *drills:* test/cr1.test.js:133
 
-**CR 1.4.1** — engine/effects.js:6264  
+**CR 1.4.1** — engine/effects.js:6289  
 *drills:* test/cr1.test.js:161
 
-**CR 1.4.1a** — engine/effects.js:6264  
+**CR 1.4.1a** — engine/effects.js:6289  
 *drills:* test/cr1.test.js:161
 
-**CR 1.4.1b** — engine/effects.js:6264  
+**CR 1.4.1b** — engine/effects.js:6289  
 *drills:* test/cr1.test.js:161
 
 **CR 1.4.2** — engine/types.js:71  
@@ -1869,31 +1869,31 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.4.2a** — engine/types.js:71  
 *drills:* test/cr1.test.js:161
 
-**CR 1.4.3** — engine/judge.js:6261  
+**CR 1.4.3** — engine/judge.js:6268  
 *drills:* test/cr1.test.js:179
 
-**CR 1.4.3b** — engine/judge.js:6262  
+**CR 1.4.3b** — engine/judge.js:6269  
 *drills:* test/cr1.test.js:179
 
-**CR 1.4.3e** — engine/judge.js:6264  
+**CR 1.4.3e** — engine/judge.js:6271  
 *drills:* test/cr1.test.js:179
 
-**CR 1.6.1** — engine/judge.js:6001  
+**CR 1.6.1** — engine/judge.js:6008  
 *drills:* test/cr1b.test.js:65
 
-**CR 1.6.1a** — engine/judge.js:6003  
+**CR 1.6.1a** — engine/judge.js:6010  
 *drills:* test/cr1b.test.js:65
 
-**CR 1.6.1b** — engine/judge.js:6007  
+**CR 1.6.1b** — engine/judge.js:6014  
 *drills:* test/cr1b.test.js:65
 
-**CR 1.6.2** — engine/judge.js:6008  
+**CR 1.6.2** — engine/judge.js:6015  
 *drills:* test/cr1b.test.js:65
 
-**CR 1.6.2a** — engine/judge.js:6009  
+**CR 1.6.2a** — engine/judge.js:6016  
 *drills:* test/cr1b.test.js:65
 
-**CR 1.6.2b** — engine/judge.js:6010  
+**CR 1.6.2b** — engine/judge.js:6017  
 *drills:* test/cr1b.test.js:65
 
 **CR 1.7.1** — engine/parser.js:5047  
@@ -1902,7 +1902,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.7.1a** — engine/judge.js:1697  
 *drills:* test/handability.test.js:68
 
-**CR 1.7.1b** — engine/judge.js:6012  
+**CR 1.7.1b** — engine/judge.js:6019  
 *drills:* test/cr1b.test.js:65
 
 **CR 1.7.2** — engine/parser.js:5051  
@@ -1926,7 +1926,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.7.4b** — engine/judge.js:1694  
 *drills:* test/handability.test.js:68
 
-**CR 1.7.4c** — engine/judge.js:6079  
+**CR 1.7.4c** — engine/judge.js:6086  
 *drills:* test/cr1b.test.js:65
 
 **CR 1.7.4e** — engine/parser.js:9279  
@@ -1941,19 +1941,19 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.7.4h** — engine/parser.js:8761  
 *drills:* test/frostbite.test.js:105
 
-**CR 1.7.4i** — engine/effects.js:1563  
+**CR 1.7.4i** — engine/effects.js:1583  
 *drills:* test/kayo.test.js:234
 
-**CR 1.7.5** — engine/effects.js:8581  
+**CR 1.7.5** — engine/effects.js:8606  
 *drills:* test/rxtarget.test.js:43
 
-**CR 1.7.5d** — engine/effects.js:8585  
+**CR 1.7.5d** — engine/effects.js:8610  
 *drills:* test/rxtarget.test.js:43
 
-**CR 1.7.6** — engine/effects.js:11887  
+**CR 1.7.6** — engine/effects.js:11912  
 *drills:* test/loot.test.js:155
 
-**CR 1.7.6b** — engine/effects.js:11890  
+**CR 1.7.6b** — engine/effects.js:11915  
 *drills:* test/loot.test.js:155
 
 **CR 1.7.6c** — engine/parser.js:396  
@@ -1962,22 +1962,22 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.7.7** — engine/parser.js:400  
 *drills:* test/loot.test.js:189
 
-**CR 1.8.1** — engine/effects.js:4220  
+**CR 1.8.1** — engine/effects.js:4245  
 *drills:* test/cr1c.test.js:52
 
 **CR 1.8.10** — engine/parser.js:4052  
 *drills:* test/costtax.test.js:185
 
-**CR 1.8.1a** — engine/effects.js:4224  
+**CR 1.8.1a** — engine/effects.js:4249  
 *drills:* test/cr1c.test.js:52
 
-**CR 1.8.1b** — engine/effects.js:4226  
+**CR 1.8.1b** — engine/effects.js:4251  
 *drills:* test/cr1c.test.js:52
 
-**CR 1.8.2** — engine/effects.js:4228  
+**CR 1.8.2** — engine/effects.js:4253  
 *drills:* test/cr1c.test.js:52
 
-**CR 1.8.3a** — engine/effects.js:1599  
+**CR 1.8.3a** — engine/effects.js:1619  
 *drills:* test/paytoll.test.js:108
 
 **CR 1.8.4b** — engine/parser.js:2644  
@@ -1986,16 +1986,16 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 1.8.4c** — engine/parser.js:5443  
 *drills:* test/defstatic.test.js:232
 
-**CR 1.8.6** — engine/effects.js:11962  
+**CR 1.8.6** — engine/effects.js:11987  
 *drills:* test/takecensus.test.js:182
 
-**CR 1.8.7** — engine/effects.js:10738  
+**CR 1.8.7** — engine/effects.js:10763  
 *drills:* test/defstatic.test.js:102
 
-**CR 1.8.7a** — engine/effects.js:10741  
+**CR 1.8.7a** — engine/effects.js:10766  
 *drills:* test/defstatic.test.js:102
 
-**CR 1.9.1** — engine/effects.js:4230  
+**CR 1.9.1** — engine/effects.js:4255  
 *drills:* test/cr1c.test.js:52
 
 **CR 2.0.1** — engine/cards.js:165  
@@ -2007,16 +2007,16 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 2.0.2** — engine/cards.js:168  
 *drills:* test/cr2a.test.js:29
 
-**CR 2.0.3** — engine/judge.js:4106  
+**CR 2.0.3** — engine/judge.js:4107  
 *drills:* test/cr2a.test.js:90
 
-**CR 2.0.3a** — engine/judge.js:4108  
+**CR 2.0.3a** — engine/judge.js:4109  
 *drills:* test/cr2a.test.js:90
 
-**CR 2.0.3c** — engine/effects.js:1753  
+**CR 2.0.3c** — engine/effects.js:1773  
 *drills:* test/cr2a.test.js:90
 
-**CR 2.0.3d** — engine/effects.js:1756  
+**CR 2.0.3d** — engine/effects.js:1776  
 *drills:* test/cr2a.test.js:90
 
 **CR 2.0.5** — engine/cards.js:170  
@@ -2055,7 +2055,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 2.11.3** — engine/types.js:243  
 *drills:* test/cr2b.test.js:79
 
-**CR 2.11.5** — engine/effects.js:4270  
+**CR 2.11.5** — engine/effects.js:4295  
 *drills:* test/fealty.test.js:67
 
 **CR 2.12.1** — engine/cards.js:201  
@@ -2070,7 +2070,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 2.12.3a** — engine/parser.js:5166  
 *drills:* test/cr2b.test.js:128
 
-**CR 2.12.3b** — engine/effects.js:11292  
+**CR 2.12.3b** — engine/effects.js:11317  
 *drills:* test/fealty.test.js:141
 
 **CR 2.13.1** — engine/build.js:174  
@@ -2124,19 +2124,19 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 2.2.5** — engine/parser.js:8299  
 *drills:* test/cr2a.test.js:77
 
-**CR 2.3.1** — engine/judge.js:4110  
+**CR 2.3.1** — engine/judge.js:4111  
 *drills:* test/cr2a.test.js:90
 
-**CR 2.3.3** — engine/judge.js:4112  
+**CR 2.3.3** — engine/judge.js:4113  
 *drills:* test/cr2a.test.js:90
 
-**CR 2.4.1** — engine/judge.js:6768  
+**CR 2.4.1** — engine/judge.js:6775  
 *drills:* test/cr2a.test.js:105
 
 **CR 2.4.2** — engine/cards.js:176  
 *drills:* test/cr2a.test.js:29
 
-**CR 2.4.3** — engine/judge.js:6770  
+**CR 2.4.3** — engine/judge.js:6777  
 *drills:* test/cr2a.test.js:105
 
 **CR 2.5.1** — engine/game.js:297  
@@ -2154,7 +2154,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 2.5.3b** — engine/game.js:369  
 *drills:* test/cr2a.test.js:116
 
-**CR 2.5.3d** — engine/effects.js:2099  
+**CR 2.5.3d** — engine/effects.js:2119  
 *drills:* test/cr2a.test.js:116
 
 **CR 2.7.1** — engine/cards.js:263  
@@ -2181,19 +2181,19 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 2.8.4** — engine/cards.js:196  
 *drills:* test/cr2b.test.js:47
 
-**CR 2.9.1** — engine/effects.js:4128  
+**CR 2.9.1** — engine/effects.js:4153  
 *drills:* test/cr2b.test.js:65
 
-**CR 2.9.2a** — engine/effects.js:12775  
+**CR 2.9.2a** — engine/effects.js:12801  
 *drills:* test/basepow.test.js:40
 
-**CR 2.9.3** — engine/effects.js:4130  
+**CR 2.9.3** — engine/effects.js:4155  
 *drills:* test/cr2b.test.js:65
 
 **CR 3.0.11** — engine/parser.js:11163  
 *drills:* test/cr3a.test.js:89
 
-**CR 3.0.12** — engine/effects.js:1401  
+**CR 3.0.12** — engine/effects.js:1421  
 *drills:* test/cr3a.test.js:89
 
 **CR 3.0.12a** — engine/parser.js:11166  
@@ -2268,7 +2268,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 3.15.2** — engine/invariants.js:80  
 *drills:* test/cr3c.test.js:38
 
-**CR 3.15.3** — engine/judge.js:6018  
+**CR 3.15.3** — engine/judge.js:6025  
 *drills:* test/cr3c.test.js:147
 
 **CR 3.15.5** — engine/judge.js:3837  
@@ -2319,10 +2319,10 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 3.3.3b** — engine/prompts.js:1244  
 *drills:* test/cr3b.test.js:80
 
-**CR 3.3.4** — engine/judge.js:6805  
+**CR 3.3.4** — engine/judge.js:6812  
 *drills:* test/cr3b.test.js:96
 
-**CR 3.4.2** — engine/effects.js:8019  
+**CR 3.4.2** — engine/effects.js:8044  
 *drills:* test/cr3b.test.js:150
 
 **CR 3.5.1** — engine/invariants.js:58  
@@ -2361,7 +2361,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 3.7.6** — engine/build.js:1016  
 *drills:* test/cr3b.test.js:126
 
-**CR 3.8.2** — engine/effects.js:8020  
+**CR 3.8.2** — engine/effects.js:8045  
 *drills:* test/cr3b.test.js:150
 
 **CR 3.8.3** — engine/invariants.js:66  
@@ -2373,7 +2373,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 3.9.3** — engine/invariants.js:67  
 *drills:* test/cr3b.test.js:71
 
-**CR 4.0.1** — engine/judge.js:4421  
+**CR 4.0.1** — engine/judge.js:4428  
 *drills:* test/cr4.test.js:127
 
 **CR 4.0.3a** — engine/priority.js:63  
@@ -2388,7 +2388,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.1.4a** — engine/build.js:60  
 *drills:* test/cr4.test.js:78
 
-**CR 4.1.5a** — engine/lobby.js:308  
+**CR 4.1.5a** — engine/lobby.js:309  
 *drills:* test/lobby.test.js:313
 
 **CR 4.1.6a** — engine/game.js:23  
@@ -2400,22 +2400,22 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.1.8b** — engine/view.js:146  
 *drills:* test/cr4.test.js:101
 
-**CR 4.5.4d** — engine/judge.js:4626  
+**CR 4.5.4d** — engine/judge.js:4633  
 *drills:* test/stalemate.test.js:77
 
-**CR 4.5.4e** — engine/judge.js:4626  
+**CR 4.5.4e** — engine/judge.js:4633  
 *drills:* test/stalemate.test.js:245
 
-**CR 5.1.3** — engine/judge.js:4934  
+**CR 5.1.3** — engine/judge.js:4941  
 *drills:* test/cr5.test.js:48
 
-**CR 5.1.3a** — engine/judge.js:4949  
+**CR 5.1.3a** — engine/judge.js:4956  
 *drills:* test/iceeternal.test.js:117
 
-**CR 5.1.3b** — engine/judge.js:5843  
+**CR 5.1.3b** — engine/judge.js:5850  
 *drills:* test/cr5.test.js:48
 
-**CR 5.1.4b** — engine/judge.js:4976  
+**CR 5.1.4b** — engine/judge.js:4983  
 *drills:* test/judge.test.js:512
 
 **CR 5.1.8** — engine/judge.js:158  
@@ -2445,40 +2445,40 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 5.2.1e** — engine/judge.js:1781  
 *drills:* test/actgate.test.js:45
 
-**CR 5.2.2a** — engine/judge.js:5923  
+**CR 5.2.2a** — engine/judge.js:5930  
 *drills:* test/cr5.test.js:69
 
-**CR 5.2.3** — engine/effects.js:9619  
+**CR 5.2.3** — engine/effects.js:9644  
 *drills:* test/dorinthea.test.js:388
 
-**CR 5.2.3c** — engine/effects.js:9620  
+**CR 5.2.3c** — engine/effects.js:9645  
 *drills:* test/dorinthea.test.js:388
 
-**CR 5.3.6** — engine/judge.js:6223  
+**CR 5.3.6** — engine/judge.js:6230  
 *drills:* test/cr5.test.js:88
 
-**CR 5.3.6a** — engine/judge.js:6223  
+**CR 5.3.6a** — engine/judge.js:6230  
 *drills:* test/cr5.test.js:88
 
-**CR 5.3.7** — engine/judge.js:6224  
+**CR 5.3.7** — engine/judge.js:6231  
 *drills:* test/cr5.test.js:88
 
-**CR 5.4.1** — engine/effects.js:5808  
+**CR 5.4.1** — engine/effects.js:5833  
 *drills:* test/arakni.test.js:173
 
-**CR 5.4.4** — engine/effects.js:4456  
+**CR 5.4.4** — engine/effects.js:4481  
 *drills:* test/cr5.test.js:48
 
-**CR 5.4.4a** — engine/judge.js:5844  
+**CR 5.4.4a** — engine/judge.js:5851  
 *drills:* test/cr5.test.js:48
 
-**CR 5.4.4d** — engine/effects.js:4457  
+**CR 5.4.4d** — engine/effects.js:4482  
 *drills:* test/cr5.test.js:48
 
-**CR 5.4.6** — engine/effects.js:10317  
+**CR 5.4.6** — engine/effects.js:10342  
 *drills:* test/cr5.test.js:108
 
-**CR 5.4.6a** — engine/effects.js:10318  
+**CR 5.4.6a** — engine/effects.js:10343  
 *drills:* test/cr5.test.js:108
 
 **CR 5.4.7** — engine/parser.js:5436  
@@ -2487,127 +2487,127 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 5.4.7a** — engine/parser.js:5437  
 *drills:* test/defstatic.test.js:289
 
-**CR 6.1.1** — engine/effects.js:3825  
+**CR 6.1.1** — engine/effects.js:3850  
 *drills:* test/cr6.test.js:46
 
-**CR 6.1.2** — engine/effects.js:3825  
+**CR 6.1.2** — engine/effects.js:3850  
 *drills:* test/cr6.test.js:46
 
-**CR 6.1.3** — engine/effects.js:5429  
+**CR 6.1.3** — engine/effects.js:5454  
 *drills:* test/cr6.test.js:56
 
-**CR 6.2.1** — engine/effects.js:12356  
+**CR 6.2.1** — engine/effects.js:12382  
 *drills:* test/cr6.test.js:75
 
-**CR 6.2.2** — engine/effects.js:12356  
+**CR 6.2.2** — engine/effects.js:12382  
 *drills:* test/cr6.test.js:75
 
-**CR 6.2.2a** — engine/effects.js:12356  
+**CR 6.2.2a** — engine/effects.js:12382  
 *drills:* test/cr6.test.js:75
 
-**CR 6.2.2b** — engine/effects.js:3534  
+**CR 6.2.2b** — engine/effects.js:3558  
 *drills:* test/cr6.test.js:96
 
-**CR 6.2.4** — engine/effects.js:2155  
+**CR 6.2.4** — engine/effects.js:2176  
 *drills:* test/cr6.test.js:87
 
-**CR 6.3.1** — engine/effects.js:10220  
+**CR 6.3.1** — engine/effects.js:10245  
 *drills:* test/cr6.test.js:111
 
-**CR 6.3.2** — engine/effects.js:10220  
+**CR 6.3.2** — engine/effects.js:10245  
 *drills:* test/cr6.test.js:111
 
-**CR 6.4.1** — engine/effects.js:5182  
+**CR 6.4.1** — engine/effects.js:5207  
 *drills:* test/cr6.test.js:125
 
-**CR 6.4.10c** — engine/effects.js:1272  
+**CR 6.4.10c** — engine/effects.js:1289  
 *drills:* test/cr6.test.js:167
 
-**CR 6.4.10i** — engine/effects.js:1109  
+**CR 6.4.10i** — engine/effects.js:1121  
 *drills:* test/cr6.test.js:137
 
-**CR 6.4.10j** — engine/effects.js:1155  
+**CR 6.4.10j** — engine/effects.js:1168  
 *drills:* test/cr6.test.js:147
 
-**CR 6.4.2** — engine/effects.js:1065  
+**CR 6.4.2** — engine/effects.js:1077  
 *drills:* test/cr6.test.js:157
 
-**CR 6.4.2a** — engine/effects.js:1065  
+**CR 6.4.2a** — engine/effects.js:1077  
 *drills:* test/cr6.test.js:157
 
-**CR 6.4.2b** — engine/effects.js:1109  
+**CR 6.4.2b** — engine/effects.js:1121  
 *drills:* test/cr6.test.js:137
 
-**CR 6.4.3** — engine/effects.js:1065  
+**CR 6.4.3** — engine/effects.js:1077  
 *drills:* test/cr6.test.js:157
 
-**CR 6.4.4** — engine/effects.js:1109  
+**CR 6.4.4** — engine/effects.js:1121  
 *drills:* test/cr6.test.js:137
 
-**CR 6.4.5** — engine/effects.js:1109  
+**CR 6.4.5** — engine/effects.js:1121  
 *drills:* test/cr6.test.js:137
 
-**CR 6.4.6** — engine/effects.js:5182  
+**CR 6.4.6** — engine/effects.js:5207  
 *drills:* test/cr6.test.js:125
 
-**CR 6.4.7** — engine/effects.js:5182  
+**CR 6.4.7** — engine/effects.js:5207  
 *drills:* test/cr6.test.js:125
 
-**CR 6.4.7a** — engine/effects.js:5182  
+**CR 6.4.7a** — engine/effects.js:5207  
 *drills:* test/cr6.test.js:125
 
-**CR 6.4.7b** — engine/effects.js:5182  
+**CR 6.4.7b** — engine/effects.js:5207  
 *drills:* test/cr6.test.js:125
 
-**CR 6.5.5** — engine/effects.js:1065  
+**CR 6.5.5** — engine/effects.js:1077  
 *drills:* test/cr6.test.js:157
 
-**CR 6.5.6** — engine/effects.js:1065  
+**CR 6.5.6** — engine/effects.js:1077  
 *drills:* test/cr6.test.js:157
 
-**CR 6.6.1a** — engine/effects.js:387  
+**CR 6.6.1a** — engine/effects.js:399  
 *drills:* test/ctrclock.test.js:245
 
-**CR 6.6.1b** — engine/effects.js:849  
+**CR 6.6.1b** — engine/effects.js:861  
 *drills:* test/dorinthea.test.js:625
 
-**CR 6.6.3** — engine/effects.js:313  
+**CR 6.6.3** — engine/effects.js:325  
 *drills:* test/cr6.test.js:196
 
-**CR 6.6.3a** — engine/effects.js:314  
+**CR 6.6.3a** — engine/effects.js:326  
 *drills:* test/cr6.test.js:196
 
-**CR 6.6.5a** — engine/effects.js:6321  
+**CR 6.6.5a** — engine/effects.js:6346  
 *drills:* test/cr6.test.js:180
 
-**CR 6.6.5b** — engine/effects.js:9589  
+**CR 6.6.5b** — engine/effects.js:9614  
 *drills:* test/jab.test.js:331
 
-**CR 6.6.5c** — engine/effects.js:421  
+**CR 6.6.5c** — engine/effects.js:433  
 *drills:* test/ctrclock.test.js:215
 
-**CR 6.6.5d** — engine/effects.js:850  
+**CR 6.6.5d** — engine/effects.js:862  
 *drills:* test/dorinthea.test.js:625
 
-**CR 6.6.5e** — engine/effects.js:388  
+**CR 6.6.5e** — engine/effects.js:400  
 *drills:* test/ctrclock.test.js:245
 
-**CR 7.0.2** — engine/judge.js:6332  
+**CR 7.0.2** — engine/judge.js:6339  
 *drills:* test/cr7.test.js:45
 
-**CR 7.0.3** — engine/judge.js:6333  
+**CR 7.0.3** — engine/judge.js:6340  
 *drills:* test/cr7.test.js:45
 
-**CR 7.0.3a** — engine/judge.js:6333  
+**CR 7.0.3a** — engine/judge.js:6340  
 *drills:* test/cr7.test.js:45
 
-**CR 7.0.3b** — engine/judge.js:6333  
+**CR 7.0.3b** — engine/judge.js:6340  
 *drills:* test/cr7.test.js:45
 
-**CR 7.0.3f** — engine/judge.js:6336  
+**CR 7.0.3f** — engine/judge.js:6343  
 *drills:* test/cr7.test.js:45
 
-**CR 7.0.4** — engine/judge.js:6333  
+**CR 7.0.4** — engine/judge.js:6340  
 *drills:* test/cr7.test.js:45
 
 **CR 7.0.5** — engine/judge.js:3920  
@@ -2616,22 +2616,22 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 7.0.5a** — engine/judge.js:3920  
 *drills:* test/cr7.test.js:86
 
-**CR 7.1.1** — engine/judge.js:6075  
+**CR 7.1.1** — engine/judge.js:6082  
 *drills:* test/cr7.test.js:110
 
-**CR 7.1.3** — engine/judge.js:6075  
+**CR 7.1.3** — engine/judge.js:6082  
 *drills:* test/cr7.test.js:110
 
-**CR 7.2.1** — engine/judge.js:6333  
+**CR 7.2.1** — engine/judge.js:6340  
 *drills:* test/cr7.test.js:45
 
-**CR 7.2.2a** — engine/judge.js:6333  
+**CR 7.2.2a** — engine/judge.js:6340  
 *drills:* test/cr7.test.js:45
 
-**CR 7.2.2b** — engine/judge.js:6266  
+**CR 7.2.2b** — engine/judge.js:6273  
 *drills:* test/cr7.test.js:98
 
-**CR 7.2.3** — engine/effects.js:4253  
+**CR 7.2.3** — engine/effects.js:4278  
 *drills:* test/spectra.test.js:13
 
 **CR 7.2.5** — engine/priority.js:118  
@@ -2643,7 +2643,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 7.5.1** — engine/priority.js:297  
 *drills:* test/cr7.test.js:70
 
-**CR 7.5.2a** — engine/judge.js:4188  
+**CR 7.5.2a** — engine/judge.js:4189  
 *drills:* test/cr7.test.js:86
 
 **CR 7.5.3** — engine/priority.js:297  
@@ -2655,13 +2655,13 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 7.7.2a** — engine/priority.js:120  
 *drills:* test/cr7.test.js:70
 
-**CR 7.7.2b** — engine/judge.js:6290  
+**CR 7.7.2b** — engine/judge.js:6297  
 *drills:* test/cr7.test.js:134
 
-**CR 7.7.2d** — engine/judge.js:6290  
+**CR 7.7.2d** — engine/judge.js:6297  
 *drills:* test/cr7.test.js:134
 
-**CR 7.7.3** — engine/judge.js:4408  
+**CR 7.7.3** — engine/judge.js:4415  
 *drills:* test/cr7.test.js:148
 
 **CR 8.0.1** — engine/types.js:119  
@@ -2796,7 +2796,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.2.8e** — engine/game.js:378  
 *drills:* test/cr8a.test.js:196
 
-**CR 8.3.1** — engine/judge.js:6271  
+**CR 8.3.1** — engine/judge.js:6278  
 *drills:* test/cr8b.test.js:90
 
 **CR 8.3.14a** — engine/judge.js:2318  
@@ -2808,25 +2808,25 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.3.15a** — engine/parser.js:9019  
 *drills:* test/cr8b.test.js:115
 
-**CR 8.3.18** — engine/effects.js:11168  
+**CR 8.3.18** — engine/effects.js:11193  
 *drills:* test/heave.test.js:82
 
-**CR 8.3.18a** — engine/effects.js:11171  
+**CR 8.3.18a** — engine/effects.js:11196  
 *drills:* test/heave.test.js:82
 
-**CR 8.3.18b** — engine/effects.js:11174  
+**CR 8.3.18b** — engine/effects.js:11199  
 *drills:* test/heave.test.js:52
 
-**CR 8.3.1a** — engine/judge.js:6272  
+**CR 8.3.1a** — engine/judge.js:6279  
 *drills:* test/cr7.test.js:98
 
-**CR 8.3.1b** — engine/judge.js:6274  
+**CR 8.3.1b** — engine/judge.js:6281  
 *drills:* test/cr7.test.js:98
 
 **CR 8.3.2** — engine/game.js:63  
 *drills:* test/game.test.js:19
 
-**CR 8.3.20** — engine/effects.js:1175  
+**CR 8.3.20** — engine/effects.js:1189  
 *drills:* test/ward.test.js:85
 
 **CR 8.3.21a** — engine/parser.js:2068  
@@ -2877,19 +2877,19 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.3.41** — engine/game.js:401  
 *drills:* test/cr8b.test.js:153
 
-**CR 8.3.42** — engine/effects.js:6766  
+**CR 8.3.42** — engine/effects.js:6791  
 *drills:* test/cr8b.test.js:163
 
-**CR 8.3.5** — engine/effects.js:9817  
+**CR 8.3.5** — engine/effects.js:9842  
 *drills:* test/cr8b.test.js:72
 
-**CR 8.3.5a** — engine/effects.js:6884  
+**CR 8.3.5a** — engine/effects.js:6909  
 *drills:* test/cr8b.test.js:72
 
-**CR 8.3.5b** — engine/effects.js:9818  
+**CR 8.3.5b** — engine/effects.js:9843  
 *drills:* test/allies.test.js:165
 
-**CR 8.3.5c** — engine/effects.js:9811  
+**CR 8.3.5c** — engine/effects.js:9836  
 *drills:* test/cr8b.test.js:72
 
 **CR 8.3.6** — engine/parser.js:2064  
@@ -2901,7 +2901,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.3.8** — engine/parser.js:9015  
 *drills:* test/arcane.test.js:166
 
-**CR 8.3.9b** — engine/effects.js:8922  
+**CR 8.3.9b** — engine/effects.js:8947  
 *drills:* test/cr8b.test.js:99
 
 **CR 8.4.10** — engine/parser.js:5460  
@@ -2913,13 +2913,13 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.4.18** — engine/parser.js:1904  
 *drills:* test/cr8b.test.js:179
 
-**CR 8.4.2** — engine/effects.js:9791  
+**CR 8.4.2** — engine/effects.js:9816  
 *drills:* test/crush.test.js:218
 
 **CR 8.4.20** — engine/parser.js:1987  
 *drills:* test/keywordgate.test.js:110
 
-**CR 8.4.2a** — engine/effects.js:9793  
+**CR 8.4.2a** — engine/effects.js:9818  
 *drills:* test/crush.test.js:233
 
 **CR 8.4.3** — engine/parser.js:1890  
@@ -2937,229 +2937,229 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 8.4.9** — engine/parser.js:101  
 *drills:* test/hitnext.test.js:304
 
-**CR 8.5.11b** — engine/effects.js:3487  
+**CR 8.5.11b** — engine/effects.js:3511  
 *drills:* test/cr8c.test.js:121
 
-**CR 8.5.14** — engine/effects.js:3670  
+**CR 8.5.14** — engine/effects.js:3694  
 *drills:* test/cr8c.test.js:151
 
-**CR 8.5.15** — engine/effects.js:1724  
+**CR 8.5.15** — engine/effects.js:1744  
 *drills:* test/cr8c.test.js:143
 
-**CR 8.5.15a** — engine/effects.js:1726  
+**CR 8.5.15a** — engine/effects.js:1746  
 *drills:* test/cr8c.test.js:143
 
-**CR 8.5.16b** — engine/effects.js:3655  
+**CR 8.5.16b** — engine/effects.js:3679  
 *drills:* test/glisten.test.js:381
 
-**CR 8.5.17** — engine/effects.js:3489  
+**CR 8.5.17** — engine/effects.js:3513  
 *drills:* test/cr8c.test.js:133
 
-**CR 8.5.17c** — engine/effects.js:3491  
+**CR 8.5.17c** — engine/effects.js:3515  
 *drills:* test/cr8c.test.js:133
 
-**CR 8.5.18** — engine/effects.js:3570  
+**CR 8.5.18** — engine/effects.js:3594  
 *drills:* test/cr8c.test.js:160
 
-**CR 8.5.18b** — engine/effects.js:3572  
+**CR 8.5.18b** — engine/effects.js:3596  
 *drills:* test/cr8c.test.js:160
 
-**CR 8.5.1a** — engine/effects.js:3069  
+**CR 8.5.1a** — engine/effects.js:3091  
 *drills:* test/cr8c.test.js:29
 
-**CR 8.5.2** — engine/effects.js:2493  
+**CR 8.5.2** — engine/effects.js:2515  
 *drills:* test/cr8c.test.js:46
 
-**CR 8.5.20a** — engine/effects.js:210  
+**CR 8.5.20a** — engine/effects.js:222  
 *drills:* test/cr8d.test.js:27
 
-**CR 8.5.20b** — engine/effects.js:7501  
+**CR 8.5.20b** — engine/effects.js:7526  
 *drills:* test/cr8d.test.js:55
 
-**CR 8.5.20c** — engine/effects.js:7503  
+**CR 8.5.20c** — engine/effects.js:7528  
 *drills:* test/cr8d.test.js:55
 
-**CR 8.5.22** — engine/effects.js:2649  
+**CR 8.5.22** — engine/effects.js:2671  
 *drills:* test/cr8d.test.js:75
 
-**CR 8.5.22a** — engine/effects.js:2651  
+**CR 8.5.22a** — engine/effects.js:2673  
 *drills:* test/cr8d.test.js:75
 
-**CR 8.5.22b** — engine/effects.js:2653  
+**CR 8.5.22b** — engine/effects.js:2675  
 *drills:* test/cr8d.test.js:75
 
-**CR 8.5.23** — engine/effects.js:2903  
+**CR 8.5.23** — engine/effects.js:2925  
 *drills:* test/cr8d.test.js:87
 
-**CR 8.5.23a** — engine/effects.js:2905  
+**CR 8.5.23a** — engine/effects.js:2927  
 *drills:* test/cr8d.test.js:87
 
-**CR 8.5.24** — engine/effects.js:1937  
+**CR 8.5.24** — engine/effects.js:1957  
 *drills:* test/cr8d.test.js:106
 
-**CR 8.5.24a** — engine/effects.js:1939  
+**CR 8.5.24a** — engine/effects.js:1959  
 *drills:* test/cr8d.test.js:106
 
-**CR 8.5.25a** — engine/effects.js:12512  
+**CR 8.5.25a** — engine/effects.js:12538  
 *drills:* test/cr8f.test.js:45
 
-**CR 8.5.25e** — engine/effects.js:12516  
+**CR 8.5.25e** — engine/effects.js:12542  
 *drills:* test/cr8f.test.js:45
 
-**CR 8.5.29** — engine/effects.js:1505  
+**CR 8.5.29** — engine/effects.js:1525  
 *drills:* test/cr8d.test.js:116
 
-**CR 8.5.29a** — engine/effects.js:1507  
+**CR 8.5.29a** — engine/effects.js:1527  
 *drills:* test/cr8d.test.js:116
 
-**CR 8.5.29b** — engine/effects.js:1509  
+**CR 8.5.29b** — engine/effects.js:1529  
 *drills:* test/cr8d.test.js:116
 
-**CR 8.5.2c** — engine/effects.js:2495  
+**CR 8.5.2c** — engine/effects.js:2517  
 *drills:* test/cr8c.test.js:46
 
-**CR 8.5.3** — engine/effects.js:3115  
+**CR 8.5.3** — engine/effects.js:3137  
 *drills:* test/cr8c.test.js:60
 
-**CR 8.5.30** — engine/effects.js:3707  
+**CR 8.5.30** — engine/effects.js:3731  
 *drills:* test/glisten.test.js:307
 
-**CR 8.5.31a** — engine/effects.js:1604  
+**CR 8.5.31a** — engine/effects.js:1624  
 *drills:* test/paytoll.test.js:130
 
-**CR 8.5.34a** — engine/effects.js:3016  
+**CR 8.5.34a** — engine/effects.js:3038  
 *drills:* test/cr8e.test.js:71
 
-**CR 8.5.34b** — engine/effects.js:3019  
+**CR 8.5.34b** — engine/effects.js:3041  
 *drills:* test/cr8e.test.js:71
 
-**CR 8.5.3a** — engine/effects.js:3117  
+**CR 8.5.3a** — engine/effects.js:3139  
 *drills:* test/cr8c.test.js:60
 
-**CR 8.5.3b** — engine/effects.js:2109  
+**CR 8.5.3b** — engine/effects.js:2129  
 *drills:* test/cr8c.test.js:60
 
-**CR 8.5.3f** — engine/effects.js:2113  
+**CR 8.5.3f** — engine/effects.js:2133  
 *drills:* test/cr8c.test.js:60
 
-**CR 8.5.4** — engine/effects.js:1856  
+**CR 8.5.4** — engine/effects.js:1876  
 *drills:* test/cr8c.test.js:75
 
-**CR 8.5.40a** — engine/effects.js:3155  
+**CR 8.5.40a** — engine/effects.js:3179  
 *drills:* test/cr8f.test.js:79
 
-**CR 8.5.40b** — engine/effects.js:3157  
+**CR 8.5.40b** — engine/effects.js:3181  
 *drills:* test/cr8f.test.js:79
 
-**CR 8.5.40c** — engine/effects.js:3159  
+**CR 8.5.40c** — engine/effects.js:3183  
 *drills:* test/cr8f.test.js:79
 
-**CR 8.5.41a** — engine/effects.js:2472  
+**CR 8.5.41a** — engine/effects.js:2494  
 *drills:* test/cr8f.test.js:98
 
-**CR 8.5.41e** — engine/effects.js:2476  
+**CR 8.5.41e** — engine/effects.js:2498  
 *drills:* test/cr8f.test.js:126
 
-**CR 8.5.41f** — engine/effects.js:12012  
+**CR 8.5.41f** — engine/effects.js:12037  
 *drills:* test/cr8f.test.js:138
 
 **CR 8.5.43a** — engine/build.js:592  
 *drills:* test/figment.test.js:4
 
-**CR 8.5.44a** — engine/effects.js:3553  
+**CR 8.5.44a** — engine/effects.js:3577  
 *drills:* test/approx.test.js:1791
 
-**CR 8.5.45a** — engine/effects.js:8100  
+**CR 8.5.45a** — engine/effects.js:8125  
 *drills:* test/cr8e.test.js:43
 
-**CR 8.5.45d** — engine/effects.js:8106  
+**CR 8.5.45d** — engine/effects.js:8131  
 *drills:* test/cr8e.test.js:60
 
-**CR 8.5.48a** — engine/effects.js:6708  
+**CR 8.5.48a** — engine/effects.js:6733  
 *drills:* test/cr8f.test.js:181
 
-**CR 8.5.5** — engine/effects.js:1978  
+**CR 8.5.5** — engine/effects.js:1998  
 *drills:* test/cr8c.test.js:75
 
-**CR 8.5.54a** — engine/effects.js:2815  
+**CR 8.5.54a** — engine/effects.js:2837  
 *drills:* test/cr8e.test.js:134
 
-**CR 8.5.54b** — engine/effects.js:2816  
+**CR 8.5.54b** — engine/effects.js:2838  
 *drills:* test/approx.test.js:1797
 
 **CR 8.5.58a** — engine/parser.js:3766  
 *drills:* test/cr8e.test.js:161
 
-**CR 8.5.5a** — engine/effects.js:1857  
+**CR 8.5.5a** — engine/effects.js:1877  
 *drills:* test/cr8c.test.js:75
 
-**CR 8.5.5b** — engine/effects.js:1980  
+**CR 8.5.5b** — engine/effects.js:2000  
 *drills:* test/cr8c.test.js:75
 
-**CR 8.5.6** — engine/effects.js:1536  
+**CR 8.5.6** — engine/effects.js:1556  
 *drills:* test/cr8c.test.js:90
 
-**CR 8.5.6b** — engine/effects.js:1538  
+**CR 8.5.6b** — engine/effects.js:1558  
 *drills:* test/cr8c.test.js:90
 
-**CR 8.5.8** — engine/effects.js:3582  
+**CR 8.5.8** — engine/effects.js:3606  
 *drills:* test/cr8c.test.js:111
 
-**CR 8.5.9** — engine/effects.js:2207  
+**CR 8.5.9** — engine/effects.js:2228  
 *drills:* test/cr8c.test.js:111
 
-**CR 8.5.9a** — engine/effects.js:2209  
+**CR 8.5.9a** — engine/effects.js:2230  
 *drills:* test/cr8c.test.js:111
 
-**CR 8.6.10** — engine/effects.js:2500  
+**CR 8.6.10** — engine/effects.js:2522  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.11** — engine/effects.js:2500  
+**CR 8.6.11** — engine/effects.js:2522  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.12** — engine/effects.js:2501  
+**CR 8.6.12** — engine/effects.js:2523  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.16** — engine/effects.js:2501  
+**CR 8.6.16** — engine/effects.js:2523  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.17** — engine/effects.js:2501  
+**CR 8.6.17** — engine/effects.js:2523  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.19** — engine/effects.js:2501  
+**CR 8.6.19** — engine/effects.js:2523  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.2** — engine/effects.js:2499  
+**CR 8.6.2** — engine/effects.js:2521  
 *drills:* test/cr8g.test.js:29
 
-**CR 8.6.20** — engine/effects.js:2502  
+**CR 8.6.20** — engine/effects.js:2524  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.21** — engine/effects.js:2502  
+**CR 8.6.21** — engine/effects.js:2524  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.22** — engine/effects.js:2502  
+**CR 8.6.22** — engine/effects.js:2524  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.26** — engine/effects.js:2502  
+**CR 8.6.26** — engine/effects.js:2524  
 *drills:* test/cr8g.test.js:30
 
-**CR 8.6.27** — engine/effects.js:2502  
+**CR 8.6.27** — engine/effects.js:2524  
 *drills:* test/cr8g.test.js:31
 
-**CR 8.6.28** — engine/effects.js:2502  
+**CR 8.6.28** — engine/effects.js:2524  
 *drills:* test/cr8g.test.js:31
 
-**CR 8.6.30** — engine/effects.js:2503  
+**CR 8.6.30** — engine/effects.js:2525  
 *drills:* test/cr8g.test.js:31
 
-**CR 8.6.31** — engine/effects.js:2503  
+**CR 8.6.31** — engine/effects.js:2525  
 *drills:* test/cr8g.test.js:31
 
-**CR 8.6.35** — engine/effects.js:2503  
+**CR 8.6.35** — engine/effects.js:2525  
 *drills:* test/cr8g.test.js:31
 
-**CR 8.6.8** — engine/effects.js:2500  
+**CR 8.6.8** — engine/effects.js:2522  
 *drills:* test/cr8g.test.js:29
 
 **CR 9.1.1** — engine/build.js:562  
@@ -3168,10 +3168,10 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 9.1.2** — engine/build.js:563  
 *drills:* test/traverse.test.js:25
 
-**CR 9.1.5** — engine/effects.js:6686  
+**CR 9.1.5** — engine/effects.js:6711  
 *drills:* test/cr5.test.js:135
 
-**CR 9.1.5a** — engine/effects.js:6686  
+**CR 9.1.5a** — engine/effects.js:6711  
 *drills:* test/cr5.test.js:135
 
 **CR 9.2.1** — engine/parser.js:9880  
@@ -3180,17 +3180,17 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 9.2.2** — engine/parser.js:9880  
 *drills:* test/split.test.js:50
 
-**CR 9.2.3** — engine/judge.js:4935  
+**CR 9.2.3** — engine/judge.js:4942  
 *drills:* test/split.test.js:250
 
-**CR 9.3.2** — engine/effects.js:3476  
+**CR 9.3.2** — engine/effects.js:3500  
 *drills:* test/cr5.test.js:118
 
-**CR 9.3.2a** — engine/effects.js:3477  
+**CR 9.3.2a** — engine/effects.js:3501  
 *drills:* test/cr5.test.js:118
 
-**CR 9.3.2b** — engine/effects.js:9178  
+**CR 9.3.2b** — engine/effects.js:9203  
 *drills:* test/cr5.test.js:118
 
-**CR 9.3.3** — engine/effects.js:9179  
+**CR 9.3.3** — engine/effects.js:9204  
 *drills:* test/cr5.test.js:118

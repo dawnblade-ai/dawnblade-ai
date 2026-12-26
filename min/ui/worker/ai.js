@@ -12,8 +12,6 @@
 
 
 
-
-
 var ENGINE=[
 "../../data/pool.js",
 "../../engine/rng.js","../../engine/parser.js","../../engine/game.js","../../engine/types.js","../../engine/rps.js",
@@ -39,12 +37,6 @@ else if(m.t==="act"){
 load();
 var a=root.DawnSparring.act(m.state,m.seat,{search:m.search !==false});
 root.postMessage({t:"act",id:m.id,action:a==null?null:a});
-}
-else if(m.t==="explain"){
-load();
-var e=root.DawnSparring.explain(m.state,m.seat,{search:true});
-var cost=m.you&&e.action&&root.DawnSparring.costOf?root.DawnSparring.costOf(m.state,m.seat,e.action,m.you):null;
-root.postMessage({t:"explain",id:m.id,call:{action:e.action==null?null:e.action,key:e.key||null,why:e.why||null,line:e.line||null,cost:cost}});
 }
 }catch(e){
 root.postMessage({t:"error",id:m.id,error:String(e&&e.message||e)});

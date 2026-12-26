@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /* ============================================================
-   tools/ui-again-drive.js — TRY IT AGAIN, IN THE REAL PAGE (W4, v9.19): ui/again.js, the Review's door, the way back.
-   A saved game (made here by the rules, a careless seat 0) is resumed from the title, conceded, reviewed, and tried again:
+   tools/ui-again-drive.js — TRY IT AGAIN, IN THE REAL PAGE (W4, v9.19): ui/again.js, Look back's door, the way back.
+   A saved game (made here by the rules, a careless seat 0) is resumed from the title, conceded, looked back at, and tried again:
      1. a resumed game's notepad begins at its first turn, not where it was picked up
-     2. "Try it again" stands on every turn shown; one tap is the seat at THAT choice: the replay cut there, the same state hash
-     3. "Last time" stands where the Coach would, the Coach is silent (though switched on) until the choice is made, then speaks
+     2. "Play from here" stands on every turn the player had a choice in; one tap is the seat at THAT choice: the replay cut there, the same state hash
+     3. "Last time" stands beside the hand until the choice is made; the Coach never speaks, before it or after (the tutorial's alone, v9.33)
      4. the menu says Second try, offers the way back and no concession; Escape and the buttons work
-     5. once the priced turn is done both tries lie side by side, on the screen, figures equal to the two states'; the foe waits under it
-     6. back: the same result, the same Review, at the turn it was left, with what came of it; played to the end: both endings, both lines
+     5. once the turn is done both tries lie side by side, on the screen, figures equal to the two states'; the foe waits under it
+     6. back: the same result, the same page, at the turn it was left, with what came of it; played to the end: both endings, both lines
      7. the save slot and the Field are the same bytes after as before, whatever was tried
    At --pace human (the foe on its clock) the second game is conceded instead of played out. About 30 s a size.
    RUN  node tools/ui-again-drive.js [--engine chromium|webkit] [--vp 393x852] [--shots <dir>] [--pace 0|human] [--verbose]   (exit 1 on a finding)
@@ -54,9 +54,9 @@ async function drive(b, vp){
     const out = x.filter(r => r.l < -1 || r.t < -1 || r.r > V.w + 1 || r.b > V.h + 1 || r.r - r.l < 43.5 || r.b - r.t < 43.5);
     const on = x.filter((r, i) => x.some((s, j) => j > i && r.l < s.r - 1 && s.l < r.r - 1 && r.t < s.b - 1 && s.t < r.b - 1));
     ok(x.length > 0 && !out.length && !on.length, what + ": " + x.length + " buttons on the screen, 44 px, apart" + (out.length || on.length ? " " + JSON.stringify([out, on]) : "")); };
-  /* seat 0 plays on by the Coach's own move until `until` says stop */
+  /* seat 0 plays on by the AI's own move until `until` says stop */
   const play = (until, first) => p.evaluate(async ([until, first]) => { const s = window.DawnUIApp.session(); if(first){ const w = s.submit(first); if(w) return "refused: " + w; }
-    const t0 = Date.now(); while(Date.now() - t0 < 30000){ if(s.state().over || document.querySelector(until)) return null; if(s.holder() === 0){ const a = s.suggest(), w = a && s.submit(a); if(w) return "refused: " + w; } await new Promise(r => setTimeout(r, s.holder() === 0 ? 0 : 20)); } const g = s.state(); return "30 s and it never came: turn " + g.turn + ", seat " + s.holder() + " to move, " + s.replay().actions.length + " played"; }, [until, first || null]);
+    const t0 = Date.now(); while(Date.now() - t0 < 30000){ if(s.state().over || document.querySelector(until)) return null; const cc = document.querySelector('[data-b="coach-call"]'); if(cc && !/^\s*last time/i.test(cc.textContent)) window.__spoke = (window.__spoke || 0) + 1; if(s.holder() === 0){ const a = s.suggest(), w = a && s.submit(a); if(w) return "refused: " + w; } await new Promise(r => setTimeout(r, s.holder() === 0 ? 0 : 20)); } const g = s.state(); return "30 s and it never came: turn " + g.turn + ", seat " + s.holder() + " to move, " + s.replay().actions.length + " played"; }, [until, first || null]);
   try {
     await need("resume", 15000); await tap("resume"); await need("hub-left", 20000); await wait(400);
     /* 1 */
@@ -66,46 +66,47 @@ async function drive(b, vp){
     const line = await p.evaluate(() => document.querySelector(".lline path.you").getAttribute("d").split("L").length); ok(line > 3, "the result's life line runs from turn 1 (" + line + " points)");
     const before = await kept(), full = (await look()).acts;
     /* 2 */
-    await tap("review"); await need("review-turn", 90000); await shot("review");
-    const turns = await p.evaluate(() => [...document.querySelectorAll('[data-b="review-turn"]')].map(t => ({ i: +t.dataset.i, turn: +t.dataset.turn, you: t.querySelector('[data-b="review-you"] b').textContent, coach: t.querySelector('[data-b="review-coach"] b').textContent, b: t.querySelector('[data-b="review-try"]') && t.querySelector('[data-b="review-try"]').className })));
-    ok(turns.length > 0 && turns.every(t => t.b) && turns.filter(t => !/ sec/.test(t.b)).length === 1, "a way back on each of " + turns.length + " turns, the costliest the solid one");
-    const T = turns.find(t => !/ sec/.test(t.b));
-    const want = await p.evaluate(i => { const s = window.DawnUIApp.session(), r = s.replay(), J = window.DawnJudge; let g = window.DawnUIReview.dealt(r, window); r.actions.slice(0, i).forEach(x => { g = J.reduce(g, x.a, x.s).state; }); return { hash: window.DawnWire.hash(g), you: r.actions[i].a }; }, T.i);
-    const sit = async i => { await press(`[data-i="${i}"] [data-b="review-try"]`); await p.waitForFunction(n => window.DawnUIApp.session() && window.DawnUIApp.session().replay().actions.length === n, i, { timeout: 9000 }); await wait(500); };
-    await sit(T.i); let x = await look();
-    ok(x.hash === want.hash && x.holder === 0 && !x.over, "one tap: seated at choice " + T.i + " of " + full + ", the same position"); await shot("seat");
+    await tap("look-open"); await need("look-turn", 20000); await shot("look");
+    const seenTurns = async () => { const out = []; for(let k = 0; k < 60; k++){ out.push(await p.evaluate(() => { const t = document.querySelector('[data-b="look-turn"]'), b = document.querySelector('[data-b="look-try"]'); return { turn: +t.dataset.turn, i: t.dataset.i == null ? null : +t.dataset.i, b: !!b, first: document.querySelector('[data-b="turn-back"]').disabled }; })); if(out[out.length - 1].first) break; await tap("turn-back"); } return out.reverse(); };
+    const turns = (await seenTurns()).filter(t => t.i != null || t.b); ok(turns.length > 3 && turns.every(t => t.b && t.i != null), "a way back on each of " + turns.length + " turns with a choice in it");
+    const want = await p.evaluate(is => { const s = window.DawnUIApp.session(), r = s.replay(), J = window.DawnJudge, out = {}; let g = window.DawnUIAgain.dealt(r, window); r.actions.forEach((x, i) => { if(is.includes(i)) out[i] = { hash: window.DawnWire.hash(g), you: window.DawnUIAgain.choiceOf(i, g, x, window).you, mine: g.turnPlayer === 0 }; g = J.reduce(g, x.a, x.s).state; }); return out; }, turns.map(t => t.i));
+    const T = turns.filter(t => want[t.i].mine)[1] || turns[0]; T.you = want[T.i].you;
+    const turnTo = async n => { for(let k = 0; k < 60; k++){ const at = await p.evaluate(() => +document.querySelector('[data-b="look-turn"]').dataset.turn); if(at === n) return; await tap(at > n ? "turn-back" : "turn-on"); } throw new Error("no way to turn " + n); };
+    const sit = async t => { await turnTo(t.turn); await tap("look-try"); await p.waitForFunction(n => window.DawnUIApp.session() && window.DawnUIApp.session().replay().actions.length === n, t.i, { timeout: 9000 }); await p.evaluate(n => { window.__sat = n; }, t.i); await wait(500); };
+    await sit(T); let x = await look();
+    ok(x.hash === want[T.i].hash && x.holder === 0 && !x.over, "one tap: seated at choice " + T.i + " of " + full + ", the same position"); await shot("seat");
     /* 3 */
     await p.waitForFunction(() => document.querySelector('[data-b="coach-call"]'), null, { timeout: 9000 }).catch(() => {});
-    const said = await text("coach-call"), ln = await text("coach-line"); ok(/^last time/i.test(said || "") && ln === T.you && !(await p.$(".cd.coachpt")), "what I did last time stands there, the Coach says nothing: " + said);
+    const said = await text("coach-call"), ln = await text("coach-line"); ok(/^last time/i.test(said || "") && ln === T.you && !(await p.$(".cd.coachpt")), "what I did last time stands there: " + said);
     /* 4 */
     await tap("hub-left"); ok(/second try/i.test(await text("manners") || "") && await has("row-again") && !await has("row-concede"), "the menu: a second try, the way back, no concession"); await shot("menu"); await p.keyboard.press("Escape"); await wait(200);
     /* a payment opened and taken back is no choice made */
     const took = await p.evaluate(async () => { const s = window.DawnUIApp.session(), J = window.DawnJudge, h = J.moves(s.state(), 0).filter(m => m.t === "play"); for(const m of h){ const r = J.reduce(s.state(), m, 0); if(r.error || !J.pendingOf(r.state)) continue; if(s.submit(m)) continue; await new Promise(f => setTimeout(f, 60)); const w = s.submit({ t: "payCancel" }); await new Promise(f => setTimeout(f, 400)); return w || "ok"; } return null; });
     if(took){ await wait(500); ok(took === "ok" && /^last time/i.test(await text("coach-call") || ""), "a payment taken back leaves the choice open (" + took + ")"); }
-    /* the Coach's own move this time; then it speaks again */
+    /* another move this time, and nobody speaks */
     const call = await p.evaluate(() => window.DawnUIApp.session().suggest());
-    const pr = await play('[data-b="both"]', call); ok(!pr, "played on by the Coach's calls" + (pr ? ": " + pr : ""));
+    const pr = await play('[data-b="both"]', call); ok(!pr, "played on" + (pr ? ": " + pr : "")); ok(!await p.evaluate(() => window.__spoke || 0), "and nobody spoke");
     /* 5 */
     x = await look();
     if(!x.over){
       await need("both", 20000); await shot("both"); const y = await look(); await wait(PACE === "human" ? 2600 : 300); const z = await look();
       ok(y.acts === z.acts, "under both tries nothing is played (" + (z.acts - y.acts) + ")"); await boxes("both tries", '[data-b="both"] button.btn');
-      const said2 = await p.evaluate(() => ({ now: ["both-life-0", "both-life-1"].map(b => document.querySelector(`[data-b="${b}"] b:last-child`).textContent), coach: document.querySelector('[data-b="both-coach"]').textContent, say: document.querySelector('[data-b="both-say"]').textContent, w: document.querySelector('[data-b="both-sheet"]').getBoundingClientRect().width, over: (() => { const m = document.querySelector('[data-b="both-sheet"] .mb'); return [m.scrollWidth - m.clientWidth, m.scrollHeight - m.clientHeight]; })() }));
-      ok(said2.now.join() === y.life.join() && /You played the Coach/.test(said2.coach) && said2.over[0] <= 1 && said2.over[1] <= 1 && said2.w <= 500, "both tries: " + JSON.stringify(said2));
+      const said2 = await p.evaluate(() => ({ now: ["both-life-0", "both-life-1"].map(b => document.querySelector(`[data-b="${b}"] b:last-child`).textContent), say: document.querySelector('[data-b="both-say"]').textContent, w: document.querySelector('[data-b="both-sheet"]').getBoundingClientRect().width, over: (() => { const m = document.querySelector('[data-b="both-sheet"] .mb'); return [m.scrollWidth - m.clientWidth, m.scrollHeight - m.clientHeight]; })() }));
+      ok(said2.now.join() === y.life.join() && said2.say.length > 8 && !/coach|better|worse/i.test(await text("both-sheet")) && said2.over[0] <= 1 && said2.over[1] <= 1 && said2.w <= 500, "both tries: " + JSON.stringify(said2));
       await tap("both-back");
     } else { ok(true, "the second try ended before its turn was done"); await need("continue", 20000); await tap("continue"); await tap("rematch"); }
     /* 6 */
-    await need("review-sheet"); await wait(400);
-    const home = await look(), tried = await p.evaluate(i => { const t = document.querySelector(`[data-i="${i}"]`), r = t.getBoundingClientRect(), e = t.querySelector('[data-b="review-tried"]'); return { t: e && e.textContent, seen: r.top < innerHeight && r.bottom > 0, busy: !!document.querySelector('[data-b="review-busy"]') }; }, T.i); await shot("back");
-    ok(home.acts === full && home.over && tried.t && tried.seen && !tried.busy, "back at the same Review, at that turn: " + tried.t);
-    const last = turns[turns.length - 1]; await sit(last.i); const p2 = await play('[data-b="both"]', null); ok(!p2, "a second choice tried" + (p2 ? ": " + p2 : ""));
+    await need("look-turn"); await wait(400);
+    const home = await look(), tried = await p.evaluate(i => { const t = document.querySelector(`[data-b="look-turn"][data-i="${i}"]`), r = t && t.getBoundingClientRect(), e = t && t.querySelector('[data-b="look-tried"]'); return { t: e && e.textContent, seen: !!r && r.top < innerHeight && r.bottom > 0 }; }, T.i); await shot("back");
+    ok(home.acts === full && home.over && tried.t && tried.seen, "back at the same page, at that turn: " + tried.t);
+    const last = turns[turns.length - 1]; await sit(last); const p2 = await play('[data-b="both"]', null); ok(!p2, "a second choice tried" + (p2 ? ": " + p2 : ""));
     if(await has("both")){ await tap("both-on"); await wait(200); ok(!await has("both"), "Play on puts the sheet away"); const p3 = PACE === "human" ? await p.evaluate(() => window.DawnUIApp.session().submit({ t: "concede" })) : await play("[data-b=none]", null); ok(!p3, "played to its end" + (p3 ? ": " + p3 : "")); }
     await need("continue", 40000); await tap("continue"); await need("result-pad"); await wait(300); await shot("ends");
-    const e = await p.evaluate(() => ({ plate: document.querySelector('[data-b="plate"]').textContent, was: document.querySelectorAll(".lline .was").length, fork: !!document.querySelector(".lline .fork"), saved: !!document.querySelector('[data-b="chip-saved"]'), rv: !!document.querySelector('[data-b="review"]') }));
+    const e = await p.evaluate(() => ({ plate: document.querySelector('[data-b="plate"]').textContent, was: document.querySelectorAll(".lline .was").length, fork: !!document.querySelector(".lline .fork"), saved: !!document.querySelector('[data-b="chip-saved"]'), rv: !!document.querySelector('[data-b="look-open"]') }));
     ok(/First time.*You conceded.*This time/.test(e.plate) && e.was === 2 && e.fork && !e.saved && !e.rv, "both endings and both lines: " + JSON.stringify(e)); await boxes("the second try's result", ".acts2 button");
     /* 7 */
     ok(await kept() === before, "the save slot and the Field are the same bytes");
-    await tap("rematch"); await need("review-sheet"); await tap("review-close"); await wait(200); ok(await has("result-pad") && await has("review") && await has("chip-saved") === true, "the first game's own result, as it was left"); await shot("home");
+    await tap("rematch"); await need("look-turn"); await tap("look-close"); await wait(200); ok(await has("result-pad") && await has("look-open") && await has("chip-saved") === true, "the first game's own result, as it was left"); await shot("home");
     await tap("leave"); await need("play", 8000).catch(() => {}); ok(!await has("table") && await p.evaluate(() => /play\.html/.test(location.href)), "Leave is the title"); ok(!await has("resume"), "nothing is offered to resume");
   } catch(e){ bad.push(e.message.split("\n").slice(0, 9).join(" ")); await shot("fail").catch(() => {}); }
   errors.forEach(e => bad.push(String(e)));

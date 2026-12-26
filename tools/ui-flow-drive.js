@@ -618,7 +618,7 @@ const TUT_LOOP = async (mode) => {
     if(st.phase === "end" && st.arsenalFor === 0 && (st.sides[0].hand || []).length) arsAsked = true;
     await look();
     let a = s.suggest();
-    /* "stray" (T5a): every sixth real choice of yours is another legal move, so the review has turns to show */
+    /* "stray" (T5a): every sixth real choice of yours is another legal move, so the game is not the AI's own */
     const J = window.DawnJudge;
     if(mode === "stray" && a && !J.pendingOf(st) && J.waitingOn(st) === 0 && ++strays % 6 === 0){
       const alt = (J.moves(st, 0) || []).filter(m => m && m.t !== "concede" && JSON.stringify(m) !== JSON.stringify(a) && J.legal(st, m, 0) == null);
@@ -775,31 +775,18 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     if(field.games) bad.push("the tutorial was recorded on the Field"); else steps.push("the Field has no game");
     if(field.tut !== "1") bad.push("the hero is not marked tutored: " + field.tut);
     await settle(page, 1200); await tapB(page, "continue"); await need('[data-b="result-pad"]', "the result pad");
-    /* T5a: the review: its button above the result's actions, its sheet on the screen, each turn with both moves and both hands */
+    /* Look back (A1, v9.33): its button above the result's actions, the sheet on the screen, the numbers in it, and the way out. tools/ui-look-drive.js holds the rest */
     const bx = q => page.evaluate(q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect(); return {top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: innerHeight, W: innerWidth}; }, q);
-    const rb = await bx('[data-b="review"]'), nb = await bx('[data-b="new"]');
-    if(!rb) bad.push("the tutorial's result has no Review button");
+    const rb = await bx('[data-b="look-open"]'), nb = await bx('[data-b="new"]');
+    if(!rb) bad.push("the tutorial's result has no Look back button");
     else {
-      if(rb.top < 0 || rb.bottom > rb.H || (nb && rb.bottom > nb.top)) bad.push("the Review button is off the screen or over the actions " + JSON.stringify([rb, nb]));
-      await tapB(page, "review"); await need('[data-b="review-sheet"]', "Review opens its sheet");
-      try { await page.waitForSelector('[data-b="review-turn"], [data-b="review-none"], [data-b="review-err"]', { timeout: 60000 }); } catch(e){ bad.push("the review never finished reading the game"); }
-      const rv = await page.evaluate(() => { const q = s => [...document.querySelectorAll(s)], sh = document.querySelector('[data-b="review-sheet"]').getBoundingClientRect();
-        return {err: (document.querySelector('[data-b="review-err"]') || {}).textContent || null, none: !!document.querySelector('[data-b="review-none"]'),
-          turns: q('[data-b="review-turn"]').map(t => ({you: (t.querySelector('[data-b="review-you"] b') || {}).textContent, coach: (t.querySelector('[data-b="review-coach"] b') || {}).textContent,
-            hands: t.querySelectorAll('[data-b^="review-hand-"]').length, cards: t.querySelectorAll('[data-b="review-hand-you"] .cd').length,
-            cost: (t.querySelector('[data-b="review-cost"]') || {}).textContent || null, wide: t.scrollWidth > t.clientWidth + 1})),
-          sheet: {top: sh.top, bottom: sh.bottom, left: sh.left, right: sh.right}, H: innerHeight, W: innerWidth}; });
-      if(rv.err) bad.push("the review failed: " + rv.err);
-      if(rv.turns.length > 3) bad.push("the review lists more than three turns");
-      rv.turns.forEach(t => { if(!t.you || !t.coach || t.hands !== 2) bad.push("a review turn lacks a move or a hand " + JSON.stringify(t)); });
-      /* T5b: a turn's price, when said, is words only, and nothing in a turn runs off its card */
-      rv.turns.forEach(t => { if(t.cost && /undefined|NaN|null|\{/.test(t.cost)) bad.push("a review price shows an identifier: " + t.cost);
-        if(t.wide) bad.push("a review turn runs off its card " + JSON.stringify(t).slice(0, 160)); });
-      if(rv.sheet.top < 0 || rv.sheet.bottom > rv.H + 1 || rv.sheet.left < 0 || rv.sheet.right > rv.W + 1) bad.push("the review sheet leaves the screen " + JSON.stringify(rv.sheet));
-      if(o.shots){ fs.mkdirSync(o.shots, { recursive: true }); await page.screenshot({ path: path.join(o.shots, `tutorial-review-${engine}-${vp[0]}.png`) }); }
-      steps.push(rv.none ? "review: every choice was the Coach's call" : "review: " + rv.turns.length + " turn(s), " + rv.turns.filter(t => t.cost).length + " priced (" + rv.turns.map(t => t.you + " / " + t.coach).join("; ").slice(0, 120) + ")");
-      await tapB(page, "review-close"); await settle(page, 150);
-      if(await page.evaluate(() => !!document.querySelector('[data-b="review-sheet"]'))) bad.push("the review's close left it open");
+      if(rb.top < 0 || rb.bottom > rb.H || (nb && rb.bottom > nb.top)) bad.push("the Look back button is off the screen or over the actions " + JSON.stringify([rb, nb]));
+      await tapB(page, "look-open"); await need('[data-b="look"]', "Look back opens"); await page.waitForSelector('[data-b="look-stats"], [data-b="look-err"]', { timeout: 30000 }).catch(() => bad.push("the count never finished"));
+      const lk = await page.evaluate(() => { const r = document.querySelector('[data-b="look"]').getBoundingClientRect(); return {err: (document.querySelector('[data-b="look-err"]') || {}).textContent || null, rows: document.querySelectorAll('[data-b^="stat-"]').length, turn: !!document.querySelector('[data-b="look-try"], [data-b="look-nochoice"]'), out: r.top < 0 || r.bottom > innerHeight + 1 || r.left < 0 || r.right > innerWidth + 1, odd: /undefined|NaN|null|Coach/.test(document.querySelector('[data-b="look"]').textContent)}; });
+      if(lk.err || lk.rows !== 5 || !lk.turn || lk.out || lk.odd) bad.push("Look back is not whole " + JSON.stringify(lk)); else steps.push("Look back: five numbers and a turn to play from");
+      if(o.shots){ fs.mkdirSync(o.shots, { recursive: true }); await page.screenshot({ path: path.join(o.shots, `tutorial-look-${engine}-${vp[0]}.png`) }); }
+      await tapB(page, "look-close"); await settle(page, 150);
+      if(await page.evaluate(() => !!document.querySelector('[data-b="look"]'))) bad.push("Look back's way out left it open");
     }
     /* the rematch: no primer (the hero is tutored); the seen tips cleared, Tips off on the first silences the rest */
     await page.evaluate(() => { for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(/^dawnui\.tip\./.test(k)) localStorage.setItem(k, "0"); } });
@@ -1016,8 +1003,8 @@ async function journey(pw, browser, engine, vp, o){
     if(!rs.line) bad.push("the result pad: no summary line");
     if(!rs.saved) bad.push('the result pad: no "Saved to your record" chip');
     if(rs.prim.join() !== "rematch") bad.push("the result pad: the one primary should be REMATCH, found [" + rs.prim + "]");
-    if(!await page.evaluate(() => !!document.querySelector('[data-b="result-pad"] [data-b="review"]'))) bad.push("the result pad: a Single player game offers no Review (R8c: the Review is not the tutorial's alone)");
-    steps.push("the result pad: both columns end on a total, saved chip, one primary, the Review");
+    if(!await page.evaluate(() => !!document.querySelector('[data-b="result-pad"] [data-b="look-open"]'))) bad.push("the result pad: a Single player game offers no Look back");
+    steps.push("the result pad: both columns end on a total, saved chip, one primary, Look back");
     await tapB(page, "leave"); await need(".f1", "LEAVE returns to the title");
     /* ALPHA §7 (Alpha M9, v7.45): ONE badge — the title's and the menu's read "ALPHA v<APP_VER>" and draw the same size; the notice is on both */
     const badge = sel => page.evaluate(q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect();

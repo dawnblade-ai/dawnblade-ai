@@ -52,7 +52,7 @@ function pageEnv(){
   const { loadData } = require(path.join(__dirname, "..", "test", "helpers", "extract.js"));
   const W = loadData(), E = {};
   for(const [k, f] of Object.entries({ DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local",
-    DawnView: "view", DawnWire: "wire", DawnInvariants: "invariants", DawnRNG: "rng", DawnRPS: "rps" })) E[k] = require(path.join(__dirname, "..", "engine", f + ".js"));
+    DawnView: "view", DawnWire: "wire", DawnInvariants: "invariants", DawnRNG: "rng", DawnRPS: "rps", DawnEffects: "effects", DawnParser: "parser", DawnAnnounce: "announce" })) E[k] = require(path.join(__dirname, "..", "engine", f + ".js"));
   return { ...W, ...E, DAWN_POOL: require(path.join(__dirname, "..", "data", "pool.js")) };
 }
 /* -> {ok, steps, refusedAt?, reason?, hash, matches (null when the report carries no hash), state} */

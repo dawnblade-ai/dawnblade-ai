@@ -1,5 +1,5 @@
 /* ui/result.css — F7 the end of a game (ui/result.js) and its paper's life line (ui/pad.js). v9.12, V8.
-   Linked last: it draws nothing the title or the table needs. Every rule is scoped to .f7 or .paper.res. The Review's own rules are ui/review.css. */
+   Linked last: it draws nothing the title or the table needs. Every rule is scoped to .f7 or .paper.res. Look back's own rules are ui/look.css. */
 
 /* ---------------- THE KO FRAME: the word is one word; the light and the face say whose night it is ---------------- */
 .stage.fl .f7{--mid:52%}

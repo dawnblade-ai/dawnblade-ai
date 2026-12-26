@@ -15,7 +15,7 @@ var P = root.htmPreact || {}, html = P.html, HOME = "https://dawnblade-ai.github
 function facts(n){
   return [
     {k: "decks", i: "deck", h: n + " heroes, ready to play", p: "Each one comes with a real Silver Age deck, card for card. Nothing to build or buy."},
-    {k: "foe", i: "power", h: "An opponent that plays to win", p: "The computer plays those same decks against you. A coach can say what it would do, and why."},
+    {k: "foe", i: "power", h: "An opponent that plays to win", p: "The computer plays those same decks against you. After the game you can look back: what every card did, turn by turn."},
     {k: "rules", i: "judge", h: "The real rules", p: "The table knows the game\u2019s rulebook and only lets you make plays that are allowed, so you can learn by trying."},
     {k: "free", i: "check", h: "Free, and no account", p: "It runs in this browser, and without a connection after the first visit. Your wins are kept on this device."}
   ];

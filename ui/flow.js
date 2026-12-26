@@ -29,7 +29,7 @@ function store(k, v){
     root.localStorage.setItem(k, v); return v;
   } catch(e){ return v === undefined ? null : v; }
 }
-var K_SPEED = "dawnui.speed", K_COACH = "dawnui.coach", K_WAY = "dawnui.lastway";
+var K_SPEED = "dawnui.speed", K_WAY = "dawnui.lastway";
 /* QUICK PAY (J131, user 2026-12-20): "0" turns off the table's own payConfirm after an exact pitch (ui/table.js `autoKey`); on unless stored off */
 var K_PAY = "dawnui.quickpay";
 var K_PAY_SAID = "dawnui.quickpay.said";   /* R32: the one line that says it played a card for you, once per device (ui/table.js) */
@@ -107,7 +107,7 @@ function modeRows(m){
   return [
     /* THE TUTORIAL (T1, user 2026-12-12: "scrap the dummy … for every hero have a tutorial mode which is a mirror match"; T3: the primer and first-time tips, ui/tips.js): your hero against itself, the AI across, the coach on */
     {id: "tutorial", enabled: !!m.local, lead: true, title: "Tutorial", text: "A mirror match: your hero against itself, the coach at your side.", tag: "Start here · Coach on"},
-    {id: "ai", enabled: !!m.local, title: "Play an AI hero", text: "A real precon, piloted by the computer.", tag: "Practice · Coach in menu"},
+    {id: "ai", enabled: !!m.local, title: "Play an AI hero", text: "A real precon, piloted by the computer.", tag: "Practice"},
     {id: "phones", enabled: !!m.room, title: "Two phones, one table", text: "Send a friend a link and play them.", tag: "Friendly"},
     {id: "online", enabled: !!m.server, title: "Find an opponent", text: "Sit at the server table and climb the ladder.", tag: "Friendly or ranked"}
   ];
@@ -459,5 +459,5 @@ function Waiting(p){
 }
 
 return {share: share, tableLink: tableLink, spendLink: spendLink, Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Thumb: Thumb, Title: Title, Ways: Ways, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
-        catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, K_SPEED: K_SPEED, K_COACH: K_COACH, K_WAY: K_WAY, K_PAY: K_PAY, K_PAY_SAID: K_PAY_SAID};
+        catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, K_SPEED: K_SPEED, K_WAY: K_WAY, K_PAY: K_PAY, K_PAY_SAID: K_PAY_SAID};
 });

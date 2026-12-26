@@ -618,47 +618,29 @@ const COACH_LOOP = async () => {
 
 const coachPlayed = (g, vp, ask, res) => { g.bad.forEach(x => ask(false, "coach: " + x)); ask(g.at.centre + g.at.hand > 0 && g.n >= 12, "coach: too few calls were looked at " + JSON.stringify(g));
   if(vp[1] < 600) ask(g.opened > 0, "coach: no reason was opened from the one line, the question or a cut one"); res.notes.push(g.n + " calls over " + g.turns + " turns: " + JSON.stringify(g.at) + ", " + g.opened + " opened"); };
-/* the same look at a crowded table: heroes with permanents and questions */
-async function runCoachGame(pw, browser, engine, vp, pair, opts){
-  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] }, ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
-  try { const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?" + pair + "&pace=0&coach=1" + UNASKED, errors, opts.art); await a.page.waitForSelector('[data-b="coach-line"]', { timeout: 15000 });
+/* THE COACH IS THE TUTORIAL'S ALONE (RULING, user, 2026-12-26, v9.33). A tutorial is a mirror; it is opened here from a saved one a move old, so the seed is ours. */
+const tutSave = q => { const R = require("./reports.js"), S = require("../ui/session.js"), env = R.pageEnv(), [hero, seed] = q.split(":"), rec = { hero, foe: hero, seed, first: 0, askPitch: false, board: null };
+  const g = S.deal(rec, env).state; return [S.SAVE_KEY, JSON.stringify({ v: S.SAVE_V || 1, at: Date.now(), ver: null, ctx: { kind: "tutorial", hero, tips: false }, rec: { ...rec, actions: [{ s: 0, a: env.DawnSparring.act(g, 0) }] } })]; };
+/* a table with a crowd: heroes with permanents and questions, the Coach's card held against everything a decision reads */
+async function runCoachGame(pw, browser, engine, vp, who, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] }, ask = (ok, msg) => { if(!ok) res.bad.push(msg); }, [key, save] = tutSave(who);
+  try { const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?pace=0", errors, opts.art, `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(save)})`); await a.page.waitForSelector('[data-b="resume"]', { timeout: 15000 }); await a.page.evaluate(() => document.querySelector('[data-b="resume"]').click()); await a.page.waitForSelector('[data-b="coach-line"]', { timeout: 20000 });
+    const b = await a.page.evaluate(() => { const r = q => { const e = document.querySelector(q); if(!e) return null; const x = e.getBoundingClientRect(); return { t: Math.round(x.top), b: Math.round(x.bottom), l: x.left, r: x.right }; }; return { rail: r('[data-b="coach-call"]'), foe: r('[data-b="opp-half"]'), pill: r('[data-b="pill"]'), tray: r('[data-b="tray"]'), log: r('[data-b="log-strip"]'), at: document.querySelector('[data-b="coach-call"]').dataset.at, W: innerWidth }; });
+    ask(!!b.rail && !!b.pill && (!!b.log || b.at === "line") && b.rail.t >= b.pill.b && b.rail.t >= b.foe.b && b.rail.b <= b.tray.t && b.rail.l >= 0 && b.rail.r <= b.W, "coach: the card runs into the pill, the foe's half, the hand or off the screen, or lacks its way to the log " + JSON.stringify(b));
+    if(opts.shots) await a.page.screenshot({ path: path.join(opts.shots, `coach-${engine}-${vp[0]}x${vp[1]}.png`) });
     coachPlayed(await a.page.evaluate(COACH_LOOP), vp, ask, res); await a.context.close(); } catch(e){ res.bad.push("coach game error: " + String(e && e.message || e).split("\n")[0]); }
   errors.forEach(e => res.bad.push(e)); return res;
 }
-
-/* THE COACH IN A PRACTICE MATCH (R34): off until the Menu's switch is turned on, remembered across a reload, `&coach=1` turns it on for that game;
-   the card stands beside your hand and never over the foe's board (V5, ui/coach.js). No way to the log (the tutorial's). Then a game is played with it on: at
-   every decision its box is held against everything a decision reads. */
-async function runPracticeCoach(pw, browser, engine, vp, opts){
-  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
-  const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
-  const url = pathToFileURL(PLAY).href + "?hero=dorinthea&foe=briar&seed=1&first=0&pace=0" + UNASKED;
+/* and nowhere else: a practice match has no Coach and no switch for one, whatever an old version stored or an old link asks for */
+async function runNoCoach(pw, browser, engine, vp, opts){
+  const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] }, ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
   try {
-    const a = await openPage(pw, browser, engine, vp, url, errors, opts.art);
-    const P = a.page, has = q => P.evaluate(s => !!document.querySelector(s), q);
-    const click = async q => { await P.evaluate(s => document.querySelector(s).click(), q); await P.waitForTimeout(400); };
-    await P.waitForSelector(".stage .bout", { timeout: 15000 }); await P.waitForTimeout(600);
-    ask(!await has('[data-b="coach-call"]'), "coach: shows before it is switched on");
-    await click('[data-b="hub-left"]');
-    ask(await has('[data-b="row-coach"] .sw:not(.on)'), "coach: the Menu's switch is missing or reads on");
-    await click('[data-b="row-coach"]'); ask(await has('[data-b="row-coach"] .sw.on'), "coach: the switch did not turn on");
-    await click('[data-b="menu-close"]'); await P.waitForSelector('[data-b="coach-line"]', { timeout: 8000 }).catch(() => ask(false, "coach: no call after switching on"));
-    const b = await P.evaluate(() => { const r = q => { const e = document.querySelector(q); if(!e) return null; const x = e.getBoundingClientRect(); return { t: Math.round(x.top), b: Math.round(x.bottom), l: x.left, r: x.right }; };
-      return { rail: r('[data-b="coach-call"]'), foe: r('[data-b="opp-half"]'), pill: r('[data-b="pill"]'), tray: r('[data-b="tray"]'), W: innerWidth }; });
-    ask(!!b.rail && !!b.pill && b.rail.t >= b.pill.b && b.rail.t >= b.foe.b && b.rail.b <= b.tray.t && b.rail.l >= 0 && b.rail.r <= b.W, "coach: the card runs into the pill, the foe's half, the hand or off the screen " + JSON.stringify(b));
-    ask(!await has('[data-b="log-strip"]'), "coach: a practice match drew the tutorial's log strip");
-    if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `coach-${engine}-${vp[0]}x${vp[1]}.png`) });
-    await P.reload(); await P.waitForSelector(".stage .bout", { timeout: 15000 });
-    await P.waitForSelector('[data-b="coach-line"]', { timeout: 8000 }).catch(() => ask(false, "coach: the switch is forgotten after a reload"));
-    await P.evaluate(() => localStorage.clear());
-    await P.goto(url + "&coach=1"); await P.waitForSelector(".stage .bout", { timeout: 15000 });
-    await P.waitForSelector('[data-b="coach-line"]', { timeout: 8000 }).catch(() => ask(false, "coach: &coach=1 does not show it"));
-    res.notes.push("off until switched on, kept, &coach=1 works; card starts " + (b.pill && b.rail ? b.rail.t - b.pill.b : "?") + " px under the pill");
-    coachPlayed(await P.evaluate(COACH_LOOP), vp, ask, res);
-    await a.context.close();
+    const a = await openPage(pw, browser, engine, vp, pathToFileURL(PLAY).href + "?hero=dorinthea&foe=briar&seed=1&first=0&pace=0&coach=1" + UNASKED, errors, opts.art, 'localStorage.setItem("dawnui.coach", "1")'), P = a.page;
+    await P.waitForSelector(".stage .bout", { timeout: 15000 }); await P.waitForFunction(() => window.DawnUIApp.session() && window.DawnUIApp.session().holder() === 0, null, { timeout: 15000 }); await P.waitForTimeout(700);
+    ask(!await P.$('[data-b="coach-call"]') && !await P.$(".cd.coachpt"), "coach: it speaks in a practice match"); await P.evaluate(() => document.querySelector('[data-b="hub-left"]').click()); await P.waitForSelector('[data-b="row-log"]');
+    ask(!await P.$('[data-b="row-coach"]'), "coach: a practice match's menu still has its switch"); res.notes.push("a practice match has no Coach"); await a.context.close();
   } catch(e){ res.bad.push("coach drive error: " + String(e && e.message || e).split("\n")[0]); }
-  errors.forEach(e => res.bad.push(e));
-  return res;
+  errors.forEach(e => res.bad.push(e)); return res;
 }
 
 /* THE HAND'S WORDS (user, 2026-12-23: "a crisp serif font with a dark outline and a shadow ... the readability of the cards in hand") */
@@ -2434,7 +2416,7 @@ async function main(){
       if(want("hitgame")) report(await runHitGame(pw, browser, engine, HIT_VP[HIT_VP.length - 1], o), "hitgame");
       if(want("change")) (await Promise.all([...HIT_VP.map(vp => ["viserai", "enigma", 3, vp]), ["gravy", "iyslander", 5, HIT_VP[HIT_VP.length - 1]]].map(g => runChange(pw, browser, engine, g, o)))).forEach(r => report(r, "change"));
       if(want("arena")) for(const vp of [[375, 548], [390, 699], [393, 852]]) report(await runArena(pw, browser, engine, vp, o), "arena");
-      if(want("coach")) (await Promise.all([[375, 548], [375, 667], [393, 852]].map(vp => runPracticeCoach(pw, browser, engine, vp, o)))).concat(await Promise.all([[[375, 548], "hero=viserai&foe=enigma&seed=c3&first=0"], [[390, 699], "hero=viserai&foe=prism&seed=c4&first=0"], [[393, 852], "hero=gravy&foe=viserai&seed=c8&first=0"], [[1280, 800], "hero=enigma&foe=briar&seed=c5&first=0"], [[1366, 650], "hero=enigma&foe=briar&seed=c5&first=0"], [[1024, 768], "hero=enigma&foe=briar&seed=c5&first=0"]].map(([vp, q]) => runCoachGame(pw, browser, engine, vp, q, o)))).forEach(r => report(r, "coach"));
+      if(want("coach")) (await Promise.all([[[375, 548], "viserai:c3"], [[375, 667], "dorinthea:1"], [[390, 699], "prism:c4"], [[390, 699], "briar:c6"], [[393, 852], "gravy:c8"], [[1280, 800], "enigma:c5"], [[1366, 650], "enigma:c5"], [[1024, 768], "enigma:c5"]].map(([vp, q]) => runCoachGame(pw, browser, engine, vp, q, o)).concat(runNoCoach(pw, browser, engine, [393, 852], o)))).forEach(r => report(r, "coach"));
       if(want("quickpay")) for(const vp of VIEWPORTS) report(await runQuickPay(pw, browser, engine, vp, o), "quickpay");
       if(want("tune")) for(const vp of [[375, 548], [393, 852]]) report(await runTune(pw, browser, engine, vp, o), "tune");
       if(want("full")) for(const vp of [[375, 548], [393, 660], [430, 932]]) report(await runFull(pw, browser, engine, vp, o), "full");

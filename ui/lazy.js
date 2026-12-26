@@ -5,7 +5,7 @@
    rel, sw.js still precaches every href (offline keeps working), and tools/weight.js counts them apart from the first visit.
      load(group, env) -> Promise   appends the group's scripts (async=false keeps their order) and style sheets once; a failure can be tried again
      can(group, env)               the page names that group (so a mode it serves may light before it is loaded)
-     (group "review": the post-game review and a second try from it, with their sheet, asked for from the result page; V7, W4)
+     (group "review": Look back, its count and a second try from it, with their sheet, asked for from the result page; V7, W4, A1)
      listOf(group, doc)            the group's files, in page order
      worker(env)                   where the AI worker's file stands: the page's own tag says (group "worker")
    ============================================================ */

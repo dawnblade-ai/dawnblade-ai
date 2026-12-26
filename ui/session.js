@@ -711,7 +711,7 @@ function openLocal(opts, env){
   /* a RESUMED game (J57): the saved recipe is the deal; the URL keeps only the shell's switches (pace, search) */
   const res = opts && opts.resume && opts.resume.hero ? opts.resume : null;
   const pick = choose(res ? {...q0, hero: res.hero, foe: res.foe, seed: String(res.seed), first: res.first === 1 ? "1" : "0"} : q0, env.HEROES, readLast());
-  /* A SEAT APART (W4, ui/again.js): a second try from the Review, or a finished game laid out again behind its own result. Neither is a game in
+  /* A SEAT APART (W4, ui/again.js): a second try from Look back, or a finished game laid out again behind its own result. Neither is a game in
      progress: no save slot is written or cleared, and `ended` alone may open a record whose game is over. */
   const apart = !!(res && opts.apart), past = [];
   if(res && (pick.hero !== res.hero || pick.foe !== res.foe)) throw new Error("the saved game's heroes are not on this page");

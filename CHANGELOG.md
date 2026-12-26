@@ -1,3 +1,15 @@
+## v9.33 — Look back
+
+The first step of the new page after a game. The Coach no longer grades you.
+
+- **Look back takes the place of "Review the game".** It counts the finished game from its own moves and shows both players side by side: damage each turn, damage sent, damage blocked, value for each card, and the damage left in the deck. Tap a number and it says how it was counted. "More numbers" has the rest.
+- **Turn by turn.** A chart of who sent what and how much got through. Tap a turn: every attack of it with its picture, what blocked it, and the life after it.
+- **Cards.** Every card of either deck that did something, the most valuable first. Damage that a bonus added counts for the attack it was added to, and the card says so. A card that only helped others shows a dash, never a 0.
+- **Play from here** is on every turn in which you had a choice: the same cards, the same place, play it another way.
+- **The Coach speaks in the Tutorial only.** No grades, no "best move" after a game or in a practice match. His switch in the menu is gone outside the Tutorial.
+- **In the Tutorial, "pass" while you are blocking is told in words about the hit.** It said "Nothing you hold is worth playing right now." Now: "That is enough. Your blocks already stop this whole hit", "Take this hit. A card you block with is one card less for your own turn", and so on. Found by Gemini (J269).
+- On some phones the Coach's card lay over the last card played when his call was two lines long. It no longer does.
+
 ## v9.32 — a ranked game has a clock
 
 Ranked between two people is not open yet; this is its clock. For everybody today: the last three lines.

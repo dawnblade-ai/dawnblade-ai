@@ -5,7 +5,7 @@
                        and Back returns; nothing throws
      when it comes     the very thing that was tapped opens, by itself
      if it never comes the page says so and offers to try again (never a blank, never a raw error)
-   and that the review, which waits for its button (ui/lazy.js, group "review"), is not in a first visit but opens when asked.
+   and that Look back, which waits for its button (ui/lazy.js, group "review"), is not in a first visit but opens when asked.
      NODE_PATH=/opt/node22/lib/node_modules PAGE_DEPS=<deps> node tools/ui-early-drive.js [--engine chromium|webkit]      exit 1 on any failure */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), pw = require("playwright");
@@ -55,11 +55,11 @@ const srv = http.createServer(async (q, r) => {
   await run("never comes, tapped", "", true, async (p, ask, open) => { await ask("before the engine", "title"); open(); await p.waitForFunction(() => document.readyState === "complete"); await p.tap(".cta .btn"); await ask("tapped", "failed"); });
   await run("never comes, a link", "?hero=kayo&foe=dorinthea&seed=7", true, async (p, ask, open) => { open(); await ask("the link", "failed");
     const t = await p.evaluate(() => document.querySelector(".failbox").innerText); if(!/did not arrive/.test(t) || /undefined|Cannot/.test(t)) bad.push("never comes, a link: it says " + t.replace(/\s+/g, " ")); });
-  await run("the review waits for its button", "?hero=kayo&foe=kayo&seed=7&first=0&pace=0&search=0", false, async (p, ask, open) => { open(); await ask("the table", "table");
-    if(await p.evaluate(() => !!window.DawnUIReview)) bad.push("the review waits for its button: it was in the first visit");
+  await run("Look back waits for its button", "?hero=kayo&foe=kayo&seed=7&first=0&pace=0&search=0", false, async (p, ask, open) => { open(); await ask("the table", "table");
+    if(await p.evaluate(() => !!window.DawnUILook || !!window.DawnUITally)) bad.push("Look back waits for its button: it was in the first visit");
     await p.evaluate(() => { const s = DawnUIApp.session(); s.submit({t: "concede"}); });
-    for(let i = 0; i < 60 && !(await p.$('[data-b="review"]')); i++){ const c = await p.$('[data-b="continue"]'); if(c) await c.evaluate(e => e.click()); await p.waitForTimeout(150); }
-    await p.tap('[data-b="review"]'); await p.waitForSelector('[data-b^="review-"]', {timeout: 8000}); });
+    for(let i = 0; i < 60 && !(await p.$('[data-b="look-open"]')); i++){ const c = await p.$('[data-b="continue"]'); if(c) await c.evaluate(e => e.click()); await p.waitForTimeout(150); }
+    await p.tap('[data-b="look-open"]'); await p.waitForSelector('[data-b="look-stats"]', {timeout: 8000}); });
   await browser.close(); srv.close();
   bad.forEach(b => console.log("  ! " + b));
   console.log(bad.length ? "UI-EARLY FAIL (" + bad.length + ")" : "UI-EARLY PASS (" + engine + ")");

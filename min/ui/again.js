@@ -15,13 +15,92 @@
 
 
 
+
+
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIAgain=factory(root);
 })(typeof self !=="undefined"?self:this,function(root){
 
 var SEAT=0;
-var RV=function(env){return(env||root).DawnUIReview||root.DawnUIReview;};
+
+
+function moveKey(a){
+if(!a)return "null";
+var o={},k=Object.keys(a).sort();
+k.forEach(function(x){
+if(x==="target"&&a[x]==="hero")return;
+if(x==="from"&&a[x]==="hand")return;
+o[x]=a[x];
+});
+return JSON.stringify(o);
+}
+function sameMove(a,b){return moveKey(a)===moveKey(b);}
+
+
+function idKey(g,a){
+var o={};
+Object.keys(a).forEach(function(k){o[k]=a[k];});
+if(o.t==="activate"&& /^gp\d+$/.test(String(o.uid)))o.uid=+String(o.uid).slice(2);
+else if(o.uid !=null&&o.t !=="activate"){
+var sd=(g&&g.sides&&g.sides[SEAT])||{},u=o.uid;
+var inHand=(sd.hand||[]).filter(function(x){return x&&x.uid===u;})[0],inArs=sd.arsenal&&sd.arsenal.uid===u?sd.arsenal:null,c=inHand||inArs;
+if(c)o.uid=(inHand?"hand|":"arsenal|")+ c.name + "|" +(c.pitch|0);
+}
+return moveKey(o);
+}
+function sameIn(g,a,b){return sameMove(a,b)||(!!a&&!!b&&a.t===b.t&&idKey(g,a)===idKey(g,b));}
+
+function passWords(env,g,a,line){
+if(!a||a.t !=="pass"||(line&&line !=="Pass"))return line;
+var blocking=(env.DawnJudge.moves(g,SEAT)||[]).some(function(m){return m&&m.t==="defend";});
+if(!blocking)return line;
+var S=env.DawnSparring,sd=g.sides[SEAT];
+return S&&S.wallOf&&sd&&S.wallOf(sd)> 0?"Don't block any more":"Don't block";
+}
+
+
+function dealt(rec,env){
+env=env||root;
+return env.DawnUISession.deal({hero:rec.hero,foe:rec.foe,seed:String(rec.seed),first:rec.first===1?1:0,askPitch:rec.askPitch===true,board:rec.board||null},env).state;
+}
+
+
+function isChoice(g,x,env){
+var J=(env||root).DawnJudge;
+return x.s===SEAT&&!!x.a&&x.a.t !=="concede"&&x.a.t !=="timeout"&&!J.pendingOf(g)&&J.waitingOn(g)===SEAT&&(J.moves(g,SEAT)||[]).length > 1;
+}
+function choiceOf(i,g,x,env){
+env=env||root;
+return{i:i,turn:g.turn|0,mine:g.turnPlayer===SEAT,acts:{you:x.a},you:passWords(env,g,x.a,env.DawnSparring.moveLine(g,SEAT,x.a)||"Pass"),faces:{you:cardOf(g,x.a)},...(x.d?{clk:true}:{})};
+}
+
+function choices(rec,env){
+env=env||root;
+var g=dealt(rec,env),out=[];
+for(var i=0;i < rec.actions.length;i++){
+var x=rec.actions[i];
+if(isChoice(g,x,env)){var c=choiceOf(i,g,x,env);c.state=g;out.push(c);}
+var r=env.DawnJudge.reduce(g,x.a,x.s);
+if(r.error)throw new Error("the game could not be replayed (move " +(i + 1)+ ")");
+g=r.state;
+}
+return out;
+}
+function faceOf(c){return{name:c.name,pitch:c.pitch|0,img:c.img||null};}
+
+function cardOf(g,a){
+if(!g||!a||a.uid==null)return null;
+var u=String(a.uid).replace(/^gp(?=\d+$)/,""),sd=(g.sides&&g.sides[SEAT])||{},hit=null;
+Object.keys(sd).forEach(function(k){
+if(hit)return;
+[].concat(sd[k]||[]).some(function(x){var c=x&&x.card&&x.card.name?x.card:x;if(!c||typeof c !=="object"||!c.name||String(c.uid)!==u&&String(x.uid)!==u)return false;hit=faceOf(c);return true;});
+});
+return hit;
+}
+
 
 function cut(rec,i){return Object.assign({},rec,{actions:rec.actions.slice(0,i)});}
 function untilOf(d){return d.mine?d.turn:d.turn + 1;}
@@ -30,7 +109,7 @@ function markOf(g){return{turn:g.turn|0,life:[g.sides[SEAT].hp|0,g.sides[1 - SEA
 function firstMark(rec,until,env){
 env=env||root;
 try{
-var g=RV(env).dealt(rec,env);
+var g=dealt(rec,env);
 for(var i=0;i < rec.actions.length&&!g.over&&(g.turn|0)<=until;i++){
 var r=env.DawnJudge.reduce(g,rec.actions[i].a,rec.actions[i].s);
 if(r.error)return null;
@@ -62,8 +141,8 @@ return t;
 function moveOf(t,d,env){
 env=env||root;
 if(!t||!t.act||!t.from)return null;
-var R=RV(env),line=R.passWords(env,t.from,t.act,env.DawnSparring.moveLine(t.from,SEAT,t.act)||"Pass");
-return{line:line,face:R.cardOf(t.from,t.act),act:t.act,same:R.sameIn(t.from,t.act,d.acts.you),coach:R.sameIn(t.from,t.act,d.acts.coach)};
+var line=passWords(env,t.from,t.act,env.DawnSparring.moveLine(t.from,SEAT,t.act)||"Pass");
+return{line:line,face:cardOf(t.from,t.act),act:t.act,same:sameIn(t.from,t.act,d.acts.you)};
 }
 
 
@@ -94,10 +173,24 @@ function asCall(d){return{k:"Last time",line:d.you,why:"Same cards, same board. 
 
 
 var P=root.htmPreact||{},html=P.html;
+var COLOURS=["","red","yellow","blue"];
+
+var STRIP=["","red","yellow","blue"];
+function RvCard(p){
+var html=root.htmPreact.html,c=p.c,Ico=root.DawnUIFlow&&root.DawnUIFlow.Ico;
+if(!c)return html`<span class="cd none" aria-hidden="true">${Ico?html`<${Ico} n=${p.icon||"next"}/>`:null}</span>`;
+return html`<button class=${"cd " +(STRIP[c.pitch|0]||"")+(c.img?"":" word")} data-tap data-b="look-card" aria-label=${"Read " + c.name + colourWord(c)} onClick=${function(){p.onRead(c);}}>${c.img?html`<img alt="" src=${c.img} decoding="async"/>`:c.name}<span class="strip"></span></button>`;
+}
+function colourWord(c){return COLOURS[c.pitch|0]?", " + COLOURS[c.pitch|0]:"";}
+
+function RvRead(p){
+var html=root.htmPreact.html,c=p.c;
+return c?html`<div class="rvs-read" data-tap data-b="look-read" role="dialog" aria-label=${c.name} onClick=${p.onClose}><span class=${"cd" +(c.img?"":" word")}>${c.img?html`<img alt=${c.name} src=${c.img}/>`:c.name}</span><span class="lab">Tap to close</span></div>`:null;
+}
 function Num(p){return html`<b class=${p.a==null||p.a===p.b?"":(p.b > p.a)===p.good?"up":"down"}>${p.b}</b>`;}
 
 function Both(p){
-var d=p.d,t=p.t,foe=p.foe,m=moveOf(t,d),a=p.first,b=t.both,R=RV(),Card=R.Card,st=P.useState(null),read=st[0],setRead=st[1],esc=P.useRef(null);
+var d=p.d,t=p.t,foe=p.foe,m=moveOf(t,d),a=p.first,b=t.both,Card=RvCard,st=P.useState(null),read=st[0],setRead=st[1],esc=P.useRef(null);
 esc.current=function(){if(read)setRead(null);else p.onOn();};
 P.useEffect(function(){
 var k=function(e){if(e.key !=="Escape")return;e.preventDefault();e.stopImmediatePropagation();esc.current();};
@@ -111,17 +204,16 @@ return html`<div class="scr f8 rise" data-b="both"><div class="frame"><div class
           <div class="rv-line you" data-b="both-first"><span class="k">First time</span><${Card} c=${d.faces&&d.faces.you} icon=${ico(d.acts.you,d.you)} onRead=${setRead}/><b>${d.you}</b></div>
           <div class="rv-line now" data-b="both-now"><span class="k">This time</span><${Card} c=${m.face} icon=${ico(m.act,m.line)} onRead=${setRead}/><b>${m.line}</b></div></div>
         <div class="ag-tab"><p class="ag-when" data-b="both-when">By the end of turn ${b.turn - 1}</p>${row("Your life",0,true)}${row(foe + "'s life",1,false)}</div>
-        <p class="ag-say" data-b="both-say">${changed(a,b,foe)}</p>
-        <p class="ag-coach" data-b="both-coach">${m.coach?"You played the Coach's call.":(m.same?"You made the same choice again. ":"")+ "The Coach's call was: " + d.coach + "."}</p></div>
-      <div class="foot"><button class="btn w100" data-tap data-b="both-on" onClick=${p.onOn}>Play on</button><div class="row"><button class="btn sec" data-tap data-b="both-again" onClick=${p.onAgain}>Try once more</button><button class="btn sec" data-tap data-b="both-back" onClick=${p.onBack}>Back to the review</button></div></div>
-    </div><${R.Read} c=${read} onClose=${function(){setRead(null);}}/></div></div>`;
+        <p class="ag-say" data-b="both-say">${changed(a,b,foe)}</p>${m.same?html`<p class="ag-same" data-b="both-same">You made the same choice again.</p>`:null}</div>
+      <div class="foot"><button class="btn w100" data-tap data-b="both-on" onClick=${p.onOn}>Play on</button><div class="row"><button class="btn sec" data-tap data-b="both-again" onClick=${p.onAgain}>Try once more</button><button class="btn sec" data-tap data-b="both-back" onClick=${p.onBack}>Back to the result</button></div></div>
+    </div><${RvRead} c=${read} onClose=${function(){setRead(null);}}/></div></div>`;
 }
 
 function kit(o){
 var end=function(m,k,label){if(!m||!m.over)return null;var e=ending(m,o.foe);return html`<div class=${"ag-end " + e.kind} data-b=${"end-" + k}><span class="k">${label}</span><i>${e.kind}</i><p>${e.line}</p></div>`;};
 return{cls:"ag7",cap:null,plate:html`<div class="agp" data-b="plate">${end(o.first,"first","First time")}${end(o.now,"now","This time")}</div>`,
-acts:{a:{label:"Try once more",onClick:o.onAgain},b:{label:"Leave",onClick:o.onLeave},c:{label:"Back to the review",onClick:o.onBack}}};
+acts:{a:{label:"Try once more",onClick:o.onAgain},b:{label:"Leave",onClick:o.onLeave},c:{label:"Back to the result",onClick:o.onBack}}};
 }
 
-return{cut:cut,untilOf:untilOf,markOf:markOf,firstMark:firstMark,track:track,moveOf:moveOf,ending:ending,changed:changed,triedLine:triedLine,asCall:asCall,Both:Both,kit:kit};
+return{SEAT:SEAT,dealt:dealt,isChoice:isChoice,choiceOf:choiceOf,choices:choices,moveKey:moveKey,same:sameMove,sameIn:sameIn,passWords:passWords,cardOf:cardOf,Card:RvCard,Read:RvRead,cut:cut,untilOf:untilOf,markOf:markOf,firstMark:firstMark,track:track,moveOf:moveOf,ending:ending,changed:changed,triedLine:triedLine,asCall:asCall,Both:Both,kit:kit};
 });

@@ -36,7 +36,7 @@ function Menu(p){
   var manners = ranked ? "Ranked table" : net ? "Friendly table" : "Practice table";
   var toggleSound = function(){ var on = !sound; if(aud){ aud.setMuted(!on); if(on){ aud.unlock(); aud.cue("tap"); } } setSound(on); };
   var pickSpeed = function(v){ store(F().K_SPEED, v); setSpeed(v); if(p.director) p.director.speed(v); };
-  /* the table hands the coach only where one may sit (ui/app.js `coachable`: a tutorial or a practice match), with the game's own switch */
+  /* the table hands the coach only where one may sit (a tutorial's, v9.33), with the game's own switch */
   var coachShown = !!(p.coach && p.coach.on), toggleCoach = function(){ p.coach.set(!p.coach.on); };
   /* TUTORIAL TIPS (docs/TUTORIAL.md §6): the stored switch (`dawnui.tips`), and "Show tips again" clears every seen mark */
   var TP = root.DawnUITips, tp = useState(TP ? TP.tipsOn() : true), tipsOn = tp[0], setTipsOnS = tp[1], ag = useState(false), again = ag[0], setAgain = ag[1];
@@ -137,7 +137,7 @@ function Menu(p){
           ${root.DawnUILearn ? html`<button class="mrow" data-tap data-b="row-rules" onClick=${function(){ setView("rules"); }}><${Ico} n="book"/><span class="t">How to play<small>A turn, the signs, every keyword</small></span><${Ico} n="next"/></button>` : null}
           ${tipRows()}
           ${judgeRow}
-          ${p.again ? html`<button class="mrow" data-tap data-b="row-again" onClick=${p.again.back}><${Ico} n="back"/><span class="t">Back to the review<small>A second try is not kept in your record</small></span></button>` : html`<button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>`}` : null}
+          ${p.again ? html`<button class="mrow" data-tap data-b="row-again" onClick=${p.again.back}><${Ico} n="back"/><span class="t">Back to the result<small>A second try is not kept in your record</small></span></button>` : html`<button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>`}` : null}
         ${table ? null : html`${tipRows()}${judgeRow}${p.onAbout ? html`<button class="mrow" data-tap data-b="row-about" onClick=${p.onAbout}><${Ico} n="heart"/><span class="t">About Dawnblade<small>What it is, and a link for a friend</small></span><${Ico} n="next"/></button>` : null}`}
         <div class="about" data-b="about"><${F().Alpha} b="alpha-menu"/><p>${F().NOTICE}</p></div>
       </div></div>` : null}

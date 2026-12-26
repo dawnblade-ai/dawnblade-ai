@@ -1,8 +1,8 @@
-/* V8, THE END OF A GAME (ui/result.js, ui/pad.js's life line, ui/review.js's sizes; v9.12). The boxes and the light are held in a real
+/* V8, THE END OF A GAME (ui/result.js, ui/pad.js's life line; v9.12). The boxes and the light are held in a real
    browser by tools/ui-result-drive.js; here is the pure half, and the wiring no picture shows. */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), path = require("path");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "ui", f), "utf8"), css = f => src(f).replace(/\/\*[\s\S]*?\*\//g, "");
-const RES = require("../ui/result.js"), PAD = require("../ui/pad.js"), RV = require("../ui/review.js"), DIR = require("../ui/director.js");
+const RES = require("../ui/result.js"), PAD = require("../ui/pad.js"), AG = require("../ui/again.js"), DIR = require("../ui/director.js");
 
 const pad = (a, b, turn) => { const p = PAD.empty([20, 20]); p.turn = turn; [a, b].forEach((es, i) => { let t = 20; es.forEach(([n, d, source]) => { t += d; p.seats[i].push({turn: n, delta: d, total: t, source: source || "x"}); }); }); return p; };
 
@@ -38,22 +38,10 @@ test("a draw is not a win for the other side: the paper's own words", () => {
     out = say(null); assert.match(out, /A draw/); assert.doesNotMatch(out, /Viserai won|You won/); assert.match(say(1), /Viserai won/); assert.match(say(0), /You won/);
   } finally { [globalThis.htmPreact, globalThis.self] = was; delete require.cache[require.resolve("../ui/pad.js")]; }
 });
-test("how big a turn was: said by the lead, and only a decided game is a turning point (J185)", () => {
-  const w = c => RV.swingOf(c).w;
-  assert.deepEqual([null, {gap: 0}, {gap: .4}, {gap: 1.49}, {gap: 1.5}, {gap: 2.9}, {gap: 3}, {gap: 60}, {gap: 501, over: "win"}, {gap: 501, over: "lose"}].map(w), [1, 1, 1, 1, 2, 2, 3, 3, 4, 4]);
-  assert.equal(RV.swingOf(null).word, null, "a choice the Coach never priced is not called close"); assert.equal(RV.swingOf({gap: 0}).word, "Close call");
-  assert.equal(new Set([.1, 2, 4].map(g => RV.swingOf({gap: g}).word)).size, 3); for(const g of [.1, 2, 4]) assert.doesNotMatch(RV.swingOf({gap: g}).word, /\d/, "words, never the coach's number");
-});
-test("the price in parts and the price in a sentence are one reading", () => {
-  const c = {gap: 3, at: "turn", d: {dealt: 3, taken: 2, cards: -1, board: 0}}, b = RV.costBits(c), s = RV.costWords(c);
-  assert.ok(b.good.length && b.bad.length); for(const x of [...b.good, ...b.bad]) assert.ok(s.includes(x), x + " / " + s);
-  assert.ok(s.indexOf(b.good[0]) < s.indexOf(b.bad[0])); assert.equal(RV.costBits({gap: 0}), null); assert.equal(RV.costBits(null), null);
-  const o = RV.costBits({gap: 500, over: "lose"}); assert.ok(o.over && !o.good.length && !o.bad.length);
-});
-test("a reviewed move finds its card's picture on your own side, wherever it lies, and draws none it cannot find", () => {
+test("a move looked back at finds its card's picture on your own side, wherever it lies, and draws none it cannot find", () => {
   const card = (uid, name) => ({uid, name, img: "u/" + name}), g = {sides: [{hand: [card(5, "Snatch")], arsenal: card(7, "Sink Below"), weapons: [{uid: 9, card: card(9, "Harmonized Kodachi")}]}, {hand: [card(11, "Hidden Card")]}]};
-  assert.equal(RV.cardOf(g, {t: "play", uid: 5}).name, "Snatch"); assert.equal(RV.cardOf(g, {t: "play", uid: 7}).name, "Sink Below"); assert.equal(RV.cardOf(g, {uid: 9}).name, "Harmonized Kodachi");
-  for(const a of [null, {t: "pass"}, {uid: 11}, {uid: 99}]) assert.equal(RV.cardOf(g, a), null, "the foe's hand is never searched: " + JSON.stringify(a));
+  assert.equal(AG.cardOf(g, {t: "play", uid: 5}).name, "Snatch"); assert.equal(AG.cardOf(g, {t: "play", uid: 7}).name, "Sink Below"); assert.equal(AG.cardOf(g, {uid: 9}).name, "Harmonized Kodachi");
+  for(const a of [null, {t: "pass"}, {uid: 11}, {uid: 99}]) assert.equal(AG.cardOf(g, a), null, "the foe's hand is never searched: " + JSON.stringify(a));
 });
 test("the KO's picture arrives with the dawn, never on the blow, and the sheet is a new page", () => {
   const s = src("result.js");

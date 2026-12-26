@@ -16,7 +16,7 @@ re-measure that. Spend the round on what a script cannot judge: the lens.
 
 **Lenses** (the round names one):
 - **NEWBIE**: never played FaB. The first ten minutes, from a private tab, starting at the link itself: what its preview says, then the title.
-- **REGULAR**: knows FaB. One whole match to the end, then the Review.
+- **REGULAR**: knows FaB. One whole match to the end, then **Look back** (Stats and Cards).
 - **PRO**: plays competitively. The rules, the computer's mistakes, a card doing less or more than it prints.
 - **CRITIC**: a reviewer. The look, motion and sound of the first minute, against the best card games on a phone.
 - **REGRESSION**: no new ground. Re-check the closed reports the round lists (below).
@@ -47,7 +47,7 @@ anything filed. "Done" is a finding too: say it only for a stop you walked throu
 
 1. First open (the title, a private tab)   2. The Tutorial, to its end   3. Hero select and the sideboard   4. The opening turns
 5. Attacking: play, pay, react   6. Defending   7. The end of a turn: arsenal, pitch order   8. The computer as an opponent
-9. The Coach's call   10. The win or loss, and the Review   11. The Circuit: today's challenge and the campaign   12. The Menu and
+9. The Coach's call (in the Tutorial)   10. The win or loss, and Look back   11. The Circuit: today's challenge and the campaign   12. The Menu and
 Fine-tune   13. Leaving mid-game and coming back (Resume)   14. A second visit, offline   15. The look, motion and sound as one thing
 
 Then: **the three things to fix first**, worst first, and one sentence: *would you send this to a friend who plays Flesh and Blood?*
@@ -128,8 +128,10 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - On a short phone the gaps across a board are wider than the gaps down it. What is even is every gap on the same axis, and the margins with them.
 - The end of a game always says DAWNBREAK, won or lost: the picture and the colour tell them apart (v9.12). On a loss the face behind the word is the hero that beat you.
 - On the result's life line two changes in one turn stand side by side, and on a short phone the written list of changes is left out (the line and the biggest hit stay). The pad in the game keeps the whole list.
-- A second try from the Review ("Try it again", v9.19) is kept nowhere on purpose: not in the record, the Field or the saved game. A reload in the middle of one goes to the title. The foe answers what you play now, so its moves may differ from the first time.
-- The Review's "Close call" to "Turning point" is the Coach's reckoning in words. It is not a rules judgement, and "Close call" means the two plays were nearly equal.
+- A second try from Look back ("Play from here") is kept nowhere on purpose: not in the record, the Field or the saved game. A reload in the middle of one goes to the title. The foe answers what you play now, so its moves may differ from the first time.
+- **The Coach speaks in the Tutorial only** (v9.33, the user's ruling): no Coach in a practice match, no `&coach=1`, no grades or "best move" after a game. Look back shows facts. Please do not ask for advice there; a number that is WRONG is a real bug (say the seed, the turn and the count you make).
+- **Look back's rules of counting (v9.33).** "Damage sent" is everything aimed at the other hero, so sent = got through + blocked + prevented + what was past 0 life. A bonus counts for the attack it was added to, and the card that gave it shows a dash: that is not a missing number. Weapons, tokens and gear use up no cards. "Damage left in the deck" is printed power, without bonuses. Life a hero paid or lost to their own Blood Debt is nobody's damage.
+- Look back needs the game's own moves, so it is there after games against the computer and tutorials, not yet after a friend's game.
 - Inbox reports whose source is `playtester` are the workflow's own, not a player's.
 - Briar's deck costs 0 throughout, so her tutorial never shows the "Paying" tip.
 

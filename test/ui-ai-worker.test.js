@@ -65,41 +65,6 @@ for(const dir of ["", "min/"]) test("the worker's answer equals DawnSparring.act
   assert.ok(acted >= 20, "the sample must hold real decisions (" + acted + ")");
 });
 
-test("the worker's explain (the post-game review's ask, T5a) equals DawnSparring.explain's call, action, reason and words", () => {
-  const wk = makeWorker();
-  wk.send({t: "init", cdn: CDN});
-  let id = 0, said = 0;
-  for(const [g, s] of samples().slice(0, 40)){
-    const want = S.SP.explain(g, s, {search: true});
-    const r = wk.send({t: "explain", id: ++id, state: structuredClone(g), seat: s});
-    assert.strictEqual(r.length, 1, "no answer");
-    assert.strictEqual(r[0].t, "explain", JSON.stringify(r[0]));
-    assert.strictEqual(r[0].id, id);
-    const c = r[0].call;
-    assert.strictEqual(JSON.stringify(c.action), JSON.stringify(want.action == null ? null : want.action));
-    assert.strictEqual(c.key, want.key || null); assert.strictEqual(c.why, want.why || null); assert.strictEqual(c.line, want.line || null);
-    if(c.line) said++;
-  }
-  assert.ok(said >= 10, "the sample must hold calls said in words (" + said + ")");
-});
-
-test("the worker prices the call against the player's move (T5b): DawnSparring.costOf's answer, and none without a move", () => {
-  const wk = makeWorker();
-  wk.send({t: "init", cdn: CDN});
-  let id = 0, priced = 0;
-  for(const [g, s] of samples().slice(0, 40)){
-    const want = S.SP.explain(g, s, {search: true});
-    if(!want.action) continue;
-    const you = (S.J.moves(g, s) || []).find(m => JSON.stringify(m) !== JSON.stringify(want.action));
-    if(!you) continue;
-    const r = wk.send({t: "explain", id: ++id, state: structuredClone(g), seat: s, you});
-    assert.strictEqual(JSON.stringify(r[0].call.cost), JSON.stringify(S.SP.costOf(g, s, want.action, you)), "turn " + g.turn + " seat " + s);
-    if(r[0].call.cost) priced++;
-    assert.strictEqual(wk.send({t: "explain", id: ++id, state: structuredClone(g), seat: s})[0].call.cost, null, "no move, no price");
-  }
-  assert.ok(priced >= 5, "the sample must hold priced choices (" + priced + ")");
-});
-
 test("a state survives structured clone: nothing in it is a function or a cycle", () => {
   for(const [g] of samples().slice(0, 30)) assert.doesNotThrow(() => structuredClone(g));
 });

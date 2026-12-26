@@ -1,19 +1,23 @@
 /* ============================================================
-   CRESCENDO — ui/again.js  ·  DawnUIAgain: TRY IT AGAIN (W4, v9.19). From the Review, one tap sits the player back down at a choice they
-   made, with the same cards against the same foe, to play it the other way.
+   CRESCENDO — ui/again.js  ·  DawnUIAgain: PLAY FROM HERE (W4, v9.19; from Look back since v9.33). One tap sits the player back down at a choice
+   they made, with the same cards against the same foe, to play it another way.
 
    IT IS NOT A GAME. Nothing about it is recorded: it carries ctx {kind: "again"}, `gameOf` (ui/circuit-play.js) answers null for it, and its
-   session (`apart`, ui/session.js) has no save slot to write or to clear. The first game's own result and Review are laid out again on the way back.
+   session (`apart`, ui/session.js) has no save slot to write or to clear. The first game's own result and Look back are laid out again on the way back.
    NO RULE AND NO JUDGEMENT OF ITS OWN: the seat is the record cut short (`cut`), dealt again and replayed through `judge.reduce`; the foe answers
-   by its own policy; the deck lies in the same order, because the seed is the same. What this file adds is the comparison, read off two states.
+   by its own policy; the deck lies in the same order, because the seed is the same. Nobody says which try was better (RULING, user, 2026-12-26:
+   no coaching beyond the tutorial): both are laid side by side, read off two states.
 
+     dealt(rec, env)        the record's deal, before any action (ui/tally.js counts from the same one)
+     choices(rec, env)      every choice the player made in it; `choiceOf` is one of them: {i, turn, mine (their own turn), you: words, acts, faces}
      cut(rec, i)            the record as it stood when choice `i` was to be made
-     untilOf(d)             the turn the Coach's price runs to: this one, or (at the foe's) through your own next (`DawnSparring.costOf`)
+     untilOf(d)             the turn both tries are read at the end of: this one, or (at the foe's) the player's own next
      markOf(g) · firstMark(rec, until, env)    what stood there: the life of both, or the game over by then
      track(d, seat)         what the player did this time, and the moment both tries can be laid side by side; a payment taken back is no choice
      changed(a, b, foe) · ending(end, foe)     the two outcomes, in words
-     Both(props) · kit(...) · asCall(d)        the sheet · the result's plate and buttons · "Last time", where the Coach would speak
-   Loaded with the Review (ui/lazy.js, group "review"): a page that never opens one never downloads it.
+     Card · Read            a card as the table draws it (a tap reads it) · that card, large
+     Both(props) · kit(...) · asCall(d)        the sheet · the result's plate and buttons · "Last time", the box beside the hand
+   Loaded with Look back (ui/lazy.js, group "review"): a page that never opens it never downloads this.
    ============================================================ */
 (function(root, factory){
   if(typeof module === "object" && module.exports) module.exports = factory(root);
@@ -21,7 +25,82 @@
 })(typeof self !== "undefined" ? self : this, function(root){
 
 var SEAT = 0;
-var RV = function(env){ return (env || root).DawnUIReview || root.DawnUIReview; };
+/* ---- one choice, read off the record ---- */
+/* the same move, said two ways: the board omits what the AI spells out (a play from the hand, an attack at the hero) */
+function moveKey(a){
+  if(!a) return "null";
+  var o = {}, k = Object.keys(a).sort();
+  k.forEach(function(x){
+    if(x === "target" && a[x] === "hero") return;
+    if(x === "from" && a[x] === "hand") return;
+    o[x] = a[x];
+  });
+  return JSON.stringify(o);
+}
+function sameMove(a, b){ return moveKey(a) === moveKey(b); }
+/* the same move as the board reads it (J86, J87, v8.66): a gear's ability said two ways (the page's "gp"+uid, the AI's bare uid) is one
+   move, and two copies of one card in the hand or arsenal (same name, same colour) are one choice: the Review never ranks them apart */
+function idKey(g, a){
+  var o = {};
+  Object.keys(a).forEach(function(k){ o[k] = a[k]; });
+  if(o.t === "activate" && /^gp\d+$/.test(String(o.uid))) o.uid = +String(o.uid).slice(2);
+  else if(o.uid != null && o.t !== "activate"){
+    var sd = (g && g.sides && g.sides[SEAT]) || {}, u = o.uid;
+    var inHand = (sd.hand || []).filter(function(x){ return x && x.uid === u; })[0], inArs = sd.arsenal && sd.arsenal.uid === u ? sd.arsenal : null, c = inHand || inArs;
+    if(c) o.uid = (inHand ? "hand|" : "arsenal|") + c.name + "|" + (c.pitch | 0);
+  }
+  return moveKey(o);
+}
+function sameIn(g, a, b){ return sameMove(a, b) || (!!a && !!b && a.t === b.t && idKey(g, a) === idKey(g, b)); }
+/* J89 (v8.66): a pass while the seat may block is "Don't block" (the Coach's own words for it), never a bare "Pass" */
+function passWords(env, g, a, line){
+  if(!a || a.t !== "pass" || (line && line !== "Pass")) return line;
+  var blocking = (env.DawnJudge.moves(g, SEAT) || []).some(function(m){ return m && m.t === "defend"; });
+  if(!blocking) return line;
+  var S = env.DawnSparring, sd = g.sides[SEAT];
+  return S && S.wallOf && sd && S.wallOf(sd) > 0 ? "Don't block any more" : "Don't block";
+}
+
+/* the record's deal, before any action */
+function dealt(rec, env){
+  env = env || root;
+  return env.DawnUISession.deal({hero: rec.hero, foe: rec.foe, seed: String(rec.seed), first: rec.first === 1 ? 1 : 0, askPitch: rec.askPitch === true, board: rec.board || null}, env).state;
+}
+/* the record's move `i`, made from state `g`: a real choice when the move was the player's, no cost was being paid and more than one was legal.
+   A concede ends the game (J93): it is a choice to stop, never a place to sit down again. */
+function isChoice(g, x, env){
+  var J = (env || root).DawnJudge;
+  return x.s === SEAT && !!x.a && x.a.t !== "concede" && x.a.t !== "timeout" && !J.pendingOf(g) && J.waitingOn(g) === SEAT && (J.moves(g, SEAT) || []).length > 1;
+}
+function choiceOf(i, g, x, env){
+  env = env || root;
+  return {i: i, turn: g.turn | 0, mine: g.turnPlayer === SEAT, acts: {you: x.a}, you: passWords(env, g, x.a, env.DawnSparring.moveLine(g, SEAT, x.a) || "Pass"), faces: {you: cardOf(g, x.a)}, ...(x.d ? {clk: true} : {})};
+}
+/* every choice in the record, each with the state it was made from (a drill's reader, and the replay's) */
+function choices(rec, env){
+  env = env || root;
+  var g = dealt(rec, env), out = [];
+  for(var i = 0; i < rec.actions.length; i++){
+    var x = rec.actions[i];
+    if(isChoice(g, x, env)){ var c = choiceOf(i, g, x, env); c.state = g; out.push(c); }
+    var r = env.DawnJudge.reduce(g, x.a, x.s);
+    if(r.error) throw new Error("the game could not be replayed (move " + (i + 1) + ")");
+    g = r.state;
+  }
+  return out;
+}
+function faceOf(c){ return {name: c.name, pitch: c.pitch | 0, img: c.img || null}; }
+/* the card a move is made with, wherever it stands on the player's side (hand, arsenal, gear, the board, a pile), or null: a pass, a choice */
+function cardOf(g, a){
+  if(!g || !a || a.uid == null) return null;
+  var u = String(a.uid).replace(/^gp(?=\d+$)/, ""), sd = (g.sides && g.sides[SEAT]) || {}, hit = null;
+  Object.keys(sd).forEach(function(k){
+    if(hit) return;
+    [].concat(sd[k] || []).some(function(x){ var c = x && x.card && x.card.name ? x.card : x; if(!c || typeof c !== "object" || !c.name || String(c.uid) !== u && String(x.uid) !== u) return false; hit = faceOf(c); return true; });
+  });
+  return hit;
+}
+
 
 function cut(rec, i){ return Object.assign({}, rec, {actions: rec.actions.slice(0, i)}); }
 function untilOf(d){ return d.mine ? d.turn : d.turn + 1; }
@@ -30,7 +109,7 @@ function markOf(g){ return {turn: g.turn | 0, life: [g.sides[SEAT].hp | 0, g.sid
 function firstMark(rec, until, env){
   env = env || root;
   try {
-    var g = RV(env).dealt(rec, env);
+    var g = dealt(rec, env);
     for(var i = 0; i < rec.actions.length && !g.over && (g.turn | 0) <= until; i++){
       var r = env.DawnJudge.reduce(g, rec.actions[i].a, rec.actions[i].s);
       if(r.error) return null;
@@ -58,12 +137,12 @@ function track(d, env){
   return t;
 }
 
-/* the move made this time, said as the Review says one: {line, face, same (as the first time), coach (it is the Coach's call)} */
+/* the move made this time: {line, face, same (as the first time)} */
 function moveOf(t, d, env){
   env = env || root;
   if(!t || !t.act || !t.from) return null;
-  var R = RV(env), line = R.passWords(env, t.from, t.act, env.DawnSparring.moveLine(t.from, SEAT, t.act) || "Pass");
-  return {line: line, face: R.cardOf(t.from, t.act), act: t.act, same: R.sameIn(t.from, t.act, d.acts.you), coach: R.sameIn(t.from, t.act, d.acts.coach)};
+  var line = passWords(env, t.from, t.act, env.DawnSparring.moveLine(t.from, SEAT, t.act) || "Pass");
+  return {line: line, face: cardOf(t.from, t.act), act: t.act, same: sameIn(t.from, t.act, d.acts.you)};
 }
 
 /* ---- words ---- */
@@ -83,7 +162,7 @@ function changed(a, b, foe){
   if(them) out.push(Math.abs(them) + (them > 0 ? " more" : " less") + " life for " + foe);
   return out.length ? "This time: " + out.join(", ") + "." : "The life totals came out the same.";
 }
-/* one line for the Review's turn, once the player has been back to it */
+/* one line for Look back's turn, once the player has been back to it */
 function triedLine(t, d, state, foe, env){
   if(!t || !t.act) return null;
   var m = moveOf(t, d, env), g = state && state.over ? markOf(state) : null;
@@ -94,10 +173,24 @@ function asCall(d){ return {k: "Last time", line: d.you, why: "Same cards, same 
 
 /* ---- drawing ---- */
 var P = root.htmPreact || {}, html = P.html;
+var COLOURS = ["", "red", "yellow", "blue"];
+/* a card as the table draws it (its face, its pitch strip), and a tap reads it; a move with no card is an empty slot with its own mark */
+var STRIP = ["", "red", "yellow", "blue"];
+function RvCard(p){
+  var html = root.htmPreact.html, c = p.c, Ico = root.DawnUIFlow && root.DawnUIFlow.Ico;
+  if(!c) return html`<span class="cd none" aria-hidden="true">${Ico ? html`<${Ico} n=${p.icon || "next"}/>` : null}</span>`;
+  return html`<button class=${"cd " + (STRIP[c.pitch | 0] || "") + (c.img ? "" : " word")} data-tap data-b="look-card" aria-label=${"Read " + c.name + colourWord(c)} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} decoding="async"/>` : c.name}<span class="strip"></span></button>`;
+}
+function colourWord(c){ return COLOURS[c.pitch | 0] ? ", " + COLOURS[c.pitch | 0] : ""; }
+/* a card, read: over the sheet, a tap anywhere puts it away */
+function RvRead(p){
+  var html = root.htmPreact.html, c = p.c;
+  return c ? html`<div class="rvs-read" data-tap data-b="look-read" role="dialog" aria-label=${c.name} onClick=${p.onClose}><span class=${"cd" + (c.img ? "" : " word")}>${c.img ? html`<img alt=${c.name} src=${c.img}/>` : c.name}</span><span class="lab">Tap to close</span></div>` : null;
+}
 function Num(p){ return html`<b class=${p.a == null || p.a === p.b ? "" : (p.b > p.a) === p.good ? "up" : "down"}>${p.b}</b>`; }
-/* BOTH TRIES, SIDE BY SIDE: the choice, then where each one led by the end of the turn the Coach priced it to */
+/* BOTH TRIES, SIDE BY SIDE: the choice, then where each one led by the end of the turn (`untilOf`) */
 function Both(p){
-  var d = p.d, t = p.t, foe = p.foe, m = moveOf(t, d), a = p.first, b = t.both, R = RV(), Card = R.Card, st = P.useState(null), read = st[0], setRead = st[1], esc = P.useRef(null);
+  var d = p.d, t = p.t, foe = p.foe, m = moveOf(t, d), a = p.first, b = t.both, Card = RvCard, st = P.useState(null), read = st[0], setRead = st[1], esc = P.useRef(null);
   esc.current = function(){ if(read) setRead(null); else p.onOn(); };
   P.useEffect(function(){
     var k = function(e){ if(e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); esc.current(); };
@@ -111,17 +204,16 @@ function Both(p){
           <div class="rv-line you" data-b="both-first"><span class="k">First time</span><${Card} c=${d.faces && d.faces.you} icon=${ico(d.acts.you, d.you)} onRead=${setRead}/><b>${d.you}</b></div>
           <div class="rv-line now" data-b="both-now"><span class="k">This time</span><${Card} c=${m.face} icon=${ico(m.act, m.line)} onRead=${setRead}/><b>${m.line}</b></div></div>
         <div class="ag-tab"><p class="ag-when" data-b="both-when">By the end of turn ${b.turn - 1}</p>${row("Your life", 0, true)}${row(foe + "'s life", 1, false)}</div>
-        <p class="ag-say" data-b="both-say">${changed(a, b, foe)}</p>
-        <p class="ag-coach" data-b="both-coach">${m.coach ? "You played the Coach's call." : (m.same ? "You made the same choice again. " : "") + "The Coach's call was: " + d.coach + "."}</p></div>
-      <div class="foot"><button class="btn w100" data-tap data-b="both-on" onClick=${p.onOn}>Play on</button><div class="row"><button class="btn sec" data-tap data-b="both-again" onClick=${p.onAgain}>Try once more</button><button class="btn sec" data-tap data-b="both-back" onClick=${p.onBack}>Back to the review</button></div></div>
-    </div><${R.Read} c=${read} onClose=${function(){ setRead(null); }}/></div></div>`;
+        <p class="ag-say" data-b="both-say">${changed(a, b, foe)}</p>${m.same ? html`<p class="ag-same" data-b="both-same">You made the same choice again.</p>` : null}</div>
+      <div class="foot"><button class="btn w100" data-tap data-b="both-on" onClick=${p.onOn}>Play on</button><div class="row"><button class="btn sec" data-tap data-b="both-again" onClick=${p.onAgain}>Try once more</button><button class="btn sec" data-tap data-b="both-back" onClick=${p.onBack}>Back to the result</button></div></div>
+    </div><${RvRead} c=${read} onClose=${function(){ setRead(null); }}/></div></div>`;
 }
 /* the second try's result: how each game ended, over the buttons that lead back (F7's `extra`; a real game's plate says what it did for the record) */
 function kit(o){
   var end = function(m, k, label){ if(!m || !m.over) return null; var e = ending(m, o.foe); return html`<div class=${"ag-end " + e.kind} data-b=${"end-" + k}><span class="k">${label}</span><i>${e.kind}</i><p>${e.line}</p></div>`; };
   return {cls: "ag7", cap: null, plate: html`<div class="agp" data-b="plate">${end(o.first, "first", "First time")}${end(o.now, "now", "This time")}</div>`,
-    acts: {a: {label: "Try once more", onClick: o.onAgain}, b: {label: "Leave", onClick: o.onLeave}, c: {label: "Back to the review", onClick: o.onBack}}};
+    acts: {a: {label: "Try once more", onClick: o.onAgain}, b: {label: "Leave", onClick: o.onLeave}, c: {label: "Back to the result", onClick: o.onBack}}};
 }
 
-return {cut: cut, untilOf: untilOf, markOf: markOf, firstMark: firstMark, track: track, moveOf: moveOf, ending: ending, changed: changed, triedLine: triedLine, asCall: asCall, Both: Both, kit: kit};
+return {SEAT: SEAT, dealt: dealt, isChoice: isChoice, choiceOf: choiceOf, choices: choices, moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, cardOf: cardOf, Card: RvCard, Read: RvRead, cut: cut, untilOf: untilOf, markOf: markOf, firstMark: firstMark, track: track, moveOf: moveOf, ending: ending, changed: changed, triedLine: triedLine, asCall: asCall, Both: Both, kit: kit};
 });

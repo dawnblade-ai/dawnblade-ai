@@ -19,7 +19,7 @@ const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : proc
 const VPS = [[375, 548], [390, 699], [393, 852], [430, 932], [1024, 768]].filter(v => !arg("--vp") || v.join("x") === arg("--vp"));
 const EV = { two: [{ t: "rank", hero: "fai" }, { t: "best", which: "fastWin", value: 17, was: null }], one: [{ t: "best", which: "closeWin", value: 1, was: 4 }] };
 const ranked = x => ({ kind: "ranked", events: [], ranked: Object.assign({ state: "ok", from: 1236, to: 1248, stand: "ok", you: { listed: true, rank: 12, games: 20, toGo: 0 }, floor: 3, was: 14 }, x) });
-/* [name, the ending, the pad (a long game or none), the Circuit's model or null, is there a Review] */
+/* [name, the ending, the pad (a long game or none), the Circuit's model or null, is there a Look back] */
 const CASES = [
   ["win, two beats", { winner: 0, how: "life" }, true, { kind: "ai", events: EV.two }, true],
   ["win, one beat", { winner: 0, how: "concession" }, true, { kind: "ai", events: EV.one }, true],
@@ -33,7 +33,7 @@ const CASES = [
 ];
 
 /* runs in the page */
-const MOUNT = async ({ over, long, model, review, clock }) => {
+const MOUNT = async ({ over, long, model, look, clock }) => {
   const K = window.DawnUIFlow, P = window.htmPreact, CP = window.DawnUICircuitPlay, Pad = window.DawnUIPad, html = P.html;
   const old = document.getElementById("res-host"); if(old){ P.render(null, old); old.remove(); }
   const pad = Pad.empty([20, 20]); pad.turn = long ? 17 : 1;
@@ -44,7 +44,7 @@ const MOUNT = async ({ over, long, model, review, clock }) => {
   /* what the ear is told (W2, v9.17) */
   const A = window.DawnUIAudio; if(!A._real){ A._real = A.cue; A.cue = function(n, o){ (window.__heard = window.__heard || []).push(n); return A._real(n, o); }; } window.__heard = [];
   P.render(html`<${K.Sprite}/><${K.Result} director=${window.DawnUIApp.director()} pad=${pad} names=${["You", "Viserai"]} heroes=${["fai", "viserai"]} first=${0} turn=${long ? 17 : 1}
-    winner=${over.winner} how=${over.how} saved=${m} clock=${clock || null} extra=${m && CP.resultKit(m)} review=${review ? { rec: {}, foe: "Viserai" } : null} guide=${review ? { foe: "Viserai", text: "", onSave(){} } : null}
+    winner=${over.winner} how=${over.how} saved=${m} clock=${clock || null} extra=${m && CP.resultKit(m)} look=${look ? { rec: {}, foe: "Viserai" } : null} guide=${look ? { foe: "Viserai", text: "", onSave(){} } : null}
     onNew=${() => {}} onLeave=${() => {}} onRematch=${() => {}}/>`, host);
 };
 const READ = () => {
@@ -68,10 +68,10 @@ async function run(engine){
   await Promise.all(VPS.map(async vp => {
     const errors = [], { page, context } = await D.openPage(pw, browser, engine, vp, pathToFileURL(D.PLAY).href + "?screen=f1", errors, !!arg("--shots"));
     await page.waitForFunction(() => window.DawnUIApp && window.DawnUIResult && window.DawnUICircuitPlay && window.DawnUIPad, null, { timeout: 30000 });
-    for(const [name, ov, long, model, review, clock] of CASES){
+    for(const [name, ov, long, model, look, clock] of CASES){
       const bad = [];
       try {
-        await page.evaluate(MOUNT, { over: ov, long, model, review, clock });
+        await page.evaluate(MOUNT, { over: ov, long, model, look, clock });
         await page.waitForSelector('#res-host [data-b="continue"]', { timeout: 20000 });
         await page.waitForFunction(() => { return ["#res-host .sky", "#res-host .word"].every(q => { const e = document.querySelector(q), c = e && getComputedStyle(e); return c && +c.opacity > .99 && (c.transform === "none" || new DOMMatrix(c.transform).a === 1); }); }, null, { timeout: 8000 }).catch(() => bad.push("the word or the picture behind it never settled in full light"));
         const k = await page.evaluate(READ), scr = { l: 0, t: 0, r: k.W, b: k.H };

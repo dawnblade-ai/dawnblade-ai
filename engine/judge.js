@@ -3923,6 +3923,7 @@ function afterDefenders(g){
      again with that attack as game state action. Otherwise, if there are no more attacks in the queue, the Close Step
      begins as a game state action." One attack is queued at a time, so a popped attack closes the chain. */
   if(!out._fizzled) return out;
+  if(E.TAP.fn) E.TAP.fn({k: "pop", by: link.by != null ? link.by : P.attackingPlayer(g), to: def, card: link.card, power: (linkNow(g) || {}).power || 0, wall: wall.map(c => c.uid)});
   let n = {...out}; delete n._fizzled;
   /* THE WALL CLOSES WITH THE CHAIN (v7.33, J22 + J27): `strike` will not run for a popped attack, and
      `closeChain` only clears the declarations, so the declared hand cards are filed and the declared
@@ -4135,7 +4136,7 @@ function strike(g){
      under the wrong actor pops the wrong hero's runechants and credits
      the wrong hero's history. */
   n = {...n, actor: link.by != null ? link.by : atk};
-  const {parts, wall, handBlockers, spentGear, spentHand, rxDef, holds} = wallTally(sd, link, n.turn);
+  const {parts, vals, wall, handBlockers, spentGear, spentHand, rxDef, holds} = wallTally(sd, link, n.turn);
 
   /* Equipment WEARS rather than leaving; a card GOES to the graveyard.
 
@@ -4219,6 +4220,12 @@ function strike(g){
     n = pv.game;
     total = pv.dealt;
   }
+
+  /* what this attack came to, said once to whoever is counting a finished game (`effects.TAP`); nothing here reads it */
+  if(E.TAP.fn) E.TAP.fn({k: "atk", by: link.by != null ? link.by : atk, to: def, card: link.card, from: link.from || null, power: pre.total || 0,
+    wall: [...spentGear, ...spentHand.map(c => c.uid)].map(u => ({uid: u, n: vals[u] || 0})).concat((sd.blockRx || []).map(l => ({label: l.label || "", n: l.def || 0}))),
+    blocked: Math.min(wall, pre.total || 0), prevented: afterWall - total, dealt: total, ally: !!(link.target && link.target.kind === "ally"),
+    gone: afterWall < Math.max(0, (pre.total || 0) - wall)});
 
   /* CR 1.4.5 — THE ATTACK-TARGET DECIDES WHERE THE DAMAGE LANDS. An
      attack on an ally never touches the hero: CR 7.3.2a lets no cards be

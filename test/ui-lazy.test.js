@@ -40,11 +40,11 @@ test("a failed load rejects, and the next ask tries again (without re-adding wha
   assert.deepEqual(doc2.ran.length, 9);
 });
 
-test("the review's group brings its style sheet as a sheet and its scripts as scripts (W4)", async () => {
+test("Look back's group brings its style sheet as a sheet and its scripts as scripts (W4)", async () => {
   const doc = fakeDoc(); await Lazy.load("review", {document: doc});
-  assert.deepEqual(doc.ran, ["ui/review.css", "ui/review.js", "ui/again.js"]);
-  assert.deepEqual(doc.scripts.map(s => [s.tag, s.rel || null]), [["link", "stylesheet"], ["script", null], ["script", null]]);
-  assert.doesNotMatch(html, /<link rel="stylesheet" href="[^"]*review\.css">/, "and no first visit pays for it");
+  assert.deepEqual(doc.ran, ["ui/look.css", "ui/tally.js", "ui/again.js", "ui/look.js"]);
+  assert.deepEqual(doc.scripts.map(s => [s.tag, s.rel || null]), [["link", "stylesheet"], ["script", null], ["script", null], ["script", null]]);
+  assert.doesNotMatch(html, /<link rel="stylesheet" href="[^"]*look\.css">/, "and no first visit pays for it");
 });
 
 test("a page without the group refuses in words, and can() says so", async () => {

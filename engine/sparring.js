@@ -2259,7 +2259,7 @@ function laBlockSearch(g, seat, o){
     if(best){ LA.stats.overruled++; LA.stats.bOverruled = (LA.stats.bOverruled || 0) + 1; }
   }
 }
-/* WHAT ONE CHOICE COST, BY THE SEARCH'S OWN RECKONING (T5b: the post-game review, ui/review.js, ranks its turns by
+/* WHAT ONE CHOICE COST, BY THE SEARCH'S OWN RECKONING (T5b: Look back once ranked its turns by
    this). At the two points the search decides (an own-turn action, `laPoint`; a defender, `laBlockPoint`), both moves are
    played on the same masked deals the search would see there (`laMask`, the block's per-link salt: never a hidden card;
    `priceK` deals, averaged, so one lucky deal does not set the price),
@@ -2596,6 +2596,13 @@ const CALL_WHY = {
   laHoldSwing: "Hold SWING and end your turn. Swung now, it costs you more cards than it costs them to block, and your hand is worth more as blocks on their turn.",
   laBlock: "Block with this. Of every way to block, it leaves you best off over their turn and yours.",
   laTake: "Take the rest of this hit. Over their turn and yours, the cards you keep are worth more than the life they would save.",
+  /* J269 (v9.33): a pass at their attack is about the hit, never about the cards you could play (`atWall`) */
+  wallDone: "That is enough. Your blocks already stop this whole hit.",
+  wallTake: "Take this hit. A card you block with is one card less for your own turn.",
+  wallRest: "Take the rest of this hit. Another card in the way is one card less for your own turn.",
+  wallGear: "Take this hit. Armour wears down when it blocks, so keep it for a bigger one.",
+  wallNone: "Nothing you have left can block this hit.",
+  wallZero: "This attack has no power, so there is nothing to stop.",
   pass: "Nothing you hold is worth playing right now."
 };
 const BY_TYPE = {addPay: "addPayNo"};
@@ -2609,7 +2616,7 @@ function cardIn(sd, uid){
 }
 const nm = c => (c && c.name) || "it";
 const short = n => String(n || "").split(",")[0];
-/* exported as `moveLine` (ui/circuit-view.js has its own lineOf): the post-game review (ui/review.js, T5) says the player's own move in these same words */
+/* exported as `moveLine` (ui/circuit-view.js has its own lineOf): Look back's second try (ui/again.js) says the player's own move in these same words */
 function lineOf(g, seat, a){
   if(!a) return null;
   const sd = g.sides[seat], c = cardIn(sd, a.uid), p = g.prompt;
@@ -2720,6 +2727,16 @@ function forAction(why, a){
   if(!why || !a || a.t === "play") return why;
   return why.replace(/^Play this now\./, "Do this now.").replace("holding the card", "holding back");
 }
+/* A PASS AT THEIR ATTACK, in the wall's own words (J269, Gemini CRITIC v9.32: "Nothing you hold is worth playing right now" over a hit the seat may
+   block; counted: every such pass that no other reason had claimed). What the hit is and what already stands in its way, and nothing else. */
+function atWall(g, seat){
+  if(g.step !== "defend" || g.turnPlayer === seat || !g.sides[seat]) return null;
+  const hit = (J.linkNow(g) || {}).power || (g.pend && g.pend.total) || 0, wall = wallNow(g.sides[seat], g, seat);
+  if(hit <= 0) return "wallZero";
+  if(wall >= hit) return "wallDone";
+  const may = (J.moves(g, seat) || []).filter(m => m && m.t === "defend"), worn = x => (g.sides[seat].gear || []).some(e => e && e.uid === x.uid);
+  return !may.length ? "wallNone" : may.every(worn) ? "wallGear" : wall > 0 ? "wallRest" : "wallTake";
+}
 function explainNow(g, seat, o){
   NOTE = {tags: []};
   let a = null, n = null;
@@ -2806,6 +2823,7 @@ function explainNow(g, seat, o){
   if(!a || a.t === "pass"){ if(n.rxPlan) key = "wallRxPlan"; }
   /* AND WHEN THE HAND STAYS HOME TO KEEP A NEXT TURN THAT PAYS FOR SOMETHING (SPXLIVEKEEP) */
   if(!a || a.t === "pass"){ if(n.liveKeep) key = "wallLiveKeep"; }
+  if(key === "pass") key = atWall(g, seat) || key;
   if(fill) return {action: a, key, why: forAction(CALL_WHY[key], a).replace(/GOCARD|GAIN|SWING|PLAY|DMG|KEPT|HOW|ZONE|BOARD|DEBUFF|RES/g, w => fill[w]), line: lineOf(g, seat, a)};
   return {action: a, key, why: key ? (CALL_WHY[key] ? (key === "chargeColour" || key === "gateColour" ? CALL_WHY[key].replace(/COLOUR/g, ["", "red", "yellow", "blue"][key === "gateColour" ? J.gateColourWanted(g, seat) : J.chargePitchWanted(g)] || "matching") : forAction(CALL_WHY[key], a)) : null) : null, line: key !== "laTake" ? lineOf(g, seat, a) : (wallOf(g.sides[seat]) > 0 ? "Don't block any more" : "Don't block")};
 }

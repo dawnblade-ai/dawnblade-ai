@@ -584,9 +584,6 @@ html[data-band=compact] .stage.fl .f1 .foot small{margin-top:0;font-size:12px}
 
 @media (max-height:600px){.stage.fl.ov .tut-tip.ruled>p{display:none}}
 .tut-tip .rule{margin-top:8px;padding:8px 10px;border-left:3px solid var(--brass-lo);background:rgba(0,0,0,.2);font:var(--t-small);color:var(--ink-1)}
-
-.stage.fl .f7 .scrim.rvs{top:var(--out-t);z-index:calc(var(--z-menu) - 1)}
-.stage.fl .f7 .sheet.rvs{z-index:var(--z-menu);max-height:calc(var(--vh) - 40px)}
 .stage.fl .rvs .mb{padding:0 16px 16px}
 
 

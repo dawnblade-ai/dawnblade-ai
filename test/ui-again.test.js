@@ -1,13 +1,13 @@
-/* W4, TRY IT AGAIN (ui/again.js, v9.19): from the Review, the player sits back down at a choice they made. Held here, headless:
-   the seat is the very position the Review drew, at every choice of three real games; a second try is not a game (no save slot, no record, no
-   "last heroes"); the foe answers what is played NOW, and the same play gives the same game; the comparison is read at the moment the
-   Coach's price runs to; a payment taken back is no choice. The page itself is tools/ui-again-drive.js. */
+/* W4, TRY IT AGAIN (ui/again.js, v9.19): from Look back, the player sits back down at a choice they made. Held here, headless:
+   the seat is the very position the record held, at every choice of three real games; a second try is not a game (no save slot, no record, no
+   "last heroes"); the foe answers what is played NOW, and the same play gives the same game; the comparison is read at the same
+   moment; a payment taken back is no choice. The page itself is tools/ui-again-drive.js. */
 const test = require("node:test"), assert = require("node:assert/strict");
 const R = require("../tools/reports.js"); globalThis.self = globalThis; globalThis.DawnLocal = require("../engine/local.js");
-const S = require("../ui/session.js"), RV = require("../ui/review.js"), AG = require("../ui/again.js"), CP = require("../ui/circuit-play.js"), PAD = require("../ui/pad.js"), CO = require("../ui/coach.js");
+const S = require("../ui/session.js"), AG = require("../ui/again.js"), CP = require("../ui/circuit-play.js"), PAD = require("../ui/pad.js"), CO = require("../ui/coach.js");
 
 const mem = () => { const m = new Map(); return {getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), get length(){ return m.size; }, key: i => [...m.keys()][i], m}; };
-const env = Object.assign(R.pageEnv(), {DawnUISession: S, DawnUIReview: RV, localStorage: mem()});
+const env = Object.assign(R.pageEnv(), {DawnUISession: S, DawnUIAgain: AG, localStorage: mem()});
 const J = env.DawnJudge, SP = env.DawnSparring, hash = env.DawnWire.hash;
 
 /* a whole game at the table itself (a session: the foe moves the way it does on the page), seat 0 straying every fourth choice */
@@ -22,11 +22,11 @@ function record(hero, foe, seed, first){
 }
 const GAMES = [record("bravo", "dorinthea", "w4a", 0), record("viserai", "kayo", "w4b", 1), record("iyslander", "dash", "w4c", 0)];
 const open = (rec, more) => S.openLocal({query: {pace: "0", search: "0"}, resume: rec, apart: true, ...(more || {})}, env);
-const diff = (m, more) => ({i: m.i, turn: m.turn, mine: m.mine, you: "Pass", coach: "Pass", acts: {you: m.you, coach: m.you}, ...(more || {})});
+const diff = (m, more) => ({i: m.i, turn: m.turn, mine: m.mine, you: "Pass", acts: {you: m.acts.you}, ...(more || {})});
 
-test("the seat is the position the Review drew, at every choice of three real games", () => {
+test("the seat is the position the record held, at every choice of three real games", () => {
   for(const {rec} of GAMES){
-    const ms = RV.moments(rec, env); assert.ok(ms.length > 12, rec.hero + ": " + ms.length);
+    const ms = AG.choices(rec, env); assert.ok(ms.length > 12, rec.hero + ": " + ms.length);
     for(const m of ms){
       const c = AG.cut(rec, m.i); assert.equal(c.actions.length, m.i); assert.equal(c.seed, rec.seed);
       const s = open(c); assert.equal(hash(s.state()), hash(m.state), rec.hero + " at " + m.i); assert.equal(s.holder(), 0); s.dispose();
@@ -35,7 +35,7 @@ test("the seat is the position the Review drew, at every choice of three real ga
   }
 });
 test("a second try is not a game: the save slot, the last heroes and the record are the same bytes, and its end clears nothing", () => {
-  const ls = globalThis.localStorage = env.localStorage, {rec} = GAMES[0], ms = RV.moments(rec, env);
+  const ls = globalThis.localStorage = env.localStorage, {rec} = GAMES[0], ms = AG.choices(rec, env);
   ls.setItem(S.SAVE_KEY, "somebody's game in progress"); ls.setItem(S.LAST_KEY, "the last heroes");
   const was = JSON.stringify([...ls.m]);
   const s = open(AG.cut(rec, ms[2].i)); assert.equal(s.save, null, "there is no slot to write"); s.start();
@@ -47,12 +47,12 @@ test("a second try is not a game: the save slot, the last heroes and the record 
   const real = S.openLocal({query: {pace: "0", search: "0"}, resume: AG.cut(rec, ms[2].i)}, env); real.save(null); assert.ok(S.readSave(env), "a resumed game still saves"); real.dispose(); S.clearSave(env);
 });
 test("the same play is the same game; another play is answered as it was played", () => {
-  const {rec} = GAMES[1], ms = RV.moments(rec, env), m = ms[Math.floor(ms.length / 2)];
+  const {rec} = GAMES[1], ms = AG.choices(rec, env), m = ms[Math.floor(ms.length / 2)];
   const run = pick => { const s = open(AG.cut(rec, m.i)); s.start(); let i = m.i;
     if(pick) assert.equal(s.submit(pick), null); else for(; i < rec.actions.length && !s.state().over; i++) if(rec.actions[i].s === 0) assert.equal(s.submit(rec.actions[i].a), null, "move " + i);
     const out = {hash: hash(s.state()), n: s.replay().actions}; s.dispose(); return out; };
   assert.equal(run(null).hash, hash(GAMES[1].end), "played as it was, it ends as it did");
-  const other = J.moves(m.state, 0).find(a => a.t !== "concede" && !RV.sameIn(m.state, a, m.you)), o = run(other);
+  const other = J.moves(m.state, 0).find(a => a.t !== "concede" && !AG.sameIn(m.state, a, m.acts.you)), o = run(other);
   assert.deepEqual(o.n[m.i].a, other); assert.deepEqual(o.n.slice(0, m.i), rec.actions.slice(0, m.i));
 });
 test("only a seat apart may open a finished game, and only when it is asked to", () => {
@@ -66,23 +66,23 @@ test("a game picked up part way hands its first steps over once: the notepad beg
   let p = PAD.empty(past[0].prev.sides.map(x => x.hp)); past.forEach(x => { p = PAD.record(p, x, 0); }); assert.deepEqual(PAD.finals(p), s.state().sides.map(x => x.hp));
   assert.deepEqual(s.past(), [], "once"); s.dispose();
 });
-test("both tries are read at the same moment: the end of the turn the Coach priced the choice to", () => {
+test("both tries are read at the same moment: the end of the end of the player's own turn", () => {
   for(const {rec, end} of GAMES){
-    for(const m of RV.moments(rec, env)){
+    for(const m of AG.choices(rec, env)){
       const u = AG.untilOf(diff(m)); assert.equal(u, m.mine ? m.turn : m.turn + 1);
       const f = AG.firstMark(rec, u, env); assert.ok(f);
       if(f.over) assert.deepEqual(f.life, end.sides.map(x => x.hp)); else assert.equal(f.turn, u + 1);
     }
     /* the first try, replayed as the second, compares equal to itself */
-    const m = RV.moments(rec, env)[3], d = diff(m), t = AG.track(d, env); let g = m.state, seen = 0;
+    const m = AG.choices(rec, env)[3], d = diff(m), t = AG.track(d, env); let g = m.state, seen = 0;
     for(const x of rec.actions.slice(m.i)){ const next = J.reduce(g, x.a, x.s).state; t.step({seat: x.s, action: x.a, prev: g, next}); g = next; if(t.see(g)){ seen++; assert.deepEqual(t.both, AG.firstMark(rec, AG.untilOf(d), env)); } }
-    assert.equal(seen, 1, "said once"); assert.ok(RV.same(t.act, m.you)); assert.ok(AG.moveOf(t, d, env).same);
+    assert.equal(seen, 1, "said once"); assert.ok(AG.same(t.act, m.acts.you)); assert.ok(AG.moveOf(t, d, env).same);
   }
   assert.equal(AG.firstMark({...GAMES[0].rec, actions: [{s: 0, a: {t: "play", uid: "none"}}]}, 3, env), null, "a record the rules refuse has no mark");
 });
 test("a payment opened and taken back is no choice; the one that follows is", () => {
   let hit = 0;
-  for(const {rec} of GAMES) for(const m of RV.moments(rec, env)){
+  for(const {rec} of GAMES) for(const m of AG.choices(rec, env)){
     const a = J.moves(m.state, 0).filter(x => x.t === "play").find(x => { const o = J.reduce(m.state, x, 0); return !o.error && J.pendingOf(o.state) && !J.reduce(o.state, {t: "payCancel"}, 0).error; });
     if(!a) continue; hit++;
     const t = AG.track(diff(m), env), g1 = J.reduce(m.state, a, 0).state, g2 = J.reduce(g1, {t: "payCancel"}, 0).state;
@@ -114,4 +114,59 @@ test("two games on one paper: one scale for both, and each stops at its own last
   assert.equal(L.top, 25); assert.equal(G.top, 25); assert.equal(L.seats[0].at(-1).x, 1); assert.equal(G.seats[0].at(-1).x, .5);
   assert.equal(L.seats[0][3].x, G.seats[0][1].x, "turn 4 stands in one place"); assert.deepEqual([L.turns, G.turns], [12, 6]);
   assert.deepEqual(PAD.lifeLine(long, 12), PAD.lifeLine(long, 12, null), "alone, a line is what it was");
+});
+
+/* ---- one choice, read off the record (these stood with the Review until v9.33) ---- */
+test("a move said two ways is the same move: the board leaves out a play from the hand and an attack at the hero", () => {
+  assert.ok(AG.same({t: "play", uid: 3, from: "hand", target: "hero"}, {t: "play", uid: 3}));
+  assert.ok(AG.same({t: "play", uid: 3, from: "hand"}, {from: "hand", uid: 3, t: "play"}));
+  assert.ok(!AG.same({t: "play", uid: 3}, {t: "play", uid: 4}));
+  assert.ok(!AG.same({t: "play", uid: 3}, {t: "play", uid: 3, from: "arsenal"}));
+  assert.ok(!AG.same({t: "defend", uid: 9}, {t: "pass"}));
+  assert.ok(!AG.same(null, {t: "pass"}));
+});
+
+test("the choices are the player's own real ones: seat 0, the move theirs, no cost being paid, more than one move legal", () => {
+  const ms = AG.choices(GAMES[0].rec, env);
+  assert.ok(ms.length >= 10, "a whole game holds real choices (" + ms.length + ")");
+  for(const m of ms){
+    assert.strictEqual(GAMES[0].rec.actions[m.i].s, 0);
+    assert.strictEqual(J.waitingOn(m.state), 0);
+    assert.ok(!J.pendingOf(m.state), "no choice is counted while a cost is being paid");
+    assert.ok(J.moves(m.state, 0).length > 1);
+    assert.strictEqual(m.acts.you, GAMES[0].rec.actions[m.i].a);
+  }
+});
+
+test("J86, J87 (v8.66): a gear's ability said two ways, and two copies of one card in the hand, are one choice; other cards stay apart", () => {
+  const card = (uid, name, pitch) => ({uid, name, pitch});
+  const g = {sides: [{hand: [card(22, "Stroke of Foresight", 1), card(32, "Stroke of Foresight", 1), card(40, "Stroke of Foresight", 3)], arsenal: card(50, "Stroke of Foresight", 1)}, {}]};
+  assert.ok(AG.sameIn(g, {t: "activate", uid: "gp52"}, {t: "activate", uid: 52}), "the page's gp52 and the AI's 52 are one activation");
+  assert.ok(!AG.sameIn(g, {t: "activate", uid: "gp52"}, {t: "activate", uid: 53}));
+  assert.ok(AG.sameIn(g, {t: "defend", uid: 32}, {t: "defend", uid: 22}), "two red copies in the hand: one block");
+  assert.ok(!AG.sameIn(g, {t: "defend", uid: 32}, {t: "defend", uid: 40}), "a red and a blue copy stay apart");
+  assert.ok(!AG.sameIn(g, {t: "play", uid: 22}, {t: "play", uid: 50, from: "arsenal"}), "the hand and the arsenal stay apart");
+  assert.ok(!AG.sameIn(g, {t: "defend", uid: 22}, {t: "pass"}));
+});
+
+test("J89 (v8.66): a pass while the player may block reads \"Don't block\"; a pass anywhere else stays \"Pass\"", () => {
+  const ms = AG.choices(GAMES[0].rec, env);
+  const blockAt = ms.find(m => (J.moves(m.state, 0) || []).some(a => a.t === "defend"));
+  const elsewhere = ms.find(m => m.mine && !(J.moves(m.state, 0) || []).some(a => a.t === "defend"));
+  assert.ok(blockAt && elsewhere, "the record holds both kinds of moment");
+  assert.match(AG.passWords(env, blockAt.state, {t: "pass"}, "Pass"), /^Don't block/);
+  assert.equal(AG.passWords(env, elsewhere.state, {t: "pass"}, "Pass"), "Pass");
+  assert.equal(AG.passWords(env, blockAt.state, {t: "defend", uid: 1}, "Block with X"), "Block with X");
+});
+
+test("J93 (v8.67): a concede is never a choice to sit down at again; the moves before it still are", () => {
+  /* the GAMES[0].rec game cut at its 40th own move, then the player concedes there */
+  const cut = [];
+  let mine = 0;
+  for(const x of GAMES[0].rec.actions){ if(x.s === 0 && ++mine > 40) break; cut.push(x); }
+  const rec = {...GAMES[0].rec, actions: cut.concat([{s: 0, a: {t: "concede"}}])};
+  const ms = AG.choices(rec, env);
+  assert.ok(ms.length > 0, "the moves before the concede are still choices");
+  assert.ok(ms.every(m => m.acts.you.t !== "concede"), "the concede is not one of the player's choices");
+  assert.strictEqual(ms[ms.length - 1].i < rec.actions.length - 1, true);
 });

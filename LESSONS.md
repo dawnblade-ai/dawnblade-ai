@@ -15658,3 +15658,12 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A drill that jumps in time can jump over the thing it asks about** (two candles gone in one look). Say in the drill how often it looks.
 - **A sabotage anchor is a line of code:** adding a clause to the line broke a drill that had nothing to do with it. Anchor on the clause.
 - **The panel that said "Waiting for" covered a game that was still being played.** When a new path (moves through the judge) makes a state playable, look for every screen that still treats it as dead.
+
+## v9.33: count by listening (A1, 2026-12-26, `engine/effects.js` `TAP`, `ui/tally.js`, `test/tally.test.js`)
+
+- **The feed is prose and the state has only totals, so neither can say which card did what.** The count hangs one listener on the places where life moves. It costs a live game one `if`.
+- **Books that must balance are the drill.** Sent = through + blocked + prevented + past + ally, for each seat and turn, and each life lost is the pad's. Then every kind of record is dropped in turn and the books must break: that found that a listener nobody checks is a number nobody can trust.
+- **A mock's figures counted by a throwaway probe are a second, independent reading.** The shipped count gave the same ones for the same game; the drill keeps the game.
+- **Retiring a feature: its readers are somebody else's too.** `ui/review.js` held `dealt`, `cardOf`, the card reader and "what is a choice", which the second try needs. They moved first (`ui/again.js`), with their drills (J86 to J93); then the file went.
+- **A drive that reached a part through the retired door keeps the part.** The Coach's card was only ever held against a crowded table by `&coach=1` in a practice match. It is opened from a saved tutorial now, and the first run found it lying on the last act at 390x699.
+- **"Pass" is five different answers** (J269). At their attack the reason must speak of the hit: stopped already, the rest taken, nothing able to block, armour kept, no power at all. The drill checks each sentence against that table, not only that a sentence is there.

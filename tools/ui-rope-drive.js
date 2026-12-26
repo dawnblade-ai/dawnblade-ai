@@ -10,7 +10,7 @@
      it stops     ten minutes with the menu open, then with the pad, cost nothing
      away         a phone locked for ten minutes costs one default and no more, and the next decision is whole
      a reload     the game comes back with its clock where it stood
-     the end      a player who never answers loses by the third default; the KO says why, the sheet says how long they thought, and the Review opens
+     the end      a player who never answers loses by the third default; the KO says why, the sheet says how long they thought, and Look back opens
      never        in a tutorial, at today's challenge, in a second try
    RUN   node tools/ui-rope-drive.js [--engine chromium|webkit] [--vp 393x852] [--shots <dir>]     DEPS as tools/ui-drive.js     exit 1 on any failure
    ============================================================ */
@@ -111,9 +111,11 @@ async function run(engine){
       await page.locator(b_("continue")).click(); await page.clock.runFor(400); const L = page.locator(b_("res-clock")); ok(await L.count() && /You thought \d+:\d\d\. Longest: \d:\d\d, T\d+/.test(await L.textContent()), "the sheet does not say how long you thought"); await shot("result");
       const cut = await page.evaluate(() => { const e = document.querySelector('[data-b="res-clock"]'), p = document.querySelector('[data-b="paper"]').getBoundingClientRect(), r = e.getBoundingClientRect(), o = [...document.querySelectorAll('[data-b="res-line"],[data-b="res-chips"],[data-b="cols"]')].map(x => x.getBoundingClientRect()); return { cut: e.scrollWidth > e.clientWidth + 1, in: r.bottom <= p.bottom + 1 && r.right <= p.right + 1, on: o.filter(x => r.left < x.right - 1 && x.left < r.right - 1 && r.top + 4 < x.bottom && x.top + 4 < r.bottom).length }; });
       ok(!cut.cut && cut.in && !cut.on, "the time's line is cut, off the paper or on another: " + JSON.stringify(cut));
-      await page.locator(b_("review")).click(); for(let i = 0; i < 60 && !(await page.locator('[data-b="review-score"],[data-b="review-none"],[data-b="review-err"]').count()); i++){ await page.clock.runFor(200); await page.waitForTimeout(100); }
-      ok(!(await page.locator(b_("review-err")).count()) && (await page.locator('[data-b="review-score"],[data-b="review-none"]').count()), "the Review cannot read a timed game");
-      const tr = page.locator(b_("review-try")).first(); if(await tr.count()){ ok(/The clock, for you/.test(await page.locator(b_("review-sheet")).textContent()), "the Review calls the clock's moves yours"); await shot("review"); await tr.click(); await page.waitForTimeout(400); await page.clock.runFor(600); ok(!(await read()).timed, "a second try is timed"); } else ok(false, "the Review offered no second try");
+      await page.locator(b_("look-open")).click(); for(let i = 0; i < 60 && !(await page.locator('[data-b="look-stats"],[data-b="look-err"]').count()); i++){ await page.clock.runFor(200); await page.waitForTimeout(100); }
+      ok(!(await page.locator(b_("look-err")).count()) && (await page.locator(b_("look-stats")).count()), "Look back cannot read a timed game"); await page.locator(b_("look-more")).click(); await page.clock.runFor(200);
+      ok(/Thinking time\d+:\d\d/.test(await page.locator(b_("look-stats")).textContent()), "Look back does not say how long each thought"); await shot("look");
+      const tr = page.locator(b_("look-try")).first(); for(let i = 0; i < 9 && !(await tr.count()) && await page.locator(b_("turn-back")).isEnabled(); i++){ await page.locator(b_("turn-back")).click(); await page.clock.runFor(100); }
+      if(await tr.count()){ await tr.click(); await page.waitForTimeout(400); await page.clock.runFor(600); ok(!(await read()).timed, "a second try is timed"); } else ok(false, "Look back offered no second try");
       /* never */
       await page.goto(base + "?screen=f1"); await page.waitForFunction(() => window.DawnUIRope && window.DawnUISession && window.DawnJudge, null, { timeout: 15000 }); const nev = await page.evaluate(() => { const S = window.DawnUISession, R = window.DawnUIRope, out = {}; for(const k of ["tutorial", "daily", "again", "camp", null]){ const s = S.openLocal({ query: { hero: "iyslander", foe: "viserai", seed: "7", pace: "0" } }, window); R.sit(s, k && { kind: k }); out[k] = !!s.timer; s.dispose(); } return out; });
       ok(JSON.stringify(nev) === '{"tutorial":false,"daily":false,"again":false,"camp":true,"null":true}', "timed where it should not be: " + JSON.stringify(nev));

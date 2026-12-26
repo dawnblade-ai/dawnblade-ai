@@ -381,7 +381,7 @@ function Live(p){
   if(!RT.memo || RT.memo.key.some((x, i) => x !== key[i])){
     const v0 = root.DawnView.view(state, me), m0 = model(v0, {...ctx, ui: {...ui, sl: RT.sl}});
     /* what this seat was asked that the table cannot draw yet, or a holder with no drawable button: plain options */
-    const coach = !s.networked;   /* F8: no coach at a friendly or ranked table */
+    const coach = !!p.tutor;   /* "Let the coach choose" is the tutorial's alone (v9.33): the sheet lists every move the judge allows, so nobody is stuck */
     const asked = SH.sheetOf(v0, {seat: me, legal: L, coach});
     /* THE MAT PAGES (ui/mat.js): both boards modelled from this one view, once per change, so a pan mounts nothing */
     if(root.DawnUIMat && root.DawnUIMat.model){

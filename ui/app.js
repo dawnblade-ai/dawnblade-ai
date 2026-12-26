@@ -179,7 +179,7 @@ function holdFlow(r, f){
     r.setTimeout(sync, 0);                      /* still on a flow screen (or one with no Back): hold again */
   };
   /* ESCAPE (J234) presses what is in sight, the nearest first: a card being read, a sheet's scrim, then the screen's Back. A sheet with an Escape of its
-     own (the menu, the rules, the Review) has answered by the time this looks; in a text box the first press only leaves the box */
+     own (the menu, the rules, Look back) has answered by the time this looks; in a text box the first press only leaves the box */
   const esc = e => { if(e.key !== "Escape" || e.repeat) return; const d = r.document, on = d.activeElement;
     if(on && /^(INPUT|TEXTAREA)$/.test(on.tagName)) return on.blur();
     r.setTimeout(() => { if(e.defaultPrevented || f.screen() === "table") return;
@@ -212,12 +212,8 @@ function TableScreen(p){
   const pr = useState(() => tut && !(s && s.resumed) && !TP.tutored(tutHero)), primer = pr[0], setPrimer = pr[1];
   const tq = useRef(null), tmem = useRef({}), tk = useState(null), tipK = tk[0], setTipK = tk[1];
   if(tut && !tq.current) tq.current = TP.queue({off: ctx.tips === false, hero: s.heroCard ? s.heroCard(s.seat === 1 ? 1 : 0) : null});
-  /* §4: the Coach's call is ON in a tutorial whatever the stored setting; the menu's toggle is this game's last word (the store is untouched).
-     R34: it comes to a PRACTICE match too, off until switched on (the Menu's switch is remembered; `&coach=1` on a link turns it on for that
-     game). Never at the Daily, a friendly or a ranked table. */
-  const coachable = !!(s && !s.networked && !(ctx && ctx.kind === "daily"));
-  const cs = useState(() => tut || K.store(K.K_COACH) === "1" || !!(p.query && p.query.coach === "1")), coachOn = cs[0], setCoach = cs[1];
-  const setCoachOn = on => { setCoach(on); if(!tut) K.store(K.K_COACH, on ? "1" : "0"); };
+  /* THE COACH IS THE TUTORIAL'S ALONE (RULING, user, 2026-12-26, v9.33): on from its first turn; the menu's switch is that game's last word */
+  const cs = useState(tut), coachOn = cs[0], setCoachOn = cs[1];
   /* a tip comes up when the table has finished saying what just happened, never over a notice still on screen; the foe waits from the moment it is
      queued until it is read (s.waitWhile below). A drill's table (pace 0) shows it at once. */
   const tt = useRef(null), covered = useRef(false);
@@ -244,8 +240,8 @@ function TableScreen(p){
     pad.current = Pad.empty([g.sides[me].hp, g.sides[1 - me].hp]);
     was.forEach(x => { pad.current = Pad.record(pad.current, x, me); jot(x); });
   }
-  /* TRY IT AGAIN (W4, ui/again.js): `p.again` = {d: the Review's difference, home: the finished game it came from}; `at(rec)` seats a record apart
-     from the save slot, at this table's own pace and policy (the file comes with the Review, after this table was drawn) */
+  /* TRY IT AGAIN (W4, ui/again.js): `p.again` = {d: the choice (ui/again.js `choiceOf`), home: the finished game it came from}; `at(rec)` seats a record apart
+     from the save slot, at this table's own pace and policy (the file comes with Look back, after this table was drawn) */
   const AG = root.DawnUIAgain, ag = ctx && ctx.kind === "again" && AG && p.again ? p.again : null, tr = useRef(null), bo = useState(false), both = bo[0], setBoth = bo[1];
   if(ag && !tr.current) tr.current = AG.track(ag.d);
   const at = (r, ended) => root.DawnUISession.openLocal({query: {...(p.pace != null ? {pace: p.pace} : {}), ...(s.pick.search ? {} : {search: "0"})}, resume: r, apart: true, ended}, root);
@@ -314,11 +310,11 @@ function TableScreen(p){
   const concede = () => { conceded.current = true; shut(); s.submit({t: "concede"}); };
   /* THE COACH (T3b, docs/TUTORIAL.md §4–§5; V5): while the move is yours, the call with its WHY (`DawnSparring.explain`: `act`'s own answer, memoized on
      the state; the AI reads no hidden card). The table draws it beside your hand (ui/coach.js); in the tutorial it carries the way to the game log */
-  const railOn = coachable && !primer && !live.over && !over.menu && !over.pad;
+  const railOn = (tut || ag) && !primer && !live.over && !over.menu && !over.pad;
   let call = null;
-  /* a second try: the call stays unsaid until the player has chosen; where it would stand is what they did the last time */
+  /* a second try: where the Coach would stand is what the player did the last time, until they have chosen */
   const open = !!(ag && !tr.current.act && s.holder() === me);
-  if(railOn && coachOn && !open && root.DawnSparring && s.holder() === me){ try { call = root.DawnSparring.explain(s.state(), me, {search: true}); } catch(e){ call = null; } }
+  if(railOn && tut && coachOn && root.DawnSparring && s.holder() === me){ try { call = root.DawnSparring.explain(s.state(), me, {search: true}); } catch(e){ call = null; } }
   const clockLine = (p.ended && p.ended.clk) || (live.over && s.timer ? s.timer.line() : null);
   const exit = to => { p.onExit(to); }, homeOf = res => ({ctx, rec: (p.ended && p.ended.rec) || s.replay(), res, over: live.over, conceded: conceded.current, clk: clockLine, saved: rec, pad: pad.current, tries: (p.ended && p.ended.tries) || {}});
   /* HONEST LINK STATES. Over a server table: its own link failing (the table keeps the seat and sends what waits the moment it answers), or the
@@ -346,12 +342,12 @@ function TableScreen(p){
     s.askRematch().then(x => { if(x && x.state === "ready") go(); }, () => setAsking(false));
   };
   return html`<div class=${"tablewrap" + (over.menu ? " mopen" : "")} style="display:contents">
-    <${root.DawnUITable.Live} session=${s} director=${dir()} onMenu=${openMenu} onPad=${openPad} point=${call && call.action && call.action.uid != null ? call.action.uid : null} coach=${railOn && open ? {call: AG.asCall(ag.d)} : call && !tipK ? {call, log: tut ? () => setOver({menu: "log", pad: false}) : null} : null} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone || (tut && primer) || both)}/>
+    <${root.DawnUITable.Live} session=${s} tutor=${tut} director=${dir()} onMenu=${openMenu} onPad=${openPad} point=${call && call.action && call.action.uid != null ? call.action.uid : null} coach=${railOn && open ? {call: AG.asCall(ag.d)} : call && !tipK ? {call, log: tut ? () => setOver({menu: "log", pad: false}) : null} : null} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(over.menu || over.pad || live.over || dropped || linkBad || linkGone || (tut && primer) || both)}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
       ${tut && primer ? html`<${TP.Primer} name=${(K.catalog.byKey(tutHero) || {}).n || names[0]} cls=${(K.catalog.byKey(tutHero) || {}).cls || ""} plan=${(TP.plan(tutHero) || {}).plan} mn=${(TP.plan(tutHero) || {}).mn} onStart=${() => { setPrimer(false); s.start(); }}/>` : null}
       ${tut && !primer && tipK && !live.over && !over.menu && !over.pad ? html`<${TP.TipCard} key=${tipK} k=${tipK} hero=${s.heroCard ? s.heroCard(me) : null} hand=${s.state().sides[me].hand} onDone=${() => { tq.current.done(); showTip(true); }} onOff=${() => { tq.current.off(); setTipK(null); }}/>` : null}
       ${over.menu && !live.over ? html`<${K.Menu} session=${s} director=${dir()} daily=${!!(ctx && ctx.kind === "daily")} again=${ag ? {back: goBack} : null} log=${log.current} view=${over.menu === "log" ? "log" : null}
-        coach=${coachable ? {on: coachOn, set: setCoachOn} : null} tips=${tut ? {off: () => { tq.current.off(); setTipK(null); }} : null} onClose=${shut} onConcede=${concede}/>` : null}
+        coach=${tut ? {on: coachOn, set: setCoachOn} : null} tips=${tut ? {off: () => { tq.current.off(); setTipK(null); }} : null} onClose=${shut} onConcede=${concede}/>` : null}
       ${over.pad && !live.over ? html`<${Pad.PadSheet} pad=${pad.current} names=${names} first=${first} turn=${turn} onClose=${shut}/>` : null}
       ${both && !live.over ? html`<${AG.Both} d=${ag.d} t=${tr.current} foe=${names[1]} first=${firstOf()} onOn=${() => { telling.current = false; setBoth(false); }} onAgain=${() => tryAgain(ag.home, ag.d)} onBack=${goBack}/>` : null}
       ${live.think && !tipK && !both && !live.over && !over.menu && !over.pad ? html`<${K.Thinking} name=${names[1]}/>` : null}
@@ -371,7 +367,7 @@ function TableScreen(p){
           onShare: t => { try { root.navigator.clipboard.writeText(t); } catch(e){} },
           onNext: ctx && ctx.kind === "camp" ? pk => exit({screen: "f4", mode: "hero", hero: pk.me, foe: pk.foe, kind: "ai", ctx: {kind: "camp", first: !!pk.first, from: ctx && ctx.from || null}, selFirst: !!pk.first, urlFirst: pk.first ? 0 : 1, fixedFoe: null, pre: null, seed: newSeed(), choice: null}) : null,
           onRematch: rematch, onLeave: () => exit({screen: "f1"})}}) : null}
-        review=${(tut || kind === "local") && s.replay && !ag ? {rec: (p.ended && p.ended.rec) || s.replay(), foe: names[1], ...(p.ended ? {res: p.ended.res, at: p.ended.at, tries: p.ended.tries} : {}), onTry: (d, res) => tryAgain(homeOf(res), d)} : null}
+        look=${(tut || kind === "local") && s.replay && !ag ? {rec: (p.ended && p.ended.rec) || s.replay(), foe: names[1], ...(p.ended ? {res: p.ended.res, at: p.ended.at, tries: p.ended.tries} : {}), onTry: (d, res) => tryAgain(homeOf(res), d)} : null}
         guide=${kind === "local" && s.heroKeys && root.DawnUISession ? {foe: root.DawnUILoadout ? root.DawnUILoadout.foeName(s.heroKeys[1]) : s.heroKeys[1], text: root.DawnUISession.guideNote(root, s.heroKeys[0], s.heroKeys[1]), onSave: t => root.DawnUISession.setGuide(root, s.heroKeys[0], s.heroKeys[1], t)} : null}
         onRematch=${rematch} onNew=${() => exit({screen: "f3", mode: "foe", ctx: null, fixedFoe: null})} onLeave=${() => exit({screen: "f1"})} onAsk=${(tut || kind === "local") && !ag && !p.ended ? done => setUnclear(() => done) : null}/>` : null}
       ${live.over && unclear ? html`<${K.Menu} session=${s} view="ask" director=${dir()} onTold=${() => { told(); unclear(); }} onClose=${() => setUnclear(null)}/>` : null}

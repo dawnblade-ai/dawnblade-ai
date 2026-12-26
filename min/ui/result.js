@@ -47,10 +47,10 @@ function Result(p){
 var st=useState(p.back?"pad":p.conceded?"frame":"ko"),phase=st[0],setPhase=st[1];
 var ready=useState(false),tapReady=ready[0],setReady=ready[1];
 var ns=useState(null),note=ns[0],setNote=ns[1];
-var rs=useState(!!(p.back&&root.DawnUIReview)),rv=rs[0],setRv=rs[1];
+var rs=useState(!!(p.back&&root.DawnUILook)),lk=rs[0],setLk=rs[1];
 
-var hasRv=p.review&&(root.DawnUIReview||root.DawnUILazy&&root.DawnUILazy.can("review"));
-var openRv=function(){if(root.DawnUIReview)return setRv(true);root.DawnUILazy.load("review",root).then(function(){setRv(true);},function(){setRv("fail");});};
+var hasLk=p.look&&(root.DawnUILook||root.DawnUILazy&&root.DawnUILazy.can("review"));
+var openLk=function(){if(root.DawnUILook)return setLk(true);root.DawnUILazy.load("review",root).then(function(){setLk(true);},function(){setLk("fail");});};
 
 var as=useState(function(){return !!p.onAsk&&askNow(root);}),asks=as[0],setAsks=as[1];
 var sky=useRef(null),veil=useRef(null),word=useRef(null),blade=useRef(null),dim=useRef(null);
@@ -86,14 +86,14 @@ return html`<div class=${"scr f7" +(ex?" " + ex.cls:"")} key="pad" data-b="resul
       <div class="veil res" aria-hidden="true"></div>
       <div class="rescol" data-b="rescol"><div class="pwrap"><${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} chips=${chips} clock=${p.clock} beside=${p.beside} fork=${p.fork}/></div>
       ${ex&&ex.plate}${p.onAsk&&asks?html`<button class="cap ask" data-tap data-b="ask" onClick=${function(){p.onAsk(function(){setAsks(false);});}}>Was anything unclear? <b>Tell us</b></button>`:ex&&ex.cap?html`<div class="cap" data-b="cap">${p.winner===0?"One more?":"Run it back?"}</div>`:null}
-      <div class="acts2">${hasRv?html`<button class="btn sec rvb" data-tap data-b="review" onClick=${openRv}>${rv==="fail"?"No connection. Try again":"Review the game"}</button>`:null}<div class="row"><button class="btn sec" data-tap data-b="new" onClick=${A.onClick}>${A.label}</button><button class=${"btn sec" +(B.dng?" dng":"")} data-tap data-b="leave" onClick=${B.onClick}>${B.label}</button>${p.guide?html`<button class="ib dk gnb" aria-label=${"Write a note on " + p.guide.foe} data-tap data-b="note" onClick=${function(){setNote(p.guide.text||"");}}><${Ico} n="book"/></button>`:null}</div>
+      <div class="acts2">${hasLk?html`<button class="btn sec rvb" data-tap data-b="look-open" onClick=${openLk}>${lk==="fail"?"No connection. Try again":"Look back"}</button>`:null}<div class="row"><button class="btn sec" data-tap data-b="new" onClick=${A.onClick}>${A.label}</button><button class=${"btn sec" +(B.dng?" dng":"")} data-tap data-b="leave" onClick=${B.onClick}>${B.label}</button>${p.guide?html`<button class="ib dk gnb" aria-label=${"Write a note on " + p.guide.foe} data-tap data-b="note" onClick=${function(){setNote(p.guide.text||"");}}><${Ico} n="book"/></button>`:null}</div>
         <button class=${"btn" +(C.busy?" dis":"")} disabled=${!!C.busy} data-tap=${C.busy?undefined:""} data-b="rematch" onClick=${C.onClick}>${C.label}</button></div></div>
       ${p.guide&&note !=null?html`<div class="scrim gns" onClick=${function(){setNote(null);}}></div><div class="sheet mn gns" data-b="note-sheet">
         <div class="mh"><h2>Your note</h2><span class="chip br">vs ${p.guide.foe}</span><button class="ib dk" aria-label="Close" data-tap data-b="note-close" onClick=${function(){setNote(null);}}><${Ico} n="x"/></button></div>
         <div class="mb"><p class="gn-p">What you learned, for the next game against ${p.guide.foe}. It shows before that game and on your sideboard.</p>
           <textarea class="gn-ta" data-b="note-text" rows="4" maxlength="600" aria-label=${"Your notes on " + p.guide.foe} value=${note} onInput=${function(e){setNote(e.target.value);}}></textarea></div>
         <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="note-cancel" onClick=${function(){setNote(null);}}>Cancel</button><button class="btn" style="flex:1" data-tap data-b="note-save" onClick=${function(){p.guide.onSave(note);setNote(null);}}>Save the note</button></div></div>`:null}
-      ${p.review&&rv===true&&root.DawnUIReview?html`<${root.DawnUIReview.Sheet} ...${p.review} onClose=${function(){setRv(false);}}/>`:null}</div></div>`;
+      ${p.look&&lk===true&&root.DawnUILook?html`<${root.DawnUILook.Sheet} ...${p.look} onClose=${function(){setLk(false);}}/>`:null}</div></div>`;
 }
 return html`<div class=${"scr f7 ko-" + res.kind} key="ko" data-b="result-ko"><div class="frame">
     <div class="hubcover" aria-hidden="true"></div>

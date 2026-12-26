@@ -72,9 +72,8 @@ A tip whose CR quote is not pinned yet does not ship (honest gaps): T3 shows onl
 
 ## 4. The Coach's call, on (with its WHY)
 
-The tutorial turns the coach on for its own games, whatever the stored setting (`K_COACH`, `ui/flow.js`, read by `ui/menu.js`'s
-coach toggle): `ctx.kind === "tutorial"` → on, and the call shows its `CALL_WHY` line beside the suggestion. The card stands beside your hand, never over the foe's board, and is silent while a tip shows (v9.08, `ui/coach.js`). The menu's toggle still
-works inside the game (the player's last word wins for that game), and the stored setting is untouched for other games.
+The Coach is the tutorial's alone (v9.33; RULING, user, 2026-12-26): `ctx.kind === "tutorial"` → on, and the call shows its `CALL_WHY` line beside the suggestion. The card stands beside your hand, never over the foe's board, and is silent while a tip shows (v9.08, `ui/coach.js`). The menu's toggle still
+works inside the game (the player's last word wins for that game); no other game has a Coach or a switch for one.
 
 ## 5. The game log, open
 
@@ -89,18 +88,11 @@ the notices and the last act already say, and hid the board they were about (V5)
   shown again in a LATER tutorial, unless the player resets them ("Show tips again" in the same Settings row).
 - The primer is not a tip: "Tips off" does not hide it on a hero's first tutorial.
 
-## 7. The review (T5)
+## 7. After it: Look back (v9.33)
 
-(v9.19, W4) Every turn the Review shows has **Try it again**: the player sits back down at that choice (`ui/again.js`); nothing of it is recorded.
-
-After the result screen's line, a **Review** button (the tutorial's only extra on F7). T5 builds it: the game's own record
-(`session.replay()`), the three turns where your play and the Sharp line differed most, said in plain words, with both hands shown
-(the game is over, so nothing is hidden; HIDDEN-HANDS.md's rule is about play).
-
-**Built (T5a, v8.35):** `ui/review.js`. A "choice" is a moment the player's seat holds the move, no cost is being paid and more than
-one move is legal; it "differs" when the player's move is not the Coach's call (`DawnSparring.explain`, Sharp, asked through the AI
-worker). The three turns are the ones with the most differing choices (the earlier on a tie), shown in the order played, each with
-its first difference. **T5b (open):** rank by what a choice cost (a value, not a count), and say it in plain words.
+The result's **Look back** button opens the same page every game has: what each card and each turn did, and **Play from here** on every turn in
+which the player had a choice (`ui/look.js`, `ui/tally.js`, `ui/again.js`; `docs/AFTER-THE-GAME.md`). It shows facts and no advice: the Coach spoke during
+the game. (The Review of T5, three turns graded against the Coach's call, left at v9.33. RULING, user, 2026-12-26.)
 
 ## 8. What stays as it is (CEO defaults, user may overrule)
 

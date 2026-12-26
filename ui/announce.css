@@ -126,6 +126,7 @@ html[data-band="tall"] .ccall.at-hand{bottom:28px;padding-top:4px;padding-bottom
 /* a middle with room for both keeps the last act above the Coach (the regular band: 225 px at 390x699) */
 @media (max-height:759px) and (max-width:379px) and (min-height:632px),(max-height:759px) and (min-width:380px) and (max-width:413px) and (min-height:690px),(min-width:414px) and (min-height:740px){
   .centre:has(.ccall) .lastact{display:flex;top:68px}
+  .centre:has(.ccall b.long) .lastact{display:none}   /* a call of two lines needs that room */
   .ccall.at-centre{top:auto;bottom:28px;--lines:3}
 }
 

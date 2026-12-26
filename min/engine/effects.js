@@ -190,6 +190,18 @@ return ", and a granted ability";
 const CTX_KEYS=["L","act","actMut","actorOf","bAct","bFoe","db","foe","foeMut",
 "gy","gyDisc","had6ThisTurn","mkRune","openPrompt","tokSeq","typeAbbr","winCheck"];
 
+
+
+
+
+
+
+
+
+
+const TAP={fn:null};
+const hear=e=>{if(TAP.fn)TAP.fn(e);};
+
 function makeEffects(ctx){
 const missing=CTX_KEYS.filter(k=> ctx[k]===undefined);
 if(missing.length)throw new Error("effects.js: missing context — " + missing.join(", "));
@@ -1122,6 +1134,7 @@ for(const sh of shields){
 if(left <=0){keep.push(sh);continue;}
 const off=Math.min((sh&&sh.n)||0,left);
 left -=off;prevented +=off;
+hear({k:"stop",to:seat,src:(sh&&sh.src)||null,n:off});
 n=L(n,`${(sh&&sh.src)||"A prevention"}: ${off} of that damage is prevented`
 +(((sh&&sh.n)||0)> off?` — the other ${sh.n - off} it could have stopped is lost with this hit.`:"."));
 if(off > 0&&sh.ops&&sh.ops.length)fired.push(sh);
@@ -1160,6 +1173,7 @@ const pool=(n.sides[seat]||{}).ward||0;
 if(pool > 0){
 const off=Math.min(pool,left);
 left -=off;prevented +=off;
+hear({k:"stop",to:seat,src:null,pool:"ward",n:off});
 mut().ward=pool - off;
 
 
@@ -1214,6 +1228,7 @@ while(left > 0&&bearers.length){
 const pick=bearers.find(x=> x.ward >=left)||bearers[bearers.length - 1];
 const off=Math.min(pick.ward,left);
 left -=off;prevented +=off;
+hear({k:"stop",to:seat,src:pick.card.name,n:off});
 if(pick.where==="board"){
 mut().board=((n.sides[seat]||{}).board||[]).filter(b=> b.uid !==pick.uid);
 mut().grave=[...gy(n.turn,pick.card),...((n.sides[seat]||{}).grave||[])];
@@ -1254,11 +1269,13 @@ if(left <=0)return n;
 const shield=sd().arcShield||0;
 if(shield > 0&&left > 0){
 const off=Math.min(shield,left);left -=off;
+hear({k:"stop",to:seat,src:null,pool:"arcShield",n:off});
 n=L(n,`${srcName}: arcane shield turns ${off} of it aside (it stands against every source).`);
 }
 const pool=sd().awd||0;
 if(pool > 0&&left > 0){
 const off=Math.min(pool,left);left -=off;
+hear({k:"stop",to:seat,src:null,pool:"awd",n:off});
 mut().awd=pool - off;
 mut().awdTurn=Math.min(sd().awdTurn||0,pool - off);
 n=L(n,`${srcName}: arcane ward soaks ${off}${pool-off>0?` (${pool-off} left)`:" and is spent"}.`);
@@ -1314,9 +1331,11 @@ n.promptQ=[...(n.promptQ||[]),spec];
 
 
 n._dmgDeferred=(n._dmgDeferred||0)+ 1;
+hear({k:"wait",by:1-seat,to:seat,src:srcName,amount:Math.max(0,amount|0),left});
 return n;
 }
 }
+hear({k:"dmg",type:"arcane",by:1-seat,to:seat,src:srcName,amount:Math.max(0,amount|0),prevented:Math.max(0,amount|0)-left,dealt:left});
 if(left > 0){
 mut().hp -=left;
 n=creditArc(n,1 - seat,seat);
@@ -1349,6 +1368,7 @@ const sd=n.sides[tg.side]||{};
 const dying=(sd.board||[]).find(b=> b&&b.uid===tg.uid);
 if(!dying)return L(n,`${srcName}: its target is no longer there — the arcane damage does nothing.`);
 if(left <=0)return n;
+hear({k:"ally",type:"arcane",by:actorOf(n),to:tg.side,src:srcName,dealt:left});
 const out=G.damageAlly(n,tg.side,tg.uid,left,{ceases:c=> P.ceasesToExist(c)});
 n=out.game;
 n=L(n,`${srcName}: ${left} arcane damage to ${dying.card.name}.`);
@@ -2097,7 +2117,7 @@ if(act(n).lifeLock&&lifeAhead(act(n),foe(n))){n=L(n,`${srcName}: ${sv(act(n),"ar
 
 
 
-actMut(n).hp+=v;n=L(n,`+${v} life.`);
+actMut(n).hp+=v;hear({k:"gain",to:actorOf(n),src:srcName,n:v});n=L(n,`+${v} life.`);
 }
 
 
@@ -2136,6 +2156,7 @@ n=runOps(n,[["arcane",cnt]],srcName,srcCard);
 
 
 else if(k==="arcTaken"){
+hear({k:"took",by:op[3],to:actorOf(n),src:op[2]||srcName,n:Math.max(0,v||0)});
 if(v>0){
 actMut(n).hp -=v;
 
@@ -2312,6 +2333,7 @@ n=L(n,`${srcName}: the next time ${mid(act(n).name)} would be dealt damage this 
 }
 else if(k==="ward"){
 actMut(n).ward+=v;
+hear({k:"pool",to:actorOf(n),src:srcName,pool:"ward",n:v});
 
 
 
@@ -2334,7 +2356,7 @@ n=L(n,`Ward ${v}.`);
 
 
 }
-else if(k==="awd"){actMut(n).awd+=v;
+else if(k==="awd"){actMut(n).awd+=v;hear({k:"pool",to:actorOf(n),src:srcName,pool:"awd",n:v});
 if(op[2]&&op[2].until==="turn")actMut(n).awdTurn +=v;
 n=L(n,`Arcane ward ${v} — soaks spells, not fists.`);}
 else if(k==="soulSelf"){n._soulSelf=true;}
@@ -2932,7 +2954,7 @@ n._transcended=true;
 else if(k==="lifeLock"){actMut(n).lifeLock=true;n=L(n,"Life-gain locked while a hero is ahead on life.");}
 
 
-else if(k==="arcShield"){actMut(n).arcShield=(act(n).arcShield||0)+v;n=L(n,`Arcane shield ${act(n).arcShield} — that much off EVERY arcane source, not a pool.`);}
+else if(k==="arcShield"){actMut(n).arcShield=(act(n).arcShield||0)+v;hear({k:"pool",to:actorOf(n),src:srcName,pool:"arcShield",n:v});n=L(n,`Arcane shield ${act(n).arcShield} — that much off EVERY arcane source, not a pool.`);}
 else if(k==="selfDestruct"){n._selfDestruct=v;}
 
 
@@ -3124,6 +3146,7 @@ const pv=preventDamage(n,seat,v,srcName);
 n=pv.game;
 n=L(n,pv.dealt > 0?`${srcName}: ${pv.dealt} damage.`
 :`${srcName}: every point of it prevented.`);
+hear({k:"dmg",type:"plain",by:actorOf(n),to:seat,src:srcName,amount:Math.max(0,v||0),prevented:pv.prevented,dealt:pv.dealt});
 if(pv.dealt > 0)foeMut(n).hp -=pv.dealt;
 n=creditHeroDmg(n,actorOf(n),pv.dealt);
 }
@@ -3138,6 +3161,7 @@ n=creditHeroDmg(n,actorOf(n),pv.dealt);
 else if(k==="loseLife"){
 const amt=Math.max(0,v||0);
 if(amt > 0)foeMut(n).hp -=amt;
+hear({k:"lose",by:actorOf(n),to:1-actorOf(n),src:srcName,n:amt});
 n=L(n,`${srcName}: ${sv(foe(n),"lose")} ${amt} life — life loss, not damage, so nothing prevents it.`);
 }
 
@@ -3750,6 +3774,7 @@ if(v>0){
 
 const pv=preventDamage(n,actorOf(n),v,srcName);
 n=pv.game;
+hear({k:"dmg",type:"plain",by:actorOf(n),to:actorOf(n),src:srcName,amount:v,prevented:pv.prevented,dealt:pv.dealt});
 if(pv.dealt > 0){
 actMut(n).hp -=pv.dealt;
 n=L(n,`${srcName}: ${pv.dealt} damage — ${act(n).name} to ${act(n).hp}{h}.`);
@@ -12322,6 +12347,7 @@ const debt=P.bloodDebt(sd.banish);
 if(debt.length){
 const sides=n.sides.slice(),me=Object.assign({},sides[seat]);
 me.hp=(me.hp||0)- debt.length;
+hear({k:"debt",to:seat,src:"Blood debt",n:debt.length});
 sides[seat]=me;n=Object.assign({},n,{sides});
 const names=debt.map(c=> c.name);
 msgs.push("Blood debt — " + G.sv(me,"lose")+ " " + debt.length + " life for "
@@ -13123,6 +13149,6 @@ if(hand <=1)return false;
 return true;
 }
 
-return{traverse,makeEffects,fileWall,temperHold,victimPick,placeStartItem,jabTargets,arsNoOpWhy,DEFENDS_CONDS,defendsCondMet,CTX_KEYS,ACT_IF_KINDS,controlsAuraOf,PLAY_IF_KINDS,playIfOk,chainAtkOf,had6ThisTurn,defBuffOf,defenderByUid,defPerCount,powPer,tieGrantOf,lifeAhead,lifeBehind,CONDONHIT_CONDS,condOnHitKnown,leavePayout,CONDONLEAVE_CONDS,condOnLeaveMet,defendValue,defSelfMet,armNextTurn,restampHalving,returnStolen,pendPumped,attackBase,basePowOf,defLimitWhy,rxNoTargetWhy,pumpTargetWhy,playTargetWhy,ctrPutCands,rxPumpTotal,thawFrost,thawFreeze,resolveInertia,tickSuspense,sweepArena,sweepGear,thisWayMet,heaveOffer,heave,beginEndPhase,closeChainGrants,settleIntellect,
+return{TAP,traverse,makeEffects,fileWall,temperHold,victimPick,placeStartItem,jabTargets,arsNoOpWhy,DEFENDS_CONDS,defendsCondMet,CTX_KEYS,ACT_IF_KINDS,controlsAuraOf,PLAY_IF_KINDS,playIfOk,chainAtkOf,had6ThisTurn,defBuffOf,defenderByUid,defPerCount,powPer,tieGrantOf,lifeAhead,lifeBehind,CONDONHIT_CONDS,condOnHitKnown,leavePayout,CONDONLEAVE_CONDS,condOnLeaveMet,defendValue,defSelfMet,armNextTurn,restampHalving,returnStolen,pendPumped,attackBase,basePowOf,defLimitWhy,rxNoTargetWhy,pumpTargetWhy,playTargetWhy,ctrPutCands,rxPumpTotal,thawFrost,thawFreeze,resolveInertia,tickSuspense,sweepArena,sweepGear,thisWayMet,heaveOffer,heave,beginEndPhase,closeChainGrants,settleIntellect,
 activateIfOk,handAbilityOK,handAbilityWhy,soakPolicy,payPolicy};
 });

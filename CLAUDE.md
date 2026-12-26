@@ -27,14 +27,14 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 - **THE JUDGE'S INBOX:** tester reports live in the database. Each session: `node tools/reports.js --status new`;
   `show <id> --out <scratch>` · `replay <id>` · `mark <id> <status> [words]` (its header is the manual). Every release push runs
   `.github/workflows/playtest.yml` (a real phone browser on the live site), which files its verdict as `source playtester`: read it, mark it.
-- **THE OUTSIDE TESTER (Gemini):** its standing rules and KNOWN NON-BUGS live in `docs/PLAYTEST.md`; each relay sends only that file's
-  short ROUND NOTE (fixed and open Jxx from the inbox, seeds marked `link` or `sweep`, a shrink check after any layout fix).
+- **THE OUTSIDE TESTER (Gemini):** standing rules and KNOWN NON-BUGS in `docs/PLAYTEST.md`; each relay sends only its ROUND NOTE (fixed and
+  open Jxx from the inbox, seeds marked `link` or `sweep`, a shrink check after a layout fix).
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). Not launched.
-- **THE VISUAL CHAPTER (user, 2026-12-22):** all effort goes to visuals, narration, settings, speed; AI and card work only on a player's report (`docs/ALPHA.md`).
-- **AFTER THE GAME (RULING, user, 2026-12-26):** coaching stays in the tutorial; after a game the player gets facts and tools (stats, highlights, replay), never a verdict: `docs/AFTER-THE-GAME.md` (design, not built).
-- **THE FRONT DOOR (v9.22):** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `ui/about.js`; `[UNCLEAR` in the inbox is a stranger's note.
-- **TWO PHONES (v9.25 to v9.32):** `ui/friend.js` keeps a friends' game (its slot holds `deckSeed`: never in a backup or a report), `engine/pipe.js` is the line when no direct one forms (its key, the link's `#k=`, and each game's signing key: never log, store or report them), `engine/court.js` + `ui/settle.js` time a silent phone, and a RANKED table always plays to the clock (`lobby.RANKED_CLOCK`; `clock.late` refuses, `ui/pair.js` keeps it); `docs/MULTIPLAYER.md` "as built".
+- **THE VISUAL CHAPTER (user, 2026-12-22):** visuals, narration, settings, speed; AI and card work only on a player's report.
+- **LOOK BACK (v9.33; RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict. `ui/tally.js` counts a record by listening (`effects.TAP`; a new place where life moves must `hear(…)`, `test/tally.test.js`): `docs/AFTER-THE-GAME.md`.
+- **THE FRONT DOOR:** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `[UNCLEAR` in the inbox is a stranger's note.
+- **TWO PHONES** (`docs/MULTIPLAYER.md` "as built"): `ui/friend.js` keeps the game, `engine/pipe.js` is the second line, `engine/court.js` + `ui/settle.js` time a silent phone, a RANKED table always plays to the clock (`ui/pair.js`). **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
   plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
   answers only a query of its own (`?ui=classic`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
@@ -108,7 +108,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   not failures). Win counts are noisy (median ~3, up to ~10): a balance claim needs several seeds on both sides.
 - Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean). Trainer changes: `node tools/trainchaos.js`.
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
-  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-link-drive` (two real phones; `--pipe` = no direct line), `ui-rope-drive` (the practice clock), `ui-chaos` (Chromium +
+  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-link-drive` (two real phones; `--pipe` = no direct line), `ui-rope-drive` (the practice clock), `ui-look-drive` (Look back), `ui-chaos` (Chromium +
   WebKit at `/opt/pw-webkit`); `tools/page.js` (classic; `?title=0` skips the title). Deps: see QUEUE.md's handoff.
 
 ## Engine map (`engine/`)
