@@ -384,9 +384,10 @@ const APPROX = {
       "spends 63 of Gravy's 64 Golds for free."},
 
 "ward-spend-order": {
-  status:"stated", cr:"CR 4.1.8a CR 6.4.10f CR 6.5.1 CR 6.5.2 CR 6.5.2a CR 6.5.2b", board:"both", since:"v4.34", swept:"v5.06",
-  claim:"A seat holding more than one ward chooses which to spend. Here the order "+
-        "is fixed: the one-event SHIELDS first (\"the next time you would be dealt "+
+  status:"stated", cr:"CR 4.1.8a CR 6.4.10f CR 6.5.1 CR 6.5.2 CR 6.5.2a CR 6.5.2b", board:"both", since:"v4.34", swept:"v9.39",
+  claim:"Which ward PERMANENT goes is ASKED at the table since v9.39 (J284, `parser.wardAsk`), "+
+        "wherever it is a real choice. What is still fixed is the order BETWEEN the kinds of prevention, "+
+        "and the classic board's own order: the one-event SHIELDS first (\"the next time you would be dealt "+
         "damage\", v5.06), in the order they were made, then the windowed budget POOL, "+
         "then the smallest PERMANENT whose printed ward alone covers what is left, "+
         "else the largest — BOARD before GEAR at equal ward, then the one with the "+
@@ -404,9 +405,11 @@ const APPROX = {
       "its own leave trigger, and a PLAYER ASKED FOR THE CHOICE (J284, Prism, "+
       "2026-12-26). It is REACHABLE rather than theoretical: Enigma "+
       "decks four ward auras and equips a fifth ward on her Arms piece. The "+
-      "answer is a prompt (`prompts.js`'s `pick`, addressed to the seat being "+
-      "hit), and the machinery for pausing at the damage step already exists — "+
-      "`arcaneHit` defers a hit to raise the paid-soak sheet."},
+      "answer was a prompt (`prompts.js`'s `pick`, addressed to the seat being "+
+      "hit), built at v9.39: an attack waits at its damage step (`judge.strike`), and "+
+      "arcane and direct damage ride in the answer (`effects.js` \"warded\"). The "+
+      "shields and the pool stay unasked: both are gone at the end of the turn, so "+
+      "spending them first gives up nothing a player keeps."},
 
 "prevention-is-per-damage-type": {
   status:"closed", cr:"CR 7.5.5", board:"both", since:"v3.67", swept:"v4.35",

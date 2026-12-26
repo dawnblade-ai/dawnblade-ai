@@ -9652,6 +9652,35 @@ a.ward - b.ward||zone(a)- zone(b)||held(a)- held(b)
 
 
 
+function wardDefault(bearers,left){
+if(!bearers||!bearers.length)return null;
+const most=bearers[bearers.length - 1].ward;
+return bearers.find(x=> x.ward >=left)||bearers.find(x=> x.ward===most);
+}
+
+
+
+
+
+
+function wardAsk(sd,left,only){
+if(!sd||!(left > 0))return null;
+const ok=only?new Set(only.map(String)):null;
+const list=wardBearers(sd).filter(x=> !ok||ok.has(String(x.uid)));
+if(list.length < 2||list.reduce((a,x)=> a + x.ward,0)<=left)return null;
+const used=sd.weaponUsed||{},ctr=x=>(sd.counters||{})[x.uid]||{};
+const face=x=>[x.where,x.card.name,x.ward,!!x.ent.spent,x.ent.susp||0,!!used["aura" + x.uid],
+Object.keys(ctr(x)).filter(k=> ctr(x)[k]).sort().map(k=> k + ":" + ctr(x)[k]).join(",")].join("|");
+const kinds=new Map();
+for(const x of list)kinds.set(face(x),[...(kinds.get(face(x))||[]),x]);
+if(kinds.size < 2)return null;
+const first=wardDefault(list,left);
+const shown=[...kinds.values()].map(k=>({...k[0],ctr:ctr(k[0]),same:k.length}));
+return[...shown.filter(x=> x.uid===first.uid),...shown.filter(x=> x.uid !==first.uid)];
+}
+
+
+
 
 
 
@@ -11745,7 +11774,7 @@ return{norm,noopFeedText,noopIsQuiet,isAttack,arcAnyTarget,isArrow,isWeapon,hasG
 PER_COUNT,DEF_PER,perCountKey,chainHits,pickSubject,attackQual,markRed,costCtx,qualMatches,abWindow,defCap,defCounts,defCapWhy,defCapRxWhy,isBlockCard,
 nextTurnTax,nextTurnDebuff,nextTurnHas,nextTurnBars,qualLabel,qualColour,CLASS_TALENT_WORDS,attackTail,isSplit,splitHalves,splitFx,splitCostsAP,isNonAtkActionCard,isActionCard,costOffFor,heaveOf,
 classifyClause,fxParse,fxReset,playableFromZone,playZoneWhy,addCostWhy,isArrowCard,boostPays,playsAsInstant,asInstantCond,asInstantMet,arcAmount,parseHeroPower,parseHandAbility,runeRed,boardRed,effCost,isActivation,isActionPaid,costTaxes,handAbilityTax,
-DECL_OPS,dracLinks,dracNow,dracLinksNow,weaponCost,payTrigger,OFFER_TRIGGERS,allyAttack,auraWeaponGrant,wardValue,wardBearers,wardTotal,auraAttackOf,abilityGa,attackLineGa,perTurnCleared,tapsToActivate,instantAbilityReady,hasKw,isAR,isDR,isRx,isInstantT,costsAP,routeCostsAP,rxAllowed,drxBarred,drxBarWhy,noEquipDefendWhy,rxPump,
+DECL_OPS,dracLinks,dracNow,dracLinksNow,weaponCost,payTrigger,OFFER_TRIGGERS,allyAttack,auraWeaponGrant,wardValue,wardBearers,wardDefault,wardAsk,wardTotal,auraAttackOf,abilityGa,attackLineGa,perTurnCleared,tapsToActivate,instantAbilityReady,hasKw,isAR,isDR,isRx,isInstantT,costsAP,routeCostsAP,rxAllowed,drxBarred,drxBarWhy,noEquipDefendWhy,rxPump,
 idleCounterWipes,rustedThrough,bloodDebt,usurps,usurpTarget,usurpTargets,usurpOffer,isRunechantCard,
 isAtkActionCard,phantasmPops,zonePow,pow6,kwGated,hasKwNow,printedKw,arsGrantMet,
 crankCost,fusionOffer,handVeiled,chargeOffer,

@@ -383,6 +383,20 @@ hint:spec.hint||(spec.keepTop
 :("Top " + n + " cards of your deck. Tap a card to send it to the bottom. "
 + "◀ ▶ change the order you draw them in."))};
 }
+
+
+
+if(spec.tag==="pick"&&spec.ward){
+const w=spec.ward,list=P.wardAsk(game.sides[side],w.left,w.only);
+if(!list)return null;
+const alone=list.some(x=> x.ward >=w.left);
+return{...base,zone:null,cards:list.map(x=>({...x.card,uid:x.uid})),min:1,max:1,to:null,optional:false,
+filters:null,ops:[],by:spec.by !=null?spec.by:null,wayRider:spec.wayRider||null,
+wards:list.map(x=>({ward:x.ward,where:x.where,ctr:x.ctr,same:x.same})),
+ward:{...w,only:w.only||P.wardBearers(game.sides[side]).map(x=> x.uid)},
+title:w.left + " damage is coming. " +(alone?"Which one stops it?":"Which one goes first?"),
+hint:"The one you choose is destroyed."};
+}
 if(spec.tag==="pick"){
 const zone=spec.zone||"hand";
 
@@ -805,6 +819,7 @@ by:spec.by !=null?spec.by:null,
 
 
 wayRider:spec.wayRider||null,
+...(spec.stopped?{stopped:spec.stopped}:{}),
 title:spec.title||(amount + " arcane incoming"),
 hint:spec.hint||"Cards can't block arcane damage. Tap what you want to spend to prevent some of it, or take it all."};
 }
@@ -1072,13 +1087,19 @@ return nm + " is already gone — it can't be destroyed to pay, so its effect do
 }
 
 function promptLapse(game,spec){
+
+if(spec&&spec.tag==="pick"&&spec.ward){
+if(buildPrompt(game,spec))return null;
+return{tag:"pick",side:spec.side !=null?spec.side:0,src:spec.src||"",cards:[],sel:[],down:[],min:0,max:0,
+by:spec.by !=null?spec.by:null,ward:spec.ward,wayRider:spec.wayRider||null};
+}
 if(!spec||spec.tag !=="soak"||!((spec.amount||0)> 0))return null;
 if(buildPrompt(game,spec))return null;
 const side=spec.side !=null?spec.side:0;
 return{tag:"soak",side,src:spec.src||"",cards:[],sel:[],down:[],
 amount:spec.amount,avail:0,options:[],
 by:spec.by !=null?spec.by:null,
-wayRider:spec.wayRider||null,
+wayRider:spec.wayRider||null,...(spec.stopped?{stopped:spec.stopped}:{}),
 title:spec.amount + " arcane incoming",hint:"Nothing left to spend — it lands in full."};
 }
 
@@ -1432,6 +1453,12 @@ out.game={...game,sides};
 out.ops=prompt.ops||[];
 return out;
 }
+
+if(prompt.tag==="pick"&&prompt.ward){
+const c=(prompt.cards||[])[(prompt.sel||[])[0]];
+out.ops=[["warded",c?c.uid:null,prompt.ward,prompt.src||"",prompt.by,prompt.wayRider||null]];
+return out;
+}
 if(prompt.tag==="pick"){
 
 
@@ -1619,7 +1646,7 @@ const cost=chosen.reduce((a,o)=> a +(o.cost||0),0);
 const through=Math.max(0,(prompt.amount||0)- prevented);
 out.pay=cost;
 out.ops=[...chosen.filter(o=> o.kind==="spellvoid").map(o=>["destroyGear",o.uid]),
-["arcTaken",through,prompt.src||"",prompt.by]];
+["arcTaken",through,prompt.src||"",prompt.by,prompt.stopped||0]];
 
 
 

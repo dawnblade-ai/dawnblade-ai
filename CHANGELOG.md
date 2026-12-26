@@ -1,3 +1,10 @@
+## v9.39 — You choose the ward
+
+- **Two or more wards, and damage that does not need them all: the game asks which one stops it.** The sheet shows each card, what it stops and the counters that would go with it. The one you choose is destroyed, the others stay. Asked by a player with a Prism deck on an iPhone (J284); the rules give you this choice.
+- It asks for attacks, for arcane damage and for direct damage such as a Bloodrot Pox. Damage left over asks again, and Arcane Barrier comes after your wards, for what they did not stop.
+- **Nothing is asked that is not a choice:** one ward, wards that are all alike, or damage that takes every ward goes on as before. In our test games that was about one question a game with Enigma, and one in two or three games with Prism.
+- The computer answers the way the game used to, so it plays exactly as it did. A game kept from before this version that had such a moment shows its numbers but cannot be replayed.
+
 ## v9.38 — The right shield
 
 - **Two Spectral Shields and one damage:** the game gave up the one with counters and kept the empty one. Now the ward with the fewest counters goes first. Asked by a player at the table (J284). The rules let you choose which one: that question is the next thing we build.

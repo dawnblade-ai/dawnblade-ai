@@ -986,6 +986,7 @@ h.hist={...h.hist,made:(h.hist.made||0)+ count,aura:(h.hist.aura||0)+ count};
 return n;
 },
 openPrompt,
+askWard:true,
 tokSeq:()=> ++cellOf().n,
 typeAbbr:GM.typeAbbr,
 winCheck:g2=> winCheck(g2)
@@ -4127,9 +4128,24 @@ const handDefenders=bh.filter(u=>(sd.hand||[]).some(x=> x.uid===u)).length
 return E.defendValue(sd,c,{...(piece?{base:gearDef(piece)}:{}),weaponAttack:link.from==="weapon",atkCard:link.card,turn:g.turn,handDefenders});
 }
 
+
+
+
+
+
 function strike(g){
 const link=g.pend;
 if(!link)return g;
+if(PR.wardBearers(at(g,P.defendingPlayer(g))).length > 1){
+let held=null;E.EAR.hush=true;
+try{held=strikeNow(g,true);}finally{E.EAR.hush=false;}
+if(held)return{...g,pend:{...link,wardHold:true},prompt:held};
+}
+return strikeNow(g,false);
+}
+
+function strikeNow(g,asking){
+const link=g.pend;
 const atk=P.attackingPlayer(g),def=P.defendingPlayer(g);
 let n=g;
 const sd=at(n,def);
@@ -4220,10 +4236,13 @@ const afterWall=total;
 if(!(link.target&&link.target.kind==="ally")){
 const pv=withEffects(n,(fx,st)=>
 fx.preventDamage(st,def,total,(link.card||{}).name,
-{unpreventable:!!(link.card&&link.card.name&&PR.fxParse(link.card).unpreventable)}));
+{unpreventable:!!(link.card&&link.card.name&&PR.fxParse(link.card).unpreventable),ask:asking,picks:link.wards}));
+if(asking)return pv.ask?PM.buildPrompt(pv.game,{tag:"pick",side:def,src:(link.card||{}).name,by:P.other(def),
+ward:{kind:"strike",amount:afterWall,left:pv.ask.left,only:pv.ask.only,stopped:0}}):null;
 n=pv.game;
 total=pv.dealt;
 }
+if(asking)return null;
 
 
 if(E.EAR.fn)E.EAR.fn({k:"atk",by:link.by !=null?link.by:atk,to:def,card:link.card,from:link.from||null,power:pre.total||0,gave,
@@ -4780,6 +4799,8 @@ n=say(n,at(n,seat).name + " passes the turn.");
 n=settle(P.pass(n));
 break;
 }
+
+if(n.pend&&n.pend.wardHold&&!n.prompt&&!n.over)n=settle(strike({...n,pend:{...n.pend,wardHold:false},actor:seat}));
 
 if(n.endHold !=null&&!n.prompt&&!n.over)n=resumeEnd(n);
 

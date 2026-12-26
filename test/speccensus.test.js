@@ -112,7 +112,7 @@ let legs = 0, threw = 0;
 const ANSWER_READS = ["amount", "awaken", "banStamp", "by", "cards", "cost", "defUid", "destroyUid", "discard", "elseOps",
                       "faceUp", "filter", "keepTop", "max", "min", "ops", "options",
                       "reveal", "side", "spendCtr", "src", "tag", "tapHero", "tapUid", "taps",
-                      "to", "zone"];
+                      "to", "ward", "wayRider", "zone"];
 /* +reveal (hand reveals, after H3): a WORD match in `applyPrompt` — its
    existing `tag === "reveal"` branch and "revealed from" line — not a read of
    the pick spec's `reveal` field. That field is read by effects.applyAnswer,
@@ -321,11 +321,12 @@ test("every spec field that reaches prompts.js is pinned", () => {
        Iyslander casts it from her arsenal on the opponent's turn (SPXOPPARS). Named in `buildPrompt`;
        read by `applyAnswer` (effects.js). */
     /* +about AT v7.91 (J50): Crow's Nest's pay sheet names the arrow it asks about. Named in `buildPrompt`; display only. */
+    /* +ward AT v9.39 (J284): which ward stops the damage. The rest of the hit rides in it; named in `buildPrompt`, read by `promptLapse` and `applyPrompt`. */
     "about", "amount", "arsStamp", "avail", "awaken", "banStamp", "by", "cards", "charge", "classRider", "cost", "costRider",
     "ctrHeld", "ctrSpend", "ctrStamp", "defUid", "destroyEffect", "destroyUid", "discard", "elseOps", "equipStamp",
     "exactPitch", "faceUp", "filter", "freezeSide", "hint", "jab", "keepTop", "lateGa", "max", "min", "moveFoe", "n",
     "ops", "optional", "options", "playThisTurn", "reveal", "shuffleAfter", "side", "spendCtr",
-    "src", "tag", "tapHero", "tapUid", "taps", "title", "to", "wayRider", "zone",
+    "src", "tag", "tapHero", "tapUid", "taps", "title", "to", "ward", "wayRider", "zone",
   /* +reveal (hand reveals, after H3) — Crash and Bash's reveal cost and Flamecall
      Awakening's search: the picked card is shown to both seats, so applyAnswer marks
      it known in hand (`_kh`). Named in `buildPrompt`. */

@@ -1131,15 +1131,21 @@ probe("ward-spend-order", () => {
     return Object.assign({}, r.game, {_d:r.dealt});
   });
   assert.equal(out._d, 0, "fixture: two points, and three sources that cover them");
-  /* THE DEVIATION: the pool went first and the Ward 1 followed, with no
-     choice put to the seat. A build that asks would leave `promptQ`
-     non-empty here — which is what makes this probe fail the day it is
-     built rather than leaving a stale sentence (v4.02). */
+  /* THE DEVIATION: the pool went first and the permanents followed, with no
+     choice put to the seat between the two KINDS. A caller that cannot wait
+     (`preventDamage` without `ask`, the classic board) takes the default
+     permanent too. */
   assert.equal(out.sides[0].ward, 0, "the pool was spent first, unasked");
   assert.deepEqual(out.sides[0].board.map(b => b.card.name), ["Waxing Specter"],
     "…and the Ward 1 followed it, not the Ward 3");
   assert.deepEqual(out.promptQ || [], [],
     "nothing asked the seat which ward to spend — the record must move");
+  /* THE HALF THAT IS BUILT (v9.39, J284): the same hit as an EFFECT asks which permanent, once the pool is spent. */
+  const asked = H.runOps({...g, actor:1}, [["dmg", 2]], "probe");
+  const q = asked.prompt || (asked.promptQ || [])[0];
+  assert.ok(q && q.ward && q.side === 0 && q.ward.left === 1, "the hit player is asked which ward goes");
+  assert.equal(asked.sides[0].ward, 0, "the pool still goes first, unasked");
+  assert.equal(asked.sides[0].hp, 20, "and nothing lands until the answer");
   /* AND THE SHIELD HALF (v5.06): a one-event shield goes before the pool,
      unasked, and is used up by this hit while the pool is spared */
   const g2 = H.state({ward:3, wardTurn:3, wardNext:[{n:2, src:"probe", ops:[]}], hp:20}, {}, {turn:7});

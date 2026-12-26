@@ -106,15 +106,18 @@ function count(rec, env, start){
 
   function reduce(q, x){ var evs = []; EAR.fn = function(e){ evs.push(book.name(e, EAR.op)); }; try { return {out: J.reduce(q, x.a, x.s), evs: evs}; } finally { EAR.fn = null; } }
 
+  var before = null;   /* the table as it stood before damage waited for a ward (J284): the token that dealt it may be gone when it lands */
   for(i = 0; i < rec.actions.length; i++){
     var x = rec.actions[i], prev = g, T = turnOf(prev);
+    if(!(prev.prompt && prev.prompt.ward)) before = null;
     if(!J.pendingOf(prev)) begin = i;   /* a play, its payment and its settling are one thing */
     /* a choice of the player's own: the move is theirs, no cost is being paid, and more than one is legal; "Play from here" sits down at one */
     if(!T.at && AG.isChoice(prev, x, env)) T.at = AG.choiceOf(i, prev, x, env);
     if(x.n) seats[x.s].secs += x.n;
     var ran = reduce(prev, x); EAR.fn = null;
     if(ran.out.error) throw new Error("the game could not be replayed (move " + (i + 1) + ")");
-    var next = ran.out.state, hits = [], said = A.playedBy(prev, x.a, x.s, next);
+    var next = ran.out.state; if(!before && next.prompt && next.prompt.ward) before = prev;
+    var hits = [], said = A.playedBy(prev, x.a, x.s, next);
     raw = [prev.sides[0].hp | 0, prev.sides[1].hp | 0]; if(said && said.card) from[x.s + plain(said.card.name)] = begin;
     ran.evs.forEach(function(e){
       var h = null, gifts = null;
@@ -144,7 +147,7 @@ function count(rec, env, start){
       else if(e.k === "dmg"){
         /* damage a hero's own turn deals it: the maker's, when the token that says so was made by the opponent */
         var by = e.by, src = plain(e.src);
-        if(by === e.to){ var b = (prev.sides[e.to].board || []).filter(function(y){ return y && y.card && plain(y.card.name) === src && y.madeBy === 1 - e.to; })[0]; if(b) by = 1 - e.to; }
+        if(by === e.to){ var b = ((before || prev).sides[e.to].board || []).filter(function(y){ return y && y.card && plain(y.card.name) === src && y.madeBy === 1 - e.to; })[0]; if(b) by = 1 - e.to; }
         raw[e.to] -= e.dealt;
         if(by === e.to){ seats[by].own += e.dealt; T.own = T.own || [0, 0]; T.own[by] += e.dealt; hits.push({own: by, through: e.dealt}); return; }
         h = credit(T, by, e.to, src, {sent: e.amount, through: e.dealt, prevented: e.prevented, arcane: e.type === "arcane"}, row(by, src, prev, next)); h.hp += e.dealt; hits.push(h);
@@ -153,7 +156,7 @@ function count(rec, env, start){
       else if(e.k === "wait"){ e.amps = book.arcane(e); waits.push(e); }
       else if(e.k === "took"){
         var w0 = waits.findIndex(function(y){ return y.to === e.to && plain(y.src) === plain(e.src); }), wt = w0 >= 0 ? waits.splice(w0, 1)[0] : {amount: e.n, left: e.n};
-        var soaked = Math.max(0, wt.left - e.n), giver = e.by != null ? e.by : 1 - e.to;
+        var soaked = Math.max(0, wt.left - (e.stopped | 0) - e.n), giver = e.by != null ? e.by : 1 - e.to;
         raw[e.to] -= e.n;
         h = credit(T, giver, e.to, plain(e.src), {sent: wt.amount, through: e.n, prevented: wt.amount - e.n, arcane: true}, row(giver, e.src, prev, next)); h.hp += e.n; hits.push(h);
         gifts = given(wt.amps || [], plain(e.src), h.row, prev, next); if(gifts.length) h.gifts = gifts;

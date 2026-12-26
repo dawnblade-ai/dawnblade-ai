@@ -383,6 +383,20 @@ function buildPrompt(game, spec){
         : ("Top " + n + " cards of your deck. Tap a card to send it to the bottom. "
            + "◀ ▶ change the order you draw them in."))};
   }
+  /* WHICH WARD STOPS THE DAMAGE (J284, v9.39). A pick out of what the hero being hit controls, worked out HERE, because
+     the answer to an earlier hit may have spent one since this was queued. `ward` is the rest of the hit ({kind, amount,
+     left, only, stopped}, effects.js "warded"); null when there is no choice left, and then `promptLapse` lets the hit go on. */
+  if(spec.tag === "pick" && spec.ward){
+    const w = spec.ward, list = P.wardAsk(game.sides[side], w.left, w.only);
+    if(!list) return null;
+    const alone = list.some(x => x.ward >= w.left);
+    return {...base, zone: null, cards: list.map(x => ({...x.card, uid: x.uid})), min: 1, max: 1, to: null, optional: false,
+      filters: null, ops: [], by: spec.by != null ? spec.by : null, wayRider: spec.wayRider || null,
+      wards: list.map(x => ({ward: x.ward, where: x.where, ctr: x.ctr, same: x.same})),
+      ward: {...w, only: w.only || P.wardBearers(game.sides[side]).map(x => x.uid)},
+      title: w.left + " damage is coming. " + (alone ? "Which one stops it?" : "Which one goes first?"),
+      hint: "The one you choose is destroyed."};
+  }
   if(spec.tag === "pick"){
     const zone = spec.zone || "hand";
     /* CANDIDATES MAY BE THE CALLER'S, the way `target`'s already are — a
@@ -805,6 +819,7 @@ function buildPrompt(game, spec){
       /* WHAT WAITS ON THIS HIT LANDING (v4.77) — "…if damage is dealt this
          way" on the card that dealt it, settled by `effects.applyAnswer`. */
       wayRider: spec.wayRider || null,
+      ...(spec.stopped ? {stopped: spec.stopped} : {}),   /* what wards already took off this hit (J284): told once, not twice */
       title: spec.title || (amount + " arcane incoming"),
       hint: spec.hint || "Cards can't block arcane damage. Tap what you want to spend to prevent some of it, or take it all."};
   }
@@ -1072,13 +1087,19 @@ function promptLapseLine(game, spec){
 }
 
 function promptLapse(game, spec){
+  /* a ward that is no longer a choice (J284): the hit goes on, and what is left of the wards goes in the usual order */
+  if(spec && spec.tag === "pick" && spec.ward){
+    if(buildPrompt(game, spec)) return null;
+    return {tag: "pick", side: spec.side != null ? spec.side : 0, src: spec.src || "", cards: [], sel: [], down: [], min: 0, max: 0,
+            by: spec.by != null ? spec.by : null, ward: spec.ward, wayRider: spec.wayRider || null};
+  }
   if(!spec || spec.tag !== "soak" || !((spec.amount || 0) > 0)) return null;
   if(buildPrompt(game, spec)) return null;
   const side = spec.side != null ? spec.side : 0;
   return {tag: "soak", side, src: spec.src || "", cards: [], sel: [], down: [],
           amount: spec.amount, avail: 0, options: [],
           by: spec.by != null ? spec.by : null,
-          wayRider: spec.wayRider || null,
+          wayRider: spec.wayRider || null, ...(spec.stopped ? {stopped: spec.stopped} : {}),
           title: spec.amount + " arcane incoming", hint: "Nothing left to spend — it lands in full."};
 }
 
@@ -1432,6 +1453,12 @@ function applyPrompt(game, prompt){
     out.ops = prompt.ops || [];
     return out;
   }
+  /* the ward is named; the hit it answers leaves as an op, like the soak's (effects.js "warded") */
+  if(prompt.tag === "pick" && prompt.ward){
+    const c = (prompt.cards || [])[(prompt.sel || [])[0]];
+    out.ops = [["warded", c ? c.uid : null, prompt.ward, prompt.src || "", prompt.by, prompt.wayRider || null]];
+    return out;
+  }
   if(prompt.tag === "pick"){
     /* THE ZONE'S OWN OBJECT, not the sheet's copy (M13 S2, the lean carry drill, gravy v arakni): a sheet opened
        before its card was drawn still carries the deck's stale known-bottom mark (`_kb`), and a foe's lean copy,
@@ -1619,7 +1646,7 @@ function applyPrompt(game, prompt){
     const through = Math.max(0, (prompt.amount || 0) - prevented);
     out.pay = cost;
     out.ops = [...chosen.filter(o => o.kind === "spellvoid").map(o => ["destroyGear", o.uid]),
-               ["arcTaken", through, prompt.src || "", prompt.by]];
+               ["arcTaken", through, prompt.src || "", prompt.by, prompt.stopped || 0]];
     /* THE VERB AGREES WITH THE SEAT (v4.15). `who` is "You" for seat 0,
        so a bare "soaks" reads "You soaks 1 of 2 arcane" — and this is the
        ONE second-person line the self-play harness reaches, 86 times in

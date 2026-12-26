@@ -53,7 +53,7 @@ const {arsEmpty, arsFree, classifyClause, clean, costsAP, effCost,
        fxParse, hasKw, printedKw, isAttack, isAR, norm, qualMatches, rxPump, runeCount,
        allyAttack, abilityGa, attackLineGa,
        isFrostbite, frostCount, isFrailty, frailtyCount,
-       pow6, zonePow, isAtkActionCard, isDR, phantasmPops, defCap, wardValue, wardBearers} = P;
+       pow6, zonePow, isAtkActionCard, isDR, phantasmPops, defCap, wardValue, wardBearers, wardDefault, wardAsk} = P;
 const {resolveEntry} = C;
 
 /* ---- THE CONDITIONS THAT CANNOT BE ANSWERED AT DECLARATION (v3.71) ----
@@ -208,8 +208,8 @@ const CTX_KEYS = ["L","act","actMut","actorOf","bAct","bFoe","db","foe","foeMut"
        running, says which of them an event belongs to
      as it is spent:  {k:"swing", by, card, base, total, gave} at the declaration, and `gave` on "atk" and "pop" for what the damage step adds.
        `gave` is a list of {n, and one of: src | own | next | named | e | mark | ctr | curse | pierce | rx | floor}, and base + every n = the power. */
-const EAR = {fn: null, op: null};
-const hear = e => { if(EAR.fn) EAR.fn(e); };
+const EAR = {fn: null, op: null, hush: false};   /* `hush`: a damage step worked out once to see whether it must ask (`judge.strike`) is a reading, not an event */
+const hear = e => { if(EAR.fn && !EAR.hush) EAR.fn(e); };
 /* one line of `gave`; no list (nobody listens) or nothing given is no line */
 const gift = (list, n, who) => { if(list && n) list.push(Object.assign({n}, who)); };
 
@@ -222,6 +222,8 @@ function makeEffects(ctx){
      context (phase "pre" then "post" around each op, P2) to count which printed ops actually resolved, and from which card. No board passes one, and the tap only
      LISTENS (it is called with copies of nothing and its answer is ignored), so play is unchanged with or without it. */
   const tap = typeof ctx.tap === "function" ? ctx.tap : null;
+  /* DOES THIS BOARD ASK WHICH WARD GOES? (J284, v9.39) The table does; the classic board keeps the default order. */
+  const asksWard = !!ctx.askWard;
 
   /* SHUFFLE THE ACTOR'S DECK (both deck-shuffle sites). A shuffle ends every known slot (engine/view.js). A seat with an
      owner-private stream (`side.shuf`, M13 S3c, build.js `withShuf`) shuffles with it, never the joint `g.rng`, so the foe
@@ -1112,6 +1114,9 @@ function makeEffects(ctx){
     if(left <= 0) return {game: n, dealt: left, prevented: 0};
     const mut = () => seat === actorOf(n) ? actMut(n) : foeMut(n);
     let prevented = 0;
+    /* `o.wards` (v9.39): an answer to "which ward goes" picks the hit up here again. The shields and the pool had their
+       say before it was asked, so only the permanents are left. */
+    if(!(o && o.wards)){
 
     /* ---- (0) THE ONE-EVENT SHIELDS (v5.06) ----------------------------
        "The next time you would be dealt damage this turn, prevent N of that
@@ -1196,6 +1201,7 @@ function makeEffects(ctx){
       /* NO RIDER HERE ANY MORE (v5.06): Toe the Line's rider is a one-event
          shield's, fired in step (0) above. */
     }
+    }
 
     /* WARD (P5g2):
        CR 8.3.20 (verbatim): "Ward is a static ability. Ward is written as "Ward N" which means "If you would be dealt
@@ -1215,12 +1221,13 @@ function makeEffects(ctx){
        Barrier one keyword over says it in as many words, so the absence is
        a distinction upstream draws rather than one to read past.
 
-       WHICH ONE IS THE CONTROLLER'S CALL IN THE CR AND IS APPROXIMATED:
-       the smallest ward that alone covers what is left, else the largest.
-       That destroys the fewest permanents and wastes the least, which is
-       what makes it a defensible default — NOT an optimal one, because a
-       controller may want a Waning Vengeance destroyed for its own leave
-       trigger. `tools/approx.js` carries the record and a probe. */
+       WHICH ONE IS THE CONTROLLER'S CALL (J284, v9.39; CR 6.5.1, 6.5.2).
+       A caller that can wait passes `o.ask`, and gets `ask` back where the
+       choice is a real one (`parser.wardAsk`): {left, only}, with the wards
+       named so far in `o.picks` already spent. Nobody asked, the default
+       goes (`parser.wardDefault`): the smallest ward that alone covers what
+       is left, else the largest. `tools/approx.js` carries what is still
+       in a fixed order. */
     /* THE CANDIDATE SET BELONGS TO THE MOMENT THE DAMAGE WOULD BE DEALT,
        and it is captured before any of it is spent — v2.23's rule for the
        Runechant pop, one replacement over. Waning Vengeance's own leave
@@ -1233,12 +1240,17 @@ function makeEffects(ctx){
        THE LIST IS STILL RE-DERIVED INSIDE IT, filtered to that set — a
        payout could destroy another bearer, and spending a permanent that
        has already left would pay its ward twice. */
-    const eligible = new Set(wardBearers(n.sides[seat] || {}).map(x => String(x.uid)));
+    const eligible = new Set((o && o.only || wardBearers(n.sides[seat] || {}).map(x => x.uid)).map(String));
+    const picks = (o && o.picks || []).map(String);
     const live = () => wardBearers(n.sides[seat] || {}).filter(x => eligible.has(String(x.uid)));
     let bearers = live();
+    if(o && o.hold && bearers.length) return {game: n, dealt: left, prevented, ask: {left, only: null}};   /* another hit is still asking (`waitsOnWard`) */
     while(left > 0 && bearers.length){
-      const most = bearers[bearers.length - 1].ward;   /* none covers it alone: the largest, and of equals the one that costs least to lose (J284) */
-      const pick = bearers.find(x => x.ward >= left) || bearers.find(x => x.ward === most);
+      const said = picks.length ? picks.shift() : null, named = said != null && bearers.find(x => String(x.uid) === said);
+      if(said != null && !named) continue;   /* gone since it was named: the next one named, or the question again */
+      if(!named && o && o.ask && wardAsk(n.sides[seat], left, [...eligible]))
+        return {game: n, dealt: left, prevented, ask: {left, only: [...eligible]}};
+      const pick = named || wardDefault(bearers, left);
       const off = Math.min(pick.ward, left);
       left -= off; prevented += off;
       hear({k:"stop", to:seat, src:pick.card.name, n:off});
@@ -1271,6 +1283,39 @@ function makeEffects(ctx){
     }
 
     return {game: n, dealt: left, prevented};
+  };
+
+  /* A HIT WAITS FOR THE CHOICE OF WARD (J284, v9.39). The sheet carries the rest of the hit, as the arcane barrier's does
+     (`arcaneHit`, below), and the op "warded" picks it up at the hero being hit. `kind`: "arcane", "plain" (Boom Grenade's
+     4) or "self" (Bloodrot Pox's 2). A second hit that comes while the first still waits queues behind it (`waitsOnWard`):
+     dealt at once it would spend the very wards the first is asking about. */
+  const waitsOnWard = (n, seat) => asksWard && [n.prompt, ...(n.promptQ || [])].some(q => q && q.ward && (q.side || 0) === seat)
+    && wardBearers(n.sides[seat] || {}).length > 0;
+  const wardWait = (n, seat, src, ward, by, o) => {
+    const spec = {tag: "pick", side: seat, src, by, ward, wayRider: (o && o.wayRider) || null};
+    n.promptQ = o && o.first ? [spec, ...(n.promptQ || [])] : [...(n.promptQ || []), spec];
+    return n;
+  };
+  /* direct damage to a hero, both ways round, once the preventions have had their say */
+  const plainLands = (n, seat, w, dealt, by, srcName) => {
+    const mut = () => seat === actorOf(n) ? actMut(n) : foeMut(n);
+    if(w.kind !== "self")
+      n = L(n, dealt > 0 ? `${srcName}: ${dealt} damage.` : `${srcName}: every point of it prevented.`);
+    hear({k:"dmg", type:"plain", by, to:seat, src:srcName, amount:w.amount, prevented:w.amount - dealt, dealt});
+    if(dealt > 0) mut().hp -= dealt;
+    if(w.kind !== "self") return creditHeroDmg(n, by, dealt);
+    if(dealt > 0){
+      n = L(n, `${srcName}: ${dealt} damage — ${n.sides[seat].name} to ${n.sides[seat].hp}{h}.`);
+      return winCheck(n);
+    }
+    return L(n, `${srcName}: every point of it prevented.`);
+  };
+  /* the way in for direct damage: prevented, asked about, or landed */
+  const plainHit = (n, seat, v, srcName, kind) => {
+    const amount = Math.max(0, v || 0), by = actorOf(n), hold = waitsOnWard(n, seat) && amount > 0;
+    const pv = preventDamage(n, seat, amount, srcName, {ask: asksWard, picks: [], hold});
+    if(pv.ask) return wardWait(pv.game, seat, srcName, {kind, amount, left: pv.ask.left, only: pv.ask.only, stopped: 0}, by);
+    return plainLands(pv.game, seat, {kind, amount}, pv.dealt, by, srcName);
   };
 
   const arcaneHit = (n, seat, amount, srcName) => {
@@ -1314,8 +1359,14 @@ function makeEffects(ctx){
        cheapest-first argument `ward-spend-order` records, and the CR gives
        the order to the controller. */
     if(left > 0){
-      const pv = preventDamage(n, seat, left, srcName);
+      const pv = preventDamage(n, seat, left, srcName, {ask: asksWard, hold: waitsOnWard(n, seat)});
       n = pv.game; left = pv.dealt;
+      if(pv.ask){
+        n = wardWait(n, seat, srcName, {kind: "arcane", amount: Math.max(0, amount|0), left: pv.ask.left, only: pv.ask.only, stopped: 0}, 1-seat);
+        n._dmgDeferred = (n._dmgDeferred || 0) + 1;
+        hear({k:"wait", by:1-seat, to:seat, src:srcName, amount:Math.max(0, amount|0), left: pv.ask.left});
+        return n;
+      }
     }
 
     /* WHAT THE PRINTED IRON OFFERS. `avail` is what the threatened hero
@@ -2169,7 +2220,7 @@ function makeEffects(ctx){
          already past every prevention, so it never re-enters arcaneHit;
          doing so would offer a second Nullrune for the same hit. */
       else if(k==="arcTaken"){
-        hear({k:"took", by:op[3], to:actorOf(n), src:op[2] || srcName, n:Math.max(0, v || 0)});
+        hear({k:"took", by:op[3], to:actorOf(n), src:op[2] || srcName, n:Math.max(0, v || 0), stopped:op[4] || 0});
         if(v>0){
           actMut(n).hp -= v;
           /* THE DEALER IS op[3], not the actor. The actor here is the side
@@ -2184,6 +2235,23 @@ function makeEffects(ctx){
           n = L(n, `${op[2]||srcName}: ${v} arcane damage lands on ${act(n).name}.`);
         }
         else n = L(n, `${op[2]||srcName}: all of it soaked — no damage.`);
+      }
+      /* THE WARD IS CHOSEN (J284, v9.39): it is destroyed for its number and the hit goes on where it stopped, at the hero
+         being hit (the actor, as for "arcTaken"). Damage left over asks again while that is still a choice, then goes to
+         the arcane barrier if it is arcane, then lands. An attack only writes the name down: `judge.strike` reads it. */
+      else if(k==="warded"){
+        const w = op[2] || {}, src = op[3] || srcName, by = op[4], rider = op[5] || null, seat = actorOf(n);
+        if(w.kind === "strike"){ if(n.pend) n.pend = {...n.pend, wards: [...(n.pend.wards || []), v]}; return; }
+        const pv = preventDamage(n, seat, w.left, src, {wards: true, ask: asksWard, only: w.only, picks: v != null ? [v] : []});
+        const next = {...w, left: pv.dealt, only: pv.ask ? pv.ask.only : w.only, stopped: (w.stopped || 0) + pv.prevented};
+        n = pv.game;
+        if(pv.ask){ n = wardWait(n, seat, src, next, by, {first: true, wayRider: rider}); return; }
+        if(w.kind !== "arcane"){ n = plainLands(n, seat, w, pv.dealt, by, src); return; }
+        const soaks = P.arcaneSoaks(act(n), {links: P.linksControlled(n, seat)});
+        const spec = {tag:"soak", side:seat, src, amount:pv.dealt, options:soaks, by, wayRider:rider, stopped:next.stopped};
+        if(pv.dealt > 0 && soaks.length && buildPrompt(n, spec)){ n.promptQ = [spec, ...(n.promptQ||[])]; return; }
+        n = runOps(n, [["arcTaken", pv.dealt, src, by, next.stopped]], src);
+        if(rider) n = settleWayRider(n, rider, pv.dealt);
       }
       else if(k==="buffNext"){
         /* CR 6.2.4 (verbatim): "If a continuous effect would only apply to a future object that is yet to exist,
@@ -3158,14 +3226,7 @@ function makeEffects(ctx){
             the effect specifies the source of the damage, that source and its controller are considered to have dealt
             that damage instead." */
       else if(k==="dmg"){
-        const seat = 1 - actorOf(n);
-        const pv = preventDamage(n, seat, v, srcName);
-        n = pv.game;
-        n = L(n, pv.dealt > 0 ? `${srcName}: ${pv.dealt} damage.`
-                              : `${srcName}: every point of it prevented.`);
-        hear({k:"dmg", type:"plain", by:actorOf(n), to:seat, src:srcName, amount:Math.max(0, v || 0), prevented:pv.prevented, dealt:pv.dealt});
-        if(pv.dealt > 0) foeMut(n).hp -= pv.dealt;
-        n = creditHeroDmg(n, actorOf(n), pv.dealt);
+        n = plainHit(n, 1 - actorOf(n), v, srcName, "plain");
       }
       /* LIFE LOSS IS NOT DAMAGE (S-4, QA-A). "They lose 1{h}" (Searing Shot,
          Arakni, Tarantula) read as `dmg`, so prevention could eat it and the
@@ -3792,14 +3853,7 @@ function makeEffects(ctx){
           /* THE SAME CHOKE POINT, AIMED AT THE ACTOR (v4.35). Bloodrot Pox
              prints "it deals 2 damage to YOU unless you pay", and a
              prevention says damage without asking who dealt it. */
-          const pv = preventDamage(n, actorOf(n), v, srcName);
-          n = pv.game;
-          hear({k:"dmg", type:"plain", by:actorOf(n), to:actorOf(n), src:srcName, amount:v, prevented:pv.prevented, dealt:pv.dealt});
-          if(pv.dealt > 0){
-            actMut(n).hp -= pv.dealt;
-            n = L(n, `${srcName}: ${pv.dealt} damage — ${act(n).name} to ${act(n).hp}{h}.`);
-            n = winCheck(n);
-          } else n = L(n, `${srcName}: every point of it prevented.`);
+          n = plainHit(n, actorOf(n), v, srcName, "self");
         }
       }
       /* THE ACTING SEAT IS THE ONE BILLED, which is why this is not
@@ -5592,7 +5646,7 @@ function makeEffects(ctx){
       const q = nn.promptQ || [];
       let at = -1;
       for(let i = q.length - 1; i >= 0; i--)
-        if(q[i] && q[i].tag === "soak" && q[i].src === card.name && q[i].by === actorOf(nn)){ at = i; break; }
+        if(q[i] && (q[i].tag === "soak" || q[i].ward) && q[i].src === card.name && q[i].by === actorOf(nn)){ at = i; break; }
       if(at < 0) return null;
       /* NO "DAMAGE ALREADY LANDED" FIELD, and that is measured: every card
          that reaches here deals exactly ONE arcane instance, so what landed
@@ -5626,7 +5680,7 @@ function makeEffects(ctx){
       }
       if(held.length){
         const h = holdWayRider(nn, {conds: held});
-        if(h) nn = L(h, `${card.name}: whether its damage lands waits on the arcane barrier.`);
+        if(h) nn = L(h, `${card.name}: whether its damage lands waits on ${(h.promptQ || []).some(q => q && q.ward && q.wayRider) ? "which ward goes" : "the arcane barrier"}.`);
       }
       return nn;
     };

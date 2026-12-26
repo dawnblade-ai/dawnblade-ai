@@ -157,8 +157,9 @@ test("`runOps`'s vocabulary and what the pool emits are pinned both ways", {skip
      opponents control get -1{p}" (a standing entry on the other seat). Staged: no pool
      emitter until Prism is decked, so it is named below too.
      102 -> 103 AT v6.47: `markedFoeNext`, Lay Low's "if the attacking hero is marked, their
-     next attack this turn gets -1{p}". Staged, so named below too. */
-  assert.equal(r.dispatched, 103, "runOps's op vocabulary moved");
+     next attack this turn gets -1{p}". Staged, so named below too.
+     103 -> 104 AT v9.39: `warded`, the answer to "which ward stops the damage" (J284). The parser never emits it: the sheet does (test/wardchoice.test.js). */
+  assert.equal(r.dispatched, 104, "runOps's op vocabulary moved");
   /* DISPATCHED WITH NO EMITTER — the `perBoost` shape. Three have a
      producer that is not the parser and are named for it; two have none
      anywhere and are latent readers whose printed wording the pool only
@@ -166,7 +167,7 @@ test("`runOps`'s vocabulary and what the pool emits are pinned both ways", {skip
   assert.deepEqual(r.noEmitter,
     /* v6.46: `banTop` left (Pull from Beyond is dealt now). */
     /* v6.47: `foeAtkBuff` and `markedFoeNext` left (Herald of Victoria and Lay Low are dealt now). */
-    ["arcTaken", "deckDestroy", "destroyGear", "soulSpend", "tapSelfHero", "traverse"]);
+    ["arcTaken", "deckDestroy", "destroyGear", "soulSpend", "tapSelfHero", "traverse", "warded"]);
   /* EMITTED WITH NO CASE IN `runOps` — each dispatched at a named site
      instead. v3.99 ran this half by hand, once; the three `per…` kinds
      joined it at v4.48 and had ZERO emitters until that version. */

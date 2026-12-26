@@ -407,7 +407,9 @@
    (docs/MULTIPLAYER.md, B2). A v64 host would send the whole game again; a v64 guest would not know the question. */
 /* 65 -> 66: a lean commit is a clock entry (`s` seconds, `d` played by the clock) and its hash covers the clock; `head`, a signature on the
    game after each move, crosses both ways and rides a restored host's catch-up (docs/MULTIPLAYER.md, B3). A v65 peer parts at the first move. */
-const WIRE_V = 66;
+/* 66 -> 67: a `pick` prompt may carry `ward` and `wards` (J284: which ward stops the damage; the rest of the hit rides in it), an
+   `arcTaken` op a fifth value, and the open link `wardHold` and `wards`. A v66 peer would spend a ward the other was asked about. */
+const WIRE_V = 67;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------

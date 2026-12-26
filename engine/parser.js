@@ -9650,6 +9650,35 @@ function wardBearers(sd){
     || (String(a.uid) < String(b.uid) ? -1 : String(a.uid) > String(b.uid) ? 1 : 0));
 }
 
+/* WHICH WARD GOES, WHEN NOBODY SAYS (v4.34): the smallest that alone covers what is left, else the largest, and of
+   equals the first in `wardBearers`' order. It is what a seat with nobody in it gives, and what the sheet lists first. */
+function wardDefault(bearers, left){
+  if(!bearers || !bearers.length) return null;
+  const most = bearers[bearers.length - 1].ward;
+  return bearers.find(x => x.ward >= left) || bearers.find(x => x.ward === most);
+}
+/* IS IT A QUESTION WHICH WARD GOES? (J284, v9.39.) CR 6.5.1 (verbatim): "If there are two or more replacement effects that
+   could replace an event with a modified event, then effects are applied based on an order determined by the turn-player and
+   then an order determined by each controlling player." Ward is no "you may" (CR 8.3.20): something goes, and which is theirs.
+   The wards the damage could take, the default first, or null when there is nothing to choose: one ward, damage that
+   takes every ward there is, or wards nobody could tell apart (name, zone, number, counters, used or suspended).
+   `only` names the wards that were in the arena when the damage came. */
+function wardAsk(sd, left, only){
+  if(!sd || !(left > 0)) return null;
+  const ok = only ? new Set(only.map(String)) : null;
+  const list = wardBearers(sd).filter(x => !ok || ok.has(String(x.uid)));
+  if(list.length < 2 || list.reduce((a, x) => a + x.ward, 0) <= left) return null;
+  const used = sd.weaponUsed || {}, ctr = x => (sd.counters || {})[x.uid] || {};
+  const face = x => [x.where, x.card.name, x.ward, !!x.ent.spent, x.ent.susp || 0, !!used["aura" + x.uid],
+    Object.keys(ctr(x)).filter(k => ctr(x)[k]).sort().map(k => k + ":" + ctr(x)[k]).join(",")].join("|");
+  const kinds = new Map();
+  for(const x of list) kinds.set(face(x), [...(kinds.get(face(x)) || []), x]);
+  if(kinds.size < 2) return null;
+  const first = wardDefault(list, left);   /* one of each kind is shown, with how many there are: they come in this order, so the first of its kind is the one the default names */
+  const shown = [...kinds.values()].map(k => ({...k[0], ctr: ctr(k[0]), same: k.length}));
+  return [...shown.filter(x => x.uid === first.uid), ...shown.filter(x => x.uid !== first.uid)];
+}
+
 /* WHAT THIS SIDE CAN PREVENT RIGHT NOW — the pool PLUS its permanents.
 
    THREE PLACES PUT A `ward N` PIP ON THE SCREEN and all three read the
@@ -11745,7 +11774,7 @@ return {norm, noopFeedText, noopIsQuiet, isAttack, arcAnyTarget, isArrow, isWeap
   PER_COUNT, DEF_PER, perCountKey, chainHits, pickSubject, attackQual, markRed, costCtx, qualMatches, abWindow, defCap, defCounts, defCapWhy, defCapRxWhy, isBlockCard,
         nextTurnTax, nextTurnDebuff, nextTurnHas, nextTurnBars, qualLabel, qualColour, CLASS_TALENT_WORDS, attackTail, isSplit, splitHalves, splitFx, splitCostsAP, isNonAtkActionCard, isActionCard, costOffFor, heaveOf,
         classifyClause, fxParse, fxReset, playableFromZone, playZoneWhy, addCostWhy, isArrowCard, boostPays, playsAsInstant, asInstantCond, asInstantMet, arcAmount, parseHeroPower, parseHandAbility, runeRed, boardRed, effCost, isActivation, isActionPaid, costTaxes, handAbilityTax,
-        DECL_OPS, dracLinks, dracNow, dracLinksNow, weaponCost, payTrigger, OFFER_TRIGGERS, allyAttack, auraWeaponGrant, wardValue, wardBearers, wardTotal, auraAttackOf, abilityGa, attackLineGa, perTurnCleared, tapsToActivate, instantAbilityReady, hasKw, isAR, isDR, isRx, isInstantT, costsAP, routeCostsAP, rxAllowed, drxBarred, drxBarWhy, noEquipDefendWhy, rxPump,
+        DECL_OPS, dracLinks, dracNow, dracLinksNow, weaponCost, payTrigger, OFFER_TRIGGERS, allyAttack, auraWeaponGrant, wardValue, wardBearers, wardDefault, wardAsk, wardTotal, auraAttackOf, abilityGa, attackLineGa, perTurnCleared, tapsToActivate, instantAbilityReady, hasKw, isAR, isDR, isRx, isInstantT, costsAP, routeCostsAP, rxAllowed, drxBarred, drxBarWhy, noEquipDefendWhy, rxPump,
         idleCounterWipes, rustedThrough, bloodDebt, usurps, usurpTarget, usurpTargets, usurpOffer, isRunechantCard,
         isAtkActionCard, phantasmPops, zonePow, pow6, kwGated, hasKwNow, printedKw, arsGrantMet,
         crankCost, fusionOffer, handVeiled, chargeOffer,

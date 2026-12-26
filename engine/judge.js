@@ -986,6 +986,7 @@ function buildCtx(cellOf){
       return n;
     },
     openPrompt,
+    askWard: true,   /* which ward goes is asked at the table (J284, effects.js `wardWait`) */
     tokSeq: () => ++cellOf().n,
     typeAbbr: GM.typeAbbr,
     winCheck: g2 => winCheck(g2)
@@ -4127,9 +4128,24 @@ function defValueNow(g, seat, uid){
   return E.defendValue(sd, c, {...(piece ? {base: gearDef(piece)} : {}), weaponAttack: link.from === "weapon", atkCard: link.card, turn: g.turn, handDefenders});
 }
 
+/* WHICH WARD STOPS THE ATTACK (J284, a player, v9.39: "Should I have been able to select my spectral shield with counters to
+   survive and the other one to prevent the damage?"). CR 6.5.1 gives the order to the player whose wards they are. The
+   damage step is worked out once in silence, up to the wards; where the choice is a real one that working is thrown away
+   and the step WAITS (`pend.wardHold`) with its damage undealt: nothing worn, nobody hit. The answer writes the ward on
+   the link (`pend.wards`, effects.js "warded"), `reduce` strikes again, and what is left may ask again. */
 function strike(g){
   const link = g.pend;
   if(!link) return g;
+  if(PR.wardBearers(at(g, P.defendingPlayer(g))).length > 1){
+    let held = null; E.EAR.hush = true;
+    try { held = strikeNow(g, true); } finally { E.EAR.hush = false; }
+    if(held) return {...g, pend: {...link, wardHold: true}, prompt: held};
+  }
+  return strikeNow(g, false);
+}
+/* `asking`: stop at the wards and answer the sheet they need, or null */
+function strikeNow(g, asking){
+  const link = g.pend;
   const atk = P.attackingPlayer(g), def = P.defendingPlayer(g);
   let n = g;
   const sd = at(n, def);
@@ -4220,10 +4236,13 @@ function strike(g){
   if(!(link.target && link.target.kind === "ally")){
     const pv = withEffects(n, (fx, st) =>
       fx.preventDamage(st, def, total, (link.card || {}).name,
-        {unpreventable: !!(link.card && link.card.name && PR.fxParse(link.card).unpreventable)}));
+        {unpreventable: !!(link.card && link.card.name && PR.fxParse(link.card).unpreventable), ask: asking, picks: link.wards}));
+    if(asking) return pv.ask ? PM.buildPrompt(pv.game, {tag: "pick", side: def, src: (link.card || {}).name, by: P.other(def),
+      ward: {kind: "strike", amount: afterWall, left: pv.ask.left, only: pv.ask.only, stopped: 0}}) : null;
     n = pv.game;
     total = pv.dealt;
   }
+  if(asking) return null;
 
   /* what this attack came to, said once to whoever is counting a finished game (`effects.EAR`); nothing here reads it */
   if(E.EAR.fn) E.EAR.fn({k: "atk", by: link.by != null ? link.by : atk, to: def, card: link.card, from: link.from || null, power: pre.total || 0, gave,
@@ -4780,6 +4799,8 @@ function reduceBody(g, a, seat){
       n = settle(P.pass(n));
       break;
   }
+  /* THE DAMAGE STEP WAS WAITING FOR A WARD (J284) — see `strike`. */
+  if(n.pend && n.pend.wardHold && !n.prompt && !n.over) n = settle(strike({...n, pend: {...n.pend, wardHold: false}, actor: seat}));
   /* THE END PHASE WAS HOLDING FOR THAT SHEET (v5.71) — see `doEndTurn`. */
   if(n.endHold != null && !n.prompt && !n.over) n = resumeEnd(n);
   /* THE GAME-STATE ACTION AT EVERY PRIORITY STATE (DBR, v8.58): the paths that deal damage each ask `winCheck`, and

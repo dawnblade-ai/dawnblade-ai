@@ -343,7 +343,7 @@ test("the one-board reader sets are pinned", {skip}, () => {
 
   assert.deepEqual(onlyJ.sort(),
     ["abilitiesLive", "abilityGa", "arcAmount", "arcAnyTarget", "arsGrantMet", "boostPays", "chiValue", "drxBarred", "handFree", "handVeiled", "isActionCard", "isAtkActionCard", "isDeclaredDefender", "isDR", "isFrostbite", "isToken",
-     "leanScope", "printedKw", "qualMatches", "rxPump", "splitCostsAP", "weaponCost"].sort(),
+     "leanScope", "printedKw", "qualMatches", "rxPump", "splitCostsAP", "wardBearers", "weaponCost"].sort(),
     "a reader judge asks and the trainer does not. TWO LEFT this list at " +
     "v3.99: `tapsToActivate` (the trainer now refuses a tapped hero) and " +
     "`costCtx` (it now threads the game's half of every cost). Adding one is " +
@@ -367,6 +367,8 @@ test("the one-board reader sets are pinned", {skip}, () => {
     "instant-speed ones, and those go through `effects.playAtSpeed` and " +
     "`autoPitch`, which ask both. Judge asks them in its own legality, and " +
     "re-exports `handFree` so `sparring.js` can ask without reading the parser.\n" +
+    "v9.39: `wardBearers` ARRIVED (J284): `judge.strike` asks whether the hero being hit holds two wards, because only the table can WAIT at its " +
+    "damage step for the player to choose one. The classic board keeps the default order (`ward-spend-order` in tools/approx.js).\n" +
     "v5.37: `boostPays` ARRIVED, and the job is judge's: it is read inside " +
     "`judge.boostShare`, the seam `sparring.js` asks instead of reading card " +
     "text (`chiValue`'s reason). The trainer's banish asks it through the " +

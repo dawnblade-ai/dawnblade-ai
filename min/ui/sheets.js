@@ -106,6 +106,11 @@ m.reason=p.filters?("ONE OF EACH · " + sel.length + " OF " + max + " CHOSEN")
 m.primary=btn(max > 1&&sel.length?"CHOOSE " + sel.length:"CHOOSE",[ACT.confirm()],ready);
 if(p.optional)m.secondary=btn("NO THANKS",[ACT.decline(),ACT.confirm()],true);
 
+if(p.ward)m.items.forEach(function(it,i){
+var w=(p.wards||[])[i]||{},k=Object.keys(w.ctr||{}).reduce(function(n,x){return n +(+w.ctr[x]||0);},0);
+it.sub="STOPS " + Math.min(w.ward||0,p.ward.left)+(w.same > 1?" \u00b7 1\u00a0OF\u00a0" + w.same:"")+(k?" \u00b7 " + k +(k===1?"\u00a0COUNTER":"\u00a0COUNTERS"):"");it.price=k > 0;
+}),m.told=true;
+
 
 if(p.ctrSpend&&m.items.length){
 var price=function(c){return PA.arcAmount(c);},held=p.ctrHeld||0,k=sel.length?price((p.cards||[])[sel[0]]):0;
