@@ -32,6 +32,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). Not launched.
 - **THE VISUAL CHAPTER (user, 2026-12-22):** all effort goes to visuals, narration, settings, speed; AI and card work only on a player's report (`docs/ALPHA.md`).
+- **AFTER THE GAME (RULING, user, 2026-12-26):** coaching stays in the tutorial; after a game the player gets facts and tools (stats, highlights, replay), never a verdict: `docs/AFTER-THE-GAME.md` (design, not built).
 - **THE FRONT DOOR (v9.22):** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `ui/about.js`; `[UNCLEAR` in the inbox is a stranger's note.
 - **TWO PHONES (v9.25 to v9.32):** `ui/friend.js` keeps a friends' game (its slot holds `deckSeed`: never in a backup or a report), `engine/pipe.js` is the line when no direct one forms (its key, the link's `#k=`, and each game's signing key: never log, store or report them), `engine/court.js` + `ui/settle.js` time a silent phone, and a RANKED table always plays to the clock (`lobby.RANKED_CLOCK`; `clock.late` refuses, `ui/pair.js` keeps it); `docs/MULTIPLAYER.md` "as built".
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a

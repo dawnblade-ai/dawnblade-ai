@@ -3,7 +3,7 @@
 **Status: DESIGN, 2026-12-25, at v9.22. B1 is built (v9.24, engine only), B2 (v9.25) with its second pipe (v9.26); nothing launches** (RULING, user, 2026-12-12: no ranked or
 multiplayer launch until they say so). It takes over `docs/ALPHA.md` §2 (the clock) and the "Ranked modes" part of `SERVER-LEAN.md`;
 where they differ, this file wins. Every choice marked **CEO** is a default the user may overrule. Section 7 holds the questions.
-Mocks: `docs/crescendo/mockups/mp-1-rope.html` (`?v=you|foe|last|away`), `mp-2-tables.html` (`?v=three|empty`), `mp-3-draft.html`.
+Mocks: `docs/crescendo/mockups/mp-1-rope.html` (`?v=you|foe|last|away`), `mp-2-tables.html` (`?v=three|empty`), `mp-3-draft.html`, `mp-4-doors.html` (`?v=doors|create|options`).
 
 ## 0. The five things this design rests on
 
@@ -167,6 +167,28 @@ connections at once and 100 messages a second ([Supabase](https://supabase.com/d
 
 ## 4. D2: THE MODES
 
+### 4.0 Two doors: Ranked and Pub (user, 2026-12-26)
+
+> "Two game modes ranked or pub. Ranked then has draft or tournament. Pub has create or join and create has as many options as we can
+> think of including draft and tournament."
+
+This is the shape of the whole screen; what follows below it fills it in. Mock: `crescendo/mockups/mp-4-doors.html` (`?v=doors|create|options`),
+and `mp-2-tables.html` is Join.
+
+| door | inside | what it is |
+|---|---|---|
+| **Ranked** | **Draft** | 4.3, one against one, rated |
+| | **Tournament** | 4.5, 4 or 8 players, rated; the button says when the next one starts |
+| **Pub** (never rated) | **Join** | the list of open tables, 4.2 |
+| | **Create** | a duel, a draft or a tournament, with the table's own rules, 4.2 |
+
+- **Ranked has no options at all.** Everyone plays the same rules, or the rating means nothing. Every option lives in the Pub.
+- **A friend's link is a Pub table that only the link opens.** It keeps its own button on the first screen, because sending a link is the
+  shortest way to a game (**CEO**).
+- **The two cards of today** ("Two phones, one table" and "Find an opponent") go when this ships.
+- **On screen the word is "tournament"**, never "cup". The code and the rest of this file may go on saying cup.
+- **A door shows only what works.** Until the draft ships, Ranked holds today's ranked duel and Create has one tile.
+
 **The order is set by one question: what is it like with ONE person online?**
 
 | mode | the player sees first | with one person online | server calls per game | kept on the server |
@@ -190,7 +212,43 @@ at once and your table comes off the list.
   that goes away takes its table with it, so there are no dead tables.
 - Everything read off that channel is a stranger's word: a fixed shape, known hero and mode keys only, names as text at 24 characters, at
   most 60 rows, other builds shown as "needs a refresh". The worst a forger gets is a row that does not answer.
-- **Settings:** mode, rope on or off, match clock, sideboards, listed or by link only. Never rated.
+- **The table's rules** (user, 2026-12-26: "as many options as we can think of"). Three taps are enough: the game, who can sit down, and one
+  of four ready-made sets. Everything else is behind "Change the rules". Your last table is remembered. A row in the list, and the sheet
+  you see before you sit down, name every rule that is not Standard: nobody finds out in the middle of a game.
+
+| ready-made set | what it is |
+|---|---|
+| **Standard** | as ranked plays it: rope, 15 minutes each, sideboards, printed life |
+| **Quick** | 10 life, a fast rope |
+| **First game** | no clock, open hands |
+| **Chaos** | random heroes, no sideboards |
+
+| option | choices | what it needs (read in the code at v9.31) |
+|---|---|---|
+| Who can sit down | anyone, by link only | the list itself |
+| Heroes | bring your own, both the same, random, from a list | the lobby's hero step |
+| Heroes not allowed | any of them | the same step |
+| Sideboards | on, off | the lobby's sideboard step |
+| Who goes first | winner of the throw picks, host, guest, random | the lobby's seat step |
+| Rope | off, slow, normal, fast | `engine/clock.js` has one set of numbers today; the table must carry its own |
+| Match clock | off, 10, 15, 25 minutes | the same |
+| Starting life | as printed, 10, 30, 40 | `buildSide` returns `hp`; the rule is laid over it before the deal |
+| Head start | up to 10 more life for one player | the same |
+| New players welcome | on, off | a word on the row |
+| Rounds | 1, best of 3 | **new work:** two phones have no rematch today (`ui/session.js`, a room's `rematch()` is null) |
+| Another round | ask, winner stays, loser picks a hero | the same |
+| Open hands | on, off | each phone gives its deck seed at the start; the screen learns to draw it |
+| Take back a move | never, ask the other player | **new work:** both copies go back to the same move |
+| Draft: bans each, picks each, mirror | 0 to 3, 1 to 5, on or off | the draft (B7) |
+| Tournament: chairs, rounds, empty chairs, third place | 4 or 8, best of 1 or 3, wait or the computer, on or off | the bracket (B10) |
+| Who can watch | nobody, anyone with the link | **last:** a third phone on the line, which must never see a hand |
+
+- **One rule sheet, agreed once.** The rules travel in the host's hello, beside the clock's options that are there already, and they are part of
+  the record: a replay with the wrong life total is a different game. Only known keys and known values; anything else refuses the table in words.
+- **House rules earn nothing** (**CEO**). A friend's game counts for quests today (`ui/circuit.js` `qualifies`). A table with 10 life, a head
+  start or open hands would make that a way to farm them, so it goes in your history and counts for nothing else. The clock, the heroes and the
+  number of rounds change no rewards.
+- **Never rated**, whatever the rules, Standard included.
 - **Empty is not a dead end** (mock 2): "No open tables right now", one button that opens yours and starts a game, one that sends a friend the
   link, and the next **table night**: one hour a week when everybody tries to be there. The hour is a line in a file, shown in the phone's own
   time. A small crowd in one hour is a room; spread over a week it is nobody.
@@ -265,13 +323,15 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B4b ✅ v9.32 | **A ranked table plays to the clock:** rope and 15 minutes on for two people (B1's rules, B5's drawing, both seats), what the judge says in words | a timed game between two people is whole | opus · high |
 | B4c | **The ranked line:** the redial, the second pipe and the kept game (B2, B2b) at a ranked table too | a ranked game survives a phone call | opus · high |
 | B5 ✅ v9.29 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
-| B6 | **Open tables**, and waiting that never stops play | one person online has a good evening | opus · high |
+| B6a | **The table's rules:** one rule sheet in the lobby, the clock and the record; life, heroes, sideboards, who starts, rope, match clock (LOBBY_V, RECORD_V, both phones) | a friends' table can play by its own rules | opus · high |
+| B6b | **The two doors, and the Pub:** Create, Join, the list, waiting that never stops play | one person online has a good evening | opus · high |
+| B6c | **Another round between two phones:** best of 3, winner stays, open hands, take back a move | a table is an evening, not one game | opus · high |
 | LB | look-back over B1 to B6 | | opus · medium |
 | B7 | **The draft:** a pure reducer, then between two phones | | opus · high |
-| B8 | **The draft board** and the practice draft | playable alone | opus · medium |
-| B9 | **Seasons** (a migration), and ranked becomes the draft | | opus · high |
+| B8 | **The draft board** and the practice draft; Draft joins Create in the Pub | playable alone, and between friends | opus · medium |
+| B9 | **Seasons** (a migration), and Ranked becomes the draft | the Ranked door is what 4.0 says | opus · high |
 | B10 | **Cups:** the bracket reducer and the server's half | | opus · high |
-| B11 | **Cups on the page**, the computer in empty chairs | | opus · medium |
+| B11 | **Tournaments on the page**, behind both doors, the computer in empty chairs | the shape is whole | opus · medium |
 | B12 | **Every mode on two phones**, both engines, then the launch list | ready for the user's word | opus · medium |
 
 B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1. Section 5 goes after B6 on a yes.

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dawnblade — MP4 Ranked and Pub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&family=Noto+Serif:wdth,wght@87.5,600;87.5,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../ui/shell.css">
+<link rel="stylesheet" href="../../../ui/flow.css">
+<link rel="stylesheet" href="mp.css">
+<script src="stage.js"></script>
+<style>
+.stage.fl.mp .v2{display:none;flex-direction:column;min-height:0;flex:1}.stage.fl.mp[data-v=doors] .v2.doors,.stage.fl.mp[data-v=create] .v2.create,.stage.fl.mp[data-v=options] .v2.options{display:flex}
+.stage.fl.mp .mpbody{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
+.stage.fl.mp .door{flex:1;min-height:196px;border-radius:20px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;background-size:cover;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 4px 0 #0b1013,0 12px 24px rgba(0,0,0,.4)}
+.stage.fl.mp .door.rk{background:linear-gradient(to top,rgba(10,14,16,.97) 30%,rgba(10,14,16,.55) 62%,rgba(10,14,16,.2)),linear-gradient(120deg,#8A6420,#D8A23E 55%,#5b4216)}
+.stage.fl.mp .door.pb{background:linear-gradient(to top,rgba(10,14,16,.97) 30%,rgba(10,14,16,.5) 62%,rgba(10,14,16,.15)),linear-gradient(120deg,#143d33,#1D7A5A 55%,#0f2a24)}
+.stage.fl.mp .door h2{font:900 44px/42px var(--f-display);letter-spacing:.03em;text-transform:uppercase;margin:0}
+.stage.fl.mp .door p{font:var(--t-body);color:var(--ink-1);margin:2px 0 12px}
+.stage.fl.mp .door .fact{position:absolute;right:14px;top:14px;font:var(--t-label);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-0);background:rgba(10,14,16,.62);border-radius:10px;padding:6px 9px}
+.stage.fl.mp .door .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stage.fl.mp .door .two button{text-align:center;height:58px;border-radius:29px;background:linear-gradient(#FBF7EC,#E6DEC9);color:var(--ink-inv);font:800 20px/20px var(--f-display);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 3px 0 #8f8671}
+.stage.fl.mp .door .two small{display:block;font:500 12px/14px var(--f-text);letter-spacing:0;text-transform:none}
+.stage.fl.mp .lab{font:var(--t-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1);margin:4px 2px -4px}
+.stage.fl.mp .til{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stage.fl.mp .til button{text-align:center;height:74px;border-radius:14px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);font:800 18px/20px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.stage.fl.mp .til small,.stage.fl.mp .pre small{display:block;font:500 12px/15px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1);margin-top:2px}
+.stage.fl.mp .til .on,.stage.fl.mp .pre .on{background:var(--mat-3);box-shadow:inset 0 0 0 2px var(--brass)}
+.stage.fl.mp .pre{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stage.fl.mp .pre button{min-height:62px;border-radius:14px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);text-align:left;padding:8px 12px;font:800 17px/19px var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.stage.fl.mp .mpbody>*{flex-shrink:0}.stage.fl.mp .mpbody>.door{flex-shrink:1}
+.stage.fl.mp .ops{border-radius:14px;background:var(--mat-2);overflow:hidden}.stage.fl.mp .op{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px;text-align:left;border-top:1px solid rgba(44,57,64,.9)}.stage.fl.mp .op:first-child{border-top:0}
+.stage.fl.mp .op span{font:500 15px/18px var(--f-text)}.stage.fl.mp .op small{display:block;font:500 12px/15px var(--f-text);color:var(--ink-2)}.stage.fl.mp .op b{font:800 16px/18px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-1);text-align:right;flex:none}
+.stage.fl.mp .op.on b{color:var(--brass-hi)}
+html[data-band=compact] .stage.fl.mp .door{min-height:150px}html[data-band=compact] .stage.fl.mp .door h2{font-size:34px;line-height:34px}html[data-band=compact] .stage.fl.mp .door p{font-size:13px;line-height:17px;margin-bottom:8px}
+html[data-band=compact] .stage.fl.mp .mpbody{gap:9px}
+</style>
+</head>
+<body>
+<!-- docs/MULTIPLAYER.md 4.0 and 4.2. ?v=doors (default) | create | options. The list of tables (Join) is mp-2-tables.html. Figures are made up. -->
+<div class="stage fl mp" id="s">
+  <section class="v2 doors"><div class="hdr"><h1><span class="sub">Playing people</span>Multiplayer</h1></div>
+    <main class="mpbody">
+      <div class="door rk"><span class="fact">1248 · 34 days left</span><h2>Ranked</h2><p>It counts. The same rules for everyone.</p><div class="two"><button>Draft<small>One against one</small></button><button>Tournament<small>Saturday, 7 pm</small></button></div></div>
+      <div class="door pb"><span class="fact">3 tables open</span><h2>Pub</h2><p>For fun. Your table, your rules.</p><div class="two"><button>Join<small>See the tables</small></button><button>Create<small>Open your own</small></button></div></div>
+    </main>
+    <footer class="mpfoot"><div class="row"><button class="mpback" aria-label="Back"><svg viewBox="0 0 24 24" class="ico"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sec" data-tap>Send a friend the link</button></div></footer></section>
+  <section class="v2 create"><div class="hdr"><h1><span class="sub">Pub · never rated</span>Create a table</h1></div>
+    <main class="mpbody">
+      <span class="lab">The game</span><div class="til"><button class="on">Duel<small>Bring a hero</small></button><button>Draft<small>Ban and pick</small></button><button>Tournament<small>4 or 8 chairs</small></button></div>
+      <span class="lab">Who can sit down</span><div class="mpseg" style="margin:0"><button class="on">Anyone</button><button>By link only</button></div>
+      <span class="lab">The rules</span><div class="pre"><button class="on">Standard<small>As ranked plays it</small></button><button>Quick<small>10 life, a fast rope</small></button><button>First game<small>No clock, open hands</small></button><button>Chaos<small>Random heroes, no sideboard</small></button></div>
+      <div class="ops"><button class="op"><span>Change the rules</span><b>All 13 options ›</b></button></div>
+    </main>
+    <footer class="mpfoot"><button class="btn" data-tap><span class="lt">Open the table<small>Play the computer while you wait</small></span></button><div class="row"><button class="mpback" aria-label="Back"><svg viewBox="0 0 24 24" class="ico"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sec" data-tap>Your last table</button></div></footer></section>
+  <section class="v2 options"><div class="hdr"><h1><span class="sub">Create a table · Duel</span>All the rules</h1></div>
+    <main class="mpbody">
+      <span class="lab">The match</span><div class="ops"><button class="op on"><span>Rounds</span><b>Best of 3</b></button><button class="op"><span>Who goes first<small>of the throw</small></span><b>Winner picks</b></button><button class="op on"><span>Another round<small>the next player sits down</small></span><b>Winner stays</b></button></div>
+      <span class="lab">Heroes and decks</span><div class="ops"><button class="op"><span>Heroes<small>or the same, random, or a list</small></span><b>Bring your own</b></button><button class="op"><span>Heroes not allowed</span><b>None</b></button><button class="op"><span>Sideboards</span><b>On</b></button></div>
+      <span class="lab">Time</span><div class="ops"><button class="op on"><span>Rope</span><b>Slow</b></button><button class="op on"><span>Match clock<small>or 10, 15 or 25 minutes</small></span><b>Off</b></button></div>
+      <span class="lab">House rules</span><div class="ops"><button class="op"><span>Starting life<small>or 10, 30, 40</small></span><b>As printed</b></button><button class="op on"><span>Head start<small>for a newer player</small></span><b>+5 for the guest</b></button><button class="op"><span>Open hands</span><b>Off</b></button></div>
+      <span class="lab">The table</span><div class="ops"><button class="op on"><span>New players welcome</span><b>On</b></button><button class="op"><span>Who can watch</span><b>Nobody</b></button></div>
+    </main>
+    <footer class="mpfoot"><button class="btn" data-tap><span class="lt">Use these rules<small>6 changes from Standard</small></span></button><div class="row"><button class="mpback" aria-label="Back"><svg viewBox="0 0 24 24" class="ico"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sec" data-tap>Back to Standard</button></div></footer></section>
+</div>
+<script>document.getElementById("s").dataset.v = new URLSearchParams(location.search).get("v") || "doors";</script>
+</body></html>

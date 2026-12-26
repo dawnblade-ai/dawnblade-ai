@@ -19,7 +19,8 @@ step, keep the CEO's context lean, use teams of Sonnet workers (one for design, 
 | `SCREENS-FLOW.md` + `mockups/flow-*.html` + `mockups/index.html` | title → how to play → hero → sit down → prompt sheets → pad → result → menu; the gallery | flow designer |
 | `MAT.md` (CEO, 2026-11-29, rev 2) → `SCREENS-MAT.md` + `mockups/mat-*.html` (team A) | the user's swipe system as the WC stream shows a table: YOUR board is the left page, THEIRS the right, the table (unchanged) in the middle; each board in the classic FaB layout turned toward its owner, cards lying sideways; hero card and piles inspectable | CEO → team A |
 | `mockups/style-tile.html`, `mockups/motion-lab.html` | the language and the motion, live | design team |
-| `../MULTIPLAYER.md` + `mockups/mp-1-rope.html` `mp-2-tables.html` `mp-3-draft.html` (`mp.css`) | multiplayer, design only: the burning rope on the live v9.22 table (`?v=you\|foe\|last\|away`), open tables (`?v=three\|empty`), the draft board | CEO, 2026-12-25 |
+| `../AFTER-THE-GAME.md` + `mockups/after-1.html` | after a game, design only: stats, cards, highlights and the replay, with one real game's numbers (`?v=stats`, `cards`, `highlights`, `replay`) |
+| `../MULTIPLAYER.md` + `mockups/mp-1-rope.html` `mp-2-tables.html` `mp-3-draft.html` `mp-4-doors.html` (`mp.css`) | multiplayer, design only: the burning rope on the live v9.22 table (`?v=you\|foe\|last\|away`), open tables (`?v=three\|empty`), the draft board, the two doors Ranked and Pub (`?v=doors\|create\|options`) | CEO, 2026-12-25; the doors: user, 2026-12-26 |
 | `mockups/stage.js` | the phone contract in miniature: one `--vh` from visualViewport, `data-band`, a phone frame on desktop (`?w=375&h=548`) | CEO |
 | `mockups/shots/*.jpg` | (deleted in the S1 repo diet; regenerate with `tools/ui-drive.js` if a shot is wanted) | - |
 
