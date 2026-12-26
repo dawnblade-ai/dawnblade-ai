@@ -77,7 +77,7 @@ function makeWorld(o){
       W.calls++; W.inflight++;
       try {
         W.outbound.push({name, text: JSON.stringify(env)});
-        W.posts.push({name, op: env.op, n: env.n, ch: env.frame && env.frame.ch});
+        W.posts.push({name, op: env.op, n: env.n, ch: env.frame && env.frame.ch, ...(env.op === "call" ? {call: env.call === true} : {})});
         if(f.dead) throw new Error("fetch failed");
         if(f.notFound) throw Object.assign(new Error("function not found"), {status: 404});
         if(f.fail > 0){ f.fail--; throw new Error("network down"); }

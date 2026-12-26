@@ -199,7 +199,7 @@ const slot=(id,inner)=> html`<section class=${"pg pg-" + id} data-b=${"page-" + 
 
 const duel=html`<div class="duel" aria-hidden="true" data-b="duel">${[1,0].map(i=>{const s=m.bout[i];return s.art?html`<i key=${i} class=${"d " +(i?"o":"y")+(s.turn?" turn":"")} data-b=${"duel-" +(i?"opp":"you")} style=${"background-image:url(" + s.art + ")"}></i>`:null;})}</div>`;
 const tablePage=html`<main class="world" data-b="world">${duel}
-      <section class=${"half opp" +(m.lit===1 - m.seat?" lit":"")} data-b="opp-half">${m.clk&&m.clk.two?html`<${root.DawnUIRope.Cord} k=${m.clk} foe/><${root.DawnUIRope.Foe} k=${m.clk}/>`:null}
+      <section class=${"half opp" +(m.lit===1 - m.seat?" lit":"")} data-b="opp-half">${m.clk&&m.clk.two?html`<${root.DawnUIRope.Cord} k=${m.clk} foe/><${root.DawnUIPair.Foe} k=${m.clk}/>`:null}
         <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" eb="opp-hctrs" on=${on}/><div class="hf" data-b="their-hand">${Array.from({length:m.opp.handN},()=> html`<${B} cls="hb"/>`)}</div></div>
         <${Arena} h=${m.opp} who="opp" on=${on} held=${on.held} fit=${on.fit}/>
       </section>
@@ -242,7 +242,7 @@ return html`<div class="stage" data-state=${m.insp?"t10":m.pay?"t3":"t1"} data-p
     ${on.prompt&&root.DawnUISheets?html`<${root.DawnUISheets.Sheet} key=${on.prompt.key} prompt=${on.prompt.p} view=${on.prompt.view} onAnswer=${on.answer} director=${on.anc&&on.anc.director} coach=${m.coachAt==="sheet"?coachCard(m):null}/>`:null}
     ${m.sheet?html`<${SH.Options} sheet=${m.sheet} onAct=${on.act} coach=${m.coachAt==="sheet"?coachCard(m):null}/>`:null}
     ${m.clk&&(on.prompt||m.sheet||m.insp||m.pile||m.page !==HOME)?html`<${root.DawnUIRope.Top} k=${m.clk}/>`:null}
-    ${m.clk&&m.clk.two?html`<${root.DawnUIRope.Bench} k=${m.clk}/>`:null}
+    ${m.clk&&m.clk.two?html`<${root.DawnUIPair.Bench} k=${m.clk}/>`:null}
   </div>`;
 }
 

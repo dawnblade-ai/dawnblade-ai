@@ -543,7 +543,7 @@ function openNetworked(o, env){
     if(ch && ch.setHave) ch.setHave(() => sess.seq());
     holdLine();
     if(settle) settle.watch();
-    if(leanRk && env.DawnUIRope && L.ranksTo(lob.clock)) surface.timer = env.DawnUIRope.pair({env, sess, seat, resumed: !!back, every: o.every, judge: () => settle && settle.court(), parted: () => parted, away: () => away,
+    if(leanRk && env.DawnUIPair && L.ranksTo(lob.clock)) surface.timer = env.DawnUIPair.pair({env, sess, seat, resumed: !!back, every: o.every, judge: () => settle && settle.court(), parted: () => parted, away: () => away,
       foe: () => surface.foeName || m.names[1 - seat], fault: why => emit({t: "clock-fault", reason: why})});
     queue.splice(0).forEach(f => sess.receive(f));
     if(!host && !back) sess.join();

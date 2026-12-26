@@ -32,16 +32,15 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). Not launched.
 - **THE VISUAL CHAPTER (user, 2026-12-22):** all effort goes to visuals, narration, settings, speed; AI and card work only on a player's report (`docs/ALPHA.md`).
-- **THE FRONT DOOR (v9.22):** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `ui/about.js` says what this is; `[UNCLEAR` in the inbox is a stranger's note (`test/ui-front.test.js`).
-- **TWO PHONES (v9.25 to v9.32):** `ui/friend.js` keeps a friends' game (its slot holds `deckSeed`: never in a backup or a report), `engine/pipe.js` is the line when no direct one forms (its key, the link's `#k=`, and each game's signing key: never log, store or report them), `engine/court.js` + `ui/settle.js` time a silent phone, and a RANKED table always plays to the clock (`lobby.RANKED_CLOCK`; `clock.late` refuses, `ui/rope.js` `pair` keeps it); `docs/MULTIPLAYER.md` "as built".
+- **THE FRONT DOOR (v9.22):** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `ui/about.js`; `[UNCLEAR` in the inbox is a stranger's note.
+- **TWO PHONES (v9.25 to v9.32):** `ui/friend.js` keeps a friends' game (its slot holds `deckSeed`: never in a backup or a report), `engine/pipe.js` is the line when no direct one forms (its key, the link's `#k=`, and each game's signing key: never log, store or report them), `engine/court.js` + `ui/settle.js` time a silent phone, and a RANKED table always plays to the clock (`lobby.RANKED_CLOCK`; `clock.late` refuses, `ui/pair.js` keeps it); `docs/MULTIPLAYER.md` "as built".
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
   plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
   answers only a query of its own (`?ui=classic`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
   `SCREENS-*.md` / `mockups/`. `UI-GUIDE.md` is the CLASSIC board's guide (index.html) — read it only for trainer work.
 - Generated (rerun the tool, never hand-edit): `AUDIT.md` `CARD_PROGRESS.md` `CR-INDEX.md` `CR-COVERAGE.md` (`tools/cr-census.js` over `data/cr.js`, `tools/pin-cr.js`) `STACK.md` `SWEEP.md` `WITNESS.md`+`witness.json` (`tools/witness.js`).
   Reference: `ARCHITECTURE.md`, `POLISH.md` (quality bar), `TORCH.md` (rules/lore), `HIDDEN-HANDS.md` (what each seat may
-  see), `DESKTOP-TASKS.md`. Plans: `ROADMAP-*.md`, `SUPABASE.md`, `GEMMY.md`. `docs/TABLE-TALK.md` only when asked.
-  `docs/archive/` = frozen history (code comments citing HANDOFF.md, WEEK.md, … mean that folder).
+  see), `DESKTOP-TASKS.md`. Plans: `ROADMAP-*.md`, `SUPABASE.md`, `GEMMY.md`. `docs/TABLE-TALK.md` only when asked. `docs/archive/` = frozen history.
 
 ## The one hard constraint — no bundler, and one build step
 
@@ -108,7 +107,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   not failures). Win counts are noisy (median ~3, up to ~10): a balance claim needs several seeds on both sides.
 - Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean). Trainer changes: `node tools/trainchaos.js`.
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
-  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-flow-drive.js`, `tools/ui-circuit-drive.js`, `tools/ui-result-drive.js`, `tools/ui-mat-drive.js` (29 phone sizes), `tools/ui-safe-drive.js` (the Home Screen icon's insets), `tools/ui-link-drive.js` (a friend's link, two real phones; `--pipe` = no direct line), `tools/ui-rope-drive.js` (the practice clock), `tools/ui-chaos.js` (play.html; Chromium +
+  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-link-drive` (two real phones; `--pipe` = no direct line), `ui-rope-drive` (the practice clock), `ui-chaos` (Chromium +
   WebKit at `/opt/pw-webkit`); `tools/page.js` (classic; `?title=0` skips the title). Deps: see QUEUE.md's handoff.
 
 ## Engine map (`engine/`)
@@ -127,16 +126,15 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 | `local.js` `lobby.js` `room.js` `pipe.js` `net.js` `heads.js` `court.js` `wire.js` `hub.js` | alone / two phones (PeerJS, or the sealed second pipe) / sync / each phone's signature on the game / the judge's clock on a silent phone (server only, v9.31) / serialization / judge's third device |
 | `announce.js` · `cards.js` · `actions.js` | the announcer (`say`, `marks`, never naming the unseen) · card resolver · headless reference reducer |
 
-**Two boards.** The TABLE (`judge.js`, CR-exact, a person or the AI per seat) is what play.html plays. The TRAINER
-(`Battle` in `index.html`, the `[3,4,5]` dummy) is the classic regression harness; it does not retire until the merged
-path passes its drills. Both resolve card text through `effects.js`.
+**Two boards.** The TABLE (`judge.js`, CR-exact) is what play.html plays; the TRAINER (`Battle` in `index.html`, the `[3,4,5]` dummy) is the
+classic regression harness. Both resolve card text through `effects.js`.
 
 ## Rules of the code (history in LESSONS.md)
 
 **State and seats**
 - `you()`/`opp()` = seat 0/1, the client's PERSPECTIVE (UI only); `act()`/`foe()` = the ACTOR (rules). Write only
   through `youMut`/`oppMut`/`actMut`/`foeMut`. Never a per-side field as a top-level game key. Builds: `bAct(s)`.
-- The Dummy is gone from play.html (T1, user 2026-12-12; the Tutorial, a mirror, leads); only the classic board keeps it, as the internal regression harness: a dummy seat is always the vanilla pile.
+- The Dummy is gone from play.html (T1, user 2026-12-12); only the classic board keeps it: a dummy seat is always the vanilla pile.
 - UI words: a question is asked in plain words (`test/plainwords.test.js`), never a rules number.
 - UI: `.stage` IS the safe area, `#app` the glass; no `env()` outside tokens.css, what bleeds uses `--out` (`docs/crescendo/PHONE.md` 6).
 - A new zone or per-side field: `invariants.js`'s census must see it; a field naming a card needs a `view.js` `CARRIERS` rule.

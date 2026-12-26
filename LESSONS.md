@@ -15650,7 +15650,7 @@ side's own claim is believed once and bounded, not ignored; (3) "who owes the ne
 (4) a cap that protects the server must slow, never refuse, or the last use of it is a licence; (5) a verdict without the other side's signature is one
 phone's story and must wait as long as an honest sleeper could need.
 
-## v9.32: a clock that two people share (B4b, 2026-12-26, `engine/clock.js` `late`, `ui/rope.js` `pair`)
+## v9.32: a clock that two people share (B4b, 2026-12-26, `engine/clock.js` `late`, `ui/pair.js`)
 
 - **A rule about time needs a refusal, not only a count.** Since B3 both phones agreed on every second, and nothing followed from it: a move 400 s late was a legal, signed, rated move. Agreeing on a number is not enforcing it.
 - **"The clock did it" is a claim like any other.** A default is a free pass for a move that arrives late, so a cheat marks its own choice as the clock's. The rule is that the entry must BE `judge.defaultFor`, and the whole game decides, because a phone cannot check a choice made from a hand it does not see.

@@ -1,5 +1,5 @@
 /* test/leanrope.test.js — A RANKED TABLE PLAYS TO THE CLOCK (B4b; docs/MULTIPLAYER.md 2.1 to 2.5): what the clock refuses (engine/clock.js `late`, asked by both phones
-   and by the replay: engine/net.js `timed`), that no honest phone is ever refused by it, the keeper of a table with a person (ui/rope.js `pair`) through a whole ranked game
+   and by the replay: engine/net.js `timed`), that no honest phone is ever refused by it, the keeper of a table with a person (ui/pair.js) through a whole ranked game
    on the real server, and the finger on a button that is held to act. */
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path");
@@ -87,9 +87,9 @@ test("the third default is the loss, a match clock at nothing is the loss, and `
 });
 
 /* ---- a whole ranked game, on the real page session and the real server (test/ui-leanranked.test.js's own table) ---- */
-const S = require("../ui/session.js"), ROPE = require("../ui/rope.js"), {loadData} = require("./helpers/extract.js"), G = require("./helpers/judgetable.js"), F = require("./helpers/serverfakes.js");
+const S = require("../ui/session.js"), ROPE = require("../ui/rope.js"), PAIR = require("../ui/pair.js"), {loadData} = require("./helpers/extract.js"), G = require("./helpers/judgetable.js"), F = require("./helpers/serverfakes.js");
 const {makeWorld} = require("./helpers/servertransport.js"), {FAST} = require("./helpers/serverphone.js"), {dealLikeThePage} = require("./helpers/pagedeal.js"), {fakePeerLib} = require("./helpers/fakepeer.js");
-const env = {...loadData(), DAWN_POOL: require("../data/pool.js"), DawnUISettle: require("../ui/settle.js"), DawnUIRope: ROPE};
+const env = {...loadData(), DAWN_POOL: require("../data/pool.js"), DawnUISettle: require("../ui/settle.js"), DawnUIRope: ROPE, DawnUIPair: PAIR};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire",
   DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps", DawnClock: "clock", DawnHeads: "heads"})) env[k] = require("../engine/" + f + ".js");
 const nap = ms => new Promise(r => setTimeout(r, ms));
@@ -117,6 +117,7 @@ test("a player who is awake and never answers: their own phone plays two default
     c.go(most - B.session().ms() / 1000 - 5); A.timer.look(); B.timer.look(); await level(); if(B.session().clock().n !== k.n) continue;
     /* five seconds to go: both screens show the same rope, on the side that decides */
     const a = A.timer.view(), b = B.timer.view(); assert.deepEqual([a.them.burning, a.them.n, b.burning, b.n, a.mine, b.them.mine], [true, b.n, true, 5, false, false]); assert.deepEqual([a.left, a.them.left], [b.them.left, b.left]); faces++;
+    await nap(25);   /* time for both pages to ask themselves whether to call the judge */
     c.go(5.2); B.timer.look(); await nap(2);
   }
   await level();
@@ -125,7 +126,7 @@ test("a player who is awake and never answers: their own phone plays two default
   assert.deepEqual(said[0].map(x => x.kind), ["start"], "the other player is told nothing about a rope that is not theirs");
   for(let i = 0; i < 400 && !(row().result); i++) await nap(5);
   assert.deepEqual([row().result.winner, row().result.how, row().audit], [0, "clock", {checked: true, failed: []}]);
-  assert.equal(world.posts.filter(p => p.op === "call" || p.op === "claim").length, 0, "the judge was called on a player who was awake");
+  assert.equal(world.posts.filter(p => p.call || p.op === "claim").length, 0, "the judge was called on a player who was awake");   /* the silent look a decision over 90 s earns (ui/settle.js `belt`) calls nobody */
   assert.deepEqual(A.events().concat(B.events()).filter(e => /fault|refused|desync|late/.test(e.t)), []);
   assert.match(B.timer.line(), /^You thought \d+:\d\d\. Longest: /); A.dispose(); B.dispose();
 });
@@ -153,10 +154,10 @@ test("the judge in words: nobody is told of a line that is only slow, both of on
   const T0 = Date.now(), now = Date.now; let t = T0, court = null, away = 0; Date.now = () => t;
   try {
     const c = opened(), seat = c.now.seat;
-    const mk = me => ROPE.pair({env: {DawnClock: K, DawnJudge: J}, seat: me, every: () => 0, judge: () => court, away: () => away, foe: () => "Bravo", sess: {clock: () => c, ms: () => 1000, seq: () => 7, pending: () => false, state: () => ({turn: 1}), submit: () => null}});
+    const mk = me => PAIR.pair({env: {DawnClock: K, DawnJudge: J}, seat: me, every: () => 0, judge: () => court, away: () => away, foe: () => "Bravo", sess: {clock: () => c, ms: () => 1000, seq: () => 7, pending: () => false, state: () => ({turn: 1}), submit: () => null}});
     const foe = mk(1 - seat), me = mk(seat); assert.equal(foe.view().judge, null);
     court = {on: seat, n: 7, left: 120000, grace: 0, at: t}; assert.deepEqual(me.view().judge, {k: "you", n: 120}); assert.equal(foe.view().judge, null);
-    t += ROPE.TOLD; assert.deepEqual(foe.view().judge, {k: "foe", n: 116}); assert.match(ROPE.bench(foe.view().judge, "Bravo").h, /timing Bravo/);
+    t += PAIR.TOLD; assert.deepEqual(foe.view().judge, {k: "foe", n: 116}); assert.match(PAIR.bench(foe.view().judge, "Bravo").h, /timing Bravo/);
     court = {...court, n: 6}; assert.equal(foe.view().judge, null, "it has moved since"); court = null; away = t; assert.equal(foe.view().judge, null); t += 3000; assert.deepEqual(foe.view().judge, {k: "away"});
   } finally { Date.now = now; }
 });

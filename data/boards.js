@@ -303,6 +303,40 @@
      48
     ],
     "z": 5.1
+   },
+   "viserai.1st": {
+    "gear": [
+     "Nullrune Robe"
+    ],
+    "cut": [],
+    "steady": [
+     35,
+     45,
+     64
+    ],
+    "sharp": [
+     10,
+     23,
+     64
+    ],
+    "z": 3.8
+   },
+   "viserai.2nd": {
+    "gear": [
+     "Nullrune Robe"
+    ],
+    "cut": [],
+    "steady": [
+     35,
+     41,
+     64
+    ],
+    "sharp": [
+     11,
+     20,
+     64
+    ],
+    "z": 2.5
    }
   },
   "enigma": {
