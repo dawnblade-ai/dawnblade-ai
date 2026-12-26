@@ -322,7 +322,6 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B4 ✅ v9.31 | **The judge's clock:** `call`, heroes at `commit`, settling a split | silence has a price; honest games pay nothing | opus · high |
 | B4b ✅ v9.32 | **A ranked table plays to the clock:** rope and 15 minutes on for two people (B1's rules, B5's drawing, both seats), what the judge says in words | a timed game between two people is whole | opus · high |
 | B4c | **The ranked line:** the redial, the second pipe and the kept game (B2, B2b) at a ranked table too | a ranked game survives a phone call | opus · high |
-| B4c | **The ranked line:** the redial, the second pipe and the kept game at a ranked table | a ranked game survives a phone call | opus · high |
 | B5 ✅ v9.29 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
 | B6a | **The table's rules:** one rule sheet in the lobby, the clock and the record; life, heroes, sideboards, who starts, rope, match clock (LOBBY_V, RECORD_V, both phones) | a friends' table can play by its own rules | opus · high |
 | B6b | **The two doors, and the Pub:** Create, Join, the list, waiting that never stops play | one person online has a good evening | opus · high |
