@@ -1,3 +1,23 @@
+## HANDOFF — START HERE (HANDOFF 216 — the ranked line comes back, 2026-12-26, at v9.35)
+
+**MODEL: opus · EFFORT: high · NOW: B4c, THE RANKED LINE: a ranked game survives a lost connection and a page the phone threw away. Reference: `docs/MULTIPLAYER.md` "B2", "B2b" and "B4b as built".**
+- **The order stands (CEO, left to the CEO by the user):** B4c → A5 → A6 → B6a. Ranked stays closed to the public (ruling, 2026-12-12): B4c ships dark, like B4b. **Why high:** secrets, clocks and two phones at once; a mistake here loses somebody's game.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission", and 2026-12-25: "Launch the new version no permission needed". It covers a release that passed the full gate. It does NOT open multiplayer or ranked to the public. No puzzles for now (2026-12-25).
+- **1. First, the inbox:** `node tools/reports.js --status new`.
+- **Why B4c:** a ranked table has its clock and its judge but no way back. A friends' game redials, falls to the second pipe and is kept on the phone (B2, B2b); a ranked one does none of it, so a page the phone threw away loses by silence.
+- **2. Make room:** `ui/session.js` has 1 KB left of 61,440 bytes, `ui/app.js` 1 KB, `ui/table.js` 1.3 KB. Move the line (`holdLine` :392, `relink` :404, `openLeanRoom` :411) to a file of its own in the `net` group (`ui/lazy.js`, `<link rel="dawn-later" data-group="net">` in play.html; `test/ui-lazy.test.js` counts them), as `ui/settle.js` and `ui/pair.js` are.
+- **3. The redial:** both functions return at once unless `friend` (`lean && !leanRk`, :389). A ranked line needs `ch.hold(L.lineKeys(lob, seat))` and `sess.join()` when it is back. `surface.kept()` stays false there: the "Waiting for" panel must not cover a ranked table (`ui/app.js` `gone`); `ui/pair.js` `Bench` says it.
+- **4. The second pipe:** after the lobby its secret comes from the two seeds, as with friends. For the FIRST contact a friend's link carries a key; a ranked pair has only the server. Idea: a random key made with the table and handed to the two seated phones only. `leanPub` (`server/referee.js` :1180) is public-shaped, so not there; the row is JSON, so no migration is expected. If one turns out to be needed: tell the user first.
+- **5. The kept game:** `ui/friend.js` `read` (:24) takes four-letter codes and one slot; ranked codes have six, and coming back also needs the server seat (`srv.<CODE>` in `pageStore`, `sitAt`). The slot holds `deckSeed` and the signing key: never in a backup, a report or a log. A game the judge has already ended while the page was gone must say so, not deal.
+- **6. The clock over a reload:** `net.js` `kept()` has `began`, so the open decision keeps its burned seconds. At a ranked table time away counts (unlike practice). Drill: away 5 minutes, back: one default at most, and the judge's 2:00 is what decides.
+- **7. The proof:** drills with a sabotage each (`test/leanreturn*.test.js`, `test/leanrope.test.js`, `test/ui-leanranked.test.js` are the patterns), then `tools/ui-flow-drive.js --only modes --mode "server clock"` with a reload in it, and `tools/ui-link-drive.js` with and without `--pipe`.
+- **If it is too big:** 2, 3 and 4 first (the line), 5 and 6 second (the kept game).
+- **Line numbers** in 2 to 5 were read at v9.32; at v9.35 `holdLine` is :392, `relink` :404, `openLeanRoom` :412, `friend` :389, `leanPub` :1180. **Room left:** `ui/session.js` 1.0 KB, `ui/app.js` 0.9 KB, `ui/table.js` 3.6 KB of 61,440 bytes.
+- **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key: the kept ranked game holds all three kinds, so its slot must stay OUT of `ui/backup.js` KEEPS, as a friend's does.
+- **After it:** A5 (opus · high). `ui/shelf.js` already keeps every count of the last 30 games; `docs/AFTER-THE-GAME.md` 7b says what more it needs.
+
+---
+
 ## HANDOFF — START HERE (HANDOFF 215 — after the game: the replay, 2026-12-26, at v9.33)
 
 **MODEL: opus · EFFORT: high · NOW: A2, THE REPLAY: watch any finished game again on the real table (`docs/AFTER-THE-GAME.md` section 5, and 7b "as built"; mock `docs/crescendo/mockups/after-1.html?v=replay`).**

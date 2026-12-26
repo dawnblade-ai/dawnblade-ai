@@ -419,7 +419,7 @@ order: "You can choose the order on this stuff it is pretty trivial whatever is 
 | A2 ✅ v9.34 | the replay: the real table fed from the record | watch any game again, play on from any choice | opus · high |
 | A3 + A4 ✅ v9.35 | highlights with Watch; the last 30 games kept (one thread if A3 ships early) | the moments worth seeing, and last week's loss | opus · medium |
 | B4b ✅ | a ranked table plays to the clock: shipped in v9.32, before A1 | per `docs/MULTIPLAYER.md` | opus · high |
-| B4c | the ranked line: the redial, the second pipe and the kept game at a ranked table | a ranked game survives a phone call | opus · high |
+| B4c ✅ v9.36 | the ranked line: the redial, the second pipe and the kept game at a ranked table | a ranked game survives a phone call | opus · high |
 | A5 | who gave each bonus (a wire change), then your numbers over many games | "which of my cards do the work" | opus · high |
 | A6 | a replay as a link; Look back after a friend's game | show somebody that turn | opus · high |
 | → | PART 11 | | |
@@ -515,3 +515,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-26 (CEO, A1 ✅ v9.33): Look back is live. After a game: five numbers for both players, a chart turn by turn, every card that did something, and "Play from here" on every turn with a choice in it. The Coach speaks in the Tutorial only. CEO defaults, the user may overrule: a bonus counts for the attack it was added to; a card that only helped shows a dash; damage past 0 life is shown apart.
 
 2026-12-26 (CEO, A2 ✅ v9.34, A3 + A4 ✅ v9.35): any finished game against the computer can be watched again on the real table, played on from any choice, and its few best moments are one tap away; the last 30 stay on the phone. CEO defaults, the user may overrule: five highlights at most, from both sides, by the numbers alone; 30 games; friends' games are not kept yet. Next: B4c, at opus high.
+2026-12-26 (CEO, B4c ✅ v9.36): a ranked game now survives a lost connection and a closed page, and two closed networks can meet. Ranked stays closed to the public. CEO defaults, the user may overrule: a page that comes back with no line waits 25 s before it may play on; time away counts as if awake. Next: A5, first without a wire change (the engine's own listeners), then the numbers over many games.
