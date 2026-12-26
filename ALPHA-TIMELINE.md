@@ -407,6 +407,22 @@ IDEAS list and the tester's reports, not from new invention; each is one release
 
 **Instead, on the user's word:** "go multiplayer" opens D1/D2 (PART 5, WEEK 2: design first, nothing launches).
 
+## PART 10 — AFTER THE GAME (user, 2026-12-26; CEO planning thread, at v9.31)
+
+RULING (user): "post game stuff - replay and highlights and a statistics such as value per card, damage per turn, damage left in deck, damage blocked etc. I don't
+love the coaches review, I think we want to back off of the 'coaching' beyond the tutorial and give people the tools to figure things out on their own." On the
+order: "You can choose the order on this stuff it is pretty trivial whatever is most efficient". The design: `docs/AFTER-THE-GAME.md`, mock `mockups/after-1.html`.
+
+| # | step | what the player gets | model · effort |
+|---|---|---|---|
+| A1 | the count, the Stats and Cards tabs; the Review and the Coach leave everything but the tutorial | the numbers, and no more grading | opus · high |
+| A2 | the replay: the real table fed from the record | watch any game again, play on from any choice | opus · high |
+| A3 + A4 | highlights with Watch; the last 30 games kept (one thread if A3 ships early) | the moments worth seeing, and last week's loss | opus · medium |
+| B4b | a ranked table plays to the clock (HANDOFF 212, archived) | per `docs/MULTIPLAYER.md` | opus · high |
+| A5 | who gave each bonus (a wire change), then your numbers over many games | "which of my cards do the work" | opus · high |
+| A6 | a replay as a link; Look back after a friend's game | show somebody that turn | opus · high |
+| → | B6, open tables, and on as `docs/MULTIPLAYER.md` 6 says | | |
+
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
 before board brute force · over-block / withhold-reaction / hold-blues-vs-arcane / cut to 40 · ranked draft order as M15 ·
@@ -471,3 +487,5 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-26 (CEO, v9.30, the same thread): Gemini's J256 and J257, the big card beside the plate and two boards.
 
 2026-12-26 (CEO, B4 ✅ v9.31): the judge's clock. A phone that goes quiet in a ranked game has two minutes of silence for the whole game, then it loses; a cut line costs nobody the game; when two phones tell two stories the server replays both. CEO defaults, the user may overrule: 2:00 at ranked tables between two phones (the older 7:30 stays where the server referees every move); a phone that answers is given time and is not charged for it; two appeals a seat. NOW: B4b, the ranked table plays to the rope and the minutes, opus · high; then B6, open tables.
+
+2026-12-26 (CEO, planning thread, design only, no release): PART 10, after the game. CEO defaults, the user may overrule: the Review leaves the tutorial too; five stats, both sides; their hand is hidden in a replay until you switch it on; the last 30 games are kept; recommended boards stay. NOW: A1, before the ranked clock.

@@ -1,3 +1,20 @@
+## HANDOFF — START HERE (HANDOFF 212 — a ranked table plays to the clock, 2026-12-26, at v9.31)
+
+**MODEL: opus · EFFORT: high · NOW: B4b, A RANKED TABLE PLAYS TO THE CLOCK (`docs/MULTIPLAYER.md` 2.1 to 2.9, and "B3", "B4" and "B5 as built" in section 6).**
+- **Why now:** the judge (v9.31) times a phone that is SILENT; nothing yet times a player who is awake and simply does not move (about 7:40 on one decision today). **Why high:** two phones, one clock, and what it plays for you.
+- **START FROM `origin/main`** (the DEPLOYED.json stamp for v9.31 is in it).
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission", and 2026-12-25: "Launch the new version no permission needed". It covers a release that passed the full gate. It does NOT open multiplayer or ranked to the public (ruling, 2026-12-12). No puzzles for now (2026-12-25).
+- **1. First, the inbox:** `node tools/reports.js --status new`. A word on job aid rows 71 and 72 (the practice clock's numbers: `engine/clock.js` `T`) or 66 to 70 (two real phones) comes before the step.
+- **2. The clock on:** the host's `L.hello(0, build, true)` in `ui/session.js` `openLeanRoom` (:424) says no clock, so `lob.clock` is all off (`engine/lobby.js` `clockOf` :92). A ranked table says `{match: true, rope: true}`, the guest refuses anything else in words, and the server refuses to rate a record without them (`server/referee.js` `leanResult` :1392). A friends' game stays untimed.
+- **3. The keeper for two:** `ui/rope.js` `keeper` (:72) plays for ONE local seat. The net session already has what it needs: `sess.clock()`, `sess.ms()` (`engine/net.js:905`), `submit(a, {isDefault: true})` (:597). Your phone burns and defaults only YOUR seat; both seats' minutes are drawn from the shared clock.
+- **4. Pictures against the clock (B5's question):** `held` and `busy` cannot stop a clock between two people. Choose (2 free seconds, or cut the queue short when your decision opens) and write it down.
+- **5. Refuse:** a move played after its rope and candles are gone, and a third default that does not end the game (`net.js:534` is the one place a lean game moves; the server's replay must say the same). A 5 s drift is allowed, not a lie.
+- **6. The line:** `holdLine` and `relink` (`ui/session.js:389`, :402) return at once unless `friend`; a ranked table gets the redial, `engine/pipe.js` and the kept slot too. Keep: the slot holds `deckSeed` and the key (never in a backup or a report).
+- **7. Words:** `ui/settle.js` emits `{t: "judge", on, left, grace}` (:130) and `{t: "judge-parted", why}` (:133); nothing draws them. And a gap: `ui/app.js` ends only on `state.over` (:272), so a win by the judge while the local game is still open leaves the board up; the result is in `channel().rank().result`.
+- **8. The proof:** `test/leanjudge.test.js` and `test/ui-leanranked.test.js` (its honest game makes 0 `call`: it must stay 0 with the rope on), a sabotage each, then `tools/ui-link-drive.js` and `tools/ui-rope-drive.js`. A new move to refuse is a protocol change: LOBBY_V or WIRE_V as it needs. No migration without telling the user.
+- **If it is too big:** 2, 3, 5 and 7 first; 4 with them; the line (6) second. **After it:** B6, open tables, which one person online can enjoy.
+- **Room left:** `ui/session.js` 3 KB, `ui/app.js` 1.2 KB, `ui/table.js` 1.5 KB of 61,440 bytes: new code goes in `ui/settle.js` (11.5 KB) or `ui/rope.js` (14.6 KB).
+
 ## HANDOFF — START HERE (HANDOFF 211 — the judge's clock, 2026-12-26, at v9.30)
 
 **MODEL: opus · EFFORT: high · NOW: B4, THE JUDGE'S CLOCK (`docs/MULTIPLAYER.md` 2.5 to 2.8, the table in 2.7, and "B3 as built" and "B5 as built" in section 6).**
