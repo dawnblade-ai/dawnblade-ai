@@ -15667,3 +15667,12 @@ phone's story and must wait as long as an honest sleeper could need.
 - **Retiring a feature: its readers are somebody else's too.** `ui/review.js` held `dealt`, `cardOf`, the card reader and "what is a choice", which the second try needs. They moved first (`ui/again.js`), with their drills (J86 to J93); then the file went.
 - **A drive that reached a part through the retired door keeps the part.** The Coach's card was only ever held against a crowded table by `&coach=1` in a practice match. It is opened from a saved tutorial now, and the first run found it lying on the last act at 390x699.
 - **"Pass" is five different answers** (J269). At their attack the reason must speak of the hit: stopped already, the rest taken, nothing able to block, armour kept, no power at all. The drill checks each sentence against that table, not only that a sentence is there.
+
+## v9.37: who gave the bonus (A5, 2026-12-26, `engine/effects.js` `gift`, `ui/tally.js` `ledger`, `ui/sums.js`, `test/gifts.test.js`)
+
+- **The plan said "a wire change"; the replay said no.** A bonus has two moments, given and spent, and both happen inside one replay. Whatever only the past needs to know belongs in the listener, not in the state every phone must carry. Ask of each new field: does the GAME need it, or only the story of it?
+- **Let what cannot be named raise an alarm, never fall to the attack.** The first version passed a remainder off as "the card's own", and 1,557 attacks looked clean. Made nameless instead, the same games showed Spectral Shield's counters and Drill Shot's own piercing at once.
+- **One sum a game, never a running total.** A total that is added to can be added to twice (a restore, a second tab, a crash between two writes) and nobody can ever tell. A key per game cannot.
+- **"None" is not 0, one level up:** a card's gifts over ten games of which four know of gifts are shared over four.
+- **A sentence that was true of the old data can be false of the new:** "Its help shows on other cards" was a fair guess while nobody knew. Once the count knows that a card gave nothing, it is a lie. When a number replaces a guess, reread every sentence that stood in for it.
+- **A listener put back by the one it was taken from is a loop for whoever wraps it.** The drill that leaves one kind of event out must hand back the same wrapper (`linkNow` mutes the ear and restores it).

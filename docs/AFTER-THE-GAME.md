@@ -1,6 +1,6 @@
 # AFTER THE GAME: Look back
 
-**Status: A1 (v9.33), A2 (v9.34), A3 and A4 (v9.35) are live (section 7b "as built"); A5 and A6 are design (2026-12-26).** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
+**Status: A1 (v9.33), A2 (v9.34), A3 and A4 (v9.35), A5 (v9.37) are live (section 7b "as built"); A6 is design (2026-12-26).** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
 every figure in it from one real game. **CEO** marks a default the user may overrule. Section 7 is the build order.
 
 **RULING (user, 2026-12-26):** "post game stuff - replay and highlights and a statistics such as value per card, damage per turn, damage left in
@@ -61,7 +61,7 @@ A tap on a row opens its sentence. Below them:
   (Rev Up and a Boom Grenade), a ward, prevention, life loss. So the count must read the feed's lines too, not only the attack.
 - **THE TRAP: 23% of the power sent is a bonus** the attack already had when it landed (1379 of 5918), 2% more is added on the chain. Some is the card's own text (boost), some another card's (a Might token,
   a Suspense aura). Credited to the attack, it makes every pump look worthless. The TOTAL per card is right either way; the ranking of single cards is not.
-  So until step A5 a pump's row says what it did ("Played twice; its help counts on the attacks"), never 0.
+  Since A5 (v9.37) the giver's row says what it gave, in gold beside its value and never added to a total. A game kept before that says "Its help shows on other cards", never 0.
 - **Weapon heroes break "damage left in deck":** Dorinthea ends with 4 power in 20 cards and is not out of damage. Her row adds what the weapon
   swings for. Wizards need the arcane reading, or theirs is far too low.
 - **Speed:** the count takes about 1 ms and re-dealing a whole game 40 ms (median; 106 at worst) on this machine. No "Reading your game" wait, and no worker.
@@ -111,7 +111,7 @@ A5 changes the wire, as B4c may, so the two stand together.
 | **A2** (shipped, v9.34) | **The replay** (`ui/replay.js`): the table fed from the record, the bar, the life line as slider, their hand, Play from here | watch any game again | opus · high |
 | **A3** (shipped, v9.35) | **Highlights**, and Watch | the five moments worth seeing | opus · medium |
 | **A4** (shipped, v9.35) | **Games kept**: the last 30, opened from the Circuit's list of games, their stats saved beside them | last week's loss is still there | opus · medium |
-| **A5** | **Your numbers over many games**: by hero, by matchup, by card, on the hero's page and beside the sideboard. First the engine notes who gave each bonus (a wire change), so a card's worth is right | "which of my cards do the work" | opus · high |
+| **A5** (shipped, v9.37, without the wire change) | **Your numbers over many games**: by hero, by matchup, by card, on the hero's page and beside the sideboard. First the engine notes who gave each bonus (a wire change), so a card's worth is right | "which of my cards do the work" | opus · high |
 | **A6** | **Share a replay** as a link that carries the game itself (about 1 KB, no server), and Look back after a friend's game | show somebody that turn | opus · high |
 
 **For A1:** new files join `ui/lazy.js`'s group "review", so a first visit downloads nothing more. `ui/review.js` (23 KB) goes; `dealt`, `cardOf`, `RvCard`,
@@ -142,7 +142,15 @@ life lost equals the pad's, to the point. Then a sabotage of each term. The game
 - **Games kept (A4, v9.35)** are `ui/shelf.js`, one key a game (`dawnblade.shelf.<the Circuit's id>`, about 11 KB, so 30 are about 330 KB; the 30 KB of section 6 was the moves alone).
   A record packs to about half; the count is kept whole (turns, hits, cards, totals), so an old game keeps its chart, its cards and its highlights, and loses only what needs the rules: the replay and Play from here.
   A game is kept 2.5 s after it ends (the end is told first): one closed sooner has its line but no replay. A full phone drops the oldest kept games and nothing else.
-- **For A5 (your numbers over many games):** the shelf holds every count of the last 30 (`packCount`), and the Circuit's own store has the game's id. More than 30 needs a small sum per game in that store.
+- **Who gave each bonus (A5, v9.37) needed no wire change:** the same ear hears a bonus twice, when it is given (`next` `grant` `mark` `ctr` `curse` `pump` `pierce` `amp` `named`) and when it is spent (the `gave` list
+  on `swing`, `atk` and `pop`), and `ui/tally.js` `ledger()` matches the two in the replay. Nothing is kept in the state, so the live game, the wire and old records are untouched. Base power + the card's own text +
+  every gift = the power that hit the wall; what does not add up is `unnamed`, the alarm beside `loose` (0 over every hero, `test/gifts.test.js`). A card's gift to itself is its own text. **A new place where power moves must say who
+  moved it** (`hear`/`gift` in `engine/effects.js`), or that drill fails.
+- **Your numbers (A5, v9.37)** are `ui/sums.js`: one small sum a game (`dawnblade.sum.<the Circuit's id>`, about 2 KB, the last 200), never a running total, so a game counted twice is one key written twice and a restore
+  cannot double anything. The shelf writes it with the game; games kept before v9.37 get theirs when the page first opens, marked as not knowing who gave a bonus. Opened from the hero's page (all matchups) and from the
+  sideboard (that matchup, or all when there is none). A gift is shared only over the games that know of gifts.
+- **For A6 (a replay as a link; Look back after a friend's game):** `shelf.packRec` / `openRec` is the small record (measure it packed once more: base64 of deflate is not in every Safari we serve). A link must open the
+  same cards on another version or say it cannot (`shelf.open` compares life, turn and winner). A friend's game: what the other phone may be shown is section 6, and HIDDEN-HANDS.md gets its line.
 
 ## 8. Not doing, and why
 
