@@ -91,8 +91,9 @@ test("makePager: a drag under 30 % and slow snaps back; a vertical drag is not a
   assert.strictEqual(r.pg.g.page, "table"); assert.deepStrictEqual(r.pages, []);
   r.swipe(200, 300, 20, 200, 10, 30);
   assert.strictEqual(r.pg.g.page, "table"); assert.strictEqual(r.tr.style.transform, "", "a vertical drag never moved the track");
-  r.swipe(200, 600, 0.8 * W, 0, 10, 30, {closest: s => s === ".handrow" ? {} : null});
-  assert.strictEqual(r.pg.g.page, "table", "a swipe that starts on the hand row never turns the page");
+  /* the hand row, and a replay's life line (ui/replay.js), are slid along themselves */
+  [".handrow", ".rp-line"].forEach(own => { r.swipe(200, 600, 0.8 * W, 0, 10, 30, {closest: s => s.split(",").includes(own) ? {} : null});
+    assert.strictEqual(r.pg.g.page, "table", "a swipe that starts on " + own + " never turns the page"); });
 });
 
 test("makePager: a flick commits, mid-drag the track is 1:1, the end rubber-bands", () => {
