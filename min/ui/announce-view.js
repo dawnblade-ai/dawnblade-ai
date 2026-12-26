@@ -356,7 +356,7 @@ var re=readyOf([fc]);if(re)eb.ready=re;
 return[eb];
 }
 case "form":{
-var fw=o.face&&o.face(d.was,d.seat),fn=o.face&&o.face(d.now,d.seat),was=clone(fw||{name:d.was}),nw=clone(fn||{name:d.now}),fg=poseOf(R("glimpse")),tl=q("form"),sw=q("sweep"),swTop=null;
+var fw=o.face&&o.face(d.was,d.seat),fn=o.face&&o.face(d.now,d.seat),was=clone(fw||{name:d.was}),nw=clone(fn||{name:d.now}),fg=poseOf(R("glimpse","mid")),tl=q("form"),sw=q("sweep"),swTop=null;
 var fb={kind:"form",els:{dim:q("dim"),sweep:sw,title:tl,was:was&&was.el,now:nw&&nw.el},pose:{glimpse:fg},
 begin:function(){var fg=fb.pose.glimpse;live(true);
 if(tl){var tb=tl.querySelector("b"),ts=tl.querySelector("small"),p=String(d.now).split(", ");if(ts)ts.textContent=seatName(d.seat,viewer,view)+(d.own?" BECOME":" BECOMES");if(tb)tb.textContent=p[p.length - 1];

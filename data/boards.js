@@ -191,6 +191,40 @@
      48
     ],
     "z": 5.6
+   },
+   "viserai.1st": {
+    "gear": [
+     "Enclosed Firemind"
+    ],
+    "cut": [],
+    "steady": [
+     30,
+     38,
+     48
+    ],
+    "sharp": [
+     15,
+     27,
+     48
+    ],
+    "z": 4.3
+   },
+   "viserai.2nd": {
+    "gear": [
+     "Enclosed Firemind"
+    ],
+    "cut": [],
+    "steady": [
+     31,
+     38,
+     48
+    ],
+    "sharp": [
+     13,
+     21,
+     48
+    ],
+    "z": 3.1
    }
   },
   "dorinthea": {
@@ -521,6 +555,40 @@
      48
     ],
     "z": 5.8
+   },
+   "viserai.1st": {
+    "gear": [
+     "Nullrune Hood"
+    ],
+    "cut": [],
+    "steady": [
+     43,
+     45,
+     48
+    ],
+    "sharp": [
+     19,
+     31,
+     48
+    ],
+    "z": 2.7
+   },
+   "viserai.2nd": {
+    "gear": [
+     "Nullrune Hood"
+    ],
+    "cut": [],
+    "steady": [
+     41,
+     45,
+     48
+    ],
+    "sharp": [
+     17,
+     26,
+     48
+    ],
+    "z": 2.6
    }
   },
   "lyath": {

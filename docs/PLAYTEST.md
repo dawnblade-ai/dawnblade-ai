@@ -140,7 +140,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - Mask of the Swarming Claw's Spellvoid X is 0 on the other player's turn: it prints "the number of chain links **you** control".
 - Arcane gear is not better in every arcane matchup: measured, it cost Arakni 8 games of 40 and Dash 11 of 40 against Iyslander, and Gravy 7
   of 40 against Viserai (v9.05). The sideboard screen recommends a board only for a matchup and a turn order where it won, under both of the
-  computer's playing strengths; no recommendation there is not a gap. The computer itself always wears its usual board.
+  computer's playing strengths; no recommendation there is not a gap. One piece at a time against Viserai, measured on fresh seeds (v9.30): Bravo's Enclosed Firemind and Kayo's Nullrune Hood hold; Dorinthea's Nullrune Robe, Dash's Gloves and all four leads against Viserai Between Worlds do not. The computer itself always wears its usual board.
 
 **The table**
 - Once the move is yours and no picture is playing, every notice shrinks to a single line (v9.08); a long sentence keeps its room.
@@ -176,7 +176,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - A hand card's name stands above it and its type under it (v9.03). "Cosmo, Scroll of Ancestral Tapestry" ends in "..." there on most phones; tapped, the
   whole name shows. The type leaves out keywords like Stealth on purpose: they do not fit a small phone.
 - A card you can play keeps a GREEN frame. It glows brass once, the first time it lights in a turn (v9.04). A gold ring that stays means "the Coach points here", or a card you have pitched for the cost.
-- The big card that shows a play is smaller on a short phone, so it never covers its banner (v9.03).
+- The big card that shows a play is smaller on a short phone, so it never covers its banner (v9.03), and stands left of the middle on every phone, so the plate and "Hit for" stay readable (v9.30). In flight, and with two pitched cards beside it, it may still cross them for a moment.
 - The small touches of v9.04 (the title's rise, line and drift, the press and its sheen, the menu's spring and blur, the glow, the knock as life drops) are all off
   when the device asks for reduced motion: check that setting before reporting one missing. A quick tap opens the next screen before the sheen has crossed.
 - The blur behind the menu needs a graphics chip: Playwright's WebKit on Linux draws none, so judge it in Chromium or on a real phone. The menu covers

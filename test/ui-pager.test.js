@@ -288,6 +288,24 @@ test("layout: while a mat page shows, a table box answers off the layer (no flig
   assert.deepStrictEqual(L.rect("grave", 1), grave);
 });
 
+/* J256: at the right of the centre stand the plate that says whose move it is and "Hit for". Measured on the page: the plate begins 101 px from the
+   edge on the smallest phone, 126 at 390 and 393, 128 at 430 (tokens.css: the card's width there) */
+test("layout: the big card of a play leaves the words at the right of the centre free on a phone, and stands in the middle where there is room", () => {
+  const file = require.resolve("../ui/layout.js"), kept = require.cache[file], selfWas = globalThis.self; delete require.cache[file]; globalThis.self = globalThis; const Fresh = require(file);   /* its `root` is this global */
+  require.cache[file] = kept; if(selfWas === undefined) delete globalThis.self; else globalThis.self = selfWas;
+  const had = globalThis.getComputedStyle, at = (w, card) => { const stage = {getBoundingClientRect: () => ({left: 0, top: 0, width: w, height: 800}), clientWidth: w, querySelector: () => null};
+    globalThis.getComputedStyle = () => ({getPropertyValue: n => n === "--cw-glimpse" ? card[0] + "px" : n === "--cw-glimpse-pitch" ? card[1] + "px" : ""}); return Fresh.create(() => stage, 0, new Map()); };
+  try {
+    for(const [w, card, plate] of [[375, [190, 80], 101], [390, [232, 92], 126], [393, [232, 92], 126], [430, [262, 104], 128]]){
+      const L = at(w, card), g = L.rect("glimpse"); assert.ok(g.x >= 8 && g.x + g.w <= w - plate, w + ": " + (g.x + g.w));
+      L.extras = 1; assert.equal(L.rect("glimpse").x, g.x, w + ": a pitched card moves it"); L.extras = 0;
+      L.under = {k: .8, y: 90}; const u = L.rect("glimpse"); assert.ok(u.x + u.w <= w - plate, w + ": under the notices"); L.under = null;
+      const m = L.rect("glimpse", "mid"); assert.equal(m.x, (w - m.w) / 2, "a change of form has the whole table");
+    }
+    const d = at(1280, [262, 104]).rect("glimpse"); assert.equal(d.x, (1280 - 262) / 2);
+  } finally { globalThis.getComputedStyle = had; }
+});
+
 test("layout: the shake moves the page that shows (the mat over the table), the world otherwise", () => {
   const marks = {world: {n: "world"}, mat: {n: "mat"}};
   const stage = {getBoundingClientRect: () => ({left: 0, top: 0, width: W, height: 660}), clientWidth: W,

@@ -12,7 +12,8 @@
      node tools/boards.js --screen <hero> [--seeds 4] [--jobs 4]       # one copy of each entry cut, Steady: LEADS for CANDIDATES
      node tools/boards.js --from <log>...                              # write from board-ab.js logs already run
      node tools/boards.js --matchups [heroes] [--seeds 48] [--jobs 4] [--s0 200]   # MATCHUPS below, one foe each; --log <file> keeps the lines
-     node tools/boards.js --from-matchups <log>...                     # write from those lines already run
+     node tools/boards.js --from-matchups <log>...                     # write from those lines already run (--add: beside the slots the file
+                                                                         has, the better of two for one slot, instead of replacing them all)
      (--same-cards with any of these: keep the earlier results across a DATA_VER that changed no card text or number)
      node tools/boards.js --check                                      # the file's DATA_VER is the page's; every cut resolves
    Rerun after every re-pin (DATA_VER moves) and after any pilot change that moves the grids.
@@ -70,6 +71,10 @@ const MATCHUPS = [
   ["iyslander", "blaze", ["Aetherstorm Wellingtons", "Nullrune Gloves", "Nullrune Hood"]], ["blaze", "iyslander", ["Aetherstorm Wellingtons"]],
   ["prism", "blaze", ["Silent Stilettos"]], ["prism", "iyslander", ["Silent Stilettos"]], ["prism", "viserai", ["Silent Stilettos"]],
   ["fai", "viserai", ["Mask of the Swarming Claw", "Double Cross Strap"]],
+  /* Gemini's one-piece leads against the two Runechant decks (J257, v9.28): measured here on seeds 300-347, which its screen never saw. What it
+     warned of (J258) needs no line: `keep` already asks both pilots, so a board that loses under Sharp is never shown. */
+  ["kayo", "viserai", ["Nullrune Hood"]], ["bravo", "viserai", ["Enclosed Firemind"]], ["dorinthea", "viserai", ["Nullrune Robe"]], ["dash", "viserai", ["Nullrune Gloves"]],
+  ["dorinthea", "viseraibw", ["Nullrune Gloves"]], ["kayo", "viseraibw", ["Nullrune Hood"]], ["viserai", "viseraibw", ["Nullrune Gloves"]], ["lyath", "viseraibw", ["Arcane Lantern"]],
   /* the plan's leads that are not arcane */
   ["viseraibw", "enigma", ["Galaxxi Black"]],
   ["fai", "briar", [], [["Arcane Polarity", 1, 1], ["Wax On", 1, 1], ["Energy Potion", 3, 1], ["Brand with Cinderclaw", 3, 2], ["Fire that Burns Within", null, 2]]],
@@ -151,6 +156,8 @@ function write(best, rows, matchups){
   Object.keys(best).sort().forEach(k => { const c = best[k], s = r => [r.delta, r.n, r.won, r.lost];
     boards[k] = {field: {cut: c.cut, steady: s(c.steady), sharp: s(c.sharp)}}; });
   const vs = matchups || {};
+  if(matchups && argv.includes("--add")){ if(!carries(was)) throw new Error("--add: the file is from another DATA_VER"); Object.keys(was.boards).forEach(k => Object.keys(was.boards[k]).forEach(t => {
+    const o = was.boards[k][t], n = (vs[k] = vs[k] || {})[t]; if(t !== "field" && !(n && n.z > o.z)) vs[k][t] = o; })); }
   if(!matchups && carries(was)) Object.keys(was.boards).forEach(k => Object.keys(was.boards[k]).forEach(t => { if(t !== "field") (vs[k] = vs[k] || {})[t] = was.boards[k][t]; }));
   Object.keys(boards).forEach(k => { boards[k] = boards[k].field ? {field: boards[k].field} : {}; });
   Object.keys(vs).sort().forEach(k => { boards[k] = {...(boards[k] || {})}; Object.keys(vs[k]).sort().forEach(t => boards[k][t] = vs[k][t]); });

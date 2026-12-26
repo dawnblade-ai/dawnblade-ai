@@ -1,3 +1,8 @@
+## v9.30 — the big card steps aside
+
+- **When a card is played it is shown large, and on a phone it stood on top of "Your priority" and "Hit for".** It now stands a little to the left, so you can read the card and the numbers at the same time. Found by Gemini (J256).
+- **Two new recommended boards against Viserai** on the sideboard screen: **Bravo** with Enclosed Firemind and **Kayo** with Nullrune Hood, going first or second. Gemini suggested eight (J257); each was played again in 192 games on fresh seeds, and these two won clearly under both of the computer's playing strengths.
+
 ## v9.29 — the practice clock
 
 For anyone who wants to feel what a timed game is like, before two people ever play one. Off until you switch it on. No rule, card or decision of the computer changed.

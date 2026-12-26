@@ -31,11 +31,13 @@ function create(stage, me, remembered){
   const tok = name => { const s = st(); return s ? parseFloat(root.getComputedStyle(s).getPropertyValue(name)) || 0 : 0; };
   const band = () => W() >= 414 ? "l" : W() < 380 ? "s" : "m";
   const fallback = {x: 0, y: 0, w: 64, h: 90};
-  /* the glimpse is centred; with pitched cards beside it the PAIR is (SCREENS-TABLE T5: 30.5 at 393). `L.extras` is how many the
-     descriptor being built has: the table sets it just before it hands the announcer that descriptor. */
-  const glimpse = () => {
+  /* the glimpse stands where the PAIR of it and a pitched card would (SCREENS-TABLE T5: 30.5 at 393), pitched card or not, so on a phone it
+     never covers whose move it is or what the attack comes to, both at the right of the centre (J256). `mid`: a change of form has the whole
+     table and stays centred, as everything does in a wide window. `L.extras` is how many pitched cards the descriptor being built has: the
+     table sets it just before it hands the announcer that descriptor. */
+  const glimpse = mid => {
     const w = tok("--cw-glimpse") || 232, h = tok("--ch-glimpse") || 324, bout = box(q(".bout")), slab = band() === "s" ? 48 : 60;
-    const pw = L.extras > 0 ? 8 + (tok("--cw-glimpse-pitch") || 92) : 0;
+    const pw = L.extras > 0 || !mid && W() < 600 ? 8 + (tok("--cw-glimpse-pitch") || 92) : 0;
     /* below the slab, and never lower than the tray's top edge allows: at compact the glimpse must clear the hand (SCREENS-TABLE 14) */
     const tray = box(q(".tray")), y0 = (bout ? bout.y + bout.h : 56) + slab + 10;
     /* THE PILE (ui/notices.js): with older notices still up the card steps down under them, giving up a little of its size where the
@@ -58,7 +60,7 @@ function create(stage, me, remembered){
   };
   const rectOn = (place, a, b) => {
     switch(place){
-      case "glimpse": return glimpse();
+      case "glimpse": return glimpse(a === "mid");
       case "small": { const g = glimpse(), w = tok("--cw-glimpse-pitch") || 92, h = tok("--ch-glimpse-pitch") || 128; return {x: g.x + g.w + 8, y: g.y + (a || 0) * (h + 16), w, h}; }
       case "hand": {
         const uid = a && a.uid;

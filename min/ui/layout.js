@@ -33,9 +33,11 @@ const band=()=> W()>=414?"l":W()< 380?"s":"m";
 const fallback={x:0,y:0,w:64,h:90};
 
 
-const glimpse=()=>{
+
+
+const glimpse=mid=>{
 const w=tok("--cw-glimpse")||232,h=tok("--ch-glimpse")||324,bout=box(q(".bout")),slab=band()==="s"?48:60;
-const pw=L.extras > 0?8 +(tok("--cw-glimpse-pitch")||92):0;
+const pw=L.extras > 0||!mid&&W()< 600?8 +(tok("--cw-glimpse-pitch")||92):0;
 
 const tray=box(q(".tray")),y0=(bout?bout.y + bout.h:56)+ slab + 10;
 
@@ -58,7 +60,7 @@ return rectOn(place,a,b);
 };
 const rectOn=(place,a,b)=>{
 switch(place){
-case "glimpse":return glimpse();
+case "glimpse":return glimpse(a==="mid");
 case "small":{const g=glimpse(),w=tok("--cw-glimpse-pitch")||92,h=tok("--ch-glimpse-pitch")||128;return{x:g.x + g.w + 8,y:g.y +(a||0)*(h + 16),w,h};}
 case "hand":{
 const uid=a&&a.uid;

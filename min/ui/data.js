@@ -8,7 +8,7 @@ window.CDN="https://legendstory-production-s3-public.s3.amazonaws.com/media/card
 
 
 window.SERVER_TABLE={on:true,url:"https://fokcpzplomjsraquaaid.supabase.co",key:"sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu",fn:"table"};
-window.APP_VER="9.29";
+window.APP_VER="9.30";
 
 
 

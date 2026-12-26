@@ -15633,3 +15633,9 @@ The user's screenshot of v9.03, opened from the icon on a 390x844 iPhone: the ti
 - **A drive with a fake clock still has a real one:** CSS animations run on the browser's own time. A plate was "off the screen" three times because it was read while it slid in. Ask `getAnimations()`, do not guess a wait.
 - **A tilted paper's lines have boxes 4 px taller than their words.** Two lines that never touch overlap by their boxes; look at the picture before moving the layout.
 - **A sabotage that passes can mean the drill never reached the case.** The game lost on time ended on a decision with a single answer, which the Review skips anyway; the drill now asks for a last decision with two.
+
+## v9.30: the big card and the plate (J256 to J259, 2026-12-26, `ui/layout.js` glimpse, `tools/boards.js --add`)
+
+- **Centred is only right when nothing else is there.** The big card of a play covered the plate's words by 28 px on every phone from 390 up, for about 2 s a play, and no drive asked. A probe that samples a whole game every 60 ms and counts overlaps found it at once: 320 to 363 samples before, 2 to 39 after (cards in flight).
+- **The pair's place was the answer already:** the card stands where it stood when a pitched card lies beside it, so one place serves both.
+- **An outside screen is a list of hypotheses.** Gemini's eight boards came with p values from the seeds that chose them; on 48 fresh seeds per turn order and pilot, two of eight held (Bravo, z 4.3 and 3.1; Kayo, 2.7 and 2.6), one came close (Dorinthea with Nullrune Robe, 2.4 and 2.1) and five were noise. `--from-matchups --add` puts a small run beside the file's slots; without it the run replaces them all.
