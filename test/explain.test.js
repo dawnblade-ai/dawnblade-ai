@@ -177,11 +177,12 @@ test("every reason is keyed from a site in the policy, and the census names what
      `soak` is out of reach (test/arcane.test.js and test/sparring.test.js drive the soak answer). v8.55's reaction-step
      live wall (`wallNow` with the state, Lyath) re-routes it: `lookOwn` is out of reach (test/misplays.test.js drives it).
      v8.72 (R11b) puts Boltyn on SPXPITCH3 (he pitches up to 3 for one play) and re-routes it: `chargeColour` and
-     `chargeMore` are reached again. */
+     `chargeMore` are reached again. v9.40's `auraPop` (SPXSPECTRA) needs a Prism with an aura out, whom these 30 games do not
+     seat: test/spectratarget.test.js drives it. */
   const seen = census().keys;
   for(const k of Object.keys(seen)) assert.ok(SP.CALL_WHY[k], "reached key " + k + " has no reason");
   assert.deepEqual(keys.filter(k => !seen[k]).sort(),
-    ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "bancost", "bancostNo", "boardcost", "boostNo",
+    ["addPayNo", "allocAll", "allyTake", "answer", "arenaAP", "auraPop", "bancost", "bancostNo", "boardcost", "boostNo",
      "chargeDone", "chargeNone", "gateFirst", "laBlock", "laBoard", "laBoardEven", "laBoardEvenNamed", "laBoardFoe", "laBoardFoeNamed", "laBoardFoeSpend", "laBoardFoeSpendNamed", "laBoardNamed", "laBoardSpend", "laBoardSpendNamed", "laHit", "laHitMore", "laHitOver", "laHold", "laHoldPlay", "laHoldPlayEven", "laHoldSwing", "laKeep", "laKeepFirst", "laKeepOver", "laOverAP", "laOverAPHeld", "laOverAPRes", "laOverAPResHeld", "laSafe", "laSpendRes", "laTake", "lookOwn", "oppIce",
      "payBack", "payCancel", "pitchKeep", "riderFirst", "riderPick", "rxShort", "soak", "traverseBack", "traverseStay", "usurp"]);
 });

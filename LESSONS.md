@@ -15681,3 +15681,17 @@ phone's story and must wait as long as an honest sleeper could need.
 
 - **"The cheapest goes first" was written when no ward could hold anything.** Prism's shields hold counters, and the tie fell to the uid: the one with three counters died for 1 damage. When a card arrives that puts something ON the thing an approximation ranks, the ranking needs the new key. `tools/approx.js` `ward-spend-order` still stands: the choice is the player's by the rules, and that is the next build.
 - **A figure defined in one file and added up in another needs its definition beside the sum.** `sent` holds `past`; Highlights added it again (J283), and its hand-made drill had the same mistake in its fixture. A fixture must be able to come out of the real count.
+
+## v9.39: two real pauses in the middle of damage (J284, 2026-12-26, `engine/judge.js` `strike`, `engine/effects.js` "warded", `test/wardchoice.test.js`)
+
+- **A step that may have to ask is worked out once in silence, then run.** `strike` tries the damage step under `EAR.hush`; if a choice of ward comes up it throws that try away, keeps the link with `wardHold` and asks. Nothing half done is ever on the table, and the listener hears the step once.
+- **`EAR.hush` is a flag, not a swapped function.** Taking the listener off and putting it back looped for whoever had wrapped it (the tally's drill): the v9.37 lesson, met again.
+- **An old report that shows a missing question cannot be replayed past it once the question exists.** That is the fix showing, not a break: say so when marking it.
+- **CHOOSE is a held button:** a drive that clicks it does nothing. `tools/ui-ward-drive.js` holds the mouse for 1.4 s.
+
+## v9.40: a target nobody proposes, and a plate nobody took down (J292, J286 to J290, 2026-12-26)
+
+- **Offering a move is not enough if the score cannot see why it is good.** With every aura offered as a target and still priced at 1, Sharp attacked none in 48 games. When a move is never chosen, look at what it is worth before looking at whether it is proposed. Gemini read that right from the code (J288).
+- **A change can be right and win nothing.** Neither strength wins more against Prism with it (CHANGELOG v9.40). It ships because a person at the table sees an opponent that does the thing the card asks for, and because it costs nothing.
+- **"Stays until the next one" needs an end.** The plate of the last play had been held against every label at every phone size, with an empty table: the middle was never short in the drive. A permanent on each side takes it from 230 px to 90. When something floats in what is left over, test it where the least is left over; the player's own game is the best fixture there is.
+

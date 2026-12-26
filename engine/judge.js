@@ -2321,6 +2321,8 @@ function playableWhy(g, seat, c, win, zone){
    card text: the printed keyword (`printedKw`). */
 const ATTACKABLE = {attackable: c => PR.printedKw(c, "spectra")};
 const targets = (g, defIdx, heroCard) => GM.attackTargets(g, defIdx, heroCard, ATTACKABLE);
+/* The uids of the Spectra permanents on `side`'s board, for the policy, which reads no card text (J286, v9.40). */
+const spectraOf = (g, side) => targets(g, side, null).filter(t => t._target.kind === "spectra").map(t => t._target.uid);
 
 /* WHAT CAN THIS BOARD ENTRY ATTACK FOR, IF ANYTHING? (v3.84)
 
@@ -6850,7 +6852,7 @@ function moves(g, seat){
 }
 
 return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, abIsWeapon, abAttacks, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, spectraOf, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, abIsWeapon, abAttacks, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn, defaultFor, lastLight,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

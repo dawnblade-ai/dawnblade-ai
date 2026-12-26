@@ -286,7 +286,8 @@ function land(d){if(o.onLand)o.onLand(d);}
 
 
 function tell(d,b){
-var n=pile?N.noticeOf(d,function(seat){return seatName(seat,viewer,view);}):null;if(!n)return;
+var n=pile?N.noticeOf(d,function(seat){return seatName(seat,viewer,view);}):null;
+if(!n){if(d.kind==="turn"&&o.onTold){var first=b.begin;b.begin=function(x){o.onTold(d,null);if(first)first.call(b,x);};}return;}
 var hook=d.kind==="hit"||d.kind==="lifegain"?"contact":"begin",was=b[hook],over=b.commit,h=null,big=!!(b.pose&&b.pose.glimpse)&&!(d.own&&d.reaction);
 b[hook]=function(x){
 if(o.onTold)o.onTold(d,n,function(seat){return seatName(seat,viewer,view);});

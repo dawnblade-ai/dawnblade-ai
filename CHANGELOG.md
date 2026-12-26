@@ -1,3 +1,9 @@
+## v9.40 — A clean table for every turn
+
+- **The last play leaves with its turn.** The plate in the middle of the table ("Dorinthea, swing, Dawnblade, blocked") stayed all through the next player's turn. Now it is gone as the new turn is announced. Reported from an iPhone (J292).
+- **It never covers "ACTION" or "YOUR MOVE".** With cards standing on both sides the middle gets low, and there the plate is one narrow row between the two.
+- **The computer attacks Prism's auras.** Pierce Reality and Passing Mirage are destroyed as soon as they are attacked, and the computer never did it. Now it gives up a small attack for them, at both strengths. Found by Gemini (J286 to J290). Prism wins about as often as before; her auras no longer stay for free.
+
 ## v9.39 — You choose the ward
 
 - **Two or more wards, and damage that does not need them all: the game asks which one stops it.** The sheet shows each card, what it stops and the counters that would go with it. The one you choose is destroyed, the others stay. Asked by a player with a Prism deck on an iPhone (J284); the rules give you this choice.

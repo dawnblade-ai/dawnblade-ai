@@ -286,7 +286,8 @@ function createAnnouncer(o){
   /* THE WORDS GO UP AS THE BEAT BEGINS (a hit's as it lands, a change of the board's when its picture is over), and the big card finds its place under what is still up there: asked at that
      moment, because how many notices are left is only known then. A notice is let go when its beat is over. */
   function tell(d, b){
-    var n = pile ? N.noticeOf(d, function(seat){ return seatName(seat, viewer, view); }) : null; if(!n) return;
+    var n = pile ? N.noticeOf(d, function(seat){ return seatName(seat, viewer, view); }) : null;
+    if(!n){ if(d.kind === "turn" && o.onTold){ var first = b.begin; b.begin = function(x){ o.onTold(d, null); if(first) first.call(b, x); }; } return; }   /* a turn has a banner and no notice; the last act must hear it (J292) */
     var hook = d.kind === "hit" || d.kind === "lifegain" ? "contact" : "begin", was = b[hook], over = b.commit, h = null, big = !!(b.pose && b.pose.glimpse) && !(d.own && d.reaction);
     b[hook] = function(x){
       if(o.onTold) o.onTold(d, n, function(seat){ return seatName(seat, viewer, view); });   /* the last act (ui/lastact.js) hears each notice as it goes up */

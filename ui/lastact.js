@@ -2,7 +2,7 @@
    CRESCENDO — ui/lastact.js  ·  DawnUILastAct: THE TABLE AT REST (V2, the visual chapter, 2026-12-22).
 
    Between plays the middle of the table was empty, and once a notice had gone nothing said what the last play did. The last act stays
-   there, small, until the next one: WHO, WHAT (the notice's own words, ui/notices.js `noticeOf`) and WHAT CAME OF IT ("KAYO −4",
+   there, small, until the next one or the next turn (J292, v9.40): WHO, WHAT (the notice's own words, ui/notices.js `noticeOf`) and WHAT CAME OF IT ("KAYO −4",
    "BLOCKED"). It adds no fact: every part of it was a notice first, so it knows only what this viewer was told.
 
      fold(s, d, n, name)  PURE: {act, atk} + a descriptor of ui/announce-view.js + its notice -> the next {act, atk}. `atk` is the last
@@ -23,7 +23,7 @@ var EMPTY = {act: null, atk: null};
 function fold(s, d, n, name){
   s = s || EMPTY;
   if(!d) return s;
-  if(d.kind === "ko") return EMPTY;
+  if(d.kind === "ko" || d.kind === "turn") return EMPTY;   /* a new turn starts on a clean table (J292): the plate is what was just played, and nothing of this turn has been */
   if(!n) return s;
   var who = function(i){ return name ? name(i) : ""; };
   /* the act a result or a sentence speaks of: the last attack or the last act, by the card's name */
@@ -59,7 +59,7 @@ function fold(s, d, n, name){
       a = find(d.src && d.src.name) || find(d.line && d.line.sub);
       return a ? put(a, result(a, {word: "Blocked"})) : s;
     case "prevent": return s.act ? put(s.act, result(s.act, {word: "Prevented"})) : s;
-    default: return s;   /* a pitch, a block, a card set face down, the turn: the board shows it, and the last play stays said */
+    default: return s;   /* a pitch, a block, a card set face down: the board shows it, and the last play stays said */
   }
 }
 

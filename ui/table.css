@@ -512,6 +512,22 @@ html[data-band="compact"] .lastact{height:74px;top:calc(50% - 1px)}
 html[data-band="compact"] .pband{padding:0 7px 0 5px;gap:3px;height:20px}
 html[data-band="compact"] .pband b{font-size:12px;letter-spacing:.04em}
 html[data-band="compact"] .lastact .lp{height:64px;width:46px}
+/* A SHORT MIDDLE (J292, v9.40): with permanents on both sides the middle shrinks to about 90 px, and the plate lay over "ACTION" and "YOUR MOVE".
+   There it is one low row between the two, and in less room than that it is not drawn. The box is the middle itself, only to be asked its height. */
+.lastbox{position:absolute;inset:0;container-type:size;pointer-events:none}
+.lastbox>.lastact{pointer-events:auto}
+@container (max-height:137px){
+  .centre .lastbox>.lastact{height:40px;top:calc(50% - 1.5px);gap:9px;padding:0 10px 0 6px}
+  .centre .lastbox>.lastact .lp{height:34px;width:25px;border-radius:3px}
+  .centre .lastbox>.lastact .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:center}
+  .centre .lastbox>.lastact b{font-size:min(16px,calc(300px/var(--len,1)));line-height:17px;-webkit-line-clamp:1}
+  .centre .lastbox>.lastact .ln{display:none}
+  .centre .lastbox>.lastact .lr{grid-column:2;grid-row:1/3;flex-direction:column;gap:2px;align-items:flex-end}
+  .centre .lastbox>.lastact .lr i{height:17px;font-size:11px;line-height:17px;padding:0 7px}
+}
+@container (max-height:89px){.centre .lastbox>.lastact{height:32px}.centre .lastbox>.lastact .lp{height:28px;width:20px}.centre .lastbox>.lastact small{font-size:10px;line-height:11px}.centre .lastbox>.lastact b{font-size:min(15px,calc(290px/var(--len,1)));line-height:16px}
+  .centre .lastbox>.lastact .lt{gap:0 8px}.centre .lastbox>.lastact .lr{flex-direction:row;gap:4px}}
+@container (max-height:79px){.centre .lastbox>.lastact{display:none}}
 /* 375x548: the pill rides the right, so the rail takes the left and keeps only its links */
 html[data-band="compact"] .crail{right:auto;left:var(--gut)}
 html[data-band="compact"] .crail .tit,html[data-band="compact"] .crail .nx{display:none}

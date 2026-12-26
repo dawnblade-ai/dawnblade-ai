@@ -23,7 +23,7 @@ var EMPTY={act:null,atk:null};
 function fold(s,d,n,name){
 s=s||EMPTY;
 if(!d)return s;
-if(d.kind==="ko")return EMPTY;
+if(d.kind==="ko"||d.kind==="turn")return EMPTY;
 if(!n)return s;
 var who=function(i){return name?name(i):"";};
 

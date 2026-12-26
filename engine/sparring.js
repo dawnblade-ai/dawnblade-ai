@@ -798,6 +798,33 @@ function targetFor(g, seat, atkCard){
   return kill ? kill.uid : "hero";
 }
 
+/* A SPECTRA PERMANENT IS A TARGET TOO (SPXSPECTRA, J286 to J290, v9.40). It is destroyed the moment an attack targets it, the
+   attack is cleared without a block or damage, and its action point is spent (CR 8.3.14b; `judge.targetSpec`). Neither
+   strength ever proposed it: 0 of 109 legal attacks in 60 of Gemini's games, so Prism kept every aura.
+   THE RULE POLICY gives up its attack for the aura when the attack is small: at most SPOP power as it stands now
+   (`judge.effPowerNow`), no go again to lose, and not the hit that ends the game. SHARP is only offered the targets
+   (`laCands`) and prices the aura (`LA.spW`); it weighs the rest. MEASURED against Prism, every other
+   hero's seat: Steady, seeds 0-23, 384 games, 80 -> 84 wins; Sharp in both seats, seeds 3-23, 336 games, 172 -> 172, and the auras still
+   standing at the end of a turn 494 -> 74. No strength was won: it ships for the person across the table, who sees an answer to her auras. */
+const spectraOn = subGate("SPXSPECTRA");
+const spectraFoe = (g, seat) => spectraOn(g, seat) ? J.spectraOf(g, 1 - seat).slice().sort((a, b) => +a - +b || (String(a) < String(b) ? -1 : 1)) : [];
+const SPOP = 3;
+const atSpectra = (g, seat, a) => !!(a && (a.t === "play" || a.t === "activate") && a.target && a.target !== "hero" && J.spectraOf(g, 1 - seat).indexOf(a.target) >= 0);
+function aimSpectra(g, seat, a){
+  if(!a || (a.t !== "play" && a.t !== "activate") || (a.target && a.target !== "hero")) return a;
+  const sp = spectraFoe(g, seat);
+  if(!sp.length) return a;
+  const sd = g.sides[seat], bd = a.t === "activate" && !a.from ? J.boardAttackOf(g, seat, a.uid) : null;
+  const wp = a.t === "activate" && !bd ? (sd.gear || []).find(x => x && x.uid === a.uid && num(x, "power") > 0) : null;
+  const c = a.t === "play" ? cardIn(sd, a.uid) : wp, from = a.t === "play" ? a.from : bd ? "board" : "weapon";
+  if(!bd && !(c && num(c, "power") > 0)) return a;
+  const e = bd ? null : J.effPowerNow(g, seat, a.uid, from);
+  const pw = bd ? bd.power : Math.max(num(c, "power"), (e && e.power) || 0);
+  if(!(pw > 0) || pw > SPOP || g.sides[1 - seat].hp <= pw || J.keepsActionPoint(g, seat, a.uid, from)) return a;
+  const b = Object.assign({}, a, {target: sp[0]});
+  return legal(g, b, seat) ? tag("auraPop", b) : a;
+}
+
 /* THE CHEAPEST LEGAL REACTION IN HAND, or nothing.
 
    NO CARD TEXT: `cost` and `pitch` are printed numbers, `legal` answers
@@ -1618,7 +1645,8 @@ function energyPick(g, seat, o){
    now — which is the normal answer for most of the game, because for most
    of the game it is the other seat's window. A caller drives both seats
    and lets each one answer for itself. */
-function actBase(g, seat, o){
+function actBase(g, seat, o){ return aimSpectra(g, seat, actRule(g, seat, o)); }
+function actRule(g, seat, o){
   o = seatCfg(g, seat, o);
   if(!g || g.over || (seat !== 0 && seat !== 1)) return null;
 
@@ -1917,6 +1945,7 @@ const LA = {
   blockN: envOf("SPXLA_BN") !== "" ? +envOf("SPXLA_BN") : 4,      /* block sets kept besides the rules' and taking it */
   bW: envOf("SPXLA_BW") !== "" ? +envOf("SPXLA_BW") : 1,     /* SPXLABOARD: life-points per board point */
   hitDeals: envOf("SPXLA_HD") !== "" ? +envOf("SPXLA_HD") : 2,   /* R31: extra deals a named damage margin must hold on (words only) */
+  spW: envOf("SPXLA_SPW") !== "" ? +envOf("SPXLA_SPW") : 7,    /* SPXSPECTRA: board points of a permanent with Spectra */
   gW: envOf("SPXLA_GW") !== "" ? +envOf("SPXLA_GW") : 1,     /* SPXLAGEAR: board points per piece of equipment lost */
   stepCap: 400,       /* per rollout */
   budget: envOf("SPXLA_B") !== "" ? +envOf("SPXLA_B") : 300,  /* engine steps per BLOCK decision, all rollouts together; over it, A0 stands */
@@ -1967,18 +1996,21 @@ function laCands(g, seat, a0){
      arsenal is also proposed at the hero and at every ally of theirs (rule pick first, so A0 and
      its ties are unchanged). Each is one more rollout within the same step budget. Measured:
      CHANGELOG v6.79. */
+  const sp = spectraFoe(g, seat);   /* SPXSPECTRA: and at every Spectra permanent, from every zone, with a weapon and with a permanent too */
   const alts = (c, from) => { if(!tgtOn(g, seat) || !(num(c, "power") > 0)) return;
     const foe = g.sides[1 - seat] || {};
-    ["hero"].concat((foe.board || []).filter(b => b && GM.isAlly(b)).map(b => b.uid)).forEach(t => add({t: "play", uid: c.uid, from, target: t})); };
+    ["hero"].concat((foe.board || []).filter(b => b && GM.isAlly(b)).map(b => b.uid), sp).forEach(t => add({t: "play", uid: c.uid, from, target: t})); };
   (sd.hand || []).forEach(c => c && add({t: "play", uid: c.uid, from: "hand", ...atk(c)}));
   if(sd.arsenal) add({t: "play", uid: sd.arsenal.uid, from: "arsenal", ...atk(sd.arsenal)});
   (sd.hand || []).forEach(c => c && alts(c, "hand"));
   if(sd.arsenal) alts(sd.arsenal, "arsenal");
   banishPlays(g, seat).forEach(c => add({t: "play", uid: c.uid, from: "banish", ...atk(c)}));
   gravePlays(g, seat).forEach(c => add({t: "play", uid: c.uid, from: "grave", ...atk(c)}));
-  (sd.gear || []).forEach(c => c && add({t: "activate", uid: c.uid}));
+  if(sp.length){ banishPlays(g, seat).forEach(c => alts(c, "banish")); gravePlays(g, seat).forEach(c => alts(c, "grave")); }
+  (sd.gear || []).forEach(c => { if(!c) return; add({t: "activate", uid: c.uid}); if(num(c, "power") > 0) sp.forEach(t => add({t: "activate", uid: c.uid, target: t})); });
   (sd.board || []).forEach(b => { if(!b) return; const at = J.boardAttackOf(g, seat, b.uid);
-    add(at ? {t: "activate", uid: b.uid, target: targetFor(g, seat, Object.assign({}, b.card, {power: at.power}))} : {t: "activate", uid: b.uid}); });
+    add(at ? {t: "activate", uid: b.uid, target: targetFor(g, seat, Object.assign({}, b.card, {power: at.power}))} : {t: "activate", uid: b.uid});
+    if(at) sp.forEach(t => add({t: "activate", uid: b.uid, target: t})); });
   add({t: "activate", from: "hero", uid: "hpow"});
   add({t: "endTurn"});
   return out;
@@ -1999,14 +2031,20 @@ const gearLost = (s0, s1) => { const now = new Set((s1.gear || []).map(c => c &&
    control (`madeBy`, a debuff — Azalea's Lace hits, Iyslander's Frostbite) is its maker's,
    wherever it sits. Without this, every debuff Azalea landed scored against her (the board
    term counted it as the victim's permanent) — measured: her Sharp 23.67 -> 22.75. */
-const permVal = b => GM.isAlly(b) ? Math.max(1, num(b.card, "power") + num(b.card, "def") / 2) : 1;
+const permVal = b => PRICED && PRICED.has(b.uid) ? LA.spW : GM.isAlly(b) ? Math.max(1, num(b.card, "power") + num(b.card, "def") / 2) : 1;
 /* what `self` put on the OTHER seat's board (its debuffs there) */
 const madeVal = (other, self) => other ? (other.board || []).reduce((t, b) => (b && b.card && b.madeBy != null && b.madeBy === self) ? t + permVal(b) : t, 0) : 0;
 function boardVal(sd, other, self){
   const mine = (sd.board || []).reduce((t, b) => (!b || !b.card || (b.madeBy != null && b.madeBy !== self && self != null)) ? t : t + permVal(b), 0);
   return mine + madeVal(other, self);
 }
+/* WHAT AN AURA THAT CAN BE ATTACKED IS WORTH (J288). At 1, like every other permanent, no line ever gave up an attack for one: it works again
+   on every turn of its controller, and the search looks one turn ahead. The other seat's only: a Prism who prices her own so keeps
+   more of them out and wins no more (95 against 98 of 192 for her opponents). By uid, at the root and at the end of the line. */
+let PRICED = null;
 function laEval(n, seat, root, mu){
+  const sp = spectraOn(root, seat) ? J.spectraOf(root, 1 - seat).concat(J.spectraOf(n, 1 - seat)) : [];
+  PRICED = sp.length ? new Set(sp) : null;
   const me = n.sides[seat], op = n.sides[1 - seat], m0 = root.sides[seat], o0 = root.sides[1 - seat];
   if(n.over) return {v: n.over.winner === seat ? 1000 : n.over.winner == null ? 0 : -1000, dealt: 0, taken: 0, cards: 0, board: 0, made: 0, spent: 0, over: true};
   const dealt = (o0.hp - op.hp), taken = (m0.hp - me.hp), cards = held(me) - held(op);
@@ -2385,7 +2423,7 @@ function actSharp(g, seat, o){
   /* SPXKEEPPLAY: no rule-policy move at all is held back on the search's word alone (see KEEPPLAY_SEATS). */
   if(keepPlayOn(g, seat) && b.a.t === "endTurn" && a0.t !== "endTurn") return a0;
   if(NOTE){ NOTE.la = b; NOTE.a0 = a0; }
-  return tag(laWhy(b), b.a);
+  return tag(atSpectra(g, seat, b.a) ? "auraPop" : laWhy(b), b.a);
 }
 
 /* ---- driving -----------------------------------------------------------
@@ -2482,6 +2520,7 @@ const CALL_WHY = {
   pumpedWeapon: "Swing the weapon. The charge pumped it.",
   swingKeepsAP: "Swing the weapon first. It has go again, so you keep your action point for a card.",
   grantSwing: "Swing the weapon. The card you just played pumps its next attack, so it hits harder than anything in your hand.",
+  auraPop: "Attack the aura. It is destroyed as soon as it is attacked, whatever the attack's power, and nobody can block it.",
   allyTake: "Attack the ally. This swing kills it, and an attack on an ally can't be blocked.",
   allyIn: "Send your ally in.",
   biggestAttack: "Swing the biggest attack you can afford.",
@@ -2638,7 +2677,8 @@ function lineOf(g, seat, a){
       const gp = String(a.uid).indexOf("gp") === 0 ? cardIn(sd, Number(String(a.uid).slice(2))) || cardIn(sd, String(a.uid).slice(2)) : null;
       if(gp) return "Activate " + nm(gp);
       if(a.from === "hand") return "Use " + nm(c) + "'s ability from your hand";   /* its cost may discard ANOTHER card (Rally): the call does not say which */
-      return (c && c.power != null ? "Swing " : "Activate ") + nm(c);
+      const at = a.target && a.target !== "hero" ? cardIn(g.sides[1 - seat], a.target) : null;
+      return (c && c.power != null ? "Swing " : "Activate ") + nm(c) + (at ? " at " + nm(at) : "");
     }
     case "defend": return "Block with " + nm(c);
     case "arsenal": return a.uid != null ? "Put " + nm(c) + " face down in your arsenal" : "Leave your arsenal empty";

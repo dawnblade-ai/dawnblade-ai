@@ -30,11 +30,14 @@ test("damage from something else is its own act, and never hangs on an attack th
   const s = say(say(null, play(0, "Snatch")), {kind: "hit", side: 0, dmg: 1, source: "Runechant"});
   assert.equal(s.act.line, "Runechant"); assert.equal(s.act.seat, 1); assert.deepEqual(s.atk.out, []);
 });
-test("a pitch, a block, a face-down card and a turn leave the last play said; the end of the game clears it; no state is written in place", () => {
+test("a pitch, a block and a face-down card leave the last play said; the next turn (J292) and the end of the game clear it; no state is written in place", () => {
   const s = say(null, play(0, "Snatch")), was = JSON.stringify(s);
-  for(const k of ["pitch", "block", "note", "arsenal", "turn", "draw", "goagain"]) assert.equal(say(s, {kind: k, seat: 1, slab: {label: "KAYO · ARSENAL", line: "A CARD, FACE DOWN", seat: 1}}), s, k);
+  for(const k of ["pitch", "block", "note", "arsenal", "draw", "goagain"]) assert.equal(say(s, {kind: k, seat: 1, slab: {label: "KAYO · ARSENAL", line: "A CARD, FACE DOWN", seat: 1}}), s, k);
   say(s, {kind: "hit", side: 1, dmg: 4, source: "Snatch"}); assert.equal(JSON.stringify(s), was);
   assert.equal(L.fold(s, {kind: "ko"}, null, name).act, null);
+  /* J292: a blocked swing of turn 1 stood over "YOUR MOVE" all through the player's turn 2 */
+  assert.deepEqual(L.fold(s, {kind: "turn", seat: 1}, null, name), L.EMPTY, "the turn's banner takes it away, and the attack with it");
+  assert.equal(say(L.fold(s, {kind: "turn", seat: 1}, null, name), {kind: "tell", seat: 1, src: {name: "Snatch"}, line: {sub: "Snatch"}, slab: {label: "KAYO · NO DAMAGE", line: "SNATCH BLOCKED", seat: 1}}).act, null, "a late result finds nothing to hang on");
 });
 test("an effect on its own reads like a play: who, the card, what it did", () => {
   const fx = (label, line, head) => say(null, {kind: "effect", seat: 1, line: {head}, slab: {label, line, seat: 1, fx: true}}).act;
