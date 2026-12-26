@@ -418,10 +418,28 @@ order: "You can choose the order on this stuff it is pretty trivial whatever is 
 | A1 | the count, the Stats and Cards tabs; the Review and the Coach leave everything but the tutorial | the numbers, and no more grading | opus · high |
 | A2 | the replay: the real table fed from the record | watch any game again, play on from any choice | opus · high |
 | A3 + A4 | highlights with Watch; the last 30 games kept (one thread if A3 ships early) | the moments worth seeing, and last week's loss | opus · medium |
-| B4b | a ranked table plays to the clock (HANDOFF 212, archived) | per `docs/MULTIPLAYER.md` | opus · high |
+| B4b ✅ | a ranked table plays to the clock: shipped in v9.32, before A1 | per `docs/MULTIPLAYER.md` | opus · high |
+| B4c | the ranked line: the redial, the second pipe and the kept game at a ranked table | a ranked game survives a phone call | opus · high |
 | A5 | who gave each bonus (a wire change), then your numbers over many games | "which of my cards do the work" | opus · high |
 | A6 | a replay as a link; Look back after a friend's game | show somebody that turn | opus · high |
-| → | B6, open tables, and on as `docs/MULTIPLAYER.md` 6 says | | |
+| → | PART 11 | | |
+
+## PART 11 — THE TWO DOORS: RANKED AND PUB (user, 2026-12-26; the same planning thread)
+
+RULING (user): "For the multiplayer execution. Two game modes ranked or pub. Ranked then has draft or tournament. Pub has create or join and create has as many
+options as we can think of including draft and tournament." Then: "add this to the queue for the next thread". The design: `docs/MULTIPLAYER.md` 4.0 and 4.2, mock
+`mockups/mp-4-doors.html`. After A6, one release each; section 6 there is the reference. None opens multiplayer to the public.
+
+| # | step | what the player gets | model · effort |
+|---|---|---|---|
+| B6a | one rule sheet for a table, agreed in the lobby and kept in the record | a friends' table by its own rules | opus · high |
+| B6b | the two doors; the Pub's Create and Join; waiting never stops play | one person online has a good evening | opus · high |
+| B6c | another round between two phones: best of 3, winner stays, open hands, take back a move | an evening, not one game | opus · high |
+| LB | look-back over B1 to B6 | | opus · medium |
+| B7 + B8 | the draft, its board, practice draft; Draft joins Create | a draft with friends, or alone | opus · high, then medium |
+| B9 | seasons; Ranked becomes the draft | the Ranked door is whole | opus · high |
+| B10 + B11 | tournaments of 4 and 8 behind both doors | the shape is whole | opus · high, then medium |
+| B12 | every mode on two phones, both engines, then the launch list | ready for the user's word | opus · medium |
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
@@ -489,3 +507,5 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-26 (CEO, B4 ✅ v9.31): the judge's clock. A phone that goes quiet in a ranked game has two minutes of silence for the whole game, then it loses; a cut line costs nobody the game; when two phones tell two stories the server replays both. CEO defaults, the user may overrule: 2:00 at ranked tables between two phones (the older 7:30 stays where the server referees every move); a phone that answers is given time and is not charged for it; two appeals a seat. NOW: B4b, the ranked table plays to the rope and the minutes, opus · high; then B6, open tables.
 
 2026-12-26 (CEO, planning thread, design only, no release): PART 10, after the game. CEO defaults, the user may overrule: the Review leaves the tutorial too; five stats, both sides; their hand is hidden in a replay until you switch it on; the last 30 games are kept; recommended boards stay. NOW: A1, before the ranked clock.
+
+2026-12-26 (CEO, the same planning thread, design only): PART 11, Ranked and Pub. CEO defaults, the user may overrule: Ranked has no options; games with changed life, a head start or open hands go in the history and earn nothing; every rule that is not Standard is shown before you sit down; a friend's link is a Pub table only the link opens; watching a game comes last. B4c takes the place of B4b, which shipped in v9.32.
