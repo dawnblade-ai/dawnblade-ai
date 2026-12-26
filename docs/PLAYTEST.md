@@ -132,6 +132,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - **The Coach speaks in the Tutorial only** (v9.33, the user's ruling): no Coach in a practice match, no `&coach=1`, no grades or "best move" after a game. Look back shows facts. Please do not ask for advice there; a number that is WRONG is a real bug (say the seed, the turn and the count you make).
 - **Look back's rules of counting (v9.33).** "Damage sent" is everything aimed at the other hero, so sent = got through + blocked + prevented + what was past 0 life. A bonus counts for the attack it was added to, and the card that gave it shows a dash: that is not a missing number. Weapons, tokens and gear use up no cards. "Damage left in the deck" is printed power, without bonuses. Life a hero paid or lost to their own Blood Debt is nobody's damage.
 - Look back needs the game's own moves, so it is there after games against the computer and tutorials, not yet after a friend's game.
+- "Click" instead of "Tap" follows the pointer, not the size of the window: a page with a mouse says click, a phone says tap (`ui/boot.js`). To see a phone's words in a script, open the page with `hasTouch: true, isMobile: true` (J273).
 - Inbox reports whose source is `playtester` are the workflow's own, not a player's.
 - Briar's deck costs 0 throughout, so her tutorial never shows the "Paying" tip.
 
