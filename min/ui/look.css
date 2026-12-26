@@ -48,6 +48,7 @@
 .stage.fl .lk-turn li b,.stage.fl .lk-c b{display:block;font:600 14px/17px var(--f-text)}
 .stage.fl .lk-turn li small,.stage.fl .lk-c small{display:block;font:500 12px/16px var(--f-text);color:var(--ink-1)}
 .stage.fl .lk-go{width:100%;margin-top:12px}
+.stage.fl .lk-two{display:flex;gap:8px}.stage.fl .lk-two .lk-go{flex:1;min-width:0;padding:0 6px}
 .stage.fl .lk-tried{margin:10px 0 0;padding:8px 10px;border-radius:10px;font:var(--t-small);font-size:14px;line-height:19px;color:var(--ink-0);background:rgba(79,216,164,.08);box-shadow:inset 0 0 0 1px var(--you-lo)}
 .stage.fl .lk-tried .k{display:block;color:var(--you)}
 
@@ -64,7 +65,7 @@
 .stage.fl .lk-c .lk-bar{display:flex;gap:2px;height:8px;margin-top:4px}
 .stage.fl .lk-c .lk-bar i{display:block;border-radius:0 3px 3px 0}
 .stage.fl .lk-c .val{font:800 24px/24px var(--f-display);text-align:right;font-variant-numeric:tabular-nums}
-.stage.fl .lk-tabs{flex:none;position:relative;display:grid;grid-template-columns:56px repeat(2,1fr);gap:6px;padding:8px 10px 10px;background:var(--tray);box-shadow:0 var(--safe-b) 0 var(--tray),0 -1px 0 var(--rail)}
+.stage.fl .lk-tabs{flex:none;position:relative;display:grid;grid-template-columns:56px;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:8px 10px 10px;background:var(--tray);box-shadow:0 var(--safe-b) 0 var(--tray),0 -1px 0 var(--rail)}
 .stage.fl .lk-tabs button{height:48px;border-radius:10px;font:600 14px/1 var(--f-text);color:var(--ink-1)}
 .stage.fl .lk-tabs .on{background:var(--mat-3);color:var(--ink-0);box-shadow:inset 0 2px 0 var(--brass)}
 .stage.fl .lk-tabs .bk{background:var(--mat-2);font-size:24px}
