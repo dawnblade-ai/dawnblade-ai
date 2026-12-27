@@ -112,7 +112,7 @@ test("open hands: each phone shows the other's true hand, no copy of the game le
   const clash = (X, c) => X.s.session().log().slice(-12).some(m => m.action && m.action.rv && m.action.rv.some(r => r.card && r.card.name === c.name));
   try {
     let withArs = 0; const same = async () => { for(const [X, Y] of [[A, B], [B, A]]) await until(() => JSON.stringify(seen(X)) === JSON.stringify([hand(Y), ars(Y)]), () => JSON.stringify([seen(X), hand(Y), ars(Y)])); };
-    for(let i = 0; i < 60 && !A.s.state().over; i++){ await play(A, B, 1); await same(); withArs += A.s.open().ars.length + B.s.open().ars.length; if(i === 20){ Peer.cut(); await until(() => A.s.link() !== "connected", "cut"); } }
+    for(let i = 0; (i < 60 || (!withArs && i < 500)) && !A.s.state().over; i++){ await play(A, B, 1); await same(); withArs += A.s.open().ars.length + B.s.open().ars.length; if(i === 20){ Peer.cut(); await until(() => A.s.link() !== "connected", "cut"); } }
     assert.ok(withArs > 0, "an arsenal was shown too"); for(const [X, y] of [[A, 1], [B, 0]]) { assert.ok(!JSON.stringify([X.s.state(), X.s.view()]).includes("\"open-"), "nothing of the word is in the game"); assert.ok(X.s.view().sides[y].hand.every(c => c.hidden || c._kh || clash(X, c)), "the rules read what they ever read"); } assert.ok(A.s.open().hand.every(c => c.img !== undefined && /^open-/.test(c.uid)));
     const secrets = [A, B].map(X => FR.read(X.env).deckSeed); assert.ok(secrets.every(s => typeof s === "string" && s.length > 8)); const text = JSON.stringify(out); assert.ok(out.some(m => m.ch === "open")); if(!A.s.state().over) secrets.forEach(s => assert.ok(!text.includes(s), "a deck seed was said")); clean(A, B);
   } finally { A.s.dispose(); B.s.dispose(); }
