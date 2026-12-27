@@ -98,7 +98,7 @@ test("two phones play a table by its own rules to the end, through a cut line an
     await play(A, B, 12); Peer.cut(); await play(A, B, 6);
     const was = {seq: A.s.session().seq(), hash: A.s.session().hash()}; A.s.dispose(); B.s.dispose(); await Promise.all([A.open({resume: true}), B.open({resume: true})]); await until(() => level(A, B), "back");
     assert.deepEqual({seq: B.s.session().seq(), hash: B.s.session().hash()}, was); for(const x of [A, B]){ assert.deepEqual(x.s.rules(), rules); assert.equal(x.s.session().clock().of.match, 1500); }
-    for(let i = 0; i < 400 && !A.s.state().over; i++) await play(A, B, 1); assert.ok(A.s.state().over); await until(() => A.s.audit() && B.s.audit(), "audited"); assert.ok(A.s.audit().ok && B.s.audit().ok, JSON.stringify(A.s.audit()));
+    for(let i = 0; i < 4000 && !A.s.state().over; i++) await play(A, B, 1); /* the deal is chance: a long game takes over 400 moves */ assert.ok(A.s.state().over); await until(() => A.s.audit() && B.s.audit(), "audited"); assert.ok(A.s.audit().ok && B.s.audit().ok, JSON.stringify(A.s.audit()));
     const st = B.s.story(); assert.ok(st, "the friend's phone has the game's story"); assert.deepEqual(st.start.sides.map(s => s.hp), [10, 15], "Look back counts from the life the table gave");
     assert.deepEqual(A.s.events().concat(B.s.events()).filter(e => /refused|fault|desync|diverged/.test(e.t)), []);
     const g = CP.gameOf(A.s, A.s.state().over, null, 5); assert.equal(g.house, 1); assert.equal(g.kind, "friend");
