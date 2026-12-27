@@ -259,7 +259,8 @@ const INIT_PHONES = () => {
   }
   window.__dawnPeer = Peer;
   /* and no server behind it: the host's second pipe (engine/pipe.js) would open a real socket. tools/ui-link-drive.js --pipe drives that one */
-  if(!window.__dawnServerTransport) window.__dawnServerTransport = { post: () => Promise.reject(Object.assign(new Error("off"), { why: "unavailable" })), subscribe: () => () => {} };
+  /* `hall`: the Pub's list is open since v9.53 and is entered at the doors; here nobody is in it */
+  if(!window.__dawnServerTransport) window.__dawnServerTransport = { post: () => Promise.reject(Object.assign(new Error("off"), { why: "unavailable" })), subscribe: () => () => {}, hall: (t, sync, st) => { setTimeout(() => { st("joined"); sync({}); }, 0); return { track(){}, untrack(){}, close(){}, door: () => ({ send(){}, close(){} }) }; } };
 };
 const openPhonePage = (pw, browser, engine, vp, url, errors) => D.openPage(pw, browser, engine, vp, url, errors, ART, INIT_PHONES);
 
@@ -319,7 +320,7 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
 const SRV_SHIM = () => {
   try { if(!localStorage.getItem("dawnblade.crescendo.last")) localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: "iyslander", foe: "viserai" })); } catch(e){}
   window.__sent = [];
-  window.__dawnServerTransport = {
+  window.__dawnServerTransport = { hall: (t, sync, st) => { setTimeout(() => { st("joined"); sync({}); }, 0); return { track(){}, untrack(){}, close(){}, door: () => ({ send(){}, close(){} }) }; },
     post: env => { try { window.__sent.push(JSON.parse(JSON.stringify(env))); } catch(e){} return window.__srvPost("PAGE", JSON.stringify(env)).then(t => JSON.parse(t)); },
     subscribe: (topic, fn, onState) => { window.__srvSubs = window.__srvSubs || {}; window.__srvN = (window.__srvN || 0) + 1; const id = window.__srvN; window.__srvSubs[id] = { fn, onState }; window.__srvSub("PAGE", topic, id);
       return () => { delete window.__srvSubs[id]; window.__srvUnsub(id); }; } };

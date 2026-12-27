@@ -15763,6 +15763,9 @@ phone's story and must wait as long as an honest sleeper could need.
   Run `ui-sync`, `sync` and `wire` beside a new module's own file, before the long gate. It is `chooseFor` now.
 - **A drill that counts everybody's messages measures the machine.** "Strangers are not answered" counted all traffic and allowed 20; the honest guest's own knocks reached it once under the full gate
   (8 idle, 18 beside twelve busy processes, 0 of them to a stranger in 120 floods). It asks now to whom each word was addressed, and allows none.
+- **A switch turned on for everybody turns it on in every drive too.** With the Pub's list open by default, three legs of `ui-flow-drive` threw `tr.hall is not a function`: their stand-in server was older than the list.
+  The page itself cannot get there (the list shows only while the server is on). After flipping a default, run the drives that do not name it, not only its own.
+- **A fix for the narrowest phone names its width.** J356's rule asked for a low screen alone and shrank the code at 375x548, where it fitted; only the comparison with the mock-up said so.
 
 ## v9.53: the Pub opens, and a password (2026-12-27, `engine/pub.js`, `test/pub.test.js`, `tools/ui-pub-drive.js` "password")
 
