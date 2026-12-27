@@ -65,7 +65,7 @@ function passWords(env, g, a, line){
 /* the record's deal, before any action: the whole table (names, art, cards), or its state alone */
 function table(rec, env){
   env = env || root;
-  return env.DawnUISession.deal({hero: rec.hero, foe: rec.foe, seed: String(rec.seed), first: rec.first === 1 ? 1 : 0, askPitch: rec.askPitch === true, board: rec.board || null}, env);
+  return env.DawnUISession.deal({hero: rec.hero, foe: rec.foe, seed: String(rec.seed), first: rec.first === 1 ? 1 : 0, askPitch: rec.askPitch === true, board: rec.board || null, wear: rec.wear}, env);
 }
 function dealt(rec, env){ return table(rec, env).state; }
 /* the record's move `i`, made from state `g`: a real choice when the move was the player's, no cost was being paid and more than one was legal.

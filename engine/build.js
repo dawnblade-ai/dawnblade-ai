@@ -131,11 +131,19 @@ function applyPick(list, sel, i){
 
    The sort is unchanged and still correct with bows in it: `power||0`
    ranks a printed sword above a powerless bow when a hero owns both, and
-   picks the bow when it is the only two-hander on offer. */
-function defaultPicks(list){
+   picks the bow when it is the only two-hander on offer.
+
+   ---- A PIECE THAT IS ONLY ARCANE BARRIER GOES ON LAST (J305, a player, v9.43) ----
+
+   "Somehow ended up with nullrune gloves here": Gravy, against a sword. His own Washed Up Wave and the Nullrune Gloves both
+   print 0 defence, and the tie went to whichever the list named first. A piece whose whole text is Arcane Barrier does
+   nothing against most of the field, so at EQUAL defence any other piece is worn before it. Over all 17 lists that moves this one slot.
+   `old` is the rule as it was: a game kept, sent or reported before v9.43 is laid out again with the gear it was played in. */
+const onlyBarrier = c => /^arcane barrier \d+$/i.test(String((c && c.tx) || "").trim());
+function defaultPicks(list, old){
   let sel = [];
   ARMOR_Z.forEach(z=>{
-    const best = list.filter(x=>x.s.z===z).sort((a,b)=>(b.c.def||0)-(a.c.def||0))[0];
+    const best = list.filter(x=>x.s.z===z).sort((a,b)=>(b.c.def||0)-(a.c.def||0) || (old ? 0 : onlyBarrier(a.c)-onlyBarrier(b.c)))[0];
     if(best) sel = applyPick(list, sel, best.i);
   });
   const twoH = list.filter(x=>x.s.z==="2h").sort((a,b)=>(b.c.power||0)-(a.c.power||0))[0];
@@ -1101,10 +1109,10 @@ function buildSideDefault(h, d, db, rng, ctr){
    body, because a board of `{}` is NOT a default: `buildSide` reads a
    missing `gearIdx` as EVERY printed piece, which is v2.41's eight-gear
    bug (Azalea in all eight pieces where the slot rules allow about five). */
-function defaultBoard(h, d, db){
+function defaultBoard(h, d, db, old){
   const saSet = (h.code||"").slice(0,3) || null;
   const slots = gearSlots(d.gear.map(e => resolveEntry(db, e, saSet)));
-  return {gearIdx: defaultPicks(slots)};
+  return {gearIdx: defaultPicks(slots, old)};
 }
 
 /* A SAVED OR SENT BOARD, MADE LEGAL (v7.32; tester report J7, "we may have lost the ability to side board"). play.html wore the

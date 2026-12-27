@@ -152,10 +152,11 @@ const db=openDb(env);
 const heroes=Object.fromEntries(env.HEROES.map(h=>[h.k,h]));
 const decks=Object.fromEntries(env.HEROES.filter(h=> env.DECKS[h.k]).map(h=>[h.k,env.DawnGame.parseDeck(env.DECKS[h.k])]));
 const board=pick.board?env.DawnBuild.boardFor(heroes[pick.hero],decks[pick.hero],db,pick.board):null;
+
+const own=k=> env.DawnBuild.defaultBoard(heroes[k],decks[k],db,pick.wear !==2);
 const m=env.DawnBuild.buildMatch({
 heroes:[pick.hero,pick.foe],
-boards:[board||env.DawnBuild.defaultBoard(heroes[pick.hero],decks[pick.hero],db),
-env.DawnBuild.defaultBoard(heroes[pick.foe],decks[pick.foe],db)],
+boards:[board||own(pick.hero),own(pick.foe)],
 first:pick.first,seed:pick.seed
 },{db,heroes,decks});
 preloadArt(env,db,m.builds,m.heroKeys);
@@ -677,6 +678,7 @@ else if(opts&&(opts.first===0||opts.first===1))pick.first=opts.first;
 
 
 pick.board=res?res.board||null:q0.loadout==="default"?null:savedBoard(env,pick.hero,pick.foe,pick.first);
+pick.wear=res?res.wear:2;
 const dealt=deal(pick,env);
 if(!apart)writeLast({hero:pick.hero,foe:pick.foe});
 const subs=new Set(),steps=new Set(),evs=new Set(),events=[];
@@ -750,7 +752,7 @@ suggest:()=> env.DawnSparring.act(local.state(),seat,{search:true}),
 
 events:()=> events.slice(),
 
-replay:()=>({hero:pick.hero,foe:pick.foe,seed:pick.seed,first:pick.first,askPitch:!!pick.askPitch,board:dealt.board||null,...(timer?{clock:{...timer.opts}}:res&&res.clock?{clock:res.clock}:{}),actions:actions.map(x=> entryOf(x.s,x.a,x))}),
+replay:()=>({hero:pick.hero,foe:pick.foe,seed:pick.seed,first:pick.first,askPitch:!!pick.askPitch,board:dealt.board||null,...(pick.wear===2?{wear:2}:null),...(timer?{clock:{...timer.opts}}:res&&res.clock?{clock:res.clock}:{}),actions:actions.map(x=> entryOf(x.s,x.a,x))}),
 onEvent:fn=>{evs.add(fn);return()=> evs.delete(fn);},
 
 resumed:!!res,

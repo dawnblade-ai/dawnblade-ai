@@ -60,14 +60,14 @@ const CANDIDATES = {
    level or behind is not here, and some was well behind: arcane gear cost Arakni 8 of 40 and Dash 11 of 40 against Iyslander,
    Gravy 7 of 40 against Viserai. `keep` below decides, on seeds the screen never saw. */
 const NULL3 = ["Nullrune Gloves", "Nullrune Hood", "Nullrune Robe"], BRAVO4 = ["Enclosed Firemind", "Nullrune Boots", "Nullrune Gloves", "Nullrune Robe"],
-  LYATH3 = ["Arcane Lantern", "Nullrune Hood", "Nullrune Robe"], ENIGMA3 = ["Nullrune Hood", "Nullrune Robe", "Silent Stilettos"], GRAVY2 = ["Nullrune Robe", "Scuttle Toes"];
+  LYATH3 = ["Arcane Lantern", "Nullrune Hood", "Nullrune Robe"], ENIGMA3 = ["Nullrune Hood", "Nullrune Robe", "Silent Stilettos"], GRAVY3 = ["Nullrune Gloves", "Nullrune Robe", "Scuttle Toes"];
 const MATCHUPS = [
   ["bravo", "blaze", BRAVO4], ["bravo", "iyslander", BRAVO4],
   ["kayo", "blaze", NULL3], ["kayo", "iyslander", NULL3],
   ["dorinthea", "blaze", NULL3], ["dorinthea", "iyslander", NULL3], ["dorinthea", "viserai", NULL3],
   ["lyath", "blaze", LYATH3], ["lyath", "iyslander", LYATH3],
   ["enigma", "blaze", ENIGMA3], ["enigma", "iyslander", ENIGMA3],
-  ["gravy", "blaze", GRAVY2], ["gravy", "iyslander", GRAVY2],
+  ["gravy", "blaze", GRAVY3], ["gravy", "iyslander", GRAVY3],
   ["iyslander", "blaze", ["Aetherstorm Wellingtons", "Nullrune Gloves", "Nullrune Hood"]], ["blaze", "iyslander", ["Aetherstorm Wellingtons"]],
   ["prism", "blaze", ["Silent Stilettos"]], ["prism", "iyslander", ["Silent Stilettos"]], ["prism", "viserai", ["Silent Stilettos"]],
   ["fai", "viserai", ["Mask of the Swarming Claw", "Double Cross Strap"]],

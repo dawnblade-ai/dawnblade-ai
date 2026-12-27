@@ -1,5 +1,6 @@
 ## v9.43 — The middle of a big screen
 
+- **Gravy Bones wears his own Washed Up Wave** and not the Nullrune Gloves, unless you choose otherwise in the sideboard. Both defend for 0, and the game had picked the gloves because they stood first in the list. Asked by a player on an iPhone (J305). The gloves are still recommended where they were measured to help. Games you kept or sent before this version replay with the gloves they were played with.
 - **On a computer or a wide tablet the attack, its defenders and "HIT FOR" stand together in the middle.** The attack stood at the left edge of the screen and what it hit for at the right edge. Found by Gemini (J301).
 - **Your weapon and equipment stay in the middle when your hand is empty.** They used to jump to the left edge. Your action points stand in the same column now.
 - **The Sharp computer goes for the win.** When Prism had 3 life or less, it sometimes still spent a big attack on one of her auras. Now it attacks her. Found by Gemini (J303). In 640 test games it won about as often as before.

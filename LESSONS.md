@@ -15711,10 +15711,12 @@ phone's story and must wait as long as an honest sleeper could need.
 - **The two phones are each other's drill:** the same game counted from both chairs must agree, and so must the whole game. It found in minutes that a card laid face down had been called "spent as a cost".
 - **A list of what is missing is not a place.** The view's `unseen` names the cards nobody has placed; a search over "every zone" found them there and took them for shown.
 
-## v9.43: the middle of a wide window, and an aura at the end of the game (J301, J303, 2026-12-27)
+## v9.43: the middle of a wide window, and an aura at the end of the game, and a default in the record (J301, J303, J305, 2026-12-27)
 
 - **`--vw` is set only on a framed page (`?w=&h=`).** A rule that used it in `ui/wide.css` was thrown away as invalid on a real desktop, and with it the whole gutter: everything fell to the left edge. In the page itself use `50vw`; look at the plain page, not only at the frame.
 - **A drive that asks "does it fit" does not ask "does it belong together".** Attack and result stood 1148 px apart at 1280 and every check passed. `tools/ui-replay-drive.js` now holds the width of the pair, and that the hand and gear stand in the middle.
+- **A default is part of every kept game (J305).** "No board chosen" is stored as null, so a new default would have replayed every old Gravy game in other gloves: running saves, the shelf, links, reports. The record now says `wear: 2`; without it `session.deal` picks as before (`build.defaultPicks(list, old)`). Any later change of a default needs the next number.
+- **A list of extras over a default moves when the default does.** Gravy's recommended boards named the Robe and the Toes and leaned on the gloves being there already. Name every piece that was measured.
 - **`:first-child` lost to a longer selector.** The gear strip's own left margin (`.handrow .cd.hand.xr.first`) beat the centring rule, but only when the hand was empty: a state no drive visited on a wide window.
 - **A price for next turn is wrong when there is no next turn.** An aura is worth 7 because it works again each turn; at 3 life or less that no longer holds (`LA.spLow`). Paired seeds showed it in 320 games per arm, because only the games that change can differ.
 - **Two threads were started from one handoff, and both built the same feature.** Before building and before every push, `git fetch origin main findings/queue`: a release you did not make means another thread is at work. Ask it, split the work, and let one thread at a time push main.

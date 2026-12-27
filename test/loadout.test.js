@@ -100,6 +100,7 @@ test("openLocal reads the board this phone saved for the hero; the Daily wears t
   assert.strictEqual(s.state().sides[0].gear.length, 0, "no equipment, as saved");
   s.dispose && s.dispose();
   const dflt = S.openLocal({ query: { hero: "kayo", foe: "viserai", seed: "4", pace: "0", loadout: "default" } }, e2);
+  assert.strictEqual(dflt.replay().wear, 2, "a new game says that it was dressed as v9.43 does (J305)");
   assert.strictEqual(dflt.replay().board, null, "loadout=default (a drive's door) wears the default board");
   assert.ok(dflt.state().sides[0].gear.length > 0);
   dflt.dispose && dflt.dispose();

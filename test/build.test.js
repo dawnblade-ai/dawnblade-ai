@@ -77,6 +77,12 @@ test("defaultPicks equips a LEGAL loadout for every hero", {skip}, () => {
   assert.deepEqual(bad, [], "an illegal default loadout — this is the v2.41 eight-gear bug");
 });
 
+test("at equal defence a piece that is only Arcane Barrier is worn last (J305): over every list that moves one slot", {skip}, () => {
+  const names = (h, old) => { const l = slotsOf(h); return B.defaultPicks(l, old).map(i => l.find(x => x.i === i).c.name); }, moved = [];
+  for(const h of heroes()){ const was = names(h, true), now = names(h); was.filter(n => !now.includes(n)).forEach(n => moved.push(h.k + " -" + n)); now.filter(n => !was.includes(n)).forEach(n => moved.push(h.k + " +" + n)); }
+  assert.deepEqual(moved, ["gravy -Nullrune Gloves", "gravy +Washed Up Wave"]);
+});
+
 test("defaultPicks never equips a hero's whole gear pool when that is illegal", {skip}, () => {
   /* The actual v2.41 shape: `{}` was passed for the opponent's loadout, so
      it wore everything printed. Pin that "everything" really is illegal

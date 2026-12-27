@@ -65,7 +65,7 @@ return S&&S.wallOf&&sd&&S.wallOf(sd)> 0?"Don't block any more":"Don't block";
 
 function table(rec,env){
 env=env||root;
-return env.DawnUISession.deal({hero:rec.hero,foe:rec.foe,seed:String(rec.seed),first:rec.first===1?1:0,askPitch:rec.askPitch===true,board:rec.board||null},env);
+return env.DawnUISession.deal({hero:rec.hero,foe:rec.foe,seed:String(rec.seed),first:rec.first===1?1:0,askPitch:rec.askPitch===true,board:rec.board||null,wear:rec.wear},env);
 }
 function dealt(rec,env){return table(rec,env).state;}
 

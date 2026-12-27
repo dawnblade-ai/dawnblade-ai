@@ -22,6 +22,14 @@ test("a real game comes back the same, with its count, in under 2,000 characters
     assert.ok(url.length < 2000, url.length + " characters"); assert.equal(code[0], "1"); assert.match(code, /[0-9a-z]{4}$/); assert.deepEqual(json(x.rec), json(rec)); assert.deepEqual([x.res.turn, x.res.life, x.steady, x.spot], [ENDS[i].turn, ENDS[i].life, i === 0, null]);
   }
 });
+test("a game from before v9.43 is laid out in the gear it was played in, a new one in today's, on both seats and through a link (J305)", async () => {
+  const arms = (rec, s) => S.deal(rec, env).state.sides[s].gear.map(c => c.name).filter(n => /Nullrune Gloves|Washed Up Wave/.test(n)).join(), d = {seed: "w", first: 0, askPitch: false, board: null};
+  for(const [hero, foe, s] of [["gravy", "dorinthea", 0], ["dorinthea", "gravy", 1]]){ assert.equal(arms({...d, hero, foe}, s), "Nullrune Gloves"); assert.equal(arms({...d, hero, foe, wear: 2}, s), "Washed Up Wave"); }
+  for(const wear of [undefined, 2]){ const rec = {...d, hero: "gravy", foe: "dorinthea", wear, actions: []}; let g = AG.dealt(rec, env);
+    assert.equal(g.sides[0].gear.some(c => c.name === "Washed Up Wave"), wear === 2, "Look back's own deal");
+    while(!g.over){ const s = J.waitingOn(g), a = SP.act(g, s, {search: false}); rec.actions.push({s, a}); g = J.reduce(g, a, s).state; }
+    const x = X.read(await X.pack(rec, T.count(rec, env), {}, env), env); assert.ok(!x.why, x.why); assert.equal(x.rec.wear, wear); }
+});
 test("a phone without CompressionStream sends a longer link, and it opens", async () => {
   const code = await X.pack(RECS[0], ENDS[0], {}, {...env, CompressionStream: undefined}); assert.equal(code[0], "0"); assert.deepEqual(json(X.read(code, env).rec), json(RECS[0]));
 });
@@ -29,7 +37,7 @@ test("only the deal, the board, the moves and the end are in it, whatever the re
   const board = {gearIdx: [0, 1], cuts: {}, note: "SECRET-note"};
   const rec = {...RECS[0], board, deckSeed: "SECRET-deck", deckSeeds: ["SECRET-a"], key: "SECRET-key", names: ["SECRET-name"], clock: {rope: 75}, code: "SECRET-code", actions: RECS[0].actions.map(x => ({...x, n: 777123, d: 1, sig: "SECRET-sig"}))};
   const o = inside(await X.pack(rec, {...ENDS[0], who: "SECRET-who"}, {steady: true, me: "SECRET-me"}, env));
-  assert.deepEqual(Object.keys(o).sort(), ["a", "b", "e", "f", "g", "h", "k", "m", "q", "s", "v", "y"]); assert.deepEqual(Object.keys(o.b).sort(), ["cuts", "gearIdx"]); assert.doesNotMatch(JSON.stringify(o), /SECRET|777123/);
+  assert.deepEqual(Object.keys(o).sort(), ["a", "b", "e", "f", "g", "h", "k", "m", "q", "s", "v", "w", "y"]); assert.deepEqual(Object.keys(o.b).sort(), ["cuts", "gearIdx"]); assert.doesNotMatch(JSON.stringify(o), /SECRET|777123/);
 });
 test("a link cut short, or with one character changed, is refused; what a messenger hangs on the end is not", async () => {
   const code = await X.pack(RECS[0], ENDS[0], {}, env), spot = ".2.10.30";

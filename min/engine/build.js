@@ -132,10 +132,18 @@ return[...out,i];
 
 
 
-function defaultPicks(list){
+
+
+
+
+
+
+
+const onlyBarrier=c=> /^arcane barrier \d+$/i.test(String((c&&c.tx)||"").trim());
+function defaultPicks(list,old){
 let sel=[];
 ARMOR_Z.forEach(z=>{
-const best=list.filter(x=>x.s.z===z).sort((a,b)=>(b.c.def||0)-(a.c.def||0))[0];
+const best=list.filter(x=>x.s.z===z).sort((a,b)=>(b.c.def||0)-(a.c.def||0)||(old?0:onlyBarrier(a.c)-onlyBarrier(b.c)))[0];
 if(best)sel=applyPick(list,sel,best.i);
 });
 const twoH=list.filter(x=>x.s.z==="2h").sort((a,b)=>(b.c.power||0)-(a.c.power||0))[0];
@@ -1101,10 +1109,10 @@ return buildSide(h,d,db,defaultBoard(h,d,db),rng,ctr);
 
 
 
-function defaultBoard(h,d,db){
+function defaultBoard(h,d,db,old){
 const saSet=(h.code||"").slice(0,3)||null;
 const slots=gearSlots(d.gear.map(e=> resolveEntry(db,e,saSet)));
-return{gearIdx:defaultPicks(slots)};
+return{gearIdx:defaultPicks(slots,old)};
 }
 
 

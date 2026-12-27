@@ -152,10 +152,11 @@ function deal(pick, env){
   const heroes = Object.fromEntries(env.HEROES.map(h => [h.k, h]));
   const decks = Object.fromEntries(env.HEROES.filter(h => env.DECKS[h.k]).map(h => [h.k, env.DawnGame.parseDeck(env.DECKS[h.k])]));
   const board = pick.board ? env.DawnBuild.boardFor(heroes[pick.hero], decks[pick.hero], db, pick.board) : null;
+  /* `wear` 2: the default gear as v9.43 picks it (J305). A record without it was played in the older default, and is laid out in that */
+  const own = k => env.DawnBuild.defaultBoard(heroes[k], decks[k], db, pick.wear !== 2);
   const m = env.DawnBuild.buildMatch({
     heroes: [pick.hero, pick.foe],
-    boards: [board || env.DawnBuild.defaultBoard(heroes[pick.hero], decks[pick.hero], db),
-             env.DawnBuild.defaultBoard(heroes[pick.foe], decks[pick.foe], db)],
+    boards: [board || own(pick.hero), own(pick.foe)],
     first: pick.first, seed: pick.seed
   }, {db, heroes, decks});
   preloadArt(env, db, m.builds, m.heroKeys);
@@ -677,6 +678,7 @@ function openLocal(opts, env){
   /* the player's sideboard (J7, M8): the one saved for this matchup in this turn order, else the hero's; `loadout=default` wears the
      default (a drive's way; the Daily wears the player's own board since M8, J8's ruling). A resumed game wears the board it was dealt. */
   pick.board = res ? res.board || null : q0.loadout === "default" ? null : savedBoard(env, pick.hero, pick.foe, pick.first);
+  pick.wear = res ? res.wear : 2;
   const dealt = deal(pick, env);
   if(!apart) writeLast({hero: pick.hero, foe: pick.foe});
   const subs = new Set(), steps = new Set(), evs = new Set(), events = [];
@@ -750,7 +752,7 @@ function openLocal(opts, env){
     /* refusals, policy refusals and stalls the local session reported (a drill reads these) */
     events: () => events.slice(),
     /* the deal's recipe and every action since: tools/reports.js replays a JUDGE!! report from this (a copy; the session keeps its own) */
-    replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, askPitch: !!pick.askPitch, board: dealt.board || null, ...(timer ? {clock: {...timer.opts}} : res && res.clock ? {clock: res.clock} : {}), actions: actions.map(x => entryOf(x.s, x.a, x))}),
+    replay: () => ({hero: pick.hero, foe: pick.foe, seed: pick.seed, first: pick.first, askPitch: !!pick.askPitch, board: dealt.board || null, ...(pick.wear === 2 ? {wear: 2} : null), ...(timer ? {clock: {...timer.opts}} : res && res.clock ? {clock: res.clock} : {}), actions: actions.map(x => entryOf(x.s, x.a, x))}),
     onEvent: fn => { evs.add(fn); return () => evs.delete(fn); },
     /* THE AUTOSAVE (J57): the table calls this after each step with its ctx; a finished game clears the slot instead */
     resumed: !!res,
