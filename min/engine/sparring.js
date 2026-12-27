@@ -1946,6 +1946,7 @@ blockN:envOf("SPXLA_BN")!==""?+envOf("SPXLA_BN"):4,
 bW:envOf("SPXLA_BW")!==""?+envOf("SPXLA_BW"):1,
 hitDeals:envOf("SPXLA_HD")!==""?+envOf("SPXLA_HD"):2,
 spW:envOf("SPXLA_SPW")!==""?+envOf("SPXLA_SPW"):7,
+spLow:envOf("SPXLA_SPL")!==""?+envOf("SPXLA_SPL"):3,
 gW:envOf("SPXLA_GW")!==""?+envOf("SPXLA_GW"):1,
 stepCap:400,
 budget:envOf("SPXLA_B")!==""?+envOf("SPXLA_B"):300,
@@ -2031,7 +2032,7 @@ const gearLost=(s0,s1)=>{const now=new Set((s1.gear||[]).map(c=> c&&c.uid));retu
 
 
 
-const permVal=b=> PRICED&&PRICED.has(b.uid)?LA.spW:GM.isAlly(b)?Math.max(1,num(b.card,"power")+ num(b.card,"def") / 2):1;
+const permVal=b=> PRICED&&PRICED.has(b.uid)?AURA_W:GM.isAlly(b)?Math.max(1,num(b.card,"power")+ num(b.card,"def") / 2):1;
 
 const madeVal=(other,self)=> other?(other.board||[]).reduce((t,b)=>(b&&b.card&&b.madeBy !=null&&b.madeBy===self)?t + permVal(b):t,0):0;
 function boardVal(sd,other,self){
@@ -2041,11 +2042,14 @@ return mine + madeVal(other,self);
 
 
 
-let PRICED=null;
+
+
+let PRICED=null,AURA_W=7;
 function laEval(n,seat,root,mu){
 const sp=spectraOn(root,seat)?J.spectraOf(root,1 - seat).concat(J.spectraOf(n,1 - seat)):[];
 PRICED=sp.length?new Set(sp):null;
 const me=n.sides[seat],op=n.sides[1 - seat],m0=root.sides[seat],o0=root.sides[1 - seat];
+AURA_W=o0.hp <=LA.spLow?1:LA.spW;
 if(n.over)return{v:n.over.winner===seat?1000:n.over.winner==null?0:-1000,dealt:0,taken:0,cards:0,board:0,made:0,spent:0,over:true};
 const dealt=(o0.hp - op.hp),taken=(m0.hp - me.hp),cards=held(me)- held(op);
 const board=(boardOn(root,seat)?(boardVal(me,op,seat)- boardVal(m0,o0,seat))-(boardVal(op,me,1 - seat)- boardVal(o0,m0,1 - seat)):0)

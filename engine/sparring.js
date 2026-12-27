@@ -1946,6 +1946,7 @@ const LA = {
   bW: envOf("SPXLA_BW") !== "" ? +envOf("SPXLA_BW") : 1,     /* SPXLABOARD: life-points per board point */
   hitDeals: envOf("SPXLA_HD") !== "" ? +envOf("SPXLA_HD") : 2,   /* R31: extra deals a named damage margin must hold on (words only) */
   spW: envOf("SPXLA_SPW") !== "" ? +envOf("SPXLA_SPW") : 7,    /* SPXSPECTRA: board points of a permanent with Spectra */
+  spLow: envOf("SPXLA_SPL") !== "" ? +envOf("SPXLA_SPL") : 3,  /* ... but from this much life down the game is about to end, and the aura is worth 1 again (J303) */
   gW: envOf("SPXLA_GW") !== "" ? +envOf("SPXLA_GW") : 1,     /* SPXLAGEAR: board points per piece of equipment lost */
   stepCap: 400,       /* per rollout */
   budget: envOf("SPXLA_B") !== "" ? +envOf("SPXLA_B") : 300,  /* engine steps per BLOCK decision, all rollouts together; over it, A0 stands */
@@ -2031,7 +2032,7 @@ const gearLost = (s0, s1) => { const now = new Set((s1.gear || []).map(c => c &&
    control (`madeBy`, a debuff — Azalea's Lace hits, Iyslander's Frostbite) is its maker's,
    wherever it sits. Without this, every debuff Azalea landed scored against her (the board
    term counted it as the victim's permanent) — measured: her Sharp 23.67 -> 22.75. */
-const permVal = b => PRICED && PRICED.has(b.uid) ? LA.spW : GM.isAlly(b) ? Math.max(1, num(b.card, "power") + num(b.card, "def") / 2) : 1;
+const permVal = b => PRICED && PRICED.has(b.uid) ? AURA_W : GM.isAlly(b) ? Math.max(1, num(b.card, "power") + num(b.card, "def") / 2) : 1;
 /* what `self` put on the OTHER seat's board (its debuffs there) */
 const madeVal = (other, self) => other ? (other.board || []).reduce((t, b) => (b && b.card && b.madeBy != null && b.madeBy === self) ? t + permVal(b) : t, 0) : 0;
 function boardVal(sd, other, self){
@@ -2040,12 +2041,15 @@ function boardVal(sd, other, self){
 }
 /* WHAT AN AURA THAT CAN BE ATTACKED IS WORTH (J288). At 1, like every other permanent, no line ever gave up an attack for one: it works again
    on every turn of its controller, and the search looks one turn ahead. The other seat's only: a Prism who prices her own so keeps
-   more of them out and wins no more (95 against 98 of 192 for her opponents). By uid, at the root and at the end of the line. */
-let PRICED = null;
+   more of them out and wins no more (95 against 98 of 192 for her opponents). By uid, at the root and at the end of the line.
+   NOT AGAINST A HERO WHO IS NEARLY DEAD (J303, Gemini, v9.43): at 3 life or less Sharp still gave up swings of 6 and 7 for an aura that works
+   for next turn. Measured in 320 games at a Prism, seeds 0-9: MEASURED_HERE */
+let PRICED = null, AURA_W = 7;
 function laEval(n, seat, root, mu){
   const sp = spectraOn(root, seat) ? J.spectraOf(root, 1 - seat).concat(J.spectraOf(n, 1 - seat)) : [];
   PRICED = sp.length ? new Set(sp) : null;
   const me = n.sides[seat], op = n.sides[1 - seat], m0 = root.sides[seat], o0 = root.sides[1 - seat];
+  AURA_W = o0.hp <= LA.spLow ? 1 : LA.spW;
   if(n.over) return {v: n.over.winner === seat ? 1000 : n.over.winner == null ? 0 : -1000, dealt: 0, taken: 0, cards: 0, board: 0, made: 0, spent: 0, over: true};
   const dealt = (o0.hp - op.hp), taken = (m0.hp - me.hp), cards = held(me) - held(op);
   const board = (boardOn(root, seat) ? (boardVal(me, op, seat) - boardVal(m0, o0, seat)) - (boardVal(op, me, 1 - seat) - boardVal(o0, m0, 1 - seat)) : 0)

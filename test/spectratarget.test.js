@@ -44,6 +44,12 @@ test("an aura that is gone counts for more than any other permanent that is gone
   const plain = {card: {...H.card("Spectral Shield", 0), uid: "SH"}, kind: "aura", uid: "SH"}, r = side(g, 1, {board: [plain]});
   assert.equal(SP.laEval(side(g, 1, {board: []}), 0, r).v, SP.LA.bW, "another aura keeps its price"); assert.ok(SP.LA.spW > 2);
 });
+test("against a hero with 3 life or less the aura is worth no more than any other permanent (J303)", {skip}, () => {
+  const at = hp => { const g = table([], FOE, {foe: {hp, hand: [], arsenal: null}}); return SP.laEval(side(g, 1, {board: [FOE[1]]}), 0, g).v; };
+  assert.equal(SP.LA.spLow, 3); assert.equal(at(4), SP.LA.spW * SP.LA.bW, "at 4 it keeps its price"); assert.equal(at(3), SP.LA.bW); assert.equal(at(1), SP.LA.bW);
+  /* the price is the root's: a line that BRINGS her to 3 is not repriced half way */
+  const g = table([], FOE, {foe: {hp: 6, hand: [], arsenal: null}}); assert.equal(SP.laEval(side(g, 1, {board: [FOE[1]], hp: 3}), 0, g).v, 3 + SP.LA.spW * SP.LA.bW);
+});
 test("the rule policy aims a small swing at the aura, and says why", {skip}, () => {
   const g = table([], FOE), a = SP.act(g, 0), e = SP.explain(g, 0);
   assert.deepEqual([a.t, a.uid, a.target], ["activate", blade(g).uid, "SPA"]); assert.equal(e.key, "auraPop"); assert.equal(e.line, "Swing Dawnblade at Pierce Reality");

@@ -116,4 +116,6 @@
   .hub{justify-content:center}
   .hub>.btn.primary{max-width:560px}
   .arena{justify-content:center}
+  .centre{--gut:max(16px,calc(50vw - 320px))}   /* the attack, its defenders and what it hits for are read as one thing (J301), not from the two edges of the screen */
+  .mkrow{margin:0 max(0px,calc(50vw - 336px))}   /* and your action points stand in the same column */
 }
