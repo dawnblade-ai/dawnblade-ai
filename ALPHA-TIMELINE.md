@@ -437,7 +437,10 @@ options as we can think of including draft and tournament." Then: "add this to t
 | B6c ✅ v9.49 | another round between two phones: best of 3, winner stays, open hands, take back a move | an evening, not one game | opus · high |
 | LB ✅ v9.50 to v9.52 | look-back over B1 to B6 | every way a table can end says what happened and what to press | opus · high |
 | B7a ✅ v9.53 | the draft in the engine, and a computer that drafts (paper: `docs/MULTIPLAYER.md` 4.3) | nothing yet to see | opus · high |
-| B7b | the draft in the lobby, between two phones; the server hears of a ranked game before it | a ranked throw or draft that is walked out of is judged | opus · high |
+| — ✅ v9.54 | New Zealand time (user, 2026-12-27: "Time zone for everything should be New Zealand to try to please lss"); Sharp takes the surest win | table night at one hour everybody can read | opus · high |
+| — ✅ v9.55 | two take-backs asked at once no longer wait for each other (J368); a password nobody can see is none (J369) | found by Gemini | opus · high |
+| B7b | the draft at a friends' table and in the Pub, between two phones, on a plain board | a draft with a friend | opus · high |
+| B7c | the server hears of a ranked game before its draft | a ranked throw or draft that is walked out of is judged | opus · high |
 | B8 | its board, practice draft; Draft joins Create | a draft with friends, or alone | opus · high |
 | B9 | seasons; Ranked becomes the draft | the Ranked door is whole | opus · high |
 | B10 + B11 | tournaments of 4 and 8 behind both doors | the shape is whole | opus · high, then medium |
