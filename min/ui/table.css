@@ -521,8 +521,7 @@ html[data-band="compact"] .lastact .lp{height:64px;width:46px}
 
 
 @container (max-height:137px){
-.centre .hit{top:auto;bottom:29px;height:auto;justify-content:flex-end}
-.saybox:not(:has(.pband)) .hit{bottom:6px}
+.saybox:has(.pband) .hit{top:auto;bottom:29px;height:auto;justify-content:flex-end}
 .centre .hit .lab{line-height:13px}
 .centre .hit .n,.centre .hit .n.nohit{line-height:30px;margin:0 0 2px}
 .centre .hit .n{font-size:28px}
@@ -532,6 +531,7 @@ html[data-band="compact"] .lastact .lp{height:64px;width:46px}
 .lastbox>.lastact{pointer-events:auto}
 @container (max-height:137px){
 .centre .lastbox>.lastact{height:40px;top:calc(50% - 1.5px);gap:9px;padding:0 10px 0 6px}
+.centre .lastbox>.lastact::before{content:"";position:absolute;inset:-4px 0}
 .centre .lastbox>.lastact .lp{height:34px;width:25px;border-radius:3px}
 .centre .lastbox>.lastact .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:center}
 .centre .lastbox>.lastact b{font-size:min(16px,calc(300px/var(--len,1)));line-height:17px;-webkit-line-clamp:1}

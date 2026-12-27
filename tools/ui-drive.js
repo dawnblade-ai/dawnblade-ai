@@ -242,7 +242,9 @@ const MEASURE = () => {
   document.querySelectorAll("a[href], button, [data-tap], [role=button]").forEach(e => {
     if(!vis(e) || e.closest(".pg[inert]")) return;   /* a page the pager is not showing is inert: no thumb can reach it (ui/table.js) */
     const row = e.closest(".handrow"), r = e.getBoundingClientRect(), box = row ? row.getBoundingClientRect() : r;
-    out.tap.push({ n: e.getAttribute("data-b") || e.className || e.tagName, w: r.width, h: r.height, ew: row ? 0 : r.width,
+    let reach = 0;   /* an invisible ::before / ::after that stands out above and below is the thumb's too */
+    for(const ps of ["::before", "::after"]){ const c = getComputedStyle(e, ps); if(c.content !== "none" && c.position === "absolute" && c.pointerEvents !== "none") reach = Math.max(reach, Math.max(0, -parseFloat(c.top) || 0) + Math.max(0, -parseFloat(c.bottom) || 0)); }
+    out.tap.push({ n: e.getAttribute("data-b") || e.className || e.tagName, w: r.width, h: r.height + reach, ew: row ? 0 : r.width,
       inside: box.left >= -0.5 && box.top >= -0.5 && box.right <= W + 0.5 && box.bottom <= H + 0.5 && (!row || r.left >= box.left - 0.5) });
   });
   const de = document.documentElement, st = document.querySelector(".stage"), vv = window.visualViewport;
