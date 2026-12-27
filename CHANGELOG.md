@@ -1,3 +1,16 @@
+## v9.43 — The middle of a big screen
+
+- **On a computer or a wide tablet the attack, its defenders and "HIT FOR" stand together in the middle.** The attack stood at the left edge of the screen and what it hit for at the right edge. Found by Gemini (J301).
+- **Your weapon and equipment stay in the middle when your hand is empty.** They used to jump to the left edge. Your action points stand in the same column now.
+- **The Sharp computer goes for the win.** When Prism had 3 life or less, it sometimes still spent a big attack on one of her auras. Now it attacks her. Found by Gemini (J303). In 640 test games it won about as often as before.
+- Phones look as they did.
+
+## v9.42 — Look back after a game with a friend
+
+- **After a game between two phones both of you get Look back:** the numbers, every turn, what each card did, and the highlights. Each phone tells it from its own side, and both count the same.
+- **What your friend kept hidden stays hidden.** Your phone counts from the game it played, in which their hand and deck never had names. So there is no replay of such a game, no "Play from here", no link to it, and "Damage left in deck" shows yours only.
+- Nothing of it is kept: it is there until you leave the result.
+
 ## v9.41 — Send somebody the game
 
 - **A finished game against the computer is a link now.** Look back has a share button, every highlight has its own, and the replay sends the moment you are standing at. Send it like any other link.

@@ -1,6 +1,6 @@
 # AFTER THE GAME: Look back
 
-**Status: A1 (v9.33), A2 (v9.34), A3 and A4 (v9.35), A5 (v9.37) and the first half of A6, a game as a link (v9.41), are live (section 7b "as built"); Look back after a friend's game is open.** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
+**Status: A1 (v9.33), A2 (v9.34), A3 and A4 (v9.35), A5 (v9.37) and A6 (a game as a link v9.41, Look back after a friend's game v9.42) are live (section 7b "as built"). The chapter is built.** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
 every figure in it from one real game. **CEO** marks a default the user may overrule. Section 7 is the build order.
 
 **RULING (user, 2026-12-26):** "post game stuff - replay and highlights and a statistics such as value per card, damage per turn, damage left in
@@ -112,7 +112,7 @@ A5 changes the wire, as B4c may, so the two stand together.
 | **A3** (shipped, v9.35) | **Highlights**, and Watch | the five moments worth seeing | opus · medium |
 | **A4** (shipped, v9.35) | **Games kept**: the last 30, opened from the Circuit's list of games, their stats saved beside them | last week's loss is still there | opus · medium |
 | **A5** (shipped, v9.37, without the wire change) | **Your numbers over many games**: by hero, by matchup, by card, on the hero's page and beside the sideboard. First the engine notes who gave each bonus (a wire change), so a card's worth is right | "which of my cards do the work" | opus · high |
-| **A6** | **Share a replay** as a link that carries the game itself (about 1 KB, no server): SHIPPED v9.41. **Open:** Look back after a friend's game | show somebody that turn | opus · high |
+| **A6** | **Share a replay** as a link that carries the game itself (about 1 KB, no server): SHIPPED v9.41. Look back after a friend's game: SHIPPED v9.42 | show somebody that turn | opus · high |
 
 **For A1:** new files join `ui/lazy.js`'s group "review", so a first visit downloads nothing more. `ui/review.js` (23 KB) goes; `dealt`, `cardOf`, `RvCard`,
 `RvRead` and `passWords` move, because `ui/again.js` uses them. `ui/app.js` has 1 KB of room and `ui/table.js` 1.3 KB (v9.32). `tools/matchups.js` counts the same
@@ -155,7 +155,10 @@ life lost equals the pad's, to the point. Then a sabotage of each term. The game
 - **What comes in is a stranger's text:** measured before it is read, unpacked with a ceiling by our own `inflate` (an older Safari has no DecompressionStream), checked field by field, then played by the rules or not at all.
   Nothing in it is ever shown as words. The end must come out the same (`shelf.sameEnd`), or the page says "another version" and offers no replay.
 - **A guest is told names, never "you":** `momentsOf`, `ending`, `Sheet` and the replay's `home` take `me`. A guest's visit keeps nothing (no record, no Circuit, no settings), and Back from the replay or a second try is their page (screen `shared`).
-- **For the second half of A6 (Look back after a friend's game):** what the other phone may be shown is section 6, and HIDDEN-HANDS.md gets its line. Such a game is never a link: its deal must not leave the two phones.
+- **Look back after a friend's game (A6, v9.42)** needs no listener in the live game and nothing on the wire: `ui/session.js` `story()` hands over this phone's own first state (`leanCopy`, the foe's hidden cards without names) and the
+  moves both phones agreed on, and `tally.count` plays them again. The two phones and the whole game come to the same figures (`test/tally-friend.test.js`, two real phones in `tools/ui-link-drive.js` `after`). On such a copy a
+  move's own reveals are laid on before it is read (`judge.unreveal`), and a card that only went from one hidden place to another is not "used". Seat 1's count is turned round (`tally.mine`), so the page always has "you" on the left.
+  A game the server ended (ranked, not open) carries the server's word. No replay, no second try, no link, no shelf, no "your numbers": such a game is counted when asked and forgotten with the result.
 
 ## 8. Not doing, and why
 

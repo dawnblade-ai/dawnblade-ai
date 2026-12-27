@@ -38,9 +38,10 @@ var STATS = [
     say: function(){ return "What the defenders stopped over the whole game. Never more than the attack had: 6 defense against 4 power counts as 4."; }},
   {k: "worth", label: "Value per card", small: "for each card used", num: function(s){ return one(TL().per(TL().worth(s), s.used)); },
     say: function(){ return "Damage sent, damage stopped and life gained, divided by the cards used: played, blocked with, pitched, or spent as a cost. Weapons and equipment use up no card, but what they did counts, because the cards you pitched paid for it."; }},
-  {k: "left", label: "Damage left in deck", small: null, num: function(s, l){ return String(l.damage); },
+  {k: "left", label: "Damage left in deck", small: null, num: function(s, l){ return l ? String(l.damage) : "–"; },
     say: function(foe, l, me){
-      var w = function(x){ return x.weapons.length ? list(x.weapons.map(function(y){ return y.name + " (" + y.power + ")"; })) : null; }, a = w(l[0]), b = w(l[1]);
+      var w = function(x){ return x.weapons.length ? list(x.weapons.map(function(y){ return y.name + " (" + y.power + ")"; })) : null; }, a = w(l[0]), b = l[1] && w(l[1]);
+      if(!l[1]) return "The printed power and arcane damage of the cards you had not drawn yet." + (a ? " Weapons come on top: " + a + "." : "") + " What was left in " + foe + "'s deck stays with " + foe + ".";
       return "The printed power and arcane damage of the cards nobody had drawn yet." + (a || b ? " Weapons come on top" + (a ? ": " + voice(me).yours + ", " + a : "") + (b ? (a ? "; " : ": ") + foe + "'s, " + b : "") + "." : ""); }}
 ];
 
@@ -164,7 +165,7 @@ function Stats(p){
   var next = c.next || (c.end.sides[0].deck || []).slice(0, c.end.sides[0].int || 4);
   return html`<div class="lk-card lk-tab" data-b="look-stats"><div class="lk-hd" aria-hidden="true"><span></span><b><i class="y"></i><u>${v.You}</u></b><b><i class="o"></i><u>${foe}</u></b></div>
       ${STATS.map(function(r){ var on = open === r.k, a = r.num(c.seats[0], left[0]), b = r.num(c.seats[1], left[1]);
-        var small = r.small || v.yours + " in " + many(left[0].cards, "card") + ", " + foe + "'s in " + left[1].cards;
+        var small = r.small || v.yours + " in " + many(left[0].cards, "card") + (left[1] ? ", " + foe + "'s in " + left[1].cards : "");
         return html`<button class="lk-row" data-tap data-b=${"stat-" + r.k} aria-expanded=${on} aria-label=${r.label + ": " + v.you + " " + a + ", " + foe + " " + b} onClick=${function(){ setOpen(on ? null : r.k); }}><span>${r.label}<small>${small}</small></span><b>${a}</b><b>${b}</b></button>${on ? html`<p class="lk-say" data-b="look-say">${r.say(foe, left, p.me)}</p>` : null}`; })}
       ${more ? moreRows(c).map(function(r){ return html`<div class="lk-row thin" data-b="look-more-row"><span>${r.label}</span><b>${r.v[0]}</b><b>${r.v[1]}</b></div>`; }) : null}
       <button class="lk-more" data-tap data-b="look-more" aria-expanded=${more} onClick=${function(){ setMore(!more); }}>${more ? "Fewer numbers" : "More numbers"}</button></div>
@@ -172,6 +173,7 @@ function Stats(p){
       <div class="lk-lg"><span><i class="y"></i>${v.Yours}, got through</span><span><i class="y off"></i>stopped</span><span><i class="o"></i>${foe}'s, got through</span><span><i class="o off"></i>stopped</span></div>
       <${Turn} c=${c} turn=${p.turn} foe=${foe} me=${p.me} tries=${p.tries} onTurn=${p.onTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${p.onRead}/></div>
     ${next.length ? html`<div class="lk-card" data-b="look-next"><span class="k">One more turn? ${v.Your} next cards were</span><div class="lk-fan">${next.map(function(x){ return html`<${Face} c=${{name: x.name, pitch: x.pitch | 0, img: x.img || null}} onRead=${p.onRead}/>`; })}</div></div>` : null}
+    ${c.end && c.end.lean ? html`<p class="lk-p" data-b="look-friend">What ${foe} held and what was left in ${foe}'s deck stays on the other phone, so a game between two players has no replay. Everything here happened on the table.</p>` : null}
     ${c.loose[0] || c.loose[1] ? html`<p class="lk-p" data-b="look-loose">Some life changed in a way this count cannot name.</p>` : null}`;
 }
 function Cards(p){
@@ -185,6 +187,8 @@ function Cards(p){
     <p class="lk-p" data-b="look-note">${c.unnamed ? "An attack is counted with every bonus it had when it landed. What a card gave to others, or took off an attack, stands beside its total and is not in it." : "An attack is counted with every bonus it had when it landed. This game was kept before Look back could say which card gave it."}${c.unnamed && c.unnamed[s] ? " " + c.unnamed[s] + " of the power here came from somewhere this count cannot name." : ""}</p>`;
 }
 
+/* a game between two phones (ui/session.js `story`), counted on this phone's own copy; `over`: the server's word, when it ended the game */
+function counted(x, env){ var c = TL().count({actions: x.actions}, env, x.start); if(!c.over && x.over) c.over = x.over; return x.seat ? TL().mine(c) : c; }
 function Sheet(p){
   var env = p.env || root, st = P.useState({res: p.res || null, err: null}), s = st[0], set = st[1];
   var tb = P.useState(p.tab || "stats"), tab = tb[0], setTab = tb[1], wh = P.useState(0), who = wh[0], setWho = wh[1], tn = P.useState(p.turn != null ? p.turn : null), turn = tn[0], setTurn = tn[1];
@@ -193,7 +197,7 @@ function Sheet(p){
   /* the page is drawn first, then the game is counted (tens of milliseconds on a phone): the tap that opened it is answered at once */
   P.useEffect(function(){
     if(c) return;
-    var t = setTimeout(function(){ try { set({res: TL().count(p.rec, env), err: null}); } catch(e){ set({res: null, err: String(e && e.message || e)}); } }, 30);
+    var t = setTimeout(function(){ try { set({res: p.story ? counted(p.story(), env) : TL().count(p.rec, env), err: null}); } catch(e){ set({res: null, err: String(e && e.message || e)}); } }, 30);
     return function(){ clearTimeout(t); };
   }, []);
   P.useEffect(function(){

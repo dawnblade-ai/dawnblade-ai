@@ -297,7 +297,7 @@ let deckSeed=null,revealed=false,key=null;
 
 
 
-let audit=null,auditT=null,deckShown=false,unpackFn=null;
+let audit=null,auditT=null,deckShown=false,unpackFn=null,dealt0=null;
 const REVEAL_MS=o.revealMs||90000;
 let phase="connecting",seedH=null,openK=null,boardK=null,sentSeed=false,reclaimed=o.how==="server-reclaim",lastState=null,dead=false;
 const rand=o.rand;
@@ -485,10 +485,10 @@ const catalog=env.DawnWire.makeCatalog(m.builds.flatMap(b=>[...(b.deck||[]),...(
 
 const pack=a=> a&&a.rv?{...a,rv:a.rv.map(r=>({...r,card:C.slimCard(r.card,db)}))}:a;
 const unpack=a=> a&&a.rv?{...a,rv:a.rv.map(r=>({...r,card:C.fatCard(r.card,db)}))}:a;
-unpackFn=unpack;
+unpackFn=unpack;dealt0=V.leanCopy(g,seat);
 try{sess=N.createSession({
 seat,host,lean:true,save:()=> line.save(),restore:back||null,reduce:env.DawnJudge.reduce,legal:env.DawnJudge.legal,seal:env.DawnJudge.seal,
-wall:o.wall,stamp:env.DawnJudge.ownReveals,common:V.common,pack,unpack,catalog,build,state:V.leanCopy(g,seat),clock:lob.clock,heads:env.DawnHeads?env.DawnHeads.of(lob,seat,key,env):null,
+wall:o.wall,stamp:env.DawnJudge.ownReveals,common:V.common,pack,unpack,catalog,build,state:dealt0,clock:lob.clock,heads:env.DawnHeads?env.DawnHeads.of(lob,seat,key,env):null,
 send:f=> ch&&ch.send({ch:FRAME.NET,m:f}),
 onState:(st,info)=>{
 parted=false;
@@ -545,6 +545,9 @@ forget:()=>{try{if(line)line.forget();if(ch&&ch.forget)ch.forget();}catch(e){}},
 
 kept:()=> lean&&!!sess,stuck:()=> line?line.stuck():null,away:()=> !!line&&line.gone(),
 past:()=> sess&&sess.past?sess.past():[],resumed:!!o.resume,
+
+
+story:()=> lean&&sess&&dealt0&&surface.state().over?{seat,start:dealt0,over:surface.state().over,actions:sess.log().map(c=>({s:c.seat,a:unpackFn(c.action),...(c.s?{n:c.s}:{})}))}:null,
 state:()=>{const st=sess?sess.state():null;return ruled&&st&&!st.over?{...st,over:ruled}:st;},
 
 view:()=> sess&&(lob&&lob.lean&&env.DawnView?env.DawnView.reView(sess.state(),seat):sess.state()),

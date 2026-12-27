@@ -2044,6 +2044,7 @@ return mine + madeVal(other,self);
 
 
 
+
 let PRICED=null,AURA_W=7;
 function laEval(n,seat,root,mu){
 const sp=spectraOn(root,seat)?J.spectraOf(root,1 - seat).concat(J.spectraOf(n,1 - seat)):[];

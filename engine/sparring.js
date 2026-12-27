@@ -2043,7 +2043,8 @@ function boardVal(sd, other, self){
    on every turn of its controller, and the search looks one turn ahead. The other seat's only: a Prism who prices her own so keeps
    more of them out and wins no more (95 against 98 of 192 for her opponents). By uid, at the root and at the end of the line.
    NOT AGAINST A HERO WHO IS NEARLY DEAD (J303, Gemini, v9.43): at 3 life or less Sharp still gave up swings of 6 and 7 for an aura that works
-   for next turn. Measured in 320 games at a Prism, seeds 0-9: MEASURED_HERE */
+   for next turn. Measured in 320 games at a Prism, seeds 0-9: a Steady Prism 242 -> 244 wins and 17 -> 4 such swings, a Sharp one 184 -> 186 and 10 -> 1.
+   A limit of 6 life won as often (243 and 186). */
 let PRICED = null, AURA_W = 7;
 function laEval(n, seat, root, mu){
   const sp = spectraOn(root, seat) ? J.spectraOf(root, 1 - seat).concat(J.spectraOf(n, 1 - seat)) : [];

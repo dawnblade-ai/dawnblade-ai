@@ -15703,3 +15703,18 @@ phone's story and must wait as long as an honest sleeper could need.
 - **`popstate` also fires when only the # changes.** The title's listener that wipes a used `#k=` wiped a fresh `#g=` before the page could read it. Whoever spends a fragment must remember WHICH one it spent.
 - **"You" is a seat, not a word.** The same highlights read by a guest said "You won" to somebody who never played. Every sentence of Look back now takes the name of whoever sat there; a page shown to a second reader needs that pass before anything else.
 - **A second way into a screen brings the first way's assumptions.** Ending a second try from a KEPT game asked the live game's pad for its end, and there was none: an error page since v9.35. The drives always finished a second try from a fresh game. Walk each exit from each door.
+
+## v9.42: count from what the phone already has (A6, 2026-12-27, `ui/session.js` `story`, `ui/tally.js`, `test/tally-friend.test.js`)
+
+- **The plan was a listener in the live game; the log was already there.** Each phone holds its own first state and the moves both agreed on, because the audit and the way back needed them. Before adding an ear, ask what the last chapter left lying about.
+- **Hide by giving less, not by leaving out.** After the end both phones hold the whole game. Counting that and hiding rows would be one forgotten row from a leak; counting the seat's own copy cannot say what it never knew. And because the damage is public, the figures are the same to the last one.
+- **The two phones are each other's drill:** the same game counted from both chairs must agree, and so must the whole game. It found in minutes that a card laid face down had been called "spent as a cost".
+- **A list of what is missing is not a place.** The view's `unseen` names the cards nobody has placed; a search over "every zone" found them there and took them for shown.
+
+## v9.43: the middle of a wide window, and an aura at the end of the game (J301, J303, 2026-12-27)
+
+- **`--vw` is set only on a framed page (`?w=&h=`).** A rule that used it in `ui/wide.css` was thrown away as invalid on a real desktop, and with it the whole gutter: everything fell to the left edge. In the page itself use `50vw`; look at the plain page, not only at the frame.
+- **A drive that asks "does it fit" does not ask "does it belong together".** Attack and result stood 1148 px apart at 1280 and every check passed. `tools/ui-replay-drive.js` now holds the width of the pair, and that the hand and gear stand in the middle.
+- **`:first-child` lost to a longer selector.** The gear strip's own left margin (`.handrow .cd.hand.xr.first`) beat the centring rule, but only when the hand was empty: a state no drive visited on a wide window.
+- **A price for next turn is wrong when there is no next turn.** An aura is worth 7 because it works again each turn; at 3 life or less that no longer holds (`LA.spLow`). Paired seeds showed it in 320 games per arm, because only the games that change can differ.
+- **Two threads were started from one handoff, and both built the same feature.** Before building and before every push, `git fetch origin main findings/queue`: a release you did not make means another thread is at work. Ask it, split the work, and let one thread at a time push main.

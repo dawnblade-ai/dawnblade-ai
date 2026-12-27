@@ -22,7 +22,11 @@
      a token's damage on its victim's own turn (Bloodrot Pox) is its maker's
    A CARD USED left the hand or the arsenal because its owner used it: played, blocked with, pitched, or spent as a cost; or was played from another
    zone. A card the opponent's effect took is `lost`, one put back is neither.
+   A GAME BETWEEN TWO PHONES (v9.42) is counted from the copy this phone played on: `start` is its own first state, in which the other hand, deck and arsenal have
+   no names, so nothing the other player kept to themself can come out of it. What a card did is public the moment it does it, and the two phones count the same
+   (test/tally-friend.test.js). A card that only went from one hidden place to another is not counted: nobody at this phone saw it used.
      count(rec, env, start?) -> {turns, seats: [seat, seat], over, turn, life, loose, line: [{i, life}] each change of either life}   left(g, seat, env)   per(x, n)
+     mine(c)  the count of a phone that sat in seat 1, turned round: seat 0 is the reader everywhere on the page
    ============================================================ */
 (function(root, factory){
   if(typeof module === "object" && module.exports) module.exports = factory(root);
@@ -108,11 +112,11 @@ function count(rec, env, start){
 
   var before = null;   /* the table as it stood before damage waited for a ward (J284): the token that dealt it may be gone when it lands */
   for(i = 0; i < rec.actions.length; i++){
-    var x = rec.actions[i], prev = g, T = turnOf(prev);
+    var x = rec.actions[i], prev = g.lean ? J.unreveal(g, x.a) : g, T = turnOf(prev);   /* on a phone's own copy the cards a move turns up get their names first, as the engine does it */
     if(!(prev.prompt && prev.prompt.ward)) before = null;
     if(!J.pendingOf(prev)) begin = i;   /* a play, its payment and its settling are one thing */
     /* a choice of the player's own: the move is theirs, no cost is being paid, and more than one is legal; "Play from here" sits down at one */
-    if(!T.at && AG.isChoice(prev, x, env)) T.at = AG.choiceOf(i, prev, x, env);
+    if(!T.at && !g.lean && AG.isChoice(prev, x, env)) T.at = AG.choiceOf(i, prev, x, env);
     if(x.n) seats[x.s].secs += x.n;
     var ran = reduce(prev, x); EAR.fn = null;
     if(ran.out.error) throw new Error("the game could not be replayed (move " + (i + 1) + ")");
@@ -196,6 +200,10 @@ function count(rec, env, start){
     g = next;
   }
 
+  /* the other seat's card that this phone knew, and that went face down again: into the arsenal, back under the deck. (`unseen` is the view's list of what it can not place) */
+  function kept(p, q, s, u){
+    return p.viewSeat != null && s !== p.viewSeat && !q.sides.some(function(sd){ return Object.keys(sd).some(function(k){ return k !== "unseen" && Array.isArray(sd[k]) && inZone(sd[k], u); }); }) && !(q.pending && q.pending.card && String(q.pending.card.uid) === u);
+  }
   /* the cards that left a hand or an arsenal in this step, and the one played from anywhere else */
   function used(p, q, x, T){
     var pc = p.pending && p.pending.card, wasUid = x.a.uid != null ? String(x.a.uid) : null, payUid = pc ? String(pc.uid) : null;
@@ -203,12 +211,12 @@ function count(rec, env, start){
     [0, 1].forEach(function(s){
       var hb = held(p.sides[s]), ha = held(q.sides[s]), S = seats[s];
       hb.forEach(function(c, u){
-        if(ha.has(u)) return;
+        if(ha.has(u) || p.viewSeat != null && env.DawnView.isPh(c)) return;
         know(c); var r = row(s, c.name, p, q);
         if(inZone(q.sides[s].pitch, u) || (p.pending && p.pending.seat === s && inZone(q.sides[s].deck, u) && x.a.t === "payConfirm")){ r.pitched++; r.pitch += c.pitch | 0; S.pitched++; S.pitch += c.pitch | 0; S.used++; }
         else if((p.sides[s].blockH || []).some(function(b){ return String(b) === u; })){ r.blocks++; S.blockedWith++; S.used++; }
         else if(x.s === s && (u === wasUid && x.a.t === "play" || u === payUid && p.pending.kind !== "activate")){ r.played++; S.played++; S.used++; }
-        else if(inZone(q.sides[s].deck, u) || inZone(q.sides[s].intimidated, u)) return;
+        else if(inZone(q.sides[s].deck, u) || inZone(q.sides[s].intimidated, u) || kept(p, q, s, u)) return;
         else if((p.turnPlayer | 0) === s || x.s === s && !p.prompt){ r.spent++; S.spent++; S.used++; }
         else { r.lost++; S.lost++; }
       });
@@ -218,6 +226,15 @@ function count(rec, env, start){
 
   turns.forEach(function(t){ t.hits.forEach(function(h){ delete h.cell; h.face = h.row.face; delete h.row; }); });
   return {turns: turns, seats: seats, over: g.over || null, turn: g.turn | 0, life: [g.sides[0].hp | 0, g.sides[1].hp | 0], loose: loose, unnamed: unnamed, line: line, waits: waits.length, end: g};
+}
+
+/* seat 1's count, for the one who sat there: every place that names a seat, turned round */
+function mine(c){
+  var r = function(a){ return a ? [a[1], a[0]] : a; }, o = c.over;
+  return Object.assign({}, c, {seats: r(c.seats), loose: r(c.loose), unnamed: r(c.unnamed), life: r(c.life), over: o && (o.winner === 0 || o.winner === 1) ? Object.assign({}, o, {winner: 1 - o.winner}) : o,
+    line: c.line.map(function(x){ return {i: x.i, life: r(x.life)}; }), end: Object.assign({}, c.end, {sides: r(c.end.sides), viewSeat: c.end.viewSeat == null ? c.end.viewSeat : 1 - c.end.viewSeat}),
+    turns: c.turns.map(function(t){ return Object.assign({}, t, {who: 1 - t.who, seat: r(t.seat), life: r(t.life)}, t.own ? {own: r(t.own)} : null, t.gained ? {gained: r(t.gained)} : null,
+      {hits: t.hits.map(function(h){ return Object.assign({}, h, {by: 1 - h.by, to: 1 - h.to}, h.gifts ? {gifts: h.gifts.map(function(x){ return Object.assign({}, x, {by: 1 - x.by}); })} : null); })}); })});
 }
 
 /* WHO GAVE EACH BONUS (A5). A bonus is said twice by the engine, as it is given and as it is spent (engine/effects.js, `EAR`); between the two it waits
@@ -299,7 +316,7 @@ function ledger(){
 
 /* what a seat still had to throw: the printed power and arcane damage of the cards in its deck, how many cards that is, and what its weapons swing for */
 function left(g, seat, env){
-  env = env || root;
+  env = env || root; if(g.lean && seat !== g.viewSeat) return null;   /* the other player's deck is theirs */
   var P = env.DawnParser, sd = g.sides[seat], n = 0;
   (sd.deck || []).forEach(function(c){ n += reach(c, P); });
   var w = (sd.gear || []).filter(function(c){ return c && !c.destroyed && (c.power | 0) > 0; }).map(function(c){ return {name: plain(c.name), power: c.power | 0}; });
@@ -315,5 +332,5 @@ function reach(c, P){
 function worth(s){ return s.sent + s.blocked + s.prevented + s.gained; }
 function per(x, n){ return n > 0 ? x / n : null; }
 
-return {count: count, left: left, worth: worth, per: per, plain: plain};
+return {count: count, mine: mine, left: left, worth: worth, per: per, plain: plain};
 });
