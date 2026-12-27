@@ -128,6 +128,11 @@ test("a friends' clock stands still while a phone is away", async () => {
   await B.open({resume: true}); await until(() => level(A, B), "back"); t += 3000; assert.equal(A.s.session().ms(), at + 3000); assert.ok(B.s.session().ms() <= at + 3000 && B.s.session().ms() >= 3000); await play(A, B, 4); A.s.dispose(); B.s.dispose();
 });
 
+test("a phone a version behind is told so on both sides, and nobody waits for ever", async () => {
+  const Peer = fakePeerLib(), A = phone(Peer, "room-host", "HSEE", {hero: "kayo", rules: mk()}), B = phone(Peer, "room-guest", "HSEE", {hero: "azalea"}); B.env.DawnLobby = {...L, LOBBY_V: 6, newLobby: o => ({...L.newLobby(o), v: 6}), hello: (...a) => ({...L.hello(...a), v: 6})};
+  await Promise.all([A.open(), B.open()]); await until(() => A.s.phase() === "fault" && B.s.phase() === "fault", "both are told"); for(const x of [A, B]){ assert.match(x.s.fault(), /different build/); x.s.dispose(); }
+});
+
 /* ---- what a house rule earns ---- */
 test("a game by house rules is in the history and in no count, and the clock or the heroes change nothing", () => {
   assert.deepEqual(ONE.filter(HS.houseRules).map(r => HS.notStandard(r)[0]).sort(), ["head", "head", "head", "head", "life", "life", "life"]);

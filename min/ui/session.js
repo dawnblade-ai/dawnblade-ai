@@ -332,6 +332,7 @@ try{ch.send({ch:FRAME.LOBBY,m});}catch(e){emit({t:"refused",reason:String(e&&e.m
 step();
 };
 const hear=m=>{
+if(m&&m.t==="hello"&&m.v !==L.LOBBY_V)return fault("the two phones run different builds. Reload the page on both.");
 const r=L.reduce(lob,m);
 if(r.error&&!r.error.dup)emit({t:"refused",reason:r.error.why});
 if(!r.error)lob=r.state;
