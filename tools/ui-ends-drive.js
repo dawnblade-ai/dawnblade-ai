@@ -106,6 +106,9 @@ async function one(browser, web, [id, how, want, can, secs]){
     if(TELL || !want) console.log(id + "\n" + seen.map(([t, y]) => "   " + t.padStart(5) + "s  [" + y.at + "] " + y.words.join(" / ") + "   {" + y.can.join(", ") + "}").join("\n"));
     if(want){ await X.page.waitForTimeout(1500); x = JSON.parse(await X.page.evaluate(LOOK));   /* and it is no flash */
       if(want.test(x.words.join(" / ")) && (!can || x.can.some(c => can.test(c)))) good++; else bad.push(id + ": reads \"" + x.words.join(" / ") + "\" with {" + x.can.join(", ") + "}"); }
+    /* nothing on that page is printed over something else: the paper's columns and its facts, the coin (its ring is 7 px more) and the words under it */
+    const over = await X.page.evaluate(() => [[".paper.res .cols", ".paper.res .sum"], [".f4 .coin", ".f4 .slab .lab"]].filter(p => { const [a, c] = p.map(q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; }); return a && c && a.bottom + (/coin/.test(p[0]) ? 7 : -2) > c.top; }).map(p => p.join(" over ")));
+    if(over.length) bad.push(id + ": " + over.join(", "));
     if(shots){ fs.mkdirSync(shots, { recursive: true }); await X.page.waitForTimeout(400); await X.page.screenshot({ path: path.join(shots, id + "-" + VP[0] + ".png") }); }
   } catch(e){ bad.push(id + ": " + String(e.message || e).split("\n")[0]); if(W) for(const [i, X] of W.open.entries()) bad.push("   phone " + i + ": " + await X.page.evaluate(LOOK).catch(() => "gone")); }
   errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(id + ": " + e));

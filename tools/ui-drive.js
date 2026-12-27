@@ -688,6 +688,10 @@ async function runHand(pw, browser, engine, vp, opts){
       return e && c ? { t: e.textContent, l: r.left, r: r.right, b: r.bottom, card: k.top, W: innerWidth, own: getComputedStyle(c.querySelector(".hname")).visibility, fam: getComputedStyle(e).fontFamily } : null; });
     ask(!!pl && pl.t === who && pl.l >= 0 && pl.r <= pl.W && pl.b <= pl.card + 1 && pl.own === "hidden" && /Noto Serif/.test(pl.fam), "hand: the selected card's plate " + JSON.stringify(pl));
     judge(await read(), "selected"); await rd.or(P.locator(".handrow .cd.sel")).first().tap(); await P.waitForTimeout(250);
+    /* J310: the first card's plate used to cover the action point (its place as ui/table.js `plate` writes it; the first card of this hand may not be ready) */
+    const ap = await P.evaluate(() => { const e = document.createElement("div"), m = document.querySelector('[data-b="ap"]'); e.className = "peek l"; e.style.cssText = "left:var(--gut);bottom:calc(var(--h-hub) + var(--ch-hand) + 26px)"; e.innerHTML = '<span class="name l">Bare Fangs</span>';
+      document.querySelector(".stage").appendChild(e); const r = e.firstChild.getBoundingClientRect(), k = m && m.getBoundingClientRect(); e.remove(); return !k || !k.width ? "no action point" : r.left < k.right && r.right > k.left && r.top < k.bottom && r.bottom > k.top ? [r.left, k.right] : null; });
+    ask(!ap, "J310: the first card's plate lies over the action point " + JSON.stringify(ap));
     /* every name every deck prints, in the real box */
     const long = await P.evaluate(names => { const e = document.querySelector(".cd.hand:not(.sel) .hname"), was = [e.className, e.textContent], cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight), out = [];
       names.forEach(n => { e.className = "hname" + DawnUICard.nameFit(n); e.textContent = n; if(Math.round((e.scrollHeight - 2 * parseFloat(cs.paddingTop)) / lh) > 2 || e.scrollWidth > e.clientWidth + 0.5) out.push(n); });

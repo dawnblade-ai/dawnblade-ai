@@ -325,8 +325,8 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B5 ✅ v9.29 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
 | B6a ✅ v9.45 | **The table's rules:** one rule sheet in the lobby, the clock and the record; life, heroes, sideboards, who starts, rope, match clock (LOBBY_V, RECORD_V, both phones) | a friends' table can play by its own rules | opus · high |
 | B6b ✅ v9.46 | **The two doors, and the Pub:** Create, Join, the list, waiting that never stops play. Built whole; the list is closed (`window.PUB.on`) until the user opens it | one person online has a good evening | opus · high |
-| B6c | **Another round between two phones:** best of 3, winner stays, open hands, take back a move | a table is an evening, not one game | opus · high |
-| LB | look-back over B1 to B6 | | opus · medium |
+| B6c ✅ v9.49 | **Another round between two phones:** best of 3, winner stays, open hands, take back a move | a table is an evening, not one game | opus · high |
+| LB ✅ v9.50 | **The look-back** over B1 to B6 | every way a table can end says what happened and what to press | opus · high |
 | B7 | **The draft:** a pure reducer, then between two phones | | opus · high |
 | B8 | **The draft board** and the practice draft; Draft joins Create in the Pub | playable alone, and between friends | opus · medium |
 | B9 | **Seasons** (a migration), and Ranked becomes the draft | the Ranked door is what 4.0 says | opus · high |
@@ -428,6 +428,50 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
   - The clock rests while the question stands. The notepad, the log and Look back forget what was taken back; Look back shows the game as it was played in the end.
 - **"Not now" is said (v9.49, J334).** A host who shuts the table while a friend is at the door says `{ch: "no"}`; the friend reads that their friend is not ready, and no button dials a table that is gone.
 - **Known limits.** A changed page could show a false hand; it can play no card it does not hold. A phone that never got its game's last move believes the other one's word about how it ended (a friend's game, no rating). The line's secrets are the first game's for the whole evening, so each phone always knows the other.
+
+**LB as built (v9.50): the look-back over B1 to B6.** Two phones, walked from the link to the last leave, at 390x664 and 320x568, and every way out taken on purpose (`tools/ui-ends-drive.js`,
+two real pages each, `--tell` prints what stood there; `test/ends.test.js`). No new feature. What it found, and what now holds:
+- **A phone that dies before the first card is noticed.** The kept line of B2 starts at the deal; before it, a phone whose battery died at the throw held the other one for ever. Now both sides ask
+  "still there?" from the first moment, and 30 s without a word is an answer. A page that is put away says goodbye and is noticed at once.
+- **A ranked player whose opponent left before the deal** stood at the throw for ever. They read "The other player is gone", that nobody gains or loses anything, and may look again.
+- **A third phone at a full table** hears that the table is taken (the host's word on the line, `full`), not that it is not open.
+- **The host learns that the friend left**, and that the same link opens the table again. **A page that calls again** says so, instead of showing the failure between two calls.
+- **A player who is there but does not throw** has no clock before the deal. After 45 s the other one reads "Not answering. You may leave". **Before ranked opens to the public this wants a real limit.**
+- **One word for one thing:** *the connection dropped* (never "the link", which is what a friend taps), *left* (they said so), *away* (their phone is silent, the game is kept), *gone* (ranked, before the deal).
+
+### How a table ends
+
+Each row is a sentence a player reads and the one thing there is to press. The first group's words live in `ended()` of `ui/friend.js`, the Pub's in `ui/pub.js`, the kept game's in `words()` and
+`refused()` of `ui/friend.js`, the pair's in `ui/round.js` and `ui/pair.js`. A new ending gets a row here, a line in the drive and a button only if pressing it can help.
+
+| when | what happened | who reads it | the words | to press |
+|---|---|---|---|---|
+| before the deal, friends | the guest got up, closed the page or fell silent | host | Your friend has left. This table still stands, and the same link opens it | Send the link |
+| | the host pressed Back | guest | Your friend is not ready right now. Ask them for a new link | Play the computer |
+| | the host's page is gone | guest | Finding your friend again (three calls), then: Could not reach the other phone | Back, then Try again |
+| | nobody has the table open | guest | Could not reach the other phone. It may be asleep. If they closed the page, ask for a new link | Try again |
+| | somebody sits there already | the third phone | That table is taken | Play the computer |
+| | two versions of the page | both | Two different versions | Load the page again |
+| | the server did not answer | host | The server did not answer. Nothing is lost | Try again |
+| | the other one owes a throw for 45 s | who waits | X is not answering. You may leave | Back |
+| before the deal, the Pub | "Not now" | the guest | Not this time | See the tables |
+| | nobody answered the knock | the guest | Nobody answered | See the tables |
+| | the knock went unanswered | the table's owner | You missed somebody. Your table came off the list | Open it again |
+| | a stranger got up | who stays | X has left. They got up before the first card | Open the table again, or See the tables |
+| | they said yes and never came | the table's owner | X did not come | Open the table again |
+| | the two never met | both | The two phones did not meet. It may be the network of either one | the same two |
+| before the deal, ranked | the other one left, or the line broke | who stays | The other player is gone. Nobody gains or loses anything | Look again |
+| | this browser cannot sign | this player | This browser cannot play ranked. Open Dawnblade in Safari or Chrome | Play the computer |
+| in a game, friends and the Pub | the other phone is silent | who stays | Waiting for X's phone. The connection dropped. The game is kept on both phones | Leave for now |
+| in a game, ranked | the same | who stays | the judge's line over the table (B4, B4c): play goes on, silence costs time | nothing |
+| after a game | "Leave" | who stays | X has left the table | New table |
+| | the page was closed | who stays | X's phone is away. The table waits | Another round stays asked |
+| the seating of a further round | either of the two | who stays | the same two sentences, on the pair's own page, with the score | New table, or Back |
+
+**The states of the page (`ui/app.js`, one value, `stage`).** `K.netStage(surface, error)` answers: `wait` nobody is there yet · `sit` both have a hero, the coin · `play` · `drop` a game stands and
+its line does not · `between` two games of one pair · `end` · `fail`. The page adds one word of its own, for a guest whose line went before the deal: `again` while it is still calling (three times,
+and only at a table it has sat at), then `fail`. Screens read `stage` and nothing else about the line: until v9.50 five places asked `lost`, `trying` and `stage` in different orders, and one of them
+showed the failure between two calls. Beside it stand `s.park` (a table that waits while its player is elsewhere; it has its own `netStage`) and `s.net.tag()` (a further round of a pair).
 
 **B6b as built (v9.46)** (`engine/pub.js` and `ui/pub.js`, their headers are the reference; `servertable.js` `hall`; `flow.js` `Doors`; `app.js` "THE PUB"; `test/pub.test.js`; six real pages: `tools/ui-pub-drive.js`). **CEO default, user may overrule**:
 - **One line opens the list:** `window.PUB = {on, night}` in `index.html`. While `on` is false nobody joins the channel, and the Pub's door offers "Find a player" (the server's friendly search, as it was) and the friend's link. `play.html?pub=1` opens the list on that one phone and is remembered there (`?pub=0` forgets), so it can be tried by those who know.

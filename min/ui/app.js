@@ -256,7 +256,12 @@ useEffect(()=>{const T=root.DawnUITune,t=T&&T.get("allArt")?root.setTimeout(T.st
 useEffect(()=>{if(flowH.current.h)flowH.current.h.sync();});
 useEffect(()=>{if(s.shared&&s.screen==="f1"){K.spendLink(root);nav({shared:null});}},[s.screen]);
 useEffect(()=>{if(!late&&s.straight){nav({straight:null});backTo(s.straight);}else if(!late&&s.screen==="f9"&&s.join&&!s.net&&!s.netErr){nav({join:null});openRoom(s.hero,"room-guest",s.join);}},[late]);
-const stage=s.net||s.netErr?K.netStage(s.net,s.netErr):null;
+
+
+const redialled=P.useRef(0),reached=P.useRef(false);
+const word=s.net||s.netErr?K.netStage(s.net,s.netErr):null,lost=!!(s.net&&s.guest&&s.kind==="phones"&&s.net.dropped&& /^f[49]$/.test(s.screen)&& /^(wait|sit)$/.test(word));
+if(s.net&&s.guest&&!lost&&s.net.here&&s.net.here())reached.current=true;
+const trying=lost&&reached.current&&redialled.current < 3,stage=trying?"again":lost?"fail":word;
 
 const dealt=!!(s.net&&s.net.state&&s.net.state());
 useEffect(()=>{
@@ -277,11 +282,6 @@ if(s.screen==="f4"&&s.net&&stage==="wait"&&!(s.net.tag&&s.net.tag()))nav({screen
 const duo=s.screen==="again"&&s.net&&s.net.pair?s.net.pair():null;
 useEffect(()=>{if(!duo)return;const on=()=>{if(!duo.ready())return bump();const net=s.net.next(wish.current);wish.current=null;if(net)nav({net,screen:"f4",mode:"hero",choosing:false,picking:false,hero:net.pick.hero});};on();return duo.on(on);},[duo,s.net]);
 
-
-const lost=!!(s.net&&s.guest&&s.kind==="phones"&& /^f[49]$/.test(s.screen)&&s.net.dropped&&!(s.net.state&&s.net.state())&&!(s.net.fault&&s.net.fault())),redialled=P.useRef(0),reached=P.useRef(false);
-
-if(s.net&&s.guest&&!lost&&s.net.here&&s.net.here())reached.current=true;
-const trying=lost&&reached.current&&redialled.current < 3;
 useEffect(()=>{if(!trying)return;const t=root.setTimeout(()=>{redialled.current++;dropNet();openRoom(s.hero,"room-guest",s.roomCode,null,{key:s.key});},800);return()=> root.clearTimeout(t);},[trying]);
 
 const roomKit=id=>{const gen=++rejoinGen;return{nav:id?into(id):nav,bump,key:s.key,rules:s.house,peer:peerSeam(),door:serverDoor,manual:MANUAL,still:()=> gen===rejoinGen};};
@@ -509,12 +509,12 @@ const why=String(s.net&&s.net.fault&&s.net.fault()||"");
 const PB=root.DawnUIPub;
 if(s.kind==="open"&&PB){const shut=()=>{dropNet();go("doors",{pub:null,kind:"ai"});};
 body=html`<${PB.Standing} table=${s.pub} err=${s.netErr} rules=${s.house} onPlay=${meanwhile} onBack=${shut} onAgain=${()=>{letGo(s);openTable(s.hero,s.house,s.welcome);}}/>`;break;}
-const met2=s.kind==="phones"&&s.mate&&PB&&(s.guest?same||stage==="fail"||lost||!(s.net&&s.net.rules&&s.net.rules()):true);
-if(met2){const bad=!trying&&(stage==="fail"||lost),up= /not ready/.test(why),here2=!!(s.net&&s.net.here&&s.net.here());
+const met2=s.kind==="phones"&&s.mate&&PB&&(s.guest?same|| /^(fail|again)$/.test(stage)||!(s.net&&s.net.rules&&s.net.rules()):true);
+if(met2){const bad=stage==="fail",up= /not ready/.test(why),here2=!!(s.net&&s.net.here&&s.net.here());
 body=html`<${PB.Sitting} name=${s.mate} fail=${bad} gone=${bad&&up||(!s.guest&&!!(s.net&&s.net.empty&&s.net.empty()))} late=${!s.guest&&!here2&&Date.now()- s.sitAt > COMES_MS} onAgain=${s.guest?null:()=>{dropNet();openTable(s.hero,s.house,s.welcome);}}
           onBack=${()=>{dropNet();if(s.seating)s.seating.refuse();go(s.guest?"pub":"doors",{net:null,netErr:null,seating:null,guest:false,kind:"ai"});}}/>`;break;}
 
-const HU=root.DawnUIHouse,asks=s.guest&&s.kind==="phones"&&s.net&&!lost&&stage !=="fail"&&s.net.awaiting&&s.net.awaiting()==="sit",tr=s.net&&s.net.rules?s.net.rules():null;
+const HU=root.DawnUIHouse,asks=s.guest&&s.kind==="phones"&&s.net&&!/^(fail|again)$/.test(stage)&&s.net.awaiting&&s.net.awaiting()==="sit",tr=s.net&&s.net.rules?s.net.rules():null;
 const away=()=>{dropNet();K.spendLink(root);go("f1",{join:null,guest:false,choosing:false,net:null,netErr:null,kind:"ai"});};
 if(asks&&HU&&tr){
 const hk=s.net.lobby().heroes[0],down=k=>{const why=s.net.sitDown(k);if(!why)nav({choosing:false,hero:s.net.pick.hero});};
@@ -523,7 +523,7 @@ body=s.choosing&&tr.heroes==="own"?html`<${K.Heroes} key="invited" mode="hero" c
 break;
 }
 const here=!lost&&!!(s.net&&s.net.here&&s.net.here()),blind=s.kind==="phones"&&(s.guest?!(s.net&&s.net.lobby&&s.net.lobby()&&s.net.lobby().heroes[1]):!!(tr&&tr.heroes==="random"));
-const v=!trying&&(stage==="fail"||lost)?"fail":s.kind==="online"||s.v==="server"?"server":s.v==="quiet"||s.v==="fail"?s.v:"phone";
+const v=stage==="fail"?"fail":s.kind==="online"||s.v==="server"?"server":s.v==="quiet"||s.v==="fail"?s.v:"phone";
 const code=s.roomCode?String(s.roomCode).toUpperCase():s.join?String(s.join).toUpperCase():"K7QM";
 
 const peer=s.kind==="phones"||(!!s.ranked&&leanRanked()&&!!s.net&&s.net.seat !=null);

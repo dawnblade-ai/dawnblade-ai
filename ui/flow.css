@@ -220,7 +220,7 @@
 .stage.fl .f4 .slab .lab{color:var(--you);display:block}
 .stage.fl .f4 .slab b{display:block;font:var(--t-announce);letter-spacing:var(--track-display);text-transform:uppercase}
 /* F4 on a short phone (375x548, REVIEW-2 #9): the slab and the name no longer touch; on a narrow one (<= 380 wide) the pills lose "Tap to" so they stay clear of the name */
-@media (max-width:379px) and (max-height:619px){html:not([data-band=compact]) .stage.fl .f4 .slab{top:calc(50% + 40px);height:58px;padding-top:7px}}   /* J296: clear of your name */
+@media (max-width:379px) and (max-height:619px){html:not([data-band=compact]) .stage.fl .f4 .slab{top:calc(50% + 40px);height:58px;padding-top:7px} html:not([data-band=compact]) .stage.fl .f4:not(.asks) .coin{top:calc(50% - 9px)}}   /* J296: clear of your name */
 html[data-band=compact] .stage.fl .f4 .nameo b, html[data-band=compact] .stage.fl .f4 .namey b{font-size:40px;line-height:38px}
 html[data-band=compact] .stage.fl .f4 .nameo .bar3, html[data-band=compact] .stage.fl .f4 .namey .bar3{margin-top:5px;margin-bottom:4px}
 html[data-band=compact] .stage.fl .f4 .namey{bottom:76px}

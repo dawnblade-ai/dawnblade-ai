@@ -103,6 +103,9 @@ html[data-band=compact] .stage.fl .f7 .rescol .plate.beats .beat+.beat{display:n
 .stage.fl .paper.res .cols{top:calc(88px + var(--gh))}
 .stage.fl .paper.res .sum{height:58px;padding-top:0}.stage.fl .paper.res .sum .sl{line-height:24px}
 }
+
+@container (max-height:226px){.stage.fl .paper.res .sum{height:34px}.stage.fl .paper.res .sum .sl{display:none}}
+@container (max-height:200px){.stage.fl .paper.res .sum{display:none}}
 @media (min-width:700px){
 .stage.fl .f7 .rescol{left:max(0px,calc(50% - 250px));right:max(0px,calc(50% - 250px))}
 

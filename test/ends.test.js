@@ -1,0 +1,51 @@
+/* HOW A TABLE ENDS BEFORE ITS FIRST CARD (LB, v9.50; docs/MULTIPLAYER.md "How a table ends"): the sentences and their one button, the word "full" to a phone that calls
+   at a table where somebody sits, and the silence of a phone that died at the throw. The whole list, enacted in a real browser: tools/ui-ends-drive.js. */
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict");
+const { D, FR, OH, mk, wait, until, fakePeerLib, phone } = require("./helpers/twophones.js"), F = require("../ui/flow.js"), ROOM = require("../engine/room.js");
+const WHY = {shut: "your friend is not ready", old: "you are on different builds", taken: "that table is taken", left: "the other player left before the deal", sign: "this browser cannot sign", judge: "the server never saw it", none: ""};
+
+test("every ending has a title, a reason and at most one thing to press; no title ends in a full stop", () => {
+  for(const why of Object.values(WHY)) for(const guest of [true, false]) for(const online of [true, false]) for(const ranked of [true, false]){
+    const e = FR.ended({why, guest, online, ranked}); assert.ok(e.title && e.text, why); assert.doesNotMatch(e.title, /[.!]$/); assert.match(e.text, /\.$/); assert.doesNotMatch(e.title + e.text, /seat|lobby|build|session|undefined/i);
+    assert.ok(e.go === null || (["again", "reload"].includes(e.go.id) && e.go.label));
+  }
+});
+test("a button is offered only where pressing it can help", () => {
+  const go = (why, o) => { const g = FR.ended({why, ...o}).go; return g && g.label; };
+  assert.equal(go(WHY.shut), null); assert.equal(go(WHY.taken), null); assert.equal(go(WHY.sign), null); assert.equal(go(WHY.old), "Load the page again"); assert.equal(go("", {guest: true}), "Try again"); assert.equal(go(WHY.left, {online: true}), "Look again");
+  assert.match(FR.ended({why: WHY.left, ranked: true}).text, /Nobody gains or loses/); assert.doesNotMatch(FR.ended({why: WHY.left}).text, /gains/);
+  assert.notEqual(FR.ended({peer: true}).title, FR.ended({}).title, "a phone that was not reached is not a server that did not answer");
+});
+test("two heroes share a first name: the second is always told by its second name too (J339)", () => {
+  const all = (globalThis.HEROES = D.HEROES).map(h => h.k), names = all.map(F.fullName);
+  assert.ok(names.length > 10); assert.equal(new Set(names).size, names.length, "no two heroes with one name: " + names.join(", ")); assert.ok(names.includes("Viserai Between Worlds") && names.includes("Viserai"));
+});
+
+test("a third phone at a table before the deal hears that it is taken, and the two who sit there hear nothing", async () => {
+  const P = fakePeerLib(), hold = {manual: {sit: true, throw: true}}, A = phone(P, "room-host", "TAKN", {hero: "kayo", rules: mk({}), ...hold}), B = phone(P, "room-guest", "TAKN", {hero: "azalea", ...hold}), C = phone(P, "room-guest", "TAKN", {hero: "fai", ...hold});
+  await Promise.all([A.open(), B.open()]); await until(() => A.s.lobby() && A.s.lobby().builds[1] != null, "seated"); C.open().catch(() => {});
+  try { await until(() => C.s.phase() === "fault", "answered"); assert.match(C.s.fault(), /is taken/); assert.equal(A.s.link(), "connected"); assert.equal(B.s.link(), "connected"); assert.equal(B.s.fault(), null); }
+  finally { [A, B, C].forEach(x => x.s.dispose()); }
+});
+test("a phone that dies before the deal without a goodbye is noticed on both sides, and a quiet one that answers is not", async () => {
+  const P = fakePeerLib(), tune = {beat: 20, quiet: 5000, wake: 30, dial: 10, cap: 30, hello: 300}, said = {h: [], g: []};
+  const up = ROOM.open({code: "DEAD", host: true, Peer: P, tune, still: 150, waits: true, onStatus: s => said.h.push(s)}); await wait(20);
+  const g = await ROOM.open({code: "DEAD", host: false, Peer: P, tune, still: 150, onStatus: s => said.g.push(s)}), h = await up; h.listen(() => {}); g.listen(() => {});
+  try {
+    await wait(500); assert.equal(h.status(), "connected", "nobody said a word for longer than `still`, and both are there"); assert.equal(g.status(), "connected");
+    P.asleep = true; await until(() => h.status() === "waiting" && g.status() === "closed", () => "noticed: " + JSON.stringify(said));
+  } finally { h.close(); g.close(); }
+});
+test("a host whose friend went before the deal has an empty chair again; a lobby that owes a word is timed only while it is the other's to say", async () => {
+  const P = fakePeerLib(), hold = {manual: {throw: true}}, A = phone(P, "room-host", "EMTY", {hero: "kayo", rules: mk({}), ...hold}), B = phone(P, "room-guest", "EMTY", {hero: "azalea", ...hold});
+  await Promise.all([A.open(), B.open()]); await until(() => A.s.awaiting() === "throw" && B.s.awaiting() === "throw", "at the throw");
+  try {
+    assert.equal(A.s.owed(), 0, "this phone's own word"); assert.equal(A.s.empty(), false); assert.equal(A.s.throwNow("rock"), null); await wait(60); assert.ok(A.s.owed() > 0, "now it is the other's"); assert.equal(B.s.owed(), 0);
+    B.s.dispose(); await until(() => A.s.empty(), "the chair is empty"); assert.equal(A.s.fault(), null); assert.equal(A.s.phase(), "connecting");
+  } finally { A.s.dispose(); }
+});
+test("a hand is not asked for once the game is over, nor while the line is down (J337)", async () => {
+  let posts = 0, up = false; const g = {sides: [{hand: []}, {hand: [1], arsenal: null}]}, h = OH.make({db: null, seat: 0, state: () => g, up: () => up, post: () => { posts++; }, late: 2, again: 2});
+  h.now(); await wait(60); assert.equal(posts, 0, "the line is down"); up = true; await until(() => posts > 0, "it is back"); g.over = true; await wait(20); const n = posts; h.now(); await wait(60); assert.equal(posts, n, "the game is over"); h.stop();
+});

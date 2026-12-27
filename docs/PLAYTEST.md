@@ -82,15 +82,16 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 **The two doors and the bell (v9.46)**
 - The list of open tables is CLOSED to the public on purpose; the Pub's door then offers "Find a player". `play.html?pub=1` opens the list on that one browser (`?pub=0` forgets it). Do not post that address anywhere.
 - The bell's two buttons do nothing for the first 0.6 s: a finger may have been on its way to a card. A friend on your link has no time limit, a stranger 20 seconds.
+- **Before the first card (v9.50):** a phone that went dark without a goodbye is given 30 seconds before the other one is told; a guest's page calls three times before it says so. Every ending and its words: the table "How a table ends" in `docs/MULTIPLAYER.md`. A sentence there that is not true, or a page with nothing to press, IS a bug.
 - "Not now", and no answer, both take a table off the list. One table stands at a time: opening or joining another lets the first one go.
 - A name on the list is whatever its player typed, drawn as text. A row of another version is grey and cannot be pressed.
 - Table night on the empty list is shown in the browser's own time zone.
 
 **Another round between two phones (v9.48)**
 - Both have to press it, and the same link serves the whole evening. The loser chooses who starts and nobody throws, on purpose; a table whose own rule says who starts keeps that rule.
-- Inside a best of three there is no "Another hero", on purpose. Each game is its own line in the history; the match is not a record.
+- Inside a best of three the heroes stay, on purpose; only the loser may change, and only where the table's rules say "Only the loser may change heroes". Each game is its own line in the history; the match is not a record.
 - The table is kept for an hour between two games. "Leave" ends it for both phones: neither is offered it again.
-- **Open hands:** their cards stand small where the backs were; tap them. For up to a second and a half after a move the old hand may still stand. A real bug there: a hand that stays wrong, or backs that stay.
+- **Open hands:** their cards stand small where the backs were; tap them. The place that answers the tap is larger than the cards (a DOM box of the row alone reads too small, J340). For up to a second and a half after a move the old hand may still stand. A real bug there: a hand that stays wrong, or backs that stay.
 - **Take back my move (v9.49)** is in the menu only at a table whose rules say so, and the other player decides. It is grey, with the reason, once a card was drawn or shown, a deck changed or chance was asked. It takes the newest choice with its price; asked again, the one before. A pass with nothing to play is skipped over. All on purpose.
 
 **A friends' table and its rules (v9.45)**
@@ -222,6 +223,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   until it breaks, burns or lifts away. So for about a second the row can lag behind the words. A place still empty, or a broken card still there, once the
   table is quiet IS a bug: report it. An intimidated card shows only its back and no name, on purpose. "Discarded" also covers a card drawn and thrown away in one go.
 - Armour that blocked shows "2 → 1 defense" over a crack. At most 8 pictures show for one moment, however much happened. FROZEN stays on a card until it thaws.
+- Of several notices only the newest shows its two lines; an older one is a single line, cut short, on purpose (J309; the user, 2026-12-22): it leaves by itself, and the game log keeps every word.
 - On a short phone the older notices reach the middle of the table, where the pictures of a hit, a block or a change play. Their BOXES overlap on purpose: the
   picture is drawn OVER the notices for its second, never under them (J213). Judge it from a screenshot, not from box numbers.
 - The small card with a number at the foot of the opponent's portrait (v9.09) is how many cards they hold. A card they have declared as a blocker or are paying with is already out of that count.

@@ -116,8 +116,8 @@ font-size:11px;line-height:13px;padding:0 5px 1px;border-radius:5px;background:v
 
 .peek{position:absolute;z-index:78;pointer-events:none}
 .name{position:absolute;left:0;bottom:0;transform:translateX(-50%);white-space:nowrap;font-size:14px;line-height:18px;background:var(--mat-0);padding:3px 10px 4px;border-radius:7px;box-shadow:0 0 0 1.5px var(--ink-0),var(--e2)}
-.name.l{transform:none}
-.name.l::after{left:calc(var(--cw-hand)/2);}
+.name.l{transform:none;left:calc(var(--ap) + 8px)}
+.name.l::after{left:max(12px,calc(var(--cw-hand)/2 - var(--ap) - 8px));}
 .name::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:var(--ink-0);transform:translateX(-50%) rotate(45deg)}
 .reason{position:absolute;white-space:nowrap;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;background:var(--refused);color:var(--ink-inv);padding:5px 8px;border-radius:6px;box-shadow:var(--e2)}
 

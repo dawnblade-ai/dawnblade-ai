@@ -108,6 +108,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 98 | (v9.48) A friend's table, **Change the rules**, **Best of 3**. Play a match on two phones. After the first game lock one phone for a minute, then press **Next game** on both. | The page says who leads and who chooses who starts. The second game begins without a new link, and the score is right at the end. | v9.48 |
 | 99 | (v9.48) Open a table with **First game** and play somebody who does not know the cards. | You see each other's hand in small at the top; one tap opens it. Tell me if the little cards are found without being told. | v9.48 |
 | 100 | (v9.49) Open a table with **First game**, play a card by mistake, then tap the three dots and **Take back my move**. | The other phone reads which move it is. After a yes both boards stand as they stood. Tell me if the row is found without being told. | v9.49 |
+| 101 | (v9.50) Send a friend your link. Let them open it, sit down and then switch their phone to **Airplane Mode** before the first card. | Within about half a minute your phone says your friend has left, and that the same link opens the table again. When they come back and tap the link, you are both at the table. | v9.50 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 

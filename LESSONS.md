@@ -15754,6 +15754,19 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A new promise finds an old hole:** "your practice game is kept" made a game to resume common, and the title with one had no button for Multiplayer. And a game with no move in it yet had never been saved. Read the screen the promise leads to.
 - **Do not look for a short word in sealed text.** The knock's drill asked that "Cy" never cross the channel; base64 spells any two letters now and then, and GitHub's run did. Check the fields by name, and search for a word chance cannot write.
 
+## v9.50: the look-back over B1 to B6 (LB, 2026-12-27, `test/ends.test.js`, `tools/ui-ends-drive.js`, docs/MULTIPLAYER.md "How a table ends")
+
+- **Write down every ending, then enact each one.** Five releases each drilled their own ways out. As ONE list (who goes, at which stage, how: Back, the page put away, the battery dead) it showed
+  nine cells nobody had filled: a ranked throw that waits for ever, "not open" at a table that is full, a stranger who left called a network fault. The list is the drive's own table, so a new stage is a row.
+- **"Closed" and "dead" are two endings.** A page put away says goodbye; a dead battery says nothing, and WebRTC may not say so either. Every drive had used the first. The heartbeat belonged to the kept
+  line, which starts at the deal; before it there was only hope.
+- **A detector must not need the thing it detects to have spoken first.** The first draft waited for one heartbeat before it began to count silence, so a phone that died at once was never missed.
+- **Three booleans asked in five places are one state.** `lost`, `trying` and `stage` were combined differently on each screen, and one combination showed the failure page between two redials. The word is made
+  once (`stage`), and a screen asks nothing else about the line.
+- **Look at the small phone's whole page, not at the box under test.** The endings were right at 320x568 and the notepad above them printed three lines on top of each other: two players' result has the most
+  words under the paper, and the paper takes what is left.
+- **A check that passes on the broken page is no check.** J310's first two versions tapped a card that was not ready, so no plate was drawn and nothing overlapped. Sabotage said so in a minute.
+
 ## v9.49: take back a move (B6c, 2026-12-27, `engine/back.js`, `ui/takeback.js`, `test/takeback.test.js`, `tools/ui-round-drive.js` "a move back")
 
 - **Undo by appending, never by cutting.** Two phones hold a signed chain over one log. Cutting the log would unsay what both signed, and a page away for a minute would come back with a longer log than the table. A move back is an ENTRY; the state after it is the snapshot each phone kept. Hash, heads, catch-up, resume and audit were not touched.

@@ -11,7 +11,7 @@ window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co"
 /* THE PUB (v9.46, ui/pub.js): `on` puts the list of open tables on play.html's Multiplayer page, for everybody. OFF until the user says so (RULING, 2026-12-12: no public multiplayer yet);
    a page opened once with ?pub=1 has it on that phone alone. `night`: table night, the hour everybody tries to be there, in UTC (day 0 = Sunday), shown in the reader's own time */
 window.PUB = {on: false, night: {day: 0, hour: 0}};
-window.APP_VER = "9.49"; /* v9.49 - At a friends' table a move can be taken back, if the other player says yes */
+window.APP_VER = "9.50"; /* v9.50 - Every way a table between two phones can end says what happened and what to press */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

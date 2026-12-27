@@ -1,3 +1,12 @@
+## v9.50 — When a table ends
+
+- **When the other player goes, you are told, and told the truth.** Friends, strangers and ranked: 42 ways a table between two phones can end were played out on purpose, and each one now says what happened and gives you one thing to press.
+- **A phone that dies before the first card is noticed** after half a minute. It used to hold the other player at the coin for ever, and so did a ranked opponent who left there.
+- If your friend leaves before the game, your table still stands and the same link opens it. A third person who opens the link reads that the table is taken.
+- **Small phones:** the notepad after a game with a friend no longer prints its lines over each other, and the name of your first card no longer covers your action point. The second one was found by Gemini (J310).
+- **Viserai Between Worlds is called by the whole name** wherever a hero is chosen, dealt or listed. Found by Gemini (J339).
+- At an open-hands table your phone stops asking for the other hand once the game is over. Found by Gemini (J337).
+
 ## v9.49 — Take it back
 
 - **Take back a move.** A new house rule for a table between friends. Tap the three dots, then **Take back my move**: the other phone reads which move it is and says yes or no. On a yes both boards stand where they stood before it, cards, life, resources and clock.
