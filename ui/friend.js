@@ -77,7 +77,7 @@ function linkKey(hash){ var m = /^#k=([0-9a-f]{32})$/.exec(hash || ""); return m
 function table(a, hero, how, code0, slot){
   var S = root.DawnUISession, there = slot ? {screen: "f9", kind: "rejoin", v: "rejoin", rj: {code: slot.code, friend: slot}} : {screen: "f9", kind: "phones", v: "phone"};
   var fail = function(e){ e = e || new Error("the table could not open"); if(e.why === "old-save" || (slot && slot.srv && /^(no-table|auth|taken)$/.test(e.why || ""))) clear(root, !!(slot && slot.srv)); a.nav(Object.assign({}, there, slot ? {} : {v: "fail"}, {netErr: e})); };
-  /* a: also `rules`, the sheet this phone opens its table by (B6a) */
+  /* a: also `rules`, the sheet this phone opens its table by (B6a); `onWaiting`, told once this end stands (B6b: only then is the guest called) */
   if(slot){ mark(root, null); root.DawnUIFlow.spendLink(root); a.nav(Object.assign({}, there, {net: null, netErr: null, hero: slot.hero, join: null})); }
   if(!root.DawnRoom && root.DawnUILazy) return root.DawnUILazy.load("net", root).then(function(){ table(a, hero, how, code0, slot); }, fail);
   try {
@@ -85,7 +85,7 @@ function table(a, hero, how, code0, slot){
     var P = root.DawnPipe, key = slot ? null : code0 ? a.key : P && P.canSeal() ? P.newKey() : null, line = pipe(root, key);
     /* a ranked game goes back through the server's door too (`a.door`): its seat first, then the line */
     var net = S.openNetworked(Object.assign(slot && slot.srv ? a.door() : {}, {how: slot && slot.srv ? "lean-join" : how, hero: hero, code: code, rules: a.rules || null, manual: a.manual, resume: slot || null, line: line,
-      onStatus: function(st){ if(st === "closed" || st === "error"){ net.dropped = true; a.bump(); } }}, a.peer), root);
+      onStatus: function(st){ if(st === "waiting" && a.onWaiting) a.onWaiting(); if(st === "closed" || st === "error"){ net.dropped = true; a.bump(); } }}, a.peer), root);
     net.start().then(function(){ if(!slot) return a.bump(); if(a.still()) a.nav({net: net}); else net.dispose(); }, function(e){ if(!slot) a.nav({netErr: e || new Error("the table could not open")}); else if(a.still()) fail(e); });
     if(!slot) a.nav(Object.assign({}, there, {net: net, netErr: null, roomCode: code, key: line.pipe ? key : null, guest: how === "room-guest", join: null}));
   } catch(e){ fail(e); }

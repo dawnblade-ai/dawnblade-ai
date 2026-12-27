@@ -272,8 +272,9 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
   try {
     await settle(page, 300);
     const enabled = await page.evaluate(() => [...document.querySelectorAll('[data-b^="mode-"]')].map(b => b.getAttribute("data-b") + (b.disabled ? "-" : "+")).join(" "));
-    if(enabled !== "mode-tutorial+ mode-ai+ mode-circuit+ mode-phones+ mode-online+") bad.push("F2 modes: " + enabled);
-    await tapB(page, "mode-phones"); await need('[data-b="house-create"]', "two phones asks for the table's rules (B6a)"); await tapB(page, "set-first"); await tapB(page, "house-open"); await need('[data-b^="tile-"]', "then for a hero");
+    if(enabled !== "mode-tutorial+ mode-ai+ mode-circuit+ mode-people+") bad.push("F2 modes: " + enabled);
+    await tapB(page, "mode-people"); const dq = await page.waitForSelector('[data-b="who-go"],[data-b="doors"]', { state: "attached" }); if(await dq.getAttribute("data-b") === "who-go") await tapB(page, "who-go"); await need('[data-b="doors"]', "Play a person opens the two doors (B6b)");
+    await tapB(page, "door-link"); await need('[data-b="house-create"]', "a friend's link asks for the table's rules (B6a)"); await tapB(page, "set-first"); await tapB(page, "house-open"); await need('[data-b^="tile-"]', "then for a hero");
     /* J202: a real tap (press, then click) on the tile marked LAST opens it: a leaked transform once moved it from under the finger */
     { const L = page.locator(".f3 .tile.last"); if(await L.count()){ await L.click(); await need('[data-b="sit"]', "the hero you last played can be picked"); await tapB(page, "peek-close"); await need('[data-b="gback"], .gback, [data-b="gfade"]', "back at the grid"); } else bad.push("J202: no tile is marked LAST"); }
     await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="waiting-phone"]', "F9 phone waits for the friend");
@@ -351,7 +352,7 @@ async function serverWorld(page, engine, opt){
 
 async function serverJourney(pw, browser, engine, vp, o, kind){
   const errors = [], bad = [], steps = [], notes = [], ranked = kind === "ranked";
-  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors, false, SRV_SHIM), page = a.page;
+  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=doors&pub=0&pace=0", errors, false, SRV_SHIM), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){
     const here = await page.evaluate(() => { const st = document.querySelector(".stage"); return (st && st.getAttribute("data-screen")) + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / "); }).catch(() => "?");
     bad.push(`${what}: ${q} never appeared (page: ${here})`); throw new Error("stop"); } };
@@ -363,28 +364,12 @@ async function serverJourney(pw, browser, engine, vp, o, kind){
     await settle(page, 300);
     W_ = await serverWorld(page, engine);
     const { wd, rat, sk, Bp, ST, foe } = W_;
-    /* the choice: Friendly is the default; Ranked is remembered on this device */
-    await tapB(page, "mode-online"); await need('[data-b="fr"]', "Find an opponent opens F3 with the FRIENDLY | RANKED choice");
-    const seg = await page.evaluate(() => [...document.querySelectorAll('[data-b="fr"] [role=radio]')].map(b => b.textContent.trim() + ":" + b.getAttribute("aria-checked") + ":" + Math.round(b.getBoundingClientRect().height)));
-    want(seg.join() === "Friendly:true:44,Ranked:false:44", "the choice starts on Friendly, two 44-tall buttons: " + seg.join());
+    /* the door is the choice (B6b): the hero step only says which it is, and the grid stands clear of the line */
+    if(ranked){ await page.goto(PLAY + "?screen=doors&pace=0&lean=0"); await settle(page, 300); }   /* ?lean=0: this drive plays a REFEREED ranked game (since v7.92 the page seeks LEAN ranked by default; test/ui-leanranked.test.js plays that) */
+    await tapB(page, ranked ? "door-ranked" : "door-find"); await need('[data-b="fr"]', (ranked ? "Ranked" : "Find a player") + " opens F3");
+    want(ranked ? (await txt('[data-b="fr-note"]')).includes("Needs a player name") : /Just for fun/.test(await txt('[data-b="fr-note"]')), "the hero step says what the door was: " + await txt('[data-b="fr-note"]'));
     const gridTop = await page.evaluate(() => { const g = document.querySelector('[data-b="grid"]').getBoundingClientRect(), f = document.querySelector('[data-b="fr"]').getBoundingClientRect(); return [g.top, f.bottom]; });
-    want(gridTop[0] >= gridTop[1], "the grid sits below the choice (" + gridTop.map(Math.round) + ")");
-    if(ranked){
-      await tapB(page, "seg-ranked");
-      want((await txt('[data-b="fr-note"]')).includes("Needs a player name") && await page.evaluate(() => document.querySelector('[data-b="seg-ranked"]').getAttribute("aria-checked")) === "true", "Ranked is chosen and says what it needs");
-      want(await page.evaluate(() => localStorage.getItem("dawnblade.crescendo.ranked")) === "true", "the choice is remembered on this device");
-      await page.waitForTimeout(500);   /* let the store commit before the page goes */
-      await page.goto(PLAY + "?screen=f2&pace=0&lean=0"); await settle(page, 300);   /* a reload: the store is kept (so the choice must be), the exposed fake world stays.
-         ?lean=0: this drive plays a REFEREED ranked game (since v7.92 the page seeks LEAN ranked by default; test/ui-leanranked.test.js plays that) */
-      await tapB(page, "mode-online"); await need('[data-b="fr"]', "after a reload the choice is still Ranked");
-      const rk = await page.evaluate(() => [document.querySelector('[data-b="seg-ranked"]').getAttribute("aria-checked"), localStorage.getItem("dawnblade.crescendo.ranked"), location.href]);
-      /* WebKit (the iPhone's engine) holds the choice on every run: strict there. Playwright's Chromium on file:// can lose
-         the write outright (measured v7.23: the page read "true" from its own store while a second page of the same
-         browser read null for 5 s, and on another run the reload read null after a second page had seen it), on 4 of 15
-         runs; no page code removes the key. Chromium notes the loss and chooses Ranked again so the ranked drive still runs. */
-      if(rk[0] === "true" || engine === "webkit") want(rk[0] === "true", "Ranked is still on after the reload " + JSON.stringify(rk));
-      else { notes.push("chromium file:// lost the stored Ranked choice across the reload (WebKit holds it; known flake) " + JSON.stringify(rk)); await tapB(page, "seg-ranked"); await page.waitForTimeout(200); }
-    }
+    want(gridTop[0] >= gridTop[1], "the grid sits below it (" + gridTop.map(Math.round) + ")");
     await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
     await tapB(page, "tile-iyslander"); await tapB(page, "sit");
     if(ranked){
@@ -505,7 +490,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     post: env => window.__srvPost(name, JSON.stringify(env)).then(t => JSON.parse(t)),
     subscribe: (topic, fn, onState) => { window.__srvSubs = window.__srvSubs || {}; window.__srvN = (window.__srvN || 0) + 1; const id = window.__srvN; window.__srvSubs[id] = { fn, onState }; window.__srvSub(name, topic, id);
       return () => { delete window.__srvSubs[id]; window.__srvUnsub(id); }; } })).toString()}; (${INIT_PHONES.toString()})();`;
-  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors, false, init), page = a.page;
+  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=doors&pub=0&pace=0", errors, false, init), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){
     const here = await page.evaluate(() => { const st = document.querySelector(".stage"); return (st && st.getAttribute("data-screen")) + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / "); }).catch(() => "?");
     bad.push(`${what}: ${q} never appeared (page: ${here})`); throw new Error("stop"); } };
@@ -516,8 +501,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     W_ = await serverWorld(page, engine, { lean: true });
     const { wd, rat, sk, ST, idp } = W_;
     const tokFoe = idp.issue("P-ui-lean-foe"); idp.rename("P-ui-lean-foe", "Rival Lean", wd.server.nameFold("Rival Lean"));
-    await tapB(page, "mode-online"); await need('[data-b="fr"]', "Find an opponent opens F3");
-    await tapB(page, "seg-ranked"); await page.waitForTimeout(150);
+    await tapB(page, "door-ranked"); await need('[data-b="fr"]', "the Ranked door opens F3"); await page.waitForTimeout(150);
     await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
     if(broken === true) await page.evaluate(() => { window.__dawnPeer = function(){ const self = this, h = {}; this.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); return self; }; this.destroy = () => {};
       setTimeout(() => (h.error || []).forEach(fn => fn({ type: "network" })), 0); }; });
@@ -1045,7 +1029,7 @@ async function journey(pw, browser, engine, vp, o){
 const SPAR = require("../engine/sparring.js");
 async function rejoinJourney(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [], notes = [];
-  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors, false, SRV_SHIM), page = a.page;
+  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=doors&pub=0&pace=0", errors, false, SRV_SHIM), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){
     const here = await page.evaluate(() => { const st = document.querySelector(".stage"); return (st && st.getAttribute("data-screen")) + " | " + [...document.querySelectorAll("h1,h2")].map(h => h.textContent).join(" / "); }).catch(() => "?");
     bad.push(`${what}: ${q} never appeared (page: ${here})`); throw new Error("stop"); } };
@@ -1072,7 +1056,7 @@ async function rejoinJourney(pw, browser, engine, vp, o){
     await settle(page, 300);
     W_ = await serverWorld(page, engine);
     const { wd, Bp, ST, foe, sk } = W_;
-    await tapB(page, "mode-online"); await need('[data-b="fr"]', "Find an opponent opens F3");
+    await tapB(page, "door-find"); await need('[data-b="fr"]', "Find a player opens F3");
     await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
     await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="waiting-server"]', "F9 server waits for an opponent");
     const q0 = () => [...sk.q.values()][0];
@@ -1206,6 +1190,8 @@ const THUMB = [
   { id: "WHO", app: "?screen=who", prim: ['[data-b="who-go"]'] },
   { id: "SELECT", app: "?screen=sel", prim: ['[data-b="sel-fight"]', '[data-b="sel-random"]'] },
   { id: "F2 ways", app: "?screen=f2", prim: [] },
+  { id: "doors", app: "?screen=doors&pub=0", prim: ['[data-b="door-link"]'] },
+  { id: "doors, open", app: "?screen=doors&pub=1", prim: ['[data-b="door-link"]'] },
   { id: "F3 heroes", app: "?screen=f3", prim: [] },
   { id: "F3 peek", app: "?screen=f3&peek=iyslander", prim: ['[data-b="sit"]'] },
   { id: "F4 sit down", app: FOUR, settle: 2800, prim: ['[data-b="shuffle"]'] },
@@ -1424,7 +1410,7 @@ async function thumbFor(pw, browser, engine, vp, T){
 /* ---------- PRESS (v7.47, J39's sweep): every visible control on every menu screen is pressed with a REAL pointer down at its centre; while it is held,
    the point must still hit the control. A press look that moves layout (an :active `top` on a bottom-anchored button) makes the release land on empty
    frame and the tap do nothing — the drives' element.click() skips hit-testing and never saw it. Sabotaged (`.ib:active{top:2px}`): C1-C8's Back fail. */
-const PRESS = ["?screen=f1&title=1", "?screen=f2", "?screen=f2&multi=1", "?screen=f3", "?screen=f4", "?screen=sel", "?screen=who", "?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8"];
+const PRESS = ["?screen=f1&title=1", "?screen=f2", "?screen=doors&pub=0", "?screen=doors&pub=1", "?screen=f3", "?screen=f4", "?screen=sel", "?screen=who", "?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8"];
 async function pressFor(pw, browser, engine, vp, q){
   const errors = [], bad = [], a = await openPage(pw, browser, engine, vp, PLAY + q, errors), page = a.page;
   let n = 0;

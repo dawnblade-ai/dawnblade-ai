@@ -85,7 +85,7 @@ var code=slot?slot.code:code0||root.DawnRoom.makeCode();
 var P=root.DawnPipe,key=slot?null:code0?a.key:P&&P.canSeal()?P.newKey():null,line=pipe(root,key);
 
 var net=S.openNetworked(Object.assign(slot&&slot.srv?a.door():{},{how:slot&&slot.srv?"lean-join":how,hero:hero,code:code,rules:a.rules||null,manual:a.manual,resume:slot||null,line:line,
-onStatus:function(st){if(st==="closed"||st==="error"){net.dropped=true;a.bump();}}},a.peer),root);
+onStatus:function(st){if(st==="waiting"&&a.onWaiting)a.onWaiting();if(st==="closed"||st==="error"){net.dropped=true;a.bump();}}},a.peer),root);
 net.start().then(function(){if(!slot)return a.bump();if(a.still())a.nav({net:net});else net.dispose();},function(e){if(!slot)a.nav({netErr:e||new Error("the table could not open")});else if(a.still())fail(e);});
 if(!slot)a.nav(Object.assign({},there,{net:net,netErr:null,roomCode:code,key:line.pipe?key:null,guest:how==="room-guest",join:null}));
 }catch(e){fail(e);}

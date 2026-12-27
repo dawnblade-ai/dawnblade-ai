@@ -1022,6 +1022,35 @@ return{
 send(payload){if(up&&!dead&&ch)try{const p=ch.send({type:"broadcast",event:"frame",payload});if(p&&p.catch)p.catch(()=>{});}catch(_){}},
 close(){dead=true;clearTimeout(retry);try{if(own){Promise.resolve(own.removeAllChannels()).catch(()=>{});if(own.realtime)own.realtime.disconnect();}}catch(_){}}
 };
+},
+
+
+
+
+hall(topic,onSync,onState){
+let own=null,ch=null,up=false,dead=false,retry=null,row=null;const doors=new Set();
+const tell=()=>{if(up&&ch)try{Promise.resolve(row?ch.track(row):ch.untrack()).catch(()=>{});}catch(_){}};
+const word=(s,e)=> s==="SUBSCRIBED"?"joined": /too.?many|limit|quota|max/i.test(String(e&&e.message||""))?"full":"lost";
+const attempt=()=>{loadSupabase(config).then(lib=>{
+if(dead)return;
+own=lib.createClient(base,config.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"dawnblade-pub"}});
+ch=own.channel(topic,{config:{broadcast:{self:false},presence:{key:""}}});
+ch.on("presence",{event:"sync"},()=>{if(!dead&&up)onSync(ch.presenceState());})
+.subscribe((s,e)=>{if(dead)return;up=s==="SUBSCRIBED";onState(word(s,e));if(up&&row)tell();});
+doors.forEach(d=> d.open());
+}).catch(()=>{if(!dead){onState("lost");retry=setTimeout(attempt,5000);}});};
+attempt();
+return{
+track(x){row=x;tell();},untrack(){row=null;tell();},
+door(name,onFrame){
+let c=null,on=false,shut=false;
+const d={open(){if(c||shut||!own)return;c=own.channel(name,{config:{broadcast:{self:false}}});c.on("broadcast",{event:"frame"},m=>{if(!shut)onFrame(m&&m.payload);}).subscribe(s=>{on=s==="SUBSCRIBED";});}};
+doors.add(d);d.open();
+return{send(p){if(on&&!shut)try{const r=c.send({type:"broadcast",event:"frame",payload:p});if(r&&r.catch)r.catch(()=>{});}catch(_){}},
+close(){shut=true;doors.delete(d);try{if(c)Promise.resolve(own.removeChannel(c)).catch(()=>{});}catch(_){}}};
+},
+close(){dead=true;clearTimeout(retry);try{if(own){Promise.resolve(own.removeAllChannels()).catch(()=>{});if(own.realtime)own.realtime.disconnect();}}catch(_){}}
+};
 }
 };
 }

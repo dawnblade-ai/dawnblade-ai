@@ -184,9 +184,9 @@ async function main(){
       await cdp.send("Network.enable"); await cdp.send("Network.clearBrowserCache"); await cdp.send("Network.emulateNetworkConditions", FAST_4G);
       await p.goto(play, {waitUntil: "load", timeout: 90000}); await title(p);
       await p.tap('[data-b="multi"]');
-      const who = await p.waitForSelector('[data-b="who-go"], [data-b="ways"]', {timeout: 15000});
-      if(await who.getAttribute("data-b") === "who-go"){ await who.tap(); await p.waitForSelector('[data-b="ways"]', {timeout: 15000}); }
-      const phones = mode === "phones", next = phones ? '[data-b="house-create"]' : '[data-b="sit"]', way = '[data-b="mode-' + mode + '"]';
+      const who = await p.waitForSelector('[data-b="who-go"], [data-b="doors"]', {timeout: 15000});
+      if(await who.getAttribute("data-b") === "who-go"){ await who.tap(); await p.waitForSelector('[data-b="doors"]', {timeout: 15000}); }
+      const phones = mode === "phones", next = phones ? '[data-b="house-create"]' : '[data-b="sit"]', way = phones ? '[data-b="door-link"]' : '[data-b="door-ranked"]';
       const hero = async () => { await p.tap('[data-b="tile-kayo"]', {timeout: 15000}); await p.waitForSelector('[data-b="sit"]', {timeout: 15000}); };
       if(!phones){ await p.tap(way); await hero(); }
       const loaded = () => p.evaluate(() => !!(window.DawnRoom && window.DawnHub && window.DawnNet && window.DawnLobby && window.DawnReferee));
@@ -201,7 +201,7 @@ async function main(){
       if(phones){   /* the whole way to the wait; Back from there lands on the table's rules (v9.45) */
         await p.tap('[data-b="house-open"]'); await hero(); await p.tap('[data-b="sit"]'); await p.waitForSelector('[data-b^="waiting"]', {timeout: 20000}); row("rules, hero, then the wait", "yes", true);
         await p.tap('[data-b="back"]', {timeout: 8000}); await p.waitForSelector(next, {timeout: 8000}); }
-      await p.tap('[data-b="back"]', {timeout: 8000}); await p.waitForSelector('[data-b="ways"]', {timeout: 8000});   /* and Back once more on Ways */
+      await p.tap('[data-b="back"]', {timeout: 8000}); await p.waitForSelector('[data-b="doors"]', {timeout: 8000});   /* and Back once more on Ways */
       if(!phones){ await p.tap(way); await hero(); }
       const second = await tap();
       row("second tap", say(second), mode === "phones" ? second.ready != null : true);
@@ -312,9 +312,9 @@ async function main(){
       row(name + ": every control on screen and ≥ 44 px", a.n ? a.n + ": " + a.bad.join(", ") : "ok", a.n === 0); await shot(p, "compact-" + name.toLowerCase()); };
     await p.goto(play, {waitUntil: "load", timeout: 90000}); await title(p); await sleep(600); await check("Title");
     await p.tap('[data-b="multi"]');
-    const who = await p.waitForSelector('[data-b="who-go"], [data-b="ways"]', {timeout: 15000});
-    if(await who.getAttribute("data-b") === "who-go"){ await who.tap(); await p.waitForSelector('[data-b="ways"]', {timeout: 15000}); }
-    await sleep(600); await check("Ways");
+    const who = await p.waitForSelector('[data-b="who-go"], [data-b="doors"]', {timeout: 15000});
+    if(await who.getAttribute("data-b") === "who-go"){ await who.tap(); await p.waitForSelector('[data-b="doors"]', {timeout: 15000}); }
+    await sleep(600); await check("Doors");
     await p.goto(o.url + TABLE + "1", {waitUntil: "load", timeout: 90000}); await p.waitForSelector('.stage[data-state] .bout', {timeout: 60000}); await sleep(800); await check("Table");
   });
 

@@ -108,8 +108,7 @@ return[
 
 {id:"tutorial",enabled:!!m.local,lead:true,title:"Tutorial",text:"A mirror match: your hero against itself, the coach at your side.",tag:"Start here · Coach on"},
 {id:"ai",enabled:!!m.local,title:"Play an AI hero",text:"A real precon, piloted by the computer.",tag:"Practice"},
-{id:"phones",enabled:!!m.room,title:"Two phones, one table",text:"Send a friend a link and play them.",tag:"Friendly"},
-{id:"online",enabled:!!m.server,title:"Find an opponent",text:"Sit at the server table and climb the ladder.",tag:"Friendly or ranked"}
+{id:"people",enabled:!!(m.room||m.server),title:"Play a person",text:"Ranked, the Pub, or a friend on their own phone.",tag:"Multiplayer"}
 ];
 }
 
@@ -260,9 +259,9 @@ return html`<div class=${"scr f1" +(fresh?" fresh":"")} data-b="title">
         ${p.who?html`<button class="whochip" data-tap data-b="who-chip" aria-label="Who's playing: your name, your player ID and your backup" onClick=${p.onWho}>${fresh&&!p.who.name?html`<span class="nmx">Have a save?</span>`:html`<span class="nmx">${p.who.name||"Player"}</span><span class="mono">${root.DawnUIIdentity?root.DawnUIIdentity.fmtId(p.who.id):""}</span>`}</button>`:null}
         <span class="chip br" style="position:absolute;right:var(--gut);bottom:8px">Change ›</span>
       </div>
-      <div class="cta">${p.resume?html`<button class="btn" data-tap data-b="resume" aria-label=${"Resume your game: " + firstName((catalog.byKey(p.resume.hero)||{}).n||"")+ " against " + firstName((catalog.byKey(p.resume.foe)||{}).n||"")} onClick=${p.resume.go}><${Sheen}/>Resume</button><button class="btn sec back" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>`:fresh?html`<button class="btn" data-tap data-b="lead-tut" aria-label="Start here: the Tutorial, a mirror match with the coach at your side" onClick=${p.onTrain}><${Sheen}/>Tutorial</button><button class="btn sec back" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>`:html`<button class="btn" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>${p.back?html`<button class="btn sec back" data-tap data-b="back-table" aria-label=${"Back to your table " + p.back.code} onClick=${p.onBack}><${Sheen}/>Back to your table</button>`:html`<button class="btn sec back" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>`}`}</div>
+      <div class="cta">${p.resume?html`<button class="btn" data-tap data-b="resume" aria-label=${"Resume your game: " + firstName((catalog.byKey(p.resume.hero)||{}).n||"")+ " against " + firstName((catalog.byKey(p.resume.foe)||{}).n||"")} onClick=${p.resume.go}><${Sheen}/>Resume</button>${p.mine?html`<button class="btn sec back" data-tap data-b="my-table" onClick=${p.onMine}><${Sheen}/>${p.mine}</button>`:html`<button class="btn sec back" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>`}`:fresh?html`<button class="btn" data-tap data-b="lead-tut" aria-label="Start here: the Tutorial, a mirror match with the coach at your side" onClick=${p.onTrain}><${Sheen}/>Tutorial</button><button class="btn sec back" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>`:html`<button class="btn" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>${p.back?html`<button class="btn sec back" data-tap data-b="back-table" aria-label=${"Back to your table " + p.back.code} onClick=${p.onBack}><${Sheen}/>Back to your table</button>`:p.mine?html`<button class="btn sec back" data-tap data-b="my-table" onClick=${p.onMine}><${Sheen}/>${p.mine}</button>`:html`<button class="btn sec back" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>`}`}</div>
       <div class="row3">${fresh?html`<button class="link" data-tap data-b="about" onClick=${p.onAbout}><${Sheen}/>What is this?</button>`:html`<button class="link" data-tap data-b="circuit" onClick=${p.onCircuit}><${Sheen}/>The Circuit</button>`}
-        ${fresh?html`<button class="link" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>`:html`<button class="link" data-tap data-b="train" aria-label="A tutorial: a mirror match, the coach on" onClick=${p.onTrain}><${Sheen}/>Tutorial</button>`}<button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Sheen}/>Learn the rules</button></div>
+        ${fresh||(p.resume&&!p.mine)?html`<button class="link" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>`:html`<button class="link" data-tap data-b="train" aria-label="A tutorial: a mirror match, the coach on" onClick=${p.onTrain}><${Sheen}/>Tutorial</button>`}<button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Sheen}/>Learn the rules</button></div>
       <div class="foot" data-b="notice"><span class="nfm">Fan-made · non-profit · no ads, ever</span><small><span class="nfc">Fan-made · not</span><span class="nfr">Not</span> affiliated with Legend Story Studios</small></div>
     </div></div>`;
 }
@@ -272,14 +271,14 @@ return html`<div class=${"scr f1" +(fresh?" fresh":"")} data-b="title">
 
 function Ways(p){
 var lst=readLast()||{},foe=catalog.byKey(lst.foe)||catalog.list()[2],you=catalog.byKey(lst.hero)||catalog.list()[0];
-var rows=modeRows(p.modes).filter(function(r){return !p.multi||r.id==="phones"||r.id==="online";}),last=store(K_WAY);
+var rows=modeRows(p.modes),last=store(K_WAY);
 
-var on={};[["tutorial",p.onTutorial],["ai",p.onAI],["phones",p.onPhones],["online",p.onServer],["circuit",p.onCircuit]].forEach(function(x){on[x[0]]=function(){store(K_WAY,x[0]);if(x[1])x[1]();};});
-var icon={phones:"m-phones",online:"m-online",circuit:"m-circuit"};
+var on={};[["tutorial",p.onTutorial],["ai",p.onAI],["people",p.onPeople],["circuit",p.onCircuit]].forEach(function(x){on[x[0]]=function(){store(K_WAY,x[0]);if(x[1])x[1]();};});
+var icon={people:"m-phones",circuit:"m-circuit"};
 var cards=rows.slice(),cp=CP();
-if(cp&&root.DawnCircuit&&!p.multi)cards.splice(2,0,Object.assign({enabled:true},cp.WAYS_CARD));
+if(cp&&root.DawnCircuit)cards.splice(2,0,Object.assign({enabled:true},cp.WAYS_CARD));
 return html`<div class=${"scr f2" +(cards.length > rows.length?" cx":"")} data-b="ways"><div class="frame">
-    <div class="hdr" style="height:76px"><h1><span class="sub">${p.multi?"Multiplayer · ":""}${["Zero","One","Two","Three","Four","Five","Six","Seven"][cards.length]||cards.length} way${cards.length===1?"":"s"} to play</span>How do you want to play?</h1></div>
+    <div class="hdr" style="height:76px"><h1><span class="sub">${["Zero","One","Two","Three","Four","Five","Six","Seven"][cards.length]||cards.length} way${cards.length===1?"":"s"} to play</span>How do you want to play?</h1></div>
     <div class="modes">
       ${cards.map(function(r){
 var pic=r.id==="ai"||r.id==="tutorial"?html`<span class="pic art hero" data-hero=${(r.id==="ai"?foe:you).k} style=${"background-size:300%;background-position:50% 17%;box-shadow:0 0 0 2px var(--" +(r.id==="ai"?"opp":"you")+ ");" + bg(catalog.art((r.id==="ai"?foe:you).k))}></span>`
@@ -295,6 +294,22 @@ return html`<button class=${"mode" +(r.id===last&&r.enabled?" lead":"")} disable
 
 
 
+function Doors(p){
+var m=p.modes||{},n=p.count||0;
+var B=function(id,text,small,on,ok){return html`<button class="btn" disabled=${!ok} data-tap data-b=${"door-" + id} onClick=${on}><span>${text}<small>${small}</small></span></button>`;};
+return html`<div class="scr doors" data-b="doors"><div class="frame">
+    <div class="hdr" style="height:76px"><h1><span class="sub">Playing people</span>Multiplayer</h1></div>
+    <div class="dbody">
+      <section class="door rk"><h2>Ranked</h2><p>It counts. The same rules for everyone.</p><div class="two">${B("ranked","Duel","One against one",p.onRanked,!!m.server)}</div></section>
+      <section class="door pb">${n?html`<span class="fact" data-b="door-count">${n} table${n===1?"":"s"} open</span>`:null}<h2>Pub</h2><p>For fun. ${p.pub?"Your table, your rules.":"It is never rated."}</p>
+        <div class="two">${p.pub?[B("join","Join","See the tables",p.onJoin,!!m.room),B("create","Create","Open your own",p.onCreate,!!m.room)]:B("find","Find a player","The next one who looks",p.onFind,!!m.server)}</div></section>
+    </div>
+    <div class="dfoot"><${Thumb} onBack=${p.onBack}><button class="btn sec" disabled=${!m.room} data-tap data-b="door-link" onClick=${p.onLink}>Send a friend the link</button></${Thumb}></div>
+  </div></div>`;
+}
+
+
+
 
 function Heroes(p){
 var st=useState(p.peek||null),peek=st[0],setPeek=st[1];
@@ -304,12 +319,9 @@ var heroes=catalog.list(),cur=p.mode==="foe"||p.fixedFoe||readLast()?p.current:n
 var info=peek?catalog.info(peek):null;
 var title=p.mode==="foe"?"Choose your opponent":"Choose your hero";
 return html`<div class="scr f3" data-b="heroes"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${p.mode==="foe"?"Across the table":p.join?"Your friend is waiting at table " + p.join:"Your side of the table"}</span>${title}</h1>${p.fixedFoe&&catalog.byKey(p.fixedFoe)?html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>`:null}</div>
-    ${p.online?html`<div class="fr" data-b="fr"><div class="seg two" role="radiogroup" aria-label="Kind of table">${[["friendly","Friendly"],["ranked","Ranked"]].map(function(x){
-var on=(p.ranked?"ranked":"friendly")===x[0];
-return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"false"} data-tap data-b=${"seg-" + x[0]} onClick=${function(){p.onRanked(x[0]==="ranked");}}>${x[1]}</button>`;})}</div>
-      <span class="lab" data-b="fr-note">${p.ranked?"Counts toward both ratings. Needs a player name.":"Just for fun. Nothing is recorded."}</span></div>`:null}
-    <div class=${"grid sc"} style=${(peek?"pointer-events:none;":"")+(p.online?"top:150px":"")} data-b="grid"
+    <div class="hdr"><h1><span class="sub">${p.sub?p.sub:p.mode==="foe"?"Across the table":p.join?"Your friend is waiting at table " + p.join:"Your side of the table"}</span>${title}</h1>${p.fixedFoe&&catalog.byKey(p.fixedFoe)?html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>`:null}</div>
+    ${p.online?html`<div class="fr" data-b="fr"><span class="lab" data-b="fr-note">${p.ranked?"Ranked. Counts toward both ratings. Needs a player name.":"Just for fun. Nothing is recorded."}</span></div>`:null}
+    <div class=${"grid sc"} style=${(peek?"pointer-events:none;":"")+(p.online?"top:96px":"")} data-b="grid"
         onScroll=${function(e){var g=e.currentTarget,end=g.scrollTop + g.clientHeight >=g.scrollHeight - 6;if(end !==atEnd)setEnd(end);}}>
       ${heroes.map(function(h){
 var second= /, (Between Worlds)$/.exec(h.n||"");
@@ -425,7 +437,7 @@ if(!spending){spending=true;env.addEventListener("popstate",function(){spendLink
 try{var l=env.location,q=new URLSearchParams(l.search);if(!q.has("join")&&!(/^#g=/.test(l.hash)&&l.hash===spent))return;q.delete("join");var r=q.toString();
 env.history.replaceState(env.history.state,"",l.pathname +(r?"?" + r:"")+ l.hash.replace(/^#[kg]=.*$/,""));}catch(e){}
 }
-var STAY="Keep this page open until they arrive.";
+var STAY="Keep Dawnblade open; a bell rings when they arrive.";
 function Dots(){return html`<span class="dots"><i></i><i></i><i></i></span>`;}
 function Thinking(p){return html`<div class="scr f9 think-wrap" style="pointer-events:none" data-b="thinking"><div class="think" data-b="think">${p.name} is thinking<${Dots}/></div></div>`;}
 function Seat(p){return html`<div class="seat"><div class=${"c " +(p.hero?"me hero":"em")} style=${p.hero?bg(catalog.art(p.hero)):""}>${p.hero?"":"?"}</div><span class="lab">${p.label}${p.dots?html`<${Dots}/>`:null}</span></div>`;}
@@ -445,14 +457,14 @@ var send=function(){var u=tableLink(root,code,p.linkKey);share(root,u,"Sit down 
 if(v==="phone"&&p.guest)body=html`<div class="wr" data-b="waiting-guest"><div class="stack">${sun()}<div class="h"><h1>${p.here?"At the table":"Joining your friend"}</h1><p>${p.here?"Your friend is choosing a hero.":"If this takes a while, ask them to open their Dawnblade page."}</p></div>
       <div class="codes">${code.split("").map(function(c){return html`<b>${c}</b>`;})}</div>${said2}${seats(p.here?"Choosing":"Joining")}</div>
       <div class="btns">${tb(null)}</div></div>`;
-else if(v==="phone")body=html`<div class="wr" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>${p.here?"Your friend is here":"Waiting for your friend"}</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said)?html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>`:p.here?"They are reading the rules and choosing a hero.":said||"Send them the link. It opens this table. "}${p.here?"":STAY}</p></div>
+else if(v==="phone")body=html`<div class="wr" style="--btnh:138px" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>${p.here?"Your friend is here":"Waiting for your friend"}</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said)?html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>`:p.here?"They are reading the rules and choosing a hero.":said||"Send them the link. It opens this table. "}${p.here?"":STAY}</p></div>
       <div class="codes">${code.split("").map(function(c){return html`<b>${c}</b>`;})}</div>${said2}${seats(p.here?"Choosing":"Waiting")}</div>
-      <div class="btns">${tb(html`<button class="btn" data-tap data-b="share" onClick=${send}><${Ico} n="share" style="width:22px;height:22px"/>Send the link</button>`)}</div></div>`;
-else if(v==="server")body=html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked?"Finding you a ranked table":"Finding you a table"}</h1><p>${p.typical?"The usual wait is about " + p.typical + " seconds.":"Looking for another player."} Playing the AI ends the search.</p></div>${seats("Looking")}</div>
-      <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI instead</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
+      <div class="btns"><button class="btn" data-tap data-b="share" onClick=${send}><${Ico} n="share" style="width:22px;height:22px"/>Send the link</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
+else if(v==="server")body=html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked?"Finding you a ranked table":"Finding you a table"}</h1><p>${p.typical?"The usual wait is about " + p.typical + " seconds.":"Looking for another player."} Play the computer meanwhile: a bell rings when somebody is here.</p></div>${seats("Looking")}</div>
+      <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
 else if(v==="fail")body=html`<div class="wr" style="--btnh:138px" data-b="waiting-fail"><div class="stack">${sun(true)}<div class="h"><h1>${p.old?"Two different versions.":p.peer?"Could not reach the other phone.":"The server did not answer."}</h1><p>${p.old?"One of you has an older page. Both close Dawnblade and open it again, then send a new link."
-:p.guest?"Your friend's table is not open right now. Ask them to open their Dawnblade page, then try again.":"Check your connection, then try again. Nothing is lost, and the AI is always at the table."}</p></div></div>
-      <div class="btns"><button class="btn" data-tap data-b="again" onClick=${p.onAgain}>Try again</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the AI instead</button>`)}</div></div>`;
+:p.guest?"Your friend's table is not open right now. Ask them to open their Dawnblade page, then try again.":"Check your connection, then try again. Nothing is lost, and the computer is always at the table."}</p></div></div>
+      <div class="btns"><button class="btn" data-tap data-b="again" onClick=${p.onAgain}>Try again</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
 else if(v==="quiet")body=html`<div class="frame" data-b=${p.title?"waiting-link":"waiting-quiet"}><div class="scrim"></div><div class="panel"><h2>${p.title||"Waiting for " +(p.name||"your friend")+ "'s phone"}</h2><p>${p.text||"Their connection dropped. The table keeps your place and carries on the moment they are back."}</p>
       ${p.busy===false?null:html`<p style="margin-top:12px"><span class="lab" style="color:var(--brass-hi)">${p.busyLabel||"Waiting"}</span><${Dots}/></p>`}
       ${p.onRetry?html`<button class="btn" data-tap data-b="reconnect" disabled=${!!p.retrying} onClick=${p.onRetry}>${p.retrying?"Reconnecting…":p.retryLabel||"Reconnect"}</button>`:null}
@@ -465,6 +477,6 @@ else if(v==="rejoin")body=html`<div class="wr" style=${p.onAgain?"--btnh:138px":
 return html`<div class="scr f9" data-b="waiting">${v==="quiet"&&!solo?body:solo?html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}`:html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return{share:share,pageOf:pageOf,tableLink:tableLink,spendLink:spendLink,Alpha:Alpha,NOTICE:NOTICE,Sprite:Sprite,Thumb:Thumb,Title:Title,Ways:Ways,Heroes:Heroes,SitDown:SitDown,Menu:Menu,Result:Result,Rules:Rules,Waiting:Waiting,NameAsk:NameAsk,Thinking:Thinking,modeRows:modeRows,seatingLocal:seatingLocal,seatingNet:seatingNet,dieRoll:dieRoll,netStage:netStage,rematchKind:rematchKind,findOpponent:findOpponent,
+return{share:share,pageOf:pageOf,tableLink:tableLink,spendLink:spendLink,Alpha:Alpha,NOTICE:NOTICE,Sprite:Sprite,Thumb:Thumb,Title:Title,Ways:Ways,Doors:Doors,Heroes:Heroes,SitDown:SitDown,Menu:Menu,Result:Result,Rules:Rules,Waiting:Waiting,NameAsk:NameAsk,Thinking:Thinking,modeRows:modeRows,seatingLocal:seatingLocal,seatingNet:seatingNet,dieRoll:dieRoll,netStage:netStage,rematchKind:rematchKind,findOpponent:findOpponent,
 catalog:catalog,store:store,Ico:Ico,Switch:Switch,readLast:readLast,firstName:firstName,K_SPEED:K_SPEED,K_WAY:K_WAY,K_PAY:K_PAY,K_PAY_SAID:K_PAY_SAID};
 });

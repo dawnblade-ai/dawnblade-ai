@@ -23,15 +23,16 @@ const env = {...W, ...E, DAWN_POOL: require("../data/pool.js"), DawnUILine: requ
 test("F2 lights each mode exactly when the session says so, in the mockup's order", () => {
   const ids = m => F.modeRows(m).map(r => r.id + (r.enabled ? "+" : "-")).join(" ");
   /* T1 (user, 2026-12-12): the Dummy left play.html; the Tutorial (a mirror, the coach on) leads, lit wherever a local table runs */
-  assert.equal(ids({local: true, server: true, room: true}), "tutorial+ ai+ phones+ online+");
-  assert.equal(ids({local: true, dummy: true, server: false, room: true}), "tutorial+ ai+ phones+ online-");
-  assert.equal(ids({}), "tutorial- ai- phones- online-");
-  assert.equal(ids(undefined), "tutorial- ai- phones- online-");
+  assert.equal(ids({local: true, server: true, room: true}), "tutorial+ ai+ people+");
+  assert.equal(ids({local: true, dummy: true, server: false, room: true}), "tutorial+ ai+ people+");
+  assert.equal(ids({local: true, server: true, room: false}), "tutorial+ ai+ people+"); assert.equal(ids({local: true}), "tutorial+ ai+ people-");
+  assert.equal(ids({}), "tutorial- ai- people-");
+  assert.equal(ids(undefined), "tutorial- ai- people-");
   assert.equal(F.modeRows({local: true})[0].lead, true, "the Tutorial is the lead card");
   assert.ok(F.modeRows({local: true}).every(r => !/dummy/i.test(r.id + r.title + r.text + r.tag)), "no row offers the Dummy");
   assert.ok(F.modeRows({}).every(r => r.title && r.text && r.tag), "every row has its words");
   const real = S.modes(env);   /* and against this page's real answer */
-  assert.deepEqual(F.modeRows(real).map(r => r.enabled), [real.local, real.local, real.room, real.server]);
+  assert.deepEqual(F.modeRows(real).map(r => r.enabled), [real.local, real.local, real.room || real.server]);
 });
 
 test("the coin: the winner chooses; the AI winner always goes first", () => {

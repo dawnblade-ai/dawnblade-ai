@@ -157,7 +157,7 @@ async function flows(pw, browser, engine, vp){
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); ok(what); } catch (e) { bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   try {
     await settle(page, 300);
-    if ((await page.evaluate(() => document.querySelectorAll('[data-b^="mode-"]').length)) !== 5) bad.push("F2 does not show five cards");
+    if ((await page.evaluate(() => document.querySelectorAll('[data-b^="mode-"]').length)) !== 4) bad.push("F2 does not show four cards");
     await tapB(page, "mode-circuit"); await need('[data-b="c6"]', "F2 -> The Circuit (C6)");
     const daily = await page.evaluate(() => { const D = window.DawnCircuit; return D.dailyDeal(D.dayOf(), window.HEROES); });
     await tapB(page, "daily"); await need('[data-b="c8"]', "C6 -> Today's challenge (C8)");

@@ -153,7 +153,7 @@ return()=>{unhold();off1();off2();if(off3)off3();if(poll)clearInterval(poll);cle
 },[]);
 if(!s)return html`<${root.DawnUIApp.Failed} why=${String(made.err&&made.err.message||made.err)}/>`;
 
-hist.over=!!live.over;covered.current=!!(over.menu||over.pad);
+hist.over=!!live.over;covered.current=!!(over.menu||over.pad||p.held);
 const heroName=k=> K.catalog.byKey(k)?K.firstName(K.catalog.byKey(k).n):null;
 const names=["You",heroName(s.heroKeys[1 - me])||s.names[1 - me]||"They"];
 const first=rel(s.state().firstPlayer !=null?s.state().firstPlayer:s.pick&&s.pick.first !=null?s.pick.first:0);
@@ -182,7 +182,7 @@ const linkBad=srvLive&&!linkGone&&(link==="reconnecting"||link==="unavailable");
 const kind=K.rematchKind(s);
 const rematch=()=>{
 if(kind==="local"){try{const next=s.rematch();exit({screen:"f4",pre:next,kind:"ai",hero:s.pick.hero,foe:s.pick.foe,ctx:ctx&&(ctx.kind==="camp"||ctx.kind==="tutorial")?ctx:null,fixedFoe:null});}catch(e){exit({screen:"f2"});}return;}
-if(kind==="none")return exit({screen:"f2"});
+if(kind==="none")return exit({screen:"doors"});
 setAsking(true);
 const go=()=> s.again().then(next=> exit({screen:"f4",net:next,kind:"online",hero:s.pick.hero}),()=> setAsking(false));
 const r=s.rematch&&s.rematch();
@@ -191,7 +191,7 @@ s.onRematch(x=>{if(x&&x.table)go();});
 s.askRematch().then(x=>{if(x&&x.state==="ready")go();},()=> setAsking(false));
 };
 return html`<div class=${"tablewrap" +(over.menu?" mopen":"")} style="display:contents">
-    <${root.DawnUITable.Live} session=${s} tutor=${tut} director=${root.DawnUIApp.director()} onMenu=${openMenu} onPad=${openPad} point=${call&&call.action&&call.action.uid !=null?call.action.uid:null} coach=${railOn&&open?{call:AG.asCall(ag.d,ag.home.me)}:call&&!tipK?{call,log:tut?()=> setOver({menu:"log",pad:false}):null}:null} pager=${pager} onPage=${(id,how)=> pageHistory(root,hist,id,how)} paused=${!!(over.menu||over.pad||live.over||dropped||linkBad||linkGone||(tut&&primer)||both)}/>
+    <${root.DawnUITable.Live} session=${s} tutor=${tut} director=${root.DawnUIApp.director()} onMenu=${openMenu} onPad=${openPad} point=${call&&call.action&&call.action.uid !=null?call.action.uid:null} coach=${railOn&&open?{call:AG.asCall(ag.d,ag.home.me)}:call&&!tipK?{call,log:tut?()=> setOver({menu:"log",pad:false}):null}:null} pager=${pager} onPage=${(id,how)=> pageHistory(root,hist,id,how)} paused=${!!(p.held||over.menu||over.pad||live.over||dropped||linkBad||linkGone||(tut&&primer)||both)}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
       ${tut&&primer?html`<${TP.Primer} name=${(K.catalog.byKey(tutHero)||{}).n||names[0]} cls=${(K.catalog.byKey(tutHero)||{}).cls||""} plan=${(TP.plan(tutHero)||{}).plan} mn=${(TP.plan(tutHero)||{}).mn} onStart=${()=>{setPrimer(false);s.start();}}/>`:null}
       ${tut&&!primer&&tipK&&!live.over&&!over.menu&&!over.pad?html`<${TP.TipCard} key=${tipK} k=${tipK} hero=${s.heroCard?s.heroCard(me):null} hand=${s.state().sides[me].hand} onDone=${()=>{tq.current.done();showTip(true);}} onOff=${()=>{tq.current.off();setTipK(null);}}/>`:null}

@@ -46,17 +46,25 @@ const site = () => new Promise(res => { const s = http.createServer((q, r) => { 
 
 /* the server's broadcast channel, in this process: what a page says reaches every other page in the same room; `log` is what the service sees */
 function bus(){
-  const rooms = new Map(), B = { log: [], n: 0 };
+  const rooms = new Map(), rows = new Map(), B = { log: [], n: 0 };
+  /* the hall of the Pub (B6b): what each page tracks, told whole to everybody in it, as the service's presence is; a page that dies takes its row with it */
+  const tell = topic => { const st = {}; (rows.get(topic) || new Map()).forEach((s, id) => { st[id] = [JSON.parse(s)]; }); (rooms.get(topic) || new Map()).forEach((p, k) => { if(!p.isClosed()) p.evaluate(([i, x]) => window.__busHall && window.__busHall(i, x), [k, JSON.stringify(st)]).catch(() => {}); }); };
   B.join = ctx => ctx.exposeBinding("__bus", ({ page }, what, topic, id, s) => {
     if(!rooms.has(topic)) rooms.set(topic, new Map()); const r = rooms.get(topic);
-    if(what === "in"){ r.set(id, page); return; } if(what === "out"){ r.delete(id); return; }
+    const L = rows.get(topic) || rows.set(topic, new Map()).get(topic);
+    if(what === "in"){ r.set(id, page); page.once("close", () => { r.delete(id); if(L.delete(id)) tell(topic); }); return tell(topic); } if(what === "out"){ r.delete(id); if(L.delete(id)) tell(topic); return; }
+    if(what === "row"){ if(s) L.set(id, s); else L.delete(id); return tell(topic); }
     if(B.off) return; B.n++; B.log.push(topic + s); r.forEach((p, k) => { if(k === id) return; if(p.isClosed()) return r.delete(k); p.evaluate(([t, i, x]) => window.__busHear && window.__busHear(i, x), [topic, k, s]).catch(() => {}); });
   });
   return B;
 }
 const BUS = `(()=>{const on=new Map();window.__busHear=(i,s)=>{const f=on.get(i);if(f)f(JSON.parse(s));};
   const no=()=>Promise.reject(Object.assign(new Error("off"),{why:"unavailable"}));
-  window.__dawnServerTransport={post:no,subscribe:()=>()=>{},channel:(t,f,st)=>{const i=Math.random().toString(36).slice(2);on.set(i,f);window.__bus("in",t,i).then(()=>on.has(i)&&st("joined"));
+  const hall=new Map();window.__busHall=(i,s)=>{const f=hall.get(i);if(f)f(JSON.parse(s));};const id=()=>Math.random().toString(36).slice(2);
+  window.__dawnServerTransport={hall:(t,sync,st)=>{const i=id();let up=false,row=null;hall.set(i,x=>up&&sync(x));window.__bus("in",t,i).then(()=>{if(!hall.has(i))return;up=true;st("joined");if(row)window.__bus("row",t,i,row);else window.__bus("row",t,i,"");});
+    return {track:x=>{row=JSON.stringify(x);if(up)window.__bus("row",t,i,row);},untrack:()=>{row=null;if(up)window.__bus("row",t,i,"");},close:()=>{hall.delete(i);window.__bus("out",t,i);},
+      door:(n,f)=>{const k=id();let on_=false;on.set(k,f);window.__bus("in",n,k).then(()=>{on_=true;});return {send:p=>{if(on_)window.__bus("say",n,k,JSON.stringify(p));},close:()=>{on.delete(k);window.__bus("out",n,k);}};}};},
+    post:no,subscribe:()=>()=>{},channel:(t,f,st)=>{const i=Math.random().toString(36).slice(2);on.set(i,f);window.__bus("in",t,i).then(()=>on.has(i)&&st("joined"));
     return {send:p=>{window.__said=(window.__said||0)+1;window.__bus("say",t,i,JSON.stringify(p));},close:()=>{on.delete(i);window.__bus("out",t,i);}};}};})();`;
 /* two networks that cannot reach each other: only a relay would do, and there is none */
 const DEAF = `(()=>{const R=window.RTCPeerConnection;if(!R)return;window.RTCPeerConnection=function(c,x){return new R({...(c||{}),iceServers:[],iceTransportPolicy:"relay"},x);};window.RTCPeerConnection.prototype=R.prototype;})();`;
@@ -147,10 +155,10 @@ async function run(browser, vp, web, R){
       page_: m => me.page.evaluate(() => { const b = document.querySelector(".hbody"), f = document.querySelector(".hfoot").getBoundingClientRect(), h = document.querySelector(".hs-page .hdr").getBoundingClientRect(); return [...document.querySelectorAll(".hs-page h1,.hs-page h2,.hs-page p,.hs-page li,.hs-page button,.hs-page .hl span")].map(e => [e, e.getBoundingClientRect()])
         .filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline" || (e.tagName === "BUTTON" && r.height < 43.5))).map(([e]) => e.textContent.slice(0, 40)).concat(b.scrollWidth > b.clientWidth ? ["the column scrolls sideways"] : [], f.bottom > innerHeight + .5 || h.top < -.5 || f.top < h.bottom + 200 ? ["the page does not stand"] : []); }).then(o => ok(!o.length, m, o.join("; "))) }; return me; };
   try {
-    const A = await go(base + "?screen=f2&pace=0", vp[0] !== 393);
+    const A = await go(base + "?screen=doors&pace=0", vp[0] !== 393);
     /* B6a: a table by its own rules on two of the sizes, the Standard one on the others */
     const OWN = !LIVE && (vp[0] === 390 || vp[0] === 393);
-    await A.tap("mode-phones"); await A.see("house-create"); await A.page_("the host's page fits"); await A.shot("create");
+    await A.tap("door-link"); await A.see("house-create"); await A.page_("the host's page fits"); await A.shot("create");
     ok(await A.page.locator(b_("set-standard") + '[aria-checked="true"]').count() === 1 && !(await A.page.locator(b_("rules-list") + " .on").count()), "a first table is Standard, and nothing in it is lit");
     for(const [s, n] of [["quick", 3], ["first", 1], ["chaos", 2], ["standard", 0]]){ await A.tap("set-" + s); const l = await A.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.length === n, s + " says what it changes", l.join(" / ")); }
     await A.tap("rules-change"); await A.see("house-rules"); await A.page_("the rules fit"); await A.shot("rules");
@@ -202,7 +210,7 @@ async function run(browser, vp, web, R){
       else { ok(Bus.n > 20 && !/deckSeed|"t":|iyslander|viserai/.test(said) && !said.includes(link.slice(-32)), "what crossed can not be read"); console.log("      " + n + ": " + Bus.n + " messages, " + Math.round(said.length / 1024) + " KB, " + (await peek(A)).seq + " moves"); } } }
 
     /* a table of drawn heroes: the first friend turns it down, the second loads the page again while they read, and sits down */
-    if(!LIVE){ const H = await go(base + "?screen=f2&pace=0"); await H.tap("mode-phones"); await H.see("house-create"); await H.tap("set-chaos"); await H.tap("house-open"); await H.see("waiting-phone"); await H.page.waitForFunction(() => window.DawnRoom); await H.page.waitForTimeout(600); await H.tap("share");
+    if(!LIVE){ const H = await go(base + "?screen=doors&pace=0"); await H.tap("door-link"); await H.see("house-create"); await H.tap("set-chaos"); await H.tap("house-open"); await H.see("waiting-phone"); await H.page.waitForFunction(() => window.DawnRoom); await H.page.waitForTimeout(600); await H.tap("share");
       const l2 = await H.page.evaluate(() => (window.__shared[0] || {}).url), empty = () => H.page.waitForFunction(() => /Waiting for your friend/i.test((document.querySelector(".f9 h1") || {}).textContent || ""), null, { timeout: 30000 }); ok(!(await H.page.locator(".f9 .seat .hero").count()), "a hero nobody has drawn yet is not shown"); await H.fits("the chaos wait fits"); await H.shot("chaos-wait");
       const C = await go(l2); await C.see("house-invite", 45000); await C.shot("chaos-invite"); await C.page.locator('.hs-page [aria-label="Back"]').first().click(); await C.see("title"); await C.page.waitForTimeout(300);
       ok(!/join=/.test(C.page.url()), "turning it down spends the link", C.page.url()); await empty(); ok(true, "and the host's table stands");
@@ -216,7 +224,7 @@ async function run(browser, vp, web, R){
     await E.tap("again"); await E.see("waiting-fail", 30000); ok(!(await E.page.locator(b_("waiting-phone")).count()), "Try again asks as the friend"); 
     await E.page.locator('.f9 [aria-label="Back"]').first().click(); await E.see("title"); await E.page.waitForTimeout(300); ok(!/join=/.test(E.page.url()), "Back lets it go");
     /* a phone that can neither share nor copy: the address stands on a line of its own, whole, and nothing runs into it (J248) */
-    const N = await go(base + "?screen=f2&pace=0", "none"); await N.tap("mode-phones"); await N.tap("house-open"); await N.tap("tile-fai"); await N.tap("sit"); await N.see("waiting-phone"); await N.page.waitForFunction(() => window.DawnRoom); await N.page.waitForTimeout(400); await N.tap("share");
+    const N = await go(base + "?screen=doors&pace=0", "none"); await N.tap("door-link"); await N.tap("house-open"); await N.tap("tile-fai"); await N.tap("sit"); await N.see("waiting-phone"); await N.page.waitForFunction(() => window.DawnRoom); await N.page.waitForTimeout(400); await N.tap("share");
     ok(/^http\S+\?join=[A-Z0-9]{4}#k=[0-9a-f]{32}$/.test((await N.text(b_("share-url"))).trim()) && /Keep this page open/.test(await N.text(b_("share-said"))), "the bare address stands alone", await N.text(b_("share-said"))); await N.fits("and fits"); await N.shot("bare");
     const X = await go(base + "?join=nothing-here"); await X.see("title"); ok(true, "a broken link opens the title");
   } catch(e){ bad.push(n + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) if(!a.page.isClosed()) bad.push("   phone " + i + ": " + await a.page.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / ")).catch(() => "?")); }

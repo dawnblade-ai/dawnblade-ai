@@ -1,0 +1,36 @@
+/* ui/pub.css — the Pub (ui/pub.js): the list of open tables, the empty room, the bell. On demand, with its script; the page itself is ui/house.css's. */
+.stage.fl .pbody{display:flex;flex-direction:column}
+.stage.fl .prows{display:flex;flex-direction:column;gap:8px}
+.stage.fl .prow{display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:10px 10px 10px 12px;border-radius:16px;text-align:left;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail),0 3px 0 #0b1013;color:var(--ink-0)}
+.stage.fl .prow:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px var(--rail),0 1px 0 #0b1013}
+.stage.fl .prow .ico{flex:none;color:var(--ink-2)}
+.stage.fl .prow.old{opacity:.6;box-shadow:inset 0 0 0 1px var(--rail)}
+.stage.fl .pface{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--mat-3) 50% 17%/300% no-repeat;box-shadow:0 0 0 2px var(--opp);font:900 26px/1 var(--f-display);color:var(--ink-1)}
+.stage.fl .ptext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.stage.fl .ptext>b{font:800 21px/24px var(--f-display);letter-spacing:.03em;overflow-wrap:anywhere}
+.stage.fl .ptext>span{font:var(--t-small);color:var(--ink-1)}
+.stage.fl .pchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.stage.fl .pchips i{padding:2px 8px;border-radius:9px;background:rgba(10,14,16,.45);font:600 12px/18px var(--f-text);font-style:normal;color:var(--ink-0)}
+.stage.fl .pempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 10px 16px}
+.stage.fl .hs-page .pempty h2{margin:14px 0 6px;font:800 28px/30px var(--f-display);letter-spacing:.04em;color:var(--ink-0);text-wrap:balance}
+.stage.fl .pempty p{max-width:340px;font:var(--t-body);color:var(--ink-1);text-wrap:balance}
+.stage.fl .pnight{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 14px;border-radius:16px;text-align:center;background:var(--mat-2);box-shadow:inset 0 0 0 1.5px var(--brass-lo)}
+.stage.fl .pnight .lab{color:var(--brass-hi)}
+.stage.fl .pnight b{font:800 21px/24px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .pnight>span:last-child{font:var(--t-small);color:var(--ink-1)}
+.stage.fl .pnight.on{background:var(--mat-3);box-shadow:inset 0 0 0 2px var(--brass)}
+.stage.fl .hs-page .ptwo{display:flex;flex-direction:column;gap:10px}
+.stage.fl .hs-page .ptwo>.btn{flex:none;width:100%}
+/* the bell */
+.stage.fl .bellwrap{position:absolute;inset:0;z-index:120}
+.stage.fl .sheet.bell{padding:10px var(--gut) 14px;text-align:center;max-width:560px;margin:0 auto}
+.stage.fl .bell h2{margin-top:8px;font:900 30px/32px var(--f-display);letter-spacing:.03em;color:var(--ink-0);overflow-wrap:anywhere}
+.stage.fl .bell p{margin:6px auto 0;max-width:360px;font:var(--t-body);color:var(--ink-1);text-wrap:balance}
+.stage.fl .btime{position:relative;height:24px;margin:14px 0 0;border-radius:12px;overflow:hidden;background:var(--mat-1,#0e1417);box-shadow:inset 0 0 0 1px var(--rail)}
+.stage.fl .btime i{position:absolute;left:0;top:0;bottom:0;background:var(--brass-lo);transition:width .25s linear}
+.stage.fl .btime b{position:relative;font:800 15px/24px var(--f-display);color:var(--ink-0)}
+.stage.fl .brow{display:flex;gap:10px;margin-top:14px}
+.stage.fl .brow .btn{flex:1;min-width:0;padding:0 8px}
+.stage.fl .brow .btn:disabled{opacity:.55}
+html[data-band=compact] .stage.fl .pempty .sunrise{display:none}
+@media (prefers-reduced-motion:reduce){.stage.fl .btime i{transition:none}}

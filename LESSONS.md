@@ -15741,3 +15741,14 @@ phone's story and must wait as long as an honest sleeper could need.
 - **What earns nothing is decided in one word (`house`) and read by every count.** The history keeps it; tallies, hero counts, runs, bests and the fold leave it out. Adding a count means asking for it.
 - **`read`, `make`, `same`, `changes` are nobody's names in this repo:** the page is one global scope, and a drill refuses a ui file that declares a name an engine file exports. Give an engine export its subject (`readRules`).
 - **A drill that fails one time in two on a busy machine may be right.** `leanline`'s "moves missing" did, on the released code too: it closed a page before the other phone held the signature, and a move nobody signed may be taken back (`net.js` `returned`), by design. Read the events of a failing run before calling it load.
+
+## v9.46: two doors, and a list of strangers (B6b, 2026-12-27, `engine/pub.js`, `ui/pub.js`, `test/pub.test.js`)
+
+- **A public list cannot carry a secret, so it carries half of one.** The first drafts put the link's key in the row (then anybody listening reads the game) or asked the server for a table (then it is a function call and a row per table). A public key costs 87 letters and no server.
+- **Presence is a list for free, and everything in it is a stranger's word**, the key it stands under included. One reader, strict, before anything is drawn; the page says every word of a row itself except the name.
+- **The order of a public list is a target.** Sorted by what a row says, whoever lies best stands on top. It is sorted by when this phone first saw it, which nobody else can say.
+- **Say where things stand, not what happened.** The knock is repeated and each one is answered with the state (ringing, yes, busy, no). No counting, no acknowledgements, and a lost, doubled or late word changes nothing.
+- **Do not tell the guest yes before your own end stands.** The host's room takes a second to open; a guest who calls earlier meets nobody and reads a failure.
+- **What waits needs a place of its own.** A table that stands while its host plays the computer has late words to say (a line, a code, a failure). They used to patch the page, whatever the page was by then. Each table has a number (`s.seat`) and its words go to where that number is, on the page or parked, or nowhere.
+- **A sheet that appears by itself must not take the tap that was meant for the card under it.** Its buttons wake after 0.6 s.
+- **A new promise finds an old hole:** "your practice game is kept" made a game to resume common, and the title with one had no button for Multiplayer. And a game with no move in it yet had never been saved. Read the screen the promise leads to.

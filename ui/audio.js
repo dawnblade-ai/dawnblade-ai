@@ -59,6 +59,8 @@ var CUES = {
   /* the practice clock (ui/rope.js): the rope begins to burn = two dry knocks, low, under everything; a candle = the hiss of a match and a small warm note */
   rope:    { peak: .2,  len: 260,  play: function (h, t) { h.osc("triangle", 330, 300, t, .07, .2); h.osc("triangle", 294, 262, t + .16, .1, .2); } },
   candle:  { peak: .24, len: 700,  play: function (h, t) { h.noise(t, .22, .12, "highpass", 2600, 5200, .8); h.osc("sine", 523, 523, t + .14, .55, .24, .03); } },
+  /* somebody is at your table (ui/pub.js `Bell`): a pub's bell, struck twice; it rings over a practice game and is the only sound here with a long tail */
+  bell:    { peak: .3,  len: 1500, play: function (h, t) { [0, .34].forEach(function (d) { h.osc("sine", 1175, 1172, t + d, 1.1, .3, .003); h.osc("sine", 2350, 2342, t + d, .6, .12, .003); h.osc("triangle", 3210, 3190, t + d, .16, .07, .002); }); } },
   coin:    { peak: .2,  len: 300,  play: function (h, t) { h.osc("triangle", 1200, 800, t, .3, .2, .005); } }
 };
 

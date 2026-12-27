@@ -8,7 +8,7 @@
 @media (min-width:700px){
   .stage.fl .sheet.mn{left:max(0px,calc(50% - 280px));right:max(0px,calc(50% - 280px))}
   .stage.fl .sheet.mn[data-b="rules-sheet"]{left:max(0px,calc(50% - 360px));right:max(0px,calc(50% - 360px))}
-  .stage.fl :is(.cx:not(.c7):not(.f7),.who,.f2,.lo)>.frame{max-width:720px;margin:0 auto}
+  .stage.fl :is(.cx:not(.c7):not(.f7),.who,.f2,.doors,.lo)>.frame{max-width:720px;margin:0 auto}
 }
 /* a tablet held upright: the portraits take the height (four rows capped at a phone's 148 px left a band empty above and below) */
 @media (min-width:700px) and (min-height:900px){

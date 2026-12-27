@@ -1,3 +1,10 @@
+## v9.46 — Two doors
+
+- **Multiplayer has two doors: Ranked and the Pub.** Ranked counts and has the same rules for everyone. The Pub is for fun. "Two phones, one table" and "Find an opponent" are gone; sending a friend the link has a button of its own right there.
+- **Waiting never stops play.** While your table waits for a friend, or the search for an opponent runs, play the computer. When somebody comes, a bell rings and asks whether you want to sit down. Your practice game is kept, and Resume on the title takes you back to it.
+- **The list of open tables is built, and still closed.** Open a table to anyone, by your own rules, or look at who is there and knock. The user decides when it opens to everybody.
+- With a kept game on the title there was no way to Multiplayer except through other pages. Now there is a button.
+
 ## v9.45 — Your table, your rules
 
 - **A table with a friend has rules of its own now.** Multiplayer, "Two phones, one table" opens on four ready-made tables: Standard (as ranked plays it), Quick (10 life, fast turns), First game (no clock) and Chaos (random heroes, no sideboards). "Change the rules" holds the rest: who goes first, heroes, heroes that are not allowed, sideboards, the time for a turn and for the whole game, the starting life, and a head start for one of you. Your phone remembers the table you opened last.

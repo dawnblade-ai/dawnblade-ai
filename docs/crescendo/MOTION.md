@@ -527,6 +527,7 @@ Times are length in ms; "osc" = OscillatorNode; Hz are start → end of an expon
 `coin` (game start) is a bright 1.2 kHz → 800 Hz triangle ring-down, 300 ms, peak .2, plus the `slap` on landing; the
 game-start sequence also reuses `slap` for the heroes landing.
 | `fell` | the end of a game you LOST | the same boom, softer, then the light goes: three notes down a minor chord | 2700 | sine 55→30 Hz 900 ms peak .7 + noise lowpass 900→90 400 ms peak .3; at +500 ms triangle B4 494 → G4 392 → E4 330, 260 ms apart (800, 800, 1600 ms, peak .16, attack 40 ms) + sine E3 165 under the last (peak .16) |
+| `bell` | somebody is at your table (the Pub, B6b) | a pub's bell, struck twice | 1500 | twice, 340 ms apart: sine 1175 Hz 1100 ms peak .3 + sine 2350 Hz 600 ms peak .12 + triangle 3210 Hz 160 ms peak .07 (attack 2 to 3 ms) |
 | `drawn` | a game nobody won | an open fifth held level: no third, so neither glad nor sad | 2300 | sine 60→36 Hz 900 ms peak .7 + noise lowpass 1200→100 400 ms peak .3; at +600 ms triangle D4 294 and A4 440 together, 1700 ms, peak .16, attack 60 ms |
 | `rope` | your rope is showing: 15 seconds left | two soft wooden knocks, the second lower | 260 | triangle 330→300 Hz 70 ms, then 294→262 Hz 100 ms at +160 ms, peak .2 |
 | `candle` | the rope is gone and a candle lights | a match struck, then one held note | 700 | noise highpass 2600→5200 220 ms peak .12; at +140 ms sine C5 523 Hz 550 ms peak .24 |

@@ -183,5 +183,5 @@ if(!everJoined){everJoined=true;clearTimeout(joinT);E.fire("open",me.id);}else l
 };
 }
 
-return{PIPE_V,TUNE,canSeal,newKey,isKey,topicOf,lib};
+return{PIPE_V,TUNE,canSeal,newKey,isKey,topicOf,sealer,lib};
 });

@@ -2,7 +2,7 @@
    ui/app.js — DawnUIApp: the screen router (README step 7). Title -> ways -> hero -> sit down -> TABLE -> result, and the
    menu, the pad and the thinking chip over the table.  boot.js calls `mount(el)` once the phone contract is set.
 
-     F1 Title   SINGLE PLAYER opens the select, MULTIPLAYER Ways filtered to two phones + online (Alpha M7b; Q12's straight-to-F4 retired);
+     F1 Title   SINGLE PLAYER opens the select, MULTIPLAYER the two doors (B6b: "doors", ui/flow.js; the Pub's list is "pub", ui/pub.js);
                 the WHO chip opens WHO; a raw first visit passes WHO once on its way to either (`gate`); the gear opens the menu (sound, speed)
      WHO        ui/select.js `Who` (name, public id, backup) · SEL ui/select.js `Select` (every portrait, your order; FIGHT / RANDOM UNBEATEN -> F4
                 with ctx {kind: "camp"}: "You chose", no coin; F4's Back and halves come back here)
@@ -12,6 +12,8 @@
      SHARED     a game sent as a link (#g=, ui/send.js `Page`): its guest watches it, plays it, or goes on to the title
      URL        ?hero=&foe=&seed=&first=&pace= opens the TABLE at once (drives, links); ?screen=f1|f2|f3|f4|f9|sel|who opens a screen (&step=foe for sel)
                 (&v= for f9, &peek=<hero> for f3); nothing in the URL opens the title.
+   WAITING NEVER STOPS PLAY (B6b, docs/MULTIPLAYER.md 4.1): a table that stands, or a search for an opponent, is moved into `s.park` when its player goes off to
+     play the computer. Everything it says goes there (`into`), the title offers the way back to it, and when somebody comes the bell (ui/pub.js) lies over any screen.
    BACK TO YOUR TABLE (docs/crescendo/SCREENS-REJOIN.md): a server table's seat key lives in this phone's store ("dawnblade.srv.<CODE>", written by
      engine/servertable.js); the title offers the newest one back, F9 "rejoin" reaches the table with the session's `server-reclaim`, and only a table
      that answered and replayed its game puts the player on the TABLE. A dropped link over a live table is said in words (`DawnUITable` is untouched).
@@ -65,17 +67,21 @@ function Failed(p){
 }
 
 /* ---- what the URL asks for ---- */
+/* the Pub's list is open to everybody (index.html `window.PUB`), or to this phone alone: ?pub=1 is remembered here, ?pub=0 forgets it */
+const K_PUB = "dawnui.pub";
+const pubOn = () => { const F = root.DawnUIFlow; return !!(root.PUB && (root.PUB.on || F.store(K_PUB) === "1")) && !!(root.SERVER_TABLE && root.SERVER_TABLE.on); };
 const newSeed = () => String(Math.floor(Math.random() * 1e9));
 function fromQuery(search, hash){
   const K = root.DawnUIFlow, q = new URLSearchParams(search || ""), cat = K.catalog;
+  if(/^[01]$/.test(q.get("pub") || "")) K.store(K_PUB, q.get("pub"));
   const last = K.readLast() || {}, has = k => !!cat.byKey(k);
   const hero = has(q.get("hero")) ? q.get("hero") : has(last.hero) ? last.hero : cat.list()[0].k;
   const foe = has(q.get("foe")) && q.get("foe") !== hero ? q.get("foe") : has(last.foe) && last.foe !== hero ? last.foe : cat.draw(hero);
   const urlFirst = q.get("first") === "1" ? 1 : q.get("first") === "0" ? 0 : null;
   const base = {screen: "f1", hero, foe, kind: "ai", seed: newSeed(), choice: null, urlFirst, mode: "hero", game: 0, v: q.get("v") || "phone",
-    peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, pace: q.get("pace"), join: String(q.get("join") || "").trim().toUpperCase() || null, key: hash ? root.DawnUIFriend.linkKey(hash) : null, guest: false};
+    peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, park: null, pub: null, mate: null, seatAs: null, row: null, ask: null, any: false, ranked: false, pace: q.get("pace"), join: String(q.get("join") || "").trim().toUpperCase() || null, key: hash ? root.DawnUIFriend.linkKey(hash) : null, guest: false};
   const sc = q.get("screen");
-  if(/^f[1-4]$|^f9$|^c[1-8]$|^sel$|^who$|^about$|^house$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : {})};
+  if(/^f[1-4]$|^f9$|^c[1-8]$|^sel$|^who$|^about$|^house$|^doors$|^pub$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : {})};
   /* A GAME SENT AS A LINK (v9.41, ui/send.js) */
   const gift = root.DawnUIFriend.gameOf(hash);
   if(gift) return {...base, screen: "shared", shared: {code: gift}};
@@ -106,10 +112,12 @@ function wear(){
   if(director) director.speed(get(root.DawnUIFlow.K_SPEED) || "standard");
   if(root.DawnUITune) root.DawnUITune.apply(director);
 }
-/* the last FRIENDLY | RANKED choice, per device */
-const RANKED_KEY = "crescendo.ranked";
-const readRanked = () => { try { return root.DawnUISession.pageStore(root).get(RANKED_KEY, false) === true; } catch(e){ return false; } };
-const saveRanked = v => { try { root.DawnUISession.pageStore(root).set(RANKED_KEY, !!v); } catch(e){} };
+/* WAITING NEVER STOPS PLAY: what moves aside with a table that stands (or a search), and what it may still say from there; the rest it says is about the page it left */
+const PARKED = ["net", "netErr", "kind", "hero", "house", "welcome", "roomCode", "key", "typical", "ranked", "pub", "mate", "seat"], ASIDE = ["net", "netErr", "typical", "roomCode", "key", "pub"];
+const only = (o, ks) => { const r = {}; ks.forEach(k => { if(k in o) r[k] = o[k]; }); return r; };
+/* a screen the bell takes its player away from leaves nothing behind */
+const CLEAR = {session: null, query: null, menu: false, rules: false, ctx: null, fixedFoe: null, again: null, ended: null, replay: null, look: null, pre: null, netErr: null, nameAsk: null, hold: null, peek: null, row: null, ask: null, choosing: false};
+const BELL_MS = 20000, COMES_MS = 30000;   /* how long a found opponent waits for an answer; how long a guest who was told yes may take to arrive */
 /* M13 S5c: a LEAN ranked game (the phones play peer to peer; the server keeps the commitments and the records) — THE DEFAULT since v7.92, when the
    queue began pairing by kind (014_seek_lean.sql); ?lean=0 asks a refereed ranked game (the server plays every action) */
 const leanRanked = () => { try { return !/[?&]lean=0(&|$)/.test(String(root.location && root.location.search || "")); } catch(e){ return true; } };
@@ -166,9 +174,12 @@ function App(){
   const P = root.htmPreact, html = P.html, useState = P.useState, useEffect = P.useEffect;
   const K = root.DawnUIFlow, cat = K.catalog, D = dir(), S = root.DawnUISession, FR = root.DawnUIFriend;
   const st = useState(() => { const q = fromQuery(root.location && root.location.search, root.location && root.location.hash), o = q.screen === "table" || q.shared ? null : FR.straight(root, q.join);   /* this tab was at a friend's table: straight back to it */
-    return {...q, ranked: readRanked(), who: whoNow(), ...(o ? {screen: "f9", kind: "rejoin", v: "rejoin", hero: o.hero, straight: o, rj: {code: o.code, friend: o}} : {})}; }), s = st[0], setS = st[1];
+    return {...q, who: whoNow(), ...(o ? {screen: "f9", kind: "rejoin", v: "rejoin", hero: o.hero, straight: o, rj: {code: o.code, friend: o}} : {})}; }), s = st[0], setS = st[1];
   const tk = useState(0), bump = () => tk[1](n => n + 1);
   const nav = patch => setS(x => ({...x, ...patch}));
+  /* what a table says after it was opened (`id` = s.seat then): to the page, or to where it was parked meanwhile */
+  const into = id => patch => setS(x => x.park && x.park.seat === id ? {...x, park: {...x.park, ...only(patch, ASIDE)}} : x.seat === id ? {...x, ...patch} : x);
+  const seats = P.useRef(0), newSeat = () => { const id = ++seats.current; nav({seat: id}); return id; };
   /* late: the engine is not here yet. `later(f)` runs f now, or the moment it is; Back on the waiting screen drops it */
   const lt = useState(!arrived), late = lt[0], setLate = lt[1];
   useEffect(() => { if(!late) return; const here = () => setLate(false); if(arrived) here(); else onArrive.push(here); }, []);
@@ -177,17 +188,20 @@ function App(){
   /* a plain move clears what the daily and a campaign match fixed; the Circuit's own screens remember where they were opened from */
   /* THE FIELD remembers its own door (M8 small item): entered from the select or the Circuit, its Back returns there even after a
      game sat from it (F4's Back then arrives from "f4") */
-  const go = (screen, patch) => nav({screen, from: s.screen === "table" ? "f1" : s.screen, ...(/^(f3|f4)$/.test(screen) ? {} : {ctx: null, fixedFoe: null}), multi: false,
+  const go = (screen, patch) => nav({screen, from: s.screen === "table" ? "f1" : s.screen, ...(/^(f3|f4)$/.test(screen) ? {} : {ctx: null, fixedFoe: null}), mate: null, seatAs: null, row: null, ask: null, choosing: false,
     ...(screen === "c7" ? {fieldFrom: /^(sel|c6)$/.test(s.screen) ? s.screen : s.fieldFrom || null} : {}), ...(patch || {})});
   const modes = S.modes(root);
   const dropPre = () => { if(s.pre){ try { s.pre.dispose(); } catch(e){} } };
-  const dropNet = () => { stopFinder(); if(s.net){ try { s.net.dispose(); } catch(e){} } };
+  const letGo = q => { if(q.net){ try { q.net.dispose(); } catch(e){} } if(q.pub){ try { q.pub.close(); } catch(e){} } };
+  const dropNet = () => { if(!(s.park && s.park.kind === "online")) stopFinder(); letGo(s); if(s.ask && s.ask.h) s.ask.h.close(); };
+  /* one table at a time: whoever opens, joins or picks up another lets the parked one go */
+  const dropPark = () => { if(!s.park) return; if(s.park.kind === "online") stopFinder(); letGo(s.park); nav({park: null}); };
   /* F4: a fresh seed, a fresh coin */
   /* P15: a Tutorial's first game seats you first (no roll to call): your first move comes at once, not after the mirror's whole turn;
      its rematch rolls as any local table does (CEO default, the user may overrule) */
   /* J141 (+J118 2): a hero seated by ANY door (the F3 grid, Single Player's Fight, a campaign pick) is the Title's hero too: Back from the sit-down used to leave "YOUR HERO" on the old one and the Tutorial seated it */
   const rememberHero = k => { try { if(k && cat.byKey(k)){ const SS = root.DawnUISession; SS.writeLast({...(SS.readLast() || {}), hero: k}); } } catch(e){} };
-  const sit = patch => { rememberHero(patch && patch.hero); return nav({screen: "f4", mode: "hero", seed: newSeed(), choice: null, pre: null, net: null, netErr: null, urlFirst: patch && patch.ctx && patch.ctx.kind === "tutorial" ? 0 : null, ...(patch || {})}); };
+  const sit = patch => { rememberHero(patch && patch.hero); return nav({screen: "f4", mode: "hero", seed: newSeed(), choice: null, pre: null, net: null, netErr: null, pub: null, mate: null, seatAs: null, urlFirst: patch && patch.ctx && patch.ctx.kind === "tutorial" ? 0 : null, ...(patch || {})}); };
   /* THE OPENING (Alpha M7b): a raw first visit passes WHO once (name + player id) on its way to Single or Multiplayer */
   const gate = (screen, patch) => s.who && !s.who.welcomed ? go("who", {after: {screen, patch: patch || null}}) : go(screen, patch);
   const Sel = root.DawnUISelect, Id = root.DawnUIIdentity;
@@ -206,7 +220,7 @@ function App(){
   const circ = {
     go: id => go(id), back: () => go(s.from && /^(c\d|f\d)$/.test(s.from) && s.from !== "c4" ? s.from : "c6"),
     toTitle: () => go("f1"), toWays: () => go("f2"), toCircuit: () => go("c6"),
-    findOpponent: () => go("f3", {mode: "hero", kind: "online"}),
+    findOpponent: () => go("f3", {mode: "hero", kind: "online", ranked: true}),
     sitAs: (hero, foe) => sit({hero, foe: foe || cat.draw(hero), kind: "ai", ctx: null, fixedFoe: null, peek: null}),
     /* a kept game (ui/shelf.js): its page, whose way back is this list with that game open */
     lookBack: g => root.DawnUILazy.load("review", root).then(() => nav({screen: "look", game: s.game + 1, look: {shelf: g.id, foe: K.firstName((cat.byKey(g.foe) || {}).n), steady: g.level === "steady"}}), () => fail("Look back did not arrive. Check your connection, then try again.")),
@@ -222,13 +236,14 @@ function App(){
     fight: pk => fight({...pk, from: s.screen}), toSel: () => go("sel")
   };
 
-  /* a networked surface in play: re-render on its phases and awaits, and every beat while it waits (the lobby has no event for "the friend arrived") */
-  useEffect(() => {
-    if(!s.net) return;
-    const offs = [s.net.onPhase(bump), s.net.onAwait(bump)];
+  /* a networked surface in play: re-render on its phases and awaits, and every beat while it waits (the lobby has no event for "the friend arrived"); a parked one too */
+  const listen = net => () => {
+    if(!net) return;
+    const offs = [net.onPhase(bump), net.onAwait(bump)];
     const t = setInterval(bump, 400);
     return () => { offs.forEach(f => f()); clearInterval(t); };
-  }, [s.net]);
+  };
+  useEffect(listen(s.net), [s.net]); useEffect(listen(s.park && s.park.net), [s.park && s.park.net]);
   /* BACK on the flow screens (holdFlow above): one listener for the app's life, re-synced on every screen */
   const flowH = P.useRef(null);
   if(!flowH.current) flowH.current = {held: false, skip: 0, screen: () => "f1", h: null};
@@ -257,20 +272,74 @@ function App(){
 
   /* A FRIEND'S LINE THAT WENT BEFORE THE DEAL (B6a): they were reading, or their phone slept. The same table is dialled again, three times, before it is said */
   const lost = !!(s.net && s.guest && s.kind === "phones" && /^f[49]$/.test(s.screen) && s.net.dropped && !(s.net.state && s.net.state()) && !(s.net.fault && s.net.fault())), redialled = P.useRef(0);
-  useEffect(() => { if(!lost || redialled.current >= 3) return; const t = root.setTimeout(() => { redialled.current++; dropNet(); openRoom(s.hero, "room-guest", s.roomCode); }, 800); return () => root.clearTimeout(t); }, [lost]);
-  /* a friends' table, or the one this phone kept (ui/friend.js); Back while it loads lets it go */
-  const roomKit = () => { const gen = ++rejoinGen; return {nav, bump, key: s.key, rules: s.house, peer: peerSeam(), door: serverDoor, manual: MANUAL, still: () => gen === rejoinGen}; };
-  const openRoom = (hero, how, code0, rules) => FR.table({...roomKit(), ...(rules ? {rules} : {})}, hero, how, code0);
-  const backTo = o => FR.table(roomKit(), o.hero, o.seat === 0 ? "room-host" : "room-guest", o.code, o);
+  useEffect(() => { if(!lost || redialled.current >= 3) return; const t = root.setTimeout(() => { redialled.current++; dropNet(); openRoom(s.hero, "room-guest", s.roomCode, null, {key: s.key}); }, 800); return () => root.clearTimeout(t); }, [lost]);
+  /* a friends' table, or the one this phone kept (ui/friend.js); Back while it loads lets it go. `more`: the key two strangers made between them, and what is told when this end stands (B6b) */
+  const roomKit = id => { const gen = ++rejoinGen; return {nav: id ? into(id) : nav, bump, key: s.key, rules: s.house, peer: peerSeam(), door: serverDoor, manual: MANUAL, still: () => gen === rejoinGen}; };
+  const openRoom = (hero, how, code0, rules, more) => { dropPark(); FR.table({...roomKit(newSeat()), ...(rules ? {rules} : {}), ...(more || {})}, hero, how, code0); };
+  const backTo = o => { dropPark(); FR.table(roomKit(), o.hero, o.seat === 0 ? "room-host" : "room-guest", o.code, o); };
   const openServer = (hero, ranked) => {
-    nav({screen: "f9", kind: "online", v: "server", net: null, netErr: null, hero, typical: null, nameAsk: null});
+    dropPark(); const id = newSeat(), put = into(id);
+    nav({screen: "f9", kind: "online", v: "server", net: null, netErr: null, hero, ranked: !!ranked, typical: null, nameAsk: null});
     try {
-      startFinder(hero, !!ranked, {onSurface: (net, info) => nav({net, typical: info.typical}),
+      startFinder(hero, !!ranked, {onSurface: (net, info) => put({net, typical: info.typical}),
         /* the queue says this player has no name (a ranked table needs one): back to the hero step with the name sheet, not a dead end */
-        onFail: e => { if(e && e.why === "ranked-name"){ stopFinder(); nav({screen: "f3", mode: "hero", kind: "online", netErr: null, nameAsk: hero}); } else nav({netErr: e || new Error("the server could not be reached")}); }});
+        onFail: e => { if(e && e.why === "ranked-name"){ stopFinder(); nav({screen: "f3", mode: "hero", kind: "online", netErr: null, nameAsk: hero}); } else put({netErr: e || new Error("the server could not be reached")}); }});
     }
     catch(e){ nav({netErr: e}); }
   };
+
+  /* ---- THE PUB (B6b; ui/pub.js holds this page's place in the hall, engine/pub.js the rules of the door) ---- */
+  const PU = () => root.DawnUIPub, pubbed = pubOn(), inPub = pubbed && !late && /^(doors|pub)$/.test(s.screen), myName = () => (s.who && s.who.name) || "";
+  useEffect(() => {
+    if(!inPub) return; let off = null, gone = false;
+    root.DawnUILazy.load("net", root).then(() => { if(!gone){ off = PU().enter(bump); bump(); } }, () => {});
+    return () => { gone = true; if(off) off(); };
+  }, [inPub]);
+  /* a table anybody may sit down at. `aside`: it stands again behind the game being played */
+  const openTable = (hero, rules, welcome, aside) => {
+    const id = newSeat(), put = into(id), at = {kind: "open", hero, house: rules, welcome: !!welcome, pub: null, net: null, netErr: null, mate: null, seatAs: null, guest: false, ranked: false};
+    if(aside) nav({park: {...at, seat: id}}); else { dropPark(); nav({...at, screen: "f9", v: "open"}); }
+    PU().open({hero, rules, welcome: !!welcome, name: myName(), on: bump}).then(pub => setS(x => {   /* closed again before it opened: nobody holds it */
+      if((x.park && x.park.seat === id) || (x.seat === id && x.screen === "f9")) return x.park && x.park.seat === id ? {...x, park: {...x.park, pub}} : {...x, pub}; pub.close(); return x; }), e => put({netErr: e || new Error("no table")}));
+  };
+  /* off to play the computer; what stands goes on standing. A guest's wait at a friend's table is not one of those */
+  const meanwhile = () => sit({foe: cat.draw(s.hero), kind: "ai", park: only(s, PARKED), join: null, guest: false});
+  const unpark = more => nav({...CLEAR, guest: false, ...s.park, park: null, screen: "f9", v: s.park.kind === "online" ? "server" : s.park.kind === "open" ? "open" : "phone", game: s.game + 1, ...(more || {})});
+  const stand = s.park || (s.screen === "f9" && s.kind === "open" ? s : null), knocked = stand && stand.pub ? stand.pub.ring() : null, pnet = s.park && s.park.net;
+  const pst = pnet || (s.park && s.park.netErr) ? K.netStage(pnet, s.park.netErr) : null, came = !!pnet && (/^(sit|play)$/.test(pst) || (s.park.kind === "phones" && !!pnet.here && pnet.here()));
+  const rang = P.useRef({k: null, till: 0});
+  const ringK = knocked ? "open" : s.park && s.park.missed ? "missed" : s.park && s.park.pub && s.park.pub.over() ? "missed" : pst === "fail" ? "gone" : came ? (s.park.kind === "phones" ? "link" : "search") : null;
+  if(rang.current.k !== ringK) rang.current = {k: ringK, till: ringK === "search" ? Date.now() + BELL_MS : 0};
+  const ring = !ringK ? null : ringK === "open" ? {k: "open", ...knocked} : ringK === "search" ? {k: "search", ranked: !!s.park.ranked, till: rang.current.till, ms: BELL_MS} : {k: ringK, search: !!(s.park && s.park.kind === "online")};
+  useEffect(() => {
+    if(!/^(open|link|search)$/.test(ringK || "")) return;
+    const A = root.DawnUIAudio; if(A && !A.muted()){ A.cue("bell"); try { if(root.navigator.vibrate) root.navigator.vibrate([40, 90, 40]); } catch(e){} }
+    if(ringK !== "search") return;
+    const t = root.setTimeout(() => { stopFinder(); letGo(s.park); setS(x => x.park ? {...x, park: {kind: "online", ranked: x.park.ranked, missed: true}} : x); }, BELL_MS); return () => root.clearTimeout(t);
+  }, [ringK]);
+  /* yes: the game under the bell is where the autosave left it, and the table that stood is the page */
+  const sitDown = () => {
+    if(s.screen === "table" && s.session && s.session.save) try { s.session.save(s.ctx); } catch(e){}   /* a game nobody has moved in yet is kept too */
+    if(ringK !== "open"){ dropPre(); return unpark(); }
+    const at = stand, p = at.pub.answer(true); if(!p) return;
+    dropPre(); nav({...CLEAR, park: null, pub: null, kind: "phones", v: "phone", screen: "f9", hero: at.hero, house: at.house, welcome: at.welcome, guest: false, net: null, mate: p.name || "The other player", seatAs: null, seating: at.pub, sitAt: Date.now(), game: s.game + 1});
+    FR.table({...roomKit(newSeat()), rules: at.house, key: p.key, onWaiting: at.pub.ready}, at.hero, "room-host", p.code);
+  };
+  const notNow = () => { if(ringK === "open") stand.pub.answer(false); if(s.park){ dropPark(); } else go("doors", {pub: null}); };
+  const bell = ring && root.DawnUIPub ? html`<${root.DawnUIPub.Bell} key=${ringK} ring=${ring} playing=${s.screen === "table" && !!s.session && !s.session.networked && !s.session.state().over} onYes=${sitDown} onNo=${notNow} onAgain=${() => { const q = s.park; letGo(q); openTable(q.hero, q.house, q.welcome, true); }}/>` : null;
+  /* the guest who was told yes has arrived, or this phone's own end never stood: the door is done with */
+  const met = !!(s.seating && s.net && s.net.here && s.net.here()), noEnd = !!(s.seating && s.netErr);
+  useEffect(() => { if(!met && !noEnd) return; if(noEnd) s.seating.refuse(); else s.seating.close(); nav({seating: null}); }, [met, noEnd]);
+  /* the knock: a hero in hand already, so nobody waits for anybody once the answer is yes */
+  const knock = hero => {
+    dropPark(); redialled.current = 0; const row = s.row, name = row.n || "The other player", put = f => setS(x => x.ask && x.ask.at === at ? {...x, ask: {...x.ask, ...f}} : x), at = Date.now();
+    const h = PU().ask(row, myName(), {onAsk: ms => put({till: Date.now() + ms}), onNo: why => put({no: why, h: null}),
+      onYes: k => { nav({ask: null, row: null, screen: "f9", kind: "phones", guest: true, mate: name, hero, seatAs: {hero, rules: row.r, foe: row.h}, house: null, net: null, netErr: null, sitAt: Date.now()}); FR.table({...roomKit(newSeat()), key: k.key}, hero, "room-guest", k.code); }});
+    nav({ask: {h, at, till: null, no: null}, choosing: false, hero});
+  };
+  /* at a stranger's table the rules were read on the list; if the table says the same, the hero chosen there sits down */
+  const same = !!(s.seatAs && s.net && s.net.rules && s.net.rules() && root.DawnHouse.sameRules(s.net.rules(), s.seatAs.rules));
+  useEffect(() => { if(same && s.screen === "f9" && s.net.awaiting() === "sit"){ if(!s.net.sitDown(s.seatAs.hero)) nav({hero: s.net.pick.hero}); } });
   /* FRIENDLY | RANKED chosen at F3: a ranked seek needs a player name first (the classic's "ranked-name"); the referee knows it, `whoAmI` asks */
   const startOnline = hero => {
     if(!s.ranked) return openServer(hero, false);
@@ -279,6 +348,7 @@ function App(){
   };
   /* BACK TO YOUR TABLE: claim the saved seat; F9 "rejoin" waits for the table's answer, then the replayed game is the TABLE */
   const rejoin = r => {
+    dropPark();
     const gen = ++rejoinGen, hero = (K.readLast() || {}).hero, h0 = hero && cat.byKey(hero) ? hero : cat.list()[0].k;
     nav({screen: "f9", kind: "rejoin", v: "rejoin", net: null, netErr: null, hero: h0, rj: {code: r.code, role: r.role}});
     try {
@@ -288,11 +358,11 @@ function App(){
     } catch(e){ nav({netErr: e}); }
   };
   const saveName = name => root.DawnServerTable.setName(serverDoor(), name).then(() => openServer(s.nameAsk, true));
-  const chooseRanked = v => { saveRanked(v); nav({ranked: v}); };
   /* a hero picked in F3: the next step depends on what was chosen at F2 */
   const picked = k => {
     if(s.mode === "foe") return sit({foe: k, kind: "ai", peek: null, ...(s.ctx && s.ctx.kind === "tutorial" ? {ctx: null} : {})});   /* a foe that is not the mirror is no tutorial */
     if(s.fixedFoe) return sit({hero: k, foe: s.fixedFoe, kind: "ai", peek: null});
+    if(s.kind === "phones" && s.any){ nav({peek: null}); return openTable(k, s.house, s.welcome); }
     if(s.kind === "phones"){ nav({hero: k}); return openRoom(k, "room-host"); }
     if(s.kind === "online") return startOnline(k);
     /* the Tutorial (T1): the hero against its own mirror; any other way draws a foe that is not you */
@@ -312,7 +382,7 @@ function App(){
   if(waits) body = html`<${Dealing} onBack=${s.screen === "table" ? null : () => s.hold || s.menu || s.rules ? nav({hold: null, menu: false, rules: false}) : go("f1")}/>`;
   else if(!late && !whole() && !EARLY.test(s.screen)) body = html`<${Failed} why="Part of the game did not arrive. Check your connection, then try again."/>`;
   else switch(s.screen){
-    case "table": body = html`<${root.DawnUITableScreen.TableScreen} key=${s.game} query=${s.query} session=${s.session}
+    case "table": body = html`<${root.DawnUITableScreen.TableScreen} key=${s.game} query=${s.query} session=${s.session} held=${!!bell}
       ctx=${s.ctx} again=${s.again} ended=${s.ended} pace=${s.pace} onExit=${leave}/>`; break;
     case "replay": body = html`<${root.DawnUIReplay.Screen} key=${s.game} ...${s.replay} pace=${s.pace} director=${D} onExit=${leave}/>`; break;
     case "look": body = html`<${root.DawnUIShelf.Page} key=${s.game} look=${s.look} pace=${s.pace} onExit=${leave} onClose=${() => go("c3", {detail: s.look.shelf, look: null})}/>`; break;
@@ -327,20 +397,28 @@ function App(){
     case "who": body = html`<${Sel.Who} rec=${s.who} first=${!s.who.welcomed} onSave=${n => nav({who: Id.setName(null, n)})}
         onContinue=${() => { const w = Id.welcome(null), a = s.after; nav({who: w, after: null}); if(a) go(a.screen, a.patch || undefined); else go("f1"); }}
         onBack=${() => go("f1", {after: null})} onExport=${() => Sel.backup(s.who)}
-        onImport=${r => { const w = root.DawnUIBackup.restore(null, r, root.DawnCircuit); if(root.DawnUICircuitView) root.DawnUICircuitView.reload(); wear(); nav({who: w, ranked: readRanked()}); return w; }}/>`; break;
+        onImport=${r => { const w = root.DawnUIBackup.restore(null, r, root.DawnCircuit); if(root.DawnUICircuitView) root.DawnUICircuitView.reload(); wear(); nav({who: w}); return w; }}/>`; break;
     case "sel": body = html`<${Sel.Select} key=${"sel" + (s.selStep || "")} hero=${s.hero} foe=${s.foe} step=${s.selStep} first=${s.selFirst !== false}
         onBack=${() => go("f1")} onFight=${fight} onField=${() => go("c7")}/>`; break;
-    case "f2": body = html`<${K.Ways} multi=${!!s.multi} modes=${modes} onCircuit=${() => go("c6")} onBack=${() => go("f1")} onRules=${() => nav({rules: true})}
-        onTutorial=${() => go("f3", {mode: "hero", kind: "tutorial"})} onAI=${() => go("f3", {mode: "hero", kind: "ai"})}
-        onPhones=${() => go("house", {kind: "phones"})} onServer=${() => go("f3", {mode: "hero", kind: "online"})}/>`; break;
+    /* JOIN (B6b): the list, one table's rules, a hero, the knock; every step's Back is the one before */
+    case "pub": if(pubbed){ body = byDemand("net", PU(), () => { const PB = PU(), r = s.row, HU = root.DawnUIHouse, fn = r && r.h ? K.firstName((cat.byKey(r.h) || {}).n) : null, own = !!r && r.r.heroes === "own";
+        if(!r) return html`<${PB.List} onPick=${x => nav({row: x})} onBack=${() => go("doors")} onCreate=${() => go("house", {kind: "phones", any: true})} onLink=${() => go("house", {kind: "phones", any: false})}/>`;
+        if(s.ask) return html`<${PB.Asking} row=${r} till=${s.ask.till} no=${s.ask.no} onBack=${() => { if(s.ask.h) s.ask.h.close(); nav({ask: null, row: null}); }}/>`;
+        if(s.choosing) return html`<${K.Heroes} key="pubhero" mode="hero" current=${s.hero} sub=${(r.n || "A player") + "\u2019s table"} ban=${r.r.ban} onBack=${() => nav({choosing: false})} onPick=${knock}/>`;
+        return html`<${HU.Invite} rules=${r.r} who=${r.n || "A player"} foe=${fn} onBack=${() => nav({row: null})} onSit=${() => own ? nav({choosing: true}) : knock(r.h || s.hero)}/>`; }); break; }   /* falls through to the doors while the list is closed */
+    case "doors": body = html`<${K.Doors} modes=${modes} pub=${pubbed} count=${PU() && inPub ? PU().stand().rows.filter(r => !r.old).length : 0} onBack=${() => go("f1")}
+        onRanked=${() => go("f3", {mode: "hero", kind: "online", ranked: true})} onFind=${() => go("f3", {mode: "hero", kind: "online", ranked: false})} onJoin=${() => go("pub")}
+        onCreate=${() => go("house", {kind: "phones", any: true})} onLink=${() => go("house", {kind: "phones", any: false})}/>`; break;
+    case "f2": body = html`<${K.Ways} modes=${modes} onCircuit=${() => go("c6")} onBack=${() => go("f1")} onRules=${() => nav({rules: true})}
+        onTutorial=${() => go("f3", {mode: "hero", kind: "tutorial"})} onAI=${() => go("f3", {mode: "hero", kind: "ai"})} onPeople=${() => gate("doors")}/>`; break;
     /* A FRIENDS' TABLE AND ITS RULES (B6a, ui/house.js) */
     case "house": { const HU = root.DawnUIHouse;
-      body = byDemand("net", HU, () => html`<${HU.Create} rules=${s.house} page=${s.v} onBack=${() => go("f2", {multi: true})}
-        onOpen=${r => { if(r.heroes !== "random") return go("f3", {mode: "hero", kind: "phones", house: r, peek: null}); nav({house: r}); openRoom(s.hero, "room-host", null, r); }}/>`); break; }
+      body = byDemand("net", HU, () => html`<${HU.Create} rules=${s.house} page=${s.v} pub=${pubbed} any=${!!s.any} onBack=${() => go("doors")}
+        onOpen=${(r, o) => { const w = {house: r, any: o.any, welcome: o.welcome}; if(r.heroes !== "random") return go("f3", {mode: "hero", kind: "phones", peek: null, ...w}); nav(w); if(o.any) openTable(s.hero, r, o.welcome); else openRoom(s.hero, "room-host", null, r); }}/>`); break; }
     case "f3": body = html`<${K.Heroes} key=${s.mode + (s.peek || "") + (s.fixedFoe || "")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode === "foe" ? s.foe : s.hero} peek=${s.peek}
-        online=${s.kind === "online" && s.mode !== "foe" && !s.fixedFoe} ranked=${!!s.ranked} onRanked=${chooseRanked}
+        online=${s.kind === "online" && s.mode !== "foe" && !s.fixedFoe} ranked=${!!s.ranked}
         ban=${s.kind === "phones" && s.house ? s.house.ban : null}
-        onBack=${() => s.kind === "phones" && s.mode !== "foe" ? go("house") : go(s.mode === "foe" || s.fixedFoe ? (s.mode === "foe" ? "f4" : "f2") : "f2")} onPick=${picked}/>`; break;
+        onBack=${() => s.kind === "phones" && s.mode !== "foe" ? go("house") : s.kind === "online" && s.mode !== "foe" ? go("doors") : go(s.mode === "foe" ? "f4" : "f2")} onPick=${picked}/>`; break;
     case "f4": {
       let seating, shuffle, choose = () => {}, foeKey = s.foe;
       /* both heroes are known here, seconds before the deal: their art starts now (ui/art.js; asked once, a repeat costs a lookup) */
@@ -411,13 +489,21 @@ function App(){
         onBack=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }} onLeave=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }}/>`;
       break;
     } else {
+      /* THE PUB'S SIDE OF IT (B6b): a table that stands; two strangers' phones finding each other */
+      const PB = root.DawnUIPub;
+      if(s.kind === "open" && PB){ const shut = () => { dropNet(); go("doors", {pub: null, kind: "ai"}); };
+        body = html`<${PB.Standing} table=${s.pub} err=${s.netErr} rules=${s.house} onPlay=${meanwhile} onBack=${shut} onAgain=${() => { letGo(s); openTable(s.hero, s.house, s.welcome); }}/>`; break; }
+      const met2 = s.kind === "phones" && s.mate && PB && (s.guest ? same || stage === "fail" || lost || !(s.net && s.net.rules && s.net.rules()) : true);
+      if(met2){ const bad = stage === "fail" || (lost && redialled.current >= 3), here2 = !!(s.net && s.net.here && s.net.here());
+        body = html`<${PB.Sitting} name=${s.mate} fail=${bad} late=${!s.guest && !here2 && Date.now() - s.sitAt > COMES_MS} onAgain=${s.guest ? null : () => { dropNet(); openTable(s.hero, s.house, s.welcome); }}
+          onBack=${() => { dropNet(); if(s.seating) s.seating.refuse(); go(s.guest ? "pub" : "doors", {net: null, netErr: null, seating: null, guest: false, kind: "ai"}); }}/>`; break; }
       /* THE FRIEND'S SIDE (B6a): the table's rules first, then a hero, then down */
       const HU = root.DawnUIHouse, asks = s.guest && s.kind === "phones" && s.net && !lost && s.net.awaiting && s.net.awaiting() === "sit", tr = s.net && s.net.rules ? s.net.rules() : null;
       const away = () => { dropNet(); K.spendLink(root); go("f1", {join: null, guest: false, choosing: false, net: null, netErr: null, kind: "ai"}); };
       if(asks && HU && tr){
         const hk = s.net.lobby().heroes[0], down = k => { const why = s.net.sitDown(k); if(!why) nav({choosing: false, hero: s.net.pick.hero}); };
         body = s.choosing && tr.heroes === "own" ? html`<${K.Heroes} key="invited" mode="hero" current=${s.hero} join=${String(s.roomCode || "")} ban=${tr.ban} onBack=${() => nav({choosing: false})} onPick=${down}/>`
-          : html`<${HU.Invite} rules=${tr} code=${String(s.roomCode || "")} foe=${hk ? K.firstName((cat.byKey(hk) || {}).n) : null} wait=${tr.heroes === "same" && !hk} onBack=${away} onSit=${() => tr.heroes === "own" ? nav({choosing: true}) : down(null)}/>`;
+          : html`<${HU.Invite} rules=${tr} code=${String(s.roomCode || "")} who=${s.mate} foe=${hk ? K.firstName((cat.byKey(hk) || {}).n) : null} wait=${tr.heroes === "same" && !hk} onBack=${away} onSit=${() => tr.heroes === "own" ? nav({choosing: true}) : down(null)}/>`;
         break;
       }
       const here = !!(s.net && s.net.here && s.net.here()), blind = s.kind === "phones" && (s.guest ? !(s.net && s.net.lobby && s.net.lobby() && s.net.lobby().heroes[1]) : !!(tr && tr.heroes === "random"));
@@ -426,10 +512,10 @@ function App(){
       /* a failure on the PHONE LINK, not the server: a friend room has no server, and a lean seat the server already gave a seat number failed reaching the other phone */
       const peer = s.kind === "phones" || (!!s.ranked && leanRanked() && !!s.net && s.net.seat != null);
       body = html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} linkKey=${s.key} typical=${s.typical} ranked=${!!s.ranked} peer=${peer} guest=${!!s.guest && s.kind === "phones"} here=${here} blind=${blind} rules=${s.kind === "phones" ? tr : null} old=${peer && /different build/.test(String(s.net && s.net.fault && s.net.fault() || ""))}
-        onBack=${() => { if(s.guest) return away(); dropNet(); go(s.kind === "phones" ? "house" : "f2", {net: null, netErr: null}); }}
+        onBack=${() => { if(s.guest) return away(); dropNet(); go(s.kind === "phones" ? "house" : "doors", {net: null, netErr: null}); }}
         onAgain=${() => { if(s.kind === "online"){ dropNet(); openServer(s.hero, s.ranked); } else if(s.kind === "phones"){ dropNet(); redialled.current = 0; s.guest ? openRoom(s.hero, "room-guest", s.roomCode) : openRoom(s.hero, "room-host"); } else nav({v: "server", netErr: null}); }}
         onLeave=${() => { dropNet(); go("f1", {net: null}); }}
-        onPlayAI=${() => { dropNet(); if(s.guest) K.spendLink(root); sit({foe: cat.draw(s.hero), kind: "ai", net: null, guest: false, join: null}); }}/>`;
+        onPlayAI=${() => { if(!s.guest && stage !== "fail" && (s.net || s.kind === "online")) return meanwhile(); dropNet(); if(s.guest) K.spendLink(root); sit({foe: cat.draw(s.hero), kind: "ai", net: null, guest: false, join: null}); }}/>`;
       break;
     }
     default: { const mate = s.net ? null : FR.read(root), back = mate || (modes.server && !s.net ? savedSeat(root) : null);
@@ -440,14 +526,14 @@ function App(){
           nav({screen: "table", session: sess, query: null, ctx: saved.ctx || null, hero: saved.rec.hero, foe: saved.rec.foe, game: s.game + 1}); }
         catch(e){ S.clearSave(root); fail("Your saved game could not be picked up again: " + String(e && e.message || e) + ". It has been cleared."); }
       })} : null;
-      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => mate ? backTo(mate) : rejoin(back))} onCircuit=${() => go("c6")} onTrain=${tutorial} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("f2", {multi: true})} onHero=${() => single("hero")} onRules=${() => nav({rules: true})} onAbout=${() => go("about")}
+      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => mate ? backTo(mate) : rejoin(back))} onCircuit=${() => go("c6")} onTrain=${tutorial} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("doors")} mine=${s.park && !s.park.missed ? s.park.kind === "online" ? "Your search" : "Your open table" : null} onMine=${() => unpark()} onHero=${() => single("hero")} onRules=${() => nav({rules: true})} onAbout=${() => go("about")}
         onGear=${() => nav({menu: true})} onFull=${() => nav({menu: "full"})}/>`; }
   }
-  if(/^(table|replay)$/.test(s.screen) && !waits) return body;
+  if(/^(table|replay)$/.test(s.screen) && !waits) return [body, bell ? html`<div class="stage fl ov" data-b="bell-over"><${K.Sprite}/>${bell}</div>` : null];
   return html`<div class=${"stage fl" + (s.menu ? " mopen" : "")} data-screen=${s.screen}><${K.Sprite}/>${body}
     ${s.rules && !waits ? html`<${K.Rules} onTutorial=${tutorial} onClose=${() => nav({rules: false})}/>` : null}
     ${s.nameAsk ? html`<${K.NameAsk} initial=${s.who && s.who.name} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}
-    ${s.menu && !waits ? html`<${K.Menu} variant="title" view=${typeof s.menu === "string" ? s.menu : null} screen=${s.screen === "about" ? "about" : "title"} director=${D} onAbout=${() => go("about", {menu: false})} onTold=${told} onClose=${() => nav({menu: false})}/>` : null}</div>`;
+    ${s.menu && !waits ? html`<${K.Menu} variant="title" view=${typeof s.menu === "string" ? s.menu : null} screen=${s.screen === "about" ? "about" : "title"} director=${D} onAbout=${() => go("about", {menu: false})} onTold=${told} onClose=${() => nav({menu: false})}/>` : null}${waits ? null : bell}</div>`;
 }
 
 /* someone told us what was unclear: the end of a game does not ask again (ui/result.js) */

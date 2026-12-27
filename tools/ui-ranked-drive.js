@@ -46,7 +46,7 @@ async function run(browser, vp, web, R, build){
     const X = { i, ctx: a.context, page: a.page, tap: async x => { await X.page.locator(b_(x)).first().click({ timeout: 15000 }); await X.page.waitForTimeout(200); }, see: (x, ms) => X.page.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), has: x => X.page.evaluate(q => !!document.querySelector(q), b_(x)),
       slot: () => X.page.evaluate(k => localStorage.getItem(k), SLOT), shot: async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await X.page.waitForTimeout(300); await X.page.screenshot({ path: path.join(shots, `ranked-${k}-${engine}-${vp[0]}.png`) }); } },
       anew: async () => { const p = await X.ctx.newPage(); await p.addInitScript(init); p.setDefaultTimeout(15000); p.on("pageerror", e => errors.push(String(e))); await p.goto(base + "?pace=0"); return p; } };
-    X.page.setDefaultTimeout(15000); await X.page.goto(base + "?screen=f2&pace=0"); return X;
+    X.page.setDefaultTimeout(15000); await X.page.goto(base + "?screen=doors&pace=0"); return X;
   };
   const level = (A, B, ms) => K.level(A, B, ms), hold = async X => (await K.peek(X)).hold;
   const go = X => X.page.evaluate(() => { const s = window.DawnUIApp.session(); return s.submit(window.DawnSparring.act(s.state(), s.seat, { search: false }) || { t: "pass" }); });
@@ -54,7 +54,7 @@ async function run(browser, vp, web, R, build){
   const bare = async (A, B) => { for(const X of [A, B]) ok(!(await X.has("waiting-link")) && await X.has("bout"), step + ": nothing covers phone " + X.i); };
   try {
     step = "the seat"; const A = await phone(0, "iyslander"), B = await phone(1, "viserai");
-    for(const [X, hero] of [[A, "iyslander"], [B, "viserai"]]){ await X.tap("mode-online"); await X.see("fr"); await X.tap("seg-ranked"); await X.tap("tile-" + hero); await X.tap("sit"); await nap(700); }
+    for(const [X, hero] of [[A, "iyslander"], [B, "viserai"]]){ await X.tap("door-ranked"); await X.see("fr"); await X.tap("tile-" + hero); await X.tap("sit"); await nap(700); }
     await Promise.all([A, B].map(X => X.see("pick-rock", 45000))); const seat0 = await A.page.evaluate(() => { const e = document.querySelector('[data-b="pick-rock"]'); return !!e; }); ok(seat0, "both are at the coin");
     await A.tap("pick-rock"); await B.tap("pick-scissors"); await A.tap("pick-first");
     await Promise.all([A, B].map(async X => { await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }));

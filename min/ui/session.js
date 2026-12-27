@@ -91,7 +91,7 @@ function readSave(env){
 env=env||root;
 try{
 const o=JSON.parse(env.localStorage.getItem(SAVE_KEY)||"null");
-return o&&o.v===SAVE_V&&o.rec&&o.rec.hero&&o.rec.foe&&o.rec.seed !=null&&Array.isArray(o.rec.actions)&&o.rec.actions.length?o:null;
+return o&&o.v===SAVE_V&&o.rec&&o.rec.hero&&o.rec.foe&&o.rec.seed !=null&&Array.isArray(o.rec.actions)?o:null;
 }catch(e){return null;}
 }
 function writeSave(env,o){try{(env||root).localStorage.setItem(SAVE_KEY,JSON.stringify(o));return true;}catch(e){return false;}}
