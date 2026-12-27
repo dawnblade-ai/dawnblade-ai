@@ -81,7 +81,7 @@ test("whoever listens can say nothing in another's name, and a flood is not answ
   const h = log().find(m => m.f === "h"), k = log().find(m => m.f === "g"), other = await U.mint(), wild = [{...h, f: "g"}, {...k, k: other.pub}, {v: U.PUB_V, f: "h", k: k.k, i: k.i, x: "eyJ0IjoieWVzIn0"}, {v: U.PUB_V, f: "h", k: k.k, i: "a", x: "b"}, {t: "yes"}, null, "x", 7, {...k, x: "z".repeat(5000)}];
   wild.forEach(m => t.bus.say(topic, m)); await wait(60); assert.equal(g.yes, undefined); assert.equal(g.no, undefined); assert.equal(t.host.ring().name, "Cy"); assert.equal(t.said.filter(Boolean).length, 1);
   /* a "gone" of the first guest, kept and said again to a later one, speaks for the first alone */
-  const n0 = t.bus.n; for(let i = 0; i < 40; i++){ const m = await U.mint(); t.bus.say(topic, {...k, k: m.pub}); } await wait(40); assert.ok(t.bus.n - n0 < 20, "strangers are not answered"); t.host.close(); g.k.close();
+  const strangers = new Set(); for(let i = 0; i < 40; i++){ const m = await U.mint(); strangers.add(m.pub); t.bus.say(topic, {...k, k: m.pub}); } await wait(40); assert.equal(log().filter(m => m.f === "h" && strangers.has(m.k)).length, 0, "strangers are not answered");   /* told apart by whom a word is to: the first guest's own knocks go on, and a slow machine fits more of them in */ t.host.close(); g.k.close();
 });
 /* ---- A TABLE WITH A PASSWORD (v9.53) ---- */
 test("a password is a word said over a kitchen table: large letters, spaces and hidden marks do not count, nothing is none", () => {

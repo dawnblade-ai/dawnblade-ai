@@ -15759,6 +15759,10 @@ phone's story and must wait as long as an honest sleeper could need.
 - **"Never runs dry" is a count, not an argument.** The paper said eight heroes are enough for four bans and six picks. Walking every line took a millisecond and found 72 dead ends; nine has none in 2,280. Where the whole tree fits in a drill, walk it.
 - **A shortcut in a drill hides how little it looked at.** "Untouched heroes are alike, one stands for all" was true and left 19 lines; the plain walk is as fast and needs no trust.
 - **Two blind choices are a game, and small games have answers.** "The best reply, mixed over the top two" is a guess at `mix`, which is six lines.
+- **A new engine module's exports are checked against `ui/` too.** `choose` was already a name in `ui/session.js`; the module's own drills passed and only the full gate said so (`test/ui-sync.test.js`).
+  Run `ui-sync`, `sync` and `wire` beside a new module's own file, before the long gate. It is `chooseFor` now.
+- **A drill that counts everybody's messages measures the machine.** "Strangers are not answered" counted all traffic and allowed 20; the honest guest's own knocks reached it once under the full gate
+  (8 idle, 18 beside twelve busy processes, 0 of them to a stranger in 120 floods). It asks now to whom each word was addressed, and allows none.
 
 ## v9.53: the Pub opens, and a password (2026-12-27, `engine/pub.js`, `test/pub.test.js`, `tools/ui-pub-drive.js` "password")
 
@@ -15819,5 +15823,3 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A switch the page cannot honour is not a value.** `back` (take back a move) is in the sheet so that the sheet grows once, but its only value is `false` until it is built: a later table that says `true` is refused in words, never played without the rule.
 - **A page that swaps its screen for a picker loses what the screen had lived through.** Choosing a hero over the result played the knockout again. The picker lies over it now.
 - **A route written for the first lobby also catches the second.** "The lobby went back to waiting, so show the link again" was true only before the first game.
-- **A new engine module's exports are checked against `ui/` too.** `choose` was already a name in `ui/session.js`; the module's own drills passed and only the full gate said so (`test/ui-sync.test.js`).
-  Run `ui-sync`, `sync` and `wire` beside a new module's own file, before the long gate. It is `chooseFor` now.
