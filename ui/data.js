@@ -8,7 +8,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-window.APP_VER = "9.44"; /* v9.44 - The attack stays in the middle when an instant answers it, and in a short middle the numbers, the question, the blockers and whose move it is stand clear of each other */
+window.APP_VER = "9.45"; /* v9.45 - A friends' table has rules of its own: the host chooses them, the friend reads them before sitting down, and both phones play by them */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

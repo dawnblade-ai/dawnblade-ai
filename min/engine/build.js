@@ -1276,6 +1276,10 @@ else if(stranger)b.shuf={seed:0,s:0,n:0,hidden:true};
 return b;
 }
 
+
+
+const lifeAt=(rules,i,printed)=>((rules&&rules.life)||printed)+(rules&&rules.head&&rules.headTo===i?rules.head:0);
+
 function buildMatch(spec,o){
 o=o||{};
 const ctr={n:o.ctr0||0};
@@ -1296,7 +1300,9 @@ return withShuf(buildVanilla(v.deck,v.gear,o.db,rng,ctr,v).b,own&&spec.seeds[i],
 const h=o.heroes[key],d=o.decks[key];
 if(!h)throw new Error("buildMatch: no hero entry for " + key);
 if(!d)throw new Error("buildMatch: no deck for " + key);
-return withShuf(buildSide(h,d,o.db,spec.boards[i]||{},rng,ctr).b,own&&spec.seeds[i],!own&&stranger);
+
+const b=buildSide(h,d,o.db,spec.rules&&spec.rules.boards===false?defaultBoard(h,d,o.db):spec.boards[i]||{},rng,ctr).b;
+return withShuf(spec.rules?{...b,hp:lifeAt(spec.rules,i,b.hp)}:b,own&&spec.seeds[i],!own&&stranger);
 });
 return{builds,first:spec.first,seed:spec.seed,
 heroKeys:spec.heroes.slice(),
@@ -1372,6 +1378,6 @@ startItem:"object",startGrave:"object"
 return{ARMOR_Z,HAND_Z,gearSlots,applyPick,defaultPicks,equipPiece,boardPow,
 buildSide,buildSideDefault,
 halveCard,
-buildSeed,buildMatch,buildVanilla,defaultBoard,boardFor,namedCuts,namedGear,DECK_FLOOR,heroAbilityLine,heroAbilities,facesOf,flipBackOf,isBackImg,
+buildSeed,buildMatch,lifeAt,buildVanilla,defaultBoard,boardFor,namedCuts,namedGear,DECK_FLOOR,heroAbilityLine,heroAbilities,facesOf,flipBackOf,isBackImg,
 agentsOf,PASSIVES,PASSIVE_TYPE};
 });

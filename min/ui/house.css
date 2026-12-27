@@ -1,0 +1,51 @@
+
+.stage.fl .hs-page .frame{display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+.stage.fl .hs-page .hdr{position:relative;flex:none;height:64px}
+.stage.fl .hs-page .hbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:2px var(--gut) 18px}
+.stage.fl .hs-page .hbody h2{margin:18px 2px 8px;font:800 17px/20px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-1)}
+.stage.fl .hs-page .hbody h2:first-child{margin-top:2px}
+.stage.fl .hs-page .hfoot{flex:none;padding:10px var(--gut) 14px;border-top:1px solid var(--rail)}
+.stage.fl .hs-page .hfoot .btn{flex:1;min-width:0;padding:0 10px}
+.stage.fl .hs-page .hfoot .btn:disabled{opacity:.5}
+
+.stage.fl .hsets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stage.fl .hsets button{min-height:76px;padding:10px 12px;border-radius:14px;text-align:left;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-0)}
+.stage.fl .hsets b{display:block;font:800 20px/22px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.stage.fl .hsets small{display:block;margin-top:3px;font:var(--t-small);color:var(--ink-1)}
+.stage.fl .hsets .on{background:var(--mat-3);box-shadow:inset 0 0 0 2px var(--brass)}
+.stage.fl .hmore{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:8px;padding:8px 12px;border-radius:14px;text-align:left;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-0)}
+.stage.fl .hmore.on{background:var(--mat-3);box-shadow:inset 0 0 0 2px var(--brass)}
+.stage.fl .hmore .ico{flex:none;color:var(--ink-2)}
+.stage.fl .hl{display:block;flex:1;min-width:0}
+.stage.fl .hl b{display:block;font:600 16px/20px var(--f-text);color:var(--ink-0)}
+.stage.fl .hl span{display:block;margin-top:1px;font:var(--t-small);color:var(--ink-1)}
+
+.stage.fl .hfacts{list-style:none;margin:0;padding:0}
+.stage.fl .hfacts li{position:relative;padding:9px 2px 9px 20px;font:var(--t-body);color:var(--ink-1);border-top:1px solid var(--rail)}
+.stage.fl .hfacts li:first-child{border-top:0}
+.stage.fl .hfacts li::before{content:"";position:absolute;left:4px;top:16px;width:7px;height:7px;border-radius:50%;background:var(--rail)}
+.stage.fl .hfacts .on{color:var(--ink-0);font-weight:600}
+.stage.fl .hfacts .on::before{background:var(--brass-hi)}
+.stage.fl .hlead{margin:0 2px 8px;font:500 17px/24px var(--f-text);color:var(--ink-0)}
+
+.stage.fl .f3 .tile.no{filter:grayscale(1) brightness(.5)}
+.stage.fl .f3 .tile.no:active{transform:none}
+
+.stage.fl .hr{padding:10px 0 12px;border-top:1px solid var(--rail)}
+.stage.fl .hbody h2+.hr{border-top:0;padding-top:0}
+.stage.fl .hr>.hl{padding:0 2px}
+.stage.fl .hr.on .hl span{color:var(--brass-hi)}
+.stage.fl .seg.hs{grid-template-columns:repeat(var(--n),1fr);margin-top:8px}
+.stage.fl .seg.hs button{font-size:15px;letter-spacing:.04em;padding:0 2px}
+.stage.fl .hopen{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 2px;text-align:left}
+.stage.fl .hopen em{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--mat-3);font:800 15px/44px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .hbans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.stage.fl .hbans button{height:44px;border-radius:12px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);font:800 15px/18px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .hbans .off{background:transparent;color:var(--ink-2);text-decoration:line-through;box-shadow:inset 0 0 0 1.5px var(--refused)}
+.stage.fl .hbans button:disabled{opacity:.45}
+.stage.fl .hnote{margin:4px 2px 0;font:var(--t-small);color:var(--ink-1)}
+.stage.fl .hbrief{max-width:340px;margin:0 auto;padding:0 20px;text-align:center;text-wrap:balance;font:600 13px/18px var(--f-text);color:var(--brass-hi)}
+@media (min-width:900px) and (min-height:560px){
+.stage.fl .hsets{grid-template-columns:repeat(4,1fr)}
+.stage.fl .hbans{grid-template-columns:repeat(5,1fr)}
+}

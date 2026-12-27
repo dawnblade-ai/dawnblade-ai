@@ -55,6 +55,6 @@ test("facts, never verdicts, and the Coach is the tutorial's alone", () => {
   const code = f => src(f).replace(/\/\*[\s\S]*?\*\//g, "");
   for(const f of ["look.js", "tally.js"]) assert.doesNotMatch(code(f), /coach|explain\(|costOf|mistake|should have|better|worse|best move/i, f);
   assert.doesNotMatch(code("again.js"), /coach/i); assert.ok(!fs.existsSync(path.join(__dirname, "..", "ui", "review.js")));
-  const app = code("app.js"); assert.doesNotMatch(app, /query\.coach|K_COACH/); assert.match(app, /coach=\$\{tut \? \{on: coachOn/); assert.match(app, /if\(railOn && tut && coachOn/);
+  const app = code("app.js") + code("tablescreen.js"); assert.doesNotMatch(app, /query\.coach|K_COACH/); assert.match(app, /coach=\$\{tut \? \{on: coachOn/); assert.match(app, /if\(railOn && tut && coachOn/);
   assert.match(code("table.js"), /const coach = !!p\.tutor;/); assert.match(app, /tutor=\$\{tut\}/); assert.doesNotMatch(code("flow.js"), /Coach in menu/);
 });

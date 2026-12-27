@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /* tools/ui-link-drive.js — A FRIEND TAPS A LINK (v9.23), on two phones that share nothing: two browser contexts, the REAL PeerJS library and a real
    rendezvous (the `peer` package, on this machine), so the wire between them is WebRTC and not a stand-in.
+     the rules    (B6a) the host opens a table by its own rules on two of the four sizes (10 life, a head start for the friend, slow turns, one hero not allowed): the
+                  friend reads them before anything is asked, both sit at 10 and 15 life, a page loaded again has them still, and the game's story starts there
      the host     Two phones, a hero, "Send the link": what leaves the phone is this page's own address with ?join=CODE, and the screen says so
      Messages     the rendezvous is taken away while the host's page waits (an iPhone does that to a page in the background) and comes back: the
                   same code is claimed again by itself, and nothing on the host's screen claims a failure
-     the friend   a first visit, an empty phone: the link opens the hero grid (never the title, the tutorial or a name), says who waits, and one
+     the friend   a first visit, an empty phone: the link opens the table's rules (never the title, the tutorial or a name), then the hero grid, and one
                   hero later both are throwing for the first turn; both reach the table; the spent link leaves the address bar
      a phone call (B2, v9.25) six moves in, the host's page is loaded again: it goes straight back to the table and the friend's panel leaves by itself;
                   the friend's page is closed for good and Dawnblade opened anew: "Back to your table"; the friend's link tapped again: the same
@@ -15,7 +17,8 @@
                   the game opens over the second pipe (engine/pipe.js) across a stand-in for the server's broadcast channel, and nothing it carries can
                   be read. Without the flag the direct line carries it and not one message crosses the channel. WebKit here has no WebRTC, so it always
                   goes over the pipe. --live: over the REAL service instead (one short game; counts its messages)
-     turned down  Back from the hero grid is the title, and the link is spent
+     turned down  Back from the rules is the title, and the link is spent; the host waits on, and the next friend at the same link sits down; so does one whose
+                  page was loaded again while they read
      nobody home  a link to a table that is not there says whose page to open, and Try again asks for the same table as the friend, not as a host
    DEPS    PAGE_DEPS as every ui drive, plus the rendezvous: npm install --prefix "$PAGE_DEPS" --save-exact peer@1.0.2
      NODE_PATH=/opt/node22/lib/node_modules PAGE_DEPS=<deps> node tools/ui-link-drive.js [--engine chromium|webkit] [--pipe] [--live] [--shots <dir>] [--vp 393x852]     exit 1 on any failure */
@@ -104,7 +107,7 @@ async function calls(A, B, ok, R, base, link, WAY){
 }
 /* LOOK BACK AFTER A FRIEND'S GAME (A6, v9.42): the game is played out by both pages, and each looks back at it: the same figures the other way round, the same
    cards for the same player, and nothing the other phone kept to itself: no replay, no second try, no link of it, no count of their deck */
-async function after(A, B, ok){
+async function after(A, B, ok, OWN){
   /* as long as moves keep coming the game may take its time (the second pipe on a busy machine is slow); 30 s without one is a hang, and it says where */
   const over = async X => { let last = -1, since = Date.now(); const began = since;
     for(;;){ const at = await X.page.evaluate(() => { const s = window.DawnUIApp.session(), g = s && s.state(); return g ? { over: !!g.over, seq: s.session().seq(), turn: g.turn, holder: s.holder(), seat: s.seat, status: s.session().status(), pending: !!s.session().pending() } : { seq: -2 }; });
@@ -112,6 +115,7 @@ async function after(A, B, ok){
       if(Date.now() - since > 30000 || Date.now() - began > 600000) throw new Error("the game played out stands still: " + JSON.stringify(at)); await X.page.waitForTimeout(500); } };
   for(const X of [A, B]) await X.page.evaluate(() => { const go = () => { const s = window.DawnUIApp.session(), g = s && s.state(); if(!g || g.over) return clearInterval(t); if(s.holder() !== s.seat || s.session().pending() || s.session().status() !== "ready") return; try { s.submit(window.DawnSparring.act(g, s.seat, { search: false })); } catch(e){} }, t = setInterval(go, 15); });
   await Promise.all([over(A), over(B)]);
+  if(OWN) for(const X of [A, B]) ok((await X.page.evaluate(() => window.DawnUIApp.session().story().start.sides.map(s => s.hp).join())) === "10,15", "Look back starts from the life the table gave");
   const all = (X, q) => X.page.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, " ").trim()), q), got = [];
   for(const X of [A, B]){
     await X.see("continue", 45000); await X.tap("continue"); await X.see("look-open", 20000); await X.tap("look-open"); await X.see("look-stats", 20000); await X.shot("look");
@@ -123,6 +127,7 @@ async function after(A, B, ok){
     await X.tap("look-tab-cards"); const mine = await all(X, b_("look-card-row")); await X.tap("cards-1"); const theirs = await all(X, b_("look-card-row")); await X.shot("look-cards");
     await X.tap("look-tab-moments"); const ms = await all(X, b_("look-moment") + " .k"); await X.shot("look-moments"); ok(!(await X.page.locator(b_("look-moment-watch") + "," + b_("look-moment-send")).count()), "a highlight is read, not played");
     await X.tap("look-close"); got.push({ rows: rows.slice(0, 4), mine, theirs, ms });
+    if(OWN){ const g = await X.page.evaluate(() => JSON.parse(localStorage.getItem(window.DawnCircuit.KEY)).games.slice(-1)[0]); ok(g && g.house === 1 && g.kind === "friend", "the game is in the history as one by house rules", JSON.stringify(g)); }
     ok(!(await X.page.evaluate(() => Object.keys(localStorage).some(k => /^dawnblade\.(shelf|sum)\./.test(k)))), "nothing of it is kept"); }
   const said = r => r.map(x => x.replace(/lost to [^,.]+?( once| twice| \d+ times)/, "lost$1")), [a, b] = got;
   ok(JSON.stringify(a.rows) === JSON.stringify(b.rows.map(r => r.slice().reverse())), "the two phones count the same", JSON.stringify([a.rows, b.rows]));
@@ -136,11 +141,28 @@ async function run(browser, vp, web, R){
   const base = "http://127.0.0.1:" + web.address().port + "/play.html", port = await R.up(), open = [];
   const go = async (u, clip) => { const a = await phone(browser, vp, u, port, errors, clip, Bus); open.push(a); const me = { ctx: a.context, init: a.init, page: a.page, tap: async x => { await me.page.locator(b_(x)).first().click(); await me.page.waitForTimeout(250); }, see: (x, ms) => me.page.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), text: q => me.page.locator(q).first().innerText(),
       shot: async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await me.page.screenshot({ path: path.join(shots, `link-${k}-${engine}-${vp[0]}.png`) }); } },
-      fits: m => me.page.evaluate(() => [...document.querySelectorAll(".f9 h1,.f9 .h p,.f9 .codes b,.f9 button,.f3 h1,.f3 .hdr .sub")].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || r.top < -.5 || r.bottom > innerHeight + .5 || (e.tagName === "BUTTON" && r.height < 43.5) || e.scrollWidth > e.clientWidth + 1)).map(([e]) => e.textContent.slice(0, 40)).concat(
-        (() => { const p = document.querySelector(".f9 .h p"), t = document.querySelector(".f9 .btns"); return p && t && p.getBoundingClientRect().bottom > t.getBoundingClientRect().top ? ["the words lie under the button"] : []; })())).then(o => ok(!o.length, m, o.join("; "))) }; return me; };
+      fits: m => me.page.evaluate(() => [...document.querySelectorAll(".f9 h1,.f9 .h p,.f9 .codes b,.f9 .hbrief,.f9 button,.f3 h1,.f3 .hdr .sub")].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || r.top < -.5 || r.bottom > innerHeight + .5 || (e.tagName === "BUTTON" && r.height < 43.5) || e.scrollWidth > e.clientWidth + 1)).map(([e]) => e.textContent.slice(0, 40)).concat(
+        (() => { const p = document.querySelector(".f9 .h p"), t = document.querySelector(".f9 .btns"); return p && t && p.getBoundingClientRect().bottom > t.getBoundingClientRect().top ? ["the words lie under the button"] : []; })())).then(o => ok(!o.length, m, o.join("; "))),
+      /* a rules page: one column that scrolls; nothing is cut on either side, no word runs out of its box, every control is a thumb wide */
+      page_: m => me.page.evaluate(() => { const b = document.querySelector(".hbody"), f = document.querySelector(".hfoot").getBoundingClientRect(), h = document.querySelector(".hs-page .hdr").getBoundingClientRect(); return [...document.querySelectorAll(".hs-page h1,.hs-page h2,.hs-page p,.hs-page li,.hs-page button,.hs-page .hl span")].map(e => [e, e.getBoundingClientRect()])
+        .filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline" || (e.tagName === "BUTTON" && r.height < 43.5))).map(([e]) => e.textContent.slice(0, 40)).concat(b.scrollWidth > b.clientWidth ? ["the column scrolls sideways"] : [], f.bottom > innerHeight + .5 || h.top < -.5 || f.top < h.bottom + 200 ? ["the page does not stand"] : []); }).then(o => ok(!o.length, m, o.join("; "))) }; return me; };
   try {
     const A = await go(base + "?screen=f2&pace=0", vp[0] !== 393);
-    await A.tap("mode-phones"); await A.tap("tile-iyslander"); await A.tap("sit"); await A.see("waiting-phone");
+    /* B6a: a table by its own rules on two of the sizes, the Standard one on the others */
+    const OWN = !LIVE && (vp[0] === 390 || vp[0] === 393);
+    await A.tap("mode-phones"); await A.see("house-create"); await A.page_("the host's page fits"); await A.shot("create");
+    ok(await A.page.locator(b_("set-standard") + '[aria-checked="true"]').count() === 1 && !(await A.page.locator(b_("rules-list") + " .on").count()), "a first table is Standard, and nothing in it is lit");
+    for(const [s, n] of [["quick", 3], ["first", 1], ["chaos", 2], ["standard", 0]]){ await A.tap("set-" + s); const l = await A.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.length === n, s + " says what it changes", l.join(" / ")); }
+    await A.tap("rules-change"); await A.see("house-rules"); await A.page_("the rules fit"); await A.shot("rules");
+    if(OWN){
+      await A.tap("rule-ban"); await A.tap("ban-fai"); await A.tap("rule-rope-slow"); await A.tap("rule-life-10"); await A.tap("rule-head-5"); ok(await A.page.locator(b_("rule-headTo-1") + '[aria-checked="true"]').count() === 1, "a head start is the friend's until it is said otherwise");
+      await A.page_("and with everything open"); await A.shot("rules-own"); await A.tap("rules-use"); ok(!(await A.page.locator(".hsets .on").count()) && /4 changes/.test(await A.text(b_("rules-change"))), "the table is nobody's ready-made one now", await A.text(b_("rules-change"))); await A.page_("the host's page, its own rules"); await A.shot("create-own");
+    } else { await A.tap("rule-life-40"); await A.page.locator('.hs-page [aria-label="Back"]').click(); await A.see("house-create"); ok(await A.page.locator(b_("set-standard") + '[aria-checked="true"]').count() === 1, "Back from the rules keeps the table as it was"); }
+    await A.tap("house-open"); await A.see("heroes");
+    if(OWN) ok(await A.page.locator(b_("tile-fai") + ":disabled").count() === 1 && await A.page.locator(".f3 .tile:disabled").count() === 1, "the hero the rules leave out cannot be chosen");
+    await A.page.locator('.f3 [aria-label="Back"]').first().click(); await A.see("house-create"); ok(await A.page.locator(b_("set-standard") + '[aria-checked="true"]').count() === (OWN ? 0 : 1), "Back from the heroes is the same table"); await A.tap("house-open"); await A.see("heroes");
+    await A.tap("tile-iyslander"); await A.tap("sit"); await A.see("waiting-phone");
+    ok(OWN ? /10 life/.test(await A.text(b_("rules-brief"))) && /Your friend \+5 life/.test(await A.text(b_("rules-brief"))) : /Standard rules/.test(await A.text(b_("rules-brief"))), "the wait names the rules", await A.text(b_("rules-brief")));
     const code = (await A.page.locator(".f9 .codes b").allInnerTexts()).join("");
     ok(/link/.test(await A.text(b_("share-said"))) && /Keep this page open/.test(await A.text(b_("share-said"))), "the wait says what to send, and to stay");
     await A.fits("the host's wait fits"); await A.shot("host");
@@ -153,35 +175,48 @@ async function run(browser, vp, web, R){
     await R.down(); await A.page.waitForTimeout(900);
     ok(await A.page.locator(b_("waiting-phone")).count() === 1, "a lost rendezvous is not shown as a dead table"); await R.up(); await A.page.waitForTimeout(3500);
 
-    const B = await go(link); await B.see("heroes");
+    const B = await go(link); if(WAY === "pipe"){ await B.see("waiting-guest"); ok(/Joining your friend/i.test(await B.text(".f9 h1")), "the friend's own wait"); await B.fits("the friend's wait fits"); await B.shot("friend-wait"); }
+    const t0 = Date.now(); await B.see("house-invite", 45000); await B.page_("the invitation fits"); await B.shot("invite"); if(WAY === "pipe") console.log("      " + n + ": the friend waited " + ((Date.now() - t0) / 1000).toFixed(1) + " s for the pipe");
+    { const on = await B.page.locator(b_("rules-list") + " .on").allInnerTexts(), all = (await B.page.locator(b_("rules-list") + " li").allInnerTexts()).join(" ");
+      ok(OWN ? on.length === 5 && on.some(x => x === "You both start at 10 life.") && on.some(x => x === "You start with 5 more life.") && on.some(x => /^Not allowed: Fai\.$/.test(x)) && on.some(x => /120 seconds for a turn/.test(x)) : !on.length && /printed life/.test(all) && /15 minutes each/.test(all), "the friend reads the table's rules, from their own chair", all); }
+    await A.page.waitForFunction(() => /Your friend is here/i.test((document.querySelector(".f9 h1") || {}).textContent || "")); ok(true, "the host is told they are here"); await A.fits("the host's wait fits, a friend at the table"); await A.shot("host-here");
+    await B.tap("house-sit"); await B.see("heroes"); if(OWN) ok(await B.page.locator(b_("tile-fai") + ":disabled").count() === 1, "nor can the friend choose it");
     ok(!(await B.page.locator(".f3 .tile.last").count()), "no hero is marked LAST for a person who never played");
     ok(await B.page.evaluate(() => !localStorage.getItem("dawnblade.crescendo.last")), "the friend's phone is empty");
     ok((await B.text(".f3 .hdr .sub")).toUpperCase().includes("TABLE " + code), "the grid says who waits", await B.text(".f3 .hdr .sub")); await B.fits("the grid's words fit"); await B.shot("friend-grid");
     await B.tap("tile-viserai"); await B.tap("sit");
-    if(WAY === "pipe"){ await B.see("waiting-guest"); ok(/Joining your friend/i.test(await B.text(".f9 h1")), "the friend's own wait"); await B.fits("the friend's wait fits"); await B.shot("friend-wait"); }
-    { const t0 = Date.now(); await Promise.all([A, B].map(X => X.see("pick-rock", 45000))); for(const X of [A, B]){ const hit = await X.page.evaluate(() => { const r = q => [...document.querySelectorAll(q)].map(e => [q, e.getBoundingClientRect()]), a = r('.f4 .seatpick .btn').concat(r('.f4 .coin'), r('.f4 .slab')), o = r('.f4 .namey>*').concat(r('.f4 .nameo>*'), r('.f4 .swap'), r('.f4 .hub'));
+    { await Promise.all([A, B].map(X => X.see("pick-rock", 45000))); for(const X of [A, B]){ const hit = await X.page.evaluate(() => { const r = q => [...document.querySelectorAll(q)].map(e => [q, e.getBoundingClientRect()]), a = r('.f4 .seatpick .btn').concat(r('.f4 .coin'), r('.f4 .slab')), o = r('.f4 .namey>*').concat(r('.f4 .nameo>*'), r('.f4 .swap'), r('.f4 .hub'));
       const f = document.querySelector('.f4 .face'), x = document.createRange(); x.selectNodeContents(f); const t = x.getBoundingClientRect(), c = document.querySelector('.f4 .coin').getBoundingClientRect();
       return a.flatMap(([m, p], i) => o.concat(a.slice(i + 1)).filter(([, q]) => p.left < q.right - .5 && q.left < p.right - .5 && p.top < q.bottom - .5 && q.top < p.bottom - .5).map(([n]) => m + " on " + n)).concat(Math.abs(t.left + t.right - c.left - c.right) > 4 || Math.abs(t.top + t.bottom - c.top - c.bottom) > 8 ? ["the ? is off the coin's middle"] : []); }); ok(!hit.length, "the throw's buttons, coin and names stand clear of each other", hit.join("; ")); }
-    await B.shot("throw"); if(WAY === "pipe") console.log("      " + n + ": the friend waited " + ((Date.now() - t0) / 1000).toFixed(1) + " s for the pipe"); ok(true, "both phones are at the table");
+    await B.shot("throw"); if(OWN) for(const [X, me, foe] of [[A, 10, 15], [B, 15, 10]]){ const l = [await X.text(".f4 .namey .lab:last-child"), await X.text(".f4 .nameo .lab:last-child")]; ok(new RegExp("life " + me + "$", "i").test(l[0]) && new RegExp("life " + foe + "$", "i").test(l[1]), "the sit-down says the table's life", l.join(" / ")); } ok(true, "both phones are at the table");
     ok(!/join=|#k=/.test(B.page.url()), "the link is spent, and its key", B.page.url());
     await A.tap("pick-rock"); await B.tap("pick-scissors"); await A.tap("pick-first");
     for(const X of [A, B]){ await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }
     const st = await Promise.all([A, B].map(X => X.page.evaluate(() => { const s = window.DawnUIApp.session(); return [s.seat, s.phase()]; })));
     ok(JSON.stringify(st) === '[[0,"playing"],[1,"playing"]]', "both play, a seat each", JSON.stringify(st)); await B.shot("friend-table");
+    if(OWN) ok((await A.page.evaluate(() => window.DawnUIApp.session().state().sides.map(s => s.hp).join())) === "10,15" && (await B.page.evaluate(() => window.DawnUIApp.session().state().sides.map(s => s.hp).join())) === "10,15", "both sit at the table's life");
     await calls(A, B, ok, R, base, link, WAY);
-    if(!LIVE) await after(A, B, ok);
+    if(OWN){ const r = await Promise.all([A, B].map(X => X.page.evaluate(() => JSON.stringify(window.DawnUIApp.session().rules())))); ok(r[0] === r[1] && /"life":10,"head":5,"headTo":1,"rope":"slow"/.test(r[0]), "after every page died once, the same rules", r.join(" / ")); }
+    if(!LIVE) await after(A, B, ok, OWN);
     if(!LIVE){ const said = Bus.log.join("\n"); if(WAY === "direct") ok(Bus.log.every(x => /"k":"(up|hi)"/.test(x)), "nothing of the game crossed the server's channel", Bus.n + " messages");
       else { ok(Bus.n > 20 && !/deckSeed|"t":|iyslander|viserai/.test(said) && !said.includes(link.slice(-32)), "what crossed can not be read"); console.log("      " + n + ": " + Bus.n + " messages, " + Math.round(said.length / 1024) + " KB, " + (await peek(A)).seq + " moves"); } } }
 
-    const C = await go(base + "?join=" + code); await C.see("heroes"); await C.page.locator('.f3 [aria-label="Back"]').first().click(); await C.see("title");
-    await C.page.waitForTimeout(300);
-    ok(!/join=/.test(C.page.url()), "turning it down spends the link", C.page.url());
-    const E = await go(base + "?join=zzzz"); await E.see("heroes"); await E.tap("tile-fai"); await E.tap("sit"); await E.see("waiting-fail", 30000);
+    /* a table of drawn heroes: the first friend turns it down, the second loads the page again while they read, and sits down */
+    if(!LIVE){ const H = await go(base + "?screen=f2&pace=0"); await H.tap("mode-phones"); await H.see("house-create"); await H.tap("set-chaos"); await H.tap("house-open"); await H.see("waiting-phone"); await H.page.waitForFunction(() => window.DawnRoom); await H.page.waitForTimeout(600); await H.tap("share");
+      const l2 = await H.page.evaluate(() => (window.__shared[0] || {}).url), empty = () => H.page.waitForFunction(() => /Waiting for your friend/i.test((document.querySelector(".f9 h1") || {}).textContent || ""), null, { timeout: 30000 }); ok(!(await H.page.locator(".f9 .seat .hero").count()), "a hero nobody has drawn yet is not shown"); await H.fits("the chaos wait fits"); await H.shot("chaos-wait");
+      const C = await go(l2); await C.see("house-invite", 45000); await C.shot("chaos-invite"); await C.page.locator('.hs-page [aria-label="Back"]').first().click(); await C.see("title"); await C.page.waitForTimeout(300);
+      ok(!/join=/.test(C.page.url()), "turning it down spends the link", C.page.url()); await empty(); ok(true, "and the host's table stands");
+      const C2 = await go(l2); await C2.see("house-invite", 45000); await C2.page.reload(); await C2.see("house-invite", 45000); ok(true, "a page loaded again while they read is let back in");
+      await C2.tap("house-sit"); await Promise.all([H, C2].map(X => X.see("pick-rock", 45000))); ok(!(await C2.page.locator(b_("gear")).count()), "no Deck button where there are no sideboards");
+      await H.tap("pick-rock"); await C2.tap("pick-scissors"); await H.tap("pick-first"); for(const X of [H, C2]){ await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }
+      const names = await Promise.all([H, C2].map(X => X.page.evaluate(() => window.DawnUIApp.session().state().sides.map(s => s.heroKey).join()))); ok(names[0] === names[1], "two drawn heroes, the same to both", names.join(" / "));
+      await H.page.evaluate(() => 0); for(const X of [H, C2]) ok(await X.page.evaluate(() => JSON.parse(localStorage.getItem("dawnui.table.rules") || "null") == null || JSON.parse(localStorage.getItem("dawnui.table.rules")).heroes === "random"), "the last table is the host's to remember"); }
+    const E = await go(base + "?join=zzzz"); await E.see("waiting-fail", 30000);
     ok(/friend's table is not open/.test(await E.text(".f9 .h p")), "nobody home is said plainly", await E.text(".f9 .h p")); await E.fits("nobody home fits"); await E.shot("nobody");
     await E.tap("again"); await E.see("waiting-fail", 30000); ok(!(await E.page.locator(b_("waiting-phone")).count()), "Try again asks as the friend"); 
-    await E.page.locator('.f9 [aria-label="Back"]').first().click(); await E.see("heroes"); ok(/ZZZZ/.test(await E.text(".f3 .hdr .sub")), "Back keeps the invitation");
+    await E.page.locator('.f9 [aria-label="Back"]').first().click(); await E.see("title"); await E.page.waitForTimeout(300); ok(!/join=/.test(E.page.url()), "Back lets it go");
     /* a phone that can neither share nor copy: the address stands on a line of its own, whole, and nothing runs into it (J248) */
-    const N = await go(base + "?screen=f2&pace=0", "none"); await N.tap("mode-phones"); await N.tap("tile-fai"); await N.tap("sit"); await N.see("waiting-phone"); await N.page.waitForFunction(() => window.DawnRoom); await N.page.waitForTimeout(400); await N.tap("share");
+    const N = await go(base + "?screen=f2&pace=0", "none"); await N.tap("mode-phones"); await N.tap("house-open"); await N.tap("tile-fai"); await N.tap("sit"); await N.see("waiting-phone"); await N.page.waitForFunction(() => window.DawnRoom); await N.page.waitForTimeout(400); await N.tap("share");
     ok(/^http\S+\?join=[A-Z0-9]{4}#k=[0-9a-f]{32}$/.test((await N.text(b_("share-url"))).trim()) && /Keep this page open/.test(await N.text(b_("share-said"))), "the bare address stands alone", await N.text(b_("share-said"))); await N.fits("and fits"); await N.shot("bare");
     const X = await go(base + "?join=nothing-here"); await X.see("title"); ok(true, "a broken link opens the title");
   } catch(e){ bad.push(n + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) if(!a.page.isClosed()) bad.push("   phone " + i + ": " + await a.page.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / ")).catch(() => "?")); }

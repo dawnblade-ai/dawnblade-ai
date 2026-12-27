@@ -43,7 +43,7 @@ test("nothing loops behind an open menu", () => {
   for(const f of fs.readdirSync(UI).filter(f => f.endsWith(".css"))) for(const m of read(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)) if(/animation:[^;}]*infinite/.test(m[2])) found.push(m[1].trim());
   assert.ok(found.length >= 5, "the loops moved: " + found);
   for(const s of found){ const tail = s.replace(".stage.fl ", ""); assert.ok(NO_MENU.includes(tail) || held.includes(tail), s + " loops behind the menu's blur"); }
-  const app = fs.readFileSync(path.join(UI, "app.js"), "utf8"); assert.equal((app.match(/ mopen"/g) || []).length, 2, "the table and the title both say a menu is open");
+  const app = fs.readFileSync(path.join(UI, "app.js"), "utf8") + fs.readFileSync(path.join(UI, "tablescreen.js"), "utf8"); assert.equal((app.match(/ mopen"/g) || []).length, 2, "the table and the title both say a menu is open");
 });
 
 const C = require("../ui/card.js"), lit = (m, turn, keys) => [...C.freshLit(m, turn, keys)].sort();

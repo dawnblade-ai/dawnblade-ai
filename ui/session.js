@@ -263,8 +263,9 @@ const THROWS = ["rock", "paper", "scissors"];
 
 /* o: {how: "server-create"|"server-join"|"server-reclaim"|"room-host"|"room-guest"|"lean-join", code, hero, transport?, keep?, Peer?, tune?, sleep?,
        rand?, now?, build?, throwPick?(round) -> "rock"|"paper"|"scissors", chooser?: "first"|"second", onStatus?} */
-function openNetworked(o, env){
+function openNetworked(o0, env){
   env = env || root;
+  const o = {...o0};   /* its hero may still be chosen (`sitDown`) */
   let L = env.DawnLobby, N = env.DawnNet;
   const server = /^server/.test(o.how);
   /* M13 S5c, A LEAN RANKED TABLE ("lean-join", app.js's ranked finder): the seat is held at the SERVER (engine/servertable.js `open({lean})`), the game
@@ -293,6 +294,8 @@ function openNetworked(o, env){
      is this seat's private shuffle, committed in the lobby (`deckc`) and kept on this phone until the game's end (S4).
      A server table and a judged room still play the referee (until S4). */
   const lean = !server;
+  /* A FRIENDS' TABLE HAS RULES (B6a, engine/house.js): the host's are `o.rules`; `lob.rules` is what both read once the hello is in */
+  const friends = lean && !leanRk, ruleOf = k => lob && lob.rules ? lob.rules[k] : null;
   let deckSeed = null, revealed = false, key = null;   /* key: this phone's own for this game, to sign its heads with (engine/heads.js) */
   /* S4, THE REVEAL AND THE AUDIT: at the game's end this seat opens its deck seed (lobby `deckr`); once both are open, this
      phone rebuilds the WHOLE game and replays the log (net.js `auditLean`). `audit` is null until it is decided:
@@ -306,7 +309,9 @@ function openNetworked(o, env){
   /* THE LINK, HONESTLY (SCREENS-REJOIN.md): the channel's own status, as the channel last said it. A server table's `status()` is live
      (connecting | waiting | seated | reconnecting | unavailable | closed); a room's is its last onStatus word (connected | closed | error). */
   let linkSt = null; const lks = new Set();
-  const onSt = x => { linkSt = x; if(line) line.status(x); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
+  const onSt = x => { const had = linkSt; linkSt = x; if(line) line.status(x);
+    /* a friend left before the deal: the table stands empty again, and the next one to sit down gets a lobby of their own */
+    if(friends && host && ch && !sess && !dead){ if(x === "waiting" && lob){ lob = null; done(); setPhase("connecting"); } else if(x === "connected" && had !== "connected") lobby(); } lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
   /* THE COIN'S SEAM (header): `manual` pauses the lobby at the person's own throw / seating call */
   const manual = o.manual || {}, awaits = new Set(), rmFns = [];
   let waiting = null;
@@ -321,7 +326,7 @@ function openNetworked(o, env){
 
   const say = m => {
     const r = L.reduce(lob, m);
-    if(r.error && !r.error.dup) emit({t: "refused", reason: r.error.why});
+    if(r.error && !r.error.dup) return emit({t: "refused", reason: r.error.why});   /* nor sent, nor tried again at once */
     if(!r.error) lob = r.state;
     try { ch.send({ch: FRAME.LOBBY, m}); } catch(e){ emit({t: "refused", reason: String(e && e.message || e)}); }
     step();
@@ -339,12 +344,18 @@ function openNetworked(o, env){
     if(st === "fault"){ fault(lob.fault); return; }
     if(sess){ endgame(); return; }
     if(phase === "connecting") setPhase("lobby");
-    if(leanRk && !host && lob.builds[0] != null && !L.ranksTo(lob.clock)) return fault("The other phone wants to play this ranked game without the clock. Leave and look for another.");
+    if(leanRk && !host && lob.builds[0] != null && !L.ranksTo(lob.rules)) return fault("The other phone wants to play this ranked game without the clock. Leave and look for another.");
     if(reclaimed && st !== "ready") return;   /* a reloaded seat already answered every step; the table replays them */
-    if(st === "hero" && lob.heroes[me] == null) return say(L.hero(me, o.hero));
+    if(st === "hero" && lob.heroes[me] == null){
+      if(lean && !lob.rules) return;                        /* the friend waits for the table's rules, then for its own word on them */
+      if(friends && !open().length) return fault("This table's rules allow no hero at all.");
+      if(friends && !host && manual.sit){ holdFor("sit"); return; }
+      if(friends && !host && ruleOf("heroes") === "same"){ if(lob.heroes[0] == null) return; o.hero = lob.heroes[0]; }
+      return say(L.hero(me, wearing(o.hero)));
+    }
     if(st === "throw"){
       if(lob.seals[me] == null){
-        if(manual.throw){ holdFor("throw"); return; }
+        if(manual.throw && ruleOf("first") !== "random"){ holdFor("throw"); return; }   /* a table that draws who starts asks nobody */
         const pick = o.throwPick ? o.throwPick(lob.round) : THROWS[Math.floor((rand ? rand() : Math.random()) * 3) % 3];
         const k = L.throwSeal(me, lob.round, pick, rand); openK = k.open; return say(k.seal);
       }
@@ -358,7 +369,7 @@ function openNetworked(o, env){
       /* the player's saved sideboard (J7), made legal for this deck; the default when none is kept. SEALED first, opened
          once both are sealed (RULING, user, 2026-12-10: no seat sees the foe's board before it has locked its own) */
       if(lob.boardCs[me] == null){
-        const b = env.DawnBuild.boardFor(heroes[o.hero], decks[o.hero], db, savedBoard(env, o.hero));
+        const b = ruleOf("boards") === false ? env.DawnBuild.defaultBoard(heroes[o.hero], decks[o.hero], db) : env.DawnBuild.boardFor(heroes[o.hero], decks[o.hero], db, savedBoard(env, o.hero));
         const k = L.sideboard(me, b.gearIdx, b.cuts || {}, rand); boardK = k.open; return say(k.seal);
       }
       if(boardK && L.canOpenBoard(lob, me)){ const k = boardK; boardK = null; return say(k); }
@@ -380,6 +391,22 @@ function openNetworked(o, env){
     if(st === "ready") begin();
   }
 
+  /* A FRIENDS' LOBBY, from its first word. The host's begins again for every friend who sits down before a game is dealt (engine/room.js `waits`) */
+  function lobby(){
+    seedH = openK = boardK = deckSeed = null; sentSeed = revealed = false; done();
+    lob = L.newLobby({code: ch.code, judge: false, lean});
+    if(host){ say(L.hello(0, build, lean, o.rules)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
+    else say(L.hello(1, build, lean));
+  }
+  /* the hero this phone names: its own, or at a table of drawn heroes one drawn here, once */
+  const open = () => Object.keys(decks).filter(h => ruleOf("ban").indexOf(h) < 0);
+  let drawn = false;
+  function wearing(k){
+    if(drawn || !friends || ruleOf("heroes") !== "random") return k;
+    const all = open(); drawn = true;
+    return o.hero = all[Math.floor((rand ? rand() : Math.random()) * all.length) % all.length];
+  }
+
   /* the line to the other phone, a table kept on this one and the way back to it: ui/line.js (B2, B4c) */
   async function meetLean(){
     const c = await line.first();
@@ -388,7 +415,7 @@ function openNetworked(o, env){
     ch = c;
     lob = L.newLobby({code: srv.code, judge: false, lean: true});
     /* A RANKED GAME IS PLAYED TO THE CLOCK (B4b): the host says so, a guest plays nothing else (`step`), and the server rates nothing else */
-    if(host){ say(L.hello(0, build, true, o.clock || L.RANKED_CLOCK)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
+    if(host){ say(L.hello(0, build, true, o.rules || L.RANKED_RULES)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
     else say(L.hello(1, build, true));
     ch.listen(onFrame);
   }
@@ -465,7 +492,7 @@ function openNetworked(o, env){
       const g = env.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, askPitch: [true, true]});
       const V = env.DawnView;
       const r = N.auditLean({truth: {...g, lean: true}, log: sess.log(), reduce: env.DawnJudge.reduce, common: V.common, leanCopy: V.leanCopy,
-        hash: env.DawnWire.hash, clock: lob.clock, level: V.level, unpack: unpackFn, mine: {seat, state: sess.state()}});
+        hash: env.DawnWire.hash, clock: L.clockOf(lob.rules), level: V.level, unpack: unpackFn, mine: {seat, state: sess.state()}});
       if(r.ok) return {ok: true, steps: r.steps};
       return {ok: false, at: r.at, seat: r.seat, why: r.why};
     } catch(e){ return {ok: false, at: 0, seat: null, why: "the audit could not run: " + (e.message || e)}; }
@@ -489,7 +516,7 @@ function openNetworked(o, env){
     unpackFn = unpack; dealt0 = V.leanCopy(g, seat);
     try { sess = N.createSession({
       seat, host, lean: true, save: () => line.save(), restore: back || null, reduce: env.DawnJudge.reduce, legal: env.DawnJudge.legal, seal: env.DawnJudge.seal,
-      wall: o.wall, stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: dealt0, clock: lob.clock, heads: env.DawnHeads ? env.DawnHeads.of(lob, seat, key, env) : null,
+      wall: o.wall, rests: friends, stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: dealt0, clock: L.clockOf(lob.rules), heads: env.DawnHeads ? env.DawnHeads.of(lob, seat, key, env) : null,
       send: f => ch && ch.send({ch: FRAME.NET, m: f}),
       onState: (st, info) => {
         parted = false;
@@ -508,7 +535,8 @@ function openNetworked(o, env){
     if(ch && ch.setHave) ch.setHave(() => sess.seq());
     line.hold();
     if(settle) settle.watch();
-    if(leanRk && env.DawnUIPair && L.ranksTo(lob.clock)) surface.timer = env.DawnUIPair.pair({env, sess, seat, resumed: !!back, every: o.every, judge: () => settle && settle.court(), parted: () => parted, away: line.away,
+    const ck = L.clockOf(lob.rules);
+    if(env.DawnUIPair && (ck.rope || ck.match)) surface.timer = env.DawnUIPair.pair({env, sess, seat, resumed: !!back, every: o.every, judge: leanRk ? () => settle && settle.court() : null, parted: () => parted, away: line.away,
       foe: () => surface.foeName || m.names[1 - seat], fault: why => emit({t: "clock-fault", reason: why})});
     queue.splice(0).forEach(f => sess.receive(f));
     if(!host && !back) sess.join();
@@ -528,7 +556,7 @@ function openNetworked(o, env){
   }
 
   const surface = {
-    seat: seat == null ? 0 : seat, pick: {hero: o.hero, how: o.how}, names: [null, null], heroKeys: [o.hero, null], networked: true, server,
+    seat: seat == null ? 0 : seat, pick: {get hero(){ return o.hero; }, how: o.how}, names: [null, null], heroKeys: [o.hero, null], networked: true, server,
     phase: () => phase, onPhase: fn => { phs.add(fn); return () => phs.delete(fn); },
     lobby: () => lob, code: () => srv ? srv.code : ch && ch.code,
     /* S4: null until decided (a lean room only): {ok, steps} | {ok: false, at, seat, why} | {ok: false, forfeit, why} */
@@ -566,6 +594,17 @@ function openNetworked(o, env){
     /* a networked table knows each hero by the key its side carries (public: both sides' heroes are on the table) */
     heroCard: i => { const st = sess && sess.state(), k = st && st.sides && st.sides[i] ? st.sides[i].heroKey : null;
       if(!k) return null; if(!(k in heroMemo)) heroMemo[k] = heroCardOf(env, db, heroes, decks, k); return heroMemo[k]; },
+    /* THE FRIEND'S WORD ON THE TABLE'S RULES (B6a, `manual.sit`): read them (`rules()`), then sit down, with a hero where the rules leave the choice */
+    rules: () => lob ? lob.rules || null : host ? o.rules || null : null, here: () => !!(lob && lob.builds[1 - seat] != null),
+    sitDown(k){
+      if(waiting !== "sit") return "not waiting on you";
+      const how = ruleOf("heroes");
+      if(how === "own" && !heroes[k]) return "no such hero";
+      if(how === "own" && ruleOf("ban").indexOf(k) >= 0) return "that hero is not allowed at this table";
+      if(how === "same" && lob.heroes[0] == null) return "your friend has not chosen yet";
+      o.hero = how === "same" ? lob.heroes[0] : how === "random" ? wearing(k) : k;
+      done(); say(L.hero(seat, o.hero)); return null;
+    },
     awaiting: () => waiting, onAwait: fn => { awaits.add(fn); return () => awaits.delete(fn); },
     throwNow(pick){
       if(waiting !== "throw") return "not waiting on a throw";
@@ -600,7 +639,7 @@ function openNetworked(o, env){
         ...(o.sleep ? {sleep: o.sleep} : {}), ...(o.rand ? {rand: () => 0.5} : {}), ...(o.now ? {now: o.now} : {}), have: () => sess ? sess.seq() : undefined, code: o.code};
       const old = why => Object.assign(new Error(why), {why: "old-save"}), r = o.resume || null;
       if(lean) line = env.DawnUILine.lineFor({env, o, L, ranked: leanRk, at: () => ({ch, lob, seat, host, sess, dead, deckSeed, key, srv, shown: deckShown}), onLink: onSt, fault, hush: () => { if(settle) settle.stop(); if(surface.timer) surface.timer.stop(); }});
-      if(r && r.wire !== env.DawnWire.WIRE_V) throw old("the kept game is another version's");
+      if(r && (r.wire !== env.DawnWire.WIRE_V || r.lob.v !== L.LOBBY_V)) throw old("the kept game is another version's");
       let said = null;
       if(leanRk){
         /* the seat first (a ranked seat: the sign-in, or the kept game's own key), then the room in the background: seat 0 waits there for the foe, seat 1 dials it */
@@ -631,9 +670,7 @@ function openNetworked(o, env){
       } else {
         ch = await line.room(host);
         if(dead){ try { ch.close(); } catch(_){} return surface; }
-        lob = L.newLobby({code: ch.code, judge: false, lean});
-        if(host){ say(L.hello(0, build, lean)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
-        else say(L.hello(1, build, lean));
+        lobby();
         ch.listen(onFrame);   /* last: a host's line counts from the friend's first word (room.js), which is this lobby's to hear */
       }
       return surface;

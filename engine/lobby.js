@@ -65,9 +65,9 @@
    caller builds the decks.
    ============================================================ */
 (function(root, factory){
-  if(typeof module==="object" && module.exports) module.exports = factory(require("./rps.js"), require("./sha256.js"));
-  else root.DawnLobby = factory(root.DawnRPS, root.DawnSHA);
-})(typeof self!=="undefined" ? self : this, function(RPS, SHA){
+  if(typeof module==="object" && module.exports) module.exports = factory(require("./rps.js"), require("./sha256.js"), require("./house.js"));
+  else root.DawnLobby = factory(root.DawnRPS, root.DawnSHA, root.DawnHouse);
+})(typeof self!=="undefined" ? self : this, function(RPS, SHA, HS){
 
 /* Bumped when the message set or the match spec changes. Two clients on
    different lobby versions must not negotiate: they would agree on a
@@ -86,11 +86,13 @@
    during play. New messages, a new spec field (`seeds`): the version moves. */
 /* 5 -> 6 AT B3 (docs/MULTIPLAYER.md): a lean lobby agrees the game's CLOCK (the host's hello carries `clock`) and each seat shows the
    public half of its key for this game beside its deck commitment (`pk`; null from a page that cannot sign). */
-const LOBBY_V = 6;
-/* {match: 15 minutes each, rope: the rope and its candles burn, cup: the game must have a winner} (engine/clock.js `openClock`). A friends' table
-   counts the seconds and ends nothing by them; a ranked one is played to RANKED_CLOCK (B4b): the host says it, the guest and the server take nothing else. */
-const clockOf = c => ({match: !!(c && c.match), rope: !!(c && c.rope), cup: !!(c && c.cup)});
-const RANKED_CLOCK = clockOf({match: true, rope: true}), ranksTo = c => JSON.stringify(clockOf(c)) === JSON.stringify(RANKED_CLOCK);
+/* 6 -> 7 AT B6a: the hello carries the table's whole RULE SHEET (`rules`, engine/house.js) and no `clock`: the clock is read off the sheet. A sheet
+   can seat the players without a throw, bar a hero, or give both the same one, so an old lobby would wait for a throw that never comes. */
+const LOBBY_V = 7;
+/* A RANKED TABLE IS PLAYED BY THE STANDARD SHEET (B4b, B6a): the host says it, the guest and the server take nothing else. A friends' table plays by
+   whatever its host says, in one of the known spellings; a sheet this page cannot read refuses the table. */
+const RANKED_RULES = HS.STANDARD, ranksTo = r => HS.sameRules(r, RANKED_RULES);
+const NO_RULES = "the host's page sent table rules this page does not know. Reload the page on both phones.";
 const PK_RE = /^[A-Za-z0-9_-]{87}$/;                 /* a P-256 point, base64url (engine/heads.js) */
 /* The judge's seat in the lobby. It never sits in a game seat: it only says
    hello (its build must match both players') and commits to the seed. */
@@ -151,7 +153,7 @@ function newLobby(o){
     deckCs: o.lean ? [null, null] : undefined,
     deckRs: o.lean ? [null, null] : undefined,
     seedH: o.lean ? null : undefined,
-    clock: o.lean ? clockOf(null) : undefined,   /* the host's hello says it (B3) */
+    rules: o.lean ? null : undefined,            /* the table's rule sheet: the host's hello says it (B6a) */
     pks: o.lean ? [null, null] : undefined       /* each seat's public key for this game (B3) */
   };
 }
@@ -163,8 +165,8 @@ function stepOf(s){
   if(!s) return "fault";
   if(s.fault) return "fault";
   if(s.heroes[0] == null || s.heroes[1] == null) return "hero";
-  if(s.winner == null) return "throw";
-  if(s.first == null) return "seat";
+  /* a rule may seat the players at once (B6a): then nobody throws, and there is no winner */
+  if(s.first == null) return s.winner == null ? "throw" : "seat";
   if(s.boards[0] == null || s.boards[1] == null) return "board";
   if(s.seedC == null || s.seedG == null) return "seed";
   if(s.lean && (s.deckCs[0] == null || s.deckCs[1] == null || s.seedH == null)) return "seed";
@@ -213,13 +215,15 @@ function reduce(s, m){
       if(s.builds[m.seat] != null) return no("seat " + m.seat + " has already said hello", true);
       const builds = s.builds.slice();
       builds[m.seat] = m.build == null ? null : String(m.build);
-      let n = {...s, builds, ...(s.lean && m.seat === 0 && m.clock ? {clock: clockOf(m.clock)} : {})};
+      const rules = s.lean && m.seat === 0 ? HS.readRules(m.rules) : null;
+      let n = {...s, builds, ...(rules ? {rules, ...(rules.first === "host" || rules.first === "guest" ? {first: rules.first === "host" ? 0 : 1} : {})} : {})};
       /* LEAN (M13 S3c): a lean room and a plain one (the classic board's) share the room codes but not the protocol */
       if(!!m.lean !== !!s.lean)
         n = {...n, fault: "the two phones play different table protocols (one is the classic board's room). Open the room on the same page on both phones."};
       else if(builds[0] != null && builds[1] != null && builds[0] !== builds[1])
         n = {...n, fault: "the two phones run different builds — seat 0 runs " + builds[0] +
                           ", seat 1 runs " + builds[1] + ". Reload the page on both."};
+      else if(s.lean && m.seat === 0 && !rules) n = {...n, fault: NO_RULES};
       /* judge mode: the judge's device runs the rules, so it must match both */
       else if(s.judge && builds[JUDGE] != null && [0, 1].some(i => builds[i] != null && builds[i] !== builds[JUDGE]))
         n = {...n, fault: "a phone runs a different build from the judge's device — the judge runs " + builds[JUDGE] +
@@ -231,6 +235,13 @@ function reduce(s, m){
       if(stepOf(s) !== "hero") return no("heroes are settled", true);
       if(s.heroes[m.seat] != null) return no("seat " + m.seat + " has already chosen", true);
       if(!m.key) return no("no hero");
+      /* THE TABLE'S RULES (B6a). The guest has heard them before it can choose, and a table of two alike waits for the host's hero: each phone sends
+         its own only after it holds what it answers, so both apply them in one order, as the seed's answer does */
+      if(s.lean){
+        if(!s.rules) return no("too early: a hero is chosen under the table's rules, and the host has not said them");
+        if(s.rules.ban.indexOf(String(m.key)) >= 0) return no("that hero is not allowed at this table: " + m.key);
+        if(s.rules.heroes === "same" && m.seat === 1 && s.heroes[0] !== String(m.key)) return no("both play the same hero at this table");
+      }
       const heroes = s.heroes.slice();
       heroes[m.seat] = String(m.key);
       return {state: {...s, heroes}, error: null};
@@ -286,7 +297,9 @@ function reduce(s, m){
       const rounds = [...s.rounds, [throws[0], throws[1]]];
       if(v === 0) return {state: {...s, rounds, throws: [null, null], seals: [null, null],
                                   round: s.round + 1, ties: s.ties + 1}, error: null};
-      return {state: {...s, rounds, throws, winner: v === 1 ? 0 : 1}, error: null};
+      /* a table that draws who starts: nobody chose the throws (ui/session.js), and whoever won them starts */
+      const winner = v === 1 ? 0 : 1;
+      return {state: {...s, rounds, throws, winner, ...(s.rules && s.rules.first === "random" ? {first: winner} : {})}, error: null};
     }
 
     /* THE WINNER CHOOSES; THEY ARE NOT HANDED THE FIRST TURN. rps.js's
@@ -472,7 +485,7 @@ function leanSpec(s, seedH){
   }
   return {heroes: s.heroes.slice(), boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})),
           first: s.first, seed, seeds, seedC: s.seedC, seedG: s.seedG, seedH: s.seedH, deckCs: s.deckCs.slice(),
-          clock: clockOf(s.clock), build: s.builds[0]};
+          rules: HS.readRules(s.rules), build: s.builds[0]};
 }
 
 /* ---- THE RECORD (M13 S5, SERVER-LEAN.md "What the server does") ------
@@ -482,7 +495,7 @@ function leanSpec(s, seedH){
    openings they would let one record forge a whole consistent game (its
    own board, its own shuffle), so the server checks them against the copy
    it relayed (net.js `auditRecord`'s `commits`) — the heroes,
-   boards and seating, the game's clock and both phones' public keys, the log as clock entries ([seat, action], [seat, action, seconds] or
+   boards and seating, the table's rules and both phones' public keys, the log as clock entries ([seat, action], [seat, action, seconds] or
    [seat, action, seconds, 1] when the clock played it) with each revealed card
    (`rv`) and session id dropped (the whole game ignores `rv`: it holds the
    cards), and ONE chain over the hashes both lean copies agreed at every
@@ -492,14 +505,15 @@ function leanSpec(s, seedH){
    Measured (v7.85, self-play, 371-624 commits): 565-769 bytes gzipped
    for the log, ~1.1-1.2 KB for the whole record (SERVER-LEAN.md). */
 /* 1 -> 2 at B3: the seconds, the clock's options and the keys; the chain covers the clock. A record of version 1 is refused in words. */
-const RECORD_V = 2;
+/* 2 -> 3 at B6a: the whole rule sheet (`rules`) in place of the clock's options. */
+const RECORD_V = 3;
 const chainStep = (chain, h) => SHA.sha256("dawnblade-chain|" + (chain || "") + "|" + (h || "")).slice(0, 32);
 /* A(3), v7.94: `o.half` (a seat) asks for that seat's HALF record — its own deck seed (`o.deckSeed` when the lobby has not applied its
    reveal yet), the foe's left as the lobby holds it (null: the foe never opened it, or the link dropped mid-game). The server's `claim`. */
 function leanRecord(s, log, o){
   const half = o && (o.half === 0 || o.half === 1) ? o.half : null;
   const deckRs = s && s.deckRs ? s.deckRs.map((x, i) => i === half && x == null && o.deckSeed != null ? String(o.deckSeed) : x) : null;
-  if(!s || !s.lean || !deckRs || (half === null ? deckRs.some(x => x == null) : deckRs[half] == null)) return null;
+  if(!s || !s.lean || !HS.readRules(s.rules) || !deckRs || (half === null ? deckRs.some(x => x == null) : deckRs[half] == null)) return null;
   let chain = "", seq = 0;
   const out = [];
   for(const c of (log || [])){
@@ -510,7 +524,7 @@ function leanRecord(s, log, o){
   }
   return {rec: RECORD_V, match: (o && o.match) || null, build: s.builds[0], heroes: s.heroes.slice(),
           boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})), first: s.first,
-          seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs, clock: clockOf(s.clock), pks: s.pks.slice(), log: out, chain,
+          seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs, rules: HS.readRules(s.rules), pks: s.pks.slice(), log: out, chain,
           /* a half also shows what only this phone holds: the other's newest signed head, and where their two clocks disagreed (net.js `proof`) */
           ...(half !== null && o.proof ? {proof: o.proof} : {}),
           /* S5b: the game's end as this phone's own copy has it (common knowledge, so two honest phones still write the same bytes); the
@@ -524,11 +538,12 @@ function recordSpec(r){
   if(!Array.isArray(r.boards) || r.boards.length !== 2 || !Array.isArray(r.deckRs) || r.deckRs.length !== 2) return null;
   if(!(r.first === 0 || r.first === 1) || !str(r.seedH) || !str(r.seedG) || !str(r.seedC) || !r.deckRs.every(str) || !Array.isArray(r.log)) return null;
   if(!Array.isArray(r.deckCs) || r.deckCs.length !== 2 || !r.deckCs.every(str) || SHA.seedCommit(r.seedH) !== r.seedC) return null;
-  if(!r.clock || JSON.stringify(r.clock) !== JSON.stringify(clockOf(r.clock)) || !Array.isArray(r.pks) || r.pks.length !== 2 || !r.pks.every(k => k === null || (typeof k === "string" && PK_RE.test(k)))) return null;
+  const rules = HS.readRules(r.rules);
+  if(!rules || JSON.stringify(rules) !== JSON.stringify(r.rules) || !Array.isArray(r.pks) || r.pks.length !== 2 || !r.pks.every(k => k === null || (typeof k === "string" && PK_RE.test(k)))) return null;
   let boards;
   try { boards = r.boards.map(b => normBoard(b)); } catch(e){ return null; }
   const s = {lean: true, heroes: r.heroes, boards, first: r.first, seedH: r.seedH, seedG: r.seedG,
-             seedC: r.seedC, deckCs: r.deckCs.slice(), clock: r.clock, builds: [r.build || null]};
+             seedC: r.seedC, deckCs: r.deckCs.slice(), rules, builds: [r.build || null]};
   return leanSpec(s, {deckSeeds: r.deckRs});
 }
 
@@ -543,8 +558,8 @@ function recordSpec(r){
    exactly as it caught `mySeat` and `tapTwice`'s `act`. The message type
    string stays "board" because that is what it is on the wire. */
 /* `lean`: this seat plays the lean protocol (its lobby is `newLobby({lean: true})`); a mismatch faults the table */
-/* `clock`: the host's word on this game's time (lean only) */
-const hello = (seat, build, lean, clock) => ({t: MSG.HELLO, v: LOBBY_V, seat, build, ...(lean ? {lean: true} : {}), ...(lean && clock && seat === 0 ? {clock: clockOf(clock)} : {})});
+/* `rules`: the host's word on this table (lean only, engine/house.js); none said is a table without a clock, Standard in everything else */
+const hello = (seat, build, lean, rules) => ({t: MSG.HELLO, v: LOBBY_V, seat, build, ...(lean ? {lean: true} : {}), ...(lean && seat === 0 ? {rules: rules || HS.QUIET} : {})});
 
 /* WHAT "THE SAME BUILD" MEANS AT A TABLE (v4.69) — the release AND the card
    data, in one spelling both handshakes are handed. `DATA_VER` alone keys the
@@ -617,5 +632,5 @@ function waitingOn(s){
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
         seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, lineKeys, newToken, deckSeedOf, deckOpens, boardKey,
-        RECORD_V, leanRecord, recordSpec, chainStep, clockOf, RANKED_CLOCK, ranksTo, PK_RE};
+        RECORD_V, leanRecord, recordSpec, chainStep, RANKED_RULES, ranksTo, clockOf: HS.clockOf, PK_RE};
 });

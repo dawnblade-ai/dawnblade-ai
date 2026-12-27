@@ -230,7 +230,7 @@ at once and your table comes off the list.
 | Heroes not allowed | any of them | the same step |
 | Sideboards | on, off | the lobby's sideboard step |
 | Who goes first | winner of the throw picks, host, guest, random | the lobby's seat step |
-| Rope | off, slow, normal, fast | `engine/clock.js` has one set of numbers today; the table must carry its own |
+| Rope | off, slow, normal, fast | the clock carries its own numbers (`clock.of`, B6a) |
 | Match clock | off, 10, 15, 25 minutes | the same |
 | Starting life | as printed, 10, 30, 40 | `buildSide` returns `hp`; the rule is laid over it before the deal |
 | Head start | up to 10 more life for one player | the same |
@@ -323,7 +323,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B4b ✅ v9.32 | **A ranked table plays to the clock:** rope and 15 minutes on for two people (B1's rules, B5's drawing, both seats), what the judge says in words | a timed game between two people is whole | opus · high |
 | B4c ✅ v9.36 | **The ranked line:** the redial, the second pipe and the kept game (B2, B2b) at a ranked table too | a ranked game survives a phone call | opus · high |
 | B5 ✅ v9.29 | **The rope on the page** and the practice clock | the user can feel it against the computer | opus · medium |
-| B6a | **The table's rules:** one rule sheet in the lobby, the clock and the record; life, heroes, sideboards, who starts, rope, match clock (LOBBY_V, RECORD_V, both phones) | a friends' table can play by its own rules | opus · high |
+| B6a ✅ v9.45 | **The table's rules:** one rule sheet in the lobby, the clock and the record; life, heroes, sideboards, who starts, rope, match clock (LOBBY_V, RECORD_V, both phones) | a friends' table can play by its own rules | opus · high |
 | B6b | **The two doors, and the Pub:** Create, Join, the list, waiting that never stops play | one person online has a good evening | opus · high |
 | B6c | **Another round between two phones:** best of 3, winner stays, open hands, take back a move | a table is an evening, not one game | opus · high |
 | LB | look-back over B1 to B6 | | opus · medium |
@@ -380,7 +380,7 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 - **An awake phone says what is left of its rope and candles** (since v9.32, when every ranked table has them; before that always 165 s).
 - **Left for B4b (done in v9.32, below) and B4c:** the ranked table insisting on its own clock options; a move played after its rope and candles are gone; a third default that does not end the game; the pipe, the redial and the kept game at a ranked table; words on the screen (`emit({t: "judge"})` says who is timed); the pictures against the clock (B5's question below).
 
-**B4b as built (v9.32)** (`clock.js` `late`, `most`; `net.js` `timed`; `lobby.js` `RANKED_CLOCK`; `ui/pair.js`; `test/leanrope.test.js`; the real page: `tools/ui-flow-drive.js --only modes --mode "server clock"`). Where it says more than section 2, **CEO default, user may overrule**:
+**B4b as built (v9.32)** (`clock.js` `late`, `most`; `net.js` `timed`; `lobby.js` `ranksTo` (the Standard sheet since B6a); `ui/pair.js`; `test/leanrope.test.js`; the real page: `tools/ui-flow-drive.js --only modes --mode "server clock"`). Where it says more than section 2, **CEO default, user may overrule**:
 - **The clock is not negotiable.** A ranked host says `{match, rope}` in its hello, a guest leaves a table that says anything else, and the server rates no record and hears no claim without it.
 - **What is refused, by both phones as it happens and by the server's replay:** a move played when its free seconds, rope and candles were gone; a third default (only `timeout` is left); a default before the time was gone; a default that is not `judge.defaultFor`. The last is checked on a phone only where the board is public to it (the open action phase) and by the replay everywhere: "the clock did it" must never excuse a choice. Drilled that an honest default is the same on a phone's own copy and on the whole game, in every hero's chair.
 - **The pictures run on the player's clock** (B5's question). Measured on v9.31, 52 decisions of three games: the story after a decision opens lasts 25 ms at the median and 3.1 s at the 75th percentile. Two of its seconds are free, and **at 4 s it is cut short** and the table stands ready. Holding the clock for the story would have let a slow phone, or one that says it is slow, stop time.
@@ -402,6 +402,16 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 - **Two builds at one table** (an update landed between a page's two lives) play on through the judge instead of stopping.
 - **One game, one window:** a second window takes the game, and the first lets go of the server as well.
 - **Known limits:** a page lost before the game is dealt still loses the table. A phone that lost its last writes, with every way to the other phone gone for good, cannot be given its moves back by the judge and loses by silence (neither has been seen).
+
+**B6a as built (v9.45)** (`engine/house.js`, its header is the reference; `ui/house.js`; `test/house.test.js`; two real phones: `tools/ui-link-drive.js`, "the rules"). **CEO default, user may overrule**:
+- **The sheet:** `{life, head, headTo, rope, match, boards, first, heroes, ban}`. The host's hello carries it (LOBBY_V 7), the record too (RECORD_V 3); a sheet that is not in the one spelling refuses the table in words. Ranked is the Standard sheet and no other, asked by the lobby's `ranksTo` on both phones and in `server/referee.js`.
+- **Four ready-made tables:** Standard · Quick (10 life, fast turns) · First game (no clock; open hands come with B6c) · Chaos (random heroes, no sideboards). A phone's first friends' table is Standard, so it has a clock; the last table opened is remembered.
+- **The three ropes:** slow 120 / 75 / 45 s and a 60 s candle, normal 75 / 45 / 30 and 45, fast 40 / 25 / 20 and 20.
+- **A friends' clock stands still while a phone is away or its page is hidden** (`net.js` `rest`). There is no judge at a friends' table, and a call from the dentist is not a loss. A player who is awake is timed as in ranked: the third default or an empty match clock loses.
+- **The friend's order:** the link connects first, then shows the rules, then asks for a hero. "The same hero" is the host's; "random" is drawn by each phone for itself, from the heroes allowed; "chance" lets the winner of a throw nobody made start.
+- **The table waits:** before the deal a friend may leave and come back, or another may come, on the same link. A friend's phone dials again three times by itself.
+- **House rules** (life, head start) earn nothing: `g.house` in the history, left out of every count.
+- **Not in the sheet yet:** heroes "from a list" (the ban says the same from the other side), rounds, open hands, take back a move (B6c), who can sit down and new players (B6b).
 
 **B5 as built (v9.29)** (`ui/rope.js`, its header is the reference; `ui/rope.css`; `test/rope.test.js`; the real page: `tools/ui-rope-drive.js`). Where it says more than section 2, **CEO default, user may overrule**:
 - **Off until switched on** (Menu, "Practice clock"); it starts with the next game. Practice matches and the Circuit are timed; the Tutorial, a second try and today's challenge never are, and neither is a table with a person (B4).

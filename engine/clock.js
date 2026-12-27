@@ -4,7 +4,7 @@
    Pure. No timers, no Date, no storage: a caller measures, this file only counts. The clock is a plain object that
    lives BESIDE the game state, never inside it, and every phone gets the same one by folding the same log.
 
-       openClock(state, {match, rope, cup}) -> clock
+       openClock(state, {match, rope, cup}) -> clock     match: true (the 15 minutes) or whole seconds each; rope: true or a name in ROPES
        step(clock, entry, after)        -> clock     entry = [seat, action, seconds?, isDefault?]; `after` = the state it made
        playEntry(state, clock, entry)       -> {state, clock, error}     the reducer and the clock together, LAST LIGHT included
        foldLog(state, log, opts)           -> {state, clock, error, at}
@@ -21,6 +21,9 @@
    tapping every 1.9 s would otherwise never pay for its time). `seconds` counts from the start of the decision for the
    same reason: rounding is done once, not once a tap. A payment may be opened with one second left, so opening the first
    one in a decision leaves at least the ordinary 30 s.
+
+   THE CLOCK CARRIES ITS OWN NUMBERS (B6a). A friends' table may play to another rope or other minutes (engine/house.js), so `clock.of` holds the ones
+   this game is played to, {turn, block, other, candle, match}, and nothing below reads the constants for them.
 
    PUBLIC FACTS ONLY. The other player sees the rope, so an allowance that knew the hand would tell it (RULING, user,
    2026-11-15, judge.js `moves`). `allow` reads who the game waits on, the phase, the step, the chain, the stack and the
@@ -41,6 +44,12 @@ const T = {
   DEFAULTS: 3,                              /* the third default in one game loses it */
   MATCH: 15 * 60,                           /* RULING (user, 2026-12-03): 15 minutes each, counted only on your own decisions */
   LIGHT: 30, LIGHT_ROPE: 15                 /* both under 30 s: LAST LIGHT, every decision 15 s */
+};
+/* THE THREE ROPES of a friends' table (**CEO**, the user may overrule): seconds, and what a candle adds */
+const ROPES = {
+  normal: {...T.ROPE, candle: T.CANDLE},
+  slow: {turn: 120, block: 75, other: 45, candle: 60},
+  fast: {turn: 40, block: 25, other: 20, candle: 20}
 };
 
 function allow(g){
@@ -63,13 +72,14 @@ function open(c, g){
   const seat = J.waitingOn(g);
   if(seat == null) return {...c, now: null};
   const kind = allow(g), id = c.n + 1;
-  return {...c, n: id, now: {id, seat, kind, spent: 0, left: c.light ? T.LIGHT_ROPE : T.ROPE[kind],
+  return {...c, n: id, now: {id, seat, kind, spent: 0, left: c.light ? T.LIGHT_ROPE : c.of[kind],
     candle: false, more: false, played: false, light: c.light}};
 }
 function openClock(g, o){
   o = o || {};
-  const seat = () => ({left: o.match ? T.MATCH : null, candles: T.CANDLES, clean: 0, defaults: 0, used: 0});
-  return open({v: 1, n: 0, rope: o.rope !== false, match: !!o.match, cup: !!o.cup, light: false,
+  const rope = o.rope !== false, whole = o.match === true ? T.MATCH : Number.isInteger(o.match) && o.match > 0 ? o.match : 0;
+  const seat = () => ({left: whole || null, candles: T.CANDLES, clean: 0, defaults: 0, used: 0});
+  return open({v: 2, n: 0, rope, match: !!whole, cup: !!o.cup, light: false, of: {...(ROPES[o.rope] || ROPES.normal), match: whole},
     turn: g.turn, turnPlayer: g.turnPlayer, seats: [seat(), seat()], now: null}, g);
 }
 
@@ -90,7 +100,7 @@ function spend(c, secs){
     const d = Math.min(togo, n.left);
     n.left -= d; togo -= d; burnt += d;
     if(n.left === 0 && me.candles > 0 && !n.light){ me.candles--; me.clean = n.seat === c.turnPlayer ? -1 : 0;   /* the turn it was lit in is not one of the three */
-      n.left = T.CANDLE; n.candle = true; }
+      n.left = c.of.candle; n.candle = true; }
   }
   n.spent += burnt; me.used += burnt;
   let light = c.light;
@@ -125,7 +135,7 @@ function step(c, entry, after){
   /* a blocker declared while the attacker still holds priority is nobody's decision (CR 7.3.2) */
   if(c.now && next === c.now.seat && (mine ? goesOn(a, after) : allow(after) === c.now.kind)){
     if(after.pending && !c.now.more)
-      c = {...c, now: {...c.now, more: true, left: Math.max(c.now.left, c.now.light ? T.LIGHT_ROPE : T.ROPE.other)}};
+      c = {...c, now: {...c.now, more: true, left: Math.max(c.now.left, c.now.light ? T.LIGHT_ROPE : c.of.other)}};
     return c;
   }
   return open(c, after);
@@ -164,7 +174,7 @@ const burn = (c, ms) => verdict(spend(c, seconds(c, ms)));
 /* what is left of the rope, the candles still there, the free seconds; and never more than the 15 minutes have left */
 function most(c){
   const n = c.now; if(!n) return 0;
-  const me = c.seats[n.seat], rope = c.rope ? n.left + (c.light ? 0 : me.candles * T.CANDLE) : Infinity;
+  const me = c.seats[n.seat], rope = c.rope ? n.left + (c.light ? 0 : me.candles * c.of.candle) : Infinity;
   return T.FREE + n.spent + Math.min(rope, c.match && !c.light && c.seats[1 - n.seat].left >= T.LIGHT ? me.left : Infinity);
 }
 
@@ -213,5 +223,5 @@ function playDefault(g, c, secs){
   return {state: g, clock: c, log, error: c.now && c.now.id === id && !g.over ? "the default went nowhere" : null};
 }
 
-return {T, allow, openClock, step, playEntry, foldLog, seconds, look, burn, most, late, playDefault};
+return {T, ROPES, allow, openClock, step, playEntry, foldLog, seconds, look, burn, most, late, playDefault};
 });

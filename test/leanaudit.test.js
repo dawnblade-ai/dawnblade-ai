@@ -100,7 +100,7 @@ test("lean record: both phones write the SAME record, under 1 KB gzipped, and th
   assert.equal(bent.ok, false);
   assert.match(replay({...rec, deckRs: [rec.deckRs[1], rec.deckRs[0]]}).why, /does not rebuild/);
   assert.match(replay({...rec, boards: [{gearIdx: [], cuts: {"0": 1}}, rec.boards[1]]}).why, /does not rebuild/);
-  for(const junk of [null, {}, {...rec, rec: 1}, {...rec, clock: null}, {...rec, clock: {...rec.clock, extra: 1}}, {...rec, pks: [null]}, {...rec, pks: ["short", null]}, {...rec, log: [[2, {t: "pass"}]]}, {...rec, log: [["x"]]}, {...rec, heroes: ["kayo"]}])
+  for(const junk of [null, {}, {...rec, rec: 1}, {...rec, rules: null}, {...rec, rules: {...rec.rules, extra: 1}}, {...rec, rules: {...rec.rules, life: 11}}, {...rec, pks: [null]}, {...rec, pks: ["short", null]}, {...rec, log: [[2, {t: "pass"}]]}, {...rec, log: [["x"]]}, {...rec, heroes: ["kayo"]}])
     assert.equal(replay(junk).ok, false);
 });
 

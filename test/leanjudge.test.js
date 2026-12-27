@@ -25,7 +25,7 @@ let KEYS = null;
 async function sit(server, o){
   o = o || {};
   const k = KEYS || (KEYS = [await H.mint(), await H.mint()]);
-  const T = table(o.heroes || ["enigma", "azalea"], {clock: o.clock || L.RANKED_CLOCK, pks: k.map(x => x.pk), heads: (lob, seat) => H.of(lob, seat, k[seat])});
+  const T = table(o.heroes || ["enigma", "azalea"], {rules: o.rules || L.RANKED_RULES, pks: k.map(x => x.pk), heads: (lob, seat) => H.of(lob, seat, k[seat])});
   /* a row goes through Postgres's jsonb and back: the keys of every object come home in another order, and no signature or move may care */
   const mem = F.memStore(), store = {...mem, put: (id, row, v) => mem.put(id, jsonb(row), v)}, idp = F.memIdentity(), rat = F.withRatings(), logs = [], pokes = [0, 0];
   let clock = 1700000000000;
@@ -138,7 +138,7 @@ D.fork = async server => {
   const host = T.ss[0].log().slice(0, n + 1), hd = json(T.ss[0].proof().head); assert.ok(hd.n >= n + 1);
   /* the guest's story: it did something else there */
   const other = J.moves(truth, 1).map(m => m.a || m).find(a => a && !J.legal(truth, a, 1) && JSON.stringify(a) !== JSON.stringify((({rv, ...a}) => a)(host[n].action))) || {t: "concede"};
-  const S2 = N.createSession({seat: 1, host: true, lean: true, state: V.leanCopy(P.deal(L.matchSpec(T.lob, {seat: 1, deckSeed: T.deckSeeds[1]})), 1), clock: T.lob.clock, reduce: J.reduce, legal: J.legal, seal: J.seal, stamp: J.ownReveals,
+  const S2 = N.createSession({seat: 1, host: true, lean: true, state: V.leanCopy(P.deal(L.matchSpec(T.lob, {seat: 1, deckSeed: T.deckSeeds[1]})), 1), clock: L.clockOf(T.lob.rules), reduce: J.reduce, legal: J.legal, seal: J.seal, stamp: J.ownReveals,
     common: V.common, pack: P.slim, unpack: P.fat, restore: {log: json(host.slice(0, n)), next: 999}});
   S2.receive({t: "hello", proto: N.PROTO, wireV: require("../engine/wire.js").WIRE_V, seat: 0, lean: true, have: n, hh: host[n - 1].h}); S2.submit(other); S2.receive({t: "answer", id: 999, rv: []});
   assert.equal(S2.seq(), n + 1, "the guest's other move is a legal one");

@@ -507,7 +507,14 @@ let hm=null;
 const hashOf=()=>(hm&&hm.g===state&&hm.k===clock?hm:(hm={g:state,k:clock,h:agreed(commonOf,state,clock)})).h,h0=()=> start?agreed(commonOf,start,dealt(start)):null;
 
 const wall=o.wall||null,stamp0=()=> wall?{d:wall(),p:null}:{d:Date.now(),p:now()};
-const since=b=> Math.max(0,(wall?wall():Date.now())- b.d,b.p==null?0:now()- b.p);
+
+let rested=null;
+const since=b=> rested !=null&&b===began?rested:Math.max(0,(wall?wall():Date.now())- b.d,b.p==null?0:now()- b.p);
+const ago=ms=> wall?{d:wall()- ms,p:null}:{d:Date.now()- ms,p:now()- ms};
+function rest(on){
+if(!!on===(rested !=null))return;
+if(on){rested=began?since(began):0;fair=false;}else{if(began)began=ago(rested);rested=null;}
+}
 let began=null,fair=true;
 let telling=false;
 const drift=[];
@@ -541,7 +548,7 @@ const r=timed(state,clock,entryOf(c),reduce);
 if(r.error)return r.error;
 const id=clock.now&&clock.now.id;
 state=r.state;clock=r.clock;seq++;
-if(!began||!clock.now||clock.now.id !==id){began=stamp0();fair=true;}
+if(!began||!clock.now||clock.now.id !==id){began=stamp0();fair=rested==null;if(rested !=null)rested=0;}
 if(H)trail[seq]={c:H.chain(trail[seq - 1].c,hashOf()),on:clock.now?clock.now.seat:null,
 k:clock.seats.map(x=>[x.left,x.used,x.candles,x.defaults])};
 return null;
@@ -659,7 +666,8 @@ log.push(c);past.push({seat:c.seat,action:a,prev,next:state});
 }
 nextId=Math.max(1,k.next|0);fair=false;
 
-if(k.began&&clock.now&&clock.now.id===k.began.id&&k.began.at > 0)began={d:k.began.at,p:null};
+if(k.began&&clock.now&&clock.now.id===k.began.id&&k.began.at > 0)began=o.rests?ago(k.began.ms > 0?k.began.ms:0):{d:k.began.at,p:null};
+if(o.rests)rest(true);
 if(H&&k.head&&trail[k.head.n]&&trail[k.head.n].c===k.head.c)theirs=k.head;
 const x=k.out&&k.out.action?{id:k.out.id,action:unpack(k.out.action),s:secsOf(k.out.s),d:k.out.d?1:0}:null;
 if(host)proposal=x;else inflight=x;
@@ -832,7 +840,7 @@ const replay=(m.from|0)===0&&seq > 0;
 
 if(replay&&theirs&&chainAt(m.commits||[],0,theirs.n)!==theirs.c){
 status="diverged";evt("diverged",{at:theirs.n,reason:"the other phone no longer has a move it had signed"});return;}
-const was={id:clock.now&&clock.now.id,began};
+const was={id:clock.now&&clock.now.id,began,rested};
 if(replay)rewind();
 telling=true;
 for(const c of m.commits||[]){
@@ -846,7 +854,7 @@ requestResync(why,true);return;
 }
 }
 status="ready";telling=fair=false;
-if(replay&&clock.now&&clock.now.id===was.id)began=was.began;
+if(replay&&clock.now&&clock.now.id===was.id){began=was.began;if(rested !=null)rested=was.rested;}
 evt("catchup-applied",{to:seq,replay});sign(true);
 if(replay){inflight=null;save();pump();}else again(m.commits||[]);
 return;
@@ -918,12 +926,12 @@ hash:()=>(state?hashOf():null),log:()=> log.slice(),stats:()=>({...stats}),lean:
 
 clock:()=> clock,ms:tapped,
 
-proof:()=>({head:theirs,drift:drift.slice()}),stand,hear,alone,
+proof:()=>({head:theirs,drift:drift.slice()}),stand,hear,alone,rest,
 
 pending:()=> !!(host?proposal:inflight)||queued.length > 0,
 
 kept(){const x=host?proposal:inflight;return{log,out:x?{id:x.id,action:pack(x.action),s:x.s,d:x.d}:null,next:nextId,
-began:clock&&clock.now&&began?{id:clock.now.id,at:Math.round((wall?wall():Date.now())- since(began))}:null,head:theirs};},
+began:clock&&clock.now&&began?{id:clock.now.id,at:Math.round((wall?wall():Date.now())- since(began)),...(o.rests?{ms:Math.round(since(began))}:{})}:null,head:theirs};},
 past:()=> past.splice(0),
 snapshot(){throw new Error("net: a lean session never snapshots (its copy holds its own hidden cards)");},
 load(st){if(seq)throw new Error("net: a lean session loads only before its first step");start=st;rewind();began=stamp0();}
@@ -1467,7 +1475,7 @@ if(!Array.isArray(x)||!(x[0]===0||x[0]===1)||!x[1]||typeof x[1]!=="object"||x.le
 log.push({seq:i + 1,seat:x[0],action:x[1],s:x[2],d:x[3]});
 }
 try{
-return auditLean({truth:{...g,lean:true},log,reduce:d.reduce,common:d.common,leanCopy:d.leanCopy,hash:d.hash,clock:spec.clock,
+return auditLean({truth:{...g,lean:true},log,reduce:d.reduce,common:d.common,leanCopy:d.leanCopy,hash:d.hash,clock:d.L.clockOf(spec.rules),
 chain:{fold:d.L.chainStep,want:rec.chain}});
 }catch(e){return fail("the replay could not run: " +(e&&e.message||e));}
 }

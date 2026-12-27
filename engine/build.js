@@ -1276,6 +1276,10 @@ function withShuf(b, seed, stranger){
   return b;
 }
 
+/* THE TABLE'S LIFE (B6a, engine/house.js): what seat i starts at when its hero prints `printed`. The one place that lays the rule, asked by the deal
+   below (both phones, their replay and the server's) and by the screen that says it before the game. */
+const lifeAt = (rules, i, printed) => ((rules && rules.life) || printed) + (rules && rules.head && rules.headTo === i ? rules.head : 0);
+
 function buildMatch(spec, o){
   o = o || {};
   const ctr = {n: o.ctr0 || 0};
@@ -1296,7 +1300,9 @@ function buildMatch(spec, o){
     const h = o.heroes[key], d = o.decks[key];
     if(!h) throw new Error("buildMatch: no hero entry for " + key);
     if(!d) throw new Error("buildMatch: no deck for " + key);
-    return withShuf(buildSide(h, d, o.db, spec.boards[i] || {}, rng, ctr).b, own && spec.seeds[i], !own && stranger);
+    /* a table without sideboards deals the default, whatever board a phone sent */
+    const b = buildSide(h, d, o.db, spec.rules && spec.rules.boards === false ? defaultBoard(h, d, o.db) : spec.boards[i] || {}, rng, ctr).b;
+    return withShuf(spec.rules ? {...b, hp: lifeAt(spec.rules, i, b.hp)} : b, own && spec.seeds[i], !own && stranger);
   });
   return {builds, first: spec.first, seed: spec.seed,
           heroKeys: spec.heroes.slice(),
@@ -1372,6 +1378,6 @@ const PASSIVE_TYPE = {
 return {ARMOR_Z, HAND_Z, gearSlots, applyPick, defaultPicks, equipPiece, boardPow,
   buildSide, buildSideDefault,
   halveCard,
-        buildSeed, buildMatch, buildVanilla, defaultBoard, boardFor, namedCuts, namedGear, DECK_FLOOR, heroAbilityLine, heroAbilities, facesOf, flipBackOf, isBackImg,
+        buildSeed, buildMatch, lifeAt, buildVanilla, defaultBoard, boardFor, namedCuts, namedGear, DECK_FLOOR, heroAbilityLine, heroAbilities, facesOf, flipBackOf, isBackImg,
         agentsOf, PASSIVES, PASSIVE_TYPE};
 });

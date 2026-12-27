@@ -482,7 +482,7 @@ function createSession(o){
    game has come to, and each keeps the other's newest signature. So a restored host can tell its own moves from ones made up for
    it, and a host that "forgets" a move it signed is not followed back.
    o: createSession's, plus {lean: true, save(), restore: {log, out, next, began, head}, stamp(state, action, seat) -> rv[], common(state)
-      -> object, clock: {match, rope, cup} (the lobby's), heads, wall() -> ms (drills),
+      -> object, clock: {match, rope, cup} (the lobby's), heads, wall() -> ms (drills), rests (a friends' table: `rest`),
       pack(action) / unpack(action) (slim the rv cards for the wire; identity by default)} */
 const LONGEST = 86400, DRIFT = 5;                 /* seconds: the most one entry may claim; the gap between two phones worth a note */
 const secsOf = s => Number.isInteger(s) && s > 0 ? Math.min(s, LONGEST) : 0;
@@ -507,7 +507,14 @@ function createLeanSession(o){
   const hashOf = () => (hm && hm.g === state && hm.k === clock ? hm : (hm = {g: state, k: clock, h: agreed(commonOf, state, clock)})).h, h0 = () => start ? agreed(commonOf, start, dealt(start)) : null;
   /* when the open decision began, by both of this phone's clocks: a sleeping page stops one, a changed phone clock moves the other */
   const wall = o.wall || null, stamp0 = () => wall ? {d: wall(), p: null} : {d: Date.now(), p: now()};
-  const since = b => Math.max(0, (wall ? wall() : Date.now()) - b.d, b.p == null ? 0 : now() - b.p);
+  /* A FRIENDS' CLOCK RESTS (B6a) while a phone is away: `rested` is what the open decision had cost when it began to, null while the time runs */
+  let rested = null;
+  const since = b => rested != null && b === began ? rested : Math.max(0, (wall ? wall() : Date.now()) - b.d, b.p == null ? 0 : now() - b.p);
+  const ago = ms => wall ? {d: wall() - ms, p: null} : {d: Date.now() - ms, p: now() - ms};
+  function rest(on){
+    if(!!on === (rested != null)) return;
+    if(on){ rested = began ? since(began) : 0; fair = false; } else { if(began) began = ago(rested); rested = null; }
+  }
   let began = null, fair = true;      /* `fair`: the link has held since the decision began, so this phone may measure the other's time */
   let telling = false;                /* moves told again after a dropped link: their time was measured when they were made, or not at all */
   const drift = [];
@@ -541,7 +548,7 @@ function createLeanSession(o){
     if(r.error) return r.error;
     const id = clock.now && clock.now.id;
     state = r.state; clock = r.clock; seq++;
-    if(!began || !clock.now || clock.now.id !== id){ began = stamp0(); fair = true; }
+    if(!began || !clock.now || clock.now.id !== id){ began = stamp0(); fair = rested == null; if(rested != null) rested = 0; }
     if(H) trail[seq] = {c: H.chain(trail[seq - 1].c, hashOf()), on: clock.now ? clock.now.seat : null,
       k: clock.seats.map(x => [x.left, x.used, x.candles, x.defaults])};
     return null;
@@ -658,8 +665,9 @@ function createLeanSession(o){
       log.push(c); past.push({seat: c.seat, action: a, prev, next: state});
     }
     nextId = Math.max(1, k.next | 0); fair = false;
-    /* the time this page was gone counts: the decision began when it began */
-    if(k.began && clock.now && clock.now.id === k.began.id && k.began.at > 0) began = {d: k.began.at, p: null};
+    /* the time this page was gone counts: the decision began when it began. At a table whose clock rests it does not (`rest`) */
+    if(k.began && clock.now && clock.now.id === k.began.id && k.began.at > 0) began = o.rests ? ago(k.began.ms > 0 ? k.began.ms : 0) : {d: k.began.at, p: null};
+    if(o.rests) rest(true);
     if(H && k.head && trail[k.head.n] && trail[k.head.n].c === k.head.c) theirs = k.head;
     const x = k.out && k.out.action ? {id: k.out.id, action: unpack(k.out.action), s: secsOf(k.out.s), d: k.out.d ? 1 : 0} : null;
     if(host) proposal = x; else inflight = x;
@@ -832,7 +840,7 @@ function createLeanSession(o){
         /* the whole game again, but without a move the host once signed: it is taking that move back */
         if(replay && theirs && chainAt(m.commits || [], 0, theirs.n) !== theirs.c){
           status = "diverged"; evt("diverged", {at: theirs.n, reason: "the other phone no longer has a move it had signed"}); return; }
-        const was = {id: clock.now && clock.now.id, began};
+        const was = {id: clock.now && clock.now.id, began, rested};
         if(replay) rewind();
         telling = true;
         for(const c of m.commits || []){
@@ -846,7 +854,7 @@ function createLeanSession(o){
           }
         }
         status = "ready"; telling = fair = false;
-        if(replay && clock.now && clock.now.id === was.id) began = was.began;
+        if(replay && clock.now && clock.now.id === was.id){ began = was.began; if(rested != null) rested = was.rested; }
         evt("catchup-applied", {to: seq, replay}); sign(true);
         if(replay){ inflight = null; save(); pump(); } else again(m.commits || []);
         return;
@@ -918,12 +926,12 @@ function createLeanSession(o){
     /* the time as both phones hold it, and how long the open decision has run on this one (clock.js `look`, `burn` take the pair) */
     clock: () => clock, ms: tapped,
     /* what this phone can show a judge of a game that stopped: the other phone's newest signature, and where the two disagreed on the time */
-    proof: () => ({head: theirs, drift: drift.slice()}), stand, hear, alone,
+    proof: () => ({head: theirs, drift: drift.slice()}), stand, hear, alone, rest,
     /* this phone's own step still out (the host's PROPOSE awaiting its ANSWER, a guest's INTENT awaiting its COMMIT) or queued */
     pending: () => !!(host ? proposal : inflight) || queued.length > 0,
     /* what this phone must remember to come back (o.restore reads it): the moves, its own step still out, the next number */
     kept(){ const x = host ? proposal : inflight; return {log, out: x ? {id: x.id, action: pack(x.action), s: x.s, d: x.d} : null, next: nextId,
-      began: clock && clock.now && began ? {id: clock.now.id, at: Math.round((wall ? wall() : Date.now()) - since(began))} : null, head: theirs}; },
+      began: clock && clock.now && began ? {id: clock.now.id, at: Math.round((wall ? wall() : Date.now()) - since(began)), ...(o.rests ? {ms: Math.round(since(began))} : {})} : null, head: theirs}; },
     past: () => past.splice(0),
     snapshot(){ throw new Error("net: a lean session never snapshots (its copy holds its own hidden cards)"); },
     load(st){ if(seq) throw new Error("net: a lean session loads only before its first step"); start = st; rewind(); began = stamp0(); }
@@ -1467,7 +1475,7 @@ function auditRecord(rec, d){
     log.push({seq: i + 1, seat: x[0], action: x[1], s: x[2], d: x[3]});
   }
   try {
-    return auditLean({truth: {...g, lean: true}, log, reduce: d.reduce, common: d.common, leanCopy: d.leanCopy, hash: d.hash, clock: spec.clock,
+    return auditLean({truth: {...g, lean: true}, log, reduce: d.reduce, common: d.common, leanCopy: d.leanCopy, hash: d.hash, clock: d.L.clockOf(spec.rules),
       chain: {fold: d.L.chainStep, want: rec.chain}});
   } catch(e){ return fail("the replay could not run: " + (e && e.message || e)); }
 }

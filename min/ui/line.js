@@ -40,7 +40,7 @@ return{...(srv?{code:srv.code,id:env.DawnRoom.leanIdFor(srv.code)}:{code:o.code}
 }
 const front=()=>{if(pend&&pend.wake&&!x.at().ch)pend.wake();};
 const mint=()=>{token=L.newToken();if(F&&second)offs.push(F.onShow(env,front));return{token};};
-const room=host=> env.DawnRoom.open(opts({host,...(host?mint():{}),onStatus:x.onLink}));
+const room=host=> env.DawnRoom.open(opts({host,...(host?{...mint(),waits:true}:{}),onStatus:x.onLink}));
 async function first(){
 const{host}=x.at(),extra=host?mint():{};
 for(let i=0;;i++){
@@ -74,6 +74,8 @@ const{ch,lob,seat,deckSeed,key}=x.at();
 if(F)keep=F.keeper(env,{code:ranked?x.at().srv.code:o.code,seat,hero:o.hero,wire:env.DawnWire.WIRE_V,token,own,deckSeed,key,lob:{...lob,deckRs:lob.deckRs?[null,null]:lob.deckRs},...(ranked?{srv:chair}:{})});
 save();
 if(ch&&ch.hold)ch.hold(L.lineKeys(lob,seat));
+if(!ranked&&env.document&&env.document.addEventListener){env.document.addEventListener("visibilitychange",rest);offs.push(()=> env.document.removeEventListener("visibilitychange",rest));}
+rest();
 if(!env.addEventListener)return;
 const on=(t,k,fn)=>{t.addEventListener(k,fn);offs.push(()=> t.removeEventListener(k,fn));},now=()=> x.at().ch,wake=()=>{const c=now();if(c&&c.wake)c.wake();};
 on(env,"pagehide",()=>{const c=now();if(c&&c.bye)c.bye();});on(env,"pageshow",wake);on(env,"online",wake);
@@ -84,8 +86,12 @@ on(env,"storage",e=>{if(e.key !==F.keyOf(ranked)||!e.newValue||x.at().dead)retur
 }
 
 
+
+const rest=()=>{const{sess}=x.at();if(!ranked&&sess&&sess.rest)sess.rest(link !=="connected"||!!(env.document&&env.document.hidden));};
+
+
 function status(s){
-link=s;since=s==="connected"?0:since||Date.now();
+link=s;since=s==="connected"?0:since||Date.now();rest();
 const{ch,sess,dead,host,seat,deckSeed,shown}=x.at();
 if(!sess||dead||s !=="connected")return;
 odd=0;

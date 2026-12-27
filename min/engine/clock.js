@@ -26,6 +26,9 @@
 
 
 
+
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(require("./judge.js"),require("./priority.js"),require("./game.js"));
 else root.DawnClock=factory(root.DawnJudge,root.DawnPriority,root.DawnGame);
@@ -41,6 +44,12 @@ CANDLE_TURNS:3,
 DEFAULTS:3,
 MATCH:15 * 60,
 LIGHT:30,LIGHT_ROPE:15
+};
+
+const ROPES={
+normal:{...T.ROPE,candle:T.CANDLE},
+slow:{turn:120,block:75,other:45,candle:60},
+fast:{turn:40,block:25,other:20,candle:20}
 };
 
 function allow(g){
@@ -63,13 +72,14 @@ function open(c,g){
 const seat=J.waitingOn(g);
 if(seat==null)return{...c,now:null};
 const kind=allow(g),id=c.n + 1;
-return{...c,n:id,now:{id,seat,kind,spent:0,left:c.light?T.LIGHT_ROPE:T.ROPE[kind],
+return{...c,n:id,now:{id,seat,kind,spent:0,left:c.light?T.LIGHT_ROPE:c.of[kind],
 candle:false,more:false,played:false,light:c.light}};
 }
 function openClock(g,o){
 o=o||{};
-const seat=()=>({left:o.match?T.MATCH:null,candles:T.CANDLES,clean:0,defaults:0,used:0});
-return open({v:1,n:0,rope:o.rope !==false,match:!!o.match,cup:!!o.cup,light:false,
+const rope=o.rope !==false,whole=o.match===true?T.MATCH:Number.isInteger(o.match)&&o.match > 0?o.match:0;
+const seat=()=>({left:whole||null,candles:T.CANDLES,clean:0,defaults:0,used:0});
+return open({v:2,n:0,rope,match:!!whole,cup:!!o.cup,light:false,of:{...(ROPES[o.rope]||ROPES.normal),match:whole},
 turn:g.turn,turnPlayer:g.turnPlayer,seats:[seat(),seat()],now:null},g);
 }
 
@@ -90,7 +100,7 @@ while(togo > 0&&n.left > 0){
 const d=Math.min(togo,n.left);
 n.left -=d;togo -=d;burnt +=d;
 if(n.left===0&&me.candles > 0&&!n.light){me.candles--;me.clean=n.seat===c.turnPlayer?-1:0;
-n.left=T.CANDLE;n.candle=true;}
+n.left=c.of.candle;n.candle=true;}
 }
 n.spent +=burnt;me.used +=burnt;
 let light=c.light;
@@ -125,7 +135,7 @@ const next=J.waitingOn(after);
 
 if(c.now&&next===c.now.seat&&(mine?goesOn(a,after):allow(after)===c.now.kind)){
 if(after.pending&&!c.now.more)
-c={...c,now:{...c.now,more:true,left:Math.max(c.now.left,c.now.light?T.LIGHT_ROPE:T.ROPE.other)}};
+c={...c,now:{...c.now,more:true,left:Math.max(c.now.left,c.now.light?T.LIGHT_ROPE:c.of.other)}};
 return c;
 }
 return open(c,after);
@@ -164,7 +174,7 @@ const burn=(c,ms)=> verdict(spend(c,seconds(c,ms)));
 
 function most(c){
 const n=c.now;if(!n)return 0;
-const me=c.seats[n.seat],rope=c.rope?n.left +(c.light?0:me.candles * T.CANDLE):Infinity;
+const me=c.seats[n.seat],rope=c.rope?n.left +(c.light?0:me.candles * c.of.candle):Infinity;
 return T.FREE + n.spent + Math.min(rope,c.match&&!c.light&&c.seats[1 - n.seat].left >=T.LIGHT?me.left:Infinity);
 }
 
@@ -213,5 +223,5 @@ log.push(e);g=r.state;c=r.clock;
 return{state:g,clock:c,log,error:c.now&&c.now.id===id&&!g.over?"the default went nowhere":null};
 }
 
-return{T,allow,openClock,step,playEntry,foldLog,seconds,look,burn,most,late,playDefault};
+return{T,ROPES,allow,openClock,step,playEntry,foldLog,seconds,look,burn,most,late,playDefault};
 });

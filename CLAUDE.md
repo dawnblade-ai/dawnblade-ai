@@ -34,7 +34,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 - **THE VISUAL CHAPTER (user, 2026-12-22):** visuals, narration, settings, speed; AI and card work only on a player's report.
 - **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict. `ui/tally.js` counts a record by listening (`effects.EAR`; a new place where life OR POWER moves must `hear(…)` who did it: `test/tally.test.js`, `test/gifts.test.js`); `ui/sums.js` `ui/replay.js` `ui/moments.js` `ui/shelf.js` `ui/send.js` (a game as a link, `#g=`, read as a stranger's text). A friend's game is only counted, from the phone's own copy (`session.story`), never kept, sent or replayed: `docs/AFTER-THE-GAME.md`.
 - **THE FRONT DOOR:** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `[UNCLEAR` in the inbox is a stranger's note.
-- **TWO PHONES** (`docs/MULTIPLAYER.md` "as built"): `ui/friend.js` keeps the game, `ui/line.js` the line and the way back (friends and ranked, v9.36), `engine/pipe.js` is the second line, `engine/court.js` + `ui/settle.js` time a silent phone, a RANKED table always plays to the clock (`ui/pair.js`). **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
+- **TWO PHONES** (`docs/MULTIPLAYER.md` "as built"): a friends' table plays by its host's RULE SHEET (`engine/house.js`, `ui/house.js`; ranked = Standard only; a rule is laid once, where its thing lives), `ui/friend.js` keeps the game, `ui/line.js` the line and the way back (friends and ranked, v9.36), `engine/pipe.js` is the second line, `engine/court.js` + `ui/settle.js` time a silent phone, a RANKED table always plays to the clock (`ui/pair.js`). **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
   plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
   answers only a query of its own (`?ui=classic`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
@@ -124,6 +124,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 | `sparring.js` · `advisor.js` | the AI (`act`, `explain`) · the trainer's Coach's call (`advise`) |
 | `clock.js` | the rules of time, pure (`ui/rope.js` measures and draws; `late` = what is refused): a DECISION owns the rope; `playEntry`/`foldLog` a log with its seconds, `judge.defaultFor`, LAST LIGHT (docs/MULTIPLAYER.md) |
 | `invariants.js` · `report.js` | state judge (`check`, on every change) · JUDGE!! reports |
+| `house.js` | a friends' table's rules, one strict sheet: `readRules`, `makeRules`, `clockOf` (B6a) |
 | `local.js` `lobby.js` `room.js` `pipe.js` `net.js` `heads.js` `court.js` `wire.js` `hub.js` | alone / two phones (PeerJS, or the sealed second pipe) / sync / each phone's signature on the game / the judge's clock on a silent phone (server only, v9.31) / serialization / judge's third device |
 | `announce.js` · `cards.js` · `actions.js` | the announcer (`say`, `marks`, never naming the unseen) · card resolver · headless reference reducer |
 

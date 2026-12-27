@@ -1,10 +1,10 @@
-/* THE PAGER (ui/table.js PAGES / makePager, ui/app.js holdHistory, ui/layout.js offscreen, ui/director.js makeResolver, ui/session.js heroCard):
+/* THE PAGER (ui/table.js PAGES / makePager, ui/tablescreen.js holdHistory, ui/layout.js offscreen, ui/director.js makeResolver, ui/session.js heroCard):
    the pure and fakeable halves of docs/crescendo/MAT.md "The system", no browser (tools/ui-drive.js --only mat is the page). Every rule
    here was sabotaged once when written (the number changed, the drill turned red). */
 const test = require("node:test");
 const assert = require("node:assert");
 const T = require("../ui/table.js");
-const App = require("../ui/app.js");
+const App = require("../ui/app.js"), TS = require("../ui/tablescreen.js");
 const Layout = require("../ui/layout.js");
 const Dir = require("../ui/director.js");
 
@@ -221,17 +221,17 @@ const tick = () => new Promise(r => setTimeout(r, 5));
 
 test("history: a mat page pushes an entry, popstate returns home, the sentinel keeps a back gesture from leaving the game", async () => {
   const f = fakeRoot(), h = {sentinel: false, mat: false, skip: 0, over: false}, went = [], pager = {go: (id, how) => { went.push([id, how]); }};
-  const off = App.holdHistory(f.root, h, pager);
+  const off = TS.holdHistory(f.root, h, pager);
   assert.strictEqual(f.H.state.dawn, "table", "the sentinel is armed");
-  App.pageHistory(f.root, h, "you", "swipe");
+  TS.pageHistory(f.root, h, "you", "swipe");
   assert.strictEqual(f.H.state.dawn, "mat"); assert.strictEqual(h.mat, true);
-  App.pageHistory(f.root, h, "opp", "portrait");
+  TS.pageHistory(f.root, h, "opp", "portrait");
   assert.strictEqual(f.stack.length, 3, "mat to mat adds no second entry");
   f.H.go(-1); await tick();                               /* a back gesture on a mat page */
   assert.deepStrictEqual(went, [["table", "pop"]]); assert.strictEqual(f.H.state.dawn, "table");
   f.H.go(-1); await tick();                               /* a back gesture on the table: onto the arrival entry, then the sentinel is put back */
   assert.strictEqual(f.H.state.dawn, "table", "the game stays on the page: the sentinel is re-armed");
-  App.pageHistory(f.root, h, "you", "swipe"); App.pageHistory(f.root, h, "table", "swipe");   /* home by the UI: its own back() is not a user's */
+  TS.pageHistory(f.root, h, "you", "swipe"); TS.pageHistory(f.root, h, "table", "swipe");   /* home by the UI: its own back() is not a user's */
   await tick();
   assert.strictEqual(f.H.state.dawn, "table"); assert.strictEqual(h.mat, false);
   assert.strictEqual(went.length, 1, "the UI's own back() did not call the pager again");
@@ -242,12 +242,12 @@ test("history: a mat page pushes an entry, popstate returns home, the sentinel k
 
 test("history: leaving the table unwinds what it pushed; with no history API nothing happens", async () => {
   const f = fakeRoot(), h = {sentinel: false, mat: false, skip: 0, over: false};
-  const off = App.holdHistory(f.root, h, {go(){}});
-  App.pageHistory(f.root, h, "opp", "swipe");
+  const off = TS.holdHistory(f.root, h, {go(){}});
+  TS.pageHistory(f.root, h, "opp", "swipe");
   off(); await tick();
   assert.strictEqual(f.H.state.dawn, "arrival", "sentinel and mat entry both popped");
-  assert.doesNotThrow(() => App.holdHistory({}, {sentinel: false, mat: false, skip: 0}, {go(){}})());
-  App.pageHistory({}, {sentinel: false}, "you", "swipe");
+  assert.doesNotThrow(() => TS.holdHistory({}, {sentinel: false, mat: false, skip: 0}, {go(){}})());
+  TS.pageHistory({}, {sentinel: false}, "you", "swipe");
 });
 
 test("history: on a flow screen a back gesture presses the screen's Back button; the title lets go; a table on top unwinds past it (P16a)", async () => {
@@ -265,7 +265,7 @@ test("history: on a flow screen a back gesture presses the screen's Back button;
   assert.deepStrictEqual(pressed, ["f3", "f2"]); assert.strictEqual(scr, "f1");
   assert.strictEqual(f.H.state.dawn, "arrival", "on the title nothing is held: the next back leaves the page");
   scr = "f4"; h.sync(); scr = "table";                  /* a game sits: the table pushes its own entries on top of ours */
-  const t = {sentinel: false, mat: false, skip: 0, over: false}, off = App.holdHistory(f.root, t, {go(){}});
+  const t = {sentinel: false, mat: false, skip: 0, over: false}, off = TS.holdHistory(f.root, t, {go(){}});
   scr = "f3"; off(); await tick(); await tick();       /* the table leaves onto F3 ("New table"): it unwinds onto our entry */
   assert.deepStrictEqual(pressed, ["f3", "f2"], "a table unwinding is no back gesture");
   assert.strictEqual(scr, "f3"); assert.strictEqual(f.H.state.dawn, "flow");

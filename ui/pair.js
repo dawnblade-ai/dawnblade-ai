@@ -2,7 +2,7 @@
    CRESCENDO — ui/pair.js  ·  DawnUIPair: THE CLOCK AT A RANKED TABLE BETWEEN TWO PEOPLE (docs/MULTIPLAYER.md "B4b as built"). On demand, with the
    two-phone modules (ui/lazy.js, group "net"): a visit that only plays the computer never downloads it. ui/rope.js holds what it shares with the practice clock.
 
-     pair(o) -> k                  a ranked table between two people (B4b): o = {env, sess, seat, judge(), away(), foe(), every?}. The session measures (engine/net.js
+     pair(o) -> k                  a table between two people (B4b; a friends' one with a clock too, B6a: `judge` null): o = {env, sess, seat, judge()|null, away(), foe(), every?}. The session measures (engine/net.js
                                    `ms`); this plays only THIS seat's default, and says and draws both clocks. The same k as above, with `them` and `judge` in its view.
                                    NOTHING STOPS IT: no menu, no picture, no hidden page. The table's story runs on your clock and is cut short at TOLD ms (ui/app.js `cut`)
      bench(j, foe) · Foe · Bench   the judge in words; their rope's plate; the card (ui/rope.css)
@@ -18,8 +18,8 @@ var held = R.held, did = R.did, mmss = R.mmss, LATE = R.LATE, OPTS = R.OPTS, EVE
 
 /* ---------------- a table with a person (B4b) ---------------- */
 /* one seat's face of an open decision, as a screen draws it */
-function face(K, L, id){
-  return {burning: L.burning, n: L.burning ? L.left : null, of: L.candle ? K.T.CANDLE : L.light ? K.T.LIGHT_ROPE : K.T.SHOW, candle: L.candle, candles: L.candles, id: id};
+function face(K, L, id, of){
+  return {burning: L.burning, n: L.burning ? L.left : null, of: L.candle ? of.candle : L.light ? K.T.LIGHT_ROPE : K.T.SHOW, candle: L.candle, candles: L.candles, id: id};
 }
 function pair(o){
   var env = o.env || root, K = env.DawnClock, J = env.DawnJudge, T = K.T, s = o.sess, seat = o.seat, foe = 1 - seat;
@@ -39,7 +39,7 @@ function pair(o){
     if(v === "lost"){
       why = s.submit({t: "timeout"});
       if(why){ if(!busy(why) && o.fault) o.fault(why); return; }
-      if(!ended){ ended = true; say("lost", c.match && c.seats[seat].left - K.seconds(c, ms()) <= 0 ? "Your 15 minutes are gone, so the game is lost." : "Your time ran out a third time, so the game is lost."); }
+      if(!ended){ ended = true; say("lost", c.match && c.seats[seat].left - K.seconds(c, ms()) <= 0 ? "Your " + c.of.match / 60 + " minutes are gone, so the game is lost." : "Your time ran out a third time, so the game is lost."); }
       return;
     }
     if(owed !== n.id){      /* what it will come to, on this phone's own copy: the words, and nothing else, are read off it */
@@ -59,10 +59,10 @@ function pair(o){
       if(last && last.id !== n.id && last.seat === seat && last.s && (!long || last.s > long.s)) long = last;
       var L = K.look(c, ms());
       last = {id: n.id, seat: n.seat, s: K.seconds(c, ms()) + n.spent, turn: s.state().turn | 0, kind: n.kind};
-      if(!began){ began = true; if(!o.resumed) say("start", "This game has a clock: " + T.ROPE.turn + " seconds for a turn, " + T.ROPE.block + " to block, " + T.ROPE.other + " for the rest, and 15 minutes each."); }
+      if(!began){ began = true; if(!o.resumed) say("start", "This game has a clock: " + [c.rope ? c.of.turn + " seconds for a turn, " + c.of.block + " to block, " + c.of.other + " for the rest" : "", c.match ? c.of.match / 60 + " minutes each" : ""].filter(Boolean).join(", and ") + "." + (o.judge ? "" : " It stands still while one of you is away.")); }
       if(n.seat === seat && !s.pending()){
         if(L.is === "default" || L.is === "lost") out(L.is);
-        else if(L.candles < seen.candles){ cue("candle"); say("candle", "Out of rope: a candle gives you " + T.CANDLE + " more seconds. " + (L.candles ? "You have one more." : "It is your last.")); }
+        else if(L.candles < seen.candles){ cue("candle"); say("candle", "Out of rope: a candle gives you " + c.of.candle + " more seconds. " + (L.candles ? "You have one more." : "It is your last.")); }
         else if(L.burning && !L.candle && seen.rope !== n.id) cue("rope");
         if(L.burning) seen.rope = n.id;
         seen.candles = L.candles;
@@ -75,6 +75,7 @@ function pair(o){
   /* whom the judge is timing now, or that a line is down: null in every game that goes as it should */
   function bench(c){
     var t = Date.now(), j = o.judge ? o.judge() : null, far = o.away ? o.away() : 0, on = j && j.on != null && s.seq() <= j.n && !(j.on === seat && s.pending()) ? j.on : null;
+    if(!o.judge) return null;      /* a friends' table has no judge: the panel of ui/friend.js says who is away */
     if(o.parted && o.parted()) return {k: "parted"};
     if(on == null) calledAt = null; else if(calledAt == null) calledAt = t;
     if(on != null && (on === seat || t - calledAt >= CALLED)) return {k: on === seat ? "you" : "foe", n: Math.max(0, Math.ceil((j.left + (j.grace || 0) - (t - j.at)) / 1000))};
@@ -83,7 +84,7 @@ function pair(o){
   function view(){
     var c = clock(), end = over_(), n = !end && c ? c.now : null, L = n ? K.look(c, n.seat === seat ? ms() : s.ms()) : null, out_ = n && n.seat === seat && s.pending();
     var base = {burning: false, n: null, of: null, candle: false, id: null};
-    var mine = n && n.seat === seat && !out_ ? face(K, L, n.id) : base, them = n && n.seat === foe ? face(K, L, n.id) : base;
+    var mine = n && n.seat === seat && !out_ ? face(K, L, n.id, c.of) : base, them = n && n.seat === foe ? face(K, L, n.id, c.of) : base;
     var left = function(i){ return c && c.match ? L ? L.match[i] : c.seats[i].left : null; };
     var v = {mine: mine !== base, burning: mine.burning, n: mine.n, of: mine.of, candle: mine.candle, id: mine.id, candles: mine.candles != null ? mine.candles : c ? c.seats[seat].candles : T.CANDLES, left: left(seat),
       them: {mine: them !== base, burning: them.burning, n: them.n == null ? null : Math.max(0, them.n), of: them.of, candle: them.candle, id: them.id, candles: them.candles != null ? them.candles : c ? c.seats[foe].candles : T.CANDLES, left: left(foe)},
@@ -97,7 +98,7 @@ function pair(o){
   if(env.document && env.document.addEventListener) env.document.addEventListener("visibilitychange", look);
   var api = {
     cut: null,      /* what ends the pictures (ui/app.js): they run on the player's clock, so they get TOLD of it and no more */
-    opts: OPTS, two: true, look: look, view: view, clock: clock,
+    opts: OPTS, two: true, judged: !!o.judge, look: look, view: view, clock: clock,
     submit: function(a){
       var c = clock(), n = c && c.now, h = held(), why = s.submit(a, n && n.seat === seat && h ? {ms: ms(), of: n.id} : undefined);
       if(/^out of time/.test(why || "")){ look(); why = LATE; }

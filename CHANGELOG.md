@@ -1,3 +1,13 @@
+## v9.45 — Your table, your rules
+
+- **A table with a friend has rules of its own now.** Multiplayer, "Two phones, one table" opens on four ready-made tables: Standard (as ranked plays it), Quick (10 life, fast turns), First game (no clock) and Chaos (random heroes, no sideboards). "Change the rules" holds the rest: who goes first, heroes, heroes that are not allowed, sideboards, the time for a turn and for the whole game, the starting life, and a head start for one of you. Your phone remembers the table you opened last.
+- **Your friend reads the rules before they sit down.** The link opens on the whole table in plain words, with what is not Standard on top. Then they choose a hero, or turn it down.
+- **A friends' table has a clock now, unless you switch it off:** 75 seconds for a turn and 15 minutes each, as in ranked. It stands still while one of you is away, so a phone call costs nobody the game.
+- **Your friend may come and go before the game starts.** The table used to close when they closed the page. Now it stands, and the same link brings them back.
+- A game with another starting life or a head start goes in your history as "House rules" and counts toward nothing else. The clock, the heroes and who starts change nothing about what a game is worth.
+- In a game with a friend the seating page no longer offers to change a hero that is already sealed.
+- Both phones must have this version. A game with a friend that was kept from v9.44 cannot be picked up again.
+
 ## v9.44 — The attack stays on the table
 
 - **An instant that answers an attack no longer takes the attack's place.** Playing Oasis Respite while Zero to Sixty was attacking left Oasis Respite standing in the middle for the rest of the fight, wearing the attack's power and its "Go again". The game itself always knew which card was attacking; only the picture was wrong. Reported by you, on your iPhone (J315).

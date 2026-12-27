@@ -69,6 +69,7 @@ function gameOf(s, over, ctx, now){
     level: net ? null : (s.pick && s.pick.search ? "sharp" : "steady"), result: o, how: over.how || (o === "d" ? "stalemate" : "life"),
     turns: st.turn | 0, life: [st.sides[seat].hp | 0, st.sides[1 - seat].hp | 0], first: st.firstPlayer === seat ? 1 : 0, seed: seed, rating: null, dv: root.DATA_VER || ""};
   var th = s.thought && s.thought(); if(th) g.think = th;
+  if(net && root.DawnHouse && s.rules && root.DawnHouse.houseRules(s.rules())) g.house = 1;
   if(kind === "daily"){ g.day = ctx.day || today(); g.official = false; }
   return g;
 }
@@ -195,7 +196,7 @@ function resultKit(m){
   var beats = beatsOf(ev, g || {}, s);
   if(beats.length){
     kit.plate = html`<${Pt.Sprite}/><${Beats} beats=${beats} label=${daily ? "Today’s challenge · your official try" : "What this game did"}/>`;
-  } else kit.cap = "Saved to your record.";
+  } else kit.cap = g && g.house ? "House rules: saved to your history, and counted nowhere else." : "Saved to your record.";
   if(daily && g){
     var rec = s.marks.days[g.day];
     kit.acts = {a: {label: "Share", onClick: function(){ h.onShare && h.onShare(shareText(g.day, rec)); }},

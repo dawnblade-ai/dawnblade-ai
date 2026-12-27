@@ -79,8 +79,14 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+**A friends' table and its rules (v9.45)**
+- The friend's link connects FIRST, then shows the table's rules, then the hero grid. A Standard table shows its rules too, with nothing lit. Back from the rules turns the invitation down and wipes the link; the host's page waits on, and the same link still opens the table.
+- A friends' clock stands still while either page is hidden, closed or offline, so a stopwatch reads longer than the game's count. In a two-tab test only the tab in front runs the clock.
+- "House rules" (another starting life, a head start) are in the history and in no count, streak or best: on purpose. Two heroes always stay allowed, so the last ones cannot be crossed out.
+- With "Random" the heroes are not shown before both sit down; with "The same" the friend's button says "Your friend is choosing" until the host has one.
+
 **The practice clock (v9.29; Menu, "Practice clock", off by default)**
-- It starts with the NEXT game against the computer, never in the game that is open. The Tutorial, today's challenge, a second try and a friend's table have no clock.
+- It starts with the NEXT game against the computer, never in the game that is open. The Tutorial, today's challenge, a second try have no clock; a friend's table has the one its rules say.
 - Only the player is timed, and only the player's minutes are shown (under the life total). The computer never runs out.
 - 75 s for your turn, 45 to block, 30 for the rest, and the first 2 seconds of a decision are free. The cord and the number show for the last 15 s only. A candle (45 s) lights by itself; one comes back after three of your own turns.
 - A decision's time starts when the pictures and notices have finished telling the last move (8 s at most), and stands still while the menu, the notepad or a tip is open. So a stopwatch started at the tap reads longer than the game's count.

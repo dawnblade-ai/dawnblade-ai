@@ -88,6 +88,7 @@ turns:cnt(g.turns),life:life,first:g.first===1?1:0,seed:typeof g.seed==="string"
 day:null,rating:null,dv:typeof g.dv==="string"?g.dv:""};
 if(g.kind==="daily"){out.day=typeof g.day==="string"&& /^\d{4}-\d\d-\d\d$/.test(g.day)?g.day:dayOf(at);out.official=g.official===true;}
 var th=think(g.think);if(th)out.think=th;
+if(g.kind==="friend"&&g.house)out.house=1;
 if(g.kind==="ranked"&&isObj(g.rating)&&isFinite(g.rating.from)&&isFinite(g.rating.to))out.rating={from:+g.rating.from,to:+g.rating.to};
 return out;
 }
@@ -199,6 +200,7 @@ return t;
 function tallies(store,legacy,server){
 var ai=zero(),people=zero(),dummy=zero();
 store.games.forEach(function(g){
+if(g.house)return;
 if(AIK.indexOf(g.kind)>=0)bump(ai,g.result);else if(g.kind==="friend")bump(people,g.result);else if(g.kind==="dummy")bump(dummy,g.result);
 });
 function plus(t,o){t.w +=o.w;t.l +=o.l;t.d +=o.d;}
@@ -221,7 +223,7 @@ return games >=1?1:0;
 function heroCounts(store,hero){
 var games=0,wins=0;
 store.games.forEach(function(g){
-if(g.me !==hero)return;
+if(g.me !==hero||g.house)return;
 games++;if(g.result==="w"&&g.kind !=="dummy")wins++;
 });
 Object.keys(store.folded).forEach(function(k){
@@ -267,7 +269,7 @@ function streak(store,today){
 var cur=curStreak(store.marks.days,today);
 return{cur:cur,best:Math.max(store.marks.streak.best,cur),today:!!store.marks.days[today]};
 }
-function qualifies(g){return g.kind==="daily"?g.official===true:g.kind !=="dummy";}
+function qualifies(g){return g.kind==="daily"?g.official===true:g.kind !=="dummy"&&!g.house;}
 function runOf(games){
 var best=0,cur=0;
 games.filter(qualifies).sort(function(a,b){return a.at - b.at;}).forEach(function(g){cur=g.result==="w"?cur + 1:0;if(cur > best)best=cur;});
@@ -353,7 +355,7 @@ var openB=newHalf&&N > 0?campaign(s,heroes).open:[],fieldDone=openB.length===1&&
 
 s.games.push(g);
 while(s.games.length > FOLD){
-var o=s.games.shift(),f=(s.folded[o.kind]=s.folded[o.kind]||{});
+var o=s.games.shift();if(o.house)continue;var f=(s.folded[o.kind]=s.folded[o.kind]||{});
 (f[o.me]=f[o.me]||zero())[o.result]+=1;
 if(campaignGame(o)){var ck=cellKey(o.me,o.foe,o.first===1);(s.foldCells[ck]=s.foldCells[ck]||zero())[o.result]+=1;}
 }

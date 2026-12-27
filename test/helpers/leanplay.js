@@ -18,14 +18,14 @@ const picks = k => { const o = opts(), h = o.heroes[k];
 const slim = a => a && a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.slimCard(r.card, DB)}))} : a;
 const fat = a => a && a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.fatCard(r.card, DB)}))} : a;
 
-/* two public keys shaped as the lobby wants them; a drill that signs hands its own pair (`o.pks`), and `o.clock` is the host's word on time */
+/* two public keys shaped as the lobby wants them; a drill that signs hands its own pair (`o.pks`), and `o.rules` is the host's sheet (engine/house.js) */
 const PKS = ["A".repeat(87), "B".repeat(87)];
 function negotiate(keys, o){
   o = o || {}; const pks = o.pks || PKS;
   const a = L.throwSeal(0, 0, "paper", seeded(3)), b = L.throwSeal(1, 0, "rock", seeded(4));
   const bx = L.sideboard(0, picks(keys[0]), {}, seeded(5)), by = L.sideboard(1, picks(keys[1]), {}, seeded(6));
   let s = L.newLobby({lean: true});
-  const msgs = [L.hello(0, "b", true, o.clock), L.hello(1, "b", true), L.hero(0, keys[0]), L.hero(1, keys[1]),
+  const msgs = [L.hello(0, "b", true, o.rules), L.hello(1, "b", true), L.hero(0, keys[0]), L.hero(1, keys[1]),
     a.seal, b.seal, a.open, b.open, L.seating(0, "first"), bx.seal, by.seal, bx.open, by.open];
   for(const m of msgs) s = L.reduce(s, m).state;
   const d0 = L.deckCommitMsg(seeded(21), 0, s.boards[0], pks[0]), d1 = L.deckCommitMsg(seeded(22), 1, s.boards[1], pks[1]);
@@ -40,7 +40,7 @@ const deal = spec => { const m = B.buildMatch(spec, opts());
 /* the auditor's whole game, as a phone builds it once both seeds are open */
 const truthOf = (lob, deckSeeds) => ({...deal(L.matchSpec(lob, {deckSeeds})), lean: true});
 const audit = (lob, deckSeeds, log, mine) => N.auditLean({truth: truthOf(lob, deckSeeds), log, reduce: J.reduce, common: V.common,
-  leanCopy: V.leanCopy, hash: Wr.hash, clock: lob.clock, level: V.level, unpack: fat, mine});
+  leanCopy: V.leanCopy, hash: Wr.hash, clock: L.clockOf(lob.rules), level: V.level, unpack: fat, mine});
 
 /* play a lean game through two real sessions; the truth (whole) steps beside them only to pick each move */
 function play(keys, o){
@@ -50,7 +50,7 @@ function play(keys, o){
   const lb = N.loopback(), ends = [lb.a, lb.b];
   const ss = [0, 1].map(seat => N.createSession({seat, host: seat === 0, lean: true,
     state: V.leanCopy(deal(L.matchSpec(lob, {seat, deckSeed: deckSeeds[seat]})), seat),
-    reduce: J.reduce, legal: J.legal, seal: J.seal, clock: lob.clock, wall: Array.isArray(o.wall) ? o.wall[seat] : o.wall, stamp: (o.stamp && o.stamp[seat]) || J.ownReveals, common: V.common,
+    reduce: J.reduce, legal: J.legal, seal: J.seal, clock: L.clockOf(lob.rules), wall: Array.isArray(o.wall) ? o.wall[seat] : o.wall, stamp: (o.stamp && o.stamp[seat]) || J.ownReveals, common: V.common,
     pack: slim, unpack: fat, send: m => ends[seat].send(m)}));
   ends[0].session = ss[0]; ends[1].session = ss[1];
   ss[1].join();

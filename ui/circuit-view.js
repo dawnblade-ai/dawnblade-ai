@@ -83,7 +83,7 @@ function kindWord(g, long){
   if(g.kind === "dummy") return "Training";
   if(g.kind === "daily") return "Daily";
   if(g.kind === "road") return long ? "Road · " + ai : ai;
-  if(g.kind === "friend") return "Friendly table";
+  if(g.kind === "friend") return g.house ? "House rules" : "Friendly table";
   if(g.kind === "ranked") return "Ranked";
   return ai;
 }
@@ -261,7 +261,7 @@ function bestTiles(s, srv, lg){
   var dummyHero = null, dv = null;
   Object.keys(lg.best || {}).forEach(function(k){ if(dv == null || lg.best[k] < dv){ dv = lg.best[k]; dummyHero = k; } });
   var run = Math.max(b.streak || 0, st.cur), no = "Not yet";
-  var mw = null; s.games.forEach(function(g){ if(g.me === g.foe && g.result === "w" && g.turns > 0 && (!mw || g.turns < mw.turns)) mw = g; });
+  var mw = null; s.games.forEach(function(g){ if(!g.house && g.me === g.foe && g.result === "w" && g.turns > 0 && (!mw || g.turns < mw.turns)) mw = g; });
   return [
     {k: "Fastest win", v: b.fastWin ? b.fastWin.turns : null, u: "TURNS", p: b.fastWin ? hname(b.fastWin.me) + " vs " + hname(b.fastWin.foe) : no},
     {k: "Closest win", v: b.closeWin ? b.closeWin.life : null, u: "LIFE LEFT", p: b.closeWin ? hname(b.closeWin.me) + " vs " + hname(b.closeWin.foe) : no},
@@ -325,7 +325,7 @@ function C1(p){
 /* a hero's own W-L-D over every game it played (the ranked receipts and the folded counts included) */
 function heroLine(s, k){
   var t = {w: 0, l: 0, d: 0};
-  s.games.forEach(function(g){ if(g.me === k) t[g.result]++; });
+  s.games.forEach(function(g){ if(g.me === k && !g.house) t[g.result]++; });
   Object.keys(s.folded || {}).forEach(function(kind){ var c = s.folded[kind][k]; if(c){ t.w += c.w; t.l += c.l; t.d += c.d; } });
   return t;
 }
@@ -435,7 +435,7 @@ function C3(p){
         firstName = dg.first ? "You" : hname(dg.foe);
     var rows2 = [["How it ended", dg.result === "d" ? howWord(dg) || "A draw" : dg.result === "w" ? "You won" + (dg.how === "life" ? " on life" : ", " + howWord(dg).toLowerCase()) : (dg.how === "life" ? "You lost on life" : howWord(dg))], ["Turns", String(dg.turns)],
       ["Life at the end", "You " + dg.life[0] + " · " + hname(dg.foe) + " " + dg.life[1]], ["Who went first", (dg.first ? "You" : hname(dg.foe)) + (dg.seed ? ", by the coin" : "")],
-      ["Opponent", dg.kind === "dummy" ? "The Dummy" : dg.kind === "friend" ? "A friend" : dg.level === "steady" ? "The Steady AI" : "The Sharp AI"]];
+      ["Opponent", dg.kind === "dummy" ? "The Dummy" : dg.kind === "friend" ? "A friend" + (dg.house ? ", by house rules" : "") : dg.level === "steady" ? "The Steady AI" : "The Sharp AI"]];
     sheet = html`<${Sheet} b="detail-sheet" onClose=${function(){ setDetail(null); }}><div style="padding:0">
       <div class="row"><span class=${"rs " + RES[dg.result][0]}>${RES[dg.result][1]}</span><span style="margin-left:12px"><div class="ttl2">${hname(dg.me)} <span style="color:var(--ink-2)">vs</span> ${hname(dg.foe)}</div><div class="mono" style="margin-top:3px">${kindWord(dg, true)} · ${clock(dg.at)}</div></span></div>
       <div style="margin-top:8px">${rows2.map(function(r){ return html`<div class="rowl" style="padding:0"><span class="dl sp"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></span></div>`; })}</div>

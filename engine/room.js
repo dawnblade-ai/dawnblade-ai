@@ -149,7 +149,7 @@ const BEAT_MS = 4000, QUIET_MS = 13000, WAKE_MS = 3000, DIAL_MS = 1000, DIAL_CAP
    is the moment net.js can be handed its `send`. Everything before that
    is reported through `onStatus` so the screen can say what it is doing.
 
-     open({code, host:true})     claim the table and wait
+     open({code, host:true})     claim the table and wait (`waits: true`: go on waiting if the friend leaves before a game is dealt)
      open({code, host:false})    sit down at an existing one
 
    Returns {send, close, code, status}. `send` takes a plain object; the
@@ -212,13 +212,17 @@ function open(o){
     if(m && m.line) return lineWord(m.line); heard = Date.now(); asked = 0; deliver(m); };
   const attach = c => {
     conn = c; viaPipe = !!c.pipe;
-    if(host) shutDoors(c.pipe ? c.peer : null);
+    if(host && (keep || !o.waits)) shutDoors(c.pipe ? c.peer : null);   /* a table that waits keeps both doors until the deal (`hold`) */
     c.on("data", d => hear(c, d));
     c.on("close", () => { if(closed || c !== conn) return;
       if(leaving){ conn = null; return; }   /* the host is on the new channel already, and let the old one go first */
-      if(keep) return lost(); set("closed", "the other phone left the table"); onClose(); });
-    c.on("error", e => { if(c !== conn) return; if(keep) return lost(); set("error", String((e && e.message) || e)); });
+      if(keep) return lost(); if(host && o.waits) return standBy(); set("closed", "the other phone left the table"); onClose(); });
+    c.on("error", e => { if(c !== conn) return; if(keep) return lost(); if(host && o.waits) return standBy(); set("error", String((e && e.message) || e)); });
   };
+
+  /* BEFORE THE DEAL A FRIEND MAY GO AWAY AND COME BACK (B6a, `o.waits`): they read the table's rules and choose a hero with the line already up. The table
+     stands: the host waits at the same door under the same code, and whoever comes next is a new friend (ui/session.js starts the lobby afresh) */
+  function standBy(){ const c = conn; conn = null; drop(c); shutDoors(); backlog = []; openDoor(); set("waiting", code); }
 
   /* ---- the kept line ---- */
   const drop = c => { if(c) try { c.close(); } catch(_){} };
@@ -314,6 +318,7 @@ function open(o){
   }
   function hold(k){
     if(closed) return;
+    if(host && o.waits) shutDoors(conn && conn.pipe ? conn.peer : null);
     keep = k; P2 = pipeFor(shared(k)); if(host && !(conn && !conn.pipe)) openDoor();   /* over a pipe: the door the friend comes back to stands beside the one in use */
     if(!host && P2 && conn && conn.open && conn.pipe) redial(0, true);
     beat.at = Date.now(); clearInterval(beatT); beatT = setInterval(beat, T.beat); if(beatT.unref) beatT.unref();
@@ -387,6 +392,13 @@ function open(o){
       reject(Object.assign(new Error(msg), {type: t, handle}));
     };
     const seated = c => { attach(c); set("connected"); resolve(handle); };
+    /* THE HOST'S DOOR BEFORE A GAME: whoever speaks first is the friend. A second caller is turned away, but where the table waits (`o.waits`) the friend
+       at it is asked first: a phone that loaded its page again is that second caller, and the line it left behind still looks open */
+    const greeter = c => { const said = []; let mine = false;
+      const sit = () => { mine = true; const was = conn; if(was){ conn = null; drop(was); set("waiting", code); } seated(c); said.splice(0).forEach(d => hear(c, d)); };
+      c.on("data", d => { if(mine) return; said.push(d); if(said.length > 1) return; if(closed || keep) return drop(c);
+        if(!(conn && conn.open)) return sit(); if(!o.waits) return drop(c);
+        const at = Date.now(), of = conn; word("?"); setTimeout(() => { if(closed || keep || (conn === of && conn.open && heard >= at)) return drop(c); if(conn && conn !== of && conn.open) return drop(c); sit(); }, T.wake); }); };
 
     if(P2 && !host){
       /* THE FRIEND'S FIRST CALL: direct, the pipe, direct once more (the pipe may be what is blocked). Two plain "nobody there" are an answer. */
@@ -410,7 +422,7 @@ function open(o){
     }
     if(P2){
       /* THE HOST'S TWO DOORS: whoever speaks first on either is the friend */
-      greet = c => { let told = false; c.on("data", d => { if(told) return; told = true; if(closed || keep || (conn && conn.open)) return drop(c); seated(c); hear(c, d); }); };
+      greet = greeter;
       let bad = Lib ? null : {type: "network"}, shut = false; const both = () => { if(bad && shut && !conn && !closed) refuse(bad); };
       watch = d => { d.on("open", () => { shut = false; if(!closed && !conn && status !== "waiting") set("waiting", code); }); d.on("error", () => { shut = true; both(); }); };
       openDoor();
@@ -432,7 +444,7 @@ function open(o){
       if(host){
         set("waiting", code);
         peer.on("connection", c => {
-          if(keep) return caller(c);
+          if(keep) return caller(c); if(o.waits) return greeter(c);
           /* One opponent per table. A third phone dialling in is turned
              away rather than silently becoming a second guest whose
              actions the sequencer would interleave into the match. */

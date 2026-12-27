@@ -1211,7 +1211,7 @@ function recordAnchored(rec, row){
   const c = commitsOf(row);
   let spec = null; try { spec = L.recordSpec(rec); } catch(_){ spec = null; }
   return !!spec && rec.seedC === c.seedC && Array.isArray(rec.deckCs) && rec.deckCs[0] === c.deckCs[0] && rec.deckCs[1] === c.deckCs[1] &&
-    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) && L.ranksTo(rec.clock) &&
+    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) && L.ranksTo(rec.rules) &&
     JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&
     (row.build == null || rec.build === row.build);
 }
@@ -1248,7 +1248,7 @@ function halfOk(rec, row, seat){
   try {
     return !!rec && typeof rec === "object" && Array.isArray(rec.deckRs) && rec.deckRs.length === 2 && typeof rec.deckRs[seat] === "string" &&
       Array.isArray(rec.boards) && rec.boards.length === 2 && Array.isArray(rec.heroes) && rec.heroes.length === 2 &&
-      JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) && L.ranksTo(rec.clock) &&
+      JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) && L.ranksTo(rec.rules) &&
       L.deckOpens({lean: true, deckCs: commitsOf(row).deckCs, boards: rec.boards}, seat, rec.deckRs[seat]);
   } catch(_){ return false; }
 }

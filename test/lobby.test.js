@@ -462,8 +462,8 @@ test("it reads no card text and resolves no card", () => {
   }
 });
 
-test("its only engine dependencies are rps.js and sha256.js (the throw seal)", () => {
+test("its only engine dependencies are rps.js, sha256.js (the throw seal) and house.js (the table's rules)", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "engine", "lobby.js"), "utf8");
   const deps = [...src.matchAll(/require\("\.\/(\w+)\.js"\)/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(deps)], ["rps", "sha256"]);
+  assert.deepEqual([...new Set(deps)], ["rps", "sha256", "house"]);
 });

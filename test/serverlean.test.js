@@ -37,7 +37,7 @@ const probe = f => { try { return f(); } catch(e){ return ["the probe threw: " +
 let GAME = null;
 function game(){
   if(GAME) return GAME;
-  const {lob, deckSeeds, ss, truth} = LP.play(["azalea", "boltyn"], {clock: L.RANKED_CLOCK});
+  const {lob, deckSeeds, ss, truth} = LP.play(["azalea", "boltyn"], {rules: L.RANKED_RULES});
   assert.ok(truth.over, "the self-play finished");
   let s = lob;
   for(const seat of [0, 1]){ const r = L.reduce(s, L.deckReveal(seat, deckSeeds[seat])); assert.equal(r.error, null); s = r.state; }
@@ -116,13 +116,16 @@ function foreignKey(server){
   if(!r.ok || r.result || r.disputed !== true) bad.push("records under another key were not disputed: " + JSON.stringify(r));
   return bad;
 }
-/* B4b: a ranked game is played to the ranked clock: two equal records that say they were not are taken by nobody */
+/* B4b, B6a: a ranked game is played by the Standard sheet: two equal records that name any other are taken by nobody. OTHER = every sheet one rule away */
+const HS = require("../engine/house.js"), OTHER = [["no clock at all", HS.QUIET], ["one hero not allowed", HS.makeRules({ban: ["kano"]})], ["a head start", HS.makeRules({head: 5})], ["no sheet", null], ["a rule nobody knows", {...HS.makeRules(), wild: 1}],
+  ...Object.entries(HS.VALUES).filter(([k]) => k !== "headTo").flatMap(([k, vs]) => vs.slice(1).map(v => [k + " " + v, HS.makeRules({[k]: v})]))];
 function clockless(server){
   const bad = [];
-  for(const [what, clock] of [["no clock at all", L.clockOf(null)], ["ropes without the 15 minutes", L.clockOf({rope: true})]]){
-    const w = world(server), g = game(), lie = r => ({...r, clock}); w.commit(0); w.commit(1); w.record(0, lie(g.recs[0]));
+  assert.ok(OTHER.length > 18);
+  for(const [what, rules] of OTHER){
+    const w = world(server), g = game(), lie = r => ({...r, rules}); w.commit(0); w.commit(1); w.record(0, lie(g.recs[0]));
     const r = w.record(1, lie(g.recs[1])); if(!r.ok || r.result || r.disputed !== true || w.rat.results.size) bad.push("records with " + what + " were taken: " + JSON.stringify(r));
-    const h = world(server); h.commit(0); h.commit(1); const c = claimOf(h, 0, halfOf(0, {clock})); if(c.ok) bad.push("a half with " + what + " was taken: " + JSON.stringify(c));
+    const h = world(server); h.commit(0); h.commit(1); const c = claimOf(h, 0, halfOf(0, {rules})); if(c.ok) bad.push("a half with " + what + " was taken: " + JSON.stringify(c));
   }
   return bad;
 }
@@ -261,8 +264,8 @@ test("lean ranked table: each drill sees its sabotage", () => {
     ["anchored", [["  if(!recordAnchored(rec, row)) return {ok: false", "  if(false) return {ok: false"], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], anchored],
     ["anchored (keys)", [["    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) && ", "    "], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], foreignKey],
     ["asked for", [[" || recs.some(r => !!r && r.check === true);", ";"]], askedFor],
-    ["no clock (record)", [["JSON.stringify(pksOf(row)) && L.ranksTo(rec.clock) &&", "JSON.stringify(pksOf(row)) &&"]], clockless],
-    ["no clock (half)", [["JSON.stringify(heroesOf(row)) && L.ranksTo(rec.clock) &&", "JSON.stringify(heroesOf(row)) &&"]], clockless],
+    ["no clock (record)", [["JSON.stringify(pksOf(row)) && L.ranksTo(rec.rules) &&", "JSON.stringify(pksOf(row)) &&"]], clockless],
+    ["no clock (half)", [["JSON.stringify(heroesOf(row)) && L.ranksTo(rec.rules) &&", "JSON.stringify(heroesOf(row)) &&"]], clockless],
     ["lone", [["const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000", "const RECORD_MAX = 32768, RECORD_WAIT_MS = 1e15"]], lone],
     ["refusals", [["if(recs[seat] && recs[seat].text !== text) return no(\"recorded\");", ""]], refusals]];
   for(const [name, edits, f] of sab){ const srv = loadServer(edits); assert.ok(probe(() => f(srv)).length > 0, "sabotage not seen: " + name); }

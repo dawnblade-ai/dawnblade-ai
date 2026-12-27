@@ -5,7 +5,7 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path");
 const P = require("./helpers/leanplay.js"), {table, same, SP, J} = require("./helpers/leanreturn.js");
 const K = require("../engine/clock.js"), L = require("../engine/lobby.js"), N = require("../engine/net.js"), V = require("../engine/view.js"), W = require("../engine/wire.js");
-const T = K.T, MATCH = L.RANKED_CLOCK;
+const T = K.T, MATCH = L.RANKED_RULES;
 const KEYS = require("../tools/selfplay.js").W.HEROES.map(h => h.k);
 
 /* the same net.js with its timekeeper asleep: what a page rewritten to ignore the clock would run */
@@ -14,13 +14,13 @@ const LAX = (() => { const src = fs.readFileSync(path.join(__dirname, "../engine
   const m = {exports: {}}; new Function("module", "exports", "require", "self", src.replace(a, "const why = null;").replace(b, "const gone = null;"))(m, m.exports, p => require(path.join(__dirname, "../engine", p)), undefined); return m.exports; })();
 const wall = () => { const c = {t: 1e6}; c.now = () => c.t; c.go = s => { c.t += s * 1000; }; return c; };
 
-const opened = () => { const {s, deckSeeds} = P.negotiate(["kayo", "dash"], {clock: MATCH}); return K.openClock(P.truthOf(s, deckSeeds), MATCH); };
+const opened = () => { const {s, deckSeeds} = P.negotiate(["kayo", "dash"], {rules: MATCH}); return K.openClock(P.truthOf(s, deckSeeds), L.clockOf(MATCH)); };
 
 /* two phones that both ignore the clock play a game; at each decision `bend(seat, truth, clock)` may say what the mover sends instead: {a, s, d} */
 function lax(keys, bend, max){
-  const {s: lob, deckSeeds} = P.negotiate(keys, {clock: MATCH}), c = wall(), lb = N.loopback(), ends = [lb.a, lb.b]; let truth = P.truthOf(lob, deckSeeds), n = 0, bent = 0;
+  const {s: lob, deckSeeds} = P.negotiate(keys, {rules: MATCH}), c = wall(), lb = N.loopback(), ends = [lb.a, lb.b]; let truth = P.truthOf(lob, deckSeeds), n = 0, bent = 0;
   const ss = [0, 1].map(seat => LAX.createSession({seat, host: seat === 0, lean: true, state: V.leanCopy(P.deal(L.matchSpec(lob, {seat, deckSeed: deckSeeds[seat]})), seat), reduce: J.reduce, legal: J.legal, seal: J.seal,
-    clock: lob.clock, wall: c.now, stamp: J.ownReveals, common: V.common, pack: P.slim, unpack: P.fat, send: m => ends[seat].send(m)}));
+    clock: L.clockOf(lob.rules), wall: c.now, stamp: J.ownReveals, common: V.common, pack: P.slim, unpack: P.fat, send: m => ends[seat].send(m)}));
   ends[0].session = ss[0]; ends[1].session = ss[1]; ss[1].join();
   for(let i = 0; i < (max || 80) && !truth.over && !bent; i++){
     const seat = J.waitingOn(truth), x = bend(seat, truth, ss[seat].clock());
@@ -29,7 +29,7 @@ function lax(keys, bend, max){
     const log = ss[0].log(); for(; n < log.length; n++){ const r = J.reduce(truth, P.fat(log[n].action), log[n].seat); assert.equal(r.error, null); truth = r.state; }
   }
   assert.ok(bent, "the bent move was never made"); assert.equal(ss[0].hash(), ss[1].hash());
-  const replay = NN => NN.auditLean({truth: P.truthOf(lob, deckSeeds), log: ss[0].log(), reduce: J.reduce, common: V.common, leanCopy: V.leanCopy, hash: W.hash, clock: lob.clock, unpack: P.fat});
+  const replay = NN => NN.auditLean({truth: P.truthOf(lob, deckSeeds), log: ss[0].log(), reduce: J.reduce, common: V.common, leanCopy: V.leanCopy, hash: W.hash, clock: L.clockOf(lob.rules), unpack: P.fat});
   return {ss, lob, deckSeeds, strict: replay(N), blind: replay(LAX)};
 }
 const seen = (r, re) => { assert.match(r.strict.why, re); assert.equal(r.strict.at, r.ss[0].seq(), "refused at the bent move itself"); assert.match(r.blind.why, /stops before/, "without the rule the same log is a game: the rule is what refuses it"); };
@@ -47,7 +47,7 @@ test("\"the clock did it\" covers no choice of one's own, and no default comes e
 });
 
 test("two phones that keep the rule: a late move never leaves the phone, a page that sends one is told no, and a host that writes one is left alone with it", () => {
-  const c = wall(), Tb = table(["kayo", "dash"], {clock: MATCH, wall: c.now}); let i = 0;
+  const c = wall(), Tb = table(["kayo", "dash"], {rules: MATCH, wall: c.now}); let i = 0;
   while(Tb.ss[0].clock().now.seat !== 1 && i++ < 200) Tb.step();
   const g = Tb.truth(), a = SP.act(g, 1, {search: false}), n = Tb.ss[0].seq(), most = K.most(Tb.ss[1].clock());
   c.go(most); assert.match(Tb.ss[1].submit(a), /^out of time/); assert.equal(Tb.wire.length, 0); assert.ok(!Tb.ss[1].pending());
@@ -64,7 +64,7 @@ test("two phones that keep the rule: a late move never leaves the phone, a page 
 test("no honest phone is refused: in every hero's chair, at every decision, the default its own copy plays is the default of the whole game", () => {
   let asked = 0; const kinds = new Set();
   for(const [i, k] of KEYS.entries()){
-    const Tb = table([k, KEYS[(i + 5) % KEYS.length]], {clock: MATCH, wall: () => 1e6});
+    const Tb = table([k, KEYS[(i + 5) % KEYS.length]], {rules: MATCH, wall: () => 1e6});
     for(let j = 0; j < 90; j++){
       const g = Tb.truth(); if(g.over) break; const c = Tb.ss[0].clock(), seat = c.now.seat, copy = Tb.ss[seat].state();
       const want = J.defaultFor(copy, seat); assert.ok(want, k + ": no default"); kinds.add(g.pending ? g.pending.kind : g.prompt ? g.prompt.tag : g.phase);
@@ -109,7 +109,7 @@ async function ranked(o){
 
 test("a player who is awake and never answers: their own phone plays two defaults and gives the game up, both phones and the server agree, and the judge is never called", async () => {
   const {A, B, c, world, said, level, row} = await ranked({tag: "silent"}); let faces = 0;
-  assert.ok(A.timer && B.timer && A.timer.two); assert.deepEqual(A.lobby().clock, MATCH);
+  assert.ok(A.timer && B.timer && A.timer.two && A.timer.judged); assert.deepEqual(A.lobby().rules, MATCH);
   for(let i = 0; i < 400 && !A.state().over; i++){
     await level(); if(A.state().over) break;
     if(A.holder() === 0){ c.go(1); assert.equal(A.submit(SP.act(A.state(), 0, {search: false})), null); continue; }
@@ -146,7 +146,7 @@ test("a finger that was down in time is in time: the entry counts to the press, 
 });
 
 test("a host that would play a ranked game without its clock finds nobody to play", async () => {
-  const {A, B} = await ranked({tag: "off", extra: [{clock: {match: true, rope: false}}, {}]});
+  const {A, B} = await ranked({tag: "off", extra: [{rules: require("../engine/house.js").makeRules({rope: "off"})}, {}]});
   assert.equal(B.phase(), "fault"); assert.match(B.fault(), /without the clock/); assert.equal(B.state(), null); A.dispose(); B.dispose();
 });
 
