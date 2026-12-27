@@ -11,6 +11,8 @@ const keys = async () => KEYS || (KEYS = [await H.mint(), await H.mint()]);
 const signed = async ks => { const k = await keys(); return table(ks, {pks: k.map(x => x.pk), heads: (lob, seat) => H.of(lob, seat, k[seat])}); };
 /* the signatures travel beside the moves: let the pending ones be made, delivered and checked */
 const settle = async T => { for(let i = 0; i < 12; i++){ await new Promise(r => setTimeout(r, i < 3 ? 0 : 1)); T.pump(-1); if(T.ss.every(s => s.proof().head && s.proof().head.n === T.ss[0].seq())) return; } };
+/* where the next line reads the newest signature: a busy machine may need longer than those twelve turns (v9.47, it failed once beside three drives) */
+const signedNow = async T => { const end = Date.now() + 5000; do await settle(T); while(Date.now() < end && !T.ss.every(s => s.proof().head && s.proof().head.n === T.ss[0].seq())); };
 const play = async (T, n) => { for(let i = 0; i < n && T.step(); i++) await settle(T); };
 
 test("a key signs, its public half checks, and nothing else passes", async () => {
@@ -30,7 +32,7 @@ test("a key signs, its public half checks, and nothing else passes", async () =>
 test("a whole game: each phone holds the other's signature on the newest move, and it says where the game stood", async () => {
   const T = await signed(["kayo", "dash"]), k = await keys(), tag = H.tagOf(T.lob);
   for(let i = 0; i < 4000 && T.step(); i++) if(i % 9 === 0){
-    await settle(T); const seq = T.ss[0].seq();
+    await signedNow(T); const seq = T.ss[0].seq();
     for(const seat of [0, 1]){
       const {n, c, on, k: clocks, g} = T.ss[seat].proof().head, foe = 1 - seat;
       assert.equal(n, seq, "the newest move"); assert.equal(on, J.waitingOn(T.truth())); assert.equal(clocks.length, 2);
