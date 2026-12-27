@@ -143,7 +143,7 @@ function Chart(p){
 }
 function Face(p){
   var c = p.c;
-  return html`<button class=${"lk-face" + (c.img ? "" : " word")} data-tap data-b="look-face" aria-label=${"Read " + c.name} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} loading="lazy" decoding="async"/>` : html`<span>${c.name}</span>`}</button>`;
+  return html`<button class="lk-face" data-tap data-b="look-face" aria-label=${"Read " + c.name} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} loading="lazy" decoding="async"/>` : html`<span>${c.name}</span>`}</button>`;
 }
 function Turn(p){
   var v = voice(p.me), c = p.c, i = c.turns.findIndex(function(t){ return t.turn === p.turn; }), t = c.turns[i], foe = p.foe, hits = grouped(t.hits), tried = t.at && (p.tries || {})[t.at.i];

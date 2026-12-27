@@ -260,7 +260,6 @@
     --t-life: 800 26px/26px var(--f-display);
     --cw-hand: 67px; --ch-hand: 94px; --gap-card: 5px;   /* J312: a full hand of four left the weapon off the glass with nothing to say so; now its edge shows */
   }
-  .pctr { padding-inline: 2px; letter-spacing: 0 }   /* J313 */
 }
 
 /* ---- THE DESKTOP TABLE (R6, J59): a wide, tall window. The hand grows (the phone's 80-92 px cards sat in a corner of a 1280 px row)

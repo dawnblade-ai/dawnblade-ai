@@ -154,7 +154,7 @@ out.push({k:e.t,ic:"cal",t:"Won in " + e.turns + " turns",d:bits.join(" · ").re
 }else out.push({k:e.t,ic:"cal",t:(e.r==="l"?"Lost":"Drew")+ " on turn " + e.turns,d:"That is today’s result. Play it again for practice: same deal, nothing changes."});
 }
 else if(e.t==="best"){
-out.push({k:e.t,ic:"sun",t:e.which==="fastWin"?"Fastest win: " + e.value + " turns":"Closest win: " + e.value +(e.value===1?" life left":" life left"),
+out.push({k:e.t,ic:"sun",t:e.which==="fastWin"?"Fastest win: " + e.value + " turns":"Closest win: " + e.value + " life left",
 d:e.was==null?"Your first one":"Was " + e.was +(e.which==="fastWin"?" turns":" life left")});
 }
 else if(e.t==="pair"){

@@ -156,6 +156,7 @@ html[data-band=compact] .stage.fl .c6 .k3{height:80px}
 html[data-band=compact] .stage.fl .c6 .k3 .nn{font-size:34px;line-height:34px}
 html[data-band=compact] .stage.fl .c6 .tilerow .tilel{height:48px}
 .stage.fl .c6 .dots17{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+@media (max-width:339px){.stage.fl .c6 .dots17{gap:3px}}
 .stage.fl .c6 .dots17 i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink-2);flex:none}
 .stage.fl .c6 .dots17 i.c{background:var(--brass);box-shadow:inset 0 0 0 2px var(--brass-hi)}
 .stage.fl .c6 .dots17 i.n{box-shadow:inset 0 0 0 2px var(--brass-hi),0 0 8px rgba(216,162,62,.6)}

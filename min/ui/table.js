@@ -416,7 +416,7 @@ const p0={t:"play",uid:card.uid,from:"hand"},h0={t:"activate",from:"hand",uid:ca
 const a=L(withTarget(p0,card))==null||L(h0)!=null?withTarget(p0,card):h0,why=L(a);
 if(why)return refuse(why,{k:"hand",i});
 setUi(u=>({...u,sel:{uid:card.uid,from:"hand"},ref:null}));
-},()=> open(card,m.defending?"In your hand":"In your hand")),
+},()=> open(card,"In your hand")),
 
 
 rail:(x,i)=> deskHand(()=>{

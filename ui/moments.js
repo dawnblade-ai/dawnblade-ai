@@ -49,7 +49,7 @@ function momentsOf(c, foe, me){
   /* the closest call: it would have ended the game, and did not. The least life left after it; yours first, theirs when you had none */
   [0, 1].some(function(s){
     var x = hits.filter(function(q){ return q.h.to === s && !q.h.ally && q.h.hp > 0 && all(q) >= q.h.hp && q.h.hp - q.h.through > 0 && !q.h.past; }).reduce(function(a, b){ return a && a.h.hp - a.h.through < b.h.hp - b.h.through ? a : b; }, null);
-    hit("Closest call", x, function(h){ return who(s) + (s ? " stayed" : " stayed") + " alive on " + (h.hp - h.through); }, function(h){ return h.name + " came for " + h.sent + " against " + h.hp + " life. " + how(h); });
+    hit("Closest call", x, function(h){ return who(s) + " stayed" + " alive on " + (h.hp - h.through); }, function(h){ return h.name + " came for " + h.sent + " against " + h.hp + " life. " + how(h); });
     return !!x;
   });
   hit("Biggest hit", clear(hits, function(x){ return x.h.through + x.h.past; }, 4), function(h){ return h.name + " for " + (h.through + h.past); }, function(h){ return who(h.to) + " went from " + h.hp + " life to " + Math.max(0, h.hp - h.through) + "." ; });

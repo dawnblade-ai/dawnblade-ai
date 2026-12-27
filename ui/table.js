@@ -416,7 +416,7 @@ function Live(p){
       const a = L(withTarget(p0, card)) == null || L(h0) != null ? withTarget(p0, card) : h0, why = L(a);
       if(why) return refuse(why, {k: "hand", i});
       setUi(u => ({...u, sel: {uid: card.uid, from: "hand"}, ref: null}));
-    }, () => open(card, m.defending ? "In your hand" : "In your hand")),
+    }, () => open(card, "In your hand")),
     /* an extra on the rail (the arsenal, a weapon, an equipment ability, the hero's ability, a graveyard or banished card): in the
        defend step a piece's tap declares it (or takes it back); otherwise the tap selects the route and the primary names it */
     rail: (x, i) => deskHand(() => {

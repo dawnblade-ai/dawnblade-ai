@@ -1,3 +1,8 @@
+## v9.47 — Small things
+
+- **In Look back a card whose picture has not arrived keeps its place.** Its name stood in giant letters at the left edge of the screen. Found by Gemini (J326).
+- On the narrowest phones (320 wide) the seventeen dots of the Field fit in their card, and the counters on a card fit on the card. Found by Gemini (J328, J313).
+
 ## v9.46 — Two doors
 
 - **Multiplayer has two doors: Ranked and the Pub.** Ranked counts and has the same rules for everyone. The Pub is for fun. "Two phones, one table" and "Find an opponent" are gone; sending a friend the link has a button of its own right there.
