@@ -16,7 +16,7 @@
        rounds   1, or 3: a best of three (ui/round.js counts it)
        next     who may bring another hero to a further round: "any" · "loser" alone · "same" nobody
        open     do both hands lie open? each phone shows its own (ui/nettable.js)
-       back     may a move be taken back, if the other player says yes? Not built yet: this page reads false alone, so a table that says true is refused, never played wrong
+       back     may a move be taken back, if the other player says yes? (engine/back.js)
 
    PURE, AND STRICT WHERE IT COUNTS. `readRules` takes a sheet off a wire or a file and answers it only when every key and every value is one of these, in
    the one spelling; anything else is null and the table is refused in words. `makeRules` is for this phone's own choices: it fills in and tidies.
@@ -38,7 +38,7 @@ const HEAD_MAX = 10, BAN_MAX = 64, HERO_RE = /^[a-z0-9]{1,32}$/;
 /* the first of each is Standard's */
 const VALUES = {
   life: [0, 10, 30, 40], headTo: [1, 0], rope: ["normal", "off", "slow", "fast"], match: [15, 0, 10, 25],
-  rounds: [1, 3], next: ["any", "loser", "same"], open: [false, true], back: [false],
+  rounds: [1, 3], next: ["any", "loser", "same"], open: [false, true], back: [false, true],
   boards: [true, false], first: ["throw", "host", "guest", "random"], heroes: ["own", "same", "random"]
 };
 const KEYS = ["life", "head", "headTo", "rope", "match", "boards", "first", "heroes", "ban", "rounds", "next", "open", "back"];

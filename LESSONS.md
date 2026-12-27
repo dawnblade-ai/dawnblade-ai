@@ -15754,6 +15754,14 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A new promise finds an old hole:** "your practice game is kept" made a game to resume common, and the title with one had no button for Multiplayer. And a game with no move in it yet had never been saved. Read the screen the promise leads to.
 - **Do not look for a short word in sealed text.** The knock's drill asked that "Cy" never cross the channel; base64 spells any two letters now and then, and GitHub's run did. Check the fields by name, and search for a word chance cannot write.
 
+## v9.49: take back a move (B6c, 2026-12-27, `engine/back.js`, `ui/takeback.js`, `test/takeback.test.js`, `tools/ui-round-drive.js` "a move back")
+
+- **Undo by appending, never by cutting.** Two phones hold a signed chain over one log. Cutting the log would unsay what both signed, and a page away for a minute would come back with a longer log than the table. A move back is an ENTRY; the state after it is the snapshot each phone kept. Hash, heads, catch-up, resume and audit were not touched.
+- **The one who consents plays the move.** A question and a yes as chat would leave the asker's phone to say "they agreed". The entry's author is the other seat, and the asker's phone takes it only if it asked.
+- **A slot that names its fields drops the new one.** `net.js` `kept()` carried `asked`, `ui/friend.js` `keeper` writes field by field, and a yes sent while the asker's page was dead made the game diverge. Only the drill that kills the page saw it.
+- **Do not borrow the feed for a sentence about one move.** `announce.say` tells what a step CAME to: a pass read as "HIT". The question names the move itself.
+- **Look at the picture, all of it.** The menu under the new row said the judge had noticed a problem. It had said so at every table between two phones: `SIDES-ASYMMETRIC` compared a phone's own side with the masked one. A view's private fields are no other shape.
+
 ## v9.48: another round (B6c, 2026-12-27, `ui/round.js`, `ui/nettable.js`, `ui/openhand.js`, `test/round.test.js`, `tools/ui-round-drive.js`)
 
 - **What outlives a game must not live in the game.** One surface is one game, with its lobby, its seeds and its end. The line, the score and "I want another" belong to a PAIR that hands the line from one surface to the next. The first draft reset the surface in place, and every closure in it still held the last game.

@@ -91,11 +91,12 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - Inside a best of three there is no "Another hero", on purpose. Each game is its own line in the history; the match is not a record.
 - The table is kept for an hour between two games. "Leave" ends it for both phones: neither is offered it again.
 - **Open hands:** their cards stand small where the backs were; tap them. For up to a second and a half after a move the old hand may still stand. A real bug there: a hand that stays wrong, or backs that stay.
+- **Take back my move (v9.49)** is in the menu only at a table whose rules say so, and the other player decides. It is grey, with the reason, once a card was drawn or shown, a deck changed or chance was asked. It takes the newest choice with its price; asked again, the one before. A pass with nothing to play is skipped over. All on purpose.
 
 **A friends' table and its rules (v9.45)**
 - The friend's link connects FIRST, then shows the table's rules, then the hero grid. A Standard table shows its rules too, with nothing lit. Back from the rules turns the invitation down and wipes the link; the host's page waits on, and the same link still opens the table.
 - A friends' clock stands still while either page is hidden, closed or offline, so a stopwatch reads longer than the game's count. In a two-tab test only the tab in front runs the clock.
-- "House rules" (another starting life, a head start, open hands) are in the history and in no count, streak or best: on purpose. Two heroes always stay allowed, so the last ones cannot be crossed out.
+- "House rules" (another starting life, a head start, open hands, moves taken back) are in the history and in no count, streak or best: on purpose. Two heroes always stay allowed, so the last ones cannot be crossed out.
 - With "Random" the heroes are not shown before both sit down; with "The same" the friend's button says "Your friend is choosing" until the host has one.
 
 **The practice clock (v9.29; Menu, "Practice clock", off by default)**

@@ -484,6 +484,9 @@ load(s){state=s;seq=0;journal=[];status=host?"ready":status;}
 
 
 
+
+
+
 const LONGEST=86400,DRIFT=5;
 const secsOf=s=> Number.isInteger(s)&&s > 0?Math.min(s,LONGEST):0;
 const entryOf=c=> c.d?[c.seat,c.action,secsOf(c.s),1]:[c.seat,c.action,secsOf(c.s)];
@@ -501,7 +504,9 @@ const stamp=typeof o.stamp==="function"?o.stamp:(()=>[]);
 const commonOf=typeof o.common==="function"?o.common:(st=> st);
 const pack=o.pack||(a=> a),unpack=o.unpack||(a=> a);
 const copts=o.clock||{},H=o.heads||null,dealt=st=> st?K.openClock(st,copts):null;
+const BK=o.back||null,isBack=a=> !!BK&&BK.isBack(a);
 let start=o.state||null;
+let line=null;const asked={};
 let state=start,clock=dealt(start),seq=0,status=host?"ready":"new";
 let hm=null;
 const hashOf=()=>(hm&&hm.g===state&&hm.k===clock?hm:(hm={g:state,k:clock,h:agreed(commonOf,state,clock)})).h,h0=()=> start?agreed(commonOf,start,dealt(start)):null;
@@ -537,26 +542,32 @@ const evt=(t,d)=> onEvent({t,seat,seq,...(d||{})});
 function now(){return(typeof performance !=="undefined"&&performance.now)?performance.now():Date.now();}
 const withRv=(a,rv)=>{const b={...a};delete b.rv;return rv&&rv.length?{...b,rv}:b;};
 
-const own=a=>{if(sealer)a=sealer(state,a,seat);const b={...a};delete b.rv;return withRv(b,stamp(state,b,seat));};
+const partOf=(a,s)=> isBack(a)?[]:stamp(state,a,s);
+const own=a=>{if(isBack(a))return{t:a.t,to:a.to,at:a.at};if(sealer)a=sealer(state,a,seat);const b={...a};delete b.rv;return withRv(b,stamp(state,b,seat));};
 
 
 const spentBy=ms=> clock&&clock.now&&clock.now.seat===seat&&began?secsOf(K.seconds(clock,ms)):0;
 const tapped=()=> began?since(began):0;
 
 function advance(c){
-const r=timed(state,clock,entryOf(c),reduce);
+let r;
+if(isBack(c.action)){const why=BK.mayBack(line,c.seat,c.action);if(why)return "a move cannot be taken back: " + why;r=BK.at(line,c.action.to);}
+else r=timed(state,clock,entryOf(c),reduce);
 if(r.error)return r.error;
-const id=clock.now&&clock.now.id;
+const id=isBack(c.action)?null:clock.now&&clock.now.id;
 state=r.state;clock=r.clock;seq++;
+if(BK){line=BK.entry(line,{...c,seq},state,clock);}
 if(!began||!clock.now||clock.now.id !==id){began=stamp0();fair=rested==null;if(rested !=null)rested=0;}
 if(H)trail[seq]={c:H.chain(trail[seq - 1].c,hashOf()),on:clock.now?clock.now.seat:null,
 k:clock.seats.map(x=>[x.left,x.used,x.candles,x.defaults])};
 return null;
 }
-function rewind(){state=start;clock=dealt(start);seq=0;log=[];trail=[{c:""}];}
-if(start)began=stamp0();
+function rewind(){state=start;clock=dealt(start);seq=0;log=[];trail=[{c:""}];if(BK&&start)line=BK.newLine(state,clock);}
+if(start){began=stamp0();if(BK)line=BK.newLine(state,clock);}
 function apply(c,source){
-if(c.seat !==seat&&fair&&!telling&&source==="remote"&&clock.now&&clock.now.seat===c.seat&&began){
+
+if(isBack(c.action)&&c.seat !==seat&&!asked[c.action.to + "|" + c.action.at])return "nobody here asked for a move back";
+if(!isBack(c.action)&&c.seat !==seat&&fair&&!telling&&source==="remote"&&clock.now&&clock.now.seat===c.seat&&began){
 const saw=secsOf(K.seconds(clock,since(began))),said=secsOf(c.s);
 if(Math.abs(saw - said)> DRIFT&&drift.length < 200)drift.push({seq:seq + 1,said,saw});
 }
@@ -601,7 +612,7 @@ return null;
 
 function fromGuest(m){
 const a=unpack(m.action),ra=Array.isArray(a.rv)?a.rv:[];
-sequence(withRv(a,ra.concat(stamp(state,a,m.seat))),m.seat,m.id,m.s,m.d);
+sequence(withRv(a,ra.concat(partOf(a,m.seat))),m.seat,m.id,m.s,m.d);
 }
 function drain(){while(!proposal&&held.length)fromGuest(held.shift());}
 
@@ -610,13 +621,14 @@ function drain(){while(!proposal&&held.length)fromGuest(held.shift());}
 const intent=()=>({t:MSG.INTENT,id:inflight.id,seat,action:pack(inflight.action),...(inflight.s?{s:inflight.s}:{}),...(inflight.d?{d:1}:{})});
 function submit(action,t){
 if(status !=="ready")return "session is " + status;
-const why=legal(state,action,seat);
+const back=isBack(action),why=back?BK.mayBack(line,seat,action):legal(state,action,seat);
 if(why){evt("refused",{reason:why,action,local:true});return why;}
 const id=clock.now&&clock.now.id;
+if(back&&(host?proposal:inflight))return "a move is on its way";
 if(host?proposal:inflight){queued.push({action,id,ms:t&&t.ms !=null&&t.of===id?t.ms:tapped(),d:!!(t&&t.isDefault)});return null;}
 
-const s=spentBy(t&&t.ms !=null?(t.of===id?t.ms:0):tapped()),d=t&&t.isDefault?1:0;
-const gone=K.late(clock,d?[seat,action,s,1]:[seat,action,s],state);
+const s=back?0:spentBy(t&&t.ms !=null?(t.of===id?t.ms:0):tapped()),d=t&&t.isDefault?1:0;
+const gone=back?null:K.late(clock,d?[seat,action,s,1]:[seat,action,s],state);
 if(gone){evt("late",{reason:gone,action,isDefault:!!d});return "out of time: " + gone;}
 const step={id:nextId++,action:own(action),s,d};
 if(host){
@@ -657,6 +669,7 @@ if(proposal)out({t:MSG.PROPOSE,id:proposal.id,seq:seq + 1,seat,action:pack(propo
 
 const past=[];
 function restore(k){
+if(BK)(k.asked||[]).forEach(x=>{asked[x]=1;});
 for(const c of k.log||[]){
 const a=unpack(c.action),prev=state,err=advance({...c,action:a});
 if(err)throw new Error("move " + c.seq + ": " + err);
@@ -786,7 +799,7 @@ if(m.seq !==seq + 1)return;
 
 const a=unpack(m.action);
 stats.answered++;
-out({t:MSG.ANSWER,id:m.id,rv:pack({rv:stamp(state,a,m.seat)}).rv||[]});
+out({t:MSG.ANSWER,id:m.id,rv:pack({rv:partOf(a,m.seat)}).rv||[]});
 return;
 }
 case MSG.ANSWER:{
@@ -928,10 +941,12 @@ clock:()=> clock,ms:tapped,
 
 proof:()=>({head:theirs,drift:drift.slice()}),stand,hear,alone,rest,
 
+back:()=> BK&&line?BK.find(line,seat):null,line:()=> line,wish:x=>{asked[x.to + "|" + x.at]=1;save();},
+
 pending:()=> !!(host?proposal:inflight)||queued.length > 0,
 
 kept(){const x=host?proposal:inflight;return{log,out:x?{id:x.id,action:pack(x.action),s:x.s,d:x.d}:null,next:nextId,
-began:clock&&clock.now&&began?{id:clock.now.id,at:Math.round((wall?wall():Date.now())- since(began)),...(o.rests?{ms:Math.round(since(began))}:{})}:null,head:theirs};},
+began:clock&&clock.now&&began?{id:clock.now.id,at:Math.round((wall?wall():Date.now())- since(began)),...(o.rests?{ms:Math.round(since(began))}:{})}:null,head:theirs,...(BK?{asked:Object.keys(asked)}:{})};},
 past:()=> past.splice(0),
 snapshot(){throw new Error("net: a lean session never snapshots (its copy holds its own hidden cards)");},
 load(st){if(seq)throw new Error("net: a lean session loads only before its first step");start=st;rewind();began=stamp0();}
@@ -1426,15 +1441,17 @@ let g=o.truth,steps=0,k=null;
 const hOf=()=> agreed(common,lc(g,0),k);
 if(!g||!g.sides)return{ok:false,at:0,seat:null,why:"no match to replay"};
 k=K.openClock(g,o.clock||{});
+const BK=o.back||null;let L=BK?BK.newLine(g,k):null;
 let last=0,chain="";
 
 const trail=[{c:"",on:k.now?k.now.seat:null}];
 for(const c of(o.log||[])){
 if(!c||c.seq !==last + 1)return{ok:false,at:c?c.seq:last + 1,seat:c?c.seat:null,why:"the log skips from " + last + " to " +(c?c.seq:"?")};
 if(g.over)return{ok:false,at:c.seq,seat:c.seat,why:"the log runs past the game's end"};
-const r=timed(g,k,entryOf({...c,action:unpack(c.action)}),o.reduce,true);
+const a=unpack(c.action),no=BK&&BK.isBack(a)?BK.mayBack(L,c.seat,a):null;
+const r=no?{error:no}:BK&&BK.isBack(a)?BK.at(L,a.to):timed(g,k,entryOf({...c,action:a}),o.reduce,true);
 if(r.error)return{ok:false,at:c.seq,seat:c.seat,why:"the rules refuse it on the whole game: " + r.error};
-g=r.state;k=r.clock;steps++;last=c.seq;
+g=r.state;k=r.clock;steps++;last=c.seq;if(BK)L=BK.entry(L,{...c,action:a},g,k);
 if(o.chain){chain=o.chain.fold(chain,hOf());trail.push({c:chain,on:k.now?k.now.seat:null});}
 else if(c.h&&c.h !==hOf())return{ok:false,at:c.seq,seat:c.seat,why:"the whole game parts from what both copies agreed"};
 }
@@ -1475,7 +1492,7 @@ if(!Array.isArray(x)||!(x[0]===0||x[0]===1)||!x[1]||typeof x[1]!=="object"||x.le
 log.push({seq:i + 1,seat:x[0],action:x[1],s:x[2],d:x[3]});
 }
 try{
-return auditLean({truth:{...g,lean:true},log,reduce:d.reduce,common:d.common,leanCopy:d.leanCopy,hash:d.hash,clock:d.L.clockOf(spec.rules),
+return auditLean({truth:{...g,lean:true},log,reduce:d.reduce,common:d.common,leanCopy:d.leanCopy,hash:d.hash,clock:d.L.clockOf(spec.rules),back:d.back&&spec.rules&&spec.rules.back?d.back:null,
 chain:{fold:d.L.chainStep,want:rec.chain}});
 }catch(e){return fail("the replay could not run: " +(e&&e.message||e));}
 }

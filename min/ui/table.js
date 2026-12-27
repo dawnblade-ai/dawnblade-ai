@@ -254,7 +254,10 @@ const names=s.names.map(heroName);
 
 r.restMedal=()=>{const md=root.document.querySelector('[data-b="medal"]');if(!md||md.getAnimations().length)return;
 md.style.transform=r.medalMine?"":"rotateY(180deg)";md.setAttribute("data-rest",r.medalMine?"you":"opp");};
+
+r.afresh=()=>{if(r.dir)r.dir.tapThrough();const q=r.api.current&&r.api.current.pile;if(q)q.clear();r.holds=[[],[]];r.held=held(me);};
 r.hear=step=>{
+if(step.action&&step.action.t==="back"){r.afresh();r.last={act:null,atk:null};return bump();}
 const AV=root.DawnUIAnnounce;if(!AV||!r.api.current)return;
 const ds=AV.beatsFor(step,me,{names});
 if(r.held.hear(ds))bump();
@@ -267,8 +270,7 @@ if(r.layout)r.layout.extras=0;
 r.sub=s.onStep(step=>{if(r.api.current)r.hear(step);else r.buffer.push(step);});
 
 if(CO.restOf&&r.dir&&r.dir.idle)r.rest=CO.restOf({idle:r.dir.idle,depth:r.dir.depth,onChange:()=> bump()});
-
-if(s.onJump)s.onJump(steps=>{if(r.dir)r.dir.tapThrough();const q=r.api.current&&r.api.current.pile;if(q)q.clear();r.holds=[[],[]];r.held=held(me);r.last=W.last(steps,names);});
+if(s.onJump)s.onJump(steps=>{r.afresh();r.last=W.last(steps,names);});
 
 if(s.holdWhile)s.holdWhile(()=> !!(r.dir&&r.dir.depth&&r.dir.depth()> 0));
 }
@@ -288,6 +290,8 @@ useEffect(()=>{if(!ui.note)return;const t=setTimeout(()=> setUi(u=> u.note===ui.
 useEffect(()=> s.timer?s.timer.onSay(x=> setUi(u=>({...u,note:x.text,...(x.kind==="default"?{sel:null,ref:null}:{})}))):undefined,[s]);
 
 useEffect(()=>{const R=s.rules&&s.rules(),O=root.DawnUIOpenHand;if(!R||!R.open||!O||s.resumed)return;const t=setTimeout(()=> setUi(u=> u.pile||u.note?u:{...u,note:O.TELL}),s.timer?6800:900);return()=> clearTimeout(t);},[s]);
+
+useEffect(()=>{const t=s.takeback&&s.takeback();return t?t.on(()=>{const x=t.state();if(!x||!x.said)return;t.heard();setUi(u=>({...u,note:root.DawnUITakeBack.SAID[x.said](heroName(s.names[1 - me])),sel:null,ref:null,...(/done|gave/.test(x.said)?{pile:null,insp:null,tgt:null,order:null,route:null,porder:null}:{})}));}):undefined;},[s]);
 
 
 const sayQuickPay=()=>{const F=root.DawnUIFlow;if(!F||!F.store||F.store(F.K_PAY_SAID)==="1"||root.document.querySelector('[data-b="tip"]'))return;

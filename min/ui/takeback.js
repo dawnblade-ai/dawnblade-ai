@@ -1,0 +1,90 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function(root,factory){
+if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/back.js"));
+else root.DawnUITakeBack=factory(root,root.DawnBack);
+})(typeof self !=="undefined"?self:this,function(root,B){
+
+var AWAKE=600;
+var seqish=function(n){return Number.isInteger(n)&&n >=0&&n < 1e6;};
+
+var PLACES=["hand","gear","board","grave","banish","pitch"];
+function nameIn(g,a,uid){
+var id=String(uid).replace(/^[gb]p(?=\d)/,""),hit=null,eye=function(c){var k=c&&(c.card||c);if(!hit&&c&&String(c.uid)===id&&k.name)hit=k.name;};
+(a.rv||[]).forEach(function(r){eye(r&&r.card);});
+g.sides.forEach(function(d){eye(d.arsenal);PLACES.forEach(function(z){(d[z]||[]).forEach(eye);});});
+return hit;
+}
+var DID={play:"played ",activate:"used ",defend:"blocked with "};
+function wordsOf(L,to){
+var m=L.moves.filter(function(x){return x.from===to;})[0],a=m&&m.action,n;
+if(!a)return null;
+if(a.uid==="hpow")return "used their hero\u2019s ability";
+if(DID[a.t]&&(n=nameIn(L.pts[m.from].state,a,a.uid)||nameIn(L.pts[m.seq].state,a,a.uid)))return DID[a.t]+ n;
+return{pass:"passed",endTurn:"ended the turn"}[a.t]||null;
+}
+function backOf(o){
+var s=o.sess,mine=null,theirs=null,said=null,subs=[];
+var go=function(){if(o.rest)o.rest();subs.slice().forEach(function(f){f();});};
+var t={
+can:function(){var f=s.back();return !f?{why:"Not at this table."}:f.why?f:theirs||mine?{why:"One question at a time."}:s.pending()||s.status()!=="ready"?{why:"Wait a moment: the last move is on its way."}:f;},
+ask:function(){var f=t.can();if(f.why)return f.why;mine={to:f.to,at:f.at};said=null;s.wish(mine);o.post({ask:mine});go();return null;},
+off:function(){if(!mine)return;o.post({off:mine.at});mine=null;go();},
+answer:function(yes){
+if(!theirs)return "nobody asks";var a=theirs;
+if(!yes){theirs=null;o.post({no:a.at});go();return null;}
+var why=s.submit({t:"back",to:a.to,at:a.at});if(why&& /way|session is/.test(why))return why;
+theirs=null;if(why)o.post({no:a.at});go();return why;
+},
+open:function(){return !!(mine||theirs);},
+hear:function(m){
+if(!m||typeof m !=="object")return;
+if(m.ask){var a=m.ask;if(!seqish(a.to)||!seqish(a.at)||a.at !==s.seq()||mine||!s.line())return;if(B.mayBack(s.line(),o.seat,{t:"back",to:a.to,at:a.at}))return o.post({no:a.at});
+if(theirs)return;theirs={to:a.to,at:a.at,line:wordsOf(s.line(),a.to)};said=null;return go();}
+if(seqish(m.no)&&mine&&mine.at===m.no){mine=null;said="no";return go();}
+if(seqish(m.off)&&theirs&&theirs.at===m.off){theirs=null;said="off";return go();}
+},
+tell:function(){if(mine)o.post({ask:mine});},
+moved:function(seat,a){var was=mine||theirs;if(B.isBack(a))said=seat===o.seat?"gave":"done";else if(!was)return;mine=theirs=null;go();},
+words:function(){var f=t.can();return f.why?null:wordsOf(s.line(),f.to);},
+state:function(){return mine?{asks:true}:theirs?{asked:theirs}:said?{said:said}:null;},
+heard:function(){said=null;},
+on:function(f){subs.push(f);return function(){subs=subs.filter(function(x){return x !==f;});};},
+stop:function(){subs=[];mine=theirs=null;}
+};
+return t;
+}
+var SAID={no:function(n){return n + " said no. The game goes on.";},off:function(n){return n + " let it be. The game goes on.";},done:function(n){return n + " said yes. Your move is taken back.";},gave:function(n){return "The move is taken back. " + n + " plays again.";}};
+var useT=function(t){var P=root.htmPreact,b=P.useState(0);P.useEffect(function(){return t.on(function(){b[1](function(n){return n + 1;});});},[t]);return t.state();};
+function Ask(p){
+var P=root.htmPreact,html=P.html,st=useT(p.t),up=P.useState(false),key=st&&st.asked?"their":st&&st.asks?"my":"";
+P.useEffect(function(){up[1](false);if(!key)return;var x=setTimeout(function(){up[1](true);},AWAKE);return function(){clearTimeout(x);};},[key]);
+if(!key)return null;
+var q=st.asked;
+return html`<div class="scr bellwrap" data-b="takeback"><div class="scrim full"></div><div class="sheet bell" role="alertdialog" aria-label=${q?p.name + " asks for a move back":"Asking " + p.name}>
+    <span class="grab"></span><h2>${q?p.name + " asks for a move back":"Asking " + p.name}</h2><p data-b="takeback-line">${q?"They " +(q.line||"made a choice")+ ". The game would go back to before that.":"Your move comes back if they say yes. The clock stands still."}</p>
+    <div class="brow">${q?html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="takeback-no" onClick=${function(){p.t.answer(false);}}>No, play on</button><button class="btn" disabled=${!up[0]} data-tap data-b="takeback-yes" onClick=${function(){p.t.answer(true);}}>Let them</button>`
+:html`<button class="btn sec" data-tap data-b="takeback-off" onClick=${p.t.off}>Never mind</button>`}</div>
+  </div></div>`;
+}
+function Row(p){
+var html=root.htmPreact.html,Ico=root.DawnUIFlow.Ico,c=p.t.can(),w=c.why?null:p.t.words();
+return html`<button class="mrow" disabled=${!!c.why} data-tap=${c.why?undefined:""} data-b="row-takeback" onClick=${function(){if(!p.t.ask())p.onClose();}}><${Ico} n="back"/><span class="t">Take back my move<small>${c.why||(w?"You " + w.replace("their hero","your hero")+ ". ":"")+ "The other player must say yes"}</small></span></button>`;
+}
+return{make:backOf,wordsOf:wordsOf,SAID:SAID,Ask:Ask,Row:Row};
+});

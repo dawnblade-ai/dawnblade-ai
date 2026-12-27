@@ -101,7 +101,7 @@ on(env,"storage",e=>{if(e.key !==F.keyOf(ranked)||!e.newValue||x.at().dead)retur
 
 
 
-const rest=()=>{const{sess}=x.at();if(!ranked&&sess&&sess.rest)sess.rest(link !=="connected"||!!(env.document&&env.document.hidden));};
+const rest=()=>{const{sess}=x.at();if(!ranked&&sess&&sess.rest)sess.rest(link !=="connected"||!!(x.asking&&x.asking())||!!(env.document&&env.document.hidden));};
 
 
 function status(s){
@@ -124,7 +124,7 @@ const away=()=> odd||since;
 return{first,room,back,seat,chairs,hold,save,done,status,heard,away,up:()=> link==="connected"&&!odd,stuck:()=> stuck,
 
 gone:()=> !!(x.at().sess&&(stuck||(!ranked&&since&&Date.now()- since > 1500))),
-between,drop,listen,release:()=>{pend=null;},
+rest,between,drop,listen,release:()=>{pend=null;},
 forget:()=>{if(F&&keep&&!x.pair&&stuck !=="elsewhere"&&(!ranked||over))F.clear(env,ranked);},
 close:()=>{offs.splice(0).forEach(f=> f());if(pend&&pend !==x.at().ch)try{pend.close();}catch(e){}}};
 }

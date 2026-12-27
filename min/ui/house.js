@@ -22,7 +22,7 @@ var F=function(){return root.DawnUIFlow;};
 var SETS=[
 {id:"standard",name:"Standard",text:"As ranked plays it",rules:H.makeRules()},
 {id:"quick",name:"Quick",text:"10 life, fast turns",rules:H.makeRules({life:10,rope:"fast"})},
-{id:"first",name:"First game",text:"Open hands, no clock",rules:H.makeRules({rope:"off",match:0,open:true})},
+{id:"first",name:"First game",text:"Open hands, moves taken back",rules:H.makeRules({rope:"off",match:0,open:true,back:true})},
 {id:"chaos",name:"Chaos",text:"Random heroes, no sideboards",rules:H.makeRules({heroes:"random",boards:false})}
 ];
 var setOf=function(r){return SETS.filter(function(s){return H.sameRules(s.rules,r);})[0]||null;};
@@ -46,6 +46,7 @@ out.push({k:"time",on:is("rope","match"),t:times(r)});
 out.push({k:"boards",on:is("boards"),t:r.boards?"You may use your sideboard.":"No sideboards. Both decks are set up for you."});
 out.push({k:"first",on:is("first"),t:r.first==="throw"?"Rock, paper, scissors. The winner picks who goes first.":r.first==="random"?"Who goes first is drawn by chance.":(r.first==="host")===(seat===0)?"You go first.":who + " goes first."});
 if(is("open"))out.push({k:"open",on:true,t:"Both hands lie open. You see each other\u2019s cards."});
+if(is("back"))out.push({k:"back",on:true,t:"You may ask to take a move back, until a card is drawn or shown."});
 out.push({k:"rounds",on:is("rounds"),t:r.rounds===3?"Best of three. The first to win two games wins the match.":"One game, and another round if you both want one."});
 if(is("next"))out.push({k:"next",on:true,t:r.next==="same"?"You both keep your hero in every round.":"After a game only the loser may change heroes."});
 if(H.houseRules(r))out.push({k:"worth",on:true,t:"This game goes in your history. It counts toward nothing else."});
@@ -63,6 +64,7 @@ if(has("heroes"))o.push(r.heroes==="same"?"The same hero":"Random heroes");
 if(has("ban"))o.push(r.ban.length +(r.ban.length===1?" hero":" heroes")+ " not allowed");
 if(has("boards"))o.push("No sideboards");
 if(has("open"))o.push("Open hands");
+if(has("back"))o.push("Moves can be taken back");
 if(has("rounds"))o.push("Best of three");
 if(has("next"))o.push(r.next==="same"?"Heroes stay":"Only the loser changes heroes");
 if(has("first"))o.push(r.first==="random"?"Chance picks who starts":(r.first==="host")===(seat===0)?"You go first":who + go);
@@ -123,7 +125,9 @@ return html`<div class="scr hs-page" data-b="house-rules"><div class="frame">
 return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"false"} data-tap data-b=${"rule-headTo-" + o[0]} onClick=${function(){put({headTo:o[0]});}}>${o[1]}</button>`;})}</div>`:null}</${Pick}>
       <${Pick} id="open" name="Open hands" on=${is("open")} at=${r.open?"on":"off"} onPick=${function(v){put({open:v==="on"});}} opts=${[["off","Off"],["on","On"]]}
         say=${r.open?"You see each other\u2019s hand":"Each hand is its player\u2019s own"}/>
-      <p class="hnote" data-b="house-note">A game with another starting life, a head start or open hands goes in your history and counts toward nothing else.</p>
+      <${Pick} id="back" name="Take back a move" on=${is("back")} at=${r.back?"on":"off"} onPick=${function(v){put({back:v==="on"});}} opts=${[["off","Never"],["on","Ask first"]]}
+        say=${r.back?"If the other one says yes, until a card is drawn or shown":"A move played is played"}/>
+      <p class="hnote" data-b="house-note">Any of these four is for practice. The game goes in your history and counts toward nothing else.</p>
     </div>
     <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn sec" disabled=${n===0} data-tap data-b="rules-standard" onClick=${function(){setR(H.makeRules());}}>Standard</button><button class="btn" data-tap data-b="rules-use" onClick=${function(){p.onUse(r);}}>Use these</button></${T}></div>
   </div></div>`;

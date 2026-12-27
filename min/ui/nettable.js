@@ -65,6 +65,9 @@ const friends=lean&&!leanRk,ruleOf=k=> lob&&lob.rules?lob.rules[k]:null;
 let pair=o.pair||null,tag=null,ownWords=[],handed=false;
 
 let hands=null,early=null;
+
+let tb=null;
+const BK=()=> ruleOf("back")&&env.DawnBack||null;
 const post=(chn,m)=>{if(ch)ch.send({ch:chn,m,...(tag?{a:tag}:{})});};
 let deckSeed=null,revealed=false,key=null;
 
@@ -82,7 +85,7 @@ let linkSt=null;const lks=new Set();
 const onSt=x=>{const had=linkSt;linkSt=x;if(line)line.status(x);
 
 if(tag){if(x==="connected"&&had !=="connected"&&!dead&&!(sess&&sess.log().length))ownWords.forEach(m=>{try{post(FRAME.LOBBY,m);}catch(e){}});}
-else if(friends&&host&&ch&&!sess&&!dead&&!o.between){if(x==="waiting"&&lob){lob=null;done();setPhase("connecting");}else if(x==="connected"&&had !=="connected")lobby();}if(hands&&x==="connected"&&had !=="connected")hands.tell(true);lks.forEach(fn=>{try{fn(x);}catch(e){}});if(o.onStatus)o.onStatus(x);};
+else if(friends&&host&&ch&&!sess&&!dead&&!o.between){if(x==="waiting"&&lob){lob=null;done();setPhase("connecting");}else if(x==="connected"&&had !=="connected")lobby();}if(hands&&x==="connected"&&had !=="connected")hands.tell(true);if(tb&&x==="connected"&&had !=="connected")tb.tell();lks.forEach(fn=>{try{fn(x);}catch(e){}});if(o.onStatus)o.onStatus(x);};
 
 const manual=o.manual||{},awaits=new Set(),rmFns=[];
 let waiting=null;
@@ -281,7 +284,7 @@ if(!sp)return{ok:false,at:0,seat:null,why:"the opened decks do not rebuild this 
 const m=env.DawnBuild.buildMatch(sp,{db,heroes,decks});
 const g=env.DawnJudge.newMatch({builds:m.builds,names:m.names,heroKeys:m.heroKeys,first:m.first,seed:m.seed,askPitch:[true,true]});
 const V=env.DawnView;
-const r=N.auditLean({truth:{...g,lean:true},log:sess.log(),reduce:env.DawnJudge.reduce,common:V.common,leanCopy:V.leanCopy,
+const r=N.auditLean({back:BK(),truth:{...g,lean:true},log:sess.log(),reduce:env.DawnJudge.reduce,common:V.common,leanCopy:V.leanCopy,
 hash:env.DawnWire.hash,clock:L.clockOf(lob.rules),level:V.level,unpack:unpackFn,mine:{seat,state:sess.state()}});
 if(r.ok)return{ok:true,steps:r.steps};
 return{ok:false,at:r.at,seat:r.seat,why:r.why};
@@ -306,7 +309,7 @@ const pack=a=> a&&a.rv?{...a,rv:a.rv.map(r=>({...r,card:C.slimCard(r.card,db)}))
 const unpack=a=> a&&a.rv?{...a,rv:a.rv.map(r=>({...r,card:C.fatCard(r.card,db)}))}:a;
 unpackFn=unpack;dealt0=V.leanCopy(g,seat);
 try{sess=N.createSession({
-seat,host,lean:true,save:()=> line.save(),restore:back||null,reduce:env.DawnJudge.reduce,legal:env.DawnJudge.legal,seal:env.DawnJudge.seal,
+seat,host,lean:true,back:BK(),save:()=> line.save(),restore:back||null,reduce:env.DawnJudge.reduce,legal:env.DawnJudge.legal,seal:env.DawnJudge.seal,
 wall:o.wall,rests:friends,stamp:env.DawnJudge.ownReveals,common:V.common,pack,unpack,catalog,build,state:dealt0,clock:L.clockOf(lob.rules),heads:env.DawnHeads?env.DawnHeads.of(lob,seat,key,env):null,
 send:f=> post(FRAME.NET,f),
 onState:(st,info)=>{
@@ -316,6 +319,7 @@ lastState=st;
 if(st&&st.over)setPhase("ended");else if(phase==="lobby")setPhase("playing");
 if(hands)hands.tell();
 subs.forEach(fn=> fn(st));
+if(tb&&info&&info.action)tb.moved(info.seat,info.action);
 
 if(surface.timer)Promise.resolve().then(surface.timer.look);
 
@@ -326,6 +330,7 @@ onEvent:e=> emit(e)
 surface.names=m.names;surface.heroKeys=m.heroKeys;
 if(ruleOf("open")&&env.DawnUIOpenHand){hands=env.DawnUIOpenHand.make({db,seat,state:()=> surface.view(),post:x=>{try{post("open",x);}catch(e){}}});if(early)hands.hear(early);}
 if(ch&&ch.setHave)ch.setHave(()=> sess.seq());
+if(BK()&&env.DawnUITakeBack)tb=env.DawnUITakeBack.make({sess,seat,rest:line.rest,post:x=>{try{post("back",x);}catch(e){}}});
 line.hold();
 if(settle)settle.watch();
 const ck=L.clockOf(lob.rules);
@@ -346,13 +351,14 @@ if(f.seat !=null&&seat==null){seat=f.seat;surface.seat=seat;lob=L.newLobby({code
 return;
 }
 if(f.ch==="open"){if(hands)hands.hear(f.m);else early=f.m;return;}
+if(f.ch==="back"){if(tb)tb.hear(f.m);return;}
 if(f.ch===FRAME.LOBBY){if(lob)hear(f.m);return;}
 if(f.ch===FRAME.NET){if(sess)sess.receive(f.m);else queue.push(f.m);}
 }
 
 const surface={
 seat:seat==null?0:seat,pick:{get hero(){return o.hero;},how:o.how},names:[null,null],heroKeys:[o.hero,null],networked:true,server,
-pair:()=> pair,tag:()=> tag,open:()=> hands?hands.now():null,onOpen:fn=> hands?hands.on(fn):()=>{},
+takeback:()=> tb,pair:()=> pair,tag:()=> tag,open:()=> hands?hands.now():null,onOpen:fn=> hands?hands.on(fn):()=>{},
 
 next:hero=>{if(!pair||handed||!pair.begin())return null;const n=hand({between:false,...(hero?{hero}:{})});n.up=n.start();n.up.catch(()=>{});return n;},
 pause:()=>{const n=hand({between:true});n.up=n.start();n.up.catch(()=>{});return n;},
@@ -375,7 +381,7 @@ kept:()=> lean&&!!sess,stuck:()=> line?line.stuck():null,away:()=> !!line&&line.
 past:()=> sess&&sess.past?sess.past():[],resumed:!!o.resume,
 
 
-story:()=> lean&&sess&&dealt0&&surface.state().over?{seat,start:dealt0,over:surface.state().over,actions:sess.log().map(c=>({s:c.seat,a:unpackFn(c.action),...(c.s?{n:c.s}:{})}))}:null,
+story:()=> lean&&sess&&dealt0&&surface.state().over?{seat,start:dealt0,over:surface.state().over,actions:(BK()?BK().effective(sess.log()):sess.log()).map(c=>({s:c.seat,a:unpackFn(c.action),...(c.s?{n:c.s}:{})}))}:null,
 state:()=>{const st=sess?sess.state():null;return ruled&&st&&!st.over?{...st,over:ruled}:st;},
 
 view:()=> sess&&(lob&&lob.lean&&env.DawnView?env.DawnView.reView(sess.state(),seat):sess.state()),
@@ -438,7 +444,7 @@ const common={onStatus:onSt,...(o.transport?{transport:o.transport}:{}),...(o.ke
 ...(o.sleep?{sleep:o.sleep}:{}),...(o.rand?{rand:()=> 0.5}:{}),...(o.now?{now:o.now}:{}),have:()=> sess?sess.seq():undefined,code:o.code};
 const old=why=> Object.assign(new Error(why),{why:"old-save"}),r=o.resume||null;
 if(friends){host=pair||r?(seat=pair?pair.seat:r.seat)===0:host;if(seat==null)seat=host?0:1;surface.seat=seat;if(!pair&&(pair=newPair(r&&r.pair)))pair.set(face);}
-if(lean)line=env.DawnUILine.lineFor({env,o,L,ranked:leanRk,pair,post,said:()=> ownWords,at:()=>({ch,lob,seat,host,sess,dead,deckSeed,key,srv,shown:deckShown}),onLink:pair?pair.status:onSt,fault,hush:()=>{if(settle)settle.stop();if(surface.timer)surface.timer.stop();}});
+if(lean)line=env.DawnUILine.lineFor({env,o,L,ranked:leanRk,pair,post,said:()=> ownWords,asking:()=> !!tb&&tb.open(),at:()=>({ch,lob,seat,host,sess,dead,deckSeed,key,srv,shown:deckShown}),onLink:pair?pair.status:onSt,fault,hush:()=>{if(settle)settle.stop();if(surface.timer)surface.timer.stop();}});
 if(r&&(r.wire !==env.DawnWire.WIRE_V||(r.lob&&r.lob.v !==L.LOBBY_V)))throw old("the kept game is another version's");
 let said=null;
 if(leanRk){
@@ -484,7 +490,7 @@ ch.listen(pair?pair.route:onFrame);
 return surface;
 },
 dispose(){
-if(hands)hands.stop();
+if(hands)hands.stop();if(tb)tb.stop();
 if(handed||dead){dead=true;return;}
 dead=true;
 

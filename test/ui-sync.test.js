@@ -20,8 +20,8 @@ test("play.html loads index.html's data and engine scripts, same order (the on-d
   const idx = srcList(read("index.html")), later = laterList(read("play.html"));
   assert.ok(later.length >= 5, "the scan found the on-demand group");
   assert.deepStrictEqual(srcList(read("play.html")), idx.filter(f => !later.includes(f)));
-  /* engine/pipe.js, engine/heads.js and engine/pub.js are play.html's alone (test/wire.test.js HEADLESS): the second way to a friend's phone, the signed heads, the list of open tables */
-  assert.deepStrictEqual(later.filter(f => !/^engine\/(pipe|heads|pub)\.js$/.test(f)), idx.filter(f => later.includes(f)), "the on-demand group keeps index.html's order");
+  /* engine/pipe.js, engine/heads.js, engine/pub.js and engine/back.js are play.html's alone (test/wire.test.js HEADLESS): the second way to a friend's phone, the signed heads, the list of open tables, a move taken back */
+  assert.deepStrictEqual(later.filter(f => !/^engine\/(pipe|heads|pub|back)\.js$/.test(f)), idx.filter(f => later.includes(f)), "the on-demand group keeps index.html's order");
 });
 
 test("S3: no play.html module that runs before a networked table opens names the on-demand group at load", () => {

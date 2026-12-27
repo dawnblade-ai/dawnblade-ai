@@ -136,6 +136,7 @@ function Menu(p){
           ${!p.coach ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coachShown}/></button>`}
           ${root.DawnUILearn ? html`<button class="mrow" data-tap data-b="row-rules" onClick=${function(){ setView("rules"); }}><${Ico} n="book"/><span class="t">How to play<small>A turn, the signs, every keyword</small></span><${Ico} n="next"/></button>` : null}
           ${tipRows()}
+          ${p.session.takeback && p.session.takeback() ? html`<${root.DawnUITakeBack.Row} t=${p.session.takeback()} onClose=${p.onClose}/>` : null}
           ${judgeRow}
           ${p.again ? html`<button class="mrow" data-tap data-b="row-again" onClick=${p.again.back}><${Ico} n="back"/><span class="t">Back to the result<small>A second try is not kept in your record</small></span></button>` : html`<button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>`}` : null}
         ${table ? null : html`${tipRows()}${judgeRow}${p.onAbout ? html`<button class="mrow" data-tap data-b="row-about" onClick=${p.onAbout}><${Ico} n="heart"/><span class="t">About Dawnblade<small>What it is, and a link for a friend</small></span><${Ico} n="next"/></button>` : null}`}

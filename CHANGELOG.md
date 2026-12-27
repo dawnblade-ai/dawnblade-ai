@@ -1,3 +1,10 @@
+## v9.49 — Take it back
+
+- **Take back a move.** A new house rule for a table between friends. Tap the three dots, then **Take back my move**: the other phone reads which move it is and says yes or no. On a yes both boards stand where they stood before it, cards, life, resources and clock.
+- What has been seen cannot be unseen: once a card is drawn or shown, a deck has changed or chance has had its say, the move stays, and the menu says why.
+- The ready-made "First game" plays this way too, with open hands and no clock.
+- **The menu no longer claims the judge noticed a problem** at every table between two phones. There was none.
+
 ## v9.48 — Another round
 
 - **Another round with a friend, on the same link.** After a game between two phones both press Another round and the next one starts. The loser chooses who starts, each of you may bring another hero, and the page counts the evening: you 2, Viserai 1.

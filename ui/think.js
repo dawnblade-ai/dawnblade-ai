@@ -29,6 +29,7 @@ function watch(s, env, now){
   /* a networked table is dealt while the lobby is still open, so its first decision has no honest beginning */
   var skip = !!s.networked;
   s.onStep(function(e){
+    if(e.action && e.action.t === "back"){ clock = K.openClock(e.next); began = now(); hid = false; return; }   /* a move taken back (engine/back.js): the time before it stands */
     if(!clock) clock = K.openClock(e.prev);
     var was = clock.now;
     clock = K.step(clock, [e.seat, e.action], e.next);

@@ -94,11 +94,16 @@ function TableScreen(p){
      "who went first" read seat 0 as "you". Every engine seat they are handed goes through `rel` here, once. */
   const jot = step => { try { A.say(step, s.seat).forEach(l => { if(l.k !== "life" && l.k !== "again") log.current.push({head: l.head, sub: l.sub || ""}); }); } catch(e){} };
   const me = s && s.seat === 1 ? 1 : 0, rel = i => i == null ? null : i === me ? 0 : 1;
+  /* a move taken back (engine/back.js) takes its lines back too: what stood in the notepad and the log at each board is kept beside it */
+  const marks = useRef(null); if(!marks.current) marks.current = new Map();
+  const hearStep = x => { if(x.action && x.action.t === "back"){ const m = marks.current.get(x.next); if(m){ pad.current = m.pad; log.current = log.current.slice(0, m.n); } log.current.push({head: x.seat === me ? "You let them take a move back" : "Your move is taken back", sub: ""}); return; }
+    if(!marks.current.size) marks.current.set(x.prev, {pad: pad.current, n: log.current.length});
+    pad.current = Pad.record(pad.current, x, me); jot(x); if(s.takeback && s.takeback()) marks.current.set(x.next, {pad: pad.current, n: log.current.length}); };
   if(s && !pad.current){
     /* a game picked up part way (a save, a second try) has its notepad and its log written from its first turn */
     const was = s.past ? s.past() : [], g = was.length ? was[0].prev : s.state();
     pad.current = Pad.empty([g.sides[me].hp, g.sides[1 - me].hp]);
-    was.forEach(x => { pad.current = Pad.record(pad.current, x, me); jot(x); });
+    was.forEach(x => hearStep(x));
   }
   /* TRY IT AGAIN (W4, ui/again.js): `p.again` = {d: the choice (ui/again.js `choiceOf`), home: the finished game it came from}; `doors` (the file comes with
      Look back, after this table was drawn) lead to it, to the replay and back, at this table's own pace and policy */
@@ -112,10 +117,9 @@ function TableScreen(p){
     current = s; curPager = pager;
     if(s.kept && s.kept()) root.DawnUIFriend.mark(root, s.code());
     const off1 = s.onStep(step => {
-      pad.current = Pad.record(pad.current, step, me);
+      hearStep(step);
       /* J57: a single-player game saves itself after every accepted step (the session clears the slot once the game is over) */
       if(s.save) try { s.save(ctx); } catch(e){}
-      jot(step);
       if(ag) tr.current.step(step);
       bump();
     });
@@ -213,6 +217,7 @@ function TableScreen(p){
         : linkBad ? html`<${K.Waiting} v="quiet" title="Your connection dropped" busyLabel="Reconnecting" text="The table is holding your seat. What you do now waits on this phone and goes through the moment the table answers. If it does not come back, leave for now: your table is offered again from the title." leaveLabel="Leave for now" onLeave=${() => exit({screen: "f1"})}/>`
         : dropped && !live.over ? (s.kept && s.kept() ? html`<${root.DawnUIFriend.Gone} name=${names[1]} why=${s.stuck()} onLeave=${() => exit({screen: "f1"})}/>`
           : html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${() => exit({screen: "f1"})}/>`) : null}
+      ${s.takeback && s.takeback() && !live.over ? html`<${root.DawnUITakeBack.Ask} t=${s.takeback()} name=${names[1]}/>` : null}
       ${live.over ? html`<${K.Result} key="result" director=${root.DawnUIApp.director()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} heroes=${s.heroKeys ? [s.heroKeys[me], s.heroKeys[1 - me]] : null} how=${live.over.how} conceded=${conceded.current} clock=${clockLine} saved=${rec} back=${!!p.ended} beside=${ag ? ag.home.pad : null} fork=${ag ? ag.d.turn : null}
         cap=${ra ? [RD.score(ri, names[1]), RD.stand(ri, names[1])].filter(Boolean).join(" ") : null} alt=${ra ? {none: !ra.alt, ...(ra.alt || {}), onClick: () => ra.alt.id === "hero" ? setPicking(true) : s.pair().ask(false)} : null}
         rematchLabel=${ra ? ra.main : kind === "none" ? "New table" : asking ? "Asking " + names[1] + "…" : "Rematch"} rematchBusy=${ra ? ra.busy : !!asking}

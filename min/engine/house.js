@@ -38,7 +38,7 @@ const HEAD_MAX=10,BAN_MAX=64,HERO_RE= /^[a-z0-9]{1,32}$/;
 
 const VALUES={
 life:[0,10,30,40],headTo:[1,0],rope:["normal","off","slow","fast"],match:[15,0,10,25],
-rounds:[1,3],next:["any","loser","same"],open:[false,true],back:[false],
+rounds:[1,3],next:["any","loser","same"],open:[false,true],back:[false,true],
 boards:[true,false],first:["throw","host","guest","random"],heroes:["own","same","random"]
 };
 const KEYS=["life","head","headTo","rope","match","boards","first","heroes","ban","rounds","next","open","back"];

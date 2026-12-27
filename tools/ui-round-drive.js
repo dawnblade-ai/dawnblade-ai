@@ -3,6 +3,7 @@
      the rules    the host asks for a best of three and open hands; the friend reads both before sitting down
      open hands   the other player's cards stand where their backs did, at the size of the backs, and are the ones on the other phone; one tap opens them as a sheet a thumb can close
      game 1 → 2   one gives up; both results say who leads and who chooses; nobody can change heroes; both say yes and the loser is asked who starts, without a throw
+     a move back  the menu's row asks, the other phone is told which move; a no and a yes, and both boards stand where they stood, on a page loaded again as well
      between      the friend's page is loaded again while the result stands: the page between two games, with the score; a "Not yet" is taken back; and on to game 3
      game 3       the match is decided; the loser brings another hero; a new match starts from nothing on the same link
      leaving      one gets up: the other reads it, and its button is "New table"
@@ -27,10 +28,10 @@ async function run(browser, vp, web, R){
   const pair = X => X.page.evaluate(() => { const p = window.DawnUIApp.session().pair(); return { tag: p.tag(), info: p.info() }; });
   try {
     const A = await go(base + "?screen=doors&pace=0"); await A.tap("door-link"); await A.see("house-create"); await A.tap("rules-change"); await A.see("house-rules");
-    await A.tap("rule-rounds-3"); await A.tap("rule-open-on"); await A.shot("rules"); await A.tap("rules-use"); { const l = await A.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.some(x => /^Best of three/.test(x)) && l.some(x => /Both hands lie open/.test(x)), "the host reads what the table changes", l.join(" / ")); }
-    await A.tap("house-open"); await A.see("heroes"); await A.tap("tile-iyslander"); await A.tap("sit"); await A.see("waiting-phone"); ok(/Open hands · Best of three/.test(await A.text("rules-brief")), "and so does the wait", await A.text("rules-brief"));
+    await A.tap("rule-rounds-3"); await A.tap("rule-open-on"); await A.tap("rule-back-on"); await A.shot("rules"); await A.tap("rules-use"); { const l = await A.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.some(x => /^Best of three/.test(x)) && l.some(x => /Both hands lie open/.test(x)), "the host reads what the table changes", l.join(" / ")); }
+    await A.tap("house-open"); await A.see("heroes"); await A.tap("tile-iyslander"); await A.tap("sit"); await A.see("waiting-phone"); ok(/Open hands · Moves can be taken back · Best of three/.test(await A.text("rules-brief")), "and so does the wait", await A.text("rules-brief"));
     await A.page.waitForFunction(() => window.DawnRoom); await A.page.waitForTimeout(600); await A.tap("share"); const link = await A.page.evaluate(() => (window.__shared[0] || {}).url);
-    at = "sitting down"; const B = await go(link); await B.see("house-invite", 45000); { const l = await B.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.length === 3 && /Best of three/.test(l.join()) && /You see each other/.test(l.join()), "the friend reads it before sitting down", l.join(" / ")); }
+    at = "sitting down"; const B = await go(link); await B.see("house-invite", 45000); { const l = await B.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.length === 4 && /take a move back/.test(l.join()) && /Best of three/.test(l.join()) && /You see each other/.test(l.join()), "the friend reads it before sitting down", l.join(" / ")); }
     await B.tap("house-sit"); await B.see("heroes"); await B.tap("tile-viserai"); await B.tap("sit"); await Promise.all([A, B].map(X => X.see("pick-rock", 45000))); await A.tap("pick-rock"); await B.tap("pick-scissors"); await A.tap("pick-first"); await table(A, B);
 
     at = "open hands"; const hands = async () => { for(const [X, Y] of [[A, B], [B, A]]){
@@ -43,6 +44,20 @@ async function run(browser, vp, web, R){
     await A.shot("open-hand"); await A.tap("their-hand"); await A.see("pile-sheet"); await A.page.waitForTimeout(350); ok(/^Their hand$/i.test(await A.text("pile-title")) && /in hand/i.test(await A.text("pile-note")), "one tap opens it", await A.text("pile-note")); await A.shot("open-sheet"); await A.fits(b_("pile-sheet") + " h2," + b_("pile-done") + "," + b_("pile-note"), "the sheet fits");
     await A.page.locator(b_("pile-grid") + " .cd").first().click(); await A.see("inspect-card", 5000).then(() => ok(true, "")).catch(() => ok(false, "a card of it opens")); await A.shot("open-card"); await A.page.keyboard.press("Escape"); await A.page.waitForTimeout(300); if(await A.has("pile-done")) await A.tap("pile-done"); ok(!(await A.has("pile-sheet")), "and it closes");
     await LK.moves(A, B, 6); await hands();
+
+    at = "a move back"; {
+      const sig = X => X.page.evaluate(() => { const s = window.DawnUIApp.session(), g = s.state(); return JSON.stringify([s.session().hash(), g.turn, g.phase, g.sides.map(d => [d.hp, d.hand.length, d.deck.length, d.grave.length])]); }), can = X => X.page.evaluate(() => { const f = window.DawnUIApp.session().takeback().can(); return f.why ? null : f.to; });
+      const row = async X => { await X.tap("hub-left"); await X.see("menu-sheet"); await X.see("row-takeback"); };
+      /* somebody has a move worth asking back; what stood before it is known from both phones */
+      let X = null, Y = null; for(let i = 0; i < 40 && !X; i++){ for(const [P, Q] of [[A, B], [B, A]]) if(await can(P) != null){ X = P; Y = Q; break; } if(!X) await LK.moves(A, B, 1); }
+      ok(!!X, "a move may be asked back"); const was = await X.page.evaluate(() => { const s = window.DawnUIApp.session(), L = s.session().line(), g = L.pts[s.takeback().can().to].state; return JSON.stringify([g.turn, g.phase, g.sides.map(d => [d.hp, d.hand.length, d.deck.length, d.grave.length])]); }), said = X === A ? "Iyslander" : "Viserai", other = X === A ? "Viserai" : "Iyslander";
+      await row(X); await X.shot("back-row"); await X.fits(b_("row-takeback"), "the menu's row fits"); await X.tap("row-takeback"); await X.see("takeback-off"); await Y.see("takeback-yes"); await X.shot("back-asking"); await Y.shot("back-asked");
+      for(const P of [X, Y]) await P.fits(b_("takeback") + " h2," + b_("takeback") + " p," + b_("takeback") + " button", "the question fits"); ok(new RegExp("^" + said + " asks for a move back", "i").test(await Y.page.locator(b_("takeback") + " h2").innerText()), "the other phone is asked, by name"); ok(/^They (?!made a choice)/.test(await Y.text("takeback-line")), "and told which move", await Y.text("takeback-line"));
+      const c0 = await sig(X); await Y.page.waitForTimeout(700); await Y.tap("takeback-no"); await X.page.waitForFunction(n => new RegExp(n + " said no").test(document.body.innerText), other, { timeout: 5000 }).then(() => ok(true, "")).catch(() => ok(false, "a no is said")); ok(!(await X.has("takeback")) && await sig(X) === c0, "and nothing moved");
+      await row(X); await X.tap("row-takeback"); await Y.see("takeback-yes"); await Y.page.waitForTimeout(700); await Y.tap("takeback-yes"); await X.page.waitForFunction(() => /move is taken back/.test(document.body.innerText), null, { timeout: 8000 }).then(() => ok(true, "")).catch(() => ok(false, "a yes is said")); await LK.level(A, B);
+      { const s = [await sig(X), await sig(Y)].map(x => JSON.parse(x)); ok(s[0][0] === s[1][0] && JSON.stringify(s[0].slice(1)) === was, "both phones stand where they stood", JSON.stringify([s, was])); } await X.page.waitForTimeout(300); await X.shot("back-done"); ok(!(await X.has("takeback")) && !(await Y.has("takeback")), "the question is gone");
+      { const h = await sig(X); await Y.page.reload(); await Y.see("bout", 40000); await LK.level(A, B); ok(await sig(X) === h && await sig(Y) === h, "a page loaded again stands there too"); }
+      await LK.moves(A, B, 4); await hands(); }
 
     at = "game 1"; await quit(B, A, B); for(const X of [A, B]) await result(X);
     ok(/^You lead 1 to 0\./.test(await A.text("round")) && /^Iyslander leads 1 to 0\./.test(await B.text("round")), "both read the score", (await A.text("round")) + " / " + (await B.text("round"))); ok(/^Next game$/i.test(await A.text("rematch")) && !(await A.has("round-hero")) && !(await A.has("new")), "inside a match there is the next game, and no other hero", await A.text("rematch"));

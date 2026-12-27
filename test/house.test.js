@@ -135,7 +135,7 @@ test("a phone a version behind is told so on both sides, and nobody waits for ev
 
 /* ---- what a house rule earns ---- */
 test("a game by house rules is in the history and in no count, and the clock or the heroes change nothing", () => {
-  assert.deepEqual(ONE.filter(HS.houseRules).map(r => HS.notStandard(r)[0]).sort(), ["head", "head", "head", "head", "life", "life", "life", "open"], "open hands are practice too (B6c)");
+  assert.deepEqual(ONE.filter(HS.houseRules).map(r => HS.notStandard(r)[0]).sort(), ["back", "head", "head", "head", "head", "life", "life", "life", "open"], "open hands and moves taken back are practice too (B6c)");
   const h = D.HEROES, st0 = CC.empty("d"), g = (id, house) => ({id, at: 1000, kind: "friend", me: "kayo", foe: "dash", level: null, result: "w", how: "life", turns: 3, life: [1, 0], first: 1, seed: null, rating: null, dv: "", ...(house ? {house: 1} : {})});
   const a = CC.record(st0, g("a", true), h), b = CC.record(st0, g("b", false), h);
   assert.equal(a.store.games.length, 1); assert.equal(a.store.games[0].house, 1); assert.deepEqual(a.events, []); assert.deepEqual(a.store.marks, st0.marks, "no mark moved"); assert.ok(b.events.length > 0 && b.store.marks.best.fastWin, "a game by the printed life earns what it did");
@@ -152,6 +152,6 @@ test("every rule is said to both players, what is not Standard first, and each s
   assert.equal(say({head: 5}, 1, "head"), "You start with 5 more life."); assert.equal(say({head: 5}, 0, "head"), "Your friend starts with 5 more life."); assert.equal(say({first: "guest"}, 1, "first"), "You go first."); assert.equal(say({first: "guest"}, 0, "first"), "Your friend goes first.");
   assert.equal(say({heroes: "same"}, 1, "heroes"), "You both play Kayo."); assert.match(say({ban: ["kayo", "dash"]}, 1, "ban"), /Not allowed: .+ and .+\./); assert.match(say({rope: "off"}, 1, "time"), /^15 minutes each .*no limit on one turn/); assert.equal(say({rope: "off", match: 0}, 1, "time"), "No clock. Take all the time you need.");
   assert.match(say({rounds: 3}, 0, "rounds"), /^Best of three/); assert.match(say({next: "loser"}, 1, "next"), /only the loser/); assert.match(say({open: true}, 1, "open"), /both hands lie open/i); assert.equal(HU.lines(mk(), 0).some(x => x.k === "open" || x.k === "next"), false);
-  assert.equal(HS.readRules({...mk(), back: true}), null, "a move taken back is not built: a table that asks for it is refused, not played without it");
+  assert.match(say({back: true}, 1, "back"), /take a move back, until a card is drawn or shown/); assert.equal(HS.readRules({...mk(), back: 1}), null);
   assert.deepEqual(HU.brief(mk({life: 10, rope: "fast"}), 1), ["10 life", "Fast turns"]); assert.equal(HU.SETS.length, 4); assert.equal(new Set(HU.SETS.map(s => JSON.stringify(s.rules))).size, 4);
 });

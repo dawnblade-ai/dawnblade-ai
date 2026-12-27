@@ -29,6 +29,7 @@ if(d&&d.addEventListener)d.addEventListener("visibilitychange",function(){if(d.h
 
 var skip=!!s.networked;
 s.onStep(function(e){
+if(e.action&&e.action.t==="back"){clock=K.openClock(e.next);began=now();hid=false;return;}
 if(!clock)clock=K.openClock(e.prev);
 var was=clock.now;
 clock=K.step(clock,[e.seat,e.action],e.next);

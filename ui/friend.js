@@ -39,7 +39,7 @@ function keeper(env, head){
     if(top == null) top = JSON.stringify(Object.assign({v: V}, head)).slice(0, -1);
     if(k.log.length < n){ n = 0; text = ""; }
     for(; n < k.log.length; n++) text += (n ? "," : "") + JSON.stringify(k.log[n]);
-    try { (env || root).localStorage.setItem(KEY, top + ',"at":' + Date.now() + ',"net":{"log":[' + text + '],"out":' + JSON.stringify(k.out) + ',"next":' + k.next + ',"began":' + JSON.stringify(k.began || null) + ',"head":' + JSON.stringify(k.head || null) + "}}"); return true; } catch(e){ return false; }
+    try { (env || root).localStorage.setItem(KEY, top + ',"at":' + Date.now() + ',"net":{"log":[' + text + '],"out":' + JSON.stringify(k.out) + ',"next":' + k.next + ',"began":' + JSON.stringify(k.began || null) + ',"head":' + JSON.stringify(k.head || null) + (k.asked && k.asked.length ? ',"asked":' + JSON.stringify(k.asked) : "") + "}}"); return true; } catch(e){ return false; }
   };
 }
 /* A PAIR BETWEEN TWO GAMES (B6c, ui/round.js): no game, only who they are to each other, for an hour; the line's secrets are in it as in a kept game's lobby */

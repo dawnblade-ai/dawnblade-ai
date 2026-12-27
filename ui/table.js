@@ -254,7 +254,10 @@ function Live(p){
     /* the medallion at rest: the pose and the face the state says (yours at 0/360, theirs at 180), whichever beat just ended */
     r.restMedal = () => { const md = root.document.querySelector('[data-b="medal"]'); if(!md || md.getAnimations().length) return;
       md.style.transform = r.medalMine ? "" : "rotateY(180deg)"; md.setAttribute("data-rest", r.medalMine ? "you" : "opp"); };
+    /* the game stands somewhere else now (a replay's jump, a move taken back): what was still being told belongs to a moment that is gone */
+    r.afresh = () => { if(r.dir) r.dir.tapThrough(); const q = r.api.current && r.api.current.pile; if(q) q.clear(); r.holds = [[], []]; r.held = held(me); };
     r.hear = step => {
+      if(step.action && step.action.t === "back"){ r.afresh(); r.last = {act: null, atk: null}; return bump(); }
       const AV = root.DawnUIAnnounce; if(!AV || !r.api.current) return;
       const ds = AV.beatsFor(step, me, {names});
       if(r.held.hear(ds)) bump();
@@ -267,8 +270,7 @@ function Live(p){
     r.sub = s.onStep(step => { if(r.api.current) r.hear(step); else r.buffer.push(step); });
     /* THE STORY IS TOLD (V5, ui/coach.js): the Coach speaks and the notices step back only when no beat is playing */
     if(CO.restOf && r.dir && r.dir.idle) r.rest = CO.restOf({idle: r.dir.idle, depth: r.dir.depth, onChange: () => bump()});
-    /* a replay jumps: what was still being told, or waiting to land, belongs to a moment that is no longer here */
-    if(s.onJump) s.onJump(steps => { if(r.dir) r.dir.tapThrough(); const q = r.api.current && r.api.current.pile; if(q) q.clear(); r.holds = [[], []]; r.held = held(me); r.last = W.last(steps, names); });
+    if(s.onJump) s.onJump(steps => { r.afresh(); r.last = W.last(steps, names); });
     /* THE LINGER: a local AI's next move waits while the director still has beats to play (ui/session.js holdWhile) */
     if(s.holdWhile) s.holdWhile(() => !!(r.dir && r.dir.depth && r.dir.depth() > 0));
   }
@@ -288,6 +290,8 @@ function Live(p){
   useEffect(() => s.timer ? s.timer.onSay(x => setUi(u => ({...u, note: x.text, ...(x.kind === "default" ? {sel: null, ref: null} : {})}))) : undefined, [s]);
   /* both hands lie open (B6c): said once, after the clock has had its word; not to a player who found it already */
   useEffect(() => { const R = s.rules && s.rules(), O = root.DawnUIOpenHand; if(!R || !R.open || !O || s.resumed) return; const t = setTimeout(() => setUi(u => u.pile || u.note ? u : {...u, note: O.TELL}), s.timer ? 6800 : 900); return () => clearTimeout(t); }, [s]);
+  /* a move asked back (ui/takeback.js): how it ended is said on the table, and nothing stays picked from before */
+  useEffect(() => { const t = s.takeback && s.takeback(); return t ? t.on(() => { const x = t.state(); if(!x || !x.said) return; t.heard(); setUi(u => ({...u, note: root.DawnUITakeBack.SAID[x.said](heroName(s.names[1 - me])), sel: null, ref: null, ...(/done|gave/.test(x.said) ? {pile: null, insp: null, tgt: null, order: null, route: null, porder: null} : {})})); }) : undefined; }, [s]);
   /* QUICK PAY IS FOUND (J131, J182: asked twice after it shipped): the first time the table plays a card by itself it says so, once per device.
      Not under a tutorial tip: the mark is kept for the next one, so the line is never spent unseen. */
   const sayQuickPay = () => { const F = root.DawnUIFlow; if(!F || !F.store || F.store(F.K_PAY_SAID) === "1" || root.document.querySelector('[data-b="tip"]')) return;

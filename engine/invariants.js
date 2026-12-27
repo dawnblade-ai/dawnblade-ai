@@ -147,7 +147,9 @@ function check(game){
 
   if(sides.length === 2){
     const k0 = Object.keys(sides[0]).sort(), k1 = Object.keys(sides[1]).sort();
-    const only = (a, b) => a.filter(x => b.indexOf(x) < 0);
+    /* what one phone knows of its own side alone (view.js), on a view: not a side of another shape */
+    const mine = game.viewSeat != null ? ["_unordered", "unseen", "unseenGear"] : [];
+    const only = (a, b) => a.filter(x => b.indexOf(x) < 0 && mine.indexOf(x) < 0);
     const l = only(k0, k1), r = only(k1, k0);
     if(l.length || r.length)
       err("SIDES-ASYMMETRIC",
