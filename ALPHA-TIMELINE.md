@@ -434,8 +434,8 @@ options as we can think of including draft and tournament." Then: "add this to t
 |---|---|---|---|
 | B6a ✅ v9.45 | one rule sheet for a table, agreed in the lobby and kept in the record | a friends' table by its own rules | opus · high |
 | B6b ✅ v9.46 | the two doors; the Pub's Create and Join (the list is built and closed: `window.PUB.on`); waiting never stops play | one person online has a good evening | opus · high |
-| B6c | another round between two phones: best of 3, winner stays, open hands, take back a move | an evening, not one game | opus · high |
-| LB | look-back over B1 to B6 | | opus · medium |
+| B6c ✅ v9.49 | another round between two phones: best of 3, winner stays, open hands, take back a move | an evening, not one game | opus · high |
+| LB | look-back over B1 to B6 | one look, one set of words | opus · high (budget has room) |
 | B7 + B8 | the draft, its board, practice draft; Draft joins Create | a draft with friends, or alone | opus · high, then medium |
 | B9 | seasons; Ranked becomes the draft | the Ranked door is whole | opus · high |
 | B10 + B11 | tournaments of 4 and 8 behind both doors | the shape is whole | opus · high, then medium |
@@ -509,6 +509,7 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-26 (CEO, planning thread, design only, no release): PART 10, after the game. CEO defaults, the user may overrule: the Review leaves the tutorial too; five stats, both sides; their hand is hidden in a replay until you switch it on; the last 30 games are kept; recommended boards stay. NOW: A1, before the ranked clock.
 
 2026-12-26 (CEO, the same planning thread, design only): PART 11, Ranked and Pub. CEO defaults, the user may overrule: Ranked has no options; games with changed life, a head start or open hands go in the history and earn nothing; every rule that is not Standard is shown before you sit down; a friend's link is a Pub table only the link opens; watching a game comes last. B4c takes the place of B4b, which shipped in v9.32.
+2026-12-27 (CEO, B6c ✅ v9.48 + v9.49, one deploy): another round, best of three, open hands, a move taken back. CEO defaults, the user may overrule: the loser chooses who starts (the tournament rules' own habit); a hero stays for the whole match; a table waits an hour between two games; open hands and moves back are practice and count toward nothing; a move cannot come back once a card was drawn or shown, a deck changed or chance was asked. Next: LB, then the draft.
 
 2026-12-26 (CEO, B4b ✅ v9.32): a ranked table plays to the clock. Both players see both ropes and both 15 minutes; a move after the time is refused by both phones and by the server; when a phone goes quiet a card says the judge is timing it. Not open to the public. CEO defaults, the user may overrule: the clock cannot be switched off at a ranked table; the pictures run on the player's own time, two seconds free, cut short after four.
 
