@@ -269,6 +269,26 @@ at once and your table comes off the list.
 - **Practice draft:** the same board against the computer, then the game. The computer bans and picks from `MATCHUPS.md`'s table. It is also
   how the board is tested.
 
+**B7 on paper (2026-12-27; nothing built yet).** Two halves, one release each: (a) `engine/draft.js`, pure, with its drills and a computer that drafts; (b) the lobby and two phones. The board is B8.
+- **The state** is one list and two small records: `{first, turn, log: [{seat, k: "ban" | "pick", h, auto?}], choice: [seal, seal], open: [hero, hero]}`. Whose step it is and what may be done are READ from the
+  list's length, never stored, as `lobby.stepOf` does. The ten steps are one table: ban ban ban ban, pick pick pick pick pick pick, the seats taking turns from `first`.
+- **The words:** `{t: "draft", n, seat, k, h, auto?}`, where `n` is the list's length when it was said. The same `n` again is a duplicate, a later one is refused, so the reducer keeps the lobby's promise:
+  a replay changes nothing. `h: null` is a ban let go; a pick is never null.
+- **What may be picked:** a hero nobody banned and this seat does not hold. A hero the other seat holds may be picked once a seat (the one mirror). What may be banned: anything open. **With all 17: 4 bans leave 13,
+  and six picks never run dry**; a drill asserts it for the smallest pool a rule sheet allows (`ban` on the sheet takes heroes away first), and a sheet that leaves fewer than 8 cannot hold a draft.
+- **The flip.** Nobody throws (RULING, user, 2026-12-03: rock, paper, scissors is retired there). The seal and opening the lobby already makes for `first: "random"` name the winner. The winner takes ONE of four
+  things: draft first, draft second, start the game, or play second; the other player chooses in the pair that is left. 15 seconds; silence takes "draft first", then "play second" (**CEO**).
+- **The secret choice:** sealed like a throw (`SHA.makeCommit` over seat and hero), opened when both seals are in. Then `heroes` and `first` are set in one move, and the lobby goes on at `board` as it does today.
+- **Out of time** is said by the phone whose time it was, as in a game: the ordinary word with `auto: 1`. "The one you play most" is only known to that phone, so the other one checks that the pick is legal and no
+  more. A phone that says nothing at all is not a default but a silence: 45 s and "X is not answering. You may leave" (v9.50) until the judge can time it.
+- **The hole to close in (b).** The server first hears of a game at `commit`, which comes after the sideboards. "Walking out of a draft is a loss from the first ban on" needs it to hear sooner: both phones sign the
+  draft's log by the heads of `engine/heads.js` from the first ban, and `commit` splits in two, the keys before the draft and the decks after. The same step gives a ranked throw its missing clock.
+- **The computer drafts** from one small table made by `tools/matchups.js` (17 by 17 win rates, about 1 KB, generated, on demand). A ban takes the best open answer to what the foe would like to hold; a pick
+  adds the hero with the best WORST matchup against what the foe holds; the secret choice is the best answer to the foe's three, mixed over the top two by the seeded rng so that it cannot be read. No card text.
+- **Drills:** every order of the ten words replayed twice lands in one state; a hero banned, held, or a second mirror is refused; no path runs dry; both phones' states are equal from either seat; a
+  thousand computer drafts with 0 refusals; a choice opened early, late, or not matching its seal is refused in words.
+- **On the rule sheet** a draft is `heroes: "draft"`, a fourth value beside own, same and random, so the Pub's Create gets it for nothing (LOBBY_V and the sheet's version move once).
+
 ### 4.4 Seasons
 
 - **A calendar quarter** (**CEO**). Shorter and a small crowd never fills it.
