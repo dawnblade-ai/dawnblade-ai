@@ -49,10 +49,12 @@ async function table(tune, more){
   await wait(5); return t;
 }
 test("a knock, a bell, a yes: both hold the same line, and the channel saw none of it", async () => {
-  const t = await table(), g = t.guest("Cy"); assert.ok(await until(() => t.host.ring())); assert.equal(t.host.ring().name, "Cy"); assert.ok(await until(() => g.got.length)); assert.ok(g.got[0][1] <= T.ask && g.got[0][1] > 0);
-  const line = t.host.answer(true); assert.equal(line.name, "Cy"); assert.equal(t.host.answer(true), null, "answered once"); await wait(60); assert.equal(g.yes, undefined, "nobody is sent to a room that is not open yet"); assert.equal(g.no, undefined);
+  const t = await table(), g = t.guest("Marisol Vega"); assert.ok(await until(() => t.host.ring())); assert.equal(t.host.ring().name, "Marisol Vega"); assert.ok(await until(() => g.got.length)); assert.ok(g.got[0][1] <= T.ask && g.got[0][1] > 0);
+  const line = t.host.answer(true); assert.equal(line.name, "Marisol Vega"); assert.equal(t.host.answer(true), null, "answered once"); await wait(60); assert.equal(g.yes, undefined, "nobody is sent to a room that is not open yet"); assert.equal(g.no, undefined);
   t.host.ready(); assert.ok(await until(() => g.yes)); assert.deepEqual(g.yes, {key: line.key, code: line.code});
-  const heard = JSON.stringify(t.bus.log); assert.ok(!heard.includes(line.key) && !heard.includes(line.code) && !/"t":|Cy|knock/.test(heard)); t.host.close();
+  /* by its fields, and by words sealed text cannot spell by chance (a two-letter name did, on GitHub, v9.47) */
+  const said = t.bus.log.map(e => JSON.parse(e.s)), heard = JSON.stringify(said); assert.ok(said.length > 2); said.forEach(m => { assert.deepEqual(Object.keys(m).sort(), ["f", "i", "k", "v", "x"]); assert.ok(!Object.values(m).includes(line.code)); });
+  assert.ok(!heard.includes(line.key) && !/Marisol|"t":|"knock"/.test(heard)); t.host.close();
 });
 test("no is said, and the table is closed; nobody there is a no in time", async () => {
   const t = await table(), g = t.guest("Cy"); await until(() => t.host.ring()); t.host.answer(false); assert.ok(await until(() => g.no)); assert.equal(g.no, "no"); assert.ok(t.host.over()); assert.equal(t.ends, 1);
