@@ -102,7 +102,8 @@ test("words lost while the decks are being dealt, and one phone already playing:
   let half = 0;   /* in each table everything from the k-th word after the choice is lost, then the line itself */
   await Promise.all([..."23456789ABCDEFGHJKMNP"].map(async (c, k) => { const {Peer, A, B} = await open2("DRG" + c); let sent = -1; Object.defineProperty(Peer, "asleep", {get: () => sent >= 0 && sent++ >= k}); try {
     while([A, B].every(X => X.s.draft().log.length < 12)) await one(A, B); await until(() => A.s.awaiting() === "draft" && B.s.awaiting() === "draft", "choose"); sent = 0; for(const X of [A, B]) X.s.draftSay(DR.holds(X.s.draft(), X.s.seat)[0]);
-    await wait(60); for(const [X, Y] of [[A, B], [B, A]]) if(X.s.session() && !Y.s.session()){ half++; if(X.s.holder() === X.s.seat) X.s.submit(SP.act(X.s.state(), X.s.seat, {search: false})); }
+    for(let i = 0; i < 75 && !A.s.session() && !B.s.session(); i++) await wait(20);   /* until one is dealt in; at some k nobody ever is */
+    for(const [X, Y] of [[A, B], [B, A]]) if(X.s.session() && !Y.s.session()){ half++; if(X.s.holder() === X.s.seat) X.s.submit(SP.act(X.s.state(), X.s.seat, {search: false})); }
     sent = -1; Peer.cut(); await playing(A, B); clean(A, B); } finally { A.s.dispose(); B.s.dispose(); } }));
   assert.ok(half > 0, "one was dealt in before the other");
 });
