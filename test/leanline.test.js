@@ -111,7 +111,9 @@ test("a page that comes back with moves missing is given them before it may play
   const T = await ranked("lost", {judge: {TOTAL: 60000}}), {A, B} = T;
   try {
     for(const p of [A, B]){
-      await T.play(7); await T.turnOf(p.s.seat); const old = p.m.get(FR.keyOf(true)); assert.ok(T.step(p)); await until(T.level, "played"); const seq = A.s.session().seq(), hash = A.s.session().hash();
+      await T.play(7); await T.turnOf(p.s.seat); const old = p.m.get(FR.keyOf(true)); assert.ok(T.step(p)); const o = p === A ? B : A;
+      /* signed for, as below: a move nobody signed may be taken back (net.js `returned`), and a busy machine closed the page before the signature had crossed */
+      await until(() => T.level() && (o.s.session().proof().head || {}).n === o.s.session().seq(), "played, and signed for"); const seq = A.s.session().seq(), hash = A.s.session().hash();
       p.s.dispose(); p.m.set(FR.keyOf(true), old); await p.open(true); assert.ok(p.s.session().seq() < seq, "the phone's last write was lost");
       await until(T.lined, () => "caught up: " + T.say()); assert.deepEqual([p.s.session().seq(), p.s.session().hash()], [seq, hash]);
     }

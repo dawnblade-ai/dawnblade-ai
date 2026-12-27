@@ -15740,3 +15740,4 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A sheet nobody could play is a fault, not a wait.** All heroes forbidden is a legal spelling; the lobby would have waited for ever.
 - **What earns nothing is decided in one word (`house`) and read by every count.** The history keeps it; tallies, hero counts, runs, bests and the fold leave it out. Adding a count means asking for it.
 - **`read`, `make`, `same`, `changes` are nobody's names in this repo:** the page is one global scope, and a drill refuses a ui file that declares a name an engine file exports. Give an engine export its subject (`readRules`).
+- **A drill that fails one time in two on a busy machine may be right.** `leanline`'s "moves missing" did, on the released code too: it closed a page before the other phone held the signature, and a move nobody signed may be taken back (`net.js` `returned`), by design. Read the events of a failing run before calling it load.
