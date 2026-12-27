@@ -420,42 +420,45 @@
   "gravy": {
    "blaze.1st": {
     "gear": [
+     "Nullrune Gloves",
      "Nullrune Robe",
      "Scuttle Toes"
     ],
     "cut": [],
     "steady": [
-     30,
+     29,
      42,
      48
     ],
     "sharp": [
-     21,
+     16,
      32,
      48
     ],
-    "z": 3.8
+    "z": 4.8
    },
    "blaze.2nd": {
     "gear": [
+     "Nullrune Gloves",
      "Nullrune Robe",
      "Scuttle Toes"
     ],
     "cut": [],
     "steady": [
-     31,
+     29,
      40,
      48
     ],
     "sharp": [
-     18,
+     19,
      28,
      48
     ],
-    "z": 2.9
+    "z": 3.1
    },
    "iyslander.2nd": {
     "gear": [
+     "Nullrune Gloves",
      "Nullrune Robe",
      "Scuttle Toes"
     ],
@@ -466,11 +469,45 @@
      48
     ],
     "sharp": [
-     13,
+     14,
      16,
      48
     ],
-    "z": 2.7
+    "z": 2.6
+   },
+   "viserai.1st": {
+    "gear": [
+     "Nullrune Gloves"
+    ],
+    "cut": [],
+    "steady": [
+     17,
+     24,
+     48
+    ],
+    "sharp": [
+     4,
+     8,
+     48
+    ],
+    "z": 2.8
+   },
+   "viseraibw.2nd": {
+    "gear": [
+     "Nullrune Gloves"
+    ],
+    "cut": [],
+    "steady": [
+     28,
+     32,
+     48
+    ],
+    "sharp": [
+     12,
+     20,
+     48
+    ],
+    "z": 2.6
    }
   },
   "iyslander": {
