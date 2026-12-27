@@ -470,7 +470,7 @@ async function rankedClock(page, W_, vp, engine, x){
   want(![...r.lives].some(b => [r.my, r.their].some(m => over(b, { ...m, t: m.t + 3 }))), "the minutes cover no life and no name: " + JSON.stringify([r.my, r.their, r.lives]));
   const seq = await page.evaluate(() => window.DawnUIApp.session().session().seq()); wd.deps.judge = { TOTAL: 9000 }; { const t0 = wd.deps.now(), r0 = Date.now(); wd.deps.now = () => t0 + Date.now() - r0; }
   await page.evaluate(() => { window.__guest.dispose(); }); await page.waitForTimeout(3600); r = await read(); await shot("away");
-  want(!r.wait && !!r.bench && /line to .* is down/i.test(r.benchT) && inside(r.bench, r) && !r.press.some(b => over(b, r.bench)) && !r.lives.some(b => over(b, r.bench)), "a dead line leaves the table where it is and says so: " + JSON.stringify([r.benchT, r.bench, r.wait]));
+  want(!r.wait && !!r.bench && /no connection to /i.test(r.benchT) && inside(r.bench, r) && !r.press.some(b => over(b, r.bench)) && !r.lives.some(b => over(b, r.bench)), "a dead line leaves the table where it is and says so: " + JSON.stringify([r.benchT, r.bench, r.wait]));
   const calls = () => wd.posts.filter(p => (p.op || (p.env && p.env.op)) === "call").length; want(calls() === 0, "and calls nobody while their rope burns (" + calls() + ")");
   await skip(120); await page.waitForFunction(() => /timing/i.test((document.querySelector('[data-b="bench"]') || {}).textContent || ""), null, { timeout: 9000 }).catch(() => {}); r = await read(); await shot("judge");
   want(/gone quiet.*timing.*you win this game.*\d:\d\d$/i.test(r.benchT || "") && inside(r.bench, r) && !r.press.some(b => over(b, r.bench)), "the judge is timing them, in words: " + JSON.stringify([r.benchT, r.bench]));
