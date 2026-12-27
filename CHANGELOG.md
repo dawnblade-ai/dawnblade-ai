@@ -6,6 +6,7 @@
 - **Your friend may come and go before the game starts.** The table used to close when they closed the page. Now it stands, and the same link brings them back.
 - A game with another starting life or a head start goes in your history as "House rules" and counts toward nothing else. The clock, the heroes and who starts change nothing about what a game is worth.
 - In a game with a friend the seating page no longer offers to change a hero that is already sealed.
+- On the narrowest phones (320 wide) your weapon shows its edge beside a full hand, so you can see there is more to the right. Found by Gemini (J312).
 - Both phones must have this version. A game with a friend that was kept from v9.44 cannot be picked up again.
 
 ## v9.44 — The attack stays on the table

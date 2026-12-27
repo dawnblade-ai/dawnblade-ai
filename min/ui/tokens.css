@@ -258,7 +258,9 @@ linear-gradient(to bottom,#0C1012,var(--tray));
 --gut: 6px;
 --bout-portrait: 30px;--bout-bar-w: 62px;--bout-life-w: 32px;--bout-medal-w: 38px;--bout-medal-h: 42px;--bout-overlap: 6px;
 --t-life: 800 26px/26px var(--f-display);
+--cw-hand: 67px;--ch-hand: 94px;--gap-card: 5px;
 }
+.pctr{padding-inline: 2px;letter-spacing: 0}
 }
 
 
