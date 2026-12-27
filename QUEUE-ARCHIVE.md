@@ -1,3 +1,35 @@
+## HANDOFF 226 (done: the draft at a friends' table, v9.56; six reports, v9.57)
+
+**MODEL: opus · EFFORT: high · NOW: B7b, first half: THE DRAFT AT A FRIENDS' TABLE (brief 2 below). THEN, in its own thread, B7c, the server's half (brief 3; opus · high).**
+- **The order (CEO):** B7b (the lobby, two phones, a plain board) → B7c (ranked: the server hears of a game before the draft) → B8, its real board and the practice draft (ALPHA-TIMELINE PART 11). RULING (user, 2026-12-26): no coaching beyond the tutorial; after a game the player gets facts and tools, never a verdict.
+- **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list; if another "CEO handoff and relay" is running, tell the user and touch nothing shared.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public: that waits for a word of theirs.
+- **THE CLOCK (RULING, user, 2026-12-27): "Time zone for everything should be New Zealand to try to please lss".** `engine/nz.js`: every day, night and (B9) season. A game's own time in the player's list stays their phone's (CEO default, user may overrule).
+- **OPEN QUESTION to the user, no answer yet:** their message of 2026-12-27 ends in the middle, "Make sure the": what should be made sure?
+- **First, the inbox:** `node tools/reports.js --status new`. A person's report goes before this brief.
+- **Room left** of 61,440 bytes a file: `ui/table.css` 0.8 KB, `ui/table.js` 1.9 KB (**split before it grows**), `ui/flow.js` 1.7 KB (**the draft's board is its own file, on demand with the "net" group**), `ui/app.js` 1.9 KB. `CLAUDE.md` is 18.4 KB against its own guide of 16: shorten a line when you add one.
+- **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
+
+**1. v9.54 and v9.55 ✅ LIVE, server version 650.** Reference: LESSONS "v9.54" and "v9.55", the headers of `engine/nz.js` and `laSurest` in `engine/sparring.js`.
+- **New Zealand time:** today's challenge changes at midnight there; table night is Saturday 7 pm there, the reader's own time beside it.
+- **Sharp takes the surest win** (J355, J357): the lines that win on the first deal are asked on three more. At 64 forks it wins this turn on 78 of 100 fresh deals against 58; over whole games neutral. J355's named line never runs (`KEEPAP_SEATS` is empty). `SPXLA_WIN=0` is the old way.
+- **J358 measured and left:** at one life the block of a hit that is already stopped is worth it (without it 2 up, 5 down). The numbers stand beside `LETHAL_REACH`.
+- **J360, J363, J366:** the sheets are dialogs (`dlg` in `ui/menu.js`), lie clear of a computer's lower edge, and an open pile hides "is thinking".
+- **v9.55 (J368, J369, Gemini PRO on v9.53, both real, the first with the right line of code):** two take-backs asked in the same breath waited for each other for ever; the host's question stands now, the guest's is let be. **The same trap waits in the draft:** whatever both phones may start needs a rule for the crossing. A password nobody can see is none on the host's page too.
+- **Gate (v9.55):** 6084 tests, 6079 pass, 0 fail, 5 skipped; scenes 179; fairness clean; 816 games with 0 refusals, 0 violations, 0 stalls; chaos clean; drives pub 412, round 315; on v9.54 also learn, result, safe, rope, flow, desktop, circuit, early. livecheck passes. The playtest workflow passed v9.54 (J370); its verdict on v9.55 comes to the inbox.
+- **The matchup table was not run again:** the change moves 74 of 2,176 seat-games and no hero by more than 2.
+
+**2. NOW, B7b (opus · high): A DRAFT AT A FRIENDS' TABLE.** Paper: `docs/MULTIPLAYER.md` 4.3 ("B7a as built", its line "For B7b", and "B7 on paper"); `engine/draft.js` is done and pure. No server in this step.
+- **The sheet:** `heroes: "draft"`, a fourth value in `engine/house.js` `VALUES`. `readRules` refuses a draft whose `ban` leaves fewer than `MIN_POOL` (9) of the page's heroes: house.js does not know the heroes, so the count is asked where both are known (the lobby's hello, `ui/house.js` when choosing) and said in words. A draft says who starts by itself: `first` must be "throw", one spelling. `rounds: 3` with a draft: refuse for now, say so.
+- **The lobby** (`engine/lobby.js`): a new step "draft" between hello and board. No hero message: `heroes` and `first` are set in one move from `DR.result`. Who won the flip: the seal and opening of `first: "random"` (nobody throws; `ui/session.js` chooses the throws). `stepOf` reads "hero" first today: at a draft the order is throw, draft, board. **The lobby's promise is that words commute; a draft's do not**: a word before its turn is refused and not kept, so the surface keeps the other's early words, or each phone says again what was not answered on every new line. Pick one and drill it with lost, doubled and swapped words.
+- `LOBBY_V` 8 → 9, `RECORD_V` 4 → 5 only if the record's shape moves (it carries `rules`, `heroes`, `first`; the draft's log is worth keeping in it for B7c).
+- **The surface:** `ui/nettable.js` `step()` (about line 100 to 170) answers each lobby step; `lobby()` :176, `wearing()` :186. The hero is chosen BEFORE the line today (`ui/flow.js`, the pick screen; `ui/app.js`): at a draft table the guest goes from the rules to the draft, as "random" does.
+- **The board is plain here:** a list on the select screen's tiles, hold to act, the ten marks, 30 s a word with `defaultFor` said by the phone whose time it was (`auto: 1`), 15 s for a call. B8 draws it (mock `docs/crescendo/mockups/mp-3-draft.html`).
+- **Every way it can end** needs its row under "How a table ends" and a scenario in `tools/ui-ends-drive.js`: gone in the middle of a draft is the case.
+- **Done when:** a new `tools/ui-draft-drive.js` plays a whole draft on two real pages (a page loaded again in the middle of it too) and the game is dealt with the heroes and the first player `result` says; the Pub's Create offers it.
+
+**3. THEN, B7c (opus · high, its own thread): THE SERVER HEARS OF A RANKED GAME BEFORE THE DRAFT.** `server/referee.js` `opCommit` (:1192) takes keys, decks and heroes in one write-once word, after the sideboards. Split it: keys at the table's start, heroes and decks after. Both phones sign the draft's log by the heads of `engine/heads.js`; `engine/court.js` can then time a phone that stops in a throw or a draft. It also closes "a player who is there but never throws".
+
 ## HANDOFF 225 (done: the surest win and New Zealand time, v9.54)
 
 **MODEL: opus · EFFORT: high · NOW: J355, J357, J358, SHARP WALKS PAST A WIN (brief 2 below). THEN, in its own thread, B7b, the draft between two phones (brief 3; opus · high).**
