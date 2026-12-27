@@ -12,6 +12,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIShelf=factory(root);
@@ -119,9 +120,9 @@ var doors=AG.doors(p.onExit,p.pace),wrap=function(x){return html`<div class="scr
 if(!look)return wrap(html`<p class="lk-p" role="status" style="padding:24px 16px">Opening the game…</p><div class="foot"><${K.Thumb} onBack=${p.onClose}/></div>`);
 if(look.gone)return wrap(html`<div class="failbox"><b>This game could not be opened.</b><p data-b="shelf-gone">What was kept of it on this phone cannot be read. Its line in your list of games stays.</p><button class="btn" data-tap data-b="shelf-back" aria-label="Back" onClick=${p.onClose}>Back</button></div>`);
 var home=function(){return Object.assign({},look,{tries:look.tries||{}});};
-return wrap(html`<${root.DawnUILook.Sheet} rec=${look.rec} foe=${look.foe} res=${look.res} at=${look.at} turn=${look.turn} tab=${look.tab} tries=${look.tries} old=${look.old} closeLabel="Back" onClose=${p.onClose}
+return wrap(html`<${root.DawnUILook.Sheet} rec=${look.rec} foe=${look.foe} steady=${look.steady} res=${look.res} at=${look.at} turn=${look.turn} tab=${look.tab} tries=${look.tries} old=${look.old} closeLabel="Back" onClose=${p.onClose}
     onTry=${look.old?null:function(d){doors.again(home(),d);}} onWatch=${look.old?null:function(t,c,span){doors.watch(home(),t,span);}}/>`);
 }
 
-return{KEY:KEY,MOST:MOST,packRec:packRec,openRec:openRec,packCount:packCount,openCount:openCount,nextOf:nextOf,ids:ids,has:has,clear:clear,keep:keep,open:open_,Page:Page};
+return{KEY:KEY,MOST:MOST,packRec:packRec,openRec:openRec,packCount:packCount,openCount:openCount,nextOf:nextOf,ids:ids,has:has,clear:clear,keep:keep,open:open_,sameEnd:sameEnd,Page:Page};
 });

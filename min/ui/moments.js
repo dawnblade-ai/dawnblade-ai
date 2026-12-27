@@ -8,6 +8,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIMoments=factory(root);
@@ -24,16 +25,16 @@ return best&&!tie?best:null;
 }
 function list(xs){return xs.length < 2?xs.join(""):xs.slice(0,-1).join(", ")+ " and " + xs[xs.length - 1];}
 
-function momentsOf(c,foe){
-var hits=[],seats=[],who=function(s){return s?foe:"You";},out=[];
+function momentsOf(c,foe,me){
+var hits=[],seats=[],who=function(s){return s?foe:me||"You";},out=[];
 c.turns.forEach(function(t){
 t.hits.forEach(function(h){hits.push({h:h,t:t});});
 [0,1].forEach(function(s){var mine=t.hits.filter(function(h){return h.by===s;});if(mine.length)seats.push({t:t,s:s,hits:mine,sent:t.seat[s].sent,n:mine.filter(function(h){return h.attack;}).length});});
 });
 var all=function(x){return x.h.sent;},stopped=function(x){return x.h.blocked + x.h.prevented;};
-var hit=function(k,x,title,say){if(x)out.push({k:[k],title:title(x.h),say:say(x.h),turn:x.t.turn,by:x.h.by,face:x.h.face,h:x.h,span:{from:x.h.from,to:x.h.i},i:x.h.i});};
-var turn=function(k,x,title,say){if(x)out.push({k:[k],title:title(x),say:say(x),turn:x.t.turn,by:x.s,face:x.hits.reduce(function(a,b){return b.sent > a.sent?b:a;}).face,span:null,i:x.hits[0].i,seat:x.s});};
-var how=function(h){var by=h.to?foe:"You",n=[h.blocked?"blocked " + h.blocked:"",h.prevented?"prevented " + h.prevented:""].filter(Boolean);return n.length?by + " " + list(n)+ ".":h.to?"Nothing stopped it.":"You stopped none of it.";};
+var hit=function(k,x,title,say){if(x)out.push({k:[k],title:title(x.h),say:say(x.h),turn:x.t.turn,by:x.h.by,face:x.h.face,h:x.h,span:{from:x.h.from,to:x.h.i},at:{from:x.h.from,to:x.h.i},i:x.h.i});};
+var turn=function(k,x,title,say){if(x)out.push({k:[k],title:title(x),say:say(x),turn:x.t.turn,by:x.s,face:x.hits.reduce(function(a,b){return b.sent > a.sent?b:a;}).face,span:null,at:{from:x.hits[0].from,to:x.hits[x.hits.length - 1].i},i:x.hits[0].i,seat:x.s});};
+var how=function(h){var by=who(h.to),n=[h.blocked?"blocked " + h.blocked:"",h.prevented?"prevented " + h.prevented:""].filter(Boolean);return n.length?by + " " + list(n)+ ".":h.to?"Nothing stopped it.":who(0)+ " stopped none of it.";};
 
 
 var end=hits.filter(function(x){return c.life[x.h.to]===0&&(x.h.through||x.h.past);}).pop();
@@ -43,7 +44,7 @@ var L=c.line,win=c.life[0]===c.life[1]?null:c.life[0]> c.life[1]?0:1,back=0,at=n
 if(win !=null){
 L.forEach(function(p){var d=p.life[win]- p.life[1 - win];back=Math.max(back,-d);if(d <=0)at=null;else if(!at)at=p;});
 var by=at&&back >=BEHIND&&hits.filter(function(x){return x.h.i===at.i;}).pop();
-if(by)hit("The lead changed",by,function(){return who(win)+ " went ahead";},function(h){return h.name + " made it " + at.life[win]+ " life to " + at.life[1 - win]+ ". " +(win?foe + " had been ":"You had been ")+ back + " behind.";});
+if(by)hit("The lead changed",by,function(){return who(win)+ " went ahead";},function(h){return h.name + " made it " + at.life[win]+ " life to " + at.life[1 - win]+ ". " + who(win)+ " had been " + back + " behind.";});
 }
 
 [0,1].some(function(s){
@@ -65,15 +66,15 @@ var same=kept.filter(function(q){return m.h?q.h===m.h:!q.h&&q.turn===m.turn&&q.s
 if(same)same.k.push(m.k[0]);else if(kept.length < MOST)kept.push(m);
 });
 kept.sort(function(a,b){return a.i - b.i;});
-return kept.map(function(m){return{k:m.k,title:m.title,say:m.say,turn:m.turn,by:m.by,face:m.face,span:m.span};});
+return kept.map(function(m){return{k:m.k,title:m.title,say:m.say,turn:m.turn,by:m.by,face:m.face,span:m.span,at:m.at};});
 }
 
 function List(p){
-var ms=P.useMemo(function(){return momentsOf(p.c,p.foe);},[p.c]),Face=root.DawnUILook.Face;
+var ms=P.useMemo(function(){return momentsOf(p.c,p.foe,p.me);},[p.c]),Face=root.DawnUILook.Face;
 if(!ms.length)return html`<p class="lk-p" data-b="look-nomoments">No moment of this game stood out from the rest.${p.onWatch?" Replay has all of it.":""}</p>`;
-return html`<div data-b="look-moments">${ms.map(function(m){return html`<div class=${"lk-m " +(m.by?"o":"y")} data-b="look-moment" data-turn=${m.turn} key=${m.turn + m.k[0]}><${Face} c=${m.face} onRead=${p.onRead}/>
+return html`<div data-b="look-moments">${ms.map(function(m,i){return html`<div class=${"lk-m " +(m.by?"o":"y")} data-b="look-moment" data-turn=${m.turn} key=${m.turn + m.k[0]}><${Face} c=${m.face} onRead=${p.onRead}/>
     <div><span class="k">${m.k.join(" · ")} · <i>${"Turn " + m.turn}</i></span><b>${m.title}</b><p>${m.say}</p></div>
-    ${p.onWatch?html`<button class="lk-play" data-tap data-b="look-moment-watch" aria-label=${"Watch: " + m.title + ", turn " + m.turn} onClick=${function(){p.onWatch(m.turn,p.c,m.span||{turn:true});}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15l12-7.5z" fill="currentColor"/></svg></button>`:null}</div>`;})}</div>`;
+    ${p.onWatch?html`<div class="lk-mb"><button class="lk-play" data-tap data-b="look-moment-watch" aria-label=${"Watch: " + m.title + ", turn " + m.turn} onClick=${function(){p.onWatch(m.turn,p.c,m.span||{turn:true});}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15l12-7.5z" fill="currentColor"/></svg></button>${p.onSend?html`<${root.DawnUISend.Button} b="look-moment-send" label=${"Send this moment: " + m.title} onClick=${function(){p.onSend(m,i);}}/>`:null}</div>`:null}</div>`;})}</div>`;
 }
 
 return{momentsOf:momentsOf,List:List,clear:clear};

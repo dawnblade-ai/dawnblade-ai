@@ -312,7 +312,7 @@ return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"f
       ${heroes.map(function(h){
 var second= /, (Between Worlds)$/.exec(h.n||"");
 return html`<button class=${"tile hero" +(h.k===cur?" last":"")} aria-label=${h.n} data-tap data-b=${"tile-" + h.k} style=${bg(catalog.art(h.k))} onClick=${function(){setPeek(h.k);}}>
-          <span class="tn">${firstName(h.n)}</span><span class="tc">${second?second[1]:h.cls||""}</span>${CP()?CP().tilePips(h.k):null}${h.k===cur?html`<span class="lastdot">Last</span>`:null}</button>`;
+          <span class="tw"><span class="tn">${firstName(h.n)}</span><span class="tc">${second?second[1]:h.cls||""}</span></span>${CP()?CP().tilePips(h.k):null}${h.k===cur?html`<span class="lastdot">Last</span>`:null}</button>`;
 })}<i class="pad"></i>
     </div>
     ${peek?null:html`<div class=${"gfade" +(atEnd?" end":"")} aria-hidden="true" data-b="gfade"><span class="lab">${heroes.length} heroes</span></div>`}
@@ -399,7 +399,8 @@ function Rules(p){return html`<${root.DawnUILearn.Rules} ...${p}/>`;}
 
 
 
-function tableLink(env,code,key){var l=env&&env.location,base=l&& /^https?:$/.test(l.protocol)?l.origin + l.pathname:"https://dawnblade-ai.github.io/dawnblade-ai/play.html";return base + "?join=" + encodeURIComponent(code)+(key?"#k=" + key:"");}
+function pageOf(env){var l=env&&env.location;return l&& /^https?:$/.test(l.protocol)?l.origin + l.pathname:"https://dawnblade-ai.github.io/dawnblade-ai/play.html";}
+function tableLink(env,code,key){return pageOf(env)+ "?join=" + encodeURIComponent(code)+(key?"#k=" + key:"");}
 
 function share(env,url,text){
 var nav=(env&&env.navigator)||{},copy=function(){
@@ -413,11 +414,11 @@ catch(e){return copy();}
 }
 
 
-var spending=false;
+var spending=false,spent=null;
 function spendLink(env){
-if(!spending){spending=true;env.addEventListener("popstate",function(){spendLink(env);});}
-try{var l=env.location,q=new URLSearchParams(l.search);if(!q.has("join"))return;q.delete("join");var r=q.toString();
-env.history.replaceState(env.history.state,"",l.pathname +(r?"?" + r:"")+ l.hash.replace(/^#k=.*$/,""));}catch(e){}
+if(!spending){spending=true;env.addEventListener("popstate",function(){spendLink(env);});spent=env.location&&env.location.hash;}
+try{var l=env.location,q=new URLSearchParams(l.search);if(!q.has("join")&&!(/^#g=/.test(l.hash)&&l.hash===spent))return;q.delete("join");var r=q.toString();
+env.history.replaceState(env.history.state,"",l.pathname +(r?"?" + r:"")+ l.hash.replace(/^#[kg]=.*$/,""));}catch(e){}
 }
 var STAY="Keep this page open until they arrive.";
 function Dots(){return html`<span class="dots"><i></i><i></i><i></i></span>`;}
@@ -458,6 +459,6 @@ else if(v==="rejoin")body=html`<div class="wr" style=${p.onAgain?"--btnh:138px":
 return html`<div class="scr f9" data-b="waiting">${v==="quiet"&&!solo?body:solo?html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}`:html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return{share:share,tableLink:tableLink,spendLink:spendLink,Alpha:Alpha,NOTICE:NOTICE,Sprite:Sprite,Thumb:Thumb,Title:Title,Ways:Ways,Heroes:Heroes,SitDown:SitDown,Menu:Menu,Result:Result,Rules:Rules,Waiting:Waiting,NameAsk:NameAsk,Thinking:Thinking,modeRows:modeRows,seatingLocal:seatingLocal,seatingNet:seatingNet,dieRoll:dieRoll,netStage:netStage,rematchKind:rematchKind,findOpponent:findOpponent,
+return{share:share,pageOf:pageOf,tableLink:tableLink,spendLink:spendLink,Alpha:Alpha,NOTICE:NOTICE,Sprite:Sprite,Thumb:Thumb,Title:Title,Ways:Ways,Heroes:Heroes,SitDown:SitDown,Menu:Menu,Result:Result,Rules:Rules,Waiting:Waiting,NameAsk:NameAsk,Thinking:Thinking,modeRows:modeRows,seatingLocal:seatingLocal,seatingNet:seatingNet,dieRoll:dieRoll,netStage:netStage,rematchKind:rematchKind,findOpponent:findOpponent,
 catalog:catalog,store:store,Ico:Ico,Switch:Switch,readLast:readLast,firstName:firstName,K_SPEED:K_SPEED,K_WAY:K_WAY,K_PAY:K_PAY,K_PAY_SAID:K_PAY_SAID};
 });

@@ -5,6 +5,7 @@
 .rpw .hname,.rpw .htype{display:none}
 .rpw .hub{padding:5px var(--gut)}
 @media (max-width:379px){
+.rpw .cd.hand.xr .ztag{padding:0 1px 1px;letter-spacing:-.03em}
 .rpw .stage:not(.fl){--cw-hand:52px;--ch-hand:73px;--h-hand:84px;--stamp:15px;--cw-foe:46px;--foe-more:28px}
 .rpw.open .stage:not(.fl){--cw-hand:47px;--ch-hand:66px;--h-hand:77px}
 }
@@ -18,8 +19,8 @@ html[data-band="tall"] .rpw .arena{height:var(--ch-mat);flex-wrap:nowrap}
 }
 
 
-.rp-bar{flex:1;min-width:0;max-width:640px;margin:0 auto;height:100%;display:grid;gap:5px 6px;grid-template:"eye line try" 47px "ctl ctl ctl" minmax(0,1fr)/auto minmax(0,1fr) auto}
-.rp-line{grid-area:line}.rp-w.eye{grid-area:eye}.rp-w.try{grid-area:try}.rp-ctl{grid-area:ctl}
+.rp-bar{flex:1;min-width:0;max-width:640px;margin:0 auto;height:100%;display:grid;gap:5px 6px;grid-template:"eye line try snd" 47px "ctl ctl ctl ctl" minmax(0,1fr)/auto minmax(0,1fr) auto auto}
+.rp-line{grid-area:line}.rp-w.eye{grid-area:eye}.rp-w.try{grid-area:try}.rp-ctl{grid-area:ctl}.rp-w.snd{grid-area:snd;min-width:44px;width:44px;padding:0;display:grid;place-items:center}.rp-w.snd svg{width:22px;height:22px}
 .rp-w{min-width:62px;min-height:44px;padding:0 8px;border:0;border-radius:12px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-0);font:600 12px/14px var(--f-text);text-align:center;cursor:pointer}
 .rp-w span{display:block;white-space:nowrap}
 .rp-w.on{box-shadow:inset 0 0 0 1.5px var(--opp);color:var(--opp)}
@@ -46,8 +47,8 @@ html[data-band="tall"] .rpw .arena{height:var(--ch-mat);flex-wrap:nowrap}
 .rp-plot .knob::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--brass-hi);box-shadow:0 0 0 2px var(--mat-0)}
 
 @media (min-height:760px){
-.rp-bar{grid-template:"line line" 58px "ctl ctl" minmax(0,1fr) "eye try" 44px/minmax(0,1fr) minmax(0,1fr)}
-.rp-w{border-radius:22px;font:600 14px/18px var(--f-text)}
+.rp-bar{grid-template:"line line line" 58px "ctl ctl ctl" minmax(0,1fr) "eye try snd" 44px/minmax(0,1fr) minmax(0,1fr) auto}
+.rp-w,.rp-w.snd{border-radius:22px;font:600 14px/18px var(--f-text)}
 .rp-w span{display:inline}
 .rp-b{font-size:13px;line-height:15px}
 }
@@ -55,6 +56,7 @@ html[data-band="tall"] .rpw .arena{height:var(--ch-mat);flex-wrap:nowrap}
 
 .rpw.open .half.opp{height:calc(var(--h-half) + var(--foe-more))}
 .rpw .hf.faces{gap:4px;max-width:calc(100% - var(--gut)*2)}
+.rpw .hand .cd.ab .ab-pl,.rpw .cd.hand.ab .ab-pl{bottom:11px}
 .rpw .hf.faces .cd{--w:var(--cw-foe);height:var(--ch-foe);margin:0;flex:0 1 var(--cw-foe);min-width:22px;border-radius:4px;overflow:hidden;cursor:pointer}
 .rpw .hf.faces .cd>img{object-fit:cover;object-position:50% 0;width:var(--w);height:100%}
 .rpw .hf.faces .cd.ars{margin-left:8px;box-shadow:0 0 0 1.5px var(--brass)}
@@ -62,4 +64,9 @@ html[data-band="tall"] .rpw .arena{height:var(--ch-mat);flex-wrap:nowrap}
 
 .rp-end{position:absolute;left:50%;bottom:calc(var(--safe-b,0px) + 230px);transform:translateX(-50%);z-index:78;width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:10px;background:rgba(10,14,16,.94);box-shadow:inset 0 0 0 1px var(--brass-lo);font:var(--t-body);color:var(--ink-0);text-align:center;pointer-events:none}
 @media (min-height:760px){.rp-end{bottom:calc(var(--safe-b,0px) + 296px)}}
+
+.rp-said{position:absolute;left:0;right:0;bottom:calc(var(--safe-b,0px) + 230px);z-index:79;padding:0 12px}
+.rp-said .lk-sent{max-width:460px;margin:0 auto}
+@media (min-height:760px){.rp-said{bottom:calc(var(--safe-b,0px) + 296px)}}
+@media (max-width:340px){.rp-w.snd{display:none}.rp-bar{grid-template-columns:auto minmax(0,1fr) auto 0;column-gap:4px}}
 @media (max-width:379px){.rp-plot .tk b.x{display:none}}

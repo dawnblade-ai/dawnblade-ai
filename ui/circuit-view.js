@@ -377,11 +377,11 @@ function C2(p){
   return html`<div class="scr cx c2 f3" data-b="c2"><${Sprite}/><div class="frame">
     <${Hdr} sub="Mastery, from your side" title="Heroes" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${1} onGo=${nav.go}/>
     <div class="vw">
-      ${empty ? html`<div class="sc" style="top:114px;bottom:0"><div class="scin"><${Empty} ic="heroes" title="Pick your first hero" text="Beat every other deck with one hero and it earns its marks, up to the Dawnblade. Tap a hero to sit down." w=${300}/>
+      ${empty ? html`<div class="sc" style="top:114px;bottom:70px"><div class="scin"><${Empty} ic="heroes" title="Pick your first hero" text="Beat every other deck with one hero and it earns its marks, up to the Dawnblade. Tap a hero to sit down." w=${300}/>
           <div class="lst">${rows.map(function(r){
             var h = r.h;
             return html`<button class="hrow" data-tap data-b=${"hero-" + h.k} onClick=${function(){ nav.sitAs(h.k, null); }}><${Pt} k=${h.k}/><span class="sp" style="text-align:left"><div class="ttl3">${shortOf(h)}</div><div class="mono" style="margin-top:2px">${h.cls}</div></span><span class="try">Try one</span>${Ic("next", 20)}</button>`; })}</div></div></div>`
-        : html`<div class="sc" style="top:152px;bottom:0"><div class="lst flat">${rows.map(function(r){ return row(r, false); })}</div><div class="dayh" style="height:40px;align-items:center;justify-content:center">${hs.length} heroes · more join as they are built</div></div>
+        : html`<div class="sc" style="top:152px;bottom:70px"><div class="lst flat">${rows.map(function(r){ return row(r, false); })}</div><div class="dayh" style="height:40px;align-items:center;justify-content:center">${hs.length} heroes · more join as they are built</div></div>
           <div style="position:absolute;left:var(--gut);right:var(--gut);top:114px;height:30px;display:flex;align-items:center" class="row"><span class="mono i1">Played with ${tried} of ${hs.length} · ${proven} proven or better</span></div>`}
       ${sheet}
     </div>${nums ? html`<${root.DawnUISums.Page} hero=${nums} onClose=${function(){ setNums(null); }}/>` : null}</div></div>`;

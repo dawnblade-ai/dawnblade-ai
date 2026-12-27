@@ -53,7 +53,7 @@ async function drive(b, vp){
     await need("continue", 45000); await tap("continue"); await need("result-pad"); ok(await text(q("look-open")) === "Look back" && !await has("review"), "the button says Look back"); await shot("result");
     await tap("look-open"); await need("look-stats", 20000); await shot("stats");
     /* 1 */
-    const foe = await text(".lk-hd u");
+    const foe = await text(".lk-hd b:last-child u");
     for(const r of L.STATS){ const got = await p.evaluate(s => [...document.querySelectorAll(s + " > b")].map(e => e.textContent), q("stat-" + r.k)), want = [0, 1].map(i => r.num(C.seats[i], LEFT[i])); ok(got.join() === want.join(), r.label + ": " + got.join(" and ") + (got.join() === want.join() ? "" : ", but the count says " + want.join(" and "))); }
     ok(new RegExp("on turn " + C.turn + ", " + C.life[0] + " life to " + C.life[1] + "\\.$").test(await text(q("look-line"))), "the first line: " + await text(q("look-line"))); await fit("Stats");
     /* 2 */

@@ -68,6 +68,9 @@ if(t){held=t;t.classList.add("pressed");}
 ["pointerup","pointercancel","dragstart","contextmenu"].forEach(n=> doc.addEventListener(n,release,true));
 root.addEventListener("blur",release);
 
+
+root.addEventListener("hashchange",function(){if(/^#g=/.test(root.location.hash))root.location.reload();});
+
 pointerWords(root,doc);
 if(root.DawnUIApp&&root.DawnUIApp.mount)root.DawnUIApp.mount(doc.getElementById("app"));
 

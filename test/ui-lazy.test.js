@@ -42,9 +42,9 @@ test("a failed load rejects, and the next ask tries again (without re-adding wha
 
 test("Look back's group brings its style sheet as a sheet and its scripts as scripts (W4)", async () => {
   const doc = fakeDoc(); await Lazy.load("review", {document: doc});
-  assert.deepEqual(doc.ran, ["ui/look.css", "ui/tally.js", "ui/again.js", "ui/moments.js", "ui/look.js", "ui/shelf.js", "ui/sums.js", "ui/replay.css", "ui/replay.js"]);
-  assert.deepEqual(doc.scripts.map(s => [s.tag, s.rel || null]), [["link", "stylesheet"], ["script", null], ["script", null], ["script", null], ["script", null], ["script", null], ["script", null], ["link", "stylesheet"], ["script", null]]);
-  assert.doesNotMatch(html, /<link rel="stylesheet" href="[^"]*(look|replay)\.css">/, "and no first visit pays for it");
+  assert.deepEqual(doc.ran, ["ui/look.css", "ui/tally.js", "ui/again.js", "ui/moments.js", "ui/look.js", "ui/shelf.js", "ui/sums.js", "ui/send.js", "ui/send.css", "ui/replay.css", "ui/replay.js"]);
+  assert.deepEqual(doc.scripts.map(s => [s.tag, s.rel || null]), [["link", "stylesheet"], ["script", null], ["script", null], ["script", null], ["script", null], ["script", null], ["script", null], ["script", null], ["link", "stylesheet"], ["link", "stylesheet"], ["script", null]]);
+  assert.doesNotMatch(html, /<link rel="stylesheet" href="[^"]*(look|replay|send)\.css">/, "and no first visit pays for it");
 });
 
 test("a page without the group refuses in words, and can() says so", async () => {

@@ -5,8 +5,9 @@
    on their own"): no grade, no "you should have", and the AI is never asked. Every number is ui/tally.js's; this file only draws and says them.
      Sheet({rec, foe, onClose, onTry(d, res), onWatch(turn | null, res, span?), res?, at?, turn?, tab?, tries?})     the last five: back from a second try or the replay, as it was
                                                    left. `span` {from, to}: one moment of that turn (ui/moments.js), and the way back is Highlights.
+                                                   `me`: seat 0's name when the reader is a guest (ui/send.js); `steady`: the computer it was, for the link
                                                    `old`: a kept game this version plays out differently (ui/shelf.js): its numbers, no replay
-     rowWords(r, foe) · hitWords(h, foe) · giftWords(h) · grouped(hits) · STATS      the words, held by test/ui-look.test.js
+     voice(me) · rowWords(r, foe) · hitWords(h, foe) · giftWords(h) · grouped(hits) · STATS      the words, held by test/ui-look.test.js
    Loaded when it is asked for, with ui/tally.js, ui/again.js and ui/look.css (ui/lazy.js, group "review").
    ============================================================ */
 (function(root, factory){
@@ -24,20 +25,23 @@ function many(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
 function list(xs){ return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; }
 function up(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 
-/* THE FIVE ROWS (docs/AFTER-THE-GAME.md §2, the user's own list): {k, label, small, say(foe), num(seat, other, left)} */
+/* a guest reads the player's name where the player reads "you" */
+function voice(me){ var s = me + "'s"; return me ? {You: me, you: me, Your: s, your: s, Yours: s, yours: s} : {You: "You", you: "you", Your: "Your", your: "your", Yours: "Yours", yours: "yours"}; }
+
+/* THE FIVE ROWS (docs/AFTER-THE-GAME.md §2, the user's own list): {k, label, small, say(foe, left, me?), num(seat, other, left)} */
 var STATS = [
   {k: "through", label: "Damage a turn", small: "what got through", num: function(s){ return one(TL().per(s.through, s.turns)); },
-    say: function(foe){ return "The life " + foe + " lost to you, divided by the turns you took. Theirs is the life you lost to them, by their turns."; }},
-  {k: "sent", label: "Sent a turn", small: "all your damage, blocked or not", num: function(s){ return one(TL().per(s.sent, s.turns)); },
+    say: function(foe, l, me){ return me ? "The life each one lost to the other, divided by the turns the other took." : "The life " + foe + " lost to you, divided by the turns you took. Theirs is the life you lost to them, by their turns."; }},
+  {k: "sent", label: "Sent a turn", small: "all damage, blocked or not", num: function(s){ return one(TL().per(s.sent, s.turns)); },
     say: function(){ return "Everything that was threatened: the power of each attack as it landed, bonuses included, and damage from effects. Divided by turns taken."; }},
   {k: "blocked", label: "Damage blocked", small: "by cards, equipment and reactions", num: function(s){ return String(s.blocked); },
     say: function(){ return "What the defenders stopped over the whole game. Never more than the attack had: 6 defense against 4 power counts as 4."; }},
   {k: "worth", label: "Value per card", small: "for each card used", num: function(s){ return one(TL().per(TL().worth(s), s.used)); },
     say: function(){ return "Damage sent, damage stopped and life gained, divided by the cards used: played, blocked with, pitched, or spent as a cost. Weapons and equipment use up no card, but what they did counts, because the cards you pitched paid for it."; }},
   {k: "left", label: "Damage left in deck", small: null, num: function(s, l){ return String(l.damage); },
-    say: function(foe, l){
+    say: function(foe, l, me){
       var w = function(x){ return x.weapons.length ? list(x.weapons.map(function(y){ return y.name + " (" + y.power + ")"; })) : null; }, a = w(l[0]), b = w(l[1]);
-      return "The printed power and arcane damage of the cards nobody had drawn yet." + (a || b ? " Weapons come on top" + (a ? ": yours, " + a : "") + (b ? (a ? "; " : ": ") + foe + "'s, " + b : "") + "." : ""); }}
+      return "The printed power and arcane damage of the cards nobody had drawn yet." + (a || b ? " Weapons come on top" + (a ? ": " + voice(me).yours + ", " + a : "") + (b ? (a ? "; " : ": ") + foe + "'s, " + b : "") + "." : ""); }}
 ];
 
 /* the folded rest: only what happened in this game, on either side */
@@ -141,33 +145,33 @@ function Face(p){
   return html`<button class=${"lk-face" + (c.img ? "" : " word")} data-tap data-b="look-face" aria-label=${"Read " + c.name} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} loading="lazy" decoding="async"/>` : html`<span>${c.name}</span>`}</button>`;
 }
 function Turn(p){
-  var c = p.c, i = c.turns.findIndex(function(t){ return t.turn === p.turn; }), t = c.turns[i], foe = p.foe, hits = grouped(t.hits), tried = t.at && (p.tries || {})[t.at.i];
+  var v = voice(p.me), c = p.c, i = c.turns.findIndex(function(t){ return t.turn === p.turn; }), t = c.turns[i], foe = p.foe, hits = grouped(t.hits), tried = t.at && (p.tries || {})[t.at.i];
   var own = (t.own || [0, 0]), gained = (t.gained || [0, 0]), notes = [];
-  [0, 1].forEach(function(s){ var who = s ? foe : "You"; if(gained[s]) notes.push(who + " gained " + gained[s] + " life."); if(own[s]) notes.push(who + " lost " + own[s] + " life to " + (s ? "their" : "your") + " own cards."); });
+  [0, 1].forEach(function(s){ var who = s ? foe : v.You; if(gained[s]) notes.push(who + " gained " + gained[s] + " life."); if(own[s]) notes.push(who + " lost " + own[s] + " life to " + (s || p.me ? "their" : "your") + " own cards."); });
   var go = function(d){ return function(){ p.onTurn(c.turns[i + d].turn); }; };
   return html`<div class="lk-turn" data-b="look-turn" data-turn=${t.turn} data-i=${t.at ? t.at.i : undefined}>
-    <div class="lk-th"><button class="lk-st" data-tap data-b="turn-back" aria-label="The turn before" disabled=${i === 0} onClick=${go(-1)}>‹</button><h3 aria-live="polite">Turn ${t.turn}<small>${t.who === 0 ? "Your turn" : foe + "'s turn"}</small></h3><button class="lk-st" data-tap data-b="turn-on" aria-label="The next turn" disabled=${i === c.turns.length - 1} onClick=${go(1)}>›</button></div>
-    ${hits.length ? html`<ul>${hits.map(function(h){ return html`<li class=${h.by ? "o" : "y"} data-b="look-hit"><${Face} c=${h.face} onRead=${p.onRead}/><div><b>${h.name}${h.n > 1 ? " ×" + h.n : ""}</b><small>${h.by ? foe : "You"} · ${hitWords(h)}</small>${h.gifts ? html`<small class="gf" data-b="look-gifts">${giftWords(h)}</small>` : null}</div></li>`; })}</ul>` : html`<p class="lk-p">Nobody sent any damage.</p>`}
+    <div class="lk-th"><button class="lk-st" data-tap data-b="turn-back" aria-label="The turn before" disabled=${i === 0} onClick=${go(-1)}>‹</button><h3 aria-live="polite">Turn ${t.turn}<small>${t.who === 0 ? v.Your + " turn" : foe + "'s turn"}</small></h3><button class="lk-st" data-tap data-b="turn-on" aria-label="The next turn" disabled=${i === c.turns.length - 1} onClick=${go(1)}>›</button></div>
+    ${hits.length ? html`<ul>${hits.map(function(h){ return html`<li class=${h.by ? "o" : "y"} data-b="look-hit"><${Face} c=${h.face} onRead=${p.onRead}/><div><b>${h.name}${h.n > 1 ? " ×" + h.n : ""}</b><small>${h.by ? foe : v.You} · ${hitWords(h)}</small>${h.gifts ? html`<small class="gf" data-b="look-gifts">${giftWords(h)}</small>` : null}</div></li>`; })}</ul>` : html`<p class="lk-p">Nobody sent any damage.</p>`}
     ${notes.length ? html`<p class="lk-p" data-b="look-notes">${notes.join(" ")}</p>` : null}
-    ${t.life ? html`<p class="lk-p" data-b="look-life">${i === c.turns.length - 1 ? "At the end" : "After it"}: you ${t.life[0]} life, ${foe} ${t.life[1]}.</p>` : null}
+    ${t.life ? html`<p class="lk-p" data-b="look-life">${i === c.turns.length - 1 ? "At the end" : "After it"}: ${v.you} ${t.life[0]} life, ${foe} ${t.life[1]}.</p>` : null}
     ${tried ? html`<p class="lk-tried" data-b="look-tried"><span class="k">Second try</span>${tried}</p>` : null}
-    ${p.onTry && !t.at ? html`<p class="lk-p" data-b="look-nochoice">You had no choice to make in this turn.</p>` : null}
+    ${p.onTry && !t.at ? html`<p class="lk-p" data-b="look-nochoice">${v.You} had no choice to make in this turn.</p>` : null}
     <div class="lk-two">${p.onWatch ? html`<button class="btn sec lk-go" data-tap data-b="look-watch" aria-label=${"Watch turn " + t.turn} onClick=${function(){ p.onWatch(t.turn, c); }}>Watch it</button>` : null}
       ${p.onTry && t.at ? html`<button class="btn sec lk-go" data-tap data-b="look-try" aria-label=${"Play from here: turn " + t.turn} onClick=${function(){ p.onTry(t.at, c); }}>Play from here</button>` : null}</div></div>`;
 }
 function Stats(p){
-  var c = p.c, foe = p.foe, left = p.left, op = P.useState(null), open = op[0], setOpen = op[1], mo = P.useState(false), more = mo[0], setMore = mo[1];
+  var v = voice(p.me), c = p.c, foe = p.foe, left = p.left, op = P.useState(null), open = op[0], setOpen = op[1], mo = P.useState(false), more = mo[0], setMore = mo[1];
   var next = c.next || (c.end.sides[0].deck || []).slice(0, c.end.sides[0].int || 4);
-  return html`<div class="lk-card lk-tab" data-b="look-stats"><div class="lk-hd" aria-hidden="true"><span></span><b><i class="y"></i>You</b><b><i class="o"></i><u>${foe}</u></b></div>
+  return html`<div class="lk-card lk-tab" data-b="look-stats"><div class="lk-hd" aria-hidden="true"><span></span><b><i class="y"></i><u>${v.You}</u></b><b><i class="o"></i><u>${foe}</u></b></div>
       ${STATS.map(function(r){ var on = open === r.k, a = r.num(c.seats[0], left[0]), b = r.num(c.seats[1], left[1]);
-        var small = r.small || "yours in " + many(left[0].cards, "card") + ", " + foe + "'s in " + left[1].cards;
-        return html`<button class="lk-row" data-tap data-b=${"stat-" + r.k} aria-expanded=${on} aria-label=${r.label + ": you " + a + ", " + foe + " " + b} onClick=${function(){ setOpen(on ? null : r.k); }}><span>${r.label}<small>${small}</small></span><b>${a}</b><b>${b}</b></button>${on ? html`<p class="lk-say" data-b="look-say">${r.say(foe, left)}</p>` : null}`; })}
+        var small = r.small || v.yours + " in " + many(left[0].cards, "card") + ", " + foe + "'s in " + left[1].cards;
+        return html`<button class="lk-row" data-tap data-b=${"stat-" + r.k} aria-expanded=${on} aria-label=${r.label + ": " + v.you + " " + a + ", " + foe + " " + b} onClick=${function(){ setOpen(on ? null : r.k); }}><span>${r.label}<small>${small}</small></span><b>${a}</b><b>${b}</b></button>${on ? html`<p class="lk-say" data-b="look-say">${r.say(foe, left, p.me)}</p>` : null}`; })}
       ${more ? moreRows(c).map(function(r){ return html`<div class="lk-row thin" data-b="look-more-row"><span>${r.label}</span><b>${r.v[0]}</b><b>${r.v[1]}</b></div>`; }) : null}
       <button class="lk-more" data-tap data-b="look-more" aria-expanded=${more} onClick=${function(){ setMore(!more); }}>${more ? "Fewer numbers" : "More numbers"}</button></div>
     <div class="lk-card"><span class="k">Turn by turn. Tap one</span><${Chart} c=${c} turn=${p.turn} onTurn=${p.onTurn}/>
-      <div class="lk-lg"><span><i class="y"></i>Yours, got through</span><span><i class="y off"></i>stopped</span><span><i class="o"></i>${foe}'s, got through</span><span><i class="o off"></i>stopped</span></div>
-      <${Turn} c=${c} turn=${p.turn} foe=${foe} tries=${p.tries} onTurn=${p.onTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${p.onRead}/></div>
-    ${next.length ? html`<div class="lk-card" data-b="look-next"><span class="k">One more turn? Your next cards were</span><div class="lk-fan">${next.map(function(x){ return html`<${Face} c=${{name: x.name, pitch: x.pitch | 0, img: x.img || null}} onRead=${p.onRead}/>`; })}</div></div>` : null}
+      <div class="lk-lg"><span><i class="y"></i>${v.Yours}, got through</span><span><i class="y off"></i>stopped</span><span><i class="o"></i>${foe}'s, got through</span><span><i class="o off"></i>stopped</span></div>
+      <${Turn} c=${c} turn=${p.turn} foe=${foe} me=${p.me} tries=${p.tries} onTurn=${p.onTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${p.onRead}/></div>
+    ${next.length ? html`<div class="lk-card" data-b="look-next"><span class="k">One more turn? ${v.Your} next cards were</span><div class="lk-fan">${next.map(function(x){ return html`<${Face} c=${{name: x.name, pitch: x.pitch | 0, img: x.img || null}} onRead=${p.onRead}/>`; })}</div></div>` : null}
     ${c.loose[0] || c.loose[1] ? html`<p class="lk-p" data-b="look-loose">Some life changed in a way this count cannot name.</p>` : null}`;
 }
 function Cards(p){
@@ -175,9 +179,9 @@ function Cards(p){
     .sort(function(a, b){ return total(b) + lent(b) - total(a) - lent(a) || (valueOf(a) === "–") - (valueOf(b) === "–") || a.name.localeCompare(b.name); }), top = Math.max.apply(null, [1].concat(rows.map(function(r){ return total(r) + lent(r); })));
   var any = function(k){ return rows.some(function(r){ return r[k]; }); }, bar = function(n, cls){ return n ? html`<i class=${cls} style=${"width:" + 100 * n / top + "%"}></i>` : null; };
   var seg = function(i, label){ return html`<button class=${s === i ? "on" : ""} data-tap data-b=${"cards-" + i} aria-pressed=${s === i} onClick=${function(){ p.onWho(i); }}>${label}</button>`; };
-  return html`<div class="lk-seg">${seg(0, "Your cards")}${seg(1, foe + "'s cards")}</div>
+  return html`<div class="lk-seg">${seg(0, voice(p.me).Your + " cards")}${seg(1, foe + "'s cards")}</div>
     <div class="lk-lg"><span><i class=${s ? "o" : "y"}></i>Damage sent</span><span><i class="blk"></i>Damage stopped</span>${any("gained") ? html`<span><i class="heal"></i>Life gained</span>` : null}${rows.some(lent) ? html`<span><i class="lent"></i>Done through other cards</span>` : null}<span class="r">Total</span></div>
-    <div data-b="look-cards">${rows.map(function(r){ return html`<div class="lk-c" data-b="look-card-row" key=${r.name}><${Face} c=${r.face} onRead=${p.onRead}/><div><b>${r.name}</b><small>${rowWords(r, s ? "you" : foe)}</small><div class="lk-bar" aria-hidden="true">${bar(r.sent, s ? "o" : "y")}${bar(r.blocked + r.prevented, "blk")}${bar(r.gained, "heal")}${bar(lent(r), "lent")}</div></div><span class="val">${lent(r) && valueOf(r) === "–" ? null : valueOf(r)}${lent(r) ? html`<small>+${lent(r)}</small>` : null}</span></div>`; })}</div>
+    <div data-b="look-cards">${rows.map(function(r){ return html`<div class="lk-c" data-b="look-card-row" key=${r.name}><${Face} c=${r.face} onRead=${p.onRead}/><div><b>${r.name}</b><small>${rowWords(r, s ? p.me || "you" : foe)}</small><div class="lk-bar" aria-hidden="true">${bar(r.sent, s ? "o" : "y")}${bar(r.blocked + r.prevented, "blk")}${bar(r.gained, "heal")}${bar(lent(r), "lent")}</div></div><span class="val">${lent(r) && valueOf(r) === "–" ? null : valueOf(r)}${lent(r) ? html`<small>+${lent(r)}</small>` : null}</span></div>`; })}</div>
     <p class="lk-p" data-b="look-note">${c.unnamed ? "An attack is counted with every bonus it had when it landed. What a card gave to others, or took off an attack, stands beside its total and is not in it." : "An attack is counted with every bonus it had when it landed. This game was kept before Look back could say which card gave it."}${c.unnamed && c.unnamed[s] ? " " + c.unnamed[s] + " of the power here came from somewhere this count cannot name." : ""}</p>`;
 }
 
@@ -195,6 +199,7 @@ function Sheet(p){
   P.useEffect(function(){
     var el = (back != null || p.turn != null) && body.current && body.current.querySelector(p.tab === "moments" ? '[data-b="look-moment"][data-turn="' + p.turn + '"]' : '[data-b="look-turn"]'); if(el) body.current.scrollTop = el.getBoundingClientRect().top - body.current.getBoundingClientRect().top - 8;
   }, []);
+  var sent = root.DawnUISend.useSend({rec: p.rec, end: c && !p.old ? c : null, steady: p.steady});
   esc.current = function(){ if(read) setRead(null); else p.onClose(); };
   P.useEffect(function(){
     var k = function(e){ if(e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); esc.current(); };
@@ -205,14 +210,14 @@ function Sheet(p){
   var left = P.useMemo(function(){ return c ? c.left || [0, 1].map(function(i){ return TL().left(c.end, i, env); }) : null; }, [c]);
   var tabs = [["stats", "Stats"], ["cards", "Cards"], ["moments", "Highlights"]].concat(p.onWatch && c ? [["replay", "Replay"]] : []);   /* the last is a door: the replay is the table itself (ui/replay.js) */
   return html`<div class="lk" data-b="look" role="dialog" aria-modal="true" aria-label="Look back">
-    <div class="lk-top"><h2>Look back</h2><p data-b="look-line">Against ${foe}.${c ? " " + AG().ending({over: c.over, turn: c.turn, life: c.life}, foe).line + "." : ""}</p></div>
+    <div class="lk-top"><div><h2>Look back</h2><p data-b="look-line">${p.me ? p.me + " against " + foe : "Against " + foe}.${c ? " " + AG().ending({over: c.over, turn: c.turn, life: c.life}, foe, p.me).line + "." : ""}</p></div>${sent.go ? html`<${root.DawnUISend.Button} label="Send this game to a friend" onClick=${function(){ sent.go(null); }}/>` : null}</div>${sent.said}
     <div class="lk-bd" data-b="look-body" ref=${body}>${p.old && c ? html`<p class="lk-p" data-b="look-old">Played on an older version of Dawnblade: the numbers are kept, the replay is not.</p>` : null}${s.err ? html`<p class="lk-p" data-b="look-err">This game could not be counted: ${s.err}.</p>` : !c ? null
-      : tab === "cards" ? html`<${Cards} c=${c} foe=${foe} who=${who} onWho=${setWho} onRead=${setRead}/>`
-      : tab === "moments" ? html`<${root.DawnUIMoments.List} c=${c} foe=${foe} onWatch=${p.onWatch} onRead=${setRead}/>`
-      : html`<${Stats} c=${c} foe=${foe} left=${left} turn=${at} tries=${p.tries} onTurn=${setTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${setRead}/>`}</div>
+      : tab === "cards" ? html`<${Cards} c=${c} foe=${foe} me=${p.me} who=${who} onWho=${setWho} onRead=${setRead}/>`
+      : tab === "moments" ? html`<${root.DawnUIMoments.List} c=${c} foe=${foe} me=${p.me} onWatch=${p.onWatch} onSend=${sent.go && function(m, i){ sent.go({turn: m.turn, from: m.at.from, to: m.at.to}, i); }} onRead=${setRead}/>`
+      : html`<${Stats} c=${c} foe=${foe} me=${p.me} left=${left} turn=${at} tries=${p.tries} onTurn=${setTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${setRead}/>`}</div>
     <div class="lk-tabs"><button class="bk" data-tap data-b="look-close" aria-label=${p.closeLabel || "Back to the result"} onClick=${p.onClose}>‹</button>${tabs.map(function(t){ return html`<button class=${tab === t[0] ? "on" : ""} data-tap data-b=${"look-tab-" + t[0]} aria-pressed=${tab === t[0]} onClick=${function(){ if(t[0] === "replay") p.onWatch(null, c); else go(t[0]); }}>${t[1]}</button>`; })}</div>
   </div><${AG().Read} c=${read} onClose=${function(){ setRead(null); }}/>`;
 }
 
-return {Sheet: Sheet, Face: Face, STATS: STATS, moreRows: moreRows, rowWords: rowWords, giftWords: giftWords, lent: lent, valueOf: valueOf, total: total, hitWords: hitWords, grouped: grouped, chartOf: chartOf, BOX: BOX, times: times};
+return {Sheet: Sheet, Face: Face, voice: voice, STATS: STATS, moreRows: moreRows, rowWords: rowWords, giftWords: giftWords, lent: lent, valueOf: valueOf, total: total, hitWords: hitWords, grouped: grouped, chartOf: chartOf, BOX: BOX, times: times};
 });

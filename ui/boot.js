@@ -68,6 +68,9 @@ function start(){
   ["pointerup", "pointercancel", "dragstart", "contextmenu"].forEach(n => doc.addEventListener(n, release, true));
   root.addEventListener("blur", release);
 
+  /* A GAME SENT AS A LINK, opened in a page that is here already: only what stands after the # changes, and the page would not notice. Every live game is kept, so it may load again */
+  root.addEventListener("hashchange", function(){ if(/^#g=/.test(root.location.hash)) root.location.reload(); });
+
   pointerWords(root, doc);
   if(root.DawnUIApp && root.DawnUIApp.mount) root.DawnUIApp.mount(doc.getElementById("app"));
   /* the cache waits until the page has everything it asked for: started beside the first load, it would take half of a slow line (V7) */

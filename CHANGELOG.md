@@ -1,3 +1,12 @@
+## v9.41 — Send somebody the game
+
+- **A finished game against the computer is a link now.** Look back has a share button, every highlight has its own, and the replay sends the moment you are standing at. Send it like any other link.
+- **Whoever opens it watches the real game on the real table,** or taps "Play it yourself" and sits down with the same cards. They need no account, nothing is installed, and their own games and settings stay as they were.
+- **The link is the game:** about a thousand letters, with both decks and every move in it. It is not kept on a server. It holds no name, no clock times and no notes.
+- A link that lost a piece on the way says so. A game from another version that would now play out differently says that too, and shows how it ended.
+- Finishing a second try from a kept game could stop on an error page. Fixed.
+- Small things on small phones: the list of heroes in the Circuit no longer runs under the Back button, the plate that says who goes first no longer touches the name below it, the rules link is centred, links that broke in two stay on one line, a hero's class is never cut off, and an equipment's name is never broken inside a word (J295 to J298, J300, J302).
+
 ## v9.40 — A clean table for every turn
 
 - **The last play leaves with its turn.** The plate in the middle of the table ("Dorinthea, swing, Dawnblade, blocked") stayed all through the next player's turn. Now it is gone as the new turn is announced. Reported from an iPhone (J292).
