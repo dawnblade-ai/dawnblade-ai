@@ -57,10 +57,6 @@ if(root.navigator&&root.navigator.standalone===true)[500,1200,2500].forEach(ms=>
 }
 
 
-const came=root.location.hash;
-root.addEventListener("hashchange",()=>{const h=root.location.hash;if(h !==came&&root.DawnUIFriend.replayIn(h))root.location.reload();});
-
-
 doc.addEventListener("touchstart",function(){},{passive:true});
 let held=null;
 const release=()=>{if(held){held.classList.remove("pressed");held=null;}};
@@ -71,6 +67,9 @@ if(t){held=t;t.classList.add("pressed");}
 },true);
 ["pointerup","pointercancel","dragstart","contextmenu"].forEach(n=> doc.addEventListener(n,release,true));
 root.addEventListener("blur",release);
+
+
+root.addEventListener("hashchange",function(){if(/^#g=/.test(root.location.hash))root.location.reload();});
 
 pointerWords(root,doc);
 if(root.DawnUIApp&&root.DawnUIApp.mount)root.DawnUIApp.mount(doc.getElementById("app"));

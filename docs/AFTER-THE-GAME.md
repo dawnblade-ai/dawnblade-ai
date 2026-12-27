@@ -1,6 +1,6 @@
 # AFTER THE GAME: Look back
 
-**Status: A1 (v9.33), A2 (v9.34), A3 and A4 (v9.35), A5 (v9.37) are live (section 7b "as built"); A6 is design (2026-12-26).** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
+**Status: A1 (v9.33), A2 (v9.34), A3 and A4 (v9.35), A5 (v9.37) and the first half of A6, a game as a link (v9.41), are live (section 7b "as built"); Look back after a friend's game is open.** Mock: `docs/crescendo/mockups/after-1.html` (`?v=stats|cards|highlights|replay`),
 every figure in it from one real game. **CEO** marks a default the user may overrule. Section 7 is the build order.
 
 **RULING (user, 2026-12-26):** "post game stuff - replay and highlights and a statistics such as value per card, damage per turn, damage left in
@@ -112,7 +112,7 @@ A5 changes the wire, as B4c may, so the two stand together.
 | **A3** (shipped, v9.35) | **Highlights**, and Watch | the five moments worth seeing | opus · medium |
 | **A4** (shipped, v9.35) | **Games kept**: the last 30, opened from the Circuit's list of games, their stats saved beside them | last week's loss is still there | opus · medium |
 | **A5** (shipped, v9.37, without the wire change) | **Your numbers over many games**: by hero, by matchup, by card, on the hero's page and beside the sideboard. First the engine notes who gave each bonus (a wire change), so a card's worth is right | "which of my cards do the work" | opus · high |
-| **A6** | **Share a replay** as a link that carries the game itself (about 1 KB, no server), and Look back after a friend's game | show somebody that turn | opus · high |
+| **A6** | **Share a replay** as a link that carries the game itself (about 1 KB, no server): SHIPPED v9.41. **Open:** Look back after a friend's game | show somebody that turn | opus · high |
 
 **For A1:** new files join `ui/lazy.js`'s group "review", so a first visit downloads nothing more. `ui/review.js` (23 KB) goes; `dealt`, `cardOf`, `RvCard`,
 `RvRead` and `passWords` move, because `ui/again.js` uses them. `ui/app.js` has 1 KB of room and `ui/table.js` 1.3 KB (v9.32). `tools/matchups.js` counts the same
@@ -149,8 +149,13 @@ life lost equals the pad's, to the point. Then a sabotage of each term. The game
 - **Your numbers (A5, v9.37)** are `ui/sums.js`: one small sum a game (`dawnblade.sum.<the Circuit's id>`, about 2 KB, the last 200), never a running total, so a game counted twice is one key written twice and a restore
   cannot double anything. The shelf writes it with the game; games kept before v9.37 get theirs when the page first opens, marked as not knowing who gave a bonus. Opened from the hero's page (all matchups) and from the
   sideboard (that matchup, or all when there is none). A gift is shared only over the games that know of gifts.
-- **For A6 (a replay as a link; Look back after a friend's game):** `shelf.packRec` / `openRec` is the small record (measure it packed once more: base64 of deflate is not in every Safari we serve). A link must open the
-  same cards on another version or say it cannot (`shelf.open` compares life, turn and winner). A friend's game: what the other phone may be shown is section 6, and HIDDEN-HANDS.md gets its line.
+- **A game as a link (A6, v9.41)** is `ui/send.js`: `play.html#g=<code>[.turn.from[.to]]`. The code is one letter for the kind ("1" deflated, "0" plain where a phone cannot pack), base64url, and four characters of check. Measured
+  over self-play games: 640 to 1,000 characters, 1 to 7 ms to pack, 33 to 68 ms to read. It stands after the #, so no server is sent it. The payload is written out by name, never copied: heroes, seed, who began, the
+  sender's board, moves, how it ended, "steady" and the version. No seconds, no names, nothing of a two-phone game. The spot rides behind the code, so one code serves the game, a highlight and a moment.
+- **What comes in is a stranger's text:** measured before it is read, unpacked with a ceiling by our own `inflate` (an older Safari has no DecompressionStream), checked field by field, then played by the rules or not at all.
+  Nothing in it is ever shown as words. The end must come out the same (`shelf.sameEnd`), or the page says "another version" and offers no replay.
+- **A guest is told names, never "you":** `momentsOf`, `ending`, `Sheet` and the replay's `home` take `me`. A guest's visit keeps nothing (no record, no Circuit, no settings), and Back from the replay or a second try is their page (screen `shared`).
+- **For the second half of A6 (Look back after a friend's game):** what the other phone may be shown is section 6, and HIDDEN-HANDS.md gets its line. Such a game is never a link: its deal must not leave the two phones.
 
 ## 8. Not doing, and why
 

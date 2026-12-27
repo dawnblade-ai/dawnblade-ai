@@ -15,7 +15,7 @@
      untilOf(d)             the turn both tries are read at the end of: this one, or (at the foe's) the player's own next
      markOf(g) · firstMark(rec, until, env)    what stood there: the life of both, or the game over by then
      track(d, seat)         what the player did this time, and the moment both tries can be laid side by side; a payment taken back is no choice
-     changed(a, b, foe) · ending(end, foe)     the two outcomes, in words
+     changed(a, b, foe) · ending(end, foe, me?)     the two outcomes, in words (`me`: a guest reads the player's name, ui/send.js)
      Card · Read            a card as the table draws it (a tap reads it) · that card, large
      Both(props) · kit(...) · asCall(d)        the sheet · the result's plate and buttons · "Last time", the box beside the hand
    Loaded with Look back (ui/lazy.js, group "review"): a page that never opens it never downloads this.
@@ -127,8 +127,9 @@ function doors(exit, pace){
   var seat = function(h, rec, ended){ return root.DawnUISession.openLocal({query: Object.assign({}, pace != null ? {pace: pace} : {}, h.steady ? {search: "0"} : {}), resume: rec, apart: true, ended: ended}, root); };
   var to = function(f){ var x; try { x = f(); } catch(e){ x = {screen: "fail", why: String(e && e.message || e)}; } exit(x); };
   return {
-    again: function(home, d){ to(function(){ return {screen: "table", session: seat(home, cut(home.rec, d.i)), ctx: {kind: "again"}, again: {home: home, d: home.link ? Object.assign({sent: true}, d) : d}}; }); },
-    back: function(home, more){ if(home.shelf || home.link) return exit({screen: "look", look: Object.assign({}, home, more)});   /* a kept game (ui/shelf.js), one somebody sent (ui/share.js) */
+    again: function(home, d){ to(function(){ return {screen: "table", session: seat(home, cut(home.rec, d.i)), ctx: {kind: "again"}, again: {home: home, d: d}}; }); },
+    back: function(home, more){ if(home.guest) return exit({screen: "shared", shared: Object.assign({}, home, more)});   /* somebody's game, sent as a link (ui/send.js) */
+      if(home.shelf) return exit({screen: "look", look: Object.assign({}, home, more)});   /* a kept game (ui/shelf.js) */
       to(function(){ return {screen: "table", session: seat(home, home.rec, true), ctx: home.ctx, ended: Object.assign({}, home, more)}; }); },
     watch: function(home, turn, span){ exit({screen: "replay", replay: {home: home, turn: turn, span: span}}); }
   };
@@ -162,11 +163,11 @@ function moveOf(t, d, env){
 
 /* ---- words ---- */
 /* how a game ended: {kind: "won"|"lost"|"drew", line} from its mark. `foe` is the name on the table. */
-function ending(m, foe){
+function ending(m, foe, me){
   var o = m.over || {}, w = o.winner, life = m.life[0] + " life to " + m.life[1], on = " on turn " + m.turn;
   if(w == null) return {kind: "drew", line: "A draw" + on + ", " + life};
-  if(w === SEAT) return {kind: "won", line: "You won" + on + ", " + life};
-  return {kind: "lost", line: (/^conce/.test(o.how || "") ? "You conceded" : o.how === "clock" ? "You ran out of time" : foe + " won") + on + ", " + life};
+  if(w === SEAT) return {kind: "won", line: (me || "You") + " won" + on + ", " + life};
+  return {kind: "lost", line: (/^conce/.test(o.how || "") ? (me || "You") + " conceded" : o.how === "clock" ? (me || "You") + " ran out of time" : foe + " won") + on + ", " + life};
 }
 /* what this try changed against the first one, at the same moment of the game; life only, because life is what both boards print */
 function changed(a, b, foe){
@@ -184,7 +185,7 @@ function triedLine(t, d, state, foe, env){
   return m.line + ". " + (g ? ending(g, foe).line + "." : t.both ? "Then you had " + t.both.life[0] + " life, " + foe + " " + t.both.life[1] + "." : "You came back before the turn was done.");
 }
 /* the box beside the hand while the choice is still open (ui/coach.js draws it where the Coach stands) */
-function asCall(d){ return {k: d.sent ? "In the game" : "Last time", line: d.you, why: "Same cards, same board. Play it another way.", action: null}; }
+function asCall(d, me){ return {k: me ? me + " chose" : "Last time", line: d.you, why: "Same cards, same board. Play it another way.", action: null}; }
 
 /* ---- drawing ---- */
 var P = root.htmPreact || {}, html = P.html;
@@ -216,18 +217,18 @@ function Both(p){
   return html`<div class="scr f8 rise" data-b="both"><div class="frame"><div class="scrim"></div>
     <div class="sheet mn rvs ag" data-b="both-sheet" role="dialog" aria-label="Both tries"><div class="mh"><h2>Turn ${d.turn}, both ways</h2><span class="chip br">Second try</span></div>
       <div class="mb"><div class="rv-two">
-          <div class="rv-line you" data-b="both-first"><span class="k">First time</span><${Card} c=${d.faces && d.faces.you} icon=${ico(d.acts.you, d.you)} onRead=${setRead}/><b>${d.you}</b></div>
-          <div class="rv-line now" data-b="both-now"><span class="k">This time</span><${Card} c=${m.face} icon=${ico(m.act, m.line)} onRead=${setRead}/><b>${m.line}</b></div></div>
+          <div class="rv-line you" data-b="both-first"><span class="k">${p.me || "First time"}</span><${Card} c=${d.faces && d.faces.you} icon=${ico(d.acts.you, d.you)} onRead=${setRead}/><b>${d.you}</b></div>
+          <div class="rv-line now" data-b="both-now"><span class="k">${p.me ? "You" : "This time"}</span><${Card} c=${m.face} icon=${ico(m.act, m.line)} onRead=${setRead}/><b>${m.line}</b></div></div>
         <div class="ag-tab"><p class="ag-when" data-b="both-when">By the end of turn ${b.turn - 1}</p>${row("Your life", 0, true)}${row(foe + "'s life", 1, false)}</div>
         <p class="ag-say" data-b="both-say">${changed(a, b, foe)}</p>${m.same ? html`<p class="ag-same" data-b="both-same">You made the same choice again.</p>` : null}</div>
-      <div class="foot"><button class="btn w100" data-tap data-b="both-on" onClick=${p.onOn}>Play on</button><div class="row"><button class="btn sec" data-tap data-b="both-again" onClick=${p.onAgain}>Try once more</button><button class="btn sec" data-tap data-b="both-back" onClick=${p.onBack}>Back to the result</button></div></div>
+      <div class="foot"><button class="btn w100" data-tap data-b="both-on" onClick=${p.onOn}>Play on</button><div class="row"><button class="btn sec" data-tap data-b="both-again" onClick=${p.onAgain}>Try once more</button><button class="btn sec" data-tap data-b="both-back" onClick=${p.onBack}>${p.me ? "Back to that game" : "Back to the result"}</button></div></div>
     </div><${RvRead} c=${read} onClose=${function(){ setRead(null); }}/></div></div>`;
 }
 /* the second try's result: how each game ended, over the buttons that lead back (F7's `extra`; a real game's plate says what it did for the record) */
 function kit(o){
-  var end = function(m, k, label){ if(!m || !m.over) return null; var e = ending(m, o.foe); return html`<div class=${"ag-end " + e.kind} data-b=${"end-" + k}><span class="k">${label}</span><i>${e.kind}</i><p>${e.line}</p></div>`; };
-  return {cls: "ag7", cap: null, plate: html`<div class="agp" data-b="plate">${end(o.first, "first", "First time")}${end(o.now, "now", "This time")}</div>`,
-    acts: {a: {label: "Try once more", onClick: o.onAgain}, b: {label: "Leave", onClick: o.onLeave}, c: {label: "Back to the result", onClick: o.onBack}}};
+  var end = function(m, k, label, me){ if(!m || !m.over) return null; var e = ending(m, o.foe, me); return html`<div class=${"ag-end " + e.kind} data-b=${"end-" + k}><span class="k">${label}</span><i>${e.kind}</i><p>${e.line}</p></div>`; };
+  return {cls: "ag7", cap: null, plate: html`<div class="agp" data-b="plate">${end(o.first, "first", o.me ? "The game you were sent" : "First time", o.me)}${end(o.now, "now", "This time")}</div>`,
+    acts: {a: {label: "Try once more", onClick: o.onAgain}, b: {label: "Leave", onClick: o.onLeave}, c: {label: o.me ? "Back to that game" : "Back to the result", onClick: o.onBack}}};
 }
 
 return {SEAT: SEAT, table: table, dealt: dealt, doors: doors, isChoice: isChoice, choiceOf: choiceOf, choices: choices, moveKey: moveKey, same: sameMove, sameIn: sameIn, passWords: passWords, cardOf: cardOf, Card: RvCard, Read: RvRead, cut: cut, untilOf: untilOf, markOf: markOf, firstMark: firstMark, track: track, moveOf: moveOf, ending: ending, changed: changed, triedLine: triedLine, asCall: asCall, Both: Both, kit: kit};

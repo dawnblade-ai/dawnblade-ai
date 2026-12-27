@@ -15695,3 +15695,11 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A change can be right and win nothing.** Neither strength wins more against Prism with it (CHANGELOG v9.40). It ships because a person at the table sees an opponent that does the thing the card asks for, and because it costs nothing.
 - **"Stays until the next one" needs an end.** The plate of the last play had been held against every label at every phone size, with an empty table: the middle was never short in the drive. A permanent on each side takes it from 230 px to 90. When something floats in what is left over, test it where the least is left over; the player's own game is the best fixture there is.
 
+
+## v9.41: a game that travels as text (A6, 2026-12-27, `ui/send.js`, `test/ui-send.test.js`)
+
+- **Name each field that leaves the phone; never copy an object and take fields out.** The record holds seconds, a clock and whatever is added to it next year. A list of what goes in stays right when the record grows; a list of what stays out does not.
+- **What comes in is a stranger's text, even from our own button.** Size first, then the unpacking with a ceiling, then the shape, then the rules. A link nobody checked could have been a bomb, a script or a freeze. Show no word of it: every figure on the page is counted from the moves.
+- **`popstate` also fires when only the # changes.** The title's listener that wipes a used `#k=` wiped a fresh `#g=` before the page could read it. Whoever spends a fragment must remember WHICH one it spent.
+- **"You" is a seat, not a word.** The same highlights read by a guest said "You won" to somebody who never played. Every sentence of Look back now takes the name of whoever sat there; a page shown to a second reader needs that pass before anything else.
+- **A second way into a screen brings the first way's assumptions.** Ending a second try from a KEPT game asked the live game's pad for its end, and there was none: an error page since v9.35. The drives always finished a second try from a fresh game. Walk each exit from each door.

@@ -43,7 +43,7 @@ const SCREENS = [
     skip: { ".top .ib": "v9.02 adds the full-screen button beside the gear (the mockup predates it; ui-drive --only full guards it)" } },
   { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2",
     sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link"),
-},
+    skip: { ".foot .link": "v9.41 (J297): the words stand in the middle of the screen, not of what Back leaves, so the box ends 54 px sooner" } },
   { id: "F3 heroes", mock: "flow-3-hero.html", app: "?screen=f3", root: ".f3", sel: S(".tb .ib", ".hdr h1", ".grid", ".tile") },
   { id: "F3 peek", mock: "flow-3-hero.html?v=peek", app: "?screen=f3&peek=iyslander", root: ".f3",
     sel: S(".scrim", ".sheet.pk", ".ban", ".sitbar .ib", ".ban .bn", ".bl", ".stats", ".dk-l", ".dstrip", ".sitbar .btn"),

@@ -122,7 +122,7 @@ return html`<div class=${"cd ab " +(a.hero?"abh ":"abg ")+ p.cls} data-tap=${p.t
       <span class="ab-sun" dangerouslySetInnerHTML=${{__html:SUN}}></span>
     </span>
     <span class="ab-pl"><span class="ab-k"><span class="ab-kk">${a.kicker} </span>ability</span>
-    <span class="ab-t">${a.title}</span>
+    <span class="ab-t" style=${"--w:" + Math.max(...a.title.split(/[\s-]/).map(w=> w.length))}>${a.title}</span>
     ${a.text?html`<span class="ab-x">${glyphText(a.text)}</span>`:null}</span>
     ${st.map(s=> html`<span class=${"st " + s[0]+(s[2]?" " + s[2]:"")}>${s[1]}</span>`)}
     ${p.place==="hand"?html`<${Words} card=${c} tag=${p.tag} fresh=${p.fresh}/>`:null}${p.children}

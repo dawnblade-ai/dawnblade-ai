@@ -56,10 +56,6 @@ function start(){
     if(root.navigator && root.navigator.standalone === true) [500, 1200, 2500].forEach(ms => root.setTimeout(on, ms));
   }
 
-  /* A REPLAY'S LINK opened over a page that is already here (ui/share.js): only what stands after the # changes, and the browser loads nothing by itself. A game under way is kept */
-  const came = root.location.hash;
-  root.addEventListener("hashchange", () => { const h = root.location.hash; if(h !== came && root.DawnUIFriend.replayIn(h)) root.location.reload(); });
-
   /* PRESS: a class within the frame of the touch; the action itself fires on pointerup elsewhere */
   doc.addEventListener("touchstart", function(){}, {passive: true});
   let held = null;
@@ -71,6 +67,9 @@ function start(){
   }, true);
   ["pointerup", "pointercancel", "dragstart", "contextmenu"].forEach(n => doc.addEventListener(n, release, true));
   root.addEventListener("blur", release);
+
+  /* A GAME SENT AS A LINK, opened in a page that is here already: only what stands after the # changes, and the page would not notice. Every live game is kept, so it may load again */
+  root.addEventListener("hashchange", function(){ if(/^#g=/.test(root.location.hash)) root.location.reload(); });
 
   pointerWords(root, doc);
   if(root.DawnUIApp && root.DawnUIApp.mount) root.DawnUIApp.mount(doc.getElementById("app"));

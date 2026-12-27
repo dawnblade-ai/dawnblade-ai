@@ -13,6 +13,7 @@
      eyes(open)         what the table draws: the seat's own view, or with the hands open each side as its owner sees it (nobody's deck order, ever)
      Screen(props)      {home, turn, span, director, pace, onExit}: the table with the bar under it. `turn`: play that turn and stop at its end; `span` {from, to}
                         (a highlight, ui/moments.js): only from where it was played to where it landed.
+                        `home.me`: a guest's (ui/send.js): the end is told by name
    Loaded with Look back (ui/lazy.js, group "review"), with ui/replay.css.
    ============================================================ */
 (function(root, factory){
@@ -63,6 +64,7 @@ function lastStop(t, i){ return i + 1 < t.turns.length ? firstStop(t, i + 1) : t
 function windowOf(t, i, span){
   var a = firstStop(t, i), b = lastStop(t, i); if(!span || span.from == null) return [a, b];
   for(var k = a; k < t.stops.length && t.stops[k] <= span.from; k++) a = k;
+  if(span.to == null) return [a, t.stops.length - 1];   /* a link to one place (ui/send.js): from there on */
   for(b = a; b < t.stops.length - 1 && t.stops[b] <= span.to; ) b++;
   return [a, b];
 }
@@ -156,6 +158,7 @@ function Bar(p){
     <${Line} s=${s} foe=${p.foe} paths=${p.paths} onGo=${p.onGo}/>
     <button class=${"rp-w eye" + (p.open ? " on" : "")} data-tap data-b="replay-eye" aria-pressed=${p.open} onClick=${p.onEye}><span>Their hand:</span> <span>${p.open ? "shown" : "hidden"}</span></button>
     <button class="rp-w try" data-tap data-b="replay-try" disabled=${!d} aria-label=${d ? "Play from here, turn " + d.turn : "Play from here. Only where the next move was a choice of yours"} onClick=${function(){ p.onTry(d); }}><span>Play from</span> <span>here</span></button>
+    <${root.DawnUISend.Button} b="replay-send" cls="rp-w snd" label=${a && !end ? "Send this moment" : "Send this game"} onClick=${p.onSend}/>
     <div class="rp-ctl"><button class="rp-b bk" data-tap data-b="replay-back" aria-label="Back" onClick=${p.onBack}><${Icon} n="back"/></button>
       ${b("turn-back", ["Turn", "back"], "One turn back", a === 0, p.onTurnBack)}${b("step-back", ["Step", "back"], "One step back", a === 0, p.onStepBack)}
       <button class="rp-b go" data-tap data-b="replay-play" aria-label=${p.playing ? "Pause" : end ? "Watch it again" : "Play"} onClick=${p.onPlay}><${Icon} n=${p.playing ? "pause" : end ? "again" : "play"}/></button>
@@ -203,6 +206,7 @@ function Screen(p){
   }, []);
   var doors = AG.doors(p.onExit, p.pace), names = ["You", s ? root.DawnUIModel.heroName(s.names[1]) : ""];
   var leave = function(){ doors.back(home, p.span ? {at: null, turn: p.turn, tab: "moments"} : {at: null, tab: null, turn: s ? s.tape.turns[s.turn()].turn : p.turn}); };
+  var sent = root.DawnUISend.useSend({rec: home.rec, end: s ? AG.markOf(s.tape.end) : null, steady: home.steady});
   if(!s) return html`<div class="stage fl" data-b="replay-wait"><${K.Sprite}/><div class="scr dealing"><div class="frame">${made && made.err
     ? html`<div class="failbox"><b>This game cannot be shown again.</b><p data-b="replay-err">${made.err}. The numbers are still there.</p><button class="btn" data-tap data-b="replay-back" aria-label="Back" onClick=${leave}>Back</button></div>`
     : html`<p role="status">Laying the game out again…</p><div class="foot"><${K.Thumb} onBack=${leave}/></div>`}</div></div></div>`;
@@ -219,6 +223,7 @@ function Screen(p){
   };
   act.current = pad ? {} : {on: stepOn, back: stepBack, play: play};
   var bar = html`<${Bar} s=${s} foe=${names[1]} paths=${made.paths} open=${both} playing=${playing} onGo=${quiet(s.go)} onEye=${function(){ setBoth(!both); }} onTry=${function(c){ halt(); doors.again(home, c); }}
+    onSend=${function(){ halt(); var i = s.at(); sent.go(i && i < s.last() ? {turn: s.tape.turns[s.turn()].turn, from: s.pos(), to: null} : null); }}
     onBack=${back} onTurnBack=${quiet(s.turnBack)} onStepBack=${stepBack} onPlay=${play} onStepOn=${stepOn} onTurnOn=${quiet(s.turnOn)}/>`;
   /* a card's tap reads it (nothing can be played), and the replay waits while it is read */
   var hands = function(on, look){
@@ -229,8 +234,9 @@ function Screen(p){
   var g = s.state(), over = g.over && s.at() === s.last();
   return html`<div class=${"rpw" + (both ? " open" : "")} data-b="replay" data-at=${s.at()} data-pos=${s.pos()} data-playing=${playing ? "1" : "0"} style="display:contents">
     <${root.DawnUITable.Live} session=${s} director=${d} pager=${pager} paused=${pad} onPad=${function(){ halt(); setPad(true); }} watch=${{bar: bar, view: made.eyes = made.both === both ? made.eyes : (made.both = both, eyes(both)), open: both, hands: hands, last: lastAct}}/>
-    ${over ? html`<div class="rp-end" data-b="replay-end" role="status">${AG.ending(AG.markOf(g), names[1]).line}</div>` : null}
-    ${pad ? html`<div class="stage fl ov"><${K.Sprite}/><${root.DawnUIPad.PadSheet} pad=${s.pad()} names=${names} first=${g.firstPlayer === 1 ? 1 : 0} turn=${g.turn | 0} onClose=${function(){ setPad(false); }}/></div>` : null}</div>`;
+    ${over ? html`<div class="rp-end" data-b="replay-end" role="status">${AG.ending(AG.markOf(g), names[1], home.me).line}</div>` : null}
+    ${sent.said ? html`<div class="rp-said">${sent.said}</div>` : null}
+    ${pad ? html`<div class="stage fl ov"><${K.Sprite}/><${root.DawnUIPad.PadSheet} pad=${s.pad()} names=${[home.me || "You", names[1]]} first=${g.firstPlayer === 1 ? 1 : 0} turn=${g.turn | 0} onClose=${function(){ setPad(false); }}/></div>` : null}</div>`;
 }
 
 return {tape: tape, reel: reel, eyes: eyes, xOf: xOf, turnAt: turnAt, firstStop: firstStop, lastStop: lastStop, windowOf: windowOf, stopNear: stopNear, stateAt: stateAt, lifePath: lifePath, lastAct: lastAct, Screen: Screen, WHY: WHY};

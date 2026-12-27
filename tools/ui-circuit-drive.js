@@ -105,7 +105,8 @@ const SCREENS = [
   { id: "C6 fresh", mock: "circuit-6-home.html?v=fresh", app: "?screen=c6", root: ".c6", fx: {}, sel: S(".card", ".dots17", ".tilel", ".hub .btn") },
   { id: "C7 field", mock: "circuit-7-field.html?v=fresh", app: "?screen=c7", root: ".c7", fx: {}, sel: S(".hdr h1", ".bar2", ".bar2 .tr", ".fsc", ".fq.corner", ".fq.fhd", ".fq.frw", ".fhalf", ".fsel", ".hub .btn") },
   { id: "C8 open", mock: "circuit-8-daily.html?v=open", app: "?screen=c8", root: ".c8", fx: {}, sel: S(".hdr h1", ".faces", ".face", ".vsm", ".rl", ".week", ".wd", ".hub .btn"), skip: { ".rl": "the first-player sentence wraps with the day's heroes' names" } },
-  { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2", fx: {}, sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link") }
+  { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2", fx: {}, sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link"),
+    skip: { ".foot .link": "v9.41 (J297): the words stand in the middle of the screen, not of what Back leaves" } }
 ];
 
 async function openApp(pw, browser, engine, vp, url, fx, errors){

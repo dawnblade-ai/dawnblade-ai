@@ -1,0 +1,55 @@
+/* ui/send.css — A GAME AS A LINK (ui/send.js, v9.41). ON DEMAND with Look back (ui/lazy.js, group "review"): the send mark on Look back and the replay, what it
+   says when it has sent, and the page the link opens. */
+
+/* ---------------- sending ---------------- */
+.lk-send{flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--mat-3);box-shadow:inset 0 0 0 1px var(--rail);color:var(--brass-hi);display:grid;place-items:center;cursor:pointer}
+.lk-send svg{width:22px;height:22px}
+.lk-send.pressed{filter:brightness(1.25)}
+.stage.fl .lk-top{display:flex;align-items:center;gap:12px}
+.stage.fl .lk-top>div{flex:1;min-width:0}
+.stage.fl .lk-mb{display:grid;gap:8px;justify-items:center}
+.lk-sent,.stage.fl .lk-sent{display:flex;gap:8px;align-items:flex-start;margin:0 12px 6px;padding:10px 4px 10px 14px;border-radius:12px;background:#1d2a26;box-shadow:inset 0 0 0 1px var(--you-lo);font:var(--t-small);font-size:14px;line-height:19px;color:var(--ink-1);pointer-events:auto}
+.lk-sent>div{flex:1;min-width:0}
+.lk-sent b{font-weight:600;color:var(--ink-0)}
+.lk-sent input,.stage.fl .lk-sent input{display:block;width:100%;height:44px;margin-top:8px;padding:0 10px;border:0;border-radius:8px;background:rgba(0,0,0,.35);color:var(--ink-0);font:500 16px/1 var(--f-mono);-webkit-user-select:text;user-select:text}
+.lk-sent button,.stage.fl .lk-sent button{flex:none;width:44px;height:44px;margin:-6px 0;padding:0;border:0;background:none;color:var(--ink-1);display:grid;place-items:center;cursor:pointer}
+.lk-sent button svg{width:18px;height:18px}
+@media (min-width:700px){.stage.fl .lk .lk-sent{width:calc(100% - 24px);max-width:536px;margin-left:auto;margin-right:auto}}
+
+/* ---------------- what the link opens ---------------- */
+.stage.fl .sg .frame{display:flex;flex-direction:column;justify-content:flex-end}
+.stage.fl .sg-wait{margin:auto;font:var(--t-body);color:var(--ink-1)}
+/* both heroes, split along the sit-down's seam; the words stand on the dark under them */
+.stage.fl .sg-sky{position:absolute;inset:var(--out);overflow:hidden;pointer-events:none}
+.stage.fl .sg-sky>i{position:absolute;top:0;width:58%;height:min(104vw,var(--vh)*.56);background-repeat:no-repeat;background-size:290% auto;background-position:50% -31vw;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}   /* the art window of the card, below its name bar */
+.stage.fl .sg-sky>i.me{left:0;clip-path:polygon(0 0,72.5% 0,99.5% 100%,0 100%)}
+.stage.fl .sg-sky>i.foe{right:0;clip-path:polygon(0.5% 0,100% 0,100% 100%,27.5% 100%)}
+.stage.fl .sg-sky>b{position:absolute;inset:0 0 auto;height:min(104vw,var(--vh)*.56);background:linear-gradient(to bottom,rgba(5,8,10,.35),transparent 26%)}
+.stage.fl .sg-col{position:relative;width:100%;max-width:520px;margin:0 auto;padding:34px var(--gut) 14px;max-height:100%;background:linear-gradient(to bottom,transparent,rgba(13,19,22,.82) 60px,rgba(13,19,22,.5));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.stage.fl .sg-col .k{font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--brass-hi)}
+.stage.fl .sg h1{margin:4px 0 0;font:900 42px/40px var(--f-display);letter-spacing:.01em;text-transform:uppercase;color:var(--ink-0);overflow-wrap:anywhere}
+.stage.fl .sg h1 small{font:700 20px/1 var(--f-display);color:var(--ink-1);text-transform:none}
+.stage.fl .sg-end{margin:8px 0 0;font:500 17px/23px var(--f-text);color:var(--ink-0)}
+.stage.fl .sg-old,.stage.fl .sg-at{margin:8px 0 0;font:var(--t-body);color:var(--ink-1)}
+.stage.fl .sg-mo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:9px 10px;border-radius:12px;background:rgba(32,43,48,.82);box-shadow:inset 3px 0 0 #2FB585,inset 0 0 0 1px var(--rail)}
+.stage.fl .sg-mo.o{box-shadow:inset 3px 0 0 #9B78EA,inset 0 0 0 1px var(--rail)}
+.stage.fl .sg-mo img{display:block;width:62px;aspect-ratio:1/1.3966;object-fit:cover;border-radius:4px}
+.stage.fl .sg-mo .k{color:var(--ink-1)}
+.stage.fl .sg-mo b{display:block;margin:2px 0;font:800 20px/22px var(--f-display);color:var(--ink-0)}
+.stage.fl .sg-mo p{margin:0;font:400 14px/18px var(--f-text);color:var(--ink-1)}
+.stage.fl .sg-acts{display:grid;gap:8px;margin-top:16px}
+.stage.fl .sg-acts .btn{width:100%}
+.stage.fl .sg-acts .btn small{display:block;font:500 12px/14px var(--f-text);text-transform:none;letter-spacing:0;color:var(--ink-1)}
+.stage.fl .sg .failbox p{margin:8px 0 16px}
+.stage.fl .sg .failbox .btn+.btn{margin-top:10px}
+@media (max-width:340px){.stage.fl .sg-acts .btn{flex-direction:column;gap:1px}}
+.stage.fl .sg-play{display:block;width:100%;min-height:52px;margin-top:12px;padding:10px 0 4px;border:0;border-top:1px solid var(--rail);background:none;text-align:center;font:500 16px/21px var(--f-text);color:var(--ink-1);cursor:pointer}
+.stage.fl .sg-play b{font-weight:600;color:var(--brass-hi)}
+.stage.fl .sg-play small{display:block;font:var(--t-small);color:var(--ink-2)}
+html[data-band=compact] .stage.fl .sg h1{font-size:34px;line-height:33px}
+html[data-band=compact] .stage.fl .sg-acts{gap:6px;margin-top:10px}
+@media (min-width:700px){
+  .stage.fl .sg-sky>i{width:50%;height:62%;background-size:max(100%,var(--vh)*.62) auto;background-position:50% 27%;clip-path:none!important}
+  .stage.fl .sg-sky>b{height:62%}
+  .stage.fl .sg-col{background:none}
+}

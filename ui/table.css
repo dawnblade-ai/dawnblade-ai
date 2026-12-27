@@ -412,7 +412,9 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 /* the paying centre's card (~118 px): a smaller window, the text at the floor size, three lines (REVIEW-4 #2) */
 @container (max-width:149.9px){ .cd.ab .ab-win{height:38%} .cd.ab .ab-pl{top:calc(42% + 1px);gap:1px} .cd.ab .ab-x{-webkit-line-clamp:3;line-height:1.2;margin-top:2px} .cd.ab.abg .ab-kk{display:none} }
 /* the rail (~80 px): no text; the zone tag already names the source, so no kicker either (REVIEW-4 #9) — the name gets the room */
-@container (max-width:109.9px){ .cd.ab .ab-x{display:none} .cd.ab .ab-k{display:none} .cd.ab .ab-win{height:60%} .cd.ab .ab-pl{top:auto;bottom:6%;justify-content:flex-end} }
+@container (max-width:109.9px){ .cd.ab .ab-x{display:none} .cd.ab .ab-k{display:none} .cd.ab .ab-win{height:60%} .cd.ab .ab-pl{left:3%;right:3%;top:auto;bottom:6%;justify-content:flex-end}
+  /* a small card's name is as large as its longest word allows, never broken inside the word (J300; `--w` its letters, ui/card.js) */
+  .cd.ab .ab-t{letter-spacing:0;font-size:min(12px,calc(94cqw / (var(--w) * .49)))} }
 /* the inspect sheet and the prompt sheets draw the face at their own box */
 .insp-wrap .insp-card .cd.ab{height:100%;width:auto;aspect-ratio:.716}
 /* inspect: the sheet beneath prints the whole text, so the face gives the art the room (REVIEW-4 #4) */

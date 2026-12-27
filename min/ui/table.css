@@ -412,7 +412,9 @@ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hi
 
 @container (max-width:149.9px){.cd.ab .ab-win{height:38%}.cd.ab .ab-pl{top:calc(42% + 1px);gap:1px}.cd.ab .ab-x{-webkit-line-clamp:3;line-height:1.2;margin-top:2px}.cd.ab.abg .ab-kk{display:none}}
 
-@container (max-width:109.9px){.cd.ab .ab-x{display:none}.cd.ab .ab-k{display:none}.cd.ab .ab-win{height:60%}.cd.ab .ab-pl{top:auto;bottom:6%;justify-content:flex-end}}
+@container (max-width:109.9px){.cd.ab .ab-x{display:none}.cd.ab .ab-k{display:none}.cd.ab .ab-win{height:60%}.cd.ab .ab-pl{left:3%;right:3%;top:auto;bottom:6%;justify-content:flex-end}
+
+.cd.ab .ab-t{letter-spacing:0;font-size:min(12px,calc(94cqw / (var(--w) * .49)))}}
 
 .insp-wrap .insp-card .cd.ab{height:100%;width:auto;aspect-ratio:.716}
 

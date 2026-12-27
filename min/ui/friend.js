@@ -70,9 +70,9 @@ var d=env.document,w=function(){if(!d.hidden)fn();};
 if(!d||!d.addEventListener)return function(){};
 d.addEventListener("visibilitychange",w);return function(){d.removeEventListener("visibilitychange",w);};
 }
-function linkKey(hash){var m= /^#k=([0-9a-f]{32})$/.exec(hash||"");return m?m[1]:null;}
 
-function replayIn(hash){return /^#r=./.test(hash||"")?String(hash):null;}
+function gameOf(hash){var m= /^#g=(.+)$/.exec(hash||"");return m?m[1]:null;}
+function linkKey(hash){var m= /^#k=([0-9a-f]{32})$/.exec(hash||"");return m?m[1]:null;}
 
 function table(a,hero,how,code0,slot){
 var S=root.DawnUISession,there=slot?{screen:"f9",kind:"rejoin",v:"rejoin",rj:{code:slot.code,friend:slot}}:{screen:"f9",kind:"phones",v:"phone"};
@@ -112,5 +112,5 @@ if(why==="taken")return{title:"Your seat was taken",text:"Another phone has clai
 if(why==="auth")return{title:"That seat is not yours now",text:"Table " + code + " no longer knows this phone's seat.",dim:true};
 return{title:"The server did not answer",text:"Your seat at table " + code + " is kept. Check your connection, then try again.",dim:true,again:true};
 }
-return{keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,replayIn:replayIn,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,refused:refused,table:table,Gone:Gone};
+return{keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,refused:refused,table:table,Gone:Gone};
 });
