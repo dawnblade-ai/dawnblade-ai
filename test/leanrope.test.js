@@ -9,7 +9,7 @@ const T = K.T, MATCH = L.RANKED_RULES;
 const KEYS = require("../tools/selfplay.js").W.HEROES.map(h => h.k);
 
 /* the same net.js with its timekeeper asleep: what a page rewritten to ignore the clock would run */
-const LAX = (() => { const src = fs.readFileSync(path.join(__dirname, "../engine/net.js"), "utf8"), a = "const why = K.late(k, e, g, whole);", b = "const gone = K.late(clock, d ? [seat, action, s, 1] : [seat, action, s], state);";
+const LAX = (() => { const src = fs.readFileSync(path.join(__dirname, "../engine/net.js"), "utf8"), a = "const why = K.late(k, e, g, whole);", b = "const gone = back ? null : K.late(clock, d ? [seat, action, s, 1] : [seat, action, s], state);";
   for(const x of [a, b]) assert.equal(src.split(x).length - 1, 1, "sabotage anchor: " + x);
   const m = {exports: {}}; new Function("module", "exports", "require", "self", src.replace(a, "const why = null;").replace(b, "const gone = null;"))(m, m.exports, p => require(path.join(__dirname, "../engine", p)), undefined); return m.exports; })();
 const wall = () => { const c = {t: 1e6}; c.now = () => c.t; c.go = s => { c.t += s * 1000; }; return c; };
