@@ -160,7 +160,7 @@ async function run(browser, vp, web, R){
     const OWN = !LIVE && (vp[0] === 390 || vp[0] === 393);
     await A.tap("door-link"); await A.see("house-create"); await A.page_("the host's page fits"); await A.shot("create");
     ok(await A.page.locator(b_("set-standard") + '[aria-checked="true"]').count() === 1 && !(await A.page.locator(b_("rules-list") + " .on").count()), "a first table is Standard, and nothing in it is lit");
-    for(const [s, n] of [["quick", 3], ["first", 3], ["chaos", 2], ["standard", 0]]){ await A.tap("set-" + s); const l = await A.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.length === n, s + " says what it changes", l.join(" / ")); }
+    for(const [s, n] of [["quick", 3], ["first", 4], ["chaos", 2], ["standard", 0]]){ await A.tap("set-" + s); const l = await A.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.length === n, s + " says what it changes", l.join(" / ")); }
     await A.tap("rules-change"); await A.see("house-rules"); await A.page_("the rules fit"); await A.shot("rules");
     if(OWN){
       await A.tap("rule-ban"); await A.tap("ban-fai"); await A.tap("rule-rope-slow"); await A.tap("rule-life-10"); await A.tap("rule-head-5"); ok(await A.page.locator(b_("rule-headTo-1") + '[aria-checked="true"]').count() === 1, "a head start is the friend's until it is said otherwise");

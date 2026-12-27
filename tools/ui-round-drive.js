@@ -46,7 +46,8 @@ async function run(browser, vp, web, R){
     await LK.moves(A, B, 6); await hands();
 
     at = "a move back"; {
-      const sig = X => X.page.evaluate(() => { const s = window.DawnUIApp.session(), g = s.state(); return JSON.stringify([s.session().hash(), g.turn, g.phase, g.sides.map(d => [d.hp, d.hand.length, d.deck.length, d.grave.length])]); }), can = X => X.page.evaluate(() => { const f = window.DawnUIApp.session().takeback().can(); return f.why ? null : f.to; });
+      const sig = X => X.page.evaluate(() => { const s = window.DawnUIApp.session(), g = s.state(); return JSON.stringify([s.session().hash(), g.turn, g.phase, g.sides.map(d => [d.hp, d.hand.length, d.deck.length, d.grave.length])]); }), can = X => X.page.evaluate(() => { const f = window.DawnUIApp.session().takeback().can(), h = document.querySelector('[data-b="hub-left"]'), r = h && h.getBoundingClientRect(); /* while a price is paid that corner says Cancel, and a sheet may lie over it */
+          return f.why || !h || h.getAttribute("aria-label") !== "Menu" || !h.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) ? null : f.to; });
       const row = async X => { await X.tap("hub-left"); await X.see("menu-sheet"); await X.see("row-takeback"); };
       /* somebody has a move worth asking back; what stood before it is known from both phones */
       let X = null, Y = null; for(let i = 0; i < 40 && !X; i++){ for(const [P, Q] of [[A, B], [B, A]]) if(await can(P) != null){ X = P; Y = Q; break; } if(!X) await LK.moves(A, B, 1); }
