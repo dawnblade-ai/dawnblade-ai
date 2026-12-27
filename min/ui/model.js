@@ -238,7 +238,8 @@ return L(handAct(c))==null?"ready":"dim";
 
 
 
-const feat=v.featured&&v.featured.card&&v.pend?v.featured:null;
+
+const feat=v.pend?(v.pend.card?v.pend:v.featured&&v.featured.card?v.featured:null):null;
 const stackE=(v.stack||[]).length?(v.stack[v.stack.length - 1]||{}):null,stackTop=stackE&&stackE.card;
 let staged=null,chain=null,hit=null,wall=[],rail=null,links=[];
 const have=pay?(you.res||0)+ ctx.paySum(you):0;

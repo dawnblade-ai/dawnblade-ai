@@ -99,6 +99,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 89 | (v9.42) Finish a game with a friend, both tap **Look back**, and hold the phones side by side. | The same numbers on both, each from your own side. You find nothing about your friend's cards that you did not see on the table. | v9.42 |
 | 90 | (v9.43) If you have a computer or an iPad at hand: play one game there with a wide window. | The attack, the cards that block it and "HIT FOR" stand together in the middle. Your weapon and equipment stay in the middle too when your hand is empty. | v9.43 |
 | 91 | (v9.43, report J305) Start a game with Gravy Bones and look at his equipment. | He wears **Washed Up Wave** on his arms. If you ever saved a sideboard for him with the gloves, he still wears what you saved. | v9.43 |
+| 92 | (v9.44, your reports J315 and J281) As Enigma, let the computer attack and answer with Oasis Respite. | The attacking card stays in the middle. "Any blocks?", "Hit for", the numbers and "Your priority" can all be read, also when both sides have something on the table. | v9.44 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 

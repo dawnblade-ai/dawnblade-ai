@@ -659,3 +659,15 @@ test("J233: the hero's counters are said on both sides of the table, on the rail
   const src = require("fs").readFileSync(require("path").join(__dirname, "../ui/table.js"), "utf8");
   assert.match(src, /ctrChips\(x\.ctrs, "rail-ctrs-"/, "the rail draws them"); assert.strictEqual((src.match(/eb="(you|opp)-hctrs"/g) || []).length, 2, "the marks of both sides draw them"); assert.match(require("fs").readFileSync(require("path").join(__dirname, "../ui/arena.js"), "utf8"), /class="hctr" role="img"/);
 });
+
+test("the card on the chain is the one that attacks, also after an instant has answered it (J315, the user, v9.44)", () => {
+  const A = (s, t, o) => ({ s, a: { t, ...o } });
+  let st = S.deal({ hero: "enigma", foe: "dash", seed: "103715006", board: { cuts: {}, gearIdx: [1, 2, 7, 0, 3] }, first: 1, askPitch: true }, env).state;
+  for(const x of [A(1, "play", { uid: 58, from: "hand", target: "hero" }), A(1, "boost", { yes: true }), A(1, "pass"), A(0, "pass"), A(1, "pass")]) st = step(st, x.a, x.s);
+  assert.strictEqual(modelOf(st).chain.card.name, "Zero to Sixty", "before the instant");
+  for(const x of [A(0, "play", { uid: 1, from: "hand" }), A(0, "paySel", { uid: 4 })]) st = step(st, x.a, x.s);
+  if(st.pending) st = step(st, { t: "payConfirm" }, 0);
+  assert.strictEqual(st.featured.card.name, "Oasis Respite", "the last card that resolved is the instant");
+  assert.strictEqual(st.pend.card.name, "Zero to Sixty");
+  assert.strictEqual(modelOf(st).chain.card.name, "Zero to Sixty", "the table still shows the attack");
+});

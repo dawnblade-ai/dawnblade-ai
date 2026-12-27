@@ -15720,3 +15720,10 @@ phone's story and must wait as long as an honest sleeper could need.
 - **`:first-child` lost to a longer selector.** The gear strip's own left margin (`.handrow .cd.hand.xr.first`) beat the centring rule, but only when the hand was empty: a state no drive visited on a wide window.
 - **A price for next turn is wrong when there is no next turn.** An aura is worth 7 because it works again each turn; at 3 life or less that no longer holds (`LA.spLow`). Paired seeds showed it in 320 games per arm, because only the games that change can differ.
 - **Two threads were started from one handoff, and both built the same feature.** Before building and before every push, `git fetch origin main findings/queue`: a release you did not make means another thread is at work. Ask it, split the work, and let one thread at a time push main.
+
+## v9.44: the card that attacks, and a middle of 90 px (J281, J315, 2026-12-27)
+
+- **`featured` is the last card that RESOLVED, `pend` is the link in flight.** The table drew `featured` as the attack, so any instant that resolved during an attack took its place until the damage step. Both are set by the same line when an attack is declared, so every drill that stopped there agreed. The page reads `pend.card`; `featured` is only a fallback.
+- **The user's phone is the one with a safe area AND permanents on both sides.** 390x844 without the insets has a middle of about 170 px and everything fits; with them and one permanent a side it is 93. Any drive of the middle must set `UI_SAFE` (`tools/ui-middle-drive.js`, `ui-lastact-drive.js`, `ui-safe-drive.js`).
+- **What shares a corner shares a box.** The question, the numbers and the pill were three absolute boxes that knew nothing of each other. They stand in one size container now (`.saybox`), so one container query lays out all three.
+- **Read a report's picture before its words.** "Overlap" was a wrong card, not a covering one: the plate and the power chip around it were the attack's own.

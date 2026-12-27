@@ -108,7 +108,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   not failures). Win counts are noisy (median ~3, up to ~10): a balance claim needs several seeds on both sides.
 - Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean). Trainer changes: `node tools/trainchaos.js`.
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
-  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-link-drive` / `ui-ranked-drive` (two real phones, friends / ranked; `--pipe` = no direct line), `ui-rope-drive` (the practice clock), `ui-{look,replay,shelf,sums,send}-drive` (Look back), `ui-{ward,lastact}-drive`, `ui-chaos` (Chromium +
+  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-link-drive` / `ui-ranked-drive` (two real phones, friends / ranked; `--pipe` = no direct line), `ui-rope-drive` (the practice clock), `ui-{look,replay,shelf,sums,send}-drive` (Look back), `ui-{ward,lastact,middle}-drive` (middle = an attack in an iPhone's short middle), `ui-chaos` (Chromium +
   WebKit at `/opt/pw-webkit`); `tools/page.js` (classic; `?title=0` skips the title). Deps: see QUEUE.md's handoff.
 
 ## Engine map (`engine/`)

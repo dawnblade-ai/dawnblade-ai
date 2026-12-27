@@ -1,3 +1,8 @@
+## v9.44 — The attack stays on the table
+
+- **An instant that answers an attack no longer takes the attack's place.** Playing Oasis Respite while Zero to Sixty was attacking left Oasis Respite standing in the middle for the rest of the fight, wearing the attack's power and its "Go again". The game itself always knew which card was attacking; only the picture was wrong. Reported by you, on your iPhone (J315).
+- **"Any blocks?", "Hit for", the numbers and "Your priority" no longer lie on one another.** That happened on every newer iPhone as soon as both sides had something on the table, because the middle gets short (J281, J315). There the number stands right above whose move it is, a sum with no defence in it is left out, and the blockers sit a little higher.
+
 ## v9.43 — The middle of a big screen
 
 - **Gravy Bones wears his own Washed Up Wave** and not the Nullrune Gloves, unless you choose otherwise in the sideboard. Both defend for 0, and the game had picked the gloves because they stood first in the list. Asked by a player on an iPhone (J305). The sideboard recommends the gloves where they were measured to help: against Blaze, Iyslander and both Viserais. Games you kept or sent before this version replay with the gloves they were played with.

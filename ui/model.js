@@ -237,8 +237,9 @@ function model(v, ctx){
   };
 
   /* the stage: the card being paid for, or the link on the chain (with its wall, the stack rail and earlier links), or the top of the stack */
-  /* the link in flight only: `featured` can outlive a closed chain, and the resting table's stage is bare */
-  const feat = v.featured && v.featured.card && v.pend ? v.featured : null;
+  /* the link in flight is `pend`, and its card is the one that attacks. `featured` is the last card that RESOLVED: an instant answering an
+     attack stood there as the attack (J315, the user: Oasis Respite over Zero to Sixty) */
+  const feat = v.pend ? (v.pend.card ? v.pend : v.featured && v.featured.card ? v.featured : null) : null;
   const stackE = (v.stack || []).length ? (v.stack[v.stack.length - 1] || {}) : null, stackTop = stackE && stackE.card;
   let staged = null, chain = null, hit = null, wall = [], rail = null, links = [];
   const have = pay ? (you.res || 0) + ctx.paySum(you) : 0;

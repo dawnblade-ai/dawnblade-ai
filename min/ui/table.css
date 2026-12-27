@@ -136,7 +136,7 @@
 .atk.lone{left:50%;transform:translateX(-50%)}
 .atk .cd{transform:rotate(1.5deg)}
 .atk.mine .cd{transform:rotate(-1.5deg)}
-.wall{position:absolute;left:calc(var(--atk-x) + var(--cw-chain) - var(--ov1));top:calc(var(--atk-top) + (var(--ch-chain) - var(--ch-block))/2);display:flex}
+.wall{position:absolute;left:calc(var(--atk-x) + var(--cw-chain) - var(--ov1));top:min(calc(var(--atk-top) + (var(--ch-chain) - var(--ch-block))/2),calc(100% - var(--ch-block) - 36px));display:flex}
 .wall .cd+.cd{margin-left:calc(var(--ov2)*-1)}
 
 .wall.long{right:calc(var(--gut) + var(--w-hit) + 4px)}
@@ -517,7 +517,18 @@ html[data-band="compact"] .pband b{font-size:12px;letter-spacing:.04em}
 html[data-band="compact"] .lastact .lp{height:64px;width:46px}
 
 
-.lastbox{position:absolute;inset:0;container-type:size;pointer-events:none}
+.lastbox,.saybox{position:absolute;inset:0;container-type:size;pointer-events:none}
+
+
+@container (max-height:137px){
+.centre .hit{top:auto;bottom:29px;height:auto;justify-content:flex-end}
+.saybox:not(:has(.pband)) .hit{bottom:6px}
+.centre .hit .lab{line-height:13px}
+.centre .hit .n,.centre .hit .n.nohit{line-height:30px;margin:0 0 2px}
+.centre .hit .n{font-size:28px}
+.centre .ask{top:-6px}
+.centre .hit .eq.z,.saybox:has(.eq:not(.z)) .ask,.centre .ask~.hit:not(:has(.eq:not(.z))) .lab{display:none}
+}
 .lastbox>.lastact{pointer-events:auto}
 @container (max-height:137px){
 .centre .lastbox>.lastact{height:40px;top:calc(50% - 1.5px);gap:9px;padding:0 10px 0 6px}
