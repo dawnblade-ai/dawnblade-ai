@@ -15,6 +15,7 @@
    THE WORD on the wire: {ask: {to, at, n}} · {no: at} · {off: at}. A yes is not a word, it is the move itself, in the log. Every word names the move it was said at,
    so one that comes late is about a game that has gone on, and is nothing. A question that stands is SAID AGAIN every `every` ms (J359): said once, it was lost on a page
    that was just loading again, and the asker waited for nobody. `n` names the question, so one that was turned down is turned down again and does not come back.
+   TWO QUESTIONS THAT CROSS: seat 0's stands, seat 1's is let be ({off}), so one phone always answers.
    ============================================================ */
 (function(root, factory){
   if(typeof module === "object" && module.exports) module.exports = factory(root, require("../engine/back.js"));
@@ -56,8 +57,11 @@ function backOf(o){
     open: function(){ return !!(mine || theirs); },
     hear: function(m){
       if(!m || typeof m !== "object") return;
-      if(m.ask){ var a = m.ask; if(!seqish(a.to) || !seqish(a.at) || !seqish(a.n) || a.at !== s.seq() || mine || !s.line()) return; if(B.mayBack(s.line(), o.seat, {t: "back", to: a.to, at: a.at})) return o.post({no: a.at});
-        if(theirs) return; if(refused === a.at + "|" + a.n) return o.post({no: a.at}); theirs = {to: a.to, at: a.at, n: a.n, line: wordsOf(s.line(), a.to)}; said = null; return go(); }
+      if(m.ask){ var a = m.ask; if(!seqish(a.to) || !seqish(a.at) || !seqish(a.n) || a.at !== s.seq() || !s.line()) return; if(B.mayBack(s.line(), o.seat, {t: "back", to: a.to, at: a.at})) return o.post({no: a.at});
+        if(theirs) return; if(refused === a.at + "|" + a.n) return o.post({no: a.at});
+        /* both asked before either had heard the other (J368): the guest lets theirs be and answers; the host's question stands */
+        if(mine){ if(!o.seat) return; o.post({off: mine.at}); mine = null; }
+        theirs = {to: a.to, at: a.at, n: a.n, line: wordsOf(s.line(), a.to)}; said = null; return go(); }
       if(seqish(m.no) && mine && mine.at === m.no){ mine = null; said = "no"; return go(); }
       if(seqish(m.off) && theirs && theirs.at === m.off){ theirs = null; said = "off"; return go(); }
     },

@@ -21,6 +21,8 @@ var P=root.htmPreact||{},html=P.html,useState=P.useState;
 var KEY="dawnui.table.rules";
 var F=function(){return root.DawnUIFlow;};
 
+var passOf=function(w){return root.DawnPub&&!root.DawnPub.plainWord(w)?"":w.trim();};
+
 var SETS=[
 {id:"standard",name:"Standard",text:"As ranked plays it",rules:H.makeRules()},
 {id:"quick",name:"Quick",text:"10 life, fast turns",rules:H.makeRules({life:10,rope:"fast"})},
@@ -158,7 +160,7 @@ return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"f
       <h2>How this table plays</h2>
       <${Facts} rules=${r} seat=${0} who=${any?"The other player":null}/>
     </div>
-    <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn" data-tap data-b="house-open" onClick=${function(){keep(r);p.onOpen(r,{any:any,welcome:any&&wel,word:any?word.trim():""});}}>${r.heroes==="random"?"Open the table":"Choose your hero"}</button></${T}></div>
+    <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn" data-tap data-b="house-open" onClick=${function(){keep(r);p.onOpen(r,{any:any,welcome:any&&wel,word:any?passOf(word):""});}}>${r.heroes==="random"?"Open the table":"Choose your hero"}</button></${T}></div>
   </div></div>`;
 }
 function Facts(p){
@@ -181,5 +183,5 @@ return html`<div class="scr hs-page" data-b="house-invite"><div class="frame">
   </div></div>`;
 }
 
-return{KEY:KEY,SETS:SETS,setOf:setOf,last:last,keep:keep,lines:lines,brief:brief,Brief:Brief,Create:Create,Rules:Rules,Invite:Invite,Word:Word};
+return{KEY:KEY,SETS:SETS,setOf:setOf,last:last,keep:keep,lines:lines,brief:brief,Brief:Brief,Create:Create,Rules:Rules,Invite:Invite,Word:Word,passOf:passOf};
 });

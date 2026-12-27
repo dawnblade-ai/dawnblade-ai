@@ -1,3 +1,8 @@
+## v9.55 — Two questions at once
+
+- **Two players who ask for a move back at the same moment no longer wait for each other.** One question stands, and the other phone answers it. Found by Gemini (J368).
+- A password made only of spaces or invisible marks is no password: the host's page now says so, as the list already did (J369).
+
 ## v9.54 — The game keeps New Zealand time
 
 - **Everything on the calendar is on New Zealand time,** the home of Flesh and Blood. Today's challenge changes at midnight there, for everybody at once, and **table night is Saturday, 7 pm in New Zealand**. The Pub shows your own clock beside it.

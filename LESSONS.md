@@ -15837,3 +15837,8 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A switch the page cannot honour is not a value.** `back` (take back a move) is in the sheet so that the sheet grows once, but its only value is `false` until it is built: a later table that says `true` is refused in words, never played without the rule.
 - **A page that swaps its screen for a picker loses what the screen had lived through.** Choosing a hero over the result played the knockout again. The picker lies over it now.
 - **A route written for the first lobby also catches the second.** "The lobby went back to waiting, so show the link again" was true only before the first game.
+
+## v9.55: two questions that cross (2026-12-28, `ui/takeback.js`, J368, J369)
+
+- **"One question at a time" is a rule for one phone.** Each phone refused to ask while a question stood, and each ignored a question while its own stood. Asked in the same breath, both waited and said it again every 2.5 s for ever. Whatever two phones may both start needs a rule for the crossing that both can work out alone: the host's stands, the guest's is let be.
+- **A word that is cleaned in one place is judged in that place.** The engine cleans a password before it asks whether there is one; the page asked `trim()`. The page asks the engine now.

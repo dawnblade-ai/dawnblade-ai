@@ -125,6 +125,10 @@ test("table night: the hour itself, else the next one, on a New Zealand clock th
   assert.equal(U.nextNight(n, Date.UTC(2027, 8, 25, 9)).at, Date.UTC(2027, 9, 2, 6), "and begins 26 September");
   for(let t = Date.UTC(2027, 0, 1); t < Date.UTC(2028, 0, 1); t += 5 * H){ const x = U.nextNight(n, t); assert.ok(x.at + H > t && x.at - t <= 7 * 24 * H + H, new Date(t).toISOString()); }
 });
+test("the host's own page calls a table locked only when the list does (J369)", () => {
+  globalThis.DawnPub = U; globalThis.DawnHouse = globalThis.DawnHouse || HS; const {passOf} = require("../ui/house.js");
+  for(const w of ["", "  ", "\u200b", " \u200b\u2060 "]) assert.equal(passOf(w), "", JSON.stringify(w)); assert.equal(passOf(" Fish & chips "), "Fish & chips");
+});
 test("the page's own words for it: New Zealand's hour, and this phone's beside it where it is another", () => {
   globalThis.htmPreact = globalThis.htmPreact || {}; globalThis.DawnNZ = require("../engine/nz.js"); const UI = require("../ui/pub.js"), at = Date.UTC(2027, 0, 2, 6), n = {day: 6, hour: 19}, tz = process.env.TZ;
   try {

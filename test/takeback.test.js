@@ -61,6 +61,17 @@ test("a question is said until it is answered: a page that loads again under it 
     assert.equal(a.t.ask(), null); b.t.hear(a.sent[a.sent.length - 1]); assert.ok(b.t.open(), "the same move may be asked for again"); a.t.off(); const m = a.sent.length; await wait(50); assert.equal(a.sent.length, m); a.t.stop(); b.t.stop();
   } finally { B.mayBack = may; }
 });
+test("both ask before either has heard the other: one question stands, and one phone answers it (J368)", () => {
+  const sent = [[], []], sess = {back: () => ({to: 3, at: 4}), pending: () => false, status: () => "ready", wish(){}, seq: () => 4, line: () => ({moves: [], pts: {}}), submit: () => null}, may = B.mayBack; B.mayBack = () => null;
+  const [h, g] = [0, 1].map(seat => TB.make({sess, seat, every: 1e6, post: m => sent[seat].push(JSON.parse(JSON.stringify(m)))}));
+  const carry = () => { for(let i = 0; i < 9 && (sent[0].length || sent[1].length); i++){ sent[0].splice(0).forEach(g.hear); sent[1].splice(0).forEach(h.hear); } };
+  try {
+    h.ask(); g.ask(); carry(); assert.deepEqual(h.state(), {asks: true}); assert.ok(g.state().asked, "the guest is asked"); h.tell(); carry(); assert.ok(g.state().asked && h.state().asks, "said again, it is the same question");
+    g.answer(false); carry(); assert.deepEqual(h.state(), {said: "no"}); assert.ok(!g.open() && !h.open(), "nobody waits");
+    assert.equal(g.ask(), null); carry(); assert.ok(h.state().asked, "and the guest may ask after all"); h.answer(false); carry(); assert.ok(!g.open() && !h.open());
+    h.ask(); g.ask(); sent[1].splice(0).forEach(h.hear); h.off(); carry(); assert.ok(!g.open() && !h.open(), "never mind, while they cross");
+  } finally { h.stop(); g.stop(); B.mayBack = may; }
+});
 test("a table without the rule knows no such move, and the refusals are said in words", async () => {
   const {A, B: Y} = await sit("TBDD", {}); try { await play(A, Y, 6); assert.equal(A.s.takeback(), null); assert.equal(A.s.session().back(), null); assert.ok(A.s.session().submit({t: "back", to: 0, at: 6})); } finally { A.s.dispose(); Y.s.dispose(); }
 });

@@ -16,6 +16,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/back.js"));
 else root.DawnUITakeBack=factory(root,root.DawnBack);
@@ -56,8 +57,11 @@ theirs=null;if(why){refused=a.at + "|" + a.n;o.post({no:a.at});}go();return why;
 open:function(){return !!(mine||theirs);},
 hear:function(m){
 if(!m||typeof m !=="object")return;
-if(m.ask){var a=m.ask;if(!seqish(a.to)||!seqish(a.at)||!seqish(a.n)||a.at !==s.seq()||mine||!s.line())return;if(B.mayBack(s.line(),o.seat,{t:"back",to:a.to,at:a.at}))return o.post({no:a.at});
-if(theirs)return;if(refused===a.at + "|" + a.n)return o.post({no:a.at});theirs={to:a.to,at:a.at,n:a.n,line:wordsOf(s.line(),a.to)};said=null;return go();}
+if(m.ask){var a=m.ask;if(!seqish(a.to)||!seqish(a.at)||!seqish(a.n)||a.at !==s.seq()||!s.line())return;if(B.mayBack(s.line(),o.seat,{t:"back",to:a.to,at:a.at}))return o.post({no:a.at});
+if(theirs)return;if(refused===a.at + "|" + a.n)return o.post({no:a.at});
+
+if(mine){if(!o.seat)return;o.post({off:mine.at});mine=null;}
+theirs={to:a.to,at:a.at,n:a.n,line:wordsOf(s.line(),a.to)};said=null;return go();}
 if(seqish(m.no)&&mine&&mine.at===m.no){mine=null;said="no";return go();}
 if(seqish(m.off)&&theirs&&theirs.at===m.off){theirs=null;said="off";return go();}
 },
