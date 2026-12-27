@@ -186,7 +186,7 @@ function knock(o){
 /* night: {day 0-6 (Sunday 0), hour} on a New Zealand clock (engine/nz.js), one hour long; in the week after, the same hour THERE, whatever the clocks did */
 function nextNight(night, now){
   if(!night || !Number.isInteger(night.day) || !Number.isInteger(night.hour)) return null;
-  const p = NZ.parts(now), in_ = n => NZ.at(p.y, p.m, p.d + (night.day - p.dow + 7) % 7 + n, night.hour), at = in_(0), H = 3600000;
+  const p = NZ.clockAt(now), in_ = n => NZ.at(p.y, p.m, p.d + (night.day - p.dow + 7) % 7 + n, night.hour), at = in_(0), H = 3600000;
   if(now >= at && now < at + H) return {at, on: true};
   return {at: at + H <= now ? in_(7) : at, on: false};
 }

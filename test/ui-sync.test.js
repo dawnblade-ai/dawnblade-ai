@@ -19,7 +19,8 @@ const laterList = h => [...h.matchAll(/<link rel="dawn-later" data-group="net" h
 test("play.html loads index.html's data and engine scripts, same order (the on-demand ones apart, in index.html's order)", () => {
   const idx = srcList(read("index.html")), later = laterList(read("play.html"));
   assert.ok(later.length >= 5, "the scan found the on-demand group");
-  assert.deepStrictEqual(srcList(read("play.html")), idx.filter(f => !later.includes(f)));
+  /* engine/nz.js (v9.54) is play.html's alone too: the classic board keeps no calendar */
+  assert.deepStrictEqual(srcList(read("play.html")).filter(f => f !== "engine/nz.js"), idx.filter(f => !later.includes(f)));
   /* engine/pipe.js, engine/heads.js, engine/pub.js and engine/back.js are play.html's alone (test/wire.test.js HEADLESS): the second way to a friend's phone, the signed heads, the list of open tables, a move taken back */
   assert.deepStrictEqual(later.filter(f => !/^engine\/(pipe|heads|pub|back)\.js$/.test(f)), idx.filter(f => later.includes(f)), "the on-demand group keeps index.html's order");
 });

@@ -78,7 +78,7 @@ var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"
 function nightWords(night,now){
 var x=PB.nextNight(night,now==null?Date.now():now);if(!x)return null;
 var say=function(day,h,m){return DAYS[day]+ ", " +((h + 11)% 12 + 1)+(m?":" +(m < 10?"0":"")+ m:"")+(h < 12?" am":" pm");};
-var p=root.DawnNZ.parts(x.at),d=new Date(x.at),there=say(p.dow,p.h,p.min),here=say(d.getDay(),d.getHours(),d.getMinutes());
+var p=root.DawnNZ.clockAt(x.at),d=new Date(x.at),there=say(p.dow,p.h,p.min),here=say(d.getDay(),d.getHours(),d.getMinutes());
 return{on:x.on,text:there,here:here===there?null:here};
 }
 function Night(){
