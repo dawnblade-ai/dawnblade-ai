@@ -40,7 +40,7 @@
 .stage.fl .hopen{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 2px;text-align:left}
 .stage.fl .hopen em{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--mat-3);font:800 15px/44px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-0)}
 .stage.fl .hbans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.stage.fl .hbans button{height:44px;border-radius:12px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);font:800 15px/18px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .hbans button{height:44px;padding:0 6px;text-align:center;border-radius:12px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);font:800 15px/18px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0)}
 .stage.fl .hbans small{display:block;font:600 12px/13px var(--f-text);letter-spacing:0;text-transform:none}
 .stage.fl .hbans .off{background:transparent;color:var(--ink-2);text-decoration:line-through;box-shadow:inset 0 0 0 1.5px var(--refused)}
 .stage.fl .hbans button:disabled{opacity:.45}
@@ -53,9 +53,11 @@
 .stage.fl .rscore b{display:block;font:800 64px/60px var(--f-display);color:var(--ink-0)}
 .stage.fl .rscore span{display:block;font:800 17px/20px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-1)}
 .stage.fl .hbody>.btn{width:100%;margin-top:18px}
+/* the hero grid over a result (another round, ui/tablescreen.js): a page of its own, not a glass one */
+.stage.fl[data-b="hero-over"]::before{content:"";position:absolute;inset:var(--out);background:var(--mat-bg)}
 /* BOTH HANDS OPEN (ui/openhand.js): the faces stand where the backs did, at their size; the row is one button, a thumb high */
 .hf.ohand{height:auto;z-index:2}
-.hf.ohand::after{content:"";position:absolute;left:-14px;right:-14px;top:50%;height:44px;transform:translateY(-50%)}
+.hf.ohand::after{content:"";position:absolute;left:50%;width:max(100% + 28px,56px);top:50%;height:44px;transform:translate(-50%,-50%)}
 .hf.ohand .cd{overflow:hidden}
 .hf.ohand .cd.ars{margin-left:6px}
 @media (min-width:900px) and (min-height:560px){

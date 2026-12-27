@@ -17,7 +17,7 @@ else root.DawnUIPub=factory(root,root.DawnPub);
 
 var P=root.htmPreact||{},html=P.html,useState=P.useState,useEffect=P.useEffect;
 var F=function(){return root.DawnUIFlow;},LINGER=4000,SLEPT=20000;
-var nameOf=function(k){var h=F().catalog.byKey(k);return h?F().firstName(h.n):k;};
+var nameOf=function(k){return F().fullName(k);};
 var called=function(n){return n||"A player";};
 
 
@@ -112,10 +112,10 @@ return html`<div class="scr hs-page" data-b="pub"><div class="frame">
           <p class="hnote" data-b="pub-note">A table is listed while its host is here.</p>`
 :html`<div class="pempty" data-b=${bad?"pub-" + h.st:"pub-empty"}><div class=${"sunrise" +(bad?" dim":"")}><div class="halo"></div><div class="disc"></div><div class="horizon"><i></i></div></div>
           <h2>${h.st==="full"?"The Pub is full":h.st==="lost"?"The Pub did not answer":h.st==="opening"?"Looking for tables":"No open tables right now"}</h2>
-          <p>${h.st==="full"?"Every place is taken. A friend\u2019s link still works.":h.st==="lost"?"Check your connection. This page keeps trying.":h.st==="opening"?"One moment.":"Open one and play the computer while it stands. A bell rings when somebody sits down."}</p></div>`}
+          <p>${h.st==="full"?"Every place is taken. A friend\u2019s link still works.":h.st==="lost"?"Check your connection. This page keeps trying.":h.st==="opening"?"One moment.":"Create one and play the computer while it stands. A bell rings when somebody sits down."}</p></div>`}
       ${rows.length||bad?null:html`<${Night}/>`}
     </div>
-    <div class="hfoot ptwo"><button class="btn" data-tap data-b="pub-create" onClick=${p.onCreate}>Open a table</button>
+    <div class="hfoot ptwo"><button class="btn" data-tap data-b="pub-create" onClick=${p.onCreate}>Create a table</button>
       <${T} onBack=${p.onBack}><button class="btn sec" data-tap data-b="pub-link" onClick=${p.onLink}>Send a friend the link</button></${T}></div>
   </div></div>`;
 }
@@ -137,7 +137,9 @@ return html`<${Wait} b="pub-asking" dots=${true} title=${p.till?"The bell is rin
 
 function Sitting(p){
 var who=called(p.name);
-if(p.fail)return html`<${Wait} b="pub-fail" dim=${true} title="The two phones did not meet" text=${"No line to " + who + "\u2019s phone. It may be the network of either one."} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):Btn("pub-back","See the tables",p.onBack)]}/>`;
+
+if(p.gone)return html`<${Wait} b="pub-gone" dim=${true} title=${who + " has left"} text=${"They got up before the first card." +(p.onAgain?" Your table can stand again.":"")} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):Btn("pub-back","See the tables",p.onBack)]}/>`;
+if(p.fail)return html`<${Wait} b="pub-fail" dim=${true} title="The two phones did not meet" text=${who + "\u2019s phone could not be reached. It may be the network of either one."} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):Btn("pub-back","See the tables",p.onBack)]}/>`;
 if(p.late)return html`<${Wait} b="pub-late" dim=${true} title=${who + " did not come"} text="Their phone went quiet on the way. Your table can stand again." onBack=${p.onBack} btns=${[Btn("pub-again","Open the table again",p.onAgain)]}/>`;
 return html`<${Wait} b="pub-sitting" dots=${true} title=${"Sitting down with " + who} text="The two phones are finding each other." onBack=${p.onBack} btns=${[]}/>`;
 }
@@ -161,7 +163,7 @@ var r=p.ring,up=useState(false),T=F().Thumb;
 useEffect(function(){var t=setTimeout(function(){up[1](true);},AWAKE);return function(){clearTimeout(t);};},[]);
 var note=r.k==="missed"||r.k==="gone",n=r.till?secs(r.till):null;
 var w=r.k==="missed"?["You missed somebody",r.search?"An opponent was found and nobody answered, so the search has ended.":"They knocked and nobody answered, so your table came off the list."]
-:r.k==="gone"?["Your table has closed","The connection was lost. Open it again from Multiplayer."]
+:r.k==="gone"?r.search?["The other player is gone","They left before the first card. Look again from Multiplayer."]:["Your table has closed","The connection was lost. Open it again from Multiplayer."]
 :[r.k==="link"?"Your friend is here":r.k==="search"?"An opponent is here":called(r.name)+ " is here",(r.ranked?"This is a ranked game. ":"")+(p.playing?"Sit down with them? Your practice game is kept.":"Sit down with them?")];
 return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></div><div class="sheet bell" role="alertdialog" aria-label=${w[0]}>
     <span class="grab"></span><h2>${w[0]}</h2><p>${w[1]}</p>

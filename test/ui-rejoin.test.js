@@ -239,7 +239,7 @@ test("two phones: a stranger who knows the code is turned away from a game in pl
   try {
     await play2(A, B, 4); B.s.dispose(); await until(() => A.s.link() === "reconnecting", "the host is alone");
     X = await E.DawnRoom.open({code: "RJEF", host: false, Peer}); const got = []; X.listen(m => got.push(m)); X.send({ch: "net", m: {t: "hello", seat: 1}}); await wait(60);
-    assert.deepStrictEqual(got, [], "not a word of the game"); assert.strictEqual(X.status(), "closed"); assert.strictEqual(A.s.link(), "reconnecting");
+    assert.deepStrictEqual(got, [], "not a word of the game"); assert.strictEqual(X.status(), "full", "told the table is taken, not that the line broke"); assert.strictEqual(A.s.link(), "reconnecting");
     await B.open(true); await until(() => level(A, B), "the friend is back"); assert.ok(await play2(A, B, 4) >= 1);
   } finally { if(X) X.close(); end(); }
 });

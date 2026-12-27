@@ -73,6 +73,9 @@ var catalog = {
 };
 var PITCH = {1: "red", 2: "yellow", 3: "blue"};
 var firstName = function(n){ return String(n || "").split(/[ ,]/)[0]; };
+/* two heroes share a first name: where a hero is chosen, dealt or listed, the second one is told by its second name too (J331, J339) */
+var second = function(n){ var m = /, (Between Worlds)$/.exec(n || ""); return m ? m[1] : null; };
+var fullName = function(k){ var h = catalog.byKey(k); return !h ? String(k || "") : firstName(h.n) + (second(h.n) ? " " + second(h.n) : ""); };
 var nameOf = function(k){ var h = catalog.byKey(k); return h ? h.n : k; };
 
 /* ---------------- small parts ---------------- */
@@ -159,18 +162,21 @@ function Die(p){
   }, [p.won]);
   return html`<svg ref=${svg} viewBox="0 0 48 48" aria-hidden="true" data-face=${face}><rect x="5" y="5" width="38" height="38" rx="9" fill="#F5F0E4" stroke="#0A0E10" stroke-opacity=".5" stroke-width="2"/><g fill="#0A0E10">${PIPS[face].map(function(c){ return html`<circle cx=${c[0]} cy=${c[1]} r="3.4"/>`; })}</g></svg>`;
 }
+var OWED_MS = 45000;
 function seatingNet(s, foeName){
   var w = s.awaiting ? s.awaiting() : null, c = s.coin ? s.coin() : null, me = s.seat;
   if(w === "throw") return {label: "The throw", text: "Throw", first: null, choices: THROW_CHOICES, ready: false, coin: true};
   /* a table whose rules seat the players (B6a, engine/house.js) throws nothing */
   var hr = s.rules ? s.rules() : null, rule = hr ? {host: "The table's rule", guest: "The table's rule", random: "Drawn by chance"}[hr.first] : null;
   /* a further round (B6c): nobody throws, the loser of the last game chooses */
-  var pr = s.pair && s.pair(), again = pr && s.tag() && c && c.winner != null && !(c.throws && c.throws[0]) ? c.winner === me ? "You choose who starts" : (foeName || "They") + " chooses who starts" : null;
+  var pr = s.pair && s.pair(), again = pr && s.tag() && c && c.winner != null && !(c.throws && c.throws[0]) ? c.winner === me ? "Your call" : (foeName || "Their") + (foeName ? "\u2019s" : "") + " call" : null;
   if(pr && s.tag() && s.link() !== "connected" && !(c && c.first != null)) return {label: (foeName || "Your friend") + "\u2019s phone is away", text: "Waiting\u2026", first: null, choices: null, ready: false, coin: true};
-  if(again && c.first == null) return {label: again, text: w === "seat" ? "Your call" : "Choosing\u2026", first: null, choices: w === "seat" ? SEAT_CHOICES : null, ready: false, coin: true};
+  if(again && c.first == null) return {label: "Who starts", text: again, first: null, choices: w === "seat" ? SEAT_CHOICES : null, ready: false, coin: true};
   if(again) rule = "Game " + pr.info().n;
   if(w === "seat") return {label: "The throw", text: "You won the throw", first: null, choices: SEAT_CHOICES, ready: false, coin: true, won: true};
   if(c && c.first != null) return {label: rule || "The throw", text: c.first === me ? "You go first" : (foeName || "They") + " goes first", first: c.first === me ? 0 : 1, choices: null, ready: s.phase && s.phase() === "playing", coin: true};
+  /* the other player owes this lobby its next word, and it does not come: nothing is lost by getting up (v9.50) */
+  if(s.owed && s.owed() > OWED_MS) return {label: (foeName || "The other player") + " is not answering", text: "You may leave", first: null, choices: null, ready: false, coin: true};
   return {label: rule || "The coin", text: rule ? "Drawing…" : "Throwing…", first: null, choices: null, ready: false, coin: true};
 }
 /* where a networked surface is: wait (the friend or the server has not arrived) | sit (both heroes known: the coin) | play | end | drop (the
@@ -330,10 +336,10 @@ function Heroes(p){
     <div class=${"grid sc"} style=${(peek ? "pointer-events:none;" : "") + (p.online ? "top:96px" : "")} data-b="grid"
         onScroll=${function(e){ var g = e.currentTarget, end = g.scrollTop + g.clientHeight >= g.scrollHeight - 6; if(end !== atEnd) setEnd(end); }}>
       ${heroes.map(function(h){
-        var second = /, (Between Worlds)$/.exec(h.n || "");   /* the one hero whose first name is taken wears its second name, not its class */
+        var two = second(h.n);   /* the one hero whose first name is taken wears its second name, not its class */
         var no = !!p.ban && p.ban.indexOf(h.k) >= 0;   /* the table's rules do not allow this one (B6a) */
         return html`<button class=${"tile hero" + (h.k === cur ? " last" : "") + (no ? " no" : "")} disabled=${no} aria-label=${h.n + (no ? ", not allowed at this table" : "")} data-tap data-b=${"tile-" + h.k} style=${bg(catalog.art(h.k))} onClick=${function(){ setPeek(h.k); }}>
-          <span class="tw"><span class="tn">${firstName(h.n)}</span><span class="tc">${second ? second[1] : h.cls || ""}</span></span>${CP() ? CP().tilePips(h.k) : null}${no ? html`<span class="lastdot">Not here</span>` : h.k === cur ? html`<span class="lastdot">Last</span>` : null}</button>`;
+          <span class="tw"><span class="tn">${firstName(h.n)}</span><span class="tc">${two || h.cls || ""}</span></span>${CP() ? CP().tilePips(h.k) : null}${no ? html`<span class="lastdot">Not here</span>` : h.k === cur ? html`<span class="lastdot">Last</span>` : null}</button>`;
       })}<i class="pad"></i>
     </div>
     ${peek ? null : html`<div class=${"gfade" + (atEnd ? " end" : "")} aria-hidden="true" data-b="gfade"><span class="lab">${heroes.filter(function(h){ return !(p.ban && p.ban.indexOf(h.k) >= 0); }).length} heroes</span></div>`}
@@ -341,7 +347,7 @@ function Heroes(p){
     ${peek ? html`<div class="scrim full" data-b="scrim" onClick=${function(){ setPeek(null); }}></div>
       <div class="sheet pk" data-b="peek">
         <div class="ban hero" style=${bg(catalog.art(peek))}><i class="bshade"></i>
-          <div class="bn"><span class="lab" style="color:var(--ink-1)">${info.type} · Chapter ${info.hero.ch}</span><b>${firstName(info.hero.n)}</b>${CP() ? CP().peekPips(peek) : null}</div></div>
+          <div class="bn"><span class="lab" style="color:var(--ink-1)">${info.type} · Chapter ${info.hero.ch}</span><b class=${second(info.hero.n) ? "two" : ""}>${fullName(peek)}</b>${CP() ? CP().peekPips(peek) : null}</div></div>
         <p class="bl">${info.hero.blurb || ""}</p>
         <div class="stats">${info.life != null ? html`<span class="chip"><${Ico} n="heart" style="width:14px;height:14px;color:var(--damage)"/>Life ${info.life}</span>` : null}
           <span class="chip"><${Ico} n="deck" style="width:14px;height:14px"/>${info.total} cards</span></div>
@@ -351,7 +357,7 @@ function Heroes(p){
             return html`<button class=${"dc cd t56 " + (PITCH[g.pitch] || "")} data-tap aria-label=${g.name} onClick=${function(){ setCard(g.card); }}>${g.card && g.card.img ? html`<img alt=${g.name} src=${g.card.img}/>` : html`<span style="font:var(--t-label);padding:3px">${g.name}</span>`}<span class="strip"></span><span class="x">×${g.n}</span></button>`;
           })}
         </div>
-        <div class="sitbar"><${Thumb} dk=${true} b="peek-close" onBack=${function(){ setPeek(null); }}><button class="btn" data-tap data-b="sit" onClick=${function(){ p.onPick(peek); }}>${(p.mode === "foe" ? "Face " : "Sit down as ") + firstName(info.hero.n)}</button></${Thumb}></div>
+        <div class="sitbar"><${Thumb} dk=${true} b="peek-close" onBack=${function(){ setPeek(null); }}><button class="btn" data-tap data-b="sit" onClick=${function(){ p.onPick(peek); }}>${second(info.hero.n) ? p.mode === "foe" ? "Face them" : "Sit down" : (p.mode === "foe" ? "Face " : "Sit down as ") + firstName(info.hero.n)}</button></${Thumb}></div>
       </div>` : null}
     ${card ? html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=${function(){ setCard(null); }}></div>
       <div class="reader" data-b="reader-card" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);width:250px;z-index:91" onClick=${function(){ setCard(null); }}>
@@ -373,7 +379,7 @@ function SitDown(p){
   }, [p.hero, p.foe, sg.first, sg.coin]);
   /* the life a player starts at is the table's to say (B6a) */
   var B = root.DawnBuild, life = function(i, chair){ return i.life != null && p.rules && B && B.lifeAt ? B.lifeAt(p.rules, chair, i.life) : i.life; };
-  var role = function(i, chair){ var l = life(i, chair); return String(i.type) + " · life " + (l == null ? "" : l); }, mine = p.chair || 0;
+  var role = function(i, chair){ var l = life(i, chair); return (second(i.hero.n) || String(i.type)) + " · life " + (l == null ? "" : l); }, mine = p.chair || 0;
   var foeName = firstName(them.hero.n);
   var cx = p.ctx || null, fixFoe = !!p.net || !!(cx && (cx.kind === "daily" || cx.kind === "road" || cx.kind === "tutorial")), fixHero = !!p.net || !!(cx && cx.kind === "daily"), label = cx && CP() ? CP().sitLabel(cx, p.foe) : null;
   var coinArt = sg.first === 0 ? catalog.art(p.hero) : (sg.first === 1 ? catalog.art(p.foe) : null);
@@ -455,22 +461,22 @@ function Waiting(p){
   var tb = function(btn){ return html`<${Thumb} dk=${true} onBack=${p.onBack}>${btn}</${Thumb}>`; };
   var HU = root.DawnUIHouse, said2 = p.rules && HU ? html`<${HU.Brief} rules=${p.rules} seat=${p.guest ? 1 : 0}/>` : null;   /* what is not Standard at this table (B6a) */
   var seats = function(l){ return html`<div class="seats" style="margin-top:12px"><${Seat} hero=${p.blind ? null : me} label=${p.blind ? "You" : "You · " + firstName(nameOf(me))}/><div class="thread"></div><${Seat} label=${l} dots=${true}/></div>`; };
-  var body = null;
+  useEffect(function(){ if(p.left) setSaid(""); }, [!!p.left]);   /* "Sent" was about the friend who is gone */
+  var body = null, end = v === "fail" ? p.end || root.DawnUIFriend.ended({}) : null;   /* how this table ended (ui/friend.js) */
   /* the quiet panel over a live table has the bout above it and no back arrow (the table is the screen); reached on its own (?screen=f9&v=quiet) it has a page and a way back */
   var solo = v === "quiet" && !!p.onBack;
   var send = function(){ var u = tableLink(root, code, p.linkKey); share(root, u, "Sit down at my Dawnblade table.").then(function(r){ setSaid(r === "closed" ? "" : r === "shared" ? "Sent. " : r === "copied" ? "Link copied. Paste it to your friend. " : u); }); };
   /* the friend's own side of it: they were sent here, so nothing asks them to send anything */
-  if(v === "phone" && p.guest) body = html`<div class="wr" data-b="waiting-guest"><div class="stack">${sun()}<div class="h"><h1>${p.here ? "At the table" : "Joining your friend"}</h1><p>${p.here ? "Your friend is choosing a hero." : "If this takes a while, ask them to open their Dawnblade page."}</p></div>
+  if(v === "phone" && p.guest) body = html`<div class="wr" data-b="waiting-guest"><div class="stack">${sun()}<div class="h"><h1>${p.here ? "At the table" : p.left ? "Finding your friend again" : "Joining your friend"}</h1><p role="status">${p.here ? "Your friend is choosing a hero." : p.left ? "Their phone went quiet. This page keeps calling." : "If this takes a while, ask them to open their Dawnblade page."}</p></div>
       <div class="codes">${code.split("").map(function(c){ return html`<b>${c}</b>`; })}</div>${said2}${seats(p.here ? "Choosing" : "Joining")}</div>
       <div class="btns">${tb(null)}</div></div>`;
-  else if(v === "phone") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>${p.here ? "Your friend is here" : "Waiting for your friend"}</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said) ? html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>` : p.here ? "They are reading the rules and choosing a hero." : said || "Send them the link. It opens this table. "}${p.here ? "" : STAY}</p></div>
+  else if(v === "phone") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>${p.here ? "Your friend is here" : p.left ? "Your friend has left" : "Waiting for your friend"}</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said) ? html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>` : p.here ? "They are reading the rules and choosing a hero." : said || (p.left ? "This table still stands, and the same link opens it. " : "Send them the link. It opens this table. ")}${p.here ? "" : STAY}</p></div>
       <div class="codes">${code.split("").map(function(c){ return html`<b>${c}</b>`; })}</div>${said2}${seats(p.here ? "Choosing" : "Waiting")}</div>
       <div class="btns"><button class="btn" data-tap data-b="share" onClick=${send}><${Ico} n="share" style="width:22px;height:22px"/>Send the link</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
   else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p>${p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."} Play the computer meanwhile: a bell rings when somebody is here.</p></div>${seats("Looking")}</div>
       <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
-  else if(v === "fail") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-fail"><div class="stack">${sun(true)}<div class="h"><h1>${p.shut ? "Your friend is not ready right now." : p.old ? "Two different versions." : p.peer ? "Could not reach the other phone." : "The server did not answer."}</h1><p>${p.shut ? "They closed the table before you both sat down. Ask them for a new link when they are." : p.old ? "One of you has an older page. Both close Dawnblade and open it again, then send a new link."
-        : p.guest ? "Your friend's table is not open right now. Ask them to open their Dawnblade page, then try again." : "Check your connection, then try again. Nothing is lost, and the computer is always at the table."}</p></div></div>
-      <div class="btns">${p.shut ? null : html`<button class="btn" data-tap data-b="again" onClick=${p.onAgain}>Try again</button>`}${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
+  else if(v === "fail") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-fail"><div class="stack">${sun(true)}<div class="h"><h1>${end.title}</h1><p>${end.text}</p></div></div>
+      <div class="btns">${end.go ? html`<button class="btn" data-tap data-b=${end.go.id} onClick=${end.go.id === "reload" ? function(){ root.location.reload(); } : p.onAgain}>${end.go.label}</button>` : null}${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
   else if(v === "quiet") body = html`<div class="frame" data-b=${p.title ? "waiting-link" : "waiting-quiet"}><div class="scrim"></div><div class="panel"><h2>${p.title || "Waiting for " + (p.name || "your friend") + "'s phone"}</h2><p>${p.text || "Their connection dropped. The table keeps your place and carries on the moment they are back."}</p>
       ${p.busy === false ? null : html`<p style="margin-top:12px"><span class="lab" style="color:var(--brass-hi)">${p.busyLabel || "Waiting"}</span><${Dots}/></p>`}
       ${p.onRetry ? html`<button class="btn" data-tap data-b="reconnect" disabled=${!!p.retrying} onClick=${p.onRetry}>${p.retrying ? "Reconnecting…" : p.retryLabel || "Reconnect"}</button>` : null}
@@ -484,5 +490,5 @@ function Waiting(p){
 }
 
 return {share: share, pageOf: pageOf, tableLink: tableLink, spendLink: spendLink, Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Thumb: Thumb, Title: Title, Ways: Ways, Doors: Doors, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, modeRows: modeRows, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
-        catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, K_SPEED: K_SPEED, K_WAY: K_WAY, K_PAY: K_PAY, K_PAY_SAID: K_PAY_SAID};
+        catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, fullName: fullName, K_SPEED: K_SPEED, K_WAY: K_WAY, K_PAY: K_PAY, K_PAY_SAID: K_PAY_SAID};
 });

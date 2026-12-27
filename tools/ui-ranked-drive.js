@@ -94,7 +94,8 @@ async function run(browser, vp, web, R, build){
   errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e));
   for(const a of open) await a.context.close(); await R.down().catch(() => {});
 }
-(async () => {
+if(require.main !== module) module.exports = { world, SRV };   /* tools/ui-ends-drive.js seats a ranked pair the same way */
+else (async () => {
   const browser = await D.launch(pw, engine), web = await K.site(), at = "http://127.0.0.1:" + web.address().port;
   { const c = await browser.newContext(), p = await c.newPage(); await p.goto(at + "/404.html"); RTC = await p.evaluate(K.CAN); await c.close(); }
   const E = require("../test/helpers/extract.js").loadData(), build = require("../engine/lobby.js").buildId(E.APP_VER, E.DATA_VER);

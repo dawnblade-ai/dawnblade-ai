@@ -142,6 +142,9 @@ return libPromise;
 
 
 
+
+
+
 const BEAT_MS=4000,QUIET_MS=13000,WAKE_MS=3000,DIAL_MS=1000,DIAL_CAP=4000,HELLO_MS=8000,FIRST_MS=8000,PIPE_MS=20000;
 
 
@@ -170,7 +173,7 @@ if(!o.id&&!isValid(code))return Promise.reject(new Error("ROOM-CODE: a table cod
 const T={beat:BEAT_MS,quiet:QUIET_MS,wake:WAKE_MS,dial:DIAL_MS,cap:DIAL_CAP,hello:HELLO_MS,first:FIRST_MS,pipe:PIPE_MS,...(o.tune||{})};
 let keep=o.keep||null,Lib=null,beatT=null,dialT=null,helloT=null,heard=0,asked=0,beats=false,gap=T.dial,calling=null;
 const peerOpts=o.token||o.peerOpts?{...(o.peerOpts||{}),...(o.token?{token:o.token}:{})}:undefined;
-let peer=null,conn=null,status="loading",closed=false,claimed=false,again=null,wait=RECLAIM_MS;
+let peer=null,conn=null,stillT=null,status="loading",closed=false,claimed=false,again=null,wait=RECLAIM_MS;
 const set=(s,detail)=>{status=s;onStatus(s,detail);};
 
 const pipeFor=secret=> o.pipe&&secret?o.pipe(secret):null,shared=k=>[k.mine,k.theirs].sort().join("|");
@@ -211,7 +214,7 @@ const deliver=m=>{if(sink)sink(m);else backlog.push(m);};
 const hear=(c,d)=>{if(c !==conn)return;let m;try{m=typeof d==="string"?JSON.parse(d):d;}catch(_){return;}
 if(m&&m.line)return lineWord(m.line);heard=Date.now();asked=0;deliver(m);};
 const attach=c=>{
-conn=c;viaPipe=!!c.pipe;
+conn=c;viaPipe=!!c.pipe;listenIn();
 if(host&&(keep||!o.waits))shutDoors(c.pipe?c.peer:null);
 c.on("data",d=> hear(c,d));
 c.on("close",()=>{if(closed||c !==conn)return;
@@ -225,11 +228,27 @@ c.on("error",e=>{if(c !==conn)return;if(keep)return lost();if(host&&o.waits)retu
 function standBy(){const c=conn;conn=null;drop(c);shutDoors();backlog=[];openDoor();set("waiting",code);}
 
 
+function listenIn(){
+clearInterval(stillT);stillT=null;if(!o.still||keep)return;
+let at=heard=Date.now();
+stillT=setInterval(()=>{
+if(closed||keep||!conn){clearInterval(stillT);stillT=null;return;}
+const now=Date.now(),slept=now - at > T.beat * 2;at=now;if(slept)heard=now;
+if(conn.pipe||!conn.open)return;
+if(now - heard > o.still){if(host&&o.waits)return standBy();const c=conn;conn=null;drop(c);set("closed","the other phone went quiet");return onClose();}
+word("?");
+},T.beat);if(stillT.unref)stillT.unref();
+}
+
+
 const drop=c=>{if(c)try{c.close();}catch(_){}};
 const goodbye=()=>{if(conn&&conn.leave)conn.leave();else word("bye");};
+
+const full=c=>{try{c.send({line:"full"});}catch(_){}setTimeout(()=> drop(c),300);};
 const word=w=>{if(conn&&conn.open)try{conn.send({line:w});}catch(_){}};
 function lineWord(w){
 if(w==="bye"){if(keep)lost();else if(host&&o.waits&&conn)standBy();return;}
+if(w==="full"){if(host||keep||!conn)return;const c=conn;conn=null;drop(c);return set("full",code);}
 heard=Date.now();asked=0;
 if(w==="?"){beats=true;word("!");}else if(w==="!")beats=true;
 }
@@ -293,7 +312,7 @@ function prove(c,yes,no){
 let told=false;const end=f=>{if(!told){told=true;f();}};
 if(!host){const say=()=>{try{c.send({line:keep.mine});}catch(_){}};if(c.open)say();else c.on("open",say);}
 c.on("data",d=>{if(told)return;let m;try{m=typeof d==="string"?JSON.parse(d):d;}catch(_){m=null;}
-if(!m||!m.line||m.line !==keep.theirs)return end(()=>{drop(c);no();});
+if(!m||!m.line||m.line !==keep.theirs)return end(()=>{if(host&&m&&!m.line)full(c);else drop(c);no();});
 if(host)try{c.send({line:keep.mine});}catch(_){}
 end(yes);});
 c.on("close",()=> end(no));c.on("error",()=> end(no));
@@ -359,7 +378,7 @@ setTimeout(()=>{if(!done){done=true;sink=prev;res(null);}},ms||2500);
 },
 close(){
 if(keep&&!closed)goodbye();
-closed=true;shutDoors();left();clearTimeout(again);clearTimeout(dialT);clearTimeout(helloT);clearInterval(beatT);
+closed=true;clearInterval(stillT);shutDoors();left();clearTimeout(again);clearTimeout(dialT);clearTimeout(helloT);clearInterval(beatT);
 try{if(conn)conn.close();}catch(_){}
 try{if(peer)peer.destroy();}catch(_){}
 set("closed","you left the table");
@@ -398,7 +417,7 @@ const greeter=c=>{const said=[];let mine=false;
 const sit=()=>{mine=true;const was=conn;if(was){conn=null;drop(was);set("waiting",code);}seated(c);said.splice(0).forEach(d=> hear(c,d));};
 c.on("data",d=>{if(mine)return;said.push(d);if(said.length > 1)return;if(closed||keep)return drop(c);
 if(!(conn&&conn.open))return sit();if(!o.waits)return drop(c);
-const at=Date.now(),of=conn;word("?");setTimeout(()=>{if(closed||keep||(conn===of&&conn.open&&heard >=at))return drop(c);if(conn&&conn !==of&&conn.open)return drop(c);sit();},T.wake);});};
+const at=Date.now(),of=conn;word("?");setTimeout(()=>{if(closed||keep||(conn===of&&conn.open&&heard >=at)||(conn&&conn !==of&&conn.open))return closed?drop(c):full(c);sit();},T.wake);});};
 
 if(P2&&!host){
 

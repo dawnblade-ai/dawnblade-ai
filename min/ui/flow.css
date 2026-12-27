@@ -182,6 +182,7 @@ background:linear-gradient(100deg,var(--mat-3),var(--mat-2) 70%);box-shadow:0 1p
 .stage.fl .f3 .pk .ban .ib{position:absolute;right:8px;top:8px}
 .stage.fl .f3 .pk .bn{position:absolute;left:16px;bottom:4px}
 .stage.fl .f3 .pk .bn b{display:block;font:800 40px/38px var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.stage.fl .f3 .pk .bn b.two{font-size:28px}
 .stage.fl .f3 .pk .bl{position:absolute;left:16px;right:16px;top:240px;font:var(--t-body);color:var(--ink-1)}
 .stage.fl .f3 .pk .stats{position:absolute;left:16px;right:16px;top:298px;display:flex;gap:6px;flex-wrap:nowrap}
 .stage.fl .f3 .pk .stats .chip{background:var(--mat-2);height:28px;white-space:nowrap}

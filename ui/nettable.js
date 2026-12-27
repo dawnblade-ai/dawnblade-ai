@@ -81,11 +81,14 @@ function openNetworked(o0, env){
   const queue = [];   /* net frames that beat the session */
   /* THE LINK, HONESTLY (SCREENS-REJOIN.md): the channel's own status, as the channel last said it. A server table's `status()` is live
      (connecting | waiting | seated | reconnecting | unavailable | closed); a room's is its last onStatus word (connected | closed | error). */
-  let linkSt = null; const lks = new Set();
-  const onSt = x => { const had = linkSt; linkSt = x; if(line) line.status(x);
+  let linkSt = null, empty = false, lastWord = 0; const lks = new Set();   /* empty: whoever sat here before the deal has left again; lastWord: when the lobby last moved */
+  const onSt = x => { const had = linkSt; linkSt = x; if(x === "connected"){ empty = false; lastWord = Date.now(); } if(line) line.status(x);
+    /* BEFORE THE DEAL (LB, v9.50): somebody sits at this table already; and at a ranked one the other player is gone, for nobody calls again before a game is there to keep */
+    if(x === "full" && !sess && !dead) return fault("that table is taken");
+    if(leanRk && lob && !sess && !dead && phase !== "fault" && (x === "closed" || x === "error")) return fault("the other player left before the deal");
     /* a friend left before the deal: the table stands empty again, and the next one to sit down gets a lobby of their own */
     if(tag){ if(x === "connected" && had !== "connected" && !dead && !(sess && sess.log().length)) ownWords.forEach(m => { try { post(FRAME.LOBBY, m); } catch(e){} }); }
-    else if(friends && host && ch && !sess && !dead && !o.between){ if(x === "waiting" && lob){ lob = null; done(); setPhase("connecting"); } else if(x === "connected" && had !== "connected") lobby(); } if(hands && x === "connected" && had !== "connected") hands.tell(true); if(tb && x === "connected" && had !== "connected") tb.tell(); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
+    else if(friends && host && ch && !sess && !dead && !o.between){ if(x === "waiting" && lob){ empty = lob.builds[1] != null; lob = null; done(); setPhase("connecting"); } else if(x === "connected" && had !== "connected") lobby(); } if(hands && x === "connected" && had !== "connected") hands.tell(true); if(tb && x === "connected" && had !== "connected") tb.tell(); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
   /* THE COIN'S SEAM (header): `manual` pauses the lobby at the person's own throw / seating call */
   const manual = o.manual || {}, awaits = new Set(), rmFns = [];
   let waiting = null;
@@ -101,7 +104,7 @@ function openNetworked(o0, env){
   const say = m => {
     const r = L.reduce(lob, m);
     if(r.error && !r.error.dup) return emit({t: "refused", reason: r.error.why});   /* nor sent, nor tried again at once */
-    if(!r.error) lob = r.state;
+    if(!r.error) lob = r.state; lastWord = Date.now();
     if(tag) ownWords.push(m);
     try { post(FRAME.LOBBY, m); } catch(e){ emit({t: "refused", reason: String(e && e.message || e)}); }
     step();
@@ -110,7 +113,7 @@ function openNetworked(o0, env){
     if(m && m.t === "hello" && m.v !== L.LOBBY_V) return fault("the two phones run different builds. Reload the page on both.");   /* a version apart, neither can read the other: said, not waited out (B6a) */
     const r = L.reduce(lob, m);
     if(r.error && !r.error.dup) emit({t: "refused", reason: r.error.why});
-    if(!r.error) lob = r.state;
+    if(!r.error) lob = r.state; lastWord = Date.now();
     step();
   };
 
@@ -328,7 +331,7 @@ function openNetworked(o0, env){
       onEvent: e => emit(e)
     }); } catch(e){ if(back) throw Object.assign(new Error("the kept game no longer replays: " + (e.message || e)), {why: "old-save"}); throw e; }
     surface.names = m.names; surface.heroKeys = m.heroKeys;
-    if(ruleOf("open") && env.DawnUIOpenHand){ hands = env.DawnUIOpenHand.make({db, seat, state: () => surface.view(), post: x => { try { post("open", x); } catch(e){} }}); if(early) hands.hear(early); }
+    if(ruleOf("open") && env.DawnUIOpenHand){ hands = env.DawnUIOpenHand.make({db, seat, state: () => surface.view(), up: () => linkSt === "connected", post: x => { try { post("open", x); } catch(e){} }}); if(early) hands.hear(early); }
     if(ch && ch.setHave) ch.setHave(() => sess.seq());
     if(BK() && env.DawnUITakeBack) tb = env.DawnUITakeBack.make({sess, seat, rest: line.rest, post: x => { try { post("back", x); } catch(e){} }});
     line.hold();
@@ -402,6 +405,8 @@ function openNetworked(o0, env){
       if(!k) return null; if(!(k in heroMemo)) heroMemo[k] = heroCardOf(env, db, heroes, decks, k); return heroMemo[k]; },
     /* THE FRIEND'S WORD ON THE TABLE'S RULES (B6a, `manual.sit`): read them (`rules()`), then sit down, with a hero where the rules leave the choice */
     rules: () => lob ? lob.rules || null : host ? o.rules || null : null, here: () => !!(lob && lob.builds[1 - seat] != null),
+    /* who sat here has left before the deal; how long the other player has owed this lobby a word (ms; 0 while the word is this phone's) */
+    empty: () => empty, owed: () => lob && !sess && waiting == null && lob.heroes[0] != null && lob.heroes[1] != null && phase !== "fault" ? Date.now() - lastWord : 0,
     sitDown(k){
       if(waiting !== "sit") return "not waiting on you";
       const how = ruleOf("heroes");

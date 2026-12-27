@@ -531,7 +531,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
       /* the relay is unreachable (as 0.peerjs.com is from a locked-down network): the server seated the page, the phone link failed — the screen must not blame the server */
       await need('[data-b="waiting-fail"]', "the page's seat cannot reach the relay: the failure screen", 15000);
       const h = await page.evaluate(() => (document.querySelector('[data-b="waiting-fail"] h1') || {}).textContent);
-      want(h === "Could not reach the other phone.", "it blames the phone link, not the server: " + JSON.stringify(h));
+      want(h === "Could not reach the other phone", "it blames the phone link, not the server: " + JSON.stringify(h));
       throw new Error("stop");
     }
     await page.evaluate(([code, tok]) => { const S = window.DawnUISession; window.__guest = S.openNetworked({ how: "lean-join", code, hero: "viserai", transport: window.__mkTransport("B"),

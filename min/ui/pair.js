@@ -126,7 +126,7 @@ function bench(j,foe){
 if(j.k==="foe")return{k:"The other phone has gone quiet",h:"The judge is timing " + foe,p:"If they are not back in time, you win this game. Nothing you do is needed.",n:j.n};
 if(j.k==="you")return{k:"The judge is timing you",h:"Make a move",p:"Your phone went quiet. When this runs out, the game is lost.",n:j.n};
 if(j.k==="parted")return{k:"The two phones do not agree",h:"The judge is playing it again",p:"The server goes through every move of both games. It takes a moment."};
-return{k:"The line to " + foe + " is down",h:null,p:"Both phones are calling. The clocks run on, and your moves go through the judge."};
+return{k:"No connection to " + foe,h:null,p:"Both phones are calling. The clocks run on, and your moves go through the judge."};
 }
 function Bench(p){
 var v=useK(p.k),j=v&&v.judge;if(!j)return null;

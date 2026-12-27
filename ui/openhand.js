@@ -2,7 +2,7 @@
    ui/openhand.js — DawnUIOpenHand: BOTH HANDS LIE OPEN (B6c, the sheet's `open`; docs/MULTIPLAYER.md "B6c as built"). On demand, with the two-phone modules
    (ui/lazy.js, group "net"); its styles stand in ui/house.css.
 
-     make({db, seat, state(), post(m)}) -> hands
+     make({db, seat, state(), post(m), up?()}) -> hands
        tell(again)        this phone says its own hand, when it changed (again: on every new line)
        hear(m)            the other phone's word. A stranger's text: read strictly, or not at all
        now()              {hand: [card], ars: [card]} as the other phone last said it, or null: what is not known is drawn as a back
@@ -13,7 +13,8 @@
    phone's deck seed travels before the game is over (sent early, it would open the whole deck, and the order of it). So a changed page could show a false hand; it can
    play no card it does not hold. The other phone's word is believed only where it fits the table: as many cards as their hand holds, a card in the arsenal where one lies there.
    A move comes a moment before the word about it: for that moment (`LATE`) the last hand stays, so nothing flickers.
-   A WORD MAY BE LOST (the other page was just being loaded again): the phone whose cards do not fit the table asks, `{ask: 1}`, and asks again, `TRIES` times at most.
+   A WORD MAY BE LOST (the other page was just being loaded again): the phone whose cards do not fit the table asks, `{ask: 1}`, and asks again, `TRIES` times at most; not once
+   the game is over, and not while the line is down (J337): both phones say their hands by themselves when it is back.
    ============================================================ */
 (function(root, factory){
   if(typeof module === "object" && module.exports) module.exports = factory(root, require("../engine/cards.js"));
@@ -38,16 +39,17 @@ function handsOf(o){
   var foe = 1 - o.seat, said = null, last = null, late = null, subs = [], asked = 0, tries = 0, dead = false;
   var bump = function(){ subs.slice().forEach(function(f){ f(); }); };
   var fits = function(){ var g = o.state(), s = g && g.sides && g.sides[foe]; return !!s && !!last && s.hand.length === last.hand.length && arsOf(s).length === last.ars.length; };
+  var over = function(){ var g = o.state(); return !!(g && g.over); };
   var fine = function(){ if(late){ clearTimeout(late.t); late = null; } tries = 0; };
   /* nothing that fits came in time: a back is drawn, and the other phone is asked for its word */
-  var chase = function(l){ return function(){ if(dead || late !== l) return; if(fits()){ fine(); return bump(); } var first = !l.over; l.over = true; if(tries++ < TRIES){ o.post({ask: 1}); l.t = setTimeout(chase(l), o.again || AGAIN); } if(first) bump(); }; };
+  var chase = function(l){ return function(){ if(dead || late !== l) return; if(fits() || over()){ fine(); return bump(); } var first = !l.over; l.over = true; if(o.up && !o.up()) l.t = setTimeout(chase(l), o.again || AGAIN); else if(tries++ < TRIES){ o.post({ask: 1}); l.t = setTimeout(chase(l), o.again || AGAIN); } if(first) bump(); }; };
   var wait = function(){ if(!late && !dead){ var l = late = {over: false, t: 0}; l.t = setTimeout(chase(l), o.late || LATE); } };
   return {
     tell: function(again){ var g = o.state(), s = g && g.sides && g.sides[o.seat]; if(!s) return; var m = {h: cardNames(s.hand), a: cardNames(arsOf(s))}, k = JSON.stringify(m); if(k === said && !again) return; said = k; o.post(m); },
     hear: function(m){ if(m && m.ask === 1){ var t = Date.now(); if(t - asked < 400) return; asked = t; return this.tell(true); } var h = m && readHand(m.h, o.db, "h"), a = m && readHand(m.a, o.db, "a"); if(!h || !a) return; last = {hand: h, ars: a}; if(fits()) fine(); bump(); },
     now: function(){
       if(fits()){ fine(); return last; }
-      wait(); return !late || late.over ? null : last;
+      if(!over()) wait(); return !late || late.over ? null : last;
     },
     on: function(f){ subs.push(f); return function(){ subs = subs.filter(function(x){ return x !== f; }); }; },
     stop: function(){ dead = true; if(late){ clearTimeout(late.t); late = null; } subs = []; }

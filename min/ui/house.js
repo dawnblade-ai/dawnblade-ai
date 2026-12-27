@@ -30,7 +30,7 @@ function last(){try{var x=JSON.parse(F().store(KEY));return H.readRules(x)||H.re
 function keep(r){if(H.readRules(r))F().store(KEY,JSON.stringify(H.readRules(r)));}
 
 var list=function(ks){return ks.length < 2?ks.join(""):ks.slice(0,-1).join(", ")+ " and " + ks[ks.length - 1];};
-var nameOf=function(k){var h=F()&&F().catalog.byKey(k);return !h?k: / Between Worlds$/.test(h.n)?h.n:F().firstName(h.n);};
+var nameOf=function(k){return F()?F().fullName(k):k;};
 var times=function(c){
 var o=K.ROPES[c.rope],a=o?o.turn + " seconds for a turn, " + o.block + " to block and " + o.other + " for the rest":null,b=c.match?c.match + " minutes each for the whole game":null;
 return a&&b?a + ". And " + b + ".":a?a + ".":b?b[0].toUpperCase()+ b.slice(1)+ ", and no limit on one turn.":"No clock. Take all the time you need.";
@@ -160,7 +160,7 @@ return html`<ul class="hfacts" data-b="rules-list">${lines(p.rules,p.seat,p.foe,
 function Invite(p){
 var r=H.readRules(p.rules),n=r?H.notStandard(r).length:0,T=F().Thumb;
 return html`<div class="scr hs-page" data-b="house-invite"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${p.who?"The Pub · Never rated":"Table " + p.code}</span>${p.who?p.who + "\u2019s table":"Your friend is here"}</h1></div>
+    <div class="hdr"><h1><span class="sub">${p.who?"The Pub · Never rated":"Table " + p.code}</span>${(p.who||"Your friend")+ "\u2019s table"}</h1></div>
     <div class="hbody">
       <p class="hlead" data-b="invite-lead">${n?"This table has its own rules. Read them, then sit down.":"A standard table."}</p>
       <${Facts} rules=${r} seat=${1} foe=${p.foe} who=${p.who}/>

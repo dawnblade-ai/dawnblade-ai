@@ -10,6 +10,7 @@
      table       a table opened, joined or picked up again (ui/app.js's doors)
      pipe        the second way to the other phone (engine/pipe.js), and the key a friend's link carries for it
      Gone        the panel over a table whose friend is away: both phones are calling, nothing is asked of anybody
+     ended(o)    a table that ends before its first card, in words: {title, text, go: {id, label} | null}. The list of every ending: docs/MULTIPLAYER.md "How a table ends"
    Every read and write is guarded: a phone that keeps nothing plays on, and only cannot come back.
    ============================================================ */
 (function(root, factory){
@@ -54,7 +55,20 @@ function words(name, why){
   if(why === "old") return {title: "Two different versions", text: "One of you has an older page. Both close Dawnblade and open it again. The game is kept on both phones.", busy: false};
   if(why === "elsewhere") return {title: "This game is open in another window", text: "Play it there, or close that window and come back from the title.", busy: false};
   if(why === "parted") return {title: "This game cannot go on", text: "The two phones no longer agree on what happened, so nothing more can be played here. Start a new table together.", busy: false, gone: true};
-  return {title: "Waiting for " + name + "\u2019s phone", text: "The link dropped. The game is kept on both phones and goes on by itself when they are back. They may need to open Dawnblade again.", busy: true};
+  return {title: "Waiting for " + name + "\u2019s phone", text: "The connection dropped. The game is kept on both phones and goes on by itself when they are back. They may need to open Dawnblade again.", busy: true};
+}
+/* A TABLE THAT ENDS BEFORE ITS FIRST CARD (LB, v9.50). o: {why: the surface's fault() in the engine's own words, guest, online: found by the search, ranked, peer: the other phone was
+   the one not reached, not the server}. Each sentence says what is known and no more: a line that broke and a player who left look alike from here */
+function ended(o){
+  var why = String(o.why || ""), again = {id: "again", label: o.online ? "Look again" : "Try again"}, calm = o.ranked ? " Nobody gains or loses anything." : "";
+  if(/not ready/.test(why)) return {title: "Your friend is not ready right now", text: "They closed the table before you both sat down. Ask them for a new link when they are.", go: null};
+  if(/different build/.test(why)) return {title: "Two different versions", text: "One of you has an older page. Both load Dawnblade again, then " + (o.online ? "look again." : "send a new link."), go: {id: "reload", label: "Load the page again"}};
+  if(/is taken/.test(why)) return {title: "That table is taken", text: "Somebody is sitting there already. If that place is yours, ask your friend for a new link.", go: null};
+  if(/left before the deal/.test(why)) return {title: "The other player is gone", text: "They left, or the connection dropped, before the first card." + calm, go: again};
+  if(/cannot sign/.test(why)) return {title: "This browser cannot play ranked", text: "Each phone signs a ranked game, and this browser has no way to. Open Dawnblade in Safari or Chrome.", go: null};
+  if(/server never saw|without the clock/.test(why)) return {title: "This game cannot be played", text: "The other phone did not offer the game the judge knows." + calm, go: again};
+  if(o.guest) return {title: "Could not reach the other phone", text: "It may be asleep: ask your friend to open Dawnblade, then try again. If they closed the page, ask for a new link.", go: again};
+  return {title: o.peer ? "Could not reach the other phone" : "The server did not answer", text: "Check your connection, then try again. Nothing is lost, and the computer is always at the table.", go: again};
 }
 /* the way back said no: the save itself (an update changed the rules it was played by), or only the connection */
 function refused(why, code, ranked){
@@ -118,5 +132,5 @@ function rejoinWords(why, code){
   if(why === "auth") return {title: "That seat is not yours now", text: "Table " + code + " no longer knows this phone's seat.", dim: true};
   return {title: "The server did not answer", text: "Your seat at table " + code + " is kept. Check your connection, then try again.", dim: true, again: true};
 }
-return {ahead: ahead, between: between, keyOf: keyOf, kept: kept, savedSeat: savedSeat, rejoinWords: rejoinWords, pipe: pipe, onShow: onShow, linkKey: linkKey, gameOf: gameOf, KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, refused: refused, table: table, Gone: Gone};
+return {ahead: ahead, between: between, keyOf: keyOf, kept: kept, savedSeat: savedSeat, rejoinWords: rejoinWords, pipe: pipe, onShow: onShow, linkKey: linkKey, gameOf: gameOf, KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, ended: ended, refused: refused, table: table, Gone: Gone};
 });

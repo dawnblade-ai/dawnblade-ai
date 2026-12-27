@@ -28,6 +28,7 @@ function lineFor(x){
 const{env,o,L,ranked}=x,F=env.DawnUIFriend||null,own=Math.random().toString(36).slice(2);
 
 const second=typeof o.line==="function"?o.line():o.line||null;
+const STILL=o.stillMs||30000;
 const T={tries:12,dial:2500,reach:8,...(o.dialTries?{tries:o.dialTries}:{}),...(o.dialMs?{dial:o.dialMs}:{})};
 let token=o.resume?o.resume.token:x.pair?x.pair.token:null,link=null,since=o.resume?Date.now():0,stuck=null,odd=0,offs=[],keep=null,over=false,pend=null;
 let chair=o.resume?o.resume.srv||null:null;
@@ -38,7 +39,7 @@ const pending=h=>{pend=h;if(x.at().dead){try{h.close();}catch(_){}}};
 function opts(extra){
 const srv=x.at().srv,tune=ranked?o.lineTune:o.tune,pipe=second&&second.pipe?second:null;
 return{...(srv?{code:srv.code,id:env.DawnRoom.leanIdFor(srv.code)}:{code:o.code}),...(o.Peer?{Peer:o.Peer}:{}),...(tune?{tune}:{}),
-...(pipe?{pipe:pipe.pipe,key:srv?srv.line():pipe.key}:{}),...extra,onHandle:pending};
+...(pipe?{pipe:pipe.pipe,key:srv?srv.line():pipe.key}:{}),still:STILL,...extra,onHandle:pending};
 }
 const front=()=>{if(pend&&pend.wake&&!x.at().ch)pend.wake();};
 const mint=()=>{token=L.newToken();if(x.pair)x.pair.token=token;if(F&&second)offs.push(F.onShow(env,front));return{token};};
