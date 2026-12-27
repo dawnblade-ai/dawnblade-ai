@@ -93,7 +93,7 @@ var NO = {
   later: ["Too many wrong passwords", "This table takes no more for a minute. Then try again."]
 };
 /* what one row says under the name; every word of it is this page's own */
-var brings = function(r){ return r.r.heroes === "random" ? "Random heroes" : r.r.heroes === "same" ? "You both play " + nameOf(r.h) : "Brings " + nameOf(r.h); };
+var brings = function(r){ return r.r.heroes === "random" ? "Random heroes" : r.r.heroes === "draft" ? "A hero draft" : r.r.heroes === "same" ? "You both play " + nameOf(r.h) : "Brings " + nameOf(r.h); };
 function useTick(ms){ var t = useState(0); useEffect(function(){ var i = setInterval(function(){ t[1](function(n){ return n + 1; }); }, ms); return function(){ clearInterval(i); }; }, []); }
 var secs = function(till){ return Math.max(0, Math.ceil((till - Date.now()) / 1000)); };
 

@@ -11,6 +11,7 @@
        save()           the slot, now
        status(x)        the channel's own word · heard(e)  the session's events · up()  can the other phone hear this one?
        stuck() · away() · gone() · done() · forget() · close()
+       early() · draft(o)  a table that drafts its heroes (B7b): the line is KEPT from the flip on, and the draft is written to this phone after every word
        between() · drop()  the slot of a pair between two games (B6c, ui/round.js), written and thrown away · listen()  the page's comings and goings, before a game is
                         dealt too · release()  the line now belongs to the next surface
 
@@ -76,8 +77,10 @@ function lineFor(x){
     if(over || (!ranked && g && g.over)) F.clear(env, ranked); else keep(sess.kept());
   }
   function done(){ if(!ranked || over) return; over = true; if(keep && stuck !== "elsewhere") F.clear(env, true); }
-  const head = () => ({code: ranked ? x.at().srv.code : o.code, seat: x.at().seat, hero: o.hero, wire: env.DawnWire.WIRE_V, token, own});
+  const head = () => ({code: ranked ? x.at().srv.code : o.code, seat: x.at().seat, hero: o.hero, mate: o.mate || null, wire: env.DawnWire.WIRE_V, token, own});
   function between(){ const {lob} = x.at(); if(F && x.pair && stuck !== "elsewhere") F.between(env, {...head(), rules: lob ? lob.rules : o.rules, pair: x.pair.state()}); }
+  function early(){ const {ch, lob, seat} = x.at(); if(!x.pair.keys()) x.pair.keys(L.draftKeys(lob, seat)); else if(x.pair.tag()) return listen(); if(ch && ch.hold) ch.hold(x.pair.keys()); listen(); }
+  const draft = pre => { const {lob, key} = x.at(); if(F && stuck !== "elsewhere") F.early(env, {...head(), rules: lob.rules, key, pair: x.pair.state(), pre}); };
   const drop = () => { if(F && stuck !== "elsewhere") F.clear(env, ranked); };
   let heldOn = false;
   function hold(){
@@ -125,7 +128,7 @@ function lineFor(x){
   return {first, room, back, seat, chairs, hold, save, done, status, heard, away, up: () => link === "connected" && !odd, stuck: () => stuck,
     /* a friend's table says after a moment that the other phone is gone; a ranked one goes on, and only another window stops it */
     gone: () => !!(x.at().sess && (stuck || (!ranked && since && Date.now() - since > 1500))),
-    rest, between, drop, listen, release: () => { pend = null; },
+    rest, early, draft, between, drop, listen, release: () => { pend = null; },
     forget: () => { if(F && keep && !x.pair && stuck !== "elsewhere" && (!ranked || over)) F.clear(env, ranked); },
     close: () => { offs.splice(0).forEach(f => f()); if(pend && pend !== x.at().ch) try { pend.close(); } catch(e){} }};
 }

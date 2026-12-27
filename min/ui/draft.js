@@ -1,0 +1,100 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function(root,factory){
+if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/draft.js"));
+else root.DawnUIDraft=factory(root,root.DawnDraft);
+})(typeof self !=="undefined"?self:this,function(root,DR){
+
+var P=root.htmPreact||{},html=P.html,useState=P.useState,useEffect=P.useEffect,useRef=P.useRef;
+var F=function(){return root.DawnUIFlow;},nameOf=function(k){return F()?F().fullName(k):k;};
+
+var TIMES={normal:{call:15,ban:30,pick:30,choice:10},slow:{call:25,ban:45,pick:45,choice:20},fast:{call:10,ban:20,pick:20,choice:8}};
+var BEAT=200,SILENT=45000;
+var CALL={"draft-first":"Draft first","draft-second":"Draft second","play-first":"Play first","play-second":"Play second"};
+var CALL_SAY={"draft-first":"You ban first and pick first","draft-second":"You have the last ban and the last pick","play-first":"You take the first turn of the game","play-second":"They take the first turn of the game"};
+
+var inside=function(n){return n==="Your friend"?"your friend":n;};
+function limit(d,rope){var t=TIMES[rope],k=DR.stepOf(d).k;return t&&t[k]?t[k]* 1000:null;}
+
+function said(e,me,name){
+var mine=e.seat===me,who=mine?"You":name,late=e.auto?(mine?"Your time was up. ":name + "\u2019s time was up. "):"",x=e.x;
+if(e.k==="call"){var v=CALL[x].toLowerCase();return late + who + " " +(mine?v:v.replace(/^(draft|play)/,"$1s"))+ ".";}
+if(e.k==="ban")return late + who + " banned " +(x==null?"nobody":nameOf(x))+ ".";
+return late + who + " took " + nameOf(x)+ ".";
+}
+function ask(d,me,name){
+var st=DR.stepOf(d),n=d.log.length,mine=DR.waitingOn(d).indexOf(me)>=0,i;
+if(st.k==="call")return n===0?{mid:["The","flip"],q:mine?"You won the flip":name + " won the flip",sub:mine?"Take one of these four.":"They choose first."}
+:{mid:["The","flip"],q:mine?"Your call":name + " chooses",sub:mine?"Take one of the two that are left.":"They take one of the two that are left."};
+if(st.k==="ban")return{mid:["Ban",(n - 1)+ " of 4"],q:mine?"Ban a hero":name + " bans",sub:mine?"Neither of you may play it.":"Neither of you may play that hero."};
+if(st.k==="pick"){i=DR.holds(d,st.seat).length + 1;return{mid:["Pick",i + " of 3"],q:mine?"Take a hero":name + " picks",sub:mine?(DR.mirrors(d,me)?"You have shared one hero. Take one they do not have.":"You may share one hero with them."):"Three each. You play one of yours."};}
+return st.k==="choice"&&mine?{mid:["The","choice"],q:"Who do you play?",sub:"They see it when both of you have chosen."}:{mid:["The","choice"],q:"You have chosen",sub:name + " is still choosing."};
+}
+
+function Portrait(p){var h=p.h,cat=F().catalog;return html`<i class=${"dsl" +(h?"":" e")+(p.now?" now":"")} style=${h?"background-image:url(" + cat.art(h)+ ")":""} role="img" aria-label=${h?nameOf(h):"Nobody yet"}></i>`;}
+function Side(p){var h=DR.holds(p.d,p.seat),st=DR.stepOf(p.d);
+return html`<div class=${"dsd" +(p.opp?" opp":"")} data-b=${p.opp?"draft-theirs":"draft-yours"}><span class="dnm">${p.name}</span><div class="dpk">${[0,1,2].map(function(i){return html`<${Portrait} h=${h[i]} now=${st.k==="pick"&&st.seat===p.seat&&i===h.length}/>`;})}</div></div>`;}
+
+function Board(p){
+var net=p.net,d=net.draft(),me=net.seat,name=p.name||"Your friend",st=DR.stepOf(d),n=d.log.length,step=st.k + n;
+var tk=useState(0),pk=useState({at:step,x:undefined}),lv=useState(false),wh=useState("");
+var leaving=lv[0],setLeaving=lv[1],sel=pk[0].at===step?pk[0].x:undefined,can=st.k==="open"?[]:DR.legal(d,me),mine=can.length > 0,chosen=sel !==undefined&&can.indexOf(sel)>=0;
+var rules=net.rules()||{},most=limit(d,rules.rope),run=useRef({at:null,ms:0,last:0}).current,U=F(),cat=U.catalog,own=useRef(null);if(!own.current)own.current=mostOf();
+if(run.at !==step){run.at=step;run.ms=0;run.last=Date.now();}
+var away=net.link()!=="connected",stuck=net.stuck?net.stuck():null,owed=net.owed?net.owed():0,left=most==null?null:Math.max(0,Math.ceil((most - run.ms) / 1000));
+var live=useRef({});live.current={d:d,mine:mine,most:most,sel:chosen?sel:undefined,away:away,step:step};
+var tell=function(x,auto){var why=net.draftSay(x,auto);wh[1](why?"That word was not taken. Choose again.":"");};
+useEffect(function(){
+var t=root.setInterval(function(){
+var L=live.current,now=Date.now(),gone=now - run.last;run.last=now;
+
+if(!L.away&&!(root.document&&root.document.hidden))run.ms +=Math.min(gone,4 * BEAT);
+if(L.mine&&L.most !=null&&run.ms >=L.most&&run.at===L.step){run.ms=0;return tell(L.sel !==undefined?L.sel:DR.defaultFor(L.d,me,own.current),true);}
+tk[1](function(i){return i + 1;});
+},BEAT);
+return function(){root.clearInterval(t);};
+},[]);
+
+useEffect(function(){if(!mine)return;var A=root.DawnUIAudio;if(A&&A.cue)A.cue("turn");},[step,mine]);
+var pick=function(x){wh[1]("");pk[1]({at:step,x:x});};
+var A=ask(d,me,name),last=d.log[n - 1],out=DR.banned(d),my=DR.holds(d,me),their=DR.holds(d,1 - me),call=st.k==="call",end=st.k==="choice"||st.k==="open";
+var verb={ban:"Ban",pick:"Take",choice:"Play"}[st.k],label=!mine?(end?"Waiting for " + inside(name):name +(call?" chooses":"\u2019s turn")):!chosen?(call?"Choose one":"Choose a hero"):call?CALL[sel]:sel===null?"Ban nobody":verb + " " + nameOf(sel);
+
+var note=stuck==="elsewhere"?"This draft is open in another window. Go on there.":away?name + "\u2019s phone is away. The draft waits for it.":!mine&&owed > Math.max(SILENT,(most||0)+ 15000)?name + " is not answering. You may leave.":wh[0]||(last?said(last,me,name):"Two calls, four bans, three heroes each.");
+var cols=function(k){var r=k - d.pool.length % k;return r===k||r < 2?k:r;};
+var tile=function(h){
+var no=out.indexOf(h)>=0,y=my.indexOf(h)>=0,o=their.indexOf(h)>=0,ok=mine&&can.indexOf(h)>=0,on=sel===h,two= / Between Worlds$/.test(nameOf(h));
+return html`<button key=${h} class=${"dt hero" +(no?" no":"")+(y?" me":"")+(o?" foe":"")+(mine&&!ok&&!no&&!y?" shut":"")+(on?" sel":"")} disabled=${!ok} aria-pressed=${on?"true":"false"} data-tap data-b=${"draft-" + h}
+      aria-label=${nameOf(h)+(no?", banned":"")+(y?", yours":"")+(o?", theirs":"")} style=${"background-image:url(" + cat.art(h)+ ")"} onClick=${function(){pick(h);}}>${y?html`<em class="y">Yours</em>`:null}${o?html`<em class="o">${y?"Too":"Theirs"}</em>`:null}<span class="dtn">${two?html`${U.firstName(nameOf(h))}<small>Between Worlds</small>`:nameOf(h)}</span></button>`;};
+var opt=function(x){var on=sel===x;return html`<button key=${x} class=${"dopt" +(on?" sel":"")} disabled=${!mine} aria-pressed=${on?"true":"false"} data-tap data-b=${"draft-" + x} onClick=${function(){pick(x);}}><b>${CALL[x]}</b><span>${CALL_SAY[x]}</span></button>`;};
+var opts=mine?can:n===0?DR.CALLS:DR.legal(d,1 - me),M=root.DawnUIMenu;
+return html`<div class="scr dr-page" data-b="draft" data-step=${step} data-mine=${mine?"1":"0"}><div class="frame">
+    <div class="dtop"><${Side} d=${d} seat=${me} name="You"/><div class="dmid"><span>${A.mid[0]}</span><b>${A.mid[1]}</b></div><${Side} d=${d} seat=${1 - me} name=${name} opp=${true}/></div>
+    <div class="drail" role="img" aria-label=${n < 2?"Four bans and six picks to come":(n - 2)+ " of 10 bans and picks made"}>${DR.WORDS.slice(2).map(function(w,i){
+var f=DR.drafter(d),s=f==null?null:w[1]===0?f:1 - f;return html`<i class=${(w[0]==="ban"?"b":"")+(s==null?" u":s===me?"":" o")+(i + 2 < n?" d":i + 2===n?" n":"")}></i>`;})}</div>
+    <div class=${"dask" +(mine?" on":"")}><div class="dq"><h1>${A.q}</h1><p>${A.sub}</p></div>${left==null?null:html`<b class=${"dclock" +(left <=5&&mine?" low":"")+(away?" still":"")} role="timer" aria-label=${left + " seconds"} data-b="draft-clock">${left}</b>`}</div>
+    <p class=${"dsaid" +(away||stuck||wh[0]?" warn":"")} role="status" data-b="draft-said">${note}</p>
+    <div class="drbody">${call?html`<div class="dopts" role="group" aria-label="The flip">${opts.map(opt)}</div>`
+:end?html`<div class="dthree" role="group" aria-label="Your three heroes">${my.map(tile)}</div>`
+:html`<div class="dgrid" role="group" aria-label="The heroes">${d.pool.map(tile)}<div class="dnote" style=${"--s5:" + cols(5)+ ";--s9:" + cols(9)}>${st.k==="ban"?html`<button class=${"dnone" +(sel===null?" sel":"")} disabled=${!mine} aria-pressed=${sel===null?"true":"false"} data-tap data-b="draft-none" onClick=${function(){pick(null);}}>Ban nobody</button>`:html`<span>Banned heroes are crossed out.</span>`}</div></div>`}</div>
+    <div class="drfoot"><${U.Thumb} onBack=${function(){setLeaving(!leaving);}}><${root.DawnUIChannel.ChannelButton} cls=${"btn" +(chosen?"":" dis")} b="draft-say" label=${label} disabled=${!chosen||leaving} ms=${700} armKey=${step + "|" +(chosen?sel:"")} onFire=${function(){if(chosen)tell(sel);}}/></${U.Thumb}></div>
+  </div>${leaving?html`<div class="bellwrap"><div class="scrim full" data-b="scrim" onClick=${function(){setLeaving(false);}}></div><div class="sheet bell mn" role="alertdialog" aria-modal="true" aria-label="Leave the draft?" ref=${M&&M.dlg}><span class="grab"></span><h2>Leave the draft?</h2><p>${"The draft ends for both of you, and " + inside(name)+ " is told that you left."}</p>
+    <div class="brow"><button class="btn sec" data-tap data-b="draft-leave" onClick=${p.onBack}>Leave</button><button class="btn" data-tap data-b="draft-stay" onClick=${function(){setLeaving(false);}}>Stay</button></div></div></div>`:null}</div>`;
+}
+function mostOf(env){
+try{var n={};root.DawnCircuit.load(env).games.forEach(function(g){if(g&&g.me)n[g.me]=(n[g.me]||0)+ 1;});return Object.keys(n).sort(function(a,b){return n[b]- n[a]||(a < b?-1:1);});}catch(e){return[];}
+}
+return{Board:Board,said:said,ask:ask,limit:limit,mostOf:mostOf,TIMES:TIMES};
+});

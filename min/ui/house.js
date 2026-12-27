@@ -13,9 +13,9 @@
 
 
 (function(root,factory){
-if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/house.js"),require("../engine/clock.js"));
-else root.DawnUIHouse=factory(root,root.DawnHouse,root.DawnClock);
-})(typeof self !=="undefined"?self:this,function(root,H,K){
+if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/house.js"),require("../engine/clock.js"),require("../engine/draft.js"));
+else root.DawnUIHouse=factory(root,root.DawnHouse,root.DawnClock,root.DawnDraft);
+})(typeof self !=="undefined"?self:this,function(root,H,K,DR){
 
 var P=root.htmPreact||{},html=P.html,useState=P.useState;
 var KEY="dawnui.table.rules";
@@ -27,6 +27,7 @@ var SETS=[
 {id:"standard",name:"Standard",text:"As ranked plays it",rules:H.makeRules()},
 {id:"quick",name:"Quick",text:"10 life, fast turns",rules:H.makeRules({life:10,rope:"fast"})},
 {id:"first",name:"First game",text:"Open hands, moves taken back",rules:H.makeRules({rope:"off",match:0,open:true,back:true})},
+{id:"draft",name:"Hero draft",text:"Ban four, pick three each, play one",rules:H.makeRules({heroes:"draft"})},
 {id:"chaos",name:"Chaos",text:"Random heroes, no sideboards",rules:H.makeRules({heroes:"random",boards:false})}
 ];
 var setOf=function(r){return SETS.filter(function(s){return H.sameRules(s.rules,r);})[0]||null;};
@@ -42,13 +43,13 @@ return a&&b?a + ". And " + b + ".":a?a + ".":b?b[0].toUpperCase()+ b.slice(1)+ "
 function lines(r,seat,foe,who){
 r=H.readRules(r);if(!r)return[];who=who||"Your friend";
 var ch=H.notStandard(r),is=function(){return Array.prototype.some.call(arguments,function(k){return ch.indexOf(k)>=0;});},me=r.headTo===seat,out=[];
-out.push({k:"heroes",on:is("heroes"),t:r.heroes==="same"?(seat===0?"You both play the hero you choose.":foe?"You both play " + foe + ".":"You both play the same hero. " + who + " chooses it."):r.heroes==="random"?"Each of you is dealt a hero by chance.":"You each bring your own hero."});
+out.push({k:"heroes",on:is("heroes"),t:r.heroes==="same"?(seat===0?"You both play the hero you choose.":foe?"You both play " + foe + ".":"You both play the same hero. " + who + " chooses it."):r.heroes==="random"?"Each of you is dealt a hero by chance.":r.heroes==="draft"?"You draft your heroes: four are banned, you pick three each, and you each play one of yours.":"You each bring your own hero."});
 if(r.ban.length)out.push({k:"ban",on:true,t:"Not allowed: " + list(r.ban.map(nameOf))+ "."});
 out.push({k:"life",on:is("life"),t:r.life?"You both start at " + r.life + " life.":"Each hero starts at its printed life."});
 if(r.head)out.push({k:"head",on:true,t:(me?"You start":who + " starts")+ " with " + r.head + " more life."});
 out.push({k:"time",on:is("rope","match"),t:times(r)});
 out.push({k:"boards",on:is("boards"),t:r.boards?"You may use your sideboard.":"No sideboards. Both decks are set up for you."});
-out.push({k:"first",on:is("first"),t:r.first==="throw"?"Rock, paper, scissors. The winner picks who goes first.":r.first==="random"?"Who goes first is drawn by chance.":(r.first==="host")===(seat===0)?"You go first.":who + " goes first."});
+out.push({k:"first",on:is("first"),t:r.heroes==="draft"?"Who goes first is chosen before the draft.":r.first==="throw"?"Rock, paper, scissors. The winner picks who goes first.":r.first==="random"?"Who goes first is drawn by chance.":(r.first==="host")===(seat===0)?"You go first.":who + " goes first."});
 if(is("open"))out.push({k:"open",on:true,t:"Both hands lie open. You see each other\u2019s cards."});
 if(is("back"))out.push({k:"back",on:true,t:"You may ask to take a move back, until a card is drawn or shown."});
 out.push({k:"rounds",on:is("rounds"),t:r.rounds===3?"Best of three. The first to win two games wins the match.":"One game, and another round if you both want one."});
@@ -64,7 +65,7 @@ if(has("life"))o.push(r.life + " life");
 if(has("head"))o.push((r.headTo===seat?"You":who)+ " +" + r.head + " life");
 if(r.rope==="off"&&!r.match)o.push("No clock");
 else{if(has("rope"))o.push({off:"No limit on a turn",slow:"Slow turns",fast:"Fast turns"}[r.rope]);if(has("match"))o.push(r.match?r.match + " minutes each":"No limit on the game");}
-if(has("heroes"))o.push(r.heroes==="same"?"The same hero":"Random heroes");
+if(has("heroes"))o.push(r.heroes==="same"?"The same hero":r.heroes==="draft"?"Hero draft":"Random heroes");
 if(has("ban"))o.push(r.ban.length +(r.ban.length===1?" hero":" heroes")+ " not allowed");
 if(has("boards"))o.push("No sideboards");
 if(has("open"))o.push("Open hands");
@@ -91,11 +92,12 @@ var plural=function(n){return n===0?"Standard":n===1?"1 change from Standard":n 
 function Pick(p){
 return html`<div class=${"hr" +(p.on?" on":"")} data-b=${"rule-" + p.id}><div class="hl"><b>${p.name}</b><span>${p.say}</span></div>
     <div class="seg hs" style=${"--n:" + p.opts.length} role="radiogroup" aria-label=${p.name}>${p.opts.map(function(o){
-var on=p.at===o[0];return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"false"} data-tap data-b=${"rule-" + p.id + "-" + o[0]} onClick=${function(){p.onPick(o[0]);}}>${o[1]}</button>`;})}</div>${p.children}</div>`;
+var on=p.at===o[0];return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"false"} disabled=${!!o[2]} data-tap data-b=${"rule-" + p.id + "-" + o[0]} onClick=${function(){p.onPick(o[0]);}}>${o[1]}</button>`;})}</div>${p.children}</div>`;
 }
 
+var room=function(){return F().catalog.list().length - DR.MIN_POOL;};
 function Bans(p){
-var all=F().catalog.list(),full=p.ban.length >=all.length - 2;
+var all=F().catalog.list(),full=p.ban.length >=(p.draft?room():all.length - 2);
 return html`<div class="hbans" data-b="bans">${all.map(function(h){
 var off=p.ban.indexOf(h.k)>=0;
 return html`<button class=${off?"off":""} aria-pressed=${off?"true":"false"} disabled=${!off&&full} data-tap data-b=${"ban-" + h.k} onClick=${function(){p.onBan(off?p.ban.filter(function(k){return k !==h.k;}):p.ban.concat(h.k));}}>${F().firstName(h.n)}${/ Between Worlds$/.test(h.n)?html`<small>Between Worlds</small>`:null}</button>`;})}</div>`;
@@ -103,22 +105,23 @@ return html`<button class=${off?"off":""} aria-pressed=${off?"true":"false"} dis
 function Rules(p){
 var st=useState(p.rules),r=st[0],setR=st[1],op=useState(p.rules.ban.length > 0),bans=op[0],setBans=op[1];
 var n=H.notStandard(r).length,put=function(x){setR(H.makeRules(Object.assign({},r,x)));},is=function(k){return H.notStandard(r).indexOf(k)>=0;};
-var ro=K.ROPES[r.rope],T=F().Thumb,who=p.any?"The other player":"Your friend";
+var ro=K.ROPES[r.rope],T=F().Thumb,who=p.any?"The other player":"Your friend",dr=r.heroes==="draft";
 return html`<div class="scr hs-page" data-b="house-rules"><div class="frame">
     <div class="hdr"><h1><span class="sub">Create a table</span>The rules</h1></div>
     <div class="hbody">
       <h2>The match</h2>
+      ${dr?html`<p class="hnote" data-b="draft-note">In a hero draft a coin is tossed. Its winner chooses who drafts first or who plays first, and the other player chooses the rest. One game at a time.</p>`:html`
       <${Pick} id="first" name="Who goes first" on=${is("first")} at=${r.first} onPick=${function(v){put({first:v});}} opts=${[["throw","Throw"],["host","You"],["guest",p.any?"Them":"Friend"],["random","Chance"]]}
         say=${{throw:"Rock, paper, scissors: the winner picks",host:"You do",guest:who + " does",random:"Drawn by chance"}[r.first]}/>
       <${Pick} id="rounds" name="How many games" on=${is("rounds")} at=${String(r.rounds)} onPick=${function(v){put({rounds:+v});}} opts=${[["1","One"],["3","Best of 3"]]}
         say=${r.rounds===3?"Two wins take the match":"Ask for another round after it"}/>
       <${Pick} id="next" name="The next round" on=${is("next")} at=${r.next} onPick=${function(v){put({next:v});}} opts=${[["any","Any hero"],["loser","Loser\u2019s"],["same","Same"]]}
-        say=${r.next==="same"?"You both keep your hero":r.next==="loser"?"Only the loser may change heroes":r.rounds===3?"Heroes change after the match, not in it":"You may both change heroes"}/>
+        say=${r.next==="same"?"You both keep your hero":r.next==="loser"?"Only the loser may change heroes":r.rounds===3?"Heroes change after the match, not in it":"You may both change heroes"}/>`}
       <h2>Heroes and decks</h2>
-      <${Pick} id="heroes" name="Heroes" on=${is("heroes")} at=${r.heroes} onPick=${function(v){put({heroes:v});}} opts=${[["own","Your own"],["same","The same"],["random","Random"]]}
-        say=${{own:"You each bring one",same:"You both play the one you choose",random:"You are each dealt one by chance"}[r.heroes]}/>
+      <${Pick} id="heroes" name="Heroes" on=${is("heroes")} at=${r.heroes} onPick=${function(v){put({heroes:v});}} opts=${[["own","Your own"],["same","The same"],["random","Random"],["draft","Draft",!dr&&r.ban.length > room()]]}
+        say=${!dr&&r.ban.length > room()?"A draft needs nine heroes. Allow some again below":{own:"You each bring one",same:"You both play the one you choose",random:"You are each dealt one by chance",draft:"Four are banned, and you pick three each"}[r.heroes]}/>
       <div class=${"hr" +(r.ban.length?" on":"")}><button class="hopen" data-tap data-b="rule-ban" aria-expanded=${bans?"true":"false"} onClick=${function(){setBans(!bans);}}><span class="hl"><b>Heroes not allowed</b><span>${r.ban.length?list(r.ban.map(nameOf)):"None. Everybody may play"}</span></span><em>${bans?"Close":"Choose"}</em></button>
-        ${bans?html`<${Bans} ban=${r.ban} onBan=${function(b){put({ban:b});}}/>`:null}</div>
+        ${bans?html`<${Bans} ban=${r.ban} draft=${dr} onBan=${function(b){put({ban:b});}}/>`:null}</div>
       <${Pick} id="boards" name="Sideboards" on=${is("boards")} at=${r.boards?"on":"off"} onPick=${function(v){put({boards:v==="on"});}} opts=${[["on","On"],["off","Off"]]}
         say=${r.boards?"You may each bring your own":"Both decks are set up for you"}/>
       <h2>Time</h2>
@@ -160,7 +163,7 @@ return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"f
       <h2>How this table plays</h2>
       <${Facts} rules=${r} seat=${0} who=${any?"The other player":null}/>
     </div>
-    <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn" data-tap data-b="house-open" onClick=${function(){keep(r);p.onOpen(r,{any:any,welcome:any&&wel,word:any?passOf(word):""});}}>${r.heroes==="random"?"Open the table":"Choose your hero"}</button></${T}></div>
+    <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn" data-tap data-b="house-open" onClick=${function(){keep(r);p.onOpen(r,{any:any,welcome:any&&wel,word:any?passOf(word):""});}}>${H.heroless(r)?"Open the table":"Choose your hero"}</button></${T}></div>
   </div></div>`;
 }
 function Facts(p){

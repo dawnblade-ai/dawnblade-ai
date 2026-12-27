@@ -22,6 +22,8 @@ const{root,openDb,heroCardOf,preloadArt,savedBoard,watched}=shared;
 
 
 
+
+
 const FRAME={JUDGE:"judge",LOBBY:"lobby",NET:"net"};
 const THROWS=["rock","paper","scissors"];
 
@@ -66,6 +68,9 @@ let pair=o.pair||null,tag=null,ownWords=[],handed=false;
 
 let hands=null,early=null;
 
+let sat=false,held=false,dk=null;
+const DR=()=> env.DawnDraft,drafts=()=> friends&&ruleOf("heroes")==="draft";
+
 let tb=null;
 const BK=()=> ruleOf("back")&&env.DawnBack||null;
 const post=(chn,m)=>{if(ch)ch.send({ch:chn,m,...(tag?{a:tag}:{})});};
@@ -87,7 +92,7 @@ const onSt=x=>{const had=linkSt;linkSt=x;if(x==="connected"){empty=false;lastWor
 if(x==="full"&&!sess&&!dead)return fault("that table is taken");
 if(leanRk&&lob&&!sess&&!dead&&phase !=="fault"&&(x==="closed"||x==="error"))return fault("the other player left before the deal");
 
-if(tag){if(x==="connected"&&had !=="connected"&&!dead&&!(sess&&sess.log().length))ownWords.forEach(m=>{try{post(FRAME.LOBBY,m);}catch(e){}});}
+if(tag||held){if(x==="connected"&&had !=="connected"&&!dead&&!(sess&&sess.log().length)){mine();try{post(FRAME.LOBBY,{t:"more"});}catch(e){}}}
 else if(friends&&host&&ch&&!sess&&!dead&&!o.between){if(x==="waiting"&&lob){empty=lob.builds[1]!=null;lob=null;done();setPhase("connecting");}else if(x==="connected"&&had !=="connected")lobby();}if(hands&&x==="connected"&&had !=="connected")hands.tell(true);if(tb&&x==="connected"&&had !=="connected")tb.tell();lks.forEach(fn=>{try{fn(x);}catch(e){}});if(o.onStatus)o.onStatus(x);};
 
 const manual=o.manual||{},awaits=new Set(),rmFns=[];
@@ -101,19 +106,26 @@ events.push(e);evs.forEach(fn=> fn(e));};
 let faultWhy=null;
 const fault=why=>{faultWhy=why;emit({t:"fault",reason:why});setPhase("fault");};
 
+
+
+const mine=()=> ownWords.forEach(m=>{try{post(FRAME.LOBBY,m);}catch(e){}});
 const say=m=>{
 const r=L.reduce(lob,m);
 if(r.error&&!r.error.dup)return emit({t:"refused",reason:r.error.why});
 if(!r.error)lob=r.state;lastWord=Date.now();
-if(tag)ownWords.push(m);
+if(friends)ownWords.push(m);
+keepDraft();
 try{post(FRAME.LOBBY,m);}catch(e){emit({t:"refused",reason:String(e&&e.message||e)});}
 step();
 };
+const keepDraft=()=>{if(held&&lob.draft&&!sess)line.draft({lob,said:ownWords,seedH,openK,boardK,deckSeed,sentSeed,revealed,dk});};
 const hear=m=>{
+if(m&&m.t==="more"){if(tag||held)mine();return;}
 if(m&&m.t==="hello"&&m.v !==L.LOBBY_V)return fault("the two phones run different builds. Reload the page on both.");
 const r=L.reduce(lob,m);
 if(r.error&&!r.error.dup)emit({t:"refused",reason:r.error.why});
 if(!r.error)lob=r.state;lastWord=Date.now();
+if(!r.error)keepDraft();
 step();
 };
 
@@ -124,6 +136,15 @@ if(st==="fault"){fault(lob.fault);return;}
 if(sess){endgame();return;}
 if(phase==="connecting")setPhase("lobby");
 if(leanRk&&!host&&lob.builds[0]!=null&&!L.ranksTo(lob.rules))return fault("The other phone wants to play this ranked game without the clock. Leave and look for another.");
+if(lob.draft&&lob.heroes[me]!=null)o.hero=lob.heroes[me];
+if(st==="throw"&&drafts()&&!host&&manual.sit&&!tag&&!sat&&lob.seals[me]==null){holdFor("sit");return;}
+if(st==="draft"){
+const d=lob.draft;if(!held){held=true;line.early();keepDraft();}
+if(dk&&DR().canOpen(d,me)){const k=dk;dk=null;return say(k);}
+if(DR().stepOf(d).k==="open"||DR().waitingOn(d).indexOf(me)< 0)return done();
+if(manual.draft){holdFor("draft");return;}
+surface.draftSay(DR().defaultFor(d,me,[o0.hero]),true);return;
+}
 if(reclaimed&&st !=="ready")return;
 if(st==="hero"&&lob.heroes[me]==null){
 if(lean&&!lob.rules)return;
@@ -134,7 +155,7 @@ return say(L.hero(me,wearing(o.hero)));
 }
 if(st==="throw"){
 if(lob.seals[me]==null){
-if(manual.throw&&ruleOf("first")!=="random"){holdFor("throw");return;}
+if(manual.throw&&ruleOf("first")!=="random"&&!drafts()){holdFor("throw");return;}
 const pick=o.throwPick?o.throwPick(lob.round):THROWS[Math.floor((rand?rand():Math.random())* 3)% 3];
 const k=L.throwSeal(me,lob.round,pick,rand);openK=k.open;return say(k.seal);
 }
@@ -172,8 +193,8 @@ if(st==="ready")begin();
 
 
 function lobby(){
-seedH=openK=boardK=deckSeed=null;sentSeed=revealed=false;ownWords=[];done();
-lob=L.newLobby({code:ch.code,judge:false,lean,...(tag?pair.terms():{})});
+seedH=openK=boardK=deckSeed=dk=null;sentSeed=revealed=sat=held=false;ownWords=[];done();
+lob=L.newLobby({code:ch.code,judge:false,lean,pool:Object.keys(decks),...(tag?pair.terms():{})});
 if(host){say(L.hello(0,build,lean,o.rules));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
 else say(L.hello(1,build,lean));
 }
@@ -212,7 +233,7 @@ function tell(){const g=surface.state();if(!told||!g||!g.over)return;finished(g.
 
 
 function finished(over){if(!pair||pair.open()||!over||!lob||handed)return;pair.finish({winner:over.winner,how:over.how,heroes:lob.heroes,chooser:lob.winner});line.between();}
-const face={frame:f=> onFrame(f),status:x=> onSt(x),old:()=> tag,lobby:()=> !!tag&&!sess,
+const face={frame:f=> onFrame(f),status:x=> onSt(x),old:()=> tag,lobby:()=>(!!tag||held)&&!sess,
 
 undone(){if(dead||handed)return;done();if(surface.timer)surface.timer.stop();line.between();setPhase("between");},
 
@@ -361,7 +382,7 @@ if(f.ch===FRAME.NET){if(sess)sess.receive(f.m);else queue.push(f.m);}
 }
 
 const surface={
-seat:seat==null?0:seat,pick:{get hero(){return o.hero;},how:o.how},names:[null,null],heroKeys:[o.hero,null],networked:true,server,
+seat:seat==null?0:seat,pick:{get hero(){return o.hero;},how:o.how,mate:o.mate||null},names:[null,null],heroKeys:[o.hero,null],networked:true,server,
 takeback:()=> tb,pair:()=> pair,tag:()=> tag,open:()=> hands?hands.now():null,onOpen:fn=> hands?hands.on(fn):()=>{},
 
 next:hero=>{if(!pair||handed||!pair.begin())return null;const n=hand({between:false,...(hero?{hero}:{})});n.up=n.start();n.up.catch(()=>{});return n;},
@@ -406,15 +427,25 @@ if(!k)return null;if(!(k in heroMemo))heroMemo[k]=heroCardOf(env,db,heroes,decks
 
 rules:()=> lob?lob.rules||null:host?o.rules||null:null,here:()=> !!(lob&&lob.builds[1 - seat]!=null),
 
-empty:()=> empty,owed:()=> lob&&!sess&&waiting==null&&lob.heroes[0]!=null&&lob.heroes[1]!=null&&phase !=="fault"?Date.now()- lastWord:0,
+empty:()=> empty,owed:()=> lob&&!sess&&waiting==null&&(lob.draft||(lob.heroes[0]!=null&&lob.heroes[1]!=null))&&phase !=="fault"?Date.now()- lastWord:0,
 sitDown(k){
 if(waiting !=="sit")return "not waiting on you";
 const how=ruleOf("heroes");
+if(how==="draft"){sat=true;done();step();return null;}
 if(how==="own"&&!heroes[k])return "no such hero";
 if(how==="own"&&ruleOf("ban").indexOf(k)>=0)return "that hero is not allowed at this table";
 if(how==="same"&&lob.heroes[0]==null)return "your friend has not chosen yet";
 o.hero=how==="same"?lob.heroes[0]:how==="random"?wearing(k):k;
 done();say(L.hero(seat,o.hero));return null;
+},
+
+draft:()=> lob&&lob.draft||null,
+draftSay(x,auto){
+const d=lob&&lob.draft;if(!d||sess||DR().waitingOn(d).indexOf(seat)< 0)return "not waiting on you";
+if(DR().stepOf(d).k==="open"||DR().legal(d,seat).indexOf(x)< 0)return "not now";
+done();
+if(DR().stepOf(d).k==="choice"){const k=DR().chooseFor(seat,x,rand);dk=L.draftWord(k.open);say(L.draftWord(k.seal));return null;}
+say(L.draftWord(DR().word(d,seat,x,auto)));return null;
 },
 awaiting:()=> waiting,onAwait:fn=>{awaits.add(fn);return()=> awaits.delete(fn);},
 throwNow(pick){
@@ -450,8 +481,8 @@ const common={onStatus:onSt,...(o.transport?{transport:o.transport}:{}),...(o.ke
 ...(o.sleep?{sleep:o.sleep}:{}),...(o.rand?{rand:()=> 0.5}:{}),...(o.now?{now:o.now}:{}),have:()=> sess?sess.seq():undefined,code:o.code};
 const old=why=> Object.assign(new Error(why),{why:"old-save"}),r=o.resume||null;
 if(friends){host=pair||r?(seat=pair?pair.seat:r.seat)===0:host;if(seat==null)seat=host?0:1;surface.seat=seat;if(!pair&&(pair=newPair(r&&r.pair)))pair.set(face);}
-if(lean)line=env.DawnUILine.lineFor({env,o,L,ranked:leanRk,pair,post,said:()=> ownWords,asking:()=> !!tb&&tb.open(),at:()=>({ch,lob,seat,host,sess,dead,deckSeed,key,srv,shown:deckShown}),onLink:pair?pair.status:onSt,fault,hush:()=>{if(settle)settle.stop();if(surface.timer)surface.timer.stop();}});
-if(r&&(r.wire !==env.DawnWire.WIRE_V||(r.lob&&r.lob.v !==L.LOBBY_V)))throw old("the kept game is another version's");
+if(lean)line=env.DawnUILine.lineFor({env,o,L,ranked:leanRk,pair,post,said:()=> tag||held?ownWords:[],asking:()=> !!tb&&tb.open(),at:()=>({ch,lob,seat,host,sess,dead,deckSeed,key,srv,shown:deckShown}),onLink:pair?pair.status:onSt,fault,hush:()=>{if(settle)settle.stop();if(surface.timer)surface.timer.stop();}});
+if(r&&(r.wire !==env.DawnWire.WIRE_V||(r.lob&&r.lob.v !==L.LOBBY_V)||(r.pre&&(r.pre.lob.v !==L.LOBBY_V||r.pre.lob.builds[r.seat]!==build))))throw old("the kept game is another version's");
 let said=null;
 if(leanRk){
 
@@ -462,7 +493,12 @@ seat=srv.seat;surface.seat=seat;host=seat===0;
 settle=env.DawnUISettle.line({srv,seat,L,K:env.DawnClock,lob:()=> lob,sess:()=> sess,up:line.up,back:!!r,match:()=> srv.code,
 deckSeed:()=> deckSeed,fault,emit,tune:o.judge});
 }
-if(o.between||(r&&!r.lob)){
+if(r&&r.pre){
+
+({lob,said:ownWords,seedH,openK,boardK,deckSeed,sentSeed,revealed,dk}=r.pre);key=r.key||null;tag=pair.tag();held=true;o.rules=r.rules;
+const c=await line.back();if(dead){try{c.close();}catch(_){}return surface;}
+ch=pair.ch=c;linkSt=pair.link();setPhase("lobby");c.listen(pair.route);line.listen();step();
+}else if(o.between||(r&&!r.lob)){
 
 setPhase("between");if(r)o.rules=r.rules;
 if(!pair.ch){const c=await line.back();if(dead){try{c.close();}catch(_){}return surface;}pair.ch=c;}
@@ -471,7 +507,7 @@ ch=pair.ch;linkSt=pair.link();if(!r)pair.set(face);else ch.listen(pair.route);li
 ch=pair.ch;tag=pair.tag();linkSt=pair.link();lobby();pair.set(face);
 }else if(r){
 
-seat=r.seat;surface.seat=seat;host=seat===0;lob=r.lob;deckSeed=r.deckSeed;key=r.key||null;tag=pair?pair.tag():null;ownWords=r.said||[];
+seat=r.seat;surface.seat=seat;host=seat===0;lob=r.lob;deckSeed=r.deckSeed;key=r.key||null;tag=pair?pair.tag():null;ownWords=r.said||[];held=!!lob.draft;
 beginLean(r.net);
 if(phase==="fault")throw old(faultWhy);
 if(said)settle.heard(said);
@@ -500,9 +536,9 @@ if(hands)hands.stop();if(tb)tb.stop();
 if(handed||dead){dead=true;return;}
 dead=true;
 
-if(friends&&host&&!sess&&!tag&&ch&&surface.here()){const c=ch;try{c.send({ch:"no"});}catch(e){}ch=null;if(line)line.release();setTimeout(()=>{try{c.close();}catch(e){}},300);}
+if(friends&&host&&!sess&&!tag&&!held&&ch&&surface.here()){const c=ch;try{c.send({ch:"no"});}catch(e){}ch=null;if(line)line.release();setTimeout(()=>{try{c.close();}catch(e){}},300);}
 
-if(pair&&(pair.open()||(tag&&!sess))){const c=pair.ch||ch;pair.leave();ch=null;if(line){line.release();line.drop();}if(c)setTimeout(()=>{try{c.close();}catch(e){}},300);}
+if(pair&&(pair.open()||((tag||held)&&!sess))){const c=pair.ch||ch;pair.leave(held);ch=null;if(line){line.release();line.drop();}if(c)setTimeout(()=>{try{c.close();}catch(e){}},300);}
 if(line)line.close();if(auditT){clearTimeout(auditT);auditT=null;}if(settle)settle.stop();if(surface.timer)surface.timer.stop();try{ch&&ch.close();}catch(e){}setPhase("closed");}
 };
 watched(surface,env);

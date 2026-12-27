@@ -65,9 +65,9 @@
 
 
 (function(root,factory){
-if(typeof module==="object"&&module.exports)module.exports=factory(require("./rps.js"),require("./sha256.js"),require("./house.js"));
-else root.DawnLobby=factory(root.DawnRPS,root.DawnSHA,root.DawnHouse);
-})(typeof self!=="undefined"?self:this,function(RPS,SHA,HS){
+if(typeof module==="object"&&module.exports)module.exports=factory(require("./rps.js"),require("./sha256.js"),require("./house.js"),require("./draft.js"));
+else root.DawnLobby=factory(root.DawnRPS,root.DawnSHA,root.DawnHouse,root.DawnDraft);
+})(typeof self!=="undefined"?self:this,function(RPS,SHA,HS,DR){
 
 
 
@@ -90,7 +90,10 @@ else root.DawnLobby=factory(root.DawnRPS,root.DawnSHA,root.DawnHouse);
 
 
 
-const LOBBY_V=8;
+
+
+
+const LOBBY_V=9;
 
 
 const RANKED_RULES=HS.STANDARD,ranksTo=r=> HS.sameRules(r,RANKED_RULES);
@@ -112,10 +115,11 @@ SEEDC:"seedc",
 SEEDG:"seedg",
 DECKC:"deckc",
 SEEDR:"seedr",
+DRAFT:"draft",
 DECKR:"deckr"
 };
 
-const STEPS=["fault","hero","throw","seat","board","seed","ready"];
+const STEPS=["fault","hero","throw","draft","seat","board","seed","ready"];
 
 
 
@@ -157,7 +161,10 @@ deckCs:o.lean?[null,null]:undefined,
 deckRs:o.lean?[null,null]:undefined,
 seedH:o.lean?null:undefined,
 rules:o.lean?null:undefined,
-pks:o.lean?[null,null]:undefined
+pks:o.lean?[null,null]:undefined,
+
+
+pool:o.lean&&o.pool?o.pool.map(String):undefined,draft:o.lean?null:undefined,salt:undefined
 };
 }
 
@@ -167,7 +174,7 @@ pks:o.lean?[null,null]:undefined
 function stepOf(s){
 if(!s)return "fault";
 if(s.fault)return "fault";
-if(s.heroes[0]==null||s.heroes[1]==null)return "hero";
+if(s.heroes[0]==null||s.heroes[1]==null)return !drafts(s)?"hero":s.draft?"draft":"throw";
 
 if(s.first==null)return s.winner==null?"throw":"seat";
 if(s.boards[0]==null||s.boards[1]==null)return "board";
@@ -177,6 +184,10 @@ return "ready";
 }
 
 const isSeat=i=> i===0||i===1;
+const drafts=s=> !!(s.rules&&s.rules.heroes==="draft");
+const NO_DRAFT="This table's rules leave too few heroes for a draft. It needs " + DR.MIN_POOL + ".";
+
+const drafted=(s,winner)=> DR.newDraft({pool:s.pool.filter(h=> s.rules.ban.indexOf(h)< 0),winner});
 
 
 
@@ -228,6 +239,8 @@ n={...n,fault:"the two phones run different builds — seat 0 runs " + builds[0]
 ", seat 1 runs " + builds[1]+ ". Reload the page on both."};
 else if(s.lean&&m.seat===0&&!rules)n={...n,fault:NO_RULES};
 
+else if(rules&&drafts(n)){const d=n.pool?drafted(n,isSeat(n.winner)?n.winner:0):null;n=!d?{...n,fault:NO_DRAFT}:isSeat(n.winner)?{...n,draft:d}:n;}
+
 else if(s.judge&&builds[JUDGE]!=null&&[0,1].some(i=> builds[i]!=null&&builds[i]!==builds[JUDGE]))
 n={...n,fault:"a phone runs a different build from the judge's device — the judge runs " + builds[JUDGE]+
 ", seat 0 runs " + builds[0]+ ", seat 1 runs " + builds[1]+ ". Reload the page on every device."};
@@ -235,6 +248,7 @@ return{state:n,error:null};
 }
 
 case MSG.HERO:{
+if(drafts(s))return no("the heroes of this table are drafted");
 if(stepOf(s)!=="hero")return no("heroes are settled",true);
 if(s.heroes[m.seat]!=null)return no("seat " + m.seat + " has already chosen",true);
 if(!m.key)return no("no hero");
@@ -292,8 +306,8 @@ if(s.throws[m.seat]!=null)return no("seat " + m.seat + " has already opened this
 if(RPS.RPS_THROWS.indexOf(m.pick)< 0)return no("not a throw: " + m.pick);
 if(!SHA.opens(s.seals[m.seat],throwValue(m.round,m.seat,m.pick),m.nonce))
 return no("seat " + m.seat + "'s throw does not open its seal — a throw cannot change once sealed");
-const throws=s.throws.slice();
-throws[m.seat]=m.pick;
+const throws=s.throws.slice(),salt=drafts(s)?(s.salt||[null,null]).slice():null;
+throws[m.seat]=m.pick;if(salt){salt[m.seat]=String(m.nonce);s={...s,salt};}
 if(throws[0]==null||throws[1]==null)return{state:{...s,throws},error:null};
 
 
@@ -303,7 +317,14 @@ if(v===0)return{state:{...s,rounds,throws:[null,null],seals:[null,null],
 round:s.round + 1,ties:s.ties + 1},error:null};
 
 const winner=v===1?0:1;
-return{state:{...s,rounds,throws,winner,...(s.rules&&s.rules.first==="random"?{first:winner}:{})},error:null};
+return{state:{...s,rounds,throws,winner,...(s.rules&&s.rules.first==="random"?{first:winner}:{}),...(salt?{draft:drafted(s,winner)}:{})},error:null};
+}
+
+
+case MSG.DRAFT:{
+if(!s.draft)return no(drafts(s)?"too early: nobody has won the flip":"nobody drafts at this table");
+const r=DR.reduce(s.draft,m);if(r.error)return no(r.error.why,r.error.dup);
+return{state:{...s,draft:r.state,...(DR.result(r.state)||{})},error:null};
 }
 
 
@@ -591,6 +612,9 @@ const throwValue=(round,seat,pick)=> "throw|" + round + "|" + seat + "|" + pick;
 
 
 function lineKeys(s,seat){const k=i=> SHA.sha256("dawnblade-line|" + i + "|" + s.seedH + "|" + s.seedG + "|" + s.deckCs.join("|"));return{mine:k(seat),theirs:k(1 - seat)};}
+
+function draftKeys(s,seat){const k=i=> SHA.sha256("dawnblade-line|draft|" + i + "|" + s.salt.join("|"));return{mine:k(seat),theirs:k(1 - seat)};}
+const draftWord=m=>({...m,v:LOBBY_V});
 const newToken=()=> SHA.nonce().slice(0,24);
 function throwSeal(seat,round,pick,rand){
 const k=SHA.makeCommit(throwValue(round,seat,pick),rand);
@@ -617,6 +641,7 @@ function waitingOn(s){
 switch(stepOf(s)){
 case "hero":return[s.heroes[0]==null?0:null,s.heroes[1]==null?1:null].filter(x=> x !=null);
 case "throw":return[s.seals[0]==null?0:null,s.seals[1]==null?1:null].filter(x=> x !=null);
+case "draft":return DR.waitingOn(s.draft);
 case "seat":return s.winner==null?[]:[s.winner];
 case "board":{
 const unsealed=[0,1].filter(i=> s.boardCs[i]==null);
@@ -635,6 +660,6 @@ default:return[];
 
 return{LOBBY_V,JUDGE,MSG,STEPS,newLobby,stepOf,reduce,matchSpec,
 waitingOn,hello,buildId,hero,throwSeal,throwValue,canOpen,seating,sideboard,canOpenBoard,
-seedCommitMsg,seedAnswer,seedReveal,deckCommitMsg,deckCommit,deckReveal,lineKeys,newToken,deckSeedOf,deckOpens,boardKey,
+seedCommitMsg,seedAnswer,seedReveal,deckCommitMsg,deckCommit,deckReveal,lineKeys,draftKeys,draftWord,newToken,deckSeedOf,deckOpens,boardKey,
 RECORD_V,leanRecord,recordSpec,chainStep,RANKED_RULES,ranksTo,clockOf:HS.clockOf,PK_RE};
 });

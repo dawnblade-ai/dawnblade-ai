@@ -1,0 +1,87 @@
+/* ui/draft.css — the hero draft (ui/draft.js, B7b): the plain board. Loaded with its script. Theirs orchid, yours jade, as everywhere */
+.stage.fl .dr-page .frame{display:flex;flex-direction:column;max-width:1100px;margin:0 auto}
+.stage.fl .dtop{flex:none;display:flex;align-items:center;gap:6px;padding:10px var(--gut) 6px}
+.stage.fl .dsd{flex:1;min-width:0}
+.stage.fl .dsd .dnm{display:block;margin-bottom:5px;font:800 15px/18px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--you);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .dsd.opp{text-align:right}
+.stage.fl .dsd.opp .dnm{color:var(--opp)}
+.stage.fl .dpk{display:flex;gap:5px}
+.stage.fl .opp .dpk{justify-content:flex-end}
+.stage.fl .dsl{width:40px;height:40px;border-radius:50%;background-size:270% auto;background-position:50% 17%;box-shadow:0 0 0 2px var(--you)}
+.stage.fl .opp .dsl{box-shadow:0 0 0 2px var(--opp)}
+.stage.fl .dsl.e{background:var(--mat-0);box-shadow:inset 0 0 0 1.5px var(--rail)}
+.stage.fl .dsl.e.now{box-shadow:inset 0 0 0 2px var(--you),0 0 12px rgba(79,216,164,.5)}
+.stage.fl .opp .dsl.e.now{box-shadow:inset 0 0 0 2px var(--opp),0 0 12px rgba(183,148,255,.5)}
+.stage.fl .dmid{flex:none;min-width:64px;text-align:center;font:700 14px/17px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-1)}
+.stage.fl .dmid span{display:block}
+.stage.fl .dmid b{display:block;font:800 19px/21px var(--f-display);color:var(--ink-0)}
+/* the ten marks: four short ones for the bans, six for the picks; filled once made */
+.stage.fl .drail{flex:none;display:flex;justify-content:center;gap:5px;padding:4px 0 8px}
+.stage.fl .drail i{width:20px;height:7px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--you)}
+.stage.fl .drail .b{width:11px}
+.stage.fl .drail i:nth-child(4){margin-right:8px}
+.stage.fl .drail .o{box-shadow:inset 0 0 0 1.5px var(--opp)}
+.stage.fl .drail .u{box-shadow:inset 0 0 0 1.5px var(--rail)}
+.stage.fl .drail .d{background:var(--you-lo)}
+.stage.fl .drail .o.d{background:var(--opp-lo)}
+.stage.fl .drail .n{background:var(--you);box-shadow:0 0 10px var(--you)}
+.stage.fl .drail .o.n{background:var(--opp);box-shadow:0 0 10px var(--opp)}
+.stage.fl .dask{flex:none;display:flex;align-items:center;gap:10px;margin:0 var(--gut);padding:8px 12px;border-radius:14px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail)}
+.stage.fl .dask.on{background:var(--mat-3);box-shadow:inset 0 0 0 2px var(--you)}
+.stage.fl .dq{flex:1;min-width:0}
+.stage.fl .dq h1{font:800 22px/25px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .dq p{font:var(--t-small);color:var(--ink-1)}
+.stage.fl .dclock{flex:none;min-width:44px;text-align:right;font:800 32px/34px var(--f-display);font-variant-numeric:tabular-nums;color:var(--ink-1)}
+.stage.fl .dask.on .dclock{color:var(--you)}
+.stage.fl .dask .dclock.low{color:var(--damage)}
+.stage.fl .dask .dclock.still{opacity:.45}
+/* two lines' room always: the board never moves under a finger because a longer sentence came */
+.stage.fl .dsaid{flex:none;min-height:42px;display:flex;align-items:center;justify-content:center;padding:3px var(--gut);text-align:center;font:600 15px/18px var(--f-text);color:var(--ink-0)}
+.stage.fl .dsaid.warn{color:var(--brass-hi)}
+.stage.fl .drbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--gut)}
+.stage.fl .dgrid{flex:1;min-height:0;max-height:560px;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:6px}
+.stage.fl .dt{position:relative;min-width:44px;min-height:44px;border-radius:10px;overflow:hidden;background-color:#26343a;background-size:auto 208%;background-position:50% 21%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);text-align:left}
+.stage.fl .dt::before{content:"";position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(to top,rgba(8,11,13,.96),rgba(8,11,13,.55) 45%,transparent)}
+.stage.fl .dtn{position:absolute;left:4px;right:3px;bottom:5px;font:800 13px/13px var(--f-display);letter-spacing:.02em;text-transform:uppercase;text-shadow:0 1px 4px #000;color:var(--ink-0)}
+.stage.fl .dtn small{display:block;font:700 12px/12px var(--f-display);letter-spacing:0;text-transform:none;color:var(--ink-1)}
+.stage.fl .dt em{position:absolute;top:4px;padding:2px 5px;border-radius:7px;font:800 12px/13px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-inv);z-index:1}
+.stage.fl .dt em.y{left:4px;background:var(--you)}
+.stage.fl .dt em.o{right:4px;background:var(--opp)}
+.stage.fl .dt.foe{box-shadow:0 0 0 2.5px var(--opp)}
+.stage.fl .dt.me{box-shadow:0 0 0 2.5px var(--you)}
+.stage.fl .dt.shut{filter:brightness(.55)}
+.stage.fl .dt.no{background-blend-mode:luminosity;background-color:#1a2226}
+.stage.fl .dt.no::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 48%,var(--damage) 48% 52%,transparent 52%),rgba(8,11,13,.5)}
+.stage.fl .dt.no .dtn{z-index:1;color:var(--ink-1)}
+.stage.fl .dt.sel,.stage.fl .dopt.sel{box-shadow:0 0 0 3px var(--ink-0),0 0 18px rgba(245,240,228,.45);z-index:2}
+.stage.fl .dnote{grid-column:span var(--s5);display:flex;align-items:center;justify-content:center;text-align:center;font:var(--t-small);color:var(--ink-1);min-width:0}
+.stage.fl .dnone{width:100%;min-height:44px;max-height:64px;height:100%;border-radius:12px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);font:800 16px/18px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .dnone.sel{background:var(--mat-3);box-shadow:inset 0 0 0 3px var(--ink-0)}
+.stage.fl .dnone:disabled{opacity:.45}
+.stage.fl .dopts{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.stage.fl .dopt{flex:0 1 84px;min-height:56px;padding:6px 16px;border-radius:14px;text-align:left;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-0)}
+.stage.fl .dopt b{display:block;font:800 21px/24px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.stage.fl .dopt span{display:block;font:var(--t-small);color:var(--ink-1)}
+.stage.fl .dopt:disabled{opacity:.6}
+.stage.fl .dthree{flex:1;min-height:0;max-height:300px;margin:auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stage.fl .dthree .dt{background-size:auto 170%;background-position:50% 14%}
+.stage.fl .dthree .dtn{left:8px;bottom:9px;font-size:18px;line-height:19px}
+.stage.fl .drfoot{flex:none;padding:10px var(--gut) 14px}
+.stage.fl .drfoot .btn{flex:1;min-width:0;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:700px){
+  .stage.fl .dsl{width:34px;height:34px}
+  .stage.fl .dtop{padding-top:6px}
+  .stage.fl .dask{padding:5px 12px}
+  .stage.fl .dopts{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:8px}
+  .stage.fl .dopt{min-height:104px;padding:8px 12px}
+  .stage.fl .drfoot{padding:8px var(--gut) 10px}
+}
+@media (max-width:340px){.stage.fl .dtn{font-size:12px;letter-spacing:0}.stage.fl .dsl{width:32px;height:32px}.stage.fl .dq h1{font-size:19px}}
+@media (min-width:900px) and (min-height:560px){
+  .stage.fl .dgrid{grid-template-columns:repeat(9,1fr);max-height:380px;margin:auto 0;width:100%}
+  .stage.fl .dnote{grid-column:span var(--s9)}
+  .stage.fl .dsl{width:56px;height:56px}
+  .stage.fl .dopts{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:12px}
+  .stage.fl .dopt{min-height:84px}
+  .stage.fl .drfoot .tb{max-width:560px;margin:0 auto}
+}

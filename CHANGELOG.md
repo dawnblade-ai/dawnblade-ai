@@ -1,3 +1,10 @@
+## v9.56 — Draft your heroes
+
+- **A friends' table can draft.** Multiplayer, **Create**, **Hero draft**. A coin is tossed. Its winner chooses who drafts first or who plays first, and the other player chooses the rest. You ban four heroes in turns, take three each, and each of you secretly chooses the one you play.
+- **Tap a hero to mark it, hold the button to say it.** Each word has its time, by the table's own clock. When yours runs out, the hero you marked is taken, or the one you play most that is still open.
+- **A phone call does not cost you the draft.** If a phone goes away or a page is loaded again, the draft waits and goes on where it stood.
+- It works with a link and in the Pub, and **another round** drafts again: whoever lost has the first call.
+
 ## v9.55 — Two questions at once
 
 - **Two players who ask for a move back at the same moment no longer wait for each other.** One question stands, and the other phone answers it. Found by Gemini (J368).

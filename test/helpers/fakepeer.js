@@ -5,12 +5,12 @@ function fakePeerLib(){
   const registry = new Map(), conns = [];
   const mkConn = () => { const h = {}; const c = {open: false, closed: false, other: null, on(ev, fn){ (h[ev] = h[ev] || []).push(fn); return c; }, fire(ev, d){ (h[ev] || []).forEach(fn => fn(d)); },
     send(m){ if(c.open && c.other && !Peer.asleep) setImmediate(() => c.other.fire("data", JSON.parse(JSON.stringify(m)))); },
-    close(){ if(c.closed) return; c.closed = true; c.open = false; c.fire("close"); if(c.other && !c.other.closed) c.other.close(); }}; return c; };
+    close(){ if(c.closed) return; c.closed = true; c.open = false; c.fire("close"); if(c.other && !c.other.closed && !Peer.mute) c.other.close(); }}; return c; };
   function Peer(id){
     const self = this, h = {}; this.id = id || "rnd-" + Math.random().toString(36).slice(2);
     this.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); return self; };
     this.fire = (ev, d) => (h[ev] || []).forEach(fn => fn(d));
-    this.destroy = () => { registry.delete(self.id); };
+    this.destroy = () => { if(registry.get(self.id) === self) registry.delete(self.id); };
     this.connect = target => {
       const host = Peer.off ? null : registry.get(target), mine = mkConn(), theirs = mkConn(); mine.other = theirs; theirs.other = mine; conns.push(mine);
       if(!host){ setTimeout(() => self.fire("error", {type: "peer-unavailable"}), 0); return mine; }
@@ -20,6 +20,7 @@ function fakePeerLib(){
     registry.set(this.id, this);
     setTimeout(() => self.fire("open", this.id), 0);
   }
+  /* Peer.mute: an end that goes tells the other one nothing, as a phone that is thrown away */
   Peer.registry = registry;   /* the ids the rendezvous holds (a drill reads what a torn-down seat left claimed) */
   /* Peer.off: nobody can be reached, whatever the rendezvous holds */
   Peer.cut = () => conns.splice(0).forEach(c => c.close());   /* every open line dies, as when a phone sleeps too long */

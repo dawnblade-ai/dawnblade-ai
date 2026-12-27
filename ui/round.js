@@ -61,7 +61,7 @@ function pairOf(o){
   }
   function hear(m0){
     var m = readWord(m0); if(!m || gone) return;
-    if(m.left){ if(!open && !(key && face && face.lobby && face.lobby())) return; gone = true; theirs = {n: 0, w: false, id: null}; if(!open) undo(); if(face && face.left) face.left(); return tell(); }
+    if(m.left){ if(!open && !(face && face.lobby && face.lobby())) return; gone = true; theirs = {n: 0, w: false, id: null}; if(!open) undo(); if(face && face.left) face.left(); return tell(); }
     if(m.n === s.n + 1 && !open){ if(face && m.e) face.behind(m.e); return; }
     if(m.n !== s.n) return;
     theirs = {n: m.n, w: m.w, id: m.id};
@@ -93,13 +93,13 @@ function pairOf(o){
       if(open && f.a && f.a === ready()) return queue.push(f);
       if(open && face && face.old && (f.a || null) === face.old()) face.frame(f);          /* the last words of the game that is over: both decks are still being opened */
     },
-    leave: function(){ if(s.n > 1) send({left: true}); gone = true; },
+    leave: function(early){ if(s.n > 1 || early) send({left: true}); gone = true; },   /* early: a draft of their first game (B7b) */
     /* what the kept slot remembers (ui/friend.js) */
     state: function(){ return {n: s.n, won: s.won, match: s.match, last: s.last, keys: s.keys, open: open, key: key}; },
     info: function(){
       var t = terms(), r = R(), own = r.heroes === "own" || (r.heroes === "same" && me === 0);
       return {n: s.n, won: [s.won[me], s.won[foe]], match: [s.match[me], s.match[foe]], rounds: r.rounds || 1, within: inMatch(), decided: decided() == null ? null : decided() === me ? 0 : 1, last: s.last,
-        open: open, mine: mine.w, theirs: theirs.w && theirs.n === s.n, gone: gone, far: link !== "connected", ready: !!ready(), hero: open && !gone && own && t.held[me] == null, chooses: t.chooser == null ? null : t.chooser === me ? 0 : 1};
+        open: open, mine: mine.w, theirs: theirs.w && theirs.n === s.n, gone: gone, far: link !== "connected", ready: !!ready(), hero: open && !gone && own && t.held[me] == null, draft: r.heroes === "draft", chooses: t.chooser == null ? null : t.chooser === me ? 0 : 1};
     }
   };
   return pair;
@@ -121,7 +121,7 @@ function stand(i, name){
   if(i.far) return name + "\u2019s phone is away. The table waits for it.";
   if(i.theirs && !i.mine) return name + (i.within ? " is ready for the next game." : " wants another round.");
   if(i.mine) return "Asking " + name + ".";
-  return i.chooses == null ? null : i.chooses === 0 ? "You choose who starts the next one." : name + " chooses who starts the next one.";
+  return i.chooses == null ? null : i.draft ? (i.chooses === 0 ? "You have the first call" : name + " has the first call") + " in the next draft." : i.chooses === 0 ? "You choose who starts the next one." : name + " chooses who starts the next one.";
 }
 /* the result's buttons and the page's: {main, busy, alt: null|{id, label}} */
 function acts(i, name){

@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 globalThis.self = globalThis;
 const OH = require("../../ui/openhand.js"), R = require("../../ui/round.js"), HS = require("../../engine/house.js"), L = require("../../engine/lobby.js"), SP = require("../../engine/sparring.js");
 const { loadData } = require("./extract.js"), { fakePeerLib } = require("./fakepeer.js");
-const D = loadData(), E = {}; for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire", DawnHouse: "house",
+const D = loadData(), E = {}; for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire", DawnHouse: "house", DawnDraft: "draft",
   DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps", DawnClock: "clock"})) E[k] = require("../../engine/" + f + ".js");
 globalThis.DawnHouse = HS; globalThis.DawnLocal = require("../../engine/local.js");
 const S = require("../../ui/session.js"), FR = require("../../ui/friend.js");

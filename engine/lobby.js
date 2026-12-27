@@ -65,9 +65,9 @@
    caller builds the decks.
    ============================================================ */
 (function(root, factory){
-  if(typeof module==="object" && module.exports) module.exports = factory(require("./rps.js"), require("./sha256.js"), require("./house.js"));
-  else root.DawnLobby = factory(root.DawnRPS, root.DawnSHA, root.DawnHouse);
-})(typeof self!=="undefined" ? self : this, function(RPS, SHA, HS){
+  if(typeof module==="object" && module.exports) module.exports = factory(require("./rps.js"), require("./sha256.js"), require("./house.js"), require("./draft.js"));
+  else root.DawnLobby = factory(root.DawnRPS, root.DawnSHA, root.DawnHouse, root.DawnDraft);
+})(typeof self!=="undefined" ? self : this, function(RPS, SHA, HS, DR){
 
 /* Bumped when the message set or the match spec changes. Two clients on
    different lobby versions must not negotiate: they would agree on a
@@ -90,7 +90,10 @@
    can seat the players without a throw, bar a hero, or give both the same one, so an old lobby would wait for a throw that never comes. */
 /* 7 -> 8 AT B6c: the sheet says how many games, who may change heroes, whether hands lie open and whether a move may be taken back; a further round opens with its
    chooser named and the heroes that stay (`chooser`, `held`), which each phone knows from the game before (ui/round.js) and neither sends. */
-const LOBBY_V = 8;
+/* 8 -> 9 AT B7b: A TABLE MAY DRAFT ITS HEROES (`heroes: "draft"`). Its order is throw, draft, board: nobody names a hero, and `heroes` and `first` are set in one
+   move by engine/draft.js. THE LOBBY'S PROMISE, THAT WORDS COMMUTE, IS NOT A DRAFT'S: a word before its turn is refused and not kept. Each phone therefore keeps its own words
+   and says them all again, in their order, on every new line (ui/nettable.js): what it said after hearing the other's word can only be missing where that word is known. */
+const LOBBY_V = 9;
 /* A RANKED TABLE IS PLAYED BY THE STANDARD SHEET (B4b, B6a): the host says it, the guest and the server take nothing else. A friends' table plays by
    whatever its host says, in one of the known spellings; a sheet this page cannot read refuses the table. */
 const RANKED_RULES = HS.STANDARD, ranksTo = r => HS.sameRules(r, RANKED_RULES);
@@ -112,10 +115,11 @@ const MSG = {
   SEEDG: "seedg",   /* guest (or each player) -> host (or judge): my half, answered after the commitment */
   DECKC: "deckc",   /* LEAN: seat -> seat: my commitment to my own deck seed (and my board) */
   SEEDR: "seedr",   /* LEAN: host (or judge) -> all: my half of the seed, opened once the answer is in */
+  DRAFT: "draft",   /* LEAN (B7b): seat -> seat: a word of the hero draft (engine/draft.js) */
   DECKR: "deckr"    /* LEAN (M13 S4): seat -> seat: my deck seed, opened after the game's end (the audit replays it) */
 };
 
-const STEPS = ["fault", "hero", "throw", "seat", "board", "seed", "ready"];
+const STEPS = ["fault", "hero", "throw", "draft", "seat", "board", "seed", "ready"];
 
 /* ---- the state --------------------------------------------------------
    Nine fields, and every one of them is either write-once per seat or
@@ -157,7 +161,10 @@ function newLobby(o){
     deckRs: o.lean ? [null, null] : undefined,
     seedH: o.lean ? null : undefined,
     rules: o.lean ? null : undefined,            /* the table's rule sheet: the host's hello says it (B6a) */
-    pks: o.lean ? [null, null] : undefined       /* each seat's public key for this game (B3) */
+    pks: o.lean ? [null, null] : undefined,      /* each seat's public key for this game (B3) */
+    /* B7b, a table that drafts: the heroes this page can deal (the same build has the same), the draft once the flip is won, and what the two opened throws
+       hid, joined: only these two phones saw it, so the line's secrets can be made of it before there is a deck (`draftKeys`) */
+    pool: o.lean && o.pool ? o.pool.map(String) : undefined, draft: o.lean ? null : undefined, salt: undefined
   };
 }
 
@@ -167,7 +174,7 @@ function newLobby(o){
 function stepOf(s){
   if(!s) return "fault";
   if(s.fault) return "fault";
-  if(s.heroes[0] == null || s.heroes[1] == null) return "hero";
+  if(s.heroes[0] == null || s.heroes[1] == null) return !drafts(s) ? "hero" : s.draft ? "draft" : "throw";
   /* a rule may seat the players at once (B6a): then nobody throws, and there is no winner */
   if(s.first == null) return s.winner == null ? "throw" : "seat";
   if(s.boards[0] == null || s.boards[1] == null) return "board";
@@ -177,6 +184,10 @@ function stepOf(s){
 }
 
 const isSeat = i => i === 0 || i === 1;
+const drafts = s => !!(s.rules && s.rules.heroes === "draft");
+const NO_DRAFT = "This table's rules leave too few heroes for a draft. It needs " + DR.MIN_POOL + ".";
+/* the draft begins with the flip's winner, over the heroes the table allows */
+const drafted = (s, winner) => DR.newDraft({pool: s.pool.filter(h => s.rules.ban.indexOf(h) < 0), winner});
 
 /* ---- the reducer ------------------------------------------------------
    `{state, error}` — the state is returned UNCHANGED on a refusal, which
@@ -227,6 +238,8 @@ function reduce(s, m){
         n = {...n, fault: "the two phones run different builds — seat 0 runs " + builds[0] +
                           ", seat 1 runs " + builds[1] + ". Reload the page on both."};
       else if(s.lean && m.seat === 0 && !rules) n = {...n, fault: NO_RULES};
+      /* the count of heroes is asked here, where the rules and the page's own heroes are both known (B7b). In a further round nobody throws: the draft begins at once */
+      else if(rules && drafts(n)){ const d = n.pool ? drafted(n, isSeat(n.winner) ? n.winner : 0) : null; n = !d ? {...n, fault: NO_DRAFT} : isSeat(n.winner) ? {...n, draft: d} : n; }
       /* judge mode: the judge's device runs the rules, so it must match both */
       else if(s.judge && builds[JUDGE] != null && [0, 1].some(i => builds[i] != null && builds[i] !== builds[JUDGE]))
         n = {...n, fault: "a phone runs a different build from the judge's device — the judge runs " + builds[JUDGE] +
@@ -235,6 +248,7 @@ function reduce(s, m){
     }
 
     case MSG.HERO: {
+      if(drafts(s)) return no("the heroes of this table are drafted");
       if(stepOf(s) !== "hero") return no("heroes are settled", true);
       if(s.heroes[m.seat] != null) return no("seat " + m.seat + " has already chosen", true);
       if(!m.key) return no("no hero");
@@ -292,8 +306,8 @@ function reduce(s, m){
       if(RPS.RPS_THROWS.indexOf(m.pick) < 0) return no("not a throw: " + m.pick);
       if(!SHA.opens(s.seals[m.seat], throwValue(m.round, m.seat, m.pick), m.nonce))
         return no("seat " + m.seat + "'s throw does not open its seal — a throw cannot change once sealed");
-      const throws = s.throws.slice();
-      throws[m.seat] = m.pick;
+      const throws = s.throws.slice(), salt = drafts(s) ? (s.salt || [null, null]).slice() : null;
+      throws[m.seat] = m.pick; if(salt){ salt[m.seat] = String(m.nonce); s = {...s, salt}; }
       if(throws[0] == null || throws[1] == null) return {state: {...s, throws}, error: null};
 
       /* Both are in. Resolve — symmetric, so both phones agree. */
@@ -303,7 +317,14 @@ function reduce(s, m){
                                   round: s.round + 1, ties: s.ties + 1}, error: null};
       /* a table that draws who starts: nobody chose the throws (ui/session.js), and whoever won them starts */
       const winner = v === 1 ? 0 : 1;
-      return {state: {...s, rounds, throws, winner, ...(s.rules && s.rules.first === "random" ? {first: winner} : {})}, error: null};
+      return {state: {...s, rounds, throws, winner, ...(s.rules && s.rules.first === "random" ? {first: winner} : {}), ...(salt ? {draft: drafted(s, winner)} : {})}, error: null};
+    }
+
+    /* THE HERO DRAFT (B7b): the word is engine/draft.js's; its last one gives both heroes and who starts in one move */
+    case MSG.DRAFT: {
+      if(!s.draft) return no(drafts(s) ? "too early: nobody has won the flip" : "nobody drafts at this table");
+      const r = DR.reduce(s.draft, m); if(r.error) return no(r.error.why, r.error.dup);
+      return {state: {...s, draft: r.state, ...(DR.result(r.state) || {})}, error: null};
     }
 
     /* THE WINNER CHOOSES; THEY ARE NOT HANDED THE FIRST TURN. rps.js's
@@ -591,6 +612,9 @@ const throwValue = (round, seat, pick) => "throw|" + round + "|" + seat + "|" + 
 /* B2: what the two phones of a dealt game say to each other on a new line (room.js `hold`): made from the lobby's opened secrets, which only these
    two have seen, and one for each chair, so neither can be said back by a stranger. `newToken`: a phone's own name at the rendezvous */
 function lineKeys(s, seat){ const k = i => SHA.sha256("dawnblade-line|" + i + "|" + s.seedH + "|" + s.seedG + "|" + s.deckCs.join("|")); return {mine: k(seat), theirs: k(1 - seat)}; }
+/* the same before the deal, at a table that drafts: a draft takes minutes, and a phone call must not cost it (B7b) */
+function draftKeys(s, seat){ const k = i => SHA.sha256("dawnblade-line|draft|" + i + "|" + s.salt.join("|")); return {mine: k(seat), theirs: k(1 - seat)}; }
+const draftWord = m => ({...m, v: LOBBY_V});
 const newToken = () => SHA.nonce().slice(0, 24);
 function throwSeal(seat, round, pick, rand){
   const k = SHA.makeCommit(throwValue(round, seat, pick), rand);
@@ -617,6 +641,7 @@ function waitingOn(s){
   switch(stepOf(s)){
     case "hero":  return [s.heroes[0] == null ? 0 : null, s.heroes[1] == null ? 1 : null].filter(x => x != null);
     case "throw": return [s.seals[0] == null ? 0 : null, s.seals[1] == null ? 1 : null].filter(x => x != null);
+    case "draft": return DR.waitingOn(s.draft);
     case "seat":  return s.winner == null ? [] : [s.winner];
     case "board": {
       const unsealed = [0, 1].filter(i => s.boardCs[i] == null);
@@ -635,6 +660,6 @@ function waitingOn(s){
 
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
-        seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, lineKeys, newToken, deckSeedOf, deckOpens, boardKey,
+        seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, lineKeys, draftKeys, draftWord, newToken, deckSeedOf, deckOpens, boardKey,
         RECORD_V, leanRecord, recordSpec, chainStep, RANKED_RULES, ranksTo, clockOf: HS.clockOf, PK_RE};
 });

@@ -111,6 +111,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 101 | (v9.50) Send a friend your link. Let them open it, sit down and then switch their phone to **Airplane Mode** before the first card. | Within about half a minute your phone says your friend has left, and that the same link opens the table again. When they come back and tap the link, you are both at the table. | v9.50 |
 | 102 | (v9.53, two phones) One: **Create**, write a **Password** under "Who can sit down", open the table. The other: **Join**, tap the table with the lock, write a wrong word first, then the right one. | The keyboard does not cover the field you write in. A wrong word says so and rings nothing. The right one rings the bell on the first phone. | v9.53 |
 | 103 | Title, **Multiplayer**, **Pub**, **Join**, when nobody has a table open. Then look at **Today's challenge**. | The Pub says "Table night: Saturday, 7 pm, New Zealand time" and what your own clock shows then. The challenge changes at midnight in New Zealand. | v9.54 |
+| 104 | (v9.56, two phones) **Create**, **Hero draft**, open the table, send the link. Draft all the way. In the middle, let one phone take a call or load its page again. | You always know whose turn it is and what the other one just did. The draft goes on where it stood. The two heroes you chose are on the table. Tell me if 30 seconds for a ban feels too long or too short. | v9.56 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -118,6 +119,9 @@ That's all. You never need to pick between options or read code: the CEO decides
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **The hero draft at a friends' table (v9.56, 2026-12-28)** — 15 seconds for each of the two calls, 30 for a ban or a pick, your ten seconds for the secret choice. When time runs out the hero you marked is taken; with none marked, nobody is banned, or you get the hero you play most. The time stands still while a phone is away. One game per draft for now; another round drafts again.
+  It is a plain board. The one with the big pictures and a draft against the computer comes next, then ranked.
 
 - **New Zealand time (v9.54, 2026-12-28)** — everything the game puts on a calendar runs on it: today's challenge, your run of days, table night (Saturday 7 pm there), later the seasons. Only the list of games you have played shows the time your own phone had, because "when did I play this" is a question about you.
 

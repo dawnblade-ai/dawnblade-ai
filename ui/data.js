@@ -11,7 +11,7 @@ window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co"
 /* THE PUB (v9.46, ui/pub.js): `on` puts the list of open tables on play.html's Multiplayer page, for everybody. ON since v9.53 (RULING, user, 2026-12-27: "Pub list open to all but adding
    a password should be an option"). Switched off, a page opened once with ?pub=1 still has it on that phone alone. `night`: table night, the hour everybody tries to be there, on a New Zealand clock (day 0 = Sunday; RULING, user, 2026-12-27: "Time zone for everything should be New Zealand"), shown beside the reader's own time */
 window.PUB = {on: true, night: {day: 6, hour: 19}};
-window.APP_VER = "9.55"; /* v9.55 - Two take-backs asked at once no longer wait for each other */
+window.APP_VER = "9.56"; /* v9.56 - A friends' table can draft its heroes: two calls, four bans, three picks each and a secret choice */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

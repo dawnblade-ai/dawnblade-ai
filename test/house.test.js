@@ -153,5 +153,5 @@ test("every rule is said to both players, what is not Standard first, and each s
   assert.equal(say({heroes: "same"}, 1, "heroes"), "You both play Kayo."); assert.match(say({ban: ["kayo", "dash"]}, 1, "ban"), /Not allowed: .+ and .+\./); assert.match(say({rope: "off"}, 1, "time"), /^15 minutes each .*no limit on one turn/); assert.equal(say({rope: "off", match: 0}, 1, "time"), "No clock. Take all the time you need.");
   assert.match(say({rounds: 3}, 0, "rounds"), /^Best of three/); assert.match(say({next: "loser"}, 1, "next"), /only the loser/); assert.match(say({open: true}, 1, "open"), /both hands lie open/i); assert.equal(HU.lines(mk(), 0).some(x => x.k === "open" || x.k === "next"), false);
   assert.match(say({back: true}, 1, "back"), /take a move back, until a card is drawn or shown/); assert.equal(HS.readRules({...mk(), back: 1}), null);
-  assert.deepEqual(HU.brief(mk({life: 10, rope: "fast"}), 1), ["10 life", "Fast turns"]); assert.equal(HU.SETS.length, 4); assert.equal(new Set(HU.SETS.map(s => JSON.stringify(s.rules))).size, 4);
+  assert.deepEqual(HU.brief(mk({life: 10, rope: "fast"}), 1), ["10 life", "Fast turns"]); assert.equal(HU.SETS.length, 5); assert.equal(new Set(HU.SETS.map(s => JSON.stringify(s.rules))).size, 5);
 });

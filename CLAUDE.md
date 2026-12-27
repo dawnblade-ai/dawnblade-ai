@@ -18,7 +18,7 @@ precons JOIN as they are built (`ROADMAP-NEWDECKS.md`); until then their cards w
 
 This file is the CORE, loaded on every step: **keep it under ~16 KB.** A new rule gets ONE line here; its why goes in
 `LESSONS.md` (~14k lines; grep it, never read it: `grep -n -i "<topic>" LESSONS.md`; its tail holds this file's full
-v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/CHANGELOG-to-v6.29.md`).
+v7.39 wording). Release summaries: top of `CHANGELOG.md`.
 **Derive numbers, never state them**: give the command.
 
 - **START HERE:** the handoff is `QUEUE.md` on branch `findings/queue` (`git fetch origin findings/queue && git show
@@ -34,14 +34,14 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 - **THE VISUAL CHAPTER (user, 2026-12-22):** visuals, narration, settings, speed; AI and card work only on a player's report.
 - **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict. `ui/tally.js` counts a record by listening (`effects.EAR`; a new place where life OR POWER moves must `hear(…)` who did it: `test/tally.test.js`, `test/gifts.test.js`); `ui/sums.js` `ui/replay.js` `ui/moments.js` `ui/shelf.js` `ui/send.js` (a game as a link, `#g=`, read as a stranger's text). A friend's game is only counted (`session.story`), never kept, sent or replayed: `docs/AFTER-THE-GAME.md`.
 - **THE FRONT DOOR:** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `[UNCLEAR` in the inbox is a stranger's note.
-- **TWO PHONES** (`docs/MULTIPLAYER.md` "as built"): a friends' table plays by its host's RULE SHEET (`engine/house.js`, `ui/house.js`; ranked = Standard only), `ui/nettable.js` is one game's surface and `ui/round.js` THE PAIR that outlives it (another round, best of three), `ui/openhand.js` shows open hands (never by a deck seed), `ui/takeback.js` asks for a move back, THE PUB is a list of strangers' words, a password optional and never sent (`engine/pub.js`, `ui/pub.js`), `ui/friend.js` keeps the game, `ui/line.js` the line and the way back (a new ending = a row in `docs/MULTIPLAYER.md` "How a table ends" + `ui-ends-drive`; `ui/app.js` asks `stage` alone), `engine/pipe.js` is the second line, `engine/court.js` + `ui/settle.js` time a silent phone, a RANKED table always plays to the clock (`ui/pair.js`). **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
+- **TWO PHONES** (`docs/MULTIPLAYER.md` "as built"): a friends' table plays by its host's RULE SHEET (`engine/house.js`, `ui/house.js`; ranked = Standard only), `ui/nettable.js` is one game's surface and `ui/round.js` THE PAIR that outlives it (another round, best of three), `ui/draft.js` the hero draft (v9.56: a phone's own lobby words are said again on every new line, and the other's asked for), `ui/openhand.js` shows open hands (never by a deck seed), `ui/takeback.js` asks for a move back, THE PUB is a list of strangers' words, a password optional and never sent (`engine/pub.js`, `ui/pub.js`), `ui/friend.js` keeps the game, `ui/line.js` the line and the way back (a new ending = a row in `docs/MULTIPLAYER.md` "How a table ends" + `ui-ends-drive`; `ui/app.js` asks `stage` alone), `engine/pipe.js` is the second line, `engine/court.js` + `ui/settle.js` time a silent phone, a RANKED table keeps the clock (`ui/pair.js`). **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
   plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
   answers only a query of its own (`?ui=classic`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
   `SCREENS-*.md` / `mockups/`. `UI-GUIDE.md` is the CLASSIC board's guide (index.html) — read it only for trainer work.
 - Generated (rerun the tool, never hand-edit): `AUDIT.md` `CARD_PROGRESS.md` `CR-INDEX.md` `CR-COVERAGE.md` (`tools/cr-census.js` over `data/cr.js`, `tools/pin-cr.js`) `STACK.md` `SWEEP.md` `WITNESS.md`+`witness.json` (`tools/witness.js`).
   Reference: `ARCHITECTURE.md`, `POLISH.md` (quality bar), `TORCH.md` (rules/lore), `HIDDEN-HANDS.md` (what each seat may
-  see), `DESKTOP-TASKS.md`. Plans: `ROADMAP-*.md`, `SUPABASE.md`, `GEMMY.md`. `docs/TABLE-TALK.md` only when asked. `docs/archive/` = frozen history.
+  see), `DESKTOP-TASKS.md`. Plans: `ROADMAP-*.md`, `SUPABASE.md`, `GEMMY.md`. `docs/TABLE-TALK.md` only when asked.
 
 ## The one hard constraint — no bundler, and one build step
 
@@ -108,7 +108,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   not failures). Win counts are noisy (median ~3, up to ~10): a balance claim needs several seeds on both sides.
 - Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean). Trainer changes: `node tools/trainchaos.js`.
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
-  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-{link,round,ranked,pub,ends}-drive` (real phones: friends / another round / ranked / the list / every way a table ends; `--pipe` = no direct line), `ui-rope-drive` (the practice clock), `ui-{look,replay,shelf,sums,send}-drive` (Look back), `ui-{ward,lastact,middle}-drive` (middle = an attack in an iPhone's short middle), `ui-chaos` (Chromium +
+  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-{link,draft,round,ranked,pub,ends}-drive` (real phones: friends / the hero draft / another round / ranked / the list / every way a table ends; `--pipe` = no direct line), `ui-rope-drive` (the practice clock), `ui-{look,replay,shelf,sums,send}-drive` (Look back), `ui-{ward,lastact,middle}-drive` (middle = an attack in an iPhone's short middle), `ui-chaos` (Chromium +
   WebKit at `/opt/pw-webkit`); `tools/page.js` (classic; `?title=0` skips the title). Deps: see QUEUE.md's handoff.
 
 ## Engine map (`engine/`)
@@ -124,7 +124,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 | `sparring.js` · `advisor.js` | the AI (`act`, `explain`) · the trainer's Coach's call (`advise`) |
 | `clock.js` | the rules of time, pure (`ui/rope.js` measures and draws; `late` = what is refused): a DECISION owns the rope; `playEntry`/`foldLog` a log with its seconds, `judge.defaultFor`, LAST LIGHT |
 | `invariants.js` · `report.js` | state judge (`check`, on every change) · JUDGE!! reports |
-| `house.js` · `back.js` · `pub.js` · `nz.js` | a table's rules, one strict sheet · a move taken back, as an entry in the log · the list of open tables, the knock · THE CALENDAR: New Zealand time for every day, night and season (RULING, user, 2026-12-27; never `getUTCDate`) |
+| `house.js` · `draft.js` · `back.js` · `pub.js` · `nz.js` | a table's rules, one strict sheet · the hero draft, pure · a move taken back, as an entry in the log · the list of open tables, the knock · THE CALENDAR: New Zealand time for every day, night and season (RULING, user, 2026-12-27; never `getUTCDate`) |
 | `local.js` `lobby.js` `room.js` `pipe.js` `net.js` `heads.js` `court.js` `wire.js` `hub.js` | alone / two phones (PeerJS, or the sealed second pipe) / sync / each phone's signature on the game / the judge's clock on a silent phone (server only, v9.31) / serialization / judge's third device |
 | `announce.js` · `cards.js` · `actions.js` | the announcer (`say`, `marks`, never naming the unseen) · card resolver · headless reference reducer |
 

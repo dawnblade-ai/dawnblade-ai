@@ -167,10 +167,10 @@ function seatingNet(s, foeName){
   var w = s.awaiting ? s.awaiting() : null, c = s.coin ? s.coin() : null, me = s.seat;
   if(w === "throw") return {label: "The throw", text: "Throw", first: null, choices: THROW_CHOICES, ready: false, coin: true};
   /* a table whose rules seat the players (B6a, engine/house.js) throws nothing */
-  var hr = s.rules ? s.rules() : null, rule = hr ? {host: "The table's rule", guest: "The table's rule", random: "Drawn by chance"}[hr.first] : null;
+  var hr = s.rules ? s.rules() : null, rule = hr ? {host: "The table's rule", guest: "The table's rule", random: "Drawn by chance"}[hr.first] || (hr.heroes === "draft" ? "The draft" : null) : null;
   /* a further round (B6c): nobody throws, the loser of the last game chooses */
   var pr = s.pair && s.pair(), again = pr && s.tag() && c && c.winner != null && !(c.throws && c.throws[0]) ? c.winner === me ? "Your call" : (foeName || "Their") + (foeName ? "\u2019s" : "") + " call" : null;
-  if(pr && s.tag() && s.link() !== "connected" && !(c && c.first != null)) return {label: (foeName || "Your friend") + "\u2019s phone is away", text: "Waiting\u2026", first: null, choices: null, ready: false, coin: true};
+  if(pr && (s.tag() || (s.draft && s.draft())) && s.link() !== "connected" && !(c && c.first != null)) return {label: (foeName || "Your friend") + "\u2019s phone is away", text: "Waiting\u2026", first: null, choices: null, ready: false, coin: true};
   if(again && c.first == null) return {label: "Who starts", text: again, first: null, choices: w === "seat" ? SEAT_CHOICES : null, ready: false, coin: true};
   if(again) rule = "Game " + pr.info().n;
   if(w === "seat") return {label: "The throw", text: "You won the throw", first: null, choices: SEAT_CHOICES, ready: false, coin: true, won: true};
@@ -193,7 +193,7 @@ function netStage(s, err){
   if(ph === "ended") return "end";
   if(ph === "playing") return "play";
   var lob = s.lobby && s.lobby();
-  return lob && lob.heroes[0] != null && lob.heroes[1] != null ? "sit" : "wait";
+  return lob && lob.heroes[0] != null && lob.heroes[1] != null ? "sit" : lob && lob.draft ? "draft" : "wait";   /* draft: the heroes are being banned and picked (B7b, ui/draft.js) */
 }
 /* what Rematch means: local (the session deals a fresh game) | server (both ask; the referee opens a table) | pair (two phones: both ask, on the line they
    have, ui/round.js) | none (a ranked pair: the honest button is "New table") */
@@ -470,8 +470,8 @@ function Waiting(p){
   if(v === "phone" && p.guest) body = html`<div class="wr" data-b="waiting-guest"><div class="stack">${sun()}<div class="h"><h1>${p.here ? "At the table" : p.left ? "Finding your friend again" : "Joining your friend"}</h1><p role="status">${p.here ? "Your friend is choosing a hero." : p.left ? "Their phone went quiet. This page keeps calling." : "If this takes a while, ask them to open their Dawnblade page."}</p></div>
       <div class="codes">${code.split("").map(function(c){ return html`<b>${c}</b>`; })}</div>${said2}${seats(p.here ? "Choosing" : "Joining")}</div>
       <div class="btns">${tb(null)}</div></div>`;
-  else if(v === "phone") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>${p.here ? "Your friend is here" : p.left ? "Your friend has left" : "Waiting for your friend"}</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said) ? html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>` : p.here ? "They are reading the rules and choosing a hero." : said || (p.left ? "This table still stands, and the same link opens it. " : "Send them the link. It opens this table. ")}${p.here ? "" : STAY}</p></div>
-      <div class="codes">${code.split("").map(function(c){ return html`<b>${c}</b>`; })}</div>${said2}${seats(p.here ? "Choosing" : "Waiting")}</div>
+  else if(v === "phone") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>${p.here ? "Your friend is here" : p.left ? "Your friend has left" : "Waiting for your friend"}</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said) ? html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>` : p.here ? "They are reading the rules" + (p.blind ? "." : " and choosing a hero.") : said || (p.left ? "This table still stands, and the same link opens it. " : "Send them the link. It opens this table. ")}${p.here ? "" : STAY}</p></div>
+      <div class="codes">${code.split("").map(function(c){ return html`<b>${c}</b>`; })}</div>${said2}${seats(p.here ? p.blind ? "Reading" : "Choosing" : "Waiting")}</div>
       <div class="btns"><button class="btn" data-tap data-b="share" onClick=${send}><${Ico} n="share" style="width:22px;height:22px"/>Send the link</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
   else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p>${p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."} Play the computer meanwhile: a bell rings when somebody is here.</p></div>${seats("Looking")}</div>
       <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;

@@ -32,6 +32,12 @@ async function world(browser, web, errors){
       await A.tap("house-open"); await A.see("heroes"); await A.tap("tile-iyslander"); await A.tap("sit"); await A.see("waiting-phone"); await A.page.waitForFunction(() => window.DawnRoom); await A.page.waitForTimeout(600); await A.tap("share"); A.link = await A.page.evaluate(() => (window.__shared[0] || {}).url); return A; },
     async rules(o){ const A = await W.host(o); const B = await go(A.link); await B.see("house-invite", 45000); return [A, B]; },
     async throw_(o){ const [A, B] = await W.rules(o); await B.tap("house-sit"); await B.see("heroes"); await B.tap("tile-viserai"); await B.tap("sit"); await Promise.all([A, B].map(X => X.see("pick-rock", 45000))); return [A, B]; },
+    /* a hero draft (B7b) in its first bans: both have the board */
+    async draft(){ const A = await go(base + "?screen=doors&pace=0"); await A.tap("door-link"); await A.see("house-create"); await A.tap("set-draft"); await A.tap("house-open"); await A.see("waiting-phone"); await A.page.waitForFunction(() => window.DawnRoom); await A.page.waitForTimeout(600); await A.tap("share");
+      const B = await go(await A.page.evaluate(() => (window.__shared[0] || {}).url)); await B.see("house-invite", 45000); await B.tap("house-sit"); await Promise.all([A, B].map(X => X.see("draft", 45000)));
+      for(let i = 0; i < 3; i++){ let X = null; while(!X){ for(const Y of [A, B]) if(await Y.page.evaluate(n => { const e = document.querySelector('[data-b="draft"]'); return e.dataset.mine === "1" && +/\d+$/.exec(e.dataset.step)[0] === n; }, i)) X = Y; } await X.page.locator('[data-b="draft"] .drbody button:not(:disabled)').first().click(); await X.tap("draft-say"); }
+      return [A, B]; },
+    async up(X){ await X.back(); await X.tap("draft-leave"); },
     async play(o){ const [A, B] = await W.throw_(o); await A.tap("pick-rock"); await B.tap("pick-scissors"); await A.tap("pick-first"); await deal(A, B); await LK.moves(A, B, 2); return [A, B]; },
     async result(o){ const [A, B] = await W.play(o); await W.quit(B, A, B); for(const X of [A, B]){ await X.tap("continue"); await X.see("rematch", 20000); await X.see("round"); } return [A, B]; },
     async quit(X, A, B){ for(let i = 0; i < 60; i++){ const can = await X.page.evaluate(() => { const s = window.DawnUIApp.session(); return s.legal({ t: "concede" }) || s.submit({ t: "concede" }) || true; }); if(can === true) break; await LK.moves(A, B, 1); } for(const Y of [A, B]) await Y.see("continue", 45000); },
@@ -67,6 +73,11 @@ const ENDS = [
   ["friend-throw-host-back", async W => { const [A, B] = await W.throw_(); await A.back(); return B; }, /not ready right now.*new link/i, /play the computer/i],
   ["friend-throw-host-close", async W => { const [A, B] = await W.throw_(); await A.close(); return B; }, /finding your friend again/i, /back/i],
   ["friend-thrown-back", async W => { const [A, B] = await W.throw_(); await A.tap("pick-rock"); await B.back(); return A; }, /YOUR FRIEND HAS LEFT .*same link opens it/i, /send the link/i],
+  ["draft-leave", async W => { const [A, B] = await W.draft(); await W.up(B); return A; }, /your friend has left the table/i, /new table/i],
+  ["draft-host-leave", async W => { const [A, B] = await W.draft(); await W.up(A); return B; }, /your friend has left the table/i, /new table/i],
+  ["draft-close", async W => { const [A, B] = await W.draft(); await B.close(); return A; }, /your friend.s phone is away\. the draft waits/i, null],
+  ["draft-host-close", async W => { const [A, B] = await W.draft(); await A.close(); return B; }, /your friend.s phone is away\. the draft waits/i, null],
+  ["draft-die", async W => { const [A, B] = await W.draft(); await B.die(); return A; }, /your friend.s phone is away\. the draft waits/i, null, 50],
   ["friend-play-close", async W => { const [A, B] = await W.play(); await B.close(); return A; }, /waiting for viserai.*connection dropped.*kept on both phones/i, /leave for now/i],
   ["friend-play-host-close", async W => { const [A, B] = await W.play(); await A.close(); return B; }, /waiting for iyslander.*connection dropped.*kept on both phones/i, /leave for now/i],
   ["friend-result-leave", async W => { const [A, B] = await W.result(); await B.tap("leave"); return A; }, /viserai has left the table/i, /new table/i],

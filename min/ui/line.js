@@ -18,6 +18,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory();
 else root.DawnUILine=factory();
@@ -76,8 +77,10 @@ const g=sess.state();if(x.pair&&((g&&g.over)||x.pair.open()))return;
 if(over||(!ranked&&g&&g.over))F.clear(env,ranked);else keep(sess.kept());
 }
 function done(){if(!ranked||over)return;over=true;if(keep&&stuck !=="elsewhere")F.clear(env,true);}
-const head=()=>({code:ranked?x.at().srv.code:o.code,seat:x.at().seat,hero:o.hero,wire:env.DawnWire.WIRE_V,token,own});
+const head=()=>({code:ranked?x.at().srv.code:o.code,seat:x.at().seat,hero:o.hero,mate:o.mate||null,wire:env.DawnWire.WIRE_V,token,own});
 function between(){const{lob}=x.at();if(F&&x.pair&&stuck !=="elsewhere")F.between(env,{...head(),rules:lob?lob.rules:o.rules,pair:x.pair.state()});}
+function early(){const{ch,lob,seat}=x.at();if(!x.pair.keys())x.pair.keys(L.draftKeys(lob,seat));else if(x.pair.tag())return listen();if(ch&&ch.hold)ch.hold(x.pair.keys());listen();}
+const draft=pre=>{const{lob,key}=x.at();if(F&&stuck !=="elsewhere")F.early(env,{...head(),rules:lob.rules,key,pair:x.pair.state(),pre});};
 const drop=()=>{if(F&&stuck !=="elsewhere")F.clear(env,ranked);};
 let heldOn=false;
 function hold(){
@@ -125,7 +128,7 @@ const away=()=> odd||since;
 return{first,room,back,seat,chairs,hold,save,done,status,heard,away,up:()=> link==="connected"&&!odd,stuck:()=> stuck,
 
 gone:()=> !!(x.at().sess&&(stuck||(!ranked&&since&&Date.now()- since > 1500))),
-rest,between,drop,listen,release:()=>{pend=null;},
+rest,early,draft,between,drop,listen,release:()=>{pend=null;},
 forget:()=>{if(F&&keep&&!x.pair&&stuck !=="elsewhere"&&(!ranked||over))F.clear(env,ranked);},
 close:()=>{offs.splice(0).forEach(f=> f());if(pend&&pend !==x.at().ch)try{pend.close();}catch(e){}}};
 }

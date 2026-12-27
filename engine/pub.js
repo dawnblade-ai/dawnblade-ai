@@ -58,10 +58,10 @@ function readRow(x, o){
   if(x.v !== PUB_V || x.b !== o.build) return {k: x.k, n, old: true};
   if(Object.keys(x).length !== ROW.length || !ROW.every(k => Object.prototype.hasOwnProperty.call(x, k)) || typeof x.w !== "boolean" || typeof x.p !== "boolean") return null;
   const r = HS.readRules(x.r); if(!r) return null;
-  if(r.heroes === "random" ? x.h !== null : o.heroes.indexOf(x.h) < 0 || r.ban.indexOf(x.h) >= 0) return null;
+  if(HS.heroless(r) ? x.h !== null : o.heroes.indexOf(x.h) < 0 || r.ban.indexOf(x.h) >= 0) return null;
   return {k: x.k, n, h: x.h, r, w: x.w, p: x.p, old: false};
 }
-const makeRow = o => ({v: PUB_V, b: o.build, k: o.pub, n: plainName(o.name), h: o.rules.heroes === "random" ? null : o.hero, r: HS.readRules(o.rules), w: !!o.welcome, p: !!plainWord(o.word)});
+const makeRow = o => ({v: PUB_V, b: o.build, k: o.pub, n: plainName(o.name), h: HS.heroless(o.rules) ? null : o.hero, r: HS.readRules(o.rules), w: !!o.welcome, p: !!plainWord(o.word)});
 /* the channel's presence is {who: [what they said, ...]}, and `who` is a stranger's word too. `seen`: the names of the rows already shown, oldest first; `mine`: this page's own */
 function readHall(state, o){
   const by = new Map(), seen = o.seen || []; let left = LOOK_AT;

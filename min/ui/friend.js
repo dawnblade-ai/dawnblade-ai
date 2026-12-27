@@ -13,6 +13,8 @@
 
 
 
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIFriend=factory(root);
@@ -23,7 +25,7 @@ var keyOf=function(ranked){return ranked?KEY_RK:KEY;};
 function kept(env,ranked,now){
 try{
 var o=JSON.parse((env||root).localStorage.getItem(keyOf(ranked))||"null");
-if(o&&o.v===V&&o.between===true&&!ranked)return /^[A-Z0-9]{4}$/.test(o.code||"")&&(o.seat===0||o.seat===1)&&o.pair&&o.pair.keys&&o.rules&&(now||Date.now())- o.at < BETWEEN_AGE?o:null;
+if(o&&o.v===V&&(o.between===true||(o.pre&&o.pre.lob&&o.pre.lob.draft&&Array.isArray(o.pre.said)))&&!ranked)return /^[A-Z0-9]{4}$/.test(o.code||"")&&(o.seat===0||o.seat===1)&&o.pair&&o.pair.keys&&o.rules&&(now||Date.now())- o.at < BETWEEN_AGE?o:null;
 return o&&o.v===V&&(ranked? /^[A-Z0-9]{6}$/.test(o.code||"")&&o.srv&&typeof o.srv.key==="string"&&o.srv.seat===o.seat: /^[A-Z0-9]{4}$/.test(o.code||""))&&(o.seat===0||o.seat===1)&&o.lob&&o.deckSeed&&o.net&&Array.isArray(o.net.log)
 &&(now||Date.now())- o.at < MAX_AGE?o:null;
 }catch(e){return null;}
@@ -45,6 +47,8 @@ try{(env||root).localStorage.setItem(KEY,top + ',"at":' + Date.now()+ ',"net":{"
 }
 
 function between(env,o){try{(env||root).localStorage.setItem(KEY,JSON.stringify(Object.assign({v:V,between:true,at:Date.now()},o)));}catch(e){}mark(env,o.code);}
+
+function early(env,o){try{(env||root).localStorage.setItem(KEY,JSON.stringify(Object.assign({v:V,at:Date.now()},o)));}catch(e){}mark(env,o.code);}
 function mark(env,code){try{var s=(env||root).sessionStorage;if(code)s.setItem(MARK,code);else s.removeItem(MARK);}catch(e){}}
 function marked(env){try{return(env||root).sessionStorage.getItem(MARK);}catch(e){return null;}}
 
@@ -103,7 +107,7 @@ try{
 var code=slot?slot.code:code0||root.DawnRoom.makeCode();
 var P=root.DawnPipe,key=slot?null:code0?a.key:P&&P.canSeal()?P.newKey():null,line=pipe(root,key);
 
-var net=S.openNetworked(Object.assign(slot&&slot.srv?a.door():{},{how:slot&&slot.srv?"lean-join":how,hero:hero,code:code,rules:a.rules||null,manual:a.manual,resume:slot||null,line:line,
+var net=S.openNetworked(Object.assign(slot&&slot.srv?a.door():{},{how:slot&&slot.srv?"lean-join":how,hero:hero,code:code,rules:a.rules||null,manual:a.manual,resume:slot||null,line:line,mate:slot?slot.mate||null:a.mate||null,
 onStatus:function(st){if(st==="waiting"&&a.onWaiting)a.onWaiting();if(st==="closed"||st==="error"){net.dropped=true;a.bump();}}},a.peer),root);
 net.start().then(function(){if(!slot)return a.bump();if(a.still())a.nav({net:net});else net.dispose();},function(e){if(!slot)a.nav({netErr:e||new Error("the table could not open")});else if(a.still())fail(e);});
 if(!slot)a.nav(Object.assign({},there,{net:net,netErr:null,roomCode:code,key:line.pipe?key:null,guest:how==="room-guest",join:null}));
@@ -132,5 +136,5 @@ if(why==="taken")return{title:"Your seat was taken",text:"Another phone has clai
 if(why==="auth")return{title:"That seat is not yours now",text:"Table " + code + " no longer knows this phone's seat.",dim:true};
 return{title:"The server did not answer",text:"Your seat at table " + code + " is kept. Check your connection, then try again.",dim:true,again:true};
 }
-return{ahead:ahead,between:between,keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,ended:ended,refused:refused,table:table,Gone:Gone};
+return{ahead:ahead,between:between,early:early,keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,ended:ended,refused:refused,table:table,Gone:Gone};
 });

@@ -279,6 +279,18 @@ at once and your table comes off the list.
   Kayo, Prism and Briar are banned 99 times in 100, Enigma 59. Enigma, Azalea, Bravo and Iyslander play most of the games; Boltyn, Lyath, Gravy, Arakni and Viserai Between Worlds are never sent. That is how the computer's own hand plays these decks, not what people will do. **For B8:** a practice foe that always bans the same three is dull; let it also draft by taste (a seed that likes some heroes), and measure what that costs it.
 - **For B7b:** the lobby says `winner` and `pool`; both phones `reduce` every word; `result` gives heroes and first in one move. A word that comes before its turn is refused and not kept, so a line that is made again has to say again what the other side has not answered (the list's length says which).
 
+**B7b as built (v9.56, 2026-12-27): a friends' table drafts.** `heroes: "draft"` on the sheet; `engine/lobby.js` (step "draft", `LOBBY_V` 9), `ui/nettable.js` (`draft()`, `draftSay`), `ui/line.js` (`early`, `draft`), `ui/friend.js` (`pre` in the slot),
+`ui/draft.js` and `ui/draft.css` (the plain board), `test/draft-table.test.js`, `tools/ui-draft-drive.js`. The calls below are **CEO**; the user may overrule any of them.
+- **One spelling.** A draft says itself who starts, so its sheet has `first: "throw"`, `rounds: 1` and `next: "any"`; anything else is refused, and `makeRules` tidies it. A best of three with a draft waits: does the second game draft again, or play what is left of the three? "Another round" does draft again,
+  and whoever lost the last game has the first call.
+- **The order is hello, throw, draft, board.** Nobody sends a hero; the flip is the throw both phones make by themselves (seal, then opening); `heroes` and `first` are set in one move from `result`. A table whose bars leave fewer than nine heroes is a fault in words; the rules page never lets it come to that.
+- **The draft's words do not commute, so they are said again.** A word before its turn is refused and not kept. Each phone keeps its own words and says them all again, in order, on every new line. That is enough: what a phone said after hearing the other's word can only be missing where that word is known. A phone that comes back also asks for the other's (`{t: "more"}`), because the other one may never have noticed that it was away.
+- **A draft survives what a game survives.** Until now a line that went before the deal ended the table; a draft takes minutes, and a phone call must not cost it. From the flip on the line is kept, with secrets made from the two opened throws (`draftKeys`: only these two phones saw them, and there is no deck yet to make them from),
+  and the draft is written to this phone after every word, before the word is sent. A page loaded again comes back to it; the slot stands for an hour.
+- **The clock is each page's own** and counts only while the board is in front and the other phone is there: 15 s a call, 30 a ban or a pick, 10 the choice (the ruling); 25, 45, 45, 20 at a slow table, 10, 20, 20, 8 at a fast one, none where the turns have none. At its end the hero that is MARKED is said; with none marked, `defaultFor`. The word
+  carries `auto: 1` and the other phone reads "X's time was up". Nobody checks that clock at a friends' table; the ranked draft needs the judge's (B7c).
+- **The record of the game does not hold the draft** (`RECORD_V` stays 4). B7c decides what the server is told.
+
 **B7 on paper (2026-12-27).** Two halves, one release each: (a) `engine/draft.js`, pure, with its drills and a computer that drafts; (b) the lobby and two phones. The board is B8.
 - **The state** is one list and two small records: `{first, turn, log: [{seat, k: "ban" | "pick", h, auto?}], choice: [seal, seal], open: [hero, hero]}`. Whose step it is and what may be done are READ from the
   list's length, never stored, as `lobby.stepOf` does. The ten steps are one table: ban ban ban ban, pick pick pick pick pick pick, the seats taking turns from `first`.
@@ -357,8 +369,10 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B6b ✅ v9.46 | **The two doors, and the Pub:** Create, Join, the list, waiting that never stops play. The list is open to everybody since v9.53, with a password as an option | one person online has a good evening | opus · high |
 | B6c ✅ v9.49 | **Another round between two phones:** best of 3, winner stays, open hands, take back a move | a table is an evening, not one game | opus · high |
 | LB ✅ v9.50 | **The look-back** over B1 to B6 | every way a table can end says what happened and what to press | opus · high |
-| B7 | **The draft:** a pure reducer, then between two phones | | opus · high |
-| B8 | **The draft board** and the practice draft; Draft joins Create in the Pub | playable alone, and between friends | opus · medium |
+| B7a ✅ v9.55 | **The draft, pure:** the reducer, a computer that drafts, a census | every order lands in one state | opus · high |
+| B7b ✅ v9.56 | **The draft at a friends' table** and in the Pub's Create, on a plain board | twelve words and a secret choice survive a phone call | opus · high |
+| B7c | **The server hears of a ranked game before its draft:** the keys first, the decks after; the judge's clock on a word that is owed | walking out of a ranked draft can be judged | opus · high |
+| B8 | **The draft board** and the practice draft | playable alone, and between friends | opus · medium |
 | B9 | **Seasons** (a migration), and Ranked becomes the draft | the Ranked door is what 4.0 says | opus · high |
 | B10 | **Cups:** the bracket reducer and the server's half | | opus · high |
 | B11 | **Tournaments on the page**, behind both doors, the computer in empty chairs | the shape is whole | opus · medium |
@@ -484,6 +498,10 @@ Each row is a sentence a player reads and the one thing there is to press. The f
 | | two versions of the page | both | Two different versions | Load the page again |
 | | the server did not answer | host | The server did not answer. Nothing is lost | Try again |
 | | the other one owes a throw for 45 s | who waits | X is not answering. You may leave | Back |
+| a hero draft, friends and the Pub | somebody left it (Back asks first) | who stays | X has left the table | New table |
+| | the other page was closed, or fell silent | who stays | X's phone is away. The draft waits for it | Back, then Leave |
+| | the other one owes a word for 45 s (its own time and 15 s more, where that is longer) | who waits | X is not answering. You may leave | Back, then Leave |
+| | this draft is open in a second window | the first window | This draft is open in another window. Go on there | Back |
 | before the deal, the Pub | "Not now" | the guest | Not this time | See the tables |
 | | nobody answered the knock | the guest | Nobody answered | See the tables |
 | | the knock went unanswered | the table's owner | You missed somebody. Your table came off the list | Open it again |
@@ -499,7 +517,7 @@ Each row is a sentence a player reads and the one thing there is to press. The f
 | the seating of a further round | either of the two | who stays | the same two sentences, on the pair's own page, with the score | New table, or Back |
 
 **The states of the page (`ui/app.js`, one value, `stage`).** `K.netStage(surface, error)` answers: `wait` nobody is there yet · `sit` both have a hero, the coin · `play` · `drop` a game stands and
-its line does not · `between` two games of one pair · `end` · `fail`. The page adds one word of its own, for a guest whose line went before the deal: `again` while it is still calling (three times,
+its line does not · `draft` the heroes are being banned and picked (B7b) · `between` two games of one pair · `end` · `fail`. The page adds one word of its own, for a guest whose line went before the deal: `again` while it is still calling (three times,
 and only at a table it has sat at), then `fail`. Screens read `stage` and nothing else about the line: until v9.50 five places asked `lost`, `trying` and `stage` in different orders, and one of them
 showed the failure between two calls. Beside it stand `s.park` (a table that waits while its player is elsewhere; it has its own `netStage`) and `s.net.tag()` (a further round of a pair).
 
