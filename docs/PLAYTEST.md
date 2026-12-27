@@ -138,6 +138,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - **Your numbers (v9.37)** remembers the last 200 finished games against the computer on that phone. Games kept before v9.37 cannot say who gave a bonus, and the page says how many can. A real bug there: a figure that the single games, added up, do not give.
 - **Look back after a friend's game (v9.42)** has Stats, Cards and Highlights and, on purpose, no Replay, no "Play from here", no share button and a dash for the friend's deck: what they held is theirs. It is kept nowhere. A real bug there: the two phones show different numbers for the same game, or a card the friend never showed is named.
 - **An attack on a phone while both sides have something on the table (v9.44):** the middle is short there. "Any blocks?" gives way to "Hit for" once the first blocker is declared, and a sum with no defence in it ("7 - 0") is not written, both on purpose.
+- **A large copy of a hand card beside the row** belongs to a computer's mouse (it hovers) or its Tab key, at any window size. A finger never opens it: at a phone size, emulate touch (a mobile device, not only a small window).
 - "Click" instead of "Tap" follows the pointer, not the size of the window: a page with a mouse says click, a phone says tap (`ui/boot.js`). To see a phone's words in a script, open the page with `hasTouch: true, isMobile: true` (J273).
 - Inbox reports whose source is `playtester` are the workflow's own, not a player's.
 - Briar's deck costs 0 throughout, so her tutorial never shows the "Paying" tip.
