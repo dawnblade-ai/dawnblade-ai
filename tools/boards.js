@@ -14,6 +14,7 @@
      node tools/boards.js --matchups [heroes] [--seeds 48] [--jobs 4] [--s0 200]   # MATCHUPS below, one foe each; --log <file> keeps the lines
      node tools/boards.js --from-matchups <log>...                     # write from those lines already run (--add: beside the slots the file
                                                                          has, the better of two for one slot, instead of replacing them all)
+                                                                        (--add --redo <hero>: that hero's old slots go, because his DEFAULT board changed)
      (--same-cards with any of these: keep the earlier results across a DATA_VER that changed no card text or number)
      node tools/boards.js --check                                      # the file's DATA_VER is the page's; every cut resolves
    Rerun after every re-pin (DATA_VER moves) and after any pilot change that moves the grids.
@@ -68,6 +69,8 @@ const MATCHUPS = [
   ["lyath", "blaze", LYATH3], ["lyath", "iyslander", LYATH3],
   ["enigma", "blaze", ENIGMA3], ["enigma", "iyslander", ENIGMA3],
   ["gravy", "blaze", GRAVY3], ["gravy", "iyslander", GRAVY3],
+  /* J305 (v9.43): his default lost the gloves on a tie; Sharp missed them against the arcane decks (12 games each: Briar 9 -> 5) */
+  ["gravy", "briar", ["Nullrune Gloves"]], ["gravy", "viserai", ["Nullrune Gloves"]], ["gravy", "viseraibw", ["Nullrune Gloves"]],
   ["iyslander", "blaze", ["Aetherstorm Wellingtons", "Nullrune Gloves", "Nullrune Hood"]], ["blaze", "iyslander", ["Aetherstorm Wellingtons"]],
   ["prism", "blaze", ["Silent Stilettos"]], ["prism", "iyslander", ["Silent Stilettos"]], ["prism", "viserai", ["Silent Stilettos"]],
   ["fai", "viserai", ["Mask of the Swarming Claw", "Double Cross Strap"]],
@@ -157,7 +160,7 @@ function write(best, rows, matchups){
     boards[k] = {field: {cut: c.cut, steady: s(c.steady), sharp: s(c.sharp)}}; });
   const vs = matchups || {};
   if(matchups && argv.includes("--add")){ if(!carries(was)) throw new Error("--add: the file is from another DATA_VER"); Object.keys(was.boards).forEach(k => Object.keys(was.boards[k]).forEach(t => {
-    const o = was.boards[k][t], n = (vs[k] = vs[k] || {})[t]; if(t !== "field" && !(n && n.z > o.z)) vs[k][t] = o; })); }
+    const o = was.boards[k][t], n = (vs[k] = vs[k] || {})[t]; if(t !== "field" && k !== opt("--redo") && !(n && n.z > o.z)) vs[k][t] = o; })); }
   if(!matchups && carries(was)) Object.keys(was.boards).forEach(k => Object.keys(was.boards[k]).forEach(t => { if(t !== "field") (vs[k] = vs[k] || {})[t] = was.boards[k][t]; }));
   Object.keys(boards).forEach(k => { boards[k] = boards[k].field ? {field: boards[k].field} : {}; });
   Object.keys(vs).sort().forEach(k => { boards[k] = {...(boards[k] || {})}; Object.keys(vs[k]).sort().forEach(t => boards[k][t] = vs[k][t]); });
