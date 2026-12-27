@@ -1,3 +1,10 @@
+## v9.54 — The game keeps New Zealand time
+
+- **Everything on the calendar is on New Zealand time,** the home of Flesh and Blood. Today's challenge changes at midnight there, for everybody at once, and **table night is Saturday, 7 pm in New Zealand**. The Pub shows your own clock beside it.
+- **Sharp takes the surest win.** When more than one line wins this turn, it now asks which of them still wins if the other player holds something else, and plays that one. Found by Gemini (J355, J357).
+- **The menu is easier with a keyboard and a screen reader.** Menu, Fine-tune, How to play and the notes say what they are, Tab stays inside them, and closing one takes you back to where you were. Found by Gemini (J360).
+- On a computer and a tablet those sheets lie on the page like a card, clear of the lower edge (J363). Reading a pile while the other player thinks no longer prints **Close** over "is thinking" (J366).
+
 ## v9.53 — The Pub is open
 
 - **The list of open tables is open to everybody.** Multiplayer, then **Join** to see who is waiting, or **Create** to put up a table of your own and play the computer until a bell rings.

@@ -63,9 +63,10 @@ folded:{},foldCells:{},sync:{at:null},flag:null};
 }
 
 
+function NZ(){return root.DawnNZ||require("../engine/nz.js");}
 function dayOf(date){
 var t=date==null?Date.now():(date instanceof Date?date.getTime():+date);
-return new Date(t).toISOString().slice(0,10);
+return NZ().day(t);
 }
 function prevDay(day){
 var p=day.split("-");

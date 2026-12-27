@@ -86,7 +86,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - **Before the first card (v9.50):** a phone that went dark without a goodbye is given 30 seconds before the other one is told; a guest's page calls three times before it says so. Every ending and its words: the table "How a table ends" in `docs/MULTIPLAYER.md`. A sentence there that is not true, or a page with nothing to press, IS a bug.
 - "Not now", and no answer, both take a table off the list. One table stands at a time: opening or joining another lets the first one go.
 - A name on the list is whatever its player typed, drawn as text. A row of another version is grey and cannot be pressed.
-- Table night on the empty list is shown in the browser's own time zone.
+- The game's calendar is New Zealand's, on purpose: table night (with your own time beside it) and the hour today's challenge changes. The times in your own list of games are your browser's.
 
 **Another round between two phones (v9.48)**
 - Both have to press it, and the same link serves the whole evening. The loser chooses who starts and nobody throws, on purpose; a table whose own rule says who starts keeps that rule.

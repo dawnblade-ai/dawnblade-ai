@@ -156,9 +156,10 @@ test("P6 daily deal: the doc's vectors, never a mirror, deterministic, derived f
   assert.strictEqual(C.dailyDeal("2026-11-28", ["a"]), null);
 });
 
-test("dayOf is UTC", () => {
-  assert.strictEqual(C.dayOf(Date.UTC(2026, 10, 28, 23, 59, 59)), "2026-11-28");
-  assert.strictEqual(C.dayOf(new Date(Date.UTC(2026, 10, 29, 0, 0, 0))), "2026-11-29");
+test("dayOf is New Zealand's day, summer and winter (user, 2026-12-27)", () => {
+  assert.strictEqual(C.dayOf(Date.UTC(2026, 10, 28, 10, 59, 59)), "2026-11-28");
+  assert.strictEqual(C.dayOf(new Date(Date.UTC(2026, 10, 28, 11, 0, 0))), "2026-11-29");
+  assert.strictEqual(C.dayOf(Date.UTC(2026, 5, 28, 11, 59, 59)), "2026-06-28"); assert.strictEqual(C.dayOf(Date.UTC(2026, 5, 28, 12)), "2026-06-29");
   assert.strictEqual(C.prevDay("2026-12-01"), "2026-11-30"); assert.strictEqual(C.prevDay("2027-01-01"), "2026-12-31");
 });
 

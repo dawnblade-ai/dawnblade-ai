@@ -135,7 +135,7 @@ function Page(p){
   useEffect(function(){ var A = root.DawnUIArt, t = 0; if(!A) return; var off = A.onChange(function(){ if(!t && get("allArt")) t = root.setTimeout(function(){ t = 0; tick[1](function(x){ return x + 1; }); }, 200); }); return function(){ off(); root.clearTimeout(t); }; }, []);
   var pick = function(name, v){ set(name, v); if(name === "allArt") stockArt(); if(p.director) apply(p.director); redraw(); };
   var sw = function(name, icon, t, s){ var on = get(name); return html`<button class="mrow" data-tap data-b=${"tune-" + name} aria-pressed=${on ? "true" : "false"} onClick=${function(){ pick(name, !on); }}><${Ico} n=${icon}/><span class="t">${t}<small>${s}</small></span><${Switch} on=${on}/></button>`; };
-  return html`<div class="sheet mn" data-b="tune-sheet">
+  return html`<div class="sheet mn" data-b="tune-sheet" role="dialog" aria-modal="true" aria-label="Fine-tune" ref=${root.DawnUIMenu.dlg}>
     <div class="mh"><button class="ib dk" aria-label="Back" data-tap data-b="tune-back" onClick=${p.onBack}><${Ico} n="back"/></button><h2>Fine-tune</h2><button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button></div>
     <div class="mb">
       ${N ? html`<${N.Sample} key=${"s" + n} ms=${get("notice")}/>` : null}

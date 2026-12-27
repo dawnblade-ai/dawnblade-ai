@@ -118,12 +118,20 @@ test("a table that stands all evening has room for the thirteenth guest", async 
   const u = await table({...P2, gone: 900}, {word: "fish"}); for(let i = 0; i < 12; i++) u.bus.say(U.doorOf(u.me.pub), {v: U.PUB_V, f: "g", k: (await U.mint()).pub, i: "AAAA", x: "AAAA"});
   await wait(20); const early = u.guest("Early", {silent: 30}, "fish"); assert.ok(await until(() => early.no)); assert.equal(early.no, "silent", "twelve are as many as it keeps in mind"); await wait(950); u.guest("Ina", null, "fish"); assert.ok(await until(() => u.host.ring())); assert.equal(u.host.ring().name, "Ina"); u.host.close();
 });
-test("table night: the hour itself, else the next one", () => {
-  const n = {day: 0, hour: 0}, H = 3600000, sat = Date.UTC(2026, 11, 26, 12), at = Date.UTC(2026, 11, 27, 0);
-  assert.deepEqual(U.nextNight(n, sat), {at, on: false}); assert.deepEqual(U.nextNight(n, at), {at, on: true}); assert.deepEqual(U.nextNight(n, at + H - 1), {at, on: true}); assert.deepEqual(U.nextNight(n, at + H), {at: at + 7 * 24 * H, on: false}); assert.equal(U.nextNight(null, at), null); assert.equal(U.nextNight({day: 0}, at), null);
+test("table night: the hour itself, else the next one, on a New Zealand clock through both changes of it", () => {
+  const n = {day: 6, hour: 19}, H = 3600000, at = Date.UTC(2027, 0, 2, 6);   /* 19:00 in New Zealand's summer */
+  assert.deepEqual(U.nextNight(n, at - 5 * 24 * H), {at, on: false}); assert.deepEqual(U.nextNight(n, at), {at, on: true}); assert.deepEqual(U.nextNight(n, at + H - 1), {at, on: true}); assert.deepEqual(U.nextNight(n, at + H), {at: at + 7 * 24 * H, on: false}); assert.equal(U.nextNight(null, at), null); assert.equal(U.nextNight({day: 0}, at), null);
+  assert.equal(U.nextNight(n, Date.UTC(2027, 3, 3, 8)).at, Date.UTC(2027, 3, 10, 7), "summer time ends 4 April 2027: the same hour there, one later in UTC");
+  assert.equal(U.nextNight(n, Date.UTC(2027, 8, 25, 9)).at, Date.UTC(2027, 9, 2, 6), "and begins 26 September");
+  for(let t = Date.UTC(2027, 0, 1); t < Date.UTC(2028, 0, 1); t += 5 * H){ const x = U.nextNight(n, t); assert.ok(x.at + H > t && x.at - t <= 7 * 24 * H + H, new Date(t).toISOString()); }
 });
-test("the page's own words for it, in the phone's own time", () => {
-  globalThis.htmPreact = globalThis.htmPreact || {}; const UI = require("../ui/pub.js"), at = Date.UTC(2026, 11, 27, 0), d = new Date(at), w = UI.nightWords({day: 0, hour: 0}, at - 3600000);
-  assert.ok(w.text.startsWith(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()]) && / (am|pm)$/.test(w.text) && !w.on, w.text); assert.ok(UI.nightWords({day: 0, hour: 0}, at).on); assert.equal(UI.nightWords(null), null);
+test("the page's own words for it: New Zealand's hour, and this phone's beside it where it is another", () => {
+  globalThis.htmPreact = globalThis.htmPreact || {}; globalThis.DawnNZ = require("../engine/nz.js"); const UI = require("../ui/pub.js"), at = Date.UTC(2027, 0, 2, 6), n = {day: 6, hour: 19}, tz = process.env.TZ;
+  try {
+    process.env.TZ = "America/New_York"; assert.deepEqual(UI.nightWords(n, at - 3600000), {on: false, text: "Saturday, 7 pm", here: "Saturday, 1 am"});
+    process.env.TZ = "Asia/Kolkata"; assert.equal(UI.nightWords(n, at - 3600000).here, "Saturday, 11:30 am");
+    process.env.TZ = "Pacific/Auckland"; assert.deepEqual(UI.nightWords(n, at - 3600000), {on: false, text: "Saturday, 7 pm", here: null});
+  } finally { if(tz == null) delete process.env.TZ; else process.env.TZ = tz; }
+  assert.ok(UI.nightWords(n, at).on); assert.equal(UI.nightWords(null), null);
   for(const k of ["no", "busy", "silent", "word", "later"]) assert.equal(UI.NO[k].length, 2);
 });

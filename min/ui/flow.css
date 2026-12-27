@@ -331,6 +331,7 @@ box-shadow:var(--e4),0 0 0 1px rgba(0,0,0,.25);transform:rotate(-.5deg);transfor
 html[data-band=compact] .stage.fl .paper .pc{height:26px;padding:0 8px;font-size:15px}
 .stage.fl .mn{max-height:calc(100% - var(--h-bout) - 10px);display:flex;flex-direction:column;z-index:var(--z-menu)}
 .stage.fl .f8 .scrim{z-index:calc(var(--z-menu) - 1)}
+.stage.fl .sheet.mn:focus{outline:none}
 .stage.fl .mn .mh{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 8px 16px;height:64px}
 .stage.fl .mn .mh h2{font:var(--t-title);letter-spacing:.04em;text-transform:uppercase;flex:1}
 .stage.fl .mn .mb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding:0 10px 10px}
@@ -405,6 +406,7 @@ html[data-band=compact] .stage.fl .f9 .disc{top:-4px}
 .stage.fl .seat .c.em{border:2px dashed var(--opp);display:grid;place-items:center;font:800 28px/28px var(--f-display);color:var(--opp);background:transparent}
 .stage.fl .seat .lab{color:var(--ink-1)}
 .stage.fl .thread{width:36px;height:2px;background:repeating-linear-gradient(to right,var(--ink-2) 0 4px,transparent 4px 9px);margin-top:-22px;opacity:.7}
+.tablewrap:has(.pilelayer) .think-wrap{visibility:hidden}
 .stage.fl .think{position:absolute;left:50%;bottom:calc((var(--h-hub) - 32px) / 2);transform:translateX(-50%);z-index:var(--z-announce);height:32px;padding:0 14px;border-radius:16px;display:flex;align-items:center;gap:6px;white-space:nowrap;
 font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-0)}
 .stage.fl .panel{position:absolute;left:var(--gut);right:var(--gut);bottom:14px;z-index:var(--z-sheet);border-radius:16px;background:var(--mat-3);box-shadow:var(--e4),0 1px 0 rgba(255,255,255,.08) inset;padding:20px 18px 14px}

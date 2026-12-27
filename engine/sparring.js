@@ -1968,6 +1968,8 @@ const LA = {
      600 won 3300 of 6528 against 300's 3215, no hero down by more than one game (Fai +23, Gravy +18,
      Azalea +16, Dash +12). Two determinizations at 600 won about as much (3303) at twice the steps and
      cost Arakni 18 — not taken. A larger budget only spends steps where 300 used to give up (A0 stood). */
+  win: envOf("SPXLA_WIN") !== "" ? +envOf("SPXLA_WIN") : 3,  /* SPXWIN: extra deals a winning line is asked on (0: the first deal decides, as before v9.54) */
+  winN: 4,            /* winning lines asked, the rules' own first, then the shortest */
   budgetOwn: envOf("SPXLA_BO") !== "" ? +envOf("SPXLA_BO") : 600,
   /* deals a post-game price is averaged over (`costOf`, T5b). Measured on 12 Steady-vs-Sharp games (explain + price per
      differing choice, Node): 1 deal p95 37 ms, 2 deals 48 ms (worst 55), 4 deals 81 ms (worst 93; x4 for a phone is 372 of
@@ -2103,6 +2105,28 @@ function laLucky(root, n, seat){
   const me = n.sides[seat], kept = new Set((me.deck || []).concat(me.hand || []).map(c => c && c.uid));
   return (root.sides[seat].deck || []).some(c => c && !kept.has(c.uid));
 }
+/* THE SUREST WIN (SPXWIN, J355 and J357, Gemini, v9.51). A winning line scores the same as every other winning line, and which
+   ones win was read off ONE deal of what the seat cannot see: so a card that wins on the spot lost the tie to a line of three
+   more plays that needed the foe to hold nothing. Now the lines that win on the first deal are asked on `win` more, and the
+   one that wins on the most is played; among equals the rules' own, then the shortest. */
+function laSurest(g, seat, cands, wins, spent){
+  const cap = LA.budgetOwn, ask = wins.slice().sort((a, b) => (b.i === 0) - (a.i === 0) || a.steps - b.steps || a.i - b.i).slice(0, LA.winN);
+  const got = ask.map(() => 1);
+  for(let k = LA.dets; ask.length > 1 && k < LA.dets + LA.win; k++){
+    const root = laMask(g, seat, k), round = [];
+    for(const w of ask){
+      const out = J.reduce(root, cands[w.i], seat);
+      if(out.error){ round.push(0); continue; }
+      const r = laRollout(out.state, seat, root, spent, null, null, cap); spent += r.steps + 1;
+      if(!r.done) break;
+      round.push(r.n.over && r.n.over.winner === seat ? 1 : 0);
+    }
+    if(round.length < ask.length) break;   /* a deal not every line was asked on says nothing */
+    round.forEach((x, i) => got[i] += x);
+  }
+  let b = 0; for(let i = 1; i < ask.length; i++) if(got[i] > got[b]) b = i;
+  return {i: ask[b].i, spent};
+}
 function laSearch(g, seat, a0){
   LA.stats.decisions++;
   const t0 = Date.now(), keep = NOTE; NOTE = null; IN_SEARCH = true;
@@ -2112,6 +2136,7 @@ function laSearch(g, seat, a0){
     if(cands.length < 2) return null;
     LA.stats.searched++;
     const tot = cands.map(() => ({v: 0, dealt: 0, taken: 0, cards: 0, board: 0, made: 0, spent: 0})), luck = cands.map(() => false);
+    const wins = [];   /* SPXWIN: {i, steps} of each line that ends the game for this seat on the first deal */
     const ends = [];   /* each line's end on the first deal: `explain` reads where a card it names went (J155) */
     for(let k = 0; k < LA.dets; k++){
       const root = laMask(g, seat, k);
@@ -2119,13 +2144,19 @@ function laSearch(g, seat, a0){
         const out = J.reduce(root, cands[i], seat);
         if(out.error){ tot[i].v = -Infinity; continue; }
         const r = laRollout(out.state, seat, root, spent, null, null, LA.budgetOwn); spent += r.steps + 1;
-        if(!r.done){ LA.stats.over++; return null; }   /* over budget: the rule policy's move stands */
+        if(!r.done){ LA.stats.over++; if(wins.length) break; return null; }   /* over budget: the rule policy's move stands, unless a win is already found */
+        if(k === 0 && r.n.over && r.n.over.winner === seat && LA.win) wins.push({i, steps: r.steps});
         if(laLucky(root, r.n, seat)) luck[i] = true;
         if(k === 0) ends[i] = r.n;
         const e = laEval(r.n, seat, root);
         ["v", "dealt", "taken", "cards", "board", "made", "spent"].forEach(f => tot[i][f] += e[f]);
       }
     }
+    if(wins.length){ const w = laSurest(g, seat, cands, wins, spent); spent = w.spent;
+      if(w.i === 0) return null;
+      const d = {}; ["dealt", "taken", "cards", "board", "made", "spent"].forEach(f => d[f] = tot[w.i][f] - tot[0][f]);
+      best = {a: cands[w.i], d, spent: tot[w.i].spent, end: ends[w.i], end0: ends[0], win: true};
+      return best; }
     let bi = 0;
     for(let i = 1; i < cands.length; i++) if(tot[i].v > tot[bi].v + (bi === 0 ? LA.margin : 0)) bi = i;
     if(bi === 0) return null;

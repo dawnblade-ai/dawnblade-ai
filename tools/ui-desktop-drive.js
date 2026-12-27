@@ -55,6 +55,11 @@ async function wide(b, vp){
   for(const [k, s, w] of [["gear", '[data-b="menu-sheet"]', 560], ["rules", '[data-b="rules-sheet"]', 720]]){
     await click(k); await page.waitForTimeout(500); const q = (await box(page, { q: s })).q;
     ok(q && q.w <= w + 1 && q.w >= Math.min(w, vp[0]) - 60 && mid(q) <= 2, "wide " + n + ": the " + k + " sheet is a column in the middle (" + (q && Math.round(q.w)) + " px)");
+    /* J360 and J363: it is a dialog, the focus is in it and stays in it, and it lies clear of the window's lower edge */
+    const inS = () => page.evaluate(w => { const e = document.querySelector(w), b = e.getBoundingClientRect(); return {in: e.contains(document.activeElement), role: e.getAttribute("role"), modal: e.getAttribute("aria-modal"), name: e.getAttribute("aria-label"), under: innerHeight - b.bottom}; }, s);
+    const d0 = await inS(); let out = 0; for(let i = 0; i < 24; i++){ await page.keyboard.press(i < 14 ? "Tab" : "Shift+Tab"); if(!(await inS()).in) out++; }
+    ok(d0.in && d0.role === "dialog" && d0.modal === "true" && !!d0.name && out === 0, "wide " + n + ": the " + k + " sheet is a dialog, it has the focus and Tab stays in it " + JSON.stringify(d0) + " out " + out);
+    ok(d0.under >= 16, "wide " + n + ": the " + k + " sheet lies clear of the lower edge (" + Math.round(d0.under) + " px)");
     await page.keyboard.press("Escape"); await page.waitForTimeout(400);
   }
   await click("play"); await page.waitForTimeout(700);

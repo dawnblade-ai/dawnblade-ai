@@ -1968,6 +1968,8 @@ budget:envOf("SPXLA_B")!==""?+envOf("SPXLA_B"):300,
 
 
 
+win:envOf("SPXLA_WIN")!==""?+envOf("SPXLA_WIN"):3,
+winN:4,
 budgetOwn:envOf("SPXLA_BO")!==""?+envOf("SPXLA_BO"):600,
 
 
@@ -2103,6 +2105,28 @@ if(JSON.stringify(n.rng)!==JSON.stringify(root.rng))return true;
 const me=n.sides[seat],kept=new Set((me.deck||[]).concat(me.hand||[]).map(c=> c&&c.uid));
 return(root.sides[seat].deck||[]).some(c=> c&&!kept.has(c.uid));
 }
+
+
+
+
+function laSurest(g,seat,cands,wins,spent){
+const cap=LA.budgetOwn,ask=wins.slice().sort((a,b)=>(b.i===0)-(a.i===0)||a.steps - b.steps||a.i - b.i).slice(0,LA.winN);
+const got=ask.map(()=> 1);
+for(let k=LA.dets;ask.length > 1&&k < LA.dets + LA.win;k++){
+const root=laMask(g,seat,k),round=[];
+for(const w of ask){
+const out=J.reduce(root,cands[w.i],seat);
+if(out.error){round.push(0);continue;}
+const r=laRollout(out.state,seat,root,spent,null,null,cap);spent +=r.steps + 1;
+if(!r.done)break;
+round.push(r.n.over&&r.n.over.winner===seat?1:0);
+}
+if(round.length < ask.length)break;
+round.forEach((x,i)=> got[i]+=x);
+}
+let b=0;for(let i=1;i < ask.length;i++)if(got[i]> got[b])b=i;
+return{i:ask[b].i,spent};
+}
 function laSearch(g,seat,a0){
 LA.stats.decisions++;
 const t0=Date.now(),keep=NOTE;NOTE=null;IN_SEARCH=true;
@@ -2112,6 +2136,7 @@ cands=laCands(g,seat,a0);
 if(cands.length < 2)return null;
 LA.stats.searched++;
 const tot=cands.map(()=>({v:0,dealt:0,taken:0,cards:0,board:0,made:0,spent:0})),luck=cands.map(()=> false);
+const wins=[];
 const ends=[];
 for(let k=0;k < LA.dets;k++){
 const root=laMask(g,seat,k);
@@ -2119,13 +2144,19 @@ for(let i=0;i < cands.length;i++){
 const out=J.reduce(root,cands[i],seat);
 if(out.error){tot[i].v=-Infinity;continue;}
 const r=laRollout(out.state,seat,root,spent,null,null,LA.budgetOwn);spent +=r.steps + 1;
-if(!r.done){LA.stats.over++;return null;}
+if(!r.done){LA.stats.over++;if(wins.length)break;return null;}
+if(k===0&&r.n.over&&r.n.over.winner===seat&&LA.win)wins.push({i,steps:r.steps});
 if(laLucky(root,r.n,seat))luck[i]=true;
 if(k===0)ends[i]=r.n;
 const e=laEval(r.n,seat,root);
 ["v","dealt","taken","cards","board","made","spent"].forEach(f=> tot[i][f]+=e[f]);
 }
 }
+if(wins.length){const w=laSurest(g,seat,cands,wins,spent);spent=w.spent;
+if(w.i===0)return null;
+const d={};["dealt","taken","cards","board","made","spent"].forEach(f=> d[f]=tot[w.i][f]- tot[0][f]);
+best={a:cands[w.i],d,spent:tot[w.i].spent,end:ends[w.i],end0:ends[0],win:true};
+return best;}
 let bi=0;
 for(let i=1;i < cands.length;i++)if(tot[i].v > tot[bi].v +(bi===0?LA.margin:0))bi=i;
 if(bi===0)return null;

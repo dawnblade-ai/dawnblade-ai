@@ -77,12 +77,13 @@ var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"
 
 function nightWords(night,now){
 var x=PB.nextNight(night,now==null?Date.now():now);if(!x)return null;
-var d=new Date(x.at),h=d.getHours(),m=d.getMinutes();
-return{on:x.on,text:DAYS[d.getDay()]+ ", " +((h + 11)% 12 + 1)+(m?":" +(m < 10?"0":"")+ m:"")+(h < 12?" am":" pm")};
+var say=function(day,h,m){return DAYS[day]+ ", " +((h + 11)% 12 + 1)+(m?":" +(m < 10?"0":"")+ m:"")+(h < 12?" am":" pm");};
+var p=root.DawnNZ.parts(x.at),d=new Date(x.at),there=say(p.dow,p.h,p.min),here=say(d.getDay(),d.getHours(),d.getMinutes());
+return{on:x.on,text:there,here:here===there?null:here};
 }
 function Night(){
 var n=nightWords((root.PUB||{}).night);if(!n)return null;
-return html`<div class=${"pnight" +(n.on?" on":"")} data-b="night"><span class="lab">Table night</span><b>${n.on?"It is now":n.text}</b><span>${n.on?"This is the hour everyone tries to be here.":"The hour everyone tries to be here."}</span></div>`;
+return html`<div class=${"pnight" +(n.on?" on":"")} data-b="night"><span class="lab">Table night</span><b>${n.on?"It is now":n.text}</b>${n.on?null:html`<span data-b="night-here">${"New Zealand time" +(n.here?". On your clock: " + n.here:"")}</span>`}<span>${n.on?"This is the hour everyone tries to be here.":"The hour everyone tries to be here."}</span></div>`;
 }
 var NO={
 no:["Not this time","They are busy with something else, so their table has closed."],

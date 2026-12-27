@@ -250,8 +250,8 @@ at once and your table comes off the list.
   number of rounds change no rewards.
 - **Never rated**, whatever the rules, Standard included.
 - **Empty is not a dead end** (mock 2): "No open tables right now", one button that opens yours and starts a game, one that sends a friend the
-  link, and the next **table night**: one hour a week when everybody tries to be there. The hour is a line in a file, shown in the phone's own
-  time. A small crowd in one hour is a room; spread over a week it is nobody.
+  link, and the next **table night**: one hour a week when everybody tries to be there. The hour is a line in a file, on New
+  Zealand's clock with the phone's own time beside it. A small crowd in one hour is a room; spread over a week it is nobody.
 - When the 200 connections are taken the page says the room is full, and that a friend's link still works.
 
 ### 4.3 Ranked: the draft duel
@@ -303,7 +303,7 @@ at once and your table comes off the list.
 
 - **A calendar quarter** (**CEO**). Shorter and a small crowd never fills it.
 - **Soft reset:** your new rating is halfway between your old one and 1200. Your first game of the season makes the row, so no job runs at
-  midnight. The season is worked out from the date in the database.
+  midnight. The season is worked out from the date in New Zealand (`engine/nz.js`; user, 2026-12-27) at the database's moment.
 - **Kept:** every past season's final standings, for reading. A top-three finish is a line on your record for good.
 - **One rating** for duels and cups (RULING, user, 2026-12-03). Games played before launch become "Season 0".
 
@@ -514,7 +514,7 @@ showed the failure between two calls. Beside it stand `s.park` (a table that wai
 - **One table at a time.** While one stands or a search runs, the title has a button back to it. Opening, joining or picking up another lets it go.
 - **The practice game** is kept by the autosave and stands on the title as Resume. With a game to resume the title still has a way to Multiplayer.
 - **Two hundred connections** is the free plan's roof for the channel. Past it the list says "The Pub is full" and a standing table says it goes up when there is room. A friend's link does not need the list.
-- **Table night** is one hour a week, `night` in the same line (day and hour in UTC), told in each phone's own time on the empty list. Sunday 00:00 UTC is a guess at Saturday evening in America.
+- **Table night** is one hour a week, `night` in the same line (day and hour on a New Zealand clock, `engine/nz.js`; RULING, user, 2026-12-27: "Time zone for everything should be New Zealand to try to please lss"): **Saturday, 7 pm in New Zealand**, with each phone's own time beside it on the empty list. Everything the game puts on a calendar follows the same clock: today's challenge changes at midnight there, and a season (4.4) will. When one of your own games was played is told by your own phone (**CEO**).
 - **Gone from the first screen:** "Two phones, one table" and "Find an opponent", and with them the Friendly or Ranked switch. The door is the choice.
 
 **B5 as built (v9.29)** (`ui/rope.js`, its header is the reference; `ui/rope.css`; `test/rope.test.js`; the real page: `tools/ui-rope-drive.js`). Where it says more than section 2, **CEO default, user may overrule**:
@@ -539,5 +539,5 @@ with a seat that never answers must end by the third default, 0 refusals and 0 v
    and the candles, so close to five from a fresh turn.
 2. **May a save follow the player through the server, sealed so we cannot read it?** Default: **not built until you say yes.**
 3. **Cups: 15 minutes each, or 10?** Default: **15**, your ruling. With 10, a cup of 8 fits in about an hour and a half.
-4. **When is table night?** Default: **Saturday, 7 in the evening, your time.**
+4. **When is table night?** Answered (user, 2026-12-27): **Saturday, 7 in the evening, New Zealand time.**
 5. **Rope numbers: 75, 45 and 30 seconds, two candles of 45.** Default: **these**, until your own practice games say otherwise (B5).

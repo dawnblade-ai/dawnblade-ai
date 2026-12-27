@@ -124,7 +124,7 @@ function Rows(p){
 function Steps(p){
   var s = useState(false), saved = s[0], setSaved = s[1], dev = pad() ? "iPad" : "iPhone";
   var row = function(n, ico, t, sub){ return html`<li data-b=${"full-step-" + n}><i>${n}</i><span class="t"><b>${t}</b><small>${sub}</small></span>${ico ? html`<${Ico} n=${ico}/>` : html`<img src="icons/icon.svg" alt="" width="28" height="28"/>`}</li>`; };
-  return html`<div class="sheet mn fsg" data-b="full-sheet">
+  return html`<div class="sheet mn fsg" data-b="full-sheet" role="dialog" aria-modal="true" aria-label="Full screen" ref=${(root.DawnUIMenu || {}).dlg}>
     <div class="mh"><h2>Full screen</h2><button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button></div>
     <div class="mb">
       <p>On an ${dev}, a game fills the screen when you open it from the Home Screen. You set it up once.</p>

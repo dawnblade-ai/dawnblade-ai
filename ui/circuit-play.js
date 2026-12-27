@@ -24,7 +24,7 @@ function today(){ return CC().dayOf(); }
 
 /* ---------------- the daily's words ---------------- */
 function resetIn(now){
-  var d = new Date(now == null ? Date.now() : now), next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1), ms = next - d.getTime();
+  var t = now == null ? Date.now() : now, ms = root.DawnNZ.midnight(t) - t;
   var h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
   return h + " h " + m + " m";
 }
@@ -313,7 +313,7 @@ function C8(p){
   var line = function(ic, t){ return html`<div class="rl">${Ic(ic, 22)}<div class="t13" style="font-size:14px;line-height:19px;color:var(--ink-1)">${t}</div></div>`; };
   var body;
   if(!rec) body = html`<div class="stack"><${Faces} deal=${deal}/>
-      <div>${line("cal", html`<b>Same deal for everyone today:</b> the same two decks, the same shuffle, the same coin.`)}${line("board", html`Decks as printed. The AI plays at its sharpest. <b>${deal.first === 0 ? "You go first" : rules.fn + " goes first"}</b> by the coin.`)}${line("flag", html`<b>One official try a day.</b> Your first finished game is today’s result. After that, play it again for practice.`)}</div>
+      <div>${line("cal", html`<b>Same deal for everyone today:</b> the same two decks, the same shuffle, the same coin. A new one comes at midnight in New Zealand.`)}${line("board", html`Decks as printed. The AI plays at its sharpest. <b>${deal.first === 0 ? "You go first" : rules.fn + " goes first"}</b> by the coin.`)}${line("flag", html`<b>One official try a day.</b> Your first finished game is today’s result. After that, play it again for practice.`)}</div>
       ${wk}${Object.keys(s.marks.days).length ? html`<div class="mono i1" style="text-align:center">${stats}</div>` : null}</div>
       <div class="hub"><button class="btn" data-tap data-b="play" onClick=${function(){ nav.daily(); }}>Play today’s deal</button></div>`;
   else {

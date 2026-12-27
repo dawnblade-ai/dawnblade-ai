@@ -110,6 +110,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 100 | (v9.49) Open a table with **First game**, play a card by mistake, then tap the three dots and **Take back my move**. | The other phone reads which move it is. After a yes both boards stand as they stood. Tell me if the row is found without being told. | v9.49 |
 | 101 | (v9.50) Send a friend your link. Let them open it, sit down and then switch their phone to **Airplane Mode** before the first card. | Within about half a minute your phone says your friend has left, and that the same link opens the table again. When they come back and tap the link, you are both at the table. | v9.50 |
 | 102 | (v9.53, two phones) One: **Create**, write a **Password** under "Who can sit down", open the table. The other: **Join**, tap the table with the lock, write a wrong word first, then the right one. | The keyboard does not cover the field you write in. A wrong word says so and rings nothing. The right one rings the bell on the first phone. | v9.53 |
+| 103 | Title, **Multiplayer**, **Pub**, **Join**, when nobody has a table open. Then look at **Today's challenge**. | The Pub says "Table night: Saturday, 7 pm, New Zealand time" and what your own clock shows then. The challenge changes at midnight in New Zealand. | v9.54 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -117,6 +118,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **New Zealand time (v9.54, 2026-12-28)** — everything the game puts on a calendar runs on it: today's challenge, your run of days, table night (Saturday 7 pm there), later the seasons. Only the list of games you have played shows the time your own phone had, because "when did I play this" is a question about you.
 
 - **A table with a friend (v9.45, 2026-12-27)** — Standard is the first one on the list, so a friends' game has a clock from now on (75 seconds a turn, 15 minutes each); "First game" has none. The clock stands still while one of you is away. A game with another starting life or a head start goes in the history and counts nowhere else. Slow is 120 seconds a turn, fast is 40.
 

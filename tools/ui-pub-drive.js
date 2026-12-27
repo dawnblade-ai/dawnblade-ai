@@ -91,7 +91,7 @@ async function run(browser, vp, web, part){
     } else {
     const A = await phone("Ada"); await A.see("multi"); await A.tap("multi"); await A.see("doors"); ok(await A.n("door-join") === 1 && await A.n("door-create") === 1 && await A.n("door-ranked") === 1 && await A.n("door-link") === 1 && !(await A.n("door-find")), "two doors: Ranked, and the Pub with Join and Create");
     await A.fits(".doors", "the open doors fit"); await A.shot("doors");
-    await A.tap("door-join"); await A.see("pub-empty"); ok(/No open tables/i.test(await A.text(b_("pub-empty"))) && await A.n("night") === 1 && await A.n("pub-create") === 1 && await A.n("pub-link") === 1, "an empty list says so, names table night, and offers a table and a link"); await A.fits('[data-b="pub"]', "the empty list fits"); await A.shot("empty");
+    await A.tap("door-join"); await A.see("pub-empty"); ok(/No open tables/i.test(await A.text(b_("pub-empty"))) && await A.n("night") === 1 && /Saturday, 7 pm/i.test(await A.text(b_("night"))) && /New Zealand time/i.test(await A.text(b_("night"))) && await A.n("pub-create") === 1 && await A.n("pub-link") === 1, "an empty list says so, names table night, and offers a table and a link"); await A.fits('[data-b="pub"]', "the empty list fits"); await A.shot("empty");
     await A.back(); await A.see("doors"); await A.back(); await A.see("title");
 
     t("two tables: Ada");

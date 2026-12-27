@@ -8,6 +8,13 @@
 @media (min-width:700px){
 .stage.fl .sheet.mn{left:max(0px,calc(50% - 280px));right:max(0px,calc(50% - 280px))}
 .stage.fl .sheet.mn[data-b="rules-sheet"]{left:max(0px,calc(50% - 360px));right:max(0px,calc(50% - 360px))}
+}
+
+@media (min-width:700px) and (min-height:560px){
+.stage.fl .sheet.mn{bottom:24px;border-radius:var(--r-sheet);max-height:calc(100% - var(--h-bout) - 34px)}
+.stage.fl .sheet.mn[data-b="report-sheet"]{max-height:calc(var(--vh) - 48px)}
+}
+@media (min-width:700px){
 .stage.fl :is(.cx:not(.c7):not(.f7),.who,.f2,.doors,.lo)>.frame{max-width:720px;margin:0 auto}
 }
 

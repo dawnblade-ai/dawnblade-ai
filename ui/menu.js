@@ -15,6 +15,24 @@ var F = function(){ return root.DawnUIFlow || {}; };
 function store(k, v){ return F().store(k, v); }
 function Ico(p){ return F().Ico(p); }          /* flow's icon (its sprite is in the page) */
 function Switch(p){ return F().Switch(p); }
+/* A SHEET OVER THE PAGE IS A DIALOG (J360): `ref=${dlg}` on it takes the focus as it opens, keeps Tab inside, and gives the focus back to what had it.
+   One function for every such sheet; two can stand on each other (a word in How to play over the menu), so the last one opened is the one that leaves. */
+var OPEN = [];
+var STOPS = 'button:not([disabled]),a[href],input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function dlgKey(e){
+  if(e.key !== "Tab") return;
+  var el = e.currentTarget, all = [].filter.call(el.querySelectorAll(STOPS), function(x){ return x.offsetParent !== null; }), at = root.document.activeElement;
+  if(!all.length) return void e.preventDefault();
+  var first = all[0], last = all[all.length - 1];
+  if(e.shiftKey ? at === first || at === el : at === last){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+}
+function dlg(el){
+  var d = root.document;
+  if(!el){ var was = OPEN.pop(); if(was && was.isConnected && was.focus) was.focus({preventScroll: true}); return; }
+  OPEN.push(d.activeElement);
+  el.tabIndex = -1; el.addEventListener("keydown", dlgKey);
+  Promise.resolve().then(function(){ if(el.isConnected && !el.contains(d.activeElement)) el.focus({preventScroll: true}); });   /* the library hands an element over before it stands in the page */
+}
 /* ============================================================
    F8 Menu (+ JUDGE!!, concede, the game log). `variant:"title"` shows only Sound, Speed and the tutorial tips.
    ============================================================ */
@@ -121,7 +139,7 @@ function Menu(p){
   var close = html`<button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button>`;
   return html`<div class=${"scr f8" + (came.current ? " rise" : "")} data-b="menu"><div class="frame">
     <div class="scrim" onClick=${view === "menu" ? p.onClose : null}></div>
-    ${view === "menu" ? html`<div class="sheet mn" data-b="menu-sheet">
+    ${view === "menu" ? html`<div class="sheet mn" data-b="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu" ref=${dlg}>
       <div class="mh"><h2>Menu</h2><span class="chip" data-b="manners">${p.daily ? "Today\u2019s challenge" : p.again ? "Second try" : table ? manners : "Settings"}</span>${close}</div>
       <div class="mb">
         <button class="mrow" data-tap data-b="row-sound" onClick=${toggleSound}><${Ico} n="sound"/><span class="t">Sound</span><${Switch} on=${sound}/></button>
@@ -145,7 +163,7 @@ function Menu(p){
     ${view === "rules" ? html`<${root.DawnUILearn.Rules} bare=${true} onClose=${function(){ setView("menu"); }}/>` : null}
     ${view === "tune" ? html`<${root.DawnUITune.Page} director=${p.director} onBack=${function(){ setView("menu"); }} onClose=${p.onClose}/>` : null}
     ${view === "full" ? html`<${root.DawnUIFull.Steps} table=${table} net=${net} backup=${function(){ var S = root.DawnUISelect; return !!(S && root.DawnUIBackup) && S.backup() !== false; }} onClose=${p.onClose}/>` : null}
-    ${view === "report" || ask ? html`<div class="sheet mn" data-b="report-sheet">
+    ${view === "report" || ask ? html`<div class="sheet mn" data-b="report-sheet" role="dialog" aria-modal="true" aria-label="Report to the judge" ref=${dlg}>
       <div class="mh"><h2>${ask ? "What was unclear?" : "Report a problem"}</h2>${ask ? null : html`<span class="chip br">JUDGE!!</span>`}</div>
       <div class="rp"><p>${ask ? (sending === "sent" ? "Thank you. Every one of these is read." : table ? "Tell us in your own words, or just tap one. The game you played goes with it, so we can see what you saw. No name is attached." : "Tell us in your own words, or just tap one. No name is attached.") : sending === "sent" ? "The judge has your report. If you write to us about it, give this reference." : (table ? "Tell the judge what looked wrong. The whole board and the game so far go with your note." : "Tell the judge what looked wrong. This screen and its size go with your note.")}</p>
         ${ask ? html`<div class="seg kd tp" role="radiogroup" aria-label="What was unclear">${["What to do", "A card", "A word", "A button"].map(function(k){ return html`<button class=${topic === k ? "on" : ""} role="radio" aria-checked=${topic === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"topic-" + k.split(" ").pop()} onClick=${function(){ setTopic(topic === k ? null : k); }}>${k}</button>`; })}</div>` : html`<div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules", "ai", "screen", "other"].map(function(k){ return html`<button class=${kind === k ? "on" : ""} role="radio" aria-checked=${kind === k ? "true" : "false"} disabled=${sending === "sent" || sending === "sending"} data-tap data-b=${"kind-" + k} onClick=${function(){ setKind(kind === k ? null : k); }}>${KIND_LABEL[k]}</button>`; })}</div>`}
@@ -154,12 +172,12 @@ function Menu(p){
       ${sending === "sent" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-another" onClick=${another}>Another</button><button class="btn" style="flex:1" data-tap data-b="report-done" onClick=${p.onClose}>${table && !ask ? "Back to the game" : "Done"}</button></div>`
         : sending === "failed" ? html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ if(home) p.onClose(); else setView("menu"); }}><${Ico} n="back"/></button><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
         : html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-cancel" onClick=${function(){ if(home) p.onClose(); else setView("menu"); }}>Cancel</button><button class=${"btn" + (sending === "sending" || blank ? " dis" : "")} style="flex:1" disabled=${sending === "sending" || blank} data-tap data-b="report-send" onClick=${send}>${sending === "sending" ? "Sending\u2026" : ask ? "Send" : "Send to the judge"}</button></div>`}</div>` : null}
-    ${view === "concede" ? html`<div class="sheet mn" data-b="concede-sheet">
+    ${view === "concede" ? html`<div class="sheet mn" data-b="concede-sheet" role="dialog" aria-modal="true" aria-label="Concede" ref=${dlg}>
       <div class="mh"><h2>Concede this game?</h2></div>
       <div class="cf"><p>${p.daily ? html`Your opponent wins. <b>This counts as today\u2019s official try.</b>` : "Your opponent wins and you leave the table. At a ranked table this counts as a loss."}</p></div>
       <div class="foot" style="display:flex;flex-direction:column;gap:12px;padding:18px 10px 14px"><button class="btn" data-tap data-b="keep" onClick=${function(){ setView("menu"); }}>Keep playing</button>
         <${root.DawnUIChannel.ChannelButton} cls="btn sec dng w100" b="concede" label="Concede" fixed=${true} ms=${1000} armKey="c" onFire=${p.onConcede}/></div></div>` : null}
-    ${view === "log" ? html`<div class="sheet mn" data-b="log-sheet">
+    ${view === "log" ? html`<div class="sheet mn" data-b="log-sheet" role="dialog" aria-modal="true" aria-label="The game log" ref=${dlg}>
       <div class="mh"><h2>Game log</h2></div>
       <div class="rp" style="max-height:340px;overflow-y:auto;touch-action:pan-y">${(p.log || []).slice().reverse().map(function(l){ return html`<p style="margin:0 0 6px;font:var(--t-small)"><b>${l.head}</b> ${l.sub}</p>`; })}${(p.log || []).length ? null : html`<p>Nothing has happened yet.</p>`}</div>
       <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){ setView("menu"); }}><${Ico} n="back"/></button><button class="btn sec" style="flex:1" data-tap data-b="log-close" onClick=${p.onClose}>Back to the game</button></div></div>` : null}
@@ -188,7 +206,7 @@ function NameAsk(p){
   };
   return html`<div class="scr f8" data-b="name-ask"><div class="frame">
     <div class="scrim" onClick=${p.onCancel}></div>
-    <div class="sheet mn" data-b="name-sheet">
+    <div class="sheet mn" data-b="name-sheet" role="dialog" aria-modal="true" aria-label="Your player name" ref=${dlg}>
       <div class="mh"><h2>Player name</h2><span class="chip br">Ranked</span></div>
       <div class="rp"><p>A ranked table needs a name for both players. It stands on the ladder, and everyone starts at 1200. The ladder still takes 3 to 16 letters and numbers (your name elsewhere can be anything up to 24).</p>
         <input class="ta" data-b="name-input" style="height:52px;font-size:16px" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Choose a player name" value=${draft} onInput=${function(e){ setDraft(e.target.value); }}/>
@@ -197,5 +215,5 @@ function NameAsk(p){
     </div></div></div>`;
 }
 
-return {Menu: Menu, NameAsk: NameAsk, nameWords: nameWords};
+return {Menu: Menu, NameAsk: NameAsk, nameWords: nameWords, dlg: dlg};
 });

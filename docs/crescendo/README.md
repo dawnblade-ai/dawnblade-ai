@@ -116,7 +116,7 @@ tables (the lobby's protocol) — default as built. Q14 F4's GEAR (loadout, unde
 loadout is designed — default yes. **ANSWERED by tester report J7 (2026-11-30): v7.32 builds it** — the Deck button opens the
 sideboard (`ui/loadout.js`: equipment and cuts, saved per hero, worn at every table but the Daily).
 Q15 (session 3) SCREENS-CIRCUIT.md Q1–Q20 stand at their defaults (the name "The Circuit"; the road's tiers ARMORY /
-SKIRMISH / THE CALLING / THE SUMMIT adapt LSS event names; the daily's day is UTC; a streak, informational only; an open
+SKIRMISH / THE CALLING / THE SUMMIT adapt LSS event names; the daily's day is New Zealand's (`engine/nz.js`, user, 2026-12-27); a streak, informational only; an open
 road; only wins over the full-strength AI count). Q16 The coach is absent at friendly AND ranked tables (F8) — applied.
 Q17 (session 4) Make play.html the default page. **ANSWERED (user, 2026-11-29): yes, and "remove all the artifacts of the past" — DONE in v7.27**: a plain visit opens play.html, play.html no longer links to the classic board (reachable only by `index.html?ui=classic`).
 Q18 For each classic-only feature (the judge's third-device table, rejoin after a drop, Trophies, the Judge's quiz, the

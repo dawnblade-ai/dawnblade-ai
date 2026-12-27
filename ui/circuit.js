@@ -14,7 +14,7 @@
                                heroes defaults to window.HEROES. Events, in P9 order: {t:"field",at} (M7c: the last half greened) {t:"summit",at} {t:"tier",ch} {t:"rank",hero,from,to}
                                {t:"daily",r,turns} {t:"half",me,foe,first} {t:"rung",foe} {t:"best",which:"fastWin"|"closeWin",value,was} {t:"pair",hero,beaten}
      dailyDeal(day, heroes)    -> {day, me, foe, seed, first} (hero keys; heroes = objects with .k or plain keys); never a mirror
-     dayOf(date?)              UTC "YYYY-MM-DD" of a Date or ms (default now); prevDay(day)
+     dayOf(date?)              "YYYY-MM-DD" in New Zealand (engine/nz.js) of a Date or ms (default now); prevDay(day)
      tallies(store, legacy?, server?) -> {ai, people, ranked|null, dummy, total}, each {w,l,d}; server = ladder().you or {you}
      mastery(store, hero, heroes) -> {hero, rank, name, games, wins, beat, n, need:{proven,master,dawnblade}, next:{rank,name,need}|null}
      road(store, heroes)       -> {rungs:[{k,ch,cleared}], tiers:[{ch,rungs,done,total,cleared}], next, summit, done, total}
@@ -62,10 +62,11 @@ function empty(device){
     folded: {}, foldCells: {}, sync: {at: null}, flag: null};
 }
 
-/* ---------- days ---------- */
+/* ---------- days: the game's calendar is New Zealand's (user, 2026-12-27); a day already kept keeps its name ---------- */
+function NZ(){ return root.DawnNZ || require("../engine/nz.js"); }
 function dayOf(date){
   var t = date == null ? Date.now() : (date instanceof Date ? date.getTime() : +date);
-  return new Date(t).toISOString().slice(0, 10);
+  return NZ().day(t);
 }
 function prevDay(day){
   var p = day.split("-");

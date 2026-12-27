@@ -22,7 +22,7 @@
 .stage.fl .pnight{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 14px;border-radius:16px;text-align:center;background:var(--mat-2);box-shadow:inset 0 0 0 1.5px var(--brass-lo)}
 .stage.fl .pnight .lab{color:var(--brass-hi)}
 .stage.fl .pnight b{font:800 21px/24px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0)}
-.stage.fl .pnight>span:last-child{font:var(--t-small);color:var(--ink-1)}
+.stage.fl .pnight>span:not(.lab){font:var(--t-small);color:var(--ink-1)}
 .stage.fl .pnight.on{background:var(--mat-3);box-shadow:inset 0 0 0 2px var(--brass)}
 .stage.fl .hs-page .ptwo{display:flex;flex-direction:column;gap:10px}
 .stage.fl .hs-page .ptwo>.btn{flex:none;width:100%}

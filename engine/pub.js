@@ -31,12 +31,12 @@
      A knock is said again every KNOCK ms and each one is answered with where things stand, so a lost word costs one beat and nothing is counted.
      `door(topic, onFrame)` -> {send, close} is the transport's (engine/servertable.js `hall`).
 
-     nextNight(night, now) -> {at, on}   table night: the hour everybody tries to be there ({day, hour} in UTC, one line in the page's data)
+     nextNight(night, now) -> {at, on}   table night: the hour everybody tries to be there ({day, hour} in New Zealand, one line in the page's data)
    ============================================================ */
 (function(root, factory){
-  if(typeof module === "object" && module.exports) module.exports = factory(require("./sha256.js"), require("./house.js"), require("./pipe.js"), require("./room.js"));
-  else root.DawnPub = factory(root.DawnSHA, root.DawnHouse, root.DawnPipe, root.DawnRoom);
-})(typeof self !== "undefined" ? self : this, function(SHA, HS, PP, RM){
+  if(typeof module === "object" && module.exports) module.exports = factory(require("./sha256.js"), require("./house.js"), require("./pipe.js"), require("./room.js"), require("./nz.js"));
+  else root.DawnPub = factory(root.DawnSHA, root.DawnHouse, root.DawnPipe, root.DawnRoom, root.DawnNZ);
+})(typeof self !== "undefined" ? self : this, function(SHA, HS, PP, RM, NZ){
 
 const PUB_V = 2, HALL = "dawnblade-pub", MAX_ROWS = 60, LOOK_AT = 400, NAME_LEN = 24, PUB_RE = /^[A-Za-z0-9_-]{87}$/, ROW = ["v", "b", "k", "n", "h", "r", "w", "p"];
 /* knock: said again · silent: no word for so long is nobody · ask: how long the bell waits · gone: a guest who stopped knocking has left · wrong, cool: passwords */
@@ -183,12 +183,12 @@ function knock(o){
   return {asked: () => asked, close(){ if(done) return; if(P && D) say({t: "gone"}); end(); }};
 }
 
-/* night: {day 0-6 (Sunday 0), hour} in UTC, one hour long */
+/* night: {day 0-6 (Sunday 0), hour} on a New Zealand clock (engine/nz.js), one hour long; in the week after, the same hour THERE, whatever the clocks did */
 function nextNight(night, now){
   if(!night || !Number.isInteger(night.day) || !Number.isInteger(night.hour)) return null;
-  const d = new Date(now), H = 3600000, at = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (night.day - d.getUTCDay() + 7) % 7, night.hour);
+  const p = NZ.parts(now), in_ = n => NZ.at(p.y, p.m, p.d + (night.day - p.dow + 7) % 7 + n, night.hour), at = in_(0), H = 3600000;
   if(now >= at && now < at + H) return {at, on: true};
-  return {at: at + H <= now ? at + 7 * 24 * H : at, on: false};
+  return {at: at + H <= now ? in_(7) : at, on: false};
 }
 
 return {PUB_V, HALL, MAX_ROWS, NAME_LEN, TUNE, WORD_LEN, plainName, plainWord, readRow, makeRow, readHall, mint, agree, proof, doorOf, hostDoor, knock, nextNight};
