@@ -1,3 +1,20 @@
+## HANDOFF 219 (done: v9.41 and v9.42) (HANDOFF 219 — a replay as a link, 2026-12-26, at v9.40)
+
+**MODEL: opus · EFFORT: high · NOW: A6, SHARE A REPLAY AS A LINK (brief below). Look back after a friend's game is its own release after it.**
+- **The order (CEO):** A6 → Look back after a friend's game → B6a. RULING (user, 2026-12-26): no coaching beyond the tutorial; after a game the player gets facts and tools, never a verdict.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission", and 2026-12-25: "Launch the new version no permission needed". It covers a release that passed the full gate. It does NOT open multiplayer or ranked to the public (ruling, 2026-12-12). No puzzles for now (2026-12-25).
+- **First, the inbox:** `node tools/reports.js --status new`. A person's report goes before this brief (J292 did, and was one CSS block and one line).
+- **Small layout notes to take along in A6's release (Gemini CRITIC, v9.39):** J295 (Heroes at 393x852: the round Back button floats over the portraits, seen by eye, true) · J296 (sit-down at 320x568: the roll's slab touches "YOU" by 1 px, seen, true) · J294 (sit-down at 1280x800: the gold seam runs through the roll's slab, seen, a matter of taste) · J297 (ways at 375x548: "Learn the rules" is 27 px right of the middle) and J298 (title at 320x568: two of three links wrap), neither looked at yet.
+- **Room left** of 61,440 bytes a file: measure first (`wc -c ui/*.js`); `ui/app.js` had 1.6 KB, `ui/table.js` 3.6 KB at v9.38.
+- **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
+
+**NOW, A6 (opus · high): SHARE A REPLAY AS A LINK, then Look back after a friend's game.** Reference: `docs/AFTER-THE-GAME.md` sections 5, 6 and 7b. New code belongs in the group "review" (`ui/lazy.js`); only the reading of the `#` stands before the title.
+- **2. The link is measured, and it fits (2026-12-26, v9.40, 34 self-play games, every hero twice, Steady):** `DawnUIShelf.packRec(rec)`, `deflate-raw` at level 9, base64url: median 983 characters, 90th percentile 1,199, worst 1,339 (869 actions). Plain JSON deflated: 1,096 and 1,527. So `packRec` as it stands is enough and no index into `judge.moves` is needed; 2,000 is where some messengers break. Not measured: a person's game (more actions: every pass and pitch), and one with the practice clock's seconds in it; drop the seconds from the link. `CompressionStream("deflate-raw")` is Safari 16.4 and later; without it the link is longer, not missing.
+- **3. The game travels after `#`,** as the friend's link does (`ui/friend.js`), so no server ever sees it. Only games against the computer. **Never** a two-phone game's `deckSeed`, `#k=` or signing key; the drill greps the link for them.
+- **4. Who opens it** may have never seen Dawnblade: one page, Look back as a guest ("Bravo against Dorinthea, 14 turns"), with Watch it, Play from here and "Play Dawnblade". Nothing of theirs is written: no shelf, no sum, no record, no saved game. A damaged link, or one another version plays out differently, says so in a sentence (`shelf.open` shows how: life, turn, winner); the link should carry those three.
+- **5. Where to press:** Look back's Replay tab, and a highlight ("Share this moment": the link opens at its stop). `navigator.share`, else copy, exactly as the friend's link does it.
+- **6. Look back after a friend's game (second half, its own release if the first is big).** What was sent, blocked and lost was public: Stats, Turn by turn and Cards for both. Their hand, deck and next cards are not: no replay of their side, no "Their hand", no Play from here. The count needs a full record and each phone holds only its own secrets: read `engine/wire.js`, `ui/settle.js` and HIDDEN-HANDS.md first; the honest way may be to let the EAR listen during the live game on each phone. HIDDEN-HANDS.md gets its line.
+
 ## HANDOFF 218 (done: v9.39 and v9.40) (HANDOFF 218 — you choose the ward, 2026-12-26, at v9.38)
 
 **MODEL: opus · EFFORT: high · NOW: J284, THE PLAYER CHOOSES WHICH WARD STOPS THE DAMAGE. A player asked for it from a real iPhone; it goes before A6.**
