@@ -26,7 +26,7 @@
 const pw = require("playwright"), D = require("./ui-drive.js"), fs = require("fs"), path = require("path"), http = require("http"), { depsDir } = require("./page.js");
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, engine = arg("--engine") || "chromium", shots = arg("--shots"), LIVE = process.argv.includes("--live"), PIPE = LIVE || process.argv.includes("--pipe");
 const ROOT = path.join(__dirname, ".."), dep = n => path.join(depsDir(), "node_modules", n), PEERJS = fs.readFileSync(path.join(dep("peerjs"), "dist/peerjs.min.js"), "utf8");
-const VPS = [[375, 548], [390, 664], [393, 852], [1366, 650, "desktop"]].filter(v => !arg("--vp") || arg("--vp") === v[0] + "x" + v[1]), bad = []; let good = 0;
+const VPS = arg("--vp") ? [arg("--vp").split("x").map(Number).concat(arg("--vp") === "1366x650" ? ["desktop"] : [])] : [[375, 548], [390, 664], [393, 852], [1366, 650, "desktop"]], bad = []; let good = 0;
 let RTC = true;   /* can this engine open a data channel to itself? The WebKit build in the sandbox cannot (its ICE never gathers), so there they meet over the pipe */
 const CAN = async () => { try { const a = new RTCPeerConnection(), b = new RTCPeerConnection(); a.onicecandidate = e => e.candidate && b.addIceCandidate(e.candidate); b.onicecandidate = e => e.candidate && a.addIceCandidate(e.candidate);
   const c = a.createDataChannel("x"), up = new Promise(r => { c.onopen = () => r(true); setTimeout(() => r(false), 4000); }); await a.setLocalDescription(await a.createOffer()); await b.setRemoteDescription(a.localDescription);
