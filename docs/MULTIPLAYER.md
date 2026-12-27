@@ -426,6 +426,7 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
   - *What it is:* the asker's newest own choice, with the price paid for it and all that came after. Asked again, the one before. Not a move the clock made, nor a pass with nothing to play.
   - *What was seen is not unseen:* no move back once a deck has changed, the other player has shown a card, chance was asked (the game's seeded stream moved), or the asker looked at the top of their deck. That last one only the asker's phone can know; the rest both phones check.
   - The clock rests while the question stands. The notepad, the log and Look back forget what was taken back; Look back shows the game as it was played in the end.
+- **"Not now" is said (v9.49, J334).** A host who shuts the table while a friend is at the door says `{ch: "no"}`; the friend reads that their friend is not ready, and no button dials a table that is gone.
 - **Known limits.** A changed page could show a false hand; it can play no card it does not hold. A phone that never got its game's last move believes the other one's word about how it ended (a friend's game, no rating). The line's secrets are the first game's for the whole evening, so each phone always knows the other.
 
 **B6b as built (v9.46)** (`engine/pub.js` and `ui/pub.js`, their headers are the reference; `servertable.js` `hall`; `flow.js` `Doors`; `app.js` "THE PUB"; `test/pub.test.js`; six real pages: `tools/ui-pub-drive.js`). **CEO default, user may overrule**:

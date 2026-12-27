@@ -3,6 +3,7 @@
 - **Take back a move.** A new house rule for a table between friends. Tap the three dots, then **Take back my move**: the other phone reads which move it is and says yes or no. On a yes both boards stand where they stood before it, cards, life, resources and clock.
 - What has been seen cannot be unseen: once a card is drawn or shown, a deck has changed or chance has had its say, the move stays, and the menu says why.
 - The ready-made "First game" plays this way too, with open hands and no clock.
+- **A friend you tell "Not now" reads it at once.** They were left on "Joining your friend" for a long while. Found by Gemini (J334).
 - **The menu no longer claims the judge noticed a problem** at every table between two phones. There was none.
 
 ## v9.48 — Another round

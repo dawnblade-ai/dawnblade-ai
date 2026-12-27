@@ -351,6 +351,7 @@ if(f.seat !=null&&seat==null){seat=f.seat;surface.seat=seat;lob=L.newLobby({code
 return;
 }
 if(f.ch==="open"){if(hands)hands.hear(f.m);else early=f.m;return;}
+if(f.ch==="no"){if(friends&&!host&&!sess&&!tag)fault("your friend is not ready");return;}
 if(f.ch==="back"){if(tb)tb.hear(f.m);return;}
 if(f.ch===FRAME.LOBBY){if(lob)hear(f.m);return;}
 if(f.ch===FRAME.NET){if(sess)sess.receive(f.m);else queue.push(f.m);}
@@ -493,6 +494,8 @@ dispose(){
 if(hands)hands.stop();if(tb)tb.stop();
 if(handed||dead){dead=true;return;}
 dead=true;
+
+if(friends&&host&&!sess&&!tag&&ch&&surface.here()){const c=ch;try{c.send({ch:"no"});}catch(e){}ch=null;if(line)line.release();setTimeout(()=>{try{c.close();}catch(e){}},300);}
 
 if(pair&&(pair.open()||(tag&&!sess))){const c=pair.ch||ch;pair.leave();ch=null;if(line){line.release();line.drop();}if(c)setTimeout(()=>{try{c.close();}catch(e){}},300);}
 if(line)line.close();if(auditT){clearTimeout(auditT);auditT=null;}if(settle)settle.stop();if(surface.timer)surface.timer.stop();try{ch&&ch.close();}catch(e){}setPhase("closed");}

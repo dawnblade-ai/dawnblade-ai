@@ -52,6 +52,10 @@ test("the lobby of a further round: nobody throws, the chooser seats, and a hero
 });
 
 /* ---- two phones (test/helpers/twophones.js) ---- */
+test("a host who shuts the table before both sat down says so: the friend is told, on a line that stays open long enough to hear it (J334)", async () => {
+  const P = fakePeerLib(), m = {manual: {sit: true, throw: true}}, A = phone(P, "room-host", "SHUT", {hero: "kayo", rules: mk({}), ...m}), B = phone(P, "room-guest", "SHUT", {hero: "azalea", ...m}); await Promise.all([A.open(), B.open()]); await until(() => A.s.here() && B.s.awaiting() === "sit", "at the door");
+  const c = A.s.pair().ch, was = c.close; let shut = 0; c.close = () => { shut = shut || Date.now(); was.call(c); }; const t = Date.now(); A.s.dispose(); await until(() => B.s.phase() === "fault", "told"); assert.match(B.s.fault(), /not ready/); await until(() => shut, "and the line is closed"); assert.ok(shut - t >= 250, "after the word has had time to cross: " + (shut - t)); B.s.dispose();
+});
 test("a best of three on one line: the loser chooses, the heroes stay, new decks and new keys each game, and then a new match", async () => {
   const {A, B} = await sit("RDAA", {rounds: 3}), seen = new Set(), look = () => { for(const X of [A, B]){ const l = X.s.lobby(); seen.add(l.seedC); l.deckCs.forEach(c => seen.add(c)); } };
   try {
