@@ -15754,6 +15754,21 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A new promise finds an old hole:** "your practice game is kept" made a game to resume common, and the title with one had no button for Multiplayer. And a game with no move in it yet had never been saved. Read the screen the promise leads to.
 - **Do not look for a short word in sealed text.** The knock's drill asked that "Cy" never cross the channel; base64 spells any two letters now and then, and GitHub's run did. Check the fields by name, and search for a word chance cannot write.
 
+## B7a: the draft, pure (2026-12-27, `engine/draft.js`, `tools/drafts.js`, `test/draft.test.js`)
+
+- **"Never runs dry" is a count, not an argument.** The paper said eight heroes are enough for four bans and six picks. Walking every line took a millisecond and found 72 dead ends; nine has none in 2,280. Where the whole tree fits in a drill, walk it.
+- **A shortcut in a drill hides how little it looked at.** "Untouched heroes are alike, one stands for all" was true and left 19 lines; the plain walk is as fast and needs no trust.
+- **Two blind choices are a game, and small games have answers.** "The best reply, mixed over the top two" is a guess at `mix`, which is six lines.
+
+## v9.53: the Pub opens, and a password (2026-12-27, `engine/pub.js`, `test/pub.test.js`, `tools/ui-pub-drive.js` "password")
+
+- **"Said again on a new line" is said once (J359).** The line stands before the page behind it has its game back, so the one word fell on a table that could not read it yet. A question that waits for a person is repeated until it is answered, and it has a name (`n`), or a no that crosses a repeat brings the sheet back.
+- **A password is checked by whoever set it, never by the list.** The row says that there is one. A hash on the row would have let everybody who reads the list guess at it at home; the knock carries it instead, sealed, to one phone.
+- **Tie a proof to the pair.** A hash of the word alone, shown to a copied row, would open the real table. With both public keys in its salt it is good for the two phones that made it. What is left (a copied row collects something to guess at) is written down where the promise is, not hidden.
+- **A limit that never forgets is a clock (v9.46's `MAX_GUESTS`).** Twelve guests for the life of a table was right for a minute and wrong for an evening: the thirteenth knocked at a door that did not answer. A limit on a crowd needs the rule by which somebody leaves it.
+- **Making room makes old words new.** Forgetting a guest would let a recorded knock of theirs ring the bell again: who is forgotten is remembered as done with (`spent`).
+- **A switch thrown for everybody takes the drives' way round it with it.** `?pub=0` only forgot a yes; with the list open it did nothing, and six legs of the flow drive would have lost the page they look at. It now closes the list for that visit.
+
 ## v9.52: a length is not a deck (2026-12-27, J348)
 
 - **"Has the deck changed?" was asked of its LENGTH.** An end of turn puts n pitched cards under and draws n. Measured over 68 self-played games: 77 of 50,704 offers to take a move back stood on a changed deck, now none that a phone can reach.

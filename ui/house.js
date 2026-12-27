@@ -2,9 +2,11 @@
    ui/house.js — DawnUIHouse: A FRIENDS' TABLE AND ITS RULES (B6a, docs/MULTIPLAYER.md 4.2 and "B6a as built"). On demand, with the two-phone modules
    (ui/lazy.js, group "net"). engine/house.js holds the sheet and reads it; this file says it in words and lets a host choose it.
 
-     Create {rules, pub, any, onOpen(sheet, {any, welcome}), onBack}   the host's page: four ready-made sets, and every rule behind "Change the rules"; `pub`: the table may
+     Create {rules, pub, any, welcome, word, onOpen(sheet, {any, welcome, word}), onBack}   the host's page: four ready-made sets, and every rule behind "Change the rules"; `pub`: the table may
                                                    stand on the Pub's list (B6b), so who can sit down is asked too
-     Invite {rules, foe, code, who, onSit, onBack} the friend's page, or a stranger's (`who`: the host's name): the whole of the table in words, BEFORE they sit down
+     Invite {rules, foe, code, who, locked, wrong, word, onSit(word), onBack} the friend's page, or a stranger's (`who`: the host's name): the whole of the table in words, BEFORE
+                                                   they sit down; a `locked` one asks for its password first, and says so when it was `wrong`
+     Word {b, name, say, bad, value, onWord, onDone}   the one field a password is written in: plain letters, because it is read out across a room
      Brief {rules, seat}                           one line of what is not Standard (the waiting page)
      lines(sheet, seat, foe, who) -> [{k, t, on}]  every rule as a sentence to the player in `seat`; `on`: it is not Standard's. What changed comes first. `who` is the other one
      brief(sheet, seat, who) -> [words]            only what is not Standard's
@@ -75,6 +77,12 @@ function Brief(p){
   return html`<p class="hbrief" data-b="rules-brief">${b.length ? b.join(" \u00b7 ") : "Standard rules"}</p>`;
 }
 
+function Word(p){
+  return html`<label class=${"hword" + (p.bad ? " bad" : "")}><b>${p.name}</b><span role=${p.bad ? "alert" : null}>${p.say}</span>
+    <input type="text" data-b=${p.b} maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder=${p.hint || ""} value=${p.value}
+      onInput=${function(e){ p.onWord(e.target.value); }} onKeyDown=${function(e){ if(e.key === "Enter"){ e.target.blur(); if(p.onDone) p.onDone(); } }}/></label>`;
+}
+
 /* ---------------- the host's page ---------------- */
 var plural = function(n){ return n === 0 ? "Standard" : n === 1 ? "1 change from Standard" : n + " changes from Standard"; };
 /* one rule: its name, what it means as it stands, and its answers */
@@ -134,14 +142,15 @@ function Rules(p){
 }
 function Create(p){
   var st = useState(H.readRules(p.rules) || last()), r = st[0], setR = st[1], pg = useState(p.page === "rules"), all = pg[0], setAll = pg[1], T = F().Thumb, set = setOf(r), n = H.notStandard(r).length;
-  var sa = useState(!!p.pub && !!p.any), any = sa[0], setAny = sa[1], sw = useState(false), wel = sw[0], setWel = sw[1];
+  var sa = useState(!!p.pub && !!p.any), any = sa[0], setAny = sa[1], sw = useState(!!p.welcome), wel = sw[0], setWel = sw[1], sp = useState(p.word || ""), word = sp[0], setWord = sp[1];
   if(all) return html`<${Rules} rules=${r} any=${any} onBack=${function(){ setAll(false); }} onUse=${function(x){ setR(x); setAll(false); }}/>`;
   return html`<div class="scr hs-page" data-b="house-create"><div class="frame">
     <div class="hdr"><h1><span class="sub">${any ? "The Pub · Never rated" : "You and a friend"}</span>Create a table</h1></div>
     <div class="hbody">
       ${p.pub ? html`<h2>Who can sit down</h2><div class="seg hs" style="--n:2;margin-top:0" role="radiogroup" aria-label="Who can sit down">${[[true, "Anyone"], [false, "By link only"]].map(function(o){
           return html`<button class=${any === o[0] ? "on" : ""} role="radio" aria-checked=${any === o[0] ? "true" : "false"} data-tap data-b=${"who-" + (o[0] ? "any" : "link")} onClick=${function(){ setAny(o[0]); }}>${o[1]}</button>`; })}</div>
-        ${any ? html`<button class=${"hmore" + (wel ? " on" : "")} role="switch" aria-checked=${wel ? "true" : "false"} data-tap data-b="welcome" onClick=${function(){ setWel(!wel); }}><span class="hl"><b>New players welcome</b><span>Your row on the list says so</span></span><${F().Switch} on=${wel}/></button>` : null}` : null}
+        ${any ? html`<${Word} b="table-word" name="Password" hint="None. Anyone may knock" value=${word} onWord=${setWord} say="If you want one, make it up. Never use a real password of yours."/>
+        <button class=${"hmore" + (wel ? " on" : "")} role="switch" aria-checked=${wel ? "true" : "false"} data-tap data-b="welcome" onClick=${function(){ setWel(!wel); }}><span class="hl"><b>New players welcome</b><span>Your row on the list says so</span></span><${F().Switch} on=${wel}/></button>` : null}` : null}
       <h2>The rules</h2>
       <div class="hsets" role="radiogroup" aria-label="The rules">${SETS.map(function(s){ var on = set === s;
         return html`<button class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} data-tap data-b=${"set-" + s.id} onClick=${function(){ setR(s.rules); }}><b>${s.name}</b><small>${s.text}</small></button>`; })}</div>
@@ -149,7 +158,7 @@ function Create(p){
       <h2>How this table plays</h2>
       <${Facts} rules=${r} seat=${0} who=${any ? "The other player" : null}/>
     </div>
-    <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn" data-tap data-b="house-open" onClick=${function(){ keep(r); p.onOpen(r, {any: any, welcome: any && wel}); }}>${r.heroes === "random" ? "Open the table" : "Choose your hero"}</button></${T}></div>
+    <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn" data-tap data-b="house-open" onClick=${function(){ keep(r); p.onOpen(r, {any: any, welcome: any && wel, word: any ? word.trim() : ""}); }}>${r.heroes === "random" ? "Open the table" : "Choose your hero"}</button></${T}></div>
   </div></div>`;
 }
 function Facts(p){
@@ -158,16 +167,19 @@ function Facts(p){
 
 /* ---------------- the friend's page ---------------- */
 function Invite(p){
-  var r = H.readRules(p.rules), n = r ? H.notStandard(r).length : 0, T = F().Thumb;
+  var r = H.readRules(p.rules), n = r ? H.notStandard(r).length : 0, T = F().Thumb, st = useState(p.word || ""), word = st[0], setWord = st[1], who = p.who || "Your friend";
+  var dumb = !!p.locked && !(root.DawnPub && root.DawnPub.plainWord(word)), sit = function(){ if(!p.wait && !dumb) p.onSit(p.locked ? word : ""); };
   return html`<div class="scr hs-page" data-b="house-invite"><div class="frame">
     <div class="hdr"><h1><span class="sub">${p.who ? "The Pub · Never rated" : "Table " + p.code}</span>${(p.who || "Your friend") + "\u2019s table"}</h1></div>
     <div class="hbody">
+      ${p.locked ? html`<${Word} b="sit-word" name=${p.wrong ? "That is not the password" : "This table has a password"} bad=${!!p.wrong} value=${word} onWord=${setWord} onDone=${sit} hint="Password"
+        say=${p.wrong ? "Ask " + who + " for it, then try again." : "Only players who know it can sit down. Ask " + who + " for it."}/>` : null}
       <p class="hlead" data-b="invite-lead">${n ? "This table has its own rules. Read them, then sit down." : "A standard table."}</p>
       <${Facts} rules=${r} seat=${1} foe=${p.foe} who=${p.who}/>
     </div>
-    <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn" disabled=${!!p.wait} data-tap data-b="house-sit" onClick=${p.onSit}>${p.wait ? (p.who || "Your friend") + " is choosing" : r && r.heroes === "own" ? "Choose your hero" : "Sit down"}</button></${T}></div>
+    <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn" disabled=${!!p.wait || dumb} data-tap data-b="house-sit" onClick=${sit}>${p.wrong ? "Try again" : p.wait ? (p.who || "Your friend") + " is choosing" : r && r.heroes === "own" ? "Choose your hero" : "Sit down"}</button></${T}></div>
   </div></div>`;
 }
 
-return {KEY: KEY, SETS: SETS, setOf: setOf, last: last, keep: keep, lines: lines, brief: brief, Brief: Brief, Create: Create, Rules: Rules, Invite: Invite};
+return {KEY: KEY, SETS: SETS, setOf: setOf, last: last, keep: keep, lines: lines, brief: brief, Brief: Brief, Create: Create, Rules: Rules, Invite: Invite, Word: Word};
 });

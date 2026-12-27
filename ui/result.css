@@ -114,4 +114,4 @@ html[data-band=compact] .stage.fl .f7 .rescol .plate.beats .beat+.beat{display:n
   .stage.fl .f7 .sky.draw .face{left:0;right:0;background-size:125% auto;background-position:50% -24vw}
   .stage.fl .f7 .sky.draw .face.me{background-position:50% calc(var(--vh)*.32 - 24vw)}
 }
-@media (max-width:350px){.stage.fl .paper.res h4{font-size:20px}.stage.fl .paper.res h4 .fin{right:10px;font-size:26px}}   /* a long name and its last number share a narrow column */
+@media (max-width:350px){.stage.fl .paper.res h4{font-size:20px}.stage.fl .paper.res h4 .fin{right:6px;font-size:24px}.stage.fl .paper.res h4 .fin .ring{left:-9px!important;width:42px!important}}   /* a long name and its last number share a narrow column */

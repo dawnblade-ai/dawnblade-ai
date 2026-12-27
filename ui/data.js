@@ -8,10 +8,10 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
    service-role key lives only in the function's own environment and is never in this repo. Flip `on` in the same
    release that deploys the function (DEPLOY.md under the supabase folder). */
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
-/* THE PUB (v9.46, ui/pub.js): `on` puts the list of open tables on play.html's Multiplayer page, for everybody. OFF until the user says so (RULING, 2026-12-12: no public multiplayer yet);
-   a page opened once with ?pub=1 has it on that phone alone. `night`: table night, the hour everybody tries to be there, in UTC (day 0 = Sunday), shown in the reader's own time */
-window.PUB = {on: false, night: {day: 0, hour: 0}};
-window.APP_VER = "9.52"; /* v9.52 - A turn that drew cards can no longer be taken back */
+/* THE PUB (v9.46, ui/pub.js): `on` puts the list of open tables on play.html's Multiplayer page, for everybody. ON since v9.53 (RULING, user, 2026-12-27: "Pub list open to all but adding
+   a password should be an option"). Switched off, a page opened once with ?pub=1 still has it on that phone alone. `night`: table night, the hour everybody tries to be there, in UTC (day 0 = Sunday), shown in the reader's own time */
+window.PUB = {on: true, night: {day: 0, hour: 0}};
+window.APP_VER = "9.53"; /* v9.53 - The Pub is open to everybody, and a table can ask for a password */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

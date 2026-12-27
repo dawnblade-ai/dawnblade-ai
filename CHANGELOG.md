@@ -1,3 +1,12 @@
+## v9.53 — The Pub is open
+
+- **The list of open tables is open to everybody.** Multiplayer, then **Join** to see who is waiting, or **Create** to put up a table of your own and play the computer until a bell rings.
+- **A table can ask for a password.** Write one when you create it and tell your friends. The table stands on the list with a lock, and the bell rings only for a player who knows the word. Large and small letters are the same.
+- A table that stands all evening no longer goes deaf after its twelfth visitor.
+- **Asking for a move back survives the other phone loading its page again.** The question is asked again until it is answered. Found by Gemini (J359).
+- **On the smallest phones** rock, paper and scissors are all whole, a table's own rules stay clear of the button, the red ring no longer cuts a long name, and **Between Worlds** is written whole. Found by Gemini (J350, J354, J356, J361).
+- On a computer the two doors of Multiplayer stand side by side (J364), and "Hold to act" says **Off** where it said Tap (J362).
+
 ## v9.52 — What is drawn stays drawn
 
 - **A turn that drew cards can no longer be taken back.** When as many cards went under a deck as were drawn at the end of a turn, the table took the deck for untouched and let the move come back. Found by Gemini (J348).

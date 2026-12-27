@@ -59,16 +59,16 @@ function setTable(o){
 var leave=enter(o.on),h=H,off=function(){if(h.row&&h.mine===pub){h.row=null;h.line.untrack();}},pub=null;
 return PB.mint().then(function(me){
 pub=me.pub;h.mine=pub;
-var D=PB.hostDoor({me:me,name:o.name,door:door,tune:root.__dawnPubTune,onRing:said,onEnd:function(){off();said();}});
-h.row=PB.makeRow({build:h.build,pub:pub,name:o.name,hero:o.hero,rules:o.rules,welcome:o.welcome});h.line.track(h.row);
+var D=PB.hostDoor({me:me,name:o.name,word:o.word,door:door,tune:root.__dawnPubTune,onRing:said,onEnd:function(){off();said();}});
+h.row=PB.makeRow({build:h.build,pub:pub,name:o.name,hero:o.hero,rules:o.rules,welcome:o.welcome,word:o.word});h.line.track(h.row);
 var end=function(f){return function(){off();f();setTimeout(leave,1500);};};
 return{ring:D.ring,over:D.over,ready:D.ready,listed:function(){return h.st==="open";},st:function(){return h.st;},
 answer:function(yes){var r=D.answer(yes);off();return r;},refuse:end(D.refuse),close:end(D.close)};
 }).catch(function(e){leave();throw e;});
 }
-function knockAt(row,name,on){
+function knockAt(row,name,word,on){
 var leave=enter(null),end=function(f){return function(x){setTimeout(leave,1000);f(x);};};
-var k=PB.knock({row:row,name:name,door:door,tune:root.__dawnPubTune,onAsk:on.onAsk,onYes:end(on.onYes),onNo:end(on.onNo)});
+var k=PB.knock({row:row,name:name,word:word,door:door,tune:root.__dawnPubTune,onAsk:on.onAsk,onYes:end(on.onYes),onNo:end(on.onNo)});
 return{close:function(){k.close();setTimeout(leave,1000);}};
 }
 
@@ -87,7 +87,9 @@ return html`<div class=${"pnight" +(n.on?" on":"")} data-b="night"><span class="
 var NO={
 no:["Not this time","They are busy with something else, so their table has closed."],
 busy:["Somebody was quicker","Another player is sitting down there right now."],
-silent:["Nobody answered","Their phone may be asleep. Try another table, or open your own."]
+silent:["Nobody answered","Their phone may be asleep. Try another table, or open your own."],
+word:["That is not the password","Ask them for it, then try again."],
+later:["Too many wrong passwords","This table takes no more for a minute. Then try again."]
 };
 
 var brings=function(r){return r.r.heroes==="random"?"Random heroes":r.r.heroes==="same"?"You both play " + nameOf(r.h):"Brings " + nameOf(r.h);};
@@ -100,7 +102,7 @@ var r=p.row,words=r.old?[]:root.DawnUIHouse.brief(r.r,1,"They"),art=!r.old&&r.h&
 return html`<button class=${"prow" +(r.old?" old":"")} disabled=${r.old} data-tap data-b="pub-row" onClick=${function(){p.onPick(r);}}>
     <span class=${"pface" +(art?" hero":"")} aria-hidden="true" style=${art?"background-image:url(" + art + ")":""}>${art?"":"?"}</span>
     <span class="ptext"><b>${called(r.n)}</b><span>${r.old?"Another version of Dawnblade. One of you needs to load the page again.":brings(r)}</span>
-      ${r.old?null:html`<span class="pchips">${(r.w?["New players welcome"]:[]).concat(words.length?words.filter(function(w){return w !==brings(r);}):["Standard rules"]).map(function(w){return html`<i>${w}</i>`;})}</span>`}</span>
+      ${r.old?null:html`<span class="pchips">${r.p?html`<i class="plock"><${F().Ico} n="lock"/>Password</i>`:null}${(r.w?["New players welcome"]:[]).concat(words.length?words.filter(function(w){return w !==brings(r);}):["Standard rules"]).map(function(w){return html`<i>${w}</i>`;})}</span>`}</span>
     ${r.old?null:html`<${F().Ico} n="next"/>`}</button>`;
 }
 function List(p){
@@ -151,8 +153,8 @@ var t=p.table,st=t?t.st():"opening",HU=root.DawnUIHouse;
 if(p.err)return html`<${Wait} b="pub-fail" dim=${true} title="The table could not open" text="Check your connection, then try again." onBack=${p.onBack} btns=${[Btn("pub-again","Try again",p.onAgain)]}/>`;
 if(t&&t.over())return html`<${Wait} b="pub-missed" dim=${true} title="You missed somebody" text="They knocked and nobody answered, so your table came off the list." onBack=${p.onBack} btns=${[Btn("pub-again","Open it again",p.onAgain)]}/>`;
 return html`<${Wait} b="pub-standing" title=${st==="open"?"Your table is open":st==="full"?"The Pub is full":st==="lost"?"The Pub did not answer":"Opening your table"}
-    text=${st==="full"?"Every place is taken. Your table goes on the list as soon as there is room.":st==="lost"?"Your table goes back on the list by itself when the connection does.":"Anyone may sit down. Play the computer meanwhile: a bell rings when somebody is here."}
-    onBack=${p.onBack} btns=${[Btn("pub-play","Play the computer",p.onPlay),Btn("pub-close","Close the table",p.onBack,true)]}><${HU.Brief} rules=${p.rules} seat=${0} who="They"/></${Wait}>`;
+    text=${st==="full"?"Every place is taken. Your table goes on the list as soon as there is room.":st==="lost"?"Your table goes back on the list by itself when the connection does.":`${p.word?"Anyone who knows the password":"Anyone"} may sit down. Play the computer meanwhile: a bell rings when somebody is here.`}
+    onBack=${p.onBack} btns=${[Btn("pub-play","Play the computer",p.onPlay),Btn("pub-close","Close the table",p.onBack,true)]}><${HU.Brief} rules=${p.rules} seat=${0} who="They"/>${p.word?html`<p class="pword" data-b="pub-word">Password<b>${p.word}</b></p>`:null}</${Wait}>`;
 }
 
 

@@ -80,7 +80,8 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 ## KNOWN NON-BUGS (do not file)
 
 **The two doors and the bell (v9.46)**
-- The list of open tables is CLOSED to the public on purpose; the Pub's door then offers "Find a player". `play.html?pub=1` opens the list on that one browser (`?pub=0` forgets it). Do not post that address anywhere.
+- The list of open tables is open to everybody since v9.53. A real player may be standing on it: a test table is named so that they can tell ("Test table"), and taken down after.
+- **A table with a password (v9.53):** large and small letters and extra spaces are the same on purpose. After six wrong words in a minute, from everybody together, the table answers "Too many wrong passwords" even to the right one, for up to a minute. A new table starts without a password; the host's word is shown on the standing table because it is there to be told.
 - The bell's two buttons do nothing for the first 0.6 s: a finger may have been on its way to a card. A friend on your link has no time limit, a stranger 20 seconds.
 - **Before the first card (v9.50):** a phone that went dark without a goodbye is given 30 seconds before the other one is told; a guest's page calls three times before it says so. Every ending and its words: the table "How a table ends" in `docs/MULTIPLAYER.md`. A sentence there that is not true, or a page with nothing to press, IS a bug.
 - "Not now", and no answer, both take a table off the list. One table stands at a time: opening or joining another lets the first one go.

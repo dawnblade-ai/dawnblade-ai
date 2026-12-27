@@ -15,12 +15,13 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/back.js"));
 else root.DawnUITakeBack=factory(root,root.DawnBack);
 })(typeof self !=="undefined"?self:this,function(root,B){
 
-var AWAKE=600;
+var EVERY=2500,AWAKE=600;
 var seqish=function(n){return Number.isInteger(n)&&n >=0&&n < 1e6;};
 
 var PLACES=["hand","gear","board","grave","banish","pitch"];
@@ -39,23 +40,24 @@ if(DID[a.t]&&(n=nameIn(L.pts[m.from].state,a,a.uid)||nameIn(L.pts[m.seq].state,a
 return{pass:"passed",endTurn:"ended the turn"}[a.t]||null;
 }
 function backOf(o){
-var s=o.sess,mine=null,theirs=null,said=null,subs=[];
-var go=function(){if(o.rest)o.rest();subs.slice().forEach(function(f){f();});};
+var s=o.sess,mine=null,theirs=null,said=null,subs=[],refused=null,timer=null;
+var again=function(){clearTimeout(timer);if(!mine)return;timer=setTimeout(function(){t.tell();again();},o.every||EVERY);if(timer.unref)timer.unref();};
+var go=function(){again();if(o.rest)o.rest();subs.slice().forEach(function(f){f();});};
 var t={
 can:function(){var f=s.back();return !f?{why:"Not at this table."}:f.why?f:theirs||mine?{why:"One question at a time."}:s.pending()||s.status()!=="ready"?{why:"Wait a moment: the last move is on its way."}:f;},
-ask:function(){var f=t.can();if(f.why)return f.why;mine={to:f.to,at:f.at};said=null;s.wish(mine);o.post({ask:mine});go();return null;},
+ask:function(){var f=t.can();if(f.why)return f.why;mine={to:f.to,at:f.at,n:Math.floor(Math.random()* 1e6)};said=null;s.wish(mine);o.post({ask:mine});go();return null;},
 off:function(){if(!mine)return;o.post({off:mine.at});mine=null;go();},
 answer:function(yes){
 if(!theirs)return "nobody asks";var a=theirs;
-if(!yes){theirs=null;o.post({no:a.at});go();return null;}
+if(!yes){theirs=null;refused=a.at + "|" + a.n;o.post({no:a.at});go();return null;}
 var why=s.submit({t:"back",to:a.to,at:a.at});if(why&& /way|session is/.test(why))return why;
-theirs=null;if(why)o.post({no:a.at});go();return why;
+theirs=null;if(why){refused=a.at + "|" + a.n;o.post({no:a.at});}go();return why;
 },
 open:function(){return !!(mine||theirs);},
 hear:function(m){
 if(!m||typeof m !=="object")return;
-if(m.ask){var a=m.ask;if(!seqish(a.to)||!seqish(a.at)||a.at !==s.seq()||mine||!s.line())return;if(B.mayBack(s.line(),o.seat,{t:"back",to:a.to,at:a.at}))return o.post({no:a.at});
-if(theirs)return;theirs={to:a.to,at:a.at,line:wordsOf(s.line(),a.to)};said=null;return go();}
+if(m.ask){var a=m.ask;if(!seqish(a.to)||!seqish(a.at)||!seqish(a.n)||a.at !==s.seq()||mine||!s.line())return;if(B.mayBack(s.line(),o.seat,{t:"back",to:a.to,at:a.at}))return o.post({no:a.at});
+if(theirs)return;if(refused===a.at + "|" + a.n)return o.post({no:a.at});theirs={to:a.to,at:a.at,n:a.n,line:wordsOf(s.line(),a.to)};said=null;return go();}
 if(seqish(m.no)&&mine&&mine.at===m.no){mine=null;said="no";return go();}
 if(seqish(m.off)&&theirs&&theirs.at===m.off){theirs=null;said="off";return go();}
 },
@@ -65,7 +67,7 @@ words:function(){var f=t.can();return f.why?null:wordsOf(s.line(),f.to);},
 state:function(){return mine?{asks:true}:theirs?{asked:theirs}:said?{said:said}:null;},
 heard:function(){said=null;},
 on:function(f){subs.push(f);return function(){subs=subs.filter(function(x){return x !==f;});};},
-stop:function(){subs=[];mine=theirs=null;}
+stop:function(){clearTimeout(timer);subs=[];mine=theirs=null;}
 };
 return t;
 }

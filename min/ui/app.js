@@ -69,7 +69,7 @@ return html`<div class="stage fail" data-state="failed">
 
 
 const K_PUB="dawnui.pub";
-const pubOn=()=>{const F=root.DawnUIFlow;return !!(root.PUB&&(root.PUB.on||F.store(K_PUB)==="1"))&&!!(root.SERVER_TABLE&&root.SERVER_TABLE.on);};
+const pubOn=()=>{const F=root.DawnUIFlow;return !/[?&]pub=0(&|$)/.test(root.location.search)&&!!(root.PUB&&(root.PUB.on||F.store(K_PUB)==="1"))&&!!(root.SERVER_TABLE&&root.SERVER_TABLE.on);};
 const newSeed=()=> String(Math.floor(Math.random()* 1e9));
 function fromQuery(search,hash){
 const K=root.DawnUIFlow,q=new URLSearchParams(search||""),cat=K.catalog;
@@ -113,10 +113,10 @@ if(director)director.speed(get(root.DawnUIFlow.K_SPEED)||"standard");
 if(root.DawnUITune)root.DawnUITune.apply(director);
 }
 
-const PARKED=["net","netErr","kind","hero","house","welcome","roomCode","key","typical","ranked","pub","mate","seat"],ASIDE=["net","netErr","typical","roomCode","key","pub"];
+const PARKED=["net","netErr","kind","hero","house","welcome","pass","roomCode","key","typical","ranked","pub","mate","seat"],ASIDE=["net","netErr","typical","roomCode","key","pub"];
 const only=(o,ks)=>{const r={};ks.forEach(k=>{if(k in o)r[k]=o[k];});return r;};
 
-const CLEAR={session:null,query:null,menu:false,rules:false,ctx:null,fixedFoe:null,again:null,ended:null,replay:null,look:null,pre:null,netErr:null,nameAsk:null,hold:null,peek:null,row:null,ask:null,choosing:false};
+const CLEAR={session:null,query:null,menu:false,rules:false,ctx:null,fixedFoe:null,again:null,ended:null,replay:null,look:null,pre:null,netErr:null,nameAsk:null,hold:null,peek:null,row:null,ask:null,word:"",wrong:false,choosing:false};
 const BELL_MS=20000,COMES_MS=30000;
 
 
@@ -306,12 +306,14 @@ root.DawnUILazy.load("net",root).then(()=>{if(!gone){off=PU().enter(bump);bump()
 return()=>{gone=true;if(off)off();};
 },[inPub]);
 
-const openTable=(hero,rules,welcome,aside)=>{
-const id=newSeat(),put=into(id),at={kind:"open",hero,house:rules,welcome:!!welcome,pub:null,net:null,netErr:null,mate:null,seatAs:null,guest:false,ranked:false};
+const openTable=({hero,house,welcome,pass},aside)=>{
+const id=newSeat(),put=into(id),at={kind:"open",hero,house,welcome:!!welcome,pass:pass||"",pub:null,net:null,netErr:null,mate:null,seatAs:null,guest:false,ranked:false};
 if(aside)nav({park:{...at,seat:id}});else{dropPark();nav({...at,screen:"f9",v:"open"});}
-PU().open({hero,rules,welcome:!!welcome,name:myName(),on:bump}).then(pub=> setS(x=>{
+PU().open({hero,rules:house,welcome:!!welcome,word:pass||"",name:myName(),on:bump}).then(pub=> setS(x=>{
 if((x.park&&x.park.seat===id)||(x.seat===id&&x.screen==="f9"))return x.park&&x.park.seat===id?{...x,park:{...x.park,pub}}:{...x,pub};pub.close();return x;}),e=> put({netErr:e||new Error("no table")}));
 };
+
+const fresh=any=>()=> go("house",{kind:"phones",any,pass:"",welcome:false});
 
 const meanwhile=()=> sit({foe:cat.draw(s.hero),kind:"ai",park:only(s,PARKED),join:null,guest:false});
 const unpark=more=> nav({...CLEAR,guest:false,...s.park,park:null,screen:"f9",v:s.park.kind==="online"?"server":s.park.kind==="open"?"open":"phone",game:s.game + 1,...(more||{})});
@@ -332,20 +334,20 @@ const sitDown=()=>{
 if(s.screen==="table"&&s.session&&s.session.save)try{s.session.save(s.ctx);}catch(e){}
 if(ringK !=="open"){dropPre();return unpark();}
 const at=stand,p=at.pub.answer(true);if(!p)return;
-dropPre();nav({...CLEAR,park:null,pub:null,kind:"phones",v:"phone",screen:"f9",hero:at.hero,house:at.house,welcome:at.welcome,guest:false,net:null,mate:p.name||"The other player",seatAs:null,seating:at.pub,sitAt:Date.now(),game:s.game + 1});
+dropPre();nav({...CLEAR,park:null,pub:null,kind:"phones",v:"phone",screen:"f9",hero:at.hero,house:at.house,welcome:at.welcome,pass:at.pass,guest:false,net:null,mate:p.name||"The other player",seatAs:null,seating:at.pub,sitAt:Date.now(),game:s.game + 1});
 FR.table({...roomKit(newSeat()),rules:at.house,key:p.key,onWaiting:at.pub.ready},at.hero,"room-host",p.code);
 };
 const notNow=()=>{if(ringK==="open")stand.pub.answer(false);if(s.park){dropPark();}else go("doors",{pub:null});};
-const bell=ring&&root.DawnUIPub?html`<${root.DawnUIPub.Bell} key=${ringK} ring=${ring} playing=${s.screen==="table"&&!!s.session&&!s.session.networked&&!s.session.state().over} onYes=${sitDown} onNo=${notNow} onAgain=${()=>{const q=s.park;letGo(q);openTable(q.hero,q.house,q.welcome,true);}}/>`:null;
+const bell=ring&&root.DawnUIPub?html`<${root.DawnUIPub.Bell} key=${ringK} ring=${ring} playing=${s.screen==="table"&&!!s.session&&!s.session.networked&&!s.session.state().over} onYes=${sitDown} onNo=${notNow} onAgain=${()=>{const q=s.park;letGo(q);openTable(q,true);}}/>`:null;
 
 const met=!!(s.seating&&s.net&&s.net.here&&s.net.here()),noEnd=!!(s.seating&&s.netErr);
 useEffect(()=>{if(!met&&!noEnd)return;if(noEnd)s.seating.refuse();else s.seating.close();nav({seating:null});},[met,noEnd]);
 
-const knock=hero=>{
+const knock=(hero,word)=>{
 dropPark();redialled.current=0;reached.current=false;const row=s.row,name=row.n||"The other player",put=f=> setS(x=> x.ask&&x.ask.at===at?{...x,ask:{...x.ask,...f}}:x),at=Date.now();
-const h=PU().ask(row,myName(),{onAsk:ms=> put({till:Date.now()+ ms}),onNo:why=> put({no:why,h:null}),
+const h=PU().ask(row,myName(),word,{onAsk:ms=> put({till:Date.now()+ ms}),onNo:why=> why==="word"?setS(x=> x.ask&&x.ask.at===at?{...x,ask:null,wrong:true}:x):put({no:why,h:null}),
 onYes:k=>{nav({ask:null,row:null,screen:"f9",kind:"phones",guest:true,mate:name,hero,seatAs:{hero,rules:row.r,foe:row.h},house:null,net:null,netErr:null,sitAt:Date.now()});FR.table({...roomKit(newSeat()),key:k.key},hero,"room-guest",k.code);}});
-nav({ask:{h,at,till:null,no:null},choosing:false,hero});
+nav({ask:{h,at,till:null,no:null},choosing:false,wrong:false,word:word||"",hero});
 };
 
 const same=!!(s.seatAs&&s.net&&s.net.rules&&s.net.rules()&&root.DawnHouse.sameRules(s.net.rules(),s.seatAs.rules));
@@ -372,7 +374,7 @@ const saveName=name=> root.DawnServerTable.setName(serverDoor(),name).then(()=> 
 const picked=k=>{
 if(s.mode==="foe")return sit({foe:k,kind:"ai",peek:null,...(s.ctx&&s.ctx.kind==="tutorial"?{ctx:null}:{})});
 if(s.fixedFoe)return sit({hero:k,foe:s.fixedFoe,kind:"ai",peek:null});
-if(s.kind==="phones"&&s.any){nav({peek:null});return openTable(k,s.house,s.welcome);}
+if(s.kind==="phones"&&s.any){nav({peek:null});return openTable({...s,hero:k});}
 if(s.kind==="phones"){nav({hero:k});return openRoom(k,"room-host");}
 if(s.kind==="online")return startOnline(k);
 
@@ -412,19 +414,19 @@ case "sel":body=html`<${Sel.Select} key=${"sel" +(s.selStep||"")} hero=${s.hero}
         onBack=${()=> go("f1")} onFight=${fight} onField=${()=> go("c7")}/>`;break;
 
 case "pub":if(pubbed){body=byDemand("net",PU(),()=>{const PB=PU(),r=s.row,HU=root.DawnUIHouse,fn=r&&r.h?K.fullName(r.h):null,own=!!r&&r.r.heroes==="own";
-if(!r)return html`<${PB.List} onPick=${x=> nav({row:x})} onBack=${()=> go("doors")} onCreate=${()=> go("house",{kind:"phones",any:true})} onLink=${()=> go("house",{kind:"phones",any:false})}/>`;
+if(!r)return html`<${PB.List} onPick=${x=> nav({row:x,word:"",wrong:false})} onBack=${()=> go("doors")} onCreate=${fresh(true)} onLink=${fresh(false)}/>`;
 if(s.ask)return html`<${PB.Asking} row=${r} till=${s.ask.till} no=${s.ask.no} onBack=${()=>{if(s.ask.h)s.ask.h.close();nav({ask:null,row:null});}}/>`;
-if(s.choosing)return html`<${K.Heroes} key="pubhero" mode="hero" current=${s.hero} sub=${(r.n||"A player")+ "\u2019s table"} ban=${r.r.ban} onBack=${()=> nav({choosing:false})} onPick=${knock}/>`;
-return html`<${HU.Invite} rules=${r.r} who=${r.n||"A player"} foe=${fn} onBack=${()=> nav({row:null})} onSit=${()=> own?nav({choosing:true}):knock(r.h||s.hero)}/>`;});break;}
+if(s.choosing)return html`<${K.Heroes} key="pubhero" mode="hero" current=${s.hero} sub=${(r.n||"A player")+ "\u2019s table"} ban=${r.r.ban} onBack=${()=> nav({choosing:false})} onPick=${k=> knock(k,s.word)}/>`;
+return html`<${HU.Invite} locked=${r.p||s.wrong} wrong=${s.wrong} word=${s.word} rules=${r.r} who=${r.n||"A player"} foe=${fn} onBack=${()=> nav({row:null})} onSit=${w=> own&&!s.wrong?nav({choosing:true,word:w}):knock(own?s.hero:r.h||s.hero,w)}/>`;});break;}
 case "doors":body=html`<${K.Doors} modes=${modes} pub=${pubbed} count=${PU()&&inPub?PU().stand().rows.filter(r=> !r.old).length:0} onBack=${()=> go("f1")}
         onRanked=${()=> go("f3",{mode:"hero",kind:"online",ranked:true})} onFind=${()=> go("f3",{mode:"hero",kind:"online",ranked:false})} onJoin=${()=> go("pub")}
-        onCreate=${()=> go("house",{kind:"phones",any:true})} onLink=${()=> go("house",{kind:"phones",any:false})}/>`;break;
+        onCreate=${fresh(true)} onLink=${fresh(false)}/>`;break;
 case "f2":body=html`<${K.Ways} modes=${modes} onCircuit=${()=> go("c6")} onBack=${()=> go("f1")} onRules=${()=> nav({rules:true})}
         onTutorial=${()=> go("f3",{mode:"hero",kind:"tutorial"})} onAI=${()=> go("f3",{mode:"hero",kind:"ai"})} onPeople=${()=> gate("doors")}/>`;break;
 
 case "house":{const HU=root.DawnUIHouse;
-body=byDemand("net",HU,()=> html`<${HU.Create} rules=${s.house} page=${s.v} pub=${pubbed} any=${!!s.any} onBack=${()=> go("doors")}
-        onOpen=${(r,o)=>{const w={house:r,any:o.any,welcome:o.welcome};if(r.heroes !=="random")return go("f3",{mode:"hero",kind:"phones",peek:null,...w});nav(w);if(o.any)openTable(s.hero,r,o.welcome);else openRoom(s.hero,"room-host",null,r);}}/>`);break;}
+body=byDemand("net",HU,()=> html`<${HU.Create} rules=${s.house} page=${s.v} pub=${pubbed} any=${!!s.any} welcome=${s.welcome} word=${s.pass} onBack=${()=> go("doors")}
+        onOpen=${(r,o)=>{const w={house:r,any:o.any,welcome:o.welcome,pass:o.word};if(r.heroes !=="random")return go("f3",{mode:"hero",kind:"phones",peek:null,...w});nav(w);if(o.any)openTable({...w,hero:s.hero});else openRoom(s.hero,"room-host",null,r);}}/>`);break;}
 case "f3":body=html`<${K.Heroes} key=${s.mode +(s.peek||"")+(s.fixedFoe||"")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode==="foe"?s.foe:s.hero} peek=${s.peek}
         online=${s.kind==="online"&&s.mode !=="foe"&&!s.fixedFoe} ranked=${!!s.ranked}
         ban=${s.kind==="phones"&&s.house?s.house.ban:null}
@@ -508,10 +510,10 @@ const why=String(s.net&&s.net.fault&&s.net.fault()||"");
 
 const PB=root.DawnUIPub;
 if(s.kind==="open"&&PB){const shut=()=>{dropNet();go("doors",{pub:null,kind:"ai"});};
-body=html`<${PB.Standing} table=${s.pub} err=${s.netErr} rules=${s.house} onPlay=${meanwhile} onBack=${shut} onAgain=${()=>{letGo(s);openTable(s.hero,s.house,s.welcome);}}/>`;break;}
+body=html`<${PB.Standing} table=${s.pub} err=${s.netErr} rules=${s.house} word=${s.pass} onPlay=${meanwhile} onBack=${shut} onAgain=${()=>{letGo(s);openTable(s);}}/>`;break;}
 const met2=s.kind==="phones"&&s.mate&&PB&&(s.guest?same|| /^(fail|again)$/.test(stage)||!(s.net&&s.net.rules&&s.net.rules()):true);
 if(met2){const bad=stage==="fail",up= /not ready/.test(why),here2=!!(s.net&&s.net.here&&s.net.here());
-body=html`<${PB.Sitting} name=${s.mate} fail=${bad} gone=${bad&&up||(!s.guest&&!!(s.net&&s.net.empty&&s.net.empty()))} late=${!s.guest&&!here2&&Date.now()- s.sitAt > COMES_MS} onAgain=${s.guest?null:()=>{dropNet();openTable(s.hero,s.house,s.welcome);}}
+body=html`<${PB.Sitting} name=${s.mate} fail=${bad} gone=${bad&&up||(!s.guest&&!!(s.net&&s.net.empty&&s.net.empty()))} late=${!s.guest&&!here2&&Date.now()- s.sitAt > COMES_MS} onAgain=${s.guest?null:()=>{dropNet();openTable(s);}}
           onBack=${()=>{dropNet();if(s.seating)s.seating.refuse();go(s.guest?"pub":"doors",{net:null,netErr:null,seating:null,guest:false,kind:"ai"});}}/>`;break;}
 
 const HU=root.DawnUIHouse,asks=s.guest&&s.kind==="phones"&&s.net&&!/^(fail|again)$/.test(stage)&&s.net.awaiting&&s.net.awaiting()==="sit",tr=s.net&&s.net.rules?s.net.rules():null;

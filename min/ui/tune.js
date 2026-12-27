@@ -118,7 +118,7 @@ var ROWS=[
 {n:"notice",t:"Notices stay",s:"The bar under a notice runs down as its time goes",say:sec},
 {n:"pile",t:"Notices at once",s:"Older ones slide down under the newest",say:String},
 {n:"big",t:"Big card stays",s:"How long a played card is held up",say:sec},
-{n:"act",t:"Hold to act",s:"Play, pass, block and answers. Conceding is always 1 s",say:function(v){return v?sec(v):"Tap";}},
+{n:"act",t:"Hold to act",s:"Play, pass, block and answers. Conceding is always 1 s",say:function(v){return v?sec(v):"Off";}},
 {n:"read",t:"Hold to read a card",s:"Press a card this long to open it",say:sec}
 ];
 

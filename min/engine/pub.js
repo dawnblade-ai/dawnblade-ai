@@ -25,19 +25,30 @@
 
 
 
+
+
+
+
+
+
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(require("./sha256.js"),require("./house.js"),require("./pipe.js"),require("./room.js"));
 else root.DawnPub=factory(root.DawnSHA,root.DawnHouse,root.DawnPipe,root.DawnRoom);
 })(typeof self !=="undefined"?self:this,function(SHA,HS,PP,RM){
 
-const PUB_V=1,HALL="dawnblade-pub",MAX_ROWS=60,LOOK_AT=400,NAME_LEN=24,PUB_RE= /^[A-Za-z0-9_-]{87}$/,ROW=["v","b","k","n","h","r","w"];
+const PUB_V=2,HALL="dawnblade-pub",MAX_ROWS=60,LOOK_AT=400,NAME_LEN=24,PUB_RE= /^[A-Za-z0-9_-]{87}$/,ROW=["v","b","k","n","h","r","w","p"];
 
-const TUNE={knock:1500,silent:9000,ask:20000,gone:7000,linger:6000};
+const TUNE={knock:1500,silent:9000,ask:20000,gone:7000,linger:6000,wrong:6,cool:60000};
 const MAX_GUESTS=12;
+const WORD_LEN=24,SLOW=150000;
 
 
 const HIDDEN= /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\uffff]/g;
-const plainName=s=> Array.from(String(typeof s==="string"?s.slice(0,400):"").replace(/\s+/g," ").replace(HIDDEN,"").trim()).slice(0,NAME_LEN).join("").trim();
+const plain=(s,n)=> Array.from(String(typeof s==="string"?s.slice(0,400):"").replace(/\s+/g," ").replace(HIDDEN,"").trim()).slice(0,n).join("").trim();
+const plainName=s=> plain(s,NAME_LEN);
+const plainWord=s=> plain(typeof s==="string"?s.slice(0,400).normalize("NFKC").toLowerCase():"",WORD_LEN);
 
 
 function readRow(x,o){
@@ -45,12 +56,12 @@ if(!x||typeof x !=="object"||Array.isArray(x)||typeof x.k !=="string"||!PUB_RE.t
 if(!Number.isInteger(x.v)||typeof x.b !=="string"||!x.b||x.b.length > 60)return null;
 const n=plainName(x.n);
 if(x.v !==PUB_V||x.b !==o.build)return{k:x.k,n,old:true};
-if(Object.keys(x).length !==ROW.length||!ROW.every(k=> Object.prototype.hasOwnProperty.call(x,k))||typeof x.w !=="boolean")return null;
+if(Object.keys(x).length !==ROW.length||!ROW.every(k=> Object.prototype.hasOwnProperty.call(x,k))||typeof x.w !=="boolean"||typeof x.p !=="boolean")return null;
 const r=HS.readRules(x.r);if(!r)return null;
 if(r.heroes==="random"?x.h !==null:o.heroes.indexOf(x.h)< 0||r.ban.indexOf(x.h)>=0)return null;
-return{k:x.k,n,h:x.h,r,w:x.w,old:false};
+return{k:x.k,n,h:x.h,r,w:x.w,p:x.p,old:false};
 }
-const makeRow=o=>({v:PUB_V,b:o.build,k:o.pub,n:plainName(o.name),h:o.rules.heroes==="random"?null:o.hero,r:HS.readRules(o.rules),w:!!o.welcome});
+const makeRow=o=>({v:PUB_V,b:o.build,k:o.pub,n:plainName(o.name),h:o.rules.heroes==="random"?null:o.hero,r:HS.readRules(o.rules),w:!!o.welcome,p:!!plainWord(o.word)});
 
 function readHall(state,o){
 const by=new Map(),seen=o.seen||[];let left=LOOK_AT;
@@ -60,7 +71,8 @@ const x=m&&typeof m==="object"?{...m}:null;if(x)delete x.presence_ref;
 const r=readRow(x,o);if(r&&r.k !==o.mine&&!by.has(r.k))by.set(r.k,r);
 }
 const at=k=>{const i=seen.indexOf(k);return i < 0?seen.length:i;};
-const rows=Array.from(by.values()).sort((a,b)=>(a.old?1:0)-(b.old?1:0)||at(a.k)- at(b.k)).slice(0,MAX_ROWS);
+const shut=r=> r.old?2:r.p?1:0;
+const rows=Array.from(by.values()).sort((a,b)=> shut(a)- shut(b)||at(a.k)- at(b.k)).slice(0,MAX_ROWS);
 return{rows,seen:seen.filter(k=> by.has(k)).concat(rows.filter(r=> seen.indexOf(r.k)< 0).map(r=> r.k))};
 }
 
@@ -80,6 +92,11 @@ const c=SHA.sha256(s + "|code");let code="";
 for(let i=0;i < RM.CODE_LEN;i++)code +=RM.ALPHABET[parseInt(c.substr(i * 8,8),16)% RM.ALPHABET.length];
 return{key:SHA.sha256(s + "|line").slice(0,32),code,seal:PP.sealer(s + "|knock")};
 }
+
+async function proof(word,hostPub,guestPub){
+const enc=new TextEncoder(),k=await subtle().importKey("raw",enc.encode(plainWord(word)),"PBKDF2",false,["deriveBits"]);
+return b64u(new Uint8Array(await subtle().deriveBits({name:"PBKDF2",hash:"SHA-256",iterations:SLOW,salt:enc.encode(["dawnblade-pub-word",hostPub,guestPub].join("|"))},k,256)));
+}
 const doorOf=pub=> "dawnblade-door:" + SHA.sha256("dawnblade-pub-door|" + pub);
 const about=(from,host,guest)=>[PUB_V,from,host,guest].join("|");
 
@@ -87,7 +104,8 @@ const isWord=(m,from)=> !!m&&typeof m==="object"&&m.v===PUB_V&&m.f===from&&typeo
 
 
 function hostDoor(o){
-const T={...TUNE,...(o.tune||{})},me=o.me,guests=new Map();
+const T={...TUNE,...(o.tune||{})},me=o.me,word=plainWord(o.word),guests=new Map();
+const spent=new Set();let wrongs=[];
 let at=null,taken=null,open=false,shut=false,done=false,timer=null,inQ=Promise.resolve();
 const D=o.door(doorOf(me.pub),m=>{inQ=inQ.then(()=> hear(m)).catch(()=>{});});
 const say=(g,body)=>{const P=guests.get(g);if(P&&!done)P.seal.seal(about("h",me.pub,g),body).then(s=>{if(!done)D.send({v:PUB_V,f:"h",k:g,i:s.i,x:s.x});}).catch(()=>{});};
@@ -105,13 +123,29 @@ function end(){
 if(shut||taken||done)return;shut=true;clearTimeout(timer);const g=at&&at.g;at=null;if(g)say(g,{t:"no",why:"no"});ring(null);
 setTimeout(close,T.linger);if(o.onEnd)o.onEnd();
 }
+
+function room(){
+if(guests.size < MAX_GUESTS)return true;
+guests.forEach((P,k)=>{if(k !==taken&&!(at&&at.g===k)&&Date.now()- P.at > T.gone){guests.delete(k);spent.add(k);}});
+return guests.size < MAX_GUESTS;
+}
+
+async function barred(P,g,w){
+if(!word||P.right)return null;
+if(P.right===false)return "word";
+wrongs=wrongs.filter(t=> Date.now()- t < T.cool);if(wrongs.length >=T.wrong)return "later";
+P.right=typeof w.w==="string"&&w.w===await proof(word,me.pub,g);if(P.right)return null;
+wrongs.push(Date.now());return "word";
+}
 async function hear(m){
-if(done||!isWord(m,"g"))return;
+if(done||!isWord(m,"g")||spent.has(m.k))return;
 let P=guests.get(m.k);
-if(!P){if(guests.size >=MAX_GUESTS)return;P=await agree(me,m.k,me.pub,m.k).catch(()=> null);if(!P||done)return;guests.set(m.k,P);}
+if(!P){if(!room())return;P=await agree(me,m.k,me.pub,m.k).catch(()=> null);if(!P||done)return;P.at=Date.now();guests.set(m.k,P);}
 const w=await P.seal.open(about("g",me.pub,m.k),m);if(!w||done)return;
-if(w.t==="gone"){if(at&&at.g===m.k&&!taken){clearTimeout(timer);at=null;ring(null);}return;}
+P.at=Date.now();
+if(w.t==="gone"){if(taken !==m.k){guests.delete(m.k);spent.add(m.k);}if(at&&at.g===m.k&&!taken){clearTimeout(timer);at=null;ring(null);}return;}
 if(w.t !=="knock")return;
+const why=await barred(P,m.k,w);if(done)return;if(why)return say(m.k,{t:"no",why});
 if(at&&at.g===m.k)at.heard=Date.now();
 else if(!at&&!taken&&!shut){at={g:m.k,name:plainName(w.n),heard:Date.now(),till:Date.now()+ T.ask};ring({name:at.name,till:at.till,ms:T.ask});look();}
 say(m.k,stand(m.k));
@@ -129,20 +163,20 @@ close(){if(!done&&!taken&&!shut&&at)say(at.g,{t:"no",why:"no"});shut=true;setTim
 
 
 function knock(o){
-const T={...TUNE,...(o.tune||{})},host=o.row.k;let me=null,P=null,D=null,timer=null,done=false,heard=Date.now(),asked=false;
+const T={...TUNE,...(o.tune||{})},host=o.row.k,word=plainWord(o.word);let me=null,shown=null,P=null,D=null,timer=null,done=false,heard=Date.now(),asked=false;
 const end=(f,x)=>{if(done)return;done=true;clearTimeout(timer);const d=D;setTimeout(()=>{try{if(d)d.close();}catch(_){}},150);if(f)f(x);};
 const say=body=> P.seal.seal(about("g",host,me.pub),body).then(s=> D&&D.send({v:PUB_V,f:"g",k:me.pub,i:s.i,x:s.x})).catch(()=>{});
-function call(){if(done)return;if(Date.now()- heard > T.silent)return end(o.onNo,"silent");say({t:"knock",n:plainName(o.name)});timer=setTimeout(call,T.knock);}
+function call(){if(done)return;if(Date.now()- heard > T.silent)return end(o.onNo,"silent");say(shown?{t:"knock",n:plainName(o.name),w:shown}:{t:"knock",n:plainName(o.name)});timer=setTimeout(call,T.knock);}
 async function hear(m){
 if(done||!P||!isWord(m,"h")||m.k !==me.pub)return;
 const w=await P.seal.open(about("h",host,me.pub),m);if(!w||done)return;
 heard=Date.now();
 if(w.t==="yes")return end(o.onYes,{key:P.key,code:P.code});
-if(w.t==="no")return end(o.onNo,w.why==="busy"?"busy":"no");
+if(w.t==="no")return end(o.onNo, /^(busy|word|later)$/.test(w.why)?w.why:"no");
 if(w.t==="ask"){asked=true;if(o.onAsk)o.onAsk(Math.max(0,Math.min(T.ask,Number(w.ms)||0)));}
 }
 (async()=>{
-try{me=await mint();P=await agree(me,host,host,me.pub);}catch(_){return end(o.onNo,"silent");}
+try{me=await mint();P=await agree(me,host,host,me.pub);if(word)shown=await proof(word,host,me.pub);}catch(_){return end(o.onNo,"silent");}
 if(done)return;
 heard=Date.now();D=o.door(doorOf(host),m=>{hear(m).catch(()=>{});});call();
 })();
@@ -157,5 +191,5 @@ if(now >=at&&now < at + H)return{at,on:true};
 return{at:at + H <=now?at + 7 * 24 * H:at,on:false};
 }
 
-return{PUB_V,HALL,MAX_ROWS,NAME_LEN,TUNE,plainName,readRow,makeRow,readHall,mint,agree,doorOf,hostDoor,knock,nextNight};
+return{PUB_V,HALL,MAX_ROWS,NAME_LEN,TUNE,WORD_LEN,plainName,plainWord,readRow,makeRow,readHall,mint,agree,proof,doorOf,hostDoor,knock,nextNight};
 });

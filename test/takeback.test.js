@@ -46,6 +46,21 @@ test("a yes that is on its way when the asker's page dies still counts; a move b
     const g = await toMove(Y, A, Y); assert.ok(g); assert.equal(A.s.session().submit({t: "back", to: g.to, at: g.at}), null); await until(() => Y.s.session().status() === "diverged", () => "refused: " + Y.s.session().status()); assert.ok(Y.s.events().some(e => /nobody here asked/.test(e.reason || "")));
   } finally { A.s.dispose(); Y.s.dispose(); }
 });
+test("a question is said until it is answered: a page that loads again under it is asked again, and one that said no is not", async () => {
+  const {A, B: Y} = await sit("TBEE", {back: true});
+  try {
+    assert.ok(await toMove(A, A, Y)); A.s.takeback().ask(); await until(() => Y.s.takeback().open(), "asked"); Y.die(); await until(() => A.s.link() !== "connected", "away"); await Y.open({resume: true}); await until(() => level(A, Y), "back in the game");
+    /* J359: whatever was lost on the way in, the question comes */
+    Y.s.takeback().stop(); await until(() => Y.s.takeback().open(), "asked again", 9000); Y.s.takeback().answer(false); await until(() => A.s.takeback().state().said === "no", "no"); clean(A, Y);
+  } finally { A.s.dispose(); Y.s.dispose(); }
+  /* the word alone, on a clock of its own */
+  const mk = every => { const sent = [], sess = {back: () => ({to: 3, at: 4}), pending: () => false, status: () => "ready", wish(){}, seq: () => 4, line: () => ({moves: [], pts: {}}), submit: () => null}; return {sent, t: TB.make({sess, seat: 0, every, post: m => sent.push(JSON.parse(JSON.stringify(m)))})}; }, may = B.mayBack; B.mayBack = () => null;
+  try {
+    const a = mk(15), b = mk(15); assert.equal(a.t.ask(), null); await until(() => a.sent.length >= 3, "said again"); assert.deepEqual(a.sent[0], a.sent[2]); b.t.hear(a.sent[0]); b.t.hear(a.sent[1]); assert.ok(b.t.open()); b.t.answer(false); assert.equal(b.sent.length, 1);
+    b.t.hear(a.sent[2]); assert.ok(!b.t.open(), "a question that crossed the no does not come back"); assert.deepEqual(b.sent[1], {no: 4}, "it is told no again"); a.t.hear(b.sent[0]); const n = a.sent.length; await wait(50); assert.equal(a.sent.length, n, "an answered question is not said any more");
+    assert.equal(a.t.ask(), null); b.t.hear(a.sent[a.sent.length - 1]); assert.ok(b.t.open(), "the same move may be asked for again"); a.t.off(); const m = a.sent.length; await wait(50); assert.equal(a.sent.length, m); a.t.stop(); b.t.stop();
+  } finally { B.mayBack = may; }
+});
 test("a table without the rule knows no such move, and the refusals are said in words", async () => {
   const {A, B: Y} = await sit("TBDD", {}); try { await play(A, Y, 6); assert.equal(A.s.takeback(), null); assert.equal(A.s.session().back(), null); assert.ok(A.s.session().submit({t: "back", to: 0, at: 6})); } finally { A.s.dispose(); Y.s.dispose(); }
 });

@@ -8,16 +8,16 @@ const row = more => ({...U.makeRow({build: o.build, pub: K("a"), name: "Ada", he
 const until = async (f, ms) => { const end = Date.now() + (ms || 3000); while(Date.now() < end){ if(f()) return true; await wait(4); } return false; };
 
 test("a row is this shape and no other", () => {
-  const good = U.readRow(copy(row()), o); assert.deepEqual(copy(good), {k: K("a"), n: "Ada", h: "fai", r: copy(HS.STANDARD), w: true, old: false});
+  const good = U.readRow(copy(row()), o); assert.deepEqual(copy(good), {k: K("a"), n: "Ada", h: "fai", r: copy(HS.STANDARD), w: true, p: false, old: false});
   const random = HS.makeRules({heroes: "random"}), noFai = HS.makeRules({ban: ["fai"]});
   assert.equal(U.readRow(copy(row({r: random, h: null})), o).h, null);
   const bad = {nothing: null, text: "row", list: [], more: row({x: 1}), "no key": row({k: undefined}), "a short key": row({k: "abc"}), "markup for a key": row({k: "<b>".repeat(29)}), "a number for a name": row({n: 7}), "a hero nobody has": row({h: "nobody"}),
     "a hero where chance deals one": row({r: random}), "no hero where one is brought": row({h: null}), "the hero its own rules leave out": row({r: noFai}), "life nobody offers": row({r: {...HS.STANDARD, life: 9000}}), "a rule nobody knows": row({r: {...HS.STANDARD, wild: 1}}),
-    "welcome in words": row({w: "yes"}), "a build that is a book": row({b: "9".repeat(61)}), "no build": row({b: ""}), "a shape in words": row({v: "1"})};
+    "welcome in words": row({w: "yes"}), "a password on the list": row({p: "fish"}), "a build that is a book": row({b: "9".repeat(61)}), "no build": row({b: ""}), "a shape in words": row({v: "1"})};
   for(const [why, x] of Object.entries(bad)) assert.equal(U.readRow(x, o), null, why);
   for(const k of Object.keys(row())){ const x = copy(row()); delete x[k]; assert.equal(U.readRow(x, o), null, "without " + k); }
   assert.deepEqual(U.readRow(row({b: "9.45/x", r: {any: 1}, h: "newhero", more: 1}), o), {k: K("a"), n: "Ada", old: true}, "another build is a name and nothing to press");
-  assert.deepEqual(U.readRow(row({v: 2}), o), {k: K("a"), n: "Ada", old: true});
+  assert.deepEqual(U.readRow(row({v: 1}), o), {k: K("a"), n: "Ada", old: true});
 });
 test("a name is text: one line, 24 characters, nothing that hides or turns", () => {
   const n = s => U.plainName(s); assert.equal(n("  Ada\n\tL  "), "Ada L"); assert.equal(n("a\u202eb\u200bc\u0000d\u2066"), "abcd"); assert.equal(Array.from(n("🗡".repeat(40))).length, 24); assert.equal(n("🗡".repeat(40)), "🗡".repeat(24)); assert.equal(n("x".repeat(1e6)).length, 24); assert.equal(n("\u3164\u200b"), ""); assert.equal(n(null), "");
@@ -33,6 +33,7 @@ test("the whole channel: 60 rows at the most, the oldest first, one table once, 
   const crowd = {...S, y: [row({k: key("mine")})]}; assert.ok(U.readHall(crowd, {...o, seen: [key("mine")]}).rows.some(r => r.k === key("mine")), "a crowd does not push out a table that was there first");
   assert.equal(U.readHall({y: [row({k: key(6)})]}, {...o, mine: key(6)}).rows.length, 0); assert.deepEqual(U.readHall(null, o).rows, []);
   assert.deepEqual(U.readHall({a: [row({k: key(1), b: "old/1"})], b: [row({k: key(2)})]}, o).rows.map(r => r.old), [false, true], "the tables one can sit at come first");
+  assert.deepEqual(U.readHall({a: [row({k: key(1), b: "old/1"})], b: [row({k: key(2), p: true})], c: [row({k: key(3)})]}, o).rows.map(r => [r.k, !!r.p, r.old]), [[key(3), false, false], [key(2), true, false], [key(1), false, true]], "then the ones with a password");
 });
 test("two strangers make one key, and a third makes another", async () => {
   const h = await U.mint(), g = await U.mint(), x = await U.mint(); assert.match(h.pub, /^[A-Za-z0-9_-]{87}$/);
@@ -45,7 +46,7 @@ test("two strangers make one key, and a third makes another", async () => {
 async function table(tune, more){
   const bus = fakeBus(), said = [], door = (name, f) => bus.channel(name, f, () => {}), me = await U.mint(), t = {bus, said, door, me, ends: 0};
   t.host = U.hostDoor({me, name: "Ada", door, tune: {...T, ...(tune || {})}, onRing: r => said.push(r && r.name), onEnd: () => { t.ends++; }, ...(more || {})}); t.row = {k: me.pub};
-  t.guest = (name, tune2) => { const g = {got: []}; g.k = U.knock({row: t.row, name, door, tune: {...T, ...(tune || {}), ...(tune2 || {})}, onAsk: ms => g.got.push(["ask", ms]), onYes: x => { g.yes = x; }, onNo: why => { g.no = why; }}); return g; };
+  t.guest = (name, tune2, word) => { const g = {got: []}; g.k = U.knock({row: t.row, name, word, door, tune: {...T, ...(tune || {}), ...(tune2 || {})}, onAsk: ms => g.got.push(["ask", ms]), onYes: x => { g.yes = x; }, onNo: why => { g.no = why; }}); return g; };
   await wait(5); return t;
 }
 test("a knock, a bell, a yes: both hold the same line, and the channel saw none of it", async () => {
@@ -77,10 +78,45 @@ test("words lost, doubled and late change nothing", async () => {
 test("whoever listens can say nothing in another's name, and a flood is not answered", async () => {
   const t = await table({ask: 2000, silent: 1500}), g = t.guest("Cy"); await until(() => t.host.ring()); await until(() => g.got.length); const topic = U.doorOf(t.me.pub), log = () => t.bus.log.filter(e => e.topic === topic).map(e => JSON.parse(e.s));
   /* the host's own sealed "ask" said back as a guest's, a guest's knock under another key, a "yes" with no seal, and noise */
-  const h = log().find(m => m.f === "h"), k = log().find(m => m.f === "g"), other = await U.mint(), wild = [{...h, f: "g"}, {...k, k: other.pub}, {v: 1, f: "h", k: k.k, i: k.i, x: "eyJ0IjoieWVzIn0"}, {v: 1, f: "h", k: k.k, i: "a", x: "b"}, {t: "yes"}, null, "x", 7, {...k, x: "z".repeat(5000)}];
+  const h = log().find(m => m.f === "h"), k = log().find(m => m.f === "g"), other = await U.mint(), wild = [{...h, f: "g"}, {...k, k: other.pub}, {v: U.PUB_V, f: "h", k: k.k, i: k.i, x: "eyJ0IjoieWVzIn0"}, {v: U.PUB_V, f: "h", k: k.k, i: "a", x: "b"}, {t: "yes"}, null, "x", 7, {...k, x: "z".repeat(5000)}];
   wild.forEach(m => t.bus.say(topic, m)); await wait(60); assert.equal(g.yes, undefined); assert.equal(g.no, undefined); assert.equal(t.host.ring().name, "Cy"); assert.equal(t.said.filter(Boolean).length, 1);
   /* a "gone" of the first guest, kept and said again to a later one, speaks for the first alone */
   const n0 = t.bus.n; for(let i = 0; i < 40; i++){ const m = await U.mint(); t.bus.say(topic, {...k, k: m.pub}); } await wait(40); assert.ok(t.bus.n - n0 < 20, "strangers are not answered"); t.host.close(); g.k.close();
+});
+/* ---- A TABLE WITH A PASSWORD (v9.53) ---- */
+test("a password is a word said over a kitchen table: large letters, spaces and hidden marks do not count, nothing is none", () => {
+  const w = U.plainWord; assert.equal(w("  Fish  & CHIPS "), "fish & chips"); assert.equal(w("\uff26ish\u200b"), "fish"); assert.equal(w("  \u200b "), ""); assert.equal(w(null), ""); assert.equal(w(undefined), ""); assert.equal(Array.from(w("x".repeat(99))).length, U.WORD_LEN);
+  const made = word => U.makeRow({build: o.build, pub: K("a"), name: "Ada", hero: "fai", rules: HS.STANDARD, word}); assert.equal(made("Fish").p, true); assert.equal(made(" ").p, false); assert.equal(made().p, false); assert.ok(!/fish/i.test(JSON.stringify(made("Fish"))), "the row says that there is one, never which"); assert.equal(U.readRow(copy(made("Fish")), o).p, true);
+});
+test("what is shown for a password is good for one pair of phones alone", async () => {
+  const h = await U.mint(), g = await U.mint(), x = await U.mint(), a = await U.proof("Fish", h.pub, g.pub); assert.match(a, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal(await U.proof(" fish", h.pub, g.pub), a); assert.notEqual(await U.proof("fisch", h.pub, g.pub), a); assert.notEqual(await U.proof("fish", x.pub, g.pub), a, "shown to a copied row it opens nothing at the table that was copied"); assert.notEqual(await U.proof("fish", h.pub, x.pub), a, "nor in another guest's hand");
+});
+const P2 = {ask: 4000, silent: 3000, gone: 1500};
+test("the bell rings for the password and for nothing else", async () => {
+  const t = await table(P2, {word: "Fish & chips"}), no = async word => { const g = t.guest("Eve", null, word); assert.ok(await until(() => g.no)); assert.equal(g.no, "word", String(word)); assert.deepEqual(g.got, [], "nobody is told that a bell rings"); };
+  await no("fish"); await no(undefined); await no(""); assert.deepEqual(t.said, [], "and none has rung"); assert.ok(!t.host.over(), "the table stands");
+  const g = t.guest("Marisol Vega", null, "fish & CHIPS"); assert.ok(await until(() => t.host.ring())); assert.equal(t.host.ring().name, "Marisol Vega");
+  /* somebody without the word does not learn that a guest is at the door */
+  await no("chips");
+  const line = t.host.answer(true); t.host.ready(); assert.ok(await until(() => g.yes)); assert.equal(g.yes.key, line.key); assert.equal(t.said.filter(Boolean).length, 1);
+  assert.ok(!/fish|chips/i.test(JSON.stringify(t.bus.log)), "the channel never saw it"); t.host.close();
+});
+test("a table without a password asks for none, whatever a guest brings", async () => { const t = await table(P2), g = t.guest("Cy", null, "fish"); assert.ok(await until(() => t.host.ring())); t.host.answer(true); t.host.ready(); assert.ok(await until(() => g.yes)); t.host.close(); });
+test("guessing is slow: after a few wrong words nothing is tried, and then the right one is good again", async () => {
+  const t = await table({...P2, wrong: 2, cool: 900}, {word: "fish"}), ask = async word => { const g = t.guest("Eve", null, word); await until(() => g.no || t.host.ring()); return g.no || "rings"; };
+  assert.equal(await ask("a"), "word"); assert.equal(await ask("b"), "word"); assert.equal(await ask("fish"), "later", "not even the right one is looked at"); await wait(950); assert.equal(await ask("fish"), "rings"); t.host.close();
+});
+test("a knock that was recorded rings no bell once its guest has left", async () => {
+  const t = await table({...P2, ask: 9000}, {word: "fish"}), g = t.guest("Cy", null, "fish"); assert.ok(await until(() => t.host.ring())); const topic = U.doorOf(t.me.pub), old = JSON.parse(t.bus.log.find(e => e.topic === topic && JSON.parse(e.s).f === "g").s);
+  g.k.close(); assert.ok(await until(() => !t.host.ring())); t.bus.say(topic, old); await wait(80); assert.equal(t.host.ring(), null); assert.equal(t.said.filter(Boolean).length, 1); t.host.close();
+});
+test("a table that stands all evening has room for the thirteenth guest", async () => {
+  const t = await table({...P2, gone: 40}); for(let i = 0; i < 14; i++){ const g = t.guest("G" + i); assert.ok(await until(() => t.host.ring() && t.host.ring().name === "G" + i), "guest " + i); g.k.close(); assert.ok(await until(() => !t.host.ring())); }
+  assert.ok(!t.host.over()); t.host.close();
+  /* the same with guests who never say goodbye: their silence makes the room */
+  const u = await table({...P2, gone: 900}, {word: "fish"}); for(let i = 0; i < 12; i++) u.bus.say(U.doorOf(u.me.pub), {v: U.PUB_V, f: "g", k: (await U.mint()).pub, i: "AAAA", x: "AAAA"});
+  await wait(20); const early = u.guest("Early", {silent: 30}, "fish"); assert.ok(await until(() => early.no)); assert.equal(early.no, "silent", "twelve are as many as it keeps in mind"); await wait(950); u.guest("Ina", null, "fish"); assert.ok(await until(() => u.host.ring())); assert.equal(u.host.ring().name, "Ina"); u.host.close();
 });
 test("table night: the hour itself, else the next one", () => {
   const n = {day: 0, hour: 0}, H = 3600000, sat = Date.UTC(2026, 11, 26, 12), at = Date.UTC(2026, 11, 27, 0);
@@ -89,5 +125,5 @@ test("table night: the hour itself, else the next one", () => {
 test("the page's own words for it, in the phone's own time", () => {
   globalThis.htmPreact = globalThis.htmPreact || {}; const UI = require("../ui/pub.js"), at = Date.UTC(2026, 11, 27, 0), d = new Date(at), w = UI.nightWords({day: 0, hour: 0}, at - 3600000);
   assert.ok(w.text.startsWith(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()]) && / (am|pm)$/.test(w.text) && !w.on, w.text); assert.ok(UI.nightWords({day: 0, hour: 0}, at).on); assert.equal(UI.nightWords(null), null);
-  for(const k of ["no", "busy", "silent"]) assert.equal(UI.NO[k].length, 2);
+  for(const k of ["no", "busy", "silent", "word", "later"]) assert.equal(UI.NO[k].length, 2);
 });

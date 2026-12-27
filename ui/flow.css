@@ -397,6 +397,7 @@ html[data-band=compact] .stage.fl .f9 .disc{top:-4px}
 .stage.fl .wr .btns .btn{width:100%}
 .stage.fl .codes{display:flex;gap:8px;justify-content:center}
 .stage.fl .codes b{width:64px;height:80px;border-radius:12px;display:grid;place-items:center;font:900 56px/56px var(--f-display);color:var(--ink-0);background:linear-gradient(to bottom,#26343a,#1a252a);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 #0b1013,0 10px 18px rgba(0,0,0,.4)}
+@media (max-height:600px){.stage.fl .wr .stack{gap:10px}.stage.fl .wr .codes b{height:64px;font-size:46px;line-height:46px}}   /* J356: a table's own rules take two lines on the smallest phone */
 .stage.fl .seats{display:flex;align-items:center;justify-content:center;gap:0}
 .stage.fl .seat{width:136px;text-align:center;white-space:nowrap}
 .stage.fl .seat .c{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background-size:310%;background-position:50% 18%;background-color:#0b0d10}
@@ -499,7 +500,7 @@ html[data-band=compact] .stage.fl .f1.fresh .who .lab{display:none}
 
 /* F4 against the Dummy: the iron dummy fills the top half (no portrait), and the person's coin call sits under the slab */
 .stage.fl .f4 .seatpick{position:absolute;left:var(--gut);top:calc(50% + 120px);display:flex;gap:8px;z-index:6}
-.stage.fl .f4 .seatpick{pointer-events:none} .stage.fl .f4 .seatpick .btn{min-width:104px;pointer-events:auto}   /* the gap between two buttons is still your hero's half */
+.stage.fl .f4 .seatpick{pointer-events:none} .stage.fl .f4 .seatpick .btn{min-width:104px;pointer-events:auto} @media (max-width:340px){.stage.fl .f4 .seatpick .btn{min-width:92px;padding:0 6px}}   /* the gap between two buttons is still your hero's half */
 /* before a winner is known the coin shows its question (J247) */
 .stage.fl .f4 .coin .face.toss{display:grid;place-items:center;background:#1A1408;color:var(--brass-hi);font:900 30px/1 var(--f-display)}
 /* a short window (a phone's browser with its bars): coin, words and buttons move up together while it asks, clear of your own name (J246) */

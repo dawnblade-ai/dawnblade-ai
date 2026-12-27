@@ -15,6 +15,8 @@ Server-side rules for ranked are in `SERVER-LEAN.md`.
 > prepare to launch multiplayer - seasonal ranked hero draft, ranked 4 person and 8 person tourney modes and casual public lobbies with all
 > modes available. Some time solution will be necessary too - I do consider mtg arena's rope mechanic." (user, 2026-12-12)
 
+> "Pub list open to all but adding a password should be an option" (user, 2026-12-27). Done in v9.53: casual tables are public. Ranked is still not launched.
+
 > "Tutorial mode. I want to scrap the 'dummy' from the game entirely. For every hero have a tutorial mode which is a mirror match with a
 > ton of extra text and extra features like game log and coaching and even heuristics and pneumonics you are able to create and convey to
 > the player based on the most effective strategies you are able to find. Continue to perfect the ai strategy for every matchup and explore
