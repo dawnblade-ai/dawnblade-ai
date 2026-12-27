@@ -1511,10 +1511,10 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.1.3** — engine/judge.js:1018  
 *drills:* test/cr4.test.js:35, test/cr4.test.js:42
 
-**CR 4.1.4b** — engine/lobby.js:322  
+**CR 4.1.4b** — engine/lobby.js:326  
 *drills:* test/lobby.test.js:313
 
-**CR 4.1.5** — engine/lobby.js:322  
+**CR 4.1.5** — engine/lobby.js:326  
 *drills:* test/lobby.test.js:313
 
 **CR 4.1.6** — engine/judge.js:1019  
@@ -2399,7 +2399,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.1.4a** — engine/build.js:60  
 *drills:* test/cr4.test.js:78
 
-**CR 4.1.5a** — engine/lobby.js:322  
+**CR 4.1.5a** — engine/lobby.js:326  
 *drills:* test/lobby.test.js:313
 
 **CR 4.1.6a** — engine/game.js:23  

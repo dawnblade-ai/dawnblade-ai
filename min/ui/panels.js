@@ -71,7 +71,7 @@ return html`<div class="pilelayer" data-b="pile">
     <div class="pveil" data-b="pile-veil" data-tap onClick=${p.onClose}></div>
     <div class=${"sheet pile" +(p.onClose?" ft":"")} data-b="pile-sheet">
       <div class="grab"></div>
-      <div class="ph"><div><h2 data-b="pile-title">${p.title}</h2><div class="n" data-b="pile-note">${cards.length} ${cards.length===1?"card":"cards"} · ${p.note||"newest first"}</div></div>
+      <div class="ph"><div><h2 data-b="pile-title">${p.title}</h2><div class="n" data-b="pile-note">${p.whole?p.note:html`${cards.length} ${cards.length===1?"card":"cards"} · ${p.note||"newest first"}`}</div></div>
         <button class="x" data-tap data-b="pile-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button></div>
       ${cards.length?html`<div class="grid" data-b="pile-grid">${cards.map((c,i)=> html`<div data-b=${"pile-card-" + i} class=${p.mark !=null&&c.uid===p.mark?"mk":undefined}>${p.mark !=null&&c.uid===p.mark?html`<span class="mkb" data-b="pile-mark">Now</span>`:null}${c.hidden||c.back
 ?html`<${K.Back} muid=${"pile" + i} cls="pc" label="Face-down card"/>`

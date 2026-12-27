@@ -229,7 +229,7 @@ function open(o){
   const goodbye = () => { if(conn && conn.leave) conn.leave(); else word("bye"); };   /* a pipe has its own, sealed beforehand */
   const word = w => { if(conn && conn.open) try { conn.send({line: w}); } catch(_){} };
   function lineWord(w){
-    if(w === "bye"){ if(keep) lost(); return; }
+    if(w === "bye"){ if(keep) lost(); else if(host && o.waits && conn) standBy(); return; }   /* a friend who closed the page while reading the rules (J333) */
     heard = Date.now(); asked = 0;
     if(w === "?"){ beats = true; word("!"); } else if(w === "!") beats = true;
   }
@@ -364,7 +364,7 @@ function open(o){
         try { if(peer) peer.destroy(); } catch(_){}
         set("closed", "you left the table");
       },
-      hold, wake, bye: () => { if(keep) goodbye(); },
+      hold, wake, bye: () => { if(keep || !host) goodbye(); },
       via: () => conn && conn.open ? (conn.pipe ? "pipe" : "direct") : null,
       status: () => status,
       peer: () => peer

@@ -172,7 +172,7 @@ function Table(p){
   const duel = html`<div class="duel" aria-hidden="true" data-b="duel">${[1, 0].map(i => { const s = m.bout[i]; return s.art ? html`<i key=${i} class=${"d " + (i ? "o" : "y") + (s.turn ? " turn" : "")} data-b=${"duel-" + (i ? "opp" : "you")} style=${"background-image:url(" + s.art + ")"}></i>` : null; })}</div>`;
   const tablePage = html`<main class="world" data-b="world">${duel}
       <section class=${"half opp" + (m.lit === 1 - m.seat ? " lit" : "")} data-b="opp-half">${m.clk && m.clk.two ? html`<${root.DawnUIRope.Cord} k=${m.clk} foe/><${root.DawnUIPair.Foe} k=${m.clk}/>` : null}
-        <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" eb="opp-hctrs" on=${on}/><div class=${"hf" + (m.faces ? " faces" : "")} data-b="their-hand">${m.faces ? m.faces.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hb" + (x.ars ? " ars" : "")} place="none" tap b=${"their-" + i} on=${on.foe(x.card, x.ars ? "In their arsenal" : "In their hand")}/>`) : Array.from({length: m.opp.handN}, () => html`<${B} cls="hb"/>`)}</div></div>
+        <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" eb="opp-hctrs" on=${on}/>${m.open ? html`<${root.DawnUIOpenHand.Row} o=${m.open} onOpen=${on.openHand}/>` : html`<div class=${"hf" + (m.faces ? " faces" : "")} data-b="their-hand">${m.faces ? m.faces.map((x, i) => html`<${F} key=${x.card.uid} card=${x.card} cls=${"hb" + (x.ars ? " ars" : "")} place="none" tap b=${"their-" + i} on=${on.foe(x.card, x.ars ? "In their arsenal" : "In their hand")}/>`) : Array.from({length: m.opp.handN}, () => html`<${B} cls="hb"/>`)}</div>`}</div>
         <${Arena} h=${m.opp} who="opp" on=${on} held=${on.held} fit=${on.fit}/>
       </section>
       <${Stage} m=${m} on=${on}/>
@@ -207,7 +207,7 @@ function Table(p){
     ${m.note && !m.ref ? html`<div class="qpnote" data-b="quickpay-note" role="status">${m.note}</div>` : null}
     ${m.pile && SH.Pile ? (m.pile.pitch
       ? html`<${SH.Pile} pitch=${true} title=${m.pile.title} cards=${m.pitchZone} order=${m.pitchCan ? on.pitchMove : null} onDone=${m.pile.step ? on.pitchDone : null} onInspect=${on.pileInspect} onClose=${m.pile.step ? null : on.closePile}/>`
-      : html`<${SH.Pile} title=${m.pile.title} cards=${m.pile.cards} note=${m.pile.note} mark=${m.pile.mark} onInspect=${on.pileInspect} onClose=${on.closePile}/>`) : null}
+      : html`<${SH.Pile} title=${m.pile.title} cards=${m.pile.cards} whole=${m.pile.whole} note=${m.pile.note} mark=${m.pile.mark} onInspect=${on.pileInspect} onClose=${on.closePile}/>`) : null}
     ${m.insp ? html`<${SH.Inspect} card=${m.insp.card} where=${m.insp.where} onClose=${on.close}/>` : null}
     ${m.menu ? html`<${SH.Menu} onClose=${on.close} onNew=${on.newGame}/>` : null}
     ${on.anc && root.DawnUIAnnounce ? html`<${root.DawnUIAnnounce.Announcer} ...${on.anc}/>` : null}
@@ -225,6 +225,7 @@ function Live(p){
   const us = useState({sel: null, insp: null, ref: null, sl: 0, pile: null}), ui = us[0], setUi = us[1];
   const pgs = useState(HOME), pgNow = pgs[0], setPg = pgs[1];
   useEffect(() => s.subscribe(setState), [s]);
+  useEffect(() => s.onOpen ? s.onOpen(() => bump()) : undefined, [s]);   /* their open hand (ui/openhand.js) */
   /* THE DIRECTOR AND THE ANNOUNCER (ui/director.js, ui/announce-view.js). State is true at t=0; beats only dress it: the
      life number and bar stay at the pre-hit value until the hit's contact frame (`holds`), a real hand node is hidden
      while its card flies and shown when it lands. Nothing here gates an input. */
@@ -285,6 +286,8 @@ function Live(p){
   useEffect(() => { if(!ui.note) return; const t = setTimeout(() => setUi(u => u.note === ui.note ? {...u, note: null} : u), 6000); return () => clearTimeout(t); }, [ui.note]);
   /* the practice clock says what it did and why (ui/rope.js); a default has moved the game on, so nothing stays selected */
   useEffect(() => s.timer ? s.timer.onSay(x => setUi(u => ({...u, note: x.text, ...(x.kind === "default" ? {sel: null, ref: null} : {})}))) : undefined, [s]);
+  /* both hands lie open (B6c): said once, after the clock has had its word; not to a player who found it already */
+  useEffect(() => { const R = s.rules && s.rules(), O = root.DawnUIOpenHand; if(!R || !R.open || !O || s.resumed) return; const t = setTimeout(() => setUi(u => u.pile || u.note ? u : {...u, note: O.TELL}), s.timer ? 6800 : 900); return () => clearTimeout(t); }, [s]);
   /* QUICK PAY IS FOUND (J131, J182: asked twice after it shipped): the first time the table plays a card by itself it says so, once per device.
      Not under a tutorial tip: the mark is kept for the next one, so the line is never spent unseen. */
   const sayQuickPay = () => { const F = root.DawnUIFlow; if(!F || !F.store || F.store(F.K_PAY_SAID) === "1" || root.document.querySelector('[data-b="tip"]')) return;
@@ -377,6 +380,8 @@ function Live(p){
     const ok = ui.porder && ui.porder.length === z.length && ui.porder.every(u => by.has(String(u)));
     m.pile = {title: "Your pitch", pitch: true, step: true}; m.pitchZone = ok ? ui.porder.map(u => by.get(String(u))) : z; m.pitchCan = z.length > 1; }
   else if(ui.pile && ui.pile.pitch){ m.pitchZone = v.sides[me].pitch || []; m.pitchCan = false; }
+  m.open = s.open ? s.open() : null;
+  if(ui.pile && ui.pile.open) m.pile = m.open ? {title: "Their hand", cards: m.open.hand.concat(m.open.ars), note: root.DawnUIOpenHand.note(m.open), whole: true} : {title: "Their hand", cards: [], note: "Not known right now", whole: true};
   RT.medalMine = m.medal.mine;
   { const mk = m.medal.n + "/" + m.medal.mine;   /* a new turn: both faces are drawn while it flips; it settles when the beat lands, or after 1.6 s if none comes */
     if(RT.medalKey !== mk){ const first = RT.medalKey == null; RT.medalKey = mk; clearTimeout(RT.medalTimer);
@@ -452,6 +457,7 @@ function Live(p){
     mark: (who, c) => { const go = () => open(c, MD.markLine(who === "you")); return press(go, go); },
     /* a sheet closes one layer at a time: the card first (a pile browser stays under it), then the pile or the menu */
     close: () => setUi(u => u.insp ? {...u, insp: null, menu: false} : {...u, pile: null, menu: false}),
+    openHand: () => setUi(u => ({...u, pile: {title: "Their hand", open: true}, sel: null, ref: null})),
     closePile: () => setUi(u => ({...u, pile: null})),
     pileInspect: (card, where) => open(card, where || (ui.pile && ui.pile.title) || "In a pile"),
     pgRef: RT.pager.ref,

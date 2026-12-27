@@ -88,7 +88,9 @@
    public half of its key for this game beside its deck commitment (`pk`; null from a page that cannot sign). */
 /* 6 -> 7 AT B6a: the hello carries the table's whole RULE SHEET (`rules`, engine/house.js) and no `clock`: the clock is read off the sheet. A sheet
    can seat the players without a throw, bar a hero, or give both the same one, so an old lobby would wait for a throw that never comes. */
-const LOBBY_V = 7;
+/* 7 -> 8 AT B6c: the sheet says how many games, who may change heroes, whether hands lie open and whether a move may be taken back; a further round opens with its
+   chooser named and the heroes that stay (`chooser`, `held`), which each phone knows from the game before (ui/round.js) and neither sends. */
+const LOBBY_V = 8;
 /* A RANKED TABLE IS PLAYED BY THE STANDARD SHEET (B4b, B6a): the host says it, the guest and the server take nothing else. A friends' table plays by
    whatever its host says, in one of the known spellings; a sheet this page cannot read refuses the table. */
 const RANKED_RULES = HS.STANDARD, ranksTo = r => HS.sameRules(r, RANKED_RULES);
@@ -134,7 +136,8 @@ function newLobby(o){
     throws: [null, null],          /* this round's throws, once opened       */
     rounds: [],                    /* every resolved round, for the log      */
     ties: 0,
-    winner: null,                  /* who won the throw                      */
+    winner: isSeat(o.chooser) ? o.chooser : null,   /* who won the throw; in a further round, who chooses without one */
+    held: o.held ? o.held.map(k => k == null ? null : String(k)) : undefined,   /* a further round: the hero a seat keeps */
     first: null,                   /* who takes the first turn               */
     boardCs: [null, null],         /* each seat's sealed board, H(nonce|board) */
     boards: [null, null],          /* {gearIdx, cuts}, opened once both are sealed */
@@ -242,6 +245,7 @@ function reduce(s, m){
         if(s.rules.ban.indexOf(String(m.key)) >= 0) return no("that hero is not allowed at this table: " + m.key);
         if(s.rules.heroes === "same" && m.seat === 1 && s.heroes[0] !== String(m.key)) return no("both play the same hero at this table");
       }
+      if(s.held && s.held[m.seat] != null && s.held[m.seat] !== String(m.key)) return no("seat " + m.seat + " keeps its hero in this round: " + s.held[m.seat]);
       const heroes = s.heroes.slice();
       heroes[m.seat] = String(m.key);
       return {state: {...s, heroes}, error: null};
@@ -505,8 +509,8 @@ function leanSpec(s, seedH){
    Measured (v7.85, self-play, 371-624 commits): 565-769 bytes gzipped
    for the log, ~1.1-1.2 KB for the whole record (SERVER-LEAN.md). */
 /* 1 -> 2 at B3: the seconds, the clock's options and the keys; the chain covers the clock. A record of version 1 is refused in words. */
-/* 2 -> 3 at B6a: the whole rule sheet (`rules`) in place of the clock's options. */
-const RECORD_V = 3;
+/* 2 -> 3 at B6a: the whole rule sheet (`rules`) in place of the clock's options. 3 -> 4 at B6c: four more keys in it. */
+const RECORD_V = 4;
 const chainStep = (chain, h) => SHA.sha256("dawnblade-chain|" + (chain || "") + "|" + (h || "")).slice(0, 32);
 /* A(3), v7.94: `o.half` (a seat) asks for that seat's HALF record — its own deck seed (`o.deckSeed` when the lobby has not applied its
    reveal yet), the foe's left as the lobby holds it (null: the foe never opened it, or the link dropped mid-game). The server's `claim`. */

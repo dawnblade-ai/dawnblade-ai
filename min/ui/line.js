@@ -16,6 +16,8 @@
 
 
 
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory();
 else root.DawnUILine=factory();
@@ -27,7 +29,7 @@ const{env,o,L,ranked}=x,F=env.DawnUIFriend||null,own=Math.random().toString(36).
 
 const second=typeof o.line==="function"?o.line():o.line||null;
 const T={tries:12,dial:2500,reach:8,...(o.dialTries?{tries:o.dialTries}:{}),...(o.dialMs?{dial:o.dialMs}:{})};
-let token=o.resume?o.resume.token:null,link=null,since=o.resume?Date.now():0,stuck=null,odd=0,offs=[],keep=null,over=false,pend=null;
+let token=o.resume?o.resume.token:x.pair?x.pair.token:null,link=null,since=o.resume?Date.now():0,stuck=null,odd=0,offs=[],keep=null,over=false,pend=null;
 let chair=o.resume?o.resume.srv||null:null;
 const chairs={get:()=> chair,set:(k,v)=>{chair=v;}};
 const pending=h=>{pend=h;if(x.at().dead){try{h.close();}catch(_){}}};
@@ -39,8 +41,9 @@ return{...(srv?{code:srv.code,id:env.DawnRoom.leanIdFor(srv.code)}:{code:o.code}
 ...(pipe?{pipe:pipe.pipe,key:srv?srv.line():pipe.key}:{}),...extra,onHandle:pending};
 }
 const front=()=>{if(pend&&pend.wake&&!x.at().ch)pend.wake();};
-const mint=()=>{token=L.newToken();if(F&&second)offs.push(F.onShow(env,front));return{token};};
-const room=host=> env.DawnRoom.open(opts({host,...(host?{...mint(),waits:true}:{}),onStatus:x.onLink}));
+const mint=()=>{token=L.newToken();if(x.pair)x.pair.token=token;if(F&&second)offs.push(F.onShow(env,front));return{token};};
+const room=host=>{if(!host&&env.addEventListener){const hide=()=>{if(pend&&pend.bye&&!x.at().sess)pend.bye();};env.addEventListener("pagehide",hide);offs.push(()=> env.removeEventListener("pagehide",hide));}
+return env.DawnRoom.open(opts({host,...(host?{...mint(),waits:true}:{}),onStatus:x.onLink}));};
 async function first(){
 const{host}=x.at(),extra=host?mint():{};
 for(let i=0;;i++){
@@ -54,7 +57,9 @@ x.fault((e&&e.message)||"Could not reach the other phone.");return null;
 }
 }
 }
-const back=()=>{const{lob,seat,host}=x.at();return env.DawnRoom.open(opts({host,token,keep:L.lineKeys(lob,seat),onStatus:x.onLink}));};
+
+const secrets=()=>{const{lob,seat}=x.at();return x.pair?x.pair.keys()||x.pair.keys(L.lineKeys(lob,seat)):L.lineKeys(lob,seat);};
+const back=()=> env.DawnRoom.open(opts({host:x.at().host,token,keep:secrets(),onStatus:x.onLink}));
 
 async function seat(common){
 for(let i=0;;i++){
@@ -66,14 +71,23 @@ catch(e){if(x.at().dead||(e&&e.why&&e.why !=="unavailable")||i + 1 >=T.reach)thr
 
 function save(){
 const{sess}=x.at();if(!keep||!sess||stuck==="elsewhere")return;
-const g=sess.state();if(over||(!ranked&&g&&g.over))F.clear(env,ranked);else keep(sess.kept());
+const g=sess.state();if(x.pair&&((g&&g.over)||x.pair.open()))return;
+if(over||(!ranked&&g&&g.over))F.clear(env,ranked);else keep(sess.kept());
 }
 function done(){if(!ranked||over)return;over=true;if(keep&&stuck !=="elsewhere")F.clear(env,true);}
+const head=()=>({code:ranked?x.at().srv.code:o.code,seat:x.at().seat,hero:o.hero,wire:env.DawnWire.WIRE_V,token,own});
+function between(){const{lob}=x.at();if(F&&x.pair&&stuck !=="elsewhere")F.between(env,{...head(),rules:lob?lob.rules:o.rules,pair:x.pair.state()});}
+const drop=()=>{if(F&&stuck !=="elsewhere")F.clear(env,ranked);};
+let heldOn=false;
 function hold(){
-const{ch,lob,seat,deckSeed,key}=x.at();
-if(F)keep=F.keeper(env,{code:ranked?x.at().srv.code:o.code,seat,hero:o.hero,wire:env.DawnWire.WIRE_V,token,own,deckSeed,key,lob:{...lob,deckRs:lob.deckRs?[null,null]:lob.deckRs},...(ranked?{srv:chair}:{})});
+const{ch,lob,seat,deckSeed,key}=x.at(),had=x.pair&&x.pair.keys(),k=secrets();
+if(F)keep=F.keeper(env,{...head(),deckSeed,key,lob:{...lob,deckRs:lob.deckRs?[null,null]:lob.deckRs},...(ranked?{srv:chair}:{}),...(x.pair?{pair:x.pair.state(),said:x.said()}:{})});
 save();
-if(ch&&ch.hold)ch.hold(L.lineKeys(lob,seat));
+if(ch&&ch.hold&&!had)ch.hold(k);
+listen();
+}
+function listen(){
+if(heldOn)return;heldOn=true;
 if(!ranked&&env.document&&env.document.addEventListener){env.document.addEventListener("visibilitychange",rest);offs.push(()=> env.document.removeEventListener("visibilitychange",rest));}
 rest();
 if(!env.addEventListener)return;
@@ -97,7 +111,7 @@ if(!sess||dead||s !=="connected")return;
 odd=0;
 
 if(!host)sess.join();
-if(shown)try{ch.send({ch:"lobby",m:L.deckReveal(seat,deckSeed)});}catch(e){}
+if(shown)try{x.post("lobby",L.deckReveal(seat,deckSeed));}catch(e){}
 }
 function heard(e){
 if(e.t==="refused-by-host"||e.t==="refused-peer"){if(ranked)odd=odd||Date.now();else stuck="old";}
@@ -110,7 +124,8 @@ const away=()=> odd||since;
 return{first,room,back,seat,chairs,hold,save,done,status,heard,away,up:()=> link==="connected"&&!odd,stuck:()=> stuck,
 
 gone:()=> !!(x.at().sess&&(stuck||(!ranked&&since&&Date.now()- since > 1500))),
-forget:()=>{if(F&&keep&&stuck !=="elsewhere"&&(!ranked||over))F.clear(env,ranked);},
+between,drop,listen,release:()=>{pend=null;},
+forget:()=>{if(F&&keep&&!x.pair&&stuck !=="elsewhere"&&(!ranked||over))F.clear(env,ranked);},
 close:()=>{offs.splice(0).forEach(f=> f());if(pend&&pend !==x.at().ch)try{pend.close();}catch(e){}}};
 }
 return{lineFor};

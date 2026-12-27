@@ -160,7 +160,7 @@ async function run(browser, vp, web, R){
     const OWN = !LIVE && (vp[0] === 390 || vp[0] === 393);
     await A.tap("door-link"); await A.see("house-create"); await A.page_("the host's page fits"); await A.shot("create");
     ok(await A.page.locator(b_("set-standard") + '[aria-checked="true"]').count() === 1 && !(await A.page.locator(b_("rules-list") + " .on").count()), "a first table is Standard, and nothing in it is lit");
-    for(const [s, n] of [["quick", 3], ["first", 1], ["chaos", 2], ["standard", 0]]){ await A.tap("set-" + s); const l = await A.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.length === n, s + " says what it changes", l.join(" / ")); }
+    for(const [s, n] of [["quick", 3], ["first", 3], ["chaos", 2], ["standard", 0]]){ await A.tap("set-" + s); const l = await A.page.locator(b_("rules-list") + " .on").allInnerTexts(); ok(l.length === n, s + " says what it changes", l.join(" / ")); }
     await A.tap("rules-change"); await A.see("house-rules"); await A.page_("the rules fit"); await A.shot("rules");
     if(OWN){
       await A.tap("rule-ban"); await A.tap("ban-fai"); await A.tap("rule-rope-slow"); await A.tap("rule-life-10"); await A.tap("rule-head-5"); ok(await A.page.locator(b_("rule-headTo-1") + '[aria-checked="true"]').count() === 1, "a head start is the friend's until it is said otherwise");
@@ -214,6 +214,8 @@ async function run(browser, vp, web, R){
       const l2 = await H.page.evaluate(() => (window.__shared[0] || {}).url), empty = () => H.page.waitForFunction(() => /Waiting for your friend/i.test((document.querySelector(".f9 h1") || {}).textContent || ""), null, { timeout: 30000 }); ok(!(await H.page.locator(".f9 .seat .hero").count()), "a hero nobody has drawn yet is not shown"); await H.fits("the chaos wait fits"); await H.shot("chaos-wait");
       const C = await go(l2); await C.see("house-invite", 45000); await C.shot("chaos-invite"); await C.page.locator('.hs-page [aria-label="Back"]').first().click(); await C.see("title"); await C.page.waitForTimeout(300);
       ok(!/join=/.test(C.page.url()), "turning it down spends the link", C.page.url()); await empty(); ok(true, "and the host's table stands");
+      /* J333: a friend who sat down closes the page before the deal: the host is told, and the table stands for the next one */
+      const Q = await go(l2); await Q.see("house-invite", 45000); await Q.tap("house-sit"); await Promise.all([H, Q].map(X => X.see("pick-rock", 45000))); await H.tap("pick-rock"); await Q.page.close(); await empty(); await H.see("waiting-phone"); ok(true, "a friend who closes the page before the deal leaves an open table");
       const C2 = await go(l2); await C2.see("house-invite", 45000); await C2.page.reload(); await C2.see("house-invite", 45000); ok(true, "a page loaded again while they read is let back in");
       await C2.tap("house-sit"); await Promise.all([H, C2].map(X => X.see("pick-rock", 45000))); ok(!(await C2.page.locator(b_("gear")).count()), "no Deck button where there are no sideboards");
       await H.tap("pick-rock"); await C2.tap("pick-scissors"); await H.tap("pick-first"); for(const X of [H, C2]){ await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }
@@ -233,7 +235,7 @@ async function run(browser, vp, web, R){
   for(const a of open) await a.context.close(); await R.down();
 }
 /* tools/ui-ranked-drive.js drives a ranked pair over the same rendezvous, pages and channel */
-if(require.main !== module) module.exports = { pw, D, engine, PIPE, DEAF, PEERJS, CAN, relay, site, bus, BUS, peek, level };
+if(require.main !== module) module.exports = { pw, D, engine, PIPE, DEAF, PEERJS, CAN, relay, site, bus, BUS, peek, level, phone, moves };
 else (async () => {
   /* --live: the page's own supabase-js and a real socket, through this machine's proxy where it has one */
   const via = LIVE && process.env.HTTPS_PROXY, browser = via && engine === "chromium" ? await pw.chromium.launch({ proxy: { server: via, bypass: "127.0.0.1,localhost" } }) : await D.launch(pw, engine), web = await site();

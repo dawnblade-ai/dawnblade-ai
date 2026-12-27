@@ -552,3 +552,7 @@ the deck seed, which replays the stream exactly. Without private seeds the joint
 uid of a card going to a hidden place still names a uid: since v7.76 a uid names only an opening deck position, so this is
 acceptable. Drill: `test/decksearch.test.js` §5. lean-carry `--private` on seeds `carry`/`s3c` diverges 1/2 games (the same on
 v7.79 — pre-existing: a foe hand slot after a pass, Viserai's `_discWay`).
+
+**Open hands (v9.48, B6c).** A friends' table may play with both hands open. Nothing above changes: the lean copies stay masked, `view`
+and `determinize` never see the word, and no deck seed is said before the end. Each phone says the names in its own hand and arsenal
+(`ui/openhand.js`), and the other only draws them. Drill: `test/round.test.js`, "open hands".

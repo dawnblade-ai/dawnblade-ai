@@ -121,13 +121,15 @@ const BELL_MS=20000,COMES_MS=30000;
 
 
 const leanRanked=()=>{try{return !/[?&]lean=0(&|$)/.test(String(root.location&&root.location.search||""));}catch(e){return true;}};
+
+const netReady=()=> root.DawnUINetTable||!root.DawnUILazy?Promise.resolve():root.DawnUILazy.load("net",root);
 function startFinder(hero,ranked,hooks){
 const ST=root.DawnServerTable,S=root.DawnUISession,door=serverDoor(),lean=!!ranked&&leanRanked();
 finder=root.DawnUIFlow.findOpponent({
 
 seek:q=> ST.seek(door,{...q,ranked,...(lean?{lean:true}:{})}),
 
-open:(table,matched)=> S.openNetworked({how:lean?"lean-join":"server-join",code:table,hero,manual:MANUAL,...door,...(lean?peerSeam():{}),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),...(lean?{line:()=> root.DawnUIFriend.pipe(root)}:{}),tune:{pollMs:20000,fallbackMs:2000}},root).start(),
+open:(table,matched)=> netReady().then(()=> S.openNetworked({how:lean?"lean-join":"server-join",code:table,hero,manual:MANUAL,...door,...(lean?peerSeam():{}),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),...(lean?{line:()=> root.DawnUIFriend.pipe(root)}:{}),tune:{pollMs:20000,fallbackMs:2000}},root).start()),
 setTimer:(f,ms)=> setTimeout(f,ms),clearTimer:h=> clearTimeout(h)
 },hooks);
 }
@@ -245,7 +247,7 @@ return()=>{offs.forEach(f=> f());clearInterval(t);};
 };
 useEffect(listen(s.net),[s.net]);useEffect(listen(s.park&&s.park.net),[s.park&&s.park.net]);
 
-const flowH=P.useRef(null);
+const flowH=P.useRef(null),wish=P.useRef(null);
 if(!flowH.current)flowH.current={held:false,skip:0,screen:()=> "f1",h:null};
 flowH.current.screen=()=> s.screen==="shared"&&!(s.shared&&s.shared.sheet)?"f1":s.screen;
 useEffect(()=>{const f=flowH.current;f.h=holdFlow(root,f);return()=> f.h.off();},[]);
@@ -258,6 +260,9 @@ const stage=s.net||s.netErr?K.netStage(s.net,s.netErr):null;
 
 const dealt=!!(s.net&&s.net.state&&s.net.state());
 useEffect(()=>{
+
+if(stage==="between"&&s.net&&s.screen !=="table"){if(s.net.tag())nav({net:s.net.pause(),screen:"again",kind:"phones",picking:false});else if(s.screen !=="again")nav({screen:"again",kind:"phones",rj:null,picking:false,hero:s.net.pick.hero});return;}
+if(stage==="fail"&&s.screen==="f4"&&s.net&&s.net.tag&&s.net.tag())return nav({screen:"f9",v:"phone"});
 if(s.screen==="f9"&&s.kind==="rejoin"){
 
 if((stage==="play"||(stage==="drop"&&s.rj&&s.rj.friend))&&dealt)nav({screen:"table",session:s.net,game:s.game + 1});
@@ -267,8 +272,10 @@ return;
 if(s.guest&&(stage==="sit"||stage==="play"))K.spendLink(root);
 
 if(s.screen==="f9"&&(stage==="sit"||stage==="play"))nav({screen:"f4",mode:"hero",choosing:false,hero:s.net.pick&&s.net.pick.hero||s.hero});
-if(s.screen==="f4"&&s.net&&stage==="wait")nav({screen:"f9"});
-},[stage,s.screen,dealt]);
+if(s.screen==="f4"&&s.net&&stage==="wait"&&!(s.net.tag&&s.net.tag()))nav({screen:"f9"});
+},[stage,s.screen,dealt,s.net]);
+const duo=s.screen==="again"&&s.net&&s.net.pair?s.net.pair():null;
+useEffect(()=>{if(!duo)return;const on=()=>{if(!duo.ready())return bump();const net=s.net.next(wish.current);wish.current=null;if(net)nav({net,screen:"f4",mode:"hero",choosing:false,picking:false,hero:net.pick.hero});};on();return duo.on(on);},[duo,s.net]);
 
 
 const lost=!!(s.net&&s.guest&&s.kind==="phones"&& /^f[49]$/.test(s.screen)&&s.net.dropped&&!(s.net.state&&s.net.state())&&!(s.net.fault&&s.net.fault())),redialled=P.useRef(0);
@@ -351,11 +358,11 @@ const rejoin=r=>{
 dropPark();
 const gen=++rejoinGen,hero=(K.readLast()||{}).hero,h0=hero&&cat.byKey(hero)?hero:cat.list()[0].k;
 nav({screen:"f9",kind:"rejoin",v:"rejoin",net:null,netErr:null,hero:h0,rj:{code:r.code,role:r.role}});
-try{
+netReady().then(()=>{if(gen !==rejoinGen)return;
 const net=S.openNetworked({how:"server-reclaim",code:r.code,hero:h0,manual:MANUAL,...serverDoor(),keep:S.pageStore(root),role:r.role,tune:{pollMs:20000,fallbackMs:2000}},root);
 net.start().then(()=>{if(gen !==rejoinGen){try{net.dispose();}catch(e){}return;}nav({net});},
 e=>{if(gen===rejoinGen)nav({netErr:e||new Error("the table could not be reached")});});
-}catch(e){nav({netErr:e});}
+}).catch(e=>{if(gen===rejoinGen)nav({netErr:e});});
 };
 const saveName=name=> root.DawnServerTable.setName(serverDoor(),name).then(()=> openServer(s.nameAsk,true));
 
@@ -419,6 +426,11 @@ case "f3":body=html`<${K.Heroes} key=${s.mode +(s.peek||"")+(s.fixedFoe||"")} fi
         online=${s.kind==="online"&&s.mode !=="foe"&&!s.fixedFoe} ranked=${!!s.ranked}
         ban=${s.kind==="phones"&&s.house?s.house.ban:null}
         onBack=${()=> s.kind==="phones"&&s.mode !=="foe"?go("house"):s.kind==="online"&&s.mode !=="foe"?go("doors"):go(s.mode==="foe"?"f4":"f2")} onPick=${picked}/>`;break;
+case "again":{const RD=root.DawnUIRound,i=duo?duo.info():null,l=i&&i.last,fk=l&&l.heroes[1 - s.net.seat],name=K.firstName((cat.byKey(fk)||{}).n)||"Your friend";
+if(!i){body=html`<${Dealing} onBack=${()=> go("f1")}/>`;break;}
+body=s.picking&&i.hero?html`<${K.Heroes} key="again" mode="hero" current=${s.hero} sub="Another round" ban=${duo.rules?duo.rules.ban:null} onBack=${()=> nav({picking:false})} onPick=${k=>{wish.current=k;nav({picking:false,hero:k});duo.ask(true);}}/>`
+:html`<${RD.Between} pair=${duo} name=${name} onHero=${()=> nav({picking:true})} onNew=${()=>{dropNet();go("doors",{net:null,kind:"ai"});}} onLeave=${()=>{dropNet();go("f1",{net:null,kind:"ai"});}}/>`;
+break;}
 case "f4":{
 let seating,shuffle,choose=()=>{},foeKey=s.foe;
 
@@ -518,7 +530,7 @@ body=html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} linkKey=${s.key} typi
         onPlayAI=${()=>{if(!s.guest&&stage !=="fail"&&(s.net||s.kind==="online"))return meanwhile();dropNet();if(s.guest)K.spendLink(root);sit({foe:cat.draw(s.hero),kind:"ai",net:null,guest:false,join:null});}}/>`;
 break;
 }
-default:{const mate=s.net?null:FR.read(root),back=mate||(modes.server&&!s.net?savedSeat(root):null);
+default:{const mate0=s.net?null:FR.read(root),mate=FR.ahead(mate0,S.readSave(root))?null:mate0,back=mate||(modes.server&&!s.net?savedSeat(root):null);
 
 const saved=back?null:S.readSave(root);
 const resume=saved?{hero:saved.rec.hero,foe:saved.rec.foe,go:()=> later(()=>{

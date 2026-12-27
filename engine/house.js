@@ -1,10 +1,10 @@
 /* ============================================================
-   engine/house.js — DawnHouse: THE TABLE'S RULES (docs/MULTIPLAYER.md 4.0 and 4.2, step B6a).
+   engine/house.js — DawnHouse: THE TABLE'S RULES (docs/MULTIPLAYER.md 4.0 and 4.2, steps B6a and B6c).
 
    One sheet, said once by the host (its hello, engine/lobby.js), read by the guest before it sits down, carried by the lobby, the kept game, the
    record and every replay of it. A replay with another life total is another game, so nothing about the table's rules is ever agreed elsewhere.
 
-       {life, head, headTo, rope, match, boards, first, heroes, ban}
+       {life, head, headTo, rope, match, boards, first, heroes, ban, rounds, next, open, back}
 
        life     0 = as printed, or 10, 30, 40: what both start at
        head     0 to 10 more life for one player; headTo: that chair (always 1 where head is 0, so one table has one spelling)
@@ -13,6 +13,10 @@
        first    "throw" the winner of the throw picks · "host" · "guest" · "random" the throw is made for both, and its winner starts
        heroes   "own" each brings one · "same" the guest plays the host's · "random" each phone draws its own
        ban      hero keys nobody may sit down as, in order, none twice
+       rounds   1, or 3: a best of three (ui/round.js counts it)
+       next     who may bring another hero to a further round: "any" · "loser" alone · "same" nobody
+       open     do both hands lie open? each phone shows its own (ui/nettable.js)
+       back     may a move be taken back, if the other player says yes? Not built yet: this page reads false alone, so a table that says true is refused, never played wrong
 
    PURE, AND STRICT WHERE IT COUNTS. `readRules` takes a sheet off a wire or a file and answers it only when every key and every value is one of these, in
    the one spelling; anything else is null and the table is refused in words. `makeRules` is for this phone's own choices: it fills in and tidies.
@@ -34,10 +38,12 @@ const HEAD_MAX = 10, BAN_MAX = 64, HERO_RE = /^[a-z0-9]{1,32}$/;
 /* the first of each is Standard's */
 const VALUES = {
   life: [0, 10, 30, 40], headTo: [1, 0], rope: ["normal", "off", "slow", "fast"], match: [15, 0, 10, 25],
+  rounds: [1, 3], next: ["any", "loser", "same"], open: [false, true], back: [false],
   boards: [true, false], first: ["throw", "host", "guest", "random"], heroes: ["own", "same", "random"]
 };
-const KEYS = ["life", "head", "headTo", "rope", "match", "boards", "first", "heroes", "ban"];
-const STANDARD = Object.freeze({life: 0, head: 0, headTo: 1, rope: "normal", match: 15, boards: true, first: "throw", heroes: "own", ban: Object.freeze([])});
+const KEYS = ["life", "head", "headTo", "rope", "match", "boards", "first", "heroes", "ban", "rounds", "next", "open", "back"];
+const STANDARD = Object.freeze({life: 0, head: 0, headTo: 1, rope: "normal", match: 15, boards: true, first: "throw", heroes: "own", ban: Object.freeze([]),
+  rounds: 1, next: "any", open: false, back: false});
 
 function readRules(x){
   if(!x || typeof x !== "object" || Array.isArray(x) || Object.keys(x).length !== KEYS.length) return null;
@@ -57,7 +63,7 @@ function makeRules(p){
 const sameRules = (a, b) => { const x = readRules(a), y = readRules(b); return !!x && !!y && JSON.stringify(x) === JSON.stringify(y); };
 const notStandard = s => { const r = readRules(s); return r ? KEYS.filter(k => k !== "headTo" && JSON.stringify(r[k]) !== JSON.stringify(STANDARD[k])) : []; };
 const clockOf = s => { const r = readRules(s); return {match: r && r.match ? r.match * 60 : false, rope: r && r.rope !== "off" ? r.rope : false, cup: false}; };
-const houseRules = s => { const r = readRules(s); return !!r && !!(r.life || r.head); };
+const houseRules = s => { const r = readRules(s); return !!r && !!(r.life || r.head || r.open || r.back); };
 const QUIET = Object.freeze(makeRules({rope: "off", match: 0}));
 
 return {KEYS, VALUES, HEAD_MAX, STANDARD, QUIET, readRules, makeRules, sameRules, notStandard, clockOf, houseRules};

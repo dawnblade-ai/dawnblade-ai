@@ -88,7 +88,9 @@ else root.DawnLobby=factory(root.DawnRPS,root.DawnSHA,root.DawnHouse);
 
 
 
-const LOBBY_V=7;
+
+
+const LOBBY_V=8;
 
 
 const RANKED_RULES=HS.STANDARD,ranksTo=r=> HS.sameRules(r,RANKED_RULES);
@@ -134,7 +136,8 @@ seals:[null,null],
 throws:[null,null],
 rounds:[],
 ties:0,
-winner:null,
+winner:isSeat(o.chooser)?o.chooser:null,
+held:o.held?o.held.map(k=> k==null?null:String(k)):undefined,
 first:null,
 boardCs:[null,null],
 boards:[null,null],
@@ -242,6 +245,7 @@ if(!s.rules)return no("too early: a hero is chosen under the table's rules, and 
 if(s.rules.ban.indexOf(String(m.key))>=0)return no("that hero is not allowed at this table: " + m.key);
 if(s.rules.heroes==="same"&&m.seat===1&&s.heroes[0]!==String(m.key))return no("both play the same hero at this table");
 }
+if(s.held&&s.held[m.seat]!=null&&s.held[m.seat]!==String(m.key))return no("seat " + m.seat + " keeps its hero in this round: " + s.held[m.seat]);
 const heroes=s.heroes.slice();
 heroes[m.seat]=String(m.key);
 return{state:{...s,heroes},error:null};
@@ -506,7 +510,7 @@ rules:HS.readRules(s.rules),build:s.builds[0]};
 
 
 
-const RECORD_V=3;
+const RECORD_V=4;
 const chainStep=(chain,h)=> SHA.sha256("dawnblade-chain|" +(chain||"")+ "|" +(h||"")).slice(0,32);
 
 

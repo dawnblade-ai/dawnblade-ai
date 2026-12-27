@@ -164,6 +164,11 @@ function seatingNet(s, foeName){
   if(w === "throw") return {label: "The throw", text: "Throw", first: null, choices: THROW_CHOICES, ready: false, coin: true};
   /* a table whose rules seat the players (B6a, engine/house.js) throws nothing */
   var hr = s.rules ? s.rules() : null, rule = hr ? {host: "The table's rule", guest: "The table's rule", random: "Drawn by chance"}[hr.first] : null;
+  /* a further round (B6c): nobody throws, the loser of the last game chooses */
+  var pr = s.pair && s.pair(), again = pr && s.tag() && c && c.winner != null && !(c.throws && c.throws[0]) ? c.winner === me ? "You choose who starts" : (foeName || "They") + " chooses who starts" : null;
+  if(pr && s.tag() && s.link() !== "connected" && !(c && c.first != null)) return {label: (foeName || "Your friend") + "\u2019s phone is away", text: "Waiting\u2026", first: null, choices: null, ready: false, coin: true};
+  if(again && c.first == null) return {label: again, text: w === "seat" ? "Your call" : "Choosing\u2026", first: null, choices: w === "seat" ? SEAT_CHOICES : null, ready: false, coin: true};
+  if(again) rule = "Game " + pr.info().n;
   if(w === "seat") return {label: "The throw", text: "You won the throw", first: null, choices: SEAT_CHOICES, ready: false, coin: true, won: true};
   if(c && c.first != null) return {label: rule || "The throw", text: c.first === me ? "You go first" : (foeName || "They") + " goes first", first: c.first === me ? 0 : 1, choices: null, ready: s.phase && s.phase() === "playing", coin: true};
   return {label: rule || "The coin", text: rule ? "Drawing…" : "Throwing…", first: null, choices: null, ready: false, coin: true};
@@ -177,15 +182,16 @@ function netStage(s, err){
   /* a room's channel closing is reported by the channel's own status (the app sets `dropped` from openNetworked's onStatus); the referee session's phase does not move */
   if((s.dropped || (s.away && s.away())) && st && !st.over) return "drop";
   if(ph === "fault" || ph === "closed") return st ? (st.over ? "end" : "drop") : "fail";
+  if(ph === "between") return "between";   /* two phones between two games (B6c, ui/round.js) */
   if(ph === "connecting") return "wait";
   if(ph === "ended") return "end";
   if(ph === "playing") return "play";
   var lob = s.lobby && s.lobby();
   return lob && lob.heroes[0] != null && lob.heroes[1] != null ? "sit" : "wait";
 }
-/* what Rematch means: local (the session deals a fresh game) | server (both ask; the referee opens a table) | none (a two-phone room has no
-   rematch protocol: the honest button is "New table") */
-function rematchKind(s){ return !s ? "none" : !s.networked ? "local" : s.server ? "server" : "none"; }
+/* what Rematch means: local (the session deals a fresh game) | server (both ask; the referee opens a table) | pair (two phones: both ask, on the line they
+   have, ui/round.js) | none (a ranked pair: the honest button is "New table") */
+function rematchKind(s){ return !s ? "none" : !s.networked ? "local" : s.server ? "server" : s.pair && s.pair() ? "pair" : "none"; }
 /* FIND AN OPPONENT (F9 server): ask the queue, sit at the table it names, and while it waits ask again every beat; the server decides every
    match. deps: {seek(q), open(table) -> Promise<surface>, setTimer, clearTimer}; hooks: {onSurface(surface, info), onFail(err)}. */
 function findOpponent(deps, hooks){
@@ -330,7 +336,7 @@ function Heroes(p){
           <span class="tw"><span class="tn">${firstName(h.n)}</span><span class="tc">${second ? second[1] : h.cls || ""}</span></span>${CP() ? CP().tilePips(h.k) : null}${no ? html`<span class="lastdot">Not here</span>` : h.k === cur ? html`<span class="lastdot">Last</span>` : null}</button>`;
       })}<i class="pad"></i>
     </div>
-    ${peek ? null : html`<div class=${"gfade" + (atEnd ? " end" : "")} aria-hidden="true" data-b="gfade"><span class="lab">${heroes.length} heroes</span></div>`}
+    ${peek ? null : html`<div class=${"gfade" + (atEnd ? " end" : "")} aria-hidden="true" data-b="gfade"><span class="lab">${heroes.filter(function(h){ return !(p.ban && p.ban.indexOf(h.k) >= 0); }).length} heroes</span></div>`}
     ${peek ? null : html`<${Thumb} cls="gback" dk=${true} onBack=${p.onBack}/>`}
     ${peek ? html`<div class="scrim full" data-b="scrim" onClick=${function(){ setPeek(null); }}></div>
       <div class="sheet pk" data-b="peek">

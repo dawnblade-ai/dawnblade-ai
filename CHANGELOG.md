@@ -1,3 +1,12 @@
+## v9.48 — Another round
+
+- **Another round with a friend, on the same link.** After a game between two phones both press Another round and the next one starts. The loser chooses who starts, each of you may bring another hero, and the page counts the evening: you 2, Viserai 1.
+- **Best of three.** A new rule for your table: two wins take the match, and both keep their hero until it is decided. Or let only the loser change heroes, or nobody.
+- **Open hands.** A new house rule, for teaching somebody or for learning together: you see each other's cards, in small where the backs lie, and one tap opens them. The ready-made "First game" plays this way.
+- Close the page between two games and come back: the table, the score and the line are still there. If one of you gets up, the other one is told.
+- **A friend who closes the page before the cards are dealt no longer leaves the host waiting for ever.** The table stands open again. Found by Gemini (J333).
+- In the list of heroes not allowed the two Viserais can be told apart, and the count under the heroes leaves out those who are not allowed. Found by Gemini (J331, J332).
+
 ## v9.47 — Small things
 
 - **In Look back a card whose picture has not arrived keeps its place.** Its name stood in giant letters at the left edge of the screen. Found by Gemini (J326).

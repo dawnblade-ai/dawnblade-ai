@@ -15753,3 +15753,15 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A sheet that appears by itself must not take the tap that was meant for the card under it.** Its buttons wake after 0.6 s.
 - **A new promise finds an old hole:** "your practice game is kept" made a game to resume common, and the title with one had no button for Multiplayer. And a game with no move in it yet had never been saved. Read the screen the promise leads to.
 - **Do not look for a short word in sealed text.** The knock's drill asked that "Cy" never cross the channel; base64 spells any two letters now and then, and GitHub's run did. Check the fields by name, and search for a word chance cannot write.
+
+## v9.48: another round (B6c, 2026-12-27, `ui/round.js`, `ui/nettable.js`, `ui/openhand.js`, `test/round.test.js`, `tools/ui-round-drive.js`)
+
+- **What outlives a game must not live in the game.** One surface is one game, with its lobby, its seeds and its end. The line, the score and "I want another" belong to a PAIR that hands the line from one surface to the next. The first draft reset the surface in place, and every closure in it still held the last game.
+- **Give a round a name both phones made.** Counting rounds ("game 3") cannot tell game 3 from the game 3 that was undone. A name of two fresh numbers, on every frame, can: a late word from another round is not this one's, and a page that comes back without the name says by itself that the round is off.
+- **Say where things stand, again** (v9.46's rule): one word with the whole of a phone's standing, sent on every change and on every new line. The game's last move lost, a page loaded again, a cut in the middle of the seating: all heal by the same sentence.
+- **Terms are read when a round begins and kept.** Who chooses and which heroes stay were computed from the score, and the score was reset by the same step that began the round.
+- **The deck seed is not a hand.** The plan (4.2) said "each phone gives its deck seed at the start" for open hands. A seed is the whole deck in its order, every draw to come. Each phone says its own hand instead, as something only shown: no rule reads it, and the two copies of the game stay as masked as ever.
+- **A picture of the other phone's state comes a moment after the state.** Drawn strictly it flickers on every card played. It stays for 1.5 s and only then gives way to backs.
+- **A switch the page cannot honour is not a value.** `back` (take back a move) is in the sheet so that the sheet grows once, but its only value is `false` until it is built: a later table that says `true` is refused in words, never played without the rule.
+- **A page that swaps its screen for a picker loses what the screen had lived through.** Choosing a hero over the result played the knockout again. The picker lies over it now.
+- **A route written for the first lobby also catches the second.** "The lobby went back to waiting, so show the link again" was true only before the first game.

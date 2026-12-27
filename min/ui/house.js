@@ -22,15 +22,15 @@ var F=function(){return root.DawnUIFlow;};
 var SETS=[
 {id:"standard",name:"Standard",text:"As ranked plays it",rules:H.makeRules()},
 {id:"quick",name:"Quick",text:"10 life, fast turns",rules:H.makeRules({life:10,rope:"fast"})},
-{id:"first",name:"First game",text:"No clock at all",rules:H.makeRules({rope:"off",match:0})},
+{id:"first",name:"First game",text:"Open hands, no clock",rules:H.makeRules({rope:"off",match:0,open:true})},
 {id:"chaos",name:"Chaos",text:"Random heroes, no sideboards",rules:H.makeRules({heroes:"random",boards:false})}
 ];
 var setOf=function(r){return SETS.filter(function(s){return H.sameRules(s.rules,r);})[0]||null;};
-function last(){try{return H.readRules(JSON.parse(F().store(KEY)))||H.makeRules();}catch(e){return H.makeRules();}}
+function last(){try{var x=JSON.parse(F().store(KEY));return H.readRules(x)||H.readRules(H.makeRules(x))||H.makeRules();}catch(e){return H.makeRules();}}
 function keep(r){if(H.readRules(r))F().store(KEY,JSON.stringify(H.readRules(r)));}
 
 var list=function(ks){return ks.length < 2?ks.join(""):ks.slice(0,-1).join(", ")+ " and " + ks[ks.length - 1];};
-var nameOf=function(k){var h=F()&&F().catalog.byKey(k);return h?F().firstName(h.n):k;};
+var nameOf=function(k){var h=F()&&F().catalog.byKey(k);return !h?k: / Between Worlds$/.test(h.n)?h.n:F().firstName(h.n);};
 var times=function(c){
 var o=K.ROPES[c.rope],a=o?o.turn + " seconds for a turn, " + o.block + " to block and " + o.other + " for the rest":null,b=c.match?c.match + " minutes each for the whole game":null;
 return a&&b?a + ". And " + b + ".":a?a + ".":b?b[0].toUpperCase()+ b.slice(1)+ ", and no limit on one turn.":"No clock. Take all the time you need.";
@@ -45,6 +45,9 @@ if(r.head)out.push({k:"head",on:true,t:(me?"You start":who + " starts")+ " with 
 out.push({k:"time",on:is("rope","match"),t:times(r)});
 out.push({k:"boards",on:is("boards"),t:r.boards?"You may use your sideboard.":"No sideboards. Both decks are set up for you."});
 out.push({k:"first",on:is("first"),t:r.first==="throw"?"Rock, paper, scissors. The winner picks who goes first.":r.first==="random"?"Who goes first is drawn by chance.":(r.first==="host")===(seat===0)?"You go first.":who + " goes first."});
+if(is("open"))out.push({k:"open",on:true,t:"Both hands lie open. You see each other\u2019s cards."});
+out.push({k:"rounds",on:is("rounds"),t:r.rounds===3?"Best of three. The first to win two games wins the match.":"One game, and another round if you both want one."});
+if(is("next"))out.push({k:"next",on:true,t:r.next==="same"?"You both keep your hero in every round.":"After a game only the loser may change heroes."});
 if(H.houseRules(r))out.push({k:"worth",on:true,t:"This game goes in your history. It counts toward nothing else."});
 return out.filter(function(x){return x.on;}).concat(out.filter(function(x){return !x.on;}));
 }
@@ -59,6 +62,9 @@ else{if(has("rope"))o.push({off:"No limit on a turn",slow:"Slow turns",fast:"Fas
 if(has("heroes"))o.push(r.heroes==="same"?"The same hero":"Random heroes");
 if(has("ban"))o.push(r.ban.length +(r.ban.length===1?" hero":" heroes")+ " not allowed");
 if(has("boards"))o.push("No sideboards");
+if(has("open"))o.push("Open hands");
+if(has("rounds"))o.push("Best of three");
+if(has("next"))o.push(r.next==="same"?"Heroes stay":"Only the loser changes heroes");
 if(has("first"))o.push(r.first==="random"?"Chance picks who starts":(r.first==="host")===(seat===0)?"You go first":who + go);
 return o;
 }
@@ -80,7 +86,7 @@ function Bans(p){
 var all=F().catalog.list(),full=p.ban.length >=all.length - 2;
 return html`<div class="hbans" data-b="bans">${all.map(function(h){
 var off=p.ban.indexOf(h.k)>=0;
-return html`<button class=${off?"off":""} aria-pressed=${off?"true":"false"} disabled=${!off&&full} data-tap data-b=${"ban-" + h.k} onClick=${function(){p.onBan(off?p.ban.filter(function(k){return k !==h.k;}):p.ban.concat(h.k));}}>${F().firstName(h.n)}</button>`;})}</div>`;
+return html`<button class=${off?"off":""} aria-pressed=${off?"true":"false"} disabled=${!off&&full} data-tap data-b=${"ban-" + h.k} onClick=${function(){p.onBan(off?p.ban.filter(function(k){return k !==h.k;}):p.ban.concat(h.k));}}>${F().firstName(h.n)}${/ Between Worlds$/.test(h.n)?html`<small>Between Worlds</small>`:null}</button>`;})}</div>`;
 }
 function Rules(p){
 var st=useState(p.rules),r=st[0],setR=st[1],op=useState(p.rules.ban.length > 0),bans=op[0],setBans=op[1];
@@ -92,6 +98,10 @@ return html`<div class="scr hs-page" data-b="house-rules"><div class="frame">
       <h2>The match</h2>
       <${Pick} id="first" name="Who goes first" on=${is("first")} at=${r.first} onPick=${function(v){put({first:v});}} opts=${[["throw","Throw"],["host","You"],["guest",p.any?"Them":"Friend"],["random","Chance"]]}
         say=${{throw:"Rock, paper, scissors: the winner picks",host:"You do",guest:who + " does",random:"Drawn by chance"}[r.first]}/>
+      <${Pick} id="rounds" name="How many games" on=${is("rounds")} at=${String(r.rounds)} onPick=${function(v){put({rounds:+v});}} opts=${[["1","One"],["3","Best of 3"]]}
+        say=${r.rounds===3?"Two wins take the match":"Ask for another round after it"}/>
+      <${Pick} id="next" name="The next round" on=${is("next")} at=${r.next} onPick=${function(v){put({next:v});}} opts=${[["any","Any hero"],["loser","Loser\u2019s"],["same","Same"]]}
+        say=${r.next==="same"?"You both keep your hero":r.next==="loser"?"Only the loser may change heroes":r.rounds===3?"Heroes change after the match, not in it":"You may both change heroes"}/>
       <h2>Heroes and decks</h2>
       <${Pick} id="heroes" name="Heroes" on=${is("heroes")} at=${r.heroes} onPick=${function(v){put({heroes:v});}} opts=${[["own","Your own"],["same","The same"],["random","Random"]]}
         say=${{own:"You each bring one",same:"You both play the one you choose",random:"You are each dealt one by chance"}[r.heroes]}/>
@@ -111,7 +121,9 @@ return html`<div class="scr hs-page" data-b="house-rules"><div class="frame">
         say=${r.head?(r.headTo?who + " starts":"You start")+ " with " + r.head + " more life":"For a newer player"}>
         ${r.head?html`<div class="seg hs" style="--n:2" role="radiogroup" aria-label="Who gets it">${[[1,who],[0,"You"]].map(function(o){var on=r.headTo===o[0];
 return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"false"} data-tap data-b=${"rule-headTo-" + o[0]} onClick=${function(){put({headTo:o[0]});}}>${o[1]}</button>`;})}</div>`:null}</${Pick}>
-      <p class="hnote" data-b="house-note">A game with another starting life or a head start goes in your history and counts toward nothing else.</p>
+      <${Pick} id="open" name="Open hands" on=${is("open")} at=${r.open?"on":"off"} onPick=${function(v){put({open:v==="on"});}} opts=${[["off","Off"],["on","On"]]}
+        say=${r.open?"You see each other\u2019s hand":"Each hand is its player\u2019s own"}/>
+      <p class="hnote" data-b="house-note">A game with another starting life, a head start or open hands goes in your history and counts toward nothing else.</p>
     </div>
     <div class="hfoot"><${T} onBack=${p.onBack}><button class="btn sec" disabled=${n===0} data-tap data-b="rules-standard" onClick=${function(){setR(H.makeRules());}}>Standard</button><button class="btn" data-tap data-b="rules-use" onClick=${function(){p.onUse(r);}}>Use these</button></${T}></div>
   </div></div>`;

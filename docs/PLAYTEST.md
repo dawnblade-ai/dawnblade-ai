@@ -86,10 +86,16 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - A name on the list is whatever its player typed, drawn as text. A row of another version is grey and cannot be pressed.
 - Table night on the empty list is shown in the browser's own time zone.
 
+**Another round between two phones (v9.48)**
+- Both have to press it, and the same link serves the whole evening. The loser chooses who starts and nobody throws, on purpose; a table whose own rule says who starts keeps that rule.
+- Inside a best of three there is no "Another hero", on purpose. Each game is its own line in the history; the match is not a record.
+- The table is kept for an hour between two games. "Leave" ends it for both phones: neither is offered it again.
+- **Open hands:** their cards stand small where the backs were; tap them. For up to a second and a half after a move the old hand may still stand. A real bug there: a hand that stays wrong, or backs that stay.
+
 **A friends' table and its rules (v9.45)**
 - The friend's link connects FIRST, then shows the table's rules, then the hero grid. A Standard table shows its rules too, with nothing lit. Back from the rules turns the invitation down and wipes the link; the host's page waits on, and the same link still opens the table.
 - A friends' clock stands still while either page is hidden, closed or offline, so a stopwatch reads longer than the game's count. In a two-tab test only the tab in front runs the clock.
-- "House rules" (another starting life, a head start) are in the history and in no count, streak or best: on purpose. Two heroes always stay allowed, so the last ones cannot be crossed out.
+- "House rules" (another starting life, a head start, open hands) are in the history and in no count, streak or best: on purpose. Two heroes always stay allowed, so the last ones cannot be crossed out.
 - With "Random" the heroes are not shown before both sit down; with "The same" the friend's button says "Your friend is choosing" until the host has one.
 
 **The practice clock (v9.29; Menu, "Practice clock", off by default)**

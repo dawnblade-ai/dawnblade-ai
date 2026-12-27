@@ -77,7 +77,7 @@ function Result(p){
     : {kind: me ? "win" : "fell", line: me ? "You win" : "You fall", sub: ""};
   /* the two pages are keyed apart: the KO leaves its last frame on its nodes (the director's `keep`), and a page that reused one wore its dimming */
   if(phase === "pad"){
-    var ex = p.extra || null, ac = (ex && ex.acts) || {}, A = ac.a || {label: "New opponent", onClick: p.onNew}, B = ac.b || {label: "Leave", onClick: p.onLeave};
+    var ex = p.extra || null, ac = (ex && ex.acts) || {}, A = ac.a || p.alt || {label: "New opponent", onClick: p.onNew}, B = ac.b || {label: "Leave", onClick: p.onLeave};
     var C = ac.c || {label: p.rematchLabel || "Rematch", onClick: p.onRematch, busy: p.rematchBusy};
     /* what the sheet says is read, never invented: the Circuit's own tallies for the chips, the pad's own lines for the rest.
        The Circuit's plain line ("Saved to your record on this phone.") is now a chip on the paper; its slot is the "one more" nudge; the pad's one fact (the biggest hit) is the paper's own line. */
@@ -85,8 +85,9 @@ function Result(p){
     return html`<div class=${"scr f7" + (ex ? " " + ex.cls : "")} key="pad" data-b="result-pad"><div class="frame">
       <div class="veil res" aria-hidden="true"></div>
       <div class="rescol" data-b="rescol"><div class="pwrap"><${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} chips=${chips} clock=${p.clock} beside=${p.beside} fork=${p.fork}/></div>
-      ${ex && ex.plate}${p.onAsk && asks ? html`<button class="cap ask" data-tap data-b="ask" onClick=${function(){ p.onAsk(function(){ setAsks(false); }); }}>Was anything unclear? <b>Tell us</b></button>` : ex && ex.cap ? html`<div class="cap" data-b="cap">${p.winner === 0 ? "One more?" : "Run it back?"}</div>` : null}
-      <div class="acts2">${hasLk ? html`<button class="btn sec rvb" data-tap data-b="look-open" onClick=${openLk}>${lk === "fail" ? "No connection. Try again" : "Look back"}</button>` : null}<div class="row"><button class="btn sec" data-tap data-b="new" onClick=${A.onClick}>${A.label}</button><button class=${"btn sec" + (B.dng ? " dng" : "")} data-tap data-b="leave" onClick=${B.onClick}>${B.label}</button>${p.guide ? html`<button class="ib dk gnb" aria-label=${"Write a note on " + p.guide.foe} data-tap data-b="note" onClick=${function(){ setNote(p.guide.text || ""); }}><${Ico} n="book"/></button>` : null}</div>
+      ${ex && ex.plate}${p.onAsk && asks ? html`<button class="cap ask" data-tap data-b="ask" onClick=${function(){ p.onAsk(function(){ setAsks(false); }); }}>Was anything unclear? <b>Tell us</b></button>` : ex && ex.cap && !p.cap ? html`<div class="cap" data-b="cap">${p.winner === 0 ? "One more?" : "Run it back?"}</div>` : null}
+      ${p.cap ? html`<div class="cap rd" role="status" data-b="round">${p.cap}</div>` : null}
+      <div class="acts2">${hasLk ? html`<button class="btn sec rvb" data-tap data-b="look-open" onClick=${openLk}>${lk === "fail" ? "No connection. Try again" : "Look back"}</button>` : null}<div class="row">${A.none ? null : html`<button class="btn sec" data-tap data-b=${A.id ? "round-" + A.id : "new"} onClick=${A.onClick}>${A.label}</button>`}<button class=${"btn sec" + (B.dng ? " dng" : "")} data-tap data-b="leave" onClick=${B.onClick}>${B.label}</button>${p.guide ? html`<button class="ib dk gnb" aria-label=${"Write a note on " + p.guide.foe} data-tap data-b="note" onClick=${function(){ setNote(p.guide.text || ""); }}><${Ico} n="book"/></button>` : null}</div>
         <button class=${"btn" + (C.busy ? " dis" : "")} disabled=${!!C.busy} data-tap=${C.busy ? undefined : ""} data-b="rematch" onClick=${C.onClick}>${C.label}</button></div></div>
       ${p.guide && note != null ? html`<div class="scrim gns" onClick=${function(){ setNote(null); }}></div><div class="sheet mn gns" data-b="note-sheet">
         <div class="mh"><h2>Your note</h2><span class="chip br">vs ${p.guide.foe}</span><button class="ib dk" aria-label="Close" data-tap data-b="note-close" onClick=${function(){ setNote(null); }}><${Ico} n="x"/></button></div>

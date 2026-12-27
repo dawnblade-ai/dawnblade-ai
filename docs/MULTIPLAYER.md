@@ -235,9 +235,9 @@ at once and your table comes off the list.
 | Starting life | as printed, 10, 30, 40 | `buildSide` returns `hp`; the rule is laid over it before the deal |
 | Head start | up to 10 more life for one player | the same |
 | New players welcome | on, off | a word on the row |
-| Rounds | 1, best of 3 | **new work:** two phones have no rematch today (`ui/session.js`, a room's `rematch()` is null) |
-| Another round | ask, winner stays, loser picks a hero | the same |
-| Open hands | on, off | each phone gives its deck seed at the start; the screen learns to draw it |
+| Rounds | 1, best of 3 | built in B6c (`ui/round.js`) |
+| The next round | any hero, only the loser changes, both keep theirs | the same (the sheet's `next`) |
+| Open hands | on, off | each phone says its own hand; never a deck seed, which is the whole deck in its order (`ui/openhand.js`) |
 | Take back a move | never, ask the other player | **new work:** both copies go back to the same move |
 | Draft: bans each, picks each, mirror | 0 to 3, 1 to 5, on or off | the draft (B7) |
 | Tournament: chairs, rounds, empty chairs, third place | 4 or 8, best of 1 or 3, wait or the computer, on or off | the bracket (B10) |
@@ -405,13 +405,22 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 
 **B6a as built (v9.45)** (`engine/house.js`, its header is the reference; `ui/house.js`; `test/house.test.js`; two real phones: `tools/ui-link-drive.js`, "the rules"). **CEO default, user may overrule**:
 - **The sheet:** `{life, head, headTo, rope, match, boards, first, heroes, ban}`. The host's hello carries it (LOBBY_V 7), the record too (RECORD_V 3); a sheet that is not in the one spelling refuses the table in words. Ranked is the Standard sheet and no other, asked by the lobby's `ranksTo` on both phones and in `server/referee.js`.
-- **Four ready-made tables:** Standard · Quick (10 life, fast turns) · First game (no clock; open hands come with B6c) · Chaos (random heroes, no sideboards). A phone's first friends' table is Standard, so it has a clock; the last table opened is remembered.
+- **Four ready-made tables:** Standard · Quick (10 life, fast turns) · First game (no clock, and open hands since B6c) · Chaos (random heroes, no sideboards). A phone's first friends' table is Standard, so it has a clock; the last table opened is remembered.
 - **The three ropes:** slow 120 / 75 / 45 s and a 60 s candle, normal 75 / 45 / 30 and 45, fast 40 / 25 / 20 and 20.
 - **A friends' clock stands still while a phone is away or its page is hidden** (`net.js` `rest`). There is no judge at a friends' table, and a call from the dentist is not a loss. A player who is awake is timed as in ranked: the third default or an empty match clock loses.
 - **The friend's order:** the link connects first, then shows the rules, then asks for a hero. "The same hero" is the host's; "random" is drawn by each phone for itself, from the heroes allowed; "chance" lets the winner of a throw nobody made start.
 - **The table waits:** before the deal a friend may leave and come back, or another may come, on the same link. A friend's phone dials again three times by itself.
 - **House rules** (life, head start) earn nothing: `g.house` in the history, left out of every count.
-- **Not in the sheet yet:** heroes "from a list" (the ban says the same from the other side), rounds, open hands, take back a move (B6c). Who can sit down and new players are not rules of the game: they came with B6b and are not in the sheet.
+- **Not in the sheet yet:** heroes "from a list" (the ban says the same from the other side). Rounds, the next round's heroes and open hands came with B6c. Who can sit down and new players are not rules of the game: they came with B6b and are not in the sheet.
+
+**B6c as built (v9.48)** (`ui/round.js`, `ui/nettable.js`, `ui/openhand.js`, their headers are the reference; `test/round.test.js`; two real pages: `tools/ui-round-drive.js`). **CEO default, user may overrule**. Taking back a move is not built yet:
+- **The sheet grew once:** `rounds` (1, 3), `next` ("any", "loser", "same"), `open`, `back`. LOBBY_V 8, RECORD_V 4. `back` reads `false` alone until it is built, so a table that asks for it is refused.
+- **Another round** needs both to say yes, and either may take it back ("Not yet"). It is played on the line that is there, with new decks, new seeds and new keys. Each game is one line in each phone's history; the match is only said.
+- **Who starts.** The tournament rules, 3.3: "If it is not the first game of a match, the Player who lost the previous game of the match is the Player who chooses; or if the previous game ended in a draw, the same Player as the previous game chooses." Here that holds for every further round, a new match too. A table whose own rule says who starts keeps it.
+- **Best of three** is two wins; a draw counts for nobody. Inside a match both keep their hero, unless the sheet lets the loser change. Between matches the sheet's `next` rules.
+- **Between two games** the table stands an hour. A page loaded again comes back to it with the score; a round only one phone began is no round, and both stand between two games again. Leave tells the other phone, and neither is offered the table again.
+- **Open hands** is a house rule (it earns nothing). Each phone says its own hand and arsenal after each change. It is shown and nothing else: no rule reads it, and the copies of the game stay masked. Never the deck seed, which would open every draw to come.
+- **Known limits.** A changed page could show a false hand; it can play no card it does not hold. A phone that never got its game's last move believes the other one's word about how it ended (a friend's game, no rating). The line's secrets are the first game's for the whole evening, so each phone always knows the other.
 
 **B6b as built (v9.46)** (`engine/pub.js` and `ui/pub.js`, their headers are the reference; `servertable.js` `hall`; `flow.js` `Doors`; `app.js` "THE PUB"; `test/pub.test.js`; six real pages: `tools/ui-pub-drive.js`). **CEO default, user may overrule**:
 - **One line opens the list:** `window.PUB = {on, night}` in `index.html`. While `on` is false nobody joins the channel, and the Pub's door offers "Find a player" (the server's friendly search, as it was) and the friend's link. `play.html?pub=1` opens the list on that one phone and is remembered there (`?pub=0` forgets), so it can be tried by those who know.

@@ -17,17 +17,20 @@
   else root.DawnUIFriend = factory(root);
 })(typeof self !== "undefined" ? self : this, function(root){
 
-var KEY = "dawnblade.crescendo.friend", KEY_RK = "dawnblade.crescendo.friend.ranked", MARK = "dawnui.attable", V = 1, MAX_AGE = 3 * 24 * 3600 * 1000;
+var KEY = "dawnblade.crescendo.friend", KEY_RK = "dawnblade.crescendo.friend.ranked", MARK = "dawnui.attable", V = 1, MAX_AGE = 3 * 24 * 3600 * 1000, BETWEEN_AGE = 3600 * 1000;
 var keyOf = function(ranked){ return ranked ? KEY_RK : KEY; };
 function kept(env, ranked, now){
   try {
     var o = JSON.parse((env || root).localStorage.getItem(keyOf(ranked)) || "null");
+    if(o && o.v === V && o.between === true && !ranked) return /^[A-Z0-9]{4}$/.test(o.code || "") && (o.seat === 0 || o.seat === 1) && o.pair && o.pair.keys && o.rules && (now || Date.now()) - o.at < BETWEEN_AGE ? o : null;
     return o && o.v === V && (ranked ? /^[A-Z0-9]{6}$/.test(o.code || "") && o.srv && typeof o.srv.key === "string" && o.srv.seat === o.seat : /^[A-Z0-9]{4}$/.test(o.code || "")) && (o.seat === 0 || o.seat === 1) && o.lob && o.deckSeed && o.net && Array.isArray(o.net.log)
       && (now || Date.now()) - o.at < MAX_AGE ? o : null;
   } catch(e){ return null; }
 }
 /* what the title offers: the ranked game first, for its clock runs */
 function read(env, now){ return kept(env, true, now) || kept(env, false, now); }
+/* a pair between two games gives way to a game this phone has played since */
+function ahead(o, save){ return !!(o && o.between && save && save.at > o.at); }
 function clear(env, ranked){ try { (env || root).localStorage.removeItem(keyOf(ranked)); } catch(e){} mark(env, null); }
 /* the writer for one game: the moves only ever grow, so each is turned to text once (a long game is ~90 KB, written after every move) */
 function keeper(env, head){
@@ -39,6 +42,8 @@ function keeper(env, head){
     try { (env || root).localStorage.setItem(KEY, top + ',"at":' + Date.now() + ',"net":{"log":[' + text + '],"out":' + JSON.stringify(k.out) + ',"next":' + k.next + ',"began":' + JSON.stringify(k.began || null) + ',"head":' + JSON.stringify(k.head || null) + "}}"); return true; } catch(e){ return false; }
   };
 }
+/* A PAIR BETWEEN TWO GAMES (B6c, ui/round.js): no game, only who they are to each other, for an hour; the line's secrets are in it as in a kept game's lobby */
+function between(env, o){ try { (env || root).localStorage.setItem(KEY, JSON.stringify(Object.assign({v: V, between: true, at: Date.now()}, o))); } catch(e){} mark(env, o.code); }
 function mark(env, code){ try { var s = (env || root).sessionStorage; if(code) s.setItem(MARK, code); else s.removeItem(MARK); } catch(e){} }
 function marked(env){ try { return (env || root).sessionStorage.getItem(MARK); } catch(e){ return null; } }
 /* the slot this visit should open at once: the tab that was at the table, or the friend's own link tapped again */
@@ -113,5 +118,5 @@ function rejoinWords(why, code){
   if(why === "auth") return {title: "That seat is not yours now", text: "Table " + code + " no longer knows this phone's seat.", dim: true};
   return {title: "The server did not answer", text: "Your seat at table " + code + " is kept. Check your connection, then try again.", dim: true, again: true};
 }
-return {keyOf: keyOf, kept: kept, savedSeat: savedSeat, rejoinWords: rejoinWords, pipe: pipe, onShow: onShow, linkKey: linkKey, gameOf: gameOf, KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, refused: refused, table: table, Gone: Gone};
+return {ahead: ahead, between: between, keyOf: keyOf, kept: kept, savedSeat: savedSeat, rejoinWords: rejoinWords, pipe: pipe, onShow: onShow, linkKey: linkKey, gameOf: gameOf, KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, refused: refused, table: table, Gone: Gone};
 });
