@@ -15,7 +15,7 @@
 
    NOTHING THAT WAS SEEN IS UNSEEN (**CEO**; the user may overrule it): the move stays once a card has been drawn, a deck was turned over or searched, chance was asked,
    or the other player has shown a card since. What the asker showed is the asker's own loss, so a card played by mistake can come back.
-   Both phones read this off what both can see, so they always agree; the one thing only the asker's own phone knows (it was shown the top of its deck) that phone refuses.
+   Both phones read this off what both can see, so they always agree; what only the asker's own phone knows (the cards of its deck, and that it was shown the top one) that phone refuses.
    ============================================================ */
 (function(root, factory){
   if(typeof module === "object" && module.exports) module.exports = factory(require("./judge.js"));
@@ -33,6 +33,10 @@ const at = (L, n) => L.pts[n] || null;
 /* a choice stands alone: no price is being paid there and no question is open */
 const clean = g => !J.pendingOf(g) && !g.prompt && !(g.promptQ && g.promptQ.length);
 const rngKey = g => JSON.stringify(g.rng || null), size = (g, i) => (g.sides[i].deck || []).length;
+/* A DECK THAT IS AS LONG AS IT WAS MAY BE ANOTHER DECK (J348): an end of turn puts two pitched cards under it and two are drawn. The other phone holds only blanks for
+   this deck, so its cards cannot be compared there; the pitch zone is open to both, and that it emptied is what both can read */
+const pitched = (g, i) => (g.sides[i].pitch || []).length;
+const cardsOf = (g, i) => (g.sides[i].deck || []).map(c => c && String(c.uid)).join();
 const shown = (a, owner) => (Array.isArray(a && a.rv) ? a.rv : []).some(r => r && r.owner === owner);
 const look = (g, seat) => { const o = new Set(), r = g.revealed, own = new Set((g.sides[seat].deck || []).map(c => c && String(c.uid)));
   if(r && (r._to == null || r._to === seat) && r.uid != null) o.add(String(r.uid));
@@ -41,12 +45,14 @@ const look = (g, seat) => { const o = new Set(), r = g.revealed, own = new Set((
 
 /* what has been seen since choice `i` of the timeline that nobody can unsee, or null */
 function seen(L, i, seat){
-  const was = L.pts[L.moves[i].from].state;
+  const was = L.pts[L.moves[i].from].state; let before = was;
   for(const x of L.moves.slice(i)){ const g = L.pts[x.seq].state;
     if(shown(x.action, 1 - seat)) return "A card was shown since. It cannot be taken back.";
     if(size(g, seat) < size(was, seat)) return "You have drawn since. It cannot be taken back.";
     if([0, 1].some(k => size(g, k) !== size(was, k))) return "A deck has changed since. It cannot be taken back.";
-    if(rngKey(g) !== rngKey(was)) return "Chance had its say since. It cannot be taken back."; }
+    if([0, 1].some(k => pitched(g, k) < pitched(before, k))) return "Pitched cards went under a deck since. It cannot be taken back.";
+    if(rngKey(g) !== rngKey(was)) return "Chance had its say since. It cannot be taken back.";
+    before = g; }
   return null;
 }
 /* a choice of `seat`'s that can stand by itself: its own move, not the clock's, with no price half paid before it */
@@ -59,7 +65,8 @@ function find(L, seat){
   let i = L.moves.length - 1; while(i >= 0 && !(choice(L, i, seat) && !idle(L, i, seat))) i--;
   if(i < 0) return {why: "There is no move of yours to take back."};
   const why = seen(L, i, seat); if(why) return {why};
-  /* the asker's own phone knows one thing more: the top of its deck, looked at and left there */
+  /* the asker's own phone knows more: every card of its deck, and the top of it, looked at and left there */
+  if(L.moves.slice(i).some(x => cardsOf(L.pts[x.seq].state, seat) !== cardsOf(L.pts[L.moves[i].from].state, seat))) return {why: "Your deck has changed since. It cannot be taken back."};
   const had = look(L.pts[L.moves[i].from].state, seat);
   if(L.moves.slice(i).some(x => [...look(L.pts[x.seq].state, seat)].some(u => !had.has(u)))) return {why: "You have seen a card of your deck since. It cannot be taken back."};
   return {to: L.moves[i].from, at: L.n, move: L.moves[i]};

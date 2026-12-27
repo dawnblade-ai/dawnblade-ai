@@ -60,6 +60,22 @@ test("what was seen is not unseen: a draw, a card shown, a deck changed, chance,
   assert.match(why([[0, P, deck(g, 0, 1)]]), /have drawn/); assert.match(why([[0, P, g], [1, {t: "defend", rv: [{owner: 1, zone: "hand", i: 0, card: {uid: 4}}]}, g]]), /card was shown/); assert.equal(why([[0, {...P, rv: [{owner: 0, zone: "hand", i: 0, card: {uid: 9}}]}, g]]), null, "the asker's own card is the asker's loss");
   assert.match(why([[0, P, deck(g, 1, 1)]]), /deck has changed/); assert.match(why([[0, P, g0({rng: {n: 2}})]]), /Chance/); assert.match(why([[0, P, g0({revealed: {uid: 1, _to: 0}})]]), /seen a card of your deck/); assert.match(why([[0, P, g0({prompt: {side: 0, cards: [{uid: 1}]}})]]), /seen a card/); assert.equal(why([[0, P, g0({over: {winner: 0}})]]), "The game is over.");
 });
+test("a deck as long as it was is not the same deck: two pitched cards went under it and two were drawn (J348)", async () => {
+  const blank = n => Array.from({length: n}, (_, i) => ({uid: "?0d" + i, hidden: true})), at = (d, pitch, o) => { const g = g0(o); return {...g, sides: g.sides.map((s, k) => k ? s : {...s, deck: d, pitch})}; }, u = xs => xs.map(uid => ({uid}));
+  const P = {t: "play", uid: 9}, E1 = {t: "endTurn"}, line = xs => xs.reduce((L, x, i) => B.entry(L, {seq: i + 1, seat: 0, action: x[0]}, x[1]), B.newLine(at(xs[0][2], u([]))));
+  /* the asker's phone knows its deck; the other one holds blanks, the same blanks before and after. Both refuse */
+  const own = line([[P, at(u([1, 2, 3]), u([7, 8])), u([1, 2, 3])], [E1, at(u([3, 7, 8]), [], {turn: 2})]]), theirs = line([[P, at(blank(3), u([7, 8])), blank(3)], [E1, at(blank(3), [], {turn: 2})]]);
+  for(const L of [own, theirs]) for(const to of [0, 1]) assert.match(B.mayBack(L, 1, {t: "back", to, at: 2}), /went under a deck/); assert.ok(B.find(own, 0).why);
+  assert.match(B.find(line([[P, at(u([2, 3, 6]), []), u([1, 2, 3])]]), 0).why, /Your deck has changed/, "a card went under and one was drawn, with no pitch to read it from: the asker's own phone knows");
+  assert.equal(B.find(line([[P, at(u([1, 2, 3]), u([7])), u([1, 2, 3])]]), 0).why, undefined, "a price that was pitched is no reason");
+  /* the same on real tables: whenever a phone may ask, its deck is, card for card, the one that stood there, and the other phone says yes */
+  const {A, B: Y} = await sit("TBEE", {back: true}); let asks = 0;
+  try { for(let i = 0; i < 160 && !A.s.state().over; i++){ await play(A, Y, 1); await until(() => level(A, Y), "level");
+      for(const [X, Z] of [[A, Y], [Y, A]]){ const f = X.s.takeback().can(); if(f.why) continue; asks++; const L = X.s.session().line(), d = n => B.at(L, n).state.sides[X.s.seat].deck.map(c => c.uid).join();
+        assert.equal(d(f.at), d(f.to), "nothing was drawn since"); assert.equal(B.mayBack(Z.s.session().line(), Z.s.seat, {t: "back", to: f.to, at: f.at}), null, "both phones answer alike"); } }
+    assert.ok(asks > 20, "the table asked: " + asks);
+  } finally { A.s.dispose(); Y.s.dispose(); }
+});
 test("the newest choice, with its whole price; and the one who allows it reads the same", () => {
   const g = g0(), pay = g0({pending: {kind: "pay", seat: 0}}), xs = [[0, {t: "play", uid: 8}, g], [0, {t: "play", uid: 9}, pay], [0, {t: "paySel", uid: 7}, pay], [0, {t: "payConfirm"}, g], [1, {t: "pass"}, g]], L = run(xs), f = B.find(L, 0);
   assert.equal(f.to, 1); assert.equal(f.move.action.uid, 9); assert.equal(B.mayBack(L, 1, {t: "back", to: 1, at: 5}), null); assert.match(B.mayBack(L, 1, {t: "back", to: 2, at: 5}), /no such move/, "not into the middle of a price"); assert.match(B.mayBack(L, 1, {t: "back", to: 1, at: 4}), /moved on/); for(const a of [{t: "back"}, {t: "back", to: "1", at: 5}, {t: "pass"}, null]) assert.ok(B.mayBack(L, 1, a)); assert.ok(B.mayBack(L, 0, {t: "back", to: 1, at: 5}), "nor is it the other one's");

@@ -15754,6 +15754,12 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A new promise finds an old hole:** "your practice game is kept" made a game to resume common, and the title with one had no button for Multiplayer. And a game with no move in it yet had never been saved. Read the screen the promise leads to.
 - **Do not look for a short word in sealed text.** The knock's drill asked that "Cy" never cross the channel; base64 spells any two letters now and then, and GitHub's run did. Check the fields by name, and search for a word chance cannot write.
 
+## v9.52: a length is not a deck (2026-12-27, J348)
+
+- **"Has the deck changed?" was asked of its LENGTH.** An end of turn puts n pitched cards under and draws n. Measured over 68 self-played games: 77 of 50,704 offers to take a move back stood on a changed deck, now none that a phone can reach.
+- **The report's own fix (compare the uids) would have split the two phones:** a lean table's other deck is blanks named by place (`?0d0`...), the same before and after. 300 comparisons of 300 differed between the phones. The shared rule reads what is public (the pitch zone emptied); the asker's phone adds what only it knows (its deck, card for card). The asker's phone may refuse more than the other, never less.
+- Self-play carries no `rv`, so a sweep there shows holes a real table does not have (Azalea's hero power turns up the top card: "A card was shown since"). Check on `test/helpers/twophones.js` before believing either way.
+
 ## v9.51: the card on top (2026-12-27, J343 to J346)
 
 - **"It opens" is not "it can be read" (J343).** The drive opened a card out of the open hand, saw `inspect-card` attached and passed; the sheet (82) stood over it (81) in every pile since piles existed. Ask `elementFromPoint` at the corners of what is meant to be on top.

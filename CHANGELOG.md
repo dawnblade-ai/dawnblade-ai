@@ -1,3 +1,7 @@
+## v9.52 — What is drawn stays drawn
+
+- **A turn that drew cards can no longer be taken back.** When as many cards went under a deck as were drawn at the end of a turn, the table took the deck for untouched and let the move come back. Found by Gemini (J348).
+
 ## v9.51 — The card on top
 
 - **A card you open from a pile lies over the pile.** From the graveyard, the pitch zone or an open hand, the sheet used to cover the top half of the card you were reading. Found by Gemini (J343).
