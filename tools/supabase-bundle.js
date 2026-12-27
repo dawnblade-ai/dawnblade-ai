@@ -67,7 +67,7 @@ function cut(){
   const poolPath = "data/pool.js";
   if(all.indexOf(poolPath) < 0) throw new Error("index.html does not load data/pool.js");
   const engine = all.filter(f => f.startsWith("engine/") && !NOT_NEEDED.has(f)).concat(SERVER_ONLY);
-  for(const must of ["engine/hub.js", "engine/judge.js", "engine/build.js", "engine/cards.js", "engine/wire.js", "engine/sha256.js", "engine/invariants.js", "engine/effects.js", "engine/lobby.js"])
+  for(const must of ["engine/hub.js", "engine/judge.js", "engine/build.js", "engine/cards.js", "engine/wire.js", "engine/sha256.js", "engine/invariants.js", "engine/effects.js", "engine/lobby.js", "engine/house.js"])
     if(engine.indexOf(must) < 0) throw new Error("the page no longer loads " + must);
   const w = {}; new Function("window", dataScript())(w);
   const build = "v" + w.APP_VER + " · " + w.DATA_VER;                 /* DawnLobby.buildId(APP_VER, DATA_VER), engine/lobby.js */
