@@ -141,6 +141,7 @@
 /* a long wall (three or more) closes up: it never runs under HIT FOR (--wn: how many block); the invisible anchor wears it too, so the flight knows the room (ui/layout.js) */
 .wall.long{right:calc(var(--gut) + var(--w-hit) + 4px)}
 .wall.long .cd+.cd{margin-left:min(calc(var(--ov2)*-1),calc((100% - var(--cw-block))/(var(--wn,3) - 1) - var(--cw-block)))}
+@media (max-width:340px){.wall{right:calc(var(--gut) + var(--w-hit) + 4px)}.wall .cd+.cd{margin-left:min(calc(var(--ov2)*-1),calc((100% - var(--cw-block))/(max(var(--wn,2),2) - 1) - var(--cw-block)))}}   /* a wall of two clipped "HIT FOR" on the narrowest phone */
 .wall .cd:nth-child(1){z-index:2;transform:translateY(8px)}
 .wall .cd:nth-child(2){z-index:1;transform:translateY(-6px)}
 .links{position:absolute;left:var(--gut);top:calc(var(--atk-top) + var(--ch-chain) - var(--ch-link))}

@@ -83,7 +83,7 @@ async function drive(b, vp){
     const k0 = (await stand()).at; await tap("replay-step-on"); await wait(150); ok((await stand()).at === k0 + 1, "one step on"); await same("a step on"); await tap("replay-step-back"); ok((await stand()).at === k0, "one step back"); await same("a step back");
     for(let i = 0; i < 3; i++){ await tap("replay-step-on"); await tap("replay-step-on"); } await wait(300); await quiet(); ok((await stand()).at === k0 + 6, "six quick taps are six steps: " + ((await stand()).at - k0)); await same("six steps on");
     /* 3 */
-    for(const f of [.12, .3, .45, .6, .75, .9]){ const k = Math.round(LAST * f), got = await goto(k); ok(T.xs[got] === T.xs[k], "the line's stop " + k); await same("at " + Math.round(f * 100) + "%"); await fit("at " + Math.round(f * 100) + "%"); if(f === .3 || f === .6) await shot("3-at-" + f * 100); }
+    for(const f of [.12, .3, .45, .6, .75, .9]){ const k = Math.round(LAST * f), got = await goto(k); ok(T.xs[got] === T.xs[k], "the line's stop " + k); await same("at " + Math.round(f * 100) + "%"); await fit("at " + Math.round(f * 100) + "%"); if(f === .3 || f === .6) await shot("3-at-" + Math.round(f * 100)); }
     /* 4: where their hand is fullest, and where an attack stands in the middle */
     const full = T.stops.map((_, k) => [at(k).sides[1].hand.length + (at(k).sides[1].arsenal ? 1 : 0), k]).sort((x, y) => y[0] - x[0])[0][1];
     await goto(full); await tap("replay-eye"); ok(/shown/.test(await text("replay-eye")), "Their hand says it is shown"); await same("open", true); await fit("open, " + at(full).sides[1].hand.length + " in their hand", vp[0] < 380 ? 40 : 43.5); await shot("4-open");

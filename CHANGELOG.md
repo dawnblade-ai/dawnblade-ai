@@ -4,7 +4,7 @@
 - **On a computer or a wide tablet the attack, its defenders and "HIT FOR" stand together in the middle.** The attack stood at the left edge of the screen and what it hit for at the right edge. Found by Gemini (J301).
 - **Your weapon and equipment stay in the middle when your hand is empty.** They used to jump to the left edge. Your action points stand in the same column now.
 - **The Sharp computer goes for the win.** When Prism had 3 life or less, it sometimes still spent a big attack on one of her auras. Now it attacks her. Found by Gemini (J303). In 640 test games it won about as often as before.
-- Phones look as they did.
+- On the narrowest phones a second defender no longer covers the first letter of "HIT FOR". Every other phone looks as it did.
 
 ## v9.42 — Look back after a game with a friend
 
