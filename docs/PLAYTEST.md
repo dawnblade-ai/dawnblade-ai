@@ -133,6 +133,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 **The code, if you read it**
 - `min/` holds what the page loads: generated copies of `ui/` and `engine/` without comments (v9.11). Read and quote the sources; the line numbers are the same.
 
+**The computer's play**
+- At one life it may block an attack that is already stopped: a pump can still come, and there may be no next turn for the card. Measured both ways (J358, v9.54). When two moves win this turn it may play the one that looks slower: it plays the one that wins against more of the hands you could hold.
+
 **The game**
 - Rules text quoted from the Comprehensive Rules is verbatim, typos included ("Battleworn is triggered-static ability").
 - The deck lists are the printed precons, banned cards included: that is the format.
