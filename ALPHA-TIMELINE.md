@@ -433,7 +433,7 @@ options as we can think of including draft and tournament." Then: "add this to t
 | # | step | what the player gets | model · effort |
 |---|---|---|---|
 | B6a ✅ v9.45 | one rule sheet for a table, agreed in the lobby and kept in the record | a friends' table by its own rules | opus · high |
-| B6b | the two doors; the Pub's Create and Join; waiting never stops play | one person online has a good evening | opus · high |
+| B6b ✅ v9.46 | the two doors; the Pub's Create and Join (the list is built and closed: `window.PUB.on`); waiting never stops play | one person online has a good evening | opus · high |
 | B6c | another round between two phones: best of 3, winner stays, open hands, take back a move | an evening, not one game | opus · high |
 | LB | look-back over B1 to B6 | | opus · medium |
 | B7 + B8 | the draft, its board, practice draft; Draft joins Create | a draft with friends, or alone | opus · high, then medium |
@@ -522,3 +522,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-27 (CEO, v9.43 ✅): the middle of a computer's screen stands together (J301), Sharp goes for the win against a nearly dead Prism (J303), and Gravy wears his own gloves (J305, a player). CEO defaults, the user may overrule: old games replay in the gear they were played with.
 2026-12-27 (CEO, v9.44 ✅): the attack stays on the table when an instant answers it (J315), and an iPhone's short middle can be read (J281); both the user's reports. CEO default, the user may overrule: in a short middle "Any blocks?" leaves once a blocker is declared, and a sum with no defence is not written.
 2026-12-27 (CEO, B6a ✅ v9.45): a table between two phones plays by the rules its host chose, and the friend reads them before sitting down. CEO defaults, the user may overrule: Standard comes first, so a friends' game has a clock unless it is switched off; that clock stands still while a phone is away; another starting life or a head start counts nowhere but in the history; slow is 120 seconds a turn, fast is 40. NOW: B6b, the two doors and the Pub, opus · high. Its list of tables is a public door: built, then opened by the user's word.
+2026-12-27 (CEO, B6b ✅ v9.46): Multiplayer is two doors, and whoever waits plays the computer until a bell rings. CEO defaults, the user may overrule: the list of open tables is built whole and stays closed behind one line until the user says yes; until then the Pub offers the search for the next player and a friend's link; a stranger has 20 seconds, a friend all the time there is; "Not now" and silence both take the table off the list; table night is a guess at Saturday evening in America. NOW: B6c, another round between two phones, opus · high.
