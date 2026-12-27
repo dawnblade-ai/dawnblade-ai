@@ -211,7 +211,7 @@ async function run(browser, vp, web, R){
 
     /* a table of drawn heroes: the first friend turns it down, the second loads the page again while they read, and sits down */
     if(!LIVE){ const H = await go(base + "?screen=doors&pace=0"); await H.tap("door-link"); await H.see("house-create"); await H.tap("set-chaos"); await H.tap("house-open"); await H.see("waiting-phone"); await H.page.waitForFunction(() => window.DawnRoom); await H.page.waitForTimeout(600); await H.tap("share");
-      const l2 = await H.page.evaluate(() => (window.__shared[0] || {}).url), empty = () => H.page.waitForFunction(() => /Waiting for your friend/i.test((document.querySelector(".f9 h1") || {}).textContent || ""), null, { timeout: 30000 }); ok(!(await H.page.locator(".f9 .seat .hero").count()), "a hero nobody has drawn yet is not shown"); await H.fits("the chaos wait fits"); await H.shot("chaos-wait");
+      const l2 = await H.page.evaluate(() => (window.__shared[0] || {}).url), empty = () => H.page.waitForFunction(() => /Your friend has left/i.test((document.querySelector(".f9 h1") || {}).textContent || ""), null, { timeout: 30000 }); ok(!(await H.page.locator(".f9 .seat .hero").count()), "a hero nobody has drawn yet is not shown"); await H.fits("the chaos wait fits"); await H.shot("chaos-wait");
       const C = await go(l2); await C.see("house-invite", 45000); await C.shot("chaos-invite"); await C.page.locator('.hs-page [aria-label="Back"]').first().click(); await C.see("title"); await C.page.waitForTimeout(300);
       ok(!/join=/.test(C.page.url()), "turning it down spends the link", C.page.url()); await empty(); ok(true, "and the host's table stands");
       /* J333: a friend who sat down closes the page before the deal: the host is told, and the table stands for the next one */
@@ -222,7 +222,7 @@ async function run(browser, vp, web, R){
       const names = await Promise.all([H, C2].map(X => X.page.evaluate(() => window.DawnUIApp.session().state().sides.map(s => s.heroKey).join()))); ok(names[0] === names[1], "two drawn heroes, the same to both", names.join(" / "));
       await H.page.evaluate(() => 0); for(const X of [H, C2]) ok(await X.page.evaluate(() => JSON.parse(localStorage.getItem("dawnui.table.rules") || "null") == null || JSON.parse(localStorage.getItem("dawnui.table.rules")).heroes === "random"), "the last table is the host's to remember"); }
     const E = await go(base + "?join=zzzz"); await E.see("waiting-fail", 30000);
-    ok(/friend's table is not open/.test(await E.text(".f9 .h p")), "nobody home is said plainly", await E.text(".f9 .h p")); await E.fits("nobody home fits"); await E.shot("nobody");
+    ok(/ask your friend to open Dawnblade/.test(await E.text(".f9 .h p")), "nobody home is said plainly", await E.text(".f9 .h p")); await E.fits("nobody home fits"); await E.shot("nobody");
     await E.tap("again"); await E.see("waiting-fail", 30000); ok(!(await E.page.locator(b_("waiting-phone")).count()), "Try again asks as the friend"); 
     await E.page.locator('.f9 [aria-label="Back"]').first().click(); await E.see("title"); await E.page.waitForTimeout(300); ok(!/join=/.test(E.page.url()), "Back lets it go");
     /* a phone that can neither share nor copy: the address stands on a line of its own, whole, and nothing runs into it (J248) */
