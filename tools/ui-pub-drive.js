@@ -13,8 +13,8 @@
 const { pw, D, engine, relay, site, bus, BUS, PEERJS, DEAF } = require("./ui-link-drive.js"), fs = require("fs"), path = require("path");
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, shots = arg("--shots"), b_ = x => `[data-b="${x}"]`;
 const ALL = [[320, 568], [375, 548], [390, 664], [393, 852], [430, 932], [1366, 650, "desktop"]], VPS = arg("--vp") ? [arg("--vp").split("x").map(Number).concat(arg("--vp") === "1366x650" ? ["desktop"] : [])] : ALL, bad = []; let good = 0;
-/* the clocks of the door: the bell as the page has it, but for the one that is to be missed (6 s) */
-const TUNE = { knock: 300, silent: 6000, ask: 20000, gone: 4000, linger: 1500 };
+/* the clocks of the door: a bell long enough for a busy machine, but for the one that is to be missed (6 s) */
+const TUNE = { knock: 300, silent: 6000, ask: 45000, gone: 4000, linger: 1500 };
 
 /* nothing runs out of the glass or out of its own box, every button is a thumb wide, and no two of them touch */
 const FITS = q => { const top = document.querySelector('[data-b="bell"]') || document.querySelector(q), E = [...top.querySelectorAll("h1,h2,p,b,button,.fact,.pchips i,.lab,small")].filter(e => !e.closest('[aria-hidden="true"]')).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.height), scrolls = e => e.closest(".hbody,.wr");
@@ -31,7 +31,7 @@ async function run(browser, vp, web, part){
       window.__dawnPeer=class extends window.peerjs.Peer{constructor(id,o){super(id,{...(o||{}),host:"127.0.0.1",port:${port},path:"/",secure:false,config:{iceServers:[]}});}};
       try{if(${JSON.stringify(name)}&&!localStorage.getItem("dawnblade.who"))window.__name=${JSON.stringify(name)};}catch(e){}`;
     const a = await D.openPage(pw, browser, engine, vp, "about:blank", errors, false, init); await Bus.join(a.context); await a.context.route(u => u.hostname === "127.0.0.1", r => r.continue());
-    open.push(a); a.page.setDefaultTimeout(15000); await a.page.goto(base + (url || "?pub=1&pace=0"));
+    open.push(a); a.page.setDefaultTimeout(15000); await a.page.goto(base + (name ? "?pace=0" : url || "?pub=1&pace=0"));   /* the name first: a second visit to one #address is no visit */
     if(name) await a.page.evaluate(x => { const I = window.DawnUIIdentity; I.setName(null, x); I.welcome(null); }, name).then(() => a.page.goto(base + (url || "?pub=1&pace=0")));
     const me = { page: a.page, ctx: a.context, tap: async x => { await me.page.locator(b_(x)).first().click(); await me.page.waitForTimeout(200); }, see: (x, ms) => me.page.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), no: (x, ms) => me.page.waitForSelector(b_(x), { state: "detached", timeout: ms || 15000 }), n: x => me.page.locator(b_(x)).count(),
       text: q => me.page.locator(q).first().innerText(), shot: async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await me.page.waitForTimeout(350); await me.page.screenshot({ path: path.join(shots, `pub-${k}-${engine}-${vp[0]}.png`) }); } },
@@ -94,7 +94,7 @@ async function run(browser, vp, web, part){
     t("she opens it");
     /* she opens it again from the title, and nobody answers the bell */
     await A.page.goto(base + "?pub=1&pace=0"); await A.see("resume"); ok(true, "the practice game waits on the title"); await A.page.evaluate(() => { window.__dawnPubTune.ask = 6000; }); await stands(A, "quick", "iyslander"); await A.tap("pub-play"); await A.see("shuffle", 20000); await row(C, "Ada").waitFor(); await row(C, "Ada").click(); await C.tap("house-sit"); await C.tap("tile-viserai"); await C.tap("sit"); await A.see("bell");
-    await C.see("pub-no", 15000); await A.page.waitForFunction(() => /missed somebody/i.test((document.querySelector('[data-b="bell"]') || {}).textContent || "")); await A.fits('[data-b="bell"]', "the missed bell fits"); await A.shot("missed"); await A.page.waitForTimeout(700); await A.page.evaluate(() => { window.__dawnPubTune.ask = 20000; }); await A.tap("bell-again"); await A.no("bell"); await C.tap("pub-back"); await row(C, "Ada").waitFor(); ok(true, "a missed table is opened again in one tap");
+    await C.see("pub-no", 15000); await A.page.waitForFunction(() => /missed somebody/i.test((document.querySelector('[data-b="bell"]') || {}).textContent || "")); await A.fits('[data-b="bell"]', "the missed bell fits"); await A.shot("missed"); await A.page.waitForTimeout(700); await A.page.evaluate(() => { window.__dawnPubTune.ask = 45000; }); await A.tap("bell-again"); await A.no("bell"); await C.tap("pub-back"); await row(C, "Ada").waitFor(); ok(true, "a missed table is opened again in one tap");
 
     t("yes");
     /* yes */

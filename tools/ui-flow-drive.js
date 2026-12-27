@@ -303,7 +303,7 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
       const label = await page.evaluate(() => document.querySelector('[data-b="rematch"]').textContent.trim());
       if(label !== "New table") bad.push(`a two-phone room offers "${label}", not "New table"`);
       else steps.push('a room offers "New table", not a rematch');
-      await tapB(page, "rematch"); await need(".f2", "New table returns to the ways to play");
+      await tapB(page, "rematch"); await need(".doors", "New table returns to the two doors");
     }
   } catch(e){ if(e.message !== "stop") bad.push("phones: " + e.message.split("\n")[0]); }
   errors.forEach(e => bad.push(e));
@@ -1483,7 +1483,7 @@ async function main(){
         const e2 = [], pg = await openPage(pw, browser, engine, [393, 660], PLAY + "?screen=f9&v=server", e2); await settle(pg.page, 300);
         const t = await pg.page.evaluate(() => (document.querySelector(".f9 .h p") || {}).textContent);
         await pg.context.close();
-        const okp = t === "Looking for another player. Playing the AI ends the search." && !e2.length;
+        const okp = t === "Looking for another player. Play the computer meanwhile: a bell rings when somebody is here." && !e2.length;
         if(!okp) failed = true;
         console.log(`${okp ? "PASS" : "FAIL"}  ${engine.padEnd(8)} ${"F9 honesty".padEnd(14)} 393x660  the server wait says "${t}"${e2.length ? " " + e2[0] : ""}`);
       }

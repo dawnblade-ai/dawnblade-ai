@@ -172,7 +172,7 @@ async function run(browser, vp, web, R){
     await A.tap("tile-iyslander"); await A.tap("sit"); await A.see("waiting-phone");
     ok(OWN ? /10 life/.test(await A.text(b_("rules-brief"))) && /Your friend \+5 life/.test(await A.text(b_("rules-brief"))) : /Standard rules/.test(await A.text(b_("rules-brief"))), "the wait names the rules", await A.text(b_("rules-brief")));
     const code = (await A.page.locator(".f9 .codes b").allInnerTexts()).join("");
-    ok(/link/.test(await A.text(b_("share-said"))) && /Keep this page open/.test(await A.text(b_("share-said"))), "the wait says what to send, and to stay");
+    ok(/link/.test(await A.text(b_("share-said"))) && /Keep Dawnblade open/.test(await A.text(b_("share-said"))), "the wait says what to send, and to stay");
     await A.fits("the host's wait fits"); await A.shot("host");
     await A.page.waitForFunction(() => window.DawnRoom); await A.page.waitForTimeout(600);
     await A.tap("share"); const link = await A.page.evaluate(() => (window.__shared[0] || {}).url);
@@ -225,7 +225,7 @@ async function run(browser, vp, web, R){
     await E.page.locator('.f9 [aria-label="Back"]').first().click(); await E.see("title"); await E.page.waitForTimeout(300); ok(!/join=/.test(E.page.url()), "Back lets it go");
     /* a phone that can neither share nor copy: the address stands on a line of its own, whole, and nothing runs into it (J248) */
     const N = await go(base + "?screen=doors&pace=0", "none"); await N.tap("door-link"); await N.tap("house-open"); await N.tap("tile-fai"); await N.tap("sit"); await N.see("waiting-phone"); await N.page.waitForFunction(() => window.DawnRoom); await N.page.waitForTimeout(400); await N.tap("share");
-    ok(/^http\S+\?join=[A-Z0-9]{4}#k=[0-9a-f]{32}$/.test((await N.text(b_("share-url"))).trim()) && /Keep this page open/.test(await N.text(b_("share-said"))), "the bare address stands alone", await N.text(b_("share-said"))); await N.fits("and fits"); await N.shot("bare");
+    ok(/^http\S+\?join=[A-Z0-9]{4}#k=[0-9a-f]{32}$/.test((await N.text(b_("share-url"))).trim()) && /Keep Dawnblade open/.test(await N.text(b_("share-said"))), "the bare address stands alone", await N.text(b_("share-said"))); await N.fits("and fits"); await N.shot("bare");
     const X = await go(base + "?join=nothing-here"); await X.see("title"); ok(true, "a broken link opens the title");
   } catch(e){ bad.push(n + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) if(!a.page.isClosed()) bad.push("   phone " + i + ": " + await a.page.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / ")).catch(() => "?")); }
   /* the browser itself logs a line for a socket the drive cut and for a table that is not there; the page's own errors still count */
