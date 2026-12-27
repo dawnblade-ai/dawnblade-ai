@@ -4,9 +4,12 @@
 .rpw .stage:not(.fl){--h-hub:110px;--cw-hand:66px;--ch-hand:92px;--h-hand:104px;--hn:0px;--hfoot:6px;--stamp:17px;--cw-foe:48px;--ch-foe:46px;--foe-more:14px}
 .rpw .hname,.rpw .htype{display:none}
 .rpw .hub{padding:5px var(--gut)}
+.rpw .handrow .cd.ab .ab-t{font-size:clamp(8px,15cqw,12px);letter-spacing:0;overflow-wrap:normal}   /* J300: a piece of gear is 52 to 66 px wide here: its name stays in whole words */
+.rpw .handrow .cd.ab .ab-win{height:46%}.rpw .handrow .cd.ab .ab-pl{bottom:15px}   /* and clear of the zone word that lies on the card's foot */
 @media (max-width:379px){
   .rpw .stage:not(.fl){--cw-hand:52px;--ch-hand:73px;--h-hand:84px;--stamp:15px;--cw-foe:46px;--foe-more:28px}
   .rpw.open .stage:not(.fl){--cw-hand:47px;--ch-hand:66px;--h-hand:77px}
+  .rpw .cd.hand.xr .ztag{font-size:10px;font-stretch:75%;padding:0 4px 1px}
 }
 @media (max-width:379px) and (max-height:599px){.rpw.open .stage:not(.fl){--cw-chain:80px;--ch-chain:112px}}
 /* a tall phone lays the arena in two rows; here it is one, and the middle keeps its room */

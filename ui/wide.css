@@ -87,7 +87,7 @@
   .stage.fl .f4 [data-b="sit-label"]{left:50%!important;right:auto!important;top:28px!important;transform:translateX(-50%);padding:9px 16px;border-radius:18px;background:rgba(10,14,16,.74);white-space:nowrap}   /* J238: on the seam, clear of both corners' buttons */
   html[data-band] .stage.fl .f4 .coin{width:112px;height:112px;margin:-56px 0 0 -56px;top:44%}
   html[data-band] .stage.fl .f4 .coin .face{width:72px;height:72px}
-  html[data-band] .stage.fl .f4 .slab{left:50%;width:360px;margin-left:-180px;top:calc(44% + 76px);text-align:center;padding:9px 0 0;background:linear-gradient(to right,transparent,rgba(0,0,0,.82) 24% 76%,transparent)}
+  html[data-band] .stage.fl .f4 .slab{left:50%;width:360px;margin-left:-180px;top:calc(44% + 76px);text-align:center;padding:9px 0 0!important;background:linear-gradient(to right,transparent,rgba(0,0,0,.82) 24% 76%,transparent)}
   .stage.fl .f4 .slab::before{display:none}
   .stage.fl .f4 .seatpick{left:50%;right:auto;transform:translateX(-50%)}
   .stage.fl .f4 .hub{left:50%;right:auto;width:min(100%,640px);margin-left:calc(min(100%,640px)/-2);height:92px;background:none;box-shadow:none}
@@ -116,4 +116,5 @@
   .hub{justify-content:center}
   .hub>.btn.primary{max-width:560px}
   .arena{justify-content:center}
+  .centre{--gut:max(16px,calc(50vw - 400px))}   /* the attack, its defenders and what it hits for are read as one thing (J301), not from the two edges of the screen */
 }
