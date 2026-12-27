@@ -1,3 +1,10 @@
+## v9.57 — A win in hand is played
+
+- **Sharp no longer sits on the card that ends the game.** When you have 4 life or less, it now looks at every card and ability it may use at that moment, also while it defends. Found by Gemini (J377).
+- **A keyboard keeps its place.** Opening a screen puts you at its top, going back returns you to the button you came from, and the arrow keys turn the tabs. Found by Gemini (J373, J374).
+- **A question you let be stays let be:** the other phone no longer opens a request for a move back that was already withdrawn (J375). And it says so when the move was to put no card in the arsenal (J376). Both found by Gemini.
+- On small phones Dorinthea and Iyslander no longer run into the winner's red ring (J372), and your thinking time after a game is no longer cut off.
+
 ## v9.56 — Draft your heroes
 
 - **A friends' table can draft.** Multiplayer, **Create**, **Hero draft**. A coin is tossed. Its winner chooses who drafts first or who plays first, and the other player chooses the rest. You ban four heroes in turns, take three each, and each of you secretly chooses the one you play.

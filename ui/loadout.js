@@ -138,7 +138,7 @@ function Loadout(p){
     p.onDone(out); };
   return html`<div class=${"scr lo" + (two ? " two" : "")} data-b="loadout"><div class="frame">
     <div class="hdr"><h1><span class="sub">${firstName(m.hero.n)}${two ? " vs " + foeN : " · before you sit down"}</span>Sideboard</h1></div>
-    ${two ? html`<div class="lo-turn" role="tablist" data-b="lo-turn">${[0, 1].map(t => html`<button role="tab" class=${"lo-t" + (tab === t ? " on" : "")} data-tap data-b=${"lo-turn-" + t}
+    ${two ? html`<div class="lo-turn" role="tablist" data-b="lo-turn" onKeyDown=${(root.DawnUIMenu || {}).tabKeys}>${[0, 1].map(t => html`<button role="tab" class=${"lo-t" + (tab === t ? " on" : "")} data-tap data-b=${"lo-turn-" + t}
         aria-selected=${tab === t ? "true" : "false"} onClick=${() => setTab(t)}>${t === 0 ? "Going 1st" : "Going 2nd"}${p.first === t ? html`<i class="lo-now">this game</i>` : null}</button>`)}</div>` : null}
     <div class="lo-sum" data-b="lo-sum">
       <span class=${"chip" + (left === 0 ? " at" : "")} data-b="lo-size"><${Ico} n="deck" style="width:14px;height:14px"/>Deck ${m.size}</span>

@@ -179,7 +179,7 @@ function Hdr(p){
     <button class="ib dk cx-back" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}>${Ic("back")}</button>`;
 }
 function Seg(p){
-  return html`<div class=${"cx-seg" + (p.two ? " two" : "")} role="tablist" data-b="seg">${p.tabs.map(function(t, i){
+  return html`<div class=${"cx-seg" + (p.two ? " two" : "")} role="tablist" data-b="seg" onKeyDown=${(root.DawnUIMenu || {}).tabKeys}>${p.tabs.map(function(t, i){
     return html`<button role="tab" aria-selected=${i === p.active ? "true" : "false"} class=${i === p.active ? "on" : ""} data-tap data-b=${"tab-" + t.id} onClick=${function(){ if(i !== p.active) p.onGo(t.id); }}>${t.label}</button>`; })}</div>`;
 }
 var RECORD_TABS = [{id: "c1", label: "You"}, {id: "c2", label: "Heroes"}, {id: "c3", label: "Games"}];
@@ -445,7 +445,7 @@ function C3(p){
   }
   return html`<div class="scr cx c3" data-b="c3"><${Sprite}/><div class="frame">
     <${Hdr} sub="Every one, from your side" title="Games" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${2} onGo=${nav.go}/>
-    <div class="vw"><div class="fchips" role="tablist">${FILTERS.filter(function(x){ return x[0] !== "dummy" || s.games.some(function(g){ return g.kind === "dummy"; }); }).map(function(x){ return html`<button class=${"fc" + (f === x[0] ? " on" : "")} data-tap data-b=${"chip-" + x[0]} onClick=${function(){ setF(x[0]); setLimit(40); }}>${x[1]}</button>`; })}</div>
+    <div class="vw"><div class="fchips" role="tablist" onKeyDown=${(root.DawnUIMenu || {}).tabKeys}>${FILTERS.filter(function(x){ return x[0] !== "dummy" || s.games.some(function(g){ return g.kind === "dummy"; }); }).map(function(x){ return html`<button role="tab" aria-selected=${f === x[0] ? "true" : "false"} class=${"fc" + (f === x[0] ? " on" : "")} data-tap data-b=${"chip-" + x[0]} onClick=${function(){ setF(x[0]); setLimit(40); }}>${x[1]}</button>`; })}</div>
       ${body}${sheet}</div></div></div>`;
 }
 

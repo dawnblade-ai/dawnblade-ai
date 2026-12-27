@@ -109,7 +109,7 @@ var card=tab==="play"?sampleOf():null,by={};((T&&T.TIPS)||[]).forEach(function(t
 var here=rows.filter(function(r){return GLOSS[r.n];}).sort(function(a,b){return a.n < b.n?-1:1;}),rest=rows.filter(function(r){return !GLOSS[r.n];});
 var sheet=html`<div class="sheet mn" data-b="rules-sheet" role="dialog" aria-modal="true" aria-label="How to play" ref=${(root.DawnUIMenu||{}).dlg}>
       <div class="mh"><h2>The rules</h2><button class="ib dk" aria-label="Close" data-tap data-b="rules-close" onClick=${p.onClose}><${F.Ico} n="x"/></button></div>
-      <div class="seg rltabs" role="tablist" aria-label="The rules">${[["play","How to play"],["words","Keywords"]].map(function(x){return html`<button role="tab" class=${tab===x[0]?"on":""} aria-selected=${tab===x[0]?"true":"false"} data-tap data-b=${"rules-" + x[0]} onClick=${go(x[0])}>${x[1]}</button>`;})}</div>
+      <div class="seg rltabs" role="tablist" aria-label="The rules" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${[["play","How to play"],["words","Keywords"]].map(function(x){return html`<button role="tab" class=${tab===x[0]?"on":""} aria-selected=${tab===x[0]?"true":"false"} data-tap data-b=${"rules-" + x[0]} onClick=${go(x[0])}>${x[1]}</button>`;})}</div>
       <div class="mb rl-list" data-b="rules-list" ref=${list}>
         ${tab==="play"?html`
           <p class="rl-goal">Two heroes fight. Bring theirs to 0 life and you win.</p>

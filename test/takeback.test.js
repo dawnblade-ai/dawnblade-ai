@@ -70,7 +70,12 @@ test("both ask before either has heard the other: one question stands, and one p
     g.answer(false); carry(); assert.deepEqual(h.state(), {said: "no"}); assert.ok(!g.open() && !h.open(), "nobody waits");
     assert.equal(g.ask(), null); carry(); assert.ok(h.state().asked, "and the guest may ask after all"); h.answer(false); carry(); assert.ok(!g.open() && !h.open());
     h.ask(); g.ask(); sent[1].splice(0).forEach(h.hear); h.off(); carry(); assert.ok(!g.open() && !h.open(), "never mind, while they cross");
+    h.ask(); const late = sent[0].splice(0); h.off(); carry(); late.forEach(g.hear); assert.ok(!g.open(), "a question let be before it arrived does not open (J375)"); h.ask(); carry(); assert.ok(g.state().asked, "a new one does"); h.off(); carry(); assert.ok(!g.open());
   } finally { h.stop(); g.stop(); B.mayBack = may; }
+});
+test("a move without a card has its words too (J376)", () => {
+  const say = a => TB.wordsOf({moves: [{from: 0, seq: 1, seat: 0, action: a}], pts: {}}, 0);
+  assert.equal(say({t: "arsenal", uid: null}), "put no card in the arsenal"); assert.equal(say({t: "arsenal", uid: 7}), "put a card in the arsenal", "and never which"); assert.equal(say({t: "endTurn"}), "ended the turn");
 });
 test("a table without the rule knows no such move, and the refusals are said in words", async () => {
   const {A, B: Y} = await sit("TBDD", {}); try { await play(A, Y, 6); assert.equal(A.s.takeback(), null); assert.equal(A.s.session().back(), null); assert.ok(A.s.session().submit({t: "back", to: 0, at: 6})); } finally { A.s.dispose(); Y.s.dispose(); }

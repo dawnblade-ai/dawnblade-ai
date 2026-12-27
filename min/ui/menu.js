@@ -36,6 +36,28 @@ Promise.resolve().then(function(){if(el.isConnected&&!el.contains(d.activeElemen
 
 
 
+var way=[];
+function trail(e,off){
+var d=root.document,id=function(b){return d.querySelector('.scr [data-b="' + b + '"]');};
+var look=function(back,n){if(off()||d.activeElement&&d.activeElement !==d.body)return;
+var to=null;if(back){for(var i=way.length - 1;i >=0&&!to;i--)if((to=id(way[i])))way.length=i;}
+var found=!!to;if(!to){var all=d.querySelectorAll(".scr");to=all[all.length - 1];if(to&&!to.hasAttribute("tabindex")){to.tabIndex=-1;to.style.outline="none";}}
+if(to&&(!back||found||n > 2))to.focus({preventScroll:true});};
+if(e.repeat||off()||!/^(Enter| |Escape)$/.test(e.key))return;var on=d.activeElement;if(!on||on===d.body&&e.key !=="Escape")return;
+var back=e.key==="Escape"|| /^(Back|Close)$/.test(on.getAttribute("aria-label")||""),b=on.closest&&on.closest("[data-b]"),n=0;
+if(!back&&b&&way[way.length - 1]!==b.dataset.b){way.push(b.dataset.b);if(way.length > 12)way.shift();}
+var go=function(){if(on !==d.body&&on.isConnected&&d.activeElement===on)return n < 12&&again();look(back,n);if(n < 12&&d.activeElement===d.body)again();},again=function(){n++;setTimeout(go,60 + 20 * n);};
+again();
+}
+
+function tabKeys(e){
+var step={ArrowRight:1,ArrowLeft:-1}[e.key],all=[].slice.call(e.currentTarget.querySelectorAll('[role="tab"]:not([disabled])')),i=all.indexOf(root.document.activeElement);
+var to=i < 0?null:step?all[(i + step + all.length)% all.length]:e.key==="Home"?all[0]:e.key==="End"?all[all.length - 1]:null;
+if(!to)return;e.preventDefault();e.stopPropagation();to.focus();to.click();
+}
+
+
+
 function Menu(p){
 var st=useState(p.view||"menu"),view=st[0],setView=st[1],ask=view==="ask",home=p.view==="ask";
 var came=P.useRef(view);if(came.current !==view)came.current=null;
@@ -215,5 +237,5 @@ return html`<div class="scr f8" data-b="name-ask"><div class="frame">
     </div></div></div>`;
 }
 
-return{Menu:Menu,NameAsk:NameAsk,nameWords:nameWords,dlg:dlg};
+return{Menu:Menu,NameAsk:NameAsk,nameWords:nameWords,dlg:dlg,trail:trail,tabKeys:tabKeys};
 });

@@ -16,7 +16,7 @@ const path = require("path"), fs = require("fs");
 const { pathToFileURL } = require("url");
 const D = require("./ui-drive.js");
 const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1]; };
-const VPS = [[375, 548], [390, 699], [393, 852], [430, 932], [1024, 768]].filter(v => !arg("--vp") || v.join("x") === arg("--vp"));
+const VPS = [[320, 568], [375, 548], [390, 699], [393, 852], [430, 932], [1024, 768]].filter(v => !arg("--vp") || v.join("x") === arg("--vp"));
 const EV = { two: [{ t: "rank", hero: "fai" }, { t: "best", which: "fastWin", value: 17, was: null }], one: [{ t: "best", which: "closeWin", value: 1, was: 4 }] };
 const ranked = x => ({ kind: "ranked", events: [], ranked: Object.assign({ state: "ok", from: 1236, to: 1248, stand: "ok", you: { listed: true, rank: 12, games: 20, toGo: 0 }, floor: 3, was: 14 }, x) });
 /* [name, the ending, the pad (a long game or none), the Circuit's model or null, is there a Look back] */
@@ -88,12 +88,17 @@ async function run(engine){
         const p = await page.evaluate(READ), ps = [p.paper, p.plate, p.cap, ...p.btns].filter(Boolean);
         for(const x of ps){ if(!inside(x, scr, 3)) bad.push("off the screen: " + x.s); if(x.light < .99) bad.push("dimmed (" + x.light.toFixed(2) + "): " + x.s); }
         ps.forEach((x, i) => ps.slice(i + 1).forEach(y => { if(over(x, y) && !(x === p.paper && y === p.plate && x.b - y.t < 4)) bad.push(x.s + " lies over " + y.s); }));
-        for(const x of p.parts) if(x.none && clock && x.s === '[data-b="res-line"]') continue; else if(x.none || x.h < 1 || !inside(x, p.paper, 3)) bad.push("not inside the paper: " + x.s + " " + JSON.stringify(x));
+        for(const x of p.parts) if(x.none && (clock || vp[1] < 600 && vp[0] < 350) && x.s === '[data-b="res-line"]') continue; else if(x.none || x.h < 1 || !inside(x, p.paper, 3)) bad.push("not inside the paper: " + x.s + " " + JSON.stringify(x));
         if(clock){ const c = p.time; if(!c || !inside(c, p.paper, 3) || c.cut || c.light < .99 || (p.chips || []).some(y => lies(c, y) || !inside(y, p.paper, 3)) || !p.parts[5].none && lies(c, p.parts[5]) || lies(c, p.parts[0])) bad.push("the time's line is cut, off the paper or on another: " + JSON.stringify([c, p.paper, p.chips, p.parts[5]])); }
         const ln = p.parts[4], hd = p.parts[0]; if(!ln.none && !hd.none && ln.b > hd.t + 1) bad.push("the life line runs into the column heads");
         if(!ln.none && ln.h < 34) bad.push("the life line is only " + ln.h.toFixed(0) + " px tall");
         if(hd && !hd.none && !p.parts[5].none && p.parts[5].t < hd.b - 1) bad.push("the facts lie over the column heads");
         for(const b of p.btns) if(b.w < 43.5 || b.h < 43.5) bad.push("button " + b.s + " is " + b.w.toFixed(0) + "x" + b.h.toFixed(0));
+        /* J361, J372: every hero's name beside the last number and the winner's ring, two digits and one, on either side */
+        if(name === "win, one beat" || name === "fall, plain") bad.push(...await page.evaluate(() => { const out = [], K = window.DawnUIFlow, names = [...new Set(K.catalog.list().map(h => K.firstName(h.n)))];
+          document.querySelectorAll('#res-host .paper h4').forEach(h => { const t = [...h.childNodes].find(n => n.nodeType === 3), fin = h.querySelector(".fin"), num = fin && [...fin.childNodes].find(n => n.nodeType === 3), last = num && num.data, ring = h.querySelector(".ring"), was = t.data, c = h.className; if(!t || !fin) return;
+            num.data = "17"; for(const n of names){ t.data = n; h.className = c.replace(" long", "") + (n.length > 8 ? " long" : ""); const r = document.createRange(); r.selectNodeContents(t); const e = r.getBoundingClientRect().right, x = Math.min(fin.getBoundingClientRect().left, ring ? ring.getBoundingClientRect().left : 1e9); if(e > x - 6) out.push(n + " ends " + (x - e).toFixed(1) + " px before its last number"); }
+            t.data = was; num.data = last; h.className = c; }); return out; }));
         if(p.icons.some(x => !x)) bad.push("a plate's icon has no picture in the page (an empty ring)");
         if(!!model !== !!(p.plate || p.cap)) bad.push("the plate or its line is missing");
         if(arg("--shots")) await page.screenshot({ path: path.join(arg("--shots"), `${engine}-${vp.join("x")}-${name.replace(/\W+/g, "-")}-sheet.png`) });

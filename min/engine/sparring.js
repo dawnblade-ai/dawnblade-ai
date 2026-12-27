@@ -1972,6 +1972,7 @@ budget:envOf("SPXLA_B")!==""?+envOf("SPXLA_B"):300,
 
 
 win:envOf("SPXLA_WIN")!==""?+envOf("SPXLA_WIN"):3,
+nowHp:envOf("SPXLA_NOW")!==""?+envOf("SPXLA_NOW"):4,
 winN:4,
 budgetOwn:envOf("SPXLA_BO")!==""?+envOf("SPXLA_BO"):600,
 
@@ -2131,6 +2132,32 @@ round.forEach((x,i)=> got[i]+=x);
 }
 let b=0;for(let i=1;i < ask.length;i++)if(got[i]> got[b])b=i;
 return{i:ask[b].i,spent};
+}
+
+
+
+function laNow(g,seat,a0){
+const foe=g.sides[1 - seat];if(!(LA.nowHp > 0)||!foe||foe.hp > LA.nowHp||g.prompt||J.pendingOf(g)||!P.hasPriority(g,seat))return null;
+const keep=NOTE;NOTE=null;IN_SEARCH=true;let spent=0;
+try{
+const cands=[a0].concat(laCands(g,seat,null).filter(a=> a.t !=="endTurn"&&a.t !=="pass"&&!(a.t===a0.t&&a.uid===a0.uid)));
+if(cands.length < 2)return null;
+const got=cands.map(()=> 0);
+for(let k=0;k < LA.dets + LA.win;k++){
+const root=laMask(g,seat,k,"now"),round=[];
+for(const a of cands){
+const out=J.reduce(root,a,seat);if(out.error){round.push(0);continue;}
+const r=laRollout(out.state,seat,root,spent,x=> x.turn > root.turn,null,LA.budgetOwn);spent +=r.steps + 1;
+if(!r.done)break;
+round.push(r.n.over&&r.n.over.winner===seat?1:0);
+}
+if(round.length < cands.length)break;
+round.forEach((x,i)=> got[i]+=x);
+if(k===0&&!got.some((x,i)=> i&&x > got[0]))return null;
+}
+let b=0;for(let i=1;i < cands.length;i++)if(got[i]> got[b])b=i;
+return b?cands[b]:null;
+}finally{IN_SEARCH=false;NOTE=keep;LA.stats.steps +=spent;LA.stats.now=(LA.stats.now||0)+ 1;}
 }
 function laSearch(g,seat,a0){
 LA.stats.decisions++;
@@ -2467,7 +2494,8 @@ if(!b)return a0;
 if(!b.a){if(NOTE)NOTE.stop=b.why;return actBase(g,seat,Object.assign({},o,{wallSet:linkOf(g)}));}
 return legal(g,b.a,seat)?tag(b.why,b.a):a0;
 }
-if(!a0||!laPoint(g,seat))return a0;
+if(!a0)return a0;
+if(!laPoint(g,seat)){const w=laNow(g,seat,a0);return w&&legal(g,w,seat)?tag("winNow",w):a0;}
 if(a0Key==="keepsAP")return a0;
 const b=laSearch(g,seat,a0);
 if(!b||!legal(g,b.a,seat))return a0;
@@ -2521,6 +2549,7 @@ return{game:n,steps,errs,trace};
 
 
 const CALL_WHY={
+winNow:"Play it now. It can end the game this turn.",
 pitch:"Pitch your highest-pitch card, to cover the cost in as few cards as possible.",
 pitchChi:"Pitch the Chi card. Only Chi pays this part of the cost.",
 payCancel:"Cancel. Your hand cannot cover this cost.",

@@ -38,16 +38,17 @@ var m=L.moves.filter(function(x){return x.from===to;})[0],a=m&&m.action,n;
 if(!a)return null;
 if(a.uid==="hpow")return "used their hero\u2019s ability";
 if(DID[a.t]&&(n=nameIn(L.pts[m.from].state,a,a.uid)||nameIn(L.pts[m.seq].state,a,a.uid)))return DID[a.t]+ n;
+if(a.t==="arsenal")return a.uid==null?"put no card in the arsenal":"put a card in the arsenal";
 return{pass:"passed",endTurn:"ended the turn"}[a.t]||null;
 }
 function backOf(o){
-var s=o.sess,mine=null,theirs=null,said=null,subs=[],refused=null,timer=null;
+var s=o.sess,mine=null,theirs=null,said=null,subs=[],refused=null,dropped=null,timer=null;
 var again=function(){clearTimeout(timer);if(!mine)return;timer=setTimeout(function(){t.tell();again();},o.every||EVERY);if(timer.unref)timer.unref();};
 var go=function(){again();if(o.rest)o.rest();subs.slice().forEach(function(f){f();});};
 var t={
 can:function(){var f=s.back();return !f?{why:"Not at this table."}:f.why?f:theirs||mine?{why:"One question at a time."}:s.pending()||s.status()!=="ready"?{why:"Wait a moment: the last move is on its way."}:f;},
 ask:function(){var f=t.can();if(f.why)return f.why;mine={to:f.to,at:f.at,n:Math.floor(Math.random()* 1e6)};said=null;s.wish(mine);o.post({ask:mine});go();return null;},
-off:function(){if(!mine)return;o.post({off:mine.at});mine=null;go();},
+off:function(){if(!mine)return;o.post({off:mine.at,n:mine.n});mine=null;go();},
 answer:function(yes){
 if(!theirs)return "nobody asks";var a=theirs;
 if(!yes){theirs=null;refused=a.at + "|" + a.n;o.post({no:a.at});go();return null;}
@@ -58,11 +59,13 @@ open:function(){return !!(mine||theirs);},
 hear:function(m){
 if(!m||typeof m !=="object")return;
 if(m.ask){var a=m.ask;if(!seqish(a.to)||!seqish(a.at)||!seqish(a.n)||a.at !==s.seq()||!s.line())return;if(B.mayBack(s.line(),o.seat,{t:"back",to:a.to,at:a.at}))return o.post({no:a.at});
+if(dropped===a.at + "|" + a.n)return;
 if(theirs)return;if(refused===a.at + "|" + a.n)return o.post({no:a.at});
 
-if(mine){if(!o.seat)return;o.post({off:mine.at});mine=null;}
+if(mine){if(!o.seat)return;o.post({off:mine.at,n:mine.n});mine=null;}
 theirs={to:a.to,at:a.at,n:a.n,line:wordsOf(s.line(),a.to)};said=null;return go();}
 if(seqish(m.no)&&mine&&mine.at===m.no){mine=null;said="no";return go();}
+if(seqish(m.off)&&seqish(m.n))dropped=m.off + "|" + m.n;
 if(seqish(m.off)&&theirs&&theirs.at===m.off){theirs=null;said="off";return go();}
 },
 tell:function(){if(mine)o.post({ask:mine});},

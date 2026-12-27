@@ -168,8 +168,9 @@ if(on&& /^(INPUT|TEXTAREA)$/.test(on.tagName))return on.blur();
 r.setTimeout(()=>{if(e.defaultPrevented||f.screen()==="table")return;
 const b=d.querySelector('.scr [data-b="reader"]')||d.querySelector('.scr [data-b="scrim"]')||[...d.querySelectorAll('.scr [aria-label="Back"]')].pop();
 if(b&&!b.disabled)b.click();},0);};
+const trail=e=>{if(r.DawnUIMenu)r.DawnUIMenu.trail(e,()=> f.screen()==="table");};r.addEventListener("keydown",trail,true);
 r.addEventListener("popstate",pop);r.addEventListener("keydown",esc);
-return{sync,off:()=>{r.removeEventListener("popstate",pop);r.removeEventListener("keydown",esc);}};
+return{sync,off:()=>{r.removeEventListener("keydown",trail,true);r.removeEventListener("popstate",pop);r.removeEventListener("keydown",esc);}};
 }
 
 function App(){

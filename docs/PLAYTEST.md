@@ -235,6 +235,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - An armour word ("2 → 1 defense") stays a moment after its picture has gone (v9.09), over the next thing if one follows at once.
 - The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
+- **The hero draft (v9.56) is a plain board on purpose:** big pictures, a draft against the computer and a best of three with a draft are not built yet. A tap marks a hero, holding the button says it. "Banned nobody" with no hero marked, a clock that stands still while the
+  other phone is away, and a draft kept for an hour are the rules. Each phone keeps its own clock at a friends' table, so the two may differ by a second. Two windows of one browser share their storage: use two contexts, as `tools/ui-draft-drive.js` does.
+
 ## TWO PHONES AT ONE TABLE: what to compare (v9.28; J253, J254)
 
 - **The repo has the two-phone bench already:** `tools/ui-link-drive.js` runs its own rendezvous on this machine over `window.__dawnPeer` (two empty browser contexts, reloads, closed tabs, a frozen page; `--pipe` for the second

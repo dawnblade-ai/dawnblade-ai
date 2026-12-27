@@ -153,7 +153,7 @@ function Paper(p){
     ${p.result ? html`<${LifeLine} pad=${p.pad} names=${p.names} turn=${p.turn} beside=${p.beside} fork=${p.fork}/>` : null}
     <div class=${"cols" + (p.clock ? " tm" : "")} ref=${ref} data-b="cols">
       ${cols.map(function(c){
-        return html`<div data-b=${"col-" + c.seat}><h4 class=${p.result ? "k" + c.seat : ""}>${c.seat === 0 ? "You" : c.name}${p.result ? html`<span class="fin" data-b=${"fin-" + c.seat}>${c.cur}${p.winner === c.seat ? html`<${Ring} small=${true}/>` : null}</span>` : null}</h4>
+        return html`<div data-b=${"col-" + c.seat}><h4 class=${p.result ? "k" + c.seat + (c.seat && c.name.length > 8 ? " long" : "") : ""}>${c.seat === 0 ? "You" : c.name}${p.result ? html`<span class="fin" data-b=${"fin-" + c.seat}>${c.cur}${p.winner === c.seat ? html`<${Ring} small=${true}/>` : null}</span>` : null}</h4>
           ${c.rows.map(function(r){
             return r.k === "a"
               ? html`<div class="r a"><em>T${r.turn}</em>${r.src}<b>${r.text}</b></div>`
