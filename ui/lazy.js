@@ -7,6 +7,7 @@
      can(group, env)               the page names that group (so a mode it serves may light before it is loaded)
      (group "review": Look back, its count and a second try from it, with their sheet, asked for from the result page; V7, W4, A1)
      listOf(group, doc)            the group's files, in page order
+     Door({group, name, wait, draw(module), onBack})      a screen whose files come on demand: `wait` meanwhile, "try again" when they did not arrive
      worker(env)                   where the AI worker's file stands: the page's own tag says (group "worker")
    ============================================================ */
 (function(root, factory){
@@ -41,5 +42,11 @@ function load(group, env){
   return pending[group];
 }
 function worker(env){ return env.AI_WORKER_URL || listOf("worker", env.document)[0] || "ui/worker/ai.js"; }
-return {load: load, can: can, listOf: listOf, worker: worker};
+function Door(p){
+  var P = root.htmPreact, html = P.html, st = P.useState(0), n = st[0], set = st[1], X = root[p.name];
+  P.useEffect(function(){ var on = true; if(!X && n >= 0) load(p.group, root).then(function(){ if(on) set(n + 1); }, function(){ if(on) set(-1); }); return function(){ on = false; }; }, [n < 0, p.name]);
+  if(X) return p.draw(X);
+  return n >= 0 ? html`<${p.wait} onBack=${p.onBack}/>` : html`<div class="scr"><div class="frame"><div class="failbox"><b>This page did not arrive.</b><p>Check your connection, then try again.</p><button class="btn" data-tap data-b="about-retry" onClick=${function(){ set(0); }}>Try again</button><button class="btn sec" data-tap data-b="back" aria-label="Back" onClick=${p.onBack}>Back to the title</button></div></div></div>`;
+}
+return {Door: Door, load: load, can: can, listOf: listOf, worker: worker};
 });

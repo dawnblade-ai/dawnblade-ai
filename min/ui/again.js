@@ -127,8 +127,8 @@ function doors(exit,pace){
 var seat=function(h,rec,ended){return root.DawnUISession.openLocal({query:Object.assign({},pace !=null?{pace:pace}:{},h.steady?{search:"0"}:{}),resume:rec,apart:true,ended:ended},root);};
 var to=function(f){var x;try{x=f();}catch(e){x={screen:"fail",why:String(e&&e.message||e)};}exit(x);};
 return{
-again:function(home,d){to(function(){return{screen:"table",session:seat(home,cut(home.rec,d.i)),ctx:{kind:"again"},again:{home:home,d:d}};});},
-back:function(home,more){if(home.shelf)return exit({screen:"look",look:Object.assign({},home,more)});
+again:function(home,d){to(function(){return{screen:"table",session:seat(home,cut(home.rec,d.i)),ctx:{kind:"again"},again:{home:home,d:home.link?Object.assign({sent:true},d):d}};});},
+back:function(home,more){if(home.shelf||home.link)return exit({screen:"look",look:Object.assign({},home,more)});
 to(function(){return{screen:"table",session:seat(home,home.rec,true),ctx:home.ctx,ended:Object.assign({},home,more)};});},
 watch:function(home,turn,span){exit({screen:"replay",replay:{home:home,turn:turn,span:span}});}
 };
@@ -184,7 +184,7 @@ var m=moveOf(t,d,env),g=state&&state.over?markOf(state):null;
 return m.line + ". " +(g?ending(g,foe).line + ".":t.both?"Then you had " + t.both.life[0]+ " life, " + foe + " " + t.both.life[1]+ ".":"You came back before the turn was done.");
 }
 
-function asCall(d){return{k:"Last time",line:d.you,why:"Same cards, same board. Play it another way.",action:null};}
+function asCall(d){return{k:d.sent?"In the game":"Last time",line:d.you,why:"Same cards, same board. Play it another way.",action:null};}
 
 
 var P=root.htmPreact||{},html=P.html;

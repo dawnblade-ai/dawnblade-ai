@@ -6,6 +6,7 @@
      Sheet({rec, foe, onClose, onTry(d, res), onWatch(turn | null, res, span?), res?, at?, turn?, tab?, tries?})     the last five: back from a second try or the replay, as it was
                                                    left. `span` {from, to}: one moment of that turn (ui/moments.js), and the way back is Highlights.
                                                    `old`: a kept game this version plays out differently (ui/shelf.js): its numbers, no replay
+                                                   `chair`: the hero of whoever sent this game (ui/share.js): "you" is that seat. `steady`: how the computer played it, for a link
      rowWords(r, foe) · hitWords(h, foe) · giftWords(h) · grouped(hits) · STATS      the words, held by test/ui-look.test.js
    Loaded when it is asked for, with ui/tally.js, ui/again.js and ui/look.css (ui/lazy.js, group "review").
    ============================================================ */
@@ -184,7 +185,7 @@ function Cards(p){
 function Sheet(p){
   var env = p.env || root, st = P.useState({res: p.res || null, err: null}), s = st[0], set = st[1];
   var tb = P.useState(p.tab || "stats"), tab = tb[0], setTab = tb[1], wh = P.useState(0), who = wh[0], setWho = wh[1], tn = P.useState(p.turn != null ? p.turn : null), turn = tn[0], setTurn = tn[1];
-  var rd = P.useState(null), read = rd[0], setRead = rd[1], body = P.useRef(null), esc = P.useRef(null), foe = p.foe || "They";
+  var rd = P.useState(null), read = rd[0], setRead = rd[1], body = P.useRef(null), esc = P.useRef(null), foe = p.foe || "They", sd = P.useState(""), said = sd[0], setSaid = sd[1];
   var c = s.res, back = p.res && p.at != null ? p.at : null;
   /* the page is drawn first, then the game is counted (tens of milliseconds on a phone): the tap that opened it is answered at once */
   P.useEffect(function(){
@@ -203,12 +204,17 @@ function Sheet(p){
   var go = function(x){ setTab(x); if(body.current) body.current.scrollTop = 0; };
   var at = c ? turn != null ? turn : back != null ? (c.turns.filter(function(t){ return t.at && t.at.i === back; })[0] || c.turns[c.turns.length - 1]).turn : c.turns[c.turns.length - 1].turn : null;
   var left = P.useMemo(function(){ return c ? c.left || [0, 1].map(function(i){ return TL().left(c.end, i, env); }) : null; }, [c]);
+  /* SHARE (ui/share.js): the whole game, or one of its highlights. Straight from the tap: a phone opens its share sheet for nothing less */
+  var share = function(i){
+    var SH = root.DawnUIShare, me = SH.heroOf(p.rec.hero), M = root.DawnUIMoments, m = i == null ? null : M.momentsOf(c, foe, me)[i];
+    try { SH.send(SH.link(p.rec, c, {steady: p.steady, moment: m}, env), SH.words(me, foe, c.turn, m)).then(setSaid); } catch(e){ setSaid("This game could not be made into a link."); }
+  };
   var tabs = [["stats", "Stats"], ["cards", "Cards"], ["moments", "Highlights"]].concat(p.onWatch && c ? [["replay", "Replay"]] : []);   /* the last is a door: the replay is the table itself (ui/replay.js) */
   return html`<div class="lk" data-b="look" role="dialog" aria-modal="true" aria-label="Look back">
-    <div class="lk-top"><h2>Look back</h2><p data-b="look-line">Against ${foe}.${c ? " " + AG().ending({over: c.over, turn: c.turn, life: c.life}, foe).line + "." : ""}</p></div>
+    <div class="lk-top">${p.onWatch && c ? html`<button class="btn sec lk-sh" data-tap data-b="look-share" aria-label="Share this game as a link" onClick=${function(){ share(null); }}><${root.DawnUIFlow.Ico} n="share"/>Share</button>` : null}<h2>Look back</h2><p data-b="look-line">${p.chair ? "You are in " + p.chair + "’s chair, against " : "Against "}${foe}.${c ? " " + AG().ending({over: c.over, turn: c.turn, life: c.life}, foe).line + "." : ""}</p><p class="lk-said" role="status" data-b="look-said">${said}</p></div>
     <div class="lk-bd" data-b="look-body" ref=${body}>${p.old && c ? html`<p class="lk-p" data-b="look-old">Played on an older version of Dawnblade: the numbers are kept, the replay is not.</p>` : null}${s.err ? html`<p class="lk-p" data-b="look-err">This game could not be counted: ${s.err}.</p>` : !c ? null
       : tab === "cards" ? html`<${Cards} c=${c} foe=${foe} who=${who} onWho=${setWho} onRead=${setRead}/>`
-      : tab === "moments" ? html`<${root.DawnUIMoments.List} c=${c} foe=${foe} onWatch=${p.onWatch} onRead=${setRead}/>`
+      : tab === "moments" ? html`<${root.DawnUIMoments.List} c=${c} foe=${foe} onWatch=${p.onWatch} onShare=${share} onRead=${setRead}/>`
       : html`<${Stats} c=${c} foe=${foe} left=${left} turn=${at} tries=${p.tries} onTurn=${setTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${setRead}/>`}</div>
     <div class="lk-tabs"><button class="bk" data-tap data-b="look-close" aria-label=${p.closeLabel || "Back to the result"} onClick=${p.onClose}>‹</button>${tabs.map(function(t){ return html`<button class=${tab === t[0] ? "on" : ""} data-tap data-b=${"look-tab-" + t[0]} aria-pressed=${tab === t[0]} onClick=${function(){ if(t[0] === "replay") p.onWatch(null, c); else go(t[0]); }}>${t[1]}</button>`; })}</div>
   </div><${AG().Read} c=${read} onClose=${function(){ setRead(null); }}/>`;

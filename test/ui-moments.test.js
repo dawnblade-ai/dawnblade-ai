@@ -50,7 +50,7 @@ const by = (ms, k) => ms.find(m => m.k.includes(k));
 test("a tie is nobody's highlight, and a small figure is none", () => {
   assert.equal(by(M.momentsOf(made([[[0, "A", 6, 6]], [[1, "B", 6, 6]]]), "Zed"), "Biggest hit"), undefined); assert.equal(by(M.momentsOf(made([[[0, "A", 7, 7]], [[1, "B", 6, 6]]]), "Zed"), "Biggest hit").title, "A for 7");
   assert.equal(by(M.momentsOf(made([[[0, "A", 3, 3]], [[1, "B", 2, 2]]]), "Zed"), "Biggest hit"), undefined); assert.equal(by(M.momentsOf(made([[[0, "A", 6, 1]], [[1, "B", 5, 0]]]), "Zed"), "Biggest block"), undefined);
-  assert.equal(by(M.momentsOf(made([[[0, "A", 7, 1]], [[1, "B", 5, 0]]]), "Zed"), "Biggest block").title, "6 stopped");
+  assert.equal(by(M.momentsOf(made([[[0, "A", 7, 1]], [[1, "B", 5, 0]]]), "Zed"), "Biggest block").title, "Zed stopped 6");
   assert.equal(by(M.momentsOf(made([[[0, "A", 1, 0], [0, "A", 1, 0], [0, "A", 1, 0]]]), "Zed"), "Most attacks"), undefined, "three attacks are a turn like any other"); assert.equal(by(M.momentsOf(made([[[0, "A", 1, 0], [0, "B", 1, 0], [0, "A", 1, 0], [0, "A", 1, 1]]]), "Zed"), "Most attacks").say, "You sent 4, and 1 got through.");
   assert.deepEqual(M.momentsOf(made([[[0, "A", 2, 1]], [[1, "B", 2, 1]]]), "Zed"), [], "a game without one says so");
 });

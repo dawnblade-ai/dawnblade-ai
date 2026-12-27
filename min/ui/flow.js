@@ -399,7 +399,8 @@ function Rules(p){return html`<${root.DawnUILearn.Rules} ...${p}/>`;}
 
 
 
-function tableLink(env,code,key){var l=env&&env.location,base=l&& /^https?:$/.test(l.protocol)?l.origin + l.pathname:"https://dawnblade-ai.github.io/dawnblade-ai/play.html";return base + "?join=" + encodeURIComponent(code)+(key?"#k=" + key:"");}
+function pageAddress(env){var l=env&&env.location;return l&& /^https?:$/.test(l.protocol)?l.origin + l.pathname:"https://dawnblade-ai.github.io/dawnblade-ai/play.html";}
+function tableLink(env,code,key){return pageAddress(env)+ "?join=" + encodeURIComponent(code)+(key?"#k=" + key:"");}
 
 function share(env,url,text){
 var nav=(env&&env.navigator)||{},copy=function(){
@@ -413,11 +414,12 @@ catch(e){return copy();}
 }
 
 
-var spending=false;
-function spendLink(env){
-if(!spending){spending=true;env.addEventListener("popstate",function(){spendLink(env);});}
-try{var l=env.location,q=new URLSearchParams(l.search);if(!q.has("join"))return;q.delete("join");var r=q.toString();
-env.history.replaceState(env.history.state,"",l.pathname +(r?"?" + r:"")+ l.hash.replace(/^#k=.*$/,""));}catch(e){}
+var spending=false,spent=null;
+function spendLink(env,back){
+if(!spending){spending=true;env.addEventListener("popstate",function(){spendLink(env,true);});}
+try{var l=env.location,q=new URLSearchParams(l.search);if(!back)spent=l.hash;else if(/^#r=/.test(l.hash)&&l.hash !==spent)return;
+if(!q.has("join")&&!/^#r=/.test(l.hash))return;q.delete("join");var r=q.toString();
+env.history.replaceState(env.history.state,"",l.pathname +(r?"?" + r:"")+ l.hash.replace(/^#[kr]=.*$/,""));}catch(e){}
 }
 var STAY="Keep this page open until they arrive.";
 function Dots(){return html`<span class="dots"><i></i><i></i><i></i></span>`;}
@@ -458,6 +460,6 @@ else if(v==="rejoin")body=html`<div class="wr" style=${p.onAgain?"--btnh:138px":
 return html`<div class="scr f9" data-b="waiting">${v==="quiet"&&!solo?body:solo?html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}`:html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return{share:share,tableLink:tableLink,spendLink:spendLink,Alpha:Alpha,NOTICE:NOTICE,Sprite:Sprite,Thumb:Thumb,Title:Title,Ways:Ways,Heroes:Heroes,SitDown:SitDown,Menu:Menu,Result:Result,Rules:Rules,Waiting:Waiting,NameAsk:NameAsk,Thinking:Thinking,modeRows:modeRows,seatingLocal:seatingLocal,seatingNet:seatingNet,dieRoll:dieRoll,netStage:netStage,rematchKind:rematchKind,findOpponent:findOpponent,
+return{share:share,pageAddress:pageAddress,tableLink:tableLink,spendLink:spendLink,Alpha:Alpha,NOTICE:NOTICE,Sprite:Sprite,Thumb:Thumb,Title:Title,Ways:Ways,Heroes:Heroes,SitDown:SitDown,Menu:Menu,Result:Result,Rules:Rules,Waiting:Waiting,NameAsk:NameAsk,Thinking:Thinking,modeRows:modeRows,seatingLocal:seatingLocal,seatingNet:seatingNet,dieRoll:dieRoll,netStage:netStage,rematchKind:rematchKind,findOpponent:findOpponent,
 catalog:catalog,store:store,Ico:Ico,Switch:Switch,readLast:readLast,firstName:firstName,K_SPEED:K_SPEED,K_WAY:K_WAY,K_PAY:K_PAY,K_PAY_SAID:K_PAY_SAID};
 });

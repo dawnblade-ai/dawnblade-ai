@@ -57,6 +57,10 @@ if(root.navigator&&root.navigator.standalone===true)[500,1200,2500].forEach(ms=>
 }
 
 
+const came=root.location.hash;
+root.addEventListener("hashchange",()=>{const h=root.location.hash;if(h !==came&&root.DawnUIFriend.replayIn(h))root.location.reload();});
+
+
 doc.addEventListener("touchstart",function(){},{passive:true});
 let held=null;
 const release=()=>{if(held){held.classList.remove("pressed");held=null;}};

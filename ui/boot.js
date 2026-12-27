@@ -56,6 +56,10 @@ function start(){
     if(root.navigator && root.navigator.standalone === true) [500, 1200, 2500].forEach(ms => root.setTimeout(on, ms));
   }
 
+  /* A REPLAY'S LINK opened over a page that is already here (ui/share.js): only what stands after the # changes, and the browser loads nothing by itself. A game under way is kept */
+  const came = root.location.hash;
+  root.addEventListener("hashchange", () => { const h = root.location.hash; if(h !== came && root.DawnUIFriend.replayIn(h)) root.location.reload(); });
+
   /* PRESS: a class within the frame of the touch; the action itself fires on pointerup elsewhere */
   doc.addEventListener("touchstart", function(){}, {passive: true});
   let held = null;
