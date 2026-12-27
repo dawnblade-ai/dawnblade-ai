@@ -13,13 +13,14 @@
    phone's deck seed travels before the game is over (sent early, it would open the whole deck, and the order of it). So a changed page could show a false hand; it can
    play no card it does not hold. The other phone's word is believed only where it fits the table: as many cards as their hand holds, a card in the arsenal where one lies there.
    A move comes a moment before the word about it: for that moment (`LATE`) the last hand stays, so nothing flickers.
+   A WORD MAY BE LOST (the other page was just being loaded again): the phone whose cards do not fit the table asks, `{ask: 1}`, and asks again, `TRIES` times at most.
    ============================================================ */
 (function(root, factory){
   if(typeof module === "object" && module.exports) module.exports = factory(root, require("../engine/cards.js"));
   else root.DawnUIOpenHand = factory(root, root.DawnCards);
 })(typeof self !== "undefined" ? self : this, function(root, C){
 
-var MOST = 40, LATE = 1500;
+var MOST = 40, LATE = 1500, AGAIN = 3000, TRIES = 20;
 var cardNames = function(cs){ return (cs || []).filter(Boolean).slice(0, MOST).map(function(c){ return [c.name, c.pitch || 0]; }); };
 var arsOf = function(s){ var a = s && s.arsenal; return !a ? [] : Array.isArray(a) ? a : [a]; };
 /* [[name, pitch]] -> cards, or null: a name this phone's own card data does not know is no card */
@@ -34,20 +35,22 @@ function readHand(x, db, w){
   return out;
 }
 function handsOf(o){
-  var foe = 1 - o.seat, said = null, last = null, late = null, subs = [];
+  var foe = 1 - o.seat, said = null, last = null, late = null, subs = [], asked = 0, tries = 0, dead = false;
   var bump = function(){ subs.slice().forEach(function(f){ f(); }); };
   var fits = function(){ var g = o.state(), s = g && g.sides && g.sides[foe]; return !!s && !!last && s.hand.length === last.hand.length && arsOf(s).length === last.ars.length; };
+  var fine = function(){ if(late){ clearTimeout(late.t); late = null; } tries = 0; };
+  /* nothing that fits came in time: a back is drawn, and the other phone is asked for its word */
+  var chase = function(l){ return function(){ if(dead || late !== l) return; if(fits()){ fine(); return bump(); } var first = !l.over; l.over = true; if(tries++ < TRIES){ o.post({ask: 1}); l.t = setTimeout(chase(l), o.again || AGAIN); } if(first) bump(); }; };
+  var wait = function(){ if(!late && !dead){ var l = late = {over: false, t: 0}; l.t = setTimeout(chase(l), o.late || LATE); } };
   return {
     tell: function(again){ var g = o.state(), s = g && g.sides && g.sides[o.seat]; if(!s) return; var m = {h: cardNames(s.hand), a: cardNames(arsOf(s))}, k = JSON.stringify(m); if(k === said && !again) return; said = k; o.post(m); },
-    hear: function(m){ var h = m && readHand(m.h, o.db, "h"), a = m && readHand(m.a, o.db, "a"); if(!h || !a) return; last = {hand: h, ars: a}; if(late){ clearTimeout(late.t); late = null; } bump(); },
+    hear: function(m){ if(m && m.ask === 1){ var t = Date.now(); if(t - asked < 400) return; asked = t; return this.tell(true); } var h = m && readHand(m.h, o.db, "h"), a = m && readHand(m.a, o.db, "a"); if(!h || !a) return; last = {hand: h, ars: a}; if(fits()) fine(); bump(); },
     now: function(){
-      if(!last) return null;
-      if(fits()){ if(late){ clearTimeout(late.t); late = null; } return last; }
-      if(!late){ var l = late = {over: false, t: setTimeout(function(){ l.over = true; bump(); }, o.late || LATE)}; }
-      return late.over ? null : last;
+      if(fits()){ fine(); return last; }
+      wait(); return !late || late.over ? null : last;
     },
     on: function(f){ subs.push(f); return function(){ subs = subs.filter(function(x){ return x !== f; }); }; },
-    stop: function(){ if(late){ clearTimeout(late.t); late = null; } subs = []; }
+    stop: function(){ dead = true; if(late){ clearTimeout(late.t); late = null; } subs = []; }
   };
 }
 /* what the sheet says over the cards */

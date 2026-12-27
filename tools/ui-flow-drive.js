@@ -301,9 +301,10 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
       await page.evaluate(() => document.querySelector('[data-b="row-concede"]').click()); await tapB(page, "concede");
       await need('[data-b="word"]', "conceding shows the result frame"); await settle(page, 900); await tapB(page, "continue"); await need('[data-b="result-pad"]', "the result pad");
       const label = await page.evaluate(() => document.querySelector('[data-b="rematch"]').textContent.trim());
-      if(label !== "New table") bad.push(`a two-phone room offers "${label}", not "New table"`);
-      else steps.push('a room offers "New table", not a rematch');
-      await tapB(page, "rematch"); await need(".doors", "New table returns to the two doors");
+      if(label !== "Another round") bad.push(`a two-phone room offers "${label}", not "Another round"`);
+      else steps.push('a room offers another round on the same line (B6c)');
+      await tapB(page, "rematch"); await page.waitForFunction(() => window.__guest.pair().info().theirs, null, { timeout: 5000 }).then(() => steps.push("the friend's phone hears it"), () => bad.push("the friend's phone never heard the ask"));
+      await tapB(page, "leave"); await need(".f1", "Leave returns to the title"); await page.waitForFunction(() => window.__guest.pair().info().gone, null, { timeout: 5000 }).then(() => steps.push("and is told when one gets up"), () => bad.push("the friend was not told that this player left"));
     }
   } catch(e){ if(e.message !== "stop") bad.push("phones: " + e.message.split("\n")[0]); }
   errors.forEach(e => bad.push(e));

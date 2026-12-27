@@ -117,6 +117,16 @@ test("open hands: each phone shows the other's true hand, no copy of the game le
     const secrets = [A, B].map(X => FR.read(X.env).deckSeed); assert.ok(secrets.every(s => typeof s === "string" && s.length > 8)); const text = JSON.stringify(out); assert.ok(out.some(m => m.ch === "open")); if(!A.s.state().over) secrets.forEach(s => assert.ok(!text.includes(s), "a deck seed was said")); clean(A, B);
   } finally { A.s.dispose(); B.s.dispose(); }
 });
+test("open hands: a word that was lost is asked for, by whoever holds the cards that do not fit, and only so often", async () => {
+  const {A, B} = await sit("HPKQ", {open: true}), ch = A.s.pair().ch, send = ch.send; let lost = 0, asks = 0; const back = B.s.pair().ch, bs = back.send; back.send = f => { if(f.ch === "open" && f.m.ask) asks++; return bs.call(back, f); };
+  try {
+    await until(() => A.s.open() && B.s.open(), "both see"); ch.send = f => { if(f.ch === "open" && !f.m.ask && lost < 2){ lost++; return; } return send.call(ch, f); };
+    /* the host's cards change and its word never arrives; nothing else will be played */
+    for(let i = 0; i < 80 && !lost; i++) await play(A, B, 1); assert.ok(lost, "a word was lost"); const n = lost; await until(() => { const o = B.s.open(); return o && o.hand.length === A.s.state().sides[0].hand.length && o.hand.map(c => c.name).join() === A.s.state().sides[0].hand.map(c => c.name).join(); }, () => "the friend sees the hand again: lost " + n + ", asked " + asks);
+  } finally { A.s.dispose(); B.s.dispose(); }
+  /* and one that never answers is not asked for ever */
+  let posts = 0; const g = {sides: [{hand: []}, {hand: [1], arsenal: null}]}, h = OH.make({db: null, seat: 0, state: () => g, post: () => { posts++; }, late: 2, again: 2}); assert.equal(h.now(), null); await wait(250); assert.ok(posts > 3 && posts <= 20, "asked " + posts); const p = posts; await wait(60); if(p === 20) assert.equal(posts, 20); h.stop(); const q = posts; await wait(30); assert.equal(posts, q, "and not at all once the table is gone");
+});
 test("open hands: a table without the rule says and shows nothing; a forged or ill-fitting word is backs", async () => {
   const {A, B} = await sit("RDHH", {}), out = []; const c = A.s.pair().ch, f = c.send; c.send = m => { out.push(m); f(m); }; await play(A, B, 6); assert.equal(A.s.open(), null); assert.ok(!out.some(m => m.ch === "open")); A.s.dispose(); B.s.dispose();
   const db = env.DawnBuild && env.DawnCards.buildMaps(env.DAWN_POOL.filter(c => c && c.name).map(env.DawnCards.mapDbCard)), real = [["Pummel", 1]];
