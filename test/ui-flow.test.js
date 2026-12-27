@@ -92,6 +92,8 @@ test("seatingNet: the throw, the seating call, then the coin's answer", () => {
   assert.deepEqual(seat.choices.map(c => c.id), ["first", "second"]); assert.equal(seat.ready, false);
   const thinking = F.seatingNet(fake({phase: "lobby", coin: {winner: null, first: null}}), "Fai");
   assert.equal(thinking.choices, null); assert.equal(thinking.ready, false);
+  assert.equal(thinking.label, "The throw", "one name for it on both phones (J344)");
+  assert.deepEqual([F.seatingNet(fake({phase: "lobby", coin: {winner: 1, first: null}}), "Fai")].map(x => [x.label, x.text]), [["The throw", "They choose"]]);
   const mine = F.seatingNet(fake({phase: "playing", coin: {winner: 0, first: 0}}), "Fai");
   assert.deepEqual([mine.text, mine.first, mine.ready], ["You go first", 0, true]);
   const theirs = F.seatingNet(fake({phase: "playing", coin: {winner: 1, first: 1}}), "Fai");

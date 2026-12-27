@@ -15754,6 +15754,12 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A new promise finds an old hole:** "your practice game is kept" made a game to resume common, and the title with one had no button for Multiplayer. And a game with no move in it yet had never been saved. Read the screen the promise leads to.
 - **Do not look for a short word in sealed text.** The knock's drill asked that "Cy" never cross the channel; base64 spells any two letters now and then, and GitHub's run did. Check the fields by name, and search for a word chance cannot write.
 
+## v9.51: the card on top (2026-12-27, J343 to J346)
+
+- **"It opens" is not "it can be read" (J343).** The drive opened a card out of the open hand, saw `inspect-card` attached and passed; the sheet (82) stood over it (81) in every pile since piles existed. Ask `elementFromPoint` at the corners of what is meant to be on top.
+- **"It fits" asked whether the plate is inside the glass, not whether the words are inside the plate.** The first new sentence (J344) wrapped out of it and every check was green; the picture showed it. Measure the text against its own box, and look at each new sentence once.
+- J346 was already gone with v9.50 (the friend's page is headed "Your friend's table"). J342 (Sharp's own allies weigh one target): only Gravy has allies, so it is a mirror match alone; left.
+
 ## v9.50: the look-back over B1 to B6 (LB, 2026-12-27, `test/ends.test.js`, `tools/ui-ends-drive.js`, docs/MULTIPLAYER.md "How a table ends")
 
 - **Write down every ending, then enact each one.** Five releases each drilled their own ways out. As ONE list (who goes, at which stage, how: Back, the page put away, the battery dead) it showed

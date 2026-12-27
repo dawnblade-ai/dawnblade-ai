@@ -1,3 +1,9 @@
+## v9.51 — The card on top
+
+- **A card you open from a pile lies over the pile.** From the graveyard, the pitch zone or an open hand, the sheet used to cover the top half of the card you were reading. Found by Gemini (J343).
+- Rock, paper, scissors is called **the throw** on both phones, and the one who lost it reads that the other chooses. Found by Gemini (J344).
+- Asking for a move back no longer speaks of a clock at a table without one. Found by Gemini (J345).
+
 ## v9.50 — When a table ends
 
 - **When the other player goes, you are told, and told the truth.** Friends, strangers and ranked: 42 ways a table between two phones can end were played out on purpose, and each one now says what happened and gives you one thing to press.

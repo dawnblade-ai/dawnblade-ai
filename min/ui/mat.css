@@ -130,6 +130,9 @@ linear-gradient(to top,rgba(8,12,14,.7),transparent 96px),linear-gradient(var(--
 .pilelayer .pfoot .pclose{width:100%;height:52px;padding:0 20px}
 .pilelayer .pile .empty{font:var(--t-small);color:var(--ink-2);padding:18px 4px;text-align:center}
 .pilelayer{display:contents}
+
+.pilelayer~.inspect .veil{z-index:83;bottom:var(--out-b)}
+.pilelayer~.inspect .insp-wrap{z-index:84}
 .pilelayer .pile .cd.pc{--w:100%}
 
 .pilelayer .pitchpile .po-note{margin:0 2px 8px;font:var(--t-small);color:var(--ink-1)}

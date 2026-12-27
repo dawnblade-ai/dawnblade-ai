@@ -177,7 +177,7 @@ if(w==="seat")return{label:"The throw",text:"You won the throw",first:null,choic
 if(c&&c.first !=null)return{label:rule||"The throw",text:c.first===me?"You go first":(foeName||"They")+ " goes first",first:c.first===me?0:1,choices:null,ready:s.phase&&s.phase()==="playing",coin:true};
 
 if(s.owed&&s.owed()> OWED_MS)return{label:(foeName||"The other player")+ " is not answering",text:"You may leave",first:null,choices:null,ready:false,coin:true};
-return{label:rule||"The coin",text:rule?"Drawing…":"Throwing…",first:null,choices:null,ready:false,coin:true};
+return{label:rule||"The throw",text:rule?"Drawing…":c&&c.winner !=null&&c.winner !==me?"They choose":"Throwing…",first:null,choices:null,ready:false,coin:true};
 }
 
 

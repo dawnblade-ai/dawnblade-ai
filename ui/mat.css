@@ -130,6 +130,9 @@ html[data-band="compact"] .mat-page .cloth{--edge:3px;--gr:7px}
 .pilelayer .pfoot .pclose{width:100%;height:52px;padding:0 20px}
 .pilelayer .pile .empty{font:var(--t-small);color:var(--ink-2);padding:18px 4px;text-align:center}
 .pilelayer{display:contents}
+/* a card read out of a pile lies over the pile, and nothing of the pile answers while it is read (J343) */
+.pilelayer~.inspect .veil{z-index:83;bottom:var(--out-b)}
+.pilelayer~.inspect .insp-wrap{z-index:84}
 .pilelayer .pile .cd.pc{--w:100%}
 /* YOUR PITCH, IN ORDER (ui/panels.js PitchPile; judge `pitchOrder`, CR 4.4.3c): three wide, each card numbered, a pair of 44 px arrows under it */
 .pilelayer .pitchpile .po-note{margin:0 2px 8px;font:var(--t-small);color:var(--ink-1)}

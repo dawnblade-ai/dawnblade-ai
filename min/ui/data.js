@@ -11,7 +11,7 @@ window.SERVER_TABLE={on:true,url:"https://fokcpzplomjsraquaaid.supabase.co",key:
 
 
 window.PUB={on:false,night:{day:0,hour:0}};
-window.APP_VER="9.50";
+window.APP_VER="9.51";
 
 
 

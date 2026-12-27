@@ -217,7 +217,7 @@ function TableScreen(p){
         : linkBad ? html`<${K.Waiting} v="quiet" title="Your connection dropped" busyLabel="Reconnecting" text="The table is holding your seat. What you do now waits on this phone and goes through the moment the table answers. If it does not come back, leave for now: your table is offered again from the title." leaveLabel="Leave for now" onLeave=${() => exit({screen: "f1"})}/>`
         : dropped && !live.over ? (s.kept && s.kept() ? html`<${root.DawnUIFriend.Gone} name=${names[1]} why=${s.stuck()} onLeave=${() => exit({screen: "f1"})}/>`
           : html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${() => exit({screen: "f1"})}/>`) : null}
-      ${s.takeback && s.takeback() && !live.over ? html`<${root.DawnUITakeBack.Ask} t=${s.takeback()} name=${names[1]}/>` : null}
+      ${s.takeback && s.takeback() && !live.over ? html`<${root.DawnUITakeBack.Ask} t=${s.takeback()} name=${names[1]} clock=${!!s.timer}/>` : null}
       ${live.over ? html`<${K.Result} key="result" director=${root.DawnUIApp.director()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} heroes=${s.heroKeys ? [s.heroKeys[me], s.heroKeys[1 - me]] : null} how=${live.over.how} conceded=${conceded.current} clock=${clockLine} saved=${rec} back=${!!p.ended} beside=${ag ? ag.home.pad : null} fork=${ag ? ag.d.turn : null}
         cap=${ra ? [RD.score(ri, names[1]), RD.stand(ri, names[1])].filter(Boolean).join(" ") : null} alt=${ra ? {none: !ra.alt, ...(ra.alt || {}), onClick: () => ra.alt.id === "hero" ? setPicking(true) : s.pair().ask(false)} : null}
         rematchLabel=${ra ? ra.main : kind === "none" ? "New table" : asking ? "Asking " + names[1] + "…" : "Rematch"} rematchBusy=${ra ? ra.busy : !!asking}

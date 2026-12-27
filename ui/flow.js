@@ -177,7 +177,7 @@ function seatingNet(s, foeName){
   if(c && c.first != null) return {label: rule || "The throw", text: c.first === me ? "You go first" : (foeName || "They") + " goes first", first: c.first === me ? 0 : 1, choices: null, ready: s.phase && s.phase() === "playing", coin: true};
   /* the other player owes this lobby its next word, and it does not come: nothing is lost by getting up (v9.50) */
   if(s.owed && s.owed() > OWED_MS) return {label: (foeName || "The other player") + " is not answering", text: "You may leave", first: null, choices: null, ready: false, coin: true};
-  return {label: rule || "The coin", text: rule ? "Drawing…" : "Throwing…", first: null, choices: null, ready: false, coin: true};
+  return {label: rule || "The throw", text: rule ? "Drawing…" : c && c.winner != null && c.winner !== me ? "They choose" : "Throwing…", first: null, choices: null, ready: false, coin: true};
 }
 /* where a networked surface is: wait (the friend or the server has not arrived) | sit (both heroes known: the coin) | play | end | drop (the
    other phone went quiet mid-game) | fail (it never came up) */
