@@ -79,6 +79,13 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+**The two doors and the bell (v9.46)**
+- The list of open tables is CLOSED to the public on purpose; the Pub's door then offers "Find a player". `play.html?pub=1` opens the list on that one browser (`?pub=0` forgets it). Do not post that address anywhere.
+- The bell's two buttons do nothing for the first 0.6 s: a finger may have been on its way to a card. A friend on your link has no time limit, a stranger 20 seconds.
+- "Not now", and no answer, both take a table off the list. One table stands at a time: opening or joining another lets the first one go.
+- A name on the list is whatever its player typed, drawn as text. A row of another version is grey and cannot be pressed.
+- Table night on the empty list is shown in the browser's own time zone.
+
 **A friends' table and its rules (v9.45)**
 - The friend's link connects FIRST, then shows the table's rules, then the hero grid. A Standard table shows its rules too, with nothing lit. Back from the rules turns the invitation down and wipes the link; the host's page waits on, and the same link still opens the table.
 - A friends' clock stands still while either page is hidden, closed or offline, so a stopwatch reads longer than the game's count. In a two-tab test only the tab in front runs the clock.
