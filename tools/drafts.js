@@ -8,7 +8,7 @@ const D = require("../engine/draft.js"), R = require("../engine/rng.js"), T = re
 function play(seed, winner, pool){
   let s = D.newDraft({pool, winner}), rng = R.make(seed), refused = 0; const put = m => { const r = D.reduce(s, m); if(r.error) refused++; s = r.state; };
   while(!refused && s.log.length < D.WORDS.length){ const seat = D.waitingOn(s)[0], a = D.draftAct(s, seat, T, rng); rng = a.rng; put(D.word(s, seat, a.x)); }
-  const c = refused ? [] : [0, 1].map(seat => { const a = D.draftAct(s, seat, T, rng); rng = a.rng; return D.choose(seat, a.x); }); c.forEach(x => put(x.seal)); c.forEach(x => put(x.open));
+  const c = refused ? [] : [0, 1].map(seat => { const a = D.draftAct(s, seat, T, rng); rng = a.rng; return D.chooseFor(seat, a.x); }); c.forEach(x => put(x.seal)); c.forEach(x => put(x.open));
   return {s, refused};
 }
 module.exports = {play};

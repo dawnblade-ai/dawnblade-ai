@@ -25,7 +25,7 @@
      reduce(s, m) -> {state, error}      error {why, dup?}. A refusal leaves the state as it was. A word said again (the same place, the same word) is `dup`
                                          and harmless, as everywhere in engine/lobby.js; another word in a place that is filled is refused
      word(s, seat, x, auto) -> m         {t: "draft", k, n, seat, x, auto?}
-     choose(seat, hero, rand) -> {seal, open}    send `seal` now, keep `open` until `canOpen(s, seat)`: as a sealed throw
+     chooseFor(seat, hero, rand) -> {seal, open}    send `seal` now, keep `open` until `canOpen(s, seat)`: as a sealed throw
      defaultFor(s, seat, most) -> x      what silence means: draft first, then play second · no ban · the hero of `most` (the keys this player plays most, most
                                          first) that is still open. The other phone cannot know that list and checks only that the hero may be taken
      holds(s, seat) · banned(s) · mirrors(s, seat) · result(s) -> {heroes: [a, b], first} | null
@@ -89,7 +89,7 @@ const result = s => stepOf(s).k === "done" ? {heroes: s.open.slice(), first: sta
 /* ---- the words ---- */
 function word(s, seat, x, auto){ const st = stepOf(s), m = {t: "draft", k: st.k, n: s.log.length, seat, x}; if(auto) m.auto = 1; return m; }
 const choiceValue = (seat, hero) => "draft|" + seat + "|" + hero;
-function choose(seat, hero, rand){
+function chooseFor(seat, hero, rand){
   const k = SHA.makeCommit(choiceValue(seat, hero), rand);
   return {seal: {t: "draft", k: "seal", seat, c: k.c}, open: {t: "draft", k: "open", seat, x: hero, nonce: k.nonce}};
 }
@@ -164,5 +164,5 @@ function draftAct(s, seat, table, rng){
   return near(can.map(h => { const m = mine.concat(h); return [h, mix(m.map(a => all.map(b => W(a, b)))).v + good(h) / 5]; }), rng);
 }
 
-return {MIN_POOL, BANS, HOLD, WORDS, CALLS, newDraft, stepOf, waitingOn, legal, reduce, word, choose, canOpen, defaultFor, holds, banned, mirrors, drafter, starter, result, mix, draftAct};
+return {MIN_POOL, BANS, HOLD, WORDS, CALLS, newDraft, stepOf, waitingOn, legal, reduce, word, chooseFor, canOpen, defaultFor, holds, banned, mirrors, drafter, starter, result, mix, draftAct};
 });

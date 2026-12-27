@@ -15819,3 +15819,5 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A switch the page cannot honour is not a value.** `back` (take back a move) is in the sheet so that the sheet grows once, but its only value is `false` until it is built: a later table that says `true` is refused in words, never played without the rule.
 - **A page that swaps its screen for a picker loses what the screen had lived through.** Choosing a hero over the result played the knockout again. The picker lies over it now.
 - **A route written for the first lobby also catches the second.** "The lobby went back to waiting, so show the link again" was true only before the first game.
+- **A new engine module's exports are checked against `ui/` too.** `choose` was already a name in `ui/session.js`; the module's own drills passed and only the full gate said so (`test/ui-sync.test.js`).
+  Run `ui-sync`, `sync` and `wire` beside a new module's own file, before the long gate. It is `chooseFor` now.

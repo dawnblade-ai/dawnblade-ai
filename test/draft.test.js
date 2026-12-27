@@ -14,7 +14,7 @@ const FULL = ["draft-first", "play-second", "kayo", "prism", null, "briar", "fai
 function computer(seed, winner, pool, act){
   let s = start(winner, pool), rng = R.make(seed); const said = [], put = m => { const r = D.reduce(s, m); assert.equal(r.error, null, JSON.stringify(m) + " " + (r.error && r.error.why)); s = r.state; said.push(m); };
   while(s.log.length < D.WORDS.length){ const seat = D.waitingOn(s)[0], a = (act && act[seat] || D.draftAct)(s, seat, T, rng); rng = a.rng; put(D.word(s, seat, a.x)); }
-  const c = [0, 1].map(seat => { const a = (act && act[seat] || D.draftAct)(s, seat, T, rng); rng = a.rng; return D.choose(seat, a.x, seeded(seed * 2 + seat)); }); put(c[0].seal); put(c[1].seal); put(c[1].open); put(c[0].open);
+  const c = [0, 1].map(seat => { const a = (act && act[seat] || D.draftAct)(s, seat, T, rng); rng = a.rng; return D.chooseFor(seat, a.x, seeded(seed * 2 + seat)); }); put(c[0].seal); put(c[1].seal); put(c[1].open); put(c[0].open);
   return {s, said};
 }
 
@@ -51,9 +51,9 @@ test("nobody runs dry: nine heroes are enough for every draft, and eight are not
   assert.equal(start(0, POOL.slice(0, 8)), null); assert.ok(start(0, POOL.slice(0, 9))); assert.equal(D.newDraft({pool: POOL, winner: 2}), null); assert.equal(start(0, POOL.concat("fai")), null, "a hero twice"); assert.equal(start(0, POOL.slice(0, 9).concat("<b>")), null); assert.equal(D.newDraft(null), null);
 });
 test("the choice is made blind: sealed by both, then shown, and it can be neither early nor changed nor made up", () => {
-  let s = run(start(0), FULL); const a = D.choose(0, "fai", seeded(1)), b = D.choose(1, "dash", seeded(2)), other = D.choose(0, "azalea", seeded(3));
+  let s = run(start(0), FULL); const a = D.chooseFor(0, "fai", seeded(1)), b = D.chooseFor(1, "dash", seeded(2)), other = D.chooseFor(0, "azalea", seeded(3));
   no(run(start(0), FULL.slice(0, 11)), a.seal, /picks are not over/); no(s, a.open, /too early/); no(s, {...a.seal, c: "x"}, /no seal/); s = D.reduce(s, a.seal).state; assert.ok(!D.canOpen(s, 0)); no(s, a.open, /too early/); assert.equal(no(s, a.seal).dup, true); no(s, other.seal, /cannot change/); assert.deepEqual(D.waitingOn(s), [1]);
-  s = D.reduce(s, b.seal).state; assert.ok(D.canOpen(s, 0) && D.canOpen(s, 1)); assert.deepEqual(D.legal(s, 0), ["fai", "azalea", "bravo"]); no(s, other.open, /not the hero that was sealed/); no(s, D.choose(0, "lyath", seeded(1)).open, /not one of the three/); no(s, {...a.open, nonce: undefined}, /sealed/); no(s, {...a.open, seat: 1});
+  s = D.reduce(s, b.seal).state; assert.ok(D.canOpen(s, 0) && D.canOpen(s, 1)); assert.deepEqual(D.legal(s, 0), ["fai", "azalea", "bravo"]); no(s, other.open, /not the hero that was sealed/); no(s, D.chooseFor(0, "lyath", seeded(1)).open, /not one of the three/); no(s, {...a.open, nonce: undefined}, /sealed/); no(s, {...a.open, seat: 1});
   const one = D.reduce(s, a.open).state; assert.equal(D.result(one), null); assert.equal(no(one, a.open).dup, true); const end = D.reduce(one, b.open).state; assert.deepEqual(D.result(end), {heroes: ["fai", "dash"], first: 0}); assert.deepEqual(D.waitingOn(end), []); assert.deepEqual(D.legal(end, 0), []);
   assert.deepEqual(D.reduce(D.reduce(s, b.open).state, a.open).state, end, "whoever shows first"); assert.equal(no(end, D.word(run(start(0), FULL.slice(0, 3)), 1, "fai")).dup, undefined); no(end, {t: "draft", k: "pick", n: 12, seat: 0, x: "gravy"}, /too early/);
   assert.ok(!JSON.stringify(a.seal).includes("fai"), "a seal says nothing of the hero");
