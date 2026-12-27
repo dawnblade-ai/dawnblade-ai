@@ -13,7 +13,7 @@
    WHAT IT CHECKS (393x852, touch, mobile emulation; "compact" at 375x548)
      version  window.APP_VER = the Title's badge = sw.js's VER = the open Cache Storage name `dawnblade-<ver>`
      cold     Slow 3G (CDP 400 kbps, 2000 ms latency, empty cache): ms to "Shuffling up the decks…", ms to the Title, non-image failed requests
-     lazy     the `dawn-later` net group: the FIRST vs the SECOND tap of "Sit down" for Two phones and for Find an opponent
+     lazy     the `dawn-later` net group: the FIRST vs the SECOND tap that needs it: "Two phones" (its table's rules, then a hero, then the wait) and "Sit down" for Find an opponent
               (server / PeerJS hosts are BLOCKED here: this never joins a real table, queue or ladder)
      sw       Cache Storage holds ui/worker/ai.js, the five net modules and fonts.gstatic.com files; offline reload shows the Title with zero
               non-image net::ERR_FAILED; Big Shoulders Display and Spline Sans are LOADED fonts (no system fallback)
@@ -186,18 +186,23 @@ async function main(){
       await p.tap('[data-b="multi"]');
       const who = await p.waitForSelector('[data-b="who-go"], [data-b="ways"]', {timeout: 15000});
       if(await who.getAttribute("data-b") === "who-go"){ await who.tap(); await p.waitForSelector('[data-b="ways"]', {timeout: 15000}); }
-      await p.tap('[data-b="mode-' + mode + '"]'); await p.tap('[data-b="tile-kayo"]', {timeout: 15000}); await p.waitForSelector('[data-b="sit"]', {timeout: 15000});
+      const phones = mode === "phones", next = phones ? '[data-b="house-create"]' : '[data-b="sit"]', way = '[data-b="mode-' + mode + '"]';
+      const hero = async () => { await p.tap('[data-b="tile-kayo"]', {timeout: 15000}); await p.waitForSelector('[data-b="sit"]', {timeout: 15000}); };
+      if(!phones){ await p.tap(way); await hero(); }
       const loaded = () => p.evaluate(() => !!(window.DawnRoom && window.DawnHub && window.DawnNet && window.DawnLobby && window.DawnReferee));
       row("net group loaded before the first tap", String(await loaded()), (await loaded()) === false);
       /* a tap's cost is two numbers: how soon the screen answers, and how soon the five modules are in (the part a slow line stretches) */
-      const tap = async () => { const t = Date.now(); await p.tap('[data-b="sit"]'); await p.waitForSelector('[data-b="sit"]', {state: "detached", timeout: 20000}); const shown = Date.now() - t;
+      const tap = async () => { const t = Date.now(); await p.tap(phones ? way : next); await p.waitForSelector(next, {state: phones ? "visible" : "detached", timeout: 30000}); const shown = Date.now() - t;
         const ready = await p.waitForFunction(() => !!(window.DawnRoom && window.DawnHub && window.DawnNet && window.DawnLobby && window.DawnReferee), null, {timeout: mode === "phones" ? 30000 : 3000, polling: 20}).then(() => Date.now() - t, () => null);
         return {shown, ready}; };
       const say = r => r.shown + " ms to the next screen; " + (r.ready == null ? "modules not requested" : r.ready + " ms until the five modules are in");
       const first = await tap(); await sleep(800);
       row("first tap", say(first) + (mode === "online" ? " (the server answers first on this path: nothing to load while it is blocked)" : ""), mode === "phones" ? first.ready != null : true);
-      await p.tap('[data-b="back"]', {timeout: 8000}); await p.waitForSelector('[data-b="ways"]', {timeout: 8000});   /* Back from the waiting screen lands on Ways */
-      await p.tap('[data-b="mode-' + mode + '"]'); await p.tap('[data-b="tile-kayo"]', {timeout: 8000}); await p.waitForSelector('[data-b="sit"]', {timeout: 8000});
+      if(phones){   /* the whole way to the wait; Back from there lands on the table's rules (v9.45) */
+        await p.tap('[data-b="house-open"]'); await hero(); await p.tap('[data-b="sit"]'); await p.waitForSelector('[data-b^="waiting"]', {timeout: 20000}); row("rules, hero, then the wait", "yes", true);
+        await p.tap('[data-b="back"]', {timeout: 8000}); await p.waitForSelector(next, {timeout: 8000}); }
+      await p.tap('[data-b="back"]', {timeout: 8000}); await p.waitForSelector('[data-b="ways"]', {timeout: 8000});   /* and Back once more on Ways */
+      if(!phones){ await p.tap(way); await hero(); }
       const second = await tap();
       row("second tap", say(second), mode === "phones" ? second.ready != null : true);
       if(mode === "phones" && first.ready != null && second.ready != null) row("second vs first", second.ready <= first.ready ? "not slower (" + second.ready + " ≤ " + first.ready + " ms)" : "slower: " + second.ready + " > " + first.ready + " ms (a runner is noisy: read, do not trust one run)", null);
