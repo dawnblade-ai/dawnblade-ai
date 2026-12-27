@@ -401,6 +401,10 @@ switch in `engine/view.js` (`SWITCHES`); drilled in `test/view.test.js`.
 3. *"Is the order of pitched cards on the deck bottom known to the opponent?"* —
    **"No."** `PITCH_ORDER_PUBLIC: false`. The known bottom block (CR 4.4.3's end
    phase) is a set to the opponent, in canonical order; its owner knows the order.
+4. *After the game, what does Look back show of the other player?* (CEO default, 2026-12-27, v9.42; the user may overrule.) What happened on the
+   table: damage, blocks, and every card that was played, pitched, spent or lost, by name. Never what was still in their hand, their
+   arsenal or their deck, though both phones hold the opened decks by then for the audit. It holds by construction: the page is given the seat's own
+   `leanCopy` and the agreed log (`ui/session.js` `story`), never the audit's whole game. Drill: `test/tally-friend.test.js`.
 
 ---
 

@@ -96,6 +96,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 86 | (v9.40) Play Prism against the computer and put Pierce Reality or Passing Mirage on the table. | Now and then the computer gives up a small attack to destroy the aura. The attack does no damage then. Does it feel fair, or does it do it too often? | v9.40 |
 | 87 | (v9.41) Finish a game, tap **Look back**, then the share button at the top. Send it to yourself or a friend in Messages and open it from there on a phone or a computer. | The page names both heroes and how it ended. **Watch it** shows that very game, **Play it yourself** gives you the first hand. The message with the link looks fine and the link opens whole. | v9.41 |
 | 88 | (v9.41) In **Highlights** tap the share button of one moment and open that link. | It names the moment, and **Watch this moment** plays that and nothing before it. | v9.41 |
+| 89 | (v9.42) Finish a game with a friend, both tap **Look back**, and hold the phones side by side. | The same numbers on both, each from your own side. You find nothing about your friend's cards that you did not see on the table. | v9.42 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -104,6 +105,7 @@ that game is best (it carries the game's replay); a line number in chat works to
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **After a game with a friend (v9.42, 2026-12-27)** — both see the numbers, the cards and the highlights of what happened on the table. What the other one still held or had in the deck is not shown, so there is no replay and no link of such a game, and it is not kept or added to your numbers.
 - **What a shared game holds, and how it speaks (v9.41, 2026-12-27)** — the whole game with both decks and every move, and nothing about you: no name, no times. It is the link itself, so it works for ever and cannot be called back. Whoever opens it reads "Bravo won", never "you won". "Play it yourself" starts at your first choice of the game, or at the moment you sent. Only finished games against the computer can be sent; games with a friend cannot.
 - **Your numbers over many games (v9.37, 2026-12-26)** — the last 200 games against the computer, one small sum each, on your phone and in your backup. It ranks cards by what they did, never by what you should do. A bonus counts for the attack and stands beside the giver in gold, so nothing is counted twice.
 - **Which moments are highlights, and which games are kept (v9.35, 2026-12-26)** — only what the numbers pick, five at most, from both sides. The last 30 games against the computer stay on your phone and in your backup; tutorials, second tries and friends' games do not.

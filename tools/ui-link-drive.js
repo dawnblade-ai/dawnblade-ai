@@ -10,6 +10,7 @@
                   the friend's page is closed for good and Dawnblade opened anew: "Back to your table"; the friend's link tapped again: the same
                   game, and the older window lets go; the host's page is frozen until its friend gives it up, then woken. After each, both copies agree and the game plays on
      the time     (B3, v9.28) a move that took five seconds says so on both phones, and each holds the other's signature on the newest move
+     after it     (A6, v9.42) the game is played out and both phones Look back: `after`
      --pipe       (B2b, v9.26) the whole of the above with the direct line REFUSED (relay-only ICE and no relay: two networks that cannot reach each other):
                   the game opens over the second pipe (engine/pipe.js) across a stand-in for the server's broadcast channel, and nothing it carries can
                   be read. Without the flag the direct line carries it and not one message crosses the channel. WebKit here has no WebRTC, so it always
@@ -101,6 +102,28 @@ async function calls(A, B, ok, R, base, link, WAY){
   await B.see("waiting-link", PIPE ? 45000 : 25000); ok(/Waiting for Iyslander/i.test(await B.text('[data-b="waiting-link"] h2')), "a phone that sleeps is noticed without a word from it, by its own hero's name (J252)", await B.text('[data-b="waiting-link"] h2'));
   await cdp.send("Debugger.resume"); await cdp.send("Debugger.disable"); await level(A, B); await Promise.all([gone(A), gone(B)]); const end = await moves(A, B, 4); ok(end.seq > now.seq, "and it wakes into the same game");
 }
+/* LOOK BACK AFTER A FRIEND'S GAME (A6, v9.42): the game is played out by both pages, and each looks back at it: the same figures the other way round, the same
+   cards for the same player, and nothing the other phone kept to itself: no replay, no second try, no link of it, no count of their deck */
+async function after(A, B, ok){
+  const over = X => X.page.waitForFunction(() => { const s = window.DawnUIApp.session(); return s && s.state() && s.state().over; }, null, { timeout: 90000 });
+  for(const X of [A, B]) await X.page.evaluate(() => { const go = () => { const s = window.DawnUIApp.session(), g = s && s.state(); if(!g || g.over) return clearInterval(t); if(s.holder() !== s.seat || s.session().pending() || s.session().status() !== "ready") return; try { s.submit(window.DawnSparring.act(g, s.seat, { search: false })); } catch(e){} }, t = setInterval(go, 15); });
+  await Promise.all([over(A), over(B)]);
+  const all = (X, q) => X.page.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, " ").trim()), q), got = [];
+  for(const X of [A, B]){
+    await X.see("continue", 45000); await X.tap("continue"); await X.see("look-open", 20000); await X.tap("look-open"); await X.see("look-stats", 20000); await X.shot("look");
+    const rows = await X.page.evaluate(() => [...document.querySelectorAll('[data-b^="stat-"]')].map(e => [...e.querySelectorAll("b")].map(b => b.textContent)));
+    ok(rows.length === 5 && rows[4][1] === "–" && /^\d+$/.test(rows[4][0]), "your deck is counted, theirs is not", JSON.stringify(rows));
+    ok(/stays on the other phone/.test(await X.text(b_("look-friend"))), "and the page says why there is no replay");
+    ok(!(await X.page.locator([b_("look-tab-replay"), b_("look-send"), b_("look-try"), b_("look-watch"), b_("look-err")].join(",")).count()), "no replay, no link, no second try");
+    ok(!(await X.page.evaluate(() => [...document.querySelectorAll('[data-b="look"] *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1); }).length)), "it fits");
+    await X.tap("look-tab-cards"); const mine = await all(X, b_("look-card-row")); await X.tap("cards-1"); const theirs = await all(X, b_("look-card-row")); await X.shot("look-cards");
+    await X.tap("look-tab-moments"); const ms = await all(X, b_("look-moment") + " .k"); await X.shot("look-moments"); ok(!(await X.page.locator(b_("look-moment-watch") + "," + b_("look-moment-send")).count()), "a highlight is read, not played");
+    await X.tap("look-close"); got.push({ rows: rows.slice(0, 4), mine, theirs, ms });
+    ok(!(await X.page.evaluate(() => Object.keys(localStorage).some(k => /^dawnblade\.(shelf|sum)\./.test(k)))), "nothing of it is kept"); }
+  const said = r => r.map(x => x.replace(/lost to [^,.]+?( once| twice| \d+ times)/, "lost$1")), [a, b] = got;
+  ok(JSON.stringify(a.rows) === JSON.stringify(b.rows.map(r => r.slice().reverse())), "the two phones count the same", JSON.stringify([a.rows, b.rows]));
+  ok(a.mine.length > 5 && JSON.stringify(said(a.mine)) === JSON.stringify(said(b.theirs)) && JSON.stringify(said(a.theirs)) === JSON.stringify(said(b.mine)), "and name the same cards", JSON.stringify([a.mine, b.theirs]).slice(0, 600)); ok(JSON.stringify(a.ms) === JSON.stringify(b.ms), "and the same highlights", JSON.stringify([a.ms, b.ms]));
+}
 async function run(browser, vp, web, R){
   const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };
   const Bus = bus(), WAY = PIPE || !RTC ? "pipe" : "direct";
@@ -140,6 +163,7 @@ async function run(browser, vp, web, R){
     const st = await Promise.all([A, B].map(X => X.page.evaluate(() => { const s = window.DawnUIApp.session(); return [s.seat, s.phase()]; })));
     ok(JSON.stringify(st) === '[[0,"playing"],[1,"playing"]]', "both play, a seat each", JSON.stringify(st)); await B.shot("friend-table");
     await calls(A, B, ok, R, base, link, WAY);
+    if(!LIVE) await after(A, B, ok);
     if(!LIVE){ const said = Bus.log.join("\n"); if(WAY === "direct") ok(Bus.log.every(x => /"k":"(up|hi)"/.test(x)), "nothing of the game crossed the server's channel", Bus.n + " messages");
       else { ok(Bus.n > 20 && !/deckSeed|"t":|iyslander|viserai/.test(said) && !said.includes(link.slice(-32)), "what crossed can not be read"); console.log("      " + n + ": " + Bus.n + " messages, " + Math.round(said.length / 1024) + " KB, " + (await peek(A)).seq + " moves"); } } }
 

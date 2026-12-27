@@ -23,7 +23,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 
 - **START HERE:** the handoff is `QUEUE.md` on branch `findings/queue` (`git fetch origin findings/queue && git show
   origin/findings/queue:QUEUE.md`); the chapter plan is `ALPHA-TIMELINE.md` beside it — cut every handoff from it.
-  Old handoffs: `QUEUE-ARCHIVE.md` there (grep it). Never start a new root handoff file.
+  Old ones: `QUEUE-ARCHIVE.md` there. Never a new root handoff file.
 - **THE JUDGE'S INBOX:** tester reports live in the database. Each session: `node tools/reports.js --status new`;
   `show <id> --out <scratch>` · `replay <id>` · `mark <id> <status> [words]` (its header is the manual). Every release push runs
   `.github/workflows/playtest.yml` (a real phone browser on the live site), which files its verdict as `source playtester`: read it, mark it.
@@ -32,7 +32,7 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md` (older: `docs/archive/C
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). Not launched.
 - **THE VISUAL CHAPTER (user, 2026-12-22):** visuals, narration, settings, speed; AI and card work only on a player's report.
-- **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict. `ui/tally.js` counts a record by listening (`effects.EAR`; a new place where life OR POWER moves must `hear(…)` who did it: `test/tally.test.js`, `test/gifts.test.js`); `ui/sums.js` `ui/replay.js` `ui/moments.js` `ui/shelf.js` `ui/send.js` (a game as a link, `#g=`: fields named one by one, read as a stranger's text) (never a friend's game): `docs/AFTER-THE-GAME.md`.
+- **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict. `ui/tally.js` counts a record by listening (`effects.EAR`; a new place where life OR POWER moves must `hear(…)` who did it: `test/tally.test.js`, `test/gifts.test.js`); `ui/sums.js` `ui/replay.js` `ui/moments.js` `ui/shelf.js` `ui/send.js` (a game as a link, `#g=`, read as a stranger's text). A friend's game is only counted, from the phone's own copy (`session.story`), never kept, sent or replayed: `docs/AFTER-THE-GAME.md`.
 - **THE FRONT DOOR:** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `[UNCLEAR` in the inbox is a stranger's note.
 - **TWO PHONES** (`docs/MULTIPLAYER.md` "as built"): `ui/friend.js` keeps the game, `ui/line.js` the line and the way back (friends and ranked, v9.36), `engine/pipe.js` is the second line, `engine/court.js` + `ui/settle.js` time a silent phone, a RANKED table always plays to the clock (`ui/pair.js`). **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
 - **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a

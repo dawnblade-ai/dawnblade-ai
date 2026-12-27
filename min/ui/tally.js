@@ -24,6 +24,10 @@
 
 
 
+
+
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUITally=factory(root);
@@ -108,11 +112,11 @@ function reduce(q,x){var evs=[];EAR.fn=function(e){evs.push(book.name(e,EAR.op))
 
 var before=null;
 for(i=0;i < rec.actions.length;i++){
-var x=rec.actions[i],prev=g,T=turnOf(prev);
+var x=rec.actions[i],prev=g.lean?J.unreveal(g,x.a):g,T=turnOf(prev);
 if(!(prev.prompt&&prev.prompt.ward))before=null;
 if(!J.pendingOf(prev))begin=i;
 
-if(!T.at&&AG.isChoice(prev,x,env))T.at=AG.choiceOf(i,prev,x,env);
+if(!T.at&&!g.lean&&AG.isChoice(prev,x,env))T.at=AG.choiceOf(i,prev,x,env);
 if(x.n)seats[x.s].secs +=x.n;
 var ran=reduce(prev,x);EAR.fn=null;
 if(ran.out.error)throw new Error("the game could not be replayed (move " +(i + 1)+ ")");
@@ -197,18 +201,22 @@ g=next;
 }
 
 
+function kept(p,q,s,u){
+return p.viewSeat !=null&&s !==p.viewSeat&&!q.sides.some(function(sd){return Object.keys(sd).some(function(k){return k !=="unseen"&&Array.isArray(sd[k])&&inZone(sd[k],u);});})&&!(q.pending&&q.pending.card&&String(q.pending.card.uid)===u);
+}
+
 function used(p,q,x,T){
 var pc=p.pending&&p.pending.card,wasUid=x.a.uid !=null?String(x.a.uid):null,payUid=pc?String(pc.uid):null;
 var line=A.playedBy(p,x.a,x.s,q);
 [0,1].forEach(function(s){
 var hb=held(p.sides[s]),ha=held(q.sides[s]),S=seats[s];
 hb.forEach(function(c,u){
-if(ha.has(u))return;
+if(ha.has(u)||p.viewSeat !=null&&env.DawnView.isPh(c))return;
 know(c);var r=row(s,c.name,p,q);
 if(inZone(q.sides[s].pitch,u)||(p.pending&&p.pending.seat===s&&inZone(q.sides[s].deck,u)&&x.a.t==="payConfirm")){r.pitched++;r.pitch +=c.pitch|0;S.pitched++;S.pitch +=c.pitch|0;S.used++;}
 else if((p.sides[s].blockH||[]).some(function(b){return String(b)===u;})){r.blocks++;S.blockedWith++;S.used++;}
 else if(x.s===s&&(u===wasUid&&x.a.t==="play"||u===payUid&&p.pending.kind !=="activate")){r.played++;S.played++;S.used++;}
-else if(inZone(q.sides[s].deck,u)||inZone(q.sides[s].intimidated,u))return;
+else if(inZone(q.sides[s].deck,u)||inZone(q.sides[s].intimidated,u)||kept(p,q,s,u))return;
 else if((p.turnPlayer|0)===s||x.s===s&&!p.prompt){r.spent++;S.spent++;S.used++;}
 else{r.lost++;S.lost++;}
 });
@@ -218,6 +226,15 @@ if(line&&line.how==="play"&&line.card&&!held(p.sides[x.s]).has(String(line.card.
 
 turns.forEach(function(t){t.hits.forEach(function(h){delete h.cell;h.face=h.row.face;delete h.row;});});
 return{turns:turns,seats:seats,over:g.over||null,turn:g.turn|0,life:[g.sides[0].hp|0,g.sides[1].hp|0],loose:loose,unnamed:unnamed,line:line,waits:waits.length,end:g};
+}
+
+
+function mine(c){
+var r=function(a){return a?[a[1],a[0]]:a;},o=c.over;
+return Object.assign({},c,{seats:r(c.seats),loose:r(c.loose),unnamed:r(c.unnamed),life:r(c.life),over:o&&(o.winner===0||o.winner===1)?Object.assign({},o,{winner:1 - o.winner}):o,
+line:c.line.map(function(x){return{i:x.i,life:r(x.life)};}),end:Object.assign({},c.end,{sides:r(c.end.sides),viewSeat:c.end.viewSeat==null?c.end.viewSeat:1 - c.end.viewSeat}),
+turns:c.turns.map(function(t){return Object.assign({},t,{who:1 - t.who,seat:r(t.seat),life:r(t.life)},t.own?{own:r(t.own)}:null,t.gained?{gained:r(t.gained)}:null,
+{hits:t.hits.map(function(h){return Object.assign({},h,{by:1 - h.by,to:1 - h.to},h.gifts?{gifts:h.gifts.map(function(x){return Object.assign({},x,{by:1 - x.by});})}:null);})});})});
 }
 
 
@@ -299,7 +316,7 @@ Object.keys(ctrs).forEach(function(u){var n=0;g.sides.forEach(function(sd){n +=(
 
 
 function left(g,seat,env){
-env=env||root;
+env=env||root;if(g.lean&&seat !==g.viewSeat)return null;
 var P=env.DawnParser,sd=g.sides[seat],n=0;
 (sd.deck||[]).forEach(function(c){n +=reach(c,P);});
 var w=(sd.gear||[]).filter(function(c){return c&&!c.destroyed&&(c.power|0)> 0;}).map(function(c){return{name:plain(c.name),power:c.power|0};});
@@ -315,5 +332,5 @@ return n;
 function worth(s){return s.sent + s.blocked + s.prevented + s.gained;}
 function per(x,n){return n > 0?x / n:null;}
 
-return{count:count,left:left,worth:worth,per:per,plain:plain};
+return{count:count,mine:mine,left:left,worth:worth,per:per,plain:plain};
 });

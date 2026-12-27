@@ -297,7 +297,7 @@ function openNetworked(o, env){
      phone rebuilds the WHOLE game and replays the log (net.js `auditLean`). `audit` is null until it is decided:
      {ok, steps} | {ok: false, at, seat, why} | {ok: false, forfeit: seat, why} (the foe never opened its deck in REVEAL_MS).
      A failed audit is DISPUTED: S5 sends it to the server referee; nothing here overturns the result on the board. */
-  let audit = null, auditT = null, deckShown = false, unpackFn = null;
+  let audit = null, auditT = null, deckShown = false, unpackFn = null, dealt0 = null;
   const REVEAL_MS = o.revealMs || 90000;
   let phase = "connecting", seedH = null, openK = null, boardK = null, sentSeed = false, reclaimed = o.how === "server-reclaim", lastState = null, dead = false;
   const rand = o.rand;
@@ -485,10 +485,10 @@ function openNetworked(o, env){
     /* revealed cards cross slim (a name and its instance fields) and are filled from this phone's card data */
     const pack = a => a && a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.slimCard(r.card, db)}))} : a;
     const unpack = a => a && a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.fatCard(r.card, db)}))} : a;
-    unpackFn = unpack;
+    unpackFn = unpack; dealt0 = V.leanCopy(g, seat);
     try { sess = N.createSession({
       seat, host, lean: true, save: () => line.save(), restore: back || null, reduce: env.DawnJudge.reduce, legal: env.DawnJudge.legal, seal: env.DawnJudge.seal,
-      wall: o.wall, stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: V.leanCopy(g, seat), clock: lob.clock, heads: env.DawnHeads ? env.DawnHeads.of(lob, seat, key, env) : null,
+      wall: o.wall, stamp: env.DawnJudge.ownReveals, common: V.common, pack, unpack, catalog, build, state: dealt0, clock: lob.clock, heads: env.DawnHeads ? env.DawnHeads.of(lob, seat, key, env) : null,
       send: f => ch && ch.send({ch: FRAME.NET, m: f}),
       onState: (st, info) => {
         parted = false;
@@ -545,6 +545,9 @@ function openNetworked(o, env){
        friend's table, or stuck() says why this window cannot go on; a ranked table plays on through the judge and is away only when another window has it */
     kept: () => lean && !!sess, stuck: () => line ? line.stuck() : null, away: () => !!line && line.gone(),
     past: () => sess && sess.past ? sess.past() : [], resumed: !!o.resume,
+    /* a finished game between two phones, for Look back: this phone's own copy from the first deal (the other's hidden cards have no names in it) and the moves both agreed on.
+       It is read here and nowhere kept, sent or logged */
+    story: () => lean && sess && dealt0 && surface.state().over ? {seat, start: dealt0, over: surface.state().over, actions: sess.log().map(c => ({s: c.seat, a: unpackFn(c.action), ...(c.s ? {n: c.s} : {})}))} : null,
     state: () => { const st = sess ? sess.state() : null; return ruled && st && !st.over ? {...st, over: ruled} : st; },
     /* the referee session's state IS this seat's view; a lean copy is re-masked (its own side stays whole: its own screen) */
     view: () => sess && (lob && lob.lean && env.DawnView ? env.DawnView.reView(sess.state(), seat) : sess.state()),
