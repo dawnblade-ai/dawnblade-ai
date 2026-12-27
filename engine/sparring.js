@@ -604,6 +604,9 @@ const wallNow = (sd, g, seat) => wallOf(sd, g, seat) + (sd.blockRx || []).reduce
    MEASURED (v7.48, each hero's own seat, 12 seeds, 192 games a hero, `SPXLETHAL=none` vs the hero): a reach of 2 lost
    20 wins over the 17 seats (the wall spent cards at 4-5 life), a reach of 1 lost 2 — noise — and cut the lethal
    under-blocks of Bravo, Blaze, Lyath and Boltyn from 34 to 25 over 256 games. So 1: the blunder goes, nothing else moves. */
+/* AT ONE LIFE THE REACH OF 1 BLOCKS A HIT THAT IS ALREADY STOPPED, AND THAT STAYS (J358, Gemini, v9.51). Measured at v9.54, Sharp in both seats, one seed of all
+   pairs: no reach where nothing leaks 67 seat-games moved, 2 up and 5 down; none unless a pump is likely 25 (half the pairs), 0 and 0; none where their deck
+   prints no pump 39 (half the pairs), 1 and 2. A card kept at one life is a card there may be no turn for. */
 const LETHAL_REACH = 1;
 /* THE FOE'S LIKELY PUMP (SPXREACH, v7.51). v7.50's census: 23 of the 25 lethal under-blocks left followed a pump of
    +2 to +4 after the wall (Dorinthea's Dawnblade above all). A flat +2 cost wins (above), because most foes rarely
@@ -2108,7 +2111,9 @@ function laLucky(root, n, seat){
 /* THE SUREST WIN (SPXWIN, J355 and J357, Gemini, v9.51). A winning line scores the same as every other winning line, and which
    ones win was read off ONE deal of what the seat cannot see: so a card that wins on the spot lost the tie to a line of three
    more plays that needed the foe to hold nothing. Now the lines that win on the first deal are asked on `win` more, and the
-   one that wins on the most is played; among equals the rules' own, then the shortest. */
+   one that wins on the most is played; among equals the rules' own, then the shortest.
+   MEASURED (v9.54, Sharp in both seats): it speaks in 74 of 2,176 seat-games. At 64 such forks (816 games) the move it plays wins this turn on 1,193 of 1,536 fresh
+   deals where the old one did on 895, and in the real game 49 times against 36. Over whole games neutral (4 up, 4 down: most were won anyway). */
 function laSurest(g, seat, cands, wins, spent){
   const cap = LA.budgetOwn, ask = wins.slice().sort((a, b) => (b.i === 0) - (a.i === 0) || a.steps - b.steps || a.i - b.i).slice(0, LA.winN);
   const got = ask.map(() => 1);

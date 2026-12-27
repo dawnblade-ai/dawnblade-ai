@@ -15767,6 +15767,17 @@ phone's story and must wait as long as an honest sleeper could need.
   The page itself cannot get there (the list shows only while the server is on). After flipping a default, run the drives that do not name it, not only its own.
 - **A fix for the narrowest phone names its width.** J356's rule asked for a low screen alone and shrank the code at 375x548, where it fitted; only the comparison with the mock-up said so.
 
+## v9.54: New Zealand time, and the surest win (2026-12-28, `engine/nz.js`, `test/nz.test.js`, `test/surestwin.test.js`)
+
+- **One clock for the calendar, by a rule and not by the browser's tables.** The daily deal is a seed made of the date: two phones that disagree on the day play two games. `engine/nz.js` computes summer time from the law's own rule and a drill
+  holds it hour by hour over fifteen years against the tables Node ships. A weekly hour is the same hour THERE after the clocks change, so the next one is seven days on the wall, not 168 hours.
+- **The line a report blames may be dead (J355).** `if(a0Key === "keepsAP") return a0;` reads like the cause; its gate (`KEEPAP_SEATS`) is empty, so it never runs. Ask first how often the thing happens: 1,145 times in 816 Sharp games a
+  move on the table ended the game, 62 turns went by without the win, 4 of those games were lost.
+- **A wins-per-game A/B cannot see a rule that speaks once in thirty games.** 4 up, 4 down says nothing. Measure AT THE FORK: the old move and the new one on deals the search never saw, 58 against 78 in a hundred (`SPXLA_WIN=0` is the old way).
+- **An early way out throws away what was already found.** Over budget the search gave up with a winning line in its hand.
+- **A blunder that is one (J358).** Blocking a hit that is already stopped, at one life, looks like waste and wins more than keeping the card does (2 up, 5 down without it).
+- **A ref is handed over before the element stands in the page.** `focus()` on it did nothing at all and threw nothing; a microtask later it works. The drive that asked where the focus was saw it, the picture never would.
+
 ## v9.53: the Pub opens, and a password (2026-12-27, `engine/pub.js`, `test/pub.test.js`, `tools/ui-pub-drive.js` "password")
 
 - **"Said again on a new line" is said once (J359).** The line stands before the page behind it has its game back, so the one word fell on a table that could not read it yet. A question that waits for a person is repeated until it is answered, and it has a name (`n`), or a no that crosses a repeat brings the sheet back.

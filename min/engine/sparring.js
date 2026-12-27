@@ -604,6 +604,9 @@ const wallNow=(sd,g,seat)=> wallOf(sd,g,seat)+(sd.blockRx||[]).reduce((t,l)=> t 
 
 
 
+
+
+
 const LETHAL_REACH=1;
 
 
@@ -2105,6 +2108,8 @@ if(JSON.stringify(n.rng)!==JSON.stringify(root.rng))return true;
 const me=n.sides[seat],kept=new Set((me.deck||[]).concat(me.hand||[]).map(c=> c&&c.uid));
 return(root.sides[seat].deck||[]).some(c=> c&&!kept.has(c.uid));
 }
+
+
 
 
 
