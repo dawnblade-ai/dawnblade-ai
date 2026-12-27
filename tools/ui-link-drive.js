@@ -105,7 +105,11 @@ async function calls(A, B, ok, R, base, link, WAY){
 /* LOOK BACK AFTER A FRIEND'S GAME (A6, v9.42): the game is played out by both pages, and each looks back at it: the same figures the other way round, the same
    cards for the same player, and nothing the other phone kept to itself: no replay, no second try, no link of it, no count of their deck */
 async function after(A, B, ok){
-  const over = X => X.page.waitForFunction(() => { const s = window.DawnUIApp.session(); return s && s.state() && s.state().over; }, null, { timeout: 90000 });
+  /* as long as moves keep coming the game may take its time (the second pipe on a busy machine is slow); 30 s without one is a hang, and it says where */
+  const over = async X => { let last = -1, since = Date.now(); const began = since;
+    for(;;){ const at = await X.page.evaluate(() => { const s = window.DawnUIApp.session(), g = s && s.state(); return g ? { over: !!g.over, seq: s.session().seq(), turn: g.turn, holder: s.holder(), seat: s.seat, status: s.session().status(), pending: !!s.session().pending() } : { seq: -2 }; });
+      if(at.over) return; if(at.seq !== last){ last = at.seq; since = Date.now(); }
+      if(Date.now() - since > 30000 || Date.now() - began > 600000) throw new Error("the game played out stands still: " + JSON.stringify(at)); await X.page.waitForTimeout(500); } };
   for(const X of [A, B]) await X.page.evaluate(() => { const go = () => { const s = window.DawnUIApp.session(), g = s && s.state(); if(!g || g.over) return clearInterval(t); if(s.holder() !== s.seat || s.session().pending() || s.session().status() !== "ready") return; try { s.submit(window.DawnSparring.act(g, s.seat, { search: false })); } catch(e){} }, t = setInterval(go, 15); });
   await Promise.all([over(A), over(B)]);
   const all = (X, q) => X.page.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, " ").trim()), q), got = [];
@@ -122,7 +126,9 @@ async function after(A, B, ok){
     ok(!(await X.page.evaluate(() => Object.keys(localStorage).some(k => /^dawnblade\.(shelf|sum)\./.test(k)))), "nothing of it is kept"); }
   const said = r => r.map(x => x.replace(/lost to [^,.]+?( once| twice| \d+ times)/, "lost$1")), [a, b] = got;
   ok(JSON.stringify(a.rows) === JSON.stringify(b.rows.map(r => r.slice().reverse())), "the two phones count the same", JSON.stringify([a.rows, b.rows]));
-  ok(a.mine.length > 5 && JSON.stringify(said(a.mine)) === JSON.stringify(said(b.theirs)) && JSON.stringify(said(a.theirs)) === JSON.stringify(said(b.mine)), "and name the same cards", JSON.stringify([a.mine, b.theirs]).slice(0, 600)); ok(JSON.stringify(a.ms) === JSON.stringify(b.ms), "and the same highlights", JSON.stringify([a.ms, b.ms]));
+  ok(a.mine.length > 5 && JSON.stringify(said(a.mine)) === JSON.stringify(said(b.theirs)) && JSON.stringify(said(a.theirs)) === JSON.stringify(said(b.mine)), "and name the same cards", JSON.stringify([a.mine, b.theirs]).slice(0, 600)); /* the closest call is each reader's own (ui/moments.js: yours first), so the two phones may name different ones */
+  const rest = ms => ms.map(m => m.split(/\s*·\s*/).filter(w => w !== "Closest call").join(" · ")).filter(m => !/^Turn \d+$/.test(m));
+  ok(a.ms.length > 1 && JSON.stringify(rest(a.ms)) === JSON.stringify(rest(b.ms)), "and the same highlights, but for each reader's own closest call", JSON.stringify([a.ms, b.ms]));
 }
 async function run(browser, vp, web, R){
   const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };
