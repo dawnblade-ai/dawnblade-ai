@@ -825,6 +825,19 @@ function aimSpectra(g, seat, a){
   return legal(g, b, seat) ? tag("auraPop", b) : a;
 }
 
+/* A WEAPON'S SWING CAN BE AIMED TOO (SPXWPNTGT, J341, Gemini, v9.49: 51 of 51 swings at a Gravy with allies out named no target). An attack from hand, arsenal,
+   grave or an ally already took the ally it kills (`targetFor`); a weapon was sent out without a word and so always at the hero. The rule policy now aims it by the same
+   rule; Sharp is offered every ally (`laCands`) and weighs them. */
+const wpnTgtOn = subGate("SPXWPNTGT");
+const foeAllies = (g, seat) => ((g.sides[1 - seat] || {}).board || []).filter(b => b && GM.isAlly(b));
+function aimWeapon(g, seat, a){
+  if(!a || a.t !== "activate" || a.from || a.target || !wpnTgtOn(g, seat) || !foeAllies(g, seat).length) return a;
+  const w = (g.sides[seat].gear || []).find(x => x && x.uid === a.uid && num(x, "power") > 0), t = w ? targetFor(g, seat, w) : "hero";
+  if(t === "hero" || g.sides[1 - seat].hp <= num(w, "power")) return a;
+  const b = Object.assign({}, a, {target: t});
+  return legal(g, b, seat) ? tag("allyTake", b) : a;
+}
+
 /* THE CHEAPEST LEGAL REACTION IN HAND, or nothing.
 
    NO CARD TEXT: `cost` and `pitch` are printed numbers, `legal` answers
@@ -1645,7 +1658,7 @@ function energyPick(g, seat, o){
    now — which is the normal answer for most of the game, because for most
    of the game it is the other seat's window. A caller drives both seats
    and lets each one answer for itself. */
-function actBase(g, seat, o){ return aimSpectra(g, seat, actRule(g, seat, o)); }
+function actBase(g, seat, o){ return aimSpectra(g, seat, aimWeapon(g, seat, actRule(g, seat, o))); }
 function actRule(g, seat, o){
   o = seatCfg(g, seat, o);
   if(!g || g.over || (seat !== 0 && seat !== 1)) return null;
@@ -2008,7 +2021,9 @@ function laCands(g, seat, a0){
   banishPlays(g, seat).forEach(c => add({t: "play", uid: c.uid, from: "banish", ...atk(c)}));
   gravePlays(g, seat).forEach(c => add({t: "play", uid: c.uid, from: "grave", ...atk(c)}));
   if(sp.length){ banishPlays(g, seat).forEach(c => alts(c, "banish")); gravePlays(g, seat).forEach(c => alts(c, "grave")); }
-  (sd.gear || []).forEach(c => { if(!c) return; add({t: "activate", uid: c.uid}); if(num(c, "power") > 0) sp.forEach(t => add({t: "activate", uid: c.uid, target: t})); });
+  (sd.gear || []).forEach(c => { if(!c) return; add({t: "activate", uid: c.uid}); if(!(num(c, "power") > 0)) return;
+    if(wpnTgtOn(g, seat)) foeAllies(g, seat).forEach(b => add({t: "activate", uid: c.uid, target: b.uid}));
+    sp.forEach(t => add({t: "activate", uid: c.uid, target: t})); });
   (sd.board || []).forEach(b => { if(!b) return; const at = J.boardAttackOf(g, seat, b.uid);
     add(at ? {t: "activate", uid: b.uid, target: targetFor(g, seat, Object.assign({}, b.card, {power: at.power}))} : {t: "activate", uid: b.uid});
     if(at) sp.forEach(t => add({t: "activate", uid: b.uid, target: t})); });

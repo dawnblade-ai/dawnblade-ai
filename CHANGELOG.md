@@ -5,6 +5,7 @@
 - If your friend leaves before the game, your table still stands and the same link opens it. A third person who opens the link reads that the table is taken.
 - **Small phones:** the notepad after a game with a friend no longer prints its lines over each other, and the name of your first card no longer covers your action point. The second one was found by Gemini (J310).
 - **Viserai Between Worlds is called by the whole name** wherever a hero is chosen, dealt or listed. Found by Gemini (J339).
+- **The computer aims its weapon.** It swings at an ally when the swing kills it, where it used to go at the hero every time. Against Gravy that is worth about five more wins in a hundred. Found by Gemini (J341).
 - At an open-hands table your phone stops asking for the other hand once the game is over. Found by Gemini (J337).
 
 ## v9.49 — Take it back

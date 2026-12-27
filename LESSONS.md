@@ -15767,6 +15767,10 @@ phone's story and must wait as long as an honest sleeper could need.
   words under the paper, and the paper takes what is left.
 - **A check that passes on the broken page is no check.** J310's first two versions tapped a card that was not ready, so no plate was drawn and nothing overlapped. Sabotage said so in a minute.
 
+- **A rule that covers four of five doors looks like a rule (J341).** Attacks from hand, arsenal, grave and an ally all asked `targetFor`; a weapon was sent out with no target from a dozen places. One pass at the way out
+  (`aimWeapon`, beside `aimSpectra`) covers them all. `SPXWPNTGT`, every hero against Gravy, seeds 6-29, Steady: 259 -> 279 of 384, no hero worse;
+  Sharp in both seats, seeds 0-7: 99 -> 101 of 128, neutral. Full ladder at one seed: 0 refusals, 0 violations, 0 stalls.
+
 ## v9.49: take back a move (B6c, 2026-12-27, `engine/back.js`, `ui/takeback.js`, `test/takeback.test.js`, `tools/ui-round-drive.js` "a move back")
 
 - **Undo by appending, never by cutting.** Two phones hold a signed chain over one log. Cutting the log would unsay what both signed, and a page away for a minute would come back with a longer log than the table. A move back is an ENTRY; the state after it is the snapshot each phone kept. Hash, heads, catch-up, resume and audit were not touched.
