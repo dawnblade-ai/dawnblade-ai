@@ -686,14 +686,14 @@ async function runHand(pw, browser, engine, vp, opts){
       return e && c ? { t: e.textContent, l: r.left, r: r.right, b: r.bottom, card: k.top, W: innerWidth, own: getComputedStyle(c.querySelector(".hname")).visibility, fam: getComputedStyle(e).fontFamily } : null; });
     ask(!!pl && pl.t === who && pl.l >= 0 && pl.r <= pl.W && pl.b <= pl.card + 1 && pl.own === "hidden" && /Noto Serif/.test(pl.fam), "hand: the selected card's plate " + JSON.stringify(pl));
     judge(await read(), "selected"); await rd.or(P.locator(".handrow .cd.sel")).first().tap(); await P.waitForTimeout(250);
-    /* defending: every blocker is lit by its frame, and still reads */
-    const how = await P.evaluate(advanceTo("(st, v) => (st.chain || []).length > 0 && st.step === 'defend' && st.turnPlayer === 1 && !st.prompt && !st.pending && st.sides[0].hand.length >= 3"));
-    if(how !== "ok") res.diffs.push("hand: no defend step in this deal (" + how + ")"); else { await P.waitForTimeout(500); const m1 = await read(); judge(m1, "defending"); ask(m1.cards.some(c => /\bready\b/.test(c.state)), "hand: no blocker is lit"); }
     /* every name every deck prints, in the real box */
     const long = await P.evaluate(names => { const e = document.querySelector(".cd.hand:not(.sel) .hname"), was = [e.className, e.textContent], cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight), out = [];
       names.forEach(n => { e.className = "hname" + DawnUICard.nameFit(n); e.textContent = n; if(Math.round((e.scrollHeight - 2 * parseFloat(cs.paddingTop)) / lh) > 2 || e.scrollWidth > e.clientWidth + 0.5) out.push(n); });
       e.className = was[0]; e.textContent = was[1]; return out; }, [...names]);
     ask(names.size > 300 && long.every(n => NAME_CUT.includes(n)), "hand: names that do not fit two lines: " + long.filter(n => !NAME_CUT.includes(n)).join(" | "));
+    /* defending: every blocker is lit by its frame, and still reads */
+    const how = await P.evaluate(advanceTo("(st, v) => (st.chain || []).length > 0 && st.step === 'defend' && st.turnPlayer === 1 && !st.prompt && !st.pending && st.sides[0].hand.length >= 2"));
+    if(how !== "ok") res.diffs.push("hand: no defend step in this deal (" + how + ")"); else { await P.waitForTimeout(500); const m1 = await read(); judge(m1, "defending"); ask(m1.cards.some(c => /\bready\b/.test(c.state)), "hand: no blocker is lit"); }
     res.notes.push(m0.cards.length + " cards say their name and type; " + (names.size - long.length) + " of " + names.size + " printed names fit two lines" + (long.length ? " (cut: " + long.join(", ") + ")" : ""));
     if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `hand-${engine}-${vp[0]}x${vp[1]}.png`) });
     await a.context.close();

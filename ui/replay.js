@@ -183,7 +183,9 @@ function Screen(p){
     var calm = s.onJump(function(){ var e = root.document.querySelector('.rpw [data-b="handrow"]'); if(e) e.scrollLeft = 0; });   /* another moment: the hand is read from its first card */
     return function(){ off(); calm(); s.dispose(); };
   }, [s]);
-  /* PLAY: the next step waits until the table has finished telling this one, then a breath */
+  /* PLAY: the next step waits until the table has finished telling this one, then a breath. An effect is put away only after the page is drawn, so
+     what pauses stops the clock itself (`tick`): on a busy phone one more step was taken under a button that said Play (v9.44) */
+  var tick = P.useRef(0);
   P.useEffect(function(){
     if(!playing || !s) return;
     var sp = K.store(K.K_SPEED), breath = p.pace != null && +p.pace === 0 ? 0 : BREATH * (sp === "instant" ? .3 : sp === "quick" ? .6 : 1), calm = 0;
@@ -192,10 +194,10 @@ function Screen(p){
       calm += TICK; if(calm < breath) return; calm = 0;
       if(until.current != null && s.at() >= until.current || !s.on() || s.at() === s.last()){ clearInterval(t); until.current = null; setPlaying(false); }   /* cleared here and now: the page may tick once more before it draws the pause (WebKit) */
     }, TICK);
-    return function(){ clearInterval(t); };
+    tick.current = t; return function(){ clearInterval(t); };
   }, [playing, s]);
   P.useEffect(function(){
-    var hid = function(){ if(root.document.hidden) setPlaying(false); };
+    var hid = function(){ if(root.document.hidden){ clearInterval(tick.current); setPlaying(false); } };
     var key = function(e){
       if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !act.current.on) return;
       var f = e.key === "ArrowRight" ? act.current.on : e.key === "ArrowLeft" ? act.current.back : e.key === " " && !(e.target && /^(BUTTON|A)$/.test(e.target.tagName)) ? act.current.play : null;
@@ -210,7 +212,7 @@ function Screen(p){
   if(!s) return html`<div class="stage fl" data-b="replay-wait"><${K.Sprite}/><div class="scr dealing"><div class="frame">${made && made.err
     ? html`<div class="failbox"><b>This game cannot be shown again.</b><p data-b="replay-err">${made.err}. The numbers are still there.</p><button class="btn" data-tap data-b="replay-back" aria-label="Back" onClick=${leave}>Back</button></div>`
     : html`<p role="status">Laying the game out again…</p><div class="foot"><${K.Thumb} onBack=${leave}/></div>`}</div></div></div>`;
-  var halt = function(){ until.current = null; setPlaying(false); };
+  var halt = function(){ until.current = null; clearInterval(tick.current); setPlaying(false); };
   /* a step on is told whole: what is still being told lands first */
   var stepOn = function(){ halt(); if(!busy()) return s.on(); d.tapThrough(); d.idle().then(function(){ if(alive.current) s.on(); }); };
   var quiet = function(f){ return function(x){ halt(); f(x); }; };

@@ -2,6 +2,7 @@
 
 - **An instant that answers an attack no longer takes the attack's place.** Playing Oasis Respite while Zero to Sixty was attacking left Oasis Respite standing in the middle for the rest of the fight, wearing the attack's power and its "Go again". The game itself always knew which card was attacking; only the picture was wrong. Reported by you, on your iPhone (J315).
 - **"Any blocks?", "Hit for", the numbers and "Your priority" no longer lie on one another.** That happened on every newer iPhone as soon as both sides had something on the table, because the middle gets short (J281, J315). There the number stands right above whose move it is, a sum with no defence in it is left out, and the blockers sit a little higher.
+- **Pause in a replay stops at once.** On a busy phone it could take one more step.
 
 ## v9.43 — The middle of a big screen
 
