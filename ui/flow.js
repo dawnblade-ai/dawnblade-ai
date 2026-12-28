@@ -306,7 +306,7 @@ function Heroes(p){
           <span class="tw"><span class="tn">${firstName(h.n)}</span><span class="tc">${two || h.cls || ""}</span></span>${CP() ? CP().tilePips(h.k) : null}${no ? html`<span class="lastdot">Not here</span>` : h.k === cur ? html`<span class="lastdot">Last</span>` : null}</button>`;
       })}<i class="pad"></i>
     </div>
-    ${peek ? null : html`<div class=${"gfade" + (atEnd ? " end" : "")} aria-hidden="true" data-b="gfade"></div>`}
+    ${peek ? null : html`<div class=${"gfade" + (atEnd ? " end" : "")} aria-hidden="true" data-b="gfade"><span class="lab">${heroes.filter(function(h){ return !(p.ban && p.ban.indexOf(h.k) >= 0); }).length} heroes</span></div>`}
     ${peek ? null : html`<${Thumb} cls="gback" dk=${true} onBack=${p.onBack}/>`}
     ${peek ? html`<div class="scrim full" data-b="scrim" onClick=${function(){ setPeek(null); }}></div>
       <div class="sheet pk" data-b="peek">

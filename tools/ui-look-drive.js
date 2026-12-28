@@ -75,6 +75,10 @@ async function drive(b, vp){
       const own = v.map(x => { const o = x[1].split("+")[0]; return o === "–" || o === "" ? -1 : +o; }), gold = v.map(x => +(x[1].split("+")[1] || 0)), n = own.map((x, i) => Math.max(0, x) + gold[i] || Math.min(0, x)), sum = xs => xs.filter(x => x > 0).reduce((a, b) => a + b, 0), given = C.seats[s].gave + C.seats[s].took;
       ok(v.length > 8 && n.every((x, i) => !i || Math.max(0, x) <= Math.max(0, n[i - 1])) && sum(own) === T.worth(C.seats[s]), (s ? foe + "'s" : "your") + " cards: " + v.length + " rows, sorted, " + T.worth(C.seats[s]) + " in all"); ok(sum(gold) === given && given > 0, (s ? foe + "'s" : "your") + " cards gave others " + given + ", in gold: " + sum(gold));
       ok(v.every(x => x[1] === "–" || !/shows on other cards/.test(x[2])) && v.every(x => x[2]), "each says what became of it, and none that only helped is a 0"); } await fit("their cards"); await shot("theirs");
+    /* numbers first (v9.62): the sentence is there for a touch of the row, and only then */
+    const opened = () => p.evaluate(() => [...document.querySelectorAll('[data-b="look-card-row"] .lk-cw small')].filter(e => e.getBoundingClientRect().height > 0).length);
+    const before = await opened(); await tap("look-card-say"); const after = await opened(); await tap("look-card-say");
+    ok(before === 0 && after === 1 && await opened() === 0, "a card's row says what it did at a touch, and closes: " + [before, after].join(" then "));
     await press(q("look-card-row") + " .lk-face"); ok(await has("look-read"), "a card's face reads it"); await shot("read"); await p.keyboard.press("Escape"); await wait(150); ok(!await has("look-read") && await has("look"), "Escape closes the card, not the page");
     const said = await words(); await tap("look-tab-stats"); ok(!/coach|review|grade|mistake|should|undefined|null|NaN|uid/i.test(said + await words()), "no verdicts and no loose ends in the words");
     /* 5b: Highlights, each the count's own */
