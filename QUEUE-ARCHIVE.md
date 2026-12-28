@@ -10601,3 +10601,34 @@ line ("watch the chain: the numbered dots and the red arrow"). THEN the look-bac
 - **B5 may jump the queue** (the rope on the page and a practice clock; opus · medium) if the user says they want to feel it. **`ui/app.js` is 61.2 KB and `ui/session.js` 61.0 of their 61.4:** split before adding.
 
 **v9.25 ✅ LIVE (B2):** a friends' game survives a phone call: `ui/friend.js` (the slot, the doors, the panel), `room.js` `hold` (heartbeat, redial, only the friend gets back in), `net.js` lean HELLO `have`/`hh`, NEED, `kept()`/`restore`; WIRE_V 65. What was built past the plan and what is not covered: "B2 as built" in section 6 of the design. Livecheck ALL PASS; the server function matches; the phone-browser playtest passed (J245, closed). The `drills` workflow on 2ba14a2 had not finished when this was written: look once. Gate on a2c1f92: 5792 tests, 5787 pass, 0 fail, 5 skipped; scenes and fairness clean; 816 self-play games and 289 chaos games with 0 refusals, violations or stalls; the link drive 93 checks (real WebRTC: reload, close, the link again, a frozen page), the flow, circuit, result, front and early drives pass in Chromium (WebKit was not run for the flow drive: its libraries are not in a fresh container).
+
+## HANDOFF — START HERE (HANDOFF 231 — less is more, 2026-12-29 NZ, at v9.62)
+
+**MODEL: opus · EFFORT: medium · NOW: L4, A STRANGER'S FIRST TEN MINUTES on a phone (brief 2). THEN, in its own thread, R2 of `docs/RELICS.md` (livecheck on play.html, opus · medium).**
+- **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle. Remove unnecessary fluff. We need to begin clean up the experience. Start the app with a tribute to LSS and the history of fab. Lay out our mission simplify the menus, hack and slash and make things simple - remove extra text and give the players the ability to discover things. I think it would also be cool if the player could make a few color choices here and there. Remove old relics of the past. Begin to give the app an air of mystery". ALPHA-TIMELINE PART 12. B8 to B10 WAIT (QUEUE-ARCHIVE.md, HANDOFF 228).
+- **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public.
+- **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
+- **The "Make sure the" question is CLOSED** (user, 2026-12-29 NZ: they do not remember what it was). Do not ask again.
+- **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
+
+**1. L3, step R1 — done, no release (documents only).** `docs/RELICS.md` on main: what still needs `index.html`, what would be lost, steps R1 to R6 with a model each. `GEMMY.md` moved to `docs/archive/`. Gate: 6127 tests, 6122 pass, 0 fail, 5 skipped (second run; see the flake below). Run on Sonnet 5.6, although HANDOFF 230 asked for Opus.
+- **Measured:** with the babel blocks cut out of `index.html`, 255 tests fail in 116 files. `livecheck` plays its two-phone check on the classic board, and `playtest.yml` fires only when `index.html` changes: both move before anything is deleted.
+- **CEO defaults, the user may overrule:** Table Talk (`?talk=1`, only on the classic page) goes with the board · L4 goes BEFORE R2 to R6, because a player sees L4 and no player sees the relics.
+
+**2. NOW, L4 (opus · medium): a stranger's first ten minutes, on a phone, start to finish.** Empty storage, 393x852 and 375x548: the opening → the title → a first game → the result → Look back → the Circuit. Fix what stops or loses them; cut before you add.
+- **Where:** `ui/story.js:27` (`due`), `:31` (`Story`) · `ui/flow.js:241` `Title`, `:273` `Doors`, `:290` `Heroes`, `:337` `SitDown` · `ui/tips.js`, `ui/learn.js` · the Circuit's four doors in `ui/circuit-view.js`.
+- **Judge it by:** can they tell what to tap on every screen with the sentences gone (v9.62, words 1948 → 1577). Read Gemini's NEWBIE v9.62 reports first.
+- **Ten minutes to spare:** `ui-desktop-drive` times out at `tools/ui-desktop-drive.js:81` (the sit-down slab), on v9.61 too.
+
+**3. THEN, R2 (opus · medium, its own thread):** `tools/livecheck.js:281` `twoPhones` (the classic query is at `:284`); `tools/ui-ranked-drive.js` and `tools/ui-link-drive.js` already walk two phones through `play.html`.
+
+**Carried, not done:** J398 (`ui/draft.js` `tell`: one sentence for every refusal) · J399 (`engine/wire.js` `decode` throws a TypeError on a broken payload) · J400 (`ui/backup.js` `sound`: a saved game reading `true` blocks a restore) · J401 (`engine/pub.js` `spent` grows without a cap) · J403 and J413 (Sharp and Steady spend gear for nothing; J413 is Fai's Pouncing Paws and Tearing Shuko at no action points, `engine/sparring.js:1490`; the AI is closed). J398 to J401 are a polish batch for a thread that may touch `engine/`.
+**Still true:** a new ending = a row under "How a table ends" and a scenario in `ui-ends-drive` · a default is part of every kept game (`wear: 2`) · never edit sources or `min/` while a drive runs from the same folder.
+**Known flakes:** `test/leanline.test.js:143` "the slot stands until the SERVER has settled" (failed once in a full suite, passed 5 times alone and in the next full run) · `ui-middle-drive --engine webkit` "whose move it is touches the edge" · all of `ui-drive.js` takes over half an hour: split by `--only` · flow `rejoin` in Chromium (LESSONS "v9.60") · `ui-learn-drive` at 320x568 "the arsenal tip came twice" · **four cores: one test suite and one lane of drives.**
+**Room left** of 61,440 bytes a file: `ui/table.css` 0.1 KB, `ui/table.js` 1.9 KB; `ui/flow.css` is 67 KB already.
+**INBOX:** open `seen`: J413 J385 J289 J290 J342 (Sharp) · J270 J271 J272 J275 J182 J106 J29 J17: see HANDOFF 228.
+**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. A CRITIC round on v9.62 goes with this handoff.
+**ONLY THE USER'S IPHONE CAN SAY:** the job aid's rows.
+**State:** live = `git show origin/main:index.html | grep -m1 'APP_VER ='`. Server: `DEPLOYED.json`. USER RULINGS: `docs/ALPHA.md` §1.
+

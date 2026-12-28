@@ -1,6 +1,6 @@
-## HANDOFF — START HERE (HANDOFF 231 — less is more, 2026-12-29 NZ, at v9.62)
+## HANDOFF — START HERE (HANDOFF 232 — less is more, 2026-12-29 NZ, v9.63)
 
-**MODEL: opus · EFFORT: medium · NOW: L4, A STRANGER'S FIRST TEN MINUTES on a phone (brief 2). THEN, in its own thread, R2 of `docs/RELICS.md` (livecheck on play.html, opus · medium).**
+**MODEL: opus · EFFORT: medium · FIRST: is v9.63 live? (brief 1). THEN R2 of `docs/RELICS.md` (livecheck on play.html).**
 - **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle. Remove unnecessary fluff. We need to begin clean up the experience. Start the app with a tribute to LSS and the history of fab. Lay out our mission simplify the menus, hack and slash and make things simple - remove extra text and give the players the ability to discover things. I think it would also be cool if the player could make a few color choices here and there. Remove old relics of the past. Begin to give the app an air of mystery". ALPHA-TIMELINE PART 12. B8 to B10 WAIT (QUEUE-ARCHIVE.md, HANDOFF 228).
 - **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
 - **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public.
@@ -8,23 +8,23 @@
 - **The "Make sure the" question is CLOSED** (user, 2026-12-29 NZ: they do not remember what it was). Do not ask again.
 - **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
 
-**1. L3, step R1 — done, no release (documents only).** `docs/RELICS.md` on main: what still needs `index.html`, what would be lost, steps R1 to R6 with a model each. `GEMMY.md` moved to `docs/archive/`. Gate: 6127 tests, 6122 pass, 0 fail, 5 skipped (second run; see the flake below). Run on Sonnet 5.6, although HANDOFF 230 asked for Opus.
-- **Measured:** with the babel blocks cut out of `index.html`, 255 tests fail in 116 files. `livecheck` plays its two-phone check on the classic board, and `playtest.yml` fires only when `index.html` changes: both move before anything is deleted.
-- **CEO defaults, the user may overrule:** Table Talk (`?talk=1`, only on the classic page) goes with the board · L4 goes BEFORE R2 to R6, because a player sees L4 and no player sees the relics.
+**1. L4, a stranger's first ten minutes: v9.63 is BUILT AND GATED, on branch `claude/sleepy-bohr-t6yu2w` (38fb7f28).** The session's permission check blocked the push to `main`; it was left for the user to allow. `git show origin/main:index.html | grep -m1 'APP_VER ='`:
+- **It says 9.63:** check that `DEPLOYED.json` does too. If not: `node tools/supabase-deploy.js --dry-run`, for real, commit `DEPLOYED.json`, `--check`, `node tools/livecheck.js`, the missing-file loop in CLAUDE.md.
+- **It says 9.62:** the launch is the first step (push that branch's head to `main`, then the line above). If it is blocked again, tell the user; build R2 on top of that branch, not on `main`.
+- Then `node tools/reports.js mark J414 fixed "v9.63: the button says Random"` (NOT marked yet), and read the playtester's verdict.
+- **What the walk found** (real art, empty storage, 393x852 and 375x548): nothing stops a stranger from the opening to the Circuit. Changed: the first tutorial opens on how you win and holds the strategy back (`ui/tips.js` `firstEver`) · no matchup count or 0-0 records until a first game (`ui/select.js` `begun`) · "Who's playing?" on the way to a table asks only the name (`p.brief`) · "Not rated yet" for a grey 1200 · "Random" for "Random unbeaten" (J414).
+- **Gate:** 6128 tests, 6123 pass, 0 fail, 5 skipped · scenes 179 · fairness exit 0 · play 816 games, 0 refusals, violations, stalls. Drives green: front (both engines), small, learn, circuit, autosave, flow select, press, thumb, first5, boxes, journey, tutorial (Chromium). Not run: the two-phone drives.
+- **CEO defaults, the user may overrule:** the hero a player first learns with never shows its plan (the primer stands once a hero).
+- **Seen, not done:** the Coach's first call for Kayo can be "Activate Knucklehead", a hard first move for a stranger (the AI is closed) · `ui-desktop-drive`'s timeout was not looked at: the sit-down runs at 60 frames a second at rest and on entry, so suspect the drive's wait.
 
-**2. NOW, L4 (opus · medium): a stranger's first ten minutes, on a phone, start to finish.** Empty storage, 393x852 and 375x548: the opening → the title → a first game → the result → Look back → the Circuit. Fix what stops or loses them; cut before you add.
-- **Where:** `ui/story.js:27` (`due`), `:31` (`Story`) · `ui/flow.js:241` `Title`, `:273` `Doors`, `:290` `Heroes`, `:337` `SitDown` · `ui/tips.js`, `ui/learn.js` · the Circuit's four doors in `ui/circuit-view.js`.
-- **Judge it by:** can they tell what to tap on every screen with the sentences gone (v9.62, words 1948 → 1577). Read Gemini's NEWBIE v9.62 reports first.
-- **Ten minutes to spare:** `ui-desktop-drive` times out at `tools/ui-desktop-drive.js:81` (the sit-down slab), on v9.61 too.
-
-**3. THEN, R2 (opus · medium, its own thread):** `tools/livecheck.js:281` `twoPhones` (the classic query is at `:284`); `tools/ui-ranked-drive.js` and `tools/ui-link-drive.js` already walk two phones through `play.html`.
+**2. THEN, R2 (opus · medium, its own thread):** `tools/livecheck.js:281` `twoPhones` (the classic query is at `:284`); `tools/ui-ranked-drive.js` and `tools/ui-link-drive.js` already walk two phones through `play.html`.
 
 **Carried, not done:** J398 (`ui/draft.js` `tell`: one sentence for every refusal) · J399 (`engine/wire.js` `decode` throws a TypeError on a broken payload) · J400 (`ui/backup.js` `sound`: a saved game reading `true` blocks a restore) · J401 (`engine/pub.js` `spent` grows without a cap) · J403 and J413 (Sharp and Steady spend gear for nothing; J413 is Fai's Pouncing Paws and Tearing Shuko at no action points, `engine/sparring.js:1490`; the AI is closed). J398 to J401 are a polish batch for a thread that may touch `engine/`.
 **Still true:** a new ending = a row under "How a table ends" and a scenario in `ui-ends-drive` · a default is part of every kept game (`wear: 2`) · never edit sources or `min/` while a drive runs from the same folder.
 **Known flakes:** `test/leanline.test.js:143` "the slot stands until the SERVER has settled" (failed once in a full suite, passed 5 times alone and in the next full run) · `ui-middle-drive --engine webkit` "whose move it is touches the edge" · all of `ui-drive.js` takes over half an hour: split by `--only` · flow `rejoin` in Chromium (LESSONS "v9.60") · `ui-learn-drive` at 320x568 "the arsenal tip came twice" · **four cores: one test suite and one lane of drives.**
 **Room left** of 61,440 bytes a file: `ui/table.css` 0.1 KB, `ui/table.js` 1.9 KB; `ui/flow.css` is 67 KB already.
 **INBOX:** open `seen`: J413 J385 J289 J290 J342 (Sharp) · J270 J271 J272 J275 J182 J106 J29 J17: see HANDOFF 228.
-**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. A CRITIC round on v9.62 goes with this handoff.
+**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. A NEWBIE round on v9.63 goes out once it is live.
 **ONLY THE USER'S IPHONE CAN SAY:** the job aid's rows.
 **State:** live = `git show origin/main:index.html | grep -m1 'APP_VER ='`. Server: `DEPLOYED.json`. USER RULINGS: `docs/ALPHA.md` §1.
 
