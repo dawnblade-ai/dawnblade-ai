@@ -15885,3 +15885,8 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A fact about the real world needs a source beside it** (`BEATS[].src`): "founded in 2012" was in the first draft from memory, no page found said so, and it was left out.
 - **A color is an attribute, not a value:** `[data-you=tide]{--you:…}` works on `<html>` and on the swatch itself, so no file but `tokens.css` holds a hex. What was `rgba(79,216,164,…)` in seven places is `rgba(var(--you-rgb),…)`.
 - **A class named `top` was taken** (`.f1 .top`, the title's top row): the sun's button left the window. Grep the sheet before naming a class (J48 again).
+- **A deleted screen has callers** (`ui/tablescreen.js` still sent a failed rematch to `f2`): grep every `screen: "x"` before you cut `x`. No drive reaches a rematch that throws.
+- **Run `test/ui-sync.test.js` on every new ui file first:** `open` and `next` are engine exports, and it stops at the first name it meets, so read the file's column-0 names all at once.
+- **A thing that moves by itself is measured while it stands:** the drive measured the opening's five moments against its own 4.6 s clock and lost on a busy machine. It now watches it go on once, then asks for reduced motion.
+- **A function joined to a string is a script that calls nothing** (`INIT + ";…"`): the tutorial drive "passed" on a page that had never been set up. Write `(${INIT})()`.
+- **Four cores hold one test suite and one lane of drives.** At a load of 40 half the drives fail by timeout and none of it is news.
