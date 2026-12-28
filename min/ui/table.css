@@ -559,3 +559,5 @@ html[data-band="compact"] .cbrk{right:auto;left:var(--gut);top:26px}
 .cd.coachpt{box-shadow:var(--e2),0 0 0 3px var(--brass),0 0 14px 2px var(--brass);animation:coachpt 1.6s ease-in-out infinite}
 @keyframes coachpt{50%{box-shadow:var(--e2),0 0 0 3px var(--brass),0 0 4px 0 var(--brass)}}
 @media (prefers-reduced-motion:reduce){.cd.coachpt{animation:none}}
+
+@media (max-width:374px){.nm{letter-spacing:0;padding:0 0 0 calc(var(--bout-overlap) + 2px);margin-right:-6px}.side.opp .nm{padding:0 calc(var(--bout-overlap) + 2px) 0 0;margin:0 0 0 -6px}}

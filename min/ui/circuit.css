@@ -221,6 +221,12 @@ html[data-band=compact] .stage.fl .c8 .stack.two .faces{display:none}
 html[data-band=compact] .stage.fl .c8 .stack.two .only-c{display:flex!important}
 .stage.fl .c8 .only-c{display:none!important}
 html[data-band=compact] .stage.fl .c8 .vsm{top:30px;margin-top:-20px}
+
+@media (max-width:340px) and (max-height:620px){
+.stage.fl .c6 .k1{height:126px}.stage.fl .c6 .k1 .ft{display:none}.stage.fl .c6 .k2{height:122px}.stage.fl .c6 .k3{height:80px}.stage.fl .c6 .k3 .nn{font-size:34px;line-height:34px}.stage.fl .c6 .tilerow .tilel{height:48px}
+.stage.fl .c6 .k1 .row+.row{margin-top:8px!important}
+.stage.fl .c8 .faces{height:112px}.stage.fl .c8 .vsm{top:30px;margin-top:-20px}.stage.fl .c8 .stack.two .faces{display:none}.stage.fl .c8 .stack.two .only-c{display:flex!important}
+}
 html[data-band=compact] .stage.fl .f2 .mode{min-height:70px;gap:10px}
 html[data-band=compact] .stage.fl .f2 .pic{width:52px;height:52px}
 html[data-band=compact] .stage.fl .f2 .pic svg{width:36px;height:36px}

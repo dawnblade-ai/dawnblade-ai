@@ -110,7 +110,7 @@ return html`<button class=${"pt hero" +(on?" on " +(s.step==="hero"?"me":"foe"):
       <div class="seg two" role="radiogroup" aria-label="Turn order" data-b="sel-order">${[[true,"Go first"],[false,"Go second"]].map(function(x){
 var on=s.first===x[0];
 return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"false"} data-tap data-b=${x[0]?"sel-first":"sel-second"} onClick=${function(){set({first:x[0]});}}>${x[1]}</button>`;})}</div>
-      <div class="rec" data-b="sel-rec"><span class="lab">${nm(s.hero)} vs ${nm(s.foe)}</span>
+      <div class="rec" data-b="sel-rec"><span class="lab" aria-label=${nm(s.hero)+ " against " + nm(s.foe)}>vs ${nm(s.foe)}</span>
         <span class=${"r" +(s.first?" cur":"")+(rec.first.w?" g":"")} data-b="rec-first">First ${wl(rec.first)}</span>
         <span class=${"r" +(!s.first?" cur":"")+(rec.second.w?" g":"")} data-b="rec-second">Second ${wl(rec.second)}</span></div>
     </div>

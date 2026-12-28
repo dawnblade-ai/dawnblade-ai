@@ -4,6 +4,7 @@
 - **A phone call costs you nothing.** Load the page again or put the phone away for a minute, and you come back to the same throw. If the two phones lose each other, the words go through the server.
 - **The throw has a clock:** 30 seconds, and 15 to say who starts. After that your phone throws for you.
 - **A friends' draft over a slow network** no longer loses a word when the line moves to its private channel.
+- **Small phones:** the last row of The Circuit and of Today's challenge stands above the bottom bar, long hero names are whole on the picking screen, and the turn counter stays in the middle whoever you play.
 
 ## v9.57 — A win in hand is played
 

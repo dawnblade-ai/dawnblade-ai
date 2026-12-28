@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+/* ============================================================
+   tools/ui-small-drive.js — THE LAST ROW AND THE LONG NAME (v9.58; J379, J380, J381, J382, J384). A screen that stacks boxes of fixed
+   heights can end under its own bottom bar on a short phone, and a nine-letter name can be cut, or push what stands beside it. At every size:
+     CIRCUIT  C6 and C8: every row of the page ends above the bottom bar
+     SELECT   every hero as the foe: its name is whole in the slot and in the record's line
+     HEADER   the longest names at the table: the turn medal stands in the middle, the hand count and both portraits are on the glass
+   RUN      node tools/ui-small-drive.js [--engine chromium|webkit] [--vp 320x568]      DEPS as tools/ui-drive.js
+   ============================================================ */
+"use strict";
+const { pathToFileURL } = require("url");
+const D = require("./ui-drive.js");
+const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1]; };
+const SIZES = ["320x568", "360x640", "375x548", "375x667", "393x852", "430x932"].filter(s => !arg("--vp") || s === arg("--vp")).map(s => s.split("x").map(Number));
+const ROWS = () => {
+  const bar = Math.min(...[...document.querySelectorAll(".hub,.cx-back")].map(e => e.getBoundingClientRect()).filter(r => r.height).map(r => r.top));
+  const rows = [...document.querySelector(".col6,.stack").children].map(e => [e.dataset.b || e.className || "text", Math.round(e.getBoundingClientRect().bottom)]);
+  return rows.length < 3 ? ["only " + rows.length + " rows"] : rows.filter(r => r[1] > bar).map(r => `${r[0]} ends at ${r[1]}, the bar starts at ${bar}`); };
+const NAMES = () => [...document.querySelectorAll('[data-b="sel-rec"] .lab,[data-b="vs"] .nm b,[data-b="vs"] .nm small')].filter(e => e.scrollWidth > e.clientWidth + 1)
+  .map(e => `"${e.innerText.replace(/\s+/g, " ")}" is ${e.scrollWidth} px in ${e.clientWidth}`);
+const HEAD = () => { const bad = [], at = e => e.getBoundingClientRect(), m = at(document.querySelector('[data-b="medal"]')), mid = (m.left + m.right) / 2;
+  if(Math.abs(mid - innerWidth / 2) > 1.5) bad.push(`the turn medal stands at ${mid}, the middle is ${innerWidth / 2}`);
+  for(const e of document.querySelectorAll('[data-b="bout"] .por,[data-b="opp-hn"],[data-b="bout"] .nm')){ const r = at(e); if(r.left < 0 || r.right > innerWidth) bad.push(`${e.dataset.b || e.className} is ${r.left} to ${r.right}`); }
+  return bad; };
+(async () => {
+  const pw = require("playwright"), engines = arg("--engine") ? [arg("--engine")] : ["chromium", "webkit"], url = pathToFileURL(D.PLAY).href;
+  let fails = 0;
+  for(const engine of engines){
+    const browser = await D.launch(pw, engine);
+    const say = (tag, bad) => { if(bad.length) fails++; console.log(bad.length ? `FAIL ${engine} ${tag}\n     ${bad.join("\n     ")}` : `ok   ${engine} ${tag}`); };
+    /* one page a screen, resized: a fresh page a size would cost minutes in WebKit */
+    const each = async (q, sel, body) => { const errors = [], { page: P, context } = await D.openPage(pw, browser, engine, SIZES[0], url + q, errors, false);
+      await P.waitForSelector(sel, { timeout: 20000 });
+      for(const [w, h] of SIZES){ await P.setViewportSize({ width: w, height: h });
+        await P.waitForFunction(() => { const s = document.querySelector(".stage"); return s.clientWidth === innerWidth && Math.abs(s.clientHeight - innerHeight) < 2; }, null, { timeout: 8000 }); await P.waitForTimeout(150); await body(P, `${w}x${h}`); }
+      if(errors.length) say(q, errors.slice(0, 3)); await context.close(); };
+    await Promise.all([
+      each("?screen=c6", '[data-b="c6"]', async (P, t) => say(t + " The Circuit", await P.evaluate(ROWS))),
+      each("?screen=c8", '[data-b="c8"]', async (P, t) => say(t + " Today's challenge", await P.evaluate(ROWS))),
+      each("?screen=sel&hero=viseraibw&foe=dorinthea", '[data-b="sel-rec"]', async (P, t) => { const bad = [];
+        await P.evaluate(() => document.querySelector('[data-b="vs-foe"]').click()); await P.waitForTimeout(60);
+        for(const k of await P.evaluate(() => HEROES.map(x => x.k))){ await P.evaluate(x => document.querySelector('[data-b="sel-' + x + '"]').click(), k); await P.waitForTimeout(40); bad.push(...await P.evaluate(NAMES)); }
+        say(t + " Hero Select", bad); }),
+      each("?hero=viseraibw&foe=dorinthea&seed=404&first=0&pace=0", '[data-b="opp-hn"]', async (P, t) => say(t + " the table's header", await P.evaluate(HEAD))) ]);
+    await browser.close();
+  }
+  console.log(fails ? `ui-small-drive: ${fails} FAILED` : "ui-small-drive: all PASS"); process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
