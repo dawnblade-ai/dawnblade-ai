@@ -113,6 +113,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 103 | Title, **Multiplayer**, **Pub**, **Join**, when nobody has a table open. Then look at **Today's challenge**. | The Pub says "Table night: Saturday, 7 pm, New Zealand time" and what your own clock shows then. The challenge changes at midnight in New Zealand. | v9.54 |
 | 104 | (v9.56, two phones) **Create**, **Hero draft**, open the table, send the link. Draft all the way. In the middle, let one phone take a call or load its page again. | You always know whose turn it is and what the other one just did. The draft goes on where it stood. The two heroes you chose are on the table. Tell me if 30 seconds for a ban feels too long or too short. | v9.56 |
 | 105 | (v9.57) Finish a game as Dorinthea or against her, on the phone. | Her name, the red ring and the last number stand apart on the result sheet. | v9.57 |
+| 106 | (v9.58, a small or old phone) Open **The Circuit**, then **Today's challenge**, then **Pick your hero**. | Nothing stands under the big button at the bottom, every name can be read whole, and at the table the turn number stands in the middle. | v9.58 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 

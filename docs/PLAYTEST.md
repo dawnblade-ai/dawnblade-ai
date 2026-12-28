@@ -101,6 +101,11 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - "House rules" (another starting life, a head start, open hands, moves taken back) are in the history and in no count, streak or best: on purpose. Two heroes always stay allowed, so the last ones cannot be crossed out.
 - With "Random" the heroes are not shown before both sit down; with "The same" the friend's button says "Your friend is choosing" until the host has one.
 
+**Ranked and small phones (v9.58)**
+- Ranked is closed to the public; do not test it. `?ranked=draft` is a switch for our own drives.
+- On a phone 320 px wide the Replay has no "Send this moment": there is no room beside the line. Look back's own button sends the game (J383).
+- A name above a card in the hand ("Overpower", "Springboard Somersault") is that card's own name, not a keyword bubble (J386).
+
 **The practice clock (v9.29; Menu, "Practice clock", off by default)**
 - It starts with the NEXT game against the computer, never in the game that is open. The Tutorial, today's challenge, a second try have no clock; a friend's table has the one its rules say.
 - Only the player is timed, and only the player's minutes are shown (under the life total). The computer never runs out.
