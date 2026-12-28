@@ -197,7 +197,7 @@ async function openPage(pw, browser, engine, vp, url, errors, art, init){
      real charges, for the section that holds them (runChannel) */
   if(!/[?&]channel=1\b/.test(url)) await page.addInitScript(() => { window.DAWN_CHANNEL = 0; });
   /* the opening (ui/story.js) has been seen, unless the drive speaks of it itself (tools/ui-front-drive.js) */
-  if(!/dawnui\.story/.test(String(init))) await page.addInitScript(() => { try { localStorage.setItem("dawnui.story", "1"); } catch(e){} });
+  if(!/dawnui\.story/.test(String(init))) await page.addInitScript(() => { const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ const v = g.call(this, k); return v == null && k === "dawnui.story" ? "1" : v; }; });   /* answered, never written: a WRITE before the page loads makes Chromium lose a file:// page's storage at the next reload (5 of 12; 0 of 24 over http) */
   if(init) await page.addInitScript(init);
   await page.goto(url);
   return { page, context };
