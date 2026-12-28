@@ -518,7 +518,8 @@ html[data-band="compact"] .pband b{font-size:12px;letter-spacing:.04em}
 html[data-band="compact"] .lastact .lp{height:64px;width:46px}
 /* A SHORT MIDDLE (J292, v9.40): with permanents on both sides the middle shrinks to about 90 px, and the plate lay over "ACTION" and "YOUR MOVE".
    There it is one low row between the two, and in less room than that it is not drawn. The box is the middle itself, only to be asked its height. */
-.lastbox,.saybox{position:absolute;inset:0;container-type:size;pointer-events:none}
+.lastbox,.saybox,.railbox{position:absolute;inset:0;container-type:size;pointer-events:none}
+.railbox{z-index:5}
 /* the same short middle with an attack in it (J281, J315, the user's phone): the blockers and the numbers stand over the priority pill, a sum with no defence in it is
    not written, and "Any blocks?" takes the place of "Hit for" until the first blocker answers it */
 @container (max-height:137px){
@@ -528,6 +529,9 @@ html[data-band="compact"] .lastact .lp{height:64px;width:46px}
   .centre .hit .n{font-size:28px}
   .centre .ask{top:-6px}
   .centre .hit .eq.z,.saybox:has(.eq:not(.z)) .ask,.centre .ask~.hit:not(:has(.eq:not(.z))) .lab{display:none}
+  .centre .crail{right:auto;left:var(--gut);top:27px;align-items:flex-start}   /* J397: left, under the step, the newest three */
+  .centre .crail :is(.tit,.nx,.cnt,.ln,.lk:nth-last-of-type(n+4)){display:none}
+  .centre .crail .row{gap:3px}
 }
 .lastbox>.lastact{pointer-events:auto}
 @container (max-height:137px){
