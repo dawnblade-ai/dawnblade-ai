@@ -79,6 +79,11 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+**Less is more (v9.60 to v9.62): words were cut on purpose**
+- The `?` among Settings' colors is one you find by playing. It says no more on purpose.
+- The chain's numbered dots carry no word, and screens carry no line saying what to tap when the buttons are named. File it only if you could not tell what a thing does after touching it.
+- An unplayed hero in The Circuit shows no record, and a card in Look back shows its sentence only after its row is tapped.
+
 **The two doors and the bell (v9.46)**
 - The list of open tables is open to everybody since v9.53. A real player may be standing on it: a test table is named so that they can tell ("Test table"), and taken down after.
 - **A table with a password (v9.53):** large and small letters and extra spaces are the same on purpose. After six wrong words in a minute, from everybody together, the table answers "Too many wrong passwords" even to the right one, for up to a minute. A new table starts without a password; the host's word is shown on the standing table because it is there to be told.
