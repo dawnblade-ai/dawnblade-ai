@@ -35,11 +35,11 @@ Kept: every file in `engine/` that `play.html` loads (`advisor.js`, `rps.js`, `v
 | step | what | model | done when |
 |---|---|---|---|
 | R1 | this paper; `GEMMY.md` to `docs/archive/` | any | ✅ 2026-12-29 |
-| R2 | the data script becomes its own file, `data/site.js`, loaded by both pages; `ui/data.js` and its generator go (the `sw.js` stamp stays) | opus · high | rows a, b, d, e read the new file or `play.html`; `playtest.yml` fires on it; server function redeployed |
-| R3 | `livecheck` plays its two-phone check on `play.html` | opus · high | green against live, and sabotaged once |
+| R2 | `livecheck` plays its two-phone check on `play.html` | opus · medium | green against live, and sabotaged once |
+| R3 | the data script becomes its own file, `data/site.js`, loaded by both pages; `ui/data.js` and its generator go (the `sw.js` stamp stays) | opus · medium | rows a, b, d, e read the new file or `play.html`; `playtest.yml` fires on it; server function redeployed |
 | R4a | sort the 116 files: (1) guards only the classic board → delete, with the reason; (2) guards a rule read through classic source → retarget onto `judge`/`effects` and see it fail; (3) a census that also scans `index.html` → drop that file from its list | opus · medium | a table of all 116 in this file, the (1) and (3) rows done |
 | R4b | the (2) rows | opus · high | cutting the babel blocks fails only drills R5 deletes |
 | R5 | `index.html` becomes the small redirect (`tools/site.js` `INDEX`, plus the link card and icons: `test/ui-front.test.js`); the classic tools, `UI-GUIDE.md` and Babel/React go; `CLAUDE.md` is rewritten under 16 KB | opus · high | every old query lands on `play.html`; `?join=` still opens a table |
 | R6 | superseded docs (`ROADMAP-MULTIPLAYER.md`, `DESKTOP-TASKS.md`) to `docs/archive/`, pointers fixed | sonnet · medium | no comment or drill names a missing file |
 
-R3 can run before R2. Nothing may delete from `index.html` until R2, R3 and R4 are done.
+`livecheck` moves first (R2), so R3's release is checked by it. Nothing is deleted from `index.html` until R2, R3 and R4 are done.
