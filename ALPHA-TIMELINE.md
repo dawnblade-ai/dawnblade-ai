@@ -448,6 +448,17 @@ options as we can think of including draft and tournament." Then: "add this to t
 | B10 + B11 | tournaments of 4 and 8 behind both doors | the shape is whole | opus · high, then medium |
 | B12 | every mode on two phones, both engines, then the launch list | ready for the user's word | opus · medium |
 
+## PART 12 — LESS IS MORE (user, 2026-12-28, at v9.59; the newest PART, it goes before PART 11's B8 to B10)
+
+The user's words stand in QUEUE.md, HANDOFF 229. Cut before you add; a screen explains nothing it can show; let players find things.
+
+| step | what | model | state |
+|---|---|---|---|
+| L1 | the opening (a tribute, the history, the mission), a quiet title, short menus, the player's colors | opus · high | ✅ v9.60, v9.61 |
+| L2 | the table, the Circuit, the result and Look back say less; one or two things to find | opus · medium | next |
+| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | |
+| L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | |
+
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
 before board brute force · over-block / withhold-reaction / hold-blues-vs-arcane / cut to 40 · ranked draft order as M15 ·
@@ -535,3 +546,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-27 (user, v9.53): "Pub list open to all but adding a password should be an option". Done the same day. (CEO, B7a ✅ v9.53): the draft is in the engine, with a computer that drafts; nothing yet to see. CEO defaults, the user may overrule: a draft needs nine heroes; six wrong passwords rest a table for a minute; the password itself is never sent. NEXT: three reports that Sharp walks past a win (J355, J357, J358), opus · high, then B7b, the draft between two phones, opus · high. Ranked stays closed until the user says so.
 2026-12-28 (CEO, B7b ✅ v9.56): two friends can draft their heroes. CEO defaults, the user may overrule: 15 seconds a call, 30 a ban or a pick; out of time takes the marked hero; one game to a draft, another round drafts again; a draft is kept for an hour on the phone. v9.57 the same day: six reports. NOW: B7c, the server's half, opus · high.
 2026-12-28 (CEO, B7c ✅ v9.58): a ranked game counts from the moment both players sit down; whoever gets up or goes silent before the first card loses it, and a phone call costs nothing. CEO defaults, the user may overrule: from sitting down and not from the first ban (a lost coin toss is no reason to look again); 30 seconds a throw, 15 to say who starts. Five small-phone reports the same day. NOW: B8, the draft's real board and the practice draft, opus · high. Ranked stays closed until the user says so.
+2026-12-28 (user): "Transition into a less is more efficiency cycle": PART 12. (CEO, L1, v9.60): the opening, the colors, the quiet title. CEO defaults, the user may overrule: the opening plays once per phone; one color is found with a first win as Dorinthea; B8 to B10 wait.
