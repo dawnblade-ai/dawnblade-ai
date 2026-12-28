@@ -119,7 +119,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - While it is shown (about two and a half seconds) the phase label and the notice at the foot of the table are hidden on purpose, and both come back with the table.
 
 **The first visit (v9.22)**
-- A first visit's title differs on purpose: two lines that say what this is, "What is this?" where the Circuit's link goes later, and "Have a save?" where the player ID goes later. Test it from a private tab.
+- LESS IS MORE (v9.60) is on purpose: the title and the menus explain nothing. The opening plays once per device (a private tab shows it again; the sword on the title and Settings > The opening replay it). The sun on the title changes the table's color. A "?" among the colors in Settings is a color to be found, not a missing picture. A first visit has Multiplayer and Learn; later the Circuit and Learn. The Tutorial stands in Learn.
 - A friend's link is `play.html?join=CODE#k=<a long key>` (v9.26): send it whole. "Joining your friend" may stand for up to 20 seconds: the direct way is tried first, then the server's channel. A link to a table nobody has open ends on "Could not reach the other phone" after about 8 seconds: that is right, the host's page must be open.
 - "Was anything unclear?" shows after the first three finished games on a device, then never again, or never again once a note was sent. A note from there starts `[UNCLEAR`.
 

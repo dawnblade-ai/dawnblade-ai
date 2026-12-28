@@ -71,7 +71,6 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 61 | (v9.20) If you have a computer or an iPad near you: open the game there and walk from the title to the first turn. | The title is a poster with your hero on the right, the heroes are tall portraits, and the sit-down has you on the left and them on the right. Nothing looks like a stretched phone. | v9.20 |
 | 62 | (v9.21) Play any two games and read every sheet that asks you something. | Each question makes sense without knowing the rulebook, and the buttons say what will happen. When you may say no, it says "You don't have to." Tell me any sentence you had to read twice. | v9.21 |
 | 63 | (v9.22) **Send the link to someone** (or to yourself) in Messages, and in WhatsApp or Discord if you use them. Send it once from the address bar while you are on the title. | A picture shows under the link: DAWNBLADE, a sword, a sun, two hands of cards, and "Play Flesh and Blood against the computer". An old chat may keep the old picture; a new message shows the new one. |  v9.22 |
-| 64 | (v9.22) Open the game in a **private tab**. Read the first screen, tap **What is this?**, then **Send it to a friend**. | You would know what it is without anyone telling you. The phone's own share sheet opens with the link. | v9.22 |
 | 65 | (v9.22) In that same private tab, concede a game and tap **Tell us** under the score sheet. Tap one word and send. | It says thank you, and the question does not come back after the next game. | v9.22 |
 | 66 | (v9.23) With a friend, or a second phone: **Multiplayer**, then **Send a friend the link**, open a table, pick a hero, **Send the link**, and send it in Messages. Go back to the game and wait. On the other phone, tap the link. | The link opens on the table's rules, then on "Choose your hero". After they pick, both phones throw for who goes first, even though you left the page to send it. | v9.23 |
 | 67 | (v9.25) In a game with a friend (row 66), play a few cards. Then **lock your phone for a minute** and unlock it. Then do it again on the phone that sent the link, but **close the game completely** and open it again. | Locked: the game goes on by itself, no button. Closed: the title says **Back to your table**, and one tap brings back the same hand. While you are away your friend reads "Waiting for … phone". | v9.25 |
@@ -114,6 +113,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 104 | (v9.56, two phones) **Create**, **Hero draft**, open the table, send the link. Draft all the way. In the middle, let one phone take a call or load its page again. | You always know whose turn it is and what the other one just did. The draft goes on where it stood. The two heroes you chose are on the table. Tell me if 30 seconds for a ban feels too long or too short. | v9.56 |
 | 105 | (v9.57) Finish a game as Dorinthea or against her, on the phone. | Her name, the red ring and the last number stand apart on the result sheet. | v9.57 |
 | 106 | (v9.58, a small or old phone) Open **The Circuit**, then **Today's challenge**, then **Pick your hero**. | Nothing stands under the big button at the bottom, every name can be read whole, and at the table the turn number stands in the middle. | v9.58 |
+| 107 | (v9.60) Open the game in a **private tab** and let the opening play without touching it. | Each page stays long enough to read, the sun climbs smoothly, and the last page waits for you. |
+| 108 | (v9.60) On the title, touch the **sun** a few times, then start a game. | The whole table is in the new color and every word is still easy to read outdoors. |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -121,6 +122,9 @@ That's all. You never need to pick between options or read code: the CEO decides
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **Less is more (v9.60, 2026-12-28)** — the opening plays **once per device**, not at every start, so it never stands between you and a game. The sword on the title plays it again. Six colors for your side, five for the table; the other player always stays purple. One color must be found: it opens with your first win as Dorinthea, who carries the Dawnblade.
+  Gone: "What is Dawnblade?", the "How do you want to play?" page, the ID on the title. Moved into Fine-tune: Quick pay, the practice clock, the tips.
 
 - **The hero draft at a friends' table (v9.56, 2026-12-28)** — 15 seconds for each of the two calls, 30 for a ban or a pick, your ten seconds for the secret choice. When time runs out the hero you marked is taken; with none marked, nobody is banned, or you get the hero you play most. The time stands still while a phone is away. One game per draft for now; another round drafts again.
   It is a plain board. The one with the big pictures and a draft against the computer comes next, then ranked.
@@ -142,8 +146,6 @@ that game is best (it carries the game's replay); a line number in chat works to
 - **The practice clock (v9.29, 2026-12-26)** — off until you switch it on. The computer is not timed and only your minutes are shown. Your time starts when the table has finished telling what happened, and stands still while the menu, the notepad or a tip is open. Today's challenge has no clock, so everybody plays it on the same terms. The numbers (75, 45, 30 seconds, two candles of 45) wait for what you say in line 71. CEO default, you may overrule.
 - **Multiplayer, on paper (2026-12-25, nothing built yet)** — the line that lights your side burns like a rope in the last 15 seconds. Two candles of 45 seconds stand behind it before the game plays anything for you. Only games between people have it.
   Ranked becomes the hero draft. While you wait for somebody, you play the computer. The full plan is `docs/MULTIPLAYER.md`; its five questions each have an answer already, so you only speak up if you disagree.
-- **The front door (v9.22, 2026-12-25)** — a first visit shows "What is this?" where the Circuit's link is later, and "Have a save?" where your ID is later. The first three games on a device end with "Was anything unclear?".
-  The picture under a shared link is our own drawing, not the game's card art, because a picture that travels without us should not look like an official one. CEO default, you may overrule.
 - **Who sees it first (2026-12-25)** — my advice is three to five people you know, one at a time, before any group or public post. Ready-made messages are in `docs/ALPHA-ANNOUNCE.md`. Nothing is posted for you.
 
 - **The wide window (v9.20, 2026-12-25)** — on a computer you sit on the left and they on the right, the same way round as in the match. Settings and lists stay a narrow column in the middle, because long lines are hard to read.

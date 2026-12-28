@@ -15877,3 +15877,11 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A picture that is redrawn five times a second hides every missing signal.** Before the beat stopped redrawing (J389), whatever moves on the board had to be named (`shows` in `ui/draft.js`): the second, the line, the other window, the judge's sentence, and the draft itself.
 - **A fix gets a check that acts it out.** J387 read like two lines in the board; the check in `tools/ui-draft-drive.js` found that a friends' draft never told the old window at all until the next word (`keepDraft` at once, in `ui/nettable.js`).
 - **A moment can hold several blows.** Three Runechants land in one step; the first takes the last life. The last hit is the one that met a hero with life left.
+
+## v9.60: less is more (user, 2026-12-28; `ui/story.js`, `ui/paint.js`, `tools/ui-front-drive.js`)
+
+- **RULING (user, 2026-12-28):** "Transition into a less is more efficiency cycle. Remove unnecessary fluff ... Start the app with a tribute to LSS and the history of fab. Lay out our mission simplify the menus ... remove extra text and give the players the ability to discover things ... a few color choices here and there. Remove old relics of the past. Begin to give the app an air of mystery." It replaces the visual chapter.
+- **The opening lies OVER the title**, it is no screen of its own: the title loads behind it, `[data-b=title]` is there for every drive, and Back has nothing new to undo. `ui-drive.js` `openPage` marks it seen unless the drive's own `init` says `dawnui.story`; a drive with a context of its own (early, playtest-smoke) marks it itself.
+- **A fact about the real world needs a source beside it** (`BEATS[].src`): "founded in 2012" was in the first draft from memory, no page found said so, and it was left out.
+- **A color is an attribute, not a value:** `[data-you=tide]{--you:…}` works on `<html>` and on the swatch itself, so no file but `tokens.css` holds a hex. What was `rgba(79,216,164,…)` in seven places is `rgba(var(--you-rgb),…)`.
+- **A class named `top` was taken** (`.f1 .top`, the title's top row): the sun's button left the window. Grep the sheet before naming a class (J48 again).

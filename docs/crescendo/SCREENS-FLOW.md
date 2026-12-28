@@ -1,5 +1,7 @@
 # SCREENS-FLOW — the screens around the table (CRESCENDO, flow designer)
 
+> **v9.60 (user, 2026-12-28, "less is more"):** F1's words and links and all of F2 below are history. The title is two buttons, two links, the sun and the sword; the ways to play are its buttons.
+
 Mockups: `mockups/flow-1…9-*.html` (open `mockups/index.html`; flow pages are clickable end to end; `?v=` picks a variant,
 `?w=375&h=548` another phone). Shots: `mockups/shots/flow-<n>[-variant]-393x660.jpg`. Styles: `mockups/flow.css` (component sheet,
 follows `tokens.css`), `mockups/flow.js` (icons, variants, links, the dimmed table backdrop; mockup-only).
