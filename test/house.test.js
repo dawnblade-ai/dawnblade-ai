@@ -68,8 +68,9 @@ test("a table without sideboards deals the default, whatever board a phone sent"
   const {s, deckSeeds} = P.negotiate(["azalea", "boltyn"], {rules: mk({boards: false})}), spec = L.matchSpec(s, {deckSeeds}), names = x => P.deal(x).sides.map(d => Object.values(d.gear || {}).concat(d.deck, d.hand).map(c => c && c.name).sort().join());
   const bare = {...spec, boards: spec.boards.map(() => ({gearIdx: [], cuts: {}}))}; assert.deepEqual(names(bare), names(spec)); assert.notDeepEqual(names({...bare, rules: mk()}), names({...spec, rules: mk()}), "with sideboards the board counts");
 });
-test("ranked is the Standard sheet: every other one is refused by the lobby's own word", () => {
-  assert.ok(L.ranksTo(copy(HS.STANDARD))); for(const r of ONE.concat(ALL, HS.QUIET, [null, {}, {...HS.STANDARD, wild: 1}])) assert.equal(L.ranksTo(r), false, JSON.stringify(r));
+test("ranked is the Standard sheet, or the same with its heroes drafted: every other one is refused by the lobby's own word", () => {
+  assert.ok(L.ranksTo(copy(HS.STANDARD))); assert.ok(L.ranksTo(copy(HS.DRAFTED)));
+  for(const r of ONE.filter(r => r.heroes !== "draft").concat(ALL, HS.QUIET, [null, {}, {...HS.STANDARD, wild: 1}, mk({heroes: "draft", life: 40})])) assert.equal(L.ranksTo(r), false, JSON.stringify(r));
 });
 
 /* ---- two phones ---- */

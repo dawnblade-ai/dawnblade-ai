@@ -69,7 +69,9 @@ let pair=o.pair||null,tag=null,ownWords=[],handed=false;
 let hands=null,early=null;
 
 let sat=false,held=false,dk=null;
-const DR=()=> env.DawnDraft,drafts=()=> friends&&ruleOf("heroes")==="draft";
+
+let pl=null,pinK=null,front=!(o.manual&&o.manual.show);
+const DR=()=> env.DawnDraft,drafts=()=> lean&&ruleOf("heroes")==="draft";
 
 let tb=null;
 const BK=()=> ruleOf("back")&&env.DawnBack||null;
@@ -90,12 +92,13 @@ let linkSt=null,empty=false,lastWord=0;const lks=new Set();
 const onSt=x=>{const had=linkSt;linkSt=x;if(x==="connected"){empty=false;lastWord=Date.now();}if(line)line.status(x);
 
 if(x==="full"&&!sess&&!dead)return fault("that table is taken");
-if(leanRk&&lob&&!sess&&!dead&&phase !=="fault"&&(x==="closed"||x==="error"))return fault("the other player left before the deal");
+if(leanRk&&lob&&!sess&&!dead&&phase !=="fault"&&(x==="closed"||x==="error")&&!(pl&&pl.seated()))return fault("the other player left before the deal");
 
-if(tag||held){if(x==="connected"&&had !=="connected"&&!dead&&!(sess&&sess.log().length)){mine();try{post(FRAME.LOBBY,{t:"more"});}catch(e){}}}
+
+if(tag||held){if(x==="connected"&&!dead&&!(sess&&sess.log().length)){mine();try{post(FRAME.LOBBY,{t:"more"});}catch(e){}}}
 else if(friends&&host&&ch&&!sess&&!dead&&!o.between){if(x==="waiting"&&lob){empty=lob.builds[1]!=null;lob=null;done();setPhase("connecting");}else if(x==="connected"&&had !=="connected")lobby();}if(hands&&x==="connected"&&had !=="connected")hands.tell(true);if(tb&&x==="connected"&&had !=="connected")tb.tell();lks.forEach(fn=>{try{fn(x);}catch(e){}});if(o.onStatus)o.onStatus(x);};
 
-const manual=o.manual||{},awaits=new Set(),rmFns=[];
+const manual={...(o.manual||{})},awaits=new Set(),rmFns=[];
 let waiting=null;
 const holdFor=x=>{if(waiting===x)return;waiting=x;awaits.forEach(fn=> fn(x));};
 const done=()=>{if(waiting !=null){waiting=null;awaits.forEach(fn=> fn(null));}};
@@ -104,21 +107,33 @@ const emit=e=>{if(line)line.heard(e);
 if(e.t==="judge-parted")parted=true;else if(e.t==="record"&&e.claim)Promise.resolve().then(rule);
 events.push(e);evs.forEach(fn=> fn(e));};
 let faultWhy=null;
-const fault=why=>{faultWhy=why;emit({t:"fault",reason:why});setPhase("fault");};
+const fault=why=>{if(/^(won|lost) before/.test(faultWhy||""))return;faultWhy=why;emit({t:"fault",reason:why});setPhase("fault");};
 
 
 
-const mine=()=> ownWords.forEach(m=>{try{post(FRAME.LOBBY,m);}catch(e){}});
+const mine=()=> pl?pl.again():ownWords.forEach(m=>{try{post(FRAME.LOBBY,m);}catch(e){}});
 const say=m=>{
 const r=L.reduce(lob,m);
 if(r.error&&!r.error.dup)return emit({t:"refused",reason:r.error.why});
 if(!r.error)lob=r.state;lastWord=Date.now();
+if(pl){pl.say(m);return step();}
 if(friends)ownWords.push(m);
 keepDraft();
 try{post(FRAME.LOBBY,m);}catch(e){emit({t:"refused",reason:String(e&&e.message||e)});}
 step();
 };
-const keepDraft=()=>{if(held&&lob.draft&&!sess)line.draft({lob,said:ownWords,seedH,openK,boardK,deckSeed,sentSeed,revealed,dk});};
+const keepDraft=()=>{if(held&&(lob.draft||pl)&&!sess&&phase !=="fault")line.draft({lob,said:ownWords,...(pl?{words:pl.saved(),pinK}:{}),seedH,openK,boardK,deckSeed,sentSeed,revealed,dk});};
+
+const signed=m=>{const r=L.reduce(lob,m);if(r.error){emit({t:"refused",reason:r.error.why});return false;}lob=r.state;lastWord=Date.now();keepDraft();step();return true;};
+
+const met=m=>{if(m.t !=="hello"||m.v !==L.LOBBY_V)return "the two phones run different builds. Reload the page on both.";const s=L.reduce(lob,m).state;
+return s.fault||(!host&&!L.ranksTo(s.rules)?"The other phone wants to play this ranked game without the clock. Leave and look for another.":null);};
+const parley=saved=> env.DawnUIParley.table({env,srv,seat,key,L,P:env.DawnParley,HD:env.DawnHeads,lob:()=> lob,up:line.up,waiting:()=> waiting,dealing:()=> !!sess,wait:!front,saved,tune:o.parley,
+post:f=>{if(ch)ch.send({ch:FRAME.LOBBY,...f});},met,hear:signed,keep:()=> keepDraft(),emit,fault:why=> fault(why),
+seated(){if(!held&&!sess){held=true;if(!saved)line.early();keepDraft();}step();},
+auto(){if(waiting==="throw")surface.throwNow(THROWS[Math.floor((rand?rand():Math.random())* 3)% 3]);else if(waiting==="seat")surface.callSeating("first");else if(waiting==="draft")surface.draftSay(DR().defaultFor(lob.draft,seat,[o0.hero]),true);},
+
+over(r){if(settle)settle.stop();line.drop();done();fault((r.result&&r.result.winner===seat?"won":"lost")+ " before the deal");}});
 const hear=m=>{
 if(m&&m.t==="more"){if(tag||held)mine();return;}
 if(m&&m.t==="hello"&&m.v !==L.LOBBY_V)return fault("the two phones run different builds. Reload the page on both.");
@@ -135,9 +150,9 @@ const st=L.stepOf(lob),me=seat;
 if(st==="fault"){fault(lob.fault);return;}
 if(sess){endgame();return;}
 if(phase==="connecting")setPhase("lobby");
-if(leanRk&&!host&&lob.builds[0]!=null&&!L.ranksTo(lob.rules))return fault("The other phone wants to play this ranked game without the clock. Leave and look for another.");
+if(pl&&!pl.seated())return;
 if(lob.draft&&lob.heroes[me]!=null)o.hero=lob.heroes[me];
-if(st==="throw"&&drafts()&&!host&&manual.sit&&!tag&&!sat&&lob.seals[me]==null){holdFor("sit");return;}
+if(st==="throw"&&friends&&drafts()&&!host&&manual.sit&&!tag&&!sat&&lob.seals[me]==null){holdFor("sit");return;}
 if(st==="draft"){
 const d=lob.draft;if(!held){held=true;line.early();keepDraft();}
 if(dk&&DR().canOpen(d,me)){const k=dk;dk=null;return say(k);}
@@ -177,7 +192,8 @@ if(boardK&&L.canOpenBoard(lob,me)){const k=boardK;boardK=null;return say(k);}
 
 
 if(lob.lean&&lob.boards[me]!=null&&lob.deckCs[me]==null&&deckSeed==null){
-const k=L.deckCommitMsg(rand,me,lob.boards[me],key&&key.pk);
+const k=pinK||L.deckCommitMsg(rand,me,lob.boards[me],key&&key.pk);
+if(srv&&!pinK){pinK=k;keepDraft();}
 if(srv)return settle.pin(k,()=>{deckSeed=k.deckSeed;say(k.msg);});
 deckSeed=k.deckSeed;return say(k.msg);
 }
@@ -214,7 +230,8 @@ const c=await line.first();
 if(!c)return;
 if(dead){try{c.close();}catch(_){}return;}
 ch=c;
-lob=L.newLobby({code:srv.code,judge:false,lean:true});
+if(!key)return fault("This browser cannot sign a ranked game. Open Dawnblade in Safari or Chrome and look for another game.");
+lob=L.newLobby({code:srv.code,judge:false,lean:true,pool:Object.keys(decks)});pl=parley();
 
 if(host){say(L.hello(0,build,true,o.rules||L.RANKED_RULES));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
 else say(L.hello(1,build,true));
@@ -351,6 +368,7 @@ if(st&&st.over)Promise.resolve().then(endgame);
 },
 onEvent:e=> emit(e)
 });}catch(e){if(back)throw Object.assign(new Error("the kept game no longer replays: " +(e.message||e)),{why:"old-save"});throw e;}
+if(pl)pl.halt();
 surface.names=m.names;surface.heroKeys=m.heroKeys;
 if(ruleOf("open")&&env.DawnUIOpenHand){hands=env.DawnUIOpenHand.make({db,seat,state:()=> surface.view(),up:()=> linkSt==="connected",post:x=>{try{post("open",x);}catch(e){}}});if(early)hands.hear(early);}
 if(ch&&ch.setHave)ch.setHave(()=> sess.seq());
@@ -377,7 +395,7 @@ return;
 if(f.ch==="open"){if(hands)hands.hear(f.m);else early=f.m;return;}
 if(f.ch==="no"){if(friends&&!host&&!sess&&!tag)fault("your friend is not ready");return;}
 if(f.ch==="back"){if(tb)tb.hear(f.m);return;}
-if(f.ch===FRAME.LOBBY){if(lob)hear(f.m);return;}
+if(f.ch===FRAME.LOBBY){if(pl)pl.take(f);else if(lob&&!leanRk)hear(f.m);return;}
 if(f.ch===FRAME.NET){if(sess)sess.receive(f.m);else queue.push(f.m);}
 }
 
@@ -447,6 +465,8 @@ done();
 if(DR().stepOf(d).k==="choice"){const k=DR().chooseFor(seat,x,rand);dk=L.draftWord(k.open);say(L.draftWord(k.seal));return null;}
 say(L.draftWord(DR().word(d,seat,x,auto)));return null;
 },
+
+show:()=>{front=true;if(pl)pl.show();},table:()=> pl,counts:()=> !!pl&&pl.counts(),other:()=> srv?srv.names()[1 - seat]:null,
 awaiting:()=> waiting,onAwait:fn=>{awaits.add(fn);return()=> awaits.delete(fn);},
 throwNow(pick){
 if(waiting !=="throw")return "not waiting on a throw";
@@ -481,8 +501,8 @@ const common={onStatus:onSt,...(o.transport?{transport:o.transport}:{}),...(o.ke
 ...(o.sleep?{sleep:o.sleep}:{}),...(o.rand?{rand:()=> 0.5}:{}),...(o.now?{now:o.now}:{}),have:()=> sess?sess.seq():undefined,code:o.code};
 const old=why=> Object.assign(new Error(why),{why:"old-save"}),r=o.resume||null;
 if(friends){host=pair||r?(seat=pair?pair.seat:r.seat)===0:host;if(seat==null)seat=host?0:1;surface.seat=seat;if(!pair&&(pair=newPair(r&&r.pair)))pair.set(face);}
-if(lean)line=env.DawnUILine.lineFor({env,o,L,ranked:leanRk,pair,post,said:()=> tag||held?ownWords:[],asking:()=> !!tb&&tb.open(),at:()=>({ch,lob,seat,host,sess,dead,deckSeed,key,srv,shown:deckShown}),onLink:pair?pair.status:onSt,fault,hush:()=>{if(settle)settle.stop();if(surface.timer)surface.timer.stop();}});
-if(r&&(r.wire !==env.DawnWire.WIRE_V||(r.lob&&r.lob.v !==L.LOBBY_V)||(r.pre&&(r.pre.lob.v !==L.LOBBY_V||r.pre.lob.builds[r.seat]!==build))))throw old("the kept game is another version's");
+if(lean)line=env.DawnUILine.lineFor({env,o,L,ranked:leanRk,pair,post,said:()=> tag||held?ownWords:[],asking:()=> !!tb&&tb.open(),at:()=>({ch,lob,seat,host,sess,dead,deckSeed,key,srv,held,shown:deckShown}),again:leanRk?()=> pl&&pl.again():null,words:()=> pl?pl.saved():undefined,onLink:pair?pair.status:onSt,fault,hush:()=>{if(settle)settle.stop();if(surface.timer)surface.timer.stop();}});
+if(r&&(r.wire !==env.DawnWire.WIRE_V||(r.lob&&r.lob.v !==L.LOBBY_V)||(r.pre&&(r.pre.lob.v !==L.LOBBY_V||(r.pre.lob.builds[r.seat]||build)!==build))))throw old("the kept game is another version's");
 let said=null;
 if(leanRk){
 
@@ -491,9 +511,16 @@ else srv=await env.DawnServerTable.sitAt({...common,...(o.identity?{identity:o.i
 if(dead)return surface;
 seat=srv.seat;surface.seat=seat;host=seat===0;
 settle=env.DawnUISettle.line({srv,seat,L,K:env.DawnClock,lob:()=> lob,sess:()=> sess,up:line.up,back:!!r,match:()=> srv.code,
-deckSeed:()=> deckSeed,fault,emit,tune:o.judge});
+deckSeed:()=> deckSeed,fault,emit,tune:o.judge,words:()=> pl?pl.words():undefined,accuse:()=> pl&&pl.accuse(),dealt:()=> pl?pl.dealt():{ok:true},settled:x=> pl.answer(x)});
 }
-if(r&&r.pre){
+if(r&&r.pre&&leanRk){
+
+({lob,seedH,openK,boardK,pinK,deckSeed,sentSeed,revealed,dk}=r.pre);key=r.key;held=true;
+pl=parley(r.pre.words);pl.show();setPhase("lobby");pl.answer(said);if(phase==="fault")return surface;
+pl.resume();keepDraft();
+const c=await line.back();if(dead){try{c.close();}catch(_){}return surface;}
+ch=c;linkSt=linkSt||"reconnecting";ch.listen(onFrame);line.listen();pl.again();step();
+}else if(r&&r.pre){
 
 ({lob,said:ownWords,seedH,openK,boardK,deckSeed,sentSeed,revealed,dk}=r.pre);key=r.key||null;tag=pair.tag();held=true;o.rules=r.rules;
 const c=await line.back();if(dead){try{c.close();}catch(_){}return surface;}
@@ -508,9 +535,10 @@ ch=pair.ch;tag=pair.tag();linkSt=pair.link();lobby();pair.set(face);
 }else if(r){
 
 seat=r.seat;surface.seat=seat;host=seat===0;lob=r.lob;deckSeed=r.deckSeed;key=r.key||null;tag=pair?pair.tag():null;ownWords=r.said||[];held=!!lob.draft;
+if(leanRk&&r.words)pl=parley(r.words);
 beginLean(r.net);
 if(phase==="fault")throw old(faultWhy);
-if(said)settle.heard(said);
+if(said&&said.refused !=="not-dealt")settle.heard(said);
 const c=await line.back();
 if(dead){try{c.close();}catch(_){}return surface;}
 ch=c;if(pair){pair.ch=c;c.listen(pair.route);}else ch.listen(onFrame);endgame();
@@ -534,6 +562,7 @@ return surface;
 dispose(){
 if(hands)hands.stop();if(tb)tb.stop();
 if(handed||dead){dead=true;return;}
+if(pl){if(pl.counts()&&!(line&&line.stuck())){pl.quit();line.drop();}pl.stop();}
 dead=true;
 
 if(friends&&host&&!sess&&!tag&&!held&&ch&&surface.here()){const c=ch;try{c.send({ch:"no"});}catch(e){}ch=null;if(line)line.release();setTimeout(()=>{try{c.close();}catch(e){}},300);}

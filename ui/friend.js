@@ -25,6 +25,7 @@ var keyOf = function(ranked){ return ranked ? KEY_RK : KEY; };
 function kept(env, ranked, now){
   try {
     var o = JSON.parse((env || root).localStorage.getItem(keyOf(ranked)) || "null");
+    if(o && ranked && o.v === V && o.pre) return /^[A-Z0-9]{6}$/.test(o.code || "") && (o.seat === 0 || o.seat === 1) && o.srv && typeof o.srv.key === "string" && o.srv.seat === o.seat && o.key && o.pre.lob && o.pre.words && (now || Date.now()) - o.at < BETWEEN_AGE ? o : null;   /* a ranked table before its deal (B7c) */
     if(o && o.v === V && (o.between === true || (o.pre && o.pre.lob && o.pre.lob.draft && Array.isArray(o.pre.said))) && !ranked) return /^[A-Z0-9]{4}$/.test(o.code || "") && (o.seat === 0 || o.seat === 1) && o.pair && o.pair.keys && o.rules && (now || Date.now()) - o.at < BETWEEN_AGE ? o : null;
     return o && o.v === V && (ranked ? /^[A-Z0-9]{6}$/.test(o.code || "") && o.srv && typeof o.srv.key === "string" && o.srv.seat === o.seat : /^[A-Z0-9]{4}$/.test(o.code || "")) && (o.seat === 0 || o.seat === 1) && o.lob && o.deckSeed && o.net && Array.isArray(o.net.log)
       && (now || Date.now()) - o.at < MAX_AGE ? o : null;
@@ -48,7 +49,7 @@ function keeper(env, head){
 /* A PAIR BETWEEN TWO GAMES (B6c, ui/round.js): no game, only who they are to each other, for an hour; the line's secrets are in it as in a kept game's lobby */
 function between(env, o){ try { (env || root).localStorage.setItem(KEY, JSON.stringify(Object.assign({v: V, between: true, at: Date.now()}, o))); } catch(e){} mark(env, o.code); }
 /* the heroes are being drafted: written after every word, before it is sent */
-function early(env, o){ try { (env || root).localStorage.setItem(KEY, JSON.stringify(Object.assign({v: V, at: Date.now()}, o))); } catch(e){} mark(env, o.code); }
+function early(env, o){ try { (env || root).localStorage.setItem(keyOf(!!o.srv), JSON.stringify(Object.assign({v: V, at: Date.now()}, o))); } catch(e){} mark(env, o.code); }
 function mark(env, code){ try { var s = (env || root).sessionStorage; if(code) s.setItem(MARK, code); else s.removeItem(MARK); } catch(e){} }
 function marked(env){ try { return (env || root).sessionStorage.getItem(MARK); } catch(e){ return null; } }
 /* the slot this visit should open at once: the tab that was at the table, or the friend's own link tapped again */
@@ -68,6 +69,10 @@ function ended(o){
   if(/not ready/.test(why)) return {title: "Your friend is not ready right now", text: "They closed the table before you both sat down. Ask them for a new link when they are.", go: null};
   if(/different build/.test(why)) return {title: "Two different versions", text: "One of you has an older page. Both load Dawnblade again, then " + (o.online ? "look again." : "send a new link."), go: {id: "reload", label: "Load the page again"}};
   if(/is taken/.test(why)) return {title: "That table is taken", text: "Somebody is sitting there already. If that place is yours, ask your friend for a new link.", go: null};
+  /* a ranked table both had sat down at (B7c): the judge has said who lost it */
+  if(/^(won|lost) before the deal/.test(why)){ var c = o.change && /^\d+$/.test(o.change.from) ? " Your rating: " + o.change.from + " \u2192 " + o.change.to + "." : "", won = /^won/.test(why);
+    return won ? {title: "They left, so you win", text: "The other player got up or went silent before the first card. It counts like any win." + c, go: again, won: true}
+      : {title: "This game is lost", text: "You both sat down, and then your phone was silent for too long or you got up. The judge gave the game to the other player." + c, go: again}; }
   if(/left before the deal/.test(why)) return {title: "The other player is gone", text: "They left, or the connection dropped, before the first card." + calm, go: again};
   if(/cannot sign/.test(why)) return {title: "This browser cannot play ranked", text: "Each phone signs a ranked game, and this browser has no way to. Open Dawnblade in Safari or Chrome.", go: null};
   if(/server never saw|without the clock/.test(why)) return {title: "This game cannot be played", text: "The other phone did not offer the game the judge knows." + calm, go: again};

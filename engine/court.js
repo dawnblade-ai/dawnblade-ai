@@ -139,5 +139,5 @@ function courtSays(c, seat, now, t, have){
     ...(news ? {foe: {at: his.at, ...JSON.parse(his.text)}} : {})};
 }
 const turnsSeen = c => Math.max(0, ...c.posts.map(p => p ? p.turn : 0));
-return {T, courtOf, wordOf, headFrom, owes, takeWord, ranOut, standAt, courtSays, turnsSeen};
+return {T, courtOf, wordOf, headFrom, owes, takeWord, running, leftOf, ranOut, standAt, courtSays, turnsSeen};
 });

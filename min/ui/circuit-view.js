@@ -32,9 +32,9 @@ function Ic(n,px){return html`<svg class="ico" style=${px?"width:" + px + "px;he
 var heroes=function(){return root.HEROES||[];};
 var heroOf=function(k){return heroes().filter(function(h){return h.k===k;})[0]||null;};
 var shortOf=function(h){return h?(h.short||String(h.n||"").split(/[ ,]/)[0]):"";};
-var hname=function(k){return k==="dummy"?"The Dummy":(heroOf(k)?shortOf(heroOf(k)):String(k||"").replace(/^./,function(c){return c.toUpperCase();}));};
+var hname=function(k){return k==="dummy"?"The Dummy":k==="none"?"no hero yet":(heroOf(k)?shortOf(heroOf(k)):String(k||"").replace(/^./,function(c){return c.toUpperCase();}));};
 var first=function(k){var h=heroOf(k);return h?String(h.n||"").split(/[ ,]/)[0]:hname(k);};
-var art=function(k){var K=KF();return K&&k !=="dummy"?K.catalog.art(k):null;};
+var art=function(k){var K=KF();return K&&k !=="dummy"&&k !=="none"?K.catalog.art(k):null;};
 var pad2=function(n){return(n < 10?"0":"")+ n;};
 var plural=function(n,one,many){return n + " " +(n===1?one:many||one + "s");};
 var NUMW=["no","one","two","three","four","five","six","seven","eight","nine","ten"];

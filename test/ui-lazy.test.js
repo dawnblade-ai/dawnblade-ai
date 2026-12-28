@@ -27,7 +27,7 @@ function fakeDoc(bad){
 test("load appends the group's scripts once, in play.html's order, with async off", async () => {
   const doc = fakeDoc();
   await Promise.all([Lazy.load("net", {document: doc}), Lazy.load("net", {document: doc})]);
-  assert.deepEqual(doc.ran, ["engine/referee.js", "engine/net.js", "engine/house.js", "engine/back.js", "engine/draft.js", "engine/lobby.js", "engine/heads.js", "engine/pipe.js", "engine/room.js", "engine/hub.js", "engine/pub.js", "ui/settle.js", "ui/round.js", "ui/openhand.js", "ui/takeback.js", "ui/line.js", "ui/nettable.js", "ui/pair.js", "ui/house.css", "ui/house.js", "ui/draft.css", "ui/draft.js", "ui/pub.css", "ui/pub.js"]);
+  assert.deepEqual(doc.ran, ["engine/referee.js", "engine/net.js", "engine/house.js", "engine/back.js", "engine/draft.js", "engine/lobby.js", "engine/heads.js", "engine/parley.js", "engine/pipe.js", "engine/room.js", "engine/hub.js", "engine/pub.js", "ui/settle.js", "ui/parley.js", "ui/round.js", "ui/openhand.js", "ui/takeback.js", "ui/line.js", "ui/nettable.js", "ui/pair.js", "ui/house.css", "ui/house.js", "ui/draft.css", "ui/draft.js", "ui/pub.css", "ui/pub.js"]);
   assert.ok(doc.scripts.every(s => s.tag !== "script" || s.async === false));
 });
 
@@ -37,7 +37,7 @@ test("a failed load rejects, and the next ask tries again (without re-adding wha
   await assert.rejects(L2.load("net", {document: doc}), /engine\/lobby\.js/);
   const doc2 = fakeDoc();
   await L2.load("net", {document: doc2});
-  assert.deepEqual(doc2.ran.length, 24);
+  assert.deepEqual(doc2.ran.length, 26);
 });
 
 test("Look back's group brings its style sheet as a sheet and its scripts as scripts (W4)", async () => {

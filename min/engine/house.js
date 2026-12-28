@@ -31,6 +31,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory();
 else root.DawnHouse=factory();
@@ -69,7 +70,8 @@ const notStandard=s=>{const r=readRules(s);return r?KEYS.filter(k=> k !=="headTo
 const clockOf=s=>{const r=readRules(s);return{match:r&&r.match?r.match * 60:false,rope:r&&r.rope !=="off"?r.rope:false,cup:false};};
 const houseRules=s=>{const r=readRules(s);return !!r&&!!(r.life||r.head||r.open||r.back);};
 const heroless=r=> !!r&&(r.heroes==="random"||r.heroes==="draft");
+const DRAFTED=Object.freeze(makeRules({heroes:"draft"}));
 const QUIET=Object.freeze(makeRules({rope:"off",match:0}));
 
-return{KEYS,VALUES,HEAD_MAX,STANDARD,QUIET,readRules,makeRules,sameRules,notStandard,clockOf,houseRules,heroless};
+return{KEYS,VALUES,HEAD_MAX,STANDARD,DRAFTED,QUIET,readRules,makeRules,sameRules,notStandard,clockOf,houseRules,heroless};
 });

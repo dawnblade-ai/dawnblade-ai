@@ -235,7 +235,9 @@ async function open(o){
    `open({lean: true, ...})` at a lean ranked table (server/referee.js "THE LEAN RANKED TABLE") answers THIS instead of a channel: the seat is held
    (join, as at any ranked table), but the game is played phone to phone (ui/session.js's lean room), so no frame is sent.
    The server keeps four things, and this is how a phone gives them:
-     commit(deckC, seedC?, pk, heroes) -> answer   this seat's lobby commitment (seat 0 also the seed's), its public key for this game and both hero keys, BEFORE the foe is shown it; write-once
+     sit(pk) -> answer             this seat is at the table (B7c): its public key for this game, once its phone has heard the other one; from both on, the game counts
+     say({words?, call?, left?, have?, quit?}) -> answer   the lobby's signed words, when one of them does not come (engine/parley.js, ui/parley.js)
+     commit(deckC, seedC?, pk, heroes, words?) -> answer   this seat's lobby commitment (seat 0 also the seed's), its public key for this game and both hero keys, BEFORE the foe is shown it; write-once. `words`: what makes those heroes
      call(word) -> answer          THE JUDGE'S CLOCK (engine/court.js): this phone's word on where the game stands (net.js `stand`), or {have} alone to ask
      onPoke(fn) -> off             the server says "look at the table" on this seat's own channel (a call, a claim, a result): no contents, so it is only a reason to
                                    ask. Listened to from the first onPoke on; `listening()` says whether the channel is up
@@ -283,7 +285,8 @@ function leanSeat(o, T, code, seat, key, who){
     code, seat, lean: true,
     line: () => lineKey,      /* the first key of the phones' second pipe (engine/pipe.js), or null: the server hands it to the two seats alone */
     names: () => names.slice(),
-    commit: (deckC, seedC, pk, heroes) => ask({op: "commit", deckC, pk, heroes, ...(seat === 0 ? {seedC} : {})}),
+    sit: pk => ask({op: "sit", pk}), say: word => ask({op: "say", ...word}),
+    commit: (deckC, seedC, pk, heroes, words) => ask({op: "commit", deckC, pk, heroes, ...(seat === 0 ? {seedC} : {}), ...(words ? {words} : {})}),
     call: word => ask({op: "call", ...word}),
     onPoke(fn){
       let up = false, off = null;

@@ -797,7 +797,7 @@ async function tutorialJourney(pw, browser, engine, vp, o){
    lost, is answered through the coach (counted apart: it is the game, not the way in). Before P15 the lead was SINGLE PLAYER (WHO, then the
    select, no coach); P15 leads a new player into the Tutorial. FIRST5_TAPS is the ceiling: the count P15 measured, never to grow. ---------- */
 const FIRST5_TAPS = 7, FIRST5_SECS = 30;   /* measured at P15 (v8.37): 7 taps (8 before, by SINGLE PLAYER, no coach), 2-12 s */
-/* P16a: the phone's BACK gesture on the flow screens (ui/app.js `holdFlow`). A cold visit: the title's Single player, then BACK
+/* P16a: the phone's BACK gesture on the flow screens (ui/fullscreen.js `holdFlow`). A cold visit: the title's Single player, then BACK
    (history.back, as the iOS edge swipe and the Android button do) steps back exactly as the screen's Back button would, and stays on
    play.html; Multiplayer's F2 the same; once on the title a BACK leaves the page (nothing is held there). */
 async function backJourney(pw, browser, engine, vp, o){

@@ -244,6 +244,8 @@ return channel(o,T,code,res.seat,key,res.n|0,res.frames||[],scrub,keep,{owned:re
 
 
 
+
+
 const leanOf=r=>{
 const c=r&&r.commits&&typeof r.commits==="object"?r.commits:null,okC=x=> typeof x==="string"&& /^[0-9a-f]{16,128}$/.test(x)?x:null;
 return{commits:c&&Array.isArray(c.deckCs)&&c.deckCs.length===2?{seedC:okC(c.seedC),deckCs:c.deckCs.map(okC),pks:[0,1].map(i=> Array.isArray(c.pks)&&typeof c.pks[i]==="string"&&c.pks[i].length===87?c.pks[i]:null),
@@ -283,7 +285,8 @@ const handle={
 code,seat,lean:true,
 line:()=> lineKey,
 names:()=> names.slice(),
-commit:(deckC,seedC,pk,heroes)=> ask({op:"commit",deckC,pk,heroes,...(seat===0?{seedC}:{})}),
+sit:pk=> ask({op:"sit",pk}),say:word=> ask({op:"say",...word}),
+commit:(deckC,seedC,pk,heroes,words)=> ask({op:"commit",deckC,pk,heroes,...(seat===0?{seedC}:{}),...(words?{words}:{})}),
 call:word=> ask({op:"call",...word}),
 onPoke(fn){
 let up=false,off=null;

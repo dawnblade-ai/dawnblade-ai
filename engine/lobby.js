@@ -94,9 +94,9 @@
    move by engine/draft.js. THE LOBBY'S PROMISE, THAT WORDS COMMUTE, IS NOT A DRAFT'S: a word before its turn is refused and not kept. Each phone therefore keeps its own words
    and says them all again, in their order, on every new line (ui/nettable.js): what it said after hearing the other's word can only be missing where that word is known. */
 const LOBBY_V = 9;
-/* A RANKED TABLE IS PLAYED BY THE STANDARD SHEET (B4b, B6a): the host says it, the guest and the server take nothing else. A friends' table plays by
+/* A RANKED TABLE IS PLAYED BY THE STANDARD SHEET (B4b, B6a), or by the same with its heroes drafted (B7c; B9 makes that the only one): the host says it, the guest and the server take nothing else. A friends' table plays by
    whatever its host says, in one of the known spellings; a sheet this page cannot read refuses the table. */
-const RANKED_RULES = HS.STANDARD, ranksTo = r => HS.sameRules(r, RANKED_RULES);
+const RANKED_RULES = HS.STANDARD, RANKED_DRAFT = HS.DRAFTED, ranksTo = r => HS.sameRules(r, RANKED_RULES) || HS.sameRules(r, RANKED_DRAFT);
 const NO_RULES = "the host's page sent table rules this page does not know. Reload the page on both phones.";
 const PK_RE = /^[A-Za-z0-9_-]{87}$/;                 /* a P-256 point, base64url (engine/heads.js) */
 /* The judge's seat in the lobby. It never sits in a game seat: it only says
@@ -252,6 +252,7 @@ function reduce(s, m){
       if(stepOf(s) !== "hero") return no("heroes are settled", true);
       if(s.heroes[m.seat] != null) return no("seat " + m.seat + " has already chosen", true);
       if(!m.key) return no("no hero");
+      if(s.pool && s.pool.indexOf(String(m.key)) < 0) return no("this page has no such hero: " + m.key);      /* nothing could be dealt with it (B7c) */
       /* THE TABLE'S RULES (B6a). The guest has heard them before it can choose, and a table of two alike waits for the host's hero: each phone sends
          its own only after it holds what it answers, so both apply them in one order, as the seed's answer does */
       if(s.lean){
@@ -661,5 +662,5 @@ function waitingOn(s){
 return {LOBBY_V, JUDGE, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
         seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, lineKeys, draftKeys, draftWord, newToken, deckSeedOf, deckOpens, boardKey,
-        RECORD_V, leanRecord, recordSpec, chainStep, RANKED_RULES, ranksTo, clockOf: HS.clockOf, PK_RE};
+        RECORD_V, leanRecord, recordSpec, chainStep, RANKED_RULES, RANKED_DRAFT, ranksTo, clockOf: HS.clockOf, PK_RE};
 });

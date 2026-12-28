@@ -3,7 +3,7 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const S = require("../ui/session.js"), FR = require("../ui/friend.js"), {loadData} = require("./helpers/extract.js"), G = require("./helpers/judgetable.js"), F = require("./helpers/serverfakes.js");
 const {makeWorld} = require("./helpers/servertransport.js"), {FAST} = require("./helpers/serverphone.js"), {dealLikeThePage} = require("./helpers/pagedeal.js"), {fakePeerLib} = require("./helpers/fakepeer.js"), {fakeBus} = require("./helpers/fakebus.js");
-const env0 = {...loadData(), DAWN_POOL: require("../data/pool.js"), DawnUISettle: require("../ui/settle.js"), DawnUILine: require("../ui/line.js"), DawnUIRope: require("../ui/rope.js"), DawnUIPair: require("../ui/pair.js"), DawnUIFriend: FR};
+const env0 = {...loadData(), DAWN_POOL: require("../data/pool.js"), DawnParley: require("../engine/parley.js"), DawnUIParley: require("../ui/parley.js"), DawnHouse: require("../engine/house.js"), DawnDraft: require("../engine/draft.js"), DawnUISettle: require("../ui/settle.js"), DawnUILine: require("../ui/line.js"), DawnUIRope: require("../ui/rope.js"), DawnUIPair: require("../ui/pair.js"), DawnUIFriend: FR};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire",
   DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps", DawnClock: "clock", DawnHeads: "heads", DawnPipe: "pipe"})) env0[k] = require("../engine/" + f + ".js");
 const SP = env0.DawnSparring, K = env0.DawnClock, PI = env0.DawnPipe, nap = ms => new Promise(r => setTimeout(r, ms));
@@ -21,9 +21,10 @@ async function ranked(tag, o){
     const P = {m, on, env: {...env0, localStorage: ls, sessionStorage: ls, addEventListener: (t, f) => { if(t === "storage") on.push(f); }, removeEventListener(){}, ...(o.more || {})}, slot: () => FR.kept(P.env, true)};
     P.open = back => { const r = back ? P.slot() : null; if(back) assert.ok(r, "the ranked game is kept on this phone");
       P.s = S.openNetworked({how: "lean-join", code: made.table, hero: ["viserai", "bravo"][i], build: "line", transport: world.transport("p" + i), identity: {token: async () => { P.signed = (P.signed || 0) + 1; return toks[i]; }}, sleep: FAST.sleep, tune: FAST.tune, lineTune: LINE,
-        Peer, rand: r ? undefined : G.seeded("line|" + i), throwPick: () => ["rock", "scissors"][i], dialMs: 5, wall: () => c.t, every: () => 0, judge: {...JUDGE, ...(o.tune || {})}, line: () => FR.pipe(P.env), ...(r ? {resume: r} : {})}, P.env); return P.s.start(); };
+        Peer, rand: r ? undefined : G.seeded("line|" + i), throwPick: () => ["rock", "scissors"][i], dialMs: 5, wall: () => c.t, every: () => 0, judge: {...JUDGE, ...(o.tune || {})}, line: () => FR.pipe(P.env), ...(o.open || {}), ...(r ? {resume: r} : {})}, P.env); return P.s.start(); };
     return P; };
   const A = phone(0), B = phone(1), row = () => world.row(made.table); await A.open(); await B.open();
+  if(o.early) return {A, B, world, row, code: made.table, rat, end(){ A.s.dispose(); B.s.dispose(); }};
   await until(() => A.s.state() && B.s.state() || A.s.phase() === "fault" || B.s.phase() === "fault", () => "never dealt: " + A.s.phase() + "/" + B.s.phase());
   assert.deepEqual([A.s.phase(), B.s.phase()], ["playing", "playing"], JSON.stringify([A.s.fault(), B.s.fault()]));
   const T = {A, B, c, world, row, code: made.table, Peer, toks,
@@ -173,7 +174,7 @@ test("two networks that cannot meet: the server hands the two seats, and nobody 
     assert.ok(!/deckSeed|"action"|lobby/.test(bus.log.map(e => e.s).join("")));
     /* who is told: a seat that joins, never a third player, a push, a public answer, or either page's events */
     const idp = await world.transport("x").post({op: "join", table: T.code, claim: "c".repeat(32)}); assert.ok(!idp.ok && !JSON.stringify(idp).includes(key));
-    const call = await world.transport("x").post({op: "call", table: T.code, seat: 0, key: A.slot().srv.key}); assert.ok(call.ok && !JSON.stringify(call).includes(key));
+    const ask = op => world.transport("x").post({op, table: T.code, seat: 0, key: A.slot().srv.key}), call = await ask("say"); assert.ok(call.ok && !JSON.stringify(call).includes(key)); assert.equal((await ask("call")).refused, "not-dealt", "no clock runs on a game nobody has told the server of (B7c)");
     assert.ok(!JSON.stringify(world.posts).includes(key) && !JSON.stringify([A.s.events(), B.s.events()]).includes(key) && ![A, B].some(p => [...p.m.values()].join("").includes(key)));
     await T.turnOf(0); assert.equal(A.s.submit({t: "concede"}), null); assert.equal((await T.settled()).winner, 1); assert.deepEqual(T.odd(), []);
   } finally { T.end(); }
@@ -191,4 +192,28 @@ test("a phone whose line answers but never lets it move is not held: it plays on
 test("the way back says no in words, and only where trying again can help does it offer to", () => {
   for(const why of ["no-table", "auth", "taken", "old-save"]) assert.ok(!FR.refused(why, "K7QM2X", true).again, why); assert.ok(FR.refused("unavailable", "K7QM2X", true).again);
   assert.match(FR.refused("old-save", "K7QM2X", true).text, /ranked/); assert.match(FR.refused("old-save", "K7QM").text, /new table together/);
+});
+
+/* ---- BEFORE THE DEAL (B7c; ui/parley.js). The server's half is test/leanparley.test.js, the pages' own tools/ui-ends-drive.js --only ranked ---- */
+const DRAFTED = require("../engine/house.js").DRAFTED, ops = w => w.posts.reduce((m, p) => ({...m, [p.op]: (m[p.op] || 0) + 1}), {});
+test("an honest ranked game says little to the server: each phone sits down, commits and records, and nobody asks the judge", async () => {
+  for(const open of [{}, {rules: DRAFTED}]){
+    const T = await ranked("honest" + (open.rules ? "d" : ""), {open}), {A, B, world} = T;
+    try { await T.play(6); await T.turnOf(0); assert.equal(A.s.submit({t: "concede"}), null); assert.equal((await T.settled()).winner, 1); const o = ops(world);
+      assert.ok(o.sit <= 4 && o.commit <= 4 && !o.say && !o.call && !o.claim && !o.frame, JSON.stringify(o)); assert.deepEqual(T.row().commits.heroes, A.s.lobby().heroes); if(open.rules) assert.equal(A.s.lobby().draft.log.length, 12, "the heroes were drafted");
+    } finally { T.end(); }
+  }
+});
+test("getting up from a ranked table after both have sat loses it, at the throw and in the draft; a page that is loaded again loses nothing", async () => {
+  for(const [what, open] of [["throw", {manual: {throw: true}}], ["draft", {rules: DRAFTED, manual: {draft: true}}]]) for(const who of [0, 1]){
+    const T = await ranked("up" + what + who, {early: true, open}), P = [T.A, T.B], X = P[who], Y = P[1 - who];
+    try {
+      await until(() => P.every(p => p.s.counts() && (p.s.awaiting() === what || (what === "draft" && p.s.draft()))), "both have sat"); assert.equal(T.row().result, undefined);
+      /* loaded again: the new page has the table, and the old one goes without a word */
+      const old = X.s; assert.ok(X.slot().pre, "the lobby is kept"); await X.open(true); X.on.forEach(f => f({key: FR.keyOf(true), newValue: "x"})); old.dispose(); await until(() => X.s.counts() && X.s.link() === "connected" && (what === "draft" ? X.s.draft() : X.s.awaiting() === "throw"), () => "the same table: " + JSON.stringify([what, who, X.s.counts(), X.s.link(), X.s.phase(), X.s.fault(), X.s.awaiting(), T.row().sat, ops(T.world)])); await nap(60);
+      assert.ok(!T.row().result && Y.s.counts() && Y.s.phase() !== "fault", "nothing is lost by it"); assert.ok(!ops(T.world).call);
+      X.s.dispose(); await until(() => Y.s.phase() === "fault", "the other one is told"); assert.equal(Y.s.fault(), "won before the deal"); const r = T.row().result; assert.deepEqual([r.winner, r.how, r.turns, T.rat.results.size], [1 - who, "forfeit", 0, 1]); assert.deepEqual(Y.s.channel().rank().result.change.map(c => Math.sign(c.to - c.from))[1 - who], 1);
+      await until(() => !Y.slot(), "nothing is offered again");
+    } finally { T.end(); }
+  }
 });

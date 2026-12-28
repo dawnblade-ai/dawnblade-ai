@@ -40,12 +40,13 @@ const seedC=()=> seat===0?x.lob().seedC:undefined;
 function pin(k,then){
 if(pinning||dead)return;
 pinning=true;
-srv.commit(k.msg.c,seedC(),k.msg.pk,x.lob().heroes).then(r=>{
+Promise.resolve(x.words?x.words():undefined).then(ws=> srv.commit(k.msg.c,seedC(),k.msg.pk,x.lob().heroes,ws)).then(r=>{
 if(dead)return;
+if(r.result)return x.settled(r);
 if(!r.ok)return fault(k.msg.pk?"The server would not take this seat's deck commitment (" + r.refused + ") — leave and look for another game."
 :"This browser cannot sign a ranked game. Open Dawnblade in Safari or Chrome and look for another game.");
 then();
-},e=>{if(!dead)fault("Could not reach the server to commit this seat's deck — leave and look for another game.");});
+},e=>{if(dead)return;pinning=false;setTimeout(()=> pin(k,then),2000);});
 }
 
 function verify(then){
@@ -59,8 +60,10 @@ srv.commit(lob.deckCs[seat],seedC(),lob.pks[seat],lob.heroes).then(r=>{
 verifying=false;
 if(dead)return;
 if(r.ok&&same(srv.lean().commits)){verified=true;return then();}
-fault("The other phone showed this table a deck the server never saw — this ranked game cannot be played. Leave and look for another.");
-},e=>{verifying=false;if(!dead)fault("Could not reach the server to check the other player's deck — leave and look for another game.");});
+
+verifying=true;
+Promise.resolve(x.accuse&&x.accuse()).then(()=>{if(!dead&&!done)fault("The other phone showed this table a deck the server never saw — this ranked game cannot be played. Leave and look for another.");});
+},e=>{verifying=false;if(!dead)setTimeout(()=> verify(then),2000);});
 }
 
 
@@ -79,8 +82,19 @@ emit(r.ok?{t:"record",state:r.disputed?"disputed":"settled"}:{t:"record",state:"
 }
 
 
+
+let told=false;
+async function first(){
+if(told||!x.dealt)return true;
+const r=await x.dealt();
+if(dead||done)return false;
+if(r.result||r.disputed){finish(r);return false;}
+if(!r.ok)throw new Error(r.refused||"not dealt");
+return told=true;
+}
 let claiming=false,claimed=-1;
 function claim(now){
+if(!told&&x.dealt){first().then(ok=>{if(ok)claim(now);},()=>{claiming=false;rest(5000);if(!dead&&!done)setTimeout(()=> claim(now),5000);});return;}
 const sess=x.sess();
 if(dead||done||!srv.claim||!sess)return;
 const g=sess.state();
@@ -118,6 +132,7 @@ if(dead||done||!srv.call)return;
 if(asking){again=true;return;}
 asking=true;
 try{
+if(!await first())return;
 const sess=x.sess(),st=word?await sess.stand():null;
 if(dead||done)return;
 if(st)shownAt=st.at.n;

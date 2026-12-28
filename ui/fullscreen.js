@@ -139,6 +139,46 @@ function Steps(p){
     </div></div>`;
 }
 
+/* ---- BACK ON THE FLOW SCREENS (P16a) ----
+   Off the title and off the table (the table keeps its own entries, above), the app holds ONE history entry; a back gesture that pops
+   it presses the screen's own Back button (every flow screen draws one, `aria-label="Back"`), so the gesture steps back exactly as the
+   button does and never leaves play.html from F2/F3/F4/the select/WHO. On the title the entry is let go (the next back leaves, as a
+   page should). A pop that lands ON our own entry is the table unwinding its own above it (it may exit onto a flow screen), not a back past ours:
+   it is ignored.
+   `f` is {held, skip, screen}; `screen()` names the screen now. Pure of React: a drive and a node drill may call it with a fake `root`. */
+function holdFlow(r, f){
+  const H = r.history;
+  if(!H || !H.pushState) return { sync: () => {}, off: () => {} };
+  const flow = sc => sc !== "table" && sc !== "f1";
+  const tok = String(Math.random()).slice(2), ours = st => !!(st && st.dawn === "flow" && st.id === tok);   /* this page's own entry, not a stale one a reload left */
+  const sync = () => {
+    const sc = f.screen();
+    if(flow(sc) && !f.held){ try { H.pushState({dawn: "flow", id: tok}, ""); f.held = true; } catch(e){} }
+    else if(sc === "f1" && f.held){ f.held = false; f.skip++; try { H.back(); } catch(e){ f.skip--; } }
+  };
+  const pop = e => {
+    if(f.skip > 0){ f.skip--; return; }
+    const sc = f.screen();
+    if(sc === "table" || ours(H.state)) return;
+    if(!f.held) return;
+    f.held = false;
+    const d = r.document, b = d && (d.querySelector('.scr [data-b="sums-close"]') || d.querySelector('.scr [aria-label="Back"]'));
+    if(b && !b.disabled) b.click();
+    r.setTimeout(sync, 0);                      /* still on a flow screen (or one with no Back): hold again */
+  };
+  /* ESCAPE (J234) presses what is in sight, the nearest first: a card being read, a sheet's scrim, then the screen's Back. A sheet with an Escape of its
+     own (the menu, the rules, Look back) has answered by the time this looks; in a text box the first press only leaves the box */
+  const esc = e => { if(e.key !== "Escape" || e.repeat) return; const d = r.document, on = d.activeElement;
+    if(on && /^(INPUT|TEXTAREA)$/.test(on.tagName)) return on.blur();
+    r.setTimeout(() => { if(e.defaultPrevented || f.screen() === "table") return;
+      const b = d.querySelector('.scr [data-b="reader"]') || d.querySelector('.scr [data-b="scrim"]') || [...d.querySelectorAll('.scr [aria-label="Back"]')].pop();
+      if(b && !b.disabled) b.click(); }, 0); };
+  const trail = e => { if(r.DawnUIMenu) r.DawnUIMenu.trail(e, () => f.screen() === "table"); }; r.addEventListener("keydown", trail, true);
+  r.addEventListener("popstate", pop); r.addEventListener("keydown", esc);
+  return { sync, off: () => { r.removeEventListener("keydown", trail, true); r.removeEventListener("popstate", pop); r.removeEventListener("keydown", esc); } };
+}
+
+
 return {KEY: KEY, state: state, toggle: toggle, enter: enter, leave: leave, install: install, installable: installable, onChange: onChange, wants: wants,
-  start: start, Corner: Corner, Rows: Rows, Steps: Steps};
+  start: start, Corner: Corner, Rows: Rows, Steps: Steps, holdFlow: holdFlow};
 });

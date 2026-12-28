@@ -15859,3 +15859,12 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A report's size may be off while the report is right** (J372). At 320 px the name was clear by 3 px; at 375 px it overlapped by the 14.7 px the report gave. The drive asks every hero's name with a two-digit total at every size now, and it found a cut line at 320 px that nobody had reported.
 - **A script tag with `defer` is not there when the page starts.** The keyboard's trail was fastened as the page mounted, and in most runs `ui/menu.js` had not come yet, so nothing listened and nothing complained. Look a late module up at the moment it is needed.
 - **A withdrawn question needs its name in the withdrawal** (J375). `{off}` said only which move; a question that arrived after it looked new.
+
+## v9.58: the server hears of a ranked game before its deal (B7c, 2026-12-28, `engine/parley.js`, `ui/parley.js`, `server/referee.js`, `test/leanparley.test.js`)
+
+- **Do not ask the server to listen; make what was said provable.** The paper wanted `commit` split in two and the draft's log signed by heads. Signing each lobby word into its owner's list is smaller: the server's own copy of the lobby is the reducer run over two lists, "whose word is missing" is a reader that existed, and an honest game posts two short words more.
+- **A clock that starts at the first ban leaves the coin free.** Whoever loses the flip gets up and tries again. It counts from the moment both sit, and sitting down waits until the page stands before its player.
+- **`forEach(f)` hands f three things** (value, index, the list). A third parameter added to `f` later was the list, so it was always true, and every word that was said again stayed unsent. Write the arrow out.
+- **"Still connected" can hide a new line.** The kept line moves to a pipe of its own without ever saying it was down, and a word in flight went down with the old one. Every "connected" says one's own words again now, for friends too.
+- **A page that comes back must write its slot at once.** The older window lets go only when it sees another page's mark in the store; without one it "left", and leaving is a loss.
+- **A test's stand-in for the server needs every fact the real one is handed.** The fake had no hero pool, so every draft word was refused as one the lobby would not take, and the phone waited politely for ever.

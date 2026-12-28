@@ -1,3 +1,10 @@
+## v9.58 — A ranked table counts from the first word
+
+- **Walking out of a ranked game before the first card now loses it.** Once both players have sat down, the game counts: getting up at the throw, or going silent for two minutes, gives the win to the player who stayed. Dawnblade asks before it lets you leave. (Ranked is not open to everybody yet.)
+- **A phone call costs you nothing.** Load the page again or put the phone away for a minute, and you come back to the same throw. If the two phones lose each other, the words go through the server.
+- **The throw has a clock:** 30 seconds, and 15 to say who starts. After that your phone throws for you.
+- **A friends' draft over a slow network** no longer loses a word when the line moves to its private channel.
+
 ## v9.57 — A win in hand is played
 
 - **Sharp no longer sits on the card that ends the game.** When you have 4 life or less, it now looks at every card and ability it may use at that moment, also while it defends. Found by Gemini (J377).

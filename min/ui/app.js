@@ -95,7 +95,7 @@ return base;
 
 
 const peerSeam=()=> root.__dawnPeer?{Peer:root.__dawnPeer}:{};
-const MANUAL={throw:true,seat:true,sit:true,draft:true};
+const MANUAL={throw:true,seat:true,sit:true,draft:true,show:true};
 
 
 let finder=null;
@@ -116,7 +116,7 @@ if(root.DawnUITune)root.DawnUITune.apply(director);
 const PARKED=["net","netErr","kind","hero","house","welcome","pass","roomCode","key","typical","ranked","pub","mate","seat"],ASIDE=["net","netErr","typical","roomCode","key","pub"];
 const only=(o,ks)=>{const r={};ks.forEach(k=>{if(k in o)r[k]=o[k];});return r;};
 
-const CLEAR={session:null,query:null,menu:false,rules:false,ctx:null,fixedFoe:null,again:null,ended:null,replay:null,look:null,pre:null,netErr:null,nameAsk:null,hold:null,peek:null,row:null,ask:null,word:"",wrong:false,choosing:false};
+const CLEAR={session:null,query:null,menu:false,rules:false,ctx:null,fixedFoe:null,again:null,ended:null,replay:null,look:null,pre:null,netErr:null,nameAsk:null,hold:null,peek:null,row:null,ask:null,word:"",wrong:false,choosing:false,asked:false};
 const BELL_MS=20000,COMES_MS=30000;
 
 
@@ -124,53 +124,14 @@ const leanRanked=()=>{try{return !/[?&]lean=0(&|$)/.test(String(root.location&&r
 
 const netReady=()=> root.DawnUINetTable||!root.DawnUILazy?Promise.resolve():root.DawnUILazy.load("net",root);
 function startFinder(hero,ranked,hooks){
-const ST=root.DawnServerTable,S=root.DawnUISession,door=serverDoor(),lean=!!ranked&&leanRanked();
+const ST=root.DawnServerTable,S=root.DawnUISession,door=serverDoor(),lean=!!ranked&&leanRanked(),drafted= /[?&]ranked=draft(&|$)/.test(root.location.search);
 finder=root.DawnUIFlow.findOpponent({
 
 seek:q=> ST.seek(door,{...q,ranked,...(lean?{lean:true}:{})}),
 
-open:(table,matched)=> netReady().then(()=> S.openNetworked({how:lean?"lean-join":"server-join",code:table,hero,manual:MANUAL,...door,...(lean?peerSeam():{}),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),...(lean?{line:()=> root.DawnUIFriend.pipe(root)}:{}),tune:{pollMs:20000,fallbackMs:2000}},root).start()),
+open:(table,matched)=> netReady().then(()=> S.openNetworked({how:lean?"lean-join":"server-join",code:table,hero,manual:MANUAL,...door,...(lean&&drafted?{rules:root.DawnHouse.DRAFTED}:{}),...(lean?peerSeam():{}),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),...(lean?{line:()=> root.DawnUIFriend.pipe(root)}:{}),tune:{pollMs:20000,fallbackMs:2000}},root).start()),
 setTimer:(f,ms)=> setTimeout(f,ms),clearTimer:h=> clearTimeout(h)
 },hooks);
-}
-
-
-
-
-
-
-
-
-function holdFlow(r,f){
-const H=r.history;
-if(!H||!H.pushState)return{sync:()=>{},off:()=>{}};
-const flow=sc=> sc !=="table"&&sc !=="f1";
-const tok=String(Math.random()).slice(2),ours=st=> !!(st&&st.dawn==="flow"&&st.id===tok);
-const sync=()=>{
-const sc=f.screen();
-if(flow(sc)&&!f.held){try{H.pushState({dawn:"flow",id:tok},"");f.held=true;}catch(e){}}
-else if(sc==="f1"&&f.held){f.held=false;f.skip++;try{H.back();}catch(e){f.skip--;}}
-};
-const pop=e=>{
-if(f.skip > 0){f.skip--;return;}
-const sc=f.screen();
-if(sc==="table"||ours(H.state))return;
-if(!f.held)return;
-f.held=false;
-const d=r.document,b=d&&(d.querySelector('.scr [data-b="sums-close"]')||d.querySelector('.scr [aria-label="Back"]'));
-if(b&&!b.disabled)b.click();
-r.setTimeout(sync,0);
-};
-
-
-const esc=e=>{if(e.key !=="Escape"||e.repeat)return;const d=r.document,on=d.activeElement;
-if(on&& /^(INPUT|TEXTAREA)$/.test(on.tagName))return on.blur();
-r.setTimeout(()=>{if(e.defaultPrevented||f.screen()==="table")return;
-const b=d.querySelector('.scr [data-b="reader"]')||d.querySelector('.scr [data-b="scrim"]')||[...d.querySelectorAll('.scr [aria-label="Back"]')].pop();
-if(b&&!b.disabled)b.click();},0);};
-const trail=e=>{if(r.DawnUIMenu)r.DawnUIMenu.trail(e,()=> f.screen()==="table");};r.addEventListener("keydown",trail,true);
-r.addEventListener("popstate",pop);r.addEventListener("keydown",esc);
-return{sync,off:()=>{r.removeEventListener("keydown",trail,true);r.removeEventListener("popstate",pop);r.removeEventListener("keydown",esc);}};
 }
 
 function App(){
@@ -240,6 +201,8 @@ fight:pk=> fight({...pk,from:s.screen}),toSel:()=> go("sel")
 };
 
 
+useEffect(()=>{if(s.net&&s.net.show&&s.screen !=="table")s.net.show();},[s.net,s.screen]);
+
 const listen=net=>()=>{
 if(!net)return;
 const offs=[net.onPhase(bump),net.onAwait(bump)];
@@ -251,7 +214,7 @@ useEffect(listen(s.net),[s.net]);useEffect(listen(s.park&&s.park.net),[s.park&&s
 const flowH=P.useRef(null),wish=P.useRef(null);
 if(!flowH.current)flowH.current={held:false,skip:0,screen:()=> "f1",h:null};
 flowH.current.screen=()=> s.screen==="shared"&&!(s.shared&&s.shared.sheet)?"f1":s.screen;
-useEffect(()=>{const f=flowH.current;f.h=holdFlow(root,f);return()=> f.h.off();},[]);
+useEffect(()=>{const f=flowH.current;f.h=root.DawnUIFull.holdFlow(root,f);return()=> f.h.off();},[]);
 
 useEffect(()=>{const T=root.DawnUITune,t=T&&T.get("allArt")?root.setTimeout(T.stockArt,3000):0;return()=> root.clearTimeout(t);},[late]);
 useEffect(()=>{if(flowH.current.h)flowH.current.h.sync();});
@@ -267,14 +230,15 @@ const trying=lost&&reached.current&&redialled.current < 3,stage=trying?"again":l
 const dealt=!!(s.net&&s.net.state&&s.net.state());
 useEffect(()=>{
 
-if(s.net&&s.net.draft&&s.net.draft()&& /^f[49]$/.test(s.screen)&&(stage==="draft"||(stage==="sit"&&s.kind==="rejoin")))
-nav({screen:stage==="sit"?"f4":"draft",mode:"hero",kind:"phones",rj:null,choosing:false,mate:s.mate||s.net.pick.mate,hero:s.net.pick.hero||s.hero});
+if(s.net&&s.net.draft&&(s.net.draft()||s.net.ranked())&& /^f[49]$/.test(s.screen)&&(stage==="draft"||(stage==="sit"&&s.kind==="rejoin")))
+nav({screen:stage==="sit"?"f4":"draft",mode:"hero",...(s.net.table&&s.net.table()?{kind:"online",ranked:true}:{kind:"phones"}),rj:null,choosing:false,mate:s.mate||s.net.pick.mate,hero:s.net.pick.hero||s.hero});
 
 if(stage==="between"&&s.net&&s.screen !=="table"){if(s.net.tag())nav({net:s.net.pause(),screen:"again",kind:"phones",picking:false});else if(s.screen !=="again")nav({screen:"again",kind:"phones",rj:null,picking:false,hero:s.net.pick.hero});return;}
 if(stage==="fail"&& /^(f4|draft)$/.test(s.screen)&&s.net)return nav({screen:"f9",v:s.kind==="online"?"server":"phone"});
 if(s.screen==="f9"&&s.kind==="rejoin"){
 
 if((stage==="play"||(stage==="drop"&&s.rj&&s.rj.friend))&&dealt)nav({screen:"table",session:s.net,game:s.game + 1});
+if(stage==="fail"&& /before the deal/.test(s.net&&s.net.fault()))return nav({kind:"online",v:"server",ranked:true,rj:null});
 if(stage==="end"&&s.net)s.net.forget();
 return;
 }
@@ -322,7 +286,7 @@ const fresh=any=>()=> go("house",{kind:"phones",any,pass:"",welcome:false});
 const meanwhile=()=> sit({foe:cat.draw(s.hero),kind:"ai",park:only(s,PARKED),join:null,guest:false});
 const unpark=more=> nav({...CLEAR,guest:false,...s.park,park:null,screen:"f9",v:s.park.kind==="online"?"server":s.park.kind==="open"?"open":"phone",game:s.game + 1,...(more||{})});
 const stand=s.park||(s.screen==="f9"&&s.kind==="open"?s:null),knocked=stand&&stand.pub?stand.pub.ring():null,pnet=s.park&&s.park.net;
-const pst=pnet||(s.park&&s.park.netErr)?K.netStage(pnet,s.park.netErr):null,came=!!pnet&&(/^(sit|play)$/.test(pst)||(s.park.kind==="phones"&&!!pnet.here&&pnet.here()));
+const pst=pnet||(s.park&&s.park.netErr)?K.netStage(pnet,s.park.netErr):null,came=!!pnet&&(/^(sit|play)$/.test(pst)||((s.park.kind==="phones"||(s.park.ranked&&pnet.table))&&!!pnet.here&&pnet.here()));
 const rang=P.useRef({k:null,till:0});
 const ringK=knocked?"open":s.park&&s.park.missed?"missed":s.park&&s.park.pub&&s.park.pub.over()?"missed": /^(fail|between)$/.test(pst)?"gone":came?(s.park.kind==="phones"?"link":"search"):null;
 if(rang.current.k !==ringK)rang.current={k:ringK,till:ringK==="search"?Date.now()+ BELL_MS:0};
@@ -440,7 +404,7 @@ if(!i){body=html`<${Dealing} onBack=${()=> go("f1")}/>`;break;}
 body=s.picking&&i.hero?html`<${K.Heroes} key="again" mode="hero" current=${s.hero} sub="Another round" ban=${duo.rules?duo.rules.ban:null} onBack=${()=> nav({picking:false})} onPick=${k=>{wish.current=k;nav({picking:false,hero:k});duo.ask(true);}}/>`
 :html`<${RD.Between} pair=${duo} name=${name} onHero=${()=> nav({picking:true})} onNew=${()=>{dropNet();go("doors",{net:null,kind:"ai"});}} onLeave=${()=>{dropNet();go("f1",{net:null,kind:"ai"});}}/>`;
 break;}
-case "draft":body=s.net&&s.net.draft&&s.net.draft()?html`<${root.DawnUIDraft.Board} key=${s.game} net=${s.net} name=${s.mate||"Your friend"} onBack=${()=>{dropNet();K.spendLink(root);go("f1",{net:null,netErr:null,join:null,guest:false,kind:"ai"});}}/>`:html`<${Dealing}/>`;break;
+case "draft":body=s.net&&s.net.draft&&s.net.draft()?html`<${root.DawnUIDraft.Board} key=${s.game} net=${s.net} name=${s.mate||(s.net.other&&s.net.other())||(s.net.table()?"The other player":"Your friend")} onBack=${()=>{dropNet();K.spendLink(root);go("f1",{net:null,netErr:null,join:null,guest:false,kind:"ai"});}}/>`:html`<${Dealing}/>`;break;
 case "f4":{
 let seating,shuffle,choose=()=>{},foeKey=s.foe;
 
@@ -469,7 +433,7 @@ nav({screen:"table",session:sess,game:s.game + 1});
 };
 }
 body=html`<${K.SitDown} ctx=${s.ctx} rules=${s.net&&s.net.rules?s.net.rules():null} chair=${s.net?s.net.seat:0} key=${s.hero + foeKey +(s.seed||"")+(seating.text||"")+(seating.choices?"c":"")} hero=${s.hero} foe=${foeKey} seating=${seating} net=${!!s.net} director=${D}
-        onBack=${()=>{dropPre();dropNet();go(s.ctx?(s.ctx.kind==="daily"?"c8":s.ctx.kind==="camp"?s.ctx.from||"sel":"f1"):"f1",{pre:null,net:null});}}
+        onBack=${()=>{if(!s.asked&&s.net&&s.net.counts&&s.net.counts())return nav({asked:true});dropPre();dropNet();go(s.ctx?(s.ctx.kind==="daily"?"c8":s.ctx.kind==="camp"?s.ctx.from||"sel":"f1"):"f1",{pre:null,net:null});}}
         onHero=${()=> s.ctx&&s.ctx.kind==="camp"?go("sel",{selStep:"hero"}):go("f3",{mode:"hero"})} onFoe=${()=> s.ctx&&s.ctx.kind==="camp"?go("sel",{selStep:"foe"}):go("f3",{mode:"foe"})}
         note=${s.net||foeKey==null?"":S.guideNote(root,s.hero,foeKey)} onChoose=${choose} onShuffle=${shuffle} onDeck=${()=> nav({screen:"lo"})}/>`;
 break;
@@ -534,7 +498,7 @@ const v=stage==="fail"?"fail":s.kind==="online"||s.v==="server"?"server":s.v==="
 const code=s.roomCode?String(s.roomCode).toUpperCase():s.join?String(s.join).toUpperCase():"K7QM";
 
 const peer=s.kind==="phones"||(!!s.ranked&&leanRanked()&&!!s.net&&s.net.seat !=null);
-body=html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} linkKey=${s.key} typical=${s.typical} ranked=${!!s.ranked} peer=${peer} guest=${!!s.guest&&s.kind==="phones"} here=${here} blind=${blind} rules=${s.kind==="phones"?tr:null} left=${s.guest?trying||(redialled.current > 0&&!here):!!(s.net&&s.net.empty&&s.net.empty())} end=${FR.ended({why,guest:!!s.guest&&s.kind==="phones",online:s.kind==="online",ranked:!!s.ranked&&s.kind==="online",peer})}
+body=html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} linkKey=${s.key} typical=${s.typical} ranked=${!!s.ranked} peer=${peer} guest=${!!s.guest&&s.kind==="phones"} here=${here} blind=${blind} rules=${s.kind==="phones"?tr:null} left=${s.guest?trying||(redialled.current > 0&&!here):!!(s.net&&s.net.empty&&s.net.empty())} end=${FR.ended({why,guest:!!s.guest&&s.kind==="phones",online:s.kind==="online",ranked:!!s.ranked&&s.kind==="online",peer,change: /before the deal/.test(why)?((s.net.channel().rank().result||{}).change||[])[s.net.seat]:null})}
         onBack=${()=>{if(s.guest)return away();dropNet();go(s.kind==="phones"?"house":"doors",{net:null,netErr:null});}}
         onAgain=${()=>{if(s.kind==="online"){dropNet();openServer(s.hero,s.ranked);}else if(s.kind==="phones"){dropNet();redialled.current=0;s.guest?openRoom(s.hero,"room-guest",s.roomCode):openRoom(s.hero,"room-host");}else nav({v:"server",netErr:null});}}
         onLeave=${()=>{dropNet();go("f1",{net:null});}}
@@ -555,6 +519,7 @@ body=html`<${K.Title} back=${back} resume=${resume} onBack=${()=> back&&later(()
 if(/^(table|replay)$/.test(s.screen)&&!waits)return[body,bell?html`<div class="stage fl ov" data-b="bell-over"><${K.Sprite}/>${bell}</div>`:null];
 return html`<div class=${"stage fl" +(s.menu?" mopen":"")} data-screen=${s.screen}><${K.Sprite}/>${body}
     ${s.rules&&!waits?html`<${K.Rules} onTutorial=${tutorial} onClose=${()=> nav({rules:false})}/>`:null}
+    ${s.asked&&s.net&&s.net.counts&&s.net.counts()?html`<${root.DawnUIParley.Leave} name=${s.net.other()||"the other player"} onStay=${()=> nav({asked:false})} onLeave=${()=>{dropNet();go("f1",{net:null,asked:false});}}/>`:null}
     ${s.nameAsk?html`<${K.NameAsk} initial=${s.who&&s.who.name} onSave=${saveName} onCancel=${()=> nav({nameAsk:null})}/>`:null}
     ${s.menu&&!waits?html`<${K.Menu} variant="title" view=${typeof s.menu==="string"?s.menu:null} screen=${s.screen==="about"?"about":"title"} director=${D} onAbout=${()=> go("about",{menu:false})} onTold=${told} onClose=${()=> nav({menu:false})}/>`:null}${waits?null:bell}</div>`;
 }
@@ -578,5 +543,5 @@ return TS()&&TS().session();
 
 const TS=()=> root.DawnUITableScreen||null;
 
-return{mount,savedSeat,rejoinWords,session:()=> TS()&&TS().session(),pager:()=> TS()&&TS().pager(),director:dir,told,newSeed,Failed,fromQuery,holdFlow};
+return{mount,savedSeat,rejoinWords,session:()=> TS()&&TS().session(),pager:()=> TS()&&TS().pager(),director:dir,told,newSeed,Failed,fromQuery};
 });

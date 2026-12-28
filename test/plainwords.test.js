@@ -9,7 +9,7 @@ const built = [], real = PM.buildPrompt;
 PM.buildPrompt = function(){ const r = real.apply(this, arguments); if(r) built.push(r); return r; };
 const T = require("../tools/tournament.js");
 const S = require("../ui/sheets.js");
-const App = require("../ui/app.js");
+const Full = require("../ui/fullscreen.js");
 const ROOT = path.join(__dirname, "..");
 
 const BANNED = [[/\brider\b/i, "rider"], [/does not say/i, "what the card does not say"], [/\(CR \d|\bCR \d/, "a rules number"], [/on demand/i, "on demand"],
@@ -75,7 +75,7 @@ function page(){
 }
 test("Escape presses the nearest thing: the reader, then a scrim, then the topmost Back", () => {
   const g = page(); let scr = "f4";
-  const h = App.holdFlow(g.root, {held: false, skip: 0, screen: () => scr});
+  const h = Full.holdFlow(g.root, {held: false, skip: 0, screen: () => scr});
   g.see.back = ["the sit-down's", "the sideboard's"]; g.key(); g.see.scrim = 1; g.key(); g.see.reader = 1; g.key();
   assert.deepStrictEqual(g.hit, ["the sideboard's", "scrim", "reader"]);
   g.key({key: "Enter"}); g.key({repeat: true}); g.key({defaultPrevented: true});

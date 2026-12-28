@@ -73,7 +73,7 @@ function ready(){
     const catalog = G.DawnWire.makeCatalog(m.builds.flatMap((b: any) => [...(b.deck || []), ...(b.gear || []), ...(b.startItem ? [b.startItem.card] : [])]));
     return {state, catalog};
   };
-  READY = {deal, build: G.DawnLobby.buildId(win.APP_VER, win.DATA_VER), appVer: win.APP_VER, dataVer: win.DATA_VER};
+  READY = {deal, heroes: Object.keys(decks), build: G.DawnLobby.buildId(win.APP_VER, win.DATA_VER), appVer: win.APP_VER, dataVer: win.DATA_VER};
   return READY;
 }
 
@@ -352,7 +352,7 @@ Deno.serve(async (req: Request) => {
   const tr = nowMs();
   try { r = ready(); } catch(e){ console.error(e); return send(req, {ok: false, refused: "internal"}); }
   c.ready = nowMs() - tr;
-  const answer = await G.DawnServer.handle(request, {store: mkStore(c), broadcast: mkBroadcast(c), deal: r.deal, build: r.build, now: () => Date.now(), ladder: mkLadder(c), report: mkReport(c), seekCount: mkSeekCount(c), seekWait: mkSeekWait(c),
+  const answer = await G.DawnServer.handle(request, {store: mkStore(c), broadcast: mkBroadcast(c), deal: r.deal, build: r.build, heroes: r.heroes, now: () => Date.now(), ladder: mkLadder(c), report: mkReport(c), seekCount: mkSeekCount(c), seekWait: mkSeekWait(c),
     ...(Deno.env.get("TABLE_IDENTITY") === "off" ? {} : {identify: mkIdentify(c), rename: mkRename(c), mint: mkMint(c), redeem: mkRedeem(c), rating: mkRating(c), record: mkRecord(c), seek: mkSeek(c)}),
     log: (e: any) => console.error(String(e && e.stack || e))});          // operator logs only; an error never rides a response
   return send(req, answer, 200, timingHeaders(c, cold));

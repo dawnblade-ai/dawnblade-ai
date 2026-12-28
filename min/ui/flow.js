@@ -165,7 +165,9 @@ return html`<svg ref=${svg} viewBox="0 0 48 48" aria-hidden="true" data-face=${f
 var OWED_MS=45000;
 function seatingNet(s,foeName){
 var w=s.awaiting?s.awaiting():null,c=s.coin?s.coin():null,me=s.seat;
-if(w==="throw")return{label:"The throw",text:"Throw",first:null,choices:THROW_CHOICES,ready:false,coin:true};
+
+var tb=s.table?s.table():null,j=tb&&root.DawnUIParley.judged(s,foeName||"them"),n=tb&&w?tb.left():null,sec=n==null?"":" \u00b7 " + n + " s";
+if(w==="throw")return{label:(j?j.label:"The throw")+ sec,text:"Throw",first:null,choices:THROW_CHOICES,ready:false,coin:true};
 
 var hr=s.rules?s.rules():null,rule=hr?{host:"The table's rule",guest:"The table's rule",random:"Drawn by chance"}[hr.first]||(hr.heroes==="draft"?"The draft":null):null;
 
@@ -173,10 +175,11 @@ var pr=s.pair&&s.pair(),again=pr&&s.tag()&&c&&c.winner !=null&&!(c.throws&&c.thr
 if(pr&&(s.tag()||(s.draft&&s.draft()))&&s.link()!=="connected"&&!(c&&c.first !=null))return{label:(foeName||"Your friend")+ "\u2019s phone is away",text:"Waiting\u2026",first:null,choices:null,ready:false,coin:true};
 if(again&&c.first==null)return{label:"Who starts",text:again,first:null,choices:w==="seat"?SEAT_CHOICES:null,ready:false,coin:true};
 if(again)rule="Game " + pr.info().n;
-if(w==="seat")return{label:"The throw",text:"You won the throw",first:null,choices:SEAT_CHOICES,ready:false,coin:true,won:true};
+if(w==="seat")return{label:(j?j.label:"The throw")+ sec,text:"You won the throw",first:null,choices:SEAT_CHOICES,ready:false,coin:true,won:true};
 if(c&&c.first !=null)return{label:rule||"The throw",text:c.first===me?"You go first":(foeName||"They")+ " goes first",first:c.first===me?0:1,choices:null,ready:s.phase&&s.phase()==="playing",coin:true};
 
-if(s.owed&&s.owed()> OWED_MS)return{label:(foeName||"The other player")+ " is not answering",text:"You may leave",first:null,choices:null,ready:false,coin:true};
+if(j)return{label:j.label,text:j.text,first:null,choices:null,ready:false,coin:true};
+if(!tb&&s.owed&&s.owed()> OWED_MS)return{label:(foeName||"The other player")+ " is not answering",text:"You may leave",first:null,choices:null,ready:false,coin:true};
 return{label:rule||"The throw",text:rule?"Drawing…":c&&c.winner !=null&&c.winner !==me?"They choose":"Throwing…",first:null,choices:null,ready:false,coin:true};
 }
 

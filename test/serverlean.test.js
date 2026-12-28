@@ -118,7 +118,7 @@ function foreignKey(server){
 }
 /* B4b, B6a: a ranked game is played by the Standard sheet: two equal records that name any other are taken by nobody. OTHER = every sheet one rule away */
 const HS = require("../engine/house.js"), OTHER = [["no clock at all", HS.QUIET], ["one hero not allowed", HS.makeRules({ban: ["kano"]})], ["a head start", HS.makeRules({head: 5})], ["no sheet", null], ["a rule nobody knows", {...HS.makeRules(), wild: 1}],
-  ...Object.entries(HS.VALUES).filter(([k]) => k !== "headTo").flatMap(([k, vs]) => vs.slice(1).map(v => [k + " " + v, HS.makeRules({[k]: v})]))];
+  ...Object.entries(HS.VALUES).filter(([k]) => k !== "headTo").flatMap(([k, vs]) => vs.slice(1).filter(v => v !== "draft").map(v => [k + " " + v, HS.makeRules({[k]: v})]))];      /* the drafted sheet is ranked's other one (B7c) */
 function clockless(server){
   const bad = [];
   assert.ok(OTHER.length > 18);
@@ -256,7 +256,7 @@ test("lean ranked table: each drill sees its sabotage", () => {
     ["half and full (wait)", [["if(halfSeat !== undefined){", "if(false){"]], halfAndFull],
     ["two halves (fill)", [["r.deckRs[1 - s] = other;", ""]], twoHalves],
     ["mid-game half", [["(rec[s].log[n][0] === s || n + 1 <= vouched)", "true"]], midGame],
-    ["heroes (record)", [["    JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&\n    (row.build", "    (row.build"]], otherHeroes],
+    ["heroes (record)", [["    JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&\n    (row.first", "    (row.first"]], otherHeroes],
     ["claim refusals (newer)", [["if(cls[seat] && cls[seat].text === text) return", "if(cls[seat]) return"]], claimRefusals],
     ["claim refusals (opens)", [["      L.deckOpens({lean: true, deckCs: commitsOf(row).deckCs, boards: rec.boards}, seat, rec.deckRs[seat]);", "      true;"]], claimRefusals],
     ["spot", [["const spot = (deps.rand ? deps.rand() : Math.random)() < rate || ", "const spot = false || "]], spot],

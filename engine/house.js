@@ -24,7 +24,8 @@
    What a rule DOES lives with the thing it changes: the life in build.js (`lifeAt`), the time in clock.js (`openClock` takes `clockOf`), the seat
    and the heroes in lobby.js.
 
-     STANDARD     as ranked plays it. A ranked table takes this sheet and no other (lobby.js `ranksTo`; the server asks the same)
+     STANDARD     as ranked plays it
+     DRAFTED      the same table with its heroes drafted (B7c). A ranked table takes these two sheets and no other (lobby.js `ranksTo`; the server asks the same)
      QUIET        Standard without its clock: what a table between two programs means when it says nothing
      readRules(x) · makeRules(patch) · sameRules(a, b) · notStandard(sheet) -> the keys that are not Standard's
      clockOf(sheet) -> what clock.js opens with
@@ -69,7 +70,8 @@ const notStandard = s => { const r = readRules(s); return r ? KEYS.filter(k => k
 const clockOf = s => { const r = readRules(s); return {match: r && r.match ? r.match * 60 : false, rope: r && r.rope !== "off" ? r.rope : false, cup: false}; };
 const houseRules = s => { const r = readRules(s); return !!r && !!(r.life || r.head || r.open || r.back); };
 const heroless = r => !!r && (r.heroes === "random" || r.heroes === "draft");
+const DRAFTED = Object.freeze(makeRules({heroes: "draft"}));
 const QUIET = Object.freeze(makeRules({rope: "off", match: 0}));
 
-return {KEYS, VALUES, HEAD_MAX, STANDARD, QUIET, readRules, makeRules, sameRules, notStandard, clockOf, houseRules, heroless};
+return {KEYS, VALUES, HEAD_MAX, STANDARD, DRAFTED, QUIET, readRules, makeRules, sameRules, notStandard, clockOf, houseRules, heroless};
 });

@@ -46,7 +46,7 @@ const FN = "table";
 const NOT_NEEDED = new Set(["engine/sparring.js", "engine/local.js", "engine/announce.js", "engine/room.js", "engine/pipe.js", "engine/servertable.js", "engine/report.js"]);
 
 /* …and two the classic page does not load: the signatures of a lean game and the judge's clock (B4) */
-const SERVER_ONLY = ["engine/heads.js", "engine/court.js"];
+const SERVER_ONLY = ["engine/heads.js", "engine/court.js", "engine/parley.js"];
 
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");

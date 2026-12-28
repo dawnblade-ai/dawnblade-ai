@@ -263,7 +263,7 @@ at once and your table comes off the list.
 - **Times** (**CEO**): 30 s a ban or pick, the rope in the last 15. Out of time: no ban; or your most played hero still open.
 - **It runs between the two phones**, signed like a game. `SERVER-LEAN.md` had the server relay it so that no phone's clock was trusted; the
   judge's clock now covers that, and ten calls become none.
-- **Walking out of a draft is a loss from the first ban on** (**CEO**). Before it, nothing has happened and nobody pays.
+- **Walking out is a loss** (**CEO**): since v9.58 from the moment both have sat down ("B7c as built"), no longer only from the first ban on.
 - **The board** (mock 3): the select screen's grid. Theirs orchid, yours jade, bans struck through, ten marks for the order. All 17 fit at
   375x548 with no scroll. Every pick is a hold.
 - **Practice draft:** the same board against the computer, then the game. The computer bans and picks from `MATCHUPS.md`'s table. It is also
@@ -290,6 +290,27 @@ at once and your table comes off the list.
 - **The clock is each page's own** and counts only while the board is in front and the other phone is there: 15 s a call, 30 a ban or a pick, 10 the choice (the ruling); 25, 45, 45, 20 at a slow table, 10, 20, 20, 8 at a fast one, none where the turns have none. At its end the hero that is MARKED is said; with none marked, `defaultFor`. The word
   carries `auto: 1` and the other phone reads "X's time was up". Nobody checks that clock at a friends' table; the ranked draft needs the judge's (B7c).
 - **The record of the game does not hold the draft** (`RECORD_V` stays 4). B7c decides what the server is told.
+
+**B7c as built (v9.58, 2026-12-28): a ranked game counts before its first card.** `engine/parley.js` (the rule), `server/referee.js` `opSit` / `opSay`, `ui/parley.js` (the phone's half), `ui/nettable.js`,
+`ui/line.js`, `ui/settle.js`. Drills: `test/leanparley.test.js` (the server), `test/leanline.test.js` "before the deal", `tools/ui-ends-drive.js --only ranked` (every way to walk out), `tools/ui-ranked-drive.js
+--part 3` (a page loaded again, and more than a minute away). Ranked is still not open to the public.
+- **When it counts (CEO, and it overrules "from the first ban on" above):** from the moment BOTH phones have sat down, throw or draft alike. A phone sits (`sit`, its key for this one game) once it has heard the
+  other one's hello and its page stands before its player, so a search that waits behind another game costs nobody anything. "From the first ban" left the coin and the calls free: whoever lost the flip could get up
+  and look for a better one.
+- **Every lobby word is signed into its own list** (`{m, g}`, word 0, word 1, ..., over the table, the chair, the place and the word). The two lists, put through `engine/lobby.js`, ARE the lobby. So the server
+  hears nothing while all goes well, and when something goes wrong it knows by itself whose word is missing. `commit` brings both lists along: the heroes and the first player of a ranked game are now what the two
+  phones' own words make them, never a phone's claim.
+- **The judge's clock is the game's own** (`engine/court.js`), with the same two minutes: what is spent before the deal is gone in the game. The seconds a word has (**CEO**): throw 30, who starts 15, call 15, ban and
+  pick 30, the secret choice 10. At their end the phone says the word itself. Ten seconds later the other phone calls the judge; whoever owes a word calls nobody; `left` buys a person's own seconds once a word, 45 at
+  the most. As in a game, the CALLER's word that the other one spoke costs that one nothing.
+- **Getting up is said at once** (`quit`), after a question; a page that is closed or dead loses by the silence. A page that is loaded again, or was away, comes back to the same word for an hour (`pre` in the
+  ranked slot, written before anything is sent).
+- **No line:** the words go by the server and the draft goes on.
+- **Two tongues:** two signed words in one place, or another deck shown to the foe than given to the server, loses the game without a replay.
+- **A walkover before the heroes are known** is stored with the hero `none`; the page says "no hero yet".
+- **`call` and `claim` are heard only once the server holds the words that dealt the game** (`not-dealt`): the first of them brings the words along (`ui/settle.js` `first`).
+- **The ranked draft is built and not offered**: the sheet `DRAFTED` ranks, and the page asks for it only with `?ranked=draft` (the drives). B9 makes it the one ranked table.
+- `RECORD_V` 4, `LOBBY_V` 9, `WIRE_V` 67 stay. An honest game costs the server two short words more.
 
 **B7 on paper (2026-12-27).** Two halves, one release each: (a) `engine/draft.js`, pure, with its drills and a computer that drafts; (b) the lobby and two phones. The board is B8.
 - **The state** is one list and two small records: `{first, turn, log: [{seat, k: "ban" | "pick", h, auto?}], choice: [seal, seal], open: [hero, hero]}`. Whose step it is and what may be done are READ from the
@@ -371,7 +392,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | LB ✅ v9.50 | **The look-back** over B1 to B6 | every way a table can end says what happened and what to press | opus · high |
 | B7a ✅ v9.55 | **The draft, pure:** the reducer, a computer that drafts, a census | every order lands in one state | opus · high |
 | B7b ✅ v9.56 | **The draft at a friends' table** and in the Pub's Create, on a plain board | twelve words and a secret choice survive a phone call | opus · high |
-| B7c | **The server hears of a ranked game before its draft:** the keys first, the decks after; the judge's clock on a word that is owed | walking out of a ranked draft can be judged | opus · high |
+| B7c ✅ v9.58 | **The server hears of a ranked game before its draft:** the keys first, the decks after; the judge's clock on a word that is owed | walking out of a ranked draft can be judged | opus · high |
 | B8 | **The draft board** and the practice draft | playable alone, and between friends | opus · medium |
 | B9 | **Seasons** (a migration), and Ranked becomes the draft | the Ranked door is what 4.0 says | opus · high |
 | B10 | **Cups:** the bracket reducer and the server's half | | opus · high |
@@ -508,7 +529,11 @@ Each row is a sentence a player reads and the one thing there is to press. The f
 | | a stranger got up | who stays | X has left. They got up before the first card | Open the table again, or See the tables |
 | | they said yes and never came | the table's owner | X did not come | Open the table again |
 | | the two never met | both | The two phones did not meet. It may be the network of either one | the same two |
-| before the deal, ranked | the other one left, or the line broke | who stays | The other player is gone. Nobody gains or loses anything | Look again |
+| before the deal, ranked: nobody has sat yet | the other one left, or the line broke | who stays | The other player is gone. Nobody gains or loses anything | Look again |
+| before the deal, ranked: both have sat (B7c) | Back | who presses it | Leave this ranked game? If you leave now you lose it | Leave and lose, or Stay |
+| | the other one left, or two minutes of silence | who stays | They left, so you win, with the rating's move | Look again |
+| | the judge gave the game away | who was silent | This game is lost, with the rating's move | Look again |
+| | the other one's word is late | who waits | The judge is timing X: 1:58 (the coin and the draft's board); the one it times reads the same of itself | nothing |
 | | this browser cannot sign | this player | This browser cannot play ranked. Open Dawnblade in Safari or Chrome | Play the computer |
 | in a game, friends and the Pub | the other phone is silent | who stays | Waiting for X's phone. The connection dropped. The game is kept on both phones | Leave for now |
 | in a game, ranked | the same | who stays | the judge's line over the table (B4, B4c): play goes on, silence costs time | nothing |

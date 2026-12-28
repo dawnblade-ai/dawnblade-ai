@@ -17,7 +17,7 @@ const W = loadData();
 const E = {};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local",
   DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire", DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps"})) E[k] = require("../engine/" + f + ".js");
-const env = {...W, ...E, DAWN_POOL: require("../data/pool.js"), DawnClock: require("../engine/clock.js"), DawnHeads: require("../engine/heads.js"), DawnUISettle: require("../ui/settle.js"), DawnUILine: require("../ui/line.js")};
+const env = {...W, ...E, DAWN_POOL: require("../data/pool.js"), DawnClock: require("../engine/clock.js"), DawnHeads: require("../engine/heads.js"), DawnParley: require("../engine/parley.js"), DawnUIParley: require("../ui/parley.js"), DawnHouse: require("../engine/house.js"), DawnDraft: require("../engine/draft.js"), DawnUISettle: require("../ui/settle.js"), DawnUILine: require("../ui/line.js")};
 const BUILD = "ui-leanranked-drill";
 const H = ["iyslander", "viserai"].filter(k => W.HEROES.some(h => h.k === k));
 const SP = E.DawnSparring;
@@ -166,7 +166,7 @@ test("B4: a page that signs that the game waits on the other phone: both pages s
   } finally { env.DawnHeads = HD; }
 });
 
-test("lean ranked (S5c): a phone that shows the server one deck commitment and its foe another is caught before the deal", async () => {
+test("lean ranked (S5c): a phone that shows the server one deck commitment and its foe another loses the game before the deal", async () => {
   const x = table({tag: "liar"});
   /* bravo's phone posts a FORGED deck commitment to the server, and shows the lobby its real one */
   const forged = "f".repeat(64);
@@ -177,7 +177,9 @@ test("lean ranked (S5c): a phone that shows the server one deck commitment and i
   const {A, B, code} = await sitDown(x, {wire});
   for(let i = 0; i < 400 && !(A.phase() === "fault" && B.phase() === "fault"); i++) await wait(10);
   assert.strictEqual(A.phase(), "fault", "the honest phone refuses to deal");
-  assert.ok(A.events().some(e => e.t === "fault" && /server never saw/.test(e.reason)), JSON.stringify(A.events().filter(e => e.t === "fault")));
+  /* B7c: both of its words are signed, so the server sees two decks and the game is lost there and then (test/leanparley.test.js drills the server's half) */
+  assert.deepStrictEqual([A.fault(), B.fault()], ["won before the deal", "lost before the deal"]);
+  const row = x.world.row(code); assert.deepStrictEqual([row.result.winner, row.result.how, row.result.turns, row.audit], [0, "forfeit", 0, {checked: true, failed: [1]}]);
   assert.strictEqual(A.state(), null, "nothing was dealt");
   assert.strictEqual(x.world.row(code).commits.deckCs[1], forged, "the server holds what the liar told it");
   A.dispose(); B.dispose();

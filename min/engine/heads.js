@@ -18,6 +18,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(require("./sha256.js"),require("./lobby.js"),root);
 else root.DawnHeads=factory(root.DawnSHA,root.DawnLobby,root);
@@ -52,16 +53,19 @@ const text=(tag,h)=> "dawnblade-head|" + tag + "|" + JSON.stringify([h.n,h.c,h.o
 
 const stepText=(tag,h,x)=> "dawnblade-step|" + tag + "|" + JSON.stringify([h.n,h.c,x.id,x.s||0,x.d?1:0,SHA.sha256(JSON.stringify(x.action))]);
 
+function signer(jwk,env){
+let mine=null;
+return async t=>{const S=web(env);mine=mine||S.importKey("jwk",jwk,ALG,false,["sign"]);return b64(await S.sign(SIG,await mine,bytes(t)));};
+}
 function of(lob,seat,key,env){
 if(!key||!lob||!Array.isArray(lob.pks)||!lob.pks[0]||!lob.pks[1]||lob.pks[seat]!==key.pk||!web(env))return null;
 const tag=tagOf(lob);
-let mine=null;
 return{
 chain:L.chainStep,text:h=> text(tag,h),stepText:(h,x)=> stepText(tag,h,x),
-async sign(t){const S=web(env);mine=mine||S.importKey("jwk",key.jwk,ALG,false,["sign"]);return b64(await S.sign(SIG,await mine,bytes(t)));},
+sign:signer(key.jwk,env),
 verify:(t,g)=> verify(lob.pks[1 - seat],t,g,env),
 own:(t,g)=> verify(lob.pks[seat],t,g,env)
 };
 }
-return{mint,of,verify,text,stepText,tagOf,chainStep:L.chainStep};
+return{mint,signer,of,verify,text,stepText,tagOf,chainStep:L.chainStep};
 });

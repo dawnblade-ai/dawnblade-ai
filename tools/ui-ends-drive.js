@@ -47,11 +47,17 @@ async function world(browser, web, errors){
     async pub(yes){ const A = await go(base + "?pub=1&pace=0", "Ada"); await A.tap("multi"); await A.see("doors"); await A.tap("door-create"); await A.see("house-create"); await A.tap("house-open"); await A.see("heroes"); await A.tap("tile-iyslander"); await A.tap("sit"); await A.page.waitForFunction(() => /Your table is open/i.test((document.querySelector('[data-b="pub-standing"] h1') || {}).textContent || ""));
       const C = await go(base + "?pub=1&pace=0", "Cy"); await C.tap("multi"); await C.see("doors"); await C.tap("door-join"); await C.see("pub-row"); await C.tap("pub-row"); await C.see("house-invite"); await C.tap("house-sit"); await C.see("heroes"); await C.tap("tile-viserai"); await C.tap("sit"); await A.see("bell"); await A.page.waitForTimeout(700); if(yes) await A.tap("bell-yes"); return [A, C]; },
     async pubThrow(){ const [A, C] = await W.pub(true); await Promise.all([A, C].map(X => X.see("pick-rock", 60000))); return [A, C]; },
-    /* a ranked pair at the throw; A is not always the host */
-    async ranked(){ const E = require("../test/helpers/extract.js").loadData(), Y = await RK.world(require("../engine/lobby.js").buildId(E.APP_VER, E.DATA_VER)), out = [];
-      for(const [i, hero] of [[0, "iyslander"], [1, "viserai"]]){ const a = await LK.phone(browser, VP, "about:blank", port, errors, false, Bus); await Y.join(a.context, i); await a.page.addInitScript(RK.SRV(Y.tok[i])); await a.page.goto(base + "?screen=doors&pace=0"); const X = dress(a.page, a.context); open.push(X); out.push(X);
+    /* a ranked pair that has sat down (B7c), at the throw or in the draft; A is not always the host. The judge gives a silence six seconds here, not two minutes */
+    async ranked(draft){ const E = require("../test/helpers/extract.js").loadData(), Y = await RK.world(require("../engine/lobby.js").buildId(E.APP_VER, E.DATA_VER)), out = []; Y.wd.deps.judge = { TOTAL: 6000 }; W.server = Y;
+      for(const [i, hero] of [[0, "iyslander"], [1, "viserai"]]){ const a = await LK.phone(browser, VP, "about:blank", port, errors, false, Bus); await Y.join(a.context, i); await a.page.addInitScript(RK.SRV(Y.tok[i])); await a.page.goto(base + "?screen=doors&pace=0" + (draft ? "&ranked=draft" : "")); const X = dress(a.page, a.context); open.push(X); out.push(X);
         await X.tap("door-ranked"); await X.see("fr"); await X.tap("tile-" + hero); await X.tap("sit"); await X.page.waitForTimeout(700); }
-      await Promise.all(out.map(X => X.see("pick-rock", 45000))); return out; },
+      await Promise.all(out.map(X => X.see(draft ? "draft" : "pick-rock", 45000))); await out[0].page.waitForFunction(() => window.DawnUIApp && document.querySelector('[data-b="pick-rock"],[data-b="draft"]')); await out[0].page.waitForTimeout(400); return out; },
+    /* a ranked draft up to word `n`: -> [who is asked for it, who waits] */
+    async rdraft(n){ const P = await W.ranked(true), turn = async () => { for(;;) for(const Y of P){ const st = await Y.page.evaluate(() => { const e = document.querySelector('[data-b="draft"]'); return e ? [e.dataset.mine, e.dataset.step] : ["", "gone0"]; }); if(st[0] === "1") return [Y, st[1]]; await Y.page.waitForTimeout(40); } };
+      for(let i = 0; i < n; i++){ const [X, at] = await turn(); await X.page.locator('[data-b="draft"] .drbody button:not(:disabled)').first().click(); await X.tap("draft-say"); await X.page.waitForFunction(a => (document.querySelector('[data-b="draft"]') || { dataset: {} }).dataset.step !== a, at); }
+      const [X] = await turn(); return [X, P[1 - P.indexOf(X)]]; },
+    /* Back asks first; staying changes nothing; leaving is said to the server at once */
+    async getUp(X){ const p = await X.has("draft") ? "draft-" : "rk-"; await X.back(); await X.see(p + "leave"); await X.tap(p + "stay"); await X.back(); await X.tap(p + "leave"); await X.see("title"); },
     end: async () => { for(const X of open) await X.ctx.close().catch(() => {}); await R.down().catch(() => {}); } };
   return W;
 }
@@ -101,11 +107,15 @@ const ENDS = [
   ["pub-throw-close", async W => { const [A, C] = await W.pubThrow(); await C.close(); return A; }, /cy has left/i, /open the table again/i],
   ["pub-throw-host-back", async W => { const [A, C] = await W.pubThrow(); await A.back(); return C; }, /ada has left/i, /see the tables/i],
   ["pub-throw-host-close", async W => { const [A, C] = await W.pubThrow(); await A.close(); return C; }, /did not meet/i, /see the tables/i, 80],
-  ["ranked-throw-back", async W => { const [A, B] = await W.ranked(); await B.back(); return A; }, /other player is gone.*nobody gains or loses/i, /look again/i],
-  ["ranked-throw-close", async W => { const [A, B] = await W.ranked(); await B.close(); return A; }, /other player is gone.*nobody gains or loses/i, /look again/i],
-  ["ranked-throw-die", async W => { const [A, B] = await W.ranked(); await B.die(); return A; }, /other player is gone.*nobody gains or loses/i, /look again/i, 50],
-  ["ranked-throw-back-2", async W => { const [A, B] = await W.ranked(); await A.back(); return B; }, /other player is gone.*nobody gains or loses/i, /look again/i],
-  ["ranked-throw-close-2", async W => { const [A, B] = await W.ranked(); await A.close(); return B; }, /other player is gone.*nobody gains or loses/i, /look again/i]
+  ["ranked-throw-back", async W => { const [A, B] = await W.ranked(); await W.getUp(B); return A; }, /they left, so you win.*1200 → 12/i, /look again/i],
+  ["ranked-throw-back-2", async W => { const [A, B] = await W.ranked(); await W.getUp(A); return B; }, /they left, so you win.*1200 → 12/i, /look again/i],
+  ["ranked-throw-close", async W => { const [A, B] = await W.ranked(); await A.tap("pick-rock"); await B.close(); return A; }, /they left, so you win.*1200 → 12/i, /look again/i, 80],
+  ["ranked-throw-die-2", async W => { const [A, B] = await W.ranked(); await A.die(); return B; }, /they left, so you win.*1200 → 12/i, /look again/i, 110],
+  ["ranked-draft-back", async W => { const [X, Y] = await W.rdraft(1); await W.getUp(X); return Y; }, /they left, so you win.*1200 → 12/i, /look again/i],
+  ["ranked-draft-waiting-back", async W => { const [X, Y] = await W.rdraft(4); await W.getUp(Y); return X; }, /they left, so you win.*1200 → 12/i, /look again/i],
+  ["ranked-draft-ban-die", async W => { const [X, Y] = await W.rdraft(3); await X.die(); return Y; }, /they left, so you win.*1200 → 12/i, /look again/i, 80],
+  ["ranked-draft-pick-close", async W => { const [X, Y] = await W.rdraft(8); await X.close(); return Y; }, /they left, so you win.*1200 → 12/i, /look again/i, 80],
+  ["ranked-draft-choice-die", async W => { const [X, Y] = await W.rdraft(12); await X.die(); await Y.page.locator('[data-b="draft"] .drbody button:not(:disabled)').first().click(); await Y.tap("draft-say"); return Y; }, /they left, so you win.*1200 → 12/i, /look again/i, 80]
 ];
 
 async function one(browser, web, [id, how, want, can, secs]){

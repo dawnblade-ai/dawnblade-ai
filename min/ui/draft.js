@@ -53,6 +53,8 @@ var tk=useState(0),pk=useState({at:step,x:undefined}),lv=useState(false),wh=useS
 var leaving=lv[0],setLeaving=lv[1],sel=pk[0].at===step?pk[0].x:undefined,can=st.k==="open"?[]:DR.legal(d,me),mine=can.length > 0,chosen=sel !==undefined&&can.indexOf(sel)>=0;
 var rules=net.rules()||{},most=limit(d,rules.rope),run=useRef({at:null,ms:0,last:0}).current,U=F(),cat=U.catalog,own=useRef(null);if(!own.current)own.current=mostOf();
 if(run.at !==step){run.at=step;run.ms=0;run.last=Date.now();}
+
+var rk=net.counts&&net.counts(),told=rk&&root.DawnUIParley.judged(net,name);if(rk&&DR.waitingOn(d).indexOf(me)>=0)run.ms=net.table().spent();
 var away=net.link()!=="connected",stuck=net.stuck?net.stuck():null,owed=net.owed?net.owed():0,left=most==null?null:Math.max(0,Math.ceil((most - run.ms) / 1000));
 var live=useRef({});live.current={d:d,mine:mine,most:most,sel:chosen?sel:undefined,away:away,step:step};
 var tell=function(x,auto){var why=net.draftSay(x,auto);wh[1](why?"That word was not taken. Choose again.":"");};
@@ -60,7 +62,7 @@ useEffect(function(){
 var t=root.setInterval(function(){
 var L=live.current,now=Date.now(),gone=now - run.last;run.last=now;
 
-if(!L.away&&!(root.document&&root.document.hidden))run.ms +=Math.min(gone,4 * BEAT);
+if((!L.away||rk)&&!(root.document&&root.document.hidden))run.ms +=Math.min(gone,4 * BEAT);
 if(L.mine&&L.most !=null&&run.ms >=L.most&&run.at===L.step){run.ms=0;return tell(L.sel !==undefined?L.sel:DR.defaultFor(L.d,me,own.current),true);}
 tk[1](function(i){return i + 1;});
 },BEAT);
@@ -72,7 +74,7 @@ var pick=function(x){wh[1]("");pk[1]({at:step,x:x});};
 var A=ask(d,me,name),last=d.log[n - 1],out=DR.banned(d),my=DR.holds(d,me),their=DR.holds(d,1 - me),call=st.k==="call",end=st.k==="choice"||st.k==="open";
 var verb={ban:"Ban",pick:"Take",choice:"Play"}[st.k],label=!mine?(end?"Waiting for " + inside(name):name +(call?" chooses":"\u2019s turn")):!chosen?(call?"Choose one":"Choose a hero"):call?CALL[sel]:sel===null?"Ban nobody":verb + " " + nameOf(sel);
 
-var note=stuck==="elsewhere"?"This draft is open in another window. Go on there.":away?name + "\u2019s phone is away. The draft waits for it.":!mine&&owed > Math.max(SILENT,(most||0)+ 15000)?name + " is not answering. You may leave.":wh[0]||(last?said(last,me,name):"Two calls, four bans, three heroes each.");
+var note=stuck==="elsewhere"?"This draft is open in another window. Go on there.":told?told.say:away?rk?"No line to " + name + ". Your words go through the judge.":name + "\u2019s phone is away. The draft waits for it.":!rk&&!mine&&owed > Math.max(SILENT,(most||0)+ 15000)?name + " is not answering. You may leave.":wh[0]||(last?said(last,me,name):"Two calls, four bans, three heroes each.");
 var cols=function(k){var r=k - d.pool.length % k;return r===k||r < 2?k:r;};
 var tile=function(h){
 var no=out.indexOf(h)>=0,y=my.indexOf(h)>=0,o=their.indexOf(h)>=0,ok=mine&&can.indexOf(h)>=0,on=sel===h,two= / Between Worlds$/.test(nameOf(h));
@@ -84,13 +86,13 @@ return html`<div class="scr dr-page" data-b="draft" data-step=${step} data-mine=
     <div class="dtop"><${Side} d=${d} seat=${me} name="You"/><div class="dmid"><span>${A.mid[0]}</span><b>${A.mid[1]}</b></div><${Side} d=${d} seat=${1 - me} name=${name} opp=${true}/></div>
     <div class="drail" role="img" aria-label=${n < 2?"Four bans and six picks to come":(n - 2)+ " of 10 bans and picks made"}>${DR.WORDS.slice(2).map(function(w,i){
 var f=DR.drafter(d),s=f==null?null:w[1]===0?f:1 - f;return html`<i class=${(w[0]==="ban"?"b":"")+(s==null?" u":s===me?"":" o")+(i + 2 < n?" d":i + 2===n?" n":"")}></i>`;})}</div>
-    <div class=${"dask" +(mine?" on":"")}><div class="dq"><h1>${A.q}</h1><p>${A.sub}</p></div>${left==null?null:html`<b class=${"dclock" +(left <=5&&mine?" low":"")+(away?" still":"")} role="timer" aria-label=${left + " seconds"} data-b="draft-clock">${left}</b>`}</div>
+    <div class=${"dask" +(mine?" on":"")}><div class="dq"><h1>${A.q}</h1><p>${A.sub}</p></div>${left==null?null:html`<b class=${"dclock" +(left <=5&&mine?" low":"")+(away&&!rk?" still":"")} role="timer" aria-label=${left + " seconds"} data-b="draft-clock">${left}</b>`}</div>
     <p class=${"dsaid" +(away||stuck||wh[0]?" warn":"")} role="status" data-b="draft-said">${note}</p>
     <div class="drbody">${call?html`<div class="dopts" role="group" aria-label="The flip">${opts.map(opt)}</div>`
 :end?html`<div class="dthree" role="group" aria-label="Your three heroes">${my.map(tile)}</div>`
 :html`<div class="dgrid" role="group" aria-label="The heroes">${d.pool.map(tile)}<div class="dnote" style=${"--s5:" + cols(5)+ ";--s9:" + cols(9)}>${st.k==="ban"?html`<button class=${"dnone" +(sel===null?" sel":"")} disabled=${!mine} aria-pressed=${sel===null?"true":"false"} data-tap data-b="draft-none" onClick=${function(){pick(null);}}>Ban nobody</button>`:html`<span>Banned heroes are crossed out.</span>`}</div></div>`}</div>
     <div class="drfoot"><${U.Thumb} onBack=${function(){setLeaving(!leaving);}}><${root.DawnUIChannel.ChannelButton} cls=${"btn" +(chosen?"":" dis")} b="draft-say" label=${label} disabled=${!chosen||leaving} ms=${700} armKey=${step + "|" +(chosen?sel:"")} onFire=${function(){if(chosen)tell(sel);}}/></${U.Thumb}></div>
-  </div>${leaving?html`<div class="bellwrap"><div class="scrim full" data-b="scrim" onClick=${function(){setLeaving(false);}}></div><div class="sheet bell mn" role="alertdialog" aria-modal="true" aria-label="Leave the draft?" ref=${M&&M.dlg}><span class="grab"></span><h2>Leave the draft?</h2><p>${"The draft ends for both of you, and " + inside(name)+ " is told that you left."}</p>
+  </div>${leaving?html`<div class="bellwrap"><div class="scrim full" data-b="scrim" onClick=${function(){setLeaving(false);}}></div><div class="sheet bell mn" role="alertdialog" aria-modal="true" aria-label="Leave the draft?" ref=${M&&M.dlg}><span class="grab"></span><h2>Leave the draft?</h2><p>${rk?"You both sat down, so the game counts. If you leave now you lose it, and " + name + " wins.":"The draft ends for both of you, and " + inside(name)+ " is told that you left."}</p>
     <div class="brow"><button class="btn sec" data-tap data-b="draft-leave" onClick=${p.onBack}>Leave</button><button class="btn" data-tap data-b="draft-stay" onClick=${function(){setLeaving(false);}}>Stay</button></div></div></div>`:null}</div>`;
 }
 function mostOf(env){

@@ -189,9 +189,9 @@
      and the other seat's name is never sent to anyone.
    ============================================================ */
 (function(root, factory){
-  if(typeof module==="object" && module.exports) module.exports = factory(require("../engine/hub.js"), require("../engine/wire.js"), require("../engine/judge.js"), require("../engine/invariants.js"), require("../engine/sha256.js"), require("../engine/lobby.js"), require("../engine/net.js"), require("../engine/view.js"), require("../engine/heads.js"), require("../engine/court.js"));
-  else root.DawnServer = factory(root.DawnHub, root.DawnWire, root.DawnJudge, root.DawnInvariants, root.DawnSHA, root.DawnLobby, root.DawnNet, root.DawnView, root.DawnHeads, root.DawnCourt);
-})(typeof self!=="undefined" ? self : this, function(Hub, W, J, INV, SHA, L, N, V, HD, Court){
+  if(typeof module==="object" && module.exports) module.exports = factory(require("../engine/hub.js"), require("../engine/wire.js"), require("../engine/judge.js"), require("../engine/invariants.js"), require("../engine/sha256.js"), require("../engine/lobby.js"), require("../engine/net.js"), require("../engine/view.js"), require("../engine/heads.js"), require("../engine/court.js"), require("../engine/parley.js"));
+  else root.DawnServer = factory(root.DawnHub, root.DawnWire, root.DawnJudge, root.DawnInvariants, root.DawnSHA, root.DawnLobby, root.DawnNet, root.DawnView, root.DawnHeads, root.DawnCourt, root.DawnParley);
+})(typeof self!=="undefined" ? self : this, function(Hub, W, J, INV, SHA, L, N, V, HD, Court, P){
 
 /* the stored row's own version: 1 (S1) -> 2 (S3: `claims`, the join tokens) -> 3 (S4.1: `owners`, `names`, `retired`) -> 4 (S5.1: a RANKED
    table: `ranked`, `ratings`, `result`; written only by a ranked create, so a v6.31 function refuses it as `wire` — a rollback can never
@@ -1137,9 +1137,17 @@ function opReport(req, deps){
 /* ---- M13 S5b: THE LEAN RANKED TABLE — the phones play peer to peer; the server keeps the commitments and settles the RECORDS ----------------
    {op:"create", identity, ranked:true, lean:true} makes one (a ranked row that also carries `lean`, `commits`, `records`); seats join as on any
    ranked table (`join`: the seat, its key, its owner, its rating). The game itself never reaches this function: a `frame` is refused `lean`.
-     {op:"commit", table, seat, key, deckC, pk, heroes, seedC?}   the seat's OWN lobby commitment (lobby.js `deckCommitMsg`; seat 0, the lean host, also the
+     {op:"sit", table, seat, key, pk}   B7c: THIS SEAT IS AT THE TABLE, sent once its phone has heard the other one, before either names a hero or bans one. `pk`: the public
+         half of its key for this one game, write-once. From the moment both have sat down THE GAME COUNTS: whoever leaves it, or stays silent too long, loses it
+     {op:"say", table, seat, key, words?, call?, left?, have?, quit?}   B7c, engine/parley.js: the two lists of signed words this lobby is made of, as far as this phone
+         holds them and the server may not. Nobody sends one while the two phones hear each other: it is for a word that does not come. The server puts the
+         lists through lobby.js, so it knows whose word is missing, passes on what the other phone has shown, and times the silence on the game's own clock (`court`). Without
+         `words` it is a question; `quit` gives the game up at once. -> {court, have: [n, n], ready?, foe?: {from, ws}}; `ready`: both lists make a dealt lobby, and `call` and `claim` are heard
+         Refused: unseated | bad-request | gap (+ have) | bad-word (a signature that does not fit, or a word the lobby would not take) | call-early is `early`, as in `call`.
+         One place in a seat's list with two words, both signed by it, or a deck or key shown to the other phone that is not the one the server was given: that seat loses.
+     {op:"commit", table, seat, key, deckC, pk, heroes, seedC?, words?}   the seat's OWN lobby commitment (lobby.js `deckCommitMsg`; seat 0, the lean host, also the
          seed's `seedC`) and `pk`, the public half of its key for this one game (engine/heads.js: every head it signs is checked with it), sent here BEFORE the foe sees it. Write-once: the same value again is answered as it stands, another value is `committed`.
-         `heroes` = both hero keys as this lobby has them: the second seat must name the same two (else `heroes`, and nothing is dealt), and every
+         `heroes` = both hero keys as this lobby has them: the `words` that come with it must make the same two (a draft's result, B7c; else `heroes`), the second seat must name them too, and every
          record is held to them. The answer carries both seats' commitments so far: a phone checks the foe's lobby message against them, so a seat that shows the server
          one commitment and the foe another is caught before the deal, not after the game.
      {op:"submit", table, seat, key, record}   the seat's RECORD (lobby.js `leanRecord`, with `end`). Capped at RECORD_MAX characters of JSON
@@ -1171,13 +1179,15 @@ function opReport(req, deps){
    for the other's log loses, and with no signature the mover's own log stands. A game that is over there has its result. One that is not
    goes on: the server keeps where it `stands`, forgets the halves, and the judge's clock runs again from the next call. A seat may ask
    for this twice a game (`claim-cap`): two replays each is the dearest thing this function does.
-   A seat that never commits forfeits nothing (no game was dealt: the refereed lobby's rule, nothing is bound before both heroes are).
+   A table where nobody has sat (`sit`) counts for nobody; one where both have is lost by the seat that walks away, however early (CEO, B7c; the refereed tables keep their own rule).
    OPEN: the spot-check rate (RECORD_SPOT) against the edge CPU limit. */
 const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000, RECORD_SPOT = 0.1;
 const C_RE = /^[0-9a-f]{16,128}$/;
 const commitsOf = row => row.commits && typeof row.commits === "object" && Array.isArray(row.commits.deckCs) ? row.commits : {seedC: null, deckCs: [null, null]};
 const pksOf = row => Array.isArray(commitsOf(row).pks) ? commitsOf(row).pks : [null, null];      /* B3: each phone's public key for this game (engine/heads.js) */
 const recsOf = row => Array.isArray(row.records) ? row.records : [null, null];
+const satOf = row => Array.isArray(row.sat) ? row.sat : [false, false];
+const wordsOf = row => row.pre && Array.isArray(row.pre.ws) ? row.pre.ws : null;          /* B7c: both have sat, and these are the words the server was shown */
 const halvesOf = row => Array.isArray(row.halves) ? row.halves : [null, null];   /* A(3): the claims' half records (`row.claims` is the join's seat tokens) */
 /* public by design: the commitments are what the two phones exchange anyway; whether each seat has recorded; how the check went */
 const heroesOf = row => Array.isArray(commitsOf(row).heroes) ? commitsOf(row).heroes : [null, null];
@@ -1199,9 +1209,89 @@ function opCommit(req, got, deps){
   const c = commitsOf(row), pks = pksOf(row), same = !c.heroes || JSON.stringify(c.heroes) === JSON.stringify(req.heroes);
   if(!same) return no("heroes");
   if(c.deckCs[seat] === req.deckC && pks[seat] === req.pk && (seat !== 0 || c.seedC === req.seedC)) return {ok: true, version: got.version, ...leanPub(row)};
-  if(c.deckCs[seat] != null || (seat === 0 && c.seedC != null)) return no("committed");
-  row.commits = {heroes: req.heroes.slice(), seedC: seat === 0 ? req.seedC : c.seedC, deckCs: c.deckCs.map((x, s) => s === seat ? req.deckC : x), pks: pks.map((x, s) => s === seat ? req.pk : x)};
-  return save(row.id, row, got.version, deps, [[], []], [], leanPub(row));
+  if(c.deckCs[seat] != null || (seat === 0 && c.seedC != null) || (pks[seat] != null && pks[seat] !== req.pk)) return no("committed");
+  const put = () => {
+    row.commits = {heroes: req.heroes.slice(), seedC: seat === 0 ? req.seedC : c.seedC, deckCs: c.deckCs.map((x, s) => s === seat ? req.deckC : x), pks: pks.map((x, s) => s === seat ? req.pk : x)};
+    return save(row.id, row, got.version, deps, [[], []], [], leanPub(row));
+  };
+  if(!satOf(row).some(Boolean)) return put();      /* two programs that never sat down: nothing is judged before their deal */
+  if(!wordsOf(row)) return no("unseated");
+  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  return then(absorb(row, seat, req.words, deps), a => {
+    if(a.refused) return no(a.refused, a.have ? {have: a.have} : {});
+    if(a.foul != null) return walkover(row, got, deps, 1 - a.foul, [a.foul]);
+    /* the heroes are what the two phones' own signed words say: both named them, or the draft did */
+    if(JSON.stringify(a.lob.heroes) !== JSON.stringify(req.heroes) || a.lob.first == null) return no("heroes");
+    row.first = a.lob.first;
+    return put();
+  });
+}
+
+/* ---- B7c: before the deal (the header; engine/parley.js) ---- */
+function opSit(req, got, deps){
+  const z = leanSeat(req, got); if(z.bad) return z.bad;
+  const {row, seat} = z, pks = pksOf(row), sat = satOf(row).slice();
+  if(typeof req.pk !== "string" || !L.PK_RE.test(req.pk)) return no("bad-request");
+  if(sat[seat] && pks[seat] === req.pk) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  if(pks[seat] != null && pks[seat] !== req.pk) return no("committed");
+  sat[seat] = true; row.sat = sat;
+  row.commits = {...commitsOf(row), heroes: heroesOf(row)[0] == null ? undefined : heroesOf(row).slice(), pks: pks.map((x, s) => s === seat ? req.pk : x)};
+  if(sat[0] && sat[1]) row.pre = {ws: [[], []]};
+  return save(row.id, row, got.version, deps, poke(1 - seat), [], {...pub(row, deps), ...leanPub(row)});
+}
+const lobbyOf = (row, ws, deps) => P.joined(ws, {code: row.id, pool: typeof deps.heroes === "function" ? deps.heroes() : deps.heroes});
+/* a phone's words put beside what the server holds -> {lob, at, own: did the caller say something new} | {refused, have?} | {foul: seat}. The row is changed only when all of it holds */
+function absorb(row, seat, raw, deps){
+  const have = wordsOf(row), q = P.readWords(raw), now = have.map(l => l.length);
+  if(!q) return {refused: "bad-request"};
+  if(q.some((l, s) => l.from > now[s])) return {refused: "gap", have: now};
+  const checks = [], two = [];
+  q.forEach((l, s) => l.ws.forEach((w, k) => {
+    const i = l.from + k, old = have[s][i];
+    if(old && P.same(old.m, w.m)) return;
+    checks.push([s, i, w]); if(old) two.push(s);
+  }));
+  return then(checks.length ? Promise.all(checks.map(([s, i, w]) => HD.verify(pksOf(row)[s], P.text(row.id, s, i, w.m), w.g))) : [], oks => {
+    if(!oks.every(x => x === true)) return {refused: "bad-word"};
+    if(two.length) return {foul: two[0]};
+    const ws = have.map((l, s) => l.concat(q[s].ws.slice(Math.max(0, l.length - q[s].from)))), j = lobbyOf(row, ws, deps);
+    if(!j.whole || !L.ranksTo(j.lob.rules || L.RANKED_RULES)) return {refused: "bad-word"};
+    /* what the other phone was shown is what the server was given */
+    const c = commitsOf(row), odd = [0, 1].find(s => (j.lob.pks[s] != null || j.lob.deckCs[s] != null) && (j.lob.pks[s] !== pksOf(row)[s] || (c.deckCs[s] != null && c.deckCs[s] !== j.lob.deckCs[s])));
+    if(odd !== undefined) return {foul: odd};
+    if(j.lob.seedC != null && c.seedC != null && j.lob.seedC !== c.seedC) return {foul: 0};
+    row.pre = {ws};
+    return {lob: j.lob, at: j.at};
+  });
+}
+/* a game that is won before it was dealt: the heroes are as far as the words had come */
+const NO_HERO = "none";
+function walkover(row, got, deps, winner, failed){
+  const lob = lobbyOf(row, wordsOf(row) || [[], []], deps).lob;
+  if(heroesOf(row)[0] == null) row.commits = {...commitsOf(row), heroes: lob.heroes.map(h => h == null ? NO_HERO : h)};
+  return leanResult(row.id, row, got, deps, {winner, how: "forfeit", turns: 0}, deps.now ? deps.now() : 0, {checked: failed.length > 0, failed}, poke(0, 1));
+}
+function opSay(req, got, deps){
+  const z = leanSeat(req, got); if(z.bad) return z.bad;
+  const {row, seat} = z, foe = 1 - seat, now = deps.now ? deps.now() : 0, t = judgeT(deps);
+  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  if(!wordsOf(row)) return no("unseated");
+  if(req.quit === true) return walkover(row, got, deps, foe, []);
+  const c = Court.courtOf(row.court), pre = row.ready !== true, seen = Array.isArray(req.have) && intIn(req.have[foe], 0, P.WORDS_MAX) ? req.have[foe] : 0;
+  const say = (cc, extra) => { const ws = wordsOf(row); return {...leanPub(row), court: P.says(cc, now, t), have: ws.map(l => l.length), ...(row.ready === true ? {ready: true} : {}), ...(ws[foe].length > seen ? {foe: {from: seen, ws: ws[foe].slice(seen)}} : {}), ...(extra || {})}; };
+  const gone = () => walkover(row, got, deps, 1 - c.on, []);
+  if(req.words === undefined) return pre && Court.ranOut(c, now, t) ? gone() : {ok: true, version: got.version, ...say(c)};
+  return then(absorb(row, seat, req.words, deps), a => {
+    if(a.refused) return no(a.refused, a.have ? {have: a.have} : say(c));
+    if(a.foul != null) return walkover(row, got, deps, 1 - a.foul, [a.foul]);
+    if(!pre) return {ok: true, version: got.version, ...say(c)};
+    /* too late is too late, unless the CALLER itself says the other one spoke */
+    if(Court.ranOut(c, now, t) && !(c.on === foe && a.at[foe] > c.n)) return gone();
+    if(L.stepOf(a.lob) === "ready" && bothIn(row)){ row.ready = true; row.first = a.lob.first; }
+    const r = P.clockWord(row.court, {seat, owes: P.owing(a.lob, commitsOf(row)), at: a.at, call: req.call === true, left: intIn(req.left, 0, 86400) ? req.left : 0}, now, t);
+    row.court = row.ready === true ? P.dealtClock(r.court) : r.court;
+    return save(row.id, row, got.version, deps, poke(foe), [], say(row.court, r.early ? {early: r.early} : null));
+  });
 }
 /* a record's `end` as a ranked result may hold it (a forfeit never comes in a record) */
 const recEnd = e => e && typeof e === "object" && (e.winner === 0 || e.winner === 1 || e.winner === null) && ["life", "concession", "stalemate", "clock"].indexOf(e.how) >= 0 &&
@@ -1213,7 +1303,7 @@ function recordAnchored(rec, row){
   return !!spec && rec.seedC === c.seedC && Array.isArray(rec.deckCs) && rec.deckCs[0] === c.deckCs[0] && rec.deckCs[1] === c.deckCs[1] &&
     JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) && L.ranksTo(rec.rules) &&
     JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&
-    (row.build == null || rec.build === row.build);
+    (row.first == null || rec.first === row.first) && (row.build == null || rec.build === row.build);
 }
 /* THE DISPUTE REPLAYER: net.js auditRecord against the stored commitments, over the caller's own deal (deps.deal answers {state, catalog}).
    The result is the replayed game's own ending, never the record's `end`. */
@@ -1259,6 +1349,7 @@ function leanClaim(req, got, deps){
   if(typeof text !== "string" || text.length > RECORD_MAX) return no("too-big", {max: RECORD_MAX});
   if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
   if(!bothIn(row)) return no("claim-idle");
+  if(wordsOf(row) && row.ready !== true) return no("not-dealt");      /* a lobby that never came to its deal is `say`'s to judge: a half record would time a phone that has no game yet */
   if(recsOf(row)[seat]) return no("recorded");
   if(!halfOk(req.record, row, seat)) return no("bad-request");
   const cls = halvesOf(row).slice(), now = deps.now ? deps.now() : 0;
@@ -1377,6 +1468,7 @@ function opCall(req, got, deps){
   const {row, seat} = z, id = row.id, now = deps.now ? deps.now() : 0, t = judgeT(deps), c = Court.courtOf(row.court), foe = 1 - seat;
   if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
   if(!bothIn(row)) return no("uncommitted");
+  if(wordsOf(row) && row.ready !== true) return no("not-dealt");
   const gone = () => leanResult(id, row, got, deps, {winner: 1 - c.on, how: "forfeit", turns: Math.max(Court.turnsSeen(c), intIn(req.turn, 0, 100000) ? req.turn : 0)}, now, {checked: false, failed: []}, poke(0, 1));
   const say = (cc, extra) => ({...leanPub(row), ...Court.courtSays(cc, seat, now, t, intIn(req.have, 0, 20000) ? req.have : 0), ...(extra || {})});
   if(req.at === undefined) return Court.ranOut(c, now, t) ? gone() : {ok: true, version: got.version, ...say(c)};
@@ -1396,7 +1488,7 @@ function opCall(req, got, deps){
 }
 /* the settled game: the result recorded once (Elo), or no result (`disputed`) */
 function leanResult(id, row, got, deps, end, now, audit, pushed){
-  row.audit = audit;
+  row.audit = audit; if(row.pre) row.pre = {ws: [[], []]};      /* the words have done their work */
   if(!end){ row.disputed = true; return save(id, row, got.version, deps, pushed, [], {...pub(row, deps), ...leanPub(row)}); }
   if(typeof deps.record !== "function") throw new Error("a ranked table without a way to record its result");
   const owners = ownersOf(row);
@@ -1423,7 +1515,7 @@ function serve(req, deps){
   if(req.op === "recovery-redeem") return opRedeemCode(req, deps);
   if(req.op === "report") return opReport(req, deps);
   if(typeof req.table !== "string" || !ID_RE.test(req.table)) return no("bad-request");
-  const fn = req.op === "join" ? join : req.op === "frame" ? frame : req.op === "resync" ? resync : req.op === "claim" ? claim : req.op === "rematch" ? rematch : req.op === "commit" ? opCommit : req.op === "submit" ? opRecord : req.op === "call" ? opCall : null;
+  const fn = req.op === "join" ? join : req.op === "frame" ? frame : req.op === "resync" ? resync : req.op === "claim" ? claim : req.op === "rematch" ? rematch : req.op === "commit" ? opCommit : req.op === "sit" ? opSit : req.op === "say" ? opSay : req.op === "submit" ? opRecord : req.op === "call" ? opCall : null;
   if(!fn) return no("bad-request");
   return then(deps.store.get(req.table), got => {
     if(!got || !got.row || got.row.closed === true) return no("no-table");       /* a closed table (S4.4) is gone for both seats */

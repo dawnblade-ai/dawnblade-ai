@@ -35,7 +35,7 @@ function dlg(el){
 }
 /* A SCREEN THAT TAKES THE PLACE OF ANOTHER (J373): the button that was pressed is gone, and with it the place on the page. For a keyboard alone: going forward the new
    screen takes the focus, so Tab starts at its top; going back it returns to the button the player went in by, told by its data-b. A finger or a mouse never sees it.
-   `e` is every key pressed, before the page answers it (ui/app.js `holdFlow`; asked at that moment, for this file comes after the title); `off` says a match is on the table. */
+   `e` is every key pressed, before the page answers it (ui/fullscreen.js `holdFlow`; asked at that moment, for this file comes after the title); `off` says a match is on the table. */
 var way = [];
 function trail(e, off){
   var d = root.document, id = function(b){ return d.querySelector('.scr [data-b="' + b + '"]'); };

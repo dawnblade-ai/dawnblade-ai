@@ -158,6 +158,8 @@ that game is best (it carries the game's replay); a line number in chat works to
 
 - **Gem's sideboard plan: what was taken (2026-12-23)** — The game recommends **26 boards**, all equipment, only against Blaze and Iyslander, and only where the computer won more with them at both playing strengths. Left out: Gem's other picks.
   Some lost games when measured (Arakni and Dash in arcane gear against Iyslander), the rest were too close to call. The computer opponent does **not** sideboard yet. CEO default, you may overrule.
+- **Leaving a ranked game before the first card (v9.58)** — it counts from the moment both players sit down, so getting up at the throw is a loss and the other player wins. Two minutes of silence in the whole game lose it too; loading the page again or a short phone call does not. The game asks before it lets you leave. CEO default, you may overrule (the other choice: only from the first ban of the draft on, which lets a player who lost the coin toss look for a better one for free).
+
 - **The small-touches list: how four of them were read (2026-12-23)** — The title had no brass hairline, so one was added under the name. The glow on a newly playable card is **one brass pulse**, then the green frame stays: a gold frame that stays means "the Coach points here".
   Each card pulses **once a turn**, not every time the move returns to you. Chi has no counter of its own on the table (it pays in as resources), so the resource coins knock as they are spent.
 - **The card-name mockup: what was taken and what was not (2026-12-23)** — Taken: the serif names and types, the lit frame on a playable card, the plainer "Next:" line, the brass rims.

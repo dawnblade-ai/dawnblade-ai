@@ -4,7 +4,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const T = require("../ui/table.js");
-const App = require("../ui/app.js"), TS = require("../ui/tablescreen.js");
+const App = require("../ui/app.js"), TS = require("../ui/tablescreen.js"), Full = require("../ui/fullscreen.js");
 const Layout = require("../ui/layout.js");
 const Dir = require("../ui/director.js");
 
@@ -254,7 +254,7 @@ test("history: on a flow screen a back gesture presses the screen's Back button;
   const f = fakeRoot(), F = {held: false, skip: 0, screen: () => scr}, pressed = [];
   let scr = "f1", back = {disabled: false, click(){ pressed.push(scr); scr = scr === "f3" ? "f2" : "f1"; }};
   Object.assign(f.root, {setTimeout: (g, ms) => setTimeout(g, ms), document: {querySelector: q => q === '.scr [aria-label="Back"]' ? back : null}});
-  const h = App.holdFlow(f.root, F);
+  const h = Full.holdFlow(f.root, F);
   h.sync(); assert.strictEqual(f.stack.length, 1, "the title holds nothing");
   scr = "f2"; h.sync(); scr = "f3"; h.sync();
   assert.strictEqual(f.stack.length, 2, "one entry for the whole flow, not one per screen");
@@ -271,7 +271,7 @@ test("history: on a flow screen a back gesture presses the screen's Back button;
   assert.strictEqual(scr, "f3"); assert.strictEqual(f.H.state.dawn, "flow");
   scr = "f1"; h.sync(); await tick();
   assert.strictEqual(f.H.state.dawn, "arrival", "back on the title, the held entry is let go");
-  assert.doesNotThrow(() => App.holdFlow({}, F).sync());
+  assert.doesNotThrow(() => Full.holdFlow({}, F).sync());
   h.off();
 });
 

@@ -19,6 +19,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory();
 else root.DawnUILine=factory();
@@ -60,12 +61,13 @@ x.fault((e&&e.message)||"Could not reach the other phone.");return null;
 }
 }
 
-const secrets=()=>{const{lob,seat}=x.at();return x.pair?x.pair.keys()||x.pair.keys(L.lineKeys(lob,seat)):L.lineKeys(lob,seat);};
+const secrets=()=>{const{lob,seat,srv}=x.at();if(srv&&srv.line()&&env.DawnParley)return env.DawnParley.lineKeys(srv.line(),seat);
+return x.pair?x.pair.keys()||x.pair.keys(L.lineKeys(lob,seat)):L.lineKeys(lob,seat);};
 const back=()=> env.DawnRoom.open(opts({host:x.at().host,token,keep:secrets(),onStatus:x.onLink}));
 
 async function seat(common){
 for(let i=0;;i++){
-try{const srv=await env.DawnServerTable.reclaim({...common,keep:chairs,lean:true});return{srv,said:await srv.call({have:o.resume.net.log.length})};}
+try{const srv=await env.DawnServerTable.reclaim({...common,keep:chairs,lean:true});return{srv,said:await(o.resume.pre?srv.say({have:[0,1].map(i=> o.resume.pre.words[i===o.resume.seat?"own":"his"].length)}):srv.call({have:o.resume.net.log.length}))};}
 catch(e){if(x.at().dead||(e&&e.why&&e.why !=="unavailable")||i + 1 >=T.reach)throw e;await nap(T.dial);}
 }
 }
@@ -79,13 +81,13 @@ if(over||(!ranked&&g&&g.over))F.clear(env,ranked);else keep(sess.kept());
 function done(){if(!ranked||over)return;over=true;if(keep&&stuck !=="elsewhere")F.clear(env,true);}
 const head=()=>({code:ranked?x.at().srv.code:o.code,seat:x.at().seat,hero:o.hero,mate:o.mate||null,wire:env.DawnWire.WIRE_V,token,own});
 function between(){const{lob}=x.at();if(F&&x.pair&&stuck !=="elsewhere")F.between(env,{...head(),rules:lob?lob.rules:o.rules,pair:x.pair.state()});}
-function early(){const{ch,lob,seat}=x.at();if(!x.pair.keys())x.pair.keys(L.draftKeys(lob,seat));else if(x.pair.tag())return listen();if(ch&&ch.hold)ch.hold(x.pair.keys());listen();}
-const draft=pre=>{const{lob,key}=x.at();if(F&&stuck !=="elsewhere")F.early(env,{...head(),rules:lob.rules,key,pair:x.pair.state(),pre});};
+function early(){const{ch,lob,seat}=x.at();if(ranked){if(ch&&ch.hold)ch.hold(secrets());return listen();}if(!x.pair.keys())x.pair.keys(L.draftKeys(lob,seat));else if(x.pair.tag())return listen();if(ch&&ch.hold)ch.hold(x.pair.keys());listen();}
+const draft=pre=>{const{lob,key}=x.at();if(F&&stuck !=="elsewhere")F.early(env,{...head(),rules:lob.rules,key,...(ranked?{srv:chair}:{pair:x.pair.state()}),pre});};
 const drop=()=>{if(F&&stuck !=="elsewhere")F.clear(env,ranked);};
 let heldOn=false;
 function hold(){
-const{ch,lob,seat,deckSeed,key}=x.at(),had=x.pair&&x.pair.keys(),k=secrets();
-if(F)keep=F.keeper(env,{...head(),deckSeed,key,lob:{...lob,deckRs:lob.deckRs?[null,null]:lob.deckRs},...(ranked?{srv:chair}:{}),...(x.pair?{pair:x.pair.state(),said:x.said()}:{})});
+const{ch,lob,seat,deckSeed,key}=x.at(),had=x.pair?x.pair.keys():x.at().held,k=secrets();
+if(F)keep=F.keeper(env,{...head(),deckSeed,key,lob:{...lob,deckRs:lob.deckRs?[null,null]:lob.deckRs},...(ranked?{srv:chair,words:x.words()}:{}),...(x.pair?{pair:x.pair.state(),said:x.said()}:{})});
 save();
 if(ch&&ch.hold&&!had)ch.hold(k);
 listen();
@@ -115,7 +117,7 @@ if(!sess||dead||s !=="connected")return;
 odd=0;
 
 if(!host)sess.join();
-if(shown)try{x.post("lobby",L.deckReveal(seat,deckSeed));}catch(e){}
+if(shown)try{if(x.again)x.again();else x.post("lobby",L.deckReveal(seat,deckSeed));}catch(e){}
 }
 function heard(e){
 if(e.t==="refused-by-host"||e.t==="refused-peer"){if(ranked)odd=odd||Date.now();else stuck="old";}
