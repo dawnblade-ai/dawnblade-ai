@@ -1,0 +1,45 @@
+# THE RELICS — how the classic board leaves (PART 12, L3)
+
+Written 2026-12-29 NZ at v9.62. The user (2026-12-28): "Remove old relics of the past." Nothing below is deleted before its step.
+
+`index.html` (791 KB) is the classic board. No player opens it on purpose: a plain visit is sent to `play.html`.
+It is still **the source of truth for the release** and **part of the ship gate**, so it cannot simply be removed.
+
+## What still needs it (measured)
+
+| # | who | what it reads |
+|---|---|---|
+| a | `tools/ui-data.js` → `ui/data.js`, `sw.js` | the data `<script>`: `APP_VER`, `DATA_VER`, `CDN`, `SERVER_TABLE`, `PUB`, `HEROES`, `DECKS` |
+| b | `tools/supabase-bundle.js`, `test/helpers/isolate.js` | that data script **and** the page's `engine/`+`data/` tag list |
+| c | `tools/livecheck.js` | its two-phone check **plays the classic board** (`?ui=classic`) |
+| d | `.github/workflows/ci.yml` | Babel compile; `APP_VER` and every script tag, on the live site |
+| e | `.github/workflows/playtest.yml` | **runs only when `index.html` changes** (`paths:`), and reads `APP_VER` from it |
+| f | drills | with the babel blocks cut out: **255 tests fail in 116 files** (6027 run) |
+| g | tools | `trainchaos`, `promptsweep --trainer`, `serverpage`, `twophone`, `tapsweep` and other drives that open it |
+
+Re-measure (f): cut every `<script type="text/babel">…</script>` out of `index.html` in a scratch worktree, `npm test`.
+A test that fails there is not yet known to be a relic: it may guard a rule the table follows too.
+
+## What would be lost
+
+- The trainer against the Dummy (already gone from `play.html`; RULING, user, 2026-12-12).
+- **Table Talk** (`?talk=1`, `docs/TABLE-TALK.md`): only the classic page has it. CEO default, user may overrule: it goes. Git keeps it.
+- The `?drill=1` door and the classic lobby screens (`play.html` has its own).
+- A second, independent reader of the rules: the trainer has found faults the table had. `engine/actions.js` is not affected.
+
+Kept: every file in `engine/` that `play.html` loads (`advisor.js`, `rps.js`, `view.js` among them), saved games
+(both pages use the same `dawnblade.` keys), and old links (R5 forwards them).
+
+## The steps, in order (each is one thread; each ships alone)
+
+| step | what | model | done when |
+|---|---|---|---|
+| R1 | this paper; `GEMMY.md` to `docs/archive/` | any | ✅ 2026-12-29 |
+| R2 | the data script becomes its own file, `data/site.js`, loaded by both pages; `ui/data.js` and its generator go (the `sw.js` stamp stays) | opus · high | rows a, b, d, e read the new file or `play.html`; `playtest.yml` fires on it; server function redeployed |
+| R3 | `livecheck` plays its two-phone check on `play.html` | opus · high | green against live, and sabotaged once |
+| R4a | sort the 116 files: (1) guards only the classic board → delete, with the reason; (2) guards a rule read through classic source → retarget onto `judge`/`effects` and see it fail; (3) a census that also scans `index.html` → drop that file from its list | opus · medium | a table of all 116 in this file, the (1) and (3) rows done |
+| R4b | the (2) rows | opus · high | cutting the babel blocks fails only drills R5 deletes |
+| R5 | `index.html` becomes the small redirect (`tools/site.js` `INDEX`, plus the link card and icons: `test/ui-front.test.js`); the classic tools, `UI-GUIDE.md` and Babel/React go; `CLAUDE.md` is rewritten under 16 KB | opus · high | every old query lands on `play.html`; `?join=` still opens a table |
+| R6 | superseded docs (`ROADMAP-MULTIPLAYER.md`, `DESKTOP-TASKS.md`) to `docs/archive/`, pointers fixed | sonnet · medium | no comment or drill names a missing file |
+
+R3 can run before R2. Nothing may delete from `index.html` until R2, R3 and R4 are done.
