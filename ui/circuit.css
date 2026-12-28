@@ -223,16 +223,10 @@ html[data-band=compact] .stage.fl .c8 .stack.two .only-c{display:flex!important}
 html[data-band=compact] .stage.fl .c8 .vsm{top:30px;margin-top:-20px}
 /* J379, J382: a 320 x 568 phone is as short as a compact one, but by its shape it is not called so: the last row stood under the bar */
 @media (max-width:340px) and (max-height:620px){
-.stage.fl .c6 .k1{height:126px}.stage.fl .c6 .k1 .ft{display:none}.stage.fl .c6 .k2{height:122px}.stage.fl .c6 .k3{height:80px}.stage.fl .c6 .k3 .nn{font-size:34px;line-height:34px}.stage.fl .c6 .tilerow .tilel{height:48px}
+.stage.fl .c6 .k1{height:148px}.stage.fl .c6 .k2{height:122px}.stage.fl .c6 .k3{height:80px}.stage.fl .c6 .k3 .nn{font-size:34px;line-height:34px}.stage.fl .c6 .tilerow .tilel{height:48px}
 .stage.fl .c6 .k1 .row+.row{margin-top:8px!important}
 .stage.fl .c8 .faces{height:112px}.stage.fl .c8 .vsm{top:30px;margin-top:-20px}.stage.fl .c8 .stack.two .faces{display:none}.stage.fl .c8 .stack.two .only-c{display:flex!important}
 }
-html[data-band=compact] .stage.fl .f2 .mode{min-height:70px;gap:10px}
-html[data-band=compact] .stage.fl .f2 .pic{width:52px;height:52px}
-html[data-band=compact] .stage.fl .f2 .pic svg{width:36px;height:36px}
-html[data-band=compact] .stage.fl .f2 .mode p{display:none}
-html[data-band=compact] .stage.fl .f2 .mode h3{font-size:20px}
-html[data-band=compact] .stage.fl .f2 .modes{top:76px;bottom:56px;gap:6px}
 /* ---- hooks into the flow screens (not in a mockup: SCREENS-CIRCUIT §0) ---- */
 .stage.fl .f3 .tile .mp{position:absolute;top:7px;right:8px;display:flex;gap:3px;z-index:2}
 .stage.fl .f3 .tile .mp .pip{stroke-width:2.4}

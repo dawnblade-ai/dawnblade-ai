@@ -24,7 +24,7 @@ test("a color is one of the set, kept, and drawn by tokens.css; the first of eac
   assert.ok(row("you=jade").includes("--you:" + top("you"))); assert.ok(row("sky=slate").includes("--mat-1:" + top("mat-1")));
   assert.equal(C.set("sky", "wine", e), true); assert.equal(C.get("sky", e), "wine"); assert.equal(C.set("sky", "pink", e), false);
   e.m["dawnui.you"] = "<b>"; assert.equal(C.get("you", e), "jade");
-  const seen = []; for(let i = 0; i < 5; i++) seen.push(C.next("sky", e)); assert.deepEqual(seen, ["moss", "ash", "slate", "night", "wine"]);
+  const seen = []; for(let i = 0; i < 5; i++) seen.push(C.turn("sky", e)); assert.deepEqual(seen, ["moss", "ash", "slate", "night", "wine"]);
 });
 test("dark words stay readable on every seat color, and light ones on every table", () => {
   const lum = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((a, c, i) => a + c * [.2126, .7152, .0722][i], 0);
@@ -36,7 +36,7 @@ test("the last color is found: it opens with a win as Dorinthea and not before",
   const e = phone(), won = {id: "a", at: 1, me: "dorinthea", foe: "kayo", result: "w", kind: "camp", first: true};
   assert.equal(C.set("you", "dawn", e), false); assert.equal(C.get("you", e), "jade");
   const s = Circuit.empty(); e.DawnUICircuitView = {store: () => s};
-  s.games.push({...won, result: "l"}); assert.equal(C.open("dawn", e), false); s.games.push({...won, me: "kayo"}); assert.equal(C.open("dawn", e), false);
+  s.games.push({...won, result: "l"}); assert.equal(C.opened("dawn", e), false); s.games.push({...won, me: "kayo"}); assert.equal(C.opened("dawn", e), false);
   s.games.push(won); assert.equal(C.set("you", "dawn", e), true); assert.equal(C.get("you", e), "dawn");
   e.DawnUICircuitView = {store: () => Circuit.empty()}; assert.equal(C.get("you", e), "jade", "another record on this phone has not found it");
 });

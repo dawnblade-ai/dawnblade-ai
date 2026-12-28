@@ -6,6 +6,7 @@
 - **Shorter menus.** A row is its name. What is set once (Quick pay, the practice clock, the tutorial's tips) moved into Fine-tune.
 - **Gone:** the "How do you want to play?" page, "What is Dawnblade?", and the player ID on the title. Your ID and your backup are behind your name.
 - Fixed: on a first visit the keyboard could lose its place after "What is this?" (J393).
+- On the narrowest phones a long name no longer touches the life total (J395), and The Circuit says when today's game changes (J396). Both found by Gemini.
 
 ## v9.59 — One draft, one window
 

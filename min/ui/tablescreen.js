@@ -190,7 +190,7 @@ const linkBad=srvLive&&!linkGone&&(link==="reconnecting"||link==="unavailable");
 
 const kind=K.rematchKind(s);
 const rematch=()=>{
-if(kind==="local"){try{const next=s.rematch();exit({screen:"f4",pre:next,kind:"ai",hero:s.pick.hero,foe:s.pick.foe,ctx:ctx&&(ctx.kind==="camp"||ctx.kind==="tutorial")?ctx:null,fixedFoe:null});}catch(e){exit({screen:"f2"});}return;}
+if(kind==="local"){try{const next=s.rematch();exit({screen:"f4",pre:next,kind:"ai",hero:s.pick.hero,foe:s.pick.foe,ctx:ctx&&(ctx.kind==="camp"||ctx.kind==="tutorial")?ctx:null,fixedFoe:null});}catch(e){exit({screen:"f1"});}return;}
 if(kind==="none"||(kind==="pair"&&s.pair().gone()))return exit({screen:"doors"});
 if(kind==="pair")return s.pair().ask(true);
 setAsking(true);

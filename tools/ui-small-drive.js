@@ -15,12 +15,19 @@ const SIZES = ["320x568", "360x640", "375x548", "375x667", "393x852", "430x932"]
 const ROWS = () => {
   const bar = Math.min(...[...document.querySelectorAll(".hub,.cx-back")].map(e => e.getBoundingClientRect()).filter(r => r.height).map(r => r.top));
   const rows = [...document.querySelector(".col6,.stack").children].map(e => [e.dataset.b || e.className || "text", Math.round(e.getBoundingClientRect().bottom)]);
+  const left = document.querySelector('[data-b="resets"]');   /* J396: the time left is on the page wherever the page is */
+  if(left && !left.getBoundingClientRect().height) return ["the time left is not shown"];
   return rows.length < 3 ? ["only " + rows.length + " rows"] : rows.filter(r => r[1] > bar).map(r => `${r[0]} ends at ${r[1]}, the bar starts at ${bar}`); };
 const NAMES = () => [...document.querySelectorAll('[data-b="sel-rec"] .lab,[data-b="vs"] .nm b,[data-b="vs"] .nm small')].filter(e => e.scrollWidth > e.clientWidth + 1)
   .map(e => `"${e.innerText.replace(/\s+/g, " ")}" is ${e.scrollWidth} px in ${e.clientWidth}`);
 const HEAD = () => { const bad = [], at = e => e.getBoundingClientRect(), m = at(document.querySelector('[data-b="medal"]')), mid = (m.left + m.right) / 2;
   if(Math.abs(mid - innerWidth / 2) > 1.5) bad.push(`the turn medal stands at ${mid}, the middle is ${innerWidth / 2}`);
   for(const e of document.querySelectorAll('[data-b="bout"] .por,[data-b="opp-hn"],[data-b="bout"] .nm')){ const r = at(e); if(r.left < 0 || r.right > innerWidth) bad.push(`${e.dataset.b || e.className} is ${r.left} to ${r.right}`); }
+  /* J395: the numeral and the name beside it, by their ink and not their boxes */
+  const ink = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  for(const side of document.querySelectorAll('[data-b="bout"] .side')){ const n = side.querySelector(".nm"), l = side.querySelector(".life"), p = side.querySelector(".por"); if(!n || !l || !p) { bad.push("a side without its name, life or portrait"); continue; }
+    const a = ink(n), b = ink(l), c = at(p), gap = Math.max(b.left - a.right, a.left - b.right), gp = Math.max(c.left - a.right, a.left - c.right);
+    if(gap < 3) bad.push(`"${n.innerText}" stands ${gap.toFixed(1)} px from the life`); if(gp < 1) bad.push(`"${n.innerText}" stands ${gp.toFixed(1)} px from the portrait`); }
   return bad; };
 (async () => {
   const pw = require("playwright"), engines = arg("--engine") ? [arg("--engine")] : ["chromium", "webkit"], url = pathToFileURL(D.PLAY).href;

@@ -37,9 +37,13 @@ async function size(browser, vp){
   /* judged at rest: WebKit here draws a blurred sheet in software and starts its slide late (the menu's too, 0.4 s), so a look is repeated until it is clean, for 8 s at most */
   const look = async (qs, m) => { let o; for(let i = 0; i < 40; i++){ o = await page.evaluate(LOOK, qs); if(!o.length) break; await page.waitForTimeout(200); } ok(!o.length, m, o.join("; ")); };
   try {
+    /* the opening goes on by itself every 4.6 s: watched once, then held still (reduced motion) while its five moments are measured */
     await see("story"); ok(await page.$(b_("title")), "the title waits under the opening");
+    await page.waitForFunction(() => +document.querySelector('[data-b="story"]').dataset.at > 0); ok(true, "the opening goes on by itself");
+    await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto(URL0); await see("story");
     for(let i = 0; i < 5; i++){ await page.waitForFunction(i => document.querySelector('[data-b="story"]').dataset.at === String(i), i); await look([".story .lab", ".story h2", ".story p", ".story .dots", i < 4 ? b_("story-skip") : b_("story-enter")], "the opening, moment " + (i + 1)); if(i < 4) await page.locator(".story .say h2").click(); }
     ok(/not affiliated with or endorsed by Legend Story Studios/.test(await text(".story small")), "it ends on whose game this is");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await tap("story-enter"); ok(!(await page.$(b_("story"))), "Enter opens the title");
     await page.goto(URL0); await see("title"); await page.waitForTimeout(600); ok(!(await page.$(b_("story"))) || engine === "chromium" && !(await page.evaluate(() => localStorage.getItem("dawnui.story"))), "a second visit goes straight in");
     if(await page.$(b_("story"))) await page.keyboard.press("Escape");

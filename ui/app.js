@@ -509,7 +509,7 @@ function App(){
           nav({screen: "table", session: sess, query: null, ctx: saved.ctx || null, hero: saved.rec.hero, foe: saved.rec.foe, game: s.game + 1}); }
         catch(e){ S.clearSave(root); fail("Your saved game could not be picked up again: " + String(e && e.message || e) + ". It has been cleared."); }
       })} : null;
-      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => mate ? backTo(mate) : rejoin(back))} onCircuit=${() => go("c6")} onTrain=${tutorial} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("doors")} mine=${s.park && !s.park.missed ? s.park.kind === "online" ? "Your search" : "Your open table" : null} onMine=${() => unpark()} onHero=${() => single("hero")} onRules=${() => nav({rules: true})} onStory=${() => nav({story: true})} onSun=${() => { root.DawnUIPaint.next("sky"); }}
+      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => mate ? backTo(mate) : rejoin(back))} onCircuit=${() => go("c6")} onTrain=${tutorial} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("doors")} mine=${s.park && !s.park.missed ? s.park.kind === "online" ? "Your search" : "Your open table" : null} onMine=${() => unpark()} onHero=${() => single("hero")} onRules=${() => nav({rules: true})} onStory=${() => nav({story: true})} onSun=${() => { root.DawnUIPaint.turn("sky"); }}
         onGear=${() => nav({menu: true})} onFull=${() => nav({menu: "full"})}/>`; }
   }
   if(/^(table|replay)$/.test(s.screen) && !waits) return [body, bell ? html`<div class="stage fl ov" data-b="bell-over"><${K.Sprite}/>${bell}</div>` : null];

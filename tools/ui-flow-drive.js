@@ -66,7 +66,7 @@ const { webkitBinary, launch } = D;
 /* the mockups play Iyslander against Viserai: the app's "last choices" are the same */
 const INIT = () => { try { if(!localStorage.getItem("dawnblade.crescendo.last")) localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: "iyslander", foe: "viserai" })); } catch(e){} };
 const ART = process.argv.includes("--art");   /* --shots DIR --art: the real card faces in the shots */
-const openPage = (pw, browser, engine, vp, url, errors) => D.openPage(pw, browser, engine, vp, url, errors, ART, INIT);
+const openPage = (pw, browser, engine, vp, url, errors, more) => D.openPage(pw, browser, engine, vp, url, errors, ART, more ? `${more};(${INIT})();` : INIT);
 const settle = (page, ms) => page.evaluate(async ms => {
   await document.fonts.ready;
   await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
@@ -167,7 +167,7 @@ async function boxesFor(pw, browser, engine, vp, S_, o){
 const FLOW_URLS = ["?screen=f1", "?screen=f3", "?screen=f3&peek=iyslander", "?screen=f4", "?screen=f9&v=server", "?screen=f9&v=fail"];
 const CONTROLS = () => [...document.querySelectorAll("button, a[href], [data-tap]")].filter(e => !e.disabled && e.getAttribute("aria-disabled") !== "true" && !e.closest(".fl-sprite") && e.getClientRects().length && getComputedStyle(e).pointerEvents !== "none")
   .map(e => e.getAttribute("data-b") || e.textContent.trim().slice(0, 20));
-const SIG = () => location.href + "|" + document.getElementById("app").innerHTML.length + "|" + document.querySelectorAll("#app *").length;
+const SIG = () => location.href + "|" + JSON.stringify(document.documentElement.dataset) + "|" + document.getElementById("app").innerHTML.length + "|" + document.querySelectorAll("#app *").length;
 async function deadTaps(pw, browser, engine, vp){
   const bad = [], errors = []; let n = 0;
   for(const q of FLOW_URLS){
@@ -628,7 +628,7 @@ async function singleHeroJourney(pw, browser, engine, vp, o){
 }
 async function tutorialJourney(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [], HERO = process.env.TUT_HERO || "viserai";   /* TUT_HERO=<key>: the primer of another hero (T4a) */
-  const a = await openPage(pw, browser, engine, vp, PLAY + "?pace=0", errors, false, `localStorage.getItem("dawnblade.crescendo.last") || localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: ${JSON.stringify(HERO)}, foe: "bravo" }))`), page = a.page;
+  const a = await openPage(pw, browser, engine, vp, PLAY + "?pace=0", errors, `localStorage.getItem("dawnblade.crescendo.last") || localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: ${JSON.stringify(HERO)}, foe: "bravo" }))`), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   const pickIfAsked = async () => { if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); await settle(page, 400); } };
   const tipBoxes = r => r.boxes.forEach(b => { if(b.top < 0 || b.bottom > b.H || b.left < 0 || b.right > b.W) bad.push("the " + b.key + " tip leaves the screen " + JSON.stringify(b));
