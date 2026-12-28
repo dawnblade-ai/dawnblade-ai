@@ -38,7 +38,8 @@ A sheet over F4's resting table, after the coin and before the deal is shown (th
 
 One button, **Start** (in the thumb zone, the channel like every confirm). The primer shows once per hero (`dawnui.tut.<hero>`);
 a repeat tutorial opens on the table, the primer one tap away in the menu ("The plan").
-First line of every primer (the IDEAS line): **"Your opponent plays this same deck, and plays it well."**, because the foe is your mirror (v9.20: "It knows your deck" never said who "it" was).
+**The first primer of all** (v9.63, `ui/tips.js` `firstEver`: no first tip read yet) says how you win and that the foe is your mirror, and holds the plan back: a stranger has not seen a card yet.
+First line of every other primer (the IDEAS line): **"Your opponent plays this same deck, and plays it well."**, because the foe is your mirror (v9.20: "It knows your deck" never said who "it" was).
 
 ## 3. First-time tips (one per mechanic, the first time it happens)
 

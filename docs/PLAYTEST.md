@@ -79,7 +79,8 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
-**Less is more (v9.60 to v9.62): words were cut on purpose**
+**Less is more (v9.60 to v9.63): words were cut on purpose**
+- (v9.63) On a phone with no finished game the hero select shows no matchup count and no First / Second record; the very first tutorial shows how you win and no strategy; "Who's playing?" on the way to a table asks only the name (the ID and the backup open from the name on the title). "Random" picks a matchup you have not won.
 - The `?` among Settings' colors is one you find by playing. It says no more on purpose.
 - The chain's numbered dots carry no word, and screens carry no line saying what to tap when the buttons are named. File it only if you could not tell what a thing does after touching it.
 - An unplayed hero in The Circuit shows no record, and a card in Look back shows its sentence only after its row is tapped.
