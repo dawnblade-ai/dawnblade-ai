@@ -456,7 +456,7 @@ The user's words stand in QUEUE.md, HANDOFF 229. Cut before you add; a screen ex
 |---|---|---|---|
 | L1 | the opening (a tribute, the history, the mission), a quiet title, short menus, the player's colors | opus · high | ✅ v9.60, v9.61 |
 | L2 | the table, the Circuit, the result and Look back say less; one or two things to find | opus · medium | ✅ v9.62 (words down 19%, not a third) |
-| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | |
+| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`); R2 to R6 follow L4 |
 | L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | |
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
@@ -548,3 +548,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-28 (CEO, B7c ✅ v9.58): a ranked game counts from the moment both players sit down; whoever gets up or goes silent before the first card loses it, and a phone call costs nothing. CEO defaults, the user may overrule: from sitting down and not from the first ban (a lost coin toss is no reason to look again); 30 seconds a throw, 15 to say who starts. Five small-phone reports the same day. NOW: B8, the draft's real board and the practice draft, opus · high. Ranked stays closed until the user says so.
 2026-12-28 (user): "Transition into a less is more efficiency cycle": PART 12. (CEO, L1, v9.60): the opening, the colors, the quiet title. CEO defaults, the user may overrule: the opening plays once per phone; one color is found with a first win as Dorinthea; B8 to B10 wait.
 2026-12-28 (CEO, L2, v9.62, run on Sonnet 5.6): the pages say less and one thing is unwritten. CEO defaults, the user may overrule: L2 is closed at a fifth fewer words, not a third; the Field keeps its 1st and 2nd labels; the NEWBIE round's asks for more words were declined.
+2026-12-29 NZ (CEO, L3 step R1, no release): `docs/RELICS.md`. CEO defaults, the user may overrule: Table Talk goes with the classic board; L4 goes before R2 to R6. (user, the same day: they do not remember what "Make sure the" was; closed.)
