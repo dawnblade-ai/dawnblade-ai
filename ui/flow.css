@@ -103,7 +103,7 @@
 .stage.fl .f1 .sun{position:absolute;right:26px;top:calc(52px + var(--wm)*.86 - 34px);width:96px;height:96px;border-radius:50%;background:var(--sun);box-shadow:0 0 40px rgba(var(--dawn),.55)}
 /* THE TWO THINGS TO FIND (v9.60): the sun drawn behind the name has its button in front of it; the sword's is its hilt and the first half of the blade */
 .stage.fl .f1 .bg.hot{pointer-events:none}
-.stage.fl .f1 .bg.hot::before{display:none}
+.stage.fl .f1 .bg.hot::before{display:none;animation:none}
 .stage.fl .f1 button.sun{pointer-events:auto;background:none;box-shadow:none}
 .stage.fl .f1 .sword{position:absolute;left:0;top:calc(var(--wm)*.86 - 9px);width:calc(var(--wm)*1.5);height:44px}
 .stage.fl .f1 .rays{position:absolute;right:-96px;top:64px;width:420px;height:420px;opacity:.5}
