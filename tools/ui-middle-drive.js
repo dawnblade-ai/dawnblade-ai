@@ -46,6 +46,14 @@ async function main(){
         boxes.forEach(x => { if(x.n === "the number"){ x.t += 5; x.b -= 5; } });
         boxes.forEach((x, i) => boxes.slice(i + 1).forEach((y, j) => { if(i >= N) return; const w = Math.min(x.r, y.r) - Math.max(x.l, y.l), h = Math.min(x.b, y.b) - Math.max(x.t, y.t); if(w > 1.5 && h > 1.5) out.push(x.n + " and " + y.n + " overlap by " + Math.round(w) + "x" + Math.round(h)); }));
         boxes.slice(0, N).forEach(x => { if(x.r > C.right - 4 || x.l < C.left + 4) out.push(x.n + " touches the edge"); });
+        /* a chain of six, drawn for a moment: on the left it shows the newest three and stays off the attack */
+        const cr = q(".crail"), row = q(".crail .row"), at = q('[data-b="attack-card"]');
+        if(cr && at && shown(cr) && innerWidth <= 480 && getComputedStyle(cr).alignItems === "flex-start"){
+          const lk = row.querySelectorAll(".lk"), more = []; for(let n = lk.length; n < 6; n++) for(const k of ["ln", "lk opp"]){ const e = document.createElement("i"); e.className = k; if(k !== "ln") e.textContent = n + 1; row.append(e); more.push(e); }
+          const all = [...row.querySelectorAll(".lk")]; all.slice(0, -3).forEach(e => e.classList.add("old"));   /* as ui/model.js marks them (test/ui-table.test.js) */
+          const seen = [...row.querySelectorAll(".lk")].filter(e => e.getClientRects().length), last = seen.length && seen[seen.length - 1].getBoundingClientRect().right, x = at.getBoundingClientRect().left;
+          if(seen.length !== 3 || last > x + 1.5) out.push("a chain of six shows " + seen.length + " links and ends at " + Math.round(last) + ", the attack starts at " + Math.round(x));
+          more.forEach(e => e.remove()); lk.forEach((e, i) => e.classList.toggle("old", i < lk.length - 3)); }
         const card = q('[data-b="attack-card"]'), want = g.pend && g.pend.card && g.pend.card.name, got = card && ((card.querySelector("img") || {}).alt || card.textContent);
         if(card && want && !(got || "").includes(want)) out.push("the attack is " + want + ", the table shows " + got);
         return {h: C.height, out, step: g.step, wall: c.querySelectorAll('[data-b^="blocker"]').length, n: boxes.length}; });
@@ -60,6 +68,6 @@ async function main(){
     } catch(e){ bad.push(G.id + ": " + String(e && e.message || e).split("\n")[0]); }
     await p.context().close();
   }
-  errors.forEach(e => bad.push(e)); await b.close(); if(H > 700 && low > 137) bad.push("the middle was never short: " + low);
+  errors.forEach(e => bad.push(e)); await b.close(); if(ENG === "chromium" && H > 700 && low > 137) bad.push("the middle was never short: " + low);
   console.log((bad.length ? "FAIL " : "ok   ") + ENG + " " + W + "x" + H + ": " + stops + " stops, the middle as low as " + Math.round(low) + " px"); [...new Set(bad)].forEach(m => console.log("  !! " + m)); process.exit(bad.length ? 1 : 0);
 }

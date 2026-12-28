@@ -297,7 +297,7 @@ function model(v, ctx){
     const shut = v.step === "close" || ctx.holder == null;
     if(items.length >= 2){
       const n = items.length, top = (v.stack || []).length && items[n - 1].layer ? n : null;
-      crail = {items: items.map((x, i) => ({...x, n: i + 1, isNew: i === n - 1})), more: Math.max(0, n - 10),
+      crail = {items: items.map((x, i) => ({...x, n: i + 1, isNew: i === n - 1, old: i < n - 3})), more: Math.max(0, n - 10),
         note: shut ? null : top ? top + " resolves first" : n + " links",
         brk: shut ? "Chain closes: " + items.map((x, i) => i + 1).reverse().join(", ").replace(/, (\d+)$/, ", then $1") : null};
     }

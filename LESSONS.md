@@ -15892,3 +15892,9 @@ phone's story and must wait as long as an honest sleeper could need.
 - **Four cores hold one test suite and one lane of drives.** At a load of 40 half the drives fail by timeout and none of it is news.
 - **Never WRITE localStorage in an init script on a `file://` page** (`tools/ui-drive.js` `openPage`): headless Chromium then loses the page's whole storage at the next reload, 5 to 7 times in 12, on v9.59 as on v9.60; without the write 0 of 24, over http 0 of 24. The drive answers `getItem` instead. The old `rejoin` flake is very likely the same: `tools/ui-flow-drive.js`'s `INIT` writes the last hero that way.
 - **A red drive is compared, not explained:** the same drive on the last release, under the same load, a few runs each. The learn drive was as red on v9.59; full screen was not, and that led to the helper.
+
+## v9.61: the chain and the short middle (J397, the user's report; `ui/table.css`, `ui/model.js`, `tools/ui-middle-drive.js`)
+
+- **"Still" means look at the neighbours too.** The first fix cleared "Hit for" in a short middle; run in WebKit, where the middle is taller, the same game showed the chain on the attacking card as soon as "Any blocks?" stood.
+- **WebKit does not count `:nth-last-of-type` again for links that were already there** when one is added after them, and a connector that is an `<i>` too is counted as well. What is old is said by the model (`old` on a chain item), never by a selector.
+- **Two threads at one table:** the fix lay finished on another branch while v9.60 was gated, and went out one release late. Read the inbox again just before the push, `seen` ones of the last hour too.

@@ -465,7 +465,8 @@ html[data-band="compact"] .centre .hit .n.nohit{font-size:22px}
 .crail{position:absolute;right:var(--gut);top:5px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;z-index:5;pointer-events:none}
 .crail .row{display:flex;align-items:center;height:18px}
 .crail.l{right:auto;left:var(--gut);align-items:flex-start}
-.crail.ga .tit{display:none}   /* a long chain under a GO AGAIN tag: the title gives way so the links clear the tag */
+.crail.ga .tit{display:none}
+@media (max-width:480px){.crail.l :is(.tit,.nx,.cnt,.ln,.old){display:none}.crail.l .row{gap:3px}}
 .crail .tit{font:var(--t-label);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-right:6px}
 .crail .cnt{font:800 11px/1 var(--f-display);color:var(--ink-1);margin-right:5px}
 .crail .lk{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 var(--f-display);font-style:normal;color:#0A0E10;background:var(--brass);box-shadow:0 0 0 2px rgba(0,0,0,.5);flex:none}
@@ -530,7 +531,7 @@ html[data-band="compact"] .lastact .lp{height:64px;width:46px}
   .centre .ask{top:-6px}
   .centre .hit .eq.z,.saybox:has(.eq:not(.z)) .ask,.centre .ask~.hit:not(:has(.eq:not(.z))) .lab{display:none}
   .centre .crail{right:auto;left:var(--gut);top:27px;align-items:flex-start}   /* J397: left, under the step, the newest three */
-  .centre .crail :is(.tit,.nx,.cnt,.ln,.lk:nth-last-of-type(n+4)){display:none}
+  .centre .crail :is(.tit,.nx,.cnt,.ln,.old){display:none}
   .centre .crail .row{gap:3px}
 }
 .lastbox>.lastact{pointer-events:auto}

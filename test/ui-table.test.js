@@ -585,6 +585,7 @@ test("T12: the chain rail counts the chain and the stack; the band points at the
       assert.ok(want >= 2, "a rail of one");
       m.crail.items.forEach((x, k) => assert.strictEqual(x.n, k + 1));
       assert.strictEqual(m.crail.items.filter(x => x.isNew).length, 1);
+      assert.deepStrictEqual(m.crail.items.filter(x => !x.old).map(x => x.n), m.crail.items.slice(-3).map(x => x.n), "the newest three are not old: a narrow phone shows them alone (J397)");
       const top = (v.stack || [])[(v.stack || []).length - 1];
       if(top && top.card && !ids.has(top.card.uid) && h != null){ stacked++;
         assert.strictEqual(m.crail.note, want + " resolves first");

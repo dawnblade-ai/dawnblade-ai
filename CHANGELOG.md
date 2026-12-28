@@ -1,6 +1,7 @@
 ## v9.61 — The chain steps aside
 
 - **On an iPhone with permanents on both sides,** the row of chain links lay over "Hit for" while an attack was coming in. It now stands on the left, under the step, and shows the newest three. Reported by a player (J397).
+- **On every narrow phone,** when you are asked "Any blocks?", the chain no longer runs onto the attacking card. The numbers say it; the words "Chain" and "2 links" beside them are gone.
 
 ## v9.60 — Less is more
 
