@@ -626,6 +626,7 @@ html .stage.fl .f4.asks .slab{top:calc(50% - 8px)}
 .stage.fl .swt i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--you);font:800 18px/1 var(--f-display);font-style:normal;color:var(--ink-1)}
 .stage.fl .swt[data-sky] i{background:linear-gradient(135deg,var(--rail) 50%,var(--mat-1) 50%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .stage.fl .swt.shut i{background:none;box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+@media (max-width:339px){.stage.fl .sws{gap:2px}.stage.fl .swt{width:44px;height:44px}}
 .stage.fl .swt.on i{outline:2px solid var(--ink-0);outline-offset:3px}
 .stage.fl .paint .hint{font:var(--t-small);color:var(--brass-hi)}
 .stage.fl .rl-foot{flex:none;padding:10px 16px 14px}

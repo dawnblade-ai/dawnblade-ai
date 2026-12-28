@@ -129,3 +129,20 @@ if(typeof document !=="undefined"&&root.document&&!(typeof module==="object"&&mo
 
 return{bandOf,start,viewport,swWanted};
 });
+
+
+
+(function(root){
+var d=root.document;if(!d||!d.addEventListener)return;
+var down=null;
+d.addEventListener("pointerdown",function(e){down=e.isPrimary?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null;},true);
+d.addEventListener("pointerup",function(e){
+var a=down;down=null;
+if(!a||Math.abs(e.clientX - a.x)> 6||Math.abs(e.clientY - a.y)> 6||e.timeStamp - a.t > 350)return;
+var t=e.target,felt=t&&t.closest&&t.closest('[data-b="world"]');
+if(!felt||t.closest('button,a,input,[data-uid],[data-tap],[data-b="chain"],[role="button"],[role="dialog"]'))return;
+var r=d.createElement("i");r.className="touchring";r.setAttribute("aria-hidden","true");
+r.style.left=e.clientX + "px";r.style.top=e.clientY + "px";
+d.body.appendChild(r);root.setTimeout(function(){r.remove();},600);
+},true);
+})(typeof window !=="undefined"?window:this);

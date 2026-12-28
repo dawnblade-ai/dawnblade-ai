@@ -145,6 +145,7 @@ html[data-band=compact] .stage.fl .c5 .stand{bottom:7px}
 .stage.fl .c6 .k1{height:152px}
 .stage.fl .c6 .k1 .ttl2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fl .c6 .k1 .ttl2.long{font-size:20px;line-height:24px}   /* "Dorinthea vs Iyslander" is one line: two pushed the promise onto the clock */
+@media (max-width:339px){.stage.fl .c6 .k1 .ttl2{white-space:normal}}   /* J409: the narrowest phone reads both names */
 .stage.fl .c6 .k2{height:142px}
 .stage.fl .c6 .k3{height:96px}
 .stage.fl .c6 .tilerow{display:flex;gap:10px;flex:none}

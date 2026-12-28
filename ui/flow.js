@@ -272,13 +272,13 @@ function Title(p){
    its own button. A door shows only what works. p: {modes, pub: the open tables are switched on, count, onRanked, onJoin, onCreate, onFind, onLink, onBack} */
 function Doors(p){
   var m = p.modes || {}, n = p.count || 0;
-  var B = function(id, text, small, on, ok){ return html`<button class="btn" disabled=${!ok} data-tap data-b=${"door-" + id} onClick=${on}><span>${text}<small>${small}</small></span></button>`; };
+  var B = function(id, text, small, on, ok){ return html`<button class="btn" disabled=${!ok} data-tap data-b=${"door-" + id} onClick=${on}><span>${text}${small ? html`<small>${small}</small>` : null}</span></button>`; };
   return html`<div class="scr doors" data-b="doors"><div class="frame">
     <div class="hdr" style="height:76px"><h1>Multiplayer</h1></div>
     <div class="dbody">
-      <section class="door rk"><h2>Ranked</h2><p>It counts.</p><div class="two">${B("ranked", "Duel", "One against one", p.onRanked, !!m.server)}</div></section>
-      <section class="door pb">${n ? html`<span class="fact" data-b="door-count">${n} table${n === 1 ? "" : "s"} open</span>` : null}<h2>Pub</h2><p>${p.pub ? "Your table, your rules." : "For fun."}</p>
-        <div class="two">${p.pub ? [B("join", "Join", "See the tables", p.onJoin, !!m.room), B("create", "Create", "Open your own", p.onCreate, !!m.room)] : B("find", "Find a player", "The next one who looks", p.onFind, !!m.server)}</div></section>
+      <section class="door rk"><h2>Ranked</h2><div class="two">${B("ranked", "Duel", null, p.onRanked, !!m.server)}</div></section>
+      <section class="door pb">${n ? html`<span class="fact" data-b="door-count">${n} table${n === 1 ? "" : "s"} open</span>` : null}<h2>Pub</h2>
+        <div class="two">${p.pub ? [B("join", "Join", null, p.onJoin, !!m.room), B("create", "Create", null, p.onCreate, !!m.room)] : B("find", "Find a player", null, p.onFind, !!m.server)}</div></section>
     </div>
     <div class="dfoot"><${Thumb} onBack=${p.onBack}><button class="btn sec" disabled=${!m.room} data-tap data-b="door-link" onClick=${p.onLink}>Send a friend the link</button></${Thumb}></div>
   </div></div>`;
@@ -295,7 +295,7 @@ function Heroes(p){
   var info = peek ? catalog.info(peek) : null;
   var title = p.mode === "foe" ? "Choose your opponent" : "Choose your hero";
   return html`<div class="scr f3" data-b="heroes"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${p.sub ? p.sub : p.mode === "foe" ? "Across the table" : p.join ? "Your friend is waiting at table " + p.join : "Your side of the table"}</span>${title}</h1>${p.fixedFoe && catalog.byKey(p.fixedFoe) ? html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>` : null}</div>
+    <div class="hdr"><h1><span class="sub">${p.sub ? p.sub : p.mode === "foe" ? "Across the table" : p.join ? "Your friend is waiting at table " + p.join : ""}</span>${title}</h1>${p.fixedFoe && catalog.byKey(p.fixedFoe) ? html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>` : null}</div>
     ${p.online ? html`<div class="fr" data-b="fr"><span class="lab" data-b="fr-note">${p.ranked ? "Ranked. Counts toward both ratings. Needs a player name." : "Just for fun. Nothing is recorded."}</span></div>` : null}
     <div class=${"grid sc"} style=${(peek ? "pointer-events:none;" : "") + (p.online ? "top:96px" : "")} data-b="grid"
         onScroll=${function(e){ var g = e.currentTarget, end = g.scrollTop + g.clientHeight >= g.scrollHeight - 6; if(end !== atEnd) setEnd(end); }}>
@@ -306,7 +306,7 @@ function Heroes(p){
           <span class="tw"><span class="tn">${firstName(h.n)}</span><span class="tc">${two || h.cls || ""}</span></span>${CP() ? CP().tilePips(h.k) : null}${no ? html`<span class="lastdot">Not here</span>` : h.k === cur ? html`<span class="lastdot">Last</span>` : null}</button>`;
       })}<i class="pad"></i>
     </div>
-    ${peek ? null : html`<div class=${"gfade" + (atEnd ? " end" : "")} aria-hidden="true" data-b="gfade"><span class="lab">${heroes.filter(function(h){ return !(p.ban && p.ban.indexOf(h.k) >= 0); }).length} heroes</span></div>`}
+    ${peek ? null : html`<div class=${"gfade" + (atEnd ? " end" : "")} aria-hidden="true" data-b="gfade"></div>`}
     ${peek ? null : html`<${Thumb} cls="gback" dk=${true} onBack=${p.onBack}/>`}
     ${peek ? html`<div class="scrim full" data-b="scrim" onClick=${function(){ setPeek(null); }}></div>
       <div class="sheet pk" data-b="peek">
@@ -354,16 +354,16 @@ function SitDown(p){
       ${fixFoe ? null : html`<button class="hit" aria-label="Change your opponent" data-tap data-b="hit-opp" style="top:52px;height:calc(46% - 52px)" onClick=${p.onFoe}></button>`}
       ${fixHero ? null : html`<button class="hit" aria-label="Change your hero" data-tap data-b="hit-you" style="top:54%;height:calc(46% - 76px)" onClick=${p.onHero}></button>`}
       ${label ? html`<span class="lab" data-b="sit-label" style="position:absolute;left:var(--gut);right:var(--gut);top:20px;z-index:6;color:var(--brass-hi)">${label}</span>` : null}
-      <div class="nameo" style="pointer-events:none"><span class="lab">${"Them · " + (p.net ? "your opponent" : p.foe === p.hero ? "your mirror" : cx && cx.kind === "camp" ? "your pick" : "drawn by fate")}</span><b>${foeName}</b><i class="bar3"></i><span class="lab">${role(them, 1 - mine)}</span></div>
+      <div class="nameo" style="pointer-events:none"><span class="lab">${p.net ? "Them" : p.foe === p.hero ? "Them · your mirror" : cx && cx.kind === "camp" ? "Them · your pick" : "Them"}</span><b>${foeName}</b><i class="bar3"></i><span class="lab">${role(them, 1 - mine)}</span></div>
       ${p.note ? html`<div class="gnote" data-b="sit-note"><span class="lab">Your note</span><p>${p.note}</p></div>` : null}
-      ${p.net || fixFoe ? null : html`<span class="swap" style="right:var(--gut);top:calc(46% - 56px)"><span class="tp">Tap to </span>swap ›</span>`}
+      ${p.net || fixFoe ? null : html`<span class="swap" style="right:var(--gut);top:calc(46% - 56px)">swap ›</span>`}
       ${sg.coin ? (sg.die
         ? html`<div class="coin die" ref=${coin} data-b="coin" aria-label="The roll"><${Die} won=${!!sg.won} director=${p.director}/></div>`
         : html`<div class="coin" ref=${coin} data-b="coin"><div class=${"face hero" + (coinArt ? "" : " toss")} style=${bg(coinArt)}>${coinArt ? "" : "?"}</div></div>`) : null}
       <div class="slab" ref=${win} data-b="slab"><span class="lab">${sg.label || "Ready"}</span><b>${sg.text}</b></div>
       ${sg.choices ? html`<div class="seatpick" data-b="seatpick">${sg.choices.map(function(c){ return html`<button class="btn sec" data-tap data-b=${"pick-" + c.id} onClick=${function(){ p.onChoose(c.id); }}>${c.label}</button>`; })}</div>` : null}
       <div class="namey" style="pointer-events:none"><span class="lab">You</span><b>${firstName(me.hero.n)}</b><i class="bar3"></i><span class="lab">${role(me, mine)}</span></div>
-      ${fixHero ? null : html`<span class="swap low" style="right:var(--gut);bottom:84px"><span class="tp">Tap to </span>change ›</span>`}
+      ${fixHero ? null : html`<span class="swap low" style="right:var(--gut);bottom:84px">change ›</span>`}
       <div class="hub"><${Back} dk=${true} onClick=${p.onBack}/>${p.rules && !p.rules.boards ? null : html`<button class="btn sec" data-tap aria-label="Sideboard: your equipment, cuts and notes" data-b="gear" onClick=${p.onDeck}><${Ico} n="deck"/>Deck</button>`}
         ${root.DawnUIChannel ? html`<${root.DawnUIChannel.ChannelButton} cls=${"btn" + (sg.ready ? "" : " dis")} b="shuffle" label="Shuffle up" disabled=${!sg.ready} fixed=${true} ms=${2000} armKey=${String(!!sg.ready)} onFire=${function(){ if(sg.ready) p.onShuffle(); }}/>`
           : html`<button class=${"btn" + (sg.ready ? "" : " dis")} disabled=${!sg.ready} data-tap=${sg.ready ? "" : undefined} data-b="shuffle" onClick=${sg.ready ? p.onShuffle : null}>Shuffle up</button>`}</div>

@@ -53,13 +53,13 @@ return html`<div class="scr who" data-b="who"><div class="frame">
     <div class="body">
       <div class="idcard" data-b="who-id"><span class="lab">Your player ID</span><b class="mono">${Id.fmtId(rec.id)}</b></div>
       <label class="lab" for="who-name">Your name</label>
-      <input id="who-name" class="ta" data-b="who-name" maxlength="48" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Any name, up to 24 characters"
+      <input id="who-name" class="ta" data-b="who-name" maxlength="48" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name"
         value=${draft} onInput=${function(e){setDraft(e.target.value);}} onKeyDown=${function(e){if(e.key==="Enter")done();}}/>
-      <div class="meta"><span class="lab" data-b="who-count">${count} / ${Id.NAME_MAX}</span></div>
+      <div class="meta"><span class="lab" data-b="who-count">${count?count + " / " + Id.NAME_MAX:""}</span></div>
       <div class="bk"><button class=${"btn sec" + off} disabled=${!!off} data-tap data-b="who-export" onClick=${function(){var had=p.onExport();setMsg(had===false?"The backup could not be saved here.":"Backup saved" +(had?", with " + had:"")+ ". Keep the file somewhere safe: it holds your key.");}}>Save a backup</button>
         <button class=${"btn sec" + off} disabled=${!!off} data-tap data-b="who-import" onClick=${function(){if(file.current)file.current.click();}}>Restore a backup</button>
         <input ref=${file} type="file" accept=".json,application/json" style="display:none" data-b="who-file" onChange=${pickFile}/></div>
-      ${msg?html`<p class="msg" role="status" data-b="who-msg">${msg}</p>`:html`<p class="bknote" data-b="who-note">You live on this device. A backup is one file that holds all of it.</p>`}
+      ${msg?html`<p class="msg" role="status" data-b="who-msg">${msg}</p>`:html`<p class="bknote" data-b="who-note">A backup is one file: your ID, your key and everything you play.</p>`}
     </div>
     <div class="foot"><div class="tb" data-b="thumb">${p.onBack?html`<button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button>`:null}
       <button class="btn" data-tap data-b="who-go" onClick=${done}>${p.first?"Continue":"Done"}</button></div></div>

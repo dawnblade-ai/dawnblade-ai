@@ -1,3 +1,11 @@
+## v9.62 — Say less
+
+- **The Circuit** is down to names and numbers: no more explanations under the headings, an unplayed hero is just the hero, and today's challenge is three short lines.
+- **Look back → Cards:** each card is its name, its bar and its total. Tap a card's row to hear what it did.
+- **The doors, the hero grid and the sit-down** lost their slogans and "Tap to…" words.
+- **The table** has one new thing that isn't written down anywhere.
+- Fixed, all found by Gemini on the narrowest phones: the Heroes not allowed tiles (J405), the highlight labels (J408), today's challenge cutting a long name (J409), the sixth color on its own row (J410), and the backup line now says it holds your ID and key (J407).
+
 ## v9.61 — The chain steps aside
 
 - **On an iPhone with permanents on both sides,** the row of chain links lay over "Hit for" while an attack was coming in. It now stands on the left, under the step, and shows the newest three. Reported by a player (J397).

@@ -163,7 +163,7 @@ function Paper(p){
     </div>
     ${p.result ? html`<div class=${"sum" + (p.clock ? " tm" : "")} data-b="res-sum"><p class="sl" data-b="res-line">${coachLine(p.pad, p.names)}</p>${p.clock ? html`<p class="sl clk" data-b="res-clock">${p.clock}</p>` : null}
       ${p.chips && p.chips.length ? html`<div class="pchips" data-b="res-chips">${p.chips.map(function(c){ return html`<span class=${"pc " + c.k} data-b=${"chip-" + c.k}>${c.k === "saved" ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` : null}${c.t}</span>`; })}</div>` : null}</div>` : null}
-    ${p.result ? html`<span class="gg">GG</span>` : html`<p class="pnote">Life totals and where they came from. Nothing else.</p>`}
+    ${p.result ? html`<span class="gg">GG</span>` : null}
   </div>`;
 }
 

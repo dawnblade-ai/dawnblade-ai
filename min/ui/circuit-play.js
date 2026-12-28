@@ -219,7 +219,7 @@ var srv=Vw.serverNow(),you=srv&&srv.you&&srv.you.games > 0?srv.you:null,offline=
 var last=Object.keys(s.marks.days).sort().filter(function(d){return d < day;}).pop();
 
 var strk=st.cur >=1?html_`<div class="strk" data-b="streak">Day ${st.cur} streak</div>`
-:last?html_`<div class="t13" style="margin-top:3px">Last played ${Math.round((Date.parse(day)- Date.parse(last)) / 86400000)} days ago.</div>`:html_`<div class="t13" style="margin-top:3px">Same deal for everyone.</div>`;
+:last?html_`<div class="t13" style="margin-top:3px">Last played ${Math.round((Date.parse(day)- Date.parse(last)) / 86400000)} days ago.</div>`:null;
 var path=srv?Vw.ratingPath(you,srv.mine):null;
 var pill=rec?html_`<span class=${"pill " +(rec.r==="w"?"w":rec.r==="l"?"l":"d")}>${Ic(rec.r==="w"?"check":"x",14)} ${rec.r==="w"?"Won":rec.r==="l"?"Lost":"Drew"} · turn ${rec.turns}</span>`:html_`<span class="pill br">Not played yet</span>`;
 
@@ -229,7 +229,7 @@ var nx=CC().pickUnbeaten(s,hs);
 var primary=!rec?{label:"Play today’s challenge",go:function(){nav.go("c8");}}:nx?{label:"Random unbeaten match",go:function(){nav.fight(nx);}}:{label:"Play",go:nav.toPlay};
 var standing;
 if(you)standing=html_`<div class="row" style="margin-top:8px;gap:${offline?10:12}px"><span class="nn m" style=${offline?"color:var(--ink-1)":""}>${you.rating}</span><span class="sp">${offline?html_`<div class="t13">As of ${Vw.agoLong(Date.now()- srv.at)} ago. The server is not answering.</div>`:html_`<div class="ttl3">${you.listed&&you.rank !=null?"#" + you.rank + " on the ladder":"Rated, not yet listed"}</div>`}</span>${!offline&&path?html_`<${Pt.Mv} d=${path.move}/>`:null}${Ic("next",22)}</div>`;
-else standing=html_`<div class="row" style="margin-top:8px;gap:12px"><span class="nn m" style="color:var(--ink-2)">1200</span><span class="sp"><div class="t13">Everyone starts here. Open a ranked table to be rated.</div></span>${Ic("next",22)}</div>`;
+else standing=html_`<div class="row" style="margin-top:8px;gap:12px"><span class="nn m" style="color:var(--ink-2)">1200</span><span class="sp"></span>${Ic("next",22)}</div>`;
 return html_`<div class="scr cx c6" data-b="c6"><${Pt.Sprite}/><div class="frame">
     <${Pt.Hdr} title="The circuit" onBack=${nav.toTitle}/>
     <div class="vw"><div class="col6">
@@ -278,10 +278,10 @@ keys.forEach(function(foe){grid.push(html`<div class=${"fq fbx" +(me===foe?" mir
 var frac=camp.total?camp.green / camp.total:0,all=camp.total > 0&&!camp.open.length;
 var pick=sel?cell(sel.me,sel.foe,sel.first):null;
 var line=sel?html`<span class="ttl3">${Pt.hname(sel.me)} <span style="color:var(--ink-2)">vs</span> ${Pt.hname(sel.foe)}</span><span class="mono i1">${sel.first?"You go first":"You go second"} · ${pick.w + pick.l + pick.d?wl(pick):"not played yet"}</span>`
-:html`<span class="mono i1">${all?"Every matchup is won. Replay any of them.":"Tap 1st or 2nd to pick a match"}</span>`;
+:html`<span class="mono i1">${all?"Every matchup is won. Replay any of them.":"Pick a match"}</span>`;
 var random=function(){var pk=C.pickUnbeaten(s,hs);if(pk)nav.fight(pk);};
 return html`<div class="scr cx c7" data-b="c7"><${Pt.Sprite}/><div class="frame">
-    <${Pt.Hdr} sub="Every matchup, both turn orders" title="The field" onBack=${function(){p.from==="sel"?nav.toSel():nav.go("c6");}}/>
+    <${Pt.Hdr} title="The field" onBack=${function(){p.from==="sel"?nav.toSel():nav.go("c6");}}/>
     <div class="vw"><div class="bar2" data-b="field-bar"><span class="mono i1">${all?"Campaign cleared · ":""}${camp.green} of ${camp.total} won</span><span class="tr"><i style=${"transform:scaleX(" + frac.toFixed(3)+ ")"}></i></span></div>
       <div class="fsc" ref=${sc} data-b="field"><div class="fld" style=${cols}>${grid}</div></div>
       <div class="fsel" data-b="field-pick">${line}</div>
@@ -313,7 +313,7 @@ try{root.navigator.clipboard.writeText(t).then(function(){setMsg("Copied");setTi
 var line=function(ic,t){return html`<div class="rl">${Ic(ic,22)}<div class="t13" style="font-size:14px;line-height:19px;color:var(--ink-1)">${t}</div></div>`;};
 var body;
 if(!rec)body=html`<div class="stack"><${Faces} deal=${deal}/>
-      <div>${line("cal",html`<b>Same deal for everyone:</b> decks, shuffle and coin. A new one at midnight in New Zealand.`)}${line("board",html`Decks as printed. The AI plays at its sharpest. <b>${deal.first===0?"You go first":rules.fn + " goes first"}</b> by the coin.`)}${line("flag",html`<b>One official try a day.</b> Your first finished game is today’s result. After that, play it again for practice.`)}</div>
+      <div>${line("cal",html`<b>Same deal for everyone.</b>`)}${line("board",html`<b>${deal.first===0?"You go first":rules.fn + " goes first"}.</b>`)}${line("flag",html`<b>Your first finished game counts.</b>`)}</div>
       ${wk}${Object.keys(s.marks.days).length?html`<div class="mono i1" style="text-align:center">${stats}</div>`:null}</div>
       <div class="hub"><button class="btn" data-tap data-b="play" onClick=${function(){nav.daily();}}>Play today’s deal</button></div>`;
 else{

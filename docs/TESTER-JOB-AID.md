@@ -115,6 +115,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 106 | (v9.58, a small or old phone) Open **The Circuit**, then **Today's challenge**, then **Pick your hero**. | Nothing stands under the big button at the bottom, every name can be read whole, and at the table the turn number stands in the middle. | v9.58 |
 | 107 | (v9.60) Open the game in a **private tab** and let the opening play without touching it. | Each page stays long enough to read, the sun climbs smoothly, and the last page waits for you. |
 | 108 | (v9.60) On the title, touch the **sun** a few times, then start a game. | The whole table is in the new color and every word is still easy to read outdoors. |
+| 109 | (v9.62) In any game, **tap the bare table** in the middle, where nothing lies. Then swipe to a board page and back. | A ring in your color spreads where your finger was; a swipe or a tap on a card never draws one. | v9.62 |
+| 110 | (v9.62) Walk **The Circuit** and **Look back**. On Look back → Cards, tap a card's row. | You can still tell what every screen is for without its sentences, and the row opens to say what the card did. | v9.62 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -123,6 +125,7 @@ that game is best (it carries the game's replay); a line number in chat works to
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **Say less (v9.62, 2026-12-28)** — sentences that repeated what a screen already shows are gone, and there is one unwritten thing on the table (a tap on bare felt leaves a ring). CEO default, you may overrule any line of it.
 - **Less is more (v9.60, 2026-12-28)** — the opening plays **once per device**, not at every start, so it never stands between you and a game. The sword on the title plays it again. Six colors for your side, five for the table; the other player always stays purple. One color must be found: it opens with your first win as Dorinthea, who carries the Dawnblade.
   Gone: "What is Dawnblade?", the "How do you want to play?" page, the ID on the title. Moved into Fine-tune: Quick pay, the practice clock, the tips.
 
