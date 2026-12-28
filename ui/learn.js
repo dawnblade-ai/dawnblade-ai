@@ -115,12 +115,11 @@ function Rules(p){
           <p class="rl-goal">Two heroes fight. Bring theirs to 0 life and you win.</p>
           ${card ? html`<h3>A card</h3><${Corners} card=${card}/>` : null}
           <h3>A turn</h3><ol class="rl-turn">${TURN.map(function(k){ var t = by[k]; return t ? html`<li data-b=${"turn-" + k}><b>${t.title}</b><p>${t.line}</p></li>` : null; })}</ol>
-          <h3>The signs</h3><ul class="rl-signs" data-b="signs">${signs().map(function(s){ return html`<li><span class="sg" aria-hidden="true">${s[0]}</span><span>${s[1]}</span></li>`; })}</ul>
-          ${p.onTutorial ? html`<button class="btn" data-tap data-b="rules-tutorial" onClick=${p.onTutorial}>Play the tutorial</button>` : null}`
+          <h3>The signs</h3><ul class="rl-signs" data-b="signs">${signs().map(function(s){ return html`<li><span class="sg" aria-hidden="true">${s[0]}</span><span>${s[1]}</span></li>`; })}</ul>`
         : html`<p class="rl-intro">First the ${here.length} the decks here print, in plain words with the rule under them. Then the rest, as the Comprehensive Rules write them.</p>
           ${here.map(function(r){ return html`<${Row} r=${r}/>`; })}<h3>The rest</h3>${rest.map(function(r){ return html`<${Row} r=${r}/>`; })}
           ${rows.length ? null : html`<p class="rl-intro">The rules are not loaded.</p>`}`}
-      </div></div>`;
+      </div>${p.onTutorial ? html`<div class="foot rl-foot"><button class="btn w100" data-tap data-b="rules-tutorial" onClick=${p.onTutorial}>Play the tutorial</button></div>` : null}</div>`;
   return p.bare ? sheet : html`<div class="scr f8" data-b="rules"><div class="frame"><div class="scrim" onClick=${p.onClose}></div>${sheet}</div></div>`;
 }
 

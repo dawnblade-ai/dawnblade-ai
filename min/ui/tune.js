@@ -135,9 +135,17 @@ var bump=useState(0),n=bump[0],redraw=function(){bump[1](n + 1);},tr=useState(0)
 useEffect(function(){var A=root.DawnUIArt,t=0;if(!A)return;var off=A.onChange(function(){if(!t&&get("allArt"))t=root.setTimeout(function(){t=0;tick[1](function(x){return x + 1;});},200);});return function(){off();root.clearTimeout(t);};},[]);
 var pick=function(name,v){set(name,v);if(name==="allArt")stockArt();if(p.director)apply(p.director);redraw();};
 var sw=function(name,icon,t,s){var on=get(name);return html`<button class="mrow" data-tap data-b=${"tune-" + name} aria-pressed=${on?"true":"false"} onClick=${function(){pick(name,!on);}}><${Ico} n=${icon}/><span class="t">${t}<small>${s}</small></span><${Switch} on=${on}/></button>`;};
+
+var row=function(b,icon,t,s,on,press){return html`<button class="mrow" data-tap data-b=${b} aria-pressed=${on==null?undefined:on?"true":"false"} onClick=${function(){press();redraw();}}><${Ico} n=${icon}/><span class="t">${t}<small>${s}</small></span>${on==null?null:html`<${Switch} on=${on}/>`}</button>`;};
+var RP=root.DawnUIRope,TP=root.DawnUITips,quick=F.store(F.K_PAY)!=="0",timed=!!(RP&&RP.on()),tips=!!(TP&&TP.tipsOn()),ag=useState(false);
+var mine=html`${row("row-quickpay","check","Quick pay",quick?"Plays the card once your pitch covers it exactly":"You press Play after you pitch",quick,function(){F.store(F.K_PAY,quick?"0":"1");})}
+      ${RP&&!p.net?row("row-clock","clock","Practice clock",p.table&&timed !==!!(p.session&&p.session.timer)?"Starts with your next game":"A rope burns if you think too long. Against the AI",timed,function(){RP.set(!timed);}):null}`;
+var tipRows=TP&&(!p.table||p.tips)?html`${row("row-tips","book","Tutorial tips","A short note the first time something happens",tips,function(){TP.setTipsOn(!tips);if(tips&&p.tips)p.tips.off();})}
+      ${row("row-tips-again","book","Show tips again",html`<span data-b="tips-again-note">${ag[0]?"Every tip shows again in your next tutorial":"Tips you have seen stay quiet"}</span>`,null,function(){TP.resetSeen();ag[1](true);})}`:null;
 return html`<div class="sheet mn" data-b="tune-sheet" role="dialog" aria-modal="true" aria-label="Fine-tune" ref=${(root.DawnUIMenu||{}).dlg}>
     <div class="mh"><button class="ib dk" aria-label="Back" data-tap data-b="tune-back" onClick=${p.onBack}><${Ico} n="back"/></button><h2>Fine-tune</h2><button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button></div>
     <div class="mb">
+      ${mine}
       ${N?html`<${N.Sample} key=${"s" + n} ms=${get("notice")}/>`:null}
       ${ROWS.map(function(r){var cur=shown(r.n,p.director),d=DEFS[r.n];
 return html`<div class="mrow sp" data-b=${"tune-" + r.n}><span class="t">${r.t}<small>${r.s}</small></span>
@@ -147,6 +155,7 @@ return html`<button class=${"tn" +(cur===v?" on":"")} role="radio" aria-checked=
       ${sw("autoPitch","check","Auto pitch","Picks the cards that pay. You can still swap them")}
       ${sw("autoPass","next","Auto pass","Passes when you have no play. Never ends your turn, and only against the AI")}
       ${sw("allArt","deck","All card art",artLine())}
+      ${tipRows}
       <button class="mrow" data-tap data-b="tune-reset" onClick=${function(){forget();stockArt();if(p.director)apply(p.director);redraw();}}><${Ico} n="speed"/><span class="t">Back to the usual<small>Every timing as the game came</small></span></button>
     </div></div>`;
 }

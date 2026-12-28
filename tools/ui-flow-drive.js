@@ -38,12 +38,7 @@ const TABLE = "?hero=iyslander&foe=viserai&seed=1&first=0&pace=0";
 /* ---------- what is compared: the mockup page, the app URL (or steps to reach it), the wrapper class, the named boxes ---------- */
 const S = (...a) => a;
 const SCREENS = [
-  { id: "F1 title", mock: "flow-1-title.html", app: "?screen=f1", root: ".f1",
-    sel: S(".top .alpha", ".top .ib", ".mark .w1", ".mark .blade", ".mark .w2", ".tag", ".band .artband", ".band .who", ".band .whochip", ".band .chip", ".cta .btn", ".cta .btn.sec", ".row3 .link", ".foot"),
-    skip: { ".top .ib": "v9.02 adds the full-screen button beside the gear (the mockup predates it; ui-drive --only full guards it)" } },
-  { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2",
-    sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link"),
-    skip: { ".foot .link": "v9.41 (J297): the words stand in the middle of the screen, not of what Back leaves, so the box ends 54 px sooner" } },
+  /* the title and the menu are drawn by the page since v9.60 (less is more); tools/ui-front-drive.js holds them box by box. F2, the ways, is gone */
   { id: "F3 heroes", mock: "flow-3-hero.html", app: "?screen=f3", root: ".f3", sel: S(".tb .ib", ".hdr h1", ".grid", ".tile") },
   { id: "F3 peek", mock: "flow-3-hero.html?v=peek", app: "?screen=f3&peek=iyslander", root: ".f3",
     sel: S(".scrim", ".sheet.pk", ".ban", ".sitbar .ib", ".ban .bn", ".bl", ".stats", ".dk-l", ".dstrip", ".sitbar .btn"),
@@ -59,7 +54,6 @@ const SCREENS = [
     skip: { ".scrim": "the mockup lays it over a table, whose bout stays lit; opened on its own (this address) there is no bout, and it dims the whole glass (v9.14)" } },
   { id: "F9 fail", mock: "flow-9-waiting.html?v=fail", app: "?screen=f9&v=fail", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".btns .btn") },
   /* over the live table: the app is driven to the screen */
-  { id: "F8 menu", mock: "flow-8-menu.html", app: TABLE, root: ".f8", steps: ["menu"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".mh .ib", ".mb .mrow", ".about .alpha", ".about p") },
   { id: "F8 report", mock: "flow-8-menu.html?v=report", app: TABLE, root: ".f8", steps: ["menu", "report"], sel: S(".sheet.mn", ".mh h2", ".mh .chip", ".rp p", ".foot .btn") },
   { id: "F8 concede", mock: "flow-8-menu.html?v=concede", app: TABLE, root: ".f8", steps: ["menu", "ask-concede"], sel: S(".sheet.mn", ".mh h2", ".cf p", ".foot .btn") },
   { id: "F6 pad", mock: "flow-6-pad.html", app: TABLE, root: ".f6", steps: ["pad"], sel: S(".scrim", ".paper", ".ph h3", ".ph p", ".ib.pen", ".cols", ".pnote") }
@@ -170,7 +164,7 @@ async function boxesFor(pw, browser, engine, vp, S_, o){
 
 
 /* DEAD TAPS: every enabled control on the flow screens must DO something (the app's markup or the address changes) */
-const FLOW_URLS = ["?screen=f1", "?screen=f2", "?screen=f3", "?screen=f3&peek=iyslander", "?screen=f4", "?screen=f9&v=server", "?screen=f9&v=fail"];
+const FLOW_URLS = ["?screen=f1", "?screen=f3", "?screen=f3&peek=iyslander", "?screen=f4", "?screen=f9&v=server", "?screen=f9&v=fail"];
 const CONTROLS = () => [...document.querySelectorAll("button, a[href], [data-tap]")].filter(e => !e.disabled && e.getAttribute("aria-disabled") !== "true" && !e.closest(".fl-sprite") && e.getClientRects().length && getComputedStyle(e).pointerEvents !== "none")
   .map(e => e.getAttribute("data-b") || e.textContent.trim().slice(0, 20));
 const SIG = () => location.href + "|" + document.getElementById("app").innerHTML.length + "|" + document.querySelectorAll("#app *").length;
@@ -266,15 +260,13 @@ const openPhonePage = (pw, browser, engine, vp, url, errors) => D.openPage(pw, b
 
 async function phonesJourney(pw, browser, engine, vp, o, ending){
   const errors = [], bad = [], steps = [];
-  const a = await openPhonePage(pw, browser, engine, vp, PLAY + "?screen=f2", errors), page = a.page;
+  const a = await openPhonePage(pw, browser, engine, vp, PLAY + "?screen=doors", errors), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){
     const here = await page.evaluate(() => { const st = document.querySelector(".stage"); return (st && st.getAttribute("data-screen")) + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / "); }).catch(() => "?");
     bad.push(`${what}: ${q} never appeared (page: ${here})`); throw new Error("stop"); } };
   try {
     await settle(page, 300);
-    const enabled = await page.evaluate(() => [...document.querySelectorAll('[data-b^="mode-"]')].map(b => b.getAttribute("data-b") + (b.disabled ? "-" : "+")).join(" "));
-    if(enabled !== "mode-tutorial+ mode-ai+ mode-circuit+ mode-people+") bad.push("F2 modes: " + enabled);
-    await tapB(page, "mode-people"); const dq = await page.waitForSelector('[data-b="who-go"],[data-b="doors"]', { state: "attached" }); if(await dq.getAttribute("data-b") === "who-go") await tapB(page, "who-go"); await need('[data-b="doors"]', "Play a person opens the two doors (B6b)");
+    await need('[data-b="doors"]', "the two doors (B6b)");
     await tapB(page, "door-link"); await need('[data-b="house-create"]', "a friend's link asks for the table's rules (B6a)"); await tapB(page, "set-first"); await tapB(page, "house-open"); await need('[data-b^="tile-"]', "then for a hero");
     /* J202: a real tap (press, then click) on the tile marked LAST opens it: a leaked transform once moved it from under the finger */
     { const L = page.locator(".f3 .tile.last"); if(await L.count()){ await L.click(); await need('[data-b="sit"]', "the hero you last played can be picked"); await tapB(page, "peek-close"); await need('[data-b="gback"], .gback, [data-b="gfade"]', "back at the grid"); } else bad.push("J202: no tile is marked LAST"); }
@@ -626,7 +618,7 @@ async function singleHeroJourney(pw, browser, engine, vp, o){
     await page.waitForSelector('[data-b="sitdown"]', { timeout: 9000, state: "attached" });
     const atSit = await last(); if(atSit !== PICK) bad.push("Single Player's pick is not the Title's hero at the sit-down: " + atSit); else steps.push("the pick is the Title's hero");
     await tapB(page, "back"); await tapB(page, "back");
-    await tapB(page, "train"); await page.waitForSelector('[data-b="sitdown"]', { timeout: 9000, state: "attached" });
+    await tapB(page, "rules"); await tapB(page, "rules-tutorial"); await page.waitForSelector('[data-b="sitdown"]', { timeout: 9000, state: "attached" });
     const keys = await page.evaluate(() => [...document.querySelectorAll(".f4 .nameo")].map(e => e.textContent));
     if(keys.length < 1 || !keys.every(t => /your mirror.*briar/i.test(t))) bad.push("the Tutorial after Back is not the picked hero's mirror: " + JSON.stringify(keys)); else steps.push("the Tutorial seats " + PICK);
   } catch(e){ bad.push("single hero: " + e.message.split("\n")[0]); }
@@ -636,7 +628,7 @@ async function singleHeroJourney(pw, browser, engine, vp, o){
 }
 async function tutorialJourney(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [], HERO = process.env.TUT_HERO || "viserai";   /* TUT_HERO=<key>: the primer of another hero (T4a) */
-  const a = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2&pace=0", errors), page = a.page;
+  const a = await openPage(pw, browser, engine, vp, PLAY + "?pace=0", errors, false, `localStorage.getItem("dawnblade.crescendo.last") || localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: ${JSON.stringify(HERO)}, foe: "bravo" }))`), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   const pickIfAsked = async () => { if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); await settle(page, 400); } };
   const tipBoxes = r => r.boxes.forEach(b => { if(b.top < 0 || b.bottom > b.H || b.left < 0 || b.right > b.W) bad.push("the " + b.key + " tip leaves the screen " + JSON.stringify(b));
@@ -644,9 +636,8 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     if(b.bout != null && b.top < b.bout + 6) bad.push("the " + b.key + " tip is not 6 px clear of the bout header (J148) " + JSON.stringify(b)); });
   try {
     await settle(page, 300);
-    if(await page.evaluate(() => /dummy/i.test(document.body.textContent))) bad.push("F2 still names the Dummy");
-    await tapB(page, "mode-tutorial"); await need(`[data-b="tile-${HERO}"]`, "the Tutorial asks for your hero");
-    await tapB(page, "tile-" + HERO); await tapB(page, "sit"); await need('[data-b="sitdown"]', "F4 seats the mirror");
+    await tapB(page, "rules"); await need('[data-b="rules-tutorial"]', "Learn has the Tutorial in it");
+    await tapB(page, "rules-tutorial"); await need('[data-b="sitdown"]', "F4 seats the mirror");
     /* J118 (2): the hero picked at the grid is the Title's hero before any game starts (Back from the sit-down used to leave the old one) */
     const lastH = await page.evaluate(() => { try { return (JSON.parse(localStorage.getItem("dawnblade.crescendo.last") || "null") || {}).hero; } catch(e){ return "?"; } });
     if(lastH !== HERO) bad.push("the picked hero is not the Title's hero at the sit-down: " + lastH); else steps.push("the pick is the Title's hero");
@@ -726,8 +717,9 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     else {
       steps.push("the log strip opens the game log");
       await tapB(page, "menu-back"); await settle(page, 150);
-      const rows = await page.evaluate(() => ["row-coach", "row-tips", "row-tips-again"].map(b => !!document.querySelector('[data-b="' + b + '"]')));
-      if(rows.some(x => !x)) bad.push("the table's menu lacks the coach or tips rows " + JSON.stringify(rows));
+      const rows = await page.evaluate(() => ["row-coach", "row-tune"].map(b => !!document.querySelector('[data-b="' + b + '"]')));
+      if(rows.some(x => !x)) bad.push("the table's menu lacks the coach or Fine-tune " + JSON.stringify(rows));
+      await tapB(page, "row-tune"); if(!(await page.evaluate(() => ["row-tips", "row-tips-again"].every(b => document.querySelector('[data-b="' + b + '"]'))))) bad.push("Fine-tune lacks the tips rows in a tutorial"); await tapB(page, "tune-back"); await settle(page, 150);
       /* P16a (the carried "the F8 close X scrolls away with the sheet"): the menu's body scrolls, its header (and the X) stays put */
       const pin = await page.evaluate(() => { const x = () => { const r = document.querySelector('[data-b="menu-close"]').getBoundingClientRect(); return [r.left, r.top, r.bottom].map(Math.round); };
         const before = x(), mb = document.querySelector('[data-b="menu-sheet"] .mb'), sh = document.querySelector('[data-b="menu-sheet"]');
@@ -1005,15 +997,15 @@ async function journey(pw, browser, engine, vp, o){
     else steps.push("one ALPHA badge (" + bt.t + "), the same on the title and the menu");
     if(!/not affiliated with Legend Story Studios/i.test(notice) || !/not affiliated with or endorsed by Legend Story Studios/.test(about)) bad.push("the fan-made notice is missing: " + JSON.stringify([notice, about]));
     await tapB(page, "menu-close");
-    /* THE TITLE, SIMPLIFIED (v7.47, "simplify the menus"): two buttons and three links — The Circuit (the record lives there), Tutorial (T1: the title's
-       hero against its own mirror in ONE tap, F4 can change it), Learn the rules. No "Ways to play" or "Your record" on the title any more. */
+    /* THE TITLE, SIMPLIFIED (v7.47, "simplify the menus"): two buttons and two links — The Circuit (the record lives there), Learn (the rules, and the Tutorial: the
+       title's hero against its own mirror, F4 can change it). No "Ways to play" or "Your record" on the title any more. */
     const links = await page.evaluate(() => [...document.querySelectorAll(".f1 .row3 .link")].map(e => e.textContent.trim()).join("|"));
-    if(links !== "The Circuit|Tutorial|Learn the rules") bad.push("the title's links read " + links); else steps.push("the title's links: " + links);
+    if(links !== "The Circuit|Learn") bad.push("the title's links read " + links); else steps.push("the title's links: " + links);
     await tapB(page, "circuit"); await need('[data-b="c6"]', "The Circuit opens the circuit home (C6)");
     await tapB(page, "record"); await need('[data-b="c1"]', "C6 -> Your record");
     await tapB(page, "back"); await need('[data-b="c6"]', "the record's Back returns to the Circuit");
     await tapB(page, "back"); await need('[data-b="title"]', "the Circuit's Back returns to the title");
-    await tapB(page, "train"); await need('[data-b="sitdown"]', "TUTORIAL seats the mirror in one tap (F4)");
+    await tapB(page, "rules"); await tapB(page, "rules-tutorial"); await need('[data-b="sitdown"]', "TUTORIAL seats the mirror in one tap (F4)");
     const tr = await page.evaluate(() => { const l = document.querySelector(".f4 .nameo .lab"); return (l ? l.textContent : "") + (document.querySelector(".f4 .half.dummy") ? " DUMMY" : ""); });
     if(!/your mirror/i.test(tr) || /DUMMY/.test(tr)) bad.push('TUTORIAL\'s F4 reads "' + tr + '"');
     await tapB(page, "back"); await need('[data-b="title"]', "F4's Back returns to the title");
@@ -1191,7 +1183,6 @@ const THUMB = [
   { id: "F1 title", app: "?screen=f1", back: false, prim: ['.cta .btn'] },
   { id: "WHO", app: "?screen=who", prim: ['[data-b="who-go"]'] },
   { id: "SELECT", app: "?screen=sel", prim: ['[data-b="sel-fight"]', '[data-b="sel-random"]'] },
-  { id: "F2 ways", app: "?screen=f2", prim: [] },
   { id: "doors", app: "?screen=doors&pub=0", prim: ['[data-b="door-link"]'] },
   { id: "doors, open", app: "?screen=doors&pub=1", prim: ['[data-b="door-link"]'] },
   { id: "F3 heroes", app: "?screen=f3", prim: [] },
@@ -1412,7 +1403,7 @@ async function thumbFor(pw, browser, engine, vp, T){
 /* ---------- PRESS (v7.47, J39's sweep): every visible control on every menu screen is pressed with a REAL pointer down at its centre; while it is held,
    the point must still hit the control. A press look that moves layout (an :active `top` on a bottom-anchored button) makes the release land on empty
    frame and the tap do nothing — the drives' element.click() skips hit-testing and never saw it. Sabotaged (`.ib:active{top:2px}`): C1-C8's Back fail. */
-const PRESS = ["?screen=f1&title=1", "?screen=f2", "?screen=doors&pub=0", "?screen=doors&pub=1", "?screen=f3", "?screen=f4", "?screen=sel", "?screen=who", "?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8"];
+const PRESS = ["?screen=f1&title=1", "?screen=doors&pub=0", "?screen=doors&pub=1", "?screen=f3", "?screen=f4", "?screen=sel", "?screen=who", "?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8"];
 async function pressFor(pw, browser, engine, vp, q){
   const errors = [], bad = [], a = await openPage(pw, browser, engine, vp, PLAY + q, errors), page = a.page;
   let n = 0;
@@ -1490,26 +1481,18 @@ async function main(){
         console.log(`${okp ? "PASS" : "FAIL"}  ${engine.padEnd(8)} ${"F9 honesty".padEnd(14)} 393x660  the server wait says "${t}"${e2.length ? " " + e2[0] : ""}`);
       }
       if((!only || only === "modes") && !arg("--mode")){
-        /* REVIEW-2 #7 #8 #10: F2 says no step count and lights no way on a first visit, the Circuit row has its glyph; F3 tiles carry a class line and the scroll cue */
+        /* REVIEW-2 #10: F3 tiles carry a class line and the scroll cue */
         for(const vp of [[375, 548], [393, 660]]){
-          const e3 = [], pg = await openPage(pw, browser, engine, vp, PLAY + "?screen=f2", e3); await settle(pg.page, 300);
-          const f2 = await pg.page.evaluate(() => ({ step: /step \d of/i.test(document.querySelector(".f2 .hdr h1").textContent), lead: document.querySelectorAll(".f2 .mode.lead").length,
-            glyph: [...document.querySelectorAll('.f2 [data-b="mode-circuit"] .pic svg use')].every(u => document.getElementById((u.getAttribute("href") || "").slice(1))) && !!document.querySelector('.f2 [data-b="mode-circuit"] .pic svg') }));
-          await pg.context.addInitScript(() => { try { localStorage.setItem("dawnui.lastway", "ai"); } catch(e){} });   /* seeded on every load: file:// storage does not always survive a navigation on Chromium */
-          await pg.page.goto(PLAY + "?screen=f2"); await settle(pg.page, 300);
-          const lit = await pg.page.evaluate(() => [...document.querySelectorAll(".f2 .mode.lead")].map(e => e.dataset.b));
-          await pg.page.goto(PLAY + "?screen=f3"); await settle(pg.page, 300);
+          const e3 = [], pg = await openPage(pw, browser, engine, vp, PLAY + "?screen=f3", e3); await settle(pg.page, 300);
           const f3 = await pg.page.evaluate(() => { const t = [...document.querySelectorAll(".f3 .tile")]; const tc = t.map(x => x.querySelector(".tc")); return { n: t.length, classes: tc.filter(e => e && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) >= 12).length,
             cue: (document.querySelector('.f3 [data-b="gfade"]') || {}).textContent, last: [...document.querySelectorAll(".f3 .lastdot")].every(e => parseFloat(getComputedStyle(e).fontSize) >= 11) }; });
           await pg.context.close();
           const why = [];
-          if(f2.step) why.push("F2 still says Step n of 3"); if(f2.lead) why.push("F2 lights a way on a first visit"); if(!f2.glyph) why.push("the Circuit row has no glyph");
-          if(lit.join() !== "mode-ai") why.push("F2 should light only the last-used way, lit: [" + lit + "]");
           if(!f3.n || f3.classes !== f3.n) why.push("F3: " + f3.classes + " of " + f3.n + " tiles carry a class line of 12 px+");
           if(!/^\d+ heroes$/.test((f3.cue || "").trim())) why.push('F3: the scroll cue says "' + f3.cue + '"');
           if(!f3.last) why.push("F3: the LAST chip is under 11 px");
           if(why.length) failed = true;
-          console.log(`${why.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"F2/F3 details".padEnd(14)} ${vp[0]}x${vp[1]}  no step count, last way lit, Circuit glyph, class lines, scroll cue`);
+          console.log(`${why.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${"F3 details".padEnd(14)} ${vp[0]}x${vp[1]}  class lines, scroll cue`);
           why.forEach(w => console.log("        " + w));
         }
       }

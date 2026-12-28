@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /* tools/ui-front-drive.js — THE FRONT DOOR (v9.22), driven: a person who was sent a link, from the cold title to the note they send us.
    Four sizes (375x548, 393x852, 820x1180, 1366x650), each a page of its own, side by side:
-     the title      a first visit reads what this is in two whole lines at every size; every button stands apart, takes the tap and is 44 px;
-                    a player who has sat down before gets the short line, the Circuit and their ID back
-     What is this?  opens from the title, and from Settings later; nothing is cut, the page scrolls to its last line, and its doors lead on
+     the opening    (ui/story.js) plays once: five moments, words clear of the dots and the button at every size; a tap goes on, Escape ends it, a game
+                    link and a second visit never see it; the sword and Settings play it again
+     the title      every button stands apart, takes the tap and is 44 px, the sun and the sword too; a player who has sat down before gets the Circuit
+     the colors     (ui/paint.js) the sun turns the table and it is kept; a swatch does the same; the found one answers with a hint until Dorinthea wins
      the note       nothing can be sent until something is said; a tap alone is enough; it is filed as [UNCLEAR ...]; a refusal offers the file
      the result     the first finished game asks, the paper keeps its room, the note carries the game, and once told it does not ask again
      the shut door  no library from either host: the page says so (one size)
@@ -14,7 +15,7 @@ const at = process.argv.indexOf("--engine"), engine = at > 0 ? process.argv[at +
 const SIZES = [[375, 548], [393, 852], [820, 1180], [1366, 650, "desktop"]], bad = [];
 let good = 0;
 /* the server and the share sheet, stood in for: what would have left the phone is kept on the page */
-const INIT = () => { window.DAWN_CHANNEL = 0; window.__sent = []; window.__shared = [];
+const INIT = () => { /* dawnui.story: this drive meets the opening itself */ window.DAWN_CHANNEL = 0; window.__sent = []; window.__shared = [];
   Object.defineProperty(navigator, "share", { configurable: true, value: x => { window.__shared.push(x); return Promise.resolve(); } });
   document.addEventListener("DOMContentLoaded", () => { const ST = window.DawnServerTable; if(ST) ST.sendReport = o => { window.__sent.push(o.report); return window.__refuse ? Promise.reject({ why: "unavailable" }) : Promise.resolve({ ref: "J1" }); }; }); };
 /* what is wrong with the boxes of `qs`: off the screen, under 44, over one another, or not what a finger there would touch */
@@ -30,38 +31,28 @@ const b_ = x => `[data-b="${x}"]`;
 
 async function size(browser, vp){
   const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };
-  const { page, context } = await D.openPage(pw, browser, engine, vp, URL0 + "?pace=0", errors, false, INIT);
+  const { page, context } = await D.openPage(pw, browser, engine, vp, URL0, errors, false, INIT);
   page.setDefaultTimeout(12000);
   const tap = async x => { await page.locator(b_(x)).first().click(); await page.waitForTimeout(350); }, see = x => page.waitForSelector(b_(x)), text = q => page.locator(q).first().innerText();
   /* judged at rest: WebKit here draws a blurred sheet in software and starts its slide late (the menu's too, 0.4 s), so a look is repeated until it is clean, for 8 s at most */
   const look = async (qs, m) => { let o; for(let i = 0; i < 40; i++){ o = await page.evaluate(LOOK, qs); if(!o.length) break; await page.waitForTimeout(200); } ok(!o.length, m, o.join("; ")); };
   try {
-    await see("title"); await page.waitForTimeout(700);
-    ok(/Flesh and Blood/.test(await text(b_("what"))) && /computer/.test(await text(b_("what"))), "the title says what this is");
-    ok(await page.evaluate(() => [...document.querySelectorAll('[data-b="what"] > *')].every(e => e.getClientRects().length && Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) === 1)), "in two lines, not three");
-    await look([b_("alpha-title"), b_("gear"), b_("full"), ".f1 .w1", b_("what"), b_("who-chip"), ".f1 .who b", b_("lead-tut"), b_("play"), b_("about"), b_("multi"), b_("rules"), b_("notice")], "the title's words and buttons stand apart");
-    ok(/save/i.test(await text(b_("who-chip"))), "a new device is offered its save, not a made-up ID");
-
-    await tap("about"); await see("about-page"); await page.waitForTimeout(300);
-    await look([b_("about-body"), b_("back"), b_("about-play"), b_("about-tut")].slice(1), "What is this?: the three ways on");
-    const pg = await page.evaluate(() => { const e = document.querySelector('[data-b="about-body"]'), n = document.querySelectorAll(".facts li").length; e.scrollTop = 1e6; const l = e.querySelector(".fine p:last-child").getBoundingClientRect(), f = document.querySelector(".ab .foot").getBoundingClientRect();
-      return { n, wide: e.scrollWidth - e.clientWidth, last: l.bottom <= f.top + .5, says: window.DawnUIFlow.catalog.list().length + " heroes", h: e.querySelector(".facts h2").textContent }; });
-    ok(pg.n === 4 && pg.wide <= 0 && pg.last && pg.h.startsWith(pg.says), "What is this?: four facts, nothing past the edge, its last line can be read", JSON.stringify(pg));
-    await tap("about-share"); const sh = await page.evaluate(() => window.__shared[0]);
-    ok(sh && /^https:\/\/[^?#]+\/$/.test(sh.url) && /thank/i.test(await text(b_("about-said"))), "Send it to a friend hands over the front page's address and nothing else", JSON.stringify(sh));
-    await tap("about-rules"); await see("rules-sheet"); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-    ok(!(await page.$(b_("rules-sheet"))) && await page.$(b_("about-page")), "Escape closes How to play and stays on the page");
-
-    await tap("about-ask"); await see("report-sheet");
-    ok(await page.locator(b_("report-send")).isDisabled(), "an empty note cannot be sent");
-    await look(["topic-do", "topic-card", "topic-word", "topic-button", "report-cancel", "report-send"].map(b_).slice(0, 5), "the note's buttons");
-    await page.keyboard.press("Escape"); await page.waitForTimeout(300); ok(await page.$(b_("about-page")) && !(await page.$(b_("report-sheet"))), "Escape leaves the note, not to a menu nobody opened");
-    await tap("about-ask"); await tap("topic-word"); await page.evaluate(() => { window.__refuse = true; }); await tap("report-send"); await see("report-save");
-    ok(/not be reached/i.test(await text(b_("report-msg"))), "a refusal is said in words, with the file beside it");
-    await page.evaluate(() => { window.__refuse = false; }); await tap("report-retry"); await see("report-done");
-    const s1 = await page.evaluate(() => { const r = window.__sent[window.__sent.length - 1]; return { note: r.note, kind: r.kind, screen: r.screen && r.screen.name, id: JSON.stringify(r).includes(JSON.parse(localStorage.getItem("dawnblade.id") || "{}").id || "none") }; });
-    ok(s1.note === "[UNCLEAR \u00b7 A word] " && s1.kind === "other" && s1.screen === "about" && !s1.id, "one tap is a note: filed as unclear, from this page, with no player ID in it", JSON.stringify(s1));
-    await tap("report-done"); await see("about-page"); await tap("back"); await see("title");
+    await see("story"); ok(await page.$(b_("title")), "the title waits under the opening");
+    for(let i = 0; i < 5; i++){ await page.waitForFunction(i => document.querySelector('[data-b="story"]').dataset.at === String(i), i); await look([".story .lab", ".story h2", ".story p", ".story .dots", i < 4 ? b_("story-skip") : b_("story-enter")], "the opening, moment " + (i + 1)); if(i < 4) await page.locator(".story .say h2").click(); }
+    ok(/not affiliated with or endorsed by Legend Story Studios/.test(await text(".story small")), "it ends on whose game this is");
+    await tap("story-enter"); ok(!(await page.$(b_("story"))), "Enter opens the title");
+    await page.goto(URL0); await see("title"); await page.waitForTimeout(600); ok(!(await page.$(b_("story"))) || engine === "chromium" && !(await page.evaluate(() => localStorage.getItem("dawnui.story"))), "a second visit goes straight in");
+    if(await page.$(b_("story"))) await page.keyboard.press("Escape");
+    await page.waitForTimeout(500);
+    const T = [b_("alpha-title"), b_("gear"), b_("full"), ".f1 .w1", b_("who-chip"), ".f1 .who b", b_("lead-tut"), b_("play"), b_("multi"), b_("rules"), b_("notice")];
+    await look(T, "the title's words and buttons stand apart"); await look([b_("sun"), b_("sword"), b_("gear"), b_("lead-tut")], "the sun and the sword can be touched");
+    await tap("sword"); await see("story"); await page.keyboard.press("ArrowRight"); await page.keyboard.press("Escape"); await page.waitForTimeout(300); ok(!(await page.$(b_("story"))) && await page.$(b_("title")), "the sword plays the opening again, Escape ends it");
+    const sky = () => page.evaluate(() => { const h = document.documentElement; return [h.dataset.sky, h.dataset.you, getComputedStyle(h).getPropertyValue("--mat-1").trim(), getComputedStyle(h).getPropertyValue("--you").trim()]; });
+    const s0 = await sky(); await tap("sun"); const s1 = await sky(); ok(s0[0] === "slate" && s1[0] === "night" && s0[2] !== s1[2], "the sun turns the table's color", [s0, s1].join(" | "));
+    await tap("gear"); await see("menu-sheet"); await page.locator(b_("you-tide")).scrollIntoViewIfNeeded(); await tap("you-tide"); await tap("sky-wine"); const s3 = await sky(); ok(s3[0] === "wine" && s3[1] === "tide" && s3[3] !== s0[3], "a swatch in Settings is the color you play in", s3.join());
+    await tap("you-dawn"); ok(/Dawnblade/.test(await text(b_("paint-hint"))) && (await sky())[1] === "tide", "the color not found yet answers with a hint, and changes nothing");
+    await page.locator(b_("row-share")).scrollIntoViewIfNeeded(); await tap("row-share"); const sh = await page.evaluate(() => window.__shared[0]); ok(sh && /^https:\/\/[^?#]+\/$/.test(sh.url), "Send to a friend hands over the front page's address and nothing else", JSON.stringify(sh));
+    await page.locator(b_("row-story")).scrollIntoViewIfNeeded(); await tap("row-story"); await see("story"); ok(!(await page.$(b_("menu-sheet"))), "Settings plays the opening and puts itself away"); await tap("story-skip");
 
     /* a first game, to its end */
     await page.evaluate(() => localStorage.removeItem("dawnui.asked"));
@@ -80,9 +71,7 @@ async function size(browser, vp){
     /* and a player who has sat down before */
     await page.evaluate(() => { window.DawnUISession.clearSave(window); window.DawnUIFlow.store("dawnblade.crescendo.last", JSON.stringify({ hero: "fai", foe: "kayo" })); });
     await page.goto(URL0 + "?pace=0"); await see("title"); await page.waitForTimeout(400);
-    ok(!(await page.$(b_("what"))) && await page.$(b_("circuit")) && await page.$(b_("train")) && /-/.test(await text(b_("who-chip"))), "a returning player has the Circuit, the Tutorial and their ID");
-    await tap("gear"); await page.locator(b_("row-about")).scrollIntoViewIfNeeded(); await tap("row-about"); await see("about-page"); ok(!(await page.$(b_("menu-sheet"))), "Settings > About Dawnblade opens the page and puts the menu away");
-    await page.keyboard.press("Escape"); await page.waitForTimeout(300); ok(!!(await page.$(b_("title"))), "Escape goes back to the title");
+    await look([b_("play"), b_("multi"), b_("circuit"), b_("rules"), b_("sun"), b_("sword")], "a returning player has the Circuit and Learn"); await tap("rules"); await look([b_("rules-tutorial"), b_("rules-close")], "Learn has the Tutorial at its foot"); await page.keyboard.press("Escape"); await page.waitForTimeout(300); ok(!(await page.$(b_("rules-sheet"))), "Escape closes Learn");
   } catch(e){ bad.push(n + ": " + String(e && e.message || e).split("\n").slice(0, 3).join(" ")); }
   errors.forEach(e => bad.push(n + ": " + e)); await context.close(); console.log((bad.some(x => x.startsWith(n)) ? "FAIL " : "ok   ") + n);
 }

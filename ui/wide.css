@@ -15,7 +15,7 @@
   .stage.fl .sheet.mn[data-b="report-sheet"]{max-height:calc(var(--vh) - 48px)}
 }
 @media (min-width:700px){
-  .stage.fl :is(.cx:not(.c7):not(.f7),.who,.f2,.doors,.lo)>.frame{max-width:720px;margin:0 auto}
+  .stage.fl :is(.cx:not(.c7):not(.f7),.who,.doors,.lo)>.frame{max-width:720px;margin:0 auto}
 }
 /* a tablet held upright: the portraits take the height (four rows capped at a phone's 148 px left a band empty above and below) */
 @media (min-width:700px) and (min-height:900px){
@@ -44,17 +44,14 @@
   .stage.fl .f1 .sun{left:calc(var(--col) + var(--wm)*1.72);top:calc(50% - var(--wm)*1.45);width:128px;height:128px}
   .stage.fl .f1 .rays{left:calc(var(--col) + var(--wm)*1.72 - 146px);top:calc(50% - var(--wm)*1.45 - 146px)}
   .stage.fl .f1 .sunglow{left:calc(var(--col) + var(--wm)*1.72 - 146px);top:calc(50% - var(--wm)*1.45 - 146px)}
-  .stage.fl .f1 .tag{padding:14px 0 0 var(--col);font-size:18px;display:block}
-  html[data-band] .stage.fl .f1 .tag{display:block}
-  .stage.fl .f1.fresh .tag{font-size:19px;line-height:26px}
-  html[data-band] .stage.fl .f1.fresh{--wm:clamp(112px,calc(var(--vh)*.2),176px)}
   .stage.fl .f1 .band{position:static;flex:none;min-height:0;height:0;margin:0}
   .stage.fl .f1 .band .artband{left:max(38%,calc(var(--col) + 330px));right:var(--out-r);top:var(--out-t)!important;bottom:var(--out-b)!important;background-image:var(--big),var(--art)!important;background-size:auto 230%!important;background-position:50% 21.5%!important;
     -webkit-mask-image:linear-gradient(to right,transparent,#000 34%);mask-image:linear-gradient(to right,transparent,#000 34%);z-index:0}
   .stage.fl .f1 .band .shade{left:var(--split);height:200px;bottom:var(--out-b);right:var(--out-r);-webkit-mask-image:linear-gradient(to right,transparent,#000 30%);mask-image:linear-gradient(to right,transparent,#000 30%)}
   .stage.fl .f1 .band .who{left:auto;right:36px;bottom:88px;text-align:right}
   .stage.fl .f1 .who b{font-size:64px;line-height:60px}
-  .stage.fl .f1 .band .chip{right:36px!important;bottom:44px!important;height:32px;border-radius:16px;padding:0 14px}
+  .stage.fl .f1 .band .turn{right:36px;bottom:52px}
+  .stage.fl .f1 .sword{left:calc(var(--col) - 14px)}
   .stage.fl .f1 .band .whochip{left:auto;right:148px;top:14px}
   .stage.fl .f1 .cta{align-items:flex-start;padding:26px 0 0 var(--col);width:max-content;gap:12px}
   .stage.fl .f1 .cta .btn{width:320px;height:64px}
@@ -73,7 +70,7 @@
   .stage.fl .sel .pt{background-size:auto 218%;background-position:50% 23%}
   .stage.fl .sel .pt .tn{font-size:18px;line-height:18px;left:8px;bottom:12px}
   .stage.fl .sel .pt:hover{box-shadow:var(--e2),inset 0 0 0 1px rgba(255,255,255,.3)}
-  .stage.fl .sel .pt.on.me:hover{box-shadow:0 0 0 3px var(--you),0 0 14px rgba(79,216,164,.5)}
+  .stage.fl .sel .pt.on.me:hover{box-shadow:0 0 0 3px var(--you),0 0 14px rgba(var(--you-rgb),.5)}
   .stage.fl .sel .pt.on.foe:hover{box-shadow:0 0 0 3px var(--opp),0 0 14px rgba(183,148,255,.5)}
   .stage.fl .sel :is(.order,.foot){width:min(100%,640px);margin:0 auto}
   .stage.fl .sel .foot{padding-bottom:18px}

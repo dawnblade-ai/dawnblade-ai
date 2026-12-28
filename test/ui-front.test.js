@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const play = read("play.html"), front = read("index.html"), A = require("../ui/about.js"), F = require("../ui/flow.js"), R = require("../ui/result.js"), Circuit = require("../tools/selfplay.js");
+const play = read("play.html"), front = read("index.html"), M = require("../ui/menu.js"), F = require("../ui/flow.js"), R = require("../ui/result.js"), Circuit = require("../tools/selfplay.js");
 const cards = h => Object.fromEntries([...h.matchAll(/<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)"\/?>/g)].map(m => [m[1], m[2]]));
 
 test("a shared link shows the same card from both pages (the address bar says play.html)", () => {
@@ -13,8 +13,8 @@ test("a shared link shows the same card from both pages (the address bar says pl
   assert.ok(Object.keys(a).length >= 10, "play.html carries the card");
   assert.deepEqual(a, b);
   assert.equal(a["og:url"], "https://dawnblade-ai.github.io/dawnblade-ai/");
-  assert.equal(A.LINK({document: {querySelector: () => ({getAttribute: () => a["og:url"]})}}), a["og:url"]);
-  assert.equal(A.LINK({}), a["og:url"], "and the page passes on that address with no page to read it from");
+  assert.equal(M.HOME({document: {querySelector: () => ({getAttribute: () => a["og:url"]})}}), a["og:url"]);
+  assert.equal(M.HOME({}), a["og:url"], "and the page passes on that address with no page to read it from");
 });
 test("the card's picture is there, is the size it says, and is light enough for a messenger", () => {
   const c = cards(play), f = c["og:image"].replace(c["og:url"], "").replace(/\?.*$/, ""), b = fs.readFileSync(path.join(ROOT, f));
@@ -27,7 +27,6 @@ test("the card's picture is there, is the size it says, and is light enough for 
 test("the number of heroes it promises is the number there are", () => {
   const n = Circuit.W.HEROES.length, WORDS = {16: "Sixteen", 17: "Seventeen", 18: "Eighteen", 19: "Nineteen", 20: "Twenty"};
   assert.ok(cards(play)["og:description"].startsWith(WORDS[n] + " heroes"), n + " heroes");
-  assert.match(A.facts(n)[0].h, new RegExp("^" + n + " heroes"));
 });
 
 const door = search => { let to = null; const js = /<script>(\/\* CRESCENDO[\s\S]*?)<\/script>/.exec(front)[1];

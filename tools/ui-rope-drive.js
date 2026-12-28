@@ -54,7 +54,7 @@ async function run(engine){
     try {
       /* the switch */
       await at(G); let r = await read(); ok(!r.timed && !r.face, "a clock runs in a game nobody asked it of");
-      await page.locator(b_("hub-left")).click(); const row = page.locator(b_("row-clock")); await row.scrollIntoViewIfNeeded(); await row.click();
+      await page.locator(b_("hub-left")).click(); await page.locator(b_("row-tune")).click(); const row = page.locator(b_("row-clock")); await row.scrollIntoViewIfNeeded(); await row.click();
       ok(/next game/.test(await row.textContent()), "the row does not say the clock starts with the next game: " + await row.textContent()); await shot("menu");
       ok(!(await read()).timed, "the game under way was timed from the middle");
       await page.evaluate(() => localStorage.removeItem("dawnblade.crescendo.save")); await at(G); await until(() => document.querySelector('[data-b="rope-clock"]')); r = await read();

@@ -84,7 +84,7 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 .block .st.def{--stamp:20px;font-size:14px}
 /* states */
 .cd.ready{transform:translateY(-4px)}
-.cd.ready::before{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:3px;border-radius:3px;background:var(--you);box-shadow:0 0 8px rgba(79,216,164,.7)}
+.cd.ready::before{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:3px;border-radius:3px;background:var(--you);box-shadow:0 0 8px rgba(var(--you-rgb),.7)}
 /* in the hand the whole frame lights (a bar under the card would sit on its type), and a card that waits is only a shade quieter: its name,
    numbers and art stay readable. Jade, not gold: gold on a card already means "the coach points here" and "pitched for the cost". */
 .cd.hand.ready{transform:translateY(-3px)} html[data-band="compact"] .cd.hand.ready{transform:translateY(-1px)}

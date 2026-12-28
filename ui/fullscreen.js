@@ -115,9 +115,9 @@ function Corner(p){
 /* the menu's rows */
 function Rows(p){
   var st = useFull();
-  return html`${st === "on" || st === "off" ? html`<button class="mrow" data-tap data-b="row-full" aria-pressed=${st === "on" ? "true" : "false"} onClick=${toggle}><${Ico} n="full"/><span class="t">Full screen<small>Hides the browser\u2019s bars</small></span><${F().Switch} on=${st === "on"}/></button>` : null}
-    ${st === "steps" ? html`<button class="mrow" data-tap data-b="row-full" onClick=${p.onSteps}><${Ico} n="full"/><span class="t">Full screen<small>Three steps to a Home Screen icon</small></span><${Ico} n="next"/></button>` : null}
-    ${st !== "app" && installable() ? html`<button class="mrow" data-tap data-b="row-install" onClick=${install}><${Ico} n="addto"/><span class="t">Add to Home Screen<small>Its own icon, full screen from the first tap</small></span></button>` : null}`;
+  return html`${st === "on" || st === "off" ? html`<button class="mrow" data-tap data-b="row-full" aria-pressed=${st === "on" ? "true" : "false"} onClick=${toggle}><${Ico} n="full"/><span class="t">Full screen</span><${F().Switch} on=${st === "on"}/></button>` : null}
+    ${st === "steps" ? html`<button class="mrow" data-tap data-b="row-full" onClick=${p.onSteps}><${Ico} n="full"/><span class="t">Full screen</span><${Ico} n="next"/></button>` : null}
+    ${st !== "app" && installable() ? html`<button class="mrow" data-tap data-b="row-install" onClick=${install}><${Ico} n="addto"/><span class="t">Add to Home Screen</span></button>` : null}`;
 }
 /* the steps. `backup()` writes the player's file (ui/select.js); an app opened from its icon keeps its own storage, so without it a
    player's name and record would seem lost there */
@@ -139,6 +139,22 @@ function Steps(p){
     </div></div>`;
 }
 
+/* A SCREEN THAT TAKES THE PLACE OF ANOTHER (J373): the button that was pressed is gone, and with it the place on the page. For a keyboard alone: going forward the new
+   screen takes the focus, so Tab starts at its top; going back it returns to the button the player went in by, told by its data-b. A finger or a mouse never sees it.
+   `e` is every key pressed, before the page answers it (ui/fullscreen.js `holdFlow`; asked at that moment, for this file comes after the title); `off` says a match is on the table. */
+var way = [];
+function trail(e, off){
+  var d = root.document, id = function(b){ return d.querySelector('.scr [data-b="' + b + '"]'); };
+  var look = function(back, n){ if(off() || d.activeElement && d.activeElement !== d.body) return;
+    var to = null; if(back){ for(var i = way.length - 1; i >= 0 && !to; i--) if((to = id(way[i]))) way.length = i; }
+    var found = !!to; if(!to){ var all = d.querySelectorAll(".scr"); to = all[all.length - 1]; if(to && !to.hasAttribute("tabindex")){ to.tabIndex = -1; to.style.outline = "none"; } }
+    if(to && (!back || found || n > 2)) to.focus({preventScroll: true}); };
+  if(e.repeat || off() || !/^(Enter| |Escape)$/.test(e.key)) return; var on = d.activeElement; if(!on || on === d.body && e.key !== "Escape") return;
+  var back = e.key === "Escape" || /^(Back|Close)$/.test(on.getAttribute("aria-label") || ""), b = on.closest && on.closest("[data-b]"), n = 0;
+  if(!back && b && way[way.length - 1] !== b.dataset.b){ way.push(b.dataset.b); if(way.length > 12) way.shift(); }
+  var go = function(){ if(on !== d.body && on.isConnected && d.activeElement === on) return n < 12 && again(); look(back, n); if(n < 12 && d.activeElement === d.body) again(); }, again = function(){ n++; setTimeout(go, 60 + 20 * n); };   /* a screen may still be on its way (ui/lazy.js) */
+  again();
+}
 /* ---- BACK ON THE FLOW SCREENS (P16a) ----
    Off the title and off the table (the table keeps its own entries, above), the app holds ONE history entry; a back gesture that pops
    it presses the screen's own Back button (every flow screen draws one, `aria-label="Back"`), so the gesture steps back exactly as the
@@ -173,9 +189,9 @@ function holdFlow(r, f){
     r.setTimeout(() => { if(e.defaultPrevented || f.screen() === "table") return;
       const b = d.querySelector('.scr [data-b="reader"]') || d.querySelector('.scr [data-b="scrim"]') || [...d.querySelectorAll('.scr [aria-label="Back"]')].pop();
       if(b && !b.disabled) b.click(); }, 0); };
-  const trail = e => { if(r.DawnUIMenu) r.DawnUIMenu.trail(e, () => f.screen() === "table"); }; r.addEventListener("keydown", trail, true);
+  const keep = e => trail(e, () => f.screen() === "table"); r.addEventListener("keydown", keep, true);
   r.addEventListener("popstate", pop); r.addEventListener("keydown", esc);
-  return { sync, off: () => { r.removeEventListener("keydown", trail, true); r.removeEventListener("popstate", pop); r.removeEventListener("keydown", esc); } };
+  return { sync, off: () => { r.removeEventListener("keydown", keep, true); r.removeEventListener("popstate", pop); r.removeEventListener("keydown", esc); } };
 }
 
 

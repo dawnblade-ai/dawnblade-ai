@@ -43,7 +43,7 @@
 .stage.fl .sel .pt::before{content:"";position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(to top,rgba(8,11,13,.96),rgba(8,11,13,.55) 45%,transparent)}
 .stage.fl .sel .pt .tn{position:absolute;left:4px;right:3px;bottom:10px;font:800 13px/13px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-0);
   text-shadow:0 1px 4px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.stage.fl .sel .pt.on.me{box-shadow:0 0 0 3px var(--you),0 0 14px rgba(79,216,164,.5)}
+.stage.fl .sel .pt.on.me{box-shadow:0 0 0 3px var(--you),0 0 14px rgba(var(--you-rgb),.5)}
 .stage.fl .sel .pt.on.foe{box-shadow:0 0 0 3px var(--opp),0 0 14px rgba(183,148,255,.5)}
 .stage.fl .sel .pt .bar{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
 .stage.fl .sel .pt .bar i{display:block;height:100%;background:var(--won)}
@@ -66,7 +66,6 @@ html[data-band=compact] .stage.fl .sel .vs .por{width:38px;height:38px}
 .stage.fl .f1 .band .whochip{pointer-events:auto;display:inline-flex;align-items:center;background:rgba(10,14,16,.78);box-shadow:0 0 0 1px rgba(255,255,255,.18);position:absolute;left:var(--gut);top:8px;height:44px;max-width:calc(100% - 2*var(--gut));padding:0 12px;border-radius:22px;
   gap:8px;color:var(--ink-0);text-transform:none;z-index:3}
 .stage.fl .f1 .band .whochip .nmx{font:600 15px/18px var(--f-text);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.stage.fl .f1 .band .whochip .mono{font:600 12px/14px var(--f-mono);color:var(--brass-hi);flex:none}
 @media (max-width:340px){.stage.fl .sel .ask .lab{letter-spacing:0;font-size:12px}.stage.fl .sel .pt .tn{font-size:12px;letter-spacing:0;left:3px;right:2px}.stage.fl .sel .nm small{white-space:normal;font-size:12px;line-height:11px}}   /* J311: the two labels keep a gap, and every name is whole (J350: Between Worlds on two lines) */
 @media (max-width:374px){.stage.fl .sel .vs{gap:4px}.stage.fl .sel .vs .side,html[data-band=compact] .stage.fl .sel .vs .side{gap:4px;padding:0 5px}.stage.fl .sel .vs .por{width:39px;height:39px}}
 @media (max-width:340px){.stage.fl .sel .vs .por,html[data-band=compact] .stage.fl .sel .vs .por{width:35px;height:35px}}   /* J381: DORINTHEA in one piece */

@@ -226,7 +226,7 @@ function C6(p){
   var dots = hs.map(function(h){ var r = camp.hero[h.k] || {green: 0, total: 0}; return html_`<i class=${r.total && r.green === r.total ? "c" : r.green ? "n" : ""}></i>`; });
   var rowsDone = hs.filter(function(h){ var r = camp.hero[h.k]; return r && r.total && r.green === r.total; }).length;
   var nx = CC().pickUnbeaten(s, hs);
-  var primary = !rec ? {label: "Play today’s challenge", go: function(){ nav.go("c8"); }} : nx ? {label: "Random unbeaten match", go: function(){ nav.fight(nx); }} : {label: "Play", go: nav.toWays};
+  var primary = !rec ? {label: "Play today’s challenge", go: function(){ nav.go("c8"); }} : nx ? {label: "Random unbeaten match", go: function(){ nav.fight(nx); }} : {label: "Play", go: nav.toPlay};
   var standing;
   if(you) standing = html_`<div class="row" style="margin-top:8px;gap:${offline ? 10 : 12}px"><span class="nn m" style=${offline ? "color:var(--ink-1)" : ""}>${you.rating}</span><span class="sp">${offline ? html_`<div class="t13">As of ${Vw.agoLong(Date.now() - srv.at)} ago. The server is not answering.</div>` : html_`<div class="ttl3">${you.listed && you.rank != null ? "#" + you.rank + " on the ladder" : "Rated, not yet listed"}</div>`}</span>${!offline && path ? html_`<${Pt.Mv} d=${path.move}/>` : null}${Ic("next", 22)}</div>`;
   else standing = html_`<div class="row" style="margin-top:8px;gap:12px"><span class="nn m" style="color:var(--ink-2)">1200</span><span class="sp"><div class="t13">Everyone starts here. Open a ranked table to be rated.</div></span>${Ic("next", 22)}</div>`;
@@ -334,7 +334,6 @@ function C8(p){
    HOOKS into F2, F3, F4, F8
    ============================================================ */
 /* F2's fifth card: "The Circuit" (always lit: the solo half needs no server) */
-var WAYS_CARD = {id: "circuit", title: "The Circuit", text: "Your field, today’s challenge, your record and the ladder.", tag: "Solo progress · no sign-in"};
 /* F3: a hero's mastery pips (at SPARRED and above only: an untried hero shows none) */
 function tilePips(k){
   try {
@@ -367,5 +366,5 @@ function dailySeating(first, foeName){
 
 return {C5: null, C6: C6, C7: C7, C8: C8, finish: finish, gameOf: gameOf, recordGame: recordGame, beatsOf: beatsOf, resultKit: resultKit, RankedPlate: RankedPlate, Beats: Beats,
   shareText: shareText, weekStrip: weekStrip, dailyStats: dailyStats, resetIn: resetIn, dateWord: dateWord, today: today,
-  WAYS_CARD: WAYS_CARD, tilePips: tilePips, peekPips: peekPips, sitLabel: sitLabel, dailySeating: dailySeating};
+  tilePips: tilePips, peekPips: peekPips, sitLabel: sitLabel, dailySeating: dailySeating};
 });

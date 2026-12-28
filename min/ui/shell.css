@@ -84,7 +84,7 @@ font-size:11px;line-height:13px;padding:0 5px 1px;border-radius:5px;background:v
 .block .st.def{--stamp:20px;font-size:14px}
 
 .cd.ready{transform:translateY(-4px)}
-.cd.ready::before{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:3px;border-radius:3px;background:var(--you);box-shadow:0 0 8px rgba(79,216,164,.7)}
+.cd.ready::before{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:3px;border-radius:3px;background:var(--you);box-shadow:0 0 8px rgba(var(--you-rgb),.7)}
 
 
 .cd.hand.ready{transform:translateY(-3px)}html[data-band="compact"] .cd.hand.ready{transform:translateY(-1px)}

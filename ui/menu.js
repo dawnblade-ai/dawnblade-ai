@@ -15,6 +15,8 @@ var F = function(){ return root.DawnUIFlow || {}; };
 function store(k, v){ return F().store(k, v); }
 function Ico(p){ return F().Ico(p); }          /* flow's icon (its sprite is in the page) */
 function Switch(p){ return F().Switch(p); }
+/* the address to pass on: the page's own og:url, so a link made on any copy opens the front door and never a game */
+function HOME(env){ var m = env && env.document && env.document.querySelector && env.document.querySelector('meta[property="og:url"]'); return (m && m.getAttribute("content")) || "https://dawnblade-ai.github.io/dawnblade-ai/"; }
 /* A SHEET OVER THE PAGE IS A DIALOG (J360): `ref=${dlg}` on it takes the focus as it opens, keeps Tab inside, and gives the focus back to what had it.
    One function for every such sheet; two can stand on each other (a word in How to play over the menu), so the last one opened is the one that leaves. */
 var OPEN = [];
@@ -33,22 +35,6 @@ function dlg(el){
   el.tabIndex = -1; el.addEventListener("keydown", dlgKey);
   Promise.resolve().then(function(){ if(el.isConnected && !el.contains(d.activeElement)) el.focus({preventScroll: true}); });   /* the library hands an element over before it stands in the page */
 }
-/* A SCREEN THAT TAKES THE PLACE OF ANOTHER (J373): the button that was pressed is gone, and with it the place on the page. For a keyboard alone: going forward the new
-   screen takes the focus, so Tab starts at its top; going back it returns to the button the player went in by, told by its data-b. A finger or a mouse never sees it.
-   `e` is every key pressed, before the page answers it (ui/fullscreen.js `holdFlow`; asked at that moment, for this file comes after the title); `off` says a match is on the table. */
-var way = [];
-function trail(e, off){
-  var d = root.document, id = function(b){ return d.querySelector('.scr [data-b="' + b + '"]'); };
-  var look = function(back, n){ if(off() || d.activeElement && d.activeElement !== d.body) return;
-    var to = null; if(back){ for(var i = way.length - 1; i >= 0 && !to; i--) if((to = id(way[i]))) way.length = i; }
-    var found = !!to; if(!to){ var all = d.querySelectorAll(".scr"); to = all[all.length - 1]; if(to && !to.hasAttribute("tabindex")){ to.tabIndex = -1; to.style.outline = "none"; } }
-    if(to && (!back || found || n > 2)) to.focus({preventScroll: true}); };
-  if(e.repeat || off() || !/^(Enter| |Escape)$/.test(e.key)) return; var on = d.activeElement; if(!on || on === d.body && e.key !== "Escape") return;
-  var back = e.key === "Escape" || /^(Back|Close)$/.test(on.getAttribute("aria-label") || ""), b = on.closest && on.closest("[data-b]"), n = 0;
-  if(!back && b && way[way.length - 1] !== b.dataset.b){ way.push(b.dataset.b); if(way.length > 12) way.shift(); }
-  var go = function(){ if(on !== d.body && on.isConnected && d.activeElement === on) return n < 12 && again(); look(back, n); if(n < 12 && d.activeElement === d.body) again(); }, again = function(){ n++; setTimeout(go, 60 + 20 * n); };   /* a screen may still be on its way (ui/lazy.js) */
-  again();
-}
 /* the arrow keys of a row of tabs (J374): the next one is chosen and has the focus. `onKeyDown=${tabKeys}` on the tablist */
 function tabKeys(e){
   var step = {ArrowRight: 1, ArrowLeft: -1}[e.key], all = [].slice.call(e.currentTarget.querySelectorAll('[role="tab"]:not([disabled])')), i = all.indexOf(root.document.activeElement);
@@ -63,11 +49,8 @@ function Menu(p){
   var came = P.useRef(view); if(came.current !== view) came.current = null;   /* the sheet springs up once, as the menu opens; a page inside it just changes (ui/feel.css) */
   var aud = root.DawnUIAudio, snd = useState(aud ? !aud.muted() : true), sound = snd[0], setSound = snd[1];
   var sp = useState(store(F().K_SPEED) || "standard"), speed = sp[0], setSpeed = sp[1];
-  var qp = useState(store(F().K_PAY) !== "0"), quick = qp[0], setQuick = qp[1];
-  /* QUICK PAY (J131, user 2026-12-20): off = an exact pitch waits for the Play button instead of playing the card on its own */
-  var toggleQuick = function(){ var on = !quick; store(F().K_PAY, on ? "1" : "0"); setQuick(on); };
-  /* THE PRACTICE CLOCK (B5, ui/rope.js): read as a game sits down, so the switch is always about the next one */
-  var RP = root.DawnUIRope, pc = useState(!!(RP && RP.on())), timed = pc[0], setTimed = pc[1], toggleClock = function(){ RP.set(!timed); setTimed(!timed); };
+  /* LESS IS MORE (user, 2026-12-28): a row is its name. What needs a sentence, or is set once, stands in Fine-tune (ui/tune.js) */
+  var sh = useState(""), shared = sh[0], setShared = sh[1];
   var note = useState(""), text = note[0], setText = note[1];
   var said = useState(""), msg = said[0], setMsg = said[1];
   var table = p.variant !== "title";
@@ -78,13 +61,6 @@ function Menu(p){
   var pickSpeed = function(v){ store(F().K_SPEED, v); setSpeed(v); if(p.director) p.director.speed(v); };
   /* the table hands the coach only where one may sit (a tutorial's, v9.33), with the game's own switch */
   var coachShown = !!(p.coach && p.coach.on), toggleCoach = function(){ p.coach.set(!p.coach.on); };
-  /* TUTORIAL TIPS (docs/TUTORIAL.md §6): the stored switch (`dawnui.tips`), and "Show tips again" clears every seen mark */
-  var TP = root.DawnUITips, tp = useState(TP ? TP.tipsOn() : true), tipsOn = tp[0], setTipsOnS = tp[1], ag = useState(false), again = ag[0], setAgain = ag[1];
-  var toggleTips = function(){ var on = !tipsOn; TP.setTipsOn(on); setTipsOnS(on); if(!on && p.tips) p.tips.off(); };
-  var showAgain = function(){ TP.resetSeen(); setAgain(true); };
-  /* at a table only in a tutorial (beside its coach row); in the title's Settings always */
-  var tipRows = function(){ return TP && (table ? !!p.tips : true) ? html`<button class="mrow" data-tap data-b="row-tips" onClick=${toggleTips}><${Ico} n="book"/><span class="t">Tutorial tips<small>A short note the first time something happens</small></span><${Switch} on=${tipsOn}/></button>
-        <button class="mrow" data-tap data-b="row-tips-again" onClick=${showAgain}><${Ico} n="book"/><span class="t">Show tips again<small data-b="tips-again-note">${again ? "Every tip shows again in your next tutorial" : "Tips you have seen stay quiet"}</small></span></button>` : null; };
   /* JUDGE!! (v7.26): the report goes straight to the judge's inbox (servertable.sendReport -> the function -> 013_reports.sql) and the
      player is shown its reference. Nothing is claimed that did not happen: a failure says why in plain words and offers the file instead
      (the old path, kept whole). `kind` is optional; the note may be empty (the board is the report). */
@@ -149,7 +125,7 @@ function Menu(p){
     try { if(root.DawnInvariants && root.DawnInvariants.errors) n += root.DawnInvariants.errors(s.state()).length; } catch(_){}
     return n;
   })();
-  var judgeRow = html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : table ? null : html`<small>Something wrong on this screen? Tell the judge</small>`}</span><${Ico} n="next"/></button>`;
+  var judgeRow = html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : null}</span><${Ico} n="next"/></button>`;
   /* ESCAPE (J228) steps back the way the page's own Back does: a page inside the menu to the menu, the menu to the game. It hears the key first, so nothing under it moves */
   var esc = P.useRef(null);   /* re-set on every draw: a key right behind a tap must not act on the page before */
   esc.current = function(){ if(view === "menu" || view === "full" || home || sending === "sent") p.onClose(); else setView("menu"); };
@@ -162,28 +138,28 @@ function Menu(p){
   return html`<div class=${"scr f8" + (came.current ? " rise" : "")} data-b="menu"><div class="frame">
     <div class="scrim" onClick=${view === "menu" ? p.onClose : null}></div>
     ${view === "menu" ? html`<div class="sheet mn" data-b="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu" ref=${dlg}>
-      <div class="mh"><h2>Menu</h2><span class="chip" data-b="manners">${p.daily ? "Today\u2019s challenge" : p.again ? "Second try" : table ? manners : "Settings"}</span>${close}</div>
+      <div class="mh"><h2>${table ? "Menu" : "Settings"}</h2>${table ? html`<span class="chip" data-b="manners">${p.daily ? "Today\u2019s challenge" : p.again ? "Second try" : manners}</span>` : null}${close}</div>
       <div class="mb">
         <button class="mrow" data-tap data-b="row-sound" onClick=${toggleSound}><${Ico} n="sound"/><span class="t">Sound</span><${Switch} on=${sound}/></button>
         ${root.DawnUIFull ? html`<${root.DawnUIFull.Rows} onSteps=${function(){ setView("full"); }}/>` : null}
-        <div class="mrow sp"><div class="lh"><${Ico} n="speed"/><span class="t">Speed<small>Both players, the same speed</small></span></div>
+        <div class="mrow sp"><div class="lh"><${Ico} n="speed"/><span class="t">Speed</span></div>
           <div class="seg">${["standard", "quick", "instant"].map(function(v){ return html`<button class=${speed === v ? "on" : ""} data-tap data-b=${"speed-" + v} onClick=${function(){ pickSpeed(v); }}>${v[0].toUpperCase() + v.slice(1)}</button>`; })}</div></div>
-        <button class="mrow" data-tap data-b="row-quickpay" onClick=${toggleQuick}><${Ico} n="check"/><span class="t">Quick pay<small>${quick ? "Plays the card once your pitch covers it exactly" : "You press Play after you pitch"}</small></span><${Switch} on=${quick}/></button>
-        ${RP && !net ? html`<button class="mrow" data-tap data-b="row-clock" aria-pressed=${timed ? "true" : "false"} onClick=${toggleClock}><${Ico} n="clock"/><span class="t">Practice clock<small>${table && timed !== !!p.session.timer ? "Starts with your next game" : "A rope burns if you think too long. Against the AI"}</small></span><${Switch} on=${timed}/></button>` : null}
-        ${root.DawnUITune ? html`<button class="mrow" data-tap data-b="row-tune" onClick=${function(){ setView("tune"); }}><${Ico} n="gear"/><span class="t">Fine-tune<small>Notices, hold times, auto pitch, auto pass</small></span><${Ico} n="next"/></button>` : null}
+        ${table || !root.DawnUIPaint ? null : html`<${root.DawnUIPaint.Rows}/>`}
+        ${root.DawnUITune ? html`<button class="mrow" data-tap data-b="row-tune" onClick=${function(){ setView("tune"); }}><${Ico} n="gear"/><span class="t">Fine-tune</span><${Ico} n="next"/></button>` : null}
         ${table ? html`
-          ${ranked ? null : html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){ setView("log"); }}><${Ico} n="log"/><span class="t">Game log<small>Every play so far</small></span><${Ico} n="next" /></button>`}
-          ${!p.coach ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call<small>Says the play it would make, and why</small></span><${Switch} on=${coachShown}/></button>`}
-          ${root.DawnUILearn ? html`<button class="mrow" data-tap data-b="row-rules" onClick=${function(){ setView("rules"); }}><${Ico} n="book"/><span class="t">How to play<small>A turn, the signs, every keyword</small></span><${Ico} n="next"/></button>` : null}
-          ${tipRows()}
+          ${ranked ? null : html`<button class="mrow" data-tap data-b="row-log" onClick=${function(){ setView("log"); }}><${Ico} n="log"/><span class="t">Game log</span><${Ico} n="next" /></button>`}
+          ${!p.coach ? null : html`<button class="mrow" data-tap data-b="row-coach" onClick=${toggleCoach}><${Ico} n="coach"/><span class="t">Coach's call</span><${Switch} on=${coachShown}/></button>`}
+          ${root.DawnUILearn ? html`<button class="mrow" data-tap data-b="row-rules" onClick=${function(){ setView("rules"); }}><${Ico} n="book"/><span class="t">How to play</span><${Ico} n="next"/></button>` : null}
           ${p.session.takeback && p.session.takeback() ? html`<${root.DawnUITakeBack.Row} t=${p.session.takeback()} onClose=${p.onClose}/>` : null}
           ${judgeRow}
-          ${p.again ? html`<button class="mrow" data-tap data-b="row-again" onClick=${p.again.back}><${Ico} n="back"/><span class="t">Back to the result<small>A second try is not kept in your record</small></span></button>` : html`<button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>`}` : null}
-        ${table ? null : html`${tipRows()}${judgeRow}${p.onAbout ? html`<button class="mrow" data-tap data-b="row-about" onClick=${p.onAbout}><${Ico} n="heart"/><span class="t">About Dawnblade<small>What it is, and a link for a friend</small></span><${Ico} n="next"/></button>` : null}`}
+          ${p.again ? html`<button class="mrow" data-tap data-b="row-again" onClick=${p.again.back}><${Ico} n="back"/><span class="t">Back to the result</span></button>` : html`<button class="mrow dg" data-tap data-b="row-concede" onClick=${function(){ setView("concede"); }}><${Ico} n="flag"/><span class="t">Concede and leave</span></button>`}` : null}
+        ${table ? null : html`${judgeRow}
+          <button class="mrow" data-tap data-b="row-share" onClick=${function(){ F().share(root, HOME(root), "Play Flesh and Blood in your browser. Free, fan-made.").then(function(r){ setShared({shown: HOME(root), copied: "Link copied"}[r] || ""); }); }}><${Ico} n="share"/><span class="t">Send to a friend${shared ? html`<small role="status" data-b="share-note" style="-webkit-user-select:text;user-select:text;overflow-wrap:anywhere">${shared}</small>` : null}</span></button>
+          <button class="mrow" data-tap data-b="row-story" onClick=${p.onStory}><${Ico} n="heart"/><span class="t">The opening</span><${Ico} n="next"/></button>`}
         <div class="about" data-b="about"><${F().Alpha} b="alpha-menu"/><p>${F().NOTICE}</p></div>
       </div></div>` : null}
     ${view === "rules" ? html`<${root.DawnUILearn.Rules} bare=${true} onClose=${function(){ setView("menu"); }}/>` : null}
-    ${view === "tune" ? html`<${root.DawnUITune.Page} director=${p.director} onBack=${function(){ setView("menu"); }} onClose=${p.onClose}/>` : null}
+    ${view === "tune" ? html`<${root.DawnUITune.Page} table=${table} net=${net} session=${p.session} tips=${p.tips} director=${p.director} onBack=${function(){ setView("menu"); }} onClose=${p.onClose}/>` : null}
     ${view === "full" ? html`<${root.DawnUIFull.Steps} table=${table} net=${net} backup=${function(){ var S = root.DawnUISelect; return !!(S && root.DawnUIBackup) && S.backup() !== false; }} onClose=${p.onClose}/>` : null}
     ${view === "report" || ask ? html`<div class="sheet mn" data-b="report-sheet" role="dialog" aria-modal="true" aria-label="Report to the judge" ref=${dlg}>
       <div class="mh"><h2>${ask ? "What was unclear?" : "Report a problem"}</h2>${ask ? null : html`<span class="chip br">JUDGE!!</span>`}</div>
@@ -237,5 +213,5 @@ function NameAsk(p){
     </div></div></div>`;
 }
 
-return {Menu: Menu, NameAsk: NameAsk, nameWords: nameWords, dlg: dlg, trail: trail, tabKeys: tabKeys};
+return {HOME: HOME, Menu: Menu, NameAsk: NameAsk, nameWords: nameWords, dlg: dlg, tabKeys: tabKeys};
 });

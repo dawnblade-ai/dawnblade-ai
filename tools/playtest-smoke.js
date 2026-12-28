@@ -122,7 +122,7 @@ async function main(){
     const t0 = Date.now(); let pages = [];
     const ctxs = [];
     /* a context is made here so a failure can screenshot its page and every one is closed */
-    const mk = async (opts, extra) => { const c = await browser.newContext(Object.assign({}, opts, extra)); ctxs.push(c); const p = await c.newPage(); pages.push(p); return {c, p}; };
+    const mk = async (opts, extra) => { const c = await browser.newContext(Object.assign({}, opts, extra)); ctxs.push(c); await c.addInitScript(() => { try { localStorage.setItem("dawnui.story", "1"); } catch(e){} }); /* the opening (v9.60) has been seen */ const p = await c.newPage(); pages.push(p); return {c, p}; };
     /* THE WATCHDOG (v8.88): v8.87's run hung 28 min in "sw" until the job's 30 min timeout killed it, and no verdict was
        filed. Every section takes under a minute on a good day, so a section that runs past SECTION_MS is a FAIL row. */
     let dog = null;

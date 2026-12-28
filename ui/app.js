@@ -29,7 +29,7 @@
 /* THE TITLE FIRST (V7): this file runs while the engine is still arriving (play.html's `defer` tags). The title, the hero select and WHO
    need none of it; every other screen waits for `arrived`, which the page itself says (DOMContentLoaded: every deferred script
    has run). A page that is already parsed (a drive, a drill, no document) has everything. */
-const EARLY = /^(f1|sel|who|fail|about)$/;
+const EARLY = /^(f1|sel|who|fail)$/;
 let arrived = !(root.document && root.document.readyState === "loading");
 const onArrive = [];
 if(!arrived) root.document.addEventListener("DOMContentLoaded", () => { arrived = true; onArrive.splice(0).forEach(f => f()); });
@@ -81,7 +81,7 @@ function fromQuery(search, hash){
   const base = {screen: "f1", hero, foe, kind: "ai", seed: newSeed(), choice: null, urlFirst, mode: "hero", game: 0, v: q.get("v") || "phone",
     peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, park: null, pub: null, mate: null, seatAs: null, row: null, ask: null, any: false, ranked: false, pace: q.get("pace"), join: String(q.get("join") || "").trim().toUpperCase() || null, key: hash ? root.DawnUIFriend.linkKey(hash) : null, guest: false};
   const sc = q.get("screen");
-  if(/^f[1-4]$|^f9$|^c[1-8]$|^sel$|^who$|^about$|^house$|^doors$|^pub$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : {})};
+  if(/^f[134]$|^f9$|^c[1-8]$|^sel$|^who$|^house$|^doors$|^pub$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : {})};
   /* A GAME SENT AS A LINK (v9.41, ui/send.js) */
   const gift = root.DawnUIFriend.gameOf(hash);
   if(gift) return {...base, screen: "shared", shared: {code: gift}};
@@ -138,7 +138,7 @@ function App(){
   const P = root.htmPreact, html = P.html, useState = P.useState, useEffect = P.useEffect;
   const K = root.DawnUIFlow, cat = K.catalog, D = dir(), S = root.DawnUISession, FR = root.DawnUIFriend;
   const st = useState(() => { const q = fromQuery(root.location && root.location.search, root.location && root.location.hash), o = q.screen === "table" || q.shared ? null : FR.straight(root, q.join);   /* this tab was at a friend's table: straight back to it */
-    return {...q, who: whoNow(), ...(o ? {screen: "f9", kind: "rejoin", v: "rejoin", hero: o.hero, straight: o, rj: {code: o.code, friend: o}} : {})}; }), s = st[0], setS = st[1];
+    return {...q, story: !!root.DawnUIStory && root.DawnUIStory.due(root, q), who: whoNow(), ...(o ? {screen: "f9", kind: "rejoin", v: "rejoin", hero: o.hero, straight: o, rj: {code: o.code, friend: o}} : {})}; }), s = st[0], setS = st[1];
   const tk = useState(0), bump = () => tk[1](n => n + 1);
   const nav = patch => setS(x => ({...x, ...patch}));
   /* what a table says after it was opened (`id` = s.seat then): to the page, or to where it was parked meanwhile */
@@ -183,7 +183,7 @@ function App(){
   const CCx = root.DawnCircuit, heroKeys = () => K.catalog.list().map(h => h.k);
   const circ = {
     go: id => go(id), back: () => go(s.from && /^(c\d|f\d)$/.test(s.from) && s.from !== "c4" ? s.from : "c6"),
-    toTitle: () => go("f1"), toWays: () => go("f2"), toCircuit: () => go("c6"),
+    toTitle: () => go("f1"), toPlay: () => go("sel", {selStep: "hero"}), toCircuit: () => go("c6"),
     findOpponent: () => go("f3", {mode: "hero", kind: "online", ranked: true}),
     sitAs: (hero, foe) => sit({hero, foe: foe || cat.draw(hero), kind: "ai", ctx: null, fixedFoe: null, peek: null}),
     /* a kept game (ui/shelf.js): its page, whose way back is this list with that game open */
@@ -372,8 +372,6 @@ function App(){
       body = html`<${C} key=${s.screen} nav=${circ} from=${s.screen === "c7" ? s.fieldFrom || s.from : s.from} sheet=${s.sheet} detail=${s.detail} tab=${s.v === "latest" ? "latest" : null}/>`; break;
     }
     case "shared": body = byDemand("review", root.DawnUISend, () => html`<${root.DawnUISend.Page} key=${s.game} look=${s.shared} pace=${s.pace} onLook=${x => nav({shared: x})} onExit=${leave} onPlay=${() => go("f1")}/>`); break;
-    case "about": { const A = root.DawnUIAbout;
-      body = byDemand("about", A, () => html`<${A.About} onBack=${() => go("f1")} onTutorial=${tutorial} onPlay=${() => single("hero")} onAsk=${() => nav({menu: "ask"})} onRules=${() => nav({rules: true})}/>`); break; }
     case "who": body = html`<${Sel.Who} rec=${s.who} first=${!s.who.welcomed} onSave=${n => nav({who: Id.setName(null, n)})}
         onContinue=${() => { const w = Id.welcome(null), a = s.after; nav({who: w, after: null}); if(a) go(a.screen, a.patch || undefined); else go("f1"); }}
         onBack=${() => go("f1", {after: null})} onExport=${() => Sel.backup(s.who)}
@@ -389,8 +387,6 @@ function App(){
     case "doors": body = html`<${K.Doors} modes=${modes} pub=${pubbed} count=${PU() && inPub ? PU().stand().rows.filter(r => !r.old).length : 0} onBack=${() => go("f1")}
         onRanked=${() => go("f3", {mode: "hero", kind: "online", ranked: true})} onFind=${() => go("f3", {mode: "hero", kind: "online", ranked: false})} onJoin=${() => go("pub")}
         onCreate=${fresh(true)} onLink=${fresh(false)}/>`; break;
-    case "f2": body = html`<${K.Ways} modes=${modes} onCircuit=${() => go("c6")} onBack=${() => go("f1")} onRules=${() => nav({rules: true})}
-        onTutorial=${() => go("f3", {mode: "hero", kind: "tutorial"})} onAI=${() => go("f3", {mode: "hero", kind: "ai"})} onPeople=${() => gate("doors")}/>`; break;
     /* A FRIENDS' TABLE AND ITS RULES (B6a, ui/house.js) */
     case "house": { const HU = root.DawnUIHouse;
       body = byDemand("net", HU, () => html`<${HU.Create} rules=${s.house} page=${s.v} pub=${pubbed} any=${!!s.any} welcome=${s.welcome} word=${s.pass} onBack=${() => go("doors")}
@@ -398,7 +394,7 @@ function App(){
     case "f3": body = html`<${K.Heroes} key=${s.mode + (s.peek || "") + (s.fixedFoe || "")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode === "foe" ? s.foe : s.hero} peek=${s.peek}
         online=${s.kind === "online" && s.mode !== "foe" && !s.fixedFoe} ranked=${!!s.ranked}
         ban=${s.kind === "phones" && s.house ? s.house.ban : null}
-        onBack=${() => s.kind === "phones" && s.mode !== "foe" ? go("house") : s.kind === "online" && s.mode !== "foe" ? go("doors") : go(s.mode === "foe" ? "f4" : "f2")} onPick=${picked}/>`; break;
+        onBack=${() => s.kind === "phones" && s.mode !== "foe" ? go("house") : s.kind === "online" && s.mode !== "foe" ? go("doors") : go(s.mode === "foe" ? "f4" : "f1")} onPick=${picked}/>`; break;
     case "again": { const RD = root.DawnUIRound, i = duo ? duo.info() : null, l = i && i.last, fk = l && l.heroes[1 - s.net.seat], name = K.firstName((cat.byKey(fk) || {}).n) || s.mate || "Your friend";
       if(!i){ body = html`<${Dealing} onBack=${() => go("f1")}/>`; break; }
       body = s.picking && i.hero ? html`<${K.Heroes} key="again" mode="hero" current=${s.hero} sub="Another round" ban=${duo.rules ? duo.rules.ban : null} onBack=${() => nav({picking: false})} onPick=${k => { wish.current = k; nav({picking: false, hero: k}); duo.ask(true); }}/>`
@@ -513,7 +509,7 @@ function App(){
           nav({screen: "table", session: sess, query: null, ctx: saved.ctx || null, hero: saved.rec.hero, foe: saved.rec.foe, game: s.game + 1}); }
         catch(e){ S.clearSave(root); fail("Your saved game could not be picked up again: " + String(e && e.message || e) + ". It has been cleared."); }
       })} : null;
-      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => mate ? backTo(mate) : rejoin(back))} onCircuit=${() => go("c6")} onTrain=${tutorial} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("doors")} mine=${s.park && !s.park.missed ? s.park.kind === "online" ? "Your search" : "Your open table" : null} onMine=${() => unpark()} onHero=${() => single("hero")} onRules=${() => nav({rules: true})} onAbout=${() => go("about")}
+      body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => mate ? backTo(mate) : rejoin(back))} onCircuit=${() => go("c6")} onTrain=${tutorial} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("doors")} mine=${s.park && !s.park.missed ? s.park.kind === "online" ? "Your search" : "Your open table" : null} onMine=${() => unpark()} onHero=${() => single("hero")} onRules=${() => nav({rules: true})} onStory=${() => nav({story: true})} onSun=${() => { root.DawnUIPaint.next("sky"); }}
         onGear=${() => nav({menu: true})} onFull=${() => nav({menu: "full"})}/>`; }
   }
   if(/^(table|replay)$/.test(s.screen) && !waits) return [body, bell ? html`<div class="stage fl ov" data-b="bell-over"><${K.Sprite}/>${bell}</div>` : null];
@@ -521,7 +517,7 @@ function App(){
     ${s.rules && !waits ? html`<${K.Rules} onTutorial=${tutorial} onClose=${() => nav({rules: false})}/>` : null}
     ${s.asked && s.net && s.net.counts && s.net.counts() ? html`<${root.DawnUIParley.Leave} name=${s.net.other() || "the other player"} onStay=${() => nav({asked: false})} onLeave=${() => { dropNet(); go("f1", {net: null, asked: false}); }}/>` : null}
     ${s.nameAsk ? html`<${K.NameAsk} initial=${s.who && s.who.name} onSave=${saveName} onCancel=${() => nav({nameAsk: null})}/>` : null}
-    ${s.menu && !waits ? html`<${K.Menu} variant="title" view=${typeof s.menu === "string" ? s.menu : null} screen=${s.screen === "about" ? "about" : "title"} director=${D} onAbout=${() => go("about", {menu: false})} onTold=${told} onClose=${() => nav({menu: false})}/>` : null}${waits ? null : bell}</div>`;
+    ${s.menu && !waits ? html`<${K.Menu} variant="title" view=${typeof s.menu === "string" ? s.menu : null} screen="title" director=${D} onStory=${() => nav({menu: false, story: true})} onTold=${told} onClose=${() => nav({menu: false})}/>` : null}${waits ? null : bell}${s.story ? html`<${root.DawnUIStory.Story} onEnd=${() => nav({story: false})}/>` : null}</div>`;
 }
 
 /* someone told us what was unclear: the end of a game does not ask again (ui/result.js) */
@@ -532,6 +528,7 @@ function whoNow(){ try { return root.DawnUIIdentity ? root.DawnUIIdentity.ensure
 
 function mount(el){
   const P = root.htmPreact, html = P.html;
+  if(root.DawnUIPaint) root.DawnUIPaint.apply();   /* again: the found color asks the record, which came after ui/paint.js */
   sound(); if(!arrived) onArrive.push(sound);   /* ui/audio.js comes behind the title (v9.17): nothing sounds before a tap, and it listens from the moment it is here */
   /* play.html's loading line (shown while the scripts arrive on a slow link) goes before the app takes the box */
   const wait = el && el.querySelector ? el.querySelector(".boot-wait") : null;

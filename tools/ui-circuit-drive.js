@@ -104,9 +104,7 @@ const SCREENS = [
   { id: "C6 circuit", mock: "circuit-6-home.html?v=midway", app: "?screen=c6", root: ".c6", fx: FULL, sel: S(".cx-back", ".hdr h1", ".card", ".k1 .pt", ".dots17", ".tilel", ".hub .btn") },
   { id: "C6 fresh", mock: "circuit-6-home.html?v=fresh", app: "?screen=c6", root: ".c6", fx: {}, sel: S(".card", ".dots17", ".tilel", ".hub .btn") },
   { id: "C7 field", mock: "circuit-7-field.html?v=fresh", app: "?screen=c7", root: ".c7", fx: {}, sel: S(".hdr h1", ".bar2", ".bar2 .tr", ".fsc", ".fq.corner", ".fq.fhd", ".fq.frw", ".fhalf", ".fsel", ".hub .btn") },
-  { id: "C8 open", mock: "circuit-8-daily.html?v=open", app: "?screen=c8", root: ".c8", fx: {}, sel: S(".hdr h1", ".faces", ".face", ".vsm", ".rl", ".week", ".wd", ".hub .btn"), skip: { ".rl": "the first-player sentence wraps with the day's heroes' names" } },
-  { id: "F2 ways", mock: "circuit-9-ways.html", app: "?screen=f2", root: ".f2", fx: {}, sel: S(".foot .ib", ".hdr h1", ".modes .mode", ".foot .link"),
-    skip: { ".foot .link": "v9.41 (J297): the words stand in the middle of the screen, not of what Back leaves" } }
+  { id: "C8 open", mock: "circuit-8-daily.html?v=open", app: "?screen=c8", root: ".c8", fx: {}, sel: S(".hdr h1", ".faces", ".face", ".vsm", ".rl", ".week", ".wd", ".hub .btn"), skip: { ".rl": "the first-player sentence wraps with the day's heroes' names" } }
 ];
 
 async function openApp(pw, browser, engine, vp, url, fx, errors){
@@ -153,12 +151,11 @@ async function runBoxes(pw, browser, engine, vp, sc, diffsSeen){
 const STORE = page => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("dawnblade.circuit") || "null"); } catch (e) { return null; } });
 async function flows(pw, browser, engine, vp){
   const errors = [], bad = [], steps = [], ok = s => steps.push(s);
-  const a = await openApp(pw, browser, engine, vp, "?screen=f2", {}, errors), page = a.page;
+  const a = await openApp(pw, browser, engine, vp, "?screen=c6", {}, errors), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); ok(what); } catch (e) { bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   try {
     await settle(page, 300);
-    if ((await page.evaluate(() => document.querySelectorAll('[data-b^="mode-"]').length)) !== 4) bad.push("F2 does not show four cards");
-    await tapB(page, "mode-circuit"); await need('[data-b="c6"]', "F2 -> The Circuit (C6)");
+    await need('[data-b="c6"]', "The Circuit (C6)");
     const daily = await page.evaluate(() => { const D = window.DawnCircuit; return D.dailyDeal(D.dayOf(), window.HEROES); });
     await tapB(page, "daily"); await need('[data-b="c8"]', "C6 -> Today's challenge (C8)");
     await tapB(page, "play"); await need('[data-b="sitdown"]', "C8 -> F4 (fixed)");

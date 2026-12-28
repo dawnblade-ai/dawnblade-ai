@@ -1,6 +1,5 @@
 /* ui-flow.test.js — the flow's LOGIC (ui/flow.js pure half), headless, over the session's real seams:
 
-     modeRows       F2 lights each mode exactly when DawnUISession.modes() says this page can run it
      seatingLocal   the coin off the seed: the winner chooses, the AI winner always goes first
      seatingNet /   a networked table's coin (the throw, the seating call) and where its life is: wait | sit | play | drop | fail
      netStage       — driven over a REAL room (two openNetworked surfaces over a fake PeerJS), the way the page's two phones talk
@@ -19,21 +18,6 @@ const W = loadData(), E = {};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view",
   DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire", DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps"})) E[k] = require("../engine/" + f + ".js");
 const env = {...W, ...E, DAWN_POOL: require("../data/pool.js"), DawnUILine: require("../ui/line.js")};
-
-test("F2 lights each mode exactly when the session says so, in the mockup's order", () => {
-  const ids = m => F.modeRows(m).map(r => r.id + (r.enabled ? "+" : "-")).join(" ");
-  /* T1 (user, 2026-12-12): the Dummy left play.html; the Tutorial (a mirror, the coach on) leads, lit wherever a local table runs */
-  assert.equal(ids({local: true, server: true, room: true}), "tutorial+ ai+ people+");
-  assert.equal(ids({local: true, dummy: true, server: false, room: true}), "tutorial+ ai+ people+");
-  assert.equal(ids({local: true, server: true, room: false}), "tutorial+ ai+ people+"); assert.equal(ids({local: true}), "tutorial+ ai+ people-");
-  assert.equal(ids({}), "tutorial- ai- people-");
-  assert.equal(ids(undefined), "tutorial- ai- people-");
-  assert.equal(F.modeRows({local: true})[0].lead, true, "the Tutorial is the lead card");
-  assert.ok(F.modeRows({local: true}).every(r => !/dummy/i.test(r.id + r.title + r.text + r.tag)), "no row offers the Dummy");
-  assert.ok(F.modeRows({}).every(r => r.title && r.text && r.tag), "every row has its words");
-  const real = S.modes(env);   /* and against this page's real answer */
-  assert.deepEqual(F.modeRows(real).map(r => r.enabled), [real.local, real.local, real.room || real.server]);
-});
 
 test("the coin: the winner chooses; the AI winner always goes first", () => {
   let p = null, a = null;

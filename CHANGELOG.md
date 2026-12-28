@@ -1,3 +1,12 @@
+## v9.60 — Less is more
+
+- **An opening.** Dawnblade begins with a short tribute to Legend Story Studios and the history of Flesh and Blood, and says what this place is for. It plays once; the title knows how to play it again.
+- **A quieter title.** The explanations are gone. Learn holds the rules and the Tutorial together.
+- **Your colors.** Six for your side of the table, five for the table itself. One of them is not given, it is found.
+- **Shorter menus.** A row is its name. What is set once (Quick pay, the practice clock, the tutorial's tips) moved into Fine-tune.
+- **Gone:** the "How do you want to play?" page, "What is Dawnblade?", and the player ID on the title. Your ID and your backup are behind your name.
+- Fixed: on a first visit the keyboard could lose its place after "What is this?" (J393).
+
 ## v9.59 — One draft, one window
 
 - **A draft open in two windows of one phone** is played in the newer one. The older one says so at once, its clock stands still, and it no longer answers for you.

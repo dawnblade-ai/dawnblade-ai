@@ -196,6 +196,8 @@ async function openPage(pw, browser, engine, vp, url, errors, art, init){
   /* THE CHANNEL (Alpha M4, ui/channel.js): a drive's click acts at once (every charge scaled to 0); a URL with `channel=1` keeps the
      real charges, for the section that holds them (runChannel) */
   if(!/[?&]channel=1\b/.test(url)) await page.addInitScript(() => { window.DAWN_CHANNEL = 0; });
+  /* the opening (ui/story.js) has been seen, unless the drive speaks of it itself (tools/ui-front-drive.js) */
+  if(!/dawnui\.story/.test(String(init))) await page.addInitScript(() => { try { localStorage.setItem("dawnui.story", "1"); } catch(e){} });
   if(init) await page.addInitScript(init);
   await page.goto(url);
   return { page, context };

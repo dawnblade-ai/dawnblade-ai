@@ -55,7 +55,7 @@ async function main(){
   const toPrompt = async p => { for(let k = 0; k < 60; k++){ const how = await p.evaluate(D.advanceTo("(st, v, J) => J.waitingOn(st) === 0 && !!st.prompt")); if(how === "ok") break; if(!/^waiting/.test(how)) throw new Error("no prompt: " + how); await p.waitForTimeout(150); }
     await p.waitForSelector(".sh-sheet:not(.waiting)", { timeout: 9000 }); await p.waitForTimeout(700); };
   const CASES = [
-    ["title", "?screen=f1"], ["settings", "?screen=f1", tap("gear")], ["rules", "?screen=f1", tap("rules")], ["who", "?screen=who"], ["ways", "?screen=f2"], ["select", "?screen=sel&hero=iyslander&foe=kayo"],
+    ["title", "?screen=f1"], ["settings", "?screen=f1", tap("gear")], ["rules", "?screen=f1", tap("rules")], ["who", "?screen=who"], ["the opening", "?screen=f1", async p => { await tap("sword")(p); for(let i = 0; i < 4; i++) await p.keyboard.press("ArrowRight"); await need('[data-b="story-enter"]')(p); await p.waitForTimeout(2600); }], ["select", "?screen=sel&hero=iyslander&foe=kayo"],
     ["heroes", "?screen=f3"], ["preview", "?screen=f3&peek=iyslander"], ["sit down", "?screen=f4&hero=iyslander&foe=viserai&first=0", p => p.waitForTimeout(2600)],
     ["sideboard", "?screen=f4&hero=iyslander&foe=viserai&first=0", async p => { await p.waitForTimeout(2600); await tap("gear")(p); await need('[data-b="loadout"]')(p); }],
     ["waiting", "?screen=f9&v=phone"], ["quiet", "?screen=f9&v=quiet"], ["c1", "?screen=c1"], ["c2", "?screen=c2"], ["c3", "?screen=c3"], ["c6", "?screen=c6"], ["c7", "?screen=c7"], ["c8", "?screen=c8"],

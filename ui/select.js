@@ -49,18 +49,17 @@ function Who(p){
     rd.readAsText(f); e.target.value = "";
   };
   return html`<div class="scr who" data-b="who"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${p.first ? "Welcome" : "You"}</span>Who's playing?</h1></div>
+    <div class="hdr"><h1>Who's playing?</h1></div>
     <div class="body">
-      <div class="idcard" data-b="who-id"><span class="lab">Your player ID</span><b class="mono">${Id.fmtId(rec.id)}</b>
-        <p>Made just for you on this device, from a secret key that never leaves it. Share the ID; keep a backup of the key.</p></div>
+      <div class="idcard" data-b="who-id"><span class="lab">Your player ID</span><b class="mono">${Id.fmtId(rec.id)}</b></div>
       <label class="lab" for="who-name">Your name</label>
       <input id="who-name" class="ta" data-b="who-name" maxlength="48" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Any name, up to 24 characters"
         value=${draft} onInput=${function(e){ setDraft(e.target.value); }} onKeyDown=${function(e){ if(e.key === "Enter") done(); }}/>
-      <div class="meta"><span class="lab" data-b="who-count">${count} / ${Id.NAME_MAX}</span><span class="lab">Change it any time</span></div>
+      <div class="meta"><span class="lab" data-b="who-count">${count} / ${Id.NAME_MAX}</span></div>
       <div class="bk"><button class=${"btn sec" + off} disabled=${!!off} data-tap data-b="who-export" onClick=${function(){ var had = p.onExport(); setMsg(had === false ? "The backup could not be saved here." : "Backup saved" + (had ? ", with " + had : "") + ". Keep the file somewhere safe: it holds your key."); }}>Save a backup</button>
         <button class=${"btn sec" + off} disabled=${!!off} data-tap data-b="who-import" onClick=${function(){ if(file.current) file.current.click(); }}>Restore a backup</button>
         <input ref=${file} type="file" accept=".json,application/json" style="display:none" data-b="who-file" onChange=${pickFile}/></div>
-      ${msg ? html`<p class="msg" role="status" data-b="who-msg">${msg}</p>` : html`<p class="bknote" data-b="who-note">One file holds all you play alone: your record, sideboards, matchup notes, tutorials, settings and a game in progress.</p>`}
+      ${msg ? html`<p class="msg" role="status" data-b="who-msg">${msg}</p>` : html`<p class="bknote" data-b="who-note">You live on this device. A backup is one file that holds all of it.</p>`}
     </div>
     <div class="foot"><div class="tb" data-b="thumb">${p.onBack ? html`<button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button>` : null}
       <button class="btn" data-tap data-b="who-go" onClick=${done}>${p.first ? "Continue" : "Done"}</button></div></div>
