@@ -35,7 +35,7 @@ function negotiate(keys, o){
   assert.equal(L.stepOf(s), "ready");
   return {s, deckSeeds: [d0.deckSeed, d1.deckSeed]};
 }
-const deal = spec => { const m = B.buildMatch(spec, opts());
+const deal = spec => { const m = B.buildMatch(spec, {...opts(), ...(module.exports.CTR0 ? {ctr0: module.exports.CTR0} : {})});   /* CTR0: the first uid, where the rehearsed function starts elsewhere */
   return J.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, ...(module.exports.ASK ? {askPitch: [true, true]} : {})}); };   /* ASK: as a page and the server deal it, the pitch order a question (tools/supabase-rehearse.js) */
 /* the auditor's whole game, as a phone builds it once both seeds are open */
 const truthOf = (lob, deckSeeds) => ({...deal(L.matchSpec(lob, {deckSeeds})), lean: true});

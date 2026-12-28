@@ -141,7 +141,9 @@ async function after(A, B, ok, OWN){
   ok(JSON.stringify(a.rows) === JSON.stringify(b.rows.map(r => r.slice().reverse())), "the two phones count the same", JSON.stringify([a.rows, b.rows]));
   ok(a.mine.length > 5 && JSON.stringify(said(a.mine)) === JSON.stringify(said(b.theirs)) && JSON.stringify(said(a.theirs)) === JSON.stringify(said(b.mine)), "and name the same cards", JSON.stringify([a.mine, b.theirs]).slice(0, 600)); /* the closest call is each reader's own (ui/moments.js: yours first), so the two phones may name different ones */
   const rest = ms => ms.map(m => m.split(/\s*·\s*/).filter(w => w !== "Closest call").join(" · ")).filter(m => !/^Turn \d+$/.test(m));
-  ok(a.ms.length > 1 && JSON.stringify(rest(a.ms)) === JSON.stringify(rest(b.ms)), "and the same highlights, but for each reader's own closest call", JSON.stringify([a.ms, b.ms]));
+  /* what one phone names and the other does not: only where the other's five are full (its own closest call took the last place; "Biggest block" beside it, 2026-12-28) */
+  const each = ms => ms.flatMap(x => { const p = x.split(" · "), t = p.pop(); return p.filter(k => k !== "Closest call").map(k => k + " · " + t); }), fits = (x, y) => y.length >= 5 ? each(x).filter(k => !each(y).includes(k)).length <= 1 : each(x).every(k => each(y).includes(k));
+  ok(a.ms.length > 1 && fits(a.ms, b.ms) && fits(b.ms, a.ms), "and the same highlights, but for each reader's own closest call", JSON.stringify([a.ms, b.ms]));
 }
 async function run(browser, vp, web, R){
   const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };

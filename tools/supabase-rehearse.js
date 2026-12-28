@@ -25,7 +25,9 @@ const {makeStub} = require("./supabase-stub.js");
 const B = require("./supabase-bundle.js");
 const T = require("../test/helpers/judgetable.js");
 const PH = require("../test/helpers/serverphone.js");
-const {dealLikeThePage, matchCatalog} = require("../test/helpers/pagedeal.js");
+const PD = require("../test/helpers/pagedeal.js"), {matchCatalog} = PD;
+/* the live function asks BOTH seats their pitch order (entry.template.ts): without it here every record was "refused by the rules" and no shuffle verified, from the day it did until v9.58 */
+const dealLikeThePage = (spec, ctr0) => PD.dealLikeThePage(spec, ctr0, {askPitch: [true, true]});
 const ST = require("../engine/servertable.js");
 const SHA = require("../engine/sha256.js");
 const {Wr, R} = T;
@@ -139,7 +141,7 @@ async function rehearse(label, entry, deno, uid0){
     await forfeitPhase(label, base, stub, log, world, build, uid0);
     await identityPhase(label, base, stub, log);
     await ladderPhase(label, base, stub, log);
-    await judgePhase(label, base, stub, log, build);
+    await judgePhase(label, base, stub, log, build, uid0);
   } finally { child.kill(); await stub.close(); }
 }
 
@@ -191,12 +193,12 @@ async function rankedPhase(label, base, stub, log, world, build, uid0){
 
 /* B4: the judge's clock of a LEAN ranked table (server/referee.js opCall, engine/court.js, engine/heads.js): two phones' real signatures, checked by the Deno runtime's own
    WebCrypto; a word that does not fit refused; a silence aged in the stub's store; the verdict on two halves. The phones are the drills' (test/helpers/leanreturn.js). */
-async function judgePhase(label, base, stub, log, build){
+async function judgePhase(label, base, stub, log, build, uid0){
   const H = require("../engine/heads.js"), L = require("../engine/lobby.js"), {table} = require("../test/helpers/leanreturn.js"), J = require("../engine/judge.js");
   const go = async b => (await fetch(base + "/functions/v1/table", {method: "POST", headers: {apikey: "sb_publishable_rehearsal", "content-type": "application/json"}, body: JSON.stringify(b)})).json();
   const toks = ["sub-jd-aaaa-1111", "sub-jd-bbbb-2222"].map(x => stub.issueUser(x)), k = [await H.mint(), await H.mint()], errs = log.length;
   for(const i of [0, 1]) await go({op: "me", identity: {token: toks[i]}, name: "Judge " + "AB"[i]});
-  require("../test/helpers/leanplay.js").ASK = true;
+  Object.assign(require("../test/helpers/leanplay.js"), {ASK: true, CTR0: uid0 || 0});   /* dealt as the function deals: the same questions, the same first uid */
   const sit = async () => {
     const T = table(["enigma", "azalea"], {rules: L.RANKED_RULES, pks: k.map(x => x.pk), heads: (lob, s) => H.of(lob, s, k[s])}), keys = [], at = (await go({op: "create", identity: {token: toks[0]}, ranked: true, lean: true})).table;
     for(const tok of toks){ const a = await go({op: "join", table: at, identity: {token: tok}}); keys[a.seat] = a.frames.find(f => f.ch === "judge" && f.key).key; }
@@ -215,6 +217,18 @@ async function judgePhase(label, base, stub, log, build){
   const b = await sit(), t0 = Date.now(), half = s => { const x = b.T.ss[s]; return go({op: "claim", table: b.at, seat: s, key: b.keys[s], record: {...L.leanRecord({...b.T.lob, builds: [build, build], deckRs: [null, null]}, x.log(), {half: s, deckSeed: b.T.deckSeeds[s], proof: x.proof()})}}); };
   await half(0); const v = await half(1);
   row(v.ok === true && !!v.stands && v.stands.n === b.T.ss[0].seq() && v.stands.on === b.foe && !v.result, label + ": judge: two halves are replayed here in " + (Date.now() - t0) + " ms, and a game in the middle has no result", JSON.stringify([v.refused, v.stands, v.disputed, v.audit]));
+  /* B7c: before the deal. Two hellos signed word by word, a bent one refused, two minutes of silence at the throw, and the way out */
+  const PL = require("../engine/parley.js"), signs = k.map(x => H.signer(x.jwk));
+  const early = async () => { const at = (await go({op: "create", identity: {token: toks[0]}, ranked: true, lean: true})).table, keys = [];
+    for(const tok of toks){ const a = await go({op: "join", table: at, identity: {token: tok}}); keys[a.seat] = a.frames.find(f => f.ch === "judge" && f.key).key; }
+    const hi = [0, 1].map(i => L.hello(i, build, true, L.RANKED_RULES)), words = [0, 1].map(async i => ({from: 0, ws: [{m: hi[i], g: await signs[i](PL.text(at, i, 0, hi[i]))}]}));
+    const w = await Promise.all(words), say = (i, x) => go({op: "say", table: at, seat: i, key: keys[i], words: w, have: [1, 1], ...x}), sat = [];
+    for(const i of [0, 1]) sat.push(await go({op: "sit", table: at, seat: i, key: keys[i], pk: k[i].pk}));
+    return {at, w, say, sat}; };
+  const c = await early(), bent = JSON.parse(JSON.stringify(c.w)); bent[1].ws[0].m.build = "another"; const lie = await c.say(0, {words: bent}), told = await c.say(0, {});
+  row(c.sat.every(x => x.ok) && !lie.ok && told.ok && !told.result, label + ": parley: both sit, a signed word is heard, a bent one is refused", JSON.stringify([c.sat.map(x => x.refused), lie.refused, told.refused]));
+  const gone = await c.say(1, {quit: true});
+  row(gone.ok && gone.result && gone.result.how === "forfeit" && gone.result.winner === 0 && gone.result.turns === 0, label + ": parley: getting up before the first card loses the game, recorded once", JSON.stringify([gone.refused, gone.result]));
   row(log.slice(errs).filter(x => /error/i.test(String(x))).length === 0, label + ": judge: the function logged no error", log.slice(errs, errs + 2).join(" ").slice(0, 200));
 }
 
