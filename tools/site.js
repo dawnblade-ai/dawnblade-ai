@@ -12,7 +12,7 @@
    Check it: serve the folder and `node tools/livecheck.js --url http://localhost:<port>/` (the load rows; the server-table
    rows need the live function, so they are the live site's). Point it at the folder's play.html with `--load-only`:
    `node tools/livecheck.js --url http://localhost:<port>/play.html --load-only` (the page answers, its version, every
-   <script src> answers, and the live function's build equals the page's; the two-phone drive plays the classic board and is
+   <script src> answers, and the live function's build equals the page's; the phones need the live function and are
    the live site's). */
 "use strict";
 var fs = require("fs"), path = require("path"), zlib = require("zlib");

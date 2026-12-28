@@ -36,6 +36,58 @@ if(require.main === module && process.env.HTTPS_PROXY && !process.env.NODE_USE_E
 const LC = require("./livecheck.js");
 const { wait } = LC;
 
+/* ---- THE CLASSIC BOARD'S PHONES (out of tools/livecheck.js at R2, docs/RELICS.md, which plays play.html now): they go with the classic board at R5 ---- */
+const RECORD = `
+  window.__rec = {ws: [], fx: [], seq: [], banners: [], errs: []};
+  const WS = window.WebSocket; window.WebSocket = function(u, p){ const w = p ? new WS(u, p) : new WS(u);
+    w.addEventListener("message", e => { try { const m = JSON.parse(e.data); window.__rec.ws.push([Date.now(), m.topic, m.event]); } catch(_){} }); return w; };
+  window.WebSocket.prototype = WS.prototype; for(const k of ["CONNECTING","OPEN","CLOSING","CLOSED"]) window.WebSocket[k] = WS[k];
+  const F = window.fetch; window.fetch = function(u, i){ if(!/functions\\/v1\\/table/.test(String(u))) return F.apply(this, arguments);
+    let op = ""; try { const b = JSON.parse(i.body); op = b.op + (b.frame && b.frame.m ? ":" + b.frame.m.t : ""); } catch(_){} const t0 = Date.now();
+    return F.apply(this, arguments).then(r => { window.__rec.fx.push([t0, Date.now(), op, r.status]); return r; }); };
+  setInterval(() => { const s = window.__dawnTable && window.__dawnTable.session;
+    if(s){ const q = s.seq(), l = window.__rec.seq; if(!l.length || l[l.length - 1][1] !== q) l.push([Date.now(), q]); }
+    for(const el of document.querySelectorAll(".srvbar, .tblerr")){ const t = (el.className + ": " + el.innerText).replace(/\\s+/g, " ").trim(); if(!window.__rec.banners.includes(t)) window.__rec.banners.push(t); } }, 5);
+`;
+/* one lobby step, by the page's own buttons; returns the name of what it pressed (or null) */
+const LOBBY = ({ role, done }) => {
+  const vis = e => e && e.offsetParent !== null, btn = re => [...document.querySelectorAll("button")].find(b => vis(b) && !b.disabled && re.test(b.textContent.trim()));
+  const press = (name, el) => { if(!el || done[name]) return null; el.click(); return name; };
+  if(document.querySelector(".board")) return "board";
+  const heroes = [...document.querySelectorAll(".lobhero")].filter(vis);
+  if(heroes.length && !done.hero) { const h = heroes.filter(x => !x.disabled)[role === "host" ? 0 : Math.min(1, heroes.length - 1)] || heroes[0]; return press("hero", h); }
+  if(done.hero && btn(/^Lock in/) && !done.lock) return press("lock", btn(/^Lock in/));
+  const th = [...document.querySelectorAll(".rthrows button")].filter(b => vis(b) && !b.disabled);
+  if(th.length) { const t = th.find(b => new RegExp(role === "host" ? "rock" : "paper", "i").test(b.textContent)); if(t){ t.click(); return "throw"; } }
+  const sp = [...document.querySelectorAll(".rseatpick button")].filter(b => vis(b) && !b.disabled);
+  if(sp.length && !done.seatpick) return press("seatpick", sp[0]);
+  if(btn(/^Lock the sideboard/) && !done.side) return press("side", btn(/^Lock the sideboard/));
+  return null;
+};
+/* one fresh phone (its own context, so its own sign-in) on the live page, opened and ready ("N cards" in the top bar) */
+async function openPhone(browser, name, o){
+  o = o || {};
+  const ctx = await browser.newContext({ ...(o.proxy ? { ignoreHTTPSErrors: true } : {}), viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage(), ph = { name, ctx, page, errors: [], consoleErrors: [], done: {} };
+  page.on("pageerror", e => ph.errors.push(String(e && e.message || e).slice(0, 200)));
+  page.on("console", m => { if(m.type() === "error") ph.consoleErrors.push(m.text().slice(0, 200) + (m.location().url ? " @ " + m.location().url.slice(0, 80) : "")); });
+  page.on("dialog", d => { ph.errors.push("dialog: " + d.message()); d.dismiss().catch(() => {}); });
+  await page.addInitScript(RECORD);
+  await page.goto((o.url || LC.PAGE_URL).replace(/\?.*$/, "") + (o.query || ""), { waitUntil: "load", timeout: 120000 });
+  await page.waitForFunction(() => /\d+ cards/.test((document.querySelector(".topbar .tag") || {}).textContent || ""), null, { timeout: 120000 });
+  return ph;
+}
+/* both phones walk the who-goes-first lobby by their own buttons until each has a board; returns the ms it took, or null */
+async function walkLobby(A, B, maxMs){
+  const t0 = Date.now();
+  while(Date.now() - t0 < (maxMs || 150000)){
+    const r = await Promise.all([A, B].map(async (ph, i) => { const x = await ph.page.evaluate(LOBBY, { role: i ? "guest" : "host", done: ph.done }).catch(() => null); if(x && x !== "board" && x !== "throw") ph.done[x] = true; return x; }));
+    if(r[0] === "board" && r[1] === "board") return Date.now() - t0;
+    await wait(250);
+  }
+  return null;
+}
+
 const runName = suffix => "Lc" + Date.now().toString(36).slice(-8) + suffix;       /* "Lc" like livecheck's, one per run, one per phone */
 
 /* run(env, row) -> void. env: {A, B (phones: {name, page, errors}), post(body) -> Promise<answer> (plain function requests), token(phone) -> Promise<string|null>}.
@@ -86,7 +138,7 @@ async function run(env, row){
     });
 
     /* 4: the lobby, then the board */
-    const tb = await LC.walkLobby(A, B, 150000);
+    const tb = await walkLobby(A, B, 150000);
     row(tb != null, "both phones walk the lobby to the board", tb != null ? tb + " ms" : "stuck; host " + JSON.stringify(A.done) + " guest " + JSON.stringify(B.done));
     if(tb == null) throw Object.assign(new Error("lobby"), { stopped: true });
     for(const ph of [A, B]) await ph.page.waitForFunction(() => window.__dawnTable && window.__dawnTable.session.state() != null, null, { timeout: 90000 });
@@ -158,10 +210,10 @@ async function main(){
   let cfg = null; try { cfg = cfgSrc && new Function("return " + cfgSrc)(); } catch(_){}
   if(!row(!!cfg && !!cfg.url && !!cfg.key, "the live page names its server project")) process.exit(1);
   const { browser, proxy } = await LC.launchBrowser();
-  const q = cfg.on !== true ? "?server=1" : "";
+  const q = cfg.on !== true ? "?server=1&ui=classic" : "?ui=classic";
   const phones = [];
   try {
-    for(const nm of ["host", "guest"]) phones.push(await LC.openPhone(browser, nm, { proxy, query: q, url }));
+    for(const nm of ["host", "guest"]) phones.push(await openPhone(browser, nm, { proxy, query: q, url }));
     const env = { A: phones[0], B: phones[1], post: LC.functionPost(cfg), token: ph => LC.phoneToken(ph.page) };
     await run(env, row);
   } catch(e){ row(false, "the run", String(e && e.stack || e).split("\n").slice(0, 2).join(" | ")); }
