@@ -33,7 +33,8 @@ async function size(browser, vp){
   const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };
   const { page, context } = await D.openPage(pw, browser, engine, vp, URL0, errors, false, INIT);
   page.setDefaultTimeout(12000);
-  const tap = async x => { await page.locator(b_(x)).first().click(); await page.waitForTimeout(350); }, see = x => page.waitForSelector(b_(x)), text = q => page.locator(q).first().innerText();
+  const tap = async x => { await page.locator(b_(x)).first().click(); await page.waitForTimeout(350); }, see = x => page.waitForSelector(b_(x)), text = q => page.locator(q).first().innerText(),
+    gone = x => page.waitForSelector(b_(x), { state: "detached", timeout: 4000 }).then(() => true, () => false);
   /* judged at rest: WebKit here draws a blurred sheet in software and starts its slide late (the menu's too, 0.4 s), so a look is repeated until it is clean, for 8 s at most */
   const look = async (qs, m) => { let o; for(let i = 0; i < 40; i++){ o = await page.evaluate(LOOK, qs); if(!o.length) break; await page.waitForTimeout(200); } ok(!o.length, m, o.join("; ")); };
   try {
@@ -50,7 +51,7 @@ async function size(browser, vp){
     await page.waitForTimeout(500);
     const T = [b_("alpha-title"), b_("gear"), b_("full"), ".f1 .w1", b_("who-chip"), ".f1 .who b", b_("lead-tut"), b_("play"), b_("multi"), b_("rules"), b_("notice")];
     await look(T, "the title's words and buttons stand apart"); await look([b_("sun"), b_("sword"), b_("gear"), b_("lead-tut")], "the sun and the sword can be touched");
-    await tap("sword"); await see("story"); await page.keyboard.press("ArrowRight"); await page.keyboard.press("Escape"); await page.waitForTimeout(300); ok(!(await page.$(b_("story"))) && await page.$(b_("title")), "the sword plays the opening again, Escape ends it");
+    await tap("sword"); await see("story"); await page.keyboard.press("ArrowRight"); await page.keyboard.press("Escape"); ok(await gone("story") && await page.$(b_("title")), "the sword plays the opening again, Escape ends it");
     const sky = () => page.evaluate(() => { const h = document.documentElement; return [h.dataset.sky, h.dataset.you, getComputedStyle(h).getPropertyValue("--mat-1").trim(), getComputedStyle(h).getPropertyValue("--you").trim()]; });
     const s0 = await sky(); await tap("sun"); const s1 = await sky(); ok(s0[0] === "slate" && s1[0] === "night" && s0[2] !== s1[2], "the sun turns the table's color", [s0, s1].join(" | "));
     await tap("gear"); await see("menu-sheet"); await page.locator(b_("you-tide")).scrollIntoViewIfNeeded(); await tap("you-tide"); await tap("sky-wine"); const s3 = await sky(); ok(s3[0] === "wine" && s3[1] === "tide" && s3[3] !== s0[3], "a swatch in Settings is the color you play in", s3.join());
@@ -75,7 +76,7 @@ async function size(browser, vp){
     /* and a player who has sat down before */
     await page.evaluate(() => { window.DawnUISession.clearSave(window); window.DawnUIFlow.store("dawnblade.crescendo.last", JSON.stringify({ hero: "fai", foe: "kayo" })); });
     await page.goto(URL0 + "?pace=0"); await see("title"); await page.waitForTimeout(400);
-    await look([b_("play"), b_("multi"), b_("circuit"), b_("rules"), b_("sun"), b_("sword")], "a returning player has the Circuit and Learn"); await tap("rules"); await look([b_("rules-tutorial"), b_("rules-close")], "Learn has the Tutorial at its foot"); await page.keyboard.press("Escape"); await page.waitForTimeout(300); ok(!(await page.$(b_("rules-sheet"))), "Escape closes Learn");
+    await look([b_("play"), b_("multi"), b_("circuit"), b_("rules"), b_("sun"), b_("sword")], "a returning player has the Circuit and Learn"); await tap("rules"); await look([b_("rules-tutorial"), b_("rules-close")], "Learn has the Tutorial at its foot"); await page.keyboard.press("Escape"); ok(await gone("rules-sheet"), "Escape closes Learn");
   } catch(e){ bad.push(n + ": " + String(e && e.message || e).split("\n").slice(0, 3).join(" ")); }
   errors.forEach(e => bad.push(n + ": " + e)); await context.close(); console.log((bad.some(x => x.startsWith(n)) ? "FAIL " : "ok   ") + n);
 }

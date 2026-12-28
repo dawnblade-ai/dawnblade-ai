@@ -53,7 +53,7 @@ async function wide(b, vp){
   const hit = await page.evaluate(() => ["gear", "full", "lead-tut", "play", "multi", "rules"].filter(k => { const e = document.querySelector(`[data-b="${k}"]`), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(t && (e === t || e.contains(t))); }));
   ok(!hit.length, "wide " + n + ": every title button takes the click" + (hit.length ? " (covered: " + hit + ")" : ""));
   for(const [k, s, w] of [["gear", '[data-b="menu-sheet"]', 560], ["rules", '[data-b="rules-sheet"]', 720]]){
-    await click(k); await page.waitForTimeout(500); const q = (await box(page, { q: s })).q;
+    await click(k); await page.waitForTimeout(500); await page.waitForFunction(() => !document.getAnimations().some(x => x.animationName === "feel-rise"), null, { timeout: 8000 }); const q = (await box(page, { q: s })).q;
     ok(q && q.w <= w + 1 && q.w >= Math.min(w, vp[0]) - 60 && mid(q) <= 2, "wide " + n + ": the " + k + " sheet is a column in the middle (" + (q && Math.round(q.w)) + " px)");
     /* J360 and J363: it is a dialog, the focus is in it and stays in it, and it lies clear of the window's lower edge */
     const inS = () => page.evaluate(w => { const e = document.querySelector(w), b = e.getBoundingClientRect(); return {in: e.contains(document.activeElement), role: e.getAttribute("role"), modal: e.getAttribute("aria-modal"), name: e.getAttribute("aria-label"), under: innerHeight - b.bottom}; }, s);
