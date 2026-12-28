@@ -628,7 +628,7 @@ async function singleHeroJourney(pw, browser, engine, vp, o){
 }
 async function tutorialJourney(pw, browser, engine, vp, o){
   const errors = [], bad = [], steps = [], HERO = process.env.TUT_HERO || "viserai";   /* TUT_HERO=<key>: the primer of another hero (T4a) */
-  const a = await openPage(pw, browser, engine, vp, PLAY + "?pace=0", errors, `localStorage.getItem("dawnblade.crescendo.last") || localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: ${JSON.stringify(HERO)}, foe: "bravo" }))`), page = a.page;
+  const a = await openPage(pw, browser, engine, vp, PLAY + "?pace=0", errors, `localStorage.getItem("dawnblade.crescendo.last") || localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: ${JSON.stringify(HERO)}, foe: "bravo" }))${process.env.TUT_HERO ? ';localStorage.setItem("dawnui.tip.card", "1")' : ""}`), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   const pickIfAsked = async () => { if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); await settle(page, 400); } };
   const tipBoxes = r => r.boxes.forEach(b => { if(b.top < 0 || b.bottom > b.H || b.left < 0 || b.right > b.W) bad.push("the " + b.key + " tip leaves the screen " + JSON.stringify(b));
@@ -652,13 +652,16 @@ async function tutorialJourney(pw, browser, engine, vp, o){
     await need('[data-b="primer"]', "the primer opens before the first turn");
     const pr = await page.evaluate(() => { const b = document.querySelector('[data-b="primer-start"]').getBoundingClientRect(), p = document.querySelector('[data-b="primer"]');
       const cs = getComputedStyle(document.querySelector('[data-b="primer-start"]')); return { pos: cs.position, bot: cs.bottom, ovh: document.querySelector('[data-b="overlay"]').getBoundingClientRect().height, text: p.textContent, startTop: b.top, startBottom: b.bottom, H: innerHeight, pBottom: p.getBoundingClientRect().bottom, turn: window.DawnUIApp.session().state().turn, phase: window.DawnUIApp.session().state().phase }; });
+    /* L4 (v9.63): the first tutorial of all says how you win and holds the strategy back; TUT_HERO plays as a phone that has read the first tip */
+    const goal = await page.evaluate(() => window.DawnUITips.firstEver());
+    if(goal !== !process.env.TUT_HERO || goal !== /Bring theirs to 0 life and you win/.test(pr.text)) bad.push("the first primer says how you win, a later one does not: " + goal + " " + pr.text.slice(0, 80));
     if(!/plays this same deck/.test(pr.text)) bad.push("the primer lacks the mirror's line: " + pr.text.slice(0, 80));
     /* T4a: the hero's measured plan (one item a line) and its mnemonic, or the honest gap and no mnemonic slot */
     const pl = await page.evaluate(h => { const P = window.DawnUITips.plan(h), q = s => [...document.querySelectorAll('[data-b="primer"] ' + s)].map(e => e.textContent.trim());
       return {want: P, li: q('[data-b="primer-plan"] li'), gap: q('p[data-b="primer-plan"]'), mn: q('[data-b="primer-mn"]')}; }, HERO);
-    if(pl.want ? (JSON.stringify(pl.li) !== JSON.stringify(pl.want.plan) || pl.mn.length !== 1 || pl.mn[0] !== pl.want.mn)
+    if(goal ? pl.li.length || pl.gap.length || pl.mn.length : pl.want ? (JSON.stringify(pl.li) !== JSON.stringify(pl.want.plan) || pl.mn.length !== 1 || pl.mn[0] !== pl.want.mn)
       : (pl.li.length || pl.gap.length !== 1 || pl.mn.length)) bad.push("the primer's plan is not the hero's " + JSON.stringify(pl));
-    else steps.push("primer plan: " + (pl.want ? pl.li.length + " lines + mnemonic" : "the honest gap"));
+    else steps.push("primer plan: " + (goal ? "held back, the goal instead" : pl.want ? pl.li.length + " lines + mnemonic" : "the honest gap"));
     if(pr.startBottom > pr.H || pr.startTop < pr.H * 0.66) bad.push("Start is not in the thumb zone " + JSON.stringify(pr));
     if(pr.pBottom > pr.startTop) bad.push("the primer runs under Start " + JSON.stringify(pr));
     /* R30: on a short phone the Coach's reason is J178's worst (201 chars): it is put in through the explain reader before the first call is drawn */
@@ -1259,7 +1262,7 @@ async function selectFor(pw, browser, engine, vp){
     if(!(await q(() => document.querySelector('[data-b="sel-second"]').getAttribute("aria-checked") === "true"))) bad.push("Back from F4 forgot the chosen order");
     await tapB(page, "sel-random"); await page.waitForSelector(".f4", { timeout: 6000 }); await settle(page, 2600);
     const rnd = await q(() => document.querySelector('[data-b="slab"]').textContent);
-    if(!/You chose/.test(rnd)) bad.push(`RANDOM UNBEATEN did not seat a chosen-order match ("${rnd}")`);
+    if(!/You chose/.test(rnd)) bad.push(`RANDOM did not seat a chosen-order match ("${rnd}")`);
     /* WHO: the backup leaves as a file and comes back */
     await page.goto(PLAY + "?screen=who"); await settle(page, 400);
     const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 6000 }), tapB(page, "who-export")]);

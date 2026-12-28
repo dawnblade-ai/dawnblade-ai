@@ -34,6 +34,7 @@ function label(h){ return h.k === "viseraibw" || /Between Worlds/.test(h.n) ? "V
 function wl(c){ return c.w + "–" + c.l + (c.d ? "–" + c.d : ""); }
 
 /* ============================================================ WHO ============================================================ */
+/* `p.brief` (L4, v9.63): on the way to a table it asks one thing, the name; the ID and the backup stand behind the name on the title */
 function Who(p){
   var Id = I(), rec = p.rec || {};
   var d = useState(rec.name || ""), draft = d[0], setDraft = d[1];
@@ -51,15 +52,15 @@ function Who(p){
   return html`<div class="scr who" data-b="who"><div class="frame">
     <div class="hdr"><h1>Who's playing?</h1></div>
     <div class="body">
-      <div class="idcard" data-b="who-id"><span class="lab">Your player ID</span><b class="mono">${Id.fmtId(rec.id)}</b></div>
+      ${p.brief ? null : html`<div class="idcard" data-b="who-id"><span class="lab">Your player ID</span><b class="mono">${Id.fmtId(rec.id)}</b></div>`}
       <label class="lab" for="who-name">Your name</label>
       <input id="who-name" class="ta" data-b="who-name" maxlength="48" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name"
         value=${draft} onInput=${function(e){ setDraft(e.target.value); }} onKeyDown=${function(e){ if(e.key === "Enter") done(); }}/>
       <div class="meta"><span class="lab" data-b="who-count">${count ? count + " / " + Id.NAME_MAX : ""}</span></div>
-      <div class="bk"><button class=${"btn sec" + off} disabled=${!!off} data-tap data-b="who-export" onClick=${function(){ var had = p.onExport(); setMsg(had === false ? "The backup could not be saved here." : "Backup saved" + (had ? ", with " + had : "") + ". Keep the file somewhere safe: it holds your key."); }}>Save a backup</button>
+      ${p.brief ? null : html`<div class="bk"><button class=${"btn sec" + off} disabled=${!!off} data-tap data-b="who-export" onClick=${function(){ var had = p.onExport(); setMsg(had === false ? "The backup could not be saved here." : "Backup saved" + (had ? ", with " + had : "") + ". Keep the file somewhere safe: it holds your key."); }}>Save a backup</button>
         <button class=${"btn sec" + off} disabled=${!!off} data-tap data-b="who-import" onClick=${function(){ if(file.current) file.current.click(); }}>Restore a backup</button>
-        <input ref=${file} type="file" accept=".json,application/json" style="display:none" data-b="who-file" onChange=${pickFile}/></div>
-      ${msg ? html`<p class="msg" role="status" data-b="who-msg">${msg}</p>` : html`<p class="bknote" data-b="who-note">A backup is one file: your ID, your key and everything you play.</p>`}
+        <input ref=${file} type="file" accept=".json,application/json" style="display:none" data-b="who-file" onChange=${pickFile}/></div>`}
+      ${msg ? html`<p class="msg" role="status" data-b="who-msg">${msg}</p>` : p.brief ? null : html`<p class="bknote" data-b="who-note">A backup is one file: your ID, your key and everything you play.</p>`}
     </div>
     <div class="foot"><div class="tb" data-b="thumb">${p.onBack ? html`<button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button>` : null}
       <button class="btn" data-tap data-b="who-go" onClick=${done}>${p.first ? "Continue" : "Done"}</button></div></div>
@@ -75,6 +76,7 @@ function Select(p){
   var store = CV() && CV().useStore ? CV().useStore() : (CC() ? CC().load() : null);
   var C = CC(), camp = C && store ? C.campaign(store, heroes) : null, field = C && store ? C.field(store) : {};
   var rec = C && store ? C.matchRecord(store, s.hero, s.foe, field) : {first: {w: 0, l: 0, d: 0}, second: {w: 0, l: 0, d: 0}};
+  var begun = !!(camp && camp.green) || !!(store && store.games && store.games.length);   /* L4 (v9.63): a phone with no game yet is shown heroes, not a wall of zeros; the Field has its door in the Circuit */
   var cols = heroes.length > 12 ? 5 : 4, rows = Math.ceil(heroes.length / cols);
   var tap = function(k){ if(s.step === "hero") set({hero: k, step: "foe"}); else set({foe: k}); };
   var cell = function(k, first){ var c = field[C ? C.cellKey(s.hero, k, first) : ""]; return !!(c && c.w > 0); };
@@ -90,7 +92,7 @@ function Select(p){
         <span class="nm"><span class="lab">Foe</span>${name(s.foe)}</span><span class="por hero" style=${bg(cat.art(s.foe))}></span></button>
     </div>
     <div class="ask"><span class="lab" data-b="sel-ask">${s.step === "hero" ? "Pick your hero" : "Pick your opponent"}</span>
-      ${camp ? html`<button class="lab cp" data-tap data-b="sel-field" aria-label=${"Matchups won: " + camp.green + " of " + camp.total + ", each pairing going first and going second. Opens the field"} onClick=${p.onField}>Matchups won ${camp.green} of ${camp.total} ›</button>` : null}</div>
+      ${camp && begun ? html`<button class="lab cp" data-tap data-b="sel-field" aria-label=${"Matchups won: " + camp.green + " of " + camp.total + ", each pairing going first and going second. Opens the field"} onClick=${p.onField}>Matchups won ${camp.green} of ${camp.total} ›</button>` : null}</div>
     <div class="grid" data-b="sel-grid" style=${"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));grid-template-rows:repeat(" + rows + ",minmax(0,148px))"}>
       ${heroes.map(function(h){
         var on = s.step === "hero" ? h.k === s.hero : h.k === s.foe, mark = null;
@@ -109,12 +111,12 @@ function Select(p){
       <div class="seg two" role="radiogroup" aria-label="Turn order" data-b="sel-order">${[[true, "Go first"], [false, "Go second"]].map(function(x){
         var on = s.first === x[0];
         return html`<button class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} data-tap data-b=${x[0] ? "sel-first" : "sel-second"} onClick=${function(){ set({first: x[0]}); }}>${x[1]}</button>`; })}</div>
-      <div class="rec" data-b="sel-rec"><span class="lab" aria-label=${nm(s.hero) + " against " + nm(s.foe)}>vs ${nm(s.foe)}</span>
+      ${begun ? html`<div class="rec" data-b="sel-rec"><span class="lab" aria-label=${nm(s.hero) + " against " + nm(s.foe)}>vs ${nm(s.foe)}</span>
         <span class=${"r" + (s.first ? " cur" : "") + (rec.first.w ? " g" : "")} data-b="rec-first">First ${wl(rec.first)}</span>
-        <span class=${"r" + (!s.first ? " cur" : "") + (rec.second.w ? " g" : "")} data-b="rec-second">Second ${wl(rec.second)}</span></div>
+        <span class=${"r" + (!s.first ? " cur" : "") + (rec.second.w ? " g" : "")} data-b="rec-second">Second ${wl(rec.second)}</span></div>` : null}
     </div>
     <div class="foot"><div class="tb" data-b="thumb"><button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button>
-      <button class=${"btn sec" + (camp && camp.open.length ? "" : " dis")} disabled=${!(camp && camp.open.length)} data-tap data-b="sel-random" onClick=${random}>Random unbeaten</button>
+      <button class=${"btn sec" + (camp && camp.open.length ? "" : " dis")} disabled=${!(camp && camp.open.length)} data-tap data-b="sel-random" aria-label="A random matchup you have not won" onClick=${random}>Random</button>
       <button class="btn" data-tap data-b="sel-fight" onClick=${function(){ p.onFight({me: s.hero, foe: s.foe, first: s.first}); }}>Fight</button></div></div>
   </div></div>`;
 }

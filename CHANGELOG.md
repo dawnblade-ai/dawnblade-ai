@@ -1,3 +1,11 @@
+## v9.63 — The first ten minutes
+
+- **The tutorial opens on how you win.** A phone that has never played reads one line first: two heroes fight, bring theirs to 0 life. The hero's strategy waits until you have seen a card.
+- **Choosing a hero for the first time** shows heroes. The count of matchups and the 0–0 records appear once you have played a game.
+- **On the way to a table** you are asked for your name and nothing else. Your ID and your backup are behind your name on the title.
+- **The Circuit** says "Not rated yet" instead of a grey 1200.
+- **Random unbeaten** is now **Random**; it no longer touches the edge of its button on a narrow phone (J414). It still picks a matchup you have not won.
+
 ## v9.62 — Say less
 
 - **The Circuit** is down to names and numbers: no more explanations under the headings, an unplayed hero is just the hero, and today's challenge is three short lines.

@@ -229,7 +229,7 @@ var nx=CC().pickUnbeaten(s,hs);
 var primary=!rec?{label:"Play today’s challenge",go:function(){nav.go("c8");}}:nx?{label:"Random unbeaten match",go:function(){nav.fight(nx);}}:{label:"Play",go:nav.toPlay};
 var standing;
 if(you)standing=html_`<div class="row" style="margin-top:8px;gap:${offline?10:12}px"><span class="nn m" style=${offline?"color:var(--ink-1)":""}>${you.rating}</span><span class="sp">${offline?html_`<div class="t13">As of ${Vw.agoLong(Date.now()- srv.at)} ago. The server is not answering.</div>`:html_`<div class="ttl3">${you.listed&&you.rank !=null?"#" + you.rank + " on the ladder":"Rated, not yet listed"}</div>`}</span>${!offline&&path?html_`<${Pt.Mv} d=${path.move}/>`:null}${Ic("next",22)}</div>`;
-else standing=html_`<div class="row" style="margin-top:8px;gap:12px"><span class="nn m" style="color:var(--ink-2)">1200</span><span class="sp"></span>${Ic("next",22)}</div>`;
+else standing=html_`<div class="row" style="margin-top:8px;gap:12px"><span class="ttl3">Not rated yet</span><span class="sp"></span>${Ic("next",22)}</div>`;
 return html_`<div class="scr cx c6" data-b="c6"><${Pt.Sprite}/><div class="frame">
     <${Pt.Hdr} title="The circuit" onBack=${nav.toTitle}/>
     <div class="vw"><div class="col6">
@@ -241,7 +241,7 @@ return html_`<div class="scr cx c6" data-b="c6"><${Pt.Sprite}/><div class="frame
         <div class="row"><h2 class="ct">The field</h2><span class="sp"></span><span class="mono i1">${rowsDone} of ${hs.length} heroes done</span></div>
         <div style="margin-top:12px"><div class="dots17" role="img" aria-label=${rowsDone + " of " + hs.length + " heroes have won every matchup"}>${dots}</div></div>
         <div class="row" style="margin-top:12px;gap:12px"><span class="sp"><div class="mono br">${camp.total&&!camp.open.length?"Campaign cleared":"Your campaign"}</div><div class="ttl3">${camp.green} of ${camp.total} matchups won</div></span>${Ic("next",22)}</div></button>
-      <button class="card k3 cx-card btnlike" data-tap data-b="standing" onClick=${function(){nav.go("c4");}}><div class="row"><h2 class="ct">Your standing</h2><span class="sp"></span><span class="mono i1">${you?you.wins + " won · " + you.losses + " lost":"Not rated yet"}</span></div>${standing}</button>
+      <button class="card k3 cx-card btnlike" data-tap data-b="standing" onClick=${function(){nav.go("c4");}}><div class="row"><h2 class="ct">Your standing</h2><span class="sp"></span><span class="mono i1">${you?you.wins + " won · " + you.losses + " lost":""}</span></div>${standing}</button>
       <div class="tilerow"><button class="tilel" data-tap data-b="record" onClick=${function(){nav.go("c1");}}>${Ic("pad",22)}<span class="ttl3" style="font-size:17px">Your record</span></button>
         <button class="tilel" data-tap data-b="heroes" onClick=${function(){nav.go("c2");}}>${Ic("heroes",22)}<span class="ttl3" style="font-size:17px">Heroes</span></button></div></div>
     <div class="hub"><button class="btn" data-tap data-b="primary" onClick=${primary.go}>${primary.label}</button></div></div></div></div>`;
@@ -285,7 +285,7 @@ return html`<div class="scr cx c7" data-b="c7"><${Pt.Sprite}/><div class="frame"
     <div class="vw"><div class="bar2" data-b="field-bar"><span class="mono i1">${all?"Campaign cleared · ":""}${camp.green} of ${camp.total} won</span><span class="tr"><i style=${"transform:scaleX(" + frac.toFixed(3)+ ")"}></i></span></div>
       <div class="fsc" ref=${sc} data-b="field"><div class="fld" style=${cols}>${grid}</div></div>
       <div class="fsel" data-b="field-pick">${line}</div>
-      <div class="hub"><button class=${"btn sec" +(camp.open.length?"":" dis")} disabled=${!camp.open.length} data-tap=${camp.open.length?"":undefined} data-b="field-random" onClick=${random}>Random unbeaten</button>
+      <div class="hub"><button class=${"btn sec" +(camp.open.length?"":" dis")} disabled=${!camp.open.length} data-tap=${camp.open.length?"":undefined} data-b="field-random" aria-label="A random matchup you have not won" onClick=${random}>Random</button>
         <button class=${"btn" +(sel?"":" dis")} disabled=${!sel} data-tap=${sel?"":undefined} data-b="fight" onClick=${sel?function(){nav.fight(sel);}:null}>Fight</button></div></div></div></div>`;
 }
 
@@ -356,7 +356,7 @@ return html`<span class="mp2" data-b="peek-rank"><${Pt.Pips} n=${m.rank} px=${14
 function sitLabel(ctx,foe){
 if(!ctx)return null;
 if(ctx.kind==="daily")return "Today’s challenge";
-if(ctx.kind==="tutorial")return "Tutorial · your mirror";
+if(ctx.kind==="tutorial")return "Tutorial";
 return null;
 }
 

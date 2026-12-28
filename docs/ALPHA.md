@@ -115,7 +115,7 @@ nothing happens. You play in a rhythm instead of tapping fast.
   ranked name sheet is prefilled from the local name but still takes the SERVER's 3–16 rule: the database bounds the name
   (002_players.sql CHECK 3–16, 003_names.sql unique fold) — moving it to 24 and dropping uniqueness is M14's migration.
   The SELECT: a vs bar (you | foe; tap a side to re-pick it), 5 columns × the pool's rows sized to the height left (no
-  scroll at 375x548), Go first | Go second, the pre-match record (both orders, yours outlined), Back · Random unbeaten · Fight.
+  scroll at 375x548), Go first | Go second, the pre-match record (both orders, yours outlined), Back · Random (an unbeaten matchup) · Fight; the record and the count wait for a first game (v9.63).
   Marks: on your-hero pick a bar of that hero's won halves; on the foe pick two halves (first | second), green once won.
   A campaign half counts SHARP AI games (ai, road, daily — the Road's rule); the Dummy, Steady, friendly and ranked do not.
   Fight / Random go to F4 with "You chose" (no coin); F4's Back and its two halves return to the select.
@@ -142,7 +142,7 @@ nothing happens. You play in a rhythm instead of tapping fast.
   second Field over ranked receipts), so build it to take any set of game receipts, not campaign games only. The user's 2026-11-27 bar for the look: Melee's character select.
   **Built (v7.43, M7c — defaults, no ruling asked):** the Field is C7 (`ui/circuit-play.js`), doors on the Circuit (its card
   replaces the road's) and the select ("Field n / N ›"). Boxes are 96 px wide so each half is a ≥ 44 px tap; a tapped half +
-  FIGHT, or RANDOM UNBEATEN, seat a "You chose" match whose Back returns to the Field. The result plate draws `half` / `field`
+  FIGHT, or RANDOM (one you have not won), seat a "You chose" match whose Back returns to the Field. The result plate draws `half` / `field`
   beats and offers NEXT UNBEATEN after a campaign game. Old `road` receipts still count; the Road's screen, doors and F4 label
   are gone (the store keeps its marks, undrawn). Not yet: the deck peek on the select (M8 or later).
 

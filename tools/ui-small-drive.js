@@ -29,6 +29,9 @@ const HEAD = () => { const bad = [], at = e => e.getBoundingClientRect(), m = at
     const a = ink(n), b = ink(l), c = at(p), gap = Math.max(b.left - a.right, a.left - b.right), gp = Math.max(c.left - a.right, a.left - c.right);
     if(gap < 3) bad.push(`"${n.innerText}" stands ${gap.toFixed(1)} px from the life`); if(gp < 1) bad.push(`"${n.innerText}" stands ${gp.toFixed(1)} px from the portrait`); }
   return bad; };
+/* the pre-match record stands only on a phone that has played (v9.63) */
+const PLAYED = () => { if(!localStorage.getItem("dawnblade.circuit")) localStorage.setItem("dawnblade.circuit", JSON.stringify({v: 1, device: "d_drive", created: 1, games: [{id: "s.1", at: 1e12, kind: "ai", me: "iyslander", foe: "viserai", level: "sharp",
+  result: "w", how: "life", turns: 7, life: [5, 0], first: 1, seed: "1", dv: ""}], marks: {beat: {iyslander: ["viserai"]}, road: {}, days: {}, best: {}, streak: {best: 0}, summit: null}, folded: {}, sync: {at: null}})); };
 (async () => {
   const pw = require("playwright"), engines = arg("--engine") ? [arg("--engine")] : ["chromium", "webkit"], url = pathToFileURL(D.PLAY).href;
   let fails = 0;
@@ -36,7 +39,7 @@ const HEAD = () => { const bad = [], at = e => e.getBoundingClientRect(), m = at
     const browser = await D.launch(pw, engine);
     const say = (tag, bad) => { if(bad.length) fails++; console.log(bad.length ? `FAIL ${engine} ${tag}\n     ${bad.join("\n     ")}` : `ok   ${engine} ${tag}`); };
     /* one page a screen, resized: a fresh page a size would cost minutes in WebKit */
-    const each = async (q, sel, body) => { const errors = [], { page: P, context } = await D.openPage(pw, browser, engine, SIZES[0], url + q, errors, false);
+    const each = async (q, sel, body, init) => { const errors = [], { page: P, context } = await D.openPage(pw, browser, engine, SIZES[0], url + q, errors, false, init);
       await P.waitForSelector(sel, { timeout: 20000 });
       for(const [w, h] of SIZES){ await P.setViewportSize({ width: w, height: h });
         await P.waitForFunction(() => { const s = document.querySelector(".stage"); return s.clientWidth === innerWidth && Math.abs(s.clientHeight - innerHeight) < 2; }, null, { timeout: 8000 }); await P.waitForTimeout(150); await body(P, `${w}x${h}`); }
@@ -47,7 +50,7 @@ const HEAD = () => { const bad = [], at = e => e.getBoundingClientRect(), m = at
       each("?screen=sel&hero=viseraibw&foe=dorinthea", '[data-b="sel-rec"]', async (P, t) => { const bad = [];
         await P.evaluate(() => document.querySelector('[data-b="vs-foe"]').click()); await P.waitForTimeout(60);
         for(const k of await P.evaluate(() => HEROES.map(x => x.k))){ await P.evaluate(x => document.querySelector('[data-b="sel-' + x + '"]').click(), k); await P.waitForTimeout(40); bad.push(...await P.evaluate(NAMES)); }
-        say(t + " Hero Select", bad); }),
+        say(t + " Hero Select", bad); }, PLAYED),
       each("?hero=viseraibw&foe=dorinthea&seed=404&first=0&pace=0", '[data-b="opp-hn"]', async (P, t) => say(t + " the table's header", await P.evaluate(HEAD))) ]);
     await browser.close();
   }

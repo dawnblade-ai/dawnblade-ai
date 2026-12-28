@@ -205,6 +205,10 @@ shown:function(){return Object.keys(shown);}
 function tip(key,o){var t=BY[key],q=quotes(key,o);return t&&q?{key:key,title:t.title,line:t.line,short:t.short||null,rules:q}:null;}
 
 
+
+
+var GOAL="Two heroes fight. Bring theirs to 0 life and you win.";
+function firstEver(st){return !seenBefore("card",st);}
 var PRIMER_LEAD="Your opponent plays this same deck, and plays it well.";
 var PRIMER_GAP="Your deck and theirs are the same list. Watch what the Coach picks and why.";
 
@@ -330,10 +334,10 @@ var html=(root.htmPreact||{}).html;
 return html`<div class="tut-veil" data-b="tut-veil"></div>
     <div class="tut-primer" data-b="primer" role="dialog" aria-label="The plan">
       <h2>${p.name}</h2>${p.cls?html`<div class="cls">${p.cls}</div>`:null}
-      <p class="mirror">${PRIMER_LEAD}</p>
-      ${p.plan&&p.plan.length?html`<ul class="plan" data-b="primer-plan">${p.plan.map(function(l){return html`<li>${l}</li>`;})}</ul>`
+      <p class="mirror" data-b="primer-lead">${p.goal?GOAL:PRIMER_LEAD}</p>
+      ${p.goal?html`<p class="plan" data-b="primer-mirror">${PRIMER_LEAD}</p>`:p.plan&&p.plan.length?html`<ul class="plan" data-b="primer-plan">${p.plan.map(function(l){return html`<li>${l}</li>`;})}</ul>`
 :html`<p class="plan" data-b="primer-plan">${PRIMER_GAP}</p>`}
-      ${p.mn?html`<p class="tut-mn" data-b="primer-mn">${p.mn}</p>`:null}
+      ${p.mn&&!p.goal?html`<p class="tut-mn" data-b="primer-mn">${p.mn}</p>`:null}
     </div>
     <button class="btn tut-start" data-tap data-b="primer-start" onClick=${p.onStart}>Start</button>`;
 }
@@ -358,5 +362,5 @@ return html`<div class=${"tut-tip" +(open?" ruled":"")+(card?" wide":"")} data-b
 
 return{CORNERS:CORNERS,teaches:teaches,sample:sample,Primer:Primer,TipCard:TipCard,TIPS:TIPS,quote:quote,quotes:quotes,shipping:shipping,KWS:KWS,loadCR:loadCR,detect:detect,queue:queue,tip:tip,
 tipsOn:tipsOn,setTipsOn:setTipsOn,resetSeen:resetSeen,tutored:tutored,markTutored:markTutored,K_TIPS:K_TIPS,
-PRIMER_LEAD:PRIMER_LEAD,PRIMER_GAP:PRIMER_GAP,PLANS:PLANS,plan:plan};
+GOAL:GOAL,firstEver:firstEver,PRIMER_LEAD:PRIMER_LEAD,PRIMER_GAP:PRIMER_GAP,PLANS:PLANS,plan:plan};
 });

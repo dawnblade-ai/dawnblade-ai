@@ -372,7 +372,7 @@ function App(){
       body = html`<${C} key=${s.screen} nav=${circ} from=${s.screen === "c7" ? s.fieldFrom || s.from : s.from} sheet=${s.sheet} detail=${s.detail} tab=${s.v === "latest" ? "latest" : null}/>`; break;
     }
     case "shared": body = byDemand("review", root.DawnUISend, () => html`<${root.DawnUISend.Page} key=${s.game} look=${s.shared} pace=${s.pace} onLook=${x => nav({shared: x})} onExit=${leave} onPlay=${() => go("f1")}/>`); break;
-    case "who": body = html`<${Sel.Who} rec=${s.who} first=${!s.who.welcomed} onSave=${n => nav({who: Id.setName(null, n)})}
+    case "who": body = html`<${Sel.Who} rec=${s.who} brief=${!!s.after} first=${!s.who.welcomed} onSave=${n => nav({who: Id.setName(null, n)})}
         onContinue=${() => { const w = Id.welcome(null), a = s.after; nav({who: w, after: null}); if(a) go(a.screen, a.patch || undefined); else go("f1"); }}
         onBack=${() => go("f1", {after: null})} onExport=${() => Sel.backup(s.who)}
         onImport=${r => { const w = root.DawnUIBackup.restore(null, r, root.DawnCircuit); if(root.DawnUICircuitView) root.DawnUICircuitView.reload(); wear(); nav({who: w}); return w; }}/>`; break;

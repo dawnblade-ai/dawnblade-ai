@@ -51,3 +51,13 @@ test("player text: no gate names, identifiers or field names", () => {
     assert.ok(!/SPX|_|[a-z][A-Z]|\{|\}|v\d/.test(l), h + ": " + l);
   assert.ok(!/SPX|_/.test(TP.PRIMER_GAP));
 });
+
+test("L4: a phone that has never played gets the goal first, and Learn says it in the same words", () => {
+  const mem = {}, st = { get: k => k in mem ? mem[k] : null, set: (k, v) => { mem[k] = v; } };
+  assert.equal(TP.firstEver(st), true, "nothing seen: the first tutorial of all");
+  const q = TP.queue({ store: st }); q.feed(["card"]); assert.equal(q.head(), "card"); q.done(); q.commit();
+  assert.equal(TP.firstEver(st), false, "a game played to its end with the first tip read");
+  assert.match(TP.GOAL, /0 life and you win/);
+  const learn = fs.readFileSync(path.join(__dirname, "../ui/learn.js"), "utf8");
+  assert.ok(learn.includes("T.GOAL") && !learn.includes("Two heroes fight"), "one copy of the line");
+});

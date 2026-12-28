@@ -112,7 +112,7 @@ function Rules(p){
       <div class="seg rltabs" role="tablist" aria-label="The rules" onKeyDown=${(root.DawnUIMenu || {}).tabKeys}>${[["play", "How to play"], ["words", "Keywords"]].map(function(x){ return html`<button role="tab" class=${tab === x[0] ? "on" : ""} aria-selected=${tab === x[0] ? "true" : "false"} data-tap data-b=${"rules-" + x[0]} onClick=${go(x[0])}>${x[1]}</button>`; })}</div>
       <div class="mb rl-list" data-b="rules-list" ref=${list}>
         ${tab === "play" ? html`
-          <p class="rl-goal">Two heroes fight. Bring theirs to 0 life and you win.</p>
+          <p class="rl-goal">${T ? T.GOAL : ""}</p>
           ${card ? html`<h3>A card</h3><${Corners} card=${card}/>` : null}
           <h3>A turn</h3><ol class="rl-turn">${TURN.map(function(k){ var t = by[k]; return t ? html`<li data-b=${"turn-" + k}><b>${t.title}</b><p>${t.line}</p></li>` : null; })}</ol>
           <h3>The signs</h3><ul class="rl-signs" data-b="signs">${signs().map(function(s){ return html`<li><span class="sg" aria-hidden="true">${s[0]}</span><span>${s[1]}</span></li>`; })}</ul>`
