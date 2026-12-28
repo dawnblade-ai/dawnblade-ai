@@ -187,6 +187,7 @@ if(y.own !=null){seats[s].own -=d;T.own[s]-=d;continue;}
 y.past +=d;y.cell.through -=d;y.cell.past +=d;y.row.through -=d;seats[y.by].through -=d;seats[y.by].past +=d;
 }
 }
+hits.forEach(function(y){if(y.to===s&&y.hp < 0)y.hp=0;});
 loose[s]+=hp - raw[s];
 
 ["ward","awd","arcShield"].forEach(function(p){var L=pools[s][p];if(!L)return;var now=next.sides[s][p]|0,sum=L.reduce(function(a,z){return a + z.n;},0);while(L.length&&sum > now){sum -=L[0].n;L.shift();}});

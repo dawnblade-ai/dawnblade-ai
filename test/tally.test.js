@@ -74,3 +74,8 @@ test("each turn's place to play from is the player's own first choice of it", ()
   COUNTS.slice(0, 6).forEach((c, i) => { const all = AG.choices(GAMES[i].rec, env); for(const t of c.turns){ const first = all.filter(x => x.turn === t.turn)[0]; assert.equal(t.at ? t.at.i : null, first ? first.i : null); if(t.at){ assert.equal(t.at.turn, t.turn); assert.ok(t.at.you.length > 2 && !/uid|undefined|null|\{/.test(t.at.you)); } } });
   assert.ok(COUNTS.some(c => c.turns.some(t => t.at)));
 });
+test("several blows in one moment: the last hit is the one that did it, and nobody ever had less than 0 life (J391)", () => {
+  const M = require("../ui/moments.js"), x = game("viseraibw", "viserai", "neg-2", 0), c = T.count(x.rec, env), hits = c.turns.flatMap(t => t.hits);
+  assert.ok(hits.filter(h => h.past && !h.through).length >= 2, "this game must end with blows on a hero already at 0"); assert.ok(hits.every(h => h.hp >= 0), JSON.stringify(hits.map(h => h.hp).filter(n => n < 0)));
+  const last = M.momentsOf(c, "Zed").find(m => m.k.includes("The last hit")); assert.match(last.say, /had [1-9]\d* life left/);
+});

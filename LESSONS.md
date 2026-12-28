@@ -15871,3 +15871,9 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A phone can be short without being called short.** `data-band` goes by the shape of the glass, so 320 x 568 is not "compact", and screens stacked from fixed heights ended under their own bottom bar. `tools/ui-small-drive.js` measures the last row at six sizes, and found the same two faults at 360 px that were reported at 320.
 - **A rehearsal that fails for months stops being read.** Two rows of `tools/supabase-rehearse.js` had failed since before v9.31, then four, and "known" was the note. It was the rehearsal: the live function asks both seats their pitch order (`askPitch`), the rehearsal's own deal did not, so every replay "was refused by the rules". Aligned in one line; it passes whole now, both variants, and rehearses `sit` and `say` too. Deno comes from npm: `npm install deno`, then `DENO=<dir>/node_modules/@deno/linux-x64-glibc/deno`.
 - **"The same on both phones" has an edge at a full list.** Five highlights are kept; a reader's own closest call may take the place of the other's fifth (`tools/ui-link-drive.js` `fits`).
+
+## v9.59: five of Gemini's on the draft board and Look back (2026-12-28, J387 to J391)
+
+- **A picture that is redrawn five times a second hides every missing signal.** Before the beat stopped redrawing (J389), whatever moves on the board had to be named (`shows` in `ui/draft.js`): the second, the line, the other window, the judge's sentence, and the draft itself.
+- **A fix gets a check that acts it out.** J387 read like two lines in the board; the check in `tools/ui-draft-drive.js` found that a friends' draft never told the old window at all until the next word (`keepDraft` at once, in `ui/nettable.js`).
+- **A moment can hold several blows.** Three Runechants land in one step; the first takes the last life. The last hit is the one that met a hero with life left.

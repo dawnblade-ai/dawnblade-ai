@@ -523,6 +523,7 @@ ch=c;linkSt=linkSt||"reconnecting";ch.listen(onFrame);line.listen();pl.again();s
 }else if(r&&r.pre){
 
 ({lob,said:ownWords,seedH,openK,boardK,deckSeed,sentSeed,revealed,dk}=r.pre);key=r.key||null;tag=pair.tag();held=true;o.rules=r.rules;
+keepDraft();
 const c=await line.back();if(dead){try{c.close();}catch(_){}return surface;}
 ch=pair.ch=c;linkSt=pair.link();setPhase("lobby");c.listen(pair.route);line.listen();step();
 }else if(o.between||(r&&!r.lob)){

@@ -54,6 +54,7 @@
 .stage.fl .dt.no::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 48%,var(--damage) 48% 52%,transparent 52%),rgba(8,11,13,.5)}
 .stage.fl .dt.no .dtn{z-index:1;color:var(--ink-1)}
 .stage.fl .dt.sel,.stage.fl .dopt.sel{box-shadow:0 0 0 3px var(--ink-0),0 0 18px rgba(245,240,228,.45);z-index:2}
+.stage.fl .dt:focus-visible,.stage.fl .dopt:focus-visible,.stage.fl .dnone:focus-visible{outline:3px solid var(--focus);outline-offset:2px;z-index:3}
 .stage.fl .dnote{grid-column:span var(--s5);display:flex;align-items:center;justify-content:center;text-align:center;font:var(--t-small);color:var(--ink-1);min-width:0}
 .stage.fl .dnone{width:100%;min-height:44px;max-height:64px;height:100%;border-radius:12px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);font:800 16px/18px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-0)}
 .stage.fl .dnone.sel{background:var(--mat-3);box-shadow:inset 0 0 0 3px var(--ink-0)}

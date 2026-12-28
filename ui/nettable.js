@@ -523,6 +523,7 @@ function openNetworked(o0, env){
       } else if(r && r.pre){
         /* IN THE MIDDLE OF A DRAFT (B7b): the lobby as this phone left it, its own words to say again, and the line, which finds the other phone when it can */
         ({lob, said: ownWords, seedH, openK, boardK, deckSeed, sentSeed, revealed, dk} = r.pre); key = r.key || null; tag = pair.tag(); held = true; o.rules = r.rules;
+        keepDraft();      /* at once, as a ranked one: two windows of one phone spoke for the same chair until the next word (v9.59) */
         const c = await line.back(); if(dead){ try { c.close(); } catch(_){} return surface; }
         ch = pair.ch = c; linkSt = pair.link(); setPhase("lobby"); c.listen(pair.route); line.listen(); step();
       } else if(o.between || (r && !r.lob)){

@@ -1,3 +1,10 @@
+## v9.59 — One draft, one window
+
+- **A draft open in two windows of one phone** is played in the newer one. The older one says so at once, its clock stands still, and it no longer answers for you.
+- **By keyboard:** the hero, the call and "Ban nobody" wear the bright ring when you reach them. A screen reader now says why a hero is not open to you.
+- **Look back:** the last hit is the blow that did it. It could name one that fell after the game was already over, and say somebody "had -1 life left".
+- The draft's board draws itself again only when something on it changes, which is easier on the battery.
+
 ## v9.58 — A ranked table counts from the first word
 
 - **Walking out of a ranked game before the first card now loses it.** Once both players have sat down, the game counts: getting up at the throw, or going silent for two minutes, gives the win to the player who stayed. Dawnblade asks before it lets you leave. (Ranked is not open to everybody yet.)

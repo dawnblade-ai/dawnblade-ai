@@ -37,7 +37,7 @@ var turn=function(k,x,title,say){if(x)out.push({k:[k],title:title(x),say:say(x),
 var how=function(h){var by=who(h.to),n=[h.blocked?"blocked " + h.blocked:"",h.prevented?"prevented " + h.prevented:""].filter(Boolean);return n.length?by + " " + list(n)+ ".":h.to?"Nothing stopped it.":who(0)+ " stopped none of it.";};
 
 
-var end=hits.filter(function(x){return c.life[x.h.to]===0&&(x.h.through||x.h.past);}).pop();
+var end=hits.filter(function(x){return c.life[x.h.to]===0&&x.h.hp !==0&&(x.h.through||x.h.past);}).pop();
 hit("The last hit",end,function(h){return h.name + " for " + h.sent;},function(h){return who(h.to)+ " had " + h.hp + " life left. " + how(h);});
 
 var L=c.line,win=c.life[0]===c.life[1]?null:c.life[0]> c.life[1]?0:1,back=0,at=null;
@@ -52,7 +52,7 @@ var x=hits.filter(function(q){return q.h.to===s&&!q.h.ally&&q.h.hp > 0&&all(q)>=
 hit("Closest call",x,function(h){return who(s)+ " stayed" + " alive on " +(h.hp - h.through);},function(h){return h.name + " came for " + h.sent + " against " + h.hp + " life. " + how(h);});
 return !!x;
 });
-hit("Biggest hit",clear(hits,function(x){return x.h.through + x.h.past;},4),function(h){return h.name + " for " +(h.through + h.past);},function(h){return who(h.to)+ " went from " + h.hp + " life to " + Math.max(0,h.hp - h.through)+ ".";});
+hit("Biggest hit",clear(hits.filter(function(x){return x.h.hp !==0;}),function(x){return x.h.through + x.h.past;},4),function(h){return h.name + " for " +(h.through + h.past);},function(h){return who(h.to)+ " went from " + h.hp + " life to " + Math.max(0,h.hp - h.through)+ ".";});
 turn("Biggest turn",clear(seats.filter(function(x){return x.hits.length > 1;}),function(x){return x.sent;},6),function(x){return who(x.s)+ " sent " + x.sent;},function(x){
 var names=[];x.hits.forEach(function(h){if(names.indexOf(h.name)< 0)names.push(h.name);});if(names.length > 4)names=names.slice(0,3).concat((names.length - 3)+ " more");
 var n=x.t.seat[x.s].through + x.t.seat[x.s].past;return list(names)+ ": " +(n===x.sent?"all of it":n||"none of it")+ " got through.";});
