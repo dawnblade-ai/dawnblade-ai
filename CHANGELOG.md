@@ -1,3 +1,7 @@
+## v9.61 — The chain steps aside
+
+- **On an iPhone with permanents on both sides,** the row of chain links lay over "Hit for" while an attack was coming in. It now stands on the left, under the step, and shows the newest three. Reported by a player (J397).
+
 ## v9.60 — Less is more
 
 - **An opening.** Dawnblade begins with a short tribute to Legend Story Studios and the history of Flesh and Blood, and says what this place is for. It plays once; the title knows how to play it again.
