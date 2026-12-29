@@ -327,3 +327,15 @@ test("paced, a policy that never stops is still a stall at the bound", () => {
   assert.equal(s.state().turn, 1 + L.STEP_LIMIT, "it stopped somewhere other than the bound");
   assert.equal(s.busy(), false, "a stalled session keeps ticking");
 });
+
+test("the outcome is read from `over` and the seat asking", () => {
+  assert.equal(L.outcomeOf(null, 0), null, "no result yet: nothing to count");
+  assert.equal(L.outcomeOf(undefined, 0), null);
+  assert.equal(L.outcomeOf({winner: 0, how: "life"}, 0), "w");
+  assert.equal(L.outcomeOf({winner: 1, how: "life"}, 0), "l");
+  /* CR 4.5.3c: a player who concedes loses the game */
+  assert.equal(L.outcomeOf({winner: 1, how: "concession"}, 0), "l", "a concession is a loss");
+  assert.equal(L.outcomeOf({winner: null, how: "stalemate"}, 0), "d", "a dead position is a draw");
+  assert.equal(L.outcomeOf({winner: 0, how: "life"}, 1), "l", "from the other seat it is the other result");
+});
+

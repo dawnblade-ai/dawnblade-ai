@@ -15921,6 +15921,8 @@ phone's story and must wait as long as an honest sleeper could need.
   capitals is three lines at 320 px; the same words as a sentence in the text face are two, at a larger size.
 - **WebKit sets the same name wider.** Clearing the portrait's ring by moving a nine-letter name was free in Chromium and put it on the life total in WebKit: measure a squeeze in both.
 - **What the player sees first is what waits for them.** The title had one rule for a kept game and none for a waiting table.
+- **`L && L.outcomeOf ? L.outcomeOf(…) : null` hides a missing function.** Its name was grepped as `DawnLocal.outcomeOf` and not found, the block went, and no finished game would have reached The Circuit; `test/house.test.js` said so from
+  far off. A module the page cannot run without is called without asking, and `test/efxsurface.test.js` follows short names now.
 - **A record nothing writes any more may still be read** (`dawnblade.aiRecord`: `ui/circuit.js` `legacyRead`, `ui/backup.js`): the writer went, the readers stay.
 - **`SP=…; cmd > $SP/x` in one shell call does not reach the next one:** `$SP` was empty and the files went to `/`. Source one env file at the head of every call.
 

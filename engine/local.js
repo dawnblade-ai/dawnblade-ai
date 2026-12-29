@@ -208,5 +208,13 @@ function createLocal(o){
   };
 }
 
-return {createLocal, STEP_LIMIT};
+/* what one finished game was, from `mySeat`'s side: "w" | "l" | "d", or null while there is no result (a game left open). A concession is a loss
+   (CR 4.5.3c). ui/circuit-play.js files a game by it. */
+function outcomeOf(over, mySeat){
+  if(!over || typeof over !== "object") return null;
+  if(over.winner === null || over.winner === undefined) return over.how ? "d" : null;
+  return over.winner === mySeat ? "w" : "l";
+}
+
+return {createLocal, STEP_LIMIT, outcomeOf};
 });

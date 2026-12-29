@@ -54,7 +54,7 @@ function dailyStats(s, day){
    ============================================================ */
 /* the game shape of the doc (§ The local store), from a finished session; null when there is nothing to record */
 function gameOf(s, over, ctx, now){
-  var L = root.DawnLocal, st = s.state(), seat = s.seat, o = L && L.outcomeOf ? L.outcomeOf(over, seat) : null;
+  var st = s.state(), seat = s.seat, o = root.DawnLocal.outcomeOf(over, seat);
   if(!o || !st) return null;
   /* T3: a tutorial is not counted on the Field (no record, streak or best; docs/TUTORIAL.md §1, CEO default, user may overrule) */
   if(ctx && (ctx.kind === "tutorial" || ctx.kind === "again")) return null;   /* nor is a second try from Look back (W4, ui/again.js): it is not a game */

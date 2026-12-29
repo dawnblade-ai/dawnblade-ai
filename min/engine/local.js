@@ -208,5 +208,13 @@ receive(){},tick(){},resync(){},join(){}
 };
 }
 
-return{createLocal,STEP_LIMIT};
+
+
+function outcomeOf(over,mySeat){
+if(!over||typeof over !=="object")return null;
+if(over.winner===null||over.winner===undefined)return over.how?"d":null;
+return over.winner===mySeat?"w":"l";
+}
+
+return{createLocal,STEP_LIMIT,outcomeOf};
 });

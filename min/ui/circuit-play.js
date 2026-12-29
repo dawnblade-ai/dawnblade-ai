@@ -54,7 +54,7 @@ return run + " · best " + st.best + " · " + won + " won of " + ds.length + " p
 
 
 function gameOf(s,over,ctx,now){
-var L=root.DawnLocal,st=s.state(),seat=s.seat,o=L&&L.outcomeOf?L.outcomeOf(over,seat):null;
+var st=s.state(),seat=s.seat,o=root.DawnLocal.outcomeOf(over,seat);
 if(!o||!st)return null;
 
 if(ctx&&(ctx.kind==="tutorial"||ctx.kind==="again"))return null;
