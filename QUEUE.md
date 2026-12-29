@@ -1,36 +1,37 @@
-## HANDOFF — START HERE (HANDOFF 234 — less is more, 2026-12-29 NZ, v9.64)
+## HANDOFF — START HERE (HANDOFF 235 — less is more, 2026-12-29 NZ, v9.64)
 
-**MODEL: opus · EFFORT: medium · NOW: R4a of `docs/RELICS.md`, sort the drills that lean on the classic board (brief 2). No release unless brief 3 is done.**
+**MODEL: opus · EFFORT: high · NOW: R4b of `docs/RELICS.md`, the 11 files marked R4b (brief 1). Then, only if there is room, brief 2.**
 - **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle. Remove unnecessary fluff. We need to begin clean up the experience. Start the app with a tribute to LSS and the history of fab. Lay out our mission simplify the menus, hack and slash and make things simple - remove extra text and give the players the ability to discover things. I think it would also be cool if the player could make a few color choices here and there. Remove old relics of the past. Begin to give the app an air of mystery". ALPHA-TIMELINE PART 12. B8 to B10 WAIT (QUEUE-ARCHIVE.md, HANDOFF 228).
 - **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
 - **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public.
 - **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
 - **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
 
-**1. R3: v9.64 is LIVE** (main 212debb, server function deployed and stamped, livecheck all pass, 65 checks).
-- `data/site.js` is the one copy of `APP_VER`, `DATA_VER`, the switches, `HEROES`, `DECKS`. `index.html` loads it as it is, `play.html` loads `min/data/site.js`. `ui/data.js` and `tools/ui-data.js` are gone; **`node tools/strip.js` writes `min/` and stamps `sw.js`.** Drills read the lists by `loadData()` or `siteJs()` (`test/helpers/extract.js`).
-- `playtest.yml` fires on `data/site.js`; `ci.yml` now asks the live site for every file `play.html` names, too.
-- "Shuffle up" waits for the deal (`ui/flow.js` `seatingNet`), with a drill.
-- **Found on the way:** since v9.60 the opening played on top of "Back to your table" for whoever came by a friend's link and reopened the page. `ui/story.js` `due` now waits while a table or a saved game does. `ui-link-drive` was red on `main` (v9.63) for it, and no handoff said so. **Run the two-phone drives (link, round, draft, ends, pub, ranked) at every release that touches the title or a sheet over it.**
-- J416 (the title's sword ran off narrow phones) and J418 (a number alone on a line in Look back) are fixed.
-- **Gate:** 6128 tests, 6123 pass, 0 fail, 5 skipped · scenes 179 · fairness exit 0. Drives, Chromium: early, front, flow (first5, journey, server modes), link at four sizes, round, draft, pub, ranked part 1, look; trainchaos clean. WebKit was not run.
-- CI on 212debb: `drills` and `playtest` both green (J419). The two commits after it are the deploy stamp and one line of `docs/PLAYTEST.md`: read their `drills` first.
+**0. R4a is DONE** (main cb907b2: drills, docs and tools only, so no release: v9.64 is still live and the server still matches).
+- The table of all 116 is in `docs/RELICS.md` ("The 116"). 7 drill files deleted, the trainer's halves cut out of the rest, four censuses off `index.html`. With the Babel blocks cut out, 35 tests in 15 files still fail (it was 255 in 116).
+- The rule index lost no guarded rule: CR 4.3.1 is cited by `test/runechants.test.js` now. `test/phasebar.test.js` is a new drill on the live table (nothing in `ui/` reads the frozen `mode` or `bphase`), seen failing.
+- **Gate:** 5937 tests, 5932 pass, 0 fail, 5 skipped · scenes and fairness exit 0. No ui drive: nothing a page loads was touched. CI on cb907b2: `drills` green, test and live check.
 
-**2. THEN, R4a (this is the NOW step).**
-- Re-measure row (f) first, in a scratch worktree: cut every `<script type="text/babel">...</script>` out of `index.html`, `npm test`, list the failing files (it was 255 tests in 116 files at v9.62; R3 may have moved it).
-- Sort each file: (1) guards only the classic board: delete it, with the reason; (2) guards a rule read through classic source: leave it for R4b; (3) a census that also scans `index.html`: drop that file from its list. **A table of all of them goes into `docs/RELICS.md`.** Do the (1) and (3) rows. Deleting a drill needs its reason in the table: which rule it guarded, and which drill guards it now.
-- `tools/failstates.js` `sourceText` and `tools/crindex.js:122` scan `index.html` as well: they are (3) rows.
-- `tools/supabase-bundle.js` `pageScripts` still reads the engine list from `index.html`; `test/helpers/isolate.js` borrows it. That moves at R5.
+**1. NOW, R4b.** Each row marked **R4b** in the table names the live rule and where it lives now:
+buildid (2), crkw, dichotomy (the place label), pipwords, poolreach (3), promptctl (the whole file), servertable (3: the key in a report, `setDb`, the poll's cost), sides (the whole file), split (2), stalemate (the draw's words), zonerule (why a payment is refused).
+- For each: look first for a `ui-*` drill that holds it already (then delete, and say so in the table). If none does, point the drill at `ui/`, break the rule in `ui/` once and see it fail, then drop the classic half.
+- **A rule `ui/` does NOT follow is a find, not a drill to delete:** fix it if it is small (that makes a release), else file it.
+- The servertable key block is a safety rule (a game's signing key never leaves in a report). It must not be weaker afterwards.
+- Done when cutting the Babel blocks fails only approx, effects, efxsurface, html-balance, shadow and sync (R5's). Measure as in RELICS (f).
 
-**3. IF THERE IS ROOM, J417 (a real one, for a player):** at 375x548 the hand row runs past the right edge and nothing says so (the weapon and the hero power are out there). `ui/table.css:173` `.handrow`. A fade at the edge that has more behind it, no words. `ui/table.css` has 0.1 KB left: the rule goes in another sheet (`ui/feel.css`) or something goes out first. It must not lie on a card that can be tapped, and must vanish when the row is at its end.
+**2. IF THERE IS ROOM, or the thread after: small phones, v9.65 (sonnet · medium would do).** Gemini's CRITIC round on v9.64, not checked yet, and J417:
+- J417: at 375x548 the hand row runs past the right edge and nothing says so. `ui/table.css:173` `.handrow`. A fade at the edge with more behind it, no words, in `ui/feel.css` (`ui/table.css` has 0.1 KB left). Never over a card that can be tapped, gone at the row's end.
+- J420, J421 (320x568): "VISERAI Between Worlds" takes three lines, in the list of heroes not allowed and on the hero card. J422: a hero's name touches its portrait ring at 320. J423: one word alone on a line, in the concede sheet at 1280 and in "Your Record" at 320 (`text-wrap: pretty`).
+
+**3. A QUESTION, own thread, opus · high: J424 to J426, Gemini PRO.** Sharp is said to pass while a block or a 0-cost defense reaction still saves it, and to pass a reaction that wins now. Seeds are in each report. The AI is closed unless a player reports, so FIRST only replay the three smallest (J426, and both of J425) and say if they are true. A certain win or a certain save passed up is a fault any player sees; if true, a fix is right under the ruling's spirit, but measured by the usual ladder. If the search meant it (dead next turn anyway), it is a known non-bug: write that in `docs/PLAYTEST.md`.
 
 **Carried, not done:** J398 (`ui/draft.js` `tell`: one sentence for every refusal) · J399 (`engine/wire.js` `decode` throws a TypeError on a broken payload) · J400 (`ui/backup.js` `sound`: a saved game reading `true` blocks a restore) · J401 (`engine/pub.js` `spent` grows without a cap) · J403 and J413 (Sharp and Steady spend gear for nothing; J413 is Fai's Pouncing Paws and Tearing Shuko at no action points, `engine/sparring.js:1490`; the AI is closed). J398 to J401 are a polish batch for a thread that may touch `engine/`.
 **Decide before R5:** `play.html` has no recovery sheet (a player there cannot get or type a recovery code); the classic page has one.
 **Still true:** a new ending = a row under "How a table ends" and a scenario in `ui-ends-drive` · a default is part of every kept game (`wear: 2`) · never edit sources or `min/` while a drive runs from the same folder · in this container livecheck's link pair always meets over the pipe (`unpkg.com` is refused); never run two livechecks at once.
 **Known flakes:** `test/leanline.test.js:143` "the slot stands until the SERVER has settled" (failed again here once in five full suites). The cause is likely the drill, not the game: it waits for "over on both" by polling and then closes the winner's page; on a stalled machine the server settles in that gap and the slot is already gone. Closing the page from inside `subscribe` would shut the gap · `ui-ends-drive --vp 393x852` "`.cols` over `.sum`" on the friend's result, also on v9.63: the paper is tilted, so its boxes measure taller than they are; the screenshot is clean (its default size, 390x664, is the one it was written for) · `ui-middle-drive --engine webkit` "whose move it is touches the edge" · all of `ui-drive.js` takes over half an hour: split by `--only` · flow `rejoin` in Chromium (LESSONS "v9.60") · `ui-learn-drive` at 320x568 "the arsenal tip came twice" · **four cores: a full suite took about 9 minutes here, so run it in the background and wait with one loop.**
 **Room left** of 61,440 bytes a file: `ui/table.css` 0.1 KB, `ui/table.js` 1.9 KB; `ui/flow.css` is 67 KB already. `CLAUDE.md` is 19 KB, over its own 16 KB: R5 rewrites it.
-**INBOX:** open `seen`: J417 J413 J385 J289 J290 J342 (Sharp) · J270 J271 J272 J275 J182 J106 J29 J17: see HANDOFF 228.
-**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. A REGULAR round on v9.64 went with this handoff (the CRITIC round on v9.63 came back as J416 to J418).
+**INBOX:** open `seen`: J417 J420 J421 J422 J423 J424 J425 J426 J413 J385 J289 J290 J342 (Sharp) · J270 J271 J272 J275 J182 J106 J29 J17: see HANDOFF 228.
+**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. CRITIC and PRO rounds on v9.64 came back as J420 to J426, not scored yet. A REGRESSION round on v9.64 went with this handoff.
 **ONLY THE USER'S IPHONE CAN SAY:** the job aid's rows.
 **State:** live = `git show origin/main:data/site.js | grep -m1 'APP_VER ='`. Server: `DEPLOYED.json`. USER RULINGS: `docs/ALPHA.md` §1.
 

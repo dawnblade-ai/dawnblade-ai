@@ -1,3 +1,29 @@
+## HANDOFF 234 (moved whole at HANDOFF 235; HANDOFF 234 — less is more, 2026-12-29 NZ, v9.64)
+
+**MODEL: opus · EFFORT: medium · NOW: R4a of `docs/RELICS.md`, sort the drills that lean on the classic board (brief 2). No release unless brief 3 is done.**
+- **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle. Remove unnecessary fluff. We need to begin clean up the experience. Start the app with a tribute to LSS and the history of fab. Lay out our mission simplify the menus, hack and slash and make things simple - remove extra text and give the players the ability to discover things. I think it would also be cool if the player could make a few color choices here and there. Remove old relics of the past. Begin to give the app an air of mystery". ALPHA-TIMELINE PART 12. B8 to B10 WAIT (QUEUE-ARCHIVE.md, HANDOFF 228).
+- **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public.
+- **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
+- **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
+
+**1. R3: v9.64 is LIVE** (main 212debb, server function deployed and stamped, livecheck all pass, 65 checks).
+- `data/site.js` is the one copy of `APP_VER`, `DATA_VER`, the switches, `HEROES`, `DECKS`. `index.html` loads it as it is, `play.html` loads `min/data/site.js`. `ui/data.js` and `tools/ui-data.js` are gone; **`node tools/strip.js` writes `min/` and stamps `sw.js`.** Drills read the lists by `loadData()` or `siteJs()` (`test/helpers/extract.js`).
+- `playtest.yml` fires on `data/site.js`; `ci.yml` now asks the live site for every file `play.html` names, too.
+- "Shuffle up" waits for the deal (`ui/flow.js` `seatingNet`), with a drill.
+- **Found on the way:** since v9.60 the opening played on top of "Back to your table" for whoever came by a friend's link and reopened the page. `ui/story.js` `due` now waits while a table or a saved game does. `ui-link-drive` was red on `main` (v9.63) for it, and no handoff said so. **Run the two-phone drives (link, round, draft, ends, pub, ranked) at every release that touches the title or a sheet over it.**
+- J416 (the title's sword ran off narrow phones) and J418 (a number alone on a line in Look back) are fixed.
+- **Gate:** 6128 tests, 6123 pass, 0 fail, 5 skipped · scenes 179 · fairness exit 0. Drives, Chromium: early, front, flow (first5, journey, server modes), link at four sizes, round, draft, pub, ranked part 1, look; trainchaos clean. WebKit was not run.
+- CI on 212debb: `drills` and `playtest` both green (J419). The two commits after it are the deploy stamp and one line of `docs/PLAYTEST.md`: read their `drills` first.
+
+**2. THEN, R4a (this is the NOW step).**
+- Re-measure row (f) first, in a scratch worktree: cut every `<script type="text/babel">...</script>` out of `index.html`, `npm test`, list the failing files (it was 255 tests in 116 files at v9.62; R3 may have moved it).
+- Sort each file: (1) guards only the classic board: delete it, with the reason; (2) guards a rule read through classic source: leave it for R4b; (3) a census that also scans `index.html`: drop that file from its list. **A table of all of them goes into `docs/RELICS.md`.** Do the (1) and (3) rows. Deleting a drill needs its reason in the table: which rule it guarded, and which drill guards it now.
+- `tools/failstates.js` `sourceText` and `tools/crindex.js:122` scan `index.html` as well: they are (3) rows.
+- `tools/supabase-bundle.js` `pageScripts` still reads the engine list from `index.html`; `test/helpers/isolate.js` borrows it. That moves at R5.
+
+**3. IF THERE IS ROOM, J417 (a real one, for a player):** at 375x548 the hand row runs past the right edge and nothing says so (the weapon and the hero power are out there). `ui/table.css:173` `.handrow`. A fade at the edge that has more behind it, no words. `ui/table.css` has 0.1 KB left: the rule goes in another sheet (`ui/feel.css`) or something goes out first. It must not lie on a card that can be tapped, and must vanish when the row is at its end.
+
 ## HANDOFF 233 (moved whole at HANDOFF 234; HANDOFF 233 — less is more, 2026-12-29 NZ, v9.63)
 
 **MODEL: opus · EFFORT: medium · NOW: R3 of `docs/RELICS.md`, the data script becomes `data/site.js` (brief 2). It is a release: v9.64.**
